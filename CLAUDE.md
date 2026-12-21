@@ -29,6 +29,13 @@ Siêu game **LUMA Plaza** màn hình dọc, phong cách người lớn 16+ sang 
   - Không chép hình/logo/tên game khác; không sửa đè `poker/game/skin.js`; nhớ tăng `BAN` trong `sw.js` / `poker/sw.js` khi sửa mã.
 - **Không commit bí mật**: `server/BI-MAT.local.txt`, `.env`, `server/.wrangler/`, `node_modules/` nằm trong `.gitignore`.
 
+## Kiểm giao diện trước khi báo xong (bắt buộc với việc sửa UI)
+
+Sếp đã nhiều lần bắt lỗi cơ bản (nút méo, biểu tượng lệch tâm, hoa văn nền chạy xuyên sau nút). Mỗi lần sửa giao diện:
+1. Mở trang ở 360x640, 390x844, 412x915; ở mỗi cỡ chạy `tools/audit-ui.js` (`eval(await (await fetch('/tools/audit-ui.js',{cache:'reload'})).text())` trong javascript_tool), ở cả màn chờ lẫn lúc đang chơi/mở bảng. Phải ra "KHÔNG THẤY LỖI CƠ BẢN".
+2. Zoom từng cụm (đầu trang, cột bên, hàng nút, bảng nổi) bằng ảnh chụp phóng to, không chỉ nhìn cả màn hình.
+3. Nền mới: nhìn kỹ có viền/hoa văn nào sẽ nằm sau nút không.
+
 ## Lệnh kiểm tra & chạy
 
 - Kiểm toàn bộ (Plaza + Poker + Server): `npm test` (hoặc chạy riêng `node selftest.js`, `node poker/selftest.js --nhanh`, `cd server; npm test`).
