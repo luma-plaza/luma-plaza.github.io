@@ -305,20 +305,42 @@
     const p = prefs(), row = (k, label) => '<label>' + label + '<input type="checkbox" data-k="' + k + '"' + (p[k] !== false ? ' checked' : '') + '></label>';
     return '<div class="sets">' + row('music', 'Nhạc nền') + row('sfx', 'Âm thanh') + row('hap', 'Rung') + '</div>';
   };
+  const applyFrame = () => $('boardWrap').classList.toggle('framed', !!save.frame);
+  function showDeco(back) {
+    const rows = B.FRAMES.map(f => {
+      const owned = save.frames.includes(f.id), on = save.frame === f.id;
+      return '<div class="dItem"><img src="img/frame.webp" alt=""><div><b>' + f.name + '</b><small>Viền vàng nạm thạch anh tím quanh bàn. Mua một lần, bật tắt tùy ý.</small>' +
+        '<button data-fr="' + f.id + '" class="' + (owned && !on ? '' : on ? '' : 'gold') + '"' + (!owned && readWallet().gold < f.cost ? ' disabled' : '') + '>' +
+        (on ? 'Gỡ khung' : owned ? 'Dùng khung' : 'Mua ' + f.cost + ' Vàng') + '</button></div></div>';
+    }).join('');
+    overlay('<h2>Trang trí bàn</h2><div class="deco">' + rows + '</div><button class="btnGhost" id="backBtn">Quay lại</button>');
+    $('overlay').querySelectorAll('[data-fr]').forEach(b => b.onclick = () => {
+      const id = b.dataset.fr;
+      if (!save.frames.includes(id)) {
+        const r = B.buyFrame(save, id, readWallet().gold);
+        if (!r.ok) return toast('Chưa đủ Vàng.');
+        addGold(-r.cost); beep(1320, .1, 'sine', .08); beep(1760, .18, 'sine', .08, .09);
+      } else B.setFrame(save, save.frame === id ? '' : id);
+      persist(); applyFrame(); showDeco(back);
+    });
+    $('backBtn').onclick = back;
+  }
   function showReady() {
     mode = 'ready'; setMusic('menu');
     overlay('<h2>LUMA BLOCKS</h2><p>Xếp khối, xóa dòng, ăn điểm đổi Vàng.</p><div class="tiers">' +
       B.REWARD_TIERS.map(t => '<div><span>Đạt ' + fmt(t.score) + ' điểm</span><b>' + t.gold + ' Vàng</b></div>').join('') +
       '<div><span>Tối đa mỗi ngày</span><b>' + B.DAILY_GOLD_CAP + ' Vàng</b></div></div>' +
-      '<button class="btnGold" id="goBtn">BẮT ĐẦU</button>' +
+      '<button class="btnGold" id="goBtn">BẮT ĐẦU</button><button class="btnGhost" id="decoBtn">Trang trí bàn</button>' +
       '<p class="hint"><span class="onTouch">Chạm bàn để xoay · kéo ngang để dời · vuốt nhanh xuống để thả</span><span class="onKeys">←→ dời · ↑/X xoay · Z xoay ngược · ↓ nhanh · Space thả · C giữ · P dừng</span></p>');
     $('goBtn').onclick = start;
+    $('decoBtn').onclick = () => showDeco(showReady);
   }
   function showPause() {
     mode = 'paused'; setMusic('menu');
     overlay('<h2>Tạm dừng</h2>' + settingsHtml() + '<button class="btnGold" id="goBtn">TIẾP TỤC</button>' +
-      '<button class="btnGhost" id="reBtn">Chơi lại từ đầu</button><a class="btnGhost" href="../index.html">Về Plaza</a>');
+      '<button class="btnGhost" id="decoBtn">Trang trí bàn</button><button class="btnGhost" id="reBtn">Chơi lại từ đầu</button><a class="btnGhost" href="../index.html">Về Plaza</a>');
     $('goBtn').onclick = resume; $('reBtn').onclick = start;
+    $('decoBtn').onclick = () => showDeco(showPause);
   }
   function endGame() {
     mode = 'over'; setMusic('menu');
@@ -471,6 +493,7 @@
   addEventListener('storage', e => { if (e.key === K_SW) $('goldNum').textContent = fmt(readWallet().gold); });
   addEventListener('pageshow', () => { $('goldNum').textContent = fmt(readWallet().gold); });
   window.LUMA_BLOCKS = {music, game: () => g, mode: () => mode};   // để kiểm thử từ trình duyệt
+  applyFrame();
   updateHud();
   showReady();
   requestAnimationFrame(frame);

@@ -13,6 +13,19 @@ function test(name, fn) {
 
 console.log('Tự kiểm LUMA Reef (Hồ Cá v2):');
 
+test('Khung bể: mua một lần bằng Vàng, thiếu Vàng không mua, dùng và gỡ khung, dữ liệu hỏng bị loại', () => {
+  const st = A.normalizeState(null);
+  assert.deepStrictEqual(st.frames, []); assert.strictEqual(st.frame, '');
+  assert.strictEqual(A.buyFrame(st, 'coral-gold', 29).ok, false);
+  assert.strictEqual(A.buyFrame(st, 'khong-co', 999).ok, false);
+  const r = A.buyFrame(st, 'coral-gold', 30);
+  assert.strictEqual(r.ok, true); assert.strictEqual(r.goldAfter, 0); assert.strictEqual(st.frame, 'coral-gold');
+  assert.strictEqual(A.buyFrame(st, 'coral-gold', 999).ok, false);
+  assert.strictEqual(A.setFrame(st, ''), true); assert.strictEqual(st.frame, '');
+  const bad = A.normalizeState({frames: ['coral-gold', 'ma'], frame: 'ma'});
+  assert.deepStrictEqual(bad.frames, ['coral-gold']); assert.strictEqual(bad.frame, '');
+});
+
 test('Khởi tạo có 3 loại bể, 3 loại thức ăn, 8 loài cá, mở sẵn Nước Ngọt 4 ô', () => {
   const st = A.freshState();
   assert.strictEqual(A.TANKS.length, 3);

@@ -232,14 +232,30 @@
   /* ---------- Vàng ---------- */
   const tierGold = score => REWARD_TIERS.reduce((best, t) => score >= t.score ? t.gold : best, 0);
   const nextTier = score => REWARD_TIERS.find(t => score < t.score) || null;
-  const newSave = () => ({v: 1, best: 0, day: '', goldToday: 0, games: 0, lines: 0, gold: 0});
+  /* Khung bàn: đồ trang trí mua một lần bằng Vàng (giá tạm, chờ Sếp chốt). active = '' là bàn gọn mặc định. */
+  const FRAMES = [{id: 'amethyst', name: 'Khung Thạch Anh Tím', cost: 25}];
+  const newSave = () => ({v: 1, best: 0, day: '', goldToday: 0, games: 0, lines: 0, gold: 0, frames: [], frame: ''});
   function normalizeSave(o) {
     const s = newSave(), n = v => Math.max(0, Math.floor(Number(v) || 0));
     if (o && typeof o === 'object') {
       s.best = n(o.best); s.goldToday = n(o.goldToday); s.games = n(o.games); s.lines = n(o.lines); s.gold = n(o.gold);
       s.day = typeof o.day === 'string' ? o.day : '';
+      s.frames = FRAMES.map(f => f.id).filter(id => Array.isArray(o.frames) && o.frames.includes(id));
+      s.frame = s.frames.includes(o.frame) ? o.frame : '';
     }
     return s;
+  }
+  /* Mua khung: trả {ok, cost}; không trừ ví ở đây (giao diện trừ). Dùng khung đã có: setFrame(save, id) hoặc '' để gỡ. */
+  function buyFrame(save, id, goldHave) {
+    const f = FRAMES.find(x => x.id === id);
+    if (!f || save.frames.includes(id) || !Number.isFinite(goldHave) || goldHave < f.cost) return {ok: false};
+    save.frames.push(id); save.frame = id;
+    return {ok: true, cost: f.cost};
+  }
+  function setFrame(save, id) {
+    if (id && !save.frames.includes(id)) return false;
+    save.frame = id || '';
+    return true;
   }
   function rollDay(save, day) {
     if (save.day !== day) { save.day = day; save.goldToday = 0; }
@@ -264,6 +280,6 @@
   return {
     COLS, ROWS, HIDDEN, TOTAL, KINDS, SHAPES, LOCK_DELAY, LOCK_RESETS, CLEAR_TIME, REWARD_TIERS, DAILY_GOLD_CAP,
     newGame, spawn, moveH, rotate, stepDown, hardDrop, holdPiece, tick, ghostY, gravity, drain, collides,
-    tierGold, nextTier, newSave, normalizeSave, rollDay, claim, endGame
+    tierGold, nextTier, newSave, normalizeSave, rollDay, claim, endGame, FRAMES, buyFrame, setFrame
   };
 });

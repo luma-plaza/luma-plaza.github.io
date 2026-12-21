@@ -242,4 +242,18 @@ test('hồ sơ lưu: chuẩn hóa dữ liệu hỏng, kỷ lục và thống kê
   assert.strictEqual(s.best, 999);
 });
 
+test('khung bàn: mua một lần bằng Vàng, thiếu Vàng thì không mua, dùng và gỡ khung, dữ liệu hỏng bị loại', () => {
+  const s = B.newSave();
+  assert.strictEqual(B.buyFrame(s, 'amethyst', 24).ok, false);
+  assert.strictEqual(B.buyFrame(s, 'khong-co', 999).ok, false);
+  const r = B.buyFrame(s, 'amethyst', 25);
+  assert.strictEqual(r.ok, true); assert.strictEqual(r.cost, 25); assert.strictEqual(s.frame, 'amethyst');
+  assert.strictEqual(B.buyFrame(s, 'amethyst', 999).ok, false);
+  assert.strictEqual(B.setFrame(s, ''), true); assert.strictEqual(s.frame, '');
+  assert.strictEqual(B.setFrame(s, 'amethyst'), true);
+  const bad = B.normalizeSave({frames: ['amethyst', 'ma'], frame: 'ma'});
+  assert.deepStrictEqual(bad.frames, ['amethyst']); assert.strictEqual(bad.frame, '');
+  assert.strictEqual(B.setFrame(B.newSave(), 'amethyst'), false);
+});
+
 console.log(`ĐẠT: ${passed} đạt, 0 lỗi`);

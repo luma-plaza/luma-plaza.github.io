@@ -228,90 +228,123 @@ body:not(.reef-bubbles) .tankBubbles,body:not(.reef-labels) .fTag{display:none}
 [data-kind=meat],[data-drag=meat] i{--fd:url(../food/meat.webp)}
 
 /* ======================================================================
-   BỘ GIAO DIỆN MỚI (21/12): ảnh Codex vẽ (logo, khung bể, biểu tượng, khung thẻ cá) + chất liệu sơn mài, viền vàng.
-   Không dùng bo góc phẳng và màu xanh mặc định; mọi nút, khung có gờ, bóng đổ và ánh kim.
+   GIAO DIỆN LUMA (lần 3): kính tối, chữ rõ, vàng chỉ dành cho nút chính. Không viền kép, không nút nổi khối.
+   Khung bể là đồ trang trí mua trong shop (class .framed trên .tankWrap).
    ====================================================================== */
-body{--gold1:#fff1b0;--gold2:#f1bd54;--gold3:#b9742a;--gold4:#6c3a14;--ink:#07161f;--glass:#061b27e6}
+body{--gold1:#ffe9a3;--gold2:#f2bb48;--glass:rgba(255,255,255,.07);--glass2:rgba(255,255,255,.12);--hair:rgba(255,255,255,.09)}
+button{transition:transform .12s,background .15s,filter .15s}
+button:active:not(:disabled){transform:scale(.97)}
 
-/* --- đầu trang --- */
-.rLogo{height:44px;width:auto;filter:drop-shadow(0 3px 4px #0009)}
+/* đầu trang */
+.rLogo{height:44px;width:auto;filter:drop-shadow(0 3px 6px #0009)}
 .rTitle{gap:8px}
-.rTitle small{align-self:flex-end;margin-bottom:5px;padding:2px 9px;border-radius:9px;font:800 11px/1.3 var(--display);color:#3c2108;background:linear-gradient(var(--gold1),var(--gold2) 60%,var(--gold3));box-shadow:0 1px 0 var(--gold4),inset 0 1px #fff9}
-.rBack{display:inline-flex;align-items:center;min-height:40px;padding:0 14px 0 10px;border-radius:12px;color:#ffe9b0;font-weight:800;
-  background:linear-gradient(#143a4a,#082230);box-shadow:inset 0 0 0 1px #e2b76a88,inset 0 1px #ffffff26,0 2px 0 #02101a}
-.rGold{border:0;padding:6px 14px 6px 8px;color:#fff3c8;font:800 15px/1 var(--display);border-radius:14px;
-  background:linear-gradient(#0f3040,#061a26);box-shadow:inset 0 0 0 1.5px #e2b76a,inset 0 0 0 3px #04121b,inset 0 1px 6px #fff2,0 2px 0 #02101a}
-.rXpBar{height:8px;background:#02101a;box-shadow:inset 0 0 0 1px #e2b76a55;border-radius:6px}
-.rXpBar i{background:linear-gradient(#fff6c2,#f1bd54 55%,#b9742a);box-shadow:0 0 8px #f1bd5488}
-.rXpRow{color:#d6c08a;font-weight:600}
+.rTitle small{align-self:flex-end;margin-bottom:5px;padding:2px 8px;border-radius:8px;font:800 11px/1.3 var(--display);color:#2a1604;background:var(--gold2)}
+.rBack,.rGold{border:0;border-radius:999px;background:var(--glass);backdrop-filter:blur(8px);box-shadow:inset 0 0 0 1px var(--hair);color:#fff}
+.rBack{display:inline-flex;align-items:center;min-height:40px;padding:0 14px 0 10px;font-weight:700}
+.rGold{padding:6px 14px 6px 8px;font:800 15px/1 var(--display);color:#ffe9a3}
+.rXpBar{height:6px;background:#ffffff1a;box-shadow:none}
+.rXpBar i{background:linear-gradient(90deg,#7ff0dc,var(--gold2))}
+.rXpRow{color:#b9d3da}
 
-/* --- chọn bể --- */
-.tankBar{padding:5px;background:linear-gradient(#04121b,#07202d);border:0;border-radius:16px;box-shadow:inset 0 0 0 1.5px #e2b76a77,inset 0 2px 8px #000a}
-.tkBtn{min-height:46px;border:0;border-radius:11px;color:#9fc3cc;font-weight:800;transition:.15s}
-.tkBtn.on{color:#3c2108;background:linear-gradient(var(--gold1),var(--gold2) 58%,var(--gold3));box-shadow:inset 0 1px #fff,inset 0 -2px #8a5019,0 2px 0 var(--gold4),0 0 14px #f1bd5455}
-.tkBtn.on small{color:#6a3f12;font-weight:700}
-.tkBtn.locked small{color:#ffcf6e}
+/* chọn bể: thanh phân đoạn */
+.tankBar{padding:4px;background:var(--glass);backdrop-filter:blur(8px);border:0;border-radius:14px;box-shadow:inset 0 0 0 1px var(--hair)}
+.tkBtn{min-height:46px;border:0;border-radius:11px;color:#a9c4cc;font-weight:700;background:none}
+.tkBtn.on{color:#fff;background:var(--glass2);box-shadow:inset 0 0 0 1px #ffffff14}
+.tkBtn.on b,.tkBtn.on{font-weight:800}
+.tkBtn.on small{color:var(--gold1)}
+.tkBtn.locked small{color:var(--gold1)}
 
-/* --- khung bể: ảnh khung vàng san hô + ngọc trai --- */
-.tankWrap{border:0;border-radius:12px;box-shadow:0 12px 28px #0008}
-.tankWrap::before{content:'';position:absolute;inset:0;z-index:6;pointer-events:none;border:20px solid transparent;
-  border-image:url(../img/frame.webp) 100 fill/20px;border-image-slice:100;border-image-width:20px;filter:drop-shadow(0 2px 4px #0008)}
-.tankWrap.watching::before,.editing .tankWrap::before{display:none}
-.tankGlass{box-shadow:inset 0 0 0 20px transparent,inset 0 0 38px #001522aa}
-#watch{top:26px;right:26px;background:linear-gradient(#143a4a,#061a26);border:0;box-shadow:inset 0 0 0 1.5px #e2b76a,0 2px 6px #0009;color:#ffe9b0}
+/* bể: mặc định không khung; khung mua trong shop */
+.tankWrap{border:0;border-radius:18px;box-shadow:0 10px 30px #0007}
+.tankWrap::before{content:none}
+.tankWrap.framed{border-radius:10px;overflow:hidden}
+.tankWrap.framed::before{content:'';position:absolute;inset:0;z-index:6;pointer-events:none;background:url(../img/frame.webp) center/100% 100% no-repeat;filter:drop-shadow(0 2px 4px #0008)}
+.tankWrap.watching::before{display:none}
+#watch{top:12px;right:12px;width:38px;min-height:38px;border:0;border-radius:50%;background:#0a1a2299;backdrop-filter:blur(6px);color:#fff;box-shadow:inset 0 0 0 1px #ffffff22}
+.tankWrap.framed #watch{top:26px;right:26px}
 
-/* --- chăm sóc, nút vàng sơn mài --- */
-.careTitle b{font:800 15px/1 var(--display);color:#ffe9b0;letter-spacing:.3px}
-.fdChip{border:0;border-radius:14px;background:linear-gradient(#0c2a3a,#051722);box-shadow:inset 0 0 0 1.5px #e2b76a66,inset 0 1px #ffffff1f,0 3px 0 #02101a}
-.fdBuy{border:0;border-radius:9px;background:linear-gradient(#143a4a,#082230);color:#ffe2a0;font-weight:800;box-shadow:inset 0 0 0 1px #e2b76a77,0 2px 0 #02101a}
-.btnGold,.miniBtn:not(:disabled):not(.ghost){border:0;color:#3c2108;font-weight:900;text-shadow:0 1px 0 #fff8;border-radius:13px;
-  background:linear-gradient(var(--gold1),var(--gold2) 56%,var(--gold3));box-shadow:inset 0 1.5px #fff,inset 0 -3px #8a5019,0 3px 0 var(--gold4),0 6px 10px #0006}
-.btnGold:active,.miniBtn:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 1.5px #fff,inset 0 -2px #8a5019,0 1px 0 var(--gold4)}
-.btnSub,.miniBtn.ghost,.miniBtn:disabled,.pct{border:0;border-radius:13px;color:#a9c4cc;background:linear-gradient(#10303f,#071c28);box-shadow:inset 0 0 0 1.5px #e2b76a44,0 3px 0 #02101a;opacity:1}
-.miniBtn:disabled:not(.ghost){opacity:.7}
-.miniBtn{display:inline-flex;align-items:center;justify-content:center;gap:5px}
-.miniBtn .goldDot{width:16px;height:16px}
+/* chăm sóc */
+.careTitle b{font:800 15px/1 var(--display);color:#fff}
+.fdChip{border:0;border-radius:16px;background:var(--glass);backdrop-filter:blur(8px);box-shadow:inset 0 0 0 1px var(--hair)}
+.fdBuy{border:0;border-radius:10px;background:var(--glass2);color:var(--gold1);font-weight:800;box-shadow:none}
 
-/* --- bảng dưới --- */
-.desk{border:0;border-radius:18px;background:linear-gradient(#071f2ef2,#041621f2);box-shadow:inset 0 0 0 1.5px #e2b76a88,inset 0 0 0 4px #04121b,inset 0 0 0 5px #e2b76a30,0 8px 20px #0007}
-.sectionTitle{border:0;position:relative}
-.sectionTitle h2{font:900 20px/1 var(--display);letter-spacing:.5px;background:linear-gradient(var(--gold1),var(--gold2) 60%,#c98a36);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 #3a1c06)}
-.sectionTitle::after{content:'';position:absolute;left:16px;right:16px;bottom:0;height:7px;
-  background:linear-gradient(90deg,transparent,#e2b76a 25%,#e2b76a 75%,transparent) center/100% 1px no-repeat,radial-gradient(circle,#f1bd54 0 2.5px,transparent 3px) center/9px 7px no-repeat}
-#shopMode{display:flex;gap:6px;padding:8px 14px 0}
-#shopMode button{flex:1;min-height:40px;border:0;border-radius:12px;font-weight:800;color:#9fc3cc;background:linear-gradient(#0e2b3a,#061a26);box-shadow:inset 0 0 0 1.5px #e2b76a44}
-#shopMode button.on,#shopMode button[aria-pressed=true]{color:#3c2108;background:linear-gradient(var(--gold1),var(--gold2) 58%,var(--gold3));box-shadow:inset 0 1px #fff,0 2px 0 var(--gold4)}
-.card{border-bottom:1px solid #e2b76a22}
-.tagPred,.tagPrey,.tagTank{border-radius:6px;font-weight:800;letter-spacing:.2px;box-shadow:inset 0 0 0 1px #ffffff1c}
-.prog{height:8px;background:#02101a;box-shadow:inset 0 0 0 1px #e2b76a44}
-.prog i{background:linear-gradient(#fff6c2,#f1bd54 55%,#b9742a)}
+/* nút chính (vàng, phẳng, có quầng sáng) và nút phụ (kính) */
+.btnGold,.miniBtn:not(:disabled):not(.ghost){border:0;color:#2a1604;font-weight:800;text-shadow:none;border-radius:14px;
+  background:linear-gradient(#ffe69a,#f2b843);box-shadow:inset 0 1px #fffa,0 6px 16px #f2b84338}
+.btnSub,.miniBtn.ghost,.miniBtn:disabled,.pct{border:0;border-radius:14px;color:#b9d3da;background:var(--glass);box-shadow:inset 0 0 0 1px var(--hair);opacity:1}
+.miniBtn:disabled:not(.ghost){opacity:.55}
+.miniBtn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:78px}
+.miniBtn .goldDot{width:15px;height:15px}
 
-/* --- cửa hàng cá: thẻ sưu tầm có khung theo độ hiếm --- */
+/* bảng dưới */
+.desk{border:0;border-radius:22px;background:linear-gradient(#071b28ee,#04131dee);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px var(--hair),0 10px 24px #0007}
+.sectionTitle{border:0}
+.sectionTitle h2{font:800 20px/1 var(--display);color:#fff;letter-spacing:.2px}
+.sectionTitle::after{content:none}
+#shopMode{display:flex;gap:4px;margin:8px 14px 0;padding:4px;border-radius:14px;background:var(--glass)}
+#shopMode button{flex:1;min-height:40px;border:0;border-radius:11px;font-weight:700;color:#a9c4cc;background:none;box-shadow:none}
+#shopMode button.on{color:#fff;background:var(--glass2)}
+.card{border-bottom:1px solid #ffffff10}
+.tagPred,.tagPrey,.tagTank{border-radius:6px;font-weight:700;box-shadow:none}
+.prog{height:6px;background:#ffffff18;box-shadow:none}
+.prog i{background:linear-gradient(90deg,#7ff0dc,var(--gold2))}
+
+/* cửa hàng cá: thẻ kính, độ hiếm là dải màu và quầng sáng sau con cá */
 .rPanel[data-tab=shop]{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 12px 14px;align-content:start}
-.fcard{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:15% 14% 15%;border:0;min-height:262px;isolation:isolate}
-.fcard::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--fr) center/100% 100% no-repeat;filter:drop-shadow(0 4px 5px #0007)}
-.fcard::after{content:'';position:absolute;inset:7% 6.5% 6.5%;z-index:-2;border-radius:10px;background:radial-gradient(ellipse 80% 55% at 50% 30%,var(--glow),transparent 70%),linear-gradient(#0d3347,#04141f)}
-.fcard.r-common{--fr:url(../img/card-common.webp);--glow:#3fb5bf66}
-.fcard.r-rare{--fr:url(../img/card-rare.webp);--glow:#f1bd5466}
-.fcard.r-legend{--fr:url(../img/card-legend.webp);--glow:#e68bf088}
+.fcard{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:14px 12px 12px;border:0;border-radius:18px;overflow:hidden;
+  background:linear-gradient(#ffffff12,#ffffff06);box-shadow:inset 0 0 0 1px var(--hair)}
+.fcard::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:var(--rc)}
+.fcard::after{content:'';position:absolute;left:50%;top:-10px;width:140px;height:110px;translate:-50% 0;border-radius:50%;background:radial-gradient(var(--rg),transparent 68%);z-index:0;pointer-events:none}
+.fcard>*{position:relative;z-index:1}
+.fcard.r-common{--rc:linear-gradient(90deg,#8fd0d8,#d8eef0);--rg:#5fc7d155}
+.fcard.r-rare{--rc:linear-gradient(90deg,#f2b843,#ffe9a3);--rg:#f2b84355}
+.fcard.r-legend{--rc:linear-gradient(90deg,#ff8fd0,#a58bff,#6ee7ff);--rg:#c78bff66}
 .fArt{height:78px;display:grid;place-items:center}
-.fArt img{width:auto;max-width:100%;max-height:78px;filter:drop-shadow(0 5px 5px #0009)}
-.fName{font:900 15px/1.1 var(--display);color:#fff0c4;text-shadow:0 1px 2px #000}
+.fArt img{width:auto;max-width:100%;max-height:78px;filter:drop-shadow(0 6px 6px #0009)}
+.fName{font:800 15px/1.1 var(--display);color:#fff}
 .fTags{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;min-height:18px}
-.fcard small{font-size:10px;letter-spacing:-.1px;line-height:1.3;color:#b9d3da;margin:0}
-.fcard .buy{margin-top:auto;width:100%;min-height:40px}
-.fcard.locked::before{filter:grayscale(.7) brightness(.7) drop-shadow(0 4px 5px #0007)}
-.fcard.locked .fArt img{filter:grayscale(.85) brightness(.55)}
+.fcard small{font-size:10px;line-height:1.35;color:#a9c4cc;margin:0}
+.fcard .buy{margin-top:auto;width:100%;min-height:42px}
+.fcard.locked .fArt img{filter:grayscale(.9) brightness(.5)}
+.fcard.locked{opacity:.85}
+.decorCard.frameCard{grid-column:1/-1}
 
-/* --- thanh điều hướng đáy: biểu tượng 3D --- */
-.rTabs{gap:3px;padding:5px 6px 6px;background:linear-gradient(#0a2230,#03101a);border:0;border-radius:18px;box-shadow:inset 0 0 0 1.5px #e2b76a88,inset 0 0 0 4px #03101a,inset 0 0 0 5px #e2b76a28,0 6px 16px #000a}
-.rTabs button{min-height:60px;gap:1px;border:0;border-radius:12px;color:#9fc3cc;font:800 11px/1 var(--display);letter-spacing:.2px;transition:.15s}
-.rTabs .ni{width:34px;height:34px;object-fit:contain;filter:saturate(.7) brightness(.8) drop-shadow(0 2px 2px #0008);transition:.15s}
-.rTabs .on{color:#fff0c4;background:radial-gradient(ellipse at 50% 0,#f1bd5455,transparent 75%),linear-gradient(#0f3445,#07202d);box-shadow:inset 0 0 0 1.5px #f1bd54aa,inset 0 1px #fff3}
-.rTabs .on .ni{filter:saturate(1.15) drop-shadow(0 0 7px #f1bd54aa) drop-shadow(0 2px 2px #0008);transform:translateY(-2px) scale(1.1)}
-.dot{background:linear-gradient(#ff9b78,#d8402c);box-shadow:0 0 0 2px #03101a;width:10px;height:10px}
+/* thanh dưới: chỉ biểu tượng và chữ, mục đang chọn sáng lên */
+.rTabs{gap:0;padding:4px 4px 6px;background:linear-gradient(#06141dd9,#030c12f2);backdrop-filter:blur(12px);border:0;border-radius:20px;box-shadow:inset 0 0 0 1px var(--hair),0 8px 20px #0008}
+.rTabs button{min-height:60px;gap:2px;border:0;border-radius:14px;background:none;box-shadow:none;color:#8fb0ba;font:700 11px/1 var(--display)}
+.rTabs .ni{width:32px;height:32px;object-fit:contain;filter:grayscale(.55) brightness(.7);transition:.18s}
+.rTabs .on{color:var(--gold1);background:none;box-shadow:none}
+.rTabs .on .ni{filter:drop-shadow(0 0 8px #f2b84388);transform:translateY(-2px) scale(1.12)}
+.rTabs .on::after{content:'';position:absolute;bottom:3px;left:50%;width:18px;height:3px;margin-left:-9px;border-radius:3px;background:var(--gold2)}
+.dot{background:#ff7b5c;box-shadow:0 0 0 2px #03101a;width:10px;height:10px}
+.rToast{border:0;border-radius:16px;color:#fff;font-weight:600;background:#0a1d29f2;backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px var(--hair),0 8px 24px #000a}
 
-/* --- cài đặt, thông báo --- */
-.rToast{border:0;border-radius:16px;color:#fff0c4;font-weight:700;background:linear-gradient(#0d2c3c,#04141f);box-shadow:inset 0 0 0 1.5px #e2b76a,0 8px 20px #000a}
 /* màn thấp: thu bể lại để còn chỗ cho danh sách cá bên dưới */
 .tankWrap:not(.watching){flex:none;height:clamp(216px,calc(var(--sh,900px) * .3),302px)}
+
+/* ---- bỏ kiểu đóng khung vuông, chữ nhật: nội dung nổi trên nền, ngăn bằng khoảng trống và vạch mảnh; nút bo tròn hẳn ---- */
+.tankBar{background:none;box-shadow:none;padding:0;gap:6px;backdrop-filter:none}
+.tkBtn{border-radius:999px;min-height:42px}
+.tkBtn.on{background:var(--glass2);box-shadow:none}
+.fdChip{background:none;box-shadow:none;backdrop-filter:none;padding:4px 2px}
+.fdBuy{border-radius:999px;background:var(--glass)}
+.desk{background:linear-gradient(transparent,#03101ad9 14%);box-shadow:none;backdrop-filter:none;border-radius:0}
+.fcard{background:none;box-shadow:none;border-radius:0;padding:6px 6px 14px}
+.fcard::before{content:none}
+.fcard::after{top:-4px;width:150px;height:120px}
+.fcard .buy{border-radius:999px;min-height:40px}
+.btnGold,.miniBtn:not(:disabled):not(.ghost),.btnSub,.miniBtn.ghost,.miniBtn:disabled,.pct,.btnGold{border-radius:999px}
+#shopMode{background:var(--glass)}#shopMode,#shopMode button{border-radius:999px}
+.rTabs{background:linear-gradient(transparent,#030c12ee 40%);box-shadow:none;backdrop-filter:none;border-radius:0}
+.tankWrap:not(.framed){border-radius:22px}
+.rGold,.rBack{backdrop-filter:none}
+.decorCard.frameCard{grid-column:1/-1;display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;justify-items:start;text-align:left;background:none;border:0;border-radius:0;padding:6px 4px 12px;border-bottom:1px solid #ffffff12}
+.decorCard.frameCard img{width:96px;height:72px}
+.decorCard.frameCard b{display:block;color:#fff;font:800 15px/1.2 var(--display)}
+.decorCard.frameCard .miniBtn{margin-top:8px}
+.decorCard{background:none;border:0;border-radius:0}
+/* nền mờ dần thay cho khung: chữ luôn đọc được mà không cần hộp */
+.reef{background:linear-gradient(#020b14e6,#020b1499 13%,#020b1470 36%,#020b14b8 62%,#020b14f2)}
+.tkBtn,.fdChip,.careTitle,.rXpRow,.sectionTitle,.fcard,.card{text-shadow:0 1px 3px #000c}
+.fdChip b{color:#8ff3e0}
+.rPanel[data-tab=shop]{grid-auto-rows:max-content}

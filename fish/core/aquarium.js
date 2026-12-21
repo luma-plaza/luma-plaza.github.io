@@ -128,6 +128,22 @@
     {id:'crystal', name:'Pha lê', cost:9, effect:'Đổi màu tinh thể'}
   ];
 
+  // Khung bể: đồ trang trí mua một lần bằng Vàng (giá tạm, chờ Sếp chốt). frame '' = bể không khung.
+  var FRAMES = [{id:'coral-gold', name:'Khung Vàng San Hô', cost:30, effect:'Viền vàng, san hô và ngọc trai quanh bể'}];
+
+  function buyFrame(st, id, gold) {
+    var f = FRAMES.find(x => x.id === id);
+    if (!f || st.frames.includes(id) || !Number.isFinite(gold) || gold < f.cost) return {ok:false};
+    st.frames.push(id); st.frame = id;
+    return {ok:true, goldAfter:gold-f.cost};
+  }
+
+  function setFrame(st, id) {
+    if (id && !st.frames.includes(id)) return false;
+    st.frame = id || '';
+    return true;
+  }
+
   function buyDecor(st, id, gold) {
     var item = DECOR.find(d => d.id === id);
     if (!item || st.decor.includes(id) || !Number.isFinite(gold) || gold < item.cost) return {ok:false};
@@ -153,7 +169,7 @@
     return {
       v: 2,
       activeTank: 'freshwater',
-      decor: [],
+      decor: [], frames: [], frame: '',
       tanks: {
         freshwater: { pellets: [], layout: {}, owned: true, slots: MIN_SLOTS },
         tropical:   { pellets: [], layout: {}, owned: false, slots: MIN_SLOTS },
@@ -179,6 +195,8 @@
     var st = Object.assign(base, raw || {});
     st.v = 2;
     st.decor = DECOR.filter(d => Array.isArray(st.decor) && st.decor.includes(d.id)).map(d => d.id);
+    st.frames = FRAMES.filter(f => Array.isArray(st.frames) && st.frames.includes(f.id)).map(f => f.id);
+    if (!st.frames.includes(st.frame)) st.frame = '';
     if (!st.tanks || typeof st.tanks !== 'object') st.tanks = base.tanks;
     TANKS.forEach(function (t) {
       if (!st.tanks[t.id]) st.tanks[t.id] = { owned: t.id === 'freshwater', slots: MIN_SLOTS };
@@ -574,7 +592,7 @@
     xpForNextLevel: xpForNextLevel,
     unlockedSpecies: unlockedSpecies,
     canPlaceInTank: canPlaceInTank,
-    DECOR, buyDecor, placeDecor,
+    DECOR, buyDecor, placeDecor, FRAMES, buyFrame, setFrame,
     freshState: freshState,
     normalizeState: normalizeState,
     fishInTank: fishInTank,
