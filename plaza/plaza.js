@@ -713,11 +713,13 @@
   // Góp ý & Ghi công Plaza
   $('btnOpenFb').onclick = () => { openOvl('fbOvl', 'settings'); setTimeout(() => $('fbMsg').focus(), 120); };
   $('btnOpenCred').onclick = () => openOvl('credOvl', 'settings');
-  $('btnLobby3d').onclick = () => { try { localStorage.removeItem('lpLobby'); } catch (e) {} go('sanh3d/index.html'); };
+  if ($('btnLobby3d')) $('btnLobby3d').onclick = () => { try { localStorage.removeItem('lpLobby'); } catch (e) {} go('sanh3d/index.html'); };
   if ($('btnGo3d')) $('btnGo3d').onclick = () => { try { localStorage.removeItem('lpLobby'); } catch (e) {} go('sanh3d/index.html'); };
-  if (EMBED) {     // trong sảnh 3D: nút này là chuyển sang sảnh 2D
-    $('btnLobby3d').textContent = 'Chuyển sang sảnh 2D';
-    $('btnLobby3d').onclick = () => { try { localStorage.setItem('lpLobby', '2d'); } catch (e) {} go('index.html?lobby=2d'); };
+  if (EMBED) {     // trong sảnh 3D: giữ listener postMessage mở/đóng bảng
+    if ($('btnLobby3d')) {
+      $('btnLobby3d').textContent = 'Chuyển sang sảnh 2D';
+      $('btnLobby3d').onclick = () => { try { localStorage.setItem('lpLobby', '2d'); } catch (e) {} go('index.html?lobby=2d'); };
+    }
     addEventListener('message', e => {
       if (e.origin !== location.origin || !e.data || !e.data.lp) return;
       const m = { vault: ['vaultOvl', 'vault'], checkin: ['checkinOvl', 'checkin'], friends: ['friendsOvl', 'friends'], settings: ['settingsOvl', 'settings'], profile: ['profileOvl', 'hub'],

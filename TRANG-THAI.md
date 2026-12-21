@@ -4,18 +4,19 @@
 
 ## Hiện tại (cập nhật 21/12/2026, bởi Antigravity)
 
-- Mục tiêu đang theo: hoàn thiện Sảnh 3D thoáng rộng (`RW=7.8m`), bỏ thanh `#dock` trùng lặp, bổ sung đủ 9 khu 3D tương tác trực tiếp (kể cả `SỰ KIỆN` và `CÀI ĐẶT`).
-- Vừa xong trong phiên này (tiếp nối `8fb88e2`):
-  - **Bỏ `#dock` dưới đáy Sảnh 3D (`sanh3d/index.html`, `sanh3d/sanh3d.js`)**: giải phóng hoàn toàn đáy phòng 3D; giữ badge `!` trên nhãn nổi `ĐIỂM DANH` và `BẠN BÈ`; **bật `pointer-events: auto` + click trực tiếp trên cả 9 nhãn nổi `#tags`** (bấm chữ cũng vào khu ngay).
-  - **Mở rộng phòng & thêm 2 khối 3D mới (`tools/blender/build_room.py`, `sanh3d/sanh3d.js`, `sanh3d/room/*`)**: mở rộng phòng từ `6.2m` lên **`7.8m`** (`CAM_POS = (0, 10.2, 12.6)`, `BASE_FOV = 57`); thêm **bục hộp quà `SỰ KIỆN`** (đỏ son + nơ vàng + sao pha lê lơ lửng) và **bục điều khiển `CÀI ĐẶT`** (xanh sapphire + bánh răng vàng xoay); nướng lại `--quick` (`6.614 mặt`, `bake_shell.webp` 429 KB, `bake_props.webp` 377 KB).
-  - **Cache**: gắn `?v=81` cho `sanh3d.js`, tăng `BAN` trong `sw.js` lên `lpz-v81`.
+- Mục tiêu đang theo: tinh chỉnh Sảnh 3D (`7.8m` theo yêu cầu Sếp) và bảng Cài đặt Plaza.
+- Vừa xong trong phiên này (tiếp nối `52a4c90`):
+  - **Sửa vòng tròn nút `×` bị đè viền (`plaza/plaza.css`)**: chuyển `.px`/`.ox` vào `top:16px; right:16px; 36×36; border:0` nằm gọn trong viền vàng của modal.
+  - **Bỏ nút `Vào sảnh 3D` / `Chuyển sang sảnh 2D` trong bảng Cài đặt (`index.html`, `plaza/plaza.js`)** vì đã có nút chuyển ở ngoài.
+  - **Giữ lại phòng 3D `7.8m`** (`52a4c90`) theo yêu cầu Sếp sau khi so sánh phương án `9.0m`.
+  - **Cache**: gắn `?v=82` cho `plaza.css`/`plaza.js`, tăng `BAN` trong `sw.js` lên `lpz-v82`.
 - Kiểm tra đã chạy:
-  - `node --check sanh3d/sanh3d.js`: đạt.
   - `npm test` (qua `gon.py`): ĐẠT 100% — Plaza 8, Reef 14, Blocks 16, Swim 20, Poker 151, server 55+32+32, 0 lỗi.
-  - Trình duyệt `390×844`: xác nhận hết `#dock`, đủ 9 nhãn không đè/cắt nhau, bấm vùng **SỰ KIỆN** và **CÀI ĐẶT** mở đúng bảng modal nhúng & đóng bình thường, `30 fps`, `50 lệnh vẽ`, `15.6k tam giác`, 0 lỗi console, 0 lỗi 404.
-- Chưa làm / Lưu ý để phiên sau chỉnh đẹp:
-  - Trên ảnh chụp `390×844`: góc xoay `rotY` giữa Blender (`build_room.py`) và Three.js (`sanh3d.js`) ngược dấu nhẹ khi đẩy `blocks`/`daily` ra xa tâm phòng (`RW=7.8`), nên màn hình động Blocks/Điểm danh lệch nhẹ khỏi khung nướng; bục `CÀI ĐẶT` hơi sát đèn cây góc phải trước — chỉnh lại dấu `rot` + nhích `settings`/`events` vào trong 0.4–0.6m rồi nướng bản `192 samples` đẹp.
-  - Thử trên máy thật; duyệt push/deploy (`master` ahead 57 commit, chưa push).
+- Chưa làm / Chờ Sếp:
+  - Đang chạy server xem trước ở `http://localhost:18743/sanh3d/index.html` để Sếp xem lại phòng `7.8m`.
+  - Chưa chụp ảnh lại bảng Cài đặt sau khi sửa `.px` và bỏ `#btnLobby3d`.
+  - Chờ Sếp chốt kích thước phòng để chỉnh góc xoay `rot` màn hình động Blocks/Điểm danh & nướng bản `192 samples`.
+  - Thử trên máy thật; duyệt push/deploy (`master` ahead 58 commit, chưa push).
 - Đừng vấp: điện thoại dọc là chính; không push/deploy khi chưa hỏi Sếp; không sửa `poker/game/skin.js`; ví chung `lpSharedWallet`.
 
 ## Quyết định còn hiệu lực
@@ -24,6 +25,10 @@
 - 21/12: Sảnh 3D là mặc định, bỏ `#dock`, đủ 9 khu tương tác trực tiếp trong phòng.
 
 <!-- LICH-SU -->
+
+### Trước đó (21/12/2026, Antigravity — `52a4c90`)
+
+- Bỏ `#dock` trùng, mở rộng phòng `RW=7.8m`, thêm 2 khối `SỰ KIỆN` & `CÀI ĐẶT`, bật bấm nhãn `#tags`, `lpz-v81`.
 
 ### Trước đó (21/12/2026, Antigravity — `8fb88e2`)
 

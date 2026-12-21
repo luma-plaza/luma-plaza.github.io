@@ -280,8 +280,8 @@ body.calm .pHero::after,body.calm .zCard::after{animation:none;display:none}
 #stage .panel::before,#stage .cbox::after{content:'';position:absolute;inset:5px;border-radius:15px;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(var(--gold-3-rgb),.24)}
 #stage .panel h2,#stage .cbox h2{margin:2px 0 14px;font:700 17px/1.25 var(--font);letter-spacing:.18em;text-transform:uppercase;color:var(--gold-1);text-shadow:0 2px 6px rgba(0,0,0,.5)}
 #stage .panel h2::after,#stage .cbox h2::after{content:'';display:block;width:84px;height:1px;margin:10px auto 0;background:linear-gradient(90deg,transparent,var(--gold-3),transparent)}
-#stage .px,#stage .cbox .ox{position:absolute;right:12px;top:12px;width:34px;height:34px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--gold-1);z-index:3;
-  background:rgba(var(--plum-10-rgb),.8)!important;box-shadow:inset 0 0 0 1px rgba(var(--gold-3-rgb),.65)!important}
+#stage .px,#stage .cbox .ox{position:absolute;right:16px;top:16px;width:36px;height:36px;min-height:0;padding:0;border:0!important;border-radius:50%;display:grid;place-items:center;color:var(--gold-1);z-index:3;
+  background:rgba(var(--blue-10-rgb),.88)!important;box-shadow:inset 0 0 0 1.5px rgba(var(--gold-2-rgb),.75),0 2px 8px rgba(0,0,0,.45)!important}
 
 /* bảng điểm danh theo lịch tháng (7 cột chuẩn lịch + mốc tích lũy tháng + điểm danh bù) */
 #stage .cbox.calBox{overflow-y:auto;max-height:92%;padding:18px 14px 16px;text-align:center;max-width:420px;
