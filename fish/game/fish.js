@@ -292,6 +292,10 @@
     $('panelTitle').textContent = {tank:'Cá trong bể', shop:'Cửa hàng', orders:'Đơn hàng', book:'Sách cá'}[tab];
     const collected = A.SPECIES.reduce((n, sp) => n + ['normal', 'gold', 'rainbow'].filter(v => st.book?.[sp.id]?.[v]).length, 0);
     $('panelCount').textContent = {tank:'', shop:'', orders:st.orders.filter(o => o.claimed).length + '/3 đơn', book:collected + '/24 đã sưu tầm'}[tab];
+    if (tab === 'tank') { // tổng số cá + nút mở bảng liệt kê cá trong bể
+      const tl = A.fishInTank(st, st.activeTank), slots = (st.tanks[st.activeTank] || {}).slots || tl.length;
+      $('panelCount').innerHTML = `<button type="button" class="miniBtn" data-tank-list="1">${tl.length}/${slots} cá · Xem tất cả ›</button>`;
+    }
     if (scene.panel(tab,decor,body)) return;
     if (tab === 'tank') {
       if (list.length === 0) {
@@ -594,12 +598,14 @@
     renderAll();
   }
 
-  function dragScroll(el, axis) {
+  function dragScroll(el, axisIn) {
     if (!el) return;
+    const axisNow = () => typeof axisIn === 'function' ? axisIn() : axisIn;
+    let axis = axisNow();
     let down = false, moved = false, start = 0, pos = 0;
     el.addEventListener('pointerdown', e => {
       if (e.pointerType !== 'mouse' || e.button !== 0) return;
-      down = true; moved = false;
+      down = true; moved = false; axis = axisNow();
       start = axis === 'x' ? e.clientX : e.clientY;
       pos = axis === 'x' ? el.scrollLeft : el.scrollTop;
       el.classList.add('dragging');
@@ -622,7 +628,26 @@
       if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; }
     }, true);
   }
-  dragScroll($('panelBody'), 'y');
+  dragScroll($('panelBody'), () => document.querySelector('.reef').dataset.view === 'tank' ? 'x' : 'y'); // màn Bể cá: danh sách cá cuộn ngang
+
+  function ensureDetailEl() {
+    let el = $('fishDetail');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'fishDetail';
+      el.setAttribute('role', 'dialog');
+      el.setAttribute('aria-modal', 'true');
+      $('stage').appendChild(el);
+      el.addEventListener('click', e => {
+        if (e.target === el || e.target.closest('[data-fd-close]')) { el.hidden = true; return; }
+        const openBtn = e.target.closest('[data-fd-open]');
+        if (openBtn) { showFishDetail(Number(openBtn.dataset.fdOpen)); return; }
+        const sellBtn = e.target.closest('[data-fd-sell]');
+        if (sellBtn) { el.hidden = true; handleSell(Number(sellBtn.dataset.fdSell)); }
+      });
+    }
+    return el;
+  }
 
   function showFishDetail(fid) {
     const f = st.fish.find(x => x.id === fid);
@@ -640,19 +665,7 @@
     const pk = S && S.perkOf ? S.perkOf(f.speciesId, pw) : null;
     const pkLines = S && S.perkLines ? S.perkLines(f.speciesId, pw) : [];
     const swimSkill = pk ? pk.text + (pkLines.length ? ' · ' + pkLines.join(', ') : '') : 'Không có';
-    let el = $('fishDetail');
-    if (!el) {
-      el = document.createElement('div');
-      el.id = 'fishDetail';
-      el.setAttribute('role', 'dialog');
-      el.setAttribute('aria-modal', 'true');
-      $('stage').appendChild(el);
-      el.addEventListener('click', e => {
-        if (e.target === el || e.target.closest('[data-fd-close]')) { el.hidden = true; return; }
-        const sellBtn = e.target.closest('[data-fd-sell]');
-        if (sellBtn) { el.hidden = true; handleSell(Number(sellBtn.dataset.fdSell)); }
-      });
-    }
+    const el = ensureDetailEl();
     el.innerHTML = `<div class="fdSheet">
       <div class="fdHero v-${f.variant || 'normal'}">${fishSprite(sp, f.variant)}</div>
       <h3>${sp.name}</h3>
@@ -670,6 +683,25 @@
         <button class="btnSub" data-fd-close="1">Đóng</button>
       </div>
     </div>`;
+    el.hidden = false;
+  }
+
+  // Bảng liệt kê cá trong bể: tổng số, từng loài, từng con (chạm một con để xem chi tiết)
+  function showTankList() {
+    const list = A.fishInTank(st, st.activeTank), tk = A.tankById(st.activeTank), slots = (st.tanks[st.activeTank] || {}).slots || list.length;
+    const bySp = {}; list.forEach(f => { const n = A.byId(f.speciesId).name; bySp[n] = (bySp[n] || 0) + 1; });
+    const sum = Object.keys(bySp).map(n => `${n} ×${bySp[n]}`).join(' · ') || 'Chưa có cá';
+    const el = ensureDetailEl();
+    el.innerHTML = `<div class="fdSheet">
+      <h3>${tk ? tk.name : 'Bể cá'}</h3>
+      <div class="fdSub">${list.length}/${slots} cá<br><small>${sum}</small></div>
+      <div class="fdList">${list.map(f => {
+        const sp = A.byId(f.speciesId), info = A.fishStage(f), vi = A.VARIANTS[f.variant] || A.VARIANTS.normal;
+        const stt = info.mature ? 'Trưởng thành' : info.hungry ? 'Đang đói' : `Còn ${fmtTime(info.remainSec)}`;
+        return `<button type="button" class="fdRow" data-fd-open="${f.id}"><span class="fdThumb v-${f.variant || 'normal'}">${fishSprite(sp, f.variant)}</span>
+          <span class="fdTx"><b>${sp.name}</b><small>${vi.name} · ${stt} · ${A.sellPrice(f)} Vàng</small></span></button>`;
+      }).join('')}</div>
+      <div class="fdBtns"><button class="btnSub" data-fd-close="1">Đóng</button></div></div>`;
     el.hidden = false;
   }
 
@@ -753,6 +785,8 @@
     el.hidden = false;
   }
 
+  $('panelCount').addEventListener('click', e => { if (e.target.closest('[data-tank-list]')) showTankList(); });
+  $('panelTitle').addEventListener('click', () => { if (document.querySelector('.reef').dataset.view === 'tank') showTankList(); });
   $('panelBody').addEventListener('click', e => {
     const btn = e.target.closest('button');
     if (!btn) {

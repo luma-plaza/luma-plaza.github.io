@@ -230,6 +230,14 @@
     spinning = false; $('slSpin').disabled = false; paintSlot();
   };
   $('tSlot').onclick = () => openSlot();
+  // chấm đỏ báo còn lượt quay miễn phí (máy xèng hoặc Đoán lá) trên nút Mini-game và nút 3 chấm (#tMore) trong bàn
+  function paintFreeDot() {
+    if ($('table').hidden) return;
+    let n = 0; try { const w = W(), d = A.today(); n = ECO.slotFree(w, d) + (ECO.guessFree ? ECO.guessFree(w, d) : 0); } catch (e) {}
+    $('tSlot').classList.toggle('dot', n > 0);
+  }
+  G.paintFreeDot = paintFreeDot;
+  setInterval(paintFreeDot, 1500); setTimeout(paintFreeDot, 300);
 
   // ---------- hộp mua vào ----------
   let room = null;

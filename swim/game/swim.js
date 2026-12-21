@@ -1011,7 +1011,7 @@ function showOver() {
   const sc = R.score(g), record = sc > save.best;
   R.endGame(save, g); persist(); updateHud();
   overlay('<h2>Hết ván</h2>' + (record && sc > 0 ? '<p style="color:#ffe9a8;font-weight:700">Kỷ lục mới!</p>' : '') + '<div class="big">' + fmt(sc) + ' m</div><p>' + g.pearls + ' ngọc trai</p>' +
-    '<p>Vàng hôm nay: <b style="color:#ffe69a">' + save.goldToday + '/' + R.DAILY_GOLD_CAP + '</b></p><button class="btnGold" id="goBtn">CHƠI LẠI</button><a class="btnGhost" href="../index.html">Về Plaza</a>');
+    '<p>Vàng hôm nay: <b style="color:#ffe69a">' + save.goldToday + '/' + R.DAILY_GOLD_CAP + '</b></p><button class="btnGold" id="goBtn">CHƠI LẠI</button><a data-noconfirm="1" class="btnGhost" href="../index.html">Về Plaza</a>');
   $('goBtn').onclick = start;
 }
 function start() {
@@ -1151,7 +1151,7 @@ function frame(now) {
   const dt = Math.min(.05, last ? (now - last) / 1000 : 0); last = now;
   const tt = now / 1000;
   const dist = g ? g.dist : 0;
-  if (g && mode === 'play' && !(window.LumaGuide && LumaGuide.running())) { // hướng dẫn gợi ý đang hiện: ván đứng yên
+  if (g && mode === 'play' && !((window.LumaGuide && LumaGuide.running()) || (window.LumaConfirm && LumaConfirm.isOpen()))) { // hướng dẫn gợi ý đang hiện: ván đứng yên
     // chia nhỏ để va chạm không xuyên qua khi máy giật; chậm nhẹ lúc vừa va chạm (hit-stop)
     const effDt = hitSlow > 0 ? dt * .35 : dt;
     hitSlow = Math.max(0, hitSlow - dt);

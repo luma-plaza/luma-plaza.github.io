@@ -383,10 +383,10 @@ html body :is(.ovl,.panel,.cbox,.dlg,.box,#overlay,#guideOvl,.desk) button:not(.
   background:linear-gradient(90deg,transparent 0%,rgba(16,30,52,.38) 18%,rgba(24,44,74,.52) 50%,rgba(16,30,52,.38) 82%,transparent 100%)!important;
   color:#a8bfd4!important;opacity:.75;text-shadow:0 1px 3px rgba(0,8,20,.95)!important}
 /* Nhiệm vụ & Thành tựu: nút "Đi ›" (chưa xong) = mờ xanh lam, nút "Nhận" (xong) = mờ vàng gold rực */
-html body #guideOvl .gdBtn:not(.claim):not(:disabled){
+html body #guideOvl#guideOvl#guideOvl .gdBtn:not(.claim):not(:disabled){
   background:linear-gradient(90deg,transparent 0%,rgba(52,162,235,.20) 18%,rgba(92,204,255,.32) 50%,rgba(52,162,235,.20) 82%,transparent 100%)!important;
   color:#e8f8ff!important;text-shadow:0 1px 3px rgba(0,12,28,.95),0 0 10px rgba(92,204,255,.65)!important}
-html body #guideOvl .gdBtn.claim,html body #guideOvl .gdRow.ready .gdBtn{
+html body #guideOvl#guideOvl#guideOvl .gdBtn.claim,html body #guideOvl#guideOvl#guideOvl .gdRow.ready .gdBtn{
   background:linear-gradient(90deg,transparent 0%,rgba(242,187,72,.28) 18%,rgba(255,226,132,.46) 50%,rgba(242,187,72,.28) 82%,transparent 100%)!important;
   color:#fff9e0!important;text-shadow:0 1px 3px rgba(0,8,20,.95),0 0 14px rgba(255,214,102,.9)!important}
 html body .lkCh:disabled{opacity:1!important;filter:none!important}
@@ -430,3 +430,7 @@ html body #stage #pfAvGrid button.avPick.avPick{background:var(--av) center/cove
 html body #stage #pfAvGrid button.avPick.avPick.on{box-shadow:0 0 0 2px #ffe69a,0 0 12px rgba(242,187,72,.6)!important}
 /* Sảnh 3D: nút ảnh đại diện góc trên giữ bo tròn + nền ảnh (ảnh đặt inline !important từ sanh3d.js) */
 html body button#btnMe#btnMe.me{border-radius:50%!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;background-color:#1b1328!important}
+/* Bàn Poker: chấm đỏ ở nút 3 chấm (#tMore) khi còn lượt quay miễn phí Mini-game: to hơn, có viền tối cho nổi trên điện thoại */
+html body #table #tSide:has(.dot) #tMore::after{content:''!important;position:absolute!important;top:0!important;right:0!important;width:13px!important;height:13px!important;border-radius:50%!important;
+  background:#ff4d4f!important;box-shadow:0 0 0 2px #0b1426,0 0 8px rgba(255,77,79,.9)!important}
+html body #table #tFan button.dot::before{width:11px!important;height:11px!important;box-shadow:0 0 0 2px #0b1426!important;left:auto!important;right:10px!important;top:8px!important}

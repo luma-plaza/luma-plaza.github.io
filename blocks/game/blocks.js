@@ -394,7 +394,7 @@
     overlay('<h2>Hết ván</h2>' + (record && g.score > 0 ? '<p style="color:#ffe9a8;font-weight:700">Kỷ lục mới!</p>' : '') +
       '<div class="big">' + fmt(g.score) + '</div><p>' + g.lines + ' dòng · cấp ' + g.level + '</p>' +
       '<p>Vàng hôm nay: <b style="color:#fbc543">' + save.goldToday + '/' + B.DAILY_GOLD_CAP + '</b></p>' +
-      '<button class="btnGold" id="goBtn">CHƠI LẠI</button><a class="btnGhost" href="../index.html">Về Plaza</a>');
+      '<button class="btnGold" id="goBtn">CHƠI LẠI</button><a class="btnGhost" data-noconfirm="1" href="../index.html">Về Plaza</a>');
     $('goBtn').onclick = start;
     updateHud();
   }
@@ -508,7 +508,7 @@
 
   // ---------- vòng lặp ----------
   let hudKey = '';
-  const guideOn = () => !!(window.LumaGuide && LumaGuide.running());
+  const guideOn = () => !!((window.LumaGuide && LumaGuide.running()) || (window.LumaConfirm && LumaConfirm.isOpen()));
   function frame(now) {
     requestAnimationFrame(frame);
     const dt = Math.min(.05, (now - last) / 1000 || 0);

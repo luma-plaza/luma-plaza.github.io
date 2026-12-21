@@ -35,8 +35,8 @@
         (o.art ? '<div class="cfmArt">' + o.art + '</div>' : '') +
         '<h3 class="cfmTitle">' + esc(o.title || 'Xác nhận') + '</h3><i class="cfmOrn"></i>' +
         (o.lines || []).map(l => '<p class="cfmLine">' + l + '</p>').join('') +
-        '<div class="cfmPrice"><span><i class="cfmCur ' + (chip ? 'chip' : 'gold') + '"></i><b>' + fmt(cost) + '</b> ' + (chip ? 'Chip' : 'Vàng') + '</span>' +
-        (o.gold === undefined ? '' : '<small>Còn lại ' + fmt(have) + ' <em>›</em> <b>' + fmt(Math.max(0, have - cost)) + '</b></small>') + '</div>' +
+        (o.cost == null ? '' : '<div class="cfmPrice"><span><i class="cfmCur ' + (chip ? 'chip' : 'gold') + '"></i><b>' + fmt(cost) + '</b> ' + (chip ? 'Chip' : 'Vàng') + '</span>' +
+        (o.gold === undefined ? '' : '<small>Còn lại ' + fmt(have) + ' <em>›</em> <b>' + fmt(Math.max(0, have - cost)) + '</b></small>') + '</div>') +
         '<button class="cfmOk" type="button">' + esc(o.okText || 'XÁC NHẬN') + '</button>' +
         '<button class="cfmNo" type="button">' + esc(o.cancelText || 'Để sau') + '</button></div>';
       const close = v => {
@@ -57,5 +57,17 @@
       el.querySelector('.cfmOk').focus();
     });
   }
-  window.LumaConfirm = { ask, esc };
+  // Rời game về Plaza: luôn hỏi lại (không có giá). Dùng cho nút Plaza trong mọi game; game đang chạy đứng yên khi hộp mở (isOpen).
+  const leave = () => ask({ kicker: 'RỜI GAME', title: 'Về sảnh Plaza?', lines: ['Bạn đang ở trong game. Thoát ra sảnh LUMA Plaza bây giờ?'], okText: 'VỀ PLAZA', cancelText: 'Ở LẠI' });
+  window.LumaConfirm = { ask, esc, leave, isOpen: () => !!open };
+  // Trang game con (Reef, Blocks, Swim): mọi liên kết về Plaza (nút Plaza, logo, menu tạm dừng) đều qua hộp xác nhận; liên kết có data-noconfirm (màn hết ván) thì đi thẳng.
+  const gm = location.pathname.match(/^(.*\/)(?:fish|blocks|swim)\//);
+  if (gm) document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a || e.defaultPrevented || a.hasAttribute('data-noconfirm') || a.target === '_blank') return;
+    let u; try { u = new URL(a.getAttribute('href'), location.href); } catch (x) { return; }
+    if (u.origin !== location.origin || (u.pathname !== gm[1] && u.pathname !== gm[1] + 'index.html')) return;
+    e.preventDefault(); e.stopPropagation();
+    leave().then(ok => { if (ok) location.href = u.href; });
+  }, true);
 })();

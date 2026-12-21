@@ -96,6 +96,7 @@
     return openTab ? '../index.html?open=' + encodeURIComponent(openTab) : '../index.html';
   }
   async function goPlaza(openTab) {
+    if (window.LumaConfirm && !(await LumaConfirm.leave())) return; // rời game về Plaza: luôn hỏi lại
     A.saveW(true);
     S('open'); LP.buzz('light'); LP.ls.set('lpPlazaSeen', '1');
     const pt = $('portal'), stg = $('stage');
