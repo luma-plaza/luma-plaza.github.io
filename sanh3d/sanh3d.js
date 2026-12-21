@@ -19,9 +19,9 @@ const STATIONS = [
   {id: 'reef',   name: 'LUMA REEF',         tag: 'Hồ cá VIP · săn biến dị',  live: true,  url: '../fish/index.html',   fx: 'glass', fade: '#2a9fd0', x: -2.0, z: -5.4, to: [.6, 9]},
   {id: 'blocks', name: 'LUMA BLOCKS',       tag: 'Xếp hình kiếm Vàng',       live: true,  url: '../blocks/index.html', fx: 'screen',fade: '#6b2fc0', x: 2.0,  z: -5.4, to: [-.6, 9]},
   {id: 'runner', name: 'LUMA SWIM', tag: 'Bơi vô tận dưới nước · né lưới', live: true, url: '../swim/index.html',            fx: 'dive',  fade: '#0b5f8a', x: 0,    z: -8.3, to: [0, 9]},
-  {id: 'vault',  name: 'KHO VÀNG',          tag: 'Ví Vàng và Chip',          live: false, url: '../index.html?lobby=2d',        go: 1, fx: 'near',  fade: '#f2bb48', x: 2.0, z: 2.3, to: [-1.2, 9], note: 'Mở Kho Vàng (trong Plaza)'},
-  {id: 'daily',  name: 'ĐIỂM DANH',         tag: '7 ngày nhận quà',          live: false, url: '../index.html?lobby=2d',        go: 1, fx: 'near',  fade: '#f2bb48', x: 2.15, z: -8.9, to: [0, 9], note: 'Mở Điểm danh (trong Plaza)'},
-  {id: 'friends',name: 'BẠN BÈ',            tag: 'Mời bạn, kết bạn',         live: false, url: '../index.html?lobby=2d&open=friends',        go: 1, fx: 'near',  fade: '#c05a7a', x: -1.9, z: 2.3,  to: [1.2, 9], note: 'Mở Bạn bè (trong Plaza)'}
+  {id: 'vault',  name: 'KHO VÀNG',          tag: 'Ví Vàng và Chip',          live: false, panel: 'vault',    fx: 'near',  fade: '#f2bb48', x: 2.0, z: 2.3, to: [-1.2, 9], note: 'Mở Kho Vàng (trong Plaza)'},
+  {id: 'daily',  name: 'ĐIỂM DANH',         tag: '7 ngày nhận quà',          live: false, panel: 'checkin',  fx: 'near',  fade: '#f2bb48', x: 2.15, z: -8.9, to: [0, 9], note: 'Mở Điểm danh (trong Plaza)'},
+  {id: 'friends',name: 'BẠN BÈ',            tag: 'Mời bạn, kết bạn',         live: false, panel: 'friends', fx: 'near',  fade: '#c05a7a', x: -1.9, z: 2.3,  to: [1.2, 9], note: 'Mở Bạn bè (trong Plaza)'}
 ];
 const N = STATIONS.length;
 STATIONS.forEach(s => {
@@ -249,7 +249,7 @@ const up = e => {
 };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 const sr = $('sr');            // danh sách nút cho bàn phím và trình đọc màn hình
-STATIONS.forEach(s => { const b = document.createElement('button'); b.textContent = s.name + (s.live ? '' : ' (chưa mở)'); b.onclick = () => { if (mode === 'idle') enter(s); }; b.onfocus = () => setHL(s.id); b.onblur = () => setHL(null); sr.appendChild(b); });
+STATIONS.forEach(s => { const b = document.createElement('button'); b.textContent = s.name; b.onclick = () => { if (mode === 'idle') enter(s); }; b.onfocus = () => setHL(s.id); b.onblur = () => setHL(null); sr.appendChild(b); });
 let toastT; function toast(t) { toastEl.textContent = t; toastEl.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => toastEl.style.opacity = 0, 1600); }
 const hint = $('hint'); let hintGone = false; const hideHint = () => { if (!hintGone) { hintGone = true; hint.style.opacity = 0; } };
 setTimeout(hideHint, 5000);
@@ -273,6 +273,7 @@ function endPose(s) {             // điểm đến + điểm nhìn của pha 1 
   }
 }
 function enter(s) {
+  if (s.panel) return openPanel(s.panel);
   mode = 'fly'; hideHint(); document.body.classList.add('busy');
   const P0 = camPos.clone(), L0 = camLook.clone(), E = endPose(s);
   const C = P0.clone().lerp(E.pos, .5).add(v3(0, -.6, 0)), fov0 = camera.fov;
@@ -331,7 +332,7 @@ const fpsEl = $('fps'), showFps = !Q.has('nofps');
 let last = performance.now(), acc = 0, frames = 0, worst = 0, fpsT = performance.now(), slow = 0, fast = 0, lastDraw = 0;
 function frame(now) {
   requestAnimationFrame(frame);
-  const settled = mode === 'idle' && !pt && !hl && Object.values(hlAmt).every(v => v < .01);
+  const settled = (mode === 'idle' || mode === 'panel') && !pt && !hl && Object.values(hlAmt).every(v => v < .01);
   if (settled && now - lastDraw < 33) return;             // đứng yên: hạ còn ~30 khung/giây cho đỡ pin
   const dt = Math.min(.05, (now - last) / 1000); last = now; lastDraw = now;
   if (anim) { const u = Math.min(1, (now - anim.t0) / anim.dur); anim.tick(u); if (u >= 1) { const dn = anim.done; anim = null; dn && dn(); } }
@@ -342,6 +343,7 @@ function frame(now) {
   chand.rotation.y = tt * .1;
   camera.position.copy(camPos); camera.lookAt(camLook);
   renderer.render(scene, camera);
+  placeTags();
   frames++; const dtm = now - (frame.p || now); acc += dtm; worst = Math.max(worst, dtm); frame.p = now;
   if (now - fpsT > 1000) {
     const fps = frames * 1000 / (now - fpsT), avg = acc / frames; fpsT = now;
@@ -350,6 +352,49 @@ function frame(now) {
     if (showFps) { const i = renderer.info.render; fpsEl.textContent = fps.toFixed(0) + ' fps  ' + avg.toFixed(1) + ' ms (tệ nhất ' + worst.toFixed(0) + ')\n' + i.calls + ' lệnh vẽ  ' + (i.triangles / 1000).toFixed(1) + 'k tam giác\nđộ nét ' + scale.toFixed(2) + 'x' + (settled ? '  [đứng yên 30]' : ''); }
     frames = 0; acc = 0; worst = 0;
   }
+}
+/* ---------- HUD, lối tắt, bảng Plaza nhúng (iframe ../index.html?embed=1: dùng đúng giao diện + luật của sảnh 2D, không rời phòng 3D) ---------- */
+const panel = $('panel'); let panelReady = false, panelQ = null;
+const fmt = n => window.PLAZA_CORE ? PLAZA_CORE.fmt(n) : String(n);
+function openPanel(id) {
+  if (mode !== 'idle') return; mode = 'panel'; hideHint(); setHL(null);
+  panel.classList.add('on'); wrap.classList.add('panelOn'); document.body.classList.add('busy');
+  if (panelReady) panel.contentWindow.postMessage({lp: 1, open: id}, location.origin); else panelQ = id;
+}
+function closePanel() { if (mode !== 'panel') return; mode = 'idle'; panel.classList.remove('on'); wrap.classList.remove('panelOn'); document.body.classList.remove('busy'); panelQ = null; }
+let hudKey = '';
+addEventListener('message', e => {
+  if (e.origin !== location.origin || !e.data || !e.data.lp) return; const m = e.data;
+  if (m.ready) { panelReady = true; if (panelQ) { panel.contentWindow.postMessage({lp: 1, open: panelQ}, location.origin); panelQ = null; } }
+  else if (m.closed) closePanel();
+  else if (m.nav) { try { sessionStorage.setItem('lpEnter', ''); } catch (_) {} location.href = m.nav; }
+  else if (m.hud) {
+    const h = m.hud, k = JSON.stringify(h); if (k === hudKey) return;
+    const old = hudKey ? JSON.parse(hudKey) : null; hudKey = k;
+    $('vGold').textContent = fmt(h.gold); $('vChips').textContent = fmt(h.chips); $('meLv').textContent = h.lv;
+    $('btnMe').style.backgroundImage = 'url(' + h.avatar + ')';
+    if (old && old.gold !== h.gold) { const b = $('btnGold'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
+    $('dotDaily').hidden = !h.dailyReady; $('dotFr').hidden = !h.friendsN; $('dotFr').textContent = h.friendsN || '';
+    tagDot.checkin = !!h.dailyReady; refreshTags();
+  }
+});
+panel.src = '../index.html?embed=1&lobby=2d';
+$('btnMe').onclick = () => openPanel('profile'); $('btnChip').onclick = () => openPanel('vault'); $('btnGold').onclick = () => openPanel('vault'); $('btnSet').onclick = () => openPanel('settings');
+document.querySelectorAll('#dock [data-p]').forEach(b => { b.onclick = () => openPanel(b.dataset.p); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && mode === 'panel') panel.contentWindow.postMessage({lp: 1, close: 1}, location.origin); });
+
+/* nhãn nổi trên từng khu: chạm nhãn = chạm khu */
+const TAGS = {poker: ['POKER', 2.0], reef: ['REEF', 3.6], blocks: ['BLOCKS', 3.3], runner: ['SWIM', 3.4], vault: ['KHO VÀNG', 2.6], daily: ['ĐIỂM DANH', 3.6], friends: ['BẠN BÈ', 1.9]};
+const tagDot = {}, tagEls = {};
+const tagsBox = $('tags');
+for (const s of STATIONS) { const el = document.createElement('div'); el.className = 'tag'; tagsBox.appendChild(el); tagEls[s.id] = el; }
+function refreshTags() { for (const s of STATIONS) { const el = tagEls[s.id]; el.innerHTML = TAGS[s.id][0] + (tagDot[s.id] ? '<i class="dot">!</i>' : ''); } }
+refreshTags();
+let tagSig = '';
+function placeTags() {
+  const r = cv.getBoundingClientRect(); const sig = camPos.x + ',' + camPos.y + ',' + camPos.z + ',' + camera.fov + ',' + r.width + ',' + hl; if (sig === tagSig) return; tagSig = sig;
+  for (const s of STATIONS) { tmp.set(s.x, TAGS[s.id][1], s.z).project(camera); const el = tagEls[s.id];
+    el.style.transform = 'translate(' + ((tmp.x + 1) / 2 * r.width).toFixed(1) + 'px,' + ((1 - tmp.y) / 2 * r.height).toFixed(1) + 'px) translate(-50%,-100%)'; el.classList.toggle('on', s.id === hl); }
 }
 $('back').addEventListener('click', () => { try { localStorage.setItem('lpLobby', '2d'); } catch (_) {} });   // chọn Chế độ nhẹ thì nhớ lần sau
 setHL(null);

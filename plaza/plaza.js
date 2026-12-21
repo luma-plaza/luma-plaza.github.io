@@ -3,6 +3,12 @@
   'use strict';
   const C = window.PLAZA_CORE;
   const $ = id => document.getElementById(id);
+  /* Chế độ nhúng (?embed=1): sảnh 3D đặt trang này trong khung trong suốt phía trên phòng 3D; chỉ hiện các bảng (Kho Vàng, Điểm danh, Bạn bè, Cài đặt, Hồ sơ, Sự kiện, Góp ý, Ghi công),
+     nhận lệnh mở qua postMessage {lp:'open', id}, báo {lp:'closed'} khi đóng hết, {lp:'nav', url} khi cần chuyển trang (vào game từ bảng Bạn bè...). */
+  const EMBED = /[?&]embed=1/.test(location.search);
+  if (EMBED) document.documentElement.classList.add('embed');
+  const toParent = m => { try { parent.postMessage(Object.assign({ lp: 1 }, m), location.origin); } catch (e) {} };
+  const go = url => { if (EMBED) toParent({ nav: new URL(url, location.href).href }); else location.href = url; };
   const K_STATE = 'lpPlazaState', K_ACCT = 'lpPlazaAcct', K_PREFS = 'lpPrefs', K_ME = 'lpMe', K_SW = 'lpSharedWallet';
 
   // Thu phóng khung 450×900 vừa màn hình (y hệt LUMA POKER)
@@ -329,7 +335,7 @@
       pt.classList.remove('out'); void pt.offsetWidth; pt.classList.add('on');
     }
     if (stg) stg.classList.add('launch-game');
-    setTimeout(() => { location.href = url; }, 320);
+    setTimeout(() => { go(url); }, 320);
   }
 
   // ---------- dựng giao diện ----------
@@ -365,7 +371,7 @@
     </div>`;
     $('btnPlayPoker').onclick = e => { e.stopPropagation(); launchPoker(); };
     $('pokerCard').onclick = () => launchPoker();
-    const launchReef = () => { writeSW('plaza'); location.href = 'fish/index.html'; };
+    const launchReef = () => { writeSW('plaza'); go('fish/index.html'); };
     $('btnPlayReef').onclick = e => { e.stopPropagation(); launchReef(); };
     $('reefCard').onclick = launchReef;
 
@@ -380,7 +386,7 @@
       b.onclick = () => {
         const g = C.gameById(b.dataset.gid);
         const url = g && g.status === 'live' ? C.resolveUrl(g, isLocal) : null;
-        if (url) { writeSW('plaza'); location.href = url; return; }
+        if (url) { writeSW('plaza'); go(url); return; }
         openGameInfo(b.dataset.gid);
       };
     });
@@ -523,6 +529,11 @@
     paintPrefsUI();
     paintFriendsBadge();
     if (!$('vaultOvl').hidden) paintVaultModal();
+    if (EMBED) {
+      const td = today(), ci = st.checkin || {}, info = C.parseDay(td);
+      toParent({ hud: { gold: st.gold, chips: st.chips, lv: prog.lv, avatar: avatarUrl(heroArt()).replace(/^img\//, '../img/'), name: heroName(),
+        dailyReady: !(ci.month === info.ym && (ci.days || []).indexOf(info.d) >= 0), friendsN: Number(($('frN') && !$('frN').hidden && $('frN').textContent) || 0) } });
+    }
   }
 
   async function syncGoldDelta(dGold) {
@@ -596,12 +607,14 @@
       <div class="pfG"><b>Đấu trường · Phiêu lưu</b><small>Sắp mở</small></div>`;
   }
 
+  let opening = false;
   function closeAll() {
     ['checkinOvl', 'vaultOvl', 'friendsOvl', 'settingsOvl', 'fbOvl', 'credOvl', 'gameOvl', 'profileOvl'].forEach(id => { $(id).hidden = true; });
     document.querySelectorAll('#ltabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'hub'));
+    if (EMBED && !opening) toParent({ closed: 1 });
   }
   function openOvl(id, tabName) {
-    closeAll();
+    opening = true; closeAll(); opening = false;
     $(id).hidden = false;
     if (tabName) document.querySelectorAll('#ltabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tabName));
     if (id === 'vaultOvl') paintVaultModal();
@@ -672,7 +685,17 @@
   // Góp ý & Ghi công Plaza
   $('btnOpenFb').onclick = () => { openOvl('fbOvl', 'settings'); setTimeout(() => $('fbMsg').focus(), 120); };
   $('btnOpenCred').onclick = () => openOvl('credOvl', 'settings');
-  $('btnLobby3d').onclick = () => { try { localStorage.removeItem('lpLobby'); } catch (e) {} location.href = 'sanh3d/index.html'; };
+  $('btnLobby3d').onclick = () => { try { localStorage.removeItem('lpLobby'); } catch (e) {} go('sanh3d/index.html'); };
+  if (EMBED) {     // trong sảnh 3D: nút này là chuyển sang sảnh 2D
+    $('btnLobby3d').textContent = 'Chuyển sang sảnh 2D';
+    $('btnLobby3d').onclick = () => { try { localStorage.setItem('lpLobby', '2d'); } catch (e) {} go('index.html?lobby=2d'); };
+    addEventListener('message', e => {
+      if (e.origin !== location.origin || !e.data || !e.data.lp) return;
+      const m = { vault: ['vaultOvl', 'vault'], checkin: ['checkinOvl', 'checkin'], friends: ['friendsOvl', 'friends'], settings: ['settingsOvl', 'settings'], profile: ['profileOvl', 'hub'],
+        feedback: ['fbOvl', 'settings'], credits: ['credOvl', 'settings'] }[e.data.open];
+      if (e.data.open === 'events') openEvents(); else if (m) openOvl(m[0], m[1]); else if (e.data.close) closeAll();
+    });
+  }
   $('fbSend').onclick = async () => {
     const msg = $('fbMsg').value.trim();
     if (msg.length < 3) { toast('Viết vài chữ trước khi gửi nhé.'); $('fbMsg').focus(); return; }
@@ -712,6 +735,7 @@
   };
 
   document.querySelectorAll('[data-close]').forEach(b => { b.onclick = closeAll; });
+  if (EMBED) { document.addEventListener('click', e => { if (e.target === document.documentElement || e.target === document.body || e.target === $('stageWrap')) closeAll(); }); }
   document.querySelectorAll('.ovl').forEach(o => { o.onclick = e => { if (e.target === o) closeAll(); }; });
   document.querySelectorAll('#ltabs button').forEach(b => {
     b.onclick = () => {
@@ -729,6 +753,7 @@
   addEventListener('pageshow', () => { if (syncSharedWallet()) paint(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && syncSharedWallet()) paint(); });
   paint();
+  if (EMBED) toParent({ ready: 1 });
   dragScroll($('zones'), 'x');
   dragScroll($('pgHome'), 'y');
   if (loggedIn()) syncWallet(false);

@@ -400,3 +400,9 @@ body.hasBar #webBar{display:flex;position:fixed;left:0;right:0;top:0;height:58px
 #wbStore button{background:#000;box-shadow:inset 0 0 0 1px var(--gray-6);text-align:left}
 #wbStore small{display:block;font-size:9px;font-weight:600;opacity:.75}
 #wbMark{background:none;color:var(--gold-1)!important}
+
+/* chế độ nhúng trong sảnh 3D: chỉ còn các bảng, nền trong suốt */
+html.embed,html.embed body{background:transparent!important}
+html.embed #webBar,html.embed #lobby,html.embed #portal{display:none!important}
+html.embed #stageWrap{background:transparent;inset:0}
+html.embed #stageWrap::before{display:none}

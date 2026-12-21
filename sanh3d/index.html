@@ -11,7 +11,7 @@
   #wrap{position:relative;margin:0 auto;width:min(100vw,450px);height:100dvh;max-height:1060px;overflow:hidden;background:#12060c;touch-action:none}
   canvas{display:block;width:100%;height:100%}
   .hud{position:absolute;left:0;right:0;pointer-events:none;padding:0 12px;box-sizing:border-box}
-  #top{top:max(10px,env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:center;gap:8px}
+  #top{top:max(10px,env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:center}
   .pill{pointer-events:auto;min-height:44px;min-width:44px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;
     padding:0 14px;border:0;border-radius:999px;color:#fff;font:700 14px/1 inherit;text-decoration:none;
     background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);backdrop-filter:blur(8px)}
@@ -24,29 +24,66 @@
     background:linear-gradient(#ffe69a,#f2b843);box-shadow:inset 0 1px #fffa,0 8px 22px #f2b84344}
   #go:active{transform:scale(.97)}
   #go[disabled]{background:rgba(255,255,255,.12);color:#cbb;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
-  #dots{display:flex;gap:0;pointer-events:auto;margin-bottom:-6px}
-  #dots button{width:44px;height:44px;border:0;padding:0;background:none;display:grid;place-items:center}
-  #dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3);transition:.2s}
-  #dots .on i{width:18px;border-radius:8px;background:#f2bb48}
-  #bottom,#top,.hint{transition:opacity .35s}
-  body.busy #bottom,body.busy .hint,body.busy #back{opacity:0;pointer-events:none}
+  #bottom,#top,#top2,#dock,.hint{transition:opacity .35s}
+  body.busy #bottom,body.busy #dock,body.busy #top,body.busy #top2,body.busy .hint,body.busy #tags{opacity:0;pointer-events:none}
   .sr{position:absolute;left:0;top:0;width:44px;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none}
   .sr button{display:block;width:44px;height:44px}
   #name{min-height:56px;display:flex;flex-direction:column;justify-content:flex-end;opacity:.8;transition:opacity .2s}
   #name.on{opacity:1}
-  #fade{position:absolute;inset:0;pointer-events:none;opacity:0;background:#fff}
-  #toast{position:absolute;left:50%;top:38%;translate:-50% 0;padding:12px 18px;border-radius:16px;background:#140a14f2;
+  #fade{position:absolute;inset:0;pointer-events:none;opacity:0;background:#fff;z-index:20}
+  #toast{position:absolute;left:50%;top:38%;translate:-50% 0;padding:12px 18px;border-radius:16px;background:#140a14f2;z-index:60;
     box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);font:700 15px/1.3 inherit;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none;max-width:80%}
   #nogl{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:30px;line-height:1.5}
-  .hint{position:absolute;left:0;right:0;top:12%;text-align:center;font:600 13px/1.3 inherit;color:#e9d9a8;opacity:.85;pointer-events:none;transition:opacity .6s;text-shadow:0 1px 6px #000}
+  .hint{position:absolute;left:0;right:0;top:15%;text-align:center;font:600 13px/1.3 inherit;color:#e9d9a8;opacity:.85;pointer-events:none;transition:opacity .6s;text-shadow:0 1px 6px #000}
+  /* thanh trên: hồ sơ + Chip + Vàng + cài đặt */
+  #top{gap:6px}
+  .me{pointer-events:auto;position:relative;flex:none;width:46px;height:46px;border:0;padding:0;border-radius:50%;background:#2a1219 center/cover no-repeat;box-shadow:0 0 0 2px #f2bb48,0 4px 12px #000a}
+  .me b{position:absolute;right:-5px;bottom:-5px;min-width:19px;height:19px;padding:0 4px;box-sizing:border-box;border-radius:10px;background:linear-gradient(#ffe69a,#f2b843);color:#2a1604;font:800 11px/19px inherit;text-align:center}
+  .purse{flex:1;display:flex;gap:6px;justify-content:flex-end;min-width:0}
+  .cur{pointer-events:auto;min-height:44px;padding:0 12px 0 8px;border:0;border-radius:999px;display:inline-flex;align-items:center;gap:6px;color:#fff;font:800 14px/1 inherit;
+    background:rgba(18,6,12,.62);box-shadow:inset 0 0 0 1px rgba(242,187,72,.4);backdrop-filter:blur(8px);font-variant-numeric:tabular-nums}
+  .cur img{width:24px;height:24px;object-fit:contain}
+  .cur.bump{animation:bump .6s}
+  @keyframes bump{40%{transform:scale(1.14);box-shadow:inset 0 0 0 1px #ffe69a,0 0 16px #f2bb4899}}
+  .gear{pointer-events:auto;flex:none;width:46px;height:46px;border:0;border-radius:50%;display:grid;place-items:center;background:rgba(18,6,12,.62);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);backdrop-filter:blur(8px)}
+  .gear img{width:26px;height:26px}
+  #top2{top:calc(max(10px,env(safe-area-inset-top)) + 54px);display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  /* thanh dưới: nhãn khu + 4 lối tắt */
+  #dock{position:absolute;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));display:flex;justify-content:space-around;align-items:flex-end;padding:6px 4px;border-radius:22px;
+    background:linear-gradient(rgba(26,8,16,.72),rgba(14,4,10,.88));box-shadow:inset 0 0 0 1px rgba(242,187,72,.35),0 8px 24px #000b;backdrop-filter:blur(10px)}
+  #dock button{position:relative;pointer-events:auto;flex:1;min-height:56px;border:0;background:none;color:#ffe9b0;font:700 11px/1.1 inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+  #dock button img{width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 2px 3px #000a)}
+  #dock button:active{transform:scale(.94)}
+  .dot{position:absolute;top:2px;right:calc(50% - 26px);min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#e8344f;color:#fff;font:800 11px/18px inherit;text-align:center;box-shadow:0 0 0 2px #1a0810}
+  .dot[hidden]{display:none}
+  #bottom{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 74px)}
+  #name{min-height:48px}
+  /* nhãn nổi trên từng khu */
+  #tags{position:absolute;inset:0;pointer-events:none;overflow:hidden;transition:opacity .3s}
+  .tag{position:absolute;left:0;top:0;white-space:nowrap;padding:3px 8px;border-radius:9px;background:rgba(18,6,12,.66);color:#ffe9b0;font:800 10px/1.2 inherit;letter-spacing:.3px;
+    box-shadow:inset 0 0 0 1px rgba(242,187,72,.35);transition:opacity .2s,filter .2s}
+  .tag.on{color:#2a1604;background:linear-gradient(#ffe69a,#f2b843);box-shadow:0 0 14px #f2bb48aa}
+  .tag .dot{position:static;display:inline-block;margin-left:5px;vertical-align:middle;box-shadow:none}
+  /* khung bảng nhúng: sảnh 2D chỉ hiện các bảng, phủ lên phòng */
+  #panel{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:30;background:transparent;visibility:hidden;pointer-events:none}
+  #panel.on{visibility:visible;pointer-events:auto}
+  #wrap.panelOn canvas{filter:brightness(.55);transition:filter .3s}
 </style>
 </head>
 <body>
 <div id="wrap">
   <canvas id="cv" aria-label="Sảnh 3D LUMA Plaza"></canvas>
-  <div id="fade"></div>
+  <div id="tags" aria-hidden="true"></div>
   <div class="hud" id="top">
-    <a class="pill" href="../index.html?lobby=2d" id="back">Chế độ nhẹ</a>
+    <button class="me" id="btnMe" aria-label="Hồ sơ"><b id="meLv">1</b></button>
+    <div class="purse">
+      <button class="cur" id="btnChip" aria-label="Chip Poker"><img src="../img/chip.webp" alt=""><span id="vChips">0</span></button>
+      <button class="cur" id="btnGold" aria-label="Kho Vàng"><img src="../img/gold.webp" alt=""><span id="vGold">0</span></button>
+    </div>
+    <button class="gear" id="btnSet" aria-label="Cài đặt"><img src="../img/i6-gear.webp" alt=""></button>
+  </div>
+  <div class="hud" id="top2">
+    <a class="pill" href="../index.html?lobby=2d" id="back">Sảnh 2D</a>
     <div id="fps" aria-hidden="true"></div>
   </div>
   <div class="hint" id="hint">Chạm vào một món trong phòng để vào</div>
@@ -54,9 +91,18 @@
     <div id="name"><small>Chạm vào một khu để vào</small></div>
     <div id="sr" class="sr" role="group" aria-label="Các khu"></div>
   </div>
+  <nav id="dock" aria-label="Lối tắt Plaza">
+    <button data-p="vault"><img src="../img/i6-chest.webp" alt="">Kho Vàng</button>
+    <button data-p="checkin"><img src="../img/i6-calendar.webp" alt="">Điểm danh<i class="dot" id="dotDaily" hidden>!</i></button>
+    <button data-p="friends"><img src="../img/i6-profile.webp" alt="">Bạn bè<i class="dot" id="dotFr" hidden></i></button>
+    <button data-p="events"><img src="../img/i6-gift.webp" alt="">Sự kiện</button>
+  </nav>
+  <iframe id="panel" title="Bảng Plaza" allowtransparency="true"></iframe>
+  <div id="fade"></div>
   <div id="toast" role="status"></div>
-  <div id="nogl"><div>Máy này chưa hỗ trợ 3D (WebGL2).<br><a class="pill" href="../index.html?lobby=2d" style="margin-top:14px">Về sảnh thường</a></div></div>
+  <div id="nogl"><div>Máy này chưa hỗ trợ 3D (WebGL2).<br><a class="pill" href="../index.html?lobby=2d" style="margin-top:14px">Về sảnh 2D</a></div></div>
 </div>
+<script src="../core/plaza.js"></script>
 <script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>
 <script type="module" src="sanh3d.js"></script>
 </body>
