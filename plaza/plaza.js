@@ -654,16 +654,127 @@
     $('gmHero').style.setProperty('--hero', `url(${ART[g.id] || '../img/bg-lobby.webp'})`);
     $('gmTitle').textContent = g.name;
     $('gmSub').textContent = g.sub;
+    $('gmDesc').hidden = false;
     $('gmDesc').textContent = g.desc;
     $('gmMeta').innerHTML = 'Trạng thái: <b>Sắp mở</b> · Phần thưởng: <b>Vàng chung toàn Plaza</b> (chơi game nào cũng kiếm được Vàng).';
     openOvl('gameOvl', 'hub');
   }
+  const EV_SPIN_PRIZES = [
+    { label: '+1 Vàng', gold: 1, w: 30 },
+    { label: '+5K Chip', chip: 5000, w: 28 },
+    { label: '+2 Vàng', gold: 2, w: 20 },
+    { label: '+3 Vàng', gold: 3, w: 12 },
+    { label: '+5 Vàng', gold: 5, w: 7 },
+    { label: 'JACKPOT +10V', gold: 10, w: 3 }
+  ];
+  const EV_CHEST_NAMES = ['Sapphire', 'Hồng Ngọc', 'Hoàng Kim'];
+  const EV_CHEST_PRIZES = [
+    { label: '+2 Vàng', gold: 2 },
+    { label: '+4 Vàng', gold: 4 },
+    { label: '+8K Chip', chip: 8000 }
+  ];
+  let evSpinning = false;
+  function evPickWeighted() {
+    const sum = EV_SPIN_PRIZES.reduce((a, p) => a + p.w, 0);
+    let r = Math.random() * sum;
+    for (let i = 0; i < EV_SPIN_PRIZES.length; i++) {
+      r -= EV_SPIN_PRIZES[i].w;
+      if (r <= 0) return i;
+    }
+    return 0;
+  }
+  function evGrant(prize, src) {
+    syncSharedWallet();
+    if (prize.gold) st.gold = (st.gold || 0) + prize.gold;
+    if (prize.chip) st.chips = (st.chips || 0) + prize.chip;
+    ls.set(K_STATE, JSON.stringify(st));
+    writeSW(src);
+    paint();
+  }
+  function renderEventsContent() {
+    const td = today();
+    const spunToday = ls.get('lpEvSpinDay') === td;
+    const spunPrize = ls.get('lpEvSpinPrize') || '';
+    const chestToday = ls.get('lpEvChestDay') === td;
+    const chestRes = lsJ('lpEvChestRes');
+    const reelHtml = EV_SPIN_PRIZES.map((p, i) =>
+      `<div class="evSlot${spunToday && p.label === spunPrize ? ' win' : ''}${i === 5 ? ' jp' : ''}" data-slot="${i}">` +
+      `<i class="${p.gold ? 'goldI' : 'chipI'}"></i><span>${p.label.replace('JACKPOT ', '')}</span></div>`
+    ).join('');
+    const chestsHtml = EV_CHEST_NAMES.map((nm, i) => {
+      const open = chestToday && chestRes;
+      const picked = open && chestRes.pick === i;
+      const pz = open ? chestRes.items[i] : null;
+      return `<button class="evChest${picked ? ' picked' : open ? ' open' : ''}" data-chest="${i}"${open || evSpinning ? ' disabled' : ''}>` +
+        `<span class="evChIcon">${picked ? '👑' : open ? '✨' : '🎁'}</span>` +
+        `<b>${nm}</b>` +
+        `<small>${open && pz ? pz.label : 'Chọn 1 rương'}</small></button>`;
+    }).join('');
+    $('gmMeta').innerHTML =
+      `<div class="evList">` +
+        `<div class="evCard">` +
+          `<div class="evHead"><b>🎡 Vòng Quay May Mắn</b><span class="evTag${spunToday ? ' done' : ''}">${spunToday ? 'ĐÃ NHẬN' : 'ĐANG MỞ'}</span></div>` +
+          `<p class="evDesc">1 lượt quay miễn phí mỗi ngày — có cơ hội nổ <b>Jackpot +10 Vàng</b>!</p>` +
+          `<div class="evReel" id="evReel">${reelHtml}</div>` +
+          `<button class="evBtn${spunToday ? ' muted' : ' gold'}" id="evSpinBtn"${spunToday || evSpinning ? ' disabled' : ''}>${spunToday ? 'Đã nhận hôm nay: ' + spunPrize : 'QUAY NGAY (MIỄN PHÍ)'}</button>` +
+        `</div>` +
+        `<div class="evCard">` +
+          `<div class="evHead"><b>🗝️ Rương Kho Báu Bí Ẩn</b><span class="evTag${chestToday ? ' done' : ''}">${chestToday ? 'ĐÃ MỞ' : 'ĐANG MỞ'}</span></div>` +
+          `<p class="evDesc">Chọn 1 trong 3 rương mỗi ngày để nhận Vàng hoặc Chip thưởng!</p>` +
+          `<div class="evChests">${chestsHtml}</div>` +
+        `</div>` +
+      `</div>`;
+    const sb = $('evSpinBtn');
+    if (sb && !spunToday) sb.onclick = () => {
+      if (evSpinning) return;
+      evSpinning = true;
+      sb.disabled = true;
+      sb.textContent = 'Đang quay...';
+      const slots = $('evReel').querySelectorAll('.evSlot');
+      const winIdx = evPickWeighted();
+      const totalSteps = 18 + winIdx;
+      let step = 0;
+      const tick = () => {
+        slots.forEach(s => s.classList.remove('hit'));
+        const cur = step % EV_SPIN_PRIZES.length;
+        slots[cur].classList.add('hit');
+        if (step >= totalSteps) {
+          evSpinning = false;
+          const prize = EV_SPIN_PRIZES[winIdx];
+          ls.set('lpEvSpinDay', td);
+          ls.set('lpEvSpinPrize', prize.label);
+          evGrant(prize, 'ev-spin');
+          toast('Chúc mừng! Vòng quay trúng ' + prize.label + '!');
+          renderEventsContent();
+          return;
+        }
+        step++;
+        const delay = step > totalSteps - 6 ? 140 + (step - (totalSteps - 6)) * 38 : 75;
+        setTimeout(tick, delay);
+      };
+      tick();
+    };
+    $('gmMeta').querySelectorAll('[data-chest]').forEach(btn => {
+      btn.onclick = () => {
+        if (chestToday || evSpinning) return;
+        const pick = +btn.dataset.chest;
+        const items = EV_CHEST_PRIZES.slice().sort(() => Math.random() - 0.5);
+        const prize = items[pick];
+        ls.set('lpEvChestDay', td);
+        ls.set('lpEvChestRes', JSON.stringify({ pick, items }));
+        evGrant(prize, 'ev-chest');
+        toast('Mở rương ' + EV_CHEST_NAMES[pick] + ': nhận ' + prize.label + '!');
+        renderEventsContent();
+      };
+    });
+  }
   function openEvents() {
     $('gmHero').style.setProperty('--hero', 'url(../img/bg-lobby.webp)');
     $('gmTitle').textContent = 'Sự kiện Plaza';
-    $('gmSub').textContent = 'Một tài khoản · Một ví Vàng & Bạn bè chung';
-    $('gmDesc').textContent = 'LUMA POKER đã mở cửa trong Sảnh Plaza. LUMA Reef, LUMA Blocks và LUMA Swim đã mở; Phiêu lưu đang được dựng để bạn thay đổi không khí và kiếm Vàng tự do.';
-    $('gmMeta').innerHTML = 'Hạn mức đồng bộ offline máy chủ hiện tại: <b>100M chip/ngày</b> &amp; <b>1.000 vàng/ngày</b>.';
+    $('gmSub').textContent = '2 sự kiện hoạt động mỗi ngày · Thưởng Vàng & Chip thật';
+    $('gmDesc').textContent = '';
+    $('gmDesc').hidden = true;
+    renderEventsContent();
     openOvl('gameOvl', 'hub');
   }
 

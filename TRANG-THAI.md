@@ -4,20 +4,22 @@
 
 ## Hiện tại (cập nhật 21/12/2026, bởi Antigravity)
 
-- Mục tiêu đang theo: bỏ hoàn toàn kiểu đóng hộp trên **LUMA BLOCKS** và đồng bộ hệ token AAA không hộp / kính mờ xuyên suốt với **LUMA SWIM** qua `kit/kit.css`.
-- Vừa xong trong phiên này (tiếp nối `416158f`):
-  - **Token dùng chung (`kit/kit.css`)**: thêm `--aaa-sh` (bóng chữ halo sắc nét trên nền nghệ thuật) và `--aaa-glass` (kính mờ chuyển sắc Sapphire–Vàng) vào `:root`.
-  - **LUMA BLOCKS không đóng hộp (`blocks/game/blocks.css`, `blocks/game/blocks.js`)**:
-    - Bỏ sạch hộp/nền/viền quanh `.bxStats` (`ĐIỂM/DÒNG/KỶ LỤC`) và `.bxBox` (`GIỮ/CẤP/VÀNG NGÀY/TIẾP`), thay bằng chữ nổi bóng halo `--aaa-sh` và gạch dọc vàng mờ tinh tế.
-    - Đồng bộ menu đầu `#overlay` dùng `var(--aaa-glass)` + `backdrop-filter: blur(12px)` và lưới mốc 2×2 `.tierGrid`/`.tierPill` giống hệt **LUMA SWIM**.
-  - **Cache**: gắn `?v=95` cho `kit.css`, `blocks.css`, `blocks.js` trong `blocks/index.html`; nâng `BAN` trong `sw.js` lên `lpz-v95`.
+- Mục tiêu đang theo: làm **2 sự kiện hoạt động mỗi ngày** trong **SỰ KIỆN PLAZA** và khởi tạo hệ thống **`DESIGN.md`** đồng nhất toàn Plaza trên **Stitch Design**.
+- Vừa xong trong phiên này (tiếp nối `d53e4a9`):
+  - **2 Sự kiện trực tiếp có thưởng thật (`plaza/plaza.js`, `plaza/plaza.css`)**:
+    - **🎡 Vòng Quay May Mắn**: 1 lượt quay miễn phí/ngày, 6 ô có trọng số (`+1V`, `+5K Chip`, `+2V`, `+3V`, `+5V`, **`JACKPOT +10V`**), hiệu ứng đèn chạy chậm dần rồi cộng thẳng vào `lpSharedWallet`.
+    - **🗝️ Rương Kho Báu Bí Ẩn**: chọn 1 trong 3 rương (`Sapphire`, `Hồng Ngọc`, `Hoàng Kim`) mỗi ngày để nhận ngẫu nhiên `+2V`, `+4V` hoặc `+8K Chip`, mở xong lật xem cả 2 rương còn lại.
+    - Tự động hiện lại `#gmDesc` khi mở các khu sắp mở sau khi vừa mở bảng Sự kiện.
+  - **Hệ thống `DESIGN.md` trên Stitch Design**:
+    - Tạo project **`LUMA PLAZA — AAA Design System`** (`projects/6785866997314650757`) và lưu `DESIGN.md` chuẩn hóa toàn bộ bảng màu Sapphire–Vàng, `Baloo 2`, quy tắc **HUD không đóng hộp (`--aaa-sh`)**, kính mờ (`--aaa-glass`), nút sơn mài `14px`, bố cục từng game và 2 sự kiện ngày.
+  - **Cache**: gắn `?v=96` cho `plaza.css` & `plaza.js` trong `index.html`; nâng `BAN` trong `sw.js` lên `lpz-v96`.
 - Kiểm tra đã chạy:
-  - `node --check blocks/game/blocks.js`: đạt.
-  - `npm test` (qua `gon.py`): ĐẠT 100% — Plaza 8, Reef 14, Blocks 16, Swim 21, Poker 151, server 55+32+32, 0 lỗi.
+  - `node --check plaza/plaza.js`: đạt.
+  - `npm test` (qua `gon.py`): Plaza 8, Reef 14, Blocks 16, Swim 21, Poker 151 đạt (lần 1 vướng 1 test random `blind tăng theo phút 6 phút` bên `server`); chạy lại `npm --prefix server test`: **ĐẠT 55/55 + 32/32**, 0 lỗi.
 - Chưa làm / Chờ Sếp:
-  - Chưa mở lại trình duyệt kiểm tra trực quan (`http://localhost:18743/blocks/index.html`).
-  - Đã gợi ý plugin **Stitch Design** nếu Sếp muốn thiết kế hệ thống UI/DESIGN.md trực quan trên canvas 2D.
-  - Chờ Sếp duyệt giao diện mới & push/deploy (chưa push).
+  - Chưa chụp/đẩy toàn bộ màn hình live của 4 game lên canvas Stitch để phê bình/tối ưu chi tiết từng màn (có thể làm bước tiếp theo trên project `6785866997314650757`).
+  - Chưa mở lại trình duyệt test tay Vòng Quay & Rương Kho Báu (`http://localhost:18743/sanh3d/index.html` → bấm `SỰ KIỆN`).
+  - Chưa push/deploy (tệp trung gian Blender vẫn để unstaged).
 - Đừng vấp: điện thoại dọc là chính; không push/deploy khi chưa hỏi Sếp; không sửa `poker/game/skin.js`; ví chung `lpSharedWallet`.
 
 ## Quyết định còn hiệu lực
@@ -26,6 +28,10 @@
 - 21/12: Sảnh 3D là mặc định, chốt phòng `7.8m`, bỏ `#dock`, đủ 9 khu tương tác trực tiếp; mục Poker đổi thành **LUMA CARD**.
 
 <!-- LICH-SU -->
+
+### Trước đó (21/12/2026, Antigravity — `d53e4a9`)
+
+- LUMA BLOCKS: thêm `--aaa-sh` & `--aaa-glass` vào `kit/kit.css`, bỏ đóng hộp HUD (chỉ số nổi halo `--aaa-sh`), đồng bộ menu kính mờ + lưới mốc 2×2 với LUMA SWIM; `lpz-v95`.
 
 ### Trước đó (21/12/2026, Antigravity — `416158f`)
 
