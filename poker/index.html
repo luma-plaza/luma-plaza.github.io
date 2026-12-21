@@ -289,7 +289,10 @@
   });
   const SY = LP_SYNC.create({ keys: ['lpWallet', 'lpPrefs'], localFirst: { lpPrefs: 1 }, merge: { lpWallet: (a, b) => {
     const x = ECO.unpack(a), y = ECO.unpack(b), base = (x.earnedGold || 0) * 1000 + (x.earnedChips || 0) >= (y.earnedGold || 0) * 1000 + (y.earnedChips || 0) ? x : y, o = base === x ? y : x;
-    base.owned = Object.assign({}, o.owned, base.owned); return ECO.pack(base); } } });
+    base.owned = Object.assign({}, o.owned, base.owned);
+    // ví VAULT (đăng nhập Google) là nguồn sự thật cho chip/vàng: bản lưu /save không được ghi đè số dư máy này
+    if (G.srvWallet && G.srvWallet.on()) { base.chips = x.chips; base.gold = x.gold; }
+    return ECO.pack(base); } } });
   LP.acctSetup({ clientId: '965413648749-pacces0qq6btdtvhh2ji5jjd4t4iu9bu.apps.googleusercontent.com', sync: SY, onReload: () => location.reload() });
   G.init();
 })();

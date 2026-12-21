@@ -6,8 +6,7 @@
   const FX = window.FX = {};
   let cv, cx, parts = [], raf = 0, stage;
   const calm = () => document.body.classList.contains('calm');
-  FX.speed = 1; // >1 = nhanh hơn
-  FX.wait = ms => new Promise(r => setTimeout(r, ms / FX.speed));
+  FX.wait = ms => new Promise(r => setTimeout(r, ms));
 
   FX.init = function (st) {
     stage = st; cv = document.getElementById('fx'); cv.width = 450 * 2; cv.height = 900 * 2; cx = cv.getContext('2d'); cx.scale(2, 2);
@@ -68,7 +67,7 @@
   // ---------- bay ----------
   // Bay một phần tử từ (x0,y0) tới (x1,y1) theo đường cong. Phần tử phải position:absolute, left/top = 0.
   FX.fly = function (el, x0, y0, x1, y1, o) {
-    o = o || {}; const dur = (o.dur || 420) / FX.speed, arc = o.arc == null ? -40 : o.arc, r0 = o.r0 || 0, r1 = o.r1 || 0, s0 = o.s0 || 1, s1 = o.s1 || 1;
+    o = o || {}; const dur = o.dur || 420, arc = o.arc == null ? -40 : o.arc, r0 = o.r0 || 0, r1 = o.r1 || 0, s0 = o.s0 || 1, s1 = o.s1 || 1;
     const mx = (x0 + x1) / 2, my = (y0 + y1) / 2 + arc, frames = [];
     for (let i = 0; i <= 10; i++) {
       const t = i / 10, u = 1 - t, x = u * u * x0 + 2 * u * t * mx + t * t * x1, y = u * u * y0 + 2 * u * t * my + t * t * y1;
@@ -91,7 +90,7 @@
   FX.spot = function (x, y, on) { const s = document.getElementById('spot'); if (x != null) { s.style.setProperty('--sx', x + 'px'); s.style.setProperty('--sy', y + 'px'); } s.classList.toggle('on', !!on); };
   FX.stamp = function (text, x, y, color) {
     const d = document.createElement('div'); d.className = 'stamp'; d.textContent = text; d.style.left = x + 'px'; d.style.top = y + 'px';
-    if (color) d.style.color = color; stage.appendChild(d); setTimeout(() => d.remove(), 1500 / FX.speed);
+    if (color) d.style.color = color; stage.appendChild(d); setTimeout(() => d.remove(), 1500);
   };
   FX.rare = function (title, sub) {
     const r = document.getElementById('rare'); r.innerHTML = `<div><b>${title}</b><small>${sub || ''}</small></div>`;
@@ -101,7 +100,7 @@
   // đếm số nhảy
   FX.count = function (el, from, to, ms, fmt) {
     const t0 = performance.now(); fmt = fmt || (v => v.toLocaleString('vi-VN'));
-    return new Promise(res => { (function step() { const k = Math.min(1, (performance.now() - t0) / (ms / FX.speed)); const e = 1 - Math.pow(1 - k, 3);
+    return new Promise(res => { (function step() { const k = Math.min(1, (performance.now() - t0) / ms); const e = 1 - Math.pow(1 - k, 3);
       el.textContent = fmt(Math.round(from + (to - from) * e)); if (k < 1) requestAnimationFrame(step); else res(); })(); });
   };
 })();

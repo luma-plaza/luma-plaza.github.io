@@ -30,7 +30,7 @@ function makeEnv() {
   return { SESSION_KEY:'secret', GOOGLE_CLIENT_IDS:'CID', VAULT:{ idFromName:n=>n, get:n=>({ fetch:(u,o)=>getDO(n).fetch(new Request(u, o)) }) }, getDO };
 }
 const env = makeEnv();
-const R=(m,path,body,auth)=>handleVault(new Request('https://x'+path,{method:m,headers:{Origin:'https://duynh2405.github.io',...(auth?{Authorization:'Bearer '+auth}:{})},body:body?JSON.stringify(body):undefined}),env,path);
+const R=(m,path,body,auth)=>handleVault(new Request('https://x'+path,{method:m,headers:{Origin:'https://haiduy2405.github.io',...(auth?{Authorization:'Bearer '+auth}:{})},body:body?JSON.stringify(body):undefined}),env,path);
 
 let sessionTok = '';
 await t('đăng nhập → lưu → tải → xóa', async()=>{ const a=await (await R('POST','/auth',{idToken:await tok(good)})).json(); if(!a.token) throw new Error('no token');
@@ -96,7 +96,7 @@ await t('sang ngày mới UTC: trần offline đặt lại', async()=>{
 await t('bàn online (Room) phát lệnh trả chip về Vault khi rời bàn và khi thắng S&G, không lộ sub', async()=>{
   const r = Room.create({ code: 'VLT001', mode: 'cash', room: 'c1' }, 1000);
   if (!r.needsCashHold('k1')) throw new Error('needsCashHold');
-  r.join('k1', 'An', 1000, 6000, { sub: '1234567890' });
+  r.join('k1', 'An', 1000, 6000, { sub: '1234567890', held: true });
   if (r.needsCashHold('k1')) throw new Error('already seated');
   const v = JSON.stringify(r.viewFor('k1'));
   if (v.includes('1234567890')) throw new Error('leaked sub');
@@ -109,6 +109,22 @@ await t('bàn online (Room) phát lệnh trả chip về Vault khi rời bàn v�
   s.bot('k1', 1, 1000);
   const chk = s.canStart('k1');
   if (!chk.ok || chk.subs.length !== 1 || chk.subs[0].sub !== '1234567890') throw new Error(JSON.stringify(chk));
+});
+await t('người đăng nhập vào ghế mà chưa giữ chip VAULT (vd. từ hàng chờ) ngồi với 0 chip, không in chip mới', async () => {
+  const r = Room.create({ code: 'VLT002', mode: 'cash', room: 'c1' }, 1000);
+  const i = r.join('k9', 'Bo', 1000, 6000, { sub: '555' });
+  if (i < 0 || r.s.T.seats[i].stack !== 0) throw new Error('stack ' + (i >= 0 && r.s.T.seats[i].stack));
+  r.leave('k9', 2000); const ops = r.drainVault();
+  if (ops.length !== 1 || ops[0].amt !== 0) throw new Error(JSON.stringify(ops));
+});
+await t('trả chip VAULT: gửi lại cùng rid không cộng 2 lần; part chỉ trừ một phần mục giữ', async () => {
+  const w = freshWallet(1000);
+  holdChips(w, { code: 'ABC123', amt: 5000, mode: 'cash' }, 1000);
+  holdChips(w, { code: 'ABC123', amt: 5000, mode: 'cash' }, 1000);
+  releaseChips(w, { code: 'ABC123', amt: 5000, rid: 'r1', part: true }, 1000);
+  if (!w.holds.ABC123 || w.holds.ABC123.amt !== 5000) throw new Error('part ' + JSON.stringify(w.holds));
+  const c0 = w.chips; releaseChips(w, { code: 'ABC123', amt: 7000, rid: 'r2' }, 1000); releaseChips(w, { code: 'ABC123', amt: 7000, rid: 'r2' }, 1000);
+  if (w.chips !== c0 + 7000 || w.holds.ABC123) throw new Error('dup ' + w.chips);
 });
 
 console.log(res.join('\n'));

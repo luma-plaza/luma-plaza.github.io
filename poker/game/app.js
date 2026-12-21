@@ -10,6 +10,7 @@
   const SUIT = ['♠', '♥', '♦', '♣'], RK = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
   const trim = x => x.replace(/\.?0+$/, ''), fmt = n => n >= 1e9 ? trim((n / 1e9).toFixed(2)) + 'B' : n >= 1e6 ? trim((n / 1e6).toFixed(2)) + 'M' : n >= 1e3 ? trim((n / 1e3).toFixed(2)) + 'K' : String(n);
   const today = () => new Date().toLocaleDateString('sv-SE');
+  const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   const wait = FX.wait;
 
   // ---------- vị trí ghế (khung 450×900). Ghế 0 luôn là người chơi ----------
@@ -36,7 +37,7 @@
     if (p.art && ART['av-' + p.art]) { el.style.backgroundImage = `url(${ART['av-' + p.art]})`; el.textContent = ''; return; }
     const c = AV_COLORS[p.ci % AV_COLORS.length];
     el.style.backgroundImage = `radial-gradient(circle at 35% 30%,${c},#140f18 85%)`;
-    el.innerHTML = `<span style="display:grid;place-items:center;height:100%;font:900 22px/1 var(--display);color:#fff;text-shadow:0 2px 4px #000">${(p.name || '?').split(' ').pop()[0]}</span>`;
+    el.innerHTML = `<span style="display:grid;place-items:center;height:100%;font:900 22px/1 var(--display);color:#fff;text-shadow:0 2px 4px #000">${esc(((p.name || '?').split(' ').pop() || '?')[0])}</span>`;
   }
 
   // ---------- âm thanh ----------
@@ -292,7 +293,7 @@
       const add = (e.to != null ? e.to : G.disp.bet[i] + (e.amt || 0)) - G.disp.bet[i];
       bubble(i, e.kind, e.to);
       if (e.kind === 'allin') {
-        const p = G.pos[i]; FX.spot(p[0], p[1], true); $('stage').classList.add('focus'); setTimeout(() => $('stage').classList.remove('focus'), 1700 / FX.speed); S('allin'); LP.buzz('heavy'); LP.music.duck(2200);
+        const p = G.pos[i]; FX.spot(p[0], p[1], true); $('stage').classList.add('focus'); setTimeout(() => $('stage').classList.remove('focus'), 1700); S('allin'); LP.buzz('heavy'); LP.music.duck(2200);
         if (G.say && Math.random() < .5) G.say('allin');
         FX.stamp('ALL-IN', p[0] < 225 ? p[0] + 80 : p[0] - 80, p[1] - 10); FX.shake();
         await putChips(i, add); FX.burst(p[0], p[1], { n: 26, colors: ['#f99447', '#fbc543', '#f8f2ff'] });
@@ -514,9 +515,9 @@
     const v = TB.view(G.T, i), P = BOT.persona(p.persona), t0 = Date.now();
     const d = BOT.decide(v, P, Math.random, G.level, G.minds && G.minds[i]);
     let think = BOT.thinkMs(v, d, P, Math.random, G.minds && G.minds[i]) * .8, hk = false;
-    while (Date.now() - t0 < think / FX.speed) {
+    while (Date.now() - t0 < think) {
       ring(i, 1 - (Date.now() - t0) / TURN_MS, '#62ac2a'); await wait(60);
-      if (!hk && (Date.now() - t0) * FX.speed > BOT.HECKLE_MS) { hk = true; if (heckle(i)) { BOT.mindHeckled(G.minds && G.minds[i]); think = Math.min(think, (Date.now() - t0) * FX.speed + 500 + Math.random() * 1200); } }
+      if (!hk && (Date.now() - t0) > BOT.HECKLE_MS) { hk = true; if (heckle(i)) { BOT.mindHeckled(G.minds && G.minds[i]); think = Math.min(think, (Date.now() - t0) + 500 + Math.random() * 1200); } }
     }
     ring(i, 0); s.classList.remove('turn');
     if (d.tell && G.T.hand.street > 0) { const t = s.querySelector('.tell'); t.textContent = '(' + d.tell.text + ')'; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 1800); if (G.onTell) G.onTell(i, p, d.tell); }
@@ -539,7 +540,7 @@
     animateInfo();
     const stk0 = T.seats.map(x => x ? x.stack : null);
     let evs = TB.startHand(T);
-    G.disp = null; G.disp_showdown = null;
+    G.disp = null;
     await animate(evs);
     while (!T.hand.done) {
       const L = TB.legal(T); if (!L) break;
@@ -599,7 +600,7 @@
   }
   // Vào bàn chỉ có mình (Sếp 21/12 chiều): chạm ghế trống để mời người chơi (bot) hoặc mời bạn. Bàn 9 ghế.
   async function startSession(mode, room, buyAmt) {
-    G.mode = mode; G.room = room; G.quit = false; G.goOnline = null; NAMES_USED.clear(); G.size = 9; G.minds = {};
+    G.mode = mode; G.room = room; G.quit = false; G.goOnline = null; G.tipQ = 0; NAMES_USED.clear(); G.size = 9; G.minds = {};
     const n = G.size, seats = [], people = [];
     if (mode === 'cash') {
       const buy = Math.min(W.chips, buyAmt || room.buyMax); G.buy = buy;
@@ -679,7 +680,7 @@
           G.T.seats[i] = { id: b.uid, name: b.name, stack: Math.round(40 + Math.random() * 110) * G.T.bb, bot: true }; G.minds[i] = BOT.mindNew();
         }
         const me = G.T.seats[HERO];
-        if (G.tipQ && me.stack > 0) { const t = Math.min(me.stack, G.tipQ); me.stack -= t; G.tipQ = 0; }
+        if (G.tipQ && me.stack > 0) { const t = Math.min(me.stack, G.tipQ); me.stack -= t; G.tipQ = 0; saveW(); }
         if (me.stack <= 0 && G.auto && G.auto.rebuy && W.chips >= G.room.buyMin) { const b = Math.min(W.chips, G.buy); ECO.spendChips(W, b); me.stack = b; saveW(); S('coin'); LP.toast('Tự động mua thêm ' + fmt(b) + ' chip'); }
         else if (me.stack > 0 && G.auto && G.auto.top && me.stack < G.buy && W.chips > 0) { const b = Math.min(W.chips, G.buy - me.stack); ECO.spendChips(W, b); me.stack += b; saveW(); }
         LP.ls.set('lpSeat', JSON.stringify({ chips: me.stack }));
@@ -739,9 +740,6 @@
     p.querySelector('#lvGo').onclick = () => { p.remove(); leave(); };
   };
   $('tSet').onclick = () => LP.openSettings();
-  // tốc độ ván: chỉ 1X hoặc 2X (Sếp 21/12), công tắc nằm trong Cài đặt; bản cũ lưu 3X thì về 2X
-  // Bỏ tính năng Chơi nhanh 2X (Sếp 21/12): luôn chạy tốc độ chuẩn 1X
-  FX.speed = 1; LP.ls.del('lpSpeed');
   function updateInfo() {
     const T = G.T; if (!T) return;
     $('tInfo').innerHTML = G.mode === 'online' ? (G.onlineInfo ? G.onlineInfo() : '')
@@ -755,7 +753,7 @@
   // ---------- màn hình ----------
   function show(name) { $('lobby').hidden = name !== 'lobby'; $('table').hidden = name !== 'table'; document.body.classList.toggle('atTable', name === 'table'); }
   function toLobby() {
-    G.quit = true; if (G.closeThrow) G.closeThrow(); if (G.mode === 'online' && G.onlineClose) G.onlineClose(); show('lobby'); document.querySelectorAll('.panel').forEach(p => p.remove()); $('actions').classList.add('off'); closeRaise();
+    G.quit = true; G.tipQ = 0; if (G.closeThrow) G.closeThrow(); if (G.mode === 'online' && G.onlineClose) G.onlineClose(); show('lobby'); document.querySelectorAll('.panel').forEach(p => p.remove()); $('actions').classList.add('off'); closeRaise();
     G.mood = 'menu'; LP.music.set('menu'); paintLobby();
   }
 
@@ -802,7 +800,8 @@
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && pullSW() && !$('lobby').hidden) paintLobby(); });
   G.init = async function () {
     fit(); FX.init($('stage'));
-    G.size = 9; G.level = 'normal';  // Sếp chốt 21/12: bot một mức cố định, không cho đổi G.squeezeOn = true;
+    G.size = 9; G.level = 'normal'; // Sếp chốt 21/12: bot một mức cố định, không cho đổi
+    G.squeezeOn = true;
     const files = {}; SFX_NAMES.forEach(n => { files[n] = [0, 1].map(k => `audio/sfx-${n}-${k}.mp3`); });
     LP.cfg.synth = SYN;
     // Điểm danh 7 ngày đã chuyển ra LUMA Plaza (tránh trùng lặp 2 nơi); ở Poker chỉ chốt xếp hạng tuần Poker
@@ -826,7 +825,7 @@
   G.files = () => { const f = {}; SFX_NAMES.concat(NEM_SFX).forEach(n => f[n] = [0, 1, 2].map(k => `audio/sfx-${n}-${k}.mp3`)); return f; };
   // tiếng ném đồ (Stable Audio 3, tools/am-thanh/dot-nem.json); thiếu tệp thì nem.js dùng âm tổng hợp
   const NEM_SFX = ['bay', 'rose', 'kiss', 'tomato', 'egg', 'beer', 'champagne', 'bomb', 'cake'].map(n => 'nem-' + n);
-  G.api = { heroName, heroArt, esc: t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), K, ECO, makeCard, setFace, W: () => W, saveW, fmt, S, today, panel, paintLobby, startSession, ART, heroLv, avatarStyle, HERO, wait };
+  G.api = { heroName, heroArt, esc, K, ECO, makeCard, setFace, W: () => W, saveW, fmt, S, today, panel, paintLobby, startSession, ART, heroLv, avatarStyle, HERO, wait };
   // cho bàn online (game/online.js): dùng lại bàn này, chỉ thay nguồn sự kiện
   G.int = { loop, addBot, removeBot, seatedN, paintSeat, buildTable, paintAll, animate, heroTurn, cancelHero: () => { if (heroResolve) heroResolve(null); }, show, toLobby, makeCard, setFace, place, holePos, boardX, BOARD_Y, betPos, setBet, setPot, setStack, ring, clearBubbles, updateMeter, updatePossible, hidePossible, updateInfo, revealAll, syncPre, SEATS, CENTER, lerp, TURN_MS };
   window.__lp = { G, TB, W: () => W, startSession, toLobby, MD };

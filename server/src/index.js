@@ -13,9 +13,7 @@ import { newCode } from './room.js';
 import { PlayerBox, handleFriends } from './friends.js';
 export { Vault, Inbox, TableRoom, PlayerBox };
 
-const ORIGINS = ['https://duynh2405.github.io', 'http://localhost:8741', 'http://127.0.0.1:8741', 'https://localhost', 'http://localhost', 'capacitor://localhost'];
-const DEV = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/; // máy dev (cổng nào cũng được)
-const cors = req => { const o = req.headers.get('Origin') || ''; return { 'Access-Control-Allow-Origin': ORIGINS.includes(o) || DEV.test(o) ? o : ORIGINS[0], 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', Vary: 'Origin' }; };
+import { cors, originOk } from './cors.js';
 
 async function handleRoom(req, env, url) {
   const h = cors(req);
@@ -36,6 +34,8 @@ async function handleRoom(req, env, url) {
   }
   const stub = env.TABLE.get(env.TABLE.idFromName(m[1]));
   if (m[2]) {
+    const og = req.headers.get('Origin'); // trình duyệt luôn gửi Origin: chặn trang lạ mở WebSocket bằng phiên người khác
+    if (og && !originOk(og)) return new Response('Origin không được phép', { status: 403 });
     const h2 = new Headers(req.headers);
     h2.delete('X-Luma-Sub');
     const tok = url.searchParams.get('t');

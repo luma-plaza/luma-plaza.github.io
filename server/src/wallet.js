@@ -126,11 +126,18 @@ export function holdChips(w, { code, amt, mode } = {}, now = Date.now()) {
   return { ok: true, ...walletView(w, now) };
 }
 
-export function releaseChips(w, { code, amt } = {}, now = Date.now()) {
+// rid: mã lệnh trả (bàn gửi lại khi lỗi mạng) — trả trùng mã thì bỏ qua, không cộng 2 lần.
+// part: chỉ trả lại một phần đã giữ (vd. giữ trùng do 2 kết nối cùng lúc), không xóa cả mục giữ của bàn.
+export function releaseChips(w, { code, amt, rid, part } = {}, now = Date.now()) {
   normWallet(w, now); w.seeded = true;
   const n = Math.max(0, Math.floor(Number(amt) || 0));
   const c = String(code || '').slice(0, 12);
-  if (c) delete w.holds[c];
+  const r = String(rid || '').slice(0, 32);
+  if (!Array.isArray(w.rids)) w.rids = [];
+  if (r && w.rids.includes(r)) return { ok: true, dup: true, ...walletView(w, now) };
+  if (r) { w.rids.push(r); if (w.rids.length > 64) w.rids.splice(0, w.rids.length - 64); }
+  if (c && part && w.holds[c]) { w.holds[c].amt -= n; if (!(w.holds[c].amt > 0)) delete w.holds[c]; }
+  else if (c) delete w.holds[c];
   if (n > 0) w.chips += n;
   w.t = now;
   return { ok: true, ...walletView(w, now) };

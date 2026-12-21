@@ -3,7 +3,7 @@
  *  GET  /feedback?key=<FEEDBACK_KEY>            → trang HTML liệt kê góp ý (mới nhất trước)
  * Không lưu địa chỉ IP: chỉ dùng bản băm IP trong bộ nhớ để chặn gửi dồn (tối đa 5 lần/giờ). */
 const MAX_MSG = 1500, MAX_CONTACT = 120, PER_HOUR = 5, KEEP = 2000;
-const ORIGINS = ['https://duynh2405.github.io', 'http://localhost:8741', 'http://127.0.0.1:8741', 'https://localhost', 'http://localhost', 'capacitor://localhost'];
+import { cors as corsH } from './cors.js';
 
 export class Inbox {
   constructor(ctx) { this.ctx = ctx; this.hits = new Map(); }
@@ -24,8 +24,7 @@ export class Inbox {
   }
 }
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-function cors(req) { const o = req.headers.get('Origin');
-  return { 'Access-Control-Allow-Origin': ORIGINS.includes(o) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o || '') ? o : ORIGINS[0], 'Access-Control-Allow-Methods': 'POST,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', Vary: 'Origin' }; }
+const cors = req => corsH(req, 'POST,OPTIONS');
 async function sha(s) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join(''); }
 
 export async function handleFeedback(req, env, url) {

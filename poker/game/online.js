@@ -119,7 +119,7 @@
     if (want && G.T) { I.paintAll(); paintAway(); }
   }
   function roomEvent(e, quiet) {
-    const p = e.seat != null && e.seat >= 0 && G.people[e.seat], nm = esc(e.name || (p && p.name) || '');
+    const p = e.seat != null && e.seat >= 0 && G.people[e.seat], nm = String(e.name || (p && p.name) || ''); // LP.toast dùng textContent: không esc (esc sẽ hiện &amp;...)
     if (e.kind === 'timeout' && e.seat === HERO) { LP.toast('Hết giờ: bàn tự xem/bỏ giúp bạn.'); return; }
     if (quiet) return;
     if (e.kind === 'heckle') { if (G.heckle) G.heckle(e.seat, e.to, e.text, e.item); return; }
@@ -127,7 +127,7 @@
     if (e.kind === 'level') { S('levelup'); FX.stamp('CẤP ' + (e.idx + 1), 225, 330, 'var(--gray-0)'); LP.toast('Blind tăng: ' + fmt(e.sb) + '/' + fmt(e.bb) + (e.ante ? ' · ante ' + e.ante : '')); return; }
     const txt = { sit: nm + ' vào bàn', leave: nm + ' rời bàn', drop: nm + ' mất kết nối', wait: nm + ' đang chờ ghế', watch: nm + ' vào xem',
       bot: nm + ' vào bàn', unbot: nm + ' sẽ rời bàn sau ván này', start: 'Giải bắt đầu · ' + e.n + ' người',
-      rebuy: e.seat === HERO ? '' : (p ? esc(p.name) : 'Một người') + ' mua thêm ' + fmt(e.amt || 0) }[e.kind];
+      rebuy: e.seat === HERO ? '' : (p ? p.name : 'Một người') + ' mua thêm ' + fmt(e.amt || 0) }[e.kind];
     if (txt && !(e.kind === 'sit' && e.seat === HERO)) LP.toast(txt);
   }
   function tell(e) {
@@ -299,7 +299,8 @@
     p.querySelector('#rHome').onclick = () => { p.remove(); leaveNow(); };
   }
   // tắt app giữa bàn thường online quá 3 phút (máy chủ đã nhả ghế sau 2 phút): trả chip về ví
-  { const o = lsJ('lpOnSeat'); if (o && Date.now() - (o.t || 0) > 180000) { credit(o.chips); LP.ls.del('lpOnSeat'); } }
+  // đã đăng nhập thì máy chủ VAULT tự trả chip giữ trên bàn: chỉ cần kéo ví về, không cộng tay (tránh cộng 2 lần)
+  { const o = lsJ('lpOnSeat'); if (o && Date.now() - (o.t || 0) > 180000) { if (!srvW()) credit(o.chips); else setTimeout(() => G.srvWallet.pull(), 800); LP.ls.del('lpOnSeat'); } }
 
   // ---------- vào / rời phòng ----------
   // info: {mode, cfg}; buy: số chip mang vào (đã trừ ví) cho bàn thường
@@ -395,7 +396,10 @@
       const st = T.seats[HERO].stack; credit(st); LP.ls.del('lpSeat');
       if (srvW()) await G.srvWallet.push();
       buy = Math.max(room.buyMin, Math.min(room.buyMax, st, W().chips));
-      if (!srvW()) { ECO.spendChips(W(), buy); A.saveW(); }
+      if (!srvW()) {
+        if (ECO.spendChips(W(), buy)) { A.saveW(); LP.toast('Không đủ chip để mua vào bàn online này.'); I.toLobby(); return; } // trả về chuỗi lỗi khi thiếu chip
+        A.saveW();
+      }
     } else if (srvW()) {
       await G.srvWallet.push();
     }
@@ -476,7 +480,7 @@
   $('onLast').onclick = async () => {
     const o = lsJ('lpOnSeat'), q = lsJ('lpOnSng'), c = (o && o.code) || (q && q.code);
     let info; try { info = await api('/room/' + c); } catch (e) { offline(); return; }
-    if (!info) { if (o) { credit(o.chips); LP.ls.del('lpOnSeat'); LP.toast('Bàn không còn, chip đã trả về ví.'); } if (q) LP.ls.del('lpOnSng'); paintLast(); A.paintLobby(); return; }
+    if (!info) { if (o) { if (!srvW()) credit(o.chips); else G.srvWallet.pull(); LP.ls.del('lpOnSeat'); LP.toast('Bàn không còn, chip đã trả về ví.'); } if (q) LP.ls.del('lpOnSng'); paintLast(); A.paintLobby(); return; }
     enter(c, info);
   };
   const prevLobby = G.onLobby; G.onLobby = () => { if (prevLobby) prevLobby(); paintLast(); };

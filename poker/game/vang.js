@@ -95,7 +95,7 @@
   function plazaUrl(openTab) {
     return openTab ? '../index.html?open=' + encodeURIComponent(openTab) : '../index.html';
   }
-  function goPlaza(openTab) {
+  async function goPlaza(openTab) {
     A.saveW(true);
     S('open'); LP.buzz('light'); LP.ls.set('lpPlazaSeen', '1');
     const pt = $('portal'), stg = $('stage');
@@ -108,7 +108,10 @@
       pt.classList.add('on');
     }
     if (stg) stg.classList.add('leave-to-plaza');
-    setTimeout(() => { location.href = plazaUrl(openTab); }, 300);
+    // đã đăng nhập: đẩy chênh lệch ví lên VAULT trước khi rời (tối đa 2,5 giây), nếu không Plaza kéo ví cũ về và mất phần vừa thắng
+    const sent = on() ? Promise.race([push().catch(() => {}), new Promise(r => setTimeout(r, 2500))]) : null;
+    await Promise.all([sent, new Promise(r => setTimeout(r, 300))]);
+    location.href = plazaUrl(openTab);
   }
   G.goPlaza = goPlaza;
   if ($('backPlaza')) $('backPlaza').onclick = () => goPlaza();

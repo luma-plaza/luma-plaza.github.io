@@ -11,7 +11,7 @@
 import { freshWallet, normWallet, walletView, syncDelta, exchangeGold, buyCosmetic, buyVip, holdChips, releaseChips } from './wallet.js';
 
 const SESSION_DAYS = 180, MAX_BLOB = 64 * 1024;
-const ORIGINS = ['https://duynh2405.github.io', 'http://localhost:8741', 'http://127.0.0.1:8741', 'https://localhost', 'http://localhost', 'capacitor://localhost'];
+import { cors as corsH } from './cors.js';
 
 export class Vault {
   constructor(ctx) { this.ctx = ctx; }
@@ -103,11 +103,7 @@ async function readSession(secret, req) {
   return m ? readSessionToken(secret, m[1]) : null;
 }
 
-function cors(req) {
-  const o = req.headers.get('Origin');
-  return { 'Access-Control-Allow-Origin': ORIGINS.includes(o) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o || '') ? o : ORIGINS[0], 'Access-Control-Allow-Methods': 'GET,PUT,POST,DELETE,OPTIONS',
-    'Access-Control-Allow-Headers': 'Authorization,Content-Type', 'Access-Control-Max-Age': '86400', Vary: 'Origin' };
-}
+const cors = req => corsH(req, 'GET,PUT,POST,DELETE,OPTIONS', 'Authorization,Content-Type');
 const json = (req, o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', ...cors(req) } });
 
 export async function handleVault(req, env, path) {

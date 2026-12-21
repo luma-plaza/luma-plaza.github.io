@@ -5,7 +5,7 @@ const storage = { put: async (k, v) => mem.set(k, v), delete: async ks => ks.for
   list: async ({ prefix, reverse, limit } = {}) => { let ks = [...mem.keys()].filter(k => k.startsWith(prefix || '')).sort(); if (reverse) ks.reverse(); if (limit) ks = ks.slice(0, limit); return new Map(ks.map(k => [k, mem.get(k)])); } };
 const box = new Inbox({ storage });
 const env = { FEEDBACK_KEY: 'k3y', INBOX: { idFromName: n => n, get: () => ({ fetch: (u, o = {}) => box.fetch(new Request(u, o)) }) } };
-const post = (body, ip = '1.2.3.4') => handleFeedback(new Request('https://x/feedback', { method: 'POST', headers: { Origin: 'https://duynh2405.github.io', 'CF-Connecting-IP': ip }, body: JSON.stringify(body) }), env, new URL('https://x/feedback'));
+const post = (body, ip = '1.2.3.4') => handleFeedback(new Request('https://x/feedback', { method: 'POST', headers: { Origin: 'https://haiduy2405.github.io', 'CF-Connecting-IP': ip }, body: JSON.stringify(body) }), env, new URL('https://x/feedback'));
 const get = key => handleFeedback(new Request('https://x/feedback?key=' + key), env, new URL('https://x/feedback?key=' + key));
 const res = []; const t = async (n, f) => { try { await f(); res.push('ok   ' + n); } catch (e) { res.push('FAIL ' + n + ' ' + e.message); } };
 await t('góp ý trống bị từ chối', async () => { if ((await post({ msg: ' ' })).status !== 400) throw new Error(); });

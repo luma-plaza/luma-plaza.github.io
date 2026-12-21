@@ -1,11 +1,23 @@
 /* LUMA POKER — service worker: chơi được khi không có mạng.
  * Mã (html/js/css/json): lấy mạng trước, mất mạng thì dùng bản đã lưu (sửa code không bị kẹt bản cũ).
  * Ảnh, tiếng, phông: lấy bản đã lưu trước (nặng, ít đổi). Đổi BAN khi muốn xóa sạch bộ nhớ cũ. */
-const BAN = 'lp-v52';
+const BAN = 'lp-v53';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'kit/kit.css', 'game/game.css', 'game/plaza-bridge.css',
   'core/cards.js', 'core/table.js', 'core/equity.js', 'core/bot.js', 'core/coach.js', 'core/aitool.js', 'core/modes.js', 'core/names.js', 'core/economy.js',
   'kit/sync.js', 'kit/kit.js', 'kit/account.js', 'game/fx.js', 'game/depth.js', 'game/extra.js', 'game/extra2.js', 'game/skin.js', 'game/touch.js', 'game/hoso.js', 'game/nem.js', 'game/vang.js', 'game/thay.js', 'game/online.js', 'game/friends.js', 'game/pwa.js', 'game/app.js',
-  'img/bg-casino.webp', 'img/dealer.webp', 'img/logo.webp', 'img/chip.webp', 'img/gold.webp', 'img/gem.webp', 'icons/icon-192.png', 'fonts/baloo2-var.woff2', 'fonts/bevietnam-Bold.woff2', 'fonts/bevietnam-Regular.woff2'];
+  'icons/icon-32.png', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png',
+  'fonts/baloo2-var.woff2', 'fonts/bevietnam-Regular.woff2', 'fonts/bevietnam-SemiBold.woff2', 'fonts/bevietnam-Bold.woff2',
+  'img/bg-casino.webp', 'img/bg-lobby.webp', 'img/bg-plaza.webp', 'img/dealer.webp', 'img/logo.webp', 'img/chip.webp', 'img/gold.webp', 'img/gem.webp',
+  'img/nu-banner.webp', 'img/nu-lounge.webp', 'img/nu-host.webp', 'img/banner-event.webp', 'img/card-sng.webp', 'img/ribbon.webp',
+  'img/mini-slot.webp', 'img/mini-guess.webp', 'img/slot-bg.webp', 'img/slot-top.webp', 'img/guess-bg.webp', 'img/card-joker.webp',
+  'img/room-c1.webp', 'img/room-c2.webp', 'img/room-c3.webp', 'img/room-c4.webp', 'img/room-c5.webp',
+  'img/back-classic.webp', 'img/back-royal.webp', 'img/back-neon.webp', 'img/felt-velvet.webp', 'img/felt-emerald.webp', 'img/felt-onyx.webp',
+  'img/i6-cards.webp', 'img/i6-shop.webp', 'img/i6-scroll.webp', 'img/i6-lobby.webp', 'img/i6-rank.webp', 'img/i6-mini.webp', 'img/i6-chest.webp',
+  'img/i6-crown.webp', 'img/i6-gear.webp', 'img/i6-chat.webp', 'img/i6-gift.webp', 'img/i6-calendar.webp', 'img/i6-profile.webp', 'img/i6-history.webp',
+  'img/av-p1.webp', 'img/av-p2.webp', 'img/av-p3.webp', 'img/av-p4.webp', 'img/av-hung.webp', 'img/av-vy.webp', 'img/av-khang.webp', 'img/av-phu.webp',
+  'img/av-linh.webp', 'img/av-ba.webp', 'img/av-tuan.webp', 'img/av-mai.webp', 'img/av-long.webp', 'img/av-bin.webp',
+  'img/sy-cherry.webp', 'img/sy-bell.webp', 'img/sy-star.webp', 'img/sy-seven.webp', 'img/sy-diamond.webp',
+  'img/throw-rose.webp', 'img/throw-tomato.webp', 'img/throw-egg.webp', 'img/throw-kiss.webp', 'img/throw-beer.webp', 'img/throw-champagne.webp', 'img/throw-bomb.webp', 'img/throw-cake.webp'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(BAN).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== BAN).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

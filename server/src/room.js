@@ -83,11 +83,12 @@ export class Room {
       if (me.seat >= 0 && s.T.seats[me.seat]) Object.assign(s.T.seats[me.seat], { name, art, lv });
       return me.seat;
     }
-    me = s.people[key] = { seat: -1, name, art, lv, sub, on: true, seen: now, leave: false, buy: s.mode === 'cash' ? this.clampBuy(buy) : 0 };
+    me = s.people[key] = { seat: -1, name, art, lv, sub, on: true, seen: now, leave: false, held: false, buy: s.mode === 'cash' ? this.clampBuy(buy) : 0 };
     Object.keys(s.botBy).forEach(i => { if (s.botBy[i] === '*') s.botBy[i] = key; }); // bot mang sang từ bàn offline: của người mở bàn
     if (this.locked()) { this.emit({ t: 'room', kind: 'watch', name }); return -1; } // giải đã bắt đầu: chỉ xem
     const seat = s.T.seats.findIndex(x => !x);
     if (seat < 0) { s.wait.push(key); this.emit({ t: 'room', kind: 'wait', name }); return -1; }
+    me.held = !!look.held; // chip mua vào đã giữ trong VAULT (chỉ tính khi ngồi được ngay)
     this.seat(key, seat, now);
     return seat;
   }
@@ -120,7 +121,7 @@ export class Room {
     Object.keys(s.people).forEach(k => {
       const p = s.people[k], i = p.seat;
       if (p.sub && i >= 0 && s.T.seats[i]) {
-        s.vops.push({ op: 'release', sub: p.sub, key: k, amt: Math.max(0, s.T.seats[i].stack | 0), mode: 'cash' });
+        s.vops.push({ op: 'release', sub: p.sub, key: k, amt: Math.max(0, s.T.seats[i].stack | 0), mode: 'cash', rid: tok() + tok() });
         s.T.seats[i].stack = 0;
       }
     });
@@ -129,7 +130,7 @@ export class Room {
   seat(key, i, now) {
     const s = this.s, p = s.people[key];
     delete s.bots[i]; delete s.botBy[i]; delete s.minds[i];
-    s.T.seats[i] = { id: 'u' + i, pub: tok(), name: p.name, stack: s.mode === 'sng' ? s.cfg.stack : p.buy, bot: false, out: false, art: p.art, lv: p.lv };
+    s.T.seats[i] = { id: 'u' + i, pub: tok(), name: p.name, stack: s.mode === 'sng' ? s.cfg.stack : (p.sub && !p.held ? 0 : p.buy), bot: false, out: false, art: p.art, lv: p.lv };
     p.seat = i;
     this.emit({ t: 'room', kind: 'sit', seat: i, name: p.name });
     this.kick(now);
@@ -148,7 +149,7 @@ export class Room {
   free(key, now) { // người rời hẳn: bàn thường để ghế trống (hoặc người chờ ngồi); giải đang chơi thì bot ngồi thay giữ chip
     const s = this.s, p = s.people[key], i = p.seat;
     if (s.mode === 'cash' && p.sub && i >= 0 && s.T.seats[i]) {
-      s.vops.push({ op: 'release', sub: p.sub, key, amt: Math.max(0, s.T.seats[i].stack | 0), mode: 'cash' });
+      s.vops.push({ op: 'release', sub: p.sub, key, amt: Math.max(0, s.T.seats[i].stack | 0), mode: 'cash', rid: tok() + tok() });
     }
     delete s.people[key];
     if (i < 0) return;

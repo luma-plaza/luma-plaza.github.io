@@ -35,6 +35,7 @@ export class TableRoom {
     const sub = (req.headers.get('X-Luma-Sub') || '').slice(0, 48);
     const pair = new WebSocketPair();
     const wallets = {};
+    let held = 0;
     if (sub && this.room.needsCashHold(key)) {
       const buy = this.room.clampBuy(url.searchParams.get('buy'));
       const hr = await this.vaultOp(sub, '/hold', { code: this.room.s.code, amt: buy, mode: 'cash' });
@@ -44,11 +45,15 @@ export class TableRoom {
         return new Response(null, { status: 101, webSocket: pair[0] });
       }
       if (hr.chips != null) wallets[key] = { chips: hr.chips, gold: hr.gold };
+      held = buy;
     }
     // một máy khách một kết nối: đóng kết nối cũ cùng khóa
     this.ctx.getWebSockets(key).forEach(ws => { try { ws.close(4000, 'Mở ở nơi khác'); } catch (e) {} });
     this.ctx.acceptWebSocket(pair[1], [key]);
-    this.room.join(key, url.searchParams.get('n'), Date.now(), url.searchParams.get('buy'), { art: url.searchParams.get('a'), lv: url.searchParams.get('l'), sub });
+    // trong lúc chờ VAULT, kết nối khác cùng khóa có thể đã vào, hoặc bàn đã đủ ghế: trả lại phần vừa giữ
+    const existed = !!this.room.s.people[key];
+    const seat = this.room.join(key, url.searchParams.get('n'), Date.now(), url.searchParams.get('buy'), { art: url.searchParams.get('a'), lv: url.searchParams.get('l'), sub, held: held > 0 && !existed });
+    if (held && (existed || seat < 0)) this.room.s.vops.push({ op: 'release', sub, key, amt: held, mode: 'cash', part: true, rid: crypto.randomUUID() });
     await this.flush(wallets);
     return new Response(null, { status: 101, webSocket: pair[0] });
   }
@@ -127,13 +132,16 @@ export class TableRoom {
     await this.flush();
   }
   async settleVault(wallets) {
-    const vops = this.room.drainVault();
+    const vops = this.room.drainVault(), retry = [];
     for (const op of vops) {
       if (op.op === 'release' && op.sub) {
-        const rr = await this.vaultOp(op.sub, '/release', { code: this.room.s.code, amt: op.amt, mode: op.mode });
-        if (rr && rr.ok && op.key && rr.chips != null) wallets[op.key] = { chips: rr.chips, gold: rr.gold };
+        let rr = null;
+        try { rr = await this.vaultOp(op.sub, '/release', { code: this.room.s.code, amt: op.amt, mode: op.mode, rid: op.rid, part: op.part }); } catch (e) {}
+        if (rr && rr.ok) { if (op.key && rr.chips != null) wallets[op.key] = { chips: rr.chips, gold: rr.gold }; }
+        else if ((op.tries = (op.tries || 0) + 1) < 30) retry.push(op); // lỗi mạng/ví: giữ lại, lần flush/alarm sau gửi lại (rid chống cộng trùng)
       }
     }
+    if (retry.length) this.room.s.vops = retry.concat(this.room.s.vops || []);
   }
   async flush(wallets = {}) {
     const r = this.room;
@@ -149,7 +157,8 @@ export class TableRoom {
     const idle = !socks.length && (!r.s.T.hand || r.s.T.hand.done);
     r.s.idleSince = idle ? (r.s.idleSince || Date.now()) : 0;
     await this.ctx.storage.put('room', r.toJSON());
-    const w = r.wake();
-    await this.ctx.storage.setAlarm(idle ? Date.now() + 24 * 3600e3 : Math.max(Date.now() + 50, w || Date.now() + 5000));
+    const w = r.wake(), pend = (r.s.vops || []).length ? Date.now() + 20000 : 0; // còn lệnh trả VAULT chưa xong: 20 giây sau thử lại
+    const at = idle ? Date.now() + 24 * 3600e3 : Math.max(Date.now() + 50, w || Date.now() + 5000);
+    await this.ctx.storage.setAlarm(pend ? Math.min(at, pend) : at);
   }
 }

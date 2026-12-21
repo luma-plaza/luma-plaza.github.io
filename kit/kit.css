@@ -82,15 +82,6 @@ button.pri{color:var(--gray-0);font-weight:700;text-shadow:0 1px 1px rgba(var(--
 .linkbtn{all:unset;cursor:pointer;display:block;margin:10px auto 0;font-size:12px;color:var(--mut);text-decoration:underline;text-underline-offset:2px}
 .linkbtn.warn{color:var(--red-3)}
 
-/* ---------- bảng (modal) ---------- */
-.modal{position:fixed;inset:0;z-index:42;display:none;place-items:center;padding:14px;background:rgba(var(--gray-10-rgb),.74);backdrop-filter:blur(3px)}
-.modal.on{display:grid}
-.modal .box{width:100%;max-width:420px;max-height:92dvh;overflow:auto;padding:18px 20px;border-radius:18px;border:1px solid rgba(var(--gold-3-rgb),.25);
-  background:linear-gradient(170deg,rgba(var(--gray-9-rgb),.97),rgba(var(--gray-10-rgb),.98));
-  box-shadow:inset 0 0 0 3px rgba(var(--gray-10-rgb),.9),inset 0 0 0 4px rgba(var(--gold-3-rgb),.18),0 10px 30px rgba(0,0,0,.6);animation:kitPop .28s}
-.modal h2{margin:0 0 10px;color:var(--goldL);letter-spacing:.5px}
-@keyframes kitPop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
-
 /* ---------- dòng cài đặt, công tắc, thanh âm lượng ---------- */
 .orow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.07);cursor:pointer}
 .orow span{font-size:14.5px}.orow small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
@@ -117,10 +108,8 @@ button.pri{color:var(--gray-0);font-weight:700;text-shadow:0 1px 1px rgba(var(--
 #acctIn{width:100%}
 
 /* ---------- góp ý ---------- */
-#fbSheet .box{text-align:left}
 #fbMsg,#fbWho{width:100%;margin:0 0 8px;padding:10px 12px;border-radius:12px;border:1px solid rgba(var(--gold-3-rgb),.4);background:#0006;color:var(--gray-0);font:14px/1.45 var(--font);resize:vertical}
 #fbMsg:focus,#fbWho:focus{outline:2px solid var(--gold-2);outline-offset:1px}
-.fbNote{margin:0 0 6px;font-size:11.5px;color:var(--mut);line-height:1.4}
 
 /* ---------- ghi công ---------- */
 .box.cred{text-align:center;max-width:380px}
@@ -138,21 +127,3 @@ button.pri{color:var(--gray-0);font-weight:700;text-shadow:0 1px 1px rgba(var(--
 .ccopy{margin:2px 0 14px;font-size:12px}
 .ccopy a{color:var(--gold-2);text-decoration:none;border-bottom:1px solid rgba(var(--gold-2-rgb),.35)}
 
-/* ---------- bảng tải APK ---------- */
-#apkSheet .box{text-align:left}
-.apkweb{display:flex;align-items:center;gap:10px;margin:10px 0 12px;padding:10px 12px;border-radius:12px;background:rgba(var(--green-3-rgb),.08);border:1px solid rgba(var(--green-3-rgb),.35);font-size:13px;line-height:1.4}
-.apkweb button{flex:none;min-height:38px;padding:6px 12px}
-.apkfacts{list-style:none;margin:0;padding:0;display:grid;gap:9px}
-.apkfacts li{display:flex;gap:10px;font-size:13px;line-height:1.45}
-.apkfacts li::before{content:"✓";flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font-weight:800;font-size:12px;color:var(--green-8);background:var(--green-2)}
-.apkfacts b{color:var(--goldL)}
-.apkfacts a{color:var(--green-2)}
-.apkIab{margin:10px 0 4px;padding:9px 11px;border-radius:10px;background:rgba(var(--red-3-rgb),.12);border:1px solid rgba(var(--red-3-rgb),.4);font-size:12.5px;line-height:1.45}
-.apkmore{margin-top:10px;font-size:12px;color:var(--mut)}
-.apkmore code{display:block;margin:3px 0 7px;padding:6px 8px;border-radius:8px;background:#0006;font:11px/1.4 ui-monospace,Consolas,monospace;word-break:break-all;user-select:all;-webkit-user-select:all}
-
-/* ---------- xoay ngang trên điện thoại: nhắc xoay dọc ---------- */
-#rotate{display:none}
-@media (orientation:landscape) and (max-height:500px){
-  #rotate{display:grid;position:fixed;inset:0;z-index:99;place-items:center;text-align:center;padding:20px;background:var(--bg0);color:var(--goldL);font-size:16px}
-}

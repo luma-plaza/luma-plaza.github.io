@@ -216,7 +216,7 @@
   }
 
   // ---------- Bạn bè chung LUMA Plaza (POST /p, dùng chung lpMe với LUMA POKER) ----------
-  let frMe = lsJ(K_ME), frData = null;
+  let frMe = lsJ(K_ME), frData = null, helloInFlight = null;
   const fmtCode = c => c ? c.slice(0, 4) + ' ' + c.slice(4) : '…';
   function genKey() { const a = new Uint8Array(24); crypto.getRandomValues(a); return [...a].map(b => b.toString(16).padStart(2, '0')).join(''); }
   // ---------- hồ sơ người chơi chung (1 hồ sơ cho cả Plaza và mọi game con: lpName, lpAvatar, lpPhoto) ----------
@@ -244,24 +244,32 @@
     const pct = Math.max(0, Math.min(100, Math.round(100 * (pts - a) / Math.max(1, b - a))));
     return { lv, pts, left: Math.max(1, b - pts), pct, pk };
   }
-  function myProf() { const p = plazaProgress(); return { name: heroName(), lv: p.lv, av: /^p\d$/.test(heroArt()) ? heroArt() : 'p1' }; }
+  function myProf() { const p = plazaProgress(), art = heroArt(); return { name: heroName(), lv: p.lv, av: AVATARS.includes(art) ? art : 'p1' }; }
 
   async function frCall(a, body) {
     if (!frMe) { frMe = { k: genKey() }; ls.set(K_ME, JSON.stringify(frMe)); }
     const b = Object.assign({ a, c: frMe.c, k: frMe.k }, body || {});
     if (a !== 'hello' && !frMe.c) return null;
-    let r = null;
-    try {
-      const x = await fetch(apiBase() + '/p', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) });
-      r = await x.json();
-    } catch (e) { return null; }
-    if (r && r.gone && a !== 'hello') { delete frMe.c; ls.set(K_ME, JSON.stringify(frMe)); return frCall('hello', Object.assign({ room: null }, myProf())); }
-    if (r && r.code) {
-      if (frMe.c !== r.code) { frMe.c = r.code; ls.set(K_ME, JSON.stringify(frMe)); }
-      frData = r; paintFriendsBadge();
-      if (!$('friendsOvl').hidden) paintFriendsList();
+    if (a === 'hello' && !frMe.c && helloInFlight) return helloInFlight;
+    const run = async () => {
+      let r = null;
+      try {
+        const x = await fetch(apiBase() + '/p', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) });
+        r = await x.json();
+      } catch (e) { return null; }
+      if (r && r.gone && a !== 'hello') { delete frMe.c; ls.set(K_ME, JSON.stringify(frMe)); return frCall('hello', Object.assign({ room: null }, myProf())); }
+      if (r && r.code) {
+        if (frMe.c !== r.code) { frMe.c = r.code; ls.set(K_ME, JSON.stringify(frMe)); }
+        frData = r; paintFriendsBadge();
+        if (!$('friendsOvl').hidden) paintFriendsList();
+      }
+      return r;
+    };
+    if (a === 'hello' && !frMe.c) {
+      helloInFlight = run().finally(() => { helloInFlight = null; });
+      return helloInFlight;
     }
-    return r;
+    return run();
   }
   async function frPoll(full) {
     if (document.hidden) return null;
@@ -278,11 +286,14 @@
     $('frMyCode').textContent = frData ? fmtCode(frData.code) : '…';
     if (!frData) { L.innerHTML = '<p class="frEmpty">Chưa nối được máy chủ bạn bè. Kiểm tra mạng rồi thử lại nhé.</p>'; return; }
     const status = f => f.room ? `<em class="frOn">Đang chơi Poker · ${esc(f.room.rn || 'bàn')}</em>` : f.on ? '<em class="frOn">Đang online</em>' : '<em>Ngoại tuyến</em>';
-    const row = (f, btns) => `<div class="frRow" data-c="${f.code}"><div class="av"></div><p><b>${esc(f.name)}</b><small>Cấp ${f.lv | 0}</small>${f.st || ''}</p>${btns}</div>`;
+    const row = (f, btns) => `<div class="frRow" data-c="${esc(f.code)}"><div class="av" style="background-image:url(${esc(avatarUrl(f.av === 'photo' ? 'p1' : f.av))})"></div><p><b>${esc(f.name)}</b><small>Cấp ${f.lv | 0}</small>${f.st || ''}</p>${btns}</div>`;
     let h = '';
     if ((frData.inv || []).length) {
-      h += '<div class="dsec"><span>Lời mời vào bàn Poker</span></div>' + frData.inv.map(i => row({ code: i.from, name: i.name, lv: 1, st: `<em class="frOn">mời vào ${esc(i.room && i.room.rn || 'bàn')}</em>` },
-        `<button class="gold" data-a="go" data-r="${esc(i.room && i.room.code || '')}">Vào</button><button class="frX" data-a="dis" aria-label="Bỏ qua">×</button>`)).join('');
+      h += '<div class="dsec"><span>Lời mời vào bàn Poker</span></div>' + frData.inv.map(i => {
+        const fr = (frData.friends || []).find(x => x.code === i.from);
+        return row({ code: i.from, name: i.name, lv: (fr && fr.lv) || 1, av: i.av || (fr && fr.av), st: `<em class="frOn">mời vào ${esc(i.room && i.room.rn || 'bàn')}</em>` },
+          `<button class="gold" data-a="go" data-r="${esc(i.room && i.room.code || '')}">Vào</button><button class="frX" data-a="dis" aria-label="Bỏ qua">×</button>`);
+      }).join('');
     }
     if ((frData.reqIn || []).length) {
       h += '<div class="dsec"><span>Lời kết bạn</span></div>' + frData.reqIn.map(r => row(r, `<button class="gold" data-a="ok">Đồng ý</button><button class="frX" data-a="no" aria-label="Từ chối">×</button>`)).join('');
@@ -296,7 +307,12 @@
     L.innerHTML = h;
     L.querySelectorAll('button').forEach(b => b.onclick = async () => {
       const c = b.closest('.frRow').dataset.c, a = b.dataset.a;
-      if (a === 'go') { if ((frData.inv || []).some(i => i.from === c)) frCall('dismiss', { from: c }); launchPoker(b.dataset.r); }
+      if (a === 'go') {
+        if ((frData.inv || []).some(i => i.from === c)) {
+          await Promise.race([frCall('dismiss', { from: c }), new Promise(r => setTimeout(r, 800))]);
+        }
+        launchPoker(b.dataset.r);
+      }
       else if (a === 'dis') await frCall('dismiss', { from: c });
       else if (a === 'ok') { b.disabled = true; const r = await frCall('accept', { from: c }); if (r && r.err) toast(r.err); else { toast('Đã thành bạn bè Plaza.'); frPoll(true); } }
       else if (a === 'no') await frCall('decline', { from: c });
@@ -358,7 +374,9 @@
   let nextMakeupDay = 0;
   function paintCheckin() {
     const td = today();
+    const prevMonth = st.checkin && st.checkin.month;
     const info = C.ensureCheckinMonth(st, td);
+    if (st.checkin.month !== prevMonth) saveSt();
     const c = st.checkin;
     const pk = pokerStats();
     const quota = C.makeupQuota(st, td, pk.hands);

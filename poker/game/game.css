@@ -908,7 +908,6 @@ body.v16.hasHost #checkin .cbox::before{content:'';position:absolute;left:-26px;
   background:var(--nuhost) center bottom/contain no-repeat;filter:drop-shadow(0 8px 14px rgba(0,0,0,.6))}
 body.v16.hasHost #checkin .cbox h2{font-size:22px}
 /* bảng mini-game trong bàn: nền phòng chờ VIP */
-body.v16.hasLounge #miniDrop{background:linear-gradient(180deg,rgba(var(--plum-10-rgb),.55),rgba(var(--plum-10-rgb),.88) 70%),var(--nulounge) center 30%/cover no-repeat}
 body.v16.hasLounge #miniDrop::before{display:none}
 
 /* ================= HỘP THOẠI CHUNG (21/12): một kiểu cho mọi bảng nổi ================= */
