@@ -66,15 +66,17 @@
       earnGold: true
     },
     {
-      id: 'adventure',
-      name: 'Phiêu lưu',
-      sub: 'Vượt ải · Săn kho báu',
-      desc: 'Khám phá bản đồ, hạ trùm và mở rương kho báu chứa Vàng cùng đồ trang trí hiếm.',
-      status: 'soon',
-      badge: 'Sắp mở',
+      id: 'fish',
+      name: 'LUMA Hồ Cá',
+      sub: 'LUMA Reef · Nuôi cá · Săn biến dị',
+      desc: 'Thả cá vào bể kính VIP, cho ăn, săn biến dị Hoàng kim / Cầu vồng và giao đơn mỗi ngày để kiếm Vàng chung toàn Plaza.',
+      status: 'live',
+      badge: 'Đang mở',
       accent: 'plum',
       currency: 'Vàng',
-      earnGold: true
+      earnGold: true,
+      localPath: 'fish/index.html',
+      liveUrl: 'fish/index.html'
     }
   ];
 

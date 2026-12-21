@@ -341,6 +341,7 @@
   const ART = {
     farm: '../img/zone-farm.webp',
     arena: '../img/zone-arena.webp',
+    fish: '../img/zone-adventure.webp',
     adventure: '../img/zone-adventure.webp'
   };
 
@@ -361,13 +362,18 @@
 
     const others = C.GAMES.filter(g => g.id !== 'poker');
     $('zones').innerHTML = others.map(g => `<button class="zCard" data-gid="${g.id}">
-      <div class="zArt" style="--art:url(${ART[g.id]})"></div>
+      <div class="zArt" style="--art:url(${ART[g.id] || '../img/zone-adventure.webp'})"></div>
       <span class="zReward"><i class="goldI"></i>Kiếm Vàng</span>
       <div class="zn"><b>${esc(g.name)}</b><small>${esc(g.sub.split('·')[0].trim())}</small></div>
-      <span class="zBtn">${esc(g.badge)}</span>
+      <span class="zBtn">${g.status === 'live' ? 'VÀO CHƠI' : esc(g.badge)}</span>
     </button>`).join('');
     $('zones').querySelectorAll('[data-gid]').forEach(b => {
-      b.onclick = () => openGameInfo(b.dataset.gid);
+      b.onclick = () => {
+        const g = C.gameById(b.dataset.gid);
+        const url = g && g.status === 'live' ? C.resolveUrl(g, isLocal) : null;
+        if (url) { writeSW('plaza'); location.href = url; return; }
+        openGameInfo(b.dataset.gid);
+      };
     });
   }
 

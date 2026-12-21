@@ -1,6 +1,7 @@
 /* LUMA PLAZA — service worker cơ bản (mạng trước cho mã, bộ nhớ đệm trước cho ảnh/phông). */
-const BAN = 'lpz-v15';
+const BAN = 'lpz-v16';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'privacy.html', 'kit/kit.css', 'plaza/plaza.css', 'core/plaza.js', 'plaza/plaza.js',
+  'fish/index.html', 'fish/core/aquarium.js', 'fish/game/fish.css', 'fish/game/fish.js',
   'fonts/baloo2-var.woff2', 'fonts/bevietnam-Regular.woff2', 'fonts/bevietnam-SemiBold.woff2', 'fonts/bevietnam-Bold.woff2',
   'img/bg-plaza.webp', 'img/bg-lobby.webp', 'img/nu-banner.webp', 'img/nu-lounge.webp',
   'img/logo.webp', 'img/chip.webp', 'img/gold.webp',

@@ -4,27 +4,25 @@
 
 ## Hiện tại (cập nhật 21/12/2026, bởi Antigravity)
 
-- **Mục tiêu**: **1 repo duy nhất** cho toàn bộ siêu game **LUMA Plaza** (`games\LUMA-PLAZA`) gồm sảnh Plaza (`/`), game con **LUMA POKER** (`poker/`), game con sắp mở **LUMA Hồ Cá** (`docs/THIET-KE-HO-CA.md`) và **1 máy chủ Cloudflare Worker** (`server/`).
-- **Vừa xong, đã commit**:
-  - `1a88159`: **Rà soát & dọn dẹp toàn dự án**: xóa 34 tệp ảnh/âm thanh thừa, thêm `server/src/cors.js` (nhận origin `https://haiduy2405.github.io`), tối ưu mã Plaza/Poker/Server, thêm bản thiết kế `docs/THIET-KE-HO-CA.md`.
-  - GitHub & Web online: đã nối remote `https://github.com/haiduy2405/luma-plaza.git`, bật GitHub Pages (`https://haiduy2405.github.io/luma-plaza/`), deploy lại máy chủ Worker nhận trang online.
-  - Trước đó: lịch điểm danh tháng & điểm danh bù (`ebbcb96`), gộp 1 repo duy nhất (`e5e35ba`), đồng bộ ví 2 chiều `lpSharedWallet` (`810ac39`).
+- **Mục tiêu**: **1 repo duy nhất** cho toàn bộ siêu game **LUMA Plaza** (`games\LUMA-PLAZA`) gồm sảnh Plaza (`/`), game con #1 **LUMA POKER** (`poker/`), game con #2 **LUMA Hồ Cá** (`fish/`) và **1 máy chủ Cloudflare Worker** (`server/`).
+- **Vừa xong, đã commit & push lên GitHub Pages**:
+  - **LUMA Hồ Cá (`fish/`)**: dựng hoàn chỉnh bản đầu (MVP) theo `docs/THIET-KE-HO-CA.md`: lõi thuần `fish/core/aquarium.js` + `fish/selftest.js` (8 loài cá, biến dị Hoàng kim 5% ×3 / Cầu vồng 1% ×10, cho ăn 2 lần ở 1/3 & 2/3 không chết, mở bể 4→10 ô, 3 đơn hàng/ngày +20 Vàng, Sách cá 24 ô), giao diện bể kính viền vàng `fish/index.html` đồng bộ Vàng chung `lpSharedWallet`, nối trực tiếp từ thẻ **LUMA Hồ Cá (VÀO CHƠI)** trên Plaza, tăng `sw.js` lên `lpz-v16`.
+  - `1a88159`, `36883ba`: đẩy đợt rà soát & dọn dẹp 58 tệp lên `https://github.com/haiduy2405/luma-plaza` (`https://haiduy2405.github.io/luma-plaza/`).
 - **Đã kiểm thật**:
-  - `npm test` (tại gốc `LUMA-PLAZA`): Plaza **7/7**, Poker `--nhanh` **151/151**, Server `test-vault` + `test-feedback` + `test-room` (**55/55**) + `test-friends` (**32/32**) — **0 lỗi**.
-  - Trình duyệt dọc 450×900 (`http://127.0.0.1:8750/index.html` ↔ `poker/index.html`): Plaza, bảng Điểm danh tháng 12/2026 và Poker hiển thị đầy đủ ảnh/UI, **0 lỗi JS / 0 lỗi 404** sau khi xóa 34 tệp thừa.
+  - `npm test` (tại gốc `LUMA-PLAZA`): Plaza **7/7**, Hồ Cá **7/7**, Poker `--nhanh` **151/151**, Server **55/55** + **32/32** — **0 lỗi**.
+  - Trình duyệt dọc 450×900 (`http://127.0.0.1:8751/index.html` → `fish/index.html`): bấm **LUMA Hồ Cá (VÀO CHƠI)** chuyển thẳng vào bể cá, điểm danh Plaza (+12 Vàng) → mua Cá Bảy Màu (2 Vàng) giảm còn 10 Vàng, cá bơi trong bể (`1/4 ô`), đủ 3 đơn hàng ngày & 8 loài × 3 màu Sách cá, **0 lỗi JS / 0 lỗi 404**.
 - **Chưa làm / chưa kiểm**:
-  - Chưa `git push` commit dọn dẹp `1a88159` lên GitHub (chờ Sếp xác nhận).
-  - Chưa thử đăng nhập Google thật (VAULT) trên trang online (cần Sếp thêm `https://haiduy2405.github.io` vào *Authorized JavaScript origins* trên Google Cloud Console) và chưa thử bàn online / điện thoại thật.
+  - Đăng nhập Google thật trên trang online `https://haiduy2405.github.io/luma-plaza/` (cần Sếp thêm `https://haiduy2405.github.io` vào *Authorized JavaScript origins* trên Google Cloud Console).
+  - Ảnh riêng 8 loài cá (`img/fish/`) và ảnh nền thẻ Hồ Cá riêng (hiện dùng SVG cá đẹp + nền `zone-adventure.webp` tạm).
+  - Chưa thử bàn online trên máy chủ live và chưa thử điện thoại thật.
 - **Chờ Sếp**:
-  - Xác nhận đẩy (`git push`) bản dọn dẹp `1a88159` lên GitHub Pages.
-  - Thêm `https://haiduy2405.github.io` vào Google Cloud Console (OAuth Client) để đăng nhập Google chạy trên web online.
-  - Chốt bản thiết kế `docs/THIET-KE-HO-CA.md`: tên **LUMA Hồ Cá**, 8 loài cá, bể 4 lên 10 ô, cá đói không chết, người chơi chăm kiếm ~150–300 Vàng/ngày.
+  - Thêm `https://haiduy2405.github.io` vào Google Cloud Console để bật đăng nhập Google trên web online, rồi mở `https://haiduy2405.github.io/luma-plaza/` thử thật.
 - **Việc tiếp theo**:
-  1. Push bản dọn dẹp lên GitHub Pages & kiểm thử đăng nhập Google thật trên trang online.
-  2. Bắt tay dựng game con **LUMA Hồ Cá** sau khi Sếp chốt thiết kế.
+  1. Thử thật đăng nhập Google chung Plaza ↔ Poker ↔ Hồ Cá trên web online.
+  2. Vẽ ảnh riêng cho thẻ LUMA Hồ Cá & 8 loài cá (nếu Sếp muốn nâng cấp đồ họa) hoặc làm Giai đoạn 2 Hồ Cá / game con tiếp theo.
 - **Lệnh & Đừng vấp**:
-  - Kiểm toàn bộ: `npm test`. Xem trên trình duyệt: `python -m http.server 8750 --bind 127.0.0.1` trong `D:\DUY.LUMA\LUMALab\games\LUMA-PLAZA`. Deploy máy chủ: `cd server; npx wrangler deploy`.
-  - Nhớ tăng `BAN` trong `sw.js` / `poker/sw.js` khi sửa mã; không sửa đè `poker/game/skin.js`; ảnh trong `plaza/plaza.css` dùng đường dẫn `../img/...`; cấm đổi Chip ngược về Vàng.
+  - Kiểm toàn bộ: `npm test`. Xem trên trình duyệt: `python -m http.server 8751 --bind 127.0.0.1` trong `D:\DUY.LUMA\LUMALab\games\LUMA-PLAZA`. Deploy máy chủ: `cd server; npx wrangler deploy`.
+  - Nhớ tăng `BAN` trong `sw.js` (`lpz-v16`) / `poker/sw.js` khi sửa mã; không sửa đè `poker/game/skin.js`; ảnh trong `plaza/plaza.css` dùng đường dẫn `../img/...`; cấm đổi Chip ngược về Vàng.
 
 ## Quyết định còn hiệu lực
 

@@ -11,21 +11,23 @@ function test(name, fn) {
 }
 function eq(a, b, msg) { if (a !== b) throw new Error((msg || '') + ' got=' + JSON.stringify(a) + ' want=' + JSON.stringify(b)); }
 
-test('danh mục có 4 game chung Sảnh Game, Poker đang mở, game nào cũng kiếm được Vàng', () => {
+test('danh mục có 4 game chung Sảnh Game, Poker & Hồ Cá đang mở, game nào cũng kiếm được Vàng', () => {
   eq(C.GAMES.length, 4);
-  const poker = C.gameById('poker');
-  eq(poker.status, 'live');
+  eq(C.gameById('poker').status, 'live');
+  eq(C.gameById('fish').status, 'live');
   C.GAMES.forEach(g => eq(g.earnGold, true, g.id));
   const soon = C.GAMES.filter(g => g.status === 'soon');
-  eq(soon.length, 3);
+  eq(soon.length, 2);
 });
 
-test('đường dẫn mở Poker dùng đường dẫn tương đối chung 1 repo, game sắp mở trả null', () => {
-  const poker = C.gameById('poker'), farm = C.gameById('farm');
+test('đường dẫn mở Poker & Hồ Cá dùng đường dẫn tương đối chung 1 repo, game sắp mở trả null', () => {
+  const poker = C.gameById('poker'), fish = C.gameById('fish'), farm = C.gameById('farm');
   eq(C.resolveUrl(poker, true), 'poker/index.html');
   eq(C.resolveUrl(poker, false), 'poker/index.html');
+  eq(C.resolveUrl(fish, true), 'fish/index.html');
   eq(C.resolveUrl(farm, true), null);
   if (!fs.existsSync(path.join(__dirname, 'poker', 'index.html'))) throw new Error('thiếu poker/index.html');
+  if (!fs.existsSync(path.join(__dirname, 'fish', 'index.html'))) throw new Error('thiếu fish/index.html');
   if (!fs.existsSync(path.join(__dirname, 'server', 'wrangler.toml'))) throw new Error('thiếu server/wrangler.toml');
 });
 
