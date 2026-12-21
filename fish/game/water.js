@@ -97,6 +97,40 @@ void main(){
   gl_FragColor = vec4(col,1.);
 }`;
 
+  // Lá tảo hai bên vẽ lớp 2D riêng phía trên nước: gốc cố định, ngọn uốn theo dòng.
+  const leaves = document.createElement('canvas'), lg = leaves.getContext('2d');
+  leaves.setAttribute('aria-hidden','true');
+  leaves.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+  canvas.after(leaves);
+  const LW = 450;
+  let LH = 0;
+  new ResizeObserver(([entry]) => {
+    const {width,height} = entry.contentRect;
+    if (!width || !height) { LH = 0; return; }
+    const k = Math.min(1.6,devicePixelRatio || 1);
+    LH = LW*height/width;
+    leaves.width = LW*k; leaves.height = LH*k;
+    lg.setTransform(k,0,0,k,0,0);
+  }).observe(leaves);
+  function fronds(side,t) {
+    lg.save();
+    lg.translate(side===1?0:LW,LH*.97); lg.scale(side,1);
+    for (let i=0;i<22;i++) {
+      const base = (i*37)%66, h = (99-base)*(.42+.52*Math.abs(Math.sin(i*13)))*1.15;
+      const dx = 29*Math.cos(i*31)+13*Math.sin(t*1.1+i*.29);
+      const w = 1.4+i%4;
+      const leaf = lg.createLinearGradient(0,0,0,-h);
+      leaf.addColorStop(0,'#03232a20');
+      leaf.addColorStop(.72,side===1?'#438345ad':'#a84935ad');
+      leaf.addColorStop(1,side===1?'#b8ed54cf':'#ff8854cc');
+      lg.fillStyle = leaf; lg.beginPath(); lg.moveTo(base,0);
+      lg.bezierCurveTo(base-w,-h*.4,base+dx*.45-w,-h*.86,base+dx,-h);
+      lg.bezierCurveTo(base+dx*.52+w,-h*.74,base+w,-h*.25,base,0);
+      lg.fill();
+    }
+    lg.restore();
+  }
+
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const image = new Image();
   let gl, loc, W = 0, H = 0, last = 0, t = 20, ready = false;
@@ -158,6 +192,7 @@ void main(){
     gl.uniform1f(loc.light,options.rays ? 1 : 0);
     gl.drawArrays(gl.TRIANGLES,0,3);
     canvas.style.opacity = 1;
+    if (LH) { lg.clearRect(0,0,LW,LH); fronds(1,t); fronds(-1,t); }
   }
   canvas.style.opacity = 0;
   image.onload = () => { setup(); requestAnimationFrame(paint); };

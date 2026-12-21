@@ -123,7 +123,7 @@ function createReefScene({st,options, save, toast, renderAll, updateFood, readWa
         continue;
       }
       // Thân uốn: đầu và đuôi lắc ngược nhau; có dải khung thật thì đuôi vẫy bằng khung, chỉ giữ chút lắc thân.
-      const cycle = p.phase*2.2/6.2832, wag = Math.sin(cycle*6.2832), amp = .35 + .65*p.swim;
+      const cycle = p.phase*4.6/6.2832, wag = Math.sin(cycle*6.2832), amp = .35 + .65*p.swim;
       const sheet = sheetReady(el.dataset.sheet);
       let squeeze = ' scale('+(1+wag*.022*amp).toFixed(3)+','+(1-wag*.018*amp).toFixed(3)+')';
       if (sheet) {
@@ -136,7 +136,7 @@ function createReefScene({st,options, save, toast, renderAll, updateFood, readWa
         squeeze = '';
       }
       el.firstElementChild.style.transform =
-        'perspective(450px) rotate('+(p.tilt*p.dir + wag*(sheet ? 1.3 : 3.2)*amp)+'deg) rotateY('+(p.yaw+Math.sin(p.phase)*11*amp)+'deg)'+squeeze;
+        'perspective(450px) rotate('+(p.tilt*p.dir + wag*(sheet ? 2 : 3.2)*amp)+'deg) rotateY('+(p.yaw+Math.sin(p.phase)*11*amp)+'deg)'+squeeze;
       if (p.bubble <= 0 && options.bubbles && p.swim > .35) {
         p.bubble = 4 + Math.random()*6;
         const mouth = p.x + p.dir*size*.36*near/width;

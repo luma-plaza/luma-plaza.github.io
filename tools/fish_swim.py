@@ -11,8 +11,8 @@ from PIL import Image
 FRAMES, PAD = 6, 10
 SRC, OUT = 'fish/sprites', 'fish/sprites/swim'
 # Hệ số biên độ theo loài (nhân với chiều dài thân): cá đuôi dài mềm uốn nhiều hơn cá thân cứng
-AMP = {'betta': .085, 'goldfish': .08, 'guppy': .085, 'angel': .07, 'koi': .07,
-       'neon': .075, 'arowana': .06, 'discus': .045}
+AMP = {'betta': .15, 'goldfish': .14, 'guppy': .15, 'angel': .12, 'koi': .12,
+       'neon': .13, 'arowana': .10, 'discus': .08}
 # u0: đoạn thân gần đầu còn đứng yên; sau đó biên độ tăng dần
 START = {'discus': .45, 'angel': .4}
 
