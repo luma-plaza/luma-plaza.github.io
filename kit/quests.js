@@ -17,6 +17,9 @@
     var b = pj(store.getItem('lpBlocksState')) || {}; out['blocks.games'] = n(b.games); out['blocks.lines'] = n(b.lines);
     var w2 = pj(store.getItem('lpSwimState')) || {}; out['swim.games'] = n(w2.games); out['swim.pearls'] = n(w2.pearls);
     var f = pj(store.getItem('lpFishState')) || {}; out['reef.sold'] = n(f.soldTotal); out['reef.orders'] = n(f.ordersDone);
+    out['blocks.best'] = n(b.best); out['swim.best'] = n(w2.best); out['reef.level'] = n(f.level) || 1;
+    var ps = pj(store.getItem('lpPlazaState')) || {}, ck = ps.checkin || {}, pts = out['poker.hand'] + n(ck.streak) * 5;
+    out['plaza.checkin'] = Array.isArray(ck.days) ? ck.days.length : 0; out['plaza.lv'] = Math.max(1, Math.floor(Math.sqrt(pts / 5)) + 1);
     return out;
   }
 
@@ -49,7 +52,7 @@
       { id: 'r-s2', k: 'reef.sold', n: 2, t: 'Bán 2 con cá ở LUMA REEF', gold: 1 }]
   };
   var GAMES = ['poker', 'blocks', 'swim', 'reef'];
-  var GAME_NAME = { poker: 'LUMA CARD', blocks: 'LUMA BLOCKS', swim: 'LUMA SWIM', reef: 'LUMA REEF' };
+  var GAME_NAME = { poker: 'LUMA CARD', blocks: 'LUMA BLOCKS', swim: 'LUMA SWIM', reef: 'LUMA REEF', plaza: 'LUMA PLAZA' };
   var DAILY_BONUS = 2;
 
   /* thành tích: nhận một lần. mirror = id nhiệm vụ cũ trong Poker (đã nhận bên đó thì coi như đã nhận, không trả lại) */
@@ -75,7 +78,16 @@
     { id: 'a-s1000', g: 'swim', k: 'swim.pearls', n: 1000, t: 'Nhặt 1.000 ngọc trai ở LUMA SWIM', gold: 6 },
     { id: 'a-r20', g: 'reef', k: 'reef.sold', n: 20, t: 'Bán 20 con cá ở LUMA REEF', gold: 3 },
     { id: 'a-r100', g: 'reef', k: 'reef.sold', n: 100, t: 'Bán 100 con cá ở LUMA REEF', gold: 8 },
-    { id: 'a-ro25', g: 'reef', k: 'reef.orders', n: 25, t: 'Hoàn thành 25 đơn hàng ở LUMA REEF', gold: 6 }
+    { id: 'a-ro25', g: 'reef', k: 'reef.orders', n: 25, t: 'Hoàn thành 25 đơn hàng ở LUMA REEF', gold: 6 },
+    { id: 'a-bbest', g: 'blocks', k: 'blocks.best', n: 8000, t: 'Đạt 8.000 điểm một ván ở LUMA BLOCKS', gold: 4 },
+    { id: 'a-sbest', g: 'swim', k: 'swim.best', n: 2500, t: 'Đạt kỷ lục 2.500 ở LUMA SWIM', gold: 4 },
+    { id: 'a-rlv5', g: 'reef', k: 'reef.level', n: 5, t: 'Đạt cấp 5 ở LUMA REEF', gold: 4 },
+    { id: 'a-ci7', g: 'plaza', k: 'plaza.checkin', n: 7, t: 'Điểm danh đủ 7 ngày trong một tháng', gold: 3 },
+    { id: 'a-ci14', g: 'plaza', k: 'plaza.checkin', n: 14, t: 'Điểm danh đủ 14 ngày trong một tháng', gold: 5 },
+    { id: 'a-ci21', g: 'plaza', k: 'plaza.checkin', n: 21, t: 'Điểm danh đủ 21 ngày trong một tháng', gold: 8 },
+    { id: 'a-lv5', g: 'plaza', k: 'plaza.lv', n: 5, t: 'Đạt cấp Plaza 5', gold: 3 },
+    { id: 'a-lv10', g: 'plaza', k: 'plaza.lv', n: 10, t: 'Đạt cấp Plaza 10', gold: 8 },
+    { id: 'a-lv20', g: 'plaza', k: 'plaza.lv', n: 20, t: 'Đạt cấp Plaza 20', gold: 15 }
   ];
 
   function dayNum(day) { var p = String(day).split('-'); return Math.floor(Date.UTC(+p[0], (+p[1] || 1) - 1, +p[2] || 1) / 864e5); }
@@ -136,8 +148,28 @@
     if (v.bonus.ready) c++;
     return c;
   }
+  /* "đã xem": nhóm 'quest' / 'ach'. Chấm đỏ = có việc đã xong mà người chơi CHƯA từng thấy trong bảng; mở bảng là tắt, việc mới xong lại bật. */
+  function readyIds(store, day, group, extra) {
+    var v = view(store, day), out = [];
+    if (group === 'quest') { v.daily.forEach(function (q) { if (q.done && !q.claimed) out.push(q.id); }); if (v.bonus.ready) out.push('bonus'); (extra || []).forEach(function (x) { out.push(x); }); }
+    else v.ach.forEach(function (a) { if (a.done && !a.claimed) out.push(a.id); });
+    return out;
+  }
+  function unseen(store, day, group, extra) {
+    var o = load(store), seen = (o.seen && o.seen[group]) || [], ids = readyIds(store, day, group, extra);
+    return ids.filter(function (id) { return seen.indexOf(id) < 0; }).length;
+  }
+  function markSeen(store, day, group, extra) {
+    var o = load(store); o.seen = o.seen || {}; o.seen[group] = readyIds(store, day, group, extra); save(store, o);
+  }
+  /* hồ sơ: tổng tiến trình + từng game */
+  function profile(store, day) {
+    var v = view(store, day), cur = stats(store), per = {}, tot = { done: 0, all: 0, gold: 0, goldAll: 0 };
+    v.ach.forEach(function (a) { var p = per[a.g] = per[a.g] || { done: 0, all: 0 }; p.all++; tot.all++; tot.goldAll += a.gold; if (a.claimed) { p.done++; tot.done++; tot.gold += a.gold; } });
+    return { ach: tot, per: per, cur: cur, pct: tot.all ? Math.round(100 * tot.done / tot.all) : 0 };
+  }
   function localDay(d) { d = d || new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 
-  var API = { stats: stats, dailyOf: dailyOf, snap: snap, view: view, claim: claim, ready: ready, localDay: localDay, DAILY: DAILY, ACH: ACH, DAILY_BONUS: DAILY_BONUS, GAME_NAME: GAME_NAME };
+  var API = { readyIds: readyIds, unseen: unseen, markSeen: markSeen, profile: profile, stats: stats, dailyOf: dailyOf, snap: snap, view: view, claim: claim, ready: ready, localDay: localDay, DAILY: DAILY, ACH: ACH, DAILY_BONUS: DAILY_BONUS, GAME_NAME: GAME_NAME };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.LumaQuests = API;
 })(typeof window !== 'undefined' ? window : globalThis);

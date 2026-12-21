@@ -560,6 +560,7 @@
     $('vGold').textContent = C.fmt(st.gold);
     $('vChips').textContent = C.fmt(st.chips);
     if (window.LumaGuide && st.checkin && (st.checkin.days || []).length) LumaGuide.mark('checkin');
+    try { paintQuestDot(); } catch (e) {}
     const on = loggedIn();
     $('lAv').style.backgroundImage = `url(${avatarUrl(heroArt())})`;
     $('lMyLv').textContent = prog.lv;
@@ -587,7 +588,7 @@
       const td = today(), ci = st.checkin || {}, info = C.parseDay(td);
       toParent({ hud: { gold: st.gold, chips: st.chips, lv: prog.lv, avatar: avatarUrl(heroArt()).replace(/^img\//, '../img/'), name: heroName(),
         xpPct: $('lXp') ? $('lXp').style.width : '0%', sub: $('acctBadge') ? $('acctBadge').textContent : 'Cấp Plaza 1 · Khách',
-        dailyReady: !(ci.month === info.ym && (ci.days || []).indexOf(info.d) >= 0), friendsN: Number(($('frN') && !$('frN').hidden && $('frN').textContent) || 0), questN: LQ ? LQ.ready(localStorage, today()) : 0 } });
+        dailyReady: !(ci.month === info.ym && (ci.days || []).indexOf(info.d) >= 0) && ls.get('lpCiSeen') !== td, friendsN: Number(($('frN') && !$('frN').hidden && $('frN').textContent) || 0), questN: qUnseen() + aUnseen() } });
     }
   }
 
@@ -660,11 +661,23 @@
         $('pfAvGrid').querySelectorAll('[data-av]').forEach(x => x.classList.toggle('on', x === b));
       };
     });
-    $('pfGames').innerHTML = `<div class="pfG"><b>LUMA POKER</b><small>Cấp ${prog.pk.lv} · ${prog.pk.hands} ván · ${C.fmt(prog.pk.chips)} chip</small></div>
-      <div class="pfG"><b>Đấu trường · Phiêu lưu</b><small>Sắp mở</small></div>`;
+    $('pfXp').style.width = prog.pct + '%';
+    if (LQ) {
+      const P = LQ.profile(localStorage, today()), c = P.cur, g = k => P.per[k] || { done: 0, all: 0 }, f = C.fmt;
+      $('pfPct').textContent = P.pct + '%'; $('pfPctBar').style.width = P.pct + '%';
+      $('pfAchTxt').textContent = `${P.ach.done}/${P.ach.all} thành tựu · đã nhận ${P.ach.gold}/${P.ach.goldAll} Vàng`;
+      const row = (name, stat, k) => `<div class="pfG"><div class="pfGh"><b>${name}</b><em>${g(k).done}/${g(k).all} thành tựu</em></div><small>${stat}</small><div class="pfBar"><i style="width:${g(k).all ? Math.round(100 * g(k).done / g(k).all) : 0}%"></i></div></div>`;
+      $('pfGames').innerHTML =
+        row('LUMA PLAZA', `Cấp ${prog.lv} · điểm danh ${c['plaza.checkin']} ngày tháng này`, 'plaza') +
+        row('LUMA CARD', `${f(c['poker.hand'])} ván · thắng ${f(c['poker.win'])} pot · vô địch ${f(c['poker.sngWin'])} Sit & Go · ${f(prog.pk.chips)} chip`, 'poker') +
+        row('LUMA BLOCKS', `${f(c['blocks.games'])} ván · xóa ${f(c['blocks.lines'])} dòng · kỷ lục ${f(c['blocks.best'])} điểm`, 'blocks') +
+        row('LUMA SWIM', `${f(c['swim.games'])} lượt · kỷ lục ${f(c['swim.best'])} · ${f(c['swim.pearls'])} ngọc trai`, 'swim') +
+        row('LUMA REEF', `Cấp ${c['reef.level']} · bán ${f(c['reef.sold'])} cá · ${f(c['reef.orders'])} đơn hàng`, 'reef');
+      const d = $('pfAchDot'); if (d) d.hidden = !LQ.unseen(localStorage, today(), 'ach');
+    }
   }
 
-  let opening = false;
+  let opening = false, qWant = 'quest';
   function closeAll() {
     ['checkinOvl', 'vaultOvl', 'friendsOvl', 'settingsOvl', 'fbOvl', 'credOvl', 'gameOvl', 'profileOvl', 'guideOvl'].forEach(id => { $(id).hidden = true; });
     document.querySelectorAll('#ltabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'hub'));
@@ -676,7 +689,8 @@
     if (tabName) document.querySelectorAll('#ltabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tabName));
     if (window.LumaSound && !EMBED_SILENT) LumaSound.open();
     if (id === 'vaultOvl') { paintVaultModal(); if (window.LumaGuide) LumaGuide.mark('vault'); }
-    if (id === 'guideOvl') paintGuide();
+    if (id === 'guideOvl') { paintGuide(); setQTab(qWant); qWant = 'quest'; }
+    if (id === 'checkinOvl') { ls.set('lpCiSeen', today()); paint(); }
     if (id === 'checkinOvl') paintCheckin();
     if (id === 'friendsOvl') { paintFriendsList(); frPoll(true); }
     if (id === 'settingsOvl') { paintPrefsUI(); if (!loggedIn()) renderGisBtn(); }
@@ -860,14 +874,28 @@
       if (!v.bonus.claimed) d.querySelector('button').onclick = () => questClaim('bonus', 'bonus');
       dl.after(d);
     }
+    { const P = LQ.profile(localStorage, today()); $('achPct').textContent = P.pct + '%'; $('achBar').style.width = P.pct + '%'; $('achTxt').textContent = `${P.ach.done}/${P.ach.all} thành tựu · đã nhận ${P.ach.gold}/${P.ach.goldAll} Vàng`; }
     const al = $('qaList'); al.innerHTML = '';
     const order = v.ach.slice().sort((a, b) => (a.claimed - b.claimed) || (b.done - a.done) || ((b.prog / b.n) - (a.prog / a.n)));
     order.forEach((a, i) => al.appendChild(qRow({ no: i + 1, title: a.t, sub: a.game, n: a.n, prog: a.prog, gold: a.gold, done: a.done, claimed: a.claimed, onClaim: () => questClaim('ach', a.id), onGo: GAME_GO[a.g] ? () => go(GAME_GO[a.g]) : null })));
   }
+  // ---- chấm đỏ "có gì mới": hiện khi có việc đã xong mà chưa từng thấy trong bảng; mở bảng là tắt ----
+  let qTab = 'quest';
+  const journeyIds = () => GD && GD.enabled() ? GD.TASKS.filter(t => GD.isDone(t.id) && !GD.isClaimed(t.id)).map(t => 'j:' + t.id).concat((() => { const p = GD.progress(); return p.done >= p.total && !p.bonus ? ['j:bonus'] : []; })()) : [];
+  const qUnseen = () => LQ ? LQ.unseen(localStorage, today(), 'quest', journeyIds()) : 0;
+  const aUnseen = () => LQ ? LQ.unseen(localStorage, today(), 'ach') : 0;
+  function setQTab(t) {
+    qTab = t; $('qtQuest').hidden = t !== 'quest'; $('qtAch').hidden = t !== 'ach';
+    document.querySelectorAll('.qTabs [data-qt]').forEach(b => { b.classList.toggle('on', b.dataset.qt === t); b.setAttribute('aria-selected', b.dataset.qt === t); });
+    if (!$('guideOvl').hidden && LQ) { LQ.markSeen(localStorage, today(), t, t === 'quest' ? journeyIds() : undefined); }
+    paint();
+  }
+  document.querySelectorAll('.qTabs [data-qt]').forEach(b => { b.onclick = () => { if (window.LumaSound) LumaSound.tap(); setQTab(b.dataset.qt); }; });
   async function questClaim(kind, id) {
     const r = LQ.claim(localStorage, today(), kind, id); if (!r) return; if (window.LumaSound) LumaSound.claim();
     evGrant({ gold: r.gold, chip: r.chips }, 'quest');
     await syncGoldDelta(r.gold);
+    if (LQ) LQ.markSeen(localStorage, today(), kind === 'ach' ? 'ach' : 'quest', kind === 'ach' ? undefined : journeyIds());
     toast(`Xong nhiệm vụ: +${r.gold} Vàng` + (r.chips ? ` · +${C.fmt(r.chips)} Chip` : '') + '!'); paintGuide(); paintGuideBanner();
   }
   async function guideClaim(id) {
@@ -883,15 +911,19 @@
     toast(`Hoàn tất hành trình tân thủ: +${g} Vàng!`); paintGuide(); paintGuideBanner();
   }
   function paintQuestDot() {
-    const n = LQ ? LQ.ready(localStorage, today()) : 0, d = $('qDot');
-    if (d) { d.hidden = !n; d.textContent = n > 9 ? '9+' : n; }
+    const open = !$('guideOvl').hidden, q = qUnseen(), ac = aUnseen();
+    const n = q + ac, d = $('qDot');
+    if (d) { d.hidden = !n; d.textContent = ''; }
+    const dq = $('qtDotQ'), da = $('qtDotA');
+    if (dq) dq.hidden = !(q && !(open && qTab === 'quest')); if (da) da.hidden = !(ac && !(open && qTab === 'ach'));
+    const ci = $('ciDot'); if (ci) { const info = C.parseDay(today()), c = st.checkin || {}; ci.hidden = (c.month === info.ym && (c.days || []).indexOf(info.d) >= 0) || ls.get('lpCiSeen') === today(); }
     return n;
   }
   function paintGuideBanner() {
     paintQuestDot();
     const b = $('gdBan'); if (!b || !GD) return;
     const p = GD.progress(), nx = GD.next(), qn = LQ ? LQ.ready(localStorage, today()) : 0;
-    const ready = GD.TASKS.some(t => GD.isDone(t.id) && !GD.isClaimed(t.id)) || (p.done >= p.total && !p.bonus) || qn > 0;
+    const ready = qUnseen() > 0;
     const jDone = p.done >= p.total && p.bonus;
     b.hidden = !GD.enabled() || (jDone && !qn);
     $('gdTitle').textContent = jDone ? 'NHIỆM VỤ' : `HÀNH TRÌNH TÂN THỦ ${p.done}/${p.total}`;
@@ -915,6 +947,7 @@
   if (GD) {
     if ($('gdBan')) $('gdBan').onclick = () => openOvl('guideOvl', 'hub');
     if ($('qLucky')) $('qLucky').onclick = openEvents;
+    if ($('pfAch')) $('pfAch').onclick = () => { qWant = 'ach'; openOvl('guideOvl', 'events'); };
     if ($('gdReplay')) $('gdReplay').onclick = () => { closeAll(); if (EMBED) toParent({ tour: 1 }); else startTour2d(); };
     if ($('oGuide')) $('oGuide').onchange = () => { GD.setEnabled($('oGuide').checked); paintGuideBanner(); toParent({ guide: GD.enabled() ? 1 : 0 }); toast(GD.enabled() ? 'Đã bật hướng dẫn gợi ý.' : 'Đã tắt hướng dẫn. Bật lại bất cứ lúc nào trong Cài đặt.'); };
     document.addEventListener('lpguide', () => { paintGuide(); paintGuideBanner(); });

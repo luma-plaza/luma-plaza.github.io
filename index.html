@@ -16,10 +16,10 @@
 <link rel="preload" href="fonts/baloo2-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="kit/kit.css?v=76">
 <link rel="stylesheet" href="plaza/plaza.css?v=96">
-<link rel="stylesheet" href="kit/aaa.css?v=119">
+<link rel="stylesheet" href="kit/aaa.css?v=122">
 <script src="kit/fullscreen.js?v=1"></script>
 <script src="kit/sound.js?v=2"></script>
-<script src="kit/guide.js?v=3"></script>
+<script src="kit/guide.js?v=4"></script>
 <script>/* Sảnh mặc định là phòng 3D (sanh3d/). Ở lại sảnh 2D khi: ?lobby=2d, đang mở bảng (?open=), Sếp chọn "Chế độ nhẹ", máy tiết kiệm dữ liệu hoặc không có WebGL. Từ game về thì chạy hiệu ứng lùi ra khỏi đúng khu. */
 (function(){try{var q=location.search,s=sessionStorage,enter=s.getItem('lpEnter');s.removeItem('lpEnter');
 var two=/[?&](lobby=2d|open=|srv=)/.test(q)||localStorage.getItem('lpLobby')==='2d'||(navigator.connection&&navigator.connection.saveData);
@@ -57,7 +57,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
     <!-- Nội dung chính cuộn dọc mượt -->
     <div class="lpage" id="pgHome">
       <div class="evBan art" id="evBan" role="button" tabindex="0">
-        <b id="ckTitle">Quà Vàng Plaza</b>
+        <b id="ckTitle">Quà Vàng Plaza<i class="qdt" id="ciDot" hidden></i></b>
         <em id="ckSub">+5 Vàng</em>
         <span class="ebGo">›</span>
       </div>
@@ -111,12 +111,17 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
     <div class="panel guideP">
       <button class="px" data-close="guideOvl" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>
       <h2>Nhiệm vụ</h2>
+      <div class="qTabs" role="tablist"><button type="button" class="on" data-qt="quest" role="tab">Nhiệm vụ<i class="qdt" id="qtDotQ" hidden></i></button><button type="button" data-qt="ach" role="tab">Thành tựu<i class="qdt" id="qtDotA" hidden></i></button></div>
+      <div id="qtQuest">
       <p class="gsub">Nhiệm vụ chung của mọi game trong Plaza — làm xong nhận Vàng ngay ở đây.</p>
       <h3>Hôm nay <small id="qdLeft"></small></h3>
       <div class="gdList" id="qdList"></div>
       <div id="gdJourney"><h3>Hành trình tân thủ</h3><p class="gsub" id="gdLead"></p><div class="gdList" id="gdList"></div></div>
-      <h3>Thành tích</h3>
+      </div>
+      <div id="qtAch" hidden>
+      <div class="achSum"><b id="achPct">0%</b><span id="achTxt"></span><div class="pfBar"><i id="achBar" style="width:0%"></i></div></div>
       <div class="gdList" id="qaList"></div>
+      </div>
       <div class="btns"><button id="qLucky">Vòng quay &amp; Rương may mắn</button><button id="gdReplay">Xem lại hướng dẫn</button></div>
     </div>
   </div>
@@ -225,10 +230,14 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
           <small id="pfSub">Cấp Plaza 1 · Dùng chung mọi game</small>
         </div>
       </div>
+      <div class="pfLv"><div class="pfBar"><i id="pfXp" style="width:0%"></i></div></div>
+      <div class="dsec"><span>Tổng tiến trình</span><small id="pfAchTxt"></small></div>
+      <div class="pfTot"><b id="pfPct">0%</b><div class="pfBar big"><i id="pfPctBar" style="width:0%"></i></div></div>
+      <div class="dsec"><span>Từng game</span></div>
+      <div class="pfGames" id="pfGames"></div>
+      <div class="btns" style="margin-top:12px"><button id="pfAch">Thành tựu<i class="qdt" id="pfAchDot" hidden></i></button></div>
       <div class="dsec"><span>Chọn ảnh đại diện chung</span><small>Đồng bộ sang Poker &amp; game khác</small></div>
       <div class="avGrid" id="pfAvGrid"></div>
-      <div class="dsec"><span>Tiến trình từng thế giới</span></div>
-      <div class="pfGames" id="pfGames"></div>
       <div class="btns" style="margin-top:12px">
         <button id="pfOpenAcct">Tài khoản Google</button>
         <button class="gold" id="pfSave">Lưu hồ sơ</button>
@@ -258,7 +267,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
 <script src="fish/core/aquarium.js"></script>
 <script src="core/plaza.js"></script>
 <script src="plaza/webbar.js"></script>
-<script src="kit/quests.js?v=1"></script>
-<script src="plaza/plaza.js?v=101"></script>
+<script src="kit/quests.js?v=2"></script>
+<script src="plaza/plaza.js?v=104"></script>
 </body>
 </html>
