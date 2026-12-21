@@ -482,3 +482,14 @@ body.calm .rvl .rvRays,body.calm .rvl.shaking .rvEgg{animation:none}
 .reef[data-view=tank]:not(.editing) .habitat{min-height:0;overflow:hidden}
 .reef[data-view=tank]:not(.editing) .desk{flex:none;min-height:96px}
 @media (max-height:700px){.reef[data-view=tank]:not(.editing) .tankWrap{min-height:200px}.reef[data-view=tank]:not(.editing) .desk{max-height:100px;min-height:84px}}
+/* thẻ cá trong bể: mọi thẻ cùng khung, tên/biểu tượng/dòng trạng thái/thanh tiến độ luôn thẳng hàng */
+.reef[data-view=tank]:not(.editing) #panelBody{align-items:flex-start}
+.reef[data-view=tank]:not(.editing) #panelBody .card{flex:0 0 156px;height:64px;box-sizing:border-box;padding:0;grid-template-rows:30px 16px 6px;align-content:start;gap:3px}
+.reef[data-view=tank]:not(.editing) #panelBody .cardMain{display:contents}
+.reef[data-view=tank]:not(.editing) #panelBody .cardMain b{height:30px;line-height:30px;margin:0}
+.reef[data-view=tank]:not(.editing) #panelBody .cardMain b img,.reef[data-view=tank]:not(.editing) #panelBody .cardMain b svg,.reef[data-view=tank]:not(.editing) #panelBody .cardMain b canvas,.reef[data-view=tank]:not(.editing) #panelBody .cardMain b .sprite{width:30px;height:30px;flex:none;object-fit:contain}
+.reef[data-view=tank]:not(.editing) #panelBody .cardMain small{height:16px;line-height:16px;margin:0}
+.reef[data-view=tank]:not(.editing) #panelBody .cardMain .prog{height:5px;margin:0;align-self:end}
+.reef[data-view=tank]:not(.editing) #panelBody .card>.miniBtn{grid-row:2/4;align-self:center}
+.reef[data-view=tank]:not(.editing) #panelBody .cardMain b{flex-wrap:nowrap!important;flex-direction:row!important}
+.reef[data-view=tank]:not(.editing) #panelBody .cardMain b img{width:28px!important;height:28px!important;max-width:none}
