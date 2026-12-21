@@ -21,5 +21,19 @@
   fit();
   // Không cho kéo giãn, kéo làm tải lại, chọn chữ, menu giữ lâu: cảm giác ứng dụng
   document.addEventListener('gesturestart', e => e.preventDefault());
+  // Vuốt/kéo rồi nhả KHÔNG tính là bấm: chỉ chạm nhanh rồi nhấc mới ra "click".
+  // Nếu con trỏ đã đi xa hơn 10px (theo đơn vị màn thật) kể từ lúc đặt xuống, nuốt cú click sinh ra khi nhả.
+  (function () {
+    var down = null, dragged = false, LIMIT = 10;
+    document.addEventListener('pointerdown', function (e) { down = {id: e.pointerId, x: e.clientX, y: e.clientY}; dragged = false; }, true);
+    document.addEventListener('pointermove', function (e) {
+      if (down && down.id === e.pointerId && !dragged && Math.hypot(e.clientX - down.x, e.clientY - down.y) > LIMIT) dragged = true;
+    }, true);
+    document.addEventListener('click', function (e) {
+      if (dragged && e.isTrusted) { e.stopPropagation(); e.preventDefault(); }
+      dragged = false;
+    }, true);
+    document.addEventListener('pointercancel', function () { dragged = false; }, true);
+  })();
   document.addEventListener('contextmenu', e => { if (!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) e.preventDefault(); });
 })();

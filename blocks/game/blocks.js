@@ -445,6 +445,7 @@
     if (!swipe || swipe.id !== e.pointerId || !playing()) return;
     const scale = wrap.getBoundingClientRect().width / 308, step = CELL * scale;
     const dx = e.clientX - swipe.x, want = Math.trunc(dx / step);
+    if (Math.hypot(dx, e.clientY - swipe.y) > 10) swipe.moved = true; // kéo quá ~10px thì không còn là chạm
     while (swipe.cols < want) { act.right(); swipe.cols++; swipe.moved = true; }
     while (swipe.cols > want) { act.left(); swipe.cols--; swipe.moved = true; }
     if (Math.abs(e.clientY - swipe.y) > step * .8) swipe.moved = true;
