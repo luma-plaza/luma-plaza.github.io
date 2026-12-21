@@ -1,5 +1,5 @@
 /* LUMA PLAZA — service worker cơ bản (mạng trước cho mã, bộ nhớ đệm trước cho ảnh/phông). */
-const BAN = 'lpz-v42';
+const BAN = 'lpz-v47';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'privacy.html', 'kit/kit.css', 'plaza/plaza.css', 'core/plaza.js', 'plaza/plaza.js',
   'img/reef-hall-portrait.webp', 'img/reef-hall-wide.webp',
   'img/reef-depth.webp', 'fish/core/shoal.js', 'fish/game/scene.js', 'fish/game/water.js',
@@ -9,7 +9,7 @@ const CORE = ['./', 'index.html', 'manifest.webmanifest', 'privacy.html', 'kit/k
   'fish/decor/crystal.webp',
   'fish/decor/lamp.webp',
   'fish/decor/shell.webp',
-  'kit/phone.js', 'plaza/webbar.js', 'img/logo-plaza.webp', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'blocks/img/gems.webp', 'fish/food/algae.webp', 'fish/food/worm.webp', 'fish/food/meat.webp', 'blocks/img/bg.webp', 'blocks/index.html', 'blocks/core/tetris.js', 'blocks/game/blocks.js', 'blocks/game/blocks.css',
+  'kit/phone.js', 'plaza/webbar.js', 'img/logo-plaza.webp', 'fish/img/logo.webp', 'fish/img/frame.webp', 'fish/img/nav-tank.webp', 'fish/img/nav-shop.webp', 'fish/img/nav-orders.webp', 'fish/img/nav-book.webp', 'fish/img/nav-gear.webp', 'blocks/img/logo.webp', 'blocks/img/frame.webp', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'blocks/img/gems.webp', 'fish/food/algae.webp', 'fish/food/worm.webp', 'fish/food/meat.webp', 'blocks/img/bg.webp', 'blocks/index.html', 'blocks/core/tetris.js', 'blocks/game/blocks.js', 'blocks/game/blocks.css',
   'fish/index.html', 'fish/core/aquarium.js', 'fish/game/fish.css', 'fish/game/fish.js',
   'fish/sprites/angel-gold.webp',
   'fish/sprites/angel-normal.webp',

@@ -248,12 +248,13 @@
         const badge = sp.predator ? '<span class="tagPred">⚠ Săn mồi</span>' : sp.prey ? '<span class="tagPrey">Cá mồi</span>' : '';
         const tkTag = `<span class="tagTank">${sp.prey ? 'Mọi bể' : homeTank.short}</span>`;
         const label = lockedLv ? `Cấp ${sp.lv}` : !okTank ? homeTank.short : `Mua ${sp.cost}V`;
-        return `<div class="card ${lockedLv || !okTank ? 'locked' : ''}">
-          <div class="cardMain">
-            <b>${fishSprite(sp)}${sp.name} ${badge} ${tkTag}</b>
-            <small>Ăn: ${fd.name} · Lớn ${fmtTime(sp.growSec)} · Bán ${sp.sell}V</small>
-          </div>
-          <button class="miniBtn ${lockedLv || !okTank ? 'ghost' : ''}" data-buy="${sp.id}" ${canBuy ? '' : 'disabled'}>${label}</button>
+        const rar = sp.cost >= 60 ? 'legend' : sp.cost >= 8 ? 'rare' : 'common';
+        return `<div class="card fcard r-${rar} ${lockedLv || !okTank ? 'locked' : ''}">
+          <div class="fArt">${fishSprite(sp)}</div>
+          <b class="fName">${sp.name}</b>
+          <div class="fTags">${badge} ${tkTag}</div>
+          <small>Ăn ${fd.short} · Lớn ${fmtTime(sp.growSec)}<br>Bán ${sp.sell}V</small>
+          <button class="miniBtn buy ${lockedLv || !okTank ? 'ghost' : ''}" data-buy="${sp.id}" ${canBuy ? '' : 'disabled'}>${!lockedLv && okTank ? '<i class="goldDot"></i>' : ''}${label}</button>
         </div>`;
       }).join('');
       return;

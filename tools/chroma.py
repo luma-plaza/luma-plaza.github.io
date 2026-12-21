@@ -4,7 +4,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 
-def key(img, lo=18, hi=70, flood=False):
+def key(img, lo=18, hi=70, flood=False, big=0):
     """Trả ảnh RGBA: nền xanh lá thành trong suốt (mép mềm), khử viền xanh ở mép vật."""
     a = np.asarray(img.convert('RGB')).astype(np.float32)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
@@ -18,6 +18,13 @@ def key(img, lo=18, hi=70, flood=False):
         bg = np.isin(lab, list(edge))
         near = ndimage.binary_dilation(bg, iterations=3)          # dải mép: dùng alpha mềm
         alpha = np.where(bg, np.minimum(alpha, 0.0 + alpha * 0), np.where(near, alpha, 1.0))
+        g2 = np.where(near, g2, g)
+    if big:     # khung/viền: bỏ mọi mảng xanh lớn (cả ruột khung), giữ các mảng xanh nhỏ là hoa văn của ảnh
+        lab, n = ndimage.label(spill > lo)
+        sizes = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))
+        hole = np.isin(lab, [i + 1 for i, v in enumerate(sizes) if v >= big])
+        near = ndimage.binary_dilation(hole, iterations=3)
+        alpha = np.where(hole, 0.0, np.where(near, alpha, 1.0))
         g2 = np.where(near, g2, g)
     out = np.dstack([r, g2, b, alpha * 255]).astype(np.uint8)
     return Image.fromarray(out, 'RGBA')

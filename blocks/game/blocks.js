@@ -4,7 +4,7 @@
   const B = window.BLOCKS_CORE;
   const $ = id => document.getElementById(id);
   const K_SAVE = 'lpBlocksState', K_SW = 'lpSharedWallet', K_PREFS = 'lpPrefs';
-  const CELL = 28;
+  const CELL = 26;
   const COLORS = ['', '#3fd7e8', '#fbc543', '#b07af0', '#7bd43a', '#f65e60', '#4c9df2', '#f99a4a'];
 
   const lsJ = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
@@ -37,7 +37,7 @@
   // ---------- vẽ ----------
   const cv = $('board'), ctx = cv.getContext('2d');
   const dpr = Math.min(2, devicePixelRatio || 1);
-  cv.width = 280 * dpr; cv.height = 560 * dpr;
+  cv.width = 260 * dpr; cv.height = 520 * dpr;
   ctx.scale(dpr, dpr);
 
   function shade(hex, k) {            // k>0 sáng hơn, k<0 tối hơn
@@ -77,7 +77,7 @@
   const idOf = kind => B.KINDS.indexOf(kind) + 1;
 
   function drawBoard(dt) {
-    const W = 280, H = 560;
+    const W = 260, H = 520;
     const bg = ctx.createLinearGradient(0, 0, 0, H);
     bg.addColorStop(0, '#120726'); bg.addColorStop(1, '#0a0418');
     ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
@@ -235,7 +235,7 @@
       for (let x = 0; x < B.COLS; x++) {
         const id = 1 + Math.floor(Math.random() * 7);
         for (let i = 0; i < (big ? 3 : 2); i++) {
-          particles.push({x: x * CELL + 14, y: (r - B.HIDDEN) * CELL + 14, vx: (Math.random() - .5) * 240, vy: -70 - Math.random() * 200,
+          particles.push({x: x * CELL + CELL / 2, y: (r - B.HIDDEN) * CELL + CELL / 2, vx: (Math.random() - .5) * 240, vy: -70 - Math.random() * 200,
             life: .7 + Math.random() * .5, max: 1.2, size: 3 + Math.random() * 4, color: COLORS[id]});
         }
       }
@@ -422,7 +422,7 @@
   });
   wrap.addEventListener('pointermove', e => {
     if (!swipe || swipe.id !== e.pointerId || !playing()) return;
-    const scale = wrap.getBoundingClientRect().width / 286, step = CELL * scale;
+    const scale = wrap.getBoundingClientRect().width / 308, step = CELL * scale;
     const dx = e.clientX - swipe.x, want = Math.trunc(dx / step);
     while (swipe.cols < want) { act.right(); swipe.cols++; swipe.moved = true; }
     while (swipe.cols > want) { act.left(); swipe.cols--; swipe.moved = true; }
@@ -431,7 +431,7 @@
   });
   const endSwipe = e => {
     if (!swipe || swipe.id !== e.pointerId) return;
-    const s = swipe, dt = performance.now() - s.t, dy = e.clientY - s.y, scale = wrap.getBoundingClientRect().width / 286;
+    const s = swipe, dt = performance.now() - s.t, dy = e.clientY - s.y, scale = wrap.getBoundingClientRect().width / 308;
     swipe = null; soft = false;
     if (e.type !== 'pointerup' || !playing()) return;
     if (dy > 90 * scale && dt < 260 && Math.abs(e.clientX - s.x) < 60 * scale) act.drop();

@@ -92,3 +92,56 @@ svg{width:26px;height:26px;display:block}
 .bxToast[hidden]{display:none}
 button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.bxBoard.shake,.pop,.bxBadge{animation:none}}
+
+
+/* ======================================================================
+   BỘ GIAO DIỆN MỚI (21/12): logo và khung bàn do Codex vẽ, nút sơn mài tím viền vàng, bảng kính tím.
+   ====================================================================== */
+body{--gold1:#fff1b0;--gold2:#f1bd54;--gold3:#b9742a;--gold4:#6c3a14}
+.bxLogo{height:42px;width:auto;filter:drop-shadow(0 3px 5px #000a)}
+.bxBack,.bxGold{border:0;color:#fff0c4;font-weight:800;border-radius:14px;background:linear-gradient(#2c1656,#140a2c);
+  box-shadow:inset 0 0 0 1.5px #e2b76a,inset 0 0 0 3px #12082a,inset 0 1px 6px #ffffff2a,0 2px 0 #07020f}
+.bxGold{font:800 15px/1 "Be Vietnam Pro",sans-serif;padding:0 14px 0 10px}
+/* chỉ số và hộp bên: kính tím, gờ vàng mảnh hai lớp */
+.bxStats div,.bxBox{border:0;border-radius:14px;background:linear-gradient(#24124a,#10072a);
+  box-shadow:inset 0 0 0 1.5px #e2b76a77,inset 0 0 0 3.5px #10072a,inset 0 0 0 4.5px #e2b76a26,0 3px 8px #0008}
+.bxStats small,.bxBox small{font-weight:800;letter-spacing:1.4px;color:#cdb6ee}
+.bxStats .wide b{background:linear-gradient(var(--gold1),var(--gold2) 60%,#c98a36);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 1px 0 #3a1c06)}
+.bxGoldBox{box-shadow:inset 0 0 0 1.5px #f1bd54cc,inset 0 0 0 3.5px #10072a,inset 0 0 0 4.5px #e2b76a40,0 0 14px #f1bd5433,0 3px 8px #0008}
+.bar{height:8px;border:0;background:#05020d;box-shadow:inset 0 0 0 1px #e2b76a44,inset 0 2px 3px #000}
+.bar i{background:linear-gradient(#e8ffb0,#7bd43a 55%,#3a8a1c)}
+.bar.gold i{background:linear-gradient(#fff6c2,#f1bd54 55%,#b9742a)}
+.bxMini{border:0;border-radius:13px;color:#ffe9b0;background:linear-gradient(#34195f,#170a32);box-shadow:inset 0 0 0 1.5px #e2b76a88,inset 0 1px #ffffff2e,0 3px 0 #07020f}
+.bxMini:active{transform:translateY(2px);box-shadow:inset 0 0 0 1.5px #e2b76a88,0 1px 0 #07020f}
+.bxBadge{border:0;box-shadow:inset 0 1.5px #fff,inset 0 -3px #8a5019,0 0 18px #fbc543aa,0 3px 0 var(--gold4)}
+
+/* khung bàn: ảnh khung vàng nạm thạch anh tím, ruột khung 260×520 khớp đúng 10×20 ô 26px */
+.bxPlay{grid-template-columns:60px 308px 60px;gap:2px}
+.bxBox{padding:6px 2px}
+.bxBoard{width:308px;height:568px;border:0;border-radius:6px;background:none;box-shadow:none;display:grid;place-items:center}
+.bxBoard::before{content:'';position:absolute;inset:0;z-index:5;pointer-events:none;background:url(../img/frame.webp) center/100% 100% no-repeat;filter:drop-shadow(0 4px 8px #000b)}
+.bxBoard::after{inset:24px;border-radius:2px;box-shadow:inset 0 0 0 1px #ffffff10,inset 0 18px 30px -18px #b07af055;z-index:1}
+.bxBoard canvas{width:260px;height:520px;border-radius:2px;position:relative;box-shadow:0 0 calc(18px + 40px*var(--glow)) rgba(251,197,67,calc(.12 + .5*var(--glow)))}
+#fx,#overlay{inset:24px;border-radius:2px;z-index:4}
+#overlay{background:radial-gradient(ellipse at center,#240d4cf5,#08031af0)}
+#overlay h2{font:900 28px/1.1 "Be Vietnam Pro",sans-serif;background:linear-gradient(var(--gold1),var(--gold2) 60%,#c98a36);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 2px 0 #3a1c06)}
+.tiers,.sets label{border:0;box-shadow:inset 0 0 0 1.5px #e2b76a55;background:#10072a99}
+.tiers div{border-color:#e2b76a22}
+.btnGold{border:0;color:#3c2108;text-shadow:0 1px 0 #fff8;border-radius:14px;font-weight:900;
+  background:linear-gradient(var(--gold1),var(--gold2) 56%,var(--gold3));box-shadow:inset 0 1.5px #fff,inset 0 -3px #8a5019,0 3px 0 var(--gold4),0 6px 10px #0006}
+.btnGold:active{box-shadow:inset 0 1.5px #fff,inset 0 -2px #8a5019,0 1px 0 var(--gold4)}
+.btnGhost{border:0;border-radius:14px;font-weight:800;background:linear-gradient(#2c1656,#140a2c);box-shadow:inset 0 0 0 1.5px #e2b76a77,0 3px 0 #07020f}
+.sets input:checked{background:linear-gradient(#ffe38a,#d99a2e)}
+.sets input::after{box-shadow:0 1px 3px #0008}
+
+/* bàn phím cảm ứng: nút sơn mài tím, gờ vàng; nút thả là vàng khối */
+.bxPad button{border:0;border-radius:18px;color:#ffe9b0;background:linear-gradient(#3c1d70,#190c36 85%);
+  box-shadow:inset 0 0 0 1.5px #e2b76a99,inset 0 0 0 3.5px #190c36,inset 0 6px 8px -4px #ffffff40,0 4px 0 #07020f,0 8px 10px #0007}
+.bxPad button span{font-weight:800;letter-spacing:.4px;color:#cdb6ee}
+.bxPad button svg{filter:drop-shadow(0 2px 1px #000a)}
+.bxPad button:active,.bxPad button.on{transform:translateY(3px);background:linear-gradient(#5c32a6,#2a1456);box-shadow:inset 0 0 0 1.5px #ffd983,inset 0 0 0 3.5px #2a1456,0 1px 0 #07020f}
+.bxPad .bxDrop{color:#3c2108;background:linear-gradient(var(--gold1),var(--gold2) 56%,var(--gold3));
+  box-shadow:inset 0 1.5px #fff,inset 0 -4px #8a5019,0 4px 0 var(--gold4),0 8px 12px #0007}
+.bxPad .bxDrop span{color:#6a3f12}
+.bxPad .bxDrop svg{filter:drop-shadow(0 1px 0 #fff8)}
+.bxToast{border:0;border-radius:14px;color:#fff0c4;background:linear-gradient(#2c1656,#140a2c);box-shadow:inset 0 0 0 1.5px #e2b76a,0 8px 20px #000a}
