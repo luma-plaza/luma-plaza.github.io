@@ -140,38 +140,7 @@ for k in range(5):
     a = k / 5 * math.tau; d.cone(hexc((0xffd166, 0xff9f43, 0xffb4a2, 0xffd166, 0xff9f43)[k]), .2, .34, 1.0 + (k % 3) * .3, T((math.cos(a) * .5, math.sin(a) * .5, (1 + (k % 3) * .3) / 2), (math.cos(a) * .12, math.sin(a) * .12, 0)), 8)
 decor_d = d.make('decor_d', ao=(.45, 0, 1))
 
-# ---------- đoạn đường cát lát lặp được (dài ROAD_L theo trục Y, tuần hoàn để nối liền các đoạn) ----------
-ROAD_L, ROAD_W = 12.0, 16.0
-def road_h(x, y):
-    ay = abs(x)
-    ripple = .025 * math.sin(math.tau * 2 * y / ROAD_L + x * .9) + (.035 * math.sin(math.tau * 3 * y / ROAD_L + 1.7 + x * .5)) * min(1, max(0, ay - 2.2))
-    return ripple + (max(0, ay - 2.8) ** 1.5) * .045
-def hsh(i, j): return (math.sin(i * 12.9898 + j * 78.233) * 43758.5453) % 1
-r_ = Part()
-XS = [-8 + .8 * i for i in range(21)]; NY = 12
-vg = {}
-for iy in range(NY + 1):
-    y = -ROAD_L / 2 + ROAD_L * iy / NY
-    for ix, x in enumerate(XS):
-        v = r_.bm.verts.new((x, y, road_h(x, y))); vg[(ix, iy)] = v
-        ay = abs(x); base = hexc(0xd9c48c) if ay < 2.6 else hexc(0xb59f6e)
-        shade = .93 + .1 * hsh(ix, iy % NY) - min(.3, max(0, ay - 3.0) * .07)       # hàng cuối dùng cùng số ngẫu nhiên với hàng đầu để nối liền
-        r_.col[v] = tuple(min(1, c * shade) for c in base)
-for iy in range(NY):
-    for ix in range(len(XS) - 1):
-        r_.bm.faces.new((vg[(ix, iy)], vg[(ix + 1, iy)], vg[(ix + 1, iy + 1)], vg[(ix, iy + 1)]))
-# vạch phân làn (nét đứt) tại x = ±LANE_W/2
-for sx in (-1, 1):
-    for k in range(3):
-        y = -ROAD_L / 2 + 1.0 + k * 4.0 + .8
-        r_.box(hexc(0xf0e2b8), T((sx * .85, y, road_h(sx * .85, y) + .035), s=(.09, 1.5, .025)))
-# sỏi, vỏ sò rải hai bên
-for i in range(34):
-    ax = rnd.choice([-1, 1]) * (rnd.uniform(1.9, 7.6) if rnd.random() < .85 else rnd.uniform(.4, 1.9)); y = rnd.uniform(-ROAD_L / 2 + .3, ROAD_L / 2 - .3)
-    rr = rnd.uniform(.06, .22) if abs(ax) < 2.6 else rnd.uniform(.12, .4)
-    col = rnd.choice([hexc(0x8d8272), hexc(0x9c8f78), hexc(0x77706a), hexc(0xcfc2a2), hexc(0xe9b9a0)])
-    r_.ico(col, rr, T((ax, y, road_h(ax, y) + rr * .25), (rnd.uniform(0, 1), rnd.uniform(0, 1), rnd.uniform(0, 6)), (1, rnd.uniform(.8, 1.3), .55)), 0)
-road_tile = r_.make('road_tile', flat=True, ao=(1, 0, 1))
+# (đoạn đường cát nằm riêng ở tools/blender/build_road.py, nướng sáng Cycles -> swim/models/road.glb)
 
 # ---------- xuất ----------
 bpy.ops.object.select_all(action='DESELECT')

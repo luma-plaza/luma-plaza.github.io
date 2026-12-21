@@ -190,10 +190,7 @@ function buildModel(o) {
 }
 const ROAD_L = 12, ROAD_N = 8, roadTiles = [];
 function applyModels() {
-  if (tpl.road_tile) {                 // đường cát dựng bằng Blender: 8 đoạn lát nối đuôi, trôi về phía cá; ẩn sàn vẽ tạm
-    floor.visible = false;
-    for (let i = 0; i < ROAD_N; i++) { const m = part('road_tile', MV.road); m.userData.i = i; roadTiles.push(m); scene.add(m); }
-  }
+
   fish.clear(); fish.add(part('fish_body', MV.body)); tail = part('fish_tail', MV.body); fish.add(tail); fish.scale.setScalar(1.3);
   for (const d of decor) scene.remove(d);
   decor.length = 0;
@@ -205,6 +202,19 @@ function applyModels() {
   }
   for (const v of views.values()) scene.remove(v); views.clear();      // dựng lại chướng ngại bằng mô hình mới
 }
+/* đường cát nướng sáng bằng Blender (models/road.glb + img/road_bake.webp): 8 đoạn lát nối đuôi, trôi về phía cá; ẩn sàn vẽ tạm khi nạp xong, lỗi thì giữ sàn tạm */
+new GLTFLoader().load('models/road.glb', gl => {
+  const tex = new THREE.TextureLoader().load('img/road_bake.webp'); tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const gMat = new THREE.MeshBasicMaterial({map: tex, toneMapped: false, color: 0xd4d4d4});
+  let ground = null, peb = null; gl.scene.traverse(o => { if (o.isMesh) { if (o.name.startsWith('road_ground')) ground = o; else if (o.name.startsWith('road_pebbles')) peb = o; } });
+  if (!ground) return;
+  for (let i = 0; i < ROAD_N; i++) {
+    const t = new THREE.Group(); const gm = ground.clone(); gm.material = gMat; gm.position.set(0, 0, 0); gm.rotation.set(0, 0, 0); gm.scale.set(1, 1, 1); t.add(gm);
+    if (peb) { const pm = peb.clone(); pm.material = MV.solid; pm.position.set(0, 0, 0); pm.rotation.set(0, 0, 0); pm.scale.set(1, 1, 1); t.add(pm); }
+    t.userData.i = i; roadTiles.push(t); scene.add(t);
+  }
+  floor.visible = false;
+}, undefined, e => console.warn('Không nạp được đường nướng sáng, dùng sàn tạm', e));
 new GLTFLoader().load('models/swim.glb', gl => {
   tpl = {}; gl.scene.traverse(o => { if (o.isMesh) { tpl[o.name.replace(/\.?0\d\d$/, '')] = o; o.position.set(o.name.startsWith('fish_tail') ? o.position.x : 0, o.name.startsWith('fish_tail') ? o.position.y : 0, o.name.startsWith('fish_tail') ? o.position.z : 0); } });
   applyModels();
