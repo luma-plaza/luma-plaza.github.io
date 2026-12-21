@@ -78,6 +78,9 @@ const FLOOR_W = LW * 3, FLOOR_L = 90;
 floorTex.repeat.set(1, FLOOR_L / 6);
 const floor = mesh(new THREE.PlaneGeometry(FLOOR_W, FLOOR_L).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({map: floorTex, roughness: 1}), 0, 0, -FLOOR_L / 2 + 8);
 scene.add(floor);
+const world = new THREE.Group(); scene.add(world);     // toàn bộ đường/trang trí/chướng ngại đứng yên trong 'world'; khung hình xoay/dời ngược lại theo cá nên khúc cua chỉ là phép xoay
+const G0 = {segs: [{s0: 0, x: 0, z: 0, h: 0}], turns: []}, AY = new THREE.Vector3(0, 1, 0);
+let hs = 0;
 for (const sx of [-1, 1]) scene.add(mesh(new THREE.PlaneGeometry(40, FLOOR_L).rotateX(-Math.PI / 2), M(0x9b8a62, {roughness: 1}), sx * (FLOOR_W / 2 + 20), -.08, -FLOOR_L / 2 + 8));
 
 // hai bờ san hô / đá trôi theo
@@ -87,7 +90,7 @@ for (let side = -1; side <= 1; side += 2) for (let i = 0; i < 14; i++) {
   const g = new THREE.Group(), h = 1.2 + Math.random() * 2.6, m = decorMats[(i + (side > 0 ? 2 : 0)) % 5];
   if (i % 3 === 0) g.add(mesh(new THREE.DodecahedronGeometry(.8 + Math.random() * .8), m, 0, .5, 0));
   else for (let k = 0; k < 3; k++) g.add(mesh(new THREE.ConeGeometry(.28 + Math.random() * .25, h * (1 - k * .22), 6), m, (k - 1) * .5, h * (1 - k * .22) / 2, (k % 2) * .3));
-  g.userData = {i, side, off: FLOOR_W / 2 + 1.2 + Math.random() * 3.5}; decor.push(g); scene.add(g);
+  g.userData = {i, side, off: FLOOR_W / 2 + 1.2 + Math.random() * 3.5}; decor.push(g); world.add(g);
 }
 const DECOR_STEP = 7, DECOR_L = 14 * DECOR_STEP;
 
@@ -152,7 +155,7 @@ for (let i = 0; i < 3; i++) {
     const lamp = mesh(new THREE.SphereGeometry(.18, 10, 8), new THREE.MeshBasicMaterial({color: 0xffe8a0}), sx * FLOOR_W * .66, 2.55, .36);
     g.add(lamp);
   }
-  g.userData = {i}; arches.push(g); scene.add(g);
+  g.userData = {i}; arches.push(g); world.add(g);
 }
 const ARCH_STEP = 32, ARCH_L = arches.length * ARCH_STEP;
 
@@ -164,7 +167,7 @@ for (let side = -1; side <= 1; side += 2) for (let i = 0; i < 12; i++) {
   const k = mesh(new THREE.PlaneGeometry(.42, h, 1, 3).translate(0, h / 2, 0), kelpMat, 0, 0, 0);
   k.rotation.y = (i * .9) % Math.PI;
   k.userData = {i, side, off: FLOOR_W / 2 + .95 + (i % 3) * 1.1, ph: i * 1.1 + (side > 0 ? 2 : 0)};
-  kelps.push(k); scene.add(k);
+  kelps.push(k); world.add(k);
 }
 const KELP_STEP = 7.5, KELP_L = 12 * KELP_STEP;
 
@@ -272,7 +275,7 @@ function build(o) {
   } else if (o.type === 'rock') { const r = mesh(geo.rock, mat.rock, 0, .8, 0); r.scale.set(1, .9, 1); r.rotation.y = o.z * 1.7; g.add(r); }
   else if (o.type === 'jelly') { g.add(mesh(geo.jelly, mat.jelly, 0, 1.2, 0)); for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2; g.add(mesh(geo.tent, mat.jelly, Math.cos(a) * .3, .75, Math.sin(a) * .3)); } }
   else if (o.type === 'pearl') g.add(mesh(geo.pearl, mat.pearl, 0, 1.0, 0));
-  scene.add(g); return g;
+  world.add(g); return g;
 }
 const views = new Map();
 
@@ -291,21 +294,21 @@ function buildModel(o) {
   else if (o.type === 'rock') { g.add(part('rock', MV.solid)); }
   else if (o.type === 'jelly') g.add(part('jelly', MV.jelly));
   else if (o.type === 'pearl') { const p = part('pearl', MV.pearl); p.position.y = 1.0; g.add(p); }
-  scene.add(g); return g;
+  world.add(g); return g;
 }
 const ROAD_L = 12, ROAD_N = 8, roadTiles = [];
 function applyModels() {
 
   fish.clear(); fish.add(part('fish_body', MV.body)); tail = part('fish_tail', MV.body); fish.add(tail); fish.scale.setScalar(1.3);
-  for (const d of decor) scene.remove(d);
+  for (const d of decor) d.removeFromParent();
   decor.length = 0;
   const names = ['decor_a', 'decor_b', 'decor_c', 'decor_d', 'decor_a', 'decor_b'];
   for (let side = -1; side <= 1; side += 2) for (let i = 0; i < 14; i++) {
     const g = new THREE.Group(), m = part(names[(i * 5 + (side > 0 ? 2 : 0)) % names.length], MV.solid), sc = (names[(i * 5 + (side > 0 ? 2 : 0)) % names.length] === 'decor_c' ? .55 : .9) + Math.random() * (names[(i * 5 + (side > 0 ? 2 : 0)) % names.length] === 'decor_c' ? .4 : 1.1);
     m.scale.setScalar(sc); g.add(m);
-    g.userData = {i, side, off: FLOOR_W / 2 + 1.4 + Math.random() * 3.5}; decor.push(g); scene.add(g);
+    g.userData = {i, side, off: FLOOR_W / 2 + 1.4 + Math.random() * 3.5}; decor.push(g); world.add(g);
   }
-  for (const v of views.values()) scene.remove(v); views.clear();      // dựng lại chướng ngại bằng mô hình mới
+  for (const v of views.values()) v.removeFromParent(); views.clear();      // dựng lại chướng ngại bằng mô hình mới
 }
 /* đường cát nướng sáng bằng Blender (models/road.glb + img/road_bake.webp): 8 đoạn lát nối đuôi, trôi về phía cá; ẩn sàn vẽ tạm khi nạp xong, lỗi thì giữ sàn tạm */
 new GLTFLoader().load('models/road.glb', gl => {
@@ -316,7 +319,7 @@ new GLTFLoader().load('models/road.glb', gl => {
   for (let i = 0; i < ROAD_N; i++) {
     const t = new THREE.Group(); const gm = ground.clone(); gm.material = gMat; gm.position.set(0, 0, 0); gm.rotation.set(0, 0, 0); gm.scale.set(1, 1, 1); t.add(gm);
     if (peb) { const pm = peb.clone(); pm.material = MV.solid; pm.position.set(0, 0, 0); pm.rotation.set(0, 0, 0); pm.scale.set(1, 1, 1); t.add(pm); }
-    t.userData.i = i; roadTiles.push(t); scene.add(t);
+    t.userData.i = i; roadTiles.push(t); world.add(t);
   }
   floor.visible = false;
 }, undefined, e => console.warn('Không nạp được đường nướng sáng, dùng sàn tạm', e));
@@ -418,7 +421,7 @@ function showOver() {
 }
 function start() {
   paintFish(); g = R.newGame(null, pickId(), powerOf(pickId())); R.rollDay(save, todayIso()); mode = 'play'; last = 0; shake = 0; blink = 0; overlay('');
-  for (const v of views.values()) scene.remove(v); views.clear();
+  for (const v of views.values()) v.removeFromParent(); views.clear(); hs = 0;
   paintHearts(); updateHud(); musicSet(true); try { bgm.currentTime = 0; } catch (e) {} unlock(); $('hint').classList.remove('off'); setTimeout(() => $('hint').classList.add('off'), 4500);
 }
 $('pauseBtn').onclick = () => { if (mode === 'play') showPause(); else if (mode === 'paused') { overlay(''); mode = 'play'; last = 0; } };
@@ -431,12 +434,14 @@ function handleEvents() {
     else if (ev.e === 'jump') beep(520, .12, 'triangle', .05);
     else if (ev.e === 'dive') beep(300, .14, 'triangle', .05);
     else if (ev.e === 'lane') beep(420, .05, 'sine', .035);
+    else if (ev.e === 'turn') { beep(620, .07, 'sine', .06); beep(930, .1, 'sine', .05, .05); buzz(10); }
     else if (ev.e === 'over') { beep(200, .4, 'sawtooth', .07); beep(140, .5, 'sawtooth', .07, .25); setTimeout(showOver, 650); }
   }
 }
 
 /* ---------- điều khiển: vuốt, chạm nửa màn, bàn phím ---------- */
 let ptr = null;
+const steer = d => { if (!R.turnTry(g, d)) R.laneMove(g, d); };      // đang tới khúc cua thì vuốt cùng hướng = cua, còn lại = đổi làn
 stage.addEventListener('pointerdown', e => {
   if (e.target.closest('button,a,#overlay')) return;
   unlock(); ptr = {id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), done: false};
@@ -446,23 +451,62 @@ stage.addEventListener('pointermove', e => {
   const dx = e.clientX - ptr.x, dy = e.clientY - ptr.y;
   if (Math.hypot(dx, dy) < 26) return;
   ptr.done = true;                                         // vuốt: làm ngay khi đủ xa, mỗi lần chạm một lệnh
-  if (Math.abs(dx) > Math.abs(dy)) R.laneMove(g, dx > 0 ? 1 : -1); else if (dy < 0) R.jump(g); else R.dive(g);
+  if (Math.abs(dx) > Math.abs(dy)) steer(dx > 0 ? 1 : -1); else if (dy < 0) R.jump(g); else R.dive(g);
 });
 const endPtr = e => {
   if (!ptr || ptr.id !== e.pointerId) return;
   const p = ptr; ptr = null;
   if (e.type === 'pointerup' && !p.done && mode === 'play' && Math.hypot(e.clientX - p.x, e.clientY - p.y) <= 10 && performance.now() - p.t < 400) {
-    const r = stage.getBoundingClientRect(); R.laneMove(g, e.clientX < r.left + r.width / 2 ? -1 : 1);      // chạm nhanh: nửa trái/phải
+    const r = stage.getBoundingClientRect(); steer(e.clientX < r.left + r.width / 2 ? -1 : 1);      // chạm nhanh: nửa trái/phải
   }
 };
 stage.addEventListener('pointerup', endPtr); stage.addEventListener('pointercancel', endPtr);
 addEventListener('keydown', e => {
   if (mode === 'ready' && (e.key === 'Enter' || e.key === ' ')) { start(); return; }
   if (mode !== 'play') return;
-  const k = e.key; if (k === 'ArrowLeft' || k === 'a') R.laneMove(g, -1); else if (k === 'ArrowRight' || k === 'd') R.laneMove(g, 1);
+  const k = e.key; if (k === 'ArrowLeft' || k === 'a') steer(-1); else if (k === 'ArrowRight' || k === 'd') steer(1);
   else if (k === 'ArrowUp' || k === 'w' || k === ' ') R.jump(g); else if (k === 'ArrowDown' || k === 's') R.dive(g); else if (k === 'Escape' || k === 'p') showPause();
   if (k.startsWith('Arrow') || k === ' ') e.preventDefault();
 });
+
+
+/* ---------- khúc cua: sàn góc, tường chắn và mũi tên chỉ hướng; chỉ dựng cho vài khúc gần cá ---------- */
+const arrowTex = (() => {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256; const x = c.getContext('2d');
+  x.shadowColor = '#ffcf5a'; x.shadowBlur = 26; x.fillStyle = '#ffe9a8'; x.beginPath();
+  x.moveTo(36, 100); x.lineTo(138, 100); x.lineTo(138, 52); x.lineTo(224, 128); x.lineTo(138, 204); x.lineTo(138, 156); x.lineTo(36, 156); x.closePath(); x.fill(); x.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+})();
+const wallMat = M(0x1b5a74, {roughness: .9, emissive: 0x06202c}), wallTopMat = M(0xf2bb48, {roughness: .4, metalness: .5, emissive: 0x3b2606});
+const patchMat = new THREE.MeshBasicMaterial({color: 0xb9a572, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2});
+const arrowMat = new THREE.MeshBasicMaterial({map: arrowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending});
+const tProps = new Map();
+function turnProps(gg, dist, tt) {
+  gg.turns.forEach((t, idx) => {
+    const near = Math.abs(t.s - dist) < 90;
+    let pr = tProps.get(idx);
+    if (!near) { if (pr) { pr.g.visible = false; } return; }
+    if (!pr) {
+      const q = R.pathPos(gg, t.s - 1e-4, 0), gr = new THREE.Group(), W = FLOOR_W;      // hướng TRƯỚC góc cua
+      gr.position.set(q.x, 0, q.z); gr.rotation.y = -q.h;                          // trục -z của nhóm = hướng chạy trước góc cua
+      const patch = new THREE.Mesh(new THREE.PlaneGeometry(W + .3, W + .3).rotateX(-Math.PI / 2), patchMat); patch.position.set(0, -.02, 0); gr.add(patch);
+      const wall = new THREE.Group(); wall.position.set(0, 0, -(W / 2 + .5));
+      wall.add(mesh(new THREE.BoxGeometry(W + 3, 3.4, .9), wallMat, 0, 1.7, 0), mesh(new THREE.BoxGeometry(W + 3.3, .28, 1.2), wallTopMat, 0, 3.5, 0));
+      for (const sx of [-1, 1]) wall.add(mesh(new THREE.CylinderGeometry(.34, .44, 3.9, 8), wallTopMat, sx * (W / 2 + 1.5), 1.95, 0));
+      const ar = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), arrowMat.clone()); ar.position.set(0, 1.8, .5); ar.scale.x = t.dir; wall.add(ar);
+      gr.add(wall); world.add(gr); pr = {g: gr, ar}; tProps.set(idx, pr);
+    }
+    pr.g.visible = true; pr.ar.material.opacity = t.done ? .25 : .65 + Math.sin(tt * 8) * .3;
+  });
+}
+const cue = document.createElement('div'); cue.id = 'turnCue'; stage.appendChild(cue);
+function turnCue(dist) {
+  const t = g && mode === 'play' ? R.turnAhead(g, 60) : null;
+  const on = !!t && t.s - dist < 58, hot = on && dist >= t.s - R.turnWindow(g), key = on ? (t.dir + ':' + (hot ? 1 : 0)) : '';
+  if (cue.dataset.k === key) return; cue.dataset.k = key;
+  cue.className = on ? (hot ? 'on hot' : 'on') : '';
+  if (on) cue.innerHTML = t.dir < 0 ? '<b>‹‹</b><span>VUỐT TRÁI</span>' : '<span>VUỐT PHẢI</span><b>››</b>';
+}
 
 /* ---------- vẽ mỗi khung ---------- */
 const MAXK = 1.5; let scale = 1, fpsAcc = 0, fpsN = 0, fpsT = 0, slow = 0, fast = 0;
@@ -487,14 +531,21 @@ function frame(now) {
   }
   // thế giới trôi về phía cá
   floor.material.map.offset.y = (dist / 6) % 1;
-  for (const m of roadTiles) { const span = ROAD_L * ROAD_N, q = (((m.userData.i * ROAD_L - dist) % span) + span) % span; m.position.set(0, 0, 8 + ROAD_L / 2 - q); }
-  for (const d of decor) { const dz = (((d.userData.i * DECOR_STEP - dist) % DECOR_L) + DECOR_L) % DECOR_L; d.position.set(d.userData.side * d.userData.off, 0, 8 - dz); }
-  for (const a of arches) { const az = (((a.userData.i * ARCH_STEP - dist) % ARCH_L) + ARCH_L) % ARCH_L; a.position.set(0, 0, 12 - az); }
+  const gg = g || G0, pp = R.pathPos(gg, dist, 0), tgtH = pp.h;
+  hs += (tgtH - hs) * (1 - Math.exp(-dt * (mode === 'play' ? 6 : 20)));         // camera xoay mượt qua góc cua
+  world.rotation.y = hs; world.position.set(-pp.x, 0, -pp.z).applyAxisAngle(AY, hs);
+  const baseK = Math.floor((dist - ROAD_L) / ROAD_L);
+  for (const m of roadTiles) { const k = baseK + (((m.userData.i - baseK) % ROAD_N) + ROAD_N) % ROAD_N, q = R.pathPos(gg, k * ROAD_L + ROAD_L / 2, 0); m.position.set(q.x, 0, q.z); m.rotation.y = -q.h; }
+  const nearTurn = s => { for (const t of gg.turns) if (Math.abs(s - t.s) < R.TURN_ZONE) return true; return false; };
+  for (const d of decor) { const s = dist - 8 + ((((d.userData.i * DECOR_STEP - dist) % DECOR_L) + DECOR_L) % DECOR_L); d.visible = !nearTurn(s); if (d.visible) { const q = R.pathPos(gg, s, d.userData.side * d.userData.off); d.position.set(q.x, 0, q.z); d.rotation.y = -q.h; } }
+  for (const a of arches) { const s = dist - 12 + ((((a.userData.i * ARCH_STEP - dist) % ARCH_L) + ARCH_L) % ARCH_L); a.visible = !nearTurn(s); if (a.visible) { const q = R.pathPos(gg, s, 0); a.position.set(q.x, 0, q.z); a.rotation.y = -q.h; } }
   for (const k of kelps) {
-    const kz = (((k.userData.i * KELP_STEP - dist) % KELP_L) + KELP_L) % KELP_L;
-    k.position.set(k.userData.side * k.userData.off, 0, 8 - kz);
+    const s = dist - 8 + ((((k.userData.i * KELP_STEP - dist) % KELP_L) + KELP_L) % KELP_L); k.visible = !nearTurn(s);
+    if (k.visible) { const q = R.pathPos(gg, s, k.userData.side * k.userData.off); k.position.set(q.x, 0, q.z); k.rotation.y = ((k.userData.i * .9) % Math.PI) - q.h; }
     if (!calm()) k.rotation.z = Math.sin(tt * 2.1 + k.userData.ph) * .16;
   }
+  turnProps(gg, dist, tt);
+  turnCue(dist);
   if (!calm()) {
     causticTex.offset.y = (dist / 8 + tt * .04) % 1; causticTex.offset.x = Math.sin(tt * .35) * .12;
     for (const r of sunbeams) { r.rotation.z = r.userData.baseRot + Math.sin(tt * .6 + r.userData.i) * .05; r.position.x = r.userData.baseX + Math.sin(tt * .4 + r.userData.i) * .45; }
@@ -513,13 +564,14 @@ function frame(now) {
   if (g) {
     const seen = new Set();
     for (const o of g.obs) {
-      const zw = -(o.z - dist); if (zw < -62 || zw > 7) continue;
+      const dz = o.z - dist; if (dz > 62 || dz < -7) continue;
       let v = views.get(o); if (!v) { v = build(o); views.set(o, v); }
       seen.add(o); v.visible = !o.hit || o.type !== 'pearl';
-      v.position.set(R.laneX(o.lane), o.type === 'pearl' ? Math.sin(tt * 3 + o.z) * .08 : 0, zw);
-      if (o.type === 'pearl') v.rotation.y = tt * 2; if (o.type === 'jelly') v.position.y = Math.sin(tt * 2 + o.z) * .15;
+      const q = R.pathPos(gg, o.z, R.laneX(o.lane));
+      v.position.set(q.x, o.type === 'pearl' ? Math.sin(tt * 3 + o.z) * .08 : 0, q.z); v.rotation.y = o.type === 'pearl' ? tt * 2 : -q.h;
+      if (o.type === 'jelly') v.position.y = Math.sin(tt * 2 + o.z) * .15;
     }
-    for (const [o, v] of views) if (!seen.has(o)) { scene.remove(v); views.delete(o); }
+    for (const [o, v] of views) if (!seen.has(o)) { v.removeFromParent(); views.delete(o); }
   }
   // cá
   const air = g ? R.air(g) : 0, deep = g ? R.deep(g) : 0, x = g ? g.x : 0;
@@ -534,7 +586,7 @@ function frame(now) {
   const sh = shake > 0 ? (Math.random() - .5) * shake * .35 : 0;
   camera.position.set(x * .55 + sh, 3.5 + air * .25 + sh, 6.6);
   camera.lookAt(x * .3, 1.0, -9);
-  camera.rotation.z += g ? -(R.laneX(g.lane) - g.x) * .022 : 0;
+  camera.rotation.z += (g ? -(R.laneX(g.lane) - g.x) * .022 : 0) - (tgtH - hs) * .1;
   const spd = g && mode === 'play' ? R.speedAt(dist) : 14;
   const tFov = 63 + Math.min(8, Math.max(0, spd - 14) * .67) + air * .8;
   if (Math.abs(camera.fov - tFov) > .05) { camera.fov += (tFov - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix(); }
@@ -560,6 +612,7 @@ function frame(now) {
     fpsAcc = 0; fpsN = 0;
   }
 }
+if (Q.has('fps')) window.__swim = {get g() { return g; }, R};      // chỉ để kiểm thử (?fps)
 applyCosmetics(); paintHearts(); updateHud(); showReady();
 requestAnimationFrame(frame);
 window.SWIM = {bgm, get g() { return g; }, get mode() { return mode; }, start, R, info: () => renderer.info.render};

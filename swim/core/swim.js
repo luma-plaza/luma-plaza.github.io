@@ -11,6 +11,8 @@
   const JUMP_T = .60, JUMP_H = 1.7, DIVE_T = .52;            // nhảy / lặn kéo dài bao lâu
   const V0 = 14, V_MAX = 26, V_RAMP = 140;                   // tốc độ: 14 + dist/140, trần 26 m/giây
   const SPAWN_AHEAD = 70, BEHIND = 6;
+  /* Khúc cua kiểu Temple Run: cua 90° tại mốc chia hết cho 12 m (đúng biên một đoạn đường lát); vuốt đúng hướng trước khi tới góc, trễ là đâm tường mất 1 tim */
+  const TURN_TILE = 12, TURN_FIRST = 156, TURN_ZONE = 14, TURN_GRACE = 1.5;
   /* kỹ năng theo loài cá trong Hồ Cá (chỉ nhỏ, không đổi số tim; lane = giây đổi làn, invul = giây bất tử sau va, jh = độ cao nhảy, pearl = nhân điểm ngọc) */
   const PERKS = {
     none:     {name: 'Cá mặc định',   text: 'Không có kỹ năng'},
@@ -62,7 +64,8 @@
       rng, t: 0, dist: 0, bonus: 0, pearls: 0, hearts: HEARTS, invul: 0, over: false,
       lane: 0, x: 0, fromX: 0, moveT: 1,                     // x: vị trí ngang hiện tại (mét), moveT 0..1 trong lúc đổi làn
       jumpT: 0, diveT: 0, claimed: 0, pearlClaimed: 0, perk: perkOf(perkId, power),
-      obs: [], nextZ: 22, events: [], rowId: 0
+      obs: [], nextZ: 22, events: [], rowId: 0,
+      turns: [], segs: [{s0: 0, x: 0, z: 0, h: 0}], nextTurnS: TURN_FIRST, noTurns: false
     };
     gen(g);
     return g;
@@ -72,8 +75,40 @@
   const pick = (rng, arr) => arr[Math.floor(rng() * arr.length) % arr.length];
 
   /* Sinh các hàng chướng ngại phía trước. Mỗi hàng luôn chừa ÍT NHẤT MỘT làn hoàn toàn trống. */
+  const inZone = (g, z) => g.turns.some(t => Math.abs(z - t.s) < TURN_ZONE);
+  function genTurns(g) {
+    if (g.noTurns) return;
+    while (g.nextTurnS < g.dist + SPAWN_AHEAD + 60) {
+      const r = g.rng, n = g.turns.length; let dir = r() < .5 ? -1 : 1;
+      if (n >= 2 && g.turns[n - 1].dir === dir && g.turns[n - 2].dir === dir) dir = -dir;      // tối đa 2 lần liền một hướng
+      const s = g.nextTurnS, sg = segAt(g, s), c = pathPos(g, s, 0);
+      g.turns.push({s, dir, done: false, ok: false});
+      g.segs.push({s0: s, x: c.x, z: c.z, h: sg.h + dir * Math.PI / 2});
+      g.nextTurnS = s + TURN_TILE * (10 + Math.floor(r() * 7));                      // cách nhau 120–192 m
+    }
+  }
+  /* đoạn thẳng chứa quãng s, và toạ độ thế giới (x,z) của điểm (s, ngang x): chiều tiến f=(sin h,-cos h), phải r=(cos h,sin h) */
+  function segAt(g, s) { let i = g.segs.length - 1; while (i > 0 && g.segs[i].s0 > s) i--; return g.segs[i]; }
+  function pathPos(g, s, x) {
+    const q = segAt(g, s), d = s - q.s0;
+    return {x: q.x + Math.sin(q.h) * d + Math.cos(q.h) * (x || 0), z: q.z - Math.cos(q.h) * d + Math.sin(q.h) * (x || 0), h: q.h};
+  }
+  const turnWindow = g => Math.max(14, speedAt(g.dist) * .8);
+  function turnAhead(g, range) {
+    const t = g.turns.find(t => !t.done && t.s + TURN_GRACE >= g.dist);
+    return t && t.s - g.dist <= (range || 45) ? t : null;
+  }
+  function turnTry(g, dir) {
+    if (g.over) return false;
+    const t = g.turns.find(t => !t.done);
+    if (!t || t.dir !== dir || g.dist < t.s - turnWindow(g) || g.dist > t.s + TURN_GRACE) return false;
+    t.done = t.ok = true; g.bonus += 10; g.events.push({e: 'turn', dir}); return true;
+  }
   function gen(g) {
+    genTurns(g);
     while (g.nextZ < g.dist + SPAWN_AHEAD) {
+      const zt = g.turns.find(t => Math.abs(g.nextZ - t.s) < TURN_ZONE);
+      if (zt) { g.nextZ = zt.s + TURN_ZONE; continue; }
       const z = g.nextZ, d = Math.min(.75, .25 + g.dist / 1800), r = g.rng;
       const free = Math.floor(r() * LANES) - 1;
       const blocked = [-1, 0, 1].filter(l => l !== free);
@@ -83,8 +118,8 @@
       const easy = g.dist < 150;                              // đoạn đầu chỉ có san hô và lưới
       const kinds = easy ? ['coral', 'net'] : ['coral', 'net', 'coral', 'net', 'rock', 'jelly'];
       for (const l of use) g.obs.push({z, lane: l, type: pick(r, kinds), row, hit: false});
-      for (const l of [-1, 0, 1]) if (!use.includes(l) && l !== free && r() < .5) g.obs.push({z, lane: l, type: 'pearl', row, hit: false});
-      if (r() < .7) for (let k = 1; k <= 3; k++) g.obs.push({z: z - 2.2 * k - 1, lane: free, type: 'pearl', row: -row, hit: false});   // vệt ngọc dẫn qua làn trống
+      for (const l of [-1, 0, 1]) if (!use.includes(l) && l !== free && r() < .5 && !inZone(g, z)) g.obs.push({z, lane: l, type: 'pearl', row, hit: false});
+      if (r() < .7) for (let k = 1; k <= 3; k++) if (!inZone(g, z - 2.2 * k - 1)) g.obs.push({z: z - 2.2 * k - 1, lane: free, type: 'pearl', row: -row, hit: false});   // vệt ngọc dẫn qua làn trống
       g.nextZ += rowGap(g.dist) + r() * 5;
     }
   }
@@ -126,6 +161,10 @@
       if (g.invul > 0) continue;
       o.hit = true; g.hearts--; g.invul = (g.perk && g.perk.invul) || INVUL; g.events.push({e: 'hit', type: o.type});
       if (g.hearts <= 0) { g.over = true; g.events.push({e: 'over'}); break; }
+    }
+    for (const t of g.turns) if (!t.done && g.dist > t.s + TURN_GRACE) {                 // lỡ cua: đâm tường, tự cua theo
+      t.done = true; g.events.push({e: 'turnfail', dir: t.dir});
+      if (g.invul <= 0 && !g.over) { g.hearts--; g.invul = (g.perk && g.perk.invul) || INVUL; g.events.push({e: 'hit', type: 'wall'}); if (g.hearts <= 0) { g.over = true; g.events.push({e: 'over'}); } }
     }
     g.obs = g.obs.filter(o => o.z > g.dist - BEHIND);
     gen(g);
@@ -196,7 +235,7 @@
 
   return {
     PERKS, perkOf, perkLines, perkStats, VARIANT_POWER, LANES, LANE_W, HEARTS, INVUL, JUMP_T, JUMP_H, DIVE_T, REWARD_TIERS, PEARL_TIERS, DAILY_GOLD_CAP, TYPES, PEARL_BONUS,
-    newGame, step, laneMove, jump, dive, air, deep, dodges, drain, score, speedAt, rowGap, laneX, gen,
+    TURN_TILE, TURN_ZONE, TURN_GRACE, turnWindow, turnAhead, turnTry, segAt, pathPos, newGame, step, laneMove, jump, dive, air, deep, dodges, drain, score, speedAt, rowGap, laneX, gen,
     SHOP_CATS, SHOP, itemById, isOwned, buy, equip, equipped, tierGold, nextTier, pearlGold, nextPearlTier, newSave, normalizeSave, rollDay, claim, endGame
   };
 });

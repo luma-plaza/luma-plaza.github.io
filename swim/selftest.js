@@ -64,6 +64,36 @@ test('khoảng cách giữa hai hàng luôn đủ để đổi 2 làn ở tốc 
   for (let i = 1; i < zs.length; i++) assert.ok(zs[i] - zs[i - 1] >= R.rowGap(0) - 1e-9 || zs[i] - zs[i - 1] > 9.4);
 });
 
+test('khúc cua: nằm ở biên đoạn 12 m, không chướng ngại trong vùng cua, đường nối liên tục', () => {
+  for (let seed = 1; seed <= 8; seed++) {
+    const g = R.newGame(seeded(seed)); g.dist = 4000; R.gen(g);
+    assert.ok(g.turns.length > 10);
+    for (const t of g.turns) {
+      eq(t.s % R.TURN_TILE, 0);
+      for (const o of g.obs) assert.ok(Math.abs(o.z - t.s) >= R.TURN_ZONE - 1e-9, 'vật cản trong vùng cua');
+    }
+    for (let i = 1; i < g.turns.length; i++) assert.ok(g.turns[i].s - g.turns[i - 1].s >= 120);
+    for (let i = 2; i < g.turns.length; i++) assert.ok(!(g.turns[i].dir === g.turns[i - 1].dir && g.turns[i].dir === g.turns[i - 2].dir), '3 cua liền một hướng');
+    for (const t of g.turns) { const a = R.pathPos(g, t.s - 1e-6, 0), b = R.pathPos(g, t.s + 1e-6, 0); assert.ok(Math.hypot(a.x - b.x, a.z - b.z) < 1e-3, 'đứt đường'); }
+  }
+});
+
+test('khúc cua: vuốt đúng hướng trong cửa sổ thì qua (+10 điểm); sai hướng hay quá sớm thì không', () => {
+  const g = R.newGame(seeded(3)); g.dist = 100; R.gen(g); const t = g.turns[0];
+  g.dist = t.s - 60; eq(R.turnTry(g, t.dir), false);             // còn xa
+  g.dist = t.s - 5; eq(R.turnTry(g, -t.dir), false);             // sai hướng
+  eq(R.turnTry(g, t.dir), true); eq(t.ok, true); eq(g.bonus, 10);
+  g.hearts = 3; for (let i = 0; i < 200; i++) { clear(g); R.step(g, .016); } eq(g.hearts, 3);
+});
+
+test('khúc cua: lỡ cua thì đâm tường mất 1 tim rồi tự cua; đang bất tử thì không mất', () => {
+  const g = R.newGame(seeded(3)); g.dist = 100; R.gen(g); const t = g.turns[0];
+  g.dist = t.s - .1; clear(g); R.step(g, .2); R.step(g, .2);
+  eq(g.hearts, 2); eq(t.done, true); eq(t.ok, false);
+  const h = R.newGame(seeded(3)); h.dist = 100; R.gen(h); const u = h.turns[0]; h.dist = u.s - .1; h.invul = 5; R.step(h, .2); R.step(h, .2);
+  eq(h.hearts, 3);
+});
+
 test('cùng hạt giống cho cùng một đường chạy', () => {
   const a = R.newGame(seeded(9)), b = R.newGame(seeded(9));
   assert.deepStrictEqual(a.obs, b.obs);
