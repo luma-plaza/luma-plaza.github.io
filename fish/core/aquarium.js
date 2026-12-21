@@ -1,4 +1,6 @@
 /* LUMA HỒ CÁ (LUMA Reef) — lõi luật thuần (không chạm DOM, chạy được cả Node & trình duyệt).
+ * Phiên bản v2: nhiều loại bể, thức ăn mua bằng Vàng, cơ chế sinh thái cá săn mồi ăn cá mồi nhỏ,
+ * kinh tế Vàng quý hiếm (1 Vàng có giá trị cao toàn Plaza).
  * Nhận `now` (ms) và `rng` (() => 0..1) từ ngoài để test chính xác và dễ đưa lên máy chủ sau này.
  */
 (function (root, factory) {
@@ -8,32 +10,82 @@
   'use strict';
 
   var MIN_SLOTS = 4;
-  var MAX_SLOTS = 10;
-  var SLOT_COSTS = [50, 100, 200, 400, 800, 1500]; // mở ô thứ 5..10
+  var MAX_SLOTS = 8;
+  var SLOT_COSTS = [25, 60, 120, 250]; // mở ô thứ 5..8 cho từng bể
 
-  var LEVEL_XP = [0, 0, 10, 30, 70, 130, 220, 350, 520, 750, 1050, 1450, 2000]; // cấp 1..12
+  var LEVEL_XP = [0, 0, 8, 22, 50, 95, 160, 250, 380, 560, 800, 1120, 1550]; // cấp 1..12
+
+  var TANKS = [
+    {
+      id: 'freshwater',
+      name: 'Bể Nước Ngọt',
+      short: 'Nước Ngọt',
+      cost: 0,
+      minSlots: MIN_SLOTS,
+      maxSlots: MAX_SLOTS,
+      allows: ['guppy', 'goldfish', 'koi'],
+      filter: 'none',
+      desc: 'Mở sẵn · nuôi Cá Bảy Màu, Cá Vàng, Cá Koi'
+    },
+    {
+      id: 'tropical',
+      name: 'Bể Thủy Sinh',
+      short: 'Thủy Sinh',
+      cost: 80,
+      minSlots: MIN_SLOTS,
+      maxSlots: MAX_SLOTS,
+      allows: ['neon', 'betta', 'angel', 'discus'],
+      filter: 'hue-rotate(-14deg) saturate(1.18) brightness(1.04)',
+      desc: 'Môi trường nhiệt đới · Cá Neon, Betta, Thiên Thần, Đĩa'
+    },
+    {
+      id: 'royal',
+      name: 'Bể Hoàng Gia',
+      short: 'Hoàng Gia',
+      cost: 250,
+      minSlots: MIN_SLOTS,
+      maxSlots: MAX_SLOTS,
+      allows: ['koi', 'discus', 'arowana'],
+      filter: 'sepia(0.18) hue-rotate(8deg) saturate(1.22) contrast(1.05)',
+      desc: 'Bể VIP dát vàng · Cá Koi, Cá Đĩa, Cá Rồng'
+    }
+  ];
+
+  var FOODS = [
+    { id: 'algae', name: 'Cám Tảo',     short: 'Tảo',  cost: 1, qty: 10, desc: 'Cá Bảy Màu, Cá Vàng, Cá Đĩa' },
+    { id: 'worm',  name: 'Trùn Huyết',  short: 'Trùn', cost: 3, qty: 10, desc: 'Cá Neon, Betta, Thiên Thần, Koi' },
+    { id: 'meat',  name: 'Tép Thịt',    short: 'Tép',  cost: 8, qty: 10, desc: 'Cá Rồng (cá săn mồi lớn)' }
+  ];
 
   var SPECIES = [
-    { id: 'guppy',    name: 'Cá Bảy Màu',    lv: 1,  cost: 2,   growSec: 180,   sell: 4,   bookBonus: 15,  color: '#ff8a5b', accent: '#ffd166' },
-    { id: 'goldfish', name: 'Cá Vàng',       lv: 1,  cost: 5,   growSec: 900,   sell: 10,  bookBonus: 25,  color: '#ff9f1c', accent: '#ffe082' },
-    { id: 'neon',     name: 'Cá Neon',       lv: 2,  cost: 10,  growSec: 1800,  sell: 19,  bookBonus: 40,  color: '#38bdf8', accent: '#f43f5e' },
-    { id: 'betta',    name: 'Cá Betta',      lv: 3,  cost: 20,  growSec: 3600,  sell: 38,  bookBonus: 60,  color: '#a855f7', accent: '#f472b6' },
-    { id: 'angel',    name: 'Cá Thiên Thần', lv: 5,  cost: 40,  growSec: 7200,  sell: 75,  bookBonus: 90,  color: '#e2e8f0', accent: '#60a5fa' },
-    { id: 'koi',      name: 'Cá Koi',        lv: 7,  cost: 80,  growSec: 14400, sell: 150, bookBonus: 140, color: '#ef4444', accent: '#fef3c7' },
-    { id: 'discus',   name: 'Cá Đĩa',        lv: 9,  cost: 150, growSec: 28800, sell: 290, bookBonus: 220, color: '#14b8a6', accent: '#fde047' },
-    { id: 'arowana',  name: 'Cá Rồng',       lv: 12, cost: 300, growSec: 43200, sell: 600, bookBonus: 350, color: '#f59e0b', accent: '#fef08a' }
+    { id: 'guppy',    name: 'Cá Bảy Màu',    lv: 1,  tank: 'freshwater', food: 'algae', prey: true,  predator: false, cost: 1,   growSec: 300,   sell: 2,   bookBonus: 8,   color: '#ff8a5b', accent: '#ffd166' },
+    { id: 'goldfish', name: 'Cá Vàng',       lv: 1,  tank: 'freshwater', food: 'algae', prey: false, predator: false, cost: 3,   growSec: 1200,  sell: 5,   bookBonus: 12,  color: '#ff9f1c', accent: '#ffe082' },
+    { id: 'neon',     name: 'Cá Neon',       lv: 2,  tank: 'tropical',   food: 'worm',  prey: true,  predator: false, cost: 4,   growSec: 1800,  sell: 7,   bookBonus: 18,  color: '#38bdf8', accent: '#f43f5e' },
+    { id: 'betta',    name: 'Cá Betta',      lv: 3,  tank: 'tropical',   food: 'worm',  prey: false, predator: true,  cost: 8,   growSec: 3600,  sell: 14,  bookBonus: 28,  color: '#a855f7', accent: '#f472b6' },
+    { id: 'angel',    name: 'Cá Thiên Thần', lv: 5,  tank: 'tropical',   food: 'worm',  prey: false, predator: true,  cost: 15,  growSec: 7200,  sell: 25,  bookBonus: 45,  color: '#e2e8f0', accent: '#60a5fa' },
+    { id: 'koi',      name: 'Cá Koi',        lv: 7,  tank: 'freshwater', food: 'worm',  prey: false, predator: false, cost: 30,  growSec: 14400, sell: 48,  bookBonus: 70,  color: '#ef4444', accent: '#fef3c7' },
+    { id: 'discus',   name: 'Cá Đĩa',        lv: 9,  tank: 'tropical',   food: 'algae', prey: false, predator: false, cost: 55,  growSec: 28800, sell: 88,  bookBonus: 110, color: '#14b8a6', accent: '#fde047' },
+    { id: 'arowana',  name: 'Cá Rồng',       lv: 12, tank: 'royal',      food: 'meat',  prey: false, predator: true,  cost: 120, growSec: 43200, sell: 195, bookBonus: 200, color: '#f59e0b', accent: '#fef08a' }
   ];
 
   var VARIANTS = {
     normal:  { id: 'normal',  name: 'Thường',    mult: 1 },
     gold:    { id: 'gold',    name: 'Hoàng kim', mult: 3 },
-    rainbow: { id: 'rainbow', name: 'Cầu vồng',  mult: 10 }
+    rainbow: { id: 'rainbow', name: 'Cầu vồng',  mult: 8 }
   };
 
-  var ORDER_ALL_BONUS = 20;
+  var ORDER_ALL_BONUS = 5;
 
   function byId(id) {
     for (var i = 0; i < SPECIES.length; i++) if (SPECIES[i].id === id) return SPECIES[i];
+    return null;
+  }
+  function tankById(id) {
+    for (var i = 0; i < TANKS.length; i++) if (TANKS[i].id === id) return TANKS[i];
+    return null;
+  }
+  function foodById(id) {
+    for (var i = 0; i < FOODS.length; i++) if (FOODS[i].id === id) return FOODS[i];
     return null;
   }
 
@@ -58,20 +110,58 @@
     return out;
   }
 
+  function canPlaceInTank(tankId, speciesId) {
+    var t = tankById(tankId);
+    var sp = byId(speciesId);
+    if (!t || !sp) return false;
+    // Cá mồi nhỏ (Bảy Màu, Neon) có thể thả vào bất kỳ bể nào để làm mồi sống
+    if (sp.prey) return true;
+    return t.allows.indexOf(sp.id) >= 0;
+  }
+
   function freshState() {
     return {
-      v: 1,
-      slots: MIN_SLOTS,
+      v: 2,
+      activeTank: 'freshwater',
+      tanks: {
+        freshwater: { owned: true, slots: MIN_SLOTS },
+        tropical:   { owned: false, slots: MIN_SLOTS },
+        royal:      { owned: false, slots: MIN_SLOTS }
+      },
+      food: { algae: 0, worm: 0, meat: 0 },
       xp: 0,
       level: 1,
       nextFishId: 1,
       fish: [],
-      book: {},         // { speciesId: { normal: true, gold: true, rainbow: true, claimed: false } }
+      book: {},         // { speciesId: { normal, gold, rainbow, claimed } }
       ordersDay: '',
-      orders: [],       // [{ id, speciesId, variant, need, done, bonusGold, claimed }]
+      orders: [],
       ordersAllClaimed: false,
-      soldTotal: 0
+      soldTotal: 0,
+      eatenTotal: 0
     };
+  }
+
+  // Nâng cấp tự động dữ liệu cũ v1 -> v2 không làm mất cá/cấp người chơi
+  function normalizeState(raw) {
+    var base = freshState();
+    var st = Object.assign(base, raw || {});
+    st.v = 2;
+    if (!st.tanks || typeof st.tanks !== 'object') st.tanks = base.tanks;
+    TANKS.forEach(function (t) {
+      if (!st.tanks[t.id]) st.tanks[t.id] = { owned: t.id === 'freshwater', slots: MIN_SLOTS };
+      if (typeof st.tanks[t.id].slots !== 'number') st.tanks[t.id].slots = MIN_SLOTS;
+    });
+    if (!st.activeTank || !st.tanks[st.activeTank] || !st.tanks[st.activeTank].owned) st.activeTank = 'freshwater';
+    st.food = Object.assign({ algae: 0, worm: 0, meat: 0 }, st.food || {});
+    if (!Array.isArray(st.fish)) st.fish = [];
+    st.fish.forEach(function (f) { if (!f.tankId) f.tankId = 'freshwater'; });
+    if (typeof st.eatenTotal !== 'number') st.eatenTotal = 0;
+    return st;
+  }
+
+  function fishInTank(st, tankId) {
+    return (st.fish || []).filter(function (f) { return (f.tankId || 'freshwater') === tankId; });
   }
 
   // Hash đơn giản cố định theo ngày để sinh 3 đơn/ngày
@@ -92,7 +182,7 @@
     if (st.ordersDay === day && Array.isArray(st.orders) && st.orders.length === 3) return st.orders;
     var lv = levelFromXp(st.xp);
     var pool = unlockedSpecies(lv);
-    var rnd = hashSeed('luma-fish-' + day);
+    var rnd = hashSeed('luma-reef-v2-' + day);
     var orders = [];
     for (var i = 0; i < 3; i++) {
       var sp = pool[Math.floor(rnd() * pool.length)];
@@ -100,8 +190,8 @@
       var wantGold = i === 2 && need === 1 && rnd() < 0.25;
       var variant = wantGold ? 'gold' : 'normal';
       var baseSell = sp.sell * VARIANTS[variant].mult * need;
-      var extra = 10 + Math.floor(rnd() * 21); // 10..30 Vàng
-      var reward = Math.round(baseSell * 1.5) + extra;
+      var extra = 2 + Math.floor(rnd() * 5); // 2..6 Vàng (giữ Vàng quý)
+      var reward = Math.round(baseSell * 1.25) + extra;
       orders.push({
         id: day + '-' + (i + 1),
         speciesId: sp.id,
@@ -148,15 +238,21 @@
     return 'normal';
   }
 
-  // Cập nhật toàn bộ cá trong bể tới thời điểm `now` (ms). Trả về danh sách cá vừa trưởng thành.
+  // Cập nhật toàn bộ cá tới thời điểm `now` (ms).
+  // Xử lý luôn sinh thái "cá ăn cá": cá săn mồi đang đói sẽ tự ăn 1 con cá mồi nhỏ cùng bể!
   function tick(st, now, rng) {
     var t = typeof now === 'number' ? now : Date.now();
     var newlyMature = [];
+    var predations = [];
+    var eatenIds = {};
+
     for (var i = 0; i < st.fish.length; i++) {
       var f = st.fish[i];
+      if (!f || eatenIds[f.id]) continue;
       if (f.mature) { f.lastTickAt = t; continue; }
       var sp = byId(f.speciesId);
       if (!sp) continue;
+
       var totalMs = sp.growSec * 1000;
       var prevTick = typeof f.lastTickAt === 'number' ? f.lastTickAt : t;
       var dt = Math.max(0, t - prevTick);
@@ -168,6 +264,27 @@
       f.elapsedMs = nextMs;
       f.lastTickAt = t;
 
+      // Cơ chế cá săn mồi ăn cá mồi nhỏ cùng bể khi đói
+      var stg = fishStage(f);
+      if (sp.predator && stg.hungry) {
+        var preyIdx = -1;
+        for (var j = 0; j < st.fish.length; j++) {
+          var pf = st.fish[j];
+          if (!pf || pf.id === f.id || eatenIds[pf.id]) continue;
+          if ((pf.tankId || 'freshwater') !== (f.tankId || 'freshwater')) continue;
+          var psp = byId(pf.speciesId);
+          if (psp && psp.prey) { preyIdx = j; break; }
+        }
+        if (preyIdx >= 0) {
+          var victim = st.fish[preyIdx];
+          var victimSp = byId(victim.speciesId);
+          eatenIds[victim.id] = true;
+          f.feedCount = (f.feedCount || 0) + 1;
+          st.eatenTotal = (st.eatenTotal || 0) + 1;
+          predations.push({ predator: sp, prey: victimSp, tankId: f.tankId || 'freshwater' });
+        }
+      }
+
       if (f.elapsedMs >= totalMs - 1) {
         f.elapsedMs = totalMs;
         f.mature = true;
@@ -176,21 +293,55 @@
         newlyMature.push({ fish: f, species: sp, variant: f.variant, isNewBook: isNewBook });
       }
     }
-    return newlyMature;
+
+    if (Object.keys(eatenIds).length > 0) {
+      st.fish = st.fish.filter(function (f) { return !eatenIds[f.id]; });
+    }
+
+    return { newlyMature: newlyMature, predations: predations };
   }
 
-  function buyFish(st, speciesId, gold, now) {
+  function buyTank(st, tankId, gold) {
+    var t = tankById(tankId);
+    if (!t) return { ok: false, err: 'Không thấy loại bể này.' };
+    if (st.tanks[tankId] && st.tanks[tankId].owned) return { ok: false, err: 'Bạn đã sở hữu ' + t.name + '.' };
+    if ((gold || 0) < t.cost) return { ok: false, err: 'Chưa đủ Vàng (cần ' + t.cost + ' Vàng).' };
+    st.tanks[tankId] = { owned: true, slots: t.minSlots };
+    st.activeTank = tankId;
+    return { ok: true, tank: t, cost: t.cost, goldAfter: gold - t.cost };
+  }
+
+  function buyFood(st, foodId, gold) {
+    var fd = foodById(foodId);
+    if (!fd) return { ok: false, err: 'Không thấy loại thức ăn này.' };
+    if ((gold || 0) < fd.cost) return { ok: false, err: 'Chưa đủ Vàng (cần ' + fd.cost + ' Vàng).' };
+    if (!st.food) st.food = { algae: 0, worm: 0, meat: 0 };
+    st.food[foodId] = (st.food[foodId] || 0) + fd.qty;
+    return { ok: true, food: fd, qtyAdded: fd.qty, total: st.food[foodId], goldAfter: gold - fd.cost };
+  }
+
+  function buyFish(st, speciesId, gold, now, tankId) {
     var sp = byId(speciesId);
     if (!sp) return { ok: false, err: 'Không thấy loài cá này.' };
+    var targetTank = tankId || st.activeTank || 'freshwater';
+    var tk = tankById(targetTank);
+    var tkState = st.tanks && st.tanks[targetTank];
+    if (!tk || !tkState || !tkState.owned) return { ok: false, err: 'Bạn chưa mở ' + (tk ? tk.name : 'bể này') + '.' };
+    if (!canPlaceInTank(targetTank, speciesId)) {
+      var home = tankById(sp.tank);
+      return { ok: false, err: sp.name + ' cần nuôi ở ' + (home ? home.name : 'bể khác') + '.' };
+    }
     st.level = levelFromXp(st.xp);
     if (sp.lv > st.level) return { ok: false, err: 'Cần cấp ' + sp.lv + ' để mở ' + sp.name + '.' };
-    if (st.fish.length >= st.slots) return { ok: false, err: 'Bể đã đầy (' + st.slots + '/' + st.slots + ' ô).' };
+    var curCount = fishInTank(st, targetTank).length;
+    if (curCount >= tkState.slots) return { ok: false, err: tk.name + ' đã đầy (' + tkState.slots + '/' + tkState.slots + ' ô).' };
     if ((gold || 0) < sp.cost) return { ok: false, err: 'Chưa đủ Vàng (cần ' + sp.cost + ' Vàng).' };
 
     var t = typeof now === 'number' ? now : Date.now();
     var fish = {
       id: st.nextFishId++,
       speciesId: sp.id,
+      tankId: targetTank,
       elapsedMs: 0,
       lastTickAt: t,
       feedCount: 0,
@@ -201,20 +352,34 @@
     return { ok: true, fish: fish, cost: sp.cost, goldAfter: gold - sp.cost };
   }
 
-  function feedAll(st, now, rng) {
+  // Cho ăn có tính phí theo đúng loại thức ăn của từng loài cá trong bể
+  function feedTank(st, tankId, now, rng) {
+    var targetTank = tankId || st.activeTank || 'freshwater';
     tick(st, now, rng);
     var t = typeof now === 'number' ? now : Date.now();
     var fed = 0;
-    for (var i = 0; i < st.fish.length; i++) {
-      var f = st.fish[i];
+    var missingMap = {};
+    var used = {};
+    var list = fishInTank(st, targetTank);
+
+    for (var i = 0; i < list.length; i++) {
+      var f = list[i];
       var info = fishStage(f);
-      if (info.hungry) {
+      if (!info.hungry) continue;
+      var sp = byId(f.speciesId);
+      if (!sp) continue;
+      var foodId = sp.food;
+      if ((st.food[foodId] || 0) > 0) {
+        st.food[foodId]--;
+        used[foodId] = (used[foodId] || 0) + 1;
         f.feedCount = (f.feedCount || 0) + 1;
         f.lastTickAt = t;
         fed++;
+      } else {
+        missingMap[foodId] = true;
       }
     }
-    return { ok: true, fed: fed };
+    return { ok: true, fed: fed, used: used, missingFood: Object.keys(missingMap) };
   }
 
   function sellPrice(f) {
@@ -252,7 +417,6 @@
     };
   }
 
-  // Giao 1 con cá trưởng thành vào đơn hàng phù hợp
   function deliverToOrder(st, orderId, fishId, now, rng) {
     tick(st, now, rng);
     var ord = null;
@@ -307,12 +471,16 @@
     return SLOT_COSTS[idx];
   }
 
-  function expandSlot(st, gold) {
-    var cost = nextSlotCost(st.slots);
-    if (cost === null) return { ok: false, err: 'Bể đã đạt tối đa ' + MAX_SLOTS + ' ô.' };
+  function expandTankSlot(st, tankId, gold) {
+    var targetTank = tankId || st.activeTank || 'freshwater';
+    var tkState = st.tanks && st.tanks[targetTank];
+    var tk = tankById(targetTank);
+    if (!tk || !tkState || !tkState.owned) return { ok: false, err: 'Bạn chưa mở bể này.' };
+    var cost = nextSlotCost(tkState.slots);
+    if (cost === null) return { ok: false, err: tk.name + ' đã đạt tối đa ' + MAX_SLOTS + ' ô.' };
     if ((gold || 0) < cost) return { ok: false, err: 'Chưa đủ Vàng (cần ' + cost + ' Vàng).' };
-    st.slots++;
-    return { ok: true, slots: st.slots, cost: cost, goldAfter: gold - cost };
+    tkState.slots++;
+    return { ok: true, slots: tkState.slots, cost: cost, goldAfter: gold - cost };
   }
 
   function claimBookReward(st, speciesId) {
@@ -332,24 +500,33 @@
     MAX_SLOTS: MAX_SLOTS,
     SLOT_COSTS: SLOT_COSTS,
     LEVEL_XP: LEVEL_XP,
+    TANKS: TANKS,
+    FOODS: FOODS,
     SPECIES: SPECIES,
     VARIANTS: VARIANTS,
     ORDER_ALL_BONUS: ORDER_ALL_BONUS,
     byId: byId,
+    tankById: tankById,
+    foodById: foodById,
     levelFromXp: levelFromXp,
     xpForNextLevel: xpForNextLevel,
     unlockedSpecies: unlockedSpecies,
+    canPlaceInTank: canPlaceInTank,
     freshState: freshState,
+    normalizeState: normalizeState,
+    fishInTank: fishInTank,
     ensureOrders: ensureOrders,
     fishStage: fishStage,
     tick: tick,
+    buyTank: buyTank,
+    buyFood: buyFood,
     buyFish: buyFish,
-    feedAll: feedAll,
+    feedTank: feedTank,
     sellPrice: sellPrice,
     sellFish: sellFish,
     deliverToOrder: deliverToOrder,
     nextSlotCost: nextSlotCost,
-    expandSlot: expandSlot,
+    expandTankSlot: expandTankSlot,
     claimBookReward: claimBookReward
   };
 });

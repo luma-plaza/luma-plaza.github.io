@@ -1,4 +1,4 @@
-/* LUMA HỒ CÁ — giao diện bể cá kính viền vàng & đồng bộ Vàng chung lpSharedWallet */
+/* LUMA REEF (Hồ Cá VIP v2) — nhiều bể, thức ăn mua bằng Vàng, sinh thái cá ăn cá, đồng bộ lpSharedWallet */
 (function () {
   'use strict';
   const A = window.AQUARIUM_CORE;
@@ -17,13 +17,12 @@
   const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const todayIso = () => new Date().toLocaleDateString('sv-SE');
 
-  // Đọc & ghi ví chung toàn Plaza (lpSharedWallet)
   function readWallet() {
     const sw = lsJ(K_SW);
     if (sw && typeof sw.gold === 'number') {
       return { chips: Math.max(0, Math.floor(sw.chips || 0)), gold: Math.max(0, Math.floor(sw.gold || 0)) };
     }
-    return { chips: 20000, gold: 20 }; // tặng 20 Vàng khởi đầu nếu mở trực tiếp lần đầu
+    return { chips: 20000, gold: 5 };
   }
   function writeWallet(gold) {
     const cur = readWallet();
@@ -35,18 +34,18 @@
     });
   }
 
-  let st = Object.assign(A.freshState(), lsJ(K_FISH) || {});
+  let st = A.normalizeState(lsJ(K_FISH));
   A.ensureOrders(st, todayIso());
   let tab = 'tank';
   let toastT = 0;
 
   function save() { lsSet(K_FISH, st); }
-  function toast(msg) {
+  function toast(msg, ms) {
     const el = $('toast');
     el.textContent = msg;
     el.hidden = false;
     clearTimeout(toastT);
-    toastT = setTimeout(() => { el.hidden = true; }, 2400);
+    toastT = setTimeout(() => { el.hidden = true; }, ms || 2600);
   }
 
   function fmtTime(sec) {
@@ -62,12 +61,14 @@
   function fishSvg(sp, variant) {
     const c1 = variant === 'gold' ? '#facc15' : variant === 'rainbow' ? '#f472b6' : sp.color;
     const c2 = variant === 'gold' ? '#fef08a' : variant === 'rainbow' ? '#38bdf8' : sp.accent;
-    return `<svg viewBox="0 0 64 36" aria-hidden="true">
-      <path d="M10 18 L2 8 L4 18 L2 28 Z" fill="${c2}"/>
-      <ellipse cx="34" cy="18" rx="22" ry="11" fill="${c1}"/>
-      <path d="M28 7 Q38 1 44 9 Z" fill="${c2}" opacity=".9"/>
-      <circle cx="46" cy="15" r="2.6" fill="#0f172a"/>
-      <circle cx="47" cy="14" r="1" fill="#fff"/>
+    return `<svg viewBox="0 0 68 38" aria-hidden="true">
+      <g class="tail"><path d="M13 19 L2 7 L6 19 L2 31 Z" fill="${c2}" opacity=".95"/></g>
+      <path d="M26 8 Q38 0 48 10 Z" fill="${c2}" opacity=".85"/>
+      <path d="M28 29 Q35 36 42 28 Z" fill="${c2}" opacity=".75"/>
+      <ellipse cx="36" cy="19" rx="23" ry="11.5" fill="${c1}"/>
+      <ellipse cx="40" cy="15" rx="13" ry="4.2" fill="#fff" opacity=".16"/>
+      <circle cx="49" cy="16" r="2.8" fill="#0f172a"/>
+      <circle cx="50" cy="15" r="1.1" fill="#fff"/>
     </svg>`;
   }
 
@@ -86,43 +87,75 @@
       $('xpFill').style.width = pct.toFixed(1) + '%';
       $('xpText').textContent = `${st.xp}/${nextXp} XP`;
     }
-    $('slotText').textContent = `${st.fish.length}/${st.slots} ô`;
 
-    const hungry = st.fish.filter(f => A.fishStage(f).hungry).length;
+    const active = st.activeTank;
+    const tk = A.tankById(active);
+    const tkState = st.tanks[active];
+    const list = A.fishInTank(st, active);
+    $('slotText').textContent = `${list.length}/${tkState.slots} ô`;
+    $('tankNameTag').textContent = tk.name;
+    $('tankBg').style.filter = tk.filter || 'none';
+
+    const hungry = list.filter(f => A.fishStage(f).hungry).length;
     const hb = $('hungryBadge');
     hb.hidden = hungry === 0;
     hb.textContent = hungry;
 
-    const cost = A.nextSlotCost(st.slots);
+    const cost = A.nextSlotCost(tkState.slots);
     const btnEx = $('btnExpand');
     if (cost === null) {
       btnEx.disabled = true;
-      btnEx.textContent = 'Đã đủ 10/10 ô';
+      btnEx.textContent = `Đã đủ ${A.MAX_SLOTS}/${A.MAX_SLOTS} ô`;
     } else {
       btnEx.disabled = w.gold < cost;
-      btnEx.innerHTML = `+1 ô bể (<span>${cost}</span> V)`;
+      btnEx.textContent = `+1 ô (${cost} V)`;
     }
 
     const canOrd = st.orders.some(o => !o.claimed && st.fish.some(f => f.mature && f.speciesId === o.speciesId && (o.variant !== 'gold' || f.variant !== 'normal')));
     $('ordDot').hidden = !canOrd;
   }
 
+  function renderTankBar() {
+    $('tankBar').innerHTML = A.TANKS.map(t => {
+      const owned = st.tanks[t.id] && st.tanks[t.id].owned;
+      const on = st.activeTank === t.id;
+      const count = owned ? A.fishInTank(st, t.id).length : 0;
+      const sub = owned ? `${count}/${st.tanks[t.id].slots} cá` : `Mở ${t.cost}V`;
+      return `<button class="tkBtn ${on ? 'on' : ''} ${owned ? '' : 'locked'}" data-tank="${t.id}">
+        <span>${t.short}</span><small>${sub}</small>
+      </button>`;
+    }).join('');
+  }
+
+  function renderFoodBar() {
+    const w = readWallet();
+    $('foodBar').innerHTML = A.FOODS.map(fd => {
+      const qty = (st.food && st.food[fd.id]) || 0;
+      return `<div class="fdChip" title="${fd.name}: ${fd.desc}">
+        <span>${fd.short}: <b>${qty}</b></span>
+        <button class="fdBuy" data-food="${fd.id}" ${w.gold >= fd.cost ? '' : 'disabled'}>+${fd.qty} (${fd.cost}V)</button>
+      </div>`;
+    }).join('');
+  }
+
   function renderTank() {
+    const list = A.fishInTank(st, st.activeTank);
     const box = $('tankCanvas');
-    if (st.fish.length === 0) {
-      box.innerHTML = '<div class="tankEmpty"><b>Bể đang trống</b><span>Mở thẻ Cửa hàng bên dưới để thả cá đầu tiên nhé!</span></div>';
+    if (list.length === 0) {
+      const tk = A.tankById(st.activeTank);
+      box.innerHTML = `<div class="tankEmpty"><b>${tk.name} đang trống</b><span>Mở thẻ Cửa hàng để thả cá phù hợp.<br>Lưu ý: mua thức ăn trước khi cá đói!</span></div>`;
       return;
     }
-    box.innerHTML = st.fish.map((f, idx) => {
+    box.innerHTML = list.map((f, idx) => {
       const sp = A.byId(f.speciesId);
       const info = A.fishStage(f);
       const left = 8 + ((idx * 27) % 68);
-      const top = 16 + ((idx * 31) % 58);
+      const top = 16 + ((idx * 29) % 56);
       const cls = ['swimFish', 'v-' + (f.variant || 'normal')];
       if (info.hungry) cls.push('isHungry');
       if (info.mature) cls.push('isMature');
       const tag = info.mature ? `✨ Bán +${A.sellPrice(f)}V` : info.hungry ? '🍽️ Đói' : fmtTime(info.remainSec);
-      return `<div class="${cls.join(' ')}" data-fish="${f.id}" style="left:${left}%;top:${top}%;animation-delay:-${(idx * 1.7).toFixed(1)}s">
+      return `<div class="${cls.join(' ')}" data-fish="${f.id}" style="left:${left}%;top:${top}%;animation-delay:-${(idx * 1.6).toFixed(1)}s">
         ${fishSvg(sp, f.variant)}
         <span class="fTag">${tag}</span>
       </div>`;
@@ -132,20 +165,27 @@
   function renderPanel() {
     const body = $('panelBody');
     const w = readWallet();
+    const list = A.fishInTank(st, st.activeTank);
 
     if (tab === 'tank') {
-      if (st.fish.length === 0) {
-        body.innerHTML = '<div class="card"><div class="cardMain"><b>Chưa có cá trong bể</b><small>Vào thẻ Cửa hàng để mua Cá Bảy Màu (chỉ 2 Vàng, 3 phút lớn).</small></div><button class="miniBtn" data-go="shop">Mở Cửa hàng</button></div>';
+      if (list.length === 0) {
+        body.innerHTML = `<div class="card"><div class="cardMain"><b>Chưa có cá trong ${A.tankById(st.activeTank).name}</b><small>Thức ăn mua bằng Vàng ở thanh trên. Cẩn thận: cá săn mồi đói sẽ ăn cá mồi nhỏ chung bể!</small></div><button class="miniBtn" data-go="shop">Mở Cửa hàng</button></div>`;
         return;
       }
-      body.innerHTML = st.fish.map(f => {
+      body.innerHTML = list.map(f => {
         const sp = A.byId(f.speciesId);
+        const fd = A.foodById(sp.food);
         const info = A.fishStage(f);
         const vName = f.variant !== 'normal' ? ` · ${A.VARIANTS[f.variant].name}` : '';
-        const status = info.mature ? `Trưởng thành${vName} · Bán ${A.sellPrice(f)} Vàng` : info.hungry ? 'Đang đói — bấm Cho ăn cả bể để lớn tiếp' : `Còn ${fmtTime(info.remainSec)} (ăn ${f.feedCount}/2)`;
+        const badge = sp.predator ? '<span class="tagPred">⚠ Săn mồi</span>' : sp.prey ? '<span class="tagPrey">🐟 Mồi</span>' : '';
+        const status = info.mature
+          ? `Trưởng thành${vName} · Bán ${A.sellPrice(f)} Vàng`
+          : info.hungry
+            ? `Đói — cần 1 ${fd.name} (bấm Cho ăn bể này)`
+            : `Còn ${fmtTime(info.remainSec)} · ăn ${fd.short} (${f.feedCount}/2)`;
         return `<div class="card">
           <div class="cardMain">
-            <b>${sp.name}${vName}</b>
+            <b>${sp.name}${vName} ${badge}</b>
             <small>${status}</small>
             <div class="prog"><i style="width:${(info.pct * 100).toFixed(1)}%"></i></div>
           </div>
@@ -157,15 +197,21 @@
 
     if (tab === 'shop') {
       body.innerHTML = A.SPECIES.map(sp => {
-        const locked = sp.lv > st.level;
-        const canBuy = !locked && w.gold >= sp.cost && st.fish.length < st.slots;
-        const label = locked ? `Cấp ${sp.lv}` : `Mua ${sp.cost}V`;
-        return `<div class="card ${locked ? 'locked' : ''}">
+        const lockedLv = sp.lv > st.level;
+        const okTank = A.canPlaceInTank(st.activeTank, sp.id);
+        const tkState = st.tanks[st.activeTank];
+        const canBuy = !lockedLv && okTank && w.gold >= sp.cost && list.length < tkState.slots;
+        const fd = A.foodById(sp.food);
+        const homeTank = A.tankById(sp.tank);
+        const badge = sp.predator ? '<span class="tagPred">⚠ Săn mồi</span>' : sp.prey ? '<span class="tagPrey">🐟 Mồi</span>' : '';
+        const tkTag = `<span class="tagTank">${sp.prey ? 'Mọi bể' : homeTank.short}</span>`;
+        const label = lockedLv ? `Cấp ${sp.lv}` : !okTank ? homeTank.short : `Mua ${sp.cost}V`;
+        return `<div class="card ${lockedLv || !okTank ? 'locked' : ''}">
           <div class="cardMain">
-            <b>${sp.name}</b>
-            <small>Lớn ${fmtTime(sp.growSec)} · Bán ${sp.sell}V (Lời +${sp.sell - sp.cost}V)</small>
+            <b>${sp.name} ${badge} ${tkTag}</b>
+            <small>Ăn: ${fd.name} · Lớn ${fmtTime(sp.growSec)} · Bán ${sp.sell}V</small>
           </div>
-          <button class="miniBtn ${locked ? 'ghost' : ''}" data-buy="${sp.id}" ${canBuy ? '' : 'disabled'}>${label}</button>
+          <button class="miniBtn ${lockedLv || !okTank ? 'ghost' : ''}" data-buy="${sp.id}" ${canBuy ? '' : 'disabled'}>${label}</button>
         </div>`;
       }).join('');
       return;
@@ -173,7 +219,7 @@
 
     if (tab === 'orders') {
       const doneAll = st.orders.every(o => o.claimed);
-      const head = `<div class="card"><div class="cardMain"><b>Đơn hàng hôm nay (${st.ordersDay})</b><small>${doneAll ? 'Đã hoàn thành cả 3 đơn (+20 Vàng)!' : 'Xong cả 3 đơn nhận thêm +20 Vàng.'}</small></div></div>`;
+      const head = `<div class="card"><div class="cardMain"><b>Đơn hàng hôm nay (${st.ordersDay})</b><small>${doneAll ? 'Đã hoàn thành cả 3 đơn (+5 Vàng)!' : 'Xong cả 3 đơn nhận thêm +5 Vàng.'}</small></div></div>`;
       body.innerHTML = head + st.orders.map(o => {
         const sp = A.byId(o.speciesId);
         const match = !o.claimed && st.fish.find(f => f.mature && f.speciesId === o.speciesId && (o.variant !== 'gold' || f.variant !== 'normal'));
@@ -210,35 +256,80 @@
 
   function renderAll() {
     renderHeader();
+    renderTankBar();
+    renderFoodBar();
     renderTank();
     renderPanel();
   }
 
   function doTick() {
-    const newly = A.tick(st, Date.now());
-    if (newly.length > 0) {
+    const res = A.tick(st, Date.now());
+    if (res.predations.length > 0) {
       save();
-      const rare = newly.find(x => x.variant !== 'normal');
-      if (rare) toast(`✨ Biến dị ${A.VARIANTS[rare.variant].name}! ${rare.species.name} giá ×${A.VARIANTS[rare.variant].mult}!`);
+      const p = res.predations[0];
+      toast(`⚠ ${p.predator.name} đói đã ăn mất ${p.prey.name} trong bể!`, 3600);
+    } else if (res.newlyMature.length > 0) {
+      save();
+      const rare = res.newlyMature.find(x => x.variant !== 'normal');
+      if (rare) toast(`✨ Biến dị ${A.VARIANTS[rare.variant].name}! ${rare.species.name} giá ×${A.VARIANTS[rare.variant].mult}!`, 3400);
     }
     renderAll();
   }
 
-  // Sự kiện nút
-  $('btnFeed').addEventListener('click', () => {
-    const r = A.feedAll(st, Date.now());
+  // Sự kiện chọn / mua bể
+  $('tankBar').addEventListener('click', e => {
+    const btn = e.target.closest('.tkBtn');
+    if (!btn) return;
+    const tid = btn.dataset.tank;
+    if (st.tanks[tid] && st.tanks[tid].owned) {
+      st.activeTank = tid;
+      save();
+      renderAll();
+    } else {
+      const w = readWallet();
+      const r = A.buyTank(st, tid, w.gold);
+      if (!r.ok) return toast(r.err);
+      writeWallet(r.goldAfter);
+      save();
+      toast(`Đã mở ${r.tank.name}!`);
+      renderAll();
+    }
+  });
+
+  // Sự kiện mua thức ăn
+  $('foodBar').addEventListener('click', e => {
+    const btn = e.target.closest('.fdBuy');
+    if (!btn) return;
+    const w = readWallet();
+    const r = A.buyFood(st, btn.dataset.food, w.gold);
+    if (!r.ok) return toast(r.err);
+    writeWallet(r.goldAfter);
     save();
-    toast(r.fed > 0 ? `Đã cho ăn ${r.fed} con cá!` : 'Chưa có con cá nào đói.');
+    toast(`Đã mua +${r.qtyAdded} ${r.food.name} (-${r.food.cost} Vàng)`);
+    renderAll();
+  });
+
+  $('btnFeed').addEventListener('click', () => {
+    const r = A.feedTank(st, st.activeTank, Date.now());
+    save();
+    if (r.missingFood.length > 0) {
+      const names = r.missingFood.map(id => A.foodById(id).name).join(', ');
+      toast(`Thiếu ${names}! Bấm + trên kho thức ăn để mua.${r.fed > 0 ? ` (Đã cho ăn ${r.fed} con)` : ''}`, 3200);
+    } else if (r.fed > 0) {
+      toast(`Đã cho ăn ${r.fed} con cá trong bể!`);
+    } else {
+      toast('Chưa có con cá nào đói.');
+    }
     renderAll();
   });
 
   $('btnExpand').addEventListener('click', () => {
     const w = readWallet();
-    const r = A.expandSlot(st, w.gold);
+    const r = A.expandTankSlot(st, st.activeTank, w.gold);
     if (!r.ok) return toast(r.err);
     writeWallet(r.goldAfter);
     save();
-    toast(`Đã mở rộng bể lên ${r.slots} ô!`);
+    toast(`Đã mở rộng ${A.tankById(st.activeTank).name} lên ${r.slots} ô!`);
     renderAll();
   });
 
@@ -282,11 +373,11 @@
     }
     if (btn.dataset.buy) {
       const w = readWallet();
-      const r = A.buyFish(st, btn.dataset.buy, w.gold, Date.now());
+      const r = A.buyFish(st, btn.dataset.buy, w.gold, Date.now(), st.activeTank);
       if (!r.ok) return toast(r.err);
       writeWallet(r.goldAfter);
       save();
-      toast(`Đã thả ${A.byId(btn.dataset.buy).name} vào bể!`);
+      toast(`Đã thả ${A.byId(btn.dataset.buy).name} vào ${A.tankById(st.activeTank).name}!`);
       renderAll();
       return;
     }

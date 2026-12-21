@@ -15,19 +15,19 @@
   };
   var GOOGLE_CLIENT_ID = '965413648749-pacces0qq6btdtvhh2ji5jjd4t4iu9bu.apps.googleusercontent.com';
 
-  // Gói đổi Vàng → Chip Poker (một chiều, khớp LUMA-POKER core/economy.js)
+  // Gói đổi Vàng → Chip Poker (một chiều — Vàng quý hiếm: 1 Vàng = 5.000 Chip)
   var EXCHANGE = [
-    { id: 'x5', gold: 5, chips: 10000 },
-    { id: 'x20', gold: 20, chips: 45000 },
-    { id: 'x50', gold: 50, chips: 125000 }
+    { id: 'x1', gold: 1, chips: 5000 },
+    { id: 'x5', gold: 5, chips: 28000 },
+    { id: 'x20', gold: 20, chips: 125000 }
   ];
 
-  // Điểm danh theo lịch tháng + điểm danh bù + mốc tích lũy tháng
-  var CHECKIN_GOLD = [5, 5, 8, 8, 10, 12, 20]; // giữ tương thích cũ
+  // Điểm danh theo lịch tháng + điểm danh bù + mốc tích lũy tháng (giữ Vàng quý giá)
+  var CHECKIN_GOLD = [1, 1, 1, 2, 2, 3, 5]; // giữ tương thích cũ
   var MAKEUP_FREE = 3;
   var MAKEUP_MAX = 8;
   var MAKEUP_HANDS_PER = 5;
-  var MILESTONE_GOLD = { 7: 15, 14: 30, 21: 50, full: 100 };
+  var MILESTONE_GOLD = { 7: 5, 14: 10, 21: 15, full: 30 };
 
   var GAMES = [
     {
@@ -103,9 +103,9 @@
   }
 
   function dayReward(day, daysInMonth) {
-    if (day === daysInMonth) return 20;
-    if (day % 7 === 0) return 12;
-    return 5;
+    if (day === daysInMonth) return 5;
+    if (day % 7 === 0) return 3;
+    return 1;
   }
 
   function monthMilestones(daysInMonth) {

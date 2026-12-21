@@ -356,11 +356,25 @@
         <span class="phChip"><i class="chipI"></i>${C.fmt(st.chips)} chip</span>
         <button class="go phGo" id="btnPlayPoker">VÀO CHƠI</button>
       </div>
+    </div>
+    <div class="pHero reefHero" id="reefCard">
+      <div class="phArt"></div><div class="phShade"></div>
+      <span class="phTag">ĐANG MỞ</span>
+      <span class="phGold"><i class="goldI"></i>Kiếm Vàng</span>
+      <div class="phTitle">LUMA REEF<small>HỒ CÁ VIP · SĂN BIẾN DỊ</small></div>
+      <p class="phSub">3 loại bể kính · thức ăn riêng · hệ sinh thái cá săn mồi &amp; biến dị Hoàng kim</p>
+      <div class="phFoot">
+        <span class="phChip"><i class="goldI"></i>${C.fmt(st.gold)} vàng</span>
+        <button class="go phGo" id="btnPlayReef">VÀO CHƠI</button>
+      </div>
     </div>`;
     $('btnPlayPoker').onclick = e => { e.stopPropagation(); launchPoker(); };
     $('pokerCard').onclick = () => launchPoker();
+    const launchReef = () => { writeSW('plaza'); location.href = 'fish/index.html'; };
+    $('btnPlayReef').onclick = e => { e.stopPropagation(); launchReef(); };
+    $('reefCard').onclick = launchReef;
 
-    const others = C.GAMES.filter(g => g.id !== 'poker');
+    const others = C.GAMES.filter(g => g.id !== 'poker' && g.id !== 'fish');
     $('zones').innerHTML = others.map(g => `<button class="zCard" data-gid="${g.id}">
       <div class="zArt" style="--art:url(${ART[g.id] || '../img/zone-adventure.webp'})"></div>
       <span class="zReward"><i class="goldI"></i>Kiếm Vàng</span>

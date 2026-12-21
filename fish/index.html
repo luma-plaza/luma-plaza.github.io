@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-  <meta name="theme-color" content="#0b162c">
-  <title>LUMA Hồ Cá — LUMA Reef</title>
+  <meta name="theme-color" content="#071225">
+  <title>LUMA Reef — Hồ Cá VIP</title>
   <link rel="stylesheet" href="../kit/kit.css">
   <link rel="stylesheet" href="game/fish.css">
 </head>
@@ -14,41 +14,49 @@
       <header class="rTop">
         <a class="rBack" href="../index.html" aria-label="Về LUMA Plaza">← Plaza</a>
         <div class="rTitle">
-          <b>LUMA HỒ CÁ</b>
-          <small>LUMA Reef · Cấp <span id="lvNum">1</span></small>
+          <b>LUMA REEF</b>
+          <small>Hồ Cá VIP · Cấp <span id="lvNum">1</span></small>
         </div>
-        <div class="rGold" title="Vàng chung toàn Plaza">
+        <div class="rGold" title="Vàng chung toàn Plaza (quý hiếm)">
           <i class="goldDot"></i><span id="goldNum">0</span>
         </div>
       </header>
 
       <div class="rXpRow">
         <div class="rXpBar"><i id="xpFill" style="width:0%"></i></div>
-        <span id="xpText">0/10 XP</span>
+        <span id="xpText">0/8 XP</span>
       </div>
 
-      <!-- Bể cá kính viền vàng -->
-      <section class="tankWrap" aria-label="Bể cá LUMA">
+      <!-- Thanh chọn bể (3 môi trường khác nhau) -->
+      <div id="tankBar" class="tankBar" role="tablist" aria-label="Chọn bể cá"></div>
+
+      <!-- Bể cá kính viền vàng với nền thủy cung 16+ -->
+      <section class="tankWrap" id="tankWrap" aria-label="Bể cá LUMA Reef">
+        <div class="tankBg" id="tankBg"></div>
         <div class="tankLight"></div>
         <div class="tankBubbles" aria-hidden="true">
-          <i></i><i></i><i></i><i></i><i></i><i></i>
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
         </div>
         <div id="tankCanvas" class="tankCanvas"></div>
-        <div class="tankFloor" aria-hidden="true"></div>
+        <div class="tankGlass" aria-hidden="true"></div>
         <div class="tankBadge"><span id="slotText">0/4 ô</span></div>
+        <div class="tankNameTag" id="tankNameTag">Bể Nước Ngọt</div>
       </section>
+
+      <!-- Kho thức ăn (mua bằng Vàng, không miễn phí) -->
+      <div id="foodBar" class="foodBar" aria-label="Kho thức ăn cá"></div>
 
       <!-- Thanh hành động nhanh -->
       <div class="rActions">
-        <button id="btnFeed" class="btnGold">Cho ăn cả bể <span id="hungryBadge" class="pill" hidden>0</span></button>
-        <button id="btnExpand" class="btnSub">+1 ô bể (<span id="expandCost">50</span> V)</button>
+        <button id="btnFeed" class="btnGold">Cho ăn bể này <span id="hungryBadge" class="pill" hidden>0</span></button>
+        <button id="btnExpand" class="btnSub">+1 ô (25 V)</button>
       </div>
 
       <!-- Nội dung theo thẻ -->
       <section id="panelBody" class="rPanel"></section>
 
       <!-- Thanh 4 thẻ đáy -->
-      <nav class="rTabs" aria-label="Mục LUMA Hồ Cá">
+      <nav class="rTabs" aria-label="Mục LUMA Reef">
         <button data-tab="tank" class="on">Bể cá</button>
         <button data-tab="shop">Cửa hàng</button>
         <button data-tab="orders">Đơn hàng <i id="ordDot" class="dot" hidden></i></button>

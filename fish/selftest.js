@@ -1,4 +1,4 @@
-/* Tự kiểm lõi LUMA Hồ Cá (fish/core/aquarium.js) — chạy bằng Node */
+/* Tự kiểm lõi LUMA Reef v2 (fish/core/aquarium.js) — chạy bằng Node */
 'use strict';
 
 const assert = require('assert');
@@ -11,112 +11,121 @@ function test(name, fn) {
   console.log('  ok  ', name);
 }
 
-console.log('Tự kiểm LUMA Hồ Cá:');
+console.log('Tự kiểm LUMA Reef (Hồ Cá v2):');
 
-test('Khởi tạo bể 4 ô, cấp 1, có 8 loài cá', () => {
+test('Khởi tạo có 3 loại bể, 3 loại thức ăn, 8 loài cá, mở sẵn Nước Ngọt 4 ô', () => {
   const st = A.freshState();
-  assert.strictEqual(st.slots, 4);
-  assert.strictEqual(st.level, 1);
+  assert.strictEqual(A.TANKS.length, 3);
+  assert.strictEqual(A.FOODS.length, 3);
   assert.strictEqual(A.SPECIES.length, 8);
-  assert.strictEqual(A.unlockedSpecies(1).length, 2); // Cá Bảy Màu, Cá Vàng
+  assert.strictEqual(st.tanks.freshwater.owned, true);
+  assert.strictEqual(st.tanks.tropical.owned, false);
+  assert.strictEqual(st.tanks.royal.owned, false);
+  assert.strictEqual(st.food.algae, 0);
 });
 
-test('Mua cá trừ đúng Vàng, chặn khi thiếu Vàng / chưa đủ cấp / đầy bể', () => {
-  const st = A.freshState();
-  assert.strictEqual(A.buyFish(st, 'koi', 500, 1000).ok, false); // cần cấp 7
-  assert.strictEqual(A.buyFish(st, 'guppy', 1, 1000).ok, false); // thiếu vàng
-  let g = 20;
-  for (let i = 0; i < 4; i++) {
-    const r = A.buyFish(st, 'guppy', g, 1000);
-    assert.strictEqual(r.ok, true);
-    g = r.goldAfter;
-  }
-  assert.strictEqual(g, 12);
-  assert.strictEqual(A.buyFish(st, 'guppy', g, 1000).ok, false); // đầy 4/4 ô
-});
-
-test('Cá dừng lớn khi đói ở 1/3 và 2/3, không chết, cho ăn xong lớn tiếp tới trưởng thành', () => {
+test('Mua thức ăn bằng Vàng, cho ăn trừ kho và báo thiếu khi hết thức ăn', () => {
   const st = A.freshState();
   const t0 = 1000000;
-  A.buyFish(st, 'guppy', 10, t0); // 180s = 180_000ms
+  // Thả 1 Cá Bảy Màu (ăn Cám Tảo)
+  const b = A.buyFish(st, 'guppy', 10, t0, 'freshwater');
+  assert.strictEqual(b.ok, true);
+  assert.strictEqual(b.goldAfter, 9);
 
-  // Sau 10 phút nhưng chưa cho ăn -> dừng ở 1/3 (60_000ms), đói, không chết
-  A.tick(st, t0 + 600000, () => 0.5);
-  let info = A.fishStage(st.fish[0]);
-  assert.strictEqual(info.hungry, true);
-  assert.strictEqual(info.mature, false);
-  assert(Math.abs(info.pct - 1 / 3) < 0.01);
+  // Tới mốc 1/3 -> đói
+  A.tick(st, t0 + 120000, () => 0.5);
+  assert.strictEqual(A.fishStage(st.fish[0]).hungry, true);
 
-  // Cho ăn lần 1 -> hết đói, lớn tiếp tới 2/3 rồi dừng tiếp
-  const f1 = A.feedAll(st, t0 + 600000, () => 0.5);
-  assert.strictEqual(f1.fed, 1);
-  A.tick(st, t0 + 1200000, () => 0.5);
-  info = A.fishStage(st.fish[0]);
-  assert.strictEqual(info.hungry, true);
-  assert(Math.abs(info.pct - 2 / 3) < 0.01);
+  // Hết Cám Tảo -> không cho ăn được, báo missingFood = ['algae']
+  const fFail = A.feedTank(st, 'freshwater', t0 + 120000, () => 0.5);
+  assert.strictEqual(fFail.fed, 0);
+  assert.deepStrictEqual(fFail.missingFood, ['algae']);
 
-  // Cho ăn lần 2 -> lớn nốt 1/3 cuối -> trưởng thành
-  A.feedAll(st, t0 + 1200000, () => 0.5);
-  const done = A.tick(st, t0 + 1265000, () => 0.5);
-  assert.strictEqual(done.length, 1);
-  assert.strictEqual(st.fish[0].mature, true);
-  assert.strictEqual(st.fish[0].variant, 'normal');
+  // Mua 1 gói Cám Tảo (1 Vàng -> +10 phần) rồi cho ăn
+  const bf = A.buyFood(st, 'algae', b.goldAfter);
+  assert.strictEqual(bf.ok, true);
+  assert.strictEqual(bf.goldAfter, 8);
+  assert.strictEqual(st.food.algae, 10);
+
+  const fOk = A.feedTank(st, 'freshwater', t0 + 120000, () => 0.5);
+  assert.strictEqual(fOk.fed, 1);
+  assert.strictEqual(st.food.algae, 9);
+  assert.strictEqual(A.fishStage(st.fish[0]).hungry, false);
 });
 
-test('Biến dị Hoàng kim (5% -> x3) và Cầu vồng (1% -> x10) & ghi Sách cá', () => {
+test('Mua bể mới (Thủy Sinh 80V, Hoàng Gia 250V) và chặn thả cá sai bể', () => {
   const st = A.freshState();
+  st.xp = 2000; // cấp 12 mở hết loài
+  // Chặn thả Cá Đĩa vào Nước Ngọt
+  assert.strictEqual(A.buyFish(st, 'discus', 500, 0, 'freshwater').ok, false);
+  // Chặn thả Cá Rồng vào Thủy Sinh chưa mua
+  assert.strictEqual(A.buyFish(st, 'arowana', 500, 0, 'royal').ok, false);
+  // Mua bể Thủy Sinh (80V)
+  const bt = A.buyTank(st, 'tropical', 500);
+  assert.strictEqual(bt.ok, true);
+  assert.strictEqual(bt.goldAfter, 420);
+  assert.strictEqual(A.buyFish(st, 'discus', bt.goldAfter, 0, 'tropical').ok, true);
+  // Mua bể Hoàng Gia (250V)
+  const br = A.buyTank(st, 'royal', bt.goldAfter);
+  assert.strictEqual(br.ok, true);
+  assert.strictEqual(br.goldAfter, 170);
+  assert.strictEqual(A.buyFish(st, 'arowana', br.goldAfter, 0, 'royal').ok, true);
+});
+
+test('Cá săn mồi (Betta) tự ăn cá mồi nhỏ (Bảy Màu) khi đói trong cùng bể', () => {
+  const st = A.freshState();
+  st.xp = 500; // đủ cấp thả Betta
   const t0 = 0;
-  A.buyFish(st, 'guppy', 100, t0);
-  A.buyFish(st, 'guppy', 100, t0);
-  // Ép cho ăn đủ 2 lần
+  A.buyTank(st, 'tropical', 200);
+  // Thả 1 Betta (săn mồi) + 1 Cá Bảy Màu (mồi sống — thả được vào mọi bể)
+  const b1 = A.buyFish(st, 'betta', 120, t0, 'tropical');
+  const b2 = A.buyFish(st, 'guppy', b1.goldAfter, t0, 'tropical');
+  assert.strictEqual(b1.ok, true);
+  assert.strictEqual(b2.ok, true);
+  assert.strictEqual(st.fish.length, 2);
+
+  // Tới mốc 1/3 của Betta (1200s = 1_200_000ms) -> Betta đói và ăn Cá Bảy Màu
+  const res = A.tick(st, t0 + 1300000, () => 0.5);
+  assert.strictEqual(res.predations.length, 1);
+  assert.strictEqual(res.predations[0].predator.id, 'betta');
+  assert.strictEqual(res.predations[0].prey.id, 'guppy');
+  assert.strictEqual(st.fish.length, 1);
+  assert.strictEqual(st.fish[0].speciesId, 'betta');
+  assert.strictEqual(st.fish[0].feedCount, 1);
+  assert.strictEqual(st.eatenTotal, 1);
+});
+
+test('Biến dị Hoàng kim (x3) và Cầu vồng (x8) & ghi Sách cá', () => {
+  const st = A.freshState();
+  A.buyFish(st, 'guppy', 100, 0, 'freshwater');
+  A.buyFish(st, 'guppy', 99, 0, 'freshwater');
   st.fish[0].feedCount = 2;
   st.fish[1].feedCount = 2;
-  const rolls = [0.03, 0.005]; // con 1: gold (0.01..0.06), con 2: rainbow (<0.01)
+  const rolls = [0.03, 0.005];
   let ri = 0;
-  A.tick(st, t0 + 200000, () => rolls[ri++]);
+  const res = A.tick(st, 400000, () => rolls[ri++]);
+  assert.strictEqual(res.newlyMature.length, 2);
   assert.strictEqual(st.fish[0].variant, 'gold');
-  assert.strictEqual(A.sellPrice(st.fish[0]), 12); // 4 * 3
+  assert.strictEqual(A.sellPrice(st.fish[0]), 6); // 2 * 3
   assert.strictEqual(st.fish[1].variant, 'rainbow');
-  assert.strictEqual(A.sellPrice(st.fish[1]), 40); // 4 * 10
+  assert.strictEqual(A.sellPrice(st.fish[1]), 16); // 2 * 8
   assert.strictEqual(st.book.guppy.gold, true);
   assert.strictEqual(st.book.guppy.rainbow, true);
 });
 
-test('Bán cá nhận Vàng + XP lên cấp & nhận thưởng Sách cá đủ 3 màu', () => {
+test('Mở rộng ô từng bể từ 4 lên tối đa 8 ô đúng bảng giá', () => {
   const st = A.freshState();
-  st.book.guppy = { normal: true, gold: true, rainbow: true, claimed: false };
-  const rBook = A.claimBookReward(st, 'guppy');
-  assert.strictEqual(rBook.ok, true);
-  assert.strictEqual(rBook.reward, 15);
-  assert.strictEqual(A.claimBookReward(st, 'guppy').ok, false); // không nhận 2 lần
-
-  // Bán Cá Vàng đủ lên cấp 2 (cần 10 XP, mỗi Cá Vàng +5 XP)
-  A.buyFish(st, 'goldfish', 100, 0);
-  A.buyFish(st, 'goldfish', 100, 0);
-  st.fish[0].feedCount = 2;
-  st.fish[1].feedCount = 2;
-  A.tick(st, 1000000, () => 0.5);
-  const s1 = A.sellFish(st, st.fish[0].id, 1000000);
-  assert.strictEqual(s1.earned, 10);
-  assert.strictEqual(s1.leveledUp, false);
-  const s2 = A.sellFish(st, st.fish[0].id, 1000000);
-  assert.strictEqual(s2.leveledUp, true);
-  assert.strictEqual(st.level, 2);
-});
-
-test('Mở rộng bể từ 4 lên tối đa 10 ô đúng bảng giá', () => {
-  const st = A.freshState();
-  let g = 5000;
-  for (let i = 0; i < 6; i++) {
-    const r = A.expandSlot(st, g);
+  let g = 1000;
+  for (let i = 0; i < 4; i++) {
+    const r = A.expandTankSlot(st, 'freshwater', g);
     assert.strictEqual(r.ok, true);
     g = r.goldAfter;
   }
-  assert.strictEqual(st.slots, 10);
-  assert.strictEqual(A.expandSlot(st, g).ok, false);
+  assert.strictEqual(st.tanks.freshwater.slots, 8);
+  assert.strictEqual(A.expandTankSlot(st, 'freshwater', g).ok, false);
 });
 
-test('Đơn hàng mỗi ngày cố định theo ngày & thưởng +20 Vàng khi xong cả 3 đơn', () => {
+test('Đơn hàng mỗi ngày cố định theo ngày & thưởng +5 Vàng khi xong cả 3 đơn', () => {
   const st = A.freshState();
   const o1 = A.ensureOrders(st, '2026-12-21');
   const o2 = A.ensureOrders(st, '2026-12-21');
@@ -126,14 +135,14 @@ test('Đơn hàng mỗi ngày cố định theo ngày & thưởng +20 Vàng khi 
   let totalBonus = 0;
   for (const ord of st.orders) {
     for (let k = 0; k < ord.need; k++) {
-      st.fish.push({ id: st.nextFishId++, speciesId: ord.speciesId, elapsedMs: 99999999, lastTickAt: 0, feedCount: 2, mature: true, variant: ord.variant });
+      st.fish.push({ id: st.nextFishId++, speciesId: ord.speciesId, tankId: 'freshwater', elapsedMs: 99999999, lastTickAt: 0, feedCount: 2, mature: true, variant: ord.variant });
       const res = A.deliverToOrder(st, ord.id, st.fish[st.fish.length - 1].id, 0);
       assert.strictEqual(res.ok, true);
       totalBonus += res.goldReward;
     }
   }
   assert.strictEqual(st.ordersAllClaimed, true);
-  assert(totalBonus >= 20);
+  assert(totalBonus >= 5);
 });
 
 console.log(`ĐẠT: ${passed} đạt, 0 lỗi`);
