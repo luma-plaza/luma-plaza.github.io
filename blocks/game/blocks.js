@@ -286,6 +286,7 @@
     persist();
     if (r.granted > 0) {
       addGold(r.granted);
+      if (window.LumaGold) LumaGold.gain(r.granted, { from: { x: innerWidth / 2, y: innerHeight * .4 } });
       toast('+' + r.granted + ' Vàng · mốc ' + fmt(g.score) + ' điểm!');
       beep(1320, .1, 'sine', .08); beep(1760, .18, 'sine', .08, .09);
       glow = 1; buzz(30);

@@ -603,7 +603,7 @@
   async function doCheckin() {
     const g = C.checkin(st, today());
     if (!g) { toast('Hôm nay bạn đã điểm danh rồi.'); return; }
-    saveSt(); paint();
+    saveSt(); paint(); if (window.LumaGold) LumaGold.gain(g.gold);
     await syncGoldDelta(g.gold);
     toast(`Điểm danh ngày ${g.day}: +${g.gold} vàng! (${g.totalDays}/${g.daysInMonth} ngày)`);
   }
@@ -612,7 +612,7 @@
     const pk = pokerStats();
     const r = C.makeupCheckin(st, today(), day, pk.hands);
     if (!r.ok) { toast(r.err); return; }
-    saveSt(); paint();
+    saveSt(); paint(); if (window.LumaGold) LumaGold.gain(r.gold);
     await syncGoldDelta(r.gold);
     toast(`Đã điểm danh bù ngày ${r.day}: +${r.gold} vàng! (còn ${r.left} lượt bù)`);
   }
@@ -620,7 +620,7 @@
   async function doClaimMilestone(need) {
     const r = C.claimMilestone(st, today(), need);
     if (!r.ok) { toast(r.err); return; }
-    saveSt(); paint();
+    saveSt(); paint(); if (window.LumaGold) LumaGold.gain(r.gold, { big: true });
     await syncGoldDelta(r.gold);
     toast(`Mốc ${r.need} ngày: +${r.gold} vàng!`);
   }
@@ -737,6 +737,7 @@
     ls.set(K_STATE, JSON.stringify(st));
     writeSW(src);
     paint();
+    if (prize.gold) if (window.LumaGold) LumaGold.gain(prize.gold);
   }
   function renderEventsContent() {
     const td = today();
@@ -900,13 +901,13 @@
   }
   async function guideClaim(id) {
     const g = GD.claim(id); if (!g) return; if (window.LumaSound) LumaSound.claim();
-    syncSharedWallet(); st.gold = (st.gold || 0) + g; ls.set(K_STATE, JSON.stringify(st)); writeSW('guide'); paint();
+    syncSharedWallet(); st.gold = (st.gold || 0) + g; ls.set(K_STATE, JSON.stringify(st)); writeSW('guide'); paint(); if (window.LumaGold) LumaGold.gain(g);
     await syncGoldDelta(g);
     toast(`Xong nhiệm vụ: +${g} Vàng!`); paintGuide(); paintGuideBanner();
   }
   async function guideClaimBonus() {
     const g = GD.claimBonus(); if (!g) return; if (window.LumaSound) LumaSound.claim();
-    syncSharedWallet(); st.gold = (st.gold || 0) + g; ls.set(K_STATE, JSON.stringify(st)); writeSW('guide'); paint();
+    syncSharedWallet(); st.gold = (st.gold || 0) + g; ls.set(K_STATE, JSON.stringify(st)); writeSW('guide'); paint(); if (window.LumaGold) LumaGold.gain(g, { big: true });
     await syncGoldDelta(g);
     toast(`Hoàn tất hành trình tân thủ: +${g} Vàng!`); paintGuide(); paintGuideBanner();
   }

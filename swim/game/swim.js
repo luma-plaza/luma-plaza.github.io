@@ -480,7 +480,7 @@ function frame(now) {
     // chia nhỏ để va chạm không xuyên qua khi máy giật
     let left = dt; while (left > 0) { const s = Math.min(left, 1 / 60); R.step(g, s); left -= s; }
     const c = R.claim(save, g, todayIso());
-    if (c.granted > 0) { addGold(c.granted); persist(); toast(c.fromPearl > 0 ? 'Thưởng ngọc trai +' + c.granted + ' Vàng!' : '+' + c.granted + ' Vàng'); beep(1040, .1, 'sine', .08); beep(1560, .16, 'sine', .07, .08); }
+    if (c.granted > 0) { addGold(c.granted); if (window.LumaGold) LumaGold.gain(c.granted, { from: { x: innerWidth / 2, y: innerHeight * .4 } }); persist(); toast(c.fromPearl > 0 ? 'Thưởng ngọc trai +' + c.granted + ' Vàng!' : '+' + c.granted + ' Vàng'); beep(1040, .1, 'sine', .08); beep(1560, .16, 'sine', .07, .08); }
     handleEvents(); updateHud();
   }
   // thế giới trôi về phía cá

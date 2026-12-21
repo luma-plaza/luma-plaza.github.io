@@ -521,6 +521,7 @@
     const pay = A.reefPay(st, r.earned, todayIso());
     const w = readWallet();
     writeWallet(w.gold + pay.paid);
+    if (window.LumaGold && pay.paid > 0) LumaGold.gain(pay.paid, { to: w.gold + pay.paid });
     save();
     toast(`Bán ${r.species.name} +${pay.paid} Vàng${pay.capped ? ' (quá mức Vàng Reef hôm nay, chỉ nhận 20% phần vượt)' : ''}${r.leveledUp ? ` · Lên cấp ${r.level}!` : ''}`, pay.capped ? 4200 : 2600);
     renderAll();
@@ -578,7 +579,7 @@
       const r = A.deliverToOrder(st, btn.dataset.deliver, Number(btn.dataset.fid), Date.now());
       if (!r.ok) return toast(r.err);
       let pay = {paid: 0};
-      if (r.goldReward > 0) { pay = A.reefPay(st, r.goldReward, todayIso()); writeWallet(readWallet().gold + pay.paid); }
+      if (r.goldReward > 0) { pay = A.reefPay(st, r.goldReward, todayIso()); writeWallet(readWallet().gold + pay.paid); if (window.LumaGold && pay.paid > 0) LumaGold.gain(pay.paid, { to: readWallet().gold, big: !!r.allCompleted }); }
       save();
       toast(r.allCompleted ? `Hoàn tất cả 3 đơn! +${pay.paid} Vàng!` : r.orderCompleted ? `Xong đơn hàng +${pay.paid} Vàng!` : 'Đã giao 1 con cá vào đơn!');
       renderAll();
@@ -588,6 +589,7 @@
       const r = A.claimBookReward(st, btn.dataset.book);
       if (!r.ok) return toast(r.err);
       writeWallet(readWallet().gold + r.reward);
+      if (window.LumaGold) LumaGold.gain(r.reward, { to: readWallet().gold, big: true });
       save();
       toast(`Sách cá hoàn tất +${r.reward} Vàng!`);
       renderAll();
