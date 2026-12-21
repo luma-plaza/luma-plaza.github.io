@@ -4,6 +4,8 @@ body{--mint:#7aefda;--amber:#ffdc90;--line:#a1dfed26;--dim:#a0bdca;
   background:radial-gradient(ellipse at 25% 0,#103e52,transparent 70%),#03121e;
   color:#ecfbff;font:14px/1.45 "Be Vietnam Pro",sans-serif}
 body{display:grid;place-items:center;position:relative;background:#021224 url(../../img/reef-hall-wide.webp) center/cover no-repeat}
+#stage *{scrollbar-width:none}
+#stage ::-webkit-scrollbar{display:none}
 #stage{position:absolute;width:450px;height:var(--sh,900px);transform:scale(var(--k,1));transform-origin:center;background:linear-gradient(#03132745,#0215310d 40%,#02112859),url(../../img/reef-hall-portrait.webp) center/cover;box-shadow:0 0 65px #000c;overflow:hidden}
 .reef{height:100%;display:grid}
 .rTop,.rXpRow,.rGold,.careTitle,.sectionTitle,.card,.rActions,.rTabs,.foodBar,.tankBar,.bookDots{display:flex;align-items:center;gap:10px}
@@ -74,7 +76,8 @@ button:enabled:hover{filter:brightness(1.16)}
 .desk{grid-area:desk;display:flex;flex-direction:column;min-height:0;overflow:hidden;background:#071f2ee0;border:1px solid var(--line);border-radius:21px}
 .sectionTitle{padding:16px;border-bottom:1px solid var(--line)}
 .sectionTitle h2{font-size:18px;margin:0}
-.rPanel{overflow:auto;scrollbar-width:thin;scrollbar-color:#326070 transparent;overscroll-behavior:contain;padding:0 14px 14px}
+.rPanel{overflow:auto;overscroll-behavior:contain;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;padding:0 14px 14px}
+.rPanel.dragging{cursor:grabbing}
 .card{padding:16px 0;border-bottom:1px solid var(--line)}
 .cardMain{flex:1;min-width:0}
 .cardMain b{display:flex;align-items:center;gap:6px;flex-wrap:wrap}

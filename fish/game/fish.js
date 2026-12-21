@@ -394,6 +394,36 @@
     renderAll();
   }
 
+  function dragScroll(el, axis) {
+    if (!el) return;
+    let down = false, moved = false, start = 0, pos = 0;
+    el.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      down = true; moved = false;
+      start = axis === 'x' ? e.clientX : e.clientY;
+      pos = axis === 'x' ? el.scrollLeft : el.scrollTop;
+      el.classList.add('dragging');
+    });
+    addEventListener('pointermove', e => {
+      if (!down) return;
+      const d = (axis === 'x' ? e.clientX : e.clientY) - start;
+      if (Math.abs(d) > 6) moved = true;
+      if (moved) {
+        if (axis === 'x') el.scrollLeft = pos - d;
+        else el.scrollTop = pos - d;
+      }
+    });
+    addEventListener('pointerup', () => {
+      if (!down) return;
+      down = false;
+      el.classList.remove('dragging');
+    });
+    el.addEventListener('click', e => {
+      if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; }
+    }, true);
+  }
+  dragScroll($('panelBody'), 'y');
+
   $('panelBody').addEventListener('click', e => {
     const btn = e.target.closest('button');
     if (!btn) return;

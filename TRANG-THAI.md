@@ -4,23 +4,18 @@
 
 ## Hiện tại (cập nhật 21/12/2026, bởi Antigravity)
 
-- Mục tiêu đang theo: tăng tốc độ bơi và độ phản hồi điều khiển cho **LUMA SWIM** (tiếp nối bản nâng cấp cảnh 3D dưới nước `a91fc91`).
-- Vừa xong trong phiên này:
-  - **Tăng tốc độ & độ nhạy (`swim/core/swim.js`)**:
-    - Tốc độ: `V0` `8 → 14 m/s`, `V_MAX` `18 → 26 m/s`, tăng tốc nhanh hơn (`V_RAMP` `250 → 140`).
-    - Phản hồi thao tác: đổi làn `0.16 → 0.12s`, nhảy `0.75 → 0.60s`, lặn `0.65 → 0.52s`.
-    - Giãn cách hàng chướng ngại: `Math.max(12.2, 20 - dist / 240)` đảm bảo vẫn đủ chỗ đổi 2 làn ở tốc độ tối đa `26 m/s` (`2 × 0.12 × 26 = 6.24 m`).
-  - **Cảm giác tốc độ (`swim/game/swim.js`)**:
-    - Đồng bộ nền `spd` từ `8 → 14` cho `bgm.playbackRate` (`1 → 1.14×`) và FOV (`63 → 71°`).
-  - **Tự kiểm (`swim/selftest.js`) & cache**:
-    - Cập nhật kỳ vọng kiểm thử tốc độ (`14 → 26 m/s`) và đổi làn (`0.12s`).
-    - Gắn `?v=91` cho `core/swim.js` & `game/swim.js` trong `swim/index.html`; tăng `BAN` trong `sw.js` lên `lpz-v91`.
+- Mục tiêu đang theo: đổi thứ tự thanh điều hướng đáy và chuyển cuộn danh sách **LUMA Reef** sang kiểu bấm giữ kéo (chuẩn điện thoại).
+- Vừa xong trong phiên này (tiếp nối `0ebb135`):
+  - **Đổi thứ tự thanh đáy (`fish/index.html`)**: `Đơn hàng` · `Cửa hàng` · **`Bể cá`** (giữa, mặc định `.on`) · `Sách cá` · `Cài đặt`.
+  - **Ẩn thanh cuộn kiểu máy tính (`fish/game/fish.css`)**: ẩn toàn bộ scrollbar trong `#stage`; bỏ thanh cuộn mảnh trên `.rPanel`, thêm `touch-action:pan-y`, `user-select:none`, con trỏ `grab` / `grabbing`.
+  - **Cuộn bấm giữ kéo (`fish/game/fish.js`)**: thêm `dragScroll($('panelBody'), 'y')` (ngưỡng kéo `6px`, tự chặn `click` nhầm sau khi kéo).
+  - **Cache**: gắn `?v=92` cho `fish.css` & `fish.js`; nâng `BAN` trong `sw.js` lên `lpz-v92`.
 - Kiểm tra đã chạy:
-  - `node --check swim/core/swim.js; node --check swim/game/swim.js`: đạt.
+  - `node --check fish/game/fish.js`: đạt.
   - `npm test` (qua `gon.py`): ĐẠT 100% — Plaza 8, Reef 14, Blocks 16, Swim 20, Poker 151, server 55+32+32, 0 lỗi.
 - Chưa làm / Chờ Sếp:
-  - Chưa mở trình duyệt kiểm tra lại trực quan sau khi tăng tốc (server xem trước vẫn đang chạy ở `http://localhost:18743/swim/index.html`).
-  - Chờ Sếp chơi thử cảm giác tốc độ mới & duyệt push/deploy (`master` ahead 64 commit sau commit này, chưa push).
+  - Chưa mở lại trình duyệt kiểm tra trực quan sau khi sửa (`http://localhost:18743/fish/index.html`).
+  - Chờ Sếp test tay kéo trên Reef & tốc độ mới của Swim, rồi duyệt push/deploy (chưa push).
 - Đừng vấp: điện thoại dọc là chính; không push/deploy khi chưa hỏi Sếp; không sửa `poker/game/skin.js`; ví chung `lpSharedWallet`.
 
 ## Quyết định còn hiệu lực
@@ -29,6 +24,10 @@
 - 21/12: Sảnh 3D là mặc định, chốt phòng `7.8m`, bỏ `#dock`, đủ 9 khu tương tác trực tiếp; mục Poker đổi thành **LUMA CARD**.
 
 <!-- LICH-SU -->
+
+### Trước đó (21/12/2026, Antigravity — `0ebb135`)
+
+- LUMA SWIM: tăng tốc độ bơi (`V0`: `8 → 14 m/s`, `V_MAX`: `18 → 26 m/s`, `V_RAMP`: `250 → 140`), đổi làn `0.16 → 0.12s`, nhảy `0.75 → 0.60s`, lặn `0.65 → 0.52s`, `rowGap` `Math.max(12.2, 20 - dist/240)`, đồng bộ `playbackRate` & `FOV`, `lpz-v91`.
 
 ### Trước đó (21/12/2026, Antigravity — `a91fc91`)
 
