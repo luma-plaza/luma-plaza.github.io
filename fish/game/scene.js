@@ -91,14 +91,33 @@ function createReefScene({st,options, save, toast, renderAll, updateFood, readWa
     const time = Date.now();
     drift(time);
     swimmers = school.step(dt*options.pace,width,height,size,options.calm,targets);
-    swimmers.forEach((p,i) => {
+    for (let i=0;i<swimmers.length;i++) {
+      const p = swimmers[i];
       const el = water.children[i];
-      if (!el) return;
-      const tilt = clamp(p.vy*.37,-17,17) * p.dir;
-      el.style.transform = 'translate3d('+p.x*width+'px,'+p.y*height+'px,0) translate(-50%,-50%)';
-      el.firstElementChild.style.transform = reduced.matches || options.calm ? (p.dir < 0 ? 'scaleX(-1)' : 'none') :
-        'perspective(450px) rotate('+tilt+'deg) rotateY('+(p.yaw+Math.sin(p.phase)*11)+'deg)';
-    });
+      if (!el) continue;
+      const still = reduced.matches || options.calm;
+      // Cá phía dưới và cá gần to hơn, cá xa nhạt hơn và nằm sau.
+      const near = p.depth * (.92 + .14*p.y);
+      el.style.transform = 'translate3d('+p.x*width+'px,'+(p.y*height+(still ? 0 : Math.sin(p.phase*.5)*2.4*p.swim))+'px,0) translate(-50%,-50%) scale('+near.toFixed(3)+')';
+      if (el._depth !== p.depth) {
+        el._depth = p.depth;
+        el.style.zIndex = Math.round(p.depth*100);
+        el.style.setProperty('--tone',(.7+.3*(p.depth-.86)/.22).toFixed(2));
+      }
+      if (still) {
+        el.firstElementChild.style.transform = p.dir < 0 ? 'scaleX(-1)' : 'none';
+        continue;
+      }
+      // Thân uốn: đầu và đuôi lắc ngược nhau, thân co giãn nhẹ theo nhịp quẫy đuôi.
+      const wag = Math.sin(p.phase*2.2), amp = .35 + .65*p.swim;
+      el.firstElementChild.style.transform =
+        'perspective(450px) rotate('+(p.tilt*p.dir + wag*3.2*amp)+'deg) rotateY('+(p.yaw+Math.sin(p.phase)*11*amp)+'deg) scale('+(1+wag*.022*amp).toFixed(3)+','+(1-wag*.018*amp).toFixed(3)+')';
+      if (p.bubble <= 0 && options.bubbles && p.swim > .35) {
+        p.bubble = 4 + Math.random()*6;
+        const mouth = p.x + p.dir*size*.36*near/width;
+        burst(mouth*100,(p.y-.012)*100,'#dcffff',1);
+      }
+    }
     for (const [id, item] of targets) {
       const p = swimmers.find(p => p.id === id);
       if (!p || time-item.data.time < 300) continue;

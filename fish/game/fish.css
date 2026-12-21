@@ -42,6 +42,7 @@ button:enabled:hover{filter:brightness(1.16)}
 .tankEmpty{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;text-align:center;font-size:13px;gap:6px;text-shadow:0 2px 4px #000;background:radial-gradient(ellipse,#001729bb,transparent 70%)}
 .tankEmpty b{font-size:19px;color:#fff2cc}
 .swimFish{position:absolute;pointer-events:auto;cursor:pointer;display:grid;justify-items:center;will-change:transform;left:0;top:0}
+.swimFish{filter:brightness(var(--tone,1)) saturate(calc(.75 + .25*var(--tone,1)))}
 .swimFish img{width:var(--fish-size);filter:drop-shadow(0 6px 5px #00122788)}
 .swimFish.v-gold img{filter:drop-shadow(0 0 8px #ffc12c)}
 .swimFish.v-rainbow img{filter:drop-shadow(0 0 8px #fb76d6)}

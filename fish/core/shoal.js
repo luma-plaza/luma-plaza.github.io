@@ -11,7 +11,8 @@
     school = ids.map((id, i) => school.find(p => p.id === id) || {
       id, x: .18 + (i * .37) % .62, y: .32 + (i * .29) % .48,
       vx: 0, vy: 0, phase: random() * 6.28, next: 0, dir: 1, yaw: 0,
-      pace: .85 + random() * .35
+      pace: .85 + random() * .35, tilt: 0, swim: .3, bubble: 2 + random() * 5,
+      depth: .86 + ((i * 7) % 11) / 11 * .22
     });
     lure = null;
   }
@@ -68,6 +69,10 @@
       p.phase += dt * (2.5 + Math.hypot(p.vx,p.vy) * .04);
       p.x = clamp(p.x + dt*p.vx/width, marginX, 1-marginX);
       p.y = clamp(p.y + dt*p.vy/height, marginY, 1-marginY);
+      // Nghiêng mình và biên độ vẫy đuôi đổi từ từ, không giật theo từng khung
+      p.tilt += (clamp(p.vy * .37, -17, 17) - p.tilt) * (1 - Math.exp(-dt * 6));
+      p.swim += (clamp(Math.hypot(p.vx, p.vy) / 70, .22, 1) - p.swim) * (1 - Math.exp(-dt * 3));
+      p.bubble -= dt * (.4 + p.swim);
       if (Math.abs(p.vx) > 9) p.dir = Math.sign(p.vx);
       p.yaw += ((p.dir < 0 ? 180 : 0) - p.yaw) * (1 - Math.exp(-dt*9));
     });
