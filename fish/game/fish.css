@@ -479,3 +479,6 @@ body.calm .rvl .rvRays,body.calm .rvl.shaking .rvEgg{animation:none}
 .reef[data-view=tank]:not(.editing) #panelBody .pct{display:none}
 .reef[data-view=tank]:not(.editing) #panelBody .miniBtn{min-height:40px;width:100%}
 .reef[data-view=tank]:not(.editing) #panelBody .card:has(.cardMain>.prog) .cardMain .prog{margin-top:2px}
+.reef[data-view=tank]:not(.editing) .habitat{min-height:0;overflow:hidden}
+.reef[data-view=tank]:not(.editing) .desk{flex:none;min-height:96px}
+@media (max-height:700px){.reef[data-view=tank]:not(.editing) .tankWrap{min-height:200px}.reef[data-view=tank]:not(.editing) .desk{max-height:100px;min-height:84px}}
