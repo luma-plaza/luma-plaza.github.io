@@ -59,7 +59,7 @@ Giảm chuyển động (`prefers-reduced-motion` hoặc cài đặt "Giảm chu
 
 ## 4b. Game chạy vô tận dưới nước (ghi nhận ý tưởng, chưa thiết kế riêng)
 
-Thay ô Đấu trường hiện tại (`zone-arena.webp`, trạng thái "Sắp mở" trong `core/plaza.js`). Mới ở mức ý tưởng của Sếp: chạy vô tận kiểu Temple Run, dưới nước, nhân vật là con cá. Cần một trang thiết kế riêng trước khi làm (vòng chơi, điều khiển vuốt trái/phải/lên/xuống, chướng ngại, cách kiếm Vàng với trần ngày, dùng lại cá Reef làm nhân vật?). Khi làm, game này chọn công nghệ riêng (3D nhẹ hoặc 2.5D) và dùng cùng cơ chế vào/ra từ sảnh. Hiện chưa đổi tên hay sửa mã ô Đấu trường.
+Thay ô Đấu trường hiện tại (`zone-arena.webp`, trạng thái "Sắp mở" trong `core/plaza.js`). Mới ở mức ý tưởng của Sếp: chạy vô tận kiểu Temple Run, dưới nước, nhân vật là con cá. Trang thiết kế riêng đã có: docs/CA-CHAY.md (chờ Sếp duyệt). Cần một trang thiết kế riêng trước khi làm (vòng chơi, điều khiển vuốt trái/phải/lên/xuống, chướng ngại, cách kiếm Vàng với trần ngày, dùng lại cá Reef làm nhân vật?). Khi làm, game này chọn công nghệ riêng (3D nhẹ hoặc 2.5D) và dùng cùng cơ chế vào/ra từ sảnh. Hiện chưa đổi tên hay sửa mã ô Đấu trường.
 
 ## 5. Ngân sách hiệu năng (đo trên máy thật trước khi chốt)
 
