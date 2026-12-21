@@ -16,7 +16,7 @@
 <link rel="preload" href="fonts/baloo2-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="kit/kit.css?v=76">
 <link rel="stylesheet" href="plaza/plaza.css?v=96">
-<link rel="stylesheet" href="kit/aaa.css?v=122">
+<link rel="stylesheet" href="kit/aaa.css?v=124">
 <script src="kit/fullscreen.js?v=1"></script>
 <script src="kit/goldfx.js?v=1"></script>
 <script src="kit/sound.js?v=2"></script>
@@ -66,6 +66,11 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
       <div class="gdBan" id="gdBan" role="button" tabindex="0" hidden>
         <span class="gdGem"><svg viewBox="0 0 24 24"><path d="M12 3l2.4 5.6L20 9.5l-4.3 3.9L17 20l-5-3-5 3 1.3-6.6L4 9.5l5.6-.9z"/></svg></span>
         <span class="gdTx"><b id="gdTitle">Hành trình tân thủ</b><small id="gdSub"></small></span>
+        <span class="ebGo">›</span>
+      </div>
+      <div class="gdBan" id="lkBan" role="button" tabindex="0">
+        <span class="gdGem"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg></span>
+        <span class="gdTx"><b>Vòng quay &amp; Rương may mắn</b><small id="lkBanSub">Mỗi ngày 1 lượt quay + 1 rương miễn phí</small></span>
         <span class="ebGo">›</span>
       </div>
 
@@ -123,7 +128,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
       <div class="achSum"><b id="achPct">0%</b><span id="achTxt"></span><div class="pfBar"><i id="achBar" style="width:0%"></i></div></div>
       <div class="gdList" id="qaList"></div>
       </div>
-      <div class="btns"><button id="qLucky">Vòng quay &amp; Rương may mắn</button><button id="gdReplay">Xem lại hướng dẫn</button></div>
+      <div class="btns"><button id="gdReplay">Xem lại hướng dẫn</button></div>
     </div>
   </div>
 
@@ -247,6 +252,25 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
   </div>
 
   <!-- Bảng Chi tiết khu sắp mở / Sự kiện Plaza -->
+  <div class="ovl" id="luckyOvl" hidden>
+    <div class="panel lkP">
+      <button class="px" data-close="luckyOvl" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>
+      <div class="lkAura" aria-hidden="true"></div>
+      <h2>Vòng Quay May Mắn</h2>
+      <p class="lkSub" id="lkSpinSub">1 lượt quay miễn phí mỗi ngày · có cơ hội nổ Jackpot</p>
+      <div class="lkStage">
+        <div class="lkPtr" aria-hidden="true"></div>
+        <div class="lkWheel" id="lkWheel"><canvas id="lkCv" width="620" height="620"></canvas></div>
+        <div class="lkHub" aria-hidden="true"><i></i></div>
+      </div>
+      <div class="lkRes" id="lkRes" aria-live="polite"></div>
+      <button class="gold lkGo" id="lkSpin" type="button">QUAY MIỄN PHÍ</button>
+      <div class="lkDiv"><i></i><span>Rương Kho Báu</span><i></i></div>
+      <p class="lkSub" id="lkChSub">Chọn 1 trong 3 rương mỗi ngày</p>
+      <div class="lkChests" id="lkChests"></div>
+    </div>
+  </div>
+
   <div class="ovl" id="gameOvl" hidden>
     <div class="panel gameP">
       <button class="px" data-close="gameOvl" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>
@@ -269,6 +293,6 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
 <script src="core/plaza.js"></script>
 <script src="plaza/webbar.js"></script>
 <script src="kit/quests.js?v=2"></script>
-<script src="plaza/plaza.js?v=104"></script>
+<script src="plaza/plaza.js?v=108"></script>
 </body>
 </html>

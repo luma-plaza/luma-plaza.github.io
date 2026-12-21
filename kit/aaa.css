@@ -264,3 +264,43 @@ html body .qTabs button.on{color:#ffe9a3!important}
 .pfG em{font-style:normal;font:700 12px/1 var(--font,system-ui,sans-serif);color:#f2bb48}
 .pfG small{font:500 12.5px/1.4 var(--font,system-ui,sans-serif);color:#d9cba6;text-shadow:var(--aaa-sh)}
 #pfAch{position:relative}
+
+/* 30. Vòng quay & Rương may mắn */
+.lkP{text-align:center;overflow:hidden;position:relative}
+.lkAura{position:absolute;left:50%;top:-10px;width:520px;height:520px;margin-left:-260px;background:radial-gradient(circle,rgba(242,187,72,.28),rgba(242,187,72,0) 62%);pointer-events:none}
+.lkP h2{position:relative}
+.lkSub{position:relative;margin:2px 0 8px;font:600 13px/1.4 var(--font,system-ui,sans-serif);color:#e9dcb8;text-shadow:var(--aaa-sh)}
+.lkStage{position:relative;width:min(78vw,300px);aspect-ratio:1;margin:8px auto 6px}
+.lkWheel{position:absolute;inset:0;will-change:transform;filter:drop-shadow(0 10px 22px rgba(0,0,0,.6)) drop-shadow(0 0 26px rgba(242,187,72,.35))}
+.lkWheel canvas{width:100%;height:100%;display:block}
+.lkPtr{position:absolute;left:50%;top:-8px;width:30px;height:38px;margin-left:-15px;z-index:3;transform-origin:50% 20%;background:linear-gradient(180deg,#fff3b8,#e0a52a);clip-path:polygon(50% 100%,0 20%,12% 0,88% 0,100% 20%);filter:drop-shadow(0 3px 5px rgba(0,0,0,.7)) drop-shadow(0 0 10px rgba(255,214,102,.9))}
+.lkPtr.tick{animation:lkTick .14s ease-out}
+@keyframes lkTick{0%{transform:rotate(-22deg)}100%{transform:rotate(0)}}
+.lkHub{position:absolute;left:50%;top:50%;width:17%;aspect-ratio:1;margin:-8.5%;border-radius:50%;z-index:2;background:radial-gradient(circle at 35% 30%,#fff7cc,#e0a52a 65%,#8a5a0e);box-shadow:0 0 0 4px rgba(255,225,150,.5),0 4px 14px rgba(0,0,0,.6),0 0 24px rgba(255,214,102,.7)}
+.lkHub i{position:absolute;inset:30%;border-radius:50%;background:#2a1a05;opacity:.55}
+.lkStage.won::after{content:'';position:absolute;inset:-18%;border-radius:50%;background:radial-gradient(circle,rgba(255,226,140,.55),rgba(255,226,140,0) 62%);animation:lkWon 1.4s ease-out both;pointer-events:none}
+@keyframes lkWon{0%{opacity:0;transform:scale(.6)}30%{opacity:1}100%{opacity:0;transform:scale(1.35)}}
+.lkRes{min-height:26px;font:700 15px/26px var(--font,system-ui,sans-serif);color:#e9dcb8;text-shadow:var(--aaa-sh)}
+.lkRes b{font:800 20px/26px var(--display,var(--font,system-ui,sans-serif));color:#ffe9a3;text-shadow:var(--aaa-sh),0 0 14px rgba(242,187,72,.8)}
+.lkGo{width:100%;max-width:300px;min-height:50px;margin:2px auto 0;display:block;font-size:16px;letter-spacing:.08em}
+.lkGo:disabled{opacity:.55;filter:saturate(.6)}
+.lkDiv{display:flex;align-items:center;gap:12px;margin:22px 0 4px;color:#ffe9a3;font:800 14px/1 var(--display,var(--font,system-ui,sans-serif));letter-spacing:.2em;text-transform:uppercase;text-shadow:var(--aaa-sh)}
+.lkDiv i{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(242,187,72,.7))}
+.lkDiv i:last-child{background:linear-gradient(270deg,transparent,rgba(242,187,72,.7))}
+.lkChests{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 10px;position:relative}
+html body .lkCh{position:relative;display:grid;justify-items:center;gap:2px;min-height:44px;padding:8px 2px 4px;border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:#fff4d2;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lkCh .lkSvg{width:78px;height:68px;overflow:visible;filter:drop-shadow(0 6px 8px rgba(0,0,0,.55));transition:transform .2s;position:relative;z-index:1}
+.lkCh:active .lkSvg{transform:scale(.94)}
+.lkCh b{font:800 13px/1.2 var(--display,var(--font,system-ui,sans-serif));text-shadow:var(--aaa-sh);letter-spacing:.04em}
+.lkCh small{font:700 12.5px/1.3 var(--font,system-ui,sans-serif);color:#d9cba6;text-shadow:var(--aaa-sh)}
+.lkCh .lkLid{transform-origin:10px 40px;transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
+.lkCh.open .lkLid{transform:rotate(-34deg)}
+.lkCh .lkGlow{position:absolute;left:50%;top:6px;width:92px;height:70px;margin-left:-46px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,226,140,.95),rgba(255,226,140,0) 70%);opacity:0;transition:opacity .4s}
+.lkCh.open .lkGlow{opacity:.55}.lkCh.picked .lkGlow{opacity:1;animation:lkPulse 1.6s ease-in-out infinite}
+.lkCh.open:not(.picked) .lkSvg{opacity:.55;filter:grayscale(.4) drop-shadow(0 6px 8px rgba(0,0,0,.55))}
+.lkCh.picked small{color:#ffe9a3;font-size:14px;text-shadow:var(--aaa-sh),0 0 12px rgba(242,187,72,.9)}
+.lkCh:disabled{cursor:default}
+.lkCh.shake .lkSvg{animation:lkShake .6s ease-in-out}
+@keyframes lkShake{0%,100%{transform:rotate(0)}15%{transform:rotate(-9deg) scale(1.08)}35%{transform:rotate(9deg) scale(1.08)}55%{transform:rotate(-7deg) scale(1.1)}75%{transform:rotate(6deg) scale(1.1)}}
+@keyframes lkPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@media (prefers-reduced-motion:reduce){.lkPtr.tick,.lkCh.shake .lkSvg,.lkCh.picked .lkGlow{animation:none}}

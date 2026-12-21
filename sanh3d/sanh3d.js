@@ -23,6 +23,7 @@ const STATIONS = [
   {id: 'daily',    name: 'ĐIỂM DANH',          tag: 'Điểm danh tháng nhận Vàng',      live: false, panel: 'checkin',        fx: 'near',  fade: '#f2bb48', x: 3.75,  z: -1.4, to: [-3.0, 2.0], note: 'Mở Điểm danh (trong Plaza)'},
   {id: 'friends',  name: 'BẠN BÈ',             tag: 'Mời bạn, kết bạn',               live: false, panel: 'friends',        fx: 'near',  fade: '#c05a7a', x: -2.45, z: 2.4,  to: [1.5, 9], note: 'Mở Bạn bè (trong Plaza)'},
   {id: 'events',   name: 'NHIỆM VỤ',           tag: 'Kiếm Vàng từ mọi game',           live: false, panel: 'events',         fx: 'near',  fade: '#e85d75', x: -2.85, z: -1.4, to: [2.5, 4.0], note: 'Mở Sự kiện (trong Plaza)'},
+  {id: 'lucky',    name: 'VÒNG QUAY',          tag: 'Vòng quay & Rương may mắn',      live: false, panel: 'lucky',          fx: 'near',  fade: '#f2bb48', x: -1.55, z: 5.3,  to: [.6, 12], note: 'Mở Vòng quay & Rương (trong Plaza)'},
   {id: 'settings', name: 'CÀI ĐẶT',            tag: 'Âm thanh, tài khoản, góp ý',     live: false, panel: 'settings',       fx: 'near',  fade: '#f2bb48', x: 2.25,  z: 4.8,  to: [-.8, 11], note: 'Mở Cài đặt (trong Plaza)'}
 ];
 const N = STATIONS.length;
@@ -225,7 +226,7 @@ let eventsStar, gearSpin;
   place(g, s);
 })();
 (function settings() {
-  const g = new THREE.Group(), s = STATIONS[8];
+  const g = new THREE.Group(), s = STATIONS.find(k => k.id === 'settings');
   g.add(gem(new THREE.CylinderGeometry(.58, .58, .14, 24), gold, 0, .07, 0));
   g.add(gem(new THREE.CylinderGeometry(.42, .42, .84, 20), M(0x102248, {roughness: .45}), 0, .54, 0));
   gearSpin = new THREE.Group(); gearSpin.position.set(0, 1.52, 0);
@@ -237,6 +238,36 @@ let eventsStar, gearSpin;
   }
   const hub = gem(new THREE.CylinderGeometry(.16, .16, .1, 14).rotateX(Math.PI / 2), M(0x0c1730)); hub.userData.dyn = true; gearSpin.add(hub);
   g.add(gearSpin);
+  place(g, s);
+})();
+
+/* Vòng quay may mắn: vẽ bằng vật liệu không cần đèn (Basic) vì phòng dùng ánh sáng nướng sẵn; tự quay chậm */
+let luckyWheel; const luckyMats = [];
+(function lucky() {
+  const g = new THREE.Group(), s = STATIONS.find(k => k.id === 'lucky');
+  const B = (c, o = {}) => { const m = new THREE.MeshBasicMaterial(Object.assign({color: c, toneMapped: false}, o)); luckyMats.push({m, c: m.color.clone()}); return m; };
+  const dyn = o => { o.userData.dyn = true; return o; };
+  const face = canvasTex(512, 512, (c, w, h) => {
+    const cols = ['#c8203c', '#f2bb48', '#5b2fb8', '#f2bb48', '#c8203c', '#f2bb48', '#1d6fb8', '#f2bb48'];
+    for (let i = 0; i < 8; i++) { c.fillStyle = cols[i]; c.beginPath(); c.moveTo(w / 2, h / 2); c.arc(w / 2, h / 2, w / 2, i * Math.PI / 4, (i + 1) * Math.PI / 4); c.closePath(); c.fill(); }
+    c.strokeStyle = 'rgba(255,240,190,.9)'; c.lineWidth = 6; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; c.beginPath(); c.moveTo(w / 2, h / 2); c.lineTo(w / 2 + Math.cos(a) * w / 2, h / 2 + Math.sin(a) * h / 2); c.stroke(); }
+    c.fillStyle = '#fff3c2'; c.font = '800 44px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    ['+3', '+1', '5K', '+2', '+1', '10K', '+5', '+8'].forEach((t, i) => { const a = (i + .5) * Math.PI / 4; c.save(); c.translate(w / 2 + Math.cos(a) * 170, h / 2 + Math.sin(a) * 170); c.rotate(a + Math.PI / 2); c.fillText(t, 0, 0); c.restore(); });
+    const gr = c.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(255,255,255,.28)'); gr.addColorStop(.5, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(0,0,0,.35)'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
+  });
+  g.add(dyn(gem(new THREE.CircleGeometry(1.15, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({color: 0x4a0f1e, toneMapped: false}), 0, .015, 0)));
+  const ring = dyn(gem(new THREE.RingGeometry(1.1, 1.17, 48).rotateX(-Math.PI / 2), B(0xf2bb48, {side: THREE.DoubleSide}), 0, .02, 0)); g.add(ring);
+  g.add(dyn(gem(new THREE.CylinderGeometry(.5, .6, .14, 24), B(0xd9a53a), 0, .07, 0)));
+  g.add(dyn(gem(new THREE.CylinderGeometry(.2, .26, 1.0, 16), B(0x1a2d5c), 0, .62, 0)));
+  g.add(dyn(gem(new THREE.BoxGeometry(.16, .9, .12), B(0x8a6a22), -.62, .5, -.3)));   // hai chân đỡ trục
+  g.add(dyn(gem(new THREE.BoxGeometry(.16, .9, .12), B(0x8a6a22), .62, .5, -.3)));
+  luckyWheel = new THREE.Group(); luckyWheel.position.set(0, 1.45, -.3); g.add(luckyWheel);
+  const disc = dyn(gem(new THREE.CylinderGeometry(.82, .82, .16, 48), B(0xffffff, {map: face}), 0, 0, 0)); disc.rotation.x = Math.PI / 2; disc.rotation.y = 0;
+  luckyWheel.add(disc);
+  luckyWheel.add(dyn(gem(new THREE.TorusGeometry(.84, .07, 10, 48), B(0xf2bb48), 0, 0, 0)));
+  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; luckyWheel.add(dyn(gem(new THREE.SphereGeometry(.05, 8, 6), B(0xfff3b8), Math.cos(a) * .84, Math.sin(a) * .84, .1))); }
+  luckyWheel.add(dyn(gem(new THREE.CylinderGeometry(.1, .1, .22, 14).rotateX(Math.PI / 2), B(0xf2bb48), 0, 0, .03)));
+  const pt = dyn(gem(new THREE.ConeGeometry(.11, .26, 4), B(0xff4d5e), 0, 1.42 + .05, -.3 + .1)); pt.rotation.z = Math.PI; g.add(pt);   // kim chỉ phía trên
   place(g, s);
 })();
 
@@ -258,6 +289,7 @@ function applyHL(dt, tt) {
     const tgt = s.id === hl ? 1 : 0, a = hlAmt[s.id] || 0, n = a + (tgt - a) * Math.min(1, dt * 12); hlAmt[s.id] = n;
     const pulse = .75 + .25 * Math.sin(tt * 6);
     const bm = bakedBy[s.id]; if (bm) bm.material.color.setScalar(1 + n * .9 * pulse);
+    if (s.id === 'lucky') luckyMats.forEach(r => r.m.color.copy(r.c).multiplyScalar(1 + n * .6 * pulse));
     (hlMeshes.get(s.id) || []).forEach(r => { r.m.emissive.copy(r.e).lerp(GLOW, n * .85 * pulse); r.m.emissiveIntensity = Math.max(r.i, .6) + n * 1.2; });
   }
   glowRings.forEach(r => { const a = hlAmt[r.userData.id] || 0; r.material.opacity = a * .9 + (1 - a) * (.1 + .08 * Math.sin(tt * 2 + r.position.x)); r.scale.setScalar(1 + a * .15 + .03 * Math.sin(tt * 3)); });
@@ -495,6 +527,7 @@ function frame(now) {
   if (vaultHalo) { vaultHalo.rotation.z = tt * .4; vaultHalo.material.opacity = .22 + .2 * (Math.sin(tt * 1.9) * .5 + .5); }
   if (eventsStar) { eventsStar.rotation.y = tt * 1.1; eventsStar.position.y = 2.38 + Math.sin(tt * 2.2) * .08; }
   if (gearSpin) { gearSpin.rotation.z = -tt * .45; }
+  if (luckyWheel) luckyWheel.rotation.z = -tt * .35;
   if (!reduced && mode !== 'panel') {
     if (now - blocksTick > 450) { blocksTick = now; const st = Math.floor(now / 450); if (st % 8 === 0) blocksPiece++; drawBlocksScreen(st); }
     if (now - dailyPulseT > 180) { dailyPulseT = now; drawDailyBoard(Math.sin(tt * 3.2) * .5 + .5); }
@@ -550,7 +583,7 @@ addEventListener('message', e => {
     if (old && old.gold !== h.gold) { const b = $('btnGold'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
     if ($('dotDaily')) $('dotDaily').hidden = !h.dailyReady;
     if ($('dotFr')) { $('dotFr').hidden = !h.friendsN; $('dotFr').textContent = h.friendsN || ''; }
-    tagDot.daily = !!h.dailyReady; tagDot.friends = !!h.friendsN; tagDot.events = !!h.questN; refreshTags();
+    tagDot.daily = !!h.dailyReady; tagDot.friends = !!h.friendsN; tagDot.events = !!h.questN; tagDot.lucky = !!h.luckyN; refreshTags();
   }
 });
 panel.src = '../index.html?embed=1&lobby=2d';
@@ -559,7 +592,7 @@ document.querySelectorAll('#dock [data-p]').forEach(b => { b.onclick = () => ope
 addEventListener('keydown', e => { if (e.key === 'Escape' && mode === 'panel') panel.contentWindow.postMessage({lp: 1, close: 1}, location.origin); });
 
 /* nhãn nổi trên từng khu: chạm nhãn = chạm khu */
-const TAGS = {poker: ['ĐÁNH BÀI', .9], reef: ['NUÔI CÁ', 1.5], blocks: ['XẾP HÌNH', 1.5], runner: ['BƠI', 2.0], vault: ['KHO VÀNG', 1.0], daily: ['ĐIỂM DANH', 1.5], friends: ['BẠN BÈ', .7], events: ['NHIỆM VỤ', 1.0], settings: ['CÀI ĐẶT', 1.0]};  // độ cao đặt TÂM nhãn nằm ngay trên thân vật thể: chạm nhãn = chạm vật thể
+const TAGS = {poker: ['ĐÁNH BÀI', .9], reef: ['NUÔI CÁ', 1.5], blocks: ['XẾP HÌNH', 1.5], runner: ['BƠI', 2.0], vault: ['KHO VÀNG', 1.0], daily: ['ĐIỂM DANH', 1.5], friends: ['BẠN BÈ', .7], lucky: ['VÒNG QUAY', 1.5], events: ['NHIỆM VỤ', 1.0], settings: ['CÀI ĐẶT', 1.0]};  // độ cao đặt TÂM nhãn nằm ngay trên thân vật thể: chạm nhãn = chạm vật thể
 const GLYPH = {
   poker: 'M12 3c3 4 7 6 7 10a4 4 0 0 1-7 2.5A4 4 0 0 1 5 13c0-4 4-6 7-10zM12 15v5M9 20h6',
   reef: 'M3 12c3-5 9-6 13-2l5-3v10l-5-3c-4 4-10 3-13-2zM8 11h.01',
@@ -569,6 +602,7 @@ const GLYPH = {
   daily: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4',
   friends: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19c0-3 3-5 6-5s6 2 6 5M17 10a2.5 2.5 0 1 0 0-5M16 14c3 0 5 2 5 5',
   events: 'M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 9h6M9 13h6M9 17h3',
+  lucky: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4',
   settings: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2'
 };
 const tagDot = {}, tagEls = {};

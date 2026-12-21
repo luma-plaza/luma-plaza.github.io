@@ -588,7 +588,7 @@
       const td = today(), ci = st.checkin || {}, info = C.parseDay(td);
       toParent({ hud: { gold: st.gold, chips: st.chips, lv: prog.lv, avatar: avatarUrl(heroArt()).replace(/^img\//, '../img/'), name: heroName(),
         xpPct: $('lXp') ? $('lXp').style.width : '0%', sub: $('acctBadge') ? $('acctBadge').textContent : 'Cấp Plaza 1 · Khách',
-        dailyReady: !(ci.month === info.ym && (ci.days || []).indexOf(info.d) >= 0) && ls.get('lpCiSeen') !== td, friendsN: Number(($('frN') && !$('frN').hidden && $('frN').textContent) || 0), questN: qUnseen() + aUnseen() } });
+        dailyReady: !(ci.month === info.ym && (ci.days || []).indexOf(info.d) >= 0) && ls.get('lpCiSeen') !== td, luckyN: luckyLeft(), friendsN: Number(($('frN') && !$('frN').hidden && $('frN').textContent) || 0), questN: qUnseen() + aUnseen() } });
     }
   }
 
@@ -679,7 +679,7 @@
 
   let opening = false, qWant = 'quest';
   function closeAll() {
-    ['checkinOvl', 'vaultOvl', 'friendsOvl', 'settingsOvl', 'fbOvl', 'credOvl', 'gameOvl', 'profileOvl', 'guideOvl'].forEach(id => { $(id).hidden = true; });
+    ['checkinOvl', 'vaultOvl', 'friendsOvl', 'settingsOvl', 'fbOvl', 'credOvl', 'gameOvl', 'profileOvl', 'guideOvl', 'luckyOvl'].forEach(id => { $(id).hidden = true; });
     document.querySelectorAll('#ltabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'hub'));
     if (EMBED && !opening) toParent({ closed: 1 });
   }
@@ -730,6 +730,8 @@
     }
     return 0;
   }
+  const luckyLeft = () => (ls.get('lpEvSpinDay') === today() ? 0 : 1) + (ls.get('lpEvChestDay') === today() ? 0 : 1);
+  function paintLuckyDot() { const n = luckyLeft(), b = $('lkBan'); if (b) { b.classList.toggle('glow', n > 0); $('lkBanSub').textContent = n ? `Hôm nay còn ${n} lượt miễn phí chưa dùng` : 'Hôm nay đã dùng hết · mai có lượt mới'; } }
   function evGrant(prize, src) {
     syncSharedWallet();
     if (prize.gold) st.gold = (st.gold || 0) + prize.gold;
@@ -739,92 +741,89 @@
     paint();
     if (prize.gold) if (window.LumaGold) LumaGold.gain(prize.gold);
   }
-  function renderEventsContent() {
-    const td = today();
-    const spunToday = ls.get('lpEvSpinDay') === td;
-    const spunPrize = ls.get('lpEvSpinPrize') || '';
-    const chestToday = ls.get('lpEvChestDay') === td;
-    const chestRes = lsJ('lpEvChestRes');
-    const reelHtml = EV_SPIN_PRIZES.map((p, i) =>
-      `<div class="evSlot${spunToday && p.label === spunPrize ? ' win' : ''}${i === 5 ? ' jp' : ''}" data-slot="${i}">` +
-      `<i class="${p.gold ? 'goldI' : 'chipI'}"></i><span>${p.label.replace('JACKPOT ', '')}</span></div>`
-    ).join('');
-    const chestsHtml = EV_CHEST_NAMES.map((nm, i) => {
-      const open = chestToday && chestRes;
-      const picked = open && chestRes.pick === i;
-      const pz = open ? chestRes.items[i] : null;
-      return `<button class="evChest${picked ? ' picked' : open ? ' open' : ''}" data-chest="${i}"${open || evSpinning ? ' disabled' : ''}>` +
-        `<span class="evChIcon">${picked ? '👑' : open ? '✨' : '🎁'}</span>` +
-        `<b>${nm}</b>` +
-        `<small>${open && pz ? pz.label : 'Chọn 1 rương'}</small></button>`;
+  // ---------- Vòng quay & Rương: bảng riêng ----------
+  const CHEST_SVG = c => `<svg viewBox="0 0 96 84" class="lkSvg" aria-hidden="true"><defs><linearGradient id="cb${c[0]}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></linearGradient><linearGradient id="cg${c[0]}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset="1" stop-color="#d9a53a"/></linearGradient></defs>
+    <g class="lkBody"><rect x="10" y="40" width="76" height="38" rx="5" fill="url(#cb${c[0]})"/><rect x="10" y="40" width="76" height="8" fill="url(#cg${c[0]})"/><rect x="10" y="70" width="76" height="8" rx="3" fill="url(#cg${c[0]})"/><rect x="44" y="40" width="8" height="38" fill="url(#cg${c[0]})"/><rect x="42" y="50" width="12" height="14" rx="3" fill="#fff0b0" stroke="#a87a1a" stroke-width="1.5"/></g>
+    <g class="lkLid"><path d="M10 40 V30 Q10 12 48 12 Q86 12 86 30 V40 Z" fill="url(#cb${c[0]})"/><path d="M10 40 V34 H86 V40 Z" fill="url(#cg${c[0]})"/><rect x="44" y="13" width="8" height="27" fill="url(#cg${c[0]})"/></g></svg>`;
+  const CHEST_COL = [['s', '#3f6fe0', '#1b2f86'], ['h', '#e0407a', '#7d1440'], ['k', '#e8a92c', '#8a5a0e']];
+  const SEG_COL = ['#7a1236', '#1c2f78', '#5a2a9a', '#8a5a0e', '#0f5f74', '#a3182f'];
+  let lkDrawn = false, lkAngle = 0;
+  function lkDraw() {
+    const cv = $('lkCv'), c = cv.getContext('2d'), W = cv.width, R = W / 2, n = EV_SPIN_PRIZES.length, a0 = -Math.PI / 2, seg = Math.PI * 2 / n;
+    c.clearRect(0, 0, W, W);
+    c.save(); c.translate(R, R);
+    for (let i = 0; i < n; i++) {
+      const p = EV_SPIN_PRIZES[i], a = a0 + i * seg;
+      const g = c.createRadialGradient(0, 0, R * .1, 0, 0, R * .9); g.addColorStop(0, SEG_COL[i % SEG_COL.length]); g.addColorStop(1, i === 5 ? '#d99a1e' : SEG_COL[i % SEG_COL.length]);
+      c.fillStyle = i === 5 ? (() => { const j = c.createRadialGradient(0, 0, R * .1, 0, 0, R * .9); j.addColorStop(0, '#b97a10'); j.addColorStop(1, '#ffd35e'); return j; })() : g;
+      c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, R * .86, a, a + seg); c.closePath(); c.fill();
+      c.strokeStyle = 'rgba(255,225,150,.75)'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(a) * R * .86, Math.sin(a) * R * .86); c.stroke();
+      c.save(); c.rotate(a + seg / 2 + Math.PI / 2); c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillStyle = i === 5 ? '#3a1d00' : '#fff3c8'; c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 6;
+      const big = p.label.replace('JACKPOT ', '').replace(' Vàng', '').replace(' Chip', '');
+      c.font = '800 64px "Baloo 2","Be Vietnam Pro",sans-serif'; c.fillText(big, 0, -R * .6);
+      c.font = '700 26px "Be Vietnam Pro",sans-serif'; c.fillText(i === 5 ? 'JACKPOT' : p.gold ? 'VÀNG' : 'CHIP', 0, -R * .47);
+      c.restore();
+    }
+    // vành vàng + bóng đèn
+    c.lineWidth = 26; const rg = c.createLinearGradient(-R, -R, R, R); rg.addColorStop(0, '#fff0b0'); rg.addColorStop(.5, '#d9a53a'); rg.addColorStop(1, '#fff0b0');
+    c.strokeStyle = rg; c.beginPath(); c.arc(0, 0, R * .93, 0, 7); c.stroke();
+    for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; c.fillStyle = i % 2 ? '#fffbe0' : '#ffc94a'; c.shadowColor = '#ffd35e'; c.shadowBlur = 14; c.beginPath(); c.arc(Math.cos(a) * R * .93, Math.sin(a) * R * .93, 7, 0, 7); c.fill(); }
+    c.restore(); lkDrawn = true;
+  }
+  function lkRender() {
+    const td = today(), spun = ls.get('lpEvSpinDay') === td, prize = ls.get('lpEvSpinPrize') || '';
+    const sp = $('lkSpin'); sp.disabled = spun || evSpinning; sp.textContent = spun ? 'Mai quay tiếp nhé' : evSpinning ? 'Đang quay…' : 'QUAY MIỄN PHÍ';
+    $('lkRes').innerHTML = spun ? `Hôm nay trúng <b>${esc(prize)}</b>` : '';
+    $('lkSpinSub').textContent = spun ? 'Hôm nay bạn đã quay rồi · mai có lượt mới' : '1 lượt quay miễn phí mỗi ngày · có cơ hội nổ Jackpot +10 Vàng';
+    const chestToday = ls.get('lpEvChestDay') === td, res = lsJ('lpEvChestRes');
+    $('lkChSub').textContent = chestToday ? 'Hôm nay bạn đã mở rương · mai có rương mới' : 'Chọn 1 trong 3 rương mỗi ngày';
+    $('lkChests').innerHTML = EV_CHEST_NAMES.map((nm, i) => {
+      const open = chestToday && res, pk = open && res.pick === i, pz = open ? res.items[i] : null;
+      return `<button type="button" class="lkCh${open ? ' open' : ''}${pk ? ' picked' : ''}" data-chest="${i}"${open ? ' disabled' : ''} aria-label="Rương ${nm}">${CHEST_SVG(CHEST_COL[i])}<span class="lkGlow"></span><b>${nm}</b><small>${pz ? esc(pz.label) : 'Chạm để mở'}</small></button>`;
     }).join('');
-    $('gmMeta').innerHTML =
-      `<div class="evList">` +
-        `<div class="evCard">` +
-          `<div class="evHead"><b>🎡 Vòng Quay May Mắn</b><span class="evTag${spunToday ? ' done' : ''}">${spunToday ? 'ĐÃ NHẬN' : 'ĐANG MỞ'}</span></div>` +
-          `<p class="evDesc">1 lượt quay miễn phí mỗi ngày — có cơ hội nổ <b>Jackpot +10 Vàng</b>!</p>` +
-          `<div class="evReel" id="evReel">${reelHtml}</div>` +
-          `<button class="evBtn${spunToday ? ' muted' : ' gold'}" id="evSpinBtn"${spunToday || evSpinning ? ' disabled' : ''}>${spunToday ? 'Đã nhận hôm nay: ' + spunPrize : 'QUAY NGAY (MIỄN PHÍ)'}</button>` +
-        `</div>` +
-        `<div class="evCard">` +
-          `<div class="evHead"><b>🗝️ Rương Kho Báu Bí Ẩn</b><span class="evTag${chestToday ? ' done' : ''}">${chestToday ? 'ĐÃ MỞ' : 'ĐANG MỞ'}</span></div>` +
-          `<p class="evDesc">Chọn 1 trong 3 rương mỗi ngày để nhận Vàng hoặc Chip thưởng!</p>` +
-          `<div class="evChests">${chestsHtml}</div>` +
-        `</div>` +
-      `</div>`;
-    const sb = $('evSpinBtn');
-    if (sb && !spunToday) sb.onclick = () => {
-      if (evSpinning) return;
-      evSpinning = true;
-      sb.disabled = true;
-      sb.textContent = 'Đang quay...';
-      const slots = $('evReel').querySelectorAll('.evSlot');
-      const winIdx = evPickWeighted();
-      const totalSteps = 18 + winIdx;
-      let step = 0;
-      const tick = () => {
-        slots.forEach(s => s.classList.remove('hit'));
-        const cur = step % EV_SPIN_PRIZES.length;
-        slots[cur].classList.add('hit');
-        if (step >= totalSteps) {
-          evSpinning = false;
-          const prize = EV_SPIN_PRIZES[winIdx];
-          ls.set('lpEvSpinDay', td);
-          ls.set('lpEvSpinPrize', prize.label);
-          evGrant(prize, 'ev-spin');
-          toast('Chúc mừng! Vòng quay trúng ' + prize.label + '!');
-          renderEventsContent();
-          return;
-        }
-        step++;
-        const delay = step > totalSteps - 6 ? 140 + (step - (totalSteps - 6)) * 38 : 75;
-        setTimeout(tick, delay);
-      };
-      tick();
+    $('lkChests').querySelectorAll('[data-chest]').forEach(b => { b.onclick = () => lkChest(+b.dataset.chest, b); });
+    if (!lkDrawn) lkDraw();
+  }
+  function lkChest(pick, btn) {
+    if (ls.get('lpEvChestDay') === today() || evSpinning) return;
+    const items = EV_CHEST_PRIZES.slice().sort(() => Math.random() - 0.5), prize = items[pick];
+    ls.set('lpEvChestDay', today()); ls.set('lpEvChestRes', JSON.stringify({ pick, items }));
+    if (window.LumaSound) LumaSound.pick();
+    $('lkChests').querySelectorAll('.lkCh').forEach(x => { x.disabled = true; });
+    btn.classList.add('shake');
+    setTimeout(() => {
+      $('lkChests').querySelectorAll('.lkCh').forEach((x, i) => { x.classList.add('open'); x.classList.toggle('picked', i === pick); x.querySelector('small').textContent = items[i].label; });
+      evGrant(prize, 'ev-chest');
+      if (window.LumaSound) LumaSound.claim();
+      toast('Mở rương ' + EV_CHEST_NAMES[pick] + ': nhận ' + prize.label + '!');
+      $('lkChSub').textContent = 'Hôm nay bạn đã mở rương · mai có rương mới';
+    }, 650);
+  }
+  function lkSpinGo() {
+    if (evSpinning || ls.get('lpEvSpinDay') === today()) return;
+    evSpinning = true; lkRender();
+    const n = EV_SPIN_PRIZES.length, win = evPickWeighted(), seg = 360 / n, jit = (Math.random() - .5) * seg * .6;
+    const target = lkAngle + 360 * 6 + ((360 - ((win + .5) * seg + jit)) - (lkAngle % 360) + 360) % 360;
+    const W = $('lkWheel'), dur = 5200; W.style.transition = `transform ${dur}ms cubic-bezier(.12,.62,.08,1)`; W.style.transform = `rotate(${target}deg)`;
+    $('lkRes').textContent = ''; document.querySelector('.lkStage').classList.add('spin');
+    let last = -1; const t0 = performance.now();
+    const poll = () => {
+      const m = new DOMMatrix(getComputedStyle(W).transform), ang = (Math.atan2(m.b, m.a) * 180 / Math.PI + 360) % 360, idx = Math.floor(((360 - ang) % 360) / seg);
+      if (idx !== last) { if (last >= 0 && window.LumaSound) LumaSound.hover(); last = idx; const p = document.querySelector('.lkPtr'); p.classList.remove('tick'); void p.offsetWidth; p.classList.add('tick'); }
+      if (performance.now() - t0 < dur + 80) requestAnimationFrame(poll);
     };
-    $('gmMeta').querySelectorAll('[data-chest]').forEach(btn => {
-      btn.onclick = () => {
-        if (chestToday || evSpinning) return;
-        const pick = +btn.dataset.chest;
-        const items = EV_CHEST_PRIZES.slice().sort(() => Math.random() - 0.5);
-        const prize = items[pick];
-        ls.set('lpEvChestDay', td);
-        ls.set('lpEvChestRes', JSON.stringify({ pick, items }));
-        evGrant(prize, 'ev-chest');
-        toast('Mở rương ' + EV_CHEST_NAMES[pick] + ': nhận ' + prize.label + '!');
-        renderEventsContent();
-      };
-    });
+    requestAnimationFrame(poll);
+    setTimeout(() => {
+      lkAngle = target; evSpinning = false; document.querySelector('.lkStage').classList.remove('spin');
+      const prize = EV_SPIN_PRIZES[win]; ls.set('lpEvSpinDay', today()); ls.set('lpEvSpinPrize', prize.label);
+      evGrant(prize, 'ev-spin'); if (window.LumaSound) LumaSound.claim();
+      toast('Chúc mừng! Vòng quay trúng ' + prize.label + '!'); lkRender();
+      document.querySelector('.lkStage').classList.add('won');
+    }, dur + 120);
   }
-  function openEvents() {
-    $('gmHero').style.setProperty('--hero', 'url(../img/bg-lobby.webp)');
-    $('gmTitle').textContent = 'Sự kiện Plaza';
-    $('gmSub').textContent = '2 sự kiện hoạt động mỗi ngày · Thưởng Vàng & Chip thật';
-    $('gmDesc').textContent = '';
-    $('gmDesc').hidden = true;
-    renderEventsContent();
-    openOvl('gameOvl', 'hub');
-  }
+  $('lkSpin').onclick = lkSpinGo;
+  function openEvents() { lkRender(); paintLuckyDot(); openOvl('luckyOvl', 'hub'); document.querySelector('.lkStage').classList.remove('won'); }
 
 
   // ---------- Hướng dẫn người mới: Hành trình tân thủ (kit/guide.js) ----------
@@ -918,6 +917,7 @@
     const dq = $('qtDotQ'), da = $('qtDotA');
     if (dq) dq.hidden = !(q && !(open && qTab === 'quest')); if (da) da.hidden = !(ac && !(open && qTab === 'ach'));
     const ci = $('ciDot'); if (ci) { const info = C.parseDay(today()), c = st.checkin || {}; ci.hidden = (c.month === info.ym && (c.days || []).indexOf(info.d) >= 0) || ls.get('lpCiSeen') === today(); }
+    paintLuckyDot();
     return n;
   }
   function paintGuideBanner() {
@@ -947,7 +947,7 @@
   }
   if (GD) {
     if ($('gdBan')) $('gdBan').onclick = () => openOvl('guideOvl', 'hub');
-    if ($('qLucky')) $('qLucky').onclick = openEvents;
+    if ($('lkBan')) { $('lkBan').onclick = openEvents; $('lkBan').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') openEvents(); }; }
     if ($('pfAch')) $('pfAch').onclick = () => { qWant = 'ach'; openOvl('guideOvl', 'events'); };
     if ($('gdReplay')) $('gdReplay').onclick = () => { closeAll(); if (EMBED) toParent({ tour: 1 }); else startTour2d(); };
     if ($('oGuide')) $('oGuide').onchange = () => { GD.setEnabled($('oGuide').checked); paintGuideBanner(); toParent({ guide: GD.enabled() ? 1 : 0 }); toast(GD.enabled() ? 'Đã bật hướng dẫn gợi ý.' : 'Đã tắt hướng dẫn. Bật lại bất cứ lúc nào trong Cài đặt.'); };
