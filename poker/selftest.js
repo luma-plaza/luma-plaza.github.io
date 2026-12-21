@@ -413,7 +413,7 @@ section('Ví và nhiệm vụ');
   ok(ECO.buy(s, 'frame-quads') !== null, 'khung Tứ Quý không mua được, chỉ mở bằng thành tích');
   s.gold = 10; ok(ECO.buy(s, 'frame-gold') !== null && s.gold === 10 && !ECO.owns(s, 'frame-gold'), 'trang trí: thiếu vàng thì không mua được');
   s.gold = 100; ok(ECO.buy(s, 'frame-gold') === null && s.gold === 20 && ECO.owns(s, 'frame-gold'), 'trang trí mua bằng vàng (Khung Vàng 80 vàng)');
-  const c1 = s.chips; ok(ECO.exchange(s, 'x5') === null && s.gold === 15 && s.chips === c1 + 10000, 'đổi 5 vàng → 10.000 chip');
+  const c1 = s.chips; ok(ECO.exchange(s, 'x5') === null && s.gold === 15 && s.chips === c1 + 28000, 'đổi 5 vàng → 28.000 chip');
   ok(ECO.exchange(s, 'x20') !== null && s.gold === 15, 'không đủ vàng thì không đổi được');
   ok(typeof ECO.exchange === 'function' && !Object.keys(ECO).some(k => /chipsToGold|sell/i.test(k)), 'không có đường đổi chip ngược ra vàng');
   const lg = ECO.fresh(), lgr = ECO.login(lg, '2026-12-20'); ok(lgr.gold === ECO.LOGIN[0].gold && lg.gold === ECO.LOGIN[0].gold, 'quà đăng nhập cho vàng');

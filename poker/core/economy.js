@@ -4,7 +4,7 @@
  *  - CHIP: chỉ trong poker. Chơi bài, ném đồ (giá theo mức cược bàn: món × BB). Nhiệm vụ/thành tích/xếp hạng thưởng chip.
  *  - Vàng → chip được (EXCHANGE), chip KHÔNG đổi ngược. Không nạp tiền thật, không đổi thưởng, không chuyển/tặng cho người khác.
  *  - Đã bỏ NGỌC: ví cũ còn ngọc thì đổi một lần sang chip (GEM_CHIPS chip / ngọc) khi mở ví.
- *  Giá vàng (LOGIN, COSMETIC, EXCHANGE, AI Tool VIP ở core/aitool.js) đang là giá TẠM, chờ Sếp chốt.
+ *  Giá vàng (LOGIN, COSMETIC, AI Tool VIP ở core/aitool.js) đang là giá TẠM, chờ Sếp chốt.
  * Lưu trong máy (cách đóng gói + kiểm tổng lấy từ ví Bí Trận Kỳ). Online (M4) thì máy chủ giữ chip.
  */
 (function (root, factory) {
@@ -17,7 +17,11 @@
     { chips: 5000, gold: 5 }, { chips: 6000, gold: 5 }, { chips: 8000, gold: 8 }, { chips: 10000, gold: 8 },
     { chips: 12000, gold: 10 }, { chips: 15000, gold: 12 }, { chips: 30000, gold: 20 }];
   // đổi vàng ra chip (một chiều). Gói lớn lời hơn chút.
-  var EXCHANGE = [{ id: 'x5', gold: 5, chips: 10000 }, { id: 'x20', gold: 20, chips: 45000 }, { id: 'x50', gold: 50, chips: 125000 }];
+  var EXCHANGE = [
+    { id: 'x1', gold: 1, chips: 5000 },
+    { id: 'x5', gold: 5, chips: 28000 },
+    { id: 'x20', gold: 20, chips: 125000 }
+  ];
   var BAIL = { below: 2000, amount: 10000, perDay: 3, gapMs: 3 * 3600e3 }; // cứu trợ khi gần hết chip
 
   // ---- đồ ném nhau (trả chip mỗi lần ném: bb = số lần big blind của bàn) và đồ trang trí (mua bằng vàng, một lần) ----
