@@ -355,27 +355,87 @@
     });
   }
 
+  let nextMakeupDay = 0;
   function paintCheckin() {
-    const done = st.checkin && st.checkin.day === today();
-    const curStreak = (st.checkin && st.checkin.streak) || 0;
-    const nextIdx = curStreak ? (curStreak % C.CHECKIN_GOLD.length) : 0;
-    const nextGold = C.CHECKIN_GOLD[nextIdx];
-    $('evCheckT').textContent = done ? `Ngày ${curStreak}/7` : `+${nextGold} Vàng`;
-    $('evCheck').classList.toggle('ready', !done);
-    $('ckTitle').textContent = done ? `Đã điểm danh ngày ${curStreak}` : 'Quà Vàng Plaza';
-    $('ckSub').textContent = done ? `Ngày mai +${nextGold}` : `+${nextGold} Vàng`;
+    const td = today();
+    const info = C.ensureCheckinMonth(st, td);
+    const c = st.checkin;
+    const pk = pokerStats();
+    const quota = C.makeupQuota(st, td, pk.hands);
+    const doneToday = c.days.includes(info.d);
+    const todayGold = C.dayReward(info.d, info.daysInMonth);
+    const miles = C.monthMilestones(info.daysInMonth);
+    const hasReadyMile = miles.some(m => c.days.length >= m.need && !c.milestones.includes(m.need));
 
-    const activeDay = done ? ((curStreak - 1) % 7) : nextIdx;
-    $('ciList').innerHTML = C.CHECKIN_GOLD.map((g, i) => {
-      const isDone = done ? i <= activeDay : i < activeDay;
-      const isNow = !done && i === activeDay;
-      return `<div class="ci${isDone ? ' done' : ''}${isNow ? ' now' : ''}">
-        <span class="cd">Ngày ${i + 1}</span>
-        <span class="cg"><i class="goldI"></i>+${g} Vàng</span>
-      </div>`;
+    // Tìm ngày bị lỡ gần nhất để nút chính hỗ trợ điểm danh bù nhanh
+    let missed = [];
+    for (let d = 1; d < info.d; d++) if (!c.days.includes(d)) missed.push(d);
+    nextMakeupDay = missed.length ? missed[missed.length - 1] : 0;
+
+    $('evCheckT').textContent = doneToday ? `${c.days.length}/${info.daysInMonth} ngày` : `+${todayGold} Vàng`;
+    $('evCheck').classList.toggle('ready', !doneToday || hasReadyMile);
+    $('ckTitle').textContent = `Điểm danh tháng ${info.m} · ${c.days.length}/${info.daysInMonth}`;
+    $('ckSub').textContent = !doneToday
+      ? `Hôm nay +${todayGold} Vàng`
+      : hasReadyMile ? 'Có mốc thưởng!' : (nextMakeupDay && quota.left > 0 ? `Còn ${quota.left} lượt bù` : 'Hôm nay đã nhận');
+
+    $('ciMonth').textContent = `Điểm danh tháng ${info.m}/${info.y}`;
+    $('ciMeta').innerHTML = `<span class="calPill">Đã nhận <b>${c.days.length}/${info.daysInMonth}</b> ngày</span>
+      <span class="calPill">Điểm danh bù <b>còn ${quota.left}/${quota.total}</b></span>`;
+
+    $('ciMiles').innerHTML = miles.map(m => {
+      const claimed = c.milestones.includes(m.need);
+      const ready = !claimed && c.days.length >= m.need;
+      return `<button class="calM${claimed ? ' claimed' : ''}${ready ? ' ready' : ''}" data-mile="${m.need}" ${ready ? '' : 'disabled'}>
+        <small>${m.need === info.daysInMonth ? 'Đủ tháng' : m.need + ' ngày'}</small>
+        <b>${claimed ? '✓ Đã nhận' : `<i class="goldI"></i>+${m.gold}`}</b>
+      </button>`;
     }).join('');
-    $('ciGo').disabled = !!done;
-    $('ciGo').textContent = done ? 'Hôm nay đã nhận' : `Nhận +${nextGold} Vàng`;
+    $('ciMiles').querySelectorAll('[data-mile]').forEach(b => {
+      b.onclick = () => doClaimMilestone(+b.dataset.mile);
+    });
+    $('ciBarFill').style.width = Math.min(100, Math.round(100 * c.days.length / info.daysInMonth)) + '%';
+
+    let cells = '';
+    for (let k = 0; k < info.firstDow; k++) cells += '<div class="calEmpty" aria-hidden="true"></div>';
+    for (let d = 1; d <= info.daysInMonth; d++) {
+      const rw = C.dayReward(d, info.daysInMonth);
+      const isDone = c.days.includes(d);
+      const isMakeup = c.makeupDays.includes(d);
+      const isToday = d === info.d;
+      const isMissed = d < info.d && !isDone;
+      const isFuture = d > info.d;
+      const isSpec = rw > 5;
+      if (isDone) {
+        cells += `<div class="calCell done${isSpec ? ' special' : ''}" title="Ngày ${d}: đã điểm danh">${isMakeup ? '<span class="cMk">Bù</span>' : ''}<span class="cD">${d}</span><span class="cOk">✓</span></div>`;
+      } else if (isToday) {
+        cells += `<button class="calCell today" data-today="1" title="Điểm danh hôm nay (+${rw} Vàng)"><span class="cD">${d}</span><span class="cR"><i class="goldI"></i>+${rw}</span></button>`;
+      } else if (isMissed) {
+        cells += `<button class="calCell missed${isSpec ? ' special' : ''}" data-makeup="${d}" title="Điểm danh bù ngày ${d} (+${rw} Vàng)"><span class="cD">${d}</span><span class="cTag">BÙ +${rw}</span></button>`;
+      } else {
+        cells += `<div class="calCell future${isSpec ? ' special' : ''}" title="Ngày ${d}: +${rw} Vàng"><span class="cD">${d}</span><span class="cR"><i class="goldI"></i>+${rw}</span></div>`;
+      }
+    }
+    $('ciList').innerHTML = cells;
+    $('ciList').querySelectorAll('[data-today]').forEach(b => { b.onclick = doCheckin; });
+    $('ciList').querySelectorAll('[data-makeup]').forEach(b => { b.onclick = () => doMakeup(+b.dataset.makeup); });
+
+    const go = $('ciGo');
+    if (!doneToday) {
+      go.disabled = false;
+      go.dataset.mode = 'today';
+      go.textContent = `Điểm danh hôm nay (+${todayGold} Vàng)`;
+    } else if (nextMakeupDay && quota.left > 0) {
+      const mrw = C.dayReward(nextMakeupDay, info.daysInMonth);
+      go.disabled = false;
+      go.dataset.mode = 'makeup';
+      go.textContent = `Điểm danh bù ngày ${nextMakeupDay} (+${mrw} Vàng)`;
+    } else {
+      go.disabled = true;
+      go.dataset.mode = 'done';
+      go.textContent = nextMakeupDay ? 'Hết lượt bù tháng này' : 'Hôm nay đã điểm danh';
+    }
+    $('ciHint').textContent = `Chạm ô ngày có chữ "BÙ" để điểm danh bù · Miễn phí ${C.MAKEUP_FREE} lượt/tháng, chơi mỗi ${C.MAKEUP_HANDS_PER} ván Poker +1 lượt (tối đa ${C.MAKEUP_MAX}).`;
   }
 
   function paintVaultModal() {
@@ -416,7 +476,7 @@
     $('syncTag').textContent = on ? 'VAULT · Chơi nào cũng có Vàng' : 'Chơi game nào cũng có Vàng';
     $('vaultInfo').textContent = on
       ? `Đã nối tài khoản ${acct.email || 'Google'}. Điểm danh, bạn bè, góp ý và cài đặt chung áp dụng cho mọi game trong Sảnh Plaza.`
-      : 'Tài khoản Google, điểm danh 7 ngày, bạn bè, góp ý và cài đặt chung nằm tại đây — mọi game trong Sảnh Plaza đều thưởng Vàng khi chơi.';
+      : 'Tài khoản Google, điểm danh theo lịch tháng, bạn bè, góp ý và cài đặt chung nằm tại đây — mọi game trong Sảnh Plaza đều thưởng Vàng khi chơi.';
     $('acctOut').hidden = on;
     $('acctOn').hidden = !on;
     if (on) {
@@ -432,17 +492,37 @@
     if (!$('vaultOvl').hidden) paintVaultModal();
   }
 
+  async function syncGoldDelta(dGold) {
+    if (!loggedIn() || !dGold) return;
+    try {
+      const r = await api('POST', '/wallet', { op: 'sync', dChips: 0, dGold });
+      if (r.ok) { applyServerVault(r.data); saveSt(); paint(); }
+    } catch (e) {}
+  }
+
   async function doCheckin() {
     const g = C.checkin(st, today());
-    if (!g) { toast('Hôm nay bạn đã nhận quà rồi.'); return; }
+    if (!g) { toast('Hôm nay bạn đã điểm danh rồi.'); return; }
     saveSt(); paint();
-    if (loggedIn()) {
-      try {
-        const r = await api('POST', '/wallet', { op: 'sync', dChips: 0, dGold: g.gold });
-        if (r.ok) { applyServerVault(r.data); saveSt(); paint(); }
-      } catch (e) {}
-    }
-    toast(`Điểm danh ngày ${g.day}: +${g.gold} vàng!`);
+    await syncGoldDelta(g.gold);
+    toast(`Điểm danh ngày ${g.day}: +${g.gold} vàng! (${g.totalDays}/${g.daysInMonth} ngày)`);
+  }
+
+  async function doMakeup(day) {
+    const pk = pokerStats();
+    const r = C.makeupCheckin(st, today(), day, pk.hands);
+    if (!r.ok) { toast(r.err); return; }
+    saveSt(); paint();
+    await syncGoldDelta(r.gold);
+    toast(`Đã điểm danh bù ngày ${r.day}: +${r.gold} vàng! (còn ${r.left} lượt bù)`);
+  }
+
+  async function doClaimMilestone(need) {
+    const r = C.claimMilestone(st, today(), need);
+    if (!r.ok) { toast(r.err); return; }
+    saveSt(); paint();
+    await syncGoldDelta(r.gold);
+    toast(`Mốc ${r.need} ngày: +${r.gold} vàng!`);
   }
 
   async function exchange(id, btn) {
@@ -517,7 +597,10 @@
 
   // ---------- gắn sự kiện ----------
   $('evBan').onclick = $('evCheck').onclick = () => openOvl('checkinOvl', 'checkin');
-  $('ciGo').onclick = doCheckin;
+  $('ciGo').onclick = () => {
+    if ($('ciGo').dataset.mode === 'makeup' && nextMakeupDay) doMakeup(nextMakeupDay);
+    else doCheckin();
+  };
   $('btnGold').onclick = $('btnChip').onclick = $('evVault').onclick = () => openOvl('vaultOvl', 'vault');
   $('btnSetTop').onclick = () => openOvl('settingsOvl', 'settings');
   $('lMe').onclick = $('lWho').onclick = () => openOvl('profileOvl', 'hub');

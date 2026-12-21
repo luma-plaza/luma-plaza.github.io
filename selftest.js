@@ -29,15 +29,31 @@ test('đường dẫn mở Poker dùng đường dẫn tương đối chung 1 re
   if (!fs.existsSync(path.join(__dirname, 'server', 'wrangler.toml'))) throw new Error('thiếu server/wrangler.toml');
 });
 
-test('điểm danh 7 ngày liên tiếp cộng đúng Vàng và không nhận trùng ngày', () => {
+test('điểm danh theo lịch tháng, điểm danh bù, mốc tháng và sang tháng mới', () => {
   const st = C.freshState();
-  const r1 = C.checkin(st, '2026-12-21'); eq(r1.day, 1); eq(r1.gold, 5);
+  // 2026-12 có 31 ngày, ngày 1/12/2026 là Thứ Ba (firstDow=1)
+  const info = C.parseDay('2026-12-21');
+  eq(info.daysInMonth, 31); eq(info.firstDow, 1); eq(info.d, 21);
+  // Điểm danh ngày 21 (bội số 7 → +12 vàng), không nhận trùng
+  const r1 = C.checkin(st, '2026-12-21'); eq(r1.day, 21); eq(r1.gold, 12); eq(r1.totalDays, 1);
   eq(C.checkin(st, '2026-12-21'), null);
-  const r2 = C.checkin(st, '2026-12-22'); eq(r2.day, 2); eq(r2.gold, 5);
-  const r3 = C.checkin(st, '2026-12-23'); eq(r3.day, 3); eq(r3.gold, 8);
-  // đứt chuỗi → quay về ngày 1
-  const r4 = C.checkin(st, '2026-12-26'); eq(r4.day, 1); eq(r4.gold, 5);
-  eq(st.gold, 23);
+  // Điểm danh bù ngày quá khứ (ngày 14: +12, ngày 7: +12, ngày 20: +5) → dùng hết 3 lượt miễn phí
+  const m1 = C.makeupCheckin(st, '2026-12-21', 14, 0); eq(m1.ok, true); eq(m1.gold, 12); eq(m1.left, 2);
+  const m2 = C.makeupCheckin(st, '2026-12-21', 7, 0); eq(m2.ok, true); eq(m2.gold, 12); eq(m2.left, 1);
+  const m3 = C.makeupCheckin(st, '2026-12-21', 20, 0); eq(m3.ok, true); eq(m3.gold, 5); eq(m3.left, 0);
+  // Hết lượt miễn phí khi chưa chơi ván nào → bị chặn; không được bù ngày tương lai
+  eq(C.makeupCheckin(st, '2026-12-21', 19, 0).ok, false);
+  eq(C.makeupCheckin(st, '2026-12-21', 25, 20).ok, false);
+  // Chơi 15 ván Poker (+3 lượt bù) → bù thêm 3 ngày để đủ 7 ngày và nhận mốc 7 ngày (+15 vàng)
+  eq(C.makeupCheckin(st, '2026-12-21', 19, 15).ok, true);
+  eq(C.makeupCheckin(st, '2026-12-21', 18, 15).ok, true);
+  eq(C.makeupCheckin(st, '2026-12-21', 17, 15).ok, true);
+  const ml = C.claimMilestone(st, '2026-12-21', 7); eq(ml.ok, true); eq(ml.gold, 15);
+  eq(C.claimMilestone(st, '2026-12-21', 7).ok, false);
+  eq(st.gold, 12 + 12 + 12 + 5 + 5 + 5 + 5 + 15);
+  // Sang tháng mới (2027-01-01) → tự reset lịch tháng mới, không mất vàng cũ
+  const n1 = C.checkin(st, '2027-01-01'); eq(n1.day, 1); eq(n1.totalDays, 1); eq(n1.month, '2027-01');
+  eq(st.checkin.makeupUsed, 0);
 });
 
 test('đổi Vàng → Chip một chiều đúng tỉ giá và chặn khi thiếu Vàng', () => {

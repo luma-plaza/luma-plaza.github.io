@@ -76,14 +76,18 @@
     </nav>
   </section>
 
-  <!-- Bảng Điểm danh 7 ngày Plaza -->
+  <!-- Bảng Điểm danh theo lịch tháng Plaza (có điểm danh bù & mốc tháng) -->
   <div class="ovl" id="checkinOvl" hidden>
-    <div class="cbox">
+    <div class="cbox calBox">
       <button class="ox" data-close="checkinOvl" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>
-      <h2>Điểm danh Plaza</h2>
-      <p>Vào mỗi ngày để nhận Vàng dùng chung toàn bộ thế giới LUMA Plaza.</p>
-      <div id="ciList"></div>
-      <button class="gold" id="ciGo">Nhận quà hôm nay</button>
+      <h2 id="ciMonth">Điểm danh tháng</h2>
+      <div class="calMeta" id="ciMeta"></div>
+      <div class="calMiles" id="ciMiles"></div>
+      <div class="calBar"><i id="ciBarFill" style="width:0%"></i></div>
+      <div class="calDow" aria-hidden="true"><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span></div>
+      <div id="ciList" class="calGrid"></div>
+      <button class="gold" id="ciGo">Điểm danh hôm nay</button>
+      <p class="calHint" id="ciHint"></p>
     </div>
   </div>
 

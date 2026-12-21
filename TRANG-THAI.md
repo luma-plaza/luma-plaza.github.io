@@ -6,10 +6,10 @@
 
 - **Mục tiêu**: **1 repo duy nhất** cho toàn bộ siêu game **LUMA Plaza** (`games\LUMA-PLAZA`) gồm sảnh Plaza (`/`), game con **LUMA POKER** (`poker/`), các game con sắp mở (Nông trại, Đấu trường, Phiêu lưu) và **1 máy chủ Cloudflare Worker** (`server/`).
 - **Vừa xong, đã commit**:
-  - **Gộp thành 1 repo duy nhất (`LUMA-PLAZA`)**: đưa toàn bộ mã sạch của `LUMA POKER` vào `poker/`, máy chủ Cloudflare Worker vào `server/`, thêm `privacy.html` & `package.json`, đổi mọi liên kết sang đường dẫn tương đối (`poker/index.html` ↔ `../index.html`) và cập nhật import `server/` sang `poker/core/`. Thư mục cũ `games\LUMA-POKER` vẫn giữ nguyên làm bản sao an toàn.
-  - `95ae863`: Bỏ nút **Bạn bè** trùng ở góc trên phải LUMA Plaza (giữ ở thanh dưới).
-  - `810ac39`: Đồng bộ ví Chip & Vàng 2 chiều qua khóa chung `lpSharedWallet` (khớp tuyệt đối giữa Plaza, thẻ Poker, Kho Vàng, Hồ sơ và LUMA POKER).
-  - Trước đó: thêm nút **Luật chơi Poker** (`#evRules`, 3 thẻ + 10 thứ hạng bài minh họa), bỏ hẳn **Chơi nhanh 2X**, đồng bộ hệ nút sơn mài viền vàng dát 16+, tách nền Sapphire Plaza / đại lộ casino Poker, 1 Hồ sơ chung (`lpName`/`lpAvatar`), và deploy máy chủ ví `VAULT` (`https://luma-poker.haiduy2405.workers.dev`, trần 100M chip/ngày & 1.000 vàng/ngày).
+  - **Điểm danh theo lịch tháng & Điểm danh bù (`core/plaza.js`, `index.html`, `plaza/plaza.css`, `plaza/plaza.js`, `selftest.js`, `sw.js` `lpz-v14`)**: đổi bảng 7 ngày thành bảng lịch 7 cột (`T2..CN`) theo đúng tháng hiện tại, có quà đặc biệt các ngày bội số 7 (`+12` vàng) & cuối tháng (`+20` vàng), 4 mốc tích lũy tháng (`7 / 14 / 21 / đủ tháng` thưởng `+15 / +30 / +50 / +100` vàng), và **Điểm danh bù** trực tiếp vào ô ngày bị lỡ (miễn phí 3 lượt/tháng, chơi mỗi 5 ván Poker +1 lượt, tối đa 8 lượt/tháng).
+  - `e5e35ba`: Gộp thành **1 repo duy nhất** (`LUMA-PLAZA` gồm sảnh Plaza `/`, `poker/`, `server/`, `privacy.html`, `package.json`). Thư mục cũ `games\LUMA-POKER` vẫn giữ nguyên làm bản sao an toàn.
+  - `95ae863`, `810ac39`: Bỏ nút Bạn bè trùng ở góc trên phải Plaza; đồng bộ ví Chip & Vàng 2 chiều qua khóa chung `lpSharedWallet`.
+  - Trước đó: thêm nút **Luật chơi Poker** (`#evRules`), bỏ hẳn **Chơi nhanh 2X**, đồng bộ hệ nút sơn mài viền vàng dát 16+, tách nền Sapphire Plaza / đại lộ casino Poker, 1 Hồ sơ chung, deploy máy chủ `VAULT` (`https://luma-poker.haiduy2405.workers.dev`).
 - **Đã kiểm thật**:
   - `node selftest.js`: **7/7 đạt, 0 lỗi**.
   - `node poker/selftest.js --nhanh`: **151/151 đạt, 0 lỗi**.

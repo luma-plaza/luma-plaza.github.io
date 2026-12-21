@@ -22,8 +22,12 @@
     { id: 'x50', gold: 50, chips: 125000 }
   ];
 
-  // Quà điểm danh Plaza (vàng theo chuỗi 7 ngày, khớp giá tạm LUMA-POKER)
-  var CHECKIN_GOLD = [5, 5, 8, 8, 10, 12, 20];
+  // Điểm danh theo lịch tháng + điểm danh bù + mốc tích lũy tháng
+  var CHECKIN_GOLD = [5, 5, 8, 8, 10, 12, 20]; // giữ tương thích cũ
+  var MAKEUP_FREE = 3;
+  var MAKEUP_MAX = 8;
+  var MAKEUP_HANDS_PER = 5;
+  var MILESTONE_GOLD = { 7: 15, 14: 30, 21: 50, full: 100 };
 
   var GAMES = [
     {
@@ -80,27 +84,121 @@
       gold: 0,
       chips: 20000,
       cap: null,
-      checkin: { day: '', streak: 0 },
+      checkin: { month: '', days: [], makeupDays: [], makeupUsed: 0, milestones: [], day: '', streak: 0 },
       syncedAt: 0,
       walletAt: 0
     };
   }
 
-  function dayNum(d) {
-    var p = String(d).split('-');
-    return Math.round(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 864e5);
+  function parseDay(iso) {
+    var p = String(iso || '').split('-');
+    var y = +p[0] || 2026, m = +p[1] || 1, d = +p[2] || 1;
+    var daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    var jsDow = new Date(Date.UTC(y, m - 1, 1)).getUTCDay(); // 0=CN..6=T7
+    var firstDow = (jsDow + 6) % 7; // 0=T2..6=CN
+    var ym = y + '-' + (m < 10 ? '0' + m : String(m));
+    return { y: y, m: m, d: Math.min(Math.max(1, d), daysInMonth), ym: ym, daysInMonth: daysInMonth, firstDow: firstDow };
+  }
+
+  function dayReward(day, daysInMonth) {
+    if (day === daysInMonth) return 20;
+    if (day % 7 === 0) return 12;
+    return 5;
+  }
+
+  function monthMilestones(daysInMonth) {
+    return [
+      { need: 7, gold: MILESTONE_GOLD[7] },
+      { need: 14, gold: MILESTONE_GOLD[14] },
+      { need: 21, gold: MILESTONE_GOLD[21] },
+      { need: daysInMonth, gold: MILESTONE_GOLD.full }
+    ];
+  }
+
+  function ensureCheckinMonth(st, today) {
+    var info = parseDay(today);
+    if (!st.checkin || typeof st.checkin !== 'object') {
+      st.checkin = { month: info.ym, days: [], makeupDays: [], makeupUsed: 0, milestones: [], day: '', streak: 0 };
+    }
+    var c = st.checkin;
+    if (c.month !== info.ym) {
+      var days = [];
+      // chuyển đổi dữ liệu điểm danh kiểu cũ nếu đã nhận trong cùng tháng này
+      if (c.day && String(c.day).slice(0, 7) === info.ym) {
+        var oldD = parseDay(c.day).d;
+        if (oldD >= 1 && oldD <= info.daysInMonth) days.push(oldD);
+      }
+      st.checkin = {
+        month: info.ym,
+        days: days,
+        makeupDays: [],
+        makeupUsed: 0,
+        milestones: [],
+        day: days.length ? c.day : '',
+        streak: days.length
+      };
+    } else {
+      if (!Array.isArray(c.days)) c.days = [];
+      if (!Array.isArray(c.makeupDays)) c.makeupDays = [];
+      if (!Array.isArray(c.milestones)) c.milestones = [];
+      if (typeof c.makeupUsed !== 'number') c.makeupUsed = c.makeupDays.length;
+    }
+    return info;
+  }
+
+  function makeupQuota(st, today, pokerHands) {
+    ensureCheckinMonth(st, today);
+    var bonus = Math.floor(Math.max(0, Number(pokerHands) || 0) / MAKEUP_HANDS_PER);
+    var total = Math.min(MAKEUP_MAX, MAKEUP_FREE + bonus);
+    var used = st.checkin.makeupUsed || 0;
+    return { total: total, used: used, left: Math.max(0, total - used) };
   }
 
   function checkin(st, today) {
     if (!st || !today) return null;
-    if (!st.checkin) st.checkin = { day: '', streak: 0 };
-    if (st.checkin.day === today) return null;
-    var cont = st.checkin.day && dayNum(today) - dayNum(st.checkin.day) === 1;
-    var streak = cont ? st.checkin.streak + 1 : 1;
-    var gold = CHECKIN_GOLD[(streak - 1) % CHECKIN_GOLD.length];
-    st.checkin = { day: today, streak: streak };
+    var info = ensureCheckinMonth(st, today);
+    var c = st.checkin;
+    if (c.days.indexOf(info.d) >= 0) return null;
+    c.days.push(info.d);
+    c.days.sort(function (a, b) { return a - b; });
+    c.day = today;
+    c.streak = c.days.length;
+    var gold = dayReward(info.d, info.daysInMonth);
     st.gold = (st.gold || 0) + gold;
-    return { day: streak, gold: gold };
+    return { day: info.d, gold: gold, totalDays: c.days.length, month: info.ym, daysInMonth: info.daysInMonth };
+  }
+
+  function makeupCheckin(st, today, targetDay, pokerHands) {
+    if (!st || !today) return { ok: false, err: 'Thiếu thông tin ngày.' };
+    var info = ensureCheckinMonth(st, today);
+    var d = Math.floor(Number(targetDay));
+    if (!(d >= 1 && d < info.d)) return { ok: false, err: 'Chỉ điểm danh bù được các ngày đã qua trong tháng.' };
+    var c = st.checkin;
+    if (c.days.indexOf(d) >= 0) return { ok: false, err: 'Ngày ' + d + ' đã điểm danh rồi.' };
+    var q = makeupQuota(st, today, pokerHands);
+    if (q.left <= 0) return { ok: false, err: 'Đã hết lượt điểm danh bù tháng này (chơi thêm 5 ván Poker để mở thêm lượt).' };
+    c.days.push(d);
+    c.days.sort(function (a, b) { return a - b; });
+    if (c.makeupDays.indexOf(d) < 0) c.makeupDays.push(d);
+    c.makeupUsed = (c.makeupUsed || 0) + 1;
+    c.streak = c.days.length;
+    var gold = dayReward(d, info.daysInMonth);
+    st.gold = (st.gold || 0) + gold;
+    return { ok: true, day: d, gold: gold, totalDays: c.days.length, left: Math.max(0, q.total - c.makeupUsed), month: info.ym };
+  }
+
+  function claimMilestone(st, today, need) {
+    if (!st || !today) return { ok: false, err: 'Thiếu thông tin ngày.' };
+    var info = ensureCheckinMonth(st, today);
+    var list = monthMilestones(info.daysInMonth);
+    var m = list.filter(function (x) { return x.need === need; })[0];
+    if (!m) return { ok: false, err: 'Không có mốc này.' };
+    var c = st.checkin;
+    if (c.milestones.indexOf(need) >= 0) return { ok: false, err: 'Mốc này đã nhận rồi.' };
+    if (c.days.length < need) return { ok: false, err: 'Cần đủ ' + need + ' ngày điểm danh trong tháng.' };
+    c.milestones.push(need);
+    st.gold = (st.gold || 0) + m.gold;
+    return { ok: true, need: need, gold: m.gold };
   }
 
   function applyVault(st, v, now) {
@@ -144,9 +242,19 @@
     GOOGLE_CLIENT_ID: GOOGLE_CLIENT_ID,
     EXCHANGE: EXCHANGE,
     CHECKIN_GOLD: CHECKIN_GOLD,
+    MAKEUP_FREE: MAKEUP_FREE,
+    MAKEUP_MAX: MAKEUP_MAX,
+    MAKEUP_HANDS_PER: MAKEUP_HANDS_PER,
     GAMES: GAMES,
     freshState: freshState,
+    parseDay: parseDay,
+    dayReward: dayReward,
+    monthMilestones: monthMilestones,
+    ensureCheckinMonth: ensureCheckinMonth,
+    makeupQuota: makeupQuota,
     checkin: checkin,
+    makeupCheckin: makeupCheckin,
+    claimMilestone: claimMilestone,
     applyVault: applyVault,
     exchangeLocal: exchangeLocal,
     gameById: gameById,
