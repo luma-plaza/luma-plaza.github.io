@@ -35,8 +35,15 @@
   --red:var(--red-5); --redD:var(--red-7); --green:var(--green-4); --violet:var(--plum-5);
   --text:var(--gray-1); --mut:var(--gray-4);
   --font:"Be Vietnam Pro","Segoe UI",system-ui,Roboto,sans-serif;
-  --display:"Be Vietnam Pro","Segoe UI",system-ui,sans-serif;
+  --display:"Baloo 2","Be Vietnam Pro","Segoe UI",system-ui,sans-serif;
+  /* Hệ chất liệu sơn mài viền vàng dát đồng bộ toàn LUMA Plaza & mọi game con */
+  --lux-bg:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.02) 46%,rgba(0,0,0,.22) 52%,rgba(0,0,0,.42) 100%),
+           linear-gradient(180deg,rgba(var(--blue-7-rgb),.94),rgba(var(--blue-10-rgb),.98));
+  --lux-rim:linear-gradient(135deg,var(--gold-0) 0%,var(--gold-3) 26%,var(--gold-6) 54%,var(--gold-2) 82%,var(--gold-0) 100%);
+  --lux-sh:inset 0 1px 0 rgba(255,248,224,.34),inset 0 -1px 0 rgba(0,0,0,.7),0 2px 0 rgba(2,10,24,.94),0 6px 14px rgba(0,0,0,.55);
+  --dlgBg:radial-gradient(130% 60% at 50% -8%,rgba(var(--blue-6-rgb),.55),transparent 62%),linear-gradient(180deg,var(--blue-8),var(--blue-9) 55%,var(--blue-10));
 }
+@font-face{font-family:"Baloo 2";src:url(../fonts/baloo2-var.woff2) format("woff2");font-weight:400 800;font-display:swap}
 @font-face{font-family:"Be Vietnam Pro";src:url(../fonts/bevietnam-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Be Vietnam Pro";src:url(../fonts/bevietnam-SemiBold.woff2) format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:"Be Vietnam Pro";src:url(../fonts/bevietnam-Bold.woff2) format("woff2");font-weight:700 900;font-display:swap}

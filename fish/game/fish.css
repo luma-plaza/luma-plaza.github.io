@@ -348,3 +348,10 @@ button:active:not(:disabled){transform:scale(.97)}
 .tkBtn,.fdChip,.careTitle,.rXpRow,.sectionTitle,.fcard,.card{text-shadow:0 1px 3px #000c}
 .fdChip b{color:#8ff3e0}
 .rPanel[data-tab=shop]{grid-auto-rows:max-content}
+
+/* === Đồng bộ hệ nút sơn mài viền vàng 14px toàn LUMA Plaza (kit/kit.css) === */
+.rBack,.rGold{border:1.5px solid transparent!important;border-radius:14px!important;color:var(--gold-0)!important;
+  background:var(--lux-bg) padding-box,var(--lux-rim) border-box!important;box-shadow:var(--lux-sh)!important;min-height:44px;height:44px}
+.rBack{display:inline-flex;align-items:center;padding:0 14px!important;font:800 13.5px/1 var(--display)!important;white-space:nowrap}
+.rGold{padding:0 13px 0 8px!important;font:800 15px/1 var(--display)!important;gap:6px}
+.rGold .goldDot{width:24px;height:24px;filter:drop-shadow(0 2px 3px #000a)}
