@@ -2,7 +2,32 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 21/12/2026, bởi Antigravity)
+## Hiện tại (cập nhật 21/12/2026, bởi Claude)
+
+- Mục tiêu đang theo: đồng bộ thiết kế AAA (`DESIGN.md` trên Stitch, `projects/6785866997314650757`) toàn Plaza. Đã xong Sảnh 3D, SWIM, BLOCKS, REEF, CARD.
+- Vừa xong và đã kiểm:
+  - Commit `c71a3ff` (`lpz-v97`): **REEF** (`fish/game/fish.css`) chữ nổi `--aaa-sh`, bảng dưới/Cài đặt/toast dùng kính `--aaa-glass`, nút 14px, nút chạm 44px. **CARD** (`poker/game/plaza-bridge.css`) thêm token AAA tông tím, nút Plaza/Bạn bè/Nhập mã/Rời bàn 14px & 44px, Mẹo poker bỏ hộp, `.panel` kính mờ. `poker/sw.js` = `lp-v60`, `sw.js` = `lpz-v97`.
+  - **Đã push**: `master` = `origin/master` = `c71a3ff` (70 commit lên; dùng tài khoản `duynh2405`, đã được cấp quyền ghi). Chưa deploy server/web.
+  - Bốn tệp Blender trung gian (`bake_props.png`, `bake_shell.png`, `room.blend`, `room.blend1`) đã hoàn tác về bản commit theo lệnh Sếp (bản nướng mới bị bỏ).
+  - Test: `npm test` qua `gon.py` ĐẠT hết (Plaza 8, Reef 14, Blocks 16, Swim 21, Poker 151, Server 55 + 32). `audit-ui.js` chạy ở 360×640, 390×844, 412×915 cho Reef và sảnh Poker: chỉ còn cảnh báo cũ (`.rTop` lệch tâm do dòng XP, dải phòng cuộn ngang, `#ltabs` lệch 6px).
+- Chưa kiểm / dở:
+  - Cảnh bàn Poker lúc đang chia bài (thanh FOLD/CHECK/RAISE) chưa nhìn ở cỡ nhỏ. Audit trong bàn còn nhiều nút <44px (Tip dealer, tab chat/nhiệm vụ/AI Tool, nút Đóng các bảng, OK) thuộc lõi giao diện bàn, chưa sửa.
+  - Chưa test tay Vòng Quay May Mắn & Rương Kho Báu (`SỰ KIỆN`), cảm giác tốc độ SWIM (14→26 m/s), kéo tay REEF, BLOCKS không đóng hộp.
+  - Chưa chụp màn live lên canvas Stitch để phê bình.
+- Chờ Sếp: xem thử trên điện thoại thật; quyết định deploy (`cd server; npx wrangler deploy` chỉ khi Sếp bảo).
+- Việc tiếp theo: (1) test tay các mục trên, (2) sửa nút <44px trong bàn Poker, (3) deploy khi Sếp duyệt.
+- Lệnh: chạy thử `python -m http.server 8741 --bind 127.0.0.1` (hoặc `http://localhost:18743/`); kiểm `python D:\DUY.LUMA\LUMALab\KHO-TRI-THUC\cong-cu\gon.py -- npm test`; audit UI `eval(await (await fetch('/tools/audit-ui.js',{cache:'reload'})).text())`.
+- Đừng vấp: điện thoại dọc là chính; không sửa `poker/game/skin.js`; ví chung `lpSharedWallet`; không deploy khi chưa hỏi; sau khi sửa CSS phải xóa cache SW trong trình duyệt thử (`caches.keys()` + `getRegistrations()`) mới thấy bản mới; Poker giữ tông tím riêng.
+- Đọc thêm khi cần: `docs/THIET-KE.md`, `CLAUDE.md`.
+
+## Quyết định còn hiệu lực
+
+- 21/12: điện thoại dọc là nền tảng chính; Vàng Blocks/Swim trần 100/ngày; 1 Vàng = 5000 chip một chiều; Swim thay ô Đấu trường.
+- 21/12: Sảnh 3D là mặc định, chốt phòng `7.8m`, bỏ `#dock`, đủ 9 khu tương tác trực tiếp; mục Poker đổi thành **LUMA CARD**.
+
+<!-- LICH-SU -->
+
+### (cũ) Hiện tại (cập nhật 21/12/2026, bởi Antigravity)
 
 - Mục tiêu đang theo: làm **2 sự kiện hoạt động mỗi ngày** trong **SỰ KIỆN PLAZA** và khởi tạo hệ thống **`DESIGN.md`** đồng nhất toàn Plaza trên **Stitch Design**.
 - Vừa xong trong phiên này (tiếp nối `d53e4a9`):
@@ -22,12 +47,6 @@
   - Chưa push/deploy (tệp trung gian Blender vẫn để unstaged).
 - Đừng vấp: điện thoại dọc là chính; không push/deploy khi chưa hỏi Sếp; không sửa `poker/game/skin.js`; ví chung `lpSharedWallet`.
 
-## Quyết định còn hiệu lực
-
-- 21/12: điện thoại dọc là nền tảng chính; Vàng Blocks/Swim trần 100/ngày; 1 Vàng = 5000 chip một chiều; Swim thay ô Đấu trường.
-- 21/12: Sảnh 3D là mặc định, chốt phòng `7.8m`, bỏ `#dock`, đủ 9 khu tương tác trực tiếp; mục Poker đổi thành **LUMA CARD**.
-
-<!-- LICH-SU -->
 
 ### Trước đó (21/12/2026, Antigravity — `d53e4a9`)
 
