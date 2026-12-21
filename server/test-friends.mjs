@@ -26,6 +26,12 @@ ok((await call(A, { a: 'me', k: 'ngắn' })).err, 'khóa quá ngắn bị từ c
 ok((await call(A, { a: 'hello', k: kB, fresh: true })).taken, 'mã đã có người: báo trùng để máy chủ sinh mã khác');
 ok((await call('ZZZZZZZZ', { a: 'me', k: kA })).gone, 'mã chưa đăng ký: báo không có');
 
+{ // thống kê công khai: chỉ khóa hợp lệ, số nguyên không âm; bạn thấy qua view
+  const rS = await call(C, { a: 'hello', k: kC, name: 'Chi', lv: 1, s: { ph: 12.9, bb: -5, sb: 'x', zzz: 99, aa: 31 } });
+  ok(rS.code === C, 'hello kèm thống kê vẫn đăng ký được');
+  const pubC = boxOf(C).pubOf();
+  ok(pubC.s && pubC.s.ph === 12 && pubC.s.bb === 0 && pubC.s.aa === 31 && !('zzz' in pubC.s) && !('sb' in pubC.s), 'thống kê bị lọc: khóa lạ bỏ, số âm về 0, chữ bỏ', JSON.stringify(pubC.s));
+}
 ok((await call(A, { a: 'add', k: kA, to: A })).err === 'Đây là mã của bạn.', 'không tự kết bạn với mình');
 ok((await call(A, { a: 'add', k: kA, to: 'ZZZZZZZZ' })).err, 'kết bạn mã không tồn tại: báo lỗi');
 r = await call(A, { a: 'add', k: kA, to: B.toLowerCase() });

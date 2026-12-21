@@ -248,7 +248,15 @@
     const pct = Math.max(0, Math.min(100, Math.round(100 * (pts - a) / Math.max(1, b - a))));
     return { lv, pts, left: Math.max(1, b - pts), pct, pk };
   }
-  function myProf() { const p = plazaProgress(), art = heroArt(); return { name: heroName(), lv: p.lv, av: AVATARS.includes(art) ? art : 'p1' }; }
+  // thống kê công khai gửi kèm hồ sơ để bạn bè xem ở thẻ chi tiết (khớp STAT_KEYS ở server/src/friends.js)
+  function myStats() {
+    try {
+      const p = plazaProgress(), P = LQ && LQ.profile(localStorage, today()), c = P ? P.cur : {};
+      return { ph: c['poker.hand'] || 0, pw: c['poker.win'] || 0, pc: (p.pk && p.pk.chips) || 0, bb: c['blocks.best'] || 0, bl: c['blocks.lines'] || 0, sb: c['swim.best'] || 0, sp: c['swim.pearls'] || 0,
+        rl: c['reef.level'] || 0, rs: c['reef.sold'] || 0, ad: P ? P.ach.done : 0, aa: P ? P.ach.all : 0 };
+    } catch (e) { return {}; }
+  }
+  function myProf() { const p = plazaProgress(), art = heroArt(); return { name: heroName(), lv: p.lv, av: AVATARS.includes(art) ? art : 'p1', s: myStats() }; }
 
   async function frCall(a, body) {
     if (!frMe) { frMe = { k: genKey() }; ls.set(K_ME, JSON.stringify(frMe)); }
@@ -275,9 +283,12 @@
     }
     return run();
   }
+  let frSig = '', frView = ''; // frView: mã bạn đang xem thẻ chi tiết ('' = xem danh sách)
   async function frPoll(full) {
     if (document.hidden) return null;
     if (!frMe || !frMe.c) { const r = await frCall('hello', Object.assign({ room: null }, myProf())); if (!full || !r || r.err) return r; }
+    const sig = JSON.stringify(myProf()); // hồ sơ (tên, ảnh, cấp, thống kê) đổi thì báo lại máy chủ để bạn bè thấy
+    if (sig !== frSig) { frSig = sig; await frCall('hello', Object.assign({ room: null }, JSON.parse(sig))); }
     return frCall('me', { full: full ? 1 : 0, room: null });
   }
   function paintFriendsBadge() {
@@ -285,8 +296,37 @@
     const el = $('frN');
     if (el) { el.hidden = !n; el.textContent = n; }
   }
+  function paintFriendDetail(code) {
+    const L = $('frList'), f = ((frData && frData.friends) || []).find(x => x.code === code);
+    if (!f) { frView = ''; return paintFriendsList(); }
+    L.classList.add('det');
+    const s = f.s, n = k => C.fmt((s && s[k]) || 0), since = f.since ? new Date(f.since).toLocaleDateString('vi-VN') : '';
+    const live = f.room ? `Đang chơi Poker · ${esc(f.room.rn || 'bàn')}` : f.on ? 'Đang online' : 'Ngoại tuyến';
+    const g = (name, txt) => `<div class="pfG"><div class="pfGh"><b>${name}</b></div><small>${txt}</small></div>`;
+    L.innerHTML = `<div class="frDet">
+      <button class="frBack" data-a="back">‹ Danh sách bạn</button>
+      <div class="frBig"><div class="av" style="background-image:url(${esc(avatarUrl(f.av === 'photo' ? 'p1' : f.av))})"></div>
+        <b>${esc(f.name)}</b><small>Cấp Plaza ${f.lv | 0}</small><em class="${f.on || f.room ? 'frOn' : ''}">${live}</em></div>
+      <div class="frAct">${f.room ? `<button class="gold" data-a="go" data-r="${esc(f.room.code)}">Vào cùng</button>` : ''}<button data-a="rm">Hủy kết bạn</button></div>
+      <p class="frMeta">Mã bạn: <b>${esc(fmtCode(f.code))}</b>${since ? ' · Bạn từ ' + since : ''}</p>
+      ${s ? `<div class="pfGames">
+        ${g('LUMA CARD', `${n('ph')} ván · thắng ${n('pw')} pot · ${n('pc')} chip`)}
+        ${g('LUMA BLOCKS', `kỷ lục ${n('bb')} điểm · xóa ${n('bl')} dòng`)}
+        ${g('LUMA SWIM', `kỷ lục ${n('sb')} · ${n('sp')} ngọc trai`)}
+        ${g('LUMA REEF', `Cấp ${n('rl')} · bán ${n('rs')} cá`)}
+        ${g('Thành tựu', `${n('ad')}/${n('aa')} thành tựu`)}</div>` : '<p class="frEmpty">Chưa có thống kê chi tiết: bạn này cần mở Plaza bản mới nhất một lần.</p>'}</div>`;
+    L.querySelectorAll('button').forEach(b => b.onclick = async () => {
+      const a = b.dataset.a;
+      if (a === 'back') { frView = ''; paintFriendsList(); }
+      else if (a === 'go') launchPoker(b.dataset.r);
+      else if (a === 'rm') { if (!await LumaConfirm.ask({ kicker: 'BẠN BÈ', title: 'Hủy kết bạn với ' + f.name + '?', lines: ['Hai bên sẽ không còn thấy nhau trong danh sách.'], okText: 'HỦY KẾT BẠN' })) return; await frCall('remove', { who: code }); frView = ''; toast('Đã hủy kết bạn.'); }
+    });
+    L.scrollTop = 0;
+  }
   function paintFriendsList() {
     const L = $('frList'); if (!L) return;
+    if (frView && frData) return paintFriendDetail(frView);
+    L.classList.remove('det');
     $('frMyCode').textContent = frData ? fmtCode(frData.code) : '…';
     if (!frData) { L.innerHTML = '<p class="frEmpty">Chưa nối được máy chủ bạn bè. Kiểm tra mạng rồi thử lại nhé.</p>'; return; }
     const status = f => f.room ? `<em class="frOn">Đang chơi Poker · ${esc(f.room.rn || 'bàn')}</em>` : f.on ? '<em class="frOn">Đang online</em>' : '<em>Ngoại tuyến</em>';
@@ -309,6 +349,10 @@
       : '<p class="frEmpty">Chưa có bạn nào. Gửi mã 8 chữ của bạn cho bạn bè, hoặc nhập mã của họ ở trên (dùng chung cho cả LUMA POKER).</p>';
     if ((frData.reqOut || []).length) h += `<p class="frEmpty">Đang chờ ${frData.reqOut.length} người đồng ý.</p>`;
     L.innerHTML = h;
+    L.querySelectorAll('.frRow').forEach(r => r.onclick = e => { // chạm vào hàng (không phải nút) → thẻ chi tiết của bạn
+      if (e.target.closest('button') || !friends.some(f => f.code === r.dataset.c)) return;
+      frView = r.dataset.c; paintFriendDetail(frView);
+    });
     L.querySelectorAll('button').forEach(b => b.onclick = async () => {
       const c = b.closest('.frRow').dataset.c, a = b.dataset.a;
       if (a === 'go') {
@@ -692,7 +736,7 @@
     if (id === 'guideOvl') { paintGuide(); setQTab(qWant); qWant = 'quest'; }
     if (id === 'checkinOvl') { ls.set('lpCiSeen', today()); paint(); }
     if (id === 'checkinOvl') paintCheckin();
-    if (id === 'friendsOvl') { paintFriendsList(); frPoll(true); }
+    if (id === 'friendsOvl') { frView = ''; paintFriendsList(); frPoll(true); }
     if (id === 'settingsOvl') { paintPrefsUI(); if (!loggedIn()) renderGisBtn(); }
     if (id === 'profileOvl') paintProfileModal();
   }

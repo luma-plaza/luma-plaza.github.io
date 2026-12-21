@@ -464,3 +464,19 @@ html.embed #stage{background:transparent!important;box-shadow:none!important}
 #stage .evChest.picked{border-color:var(--gold-0);background:linear-gradient(180deg,rgba(var(--gold-4-rgb),.48),rgba(var(--gold-7-rgb),.78))!important;
   box-shadow:0 0 14px rgba(var(--gold-2-rgb),.55)!important}
 #stage .evChest.open{opacity:.58}
+/* Thẻ chi tiết bạn bè (chạm vào hàng bạn trong danh sách) */
+.frRow{cursor:pointer}
+.frDet{display:flex;flex-direction:column;gap:10px;padding:2px 0 6px}
+.frDet .frBack{align-self:flex-start;min-height:36px;padding:0 10px;font:700 12px/1 var(--font)}
+.frBig{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.frBig .av{width:88px;height:88px;border-radius:50%;background:url(../img/av-p1.webp) center/cover;box-shadow:0 0 0 2px var(--gold-1),0 0 0 5px rgba(var(--gold-3-rgb),.4),0 8px 18px rgba(0,0,0,.55);margin-bottom:6px}
+.frBig b{font:800 19px/1.2 var(--font);color:var(--gray-0);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frBig small{font:700 12px/1 var(--font);color:var(--gold-2)}
+.frBig em{font:600 12px/1.2 var(--font);font-style:normal;color:var(--gray-4)}
+.frBig em.frOn{color:var(--green-2)}
+.frMeta{margin:0;text-align:center;font:500 11.5px/1.4 var(--font);color:var(--gray-3)}
+.frMeta b{color:var(--gold-1);letter-spacing:.06em}
+.frDet .pfG{display:block}
+.frAct{display:flex;gap:8px;justify-content:center;margin-top:2px}
+.frAct button{min-height:44px;padding:0 18px;font:800 13px/1 var(--font)}
+.frList.det{max-height:min(560px,calc(var(--sh,800px) - 250px))}

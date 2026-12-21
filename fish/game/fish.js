@@ -654,7 +654,7 @@
       });
     }
     el.innerHTML = `<div class="fdSheet">
-      <div class="fdHero">${fishSprite(sp, f.variant)}</div>
+      <div class="fdHero v-${f.variant || 'normal'}">${fishSprite(sp, f.variant)}</div>
       <h3>${sp.name}</h3>
       <div class="fdSub">${vInfo.name}${badge ? ' · ' + badge : ''}</div>
       <div class="fdProg"><i style="width:${(info.pct * 100).toFixed(1)}%"></i></div>

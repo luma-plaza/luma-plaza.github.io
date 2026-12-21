@@ -17,7 +17,10 @@ const MAX_FRIENDS = 100, MAX_REQ = 50, MAX_INV = 10;
 export const newFriendCode = rnd => { let s = ''; for (let i = 0; i < 8; i++) s += ALPHA[Math.floor(rnd() * ALPHA.length)]; return s; };
 export const okCode = c => typeof c === 'string' && c.length === 8 && [...c].every(ch => ALPHA.includes(ch));
 const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
-const prof = o => ({ name: str(o.name, 18) || 'Người chơi', lv: Math.max(1, Math.min(999, o.lv | 0 || 1)), av: str(o.av, 24) });
+// thống kê công khai cho thẻ chi tiết bạn bè: chỉ số nguyên, đúng các khóa này (ph/pw ván và pot thắng Poker, pc chip, bb/bl Blocks, sb/sp Swim, rl/rs Reef, ad/aa thành tựu)
+export const STAT_KEYS = ['ph', 'pw', 'pc', 'bb', 'bl', 'sb', 'sp', 'rl', 'rs', 'ad', 'aa'];
+const statsOf = o => { if (!o || typeof o !== 'object') return null; const r = {}; for (const k of STAT_KEYS) { const v = Number(o[k]); if (Number.isFinite(v)) r[k] = Math.max(0, Math.min(1e12, Math.floor(v))); } return Object.keys(r).length ? r : null; };
+const prof = o => { const p = { name: str(o.name, 18) || 'Người chơi', lv: Math.max(1, Math.min(999, o.lv | 0 || 1)), av: str(o.av, 24) }; const s = statsOf(o.s); if (s) p.s = s; return p; };
 const roomOf = r => r && /^[A-Z0-9]{6}$/.test(r.code) ? { code: r.code, mode: r.mode === 'sng' ? 'sng' : 'cash', rn: str(r.rn, 24) } : null;
 
 async function sha(s) {
@@ -30,7 +33,7 @@ export class Box {
   constructor(kho, peer, now) { this.kho = kho; this.peer = peer; this.now = now || Date.now; }
   async load() { return this.s || (this.s = (await this.kho.get('s')) || null); }
   async save() { await this.kho.put('s', this.s); }
-  pubOf() { const s = this.s; const on = this.now() - (s.seen || 0) < ON_MS; return { name: s.name, lv: s.lv, av: s.av, on, room: on && s.room ? s.room : null }; }
+  pubOf() { const s = this.s; const on = this.now() - (s.seen || 0) < ON_MS; return { name: s.name, lv: s.lv, av: s.av, s: s.s || null, on, room: on && s.room ? s.room : null }; }
 
   // ----- máy khách gọi -----
   async pub(code, b) {
@@ -45,7 +48,7 @@ export class Box {
     const me = this.s; me.seen = this.now();
     if ('room' in b) me.room = roomOf(b.room);
     const a = b.a;
-    if (a === 'hello') Object.assign(me, prof(b));
+    if (a === 'hello') { delete me.s; Object.assign(me, prof(b)); }
     else if (a === 'add') { const r = await this.add(str(b.to, 8).toUpperCase()); if (r) { await this.save(); return r; } }
     else if (a === 'accept') { const r = await this.accept(str(b.from, 8)); if (r) { await this.save(); return r; } }
     else if (a === 'decline') { const f = str(b.from, 8); if (me.reqIn[f]) { delete me.reqIn[f]; await this.call(f, 'in_no'); } }
@@ -92,13 +95,13 @@ export class Box {
     codes.forEach((c, i) => {
       const r = rs[i];
       if (r && r.gone) { delete me.friends[c]; return; }
-      if (r && !r.err) Object.assign(me.friends[c], { name: r.name, lv: r.lv, av: r.av, on: r.on, room: r.room || null });
+      if (r && !r.err) Object.assign(me.friends[c], { name: r.name, lv: r.lv, av: r.av, s: r.s || null, on: r.on, room: r.room || null });
     });
   }
   view(full) {
     const me = this.s, t = this.now();
     me.inv = me.inv.filter(i => t - i.t < INV_MS && me.friends[i.from]);
-    const fr = Object.entries(me.friends).map(([code, f]) => Object.assign({ code, name: f.name, lv: f.lv, av: f.av }, full ? { on: !!f.on, room: f.room || null } : {}));
+    const fr = Object.entries(me.friends).map(([code, f]) => Object.assign({ code, name: f.name, lv: f.lv, av: f.av, s: f.s || null, since: f.t || 0 }, full ? { on: !!f.on, room: f.room || null } : {}));
     fr.sort((a, b) => (b.room ? 2 : b.on ? 1 : 0) - (a.room ? 2 : a.on ? 1 : 0) || a.name.localeCompare(b.name));
     return {
       code: me.code, name: me.name, friends: fr,
