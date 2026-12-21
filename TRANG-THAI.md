@@ -4,14 +4,14 @@
 
 ## Hiện tại (21/12/2026, Codex)
 
-- Mục tiêu master là xác nhận Google và bàn thật trên [Plaza](https://haiduy2405.github.io/luma-plaza/).
-- Đã thêm https://haiduy2405.github.io vào Authorized JavaScript origins của Web trong dự án luma-plaza, mở lại xác minh đủ 4 origin. Google báo cần 5 phút tới vài giờ.
-- Đã chạy trong server với wrangler dev --local --port 8787 và gon.py -- node test-online-dev.mjs đạt 15/15. Đã dừng Wrangler.
-- Đang mở bản mới [Reef](http://127.0.0.1:18743/fish/) cho Sếp xem bằng python -m http.server 18743 --bind 127.0.0.1. Bản công khai chưa có sprite và tỉ giá Poker mới.
-- Chờ Sếp thao tác nếu Google yêu cầu xác thực. Chưa xác nhận đăng nhập hay bàn production.
-- Tiếp theo kiểm tra Cài đặt → Google rồi thử bàn. Chỉ phát hành web và Worker khi Sếp yêu cầu.
-- Kiểm bằng npm test qua gon.py. Mã và 24 WebP còn ở working tree. Cổng 8741 có dịch vụ khác.
-- Đọc lịch sử ngay dưới để xem kiểm tra sprite và tỉ giá. Đầu phiên còn cảnh báo nhật ký sao lưu.
+- Mục tiêu trên master là hoàn thiện giao diện Reef, thống nhất hero và bỏ nút trùng trong Plaza.
+- Đã làm lại fish/index.html, fish/game/fish.css và fish.js, 24 sprite WebP, 2 cột desktop và 4 thẻ mobile. Hai hero trong plaza/plaza.js dùng chung phTitle, bỏ btnSetTop và CSS thừa. sw.js lpz-v21.
+- gon.py -- npm.cmd test đạt mã 0. Kiểm trình duyệt 390×844, 320×640 và 1050×750. Cài đặt dưới mở được, ví không còn bánh răng. Bản mới [Plaza](http://127.0.0.1:18743/index.html) và [Reef](http://127.0.0.1:18743/fish/).
+- Google đã đăng nhập và đồng bộ VAULT thành công trên trang thật sau khi thêm origin. Thử Node qua gon.py với POST /room và WebSocket của Worker thật đạt 2/2 khách khác ghế, đã rời, chưa chơi ván thật. Wrangler cục bộ đạt 15/15.
+- Chưa commit mã, ảnh, chưa push hay deploy. Tỉ giá và giao diện mới chỉ có ở máy. Chờ Sếp duyệt phát hành.
+- Tiếp theo khi được phép phát hành đồng bộ Worker và web rồi kiểm cache, ví và Reef trên [trang thật](https://haiduy2405.github.io/luma-plaza/).
+- Chạy python -m http.server 18743 --bind 127.0.0.1 nếu máy chủ đã tắt. Python dùng C:\LUMALab\AI\ComfyUI_windows_portable\python_embeded\python.exe.
+- Tránh nút và thông tin trùng. Đọc lịch sử gần nhất khi cần. Còn cảnh báo nhật ký sao lưu SSD.
 
 ## Quyết định còn hiệu lực
 
@@ -21,6 +21,19 @@
 - 21/12 (Sếp): Trần thu nhập offline tạm trên máy chủ `VAULT` là **100M chip / ngày** và **1.000 vàng / ngày**.
 
 <!-- LICH-SU -->
+
+### Trước đó (21/12/2026, Codex)
+
+- Mục tiêu master là xác nhận Google và bàn thật trên [Plaza](https://haiduy2405.github.io/luma-plaza/).
+- Đã thêm https://haiduy2405.github.io vào Authorized JavaScript origins của Web trong dự án luma-plaza, mở lại xác minh đủ 4 origin. Google báo cần 5 phút tới vài giờ.
+- Đã chạy trong server với wrangler dev --local --port 8787 và gon.py -- node test-online-dev.mjs đạt 15/15. Đã dừng Wrangler.
+- Đang mở bản mới [Reef](http://127.0.0.1:18743/fish/) cho Sếp xem bằng python -m http.server 18743 --bind 127.0.0.1. Bản công khai chưa có sprite và tỉ giá Poker mới.
+- Chờ Sếp thao tác nếu Google yêu cầu xác thực. Chưa xác nhận đăng nhập hay bàn production.
+- Tiếp theo kiểm tra Cài đặt → Google rồi thử bàn. Chỉ phát hành web và Worker khi Sếp yêu cầu.
+- Kiểm bằng npm test qua gon.py. Mã và 24 WebP còn ở working tree. Cổng 8741 có dịch vụ khác.
+- Đọc lịch sử ngay dưới để xem kiểm tra sprite và tỉ giá. Đầu phiên còn cảnh báo nhật ký sao lưu.
+
+
 
 ### Trước đó (21/12/2026, Codex)
 
