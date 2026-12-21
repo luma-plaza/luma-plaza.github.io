@@ -2,7 +2,27 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 21/12/2026, bởi Antigravity)
+## Hiện tại (21/12/2026, Codex)
+
+- Mục tiêu trên master là đồng bộ đổi Vàng một chiều giữa Plaza, Poker và VAULT.
+- Đã sửa poker/core/economy.js theo core/plaza.js, giữ thưởng gói lớn (1/5/20 Vàng nhận 5.000/28.000/125.000 Chip), bỏ x50. server/src/wallet.js dùng ECO.EXCHANGE. Tăng cache hai sw.js.
+- Đã chạy gon.py -- npm.cmd test, mã 0. Plaza 8/8, Reef 7/7, Poker 151/151, server đạt. selftest.js kiểm hai bảng giống nhau, server/test-vault.mjs kiểm x5.
+- Mã còn ở working tree, chưa push hay deploy Worker. Reef v2 vẫn dùng SVG. Chưa thử Google và bàn thật.
+- Chờ Sếp chọn có làm 24 sprite và xác nhận đã thêm https://haiduy2405.github.io ở [Google Cloud](https://console.cloud.google.com/apis/credentials).
+- Tiếp theo khi được phép, triển khai Worker cùng bản web rồi kiểm đăng nhập và bàn trên https://haiduy2405.github.io/luma-plaza/.
+- Kiểm lại bằng npm test. Python trên máy dùng C:\LUMALab\AI\ComfyUI_windows_portable\python_embeded\python.exe để chạy gon.py và dau-phien.py.
+- Lưu ý bản Worker cũ có thể trả sai gói. Đầu phiên báo thiếu nhật ký sao lưu SSD. Đọc docs/THIET-KE.md và lịch sử Reef v2 khi cần.
+
+## Quyết định còn hiệu lực
+
+- 21/12 (Sếp): Gộp toàn bộ siêu game **LUMA Plaza** (sảnh Plaza + `poker/` + `server/` + các game con sau) vào **1 repo duy nhất** `games\LUMA-PLAZA`.
+- 21/12 (Sếp): Chuyển mọi phần trùng (điểm danh, đăng nhập Google, xóa dữ liệu máy chủ) ra tập trung tại LUMA Plaza, tránh 2 nơi trùng nội dung.
+- 21/12 (Sếp): Chỉ có một **SẢNH GAME** duy nhất cho mọi game con; nút vào Poker ghi **VÀO CHƠI**; game nào (kể cả Poker) cũng có cách kiếm Vàng chỉ cần chơi.
+- 21/12 (Sếp): Trần thu nhập offline tạm trên máy chủ `VAULT` là **100M chip / ngày** và **1.000 vàng / ngày**.
+
+<!-- LICH-SU -->
+
+### Trước đó (cập nhật 21/12/2026, bởi Antigravity)
 
 - **Mục tiêu**: **1 repo duy nhất** cho toàn bộ siêu game **LUMA Plaza** (`games\LUMA-PLAZA`) gồm sảnh Plaza (`/`), game con #1 **LUMA POKER** (`poker/`), game con #2 **LUMA Reef** (`fish/`) và **1 máy chủ Cloudflare Worker** (`server/`).
 - **Vừa xong, đã commit & push lên GitHub Pages**:
@@ -29,12 +49,3 @@
 - **Lệnh & Đừng vấp**:
   - Kiểm toàn bộ: `npm test`. Xem trên trình duyệt: `python -m http.server 8752 --bind 127.0.0.1` trong `D:\DUY.LUMA\LUMALab\games\LUMA-PLAZA`. Deploy máy chủ: `cd server; npx wrangler deploy`.
   - Nhớ tăng `BAN` trong `sw.js` (`lpz-v17`) / `poker/sw.js` khi sửa mã; không sửa đè `poker/game/skin.js`; ảnh trong `plaza/plaza.css` dùng đường dẫn `../img/...`; cấm đổi Chip ngược về Vàng.
-
-## Quyết định còn hiệu lực
-
-- 21/12 (Sếp): Gộp toàn bộ siêu game **LUMA Plaza** (sảnh Plaza + `poker/` + `server/` + các game con sau) vào **1 repo duy nhất** `games\LUMA-PLAZA`.
-- 21/12 (Sếp): Chuyển mọi phần trùng (điểm danh, đăng nhập Google, xóa dữ liệu máy chủ) ra tập trung tại LUMA Plaza, tránh 2 nơi trùng nội dung.
-- 21/12 (Sếp): Chỉ có một **SẢNH GAME** duy nhất cho mọi game con; nút vào Poker ghi **VÀO CHƠI**; game nào (kể cả Poker) cũng có cách kiếm Vàng chỉ cần chơi.
-- 21/12 (Sếp): Trần thu nhập offline tạm trên máy chủ `VAULT` là **100M chip / ngày** và **1.000 vàng / ngày**.
-
-<!-- LICH-SU -->
