@@ -119,14 +119,45 @@
     return t.allows.indexOf(sp.id) >= 0;
   }
 
+  var DECOR = [
+    {id:'shell', name:'Trai ngọc', cost:2, effect:'Nhả bong bóng'},
+    {id:'coral', name:'San hô lửa', cost:3, effect:'Đung đưa theo dòng'},
+    {id:'bridge', name:'Cầu rêu', cost:4, effect:'Gọi cá về cầu'},
+    {id:'lamp', name:'Đèn đá', cost:5, effect:'Bật, tắt ánh đèn'},
+    {id:'chest', name:'Rương cổ', cost:7, effect:'Tung ánh vàng'},
+    {id:'crystal', name:'Pha lê', cost:9, effect:'Đổi màu tinh thể'}
+  ];
+
+  function buyDecor(st, id, gold) {
+    var item = DECOR.find(d => d.id === id);
+    if (!item || st.decor.includes(id) || !Number.isFinite(gold) || gold < item.cost) return {ok:false};
+    st.decor.push(id);
+    return {ok:true, goldAfter:gold-item.cost};
+  }
+
+  function placeDecor(st, id, value) {
+    if (!st.decor.includes(id)) return false;
+    var layout = st.tanks[st.activeTank].layout;
+    if (!value) { delete layout[id]; return true; }
+    if (![value.x, value.y, value.size].every(Number.isFinite)) return false;
+    var size = Math.max(12, Math.min(34, value.size));
+    layout[id] = {
+      size, x:Math.max(size/2, Math.min(100-size/2, value.x)),
+      y:Math.max(45, Math.min(100, value.y)), flip:!!value.flip, front:!!value.front,
+      mode:[1,2,3].includes(value.mode) ? value.mode : 0
+    };
+    return true;
+  }
+
   function freshState() {
     return {
       v: 2,
       activeTank: 'freshwater',
+      decor: [],
       tanks: {
-        freshwater: { owned: true, slots: MIN_SLOTS },
-        tropical:   { owned: false, slots: MIN_SLOTS },
-        royal:      { owned: false, slots: MIN_SLOTS }
+        freshwater: { pellets: [], layout: {}, owned: true, slots: MIN_SLOTS },
+        tropical:   { pellets: [], layout: {}, owned: false, slots: MIN_SLOTS },
+        royal:      { pellets: [], layout: {}, owned: false, slots: MIN_SLOTS }
       },
       food: { algae: 0, worm: 0, meat: 0 },
       xp: 0,
@@ -147,9 +178,18 @@
     var base = freshState();
     var st = Object.assign(base, raw || {});
     st.v = 2;
+    st.decor = DECOR.filter(d => Array.isArray(st.decor) && st.decor.includes(d.id)).map(d => d.id);
     if (!st.tanks || typeof st.tanks !== 'object') st.tanks = base.tanks;
     TANKS.forEach(function (t) {
       if (!st.tanks[t.id]) st.tanks[t.id] = { owned: t.id === 'freshwater', slots: MIN_SLOTS };
+      var drops = st.tanks[t.id].pellets;
+      st.tanks[t.id].pellets = Array.isArray(drops) ? drops.filter(p =>
+        p && foodById(p.food) && Number.isFinite(p.x) && p.x >= 0 && p.x <= 1 && Number.isFinite(p.time)) : [];
+      var layout = st.tanks[t.id].layout || {};
+      st.tanks[t.id].layout = {};
+      st.decor.forEach(id => {
+        if (layout[id]) placeDecor({decor:st.decor, tanks:st.tanks, activeTank:t.id}, id, layout[id]);
+      });
       if (typeof st.tanks[t.id].slots !== 'number') st.tanks[t.id].slots = MIN_SLOTS;
     });
     if (!st.activeTank || !st.tanks[st.activeTank] || !st.tanks[st.activeTank].owned) st.activeTank = 'freshwater';
@@ -266,7 +306,8 @@
 
       // Cơ chế cá săn mồi ăn cá mồi nhỏ cùng bể khi đói
       var stg = fishStage(f);
-      if (sp.predator && stg.hungry) {
+      // Ưu tiên thức ăn đã thả trong cùng bể trước khi săn mồi.
+      if (sp.predator && stg.hungry && !st.tanks[f.tankId || 'freshwater'].pellets.some(p => p.food === sp.food)) {
         var preyIdx = -1;
         for (var j = 0; j < st.fish.length; j++) {
           var pf = st.fish[j];
@@ -306,7 +347,7 @@
     if (!t) return { ok: false, err: 'Không thấy loại bể này.' };
     if (st.tanks[tankId] && st.tanks[tankId].owned) return { ok: false, err: 'Bạn đã sở hữu ' + t.name + '.' };
     if ((gold || 0) < t.cost) return { ok: false, err: 'Chưa đủ Vàng (cần ' + t.cost + ' Vàng).' };
-    st.tanks[tankId] = { owned: true, slots: t.minSlots };
+    st.tanks[tankId] = { owned: true, slots: t.minSlots, layout: {}, pellets: [] };
     st.activeTank = tankId;
     return { ok: true, tank: t, cost: t.cost, goldAfter: gold - t.cost };
   }
@@ -353,7 +394,27 @@
   }
 
   // Cho ăn có tính phí theo đúng loại thức ăn của từng loài cá trong bể
-  function feedTank(st, tankId, now, rng) {
+  function dropFood(st, food, x, time) {
+    var tank = st.tanks[st.activeTank];
+    if (!tank.owned || !foodById(food) || !(st.food[food] >= 1) ||
+        !Number.isFinite(x) || x < 0 || x > 1 || !Number.isFinite(time)) return false;
+    tank.pellets.push({ food, x, time });
+    st.food[food]--;
+    return true;
+  }
+
+  function eatPellet(st, id, pellet, now) {
+    var tank = st.tanks[st.activeTank];
+    var index = tank.pellets.indexOf(pellet);
+    var f = fishInTank(st, st.activeTank).find(f => f.id === id);
+    if (index < 0 || !f || !fishStage(f).hungry || byId(f.speciesId).food !== pellet.food) return false;
+    tank.pellets.splice(index, 1);
+    f.feedCount = (f.feedCount || 0) + 1;
+    f.lastTickAt = now;
+    return true;
+  }
+
+  function feedTank(st, tankId, now, rng, target) {
     var targetTank = tankId || st.activeTank || 'freshwater';
     tick(st, now, rng);
     var t = typeof now === 'number' ? now : Date.now();
@@ -369,6 +430,7 @@
       var sp = byId(f.speciesId);
       if (!sp) continue;
       var foodId = sp.food;
+      if (target && (target.id !== f.id || target.food !== foodId)) continue;
       if ((st.food[foodId] || 0) > 0) {
         st.food[foodId]--;
         used[foodId] = (used[foodId] || 0) + 1;
@@ -512,6 +574,7 @@
     xpForNextLevel: xpForNextLevel,
     unlockedSpecies: unlockedSpecies,
     canPlaceInTank: canPlaceInTank,
+    DECOR, buyDecor, placeDecor,
     freshState: freshState,
     normalizeState: normalizeState,
     fishInTank: fishInTank,
@@ -521,6 +584,7 @@
     buyTank: buyTank,
     buyFood: buyFood,
     buyFish: buyFish,
+    dropFood, eatPellet,
     feedTank: feedTank,
     sellPrice: sellPrice,
     sellFish: sellFish,

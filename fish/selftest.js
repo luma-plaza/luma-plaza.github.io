@@ -145,4 +145,95 @@ test('Đơn hàng mỗi ngày cố định theo ngày & thưởng +5 Vàng khi x
   assert(totalBonus >= 5);
 });
 
+test('đủ ảnh WebP cho mọi loài và biến thể trong cache ngoại tuyến', () => {
+  const fs = require('fs');
+  const sw = fs.readFileSync(__dirname + '/../sw.js', 'utf8');
+  for (const sp of A.SPECIES) for (const v of Object.keys(A.VARIANTS)) {
+    const file = 'sprites/' + sp.id + '-' + v + '.webp';
+    assert(sw.includes("'fish/" + file + "'"), file);
+    assert.strictEqual(fs.readFileSync(__dirname + '/' + file).toString('ascii', 8, 12), 'WEBP');
+  }
+});
+
+test('Đồ trang trí chỉ mua một lần, bố cục từng bể lưu riêng và cất được', () => {
+  const st = A.normalizeState({tanks:{freshwater:{owned:true,slots:4}}});
+  const d = {x:23,y:88,size:20,flip:true,front:true,mode:1};
+  assert(!A.placeDecor(st,'shell',d));
+  assert(!A.buyDecor(st,'shell',1).ok);
+  for (const item of A.DECOR) {
+    assert.strictEqual(A.buyDecor(st,item.id,20).goldAfter,20-item.cost);
+    assert(!A.buyDecor(st,item.id,20).ok);
+    assert(A.placeDecor(st,item.id,d));
+    assert(require('fs').existsSync(__dirname+'/decor/'+item.id+'.webp'));
+  }
+  assert(A.buyTank(st,'tropical',100).ok);
+  assert.deepStrictEqual(st.tanks.tropical.layout,{});
+  assert(A.placeDecor(st,'shell',{...d,x:77}));
+  const saved = A.normalizeState(JSON.parse(JSON.stringify(st)));
+  assert.strictEqual(saved.tanks.tropical.layout.shell.x,77);
+  assert(A.placeDecor(saved,'shell',null));
+  assert(!saved.tanks.tropical.layout.shell);
+  assert.deepStrictEqual(saved.tanks.freshwater.layout.shell,d);
+  assert(saved.decor.includes('shell'));
+});
+
+test('Mỗi lần thả chỉ trừ một phần đúng loại cho đúng cá đói', () => {
+  const st = A.freshState();
+  for (let i=0;i<2;i++) A.buyFish(st,'guppy',10,1000,'freshwater');
+  st.food.algae = 3;
+  st.food.worm = 2;
+  const give = (food,tank='freshwater') => A.feedTank(st,tank,121000,()=>.5,{id:st.fish[1].id,food}).fed;
+  assert.strictEqual(give('worm'),0);
+  assert.strictEqual(give('algae','tropical'),0);
+  assert.strictEqual(give('algae'),1);
+  assert.strictEqual(give('algae'),0);
+  assert.strictEqual(st.food.algae,2);
+  assert.strictEqual(st.food.worm,2);
+  assert(A.fishStage(st.fish[0]).hungry);
+});
+
+test('Mồi chờ dưới đáy qua tải lại, đổi bể và chỉ trừ kho lúc thả', () => {
+  const st = A.normalizeState({tanks:{freshwater:{owned:true,slots:4}}});
+  A.buyFish(st,'guppy',10,1000,'freshwater');
+  st.food.algae = 2;
+  st.food.worm = 1;
+  assert(!A.dropFood(st,'algae',1.5,1100));
+  assert(A.dropFood(st,'algae',.2,1100));
+  assert(A.dropFood(st,'algae',.8,1200));
+  assert(!A.dropFood(st,'algae',.5,1300));
+  assert(A.dropFood(st,'worm',.6,1400));
+  const saved = A.normalizeState(JSON.parse(JSON.stringify(st)));
+  const id = saved.fish[0].id, food = saved.tanks.freshwater.pellets;
+  assert.strictEqual(food.length,3);
+  assert(!A.eatPellet(saved,id,food[0],2000));
+  A.tick(saved,121000);
+  A.buyTank(saved,'tropical',100);
+  assert(!A.eatPellet(saved,id,food[0],121001));
+  assert.deepStrictEqual(saved.tanks.tropical.pellets,[]);
+  saved.activeTank='freshwater';
+  assert(!A.eatPellet(saved,id,food[2],121002));
+  assert(A.eatPellet(saved,id,food[0],121003));
+  assert.strictEqual(saved.food.algae,0);
+  assert.strictEqual(food.length,2);
+  assert(!A.eatPellet(saved,id,food[0],121004));
+  assert.strictEqual(food[0].x,.8);
+});
+
+test('Đàn tám cá bơi trong bể, theo cầu và bắt mồi sát hai mép', () => {
+  const school = require('./core/shoal')(()=>.26);
+  school.sync([1,2,3,4,5,6,7,8]);
+  for (const x of [.012,.988]) {
+    school.call(.5,.8);
+    let caught = false;
+    for (let i=0;i<480;i++) {
+      const meal = {x,y:Math.min(.84,i/60*.24),id:1};
+      const list = school.step(1/60,360,250,90,true,meal);
+      assert(list.every(p=>p.x>=.125 && p.x<=.875 && p.y>0 && p.y<1));
+      const p = list[0];
+      if (Math.hypot((p.x-x)*360,(p.y-meal.y)*250) < 90*.515) caught = true;
+    }
+    assert(caught);
+  }
+});
+
 console.log(`ĐẠT: ${passed} đạt, 0 lỗi`);

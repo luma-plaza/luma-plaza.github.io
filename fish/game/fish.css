@@ -1,273 +1,210 @@
-/* LUMA REEF (Hồ Cá VIP v2) — phong cách Sapphire Plaza 16+, bể kính viền vàng dát */
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body {
-  margin: 0; height: 100%; overflow: hidden;
-  background: radial-gradient(circle at 50% 0%, #10264a 0%, #050b18 100%);
-  color: #f4efe3; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-}
-#stage {
-  position: fixed; left: 50%; top: 50%;
-  width: 450px; height: 900px;
-  transform: translate(-50%, -50%) scale(var(--k, 1));
-  transform-origin: center;
-}
-.reef {
-  width: 100%; height: 100%; display: flex; flex-direction: column;
-  background: linear-gradient(180deg, #0b1b38 0%, #071226 55%, #050c1b 100%);
-  border: 1px solid rgba(232, 197, 116, .28);
-  box-shadow: 0 24px 70px rgba(0, 0, 0, .7);
-  overflow: hidden;
-}
+/* LUMA Reef — bể kính, bảng chăm sóc và bộ sưu tập */
+*{box-sizing:border-box}
+body{--mint:#7aefda;--amber:#ffdc90;--line:#a1dfed26;--dim:#a0bdca;
+  background:radial-gradient(ellipse at 25% 0,#103e52,transparent 70%),#03121e;
+  color:#ecfbff;font:14px/1.45 "Be Vietnam Pro",sans-serif}
+body{display:grid;place-items:center;position:relative;background:#021224 url(../../img/reef-hall-wide.webp) center/cover no-repeat}
+#stage{position:absolute;width:450px;height:900px;transform:scale(var(--scale,1));transform-origin:center;background:linear-gradient(#03132745,#0215310d 40%,#02112859),url(../../img/reef-hall-portrait.webp) center/cover;box-shadow:0 0 65px #000c;overflow:hidden}
+.reef{height:100%;display:grid}
+.rTop,.rXpRow,.rGold,.careTitle,.sectionTitle,.card,.rActions,.rTabs,.foodBar,.tankBar,.bookDots{display:flex;align-items:center;gap:10px}
+.rTop{grid-area:top;border-bottom:1px solid var(--line);padding-bottom:14px;gap:20px}
+.rTitle{display:flex;gap:14px;align-items:center}
+.rTitle b{font:800 27px/1.1 var(--display);letter-spacing:2px;color:#fff0c8;text-shadow:0 2px #8b582e}
+.rTitle small,.rBack{color:var(--mint);text-decoration:none;font-weight:600}
+.rBack{padding:10px 0}
+.rGold{margin-left:auto;order:2;color:var(--amber);background:#091922;border:1px solid #cc9f586b;padding:7px 14px;border-radius:30px;font-weight:700}
+.goldDot{width:22px;height:22px;background:url(../../img/gold.webp) center/contain no-repeat}
+.rXpRow{font-size:11px;color:var(--dim)}
+.rXpBar,.prog{height:5px;border-radius:20px;background:#001520;overflow:hidden}
+.rXpBar{width:110px}
+.rXpBar i,.prog i{display:block;height:100%;background:linear-gradient(90deg,#199fa6,var(--mint));border-radius:inherit}
+button{padding:8px;font-size:13px;font-weight:600;box-shadow:none;border:1px solid var(--line);background:#103040;color:inherit}
+button:disabled{opacity:.65;cursor:default}
+button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offset:-2px}
+button:enabled:hover{filter:brightness(1.16)}
+.habitat{grid-area:sea;display:flex;flex-direction:column;gap:14px;min-height:0}
+.tankBar,.rTabs{gap:5px;background:#041823b8;border:1px solid var(--line);border-radius:17px;padding:4px}
+.tkBtn,.rTabs button{flex:1;min-width:0;display:grid;justify-items:center;gap:2px;background:none;border-color:transparent;color:var(--dim);padding:6px 2px;border-radius:12px}
+.tkBtn small{font-size:11px;font-weight:400}
+.tkBtn.locked small{color:var(--amber)}
+.tkBtn.on,.rTabs .on{color:var(--mint);background:linear-gradient(#1a4f59,#103441);border-color:#57e4d044;box-shadow:inset 0 1px #befdf52b}
+.tankWrap{isolation:isolate;position:relative;overflow:hidden;flex:1;border-radius:26px;border:1px solid #ecc77d99;background:#062237;box-shadow:0 10px 30px #0004}
+.tankBg,.tankGlass,.tankBubbles,.tankCanvas{position:absolute;inset:0;pointer-events:none}
+.tankBg{background:url(../../img/reef-depth.webp) center/cover}
+.tankGlass{border-radius:inherit;box-shadow:inset 0 2px 4px #fff5,inset 0 0 38px #001522aa}
+.tankBubbles i{position:absolute;bottom:-16px;left:12%;border:1px solid #acffff70;border-radius:50%;width:9px;height:9px;box-shadow:inset 1px 2px #fff6;animation:rise 9s linear infinite}
+.tankBubbles i:nth-child(2n){left:70%;animation-delay:-4s}
+.tankBubbles i:nth-child(3n){left:24%;animation-delay:-6s}
+.tankBubbles i:nth-child(4n){left:85%;animation-delay:-2s}
+.tankBubbles i:nth-child(n+5){width:5px;height:5px;animation-duration:6s}
+@keyframes rise{to{transform:translate(24px,-900px);opacity:0}}
+.tankCanvas{inset:0;container-type:size}
+.tankEmpty{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;text-align:center;font-size:13px;gap:6px;text-shadow:0 2px 4px #000;background:radial-gradient(ellipse,#001729bb,transparent 70%)}
+.tankEmpty b{font-size:19px;color:#fff2cc}
+.swimFish{position:absolute;pointer-events:auto;cursor:pointer;display:grid;justify-items:center;will-change:transform;left:0;top:0}
+.swimFish img{width:var(--fish-size);filter:drop-shadow(0 6px 5px #00122788)}
+.swimFish.v-gold img{filter:drop-shadow(0 0 8px #ffc12c)}
+.swimFish.v-rainbow img{filter:drop-shadow(0 0 8px #fb76d6)}
+@keyframes swim{from{translate:-4cqw 0}50%{translate:3cqw 2cqh}to{translate:7cqw -2cqh}}
+.fTag{position:absolute;top:83%;white-space:nowrap;font-size:10px;background:#001823b8;border-radius:20px;padding:2px 9px}
+.isHungry .fTag{background:#952e2a;color:#fff1da}
+.isMature .fTag{background:var(--amber);color:#432400}
+.careTitle,.sectionTitle{justify-content:space-between}
+.careTitle span,.sectionTitle small{font-size:12px;color:var(--mint)}
+.foodBar{margin:9px 0 13px}
+.fdChip{flex:1;text-align:center;padding:9px;background:#0d2838;border:1px solid var(--line);border-radius:15px;font-size:12px}
+.fdChip b{color:var(--mint)}
 
-/* Header */
-.rTop {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 10px 14px 6px; gap: 8px;
-}
-.rBack {
-  text-decoration: none; color: #f6dca0; font-weight: 700; font-size: 12.5px;
-  padding: 6px 11px; border-radius: 10px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .03));
-  border: 1px solid rgba(232, 197, 116, .4);
-}
-.rTitle { text-align: center; flex: 1; }
-.rTitle b {
-  display: block; font-size: 17px; letter-spacing: 1px; color: #ffe8ad;
-  text-shadow: 0 2px 8px rgba(250, 204, 21, .28);
-}
-.rTitle small { font-size: 11px; color: #9db6e0; }
-.rGold {
-  display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 14px;
-  padding: 5px 11px; border-radius: 999px; color: #fff1c2;
-  background: linear-gradient(180deg, rgba(232, 197, 116, .26), rgba(145, 102, 24, .28));
-  border: 1px solid rgba(244, 208, 126, .58);
-  box-shadow: inset 0 1px 0 rgba(255, 248, 220, .3);
-}
-.goldDot {
-  width: 11px; height: 11px; border-radius: 50%; display: inline-block;
-  background: radial-gradient(circle at 35% 30%, #fff8dc, #eab308 65%, #92400e);
-  box-shadow: 0 0 8px rgba(250, 204, 21, .75);
-}
 
-.rXpRow {
-  display: flex; align-items: center; gap: 8px; padding: 0 14px 6px;
-  font-size: 10.5px; color: #9db6e0;
-}
-.rXpBar {
-  flex: 1; height: 5px; border-radius: 999px; overflow: hidden;
-  background: rgba(255, 255, 255, .09);
-}
-.rXpBar i {
-  display: block; height: 100%; border-radius: 999px;
-  background: linear-gradient(90deg, #38bdf8, #facc15);
-  transition: width .25s ease;
-}
 
-/* Thanh chọn bể */
-.tankBar {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-  padding: 0 14px 7px;
-}
-.tkBtn {
-  border: 1px solid rgba(235, 198, 112, .24); border-radius: 10px;
-  padding: 6px 4px; background: rgba(255, 255, 255, .04);
-  color: #a9c0e2; font-size: 11.5px; font-weight: 700; cursor: pointer;
-  display: flex; flex-direction: column; align-items: center; gap: 1px;
-  transition: all .18s ease;
-}
-.tkBtn small { font-size: 9.5px; font-weight: 600; color: #f6d57a; }
-.tkBtn.on {
-  background: linear-gradient(180deg, rgba(235, 198, 112, .24), rgba(161, 114, 26, .22));
-  border-color: rgba(244, 208, 126, .72); color: #fff3c9;
-  box-shadow: 0 2px 10px rgba(234, 179, 8, .22);
-}
-.tkBtn.locked { opacity: .82; border-style: dashed; }
+.fdBuy{width:100%;margin-top:6px;padding:4px;min-height:36px;color:var(--amber);border-radius:10px}
+.btnGold,.miniBtn:not(:disabled){background:linear-gradient(#fff0aa,#eeb454 77%,#c8822e);border-color:#ffdf84;color:#382007;box-shadow:inset 0 1px #fff9,0 3px #78411c;font-weight:700}
+.rActions button{flex:1;min-height:46px}
+.rActions .btnGold{flex:1.6}
+.rTabs{grid-area:nav;position:relative}
+.rTabs button{position:relative;font-size:12px}
+.rTabs svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.dot{position:absolute;right:20%;top:6px;background:#ff8666;width:8px;height:8px;border-radius:50%}
+.desk{grid-area:desk;display:flex;flex-direction:column;min-height:0;overflow:hidden;background:#071f2ee0;border:1px solid var(--line);border-radius:21px}
+.sectionTitle{padding:16px;border-bottom:1px solid var(--line)}
+.sectionTitle h2{font-size:18px;margin:0}
+.rPanel{overflow:auto;scrollbar-width:thin;scrollbar-color:#326070 transparent;overscroll-behavior:contain;padding:0 14px 14px}
+.card{padding:16px 0;border-bottom:1px solid var(--line)}
+.cardMain{flex:1;min-width:0}
+.cardMain b{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cardMain small{display:block;color:var(--dim);font-size:12px;margin-top:6px}
+.cardMain img{width:56px}
+.tagPred,.tagPrey,.tagTank{font-size:10px;font-weight:600;padding:3px 6px;border-radius:7px;color:#92e6da;background:#15414a}
+.tagPred{background:#502933;color:#ffbc9c}
+.tagTank{color:#afc8f5;background:#173455}
+.prog{margin-top:10px}
+.miniBtn{min-width:74px;font-size:12px;min-height:40px}
+.summary{color:var(--amber)}
+.bookDots{margin-top:10px;gap:4px}
+.bDot{flex:1;text-align:center;font-size:10px;border-radius:10px;background:#041725;padding:5px 0;color:var(--dim)}
+.bDot img{display:block;width:100%;max-width:78px;margin:auto}
+.bDot:not(.on) img{filter:saturate(.52);opacity:.7}
+.bDot.on{background:#15444a;color:var(--mint);box-shadow:inset 0 0 0 1px #77f9d044}
+.rToast{position:fixed;bottom:15%;left:50%;transform:translateX(-50%);background:#031623f5;border:1px solid #daa969;padding:12px 20px;border-radius:18px;color:#ffe5ae;text-align:center;width:max-content;max-width:410px;z-index:10;pointer-events:none}
+  .reef{grid-template-columns:100%;grid-template-areas:"top" "sea" "desk" "nav";grid-template-rows:auto auto minmax(0,1fr) auto;gap:9px;padding:9px 12px}
+  .rTop{gap:4px 12px;padding:0;border:0;display:grid;grid-template-columns:1fr auto 1fr}
+  .rTitle{gap:6px}.rTitle b{font-size:20px;letter-spacing:1px}.rTitle small{font-size:10px}
+  .rGold{order:0;padding:5px 9px;gap:4px}.goldDot{width:17px;height:17px}
+  .rXpRow{grid-column:1/-1;font-size:10px}.rXpBar{flex:1;height:4px}
+  .habitat{gap:8px}.tankWrap{flex:none;height:302px;border-radius:18px}
+  .reef:not([data-view=tank]):not(.editing) .tankWrap,.reef:not([data-view=tank]) .care{display:none}
+  .foodBar{gap:5px;margin:5px 0 8px}.fdChip{padding:5px;font-size:11px}.fdBuy{min-height:32px;margin-top:4px;font-size:12px}
+  .sectionTitle{padding:9px 12px}.sectionTitle h2{font-size:15px}
+  .card{padding:10px 0;gap:6px}.rPanel{padding:0 10px 10px}.cardMain b{font-size:13px}
+  .rTabs button{font-size:11px}.careTitle{font-size:12px}
+  .tkBtn{font-size:12px;padding:4px 0}
 
-/* Bể cá kính viền vàng với nền thủy cung thật */
-.tankWrap {
-  position: relative; margin: 0 14px; height: 242px; border-radius: 18px; overflow: hidden;
-  border: 2px solid rgba(235, 198, 112, .75);
-  box-shadow: inset 0 0 0 1px rgba(255, 248, 210, .25), 0 12px 26px rgba(0, 0, 0, .55);
-  background: #071933;
-}
-.tankBg {
-  position: absolute; inset: 0;
-  background: url(../../img/bg-reef-tank.jpg) center/cover no-repeat;
-  transition: filter .35s ease;
-}
-.tankLight {
-  position: absolute; inset: 0; pointer-events: none;
-  background:
-    conic-gradient(from 155deg at 35% -15%, transparent 0deg, rgba(165, 232, 255, .16) 18deg, transparent 42deg),
-    conic-gradient(from 170deg at 72% -15%, transparent 0deg, rgba(253, 230, 138, .12) 15deg, transparent 36deg);
-}
-.tankGlass {
-  position: absolute; inset: 0; pointer-events: none; z-index: 3;
-  box-shadow: inset 0 18px 28px rgba(147, 224, 255, .1), inset 0 -22px 28px rgba(2, 8, 20, .55);
-}
-.tankBadge {
-  position: absolute; top: 8px; right: 10px; z-index: 4;
-  font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
-  background: rgba(5, 12, 28, .74); border: 1px solid rgba(235, 198, 112, .45); color: #fde68a;
-}
-.tankNameTag {
-  position: absolute; top: 8px; left: 10px; z-index: 4;
-  font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
-  background: rgba(5, 12, 28, .66); border: 1px solid rgba(147, 224, 255, .28); color: #bae6fd;
-}
-.tankBubbles i {
-  position: absolute; bottom: -10px; width: 6px; height: 6px; border-radius: 50%;
-  border: 1px solid rgba(186, 230, 253, .55); background: rgba(255, 255, 255, .14);
-  animation: rise 6s linear infinite; z-index: 2;
-}
-.tankBubbles i:nth-child(1) { left: 10%; animation-duration: 5.1s; }
-.tankBubbles i:nth-child(2) { left: 24%; width: 9px; height: 9px; animation-delay: 1.4s; animation-duration: 6.6s; }
-.tankBubbles i:nth-child(3) { left: 42%; animation-delay: .8s; animation-duration: 5.8s; }
-.tankBubbles i:nth-child(4) { left: 58%; width: 8px; height: 8px; animation-delay: 2.2s; animation-duration: 7.1s; }
-.tankBubbles i:nth-child(5) { left: 74%; animation-delay: .3s; animation-duration: 4.8s; }
-.tankBubbles i:nth-child(6) { left: 86%; width: 5px; height: 5px; animation-delay: 3.1s; }
-.tankBubbles i:nth-child(7) { left: 93%; width: 7px; height: 7px; animation-delay: 1.9s; animation-duration: 6.2s; }
-@keyframes rise {
-  0% { transform: translateY(0) translateX(0); opacity: 0; }
-  15% { opacity: .75; }
-  100% { transform: translateY(-255px) translateX(12px); opacity: 0; }
-}
+/* Tương tác trong bể */
+.tankWrap{container-type:size;cursor:default}
+.tankWrap.watching .tankBg{background-size:cover}
+.tankWrap.watching{position:fixed;inset:0;z-index:20;border:0;height:100%!important;border-radius:0}
+.watching .fTag,.watching .tankEmpty,.editing .tankEmpty,.editing .fTag{display:none}
+#watch{position:absolute;right:10px;top:10px;z-index:5;background:#0019249c;border-radius:50%;width:38px;min-height:38px;padding:0;font:24px/1 system-ui}
+.editing #watch{display:none}
+#scenery,#effects{position:absolute;inset:0;pointer-events:none}
+#effects{overflow:hidden}
+.prop{position:absolute;background:none;border:none;padding:0;min-height:0;translate:-50% -100%;pointer-events:auto;filter:drop-shadow(0 4px 3px #021c28a6)}
+.prop img{width:100%;display:block;scale:var(--flip) 1;transform-origin:center bottom}
+.prop.lit img{filter:brightness(1.4) drop-shadow(0 0 16px #ffb72a)}
+.prop[data-prop=crystal] img{filter:hue-rotate(var(--hue)) drop-shadow(0 0 8px #ce9eff)}
+.editing .prop{cursor:grab;touch-action:none}
+.editing .swimFish{pointer-events:none}
+.prop.front{z-index:1}
+#effects{z-index:3}
+.editing .prop.picked{z-index:2}
+.prop.picked{outline:1px dashed #fff9c7;z-index:1;background:#ffffff14}
+.spark{position:absolute;width:8px;height:8px;border-radius:50%;box-shadow:0 0 8px currentColor,inset 1px 2px currentColor;border:1px solid}
+.tankWrap.aiming:after{content:"";position:absolute;left:var(--aim);inset-block:0;border-left:2px dashed #fffaba;box-shadow:0 0 8px white}
+[data-kind=algae]{--food:#a1e15c}
+[data-kind=worm]{--food:#ff7867}
+[data-kind=meat]{--food:#ffad50}
+.portion{display:block;width:100%;padding:3px 0;background:none;border:none;touch-action:none;cursor:grab;min-height:42px;font-size:inherit}
+.portion i,.pellet{display:block;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#ffffca,var(--food) 38%,#573820);box-shadow:7px 4px 0 -1px var(--food),-6px 3px 0 -1px var(--food),1px 1px 6px #00111599}
+.portion i{margin:0 auto 8px}
+.pellet{position:absolute;pointer-events:none;transform:translate(-50%,-50%);filter:drop-shadow(0 0 4px #ffefab)}
+.pellet.held{position:fixed;z-index:60;transform:translate(-50%,-50%) scale(1.7)}
+.pct:disabled{opacity:1;color:var(--mint);background:none;border:none;font-variant-numeric:tabular-nums}
+#shopMode:not([hidden]),#tools:not([hidden]){display:flex;align-items:center;gap:5px;padding:6px 10px}
+#shopMode button,#tools button{flex:1;min-height:36px;padding:5px;font-size:12px}
+#tools button[data-tool=layer]{flex:2;white-space:nowrap}
+#tools button{padding-inline:2px;font-size:11px}
+#shopMode .on{color:var(--mint);border-color:#68e7cd77;background:#14454c}
+#tools small{color:var(--dim);font-size:11px}
+.editing .rPanel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start;padding-top:6px}
+.decorCard{display:grid;gap:4px;justify-items:center;background:radial-gradient(ellipse at top,#235666,#0b2838 75%);border:1px solid var(--line);border-radius:16px;padding:10px;text-align:center}
+.decorCard img{width:100%;height:clamp(66px,11vh,128px);object-fit:contain;filter:drop-shadow(0 5px 4px #00131d88)}
+.decorCard small{color:var(--dim);font-size:11px}
+.decorCard button{width:100%;min-height:35px}
+.editing .sectionTitle{display:none}
+.editing .tankWrap{height:275px}
+.tankCanvas .fTag{pointer-events:none}
+.swimFish:not(.isHungry):not(.isMature) .fTag{display:none}
+  .fdChip{padding:3px 5px 5px}.fdBuy{margin-top:2px}
+  .reef:not([data-view=tank]):not(.editing) .habitat{gap:0}
+  .editing .decorCard{padding:6px;font-size:12px}
+  .editing .rPanel{padding-bottom:10px}
+  .editing .decorCard img{height:62px}
 
-.tankCanvas { position: absolute; inset: 0; z-index: 2; }
-.tankEmpty {
-  position: absolute; inset: 0; display: flex; flex-direction: column;
-  align-items: center; justify-content: center; text-align: center;
-  padding: 20px; color: #dbeafe; font-size: 12.5px; text-shadow: 0 2px 6px rgba(0,0,0,.85);
-}
-.swimFish {
-  position: absolute; cursor: pointer; user-select: none;
-  display: flex; flex-direction: column; align-items: center;
-  animation: swim 8.5s ease-in-out infinite alternate;
-}
-.swimFish svg { width: 62px; height: 36px; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .55)); }
-.swimFish .tail { transform-origin: 12px 18px; animation: wag .55s ease-in-out infinite alternate; }
-@keyframes wag { from { transform: scaleX(1) skewY(-6deg); } to { transform: scaleX(0.84) skewY(6deg); } }
-.swimFish.v-gold svg { filter: drop-shadow(0 0 11px rgba(250, 204, 21, .95)); }
-.swimFish.v-rainbow svg { filter: drop-shadow(0 0 13px rgba(244, 114, 182, .95)); }
-.swimFish .fTag {
-  font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; margin-top: -2px;
-  background: rgba(5, 12, 28, .82); color: #e2e8f0; white-space: nowrap;
-  border: 1px solid rgba(255,255,255,.12);
-}
-.swimFish.isHungry .fTag { background: rgba(220, 38, 38, .92); color: #fff; border-color: rgba(254,202,202,.6); }
-.swimFish.isMature .fTag { background: linear-gradient(90deg, #d97706, #facc15); color: #1b1203; }
-@keyframes swim {
-  0% { transform: translate(0, 0); }
-  50% { transform: translate(28px, -8px); }
-  100% { transform: translate(-18px, 7px); }
-}
-
-/* Kho thức ăn */
-.foodBar {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-  padding: 8px 14px 2px;
-}
-.fdChip {
-  display: flex; align-items: center; justify-content: space-between; gap: 4px;
-  padding: 5px 6px 5px 8px; border-radius: 10px;
-  background: rgba(255, 255, 255, .045); border: 1px solid rgba(235, 198, 112, .22);
-  font-size: 11px; color: #dbeafe;
-}
-.fdChip b { color: #fde68a; font-weight: 800; }
-.fdBuy {
-  border: 0; border-radius: 7px; padding: 3px 6px; font-size: 10px; font-weight: 800;
-  cursor: pointer; background: linear-gradient(180deg, #f6d57a, #c8922b); color: #1f1402;
-  white-space: nowrap;
-}
-.fdBuy:disabled { opacity: .45; cursor: not-allowed; }
-
-/* Nút hành động */
-.rActions { display: flex; gap: 8px; padding: 7px 14px 7px; }
-.btnGold, .btnSub {
-  flex: 1; border: 0; border-radius: 12px; padding: 10px 10px;
-  font-weight: 800; font-size: 12.5px; cursor: pointer;
-  display: flex; align-items: center; justify-content: center; gap: 6px;
-}
-.btnGold {
-  background: linear-gradient(180deg, #f6d57a 0%, #c8922b 100%);
-  color: #1f1402; box-shadow: 0 4px 14px rgba(200, 146, 43, .35);
-}
-.btnSub {
-  background: rgba(255, 255, 255, .07); color: #f1dca3;
-  border: 1px solid rgba(235, 198, 112, .38);
-}
-.btnGold:disabled, .btnSub:disabled { opacity: .45; cursor: not-allowed; }
-.pill {
-  background: #dc2626; color: #fff; font-size: 10.5px; padding: 1px 6px; border-radius: 999px;
-}
-
-/* Nội dung thẻ */
-.rPanel {
-  flex: 1; overflow-y: auto; padding: 3px 14px 10px;
-  display: flex; flex-direction: column; gap: 7px;
-  scrollbar-width: thin; scrollbar-color: rgba(235, 198, 112, .35) transparent;
-}
-.rPanel::-webkit-scrollbar { width: 5px; }
-.rPanel::-webkit-scrollbar-thumb { background: rgba(235, 198, 112, .35); border-radius: 999px; }
-
-.card {
-  background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .03));
-  border: 1px solid rgba(235, 198, 112, .22);
-  border-radius: 13px; padding: 9px 11px;
-  display: flex; align-items: center; gap: 9px;
-}
-.card.locked { opacity: .55; }
-.cardMain { flex: 1; min-width: 0; }
-.cardMain b { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; font-size: 13.5px; color: #f8e5b4; }
-.cardMain small { display: block; font-size: 11px; color: #9db6e0; margin-top: 2px; line-height: 1.35; }
-.tagPred, .tagPrey, .tagTank {
-  font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: 999px; letter-spacing: .02em;
-}
-.tagPred { background: rgba(220, 38, 38, .25); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
-.tagPrey { background: rgba(56, 189, 248, .2); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, .4); }
-.tagTank { background: rgba(234, 179, 8, .16); color: #fde68a; border: 1px solid rgba(234, 179, 8, .35); }
-
-.prog { height: 5px; background: rgba(255, 255, 255, .09); border-radius: 999px; margin-top: 5px; overflow: hidden; }
-.prog i { display: block; height: 100%; background: linear-gradient(90deg, #38bdf8, #facc15); }
-.miniBtn {
-  border: 0; border-radius: 10px; padding: 8px 10px; font-weight: 800; font-size: 11.5px; cursor: pointer;
-  background: linear-gradient(180deg, #f6d57a, #c8922b); color: #1f1402; white-space: nowrap;
-}
-.miniBtn.ghost { background: rgba(255, 255, 255, .08); color: #cbd5e1; border: 1px solid rgba(255, 255, 255, .15); }
-.miniBtn:disabled { opacity: .45; cursor: not-allowed; }
-
-/* Sách cá */
-.bookDots { display: flex; gap: 5px; margin-top: 5px; }
-.bDot {
-  font-size: 10px; padding: 2px 7px; border-radius: 999px;
-  background: rgba(255, 255, 255, .07); color: #64748b; border: 1px solid rgba(255, 255, 255, .1);
-}
-.bDot.on { color: #fef08a; border-color: rgba(250, 204, 21, .55); background: rgba(250, 204, 21, .16); }
-
-/* Thanh đáy */
-.rTabs {
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
-  padding: 7px 12px 11px; background: rgba(4, 9, 20, .94);
-  border-top: 1px solid rgba(235, 198, 112, .24);
-}
-.rTabs button {
-  position: relative; border: 1px solid transparent; border-radius: 11px;
-  padding: 9px 4px; background: transparent; color: #9db6e0;
-  font-weight: 700; font-size: 12px; cursor: pointer;
-}
-.rTabs button.on {
-  color: #fde68a; background: rgba(235, 198, 112, .16);
-  border-color: rgba(235, 198, 112, .5);
-}
-.rTabs .dot {
-  display: inline-block; width: 7px; height: 7px; border-radius: 50%;
-  background: #22c55e; margin-left: 3px; vertical-align: middle;
-}
-
-.rToast {
-  position: absolute; left: 50%; bottom: 72px; transform: translateX(-50%);
-  max-width: 92%; text-align: center;
-  background: rgba(9, 17, 34, .96); color: #fde68a; font-weight: 700; font-size: 12.5px;
-  padding: 9px 14px; border-radius: 14px; border: 1px solid rgba(250, 204, 21, .55);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, .6); z-index: 20;
-}
+/* Khung dọc 450 × 900 dùng chung với sảnh Plaza. */
+body{--dim:#c0d6e6;--line:#9dccea42;--mint:#99f5eb}
+.reef{gap:11px;padding:12px 16px}
+.rTop{padding:3px 3px 0;text-shadow:0 2px 4px #001123,0 0 7px #001123}
+.rTitle svg{width:30px;fill:#153c57;stroke:#ffe4a3;stroke-width:1.7}
+.rTitle circle{fill:#fff9db}
+.rTitle b{font-size:24px;text-shadow:0 2px 0 #734219,0 3px 7px #001328}
+.rBack,.rGold,.rTitle small{padding:6px 10px;background:#02162bce;border:1px solid #f4cf8277;border-radius:24px}
+.rBack{justify-self:start;color:#fff3c8}
+.rTitle small{font-size:11px;white-space:nowrap;padding:4px 7px}
+.rXpRow{font-size:11px;color:white}
+.rXpBar{background:#001328ba;height:6px;box-shadow:0 0 0 1px #e3c28070}
+.tankBar,.rTabs,.desk,.fdChip,#options section{
+  background:linear-gradient(155deg,#0b294ad9,#02142adb);
+  border:1px solid #eec98088;box-shadow:inset 0 1px #fef4bb40,0 5px 14px #010a1f55}
+.tankBar,.rTabs{background:linear-gradient(#10375aca,#02132bea)}
+.tkBtn.on,.rTabs .on,#shopMode .on{
+  color:#fff1bc;border-color:#fed989b0;
+  background:linear-gradient(155deg,#18617e,#0e385e 60%,#0b2640);
+  box-shadow:inset 0 1px 3px #9cffff66,0 2px 6px #0004}
+.tkBtn{font-size:13px}
+.rTabs button{font-size:12px;padding:7px 1px;gap:4px}
+.rTabs svg{width:23px;height:23px}
+.rTabs circle{fill:#12314b}
+.tankWrap{border:2px solid #ddba75;box-shadow:0 0 0 2px #492a15,0 0 0 3px #fee5a26e,0 7px 20px #02091999}
+.habitat{gap:12px}
+.careTitle{font-size:13px;text-shadow:0 2px 3px #000,0 0 5px #001;font-weight:700}
+.careTitle span{color:#fff3ce}
+.foodBar{gap:8px;margin:6px 0 10px}
+.fdChip{font-size:12px;background:linear-gradient(135deg,#102d4be8,#05162dd9)}
+.fdBuy{background:#071931b3;border-color:#e7c07863;color:#ffe09b;font-weight:700}
+.portion:disabled,.miniBtn:disabled,.fdBuy:disabled,#btnExpand:disabled{opacity:1;color:#b7cad9}
+#btnExpand{background:linear-gradient(#113859,#061b36);border-color:#dfbd8177}
+.sectionTitle h2{color:#ffdea3;font-size:16px}
+.cardMain b{font-size:14px}
+.cardMain small{color:#d0e1eb}
+.desk{background:linear-gradient(140deg,#071e3adc,#031429bd);text-shadow:0 1px 3px #0008}
+.desk button{text-shadow:none}
+.decorCard{background:radial-gradient(ellipse at top,#295072c4,#071734d9)}
+#effects .pellet{left:0;top:0;will-change:transform;filter:drop-shadow(0 1px 2px #281305) drop-shadow(0 0 4px #ffe994)}
+#scenery .prop:active:not(:disabled){transform:none;filter:drop-shadow(0 4px 3px #021c28a6)}
+#scenery .prop:hover{filter:drop-shadow(0 4px 3px #021c28a6)}
+body:not(.reef-bubbles) .tankBubbles,body:not(.reef-labels) .fTag{display:none}
+.reef-calm .tankLight,.reef-calm .tankBubbles i{animation:none}
+#water{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.tankBubbles i{animation-duration:28s}}
+#options:not([hidden]){position:absolute;inset:0;z-index:40;display:grid;place-items:center;background:#010b1ebf;backdrop-filter:blur(5px)}
+#options section{width:382px;border-radius:24px;padding:12px 22px 22px;background:linear-gradient(145deg,#103b60,#041329)}
+#options .sectionTitle{padding:0 0 10px}
+#options h2{font-size:22px}
+#closeOptions{font-size:24px;line-height:1;width:42px;border-radius:50%}
+#options label{display:flex;align-items:center;justify-content:space-between;min-height:60px;border-bottom:1px solid var(--line);cursor:pointer}
+#options select{color:#ffe7af;background:#0a2440;border:1px solid #efcf8c77;border-radius:10px;padding:8px}
+#options input{appearance:none;background:#071529;border:1px solid #9dc4dc6e;width:46px;height:26px;border-radius:22px;cursor:pointer}
+#options input:before{content:"";display:block;width:18px;height:18px;border-radius:50%;background:#b5c6db;margin:3px}
+#options input:checked{background:#146960;border-color:#7df3d3}
+#options input:checked:before{background:#bcffea;translate:20px}
+#options a{display:block;text-decoration:none;color:#ffe0a7;margin-top:20px}

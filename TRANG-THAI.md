@@ -2,17 +2,13 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (21/12/2026, Codex bàn giao Claude)
+## Hiện tại (21/12/2026, Claude)
 
-- Sếp yêu cầu Codex dừng, Claude làm tiếp. Mục tiêu tiếp theo trên master là nhìn rõ nước chuyển động tự nhiên trong bể LUMA Reef ở kích thước điện thoại.
-- Sếp phản hồi nước vẫn trông tĩnh và gợi ý thay ảnh nền bể. Đã kiểm tra http://localhost:18743/fish/index.html trên trình duyệt. Canvas #water 450×323, ánh sáng bật, giảm chuyển động tắt, không thấy lỗi JS. Hai khung cách vài giây cho thấy cá đổi chỗ rõ nhưng gợn nước quá mờ trên nền có sẵn sóng và nắng.
-- Đã sinh ảnh nền bể mới và nén thành img/reef-depth.webp (166172 byte, chưa theo dõi). Phía trên xanh trống để vẽ sóng. CHƯA gắn vào game, chưa thêm cache, chưa thử hình mới trong bể. Chưa làm bộ chọn nền hoặc sửa hiệu ứng trong lượt này.
-- Hiện fish/game/fish.css vẫn dùng img/reef-garden.webp, sw.js lpz-v26. fish/game/water.js vẽ Canvas 2D qua surface(), sunlight(), fronds(), paint(). Đừng nhầm nền bể với nền sảnh img/reef-hall-portrait.webp và reef-hall-wide.webp.
-- Claude có thể thử nền mới, làm rõ sóng lan, ánh sáng khúc xạ và vệt nắng di chuyển trên cát. So sánh vài khung thực tế ở 450×900, giữ vùng chạm cá và đồ đứng đúng chỗ. Ý tưởng chọn nền cũ/mới chưa được Sếp chốt. Nếu sửa mã nhớ tăng BAN và cache ảnh.
-- Giữ toàn Plaza chơi dọc, tránh nút trùng, không tương tác vùng nước trống. Giữ mồi trôi đáy tới khi ăn, trang trí mua trong shop, cài đặt Reef. Xem mục lịch sử ngay dưới cho kết quả thử và thay đổi trước.
-- Lần kiểm trước khi sinh ảnh mới chạy gon.py -- npm.cmd test đạt Plaza 8, Reef 12, Poker 151, server đạt. Chưa chạy lại sau khi thêm ảnh rời. Chưa đo điện thoại thật.
-- Chạy python -m http.server 18743 --bind 127.0.0.1 nếu cần. Python dùng C:\LUMALab\AI\ComfyUI_windows_portable\python_embeded\python.exe. Cổng 8741 đã có dịch vụ khác.
-- Mã và ảnh nhiều mốc còn ở working tree, kể cả tệp mới chưa theo dõi. Chỉ commit bàn giao. Chưa push, chưa deploy. Chờ Sếp cho phép phát hành. Đọc lịch sử khi cần về hero, Google, bàn online, tỉ giá và Worker. Vẫn có cảnh báo thiếu nhật ký sao lưu SSD.
+- Nền bể Reef đã đổi sang img/reef-depth.webp (sw.js lpz-v27, bỏ reef-garden khỏi cache; tệp reef-garden.webp còn trong thư mục, không dùng nữa).
+- fish/game/water.js viết lại bằng WebGL (fragment shader): ảnh nền khúc xạ theo sóng, cây hai bên đung đưa, mặt nước nhìn từ dưới lên có vân hội tụ, tia nắng quét, vân nắng trên cát và đá, hạt trôi. Canvas #water nay nằm trong .tankBg. Tùy chọn "Ánh sáng chuyển động" tắt thì mất nắng/vân sáng, "Giảm chuyển động" làm chậm. Máy không có WebGL thì thấy ảnh nền tĩnh. Canvas không dùng thuộc tính hidden (hidden làm ResizeObserver đo 0).
+- Đã kiểm trên trình duyệt ở 450x900: không lỗi console, hai khung cách vài giây thấy tia nắng và vân dịch chuyển. npm.cmd test đạt (Plaza 8, Reef 12, Poker 151, server 55+32). Bể chưa có cá khi thử nên chưa nhìn cá chồng lên nước; chưa đo điện thoại thật (hiệu năng GPU, nhiệt).
+- Việc tiếp: Sếp xem bằng mắt rồi chỉnh độ mạnh (hằng số trong shader: .0032 khúc xạ, vân cát 3.4/3.0/2.0, tia nắng .72). Nếu muốn có bộ chọn nền cũ/mới thì chưa làm. Chưa commit mã, chưa push, chưa deploy.
+- Chạy thử: python -m http.server 18743 --bind 127.0.0.1 (cổng 8741 đã bận). Python dùng C:\LUMALab\AI\ComfyUI_windows_portable\python_embeded\python.exe. Vẫn có cảnh báo thiếu nhật ký sao lưu SSD.
 
 ## Quyết định còn hiệu lực
 

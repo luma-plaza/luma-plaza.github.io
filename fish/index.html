@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#071225">
   <title>LUMA Reef — Hồ Cá VIP</title>
   <link rel="stylesheet" href="../kit/kit.css">
@@ -12,61 +12,83 @@
   <div id="stage">
     <main class="reef">
       <header class="rTop">
-        <a class="rBack" href="../index.html" aria-label="Về LUMA Plaza">← Plaza</a>
+        <a class="rBack" href="../index.html" aria-label="Về LUMA Plaza">‹ &nbsp;Plaza</a>
         <div class="rTitle">
-          <b>LUMA REEF</b>
-          <small>Hồ Cá VIP · Cấp <span id="lvNum">1</span></small>
+          <svg aria-hidden="true" viewBox="0 0 40 36"><path d="M20 33 3 16Q1 8 9 9Q9 3 16 5Q20 0 24 5Q31 3 31 9Q39 8 37 16Z M9 9 20 33 31 9 M16 5 20 33 24 5"/><circle cx="20" cy="27" r="5"/></svg><b>LUMA REEF</b>
+          <small>Cấp <span id="lvNum">1</span></small>
         </div>
         <div class="rGold" title="Vàng chung toàn Plaza (quý hiếm)">
           <i class="goldDot"></i><span id="goldNum">0</span>
         </div>
-      </header>
+
 
       <div class="rXpRow">
         <div class="rXpBar"><i id="xpFill" style="width:0%"></i></div>
         <span id="xpText">0/8 XP</span>
       </div>
 
+      </header>
+      <div class="habitat">
       <!-- Thanh chọn bể (3 môi trường khác nhau) -->
-      <div id="tankBar" class="tankBar" role="tablist" aria-label="Chọn bể cá"></div>
+      <div id="tankBar" class="tankBar" role="group" aria-label="Chọn bể cá"></div>
 
       <!-- Bể cá kính viền vàng với nền thủy cung 16+ -->
       <section class="tankWrap" id="tankWrap" aria-label="Bể cá LUMA Reef">
-        <div class="tankBg" id="tankBg"></div>
-        <div class="tankLight"></div>
+        <div class="tankBg" id="tankBg"><canvas id="water" aria-hidden="true"></canvas></div>
         <div class="tankBubbles" aria-hidden="true">
           <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
         </div>
+        <div id="scenery"></div>
         <div id="tankCanvas" class="tankCanvas"></div>
+        <div id="effects" aria-hidden="true"></div>
+        <button id="watch" aria-label="Ngắm toàn bể" aria-pressed="false">⛶</button>
         <div class="tankGlass" aria-hidden="true"></div>
-        <div class="tankBadge"><span id="slotText">0/4 ô</span></div>
-        <div class="tankNameTag" id="tankNameTag">Bể Nước Ngọt</div>
       </section>
 
+      <div class="care"><div class="careTitle"><b>Kéo thức ăn vào bể</b><span id="careStatus"></span></div>
       <!-- Kho thức ăn (mua bằng Vàng, không miễn phí) -->
       <div id="foodBar" class="foodBar" aria-label="Kho thức ăn cá"></div>
 
       <!-- Thanh hành động nhanh -->
       <div class="rActions">
-        <button id="btnFeed" class="btnGold">Cho ăn bể này <span id="hungryBadge" class="pill" hidden>0</span></button>
+        <button id="styleTank" class="btnGold">Trang trí bể</button>
         <button id="btnExpand" class="btnSub">+1 ô (25 V)</button>
       </div>
 
-      <!-- Nội dung theo thẻ -->
-      <section id="panelBody" class="rPanel"></section>
+      </div></div>
+      <div class="desk">
+      <div class="sectionTitle"><h2 id="panelTitle"></h2><small id="panelCount"></small></div>
+      <div id="shopMode" hidden><button id="stock">Cá giống</button><button id="objects">Trang trí</button></div>
+      <div id="tools" hidden></div>
+      <section id="panelBody" class="rPanel"></section></div>
 
-      <!-- Thanh 4 thẻ đáy -->
+      <!-- Thanh điều hướng đáy -->
       <nav class="rTabs" aria-label="Mục LUMA Reef">
-        <button data-tab="tank" class="on">Bể cá</button>
-        <button data-tab="shop">Cửa hàng</button>
-        <button data-tab="orders">Đơn hàng <i id="ordDot" class="dot" hidden></i></button>
-        <button data-tab="book">Sách cá</button>
+        <button data-tab="tank" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12Q9 2 17 10L22 6V18L17 14Q9 22 3 12ZM8 11h.1"/></svg>Bể cá</button>
+        <button data-tab="shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10V21H20V10M2 10L5 3H19L22 10Q20 14 17 10Q14 14 12 10Q9 14 7 10Q4 14 2 10ZM9 21V15H15V21"/></svg>Cửa hàng</button>
+        <button data-tab="orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5H4V22H20V5H18M8 3H16V7H8ZM8 14L11 17L16 11"/></svg>Đơn hàng <i id="ordDot" class="dot" hidden></i></button>
+        <button data-tab="book"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 2 2 4V19Q7 17 12 21Q17 17 22 19V4Q17 2 12 6V21"/></svg>Sách cá</button>
+        <button id="openOptions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h5m4 0h7M4 12h10m4 0h2M4 18h2m4 0h10"/><circle cx="11" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg>Cài đặt</button>
       </nav>
     </main>
-    <div id="toast" class="rToast" hidden></div>
+    <div id="options" hidden>
+      <section role="dialog" aria-modal="true" aria-labelledby="optionTitle">
+        <div class="sectionTitle"><h2 id="optionTitle">Cài đặt Reef</h2><button id="closeOptions" aria-label="Đóng cài đặt">×</button></div>
+        <label>Tốc độ bơi <select id="pace"><option value="0.65">Chậm</option><option value="1">Tự nhiên</option><option value="1.45">Nhanh</option></select></label>
+        <label>Bong bóng <input type="checkbox" id="bubbles"></label>
+        <label>Ánh sáng chuyển động <input type="checkbox" id="rays"></label>
+        <label>Nhãn trạng thái cá <input type="checkbox" id="labels"></label>
+        <label>Giảm chuyển động toàn Plaza <input type="checkbox" id="calm"></label>
+        <a href="../index.html?open=settings">Tài khoản và âm thanh Plaza ›</a>
+      </section>
+    </div>
+    <div role="status" id="toast" class="rToast" hidden></div>
   </div>
 
   <script src="core/aquarium.js"></script>
+  <script src="core/shoal.js"></script>
+  <script src="game/water.js"></script>
+  <script src="game/scene.js"></script>
   <script src="game/fish.js"></script>
 </body>
 </html>
