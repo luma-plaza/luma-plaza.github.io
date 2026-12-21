@@ -358,3 +358,19 @@ button:active:not(:disabled){transform:scale(.97)}
 .rBack{display:inline-flex;align-items:center;padding:0 14px!important;font:800 13.5px/1 var(--display)!important;white-space:nowrap}
 .rGold{padding:0 13px 0 8px!important;font:800 15px/1 var(--display)!important;gap:6px}
 .rGold .goldDot{width:24px;height:24px;filter:drop-shadow(0 2px 3px #000a)}
+
+/* === Đồng bộ chuẩn AAA toàn Plaza (DESIGN.md): chữ nổi halo, kính mờ, nút sơn mài 14px === */
+.rTitle,.careTitle,.careTitle span,.rXpRow,.tkBtn,.fdChip,.sectionTitle,.fcard,.card,.rTabs button,.rTop{text-shadow:var(--aaa-sh)}
+.rXpRow{color:#e6f4ff}
+.desk{background:var(--aaa-glass);backdrop-filter:blur(10px) saturate(1.12)}
+.rTabs{border-top:1px solid rgba(242,187,72,.3)}
+#options:not([hidden]){background:rgba(3,10,24,.55);backdrop-filter:blur(8px)}
+#options section{background:var(--aaa-glass)!important;backdrop-filter:blur(12px) saturate(1.15);border:1px solid rgba(242,187,72,.42);border-radius:16px;
+  box-shadow:0 18px 44px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,244,210,.25)}
+#options label{border-bottom:1px solid rgba(242,187,72,.18)}
+.rToast{background:var(--aaa-glass);border:1px solid rgba(242,187,72,.42);border-radius:14px}
+.btnGold,.miniBtn:not(:disabled):not(.ghost),.btnSub,.miniBtn.ghost,.miniBtn:disabled,.pct,.fcard .buy,.fdBuy{border-radius:14px}
+#shopMode,#shopMode button,.tkBtn{border-radius:14px}
+/* chạm tối thiểu 44px (audit-ui) */
+.fdBuy{min-height:44px}
+#watch{width:44px;min-height:44px;height:44px}

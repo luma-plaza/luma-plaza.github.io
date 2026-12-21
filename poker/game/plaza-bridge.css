@@ -199,3 +199,23 @@ html.from-plaza #portal .pIn,#portal.on .pIn{transform:scale(1)}
 #stage.enter-from-plaza{animation:stageArrive .48s cubic-bezier(.18,.84,.26,1)}
 #stage.leave-to-plaza{transition:transform .3s ease-in,filter .3s ease-in;transform:translate(-50%,-50%) scale(calc(var(--k,1) * .94))!important;filter:brightness(.45) blur(3px)}
 @keyframes stageArrive{0%{transform:translate(-50%,-50%) scale(calc(var(--k,1) * 1.06));filter:brightness(.55)}100%{transform:translate(-50%,-50%) scale(var(--k,1));filter:none}}
+
+/* === Đồng bộ chuẩn AAA toàn Plaza (DESIGN.md): chữ nổi halo thay hộp, kính mờ, nút sơn mài 14px === */
+:root{
+  --aaa-sh:0 2px 8px rgba(0,0,0,.92),0 0 18px rgba(0,0,0,.65);
+  --aaa-glass:linear-gradient(180deg,rgba(var(--plum-10-rgb),.46) 0%,rgba(var(--plum-10-rgb),.78) 55%,rgba(var(--plum-10-rgb),.9) 100%);
+}
+#stage #backPlaza,#stage .codeB,#stage .onLast,#stage #tbar button:not(.gold){border-radius:14px!important}
+#stage #backPlaza::after,#stage .codeB::after,#stage .onLast::after{border-radius:11px}
+#stage .ltop .purse span,#stage .brand p,#stage .opts,#stage .levents b,#stage .levents small{text-shadow:var(--aaa-sh)!important}
+/* Mẹo poker: không đóng hộp, chữ nổi halo */
+#stage .tipbox{background:none;box-shadow:none;padding:6px 4px;text-shadow:var(--aaa-sh)}
+#stage .tipbox b{color:var(--gold-1)}
+/* Bảng nổi (panel) dùng kính mờ trong suốt */
+#stage .panel{background:var(--aaa-glass)!important;backdrop-filter:blur(12px) saturate(1.15);border:1px solid rgba(var(--gold-2-rgb),.42);border-radius:16px;
+  box-shadow:0 18px 44px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,244,210,.25)}
+/* chạm tối thiểu 44px (audit-ui) */
+#stage #backPlaza{min-height:44px;height:44px}
+#stage .codeB{min-height:44px;height:44px}
+/* thanh trên bàn: nút Rời bàn / Cài đặt chạm tối thiểu 44px */
+#stage #tbar button{min-height:44px}
