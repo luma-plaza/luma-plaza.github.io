@@ -11,14 +11,13 @@ function test(name, fn) {
 }
 function eq(a, b, msg) { if (a !== b) throw new Error((msg || '') + ' got=' + JSON.stringify(a) + ' want=' + JSON.stringify(b)); }
 
-test('danh mục có 4 game, Poker đang mở, 3 game kiếm Vàng sắp mở', () => {
+test('danh mục có 4 game chung Sảnh Game, Poker đang mở, game nào cũng kiếm được Vàng', () => {
   eq(C.GAMES.length, 4);
   const poker = C.gameById('poker');
   eq(poker.status, 'live');
-  eq(poker.earnGold, false);
+  C.GAMES.forEach(g => eq(g.earnGold, true, g.id));
   const soon = C.GAMES.filter(g => g.status === 'soon');
   eq(soon.length, 3);
-  soon.forEach(g => eq(g.earnGold, true, g.id));
 });
 
 test('đường dẫn mở Poker phân biệt local và live, game sắp mở trả null', () => {

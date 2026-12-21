@@ -4,38 +4,35 @@
 
 ## Hiện tại (cập nhật 21/12/2026, bởi Antigravity)
 
-- **Mục tiêu**: vỏ siêu game **LUMA Plaza** màn dọc 450×900 (web PWA + Android/iOS), dùng chung tài khoản Google (`luma-plaza`), ví Vàng + Chip trên máy chủ (`VAULT`), và phong cách đồ họa 16+ sang trọng đồng bộ hoàn toàn với **LUMA POKER**.
+- **Mục tiêu**: trung tâm siêu game **LUMA Plaza** màn dọc 450×900 (web PWA + Android/iOS), giữ tập trung các tính năng chung (tài khoản Google, điểm danh 7 ngày, Kho Vàng `VAULT`, sự kiện chung) và một **SẢNH GAME** thống nhất nơi mọi game con đều thưởng Vàng khi chơi.
 - **Vừa xong, đã commit**:
-  - **Thiết kế lại toàn bộ sảnh LUMA Plaza theo chuẩn LUMA POKER**:
-    - Khung thiết kế 450×900 tự thu phóng (`#stageWrap` + `#stage`, `--k`), nền mờ hậu cảnh + đại lộ `bg-lobby.webp`, phông `Baloo 2` + viền chữ game 3D, kéo chuột như vuốt điện thoại.
-    - Thanh trên `.ltop`: avatar viền vàng, thanh cấp, **ví 2 viên nang viền vàng đôi** với đồng **Vàng** (`img/gold.webp` mới vẽ 3D) và **Chip** (`img/chip.webp`) lớn tràn mép, nút 3D `i6-profile` & `i6-gear`.
-    - Hàng 3 sự kiện nổi (`Kho Vàng`, `Điểm danh`, `Sự kiện` dùng `i6-*`), băng quà điểm danh `nu-banner.webp` và bảng điểm danh 7 ngày có cô tiếp viên `nu-host.webp` nhô khung.
-    - Khu **SẢNH GAME** (băng xéo `.pill.p1`): thẻ VIP **LUMA POKER** nền `nu-lounge.webp` + `logo.webp` + nút xanh lá 3D **VÀO BÀN** nối thẳng sang `../LUMA-POKER/index.html`.
-    - Khu **KHU KIẾM VÀNG** (băng xéo `.pill.p2`): 3 thẻ tranh 16+ mới vẽ (`zone-farm.webp`, `zone-arena.webp`, `zone-adventure.webp`) cho **Nông trại**, **Đấu trường**, **Phiêu lưu**, lướt ngang mượt.
-    - Thanh 5 nút đáy `#ltabs` có nút **PLAZA** nhô cao ở giữa; hộp thoại chuẩn nền mờ casino + viền vàng đôi.
-    - Đồng bộ ví máy chủ `VAULT` (`GET/POST /wallet`), đổi Vàng → Chip trực tiếp qua máy chủ; `sw.js` nâng lên `lpz-v2`.
+  - **Gộp toàn bộ 4 game vào một mục duy nhất `SẢNH GAME`**:
+    - Bỏ khu riêng "KHU KIẾM VÀNG": cả **LUMA POKER**, **Nông trại**, **Đấu trường**, **Phiêu lưu** đều nằm trong `SẢNH GAME` (`earnGold: true` cho cả 4 game).
+    - Thẻ **LUMA POKER** có nhãn `Kiếm Vàng` + `ĐANG MỞ` và nút **`VÀO CHƠI`** (đổi từ `VÀO BÀN`).
+  - **Chuyển phần trùng từ LUMA POKER ra tập trung tại LUMA Plaza**:
+    - Điểm danh 7 ngày, đăng nhập Google và xóa dữ liệu máy chủ (`DELETE /save`) nằm duy nhất tại LUMA Plaza; khi đăng nhập ở Plaza, lưu chung phiên sang `lpAcct` để bấm **VÀO CHƠI** sang Poker tự nhận luôn tài khoản.
+    - Nâng `sw.js` lên `lpz-v3`.
+  - Trước đó (`72586df`): dựng sảnh 450×900 đồng bộ đồ họa 16+ LUMA POKER (`bg-lobby.webp`, `Baloo 2`, ví 2 viên nang + `gold.webp` 3D, `nu-banner.webp`, `nu-lounge.webp`, `nu-host.webp`, 3 tranh khu `zone-*.webp`, thanh 5 nút đáy).
 - **Đã kiểm thật**:
   - `node selftest.js`: **7/7 đạt, 0 lỗi**.
-  - Trình duyệt thật tại `http://localhost:8749/LUMA-PLAZA/?v=2` (450×900): **0 lỗi JS, 0 lỗi 404** (toàn bộ 27 tài nguyên ảnh/phông tải 200 OK); đã kiểm thật điểm danh 7 ngày (`nu-host`), bảng Kho Vàng đổi `5 vàng → 10K chip`, thẻ xem trước **Nông trại** (`zone-farm.webp`) và nút **VÀO BÀN** của LUMA POKER.
+  - Trình duyệt thật 450×900 (`http://localhost:8749/LUMA-PLAZA/?v=3`): **0 lỗi JS, 0 lỗi 404**; kiểm trọn luồng `LUMA Plaza` (1 mục `SẢNH GAME`, nút `VÀO CHƠI`) → `LUMA POKER` (không còn banner/popup điểm danh trùng, Nhiệm vụ thưởng cả Chip + Vàng, Cài đặt dẫn về Plaza) → bấm Vàng → **Ra sảnh LUMA Plaza** quay lại mượt.
 - **Chưa làm / chưa kiểm**:
-  - Chưa thử đăng nhập Google thật ở origin `localhost:8741` trên LUMA Plaza (do cổng 8741 đang bị tiến trình server cũ của `LUMA-POKER` giữ).
-  - Chưa có game con kiếm Vàng thật đầu tiên (Nông trại / Đấu trường / Phiêu lưu).
-  - Chưa có bộ icon PWA riêng cho LUMA Plaza.
+  - Chưa thử đăng nhập Google thật ở origin `localhost:8741` (cổng 8741 đang bị server cũ giữ).
+  - Chưa có game con tiếp theo (**Nông trại** / **Đấu trường** / **Phiêu lưu**) và bộ icon PWA riêng cho Plaza.
 - **Chờ Sếp**:
-  - Duyệt giao diện sảnh LUMA Plaza bản mới và chọn game kiếm Vàng đầu tiên muốn dựng (**Nông trại** / **Đấu trường** / **Phiêu lưu**).
+  - Chọn game con tiếp theo muốn dựng trong **SẢNH GAME** (**Nông trại** / **Đấu trường** / **Phiêu lưu**).
 - **Việc tiếp theo**:
-  1. Dựng game kiếm Vàng đầu tiên theo lựa chọn của Sếp, nối thưởng Vàng về `VAULT`.
-  2. Thử đăng nhập Google thật trên `localhost:8741` (chung origin giữa Plaza và Poker).
-  3. Nối nút sang LUMA Plaza từ bảng Vàng của `LUMA-POKER` khi triển khai web chính thức.
+  1. Dựng game con tiếp theo theo lựa chọn của Sếp, nối thưởng Vàng về `VAULT`.
+  2. Thử đăng nhập Google thật chung Plaza ↔ Poker trên `localhost:8741`.
 - **Lệnh**:
   - Kiểm: `node selftest.js`.
-  - Xem trên trình duyệt: `python -m http.server 8749 --bind 127.0.0.1 --directory D:\DUY.LUMA\LUMALab\games` → mở `http://localhost:8749/LUMA-PLAZA/`.
+  - Xem chung Plaza + Poker: `python -m http.server 8749 --bind 127.0.0.1 --directory D:\DUY.LUMA\LUMALab\games` → mở `http://localhost:8749/LUMA-PLAZA/`.
 
 ## Quyết định còn hiệu lực
 
-- 21/12 (Sếp): LUMA Plaza nằm ở dự án riêng `games\LUMA-PLAZA`, giữ `games\LUMA-POKER` nguyên vẹn.
-- 21/12 (Sếp): Sảnh LUMA Plaza đồng bộ phong cách 16+ sang trọng của LUMA POKER (nền đại lộ, chữ viền `Baloo 2`, ví viên nang tràn mép, băng xéo, thẻ tranh 3D, thanh 5 nút đáy).
+- 21/12 (Sếp): LUMA Plaza nằm ở dự án riêng `games\LUMA-PLAZA`, giữ `games\LUMA-POKER` riêng repo.
+- 21/12 (Sếp): Chuyển mọi phần trùng (điểm danh, đăng nhập Google, xóa dữ liệu máy chủ) ra tập trung tại LUMA Plaza, tránh 2 nơi trùng nội dung.
+- 21/12 (Sếp): Chỉ có một **SẢNH GAME** duy nhất cho mọi game con; nút vào Poker ghi **VÀO CHƠI**; game nào (kể cả Poker) cũng có cách kiếm Vàng chỉ cần chơi.
 - 21/12 (Sếp): Trần thu nhập offline tạm trên máy chủ `VAULT` là **100M chip / ngày** và **1.000 vàng / ngày**.
-- 21/12 (Sếp): LUMA POKER là cánh cửa bí mật; chỉ hé lộ LUMA Plaza khi người chơi cần/tò mò về Vàng. Vàng dùng chung toàn Plaza, đổi một chiều sang Chip, không đổi ngược, không nạp tiền thật.
 
 <!-- LICH-SU -->

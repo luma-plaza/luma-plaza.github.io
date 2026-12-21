@@ -67,7 +67,10 @@
   let gisReady = false, syncing = false, toastT = 0;
 
   const saveSt = () => ls.set(K_STATE, JSON.stringify(st));
-  const saveAcct = () => acct ? ls.set(K_ACCT, JSON.stringify(acct)) : ls.del(K_ACCT);
+  const saveAcct = () => {
+    if (acct) { const raw = JSON.stringify(acct); ls.set(K_ACCT, raw); ls.set('lpAcct', raw); }
+    else { ls.del(K_ACCT); ls.del('lpAcct'); }
+  };
   const loggedIn = () => !!(acct && acct.token && acct.exp > Date.now());
 
   function toast(msg) {
@@ -164,11 +167,12 @@
     $('featured').innerHTML = `<div class="pHero" id="pokerCard">
       <div class="phArt"></div><div class="phShade"></div>
       <span class="phTag">ĐANG MỞ</span>
+      <span class="phGold"><i class="goldI"></i>Kiếm Vàng</span>
       <img src="img/logo.webp" alt="LUMA POKER" class="phLogo">
-      <p class="phSub">Texas Hold'em &amp; Sit &amp; Go · 9 ghế · chơi cùng bạn bè và AI</p>
+      <p class="phSub">Texas Hold'em &amp; Sit &amp; Go · chơi &amp; làm nhiệm vụ nhận cả Chip lẫn Vàng</p>
       <div class="phFoot">
         <span class="phChip"><i class="chipI"></i>${C.fmt(st.chips)} chip</span>
-        <button class="go phGo" id="btnPlayPoker">VÀO BÀN</button>
+        <button class="go phGo" id="btnPlayPoker">VÀO CHƠI</button>
       </div>
     </div>`;
     const goPoker = () => {
@@ -238,10 +242,10 @@
     const on = loggedIn();
     $('lName').textContent = on ? (acct.name || 'LUMA PLAZA') : 'LUMA PLAZA';
     $('acctBadge').textContent = on ? (acct.email || 'Đã đồng bộ VAULT') : 'Chạm để đăng nhập';
-    $('syncTag').textContent = on ? 'Ví máy chủ · VAULT' : 'Ví máy · khách';
+    $('syncTag').textContent = on ? 'VAULT · Chơi nào cũng có Vàng' : 'Chơi game nào cũng có Vàng';
     $('vaultInfo').textContent = on
-      ? `Đã nối tài khoản ${acct.email || 'Google'}. Số dư Vàng và Chip dùng chung trực tiếp với LUMA POKER.`
-      : 'Đăng nhập Google để đồng bộ ví Vàng và Chip trên máy chủ giữa LUMA Plaza và LUMA POKER.';
+      ? `Đã nối tài khoản ${acct.email || 'Google'}. Đăng nhập, điểm danh và ví Vàng + Chip dùng chung cho mọi game trong Sảnh Game.`
+      : 'Đăng nhập Google, điểm danh 7 ngày và ví Vàng chung nằm tại đây — mọi game trong Sảnh Game đều thưởng Vàng khi chơi.';
     $('acctOut').hidden = on;
     $('acctOn').hidden = !on;
     if (on) {
@@ -329,6 +333,15 @@
     try { window.google && google.accounts && google.accounts.id.disableAutoSelect(); } catch (e) {}
     acct = null; saveAcct(); paint();
     toast('Đã đăng xuất khỏi LUMA Plaza.');
+  };
+  if ($('acctDel')) $('acctDel').onclick = async () => {
+    const b = $('acctDel');
+    if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Bấm lần nữa để xóa vĩnh viễn dữ liệu trên máy chủ'; setTimeout(() => { if (b.dataset.armed) { b.dataset.armed = ''; b.textContent = 'Xóa dữ liệu đã lưu trên máy chủ'; } }, 4000); return; }
+    try {
+      const r = await api('DELETE', '/save');
+      if (r.ok) { acct = null; saveAcct(); paint(); toast('Đã xóa dữ liệu trên máy chủ và đăng xuất.'); }
+      else toast('Chưa xóa được, thử lại sau.');
+    } catch (e) { toast('Chưa xóa được, thử lại sau.'); }
   };
   document.querySelectorAll('[data-close]').forEach(b => { b.onclick = closeAll; });
   document.querySelectorAll('.ovl').forEach(o => { o.onclick = e => { if (e.target === o) closeAll(); }; });
