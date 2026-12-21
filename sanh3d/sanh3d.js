@@ -19,9 +19,9 @@ const STATIONS = [
   {id: 'reef',   name: 'LUMA REEF',         tag: 'Hồ cá VIP · săn biến dị',  live: true,  url: '../fish/index.html',   fx: 'glass', fade: '#2a9fd0', x: -2.0, z: -5.4, to: [.6, 9]},
   {id: 'blocks', name: 'LUMA BLOCKS',       tag: 'Xếp hình kiếm Vàng',       live: true,  url: '../blocks/index.html', fx: 'screen',fade: '#6b2fc0', x: 2.0,  z: -5.4, to: [-.6, 9]},
   {id: 'runner', name: 'CÁ CHẠY (tên tạm)', tag: 'Chạy vô tận dưới nước · sắp mở', live: false, url: '',            fx: 'dive',  fade: '#0b5f8a', x: 0,    z: -8.3, to: [0, 9]},
-  {id: 'vault',  name: 'KHO VÀNG',          tag: 'Ví Vàng và Chip',          live: false, url: '../index.html',        fx: 'near',  fade: '#f2bb48', x: 2.0, z: 2.3, to: [-1.2, 9], note: 'Mở Kho Vàng (trong Plaza)'},
-  {id: 'daily',  name: 'ĐIỂM DANH',         tag: '7 ngày nhận quà',          live: false, url: '../index.html',        fx: 'near',  fade: '#f2bb48', x: 2.15, z: -8.9, to: [0, 9], note: 'Mở Điểm danh (trong Plaza)'},
-  {id: 'friends',name: 'BẠN BÈ',            tag: 'Mời bạn, kết bạn',         live: false, url: '../index.html',        fx: 'near',  fade: '#c05a7a', x: -1.9, z: 2.3,  to: [1.2, 9], note: 'Mở Bạn bè (trong Plaza)'}
+  {id: 'vault',  name: 'KHO VÀNG',          tag: 'Ví Vàng và Chip',          live: false, url: '../index.html?lobby=2d',        go: 1, fx: 'near',  fade: '#f2bb48', x: 2.0, z: 2.3, to: [-1.2, 9], note: 'Mở Kho Vàng (trong Plaza)'},
+  {id: 'daily',  name: 'ĐIỂM DANH',         tag: '7 ngày nhận quà',          live: false, url: '../index.html?lobby=2d',        go: 1, fx: 'near',  fade: '#f2bb48', x: 2.15, z: -8.9, to: [0, 9], note: 'Mở Điểm danh (trong Plaza)'},
+  {id: 'friends',name: 'BẠN BÈ',            tag: 'Mời bạn, kết bạn',         live: false, url: '../index.html?lobby=2d&open=friends',        go: 1, fx: 'near',  fade: '#c05a7a', x: -1.9, z: 2.3,  to: [1.2, 9], note: 'Mở Bạn bè (trong Plaza)'}
 ];
 const N = STATIONS.length;
 STATIONS.forEach(s => {
@@ -33,7 +33,7 @@ STATIONS.forEach(s => {
 /* ---------- dựng cảnh ---------- */
 let renderer;
 try { renderer = new THREE.WebGLRenderer({canvas: cv, antialias: true, powerPreference: 'high-performance'}); }
-catch (e) { $('nogl').style.display = 'grid'; throw e; }
+catch (e) { $('nogl').style.display = 'grid'; setTimeout(() => location.replace('../index.html?lobby=2d'), 1500); throw e; }
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
 const scene = new THREE.Scene();
@@ -300,7 +300,7 @@ function phase2(s) {
     if (u > .45) fadeTo(s.fade, Math.min(1, (u - .45) / .55), 0);
   }, () => {
     fade.style.opacity = 1;
-    if (s.live && !STAY) { try { sessionStorage.setItem('lpEnter', s.id); } catch (_) {} location.href = s.url; return; }
+    if ((s.live || s.go) && !STAY) { try { if (s.live) sessionStorage.setItem('lpEnter', s.id); } catch (_) {} location.href = s.url; return; }
     toast(s.live ? 'Đã vào ' + s.name + ' (chế độ thử, không chuyển trang)' : (s.note || s.name));
     setTimeout(() => leave(s, P2, L2), 1100);
   });
@@ -351,6 +351,7 @@ function frame(now) {
     frames = 0; acc = 0; worst = 0;
   }
 }
+$('back').addEventListener('click', () => { try { localStorage.setItem('lpLobby', '2d'); } catch (_) {} });   // chọn Chế độ nhẹ thì nhớ lần sau
 setHL(null);
 requestAnimationFrame(frame);
 window.SANH3D = {STATIONS, get mode() { return mode; }, get hl() { return hl; }, hover: id => setHL(id), enter: id => enter(STATIONS.find(s => s.id === id)), info: () => renderer.info.render,

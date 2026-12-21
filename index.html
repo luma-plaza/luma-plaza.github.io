@@ -16,6 +16,11 @@
 <link rel="preload" href="fonts/baloo2-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="kit/kit.css">
 <link rel="stylesheet" href="plaza/plaza.css">
+<script>/* Sảnh mặc định là phòng 3D (sanh3d/). Ở lại sảnh 2D khi: ?lobby=2d, đang mở bảng (?open=), Sếp chọn "Chế độ nhẹ", máy tiết kiệm dữ liệu hoặc không có WebGL. Từ game về thì chạy hiệu ứng lùi ra khỏi đúng khu. */
+(function(){try{var q=location.search,s=sessionStorage,enter=s.getItem('lpEnter');s.removeItem('lpEnter');
+var two=/[?&](lobby=2d|open=|srv=)/.test(q)||localStorage.getItem('lpLobby')==='2d'||(navigator.connection&&navigator.connection.saveData);
+if(!two){var c=document.createElement('canvas');two=!(c.getContext('webgl2')||c.getContext('webgl'));}
+if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html');}}catch(e){}})();</script>
 <script>(function(){try{var p=JSON.parse(sessionStorage.getItem('lpPortal')||'null');if(p&&p.to==='plaza'&&Date.now()-p.t<6000)document.documentElement.classList.add('from-game');}catch(e){}})();</script>
 </head>
 <body class="v16">
@@ -155,6 +160,7 @@
         <button id="btnOpenFb">Góp ý tác giả</button>
         <button id="btnOpenCred">Ghi công</button>
       </div>
+      <div class="btns" style="margin-top:8px"><button id="btnLobby3d">Vào sảnh 3D</button></div>
       <p class="ver">LUMA PLAZA · v0.4 · đồng bộ VAULT &amp; Bạn bè · <a href="privacy.html" target="_blank" rel="noopener">Quyền riêng tư</a></p>
     </div>
   </div>

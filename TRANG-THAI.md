@@ -4,6 +4,8 @@
 
 ## Hiện tại (21/12/2026, Claude)
 
+- SẢNH 3D ĐÃ LÀ SẢNH MẶC ĐỊNH (21/12): index.html (gốc) tự chuyển sang sanh3d/ trừ khi có ?lobby=2d, ?open=, ?srv=, localStorage lpLobby='2d' (bấm "Chế độ nhẹ" trong 3D), saveData hoặc không có WebGL. Từ game bấm Về Plaza: 3D chạy hiệu ứng lùi ra đúng khu (sessionStorage lpEnter→lpExit, không cần sửa game). Kho Vàng/Điểm danh/Bạn bè trong 3D mở sảnh 2D (?lobby=2d, Bạn bè mở bảng bạn bè). Cài đặt Plaza có nút "Vào sảnh 3D". sw.js lpz-v61 precache sanh3d, vendor, room. Đã thử luồng thật trên trình duyệt thử: gốc→3D, Reef→về→lùi ra, Chế độ nhẹ nhớ lựa chọn. Chưa thử máy thật; nút Đóng (.px) bảng cài đặt 34px là lỗi cũ, chưa sửa.
+
 - SẢNH 3D ĐỔI HƯỚNG (21/12, Sếp chốt): một phòng cố định nhìn từ cửa, không xoay; chỉ/đặt tay thì món sáng, bấm thì zoom vào rồi vào game (xem docs/SANH-3D.md §7c). sanh3d/sanh3d.js đã viết lại; kiểm 360x640, 390x844, 412x915 sạch lỗi cơ bản, bay thử ?stay chạy được. Đã nướng sáng bằng Blender (tools/blender/build_room.py → sanh3d/room/*), 35 lệnh vẽ; kiểm lại 360x640/412x915 sạch, bay thử Poker chạy. Chưa nối vào Plaza (sảnh 2D vẫn là mặc định), sanh3d chưa vào precache sw.js, chưa thử máy thật.
 
 - Nền bể Reef đã đổi sang img/reef-depth.webp (sw.js lpz-v27, bỏ reef-garden khỏi cache; tệp reef-garden.webp còn trong thư mục, không dùng nữa).

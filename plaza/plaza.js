@@ -672,6 +672,7 @@
   // Góp ý & Ghi công Plaza
   $('btnOpenFb').onclick = () => { openOvl('fbOvl', 'settings'); setTimeout(() => $('fbMsg').focus(), 120); };
   $('btnOpenCred').onclick = () => openOvl('credOvl', 'settings');
+  $('btnLobby3d').onclick = () => { try { localStorage.removeItem('lpLobby'); } catch (e) {} location.href = 'sanh3d/index.html'; };
   $('fbSend').onclick = async () => {
     const msg = $('fbMsg').value.trim();
     if (msg.length < 3) { toast('Viết vài chữ trước khi gửi nhé.'); $('fbMsg').focus(); return; }
