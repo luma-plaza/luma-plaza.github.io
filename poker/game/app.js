@@ -205,7 +205,12 @@
     b.innerHTML = `<i class="chipI" style="--cc:${chipColor(v)}"></i>${fmt(v)}`; b.style.opacity = 1;
   }
   const chipColor = v => { const bb = G.T.bb; return v >= bb * 20 ? '#1c1921' : v >= bb * 5 ? '#9c43e5' : v >= bb * 2 ? '#62ac2a' : v >= bb ? '#dc2936' : '#2b7ec9'; };
-  function setPot() { const v = G.disp.pot; $('pot').innerHTML = v ? `<span>${fmt(v)}</span>` : ''; $('pot').style.opacity = v ? 1 : 0; DEPTH.pile(v, G.T.bb); }
+  function setPot() {
+    const live = (G.disp.pot || 0) + (G.disp.bet ? G.disp.bet.reduce((a, b) => a + b, 0) : 0);
+    $('pot').innerHTML = live ? `<span>POT ${fmt(live)}</span>` : '';
+    $('pot').style.opacity = live ? 1 : 0;
+    DEPTH.pile(live, G.T.bb);
+  }
   function bubble(i, kind, amt) {
     const b = $('seat' + i).querySelector('.bub');
     const label = { fold: 'FOLD', check: 'CHECK', call: 'CALL', raise: 'RAISE', bet: 'BET', allin: 'ALL-IN', sb: 'SB', bb: 'BB' }[kind] || kind;
@@ -243,7 +248,7 @@
     const sp = G.pos[i], bp = betPos(i);
     if (toPot) { G.disp.pot += amt; return FX.chips(sp[0], sp[1], PILE[0], PILE[1], 1).then(setPot); }
     G.disp.bet[i] += amt;
-    return FX.chips(sp[0], sp[1], bp[0], bp[1], Math.ceil(amt / G.T.bb) + 1, chipColor(G.disp.bet[i])).then(() => setBet(i));
+    return FX.chips(sp[0], sp[1], bp[0], bp[1], Math.ceil(amt / G.T.bb) + 1, chipColor(G.disp.bet[i])).then(() => { setBet(i); setPot(); });
   }
   const EV = {
     async hand(e) {
@@ -477,9 +482,14 @@
   let rTo = 0;
   function openRaise() {
     const L = G.L, pot = L.pot + L.toCall, q = $('rQuick'), bb = G.T.bb;
-    const opts = [['POT', L.highBet + L.toCall + pot], ['1/2', L.highBet + L.toCall + Math.round(pot / 2)], ['MIN', L.minTo]];
-    if (!L.highBet) opts.splice(2, 0, ['3BB', 3 * bb]);
-    q.innerHTML = opts.filter(o => o[1] < L.maxTo && o[1] >= L.minTo).slice(0, 3).map(o => `<button data-to="${o[1]}">${o[0]}<small>${fmt(o[1])}</small></button>`).join('');
+    const raw = [['ALL IN', L.maxTo], ['POT', L.highBet + L.toCall + pot], ['1/2', L.highBet + L.toCall + Math.round(pot / 2)], ['4BB', 4 * bb], ['3BB', 3 * bb], ['2BB', 2 * bb], ['1BB', bb], ['MIN', L.minTo]];
+    const seen = new Set(), opts = [];
+    for (const o of raw) {
+      if (o[1] < L.minTo || o[1] > L.maxTo || seen.has(o[1])) continue;
+      seen.add(o[1]); opts.push(o);
+      if (opts.length >= 6) break;
+    }
+    q.innerHTML = opts.map(o => `<button data-to="${o[1]}">${o[0]}<small>${fmt(o[1])}</small></button>`).join('');
     q.querySelectorAll('button').forEach(b => b.onclick = () => setRaise(+b.dataset.to));
     setRaise(G.coachTo && G.coachTo >= L.minTo ? G.coachTo : L.minTo); $('raisePanel').classList.add('on'); S('slide');
   }
