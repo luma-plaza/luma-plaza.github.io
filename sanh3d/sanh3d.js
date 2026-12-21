@@ -477,7 +477,7 @@ function resize() {
   camera.aspect = w / h; camera.updateProjectionMatrix();
 }
 new ResizeObserver(resize).observe(wrap); resize();
-const fpsEl = $('fps'), showFps = !Q.has('nofps');
+const fpsEl = $('fps'), showFps = Q.has('fps');
 let last = performance.now(), acc = 0, frames = 0, worst = 0, fpsT = performance.now(), slow = 0, fast = 0, lastDraw = 0;
 function frame(now) {
   requestAnimationFrame(frame);
@@ -556,10 +556,21 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && mode === 'panel') p
 
 /* nhãn nổi trên từng khu: chạm nhãn = chạm khu */
 const TAGS = {poker: ['ĐÁNH BÀI', 2.0], reef: ['NUÔI CÁ', 3.6], blocks: ['XẾP HÌNH', 3.3], runner: ['BƠI', 3.4], vault: ['KHO VÀNG', 2.6], daily: ['ĐIỂM DANH', 3.6], friends: ['BẠN BÈ', 1.9], events: ['SỰ KIỆN', 2.8], settings: ['CÀI ĐẶT', 2.35]};
+const GLYPH = {
+  poker: 'M12 3c3 4 7 6 7 10a4 4 0 0 1-7 2.5A4 4 0 0 1 5 13c0-4 4-6 7-10zM12 15v5M9 20h6',
+  reef: 'M3 12c3-5 9-6 13-2l5-3v10l-5-3c-4 4-10 3-13-2zM8 11h.01',
+  blocks: 'M4 4h6v6H4zM14 4h6v6h-6zM14 14h6v6h-6zM4 14h6v6H4z',
+  runner: 'M3 9c3-3 6 3 9 0s6 3 9 0M3 15c3-3 6 3 9 0s6 3 9 0',
+  vault: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8v8M9.5 10.5h5M9.5 13.5h5',
+  daily: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4',
+  friends: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19c0-3 3-5 6-5s6 2 6 5M17 10a2.5 2.5 0 1 0 0-5M16 14c3 0 5 2 5 5',
+  events: 'M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-3-4-6-1-4 0M12 7c3-4 6-1 4 0',
+  settings: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2'
+};
 const tagDot = {}, tagEls = {};
 const tagsBox = $('tags');
 for (const s of STATIONS) { const el = document.createElement('div'); el.className = 'tag'; el.onclick = () => { if (mode === 'idle') enter(s); }; tagsBox.appendChild(el); tagEls[s.id] = el; }
-function refreshTags() { for (const s of STATIONS) { const el = tagEls[s.id]; el.innerHTML = TAGS[s.id][0] + (tagDot[s.id] ? '<i class="dot">!</i>' : ''); } tagSig = ''; }
+function refreshTags() { for (const s of STATIONS) { const el = tagEls[s.id]; el.innerHTML = '<span class="gem"><svg viewBox="0 0 24 24"><path d="' + GLYPH[s.id] + '"/></svg>' + (tagDot[s.id] ? '<i class="dot">!</i>' : '') + '</span><b>' + TAGS[s.id][0] + '</b>'; } tagSig = ''; }
 let tagSig = '';
 refreshTags();
 function placeTags() {

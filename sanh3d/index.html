@@ -76,10 +76,20 @@
   #name{min-height:48px}
   /* nhãn nổi trên từng khu */
   #tags{position:absolute;inset:0;pointer-events:none;overflow:hidden;transition:opacity .3s}
-  .tag{position:absolute;left:0;top:0;white-space:nowrap;padding:4px 9px;border-radius:9px;background:rgba(18,6,12,.72);color:#ffe9b0;font:800 10px/1.2 inherit;letter-spacing:.3px;
-    pointer-events:auto;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(242,187,72,.38);transition:opacity .2s,filter .2s}
-  .tag.on{color:#2a1604;background:linear-gradient(#ffe69a,#f2b843);box-shadow:0 0 14px #f2bb48aa}
-  .tag .dot{position:static;display:inline-block;margin-left:5px;vertical-align:middle;box-shadow:none}
+  /* nhãn khu kiểu AAA: huy hiệu hình thoi + biểu tượng nét vàng + tên có quầng bóng, không đóng hộp */
+  .tag{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;gap:3px;white-space:nowrap;color:#fff4d2;
+    pointer-events:auto;cursor:pointer;transition:opacity .2s,filter .2s;-webkit-tap-highlight-color:transparent}
+  .tag .gem{position:relative;width:32px;height:32px;display:grid;place-items:center;color:#ffe9a3;transition:transform .2s,color .2s}
+  .tag .gem::before{content:'';position:absolute;inset:3px;transform:rotate(45deg);border-radius:6px;
+    background:linear-gradient(160deg,rgba(14,34,74,.82),rgba(6,16,40,.9));border:1.5px solid #f2bb48;
+    box-shadow:0 0 12px rgba(242,187,72,.45),inset 0 0 8px rgba(242,187,72,.28),0 3px 8px rgba(0,0,0,.6);transition:background .2s,box-shadow .2s}
+  .tag .gem svg{position:relative;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px #000a)}
+  .tag b{font:800 11px/1.1 inherit;letter-spacing:.14em;text-shadow:0 1px 2px #000,0 2px 8px rgba(0,0,0,.95),0 0 16px rgba(0,0,0,.8)}
+  .tag b::after{content:'';display:block;height:1px;margin:3px auto 0;width:70%;background:linear-gradient(90deg,transparent,#f2bb48,transparent)}
+  .tag.on .gem{color:#2a1604;transform:scale(1.14)}
+  .tag.on .gem::before{background:linear-gradient(160deg,#fff0b0,#f2b843);box-shadow:0 0 20px #f2bb48,0 0 6px #fff4c8}
+  .tag.on b{color:#fff;text-shadow:0 1px 2px #000,0 0 14px rgba(242,187,72,.9)}
+  .tag .dot{position:absolute;top:-1px;right:-2px;min-width:15px;height:15px;font:800 9.5px/15px inherit;box-shadow:0 0 0 2px #0a1834}
   /* khung bảng nhúng: sảnh 2D chỉ hiện các bảng, phủ lên phòng */
   #panel{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:30;background:transparent;visibility:hidden;pointer-events:none}
   #panel.on{visibility:visible;pointer-events:auto}
@@ -159,6 +169,6 @@
 <script src="../core/plaza.js"></script>
 <script src="../plaza/webbar.js"></script>
 <script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>
-<script type="module" src="sanh3d.js?v=88"></script>
+<script type="module" src="sanh3d.js?v=98"></script>
 </body>
 </html>
