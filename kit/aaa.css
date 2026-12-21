@@ -190,3 +190,13 @@ html body .cfm .cfmNo{min-height:44px;background:none!important;border:0!importa
 /* 25. Nút chuyển sảnh: "✦ Sảnh 2D" (Sảnh 3D) giống y hệt "✦ Sảnh 3D" (Plaza 2D), cùng bên phải */
 #top2 .go3dBtn{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;margin-left:auto;min-height:44px;padding:0 16px;box-sizing:border-box;
   font:900 13.5px/1 var(--display,inherit);letter-spacing:.03em;white-space:nowrap;text-decoration:none}
+
+/* 26. Reef: thanh thời gian trên đầu cá khi chạm (không hộp, chỉ chữ nổi + thanh sáng), tự mờ dần */
+.swimFish .fBar{position:absolute;left:50%;bottom:86%;width:132px;display:grid;justify-items:center;gap:4px;transform:translate(-50%,6px) scale(.92);opacity:0;pointer-events:none;transition:opacity .5s ease,transform .35s cubic-bezier(.2,.8,.2,1);z-index:5}
+.swimFish.showBar .fBar{opacity:1;transform:translate(-50%,0) scale(1);transition-duration:.18s,.3s}
+.swimFish .fBar b{font:800 13px/1 var(--display,inherit);color:#e9fffb;white-space:nowrap;text-shadow:0 0 8px rgba(80,230,220,.9),0 1px 3px #000,0 2px 8px #000}
+.swimFish .fBar i{display:block;width:100%;height:7px;border-radius:7px;background:rgba(2,16,30,.45);box-shadow:0 0 0 1px rgba(160,255,245,.28),0 2px 6px rgba(0,0,0,.5);overflow:hidden}
+.swimFish .fBar u{display:block;height:100%;border-radius:7px;background:linear-gradient(90deg,#33e0d0,#8bf08a 55%,#ffd35e);box-shadow:0 0 10px rgba(90,255,220,.8);transition:width .6s}
+.swimFish .fBar.hungry b{color:#ffd9d2;text-shadow:0 0 8px rgba(255,90,70,.95),0 1px 3px #000}.swimFish .fBar.hungry u{background:linear-gradient(90deg,#ff7a5a,#ffb347);box-shadow:0 0 10px rgba(255,120,80,.8)}
+.swimFish .fBar.mature b{color:#ffe9a3;text-shadow:0 0 10px rgba(242,187,72,.95),0 1px 3px #000}.swimFish .fBar.mature u{background:linear-gradient(90deg,#ffe69a,#f2b843);box-shadow:0 0 12px rgba(242,187,72,.9)}
+.watching .fBar,.editing .fBar{display:none}

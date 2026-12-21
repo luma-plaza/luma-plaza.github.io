@@ -336,7 +336,9 @@ function createReefScene({st,options, save, toast, renderAll, updateFood, readWa
     const f = fish().find(f => String(f.id) === el.dataset.fish);
     if (!f) return;
     const sp = A.byId(f.speciesId);
-    toast(sp.name+' · '+(A.fishStage(f).hungry ? 'Cần '+A.foodById(sp.food).name : el.querySelector('.fTag').textContent),1600);
+    el.classList.add('showBar');
+    clearTimeout(el._barT);
+    el._barT = setTimeout(() => el.classList.remove('showBar'),3200);
     const rect = tank.getBoundingClientRect();
     burst((e.clientX-rect.left)/rect.width*100,(e.clientY-rect.top)/rect.height*100,'#cdfaff',4);
   };

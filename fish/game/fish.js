@@ -215,6 +215,14 @@
     return info.mature ? 'Bán +' + A.sellPrice(f) + 'V' : info.hungry ? 'Đói' : fmtTime(info.remainSec);
   }
 
+  // Thanh thời gian lớn nổi trên đầu cá (hiện khi chạm vào cá, tự mờ dần).
+  function paintBar(el, f, info) {
+    const bar = el.querySelector('.fBar'); if (!bar) return;
+    bar.querySelector('b').textContent = info.mature ? 'Trưởng thành · bán +' + A.sellPrice(f) + 'V' : info.hungry ? 'Đói — cho ăn đi!' : 'Còn ' + fmtTime(info.remainSec);
+    bar.querySelector('u').style.width = (info.pct * 100).toFixed(1) + '%';
+    bar.classList.toggle('hungry', info.hungry); bar.classList.toggle('mature', info.mature);
+  }
+
   function renderTank() {
     const list = A.fishInTank(st, st.activeTank);
     const box = $('tankCanvas');
@@ -232,6 +240,7 @@
         el.classList.toggle('isHungry', info.hungry);
         el.classList.toggle('isMature', info.mature);
         el.querySelector('.fTag').textContent = fishTag(f, info);
+        paintBar(el, f, info);
       });
       return;
     }
@@ -246,8 +255,10 @@
       return `<div class="${cls.join(' ')}" data-fish="${f.id}" data-sheet="${sp.id}-${f.variant || 'normal'}">
         <span class="body">${fishSprite(sp, f.variant)}<i class="strip"></i></span>
         <span class="fTag">${tag}</span>
+        <span class="fBar"><b></b><i><u></u></i></span>
       </div>`;
     }).join('');
+    list.forEach((f, i) => paintBar(box.children[i], f, A.fishStage(f)));
   }
 
   function renderPanel() {
