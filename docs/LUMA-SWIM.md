@@ -59,7 +59,7 @@ Theo cùng khuôn với Blocks: đạt **mốc quãng đường trong MỘT ván
 
 ## 7. Cửa hàng nhỏ và trang trí (tùy chọn, sau bản thử)
 
-Vàng mua: màu vệt bong bóng, khung viền số điểm (cùng kiểu "khung mua để trang trí" đã làm cho Reef/Blocks). Không có món nào làm chạy dễ hơn.
+[Đã làm 21/12, xem TRANG-THAI] Vàng mua: màu vệt bong bóng, khung viền số điểm, màu ngọc trai (cùng kiểu "khung mua để trang trí" đã làm cho Reef/Blocks). Không có món nào làm chạy dễ hơn.
 
 ## 8. Âm thanh
 

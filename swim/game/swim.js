@@ -97,6 +97,38 @@ const bubGeo = new THREE.BufferGeometry(); bubGeo.setAttribute('position', new T
 const bubbles = new THREE.Points(bubGeo, new THREE.PointsMaterial({color: 0xdff6ff, size: .14, transparent: true, opacity: .7, depthWrite: false}));
 scene.add(bubbles);
 
+/* ---------- trang trí đã mua: vệt nước sau cá, khung số mét, màu ngọc trai ---------- */
+const TRAIL_N = 48, trPos = new Float32Array(TRAIL_N * 3), trCol = new Float32Array(TRAIL_N * 3), trLife = new Float32Array(TRAIL_N);
+const trGeo = new THREE.BufferGeometry();
+trGeo.setAttribute('position', new THREE.BufferAttribute(trPos, 3)); trGeo.setAttribute('color', new THREE.BufferAttribute(trCol, 3));
+const dotTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), gr = x.createRadialGradient(16, 16, 1, 16, 16, 15);
+  gr.addColorStop(0, '#fff'); gr.addColorStop(.55, '#ffffffcc'); gr.addColorStop(1, '#ffffff00'); x.fillStyle = gr; x.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); })();
+const trail = new THREE.Points(trGeo, new THREE.PointsMaterial({size: .17, map: dotTex, vertexColors: true, transparent: true, opacity: .95, depthWrite: false}));
+trail.frustumCulled = false; trail.visible = false; scene.add(trail);
+let trailId = 'trail:none', trI = 0, trAcc = 0;
+const tmpC = new THREE.Color();
+function applyCosmetics() {
+  trailId = R.equipped(save, 'trail').id;
+  const fr = R.equipped(save, 'frame').id.split(':')[1], m = $('meters').parentNode;
+  m.className = 'rnMeters' + (fr === 'none' ? '' : ' fr-' + fr);
+  const pe = R.equipped(save, 'pearl');
+  if (typeof MV !== 'undefined' && MV.pearl) { const none = pe.id === 'pearl:none'; MV.pearl.color.set(none ? '#ffffff' : pe.color); MV.pearl.emissive.set(none ? 0xaedcff : pe.color); MV.pearl.emissiveIntensity = none ? .7 : .45; }
+}
+function trailStep(dt, x, y, speed, tt) {
+  trail.visible = trailId !== 'trail:none' && !calm() && mode === 'play';
+  if (!trail.visible) return;
+  trAcc += dt;
+  while (trAcc > .025) {
+    trAcc -= .025; const i = trI++ % TRAIL_N;
+    trPos[i * 3] = x + (Math.random() - .5) * .3; trPos[i * 3 + 1] = y + .1 + Math.random() * .3; trPos[i * 3 + 2] = 1.3; trLife[i] = 1;
+    if (trailId === 'trail:rainbow') tmpC.setHSL((tt * .6 + i * .07) % 1, .9, .62); else tmpC.set(R.itemById(trailId).color);
+    trCol[i * 3] = tmpC.r; trCol[i * 3 + 1] = tmpC.g; trCol[i * 3 + 2] = tmpC.b;
+  }
+  for (let i = 0; i < TRAIL_N; i++) { if (trLife[i] > 0) { trLife[i] -= dt * 1.4; trPos[i * 3 + 2] += speed * dt; trPos[i * 3 + 1] += dt * .4; } else trPos[i * 3 + 1] = -99; }
+  trGeo.attributes.position.needsUpdate = true; trGeo.attributes.color.needsUpdate = true;
+}
+
+
 // cá của người chơi (mặt quay về phía -z)
 const fish = new THREE.Group(); let tail = new THREE.Group();
 {
@@ -215,10 +247,35 @@ function showReady() {
   overlay('<h2>LUMA SWIM</h2><p>Bơi dưới nước, né chướng ngại, ăn ngọc trai. Bản thử.</p>' + pickerHtml() + '<div class="tiers">' +
     R.REWARD_TIERS.map(t => '<div><span>Đạt ' + fmt(t.score) + ' m</span><b>' + t.gold + ' Vàng</b></div>').join('') +
     '<div><span>Tối đa mỗi ngày</span><b>' + R.DAILY_GOLD_CAP + ' Vàng</b></div></div>' +
-    '<p>Kỷ lục: <b style="color:#fff">' + fmt(save.best) + ' m</b></p><button class="btnGold" id="goBtn">BẮT ĐẦU</button>' +
+    '<p>Kỷ lục: <b style="color:#fff">' + fmt(save.best) + ' m</b></p><button class="btnGold" id="goBtn">BẮT ĐẦU</button><button class="btnGhost" id="shopBtn">Cửa hàng trang trí</button>' +
     '<p style="margin-top:10px"><span class="onTouch">Vuốt trái/phải đổi làn · lên nhảy · xuống lặn · chạm nửa màn để đổi làn</span><span class="onKeys">← → đổi làn · ↑ nhảy · ↓ lặn</span></p>');
   $('goBtn').onclick = start;
-  document.querySelectorAll('.pick button').forEach(b => b.onclick = () => { lsSet(K_PICK, b.dataset.f); paintFish(); showReady(); });
+  $('shopBtn').onclick = showShop;
+  document.querySelectorAll('.pick:not(.tabs) button').forEach(b => b.onclick = () => { lsSet(K_PICK, b.dataset.f); paintFish(); showReady(); });
+}
+let shopCat = 'trail', confirmId = null, confirmT = 0;
+function showShop() {
+  mode = 'shop';
+  const gold = readWallet().gold;
+  overlay('<h2>Cửa hàng</h2><p>Chỉ đổi vẻ ngoài, không món nào làm chơi dễ hơn. Bạn có <b style="color:#ffe69a">' + fmt(gold) + ' Vàng</b>.</p>' +
+    '<div class="pick tabs">' + R.SHOP_CATS.map(c => '<button data-c="' + c.id + '" class="' + (c.id === shopCat ? 'on' : '') + '" style="--c:#f2bb48">' + c.name + '</button>').join('') + '</div>' +
+    '<div class="shop">' + R.SHOP.filter(i => i.cat === shopCat).map(i => {
+      const own = R.isOwned(save, i.id), on = R.equipped(save, i.cat).id === i.id;
+      const btn = on ? '<span class="tag">Đang dùng</span>' : own ? '<button data-u="' + i.id + '" class="sm">Dùng</button>'
+        : '<button data-b="' + i.id + '" class="sm buy' + (gold < i.price ? ' no' : '') + '">' + (confirmId === i.id ? 'Chắc chắn?' : i.price + ' Vàng') + '</button>';
+      return '<div class="item"><i style="background:' + i.color + '"></i><span>' + i.name + '</span>' + btn + '</div>';
+    }).join('') + '</div><button class="btnGhost" id="shopBack">Quay lại</button>');
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { shopCat = b.dataset.c; confirmId = null; showShop(); });
+  document.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { R.equip(save, b.dataset.u); persist(); applyCosmetics(); beep(660, .08, 'sine', .05); showShop(); });
+  document.querySelectorAll('[data-b]').forEach(b => b.onclick = () => {
+    const id = b.dataset.b, it = R.itemById(id);
+    if (readWallet().gold < it.price) { toast('Chưa đủ Vàng'); return; }
+    if (confirmId !== id || Date.now() - confirmT > 4000) { confirmId = id; confirmT = Date.now(); showShop(); return; }
+    const res = R.buy(save, id, readWallet().gold);
+    if (res.ok) { addGold(-res.price); R.equip(save, id); persist(); applyCosmetics(); beep(880, .1, 'sine', .07); beep(1320, .14, 'sine', .06, .08); toast('Đã mua ' + it.name); }
+    confirmId = null; showShop();
+  });
+  $('shopBack').onclick = () => { confirmId = null; showReady(); };
 }
 function showPause() {
   mode = 'paused'; musicSet(true, true);
@@ -334,6 +391,7 @@ function frame(now) {
   fogCol.copy(FOG_NEAR).lerp(FOG_DEEP, Math.min(1, dist / 4500)); scene.background.copy(fogCol); scene.fog.color.copy(fogCol);
   // bong bóng
   if (!calm()) { bubbles.visible = true; for (let i = 0; i < BUB; i++) { bubPos[i * 3 + 1] += bubSpd[i] * dt; bubPos[i * 3 + 2] += (g && mode === 'play' ? R.speedAt(dist) : 2) * dt; if (bubPos[i * 3 + 1] > 7 || bubPos[i * 3 + 2] > 7) { bubPos[i * 3 + 1] = 0; bubPos[i * 3 + 2] = -52; bubPos[i * 3] = (Math.random() - .5) * 14; } } bubGeo.attributes.position.needsUpdate = true; } else bubbles.visible = false;
+  trailStep(dt, x, fish.position.y, g && mode === 'play' ? R.speedAt(dist) : 0, tt);
   renderer.render(scene, camera);
   // đo khung hình, tự co độ nét
   if (dt > 0) { fpsAcc += dt; fpsN++; }
@@ -344,6 +402,6 @@ function frame(now) {
     fpsAcc = 0; fpsN = 0;
   }
 }
-paintHearts(); updateHud(); showReady();
+applyCosmetics(); paintHearts(); updateHud(); showReady();
 requestAnimationFrame(frame);
 window.SWIM = {bgm, get g() { return g; }, get mode() { return mode; }, start, R, info: () => renderer.info.render};

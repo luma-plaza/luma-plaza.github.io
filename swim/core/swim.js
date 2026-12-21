@@ -113,10 +113,44 @@
   /* ---------- Vàng ---------- */
   const tierGold = s => REWARD_TIERS.reduce((best, t) => s >= t.score ? t.gold : best, 0);
   const nextTier = s => REWARD_TIERS.find(t => s < t.score) || null;
-  const newSave = () => ({v: 1, best: 0, day: '', goldToday: 0, games: 0, pearls: 0, gold: 0});
+  /* ---------- cửa hàng trang trí: chỉ đổi vẻ ngoài, không món nào làm chơi dễ hơn ---------- */
+  const SHOP_CATS = [{id: 'trail', name: 'Vệt nước'}, {id: 'frame', name: 'Khung điểm'}, {id: 'pearl', name: 'Ngọc trai'}];
+  const SHOP = [
+    {id: 'trail:none', cat: 'trail', name: 'Bong bóng trắng', price: 0, color: '#dff6ff'},
+    {id: 'trail:teal', cat: 'trail', name: 'Xanh ngọc', price: 3, color: '#3be0c8'},
+    {id: 'trail:coral', cat: 'trail', name: 'Hồng san hô', price: 6, color: '#ff7a9a'},
+    {id: 'trail:gold', cat: 'trail', name: 'Ánh vàng', price: 10, color: '#ffd76a'},
+    {id: 'trail:rainbow', cat: 'trail', name: 'Cầu vồng', price: 20, color: '#c58bff'},
+    {id: 'frame:none', cat: 'frame', name: 'Không khung', price: 0, color: '#ffffff'},
+    {id: 'frame:gold', cat: 'frame', name: 'Viền vàng', price: 5, color: '#f2bb48'},
+    {id: 'frame:coral', cat: 'frame', name: 'Viền san hô', price: 5, color: '#ff6f91'},
+    {id: 'frame:pearl', cat: 'frame', name: 'Viền ngọc trai', price: 10, color: '#cfeaff'},
+    {id: 'frame:royal', cat: 'frame', name: 'Hoàng kim', price: 20, color: '#ffe08a'},
+    {id: 'pearl:none', cat: 'pearl', name: 'Ngọc trắng', price: 0, color: '#ffffff'},
+    {id: 'pearl:pink', cat: 'pearl', name: 'Ngọc hồng', price: 4, color: '#ff9ec7'},
+    {id: 'pearl:violet', cat: 'pearl', name: 'Ngọc tím', price: 4, color: '#b48cff'},
+    {id: 'pearl:gold', cat: 'pearl', name: 'Ngọc vàng', price: 8, color: '#ffd23a'},
+    {id: 'pearl:black', cat: 'pearl', name: 'Ngọc đen', price: 12, color: '#3a3f55'}
+  ];
+  const itemById = id => SHOP.find(i => i.id === id) || null;
+  const isOwned = (save, id) => { const it = itemById(id); return !!it && (it.price === 0 || save.owned.includes(id)); };
+  /* Mua: trả {ok, price} hoặc {ok:false, why}. Gọi nơi giữ ví trừ Vàng khi ok. */
+  function buy(save, id, gold) {
+    const it = itemById(id);
+    if (!it) return {ok: false, why: 'unknown'};
+    if (isOwned(save, id)) return {ok: false, why: 'owned'};
+    if (!(gold >= it.price)) return {ok: false, why: 'gold'};
+    save.owned.push(id); return {ok: true, price: it.price};
+  }
+  function equip(save, id) { const it = itemById(id); if (!it || !isOwned(save, id)) return false; save.equip[it.cat] = id; return true; }
+  const equipped = (save, cat) => { const id = save.equip[cat]; return itemById(id) && itemById(id).cat === cat && isOwned(save, id) ? itemById(id) : itemById(cat + ':none'); };
+  const newSave = () => ({v: 2, best: 0, day: '', goldToday: 0, games: 0, pearls: 0, gold: 0, owned: [], equip: {trail: 'trail:none', frame: 'frame:none', pearl: 'pearl:none'}});
   function normalizeSave(o) {
     const s = newSave(), n = v => Math.max(0, Math.floor(Number(v) || 0));
-    if (o && typeof o === 'object') { s.best = n(o.best); s.goldToday = n(o.goldToday); s.games = n(o.games); s.pearls = n(o.pearls); s.gold = n(o.gold); s.day = typeof o.day === 'string' ? o.day : ''; }
+    if (o && typeof o === 'object') { s.best = n(o.best); s.goldToday = n(o.goldToday); s.games = n(o.games); s.pearls = n(o.pearls); s.gold = n(o.gold);
+      if (Array.isArray(o.owned)) s.owned = [...new Set(o.owned.filter(id => itemById(id) && itemById(id).price > 0))];
+      if (o.equip && typeof o.equip === 'object') for (const c of SHOP_CATS) { const it = itemById(o.equip[c.id]); if (it && it.cat === c.id && (it.price === 0 || s.owned.includes(it.id))) s.equip[c.id] = it.id; }
+       s.day = typeof o.day === 'string' ? o.day : ''; }
     return s;
   }
   function rollDay(save, day) { if (save.day !== day) { save.day = day; save.goldToday = 0; } return save; }
@@ -135,6 +169,6 @@
   return {
     PERKS, perkOf, LANES, LANE_W, HEARTS, INVUL, JUMP_T, JUMP_H, DIVE_T, REWARD_TIERS, DAILY_GOLD_CAP, TYPES, PEARL_BONUS,
     newGame, step, laneMove, jump, dive, air, deep, dodges, drain, score, speedAt, rowGap, laneX, gen,
-    tierGold, nextTier, newSave, normalizeSave, rollDay, claim, endGame
+    SHOP_CATS, SHOP, itemById, isOwned, buy, equip, equipped, tierGold, nextTier, newSave, normalizeSave, rollDay, claim, endGame
   };
 });

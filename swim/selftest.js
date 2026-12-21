@@ -13,6 +13,24 @@ const clear = g => { g.obs.length = 0; g.nextZ = 1e9; };      // dọn đường
 const put = (g, type, lane, ahead) => g.obs.push({z: g.dist + ahead, lane, type, row: 99, hit: false});
 const run = (g, sec, dt = 1 / 60) => { for (let t = 0; t < sec && !g.over; t += dt) R.step(g, dt); };
 
+test('cửa hàng: mua đủ Vàng, không mua hai lần, thiếu Vàng thì từ chối, chỉ dùng món đã có', () => {
+  const sv = R.newSave();
+  eq(R.buy(sv, 'trail:gold', 9).why, 'gold');
+  eq(R.buy(sv, 'trail:gold', 10).ok, true); eq(R.buy(sv, 'trail:gold', 99).why, 'owned');
+  eq(R.buy(sv, 'trail:none', 99).why, 'owned'); eq(R.buy(sv, 'khong:co', 99).why, 'unknown');
+  eq(R.equip(sv, 'trail:rainbow'), false); eq(R.equip(sv, 'trail:gold'), true); eq(R.equipped(sv, 'trail').id, 'trail:gold');
+  eq(R.equip(sv, 'pearl:none'), true);
+});
+
+test('cửa hàng: lưu/đọc giữ món đã mua, bỏ id lạ, món chưa mua không được gắn', () => {
+  const sv = R.newSave(); R.buy(sv, 'frame:gold', 5); R.equip(sv, 'frame:gold');
+  const back = R.normalizeSave(JSON.parse(JSON.stringify(sv)));
+  eq(back.equip.frame, 'frame:gold'); eq(back.owned.length, 1);
+  const bad = R.normalizeSave({owned: ['xx', 'trail:gold', 'trail:gold'], equip: {trail: 'trail:rainbow', frame: 'trail:gold', pearl: 'pearl:pink'}});
+  eq(bad.owned.length, 1); eq(bad.equip.trail, 'trail:none'); eq(bad.equip.frame, 'frame:none'); eq(bad.equip.pearl, 'pearl:none');
+  eq(R.normalizeSave(null).equip.trail, 'trail:none');
+});
+
 test('kỹ năng cá: đổi làn nhanh, bất tử lâu, ngọc trai nhân điểm, loài lạ về mặc định', () => {
   const g1 = R.newGame(() => .5, 'guppy'), g2 = R.newGame(() => .5, 'neon'), g3 = R.newGame(() => .5, 'arowana'), g4 = R.newGame(() => .5, 'khong-co');
   eq(g1.perk.lane, .11); eq(g2.perk.invul, 2.3); eq(g3.perk.pearl, 2); eq(g4.perk.lane, undefined);
