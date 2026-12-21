@@ -6,12 +6,6 @@
   const K_FISH = 'lpFishState';
   const K_SW = 'lpSharedWallet';
 
-  function fit() {
-    const scale = Math.min(document.body.clientWidth / 450, document.body.clientHeight / 900);
-    $('stage').style.setProperty('--scale', scale);
-  }
-  new ResizeObserver(fit).observe(document.body);
-  fit();
 
 
 

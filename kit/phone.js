@@ -1,0 +1,24 @@
+/* LUMA PLAZA — khung điện thoại dọc dùng chung (Reef, Blocks và game con sau này).
+ * Thiết kế cho điện thoại: rộng cố định 450 đơn vị, CAO TUỲ MÀN HÌNH (800–1060) để lấp kín màn, không để dải đen trên máy dài.
+ * Máy ngắn thì co theo chiều cao. Màn ngang/PC chỉ hiện một cột điện thoại ở giữa.
+ * Đặt biến CSS: --k (tỉ lệ), --sh (chiều cao khung, px thiết kế). Tai thỏ: dùng env(safe-area-inset-*) chia cho --k. */
+(function () {
+  'use strict';
+  const root = document.documentElement, MIN_H = 800, MAX_H = 1060;
+  function fit() {
+    const vv = window.visualViewport;
+    const w = vv ? vv.width : innerWidth, h = vv ? vv.height : innerHeight;
+    let k = w / 450, H = h / k;
+    if (H < MIN_H) { k = h / MIN_H; H = MIN_H; }
+    if (H > MAX_H) H = MAX_H;
+    root.style.setProperty('--k', k.toFixed(4));
+    root.style.setProperty('--sh', H.toFixed(1) + 'px');
+  }
+  addEventListener('resize', fit);
+  addEventListener('orientationchange', fit);
+  if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+  fit();
+  // Không cho kéo giãn, kéo làm tải lại, chọn chữ, menu giữ lâu: cảm giác ứng dụng
+  document.addEventListener('gesturestart', e => e.preventDefault());
+  document.addEventListener('contextmenu', e => { if (!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) e.preventDefault(); });
+})();

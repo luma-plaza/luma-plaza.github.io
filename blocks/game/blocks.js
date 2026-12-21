@@ -1,4 +1,4 @@
-/* LUMA BLOCKS — phần hiển thị và điều khiển. Luật nằm ở core/tetris.js. */
+/* LUMA BLOCKS — phần hiển thị, điều khiển, nhạc. Luật nằm ở core/tetris.js. Thiết kế cho điện thoại. */
 (function () {
   'use strict';
   const B = window.BLOCKS_CORE;
@@ -11,14 +11,9 @@
   const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const todayIso = () => new Date().toLocaleDateString('sv-SE');
   const fmt = n => Number(n).toLocaleString('vi-VN');
-  const prefs = () => Object.assign({sfx: true, hap: true, calm: false}, lsJ(K_PREFS) || {});
-
-  function fit() {
-    const scale = Math.min(document.body.clientWidth / 450, document.body.clientHeight / 900);
-    $('stage').style.setProperty('--scale', scale);
-  }
-  new ResizeObserver(fit).observe(document.body);
-  fit();
+  const prefs = () => Object.assign({sfx: true, music: true, hap: true, calm: false, mvol: .8, svol: .9}, lsJ(K_PREFS) || {});
+  const setPref = (k, v) => lsSet(K_PREFS, Object.assign(lsJ(K_PREFS) || {}, {[k]: v}));
+  const calm = () => prefs().calm || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- ví chung (cùng khóa với Plaza, Poker, Reef) ----------
   function readWallet() {
@@ -35,8 +30,8 @@
   // ---------- trạng thái ----------
   let save = B.normalizeSave(lsJ(K_SAVE));
   B.rollDay(save, todayIso());
-  let g = null, mode = 'ready', soft = false, last = 0, flash = 0;
-  const particles = [];
+  let g = null, mode = 'ready', soft = false, last = 0, glow = 0, shown = 0;
+  const particles = [], flashes = [];
   const persist = () => lsSet(K_SAVE, save);
 
   // ---------- vẽ ----------
@@ -53,27 +48,35 @@
     const col = COLORS[id];
     c.globalAlpha = alpha === undefined ? 1 : alpha;
     const grad = c.createLinearGradient(x, y, x + s, y + s);
-    grad.addColorStop(0, shade(col, .35)); grad.addColorStop(.5, col); grad.addColorStop(1, shade(col, -.38));
+    grad.addColorStop(0, shade(col, .45)); grad.addColorStop(.45, col); grad.addColorStop(1, shade(col, -.45));
     c.fillStyle = grad;
-    c.beginPath(); c.roundRect(x + 1, y + 1, s - 2, s - 2, s * .18); c.fill();
-    c.fillStyle = 'rgba(255,255,255,.34)';
-    c.beginPath(); c.roundRect(x + s * .18, y + s * .13, s * .64, s * .17, s * .08); c.fill();
-    c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 1;
-    c.beginPath(); c.roundRect(x + 1.5, y + 1.5, s - 3, s - 3, s * .17); c.stroke();
+    c.beginPath(); c.roundRect(x + 1, y + 1, s - 2, s - 2, s * .2); c.fill();
+    // mặt lõm bên trong như viên ngọc cắt
+    const inner = c.createLinearGradient(x, y + s, x + s, y);
+    inner.addColorStop(0, shade(col, .18)); inner.addColorStop(1, shade(col, -.2));
+    c.fillStyle = inner;
+    c.beginPath(); c.roundRect(x + s * .2, y + s * .2, s * .6, s * .6, s * .1); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.5)';
+    c.beginPath(); c.roundRect(x + s * .16, y + s * .1, s * .68, s * .14, s * .07); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.16)';
+    c.beginPath(); c.roundRect(x + s * .12, y + s * .16, s * .12, s * .6, s * .06); c.fill();
+    c.strokeStyle = 'rgba(0,0,0,.4)'; c.lineWidth = 1;
+    c.beginPath(); c.roundRect(x + 1.5, y + 1.5, s - 3, s - 3, s * .19); c.stroke();
     c.globalAlpha = 1;
   }
   function ghostCell(c, x, y, s, id) {
-    c.strokeStyle = COLORS[id]; c.globalAlpha = .55; c.lineWidth = 2;
+    c.strokeStyle = COLORS[id]; c.globalAlpha = .6; c.lineWidth = 2;
     c.beginPath(); c.roundRect(x + 3, y + 3, s - 6, s - 6, s * .16); c.stroke();
-    c.globalAlpha = .1; c.fillStyle = COLORS[id]; c.fill(); c.globalAlpha = 1;
+    c.globalAlpha = .12; c.fillStyle = COLORS[id]; c.fill(); c.globalAlpha = 1;
   }
   const idOf = kind => B.KINDS.indexOf(kind) + 1;
 
-  function drawBoard() {
+  function drawBoard(dt) {
     const W = 280, H = 560;
-    ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = '#0b041a'; ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = 'rgba(216,180,246,.07)'; ctx.lineWidth = 1;
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#120726'); bg.addColorStop(1, '#0a0418');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(216,180,246,.065)'; ctx.lineWidth = 1;
     ctx.beginPath();
     for (let x = 1; x < B.COLS; x++) { ctx.moveTo(x * CELL + .5, 0); ctx.lineTo(x * CELL + .5, H); }
     for (let y = 1; y < B.ROWS; y++) { ctx.moveTo(0, y * CELL + .5); ctx.lineTo(W, y * CELL + .5); }
@@ -87,19 +90,29 @@
       }
     }
     if (g.piece && !g.over) {
-      const p = g.piece, gy = B.ghostY(g);
+      const p = g.piece, gy = B.ghostY(g), id = idOf(p.kind);
       for (const [cx, cy] of B.SHAPES[p.kind][p.rot]) {
-        if (gy !== p.y && gy + cy >= B.HIDDEN) ghostCell(ctx, (p.x + cx) * CELL, (gy + cy - B.HIDDEN) * CELL, CELL, idOf(p.kind));
+        if (gy !== p.y && gy + cy >= B.HIDDEN) ghostCell(ctx, (p.x + cx) * CELL, (gy + cy - B.HIDDEN) * CELL, CELL, id);
       }
       const warm = Math.min(1, g.lockT / B.LOCK_DELAY);
       for (const [cx, cy] of B.SHAPES[p.kind][p.rot]) {
-        if (p.y + cy >= B.HIDDEN) cell(ctx, (p.x + cx) * CELL, (p.y + cy - B.HIDDEN) * CELL, CELL, idOf(p.kind), 1 - warm * .35);
+        if (p.y + cy >= B.HIDDEN) cell(ctx, (p.x + cx) * CELL, (p.y + cy - B.HIDDEN) * CELL, CELL, id, 1 - warm * .3);
       }
+    }
+    // khối vừa khóa lóe trắng
+    for (let i = flashes.length - 1; i >= 0; i--) {
+      const f = flashes[i];
+      f.t -= dt;
+      if (f.t <= 0) { flashes.splice(i, 1); continue; }
+      ctx.fillStyle = 'rgba(255,255,255,' + (f.t / .18 * .75) + ')';
+      for (const [x, y] of f.cells) if (y >= B.HIDDEN) ctx.fillRect(x * CELL + 1, (y - B.HIDDEN) * CELL + 1, CELL - 2, CELL - 2);
     }
     if (rowsClearing.length) {
       const k = g.clearing.t / B.CLEAR_TIME;
       for (const y of rowsClearing) {
-        ctx.fillStyle = 'rgba(255,250,220,' + (.95 - k * .5) + ')';
+        const grad = ctx.createLinearGradient(0, 0, W, 0);
+        grad.addColorStop(0, 'rgba(255,240,170,0)'); grad.addColorStop(.5, 'rgba(255,252,230,' + (.98 - k * .5) + ')'); grad.addColorStop(1, 'rgba(255,240,170,0)');
+        ctx.fillStyle = grad;
         const w = W * Math.min(1, .3 + k * 1.4);
         ctx.fillRect((W - w) / 2, (y - B.HIDDEN) * CELL, w, CELL);
       }
@@ -123,33 +136,78 @@
   }
 
   function updateHud() {
-    $('score').textContent = fmt(g ? g.score : 0);
+    const score = g ? g.score : 0;
     $('lines').textContent = g ? g.lines : 0;
     $('level').textContent = g ? g.level : 1;
-    $('best').textContent = fmt(Math.max(save.best, g ? g.score : 0));
+    $('best').textContent = fmt(Math.max(save.best, score));
+    const into = g ? g.lines % 10 : 0;
+    $('lvBar').style.width = into * 10 + '%';
+    $('lvNote').textContent = (10 - into) + ' dòng nữa';
     $('goldToday').textContent = save.goldToday + '/' + B.DAILY_GOLD_CAP;
-    const nt = B.nextTier(g ? g.score : 0);
-    $('nextTier').textContent = save.goldToday >= B.DAILY_GOLD_CAP ? 'Đã đủ Vàng hôm nay' : nt ? 'Mốc ' + fmt(nt.score) + ' (+' + (nt.gold - (g ? g.claimed : 0)) + ')' : 'Đã tới mốc cao nhất';
+    const nt = B.nextTier(score), claimed = g ? g.claimed : 0;
+    const prev = nt ? (B.REWARD_TIERS[B.REWARD_TIERS.indexOf(nt) - 1] || {score: 0}).score : 1;
+    $('tierBar').style.width = (nt ? Math.max(0, Math.min(1, (score - prev) / (nt.score - prev))) : 1) * 100 + '%';
+    $('nextTier').textContent = save.goldToday >= B.DAILY_GOLD_CAP ? 'Đủ Vàng hôm nay' : nt ? 'Mốc ' + fmt(nt.score) + ' → +' + (nt.gold - claimed) : 'Mốc cao nhất';
     preview('holdCv', g && g.hold, 14);
     for (let i = 0; i < 3; i++) preview('next' + i, g && g.queue[i], 12);
+    const badge = $('comboBadge');
+    const lines = [];
+    if (g && g.combo >= 1) lines.push('COMBO ×' + g.combo);
+    if (g && g.b2b) lines.push('LIÊN TIẾP');
+    badge.hidden = !lines.length;
+    badge.innerHTML = lines.map((l, i) => i ? '<small>' + l + '</small>' : l).join('');
   }
 
-  // ---------- âm thanh và rung ----------
+  // ---------- âm thanh, nhạc, rung ----------
   let ac;
   function beep(freq, dur, type, vol, when) {
-    if (!prefs().sfx) return;
+    const p = prefs();
+    if (!p.sfx) return;
     try {
       ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
       const t0 = ac.currentTime + (when || 0), o = ac.createOscillator(), v = ac.createGain();
       o.type = type || 'sine'; o.frequency.value = freq;
-      v.gain.setValueAtTime(vol || .08, t0); v.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+      const peak = (vol || .08) * (p.svol === undefined ? 1 : p.svol);
+      v.gain.setValueAtTime(peak, t0); v.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
       o.connect(v).connect(ac.destination); o.start(t0); o.stop(t0 + dur);
     } catch (e) {}
   }
   const buzz = ms => { const p = prefs(); if (p.hap && !p.calm && navigator.vibrate) navigator.vibrate(ms); };
 
+  // Nhạc nền: hai bài lặp (sảnh nhẹ, chơi dồn dập), chuyển mềm bằng hạ/nâng âm lượng, chơi càng cao cấp nhạc càng nhanh.
+  const music = {play: new Audio('audio/bgm-choi.m4a'), menu: new Audio('audio/bgm-sanh.m4a')};
+  for (const a of Object.values(music)) { a.loop = true; a.preload = 'none'; a.volume = 0; }
+  let want = 'menu', unlocked = false;
+  const targetVol = () => { const p = prefs(); return p.music === false ? 0 : Math.min(1, p.mvol === undefined ? .8 : p.mvol) * .5; };
+  function musicStep() {
+    const tv = targetVol();
+    for (const [name, a] of Object.entries(music)) {
+      const goal = unlocked && name === want && !document.hidden ? tv : 0;
+      if (goal > 0 && a.paused) { const r = a.play(); if (r && r.catch) r.catch(() => {}); }
+      const d = goal - a.volume;
+      a.volume = Math.abs(d) < .02 ? goal : Math.max(0, Math.min(1, a.volume + Math.sign(d) * .03));
+      if (goal === 0 && a.volume === 0 && !a.paused) a.pause();
+    }
+    if (g && want === 'play') music.play.playbackRate = 1 + Math.min(.12, (g.level - 1) * .012);
+  }
+  setInterval(musicStep, 60);
+  function setMusic(name) { want = name; }
+  function unlock() {
+    if (unlocked) return;
+    unlocked = true;
+    musicStep();
+  }
+  ['pointerdown', 'keydown', 'touchend'].forEach(ev => addEventListener(ev, unlock, {passive: true}));
+  function paintMusicBtn() {
+    const on = prefs().music !== false;
+    $('musicBtn').setAttribute('aria-pressed', on);
+  }
+  $('musicBtn').onclick = () => { setPref('music', prefs().music === false); paintMusicBtn(); unlock(); };
+  addEventListener('storage', e => { if (e.key === K_PREFS) paintMusicBtn(); });
+  paintMusicBtn();
+
   // ---------- hiệu ứng ----------
-  const calm = () => prefs().calm || matchMedia('(prefers-reduced-motion: reduce)').matches;
   function shake() {
     if (calm()) return;
     const w = $('boardWrap'); w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake');
@@ -159,7 +217,7 @@
     d.className = 'pop'; d.style.top = (y === undefined ? 200 : y) + 'px';
     d.innerHTML = text + (sub ? '<small>' + sub + '</small>' : '');
     $('fx').append(d);
-    setTimeout(() => d.remove(), 1200);
+    setTimeout(() => d.remove(), 1250);
   }
   let toastT = 0;
   function toast(msg, ms) {
@@ -172,10 +230,30 @@
       for (let x = 0; x < B.COLS; x++) {
         const id = 1 + Math.floor(Math.random() * 7);
         for (let i = 0; i < (big ? 3 : 2); i++) {
-          particles.push({x: x * CELL + 14, y: (r - B.HIDDEN) * CELL + 14, vx: (Math.random() - .5) * 220, vy: -60 - Math.random() * 190,
+          particles.push({x: x * CELL + 14, y: (r - B.HIDDEN) * CELL + 14, vx: (Math.random() - .5) * 240, vy: -70 - Math.random() * 200,
             life: .7 + Math.random() * .5, max: 1.2, size: 3 + Math.random() * 4, color: COLORS[id]});
         }
       }
+    }
+  }
+
+  // ---------- nền động: khối mờ trôi lên ----------
+  const bg = $('bgCv'), bctx = bg.getContext('2d'), drifters = [];
+  function sizeBg() { bg.width = 225; bg.height = Math.round(225 * (parseFloat(getComputedStyle($('stage')).height) / 450)) || 450; }
+  sizeBg(); addEventListener('resize', sizeBg);
+  for (let i = 0; i < 16; i++) drifters.push({x: Math.random(), y: Math.random(), s: 10 + Math.random() * 16, v: 4 + Math.random() * 8, r: Math.random() * 6, c: 1 + (i % 7), vr: (Math.random() - .5) * .3});
+  function drawBg(dt) {
+    bctx.clearRect(0, 0, bg.width, bg.height);
+    if (calm()) return;
+    for (const d of drifters) {
+      d.y -= d.v * dt / bg.height; d.r += d.vr * dt;
+      if (d.y < -.1) { d.y = 1.1; d.x = Math.random(); }
+      bctx.save();
+      bctx.translate(d.x * bg.width, d.y * bg.height); bctx.rotate(d.r);
+      bctx.globalAlpha = .13;
+      bctx.fillStyle = COLORS[d.c];
+      bctx.beginPath(); bctx.roundRect(-d.s / 2, -d.s / 2, d.s, d.s, d.s * .22); bctx.fill();
+      bctx.restore();
     }
   }
 
@@ -185,15 +263,16 @@
     let locked = false;
     for (const e of events) {
       if (e.type === 'drop') { if (e.cells > 2) { shake(); beep(120, .09, 'triangle', .12); } }
-      if (e.type === 'lock') { locked = true; beep(180, .06, 'square', .05); buzz(8); }
+      if (e.type === 'lock') { locked = true; beep(180, .06, 'square', .05); buzz(8); flashes.push({t: .18, cells: e.cells}); }
       if (e.type === 'hold') beep(420, .05, 'sine', .06);
       if (e.type === 'clear') {
         burst(e.rows, e.lines === 4); shake(); buzz(e.lines * 12);
+        glow = Math.min(1, .45 + e.lines * .2);
         const sub = [e.b2b ? 'Liên tiếp ×1,5' : '', e.combo > 0 ? 'Combo ' + e.combo : '', e.perfect ? 'SẠCH BÀN +1.500' : ''].filter(Boolean).join(' · ');
         pop(NAMES[e.lines], (sub ? sub + ' · ' : '') + '+' + fmt(e.points));
-        [0, 1, 2, 3].slice(0, e.lines + 1).forEach((i) => beep(520 * Math.pow(1.26, i), .12, 'triangle', .07, i * .06));
+        [0, 1, 2, 3].slice(0, e.lines + 1).forEach(i => beep(520 * Math.pow(1.26, i), .12, 'triangle', .07, i * .06));
       }
-      if (e.type === 'level') { pop('CẤP ' + e.level, 'Rơi nhanh hơn', 120); beep(880, .18, 'sine', .08); }
+      if (e.type === 'level') { pop('CẤP ' + e.level, 'Rơi nhanh hơn', 120); beep(880, .18, 'sine', .08); glow = 1; }
       if (e.type === 'over') endGame();
     }
     if (locked || events.some(e => e.type === 'clear')) payGold();
@@ -205,6 +284,7 @@
       addGold(r.granted);
       toast('+' + r.granted + ' Vàng · mốc ' + fmt(g.score) + ' điểm!');
       beep(1320, .1, 'sine', .08); beep(1760, .18, 'sine', .08, .09);
+      glow = 1; buzz(30);
     } else if (r.wanted > 0) toast('Hôm nay đã đủ ' + B.DAILY_GOLD_CAP + ' Vàng, mai chơi tiếp nhé!', 2800);
   }
 
@@ -212,44 +292,52 @@
     const o = $('overlay');
     o.hidden = !html;
     o.innerHTML = html ? '<div style="width:100%">' + html + '</div>' : '';
+    o.querySelectorAll('.sets input').forEach(i => {
+      i.onchange = () => { setPref(i.dataset.k, i.checked); paintMusicBtn(); unlock(); };
+    });
   }
+  const settingsHtml = () => {
+    const p = prefs(), row = (k, label) => '<label>' + label + '<input type="checkbox" data-k="' + k + '"' + (p[k] !== false ? ' checked' : '') + '></label>';
+    return '<div class="sets">' + row('music', 'Nhạc nền') + row('sfx', 'Âm thanh') + row('hap', 'Rung') + '</div>';
+  };
   function showReady() {
-    mode = 'ready';
+    mode = 'ready'; setMusic('menu');
     overlay('<h2>LUMA BLOCKS</h2><p>Xếp khối, xóa dòng, ăn điểm đổi Vàng.</p><div class="tiers">' +
       B.REWARD_TIERS.map(t => '<div><span>Đạt ' + fmt(t.score) + ' điểm</span><b>' + t.gold + ' Vàng</b></div>').join('') +
       '<div><span>Tối đa mỗi ngày</span><b>' + B.DAILY_GOLD_CAP + ' Vàng</b></div></div>' +
-      '<button class="btnGold" id="goBtn">BẮT ĐẦU</button>');
+      '<button class="btnGold" id="goBtn">BẮT ĐẦU</button>' +
+      '<p class="hint"><span class="onTouch">Chạm bàn để xoay · kéo ngang để dời · vuốt nhanh xuống để thả</span><span class="onKeys">←→ dời · ↑/X xoay · Z xoay ngược · ↓ nhanh · Space thả · C giữ · P dừng</span></p>');
     $('goBtn').onclick = start;
   }
   function showPause() {
-    mode = 'paused';
-    overlay('<h2>Tạm dừng</h2><button class="btnGold" id="goBtn">TIẾP TỤC</button>' +
+    mode = 'paused'; setMusic('menu');
+    overlay('<h2>Tạm dừng</h2>' + settingsHtml() + '<button class="btnGold" id="goBtn">TIẾP TỤC</button>' +
       '<button class="btnGhost" id="reBtn">Chơi lại từ đầu</button><a class="btnGhost" href="../index.html">Về Plaza</a>');
     $('goBtn').onclick = resume; $('reBtn').onclick = start;
   }
   function endGame() {
-    mode = 'over';
+    mode = 'over'; setMusic('menu');
     const record = g.score > save.best;
     B.endGame(save, g);
     persist();
     beep(200, .35, 'sawtooth', .06); beep(150, .45, 'sawtooth', .06, .22);
-    const earned = save.goldToday;
     overlay('<h2>Hết ván</h2>' + (record && g.score > 0 ? '<p style="color:#ffe9a8;font-weight:700">Kỷ lục mới!</p>' : '') +
       '<div class="big">' + fmt(g.score) + '</div><p>' + g.lines + ' dòng · cấp ' + g.level + '</p>' +
-      '<p>Vàng hôm nay: <b style="color:#fbc543">' + earned + '/' + B.DAILY_GOLD_CAP + '</b></p>' +
+      '<p>Vàng hôm nay: <b style="color:#fbc543">' + save.goldToday + '/' + B.DAILY_GOLD_CAP + '</b></p>' +
       '<button class="btnGold" id="goBtn">CHƠI LẠI</button><a class="btnGhost" href="../index.html">Về Plaza</a>');
     $('goBtn').onclick = start;
     updateHud();
   }
   function start() {
     g = B.newGame();
-    soft = false; particles.length = 0;
+    soft = false; particles.length = 0; flashes.length = 0; shown = 0;
     B.rollDay(save, todayIso());
-    mode = 'play'; overlay('');
+    mode = 'play'; overlay(''); setMusic('play');
+    music.play.currentTime = 0;
     updateHud();
     beep(660, .08, 'triangle', .07);
   }
-  function resume() { if (mode === 'paused') { mode = 'play'; overlay(''); last = performance.now(); } }
+  function resume() { if (mode === 'paused') { mode = 'play'; overlay(''); setMusic('play'); last = performance.now(); } }
   function pause() { if (mode === 'play') showPause(); }
 
   // ---------- điều khiển ----------
@@ -276,9 +364,10 @@
   }
   function releaseAll() { for (const id of [...timers.keys()]) release(id); soft = false; document.querySelectorAll('.bxPad .on').forEach(b => b.classList.remove('on')); }
 
-  document.querySelector('.bxPad').addEventListener('pointerdown', e => {
+  const pad = document.querySelector('.bxPad');
+  pad.addEventListener('pointerdown', e => {
     const b = e.target.closest('[data-act]');
-    if (!b || !e.isPrimary && e.pointerType === 'mouse') return;
+    if (!b) return;
     b.setPointerCapture(e.pointerId);
     b.classList.add('on');
     const a = b.dataset.act, key = 'btn' + e.pointerId;
@@ -293,7 +382,7 @@
     if (b.dataset.key) { release(b.dataset.key); delete b.dataset.key; }
     if (b.dataset.act === 'down') soft = false;
   };
-  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) document.querySelector('.bxPad').addEventListener(ev, upBtn);
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(ev, upBtn);
 
   const KEYS = {ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'rotate', KeyX: 'rotate', KeyZ: 'rotateBack',
     Space: 'drop', KeyC: 'hold', ShiftLeft: 'hold', ShiftRight: 'hold'};
@@ -315,6 +404,7 @@
   });
   addEventListener('blur', releaseAll);
   document.addEventListener('visibilitychange', () => { if (document.hidden) { releaseAll(); pause(); } else last = performance.now(); });
+  addEventListener('pagehide', () => { for (const a of Object.values(music)) a.pause(); });
   $('pauseBtn').onclick = () => { mode === 'paused' ? resume() : pause(); };
 
   // Vuốt trên bàn: chạm = xoay, kéo ngang = dời từng cột, vuốt nhanh xuống = thả.
@@ -360,13 +450,22 @@
       q.life -= dt; q.vy += 520 * dt; q.x += q.vx * dt; q.y += q.vy * dt;
       if (q.life <= 0) particles.splice(i, 1);
     }
-    drawBoard();
-    const key = g ? [g.score, g.lines, g.level, g.hold, g.queue.slice(0, 3).join(), save.goldToday, g.claimed, save.best].join() : 'x';
+    if (glow > 0) { glow = Math.max(0, glow - dt * 2.2); wrap.style.setProperty('--glow', glow.toFixed(3)); }
+    const target = g ? g.score : 0;
+    if (shown !== target) {
+      shown += (target - shown) * Math.min(1, dt * 9);
+      if (Math.abs(target - shown) < 1) shown = target;
+      $('score').textContent = fmt(Math.round(shown));
+    }
+    drawBg(dt);
+    drawBoard(dt);
+    const key = g ? [g.lines, g.level, g.hold, g.queue.slice(0, 3).join(), save.goldToday, g.claimed, g.score >> 3, save.best, g.combo, g.b2b].join() : 'x';
     if (key !== hudKey) { hudKey = key; updateHud(); }
   }
   $('goldNum').textContent = fmt(readWallet().gold);
   addEventListener('storage', e => { if (e.key === K_SW) $('goldNum').textContent = fmt(readWallet().gold); });
   addEventListener('pageshow', () => { $('goldNum').textContent = fmt(readWallet().gold); });
+  window.LUMA_BLOCKS = {music, game: () => g, mode: () => mode};   // để kiểm thử từ trình duyệt
   updateHud();
   showReady();
   requestAnimationFrame(frame);

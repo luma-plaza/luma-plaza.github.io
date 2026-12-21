@@ -215,9 +215,10 @@ test('Vàng: mốc điểm 1.500/4.000/8.000/15.000 cho 1/2/3/5 Vàng mỗi ván
   assert.strictEqual(save.gold, 5);
 });
 
-test('Vàng: trần 10 Vàng mỗi ngày, sang ngày mới được tính lại, phần vượt trần không nợ lại', () => {
+test('Vàng: trần 100 Vàng mỗi ngày, sang ngày mới được tính lại, phần vượt trần không nợ lại', () => {
   const save = B.newSave();
-  for (let i = 0; i < 3; i++) { const g = B.newGame(seeded(i + 1)); g.score = 20000; B.claim(save, g, '2026-12-21'); }
+  assert.strictEqual(B.DAILY_GOLD_CAP, 100);
+  for (let i = 0; i < 20; i++) { const g = B.newGame(seeded(i + 1)); g.score = 20000; B.claim(save, g, '2026-12-21'); }
   assert.strictEqual(save.goldToday, B.DAILY_GOLD_CAP);
   const g = B.newGame(seeded(9)); g.score = 20000;
   const r = B.claim(save, g, '2026-12-21');
@@ -227,7 +228,7 @@ test('Vàng: trần 10 Vàng mỗi ngày, sang ngày mới được tính lại,
   const g2 = B.newGame(seeded(5)); g2.score = 1500;
   assert.strictEqual(B.claim(save, g2, '2026-12-22').granted, 1);
   assert.strictEqual(save.goldToday, 1);
-  assert.strictEqual(save.gold, 11);
+  assert.strictEqual(save.gold, 101);
 });
 
 test('hồ sơ lưu: chuẩn hóa dữ liệu hỏng, kỷ lục và thống kê cập nhật khi hết ván', () => {

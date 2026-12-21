@@ -23,7 +23,7 @@
 /* ---------- khung thiết kế 450×900 tự thu phóng vừa mọi màn ---------- */
 #stageWrap{position:fixed;inset:0;overflow:clip;background:var(--gray-10)}
 #stageWrap::before{content:'';position:absolute;inset:-40px;background:var(--lobbyimg) center/cover;filter:blur(26px) brightness(.42);transform:scale(1.12)}
-#stage{position:absolute;left:50%;top:50%;width:450px;height:900px;transform:translate(-50%,-50%) scale(var(--k,1));transform-origin:center;overflow:clip;
+#stage{position:absolute;left:50%;top:50%;width:450px;height:var(--sh,900px);transform:translate(-50%,-50%) scale(var(--k,1));transform-origin:center;overflow:clip;
   background:var(--gray-10);font-family:var(--font);contain:layout paint;box-shadow:0 0 70px rgba(0,0,0,.85)}
 #stage *{box-sizing:border-box;scrollbar-width:none}
 #stage ::-webkit-scrollbar{display:none}

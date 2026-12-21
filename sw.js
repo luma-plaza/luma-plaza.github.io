@@ -1,5 +1,5 @@
 /* LUMA PLAZA — service worker cơ bản (mạng trước cho mã, bộ nhớ đệm trước cho ảnh/phông). */
-const BAN = 'lpz-v31';
+const BAN = 'lpz-v35';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'privacy.html', 'kit/kit.css', 'plaza/plaza.css', 'core/plaza.js', 'plaza/plaza.js',
   'img/reef-hall-portrait.webp', 'img/reef-hall-wide.webp',
   'img/reef-depth.webp', 'fish/core/shoal.js', 'fish/game/scene.js', 'fish/game/water.js',
@@ -9,7 +9,7 @@ const CORE = ['./', 'index.html', 'manifest.webmanifest', 'privacy.html', 'kit/k
   'fish/decor/crystal.webp',
   'fish/decor/lamp.webp',
   'fish/decor/shell.webp',
-  'blocks/index.html', 'blocks/core/tetris.js', 'blocks/game/blocks.js', 'blocks/game/blocks.css',
+  'kit/phone.js', 'blocks/index.html', 'blocks/core/tetris.js', 'blocks/game/blocks.js', 'blocks/game/blocks.css',
   'fish/index.html', 'fish/core/aquarium.js', 'fish/game/fish.css', 'fish/game/fish.js',
   'fish/sprites/angel-gold.webp',
   'fish/sprites/angel-normal.webp',
@@ -48,7 +48,7 @@ self.addEventListener('install', e => { e.waitUntil(caches.open(BAN).then(c => c
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== BAN).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
-  if (r.method !== 'GET' || u.origin !== location.origin) return;
+  if (r.method !== 'GET' || u.origin !== location.origin || r.headers.has('range')) return;   // nhạc/video xin từng đoạn (Range): để trình duyệt tự lấy
   const code = /\.(html|js|css|json|webmanifest)$/.test(u.pathname) || u.pathname.endsWith('/');
   const put = res => { if (res && res.ok && res.type === 'basic') { const c = res.clone(); caches.open(BAN).then(x => x.put(r, c)); } return res; };
   if (code) e.respondWith(fetch(r).then(put).catch(() => caches.match(r, { ignoreSearch: true })));

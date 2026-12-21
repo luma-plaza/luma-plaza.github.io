@@ -50,7 +50,7 @@
     {score: 8000, gold: 3},
     {score: 15000, gold: 5}
   ];
-  const DAILY_GOLD_CAP = 10;
+  const DAILY_GOLD_CAP = 100;
 
   function collides(board, kind, rot, x, y) {
     for (const [cx, cy] of SHAPES[kind][rot]) {
@@ -170,7 +170,7 @@
       if (p.y + cy >= HIDDEN) above = false;
     }
     g.piece = null;
-    g.events.push({type: 'lock', kind: p.kind});
+    g.events.push({type: 'lock', kind: p.kind, cells: SHAPES[p.kind][p.rot].map(([cx, cy]) => [p.x + cx, p.y + cy])});
     if (above) return finish(g);
     const rows = [];
     for (let y = 0; y < TOTAL; y++) if (g.board[y].every(Boolean)) rows.push(y);

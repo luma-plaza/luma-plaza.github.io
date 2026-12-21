@@ -47,7 +47,7 @@
       id: 'blocks',
       name: 'LUMA Blocks',
       sub: 'Xếp hình · Xóa dòng · Đổi Vàng',
-      desc: 'Xếp khối rơi, xóa dòng liên tiếp, đạt mốc điểm là nhận ngay Vàng chung toàn Plaza (tối đa 10 Vàng mỗi ngày).',
+      desc: 'Xếp khối rơi, xóa dòng liên tiếp, đạt mốc điểm là nhận ngay Vàng chung toàn Plaza (tối đa 100 Vàng mỗi ngày).',
       status: 'live',
       badge: 'Đang mở',
       accent: 'green',

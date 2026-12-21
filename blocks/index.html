@@ -2,14 +2,27 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <meta name="theme-color" content="#110320">
   <title>LUMA BLOCKS — Xếp Hình Kiếm Vàng</title>
   <link rel="stylesheet" href="../kit/kit.css">
   <link rel="stylesheet" href="game/blocks.css">
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-rot" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5M19 4v4h-4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-hold" viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-drop" viewBox="0 0 24 24"><path d="m6 4 6 6 6-6M6 12l6 6 6-6M5 21h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="18" r="2.6" fill="currentColor"/><circle cx="17" cy="16" r="2.6" fill="currentColor"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></symbol>
+    </defs>
+  </svg>
   <div id="stage">
+    <canvas id="bgCv" aria-hidden="true"></canvas>
     <main class="bx">
       <header class="bxTop">
         <a class="bxBack" href="../index.html" aria-label="Về LUMA Plaza">‹ &nbsp;Plaza</a>
@@ -18,17 +31,20 @@
       </header>
 
       <section class="bxStats" aria-label="Thông số ván chơi">
-        <div><small>ĐIỂM</small><b id="score">0</b></div>
+        <div class="wide"><small>ĐIỂM</small><b id="score">0</b></div>
         <div><small>DÒNG</small><b id="lines">0</b></div>
-        <div><small>CẤP</small><b id="level">1</b></div>
         <div><small>KỶ LỤC</small><b id="best">0</b></div>
       </section>
 
       <section class="bxPlay">
         <aside class="bxSide">
-          <div class="bxBox"><small>GIỮ</small><canvas id="holdCv" width="58" height="52" aria-label="Khối đang giữ"></canvas></div>
-          <div class="bxBox bxGoldBox"><small>VÀNG HÔM NAY</small><b id="goldToday">0/10</b><span id="nextTier">Mốc 1.500</span></div>
-          <button id="pauseBtn" class="bxMini" aria-label="Tạm dừng">Tạm dừng</button>
+          <div class="bxBox"><small>GIỮ</small><canvas id="holdCv" width="60" height="52" aria-label="Khối đang giữ"></canvas></div>
+          <div class="bxBox"><small>CẤP <b id="level">1</b></small><div class="bar"><i id="lvBar"></i></div><span id="lvNote">10 dòng nữa</span></div>
+          <div class="bxBox bxGoldBox"><small>VÀNG HÔM NAY</small><b id="goldToday">0/100</b><div class="bar gold"><i id="tierBar"></i></div><span id="nextTier">Mốc 1.500</span></div>
+          <div class="bxBtns">
+            <button id="musicBtn" class="bxMini" aria-label="Bật tắt nhạc" aria-pressed="true"><svg><use href="#i-note"/></svg></button>
+            <button id="pauseBtn" class="bxMini" aria-label="Tạm dừng"><svg><use href="#i-pause"/></svg></button>
+          </div>
         </aside>
 
         <div class="bxBoard" id="boardWrap">
@@ -39,26 +55,27 @@
 
         <aside class="bxSide">
           <div class="bxBox"><small>TIẾP</small>
-            <canvas id="next0" width="58" height="46" aria-label="Khối kế tiếp"></canvas>
-            <canvas id="next1" width="58" height="46"></canvas>
-            <canvas id="next2" width="58" height="46"></canvas>
+            <canvas id="next0" width="60" height="50" aria-label="Khối kế tiếp"></canvas>
+            <canvas id="next1" width="60" height="46"></canvas>
+            <canvas id="next2" width="60" height="46"></canvas>
           </div>
+          <div class="bxBadge" id="comboBadge" hidden></div>
         </aside>
       </section>
 
       <section class="bxPad" aria-label="Điều khiển">
-        <button data-act="hold" aria-label="Giữ khối"><i>⇄</i><span>Giữ</span></button>
-        <button data-act="left" aria-label="Sang trái"><i>◀</i></button>
-        <button data-act="down" aria-label="Rơi nhanh"><i>▼</i></button>
-        <button data-act="right" aria-label="Sang phải"><i>▶</i></button>
-        <button data-act="rotate" aria-label="Xoay"><i>↻</i></button>
-        <button data-act="drop" class="bxDrop" aria-label="Thả xuống ngay"><i>⤓</i><span>Thả</span></button>
+        <button data-act="hold" aria-label="Giữ khối"><svg><use href="#i-hold"/></svg><span>Giữ</span></button>
+        <button data-act="left" aria-label="Sang trái"><svg><use href="#i-left"/></svg></button>
+        <button data-act="down" aria-label="Rơi nhanh"><svg><use href="#i-down"/></svg></button>
+        <button data-act="right" aria-label="Sang phải"><svg><use href="#i-right"/></svg></button>
+        <button data-act="rotate" aria-label="Xoay"><svg><use href="#i-rot"/></svg></button>
+        <button data-act="drop" class="bxDrop" aria-label="Thả xuống ngay"><svg><use href="#i-drop"/></svg><span>Thả</span></button>
       </section>
-      <p class="bxHint">Chạm bàn để xoay · kéo ngang để dời · vuốt xuống để thả · phím: ←→ dời, ↑/X xoay, Z xoay ngược, ↓ nhanh, Space thả, C giữ, P dừng</p>
     </main>
     <div role="status" id="toast" class="bxToast" hidden></div>
   </div>
 
+  <script src="../kit/phone.js"></script>
   <script src="core/tetris.js"></script>
   <script src="game/blocks.js"></script>
 </body>

@@ -4,7 +4,7 @@ body{--mint:#7aefda;--amber:#ffdc90;--line:#a1dfed26;--dim:#a0bdca;
   background:radial-gradient(ellipse at 25% 0,#103e52,transparent 70%),#03121e;
   color:#ecfbff;font:14px/1.45 "Be Vietnam Pro",sans-serif}
 body{display:grid;place-items:center;position:relative;background:#021224 url(../../img/reef-hall-wide.webp) center/cover no-repeat}
-#stage{position:absolute;width:450px;height:900px;transform:scale(var(--scale,1));transform-origin:center;background:linear-gradient(#03132745,#0215310d 40%,#02112859),url(../../img/reef-hall-portrait.webp) center/cover;box-shadow:0 0 65px #000c;overflow:hidden}
+#stage{position:absolute;width:450px;height:var(--sh,900px);transform:scale(var(--k,1));transform-origin:center;background:linear-gradient(#03132745,#0215310d 40%,#02112859),url(../../img/reef-hall-portrait.webp) center/cover;box-shadow:0 0 65px #000c;overflow:hidden}
 .reef{height:100%;display:grid}
 .rTop,.rXpRow,.rGold,.careTitle,.sectionTitle,.card,.rActions,.rTabs,.foodBar,.tankBar,.bookDots{display:flex;align-items:center;gap:10px}
 .rTop{grid-area:top;border-bottom:1px solid var(--line);padding-bottom:14px;gap:20px}
@@ -214,3 +214,6 @@ body:not(.reef-bubbles) .tankBubbles,body:not(.reef-labels) .fTag{display:none}
 #options input:checked{background:#146960;border-color:#7df3d3}
 #options input:checked:before{background:#bcffea;translate:20px}
 #options a{display:block;text-decoration:none;color:#ffe0a7;margin-top:20px}
+
+/* Điện thoại: chừa tai thỏ và thanh điều hướng hệ thống */
+.reef{padding:calc(12px + env(safe-area-inset-top,0px)/var(--k,1)) 14px calc(10px + env(safe-area-inset-bottom,0px)/var(--k,1))}

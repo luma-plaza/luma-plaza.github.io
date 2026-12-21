@@ -6,12 +6,7 @@
   const K_STATE = 'lpPlazaState', K_ACCT = 'lpPlazaAcct', K_PREFS = 'lpPrefs', K_ME = 'lpMe', K_SW = 'lpSharedWallet';
 
   // Thu phóng khung 450×900 vừa màn hình (y hệt LUMA POKER)
-  function fit() {
-    const k = Math.min(innerWidth / 450, innerHeight / 900);
-    document.documentElement.style.setProperty('--k', k.toFixed(4));
-  }
-  addEventListener('resize', fit);
-  fit();
+  // Khung điện thoại dọc do kit/phone.js đặt (--k, --sh): rộng 450, cao theo màn
 
   // Kéo chuột như vuốt điện thoại
   function dragScroll(el, axis) {
