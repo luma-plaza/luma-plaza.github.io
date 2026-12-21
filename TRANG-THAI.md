@@ -4,14 +4,14 @@
 
 ## Hiện tại (21/12/2026, Codex)
 
-- Mục tiêu trên master là hoàn thiện Reef và thử Google cùng bàn online thật.
-- Đã thay SVG bằng 24 WebP trong fish/sprites cho bể, cửa hàng, Sách cá. sw.js lpz-v19 lưu cả 24 ảnh. Giữ thay đổi tỉ giá ở mốc trước (1/5/20 Vàng đổi 5.000/28.000/125.000 Chip).
-- gon.py -- npm.cmd test đạt mã 0, Plaza 8/8, Reef 8/8, Poker 151/151 và server đạt. node --check fish/game/fish.js đạt. Trình duyệt cục bộ tải 24 ảnh sách, 8 ảnh shop và thả guppy thành công.
-- Chưa commit mã và ảnh, chưa push hoặc deploy Worker. Chưa thử đăng nhập thành công và bàn thật.
-- Chờ Sếp thêm https://haiduy2405.github.io vào Authorized JavaScript origins của client 965413648749-pacces0… ở [Google Cloud](https://console.cloud.google.com/apis/credentials). GSI báo origin không được phép trên [Plaza](https://haiduy2405.github.io/luma-plaza/).
-- Tiếp theo thử lại đăng nhập và bàn online. Khi Sếp cho phép thì phát hành đồng bộ web và Worker.
-- Kiểm bằng npm test qua gon.py. Python ở C:\LUMALab\AI\ComfyUI_windows_portable\python_embeded\python.exe. Dùng -m http.server 18743 --bind 127.0.0.1 cho Reef vì 8741 đang có dịch vụ khác.
-- Lưu ý nhật ký sao lưu SSD chưa đọc được. Đọc docs/THIET-KE.md và lịch sử khi cần.
+- Mục tiêu master là xác nhận Google và bàn thật trên [Plaza](https://haiduy2405.github.io/luma-plaza/).
+- Đã thêm https://haiduy2405.github.io vào Authorized JavaScript origins của Web trong dự án luma-plaza, mở lại xác minh đủ 4 origin. Google báo cần 5 phút tới vài giờ.
+- Đã chạy trong server với wrangler dev --local --port 8787 và gon.py -- node test-online-dev.mjs đạt 15/15. Đã dừng Wrangler.
+- Đang mở bản mới [Reef](http://127.0.0.1:18743/fish/) cho Sếp xem bằng python -m http.server 18743 --bind 127.0.0.1. Bản công khai chưa có sprite và tỉ giá Poker mới.
+- Chờ Sếp thao tác nếu Google yêu cầu xác thực. Chưa xác nhận đăng nhập hay bàn production.
+- Tiếp theo kiểm tra Cài đặt → Google rồi thử bàn. Chỉ phát hành web và Worker khi Sếp yêu cầu.
+- Kiểm bằng npm test qua gon.py. Mã và 24 WebP còn ở working tree. Cổng 8741 có dịch vụ khác.
+- Đọc lịch sử ngay dưới để xem kiểm tra sprite và tỉ giá. Đầu phiên còn cảnh báo nhật ký sao lưu.
 
 ## Quyết định còn hiệu lực
 
@@ -21,6 +21,19 @@
 - 21/12 (Sếp): Trần thu nhập offline tạm trên máy chủ `VAULT` là **100M chip / ngày** và **1.000 vàng / ngày**.
 
 <!-- LICH-SU -->
+
+### Trước đó (21/12/2026, Codex)
+
+- Mục tiêu trên master là hoàn thiện Reef và thử Google cùng bàn online thật.
+- Đã thay SVG bằng 24 WebP trong fish/sprites cho bể, cửa hàng, Sách cá. sw.js lpz-v19 lưu cả 24 ảnh. Giữ thay đổi tỉ giá ở mốc trước (1/5/20 Vàng đổi 5.000/28.000/125.000 Chip).
+- gon.py -- npm.cmd test đạt mã 0, Plaza 8/8, Reef 8/8, Poker 151/151 và server đạt. node --check fish/game/fish.js đạt. Trình duyệt cục bộ tải 24 ảnh sách, 8 ảnh shop và thả guppy thành công.
+- Chưa commit mã và ảnh, chưa push hoặc deploy Worker. Chưa thử đăng nhập thành công và bàn thật.
+- Chờ Sếp thêm https://haiduy2405.github.io vào Authorized JavaScript origins của client 965413648749-pacces0… ở [Google Cloud](https://console.cloud.google.com/apis/credentials). GSI báo origin không được phép trên [Plaza](https://haiduy2405.github.io/luma-plaza/).
+- Tiếp theo thử lại đăng nhập và bàn online. Khi Sếp cho phép thì phát hành đồng bộ web và Worker.
+- Kiểm bằng npm test qua gon.py. Python ở C:\LUMALab\AI\ComfyUI_windows_portable\python_embeded\python.exe. Dùng -m http.server 18743 --bind 127.0.0.1 cho Reef vì 8741 đang có dịch vụ khác.
+- Lưu ý nhật ký sao lưu SSD chưa đọc được. Đọc docs/THIET-KE.md và lịch sử khi cần.
+
+
 
 ### Trước đó (21/12/2026, Codex)
 
