@@ -361,6 +361,9 @@ html body #table #actions :is(#bCall,.call){
 html body #table #actions :is(#bRaise,.raise,#bAllin){
   background:linear-gradient(90deg,transparent 0%,rgba(242,187,72,.22) 18%,rgba(255,222,130,.38) 50%,rgba(242,187,72,.22) 82%,transparent 100%)!important;
   color:#fff8de!important}
+/* Đẩy cụm Chip + Vàng sát mép phải trên thanh .ltop (Poker & Plaza) */
+html body .ltop .purse{margin-left:auto!important;margin-right:0!important;padding-right:0!important;align-items:flex-end!important}
+html body .ltop .purse span{justify-content:flex-end!important;padding-right:0!important;min-width:0!important;gap:8px!important}
 html body .lkCh:disabled{opacity:1!important;filter:none!important}
 html body .lkCh.away{opacity:.4!important}
 .lkP{padding-bottom:calc(30px + env(safe-area-inset-bottom))!important}
