@@ -398,3 +398,16 @@ html body .lkCh.away{opacity:.4!important}
 @keyframes lkHintP{0%,100%{opacity:.75}50%{opacity:1}}@keyframes lkNudge{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 html body .lkAlt{display:block;margin:4px auto 0;min-height:44px;padding:0 18px;border:0!important;background:none!important;box-shadow:none!important;color:#cfc3a3;font:700 13px/1 var(--font,system-ui,sans-serif);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 html body .lkAlt:disabled{opacity:.55!important;text-decoration:none}
+
+/* Nút menu bên hông bàn Poker (#tSide / #tFan / #tMore): to, rõ, dễ bấm trên điện thoại */
+html body #table #tSide{z-index:25!important}
+html body #table #tMore{width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;
+  background:radial-gradient(circle,rgba(8,16,32,.92) 60%,rgba(242,187,72,.28) 100%)!important;
+  color:#ffe9a3!important;border-radius:50%!important}
+html body #table #tMore svg{width:24px!important;height:24px!important}
+html body #table #tFan{gap:8px!important}
+html body #table #tFan button{min-height:46px!important;padding:8px 22px 8px 14px!important;gap:10px!important;
+  background:linear-gradient(90deg,rgba(6,12,26,.94) 0%,rgba(12,22,42,.88) 72%,transparent 100%)!important;
+  color:#fff8de!important;text-shadow:0 1px 3px #000!important}
+html body #table #tFan button svg{width:24px!important;height:24px!important;flex:none}
+html body #table #tFan button small{font-size:14px!important;font-weight:700!important;color:#fff8de!important;white-space:nowrap}
