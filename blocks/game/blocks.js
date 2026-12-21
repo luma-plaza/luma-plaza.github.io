@@ -313,9 +313,12 @@
         (on ? 'Gỡ khung' : owned ? 'Dùng khung' : 'Mua ' + f.cost + ' Vàng') + '</button></div></div>';
     }).join('');
     overlay('<h2>Trang trí bàn</h2><div class="deco">' + rows + '</div><button class="btnGhost" id="backBtn">Quay lại</button>');
-    $('overlay').querySelectorAll('[data-fr]').forEach(b => b.onclick = () => {
+    $('overlay').querySelectorAll('[data-fr]').forEach(b => b.onclick = async () => {
       const id = b.dataset.fr;
       if (!save.frames.includes(id)) {
+        const fr = B.FRAMES.find(x => x.id === id);
+        if (readWallet().gold < fr.cost) return toast('Chưa đủ Vàng.');
+        if (!await LumaConfirm.ask({kicker:'MUA KHUNG BÀN', art:'<img src="img/frame.webp" alt="">', title:fr.name, lines:['Mua một lần, bật tắt tùy ý.'], cost:fr.cost, gold:readWallet().gold})) return;
         const r = B.buyFrame(save, id, readWallet().gold);
         if (!r.ok) return toast('Chưa đủ Vàng.');
         addGold(-r.cost); beep(1320, .1, 'sine', .08); beep(1760, .18, 'sine', .08, .09);

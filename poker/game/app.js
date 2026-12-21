@@ -656,8 +656,10 @@
     }
     return false;
   }
-  $('sngGo').onclick = () => {
+  $('sngGo').onclick = async () => {
     if (G.mode !== 'sng' || G.sng.started) return; const n = seatedN(); if (n < 2) return;
+    if (!await LumaConfirm.ask({ currency: 'chip', kicker: 'PHÍ VÀO GIẢI', title: G.room.name + ' · ' + n + ' người', lines: ['Phí vào giải trừ ngay khi bắt đầu.'], cost: G.sng.fee, gold: W.chips, okText: 'BẮT ĐẦU GIẢI' })) return;
+    if (G.mode !== 'sng' || G.sng.started) return;
     if (ECO.spendChips(W, G.sng.fee)) { LP.toast('Cần ' + fmt(G.sng.fee) + ' chip phí vào giải.'); return; }
     saveW(); S('coin'); G.sng.started = true; G.sng.size = n; G.sng.prizes = MD.prizes(n, G.sng.fee); $('sngGo').hidden = true; updateInfo();
   };
@@ -702,7 +704,7 @@
       const p = panel(`<h2>Hết chip trên bàn</h2><p>${can ? 'Mua thêm để chơi tiếp, hoặc về sảnh.' : 'Ví không đủ ' + fmt(r.buyMin) + ' chip để mua thêm. Về sảnh nhận cứu trợ nhé.'}</p>
         <div class="btns"><button id="pLeave">Về sảnh</button>${can ? `<button class="gold" id="pRebuy">Mua ${fmt(Math.min(W.chips, r.buyMax))}</button>` : ''}</div>`);
       p.querySelector('#pLeave').onclick = () => { p.remove(); leave(); res(); };
-      if (can) p.querySelector('#pRebuy').onclick = () => { const b = Math.min(W.chips, r.buyMax); ECO.spendChips(W, b); saveW(); G.T.seats[HERO].stack = b; LP.ls.set('lpSeat', JSON.stringify({ chips: b })); paintAll(); S('coin'); p.remove(); res(); };
+      if (can) p.querySelector('#pRebuy').onclick = async () => { const b = Math.min(W.chips, r.buyMax); if (!await LumaConfirm.ask({ currency: 'chip', kicker: 'MUA THÊM CHIP VÀO BÀN', title: 'Mua ' + fmt(b) + ' chip', cost: b, gold: W.chips, okText: 'MUA & CHƠI TIẾP' })) return; ECO.spendChips(W, b); saveW(); G.T.seats[HERO].stack = b; LP.ls.set('lpSeat', JSON.stringify({ chips: b })); paintAll(); S('coin'); p.remove(); res(); };
     });
   }
   function endSng(place) {

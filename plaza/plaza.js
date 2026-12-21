@@ -346,6 +346,29 @@
     adventure: '../img/zone-adventure.webp'
   };
 
+  // Hero Reef: hiện cá đang nuôi + thời gian còn lại (đọc lpFishState, tính bù lúc vắng mặt trên bản sao).
+  function reefFmt(sec) { const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60; return h ? `${h}g ${m}p` : m ? `${m}p ${s}s` : `${s}s`; }
+  function paintReefLine() {
+    const el = document.querySelector('#reefCard .phSub'); const A = window.AQUARIUM_CORE;
+    if (!el || !A) return;
+    let raw = null; try { raw = JSON.parse(localStorage.getItem('lpFishState') || 'null'); } catch (e) {}
+    if (!raw) return;
+    const cp = A.normalizeState(JSON.parse(JSON.stringify(raw)));
+    A.tick(cp, Date.now());
+    if (!cp.fish.length) { el.textContent = 'Bể đang trống — vào Reef chọn cá giống đầu tiên.'; return; }
+    const rows = cp.fish.map(f => ({ sp: A.byId(f.speciesId), i: A.fishStage(f) })).filter(r => r.sp);
+    const ready = rows.filter(r => r.i.mature).length, hungry = rows.filter(r => r.i.hungry).length;
+    const grow = rows.filter(r => !r.i.mature && !r.i.hungry).sort((a, b) => a.i.remainSec - b.i.remainSec)[0];
+    const bits = [];
+    if (grow) bits.push(`🐟 ${grow.sp.name} · còn ${reefFmt(grow.i.remainSec)}`);
+    if (hungry) bits.push(`${hungry} cá đang đói`);
+    if (ready) bits.push(`${ready} cá sẵn sàng bán`);
+    if (!bits.length) bits.push(`${rows.length} cá đang lớn`);
+    el.innerHTML = bits.join('<br>');
+  }
+  setInterval(paintReefLine, 1000);
+  addEventListener('storage', e => { if (e.key === 'lpFishState') paintReefLine(); });
+
   function paintGames() {
     $('featured').innerHTML = `<div class="pHero" id="pokerCard">
       <div class="phArt"></div><div class="phShade"></div>
@@ -387,6 +410,7 @@
         <button class="go phGo" id="btnPlaySwim">VÀO CHƠI</button>
       </div>
     </div>`;
+    paintReefLine();
     $('btnPlayPoker').onclick = e => { e.stopPropagation(); launchPoker(); };
     $('pokerCard').onclick = () => launchPoker();
     const launchReef = () => { writeSW('plaza'); go('fish/index.html'); };
@@ -597,6 +621,8 @@
 
   async function exchange(id, btn) {
     const pack = C.EXCHANGE.find(x => x.id === id); if (!pack) return;
+    if ((st.gold || 0) < pack.gold) { toast('Chưa đủ Vàng.'); return; }
+    if (!await LumaConfirm.ask({kicker:'ĐỔI VÀNG → CHIP POKER', title:'+' + C.fmt(pack.chips) + ' Chip', lines:['Đổi một chiều, Chip không đổi ngược lại thành Vàng.'], cost:pack.gold, gold:st.gold || 0, okText:'ĐỔI NGAY'})) return;
     if (loggedIn()) {
       btn.disabled = true;
       try {

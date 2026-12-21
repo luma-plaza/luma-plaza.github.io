@@ -30,6 +30,63 @@
     });
   }
 
+
+  // ---------- âm thanh (WebAudio, theo lpPrefs.sfx) ----------
+  let ac;
+  const sfxOn = () => (lsJ('lpPrefs') || {}).sfx !== false;
+  function audio() {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+      return ac;
+    } catch (e) { return null; }
+  }
+  function noise(c, dur) {
+    const b = c.createBuffer(1, Math.max(1, c.sampleRate * dur | 0), c.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const n = c.createBufferSource(); n.buffer = b; return n;
+  }
+  const vol = () => { const v = (lsJ('lpPrefs') || {}).svol; return v === undefined ? .9 : v; };
+  // Tiếng cá rơi xuống nước: vút gió, "tõm" trầm, rồi lăn tăn bọt.
+  function sfxSplash() {
+    if (!sfxOn()) return;
+    const c = audio(); if (!c) return;
+    const t = c.currentTime, out = c.createGain(); out.gain.value = .9 * vol(); out.connect(c.destination);
+    const w = noise(c, .5), wf = c.createBiquadFilter(), wg = c.createGain();
+    wf.type = 'bandpass'; wf.Q.value = 1.2; wf.frequency.setValueAtTime(2600, t); wf.frequency.exponentialRampToValueAtTime(700, t + .5);
+    wg.gain.setValueAtTime(.0001, t); wg.gain.exponentialRampToValueAtTime(.3, t + .05); wg.gain.exponentialRampToValueAtTime(.0001, t + .5);
+    w.connect(wf).connect(wg).connect(out); w.start(t);
+    const tt = t + .3;
+    const sp = noise(c, .55), sf = c.createBiquadFilter(), sg = c.createGain();
+    sf.type = 'lowpass'; sf.frequency.setValueAtTime(1800, tt); sf.frequency.exponentialRampToValueAtTime(260, tt + .5);
+    sg.gain.setValueAtTime(.0001, tt); sg.gain.exponentialRampToValueAtTime(.7, tt + .02); sg.gain.exponentialRampToValueAtTime(.0001, tt + .55);
+    sp.connect(sf).connect(sg).connect(out); sp.start(tt);
+    const o = c.createOscillator(), og = c.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(420, tt); o.frequency.exponentialRampToValueAtTime(110, tt + .25);
+    og.gain.setValueAtTime(.0001, tt); og.gain.exponentialRampToValueAtTime(.55, tt + .015); og.gain.exponentialRampToValueAtTime(.0001, tt + .32);
+    o.connect(og).connect(out); o.start(tt); o.stop(tt + .35);
+    [0, .09, .19, .3].forEach((d, i) => {
+      const b = c.createOscillator(), bg = c.createGain(), f = 520 + i * 170 + Math.random() * 90;
+      b.type = 'sine'; b.frequency.setValueAtTime(f, tt + .12 + d); b.frequency.exponentialRampToValueAtTime(f * 1.9, tt + .12 + d + .07);
+      bg.gain.setValueAtTime(.0001, tt + .12 + d); bg.gain.exponentialRampToValueAtTime(.1, tt + .13 + d); bg.gain.exponentialRampToValueAtTime(.0001, tt + .2 + d);
+      b.connect(bg).connect(out); b.start(tt + .12 + d); b.stop(tt + .24 + d);
+    });
+  }
+  function sfxPellets() {
+    if (!sfxOn()) return;
+    const c = audio(); if (!c) return;
+    const t = c.currentTime;
+    for (let i = 0; i < 6; i++) {
+      const o = c.createOscillator(), g = c.createGain(), at = t + i * .05 + Math.random() * .02;
+      o.type = 'sine'; o.frequency.setValueAtTime(900 + Math.random() * 500, at); o.frequency.exponentialRampToValueAtTime(380, at + .07);
+      g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(.1 * vol(), at + .005); g.gain.exponentialRampToValueAtTime(.0001, at + .09);
+      o.connect(g).connect(c.destination); o.start(at); o.stop(at + .1);
+    }
+  }
+
+  const esc = LumaConfirm.esc;
+  const confirmBox = o => LumaConfirm.ask(Object.assign({root: document.querySelector('.reef')}, o));
+
   let st = A.normalizeState(lsJ(K_FISH));
   A.ensureOrders(st, todayIso());
   let tab = 'tank', decor = false;
@@ -327,7 +384,7 @@
   }
 
   // Sự kiện chọn / mua bể
-  $('tankBar').addEventListener('click', e => {
+  $('tankBar').addEventListener('click', async e => {
     const btn = e.target.closest('.tkBtn');
     if (!btn) return;
     const tid = btn.dataset.tank;
@@ -336,6 +393,10 @@
       save();
       renderAll();
     } else {
+      const t0 = A.tankById(tid), g0 = readWallet().gold;
+      if (g0 < t0.cost) return toast('Chưa đủ Vàng (cần ' + t0.cost + ' Vàng).');
+      const okT = await confirmBox({kicker:'MỞ BỂ MỚI', title:t0.name, lines:['Thêm một bể để nuôi các loài cá riêng của nó.'], cost:t0.cost, gold:g0, okText:'MỞ BỂ'});
+      if (!okT) return;
       const w = readWallet();
       const r = A.buyTank(st, tid, w.gold);
       if (!r.ok) return toast(r.err);
@@ -346,15 +407,54 @@
     }
   });
 
-  // Sự kiện mua thức ăn
-  $('foodBar').addEventListener('click', e => {
-    const btn = e.target.closest('.fdBuy');
-    if (!btn) return;
+  // Mua cá: xác nhận → về bể → cá thả từ đỉnh màn hình xuống nước kèm tiếng "tõm".
+  async function buyFishFlow(id) {
+    const sp = A.byId(id), w0 = readWallet(), tk = A.tankById(st.activeTank);
+    const ok = await confirmBox({
+      kicker: 'THẢ CÁ VÀO ' + tk.name.toUpperCase(),
+      art: fishSprite(sp),
+      title: sp.name,
+      lines: ['Lớn trong ' + fmtTime(sp.growSec) + ' · bán ' + sp.sell + ' Vàng',
+        'Ăn ' + esc(A.foodById(sp.food).short) + (sp.predator ? ' · <em class="warn">săn cá nhỏ khi đói</em>' : '')],
+      cost: sp.cost, gold: w0.gold, okText: 'THẢ XUỐNG BỂ'
+    });
+    if (!ok) return;
     const w = readWallet();
-    const r = A.buyFood(st, btn.dataset.food, w.gold);
+    const r = A.buyFish(st, id, w.gold, Date.now(), st.activeTank);
     if (!r.ok) return toast(r.err);
     writeWallet(r.goldAfter);
     save();
+    const newId = st.nextFishId - 1;
+    tab = 'tank'; decor = false;
+    document.querySelectorAll('.rTabs [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === 'tank'));
+    renderAll();
+    sfxSplash();
+    scene.dropIn(newId);
+    toast(`Đã thả ${sp.name} vào ${tk.name}!`);
+  }
+
+  // Sự kiện mua thức ăn (có xác nhận)
+  $('foodBar').addEventListener('click', async e => {
+    const btn = e.target.closest('.fdBuy');
+    if (!btn) return;
+    const fd = A.foodById(btn.dataset.food);
+    const w0 = readWallet();
+    if (w0.gold < fd.cost) return toast('Chưa đủ Vàng (cần ' + fd.cost + ' Vàng).');
+    const have = (st.food && st.food[fd.id]) || 0;
+    const ok = await confirmBox({
+      kicker: 'MUA THỨC ĂN',
+      art: '<i class="pellet big" data-kind="' + fd.id + '"></i>',
+      title: fd.name + ' ×' + fd.qty,
+      lines: [esc(fd.desc || ''), 'Trong kho: <b>' + have + '</b> <em>›</em> <b>' + (have + fd.qty) + '</b>'],
+      cost: fd.cost, gold: w0.gold
+    });
+    if (!ok) return;
+    const w = readWallet();
+    const r = A.buyFood(st, fd.id, w.gold);
+    if (!r.ok) return toast(r.err);
+    writeWallet(r.goldAfter);
+    save();
+    sfxPellets();
     toast(`Đã mua +${r.qtyAdded} ${r.food.name} (-${r.food.cost} Vàng)`);
     renderAll();
   });
@@ -366,7 +466,12 @@
   $('stock').onclick = () => { decor = false; renderPanel(); };
   $('objects').onclick = () => { decor = true; renderPanel(); };
 
-  $('btnExpand').addEventListener('click', () => {
+  $('btnExpand').addEventListener('click', async () => {
+    const c0 = A.nextSlotCost(st.tanks[st.activeTank].slots), g0 = readWallet().gold;
+    if (c0 === null) return;
+    if (g0 < c0) return toast('Chưa đủ Vàng (cần ' + c0 + ' Vàng).');
+    const okE = await confirmBox({kicker:'MỞ RỘNG BỂ', title:'+1 ô nuôi cá', lines:[A.tankById(st.activeTank).name + ': <b>' + st.tanks[st.activeTank].slots + '</b> <em>›</em> <b>' + (st.tanks[st.activeTank].slots + 1) + '</b> ô'], cost:c0, gold:g0});
+    if (!okE) return;
     const w = readWallet();
     const r = A.expandTankSlot(st, st.activeTank, w.gold);
     if (!r.ok) return toast(r.err);
@@ -435,13 +540,7 @@
       return;
     }
     if (btn.dataset.buy) {
-      const w = readWallet();
-      const r = A.buyFish(st, btn.dataset.buy, w.gold, Date.now(), st.activeTank);
-      if (!r.ok) return toast(r.err);
-      writeWallet(r.goldAfter);
-      save();
-      toast(`Đã thả ${A.byId(btn.dataset.buy).name} vào ${A.tankById(st.activeTank).name}!`);
-      renderAll();
+      buyFishFlow(btn.dataset.buy);
       return;
     }
     if (btn.dataset.sell) {

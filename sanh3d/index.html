@@ -69,7 +69,7 @@
     filter:drop-shadow(0 1px 0 rgba(20,10,0,.9))}
   .cur.bump{animation:bump .6s}
   @keyframes bump{40%{transform:scale(1.12);filter:brightness(1.22)}}
-  #top2{top:calc(env(safe-area-inset-top) + 74px);display:flex;justify-content:space-between;align-items:flex-start;gap:8px;z-index:9}
+  #top2{top:calc(env(safe-area-inset-top) + 74px);display:flex;justify-content:flex-end;align-items:flex-start;gap:8px;z-index:9}
   .dot{position:absolute;top:2px;right:calc(50% - 24px);min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#e8344f;color:#fff;font:800 10.5px/17px inherit;text-align:center;box-shadow:0 0 0 2px #0a1834}
   .dot[hidden]{display:none}
   #bottom{bottom:max(18px,env(safe-area-inset-bottom))}
@@ -121,7 +121,7 @@
   #wbStore small{display:block;font-size:9px;font-weight:600;opacity:.75}
   #wbMark{background:none;color:#fde1a8!important}
 </style>
-<link rel="stylesheet" href="../kit/aaa.css?v=112">
+<link rel="stylesheet" href="../kit/aaa.css?v=114">
 </head>
 <body>
 <header id="webBar">
@@ -146,7 +146,7 @@
     </div>
   </div>
   <div class="hud" id="top2">
-    <a class="pill" href="../index.html?lobby=2d" id="back">Sảnh 2D</a>
+    <a class="go3dBtn" href="../index.html?lobby=2d" id="back">✦ Sảnh 2D</a>
     <div id="fps" aria-hidden="true"></div>
   </div>
   <div class="hint" id="hint">Chạm vào một món trong phòng để vào</div>
@@ -167,6 +167,7 @@
   <div id="toast" role="status"></div>
   <div id="nogl"><div>Máy này chưa hỗ trợ 3D (WebGL2).<br><a class="pill" href="../index.html?lobby=2d" style="margin-top:14px">Về sảnh 2D</a></div></div>
 </div>
+<script src="../kit/fullscreen.js?v=1"></script>
 <script src="../core/plaza.js"></script>
 <script src="../plaza/webbar.js"></script>
 <script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>

@@ -16,7 +16,8 @@
 <link rel="preload" href="fonts/baloo2-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="kit/kit.css?v=76">
 <link rel="stylesheet" href="plaza/plaza.css?v=96">
-<link rel="stylesheet" href="kit/aaa.css?v=112">
+<link rel="stylesheet" href="kit/aaa.css?v=113">
+<script src="kit/fullscreen.js?v=1"></script>
 <script>/* Sảnh mặc định là phòng 3D (sanh3d/). Ở lại sảnh 2D khi: ?lobby=2d, đang mở bảng (?open=), Sếp chọn "Chế độ nhẹ", máy tiết kiệm dữ liệu hoặc không có WebGL. Từ game về thì chạy hiệu ứng lùi ra khỏi đúng khu. */
 (function(){try{var q=location.search,s=sessionStorage,enter=s.getItem('lpEnter');s.removeItem('lpEnter');
 var two=/[?&](lobby=2d|open=|srv=)/.test(q)||localStorage.getItem('lpLobby')==='2d'||(navigator.connection&&navigator.connection.saveData);
@@ -229,8 +230,10 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
 <div id="toast" role="status"></div>
 
 <script src="kit/phone.js"></script>
+<script src="kit/confirm.js?v=1"></script>
+<script src="fish/core/aquarium.js"></script>
 <script src="core/plaza.js"></script>
 <script src="plaza/webbar.js"></script>
-<script src="plaza/plaza.js?v=96"></script>
+<script src="plaza/plaza.js?v=97"></script>
 </body>
 </html>

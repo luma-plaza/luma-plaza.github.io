@@ -253,10 +253,14 @@ function createReefScene({st,options, save, toast, renderAll, updateFood, readWa
       return '<div class="decorCard">'+art(item.id)+'<b>'+item.name+'</b><small>'+item.effect+'</small><button class="miniBtn" data-item="'+item.id+'" '+(!owned && readWallet().gold < item.cost ? 'disabled':'')+'>'+label+'</button></div>';
     }).join('');
   }
-  $('panelBody').addEventListener('click', e => {
+  const ask = o => LumaConfirm.ask(Object.assign({root:reef,gold:readWallet().gold},o));
+  $('panelBody').addEventListener('click', async e => {
     const fid = e.target.closest('[data-frame]')?.dataset.frame;
     if (fid) {
       if (!st.frames.includes(fid)) {
+        const fr = A.FRAMES.find(x => x.id === fid);
+        if (readWallet().gold < fr.cost) return toast('Chưa đủ Vàng.');
+        if (!await ask({kicker:'MUA KHUNG BỂ', art:'<img src="img/frame.webp" alt="">', title:fr.name, lines:[LumaConfirm.esc(fr.effect)], cost:fr.cost})) return;
         const r = A.buyFrame(st,fid,readWallet().gold);
         if (!r.ok) return toast('Chưa đủ Vàng.');
         writeWallet(r.goldAfter);
@@ -267,6 +271,9 @@ function createReefScene({st,options, save, toast, renderAll, updateFood, readWa
     const id = e.target.closest('[data-item]')?.dataset.item;
     if (!editing || !id) return;
     if (!st.decor.includes(id)) {
+      const di = A.DECOR.find(x => x.id === id);
+      if (readWallet().gold < di.cost) return toast('Chưa đủ Vàng.');
+      if (!await ask({kicker:'MUA ĐỒ TRANG TRÍ', art:art(id), title:di.name, lines:[LumaConfirm.esc(di.effect),'Mua một lần, dùng ở mọi bể.'], cost:di.cost})) return;
       const r = A.buyDecor(st,id,readWallet().gold);
       if (!r.ok) return toast('Chưa đủ Vàng.');
       writeWallet(r.goldAfter);
@@ -354,5 +361,29 @@ function createReefScene({st,options, save, toast, renderAll, updateFood, readWa
     shop(body);
     return editing;
   }
-  return {sync,panel};
+  // Cá mới mua rơi từ đỉnh bể xuống chỗ nó bơi, rồi bọt nước bắn lên.
+  function dropIn(id) {
+    let tries = 0;
+    const go = () => {
+      const el = water.querySelector('[data-fish="'+id+'"]');
+      if (!el) return ++tries < 8 && requestAnimationFrame(go);
+      const i = [...water.children].indexOf(el), p = swimmers[i];
+      const fall = (p ? p.y*height : height*.4) + size;
+      const still = options.calm;
+      el.classList.add('arriving');
+      const a = el.animate([
+        {transform:'translateY('+(-fall)+'px) rotate(-14deg)',opacity:.0},
+        {transform:'translateY('+(-fall*.7)+'px) rotate(-8deg)',opacity:1,offset:.12},
+        {transform:'translateY(0) rotate(0deg)',opacity:1}
+      ],{duration:still ? 300 : 950,easing:'cubic-bezier(.45,.02,.85,.6)',composite:'add'});
+      a.onfinish = () => {
+        el.classList.remove('arriving');
+        const q = swimmers[[...water.children].indexOf(el)];
+        if (q) burst(q.x*100,q.y*100,'#dcffff',still ? 4 : 16);
+      };
+    };
+    requestAnimationFrame(go);
+  }
+  return {sync,panel,dropIn};
+
 }

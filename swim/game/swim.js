@@ -390,10 +390,10 @@ function showShop() {
     }).join('') + '</div><button class="btnGhost" id="shopBack">Quay lại</button>');
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { shopCat = b.dataset.c; confirmId = null; showShop(); });
   document.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { R.equip(save, b.dataset.u); persist(); applyCosmetics(); beep(660, .08, 'sine', .05); showShop(); });
-  document.querySelectorAll('[data-b]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-b]').forEach(b => b.onclick = async () => {
     const id = b.dataset.b, it = R.itemById(id);
     if (readWallet().gold < it.price) { toast('Chưa đủ Vàng'); return; }
-    if (confirmId !== id || Date.now() - confirmT > 4000) { confirmId = id; confirmT = Date.now(); showShop(); return; }
+    if (!await LumaConfirm.ask({kicker:'MUA TRONG CỬA HÀNG', title:it.name, lines:['Chỉ đổi vẻ ngoài, mua xong dùng ngay.'], cost:it.price, gold:readWallet().gold, okText:'MUA & DÙNG'})) return;
     const res = R.buy(save, id, readWallet().gold);
     if (res.ok) { addGold(-res.price); R.equip(save, id); persist(); applyCosmetics(); beep(880, .1, 'sine', .07); beep(1320, .14, 'sine', .06, .08); toast('Đã mua ' + it.name); }
     confirmId = null; showShop();
