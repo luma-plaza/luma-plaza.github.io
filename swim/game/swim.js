@@ -452,60 +452,64 @@ let sprMesh = null, sprKey = '', sprFlip = 1, sprDir = 1;
 const shadowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 2, 32, 32, 30); gr.addColorStop(0, 'rgba(0,25,40,.65)'); gr.addColorStop(1, 'rgba(0,25,40,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
 const blob = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.6).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({map: shadowTex, transparent: true, depthWrite: false})); blob.position.y = .05; scene.add(blob);
 const sprTint = {silver: 0xe6eeff, crystal: 0xb8f2ff};
-/* mô hình 3D dựng từ ảnh cá bằng Xưởng Asset (TripoSR): dài theo trục x, mũi về +x. Thân uốn, đuôi vẫy ngang như cần gạt nước = làm trong shader (không cần xương). */
-const FISH3D = {goldfish: 'models/fish-goldfish.glb'};
-let m3d = null, m3dKey = '';
-const fishU = {uT: {value: 0}, uAmp: {value: .3}, uSpd: {value: 8}, uHue: {value: 0}, uSat: {value: 1}, uTint: {value: new THREE.Vector3(1, 1, 1)}};
-const VAR3D = {normal: {sat: 1, tint: [1, 1, 1]}, silver: {sat: .35, tint: [1.12, 1.17, 1.28]}, crystal: {sat: .8, tint: [.85, 1.12, 1.3]}, gold: {sat: 1.3, tint: [1.3, 1.08, .5]}, rainbow: {sat: 1.4, tint: [1.05, 1.05, 1.05]}};
-function load3d(id, vr, key) {
-  new GLTFLoader().load(FISH3D[id], gl => {
-    if (m3dKey !== key) return;
-    let src = null; gl.scene.traverse(o => { if (o.isMesh && !src) src = o; });
-    if (!src) return;
-    const mt = new THREE.MeshBasicMaterial({map: src.material.map, side: THREE.DoubleSide, toneMapped: false, fog: false});
-    if (mt.map) { mt.map.colorSpace = THREE.SRGBColorSpace; mt.map.anisotropy = 4; }
-    mt.onBeforeCompile = sh => {
-      Object.assign(sh.uniforms, fishU);
-      sh.vertexShader = 'uniform float uT,uAmp,uSpd;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-        float dx = position.x, tw = smoothstep(.35, -1.1, dx);
-        float bm = exp(-pow((dx - .2) / .75, 2.)) * exp(-pow((position.y - .75) / .6, 2.));
-        transformed.z *= 1. + 1.2 * bm;
-        float a = uAmp * tw * sin(uT * uSpd - dx * 2.4);
-        transformed.z += min(dx - .35, 0.) * sin(a) * 1.15;
-        transformed.x -= min(dx - .35, 0.) * (1. - cos(a)) * .4;
-        transformed.y += sin(uT * uSpd * .5 + dx * 2.) * .02 * tw;`);
-      sh.fragmentShader = 'uniform float uHue,uSat; uniform vec3 uTint;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
-        { vec3 c = diffuseColor.rgb; const vec3 k = vec3(.57735); float ca = cos(uHue);
-          c = c * ca + cross(k, c) * sin(uHue) + k * dot(k, c) * (1. - ca);
-          c = mix(vec3(dot(c, vec3(.299, .587, .114))), c, uSat); diffuseColor.rgb = c * uTint; }`);
-    };
-    const sc = 1.75 / 2.2, holder = new THREE.Group(), body = new THREE.Mesh(src.geometry, mt);
-    body.rotation.y = Math.PI / 2; body.scale.setScalar(sc); body.position.set(0, -.55, 0);   // mũi +x → -z (hướng chạy)
-    holder.add(body);
-    if (m3d) { fishSpr.remove(m3d); }
-    m3d = holder; fishSpr.add(holder); const v = VAR3D[vr] || VAR3D.normal; fishU.uSat.value = v.sat; fishU.uTint.value.set(...v.tint);
-    if (sprMesh) sprMesh.visible = false;
-  }, undefined, () => { m3dKey = ''; });
+/* Cá 3D dựng NGAY LÚC CHẠY từ chính ảnh cá đang nuôi: lấy hình bóng (kênh alpha) → phồng lên có độ dày theo khoảng cách tới mép (thân tròn, vây mỏng);
+   đuôi tách thành hai cánh xòe chữ V (như đuôi cá vàng cảnh) nên nhìn từ sau lưng thấy rõ; màu/hoa văn lấy từ ảnh. Vẫy đuôi hai bên + uốn thân làm trong shader. */
+let m3d = null;
+const fishU = {uT: {value: 0}, uAmp: {value: .3}, uSpd: {value: 8}};
+function makeFish3D(tex, tint) {
+  const img = tex.image, W = 170, H = Math.max(8, Math.round(W * img.height / img.width)), cv2 = document.createElement('canvas'); cv2.width = W; cv2.height = H;
+  const cx = cv2.getContext('2d', {willReadFrequently: true}); cx.drawImage(img, 0, 0, W, H); const px = cx.getImageData(0, 0, W, H).data, al = new Float32Array(W * H);
+  let x0 = W, x1 = 0, y0 = H, y1 = 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const a = px[(y * W + x) * 4 + 3] / 255; al[y * W + x] = a; if (a > .35) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+  // khoảng cách tới mép (chamfer 2 lượt)
+  const D = new Float32Array(W * H); for (let i = 0; i < W * H; i++) D[i] = al[i] > .35 ? 1e4 : 0;
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; D[i] = Math.min(D[i], D[i - 1] + 1, D[i - W] + 1, D[i - W - 1] + 1.41, D[i - W + 1] + 1.41); }
+  let dm = 0; for (let y = H - 2; y > 0; y--) for (let x = W - 2; x > 0; x--) { const i = y * W + x; D[i] = Math.min(D[i], D[i + 1] + 1, D[i + W] + 1, D[i + W + 1] + 1.41, D[i + W - 1] + 1.41); if (D[i] > dm) dm = D[i]; }
+  const k = 2.2 / Math.max(1, x1 - x0), cxm = (x0 + x1) / 2, cym = (y0 + y1) / 2, xr = -1.1 + .31 * 2.2, pxr = x0 + .31 * (x1 - x0), GS = 3, T = .34;
+  const P = [], UV = [], C = [], I = [];
+  const layer = (region, zs, yaw, ts) => {
+    const nx = Math.floor((W - 1) / GS) + 1, ny = Math.floor((H - 1) / GS) + 1, base = P.length / 3, ok = new Uint8Array(nx * ny);
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const X = Math.min(W - 1, i * GS), Y = Math.min(H - 1, j * GS), d = D[Y * W + X], t = T * Math.pow(Math.min(1, d / (dm * .9)), .55) * ts;
+      let x = (X - cxm) * k, y = (cym - Y) * k, z = zs * t;
+      if (yaw) { const dx = x - xr, c = Math.cos(yaw), sn = Math.sin(yaw); x = xr + dx * c - z * sn; z = dx * sn + z * c; }
+      P.push(x, y, z); UV.push(X / W, 1 - Y / H); const sh = .8 + .3 * Math.max(0, Math.min(1, (y + .6) / 1.2)); C.push(sh, sh, sh);
+      ok[j * nx + i] = (region === 'body' ? X >= pxr - GS : X <= pxr + GS) && al[Y * W + X] > .12 ? 1 : 0;
+    }
+    for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+      if (!(ok[j * nx + i] || ok[j * nx + i + 1] || ok[(j + 1) * nx + i] || ok[(j + 1) * nx + i + 1])) continue;
+      const a = base + j * nx + i, b = a + 1, c = a + nx, d = c + 1;
+      if (zs > 0) I.push(a, c, b, b, c, d); else I.push(a, b, c, b, d, c);
+    }
+  };
+  layer('body', 1, 0, 1); layer('body', -1, 0, 1);
+  for (const yw of [.62, -.62]) { layer('tail', 1, yw, .45); layer('tail', -1, yw, .45); }
+  const gm = new THREE.BufferGeometry();
+  gm.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); gm.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); gm.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); gm.setIndex(I);
+  const mt = new THREE.MeshBasicMaterial({map: tex, vertexColors: true, alphaTest: .4, side: THREE.DoubleSide, toneMapped: false, fog: false, color: tint || 0xffffff});
+  mt.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, fishU); sh.uniforms.uRoot = {value: xr};
+    sh.vertexShader = 'uniform float uT,uAmp,uSpd,uRoot;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      float dx = position.x, tw = smoothstep(uRoot, -1.1, dx), a = uAmp * tw * sin(uT * uSpd - dx * 2.4);
+      transformed.z += min(dx - uRoot, 0.) * sin(a) * 1.1;
+      transformed.x -= min(dx - uRoot, 0.) * (1. - cos(a)) * .4;
+      transformed.y += sin(uT * uSpd * .5 + dx * 2.) * .025 * tw;`);
+  };
+  const body = new THREE.Mesh(gm, mt), holder = new THREE.Group();
+  body.rotation.y = Math.PI / 2; body.scale.setScalar(1.75 / 2.2); holder.add(body);   // mũi +x → -z (hướng chạy)
+  return holder;
 }
 function applySprite() {
   const id = pickId();
-  if (id === 'none') { if (sprMesh) sprMesh.visible = false; if (m3d) m3d.visible = false; sprKey = ''; m3dKey = ''; return; }
-  if (FISH3D[id] && Q.has('fish3d')) {      // thử nghiệm: thêm ?fish3d vào địa chỉ
-    const vr3 = bestVar[id] || 'normal', k3 = id + '|' + vr3;
-    if (sprMesh) sprMesh.visible = false;
-    if (k3 !== m3dKey) { m3dKey = k3; load3d(id, vr3, k3); } else if (m3d) m3d.visible = true;
-    return;
-  }
-  if (m3d) { m3d.visible = false; m3dKey = ''; }
+  if (id === 'none') { if (m3d) m3d.visible = false; sprKey = ''; return; }
   const vr = bestVar[id] || 'normal', sheet = vr === 'silver' || vr === 'crystal' ? 'normal' : vr, key = id + '|' + vr;
-  if (key === sprKey) { if (sprMesh) sprMesh.visible = true; return; }
+  if (key === sprKey) { if (m3d) m3d.visible = true; return; }
   sprKey = key;
   new THREE.TextureLoader().load('../fish/sprites/' + id + '-' + sheet + '.webp', tex => {
     if (sprKey !== key) return;
-    tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; const asp = tex.image.width / tex.image.height;
-    if (sprMesh) { fishSpr.remove(sprMesh); sprMesh.material.dispose(); sprMesh.geometry.dispose(); }
-    sprMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 2.0 / asp, 16, 4), new THREE.MeshBasicMaterial({map: tex, transparent: true, alphaTest: .04, side: THREE.DoubleSide, toneMapped: false, fog: false, color: sprTint[vr] || 0xffffff}));
-    sprMesh.userData.p0 = Float32Array.from(sprMesh.geometry.attributes.position.array); fishSpr.add(sprMesh);
+    tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    if (m3d) { fishSpr.remove(m3d); m3d.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); }
+    m3d = makeFish3D(tex, sprTint[vr]); fishSpr.add(m3d);
   });
 }
 
@@ -786,23 +790,10 @@ function frame(now) {
   blob.position.x = x; blob.scale.setScalar(Math.max(.5, 1 - air * .35)); blob.material.opacity = Math.max(.35, 1 - air * .4);
   if (m3d && m3d.visible) {
     const vis = fish.visible; fish.visible = false; fishSpr.visible = vis; const play = g && mode === 'play', lat = g ? R.laneX(g.lane) - g.x : 0, gp = 1 + Math.sin(Math.min(1, gulp / .2) * Math.PI) * .2;
-    fishU.uT.value = tt; fishU.uSpd.value = play ? 13 : 6; fishU.uAmp.value = play ? .7 : .4; fishU.uHue.value = bestVar[pickId()] === 'rainbow' ? tt * 1.1 : 0;
+    fishU.uT.value = tt; fishU.uSpd.value = play ? 13 : 6; fishU.uAmp.value = play ? .7 : .4; 
     fishSpr.position.set(x, fish.position.y + .5, 0); fishSpr.rotation.set(g ? (g.jumpT > 0 ? .32 : g.diveT > 0 ? -.4 : 0) : 0, -lat * .2, -lat * .16); fishSpr.scale.setScalar(gp);
-  } else if (sprMesh && sprMesh.visible) {
-    const vis = fish.visible; fish.visible = false; fishSpr.visible = vis;
-    const lat = g ? R.laneX(g.lane) - g.x : 0; if (Math.abs(lat) > .12) sprDir = lat > 0 ? 1 : -1;
-    sprFlip += (sprDir - sprFlip) * (1 - Math.exp(-dt * 12));
-    const gp = 1 + Math.sin(Math.min(1, gulp / .2) * Math.PI) * .22, wob = Math.sin(tt * (g && mode === 'play' ? 14 : 5));
-    fishSpr.position.set(x, fish.position.y + .5, 0);
-    sprMesh.scale.set(Math.max(.03, Math.abs(sprFlip)) * Math.sign(sprFlip || 1) * gp, gp * (1 + wob * .03), 1);
-    // bơi thật: thân uốn lượn từ đầu về đuôi (đuôi ở bên trái ảnh), vây rung, nhanh hơn khi đang chạy
-    { const pa = sprMesh.geometry.attributes.position, p0 = sprMesh.userData.p0, sp = g && mode === 'play' ? 15 : 6, am = g && mode === 'play' ? .16 : .08;
-      for (let i = 0; i < pa.count; i++) { const ox = p0[i * 3], oy = p0[i * 3 + 1], u = (1 - (ox + 1) / 2), w = u * u;       // u: 0 ở đầu → 1 ở đuôi
-        pa.setY(i, oy + Math.sin(tt * sp - u * 4.2) * am * w * (.6 + Math.abs(oy))); pa.setZ(i, Math.sin(tt * sp - u * 4.2 + 1.2) * am * .6 * w); }
-      pa.needsUpdate = true; }
-    sprMesh.rotation.y = .5 * sprFlip; sprMesh.rotation.z = (sprFlip > 0 ? 1 : -1) * ((g && g.jumpT > 0 ? .3 : g && g.diveT > 0 ? -.35 : 0) + wob * .05) - lat * .12;
   } else fishSpr.visible = false;
-  bubbleStep(dt, x, fish.position.y + .5, g && mode === 'play' ? R.speedAt(dist) : 2, !!(m3d && m3d.visible || sprMesh && sprMesh.visible));
+  bubbleStep(dt, x, fish.position.y + .5, g && mode === 'play' ? R.speedAt(dist) : 2, !!(m3d && m3d.visible));
   // camera sau lưng cá (nghiêng nhẹ theo làn + mở rộng FOV khi bơi nhanh)
   shake = Math.max(0, shake - dt * 1.6);
   const sh = shake > 0 ? (Math.random() - .5) * shake * .35 : 0;
@@ -836,7 +827,7 @@ function frame(now) {
     fpsAcc = 0; fpsN = 0;
   }
 }
-if (Q.has('fps')) window.__swim = {get g() { return g; }, R, fishU, VAR3D, scene, camera, get spr() { return [sprKey, !!sprMesh, sprMesh && sprMesh.visible, pickId()]; }};      // chỉ để kiểm thử (?fps)
+if (Q.has('fps')) window.__swim = {get g() { return g; }, R, fishU, scene, camera, get spr() { return [sprKey, !!m3d, m3d && m3d.visible, pickId()]; }};      // chỉ để kiểm thử (?fps)
 applyCosmetics(); paintHearts(); updateHud(); showReady();
 requestAnimationFrame(frame);
 window.SWIM = {bgm, get g() { return g; }, get mode() { return mode; }, start, R, info: () => renderer.info.render};
