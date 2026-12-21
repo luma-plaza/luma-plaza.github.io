@@ -7,10 +7,11 @@ OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'sanh3
 os.makedirs(OUT, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
-RW, ZB, ZF, CH = 6.2, -9.1, 9.0, 9.0      # phòng cao và dài hơn bản đầu (4.0 / 4.8) để lấp đầy màn dọc, không còn dải đen trên dưới
+RW, ZB, ZF, CH = 7.8, -9.1, 9.0, 9.0      # phòng rộng rãi hơn (7.8m) cho 9 khu thoáng đẹp
 ST = {  # id: (x, z, tx, tz)  (z kiểu three; to = điểm quay mặt về)
- 'poker': (0, -1.7, 0, 9), 'reef': (-2.0, -5.4, .6, 9), 'blocks': (2.0, -5.4, -.6, 9), 'runner': (0, -8.3, 0, 9),
- 'vault': (2.0, 2.3, -1.2, 9), 'daily': (2.95, -1.4, -3.0, 2.0), 'friends': (-1.9, 2.3, 1.2, 9)}
+ 'poker': (0, -1.7, 0, 9), 'reef': (-2.55, -5.4, .6, 9), 'blocks': (2.55, -5.4, -.6, 9), 'runner': (0, -8.3, 0, 9),
+ 'vault': (2.45, 2.4, -1.5, 9), 'daily': (3.75, -1.4, -3.0, 2.0), 'friends': (-2.45, 2.4, 1.5, 9),
+ 'events': (-3.35, -1.4, 3.0, 2.0), 'settings': (2.65, 5.1, -1.0, 11)}
 mats = {}
 def mat(c, rough=.6, metal=0.0, emit=0.0):
     k = (c, rough, metal, emit)
@@ -122,7 +123,7 @@ shell.cyl(2.4, .012, (0, .012, ST['poker'][1]), carpetm, seg=48)
 shell.tor(2.4, .035, (0, .018, ST['poker'][1]), GOLD(), seg=56)
 # 2 đèn cây art-deco ở hai góc trước (tạo chiều sâu sang trọng, ngoài vùng bấm khu)
 for sx in (-1, 1):
-    lx, lz = sx * 2.55, 5.2
+    lx, lz = sx * 3.35, 6.2
     shell.cyl(.26, .08, (lx, .04, lz), GOLD(), seg=20)
     shell.cyl(.035, 2.35, (lx, 1.2, lz), GOLD(), seg=12)
     shell.sph(.20, (lx, 2.48, lz), mat(0xffe9b5, .35, 0, 12))
@@ -192,6 +193,17 @@ g = G['friends']; sofa = tex_mat('sofa_velvet', 0x4f122a, 0x6b1a39, kind='noise'
 g.box(2.4, .5, .95, (0, .3, 0), sofa); g.box(2.4, .75, .28, (0, .85, -.42), sofa); g.box(.28, .7, .95, (-1.15, .6, 0), sofa); g.box(.28, .7, .95, (1.15, .6, 0), sofa)
 g.box(.36, .34, .14, (-.78, .72, -.20), pillow, r=(.25, 0, .28)); g.box(.36, .34, .14, (.78, .72, -.20), pillow, r=(.25, 0, -.28))
 g.cyl(.4, .06, (1.9, .55, .5), GOLD(), seg=20); g.cyl(.05, .55, (1.9, .27, .5), GOLD(), seg=8)
+# bục hộp quà SỰ KIỆN (đối xứng với bảng Điểm danh bên phải)
+g = G['events']; gift_r = tex_mat('gift_crimson', 0x7c1428, 0xb82040, kind='noise', scale=28.0, rough=.42, bump=.08)
+g.cyl(.62, .14, (0, .07, 0), GOLD(), seg=28); g.cyl(.48, .92, (0, .58, 0), mat(0x102248, .45), seg=24); g.cyl(.58, .12, (0, 1.08, 0), GOLD(), seg=28)
+g.box(.88, .76, .88, (0, 1.52, 0), gift_r)
+g.box(.92, .14, .92, (0, 1.92, 0), gift_r)
+g.box(.14, .9, .92, (0, 1.56, 0), GOLD()); g.box(.92, .9, .14, (0, 1.56, 0), GOLD())
+g.tor(.18, .055, (-.14, 2.08, 0), GOLD(), seg=16); g.tor(.18, .055, (.14, 2.08, 0), GOLD(), seg=16)
+# bục CÀI ĐẶT VIP (góc phải phía trước)
+g = G['settings']
+g.cyl(.58, .14, (0, .07, 0), GOLD(), seg=28); g.cyl(.42, .84, (0, .54, 0), mat(0x102248, .45), seg=24); g.cyl(.52, .12, (0, 1.02, 0), GOLD(), seg=28)
+g.tor(.42, .08, (0, 1.52, 0), GOLD(), seg=24); g.cyl(.26, .12, (0, 1.52, 0), mat(0x0c1730, .4), seg=16, r=(math.pi / 2, 0, 0))
 
 # ---------- gộp thành 1 vật thể mỗi nhóm ----------
 bpy.context.view_layer.update()

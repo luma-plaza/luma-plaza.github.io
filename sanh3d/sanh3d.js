@@ -12,16 +12,18 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches && !Q.has
 const SLOW = Number(Q.get('slow')) || 1;           // ?slow=6: làm chậm để quay/chụp kiểm
 
 /* ---------- bố cục phòng (mét, Y-lên; camera nhìn về -z) ---------- */
-const RW = 6.2, Z_BACK = -9.1, Z_FRONT = 9.0, CH = 9.0;                   // rộng, tường sau, mép trước, trần
-const CAM_POS = new THREE.Vector3(0, 9.6, 11.6), CAM_LOOK = new THREE.Vector3(0, .5, -2.6), BASE_FOV = 55;
+const RW = 7.8, Z_BACK = -9.1, Z_FRONT = 9.0, CH = 9.0;                   // phòng rộng rãi hơn (7.8m) cho 9 khu thoáng đẹp
+const CAM_POS = new THREE.Vector3(0, 10.2, 12.6), CAM_LOOK = new THREE.Vector3(0, .5, -2.4), BASE_FOV = 57;
 const STATIONS = [
-  {id: 'poker',  name: 'LUMA CARD',         tag: 'Game bài VIP · Poker, Sit & Go', live: true,  url: '../poker/index.html',  fx: 'up',    fade: '#fff2c4', x: 0,    z: -1.7, to: [0, 9]},
-  {id: 'reef',   name: 'LUMA REEF',         tag: 'Hồ cá VIP · săn biến dị',  live: true,  url: '../fish/index.html',   fx: 'glass', fade: '#2a9fd0', x: -2.0, z: -5.4, to: [.6, 9]},
-  {id: 'blocks', name: 'LUMA BLOCKS',       tag: 'Xếp hình kiếm Vàng',       live: true,  url: '../blocks/index.html', fx: 'screen',fade: '#6b2fc0', x: 2.0,  z: -5.4, to: [-.6, 9]},
-  {id: 'runner', name: 'LUMA SWIM', tag: 'Bơi vô tận dưới nước · né lưới', live: true, url: '../swim/index.html',            fx: 'dive',  fade: '#0b5f8a', x: 0,    z: -8.3, to: [0, 9]},
-  {id: 'vault',  name: 'KHO VÀNG',          tag: 'Ví Vàng và Chip',          live: false, panel: 'vault',    fx: 'near',  fade: '#f2bb48', x: 2.0, z: 2.3, to: [-1.2, 9], note: 'Mở Kho Vàng (trong Plaza)'},
-  {id: 'daily',  name: 'ĐIỂM DANH',         tag: '7 ngày nhận quà',          live: false, panel: 'checkin',  fx: 'near',  fade: '#f2bb48', x: 2.95, z: -1.4, to: [-3.0, 2.0], note: 'Mở Điểm danh (trong Plaza)'},
-  {id: 'friends',name: 'BẠN BÈ',            tag: 'Mời bạn, kết bạn',         live: false, panel: 'friends', fx: 'near',  fade: '#c05a7a', x: -1.9, z: 2.3,  to: [1.2, 9], note: 'Mở Bạn bè (trong Plaza)'}
+  {id: 'poker',    name: 'LUMA CARD',          tag: 'Game bài VIP · Poker, Sit & Go', live: true,  url: '../poker/index.html',  fx: 'up',    fade: '#fff2c4', x: 0,     z: -1.7, to: [0, 9]},
+  {id: 'reef',     name: 'LUMA REEF',          tag: 'Hồ cá VIP · săn biến dị',        live: true,  url: '../fish/index.html',   fx: 'glass', fade: '#2a9fd0', x: -2.55, z: -5.4, to: [.6, 9]},
+  {id: 'blocks',   name: 'LUMA BLOCKS',        tag: 'Xếp hình kiếm Vàng',             live: true,  url: '../blocks/index.html', fx: 'screen',fade: '#6b2fc0', x: 2.55,  z: -5.4, to: [-.6, 9]},
+  {id: 'runner',   name: 'LUMA SWIM',          tag: 'Bơi vô tận dưới nước · né lưới', live: true,  url: '../swim/index.html',   fx: 'dive',  fade: '#0b5f8a', x: 0,     z: -8.3, to: [0, 9]},
+  {id: 'vault',    name: 'KHO VÀNG',           tag: 'Ví Vàng và Chip',                live: false, panel: 'vault',          fx: 'near',  fade: '#f2bb48', x: 2.45,  z: 2.4,  to: [-1.5, 9], note: 'Mở Kho Vàng (trong Plaza)'},
+  {id: 'daily',    name: 'ĐIỂM DANH',          tag: 'Điểm danh tháng nhận Vàng',      live: false, panel: 'checkin',        fx: 'near',  fade: '#f2bb48', x: 3.75,  z: -1.4, to: [-3.0, 2.0], note: 'Mở Điểm danh (trong Plaza)'},
+  {id: 'friends',  name: 'BẠN BÈ',             tag: 'Mời bạn, kết bạn',               live: false, panel: 'friends',        fx: 'near',  fade: '#c05a7a', x: -2.45, z: 2.4,  to: [1.5, 9], note: 'Mở Bạn bè (trong Plaza)'},
+  {id: 'events',   name: 'SỰ KIỆN',            tag: 'Quà tặng & sự kiện Plaza',       live: false, panel: 'events',         fx: 'near',  fade: '#e85d75', x: -3.35, z: -1.4, to: [3.0, 2.0], note: 'Mở Sự kiện (trong Plaza)'},
+  {id: 'settings', name: 'CÀI ĐẶT',            tag: 'Âm thanh, tài khoản, góp ý',     live: false, panel: 'settings',       fx: 'near',  fade: '#f2bb48', x: 2.65,  z: 5.1,  to: [-1.0, 11], note: 'Mở Cài đặt (trong Plaza)'}
 ];
 const N = STATIONS.length;
 STATIONS.forEach(s => {
@@ -209,6 +211,32 @@ function drawDailyBoard(pulse) {
   g.add(gem(new THREE.BoxGeometry(2.4, .75, .28), sofa, 0, .85, -.42));
   g.add(gem(new THREE.BoxGeometry(.28, .7, .95), sofa, -1.15, .6, 0)); g.add(gem(new THREE.BoxGeometry(.28, .7, .95), sofa, 1.15, .6, 0));
   g.add(gem(new THREE.CylinderGeometry(.4, .4, .06, 20), gold, 1.9, .55, .5)); g.add(gem(new THREE.CylinderGeometry(.05, .05, .55, 8), gold, 1.9, .27, .5));
+  place(g, s);
+})();
+let eventsStar, gearSpin;
+(function events() {
+  const g = new THREE.Group(), s = STATIONS[7];
+  g.add(gem(new THREE.CylinderGeometry(.62, .62, .14, 24), gold, 0, .07, 0));
+  g.add(gem(new THREE.CylinderGeometry(.48, .48, .92, 20), M(0x102248, {roughness: .45}), 0, .58, 0));
+  g.add(gem(new THREE.BoxGeometry(.88, .76, .88), M(0xa01c38, {roughness: .4}), 0, 1.52, 0));
+  g.add(gem(new THREE.BoxGeometry(.92, .14, .92), gold, 0, 1.92, 0));
+  eventsStar = gem(new THREE.OctahedronGeometry(.22, 0), M(0xffe69a, {emissive: 0xf2bb48, emissiveIntensity: 1.6, roughness: .2}), 0, 2.38, 0);
+  eventsStar.userData.dyn = true; g.add(eventsStar);
+  place(g, s);
+})();
+(function settings() {
+  const g = new THREE.Group(), s = STATIONS[8];
+  g.add(gem(new THREE.CylinderGeometry(.58, .58, .14, 24), gold, 0, .07, 0));
+  g.add(gem(new THREE.CylinderGeometry(.42, .42, .84, 20), M(0x102248, {roughness: .45}), 0, .54, 0));
+  gearSpin = new THREE.Group(); gearSpin.position.set(0, 1.52, 0);
+  const ring = gem(new THREE.TorusGeometry(.36, .08, 10, 24), gold); ring.userData.dyn = true; gearSpin.add(ring);
+  for (let i = 0; i < 8; i++) {
+    const a = i / 8 * Math.PI * 2;
+    const t = gem(new THREE.BoxGeometry(.12, .14, .09), gold, Math.cos(a) * .45, Math.sin(a) * .45, 0);
+    t.rotation.z = a; t.userData.dyn = true; gearSpin.add(t);
+  }
+  const hub = gem(new THREE.CylinderGeometry(.16, .16, .1, 14).rotateX(Math.PI / 2), M(0x0c1730)); hub.userData.dyn = true; gearSpin.add(hub);
+  g.add(gearSpin);
   place(g, s);
 })();
 
@@ -416,6 +444,8 @@ function frame(now) {
   if (portalTex) { portalTex.center.set(.5, .5); portalTex.rotation = -tt * .7; }
   if (swimHalo) { const sH = 1 + .05 * Math.sin(tt * 2.4); swimHalo.scale.setScalar(sH); swimHalo.material.opacity = .28 + .22 * (Math.sin(tt * 2.4) * .5 + .5); }
   if (vaultHalo) { vaultHalo.rotation.z = tt * .4; vaultHalo.material.opacity = .22 + .2 * (Math.sin(tt * 1.9) * .5 + .5); }
+  if (eventsStar) { eventsStar.rotation.y = tt * 1.1; eventsStar.position.y = 2.38 + Math.sin(tt * 2.2) * .08; }
+  if (gearSpin) { gearSpin.rotation.z = -tt * .45; }
   if (!reduced && mode !== 'panel') {
     if (now - blocksTick > 450) { blocksTick = now; const st = Math.floor(now / 450); if (st % 8 === 0) blocksPiece++; drawBlocksScreen(st); }
     if (now - dailyPulseT > 180) { dailyPulseT = now; drawDailyBoard(Math.sin(tt * 3.2) * .5 + .5); }
@@ -467,8 +497,9 @@ addEventListener('message', e => {
     if ($('meSub')) $('meSub').textContent = h.sub || ('Cấp Plaza ' + h.lv);
     $('btnMe').style.backgroundImage = 'url(' + h.avatar + ')';
     if (old && old.gold !== h.gold) { const b = $('btnGold'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
-    $('dotDaily').hidden = !h.dailyReady; $('dotFr').hidden = !h.friendsN; $('dotFr').textContent = h.friendsN || '';
-    tagDot.daily = !!h.dailyReady; refreshTags();
+    if ($('dotDaily')) $('dotDaily').hidden = !h.dailyReady;
+    if ($('dotFr')) { $('dotFr').hidden = !h.friendsN; $('dotFr').textContent = h.friendsN || ''; }
+    tagDot.daily = !!h.dailyReady; tagDot.friends = !!h.friendsN; refreshTags();
   }
 });
 panel.src = '../index.html?embed=1&lobby=2d';
@@ -477,10 +508,10 @@ document.querySelectorAll('#dock [data-p]').forEach(b => { b.onclick = () => ope
 addEventListener('keydown', e => { if (e.key === 'Escape' && mode === 'panel') panel.contentWindow.postMessage({lp: 1, close: 1}, location.origin); });
 
 /* nhãn nổi trên từng khu: chạm nhãn = chạm khu */
-const TAGS = {poker: ['CARD', 2.0], reef: ['REEF', 3.6], blocks: ['BLOCKS', 3.3], runner: ['SWIM', 3.4], vault: ['KHO VÀNG', 2.6], daily: ['ĐIỂM DANH', 3.6], friends: ['BẠN BÈ', 1.9]};
+const TAGS = {poker: ['CARD', 2.0], reef: ['REEF', 3.6], blocks: ['BLOCKS', 3.3], runner: ['SWIM', 3.4], vault: ['KHO VÀNG', 2.6], daily: ['ĐIỂM DANH', 3.6], friends: ['BẠN BÈ', 1.9], events: ['SỰ KIỆN', 2.8], settings: ['CÀI ĐẶT', 2.35]};
 const tagDot = {}, tagEls = {};
 const tagsBox = $('tags');
-for (const s of STATIONS) { const el = document.createElement('div'); el.className = 'tag'; tagsBox.appendChild(el); tagEls[s.id] = el; }
+for (const s of STATIONS) { const el = document.createElement('div'); el.className = 'tag'; el.onclick = () => { if (mode === 'idle') enter(s); }; tagsBox.appendChild(el); tagEls[s.id] = el; }
 function refreshTags() { for (const s of STATIONS) { const el = tagEls[s.id]; el.innerHTML = TAGS[s.id][0] + (tagDot[s.id] ? '<i class="dot">!</i>' : ''); } tagSig = ''; }
 let tagSig = '';
 refreshTags();

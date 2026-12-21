@@ -70,20 +70,14 @@
   .cur.bump{animation:bump .6s}
   @keyframes bump{40%{transform:scale(1.12);filter:brightness(1.22)}}
   #top2{top:calc(env(safe-area-inset-top) + 74px);display:flex;justify-content:space-between;align-items:flex-start;gap:8px;z-index:9}
-  /* thanh dưới: nhãn khu + 5 lối tắt (thêm Cài đặt) */
-  #dock{position:absolute;left:8px;right:8px;bottom:max(10px,env(safe-area-inset-bottom));display:flex;justify-content:space-around;align-items:flex-end;padding:6px 2px;border-radius:20px;z-index:9;
-    background:linear-gradient(rgba(10,24,52,.82),rgba(6,14,32,.92));box-shadow:inset 0 0 0 1px rgba(242,187,72,.38),0 8px 24px #000b;backdrop-filter:blur(10px)}
-  #dock button{position:relative;pointer-events:auto;flex:1;min-width:0;min-height:54px;padding:2px 2px;border:0;background:none;color:#ffe9b0;font:700 10.5px/1.1 inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;white-space:nowrap}
-  #dock button img{width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 2px 3px #000a)}
-  #dock button:active{transform:scale(.94)}
   .dot{position:absolute;top:2px;right:calc(50% - 24px);min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#e8344f;color:#fff;font:800 10.5px/17px inherit;text-align:center;box-shadow:0 0 0 2px #0a1834}
   .dot[hidden]{display:none}
-  #bottom{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 74px)}
+  #bottom{bottom:max(18px,env(safe-area-inset-bottom))}
   #name{min-height:48px}
   /* nhãn nổi trên từng khu */
   #tags{position:absolute;inset:0;pointer-events:none;overflow:hidden;transition:opacity .3s}
-  .tag{position:absolute;left:0;top:0;white-space:nowrap;padding:3px 8px;border-radius:9px;background:rgba(18,6,12,.66);color:#ffe9b0;font:800 10px/1.2 inherit;letter-spacing:.3px;
-    box-shadow:inset 0 0 0 1px rgba(242,187,72,.35);transition:opacity .2s,filter .2s}
+  .tag{position:absolute;left:0;top:0;white-space:nowrap;padding:4px 9px;border-radius:9px;background:rgba(18,6,12,.72);color:#ffe9b0;font:800 10px/1.2 inherit;letter-spacing:.3px;
+    pointer-events:auto;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(242,187,72,.38);transition:opacity .2s,filter .2s}
   .tag.on{color:#2a1604;background:linear-gradient(#ffe69a,#f2b843);box-shadow:0 0 14px #f2bb48aa}
   .tag .dot{position:static;display:inline-block;margin-left:5px;vertical-align:middle;box-shadow:none}
   /* khung bảng nhúng: sảnh 2D chỉ hiện các bảng, phủ lên phòng */
@@ -140,13 +134,6 @@
     <div id="name"><small>Chạm vào một khu để vào</small></div>
     <div id="sr" class="sr" role="group" aria-label="Các khu"></div>
   </div>
-  <nav id="dock" aria-label="Lối tắt Plaza">
-    <button data-p="vault"><img src="../img/i6-chest.webp" alt="">Kho Vàng</button>
-    <button data-p="checkin"><img src="../img/i6-calendar.webp" alt="">Điểm danh<i class="dot" id="dotDaily" hidden>!</i></button>
-    <button data-p="friends"><img src="../img/i6-profile.webp" alt="">Bạn bè<i class="dot" id="dotFr" hidden></i></button>
-    <button data-p="events"><img src="../img/i6-gift.webp" alt="">Sự kiện</button>
-    <button data-p="settings"><img src="../img/i6-gear.webp" alt="">Cài đặt</button>
-  </nav>
   <iframe id="panel" title="Bảng Plaza" allowtransparency="true"></iframe>
   <div id="loader"><div>LUMA PLAZA<small>Đang mở sảnh 3D…</small></div></div>
   <div id="fade"></div>
@@ -156,6 +143,6 @@
 <script src="../core/plaza.js"></script>
 <script src="../plaza/webbar.js"></script>
 <script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>
-<script type="module" src="sanh3d.js"></script>
+<script type="module" src="sanh3d.js?v=81"></script>
 </body>
 </html>
