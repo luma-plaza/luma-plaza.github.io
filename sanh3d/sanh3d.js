@@ -424,6 +424,7 @@ let mode = 'idle', anim = null, idleMix = 1, curBx = 0, curBy = 0;              
 const camPos = CAM_POS.clone(), camLook = CAM_LOOK.clone();
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const ease5 = t => t < .5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2;
+const easeIO = t => t * t * t * (t * (t * 6 - 15) + 10);   // smootherstep: êm cả lúc bắt đầu lẫn kết thúc
 const easeOut = t => 1 - Math.pow(1 - t, 3);
 const easeOut4 = t => 1 - Math.pow(1 - t, 4);
 const fadeTo = (col, op, ms) => { fade.style.background = col; fade.style.transition = 'opacity ' + ms + 'ms ease'; fade.style.opacity = op; };
@@ -456,9 +457,9 @@ function enter(s) {
   curBx = 0; curBy = 0; idleMix = 0; camPos.copy(P0);
   const E = endPose(s), F = finalPose(s);
   const C1 = P0.clone().lerp(E.pos, .5).add(v3(0, -.5, 0)), fov0 = camera.fov;
-  const dur = s.fx === 'up' ? 1600 : 1450;
+  const dur = s.fx === 'up' ? 2600 : 2400;
   run(dur, u => {                                        // 1 đường cong Bezier bậc 3 liên tục — không khựng giữa chừng
-    const t = ease5(u), a = 1 - t, a2 = a * a, t2 = t * t;
+    const t = easeIO(u), a = 1 - t, a2 = a * a, t2 = t * t;
     camPos.set(0, 0, 0)
       .addScaledVector(P0, a2 * a)
       .addScaledVector(C1, 3 * a2 * t)
@@ -467,7 +468,7 @@ function enter(s) {
     const tl = s.fx === 'up' ? Math.pow(t, 1.35) : easeOut(u);
     camLook.copy(L0).lerp(E.look, Math.min(1, tl * 1.4)).lerp(F.look, tl);
     camera.fov = fov0 + (F.fov - fov0) * t; camera.updateProjectionMatrix();
-    if (u > .68) fadeTo(s.fade, easeOut(Math.min(1, (u - .68) / .32)), 0);
+    if (u > .74) fadeTo(s.fade, easeOut(Math.min(1, (u - .74) / .26)), 0);
   }, () => {
     fade.style.opacity = 1;
     if ((s.live || s.go) && !STAY) { try { if (s.live) sessionStorage.setItem('lpEnter', s.id); } catch (_) {} location.href = s.url; return; }
@@ -478,9 +479,9 @@ function enter(s) {
 function leave(s, fromPos, fromLook) {               // lùi ra theo đường cong Bezier mượt về khung nhìn phòng
   const P0 = fromPos.clone(), L0 = fromLook.clone(), f0 = camera.fov;
   const Cback = P0.clone().lerp(CAM_POS, .5).add(v3(0, .9, .6));
-  fadeTo(s.fade, 0, reduced ? 100 : 650);
-  run(1350, u => {
-    const t = easeOut4(u), a = 1 - t;
+  fadeTo(s.fade, 0, reduced ? 100 : 900);
+  run(2300, u => {
+    const t = easeIO(u), a = 1 - t;
     camPos.set(0, 0, 0).addScaledVector(P0, a * a).addScaledVector(Cback, 2 * a * t).addScaledVector(CAM_POS, t * t);
     camLook.lerpVectors(L0, CAM_LOOK, t);
     camera.fov = f0 + (BASE_FOV - f0) * t; camera.updateProjectionMatrix();

@@ -362,7 +362,7 @@ function paintFish() { if (typeof MV === 'undefined' || !MV.body) return; const 
 function pickerHtml() {
   const ids = ['none'].concat(owned()), cur = pickId(), p = R.PERKS[cur], pw = powerOf(cur), ln = cur === 'none' ? [] : R.perkLines(cur, pw);
   return '<div class="pick">' + ids.map(id => '<button data-f="' + id + '" class="' + (id === cur ? 'on' : '') + '" style="--c:' + (FISH_COL[id] || '#fff') + '">' + (id === 'none' ? 'Mặc định' : R.PERKS[id].name.replace('Cá ', '')) + '</button>').join('') + '</div>' +
-    '<p class="perk"><b>' + p.name + '</b> · ' + p.text + (pw > 1 ? ' <em>(cá biến dị: mạnh ×' + String(pw).replace('.', ',') + ')</em>' : '') + '</p>' + (ln.length ? '<p class="perk">' + ln.join(' · ') + '</p>' : '') + (ids.length === 1 ? '<p class="perk">Nuôi cá trong LUMA Hồ Cá để mở kỹ năng.</p>' : '');
+    '<p class="perk"><b>' + p.name + '</b> · ' + p.text + (pw > 1 ? ' <em>(cá hiếm)</em>' : '') + '</p>' + (ln.length ? '<p class="perk">' + ln.join(' · ') + '</p>' : '') + (ids.length === 1 ? '<p class="perk">Nuôi cá trong LUMA Hồ Cá để mở kỹ năng.</p>' : '');
 }
 function showReady() {
   mode = 'ready'; musicSet(false);

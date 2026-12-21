@@ -449,3 +449,33 @@ body.calm .rvl .rvRays,body.calm .rvl.shaking .rvEgg{animation:none}
 .rvGo{bottom:calc(3.5vh + env(safe-area-inset-bottom))}
 .rvHint{display:none}
 @media (max-height:700px){.rvStack{bottom:calc(70px + env(safe-area-inset-bottom))}.rvTx b{font-size:30px}.rvSt{gap:2px 14px}.rvSk b{font-size:15px}}
+.rvSk span em{font-style:normal;font-weight:800;color:#ffe9a3}.rvSk span i{font-style:normal;color:#9fb6d0;font-size:12px}
+
+/* ===== Bố cục Bể cá (tab Bể cá) gọn hơn: bể cao hơn, thức ăn một hàng thấp, danh sách cá thành dải ngang ===== */
+.reef[data-view=tank]:not(.editing){grid-template-rows:auto minmax(0,1fr) auto auto;gap:6px}
+.reef[data-view=tank]:not(.editing) .habitat{gap:6px}
+.reef[data-view=tank]:not(.editing) .tankWrap{flex:1 1 auto;height:auto;min-height:330px}
+.reef[data-view=tank]:not(.editing) .tankBar{gap:4px}
+.reef[data-view=tank]:not(.editing) .tkBtn{padding:2px 0;min-height:40px}
+.reef[data-view=tank]:not(.editing) .care{display:grid;gap:2px}
+.reef[data-view=tank]:not(.editing) .careTitle{min-height:20px;font-size:12px}
+.reef[data-view=tank]:not(.editing) .foodBar{margin:0;gap:6px}
+.reef[data-view=tank]:not(.editing) .fdChip{padding:3px 4px;display:flex;flex-direction:column;align-items:stretch;gap:2px;text-align:center;min-width:0}
+.reef[data-view=tank]:not(.editing) .portion{min-height:40px;font-size:11.5px;padding:0;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+.reef[data-view=tank]:not(.editing) .portion i{flex:none;transform:scale(.75)}
+.reef[data-view=tank]:not(.editing) .fdBuy{width:100%;margin:0;min-height:36px;padding:0 4px;font-size:11px}
+.reef[data-view=tank]:not(.editing) .rActions{gap:8px}
+.reef[data-view=tank]:not(.editing) .rActions button{min-height:42px;font-size:13px}
+.reef[data-view=tank]:not(.editing) .desk{max-height:118px}
+.reef[data-view=tank]:not(.editing) .sectionTitle{padding:4px 12px 0}
+.reef[data-view=tank]:not(.editing) .sectionTitle h2{font-size:13px}
+.reef[data-view=tank]:not(.editing) #panelBody{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:2px 10px 8px;scrollbar-width:none}
+.reef[data-view=tank]:not(.editing) #panelBody::-webkit-scrollbar{display:none}
+.reef[data-view=tank]:not(.editing) #panelBody .card{flex:0 0 150px;display:grid;grid-template-columns:1fr;gap:2px;padding:4px 0;border:0}
+.reef[data-view=tank]:not(.editing) #panelBody .cardMain b{display:flex;align-items:center;gap:4px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reef[data-view=tank]:not(.editing) #panelBody .cardMain b img{width:30px;height:auto;flex:none}
+.reef[data-view=tank]:not(.editing) #panelBody .cardMain .tagPred,.reef[data-view=tank]:not(.editing) #panelBody .cardMain .tagPrey{display:none}
+.reef[data-view=tank]:not(.editing) #panelBody .cardMain small{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reef[data-view=tank]:not(.editing) #panelBody .pct{display:none}
+.reef[data-view=tank]:not(.editing) #panelBody .miniBtn{min-height:40px;width:100%}
+.reef[data-view=tank]:not(.editing) #panelBody .card:has(.cardMain>.prog) .cardMain .prog{margin-top:2px}

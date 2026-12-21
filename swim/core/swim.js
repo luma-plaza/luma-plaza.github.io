@@ -36,15 +36,16 @@
     return p;
   }
   const _n = (x, d) => String(+x.toFixed(d == null ? 2 : d)).replace('.', ',');
-  /* Các dòng số liệu của kỹ năng để hiện ở Hồ Cá và màn chọn cá */
-  function perkLines(id, power) {
-    const p = perkOf(id, power), o = [];
-    if (p.lane) o.push('Đổi làn ' + _n(p.lane) + ' giây (gốc ' + _n(LANE_TIME) + ')');
-    if (p.invul) o.push('Bất tử ' + _n(p.invul, 1) + ' giây sau va chạm (gốc ' + _n(INVUL, 1) + ')');
-    if (p.jh) o.push('Nhảy cao ' + _n(p.jh, 1) + ' m (gốc ' + _n(JUMP_H, 1) + ')');
-    if (p.pearl) o.push('Ngọc trai giá trị ×' + _n(p.pearl));
+  /* Số liệu kỹ năng: mỗi dòng "nhãn: giá trị của cá này" kèm giá trị của cá thường cùng loài để so sánh */
+  function perkStats(id, power) {
+    const p = perkOf(id, power), b = perkOf(id, 1), o = [];
+    if (p.lane) o.push({label: 'Đổi làn', val: _n(p.lane) + ' giây', base: _n(b.lane) + ' giây'});
+    if (p.invul) o.push({label: 'Bất tử sau va chạm', val: _n(p.invul, 1) + ' giây', base: _n(b.invul, 1) + ' giây'});
+    if (p.jh) o.push({label: 'Nhảy cao', val: _n(p.jh, 1) + ' m', base: _n(b.jh, 1) + ' m'});
+    if (p.pearl) o.push({label: 'Ngọc trai', val: '×' + _n(p.pearl), base: '×' + _n(b.pearl)});
     return o;
   }
+  const perkLines = (id, power) => perkStats(id, power).map(x => x.label + ' ' + x.val + (power && power > 1 ? ' (cá thường ' + x.base + ')' : ''));
   const PEARL_BONUS = 5;                                     // mỗi ngọc trai cộng 5 điểm quãng đường
   const REWARD_TIERS = [{score: 500, gold: 1}, {score: 1200, gold: 2}, {score: 2500, gold: 3}, {score: 4500, gold: 4}];
   const PEARL_TIERS = [{pearls: 15, gold: 1}, {pearls: 35, gold: 2}, {pearls: 60, gold: 3}, {pearls: 100, gold: 4}];
@@ -194,7 +195,7 @@
   function endGame(save, g) { save.best = Math.max(save.best, score(g)); save.games++; save.pearls += g.pearls; return save; }
 
   return {
-    PERKS, perkOf, perkLines, VARIANT_POWER, LANES, LANE_W, HEARTS, INVUL, JUMP_T, JUMP_H, DIVE_T, REWARD_TIERS, PEARL_TIERS, DAILY_GOLD_CAP, TYPES, PEARL_BONUS,
+    PERKS, perkOf, perkLines, perkStats, VARIANT_POWER, LANES, LANE_W, HEARTS, INVUL, JUMP_T, JUMP_H, DIVE_T, REWARD_TIERS, PEARL_TIERS, DAILY_GOLD_CAP, TYPES, PEARL_BONUS,
     newGame, step, laneMove, jump, dive, air, deep, dodges, drain, score, speedAt, rowGap, laneX, gen,
     SHOP_CATS, SHOP, itemById, isOwned, buy, equip, equipped, tierGold, nextTier, pearlGold, nextPearlTier, newSave, normalizeSave, rollDay, claim, endGame
   };
