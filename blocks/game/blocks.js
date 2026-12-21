@@ -44,9 +44,14 @@
     const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255];
     return 'rgb(' + c.map(v => Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k))).join() + ')';
   }
+  const gems = new Image();       // dải 7 viên ngọc do Codex vẽ (64px mỗi viên), thứ tự theo COLORS
+  let gemsOk = false;
+  gems.onload = () => { gemsOk = true; };
+  gems.src = 'img/gems.webp';
   function cell(c, x, y, s, id, alpha) {
     const col = COLORS[id];
     c.globalAlpha = alpha === undefined ? 1 : alpha;
+    if (gemsOk) { c.drawImage(gems, (id - 1) * 64, 0, 64, 64, x + .5, y + .5, s - 1, s - 1); c.globalAlpha = 1; return; }
     const grad = c.createLinearGradient(x, y, x + s, y + s);
     grad.addColorStop(0, shade(col, .45)); grad.addColorStop(.45, col); grad.addColorStop(1, shade(col, -.45));
     c.fillStyle = grad;

@@ -217,3 +217,12 @@ body:not(.reef-bubbles) .tankBubbles,body:not(.reef-labels) .fTag{display:none}
 
 /* Điện thoại: chừa tai thỏ và thanh điều hướng hệ thống */
 .reef{padding:calc(12px + env(safe-area-inset-top,0px)/var(--k,1)) 14px calc(10px + env(safe-area-inset-bottom,0px)/var(--k,1))}
+
+/* Mồi cá: ảnh vẽ (fish/food/*.webp) thay chấm tròn tạm */
+.portion i,.pellet{width:34px;height:34px;border-radius:0;box-shadow:none;background:var(--fd,none) center/contain no-repeat}
+.portion i{margin:0 auto 6px;filter:drop-shadow(0 2px 3px #0008)}
+.pellet{width:24px;height:24px;filter:drop-shadow(0 2px 4px #000a)}
+.pellet.held{width:30px;height:30px}
+[data-kind=algae],[data-drag=algae] i{--fd:url(../food/algae.webp)}
+[data-kind=worm],[data-drag=worm] i{--fd:url(../food/worm.webp)}
+[data-kind=meat],[data-drag=meat] i{--fd:url(../food/meat.webp)}
