@@ -392,7 +392,7 @@ html.from-game #portal .pIn,#portal.on .pIn{transform:scale(1)}
 #webBar{display:none}
 body.hasBar #webBar{display:flex;position:fixed;left:0;right:0;top:0;height:58px;z-index:20;align-items:center;gap:14px;padding:0 18px;
   background:linear-gradient(180deg,var(--plum-9),var(--gray-10));box-shadow:0 2px 14px rgba(0,0,0,.6),inset 0 -1px 0 rgba(var(--gold-3-rgb),.35);font-family:var(--font);color:#fff}
-#webBar .wbLogo{font:900 22px/1 var(--font);letter-spacing:2px;color:var(--gold-1);text-shadow:0 2px 0 rgba(var(--orange-7-rgb),.8)}
+#webBar .wbLogo{height:44px;width:auto}
 #webBar .wbMid{flex:1;display:flex;justify-content:center;gap:10px;align-items:center}
 #webBar button{min-height:38px;padding:4px 14px;border:0;border-radius:10px;font:800 13px/1.1 var(--font);color:#fff;cursor:pointer}
 #webBar .wbInstall{background:linear-gradient(180deg,var(--plum-5),var(--plum-6));box-shadow:0 2px 0 var(--plum-8)}
