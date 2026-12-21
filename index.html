@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0d0911">
-<meta name="description" content="LUMA Plaza — siêu game nhiều thế giới dùng chung ví Vàng và tài khoản Google.">
+<meta name="description" content="LUMA Plaza — siêu game nhiều thế giới dùng chung ví Vàng, bạn bè và tài khoản Google.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -33,17 +33,17 @@
       </div>
       <div class="purse">
         <span id="btnChip" role="button" aria-label="Chip Poker"><i class="chipI"></i><b id="vChips">20K</b></span>
-        <span id="btnGold" role="button" aria-label="Kho Vàng"><i class="goldI"></i><b id="vGold">0</b></span>
+        <span id="btnGold" role="button" aria-label="Kho Vàng Plaza"><i class="goldI"></i><b id="vGold">0</b></span>
       </div>
-      <button class="ico img" id="btnSyncNow" aria-label="Đồng bộ ví" style="--ic:url(../img/i6-profile.webp)"></button>
-      <button class="ico img" id="btnAcct" aria-label="Cài đặt tài khoản" style="--ic:url(../img/i6-gear.webp)"></button>
+      <button class="ico img" id="btnFrTop" aria-label="Bạn bè Plaza" style="--ic:url(../img/i6-profile.webp)"><i id="frNTop" class="frBadge" hidden></i></button>
+      <button class="ico img" id="btnSetTop" aria-label="Cài đặt Plaza" style="--ic:url(../img/i6-gear.webp)"></button>
     </div>
 
     <!-- Hàng 3 biểu tượng nổi trên nền đại lộ -->
     <div class="levents">
-      <button class="ev" id="evVault"><i class="evI img" style="background-image:url(img/i6-chest.webp)"></i><b>Kho Vàng</b><small id="evVaultT">Đổi Chip</small></button>
-      <button class="ev" id="evCheck"><i class="evI img" style="background-image:url(img/i6-calendar.webp)"></i><b>Điểm danh</b><small id="evCheckT">Ngày 1/7</small></button>
-      <button class="ev" id="evEvent"><i class="evI img" style="background-image:url(img/i6-gift.webp)"></i><b>Sự kiện</b><small>3 khu mới</small></button>
+      <button class="ev" id="evVault"><i class="evI img" style="background-image:url(img/i6-chest.webp)"></i><b>Kho Vàng</b><small id="evVaultT">Vàng Plaza</small></button>
+      <button class="ev" id="evCheck"><i class="evI img" style="background-image:url(img/i6-calendar.webp)"></i><b>Điểm danh</b><small id="evCheckT">Quà Plaza</small></button>
+      <button class="ev" id="evEvent"><i class="evI img" style="background-image:url(img/i6-gift.webp)"></i><b>Sự kiện Plaza</b><small>3 khu mới</small></button>
     </div>
 
     <!-- Nội dung chính cuộn dọc mượt -->
@@ -55,29 +55,29 @@
       </div>
 
       <div class="sec">
-        <div class="pill p1"><i class="pi img" style="--ic:url(../img/i6-lobby.webp)"></i>SẢNH GAME</div>
-        <span class="secTag" id="syncTag">Chơi game nào cũng kiếm Vàng</span>
+        <div class="pill p1"><i class="pi img" style="--ic:url(../img/i6-lobby.webp)"></i>SẢNH PLAZA</div>
+        <span class="secTag" id="syncTag">Chơi game nào cũng có Vàng</span>
       </div>
       <div id="featured"></div>
       <div id="zones"></div>
 
       <div class="tipbox">
         <b>Trung tâm LUMA Plaza</b>
-        <span id="vaultInfo">Đăng nhập Google, điểm danh 7 ngày và ví Vàng chung nằm tại đây — mọi game trong Sảnh Game đều thưởng Vàng khi chơi.</span>
+        <span id="vaultInfo">Tài khoản Google, điểm danh 7 ngày, bạn bè, góp ý và cài đặt chung nằm tại đây — mọi game trong Sảnh Plaza đều thưởng Vàng khi chơi.</span>
       </div>
     </div>
 
-    <!-- Thanh 5 thẻ đáy chuẩn LUMA POKER -->
-    <nav id="ltabs" aria-label="Điều hướng Plaza">
+    <!-- Thanh 5 thẻ đáy ghi rõ Plaza -->
+    <nav id="ltabs" aria-label="Điều hướng LUMA Plaza">
       <button data-tab="vault"><span class="ti" style="background-image:url(img/i6-chest.webp)"></span>Kho Vàng</button>
       <button data-tab="checkin"><span class="ti" style="background-image:url(img/i6-calendar.webp)"></span>Điểm danh</button>
-      <button data-tab="hub" class="mid on"><span class="ti" style="background-image:url(img/i6-lobby.webp)"></span>PLAZA</button>
-      <button data-tab="events"><span class="ti" style="background-image:url(img/i6-gift.webp)"></span>Sự kiện</button>
-      <button data-tab="acct"><span class="ti" style="background-image:url(img/i6-profile.webp)"></span>Tài khoản</button>
+      <button data-tab="hub" class="mid on"><span class="ti" style="background-image:url(img/i6-lobby.webp)"></span>Sảnh Plaza</button>
+      <button data-tab="friends"><span class="ti" style="background-image:url(img/i6-profile.webp)"></span>Bạn bè<i id="frN" class="frBadge" hidden></i></button>
+      <button data-tab="settings"><span class="ti" style="background-image:url(img/i6-gear.webp)"></span>Cài đặt</button>
     </nav>
   </section>
 
-  <!-- Bảng Điểm danh 7 ngày có cô tiếp viên nhô khung như LUMA POKER -->
+  <!-- Bảng Điểm danh 7 ngày Plaza -->
   <div class="ovl" id="checkinOvl" hidden>
     <div class="cbox">
       <button class="ox" data-close="checkinOvl" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>
@@ -88,13 +88,13 @@
     </div>
   </div>
 
-  <!-- Bảng Kho Vàng -->
+  <!-- Bảng Kho Vàng Plaza -->
   <div class="ovl" id="vaultOvl" hidden>
     <div class="panel goldP">
       <button class="px" data-close="vaultOvl" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>
       <h2>Kho Vàng Plaza</h2>
       <div class="balRow">
-        <div class="balBox"><small>Vàng chung</small><b><i class="goldI"></i><span id="mGold">0</span></b></div>
+        <div class="balBox"><small>Vàng chung Plaza</small><b><i class="goldI"></i><span id="mGold">0</span></b></div>
         <div class="balBox"><small>Chip Poker</small><b><i class="chipI"></i><span id="mChips">0</span></b></div>
       </div>
       <p class="gsub">Vàng dùng mua đồ trang trí, AI Tool VIP hoặc đổi một chiều sang Chip Poker. Chip không đổi ngược thành Vàng.</p>
@@ -104,14 +104,25 @@
     </div>
   </div>
 
-  <!-- Bảng Tài khoản Google -->
-  <div class="ovl" id="acctOvl" hidden>
-    <div class="panel">
-      <button class="px" data-close="acctOvl" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>
-      <h2>Tài khoản LUMA</h2>
+  <!-- Bảng Bạn bè Plaza (dùng chung máy chủ /p với LUMA POKER và mọi game con) -->
+  <div class="ovl" id="friendsOvl" hidden>
+    <div class="panel frP">
+      <button class="px" data-close="friendsOvl" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>
+      <h2>Bạn bè Plaza</h2>
+      <div class="frMe"><small>Mã bạn của bạn</small><b id="frMyCode">…</b><button id="frCopy">Chép</button><button class="gold" id="frShare">Chia sẻ</button></div>
+      <div class="frAdd"><input id="frIn" class="onIn" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Nhập mã 8 chữ"><button class="gold" id="frAddB">Kết bạn</button></div>
+      <div id="frList" class="frList"><p class="frEmpty">Đang tải danh sách bạn bè…</p></div>
+    </div>
+  </div>
+
+  <!-- Bảng Cài đặt chung LUMA Plaza (Tài khoản + Cài đặt chung + Góp ý + Ghi công) -->
+  <div class="ovl" id="settingsOvl" hidden>
+    <div class="panel setP">
+      <button class="px" data-close="settingsOvl" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>
+      <h2>Cài đặt Plaza</h2>
       <div class="acct">
         <div id="acctOut">
-          <p class="acctP"><b>Đăng nhập Google</b><small>Dùng chung một tài khoản và một ví Vàng + Chip trên máy chủ với LUMA POKER.</small></p>
+          <p class="acctP"><b>Đăng nhập Google</b><small>Dùng chung một tài khoản và ví Vàng + Chip trên máy chủ cho mọi game trong LUMA Plaza.</small></p>
           <div id="gBtn"></div>
         </div>
         <div id="acctOn" hidden>
@@ -123,11 +134,52 @@
           <button class="linkbtn warn" id="acctDel">Xóa dữ liệu đã lưu trên máy chủ</button>
         </div>
       </div>
-      <p class="ver">LUMA PLAZA · v0.3 · trung tâm tài khoản, điểm danh &amp; ví VAULT</p>
+      <div class="dsec"><span>Cài đặt chung toàn Plaza</span><small>Áp dụng cho mọi game</small></div>
+      <label class="orow"><span>Âm thanh hiệu ứng</span><input type="checkbox" class="sw" id="oSfx"></label>
+      <label class="orow"><span>Nhạc nền</span><input type="checkbox" class="sw" id="oMusic"></label>
+      <label class="orow"><span>Âm lượng nhạc</span><input type="range" class="vol" id="oMvol" min="0" max="100" step="5" aria-label="Âm lượng nhạc"></label>
+      <label class="orow"><span>Âm lượng hiệu ứng</span><input type="range" class="vol" id="oSvol" min="0" max="100" step="5" aria-label="Âm lượng hiệu ứng"></label>
+      <label class="orow"><span>Rung phản hồi</span><input type="checkbox" class="sw" id="oHap"></label>
+      <label class="orow"><span>Giảm chuyển động<small>Hiệu ứng nhẹ hơn trên mọi game</small></span><input type="checkbox" class="sw" id="oCalm"></label>
+      <div class="btns" style="margin-top:14px">
+        <button id="btnOpenFb">Góp ý tác giả</button>
+        <button id="btnOpenCred">Ghi công</button>
+      </div>
+      <p class="ver">LUMA PLAZA · v0.4 · đồng bộ VAULT &amp; Bạn bè · <a href="../LUMA-POKER/privacy.html" target="_blank" rel="noopener">Quyền riêng tư</a></p>
     </div>
   </div>
 
-  <!-- Bảng Chi tiết khu sắp mở / Sự kiện -->
+  <!-- Bảng Góp ý Plaza (chuyển từ Poker ra) -->
+  <div class="ovl" id="fbOvl" hidden>
+    <div class="panel setP">
+      <button class="px" data-close="fbOvl" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>
+      <h2>Góp ý LUMA Plaza</h2>
+      <p class="gsub">Gặp lỗi, thấy khó hiểu, hay muốn thêm tính năng ở Plaza hoặc game con nào? Viết vài dòng, tác giả đọc hết.</p>
+      <textarea id="fbMsg" class="din" maxlength="1500" rows="5" placeholder="Ví dụ: giao diện, bàn chơi, tính năng mới…"></textarea>
+      <input id="fbWho" class="din" style="margin-top:8px" maxlength="120" placeholder="Email hoặc Facebook (không bắt buộc)">
+      <p class="dnote">Chỉ gửi lời nhắn, liên hệ bạn tự ghi, phiên bản và loại máy. Không gửi dữ liệu nào khác.</p>
+      <div class="btns"><button data-close="fbOvl">Đóng</button><button class="gold" id="fbSend">Gửi góp ý</button></div>
+    </div>
+  </div>
+
+  <!-- Bảng Ghi công LUMA Plaza (chuyển từ Poker ra) -->
+  <div class="ovl" id="credOvl" hidden>
+    <div class="panel credP">
+      <button class="px" data-close="credOvl" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>
+      <h2>Ghi công LUMA Plaza</h2>
+      <dl class="credList">
+        <dt>Tác giả</dt><dd><b>Nguyễn Hải Duy (duy.luma)</b><small>Ý tưởng, thiết kế, chỉ đạo nghệ thuật</small></dd>
+        <dt>Lập trình</dt><dd>Tác giả cùng AI trợ lý (Claude &amp; Antigravity)</dd>
+        <dt>Hình ảnh</dt><dd>Codex (OpenAI) &amp; Nano Banana theo chỉ đạo của tác giả</dd>
+        <dt>Âm thanh</dt><dd>Stable Audio 3 · Powered by Stability AI</dd>
+        <dt>Phông chữ</dt><dd>Be Vietnam Pro · Baloo 2 (SIL Open Font License 1.1)</dd>
+      </dl>
+      <p class="dnote">Cảm ơn bạn đã chơi cùng LUMA Plaza · <a href="https://fb.com/duy.luma" target="_blank" rel="noopener">fb.com/duy.luma</a></p>
+      <div class="btns"><button class="gold" data-close="credOvl">Đóng</button></div>
+    </div>
+  </div>
+
+  <!-- Bảng Chi tiết khu sắp mở / Sự kiện Plaza -->
   <div class="ovl" id="gameOvl" hidden>
     <div class="panel gameP">
       <button class="px" data-close="gameOvl" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>

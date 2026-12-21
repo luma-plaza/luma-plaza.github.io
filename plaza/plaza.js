@@ -1,9 +1,9 @@
-/* LUMA PLAZA — sảnh siêu game (thu phóng 450×900 như LUMA POKER + tài khoản Google + đồng bộ ví VAULT) */
+/* LUMA PLAZA — trung tâm siêu game: sảnh 450×900, tài khoản Google, ví VAULT, Bạn bè (/p), Cài đặt chung (lpPrefs), Góp ý (/feedback), Ghi công */
 (function () {
   'use strict';
   const C = window.PLAZA_CORE;
   const $ = id => document.getElementById(id);
-  const K_STATE = 'lpPlazaState', K_ACCT = 'lpPlazaAcct';
+  const K_STATE = 'lpPlazaState', K_ACCT = 'lpPlazaAcct', K_PREFS = 'lpPrefs', K_ME = 'lpMe';
 
   // Thu phóng khung 450×900 vừa màn hình (y hệt LUMA POKER)
   function fit() {
@@ -13,7 +13,7 @@
   addEventListener('resize', fit);
   fit();
 
-  // Kéo chuột như vuốt điện thoại (cảm giác app như LUMA POKER)
+  // Kéo chuột như vuốt điện thoại
   function dragScroll(el, axis) {
     if (!el) return;
     let down = false, moved = false, start = 0, pos = 0;
@@ -51,16 +51,19 @@
     set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
     del: k => { try { localStorage.removeItem(k); } catch (e) {} }
   };
+  const lsJ = k => { try { return JSON.parse(ls.get(k) || 'null'); } catch (e) { return null; } };
   function loadState() {
-    try { return Object.assign(C.freshState(), JSON.parse(ls.get(K_STATE) || 'null') || {}); }
-    catch (e) { return C.freshState(); }
+    return Object.assign(C.freshState(), lsJ(K_STATE) || {});
   }
   function loadAcct() {
-    try {
-      const a = JSON.parse(ls.get(K_ACCT) || 'null') || JSON.parse(ls.get('lpAcct') || 'null');
-      return a && a.token && a.exp > Date.now() ? a : null;
-    } catch (e) { return null; }
+    const a = lsJ(K_ACCT) || lsJ('lpAcct');
+    return a && a.token && a.exp > Date.now() ? a : null;
   }
+
+  // Cài đặt chung toàn Plaza (dùng chung khóa lpPrefs với LUMA POKER)
+  const prefs = Object.assign({ sfx: true, music: true, hap: true, calm: false, mvol: .8, svol: .9 }, lsJ(K_PREFS) || {});
+  const savePrefs = () => { ls.set(K_PREFS, JSON.stringify(prefs)); document.body.classList.toggle('calm', !!prefs.calm); };
+  document.body.classList.toggle('calm', !!prefs.calm);
 
   let st = loadState();
   let acct = loadAcct();
@@ -82,6 +85,10 @@
   function jwt(t) {
     try { const b = t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); return JSON.parse(decodeURIComponent(escape(atob(b + '==='.slice((b.length + 3) % 4))))); }
     catch (e) { return {}; }
+  }
+  async function copyText(t, label) {
+    try { await navigator.clipboard.writeText(t); toast('Đã chép ' + (label || t)); }
+    catch (e) { prompt('Chép mã:', t); }
   }
 
   // ---------- gọi máy chủ VAULT ----------
@@ -155,6 +162,86 @@
     google.accounts.id.renderButton(box, { theme: 'filled_black', size: 'large', shape: 'pill', text: 'signin_with', locale: 'vi', width: 260 });
   }
 
+  // ---------- Bạn bè chung LUMA Plaza (POST /p, dùng chung lpMe với LUMA POKER) ----------
+  let frMe = lsJ(K_ME), frData = null;
+  const fmtCode = c => c ? c.slice(0, 4) + ' ' + c.slice(4) : '…';
+  function genKey() { const a = new Uint8Array(24); crypto.getRandomValues(a); return [...a].map(b => b.toString(16).padStart(2, '0')).join(''); }
+  function myProf() { return { name: ls.get('lpName') || (acct && acct.name) || 'Bạn', lv: 1, av: /^p\d$/.test(ls.get('lpAvatar') || '') ? ls.get('lpAvatar') : 'p1' }; }
+
+  async function frCall(a, body) {
+    if (!frMe) { frMe = { k: genKey() }; ls.set(K_ME, JSON.stringify(frMe)); }
+    const b = Object.assign({ a, c: frMe.c, k: frMe.k }, body || {});
+    if (a !== 'hello' && !frMe.c) return null;
+    let r = null;
+    try {
+      const x = await fetch(apiBase() + '/p', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) });
+      r = await x.json();
+    } catch (e) { return null; }
+    if (r && r.gone && a !== 'hello') { delete frMe.c; ls.set(K_ME, JSON.stringify(frMe)); return frCall('hello', Object.assign({ room: null }, myProf())); }
+    if (r && r.code) {
+      if (frMe.c !== r.code) { frMe.c = r.code; ls.set(K_ME, JSON.stringify(frMe)); }
+      frData = r; paintFriendsBadge();
+      if (!$('friendsOvl').hidden) paintFriendsList();
+    }
+    return r;
+  }
+  async function frPoll(full) {
+    if (document.hidden) return null;
+    if (!frMe || !frMe.c) { const r = await frCall('hello', Object.assign({ room: null }, myProf())); if (!full || !r || r.err) return r; }
+    return frCall('me', { full: full ? 1 : 0, room: null });
+  }
+  function paintFriendsBadge() {
+    const n = frData ? (frData.reqIn || []).length + (frData.inv || []).length : 0;
+    [$('frN'), $('frNTop')].forEach(el => { if (el) { el.hidden = !n; el.textContent = n; } });
+  }
+  function paintFriendsList() {
+    const L = $('frList'); if (!L) return;
+    $('frMyCode').textContent = frData ? fmtCode(frData.code) : '…';
+    if (!frData) { L.innerHTML = '<p class="frEmpty">Chưa nối được máy chủ bạn bè. Kiểm tra mạng rồi thử lại nhé.</p>'; return; }
+    const status = f => f.room ? `<em class="frOn">Đang chơi Poker · ${esc(f.room.rn || 'bàn')}</em>` : f.on ? '<em class="frOn">Đang online</em>' : '<em>Ngoại tuyến</em>';
+    const row = (f, btns) => `<div class="frRow" data-c="${f.code}"><div class="av"></div><p><b>${esc(f.name)}</b><small>Cấp ${f.lv | 0}</small>${f.st || ''}</p>${btns}</div>`;
+    let h = '';
+    if ((frData.inv || []).length) {
+      h += '<div class="dsec"><span>Lời mời vào bàn Poker</span></div>' + frData.inv.map(i => row({ code: i.from, name: i.name, lv: 1, st: `<em class="frOn">mời vào ${esc(i.room && i.room.rn || 'bàn')}</em>` },
+        `<button class="gold" data-a="go" data-r="${esc(i.room && i.room.code || '')}">Vào</button><button class="frX" data-a="dis" aria-label="Bỏ qua">×</button>`)).join('');
+    }
+    if ((frData.reqIn || []).length) {
+      h += '<div class="dsec"><span>Lời kết bạn</span></div>' + frData.reqIn.map(r => row(r, `<button class="gold" data-a="ok">Đồng ý</button><button class="frX" data-a="no" aria-label="Từ chối">×</button>`)).join('');
+    }
+    const friends = frData.friends || [];
+    h += `<div class="dsec"><span>Bạn bè Plaza</span><small>${friends.length} người</small></div>`;
+    h += friends.length
+      ? friends.map(f => row(Object.assign({ st: status(f) }, f), (f.room ? `<button class="gold" data-a="go" data-r="${esc(f.room.code)}">Vào cùng</button>` : '') + '<button class="frX" data-a="rm" aria-label="Hủy kết bạn">×</button>')).join('')
+      : '<p class="frEmpty">Chưa có bạn nào. Gửi mã 8 chữ của bạn cho bạn bè, hoặc nhập mã của họ ở trên (dùng chung cho cả LUMA POKER).</p>';
+    if ((frData.reqOut || []).length) h += `<p class="frEmpty">Đang chờ ${frData.reqOut.length} người đồng ý.</p>`;
+    L.innerHTML = h;
+    L.querySelectorAll('button').forEach(b => b.onclick = async () => {
+      const c = b.closest('.frRow').dataset.c, a = b.dataset.a;
+      if (a === 'go') { if ((frData.inv || []).some(i => i.from === c)) frCall('dismiss', { from: c }); launchPoker(b.dataset.r); }
+      else if (a === 'dis') await frCall('dismiss', { from: c });
+      else if (a === 'ok') { b.disabled = true; const r = await frCall('accept', { from: c }); if (r && r.err) toast(r.err); else { toast('Đã thành bạn bè Plaza.'); frPoll(true); } }
+      else if (a === 'no') await frCall('decline', { from: c });
+      else if (a === 'rm') { await frCall('remove', { who: c }); toast('Đã hủy kết bạn.'); }
+    });
+  }
+
+  // ---------- chuyển cảnh mượt sang LUMA POKER ----------
+  function launchPoker(joinCode) {
+    const poker = C.gameById('poker');
+    let url = C.resolveUrl(poker, isLocal);
+    if (!url) return;
+    if (joinCode) url += '?join=' + encodeURIComponent(joinCode);
+    const pt = $('portal'), stg = $('stage');
+    try { sessionStorage.setItem('lpPortal', JSON.stringify({ from: 'plaza', to: 'poker', t: Date.now() })); } catch (e) {}
+    if (pt) {
+      pt.style.setProperty('--pbg', 'url(../img/bg-casino.webp)');
+      pt.innerHTML = '<div class="pIn"><img src="img/logo.webp" alt="LUMA POKER" class="pLogo"><small>Đang bước vào Phòng Casino…</small><div class="pBar"><i></i></div></div>';
+      pt.classList.remove('out'); void pt.offsetWidth; pt.classList.add('on');
+    }
+    if (stg) stg.classList.add('launch-game');
+    setTimeout(() => { location.href = url; }, 320);
+  }
+
   // ---------- dựng giao diện ----------
   const ART = {
     farm: '../img/zone-farm.webp',
@@ -163,7 +250,6 @@
   };
 
   function paintGames() {
-    const poker = C.gameById('poker');
     $('featured').innerHTML = `<div class="pHero" id="pokerCard">
       <div class="phArt"></div><div class="phShade"></div>
       <span class="phTag">ĐANG MỞ</span>
@@ -175,23 +261,8 @@
         <button class="go phGo" id="btnPlayPoker">VÀO CHƠI</button>
       </div>
     </div>`;
-    const goPoker = () => {
-      const url = C.resolveUrl(poker, isLocal);
-      if (!url) return;
-      const pt = $('portal'), stg = $('stage');
-      try { sessionStorage.setItem('lpPortal', JSON.stringify({ from: 'plaza', to: 'poker', t: Date.now() })); } catch (e) {}
-      if (pt) {
-        pt.style.setProperty('--pbg', 'url(../img/bg-casino.webp)');
-        pt.innerHTML = '<div class="pIn"><img src="img/logo.webp" alt="LUMA POKER" class="pLogo"><small>Đang bước vào Phòng Casino…</small><div class="pBar"><i></i></div></div>';
-        pt.classList.remove('out');
-        void pt.offsetWidth;
-        pt.classList.add('on');
-      }
-      if (stg) stg.classList.add('launch-game');
-      setTimeout(() => { location.href = url; }, 320);
-    };
-    $('btnPlayPoker').onclick = e => { e.stopPropagation(); goPoker(); };
-    $('pokerCard').onclick = goPoker;
+    $('btnPlayPoker').onclick = e => { e.stopPropagation(); launchPoker(); };
+    $('pokerCard').onclick = () => launchPoker();
 
     const others = C.GAMES.filter(g => g.id !== 'poker');
     $('zones').innerHTML = others.map(g => `<button class="zCard" data-gid="${g.id}">
@@ -215,7 +286,6 @@
     $('ckTitle').textContent = done ? `Đã điểm danh ngày ${curStreak}` : 'Quà Vàng Plaza';
     $('ckSub').textContent = done ? `Ngày mai +${nextGold}` : `+${nextGold} Vàng`;
 
-    // danh sách 7 ngày trong modal Điểm danh
     const activeDay = done ? ((curStreak - 1) % 7) : nextIdx;
     $('ciList').innerHTML = C.CHECKIN_GOLD.map((g, i) => {
       const isDone = done ? i <= activeDay : i < activeDay;
@@ -242,21 +312,28 @@
     if (loggedIn() && st.cap) {
       cap.hidden = false;
       cap.innerHTML = `Hạn mức đồng bộ offline hôm nay (${esc(st.cap.day)} UTC):<br>Còn <b>${C.fmt(st.cap.goldLeft)}/${C.fmt(st.cap.maxGold)}</b> vàng · <b>${C.fmt(st.cap.chipsLeft)}/${C.fmt(st.cap.maxChips)}</b> chip.`;
-    } else {
-      cap.hidden = true;
-    }
+    } else cap.hidden = true;
+  }
+
+  function paintPrefsUI() {
+    $('oSfx').checked = !!prefs.sfx;
+    $('oMusic').checked = !!prefs.music;
+    $('oHap').checked = !!prefs.hap;
+    $('oCalm').checked = !!prefs.calm;
+    $('oMvol').value = Math.round((prefs.mvol == null ? .8 : prefs.mvol) * 100);
+    $('oSvol').value = Math.round((prefs.svol == null ? .9 : prefs.svol) * 100);
   }
 
   function paint() {
     $('vGold').textContent = C.fmt(st.gold);
     $('vChips').textContent = C.fmt(st.chips);
     const on = loggedIn();
-    $('lName').textContent = on ? (acct.name || 'LUMA PLAZA') : 'LUMA PLAZA';
+    $('lName').textContent = ls.get('lpName') || (on && acct.name) || 'LUMA PLAZA';
     $('acctBadge').textContent = on ? (acct.email || 'Đã đồng bộ VAULT') : 'Chạm để đăng nhập';
     $('syncTag').textContent = on ? 'VAULT · Chơi nào cũng có Vàng' : 'Chơi game nào cũng có Vàng';
     $('vaultInfo').textContent = on
-      ? `Đã nối tài khoản ${acct.email || 'Google'}. Đăng nhập, điểm danh và ví Vàng + Chip dùng chung cho mọi game trong Sảnh Game.`
-      : 'Đăng nhập Google, điểm danh 7 ngày và ví Vàng chung nằm tại đây — mọi game trong Sảnh Game đều thưởng Vàng khi chơi.';
+      ? `Đã nối tài khoản ${acct.email || 'Google'}. Điểm danh, bạn bè, góp ý và cài đặt chung áp dụng cho mọi game trong Sảnh Plaza.`
+      : 'Tài khoản Google, điểm danh 7 ngày, bạn bè, góp ý và cài đặt chung nằm tại đây — mọi game trong Sảnh Plaza đều thưởng Vàng khi chơi.';
     $('acctOut').hidden = on;
     $('acctOn').hidden = !on;
     if (on) {
@@ -267,6 +344,8 @@
     }
     paintCheckin();
     paintGames();
+    paintPrefsUI();
+    paintFriendsBadge();
     if (!$('vaultOvl').hidden) paintVaultModal();
   }
 
@@ -303,7 +382,7 @@
   }
 
   function closeAll() {
-    ['checkinOvl', 'vaultOvl', 'acctOvl', 'gameOvl'].forEach(id => { $(id).hidden = true; });
+    ['checkinOvl', 'vaultOvl', 'friendsOvl', 'settingsOvl', 'fbOvl', 'credOvl', 'gameOvl'].forEach(id => { $(id).hidden = true; });
     document.querySelectorAll('#ltabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'hub'));
   }
   function openOvl(id, tabName) {
@@ -312,7 +391,8 @@
     if (tabName) document.querySelectorAll('#ltabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tabName));
     if (id === 'vaultOvl') paintVaultModal();
     if (id === 'checkinOvl') paintCheckin();
-    if (id === 'acctOvl' && !loggedIn()) renderGisBtn();
+    if (id === 'friendsOvl') { paintFriendsList(); frPoll(true); }
+    if (id === 'settingsOvl') { paintPrefsUI(); if (!loggedIn()) renderGisBtn(); }
   }
   function openGameInfo(gid) {
     const g = C.gameById(gid); if (!g) return;
@@ -320,24 +400,24 @@
     $('gmTitle').textContent = g.name;
     $('gmSub').textContent = g.sub;
     $('gmDesc').textContent = g.desc;
-    $('gmMeta').innerHTML = 'Trạng thái: <b>Sắp mở</b> · Phần thưởng: <b>Vàng chung toàn Plaza</b> (mang sang đổi Chip Poker hoặc mua trang trí).';
+    $('gmMeta').innerHTML = 'Trạng thái: <b>Sắp mở</b> · Phần thưởng: <b>Vàng chung toàn Plaza</b> (chơi game nào cũng kiếm được Vàng).';
     openOvl('gameOvl', 'hub');
   }
   function openEvents() {
     $('gmHero').style.setProperty('--hero', 'url(../img/bg-lobby.webp)');
-    $('gmTitle').textContent = 'Lộ trình LUMA Plaza';
-    $('gmSub').textContent = 'Một tài khoản · Một ví Vàng chung';
-    $('gmDesc').textContent = 'LUMA POKER là thế giới đầu tiên đã mở cửa. Ba khu kiếm Vàng tiếp theo (Nông trại, Đấu trường, Phiêu lưu) đang được dựng để bạn cày Vàng tự do rồi mang về đổi Chip hoặc mua trang trí.';
+    $('gmTitle').textContent = 'Sự kiện Plaza';
+    $('gmSub').textContent = 'Một tài khoản · Một ví Vàng & Bạn bè chung';
+    $('gmDesc').textContent = 'LUMA POKER đã mở cửa trong Sảnh Plaza. Ba trò chơi mới (Nông trại, Đấu trường, Phiêu lưu) đang được dựng để bạn thay đổi không khí và kiếm Vàng tự do.';
     $('gmMeta').innerHTML = 'Hạn mức đồng bộ offline máy chủ hiện tại: <b>100M chip/ngày</b> &amp; <b>1.000 vàng/ngày</b>.';
-    openOvl('gameOvl', 'events');
+    openOvl('gameOvl', 'hub');
   }
 
-  // ---------- sự kiện ----------
+  // ---------- gắn sự kiện ----------
   $('evBan').onclick = $('evCheck').onclick = () => openOvl('checkinOvl', 'checkin');
   $('ciGo').onclick = doCheckin;
   $('btnGold').onclick = $('btnChip').onclick = $('evVault').onclick = () => openOvl('vaultOvl', 'vault');
-  $('btnAcct').onclick = $('lMe').onclick = $('lWho').onclick = () => openOvl('acctOvl', 'acct');
-  $('btnSyncNow').onclick = () => loggedIn() ? syncWallet(true) : openOvl('acctOvl', 'acct');
+  $('btnFrTop').onclick = () => openOvl('friendsOvl', 'friends');
+  $('btnSetTop').onclick = $('lMe').onclick = $('lWho').onclick = () => openOvl('settingsOvl', 'settings');
   $('evEvent').onclick = openEvents;
   $('acctSync').onclick = () => syncWallet(true);
   $('acctLogout').onclick = () => {
@@ -354,6 +434,55 @@
       else toast('Chưa xóa được, thử lại sau.');
     } catch (e) { toast('Chưa xóa được, thử lại sau.'); }
   };
+
+  // Cài đặt chung toàn Plaza (lpPrefs)
+  [['oSfx', 'sfx'], ['oMusic', 'music'], ['oHap', 'hap'], ['oCalm', 'calm']].forEach(([id, k]) => {
+    $(id).onchange = () => { prefs[k] = $(id).checked; savePrefs(); };
+  });
+  $('oMvol').oninput = () => { prefs.mvol = +$('oMvol').value / 100; savePrefs(); };
+  $('oSvol').oninput = () => { prefs.svol = +$('oSvol').value / 100; savePrefs(); };
+
+  // Góp ý & Ghi công Plaza
+  $('btnOpenFb').onclick = () => { openOvl('fbOvl', 'settings'); setTimeout(() => $('fbMsg').focus(), 120); };
+  $('btnOpenCred').onclick = () => openOvl('credOvl', 'settings');
+  $('fbSend').onclick = async () => {
+    const msg = $('fbMsg').value.trim();
+    if (msg.length < 3) { toast('Viết vài chữ trước khi gửi nhé.'); $('fbMsg').focus(); return; }
+    const b = $('fbSend'); b.disabled = true; b.textContent = 'Đang gửi…';
+    try {
+      const r = await fetch(apiBase() + '/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ msg, contact: $('fbWho').value.trim(), ver: 'plaza-0.4', plat: /iPhone|iPad|iPod/.test(navigator.userAgent) ? 'ios-web' : 'web' })
+      });
+      if (r.status === 429) toast('Bạn đã gửi nhiều góp ý, nghỉ một lát rồi gửi tiếp nhé.');
+      else if (!r.ok) throw new Error(r.status);
+      else { $('fbMsg').value = ''; closeAll(); toast('Cảm ơn bạn! Góp ý đã tới tác giả.'); }
+    } catch (e) { toast('Chưa gửi được (mạng?). Lời nhắn vẫn còn, thử lại nhé.'); }
+    finally { b.disabled = false; b.textContent = 'Gửi góp ý'; }
+  };
+
+  // Bạn bè Plaza
+  $('frIn').oninput = () => { $('frIn').value = $('frIn').value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8); };
+  const doAddFriend = async () => {
+    const c = $('frIn').value;
+    if (c.length !== 8) { toast('Mã bạn có 8 chữ.'); return; }
+    $('frAddB').disabled = true;
+    const r = await frCall('add', { to: c });
+    $('frAddB').disabled = false;
+    if (!r) toast('Chưa nối được máy chủ bạn bè.');
+    else if (r.err) toast(r.err);
+    else { $('frIn').value = ''; toast((r.friends || []).some(f => f.code === c) ? 'Đã thành bạn bè Plaza.' : 'Đã gửi lời kết bạn.'); frPoll(true); }
+  };
+  $('frAddB').onclick = doAddFriend;
+  $('frIn').onkeydown = e => { if (e.key === 'Enter') doAddFriend(); };
+  $('frCopy').onclick = () => frData && copyText(frData.code, 'mã bạn ' + frData.code);
+  $('frShare').onclick = () => {
+    if (!frData) return;
+    const text = `Kết bạn với mình trên LUMA Plaza: mở Bạn bè, nhập mã ${frData.code}`;
+    if (navigator.share) navigator.share({ title: 'LUMA Plaza', text }).catch(() => {}); else copyText(frData.code, 'mã bạn ' + frData.code);
+  };
+
   document.querySelectorAll('[data-close]').forEach(b => { b.onclick = closeAll; });
   document.querySelectorAll('.ovl').forEach(o => { o.onclick = e => { if (e.target === o) closeAll(); }; });
   document.querySelectorAll('#ltabs button').forEach(b => {
@@ -361,8 +490,8 @@
       const t = b.dataset.tab;
       if (t === 'vault') openOvl('vaultOvl', 'vault');
       else if (t === 'checkin') openOvl('checkinOvl', 'checkin');
-      else if (t === 'events') openEvents();
-      else if (t === 'acct') openOvl('acctOvl', 'acct');
+      else if (t === 'friends') openOvl('friendsOvl', 'friends');
+      else if (t === 'settings') openOvl('settingsOvl', 'settings');
       else closeAll();
     };
   });
@@ -372,7 +501,16 @@
   dragScroll($('zones'), 'x');
   dragScroll($('pgHome'), 'y');
   if (loggedIn()) syncWallet(false);
-  // Vén màn mượt nếu vừa từ game con (LUMA POKER) quay về Đại lộ LUMA Plaza
+  setTimeout(() => { frPoll(false); setInterval(() => frPoll(!$('friendsOvl').hidden), 20000); }, 1600);
+
+  // Hỗ trợ mở thẳng bảng từ link của game con (?open=settings|feedback|credits|friends)
+  const openQ = new URLSearchParams(location.search).get('open');
+  if (openQ === 'settings') openOvl('settingsOvl', 'settings');
+  else if (openQ === 'feedback') openOvl('fbOvl', 'settings');
+  else if (openQ === 'credits') openOvl('credOvl', 'settings');
+  else if (openQ === 'friends') openOvl('friendsOvl', 'friends');
+
+  // Vén màn mượt nếu vừa từ game con quay về Đại lộ LUMA Plaza
   if (document.documentElement.classList.contains('from-game')) {
     try { sessionStorage.removeItem('lpPortal'); } catch (e) {}
     const stg = $('stage'), pt = $('portal');

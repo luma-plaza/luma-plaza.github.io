@@ -6,9 +6,11 @@
 
 - **Mục tiêu**: trung tâm siêu game **LUMA Plaza** màn dọc 450×900 (web PWA + Android/iOS), giữ tập trung các tính năng chung (tài khoản Google, điểm danh 7 ngày, Kho Vàng `VAULT`, sự kiện chung) và một **SẢNH GAME** thống nhất nơi mọi game con đều thưởng Vàng khi chơi.
 - **Vừa xong, đã commit**:
-  - **Chuyển cảnh 2 chiều mượt không nháy trắng (`#portal` qua `sessionStorage['lpPortal']`) & tách không gian Plaza ↔ Poker**:
-    - LUMA Plaza giữ nền đại lộ ngoài trời (`bg-lobby.webp`); khi bấm **VÀO CHƠI** hiện màn chuyển cảnh đèn chùm + logo `LUMA POKER` rồi mở thẳng vào **Phòng Casino trong nhà** (`bg-casino.webp`) của Poker; khi bấm **`‹ Plaza`** ở Poker có màn chuyển cảnh lùi nhẹ quay về đại lộ Plaza (`sw.js` `lpz-v4`).
-  - `92373b4`: Gộp toàn bộ 4 game vào một `SẢNH GAME` duy nhất (`earnGold: true` cho cả Poker), đổi nút thành `VÀO CHƠI`, gom điểm danh/đăng nhập/xóa dữ liệu về LUMA Plaza.
+  - **Chuyển Góp ý, Ghi công, Bạn bè & Cài đặt chung về LUMA Plaza + ghi rõ nhãn `Plaza` (`index.html`, `plaza/plaza.css`, `plaza/plaza.js`, `sw.js` `lpz-v5`)**:
+    - Thanh 5 nút đáy: `Kho Vàng`, `Điểm danh`, **`Sảnh Plaza`**, **`Bạn bè`** (có chấm đỏ `#frN`), **`Cài đặt`**. Khu chính ghi **`SẢNH PLAZA`**, sự kiện ghi **`Sự kiện Plaza`**.
+    - **Bạn bè Plaza**: dùng chung `lpMe` và `POST /p` với LUMA POKER (mã bạn 8 chữ thật từ máy chủ, kết bạn, xem trạng thái online / đang chơi Poker, bấm `Vào cùng` phóng thẳng vào bàn Poker qua `?join=<code>`).
+    - **Cài đặt Plaza**: gom Tài khoản Google + Cài đặt chung toàn Plaza (`lpPrefs` dùng chung trực tiếp với Poker: âm thanh, nhạc, âm lượng, rung, giảm chuyển động) + **Góp ý LUMA Plaza** (`POST /feedback`) + **Ghi công LUMA Plaza**; hỗ trợ `?open=settings|feedback|credits|friends`.
+  - `b2ff318`: Chuyển cảnh 2 chiều mượt không nháy trắng (`#portal` qua `sessionStorage['lpPortal']`).
   - Trước đó (`72586df`): dựng sảnh 450×900 đồng bộ đồ họa 16+ LUMA POKER (`bg-lobby.webp`, `Baloo 2`, ví 2 viên nang + `gold.webp` 3D, `nu-banner.webp`, `nu-lounge.webp`, `nu-host.webp`, 3 tranh khu `zone-*.webp`, thanh 5 nút đáy).
 - **Đã kiểm thật**:
   - `node selftest.js`: **7/7 đạt, 0 lỗi**.
