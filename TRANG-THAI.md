@@ -4,25 +4,23 @@
 
 ## Hiện tại (cập nhật 21/12/2026, bởi Antigravity)
 
-- Mục tiêu đang theo: hoàn chỉnh Sảnh 3D `7.8m` (`192 samples`) với **màn tải VIP tối ưu hiệu năng** trước khi mở cảnh.
-- Vừa xong trong phiên này (tiếp nối `c21254f`):
-  - **Màn tải VIP Sảnh 3D (`sanh3d/index.html`, `sanh3d/sanh3d.js`)**:
-    - Giao diện Sapphire–Vàng đồng bộ: logo `logo-plaza.webp` phát sáng dịu, thanh tiến độ vàng thật `0–100%`, dòng trạng thái từng bước, khung **mẹo chơi xoay vòng** (`2.4s/mẹo`), thoát bằng zoom-fade mượt.
-    - **Tối ưu thật (không chỉ hiệu ứng)**:
-      - `0→45%`: theo dõi tiến độ tải thật của `room.glb?v=83`.
-      - `45→75%`: `Promise.all` chờ giải mã đủ **cả 2 texture** (`bake_shell.webp`, `bake_props.webp`) rồi mới tráo cảnh nướng (chống nháy đen/trắng).
-      - `75→92%`: gọi **`renderer.compile(scene, camera)` + `renderer.render`** biên dịch shader GPU & đẩy texture lên VRAM sẵn trước khi hiện sảnh (hết khựng khung hình đầu).
-      - `92→100%`: chờ bảng nhúng Plaza `panelReady` (có timeout an toàn không bao giờ treo).
-      - **Nạp ngầm lúc rảnh (`requestIdleCallback`)**: prefetch 3 ảnh hero Sảnh 2D (`zone-blocks.webp?v=2`, `zone-swim.webp?v=2`, `hero-reef.jpg`) để chuyển 3D→2D tức thì.
-      - **Tự bỏ qua khi quay về từ game (`?from=...` / `lpExit`)**: giữ mượt hiệu ứng lướt lùi camera.
-  - **Cache**: gắn `?v=84` cho `sanh3d.js`, tăng `BAN` trong `sw.js` lên `lpz-v84`.
+- Mục tiêu đang theo: hoàn chỉnh Sảnh 3D `7.8m` đẳng cấp **3K AgX Medium High Contrast** (`3072×3072`, `192 samples`, màn tải VIP tối ưu).
+- Vừa xong trong phiên này (tiếp nối `3633b3f`):
+  - **Nâng cấp texture, vật liệu & kiến trúc Sảnh 3D (`tools/blender/build_room.py`, `sanh3d/room/*`)**:
+    - Chuyển màu điện ảnh **`AgX` (`Medium High Contrast`)** thay `Standard` → vàng/đèn/cửa sổ sâu, không cháy trắng.
+    - **Vàng champagne chải xước thật** (`Metallic 0.88`, `Roughness 0.24`, noise bump).
+    - **Sàn đá cẩm thạch Sapphire bóng gương** có clearcoat (`Coat Weight 0.55`, `Roughness 0.16`) và mạch vàng sắc nét.
+    - **Tường lụa damask xanh hoàng gia** (`Sheen Weight 0.30`) + **phào khung tranh vàng dát 3D** dọc hai bên tường.
+    - **Ốp gỗ óc chó sơn mài** (`Coat Weight 0.35`) và **thảm nhung đỏ rượu dày** (`Sheen Weight 0.55`).
+    - Nướng **`bake_shell` lên `3072×3072` (gấp 2,25× điểm ảnh)** + `bake_props` `2048×2048`, `192 samples` denoised (`6.854 mặt`, `bake_shell.webp` 695 KB, `bake_props.webp` 405 KB).
+  - **Cache**: gắn `?v=85` cho `room.glb`, `bake_shell.webp`, `bake_props.webp`, `sanh3d.js`, tăng `BAN` trong `sw.js` lên `lpz-v85`.
 - Kiểm tra đã chạy:
   - `node --check sanh3d/sanh3d.js`: đạt.
   - `npm test` (qua `gon.py`): ĐẠT 100% — Plaza 8, Reef 14, Blocks 16, Swim 20, Poker 151, server 55+32+32, 0 lỗi.
-  - Trình duyệt `390×844`: `#loader` hiển thị logo + thanh tiến độ đạt `100%` `"Sẵn sàng!"` + khung mẹo rồi tự ẩn hoàn toàn; luồng `?from=poker` ẩn `#loader` ngay lập tức; 0 lỗi console, 0 lỗi 404.
+  - Trình duyệt `390×844`: `room.glb?v=85` & 2 ảnh nướng `200 OK`; `#loader` ẩn sạch; thấy rõ sàn bóng gương clearcoat, phào khung tranh vàng hai tường, vàng champagne sâu; `55 lệnh vẽ`, `17.7k tam giác`, 0 lỗi console, 0 lỗi 404.
 - Chưa làm / Chờ Sếp:
-  - Server xem trước vẫn đang chạy ở `http://localhost:18743/sanh3d/index.html`.
-  - Thử trên máy thật; duyệt push/deploy (`master` ahead 60 commit, chưa push).
+  - Server xem trước đang chạy ở `http://localhost:18743/sanh3d/index.html`.
+  - Thử trên máy thật; duyệt push/deploy (`master` ahead 61 commit, chưa push).
 - Đừng vấp: điện thoại dọc là chính; không push/deploy khi chưa hỏi Sếp; không sửa `poker/game/skin.js`; ví chung `lpSharedWallet`.
 
 ## Quyết định còn hiệu lực
@@ -31,6 +29,10 @@
 - 21/12: Sảnh 3D là mặc định, chốt phòng `7.8m`, bỏ `#dock`, đủ 9 khu tương tác trực tiếp; mục Poker đổi thành **LUMA CARD**.
 
 <!-- LICH-SU -->
+
+### Trước đó (21/12/2026, Antigravity — `3633b3f`)
+
+- Màn tải VIP Sảnh 3D tối ưu (`0–100%` thật, chờ đủ texture, `renderer.compile`, prefetch ảnh Sảnh 2D lúc rảnh, mẹo xoay vòng, tự bỏ qua khi `?from=...`), `lpz-v84`.
 
 ### Trước đó (21/12/2026, Antigravity — `c21254f`)
 

@@ -311,9 +311,9 @@ const bakedBy = {};
     t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   });
   updateLoader('Đang tải mô hình phòng 3D…');
-  new GLTFLoader().load('./room/room.glb?v=83', gltf => {
+  new GLTFLoader().load('./room/room.glb?v=85', gltf => {
     ldState.glb = 1; updateLoader('Đang tải texture ánh sáng…');
-    Promise.all([loadTex('./room/bake_shell.webp?v=83', 'tS'), loadTex('./room/bake_props.webp?v=83', 'tP')]).then(([tS, tP]) => {
+    Promise.all([loadTex('./room/bake_shell.webp?v=85', 'tS'), loadTex('./room/bake_props.webp?v=85', 'tP')]).then(([tS, tP]) => {
       gltf.scene.traverse(o => {
         if (!o.isMesh) return;
         const nm = o.name.replace(/\.?\d+$/, '');       // Blender thêm đuôi .001
