@@ -368,14 +368,43 @@
         <span class="phChip"><i class="goldI"></i>${C.fmt(st.gold)} vàng</span>
         <button class="go phGo" id="btnPlayReef">VÀO CHƠI</button>
       </div>
+    </div>
+    <div class="pHero blocksHero" id="blocksCard">
+      <div class="phArt"></div><div class="phShade"></div>
+      <span class="phTag">ĐANG MỞ</span>
+      <span class="phGold"><i class="goldI"></i>Kiếm Vàng</span>
+      <div class="phTitle">LUMA BLOCKS<small>XẾP HÌNH · SĂN MỐC ĐIỂM</small></div>
+      <p class="phSub">Xếp khối ăn hàng, tích combo nhận tới 100 Vàng mỗi ngày.</p>
+      <div class="phFoot">
+        <span class="phChip"><i class="goldI"></i>${C.fmt(st.gold)} vàng</span>
+        <button class="go phGo" id="btnPlayBlocks">VÀO CHƠI</button>
+      </div>
+    </div>
+    <div class="pHero swimHero" id="swimCard">
+      <div class="phArt"></div><div class="phShade"></div>
+      <span class="phTag">ĐANG MỞ</span>
+      <span class="phGold"><i class="goldI"></i>Kiếm Vàng</span>
+      <div class="phTitle">LUMA SWIM<small>BƠI VÔ TẬN · NÉ LƯỚI</small></div>
+      <p class="phSub">Lướt dưới đáy biển né lưới đánh cá, nhặt sao kiếm 100 Vàng/ngày.</p>
+      <div class="phFoot">
+        <span class="phChip"><i class="goldI"></i>${C.fmt(st.gold)} vàng</span>
+        <button class="go phGo" id="btnPlaySwim">VÀO CHƠI</button>
+      </div>
     </div>`;
     $('btnPlayPoker').onclick = e => { e.stopPropagation(); launchPoker(); };
     $('pokerCard').onclick = () => launchPoker();
     const launchReef = () => { writeSW('plaza'); go('fish/index.html'); };
     $('btnPlayReef').onclick = e => { e.stopPropagation(); launchReef(); };
     $('reefCard').onclick = launchReef;
+    const launchBlocks = () => { writeSW('plaza'); go('blocks/index.html'); };
+    $('btnPlayBlocks').onclick = e => { e.stopPropagation(); launchBlocks(); };
+    $('blocksCard').onclick = launchBlocks;
+    const launchSwim = () => { writeSW('plaza'); go('swim/index.html'); };
+    $('btnPlaySwim').onclick = e => { e.stopPropagation(); launchSwim(); };
+    $('swimCard').onclick = launchSwim;
 
-    const others = C.GAMES.filter(g => g.id !== 'poker' && g.id !== 'fish');
+    const others = C.GAMES.filter(g => !['poker', 'fish', 'blocks', 'swim'].includes(g.id));
+    $('zones').hidden = !others.length;
     $('zones').innerHTML = others.map(g => `<button class="zCard" data-gid="${g.id}">
       <div class="zArt" style="--art:url(${ART[g.id] || '../img/zone-adventure.webp'})"></div>
       <span class="zReward"><i class="goldI"></i>Kiếm Vàng</span>
@@ -512,7 +541,7 @@
     $('lXp').style.width = prog.pct + '%';
     $('lName').textContent = heroName();
     $('acctBadge').textContent = `Cấp Plaza ${prog.lv} · ` + (on ? 'VAULT' : 'Khách');
-    $('syncTag').textContent = on ? 'VAULT · Chơi nào cũng có Vàng' : 'Chơi game nào cũng có Vàng';
+    if ($('syncTag')) $('syncTag').textContent = on ? 'VAULT · Chơi nào cũng có Vàng' : 'Chơi game nào cũng có Vàng';
     $('vaultInfo').textContent = on
       ? `Đã nối tài khoản ${acct.email || 'Google'}. Điểm danh, bạn bè, góp ý và cài đặt chung áp dụng cho mọi game trong Sảnh Plaza.`
       : 'Tài khoản Google, điểm danh theo lịch tháng, bạn bè, góp ý và cài đặt chung nằm tại đây — mọi game trong Sảnh Plaza đều thưởng Vàng khi chơi.';
@@ -686,6 +715,7 @@
   $('btnOpenFb').onclick = () => { openOvl('fbOvl', 'settings'); setTimeout(() => $('fbMsg').focus(), 120); };
   $('btnOpenCred').onclick = () => openOvl('credOvl', 'settings');
   $('btnLobby3d').onclick = () => { try { localStorage.removeItem('lpLobby'); } catch (e) {} go('sanh3d/index.html'); };
+  if ($('btnGo3d')) $('btnGo3d').onclick = () => { try { localStorage.removeItem('lpLobby'); } catch (e) {} go('sanh3d/index.html'); };
   if (EMBED) {     // trong sảnh 3D: nút này là chuyển sang sảnh 2D
     $('btnLobby3d').textContent = 'Chuyển sang sảnh 2D';
     $('btnLobby3d').onclick = () => { try { localStorage.setItem('lpLobby', '2d'); } catch (e) {} go('index.html?lobby=2d'); };

@@ -216,7 +216,20 @@ const bakedBy = {};
     });
     chand.visible = false; scene.add(gltf.scene);
     document.body.classList.add('baked');
-  }, undefined, e => console.warn('Không nạp được phòng nướng sáng, dùng bản khối', e));
+    hideLoader();
+  }, undefined, e => { console.warn('Không nạp được phòng nướng sáng, dùng bản khối', e); hideLoader(); });
+})();
+const loaderEl = $('loader');
+function hideLoader() { if (loaderEl && !loaderEl.classList.contains('off')) { loaderEl.classList.add('off'); setTimeout(() => { loaderEl.style.display = 'none'; }, 500); } }
+setTimeout(hideLoader, 1800);
+
+/* bụi vàng lơ lửng nhẹ (1 lệnh vẽ, tự tắt khi máy yếu) */
+const motes = (() => {
+  const cnt = 36, pos = new Float32Array(cnt * 3);
+  for (let i = 0; i < cnt; i++) { pos[i * 3] = (Math.random() - .5) * (RW - 1); pos[i * 3 + 1] = .6 + Math.random() * 4.5; pos[i * 3 + 2] = Z_BACK + 1 + Math.random() * (DEPTH - 2); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const p = new THREE.Points(g, new THREE.PointsMaterial({color: 0xffe49a, size: .09, transparent: true, opacity: .55, depthWrite: false, blending: THREE.AdditiveBlending}));
+  p.userData.dyn = true; scene.add(p); return p;
 })();
 
 /* ---------- chọn bằng ngón tay / chuột ---------- */
@@ -235,12 +248,16 @@ cv.addEventListener('pointerdown', e => {
   if (mode !== 'idle') return; cv.setPointerCapture(e.pointerId); clearTimeout(hideT);
   pt = {id: e.pointerId, x: e.clientX, y: e.clientY, moved: false}; setHL(pick(e.clientX, e.clientY)); hideHint();
 });
+let tiltTX = 0, tiltTY = 0, tiltX = 0, tiltY = 0;
 cv.addEventListener('pointermove', e => {
   if (mode !== 'idle') return;
+  const r = cv.getBoundingClientRect();
+  tiltTX = ((e.clientX - r.left) / r.width - .5) * .45;
+  tiltTY = ((e.clientY - r.top) / r.height - .5) * .22;
   if (pt && pt.id === e.pointerId) { if (Math.hypot(e.clientX - pt.x, e.clientY - pt.y) > 10) pt.moved = true; setHL(pick(e.clientX, e.clientY)); }
   else if (e.pointerType === 'mouse') setHL(pick(e.clientX, e.clientY));      // di chuột trên máy tính: sáng theo con trỏ
 });
-cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !pt) setHL(null); });
+cv.addEventListener('pointerleave', e => { tiltTX = 0; tiltTY = 0; if (e.pointerType === 'mouse' && !pt) setHL(null); });
 const up = e => {
   if (!pt || pt.id !== e.pointerId) return;
   const p = pt; pt = null;
@@ -315,10 +332,18 @@ function leave(s, fromPos, fromLook) {               // lùi ra về khung nhìn
 // vào trang từ game về: ?from=poker (hoặc cờ lpExit) thì chạy ngược khỏi đúng khu đó
 (function intro() {
   let from = Q.get('from'); try { from = from || sessionStorage.getItem('lpExit'); sessionStorage.removeItem('lpExit'); } catch (_) {}
-  const s = STATIONS.find(k => k.id === from); if (!s) return;
-  mode = 'out'; document.body.classList.add('busy'); const E = endPose(s); camPos.copy(E.pos); camLook.copy(E.look); camera.fov = E.fov; camera.updateProjectionMatrix();
-  fade.style.background = s.fade; fade.style.opacity = 1; fade.style.transition = 'none';
-  requestAnimationFrame(() => setTimeout(() => leave(s, E.pos, E.look), 150));
+  const s = STATIONS.find(k => k.id === from);
+  if (s) {
+    mode = 'out'; document.body.classList.add('busy'); const E = endPose(s); camPos.copy(E.pos); camLook.copy(E.look); camera.fov = E.fov; camera.updateProjectionMatrix();
+    fade.style.background = s.fade; fade.style.opacity = 1; fade.style.transition = 'none';
+    requestAnimationFrame(() => setTimeout(() => leave(s, E.pos, E.look), 150));
+    return;
+  }
+  if (!reduced) {
+    const startP = CAM_POS.clone().add(v3(0, 1.3, 1.6));
+    camPos.copy(startP);
+    run(900, u => { camPos.lerpVectors(startP, CAM_POS, easeOut(u)); });
+  }
 })();
 
 /* ---------- vòng lặp, đo FPS, tự co độ phân giải ---------- */
@@ -341,7 +366,11 @@ function frame(now) {
   fishes.forEach(f => { const d = f.userData, a = tt * d.sp + d.ph; f.position.set(Math.cos(a) * d.r, d.y + Math.sin(tt + d.ph) * .08, Math.sin(a) * d.r); f.rotation.y = -a; });
   if (portalTex) { portalTex.center.set(.5, .5); portalTex.rotation = -tt * .7; }
   chand.rotation.y = tt * .1;
-  camera.position.copy(camPos); camera.lookAt(camLook);
+  if (motes.visible) { const pa = motes.geometry.attributes.position; for (let i = 0; i < pa.count; i++) { let y = pa.getY(i) + dt * .14; if (y > 5.2) y = .6; pa.setY(i, y); } pa.needsUpdate = true; }
+  tiltX += (tiltTX - tiltX) * Math.min(1, dt * 4); tiltY += (tiltTY - tiltY) * Math.min(1, dt * 4);
+  const bx = (mode === 'idle' && !reduced) ? Math.sin(tt * .7) * .07 + tiltX : 0;
+  const by = (mode === 'idle' && !reduced) ? Math.cos(tt * .5) * .05 - tiltY : 0;
+  camera.position.set(camPos.x + bx, camPos.y + by, camPos.z); camera.lookAt(camLook);
   renderer.render(scene, camera);
   placeTags();
   frames++; const dtm = now - (frame.p || now); acc += dtm; worst = Math.max(worst, dtm); frame.p = now;
@@ -349,6 +378,7 @@ function frame(now) {
     const fps = frames * 1000 / (now - fpsT), avg = acc / frames; fpsT = now;
     if (!settled) { if (avg > 22 && scale > .75) { if (++slow >= 2) { scale = Math.max(.75, scale - .15); resize(); slow = 0; } } else slow = 0;
       if (avg < 13 && scale < MAXDPR) { if (++fast >= 4) { scale = Math.min(MAXDPR, scale + .15); resize(); fast = 0; } } else fast = 0; }
+    motes.visible = scale > .8 && !reduced;
     if (showFps) { const i = renderer.info.render; fpsEl.textContent = fps.toFixed(0) + ' fps  ' + avg.toFixed(1) + ' ms (tệ nhất ' + worst.toFixed(0) + ')\n' + i.calls + ' lệnh vẽ  ' + (i.triangles / 1000).toFixed(1) + 'k tam giác\nđộ nét ' + scale.toFixed(2) + 'x' + (settled ? '  [đứng yên 30]' : ''); }
     frames = 0; acc = 0; worst = 0;
   }
@@ -375,7 +405,7 @@ addEventListener('message', e => {
     $('btnMe').style.backgroundImage = 'url(' + h.avatar + ')';
     if (old && old.gold !== h.gold) { const b = $('btnGold'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
     $('dotDaily').hidden = !h.dailyReady; $('dotFr').hidden = !h.friendsN; $('dotFr').textContent = h.friendsN || '';
-    tagDot.checkin = !!h.dailyReady; refreshTags();
+    tagDot.daily = !!h.dailyReady; refreshTags();
   }
 });
 panel.src = '../index.html?embed=1&lobby=2d';

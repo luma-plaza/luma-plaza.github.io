@@ -2,22 +2,23 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 21/12/2026, bởi Claude; bàn giao cho Antigravity)
+## Hiện tại (cập nhật 21/12/2026, bởi Antigravity)
 
-- Mục tiêu đang theo: nâng sảnh 3D (`sanh3d/`) — lấp đầy màn dọc, có HUD Chip/Vàng/hồ sơ, Kho Vàng/Điểm danh/Bạn bè/Cài đặt mở NGAY trong 3D (không nhảy sang 2D); sảnh 2D phải chuẩn, có nút chuyển 2D↔3D hai chiều, thẻ hero cho LUMA Blocks và LUMA Swim như Poker/Reef. Sếp: "thiết kế kiểu nào tối ưu thì tùy em".
-- Vừa xong, đã commit `25b72e9`: phòng 3D mở rộng (RW 6.2, ZF 9.0, CH 9.0 trong `tools/blender/build_room.py` + hằng cùng tên trong `sanh3d/sanh3d.js`; thêm cửa sổ vòm, gờ vàng, cột ốp, đèn hắt), nướng `--quick` (chất lượng tạm). Đã nhìn ảnh chụp 390x844: phòng phủ kín màn, hết dải đen. Nướng đẹp lại: `blender -b --factory-startup -P tools/blender/build_room.py` (không `--quick`, vài phút) rồi `python tools/room_textures.py`.
-- ĐÃ VIẾT NHƯNG CHƯA CHẠY THỬ, CHƯA COMMIT (4 tệp: plaza/plaza.js, plaza/plaza.css, sanh3d/index.html, sanh3d/sanh3d.js; chỉ mới qua `node --check`, chưa mở trình duyệt):
-  - Chế độ nhúng `?embed=1` trong plaza.js/css: trang Plaza chạy trong iframe trong suốt chỉ hiện các bảng; nhận `postMessage {lp:1, open:'vault|checkin|friends|settings|profile|events|feedback|credits'}` hoặc `{close:1}`; gửi lại `{ready}`, `{closed}`, `{nav:url}` (vào game từ bảng), `{hud:{gold,chips,lv,avatar,name,dailyReady,friendsN}}` mỗi lần `paint()`. Nút `#btnLobby3d` trong chế độ nhúng thành "Chuyển sang sảnh 2D".
-  - sanh3d/index.html: thanh trên (hồ sơ, Chip, Vàng, bánh răng), thanh dưới 4 lối tắt, lớp nhãn `#tags`, khung `#panel` iframe; script `../core/plaza.js` được nạp.
-  - sanh3d.js: 3 khu vault/daily/friends đổi từ `go` sang `panel:` và gọi `openPanel`; có `openPanel/closePanel`, nhận HUD, nhãn nổi `placeTags`, `mode==='panel'` coi như đứng yên. Iframe nạp `../index.html?embed=1&lobby=2d` (cần `lobby=2d` để gốc không chuyển ngược về 3D).
-  - Có thể còn lỗi: iframe trong suốt (kiểm không bị nền trắng/đen), `placeTags` chạy mỗi khung vẽ, vị trí chữ `#top2/#fps` chồng nhau, `#bottom` bị đẩy lên trên thanh dưới, ảnh `../img/chip.webp`/`gold.webp`.
-- Chưa làm: (a) sảnh 2D: thẻ hero Blocks + Swim (hiện chỉ là `.zCard` nhỏ trong `paintGames()`, plaza/plaza.js ~dòng 350; Poker/Reef dùng `.pHero`; Swim cần ảnh hero — `img/zone-swim.webp` là hình PIL vẽ tạm, nên nhờ Sếp/Codex vẽ ảnh thật), nút "Vào sảnh 3D" nổi bật ở sảnh 2D (hiện chỉ trong Cài đặt); (b) camera: thở nhẹ, nghiêng theo ngón tay, mở đầu điện ảnh; (c) khu sống động (bài chia, khối rơi, núm két), cổng Swim rõ hơn, bụi/ánh sáng; (d) màn tải; (e) tự hạ chất lượng khi chậm.
-- Đính chính: "35 FPS" em báo trước là do sảnh cố ý hạ còn ~30 khung/giây khi đứng yên; chưa đo FPS thật lúc bay camera/di chuột.
-- Chờ Sếp: ảnh hero thật cho Blocks và Swim; nghe thử nhạc Swim; thử máy thật.
-- Việc tiếp theo: 1) mở `http://localhost:18743/sanh3d/index.html?fps&stay&motion` (server: `python -m http.server 18743 --bind 127.0.0.1` ở thư mục dự án), sửa lỗi phần chưa chạy thử ở trên, thử bấm Kho Vàng/Điểm danh/Bạn bè/Cài đặt/hồ sơ/Sự kiện, đóng bảng, vào game từ bảng Bạn bè; 2) làm phần (a); 3) phần (b)–(e); 4) audit-ui 360x640, 390x844, 412x915 (lúc chờ và lúc mở bảng); `npm test`; tăng BAN `sw.js` (đang `lpz-v66`); cập nhật TRANG-THAI; commit.
-- Lệnh kiểm: `npm test` (Plaza 8, Reef 14, Blocks 16, Swim 20, Poker 151, server 55+32+32 — đạt ở lần chạy cuối trước đợt này); audit-ui: `eval(await (await fetch('/tools/audit-ui.js',{cache:'reload'})).text())` phải ra "KHÔNG THẤY LỖI CƠ BẢN".
-- Đừng vấp: điện thoại dọc là chính (nút ≥44px, vuốt >10px không phải bấm); trình duyệt thử bật giảm chuyển động nên dùng `?motion`; xóa cache bằng `fetch(url,{cache:'reload'})` rồi reload; không push/deploy khi chưa hỏi Sếp; không sửa `poker/game/skin.js`; commit kèm dòng Co-Authored-By; ví chung `lpSharedWallet`; thẻ Plaza và 3D phải đồng bộ danh sách game ở `core/plaza.js`.
-- Đọc thêm: docs/THIET-KE.md, docs/LUMA-SWIM.md, tools/audit-ui.js.
+- Mục tiêu đang theo: hoàn thiện sảnh 3D (`sanh3d/`) làm trung tâm có đủ bảng Plaza nhúng trực tiếp + sảnh 2D chuẩn có nút chuyển 2D↔3D hai chiều và thẻ hero đồng bộ cho 4 game (Poker, Reef, Blocks, Swim).
+- Vừa xong trong phiên này:
+  - **Sảnh 3D nhúng bảng Plaza**: sửa lỗi iframe `#panel` không trong suốt (`html.embed #stage` nền trong suốt, `--veil` mờ nhẹ thấy cảnh 3D phía sau); thêm nền tối bo góc cho `#fps` dễ đọc trên nền cửa sổ sáng; sửa `tagDot.daily` để hiện chấm `!` trên nhãn nổi `ĐIỂM DANH`. Đã kiểm tra mở/đóng Kho Vàng, Điểm danh, Bạn bè, Cài đặt, Hồ sơ trên `390×844`, 0 lỗi console, 0 lỗi 404.
+  - **Sảnh 2D (`index.html`, `plaza/plaza.css`, `plaza/plaza.js`)**: thêm nút **✦ Sảnh 3D** nổi bật ở đầu khu `SẢNH PLAZA`; nâng **LUMA BLOCKS** và **LUMA SWIM** lên thẻ hero `.pHero` đồng bộ với Poker & Reef; ẩn `#zones` khi không còn game phụ.
+  - **Hiệu ứng & trải nghiệm 3D (`sanh3d/index.html`, `sanh3d/sanh3d.js`)**: thêm camera thở nhẹ + nghiêng theo ngón tay/chuột + mở đầu điện ảnh; bụi vàng lơ lửng (`THREE.Points`, 1 lệnh vẽ, tự tắt khi máy yếu `scale <= 0.8` hoặc giảm chuyển động); màn tải `#loader` tự ẩn khi `room.glb` nạp xong.
+  - **Cache**: tăng `BAN` trong `sw.js` lên `lpz-v67`.
+- Kiểm tra đã chạy:
+  - `node --check plaza/plaza.js` & `node --check sanh3d/sanh3d.js`: đạt.
+  - `npm test` (qua `gon.py`): ĐẠT 100% — Plaza 8, Reef 14, Blocks 16, Swim 20, Poker 151, server 55+32+32, 0 lỗi.
+  - Kiểm UI 3 cỡ `360×640`, `390×844`, `412×915`: Sảnh 3D trạng thái chờ 0 lỗi cơ bản; khi mở bảng còn cảnh báo cũ `.px` (34×34 < 44px); Sảnh 2D nút `✦ Sảnh 3D` và 4 thẻ hero cân đối (còn cảnh báo cũ từ trước: `#btnChip/#btnGold` 104×25 và tab giữa `#ltabs` nhô cao).
+- Chưa làm / Chờ Sếp:
+  - Nướng đẹp lại phòng 3D (hiện đang bản `--quick`): `blender -b --factory-startup -P tools/blender/build_room.py` rồi `python tools/room_textures.py`.
+  - Ảnh hero thật cho **LUMA SWIM** (`img/zone-swim.webp` đang là hình PIL vẽ tạm) và **LUMA BLOCKS** (nếu Sếp muốn nâng cấp).
+  - Animation chi tiết từng khu (bài chia, khối rơi, núm két xoay) nếu Sếp muốn thêm sau; thử máy thật & nghe thử nhạc Swim; push/deploy khi Sếp duyệt.
+- Đừng vấp: điện thoại dọc là chính (nút ≥44px, vuốt >10px không phải bấm); không push/deploy khi chưa hỏi Sếp; không sửa `poker/game/skin.js`; ví chung `lpSharedWallet`.
 
 ## Quyết định còn hiệu lực
 
@@ -25,6 +26,10 @@
 - 21/12: Sếp muốn 3D làm được mọi việc không cần sang 2D, và có nút chuyển 2D↔3D hai chiều.
 
 <!-- LICH-SU -->
+
+### Trước đó (21/12/2026, Claude — bàn giao 3252b3a)
+
+- Đã mở rộng phòng 3D (`25b72e9`, nướng `--quick`) và dựng bộ khung chế độ nhúng `?embed=1`, HUD, 4 lối tắt, nhãn nổi `#tags` trong `sanh3d/` (`3252b3a`).
 
 ### Trước đó (21/12/2026, Codex)
 

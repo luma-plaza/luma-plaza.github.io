@@ -126,6 +126,9 @@ svg.li{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;str
 }
 .secTag::before{content:'◆';position:absolute;left:0;top:50%;transform:translateY(-52%);font-size:7px;color:var(--gold-2);opacity:.85}
 .secN{margin-left:auto;font:700 11px/1.2 var(--font);color:var(--gray-0);text-shadow:0 1px 3px #000}
+#stage .go3dBtn{margin-left:auto;min-height:44px;padding:0 16px;border-radius:14px;border:1.5px solid transparent;
+  font:900 13.5px/1 var(--display);letter-spacing:.03em;color:var(--gold-0);white-space:nowrap;
+  background:var(--lux-bg) padding-box,var(--lux-rim) border-box;box-shadow:var(--lux-sh)}
 
 /* ---------- thẻ nổi bật LUMA POKER & LUMA REEF (tranh phòng VIP + logo + nút xanh 3D) ---------- */
 #featured{display:flex;flex-direction:column;gap:12px}
@@ -140,6 +143,18 @@ svg.li{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;str
   -webkit-mask-image:none;mask-image:none}
 .pHero.reefHero .phShade{background:linear-gradient(90deg,rgba(4,13,31,.92) 0%,rgba(4,13,31,.65) 48%,rgba(4,13,31,.15) 85%),
   linear-gradient(180deg,transparent 56%,rgba(4,13,31,.86) 100%)}
+.pHero.blocksHero{background:linear-gradient(120deg,#2a104a,#180930 55%,#0e051d);
+  box-shadow:inset 0 0 0 2px var(--gold-2),0 0 0 2px #180930,0 10px 22px rgba(0,0,0,.62)}
+.pHero.blocksHero .phArt{background:url(../img/zone-blocks.webp) center/cover no-repeat;transform:none;
+  -webkit-mask-image:none;mask-image:none}
+.pHero.blocksHero .phShade{background:linear-gradient(90deg,rgba(18,6,36,.92) 0%,rgba(18,6,36,.64) 48%,rgba(18,6,36,.16) 85%),
+  linear-gradient(180deg,transparent 56%,rgba(18,6,36,.88) 100%)}
+.pHero.swimHero{background:linear-gradient(120deg,#08364f,#052136 55%,#031322);
+  box-shadow:inset 0 0 0 2px var(--gold-2),0 0 0 2px #052136,0 10px 22px rgba(0,0,0,.62)}
+.pHero.swimHero .phArt{background:url(../img/zone-swim.webp) center/cover no-repeat;transform:none;
+  -webkit-mask-image:none;mask-image:none}
+.pHero.swimHero .phShade{background:linear-gradient(90deg,rgba(3,20,36,.92) 0%,rgba(3,20,36,.64) 48%,rgba(3,20,36,.16) 85%),
+  linear-gradient(180deg,transparent 56%,rgba(3,20,36,.88) 100%)}
 .pHero .phTitle{position:absolute;left:14px;top:24px;font:900 26px/1.05 var(--display);letter-spacing:.04em;
   color:#fff6d6;text-shadow:0 2px 0 #7c520a,0 4px 12px rgba(0,0,0,.9),0 0 18px rgba(250,204,21,.45)}
 .pHero .phTitle small{display:block;font:700 11px/1.3 var(--font);letter-spacing:.12em;color:var(--gold-1);margin-top:3px;text-shadow:0 1px 4px #000}
@@ -402,7 +417,8 @@ body.hasBar #webBar{display:flex;position:fixed;left:0;right:0;top:0;height:58px
 #wbMark{background:none;color:var(--gold-1)!important}
 
 /* chế độ nhúng trong sảnh 3D: chỉ còn các bảng, nền trong suốt */
-html.embed,html.embed body{background:transparent!important}
+html.embed,html.embed body{background:transparent!important;--veil:rgba(10,4,14,.48)}
 html.embed #webBar,html.embed #lobby,html.embed #portal{display:none!important}
 html.embed #stageWrap{background:transparent;inset:0}
 html.embed #stageWrap::before{display:none}
+html.embed #stage{background:transparent!important;box-shadow:none!important}
