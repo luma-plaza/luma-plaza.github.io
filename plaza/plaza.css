@@ -1,155 +1,236 @@
-/* LUMA PLAZA — giao diện vỏ siêu game (đồng bộ 100% bảng màu OKLCH từ kit/kit.css) */
-#shell{
-  width:100%;max-width:450px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;position:relative;
-  background:radial-gradient(120% 45% at 50% 0%,rgba(var(--gold-3-rgb),.14),transparent 62%),
-             radial-gradient(95% 45% at 50% 100%,rgba(var(--plum-5-rgb),.18),transparent 65%),
-             linear-gradient(180deg,var(--gray-9),var(--gray-10) 65%);
-  box-shadow:0 0 60px rgba(0,0,0,.75);border-left:1px solid rgba(var(--gold-3-rgb),.12);border-right:1px solid rgba(var(--gold-3-rgb),.12);
+/* LUMA PLAZA — sảnh siêu game 16+ sang trọng, dựng đồng bộ kiến trúc hình ảnh của LUMA POKER (450×900 tự thu phóng) */
+@font-face{font-family:"Baloo 2";src:url(../fonts/baloo2-var.woff2) format("woff2");font-weight:400 800;font-display:swap}
+:root{
+  --display:"Baloo 2","Be Vietnam Pro","Segoe UI",system-ui,sans-serif;
+  --lobbyimg:url(../img/bg-lobby.webp);
+  --bgimg:url(../img/bg-casino.webp);
+  --banimg:url(../img/nu-banner.webp);
+  --nulounge:url(../img/nu-lounge.webp);
+  --nuhost:url(../img/nu-host.webp);
+  --goldimg:url(../img/gold.webp);
+  --chipimg:url(../img/chip.webp);
+  --plum1:var(--plum-8);--plum2:var(--plum-9);--plum3:var(--plum-10);
+  --goldA:var(--gold-0);--goldB:var(--gold-2);--goldC:var(--gold-5);--edge:var(--plum-10);
+  --dlgBg:radial-gradient(130% 60% at 50% -8%,rgba(var(--plum-6-rgb),.55),transparent 62%),linear-gradient(180deg,var(--plum-8),var(--plum-9) 55%,var(--plum-10));
+  --dlgEdge:linear-gradient(160deg,var(--gold-1),var(--gold-4) 28%,var(--gold-6) 55%,var(--gold-3) 80%,var(--gold-1));
+  --veil:radial-gradient(120% 85% at 50% 28%,rgba(var(--plum-8-rgb),.76),rgba(var(--plum-10-rgb),.95) 78%);
 }
 
-.top{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;flex:none;
-  background:linear-gradient(180deg,rgba(var(--gray-9-rgb),.95),rgba(var(--gray-10-rgb),.75));
-  border-bottom:1px solid rgba(var(--gold-3-rgb),.18);
-}
-.brand{display:flex;align-items:center;gap:10px;min-width:0}
-.emblem{
-  width:38px;height:38px;border-radius:12px;flex:none;display:grid;place-items:center;
-  font-weight:900;font-size:15px;letter-spacing:.5px;color:var(--gold-9);
-  background:linear-gradient(155deg,var(--gold-0),var(--gold-2) 45%,var(--gold-4));
-  box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(var(--gold-3-rgb),.32);
-}
-.brand h1{margin:0;font-size:15.5px;letter-spacing:.7px;color:var(--gold-1);line-height:1.15;white-space:nowrap}
-.brand small{display:block;font-size:11px;color:var(--gray-4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}
+/* ---------- khung thiết kế 450×900 tự thu phóng vừa mọi màn ---------- */
+#stageWrap{position:fixed;inset:0;overflow:clip;background:var(--gray-10)}
+#stageWrap::before{content:'';position:absolute;inset:-40px;background:var(--lobbyimg) center/cover;filter:blur(26px) brightness(.42);transform:scale(1.12)}
+#stage{position:absolute;left:50%;top:50%;width:450px;height:900px;transform:translate(-50%,-50%) scale(var(--k,1));transform-origin:center;overflow:clip;
+  background:var(--gray-10);font-family:var(--font);contain:layout paint;box-shadow:0 0 70px rgba(0,0,0,.85)}
+#stage *{box-sizing:border-box;scrollbar-width:none}
+#stage ::-webkit-scrollbar{display:none}
+.screen{position:absolute;inset:0}
+svg.li{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
-.purse{display:flex;align-items:center;gap:6px;flex:none}
-.pillBal{
-  min-height:34px;padding:4px 10px 4px 7px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;
-  font-size:13px;font-weight:700;
-}
-.pillBal b{color:var(--gray-0)}
-.icoBtn{min-height:34px;width:34px;padding:0;border-radius:11px;display:grid;place-items:center}
-.icoBtn svg{width:18px;height:18px;color:var(--gold-1)}
+/* ---------- nút 3D chuẩn LUMA POKER ---------- */
+:where(#stage) button{border:0;border-radius:14px;color:#fff;font-weight:800;text-shadow:0 1px 1px rgba(0,0,0,.45);
+  background:linear-gradient(180deg,var(--plum-5) 0%,var(--plum-6) 52%,var(--plum-7) 100%);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.25),0 4px 0 var(--plum-8),0 6px 10px rgba(0,0,0,.45);
+  transition:transform .08s,box-shadow .08s,filter .1s}
+:where(#stage) button:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 1px 0 var(--plum-8),0 2px 4px rgba(0,0,0,.4)}
+:where(#stage) button.gold{color:var(--gold-9);text-shadow:0 1px 0 rgba(var(--gold-0-rgb),.7);
+  background:linear-gradient(180deg,var(--goldA) 0%,var(--goldB) 45%,var(--gold-4) 72%,var(--gold-2) 100%);
+  box-shadow:inset 0 2px 0 var(--gray-0),inset 0 -2px 0 rgba(var(--orange-7-rgb),.3),0 4px 0 var(--orange-6),0 6px 12px rgba(0,0,0,.45)}
+:where(#stage) button.go{color:var(--green-9)!important;text-shadow:0 1px 0 rgba(255,255,255,.55);
+  background:linear-gradient(180deg,var(--green-0) 0%,var(--green-2) 50%,var(--green-3) 100%)!important;
+  box-shadow:inset 0 2px 0 var(--green-0),0 4px 0 var(--green-6),0 6px 12px rgba(0,0,0,.45)!important}
 
-/* Biểu tượng đồng Vàng & Chip đồng bộ LUMA POKER */
-.goldI,.chipI{display:inline-block;width:16px;height:16px;border-radius:50%;flex:none;vertical-align:-2px}
-.goldI{
-  background:radial-gradient(circle at 35% 30%,var(--gold-0),var(--gold-2) 52%,var(--gold-5));
-  box-shadow:inset 0 0 0 1.5px rgba(var(--gold-0-rgb),.75),0 1px 4px rgba(0,0,0,.5);
-}
-.goldI.lg{width:28px;height:28px}
-.chipI{
-  background:radial-gradient(circle at 35% 30%,var(--red-2),var(--red-5) 55%,var(--red-8));
-  box-shadow:inset 0 0 0 2px rgba(var(--gold-1-rgb),.7),0 1px 4px rgba(0,0,0,.5);
-}
+/* ---------- nền sảnh đại lộ ánh đèn tím – vàng ---------- */
+#lobby{background:var(--lobbyimg) center top/cover no-repeat!important}
+#lobby::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(var(--plum-10-rgb),.58) 0,rgba(var(--plum-10-rgb),.08) 18%,rgba(var(--plum-10-rgb),.06) 56%,rgba(var(--plum-10-rgb),.58) 100%)}
+#lobby>*{position:absolute}
 
-.body{flex:1;overflow:auto;padding:14px 14px 20px;display:flex;flex-direction:column;gap:14px}
+/* chữ game dày, viền tối, nổi trên nền ảnh */
+.ev b,.ev small,.pill,.evBan b,.evBan em,.zCard .zn b,.zCard .zn small,.pHero .phTag,#ltabs button{
+  paint-order:stroke fill;-webkit-text-stroke:3px var(--plum-9);text-shadow:0 2px 0 var(--plum-9),0 3px 6px rgba(0,0,0,.6)}
 
-.banner{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 13px;border-radius:16px;
-  background:linear-gradient(135deg,rgba(var(--gold-4-rgb),.18),rgba(var(--plum-7-rgb),.26));
-  border:1px solid rgba(var(--gold-2-rgb),.32);box-shadow:inset 0 1px 0 rgba(var(--gold-0-rgb),.12);
-}
-.bLeft{display:flex;align-items:center;gap:10px;min-width:0}
-.bLeft b{display:block;font-size:14px;color:var(--gold-1)}
-.bLeft small{display:block;font-size:12px;color:var(--gray-2);opacity:.85;margin-top:2px}
-.smBtn{min-height:36px;padding:6px 14px;font-size:13px;flex:none}
+/* ---------- thanh trên .ltop (avatar viền vàng + ví 2 viên nang tràn mép) ---------- */
+.ltop{left:0;right:0;top:0;height:66px;display:flex;align-items:center;gap:10px;padding:9px 12px;z-index:5;
+  background:linear-gradient(180deg,rgba(var(--plum-9-rgb),.96),rgba(var(--plum-9-rgb),.76));
+  box-shadow:0 2px 0 rgba(var(--gold-2-rgb),.45),0 6px 16px rgba(0,0,0,.55)}
+.ltop .me{position:relative;width:48px;height:48px;flex:none;cursor:pointer}
+.ltop .me::before{content:'';position:absolute;inset:-4px;border-radius:50%;
+  background:conic-gradient(from 200deg,var(--gold-0),var(--gold-3),var(--gold-1),var(--gold-4),var(--gold-0));box-shadow:0 3px 8px rgba(0,0,0,.6)}
+.ltop .me .av{position:relative;width:48px;height:48px;border-radius:50%;background:url(../img/av-p1.webp) center/cover;
+  box-shadow:0 0 0 2px var(--plum-10)}
+.ltop .me .lv{position:absolute;right:-6px;bottom:-4px;min-width:21px;height:21px;padding:0 4px;border-radius:11px;text-align:center;
+  font:800 11px/21px var(--font);color:var(--gold-9);background:linear-gradient(180deg,var(--gold-0),var(--gold-3));
+  box-shadow:0 0 0 2px var(--plum-10),0 2px 4px rgba(0,0,0,.6)}
+.who{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;cursor:pointer}
+.who b{font:800 14px/1.1 var(--display);letter-spacing:.04em;color:var(--gold-0);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px #000}
+.who .xp{height:5px;border-radius:3px;background:rgba(0,0,0,.55);box-shadow:inset 0 0 0 1px rgba(var(--gold-3-rgb),.32);overflow:hidden;max-width:116px}
+.who .xp i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--gold-3),var(--gold-1));box-shadow:0 0 6px rgba(var(--gold-2-rgb),.7)}
+.who small{font:600 9.5px/1 var(--font);letter-spacing:.02em;color:var(--gold-2);opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-.secHead{display:flex;align-items:baseline;justify-content:space-between;margin-top:2px}
-.secHead h2{margin:0;font-size:12px;letter-spacing:1.2px;color:var(--gold-2)}
-.secHead span{font-size:11.5px;color:var(--gray-4)}
+/* ví 2 viên nang viền vàng đôi, biểu tượng lớn tràn mép trái */
+.ltop .purse{flex:none;display:flex;flex-direction:column;gap:5px;margin-left:auto}
+.ltop .purse span{position:relative;min-width:104px;height:25px;padding:0 11px 0 30px;display:flex;align-items:center;justify-content:flex-end;cursor:pointer;
+  border:1.5px solid transparent;border-radius:13px;
+  background:linear-gradient(180deg,rgba(var(--plum-9-rgb),.92),rgba(var(--plum-10-rgb),.96)) padding-box,
+             linear-gradient(160deg,var(--gold-1),var(--gold-5) 45%,var(--gold-2) 80%,var(--gold-6)) border-box;
+  box-shadow:0 3px 8px rgba(0,0,0,.5),inset 0 1px 0 rgba(var(--gold-0-rgb),.14)}
+.ltop .purse span:active{filter:brightness(1.15)}
+.ltop .purse .chipI,.ltop .purse .goldI{position:absolute;left:-7px;top:50%;width:30px;height:30px;margin-top:-15px;border-radius:50%;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.75)) drop-shadow(0 0 5px rgba(var(--gold-2-rgb),.45))}
+.ltop .purse b{font:800 14px/1 var(--display);letter-spacing:.03em;font-variant-numeric:tabular-nums;
+  background:linear-gradient(180deg,var(--gold-0) 10%,var(--gold-1) 45%,var(--gold-3) 90%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 1px 0 rgba(var(--gold-9-rgb),.9))}
+.ltop .purse span:last-child b{background:linear-gradient(180deg,var(--gold-0) 10%,var(--gold-2) 55%,var(--orange-3) 95%);-webkit-background-clip:text;background-clip:text}
 
-/* Thẻ nổi bật: LUMA POKER */
-.featCard{
-  position:relative;overflow:hidden;border-radius:18px;padding:16px;
-  background:radial-gradient(120% 90% at 90% 10%,rgba(var(--gold-3-rgb),.22),transparent 58%),
-             linear-gradient(155deg,rgba(var(--plum-8-rgb),.75),rgba(var(--gray-10-rgb),.96));
-  border:1px solid rgba(var(--gold-2-rgb),.42);
-  box-shadow:inset 0 1px 0 rgba(var(--gold-0-rgb),.15),0 10px 26px rgba(0,0,0,.45);
-}
-.fcTop{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.fcBrand{display:flex;align-items:center;gap:11px}
-.fcIcon{
-  width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:var(--gold-1);
-  background:linear-gradient(160deg,var(--red-6),var(--red-9));border:1px solid rgba(var(--gold-2-rgb),.5);
-  box-shadow:0 4px 12px rgba(0,0,0,.4);
-}
-.fcIcon svg{width:26px;height:26px}
-.fcBrand h3{margin:0;font-size:18px;color:var(--gray-0);letter-spacing:.4px}
-.fcBrand small{display:block;font-size:12px;color:var(--gold-1);opacity:.9;margin-top:2px}
-.badge{
-  font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;letter-spacing:.3px;
-  background:rgba(var(--green-4-rgb),.18);color:var(--green-1);border:1px solid rgba(var(--green-3-rgb),.45);
-}
-.badge.soon{background:rgba(var(--gray-5-rgb),.18);color:var(--gray-2);border-color:rgba(var(--gray-4-rgb),.3)}
-.fcDesc{margin:11px 0 14px;font-size:13px;line-height:1.5;color:var(--gray-2)}
-.fcFoot{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.fcCur{font-size:12px;color:var(--gray-3);display:flex;align-items:center;gap:6px}
-.fcGo{min-width:132px}
+.chipI{display:inline-block;width:20px;height:20px;background:var(--chipimg) center/contain no-repeat;flex:none}
+.goldI{display:inline-block;width:20px;height:20px;background:var(--goldimg) center/contain no-repeat;flex:none}
 
-/* Lưới game con kiếm Vàng */
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.gCard{
-  text-align:left;padding:12px 10px;border-radius:16px;min-height:126px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;
-  background:linear-gradient(170deg,rgba(var(--gray-8-rgb),.8),rgba(var(--gray-10-rgb),.95)) padding-box,
-             linear-gradient(160deg,rgba(var(--gold-2-rgb),.28),rgba(var(--gray-6-rgb),.25)) border-box;
-}
-.gCard .gIco{
-  width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:var(--gold-1);
-  background:rgba(var(--plum-6-rgb),.25);border:1px solid rgba(var(--gold-2-rgb),.24);
-}
-.gCard[data-ac="green"] .gIco{background:rgba(var(--green-5-rgb),.24);color:var(--green-1)}
-.gCard[data-ac="red"] .gIco{background:rgba(var(--red-5-rgb),.24);color:var(--red-2)}
-.gCard[data-ac="plum"] .gIco{background:rgba(var(--plum-5-rgb),.28);color:var(--plum-2)}
-.gCard .gIco svg{width:19px;height:19px}
-.gCard b{display:block;font-size:13.5px;color:var(--gray-0);line-height:1.2}
-.gCard small{display:block;font-size:11px;color:var(--gray-4);margin-top:3px}
+#stage .ltop .ico{width:38px;height:38px;min-height:0;padding:0;border-radius:12px;flex:none;
+  background:var(--ic) center/74% no-repeat,linear-gradient(180deg,var(--plum-6),var(--plum-8))!important}
 
-/* Khối ví chung */
-.vaultCard{
-  padding:14px;border-radius:16px;background:rgba(var(--gray-9-rgb),.85);
-  border:1px solid rgba(var(--gold-3-rgb),.22);display:flex;flex-direction:column;gap:10px;
-}
-.vcHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.vcHead b{font-size:14px;color:var(--gold-1)}
-.miniBtn{min-height:30px;padding:4px 10px;font-size:12px;display:inline-flex;align-items:center;gap:5px;border-radius:10px}
-.miniBtn svg{width:14px;height:14px}
-.vcNote{margin:0;font-size:12.5px;line-height:1.45;color:var(--gray-3)}
+/* ---------- hàng 3 sự kiện nổi trên trời ---------- */
+.levents{left:0;right:0;top:64px;height:96px;padding:0 10px;display:flex;align-items:center;justify-content:space-evenly;z-index:4}
+#stage .ev{width:106px;min-height:0;padding:0;background:none!important;box-shadow:none!important;display:flex;flex-direction:column;align-items:center;gap:0}
+.ev .evI{width:68px;height:60px;background-position:center;background-size:contain;background-repeat:no-repeat;filter:drop-shadow(0 4px 5px rgba(0,0,0,.6));transition:transform .12s}
+.ev:active .evI{transform:scale(.92)}
+.ev b{font:900 13.5px/1.05 var(--display);color:#fff;margin-top:-5px;letter-spacing:.02em}
+.ev small{font:800 11px/1.15 var(--display);color:var(--gold-1);-webkit-text-stroke:2.5px var(--plum-9)}
+.ev.ready b{color:var(--green-1)}
 
-/* Thanh đáy */
-.tabs{
-  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px 12px calc(10px + env(safe-area-inset-bottom));flex:none;
-  background:rgba(var(--gray-10-rgb),.95);border-top:1px solid rgba(var(--gold-3-rgb),.18);
-}
-.tabs button{min-height:40px;padding:6px 8px;font-size:13px;font-weight:700}
+/* ---------- vùng nội dung giữa ---------- */
+.lpage{left:0;right:0;top:158px;bottom:78px;padding:2px 16px 26px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;z-index:3;cursor:grab}
 
-/* Modal nội dung */
-.mHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
-.mHead h2{margin:0;display:flex;align-items:center;gap:8px;font-size:17px}
-.xBtn{min-height:34px;width:34px;padding:0;border-radius:10px;display:grid;place-items:center}
-.xBtn svg{width:18px;height:18px}
-.balRow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
-.balBox{
-  padding:10px 12px;border-radius:14px;background:rgba(var(--gold-3-rgb),.08);border:1px solid rgba(var(--gold-3-rgb),.24);
-}
-.balBox small{display:block;font-size:11.5px;color:var(--gray-4);margin-bottom:4px}
-.balBox b{display:flex;align-items:center;gap:6px;font-size:17px;color:var(--gray-0)}
-.mSub{margin:0 0 12px;font-size:12.5px;line-height:1.5;color:var(--gray-3)}
-.mSec{margin:0 0 8px;font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:var(--gold-2)}
-.exList{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.exBtn{
-  padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;
-}
-.exBtn span{display:inline-flex;align-items:center;gap:4px;color:var(--gold-1);font-weight:800}
-.exBtn em{font-style:normal;font-size:11px;color:var(--gray-4)}
-.exBtn b{display:inline-flex;align-items:center;gap:4px;color:var(--gray-0);font-size:12.5px}
-.exBtn.poor{opacity:.52}
-.capBox{
-  margin-top:12px;padding:10px 12px;border-radius:12px;font-size:12px;line-height:1.5;color:var(--gray-2);
-  background:rgba(var(--plum-7-rgb),.22);border:1px solid rgba(var(--plum-4-rgb),.28);
-}
-.gmDesc{margin:0 0 12px;font-size:13.5px;line-height:1.55;color:var(--gray-1)}
-.gmMeta{
-  margin-bottom:14px;padding:10px 12px;border-radius:12px;font-size:12.5px;color:var(--gold-1);
-  background:rgba(var(--gold-3-rgb),.09);border:1px solid rgba(var(--gold-3-rgb),.25);
-}
+/* băng quà cô tiếp viên nu-banner.webp */
+.evBan.art{flex:none;position:relative;height:86px;margin:-4px -6px 0;padding:0 22px 14px 118px;display:flex;align-items:flex-end;gap:6px;cursor:pointer;
+  background:var(--banimg) center/100% 100% no-repeat;filter:drop-shadow(0 6px 12px rgba(0,0,0,.55));transition:transform .1s}
+.evBan.art:active{transform:scale(.98)}
+.evBan.art b{font:900 15px/1 var(--display);color:#fff;font-style:italic;margin-bottom:10px;white-space:nowrap}
+.evBan.art em{margin-left:auto;font:900 13.5px/1 var(--display);font-style:normal;color:var(--gold-1);margin-bottom:10px;white-space:nowrap}
+.evBan.art .ebGo{width:30px;height:30px;margin-bottom:4px;border-radius:50%;display:grid;place-items:center;font:900 20px/1 sans-serif;color:var(--gold-8);
+  background:linear-gradient(180deg,var(--gold-0),var(--gold-2));box-shadow:0 2px 0 var(--orange-6)}
+
+/* tiêu đề khu kiểu băng xéo .pill */
+.sec{flex:none;display:flex;align-items:center;gap:8px;margin-top:2px}
+.pill{position:relative;height:38px;padding:0 20px 0 46px;display:flex;align-items:center;border-radius:20px 8px 20px 8px;transform:skewX(-10deg);
+  font:900 20px/1 var(--display);font-style:italic;color:#fff;letter-spacing:.02em;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(0,0,0,.25),0 0 0 2px #fff6,0 4px 10px rgba(0,0,0,.5)}
+.pill.p1{background:linear-gradient(180deg,var(--blue-3),var(--blue-5) 55%,var(--blue-6))}
+.pill.p2{background:linear-gradient(180deg,var(--pink-3),var(--pink-5) 55%,var(--pink-7))}
+.pill .pi.img{position:absolute;left:-10px;top:-7px;width:50px;height:50px;transform:skewX(10deg);
+  background:var(--ic) center/86% no-repeat;filter:drop-shadow(0 3px 3px rgba(0,0,0,.55))}
+.secTag{margin-left:auto;padding:5px 10px;border-radius:10px;font:700 11px/1 var(--font);color:var(--gold-1);
+  background:rgba(var(--plum-10-rgb),.72);box-shadow:inset 0 0 0 1px rgba(var(--gold-2-rgb),.45)}
+.secN{margin-left:auto;font:700 11px/1.2 var(--font);color:var(--gray-0);text-shadow:0 1px 3px #000}
+
+/* ---------- thẻ nổi bật LUMA POKER (tranh phòng VIP + logo + nút xanh 3D) ---------- */
+.pHero{position:relative;width:100%;height:178px;border-radius:20px;overflow:hidden;cursor:pointer;
+  background:linear-gradient(120deg,var(--plum-7),var(--plum-9) 55%,var(--plum-10));
+  box-shadow:inset 0 0 0 2px var(--gold-2),0 0 0 2px var(--plum-9),0 10px 22px rgba(0,0,0,.62)}
+.pHero .phArt{position:absolute;inset:0;background:var(--nulounge) 20% 18%/cover no-repeat;transform:scaleX(-1);
+  -webkit-mask-image:linear-gradient(270deg,rgba(0,0,0,.18) 0%,#000 48%);mask-image:linear-gradient(270deg,rgba(0,0,0,.18) 0%,#000 48%)}
+.pHero .phShade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(var(--plum-10-rgb),.92) 0%,rgba(var(--plum-10-rgb),.62) 44%,rgba(var(--plum-10-rgb),.05) 80%),
+  linear-gradient(180deg,transparent 58%,rgba(var(--plum-10-rgb),.82) 100%)}
+.pHero::after{content:'';position:absolute;top:0;bottom:0;width:36%;left:-60%;transform:skewX(-18deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);animation:kitSheen 5.8s ease-in-out infinite;pointer-events:none}
+.pHero .phTag{position:absolute;right:12px;top:11px;padding:4px 10px;border-radius:999px;font:900 11px/1 var(--display);letter-spacing:.05em;
+  color:var(--green-0);background:linear-gradient(180deg,var(--green-4),var(--green-6));box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 6px rgba(0,0,0,.5);-webkit-text-stroke:0}
+.pHero .phLogo{position:absolute;left:12px;top:10px;width:176px;height:auto;filter:drop-shadow(0 4px 10px rgba(0,0,0,.85))}
+.pHero .phSub{position:absolute;left:14px;top:92px;right:180px;margin:0;font:700 11.5px/1.35 var(--font);color:var(--gray-0);text-shadow:0 1px 4px #000}
+.pHero .phFoot{position:absolute;left:14px;right:14px;bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pHero .phChip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px 5px 7px;border-radius:999px;
+  background:rgba(var(--plum-10-rgb),.78);box-shadow:inset 0 0 0 1px rgba(var(--gold-2-rgb),.5);font:800 13px/1 var(--display);color:var(--gold-1)}
+.pHero .phChip .chipI{width:19px;height:19px}
+#stage .pHero .phGo{min-height:42px;padding:0 22px;border-radius:14px;font:900 16px/1 var(--display);letter-spacing:.04em}
+
+/* ---------- hàng thẻ khu kiếm Vàng (lướt ngang, tranh lớn, viền vàng đôi) ---------- */
+#zones{flex:none;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:4px 16px 10px;scroll-padding-left:16px}
+#stage .zCard{flex:none;width:136px;height:196px;padding:0;scroll-snap-align:start;position:relative;overflow:hidden;border-radius:18px;text-align:center;display:block;
+  background:linear-gradient(180deg,var(--plum-8),var(--plum-10))!important;
+  box-shadow:inset 0 0 0 2px var(--gold-2),0 0 0 2px var(--plum-9),0 8px 16px rgba(0,0,0,.6)!important}
+.zCard .zArt{position:absolute;inset:0;background:var(--art) center top/cover no-repeat}
+.zCard .zArt::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(var(--plum-10-rgb),.12) 0%,transparent 35%,rgba(var(--plum-10-rgb),.72) 68%,rgba(var(--plum-10-rgb),.96) 92%)}
+.zCard::after{content:'';position:absolute;top:0;bottom:0;width:42%;left:-60%;transform:skewX(-18deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);animation:kitSheen 6.5s ease-in-out infinite;pointer-events:none}
+.zCard:nth-child(2)::after{animation-delay:2s}.zCard:nth-child(3)::after{animation-delay:4s}
+.zCard .zReward{position:absolute;right:7px;top:7px;z-index:2;display:inline-flex;align-items:center;gap:3px;padding:3px 7px 3px 5px;border-radius:999px;
+  background:rgba(var(--plum-10-rgb),.8);box-shadow:inset 0 0 0 1px rgba(var(--gold-2-rgb),.65);font:800 10px/1 var(--font);color:var(--gold-1)}
+.zCard .zReward .goldI{width:13px;height:13px}
+.zCard .zn{position:absolute;left:6px;right:6px;bottom:44px;z-index:2;display:flex;flex-direction:column;align-items:center;gap:2px}
+.zCard .zn b{font:900 16.5px/1.05 var(--display);font-style:italic;color:#fff}
+.zCard .zn small{font:700 10.5px/1.2 var(--font);color:var(--gold-1);-webkit-text-stroke:2px var(--plum-9)}
+.zCard .zBtn{position:absolute;left:12px;right:12px;bottom:10px;z-index:2;height:28px;border-radius:10px;display:grid;place-items:center;
+  font:800 12px/1 var(--display);color:var(--gold-0);background:linear-gradient(180deg,rgba(var(--plum-6-rgb),.92),rgba(var(--plum-8-rgb),.96));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(var(--gold-2-rgb),.55),0 2px 6px rgba(0,0,0,.5)}
+
+/* hộp giới thiệu dưới cùng */
+.tipbox{flex:none;padding:10px 13px;border-radius:14px;background:rgba(var(--plum-10-rgb),.76);
+  box-shadow:inset 0 0 0 1px rgba(var(--gold-3-rgb),.35),0 4px 12px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+.tipbox b{display:block;font:800 12px/1.2 var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--gold-2);margin-bottom:3px}
+.tipbox span{display:block;font:500 12px/1.4 var(--font);color:var(--gray-1)}
+
+/* ---------- thanh 5 nút đáy chuẩn LUMA POKER ---------- */
+#ltabs{left:0;right:0;bottom:0;height:78px;display:flex;align-items:stretch;z-index:6;
+  background:linear-gradient(180deg,var(--red-8),var(--red-9));
+  box-shadow:0 -3px 0 rgba(var(--gold-2-rgb),.6),0 -8px 20px rgba(0,0,0,.65)}
+#stage #ltabs button{flex:1;min-height:0;padding:4px 2px 6px;border-radius:0;background:none;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;
+  font:900 11px/1 var(--display);color:#fff}
+#stage #ltabs button.on{background:radial-gradient(ellipse at 50% 100%,rgba(var(--orange-3-rgb),.55),transparent 72%);box-shadow:inset 0 -4px 0 var(--gold-2)}
+#stage #ltabs button.mid{margin-top:-14px;border-radius:18px 18px 0 0!important;
+  background:linear-gradient(180deg,var(--red-4),var(--red-6))!important;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.42),0 -2px 0 var(--gold-2)!important;color:#fff!important}
+#ltabs .ti{width:46px;height:46px;margin-top:-10px;background:center/contain no-repeat;filter:drop-shadow(0 3px 3px rgba(0,0,0,.65));transition:transform .1s}
+#ltabs button.mid .ti{width:56px;height:56px;margin-top:-20px}
+#ltabs button:active .ti{transform:scale(.9)}
+
+/* ---------- lớp phủ & hộp thoại chuẩn LUMA POKER ---------- */
+.ovl{position:absolute;inset:0;z-index:40;display:grid;place-items:center;padding:18px;background:rgba(var(--gray-10-rgb),.72);backdrop-filter:blur(4px)}
+#stage .panel,#stage .cbox{position:relative;width:100%;max-width:396px;max-height:84%;overflow-y:auto;padding:22px 18px 18px;border:1.5px solid transparent;border-radius:20px;
+  background:var(--veil) padding-box,var(--bgimg) center 30%/cover padding-box,var(--dlgBg) padding-box,var(--dlgEdge) border-box;
+  box-shadow:0 0 0 1px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.1),0 24px 60px rgba(0,0,0,.78);color:var(--gray-1);text-align:center}
+#stage .panel::before,#stage .cbox::after{content:'';position:absolute;inset:5px;border-radius:15px;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(var(--gold-3-rgb),.24)}
+#stage .panel h2,#stage .cbox h2{margin:2px 0 14px;font:700 17px/1.25 var(--font);letter-spacing:.18em;text-transform:uppercase;color:var(--gold-1);text-shadow:0 2px 6px rgba(0,0,0,.5)}
+#stage .panel h2::after,#stage .cbox h2::after{content:'';display:block;width:84px;height:1px;margin:10px auto 0;background:linear-gradient(90deg,transparent,var(--gold-3),transparent)}
+#stage .px,#stage .cbox .ox{position:absolute;right:12px;top:12px;width:34px;height:34px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--gold-1);z-index:3;
+  background:rgba(var(--plum-10-rgb),.8)!important;box-shadow:inset 0 0 0 1px rgba(var(--gold-3-rgb),.65)!important}
+
+/* bảng điểm danh có cô tiếp viên nhô ra bên trái */
+#stage .cbox{overflow:visible;padding:20px 16px 16px 128px;text-align:left;max-width:406px}
+#stage .cbox::before{content:'';position:absolute;left:-24px;bottom:0;width:168px;height:256px;z-index:2;pointer-events:none;
+  background:var(--nuhost) center bottom/contain no-repeat;filter:drop-shadow(0 8px 14px rgba(0,0,0,.65))}
+#stage .cbox h2{text-align:left;font-size:16px}
+#stage .cbox h2::after{margin:8px 0 0}
+#stage .cbox p{margin:0 0 10px;font-size:12px;line-height:1.4;color:var(--gray-2)}
+#ciList{display:flex;flex-direction:column;gap:5px}
+.ci{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;border-radius:10px;font:700 12.5px/1 var(--font);
+  background:rgba(var(--plum-10-rgb),.55);box-shadow:inset 0 0 0 1px rgba(var(--gold-3-rgb),.18)}
+.ci .cd{color:var(--gray-2)}.ci .cg{display:flex;align-items:center;gap:5px;color:var(--gold-1);font:800 14px/1 var(--display)}
+.ci .cg .goldI{width:17px;height:17px}
+.ci.done{opacity:.48}.ci.now{background:linear-gradient(90deg,rgba(var(--gold-5-rgb),.55),rgba(var(--gold-7-rgb),.38));box-shadow:inset 0 0 0 1px var(--gold-2),0 0 14px rgba(var(--gold-3-rgb),.38)}
+#stage #ciGo{width:100%;margin-top:12px;min-height:44px;font:800 14px/1 var(--font);letter-spacing:.1em;text-transform:uppercase}
+
+/* bảng Kho Vàng */
+.goldP{text-align:left!important}
+.balRow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.balBox{padding:10px 12px;border-radius:12px;background:rgba(var(--plum-10-rgb),.65);box-shadow:inset 0 0 0 1px rgba(var(--gold-3-rgb),.35)}
+.balBox small{display:block;font-size:11px;color:var(--gray-3);margin-bottom:4px}
+.balBox b{display:flex;align-items:center;gap:6px;font:900 20px/1 var(--display);color:var(--gold-0)}
+.balBox .goldI,.balBox .chipI{width:22px;height:22px}
+.gsub{margin:0 0 12px;font-size:12.5px;line-height:1.45;color:var(--gray-2);text-align:center}
+.goldP h3{margin:10px 0 8px;font:700 11.5px/1 var(--font);letter-spacing:.16em;text-transform:uppercase;color:var(--gold-2)}
+.gxs{display:grid;gap:8px}
+#stage .gx{display:flex;align-items:center;justify-content:space-between;min-height:46px;padding:0 14px;border-radius:12px;font:800 16px/1 var(--display);
+  background:linear-gradient(180deg,rgba(var(--gold-6-rgb),.4),rgba(var(--plum-10-rgb),.7))!important;box-shadow:inset 0 0 0 1px rgba(var(--gold-3-rgb),.6)!important;color:var(--gray-0)}
+.gx span,.gx b{display:flex;align-items:center;gap:6px}
+.gx em{font-style:normal;opacity:.65}
+.gx.poor{opacity:.46}
+.capBox{margin-top:12px;padding:10px 12px;border-radius:12px;font-size:12px;line-height:1.45;color:var(--gold-0);text-align:left;
+  background:rgba(var(--plum-10-rgb),.62);box-shadow:inset 0 0 0 1px rgba(var(--gold-3-rgb),.3)}
+
+/* bảng chi tiết khu sắp mở */
+.gpHero{width:100%;height:150px;margin:0 0 12px;border-radius:14px;background:var(--hero) center/cover no-repeat;
+  box-shadow:inset 0 0 0 1.5px rgba(var(--gold-2-rgb),.55),0 8px 18px rgba(0,0,0,.55)}
+.gpSub{margin:-6px 0 8px;font:700 12px/1.3 var(--font);color:var(--gold-2);letter-spacing:.04em}
+.gpDesc{margin:0 0 12px;font-size:13px;line-height:1.5;color:var(--gray-1)}
+#stage .panel .btns button{min-height:44px;font:700 13px/1 var(--font);letter-spacing:.12em;text-transform:uppercase}
+#stage .panel .btns button:not(.gold){color:var(--gold-1);background:rgba(var(--plum-10-rgb),.6)!important;box-shadow:inset 0 0 0 1px rgba(var(--gold-3-rgb),.5)!important}

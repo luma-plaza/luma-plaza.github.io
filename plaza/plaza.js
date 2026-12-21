@@ -1,9 +1,39 @@
-/* LUMA PLAZA — trình điều khiển sảnh siêu game + tài khoản Google + đồng bộ ví VAULT */
+/* LUMA PLAZA — sảnh siêu game (thu phóng 450×900 như LUMA POKER + tài khoản Google + đồng bộ ví VAULT) */
 (function () {
   'use strict';
   const C = window.PLAZA_CORE;
   const $ = id => document.getElementById(id);
   const K_STATE = 'lpPlazaState', K_ACCT = 'lpPlazaAcct';
+
+  // Thu phóng khung 450×900 vừa màn hình (y hệt LUMA POKER)
+  function fit() {
+    const k = Math.min(innerWidth / 450, innerHeight / 900);
+    document.documentElement.style.setProperty('--k', k.toFixed(4));
+  }
+  addEventListener('resize', fit);
+  fit();
+
+  // Kéo chuột như vuốt điện thoại (cảm giác app như LUMA POKER)
+  function dragScroll(el, axis) {
+    if (!el) return;
+    let down = false, moved = false, start = 0, pos = 0;
+    el.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      down = true; moved = false;
+      start = axis === 'x' ? e.clientX : e.clientY;
+      pos = axis === 'x' ? el.scrollLeft : el.scrollTop;
+    });
+    addEventListener('pointermove', e => {
+      if (!down) return;
+      const d = (axis === 'x' ? e.clientX : e.clientY) - start;
+      if (Math.abs(d) > 6) moved = true;
+      if (moved) {
+        if (axis === 'x') el.scrollLeft = pos - d;
+        else el.scrollTop = pos - d;
+      }
+    });
+    addEventListener('pointerup', () => { down = false; });
+  }
 
   const isLocal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || location.protocol === 'file:';
   function apiBase() {
@@ -122,55 +152,73 @@
     google.accounts.id.renderButton(box, { theme: 'filled_black', size: 'large', shape: 'pill', text: 'signin_with', locale: 'vi', width: 260 });
   }
 
-  // ---------- giao diện ----------
-  const ICON = { poker: 'ic-spade', farm: 'ic-farm', arena: 'ic-arena', adventure: 'ic-adv' };
+  // ---------- dựng giao diện ----------
+  const ART = {
+    farm: '../img/zone-farm.webp',
+    arena: '../img/zone-arena.webp',
+    adventure: '../img/zone-adventure.webp'
+  };
 
   function paintGames() {
     const poker = C.gameById('poker');
-    $('featured').innerHTML = `<article class="featCard">
-      <div class="fcTop">
-        <div class="fcBrand">
-          <div class="fcIcon"><svg><use href="#${ICON.poker}"/></svg></div>
-          <div><h3>${esc(poker.name)}</h3><small>${esc(poker.sub)}</small></div>
-        </div>
-        <span class="badge">${esc(poker.badge)}</span>
+    $('featured').innerHTML = `<div class="pHero" id="pokerCard">
+      <div class="phArt"></div><div class="phShade"></div>
+      <span class="phTag">ĐANG MỞ</span>
+      <img src="img/logo.webp" alt="LUMA POKER" class="phLogo">
+      <p class="phSub">Texas Hold'em &amp; Sit &amp; Go · 9 ghế · chơi cùng bạn bè và AI</p>
+      <div class="phFoot">
+        <span class="phChip"><i class="chipI"></i>${C.fmt(st.chips)} chip</span>
+        <button class="go phGo" id="btnPlayPoker">VÀO BÀN</button>
       </div>
-      <p class="fcDesc">${esc(poker.desc)}</p>
-      <div class="fcFoot">
-        <span class="fcCur"><i class="chipI"></i>Đang có <b>${C.fmt(st.chips)}</b> chip</span>
-        <button class="gold fcGo" id="btnPlayPoker">Vào bàn ngay</button>
-      </div>
-    </article>`;
-    $('btnPlayPoker').onclick = () => {
+    </div>`;
+    const goPoker = () => {
       const url = C.resolveUrl(poker, isLocal);
       if (url) location.href = url;
     };
+    $('btnPlayPoker').onclick = e => { e.stopPropagation(); goPoker(); };
+    $('pokerCard').onclick = goPoker;
 
     const others = C.GAMES.filter(g => g.id !== 'poker');
-    $('gameGrid').innerHTML = others.map(g => `<button class="gCard" data-gid="${g.id}" data-ac="${g.accent}">
-      <div class="gIco"><svg><use href="#${ICON[g.id] || 'ic-adv'}"/></svg></div>
-      <div><b>${esc(g.name)}</b><small>${esc(g.badge)}</small></div>
+    $('zones').innerHTML = others.map(g => `<button class="zCard" data-gid="${g.id}">
+      <div class="zArt" style="--art:url(${ART[g.id]})"></div>
+      <span class="zReward"><i class="goldI"></i>Kiếm Vàng</span>
+      <div class="zn"><b>${esc(g.name)}</b><small>${esc(g.sub.split('·')[0].trim())}</small></div>
+      <span class="zBtn">${esc(g.badge)}</span>
     </button>`).join('');
-    $('gameGrid').querySelectorAll('[data-gid]').forEach(b => {
+    $('zones').querySelectorAll('[data-gid]').forEach(b => {
       b.onclick = () => openGameInfo(b.dataset.gid);
     });
   }
 
   function paintCheckin() {
     const done = st.checkin && st.checkin.day === today();
-    const nextIdx = st.checkin && st.checkin.streak ? (st.checkin.streak % C.CHECKIN_GOLD.length) : 0;
+    const curStreak = (st.checkin && st.checkin.streak) || 0;
+    const nextIdx = curStreak ? (curStreak % C.CHECKIN_GOLD.length) : 0;
     const nextGold = C.CHECKIN_GOLD[nextIdx];
-    $('ckTitle').textContent = done ? `Đã điểm danh ngày ${st.checkin.streak}` : 'Quà Vàng hằng ngày';
-    $('ckSub').textContent = done ? `Quay lại ngày mai để nhận +${nextGold} vàng` : `Hôm nay: +${nextGold} vàng dùng chung cả Plaza`;
-    $('btnCheckin').disabled = !!done;
-    $('btnCheckin').textContent = done ? 'Đã nhận' : `+${nextGold} Vàng`;
+    $('evCheckT').textContent = done ? `Ngày ${curStreak}/7` : `+${nextGold} Vàng`;
+    $('evCheck').classList.toggle('ready', !done);
+    $('ckTitle').textContent = done ? `Đã điểm danh ngày ${curStreak}` : 'Quà Vàng Plaza';
+    $('ckSub').textContent = done ? `Ngày mai +${nextGold}` : `+${nextGold} Vàng`;
+
+    // danh sách 7 ngày trong modal Điểm danh
+    const activeDay = done ? ((curStreak - 1) % 7) : nextIdx;
+    $('ciList').innerHTML = C.CHECKIN_GOLD.map((g, i) => {
+      const isDone = done ? i <= activeDay : i < activeDay;
+      const isNow = !done && i === activeDay;
+      return `<div class="ci${isDone ? ' done' : ''}${isNow ? ' now' : ''}">
+        <span class="cd">Ngày ${i + 1}</span>
+        <span class="cg"><i class="goldI"></i>+${g} Vàng</span>
+      </div>`;
+    }).join('');
+    $('ciGo').disabled = !!done;
+    $('ciGo').textContent = done ? 'Hôm nay đã nhận' : `Nhận +${nextGold} Vàng`;
   }
 
   function paintVaultModal() {
     $('mGold').textContent = C.fmt(st.gold);
     $('mChips').textContent = C.fmt(st.chips);
-    $('exList').innerHTML = C.EXCHANGE.map(x => `<button class="exBtn${st.gold >= x.gold ? '' : ' poor'}" data-ex="${x.id}">
-      <span><i class="goldI"></i>${x.gold}</span><em>→</em><b><i class="chipI"></i>${C.fmt(x.chips)}</b>
+    $('exList').innerHTML = C.EXCHANGE.map(x => `<button class="gx${st.gold >= x.gold ? '' : ' poor'}" data-ex="${x.id}">
+      <span><i class="goldI"></i>${x.gold} vàng</span><em>→</em><b><i class="chipI"></i>${C.fmt(x.chips)} chip</b>
     </button>`).join('');
     $('exList').querySelectorAll('[data-ex]').forEach(b => {
       b.onclick = () => exchange(b.dataset.ex, b);
@@ -188,11 +236,12 @@
     $('vGold').textContent = C.fmt(st.gold);
     $('vChips').textContent = C.fmt(st.chips);
     const on = loggedIn();
-    $('acctBadge').textContent = on ? (acct.email || acct.name || 'Đã đăng nhập Google') : 'Chưa đăng nhập Google';
+    $('lName').textContent = on ? (acct.name || 'LUMA PLAZA') : 'LUMA PLAZA';
+    $('acctBadge').textContent = on ? (acct.email || 'Đã đồng bộ VAULT') : 'Chạm để đăng nhập';
     $('syncTag').textContent = on ? 'Ví máy chủ · VAULT' : 'Ví máy · khách';
     $('vaultInfo').textContent = on
       ? `Đã nối tài khoản ${acct.email || 'Google'}. Số dư Vàng và Chip dùng chung trực tiếp với LUMA POKER.`
-      : 'Đăng nhập Google để đồng bộ Vàng và Chip trên máy chủ giữa LUMA Plaza và LUMA POKER.';
+      : 'Đăng nhập Google để đồng bộ ví Vàng và Chip trên máy chủ giữa LUMA Plaza và LUMA POKER.';
     $('acctOut').hidden = on;
     $('acctOn').hidden = !on;
     if (on) {
@@ -203,7 +252,20 @@
     }
     paintCheckin();
     paintGames();
-    if ($('vaultModal').classList.contains('on')) paintVaultModal();
+    if (!$('vaultOvl').hidden) paintVaultModal();
+  }
+
+  async function doCheckin() {
+    const g = C.checkin(st, today());
+    if (!g) { toast('Hôm nay bạn đã nhận quà rồi.'); return; }
+    saveSt(); paint();
+    if (loggedIn()) {
+      try {
+        const r = await api('POST', '/wallet', { op: 'sync', dChips: 0, dGold: g.gold });
+        if (r.ok) { C.applyVault(st, r.data); saveSt(); paint(); }
+      } catch (e) {}
+    }
+    toast(`Điểm danh ngày ${g.day}: +${g.gold} vàng!`);
   }
 
   async function exchange(id, btn) {
@@ -225,60 +287,65 @@
     toast(`Đã đổi ${pack.gold} vàng → +${C.fmt(pack.chips)} chip`);
   }
 
-  function openModal(id) {
-    document.querySelectorAll('.modal').forEach(m => m.classList.remove('on'));
-    $(id).classList.add('on');
-    if (id === 'vaultModal') paintVaultModal();
-    if (id === 'acctModal' && !loggedIn()) renderGisBtn();
+  function closeAll() {
+    ['checkinOvl', 'vaultOvl', 'acctOvl', 'gameOvl'].forEach(id => { $(id).hidden = true; });
+    document.querySelectorAll('#ltabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'hub'));
   }
-  function closeModal(id) { $(id).classList.remove('on'); }
+  function openOvl(id, tabName) {
+    closeAll();
+    $(id).hidden = false;
+    if (tabName) document.querySelectorAll('#ltabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tabName));
+    if (id === 'vaultOvl') paintVaultModal();
+    if (id === 'checkinOvl') paintCheckin();
+    if (id === 'acctOvl' && !loggedIn()) renderGisBtn();
+  }
   function openGameInfo(gid) {
     const g = C.gameById(gid); if (!g) return;
+    $('gmHero').style.setProperty('--hero', `url(${ART[g.id] || '../img/bg-lobby.webp'})`);
     $('gmTitle').textContent = g.name;
     $('gmSub').textContent = g.sub;
     $('gmDesc').textContent = g.desc;
-    $('gmMeta').innerHTML = g.earnGold
-      ? 'Trạng thái: <b>Sắp mở</b> · Phần thưởng: <b>Vàng chung toàn Plaza</b> (mang sang đổi Chip Poker hoặc mua trang trí).'
-      : 'Trạng thái: <b>Đang mở</b>';
-    openModal('gameModal');
+    $('gmMeta').innerHTML = 'Trạng thái: <b>Sắp mở</b> · Phần thưởng: <b>Vàng chung toàn Plaza</b> (mang sang đổi Chip Poker hoặc mua trang trí).';
+    openOvl('gameOvl', 'hub');
+  }
+  function openEvents() {
+    $('gmHero').style.setProperty('--hero', 'url(../img/bg-lobby.webp)');
+    $('gmTitle').textContent = 'Lộ trình LUMA Plaza';
+    $('gmSub').textContent = 'Một tài khoản · Một ví Vàng chung';
+    $('gmDesc').textContent = 'LUMA POKER là thế giới đầu tiên đã mở cửa. Ba khu kiếm Vàng tiếp theo (Nông trại, Đấu trường, Phiêu lưu) đang được dựng để bạn cày Vàng tự do rồi mang về đổi Chip hoặc mua trang trí.';
+    $('gmMeta').innerHTML = 'Hạn mức đồng bộ offline máy chủ hiện tại: <b>100M chip/ngày</b> &amp; <b>1.000 vàng/ngày</b>.';
+    openOvl('gameOvl', 'events');
   }
 
   // ---------- sự kiện ----------
-  $('btnCheckin').onclick = async () => {
-    const g = C.checkin(st, today());
-    if (!g) { toast('Hôm nay bạn đã nhận quà rồi.'); return; }
-    saveSt(); paint();
-    if (loggedIn()) {
-      try {
-        const r = await api('POST', '/wallet', { op: 'sync', dChips: 0, dGold: g.gold });
-        if (r.ok) { C.applyVault(st, r.data); saveSt(); paint(); }
-      } catch (e) {}
-    }
-    toast(`Điểm danh ngày ${g.day}: +${g.gold} vàng!`);
-  };
-  $('btnGold').onclick = $('btnOpenVault').onclick = () => openModal('vaultModal');
-  $('btnChip').onclick = () => openModal('vaultModal');
-  $('btnAcct').onclick = $('btnOpenAcct').onclick = () => openModal('acctModal');
-  $('btnSyncNow').onclick = () => loggedIn() ? syncWallet(true) : openModal('acctModal');
+  $('evBan').onclick = $('evCheck').onclick = () => openOvl('checkinOvl', 'checkin');
+  $('ciGo').onclick = doCheckin;
+  $('btnGold').onclick = $('btnChip').onclick = $('evVault').onclick = () => openOvl('vaultOvl', 'vault');
+  $('btnAcct').onclick = $('lMe').onclick = $('lWho').onclick = () => openOvl('acctOvl', 'acct');
+  $('btnSyncNow').onclick = () => loggedIn() ? syncWallet(true) : openOvl('acctOvl', 'acct');
+  $('evEvent').onclick = openEvents;
   $('acctSync').onclick = () => syncWallet(true);
   $('acctLogout').onclick = () => {
     try { window.google && google.accounts && google.accounts.id.disableAutoSelect(); } catch (e) {}
     acct = null; saveAcct(); paint();
     toast('Đã đăng xuất khỏi LUMA Plaza.');
   };
-  document.querySelectorAll('[data-close]').forEach(b => { b.onclick = () => closeModal(b.dataset.close); });
-  document.querySelectorAll('.modal').forEach(m => { m.onclick = e => { if (e.target === m) m.classList.remove('on'); }; });
-  document.querySelectorAll('.tabs button').forEach(b => {
+  document.querySelectorAll('[data-close]').forEach(b => { b.onclick = closeAll; });
+  document.querySelectorAll('.ovl').forEach(o => { o.onclick = e => { if (e.target === o) closeAll(); }; });
+  document.querySelectorAll('#ltabs button').forEach(b => {
     b.onclick = () => {
-      document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
       const t = b.dataset.tab;
-      if (t === 'vault') openModal('vaultModal');
-      else if (t === 'acct') openModal('acctModal');
-      else document.querySelectorAll('.modal').forEach(m => m.classList.remove('on'));
+      if (t === 'vault') openOvl('vaultOvl', 'vault');
+      else if (t === 'checkin') openOvl('checkinOvl', 'checkin');
+      else if (t === 'events') openEvents();
+      else if (t === 'acct') openOvl('acctOvl', 'acct');
+      else closeAll();
     };
   });
 
   if ('serviceWorker' in navigator && !isLocal) navigator.serviceWorker.register('sw.js').catch(() => {});
   paint();
+  dragScroll($('zones'), 'x');
+  dragScroll($('pgHome'), 'y');
   if (loggedIn()) syncWallet(false);
 })();
