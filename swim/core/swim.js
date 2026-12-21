@@ -26,6 +26,7 @@
   const perkOf = id => Object.assign({}, PERKS[id] || PERKS.none);
   const PEARL_BONUS = 5;                                     // mỗi ngọc trai cộng 5 điểm quãng đường
   const REWARD_TIERS = [{score: 500, gold: 1}, {score: 1200, gold: 2}, {score: 2500, gold: 3}, {score: 4500, gold: 5}];
+  const PEARL_TIERS = [{pearls: 15, gold: 1}, {pearls: 35, gold: 2}, {pearls: 60, gold: 3}, {pearls: 100, gold: 5}];
   const DAILY_GOLD_CAP = 100;
   // Loại chướng ngại: low = nhảy qua được, high = lặn qua được, block = phải đổi làn.
   const TYPES = {coral: 'low', net: 'high', rock: 'block', jelly: 'block'};
@@ -38,7 +39,7 @@
     const g = {
       rng, t: 0, dist: 0, bonus: 0, pearls: 0, hearts: HEARTS, invul: 0, over: false,
       lane: 0, x: 0, fromX: 0, moveT: 1,                     // x: vị trí ngang hiện tại (mét), moveT 0..1 trong lúc đổi làn
-      jumpT: 0, diveT: 0, claimed: 0, perk: perkOf(perkId),
+      jumpT: 0, diveT: 0, claimed: 0, pearlClaimed: 0, perk: perkOf(perkId),
       obs: [], nextZ: 22, events: [], rowId: 0
     };
     gen(g);
@@ -113,6 +114,8 @@
   /* ---------- Vàng ---------- */
   const tierGold = s => REWARD_TIERS.reduce((best, t) => s >= t.score ? t.gold : best, 0);
   const nextTier = s => REWARD_TIERS.find(t => s < t.score) || null;
+  const pearlGold = p => PEARL_TIERS.reduce((best, t) => p >= t.pearls ? t.gold : best, 0);
+  const nextPearlTier = p => PEARL_TIERS.find(t => p < t.pearls) || null;
   /* ---------- cửa hàng trang trí: chỉ đổi vẻ ngoài, không món nào làm chơi dễ hơn ---------- */
   const SHOP_CATS = [{id: 'trail', name: 'Vệt nước'}, {id: 'frame', name: 'Khung điểm'}, {id: 'pearl', name: 'Ngọc trai'}];
   const SHOP = [
@@ -157,18 +160,21 @@
   /* Gọi mỗi khung: trả số Vàng được cộng thêm ngay (có thể 0). */
   function claim(save, g, day) {
     rollDay(save, day);
-    const want = tierGold(score(g)) - g.claimed;
-    if (want <= 0) return {granted: 0, wanted: 0, left: Math.max(0, DAILY_GOLD_CAP - save.goldToday)};
-    g.claimed += want;
+    const wantDist = Math.max(0, tierGold(score(g)) - g.claimed);
+    const wantPearl = Math.max(0, pearlGold(g.pearls) - (g.pearlClaimed || 0));
+    const want = wantDist + wantPearl;
+    if (want <= 0) return {granted: 0, wanted: 0, left: Math.max(0, DAILY_GOLD_CAP - save.goldToday), fromPearl: 0};
+    g.claimed += wantDist;
+    g.pearlClaimed = (g.pearlClaimed || 0) + wantPearl;
     const granted = Math.max(0, Math.min(want, DAILY_GOLD_CAP - save.goldToday));
     save.goldToday += granted; save.gold += granted;
-    return {granted, wanted: want, left: DAILY_GOLD_CAP - save.goldToday};
+    return {granted, wanted: want, left: DAILY_GOLD_CAP - save.goldToday, fromPearl: wantPearl};
   }
   function endGame(save, g) { save.best = Math.max(save.best, score(g)); save.games++; save.pearls += g.pearls; return save; }
 
   return {
-    PERKS, perkOf, LANES, LANE_W, HEARTS, INVUL, JUMP_T, JUMP_H, DIVE_T, REWARD_TIERS, DAILY_GOLD_CAP, TYPES, PEARL_BONUS,
+    PERKS, perkOf, LANES, LANE_W, HEARTS, INVUL, JUMP_T, JUMP_H, DIVE_T, REWARD_TIERS, PEARL_TIERS, DAILY_GOLD_CAP, TYPES, PEARL_BONUS,
     newGame, step, laneMove, jump, dive, air, deep, dodges, drain, score, speedAt, rowGap, laneX, gen,
-    SHOP_CATS, SHOP, itemById, isOwned, buy, equip, equipped, tierGold, nextTier, newSave, normalizeSave, rollDay, claim, endGame
+    SHOP_CATS, SHOP, itemById, isOwned, buy, equip, equipped, tierGold, nextTier, pearlGold, nextPearlTier, newSave, normalizeSave, rollDay, claim, endGame
   };
 });

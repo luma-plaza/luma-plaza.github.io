@@ -145,6 +145,20 @@ test('Vàng: ngọc trai cũng tính vào mốc; trần 100 Vàng/ngày; sang ng
   assert.strictEqual(save.goldToday <= R.DAILY_GOLD_CAP, true);
 });
 
+test('Vàng: mốc ngọc trai thưởng thêm, cộng dồn cùng mốc quãng đường, vẫn theo trần ngày', () => {
+  const save = R.newSave(), g = R.newGame(seeded(1)); clear(g);
+  g.pearls = 14; assert.strictEqual(R.claim(save, g, 'd1').granted, 0);
+  g.pearls = 15; const r1 = R.claim(save, g, 'd1'); assert.strictEqual(r1.granted, 1); assert.strictEqual(r1.fromPearl, 1);
+  assert.strictEqual(R.claim(save, g, 'd1').granted, 0);
+  g.pearls = 35; assert.strictEqual(R.claim(save, g, 'd1').granted, 1);   // tổng 2, đã nhận 1
+  g.pearls = 100; g.dist = 500;
+  const r2 = R.claim(save, g, 'd1'); assert.strictEqual(r2.granted, 4); assert.strictEqual(r2.fromPearl, 3); // +3 ngọc + 1 quãng đường
+  assert.strictEqual(save.goldToday, 6);
+  save.goldToday = 99;
+  const g2 = R.newGame(seeded(1)); clear(g2); g2.pearls = 100;
+  const r3 = R.claim(save, g2, 'd1'); assert.strictEqual(r3.granted, 1); assert.strictEqual(r3.wanted, 5); assert.strictEqual(save.goldToday, 100);
+});
+
 test('lưu: dữ liệu hỏng về mặc định, kỷ lục và số ván cập nhật', () => {
   assert.deepStrictEqual(R.normalizeSave('rác'), R.newSave());
   const s = R.normalizeSave({best: -5, gold: 'x', games: 2.7}); assert.strictEqual(s.best, 0); assert.strictEqual(s.games, 2);

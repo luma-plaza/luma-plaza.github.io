@@ -4,21 +4,23 @@
 
 ## Hiện tại (cập nhật 21/12/2026, bởi Antigravity)
 
-- Mục tiêu đang theo: nâng cấp giao diện menu đầu và độ dễ đọc HUD của **LUMA BLOCKS** đồng bộ chuẩn VIP Sapphire–Vàng như **LUMA SWIM**.
-- Vừa xong trong phiên này (tiếp nối `492bbb4`):
-  - **Banner VIP menu đầu**: tạo ảnh `blocks/img/menu-hero.webp` (`720×260` WebP) vẽ khối ngọc tetromino phát sáng trong sảnh Art-Deco xanh–vàng.
-  - **Menu đầu (`blocks/game/blocks.js`, `blocks/game/blocks.css`)**:
-    - Thay chữ thô `<h2>LUMA BLOCKS</h2>` bằng khung `.bxHero` (banner + `img/logo.webp` nổi).
-    - Thêm icon đồng vàng (`img/gold.webp`) trước mỗi mốc thưởng Vàng trong `.tiers`.
-    - Thẻ `#overlay` chuyển sang Sapphire–Vàng viền vàng, hộp mốc điểm lồng nền tối.
-  - **Dễ đọc HUD**: khôi phục nền kính mờ Sapphire viền vàng mảnh cho `.bxStats` (`ĐIỂM/DÒNG/KỶ LỤC`) và `.bxBox` (`GIỮ/CẤP/VÀNG NGÀY/TIẾP`) để không bị chìm trên nền cột Art-Deco.
-  - **Cache**: gắn `?v=93` cho `blocks.css`, `blocks.js`, `menu-hero.webp`; thêm `blocks/img/menu-hero.webp` vào `sw.js` và nâng `BAN` lên `lpz-v93`.
+- Mục tiêu đang theo: nâng cấp **LUMA SWIM** — bỏ cửa hàng trang trí khỏi menu, thêm thưởng Vàng theo mốc ngọc trai và làm lại thẻ menu kính mờ trong suốt.
+- Vừa xong trong phiên này (tiếp nối `2377336`):
+  - **Thưởng Vàng theo mốc ngọc trai (`swim/core/swim.js`, `swim/selftest.js`)**:
+    - Thêm `PEARL_TIERS`: `15 → +1V`, `35 → +2V`, `60 → +3V`, `100 → +5V` trong 1 ván; cộng dồn cùng mốc quãng đường và vẫn tuân trần `100 Vàng/ngày`.
+    - Hàm `claim(save, g, day)` trả thêm `fromPearl` để hiển thị thông báo thưởng ngọc trai ngay khi đang bơi.
+    - Thêm unit test kiểm tra mốc ngọc trai (Swim tăng lên **21/21 đạt**).
+  - **Menu kính mờ không hộp đặc & bỏ nút cửa hàng (`swim/game/swim.js`, `swim/game/swim.css`)**:
+    - Bỏ nút `Cửa hàng trang trí` (`#shopBtn`) khỏi `showReady()`.
+    - Thẻ `#overlay .card` đổi sang nền kính mờ trong suốt chuyển sắc Sapphire–Vàng (`backdrop-filter: blur(10px) saturate(1.15)`), để lộ rõ nền cung điện đại dương phía sau.
+    - Chia 2 lưới pill 2×2 gọn gàng kèm icon ngọc trai & đồng vàng: **Mốc quãng đường** và **Thưởng Ngọc Trai**.
+  - **Cache**: gắn `?v=94` cho `swim.css`, `core/swim.js`, `game/swim.js`; nâng `BAN` trong `sw.js` lên `lpz-v94`.
 - Kiểm tra đã chạy:
-  - `node --check blocks/game/blocks.js`: đạt.
-  - `npm test` (qua `gon.py`): ĐẠT 100% — Plaza 8, Reef 14, Blocks 16, Swim 20, Poker 151, server 55+32+32, 0 lỗi (gồm kiểm tra tệp `sw.js`).
+  - `node --check swim/core/swim.js; node --check swim/game/swim.js`: đạt.
+  - `npm test` (qua `gon.py`): ĐẠT 100% — Plaza 8, Reef 14, Blocks 16, Swim 21, Poker 151, server 55+32+32, 0 lỗi.
 - Chưa làm / Chờ Sếp:
-  - Chưa mở lại trình duyệt kiểm tra trực quan (`http://localhost:18743/blocks/index.html`).
-  - Chờ Sếp duyệt hình ảnh Blocks mới, tay kéo Reef & tốc độ mới Swim; chưa push/deploy.
+  - Chưa mở lại trình duyệt kiểm tra trực quan (`http://localhost:18743/swim/index.html`).
+  - Chờ Sếp xem giao diện menu mới, tốc độ mới của Swim, banner Blocks & tay kéo Reef; chưa push/deploy.
 - Đừng vấp: điện thoại dọc là chính; không push/deploy khi chưa hỏi Sếp; không sửa `poker/game/skin.js`; ví chung `lpSharedWallet`.
 
 ## Quyết định còn hiệu lực
@@ -27,6 +29,10 @@
 - 21/12: Sảnh 3D là mặc định, chốt phòng `7.8m`, bỏ `#dock`, đủ 9 khu tương tác trực tiếp; mục Poker đổi thành **LUMA CARD**.
 
 <!-- LICH-SU -->
+
+### Trước đó (21/12/2026, Antigravity — `2377336`)
+
+- LUMA BLOCKS: tạo banner VIP `blocks/img/menu-hero.webp` (`720×260`), ghép `logo.webp`, icon vàng từng mốc điểm, nền kính mờ cho HUD (`ĐIỂM/DÒNG/KỶ LỤC`, `GIỮ/CẤP/VÀNG NGÀY/TIẾP`), `lpz-v93`.
 
 ### Trước đó (21/12/2026, Antigravity — `492bbb4`)
 

@@ -364,13 +364,16 @@ function pickerHtml() {
 }
 function showReady() {
   mode = 'ready'; musicSet(false);
-  overlay('<div class="menuHero"><h2>LUMA SWIM</h2></div><p>Bơi dưới nước, né chướng ngại, ăn ngọc trai.</p>' + pickerHtml() + '<div class="tiers">' +
-    R.REWARD_TIERS.map(t => '<div><span>Đạt ' + fmt(t.score) + ' m</span><b>' + t.gold + ' Vàng</b></div>').join('') +
-    '<div><span>Tối đa mỗi ngày</span><b>' + R.DAILY_GOLD_CAP + ' Vàng</b></div></div>' +
-    '<p>Kỷ lục: <b style="color:#fff">' + fmt(save.best) + ' m</b></p><button class="btnGold" id="goBtn">BẮT ĐẦU</button><button class="btnGhost" id="shopBtn">Cửa hàng trang trí</button>' +
-    '<p style="margin-top:10px"><span class="onTouch">Vuốt trái/phải đổi làn · lên nhảy · xuống lặn · chạm nửa màn để đổi làn</span><span class="onKeys">← → đổi làn · ↑ nhảy · ↓ lặn</span></p>');
+  const distGrid = R.REWARD_TIERS.map(t => '<div class="tierPill"><span>' + fmt(t.score) + ' m</span><b><i class="gCoin"></i>+' + t.gold + '</b></div>').join('');
+  const pearlGrid = R.PEARL_TIERS.map(t => '<div class="tierPill"><span><svg class="pCoin" aria-hidden="true"><use href="#i-pearl"/></svg>' + t.pearls + '</span><b><i class="gCoin"></i>+' + t.gold + '</b></div>').join('');
+  overlay('<div class="menuHero"><h2>LUMA SWIM</h2></div>' +
+    '<p class="menuSub">Bơi dưới nước, né chướng ngại, ăn ngọc trai.</p>' + pickerHtml() +
+    '<div class="tierSec">Mốc quãng đường</div><div class="tierGrid">' + distGrid + '</div>' +
+    '<div class="tierSec">Thưởng Ngọc Trai</div><div class="tierGrid">' + pearlGrid + '</div>' +
+    '<p class="menuMeta">Tối đa <b>' + R.DAILY_GOLD_CAP + ' Vàng/ngày</b> · Kỷ lục: <b>' + fmt(save.best) + ' m</b></p>' +
+    '<button class="btnGold" id="goBtn">BẮT ĐẦU</button>' +
+    '<p class="menuHint"><span class="onTouch">Vuốt trái/phải đổi làn · lên nhảy · xuống lặn</span><span class="onKeys">← → đổi làn · ↑ nhảy · ↓ lặn</span></p>');
   $('goBtn').onclick = start;
-  $('shopBtn').onclick = showShop;
   document.querySelectorAll('.pick:not(.tabs) button').forEach(b => b.onclick = () => { lsSet(K_PICK, b.dataset.f); paintFish(); showReady(); });
 }
 let shopCat = 'trail', confirmId = null, confirmT = 0;
@@ -477,7 +480,7 @@ function frame(now) {
     // chia nhỏ để va chạm không xuyên qua khi máy giật
     let left = dt; while (left > 0) { const s = Math.min(left, 1 / 60); R.step(g, s); left -= s; }
     const c = R.claim(save, g, todayIso());
-    if (c.granted > 0) { addGold(c.granted); persist(); toast('+' + c.granted + ' Vàng'); beep(1040, .1, 'sine', .08); beep(1560, .16, 'sine', .07, .08); }
+    if (c.granted > 0) { addGold(c.granted); persist(); toast(c.fromPearl > 0 ? 'Thưởng ngọc trai +' + c.granted + ' Vàng!' : '+' + c.granted + ' Vàng'); beep(1040, .1, 'sine', .08); beep(1560, .16, 'sine', .07, .08); }
     handleEvents(); updateHud();
   }
   // thế giới trôi về phía cá
