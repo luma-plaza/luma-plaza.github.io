@@ -4,27 +4,32 @@
 
 ## Hiện tại (cập nhật 21/12/2026, bởi Antigravity)
 
-- Mục tiêu đang theo: tinh chỉnh Sảnh 3D (`7.8m` theo yêu cầu Sếp) và bảng Cài đặt Plaza.
-- Vừa xong trong phiên này (tiếp nối `52a4c90`):
-  - **Sửa vòng tròn nút `×` bị đè viền (`plaza/plaza.css`)**: chuyển `.px`/`.ox` vào `top:16px; right:16px; 36×36; border:0` nằm gọn trong viền vàng của modal.
-  - **Bỏ nút `Vào sảnh 3D` / `Chuyển sang sảnh 2D` trong bảng Cài đặt (`index.html`, `plaza/plaza.js`)** vì đã có nút chuyển ở ngoài.
-  - **Giữ lại phòng 3D `7.8m`** (`52a4c90`) theo yêu cầu Sếp sau khi so sánh phương án `9.0m`.
-  - **Cache**: gắn `?v=82` cho `plaza.css`/`plaza.js`, tăng `BAN` trong `sw.js` lên `lpz-v82`.
+- Mục tiêu đang theo: hoàn chỉnh bản Sảnh 3D `7.8m` (`192 samples`, 9 khu tương tác trực tiếp, không `#dock`) và bảng Cài đặt Plaza.
+- Vừa xong trong phiên này (tiếp nối `7dccc89`):
+  - **Chốt phòng 3D `7.8m` & nướng bản đẹp `192 samples` (`tools/blender/build_room.py`, `sanh3d/sanh3d.js`, `sanh3d/room/*`)**:
+    - Nhích **`SỰ KIỆN`** (`-2.85, -1.4`) và **`CÀI ĐẶT`** (`2.25, 4.8`) vào rõ trong khung hình dọc, cách đèn cây thoáng (`x = ±3.45, z = 6.2`).
+    - Gắn `?v=83` phá cache cho `room.glb`, `bake_shell.webp`, `bake_props.webp`, `sanh3d.js`.
+    - Nướng Cycles **`192 samples`** denoised (`6.614 mặt`, `bake_shell.webp` 427 KB, `bake_props.webp` 381 KB).
+  - **Cache**: tăng `BAN` trong `sw.js` lên `lpz-v83`.
 - Kiểm tra đã chạy:
+  - `node --check sanh3d/sanh3d.js`: đạt.
   - `npm test` (qua `gon.py`): ĐẠT 100% — Plaza 8, Reef 14, Blocks 16, Swim 20, Poker 151, server 55+32+32, 0 lỗi.
+  - Trình duyệt `390×844`: `room.glb?v=83` và 2 ảnh nướng tải `200 OK`; đủ 9 nhãn `#tags` (0 đè/cắt); **bấm trực tiếp nhãn `CÀI ĐẶT`** mở đúng bảng `CÀI ĐẶT PLAZA`, **nút `×` nằm gọn trong khung không đè viền**, **hết nút `VÀO SẢNH 3D` / `Chuyển sang sảnh 2D`**, 0 lỗi console, 0 lỗi 404.
 - Chưa làm / Chờ Sếp:
-  - Đang chạy server xem trước ở `http://localhost:18743/sanh3d/index.html` để Sếp xem lại phòng `7.8m`.
-  - Chưa chụp ảnh lại bảng Cài đặt sau khi sửa `.px` và bỏ `#btnLobby3d`.
-  - Chờ Sếp chốt kích thước phòng để chỉnh góc xoay `rot` màn hình động Blocks/Điểm danh & nướng bản `192 samples`.
-  - Thử trên máy thật; duyệt push/deploy (`master` ahead 58 commit, chưa push).
+  - Server xem trước vẫn đang chạy ở `http://localhost:18743/sanh3d/index.html`.
+  - Thử trên máy thật; duyệt push/deploy (`master` ahead 59 commit, chưa push).
 - Đừng vấp: điện thoại dọc là chính; không push/deploy khi chưa hỏi Sếp; không sửa `poker/game/skin.js`; ví chung `lpSharedWallet`.
 
 ## Quyết định còn hiệu lực
 
 - 21/12: điện thoại dọc là nền tảng chính; Vàng Blocks/Swim trần 100/ngày; 1 Vàng = 5000 chip một chiều; Swim thay ô Đấu trường.
-- 21/12: Sảnh 3D là mặc định, bỏ `#dock`, đủ 9 khu tương tác trực tiếp trong phòng.
+- 21/12: Sảnh 3D là mặc định, chốt phòng `7.8m`, bỏ `#dock`, đủ 9 khu tương tác trực tiếp; mục Poker đổi thành **LUMA CARD**.
 
 <!-- LICH-SU -->
+
+### Trước đó (21/12/2026, Antigravity — `7dccc89`)
+
+- Sửa vòng tròn nút `×` bị đè viền, bỏ nút `Vào sảnh 3D` / `Chuyển sang sảnh 2D` trong bảng Cài đặt, khôi phục phòng `7.8m`, `lpz-v82`.
 
 ### Trước đó (21/12/2026, Antigravity — `52a4c90`)
 

@@ -11,7 +11,7 @@ RW, ZB, ZF, CH = 7.8, -9.1, 9.0, 9.0      # phòng rộng rãi hơn (7.8m) cho 9
 ST = {  # id: (x, z, tx, tz)  (z kiểu three; to = điểm quay mặt về)
  'poker': (0, -1.7, 0, 9), 'reef': (-2.55, -5.4, .6, 9), 'blocks': (2.55, -5.4, -.6, 9), 'runner': (0, -8.3, 0, 9),
  'vault': (2.45, 2.4, -1.5, 9), 'daily': (3.75, -1.4, -3.0, 2.0), 'friends': (-2.45, 2.4, 1.5, 9),
- 'events': (-3.35, -1.4, 3.0, 2.0), 'settings': (2.65, 5.1, -1.0, 11)}
+ 'events': (-2.85, -1.4, 2.5, 4.0), 'settings': (2.25, 4.8, -.8, 11)}
 mats = {}
 def mat(c, rough=.6, metal=0.0, emit=0.0):
     k = (c, rough, metal, emit)
@@ -123,7 +123,7 @@ shell.cyl(2.4, .012, (0, .012, ST['poker'][1]), carpetm, seg=48)
 shell.tor(2.4, .035, (0, .018, ST['poker'][1]), GOLD(), seg=56)
 # 2 đèn cây art-deco ở hai góc trước (tạo chiều sâu sang trọng, ngoài vùng bấm khu)
 for sx in (-1, 1):
-    lx, lz = sx * 3.35, 6.2
+    lx, lz = sx * 3.45, 6.2
     shell.cyl(.26, .08, (lx, .04, lz), GOLD(), seg=20)
     shell.cyl(.035, 2.35, (lx, 1.2, lz), GOLD(), seg=12)
     shell.sph(.20, (lx, 2.48, lz), mat(0xffe9b5, .35, 0, 12))

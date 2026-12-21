@@ -22,8 +22,8 @@ const STATIONS = [
   {id: 'vault',    name: 'KHO VÀNG',           tag: 'Ví Vàng và Chip',                live: false, panel: 'vault',          fx: 'near',  fade: '#f2bb48', x: 2.45,  z: 2.4,  to: [-1.5, 9], note: 'Mở Kho Vàng (trong Plaza)'},
   {id: 'daily',    name: 'ĐIỂM DANH',          tag: 'Điểm danh tháng nhận Vàng',      live: false, panel: 'checkin',        fx: 'near',  fade: '#f2bb48', x: 3.75,  z: -1.4, to: [-3.0, 2.0], note: 'Mở Điểm danh (trong Plaza)'},
   {id: 'friends',  name: 'BẠN BÈ',             tag: 'Mời bạn, kết bạn',               live: false, panel: 'friends',        fx: 'near',  fade: '#c05a7a', x: -2.45, z: 2.4,  to: [1.5, 9], note: 'Mở Bạn bè (trong Plaza)'},
-  {id: 'events',   name: 'SỰ KIỆN',            tag: 'Quà tặng & sự kiện Plaza',       live: false, panel: 'events',         fx: 'near',  fade: '#e85d75', x: -3.35, z: -1.4, to: [3.0, 2.0], note: 'Mở Sự kiện (trong Plaza)'},
-  {id: 'settings', name: 'CÀI ĐẶT',            tag: 'Âm thanh, tài khoản, góp ý',     live: false, panel: 'settings',       fx: 'near',  fade: '#f2bb48', x: 2.65,  z: 5.1,  to: [-1.0, 11], note: 'Mở Cài đặt (trong Plaza)'}
+  {id: 'events',   name: 'SỰ KIỆN',            tag: 'Quà tặng & sự kiện Plaza',       live: false, panel: 'events',         fx: 'near',  fade: '#e85d75', x: -2.85, z: -1.4, to: [2.5, 4.0], note: 'Mở Sự kiện (trong Plaza)'},
+  {id: 'settings', name: 'CÀI ĐẶT',            tag: 'Âm thanh, tài khoản, góp ý',     live: false, panel: 'settings',       fx: 'near',  fade: '#f2bb48', x: 2.25,  z: 4.8,  to: [-.8, 11], note: 'Mở Cài đặt (trong Plaza)'}
 ];
 const N = STATIONS.length;
 STATIONS.forEach(s => {
@@ -269,8 +269,8 @@ const bakedBy = {};
   if (Q.has('whitebox')) return;
   const tl = new THREE.TextureLoader();
   const tex = u => { const t = tl.load(u); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
-  new GLTFLoader().load('./room/room.glb', gltf => {
-    const tS = tex('./room/bake_shell.webp'), tP = tex('./room/bake_props.webp');
+  new GLTFLoader().load('./room/room.glb?v=83', gltf => {
+    const tS = tex('./room/bake_shell.webp?v=83'), tP = tex('./room/bake_props.webp?v=83');
     gltf.scene.traverse(o => {
       if (!o.isMesh) return;
       const nm = o.name.replace(/\.?\d+$/, '');       // Blender thêm đuôi .001
