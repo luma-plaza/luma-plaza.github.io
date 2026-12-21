@@ -173,15 +173,15 @@ const KELP_STEP = 7.5, KELP_L = 12 * KELP_STEP;
 
 // 2 đàn cá nhỏ bơi ngang phía xa cho đại dương sống động
 const ambSchools = [];
-for (let s = 0; s < 2; s++) {
+for (let s = 0; s < 4; s++) {
   const g = new THREE.Group();
-  const col = s === 0 ? 0xffd07a : 0x7ce6ff;
+  const col = [0xffd07a, 0x7ce6ff, 0xff8fb8, 0xb6ff8a][s];
   const fm = new THREE.MeshBasicMaterial({color: col, transparent: true, opacity: .68});
   for (let j = 0; j < 7; j++) {
     const f = mesh(new THREE.ConeGeometry(.12, .45, 5).rotateZ(Math.PI / 2), fm, (j % 4) * .55 - .8, Math.floor(j / 4) * .38, (j % 3) * .35 - .35);
     g.add(f);
   }
-  g.userData = {s, y: 3.4 + s * 1.6, z: -18 - s * 16, spd: 2.2 + s * .8, dir: s === 0 ? 1 : -1};
+  g.userData = {s, y: 2.4 + (s % 2) * 1.7 + s * .25, z: -16 - s * 13, spd: 2 + s * .6, dir: s % 2 ? -1 : 1};
   ambSchools.push(g); scene.add(g);
 }
 
@@ -310,6 +310,44 @@ function applyModels() {
   }
   for (const v of views.values()) v.removeFromParent(); views.clear();      // dựng lại chướng ngại bằng mô hình mới
 }
+/* dải chi tiết hai bên đường (san hô, rong, hải quỳ, sò): dựng SẴN 1 lần thành 8 hình gộp (mỗi hình 1 lệnh vẽ, màu đỉnh có sẵn đậm→sáng),
+   gắn vào từng đoạn lát nên trôi theo đường mà không tốn tính toán mỗi khung */
+const STRIP_N = 8;
+function stripGeo(seed) {
+  let a = seed; const rnd = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const P = [], C = [], m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), c1 = new THREE.Color(), c2 = new THREE.Color(), c = new THREE.Color();
+  const base = {
+    kelp: new THREE.ConeGeometry(.13, 1, 4).translate(0, .5, 0).toNonIndexed(), cone: new THREE.ConeGeometry(.3, 1, 5).translate(0, .5, 0).toNonIndexed(),
+    fan: new THREE.ConeGeometry(.55, .9, 3).translate(0, .45, 0).toNonIndexed(), brain: new THREE.IcosahedronGeometry(.5, 0).toNonIndexed(), shell: new THREE.ConeGeometry(.22, .3, 6).translate(0, .15, 0).toNonIndexed()
+  };
+  const pal = {kelp: [0x0b5a45, 0x58f0a0], cone: [0x7a1d4e, 0xff6f9b], fan: [0x6a2a86, 0xd68bff], brain: [0x8a4a1c, 0xffb15a], shell: [0xb9a88a, 0xfff2d8], glow: [0x0f5a78, 0x7cf6ff]};
+  const put = (kind, x, z, sx, sy, sz, ry, tilt, pk) => {
+    const g = base[kind], pa = g.attributes.position; g.computeBoundingBox(); const y0 = g.boundingBox.min.y, hh = g.boundingBox.max.y - y0 || 1;
+    e.set(tilt, ry, 0); q.setFromEuler(e); m4.compose(v.set(x, 0, z), q, new THREE.Vector3(sx, sy, sz));
+    c1.set(pal[pk || kind][0]); c2.set(pal[pk || kind][1]);
+    for (let i = 0; i < pa.count; i++) {
+      const h = (pa.getY(i) - y0) / hh; v.fromBufferAttribute(pa, i).applyMatrix4(m4); P.push(v.x, v.y, v.z);
+      c.copy(c1).lerp(c2, Math.pow(h, 1.2)); C.push(c.r, c.g, c.b);
+    }
+  };
+  for (const side of [-1, 1]) for (let i = 0; i < 17; i++) {
+    const x0 = side * (FLOOR_W / 2 + .9 + Math.pow(rnd(), .8) * 6.5), z0 = (rnd() - .5) * 11.6, r = rnd(), n = 1 + Math.floor(rnd() * 3);
+    for (let k = 0; k < n; k++) {
+      const x = x0 + (rnd() - .5) * .9, z = z0 + (rnd() - .5) * .9, sc = .7 + rnd() * .8;
+      if (r < .34) put('kelp', x, z, 1, 1.6 + rnd() * 1.9, 1, rnd() * 6, (rnd() - .5) * .25);
+      else if (r < .58) put('cone', x, z, sc, .8 + rnd() * 1.1, sc, rnd() * 6, (rnd() - .5) * .2, rnd() < .3 ? 'glow' : 'cone');
+      else if (r < .76) put('fan', x, z, sc * 1.3, sc * 1.1, .28, rnd() * 3, 0, 'fan');
+      else if (r < .9) put('brain', x, z, sc * 1.1, sc * .7, sc * 1.1, rnd() * 6, 0);
+      else put('shell', x, z, sc, sc, sc, rnd() * 6, 0);
+    }
+  }
+  const gm = new THREE.BufferGeometry();
+  gm.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); gm.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+  return gm;
+}
+const stripMat = new THREE.MeshBasicMaterial({vertexColors: true});
+const stripGeos = [];
+function attachStrips(tile, i) { if (!stripGeos[i % STRIP_N]) stripGeos[i % STRIP_N] = stripGeo(1000 + i * 977); const m = new THREE.Mesh(stripGeos[i % STRIP_N], stripMat); tile.add(m); tile.userData.strip = m; }
 /* đường cát nướng sáng bằng Blender (models/road.glb + img/road_bake.webp): 8 đoạn lát nối đuôi, trôi về phía cá; ẩn sàn vẽ tạm khi nạp xong, lỗi thì giữ sàn tạm */
 new GLTFLoader().load('models/road.glb', gl => {
   const tex = new THREE.TextureLoader().load('img/road_bake.webp'); tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
@@ -319,7 +357,7 @@ new GLTFLoader().load('models/road.glb', gl => {
   for (let i = 0; i < ROAD_N; i++) {
     const t = new THREE.Group(); const gm = ground.clone(); gm.material = gMat; gm.position.set(0, 0, 0); gm.rotation.set(0, 0, 0); gm.scale.set(1, 1, 1); t.add(gm);
     if (peb) { const pm = peb.clone(); pm.material = MV.solid; pm.position.set(0, 0, 0); pm.rotation.set(0, 0, 0); pm.scale.set(1, 1, 1); t.add(pm); }
-    t.userData.i = i; roadTiles.push(t); world.add(t);
+    t.userData.i = i; attachStrips(t, i); roadTiles.push(t); world.add(t);
   }
   floor.visible = false;
 }, undefined, e => console.warn('Không nạp được đường nướng sáng, dùng sàn tạm', e));
@@ -535,7 +573,7 @@ function frame(now) {
   hs += (tgtH - hs) * (1 - Math.exp(-dt * (mode === 'play' ? 6 : 20)));         // camera xoay mượt qua góc cua
   world.rotation.y = hs; world.position.set(-pp.x, 0, -pp.z).applyAxisAngle(AY, hs);
   const baseK = Math.floor((dist - ROAD_L) / ROAD_L);
-  for (const m of roadTiles) { const k = baseK + (((m.userData.i - baseK) % ROAD_N) + ROAD_N) % ROAD_N, q = R.pathPos(gg, k * ROAD_L + ROAD_L / 2, 0); m.position.set(q.x, 0, q.z); m.rotation.y = -q.h; }
+  for (const m of roadTiles) { const k = baseK + (((m.userData.i - baseK) % ROAD_N) + ROAD_N) % ROAD_N, q = R.pathPos(gg, k * ROAD_L + ROAD_L / 2, 0); m.position.set(q.x, 0, q.z); m.rotation.y = -q.h; m.userData.strip.visible = !gg.turns.some(t => t.s === (k + 1) * ROAD_L || t.s === k * ROAD_L); }
   const nearTurn = s => { for (const t of gg.turns) if (Math.abs(s - t.s) < R.TURN_ZONE) return true; return false; };
   for (const d of decor) { const s = dist - 8 + ((((d.userData.i * DECOR_STEP - dist) % DECOR_L) + DECOR_L) % DECOR_L); d.visible = !nearTurn(s); if (d.visible) { const q = R.pathPos(gg, s, d.userData.side * d.userData.off); d.position.set(q.x, 0, q.z); d.rotation.y = -q.h; } }
   for (const a of arches) { const s = dist - 12 + ((((a.userData.i * ARCH_STEP - dist) % ARCH_L) + ARCH_L) % ARCH_L); a.visible = !nearTurn(s); if (a.visible) { const q = R.pathPos(gg, s, 0); a.position.set(q.x, 0, q.z); a.rotation.y = -q.h; } }
