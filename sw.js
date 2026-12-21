@@ -1,5 +1,5 @@
 /* LUMA PLAZA — service worker cơ bản (mạng trước cho mã, bộ nhớ đệm trước cho ảnh/phông). */
-const BAN = 'lpz-v72';
+const BAN = 'lpz-v73';
 const CORE = ['./', 'index.html', 'sanh3d/index.html', 'sanh3d/sanh3d.js', 'vendor/three.module.min.js', 'vendor/three.core.min.js', 'vendor/addons/loaders/GLTFLoader.js', 'vendor/addons/utils/BufferGeometryUtils.js', 'sanh3d/room/room.glb', 'swim/index.html', 'swim/core/swim.js', 'swim/game/swim.js', 'swim/game/swim.css', 'swim/models/swim.glb', 'swim/models/road.glb', 'swim/img/road_bake.webp', 'sanh3d/room/bake_shell.webp', 'sanh3d/room/bake_props.webp', 'manifest.webmanifest', 'privacy.html', 'kit/kit.css', 'plaza/plaza.css', 'core/plaza.js', 'plaza/plaza.js',
   'img/reef-hall-portrait.webp', 'img/reef-hall-wide.webp',
   'img/reef-depth.webp', 'fish/core/shoal.js', 'fish/game/scene.js', 'fish/game/water.js',

@@ -4,16 +4,16 @@
 
 ## Hiện tại (cập nhật 21/12/2026, bởi Antigravity)
 
-- Mục tiêu đang theo: hoàn thiện đồng bộ Sảnh 3D (mặc định) và Sảnh 2D gọn sạch, không nút trùng, đủ 4 ảnh hero VIP thật.
-- Vừa xong trong phiên này (tiếp nối `1813ab7`):
-  - **Dọn Sảnh 2D (`index.html`, `plaza/plaza.css`, `plaza/plaza.js`)**: bỏ hàng 3 nút trùng `.levents` (`Kho Vàng`, `Điểm danh`, `Sự kiện Plaza`); kéo `.lpage` lên `top:74px` sát ngay dưới `.ltop`; thay tab `Điểm danh` ở `#ltabs` bằng **Sự kiện** (vì Điểm danh đã có banner riêng trên cùng); thêm null-check an toàn và `?v=72` phá cache CSS/JS.
-  - **Cache**: tăng `BAN` trong `sw.js` lên `lpz-v72`.
+- Mục tiêu đang theo: nâng cấp đồng bộ LUMA SWIM (bắt đầu từ giao diện, UI, HUD, icon) theo chuẩn VIP 16+ Sapphire–Vàng của LUMA Plaza.
+- Vừa xong trong phiên này (tiếp nối `e91d7ba`):
+  - **LUMA SWIM UI/HUD/Icon (`swim/index.html`, `swim/game/swim.css`)**: nạp phông `Baloo 2`; thiết kế lại thanh trên `.rnTop` (nút `‹ Plaza`, logo vàng champagne, viên nang Vàng, bánh răng 3D `i6-gear.webp`); nâng cấp icon tim ruby bóng (`#i-heart`) và ngọc trai SVG viền vàng (`#i-pearl`); đóng khung mờ Sapphire–Vàng cho HUD tim, `MÉT`, ngọc trai, thanh tiến độ mốc Vàng `.rnTier`, gợi ý vuốt `.rnHint`; nâng cấp modal `#overlay` viền vàng đôi + nút vàng nổi 3D `.btnGold` + thẻ `.shop .item` & `.pick button`; bỏ chữ "(bản thử)" ở `<title>`.
+  - **Cache**: tăng `BAN` trong `sw.js` lên `lpz-v73`, gắn `?v=73` cho `swim.css`.
 - Kiểm tra đã chạy:
-  - `node --check plaza/plaza.js`: đạt.
   - `npm test` (qua `gon.py`): ĐẠT 100% — Plaza 8, Reef 14, Blocks 16, Swim 20, Poker 151, server 55+32+32, 0 lỗi.
-  - Trình duyệt `390×844`: xác nhận hết `.levents`, banner & 4 thẻ hero sát ngay dưới thanh trên, **2 ảnh hero MỚI (`zone-blocks.webp?v=2`, `zone-swim.webp?v=2`) hiển thị sắc nét**, bấm tab **Sự kiện** mở đúng bảng `SỰ KIỆN PLAZA`, 0 lỗi console, 0 lỗi 404.
+  - Trình duyệt `390×844` & `360×640`: cả màn chờ (`#overlay`) lẫn màn đang chơi đều sắc nét, không tràn/cắt/đè, 0 lỗi console, 0 lỗi 404.
 - Chưa làm / Chờ Sếp:
-  - Thử trên máy thật (cảm ứng, FPS, nghe thử nhạc Swim); duyệt push/deploy (`master` ahead 49 commit, chưa push).
+  - Đợt tiếp theo cho LUMA SWIM nếu Sếp muốn: nâng cấp cảnh 3D dưới nước (ánh nắng caustic, bọt nước, rong biển chuyển động, cá đẹp hơn / bỏ mắt lồi).
+  - Thử trên máy thật; duyệt push/deploy (`master` ahead 50 commit, chưa push).
 - Đừng vấp: điện thoại dọc là chính; không push/deploy khi chưa hỏi Sếp; không sửa `poker/game/skin.js`; ví chung `lpSharedWallet`.
 
 ## Quyết định còn hiệu lực
@@ -22,6 +22,10 @@
 - 21/12: Sảnh 3D là mặc định, có nút chuyển 2D↔3D hai chiều; Sếp đã duyệt bố cục & tông màu Sapphire-vàng.
 
 <!-- LICH-SU -->
+
+### Trước đó (21/12/2026, Antigravity — `e91d7ba`)
+
+- Dọn Sảnh 2D: bỏ 3 nút trùng `.levents`, kéo `.lpage` sát dưới `.ltop`, thay tab `Điểm danh` ở `#ltabs` bằng `Sự kiện`, `?v=72`, `lpz-v72`.
 
 ### Trước đó (21/12/2026, Antigravity — `1813ab7`)
 
