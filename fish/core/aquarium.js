@@ -70,9 +70,13 @@
 
   var VARIANTS = {
     normal:  { id: 'normal',  name: 'Thường',    mult: 1 },
-    gold:    { id: 'gold',    name: 'Hoàng kim', mult: 3 },
-    rainbow: { id: 'rainbow', name: 'Cầu vồng',  mult: 8 }
+    silver:  { id: 'silver',  name: 'Ánh bạc',   mult: 1.25, odds: 0.15 },
+    crystal: { id: 'crystal', name: 'Pha lê',    mult: 2,    odds: 0.09 },
+    gold:    { id: 'gold',    name: 'Hoàng kim', mult: 3,    odds: 0.05 },
+    rainbow: { id: 'rainbow', name: 'Cầu vồng',  mult: 8,    odds: 0.01 }
   };
+  // Chỉ 2 màu biến dị lớn (Hoàng kim, Cầu vồng) tính là "biến dị" cho đơn hàng và Sách cá; Ánh bạc và Pha lê là màu phụ.
+  function isMutant(v) { return v === 'gold' || v === 'rainbow'; }
 
   var ORDER_ALL_BONUS = 3;
   // Trần thu nhập Reef mỗi ngày (bán cá + giao đơn): vượt trần chỉ nhận 20%, để Vàng giữ giá.
@@ -293,6 +297,7 @@
   function recordBook(st, speciesId, variant) {
     if (!st.book) st.book = {};
     if (!st.book[speciesId]) st.book[speciesId] = { normal: false, gold: false, rainbow: false, claimed: false };
+    if (st.book[speciesId][variant] === undefined) st.book[speciesId][variant] = false;
     var isNew = !st.book[speciesId][variant];
     st.book[speciesId][variant] = true;
     return isNew;
@@ -300,8 +305,11 @@
 
   function rollVariant(rng) {
     var r = typeof rng === 'function' ? rng() : Math.random();
+    // 1% Cầu vồng · 5% Hoàng kim · 9% Pha lê · 15% Ánh bạc · 70% Thường (Mở hộp lúc mua cá)
     if (r < 0.01) return 'rainbow';
     if (r < 0.06) return 'gold';
+    if (r < 0.15) return 'crystal';
+    if (r < 0.30) return 'silver';
     return 'normal';
   }
 
@@ -356,9 +364,9 @@
       if (f.elapsedMs >= totalMs - 1) {
         f.elapsedMs = totalMs;
         f.mature = true;
-        f.variant = rollVariant(rng);
+        if (!f.rolled) f.variant = rollVariant(rng);   // cá mua trước bản Mở hộp thì tung lúc lớn như cũ
         var isNewBook = recordBook(st, f.speciesId, f.variant);
-        newlyMature.push({ fish: f, species: sp, variant: f.variant, isNewBook: isNewBook });
+        newlyMature.push({ fish: f, species: sp, variant: f.variant, isNewBook: isNewBook, revealed: !!f.rolled });
       }
     }
 
@@ -388,7 +396,7 @@
     return { ok: true, food: fd, qtyAdded: fd.qty, total: st.food[foodId], goldAfter: gold - fd.cost };
   }
 
-  function buyFish(st, speciesId, gold, now, tankId) {
+  function buyFish(st, speciesId, gold, now, tankId, rng) {
     var sp = byId(speciesId);
     if (!sp) return { ok: false, err: 'Không thấy loài cá này.' };
     var targetTank = tankId || st.activeTank || 'freshwater';
@@ -414,10 +422,11 @@
       lastTickAt: t,
       feedCount: 0,
       mature: false,
-      variant: 'normal'
+      variant: rollVariant(rng),   // Mở hộp: biết ngay độ hiếm lúc mua
+      rolled: true
     };
     st.fish.push(fish);
-    return { ok: true, fish: fish, cost: sp.cost, goldAfter: gold - sp.cost };
+    return { ok: true, fish: fish, cost: sp.cost, goldAfter: gold - sp.cost, variant: fish.variant };
   }
 
   // Cho ăn có tính phí theo đúng loại thức ăn của từng loài cá trong bể
@@ -519,7 +528,7 @@
     var f = st.fish[idx];
     if (!f.mature) return { ok: false, err: 'Cá chưa trưởng thành.' };
     if (f.speciesId !== ord.speciesId) return { ok: false, err: 'Sai loài cá cho đơn hàng.' };
-    if (ord.variant === 'gold' && f.variant === 'normal') return { ok: false, err: 'Đơn này cần cá biến dị.' };
+    if (ord.variant === 'gold' && !isMutant(f.variant)) return { ok: false, err: 'Đơn này cần cá biến dị.' };
 
     var sp = byId(f.speciesId);
     var xpGain = Math.max(1, sp.sell - sp.cost);
@@ -594,6 +603,8 @@
     FOODS: FOODS,
     SPECIES: SPECIES,
     VARIANTS: VARIANTS,
+    isMutant: isMutant,
+    rollVariant: rollVariant,
     ORDER_ALL_BONUS: ORDER_ALL_BONUS,
     byId: byId,
     tankById: tankById,

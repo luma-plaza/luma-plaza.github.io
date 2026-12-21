@@ -159,8 +159,9 @@
     return `${s}s`;
   }
 
+  const sheetOf = v => (v === 'silver' || v === 'crystal' ? 'normal' : (v || 'normal'));   // màu phụ dùng ảnh thường + bộ lọc màu trong CSS
   function fishSprite(sp, variant = 'normal') {
-    return `<img class="fishSprite" src="sprites/${sp.id}-${variant}.webp" alt="" draggable="false">`;
+    return `<img class="fishSprite tn-${variant}" src="sprites/${sp.id}-${sheetOf(variant)}.webp" alt="" draggable="false">`;
   }
 
   function renderHeader() {
@@ -199,7 +200,7 @@
       btnEx.innerHTML = `+1 ô (${cost}<i class="gI"></i>)`;
     }
 
-    const canOrd = st.orders.some(o => !o.claimed && st.fish.some(f => f.mature && f.speciesId === o.speciesId && (o.variant !== 'gold' || f.variant !== 'normal')));
+    const canOrd = st.orders.some(o => !o.claimed && st.fish.some(f => f.mature && f.speciesId === o.speciesId && (o.variant !== 'gold' || A.isMutant(f.variant))));
     $('ordDot').hidden = !canOrd;
   }
 
@@ -267,7 +268,7 @@
       if (info.hungry) cls.push('isHungry');
       if (info.mature) cls.push('isMature');
       const tag = fishTag(f, info);
-      return `<div class="${cls.join(' ')}" data-fish="${f.id}" data-sheet="${sp.id}-${f.variant || 'normal'}">
+      return `<div class="${cls.join(' ')}" data-fish="${f.id}" data-sheet="${sp.id}-${sheetOf(f.variant)}">
         <span class="body">${fishSprite(sp, f.variant)}<i class="strip"></i></span>
         <span class="fTag">${tag}</span>
         <span class="fBar"><b></b><i><u></u></i></span>
@@ -289,7 +290,7 @@
     document.querySelector('.reef').dataset.view = tab;
     document.querySelectorAll('.rTabs [data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === tab));
     $('panelTitle').textContent = {tank:'Cá trong bể', shop:'Cửa hàng', orders:'Đơn hàng', book:'Sách cá'}[tab];
-    const collected = A.SPECIES.reduce((n, sp) => n + Object.keys(A.VARIANTS).filter(v => st.book?.[sp.id]?.[v]).length, 0);
+    const collected = A.SPECIES.reduce((n, sp) => n + ['normal', 'gold', 'rainbow'].filter(v => st.book?.[sp.id]?.[v]).length, 0);
     $('panelCount').textContent = {tank:'', shop:'', orders:st.orders.filter(o => o.claimed).length + '/3 đơn', book:collected + '/24 đã sưu tầm'}[tab];
     if (scene.panel(tab,decor,body)) return;
     if (tab === 'tank') {
@@ -348,7 +349,7 @@
       const head = `<div class="card summary"><div class="cardMain"><b>Thưởng hoàn thành</b><small>${doneAll ? 'Đã hoàn thành cả 3 đơn (+5 Vàng)!' : 'Xong cả 3 đơn nhận thêm +5 Vàng.'}</small></div></div>`;
       body.innerHTML = head + st.orders.map(o => {
         const sp = A.byId(o.speciesId);
-        const match = !o.claimed && st.fish.find(f => f.mature && f.speciesId === o.speciesId && (o.variant !== 'gold' || f.variant !== 'normal'));
+        const match = !o.claimed && st.fish.find(f => f.mature && f.speciesId === o.speciesId && (o.variant !== 'gold' || A.isMutant(f.variant)));
         const req = o.variant === 'gold' ? `${sp.name} (Biến dị)` : sp.name;
         return `<div class="card">
           <div class="cardMain">
@@ -372,6 +373,8 @@
               <span class="bDot ${e.normal ? 'on' : ''}">${fishSprite(sp, 'normal')}Thường</span>
               <span class="bDot ${e.gold ? 'on' : ''}">${fishSprite(sp, 'gold')}Hoàng kim</span>
               <span class="bDot ${e.rainbow ? 'on' : ''}">${fishSprite(sp, 'rainbow')}Cầu vồng</span>
+              <span class="bDot opt ${e.crystal ? 'on' : ''}">${fishSprite(sp, 'crystal')}Pha lê</span>
+              <span class="bDot opt ${e.silver ? 'on' : ''}">${fishSprite(sp, 'silver')}Ánh bạc</span>
             </div>
           </div>
           ${e.claimed ? '<button class="miniBtn ghost" disabled>Đã nhận</button>' : `<button class="miniBtn" data-book="${sp.id}" ${full ? '' : 'disabled'}>+${sp.bookBonus}<i class="gI"></i></button>`}
@@ -398,7 +401,7 @@
       toast(`⚠ ${p.predator.name} đói đã ăn mất ${p.prey.name} trong bể!`, 3600);
     } else if (res.newlyMature.length > 0) {
       save();
-      const rare = res.newlyMature.find(x => x.variant !== 'normal');
+      const rare = res.newlyMature.find(x => x.variant !== 'normal' && !x.revealed);
       if (rare) toast(`✨ Biến dị ${A.VARIANTS[rare.variant].name}! ${rare.species.name} giá ×${A.VARIANTS[rare.variant].mult}!`, 3400);
     }
     if (previousDay !== st.ordersDay || res.predations.length || res.newlyMature.length || !$('tankBar').children.length) renderAll();
@@ -434,6 +437,57 @@
   });
 
   // Mua cá: xác nhận → về bể → cá thả từ đỉnh màn hình xuống nước kèm tiếng "tõm".
+  // ---------- MỞ HỘP khi mua cá: trứng rơi, rung, nứt, lộ độ hiếm ----------
+  const RV = {
+    normal:  { name: 'THƯỜNG',   c: '#8fd3ff', tier: 0 },
+    silver:  { name: 'ÁNH BẠC',  c: '#e6eef8', tier: 1 },
+    crystal: { name: 'PHA LÊ',   c: '#7fe9ff', tier: 2 },
+    gold:    { name: 'HOÀNG KIM', c: '#ffcf4a', tier: 3 },
+    rainbow: { name: 'CẦU VỒNG', c: '#ff7ad9', tier: 4 }
+  };
+  function tone(f, d, type, v, when, slide) {
+    if (!sfxOn()) return; const c = audio(); if (!c) return;
+    const t = c.currentTime + (when || 0), o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v * vol(), t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + d + .05);
+  }
+  const buzz = p => { try { const pr = lsJ('lpPrefs') || {}; if (pr.hap !== false && !pr.calm && navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
+  function revealFish(sp, variant) {
+    return new Promise(done => {
+      const cfg = RV[variant] || RV.normal, t = cfg.tier, calm = !!(lsJ('lpPrefs') || {}).calm;
+      const box = document.createElement('div'); box.className = 'rvl t' + t + ' v-' + variant; box.style.setProperty('--rc', cfg.c);
+      box.innerHTML = `<div class="rvBg"></div><div class="rvRays"></div><div class="rvEgg"><i class="rvShine"></i></div><div class="rvFish">${fishSprite(sp, variant)}</div>
+        <div class="rvTx"><small>${t ? 'ĐỘ HIẾM' : 'MỞ HỘP'}</small><b>${cfg.name}</b><em>${esc(sp.name)}${t ? ' · giá ×' + A.VARIANTS[variant].mult : ''}</em></div>
+        <button type="button" class="rvGo gold">THẢ XUỐNG BỂ</button><div class="rvHint">Chạm để bỏ qua</div>`;
+      document.body.appendChild(box);
+      let phase = 0, closed = false; const timers = [];
+      const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+      const close = () => { if (closed) return; closed = true; timers.forEach(clearTimeout); box.classList.add('out'); setTimeout(() => { box.remove(); done(); }, 320); };
+      const crack = () => {
+        if (phase >= 2) return; phase = 2; timers.forEach(clearTimeout);
+        box.classList.remove('shaking'); box.classList.add('cracked');
+        tone(180, .25, 'sine', .3, 0, 60); tone(900, .08, 'square', .06, 0);
+        const burst = [[784, 1046, 1318], [880, 1175, 1568], [1046, 1318, 1760], [1046, 1568, 2093], [1046, 1318, 1568, 2093, 2637]][t];
+        burst.forEach((f, i) => { tone(f, t >= 3 ? .9 : .5, 'triangle', .1, .05 + i * (t >= 3 ? .09 : .07)); tone(f * 2, .4, 'sine', .035, .06 + i * .07); });
+        if (t >= 3) tone(130, .9, 'sine', .25, 0, 50);
+        buzz(t >= 4 ? [40, 40, 40, 40, 90] : t >= 3 ? [30, 30, 60] : t >= 1 ? [25] : [10]);
+        if (window.LumaGold === undefined) {}
+        const n = calm ? 8 : [10, 16, 24, 34, 50][t];
+        for (let i = 0; i < n; i++) { const s = document.createElement('i'); s.className = 'rvSp'; box.appendChild(s); const a = Math.random() * 6.283, r = 90 + Math.random() * (60 + t * 40); s.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r}px) scale(0)`, opacity: 0 }], { duration: 700 + Math.random() * 700, easing: 'cubic-bezier(.2,.8,.3,1)' }).onfinish = () => s.remove(); }
+        at(t >= 3 ? 1700 : 1100, () => { box.classList.add('ready'); });
+        at(t <= 1 ? 2400 : 99999, close);
+      };
+      // rơi xuống → rung tăng dần (mỗi nhịp một tiếng tim đập) → nứt
+      sfxSplash();
+      at(450, () => { phase = 1; box.classList.add('shaking'); });
+      const beats = [600, 1050, 1450, 1800, 2100, 2350, 2550, 2720]; beats.forEach((ms, i) => at(ms + 450, () => { tone(70 + i * 6, .16, 'sine', .35 + i * .03, 0, 45); if (t) tone(420 + i * 90, .12, 'sine', .02 + t * .006, .02); buzz(8 + i * 2); }));
+      at(2200, () => box.classList.add('hint'));   // màu viền sáng dần ra theo độ hiếm
+      at(3350, crack);
+      box.addEventListener('click', e => { if (phase < 2) crack(); else if (box.classList.contains('ready') || e.target.closest('.rvGo')) close(); });
+    });
+  }
+
   async function buyFishFlow(id) {
     const sp = A.byId(id), w0 = readWallet(), tk = A.tankById(st.activeTank);
     const ok = await confirmBox({
@@ -451,12 +505,13 @@
     writeWallet(r.goldAfter);
     save();
     const newId = st.nextFishId - 1;
+    await revealFish(sp, r.variant);
     tab = 'tank'; decor = false;
     document.querySelectorAll('.rTabs [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === 'tank'));
     renderAll();
     sfxSplash();
     scene.dropIn(newId);
-    toast(`Đã thả ${sp.name} vào ${tk.name}!`);
+    toast(r.variant !== 'normal' ? `Đã thả ${sp.name} ${A.VARIANTS[r.variant].name} vào ${tk.name}!` : `Đã thả ${sp.name} vào ${tk.name}!`);
   }
 
   // Sự kiện mua thức ăn (có xác nhận)

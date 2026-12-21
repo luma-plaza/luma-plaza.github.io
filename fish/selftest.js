@@ -112,6 +112,7 @@ test('Biến dị Hoàng kim (x3) và Cầu vồng (x8) & ghi Sách cá', () => 
   const st = A.freshState();
   A.buyFish(st, 'guppy', 100, 0, 'freshwater');
   A.buyFish(st, 'guppy', 99, 0, 'freshwater');
+  st.fish.forEach(f => { delete f.rolled; f.variant = 'normal'; });   // cá cũ trước bản Mở hộp: tung lúc lớn
   st.fish[0].feedCount = 2;
   st.fish[1].feedCount = 2;
   const rolls = [0.03, 0.005];
@@ -161,11 +162,27 @@ test('Đơn hàng mỗi ngày cố định theo ngày & thưởng +5 Vàng khi x
 test('đủ ảnh WebP cho mọi loài và biến thể trong cache ngoại tuyến', () => {
   const fs = require('fs');
   const sw = fs.readFileSync(__dirname + '/../sw.js', 'utf8');
-  for (const sp of A.SPECIES) for (const v of Object.keys(A.VARIANTS)) {
+  for (const sp of A.SPECIES) for (const v of ['normal', 'gold', 'rainbow']) {
     const file = 'sprites/' + sp.id + '-' + v + '.webp';
     assert(sw.includes("'fish/" + file + "'"), file);
     assert.strictEqual(fs.readFileSync(__dirname + '/' + file).toString('ascii', 8, 12), 'WEBP');
   }
+});
+
+test('Mở hộp: độ hiếm tung lúc mua, tỉ lệ 70/15/9/5/1, cá cũ chưa tung thì tung lúc lớn', () => {
+  const at = r => A.rollVariant(() => r);
+  assert.strictEqual(at(0.005), 'rainbow'); assert.strictEqual(at(0.03), 'gold'); assert.strictEqual(at(0.10), 'crystal');
+  assert.strictEqual(at(0.20), 'silver'); assert.strictEqual(at(0.60), 'normal');
+  let n = 0, N = 100000, c = {}; for (let i = 0; i < N; i++) { const v = A.rollVariant(Math.random); c[v] = (c[v] || 0) + 1; n++; }
+  const near = (v, p) => assert(Math.abs(c[v] / N - p) < 0.01, v + ' ' + c[v] / N);
+  near('normal', .70); near('silver', .15); near('crystal', .09); near('gold', .05); near('rainbow', .01);
+  const st = A.normalizeState({});
+  const b = A.buyFish(st, 'guppy', 10, 0, 'freshwater', () => 0.03);
+  assert.strictEqual(b.variant, 'gold'); assert.strictEqual(st.fish[0].variant, 'gold'); assert.strictEqual(st.fish[0].rolled, true);
+  const old = { id: 99, speciesId: 'guppy', tankId: 'freshwater', elapsedMs: 0, lastTickAt: 0, feedCount: 0, mature: false, variant: 'normal' };
+  assert.strictEqual(old.rolled, undefined);
+  assert.strictEqual(A.isMutant('silver'), false); assert.strictEqual(A.isMutant('rainbow'), true);
+  assert.strictEqual(A.sellPrice({ speciesId: 'koi', variant: 'crystal' }), 76);
 });
 
 test('Đồ trang trí chỉ mua một lần, bố cục từng bể lưu riêng và cất được', () => {

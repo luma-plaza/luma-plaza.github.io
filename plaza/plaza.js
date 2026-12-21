@@ -773,7 +773,8 @@
   }
   function lkRender() {
     const td = today(), spun = ls.get('lpEvSpinDay') === td, prize = ls.get('lpEvSpinPrize') || '';
-    const sp = $('lkSpin'); sp.disabled = spun || evSpinning; sp.textContent = spun ? 'Mai quay tiếp nhé' : evSpinning ? 'Đang quay…' : 'QUAY MIỄN PHÍ';
+    const sp = $('lkSpin'); sp.disabled = spun || evSpinning; sp.textContent = spun ? 'Mai quay tiếp nhé' : evSpinning ? 'Đang quay…' : 'hoặc bấm để quay';
+    const hn = $('lkHint'); if (hn) { hn.hidden = spun || evSpinning; }
     $('lkRes').innerHTML = spun ? `Hôm nay trúng <b>${esc(prize)}</b>` : '';
     $('lkSpinSub').textContent = spun ? 'Hôm nay bạn đã quay rồi · mai có lượt mới' : '1 lượt quay miễn phí mỗi ngày · có cơ hội nổ Jackpot +10 Vàng';
     const chestToday = ls.get('lpEvChestDay') === td, res = lsJ('lpEvChestRes');
@@ -807,28 +808,58 @@
       setTimeout(() => { $('lkChests').querySelectorAll('.lkCh').forEach((x, i) => { if (x !== btn) { x.classList.remove('away'); x.classList.add('open'); x.querySelector('small').textContent = items[i].label; } }); setTimeout(() => { pop.remove(); }, 400); }, 1300);
     }, 700);
   }
-  function lkSpinGo() {
+  // Quay bằng cách CHẠM GIỮ vòng rồi KÉO theo ngón tay; thả tay thì quay tiếp theo đà, chậm dần rồi dừng ở ô trúng. Nút "Quay" chỉ là phương án dự phòng.
+  const lkSet = a => { lkAngle = a; $('lkWheel').style.transform = `rotate(${a}deg)`; };
+  let lkLast = -1;
+  function lkTickAt(a) {
+    const n = EV_SPIN_PRIZES.length, seg = 360 / n, idx = Math.floor((((-a) % 360) + 360) % 360 / seg);
+    if (idx !== lkLast) { if (lkLast >= 0 && window.LumaSound) LumaSound.hover(); lkLast = idx; const p = document.querySelector('.lkPtr'); p.classList.remove('tick'); void p.offsetWidth; p.classList.add('tick'); }
+  }
+  function lkRelease(v) {           // v: độ/giây (dương = chiều kim đồng hồ)
     if (evSpinning || ls.get('lpEvSpinDay') === today()) return;
     evSpinning = true; lkRender();
     const n = EV_SPIN_PRIZES.length, win = evPickWeighted(), seg = 360 / n, jit = (Math.random() - .5) * seg * .6;
-    const target = lkAngle + 360 * 6 + ((360 - ((win + .5) * seg + jit)) - (lkAngle % 360) + 360) % 360;
-    const W = $('lkWheel'), dur = 5200; W.style.transition = `transform ${dur}ms cubic-bezier(.12,.62,.08,1)`; W.style.transform = `rotate(${target}deg)`;
+    const dir = v < 0 ? -1 : 1, power = Math.max(.45, Math.min(1.6, Math.abs(v) / 900)), turns = 3 + Math.round(power * 3);
+    const c = (win + .5) * seg + jit, A0 = lkAngle;
+    const rem = dir > 0 ? ((((-c - A0) % 360) + 360) % 360) : ((((A0 + c) % 360) + 360) % 360);
+    const target = A0 + dir * (360 * turns + rem), dur = 3400 + power * 1900, t0 = performance.now();
     $('lkRes').textContent = ''; document.querySelector('.lkStage').classList.add('spin');
-    let last = -1; const t0 = performance.now();
-    const poll = () => {
-      const m = new DOMMatrix(getComputedStyle(W).transform), ang = (Math.atan2(m.b, m.a) * 180 / Math.PI + 360) % 360, idx = Math.floor(((360 - ang) % 360) / seg);
-      if (idx !== last) { if (last >= 0 && window.LumaSound) LumaSound.hover(); last = idx; const p = document.querySelector('.lkPtr'); p.classList.remove('tick'); void p.offsetWidth; p.classList.add('tick'); }
-      if (performance.now() - t0 < dur + 80) requestAnimationFrame(poll);
-    };
-    requestAnimationFrame(poll);
-    setTimeout(() => {
-      lkAngle = target; evSpinning = false; document.querySelector('.lkStage').classList.remove('spin');
+    const ease = u => 1 - Math.pow(1 - u, 4);
+    const step = now => {
+      const u = Math.min(1, (now - t0) / dur); lkSet(A0 + (target - A0) * ease(u)); lkTickAt(lkAngle);
+      if (u < 1) return requestAnimationFrame(step);
+      lkSet(((target % 360) + 360) % 360); evSpinning = false; document.querySelector('.lkStage').classList.remove('spin');
       const prize = EV_SPIN_PRIZES[win]; ls.set('lpEvSpinDay', today()); ls.set('lpEvSpinPrize', prize.label);
       evGrant(prize, 'ev-spin'); if (window.LumaSound) LumaSound.claim();
       toast('Chúc mừng! Vòng quay trúng ' + prize.label + '!'); lkRender();
       document.querySelector('.lkStage').classList.add('won');
-    }, dur + 120);
+    };
+    requestAnimationFrame(step);
   }
+  function lkSpinGo() { lkRelease(900); }
+  (function lkDrag() {
+    const st = document.querySelector('.lkStage'); let drag = null;
+    const ang = (e, r) => Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI;
+    st.addEventListener('pointerdown', e => {
+      if (evSpinning || ls.get('lpEvSpinDay') === today()) return;
+      const r = st.getBoundingClientRect(); drag = { r, a: ang(e, r), s: [{ t: performance.now(), a: lkAngle }], moved: 0, id: e.pointerId };
+      try { st.setPointerCapture(e.pointerId); } catch (_) {}
+      st.classList.add('grab'); st.classList.remove('won'); e.preventDefault();
+    });
+    st.addEventListener('pointermove', e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      let d = ang(e, drag.r) - drag.a; if (d > 180) d -= 360; if (d < -180) d += 360;
+      drag.a = ang(e, drag.r); drag.moved += Math.abs(d); lkSet(lkAngle + d); lkTickAt(lkAngle);
+      const t = performance.now(); drag.s.push({ t, a: lkAngle }); while (drag.s.length > 2 && t - drag.s[0].t > 120) drag.s.shift();
+    });
+    const up = e => {
+      if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; st.classList.remove('grab');
+      if (d.moved < 14) { const h = $('lkHint'); h.classList.remove('nudge'); void h.offsetWidth; h.classList.add('nudge'); return; }   // chỉ chạm: nhắc kéo
+      const f = d.s[0], l = d.s[d.s.length - 1], dt = Math.max(16, l.t - f.t);
+      lkRelease((l.a - f.a) / dt * 1000 || 700);
+    };
+    st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
+  })();
   $('lkSpin').onclick = lkSpinGo;
   function openEvents() { lkRender(); paintLuckyDot(); openOvl('luckyOvl', 'hub'); document.querySelector('.lkStage').classList.remove('won'); }
 
