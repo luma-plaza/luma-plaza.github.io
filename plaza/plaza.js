@@ -990,6 +990,23 @@
     if ($('pfAch')) $('pfAch').onclick = () => { qWant = 'ach'; openOvl('guideOvl', 'events'); };
     if ($('gdReplay')) $('gdReplay').onclick = () => { closeAll(); if (EMBED) toParent({ tour: 1 }); else startTour2d(); };
     if ($('oGuide')) $('oGuide').onchange = () => { GD.setEnabled($('oGuide').checked); paintGuideBanner(); toParent({ guide: GD.enabled() ? 1 : 0 }); toast(GD.enabled() ? 'Đã bật hướng dẫn gợi ý.' : 'Đã tắt hướng dẫn. Bật lại bất cứ lúc nào trong Cài đặt.'); };
+    if ($('btnFullscreen')) {
+      const fsDoc = () => { try { return (window.top && window.top.document) || document; } catch (e) { return document; } };
+      const syncFs = () => { const d = fsDoc(); $('btnFullscreen').textContent = (d.fullscreenElement || d.webkitFullscreenElement) ? 'Thoát toàn màn hình' : 'Toàn màn hình'; };
+      $('btnFullscreen').onclick = () => {
+        const d = fsDoc(), root = d.documentElement;
+        if (d.fullscreenElement || d.webkitFullscreenElement) {
+          const ex = d.exitFullscreen || d.webkitExitFullscreen;
+          if (ex) ex.call(d);
+        } else {
+          const req = root.requestFullscreen || root.webkitRequestFullscreen;
+          if (!req) { toast('Trình duyệt này không hỗ trợ toàn màn hình (trên iPhone hãy Thêm vào MH chính).'); return; }
+          try { const p = req.call(root, { navigationUI: 'hide' }); if (p && p.catch) p.catch(() => toast('Không bật được toàn màn hình.')); } catch (e) { toast('Không bật được toàn màn hình.'); }
+        }
+      };
+      try { fsDoc().addEventListener('fullscreenchange', syncFs); } catch (e) {}
+      syncFs();
+    }
     document.addEventListener('lpguide', () => { paintGuide(); paintGuideBanner(); });
     addEventListener('focus', () => { paintGuideBanner(); });
     addEventListener('pageshow', () => { paintGuideBanner(); });

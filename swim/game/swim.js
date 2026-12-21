@@ -836,15 +836,18 @@ function makeFish3D(tex, tint) {
 }
 function applySprite() {
   const id = pickId();
-  if (id === 'none') { if (m3d) m3d.visible = false; sprKey = ''; return; }
-  const vr = bestVar[id] || 'normal', sheet = vr === 'silver' || vr === 'crystal' ? 'normal' : vr, key = id + '|' + vr;
+  const isDef = id === 'none';
+  const vr = isDef ? 'normal' : (bestVar[id] || 'normal');
+  const sheet = vr === 'silver' || vr === 'crystal' ? 'normal' : vr;
+  const spriteId = isDef ? 'guppy' : id;
+  const key = isDef ? 'default' : (id + '|' + vr);
   if (key === sprKey) { if (m3d) m3d.visible = true; return; }
   sprKey = key;
-  new THREE.TextureLoader().load('../fish/sprites/' + id + '-' + sheet + '.webp', tex => {
+  new THREE.TextureLoader().load('../fish/sprites/' + spriteId + '-' + sheet + '.webp', tex => {
     if (sprKey !== key) return;
     tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
     if (m3d) { fishSpr.remove(m3d); m3d.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); }
-    m3d = makeFish3D(tex, sprTint[vr]); fishSpr.add(m3d);
+    m3d = makeFish3D(tex, isDef ? undefined : sprTint[vr]); fishSpr.add(m3d);
   });
 }
 

@@ -240,7 +240,7 @@ html body .pPop{font:700 32px/1 var(--serif);letter-spacing:.05em;color:#fffdf6;
 html body .pPop small{font:700 11.5px/1 var(--font);letter-spacing:.22em;color:#ffe59e}
 html body .pPop.big{font-size:42px;color:#fff4c2;text-shadow:0 2px 4px rgba(2,12,28,.95),0 0 16px rgba(255,211,106,.95),0 0 32px rgba(255,174,46,.7)}
 /* banner vùng / Tầng 2 kiểu Genshin (không hộp) + nháy đỏ viền khi mất tim */
-#zoneBanner{position:absolute;left:0;right:0;top:19%;text-align:center;pointer-events:none;z-index:8;opacity:0;transform:translateY(8px);transition:opacity .35s,transform .4s}
+#zoneBanner{position:absolute;left:0;right:0;top:35%;text-align:center;pointer-events:none;z-index:8;opacity:0;transform:translateY(8px);transition:opacity .35s,transform .4s}
 #zoneBanner.on{opacity:1;transform:translateY(0)}
 #zoneBanner b{display:block;font:700 22px/1.2 var(--serif);letter-spacing:.14em;text-transform:uppercase;
   background:linear-gradient(180deg,#fffef8 0%,#ffe8a8 55%,#e2a438 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
