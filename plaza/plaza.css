@@ -125,11 +125,11 @@ svg.li{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;str
 .pill .pi.img{position:absolute;left:-10px;top:-7px;width:50px;height:50px;transform:skewX(10deg);
   background:var(--ic) center/86% no-repeat;filter:drop-shadow(0 3px 3px rgba(0,0,0,.55))}
 .secTag{
-  position:relative;margin-left:auto;padding:6px 11px;border-radius:9px;border:1px solid transparent;
-  font:700 10.5px/1 var(--font);letter-spacing:.04em;color:var(--gold-0);text-shadow:0 1px 2px rgba(0,0,0,.8);
-  background:var(--lux-bg) padding-box,var(--lux-rim) border-box;
-  box-shadow:var(--lux-sh);
+  position:relative;margin-left:auto;padding-left:10px;border:0;background:none;box-shadow:none;
+  font:700 11px/1.2 var(--font);letter-spacing:.03em;color:var(--gold-1);
+  text-shadow:0 1px 4px rgba(0,0,0,.95),0 0 10px rgba(var(--blue-10-rgb),.9);
 }
+.secTag::before{content:'◆';position:absolute;left:0;top:50%;transform:translateY(-52%);font-size:7px;color:var(--gold-2);opacity:.85}
 .secN{margin-left:auto;font:700 11px/1.2 var(--font);color:var(--gray-0);text-shadow:0 1px 3px #000}
 
 /* ---------- thẻ nổi bật LUMA POKER (tranh phòng VIP + logo + nút xanh 3D) ---------- */
