@@ -142,7 +142,7 @@
       s.innerHTML = `<div class="ring"></div><div class="av"></div><div class="lv"></div><div class="nm"></div><div class="stk"></div>
         <div class="bub ${side}" data-side="${side}"></div><div class="handname"></div><div class="tell"></div>`;
       st.appendChild(s);
-      s.querySelector('.av').onclick = () => { const q = G.people[i]; if (!G.T) return; if (!q || !G.T.seats[i]) { if (i !== HERO && G.seatMenu) G.seatMenu(i); return; } if (G.mode === 'online') { if (i !== HERO && G.seatMenu) G.seatMenu(i); else LP.toast(heroName()); return; } if (q && i !== HERO && G.openThrow) { G.openThrow(i); return; } if (q) LP.toast(i === HERO ? 'Bạn · cấp ' + q.lv : q.name + ' · cấp ' + q.lv); };
+      s.querySelector('.av').onclick = () => { const q = G.people[i]; if (!G.T) return; if (!q || !G.T.seats[i]) { if (i !== HERO && G.seatMenu) G.seatMenu(i); return; } if (i !== HERO && G.openThrow) { G.openThrow(i); return; } LP.toast(i === HERO ? 'Bạn · cấp ' + q.lv : q.name + ' · cấp ' + q.lv); };
       const b = document.createElement('div'); b.className = 'bet'; b.id = 'bet' + i; const bp = betPos(i); b.style.left = bp[0] + 'px'; b.style.top = bp[1] + 'px'; b.style.opacity = 0;
       st.appendChild(b);
     });
@@ -330,7 +330,7 @@
       await revealAll(Object.fromEntries(Object.entries(e.hands).map(([k, v]) => [k, v.cards])));
       G.disp.showdown = e;
       Object.entries(e.hands).forEach(([i, h]) => { const n = $('seat' + i).querySelector('.handname'); n.textContent = h.name; n.classList.add('on'); });
-      await wait(700);
+      await wait(1300);
     },
     async refund(e) {
       await collectBets(); const p = G.pos[e.seat];
@@ -357,10 +357,15 @@
       const big = e.amt >= G.T.bb * 25;
       S(heroWon ? (big ? 'bigwin' : 'win') : 'chips-pot');
       await Promise.all(ps);
+      if (e.seats.length) {
+        const w0 = e.seats[0], wn = w0 === HERO ? 'BẠN' : ((G.people[w0] && G.people[w0].name) || 'ĐỐI THỦ').toUpperCase();
+        const hName = sd && sd.hands[w0] ? ' · ' + sd.hands[w0].name.toUpperCase() : '';
+        FX.stamp(`${wn} THẮNG${hName} +${fmt(e.amt)}`, 225, 420, heroWon ? '#ffe9a3' : '#e8f0ff');
+      }
       e.seats.forEach((w, k) => {
         const g = each + (k < e.amt - each * e.seats.length ? 1 : 0), p = G.pos[w], el = $('seat' + w).querySelector('.stk'), from = G.disp.stack[w];
         G.disp.stack[w] += g; FX.count(el, from, G.disp.stack[w], 700, fmt); gain(w, g);
-        if (w === HERO || big) FX.coins(p[0], p[1], big ? 34 : 16);
+        if (w === HERO || big) FX.coins(p[0], p[1], big ? 40 : 22);
         if (big && G.botEmote) G.botEmote(w, true);
       });
       if (heroWon) {
@@ -368,14 +373,14 @@
         const cat = sd && sd.hands[HERO] ? K.category(sd.hands[HERO].score) : -1;
         if (G.say) G.say(big ? 'bigwin' : 'win');
         if (cat >= 6) { S('rare'); LP.music.duck(3000); FX.rare(K.CAT[cat].toUpperCase() + '!', '+' + fmt(e.amt) + ' chip'); LP.buzz('heavy'); }
-        else if (big) FX.confetti(50);
+        else if (big || sd) FX.confetti(big ? 60 : 26);
       }
-      await wait(e.main === false ? 500 : 900);
+      await wait(e.main === false ? 900 : 1650);
     },
     async end() {
       if (G.mood === 'tense') { G.mood = 'table'; LP.music.set('table'); }
       G.disp.stack = G.T.seats.map(s => s ? s.stack : 0); paintAll();
-      await wait(1100);
+      await wait(1300);
     }
   };
   function gain(i, g) {
@@ -392,7 +397,7 @@
         const x = p[0] + (p[0] < 225 ? 26 : -86) + k * 30, y = p[1] - 30;
         place(c, x, y, k ? 6 : -6); requestAnimationFrame(() => requestAnimationFrame(() => c.classList.add('up')));
       });
-      S('flip'); await wait(quick ? 120 : 260);
+      S('flip'); await wait(quick ? 140 : 380);
     }
   }
 
