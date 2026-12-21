@@ -4,6 +4,8 @@
 
 ## Hiện tại (21/12/2026, Claude)
 
+- LUMA RUN bản thử R0+R1 (Sếp chốt camera 3D, còn lại theo docs/CA-CHAY.md): run/core/run.js (lõi thuần, 17 test trong run/selftest.js, npm test đã gọi), run/index.html + run/game/run.{js,css} (Three.js, 3 làn, vuốt/chạm nửa màn/bàn phím, 3 tim, Vàng theo mốc 500/1.200/2.500/4.500 m trần 100/ngày ghi lpSharedWallet source 'run', lưu lpRunState). Chạy thử: /run/index.html (?fps hiện FPS, ?motion bỏ giảm chuyển động). Đã thử trên trình duyệt thử ở 360x640, 390x844, 412x915: audit-ui sạch, vuốt/chạm/nhảy/lặn đúng, chết ra bảng Hết ván, Vàng cộng đúng 1 lần. 54–86 lệnh vẽ, ~60 FPS. CHƯA: nhạc, hình đẹp (đoạn đường Blender, cá thấp tam giác), nối Plaza (ô Đấu trường, cổng 3D mở thật), sw.js precache, thử máy thật, kỹ năng cá, trang trí.
+
 - Đã viết đề xuất thiết kế game chạy vô tận dưới nước thay Đấu trường: docs/CA-CHAY.md (LUMA RUN tên tạm; 3 làn vuốt, camera sau lưng bằng Three.js, mốc Vàng theo quãng đường trần 100/ngày, cá Reef làm áo, mốc R0–R3). Chưa có mã. Chờ Sếp chốt 4 việc ở mục 11 (tên, luật Vàng, 3D hay 2D cuộn, cá Reef làm áo).
 
 - SẢNH 3D ĐÃ LÀ SẢNH MẶC ĐỊNH (21/12): index.html (gốc) tự chuyển sang sanh3d/ trừ khi có ?lobby=2d, ?open=, ?srv=, localStorage lpLobby='2d' (bấm "Chế độ nhẹ" trong 3D), saveData hoặc không có WebGL. Từ game bấm Về Plaza: 3D chạy hiệu ứng lùi ra đúng khu (sessionStorage lpEnter→lpExit, không cần sửa game). Kho Vàng/Điểm danh/Bạn bè trong 3D mở sảnh 2D (?lobby=2d, Bạn bè mở bảng bạn bè). Cài đặt Plaza có nút "Vào sảnh 3D". sw.js lpz-v61 precache sanh3d, vendor, room. Đã thử luồng thật trên trình duyệt thử: gốc→3D, Reef→về→lùi ra, Chế độ nhẹ nhớ lựa chọn. Chưa thử máy thật; nút Đóng (.px) bảng cài đặt 34px là lỗi cũ, chưa sửa.

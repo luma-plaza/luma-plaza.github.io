@@ -1,0 +1,127 @@
+/* LUMA RUN — lõi luật chạy vô tận dưới nước (thuần logic, không chạm DOM, chạy được trong Node).
+ * Thiết kế: docs/CA-CHAY.md. Đơn vị mét; 3 làn; cá đứng yên ở z=0, thế giới trôi về phía cá (dist tăng dần).
+ * Vàng: đạt mốc quãng đường (mét + thưởng ngọc trai) trong MỘT ván thì nhận Vàng ngay, có trần theo ngày (DAILY_GOLD_CAP). */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.RUN_CORE = factory();
+})(this, function () {
+  'use strict';
+  const LANES = 3, LANE_W = 1.7, LANE_TIME = .16;           // làn -1,0,1; đổi làn mất 0,16 giây
+  const HEARTS = 3, INVUL = 1.5;
+  const JUMP_T = .75, JUMP_H = 1.7, DIVE_T = .65;            // nhảy / lặn kéo dài bao lâu
+  const V0 = 8, V_MAX = 18, V_RAMP = 250;                    // tốc độ: 8 + dist/250, trần 18 m/giây
+  const SPAWN_AHEAD = 70, BEHIND = 6;
+  const PEARL_BONUS = 5;                                     // mỗi ngọc trai cộng 5 điểm quãng đường
+  const REWARD_TIERS = [{score: 500, gold: 1}, {score: 1200, gold: 2}, {score: 2500, gold: 3}, {score: 4500, gold: 5}];
+  const DAILY_GOLD_CAP = 100;
+  // Loại chướng ngại: low = nhảy qua được, high = lặn qua được, block = phải đổi làn.
+  const TYPES = {coral: 'low', net: 'high', rock: 'block', jelly: 'block'};
+
+  const speedAt = dist => Math.min(V_MAX, V0 + dist / V_RAMP);
+  const rowGap = dist => Math.max(9.5, 18 - dist / 220);   // luôn đủ chỗ đổi 2 làn (2 × 0,16 giây × 18 m/s ≈ 5,8 m)
+
+  function newGame(rng) {
+    rng = rng || Math.random;
+    const g = {
+      rng, t: 0, dist: 0, bonus: 0, pearls: 0, hearts: HEARTS, invul: 0, over: false,
+      lane: 0, x: 0, fromX: 0, moveT: 1,                     // x: vị trí ngang hiện tại (mét), moveT 0..1 trong lúc đổi làn
+      jumpT: 0, diveT: 0, claimed: 0,
+      obs: [], nextZ: 22, events: [], rowId: 0
+    };
+    gen(g);
+    return g;
+  }
+  const score = g => Math.floor(g.dist) + g.bonus;
+  const laneX = l => l * LANE_W;
+  const pick = (rng, arr) => arr[Math.floor(rng() * arr.length) % arr.length];
+
+  /* Sinh các hàng chướng ngại phía trước. Mỗi hàng luôn chừa ÍT NHẤT MỘT làn hoàn toàn trống. */
+  function gen(g) {
+    while (g.nextZ < g.dist + SPAWN_AHEAD) {
+      const z = g.nextZ, d = Math.min(.75, .25 + g.dist / 1800), r = g.rng;
+      const free = Math.floor(r() * LANES) - 1;
+      const blocked = [-1, 0, 1].filter(l => l !== free);
+      const row = ++g.rowId;
+      const heavy = r() < d;                                  // dày: chặn 2 làn; thưa: chặn 1 làn
+      const use = heavy ? blocked : [pick(r, blocked)];
+      const easy = g.dist < 150;                              // đoạn đầu chỉ có san hô và lưới
+      const kinds = easy ? ['coral', 'net'] : ['coral', 'net', 'coral', 'net', 'rock', 'jelly'];
+      for (const l of use) g.obs.push({z, lane: l, type: pick(r, kinds), row, hit: false});
+      for (const l of [-1, 0, 1]) if (!use.includes(l) && l !== free && r() < .5) g.obs.push({z, lane: l, type: 'pearl', row, hit: false});
+      if (r() < .7) for (let k = 1; k <= 3; k++) g.obs.push({z: z - 2.2 * k - 1, lane: free, type: 'pearl', row: -row, hit: false});   // vệt ngọc dẫn qua làn trống
+      g.nextZ += rowGap(g.dist) + r() * 5;
+    }
+  }
+
+  function laneMove(g, dir) {
+    const to = Math.max(-1, Math.min(1, g.lane + dir));
+    if (to === g.lane) return false;
+    g.fromX = g.x; g.lane = to; g.moveT = 0; g.events.push({e: 'lane'});
+    return true;
+  }
+  function jump(g) { if (g.over || g.jumpT > 0 || g.diveT > 0) return false; g.jumpT = JUMP_T; g.events.push({e: 'jump'}); return true; }
+  function dive(g) { if (g.over || g.diveT > 0 || g.jumpT > 0) return false; g.diveT = DIVE_T; g.events.push({e: 'dive'}); return true; }
+  const air = g => g.jumpT > 0 ? Math.sin((1 - g.jumpT / JUMP_T) * Math.PI) * JUMP_H : 0;     // độ cao (m)
+  const deep = g => g.diveT > 0 ? Math.sin((1 - g.diveT / DIVE_T) * Math.PI) : 0;               // độ sâu 0..1
+
+  /* Có né được chướng ngại này không, ở thời điểm hiện tại? */
+  function dodges(g, type) {
+    const k = TYPES[type];
+    if (k === 'low') return air(g) > .75;       // đang ở trên cao
+    if (k === 'high') return deep(g) > .55;     // đang lặn sâu
+    return false;
+  }
+
+  function step(g, dt) {
+    if (g.over) return g;
+    g.t += dt; g.invul = Math.max(0, g.invul - dt);
+    g.dist += speedAt(g.dist) * dt;
+    if (g.moveT < 1) { g.moveT = Math.min(1, g.moveT + dt / LANE_TIME); const k = g.moveT * g.moveT * (3 - 2 * g.moveT); g.x = g.fromX + (laneX(g.lane) - g.fromX) * k; }
+    else g.x = laneX(g.lane);
+    if (g.jumpT > 0) g.jumpT = Math.max(0, g.jumpT - dt);
+    if (g.diveT > 0) g.diveT = Math.max(0, g.diveT - dt);
+    for (const o of g.obs) {
+      if (o.hit) continue;
+      const dz = o.z - g.dist;                              // >0: còn ở phía trước
+      if (dz > .55 || dz < -.55) continue;
+      if (Math.abs(g.x - laneX(o.lane)) > LANE_W * .45) continue;
+      if (o.type === 'pearl') { o.hit = true; g.pearls++; g.bonus += PEARL_BONUS; g.events.push({e: 'pearl'}); continue; }
+      if (dodges(g, o.type)) continue;
+      if (g.invul > 0) continue;
+      o.hit = true; g.hearts--; g.invul = INVUL; g.events.push({e: 'hit', type: o.type});
+      if (g.hearts <= 0) { g.over = true; g.events.push({e: 'over'}); break; }
+    }
+    g.obs = g.obs.filter(o => o.z > g.dist - BEHIND);
+    gen(g);
+    return g;
+  }
+  const drain = g => g.events.splice(0);
+
+  /* ---------- Vàng ---------- */
+  const tierGold = s => REWARD_TIERS.reduce((best, t) => s >= t.score ? t.gold : best, 0);
+  const nextTier = s => REWARD_TIERS.find(t => s < t.score) || null;
+  const newSave = () => ({v: 1, best: 0, day: '', goldToday: 0, games: 0, pearls: 0, gold: 0});
+  function normalizeSave(o) {
+    const s = newSave(), n = v => Math.max(0, Math.floor(Number(v) || 0));
+    if (o && typeof o === 'object') { s.best = n(o.best); s.goldToday = n(o.goldToday); s.games = n(o.games); s.pearls = n(o.pearls); s.gold = n(o.gold); s.day = typeof o.day === 'string' ? o.day : ''; }
+    return s;
+  }
+  function rollDay(save, day) { if (save.day !== day) { save.day = day; save.goldToday = 0; } return save; }
+  /* Gọi mỗi khung: trả số Vàng được cộng thêm ngay (có thể 0). */
+  function claim(save, g, day) {
+    rollDay(save, day);
+    const want = tierGold(score(g)) - g.claimed;
+    if (want <= 0) return {granted: 0, wanted: 0, left: Math.max(0, DAILY_GOLD_CAP - save.goldToday)};
+    g.claimed += want;
+    const granted = Math.max(0, Math.min(want, DAILY_GOLD_CAP - save.goldToday));
+    save.goldToday += granted; save.gold += granted;
+    return {granted, wanted: want, left: DAILY_GOLD_CAP - save.goldToday};
+  }
+  function endGame(save, g) { save.best = Math.max(save.best, score(g)); save.games++; save.pearls += g.pearls; return save; }
+
+  return {
+    LANES, LANE_W, HEARTS, INVUL, JUMP_T, JUMP_H, DIVE_T, REWARD_TIERS, DAILY_GOLD_CAP, TYPES, PEARL_BONUS,
+    newGame, step, laneMove, jump, dive, air, deep, dodges, drain, score, speedAt, rowGap, laneX, gen,
+    tierGold, nextTier, newSave, normalizeSave, rollDay, claim, endGame
+  };
+});

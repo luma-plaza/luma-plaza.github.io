@@ -1,0 +1,139 @@
+/* Tự kiểm lõi LUMA RUN (run/core/run.js) — chạy bằng Node */
+'use strict';
+const assert = require('assert');
+const R = require('./core/run.js');
+let passed = 0;
+function test(name, fn) {
+  try { fn(); passed++; console.log('  ok   ' + name); }
+  catch (e) { console.log('  LỖI  ' + name + '\n       ' + (e && e.message)); process.exitCode = 1; }
+}
+const seeded = (s = 7) => () => (s = (s * 16807) % 2147483647) / 2147483647;
+const clear = g => { g.obs.length = 0; g.nextZ = 1e9; };      // dọn đường để thử từng tình huống
+const put = (g, type, lane, ahead) => g.obs.push({z: g.dist + ahead, lane, type, row: 99, hit: false});
+const run = (g, sec, dt = 1 / 60) => { for (let t = 0; t < sec && !g.over; t += dt) R.step(g, dt); };
+
+test('mọi hàng chướng ngại luôn chừa ít nhất một làn hoàn toàn trống (nhiều hạt giống, đi 6000 m)', () => {
+  for (let seed = 1; seed <= 12; seed++) {
+    const g = R.newGame(seeded(seed)); g.dist = seed * 500;
+    for (let i = 0; i < 400; i++) { g.dist += 12; R.gen(g); }
+    const rows = {};
+    for (const o of g.obs) if (o.row > 0 && o.type !== 'pearl') (rows[o.row] = rows[o.row] || new Set()).add(o.lane);
+    for (const [id, set] of Object.entries(rows)) assert.ok(set.size <= 2, 'hàng ' + id + ' chặn cả 3 làn');
+  }
+});
+
+test('khoảng cách giữa hai hàng luôn đủ để đổi 2 làn ở tốc độ trần', () => {
+  const need = 2 * 0.16 * R.speedAt(1e9) * 1.0;     // ~5,8 m
+  for (const d of [0, 500, 2000, 10000]) assert.ok(R.rowGap(d) > need + 3, 'gap ' + d);
+  const g = R.newGame(seeded(5)); g.dist = 3000; for (let i = 0; i < 100; i++) { g.dist += 12; R.gen(g); }
+  const zs = [...new Set(g.obs.filter(o => o.row > 0 && o.type !== 'pearl').map(o => o.z))].sort((a, b) => a - b);
+  for (let i = 1; i < zs.length; i++) assert.ok(zs[i] - zs[i - 1] >= R.rowGap(0) - 1e-9 || zs[i] - zs[i - 1] > 9.4);
+});
+
+test('cùng hạt giống cho cùng một đường chạy', () => {
+  const a = R.newGame(seeded(9)), b = R.newGame(seeded(9));
+  assert.deepStrictEqual(a.obs, b.obs);
+});
+
+test('tốc độ tăng dần 8 → 18 m/giây và có trần', () => {
+  assert.strictEqual(R.speedAt(0), 8);
+  assert.ok(R.speedAt(1000) > R.speedAt(500));
+  assert.strictEqual(R.speedAt(1e6), 18);
+});
+
+test('đổi làn có trần ±1 và mất 0,16 giây', () => {
+  const g = R.newGame(seeded(1)); clear(g);
+  assert.ok(R.laneMove(g, 1)); assert.strictEqual(g.lane, 1);
+  assert.ok(!R.laneMove(g, 1)); assert.strictEqual(g.lane, 1);
+  run(g, .05); assert.ok(g.x > 0 && g.x < R.laneX(1));
+  run(g, .2); assert.ok(Math.abs(g.x - R.laneX(1)) < 1e-9);
+});
+
+test('san hô: đâm thì mất tim, nhảy qua thì không', () => {
+  let g = R.newGame(seeded(1)); clear(g); put(g, 'coral', 0, 6); run(g, 1); assert.strictEqual(g.hearts, 2);
+  g = R.newGame(seeded(1)); clear(g); put(g, 'coral', 0, 8 * .38 + .0); R.jump(g); run(g, 1.2); assert.strictEqual(g.hearts, 3, 'nhảy phải né được');
+});
+
+test('lưới treo: lặn né được, nhảy không né được', () => {
+  let g = R.newGame(seeded(1)); clear(g); put(g, 'net', 0, 8 * .32); R.dive(g); run(g, 1.2); assert.strictEqual(g.hearts, 3);
+  g = R.newGame(seeded(1)); clear(g); put(g, 'net', 0, 8 * .38); R.jump(g); run(g, 1.2); assert.strictEqual(g.hearts, 2);
+});
+
+test('đá và sứa chỉ né được bằng cách đổi làn', () => {
+  for (const type of ['rock', 'jelly']) {
+    let g = R.newGame(seeded(1)); clear(g); put(g, type, 0, 8 * .38); R.jump(g); run(g, 1.2); assert.strictEqual(g.hearts, 2, type + ' nhảy');
+    g = R.newGame(seeded(1)); clear(g); put(g, type, 0, 9); R.laneMove(g, 1); run(g, 1.6); assert.strictEqual(g.hearts, 3, type + ' đổi làn');
+  }
+});
+
+test('bị đâm thì vô địch 1,5 giây (không mất 2 tim cùng lúc), hết giờ thì chịu lại', () => {
+  const g = R.newGame(seeded(1)); clear(g); put(g, 'rock', 0, 3); put(g, 'rock', 0, 7); run(g, 1.4);
+  assert.strictEqual(g.hearts, 2, 'trong lúc vô địch không mất thêm');
+  put(g, 'rock', 0, 5); run(g, 1.2); assert.strictEqual(g.hearts, 1);
+});
+
+test('hết tim thì kết thúc ván và dừng chạy', () => {
+  const g = R.newGame(seeded(1)); clear(g);
+  for (let i = 0; i < 3; i++) { put(g, 'rock', 0, 4); run(g, 2.0); }
+  assert.ok(g.over); assert.strictEqual(g.hearts, 0);
+  const d = g.dist; R.step(g, 1); assert.strictEqual(g.dist, d);
+  assert.ok(R.drain(g).some(e => e.e === 'over'));
+});
+
+test('ngọc trai: ăn được, cộng điểm, không mất tim, ăn một lần', () => {
+  const g = R.newGame(seeded(1)); clear(g); put(g, 'pearl', 0, 3);
+  run(g, 1); assert.strictEqual(g.pearls, 1); assert.strictEqual(g.hearts, 3);
+  assert.strictEqual(R.score(g), Math.floor(g.dist) + R.PEARL_BONUS);
+});
+
+test('chướng ngại ở làn khác không đụng mình', () => {
+  const g = R.newGame(seeded(1)); clear(g); put(g, 'rock', 1, 3); run(g, 1); assert.strictEqual(g.hearts, 3);
+});
+
+test('không nhảy và lặn chồng nhau, không nhảy lúc đang nhảy', () => {
+  const g = R.newGame(seeded(1)); clear(g);
+  assert.ok(R.jump(g)); assert.ok(!R.jump(g)); assert.ok(!R.dive(g));
+  run(g, 1); assert.ok(R.dive(g));
+});
+
+test('Vàng: đạt mốc thì nhận ngay, mỗi mốc một lần, theo tổng của mốc', () => {
+  const save = R.newSave(), g = R.newGame(seeded(1)); clear(g);
+  g.dist = 499; assert.strictEqual(R.claim(save, g, 'd1').granted, 0);
+  g.dist = 500; assert.strictEqual(R.claim(save, g, 'd1').granted, 1);
+  assert.strictEqual(R.claim(save, g, 'd1').granted, 0);
+  g.dist = 1300; assert.strictEqual(R.claim(save, g, 'd1').granted, 1);   // tổng 2, đã có 1
+  g.dist = 4600; assert.strictEqual(R.claim(save, g, 'd1').granted, 3);   // tổng 5, đã có 2
+  assert.strictEqual(save.goldToday, 5);
+});
+
+test('Vàng: ngọc trai cũng tính vào mốc; trần 100 Vàng/ngày; sang ngày mới thì đặt lại', () => {
+  const save = R.newSave(), g = R.newGame(seeded(1)); clear(g);
+  g.dist = 450; g.bonus = 50; assert.strictEqual(R.claim(save, g, 'd1').granted, 1);
+  save.goldToday = 99;
+  const g2 = R.newGame(seeded(1)); clear(g2); g2.dist = 4600;
+  const r = R.claim(save, g2, 'd1'); assert.strictEqual(r.granted, 1); assert.strictEqual(r.wanted, 5); assert.strictEqual(save.goldToday, 100);
+  const g3 = R.newGame(seeded(1)); clear(g3); g3.dist = 600; assert.strictEqual(R.claim(save, g3, 'd1').granted, 0);
+  const g4 = R.newGame(seeded(1)); clear(g4); g4.dist = 600;
+  assert.strictEqual(R.claim(save, g4, 'd2').granted, 1);   // sang ngày mới: Vàng hôm nay về 0 nên nhận lại được
+  assert.strictEqual(save.goldToday, 1);
+  assert.strictEqual(save.goldToday <= R.DAILY_GOLD_CAP, true);
+});
+
+test('lưu: dữ liệu hỏng về mặc định, kỷ lục và số ván cập nhật', () => {
+  assert.deepStrictEqual(R.normalizeSave('rác'), R.newSave());
+  const s = R.normalizeSave({best: -5, gold: 'x', games: 2.7}); assert.strictEqual(s.best, 0); assert.strictEqual(s.games, 2);
+  const g = R.newGame(seeded(1)); g.dist = 777; g.pearls = 4; R.endGame(s, g);
+  assert.strictEqual(s.best, 777); assert.strictEqual(s.games, 3); assert.strictEqual(s.pearls, 4);
+});
+
+test('chạy tự động 3000 giây không lỗi, đường luôn được sinh đủ phía trước', () => {
+  const g = R.newGame(seeded(4)); const rng = seeded(8);
+  for (let i = 0; i < 3000 * 60 && !g.over; i++) {
+    if (i % 25 === 0) { const a = rng(); if (a < .4) R.laneMove(g, rng() < .5 ? -1 : 1); else if (a < .6) R.jump(g); else if (a < .8) R.dive(g); }
+    R.step(g, 1 / 60);
+    assert.ok(g.nextZ >= g.dist + 70 - 1 || g.over);
+  }
+  assert.ok(g.obs.length < 400, 'danh sách chướng ngại phải được dọn');
+});
+
+console.log(passed + ' đạt' + (process.exitCode ? ', CÓ LỖI' : ', 0 lỗi'));

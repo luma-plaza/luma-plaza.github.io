@@ -79,7 +79,11 @@ Nhạc nền riêng sinh bằng ACE-Step như Blocks (một bản "dưới nư�
 - **R2 — hình đẹp:** đoạn đường nướng sáng từ Blender, mô hình cá thấp tam giác, hiệu ứng nước, nhạc.
 - **R3 — nối Plaza:** ô thẻ, cổng 3D mở thật, precache, kỹ năng cá, cửa hàng trang trí.
 
-## 11. Cần Sếp chốt trước khi làm R0
+## 11. Sếp đã chốt (21/12): camera 3D; các mục còn lại theo đề xuất (tên LUMA RUN, luật Vàng mục 6, cá Reef làm áo ở bước sau)
+
+Tiến độ: R0 và R1 (lõi + Vàng + lưu) đã làm trong run/ (bản thử hình khối, chưa nhạc, chưa nối Plaza, chưa vào sw.js). Điểm quãng đường = mét + 5 điểm mỗi ngọc trai.
+
+## 11b. (cũ) Cần chốt trước khi làm R0
 
 1. **Tên game** (LUMA RUN là tên tạm; hợp với ô "Đấu trường" cũ thế nào).
 2. **Luật Vàng** ở mục 6 (mốc quãng đường, trần 100/ngày, tính chung hay riêng với trần tổng).
