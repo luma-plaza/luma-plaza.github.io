@@ -521,7 +521,7 @@ function frame(now) {
   fish.position.set(x, .95 + air - deep * .68 + Math.sin(tt * 4) * .03, 0);
   fish.rotation.z = g ? -(R.laneX(g.lane) - g.x) * .18 : 0;
   fish.rotation.x = g ? (g.jumpT > 0 ? -.25 : g.diveT > 0 ? .3 : 0) : 0;
-  if (bgmOn && g && mode === 'play') bgm.playbackRate = 1 + Math.max(0, (R.speedAt(dist) - 8)) / 10 * .1;
+  if (bgmOn && g && mode === 'play') bgm.playbackRate = 1 + Math.max(0, (R.speedAt(dist) - 14)) / 12 * .14;
   tail.rotation.y = Math.sin(tt * (g && mode === 'play' ? 16 : 6)) * .38;
   fish.visible = !(g && g.invul > 0 && Math.floor(tt * 14) % 2 === 0);
   // camera sau lưng cá (nghiêng nhẹ theo làn + mở rộng FOV khi bơi nhanh)
@@ -530,8 +530,8 @@ function frame(now) {
   camera.position.set(x * .55 + sh, 3.5 + air * .25 + sh, 6.6);
   camera.lookAt(x * .3, 1.0, -9);
   camera.rotation.z += g ? -(R.laneX(g.lane) - g.x) * .022 : 0;
-  const spd = g && mode === 'play' ? R.speedAt(dist) : 8;
-  const tFov = 62 + Math.min(5.5, Math.max(0, spd - 8) * .55) + air * .8;
+  const spd = g && mode === 'play' ? R.speedAt(dist) : 14;
+  const tFov = 63 + Math.min(8, Math.max(0, spd - 14) * .67) + air * .8;
   if (Math.abs(camera.fov - tFov) > .05) { camera.fov += (tFov - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix(); }
   // 3 tầng độ sâu (Biome): Rạn san hô ngọc → Vực Sapphire hoàng gia → Đáy biển phát quang
   if (dist < 600) {

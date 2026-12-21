@@ -49,7 +49,7 @@ test('mọi hàng chướng ngại luôn chừa ít nhất một làn hoàn toà
 });
 
 test('khoảng cách giữa hai hàng luôn đủ để đổi 2 làn ở tốc độ trần', () => {
-  const need = 2 * 0.16 * R.speedAt(1e9) * 1.0;     // ~5,8 m
+  const need = 2 * 0.12 * R.speedAt(1e9) * 1.0;     // ~6,24 m
   for (const d of [0, 500, 2000, 10000]) assert.ok(R.rowGap(d) > need + 3, 'gap ' + d);
   const g = R.newGame(seeded(5)); g.dist = 3000; for (let i = 0; i < 100; i++) { g.dist += 12; R.gen(g); }
   const zs = [...new Set(g.obs.filter(o => o.row > 0 && o.type !== 'pearl').map(o => o.z))].sort((a, b) => a - b);
@@ -61,13 +61,13 @@ test('cùng hạt giống cho cùng một đường chạy', () => {
   assert.deepStrictEqual(a.obs, b.obs);
 });
 
-test('tốc độ tăng dần 8 → 18 m/giây và có trần', () => {
-  assert.strictEqual(R.speedAt(0), 8);
+test('tốc độ tăng dần 14 → 26 m/giây và có trần', () => {
+  assert.strictEqual(R.speedAt(0), 14);
   assert.ok(R.speedAt(1000) > R.speedAt(500));
-  assert.strictEqual(R.speedAt(1e6), 18);
+  assert.strictEqual(R.speedAt(1e6), 26);
 });
 
-test('đổi làn có trần ±1 và mất 0,16 giây', () => {
+test('đổi làn có trần ±1 và mất 0,12 giây', () => {
   const g = R.newGame(seeded(1)); clear(g);
   assert.ok(R.laneMove(g, 1)); assert.strictEqual(g.lane, 1);
   assert.ok(!R.laneMove(g, 1)); assert.strictEqual(g.lane, 1);

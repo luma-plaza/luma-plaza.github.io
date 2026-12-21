@@ -4,22 +4,23 @@
 
 ## Hiện tại (cập nhật 21/12/2026, bởi Antigravity)
 
-- Mục tiêu đang theo: nâng cấp cảnh 3D dưới nước, địa hình và cảm giác bơi của **LUMA SWIM** (song song Sảnh 3D `v88` đã chốt).
-- Vừa xong trong phiên này (tiếp nối `03fe87e`):
-  - **Nâng cấp cảnh 3D dưới nước & cảm giác bơi (`swim/game/swim.js`, `swim/index.html`)**:
-    - **Không khí đại dương**: lớp ánh sáng **caustic** chạy lấp lánh trên đáy cát (`AdditiveBlending`), mặt nước phản quang trên cao (`y = 13.5`), **6 tia nắng (god rays)** rọi chéo đung đưa nhẹ.
-    - **Địa hình & sinh động**: **3 cổng vòm đá xanh–viền vàng** có đèn trụ bắc ngang 3 làn bơi; **rong biển** lắc lư dọc hai bờ hẻm; **2 đàn cá nhỏ** bơi ngang phía xa.
-    - **3 tầng độ sâu (Biome)**: Rạn san hô ngọc (`0–600m`) → Vực Sapphire hoàng gia (`600–1400m`) → Đáy biển phát quang (`1400m+`).
-    - **Cảm giác bơi (game feel)**: camera nghiêng theo làn + mở FOV (`62 → 67.5`) theo tốc độ & nhảy; **nổ 18 hạt sáng vàng** khi ăn ngọc trai.
-    - Sửa lỗi thứ tự khai báo `dotTex` trước `spk` để hết `ReferenceError`.
-  - **Cache**: gắn `?v=90` cho `swim.js`, tăng `BAN` trong `sw.js` lên `lpz-v89`.
+- Mục tiêu đang theo: tăng tốc độ bơi và độ phản hồi điều khiển cho **LUMA SWIM** (tiếp nối bản nâng cấp cảnh 3D dưới nước `a91fc91`).
+- Vừa xong trong phiên này:
+  - **Tăng tốc độ & độ nhạy (`swim/core/swim.js`)**:
+    - Tốc độ: `V0` `8 → 14 m/s`, `V_MAX` `18 → 26 m/s`, tăng tốc nhanh hơn (`V_RAMP` `250 → 140`).
+    - Phản hồi thao tác: đổi làn `0.16 → 0.12s`, nhảy `0.75 → 0.60s`, lặn `0.65 → 0.52s`.
+    - Giãn cách hàng chướng ngại: `Math.max(12.2, 20 - dist / 240)` đảm bảo vẫn đủ chỗ đổi 2 làn ở tốc độ tối đa `26 m/s` (`2 × 0.12 × 26 = 6.24 m`).
+  - **Cảm giác tốc độ (`swim/game/swim.js`)**:
+    - Đồng bộ nền `spd` từ `8 → 14` cho `bgm.playbackRate` (`1 → 1.14×`) và FOV (`63 → 71°`).
+  - **Tự kiểm (`swim/selftest.js`) & cache**:
+    - Cập nhật kỳ vọng kiểm thử tốc độ (`14 → 26 m/s`) và đổi làn (`0.12s`).
+    - Gắn `?v=91` cho `core/swim.js` & `game/swim.js` trong `swim/index.html`; tăng `BAN` trong `sw.js` lên `lpz-v91`.
 - Kiểm tra đã chạy:
-  - `node --check swim/game/swim.js`: đạt.
+  - `node --check swim/core/swim.js; node --check swim/game/swim.js`: đạt.
   - `npm test` (qua `gon.py`): ĐẠT 100% — Plaza 8, Reef 14, Blocks 16, Swim 20, Poker 151, server 55+32+32, 0 lỗi.
-  - Trình duyệt `390×844`: bấm **`BẮT ĐẦU`** bơi mượt **`61 fps / 16.7 ms`**, `118 lệnh vẽ`, `21.5k tam giác`; hiện rõ 2 lớp cổng vòm đá–vàng, tia nắng, mặt nước, caustic đáy cát, rong biển; 0 lỗi console, 0 lỗi 404.
 - Chưa làm / Chờ Sếp:
-  - Server xem trước đang chạy ở `http://localhost:18743/sanh3d/index.html` (và `/swim/index.html`).
-  - Thử máy thật & duyệt push/deploy (`master` ahead 63 commit, chưa push).
+  - Chưa mở trình duyệt kiểm tra lại trực quan sau khi tăng tốc (server xem trước vẫn đang chạy ở `http://localhost:18743/swim/index.html`).
+  - Chờ Sếp chơi thử cảm giác tốc độ mới & duyệt push/deploy (`master` ahead 64 commit sau commit này, chưa push).
 - Đừng vấp: điện thoại dọc là chính; không push/deploy khi chưa hỏi Sếp; không sửa `poker/game/skin.js`; ví chung `lpSharedWallet`.
 
 ## Quyết định còn hiệu lực
@@ -28,6 +29,10 @@
 - 21/12: Sảnh 3D là mặc định, chốt phòng `7.8m`, bỏ `#dock`, đủ 9 khu tương tác trực tiếp; mục Poker đổi thành **LUMA CARD**.
 
 <!-- LICH-SU -->
+
+### Trước đó (21/12/2026, Antigravity — `a91fc91`)
+
+- LUMA SWIM cảnh 3D dưới nước: caustic đáy cát, mặt nước `y=13.5`, 6 god rays, 3 cổng vòm đá–vàng, rong biển, 2 đàn cá nhỏ, 3 tầng độ sâu (biome), camera nghiêng + FOV, nổ 18 hạt ngọc; `61 fps / 16.7 ms` ở `390×844`; `lpz-v89`.
 
 ### Trước đó (21/12/2026, Antigravity — `03fe87e`)
 

@@ -6,10 +6,10 @@
   else root.SWIM_CORE = factory();
 })(this, function () {
   'use strict';
-  const LANES = 3, LANE_W = 1.7, LANE_TIME = .16;           // làn -1,0,1; đổi làn mất 0,16 giây
+  const LANES = 3, LANE_W = 1.7, LANE_TIME = .12;           // làn -1,0,1; đổi làn mất 0,12 giây
   const HEARTS = 3, INVUL = 1.5;
-  const JUMP_T = .75, JUMP_H = 1.7, DIVE_T = .65;            // nhảy / lặn kéo dài bao lâu
-  const V0 = 8, V_MAX = 18, V_RAMP = 250;                    // tốc độ: 8 + dist/250, trần 18 m/giây
+  const JUMP_T = .60, JUMP_H = 1.7, DIVE_T = .52;            // nhảy / lặn kéo dài bao lâu
+  const V0 = 14, V_MAX = 26, V_RAMP = 140;                   // tốc độ: 14 + dist/140, trần 26 m/giây
   const SPAWN_AHEAD = 70, BEHIND = 6;
   /* kỹ năng theo loài cá trong Hồ Cá (chỉ nhỏ, không đổi số tim; lane = giây đổi làn, invul = giây bất tử sau va, jh = độ cao nhảy, pearl = nhân điểm ngọc) */
   const PERKS = {
@@ -31,7 +31,7 @@
   const TYPES = {coral: 'low', net: 'high', rock: 'block', jelly: 'block'};
 
   const speedAt = dist => Math.min(V_MAX, V0 + dist / V_RAMP);
-  const rowGap = dist => Math.max(9.5, 18 - dist / 220);   // luôn đủ chỗ đổi 2 làn (2 × 0,16 giây × 18 m/s ≈ 5,8 m)
+  const rowGap = dist => Math.max(12.2, 20 - dist / 240);   // luôn đủ chỗ đổi 2 làn (2 × 0,12 giây × 26 m/s ≈ 6,24 m)
 
   function newGame(rng, perkId) {
     rng = rng || Math.random;
