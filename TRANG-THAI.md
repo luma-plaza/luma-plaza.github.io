@@ -4,15 +4,16 @@
 
 ## Hiện tại (cập nhật 21/12/2026, bởi Antigravity)
 
-- Mục tiêu đang theo: hoàn thiện đồng bộ cả Sảnh 3D (mặc định) và Sảnh 2D của LUMA Plaza — giao diện Sapphire-vàng, texture 3D `192 samples`, chuyển cảnh mượt và ảnh hero thật cho đủ 4 game.
-- Vừa xong trong phiên này (tiếp nối `6e5daf1`):
-  - **Ảnh hero thật cho Sảnh 2D**: vẽ bằng AI và cắt chuẩn `840×360` WebP thay ảnh tạm cho **LUMA BLOCKS** (`img/zone-blocks.webp`, 41 KB) và **LUMA SWIM** (`img/zone-swim.webp`, 48 KB). Cả 4 thẻ hero (Poker, Reef, Blocks, Swim) giờ đồng bộ chất lượng 16+ Sapphire-vàng.
-  - **Cache**: tăng `BAN` trong `sw.js` lên `lpz-v71`.
+- Mục tiêu đang theo: hoàn thiện đồng bộ Sảnh 3D (mặc định) và Sảnh 2D gọn sạch, không nút trùng, đủ 4 ảnh hero VIP thật.
+- Vừa xong trong phiên này (tiếp nối `1813ab7`):
+  - **Dọn Sảnh 2D (`index.html`, `plaza/plaza.css`, `plaza/plaza.js`)**: bỏ hàng 3 nút trùng `.levents` (`Kho Vàng`, `Điểm danh`, `Sự kiện Plaza`); kéo `.lpage` lên `top:74px` sát ngay dưới `.ltop`; thay tab `Điểm danh` ở `#ltabs` bằng **Sự kiện** (vì Điểm danh đã có banner riêng trên cùng); thêm null-check an toàn và `?v=72` phá cache CSS/JS.
+  - **Cache**: tăng `BAN` trong `sw.js` lên `lpz-v72`.
 - Kiểm tra đã chạy:
+  - `node --check plaza/plaza.js`: đạt.
   - `npm test` (qua `gon.py`): ĐẠT 100% — Plaza 8, Reef 14, Blocks 16, Swim 20, Poker 151, server 55+32+32, 0 lỗi.
-  - Trình duyệt `390×844`: cuộn Sảnh 2D hiển thị trọn 2 thẻ hero mới sắc nét, đúng tỷ lệ, 0 lỗi console, 0 lỗi 404.
+  - Trình duyệt `390×844`: xác nhận hết `.levents`, banner & 4 thẻ hero sát ngay dưới thanh trên, **2 ảnh hero MỚI (`zone-blocks.webp?v=2`, `zone-swim.webp?v=2`) hiển thị sắc nét**, bấm tab **Sự kiện** mở đúng bảng `SỰ KIỆN PLAZA`, 0 lỗi console, 0 lỗi 404.
 - Chưa làm / Chờ Sếp:
-  - Thử trên máy thật (cảm ứng, FPS, nghe thử nhạc Swim); duyệt push/deploy (hiện đã ahead 48 commit trên `master`, chưa push).
+  - Thử trên máy thật (cảm ứng, FPS, nghe thử nhạc Swim); duyệt push/deploy (`master` ahead 49 commit, chưa push).
 - Đừng vấp: điện thoại dọc là chính; không push/deploy khi chưa hỏi Sếp; không sửa `poker/game/skin.js`; ví chung `lpSharedWallet`.
 
 ## Quyết định còn hiệu lực
@@ -21,6 +22,10 @@
 - 21/12: Sảnh 3D là mặc định, có nút chuyển 2D↔3D hai chiều; Sếp đã duyệt bố cục & tông màu Sapphire-vàng.
 
 <!-- LICH-SU -->
+
+### Trước đó (21/12/2026, Antigravity — `1813ab7`)
+
+- Vẽ mới và thay 2 ảnh hero VIP thật `840×360` WebP cho **LUMA BLOCKS** (41 KB) và **LUMA SWIM** (48 KB), `?v=2`, `lpz-v71`.
 
 ### Trước đó (21/12/2026, Antigravity — `6e5daf1`)
 

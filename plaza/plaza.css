@@ -100,7 +100,7 @@ svg.li{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;str
 .ev.ready b{color:var(--green-1)}
 
 /* ---------- vùng nội dung giữa ---------- */
-.lpage{left:0;right:0;top:158px;bottom:78px;padding:2px 16px 26px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;z-index:3;cursor:grab}
+.lpage{left:0;right:0;top:74px;bottom:78px;padding:6px 16px 26px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;z-index:3;cursor:grab}
 
 /* băng quà cô tiếp viên nu-banner.webp */
 .evBan.art{flex:none;position:relative;height:86px;margin:-4px -6px 0;padding:0 22px 14px 118px;display:flex;align-items:flex-end;gap:6px;cursor:pointer;

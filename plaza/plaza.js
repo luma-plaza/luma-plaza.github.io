@@ -440,8 +440,8 @@
     for (let d = 1; d < info.d; d++) if (!c.days.includes(d)) missed.push(d);
     nextMakeupDay = missed.length ? missed[missed.length - 1] : 0;
 
-    $('evCheckT').textContent = doneToday ? `${c.days.length}/${info.daysInMonth} ngày` : `+${todayGold} Vàng`;
-    $('evCheck').classList.toggle('ready', !doneToday || hasReadyMile);
+    if ($('evCheckT')) $('evCheckT').textContent = doneToday ? `${c.days.length}/${info.daysInMonth} ngày` : `+${todayGold} Vàng`;
+    if ($('evCheck')) $('evCheck').classList.toggle('ready', !doneToday || hasReadyMile);
     $('ckTitle').textContent = `Điểm danh tháng ${info.m} · ${c.days.length}/${info.daysInMonth}`;
     $('ckSub').textContent = !doneToday
       ? `Hôm nay +${todayGold} Vàng`
@@ -672,12 +672,14 @@
   }
 
   // ---------- gắn sự kiện ----------
-  $('evBan').onclick = $('evCheck').onclick = () => openOvl('checkinOvl', 'checkin');
+  $('evBan').onclick = () => openOvl('checkinOvl', 'checkin');
+  if ($('evCheck')) $('evCheck').onclick = () => openOvl('checkinOvl', 'checkin');
   $('ciGo').onclick = () => {
     if ($('ciGo').dataset.mode === 'makeup' && nextMakeupDay) doMakeup(nextMakeupDay);
     else doCheckin();
   };
-  $('btnGold').onclick = $('btnChip').onclick = $('evVault').onclick = () => openOvl('vaultOvl', 'vault');
+  $('btnGold').onclick = $('btnChip').onclick = () => openOvl('vaultOvl', 'vault');
+  if ($('evVault')) $('evVault').onclick = () => openOvl('vaultOvl', 'vault');
   $('lMe').onclick = $('lWho').onclick = () => openOvl('profileOvl', 'hub');
   $('pfSave').onclick = () => {
     const nm = $('pfNameIn').value.trim().slice(0, 18) || 'Bạn';
@@ -688,7 +690,7 @@
     frPoll(false);
   };
   $('pfOpenAcct').onclick = () => openOvl('settingsOvl', 'settings');
-  $('evEvent').onclick = openEvents;
+  if ($('evEvent')) $('evEvent').onclick = openEvents;
   $('acctSync').onclick = () => syncWallet(true);
   $('acctLogout').onclick = () => {
     try { window.google && google.accounts && google.accounts.id.disableAutoSelect(); } catch (e) {}
@@ -773,6 +775,7 @@
       const t = b.dataset.tab;
       if (t === 'vault') openOvl('vaultOvl', 'vault');
       else if (t === 'checkin') openOvl('checkinOvl', 'checkin');
+      else if (t === 'events') openEvents();
       else if (t === 'friends') openOvl('friendsOvl', 'friends');
       else if (t === 'settings') openOvl('settingsOvl', 'settings');
       else closeAll();

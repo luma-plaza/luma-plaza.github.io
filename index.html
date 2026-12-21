@@ -15,7 +15,7 @@
 <title>LUMA PLAZA</title>
 <link rel="preload" href="fonts/baloo2-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="kit/kit.css">
-<link rel="stylesheet" href="plaza/plaza.css">
+<link rel="stylesheet" href="plaza/plaza.css?v=72">
 <script>/* Sảnh mặc định là phòng 3D (sanh3d/). Ở lại sảnh 2D khi: ?lobby=2d, đang mở bảng (?open=), Sếp chọn "Chế độ nhẹ", máy tiết kiệm dữ liệu hoặc không có WebGL. Từ game về thì chạy hiệu ứng lùi ra khỏi đúng khu. */
 (function(){try{var q=location.search,s=sessionStorage,enter=s.getItem('lpEnter');s.removeItem('lpEnter');
 var two=/[?&](lobby=2d|open=|srv=)/.test(q)||localStorage.getItem('lpLobby')==='2d'||(navigator.connection&&navigator.connection.saveData);
@@ -50,13 +50,6 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
       </div>
     </div>
 
-    <!-- Hàng 3 biểu tượng nổi trên nền đại lộ -->
-    <div class="levents">
-      <button class="ev" id="evVault"><i class="evI img" style="background-image:url(img/i6-chest.webp)"></i><b>Kho Vàng</b><small id="evVaultT">Vàng Plaza</small></button>
-      <button class="ev" id="evCheck"><i class="evI img" style="background-image:url(img/i6-calendar.webp)"></i><b>Điểm danh</b><small id="evCheckT">Quà Plaza</small></button>
-      <button class="ev" id="evEvent"><i class="evI img" style="background-image:url(img/i6-gift.webp)"></i><b>Sự kiện Plaza</b><small>2 game mới</small></button>
-    </div>
-
     <!-- Nội dung chính cuộn dọc mượt -->
     <div class="lpage" id="pgHome">
       <div class="evBan art" id="evBan" role="button" tabindex="0">
@@ -81,7 +74,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
     <!-- Thanh 5 thẻ đáy ghi rõ Plaza -->
     <nav id="ltabs" aria-label="Điều hướng LUMA Plaza">
       <button data-tab="vault"><span class="ti" style="background-image:url(img/i6-chest.webp)"></span>Kho Vàng</button>
-      <button data-tab="checkin"><span class="ti" style="background-image:url(img/i6-calendar.webp)"></span>Điểm danh</button>
+      <button data-tab="events"><span class="ti" style="background-image:url(img/i6-gift.webp)"></span>Sự kiện</button>
       <button data-tab="hub" class="mid on"><span class="ti" style="background-image:url(img/i6-lobby.webp)"></span>Sảnh Plaza</button>
       <button data-tab="friends"><span class="ti" style="background-image:url(img/i6-profile.webp)"></span>Bạn bè<i id="frN" class="frBadge" hidden></i></button>
       <button data-tab="settings"><span class="ti" style="background-image:url(img/i6-gear.webp)"></span>Cài đặt</button>
@@ -238,6 +231,6 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
 <script src="kit/phone.js"></script>
 <script src="core/plaza.js"></script>
 <script src="plaza/webbar.js"></script>
-<script src="plaza/plaza.js"></script>
+<script src="plaza/plaza.js?v=72"></script>
 </body>
 </html>
