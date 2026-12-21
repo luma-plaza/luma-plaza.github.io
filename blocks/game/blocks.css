@@ -206,3 +206,8 @@ button{transition:transform .12s,background .15s,filter .15s}
 .bxLogo{height:38px}
 .bxBack{padding:0 12px 0 8px}
 .bxGold{height:40px}
+.bxGear{padding:0;line-height:0}
+.bxGear svg{display:block;width:24px;height:24px;margin:0}
+.bxGear{flex:none;width:44px;height:44px;min-width:44px;min-height:44px;border-radius:50%}
+.bxGold{min-height:44px;height:44px;box-sizing:border-box}
+.bxBack{min-height:44px;box-sizing:border-box}
