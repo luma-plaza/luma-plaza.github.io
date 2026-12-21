@@ -4,16 +4,17 @@
 
 ## Hiện tại (cập nhật 21/12/2026, bởi Antigravity)
 
-- Mục tiêu đang theo: nâng cấp đồng bộ LUMA SWIM (bắt đầu từ giao diện, UI, HUD, icon) theo chuẩn VIP 16+ Sapphire–Vàng của LUMA Plaza.
-- Vừa xong trong phiên này (tiếp nối `e91d7ba`):
-  - **LUMA SWIM UI/HUD/Icon (`swim/index.html`, `swim/game/swim.css`)**: nạp phông `Baloo 2`; thiết kế lại thanh trên `.rnTop` (nút `‹ Plaza`, logo vàng champagne, viên nang Vàng, bánh răng 3D `i6-gear.webp`); nâng cấp icon tim ruby bóng (`#i-heart`) và ngọc trai SVG viền vàng (`#i-pearl`); đóng khung mờ Sapphire–Vàng cho HUD tim, `MÉT`, ngọc trai, thanh tiến độ mốc Vàng `.rnTier`, gợi ý vuốt `.rnHint`; nâng cấp modal `#overlay` viền vàng đôi + nút vàng nổi 3D `.btnGold` + thẻ `.shop .item` & `.pick button`; bỏ chữ "(bản thử)" ở `<title>`.
-  - **Cache**: tăng `BAN` trong `sw.js` lên `lpz-v73`, gắn `?v=73` cho `swim.css`.
+- Mục tiêu đang theo: nâng cấp hình ảnh và độ sinh động cho LUMA SWIM (UI/HUD/icon + nền và banner menu đầu).
+- Vừa xong trong phiên này (tiếp nối `a0d5d41`):
+  - **Minh họa menu đầu LUMA SWIM (`swim/img/bg-menu.webp`, `swim/img/menu-hero.webp`)**: vẽ AI nền dọc cung điện đại dương Sapphire–Vàng (`720×1280`, 125 KB) phủ nền `#overlay`, và banner đầu card cá xanh coban ánh vàng lướt qua vòng ngọc trai (`720×280`, 46 KB) hòa mượt dưới tiêu đề `LUMA SWIM`; bỏ chữ `"Bản thử."` ở dòng mô tả menu.
+  - **Cache**: gắn `?v=74` cho `swim.css`/`swim.js`, thêm 2 ảnh vào `CORE` trong `sw.js` và tăng `BAN` lên `lpz-v74`.
 - Kiểm tra đã chạy:
+  - `node --check swim/game/swim.js`: đạt.
   - `npm test` (qua `gon.py`): ĐẠT 100% — Plaza 8, Reef 14, Blocks 16, Swim 20, Poker 151, server 55+32+32, 0 lỗi.
-  - Trình duyệt `390×844` & `360×640`: cả màn chờ (`#overlay`) lẫn màn đang chơi đều sắc nét, không tràn/cắt/đè, 0 lỗi console, 0 lỗi 404.
+  - Trình duyệt `390×844`: cả `bg-menu.webp` và `menu-hero.webp` đều `200 OK`, bố cục card căn giữa sắc nét, không tràn/chồng lấn, 0 lỗi console, 0 lỗi 404.
 - Chưa làm / Chờ Sếp:
-  - Đợt tiếp theo cho LUMA SWIM nếu Sếp muốn: nâng cấp cảnh 3D dưới nước (ánh nắng caustic, bọt nước, rong biển chuyển động, cá đẹp hơn / bỏ mắt lồi).
-  - Thử trên máy thật; duyệt push/deploy (`master` ahead 50 commit, chưa push).
+  - Đợt tiếp theo cho LUMA SWIM nếu Sếp muốn: nâng cấp cảnh 3D dưới nước (ánh nắng caustic, bọt nước, rong biển chuyển động, dáng cá).
+  - Thử trên máy thật; duyệt push/deploy (`master` ahead 51 commit, chưa push).
 - Đừng vấp: điện thoại dọc là chính; không push/deploy khi chưa hỏi Sếp; không sửa `poker/game/skin.js`; ví chung `lpSharedWallet`.
 
 ## Quyết định còn hiệu lực
@@ -22,6 +23,10 @@
 - 21/12: Sảnh 3D là mặc định, có nút chuyển 2D↔3D hai chiều; Sếp đã duyệt bố cục & tông màu Sapphire-vàng.
 
 <!-- LICH-SU -->
+
+### Trước đó (21/12/2026, Antigravity — `a0d5d41`)
+
+- LUMA SWIM: nâng cấp UI, HUD, icon (`Baloo 2`, bánh răng 3D `i6-gear.webp`, tim ruby bóng, ngọc trai SVG viền vàng, modal VIP khung vàng, `.btnGold` 3D), `lpz-v73`.
 
 ### Trước đó (21/12/2026, Antigravity — `e91d7ba`)
 

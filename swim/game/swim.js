@@ -261,7 +261,7 @@ function pickerHtml() {
 }
 function showReady() {
   mode = 'ready'; musicSet(false);
-  overlay('<h2>LUMA SWIM</h2><p>Bơi dưới nước, né chướng ngại, ăn ngọc trai. Bản thử.</p>' + pickerHtml() + '<div class="tiers">' +
+  overlay('<div class="menuHero"><h2>LUMA SWIM</h2></div><p>Bơi dưới nước, né chướng ngại, ăn ngọc trai.</p>' + pickerHtml() + '<div class="tiers">' +
     R.REWARD_TIERS.map(t => '<div><span>Đạt ' + fmt(t.score) + ' m</span><b>' + t.gold + ' Vàng</b></div>').join('') +
     '<div><span>Tối đa mỗi ngày</span><b>' + R.DAILY_GOLD_CAP + ' Vàng</b></div></div>' +
     '<p>Kỷ lục: <b style="color:#fff">' + fmt(save.best) + ' m</b></p><button class="btnGold" id="goBtn">BẮT ĐẦU</button><button class="btnGhost" id="shopBtn">Cửa hàng trang trí</button>' +
