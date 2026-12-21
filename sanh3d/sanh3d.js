@@ -121,20 +121,39 @@ function place(g, s) {
   }
   place(g, s);
 })();
+let blocksTex = null, blocksCtx = null, blocksW = 160, blocksH = 240, blocksTick = 0, blocksPiece = 0;
+const BLOCK_COLS = ['#e33', '#fb3', '#3c6', '#3be', '#a4e', '#f80', '#36f'];
+const TETROMINOS = [[[0,0],[1,0],[0,1],[1,1]],[[0,0],[1,0],[2,0],[3,0]],[[0,0],[1,0],[2,0],[1,1]],[[0,0],[0,1],[1,1],[2,1]],[[0,1],[1,1],[1,0],[2,0]]];
+function drawBlocksScreen(step) {
+  if (!blocksCtx) return;
+  const c = blocksCtx, w = blocksW, h = blocksH;
+  c.fillStyle = '#0d0622'; c.fillRect(0, 0, w, h);
+  let n = 0;
+  for (let y = 11; y < 20; y++) for (let x = 0; x < 10; x++) if (((x * 7 + y * 3) % 5) < 3) {
+    c.fillStyle = BLOCK_COLS[(n++) % 7]; c.fillRect(x * 16 + 1, y * 12 + 1, 14, 10);
+  }
+  const sh = TETROMINOS[blocksPiece % TETROMINOS.length];
+  const px = 2 + (blocksPiece * 2) % 5, py = 3 + (step % 8);
+  c.fillStyle = BLOCK_COLS[(blocksPiece + 2) % 7];
+  for (const [dx, dy] of sh) c.fillRect((px + dx) * 16 + 1, (py + dy) * 12 + 1, 14, 10);
+  c.fillStyle = '#f2bb48'; c.font = '800 20px sans-serif'; c.textAlign = 'center'; c.fillText('BLOCKS', w / 2, 32);
+  if (blocksTex) blocksTex.needsUpdate = true;
+}
 (function blocks() {
   const g = new THREE.Group(), s = STATIONS[2];
   g.add(gem(new THREE.BoxGeometry(1.25, 2.3, .95), M(0x2a1050, {roughness: .4}), 0, 1.15, 0));
   g.add(gem(new THREE.BoxGeometry(1.35, .16, 1.05), gold, 0, 2.38, 0));
-  const tex = canvasTex(160, 240, (c, w, h) => { c.fillStyle = '#12082a'; c.fillRect(0, 0, w, h);
-    const cols = ['#e33', '#fb3', '#3c6', '#3be', '#a4e', '#f80', '#36f']; let n = 0;
-    for (let y = 10; y < 20; y++) for (let x = 0; x < 10; x++) if (((x * 7 + y * 3) % 5) < 3) { c.fillStyle = cols[(n++) % 7]; c.fillRect(x * 16 + 1, y * 12 + 1, 14, 10); }
-    c.fillStyle = '#f2bb48'; c.font = '800 20px sans-serif'; c.textAlign = 'center'; c.fillText('BLOCKS', w / 2, 34); });
-  g.add(gem(new THREE.PlaneGeometry(.95, 1.4), new THREE.MeshBasicMaterial({map: tex}), 0, 1.55, .5));
+  const cvB = document.createElement('canvas'); cvB.width = blocksW; cvB.height = blocksH;
+  blocksCtx = cvB.getContext('2d');
+  blocksTex = new THREE.CanvasTexture(cvB); blocksTex.colorSpace = THREE.SRGBColorSpace; blocksTex.anisotropy = 4;
+  drawBlocksScreen(0);
+  const scr = gem(new THREE.PlaneGeometry(.95, 1.4), new THREE.MeshBasicMaterial({map: blocksTex}), 0, 1.55, .5);
+  scr.userData.dyn = true; g.add(scr);
   g.add(gem(new THREE.BoxGeometry(1.0, .12, .5), M(0x3a1a66), 0, .78, .55));
   for (let i = 0; i < 3; i++) g.add(gem(new THREE.CylinderGeometry(.06, .06, .05, 12), M([0xe33, 0xfb3, 0x3be][i]), -.25 + i * .25, .86, .6));
   place(g, s);
 })();
-let portalTex;
+let portalTex, swimHalo;
 (function runner() {
   const g = new THREE.Group(), s = STATIONS[3];
   g.add(gem(new THREE.TorusGeometry(1.25, .16, 12, 48), gold, 0, 1.5, 0));
@@ -143,23 +162,45 @@ let portalTex;
     c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 6; c.beginPath();
     for (let t = 0; t < 22; t += .05) { const r = 5 + t * 5.4, a = t * 1.1; const x = w / 2 + Math.cos(a) * r, y = h / 2 + Math.sin(a) * r; t ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); });
   g.add(gem(new THREE.CircleGeometry(1.2, 40), new THREE.MeshBasicMaterial({map: portalTex}), 0, 1.5, .02));
+  swimHalo = gem(new THREE.RingGeometry(1.32, 1.58, 48), new THREE.MeshBasicMaterial({color: 0x38d0ff, transparent: true, opacity: .45, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide}), 0, 1.5, .04);
+  swimHalo.userData.dyn = true; g.add(swimHalo);
   g.add(gem(new THREE.BoxGeometry(.5, .3, .5), M(0x3a1a28), -1.5, .15, 0)); g.add(gem(new THREE.BoxGeometry(.5, .3, .5), M(0x3a1a28), 1.5, .15, 0));
   place(g, s);
 })();
+let vaultHalo;
 (function vault() {
   const g = new THREE.Group(), s = STATIONS[4];
   g.add(gem(new THREE.BoxGeometry(1.5, 1.7, 1.1), M(0x9a7a2a, {metalness: .3, roughness: .45, emissive: 0x2a1c04}), 0, .85, 0));
   g.add(gem(new THREE.CylinderGeometry(.5, .5, .1, 28).rotateX(Math.PI / 2), gold, 0, 1.0, .58));
   g.add(gem(new THREE.CylinderGeometry(.08, .08, .16, 10).rotateX(Math.PI / 2), M(0x222222), 0, 1.0, .65));
+  vaultHalo = gem(new THREE.RingGeometry(.46, .58, 32), new THREE.MeshBasicMaterial({color: 0xffe08a, transparent: true, opacity: .38, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide}), 0, 1.0, .66);
+  vaultHalo.userData.dyn = true; g.add(vaultHalo);
   for (let k = 0; k < 6; k++) g.add(gem(new THREE.CylinderGeometry(.12, .12, .04, 14), gold, 1.0 + (k % 2) * .05, .03 + Math.floor(k / 2) * .045, .1 + (k % 2) * .25));
   place(g, s);
 })();
+let dailyTex = null, dailyCtx = null, dailyPulseT = 0;
+function drawDailyBoard(pulse) {
+  if (!dailyCtx) return;
+  const c = dailyCtx, w = 256, h = 192;
+  c.fillStyle = '#0c1730'; c.fillRect(0, 0, w, h);
+  c.fillStyle = '#f2bb48'; c.font = '800 22px sans-serif'; c.textAlign = 'center'; c.fillText('ĐIỂM DANH', w / 2, 34);
+  for (let i = 0; i < 7; i++) {
+    const isAct = i === 3;
+    const rad = isAct ? 14 + pulse * 3 : 13;
+    if (isAct) { c.fillStyle = 'rgba(255,224,120,' + (0.25 + pulse * 0.35).toFixed(2) + ')'; c.beginPath(); c.arc(30 + i * 33, 104, rad + 6, 0, 7); c.fill(); }
+    c.fillStyle = i < 4 ? '#f2bb48' : '#2a3a5c'; c.beginPath(); c.arc(30 + i * 33, 104, rad, 0, 7); c.fill();
+  }
+  if (dailyTex) dailyTex.needsUpdate = true;
+}
 (function daily() {
   const g = new THREE.Group(), s = STATIONS[5];
-  const tex = canvasTex(256, 192, (c, w, h) => { c.fillStyle = '#1b0d16'; c.fillRect(0, 0, w, h); c.fillStyle = '#f2bb48'; c.font = '800 22px sans-serif'; c.textAlign = 'center'; c.fillText('ĐIỂM DANH', w / 2, 32);
-    for (let i = 0; i < 7; i++) { c.fillStyle = i < 4 ? '#f2bb48' : '#4a2a38'; c.beginPath(); c.arc(30 + i * 33, 100, 13, 0, 7); c.fill(); } });
+  const cvD = document.createElement('canvas'); cvD.width = 256; cvD.height = 192;
+  dailyCtx = cvD.getContext('2d');
+  dailyTex = new THREE.CanvasTexture(cvD); dailyTex.colorSpace = THREE.SRGBColorSpace; dailyTex.anisotropy = 4;
+  drawDailyBoard(0);
   g.add(gem(new THREE.BoxGeometry(2.0, 1.45, .1), gold, 0, 2.6, 0));
-  g.add(gem(new THREE.PlaneGeometry(1.86, 1.32), new THREE.MeshBasicMaterial({map: tex}), 0, 2.6, .08));
+  const scr = gem(new THREE.PlaneGeometry(1.86, 1.32), new THREE.MeshBasicMaterial({map: dailyTex}), 0, 2.6, .08);
+  scr.userData.dyn = true; g.add(scr);
   place(g, s);
 })();
 (function friends() {
@@ -364,6 +405,12 @@ function frame(now) {
   applyHL(dt, tt);
   fishes.forEach(f => { const d = f.userData, a = tt * d.sp + d.ph; f.position.set(Math.cos(a) * d.r, d.y + Math.sin(tt + d.ph) * .08, Math.sin(a) * d.r); f.rotation.y = -a; });
   if (portalTex) { portalTex.center.set(.5, .5); portalTex.rotation = -tt * .7; }
+  if (swimHalo) { const sH = 1 + .05 * Math.sin(tt * 2.4); swimHalo.scale.setScalar(sH); swimHalo.material.opacity = .28 + .22 * (Math.sin(tt * 2.4) * .5 + .5); }
+  if (vaultHalo) { vaultHalo.rotation.z = tt * .4; vaultHalo.material.opacity = .22 + .2 * (Math.sin(tt * 1.9) * .5 + .5); }
+  if (!reduced && mode !== 'panel') {
+    if (now - blocksTick > 450) { blocksTick = now; const st = Math.floor(now / 450); if (st % 8 === 0) blocksPiece++; drawBlocksScreen(st); }
+    if (now - dailyPulseT > 180) { dailyPulseT = now; drawDailyBoard(Math.sin(tt * 3.2) * .5 + .5); }
+  }
   chand.rotation.y = tt * .1;
   if (motes.visible) { const pa = motes.geometry.attributes.position; for (let i = 0; i < pa.count; i++) { let y = pa.getY(i) + dt * .14; if (y > 5.2) y = .6; pa.setY(i, y); } pa.needsUpdate = true; }
   tiltX += (tiltTX - tiltX) * Math.min(1, dt * 4); tiltY += (tiltTY - tiltY) * Math.min(1, dt * 4);

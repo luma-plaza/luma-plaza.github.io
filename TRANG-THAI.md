@@ -4,28 +4,30 @@
 
 ## Hiện tại (cập nhật 21/12/2026, bởi Antigravity)
 
-- Mục tiêu đang theo: nâng cấp hình ảnh và bố cục Sảnh 3D (`sanh3d/`) đồng bộ Sảnh 2D Sapphire-vàng, sửa vị trí bảng Điểm danh và thêm texture procedural nướng từ Blender.
-- Vừa xong trong phiên này (tiếp nối `ab68445`):
-  - **Thanh trên Sảnh 3D (`sanh3d/index.html`, `sanh3d/sanh3d.js`, `plaza/plaza.js`)**: thiết kế giống hệt `.ltop` Sảnh 2D (nền Sapphire đậm viền vàng champagne, avatar có vòng vàng + huy hiệu cấp, tên + thanh XP + `Cấp Plaza`, 2 viên nang Chip/Vàng xếp dọc bên phải).
-  - **Thanh dưới 5 nút**: bỏ nút Cài đặt ở trên, dời xuống `#dock` cùng `Kho Vàng`, `Điểm danh`, `Bạn bè`, `Sự kiện` (đã đo vừa khít ở `360×640` và `390×844`, không tràn).
-  - **Bố cục & texture 3D (`tools/blender/build_room.py`, `sanh3d/room/*`)**: dời bảng **ĐIỂM DANH** treo lên tường phải giữa `blocks` và `vault` (bỏ 2 chân, hết bị Blocks che); thêm texture procedural Blender (tường sapphire sọc damask, sàn đá cẩm thạch vân chéo, ốp gỗ óc chó, thảm nhung đỏ rượu viền vàng, sofa nhung); nướng lại `--quick` (5288 mặt, `bake_shell.webp` 400 KB, `bake_props.webp` 308 KB).
-  - **Sửa nhãn nổi `#tags`**: kẹp biên ngang trong `placeTags()` để `ĐIỂM DANH!` và `KHO VÀNG` không bị cắt mép phải ở `360×640` và `390×844`.
-  - **Cache**: tăng `BAN` trong `sw.js` lên `lpz-v68`.
+- Mục tiêu đang theo: Sảnh 3D (`sanh3d/`) làm sảnh mặc định của LUMA Plaza với chất lượng texture cao, chi tiết sang trọng và hiệu ứng sống động; người chơi muốn có thể tự chuyển sang Sảnh 2D.
+- Vừa xong trong phiên này (tiếp nối `c82b09b`):
+  - **Sảnh 3D mặc định**: đã xác nhận `http://localhost:18743/` tự chuyển hướng sang `sanh3d/index.html` (chỉ ở lại 2D khi người chơi tự chọn hoặc `?lobby=2d`).
+  - **Texture & chi tiết Blender (`tools/blender/build_room.py`, `sanh3d/room/*`)**: nâng lên sàn gạch đá cẩm thạch kẻ mạch vàng (`ShaderNodeTexBrick` + vân `Wave`), tường sapphire damask mịn, ốp gỗ óc chó, thảm nhung viền đôi vàng + vòng vàng tròn dưới bàn Poker, nỉ xanh lục dệt, két đồng xước, sofa nhung + 2 gối tựa vàng champagne, 2 đèn cây art-deco ở 2 góc trước. Đã nướng chất lượng cao **`192 samples`** denoised (`5.952 mặt`, `bake_shell.webp` 430 KB, `bake_props.webp` 332 KB).
+  - **Hiệu ứng sống động (`sanh3d/sanh3d.js`)**: màn **BLOCKS** có khối tetromino rơi thật; bảng **ĐIỂM DANH** nhấp nháy ngày hiện tại; cổng **SWIM** có vòng hào quang xanh aqua đập nhẹ; két **KHO VÀNG** có vòng ánh vàng xoay nhẹ.
+  - **Cache**: tăng `BAN` trong `sw.js` lên `lpz-v69`.
 - Kiểm tra đã chạy:
-  - `node --check plaza/plaza.js` & `node --check sanh3d/sanh3d.js`: đạt.
+  - `node --check sanh3d/sanh3d.js`: đạt.
   - `npm test` (qua `gon.py`): ĐẠT 100% — Plaza 8, Reef 14, Blocks 16, Swim 20, Poker 151, server 55+32+32, 0 lỗi.
-  - Kiểm trình duyệt `390×844` và `360×640`: 0 lỗi console, 0 lỗi 404, 7 nhãn `#tags` hiển thị trọn vẹn, `#dock` 5 nút vừa khít, mở/đóng Cài đặt bình thường.
+  - Trình duyệt `390×844`: tự chuyển hướng về `sanh3d/index.html` OK; `30 fps` (chế độ đứng yên), `40 lệnh vẽ`, `14.8k tam giác`, 0 lỗi console, 0 lỗi 404.
 - Chưa làm / Chờ Sếp:
-  - Nướng bản đẹp không `--quick` nếu Sếp duyệt bố cục/màu sắc này: `blender -b --factory-startup -P tools/blender/build_room.py` rồi `python tools/room_textures.py`.
   - Ảnh hero thật cho **LUMA SWIM** và **LUMA BLOCKS**; thử máy thật; duyệt push/deploy.
 - Đừng vấp: điện thoại dọc là chính; không push/deploy khi chưa hỏi Sếp; không sửa `poker/game/skin.js`; ví chung `lpSharedWallet`.
 
 ## Quyết định còn hiệu lực
 
 - 21/12: điện thoại dọc là nền tảng chính; Vàng Blocks/Swim trần 100/ngày; 1 Vàng = 5000 chip một chiều; Swim thay ô Đấu trường.
-- 21/12: Sếp muốn 3D làm được mọi việc không cần sang 2D, và có nút chuyển 2D↔3D hai chiều.
+- 21/12: Sảnh 3D là mặc định, có nút chuyển 2D↔3D hai chiều; Sếp đã duyệt bố cục & tông màu Sapphire-vàng.
 
 <!-- LICH-SU -->
+
+### Trước đó (21/12/2026, Antigravity — `c82b09b`)
+
+- Đồng bộ thanh trên Sảnh 3D giống Sảnh 2D, dời Cài đặt xuống dock 5 nút, treo bảng Điểm danh lên tường phải, thêm texture procedural bản `--quick`, kẹp biên nhãn nổi `#tags`, `lpz-v68`.
 
 ### Trước đó (21/12/2026, Antigravity — `ab68445`)
 

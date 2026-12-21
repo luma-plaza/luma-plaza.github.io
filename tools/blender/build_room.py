@@ -45,6 +45,28 @@ def tex_mat(name, c1, c2, kind='noise', scale=12.0, rough=.65, metal=0.0, bump=.
         bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = bump; bp.inputs['Distance'].default_value = .02
         nt.links.new(fac, bp.inputs['Height']); nt.links.new(bp.outputs['Normal'], bsdf.inputs['Normal'])
     return m
+def marble_tile_mat(name, c1, c2, grout_c, scale=2.2, rough=.22, metal=.14, bump=.08):
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    nt = m.node_tree; bsdf = nt.nodes['Principled BSDF']
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    ns = nt.nodes.new('ShaderNodeTexNoise'); ns.inputs['Scale'].default_value = 4.5; ns.inputs['Detail'].default_value = 8.0; ns.inputs['Roughness'].default_value = .62
+    wv = nt.nodes.new('ShaderNodeTexWave'); wv.wave_type = 'BANDS'; wv.bands_direction = 'DIAGONAL'; wv.inputs['Scale'].default_value = 1.6; wv.inputs['Distortion'].default_value = 5.5; wv.inputs['Detail'].default_value = 5.0
+    nt.links.new(tc.outputs['Object'], ns.inputs['Vector']); nt.links.new(tc.outputs['Object'], wv.inputs['Vector'])
+    cr = nt.nodes.new('ShaderNodeValToRGB')
+    cr.color_ramp.elements[0].position = .22; cr.color_ramp.elements[0].color = rgba(c1)
+    cr.color_ramp.elements[1].position = .82; cr.color_ramp.elements[1].color = rgba(c2)
+    nt.links.new(wv.outputs['Fac'], cr.inputs['Fac'])
+    br = nt.nodes.new('ShaderNodeTexBrick'); br.offset = 0.0
+    br.inputs['Scale'].default_value = scale; br.inputs['Mortar Size'].default_value = .018; br.inputs['Mortar Smooth'].default_value = .15
+    br.inputs['Brick Width'].default_value = 1.0; br.inputs['Row Height'].default_value = 1.0
+    br.inputs['Mortar'].default_value = rgba(grout_c)
+    nt.links.new(tc.outputs['Object'], br.inputs['Vector'])
+    nt.links.new(cr.outputs['Color'], br.inputs['Color1']); nt.links.new(cr.outputs['Color'], br.inputs['Color2'])
+    nt.links.new(br.outputs['Color'], bsdf.inputs['Base Color'])
+    bsdf.inputs['Roughness'].default_value = rough; bsdf.inputs['Metallic'].default_value = metal
+    bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = bump; bp.inputs['Distance'].default_value = .015
+    nt.links.new(br.outputs['Fac'], bp.inputs['Height']); nt.links.new(bp.outputs['Normal'], bsdf.inputs['Normal'])
+    return m
 GOLD = lambda: mat(0xf2bb48, .35, .6)
 def lin(c): return c  # giữ nguyên
 def tb(x, y, z): return (x, -z, y)   # three -> blender
@@ -77,11 +99,11 @@ def light(kind, p, energy, col=(1, .78, .5), size=.3, spot=None):
 
 # ---------- vỏ phòng ----------
 shell = Grp('shell'); w = RW / 2; y0, y1 = -ZF, -ZB   # blender y
-wallm = tex_mat('wall_sapphire', 0x101b3a, 0x182952, kind='wave', scale=9.0, rough=.82, bump=.10, wave_dir='X')
-floorm = tex_mat('floor_marble', 0x0e1426, 0x1c2745, kind='wave', scale=2.2, rough=.24, metal=.12, bump=.06, wave_dir='DIAGONAL')
+wallm = tex_mat('wall_sapphire', 0x0e1938, 0x1a2d5a, kind='wave', scale=16.0, rough=.80, bump=.14, wave_dir='X')
+floorm = marble_tile_mat('floor_marble_tile', 0x0d152a, 0x1e2b4e, 0x5c461a, scale=1.25, rough=.22, metal=.14, bump=.09)
 ceilm = mat(0x0b142c, .92)
-wood = tex_mat('wood_walnut', 0x26140e, 0x381e14, kind='wave', scale=14.0, rough=.48, bump=.14, wave_dir='Z')
-carpetm = tex_mat('carpet_velvet', 0x541022, 0x6e1830, kind='noise', scale=24.0, rough=.95, bump=.12)
+wood = tex_mat('wood_walnut', 0x24130d, 0x3b2015, kind='wave', scale=16.0, rough=.46, bump=.16, wave_dir='Z')
+carpetm = tex_mat('carpet_velvet', 0x4e0e20, 0x701a32, kind='noise', scale=32.0, rough=.95, bump=.15)
 quad(shell, [(-w, y0, 0), (w, y0, 0), (w, y1, 0), (-w, y1, 0)], floorm)
 quad(shell, [(-w, y1, CH), (w, y1, CH), (w, y0, CH), (-w, y0, CH)], ceilm)
 quad(shell, [(-w, y1, 0), (w, y1, 0), (w, y1, CH), (-w, y1, CH)], wallm)
@@ -94,8 +116,17 @@ for y in (1.2, CH - .15):
 for sx in (-1, 1): shell.box(.1, 1.2, dep, (sx * (w - .05), .6, zc), wood)
 shell.box(RW, 1.2, .1, (0, .6, ZB + .05), wood)
 shell.box(1.3, .012, dep - .2, (0, .006, zc), carpetm)
-shell.box(.06, .014, dep - .2, (-.68, .007, zc), GOLD()); shell.box(.06, .014, dep - .2, (.68, .007, zc), GOLD())
+shell.box(.05, .014, dep - .2, (-.67, .007, zc), GOLD()); shell.box(.05, .014, dep - .2, (.67, .007, zc), GOLD())
+shell.box(.025, .014, dep - .2, (-.58, .007, zc), GOLD()); shell.box(.025, .014, dep - .2, (.58, .007, zc), GOLD())
 shell.cyl(2.4, .012, (0, .012, ST['poker'][1]), carpetm, seg=48)
+shell.tor(2.4, .035, (0, .018, ST['poker'][1]), GOLD(), seg=56)
+# 2 đèn cây art-deco ở hai góc trước (tạo chiều sâu sang trọng, ngoài vùng bấm khu)
+for sx in (-1, 1):
+    lx, lz = sx * 2.55, 5.2
+    shell.cyl(.26, .08, (lx, .04, lz), GOLD(), seg=20)
+    shell.cyl(.035, 2.35, (lx, 1.2, lz), GOLD(), seg=12)
+    shell.sph(.20, (lx, 2.48, lz), mat(0xffe9b5, .35, 0, 12))
+    light('POINT', (lx, 2.55, lz), 45, (1, .86, .58), .25)
 for k in range(6):
     for sx in (-1, 1):
         z = 8.0 - k * 2.6
@@ -131,7 +162,7 @@ for k, (x, z, tx, tz) in ST.items():
     fx, fz = tx - x, tz - z; n = math.hypot(fx, fz); fx /= n; fz /= n
     G[k] = Grp(k, x, z, math.atan2(fx, fz))
     if k != 'poker': light('POINT', (x + fx * 1.2, 2.8, z + fz * 1.2), 60, size=.3)
-g = G['poker']; felt = mat(0x0b6a43, .9); red = mat(0x4a1a22, .5)
+g = G['poker']; felt = tex_mat('poker_felt', 0x095838, 0x0e784c, kind='noise', scale=42.0, rough=.92, bump=.08); red = tex_mat('poker_rail', 0x3b131c, 0x571c28, kind='noise', scale=28.0, rough=.45, bump=.10)
 g.cyl(1.55, .14, (0, .92, 0), felt, seg=40); g.tor(1.55, .11, (0, .98, 0), red, 48); g.tor(1.2, .015, (0, 1.0, 0), GOLD(), 48)
 g.cyl(.5, .9, (0, .45, 0), mat(0x2a1218), seg=16)
 for i in range(6):
@@ -152,13 +183,14 @@ g.box(.99, 1.44, .02, (0, 1.55, .47), mat(0x08040f, .5))
 for i in range(3): g.cyl(.06, .05, (-.25 + i * .25, .86, .6), mat([0xdd3333, 0xffbb33, 0x33bbee][i], .4), seg=12)
 g = G['runner']
 g.tor(1.25, .16, (0, 1.5, 0), GOLD(), 48); g.box(.5, .3, .5, (-1.5, .15, 0), mat(0x3a1a28)); g.box(.5, .3, .5, (1.5, .15, 0), mat(0x3a1a28))
-g = G['vault']
-g.box(1.5, 1.7, 1.1, (0, .85, 0), mat(0x9a7a2a, .45, .3)); g.cyl(.5, .1, (0, 1.0, .58), GOLD(), seg=28, r=(math.pi / 2, 0, 0)); g.cyl(.08, .16, (0, 1.0, .65), mat(0x222222), seg=10, r=(math.pi / 2, 0, 0))
+g = G['vault']; brass = tex_mat('vault_brass', 0x8f6e22, 0xc89e3c, kind='noise', scale=26.0, rough=.35, metal=.55, bump=.08)
+g.box(1.5, 1.7, 1.1, (0, .85, 0), brass); g.cyl(.5, .1, (0, 1.0, .58), GOLD(), seg=28, r=(math.pi / 2, 0, 0)); g.cyl(.08, .16, (0, 1.0, .65), mat(0x222222), seg=10, r=(math.pi / 2, 0, 0))
 for k2 in range(6): g.cyl(.12, .04, (1.0 + (k2 % 2) * .05, .03 + (k2 // 2) * .045, .1 + (k2 % 2) * .25), GOLD(), seg=14)
 g = G['daily']
 g.box(2.0, 1.45, .1, (0, 2.6, 0), GOLD()); g.box(1.86, 1.32, .02, (0, 2.6, .06), mat(0x0c1730, .55))
-g = G['friends']; sofa = tex_mat('sofa_velvet', 0x4f122a, 0x6b1a39, kind='noise', scale=28.0, rough=.92, bump=.14)
+g = G['friends']; sofa = tex_mat('sofa_velvet', 0x4f122a, 0x6b1a39, kind='noise', scale=32.0, rough=.92, bump=.16); pillow = tex_mat('pillow_gold', 0xc99c3c, 0xe8c468, kind='noise', scale=26.0, rough=.85, bump=.12)
 g.box(2.4, .5, .95, (0, .3, 0), sofa); g.box(2.4, .75, .28, (0, .85, -.42), sofa); g.box(.28, .7, .95, (-1.15, .6, 0), sofa); g.box(.28, .7, .95, (1.15, .6, 0), sofa)
+g.box(.36, .34, .14, (-.78, .72, -.20), pillow, r=(.25, 0, .28)); g.box(.36, .34, .14, (.78, .72, -.20), pillow, r=(.25, 0, -.28))
 g.cyl(.4, .06, (1.9, .55, .5), GOLD(), seg=20); g.cyl(.05, .55, (1.9, .27, .5), GOLD(), seg=8)
 
 # ---------- gộp thành 1 vật thể mỗi nhóm ----------
@@ -181,7 +213,7 @@ try:
     pr = bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type = 'OPTIX'; pr.get_devices()
     for d in pr.devices: d.use = True
 except Exception as e: print('GPU?', e)
-sc.cycles.samples = 48 if QUICK else 384; sc.cycles.use_denoising = True
+sc.cycles.samples = 48 if QUICK else 192; sc.cycles.use_denoising = True
 sc.view_settings.view_transform = 'Standard'
 w_ = bpy.data.worlds.new('w'); w_.use_nodes = True; w_.node_tree.nodes['Background'].inputs['Color'].default_value = (.06, .03, .03, 1); w_.node_tree.nodes['Background'].inputs['Strength'].default_value = .1; sc.world = w_
 def bake(objs, size, fname):
