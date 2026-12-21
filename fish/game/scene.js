@@ -30,6 +30,20 @@ function createReefScene({st,options, save, toast, renderAll, updateFood, readWa
     }
   }
 
+  // Dải khung đuôi quẫy tải ngầm; chưa xong thì cá vẫn hiện ảnh tĩnh.
+  const sheets = new Map();
+  function sheetReady(name) {
+    let s = sheets.get(name);
+    if (!s) {
+      s = {url:'sprites/swim/'+name+'.webp', ready:false};
+      const img = new Image();
+      img.onload = () => { s.ready = true; };
+      img.src = s.url;
+      sheets.set(name,s);
+    }
+    return s.ready ? s : null;
+  }
+
   const pellets = new Map(), targets = new Map();
   function syncPellets() {
     const stored = st.tanks[st.activeTank].pellets;
@@ -108,10 +122,21 @@ function createReefScene({st,options, save, toast, renderAll, updateFood, readWa
         el.firstElementChild.style.transform = p.dir < 0 ? 'scaleX(-1)' : 'none';
         continue;
       }
-      // Thân uốn: đầu và đuôi lắc ngược nhau, thân co giãn nhẹ theo nhịp quẫy đuôi.
-      const wag = Math.sin(p.phase*2.2), amp = .35 + .65*p.swim;
+      // Thân uốn: đầu và đuôi lắc ngược nhau; có dải khung thật thì đuôi vẫy bằng khung, chỉ giữ chút lắc thân.
+      const cycle = p.phase*2.2/6.2832, wag = Math.sin(cycle*6.2832), amp = .35 + .65*p.swim;
+      const sheet = sheetReady(el.dataset.sheet);
+      let squeeze = ' scale('+(1+wag*.022*amp).toFixed(3)+','+(1-wag*.018*amp).toFixed(3)+')';
+      if (sheet) {
+        const strip = el.querySelector('.strip');
+        if (!el.classList.contains('sheeted')) {
+          strip.style.backgroundImage = 'url('+sheet.url+')';
+          el.classList.add('sheeted');
+        }
+        strip.style.backgroundPositionX = (Math.floor((cycle-Math.floor(cycle))*6)*20)+'%';
+        squeeze = '';
+      }
       el.firstElementChild.style.transform =
-        'perspective(450px) rotate('+(p.tilt*p.dir + wag*3.2*amp)+'deg) rotateY('+(p.yaw+Math.sin(p.phase)*11*amp)+'deg) scale('+(1+wag*.022*amp).toFixed(3)+','+(1-wag*.018*amp).toFixed(3)+')';
+        'perspective(450px) rotate('+(p.tilt*p.dir + wag*(sheet ? 1.3 : 3.2)*amp)+'deg) rotateY('+(p.yaw+Math.sin(p.phase)*11*amp)+'deg)'+squeeze;
       if (p.bubble <= 0 && options.bubbles && p.swim > .35) {
         p.bubble = 4 + Math.random()*6;
         const mouth = p.x + p.dir*size*.36*near/width;

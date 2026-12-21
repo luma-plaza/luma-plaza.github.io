@@ -219,6 +219,14 @@ test('Mồi chờ dưới đáy qua tải lại, đổi bể và chỉ trừ kho
   assert.strictEqual(food[0].x,.8);
 });
 
+test('Mỗi ảnh cá có dải khung đuôi quẫy (chạy tools/fish_swim.py nếu thiếu)', () => {
+  const fs = require('fs'), path = require('path');
+  const dir = path.join(__dirname,'sprites');
+  const names = fs.readdirSync(dir).filter(n => n.endsWith('.webp'));
+  assert.strictEqual(names.length,24);
+  for (const n of names) assert(fs.existsSync(path.join(dir,'swim',n)),'thiếu dải '+n);
+});
+
 test('Đàn tám cá bơi trong bể, theo cầu và bắt mồi sát hai mép', () => {
   const school = require('./core/shoal')(()=>.26);
   school.sync([1,2,3,4,5,6,7,8]);

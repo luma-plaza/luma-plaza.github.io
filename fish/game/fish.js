@@ -192,8 +192,8 @@
       if (info.hungry) cls.push('isHungry');
       if (info.mature) cls.push('isMature');
       const tag = fishTag(f, info);
-      return `<div class="${cls.join(' ')}" data-fish="${f.id}">
-        ${fishSprite(sp, f.variant)}
+      return `<div class="${cls.join(' ')}" data-fish="${f.id}" data-sheet="${sp.id}-${f.variant || 'normal'}">
+        <span class="body">${fishSprite(sp, f.variant)}<i class="strip"></i></span>
         <span class="fTag">${tag}</span>
       </div>`;
     }).join('');

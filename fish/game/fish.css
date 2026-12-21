@@ -43,9 +43,14 @@ button:enabled:hover{filter:brightness(1.16)}
 .tankEmpty b{font-size:19px;color:#fff2cc}
 .swimFish{position:absolute;pointer-events:auto;cursor:pointer;display:grid;justify-items:center;will-change:transform;left:0;top:0}
 .swimFish{filter:brightness(var(--tone,1)) saturate(calc(.75 + .25*var(--tone,1)))}
-.swimFish img{width:var(--fish-size);filter:drop-shadow(0 6px 5px #00122788)}
-.swimFish.v-gold img{filter:drop-shadow(0 0 8px #ffc12c)}
-.swimFish.v-rainbow img{filter:drop-shadow(0 0 8px #fb76d6)}
+.swimFish .body{display:block;position:relative;width:var(--fish-size);filter:drop-shadow(0 6px 5px #00122788)}
+.swimFish.v-gold .body{filter:drop-shadow(0 0 8px #ffc12c)}
+.swimFish.v-rainbow .body{filter:drop-shadow(0 0 8px #fb76d6)}
+.swimFish .body img{display:block;width:100%}
+/* Dải 6 khung đuôi quẫy (tools/fish_swim.py) phủ lên ảnh tĩnh khi đã tải xong; thừa 10/156 mỗi đầu để đuôi uốn không bị cắt. */
+.strip{position:absolute;inset:-6.4% 0;display:none;background-size:600% 100%;background-repeat:no-repeat}
+.swimFish.sheeted .strip{display:block}
+.swimFish.sheeted .body img{visibility:hidden}
 @keyframes swim{from{translate:-4cqw 0}50%{translate:3cqw 2cqh}to{translate:7cqw -2cqh}}
 .fTag{position:absolute;top:83%;white-space:nowrap;font-size:10px;background:#001823b8;border-radius:20px;padding:2px 9px}
 .isHungry .fTag{background:#952e2a;color:#fff1da}
