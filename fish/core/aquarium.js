@@ -303,13 +303,16 @@
     return isNew;
   }
 
+  // Tỉ lệ độ hiếm lấy từ một bảng duy nhất (VARIANTS.odds): 1% Cầu vồng · 5% Hoàng kim · 9% Pha lê · 15% Ánh bạc · còn lại Thường.
+  // Màn Mở hộp hiển thị đúng các con số này (variantPct), nên tung và hiển thị không bao giờ lệch nhau.
+  var ROLL_ORDER = ['rainbow', 'gold', 'crystal', 'silver'];
+  function variantPct(id) {
+    if (id === 'normal') { var s = 0; ROLL_ORDER.forEach(function (k) { s += VARIANTS[k].odds; }); return Math.round((1 - s) * 100); }
+    return Math.round((VARIANTS[id] && VARIANTS[id].odds || 0) * 100);
+  }
   function rollVariant(rng) {
-    var r = typeof rng === 'function' ? rng() : Math.random();
-    // 1% Cầu vồng · 5% Hoàng kim · 9% Pha lê · 15% Ánh bạc · 70% Thường (Mở hộp lúc mua cá)
-    if (r < 0.01) return 'rainbow';
-    if (r < 0.06) return 'gold';
-    if (r < 0.15) return 'crystal';
-    if (r < 0.30) return 'silver';
+    var r = typeof rng === 'function' ? rng() : Math.random(), acc = 0;
+    for (var i = 0; i < ROLL_ORDER.length; i++) { acc += VARIANTS[ROLL_ORDER[i]].odds; if (r < acc) return ROLL_ORDER[i]; }
     return 'normal';
   }
 
@@ -605,6 +608,7 @@
     VARIANTS: VARIANTS,
     isMutant: isMutant,
     rollVariant: rollVariant,
+    variantPct: variantPct,
     ORDER_ALL_BONUS: ORDER_ALL_BONUS,
     byId: byId,
     tankById: tankById,

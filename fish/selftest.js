@@ -176,6 +176,8 @@ test('Mở hộp: độ hiếm tung lúc mua, tỉ lệ 70/15/9/5/1, cá cũ ch�
   let n = 0, N = 100000, c = {}; for (let i = 0; i < N; i++) { const v = A.rollVariant(Math.random); c[v] = (c[v] || 0) + 1; n++; }
   const near = (v, p) => assert(Math.abs(c[v] / N - p) < 0.01, v + ' ' + c[v] / N);
   near('normal', .70); near('silver', .15); near('crystal', .09); near('gold', .05); near('rainbow', .01);
+  const pct = ['normal', 'silver', 'crystal', 'gold', 'rainbow'].map(v => A.variantPct(v));
+  assert.deepStrictEqual(pct, [70, 15, 9, 5, 1]); assert.strictEqual(pct.reduce((a, b) => a + b, 0), 100); // số hiện ở màn Mở hộp = tỉ lệ thật
   const st = A.normalizeState({});
   const b = A.buyFish(st, 'guppy', 10, 0, 'freshwater', () => 0.03);
   assert.strictEqual(b.variant, 'gold'); assert.strictEqual(st.fish[0].variant, 'gold'); assert.strictEqual(st.fish[0].rolled, true);

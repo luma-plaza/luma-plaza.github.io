@@ -472,17 +472,46 @@
     return new Promise(done => {
       const cfg = RV[variant] || RV.normal, t = cfg.tier, calm = !!(lsJ('lpPrefs') || {}).calm;
       const box = document.createElement('div'); box.className = 'rvl t' + t + ' v-' + variant; box.style.setProperty('--rc', cfg.c);
-      box.innerHTML = `<div class="rvBg"></div><div class="rvRays"></div><div class="rvEgg"><i class="rvShine"></i></div><div class="rvStack"><div class="rvFish">${fishSprite(sp, variant)}</div>
-        <div class="rvTx"><small>${t ? 'ĐỘ HIẾM' : 'MỞ HỘP'}</small><b>${cfg.name}</b><em>${esc(sp.name)}${t ? ' · giá ×' + A.VARIANTS[variant].mult : ''}</em></div>
+      const ORDER = ['normal', 'silver', 'crystal', 'gold', 'rainbow'], pct = A.variantPct(variant), one = Math.max(2, Math.round(100 / (pct || 1)));
+      const odds = ORDER.map(v => `<span class="rvOd o-${v}" data-v="${v}" style="--oc:${RV[v].c}"><small>${RV[v].name}</small><b>${A.variantPct(v)}%</b></span>`).join('');
+      box.innerHTML = `<div class="rvBg"></div><div class="rvRays"></div><div class="rvOdds" aria-hidden="true">${odds}</div>
+        <div class="rvEgg"><i class="rvShine"></i><svg class="rvCk" viewBox="0 0 128 164" aria-hidden="true"><path class="c1" pathLength="1" d="M64 6 L58 30 L70 46 L56 66 L66 84"/><path class="c2" pathLength="1" d="M66 84 L48 96 L54 112 L34 124 M66 84 L86 94 L80 110 L100 118"/><path class="c3" pathLength="1" d="M4 82 L20 74 L34 88 L50 76 L64 90 L80 76 L96 90 L112 76 L124 84"/></svg></div>
+        <div class="rvStack"><div class="rvFish">${fishSprite(sp, variant)}</div>
+        <div class="rvTx"><small>${t ? 'ĐỘ HIẾM · 1 TRONG ' + one + ' LẦN MỞ' : 'MỞ HỘP'}</small><b>${cfg.name}<span class="rvPct">(${pct}%)</span></b><em>${esc(sp.name)}${t ? ' · giá ×' + A.VARIANTS[variant].mult : ''}</em></div>
         <div class="rvInfo">${rvInfo(sp, variant)}</div></div>
         <button type="button" class="rvGo gold">THẢ XUỐNG BỂ</button><div class="rvHint">Chạm để bỏ qua</div>`;
       document.body.appendChild(box);
       let phase = 0, closed = false; const timers = [];
       const at = (ms, fn) => timers.push(setTimeout(fn, ms));
       const close = () => { if (closed) return; closed = true; timers.forEach(clearTimeout); box.classList.add('out'); setTimeout(() => { box.remove(); done(); }, 320); };
+      const eggEl = box.querySelector('.rvEgg'), odEls = [...box.querySelectorAll('.rvOd')];
+      const setGlow = c => box.style.setProperty('--gc', c);
+      const lockOdds = () => { odEls.forEach(o => { o.classList.remove('cur'); o.classList.toggle('win', o.dataset.v === variant); }); setGlow(cfg.c); };
+      // vỏ trứng tách đôi theo đường nứt rồi bay ra hai bên
+      const shellSplit = () => {
+        const r = eggEl.getBoundingClientRect(); if (!r.width) return;
+        [['top', -1], ['bot', 1]].forEach(([k, d]) => {
+          const h = document.createElement('i'); h.className = 'rvHalf ' + k; h.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+          box.appendChild(h);
+          h.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${d * (40 + t * 8)}px,${d * (150 + t * 20)}px) rotate(${d * (28 + t * 6)}deg)`, opacity: 0 }], { duration: 900, easing: 'cubic-bezier(.3,.1,.7,1)', fill: 'forwards' }).onfinish = () => h.remove();
+        });
+      };
+      // vòng sóng lan ra (độ hiếm cao: hai vòng)
+      const rings = () => { for (let i = 0; i < (t >= 3 ? 2 : 1); i++) { const g = document.createElement('i'); g.className = 'rvRing'; g.style.animationDelay = (i * .18) + 's'; box.appendChild(g); setTimeout(() => g.remove(), 1400); } };
+      // pháo giấy rơi (Hoàng kim, Cầu vồng)
+      const confetti = () => {
+        const cols = t >= 4 ? ['#ff7a9c', '#ffd24a', '#6dffb6', '#6ab4ff', '#d48aff'] : ['#ffcf4a', '#fff1b0', '#ffb62e'], n = t >= 4 ? 46 : 28;
+        for (let i = 0; i < n; i++) {
+          const c = document.createElement('i'); c.className = 'rvCf'; c.style.background = cols[i % cols.length]; c.style.left = (Math.random() * 100) + '%'; box.appendChild(c);
+          const x = (Math.random() - .5) * 90;
+          c.animate([{ transform: 'translate(0,-6vh) rotate(0)', opacity: 1 }, { transform: `translate(${x}px,106vh) rotate(${(Math.random() - .5) * 900}deg)`, opacity: .9 }], { duration: 1700 + Math.random() * 1500, delay: Math.random() * 500, easing: 'cubic-bezier(.3,.2,.5,1)' }).onfinish = () => c.remove();
+        }
+      };
       const crack = () => {
         if (phase >= 2) return; phase = 2; timers.forEach(clearTimeout);
-        box.classList.remove('shaking'); box.classList.add('cracked');
+        box.classList.remove('shaking'); box.classList.add('cracked'); lockOdds(); shellSplit(); rings();
+        if (t >= 3 && !calm) { box.classList.add('quake'); setTimeout(() => box.classList.remove('quake'), 700); }
+        if (t >= 3 && !calm) confetti();
         tone(180, .25, 'sine', .3, 0, 60); tone(900, .08, 'square', .06, 0);
         const burst = [[784, 1046, 1318], [880, 1175, 1568], [1046, 1318, 1760], [1046, 1568, 2093], [1046, 1318, 1568, 2093, 2637]][t];
         burst.forEach((f, i) => { tone(f, t >= 3 ? .9 : .5, 'triangle', .1, .05 + i * (t >= 3 ? .09 : .07)); tone(f * 2, .4, 'sine', .035, .06 + i * .07); });
@@ -498,8 +527,20 @@
       sfxSplash();
       at(450, () => { phase = 1; box.classList.add('shaking'); });
       const beats = [600, 1050, 1450, 1800, 2100, 2350, 2550, 2720]; beats.forEach((ms, i) => at(ms + 450, () => { tone(70 + i * 6, .16, 'sine', .35 + i * .03, 0, 45); if (t) tone(420 + i * 90, .12, 'sine', .02 + t * .006, .02); buzz(8 + i * 2); }));
-      at(2200, () => box.classList.add('hint'));   // màu viền sáng dần ra theo độ hiếm
-      at(3350, crack);
+      // con trỏ chạy qua dải tỉ lệ, chậm dần rồi dừng đúng ô độ hiếm vừa tung (kèm tiếng tích tắc)
+      let lockAt = 2300;
+      if (!calm) {
+        const L = t ? 15 : 8, start = ((t - L) % 5 + 5) % 5; let ms = 700;
+        for (let k = 0; k <= L; k++) {
+          const idx = (start + k) % 5, v = ORDER[idx], last = k === L;
+          at(ms, () => { odEls.forEach((o, i) => o.classList.toggle('cur', i === idx)); setGlow(RV[v].c); if (last) { tone(740, .14, 'triangle', .09); buzz(14); } else tone(520 + k * 26, .05, 'square', .028); });
+          ms += 70 + k * 10;
+        }
+        lockAt = ms + 40;
+      }
+      at(lockAt, () => { box.classList.add('hint'); setGlow(cfg.c); odEls.forEach(o => o.classList.toggle('lock', o.dataset.v === variant)); });
+      [900, 1600, 2300].forEach((ms, i) => at(ms + 450, () => { box.classList.add('ck' + (i + 1)); tone(300 - i * 40, .07, 'square', .05); }));
+      at(Math.max(3350, lockAt + 650), crack);
       box.addEventListener('click', e => { if (phase < 2) crack(); else if (box.classList.contains('ready') || e.target.closest('.rvGo')) close(); });
     });
   }
