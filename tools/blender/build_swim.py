@@ -42,13 +42,13 @@ class Part:
     def make(s, name, loc=(0, 0, 0), flat=False, ao=(.5, 0.0, 1.0)):
         """ao=(mức tối ở đáy, z thấp, z cao): tô tối dần xuống phía dưới cho có chiều sâu."""
         bm = s.bm
-        lay = bm.loops.layers.color.new('Col')
+        lay = bm.loops.layers.color.new('Col'); alb = bm.loops.layers.color.new('Alb')
         zs = [v.co.z for v in bm.verts]; z0, z1 = min(zs), max(zs)
         for f in bm.faces:
             f.smooth = not flat
             for l in f.loops:
                 c = s.col.get(l.vert, (1, 1, 1)); t = (l.vert.co.z - z0) / max(1e-6, z1 - z0); k = ao[0] + (1 - ao[0]) * min(1, t * 1.4)
-                cc = tuple(min(1, v * k) for v in c); l[lay] = (cc[0], cc[1], cc[2], 1)   # lớp màu byte của Blender là sRGB, bộ xuất tự đổi sang tuyến tính
+                cc = tuple(min(1, v * k) for v in c); l[lay] = (cc[0], cc[1], cc[2], 1); l[alb] = (c[0], c[1], c[2], 1)   # lớp màu byte của Blender là sRGB, bộ xuất tự đổi sang tuyến tính
         me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
         o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); o.location = loc
         return o
@@ -141,6 +141,51 @@ for k in range(5):
 decor_d = d.make('decor_d', ao=(.45, 0, 1))
 
 # (đoạn đường cát nằm riêng ở tools/blender/build_road.py, nướng sáng Cycles -> swim/models/road.glb)
+
+# ---------- nướng sáng vào màu đỉnh (Cycles): cùng nắng xiên + nước xanh với đoạn đường (build_road.py) ----------
+BAKE = [coral, net_posts, rock_o, decor_a, decor_b, decor_d]   # tảo bẹ (decor_c) mỏng, nướng ra màu bạc nhợt nên giữ màu đỉnh
+sc = bpy.context.scene
+sc.render.engine = 'CYCLES'; sc.cycles.device = 'GPU'
+try:
+    pr = bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type = 'OPTIX'; pr.get_devices()
+    for d_ in pr.devices: d_.use = True
+except Exception as e_: print('GPU?', e_)
+sc.cycles.samples = 48 if 'quick' in __import__('sys').argv else 256; sc.cycles.use_denoising = False
+sc.view_settings.view_transform = 'Standard'; sc.render.bake.target = 'VERTEX_COLORS'
+sun_d = bpy.data.lights.new('sun', 'SUN'); sun_d.energy = 2.6; sun_d.color = (1.0, .97, .88); sun_d.angle = math.radians(6)
+sun_o = bpy.data.objects.new('sun', sun_d); sun_o.rotation_euler = (math.radians(32), math.radians(8), math.radians(-24)); sc.collection.objects.link(sun_o)
+w_ = bpy.data.worlds.new('w'); w_.use_nodes = True
+w_.node_tree.nodes['Background'].inputs['Color'].default_value = (.26, .56, .82, 1); w_.node_tree.nodes['Background'].inputs['Strength'].default_value = 1.0; sc.world = w_
+def mat_alb(name, attr, rough=1.0):
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
+    o_ = nt.nodes.new('ShaderNodeOutputMaterial'); b_ = nt.nodes.new('ShaderNodeBsdfPrincipled'); b_.inputs['Roughness'].default_value = rough
+    if attr: c_ = nt.nodes.new('ShaderNodeVertexColor'); c_.layer_name = attr; nt.links.new(c_.outputs['Color'], b_.inputs['Base Color'])
+    else: b_.inputs['Base Color'].default_value = (.78, .66, .42, 1)
+    nt.links.new(b_.outputs['BSDF'], o_.inputs['Surface']); return m
+gp = bpy.data.meshes.new('gp'); gp.from_pydata([(-300, -300, 0), (300, -300, 0), (300, 300, 0), (-300, 300, 0)], [], [(0, 1, 2, 3)])
+gpo = bpy.data.objects.new('gp', gp); sc.collection.objects.link(gpo); gpo.data.materials.append(mat_alb('sand', None))   # mặt cát: nhận bóng và hắt sáng
+home = {}
+for i_, o in enumerate(BAKE):
+    home[o] = tuple(o.location); o.location = (i_ * 14.0 - 42.0, 0, 0)
+    me_ = o.data; me_.materials.append(mat_alb('m_' + o.name, 'Alb'))
+    lit = me_.color_attributes.new('Lit', 'BYTE_COLOR', 'CORNER'); me_.color_attributes.active_color = lit
+bpy.ops.object.select_all(action='DESELECT')
+for o in BAKE: o.select_set(True)
+bpy.context.view_layer.objects.active = BAKE[0]
+bpy.ops.object.bake(type='COMBINED')
+# sửa sau nướng: đỉnh nằm lọt trong hình khác (chóp san hô chạm quả cầu...) bị đen -> sàn tối thiểu = 42% màu gốc; đá tối hơn cho dễ nhận là vật cản
+for o in BAKE:
+    me_ = o.data; lit_ = me_.color_attributes['Lit']; alb_ = me_.color_attributes['Alb']; dim = .72 if o.name in ('rock', 'decor_b') else 1.0
+    for i_ in range(len(lit_.data)):
+        c_ = lit_.data[i_].color; a_ = alb_.data[i_].color
+        lit_.data[i_].color = tuple(max(c_[k] * dim, a_[k] * .42 * dim) for k in range(3)) + (1,)
+for o in BAKE:
+    o.location = home[o]; o.data.materials.clear()
+    ca_ = o.data.color_attributes; lit = ca_['Lit']; ca_.active_color = lit; ca_.render_color_index = list(ca_.keys()).index('Lit') if hasattr(ca_, 'keys') else 0
+bpy.data.objects.remove(gpo); bpy.data.objects.remove(sun_o)
+print('đã nướng', [o.name for o in BAKE])
+for o in bpy.context.scene.objects:
+    if o.type == 'MESH' and o not in BAKE: o.data.color_attributes.active_color = o.data.color_attributes['Col']   # vật chưa nướng giữ màu đỉnh cũ
 
 # ---------- xuất ----------
 bpy.ops.object.select_all(action='DESELECT')

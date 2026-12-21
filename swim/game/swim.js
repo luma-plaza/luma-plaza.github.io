@@ -176,14 +176,16 @@ const views = new Map();
 /* ---------- mô hình dựng bằng Blender (swim/models/swim.glb); lỗi thì giữ hình khối tạm ở trên ---------- */
 let tpl = null;
 const vmat = (o = {}) => new THREE.MeshStandardMaterial(Object.assign({vertexColors: true, roughness: .75, metalness: 0}, o));
-const MV = {body: vmat({roughness: .5}), solid: vmat(), road: vmat({roughness: 1}), jelly: vmat({emissive: 0x6a22b8, emissiveIntensity: .55, transparent: true, opacity: .92, roughness: .35}), pearl: vmat({roughness: .15, emissive: 0xaedcff, emissiveIntensity: .7})};
+const MV = {body: vmat({roughness: .5}), solid: vmat(), baked: new THREE.MeshBasicMaterial({vertexColors: true, toneMapped: false, color: 0xd8d8d8}), road: vmat({roughness: 1}), jelly: vmat({emissive: 0x6a22b8, emissiveIntensity: .55, transparent: true, opacity: .92, roughness: .35}), pearl: vmat({roughness: .15, emissive: 0xaedcff, emissiveIntensity: .7})};
 for (const k in MV) MV[k].color.setScalar(1.0);   // màu đỉnh nướng hơi tối: nhân sáng lên
-const part = (name, material) => { const m = tpl[name].clone(); m.material = material; return m; };
+MV.baked.color.setScalar(.85);
+const BAKED = new Set(['coral', 'net_posts', 'rock', 'decor_a', 'decor_b', 'decor_d']);   // đã nướng sáng trong Blender: dùng vật liệu không đèn
+const part = (name, material) => { const m = tpl[name].clone(); m.material = BAKED.has(name) ? MV.baked : material; return m; };
 function buildModel(o) {
   const g = new THREE.Group();
   if (o.type === 'coral') g.add(part('coral', MV.solid));
   else if (o.type === 'net') { g.add(part('net_posts', MV.solid)); g.add(mesh(new THREE.PlaneGeometry(LW * .82, 2.0), mat.net, 0, 2.05, 0)); }
-  else if (o.type === 'rock') { const r = part('rock', MV.solid); r.rotation.y = o.z * 1.7; g.add(r); }
+  else if (o.type === 'rock') { g.add(part('rock', MV.solid)); }
   else if (o.type === 'jelly') g.add(part('jelly', MV.jelly));
   else if (o.type === 'pearl') { const p = part('pearl', MV.pearl); p.position.y = 1.0; g.add(p); }
   scene.add(g); return g;
@@ -197,7 +199,7 @@ function applyModels() {
   const names = ['decor_a', 'decor_b', 'decor_c', 'decor_d', 'decor_a', 'decor_b'];
   for (let side = -1; side <= 1; side += 2) for (let i = 0; i < 14; i++) {
     const g = new THREE.Group(), m = part(names[(i * 5 + (side > 0 ? 2 : 0)) % names.length], MV.solid), sc = (names[(i * 5 + (side > 0 ? 2 : 0)) % names.length] === 'decor_c' ? .55 : .9) + Math.random() * (names[(i * 5 + (side > 0 ? 2 : 0)) % names.length] === 'decor_c' ? .4 : 1.1);
-    m.scale.setScalar(sc); m.rotation.y = Math.random() * 6.28; g.add(m);
+    m.scale.setScalar(sc); g.add(m);
     g.userData = {i, side, off: FLOOR_W / 2 + 1.4 + Math.random() * 3.5}; decor.push(g); scene.add(g);
   }
   for (const v of views.values()) scene.remove(v); views.clear();      // dựng lại chướng ngại bằng mô hình mới
