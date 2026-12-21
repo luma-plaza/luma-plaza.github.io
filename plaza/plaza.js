@@ -1024,6 +1024,17 @@
   $('btnGold').onclick = $('btnChip').onclick = () => openOvl('vaultOvl', 'vault');
   if ($('evVault')) $('evVault').onclick = () => openOvl('vaultOvl', 'vault');
   $('lMe').onclick = $('lWho').onclick = () => openOvl('profileOvl', 'hub');
+  function saveNameNow() {
+    const nm = $('pfNameIn').value.trim().slice(0, 18) || 'Bạn';
+    $('pfNameIn').value = nm;
+    ls.set('lpName', nm);
+    paint();
+    $('pfNameIn').blur();
+    toast('Đã đổi tên thành "' + nm + '".');
+    frPoll(false);
+  }
+  if ($('pfNameSave')) $('pfNameSave').onclick = saveNameNow;
+  if ($('pfNameIn')) $('pfNameIn').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); saveNameNow(); } };
   $('pfSave').onclick = () => {
     const nm = $('pfNameIn').value.trim().slice(0, 18) || 'Bạn';
     ls.set('lpName', nm);

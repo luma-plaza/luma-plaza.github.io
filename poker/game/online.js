@@ -39,7 +39,7 @@
   function rotObj(o) { if (!o) return o; const r = {}; Object.keys(o).forEach(k => { r[rot(+k)] = o[k]; }); return r; }
   function rotEv(e) {
     const c = Object.assign({}, e);
-    if (c.seat != null) c.seat = rot(c.seat); if (c.to != null) c.to = rot(c.to); if (c.seats) c.seats = c.seats.map(rot); if (c.button != null) c.button = rot(c.button);
+    if (c.seat != null) c.seat = rot(c.seat); if (c.to != null && c.t !== 'act') c.to = rot(c.to); if (c.seats) c.seats = c.seats.map(rot); if (c.button != null) c.button = rot(c.button);
     if (c.hands) c.hands = rotObj(c.hands); if (c.reveal) c.reveal = rotObj(c.reveal); if (c.won) c.won = rotObj(c.won);
     return c;
   }

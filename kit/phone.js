@@ -6,6 +6,7 @@
   'use strict';
   const root = document.documentElement, MIN_H = 800, MAX_H = 1060;
   function fit() {
+    const ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName)) return;
     const vv = window.visualViewport;
     const w = vv ? vv.width : innerWidth, h = (vv ? vv.height : innerHeight) - (parseFloat(root.style.getPropertyValue('--barH')) || 0);   // trừ thanh web (nếu có)
     let k = w / 450, H = h / k;
@@ -17,6 +18,7 @@
   addEventListener('resize', fit);
   addEventListener('orientationchange', fit);
   if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+  document.addEventListener('focusout', () => setTimeout(fit, 120));
   window.PHONE_FIT = fit;
   fit();
   // Không cho kéo giãn, kéo làm tải lại, chọn chữ, menu giữ lâu: cảm giác ứng dụng
