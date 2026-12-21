@@ -1,0 +1,10 @@
+{
+  "name": "LUMA PLAZA",
+  "short_name": "LUMA Plaza",
+  "description": "Siêu game LUMA Plaza — nhiều thế giới dùng chung ví Vàng và tài khoản Google.",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d0911",
+  "theme_color": "#0d0911"
+}

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d0911">
+<meta name="description" content="LUMA Plaza — siêu game nhiều thế giới dùng chung ví Vàng và tài khoản Google.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LUMA PLAZA">
+<title>LUMA PLAZA</title>
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="plaza/plaza.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ic-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="ic-spade" viewBox="0 0 24 24"><path d="M12 3C8.5 7.5 4.5 10.2 4.5 13.8a4.2 4.2 0 0 0 7.5 2.6 4.2 4.2 0 0 0 7.5-2.6C19.5 10.2 15.5 7.5 12 3zM10 19.5h4l-1.2-3h-1.6z" fill="currentColor"/></symbol>
+  <symbol id="ic-farm" viewBox="0 0 24 24"><path d="M12 20v-8m0 0c0-4 3-7 7-7 0 4-3 7-7 7zm0 2c0-3.5-2.6-6-6-6 0 3.5 2.6 6 6 6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="ic-arena" viewBox="0 0 24 24"><path d="M5 19l6-6m0 0l7-8-2-1-8 7m3 2l-2-2m9 8l-6-6m0 0l-7-8 2-1 8 7m-3 2l2-2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="ic-adv" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 8.5l-2.2 4.8-4.8 2.2 2.2-4.8z" fill="currentColor"/></symbol>
+  <symbol id="ic-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M5.5 19.5c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="ic-sync" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-13.7 5.6M4 12a8 8 0 0 1 13.7-5.6M20 7v5h-5M4 17v-5h5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div id="shell">
+  <header class="top">
+    <div class="brand">
+      <div class="emblem">LP</div>
+      <div>
+        <h1>LUMA PLAZA</h1>
+        <small id="acctBadge">Chưa đăng nhập Google</small>
+      </div>
+    </div>
+    <div class="purse">
+      <button class="pillBal goldBal" id="btnGold" aria-label="Kho Vàng"><i class="goldI"></i><b id="vGold">0</b></button>
+      <button class="pillBal chipBal" id="btnChip" aria-label="Chip Poker"><i class="chipI"></i><b id="vChips">20K</b></button>
+      <button class="icoBtn" id="btnAcct" aria-label="Tài khoản Google"><svg><use href="#ic-user"/></svg></button>
+    </div>
+  </header>
+
+  <main class="body">
+    <section class="banner" id="checkinBar">
+      <div class="bLeft">
+        <i class="goldI lg"></i>
+        <div>
+          <b id="ckTitle">Quà Vàng hằng ngày</b>
+          <small id="ckSub">Điểm danh liên tiếp 7 ngày để nhận nhiều Vàng hơn</small>
+        </div>
+      </div>
+      <button class="gold smBtn" id="btnCheckin">Nhận</button>
+    </section>
+
+    <div class="secHead">
+      <h2>SẢNH CHÍNH</h2>
+      <span id="syncTag">Ví máy · khách</span>
+    </div>
+
+    <div id="featured"></div>
+
+    <div class="secHead">
+      <h2>KHU KIẾM VÀNG</h2>
+      <span>Vàng dùng chung cả Plaza</span>
+    </div>
+
+    <div class="grid" id="gameGrid"></div>
+
+    <section class="vaultCard">
+      <div class="vcHead">
+        <b>Ví chung LUMA Plaza</b>
+        <button class="miniBtn" id="btnSyncNow" aria-label="Đồng bộ"><svg><use href="#ic-sync"/></svg> Đồng bộ</button>
+      </div>
+      <p class="vcNote" id="vaultInfo">Đăng nhập Google để đồng bộ Vàng và Chip trên máy chủ giữa LUMA Plaza và LUMA POKER.</p>
+      <div class="btns">
+        <button class="gold" id="btnOpenVault">Đổi Vàng → Chip</button>
+        <button id="btnOpenAcct">Tài khoản Google</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabs" aria-label="Điều hướng Plaza">
+    <button class="on" data-tab="hub">Sảnh</button>
+    <button data-tab="vault">Kho Vàng</button>
+    <button data-tab="acct">Tài khoản</button>
+  </nav>
+</div>
+
+<!-- Modal: Kho Vàng -->
+<div class="modal" id="vaultModal">
+  <div class="box">
+    <div class="mHead">
+      <h2><i class="goldI"></i> Kho Vàng Plaza</h2>
+      <button class="xBtn" data-close="vaultModal" aria-label="Đóng"><svg><use href="#ic-x"/></svg></button>
+    </div>
+    <div class="balRow">
+      <div class="balBox"><small>Vàng chung</small><b><i class="goldI"></i><span id="mGold">0</span></b></div>
+      <div class="balBox"><small>Chip Poker</small><b><i class="chipI"></i><span id="mChips">0</span></b></div>
+    </div>
+    <p class="mSub">Vàng dùng mua trang trí, VIP hoặc đổi một chiều sang Chip Poker. Chip không đổi ngược về Vàng.</p>
+    <h3 class="mSec">Đổi Vàng → Chip Poker</h3>
+    <div class="exList" id="exList"></div>
+    <div class="capBox" id="capBox" hidden></div>
+  </div>
+</div>
+
+<!-- Modal: Tài khoản Google -->
+<div class="modal" id="acctModal">
+  <div class="box">
+    <div class="mHead">
+      <h2>Tài khoản LUMA</h2>
+      <button class="xBtn" data-close="acctModal" aria-label="Đóng"><svg><use href="#ic-x"/></svg></button>
+    </div>
+    <div class="acct">
+      <div id="acctOut">
+        <p class="acctP"><b>Đăng nhập Google</b><small>Dùng chung một tài khoản và một ví Vàng + Chip trên máy chủ với LUMA POKER.</small></p>
+        <div id="gBtn"></div>
+      </div>
+      <div id="acctOn" hidden>
+        <p class="acctP"><b id="acctName">Tài khoản Google</b><small id="acctSt">Đang đồng bộ…</small></p>
+        <div class="btns">
+          <button id="acctSync">Đồng bộ ví</button>
+          <button id="acctLogout">Đăng xuất</button>
+        </div>
+      </div>
+    </div>
+    <p class="ver">LUMA PLAZA · v0.1 · đồng bộ máy chủ VAULT</p>
+  </div>
+</div>
+
+<!-- Modal: Chi tiết game sắp mở -->
+<div class="modal" id="gameModal">
+  <div class="box">
+    <div class="mHead">
+      <h2 id="gmTitle">Khu sắp mở</h2>
+      <button class="xBtn" data-close="gameModal" aria-label="Đóng"><svg><use href="#ic-x"/></svg></button>
+    </div>
+    <p class="mSub" id="gmSub"></p>
+    <p class="gmDesc" id="gmDesc"></p>
+    <div class="gmMeta" id="gmMeta"></div>
+    <div class="btns"><button class="gold" data-close="gameModal">Đã hiểu</button></div>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script src="core/plaza.js"></script>
+<script src="plaza/plaza.js"></script>
+</body>
+</html>
