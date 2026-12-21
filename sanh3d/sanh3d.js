@@ -2,6 +2,7 @@
  * Chỉ/đặt tay vào món nào thì món đó sáng lên, bấm (chạm nhanh rồi nhấc) thì camera lao vào món đó rồi vào game.
  * Kéo quá 10px rồi nhả KHÔNG tính là bấm. Thiết kế: docs/SANH-3D.md. Chạy riêng ở /sanh3d/. */
 import * as THREE from 'three';
+import { GLTFLoader } from '../vendor/addons/loaders/GLTFLoader.js';
 
 const $ = id => document.getElementById(id);
 const wrap = $('wrap'), cv = $('cv'), fade = $('fade'), toastEl = $('toast');
@@ -128,7 +129,7 @@ function place(g, s) {
     const cols = ['#e33', '#fb3', '#3c6', '#3be', '#a4e', '#f80', '#36f']; let n = 0;
     for (let y = 10; y < 20; y++) for (let x = 0; x < 10; x++) if (((x * 7 + y * 3) % 5) < 3) { c.fillStyle = cols[(n++) % 7]; c.fillRect(x * 16 + 1, y * 12 + 1, 14, 10); }
     c.fillStyle = '#f2bb48'; c.font = '800 20px sans-serif'; c.textAlign = 'center'; c.fillText('BLOCKS', w / 2, 34); });
-  g.add(gem(new THREE.PlaneGeometry(.95, 1.4), new THREE.MeshBasicMaterial({map: tex}), 0, 1.55, .48));
+  g.add(gem(new THREE.PlaneGeometry(.95, 1.4), new THREE.MeshBasicMaterial({map: tex}), 0, 1.55, .5));
   g.add(gem(new THREE.BoxGeometry(1.0, .12, .5), M(0x3a1a66), 0, .78, .55));
   for (let i = 0; i < 3; i++) g.add(gem(new THREE.CylinderGeometry(.06, .06, .05, 12), M([0xe33, 0xfb3, 0x3be][i]), -.25 + i * .25, .86, .6));
   place(g, s);
@@ -158,7 +159,7 @@ let portalTex;
   const tex = canvasTex(256, 192, (c, w, h) => { c.fillStyle = '#1b0d16'; c.fillRect(0, 0, w, h); c.fillStyle = '#f2bb48'; c.font = '800 22px sans-serif'; c.textAlign = 'center'; c.fillText('ĐIỂM DANH', w / 2, 32);
     for (let i = 0; i < 7; i++) { c.fillStyle = i < 4 ? '#f2bb48' : '#4a2a38'; c.beginPath(); c.arc(30 + i * 33, 100, 13, 0, 7); c.fill(); } });
   g.add(gem(new THREE.BoxGeometry(2.1, 1.6, .1), gold, 0, 1.9, 0));
-  g.add(gem(new THREE.PlaneGeometry(1.95, 1.46), new THREE.MeshBasicMaterial({map: tex}), 0, 1.9, .06));
+  g.add(gem(new THREE.PlaneGeometry(1.95, 1.46), new THREE.MeshBasicMaterial({map: tex}), 0, 1.9, .08));
   g.add(gem(new THREE.BoxGeometry(.1, 1.1, .1), gold, -.7, .55, 0)); g.add(gem(new THREE.BoxGeometry(.1, 1.1, .1), gold, .7, .55, 0));
   place(g, s);
 })();
@@ -188,10 +189,35 @@ function applyHL(dt, tt) {
   for (const s of STATIONS) {
     const tgt = s.id === hl ? 1 : 0, a = hlAmt[s.id] || 0, n = a + (tgt - a) * Math.min(1, dt * 12); hlAmt[s.id] = n;
     const pulse = .75 + .25 * Math.sin(tt * 6);
+    const bm = bakedBy[s.id]; if (bm) bm.material.color.setScalar(1 + n * .9 * pulse);
     (hlMeshes.get(s.id) || []).forEach(r => { r.m.emissive.copy(r.e).lerp(GLOW, n * .85 * pulse); r.m.emissiveIntensity = Math.max(r.i, .6) + n * 1.2; });
   }
   glowRings.forEach(r => { const a = hlAmt[r.userData.id] || 0; r.material.opacity = a * .9 + (1 - a) * (.1 + .08 * Math.sin(tt * 2 + r.position.x)); r.scale.setScalar(1 + a * .15 + .03 * Math.sin(tt * 3)); });
 }
+
+/* ---------- phòng nướng sáng từ Blender (room/room.glb + 2 ảnh nướng); lỗi thì giữ bản khối ---------- */
+const bakedBy = {};
+(function loadBaked() {
+  if (Q.has('whitebox')) return;
+  const tl = new THREE.TextureLoader();
+  const tex = u => { const t = tl.load(u); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+  new GLTFLoader().load('./room/room.glb', gltf => {
+    const tS = tex('./room/bake_shell.webp'), tP = tex('./room/bake_props.webp');
+    gltf.scene.traverse(o => {
+      if (!o.isMesh) return;
+      const nm = o.name.replace(/\.?\d+$/, '');       // Blender thêm đuôi .001
+      o.material = new THREE.MeshBasicMaterial({map: nm === 'shell' ? tS : tP, toneMapped: false});
+      if (nm !== 'shell') bakedBy[nm] = o;
+    });
+    fishes.forEach(f => f.traverse(o => o.userData.dyn = true));
+    scene.traverse(o => {                           // ẩn khối dựng tạm, chỉ giữ phần động: kính, cá, màn hình, vòng sáng
+      if (o.isLight && !o.isHemisphereLight) o.visible = false;
+      if (o.isMesh && !o.userData.dyn && !o.material.transparent && !o.material.isMeshBasicMaterial) o.visible = false;
+    });
+    chand.visible = false; scene.add(gltf.scene);
+    document.body.classList.add('baked');
+  }, undefined, e => console.warn('Không nạp được phòng nướng sáng, dùng bản khối', e));
+})();
 
 /* ---------- chọn bằng ngón tay / chuột ---------- */
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), tmp = v3();

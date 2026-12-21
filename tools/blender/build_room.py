@@ -1,0 +1,168 @@
+# Dựng phòng sảnh 3D (khớp bố cục sanh3d/sanh3d.js) và NƯỚNG ánh sáng. Chạy:
+#   blender.exe -b --factory-startup -P tools/blender/build_room.py -- [--quick]
+# Ra: sanh3d/room/room.glb (hình + UV, không vật liệu), bake_shell.png, bake_props.png
+import bpy, bmesh, math, sys, os
+QUICK = '--quick' in sys.argv
+OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'sanh3d', 'room'))
+os.makedirs(OUT, exist_ok=True)
+bpy.ops.wm.read_factory_settings(use_empty=True)
+sc = bpy.context.scene
+RW, ZB, ZF, CH = 6.2, -9.1, 4.0, 4.8
+ST = {  # id: (x, z, tx, tz)  (z kiểu three; to = điểm quay mặt về)
+ 'poker': (0, -1.7, 0, 9), 'reef': (-2.0, -5.4, .6, 9), 'blocks': (2.0, -5.4, -.6, 9), 'runner': (0, -8.3, 0, 9),
+ 'vault': (2.0, 2.3, -1.2, 9), 'daily': (2.15, -8.9, 0, 9), 'friends': (-1.9, 2.3, 1.2, 9)}
+mats = {}
+def mat(c, rough=.6, metal=0.0, emit=0.0):
+    k = (c, rough, metal, emit)
+    if k in mats: return mats[k]
+    m = bpy.data.materials.new('m%d' % len(mats)); m.use_nodes = True
+    b = m.node_tree.nodes['Principled BSDF']
+    b.inputs['Base Color'].default_value = ((c >> 16 & 255) / 255, (c >> 8 & 255) / 255, (c & 255) / 255, 1)
+    b.inputs['Roughness'].default_value = rough; b.inputs['Metallic'].default_value = metal
+    if emit:
+        b.inputs['Emission Color'].default_value = b.inputs['Base Color'].default_value; b.inputs['Emission Strength'].default_value = emit
+    mats[k] = m; return m
+GOLD = lambda: mat(0xf2bb48, .35, .6)
+def lin(c): return c  # giữ nguyên
+def tb(x, y, z): return (x, -z, y)   # three -> blender
+class Grp:
+    def __init__(s, name, x=0, z=0, rot=0):
+        s.e = bpy.data.objects.new(name, None); sc.collection.objects.link(s.e)
+        s.e.location = tb(x, 0, z); s.e.rotation_euler = (0, 0, rot); s.objs = []
+    def _fin(s, o, m, p, r=(0, 0, 0)):
+        o.parent = s.e; o.location = tb(*p); o.rotation_euler = r; o.data.materials.append(m); s.objs.append(o); return o
+    def box(s, w, h, d, p, m, r=(0, 0, 0)):
+        bpy.ops.mesh.primitive_cube_add(size=1); o = bpy.context.active_object; o.scale = (w, d, h); return s._fin(o, m, p, r)
+    def cyl(s, rad, h, p, m, seg=28, r=(0, 0, 0), open_=False):
+        bpy.ops.mesh.primitive_cylinder_add(radius=rad, depth=h, vertices=seg, end_fill_type='NOTHING' if open_ else 'NGON'); return s._fin(bpy.context.active_object, m, p, r)
+    def tor(s, R, r, p, m, seg=40, flat=True):
+        bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=r, major_segments=seg, minor_segments=8); return s._fin(bpy.context.active_object, m, p)
+    def sph(s, rad, p, m):
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=rad, segments=10, ring_count=6); return s._fin(bpy.context.active_object, m, p)
+    def cone(s, rad, h, p, m, r=(0, 0, 0)):
+        bpy.ops.mesh.primitive_cone_add(radius1=rad, depth=h, vertices=8); return s._fin(bpy.context.active_object, m, p, r)
+def quad(g, pts, m):
+    me = bpy.data.meshes.new('q'); me.from_pydata(pts, [], [(0, 1, 2, 3)]); me.update()
+    o = bpy.data.objects.new('q', me); sc.collection.objects.link(o); o.parent = g.e; o.data.materials.append(m); g.objs.append(o)
+def light(kind, p, energy, col=(1, .78, .5), size=.3, spot=None):
+    d = bpy.data.lights.new('l', kind); d.energy = energy; d.color = col
+    if kind in ('POINT', 'SPOT'): d.shadow_soft_size = size
+    if kind == 'SPOT': d.spot_size = spot or .9; d.spot_blend = .6
+    o = bpy.data.objects.new('l', d); o.location = tb(*p); sc.collection.objects.link(o)
+    if kind == 'SPOT': o.rotation_euler = (0, 0, 0)  # nhìn xuống -Z (mặc định)
+    return o
+
+# ---------- vỏ phòng ----------
+shell = Grp('shell'); w = RW / 2; y0, y1 = -ZF, -ZB   # blender y
+wallm = mat(0x7a2a40, .85); floorm = mat(0x2a1219, .25, .2); ceilm = mat(0x3a1424, .9); wood = mat(0x4a2218, .5)
+quad(shell, [(-w, y0, 0), (w, y0, 0), (w, y1, 0), (-w, y1, 0)], floorm)
+quad(shell, [(-w, y1, CH), (w, y1, CH), (w, y0, CH), (-w, y0, CH)], ceilm)
+quad(shell, [(-w, y1, 0), (w, y1, 0), (w, y1, CH), (-w, y1, CH)], wallm)
+quad(shell, [(-w, y0, 0), (-w, y1, 0), (-w, y1, CH), (-w, y0, CH)], wallm)
+quad(shell, [(w, y1, 0), (w, y0, 0), (w, y0, CH), (w, y1, CH)], wallm)
+dep = ZF - ZB; zc = (ZF + ZB) / 2
+for y in (1.2, CH - .15):
+    shell.box(RW, .07, .07, (0, y, ZB + .04), GOLD())
+    for sx in (-1, 1): shell.box(.07, .07, dep, (sx * (w - .04), y, zc), GOLD())
+for sx in (-1, 1): shell.box(.1, 1.2, dep, (sx * (w - .05), .6, zc), wood)
+shell.box(RW, 1.2, .1, (0, .6, ZB + .05), wood)
+shell.box(1.3, .012, dep - .2, (0, .006, zc), mat(0x5a0f20, .95))
+shell.cyl(2.4, .012, (0, .012, ST['poker'][1]), mat(0x4a0f1e, .95), seg=48)
+for k in range(4):
+    for sx in (-1, 1):
+        z = ZF - 1.2 - k * 2.6
+        shell.sph(.09, (sx * (w - .15), 2.4, z), mat(0xffe0a0, .5, 0, 6)); shell.cyl(.05, .22, (sx * (w - .1), 2.25, z), GOLD(), seg=8)
+        light('POINT', (sx * (w - .5), 2.4, z), 32, size=.12)
+# đèn chùm (nướng cố định)
+cp = (0, 3.9, ST['poker'][1])
+shell.tor(.9, .06, cp, GOLD()); shell.tor(.5, .05, (cp[0], cp[1] - .25, cp[2]), GOLD()); shell.cyl(.025, .8, (cp[0], cp[1] + .4, cp[2]), GOLD(), seg=6)
+for i in range(12):
+    a = i / 12 * math.tau; shell.sph(.07, (math.cos(a) * .9, cp[1] - .05, cp[2] + math.sin(a) * .9), mat(0xfff1c8, .5, 0, 25))
+light('SPOT', (0, 4.6, ST['poker'][1]), 800, size=.2, spot=1.3)
+light('POINT', (0, 3.5, ST['poker'][1]), 50, (1, .9, .65), .4)
+
+# ---------- các khu ----------
+G = {}
+for k, (x, z, tx, tz) in ST.items():
+    fx, fz = tx - x, tz - z; n = math.hypot(fx, fz); fx /= n; fz /= n
+    G[k] = Grp(k, x, z, math.atan2(fx, fz))
+    if k != 'poker': light('POINT', (x + fx * 1.2, 2.8, z + fz * 1.2), 60, size=.3)
+g = G['poker']; felt = mat(0x0b6a43, .9); red = mat(0x4a1a22, .5)
+g.cyl(1.55, .14, (0, .92, 0), felt, seg=40); g.tor(1.55, .11, (0, .98, 0), red, 48); g.tor(1.2, .015, (0, 1.0, 0), GOLD(), 48)
+g.cyl(.5, .9, (0, .45, 0), mat(0x2a1218), seg=16)
+for i in range(6):
+    a = i / 6 * math.tau + math.pi / 6; x, z = math.sin(a) * 2.1, math.cos(a) * 2.1
+    g.cyl(.32, .1, (x, .5, z), mat(0x6e1d2c), seg=16); g.cyl(.04, .5, (x, .25, z), GOLD(), seg=8)
+cc = [0xd83333, 0x22aa66, 0x3366cc, 0x222222, 0xeeeeee]
+for k2 in range(9):
+    a = k2 / 9 * math.tau; rr = .35 + (k2 % 3) * .35
+    for j in range(2 + k2 % 4): g.cyl(.09, .035, (math.sin(a) * rr, 1.02 + j * .036, math.cos(a) * rr), mat(cc[k2 % 5], .4), seg=12)
+for k2 in range(5): g.box(.2, .01, .28, (-.5 + k2 * .25, 1.0, 0), mat(0xf4efe0, .6))
+g = G['reef']; sand = mat(0xc9b27a, 1)
+g.cyl(1.1, .35, (0, .17, 0), GOLD(), seg=32); g.cyl(1.0, .18, (0, 2.95, 0), GOLD(), seg=32); g.cyl(.9, .1, (0, .4, 0), sand, seg=32)
+for i in range(5):
+    a = i * 1.3; g.cone(.12, .5 + (i % 3) * .2, (math.cos(a) * .5, .7, math.sin(a) * .5), mat([0xff5a6a, 0xff9a3a, 0xc050ff][i % 3], .6, 0, .3))
+g = G['blocks']
+g.box(1.25, 2.3, .95, (0, 1.15, 0), mat(0x2a1050, .4)); g.box(1.35, .16, 1.05, (0, 2.38, 0), GOLD()); g.box(1.0, .12, .5, (0, .78, .55), mat(0x3a1a66))
+g.box(.99, 1.44, .02, (0, 1.55, .47), mat(0x08040f, .5))
+for i in range(3): g.cyl(.06, .05, (-.25 + i * .25, .86, .6), mat([0xdd3333, 0xffbb33, 0x33bbee][i], .4), seg=12)
+g = G['runner']
+g.tor(1.25, .16, (0, 1.5, 0), GOLD(), 48); g.box(.5, .3, .5, (-1.5, .15, 0), mat(0x3a1a28)); g.box(.5, .3, .5, (1.5, .15, 0), mat(0x3a1a28))
+g = G['vault']
+g.box(1.5, 1.7, 1.1, (0, .85, 0), mat(0x9a7a2a, .45, .3)); g.cyl(.5, .1, (0, 1.0, .58), GOLD(), seg=28, r=(math.pi / 2, 0, 0)); g.cyl(.08, .16, (0, 1.0, .65), mat(0x222222), seg=10, r=(math.pi / 2, 0, 0))
+for k2 in range(6): g.cyl(.12, .04, (1.0 + (k2 % 2) * .05, .03 + (k2 // 2) * .045, .1 + (k2 % 2) * .25), GOLD(), seg=14)
+g = G['daily']
+g.box(2.1, 1.6, .1, (0, 1.9, 0), GOLD()); g.box(1.95, 1.46, .02, (0, 1.9, .05), mat(0x1b0d16, .6))
+g.box(.1, 1.1, .1, (-.7, .55, 0), GOLD()); g.box(.1, 1.1, .1, (.7, .55, 0), GOLD())
+g = G['friends']; sofa = mat(0x7a1f3d, .9)
+g.box(2.4, .5, .95, (0, .3, 0), sofa); g.box(2.4, .75, .28, (0, .85, -.42), sofa); g.box(.28, .7, .95, (-1.15, .6, 0), sofa); g.box(.28, .7, .95, (1.15, .6, 0), sofa)
+g.cyl(.4, .06, (1.9, .55, .5), GOLD(), seg=20); g.cyl(.05, .55, (1.9, .27, .5), GOLD(), seg=8)
+
+# ---------- gộp thành 1 vật thể mỗi nhóm ----------
+bpy.context.view_layer.update()
+def merge(g, name):
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in g.objs: o.select_set(True)
+    bpy.context.view_layer.objects.active = g.objs[0]
+    for o in g.objs:      # bỏ cha nhưng giữ vị trí
+        mw = o.matrix_world.copy(); o.parent = None; o.matrix_world = mw
+    bpy.ops.object.join(); o = bpy.context.active_object; o.name = name; o.data.name = name
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); return o
+merged = {'shell': merge(shell, 'shell')}
+for k in ST: merged[k] = merge(G[k], k)
+for g2 in [shell] + list(G.values()): bpy.data.objects.remove(g2.e)
+
+# ---------- UV + nướng ----------
+sc.render.engine = 'CYCLES'; sc.cycles.device = 'GPU'
+try:
+    pr = bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type = 'OPTIX'; pr.get_devices()
+    for d in pr.devices: d.use = True
+except Exception as e: print('GPU?', e)
+sc.cycles.samples = 48 if QUICK else 384; sc.cycles.use_denoising = True
+sc.view_settings.view_transform = 'Standard'
+w_ = bpy.data.worlds.new('w'); w_.use_nodes = True; w_.node_tree.nodes['Background'].inputs['Color'].default_value = (.06, .03, .03, 1); w_.node_tree.nodes['Background'].inputs['Strength'].default_value = .1; sc.world = w_
+def bake(objs, size, fname):
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in objs: o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=.004)
+    bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(margin=.004)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    img = bpy.data.images.new(fname, size, size)
+    for o in objs:
+        for m in o.data.materials:
+            n = m.node_tree.nodes.new('ShaderNodeTexImage'); n.image = img; m.node_tree.nodes.active = n
+    for o in objs: o.select_set(True)
+    sc.render.bake.margin = 6
+    bpy.ops.object.bake(type='COMBINED')
+    img.filepath_raw = os.path.join(OUT, fname); img.file_format = 'PNG'; img.save(); print('đã nướng', fname)
+bake([merged['shell']], 2048, 'bake_shell.png')
+props = [merged[k] for k in ST]
+bake(props, 2048, 'bake_props.png')
+# ---------- xuất GLB (chỉ hình + UV) ----------
+bpy.ops.object.select_all(action='DESELECT')
+for o in merged.values(): o.select_set(True); o.data.materials.clear()
+bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, 'room.glb'), use_selection=True, export_format='GLB', export_materials='NONE', export_normals=False, export_yup=True)
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(os.path.dirname(__file__), 'room.blend'))
+print('XONG', sum(len(o.data.polygons) for o in merged.values()), 'mặt')
