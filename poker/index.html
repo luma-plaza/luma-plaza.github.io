@@ -17,9 +17,10 @@
 <link rel="stylesheet" href="kit/kit.css">
 <link rel="stylesheet" href="game/game.css">
 <link rel="stylesheet" href="game/plaza-bridge.css">
-<link rel="stylesheet" href="../kit/aaa.css?v=118">
+<link rel="stylesheet" href="../kit/aaa.css?v=119">
 <script src="../kit/fullscreen.js?v=1"></script>
-<script src="../kit/guide.js?v=2"></script>
+<script src="../kit/quests.js?v=1"></script>
+<script src="../kit/guide.js?v=3"></script>
 <script>(function(){try{var p=JSON.parse(sessionStorage.getItem('lpPortal')||'null');if(p&&p.to==='poker'&&Date.now()-p.t<6000)document.documentElement.classList.add('from-plaza');}catch(e){}})();</script>
 </head>
 <body>
@@ -83,7 +84,7 @@
   <div class="lpage sub" id="pgRank" hidden><div class="ptop"><div class="pill p4"><i class="pi" data-ic="crown">🏆</i>XẾP HẠNG POKER</div><span class="pbal ptime" id="rkTime"></span></div><div id="rankBox"></div></div>
   <div class="lpage sub" id="pgMini" hidden><div class="ptop"><div class="pill p2"><i class="pi" data-ic="mini">🎰</i>MINI-GAME POKER</div></div><div id="miniList"></div></div>
   <nav id="ltabs">
-    <button data-pg="Shop"><i>🛍</i>Shop Poker</button><button data-pg="Quest"><i>🎯</i>Nhiệm vụ Poker</button><button data-pg="Home" class="mid"><i>♠</i>Sảnh Poker</button>
+    <button data-pg="Shop"><i>🛍</i>Shop Poker</button><button data-pg="Quest"><i>🎯</i>Nhiệm vụ</button><button data-pg="Home" class="mid"><i>♠</i>Sảnh Poker</button>
     <button data-pg="Rank"><i>🏆</i>Hạng Poker</button><button data-pg="Mini"><i>🎰</i>Mini Poker</button>
   </nav>
 </section>
@@ -102,11 +103,11 @@
   <div id="heroCards"></div>
   <div id="meter"></div>
   <div id="dSay"></div><button id="dTip">Tip cho dealer</button>
-  <div id="tSide"><div id="tFan"><button id="tChat" aria-label="Cảm xúc và trò chuyện"><svg class="li"><use href="#li-chat"/></svg><small>Trò chuyện</small></button><button id="tHands" aria-label="Thứ hạng bài"><svg class="li"><use href="#li-cards"/></svg><small>Thứ hạng bài</small></button><button id="tQuest" aria-label="Nhiệm vụ"><svg class="li"><use href="#li-list"/></svg><small>Nhiệm vụ</small></button><button id="tCoach" aria-label="AI Tool"><svg class="li"><use href="#li-ai"/></svg><small>AI Tool</small></button><button id="tSlot" aria-label="Mini-game"><svg class="li"><use href="#li-dice"/></svg><small>Mini-game</small></button></div>
+  <div id="tSide"><div id="tFan"><button id="tChat" aria-label="Cảm xúc và trò chuyện"><svg class="li"><use href="#li-chat"/></svg><small>Trò chuyện</small></button><button id="tHands" aria-label="Thứ hạng bài"><svg class="li"><use href="#li-cards"/></svg><small>Thứ hạng bài</small></button><button id="tCoach" aria-label="AI Tool"><svg class="li"><use href="#li-ai"/></svg><small>AI Tool</small></button><button id="tSlot" aria-label="Mini-game"><svg class="li"><use href="#li-dice"/></svg><small>Mini-game</small></button></div>
     <button id="tMore" aria-label="Thêm"><svg class="li"><use href="#li-more"/></svg></button></div>
   <div id="handsP"><button class="px" id="handsX" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button><h4>Thứ hạng bài</h4><div id="handsL"></div></div>
   <div id="chatP"><div class="ctabs"><button data-c="emo" class="on">😊</button><button data-c="txt">💬</button><button class="px" id="chatX" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button></div><div id="chatL"></div></div>
-  <div id="qPop"></div>
+  
   <button id="coach" hidden></button>
   <div id="coachP"><div class="ctabs"><button data-k="now" class="on">Lượt này</button><button data-k="rev">Ván vừa rồi</button><button data-k="opp">Đối thủ</button><button data-k="learn">Bài học</button><button data-k="vip" class="vipT">VIP</button><button class="px" id="coachX" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button></div><div id="coachL"></div><div id="coachTerm"></div><div class="cFoot"><label class="cOn"><input type="checkbox" id="coachOn">Bật AI Tool trong ván</label><span id="coachQ"></span></div></div>
   <div id="tbar"><button id="tLeave">‹ Rời bàn</button><button id="tSet">⚙</button><div class="info" id="tInfo"></div></div>
@@ -165,11 +166,7 @@
   <div id="sqHint">Vuốt lên để hé lá cuối<small>hoặc</small></div><button id="sqSkip" style="position:absolute;bottom:60px;left:50%;transform:translateX(-50%)">Lật luôn</button></div>
 </div></div>
 
-<div class="modal" id="quests"><div class="box">
-  <h2>Nhiệm vụ Poker</h2><p style="margin:0 0 6px;font-size:12.5px;opacity:.8">Làm nhiệm vụ Poker để nhận thêm chip và vàng chung LUMA Plaza.</p>
-  <div id="qList"></div>
-  <div class="btns" style="margin-top:12px"><button class="gold" id="qClose">Đóng</button></div>
-</div></div>
+
 
 <!-- ===== bảng dùng chung (kit, lấy từ Bí Trận Kỳ) ===== -->
 <div class="modal" id="settings"><div class="box">

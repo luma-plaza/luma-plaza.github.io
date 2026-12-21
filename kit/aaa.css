@@ -234,3 +234,9 @@ body.calm .gdBan.glow .gdGem::before,body.calm .gdGem.glow::before{animation:non
 #top2 .gdGemBtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 6px;border:0;background:none;color:#fff4d2;font:800 12px/1 inherit;letter-spacing:.12em;text-shadow:0 1px 2px #000,0 0 14px rgba(0,0,0,.9);cursor:pointer}
 #top2 .gdGemBtn[hidden]{display:none}
 #top2 .gdGemBtn .gdGem{width:30px;height:30px}
+.gdRow .gdPr{font-style:normal;font-weight:700;font-size:12px;color:#f2bb48;margin-left:6px}
+.guideP h3{margin:16px 0 4px;font:800 14px/1.2 var(--display,inherit);letter-spacing:.12em;color:#ffe9a3;text-shadow:var(--aaa-sh)}
+.guideP h3 small{font:600 12px/1 inherit;letter-spacing:0;color:#d9cba6;margin-left:6px}
+.chipSm{display:inline-block;width:1.05em;height:1.05em;margin-left:.18em;vertical-align:-.17em;background:url(../img/chip.webp) center/contain no-repeat}
+.gdBonus .gdBtn{min-height:40px}
+#gdJourney[hidden]{display:none}

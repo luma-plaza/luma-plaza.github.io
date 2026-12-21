@@ -771,28 +771,12 @@
     $('rooms').innerHTML = tile('cash', MD.CASH); $('roomsS').innerHTML = tile('sng', MD.SNG);
     document.querySelectorAll('#rooms .room,#roomsS .room').forEach(b => b.onclick = () => { LP.ac(); const t = b.dataset.t, r = (t === 'cash' ? MD.CASH : MD.SNG)[+b.dataset.k]; if (t === 'cash' && G.buyIn) G.buyIn(r); else startSession(t, r); });
     $('bailB').hidden = W.chips >= ECO.BAIL.below;
-    const q = ECO.quests(W, today()); const ready = q.daily.some(x => !x.claimed && x.prog >= x.n) || (q.main && q.main.prog >= q.main.n) || q.side.some(x => !x.claimed && x.prog >= x.n);
+    const ready = window.LumaQuests ? LumaQuests.ready(localStorage, LumaQuests.localDay()) > 0 : false;   // nhiệm vụ nay nằm ở Plaza chung
     G.questReady = ready; if (G.onLobby) G.onLobby();
   }
   $('bailB').onclick = () => { const e = ECO.bailout(W, today(), Date.now()); if (e) LP.toast(e); else { saveW(); S('coin'); LP.toast('Nhận ' + fmt(ECO.BAIL.amount) + ' chip cứu trợ.'); } paintLobby(); };
   $('lSet').onclick = () => LP.openSettings(); $('lFb').onclick = () => LP.openFeedback();
-  G.openQuests = () => { paintQuests(); LP.open('quests'); };
-  $('qClose').onclick = () => LP.close('quests');
-  function paintQuests() {
-    const q = ECO.quests(W, today());
-    const row = (x, kind) => {
-      const done = x.prog >= x.n, rw = `+${fmt(x.chips)} chip` + (x.gold ? ` · +${x.gold} vàng` : '');
-      return `<div class="q"><div class="qt">${x.label}<small>${Math.min(x.prog, x.n)}/${x.n} · ${rw}</small><div class="qbar"><i style="width:${Math.min(100, x.prog / x.n * 100)}%"></i></div></div>
-        <button class="${done && !x.claimed ? 'gold' : ''}" data-k="${kind}" data-id="${x.id}" ${!done || x.claimed ? 'disabled' : ''}>${x.claimed ? 'Đã nhận' : 'Nhận'}</button></div>`;
-    };
-    $('qList').innerHTML = (q.main ? `<div class="qsec">Nhiệm vụ chính · bước ${q.main.step}/${q.main.of}</div>` + row(q.main, 'main') : '')
-      + '<div class="qsec">Hôm nay</div>' + q.daily.map(x => row(x, 'daily')).join('')
-      + '<div class="qsec">Thành tích</div>' + q.side.map(x => row(x, 'side')).join('');
-    $('qList').querySelectorAll('button[data-id]').forEach(b => b.onclick = () => {
-      const r = ECO.claim(W, today(), b.dataset.k, b.dataset.id); if (!r) return; saveW(); S('gem'); LP.buzz('mid');
-      LP.toast(`+${fmt(r.chips)} chip` + (r.gold ? ` · +${r.gold} vàng` : '')); paintQuests(); paintLobby();
-    });
-  }
+  G.openQuests = () => { location.href = '../index.html?open=quests'; };   // Nhiệm vụ chung mọi game nằm ở Plaza
 
   // ---------- khởi động ----------
   function fit() { const bh = window.PWA ? PWA.barH() : 0; document.documentElement.style.setProperty('--barH', bh + 'px'); const w = innerWidth, h = innerHeight - bh; let k = w / 450, H = h / k; if (H < 900) { k = h / 900; H = 900; } if (H > 1060) H = 1060;   // khung điện thoại dọc: rộng 450, cao 900–1060 theo màn

@@ -97,5 +97,34 @@ test('mọi tệp khai báo trong sw.js đều tồn tại thật', () => {
   });
 });
 
+test('Nhiệm vụ chung: tiến độ ngày = số liệu hiện tại − ảnh chụp đầu ngày, nhận một lần, làm đủ 4 việc có quà, thành tích đã nhận bên Poker cũ không trả lại', () => {
+  const Q = require('./kit/quests.js');
+  const mem = {}; const store = { getItem: k => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); } };
+  const setPoker = (stats, extra) => { store.setItem('lpWallet', JSON.stringify({ d: JSON.stringify(Object.assign({ stats }, extra || {})) })); };
+  setPoker({ hand: 40, win: 10 }, { main: { i: 2, prog: 0 }, side: { claimed: { 'a-hands100': 1 } } });
+  store.setItem('lpBlocksState', JSON.stringify({ games: 10, lines: 200 }));
+  store.setItem('lpSwimState', JSON.stringify({ games: 3, pearls: 50 }));
+  store.setItem('lpFishState', JSON.stringify({ soldTotal: 5, ordersDone: 1 }));
+  const day = '2026-12-21', v0 = Q.view(store, day);
+  eq(v0.daily.length, 4); v0.daily.forEach(q => { eq(q.prog, 0, q.id); eq(q.done, false); });
+  eq(Q.ready(store, day), 0);
+  // chơi thêm: mỗi việc ngày đạt đủ
+  const need = {}; v0.daily.forEach(q => { need[q.k] = 0; });
+  const d = Q.dailyOf(day); d.forEach(q => { const [g, k] = q.k.split('.'); const src = { poker: 'lpWallet', blocks: 'lpBlocksState', swim: 'lpSwimState', reef: 'lpFishState' }[g];
+    if (g === 'poker') { const w = JSON.parse(JSON.parse(store.getItem('lpWallet')).d); w.stats[k] = (w.stats[k] || 0) + q.n; store.setItem('lpWallet', JSON.stringify({ d: JSON.stringify(w) })); }
+    else { const o = JSON.parse(store.getItem(src)); const key = { 'blocks.games': 'games', 'blocks.lines': 'lines', 'swim.games': 'games', 'swim.pearls': 'pearls', 'reef.sold': 'soldTotal', 'reef.orders': 'ordersDone' }[q.k]; o[key] += q.n; store.setItem(src, JSON.stringify(o)); } });
+  const v1 = Q.view(store, day); v1.daily.forEach(q => { eq(q.done, true, q.id); });
+  let gold = 0; v1.daily.forEach(q => { const r = Q.claim(store, day, 'daily', q.id); gold += r.gold; eq(Q.claim(store, day, 'daily', q.id), null, 'không nhận hai lần'); });
+  if (gold < 4 || gold > 8) throw new Error('tổng Vàng ngày bất thường ' + gold);
+  eq(Q.claim(store, day, 'bonus', 'bonus').gold, Q.DAILY_BONUS); eq(Q.claim(store, day, 'bonus', 'bonus'), null);
+  // sang ngày mới: ảnh chụp mới, tiến độ về 0
+  const v2 = Q.view(store, '2026-12-22'); v2.daily.forEach(q => eq(q.prog, 0, q.id));
+  // thành tích: nhiệm vụ cũ trong Poker đã nhận thì coi như đã nhận; chưa đủ thì không nhận được
+  const ach = Q.view(store, '2026-12-22').ach, g = id => ach.filter(a => a.id === id)[0];
+  eq(g('a-p1').claimed, true); eq(g('a-p2').claimed, true); eq(g('a-p3').claimed, false); eq(g('a-p100').claimed, true);
+  eq(g('a-p4').done, false); eq(Q.claim(store, '2026-12-22', 'ach', 'a-p4'), null);
+  eq(Q.claim(store, '2026-12-22', 'ach', 'a-b50'), null);
+});
+
 console.log(`\nĐẠT: ${pass} đạt, ${fail} lỗi`);
 if (fail) process.exit(1);

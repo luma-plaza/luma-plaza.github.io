@@ -127,6 +127,7 @@
   // Ghi nhận sự kiện: counts = {hand:1, win:1, …}
   function record(s, today, counts) {
     Object.keys(counts).forEach(function (k) { s.stats[k] = (s.stats[k] || 0) + counts[k]; });
+    if (counts.cat7) s.owned['frame-quads'] = 1;   // nhiệm vụ nay ở Plaza chung; khung Tứ quý mở thẳng khi thắng bằng Tứ quý
     if (today) { var D = dailyDay(s, today); D.ids.forEach(function (id) { var q = find(DAILY_POOL, id); if (counts[q.ev]) D.prog[id] = Math.min(q.n, (D.prog[id] || 0) + counts[q.ev]); }); }
     var m = MAIN[s.main.i]; if (m && counts[m.ev]) s.main.prog = Math.min(m.n, s.main.prog + counts[m.ev]);
     SIDE.forEach(function (q) { if (counts[q.ev]) s.side.prog[q.id] = Math.min(q.n, (s.side.prog[q.id] || 0) + counts[q.ev]); });

@@ -16,9 +16,9 @@
 <link rel="preload" href="fonts/baloo2-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="kit/kit.css?v=76">
 <link rel="stylesheet" href="plaza/plaza.css?v=96">
-<link rel="stylesheet" href="kit/aaa.css?v=118">
+<link rel="stylesheet" href="kit/aaa.css?v=119">
 <script src="kit/fullscreen.js?v=1"></script>
-<script src="kit/guide.js?v=2"></script>
+<script src="kit/guide.js?v=3"></script>
 <script>/* Sảnh mặc định là phòng 3D (sanh3d/). Ở lại sảnh 2D khi: ?lobby=2d, đang mở bảng (?open=), Sếp chọn "Chế độ nhẹ", máy tiết kiệm dữ liệu hoặc không có WebGL. Từ game về thì chạy hiệu ứng lùi ra khỏi đúng khu. */
 (function(){try{var q=location.search,s=sessionStorage,enter=s.getItem('lpEnter');s.removeItem('lpEnter');
 var two=/[?&](lobby=2d|open=|srv=)/.test(q)||localStorage.getItem('lpLobby')==='2d'||(navigator.connection&&navigator.connection.saveData);
@@ -83,7 +83,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
     <!-- Thanh 5 thẻ đáy ghi rõ Plaza -->
     <nav id="ltabs" aria-label="Điều hướng LUMA Plaza">
       <button data-tab="vault"><span class="ti" style="background-image:url(img/i6-chest.webp)"></span>Kho Vàng</button>
-      <button data-tab="events"><span class="ti" style="background-image:url(img/i6-gift.webp)"></span>Sự kiện</button>
+      <button data-tab="events"><span class="ti" style="background-image:url(img/i6-quest.webp)"></span>Nhiệm vụ<i id="qDot" class="frBadge" hidden>!</i></button>
       <button data-tab="hub" class="mid on"><span class="ti" style="background-image:url(img/i6-lobby.webp)"></span>Sảnh Plaza</button>
       <button data-tab="friends"><span class="ti" style="background-image:url(img/i6-profile.webp)"></span>Bạn bè<i id="frN" class="frBadge" hidden></i></button>
       <button data-tab="settings"><span class="ti" style="background-image:url(img/i6-gear.webp)"></span>Cài đặt</button>
@@ -105,14 +105,18 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
     </div>
   </div>
 
-  <!-- Hành trình tân thủ + hướng dẫn -->
+  <!-- Nhiệm vụ chung mọi game (kiếm Vàng) + Hành trình tân thủ -->
   <div class="ovl" id="guideOvl" hidden>
     <div class="panel guideP">
       <button class="px" data-close="guideOvl" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>
-      <h2>Hành trình tân thủ</h2>
-      <p class="gsub" id="gdLead">Làm lần lượt từng việc, mỗi việc xong là nhận Vàng.</p>
-      <div class="gdList" id="gdList"></div>
-      <div class="btns"><button id="gdReplay">Xem lại hướng dẫn từng bước</button></div>
+      <h2>Nhiệm vụ</h2>
+      <p class="gsub">Nhiệm vụ chung của mọi game trong Plaza — làm xong nhận Vàng ngay ở đây.</p>
+      <h3>Hôm nay <small id="qdLeft"></small></h3>
+      <div class="gdList" id="qdList"></div>
+      <div id="gdJourney"><h3>Hành trình tân thủ</h3><p class="gsub" id="gdLead"></p><div class="gdList" id="gdList"></div></div>
+      <h3>Thành tích</h3>
+      <div class="gdList" id="qaList"></div>
+      <div class="btns"><button id="qLucky">Vòng quay &amp; Rương may mắn</button><button id="gdReplay">Xem lại hướng dẫn</button></div>
     </div>
   </div>
 
@@ -253,6 +257,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
 <script src="fish/core/aquarium.js"></script>
 <script src="core/plaza.js"></script>
 <script src="plaza/webbar.js"></script>
-<script src="plaza/plaza.js?v=100"></script>
+<script src="kit/quests.js?v=1"></script>
+<script src="plaza/plaza.js?v=101"></script>
 </body>
 </html>

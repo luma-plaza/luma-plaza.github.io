@@ -536,6 +536,7 @@
     if (ord.done >= ord.need) {
       ord.claimed = true;
       orderCompleted = true;
+      st.ordersDone = (st.ordersDone || 0) + 1;
       goldReward += ord.reward;
       if (!st.ordersAllClaimed && st.orders.every(function (o) { return o.claimed; })) {
         st.ordersAllClaimed = true;

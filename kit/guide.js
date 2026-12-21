@@ -128,5 +128,6 @@
     setTimeout(function () { if (!document.hidden) mark(); }, 12000);
     G.autoTour([{ title: tip[1], text: tip[2], cta: 'Chơi thôi', kicker: 'MẸO NHANH' }], 'tip-' + gid, null, 1800);
   }
+  try { if (window.LumaQuests) LumaQuests.snap(localStorage, LumaQuests.localDay()); } catch (e) {}   // chụp số liệu đầu ngày cho Nhiệm vụ chung
   window.LumaGuide = G;
 })();

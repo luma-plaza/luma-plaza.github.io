@@ -89,7 +89,7 @@
     const fr = ECO.slotFree(w, A.today()); $('evSlotT').textContent = fr ? fr + ' lượt free' : 'Chơi'; $('evSlot').classList.toggle('ready', fr > 0);
     const lb = ECO.league(w, now); $('evRankT').textContent = '#' + lb.rank + ' · ' + ECO.LEAGUE.tiers[lb.tier];
     { const l = w.login || {}; $('evCheckT').textContent = 'Ngày ' + Math.min(7, l.streak || 1) + '/7'; }
-    const q = ECO.quests(w, A.today()), dn = q.daily.filter(x => x.prog >= x.n).length; $('evQuestT').textContent = dn + '/' + q.daily.length; $('evQuest').classList.toggle('ready', !!G.questReady);
+    { const n = window.LumaQuests ? LumaQuests.ready(localStorage, LumaQuests.localDay()) : 0; $('evQuestT').textContent = n ? n + ' chờ nhận' : 'Ở Plaza'; } $('evQuest').classList.toggle('ready', !!G.questReady);
     document.querySelector('#ltabs [data-pg="Quest"]').classList.toggle('dot', !!G.questReady);
     const av = $('lAv'); A.avatarStyle(av, { art: A.heroArt(), name: A.heroName(), ci: 0 }); $('lMyLv').textContent = A.heroLv(); $('lMyLv').dataset.n = A.heroLv();
     { const h = (w.stats && w.stats.hand) || 0, L = A.heroLv(), a = 3 * (L - 1) * (L - 1), b = 3 * L * L; $('lName').textContent = A.heroName(); $('lXp').style.width = Math.round(100 * (h - a) / (b - a)) + '%'; $('lXpT').textContent = `Cấp ${L} · còn ${b - h} ván`; }
@@ -230,7 +230,6 @@
     spinning = false; $('slSpin').disabled = false; paintSlot();
   };
   $('tSlot').onclick = () => openSlot();
-  $('tQuest').onclick = () => G.openQuests();
 
   // ---------- hộp mua vào ----------
   let room = null;
@@ -274,20 +273,6 @@
     G.tipQ = (G.tipQ || 0) + amt; G.say('tip'); S('coin'); FX.chips(128, 754, 225, 200, 2, '#fbc543');
     LP.toast('Tip ' + fmt(amt) + ' chip (trừ sau ván này)');
   };
-
-  // ---------- bảng "xong nhiệm vụ" trong bàn ----------
-  G.doneQuests = function () {
-    const q = ECO.quests(W(), A.today()), ids = {};
-    q.daily.forEach(x => { if (x.prog >= x.n) ids['d' + x.id] = x.label; }); if (q.main && q.main.prog >= q.main.n) ids['m' + q.main.id] = q.main.label;
-    q.side.forEach(x => { if (x.prog >= x.n && !x.claimed) ids['s' + x.id] = x.label; }); return ids;
-  };
-  G.questPop = function (before) {
-    const now = G.doneQuests(), fresh = Object.keys(now).filter(k => !before[k]); if (!fresh.length || $('table').hidden) return;
-    const el = $('qPop'); el.innerHTML = fresh.slice(0, 2).map(k => `<div><b>Xong nhiệm vụ ✓</b><span>${now[k]}</span></div>`).join('') + '<small>Bấm 🎯 để nhận chip</small>';
-    el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); S('gem'); setTimeout(() => el.classList.remove('on'), 4200);
-    $('tQuest').classList.add('dot');
-  };
-  const oq = G.openQuests; G.openQuests = () => { $('tQuest').classList.remove('dot'); oq(); };
 
   go('Home');
 })();

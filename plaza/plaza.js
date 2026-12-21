@@ -6,6 +6,7 @@
   /* Chế độ nhúng (?embed=1): sảnh 3D đặt trang này trong khung trong suốt phía trên phòng 3D; chỉ hiện các bảng (Kho Vàng, Điểm danh, Bạn bè, Cài đặt, Hồ sơ, Sự kiện, Góp ý, Ghi công),
      nhận lệnh mở qua postMessage {lp:'open', id}, báo {lp:'closed'} khi đóng hết, {lp:'nav', url} khi cần chuyển trang (vào game từ bảng Bạn bè...). */
   const EMBED = /[?&]embed=1/.test(location.search);
+  const LQ = window.LumaQuests, GD = window.LumaGuide;
   if (EMBED) document.documentElement.classList.add('embed');
   const toParent = m => { try { parent.postMessage(Object.assign({ lp: 1 }, m), location.origin); } catch (e) {} };
   const go = url => { if (EMBED) toParent({ nav: new URL(url, location.href).href }); else location.href = url; };
@@ -584,7 +585,7 @@
       const td = today(), ci = st.checkin || {}, info = C.parseDay(td);
       toParent({ hud: { gold: st.gold, chips: st.chips, lv: prog.lv, avatar: avatarUrl(heroArt()).replace(/^img\//, '../img/'), name: heroName(),
         xpPct: $('lXp') ? $('lXp').style.width : '0%', sub: $('acctBadge') ? $('acctBadge').textContent : 'Cấp Plaza 1 · Khách',
-        dailyReady: !(ci.month === info.ym && (ci.days || []).indexOf(info.d) >= 0), friendsN: Number(($('frN') && !$('frN').hidden && $('frN').textContent) || 0) } });
+        dailyReady: !(ci.month === info.ym && (ci.days || []).indexOf(info.d) >= 0), friendsN: Number(($('frN') && !$('frN').hidden && $('frN').textContent) || 0), questN: LQ ? LQ.ready(localStorage, today()) : 0 } });
     }
   }
 
@@ -809,34 +810,62 @@
 
 
   // ---------- Hướng dẫn người mới: Hành trình tân thủ (kit/guide.js) ----------
-  const GD = window.LumaGuide;
   function guideStep(t) {
     if (t.act === 'checkin') openOvl('checkinOvl', 'checkin');
     else if (t.act === 'vault') openOvl('vaultOvl', 'vault');
     else if (t.go) go(t.go);
   }
+  function qRow(o) {
+    const row = document.createElement('div'); row.className = 'gdRow' + (o.done ? ' done' : '') + (o.claimed ? ' claimed' : '');
+    const pr = o.n > 1 && !o.done ? ` <em class="gdPr">${o.prog}/${o.n}</em>` : '';
+    row.innerHTML = `<span class="gdNo"><i>${o.claimed ? '✓' : o.no}</i></span><span class="gdT"><b>${esc(o.title)}${pr}</b><small>${esc(o.sub)}</small></span>`;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'gdBtn';
+    const rw = `+${o.gold}<i class="gI"></i>` + (o.chips ? ` +${C.fmt(o.chips)}<i class="chipSm"></i>` : '');
+    if (o.claimed) b.textContent = 'Đã nhận';
+    else if (o.done) { b.className += ' claim'; b.innerHTML = `Nhận ${rw}`; b.onclick = o.onClaim; }
+    else if (o.onGo) { b.innerHTML = `Đi ›<small style="display:block;font-weight:600;margin-top:3px">${rw}</small>`; b.onclick = o.onGo; }
+    else { b.innerHTML = `<small style="font-weight:600">${rw}</small>`; b.disabled = true; }
+    row.appendChild(b); return row;
+  }
+  const GAME_GO = { poker: 'poker/index.html', blocks: 'blocks/index.html', swim: 'swim/index.html', reef: 'fish/index.html' };
   function paintGuide() {
-    if (!GD) return;
     const list = $('gdList'); if (!list) return;
+    // Hành trình tân thủ (ẩn khi xong hết hoặc tắt hướng dẫn)
+    const jp = GD ? GD.progress() : { done: 0, total: 0, bonus: true };
+    $('gdJourney').hidden = !GD || !GD.enabled() || (jp.done >= jp.total && jp.bonus);
     list.innerHTML = '';
-    GD.TASKS.forEach((t, i) => {
-      const done = GD.isDone(t.id), claimed = GD.isClaimed(t.id);
-      const row = document.createElement('div'); row.className = 'gdRow' + (done ? ' done' : '') + (claimed ? ' claimed' : '');
-      row.innerHTML = `<span class="gdNo"><i>${claimed ? '✓' : i + 1}</i></span><span class="gdT"><b>${esc(t.title)}</b><small>${esc(t.why)}</small></span>`;
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'gdBtn';
-      if (claimed) b.textContent = 'Đã nhận';
-      else if (done) { b.className += ' claim'; b.innerHTML = `Nhận +${t.gold}<i class="gI"></i>`; b.onclick = () => guideClaim(t.id); }
-      else { b.innerHTML = `Đi ›<small style="display:block;font-weight:600;margin-top:3px">+${t.gold} Vàng</small>`; b.onclick = () => guideStep(t); }
-      row.appendChild(b); list.appendChild(row);
-    });
-    const p = GD.progress();
-    $('gdLead').textContent = p.done >= p.total ? (p.bonus ? 'Bạn đã hoàn thành hành trình tân thủ. Chúc chơi vui!' : 'Xong hết rồi! Nhận quà hoàn tất bên dưới.') : 'Làm lần lượt từng việc, mỗi việc xong là nhận Vàng. Bấm "Đi" để tới đúng chỗ.';
-    const old = $('gdBonusRow'); if (old) old.remove();
-    if (p.done >= p.total && !p.bonus) {
-      const d = document.createElement('div'); d.id = 'gdBonusRow'; d.className = 'gdBonus';
-      d.innerHTML = `Hoàn tất cả ${p.total} việc: <button type="button" class="gdBtn claim" style="margin-left:8px">Nhận +${GD.BONUS}<i class="gI"></i></button>`;
-      d.querySelector('button').onclick = guideClaimBonus; list.after(d);
+    if (GD) {
+      GD.TASKS.forEach((t, i) => list.appendChild(qRow({ no: i + 1, title: t.title, sub: t.why, n: 1, prog: GD.isDone(t.id) ? 1 : 0, gold: t.gold, done: GD.isDone(t.id), claimed: GD.isClaimed(t.id), onClaim: () => guideClaim(t.id), onGo: () => guideStep(t) })));
+      $('gdLead').textContent = jp.done >= jp.total ? 'Xong hết rồi! Nhận quà hoàn tất bên dưới.' : 'Việc dành cho người mới, bấm “Đi” để tới đúng chỗ.';
+      const old = $('gdBonusRow'); if (old) old.remove();
+      if (jp.done >= jp.total && !jp.bonus) {
+        const d = document.createElement('div'); d.id = 'gdBonusRow'; d.className = 'gdBonus';
+        d.innerHTML = `Hoàn tất cả ${jp.total} việc: <button type="button" class="gdBtn claim" style="margin-left:8px">Nhận +${GD.BONUS}<i class="gI"></i></button>`;
+        d.querySelector('button').onclick = guideClaimBonus; list.after(d);
+      }
     }
+    if (!LQ) return;
+    const v = LQ.view(localStorage, today());
+    const dl = $('qdList'); dl.innerHTML = '';
+    v.daily.forEach((q, i) => dl.appendChild(qRow({ no: i + 1, title: q.t, sub: q.game, n: q.n, prog: q.prog, gold: q.gold, chips: q.chips, done: q.done, claimed: q.claimed, onClaim: () => questClaim('daily', q.id), onGo: () => go(GAME_GO[q.g]) })));
+    const ob = $('qdBonus'); if (ob) ob.remove();
+    const left = v.daily.filter(q => !q.claimed).length;
+    $('qdLeft').textContent = v.bonus.claimed ? '· đã xong cả 4' : `· còn ${left}/4 việc`;
+    if (v.bonus.ready || v.bonus.claimed) {
+      const d = document.createElement('div'); d.id = 'qdBonus'; d.className = 'gdBonus';
+      d.innerHTML = v.bonus.claimed ? 'Đã nhận quà làm đủ 4 việc hôm nay ✓' : `Làm đủ cả 4 việc hôm nay: <button type="button" class="gdBtn claim" style="margin-left:8px">Nhận +${v.bonus.gold}<i class="gI"></i></button>`;
+      if (!v.bonus.claimed) d.querySelector('button').onclick = () => questClaim('bonus', 'bonus');
+      dl.after(d);
+    }
+    const al = $('qaList'); al.innerHTML = '';
+    const order = v.ach.slice().sort((a, b) => (a.claimed - b.claimed) || (b.done - a.done) || ((b.prog / b.n) - (a.prog / a.n)));
+    order.forEach((a, i) => al.appendChild(qRow({ no: i + 1, title: a.t, sub: a.game, n: a.n, prog: a.prog, gold: a.gold, done: a.done, claimed: a.claimed, onClaim: () => questClaim('ach', a.id), onGo: GAME_GO[a.g] ? () => go(GAME_GO[a.g]) : null })));
+  }
+  async function questClaim(kind, id) {
+    const r = LQ.claim(localStorage, today(), kind, id); if (!r) return;
+    evGrant({ gold: r.gold, chip: r.chips }, 'quest');
+    await syncGoldDelta(r.gold);
+    toast(`Xong nhiệm vụ: +${r.gold} Vàng` + (r.chips ? ` · +${C.fmt(r.chips)} Chip` : '') + '!'); paintGuide(); paintGuideBanner();
   }
   async function guideClaim(id) {
     const g = GD.claim(id); if (!g) return;
@@ -850,11 +879,19 @@
     await syncGoldDelta(g);
     toast(`Hoàn tất hành trình tân thủ: +${g} Vàng!`); paintGuide(); paintGuideBanner();
   }
+  function paintQuestDot() {
+    const n = LQ ? LQ.ready(localStorage, today()) : 0, d = $('qDot');
+    if (d) { d.hidden = !n; d.textContent = n > 9 ? '9+' : n; }
+    return n;
+  }
   function paintGuideBanner() {
+    paintQuestDot();
     const b = $('gdBan'); if (!b || !GD) return;
-    const p = GD.progress(), nx = GD.next(), ready = GD.TASKS.some(t => GD.isDone(t.id) && !GD.isClaimed(t.id)) || (p.done >= p.total && !p.bonus);
-    b.hidden = !GD.enabled() || (p.done >= p.total && p.bonus);
-    $('gdTitle').textContent = `HÀNH TRÌNH TÂN THỦ ${p.done}/${p.total}`;
+    const p = GD.progress(), nx = GD.next(), qn = LQ ? LQ.ready(localStorage, today()) : 0;
+    const ready = GD.TASKS.some(t => GD.isDone(t.id) && !GD.isClaimed(t.id)) || (p.done >= p.total && !p.bonus) || qn > 0;
+    const jDone = p.done >= p.total && p.bonus;
+    b.hidden = !GD.enabled() || (jDone && !qn);
+    $('gdTitle').textContent = jDone ? 'NHIỆM VỤ' : `HÀNH TRÌNH TÂN THỦ ${p.done}/${p.total}`;
     $('gdSub').innerHTML = ready ? 'Có quà chờ bạn nhận — chạm để nhận Vàng' : nx ? `Tiếp theo: ${esc(nx.title)} · +${nx.gold} Vàng` : 'Nhận quà hoàn tất';
     b.classList.toggle('glow', ready);
   }
@@ -864,7 +901,7 @@
     { sel: '#btnChip', title: 'Chip — tiền chơi bài', text: 'Chip chỉ dùng ở LUMA CARD (Poker). Hết Chip thì đổi từ Vàng ở Kho Vàng (đổi một chiều).' },
     { sel: '#evBan', title: 'Quà mỗi ngày', text: 'Chạm vào đây để điểm danh. Vào đều mỗi ngày là có Vàng, đủ 7 ngày thưởng lớn.' },
     { sel: '#pokerCard', title: 'Chọn game để chơi', text: 'Mỗi thẻ là một game, bấm VÀO CHƠI. Reef, Blocks, Swim nhẹ nhàng và kiếm Vàng đều; Card để đánh bài.' },
-    { sel: '#ltabs', title: 'Thanh dưới cùng', text: 'Kho Vàng (ví và đổi Chip), Sự kiện (vòng quay, rương), Bạn bè và Cài đặt — nơi bật/tắt hướng dẫn này.' },
+    { sel: '#ltabs', title: 'Thanh dưới cùng', text: 'Kho Vàng (ví và đổi Chip), Nhiệm vụ (kiếm Vàng từ mọi game), Bạn bè và Cài đặt — nơi bật/tắt hướng dẫn này.' },
     { title: 'Xong rồi! Nhận thêm Vàng nhé', text: 'Làm “Hành trình tân thủ” là nhận tổng cộng 10 Vàng khi đi hết các việc nhỏ. Bấm vào banner Hành trình bất cứ lúc nào.', cta: 'Xem hành trình' }
   ];
   function startTour2d() {
@@ -874,6 +911,7 @@
   }
   if (GD) {
     if ($('gdBan')) $('gdBan').onclick = () => openOvl('guideOvl', 'hub');
+    if ($('qLucky')) $('qLucky').onclick = openEvents;
     if ($('gdReplay')) $('gdReplay').onclick = () => { closeAll(); if (EMBED) toParent({ tour: 1 }); else startTour2d(); };
     if ($('oGuide')) $('oGuide').onchange = () => { GD.setEnabled($('oGuide').checked); paintGuideBanner(); toParent({ guide: GD.enabled() ? 1 : 0 }); toast(GD.enabled() ? 'Đã bật hướng dẫn gợi ý.' : 'Đã tắt hướng dẫn. Bật lại bất cứ lúc nào trong Cài đặt.'); };
     document.addEventListener('lpguide', () => { paintGuide(); paintGuideBanner(); });
@@ -940,7 +978,7 @@
       if (e.origin !== location.origin || !e.data || !e.data.lp) return;
       const m = { vault: ['vaultOvl', 'vault'], checkin: ['checkinOvl', 'checkin'], friends: ['friendsOvl', 'friends'], settings: ['settingsOvl', 'settings'], profile: ['profileOvl', 'hub'],
         feedback: ['fbOvl', 'settings'], credits: ['credOvl', 'settings'], guide: ['guideOvl', 'hub'] }[e.data.open];
-      if (e.data.open === 'events') openEvents(); else if (m) openOvl(m[0], m[1]); else if (e.data.close) closeAll();
+      if (e.data.open === 'events') openOvl('guideOvl', 'events'); else if (e.data.open === 'lucky') openEvents(); else if (m) openOvl(m[0], m[1]); else if (e.data.close) closeAll();
     });
   }
   $('fbSend').onclick = async () => {
@@ -989,7 +1027,7 @@
       const t = b.dataset.tab;
       if (t === 'vault') openOvl('vaultOvl', 'vault');
       else if (t === 'checkin') openOvl('checkinOvl', 'checkin');
-      else if (t === 'events') openEvents();
+      else if (t === 'events') openOvl('guideOvl', 'events');
       else if (t === 'friends') openOvl('friendsOvl', 'friends');
       else if (t === 'settings') openOvl('settingsOvl', 'settings');
       else closeAll();
@@ -1013,6 +1051,7 @@
   else if (openQ === 'feedback') openOvl('fbOvl', 'settings');
   else if (openQ === 'credits') openOvl('credOvl', 'settings');
   else if (openQ === 'friends') openOvl('friendsOvl', 'friends');
+  else if (openQ === 'quests') openOvl('guideOvl', 'events');
 
   // Vén màn mượt nếu vừa từ game con quay về Đại lộ LUMA Plaza
   if (document.documentElement.classList.contains('from-game')) {

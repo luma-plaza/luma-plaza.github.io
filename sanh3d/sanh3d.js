@@ -22,7 +22,7 @@ const STATIONS = [
   {id: 'vault',    name: 'KHO VÀNG',           tag: 'Ví Vàng và Chip',                live: false, panel: 'vault',          fx: 'near',  fade: '#f2bb48', x: 2.45,  z: 2.4,  to: [-1.5, 9], note: 'Mở Kho Vàng (trong Plaza)'},
   {id: 'daily',    name: 'ĐIỂM DANH',          tag: 'Điểm danh tháng nhận Vàng',      live: false, panel: 'checkin',        fx: 'near',  fade: '#f2bb48', x: 3.75,  z: -1.4, to: [-3.0, 2.0], note: 'Mở Điểm danh (trong Plaza)'},
   {id: 'friends',  name: 'BẠN BÈ',             tag: 'Mời bạn, kết bạn',               live: false, panel: 'friends',        fx: 'near',  fade: '#c05a7a', x: -2.45, z: 2.4,  to: [1.5, 9], note: 'Mở Bạn bè (trong Plaza)'},
-  {id: 'events',   name: 'SỰ KIỆN',            tag: 'Quà tặng & sự kiện Plaza',       live: false, panel: 'events',         fx: 'near',  fade: '#e85d75', x: -2.85, z: -1.4, to: [2.5, 4.0], note: 'Mở Sự kiện (trong Plaza)'},
+  {id: 'events',   name: 'NHIỆM VỤ',           tag: 'Kiếm Vàng từ mọi game',           live: false, panel: 'events',         fx: 'near',  fade: '#e85d75', x: -2.85, z: -1.4, to: [2.5, 4.0], note: 'Mở Sự kiện (trong Plaza)'},
   {id: 'settings', name: 'CÀI ĐẶT',            tag: 'Âm thanh, tài khoản, góp ý',     live: false, panel: 'settings',       fx: 'near',  fade: '#f2bb48', x: 2.25,  z: 4.8,  to: [-.8, 11], note: 'Mở Cài đặt (trong Plaza)'}
 ];
 const N = STATIONS.length;
@@ -549,7 +549,7 @@ addEventListener('message', e => {
     if (old && old.gold !== h.gold) { const b = $('btnGold'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
     if ($('dotDaily')) $('dotDaily').hidden = !h.dailyReady;
     if ($('dotFr')) { $('dotFr').hidden = !h.friendsN; $('dotFr').textContent = h.friendsN || ''; }
-    tagDot.daily = !!h.dailyReady; tagDot.friends = !!h.friendsN; refreshTags();
+    tagDot.daily = !!h.dailyReady; tagDot.friends = !!h.friendsN; tagDot.events = !!h.questN; refreshTags();
   }
 });
 panel.src = '../index.html?embed=1&lobby=2d';
@@ -558,7 +558,7 @@ document.querySelectorAll('#dock [data-p]').forEach(b => { b.onclick = () => ope
 addEventListener('keydown', e => { if (e.key === 'Escape' && mode === 'panel') panel.contentWindow.postMessage({lp: 1, close: 1}, location.origin); });
 
 /* nhãn nổi trên từng khu: chạm nhãn = chạm khu */
-const TAGS = {poker: ['ĐÁNH BÀI', .9], reef: ['NUÔI CÁ', 1.5], blocks: ['XẾP HÌNH', 1.5], runner: ['BƠI', 2.0], vault: ['KHO VÀNG', 1.0], daily: ['ĐIỂM DANH', 1.5], friends: ['BẠN BÈ', .7], events: ['SỰ KIỆN', 1.0], settings: ['CÀI ĐẶT', 1.0]};  // độ cao đặt TÂM nhãn nằm ngay trên thân vật thể: chạm nhãn = chạm vật thể
+const TAGS = {poker: ['ĐÁNH BÀI', .9], reef: ['NUÔI CÁ', 1.5], blocks: ['XẾP HÌNH', 1.5], runner: ['BƠI', 2.0], vault: ['KHO VÀNG', 1.0], daily: ['ĐIỂM DANH', 1.5], friends: ['BẠN BÈ', .7], events: ['NHIỆM VỤ', 1.0], settings: ['CÀI ĐẶT', 1.0]};  // độ cao đặt TÂM nhãn nằm ngay trên thân vật thể: chạm nhãn = chạm vật thể
 const GLYPH = {
   poker: 'M12 3c3 4 7 6 7 10a4 4 0 0 1-7 2.5A4 4 0 0 1 5 13c0-4 4-6 7-10zM12 15v5M9 20h6',
   reef: 'M3 12c3-5 9-6 13-2l5-3v10l-5-3c-4 4-10 3-13-2zM8 11h.01',
@@ -567,7 +567,7 @@ const GLYPH = {
   vault: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8v8M9.5 10.5h5M9.5 13.5h5',
   daily: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4',
   friends: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19c0-3 3-5 6-5s6 2 6 5M17 10a2.5 2.5 0 1 0 0-5M16 14c3 0 5 2 5 5',
-  events: 'M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-3-4-6-1-4 0M12 7c3-4 6-1 4 0',
+  events: 'M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 9h6M9 13h6M9 17h3',
   settings: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2'
 };
 const tagDot = {}, tagEls = {};
@@ -595,7 +595,7 @@ function paintGuideGem() {
   const b = $('btnGuide'); if (!b || !GD) return; b.hidden = !GD.enabled();
   const p = GD.progress(), ready = GD.TASKS.some(t => GD.isDone(t.id) && !GD.isClaimed(t.id)) || (p.done >= p.total && !p.bonus);
   b.querySelector('.gdGem').classList.toggle('glow', ready);
-  b.lastChild.textContent = p.done >= p.total && p.bonus ? 'HƯỚNG DẪN' : 'NHIỆM VỤ ' + p.done + '/' + p.total;
+  b.lastChild.textContent = p.done >= p.total && p.bonus ? 'HƯỚNG DẪN' : 'HÀNH TRÌNH ' + p.done + '/' + p.total;
 }
 const TOUR_3D = [
   {title: 'Chào mừng đến LUMA Plaza', text: 'Mỗi vật thể trong phòng là một khu. Chạm vào vật thể (hoặc tên của nó) để vào. Mình chỉ nhanh cho bạn, chạm “Tiếp” nhé.'},
@@ -605,7 +605,7 @@ const TOUR_3D = [
   {sel: '.tag[data-st="blocks"]', title: 'Các game kiếm Vàng', text: 'Máy xếp hình, hồ cá, vòng bơi… đều thưởng Vàng khi chơi. Thoát game là quay lại đúng phòng này.'},
   {sel: '.tag[data-st="poker"]', title: 'Bàn bài LUMA CARD', text: 'Chơi Poker bằng Chip, có bàn cho người mới và bạn bè.'},
   {sel: '.tag[data-st="vault"]', title: 'Kho Vàng', text: 'Xem ví Vàng, Chip và đổi Vàng sang Chip. Mọi lần trả Vàng/Chip đều có hỏi xác nhận trước.'},
-  {sel: '#btnGuide', title: 'Còn gì cần xem lại?', text: 'Nút này mở “Hành trình tân thủ”: các việc nhỏ có thưởng tổng 10 Vàng. Muốn ẩn hướng dẫn thì tắt ở Cài đặt, bật lại cũng ở đó.', cta: 'Xem hành trình'}
+  {sel: '#btnGuide', title: 'Còn gì cần xem lại?', text: 'Nút này mở “Hành trình tân thủ”: các việc nhỏ có thưởng tổng 10 Vàng (nhiệm vụ hằng ngày nằm ở vật thể NHIỆM VỤ). Muốn ẩn hướng dẫn thì tắt ở Cài đặt, bật lại cũng ở đó.', cta: 'Xem hành trình'}
 ];
 function startTour3d(auto) {
   if (!GD || mode !== 'idle') return;
