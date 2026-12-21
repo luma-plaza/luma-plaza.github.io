@@ -2,15 +2,17 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 21/12/2026 — `lpz-v192`, commit `a8a94c7`)
+## Hiện tại (cập nhật 21/12/2026 — `lpz-v193`, commit `e84ccc1`)
 
-- **Git & deploy**: `master` = `origin/master` = `a8a94c7` (`lpz-v192`); web live https://luma-plaza.github.io. Worker https://luma-poker.haiduy2405.workers.dev đã deploy (version `d521d314-0a28-4886-9a45-cc475e4606bb`, có tin `throw`). Cache: `sw.js` `BAN='lpz-v192'`, `#lpVer` ở `index.html` & `sanh3d/index.html`, `kit/aaa.css?v=147`, `sanh3d.js?v=109`, `blocks.js?v=97`, `swim.js?v=120`, `scene.js?v=6`, `poker/index.html` (`online.js?v=3`, `nem.js?v=2`).
+- **Git & deploy**: `master` = `origin/master` = `e84ccc1` (`lpz-v193`); web live https://luma-plaza.github.io. Worker https://luma-poker.haiduy2405.workers.dev đã deploy (version `b349297a-f67a-4511-b20a-165d216ba33e`, có tin `throw` và thống kê bạn bè). Cache: `sw.js` `BAN='lpz-v193'`, `#lpVer` ở `index.html` & `sanh3d/index.html`, `kit/aaa.css?v=147`, `plaza.js?v=114`, `plaza.css?v=98`, `fish.js?v=105`, `fish.css?v=112`, `sanh3d.js?v=109`, `blocks.js?v=97`, `swim.js?v=120`, `scene.js?v=6`, `poker/index.html` (`online.js?v=3`, `nem.js?v=2`).
 - **Vừa xong (v190–v192)**; `python D:\DUY.LUMA\LUMALab\KHO-TRI-THUC\cong-cu\gon.py -- npm test` ĐẠT hết (Plaza 10, Reef 15, Blocks 16, Swim 28, Poker 151, Server 60 + 32):
   - **Ném đồ online đồng bộ qua server** (v190): client gửi `{t:'throw',seat,item}` (`G.sendThrow` trong `poker/game/online.js`); `Room.throwAt` (`server/src/room.js`) kiểm ghế/món/tự ném, chặn spam 700ms, phát `room` kind `throw`; máy nhận gọi `G.heckle(from,to,'',item)`. Món của mình không bay 2 lần. Offline vẫn có "bị ném lại" giả, online tắt. Test mới ở `server/test-room.mjs`.
   - **Sửa avatar** (v191): luật nút chung trong `kit/aaa.css` (`html body button:not(...)` và khối "Toàn Plaza... feather") đè nền ảnh thành gradient/none và bo 0. Đã thêm luật 2 id cho `#pfAvGrid .avPick` và `#btnMe` (sảnh 3D), `sanh3d.js` đặt ảnh bằng `setProperty(...,'important')`. Đã xem bằng trình duyệt ở 412×915.
   - **Tạm dừng khi hiện hướng dẫn gợi ý** (v192): `LumaGuide.running()` làm Blocks (`blocks.js` `guideOn()`), Swim và Reef (`scene.js`) đứng yên. Đã đo thật trên Blocks (đứng yên khi hiện, chạy lại khi tắt).
+  - **Thẻ chi tiết bạn bè** (v193): chạm hàng bạn trong Bạn bè Plaza mở thẻ (ảnh lớn, cấp, trạng thái, mã, ngày kết bạn, thống kê 4 game + thành tựu, nút Vào cùng / Hủy kết bạn). Server `friends.js` lưu `s` (11 khóa số nguyên `STAT_KEYS`, đã lọc), `plaza.js` `myStats()` gửi kèm hồ sơ; `frPoll` gửi lại `hello` khi hồ sơ đổi (trước đây đổi tên không tới bạn). Bạn chưa mở bản mới thì thẻ ghi chưa có thống kê. Test `server/test-friends.mjs` 34/34.
+  - **Màu độ hiếm ở bảng chi tiết cá Reef** (v193): luật `#fishDetail .fdHero img` từng đè mất bộ lọc Ánh bạc/Pha lê/Hoàng kim/Cầu vồng; nay `.fdHero.v-*` mang bộ lọc giống `.swimFish.v-* .body`. Mới xem bằng bản dựng thử ở 5 độ hiếm.
 - **Chưa kiểm**:
-  - Điện thoại thật cho `lpz-v185`..`v192` (nút `#tSide`, CALL/RAISE online, bàn phím đổi tên, showdown, 5 lá chung, bấm ghế FOLD, ném đồ giữa 2 máy, avatar).
+  - Điện thoại thật cho `lpz-v185`..`v193`; riêng thẻ bạn bè cần thử 2 tài khoản thật, màu độ hiếm cần thử cá thật (nút `#tSide`, CALL/RAISE online, bàn phím đổi tên, showdown, 5 lá chung, bấm ghế FOLD, ném đồ giữa 2 máy, avatar).
   - Gợi ý tạm dừng ở Swim và Reef chỉ mới kiểm cú pháp + test, chưa chơi thử; Sảnh 3D, Plaza 2D, Poker không gắn (gợi ý chỉ hiện ở sảnh/menu). Poker tại bàn đang chơi (đồng hồ lượt, bot) chưa tạm dừng.
   - `audit-ui.js` chưa chạy cho thay đổi avatar ở 360×640 và 390×844.
   - Người xem (chưa có ghế) ném đồ: server từ chối nhưng chip ví máy đã bị trừ. Nên chặn nút ném với người xem.
