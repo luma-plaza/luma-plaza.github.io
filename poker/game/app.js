@@ -142,7 +142,7 @@
       s.innerHTML = `<div class="ring"></div><div class="av"></div><div class="lv"></div><div class="nm"></div><div class="stk"></div>
         <div class="bub ${side}" data-side="${side}"></div><div class="handname"></div><div class="tell"></div>`;
       st.appendChild(s);
-      s.querySelector('.av').onclick = () => { const q = G.people[i]; if (!G.T) return; if (!q || !G.T.seats[i]) { if (i !== HERO && G.seatMenu) G.seatMenu(i); return; } if (i !== HERO && G.openThrow) { G.openThrow(i); return; } LP.toast(i === HERO ? 'Bạn · cấp ' + q.lv : q.name + ' · cấp ' + q.lv); };
+      s.onclick = () => { const q = G.people[i]; if (!G.T) return; if (!q || !G.T.seats[i]) { if (i !== HERO && G.seatMenu) G.seatMenu(i); return; } if (i !== HERO && G.openThrow) { G.openThrow(i); return; } LP.toast(i === HERO ? 'Bạn · cấp ' + q.lv : q.name + ' · cấp ' + q.lv); };
       const b = document.createElement('div'); b.className = 'bet'; b.id = 'bet' + i; const bp = betPos(i); b.style.left = bp[0] + 'px'; b.style.top = bp[1] + 'px'; b.style.opacity = 0;
       st.appendChild(b);
     });

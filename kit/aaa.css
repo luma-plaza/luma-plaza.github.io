@@ -415,3 +415,11 @@ html body #table #tFan button{min-height:46px!important;padding:8px 22px 8px 14p
   color:#fff8de!important;text-shadow:0 1px 3px #000!important}
 html body #table #tFan button svg{width:24px!important;height:24px!important;flex:none}
 html body #table #tFan button small{font-size:14px!important;font-weight:700!important;color:#fff8de!important;white-space:nowrap}
+
+/* Toàn bộ vùng người chơi (kể cả đã fold, nhãn FOLD/RAISE/CALL, tên, chip) đều bấm được */
+html body #table .seat{cursor:pointer}
+html body #table .seat :is(.av,.stk,.nm,.bub,.lv){pointer-events:auto!important;cursor:pointer}
+
+/* Bong bóng chat / cảm xúc trên đầu player: căn chính giữa đầu thay vì lệch sang phải (left:30px) */
+html body #table .seat .chat,html body #table .seat .chat.r{left:0!important;right:auto!important;border-radius:14px!important;animation:chatInC 2.8s forwards!important}
+@keyframes chatInC{0%{opacity:0;transform:translateX(-50%) scale(.4) translateY(10px)}10%{opacity:1;transform:translateX(-50%) scale(1.1)}16%{transform:translateX(-50%) scale(1)}85%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) translateY(-8px)}}
