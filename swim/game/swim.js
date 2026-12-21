@@ -81,7 +81,7 @@ scene.add(floor);
 const world = new THREE.Group(); scene.add(world);     // toàn bộ đường/trang trí/chướng ngại đứng yên trong 'world'; khung hình xoay/dời ngược lại theo cá nên khúc cua chỉ là phép xoay
 const G0 = {segs: [{s0: 0, x: 0, z: 0, h: 0}], turns: []}, AY = new THREE.Vector3(0, 1, 0);
 let hs = 0;
-for (const sx of [-1, 1]) scene.add(mesh(new THREE.PlaneGeometry(40, FLOOR_L).rotateX(-Math.PI / 2), M(0x9b8a62, {roughness: 1}), sx * (FLOOR_W / 2 + 20), -.08, -FLOOR_L / 2 + 8));
+for (const sx of [-1, 1]) scene.add(mesh(new THREE.PlaneGeometry(40, FLOOR_L).rotateX(-Math.PI / 2), M(0x9b8a62, {roughness: 1}), sx * (FLOOR_W / 2 + 20), -.25, -FLOOR_L / 2 + 8));
 
 // hai bờ đá/san hô: dùng stripGeo hữu cơ gộp 1 lệnh vẽ mỗi đoạn lát (bỏ các khối nón/đá thô)
 const decor = [];
@@ -124,7 +124,7 @@ const causticTex = (() => {
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 10); t.colorSpace = THREE.SRGBColorSpace; return t;
 })();
 const causticMat = new THREE.MeshBasicMaterial({map: causticTex, transparent: true, opacity: .45, blending: THREE.AdditiveBlending, depthWrite: false});
-const causticPlane = mesh(new THREE.PlaneGeometry(FLOOR_W + 14, FLOOR_L).rotateX(-Math.PI / 2), causticMat, 0, .05, -FLOOR_L / 2 + 8);
+const causticPlane = mesh(new THREE.PlaneGeometry(FLOOR_W + 14, FLOOR_L).rotateX(-Math.PI / 2), causticMat, 0, .03, -FLOOR_L / 2 + 8);
 scene.add(causticPlane);
 
 const surfacePlane = mesh(new THREE.PlaneGeometry(56, FLOOR_L).rotateX(Math.PI / 2),
@@ -517,7 +517,7 @@ for (let i = 0; i < 6; i++) {
   gZ.userData = {i, ca, cr}; gZ.visible = false; zoneRings.push(gZ); world.add(gZ);
 }
 const stripGeos = [];
-function attachStrips(tile, i) { const rb = new THREE.Mesh(ribbonGeo, ribbonMat); rb.position.y = .04; tile.add(rb); if (!stripGeos[i % STRIP_N]) stripGeos[i % STRIP_N] = stripGeo(1000 + i * 977); const m = new THREE.Mesh(stripGeos[i % STRIP_N], stripMat); tile.add(m); tile.userData.strip = m; }
+function attachStrips(tile, i) { const rb = new THREE.Mesh(ribbonGeo, ribbonMat); rb.position.y = .07; tile.add(rb); if (!stripGeos[i % STRIP_N]) stripGeos[i % STRIP_N] = stripGeo(1000 + i * 977); const m = new THREE.Mesh(stripGeos[i % STRIP_N], stripMat); tile.add(m); tile.userData.strip = m; }
 /* đường cát nướng sáng bằng Blender (models/road.glb + img/road_bake.webp): 8 đoạn lát nối đuôi, trôi về phía cá; ẩn sàn vẽ tạm khi nạp xong, lỗi thì giữ sàn tạm */
 new GLTFLoader().load('models/road.glb', gl => {
   const tex = new THREE.TextureLoader().load('img/road_bake.webp'); tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
@@ -1016,7 +1016,10 @@ function showOver() {
 }
 function start() {
   paintFish(); g = R.newGame(null, pickId(), powerOf(pickId())); R.rollDay(save, todayIso()); mode = 'play'; last = 0; shake = 0; blink = 0; overlay('');
-  for (const v of views.values()) v.removeFromParent(); views.clear(); hs = 0;
+  for (const v of views.values()) v.removeFromParent(); views.clear();
+  for (const pr of tProps.values()) pr.g.removeFromParent(); tProps.clear();
+  for (const grp of deckProps.values()) grp.removeFromParent(); deckProps.clear();
+  lastZone = 'reef'; hs = 0;
   paintHearts(); updateHud(); musicSet(true); try { bgm.currentTime = 0; } catch (e) {} unlock(); $('hint').classList.remove('off'); setTimeout(() => $('hint').classList.add('off'), 4500);
 }
 $('pauseBtn').onclick = () => { if (mode === 'play') showPause(); else if (mode === 'paused') { overlay(''); mode = 'play'; last = 0; } };
@@ -1105,7 +1108,7 @@ function turnProps(gg, dist, tt) {
     if (!pr) {
       const q = R.pathPos(gg, t.s - 1e-4, 0), gr = new THREE.Group(), W = FLOOR_W;      // hướng TRƯỚC góc cua
       gr.position.set(q.x, 0, q.z); gr.rotation.y = -q.h;                          // trục -z của nhóm = hướng chạy trước góc cua
-      const patch = new THREE.Mesh(new THREE.PlaneGeometry(W + .3, W + .3).rotateX(-Math.PI / 2), patchMat); patch.position.set(0, -.02, 0); gr.add(patch);
+      const patch = new THREE.Mesh(new THREE.PlaneGeometry(W + 1.2, W + 1.2).rotateX(-Math.PI / 2), patchMat); patch.position.set(0, -.02, 0); gr.add(patch);
       const wall = new THREE.Group(); wall.position.set(0, 0, -(W / 2 + .5));
       wall.add(mesh(new THREE.BoxGeometry(W + 3, 3.4, .9), wallMat, 0, 1.7, 0), mesh(new THREE.BoxGeometry(W + 3.3, .28, 1.2), wallTopMat, 0, 3.5, 0));
       for (const sx of [-1, 1]) wall.add(mesh(new THREE.CylinderGeometry(.34, .44, 3.9, 8), wallTopMat, sx * (W / 2 + 1.5), 1.95, 0));
@@ -1114,11 +1117,11 @@ function turnProps(gg, dist, tt) {
         arL.position.set(-1.35, 1.8, .5); arL.scale.x = -1; arL.material.color.set(0xd2a8ff); wall.add(arL);
         const arR = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), arrowMat.clone());
         arR.position.set(1.35, 1.8, .5); arR.scale.x = 1; arR.material.color.set(0x7cf5ff); wall.add(arR);
-        const fa = new THREE.Mesh(new THREE.PlaneGeometry(W * .9, W * .9).rotateX(-Math.PI / 2), arrowMat.clone()); fa.position.set(0, .06, 0); fa.visible = false; gr.add(fa);
+        const fa = new THREE.Mesh(new THREE.PlaneGeometry(W * .9, W * .9).rotateX(-Math.PI / 2), arrowMat.clone()); fa.position.set(0, .09, 0); fa.visible = false; gr.add(fa);
         gr.add(wall); world.add(gr); pr = {g: gr, ar: arL, ar2: arR, fa}; tProps.set(idx, pr);
       } else {
         const ar = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.4), arrowMat.clone()); ar.position.set(0, 1.75, .5); ar.scale.x = t.dir; wall.add(ar);
-        const fa = new THREE.Mesh(new THREE.PlaneGeometry(W * .9, W * .9).rotateX(-Math.PI / 2), arrowMat.clone()); fa.position.set(0, .06, 0); fa.scale.x = t.dir; gr.add(fa);   // mũi tên lớn trên sàn góc
+        const fa = new THREE.Mesh(new THREE.PlaneGeometry(W * .9, W * .9).rotateX(-Math.PI / 2), arrowMat.clone()); fa.position.set(0, .09, 0); fa.scale.x = t.dir; gr.add(fa);   // mũi tên lớn trên sàn góc
         gr.add(wall); world.add(gr); pr = {g: gr, ar, fa}; tProps.set(idx, pr);
       }
     }

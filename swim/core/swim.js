@@ -103,7 +103,7 @@
   const pick = (rng, arr) => arr[Math.floor(rng() * arr.length) % arr.length];
 
   /* Sinh các hàng chướng ngại phía trước. Mỗi hàng luôn chừa ÍT NHẤT MỘT làn hoàn toàn trống. */
-  const inZone = (g, z) => g.turns.some(t => Math.abs(z - t.s) < TURN_ZONE);
+  const inZone = (g, z) => g.turns.some(t => z > t.s - TURN_ZONE && z < t.s + 26);
   function genTurns(g) {
     if (g.noTurns) return;
     while (g.nextTurnS < g.dist + SPAWN_AHEAD + 60) {
@@ -187,8 +187,8 @@
     genTurns(g);
     genDecks(g);
     while (g.nextZ < g.dist + SPAWN_AHEAD) {
-      const zt = g.turns.find(t => Math.abs(g.nextZ - t.s) < TURN_ZONE);
-      if (zt) { g.nextZ = zt.s + TURN_ZONE; continue; }
+      const zt = g.turns.find(t => g.nextZ > t.s - TURN_ZONE && g.nextZ < t.s + 26);
+      if (zt) { g.nextZ = zt.s + 26; continue; }
       const z = g.nextZ, d = Math.min(.75, .25 + g.dist / 1800), r = g.rng;
       const free = Math.floor(r() * LANES) - 1;
       const blocked = [-1, 0, 1].filter(l => l !== free);
