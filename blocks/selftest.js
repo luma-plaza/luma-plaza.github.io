@@ -115,8 +115,9 @@ test('combo cộng điểm, back-to-back (4 hàng liên tiếp) nhân 1,5, sạc
   assert.strictEqual(tetris(), 1200 + 50);     // lần 3: thêm combo 1 → +50
   assert(B.drain(g).some(e => e.type === 'clear' && e.b2b));
   empty(g); g.combo = -1; g.score = 0;
-  fillRow(g, B.TOTAL - 1, 0);
-  put(g, 'I', 1, -2, 5);
+  g.level = 1;
+  for (let x = 0; x < B.COLS; x++) g.board[B.TOTAL - 1][x] = x >= 3 && x <= 6 ? 0 : 1;
+  put(g, 'I', 0, 3, 5);
   B.hardDrop(g);
   const before = g.score;
   B.tick(g, .31, false);
