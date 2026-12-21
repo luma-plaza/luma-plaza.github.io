@@ -263,33 +263,80 @@ function applyHL(dt, tt) {
   glowRings.forEach(r => { const a = hlAmt[r.userData.id] || 0; r.material.opacity = a * .9 + (1 - a) * (.1 + .08 * Math.sin(tt * 2 + r.position.x)); r.scale.setScalar(1 + a * .15 + .03 * Math.sin(tt * 3)); });
 }
 
-/* ---------- phòng nướng sáng từ Blender (room/room.glb + 2 ảnh nướng); lỗi thì giữ bản khối ---------- */
+/* ---------- màn tải VIP: tiến độ thật, nạp đủ texture trước khi hiện, biên dịch shader sẵn, mẹo xoay vòng, nạp nền sảnh 2D ---------- */
+const loaderEl = $('loader'), ldBar = $('ldBar'), ldPct = $('ldPct'), ldTxt = $('ldTxt'), ldTip = $('ldTip');
+const LD_TIPS = [
+  'Mẹo: Chạm trực tiếp vào đồ vật hoặc nhãn nổi để vào nhanh từng khu.',
+  'Mẹo: Vàng chung LUMA Plaza kiếm từ Điểm danh, Blocks, Swim, Reef và Card.',
+  'Mẹo: Trong LUMA Blocks, bấm nút vàng Thả để hạ khối tức thì và giữ nhịp combo.',
+  'Mẹo: Nuôi cá trong LUMA Reef để mở kỹ năng đặc biệt khi bơi trong LUMA Swim.',
+  'Mẹo: Đăng nhập Google trong Cài đặt để đồng bộ ví Vàng & Bạn bè trên mọi máy.'
+];
+let ldTipIdx = 0, ldTipT = null, ldDone = false;
+if (ldTip) ldTipT = setInterval(() => { if (ldDone) return; ldTipIdx = (ldTipIdx + 1) % LD_TIPS.length; ldTip.textContent = LD_TIPS[ldTipIdx]; }, 2400);
+const ldState = {glb: 0, tS: 0, tP: 0, compiled: 0, panel: 0};
+function updateLoader(msg) {
+  const p = Math.round(ldState.glb * 45 + ldState.tS * 15 + ldState.tP * 15 + ldState.compiled * 17 + ldState.panel * 8);
+  if (ldBar) ldBar.style.width = Math.min(100, p) + '%';
+  if (ldPct) ldPct.textContent = Math.min(100, p) + '%';
+  if (msg && ldTxt) ldTxt.textContent = msg;
+}
+function warm2DAssets() {
+  const go = () => ['../img/zone-blocks.webp?v=2', '../img/zone-swim.webp?v=2', '../img/hero-reef.jpg'].forEach(u => { const im = new Image(); im.src = u; });
+  if (window.requestIdleCallback) requestIdleCallback(go, {timeout: 2000}); else setTimeout(go, 900);
+}
+function hideLoader() {
+  if (ldDone) return; ldDone = true; clearInterval(ldTipT);
+  Object.keys(ldState).forEach(k => ldState[k] = 1); updateLoader('Sẵn sàng!');
+  if (loaderEl && !loaderEl.classList.contains('off')) {
+    loaderEl.classList.add('off');
+    setTimeout(() => { loaderEl.style.display = 'none'; }, 520);
+  }
+  warm2DAssets();
+}
+function tryFinishLoader() {
+  if (ldState.compiled && (ldState.panel || ldWaitExpired)) hideLoader();
+}
+let ldWaitExpired = false;
+setTimeout(() => { ldWaitExpired = true; tryFinishLoader(); }, 3200);
+setTimeout(hideLoader, 5000);
+
+/* ---------- phòng nướng sáng từ Blender (room/room.glb + 2 ảnh nướng); chờ đủ 2 texture rồi biên dịch shader sẵn ---------- */
 const bakedBy = {};
 (function loadBaked() {
-  if (Q.has('whitebox')) return;
+  if (Q.has('whitebox')) { ldState.glb = ldState.tS = ldState.tP = ldState.compiled = 1; updateLoader(); return tryFinishLoader(); }
   const tl = new THREE.TextureLoader();
-  const tex = u => { const t = tl.load(u); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+  const loadTex = (u, key) => new Promise(res => {
+    const t = tl.load(u, () => { ldState[key] = 1; updateLoader('Đang giải mã ánh sáng & vật liệu…'); res(t); }, undefined, () => { ldState[key] = 1; res(t); });
+    t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  });
+  updateLoader('Đang tải mô hình phòng 3D…');
   new GLTFLoader().load('./room/room.glb?v=83', gltf => {
-    const tS = tex('./room/bake_shell.webp?v=83'), tP = tex('./room/bake_props.webp?v=83');
-    gltf.scene.traverse(o => {
-      if (!o.isMesh) return;
-      const nm = o.name.replace(/\.?\d+$/, '');       // Blender thêm đuôi .001
-      o.material = new THREE.MeshBasicMaterial({map: nm === 'shell' ? tS : tP, toneMapped: false});
-      if (nm !== 'shell') bakedBy[nm] = o;
+    ldState.glb = 1; updateLoader('Đang tải texture ánh sáng…');
+    Promise.all([loadTex('./room/bake_shell.webp?v=83', 'tS'), loadTex('./room/bake_props.webp?v=83', 'tP')]).then(([tS, tP]) => {
+      gltf.scene.traverse(o => {
+        if (!o.isMesh) return;
+        const nm = o.name.replace(/\.?\d+$/, '');       // Blender thêm đuôi .001
+        o.material = new THREE.MeshBasicMaterial({map: nm === 'shell' ? tS : tP, toneMapped: false});
+        if (nm !== 'shell') bakedBy[nm] = o;
+      });
+      fishes.forEach(f => f.traverse(o => o.userData.dyn = true));
+      scene.traverse(o => {                           // ẩn khối dựng tạm, chỉ giữ phần động: kính, cá, màn hình, vòng sáng
+        if (o.isLight && !o.isHemisphereLight) o.visible = false;
+        if (o.isMesh && !o.userData.dyn && !o.material.transparent && !o.material.isMeshBasicMaterial) o.visible = false;
+      });
+      chand.visible = false; scene.add(gltf.scene);
+      document.body.classList.add('baked');
+      updateLoader('Đang tối ưu đồ họa GPU…');
+      try { renderer.compile(scene, camera); renderer.render(scene, camera); } catch (_) {}
+      ldState.compiled = 1; updateLoader('Đang kết nối sảnh Plaza…');
+      setTimeout(() => { ldWaitExpired = true; tryFinishLoader(); }, 1200);
+      tryFinishLoader();
     });
-    fishes.forEach(f => f.traverse(o => o.userData.dyn = true));
-    scene.traverse(o => {                           // ẩn khối dựng tạm, chỉ giữ phần động: kính, cá, màn hình, vòng sáng
-      if (o.isLight && !o.isHemisphereLight) o.visible = false;
-      if (o.isMesh && !o.userData.dyn && !o.material.transparent && !o.material.isMeshBasicMaterial) o.visible = false;
-    });
-    chand.visible = false; scene.add(gltf.scene);
-    document.body.classList.add('baked');
-    hideLoader();
-  }, undefined, e => { console.warn('Không nạp được phòng nướng sáng, dùng bản khối', e); hideLoader(); });
+  }, ev => {
+    if (ev && ev.total) { ldState.glb = Math.min(.98, ev.loaded / ev.total); updateLoader('Đang tải mô hình phòng 3D…'); }
+  }, e => { console.warn('Không nạp được phòng nướng sáng, dùng bản khối', e); ldState.glb = ldState.tS = ldState.tP = ldState.compiled = 1; hideLoader(); });
 })();
-const loaderEl = $('loader');
-function hideLoader() { if (loaderEl && !loaderEl.classList.contains('off')) { loaderEl.classList.add('off'); setTimeout(() => { loaderEl.style.display = 'none'; }, 500); } }
-setTimeout(hideLoader, 1800);
 
 /* bụi vàng lơ lửng nhẹ (1 lệnh vẽ, tự tắt khi máy yếu) */
 const motes = (() => {
@@ -485,7 +532,7 @@ function closePanel() { if (mode !== 'panel') return; mode = 'idle'; panel.class
 let hudKey = '';
 addEventListener('message', e => {
   if (e.origin !== location.origin || !e.data || !e.data.lp) return; const m = e.data;
-  if (m.ready) { panelReady = true; if (panelQ) { panel.contentWindow.postMessage({lp: 1, open: panelQ}, location.origin); panelQ = null; } }
+  if (m.ready) { panelReady = true; ldState.panel = 1; tryFinishLoader(); if (panelQ) { panel.contentWindow.postMessage({lp: 1, open: panelQ}, location.origin); panelQ = null; } }
   else if (m.closed) closePanel();
   else if (m.nav) { try { sessionStorage.setItem('lpEnter', ''); } catch (_) {} location.href = m.nav; }
   else if (m.hud) {

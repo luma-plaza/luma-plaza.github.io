@@ -4,20 +4,25 @@
 
 ## Hiện tại (cập nhật 21/12/2026, bởi Antigravity)
 
-- Mục tiêu đang theo: hoàn chỉnh bản Sảnh 3D `7.8m` (`192 samples`, 9 khu tương tác trực tiếp, không `#dock`) và bảng Cài đặt Plaza.
-- Vừa xong trong phiên này (tiếp nối `7dccc89`):
-  - **Chốt phòng 3D `7.8m` & nướng bản đẹp `192 samples` (`tools/blender/build_room.py`, `sanh3d/sanh3d.js`, `sanh3d/room/*`)**:
-    - Nhích **`SỰ KIỆN`** (`-2.85, -1.4`) và **`CÀI ĐẶT`** (`2.25, 4.8`) vào rõ trong khung hình dọc, cách đèn cây thoáng (`x = ±3.45, z = 6.2`).
-    - Gắn `?v=83` phá cache cho `room.glb`, `bake_shell.webp`, `bake_props.webp`, `sanh3d.js`.
-    - Nướng Cycles **`192 samples`** denoised (`6.614 mặt`, `bake_shell.webp` 427 KB, `bake_props.webp` 381 KB).
-  - **Cache**: tăng `BAN` trong `sw.js` lên `lpz-v83`.
+- Mục tiêu đang theo: hoàn chỉnh Sảnh 3D `7.8m` (`192 samples`) với **màn tải VIP tối ưu hiệu năng** trước khi mở cảnh.
+- Vừa xong trong phiên này (tiếp nối `c21254f`):
+  - **Màn tải VIP Sảnh 3D (`sanh3d/index.html`, `sanh3d/sanh3d.js`)**:
+    - Giao diện Sapphire–Vàng đồng bộ: logo `logo-plaza.webp` phát sáng dịu, thanh tiến độ vàng thật `0–100%`, dòng trạng thái từng bước, khung **mẹo chơi xoay vòng** (`2.4s/mẹo`), thoát bằng zoom-fade mượt.
+    - **Tối ưu thật (không chỉ hiệu ứng)**:
+      - `0→45%`: theo dõi tiến độ tải thật của `room.glb?v=83`.
+      - `45→75%`: `Promise.all` chờ giải mã đủ **cả 2 texture** (`bake_shell.webp`, `bake_props.webp`) rồi mới tráo cảnh nướng (chống nháy đen/trắng).
+      - `75→92%`: gọi **`renderer.compile(scene, camera)` + `renderer.render`** biên dịch shader GPU & đẩy texture lên VRAM sẵn trước khi hiện sảnh (hết khựng khung hình đầu).
+      - `92→100%`: chờ bảng nhúng Plaza `panelReady` (có timeout an toàn không bao giờ treo).
+      - **Nạp ngầm lúc rảnh (`requestIdleCallback`)**: prefetch 3 ảnh hero Sảnh 2D (`zone-blocks.webp?v=2`, `zone-swim.webp?v=2`, `hero-reef.jpg`) để chuyển 3D→2D tức thì.
+      - **Tự bỏ qua khi quay về từ game (`?from=...` / `lpExit`)**: giữ mượt hiệu ứng lướt lùi camera.
+  - **Cache**: gắn `?v=84` cho `sanh3d.js`, tăng `BAN` trong `sw.js` lên `lpz-v84`.
 - Kiểm tra đã chạy:
   - `node --check sanh3d/sanh3d.js`: đạt.
   - `npm test` (qua `gon.py`): ĐẠT 100% — Plaza 8, Reef 14, Blocks 16, Swim 20, Poker 151, server 55+32+32, 0 lỗi.
-  - Trình duyệt `390×844`: `room.glb?v=83` và 2 ảnh nướng tải `200 OK`; đủ 9 nhãn `#tags` (0 đè/cắt); **bấm trực tiếp nhãn `CÀI ĐẶT`** mở đúng bảng `CÀI ĐẶT PLAZA`, **nút `×` nằm gọn trong khung không đè viền**, **hết nút `VÀO SẢNH 3D` / `Chuyển sang sảnh 2D`**, 0 lỗi console, 0 lỗi 404.
+  - Trình duyệt `390×844`: `#loader` hiển thị logo + thanh tiến độ đạt `100%` `"Sẵn sàng!"` + khung mẹo rồi tự ẩn hoàn toàn; luồng `?from=poker` ẩn `#loader` ngay lập tức; 0 lỗi console, 0 lỗi 404.
 - Chưa làm / Chờ Sếp:
   - Server xem trước vẫn đang chạy ở `http://localhost:18743/sanh3d/index.html`.
-  - Thử trên máy thật; duyệt push/deploy (`master` ahead 59 commit, chưa push).
+  - Thử trên máy thật; duyệt push/deploy (`master` ahead 60 commit, chưa push).
 - Đừng vấp: điện thoại dọc là chính; không push/deploy khi chưa hỏi Sếp; không sửa `poker/game/skin.js`; ví chung `lpSharedWallet`.
 
 ## Quyết định còn hiệu lực
@@ -26,6 +31,10 @@
 - 21/12: Sảnh 3D là mặc định, chốt phòng `7.8m`, bỏ `#dock`, đủ 9 khu tương tác trực tiếp; mục Poker đổi thành **LUMA CARD**.
 
 <!-- LICH-SU -->
+
+### Trước đó (21/12/2026, Antigravity — `c21254f`)
+
+- Chốt phòng 3D `7.8m` nướng `192 samples`, đưa `SỰ KIỆN` & `CÀI ĐẶT` vào rõ khung hình, phá cache GLB `?v=83`, `lpz-v83`.
 
 ### Trước đó (21/12/2026, Antigravity — `7dccc89`)
 
