@@ -762,7 +762,7 @@
   // ---------- sảnh ----------
   let tab = 'cash';
   function paintLobby() {
-    $('lChips').textContent = fmt(W.chips); $('lGems').textContent = (W.gold || 0).toLocaleString('vi-VN');
+    if (!window.__lpChipHold) $('lChips').textContent = fmt(W.chips); $('lGems').textContent = (W.gold || 0).toLocaleString('vi-VN');
     const tile = (tab, list) => list.map((r, k) => {
       const need = tab === 'cash' ? r.buyMin : r.fee, lock = W.chips < need;
       if (tab === 'sng') return `<button class="room sng t${k}${lock ? ' lock' : ''}" data-t="sng" data-k="${k}"><span class="tart"></span><span class="rn"><b>${r.name.replace('Sit & Go ', '')}</b><small>2–9 người · phí ${fmt(r.fee)}</small></span><span class="prz"><small>Giải nhất tới</small><em>${fmt(MD.prizes(9, r.fee)[0])}</em></span><span class="go">${lock ? '🔒 ' + fmt(need) : 'CHƠI ›'}</span></button>`;

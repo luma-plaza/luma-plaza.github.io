@@ -25,10 +25,50 @@
 
   // ---------- hàng sự kiện ----------
   $('evChest').onclick = () => {
+    const before = W().chips;
     const c = ECO.openChest(W(), Date.now());
     if (c == null) { LP.toast('Két chip mở lại sau ' + mmss(ECO.chestLeft(W(), Date.now()))); return; }
-    save(); S('coin'); LP.buzz('mid'); FX.coins(70, 120, 24); LP.toast('Két chip: +' + fmt(c) + ' chip'); A.paintLobby();
+    save(); S('coin'); LP.buzz('mid');
+    chestFly(c, before);
   };
+  // Chip tung ra từ két, bay cong về ô Chip; mỗi chip chạm thì ô Chip rung + kêu; số tăng dần tới khi chip cuối chạm.
+  function chestFly(gain, before) {
+    const src = $('evChest').querySelector('.evI').getBoundingClientRect(), dst = $('lChips').getBoundingClientRect(), icon = document.querySelector('.purse .chipI').getBoundingClientRect();
+    const sx = src.left + src.width / 2, sy = src.top + src.height / 2, dx = icon.left + icon.width / 2, dy = icon.top + icon.height / 2;
+    const N = 12, still = LP.ls && false;
+    window.__lpChipHold = true; $('lChips').textContent = fmt(before);
+    const num = $('lChips'), shown = { v: before };
+    let landed = 0;
+    const bump = () => { num.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35)', color: '#fff3b0' }, { transform: 'scale(1)' }], { duration: 260 }); };
+    const tag = document.createElement('b');
+    tag.textContent = '+' + fmt(gain);
+    tag.style.cssText = 'position:fixed;z-index:1001;left:' + (dst.right + 6) + 'px;top:' + (dst.top - 4) + 'px;font:900 20px/1 inherit;color:#ffe9a3;text-shadow:0 0 12px #f2bb48,0 2px 4px #000;pointer-events:none;opacity:0';
+    document.body.append(tag);
+    for (let i = 0; i < N; i++) {
+      const el = document.createElement('i');
+      el.className = 'chipI';
+      el.style.cssText = 'position:fixed;z-index:1000;left:' + (sx - 15) + 'px;top:' + (sy - 15) + 'px;width:30px;height:30px;pointer-events:none;background:var(--chipimg) center/contain no-repeat;filter:drop-shadow(0 3px 5px #000a)';
+      document.body.append(el);
+      const a = (i / N) * 6.283 + Math.random() * .5, r = 36 + Math.random() * 44;
+      const bx = Math.cos(a) * r, by = Math.sin(a) * r - 26, tx = dx - sx, ty = dy - sy, delay = 140 + i * 70;
+      el.animate([
+        { transform: 'translate(0,0) scale(.3) rotate(0)', opacity: 0 },
+        { transform: 'translate(' + bx + 'px,' + by + 'px) scale(1.15) rotate(' + (a * 60) + 'deg)', opacity: 1, offset: .28, easing: 'cubic-bezier(.5,0,.9,.4)' },
+        { transform: 'translate(' + (tx * .55 + bx * .3) + 'px,' + (ty * .5 + by * .4 - 40) + 'px) scale(1) rotate(300deg)', opacity: 1, offset: .65 },
+        { transform: 'translate(' + tx + 'px,' + ty + 'px) scale(.55) rotate(540deg)', opacity: 1 }
+      ], { duration: 820, delay, fill: 'both', easing: 'cubic-bezier(.4,.1,.5,1)' }).onfinish = () => {
+        el.remove(); landed++;
+        shown.v = before + Math.round(gain * landed / N);
+        num.textContent = fmt(shown.v); bump(); S('coin');
+        if (landed === 1) tag.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 200, fill: 'both' });
+        if (landed === N) {
+          num.textContent = fmt(before + gain);
+          tag.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-16px)' }], { duration: 700, delay: 500, fill: 'both' }).onfinish = () => tag.remove();
+          setTimeout(() => { window.__lpChipHold = false; A.paintLobby(); }, 600);
+        }
+      };
+    }
+  }
   $('evSlot').onclick = () => openSlot();
   $('evRank').onclick = () => go('Rank');
   $('evQuest').onclick = () => G.openQuests();

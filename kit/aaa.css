@@ -77,7 +77,7 @@ html body :is(#fbMsg,#fbWho,input[type=text],input[type=search],textarea){backgr
 
 /* 13. Thẻ game / banner / nhãn trong Plaza: tranh tràn mép, không viền, không bo khung */
 html body :is(.pHero,.zCard,.evBan,.evBan.art,.ev){border:0!important;border-radius:0!important;box-shadow:none!important}
-html body :is(.pHero .phChip,.zCard .zReward,.pHero .phGold,.pHero .phTag,.ev .evI){background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+html body :is(.pHero .phChip,.zCard .zReward,.pHero .phGold,.pHero .phTag){background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}
 html body :is(.pHero .phChip,.zCard .zReward,.pHero .phGold,.pHero .phTag){text-shadow:var(--aaa-sh)!important;color:#ffe9a3}
 html body .pHero .phTag{color:#9dffb0!important}
 html body :is(.zCard .zBtn){background:var(--aaa-gold)!important;border:0!important;box-shadow:none!important;color:#2a1604!important;border-radius:12px!important}
