@@ -206,9 +206,8 @@
   ['pointerdown', 'keydown', 'touchend'].forEach(ev => addEventListener(ev, unlock, {passive: true}));
   function paintMusicBtn() {
     const on = prefs().music !== false;
-    $('musicBtn').setAttribute('aria-pressed', on);
+    const b = $('musicBtn'); if (b) b.setAttribute('aria-pressed', on);
   }
-  $('musicBtn').onclick = () => { setPref('music', prefs().music === false); paintMusicBtn(); unlock(); };
   addEventListener('storage', e => { if (e.key === K_PREFS) paintMusicBtn(); });
   paintMusicBtn();
 
@@ -337,7 +336,7 @@
   }
   function showPause() {
     mode = 'paused'; setMusic('menu');
-    overlay('<h2>Tạm dừng</h2>' + settingsHtml() + '<button class="btnGold" id="goBtn">TIẾP TỤC</button>' +
+    overlay('<h2>Tạm dừng</h2><p>Ván đang dừng. Chỉnh nhạc, âm thanh, rung ở đây.</p>' + settingsHtml() + '<button class="btnGold" id="goBtn">TIẾP TỤC</button>' +
       '<button class="btnGhost" id="decoBtn">Trang trí bàn</button><button class="btnGhost" id="reBtn">Chơi lại từ đầu</button><a class="btnGhost" href="../index.html">Về Plaza</a>');
     $('goBtn').onclick = resume; $('reBtn').onclick = start;
     $('decoBtn').onclick = () => showDeco(showPause);

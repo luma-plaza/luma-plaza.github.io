@@ -18,6 +18,7 @@
       <symbol id="i-hold" viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="i-drop" viewBox="0 0 24 24"><path d="m6 4 6 6 6-6M6 12l6 6 6-6M5 21h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="18" r="2.6" fill="currentColor"/><circle cx="17" cy="16" r="2.6" fill="currentColor"/></symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8zm8.2 4.5-.1-2.2 1.9-1.5-1.9-3.3-2.3.9a7.6 7.6 0 0 0-1.9-1.1L15.6 3h-3.8l-.3 2.4c-.7.3-1.3.6-1.9 1.1l-2.3-.9-1.9 3.3L7.3 10.4v2.2l-1.8 1.5 1.9 3.3 2.2-.9c.6.5 1.2.8 1.9 1.1l.3 2.4h3.8l.3-2.4c.7-.3 1.3-.6 1.9-1.1l2.3.9 1.9-3.3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" transform="translate(-.6 -.2) scale(1.02)"/></symbol>
       <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></symbol>
     </defs>
   </svg>
@@ -27,7 +28,8 @@
       <header class="bxTop">
         <a class="bxBack" href="../index.html" aria-label="Về LUMA Plaza">‹ &nbsp;Plaza</a>
         <img class="bxLogo" src="img/logo.webp" alt="LUMA BLOCKS">
-        <div class="bxGold" title="Vàng chung toàn Plaza"><i class="goldDot"></i><span id="goldNum">0</span></div>
+        <div class="bxTopR"><div class="bxGold" title="Vàng chung toàn Plaza"><i class="goldDot"></i><span id="goldNum">0</span></div>
+          <button id="pauseBtn" class="bxGear" aria-label="Tạm dừng và cài đặt"><svg><use href="#i-gear"/></svg></button></div>
       </header>
 
       <section class="bxStats" aria-label="Thông số ván chơi">
@@ -40,11 +42,7 @@
         <aside class="bxSide">
           <div class="bxBox"><small>GIỮ</small><canvas id="holdCv" width="60" height="52" aria-label="Khối đang giữ"></canvas></div>
           <div class="bxBox"><small>CẤP <b id="level">1</b></small><div class="bar"><i id="lvBar"></i></div><span id="lvNote">10 dòng nữa</span></div>
-          <div class="bxBox bxGoldBox"><small>VÀNG HÔM NAY</small><b id="goldToday">0/100</b><div class="bar gold"><i id="tierBar"></i></div><span id="nextTier">Mốc 1.500</span></div>
-          <div class="bxBtns">
-            <button id="musicBtn" class="bxMini" aria-label="Bật tắt nhạc" aria-pressed="true"><svg><use href="#i-note"/></svg></button>
-            <button id="pauseBtn" class="bxMini" aria-label="Tạm dừng"><svg><use href="#i-pause"/></svg></button>
-          </div>
+          <div class="bxBox bxGoldBox"><small>VÀNG NGÀY</small><b id="goldToday">0/100</b><div class="bar gold"><i id="tierBar"></i></div><span id="nextTier">Mốc 1.500</span></div>
         </aside>
 
         <div class="bxBoard" id="boardWrap">
