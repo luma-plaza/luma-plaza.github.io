@@ -93,6 +93,10 @@ Rủi ro chính:
 3. **Em chưa thể thử trên điện thoại thật.** Trình duyệt thử của em chỉ giả lập; Sếp cần mở bản thử trên máy mình để đo cảm giác và độ nóng.
 4. **Cảm giác "lao vào Poker rồi mở trang mới"** có thể giật vì phải tải trang. Cách giảm: nạp sẵn trang Poker trong lúc bay (`<link rel="prefetch">`), và trang Poker mở ngay bằng ánh sáng giảm dần che chỗ tải.
 
+## 7b. Tiến độ
+
+**S0 đã làm xong (21/12)**: xem `sanh3d/` và mục SẢNH 3D trong `TRANG-THAI.md`. Mở thử: `python -m http.server 18743 --bind 127.0.0.1` rồi vào `/sanh3d/index.html`.
+
 ## 8. Cần Sếp chốt
 
 1. Đồng ý đưa **Three.js** vào repo (thư viện dựng hình, vài trăm KB nén)?

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#12060c">
+<title>LUMA PLAZA — Sảnh 3D (bản thử S0)</title>
+<style>
+  html,body{margin:0;height:100%;background:#050205;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;
+    font-family:"Be Vietnam Pro",system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
+  #wrap{position:relative;margin:0 auto;width:min(100vw,450px);height:100dvh;max-height:1060px;overflow:hidden;background:#12060c;touch-action:none}
+  canvas{display:block;width:100%;height:100%}
+  .hud{position:absolute;left:0;right:0;pointer-events:none;padding:0 12px;box-sizing:border-box}
+  #top{top:max(10px,env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .pill{pointer-events:auto;min-height:44px;min-width:44px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;
+    padding:0 14px;border:0;border-radius:999px;color:#fff;font:700 14px/1 inherit;text-decoration:none;
+    background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);backdrop-filter:blur(8px)}
+  .pill:active{transform:scale(.96)}
+  #fps{font:600 11px/1.3 ui-monospace,monospace;color:#c9b27a;text-align:right;white-space:pre}
+  #bottom{bottom:max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px}
+  #name{font:800 22px/1.1 inherit;text-shadow:0 2px 10px #000c;text-align:center}
+  #name small{display:block;margin-top:4px;font:600 12px/1.2 inherit;color:#e9d9a8;letter-spacing:.4px}
+  #go{pointer-events:auto;min-height:52px;min-width:200px;padding:0 28px;border:0;border-radius:999px;color:#2a1604;font:800 16px/1 inherit;
+    background:linear-gradient(#ffe69a,#f2b843);box-shadow:inset 0 1px #fffa,0 8px 22px #f2b84344}
+  #go:active{transform:scale(.97)}
+  #go[disabled]{background:rgba(255,255,255,.12);color:#cbb;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+  #dots{display:flex;gap:0;pointer-events:auto;margin-bottom:-6px}
+  #dots button{width:44px;height:44px;border:0;padding:0;background:none;display:grid;place-items:center}
+  #dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3);transition:.2s}
+  #dots .on i{width:18px;border-radius:8px;background:#f2bb48}
+  #bottom,#top,.hint{transition:opacity .35s}
+  body.busy #bottom,body.busy .hint,body.busy #back{opacity:0;pointer-events:none}
+  #fade{position:absolute;inset:0;pointer-events:none;opacity:0;background:#fff}
+  #toast{position:absolute;left:50%;top:38%;translate:-50% 0;padding:12px 18px;border-radius:16px;background:#140a14f2;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);font:700 15px/1.3 inherit;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none;max-width:80%}
+  #nogl{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:30px;line-height:1.5}
+  .hint{position:absolute;left:0;right:0;top:46%;text-align:center;font:600 13px/1.3 inherit;color:#e9d9a8;opacity:.85;pointer-events:none;transition:opacity .6s;text-shadow:0 1px 6px #000}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="cv" aria-label="Sảnh 3D LUMA Plaza"></canvas>
+  <div id="fade"></div>
+  <div class="hud" id="top">
+    <a class="pill" href="../index.html" id="back">‹ Plaza</a>
+    <div id="fps" aria-hidden="true"></div>
+  </div>
+  <div class="hint" id="hint">Vuốt ngang để xoay phòng · chạm bàn để vào</div>
+  <div class="hud" id="bottom">
+    <div id="name"></div>
+    <button id="go"></button>
+    <div id="dots" role="tablist" aria-label="Các khu"></div>
+  </div>
+  <div id="toast" role="status"></div>
+  <div id="nogl"><div>Máy này chưa hỗ trợ 3D (WebGL2).<br><a class="pill" href="../index.html" style="margin-top:14px">Về sảnh thường</a></div></div>
+</div>
+<script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>
+<script type="module" src="sanh3d.js"></script>
+</body>
+</html>
