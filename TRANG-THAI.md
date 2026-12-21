@@ -2,7 +2,30 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 21/12/2026, bởi Claude)
+## Hiện tại (cập nhật 21/12/2026, bàn giao cho Antigravity)
+
+- **Mục tiêu**: LUMA SWIM (`swim/`) lên chất lượng AAA: cua kiểu Temple Run, môi trường, ngọc trai, **cá 3D nhìn từ sau lưng, vẫy đuôi hai bên như cần gạt nước, nhả bọt khí, bơi thẳng**.
+- **Vừa xong và đã kiểm** (commit trên `master`, CHƯA push từ sau `971013a`; `npm test` ĐẠT hết: Plaza 10, Reef 15, Blocks 16, Swim 25, Poker 151, Server 55+32):
+  - Cua 90° (`swim/core/swim.js`: `genTurns`, `turnTry`, `segAt`, `pathPos`; render trong `swim/game/swim.js`: world group xoay ngược theo hướng cua, tường + mũi tên). Dải san hô/rong hai bên đường, ribbon viền sáng, HUD + icon vẽ lại, ngọc trai mới + FX/SFX ăn (combo).
+  - Reef tab Bể cá bố cục lại; Sảnh 3D vào/ra game chậm mượt hơn (`sanh3d/sanh3d.js`, `easeIO`).
+  - Đã bỏ "tam giác vàng" dưới cá (là 4 đàn cá nền `ambSchools` đứng yên khi bật Giảm chuyển động) và `calm()` giờ chỉ theo hệ điều hành khi Sếp chưa tự chọn.
+- **ĐANG DỞ – Sếp báo LỖI (cần sửa ngay)**: cá 3D `makeFish3D(tex, tint)` trong `swim/game/swim.js` (commit `43a292b`, `lpz-v149`) dựng lúc chạy từ ảnh cá đang nuôi (`../fish/sprites/<id>-<sheet>.webp`): lấy alpha → lưới có độ dày theo khoảng cách tới mép, 2 lớp thân + 4 lớp đuôi yaw ±0.62 rad, shader uốn/vẫy đuôi (`fishU.uT/uAmp/uSpd`). Sếp nhận xét: **"cá lỗi, như bị sẻ giữa đầu; đuôi và vây thì nham nhở; bọt khí còn quá xấu"**. Ảnh zoom 390×844: nhìn từ sau thấy thân là một lát mỏng dọc, đuôi là các cánh tách rời/xuyên nhau. Nguyên nhân gần: ảnh cá là NHÌN NGANG nên nhìn từ sau chỉ thấy bề dày; phần đuôi/thân cắt tại `pxr` thành 2 vùng không liền mạch.
+  - Hướng sửa gợi ý (chọn 1): (a) dựng thân cá bằng hình học tròn thật (Blender hoặc ellipsoid trong three.js, có đầu/mắt/vây lưng) rồi chỉ dán màu/hoa văn từ ảnh bằng UV chiếu cạnh; đuôi = 1 tấm quạt cong nhiều đoạn, vẫy bằng shader; (b) dùng Tripo online (tốn credit: CHỈ khi Sếp nói, xem luật `khong-tu-dung-tripo`) hoặc nhiều ảnh góc; (c) quay lại sprite phẳng cũ (commit `e28fbbb`, đã có uốn bơi) nếu cá 3D không đạt. Bọt khí: `fishBub`/`spawnBub`/`bubbleStep` (Points 56 hạt, trắng đục to nhìn xấu) → đổi thành bọt nhỏ trong, viền sáng mảnh, nhiều kích cỡ, bay lên chậm, thưa hơn; làm xong phải TỰ nhìn zoom trước khi báo.
+  - Tắt thử: đừng đặt `g.invul=99` khi chụp (cá nhấp nháy ẩn); dùng `g.invul=0; g.hearts=9; g.obs.length=0; g.nextZ=1e9`.
+- **Chờ Sếp**: duyệt cá 3D (sau khi sửa); bản phác "đường bơi nhiều tầng" (Sếp muốn đường lên tầng 2, xuống tầng 1, đa dạng hơn; gửi bản phác TRƯỚC khi làm vì thay đổi lớn: cầu/dốc lên xuống, hang, ống, đoạn nước nông/sâu); hỏi Sếp có push web không (server không cần deploy).
+- **Việc tiếp theo**: 1) sửa cá 3D + bọt như trên, kiểm ở 360×640, 390×844, 412×915; 2) bản phác đường nhiều tầng; 3) `audit-ui.js` cho SWIM/Reef; 4) tăng `BAN` trong `sw.js` khi sửa mã (hiện `lpz-v149`) và `?v=` của `swim.js` trên `swim/index.html` (hiện 111).
+- **Lệnh**: chạy thử `python -m http.server 18743 --bind 127.0.0.1` trong thư mục dự án, mở `http://localhost:18743/swim/index.html?fps` (`window.__swim = {g,R,fishU,scene,camera,spr}`); test `python D:\DUY.LUMA\LUMALab\KHO-TRI-THUC\cong-cu\gon.py -- npm test`; trước khi nhìn bản mới xóa cache + gỡ service worker (`caches.keys()` + `getRegistrations()`) rồi tải lại.
+- **Đừng vấp**: lưu cá chọn `lpSwimFish` là JSON (`JSON.stringify('goldfish')`); không sửa `poker/game/skin.js`; không push/deploy khi Sếp chưa cho; UI không đóng khung (xem `kit/aaa.css`); Vàng Swim trần 35/ngày, mốc 500/1200/2500/4500 m → 1/2/3/4; mọi chi Vàng/Chip qua `LumaConfirm`; điện thoại dọc là chính. Xưởng Asset local (TripoSR) tạo mô hình quá dẹt từ 1 ảnh, đã thử và bỏ.
+- **Đọc thêm khi cần**: `CLAUDE.md`, `docs/LUMA-SWIM.md`, `docs/THIET-KE.md`; lịch sử các hạng mục cũ (Sảnh 3D, Vàng, nhiệm vụ, âm thanh, mở hộp…) nằm dưới mốc `<!-- LICH-SU -->`.
+
+## Quyết định còn hiệu lực
+
+- 21/12: điện thoại dọc là nền tảng chính; Vàng Blocks/Swim trần 35/ngày (cân đối 21/12); 1 Vàng = 3000 chip một chiều; Swim thay ô Đấu trường.
+- 21/12: Sảnh 3D là mặc định, chốt phòng `7.8m`, bỏ `#dock`, đủ 9 khu tương tác trực tiếp; mục Poker đổi thành **LUMA CARD**.
+
+<!-- LICH-SU -->
+
+### Hiện tại cũ (trước 21/12 bàn giao Antigravity)
 
 - Mục tiêu đang theo: đồng bộ thiết kế AAA (`DESIGN.md` trên Stitch, `projects/6785866997314650757`) toàn Plaza. Đã xong Sảnh 3D, SWIM, BLOCKS, REEF, CARD.
 - Vừa xong và đã kiểm:
@@ -31,12 +54,6 @@
 - Đừng vấp: điện thoại dọc là chính; không sửa `poker/game/skin.js`; ví chung `lpSharedWallet`; không deploy khi chưa hỏi; sau khi sửa CSS phải xóa cache SW trong trình duyệt thử (`caches.keys()` + `getRegistrations()`) mới thấy bản mới; Poker giữ tông tím riêng.
 - Đọc thêm khi cần: `docs/THIET-KE.md`, `CLAUDE.md`.
 
-## Quyết định còn hiệu lực
-
-- 21/12: điện thoại dọc là nền tảng chính; Vàng Blocks/Swim trần 35/ngày (cân đối 21/12); 1 Vàng = 3000 chip một chiều; Swim thay ô Đấu trường.
-- 21/12: Sảnh 3D là mặc định, chốt phòng `7.8m`, bỏ `#dock`, đủ 9 khu tương tác trực tiếp; mục Poker đổi thành **LUMA CARD**.
-
-<!-- LICH-SU -->
 
 ### (cũ) Hiện tại (cập nhật 21/12/2026, bởi Antigravity)
 
