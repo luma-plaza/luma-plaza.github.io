@@ -1,0 +1,162 @@
+/* ============================================================================
+   LUMA PLAZA — chuẩn "không đóng khung" kiểu AAA (Genshin / Wuthering Waves)
+   Nạp CUỐI CÙNG ở mọi trang (Plaza, Sảnh 3D, Reef, Blocks, Swim, Card/Poker).
+   Luật: không hộp, không viền, không nền mờ, không kính mờ (backdrop-filter).
+   Thông tin = biểu tượng + chữ nổi bằng quầng bóng (--aaa-sh).
+   Nút chính (hành động) = khối vàng phẳng, đặc, không viền/quầng/mờ.
+   Mục đang chọn = chữ vàng + huy hiệu hình thoi nhỏ.
+   ========================================================================== */
+:root{
+  --aaa-sh:0 1px 2px #000,0 2px 8px rgba(0,0,0,.92),0 0 18px rgba(0,0,0,.65);
+  --aaa-gold:linear-gradient(180deg,#ffe69a,#f2b843);
+}
+
+/* 1. Không kính mờ ở đâu cả */
+*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* 2. Mọi thứ "hộp": bỏ nền, viền, bóng khung. Chữ/biểu tượng nổi bằng quầng bóng */
+html body :is(
+  .ltop,.ltop .purse,.ltop .purse span,.ltop .ico,.ltop .me .lv,.lv,#lMyLv,
+  #btnChip,#btnGold,.pill,.go3dBtn,.phTag,.phGold,.tipbox,#ltabs,#plazaBar,
+  #backPlaza,.codeB,.onLast,#tbar .info,#tbar button:not(.gold),
+  a.bxBack,.bxGold,.bxGear,.bxGoldBox,.bxStats div,.bxBox,.btnGhost,.tierPill,#overlay,
+  .rnTop,.rnBack,.rnLogo,.rnGold,.rnGear,.rnHearts,.rnMeters,.rnPearls,.rnTier,.rnHint,
+  .rBack,.rGold,.rTop small,.tkBtn,.tkBtn.on,.tankBar,.fdChip,.fdBuy,.desk,.rTabs,#shopMode,#shopMode button,#watch,.btnSub,.miniBtn.ghost,.pct,
+  .decorCard,.fcard,.card,.sectionTitle,#options section,.rToast,#toast,.acct,.box,.dlg,
+  .opts .tabs,.tabs,.room.lock
+){
+  background:none!important;border:0!important;box-shadow:none!important;outline:0}
+html body :is(.ltop,.ltop .purse span,.pill,.go3dBtn,.phTag,.phGold,.tipbox,#ltabs,#backPlaza,.codeB,
+  a.bxBack,.bxGold,.bxGear,.rnBack,.rnGold,.rnGear,.rnHearts,.rnMeters,.rnPearls,.rnTier,.rnHint,
+  .rBack,.rGold,.tkBtn,.fdChip,.fdBuy,.rTabs,#shopMode button,.tierPill,.sectionTitle,.rToast,#toast){
+  text-shadow:var(--aaa-sh)!important}
+html body :is(.ltop svg,.go3dBtn svg,#backPlaza svg,.rTabs svg,#ltabs svg){filter:drop-shadow(0 1px 3px #000c)}
+
+/* 3. Nền gradient sau thanh trên/dưới: bỏ, thay bằng tối dần rất nhẹ ở mép (không phải hộp) */
+html body :is(.ltop,.rnTop,.rTop){background:linear-gradient(180deg,rgba(2,8,20,.55),transparent)!important}
+html body :is(#ltabs,.rTabs,#bottom){background:linear-gradient(0deg,rgba(2,8,20,.6),transparent)!important}
+
+/* 4. Thanh điều hướng dưới: biểu tượng + chữ nổi, mục đang chọn có huy hiệu thoi vàng */
+html body :is(#ltabs,.rTabs) button{background:none!important;border:0!important;box-shadow:none!important;color:#d9e6f5!important}
+html body :is(#ltabs,.rTabs) button.on,html body :is(#ltabs,.rTabs) button.mid.on{color:#ffe9a3!important;position:relative}
+html body :is(#ltabs,.rTabs) button.on::after{content:'';position:absolute;left:50%;bottom:2px;width:7px;height:7px;margin-left:-3.5px;
+  transform:rotate(45deg);background:var(--aaa-gold);box-shadow:0 0 8px #f2bb48}
+
+/* 5. Mục chọn (tab, chip): chữ vàng khi chọn, không nền */
+html body :is(.tkBtn.on,#shopMode .on,.tabs button.on,.opts .tabs button.on){color:#ffe9a3!important;background:none!important;
+  text-shadow:0 1px 2px #000,0 0 12px rgba(242,187,72,.85)!important}
+html body :is(.tkBtn,.tabs button,#shopMode button){color:#d4e2f0}
+
+/* 6. Tiền tệ: biểu tượng + số, không viên thuốc */
+
+/* 7. Nút chính: khối vàng phẳng đặc, không viền, không quầng sáng, không mờ */
+html body :is(button.gold,.btnGold,#goBtn,.go.phGo,.phGo,button.pri,.room .go,.buy:not(.ghost),.miniBtn:not(:disabled):not(.ghost)){
+  border:0!important;border-radius:14px!important;background:var(--aaa-gold)!important;color:#2a1604!important;
+  text-shadow:none!important;box-shadow:none!important;font-weight:800}
+html body :is(button.gold,.btnGold,#goBtn)::after{display:none!important}
+html body :is(button.gold,.btnGold,.phGo,.miniBtn):disabled{opacity:.45;filter:saturate(.5)}
+
+/* 8. Nút phụ: chữ + gạch chân vàng mảnh (không nền, không viền) */
+html body :is(.btnSub,.btnGhost,.miniBtn.ghost,.fdBuy,#btnExpand,.codeB,#backPlaza,.go3dBtn,a.bxBack,.rnBack,.rBack,#decoBtn){
+  color:#ffe9a3!important;font-weight:800;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;
+  text-decoration:underline;text-decoration-color:rgba(242,187,72,.55);text-underline-offset:5px;text-decoration-thickness:1px}
+
+/* 9. Lưới mốc thưởng: hai cột chữ + số, ngăn bằng vạch mảnh dưới chân */
+html body .tierPill{border-radius:0!important;padding:6px 2px!important;border-bottom:1px solid rgba(242,187,72,.28)!important}
+
+/* 10. Bảng/hộp thoại: không khung, tối nền bằng bóng đổ tràn thay vì thẻ */
+html body :is(#overlay,#options section,.box,.dlg,.desk,.acct){border-radius:0!important}
+
+/* 11. Khung bể cá: bỏ viền, giữ tranh */
+html body .tankWrap{border:0!important;box-shadow:none!important}
+html body .tankWrap.framed{box-shadow:none!important}
+
+/* 12. Ô nhập: gạch chân vàng thay hộp */
+html body :is(#fbMsg,#fbWho,input[type=text],input[type=search],textarea){background:none!important;border:0!important;
+  border-bottom:1px solid rgba(242,187,72,.55)!important;border-radius:0!important;box-shadow:none!important}
+
+/* 13. Thẻ game / banner / nhãn trong Plaza: tranh tràn mép, không viền, không bo khung */
+html body :is(.pHero,.zCard,.evBan,.evBan.art,.ev){border:0!important;border-radius:0!important;box-shadow:none!important}
+html body :is(.pHero .phChip,.zCard .zReward,.pHero .phGold,.pHero .phTag,.ev .evI){background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+html body :is(.pHero .phChip,.zCard .zReward,.pHero .phGold,.pHero .phTag){text-shadow:var(--aaa-sh)!important;color:#ffe9a3}
+html body .pHero .phTag{color:#9dffb0!important}
+html body :is(.zCard .zBtn){background:var(--aaa-gold)!important;border:0!important;box-shadow:none!important;color:#2a1604!important;border-radius:12px!important}
+html body :is(.pHero::after,.zCard::after,.zCard::before){display:none!important}
+
+/* 14. Nút giữa thanh dưới Plaza: không khối nổi, không nền xanh */
+html body #stage #ltabs button.mid,html body #stage #ltabs button.mid.on,html body #stage #ltabs button.on{
+  margin-top:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;border:0!important}
+html body #ltabs{border:0!important}
+
+/* 15. Số tiền: rõ, đậm, có quầng bóng */
+html body :is(.ltop .purse b,.bxGold b,.rnGold b,.rGold,.rnGold){font-size:16px!important;text-shadow:var(--aaa-sh)!important;opacity:1!important}
+html body .ltop .purse span{height:28px!important}
+
+/* 16. Banner điểm danh: bỏ ảnh khung, chỉ còn chữ nổi + mũi tên vàng */
+html body .evBan.art{background:none!important;filter:none!important;height:auto!important;min-height:44px;padding:6px 6px!important;margin:0!important;align-items:center!important;
+  border-bottom:1px solid rgba(242,187,72,.35)!important}
+html body .evBan.art :is(b,em){margin-bottom:0!important;text-shadow:var(--aaa-sh)!important}
+html body .evBan.art .ebGo{background:none!important;border:0!important;box-shadow:none!important;color:#ffe9a3!important}
+
+/* 17. Chữ vàng dạng gradient (số Vàng/Chip): bóng dùng filter, không text-shadow */
+html body :is(.ltop .purse b,.ltop .purse span){text-shadow:none!important}
+html body .ltop .purse b{filter:drop-shadow(0 1px 1px #000) drop-shadow(0 0 5px rgba(0,0,0,.9));opacity:1!important}
+
+/* 18. Bể cá: bỏ viền kính phản chiếu quanh tranh */
+html body .tankGlass{box-shadow:none!important}
+html body .rTop small{color:#ffe9a3!important;background:none!important}
+
+/* 19. Blocks: nút điều khiển = biểu tượng + chữ nổi, không khung; "Thả" là khối vàng phẳng */
+html body .bxPad button:not(.bxDrop){background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;color:#ffe9a3!important}
+html body .bxPad button:not(.bxDrop) :is(span,svg){text-shadow:var(--aaa-sh)!important;filter:drop-shadow(0 1px 3px #000)}
+html body .bxPad .bxDrop{background:var(--aaa-gold)!important;border:0!important;box-shadow:none!important;border-radius:14px!important}
+html body .bxPad button.on,html body .bxPad button:active{filter:brightness(1.3)}
+
+/* 20. Swim: menu không thẻ; nền tối dần tràn mép thay cho hộp, banner tranh mờ dần ở đáy */
+html body #overlay:not(#_):not(#_){background:radial-gradient(ellipse 85% 60% at 50% 52%,rgba(2,10,26,.78),rgba(2,10,26,.45) 62%,transparent 100%)!important}
+html body #overlay > div,html body #overlay .card,html body #overlay button:not(.btnGold):not(#goBtn){background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+html body #overlay > div{padding-inline:8px!important}
+html body #overlay button:not(.btnGold):not(#goBtn){color:#ffe9a3!important;text-decoration:underline;text-decoration-color:rgba(242,187,72,.55);text-underline-offset:5px;text-shadow:var(--aaa-sh)!important}
+html body #overlay :is(.hero,.rnHero,img){-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent);mask-image:linear-gradient(180deg,#000 55%,transparent)}
+html body #overlay :is(p,h2,.big,small,span,b){text-shadow:var(--aaa-sh)}
+html body #overlay:not(#_):not(#_){background:linear-gradient(180deg,rgba(2,10,26,.35) 0%,rgba(2,10,26,.82) 28%,rgba(2,10,26,.88) 72%,rgba(2,10,26,.5) 100%)!important}
+
+/* 21. Card/Poker: nút của Poker dùng #stage nên cần ưu tiên cao hơn; thẻ phòng = tranh, không viền */
+html body #stage :is(#backPlaza,.codeB,.onLast,#tbar button:not(.gold),#plazaBar){background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;
+  color:#ffe9a3!important;text-shadow:var(--aaa-sh)!important;text-decoration:underline;text-decoration-color:rgba(242,187,72,.55);text-underline-offset:5px;overflow:visible}
+html body #stage #backPlaza::after,html body #stage .codeB::after,html body #stage .onLast::after{display:none!important}
+html body #stage #backPlaza span{background:none!important;-webkit-text-fill-color:#ffe9a3!important;color:#ffe9a3!important;filter:none!important}
+html body #stage #backPlaza span::before{display:none}
+html body #stage #plazaBar{border:0!important;background:none!important}
+html body #stage .room:not(.lock){border:0!important;box-shadow:none!important;border-radius:0!important}
+html body #stage .room .go{background:var(--aaa-gold)!important;border:0!important;box-shadow:none!important;color:#2a1604!important;border-radius:12px!important}
+html body #stage #ltabs{background:linear-gradient(0deg,rgba(2,8,20,.65),transparent)!important;border:0!important;box-shadow:none!important}
+
+/* 22. Bảng nổi của Plaza (.ovl > .panel): không thẻ, không khung; nền tối phủ toàn màn thay cho hộp */
+html body #stage .ovl:not(#_){background:linear-gradient(180deg,rgba(2,8,20,.9),rgba(2,8,20,.94))!important}
+html body #stage .ovl .panel:not(#_):not(#__),
+html body #stage .ovl .capBox:not(#_):not(#__),
+html body #stage .ovl :is(.evCard,.evSlot,.evSlot.jp,.evChest,.evTag,.orow,.acct,.px,.capBox):not(#_):not(#__){
+  background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;outline:0!important}
+html body #stage .ovl .panel:not(#_){padding-inline:16px!important}
+html body #stage .ovl :is(.evCard){border-bottom:1px solid rgba(242,187,72,.3)!important;padding-block:12px!important}
+html body #stage .ovl :is(.evSlot,.evChest){border-bottom:1px solid rgba(242,187,72,.22)!important;text-shadow:var(--aaa-sh)}
+html body #stage .ovl .evSlot.jp:not(#_){color:#ffe9a3!important;text-shadow:0 0 14px rgba(242,187,72,.9),var(--aaa-sh)!important}
+html body #stage .ovl .evTag{color:#9dffb0!important;text-shadow:var(--aaa-sh)!important}
+html body #stage .ovl .px:not(#_){color:#ffe9a3!important;text-shadow:var(--aaa-sh)!important;font-size:22px}
+html body #stage .ovl :is(h2,h3,b,p,small,span,label){text-shadow:var(--aaa-sh)}
+html body #stage .ovl :is(img,.hero,.pHero,.banner){-webkit-mask-image:linear-gradient(180deg,#000 60%,transparent);mask-image:linear-gradient(180deg,#000 60%,transparent)}
+html body #stage .ovl .sw:not(#_){background:rgba(255,255,255,.18)!important;box-shadow:none!important}
+html body #stage .ovl .sw:checked:not(#_){background:var(--aaa-gold)!important}
+html body #stage .ovl .panel:not(#_)::before,html body #stage .ovl .panel:not(#_)::after{display:none!important}
+html body #stage .ovl .gpHero:not(#_){box-shadow:none!important;border:0!important;border-radius:0!important;
+  -webkit-mask-image:linear-gradient(180deg,#000 55%,transparent);mask-image:linear-gradient(180deg,#000 55%,transparent)}
+html body #stage .ovl:not(#_){background:linear-gradient(180deg,rgba(2,8,20,.95),rgba(2,8,20,.97))!important}
+
+/* 23. Cài đặt / Bạn bè / Kho Vàng: ô, thẻ, nút phụ → chữ nổi + gạch chân vàng, không khung */
+html body #stage .ovl :is(.frMe,.balBox,#frCopy,#btnOpenFb,#btnOpenCred,.gx,.frRow,.fr,.reqRow,.frCode,.onIn,#frIn):not(#_):not(#__){
+  background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+html body #stage .ovl :is(#frCopy,#btnOpenFb,#btnOpenCred,.gx):not(#_):not(#__){color:#ffe9a3!important;font-weight:800;text-shadow:var(--aaa-sh)!important;
+  text-decoration:underline;text-decoration-color:rgba(242,187,72,.55);text-underline-offset:5px}
+html body #stage .ovl :is(.balBox,.frMe):not(#_):not(#__){border-bottom:1px solid rgba(242,187,72,.28)!important;padding-block:10px}
+html body #stage .ovl :is(#frIn,.onIn):not(#_):not(#__){border-bottom:1px solid rgba(242,187,72,.55)!important}
