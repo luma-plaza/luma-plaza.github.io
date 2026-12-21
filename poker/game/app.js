@@ -23,7 +23,7 @@
   const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
   const betPos = i => i === HERO ? [128, 700] : [G.pos[i][0] + (G.pos[i][0] > 225 ? -66 : 66), G.pos[i][1]];
   const holePos = i => i === HERO ? [225, 776] : [G.pos[i][0], G.pos[i][1] + 6];
-  const boardX = k => 225 - (5 * 62 + 4 * 5) / 2 + k * 67, BOARD_Y = 468;
+  const boardX = k => 225 - (5 * 48 + 4 * 4) / 2 + k * 52, BOARD_Y = 460;
 
   // ---------- ảnh (chờ ảnh Codex; thiếu thì dùng hình CSS) ----------
   const ART = {};
