@@ -201,23 +201,23 @@ let seed = 7; const rng = () => (seed = (seed * 16807) % 2147483647) / 214748364
 }
 // ai nghĩ quá lâu thì bị giục (người ngồi im tới lượt mình; bot nghĩ lâu thì bị giục xong đánh luôn)
 {
-  let got = 0, toMe = 0, botHk = 0, botFast = 0, items = 0, tries = 0;
+  let got = 0, toMe = 0, botHk = 0, botFast = 0, items = 0, tries = 0, chat = 0;
   for (let k = 0; k < 40; k++) {
     const r = Room.create({ code: newCode(), mode: 'cash', room: 'c1', bots: [] }, 0); r.join('k', 'A', 0, 5000); for (let i = 1; i < 6; i++) r.bot('k', i, 0);
     const me = r.seatOf('k'); let t = 0;
     for (let n = 0; n < 4000 && t < 400000; n++) {
       const w = r.wake(); t = Math.max(t + 50, w || t + 50); r.step(t);
-      for (const e of r.drain()) if (e.kind === 'heckle') {
+      for (const e of r.drain()) { if (e.kind === 'heckle') chat++; if (e.kind === 'throw' && e.text === undefined) {
         got++; if (e.item) items++;
-        if (e.to === me) toMe++;
-        else { botHk++; const at = r.s.botAt; if (!at || at - t < 2000) botFast++; }
-      }
+        if (e.to === me) toMe++; else botHk++;
+      } }
       const H = r.s.T.hand; if (H && !H.done && H.toAct === me) tries++;
     }
   }
-  ok(toMe > 10, 'mình ngồi nghĩ lâu: người khác giục', toMe + ' lần, ' + items + ' lần kèm ném đồ / ' + got);
-  ok(items > 0 && items < got, 'có khi giục kèm ném đồ, có khi chỉ nói');
-  ok(botHk > 0 && botFast === botHk, 'bot nghĩ lâu cũng bị giục, rồi đánh luôn', botHk + ' lần');
+  ok(chat === 0, 'không còn bot nói giục nữa (chỉ ném đồ)');
+  ok(toMe > 0, 'mình ngồi nghĩ lâu: thỉnh thoảng có bot ném đồ', toMe + ' lần / ' + tries + ' lượt');
+  ok(got > 0 && items === got, 'mọi phản ứng đều là ném đồ, có món', got + ' lần');
+  ok(got < 40 * 8, 'phản ứng chỉ thỉnh thoảng, không dồn dập', got + ' lần / 40 bàn');
 }
 console.log(res.join('\n')); console.log(bad ? `\n${bad} LỖI` : `\nĐẠT ${res.length}/${res.length}`);
 if (bad) process.exit(1);

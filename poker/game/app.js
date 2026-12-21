@@ -547,7 +547,8 @@
     const bots = G.T.seats.map((x, j) => j).filter(j => j !== target && j !== HERO && G.T.seats[j] && G.people[j] && !G.T.seats[j].out);
     const by = bots.filter(() => Math.random() < .35).slice(0, 2);
     if (!by.length && bots.length && Math.random() < .6) by.push(bots[Math.floor(Math.random() * bots.length)]);
-    by.forEach((j, k) => setTimeout(() => G.heckle && G.heckle(j, target, BOT.heckleText(), Math.random() < .35 ? ['tomato', 'egg', 'beer'][Math.floor(Math.random() * 3)] : null), k * 700));
+    // người nghĩ lâu vẫn bị giục ngầm (bot nhanh tay hơn) nhưng chỉ thỉnh thoảng mới có người phản ứng, và khi có thì là ném đồ, không nói (Sếp 22/12)
+    if (by.length && Math.random() < .25) { const j = by[0], item = ['tomato', 'egg', 'beer'][Math.floor(Math.random() * 3)]; setTimeout(() => G.heckle && G.heckle(j, target, '', item), 300 + Math.random() * 500); }
     return by.length > 0;
   }
 

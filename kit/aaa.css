@@ -434,3 +434,6 @@ html body button#btnMe#btnMe.me{border-radius:50%!important;background-size:cove
 html body #table #tSide:has(.dot) #tMore::after{content:''!important;position:absolute!important;top:0!important;right:0!important;width:13px!important;height:13px!important;border-radius:50%!important;
   background:#ff4d4f!important;box-shadow:0 0 0 2px #0b1426,0 0 8px rgba(255,77,79,.9)!important}
 html body #table #tFan button.dot::before{width:11px!important;height:11px!important;box-shadow:0 0 0 2px #0b1426!important;left:auto!important;right:10px!important;top:8px!important}
+/* Ô Vàng/Chip ở đầu Plaza và Sảnh 3D chỉ cao 25px: nới vùng chạm lên ~44px mà không đổi hình */
+html body #btnChip.cur,html body #btnGold.cur{position:relative}
+html body #btnChip.cur::after,html body #btnGold.cur::after{content:'';position:absolute;left:-4px;right:-4px;top:50%;height:44px;transform:translateY(-50%)}

@@ -643,14 +643,13 @@ const TOUR_3D = [
   {sel: '.tag[data-st="blocks"]', title: 'Các game kiếm Vàng', text: 'Máy xếp hình, hồ cá, vòng bơi… đều thưởng Vàng khi chơi. Thoát game là quay lại đúng phòng này.'},
   {sel: '.tag[data-st="poker"]', title: 'Bàn bài LUMA CARD', text: 'Chơi Poker bằng Chip, có bàn cho người mới và bạn bè.'},
   {sel: '.tag[data-st="vault"]', title: 'Kho Vàng', text: 'Xem ví Vàng, Chip và đổi Vàng sang Chip. Mọi lần trả Vàng/Chip đều có hỏi xác nhận trước.'},
-  {sel: '#btnGuide', title: 'Còn gì cần xem lại?', text: 'Nút này mở “Hành trình tân thủ”: các việc nhỏ có thưởng tổng 10 Vàng (nhiệm vụ hằng ngày nằm ở vật thể NHIỆM VỤ). Muốn ẩn hướng dẫn thì tắt ở Cài đặt, bật lại cũng ở đó.', cta: 'Xem hành trình'}
 ];
 function startTour3d(auto) {
   if (!GD || mode !== 'idle') return;
   GD.tour(TOUR_3D, 'lobby3d', {laterText: 'Để sau', onEnd: ok => { paintGuideGem(); if (ok) openPanel('guide'); }});
 }
 if (GD) {
-  $('btnGuide').onclick = () => openPanel('guide');
+  if ($('btnGuide')) $('btnGuide').onclick = () => openPanel('guide');
   document.addEventListener('lpguide', paintGuideGem);
   paintGuideGem();
   if (GD.enabled() && !GD.tourSeen('lobby3d')) {

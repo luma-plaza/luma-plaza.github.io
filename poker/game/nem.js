@@ -72,7 +72,9 @@
     $('thrX').onclick = e => { e.stopPropagation(); closeCard(); };
     if ($('thrOut')) $('thrOut').onclick = e => { e.stopPropagation(); const t = target; closeCard(); S('tap'); if (G.botOut) G.botOut(t); };
     card.querySelectorAll('.thrGrid button').forEach(b => b.onclick = e => {
-      e.stopPropagation(); const id = b.dataset.id, to = target, err = ECO.throwItem(W(), id, tableBB());
+      e.stopPropagation(); const id = b.dataset.id, to = target;
+      if (G.mode === 'online' && G.spectate) { LP.toast('Ngồi vào bàn rồi mới ném đồ được.'); return; } // người xem: máy chủ từ chối nên không trừ chip
+      const err = ECO.throwItem(W(), id, tableBB());
       if (err) { LP.toast(err + ' trong ví để ném.'); return; }
       A.saveW(); closeCard(); S('tap'); fling(HERO, to, id);
       if (G.sendThrow) G.sendThrow(to, id); // online: báo máy chủ để cả bàn thấy

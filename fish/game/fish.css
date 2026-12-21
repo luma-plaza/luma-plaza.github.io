@@ -578,3 +578,6 @@ body.calm .rvl .rvRays,body.calm .rvl.shaking .rvEgg{animation:none}
 #fishDetail .fdThumb.v-crystal{filter:hue-rotate(155deg) saturate(1.45) brightness(1.22) drop-shadow(0 0 8px rgba(105,245,255,.95))}
 #fishDetail .fdThumb.v-gold{filter:sepia(.32) saturate(1.5) brightness(1.14) drop-shadow(0 0 8px #ffd24a)}
 #fishDetail .fdThumb.v-rainbow{animation:rainbowFish 3.8s linear infinite}
+/* Vùng chạm tối thiểu ~44px cho nút thấp (giữ nguyên hình dáng, chỉ nới vùng bấm bằng phần tử ẩn) */
+.reef[data-view=tank]:not(.editing) .fdBuy,#panelCount .miniBtn{position:relative}
+.reef[data-view=tank]:not(.editing) .fdBuy::after,#panelCount .miniBtn::after{content:'';position:absolute;left:0;right:0;top:50%;height:46px;transform:translateY(-50%)}

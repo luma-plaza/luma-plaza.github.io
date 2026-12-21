@@ -332,7 +332,8 @@ export class Room {
     const s = this.s, bots = s.T.seats.map((x, j) => j).filter(j => j !== i && s.T.seats[j] && s.T.seats[j].bot && !s.T.seats[j].out);
     const by = bots.filter(() => Math.random() < .35).slice(0, 2);
     if (!by.length && bots.length && Math.random() < .6) by.push(bots[Math.floor(Math.random() * bots.length)]);
-    by.forEach(j => this.emit({ t: 'room', kind: 'heckle', seat: j, to: i, text: BOT.heckleText(), item: Math.random() < .35 ? ['tomato', 'egg', 'beer'][Math.floor(Math.random() * 3)] : null }));
+    // giục ngầm như cũ (bot nghĩ lâu thì đánh nhanh), nhưng chỉ thỉnh thoảng (25%) mới có một bot phản ứng, và là ném đồ chứ không nói (Sếp 22/12)
+    if (by.length && Math.random() < .25) this.emit({ t: 'room', kind: 'throw', seat: by[0], to: i, item: ['tomato', 'egg', 'beer'][Math.floor(Math.random() * 3)] });
     if (by.length && s.T.seats[i].bot && s.botAt) { BOT.mindHeckled(s.minds[i]); s.botAt = Math.min(s.botAt, now + 500 + Math.random() * 1200); }
   }
   wake() { const s = this.s, H = s.T.hand; if (!H || H.done) return s.nextAt; const w = [s.botAt, s.deadline, s.hkAt].filter(x => x > 0); return w.length ? Math.min(...w) : 0; }
