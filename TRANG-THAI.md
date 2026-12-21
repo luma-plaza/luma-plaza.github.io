@@ -4,21 +4,21 @@
 
 ## Hiện tại (cập nhật 21/12/2026, bởi Antigravity)
 
-- Mục tiêu đang theo: hoàn thiện sảnh 3D (`sanh3d/`) làm trung tâm có đủ bảng Plaza nhúng trực tiếp + sảnh 2D chuẩn có nút chuyển 2D↔3D hai chiều và thẻ hero đồng bộ cho 4 game (Poker, Reef, Blocks, Swim).
-- Vừa xong trong phiên này:
-  - **Sảnh 3D nhúng bảng Plaza**: sửa lỗi iframe `#panel` không trong suốt (`html.embed #stage` nền trong suốt, `--veil` mờ nhẹ thấy cảnh 3D phía sau); thêm nền tối bo góc cho `#fps` dễ đọc trên nền cửa sổ sáng; sửa `tagDot.daily` để hiện chấm `!` trên nhãn nổi `ĐIỂM DANH`. Đã kiểm tra mở/đóng Kho Vàng, Điểm danh, Bạn bè, Cài đặt, Hồ sơ trên `390×844`, 0 lỗi console, 0 lỗi 404.
-  - **Sảnh 2D (`index.html`, `plaza/plaza.css`, `plaza/plaza.js`)**: thêm nút **✦ Sảnh 3D** nổi bật ở đầu khu `SẢNH PLAZA`; nâng **LUMA BLOCKS** và **LUMA SWIM** lên thẻ hero `.pHero` đồng bộ với Poker & Reef; ẩn `#zones` khi không còn game phụ.
-  - **Hiệu ứng & trải nghiệm 3D (`sanh3d/index.html`, `sanh3d/sanh3d.js`)**: thêm camera thở nhẹ + nghiêng theo ngón tay/chuột + mở đầu điện ảnh; bụi vàng lơ lửng (`THREE.Points`, 1 lệnh vẽ, tự tắt khi máy yếu `scale <= 0.8` hoặc giảm chuyển động); màn tải `#loader` tự ẩn khi `room.glb` nạp xong.
-  - **Cache**: tăng `BAN` trong `sw.js` lên `lpz-v67`.
+- Mục tiêu đang theo: nâng cấp hình ảnh và bố cục Sảnh 3D (`sanh3d/`) đồng bộ Sảnh 2D Sapphire-vàng, sửa vị trí bảng Điểm danh và thêm texture procedural nướng từ Blender.
+- Vừa xong trong phiên này (tiếp nối `ab68445`):
+  - **Thanh trên Sảnh 3D (`sanh3d/index.html`, `sanh3d/sanh3d.js`, `plaza/plaza.js`)**: thiết kế giống hệt `.ltop` Sảnh 2D (nền Sapphire đậm viền vàng champagne, avatar có vòng vàng + huy hiệu cấp, tên + thanh XP + `Cấp Plaza`, 2 viên nang Chip/Vàng xếp dọc bên phải).
+  - **Thanh dưới 5 nút**: bỏ nút Cài đặt ở trên, dời xuống `#dock` cùng `Kho Vàng`, `Điểm danh`, `Bạn bè`, `Sự kiện` (đã đo vừa khít ở `360×640` và `390×844`, không tràn).
+  - **Bố cục & texture 3D (`tools/blender/build_room.py`, `sanh3d/room/*`)**: dời bảng **ĐIỂM DANH** treo lên tường phải giữa `blocks` và `vault` (bỏ 2 chân, hết bị Blocks che); thêm texture procedural Blender (tường sapphire sọc damask, sàn đá cẩm thạch vân chéo, ốp gỗ óc chó, thảm nhung đỏ rượu viền vàng, sofa nhung); nướng lại `--quick` (5288 mặt, `bake_shell.webp` 400 KB, `bake_props.webp` 308 KB).
+  - **Sửa nhãn nổi `#tags`**: kẹp biên ngang trong `placeTags()` để `ĐIỂM DANH!` và `KHO VÀNG` không bị cắt mép phải ở `360×640` và `390×844`.
+  - **Cache**: tăng `BAN` trong `sw.js` lên `lpz-v68`.
 - Kiểm tra đã chạy:
   - `node --check plaza/plaza.js` & `node --check sanh3d/sanh3d.js`: đạt.
   - `npm test` (qua `gon.py`): ĐẠT 100% — Plaza 8, Reef 14, Blocks 16, Swim 20, Poker 151, server 55+32+32, 0 lỗi.
-  - Kiểm UI 3 cỡ `360×640`, `390×844`, `412×915`: Sảnh 3D trạng thái chờ 0 lỗi cơ bản; khi mở bảng còn cảnh báo cũ `.px` (34×34 < 44px); Sảnh 2D nút `✦ Sảnh 3D` và 4 thẻ hero cân đối (còn cảnh báo cũ từ trước: `#btnChip/#btnGold` 104×25 và tab giữa `#ltabs` nhô cao).
+  - Kiểm trình duyệt `390×844` và `360×640`: 0 lỗi console, 0 lỗi 404, 7 nhãn `#tags` hiển thị trọn vẹn, `#dock` 5 nút vừa khít, mở/đóng Cài đặt bình thường.
 - Chưa làm / Chờ Sếp:
-  - Nướng đẹp lại phòng 3D (hiện đang bản `--quick`): `blender -b --factory-startup -P tools/blender/build_room.py` rồi `python tools/room_textures.py`.
-  - Ảnh hero thật cho **LUMA SWIM** (`img/zone-swim.webp` đang là hình PIL vẽ tạm) và **LUMA BLOCKS** (nếu Sếp muốn nâng cấp).
-  - Animation chi tiết từng khu (bài chia, khối rơi, núm két xoay) nếu Sếp muốn thêm sau; thử máy thật & nghe thử nhạc Swim; push/deploy khi Sếp duyệt.
-- Đừng vấp: điện thoại dọc là chính (nút ≥44px, vuốt >10px không phải bấm); không push/deploy khi chưa hỏi Sếp; không sửa `poker/game/skin.js`; ví chung `lpSharedWallet`.
+  - Nướng bản đẹp không `--quick` nếu Sếp duyệt bố cục/màu sắc này: `blender -b --factory-startup -P tools/blender/build_room.py` rồi `python tools/room_textures.py`.
+  - Ảnh hero thật cho **LUMA SWIM** và **LUMA BLOCKS**; thử máy thật; duyệt push/deploy.
+- Đừng vấp: điện thoại dọc là chính; không push/deploy khi chưa hỏi Sếp; không sửa `poker/game/skin.js`; ví chung `lpSharedWallet`.
 
 ## Quyết định còn hiệu lực
 
@@ -26,6 +26,10 @@
 - 21/12: Sếp muốn 3D làm được mọi việc không cần sang 2D, và có nút chuyển 2D↔3D hai chiều.
 
 <!-- LICH-SU -->
+
+### Trước đó (21/12/2026, Antigravity — `ab68445`)
+
+- Sửa iframe nhúng trong suốt, thêm thẻ hero Blocks/Swim và nút `✦ Sảnh 3D` ở sảnh 2D, thêm camera thở nhẹ/nghiêng, bụi vàng, màn tải `#loader`, `lpz-v67`.
 
 ### Trước đó (21/12/2026, Claude — bàn giao 3252b3a)
 

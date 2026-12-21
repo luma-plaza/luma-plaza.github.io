@@ -561,6 +561,7 @@
     if (EMBED) {
       const td = today(), ci = st.checkin || {}, info = C.parseDay(td);
       toParent({ hud: { gold: st.gold, chips: st.chips, lv: prog.lv, avatar: avatarUrl(heroArt()).replace(/^img\//, '../img/'), name: heroName(),
+        xpPct: $('lXp') ? $('lXp').style.width : '0%', sub: $('acctBadge') ? $('acctBadge').textContent : 'Cấp Plaza 1 · Khách',
         dailyReady: !(ci.month === info.ym && (ci.days || []).indexOf(info.d) >= 0), friendsN: Number(($('frN') && !$('frN').hidden && $('frN').textContent) || 0) } });
     }
   }

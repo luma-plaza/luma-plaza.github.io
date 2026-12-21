@@ -20,7 +20,7 @@ const STATIONS = [
   {id: 'blocks', name: 'LUMA BLOCKS',       tag: 'Xếp hình kiếm Vàng',       live: true,  url: '../blocks/index.html', fx: 'screen',fade: '#6b2fc0', x: 2.0,  z: -5.4, to: [-.6, 9]},
   {id: 'runner', name: 'LUMA SWIM', tag: 'Bơi vô tận dưới nước · né lưới', live: true, url: '../swim/index.html',            fx: 'dive',  fade: '#0b5f8a', x: 0,    z: -8.3, to: [0, 9]},
   {id: 'vault',  name: 'KHO VÀNG',          tag: 'Ví Vàng và Chip',          live: false, panel: 'vault',    fx: 'near',  fade: '#f2bb48', x: 2.0, z: 2.3, to: [-1.2, 9], note: 'Mở Kho Vàng (trong Plaza)'},
-  {id: 'daily',  name: 'ĐIỂM DANH',         tag: '7 ngày nhận quà',          live: false, panel: 'checkin',  fx: 'near',  fade: '#f2bb48', x: 2.15, z: -8.9, to: [0, 9], note: 'Mở Điểm danh (trong Plaza)'},
+  {id: 'daily',  name: 'ĐIỂM DANH',         tag: '7 ngày nhận quà',          live: false, panel: 'checkin',  fx: 'near',  fade: '#f2bb48', x: 2.95, z: -1.4, to: [-3.0, 2.0], note: 'Mở Điểm danh (trong Plaza)'},
   {id: 'friends',name: 'BẠN BÈ',            tag: 'Mời bạn, kết bạn',         live: false, panel: 'friends', fx: 'near',  fade: '#c05a7a', x: -1.9, z: 2.3,  to: [1.2, 9], note: 'Mở Bạn bè (trong Plaza)'}
 ];
 const N = STATIONS.length;
@@ -158,9 +158,8 @@ let portalTex;
   const g = new THREE.Group(), s = STATIONS[5];
   const tex = canvasTex(256, 192, (c, w, h) => { c.fillStyle = '#1b0d16'; c.fillRect(0, 0, w, h); c.fillStyle = '#f2bb48'; c.font = '800 22px sans-serif'; c.textAlign = 'center'; c.fillText('ĐIỂM DANH', w / 2, 32);
     for (let i = 0; i < 7; i++) { c.fillStyle = i < 4 ? '#f2bb48' : '#4a2a38'; c.beginPath(); c.arc(30 + i * 33, 100, 13, 0, 7); c.fill(); } });
-  g.add(gem(new THREE.BoxGeometry(2.1, 1.6, .1), gold, 0, 1.9, 0));
-  g.add(gem(new THREE.PlaneGeometry(1.95, 1.46), new THREE.MeshBasicMaterial({map: tex}), 0, 1.9, .08));
-  g.add(gem(new THREE.BoxGeometry(.1, 1.1, .1), gold, -.7, .55, 0)); g.add(gem(new THREE.BoxGeometry(.1, 1.1, .1), gold, .7, .55, 0));
+  g.add(gem(new THREE.BoxGeometry(2.0, 1.45, .1), gold, 0, 2.6, 0));
+  g.add(gem(new THREE.PlaneGeometry(1.86, 1.32), new THREE.MeshBasicMaterial({map: tex}), 0, 2.6, .08));
   place(g, s);
 })();
 (function friends() {
@@ -402,6 +401,9 @@ addEventListener('message', e => {
     const h = m.hud, k = JSON.stringify(h); if (k === hudKey) return;
     const old = hudKey ? JSON.parse(hudKey) : null; hudKey = k;
     $('vGold').textContent = fmt(h.gold); $('vChips').textContent = fmt(h.chips); $('meLv').textContent = h.lv;
+    if ($('meName')) $('meName').textContent = h.name || 'Bạn';
+    if ($('meXp')) $('meXp').style.width = h.xpPct || '0%';
+    if ($('meSub')) $('meSub').textContent = h.sub || ('Cấp Plaza ' + h.lv);
     $('btnMe').style.backgroundImage = 'url(' + h.avatar + ')';
     if (old && old.gold !== h.gold) { const b = $('btnGold'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
     $('dotDaily').hidden = !h.dailyReady; $('dotFr').hidden = !h.friendsN; $('dotFr').textContent = h.friendsN || '';
@@ -409,7 +411,7 @@ addEventListener('message', e => {
   }
 });
 panel.src = '../index.html?embed=1&lobby=2d';
-$('btnMe').onclick = () => openPanel('profile'); $('btnChip').onclick = () => openPanel('vault'); $('btnGold').onclick = () => openPanel('vault'); $('btnSet').onclick = () => openPanel('settings');
+$('btnMe').onclick = () => openPanel('profile'); if ($('btnWho')) $('btnWho').onclick = () => openPanel('profile'); $('btnChip').onclick = () => openPanel('vault'); $('btnGold').onclick = () => openPanel('vault');
 document.querySelectorAll('#dock [data-p]').forEach(b => { b.onclick = () => openPanel(b.dataset.p); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && mode === 'panel') panel.contentWindow.postMessage({lp: 1, close: 1}, location.origin); });
 
@@ -418,13 +420,14 @@ const TAGS = {poker: ['POKER', 2.0], reef: ['REEF', 3.6], blocks: ['BLOCKS', 3.3
 const tagDot = {}, tagEls = {};
 const tagsBox = $('tags');
 for (const s of STATIONS) { const el = document.createElement('div'); el.className = 'tag'; tagsBox.appendChild(el); tagEls[s.id] = el; }
-function refreshTags() { for (const s of STATIONS) { const el = tagEls[s.id]; el.innerHTML = TAGS[s.id][0] + (tagDot[s.id] ? '<i class="dot">!</i>' : ''); } }
-refreshTags();
+function refreshTags() { for (const s of STATIONS) { const el = tagEls[s.id]; el.innerHTML = TAGS[s.id][0] + (tagDot[s.id] ? '<i class="dot">!</i>' : ''); } tagSig = ''; }
 let tagSig = '';
+refreshTags();
 function placeTags() {
   const r = cv.getBoundingClientRect(); const sig = camPos.x + ',' + camPos.y + ',' + camPos.z + ',' + camera.fov + ',' + r.width + ',' + hl; if (sig === tagSig) return; tagSig = sig;
   for (const s of STATIONS) { tmp.set(s.x, TAGS[s.id][1], s.z).project(camera); const el = tagEls[s.id];
-    el.style.transform = 'translate(' + ((tmp.x + 1) / 2 * r.width).toFixed(1) + 'px,' + ((1 - tmp.y) / 2 * r.height).toFixed(1) + 'px) translate(-50%,-100%)'; el.classList.toggle('on', s.id === hl); }
+    const hw = el.offsetWidth / 2 + 8, px = Math.max(hw, Math.min(r.width - hw, (tmp.x + 1) / 2 * r.width));
+    el.style.transform = 'translate(' + px.toFixed(1) + 'px,' + ((1 - tmp.y) / 2 * r.height).toFixed(1) + 'px) translate(-50%,-100%)'; el.classList.toggle('on', s.id === hl); }
 }
 $('back').addEventListener('click', () => { try { localStorage.setItem('lpLobby', '2d'); } catch (_) {} });   // chọn Chế độ nhẹ thì nhớ lần sau
 setHL(null);

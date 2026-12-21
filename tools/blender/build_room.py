@@ -10,7 +10,7 @@ sc = bpy.context.scene
 RW, ZB, ZF, CH = 6.2, -9.1, 9.0, 9.0      # phòng cao và dài hơn bản đầu (4.0 / 4.8) để lấp đầy màn dọc, không còn dải đen trên dưới
 ST = {  # id: (x, z, tx, tz)  (z kiểu three; to = điểm quay mặt về)
  'poker': (0, -1.7, 0, 9), 'reef': (-2.0, -5.4, .6, 9), 'blocks': (2.0, -5.4, -.6, 9), 'runner': (0, -8.3, 0, 9),
- 'vault': (2.0, 2.3, -1.2, 9), 'daily': (2.15, -8.9, 0, 9), 'friends': (-1.9, 2.3, 1.2, 9)}
+ 'vault': (2.0, 2.3, -1.2, 9), 'daily': (2.95, -1.4, -3.0, 2.0), 'friends': (-1.9, 2.3, 1.2, 9)}
 mats = {}
 def mat(c, rough=.6, metal=0.0, emit=0.0):
     k = (c, rough, metal, emit)
@@ -22,6 +22,29 @@ def mat(c, rough=.6, metal=0.0, emit=0.0):
     if emit:
         b.inputs['Emission Color'].default_value = b.inputs['Base Color'].default_value; b.inputs['Emission Strength'].default_value = emit
     mats[k] = m; return m
+def rgba(c): return ((c >> 16 & 255) / 255, (c >> 8 & 255) / 255, (c & 255) / 255, 1)
+def tex_mat(name, c1, c2, kind='noise', scale=12.0, rough=.65, metal=0.0, bump=.12, wave_dir='X'):
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    nt = m.node_tree; bsdf = nt.nodes['Principled BSDF']
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    if kind == 'wave':
+        tn = nt.nodes.new('ShaderNodeTexWave'); tn.wave_type = 'BANDS'; tn.bands_direction = wave_dir
+        tn.inputs['Scale'].default_value = scale; tn.inputs['Distortion'].default_value = 3.2; tn.inputs['Detail'].default_value = 3.0
+        fac = tn.outputs['Fac']
+    else:
+        tn = nt.nodes.new('ShaderNodeTexNoise'); tn.inputs['Scale'].default_value = scale; tn.inputs['Detail'].default_value = 6.0; tn.inputs['Roughness'].default_value = .55
+        fac = tn.outputs['Fac']
+    nt.links.new(tc.outputs['Object'], tn.inputs['Vector'])
+    cr = nt.nodes.new('ShaderNodeValToRGB')
+    cr.color_ramp.elements[0].position = .25; cr.color_ramp.elements[0].color = rgba(c1)
+    cr.color_ramp.elements[1].position = .78; cr.color_ramp.elements[1].color = rgba(c2)
+    nt.links.new(fac, cr.inputs['Fac'])
+    nt.links.new(cr.outputs['Color'], bsdf.inputs['Base Color'])
+    bsdf.inputs['Roughness'].default_value = rough; bsdf.inputs['Metallic'].default_value = metal
+    if bump > 0:
+        bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = bump; bp.inputs['Distance'].default_value = .02
+        nt.links.new(fac, bp.inputs['Height']); nt.links.new(bp.outputs['Normal'], bsdf.inputs['Normal'])
+    return m
 GOLD = lambda: mat(0xf2bb48, .35, .6)
 def lin(c): return c  # giữ nguyên
 def tb(x, y, z): return (x, -z, y)   # three -> blender
@@ -54,7 +77,11 @@ def light(kind, p, energy, col=(1, .78, .5), size=.3, spot=None):
 
 # ---------- vỏ phòng ----------
 shell = Grp('shell'); w = RW / 2; y0, y1 = -ZF, -ZB   # blender y
-wallm = mat(0x7a2a40, .85); floorm = mat(0x2a1219, .25, .2); ceilm = mat(0x3a1424, .9); wood = mat(0x4a2218, .5)
+wallm = tex_mat('wall_sapphire', 0x101b3a, 0x182952, kind='wave', scale=9.0, rough=.82, bump=.10, wave_dir='X')
+floorm = tex_mat('floor_marble', 0x0e1426, 0x1c2745, kind='wave', scale=2.2, rough=.24, metal=.12, bump=.06, wave_dir='DIAGONAL')
+ceilm = mat(0x0b142c, .92)
+wood = tex_mat('wood_walnut', 0x26140e, 0x381e14, kind='wave', scale=14.0, rough=.48, bump=.14, wave_dir='Z')
+carpetm = tex_mat('carpet_velvet', 0x541022, 0x6e1830, kind='noise', scale=24.0, rough=.95, bump=.12)
 quad(shell, [(-w, y0, 0), (w, y0, 0), (w, y1, 0), (-w, y1, 0)], floorm)
 quad(shell, [(-w, y1, CH), (w, y1, CH), (w, y0, CH), (-w, y0, CH)], ceilm)
 quad(shell, [(-w, y1, 0), (w, y1, 0), (w, y1, CH), (-w, y1, CH)], wallm)
@@ -66,15 +93,16 @@ for y in (1.2, CH - .15):
     for sx in (-1, 1): shell.box(.07, .07, dep, (sx * (w - .04), y, zc), GOLD())
 for sx in (-1, 1): shell.box(.1, 1.2, dep, (sx * (w - .05), .6, zc), wood)
 shell.box(RW, 1.2, .1, (0, .6, ZB + .05), wood)
-shell.box(1.3, .012, dep - .2, (0, .006, zc), mat(0x5a0f20, .95))
-shell.cyl(2.4, .012, (0, .012, ST['poker'][1]), mat(0x4a0f1e, .95), seg=48)
+shell.box(1.3, .012, dep - .2, (0, .006, zc), carpetm)
+shell.box(.06, .014, dep - .2, (-.68, .007, zc), GOLD()); shell.box(.06, .014, dep - .2, (.68, .007, zc), GOLD())
+shell.cyl(2.4, .012, (0, .012, ST['poker'][1]), carpetm, seg=48)
 for k in range(6):
     for sx in (-1, 1):
         z = 8.0 - k * 2.6
         shell.sph(.09, (sx * (w - .15), 2.4, z), mat(0xffe0a0, .5, 0, 6)); shell.cyl(.05, .22, (sx * (w - .1), 2.25, z), GOLD(), seg=8)
         light('POINT', (sx * (w - .5), 2.4, z), 32, size=.12)
 # nửa trên tường: gờ vàng thứ hai, khung cửa sổ vòm xanh đêm phát sáng, cột ốp, đèn hắt
-wallm2 = mat(0x5a1c30, .9); glass = mat(0x2a6fd0, .4, 0, 4); stone = mat(0x6a2a3c, .7)
+wallm2 = mat(0x122042, .88); glass = mat(0x2255a8, .35, 0, 2.0); stone = mat(0x1a284c, .65)
 shell.box(RW, .09, .09, (0, 4.9, ZB + .05), GOLD()); shell.box(RW, .09, .09, (0, 6.0, ZB + .05), GOLD())
 for sx in (-1, 1): shell.box(.09, .09, dep, (sx * (w - .05), 4.9, zc), GOLD()); shell.box(.09, .09, dep, (sx * (w - .05), 6.0, zc), GOLD())
 for k in range(3):                      # tường sau: 3 cửa sổ
@@ -128,9 +156,8 @@ g = G['vault']
 g.box(1.5, 1.7, 1.1, (0, .85, 0), mat(0x9a7a2a, .45, .3)); g.cyl(.5, .1, (0, 1.0, .58), GOLD(), seg=28, r=(math.pi / 2, 0, 0)); g.cyl(.08, .16, (0, 1.0, .65), mat(0x222222), seg=10, r=(math.pi / 2, 0, 0))
 for k2 in range(6): g.cyl(.12, .04, (1.0 + (k2 % 2) * .05, .03 + (k2 // 2) * .045, .1 + (k2 % 2) * .25), GOLD(), seg=14)
 g = G['daily']
-g.box(2.1, 1.6, .1, (0, 1.9, 0), GOLD()); g.box(1.95, 1.46, .02, (0, 1.9, .05), mat(0x1b0d16, .6))
-g.box(.1, 1.1, .1, (-.7, .55, 0), GOLD()); g.box(.1, 1.1, .1, (.7, .55, 0), GOLD())
-g = G['friends']; sofa = mat(0x7a1f3d, .9)
+g.box(2.0, 1.45, .1, (0, 2.6, 0), GOLD()); g.box(1.86, 1.32, .02, (0, 2.6, .06), mat(0x0c1730, .55))
+g = G['friends']; sofa = tex_mat('sofa_velvet', 0x4f122a, 0x6b1a39, kind='noise', scale=28.0, rough=.92, bump=.14)
 g.box(2.4, .5, .95, (0, .3, 0), sofa); g.box(2.4, .75, .28, (0, .85, -.42), sofa); g.box(.28, .7, .95, (-1.15, .6, 0), sofa); g.box(.28, .7, .95, (1.15, .6, 0), sofa)
 g.cyl(.4, .06, (1.9, .55, .5), GOLD(), seg=20); g.cyl(.05, .55, (1.9, .27, .5), GOLD(), seg=8)
 

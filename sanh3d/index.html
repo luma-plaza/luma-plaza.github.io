@@ -36,26 +36,43 @@
     box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);font:700 15px/1.3 inherit;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none;max-width:80%}
   #nogl{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:30px;line-height:1.5}
   .hint{position:absolute;left:0;right:0;top:15%;text-align:center;font:600 13px/1.3 inherit;color:#e9d9a8;opacity:.85;pointer-events:none;transition:opacity .6s;text-shadow:0 1px 6px #000}
-  /* thanh trên: hồ sơ + Chip + Vàng + cài đặt */
-  #top{gap:6px}
-  .me{pointer-events:auto;position:relative;flex:none;width:46px;height:46px;border:0;padding:0;border-radius:50%;background:#2a1219 center/cover no-repeat;box-shadow:0 0 0 2px #f2bb48,0 4px 12px #000a}
-  .me b{position:absolute;right:-5px;bottom:-5px;min-width:19px;height:19px;padding:0 4px;box-sizing:border-box;border-radius:10px;background:linear-gradient(#ffe69a,#f2b843);color:#2a1604;font:800 11px/19px inherit;text-align:center}
-  .purse{flex:1;display:flex;gap:6px;justify-content:flex-end;min-width:0}
-  .cur{pointer-events:auto;min-height:44px;padding:0 12px 0 8px;border:0;border-radius:999px;display:inline-flex;align-items:center;gap:6px;color:#fff;font:800 14px/1 inherit;
-    background:rgba(18,6,12,.62);box-shadow:inset 0 0 0 1px rgba(242,187,72,.4);backdrop-filter:blur(8px);font-variant-numeric:tabular-nums}
-  .cur img{width:24px;height:24px;object-fit:contain}
+  /* thanh trên: đồng bộ .ltop của sảnh 2D (Sapphire đậm + viền vàng champagne) */
+  #top{top:env(safe-area-inset-top);height:66px;display:flex;align-items:center;gap:10px;padding:9px 12px;z-index:10;
+    background:linear-gradient(180deg,rgba(8,22,48,.96),rgba(12,30,62,.82));
+    box-shadow:0 2px 0 rgba(242,187,72,.48),0 6px 16px rgba(0,0,0,.55);backdrop-filter:blur(8px)}
+  .me{pointer-events:auto;position:relative;flex:none;width:48px;height:48px;border:0;padding:0;border-radius:50%;
+    background:#1b1328 center/cover no-repeat;box-shadow:0 0 0 2px #081630,0 3px 10px #000a;cursor:pointer}
+  .me::before{content:'';position:absolute;inset:-4px;border-radius:50%;z-index:-1;
+    background:conic-gradient(from 200deg,#fff3c4,#f2bb48,#ffe28a,#c98c24,#fff3c4);box-shadow:0 3px 8px rgba(0,0,0,.6)}
+  .me b{position:absolute;right:-6px;bottom:-4px;min-width:21px;height:21px;padding:0 4px;box-sizing:border-box;border-radius:11px;
+    background:linear-gradient(180deg,#fff3c4,#f2bb48);color:#2a1604;font:800 11px/21px inherit;text-align:center;
+    box-shadow:0 0 0 2px #081630,0 2px 4px rgba(0,0,0,.6)}
+  .who{pointer-events:auto;flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;cursor:pointer;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit}
+  .who b{font:800 14px/1.1 inherit;letter-spacing:.03em;color:#fff3c4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px #000}
+  .who .xp{height:5px;border-radius:3px;background:rgba(0,0,0,.55);box-shadow:inset 0 0 0 1px rgba(242,187,72,.35);overflow:hidden;max-width:120px}
+  .who .xp i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#d89d28,#ffe28a);box-shadow:0 0 6px rgba(242,187,72,.7)}
+  .who small{font:600 10px/1.1 inherit;letter-spacing:.02em;color:#e9d18e;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .purse{flex:none;display:flex;flex-direction:column;gap:5px;margin-left:auto}
+  .cur{pointer-events:auto;position:relative;min-width:104px;height:25px;min-height:25px;padding:0 11px 0 30px;border:1.5px solid transparent;border-radius:13px;
+    display:flex;align-items:center;justify-content:flex-end;cursor:pointer;font-variant-numeric:tabular-nums;
+    background:linear-gradient(180deg,rgba(12,30,62,.94),rgba(6,16,36,.98)) padding-box,
+               linear-gradient(160deg,#ffe69a,#9a6f1b 45%,#f2bb48 80%,#7a5210) border-box;
+    box-shadow:0 3px 8px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,243,196,.18)}
+  .cur img{position:absolute;left:-7px;top:50%;width:30px;height:30px;margin-top:-15px;border-radius:50%;object-fit:contain;
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,.75)) drop-shadow(0 0 5px rgba(242,187,72,.45))}
+  .cur span{font:800 13.5px/1 inherit;letter-spacing:.03em;
+    background:linear-gradient(180deg,#fff6d6 10%,#ffe28a 45%,#f2bb48 90%);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 1px 0 rgba(20,10,0,.9))}
   .cur.bump{animation:bump .6s}
-  @keyframes bump{40%{transform:scale(1.14);box-shadow:inset 0 0 0 1px #ffe69a,0 0 16px #f2bb4899}}
-  .gear{pointer-events:auto;flex:none;width:46px;height:46px;border:0;border-radius:50%;display:grid;place-items:center;background:rgba(18,6,12,.62);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);backdrop-filter:blur(8px)}
-  .gear img{width:26px;height:26px}
-  #top2{top:calc(max(10px,env(safe-area-inset-top)) + 54px);display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-  /* thanh dưới: nhãn khu + 4 lối tắt */
-  #dock{position:absolute;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));display:flex;justify-content:space-around;align-items:flex-end;padding:6px 4px;border-radius:22px;
-    background:linear-gradient(rgba(26,8,16,.72),rgba(14,4,10,.88));box-shadow:inset 0 0 0 1px rgba(242,187,72,.35),0 8px 24px #000b;backdrop-filter:blur(10px)}
-  #dock button{position:relative;pointer-events:auto;flex:1;min-height:56px;border:0;background:none;color:#ffe9b0;font:700 11px/1.1 inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
-  #dock button img{width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 2px 3px #000a)}
+  @keyframes bump{40%{transform:scale(1.12);filter:brightness(1.22)}}
+  #top2{top:calc(env(safe-area-inset-top) + 74px);display:flex;justify-content:space-between;align-items:flex-start;gap:8px;z-index:9}
+  /* thanh dưới: nhãn khu + 5 lối tắt (thêm Cài đặt) */
+  #dock{position:absolute;left:8px;right:8px;bottom:max(10px,env(safe-area-inset-bottom));display:flex;justify-content:space-around;align-items:flex-end;padding:6px 2px;border-radius:20px;z-index:9;
+    background:linear-gradient(rgba(10,24,52,.82),rgba(6,14,32,.92));box-shadow:inset 0 0 0 1px rgba(242,187,72,.38),0 8px 24px #000b;backdrop-filter:blur(10px)}
+  #dock button{position:relative;pointer-events:auto;flex:1;min-width:0;min-height:54px;padding:2px 2px;border:0;background:none;color:#ffe9b0;font:700 10.5px/1.1 inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;white-space:nowrap}
+  #dock button img{width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 2px 3px #000a)}
   #dock button:active{transform:scale(.94)}
-  .dot{position:absolute;top:2px;right:calc(50% - 26px);min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#e8344f;color:#fff;font:800 11px/18px inherit;text-align:center;box-shadow:0 0 0 2px #1a0810}
+  .dot{position:absolute;top:2px;right:calc(50% - 24px);min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#e8344f;color:#fff;font:800 10.5px/17px inherit;text-align:center;box-shadow:0 0 0 2px #0a1834}
   .dot[hidden]{display:none}
   #bottom{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 74px)}
   #name{min-height:48px}
@@ -81,11 +98,15 @@
   <div id="tags" aria-hidden="true"></div>
   <div class="hud" id="top">
     <button class="me" id="btnMe" aria-label="Hồ sơ"><b id="meLv">1</b></button>
+    <button class="who" id="btnWho" aria-label="Thông tin người chơi">
+      <b id="meName">Bạn</b>
+      <div class="xp"><i id="meXp" style="width:0%"></i></div>
+      <small id="meSub">Cấp Plaza 1 · Khách</small>
+    </button>
     <div class="purse">
       <button class="cur" id="btnChip" aria-label="Chip Poker"><img src="../img/chip.webp" alt=""><span id="vChips">0</span></button>
       <button class="cur" id="btnGold" aria-label="Kho Vàng"><img src="../img/gold.webp" alt=""><span id="vGold">0</span></button>
     </div>
-    <button class="gear" id="btnSet" aria-label="Cài đặt"><img src="../img/i6-gear.webp" alt=""></button>
   </div>
   <div class="hud" id="top2">
     <a class="pill" href="../index.html?lobby=2d" id="back">Sảnh 2D</a>
@@ -101,6 +122,7 @@
     <button data-p="checkin"><img src="../img/i6-calendar.webp" alt="">Điểm danh<i class="dot" id="dotDaily" hidden>!</i></button>
     <button data-p="friends"><img src="../img/i6-profile.webp" alt="">Bạn bè<i class="dot" id="dotFr" hidden></i></button>
     <button data-p="events"><img src="../img/i6-gift.webp" alt="">Sự kiện</button>
+    <button data-p="settings"><img src="../img/i6-gear.webp" alt="">Cài đặt</button>
   </nav>
   <iframe id="panel" title="Bảng Plaza" allowtransparency="true"></iframe>
   <div id="loader"><div>LUMA PLAZA<small>Đang mở sảnh 3D…</small></div></div>
