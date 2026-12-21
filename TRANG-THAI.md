@@ -6,9 +6,8 @@
 
 - **Mục tiêu**: trung tâm siêu game **LUMA Plaza** màn dọc 450×900 (web PWA + Android/iOS), giữ tập trung các tính năng chung (tài khoản Google, điểm danh 7 ngày, Kho Vàng `VAULT`, sự kiện chung) và một **SẢNH GAME** thống nhất nơi mọi game con đều thưởng Vàng khi chơi.
 - **Vừa xong, đã commit**:
-  - **Nền riêng Sapphire–Vàng & 1 Hồ sơ người chơi chung toàn LUMA Plaza (`img/bg-plaza.webp`, `img/av-*.webp`, `index.html`, `plaza/plaza.css`, `plaza/plaza.js`, `sw.js` `lpz-v6`)**:
-    - Thiết kế nền **Quảng trường pha lê xanh sapphire – vàng champagne** riêng (`bg-plaza.webp`) kèm thanh đầu/đáy tông xanh sapphire (`--blue-8..10`), khác hẳn 100% với tông đại lộ casino tím–đỏ của LUMA POKER để liếc mắt nhận ra ngay đang ở đâu.
-    - Thống nhất **1 Hồ sơ người chơi** (`lpName`, `lpAvatar`/`lpPhoto`, đủ 14 ảnh đại diện): đổi tên hoặc đổi ảnh ở Plaza ăn ngay sang Poker; mỗi nơi vẫn hiển thị chỉ số cấp đặc thù riêng (Plaza: `Cấp Plaza X · Khách/VAULT`, Poker: `Cấp X · còn Y ván`). Bấm avatar ở Plaza mở bảng **Hồ sơ người chơi** (đổi tên, chọn 12 ảnh đại diện, xem tiến trình từng game con).
+  - **Đồng bộ hệ nút sơn mài viền vàng dát 16+ (`plaza/plaza.css`, `sw.js` `lpz-v8`)**: nâng cấp toàn bộ nhãn/nút phụ (`Chơi game nào cũng có Vàng`, `Kiếm Vàng`, `30K chip`, `SẮP MỞ`, nút phụ hộp thoại) sang cùng ngôn ngữ sơn mài kính + viền vàng đa sắc với LUMA POKER.
+  - `224a6c5`, `5a45b05`: Nền Quảng trường pha lê Sapphire riêng (`bg-plaza.webp`), tông thanh trên/dưới Sapphire, sửa bóng đáy nút góc trên, và 1 Hồ sơ người chơi chung toàn hệ thống (`lpName`/`lpAvatar`).
   - `922a41d`: Đưa Bạn bè (`/p`), Cài đặt chung (`lpPrefs`), Góp ý (`/feedback`) và Ghi công ra LUMA Plaza; ghi rõ nhãn `Sảnh Plaza` / `Sự kiện Plaza`.
   - Trước đó (`72586df`): dựng sảnh 450×900 đồng bộ đồ họa 16+ LUMA POKER (`bg-lobby.webp`, `Baloo 2`, ví 2 viên nang + `gold.webp` 3D, `nu-banner.webp`, `nu-lounge.webp`, `nu-host.webp`, 3 tranh khu `zone-*.webp`, thanh 5 nút đáy).
 - **Đã kiểm thật**:
