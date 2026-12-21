@@ -12,7 +12,7 @@ Siêu game **LUMA Plaza** màn hình dọc, phong cách người lớn 16+ sang 
 ## Luật chung
 
 - **Điện thoại là nền tảng chính** (Sếp chốt 21/12/2026): mọi màn hình thiết kế cho điện thoại dọc, một tay, cảm ứng. Không thiết kế cho PC. PC chỉ hiện một cột điện thoại ở giữa.
-  - Khung chung `kit/phone.js`: rộng 450, cao theo màn (800–1060, biến `--k`, `--sh`). Stage đặt `height:var(--sh)` và `transform:scale(var(--k))`. Tai thỏ và thanh hệ thống: `env(safe-area-inset-*)` chia `var(--k)`. Reef, Blocks, Plaza đã dùng; Poker còn khung cố định 450×900 (chưa chuyển vì bàn bài đặt vị trí tuyệt đối).
+  - Khung chung `kit/phone.js`: rộng 450, cao theo màn (800–1060, biến `--k`, `--sh`). Stage đặt `height:var(--sh)` và `transform:scale(var(--k))`. Tai thỏ và thanh hệ thống: `env(safe-area-inset-*)` chia `var(--k)`. Reef, Blocks, Plaza đã dùng; Poker dùng cùng ý (hàm `fit()` riêng trong `poker/game/app.js`, cao 900–1060): sảnh giãn theo màn, cảnh bàn và lớp hiệu ứng `#fx` vẫn là vùng 450×900 đặt giữa khung.
   - Nút chạm tối thiểu ~44px, không phụ thuộc hover, không bắt buộc bàn phím; gợi ý phím chỉ hiện khi `(hover:hover) and (pointer:fine)`. Thử ở 360×640, 390×844, 412×915 trước khi báo xong.
   - Nhạc/âm thanh theo `lpPrefs` (music, sfx, hap, calm); nhạc chỉ bắt đầu sau lần chạm đầu tiên.
 

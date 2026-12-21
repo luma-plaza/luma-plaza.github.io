@@ -3,10 +3,12 @@
 /* LUMA POKER — bàn chơi dọc. Khung thiết kế 450×900, thu phóng vừa màn (biến --k do game.js đặt). */
 #stageWrap{position:fixed;inset:0;overflow:hidden;background:var(--gray-10)}
 #stageWrap::before{content:'';position:absolute;inset:-40px;background:var(--bgimg,none) center/cover;filter:blur(24px) brightness(.45);transform:scale(1.1)}
-#stage{position:absolute;left:50%;top:50%;width:450px;height:900px;transform:translate(-50%,-50%) scale(var(--k,1));transform-origin:center;overflow:hidden;
+#stage{position:absolute;left:50%;top:50%;width:450px;height:var(--sh,900px);transform:translate(-50%,-50%) scale(var(--k,1));transform-origin:center;overflow:hidden;
   background:var(--gray-10);font-family:var(--font);contain:layout paint}
 #stage *{box-sizing:border-box}
 .screen{position:absolute;inset:0}
+/* Bàn: cảnh thiết kế 450×900 đặt giữa khung cao hơn (màn dài); nền bgLayer phủ kín cả khung */
+#table.screen{inset:auto;left:0;width:100%;top:calc((var(--sh,900px) - 900px) / 2);height:900px}
 
 /* ---------- người chia bài + bàn (theo bố cục ảnh mẫu: bàn dài phối cảnh, viền da tối) ---------- */
 #dealer{position:absolute;left:50%;top:52px;width:200px;height:244px;transform:translateX(-50%);background:var(--dealer,none) center top/contain no-repeat;
@@ -158,7 +160,7 @@
 #tbar .info b{color:var(--gold-1)}
 
 /* ---------- hiệu ứng ---------- */
-#fx{position:absolute;inset:0;pointer-events:none;z-index:20}
+#fx{position:absolute;left:0;width:100%;top:calc((var(--sh,900px) - 900px) / 2);height:900px;pointer-events:none;z-index:20}   /* cùng vùng 450×900 với bàn */
 #spot{position:absolute;inset:0;pointer-events:none;z-index:15;opacity:0;transition:opacity .35s;
   background:radial-gradient(circle at var(--sx,50%) var(--sy,50%),transparent 0 70px,rgba(0,0,0,.78) 150px)}
 #spot.on{opacity:1}

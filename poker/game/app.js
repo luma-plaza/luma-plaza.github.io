@@ -793,7 +793,8 @@
   }
 
   // ---------- khởi động ----------
-  function fit() { const bh = window.PWA ? PWA.barH() : 0; document.documentElement.style.setProperty('--barH', bh + 'px'); const k = Math.min(innerWidth / 450, (innerHeight - bh) / 900); $('stage').style.setProperty('--k', k); }
+  function fit() { const bh = window.PWA ? PWA.barH() : 0; document.documentElement.style.setProperty('--barH', bh + 'px'); const w = innerWidth, h = innerHeight - bh; let k = w / 450, H = h / k; if (H < 900) { k = h / 900; H = 900; } if (H > 1060) H = 1060;   // khung điện thoại dọc: rộng 450, cao 900–1060 theo màn
+    const st = $('stage').style; st.setProperty('--k', k); st.setProperty('--sh', H.toFixed(1) + 'px'); }
   addEventListener('resize', fit);
   addEventListener('storage', e => { if (e.key === K_SW && pullSW() && !$('lobby').hidden) paintLobby(); });
   addEventListener('pageshow', () => { if (pullSW() && !$('lobby').hidden) paintLobby(); });
