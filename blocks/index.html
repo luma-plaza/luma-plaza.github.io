@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#110320">
   <title>LUMA BLOCKS — Xếp Hình Kiếm Vàng</title>
   <link rel="stylesheet" href="../kit/kit.css?v=76">
-  <link rel="stylesheet" href="game/blocks.css?v=76">
+  <link rel="stylesheet" href="game/blocks.css?v=78">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -62,11 +62,11 @@
       </section>
 
       <section class="bxPad" aria-label="Điều khiển">
+        <button data-act="left" aria-label="Sang trái"><svg><use href="#i-left"/></svg><span>Trái</span></button>
+        <button data-act="rotate" aria-label="Xoay"><svg><use href="#i-rot"/></svg><span>Xoay</span></button>
+        <button data-act="right" aria-label="Sang phải"><svg><use href="#i-right"/></svg><span>Phải</span></button>
         <button data-act="hold" aria-label="Giữ khối"><svg><use href="#i-hold"/></svg><span>Giữ</span></button>
-        <button data-act="left" aria-label="Sang trái"><svg><use href="#i-left"/></svg></button>
-        <button data-act="down" aria-label="Rơi nhanh"><svg><use href="#i-down"/></svg></button>
-        <button data-act="right" aria-label="Sang phải"><svg><use href="#i-right"/></svg></button>
-        <button data-act="rotate" aria-label="Xoay"><svg><use href="#i-rot"/></svg></button>
+        <button data-act="down" aria-label="Rơi nhanh"><svg><use href="#i-down"/></svg><span>Rơi</span></button>
         <button data-act="drop" class="bxDrop" aria-label="Thả xuống ngay"><svg><use href="#i-drop"/></svg><span>Thả</span></button>
       </section>
     </main>
@@ -74,6 +74,7 @@
   </div>
 
   <script src="../kit/phone.js"></script>
+  <script src="../plaza/webbar.js?v=78"></script>
   <script src="core/tetris.js"></script>
   <script src="game/blocks.js"></script>
 </body>

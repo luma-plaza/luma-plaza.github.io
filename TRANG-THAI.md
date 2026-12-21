@@ -4,23 +4,30 @@
 
 ## Hiện tại (cập nhật 21/12/2026, bởi Antigravity)
 
-- Mục tiêu đang theo: hoàn thiện đồng bộ Sảnh 3D (mặc định), Sảnh 2D và toàn bộ game con (Swim, Blocks, Reef) theo chuẩn VIP Sapphire–Vàng (`kit/kit.css`).
-- Vừa xong trong phiên này (tiếp nối `d7c8052`):
-  - **Thanh web máy tính `#webBar` trên Sảnh 3D (`sanh3d/index.html`)**: thêm `<header id="webBar">` (`logo-plaza.webp`, `⤓ Cài vào máy`, `Google Play`, `App Store`, `★ Lưu trang`), CSS Sapphire–Vàng đồng bộ, `body.hasBar #wrap` đẩy xuống `58px`, `#toast.on`, nạp `../plaza/webbar.js`. Điện thoại / app đã cài tự ẩn.
-  - **Cache**: tăng `BAN` trong `sw.js` lên `lpz-v77`.
+- Mục tiêu đang theo: nâng cấp LUMA BLOCKS chơi 1 tay + nền VIP Art Deco mới, đồng bộ nút toàn hệ thống và gắn thanh tải `#webBar` lên mọi game trên web PC.
+- Vừa xong trong phiên này (tiếp nối `c6461ee`):
+  - **Nền VIP mới cho LUMA BLOCKS (`blocks/img/bg.webp`)**: vẽ AI nền dọc Art Deco (`720×1280`, 51 KB) — cột vàng champagne, đèn chùm ấm, rèm nhung đỏ rượu, đá quý sapphire/thạch anh tím hai bên, giữa tối dịu giúp khối xếp hình nổi rõ.
+  - **Bố cục chơi 1 tay 3×2 (`blocks/index.html`, `blocks/game/blocks.css`)**: chuyển `.bxPad` từ 1 hàng 6 nút nhỏ sang **2 hàng × 3 cột** (`Trái · Xoay · Phải` / `Giữ · Rơi · Thả`), nút sơn mài viền vàng `14px` đồng bộ Poker/Plaza, nút `Thả` vàng nổi 3D.
+  - **Thanh tải `#webBar` toàn hệ thống (`plaza/webbar.js`)**: tự gắn HTML/CSS vào mọi trang & mọi game (`index.html`, `sanh3d/`, `blocks/`, `fish/`, `swim/`, `poker/`) khi mở trên web PC ngang; tự ẩn trên điện thoại dọc / app đã cài; căn chuẩn `body.hasBar > #stage { top: var(--barH, 58px); transform-origin: top center }` không che mép trên.
+  - **Cache**: tăng `BAN` trong `sw.js` lên `lpz-v78`.
 - Kiểm tra đã chạy:
+  - `node --check plaza/webbar.js`: đạt.
   - `npm test` (qua `gon.py`): ĐẠT 100% — Plaza 8, Reef 14, Blocks 16, Swim 20, Poker 151, server 55+32+32, 0 lỗi.
-  - Trình duyệt: máy tính **`1280×800`** `#webBar` hiện rõ trên cùng, cột Sảnh 3D nằm gọn ngay dưới (`y: 58px`), bấm `★ Lưu trang` hiện toast `Ctrl + D để lưu trang này`; điện thoại **`390×844`** tự ẩn sạch `#webBar`; 0 lỗi console, 0 lỗi 404.
+  - Trình duyệt: **Blocks** `390×844` (nền VIP mới + lưới 3×2 gọn đẹp, `#webBar` ẩn); **Blocks** & **Swim** `1280×800` (`#webBar` ở `y: 0..58`, `#stage` bắt đầu chuẩn `y: 58px`, không che mép trên); 0 lỗi console, 0 lỗi 404.
 - Chưa làm / Chờ Sếp:
-  - Thử trên máy thật; duyệt push/deploy (`master` ahead 53 commit, chưa push).
+  - Thử trên máy thật; duyệt push/deploy (`master` ahead 54 commit, chưa push).
 - Đừng vấp: điện thoại dọc là chính; không push/deploy khi chưa hỏi Sếp; không sửa `poker/game/skin.js`; ví chung `lpSharedWallet`.
 
 ## Quyết định còn hiệu lực
 
 - 21/12: điện thoại dọc là nền tảng chính; Vàng Blocks/Swim trần 100/ngày; 1 Vàng = 5000 chip một chiều; Swim thay ô Đấu trường.
-- 21/12: Sảnh 3D là mặc định, có nút chuyển 2D↔3D hai chiều; nút/icon/đồ họa đồng nhất toàn Plaza & các game con.
+- 21/12: Sảnh 3D là mặc định; nút/icon/đồ họa đồng nhất toàn hệ thống; `#webBar` hiện trên mọi game ở web PC, ẩn ở web điện thoại dọc.
 
 <!-- LICH-SU -->
+
+### Trước đó (21/12/2026, Antigravity — `c6461ee`)
+
+- Thêm thanh web máy tính `#webBar` (`webbar.js`) vào Sảnh 3D (`lpz-v77`).
 
 ### Trước đó (21/12/2026, Antigravity — `d7c8052`)
 
