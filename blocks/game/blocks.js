@@ -326,10 +326,11 @@
   }
   function showReady() {
     mode = 'ready'; setMusic('menu');
+    const tierGrid = B.REWARD_TIERS.map(t => '<div class="tierPill"><span>' + fmt(t.score) + ' đ</span><b><i class="gCoin"></i>+' + t.gold + '</b></div>').join('');
     overlay('<div class="bxHero"><img class="bxHeroBg" src="img/menu-hero.webp?v=93" alt=""><img class="bxHeroLogo" src="img/logo.webp" alt="LUMA BLOCKS"></div>' +
-      '<p>Xếp khối, xóa dòng, ăn điểm đổi Vàng.</p><div class="tiers">' +
-      B.REWARD_TIERS.map(t => '<div><span>Đạt ' + fmt(t.score) + ' điểm</span><b><i class="gCoin"></i>' + t.gold + ' Vàng</b></div>').join('') +
-      '<div><span>Tối đa mỗi ngày</span><b><i class="gCoin"></i>' + B.DAILY_GOLD_CAP + ' Vàng</b></div></div>' +
+      '<p class="menuSub">Xếp khối, xóa dòng, ăn điểm đổi Vàng.</p>' +
+      '<div class="tierSec">Mốc thưởng Vàng</div><div class="tierGrid">' + tierGrid + '</div>' +
+      '<p class="menuMeta">Tối đa <b>' + B.DAILY_GOLD_CAP + ' Vàng/ngày</b></p>' +
       '<button class="btnGold" id="goBtn">BẮT ĐẦU</button><button class="btnGhost" id="decoBtn">Trang trí bàn</button>' +
       '<p class="hint"><span class="onTouch">Chạm bàn để xoay · kéo ngang để dời · vuốt nhanh xuống để thả</span><span class="onKeys">←→ dời · ↑/X xoay · Z xoay ngược · ↓ nhanh · Space thả · C giữ · P dừng</span></p>');
     $('goBtn').onclick = start;

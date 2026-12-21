@@ -33,6 +33,8 @@
   --bg0:var(--gray-10); --bg1:var(--gray-10); --felt:var(--gray-9);
   --gold:var(--gold-3); --goldL:var(--gold-1); --goldD:var(--gold-6);
   --red:var(--red-5); --redD:var(--red-7); --green:var(--green-4); --violet:var(--plum-5);
+  --aaa-sh:0 2px 8px rgba(0,0,0,.92),0 0 18px rgba(0,0,0,.65);
+  --aaa-glass:linear-gradient(180deg,rgba(6,24,52,.44) 0%,rgba(4,14,32,.76) 55%,rgba(3,10,24,.88) 100%);
   --text:var(--gray-1); --mut:var(--gray-4);
   --font:"Be Vietnam Pro","Segoe UI",system-ui,Roboto,sans-serif;
   --display:"Baloo 2","Be Vietnam Pro","Segoe UI",system-ui,sans-serif;

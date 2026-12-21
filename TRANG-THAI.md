@@ -4,23 +4,20 @@
 
 ## Hiện tại (cập nhật 21/12/2026, bởi Antigravity)
 
-- Mục tiêu đang theo: nâng cấp **LUMA SWIM** — bỏ cửa hàng trang trí khỏi menu, thêm thưởng Vàng theo mốc ngọc trai và làm lại thẻ menu kính mờ trong suốt.
-- Vừa xong trong phiên này (tiếp nối `2377336`):
-  - **Thưởng Vàng theo mốc ngọc trai (`swim/core/swim.js`, `swim/selftest.js`)**:
-    - Thêm `PEARL_TIERS`: `15 → +1V`, `35 → +2V`, `60 → +3V`, `100 → +5V` trong 1 ván; cộng dồn cùng mốc quãng đường và vẫn tuân trần `100 Vàng/ngày`.
-    - Hàm `claim(save, g, day)` trả thêm `fromPearl` để hiển thị thông báo thưởng ngọc trai ngay khi đang bơi.
-    - Thêm unit test kiểm tra mốc ngọc trai (Swim tăng lên **21/21 đạt**).
-  - **Menu kính mờ không hộp đặc & bỏ nút cửa hàng (`swim/game/swim.js`, `swim/game/swim.css`)**:
-    - Bỏ nút `Cửa hàng trang trí` (`#shopBtn`) khỏi `showReady()`.
-    - Thẻ `#overlay .card` đổi sang nền kính mờ trong suốt chuyển sắc Sapphire–Vàng (`backdrop-filter: blur(10px) saturate(1.15)`), để lộ rõ nền cung điện đại dương phía sau.
-    - Chia 2 lưới pill 2×2 gọn gàng kèm icon ngọc trai & đồng vàng: **Mốc quãng đường** và **Thưởng Ngọc Trai**.
-  - **Cache**: gắn `?v=94` cho `swim.css`, `core/swim.js`, `game/swim.js`; nâng `BAN` trong `sw.js` lên `lpz-v94`.
+- Mục tiêu đang theo: bỏ hoàn toàn kiểu đóng hộp trên **LUMA BLOCKS** và đồng bộ hệ token AAA không hộp / kính mờ xuyên suốt với **LUMA SWIM** qua `kit/kit.css`.
+- Vừa xong trong phiên này (tiếp nối `416158f`):
+  - **Token dùng chung (`kit/kit.css`)**: thêm `--aaa-sh` (bóng chữ halo sắc nét trên nền nghệ thuật) và `--aaa-glass` (kính mờ chuyển sắc Sapphire–Vàng) vào `:root`.
+  - **LUMA BLOCKS không đóng hộp (`blocks/game/blocks.css`, `blocks/game/blocks.js`)**:
+    - Bỏ sạch hộp/nền/viền quanh `.bxStats` (`ĐIỂM/DÒNG/KỶ LỤC`) và `.bxBox` (`GIỮ/CẤP/VÀNG NGÀY/TIẾP`), thay bằng chữ nổi bóng halo `--aaa-sh` và gạch dọc vàng mờ tinh tế.
+    - Đồng bộ menu đầu `#overlay` dùng `var(--aaa-glass)` + `backdrop-filter: blur(12px)` và lưới mốc 2×2 `.tierGrid`/`.tierPill` giống hệt **LUMA SWIM**.
+  - **Cache**: gắn `?v=95` cho `kit.css`, `blocks.css`, `blocks.js` trong `blocks/index.html`; nâng `BAN` trong `sw.js` lên `lpz-v95`.
 - Kiểm tra đã chạy:
-  - `node --check swim/core/swim.js; node --check swim/game/swim.js`: đạt.
+  - `node --check blocks/game/blocks.js`: đạt.
   - `npm test` (qua `gon.py`): ĐẠT 100% — Plaza 8, Reef 14, Blocks 16, Swim 21, Poker 151, server 55+32+32, 0 lỗi.
 - Chưa làm / Chờ Sếp:
-  - Chưa mở lại trình duyệt kiểm tra trực quan (`http://localhost:18743/swim/index.html`).
-  - Chờ Sếp xem giao diện menu mới, tốc độ mới của Swim, banner Blocks & tay kéo Reef; chưa push/deploy.
+  - Chưa mở lại trình duyệt kiểm tra trực quan (`http://localhost:18743/blocks/index.html`).
+  - Đã gợi ý plugin **Stitch Design** nếu Sếp muốn thiết kế hệ thống UI/DESIGN.md trực quan trên canvas 2D.
+  - Chờ Sếp duyệt giao diện mới & push/deploy (chưa push).
 - Đừng vấp: điện thoại dọc là chính; không push/deploy khi chưa hỏi Sếp; không sửa `poker/game/skin.js`; ví chung `lpSharedWallet`.
 
 ## Quyết định còn hiệu lực
@@ -29,6 +26,10 @@
 - 21/12: Sảnh 3D là mặc định, chốt phòng `7.8m`, bỏ `#dock`, đủ 9 khu tương tác trực tiếp; mục Poker đổi thành **LUMA CARD**.
 
 <!-- LICH-SU -->
+
+### Trước đó (21/12/2026, Antigravity — `416158f`)
+
+- LUMA SWIM: bỏ nút cửa hàng trang trí khỏi menu, thêm thưởng Vàng theo mốc ngọc trai (`15/35/60/100 → +1/+2/+3/+5V`), menu kính mờ `backdrop-filter: blur(10px)` + 2 lưới pill 2×2; `lpz-v94`.
 
 ### Trước đó (21/12/2026, Antigravity — `2377336`)
 
