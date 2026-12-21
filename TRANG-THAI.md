@@ -2,6 +2,32 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
+## Hiện tại (cập nhật 21/12/2026 — `lpz-v192`, commit `a8a94c7`)
+
+- **Git & deploy**: `master` = `origin/master` = `a8a94c7` (`lpz-v192`); web live https://luma-plaza.github.io. Worker https://luma-poker.haiduy2405.workers.dev đã deploy (version `d521d314-0a28-4886-9a45-cc475e4606bb`, có tin `throw`). Cache: `sw.js` `BAN='lpz-v192'`, `#lpVer` ở `index.html` & `sanh3d/index.html`, `kit/aaa.css?v=147`, `sanh3d.js?v=109`, `blocks.js?v=97`, `swim.js?v=120`, `scene.js?v=6`, `poker/index.html` (`online.js?v=3`, `nem.js?v=2`).
+- **Vừa xong (v190–v192)**; `python D:\DUY.LUMA\LUMALab\KHO-TRI-THUC\cong-cu\gon.py -- npm test` ĐẠT hết (Plaza 10, Reef 15, Blocks 16, Swim 28, Poker 151, Server 60 + 32):
+  - **Ném đồ online đồng bộ qua server** (v190): client gửi `{t:'throw',seat,item}` (`G.sendThrow` trong `poker/game/online.js`); `Room.throwAt` (`server/src/room.js`) kiểm ghế/món/tự ném, chặn spam 700ms, phát `room` kind `throw`; máy nhận gọi `G.heckle(from,to,'',item)`. Món của mình không bay 2 lần. Offline vẫn có "bị ném lại" giả, online tắt. Test mới ở `server/test-room.mjs`.
+  - **Sửa avatar** (v191): luật nút chung trong `kit/aaa.css` (`html body button:not(...)` và khối "Toàn Plaza... feather") đè nền ảnh thành gradient/none và bo 0. Đã thêm luật 2 id cho `#pfAvGrid .avPick` và `#btnMe` (sảnh 3D), `sanh3d.js` đặt ảnh bằng `setProperty(...,'important')`. Đã xem bằng trình duyệt ở 412×915.
+  - **Tạm dừng khi hiện hướng dẫn gợi ý** (v192): `LumaGuide.running()` làm Blocks (`blocks.js` `guideOn()`), Swim và Reef (`scene.js`) đứng yên. Đã đo thật trên Blocks (đứng yên khi hiện, chạy lại khi tắt).
+- **Chưa kiểm**:
+  - Điện thoại thật cho `lpz-v185`..`v192` (nút `#tSide`, CALL/RAISE online, bàn phím đổi tên, showdown, 5 lá chung, bấm ghế FOLD, ném đồ giữa 2 máy, avatar).
+  - Gợi ý tạm dừng ở Swim và Reef chỉ mới kiểm cú pháp + test, chưa chơi thử; Sảnh 3D, Plaza 2D, Poker không gắn (gợi ý chỉ hiện ở sảnh/menu). Poker tại bàn đang chơi (đồng hồ lượt, bot) chưa tạm dừng.
+  - `audit-ui.js` chưa chạy cho thay đổi avatar ở 360×640 và 390×844.
+  - Người xem (chưa có ghế) ném đồ: server từ chối nhưng chip ví máy đã bị trừ. Nên chặn nút ném với người xem.
+- **Chờ Sếp**: thử bản `lpz-v192` trên điện thoại (tải lại 1–2 lần để bỏ cache cũ), nhất là ném đồ 2 máy và hộp gợi ý khi đang chơi Swim/Reef.
+- **Việc tiếp theo**: (1) chặn ném đồ khi đang xem; (2) chạy `audit-ui.js` ba cỡ màn cho hồ sơ; (3) sửa lỗi Sếp báo sau khi thử điện thoại.
+- **Cảnh báo hệ thống còn mở**: `dau-phien.py` từng báo không đọc được nhật ký sao lưu SSD về ổ D (tác vụ `LUMALab sao luu SSD ve o D`).
+- **Lệnh**: chạy thử `python -m http.server 8741 --bind 127.0.0.1`; test `python D:\DUY.LUMA\LUMALab\KHO-TRI-THUC\cong-cu\gon.py -- npm test`; deploy `cd server; npx wrangler deploy`.
+- **Đừng vấp**: nâng `?v=` ở mọi HTML nạp tệp + `BAN` + `#lpVer` mỗi lần sửa. Luật nút chung `aaa.css` rất mạnh (nhiều `:not()`); nút cần ảnh nền phải dùng luật 2 id (`#a#a`) hoặc `!important` inline. Không sửa `poker/game/skin.js`; không bật lại tự động fullscreen; không commit bí mật.
+
+## Quyết định còn hiệu lực
+
+- 21/12: điện thoại dọc là nền tảng chính; Vàng Blocks/Swim trần 35/ngày; 1 Vàng = 3000 chip một chiều; Swim thay ô Đấu trường.
+- 21/12: Sảnh 3D là mặc định, chốt phòng `7.8m`, bỏ `#dock`, đủ 9 khu tương tác trực tiếp; mục Poker đổi thành **LUMA CARD**.
+- 21/12: tắt tự động fullscreen (chỉ bật thủ công trong Cài đặt); giữ nguyên kiểu thẻ phòng cũ và ảnh nền gốc ở sảnh Poker.
+
+<!-- LICH-SU -->
+
 ## Hiện tại (cập nhật 21/12/2026 — `lpz-v189`, commit `5a0f6ba`)
 
 - **Trạng thái git & deploy**:
@@ -32,13 +58,6 @@
   - Luôn nâng `?v=` trên **tất cả HTML nạp tệp** + `BAN` trong `sw.js` + `#lpVer` ở `index.html` & `sanh3d/index.html` (quên nâng cache đã gây lỗi hiển thị cũ trên điện thoại Sếp).
   - Không sửa `poker/game/skin.js`; không đè màu nền lên ảnh nền gốc của Sếp; không bật lại tự động fullscreen; không commit `.env`/bí mật.
 
-## Quyết định còn hiệu lực
-
-- 21/12: điện thoại dọc là nền tảng chính; Vàng Blocks/Swim trần 35/ngày; 1 Vàng = 3000 chip một chiều; Swim thay ô Đấu trường.
-- 21/12: Sảnh 3D là mặc định, chốt phòng `7.8m`, bỏ `#dock`, đủ 9 khu tương tác trực tiếp; mục Poker đổi thành **LUMA CARD**.
-- 21/12: tắt tự động fullscreen (chỉ bật thủ công trong Cài đặt); giữ nguyên kiểu thẻ phòng cũ và ảnh nền gốc ở sảnh Poker.
-
-<!-- LICH-SU -->
 
 ### Hiện tại cũ (21/12 — `lpz-v169`)
 
