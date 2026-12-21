@@ -970,6 +970,7 @@
     b.classList.toggle('glow', ready);
   }
   const TOUR_2D = [
+    { sel: '#ltabs button[data-tab="settings"]', title: 'Đăng nhập Google trước khi chơi', text: 'Mở Cài đặt và đăng nhập tài khoản Google để bảo vệ toàn bộ dữ liệu game (Vàng, Chip, cá, kỷ lục) không bị mất khi đổi máy hay xóa trình duyệt.' },
     { title: 'Chào mừng đến LUMA Plaza', text: 'Đây là sảnh chung của nhiều game. Mình chỉ nhanh cho bạn trong một phút, chạm “Tiếp” nhé.' },
     { sel: '#btnGold', title: 'Vàng — tiền quý', text: 'Chơi game, điểm danh, làm nhiệm vụ đều có Vàng. Vàng dùng để mua đồ đẹp, mở bể cá, đổi sang Chip hoặc mở AI Tool VIP.' },
     { sel: '#btnChip', title: 'Chip — tiền chơi bài', text: 'Chip chỉ dùng ở LUMA CARD (Poker). Hết Chip thì đổi từ Vàng ở Kho Vàng (đổi một chiều).' },

@@ -635,6 +635,7 @@ function paintGuideGem() {
   b.lastChild.textContent = p.done >= p.total && p.bonus ? 'HƯỚNG DẪN' : 'HÀNH TRÌNH ' + p.done + '/' + p.total;
 }
 const TOUR_3D = [
+  {sel: '.tag[data-st="settings"]', title: 'Đăng nhập Google trước khi chơi', text: 'Mở Cài đặt và đăng nhập tài khoản Google để bảo vệ toàn bộ dữ liệu game (Vàng, Chip, cá, kỷ lục) không bị mất khi đổi máy hay xóa trình duyệt.'},
   {title: 'Chào mừng đến LUMA Plaza', text: 'Mỗi vật thể trong phòng là một khu. Chạm vào vật thể (hoặc tên của nó) để vào. Mình chỉ nhanh cho bạn, chạm “Tiếp” nhé.'},
   {sel: '#btnGold', title: 'Vàng — tiền quý', text: 'Chơi game, điểm danh, làm nhiệm vụ đều có Vàng. Vàng dùng mua đồ đẹp, mở bể cá, đổi sang Chip hoặc mở AI Tool VIP.'},
   {sel: '#btnChip', title: 'Chip — tiền chơi bài', text: 'Chip chỉ dùng ở bàn bài LUMA CARD. Hết Chip thì đổi từ Vàng ở Kho Vàng (đổi một chiều).'},
