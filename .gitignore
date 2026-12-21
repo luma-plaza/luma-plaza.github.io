@@ -16,4 +16,4 @@ android/
 __pycache__/
 .claude/settings.local.json
 blocks/tools/goc/
-run/tools/goc/
+swim/tools/goc/

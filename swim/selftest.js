@@ -1,7 +1,8 @@
-/* Tự kiểm lõi LUMA RUN (run/core/run.js) — chạy bằng Node */
+/* Tự kiểm lõi LUMA SWIM (swim/core/swim.js) — chạy bằng Node */
 'use strict';
 const assert = require('assert');
-const R = require('./core/run.js');
+const eq = (a, b, m) => assert.strictEqual(a, b, m);
+const R = require('./core/swim.js');
 let passed = 0;
 function test(name, fn) {
   try { fn(); passed++; console.log('  ok   ' + name); }
@@ -11,6 +12,13 @@ const seeded = (s = 7) => () => (s = (s * 16807) % 2147483647) / 2147483647;
 const clear = g => { g.obs.length = 0; g.nextZ = 1e9; };      // dọn đường để thử từng tình huống
 const put = (g, type, lane, ahead) => g.obs.push({z: g.dist + ahead, lane, type, row: 99, hit: false});
 const run = (g, sec, dt = 1 / 60) => { for (let t = 0; t < sec && !g.over; t += dt) R.step(g, dt); };
+
+test('kỹ năng cá: đổi làn nhanh, bất tử lâu, ngọc trai nhân điểm, loài lạ về mặc định', () => {
+  const g1 = R.newGame(() => .5, 'guppy'), g2 = R.newGame(() => .5, 'neon'), g3 = R.newGame(() => .5, 'arowana'), g4 = R.newGame(() => .5, 'khong-co');
+  eq(g1.perk.lane, .11); eq(g2.perk.invul, 2.3); eq(g3.perk.pearl, 2); eq(g4.perk.lane, undefined);
+  clear(g3); put(g3, 'pearl', 0, 0); R.step(g3, .016);
+  eq(g3.bonus, R.PEARL_BONUS * 2);
+});
 
 test('mọi hàng chướng ngại luôn chừa ít nhất một làn hoàn toàn trống (nhiều hạt giống, đi 6000 m)', () => {
   for (let seed = 1; seed <= 12; seed++) {

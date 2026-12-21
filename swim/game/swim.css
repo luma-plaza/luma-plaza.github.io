@@ -1,4 +1,4 @@
-/* LUMA RUN — giao diện dọc cho điện thoại: rộng 450, cao theo màn (kit/phone.js). Kính tối, nút chính vàng phẳng. */
+/* LUMA SWIM — giao diện dọc cho điện thoại: rộng 450, cao theo màn (kit/phone.js). Kính tối, nút chính vàng phẳng. */
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overscroll-behavior:none}
 body{--hair:#ffffff26;--glass:#07253bcc;--glass2:#0c3a5acc;--gold1:#ffe69a;--gold2:#f2b843;--dim:#9fc8dc;
@@ -59,3 +59,8 @@ svg{width:26px;height:26px;display:block}
 .rnFps{position:absolute;left:8px;bottom:4px;z-index:7;font:10px/1.3 monospace;color:#9fe;opacity:.6;white-space:pre;pointer-events:none}
 @media (hover:none){.onKeys{display:none}}
 @media (hover:hover) and (pointer:fine){.onTouch{display:none}}
+
+.pick{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0 2px}
+.pick button{min-height:44px;min-width:56px;padding:0 12px;border:0;border-radius:999px;color:#fff;font-weight:700;font-size:13px;background:var(--glass2);box-shadow:inset 0 0 0 1px var(--hair)}
+.pick button.on{background:color-mix(in oklab,var(--c) 38%,#06202e);box-shadow:inset 0 0 0 2px var(--c)}
+.perk{font-size:12px;margin:4px 0}

@@ -1,5 +1,5 @@
-# Dựng mô hình LUMA RUN (cá, san hô, lưới, đá, sứa, ngọc trai, trang trí hai bờ) -> run/models/run.glb (màu đỉnh, không vật liệu, không ảnh).
-#   blender.exe -b --factory-startup -P tools/blender/build_run.py
+# Dựng mô hình LUMA SWIM (cá, san hô, lưới, đá, sứa, ngọc trai, trang trí hai bờ) -> swim/models/swim.glb (màu đỉnh, không vật liệu, không ảnh).
+#   blender.exe -b --factory-startup -P tools/blender/build_swim.py
 # Quy ước: Blender Z-lên, đầu cá hướng +Y (sang Y-lên của glTF thì mũi cá hướng -Z, đúng hướng chạy); gốc tại tâm đáy, ngọc trai/cá tại tâm.
 import bpy, bmesh, math, os, random
 from mathutils import Matrix, Euler
@@ -135,8 +135,8 @@ bpy.ops.object.select_all(action='DESELECT')
 objs = [o for o in bpy.context.scene.objects if o.type == 'MESH']
 for o in objs: o.select_set(True)
 try:
-    bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, 'run.glb'), use_selection=True, export_format='GLB', export_materials='NONE', export_normals=True, export_yup=True,
+    bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, 'swim.glb'), use_selection=True, export_format='GLB', export_materials='NONE', export_normals=True, export_yup=True,
                               export_vertex_color='ACTIVE', export_active_vertex_color_when_no_material=True)
 except TypeError:
-    bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, 'run.glb'), use_selection=True, export_format='GLB', export_materials='NONE', export_normals=True, export_yup=True)
+    bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, 'swim.glb'), use_selection=True, export_format='GLB', export_materials='NONE', export_normals=True, export_yup=True)
 print('XONG', [(o.name, len(o.data.polygons)) for o in objs])

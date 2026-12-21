@@ -18,7 +18,7 @@ const STATIONS = [
   {id: 'poker',  name: 'LUMA POKER',        tag: 'Texas Hold’em · Sit & Go', live: true,  url: '../poker/index.html',  fx: 'up',    fade: '#fff2c4', x: 0,    z: -1.7, to: [0, 9]},
   {id: 'reef',   name: 'LUMA REEF',         tag: 'Hồ cá VIP · săn biến dị',  live: true,  url: '../fish/index.html',   fx: 'glass', fade: '#2a9fd0', x: -2.0, z: -5.4, to: [.6, 9]},
   {id: 'blocks', name: 'LUMA BLOCKS',       tag: 'Xếp hình kiếm Vàng',       live: true,  url: '../blocks/index.html', fx: 'screen',fade: '#6b2fc0', x: 2.0,  z: -5.4, to: [-.6, 9]},
-  {id: 'runner', name: 'CÁ CHẠY (tên tạm)', tag: 'Chạy vô tận dưới nước · sắp mở', live: false, url: '',            fx: 'dive',  fade: '#0b5f8a', x: 0,    z: -8.3, to: [0, 9]},
+  {id: 'runner', name: 'LUMA SWIM', tag: 'Bơi vô tận dưới nước · né lưới', live: true, url: '../swim/index.html',            fx: 'dive',  fade: '#0b5f8a', x: 0,    z: -8.3, to: [0, 9]},
   {id: 'vault',  name: 'KHO VÀNG',          tag: 'Ví Vàng và Chip',          live: false, url: '../index.html?lobby=2d',        go: 1, fx: 'near',  fade: '#f2bb48', x: 2.0, z: 2.3, to: [-1.2, 9], note: 'Mở Kho Vàng (trong Plaza)'},
   {id: 'daily',  name: 'ĐIỂM DANH',         tag: '7 ngày nhận quà',          live: false, url: '../index.html?lobby=2d',        go: 1, fx: 'near',  fade: '#f2bb48', x: 2.15, z: -8.9, to: [0, 9], note: 'Mở Điểm danh (trong Plaza)'},
   {id: 'friends',name: 'BẠN BÈ',            tag: 'Mời bạn, kết bạn',         live: false, url: '../index.html?lobby=2d&open=friends',        go: 1, fx: 'near',  fade: '#c05a7a', x: -1.9, z: 2.3,  to: [1.2, 9], note: 'Mở Bạn bè (trong Plaza)'}
@@ -244,12 +244,12 @@ cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !pt)
 const up = e => {
   if (!pt || pt.id !== e.pointerId) return;
   const p = pt; pt = null;
-  if (e.type === 'pointerup' && !p.moved && hl && mode === 'idle') { const s = STATIONS.find(k => k.id === hl); if (s.id === 'runner') { toast('Game chạy dưới nước: sắp mở'); hideT = setTimeout(() => setHL(null), 600); } else enter(s); }
+  if (e.type === 'pointerup' && !p.moved && hl && mode === 'idle') { const s = STATIONS.find(k => k.id === hl); enter(s); }
   else if (e.pointerType !== 'mouse') hideT = setTimeout(() => setHL(null), 500);        // kéo rồi nhả: không vào, chỉ tắt sáng
 };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 const sr = $('sr');            // danh sách nút cho bàn phím và trình đọc màn hình
-STATIONS.forEach(s => { const b = document.createElement('button'); b.textContent = s.name + (s.live ? '' : ' (chưa mở)'); b.onclick = () => { if (mode === 'idle') { if (s.id === 'runner') toast('Game chạy dưới nước: sắp mở'); else enter(s); } }; b.onfocus = () => setHL(s.id); b.onblur = () => setHL(null); sr.appendChild(b); });
+STATIONS.forEach(s => { const b = document.createElement('button'); b.textContent = s.name + (s.live ? '' : ' (chưa mở)'); b.onclick = () => { if (mode === 'idle') enter(s); }; b.onfocus = () => setHL(s.id); b.onblur = () => setHL(null); sr.appendChild(b); });
 let toastT; function toast(t) { toastEl.textContent = t; toastEl.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => toastEl.style.opacity = 0, 1600); }
 const hint = $('hint'); let hintGone = false; const hideHint = () => { if (!hintGone) { hintGone = true; hint.style.opacity = 0; } };
 setTimeout(hideHint, 5000);

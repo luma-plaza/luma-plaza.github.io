@@ -26,13 +26,13 @@ Phòng tròn (rotunda), camera đứng giữa, xoay quanh bằng vuốt ngang. M
                       \                      /
    Bạn bè (sofa)  ---   [  BÀN POKER  ]   ---  Reef (bể cá trụ tròn)
                       /      (khu chính)      \
-        Game chạy dưới nước (cổng xoáy nước)   Blocks (máy arcade)
+        Game bơi dưới nước (cổng xoáy nước)   Blocks (máy arcade)
 ```
 
 - **Bàn Poker** ở chính diện lúc vào phòng, to nhất, có đèn chùm rọi xuống.
 - **Reef**: bể cá trụ kính, cá bơi thật bên trong (dùng lại ảnh cá hiện có).
 - **Blocks**: máy arcade, màn hình hiện cảnh chờ của game.
-- **Game chạy vô tận dưới nước** (thay ô Đấu trường, Sếp chốt ý tưởng 21/12: kiểu Temple Run, bối cảnh dưới nước, nhân vật là con cá; tên chưa đặt): một cổng xoáy nước hoặc khung vòm đá có nước xoáy bên trong, nhãn "Sắp mở" cho đến khi game xong.
+- **Game bơi vô tận dưới nước** (thay ô Đấu trường, Sếp chốt ý tưởng 21/12: kiểu Temple Run, bối cảnh dưới nước, nhân vật là con cá; tên chưa đặt): một cổng xoáy nước hoặc khung vòm đá có nước xoáy bên trong, nhãn "Sắp mở" cho đến khi game xong.
 - **Kho Vàng / Điểm danh / Bạn bè**: vật thể trong phòng, bấm mở đúng màn hiện có. Thanh 5 mục dưới đáy vẫn giữ, nên không phải học lại.
 
 ## 3. Điều khiển (điện thoại một tay)
@@ -51,15 +51,15 @@ Camera chạy theo đường cong Catmull-Rom, độ ra vào ease-in-out, góc n
 | **Poker** | Lao thẳng tới bàn, hạ xuống ngang mặt bài, **ngửa lên** nhìn đèn chùm, chùm sáng vàng tràn màn hình rồi hòa vào cảnh Poker (Poker mở bằng ánh sáng giảm dần). |
 | **Reef** | Tiến sát kính, chạm mặt kính thì màn chuyển xanh nước, bọt khí bay lên, vào Reef. |
 | **Blocks** | Phóng vào màn hình arcade đến khi màn hình phủ kín, khớp liền với màn chờ Blocks. |
-| **Game chạy dưới nước** (sau này) | Camera lao xuống xoáy nước, màn chuyển xanh, vào đường chạy. Khác Poker: lao **xuống** thay vì ngửa lên. |
+| **Game bơi dưới nước** (sau này) | Camera lao xuống xoáy nước, màn chuyển xanh, vào đường chạy. Khác Poker: lao **xuống** thay vì ngửa lên. |
 
 Khớp hai chiều: mỗi game là một trang HTML riêng, nên trước khi chuyển trang Plaza ghi `sessionStorage.lpEnter = 'poker'`. Game đọc cờ này để chạy nửa sau của hiệu ứng (ánh sáng giảm dần). Khi về sảnh, Plaza đọc cờ `lpExit` và chạy ngược: camera lùi ra khỏi chính khu vừa chơi.
 
 Giảm chuyển động (`prefers-reduced-motion` hoặc cài đặt "Giảm chuyển động" của Plaza): bỏ bay, chỉ mờ chuyển.
 
-## 4b. Game chạy vô tận dưới nước (ghi nhận ý tưởng, chưa thiết kế riêng)
+## 4b. Game bơi vô tận dưới nước (ghi nhận ý tưởng, chưa thiết kế riêng)
 
-Thay ô Đấu trường hiện tại (`zone-arena.webp`, trạng thái "Sắp mở" trong `core/plaza.js`). Mới ở mức ý tưởng của Sếp: chạy vô tận kiểu Temple Run, dưới nước, nhân vật là con cá. Trang thiết kế riêng đã có: docs/CA-CHAY.md (chờ Sếp duyệt). Cần một trang thiết kế riêng trước khi làm (vòng chơi, điều khiển vuốt trái/phải/lên/xuống, chướng ngại, cách kiếm Vàng với trần ngày, dùng lại cá Reef làm nhân vật?). Khi làm, game này chọn công nghệ riêng (3D nhẹ hoặc 2.5D) và dùng cùng cơ chế vào/ra từ sảnh. Hiện chưa đổi tên hay sửa mã ô Đấu trường.
+Thay ô Đấu trường hiện tại (`zone-arena.webp`, trạng thái "Sắp mở" trong `core/plaza.js`). Mới ở mức ý tưởng của Sếp: bơi vô tận kiểu Temple Run, dưới nước, nhân vật là con cá. Trang thiết kế riêng đã có: docs/LUMA-SWIM.md (chờ Sếp duyệt). Cần một trang thiết kế riêng trước khi làm (vòng chơi, điều khiển vuốt trái/phải/lên/xuống, chướng ngại, cách kiếm Vàng với trần ngày, dùng lại cá Reef làm nhân vật?). Khi làm, game này chọn công nghệ riêng (3D nhẹ hoặc 2.5D) và dùng cùng cơ chế vào/ra từ sảnh. Hiện chưa đổi tên hay sửa mã ô Đấu trường.
 
 ## 5. Ngân sách hiệu năng (đo trên máy thật trước khi chốt)
 
@@ -102,7 +102,7 @@ Rủi ro chính:
 1. Đồng ý đưa **Three.js** vào repo (thư viện dựng hình, vài trăm KB nén)?
 2. Phong cách: **low-poly sang trọng** (nhẹ, hợp bộ LUMALab) hay **thực tế hơn** (đẹp hơn nhưng nặng và tốn công)?
 3. Giữ sảnh 2D làm "Chế độ nhẹ" (em khuyên giữ)?
-4. Game chạy dưới nước: đồng ý để làm trang thiết kế riêng sau khi xong S0?
+4. Game bơi dưới nước: đồng ý để làm trang thiết kế riêng sau khi xong S0?
 5. Bắt đầu bằng **S0** để thử cảm giác trước khi vẽ phòng thật?
 
 

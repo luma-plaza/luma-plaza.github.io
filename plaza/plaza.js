@@ -335,7 +335,7 @@
   // ---------- dựng giao diện ----------
   const ART = {
     blocks: '../img/zone-blocks.webp',
-    arena: '../img/zone-arena.webp',
+    swim: '../img/zone-swim.webp',
     fish: '../img/zone-adventure.webp',
     adventure: '../img/zone-adventure.webp'
   };
@@ -623,7 +623,7 @@
     $('gmHero').style.setProperty('--hero', 'url(../img/bg-lobby.webp)');
     $('gmTitle').textContent = 'Sự kiện Plaza';
     $('gmSub').textContent = 'Một tài khoản · Một ví Vàng & Bạn bè chung';
-    $('gmDesc').textContent = 'LUMA POKER đã mở cửa trong Sảnh Plaza. LUMA Reef và LUMA Blocks đã mở; Đấu trường và Phiêu lưu đang được dựng để bạn thay đổi không khí và kiếm Vàng tự do.';
+    $('gmDesc').textContent = 'LUMA POKER đã mở cửa trong Sảnh Plaza. LUMA Reef, LUMA Blocks và LUMA Swim đã mở; Phiêu lưu đang được dựng để bạn thay đổi không khí và kiếm Vàng tự do.';
     $('gmMeta').innerHTML = 'Hạn mức đồng bộ offline máy chủ hiện tại: <b>100M chip/ngày</b> &amp; <b>1.000 vàng/ngày</b>.';
     openOvl('gameOvl', 'hub');
   }

@@ -1,6 +1,6 @@
-# LUMA RUN — game chạy vô tận dưới nước (đề xuất thiết kế)
+# LUMA SWIM — game bơi vô tận dưới nước (đề xuất thiết kế)
 
-Thay ô **Đấu trường** (đang "Sắp mở"). Tên tạm **LUMA RUN** (trong phòng 3D đang hiện "CÁ CHẠY (tên tạm)"). Trạng thái: **đề xuất của Claude, Sếp chưa duyệt**; chưa có mã. Mọi con số dưới đây là giá trị đề xuất, chỉnh trong một tệp hằng số như Blocks.
+Thay ô **Đấu trường** (đang "Sắp mở"). Tên tạm **LUMA SWIM** (trong phòng 3D đang hiện "CÁ CHẠY (tên tạm)"). Trạng thái: **đề xuất của Claude, Sếp chưa duyệt**; chưa có mã. Mọi con số dưới đây là giá trị đề xuất, chỉnh trong một tệp hằng số như Blocks.
 
 ## 1. Vòng chơi một câu
 
@@ -53,7 +53,7 @@ Theo cùng khuôn với Blocks: đạt **mốc quãng đường trong MỘT ván
 | 4.500 m | 5 |
 
 - Trần riêng **100 Vàng/ngày** cho game này (đề xuất bằng Blocks; có cộng chung vào một trần tổng toàn Plaza hay không là việc Sếp quyết).
-- Lưu `lpRunState` (kỷ lục, số ván, cá đang chọn), ví ghi `lpSharedWallet` với `source:'run'`.
+- Lưu `lpSwimState` (kỷ lục, số ván, cá đang chọn), ví ghi `lpSharedWallet` với `source:'run'`.
 - Tránh gian lận cục bộ: quãng đường tính theo thời gian chạy và tốc độ trần (không tin số liệu do giao diện gửi); khi có đăng nhập Google, máy chủ VAULT kiểm tốc độ tối đa theo thời gian ván trước khi cộng Vàng (làm ở bước nối máy chủ, sau bản thử).
 - Không có mua bằng tiền thật, không thưởng thua, không chuyển Vàng giữa người chơi.
 
@@ -67,7 +67,7 @@ Nhạc nền riêng sinh bằng ACE-Step như Blocks (một bản "dưới nư�
 
 ## 9. Tích hợp vào Plaza
 
-- Thư mục `run/` (`run/index.html`, `run/core/run.js` lõi thuần logic: bộ tạo đoạn, va chạm, điểm, Vàng; `run/game/` phần vẽ + nhập liệu; `run/selftest.js` vào `npm test`).
+- Thư mục `run/` (`swim/index.html`, `swim/core/swim.js` lõi thuần logic: bộ tạo đoạn, va chạm, điểm, Vàng; `swim/game/` phần vẽ + nhập liệu; `swim/selftest.js` vào `npm test`).
 - Đăng ký id `run` trong `core/plaza.js` (đổi ô Đấu trường), ảnh thẻ mới `img/zone-run.webp` (Codex vẽ), thêm vào `sw.js` (nhớ tăng BAN).
 - Phòng 3D: cổng xoáy "Cá chạy" mở thật (bỏ "Sắp mở"), đổi chữ thành tên chốt, vào bằng hiệu ứng "lao xuống xoáy" đã có.
 - Về Plaza từ game: dùng cơ chế `lpEnter/lpExit` hiện có (không cần mã thêm trong game ngoài link `../index.html`).
@@ -75,17 +75,17 @@ Nhạc nền riêng sinh bằng ACE-Step như Blocks (một bản "dưới nư�
 ## 10. Mốc làm (mỗi mốc kiểm và commit riêng)
 
 - **R0 — bản thử xám (1 phiên):** 3 làn, cá là khối, chướng ngại là khối, vuốt/chạm, 3 tim, đếm mét, kết thúc và chơi lại. Test bộ tạo màn luôn có đường thoát. Kiểm 360×640/390×844/412×915, đo FPS.
-- **R1 — Vàng và lưu:** mốc Vàng, trần ngày, lưu `lpRunState`, nối ví; hiển thị theo khung Blocks.
+- **R1 — Vàng và lưu:** mốc Vàng, trần ngày, lưu `lpSwimState`, nối ví; hiển thị theo khung Blocks.
 - **R2 — hình đẹp:** đoạn đường nướng sáng từ Blender, mô hình cá thấp tam giác, hiệu ứng nước, nhạc.
 - **R3 — nối Plaza:** ô thẻ, cổng 3D mở thật, precache, kỹ năng cá, cửa hàng trang trí.
 
-## 11. Sếp đã chốt (21/12): camera 3D; các mục còn lại theo đề xuất (tên LUMA RUN, luật Vàng mục 6, cá Reef làm áo ở bước sau)
+## 11. Sếp đã chốt (21/12): camera 3D; các mục còn lại theo đề xuất (tên LUMA SWIM, luật Vàng mục 6, cá Reef làm áo ở bước sau)
 
 Tiến độ: R2 (mô hình Blender + nhạc) đã làm, xem TRANG-THAI. R0 và R1 (lõi + Vàng + lưu) đã làm trong run/ (bản thử hình khối, chưa nhạc, chưa nối Plaza, chưa vào sw.js). Điểm quãng đường = mét + 5 điểm mỗi ngọc trai.
 
 ## 11b. (cũ) Cần chốt trước khi làm R0
 
-1. **Tên game** (LUMA RUN là tên tạm; hợp với ô "Đấu trường" cũ thế nào).
+1. **Tên game** (LUMA SWIM là tên tạm; hợp với ô "Đấu trường" cũ thế nào).
 2. **Luật Vàng** ở mục 6 (mốc quãng đường, trần 100/ngày, tính chung hay riêng với trần tổng).
 3. **Camera sau lưng 3D** (đề xuất, đẹp nhưng tốn công hơn) hay **nhìn ngang 2D cuộn** (nhẹ máy hơn, dễ làm hơn).
 4. Có cho **cá Reef làm áo nhân vật** không, hay chỉ một cá mặc định.

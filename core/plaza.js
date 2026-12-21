@@ -57,15 +57,17 @@
       liveUrl: 'blocks/index.html'
     },
     {
-      id: 'arena',
-      name: 'Đấu trường',
-      sub: 'Đối kháng nhanh · Xếp hạng',
-      desc: 'Trận đấu 2–3 phút căng thẳng, leo hạng theo mùa và rinh thưởng Vàng mỗi tuần.',
-      status: 'soon',
-      badge: 'Sắp mở',
-      accent: 'red',
+      id: 'swim',
+      name: 'LUMA Swim',
+      sub: 'Bơi vô tận · Né lưới · Đổi Vàng',
+      desc: 'Điều khiển cá lao đi dưới đại dương, vuốt đổi làn, nhảy qua san hô, lặn dưới lưới. Cá nuôi trong Hồ Cá có kỹ năng riêng. Đạt mốc quãng đường là nhận Vàng chung (tối đa 100 Vàng mỗi ngày).',
+      status: 'live',
+      badge: 'Đang mở',
+      accent: 'blue',
       currency: 'Vàng',
-      earnGold: true
+      earnGold: true,
+      localPath: 'swim/index.html',
+      liveUrl: 'swim/index.html'
     },
     {
       id: 'fish',

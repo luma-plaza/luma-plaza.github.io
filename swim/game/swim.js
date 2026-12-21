@@ -1,11 +1,11 @@
-/* LUMA RUN — phần hiển thị 3D, điều khiển, Vàng. Luật ở core/run.js. Bản thử R0/R1: hình khối đơn giản, chưa có nhạc. Thiết kế điện thoại dọc. */
+/* LUMA SWIM — phần hiển thị 3D, điều khiển, Vàng. Luật ở core/swim.js. Bản thử R0/R1: hình khối đơn giản, chưa có nhạc. Thiết kế điện thoại dọc. */
 import * as THREE from 'three';
 import { GLTFLoader } from '../../vendor/addons/loaders/GLTFLoader.js';
 
-const R = window.RUN_CORE;
+const R = window.SWIM_CORE;
 const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
-const K_SAVE = 'lpRunState', K_SW = 'lpSharedWallet', K_PREFS = 'lpPrefs';
+const K_SAVE = 'lpSwimState', K_SW = 'lpSharedWallet', K_PREFS = 'lpPrefs';
 const lsJ = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const todayIso = () => new Date().toLocaleDateString('sv-SE');
@@ -22,7 +22,7 @@ function readWallet() {
 }
 function addGold(n) {
   const cur = readWallet();
-  lsSet(K_SW, {chips: cur.chips, gold: cur.gold + n, updatedAt: Date.now(), source: 'run'});
+  lsSet(K_SW, {chips: cur.chips, gold: cur.gold + n, updatedAt: Date.now(), source: 'swim'});
   $('goldNum').textContent = fmt(cur.gold + n);
 }
 let save = R.normalizeSave(lsJ(K_SAVE));
@@ -38,8 +38,8 @@ function beep(f, d, type, v, delay) {
   o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); gn.gain.setValueAtTime((v || .08) * (p.svol ?? .9), t); gn.gain.exponentialRampToValueAtTime(.0001, t + d);
   o.connect(gn); gn.connect(ac.destination); o.start(t); o.stop(t + d);
 }
-/* nhạc nền (run/audio/bgm-run.m4a, vòng lặp): chỉ bắt đầu sau lần chạm đầu; nhanh dần theo tốc độ; theo lpPrefs.music */
-const bgm = new Audio('audio/bgm-run.m4a'); bgm.loop = true; bgm.preload = 'auto';
+/* nhạc nền (swim/audio/bgm-swim.m4a, vòng lặp): chỉ bắt đầu sau lần chạm đầu; nhanh dần theo tốc độ; theo lpPrefs.music */
+const bgm = new Audio('audio/bgm-swim.m4a'); bgm.loop = true; bgm.preload = 'auto';
 let bgmOn = false;
 function musicSet(on, quiet) {
   bgmOn = on;
@@ -141,7 +141,7 @@ function build(o) {
 }
 const views = new Map();
 
-/* ---------- mô hình dựng bằng Blender (run/models/run.glb); lỗi thì giữ hình khối tạm ở trên ---------- */
+/* ---------- mô hình dựng bằng Blender (swim/models/swim.glb); lỗi thì giữ hình khối tạm ở trên ---------- */
 let tpl = null;
 const vmat = (o = {}) => new THREE.MeshStandardMaterial(Object.assign({vertexColors: true, roughness: .75, metalness: 0}, o));
 const MV = {body: vmat({roughness: .5}), solid: vmat(), jelly: vmat({emissive: 0x6a22b8, emissiveIntensity: .55, transparent: true, opacity: .92, roughness: .35}), pearl: vmat({roughness: .15, emissive: 0xaedcff, emissiveIntensity: .7})};
@@ -168,7 +168,7 @@ function applyModels() {
   }
   for (const v of views.values()) scene.remove(v); views.clear();      // dựng lại chướng ngại bằng mô hình mới
 }
-new GLTFLoader().load('models/run.glb', gl => {
+new GLTFLoader().load('models/swim.glb', gl => {
   tpl = {}; gl.scene.traverse(o => { if (o.isMesh) { tpl[o.name.replace(/\.?0\d\d$/, '')] = o; o.position.set(o.name.startsWith('fish_tail') ? o.position.x : 0, o.name.startsWith('fish_tail') ? o.position.y : 0, o.name.startsWith('fish_tail') ? o.position.z : 0); } });
   applyModels();
 }, undefined, e => console.warn('Không nạp được mô hình, dùng hình khối tạm', e));
@@ -199,14 +199,26 @@ const settingsHtml = () => {
   const p = prefs(), row = (k, label) => '<label>' + label + '<input type="checkbox" data-k="' + k + '"' + (p[k] !== false ? ' checked' : '') + '></label>';
   return '<div class="sets">' + row('music', 'Nhạc nền') + row('sfx', 'Âm thanh') + row('hap', 'Rung') + '<label>Giảm chuyển động<input type="checkbox" data-k="calm"' + (p.calm ? ' checked' : '') + '></label></div>';
 };
+/* chọn cá từ Hồ Cá (lpFishState): mỗi loài một kỹ năng nhỏ, màu thân theo loài */
+const FISH_COL = {guppy: '#ff8a5b', goldfish: '#ff9f1c', neon: '#38bdf8', betta: '#a855f7', angel: '#e2e8f0', koi: '#ef4444', discus: '#14b8a6', arowana: '#f59e0b'};
+const K_PICK = 'lpSwimFish';
+const owned = () => { const st = lsJ('lpFishState'), set = new Set(); for (const f of (st && Array.isArray(st.fish) ? st.fish : [])) if (f && R.PERKS[f.speciesId]) set.add(f.speciesId); return Object.keys(R.PERKS).filter(k => set.has(k)); };
+const pickId = () => { const p = lsJ(K_PICK); return p && owned().includes(p) ? p : 'none'; };
+function paintFish() { if (typeof MV === 'undefined' || !MV.body) return; const id = pickId(); MV.body.color.set(FISH_COL[id] || '#ffffff').lerp(new THREE.Color('#ffffff'), id === 'none' ? 1 : .3); }
+function pickerHtml() {
+  const ids = ['none'].concat(owned()), cur = pickId(), p = R.PERKS[cur];
+  return '<div class="pick">' + ids.map(id => '<button data-f="' + id + '" class="' + (id === cur ? 'on' : '') + '" style="--c:' + (FISH_COL[id] || '#fff') + '">' + (id === 'none' ? 'Mặc định' : R.PERKS[id].name.replace('Cá ', '')) + '</button>').join('') + '</div>' +
+    '<p class="perk"><b>' + p.name + '</b> · ' + p.text + '</p>' + (ids.length === 1 ? '<p class="perk">Nuôi cá trong LUMA Hồ Cá để mở kỹ năng.</p>' : '');
+}
 function showReady() {
   mode = 'ready'; musicSet(false);
-  overlay('<h2>LUMA RUN</h2><p>Chạy dưới nước, né chướng ngại, ăn ngọc trai. Bản thử.</p><div class="tiers">' +
+  overlay('<h2>LUMA SWIM</h2><p>Bơi dưới nước, né chướng ngại, ăn ngọc trai. Bản thử.</p>' + pickerHtml() + '<div class="tiers">' +
     R.REWARD_TIERS.map(t => '<div><span>Đạt ' + fmt(t.score) + ' m</span><b>' + t.gold + ' Vàng</b></div>').join('') +
     '<div><span>Tối đa mỗi ngày</span><b>' + R.DAILY_GOLD_CAP + ' Vàng</b></div></div>' +
     '<p>Kỷ lục: <b style="color:#fff">' + fmt(save.best) + ' m</b></p><button class="btnGold" id="goBtn">BẮT ĐẦU</button>' +
     '<p style="margin-top:10px"><span class="onTouch">Vuốt trái/phải đổi làn · lên nhảy · xuống lặn · chạm nửa màn để đổi làn</span><span class="onKeys">← → đổi làn · ↑ nhảy · ↓ lặn</span></p>');
   $('goBtn').onclick = start;
+  document.querySelectorAll('.pick button').forEach(b => b.onclick = () => { lsSet(K_PICK, b.dataset.f); paintFish(); showReady(); });
 }
 function showPause() {
   mode = 'paused'; musicSet(true, true);
@@ -223,7 +235,7 @@ function showOver() {
   $('goBtn').onclick = start;
 }
 function start() {
-  g = R.newGame(); R.rollDay(save, todayIso()); mode = 'play'; last = 0; shake = 0; blink = 0; overlay('');
+  paintFish(); g = R.newGame(null, pickId()); R.rollDay(save, todayIso()); mode = 'play'; last = 0; shake = 0; blink = 0; overlay('');
   for (const v of views.values()) scene.remove(v); views.clear();
   paintHearts(); updateHud(); musicSet(true); try { bgm.currentTime = 0; } catch (e) {} unlock(); $('hint').classList.remove('off'); setTimeout(() => $('hint').classList.add('off'), 4500);
 }
@@ -334,4 +346,4 @@ function frame(now) {
 }
 paintHearts(); updateHud(); showReady();
 requestAnimationFrame(frame);
-window.RUN = {bgm, get g() { return g; }, get mode() { return mode; }, start, R, info: () => renderer.info.render};
+window.SWIM = {bgm, get g() { return g; }, get mode() { return mode; }, start, R, info: () => renderer.info.render};

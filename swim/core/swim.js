@@ -1,9 +1,9 @@
-/* LUMA RUN — lõi luật chạy vô tận dưới nước (thuần logic, không chạm DOM, chạy được trong Node).
- * Thiết kế: docs/CA-CHAY.md. Đơn vị mét; 3 làn; cá đứng yên ở z=0, thế giới trôi về phía cá (dist tăng dần).
+/* LUMA SWIM — lõi luật bơi vô tận dưới nước (thuần logic, không chạm DOM, chạy được trong Node).
+ * Thiết kế: docs/LUMA-SWIM.md. Đơn vị mét; 3 làn; cá đứng yên ở z=0, thế giới trôi về phía cá (dist tăng dần).
  * Vàng: đạt mốc quãng đường (mét + thưởng ngọc trai) trong MỘT ván thì nhận Vàng ngay, có trần theo ngày (DAILY_GOLD_CAP). */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.RUN_CORE = factory();
+  else root.SWIM_CORE = factory();
 })(this, function () {
   'use strict';
   const LANES = 3, LANE_W = 1.7, LANE_TIME = .16;           // làn -1,0,1; đổi làn mất 0,16 giây
@@ -11,6 +11,19 @@
   const JUMP_T = .75, JUMP_H = 1.7, DIVE_T = .65;            // nhảy / lặn kéo dài bao lâu
   const V0 = 8, V_MAX = 18, V_RAMP = 250;                    // tốc độ: 8 + dist/250, trần 18 m/giây
   const SPAWN_AHEAD = 70, BEHIND = 6;
+  /* kỹ năng theo loài cá trong Hồ Cá (chỉ nhỏ, không đổi số tim; lane = giây đổi làn, invul = giây bất tử sau va, jh = độ cao nhảy, pearl = nhân điểm ngọc) */
+  const PERKS = {
+    none:     {name: 'Cá mặc định',   text: 'Không có kỹ năng'},
+    guppy:    {name: 'Cá Bảy Màu',    text: 'Đổi làn nhanh hơn',            lane: .11},
+    goldfish: {name: 'Cá Vàng',       text: 'Ngọc trai đáng giá gấp rưỡi',  pearl: 1.5},
+    neon:     {name: 'Cá Neon',       text: 'Bất tử lâu hơn sau va chạm',   invul: 2.3},
+    betta:    {name: 'Cá Betta',      text: 'Bất tử lâu hơn, đổi làn nhanh', invul: 1.9, lane: .13},
+    angel:    {name: 'Cá Thiên Thần', text: 'Nhảy cao hơn',                 jh: 2.1},
+    koi:      {name: 'Cá Koi',        text: 'Nhảy cao, ngọc trai gấp rưỡi', jh: 2.0, pearl: 1.5},
+    discus:   {name: 'Cá Đĩa',        text: 'Đổi làn nhanh, bất tử lâu',    lane: .12, invul: 1.9},
+    arowana:  {name: 'Cá Rồng',       text: 'Ngọc trai gấp đôi',            pearl: 2}
+  };
+  const perkOf = id => Object.assign({}, PERKS[id] || PERKS.none);
   const PEARL_BONUS = 5;                                     // mỗi ngọc trai cộng 5 điểm quãng đường
   const REWARD_TIERS = [{score: 500, gold: 1}, {score: 1200, gold: 2}, {score: 2500, gold: 3}, {score: 4500, gold: 5}];
   const DAILY_GOLD_CAP = 100;
@@ -20,12 +33,12 @@
   const speedAt = dist => Math.min(V_MAX, V0 + dist / V_RAMP);
   const rowGap = dist => Math.max(9.5, 18 - dist / 220);   // luôn đủ chỗ đổi 2 làn (2 × 0,16 giây × 18 m/s ≈ 5,8 m)
 
-  function newGame(rng) {
+  function newGame(rng, perkId) {
     rng = rng || Math.random;
     const g = {
       rng, t: 0, dist: 0, bonus: 0, pearls: 0, hearts: HEARTS, invul: 0, over: false,
       lane: 0, x: 0, fromX: 0, moveT: 1,                     // x: vị trí ngang hiện tại (mét), moveT 0..1 trong lúc đổi làn
-      jumpT: 0, diveT: 0, claimed: 0,
+      jumpT: 0, diveT: 0, claimed: 0, perk: perkOf(perkId),
       obs: [], nextZ: 22, events: [], rowId: 0
     };
     gen(g);
@@ -61,7 +74,7 @@
   }
   function jump(g) { if (g.over || g.jumpT > 0 || g.diveT > 0) return false; g.jumpT = JUMP_T; g.events.push({e: 'jump'}); return true; }
   function dive(g) { if (g.over || g.diveT > 0 || g.jumpT > 0) return false; g.diveT = DIVE_T; g.events.push({e: 'dive'}); return true; }
-  const air = g => g.jumpT > 0 ? Math.sin((1 - g.jumpT / JUMP_T) * Math.PI) * JUMP_H : 0;     // độ cao (m)
+  const air = g => g.jumpT > 0 ? Math.sin((1 - g.jumpT / JUMP_T) * Math.PI) * ((g.perk && g.perk.jh) || JUMP_H) : 0;     // độ cao (m)
   const deep = g => g.diveT > 0 ? Math.sin((1 - g.diveT / DIVE_T) * Math.PI) : 0;               // độ sâu 0..1
 
   /* Có né được chướng ngại này không, ở thời điểm hiện tại? */
@@ -76,7 +89,7 @@
     if (g.over) return g;
     g.t += dt; g.invul = Math.max(0, g.invul - dt);
     g.dist += speedAt(g.dist) * dt;
-    if (g.moveT < 1) { g.moveT = Math.min(1, g.moveT + dt / LANE_TIME); const k = g.moveT * g.moveT * (3 - 2 * g.moveT); g.x = g.fromX + (laneX(g.lane) - g.fromX) * k; }
+    if (g.moveT < 1) { g.moveT = Math.min(1, g.moveT + dt / ((g.perk && g.perk.lane) || LANE_TIME)); const k = g.moveT * g.moveT * (3 - 2 * g.moveT); g.x = g.fromX + (laneX(g.lane) - g.fromX) * k; }
     else g.x = laneX(g.lane);
     if (g.jumpT > 0) g.jumpT = Math.max(0, g.jumpT - dt);
     if (g.diveT > 0) g.diveT = Math.max(0, g.diveT - dt);
@@ -85,10 +98,10 @@
       const dz = o.z - g.dist;                              // >0: còn ở phía trước
       if (dz > .55 || dz < -.55) continue;
       if (Math.abs(g.x - laneX(o.lane)) > LANE_W * .45) continue;
-      if (o.type === 'pearl') { o.hit = true; g.pearls++; g.bonus += PEARL_BONUS; g.events.push({e: 'pearl'}); continue; }
+      if (o.type === 'pearl') { o.hit = true; g.pearls++; g.bonus += Math.round(PEARL_BONUS * ((g.perk && g.perk.pearl) || 1)); g.events.push({e: 'pearl'}); continue; }
       if (dodges(g, o.type)) continue;
       if (g.invul > 0) continue;
-      o.hit = true; g.hearts--; g.invul = INVUL; g.events.push({e: 'hit', type: o.type});
+      o.hit = true; g.hearts--; g.invul = (g.perk && g.perk.invul) || INVUL; g.events.push({e: 'hit', type: o.type});
       if (g.hearts <= 0) { g.over = true; g.events.push({e: 'over'}); break; }
     }
     g.obs = g.obs.filter(o => o.z > g.dist - BEHIND);
@@ -120,7 +133,7 @@
   function endGame(save, g) { save.best = Math.max(save.best, score(g)); save.games++; save.pearls += g.pearls; return save; }
 
   return {
-    LANES, LANE_W, HEARTS, INVUL, JUMP_T, JUMP_H, DIVE_T, REWARD_TIERS, DAILY_GOLD_CAP, TYPES, PEARL_BONUS,
+    PERKS, perkOf, LANES, LANE_W, HEARTS, INVUL, JUMP_T, JUMP_H, DIVE_T, REWARD_TIERS, DAILY_GOLD_CAP, TYPES, PEARL_BONUS,
     newGame, step, laneMove, jump, dive, air, deep, dodges, drain, score, speedAt, rowGap, laneX, gen,
     tierGold, nextTier, newSave, normalizeSave, rollDay, claim, endGame
   };
