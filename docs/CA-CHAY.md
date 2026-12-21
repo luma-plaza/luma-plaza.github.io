@@ -81,7 +81,7 @@ Nhạc nền riêng sinh bằng ACE-Step như Blocks (một bản "dưới nư�
 
 ## 11. Sếp đã chốt (21/12): camera 3D; các mục còn lại theo đề xuất (tên LUMA RUN, luật Vàng mục 6, cá Reef làm áo ở bước sau)
 
-Tiến độ: R0 và R1 (lõi + Vàng + lưu) đã làm trong run/ (bản thử hình khối, chưa nhạc, chưa nối Plaza, chưa vào sw.js). Điểm quãng đường = mét + 5 điểm mỗi ngọc trai.
+Tiến độ: R2 (mô hình Blender + nhạc) đã làm, xem TRANG-THAI. R0 và R1 (lõi + Vàng + lưu) đã làm trong run/ (bản thử hình khối, chưa nhạc, chưa nối Plaza, chưa vào sw.js). Điểm quãng đường = mét + 5 điểm mỗi ngọc trai.
 
 ## 11b. (cũ) Cần chốt trước khi làm R0
 

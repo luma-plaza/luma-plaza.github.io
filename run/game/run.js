@@ -1,5 +1,6 @@
 /* LUMA RUN — phần hiển thị 3D, điều khiển, Vàng. Luật ở core/run.js. Bản thử R0/R1: hình khối đơn giản, chưa có nhạc. Thiết kế điện thoại dọc. */
 import * as THREE from 'three';
+import { GLTFLoader } from '../../vendor/addons/loaders/GLTFLoader.js';
 
 const R = window.RUN_CORE;
 const $ = id => document.getElementById(id);
@@ -9,7 +10,7 @@ const lsJ = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); }
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const todayIso = () => new Date().toLocaleDateString('sv-SE');
 const fmt = n => Number(n).toLocaleString('vi-VN');
-const prefs = () => Object.assign({sfx: true, hap: true, calm: false, svol: .9}, lsJ(K_PREFS) || {});
+const prefs = () => Object.assign({sfx: true, music: true, hap: true, calm: false, svol: .9, mvol: .8}, lsJ(K_PREFS) || {});
 const setPref = (k, v) => lsSet(K_PREFS, Object.assign(lsJ(K_PREFS) || {}, {[k]: v}));
 const calm = () => prefs().calm || (matchMedia('(prefers-reduced-motion: reduce)').matches && !Q.has('motion'));
 
@@ -30,14 +31,22 @@ const persist = () => lsSet(K_SAVE, save);
 
 /* ---------- âm thanh đơn giản (WebAudio), theo lpPrefs ---------- */
 let ac = null;
-const unlock = () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {} };
+const unlock = () => { try { if (bgmOn && bgm.paused && prefs().music !== false) musicSet(true); ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {} };
 function beep(f, d, type, v, delay) {
   const p = prefs(); if (!p.sfx || !ac) return;
   const t = ac.currentTime + (delay || 0), o = ac.createOscillator(), gn = ac.createGain();
   o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); gn.gain.setValueAtTime((v || .08) * (p.svol ?? .9), t); gn.gain.exponentialRampToValueAtTime(.0001, t + d);
   o.connect(gn); gn.connect(ac.destination); o.start(t); o.stop(t + d);
 }
-const buzz = ms => { if (prefs().hap && navigator.vibrate) navigator.vibrate(ms); };
+/* nhạc nền (run/audio/bgm-run.m4a, vòng lặp): chỉ bắt đầu sau lần chạm đầu; nhanh dần theo tốc độ; theo lpPrefs.music */
+const bgm = new Audio('audio/bgm-run.m4a'); bgm.loop = true; bgm.preload = 'auto';
+let bgmOn = false;
+function musicSet(on, quiet) {
+  bgmOn = on;
+  const p = prefs(); bgm.volume = Math.max(0, Math.min(1, (p.mvol ?? .8) * (quiet ? .35 : .7)));
+  if (on && p.music !== false) { const pr = bgm.play(); if (pr && pr.catch) pr.catch(() => {}); } else bgm.pause();
+}
+const buzz = ms => { if (prefs().hap && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(ms); };
 
 /* ---------- cảnh 3D ---------- */
 const stage = $('stage'), cv = $('cv');
@@ -89,7 +98,7 @@ const bubbles = new THREE.Points(bubGeo, new THREE.PointsMaterial({color: 0xdff6
 scene.add(bubbles);
 
 // cá của người chơi (mặt quay về phía -z)
-const fish = new THREE.Group(), tail = new THREE.Group();
+const fish = new THREE.Group(); let tail = new THREE.Group();
 {
   const body = mesh(new THREE.SphereGeometry(.5, 14, 10), M(0xff8a3d, {roughness: .5, emissive: 0x4a1a00}));
   body.scale.set(.62, .75, 1.35); fish.add(body);
@@ -119,6 +128,7 @@ const netTex = (() => {
 mat.net.map = netTex; mat.net.alphaTest = .2;
 function build(o) {
   const g = new THREE.Group();
+  if (tpl) return buildModel(o);
   if (o.type === 'coral') { for (let k = 0; k < 3; k++) g.add(mesh(geo.cone, mat.coral[k % 2], (k - 1) * .42, .52 + (k === 1 ? .25 : 0), (k % 2) * .18).translateY(0)); g.children[1].scale.y = 1.35; }
   else if (o.type === 'net') {
     for (const sx of [-1, 1]) g.add(mesh(geo.post, mat.post, sx * (LW * .48), 1.5, 0));
@@ -130,6 +140,38 @@ function build(o) {
   scene.add(g); return g;
 }
 const views = new Map();
+
+/* ---------- mô hình dựng bằng Blender (run/models/run.glb); lỗi thì giữ hình khối tạm ở trên ---------- */
+let tpl = null;
+const vmat = (o = {}) => new THREE.MeshStandardMaterial(Object.assign({vertexColors: true, roughness: .75, metalness: 0}, o));
+const MV = {body: vmat({roughness: .5}), solid: vmat(), jelly: vmat({emissive: 0x6a22b8, emissiveIntensity: .55, transparent: true, opacity: .92, roughness: .35}), pearl: vmat({roughness: .15, emissive: 0xaedcff, emissiveIntensity: .7})};
+for (const k in MV) MV[k].color.setScalar(1.0);   // màu đỉnh nướng hơi tối: nhân sáng lên
+const part = (name, material) => { const m = tpl[name].clone(); m.material = material; return m; };
+function buildModel(o) {
+  const g = new THREE.Group();
+  if (o.type === 'coral') g.add(part('coral', MV.solid));
+  else if (o.type === 'net') { g.add(part('net_posts', MV.solid)); g.add(mesh(new THREE.PlaneGeometry(LW * .82, 2.0), mat.net, 0, 2.05, 0)); }
+  else if (o.type === 'rock') { const r = part('rock', MV.solid); r.rotation.y = o.z * 1.7; g.add(r); }
+  else if (o.type === 'jelly') g.add(part('jelly', MV.jelly));
+  else if (o.type === 'pearl') { const p = part('pearl', MV.pearl); p.position.y = 1.0; g.add(p); }
+  scene.add(g); return g;
+}
+function applyModels() {
+  fish.clear(); fish.add(part('fish_body', MV.body)); tail = part('fish_tail', MV.body); fish.add(tail); fish.scale.setScalar(1.3);
+  for (const d of decor) scene.remove(d);
+  decor.length = 0;
+  const names = ['decor_a', 'decor_b', 'decor_c', 'decor_d', 'decor_a', 'decor_b'];
+  for (let side = -1; side <= 1; side += 2) for (let i = 0; i < 14; i++) {
+    const g = new THREE.Group(), m = part(names[(i * 5 + (side > 0 ? 2 : 0)) % names.length], MV.solid), sc = (names[(i * 5 + (side > 0 ? 2 : 0)) % names.length] === 'decor_c' ? .55 : .9) + Math.random() * (names[(i * 5 + (side > 0 ? 2 : 0)) % names.length] === 'decor_c' ? .4 : 1.1);
+    m.scale.setScalar(sc); m.rotation.y = Math.random() * 6.28; g.add(m);
+    g.userData = {i, side, off: FLOOR_W / 2 + 1.4 + Math.random() * 3.5}; decor.push(g); scene.add(g);
+  }
+  for (const v of views.values()) scene.remove(v); views.clear();      // dựng lại chướng ngại bằng mô hình mới
+}
+new GLTFLoader().load('models/run.glb', gl => {
+  tpl = {}; gl.scene.traverse(o => { if (o.isMesh) { tpl[o.name.replace(/\.?0\d\d$/, '')] = o; o.position.set(o.name.startsWith('fish_tail') ? o.position.x : 0, o.name.startsWith('fish_tail') ? o.position.y : 0, o.name.startsWith('fish_tail') ? o.position.z : 0); } });
+  applyModels();
+}, undefined, e => console.warn('Không nạp được mô hình, dùng hình khối tạm', e));
 
 /* ---------- vòng chơi ---------- */
 let g = null, mode = 'ready', last = 0, shake = 0, blink = 0;
@@ -151,14 +193,14 @@ function updateHud() {
 function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 1700); }
 function overlay(html) {
   const o = $('overlay'); o.hidden = !html; o.innerHTML = html ? '<div>' + html + '</div>' : '';
-  o.querySelectorAll('.sets input').forEach(i => { i.onchange = () => { setPref(i.dataset.k, i.checked); unlock(); }; });
+  o.querySelectorAll('.sets input').forEach(i => { i.onchange = () => { setPref(i.dataset.k, i.checked); unlock(); if (i.dataset.k === 'music') musicSet(mode === 'play' || mode === 'paused', mode !== 'play'); }; });
 }
 const settingsHtml = () => {
   const p = prefs(), row = (k, label) => '<label>' + label + '<input type="checkbox" data-k="' + k + '"' + (p[k] !== false ? ' checked' : '') + '></label>';
-  return '<div class="sets">' + row('sfx', 'Âm thanh') + row('hap', 'Rung') + '<label>Giảm chuyển động<input type="checkbox" data-k="calm"' + (p.calm ? ' checked' : '') + '></label></div>';
+  return '<div class="sets">' + row('music', 'Nhạc nền') + row('sfx', 'Âm thanh') + row('hap', 'Rung') + '<label>Giảm chuyển động<input type="checkbox" data-k="calm"' + (p.calm ? ' checked' : '') + '></label></div>';
 };
 function showReady() {
-  mode = 'ready';
+  mode = 'ready'; musicSet(false);
   overlay('<h2>LUMA RUN</h2><p>Chạy dưới nước, né chướng ngại, ăn ngọc trai. Bản thử.</p><div class="tiers">' +
     R.REWARD_TIERS.map(t => '<div><span>Đạt ' + fmt(t.score) + ' m</span><b>' + t.gold + ' Vàng</b></div>').join('') +
     '<div><span>Tối đa mỗi ngày</span><b>' + R.DAILY_GOLD_CAP + ' Vàng</b></div></div>' +
@@ -167,13 +209,13 @@ function showReady() {
   $('goBtn').onclick = start;
 }
 function showPause() {
-  mode = 'paused';
+  mode = 'paused'; musicSet(true, true);
   overlay('<h2>Tạm dừng</h2>' + settingsHtml() + '<button class="btnGold" id="goBtn">TIẾP TỤC</button><button class="btnGhost" id="reBtn">Chơi lại từ đầu</button><a class="btnGhost" href="../index.html">Về Plaza</a>');
-  $('goBtn').onclick = () => { overlay(''); mode = 'play'; last = 0; unlock(); };
+  $('goBtn').onclick = () => { overlay(''); mode = 'play'; last = 0; unlock(); musicSet(true); };
   $('reBtn').onclick = start;
 }
 function showOver() {
-  mode = 'over';
+  mode = 'over'; musicSet(true, true);
   const sc = R.score(g), record = sc > save.best;
   R.endGame(save, g); persist(); updateHud();
   overlay('<h2>Hết ván</h2>' + (record && sc > 0 ? '<p style="color:#ffe9a8;font-weight:700">Kỷ lục mới!</p>' : '') + '<div class="big">' + fmt(sc) + ' m</div><p>' + g.pearls + ' ngọc trai</p>' +
@@ -183,7 +225,7 @@ function showOver() {
 function start() {
   g = R.newGame(); R.rollDay(save, todayIso()); mode = 'play'; last = 0; shake = 0; blink = 0; overlay('');
   for (const v of views.values()) scene.remove(v); views.clear();
-  paintHearts(); updateHud(); unlock(); $('hint').classList.remove('off'); setTimeout(() => $('hint').classList.add('off'), 4500);
+  paintHearts(); updateHud(); musicSet(true); try { bgm.currentTime = 0; } catch (e) {} unlock(); $('hint').classList.remove('off'); setTimeout(() => $('hint').classList.add('off'), 4500);
 }
 $('pauseBtn').onclick = () => { if (mode === 'play') showPause(); else if (mode === 'paused') { overlay(''); mode = 'play'; last = 0; } };
 document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play') showPause(); });
@@ -268,7 +310,8 @@ function frame(now) {
   fish.position.set(x, .95 + air - deep * .68 + Math.sin(tt * 4) * .03, 0);
   fish.rotation.z = g ? -(R.laneX(g.lane) - g.x) * .18 : 0;
   fish.rotation.x = g ? (g.jumpT > 0 ? -.25 : g.diveT > 0 ? .3 : 0) : 0;
-  tail.rotation.y = Math.sin(tt * (g && mode === 'play' ? 16 : 6)) * .5;
+  if (bgmOn && g && mode === 'play') bgm.playbackRate = 1 + Math.max(0, (R.speedAt(dist) - 8)) / 10 * .1;
+  tail.rotation.y = Math.sin(tt * (g && mode === 'play' ? 16 : 6)) * .38;
   fish.visible = !(g && g.invul > 0 && Math.floor(tt * 14) % 2 === 0);
   // camera sau lưng cá
   shake = Math.max(0, shake - dt * 1.6);
@@ -291,4 +334,4 @@ function frame(now) {
 }
 paintHearts(); updateHud(); showReady();
 requestAnimationFrame(frame);
-window.RUN = {get g() { return g; }, get mode() { return mode; }, start, R, info: () => renderer.info.render};
+window.RUN = {bgm, get g() { return g; }, get mode() { return mode; }, start, R, info: () => renderer.info.render};
