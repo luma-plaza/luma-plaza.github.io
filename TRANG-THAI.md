@@ -4,22 +4,22 @@
 
 ## Hiện tại (cập nhật 21/12/2026, bởi Antigravity)
 
-- Mục tiêu đang theo: hoàn chỉnh Sảnh 3D `7.8m` giàu hoa văn/họa tiết **3K AgX** (`192 samples`, 9 khu nhãn tiếng Việt, màn tải VIP tối ưu).
-- Vừa xong trong phiên này (tiếp nối `1ff95cd`):
-  - **Hoa văn, họa tiết & vật trang trí Sảnh 3D (`tools/blender/build_room.py`, `sanh3d/room/*`)**:
-    - Sàn: hai đường viền vàng chạy quanh phòng, thảm tròn viền vàng dưới từng khu (Reef, Blocks, Kho Vàng, Bạn bè, Sự kiện, Cài đặt, Swim), vòng ngoài 20 đinh vàng quanh bàn Card; **bỏ thoi vàng giữa thảm chạy**.
-    - Tường & trần: ốp lửng có khung vàng dọc hai tường & tường sau; tia nắng Art-Deco vàng + trụ ốp sau cổng Bơi; 2 biển nhung đỏ rượu viền vàng có tua rua ở tường sau; **bỏ lưới dầm trần** (hết dải đen ngang màn).
-    - Đồ trang trí: 6 chậu cây tỉa có hoa ở các góc trống + 2 bình cổ trên bệ vàng hai bên cổng Bơi.
-    - Nướng bản cuối **`v88`**: `19.908 mặt`, `bake_shell.webp` **948 KB**, `bake_props.webp` **411 KB**.
-  - **Việt hóa 9 nhãn nổi (`sanh3d/sanh3d.js`)**: `CARD → ĐÁNH BÀI`, `REEF → NUÔI CÁ`, `BLOCKS → XẾP HÌNH`, `SWIM → BƠI` (cùng `KHO VÀNG`, `ĐIỂM DANH`, `BẠN BÈ`, `SỰ KIỆN`, `CÀI ĐẶT`).
-  - **Cache**: gắn `?v=88` cho `room.glb`, 2 ảnh nướng và `sanh3d.js`; tăng `BAN` trong `sw.js` lên `lpz-v88`.
+- Mục tiêu đang theo: nâng cấp cảnh 3D dưới nước, địa hình và cảm giác bơi của **LUMA SWIM** (song song Sảnh 3D `v88` đã chốt).
+- Vừa xong trong phiên này (tiếp nối `03fe87e`):
+  - **Nâng cấp cảnh 3D dưới nước & cảm giác bơi (`swim/game/swim.js`, `swim/index.html`)**:
+    - **Không khí đại dương**: lớp ánh sáng **caustic** chạy lấp lánh trên đáy cát (`AdditiveBlending`), mặt nước phản quang trên cao (`y = 13.5`), **6 tia nắng (god rays)** rọi chéo đung đưa nhẹ.
+    - **Địa hình & sinh động**: **3 cổng vòm đá xanh–viền vàng** có đèn trụ bắc ngang 3 làn bơi; **rong biển** lắc lư dọc hai bờ hẻm; **2 đàn cá nhỏ** bơi ngang phía xa.
+    - **3 tầng độ sâu (Biome)**: Rạn san hô ngọc (`0–600m`) → Vực Sapphire hoàng gia (`600–1400m`) → Đáy biển phát quang (`1400m+`).
+    - **Cảm giác bơi (game feel)**: camera nghiêng theo làn + mở FOV (`62 → 67.5`) theo tốc độ & nhảy; **nổ 18 hạt sáng vàng** khi ăn ngọc trai.
+    - Sửa lỗi thứ tự khai báo `dotTex` trước `spk` để hết `ReferenceError`.
+  - **Cache**: gắn `?v=90` cho `swim.js`, tăng `BAN` trong `sw.js` lên `lpz-v89`.
 - Kiểm tra đã chạy:
-  - `node --check sanh3d/sanh3d.js`: đạt.
+  - `node --check swim/game/swim.js`: đạt.
   - `npm test` (qua `gon.py`): ĐẠT 100% — Plaza 8, Reef 14, Blocks 16, Swim 20, Poker 151, server 55+32+32, 0 lỗi.
-  - Trình duyệt `390×844`: cả 4 tệp `v88` `200 OK`; `#loader` ẩn sạch; **hết dải đen ngang & hết thoi vàng giữa thảm đỏ**; đủ 9 nhãn tiếng Việt **0 đè, 0 cắt mép**; `21 fps`, `55 lệnh vẽ`, `43.1k tam giác`, 0 lỗi console, 0 lỗi 404.
+  - Trình duyệt `390×844`: bấm **`BẮT ĐẦU`** bơi mượt **`61 fps / 16.7 ms`**, `118 lệnh vẽ`, `21.5k tam giác`; hiện rõ 2 lớp cổng vòm đá–vàng, tia nắng, mặt nước, caustic đáy cát, rong biển; 0 lỗi console, 0 lỗi 404.
 - Chưa làm / Chờ Sếp:
-  - Server xem trước đang chạy ở `http://localhost:18743/sanh3d/index.html`.
-  - Chọn việc tiếp theo: (a) nâng cấp cảnh 3D dưới nước của **LUMA SWIM**; (b) làm thêm game bài mới trong **LUMA CARD**; (c) thử máy thật & duyệt push/deploy (`master` ahead 62 commit, chưa push).
+  - Server xem trước đang chạy ở `http://localhost:18743/sanh3d/index.html` (và `/swim/index.html`).
+  - Thử máy thật & duyệt push/deploy (`master` ahead 63 commit, chưa push).
 - Đừng vấp: điện thoại dọc là chính; không push/deploy khi chưa hỏi Sếp; không sửa `poker/game/skin.js`; ví chung `lpSharedWallet`.
 
 ## Quyết định còn hiệu lực
@@ -28,6 +28,10 @@
 - 21/12: Sảnh 3D là mặc định, chốt phòng `7.8m`, bỏ `#dock`, đủ 9 khu tương tác trực tiếp; mục Poker đổi thành **LUMA CARD**.
 
 <!-- LICH-SU -->
+
+### Trước đó (21/12/2026, Antigravity — `03fe87e`)
+
+- Sảnh 3D `v88`: thêm hoa văn/trang trí (thảm tròn viền vàng, tia nắng Art-Deco, biển nhung, chậu hoa, bình cổ), bỏ dầm trần & thoi vàng, Việt hóa 9 nhãn nổi (`ĐÁNH BÀI`, `NUÔI CÁ`, `XẾP HÌNH`, `BƠI`), `lpz-v88`.
 
 ### Trước đó (21/12/2026, Antigravity — `1ff95cd`)
 

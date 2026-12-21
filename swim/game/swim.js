@@ -55,7 +55,8 @@ try { renderer = new THREE.WebGLRenderer({canvas: cv, antialias: true, powerPref
 catch (e) { document.body.insertAdjacentHTML('beforeend', '<p style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px">Máy này chưa hỗ trợ 3D (WebGL).<br><a href="../index.html" style="color:#ffe69a">Về Plaza</a></p>'); throw e; }
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
-const FOG_NEAR = new THREE.Color(0x1e8fc0), FOG_DEEP = new THREE.Color(0x041c33), fogCol = new THREE.Color();
+const FOG_NEAR = new THREE.Color(0x1e8fc0), FOG_MID = new THREE.Color(0x0b3a78), FOG_DEEP = new THREE.Color(0x031428), fogCol = new THREE.Color();
+const SUN_NEAR = new THREE.Color(0xfff3d0), SUN_MID = new THREE.Color(0x9bd2ff), SUN_DEEP = new THREE.Color(0x4a78c8);
 scene.background = new THREE.Color(0x1e8fc0); scene.fog = new THREE.Fog(0x1e8fc0, 10, 58);
 const camera = new THREE.PerspectiveCamera(62, .5, .1, 80);
 scene.add(new THREE.HemisphereLight(0xbfeaff, 0x1a4a60, 1.6));
@@ -97,12 +98,114 @@ const bubGeo = new THREE.BufferGeometry(); bubGeo.setAttribute('position', new T
 const bubbles = new THREE.Points(bubGeo, new THREE.PointsMaterial({color: 0xdff6ff, size: .14, transparent: true, opacity: .7, depthWrite: false}));
 scene.add(bubbles);
 
+/* ---------- không khí đại dương: caustic lấp lánh, tia nắng (god rays), mặt nước, vòm san hô, rong biển, đàn cá ---------- */
+const causticTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+  x.fillStyle = '#000'; x.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 36; i++) {
+    const cx = Math.random() * 256, cy = Math.random() * 256, r = 18 + Math.random() * 34;
+    const gr = x.createRadialGradient(cx, cy, r * .55, cx, cy, r);
+    gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.82, 'rgba(130,235,255,.32)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = gr; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill();
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 10); t.colorSpace = THREE.SRGBColorSpace; return t;
+})();
+const causticMat = new THREE.MeshBasicMaterial({map: causticTex, transparent: true, opacity: .45, blending: THREE.AdditiveBlending, depthWrite: false});
+const causticPlane = mesh(new THREE.PlaneGeometry(FLOOR_W + 14, FLOOR_L).rotateX(-Math.PI / 2), causticMat, 0, .05, -FLOOR_L / 2 + 8);
+scene.add(causticPlane);
+
+const surfacePlane = mesh(new THREE.PlaneGeometry(56, FLOOR_L).rotateX(Math.PI / 2),
+  new THREE.MeshBasicMaterial({map: causticTex, color: 0x7ae6ff, transparent: true, opacity: .28, blending: THREE.AdditiveBlending, depthWrite: false}),
+  0, 13.5, -FLOOR_L / 2 + 8);
+scene.add(surfacePlane);
+
+const rayTex = (() => {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 256; const x = c.getContext('2d');
+  const gr = x.createLinearGradient(0, 0, 0, 256);
+  gr.addColorStop(0, 'rgba(200,248,255,.36)'); gr.addColorStop(.55, 'rgba(110,220,255,.16)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = gr;
+  const hgr = x.createRadialGradient(64, 0, 10, 64, 128, 128);
+  hgr.addColorStop(0, 'rgba(255,250,210,.30)'); hgr.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillRect(0, 0, 128, 256); x.fillStyle = hgr; x.fillRect(0, 0, 128, 256);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+})();
+const sunbeams = [];
+for (let i = 0; i < 6; i++) {
+  const sm = new THREE.MeshBasicMaterial({map: rayTex, transparent: true, opacity: .24, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide});
+  const ray = mesh(new THREE.PlaneGeometry(3.4 + (i % 2) * 1.4, 18), sm, (i % 2 ? 1 : -1) * (1.8 + (i % 3) * 1.4), 7.8, -6 - i * 8.5);
+  ray.rotation.z = (i % 2 ? -.22 : .22);
+  ray.userData = {i, baseX: ray.position.x, baseRot: ray.rotation.z};
+  sunbeams.push(ray); scene.add(ray);
+}
+
+// 3 cổng vòm san hô – đá vàng bắc ngang qua 3 làn bơi
+const arches = [];
+const archStone = M(0x1f5f7a, {roughness: .85}), archGold = M(0xf2bb48, {roughness: .35, metalness: .55, emissive: 0x3b2606});
+for (let i = 0; i < 3; i++) {
+  const g = new THREE.Group();
+  const arc = mesh(new THREE.TorusGeometry(FLOOR_W * .66, .34, 10, 32, Math.PI), archStone, 0, 2.2, 0);
+  const rim = mesh(new THREE.TorusGeometry(FLOOR_W * .66, .11, 8, 32, Math.PI), archGold, 0, 2.2, .26);
+  g.add(arc, rim);
+  for (const sx of [-1, 1]) {
+    g.add(mesh(new THREE.CylinderGeometry(.42, .54, 2.3, 10), archStone, sx * FLOOR_W * .66, 1.15, 0));
+    g.add(mesh(new THREE.TorusGeometry(.46, .08, 8, 16).rotateX(Math.PI / 2), archGold, sx * FLOOR_W * .66, 2.15, 0));
+    const lamp = mesh(new THREE.SphereGeometry(.18, 10, 8), new THREE.MeshBasicMaterial({color: 0xffe8a0}), sx * FLOOR_W * .66, 2.55, .36);
+    g.add(lamp);
+  }
+  g.userData = {i}; arches.push(g); scene.add(g);
+}
+const ARCH_STEP = 32, ARCH_L = arches.length * ARCH_STEP;
+
+// rong biển lắc lư theo dòng nước hai bên hẻm
+const kelps = [];
+const kelpMat = M(0x188f68, {roughness: .65, emissive: 0x052e22, side: THREE.DoubleSide});
+for (let side = -1; side <= 1; side += 2) for (let i = 0; i < 12; i++) {
+  const h = 2.6 + (i % 4) * .85;
+  const k = mesh(new THREE.PlaneGeometry(.42, h, 1, 3).translate(0, h / 2, 0), kelpMat, 0, 0, 0);
+  k.rotation.y = (i * .9) % Math.PI;
+  k.userData = {i, side, off: FLOOR_W / 2 + .95 + (i % 3) * 1.1, ph: i * 1.1 + (side > 0 ? 2 : 0)};
+  kelps.push(k); scene.add(k);
+}
+const KELP_STEP = 7.5, KELP_L = 12 * KELP_STEP;
+
+// 2 đàn cá nhỏ bơi ngang phía xa cho đại dương sống động
+const ambSchools = [];
+for (let s = 0; s < 2; s++) {
+  const g = new THREE.Group();
+  const col = s === 0 ? 0xffd07a : 0x7ce6ff;
+  const fm = new THREE.MeshBasicMaterial({color: col, transparent: true, opacity: .68});
+  for (let j = 0; j < 7; j++) {
+    const f = mesh(new THREE.ConeGeometry(.12, .45, 5).rotateZ(Math.PI / 2), fm, (j % 4) * .55 - .8, Math.floor(j / 4) * .38, (j % 3) * .35 - .35);
+    g.add(f);
+  }
+  g.userData = {s, y: 3.4 + s * 1.6, z: -18 - s * 16, spd: 2.2 + s * .8, dir: s === 0 ? 1 : -1};
+  ambSchools.push(g); scene.add(g);
+}
+
+// hạt sáng nổ khi ăn ngọc trai (18 hạt additive)
+const dotTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), gr = x.createRadialGradient(16, 16, 1, 16, 16, 15);
+  gr.addColorStop(0, '#fff'); gr.addColorStop(.55, '#ffffffcc'); gr.addColorStop(1, '#ffffff00'); x.fillStyle = gr; x.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); })();
+const SPK_N = 18, spkPos = new Float32Array(SPK_N * 3), spkVel = new Float32Array(SPK_N * 3);
+for (let i = 0; i < SPK_N; i++) spkPos[i * 3 + 1] = -99;
+const spkGeo = new THREE.BufferGeometry(); spkGeo.setAttribute('position', new THREE.BufferAttribute(spkPos, 3));
+const spk = new THREE.Points(spkGeo, new THREE.PointsMaterial({color: 0xffe89a, size: .22, map: dotTex, transparent: true, opacity: .95, blending: THREE.AdditiveBlending, depthWrite: false}));
+spk.frustumCulled = false; scene.add(spk);
+let spkLife = 0;
+function spawnSpark(x, y) {
+  if (calm()) return;
+  spkLife = .48;
+  for (let i = 0; i < SPK_N; i++) {
+    const a = (i / SPK_N) * Math.PI * 2 + Math.random() * .3, sp = 1.6 + Math.random() * 2.2;
+    spkPos[i * 3] = x; spkPos[i * 3 + 1] = y; spkPos[i * 3 + 2] = 0;
+    spkVel[i * 3] = Math.cos(a) * sp; spkVel[i * 3 + 1] = Math.sin(a) * sp + .6; spkVel[i * 3 + 2] = (Math.random() - .5) * 1.8;
+  }
+  spkGeo.attributes.position.needsUpdate = true;
+}
+
 /* ---------- trang trí đã mua: vệt nước sau cá, khung số mét, màu ngọc trai ---------- */
 const TRAIL_N = 48, trPos = new Float32Array(TRAIL_N * 3), trCol = new Float32Array(TRAIL_N * 3), trLife = new Float32Array(TRAIL_N);
 const trGeo = new THREE.BufferGeometry();
 trGeo.setAttribute('position', new THREE.BufferAttribute(trPos, 3)); trGeo.setAttribute('color', new THREE.BufferAttribute(trCol, 3));
-const dotTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), gr = x.createRadialGradient(16, 16, 1, 16, 16, 15);
-  gr.addColorStop(0, '#fff'); gr.addColorStop(.55, '#ffffffcc'); gr.addColorStop(1, '#ffffff00'); x.fillStyle = gr; x.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); })();
 const trail = new THREE.Points(trGeo, new THREE.PointsMaterial({size: .17, map: dotTex, vertexColors: true, transparent: true, opacity: .95, depthWrite: false}));
 trail.frustumCulled = false; trail.visible = false; scene.add(trail);
 let trailId = 'trail:none', trI = 0, trAcc = 0;
@@ -318,7 +421,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && mod
 
 function handleEvents() {
   for (const ev of R.drain(g)) {
-    if (ev.e === 'pearl') { beep(880, .09, 'sine', .07); beep(1320, .12, 'sine', .06, .06); buzz(8); }
+    if (ev.e === 'pearl') { beep(880, .09, 'sine', .07); beep(1320, .12, 'sine', .06, .06); buzz(8); spawnSpark(g ? g.x : 0, fish.position.y); }
     else if (ev.e === 'hit') { beep(150, .3, 'sawtooth', .08); buzz(120); shake = calm() ? 0 : .5; paintHearts(); }
     else if (ev.e === 'jump') beep(520, .12, 'triangle', .05);
     else if (ev.e === 'dive') beep(300, .14, 'triangle', .05);
@@ -381,6 +484,27 @@ function frame(now) {
   floor.material.map.offset.y = (dist / 6) % 1;
   for (const m of roadTiles) { const span = ROAD_L * ROAD_N, q = (((m.userData.i * ROAD_L - dist) % span) + span) % span; m.position.set(0, 0, 8 + ROAD_L / 2 - q); }
   for (const d of decor) { const dz = (((d.userData.i * DECOR_STEP - dist) % DECOR_L) + DECOR_L) % DECOR_L; d.position.set(d.userData.side * d.userData.off, 0, 8 - dz); }
+  for (const a of arches) { const az = (((a.userData.i * ARCH_STEP - dist) % ARCH_L) + ARCH_L) % ARCH_L; a.position.set(0, 0, 12 - az); }
+  for (const k of kelps) {
+    const kz = (((k.userData.i * KELP_STEP - dist) % KELP_L) + KELP_L) % KELP_L;
+    k.position.set(k.userData.side * k.userData.off, 0, 8 - kz);
+    if (!calm()) k.rotation.z = Math.sin(tt * 2.1 + k.userData.ph) * .16;
+  }
+  if (!calm()) {
+    causticTex.offset.y = (dist / 8 + tt * .04) % 1; causticTex.offset.x = Math.sin(tt * .35) * .12;
+    for (const r of sunbeams) { r.rotation.z = r.userData.baseRot + Math.sin(tt * .6 + r.userData.i) * .05; r.position.x = r.userData.baseX + Math.sin(tt * .4 + r.userData.i) * .45; }
+    for (const sc_ of ambSchools) {
+      const d = sc_.userData; let sx = ((tt * d.spd * d.dir + d.s * 9) % 28 + 28) % 28 - 14;
+      sc_.position.set(sx, d.y + Math.sin(tt * 1.4 + d.s) * .28, d.z);
+      sc_.rotation.y = d.dir > 0 ? 0 : Math.PI;
+    }
+    if (spkLife > 0) {
+      spkLife = Math.max(0, spkLife - dt);
+      for (let i = 0; i < SPK_N; i++) { spkPos[i * 3] += spkVel[i * 3] * dt; spkPos[i * 3 + 1] += spkVel[i * 3 + 1] * dt; spkPos[i * 3 + 2] += spkVel[i * 3 + 2] * dt; spkVel[i * 3 + 1] -= 2.5 * dt; }
+      spkGeo.attributes.position.needsUpdate = true; spk.material.opacity = spkLife / .48;
+      if (spkLife <= 0) { for (let i = 0; i < SPK_N; i++) spkPos[i * 3 + 1] = -99; spkGeo.attributes.position.needsUpdate = true; }
+    }
+  }
   if (g) {
     const seen = new Set();
     for (const o of g.obs) {
@@ -400,13 +524,24 @@ function frame(now) {
   if (bgmOn && g && mode === 'play') bgm.playbackRate = 1 + Math.max(0, (R.speedAt(dist) - 8)) / 10 * .1;
   tail.rotation.y = Math.sin(tt * (g && mode === 'play' ? 16 : 6)) * .38;
   fish.visible = !(g && g.invul > 0 && Math.floor(tt * 14) % 2 === 0);
-  // camera sau lưng cá
+  // camera sau lưng cá (nghiêng nhẹ theo làn + mở rộng FOV khi bơi nhanh)
   shake = Math.max(0, shake - dt * 1.6);
   const sh = shake > 0 ? (Math.random() - .5) * shake * .35 : 0;
   camera.position.set(x * .55 + sh, 3.5 + air * .25 + sh, 6.6);
   camera.lookAt(x * .3, 1.0, -9);
-  // màu nước tối dần theo độ sâu (càng xa càng sâu)
-  fogCol.copy(FOG_NEAR).lerp(FOG_DEEP, Math.min(1, dist / 4500)); scene.background.copy(fogCol); scene.fog.color.copy(fogCol);
+  camera.rotation.z += g ? -(R.laneX(g.lane) - g.x) * .022 : 0;
+  const spd = g && mode === 'play' ? R.speedAt(dist) : 8;
+  const tFov = 62 + Math.min(5.5, Math.max(0, spd - 8) * .55) + air * .8;
+  if (Math.abs(camera.fov - tFov) > .05) { camera.fov += (tFov - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix(); }
+  // 3 tầng độ sâu (Biome): Rạn san hô ngọc → Vực Sapphire hoàng gia → Đáy biển phát quang
+  if (dist < 600) {
+    const t = dist / 600; fogCol.copy(FOG_NEAR).lerp(FOG_MID, t); sun.color.copy(SUN_NEAR).lerp(SUN_MID, t);
+    causticMat.opacity = .45 - t * .15;
+  } else {
+    const t = Math.min(1, (dist - 600) / 800); fogCol.copy(FOG_MID).lerp(FOG_DEEP, t); sun.color.copy(SUN_MID).lerp(SUN_DEEP, t);
+    causticMat.opacity = Math.max(.12, .30 - t * .18);
+  }
+  scene.background.copy(fogCol); scene.fog.color.copy(fogCol);
   // bong bóng
   if (!calm()) { bubbles.visible = true; for (let i = 0; i < BUB; i++) { bubPos[i * 3 + 1] += bubSpd[i] * dt; bubPos[i * 3 + 2] += (g && mode === 'play' ? R.speedAt(dist) : 2) * dt; if (bubPos[i * 3 + 1] > 7 || bubPos[i * 3 + 2] > 7) { bubPos[i * 3 + 1] = 0; bubPos[i * 3 + 2] = -52; bubPos[i * 3] = (Math.random() - .5) * 14; } } bubGeo.attributes.position.needsUpdate = true; } else bubbles.visible = false;
   trailStep(dt, x, fish.position.y, g && mode === 'play' ? R.speedAt(dist) : 0, tt);
