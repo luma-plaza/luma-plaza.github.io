@@ -351,6 +351,7 @@ const motes = (() => {
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), tmp = v3();
 function pick(x, y) {
   const r = cv.getBoundingClientRect(); ndc.set((x - r.left) / r.width * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
+  for (const k of STATIONS) { const t = tagEls[k.id].getBoundingClientRect(); if (x >= t.left && x <= t.right && y >= t.top && y <= t.bottom) return k.id; }   // đang chạm lên chữ/huy hiệu của nhãn = đúng khu đó (nhãn nằm trên vật thể, chỗ sát mép màn hình bị kẹp vẫn trúng)
   ray.setFromCamera(ndc, camera);
   const hit = ray.intersectObjects(stationObjs, true)[0];
   if (hit) { let o = hit.object; while (o && !o.userData.id) o = o.parent; if (o) return o.userData.id; }
@@ -555,7 +556,7 @@ document.querySelectorAll('#dock [data-p]').forEach(b => { b.onclick = () => ope
 addEventListener('keydown', e => { if (e.key === 'Escape' && mode === 'panel') panel.contentWindow.postMessage({lp: 1, close: 1}, location.origin); });
 
 /* nhãn nổi trên từng khu: chạm nhãn = chạm khu */
-const TAGS = {poker: ['ĐÁNH BÀI', 1.7], reef: ['NUÔI CÁ', 3.25], blocks: ['XẾP HÌNH', 3.15], runner: ['BƠI', 3.0], vault: ['KHO VÀNG', 2.1], daily: ['ĐIỂM DANH', 3.5], friends: ['BẠN BÈ', 1.55], events: ['SỰ KIỆN', 2.45], settings: ['CÀI ĐẶT', 2.1]};
+const TAGS = {poker: ['ĐÁNH BÀI', .9], reef: ['NUÔI CÁ', 1.5], blocks: ['XẾP HÌNH', 1.5], runner: ['BƠI', 2.0], vault: ['KHO VÀNG', 1.0], daily: ['ĐIỂM DANH', 1.5], friends: ['BẠN BÈ', .7], events: ['SỰ KIỆN', 1.0], settings: ['CÀI ĐẶT', 1.0]};  // độ cao đặt TÂM nhãn nằm ngay trên thân vật thể: chạm nhãn = chạm vật thể
 const GLYPH = {
   poker: 'M12 3c3 4 7 6 7 10a4 4 0 0 1-7 2.5A4 4 0 0 1 5 13c0-4 4-6 7-10zM12 15v5M9 20h6',
   reef: 'M3 12c3-5 9-6 13-2l5-3v10l-5-3c-4 4-10 3-13-2zM8 11h.01',
@@ -569,7 +570,7 @@ const GLYPH = {
 };
 const tagDot = {}, tagEls = {};
 const tagsBox = $('tags');
-for (const s of STATIONS) { const el = document.createElement('div'); el.className = 'tag'; el.onclick = () => { if (mode === 'idle') enter(s); }; tagsBox.appendChild(el); tagEls[s.id] = el; }
+for (const s of STATIONS) { const el = document.createElement('div'); el.className = 'tag'; tagsBox.appendChild(el); tagEls[s.id] = el; }
 function refreshTags() { for (const s of STATIONS) { const el = tagEls[s.id]; el.innerHTML = '<span class="gem"><svg viewBox="0 0 24 24"><path d="' + GLYPH[s.id] + '"/></svg>' + (tagDot[s.id] ? '<i class="dot">!</i>' : '') + '</span><b>' + TAGS[s.id][0] + '</b>'; } tagSig = ''; }
 let tagSig = '';
 refreshTags();
@@ -577,7 +578,7 @@ function placeTags() {
   const r = cv.getBoundingClientRect(); const sig = camPos.x + ',' + camPos.y + ',' + camPos.z + ',' + camera.fov + ',' + r.width + ',' + hl; if (sig === tagSig) return; tagSig = sig;
   for (const s of STATIONS) { tmp.set(s.x, TAGS[s.id][1], s.z).project(camera); const el = tagEls[s.id];
     const hw = el.offsetWidth / 2 + 8, px = Math.max(hw, Math.min(r.width - hw, (tmp.x + 1) / 2 * r.width));
-    el.style.transform = 'translate(' + px.toFixed(1) + 'px,' + ((1 - tmp.y) / 2 * r.height).toFixed(1) + 'px) translate(-50%,-100%)'; el.classList.toggle('on', s.id === hl); }
+    el.style.transform = 'translate(' + px.toFixed(1) + 'px,' + ((1 - tmp.y) / 2 * r.height).toFixed(1) + 'px) translate(-50%,-50%)'; el.classList.toggle('on', s.id === hl); }
 }
 $('back').addEventListener('click', () => { try { localStorage.setItem('lpLobby', '2d'); } catch (_) {} });   // chọn Chế độ nhẹ thì nhớ lần sau
 setHL(null);
