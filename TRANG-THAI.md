@@ -6,11 +6,10 @@
 
 - **Mục tiêu**: trung tâm siêu game **LUMA Plaza** màn dọc 450×900 (web PWA + Android/iOS), giữ tập trung các tính năng chung (tài khoản Google, điểm danh 7 ngày, Kho Vàng `VAULT`, sự kiện chung) và một **SẢNH GAME** thống nhất nơi mọi game con đều thưởng Vàng khi chơi.
 - **Vừa xong, đã commit**:
-  - **Chuyển Góp ý, Ghi công, Bạn bè & Cài đặt chung về LUMA Plaza + ghi rõ nhãn `Plaza` (`index.html`, `plaza/plaza.css`, `plaza/plaza.js`, `sw.js` `lpz-v5`)**:
-    - Thanh 5 nút đáy: `Kho Vàng`, `Điểm danh`, **`Sảnh Plaza`**, **`Bạn bè`** (có chấm đỏ `#frN`), **`Cài đặt`**. Khu chính ghi **`SẢNH PLAZA`**, sự kiện ghi **`Sự kiện Plaza`**.
-    - **Bạn bè Plaza**: dùng chung `lpMe` và `POST /p` với LUMA POKER (mã bạn 8 chữ thật từ máy chủ, kết bạn, xem trạng thái online / đang chơi Poker, bấm `Vào cùng` phóng thẳng vào bàn Poker qua `?join=<code>`).
-    - **Cài đặt Plaza**: gom Tài khoản Google + Cài đặt chung toàn Plaza (`lpPrefs` dùng chung trực tiếp với Poker: âm thanh, nhạc, âm lượng, rung, giảm chuyển động) + **Góp ý LUMA Plaza** (`POST /feedback`) + **Ghi công LUMA Plaza**; hỗ trợ `?open=settings|feedback|credits|friends`.
-  - `b2ff318`: Chuyển cảnh 2 chiều mượt không nháy trắng (`#portal` qua `sessionStorage['lpPortal']`).
+  - **Nền riêng Sapphire–Vàng & 1 Hồ sơ người chơi chung toàn LUMA Plaza (`img/bg-plaza.webp`, `img/av-*.webp`, `index.html`, `plaza/plaza.css`, `plaza/plaza.js`, `sw.js` `lpz-v6`)**:
+    - Thiết kế nền **Quảng trường pha lê xanh sapphire – vàng champagne** riêng (`bg-plaza.webp`) kèm thanh đầu/đáy tông xanh sapphire (`--blue-8..10`), khác hẳn 100% với tông đại lộ casino tím–đỏ của LUMA POKER để liếc mắt nhận ra ngay đang ở đâu.
+    - Thống nhất **1 Hồ sơ người chơi** (`lpName`, `lpAvatar`/`lpPhoto`, đủ 14 ảnh đại diện): đổi tên hoặc đổi ảnh ở Plaza ăn ngay sang Poker; mỗi nơi vẫn hiển thị chỉ số cấp đặc thù riêng (Plaza: `Cấp Plaza X · Khách/VAULT`, Poker: `Cấp X · còn Y ván`). Bấm avatar ở Plaza mở bảng **Hồ sơ người chơi** (đổi tên, chọn 12 ảnh đại diện, xem tiến trình từng game con).
+  - `922a41d`: Đưa Bạn bè (`/p`), Cài đặt chung (`lpPrefs`), Góp ý (`/feedback`) và Ghi công ra LUMA Plaza; ghi rõ nhãn `Sảnh Plaza` / `Sự kiện Plaza`.
   - Trước đó (`72586df`): dựng sảnh 450×900 đồng bộ đồ họa 16+ LUMA POKER (`bg-lobby.webp`, `Baloo 2`, ví 2 viên nang + `gold.webp` 3D, `nu-banner.webp`, `nu-lounge.webp`, `nu-host.webp`, 3 tranh khu `zone-*.webp`, thanh 5 nút đáy).
 - **Đã kiểm thật**:
   - `node selftest.js`: **7/7 đạt, 0 lỗi**.

@@ -10,6 +10,7 @@ Ghi rõ các tệp mượn từ dự án khác trong LUMALab (chỉ chép sang, 
 - Máy chủ API (`https://luma-poker.haiduy2405.workers.dev`) & Google OAuth Client ID (`luma-plaza`): dùng chung endpoint `/auth` và `/wallet` (chung `VAULT`).
 
 ## Ảnh mới sinh riêng cho `LUMA-PLAZA` (Nano Banana, 21/12/2026)
+- `img/bg-plaza.webp`: nền sảnh riêng LUMA Plaza (Quảng trường pha lê mái vòm kính xanh sapphire – vàng champagne, khác hẳn tông tím-đỏ casino của LUMA POKER).
 - `img/zone-farm.webp`: tranh thẻ khu **Nông trại** (nhà kính hoàng gia hoàng hôn).
 - `img/zone-arena.webp`: tranh thẻ khu **Đấu trường** (đấu trường vàng đen song kiếm).
 - `img/zone-adventure.webp`: tranh thẻ khu **Phiêu lưu** (cổng kho báu hoàng hôn).

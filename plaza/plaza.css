@@ -2,18 +2,18 @@
 @font-face{font-family:"Baloo 2";src:url(../fonts/baloo2-var.woff2) format("woff2");font-weight:400 800;font-display:swap}
 :root{
   --display:"Baloo 2","Be Vietnam Pro","Segoe UI",system-ui,sans-serif;
-  --lobbyimg:url(../img/bg-lobby.webp);
-  --bgimg:url(../img/bg-casino.webp);
+  --lobbyimg:url(../img/bg-plaza.webp);
+  --bgimg:url(../img/bg-plaza.webp);
   --banimg:url(../img/nu-banner.webp);
   --nulounge:url(../img/nu-lounge.webp);
   --nuhost:url(../img/nu-host.webp);
   --goldimg:url(../img/gold.webp);
   --chipimg:url(../img/chip.webp);
-  --plum1:var(--plum-8);--plum2:var(--plum-9);--plum3:var(--plum-10);
-  --goldA:var(--gold-0);--goldB:var(--gold-2);--goldC:var(--gold-5);--edge:var(--plum-10);
-  --dlgBg:radial-gradient(130% 60% at 50% -8%,rgba(var(--plum-6-rgb),.55),transparent 62%),linear-gradient(180deg,var(--plum-8),var(--plum-9) 55%,var(--plum-10));
+  --plum1:var(--blue-8);--plum2:var(--blue-9);--plum3:var(--blue-10);
+  --goldA:var(--gold-0);--goldB:var(--gold-2);--goldC:var(--gold-5);--edge:var(--blue-10);
+  --dlgBg:radial-gradient(130% 60% at 50% -8%,rgba(var(--blue-6-rgb),.55),transparent 62%),linear-gradient(180deg,var(--blue-8),var(--blue-9) 55%,var(--blue-10));
   --dlgEdge:linear-gradient(160deg,var(--gold-1),var(--gold-4) 28%,var(--gold-6) 55%,var(--gold-3) 80%,var(--gold-1));
-  --veil:radial-gradient(120% 85% at 50% 28%,rgba(var(--plum-8-rgb),.76),rgba(var(--plum-10-rgb),.95) 78%);
+  --veil:radial-gradient(120% 85% at 50% 28%,rgba(var(--blue-9-rgb),.78),rgba(var(--blue-10-rgb),.96) 78%);
 }
 
 /* ---------- khung thiết kế 450×900 tự thu phóng vừa mọi màn ---------- */
@@ -39,20 +39,20 @@ svg.li{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;str
   background:linear-gradient(180deg,var(--green-0) 0%,var(--green-2) 50%,var(--green-3) 100%)!important;
   box-shadow:inset 0 2px 0 var(--green-0),0 4px 0 var(--green-6),0 6px 12px rgba(0,0,0,.45)!important}
 
-/* ---------- nền sảnh đại lộ ánh đèn tím – vàng ---------- */
+/* ---------- nền quảng trường pha lê xanh sapphire – vàng champagne ---------- */
 #lobby{background:var(--lobbyimg) center top/cover no-repeat!important}
 #lobby::before{content:'';position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(180deg,rgba(var(--plum-10-rgb),.58) 0,rgba(var(--plum-10-rgb),.08) 18%,rgba(var(--plum-10-rgb),.06) 56%,rgba(var(--plum-10-rgb),.58) 100%)}
+  background:linear-gradient(180deg,rgba(var(--blue-10-rgb),.56) 0,rgba(var(--blue-10-rgb),.10) 18%,rgba(var(--blue-10-rgb),.12) 52%,rgba(var(--blue-10-rgb),.72) 100%)}
 #lobby>*{position:absolute}
 
-/* chữ game dày, viền tối, nổi trên nền ảnh */
+/* chữ game dày, viền xanh đêm sapphire nổi bật */
 .ev b,.ev small,.pill,.evBan b,.evBan em,.zCard .zn b,.zCard .zn small,.pHero .phTag,#ltabs button{
-  paint-order:stroke fill;-webkit-text-stroke:3px var(--plum-9);text-shadow:0 2px 0 var(--plum-9),0 3px 6px rgba(0,0,0,.6)}
+  paint-order:stroke fill;-webkit-text-stroke:3px var(--blue-10);text-shadow:0 2px 0 var(--blue-10),0 3px 6px rgba(0,0,0,.6)}
 
-/* ---------- thanh trên .ltop (avatar viền vàng + ví 2 viên nang tràn mép) ---------- */
+/* ---------- thanh trên .ltop (tông sapphire đậm viền vàng champagne — khác hẳn tím casino của Poker) ---------- */
 .ltop{left:0;right:0;top:0;height:66px;display:flex;align-items:center;gap:10px;padding:9px 12px;z-index:5;
-  background:linear-gradient(180deg,rgba(var(--plum-9-rgb),.96),rgba(var(--plum-9-rgb),.76));
-  box-shadow:0 2px 0 rgba(var(--gold-2-rgb),.45),0 6px 16px rgba(0,0,0,.55)}
+  background:linear-gradient(180deg,rgba(var(--blue-10-rgb),.96),rgba(var(--blue-9-rgb),.78));
+  box-shadow:0 2px 0 rgba(var(--gold-2-rgb),.48),0 6px 16px rgba(0,0,0,.55)}
 .ltop .me{position:relative;width:48px;height:48px;flex:none;cursor:pointer}
 .ltop .me::before{content:'';position:absolute;inset:-4px;border-radius:50%;
   background:conic-gradient(from 200deg,var(--gold-0),var(--gold-3),var(--gold-1),var(--gold-4),var(--gold-0));box-shadow:0 3px 8px rgba(0,0,0,.6)}
@@ -71,7 +71,7 @@ svg.li{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;str
 .ltop .purse{flex:none;display:flex;flex-direction:column;gap:5px;margin-left:auto}
 .ltop .purse span{position:relative;min-width:104px;height:25px;padding:0 11px 0 30px;display:flex;align-items:center;justify-content:flex-end;cursor:pointer;
   border:1.5px solid transparent;border-radius:13px;
-  background:linear-gradient(180deg,rgba(var(--plum-9-rgb),.92),rgba(var(--plum-10-rgb),.96)) padding-box,
+  background:linear-gradient(180deg,rgba(var(--blue-9-rgb),.92),rgba(var(--blue-10-rgb),.96)) padding-box,
              linear-gradient(160deg,var(--gold-1),var(--gold-5) 45%,var(--gold-2) 80%,var(--gold-6)) border-box;
   box-shadow:0 3px 8px rgba(0,0,0,.5),inset 0 1px 0 rgba(var(--gold-0-rgb),.14)}
 .ltop .purse span:active{filter:brightness(1.15)}
@@ -86,7 +86,7 @@ svg.li{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;str
 .goldI{display:inline-block;width:20px;height:20px;background:var(--goldimg) center/contain no-repeat;flex:none}
 
 #stage .ltop .ico{width:38px;height:38px;min-height:0;padding:0;border-radius:12px;flex:none;
-  background:var(--ic) center/74% no-repeat,linear-gradient(180deg,var(--plum-6),var(--plum-8))!important}
+  background:var(--ic) center/74% no-repeat,linear-gradient(180deg,var(--blue-6),var(--blue-8))!important}
 
 /* ---------- hàng 3 sự kiện nổi trên trời ---------- */
 .levents{left:0;right:0;top:64px;height:96px;padding:0 10px;display:flex;align-items:center;justify-content:space-evenly;z-index:4}
@@ -172,16 +172,16 @@ svg.li{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;str
 .tipbox b{display:block;font:800 12px/1.2 var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--gold-2);margin-bottom:3px}
 .tipbox span{display:block;font:500 12px/1.4 var(--font);color:var(--gray-1)}
 
-/* ---------- thanh 5 nút đáy chuẩn LUMA POKER ---------- */
+/* ---------- thanh 5 nút đáy tông Sapphire (khác hẳn đỏ casino của Poker để liếc mắt nhận ra ngay) ---------- */
 #ltabs{left:0;right:0;bottom:0;height:78px;display:flex;align-items:stretch;z-index:6;
-  background:linear-gradient(180deg,var(--red-8),var(--red-9));
+  background:linear-gradient(180deg,var(--blue-8),var(--blue-10));
   box-shadow:0 -3px 0 rgba(var(--gold-2-rgb),.6),0 -8px 20px rgba(0,0,0,.65)}
 #stage #ltabs button{position:relative;flex:1;min-height:0;padding:4px 2px 6px;border-radius:0;background:none;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;
   font:900 10.5px/1 var(--display);color:#fff}
-#stage #ltabs button.on{background:radial-gradient(ellipse at 50% 100%,rgba(var(--orange-3-rgb),.55),transparent 72%);box-shadow:inset 0 -4px 0 var(--gold-2)}
+#stage #ltabs button.on{background:radial-gradient(ellipse at 50% 100%,rgba(var(--blue-3-rgb),.5),transparent 72%);box-shadow:inset 0 -4px 0 var(--gold-2)}
 #stage #ltabs button.mid{margin-top:-14px;border-radius:18px 18px 0 0!important;
-  background:linear-gradient(180deg,var(--red-4),var(--red-6))!important;
-  box-shadow:inset 0 2px 0 rgba(255,255,255,.42),0 -2px 0 var(--gold-2)!important;color:#fff!important}
+  background:linear-gradient(180deg,var(--blue-4),var(--blue-6))!important;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.48),0 -2px 0 var(--gold-2)!important;color:#fff!important}
 #ltabs .ti{width:46px;height:46px;margin-top:-10px;background:center/contain no-repeat;filter:drop-shadow(0 3px 3px rgba(0,0,0,.65));transition:transform .1s}
 #ltabs button.mid .ti{width:56px;height:56px;margin-top:-20px}
 #ltabs button:active .ti{transform:scale(.9)}
@@ -228,6 +228,21 @@ svg.li{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;str
 #stage .frRow .frX{flex:none;width:30px;padding:0;background:rgba(var(--plum-10-rgb),.6)!important;color:var(--gray-3);box-shadow:inset 0 0 0 1px rgba(var(--gray-5-rgb),.5)!important}
 .frEmpty{margin:10px 4px;font:500 12px/1.45 var(--font);color:var(--gray-3);text-align:center}
 body.calm .pHero::after,body.calm .zCard::after{animation:none;display:none}
+/* Hồ sơ người chơi chung */
+.pfHead{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.pfAv{width:64px;height:64px;border-radius:50%;flex:none;background:var(--blue-8) center/cover no-repeat;
+  box-shadow:0 0 0 2px var(--gold-1),0 0 0 4px var(--gold-5),0 6px 14px rgba(0,0,0,.55)}
+.pfInfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.pfInfo small{font:600 11px/1.2 var(--font);color:var(--gold-2)}
+.avGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:8px}
+#stage .avPick{position:relative;aspect-ratio:1;min-height:0;padding:0;border-radius:50%!important;background:var(--av) center/cover no-repeat!important;
+  box-shadow:inset 0 0 0 1.5px rgba(var(--gold-3-rgb),.38)!important}
+#stage .avPick.on{box-shadow:0 0 0 2px var(--gold-1),0 0 12px rgba(var(--gold-2-rgb),.6)!important}
+.pfGames{display:grid;gap:6px}
+.pfG{display:flex;align-items:center;justify-content:space-between;padding:8px 11px;border-radius:12px;background:rgba(var(--blue-10-rgb),.65);
+  box-shadow:inset 0 0 0 1px rgba(var(--gold-3-rgb),.3)}
+.pfG b{font:700 13px/1.2 var(--font);color:var(--gold-0)}
+.pfG small{font:600 11.5px/1.2 var(--font);color:var(--gray-2)}
 
 /* ---------- lớp phủ & hộp thoại chuẩn LUMA POKER ---------- */
 .ovl{position:absolute;inset:0;z-index:40;display:grid;place-items:center;padding:18px;background:rgba(var(--gray-10-rgb),.72);backdrop-filter:blur(4px)}
@@ -288,7 +303,7 @@ body.calm .pHero::after,body.calm .zCard::after{animation:none;display:none}
   opacity:0;pointer-events:none;transition:opacity .36s cubic-bezier(.22,.8,.28,1),transform .42s cubic-bezier(.22,.8,.28,1);
 }
 #portal::before{
-  content:'';position:absolute;inset:-20px;background:var(--pbg,url(../img/bg-lobby.webp)) center/cover no-repeat;
+  content:'';position:absolute;inset:-20px;background:var(--pbg,url(../img/bg-plaza.webp)) center/cover no-repeat;
   filter:blur(18px) brightness(.38) saturate(1.15);transform:scale(1.08);
 }
 #portal .pIn{

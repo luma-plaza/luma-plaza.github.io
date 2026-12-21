@@ -166,7 +166,33 @@
   let frMe = lsJ(K_ME), frData = null;
   const fmtCode = c => c ? c.slice(0, 4) + ' ' + c.slice(4) : '…';
   function genKey() { const a = new Uint8Array(24); crypto.getRandomValues(a); return [...a].map(b => b.toString(16).padStart(2, '0')).join(''); }
-  function myProf() { return { name: ls.get('lpName') || (acct && acct.name) || 'Bạn', lv: 1, av: /^p\d$/.test(ls.get('lpAvatar') || '') ? ls.get('lpAvatar') : 'p1' }; }
+  // ---------- hồ sơ người chơi chung (1 hồ sơ cho cả Plaza và mọi game con: lpName, lpAvatar, lpPhoto) ----------
+  const AVATARS = ['p1', 'p2', 'p3', 'p4', 'linh', 'mai', 'tuan', 'khang', 'vy', 'long', 'hung', 'ba'];
+  const heroName = () => ls.get('lpName') || (acct && acct.name) || 'Bạn';
+  const heroArt = () => ls.get('lpAvatar') || 'p1';
+  function avatarUrl(art) {
+    if (art === 'photo') { const ph = ls.get('lpPhoto'); if (ph) return ph; }
+    return 'img/av-' + (AVATARS.includes(art) || art === 'phu' || art === 'bin' ? art : 'p1') + '.webp';
+  }
+  function pokerStats() {
+    try {
+      const packed = JSON.parse(ls.get('lpWallet') || 'null');
+      const d = packed && typeof packed.d === 'string' ? JSON.parse(packed.d) : null;
+      const hands = (d && d.stats && d.stats.hand) || 0;
+      const lv = Math.max(1, Math.floor(Math.sqrt(hands / 3)) + 1);
+      const chips = d && typeof d.chips === 'number' ? d.chips : st.chips;
+      return { hands, lv, chips };
+    } catch (e) { return { hands: 0, lv: 1, chips: st.chips }; }
+  }
+  function plazaProgress() {
+    const pk = pokerStats();
+    const pts = pk.hands + ((st.checkin && st.checkin.streak) || 0) * 5;
+    const lv = Math.max(1, Math.floor(Math.sqrt(pts / 5)) + 1);
+    const a = 5 * (lv - 1) * (lv - 1), b = 5 * lv * lv;
+    const pct = Math.max(0, Math.min(100, Math.round(100 * (pts - a) / Math.max(1, b - a))));
+    return { lv, pts, left: Math.max(1, b - pts), pct, pk };
+  }
+  function myProf() { const p = plazaProgress(); return { name: heroName(), lv: p.lv, av: /^p\d$/.test(heroArt()) ? heroArt() : 'p1' }; }
 
   async function frCall(a, body) {
     if (!frMe) { frMe = { k: genKey() }; ls.set(K_ME, JSON.stringify(frMe)); }
@@ -234,8 +260,8 @@
     const pt = $('portal'), stg = $('stage');
     try { sessionStorage.setItem('lpPortal', JSON.stringify({ from: 'plaza', to: 'poker', t: Date.now() })); } catch (e) {}
     if (pt) {
-      pt.style.setProperty('--pbg', 'url(../img/bg-casino.webp)');
-      pt.innerHTML = '<div class="pIn"><img src="img/logo.webp" alt="LUMA POKER" class="pLogo"><small>Đang bước vào Phòng Casino…</small><div class="pBar"><i></i></div></div>';
+      pt.style.setProperty('--pbg', 'url(../img/bg-lobby.webp)');
+      pt.innerHTML = '<div class="pIn"><img src="img/logo.webp" alt="LUMA POKER" class="pLogo"><small>Đang bước vào LUMA POKER…</small><div class="pBar"><i></i></div></div>';
       pt.classList.remove('out'); void pt.offsetWidth; pt.classList.add('on');
     }
     if (stg) stg.classList.add('launch-game');
@@ -325,11 +351,15 @@
   }
 
   function paint() {
+    const prog = plazaProgress();
     $('vGold').textContent = C.fmt(st.gold);
     $('vChips').textContent = C.fmt(st.chips);
     const on = loggedIn();
-    $('lName').textContent = ls.get('lpName') || (on && acct.name) || 'LUMA PLAZA';
-    $('acctBadge').textContent = on ? (acct.email || 'Đã đồng bộ VAULT') : 'Chạm để đăng nhập';
+    $('lAv').style.backgroundImage = `url(${avatarUrl(heroArt())})`;
+    $('lMyLv').textContent = prog.lv;
+    $('lXp').style.width = prog.pct + '%';
+    $('lName').textContent = heroName();
+    $('acctBadge').textContent = `Cấp Plaza ${prog.lv} · ` + (on ? 'VAULT' : 'Khách');
     $('syncTag').textContent = on ? 'VAULT · Chơi nào cũng có Vàng' : 'Chơi game nào cũng có Vàng';
     $('vaultInfo').textContent = on
       ? `Đã nối tài khoản ${acct.email || 'Google'}. Điểm danh, bạn bè, góp ý và cài đặt chung áp dụng cho mọi game trong Sảnh Plaza.`
@@ -381,8 +411,27 @@
     toast(`Đã đổi ${pack.gold} vàng → +${C.fmt(pack.chips)} chip`);
   }
 
+  let pickAv = heroArt();
+  function paintProfileModal() {
+    const prog = plazaProgress();
+    pickAv = heroArt();
+    $('pfAv').style.backgroundImage = `url(${avatarUrl(pickAv)})`;
+    $('pfNameIn').value = heroName();
+    $('pfSub').textContent = `Cấp Plaza ${prog.lv} · còn ${prog.left} điểm · dùng chung mọi game`;
+    $('pfAvGrid').innerHTML = AVATARS.map(id => `<button class="avPick${id === pickAv ? ' on' : ''}" data-av="${id}" style="--av:url(../img/av-${id}.webp)" aria-label="Ảnh ${id}"></button>`).join('');
+    $('pfAvGrid').querySelectorAll('[data-av]').forEach(b => {
+      b.onclick = () => {
+        pickAv = b.dataset.av;
+        $('pfAv').style.backgroundImage = `url(${avatarUrl(pickAv)})`;
+        $('pfAvGrid').querySelectorAll('[data-av]').forEach(x => x.classList.toggle('on', x === b));
+      };
+    });
+    $('pfGames').innerHTML = `<div class="pfG"><b>LUMA POKER</b><small>Cấp ${prog.pk.lv} · ${prog.pk.hands} ván · ${C.fmt(prog.pk.chips)} chip</small></div>
+      <div class="pfG"><b>Nông trại · Đấu trường · Phiêu lưu</b><small>Sắp mở</small></div>`;
+  }
+
   function closeAll() {
-    ['checkinOvl', 'vaultOvl', 'friendsOvl', 'settingsOvl', 'fbOvl', 'credOvl', 'gameOvl'].forEach(id => { $(id).hidden = true; });
+    ['checkinOvl', 'vaultOvl', 'friendsOvl', 'settingsOvl', 'fbOvl', 'credOvl', 'gameOvl', 'profileOvl'].forEach(id => { $(id).hidden = true; });
     document.querySelectorAll('#ltabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'hub'));
   }
   function openOvl(id, tabName) {
@@ -393,6 +442,7 @@
     if (id === 'checkinOvl') paintCheckin();
     if (id === 'friendsOvl') { paintFriendsList(); frPoll(true); }
     if (id === 'settingsOvl') { paintPrefsUI(); if (!loggedIn()) renderGisBtn(); }
+    if (id === 'profileOvl') paintProfileModal();
   }
   function openGameInfo(gid) {
     const g = C.gameById(gid); if (!g) return;
@@ -417,7 +467,17 @@
   $('ciGo').onclick = doCheckin;
   $('btnGold').onclick = $('btnChip').onclick = $('evVault').onclick = () => openOvl('vaultOvl', 'vault');
   $('btnFrTop').onclick = () => openOvl('friendsOvl', 'friends');
-  $('btnSetTop').onclick = $('lMe').onclick = $('lWho').onclick = () => openOvl('settingsOvl', 'settings');
+  $('btnSetTop').onclick = () => openOvl('settingsOvl', 'settings');
+  $('lMe').onclick = $('lWho').onclick = () => openOvl('profileOvl', 'hub');
+  $('pfSave').onclick = () => {
+    const nm = $('pfNameIn').value.trim().slice(0, 18) || 'Bạn';
+    ls.set('lpName', nm);
+    ls.set('lpAvatar', pickAv);
+    paint(); closeAll();
+    toast('Đã lưu hồ sơ chung cho toàn LUMA Plaza.');
+    frPoll(false);
+  };
+  $('pfOpenAcct').onclick = () => openOvl('settingsOvl', 'settings');
   $('evEvent').onclick = openEvents;
   $('acctSync').onclick = () => syncWallet(true);
   $('acctLogout').onclick = () => {

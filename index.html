@@ -27,9 +27,9 @@
     <div class="ltop">
       <div class="me" id="lMe"><div class="av" id="lAv"></div><div class="lv" id="lMyLv">1</div></div>
       <div class="who" id="lWho">
-        <b id="lName">LUMA PLAZA</b>
-        <div class="xp"><i id="lXp" style="width:35%"></i></div>
-        <small id="acctBadge">Chạm để đăng nhập</small>
+        <b id="lName">Bạn</b>
+        <div class="xp"><i id="lXp" style="width:0%"></i></div>
+        <small id="acctBadge">Cấp Plaza 1 · Khách</small>
       </div>
       <div class="purse">
         <span id="btnChip" role="button" aria-label="Chip Poker"><i class="chipI"></i><b id="vChips">20K</b></span>
@@ -176,6 +176,29 @@
       </dl>
       <p class="dnote">Cảm ơn bạn đã chơi cùng LUMA Plaza · <a href="https://fb.com/duy.luma" target="_blank" rel="noopener">fb.com/duy.luma</a></p>
       <div class="btns"><button class="gold" data-close="credOvl">Đóng</button></div>
+    </div>
+  </div>
+
+  <!-- Bảng Hồ sơ người chơi chung LUMA Plaza (đồng bộ tên & ảnh đại diện với mọi game con) -->
+  <div class="ovl" id="profileOvl" hidden>
+    <div class="panel setP">
+      <button class="px" data-close="profileOvl" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>
+      <h2>Hồ sơ người chơi</h2>
+      <div class="pfHead">
+        <div class="pfAv" id="pfAv"></div>
+        <div class="pfInfo">
+          <input id="pfNameIn" class="din" maxlength="18" placeholder="Tên của bạn">
+          <small id="pfSub">Cấp Plaza 1 · Dùng chung mọi game</small>
+        </div>
+      </div>
+      <div class="dsec"><span>Chọn ảnh đại diện chung</span><small>Đồng bộ sang Poker &amp; game khác</small></div>
+      <div class="avGrid" id="pfAvGrid"></div>
+      <div class="dsec"><span>Tiến trình từng thế giới</span></div>
+      <div class="pfGames" id="pfGames"></div>
+      <div class="btns" style="margin-top:12px">
+        <button id="pfOpenAcct">Tài khoản Google</button>
+        <button class="gold" id="pfSave">Lưu hồ sơ</button>
+      </div>
     </div>
   </div>
 
