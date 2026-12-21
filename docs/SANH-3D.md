@@ -1,0 +1,102 @@
+# Sảnh LUMA PLAZA dạng cảnh 3D — thiết kế (đề xuất, chờ Sếp chốt)
+
+Ngày 21/12/2026. Yêu cầu của Sếp: sảnh Plaza là một căn phòng 3D, có bàn Poker; bấm vào thì camera lao đến, ngửa lên rồi vào Poker; các mode khác làm tương tự.
+
+## 1. Chọn công nghệ
+
+| Phương án | Hiệu ứng "lao đến" | Chất lượng hình | Nặng | Công sức | Kết luận |
+|---|---|---|---|---|---|
+| A. 3D thời gian thực thuần (đèn động) | Thật, bay tự do | Trung bình, nóng máy | Nặng GPU | Vừa | Không chọn |
+| **B. 3D thời gian thực + ánh sáng nướng sẵn (Blender → GLB, Three.js)** | **Thật, bay theo đường cong** | **Cao (đổ bóng, phản chiếu đã nướng vào ảnh)** | **Nhẹ: giống vẽ ảnh dán lên khối** | **Lớn nhất, nhưng làm được bằng Blender trên máy này** | **Chọn** |
+| C. Ảnh panorama + điểm chạm, giả zoom | Giả (phóng to + mờ + chuyển ảnh) | Rất cao nếu ảnh đẹp | Rất nhẹ | Nhỏ | Dự phòng nếu B quá nặng |
+| D. CSS 3D (khối HTML) | Hạn chế, không có mô hình thật | Thấp | Nhẹ | Nhỏ | Loại |
+
+**Chọn B.** Căn phòng dựng trong Blender (Python chạy không giao diện), nướng ánh sáng và bóng đổ vào vài tấm ảnh, xuất file GLB. Trình duyệt chỉ dựng khối đã có sẵn ánh sáng nên chạy mượt cả trên máy tầm trung.
+Phong cách: **low-poly sang trọng** (đúng quy ước LUMALab cho game Low Poly), bảng màu đỏ rượu + vàng + lục nhung bàn bài, đồng bộ nút vàng 16+ hiện có.
+
+Thư viện: **Three.js** (đã có bản trên máy ở `games\LUC-LINH\node_modules\three`). Dùng bản rút gọn chép vào `vendor/` của repo, cache offline cùng PWA. Quy ước dự án là "web thuần, không framework": Three.js là thư viện dựng hình chứ không phải framework giao diện, nhưng **cần Sếp đồng ý** (xem mục 8).
+
+## 2. Căn phòng (nhìn từ trên xuống)
+
+Phòng tròn (rotunda), camera đứng giữa, xoay quanh bằng vuốt ngang. Màn dọc nên mỗi lần chỉ thấy một khu, đúng kiểu điện thoại một tay.
+
+```
+                 Trần vòm + đèn chùm (ánh sáng đổ xuống bàn Poker)
+        Điểm danh (bảng lịch vàng)         Kho Vàng (két sắt)
+                      \                      /
+   Bạn bè (sofa)  ---   [  BÀN POKER  ]   ---  Reef (bể cá trụ tròn)
+                      /      (khu chính)      \
+        Game chạy dưới nước (cổng xoáy nước)   Blocks (máy arcade)
+```
+
+- **Bàn Poker** ở chính diện lúc vào phòng, to nhất, có đèn chùm rọi xuống.
+- **Reef**: bể cá trụ kính, cá bơi thật bên trong (dùng lại ảnh cá hiện có).
+- **Blocks**: máy arcade, màn hình hiện cảnh chờ của game.
+- **Game chạy vô tận dưới nước** (thay ô Đấu trường, Sếp chốt ý tưởng 21/12: kiểu Temple Run, bối cảnh dưới nước, nhân vật là con cá; tên chưa đặt): một cổng xoáy nước hoặc khung vòm đá có nước xoáy bên trong, nhãn "Sắp mở" cho đến khi game xong.
+- **Kho Vàng / Điểm danh / Bạn bè**: vật thể trong phòng, bấm mở đúng màn hiện có. Thanh 5 mục dưới đáy vẫn giữ, nên không phải học lại.
+
+## 3. Điều khiển (điện thoại một tay)
+
+- Vuốt ngang: xoay phòng, có quán tính và hít về khu gần nhất.
+- **Chạm nhanh** vào vật thể: chọn. Kéo quá 10px rồi nhả thì không tính là chạm (đúng quy tắc Sếp vừa chốt).
+- Nhãn nổi bằng HTML phía trên mỗi khu: tên, "ĐANG MỞ/SẮP MỞ", chip Vàng kiếm được. Chạm nhãn cũng vào được, nút chạm ≥44px.
+- Có danh sách nút ẩn cho trình đọc màn hình, và bàn phím mũi tên khi dùng trên PC.
+
+## 4. Chuyển cảnh "lao vào game" (1,3–1,8 giây mỗi lần)
+
+Camera chạy theo đường cong Catmull-Rom, độ ra vào ease-in-out, góc nhìn (FOV) hẹp dần để cảm giác lao tới.
+
+| Game | Chuyển cảnh |
+|---|---|
+| **Poker** | Lao thẳng tới bàn, hạ xuống ngang mặt bài, **ngửa lên** nhìn đèn chùm, chùm sáng vàng tràn màn hình rồi hòa vào cảnh Poker (Poker mở bằng ánh sáng giảm dần). |
+| **Reef** | Tiến sát kính, chạm mặt kính thì màn chuyển xanh nước, bọt khí bay lên, vào Reef. |
+| **Blocks** | Phóng vào màn hình arcade đến khi màn hình phủ kín, khớp liền với màn chờ Blocks. |
+| **Game chạy dưới nước** (sau này) | Camera lao xuống xoáy nước, màn chuyển xanh, vào đường chạy. Khác Poker: lao **xuống** thay vì ngửa lên. |
+
+Khớp hai chiều: mỗi game là một trang HTML riêng, nên trước khi chuyển trang Plaza ghi `sessionStorage.lpEnter = 'poker'`. Game đọc cờ này để chạy nửa sau của hiệu ứng (ánh sáng giảm dần). Khi về sảnh, Plaza đọc cờ `lpExit` và chạy ngược: camera lùi ra khỏi chính khu vừa chơi.
+
+Giảm chuyển động (`prefers-reduced-motion` hoặc cài đặt "Giảm chuyển động" của Plaza): bỏ bay, chỉ mờ chuyển.
+
+## 4b. Game chạy vô tận dưới nước (ghi nhận ý tưởng, chưa thiết kế riêng)
+
+Thay ô Đấu trường hiện tại (`zone-arena.webp`, trạng thái "Sắp mở" trong `core/plaza.js`). Mới ở mức ý tưởng của Sếp: chạy vô tận kiểu Temple Run, dưới nước, nhân vật là con cá. Cần một trang thiết kế riêng trước khi làm (vòng chơi, điều khiển vuốt trái/phải/lên/xuống, chướng ngại, cách kiếm Vàng với trần ngày, dùng lại cá Reef làm nhân vật?). Khi làm, game này chọn công nghệ riêng (3D nhẹ hoặc 2.5D) và dùng cùng cơ chế vào/ra từ sảnh. Hiện chưa đổi tên hay sửa mã ô Đấu trường.
+
+## 5. Ngân sách hiệu năng (đo trên máy thật trước khi chốt)
+
+| Mục | Giới hạn |
+|---|---|
+| Số tam giác cả phòng | ≤ 120.000 |
+| Số lệnh vẽ (draw call) | ≤ 80 |
+| Ảnh nướng ánh sáng + ảnh vật liệu | tổng ≤ 6 MB (WebP/KTX2), mỗi ảnh ≤ 2048px |
+| File GLB | ≤ 3 MB (nén meshopt) |
+| Bộ nhớ GPU | ≤ 150 MB (giới hạn của iPhone cũ) |
+| Độ phân giải vẽ | tự co giãn 1,0–1,5× theo thời gian khung hình, trần 2× |
+| Khung hình | 60 khi bay, **hạ còn 30 khi đứng yên** (đỡ pin, đỡ nóng) |
+| Tải lần đầu | ~7 MB, lần sau lấy từ cache. Hiện logo + thanh tải, màn 2D cũ hiện sẵn cho tới khi 3D sẵn sàng |
+
+## 6. Dự phòng (bắt buộc)
+
+Giữ nguyên sảnh 2D hiện tại làm **"Chế độ nhẹ"**. Dùng khi máy không có WebGL2, bật tiết kiệm pin, "Giảm chuyển động", tải 3D lỗi, hoặc Sếp chọn trong Cài đặt. Không xóa mã 2D.
+
+## 7. Cách làm (4 mốc, mỗi mốc chạy được và xem được)
+
+| Mốc | Làm gì | Kết quả Sếp thấy |
+|---|---|---|
+| **S0 — Bản thử** | Phòng dựng bằng khối trắng trong Three.js, vuốt xoay, bay vào bàn Poker, ngửa lên, vào Poker. Đo khung hình. | Cảm giác chuyển động đúng ý chưa; sai thì sửa sớm, chưa tốn công vẽ. |
+| **S1 — Phòng thật** | Blender dựng phòng low-poly, nướng ánh sáng, xuất GLB. Codex vẽ ảnh vải nhung, sàn đá, tranh tường. | Căn phòng sang trọng thật. |
+| **S2 — Các khu + chuyển cảnh** | Bể cá có cá bơi, máy arcade, két, bảng lịch; chuyển cảnh riêng từng game, hai chiều vào/ra. | Đủ các mode, vào ra liền mạch. |
+| **S3 — Hoàn thiện** | Dự phòng 2D, tự co độ phân giải, kiểm hiệu năng ở 360×640 / 390×844 / 412×915, chạy `tools/audit-ui.js`, cập nhật tài liệu. | Bản dùng được. |
+
+Rủi ro chính:
+1. **Công việc tạo hình (S1) là phần tốn nhất.** Em dựng phòng bằng mã Blender nên đường nét đơn giản, ít chi tiết cầu kỳ; nếu cần đẹp hơn thì mua/tải gói asset low-poly có giấy phép rõ (kiểm danh mục `LUMA-LowPoly/Docs/Catalog.md` trước).
+2. **Nóng máy, hao pin** trên máy yếu: xử lý bằng trần 30 khung khi đứng yên và tự hạ độ phân giải.
+3. **Em chưa thể thử trên điện thoại thật.** Trình duyệt thử của em chỉ giả lập; Sếp cần mở bản thử trên máy mình để đo cảm giác và độ nóng.
+4. **Cảm giác "lao vào Poker rồi mở trang mới"** có thể giật vì phải tải trang. Cách giảm: nạp sẵn trang Poker trong lúc bay (`<link rel="prefetch">`), và trang Poker mở ngay bằng ánh sáng giảm dần che chỗ tải.
+
+## 8. Cần Sếp chốt
+
+1. Đồng ý đưa **Three.js** vào repo (thư viện dựng hình, vài trăm KB nén)?
+2. Phong cách: **low-poly sang trọng** (nhẹ, hợp bộ LUMALab) hay **thực tế hơn** (đẹp hơn nhưng nặng và tốn công)?
+3. Giữ sảnh 2D làm "Chế độ nhẹ" (em khuyên giữ)?
+4. Game chạy dưới nước: đồng ý để làm trang thiết kế riêng sau khi xong S0?
+5. Bắt đầu bằng **S0** để thử cảm giác trước khi vẽ phòng thật?
