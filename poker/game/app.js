@@ -213,7 +213,7 @@
   }
   function bubble(i, kind, amt) {
     const b = $('seat' + i).querySelector('.bub');
-    const label = { fold: 'FOLD', check: 'CHECK', call: 'CALL', raise: 'RAISE', bet: 'BET', allin: 'ALL-IN', sb: 'SB', bb: 'BB' }[kind] || kind;
+    const label = { fold: 'FOLD', check: 'CHECK', call: 'CALL', raise: 'RAISE', bet: 'BET', allin: 'ALL-IN', sb: 'SB', bb: 'BB', turn: 'ĐẾN LƯỢT' }[kind] || kind;
     b.className = 'bub ' + b.dataset.side + ' ' + kind;
     b.innerHTML = amt ? `<small>${label}</small>${fmt(amt)}` : label;
     void b.offsetWidth; b.classList.add('on');
@@ -457,14 +457,16 @@
       $('aCall').innerHTML = L.canCheck ? 'CHECK' : allinCall ? `ALL-IN<small>${fmt(L.toCall)}</small>` : `CALL<small>${fmt(L.toCall)}</small>`;
       $('aRaise').disabled = !L.canRaise;
       $('aRaise').innerHTML = !L.canRaise ? 'RAISE' : L.minTo >= L.maxTo ? `ALL-IN<small>${fmt(L.maxTo)}</small>` : L.highBet ? 'RAISE' : 'BET';
-      G.L = L; $('actions').classList.remove('off'); $('seat0').classList.add('turn'); LP.buzz('light');
+      G.L = L; $('actions').classList.remove('off'); $('seat0').classList.add('turn'); bubble(HERO, 'turn'); LP.buzz('light');
       if (G.onHeroTurn) G.onHeroTurn(L);
-      const online = G.mode === 'online'; let t0 = Date.now() - (ms != null ? TURN_MS - Math.max(0, Math.min(TURN_MS, ms)) : 0), warned = false, hkHero = false;
+      const online = G.mode === 'online'; let t0 = Date.now() - (ms != null ? TURN_MS - Math.max(0, Math.min(TURN_MS, ms)) : 0), warned = false, lastSec = 99, hkHero = false;
       turnTimer = setInterval(() => {
         if (G.holdTurn && !online) { t0 += 100; return; } // đang đọc Thầy chỉ bài: dừng đồng hồ
-        const k = (Date.now() - t0) / TURN_MS, col = k > .7 ? '#f65657' : '#b4fd8a'; ring(HERO, 1 - k, col);
+        const left = TURN_MS - (Date.now() - t0), k = (Date.now() - t0) / TURN_MS, col = k > .7 ? '#f65657' : '#b4fd8a'; ring(HERO, 1 - k, col);
         const A = $('heroArc'); A.classList.add('on'); A.style.setProperty('--t', Math.max(0, 1 - k)); A.style.setProperty('--ac', col);
-        if (k > .7 && !warned) { warned = true; S('timeout'); LP.buzz('mid'); }
+        if (k > .7 && !warned) { warned = true; S('timeout'); }
+        const sec = Math.ceil(left / 1000);
+        if (left > 0 && left <= 5000 && sec < lastSec) { lastSec = sec; if (LP.P.hap !== false) LP.buzz('mid'); }
         if (!online && !hkHero && (Date.now() - t0) > BOT.HECKLE_MS + 1500) { hkHero = true; heckle(HERO); }
         if (k >= 1) heroResolve(online ? null : { type: L.canCheck ? 'check' : 'fold' }); // online: máy chủ tự xem/bỏ
       }, 100);
@@ -520,7 +522,7 @@
 
   // ---------- lượt bot ----------
   async function botTurn(i) {
-    const p = G.people[i], s = $('seat' + i); s.classList.add('turn');
+    const p = G.people[i], s = $('seat' + i); s.classList.add('turn'); bubble(i, 'turn');
     // giả người: quyết theo lối chơi + trí nhớ về đối thủ, rồi nghĩ lâu nhanh như người; đồng hồ chạy như của người chơi
     const v = TB.view(G.T, i), P = BOT.persona(p.persona), t0 = Date.now();
     const d = BOT.decide(v, P, Math.random, G.level, G.minds && G.minds[i]);

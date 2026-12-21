@@ -350,6 +350,8 @@ html body .bxPad .bxDrop span{color:#fff8de!important;text-shadow:0 1px 3px rgba
 /* Bàn Poker (#table): nền mờ loang mềm hai đầu (feather), không viền, không bo góc cho nút hành động */
 html body #table #board{left:50%!important;right:auto!important;width:max-content!important;justify-content:center!important;transform:translateX(-50%) scale(.84)!important;transform-origin:center center!important;z-index:6!important}
 html body #table #pot{z-index:7!important}
+html body #table .seat .bub{top:auto!important;bottom:-26px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;white-space:nowrap!important;z-index:9!important}
+html body #table .seat .bub.turn{background:rgba(242,187,72,.94)!important;color:#241302!important;font-weight:800!important;box-shadow:0 0 12px rgba(242,187,72,.8)!important}
 html body #table #actions button,html body #table #raisePanel button{
   border:0!important;border-radius:0!important;box-shadow:none!important;
   background:linear-gradient(90deg,transparent 0%,rgba(12,24,44,.42) 18%,rgba(22,42,72,.56) 50%,rgba(12,24,44,.42) 82%,transparent 100%)!important;
