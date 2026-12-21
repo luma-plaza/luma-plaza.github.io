@@ -4,14 +4,14 @@
 
 ## Hiện tại (21/12/2026, Codex)
 
-- Mục tiêu trên master là đồng bộ đổi Vàng một chiều giữa Plaza, Poker và VAULT.
-- Đã sửa poker/core/economy.js theo core/plaza.js, giữ thưởng gói lớn (1/5/20 Vàng nhận 5.000/28.000/125.000 Chip), bỏ x50. server/src/wallet.js dùng ECO.EXCHANGE. Tăng cache hai sw.js.
-- Đã chạy gon.py -- npm.cmd test, mã 0. Plaza 8/8, Reef 7/7, Poker 151/151, server đạt. selftest.js kiểm hai bảng giống nhau, server/test-vault.mjs kiểm x5.
-- Mã còn ở working tree, chưa push hay deploy Worker. Reef v2 vẫn dùng SVG. Chưa thử Google và bàn thật.
-- Chờ Sếp chọn có làm 24 sprite và xác nhận đã thêm https://haiduy2405.github.io ở [Google Cloud](https://console.cloud.google.com/apis/credentials).
-- Tiếp theo khi được phép, triển khai Worker cùng bản web rồi kiểm đăng nhập và bàn trên https://haiduy2405.github.io/luma-plaza/.
-- Kiểm lại bằng npm test. Python trên máy dùng C:\LUMALab\AI\ComfyUI_windows_portable\python_embeded\python.exe để chạy gon.py và dau-phien.py.
-- Lưu ý bản Worker cũ có thể trả sai gói. Đầu phiên báo thiếu nhật ký sao lưu SSD. Đọc docs/THIET-KE.md và lịch sử Reef v2 khi cần.
+- Mục tiêu trên master là hoàn thiện Reef và thử Google cùng bàn online thật.
+- Đã thay SVG bằng 24 WebP trong fish/sprites cho bể, cửa hàng, Sách cá. sw.js lpz-v19 lưu cả 24 ảnh. Giữ thay đổi tỉ giá ở mốc trước (1/5/20 Vàng đổi 5.000/28.000/125.000 Chip).
+- gon.py -- npm.cmd test đạt mã 0, Plaza 8/8, Reef 8/8, Poker 151/151 và server đạt. node --check fish/game/fish.js đạt. Trình duyệt cục bộ tải 24 ảnh sách, 8 ảnh shop và thả guppy thành công.
+- Chưa commit mã và ảnh, chưa push hoặc deploy Worker. Chưa thử đăng nhập thành công và bàn thật.
+- Chờ Sếp thêm https://haiduy2405.github.io vào Authorized JavaScript origins của client 965413648749-pacces0… ở [Google Cloud](https://console.cloud.google.com/apis/credentials). GSI báo origin không được phép trên [Plaza](https://haiduy2405.github.io/luma-plaza/).
+- Tiếp theo thử lại đăng nhập và bàn online. Khi Sếp cho phép thì phát hành đồng bộ web và Worker.
+- Kiểm bằng npm test qua gon.py. Python ở C:\LUMALab\AI\ComfyUI_windows_portable\python_embeded\python.exe. Dùng -m http.server 18743 --bind 127.0.0.1 cho Reef vì 8741 đang có dịch vụ khác.
+- Lưu ý nhật ký sao lưu SSD chưa đọc được. Đọc docs/THIET-KE.md và lịch sử khi cần.
 
 ## Quyết định còn hiệu lực
 
@@ -21,6 +21,19 @@
 - 21/12 (Sếp): Trần thu nhập offline tạm trên máy chủ `VAULT` là **100M chip / ngày** và **1.000 vàng / ngày**.
 
 <!-- LICH-SU -->
+
+### Trước đó (21/12/2026, Codex)
+
+- Mục tiêu trên master là đồng bộ đổi Vàng một chiều giữa Plaza, Poker và VAULT.
+- Đã sửa poker/core/economy.js theo core/plaza.js, giữ thưởng gói lớn (1/5/20 Vàng nhận 5.000/28.000/125.000 Chip), bỏ x50. server/src/wallet.js dùng ECO.EXCHANGE. Tăng cache hai sw.js.
+- Đã chạy gon.py -- npm.cmd test, mã 0. Plaza 8/8, Reef 7/7, Poker 151/151, server đạt. selftest.js kiểm hai bảng giống nhau, server/test-vault.mjs kiểm x5.
+- Mã còn ở working tree, chưa push hay deploy Worker. Reef v2 vẫn dùng SVG. Chưa thử Google và bàn thật.
+- Chờ Sếp chọn có làm 24 sprite và xác nhận đã thêm https://haiduy2405.github.io ở [Google Cloud](https://console.cloud.google.com/apis/credentials).
+- Tiếp theo khi được phép, triển khai Worker cùng bản web rồi kiểm đăng nhập và bàn trên https://haiduy2405.github.io/luma-plaza/.
+- Kiểm lại bằng npm test. Python trên máy dùng C:\LUMALab\AI\ComfyUI_windows_portable\python_embeded\python.exe để chạy gon.py và dau-phien.py.
+- Lưu ý bản Worker cũ có thể trả sai gói. Đầu phiên báo thiếu nhật ký sao lưu SSD. Đọc docs/THIET-KE.md và lịch sử Reef v2 khi cần.
+
+
 
 ### Trước đó (cập nhật 21/12/2026, bởi Antigravity)
 
