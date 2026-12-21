@@ -2,7 +2,28 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (21/12/2026, Codex)
+## Hiện tại (21/12/2026, Codex bàn giao Claude)
+
+- Sếp yêu cầu Codex dừng, Claude làm tiếp. Mục tiêu tiếp theo trên master là nhìn rõ nước chuyển động tự nhiên trong bể LUMA Reef ở kích thước điện thoại.
+- Sếp phản hồi nước vẫn trông tĩnh và gợi ý thay ảnh nền bể. Đã kiểm tra http://localhost:18743/fish/index.html trên trình duyệt. Canvas #water 450×323, ánh sáng bật, giảm chuyển động tắt, không thấy lỗi JS. Hai khung cách vài giây cho thấy cá đổi chỗ rõ nhưng gợn nước quá mờ trên nền có sẵn sóng và nắng.
+- Đã sinh ảnh nền bể mới và nén thành img/reef-depth.webp (166172 byte, chưa theo dõi). Phía trên xanh trống để vẽ sóng. CHƯA gắn vào game, chưa thêm cache, chưa thử hình mới trong bể. Chưa làm bộ chọn nền hoặc sửa hiệu ứng trong lượt này.
+- Hiện fish/game/fish.css vẫn dùng img/reef-garden.webp, sw.js lpz-v26. fish/game/water.js vẽ Canvas 2D qua surface(), sunlight(), fronds(), paint(). Đừng nhầm nền bể với nền sảnh img/reef-hall-portrait.webp và reef-hall-wide.webp.
+- Claude có thể thử nền mới, làm rõ sóng lan, ánh sáng khúc xạ và vệt nắng di chuyển trên cát. So sánh vài khung thực tế ở 450×900, giữ vùng chạm cá và đồ đứng đúng chỗ. Ý tưởng chọn nền cũ/mới chưa được Sếp chốt. Nếu sửa mã nhớ tăng BAN và cache ảnh.
+- Giữ toàn Plaza chơi dọc, tránh nút trùng, không tương tác vùng nước trống. Giữ mồi trôi đáy tới khi ăn, trang trí mua trong shop, cài đặt Reef. Xem mục lịch sử ngay dưới cho kết quả thử và thay đổi trước.
+- Lần kiểm trước khi sinh ảnh mới chạy gon.py -- npm.cmd test đạt Plaza 8, Reef 12, Poker 151, server đạt. Chưa chạy lại sau khi thêm ảnh rời. Chưa đo điện thoại thật.
+- Chạy python -m http.server 18743 --bind 127.0.0.1 nếu cần. Python dùng C:\LUMALab\AI\ComfyUI_windows_portable\python_embeded\python.exe. Cổng 8741 đã có dịch vụ khác.
+- Mã và ảnh nhiều mốc còn ở working tree, kể cả tệp mới chưa theo dõi. Chỉ commit bàn giao. Chưa push, chưa deploy. Chờ Sếp cho phép phát hành. Đọc lịch sử khi cần về hero, Google, bàn online, tỉ giá và Worker. Vẫn có cảnh báo thiếu nhật ký sao lưu SSD.
+
+## Quyết định còn hiệu lực
+
+- 21/12 (Sếp): Gộp toàn bộ siêu game **LUMA Plaza** (sảnh Plaza + `poker/` + `server/` + các game con sau) vào **1 repo duy nhất** `games\LUMA-PLAZA`.
+- 21/12 (Sếp): Chuyển mọi phần trùng (điểm danh, đăng nhập Google, xóa dữ liệu máy chủ) ra tập trung tại LUMA Plaza, tránh 2 nơi trùng nội dung.
+- 21/12 (Sếp): Chỉ có một **SẢNH GAME** duy nhất cho mọi game con; nút vào Poker ghi **VÀO CHƠI**; game nào (kể cả Poker) cũng có cách kiếm Vàng chỉ cần chơi.
+- 21/12 (Sếp): Trần thu nhập offline tạm trên máy chủ `VAULT` là **100M chip / ngày** và **1.000 vàng / ngày**.
+
+<!-- LICH-SU -->
+
+### Trước đó (21/12/2026, Codex)
 
 - Mục tiêu trên master là toàn Plaza chơi dọc. Reef 450×900 ở mọi chiều rộng, dùng ảnh nền sảnh riêng ngang/dọc, cache lpz-v26. Bỏ bố cục hai cột.
 - Đã sửa trai ngọc giật khi nhấn, thêm Cài đặt Reef (lpReefOptions, calm chung lpPrefs), fish/game/water.js vẽ sóng, nắng, lá, hạt. Chuyển động 2D trên nền tĩnh.
@@ -13,14 +34,7 @@
 - Tiếp theo kiểm trên máy thật, phát hành đồng bộ Worker và web khi được phép, nhớ cả tệp mới chưa theo dõi. Đừng thêm nút trùng hoặc chuyển game ngang.
 - Đọc lịch sử về Google, bàn thật, tỉ giá và hero. Cảnh báo nhật ký sao lưu SSD còn tồn tại.
 
-## Quyết định còn hiệu lực
 
-- 21/12 (Sếp): Gộp toàn bộ siêu game **LUMA Plaza** (sảnh Plaza + `poker/` + `server/` + các game con sau) vào **1 repo duy nhất** `games\LUMA-PLAZA`.
-- 21/12 (Sếp): Chuyển mọi phần trùng (điểm danh, đăng nhập Google, xóa dữ liệu máy chủ) ra tập trung tại LUMA Plaza, tránh 2 nơi trùng nội dung.
-- 21/12 (Sếp): Chỉ có một **SẢNH GAME** duy nhất cho mọi game con; nút vào Poker ghi **VÀO CHƠI**; game nào (kể cả Poker) cũng có cách kiếm Vàng chỉ cần chơi.
-- 21/12 (Sếp): Trần thu nhập offline tạm trên máy chủ `VAULT` là **100M chip / ngày** và **1.000 vàng / ngày**.
-
-<!-- LICH-SU -->
 
 ### Trước đó (21/12/2026, Codex)
 
