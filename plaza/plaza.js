@@ -270,7 +270,8 @@
   }
   function paintFriendsBadge() {
     const n = frData ? (frData.reqIn || []).length + (frData.inv || []).length : 0;
-    [$('frN'), $('frNTop')].forEach(el => { if (el) { el.hidden = !n; el.textContent = n; } });
+    const el = $('frN');
+    if (el) { el.hidden = !n; el.textContent = n; }
   }
   function paintFriendsList() {
     const L = $('frList'); if (!L) return;
@@ -518,7 +519,6 @@
   $('evBan').onclick = $('evCheck').onclick = () => openOvl('checkinOvl', 'checkin');
   $('ciGo').onclick = doCheckin;
   $('btnGold').onclick = $('btnChip').onclick = $('evVault').onclick = () => openOvl('vaultOvl', 'vault');
-  $('btnFrTop').onclick = () => openOvl('friendsOvl', 'friends');
   $('btnSetTop').onclick = () => openOvl('settingsOvl', 'settings');
   $('lMe').onclick = $('lWho').onclick = () => openOvl('profileOvl', 'hub');
   $('pfSave').onclick = () => {
