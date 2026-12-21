@@ -166,6 +166,15 @@ let seed = 7; const rng = () => (seed = (seed * 16807) % 2147483647) / 214748364
   const e1 = r.unbot('kA', 6, 0), e2 = r.unbot('kA', 1, 0);
   ok(e1 && e1 === e2, 'mời ra ghế không phải của mình: cùng một lời báo với ghế người thật', e1);
   ok(r.info().people === undefined && r.info().seated === 5, 'thông tin phòng không đếm riêng người thật');
+  { // ném đồ: tin 'throw' tới cả bàn, chặn món lạ / tự ném / spam
+    const a = r.seatOf('kA'), b = r.seatOf('kB'); r.drain();
+    ok(r.throwAt('kA', b, 'tomato', 5000) === null, 'ném đồ hợp lệ không báo lỗi');
+    const t1 = r.drain().filter(e => e.kind === 'throw');
+    ok(t1.length === 1 && t1[0].seat === a && t1[0].to === b && t1[0].item === 'tomato', 'ném đồ phát tin throw đúng người', JSON.stringify(t1));
+    ok(typeof r.throwAt('kA', a, 'rose', 9000) === 'string', 'không tự ném mình');
+    ok(typeof r.throwAt('kA', b, 'rm-rf', 9000) === 'string', 'món lạ bị từ chối');
+    r.throwAt('kA', b, 'rose', 5100); ok(r.drain().filter(e => e.kind === 'throw').length === 0, 'ném dồn dập bị bỏ');
+  }
   // thời gian nghĩ và đồng hồ lượt
   const clock = { t: 1000 }, waits = [];
   for (let k = 0; k < 400 && waits.length < 40; k++) {

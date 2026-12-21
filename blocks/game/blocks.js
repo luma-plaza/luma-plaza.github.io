@@ -508,11 +508,12 @@
 
   // ---------- vòng lặp ----------
   let hudKey = '';
+  const guideOn = () => !!(window.LumaGuide && LumaGuide.running());
   function frame(now) {
     requestAnimationFrame(frame);
     const dt = Math.min(.05, (now - last) / 1000 || 0);
     last = now;
-    if (mode === 'play' && g) {
+    if (mode === 'play' && g && !guideOn()) { // hướng dẫn gợi ý đang hiện: ván đứng yên
       B.tick(g, dt, soft);
       handle(B.drain(g));
     }

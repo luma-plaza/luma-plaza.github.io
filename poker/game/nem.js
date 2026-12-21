@@ -75,8 +75,9 @@
       e.stopPropagation(); const id = b.dataset.id, to = target, err = ECO.throwItem(W(), id, tableBB());
       if (err) { LP.toast(err + ' trong ví để ném.'); return; }
       A.saveW(); closeCard(); S('tap'); fling(HERO, to, id);
-      // thỉnh thoảng bị ném lại
-      if (Math.random() < .3) setTimeout(() => { if (G.T && G.people[to]) fling(to, HERO, ['tomato', 'rose', 'beer', 'kiss', 'egg'][Math.floor(Math.random() * 5)]); }, 1600 + Math.random() * 1200);
+      if (G.sendThrow) G.sendThrow(to, id); // online: báo máy chủ để cả bàn thấy
+      // thỉnh thoảng bị ném lại (chỉ offline; online người thật tự ném)
+      if (G.mode !== 'online' && Math.random() < .3) setTimeout(() => { if (G.T && G.people[to]) fling(to, HERO, ['tomato', 'rose', 'beer', 'kiss', 'egg'][Math.floor(Math.random() * 5)]); }, 1600 + Math.random() * 1200);
     });
   };
   card.addEventListener('click', e => e.stopPropagation());
@@ -86,7 +87,7 @@
   // ai nghĩ quá lâu: người khác giục, có khi ném đồ (offline do app.js gọi, online theo tin 'heckle' của máy chủ)
   G.heckle = function (from, to, text, item) {
     if (!G.T || $('table').hidden || from === to || !G.people[from]) return;
-    if (G.seatSay) G.seatSay(from, text);
+    if (G.seatSay && text) G.seatSay(from, text);
     if (item && G.people[to]) setTimeout(() => fling(from, to, item), 350);
   };
   // bot ném nhau cho bàn có không khí (hiếm)

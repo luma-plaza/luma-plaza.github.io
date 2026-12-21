@@ -122,6 +122,7 @@
     const p = e.seat != null && e.seat >= 0 && G.people[e.seat], nm = String(e.name || (p && p.name) || ''); // LP.toast dùng textContent: không esc (esc sẽ hiện &amp;...)
     if (e.kind === 'timeout' && e.seat === HERO) { LP.toast('Hết giờ: bàn tự xem/bỏ giúp bạn.'); return; }
     if (quiet) return;
+    if (e.kind === 'throw') { if (e.seat !== HERO && G.heckle) G.heckle(e.seat, e.to, '', e.item); return; } // của mình đã bay sẵn ở máy mình
     if (e.kind === 'heckle') { if (G.heckle) G.heckle(e.seat, e.to, e.text, e.item); return; }
     if (e.kind === 'place' && e.seat !== HERO) { LP.toast(nm + (e.place === 1 ? ' vô địch!' : ' về hạng ' + e.place + (e.prize ? ' · ' + fmt(e.prize) + ' chip' : ''))); return; }
     if (e.kind === 'level') { S('levelup'); FX.stamp('CẤP ' + (e.idx + 1), 225, 330, 'var(--gray-0)'); LP.toast('Blind tăng: ' + fmt(e.sb) + '/' + fmt(e.bb) + (e.ante ? ' · ante ' + e.ante : '')); return; }
@@ -433,6 +434,7 @@
     });
   }
   G.seatMenu = seatMenu;
+  G.sendThrow = (to, item) => { if (G.mode === 'online') send({ t: 'throw', seat: unrot(to), item }); };
   G.botOut = i => { if (G.mode === 'online') send({ t: 'unbot', seat: unrot(i) }); else I.removeBot(i); };
   document.addEventListener('click', e => { if (!e.target.closest('#seatMenu,.seat')) $('seatMenu').hidden = true; });
 

@@ -1151,7 +1151,7 @@ function frame(now) {
   const dt = Math.min(.05, last ? (now - last) / 1000 : 0); last = now;
   const tt = now / 1000;
   const dist = g ? g.dist : 0;
-  if (g && mode === 'play') {
+  if (g && mode === 'play' && !(window.LumaGuide && LumaGuide.running())) { // hướng dẫn gợi ý đang hiện: ván đứng yên
     // chia nhỏ để va chạm không xuyên qua khi máy giật; chậm nhẹ lúc vừa va chạm (hit-stop)
     const effDt = hitSlow > 0 ? dt * .35 : dt;
     hitSlow = Math.max(0, hitSlow - dt);

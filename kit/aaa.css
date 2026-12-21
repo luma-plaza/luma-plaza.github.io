@@ -373,7 +373,7 @@ html body #table #actions :is(#aRaise,.raise,#bAllin){
 html body .ltop .purse{margin-left:auto!important;margin-right:0!important;padding-right:0!important;align-items:flex-end!important}
 html body .ltop .purse span{justify-content:flex-end!important;padding-right:0!important;min-width:0!important;gap:8px!important}
 /* Toàn Plaza: mọi nút hành động ấn được trong bảng/menu/overlay đều có nền mờ vàng loang mềm 2 đầu (feather), không viền */
-html body :is(.ovl,.panel,.cbox,.dlg,.box,#overlay,#guideOvl,#options,#fishDetail,.desk,.care) button:not(.ox):not(.px):not(.room):not(.tkBtn):not(.portion):not(#closeOptions):not(.lkCh):not([role="tab"]):not(.qTab):not(:disabled),
+html body :is(.ovl,.panel,.cbox,.dlg,.box,#overlay,#guideOvl,#options,#fishDetail,.desk,.care) button:not(.ox):not(.px):not(.room):not(.tkBtn):not(.portion):not(#closeOptions):not(.lkCh):not([role="tab"]):not(.qTab):not(.avPick):not(:disabled),
 html body :is(.gdRow button,.gdBtn,.gdList button,#gdReplay,.btnSub,.btnGhost,.fdBuy,.miniBtn:not(:disabled)){
   border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important;text-decoration:none!important;
   background:linear-gradient(90deg,transparent 0%,rgba(242,187,72,.22) 18%,rgba(255,222,130,.36) 50%,rgba(242,187,72,.22) 82%,transparent 100%)!important;
@@ -423,3 +423,10 @@ html body #table .seat :is(.av,.stk,.nm,.bub,.lv){pointer-events:auto!important;
 /* Bong bóng chat / cảm xúc trên đầu player: căn chính giữa đầu thay vì lệch sang phải (left:30px) */
 html body #table .seat .chat,html body #table .seat .chat.r{left:0!important;right:auto!important;border-radius:14px!important;animation:chatInC 2.8s forwards!important}
 @keyframes chatInC{0%{opacity:0;transform:translateX(-50%) scale(.4) translateY(10px)}10%{opacity:1;transform:translateX(-50%) scale(1.1)}16%{transform:translateX(-50%) scale(1)}85%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) translateY(-8px)}}
+
+/* Hồ sơ: ô chọn ảnh đại diện phải là ảnh tròn (luật chung "nút không nền" và "nền mờ vàng" không được đè lên). Cố ý đặt 2 id để thắng chuỗi :not(...) */
+html body #stage #pfAvGrid button.avPick.avPick{background:var(--av) center/cover no-repeat!important;border-radius:50%!important;color:transparent!important;text-shadow:none!important;
+  box-shadow:inset 0 0 0 1.5px rgba(242,187,72,.38)!important}
+html body #stage #pfAvGrid button.avPick.avPick.on{box-shadow:0 0 0 2px #ffe69a,0 0 12px rgba(242,187,72,.6)!important}
+/* Sảnh 3D: nút ảnh đại diện góc trên giữ bo tròn + nền ảnh (ảnh đặt inline !important từ sanh3d.js) */
+html body button#btnMe#btnMe.me{border-radius:50%!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;background-color:#1b1328!important}

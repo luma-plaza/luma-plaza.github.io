@@ -580,7 +580,7 @@ addEventListener('message', e => {
     if ($('meName')) $('meName').textContent = h.name || 'Bạn';
     if ($('meXp')) $('meXp').style.width = h.xpPct || '0%';
     if ($('meSub')) $('meSub').textContent = h.sub || ('Cấp Plaza ' + h.lv);
-    $('btnMe').style.backgroundImage = 'url(' + h.avatar + ')';
+    $('btnMe').style.setProperty('background-image', 'url(' + h.avatar + ')', 'important'); // important: luật nút chung của aaa.css đặt nền none!important
     if (old && old.gold !== h.gold) { const b = $('btnGold'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
     if ($('dotDaily')) $('dotDaily').hidden = !h.dailyReady;
     if ($('dotFr')) { $('dotFr').hidden = !h.friendsN; $('dotFr').textContent = h.friendsN || ''; }

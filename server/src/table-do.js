@@ -106,6 +106,10 @@ export class TableRoom {
       const e = this.room[m.t](key, m.seat, now);
       if (e) ws.send(JSON.stringify({ t: 'err', msg: e }));
     }
+    else if (m.t === 'throw') {
+      const e = this.room.throwAt(key, m.seat, String(m.item || ''), now);
+      if (e) ws.send(JSON.stringify({ t: 'err', msg: e }));
+    }
     else if (m.t === 'ping') { ws.send(JSON.stringify({ t: 'pong' })); return; }
     this.room.step(now);
     await this.flush(wallets);

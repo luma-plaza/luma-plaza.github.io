@@ -18,6 +18,7 @@ import BOT from '../../poker/core/bot.js';
 import K from '../../poker/core/cards.js';
 import NAMES from '../../poker/core/names.js';
 import MD from '../../poker/core/modes.js';
+const THROW_IDS = ['rose', 'tomato', 'egg', 'kiss', 'beer', 'champagne', 'bomb', 'cake']; // khớp ECO.THROW
 
 export const TURN_MS = 20000, DROP_MS = 6000, BETWEEN_MS = 4000, GONE_MS = 120000, SEATS = MD.SEATS;
 // Giả người (Sếp 21/12): máy khách không bao giờ biết ghế nào là bot. Không gửi cờ bot / mã nhân vật; ai cũng có id ngẫu nhiên,
@@ -176,6 +177,15 @@ export class Room {
     if (this.inHand(i)) { x.leave = true; if (s.T.hand.toAct === i) { s.botD = { type: TB.legal(s.T).canCheck ? 'check' : 'fold' }; s.botAt = now + 400 + Math.random() * 600; } }
     else this.dropBot(i);
     return null;
+  }
+  // ném đồ: chỉ là hiệu ứng báo cho cả bàn (chip đã trừ ở ví máy khách như offline); chặn spam bằng nhịp tối thiểu
+  throwAt(key, to, item, now) {
+    const s = this.s, from = this.seatOf(key); if (from < 0) return 'Bạn chưa có ghế.';
+    to = to | 0; if (to === from || to < 0 || to >= SEATS || !s.T.seats[to]) return 'Không ném được người này.';
+    if (THROW_IDS.indexOf(item) < 0) return 'Không có món này.';
+    s.thrAt = s.thrAt || {}; if (now - (s.thrAt[key] || 0) < 700) return null; // quá nhanh: lặng lẽ bỏ
+    s.thrAt[key] = now;
+    this.emit({ t: 'room', kind: 'throw', seat: from, to, item }); return null;
   }
   dropBot(i) { const s = this.s; delete s.bots[i]; delete s.botBy[i]; delete s.minds[i]; s.T.seats[i] = null; }
   rebuy(key, amt, now) {

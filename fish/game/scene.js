@@ -101,7 +101,7 @@ function createReefScene({st,options, save, toast, renderAll, updateFood, readWa
     requestAnimationFrame(frame);
     const dt = Math.min(.05, (now-last)/1000);
     last = now;
-    if (!width || !height || document.hidden) return;
+    if (!width || !height || document.hidden || (window.LumaGuide && LumaGuide.running())) return; // hướng dẫn gợi ý đang hiện: bể đứng yên
     const time = Date.now();
     drift(time);
     swimmers = school.step(dt*options.pace,width,height,size,options.calm,targets);
