@@ -150,6 +150,64 @@ for k in range(6):
             shell.box(.035, 2.6, .045, (sx * (w - .03), 3.05, fz + .85), GOLD())
             shell.box(.035, .045, 1.74, (sx * (w - .03), 4.35, fz), GOLD())
             shell.box(.035, .045, 1.74, (sx * (w - .03), 1.75, fz), GOLD())
+# ---------- hoa văn, họa tiết lấp đầy các chỗ trống ----------
+leaf = tex_mat('leaf', 0x174a26, 0x2f8a45, kind='noise', scale=34.0, rough=.7, bump=.2)
+burg = tex_mat('banner_burgundy', 0x5a0f24, 0x8a1c3a, kind='wave', scale=22.0, rough=.85, bump=.14, wave_dir='Z')
+inset = tex_mat('wood_inset', 0x3a2014, 0x5a3220, kind='wave', scale=20.0, rough=.4, bump=.12, wave_dir='Z')
+navy = mat(0x102248, .45); gold_ = GOLD()
+# viền vàng chạy quanh sàn (hai đường)
+for off, th in ((.42, .06), (.62, .025)):
+    shell.box(RW - 2 * off, .012, th, (0, .011, ZB + off), gold_)
+    shell.box(RW - 2 * off, .012, th, (0, .011, ZF - off), gold_)
+    for sx in (-1, 1): shell.box(th, .012, dep - 2 * off, (sx * (w - off), .011, zc), gold_)
+# thảm tròn + vòng vàng dưới từng khu
+for k2 in ('reef', 'blocks', 'vault', 'friends', 'events', 'settings'):
+    sx_, sz_ = ST[k2][0], ST[k2][1]
+    shell.cyl(1.45, .012, (sx_, .009, sz_), carpetm, seg=40)
+    shell.tor(1.45, .03, (sx_, .017, sz_), gold_, seg=48); shell.tor(1.05, .015, (sx_, .017, sz_), gold_, seg=40)
+shell.cyl(1.9, .012, (0, .009, ST['runner'][1]), carpetm, seg=40); shell.tor(1.9, .03, (0, .017, ST['runner'][1]), gold_, seg=48)
+pz = ST['poker'][1]
+shell.tor(3.0, .03, (0, .02, pz), gold_, seg=64)
+for i in range(20):
+    a = i / 20 * math.tau; shell.sph(.06, (math.cos(a) * 2.75, .04, pz + math.sin(a) * 2.75), gold_)
+# (đã bỏ thoi vàng giữa thảm chạy theo yêu cầu Sếp)
+# ốp tường lửng có khung vàng dọc hai bên và tường sau
+def panel_side(sx, z):
+    shell.box(.03, .74, 1.1, (sx * (w - .12), .62, z), inset)
+    shell.box(.04, .025, 1.18, (sx * (w - .12), .98, z), gold_); shell.box(.04, .025, 1.18, (sx * (w - .12), .26, z), gold_)
+    for dz in (-.59, .59): shell.box(.04, .74, .025, (sx * (w - .12), .62, z + dz), gold_)
+for sx in (-1, 1):
+    for k2 in range(12): panel_side(sx, ZF - 1.1 - k2 * 1.5)
+for bx in (-2.9, -1.45, 0, 1.45, 2.9):
+    shell.box(1.2, .74, .03, (bx, .62, ZB + .13), inset)
+    shell.box(1.28, .025, .04, (bx, .98, ZB + .13), gold_); shell.box(1.28, .025, .04, (bx, .26, ZB + .13), gold_)
+    for dx in (-.64, .64): shell.box(.025, .74, .04, (bx + dx, .62, ZB + .13), gold_)
+# tia nắng vàng hình quạt và trụ ốp phía sau cổng SWIM
+for dg in range(-80, 81, 16):
+    a = math.radians(dg)
+    shell.box(.05, 1.4, .02, (math.sin(a) * 1.7, 3.2 + math.cos(a) * 1.7, ZB + .07), gold_, r=(0, a, 0))
+shell.cyl(.38, .05, (0, 3.2, ZB + .07), gold_, seg=28, r=(math.pi / 2, 0, 0))
+for sx in (-1, 1): shell.box(.18, 3.4, .12, (sx * 2.0, 1.7, ZB + .08), gold_)
+shell.box(4.2, .1, .12, (0, 3.45, ZB + .08), gold_)
+# biển vải nhung đỏ rượu treo tường sau, viền vàng và tua rua
+for sx in (-1, 1):
+    bx = sx * 3.05
+    shell.box(.8, 2.9, .05, (bx, 3.1, ZB + .07), burg)
+    shell.box(.9, .07, .07, (bx, 4.58, ZB + .08), gold_); shell.box(.9, .05, .07, (bx, 1.66, ZB + .08), gold_)
+    for dx in (-.32, -.16, 0, .16, .32): shell.sph(.045, (bx + dx, 1.58, ZB + .09), gold_)
+# (đã bỏ lưới dầm trần: camera nhìn từ trên xuống nên chỉ thấy dải đen ngang màn)
+# chậu cây cảnh tỉa và hoa ở các góc trống
+flower = (mat(0xff7aa8, .6), mat(0xfff0f0, .6), mat(0xffc24a, .6))
+for px_, pz_ in ((-3.2, 4.6), (3.3, 0.4), (-3.2, -3.4), (3.3, -3.4), (-3.3, -8.3), (3.3, -8.3)):
+    shell.cyl(.32, .55, (px_, .28, pz_), navy, seg=20); shell.tor(.32, .035, (px_, .56, pz_), gold_, seg=24)
+    shell.sph(.42, (px_, 1.05, pz_), leaf); shell.sph(.3, (px_ + .15, 1.55, pz_ + .05), leaf); shell.sph(.28, (px_ - .17, 1.48, pz_ - .1), leaf)
+    for j in range(6):
+        a = j * 1.05; shell.sph(.07, (px_ + math.cos(a) * .38, 1.1 + (j % 3) * .22, pz_ + math.sin(a) * .38), flower[j % 3])
+# bình cổ trên bệ vàng hai bên cổng SWIM
+for sx in (-1, 1):
+    ux, uz = sx * 2.3, -8.0
+    shell.cyl(.28, .9, (ux, .45, uz), navy, seg=20); shell.cyl(.34, .08, (ux, .94, uz), gold_, seg=24)
+    shell.sph(.3, (ux, 1.28, uz), gold_); shell.cyl(.12, .18, (ux, 1.62, uz), gold_, seg=14)
 # nửa trên tường: gờ vàng thứ hai, khung cửa sổ vòm xanh đêm phát sáng, cột ốp, đèn hắt
 wallm2 = mat(0x122042, .88); glass = mat(0x2255a8, .35, 0, 2.0); stone = mat(0x1a284c, .65)
 shell.box(RW, .09, .09, (0, 4.9, ZB + .05), GOLD()); shell.box(RW, .09, .09, (0, 6.0, ZB + .05), GOLD())

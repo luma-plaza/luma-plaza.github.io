@@ -4,23 +4,22 @@
 
 ## Hiện tại (cập nhật 21/12/2026, bởi Antigravity)
 
-- Mục tiêu đang theo: hoàn chỉnh Sảnh 3D `7.8m` đẳng cấp **3K AgX Medium High Contrast** (`3072×3072`, `192 samples`, màn tải VIP tối ưu).
-- Vừa xong trong phiên này (tiếp nối `3633b3f`):
-  - **Nâng cấp texture, vật liệu & kiến trúc Sảnh 3D (`tools/blender/build_room.py`, `sanh3d/room/*`)**:
-    - Chuyển màu điện ảnh **`AgX` (`Medium High Contrast`)** thay `Standard` → vàng/đèn/cửa sổ sâu, không cháy trắng.
-    - **Vàng champagne chải xước thật** (`Metallic 0.88`, `Roughness 0.24`, noise bump).
-    - **Sàn đá cẩm thạch Sapphire bóng gương** có clearcoat (`Coat Weight 0.55`, `Roughness 0.16`) và mạch vàng sắc nét.
-    - **Tường lụa damask xanh hoàng gia** (`Sheen Weight 0.30`) + **phào khung tranh vàng dát 3D** dọc hai bên tường.
-    - **Ốp gỗ óc chó sơn mài** (`Coat Weight 0.35`) và **thảm nhung đỏ rượu dày** (`Sheen Weight 0.55`).
-    - Nướng **`bake_shell` lên `3072×3072` (gấp 2,25× điểm ảnh)** + `bake_props` `2048×2048`, `192 samples` denoised (`6.854 mặt`, `bake_shell.webp` 695 KB, `bake_props.webp` 405 KB).
-  - **Cache**: gắn `?v=85` cho `room.glb`, `bake_shell.webp`, `bake_props.webp`, `sanh3d.js`, tăng `BAN` trong `sw.js` lên `lpz-v85`.
+- Mục tiêu đang theo: hoàn chỉnh Sảnh 3D `7.8m` giàu hoa văn/họa tiết **3K AgX** (`192 samples`, 9 khu nhãn tiếng Việt, màn tải VIP tối ưu).
+- Vừa xong trong phiên này (tiếp nối `1ff95cd`):
+  - **Hoa văn, họa tiết & vật trang trí Sảnh 3D (`tools/blender/build_room.py`, `sanh3d/room/*`)**:
+    - Sàn: hai đường viền vàng chạy quanh phòng, thảm tròn viền vàng dưới từng khu (Reef, Blocks, Kho Vàng, Bạn bè, Sự kiện, Cài đặt, Swim), vòng ngoài 20 đinh vàng quanh bàn Card; **bỏ thoi vàng giữa thảm chạy**.
+    - Tường & trần: ốp lửng có khung vàng dọc hai tường & tường sau; tia nắng Art-Deco vàng + trụ ốp sau cổng Bơi; 2 biển nhung đỏ rượu viền vàng có tua rua ở tường sau; **bỏ lưới dầm trần** (hết dải đen ngang màn).
+    - Đồ trang trí: 6 chậu cây tỉa có hoa ở các góc trống + 2 bình cổ trên bệ vàng hai bên cổng Bơi.
+    - Nướng bản cuối **`v88`**: `19.908 mặt`, `bake_shell.webp` **948 KB**, `bake_props.webp` **411 KB**.
+  - **Việt hóa 9 nhãn nổi (`sanh3d/sanh3d.js`)**: `CARD → ĐÁNH BÀI`, `REEF → NUÔI CÁ`, `BLOCKS → XẾP HÌNH`, `SWIM → BƠI` (cùng `KHO VÀNG`, `ĐIỂM DANH`, `BẠN BÈ`, `SỰ KIỆN`, `CÀI ĐẶT`).
+  - **Cache**: gắn `?v=88` cho `room.glb`, 2 ảnh nướng và `sanh3d.js`; tăng `BAN` trong `sw.js` lên `lpz-v88`.
 - Kiểm tra đã chạy:
   - `node --check sanh3d/sanh3d.js`: đạt.
   - `npm test` (qua `gon.py`): ĐẠT 100% — Plaza 8, Reef 14, Blocks 16, Swim 20, Poker 151, server 55+32+32, 0 lỗi.
-  - Trình duyệt `390×844`: `room.glb?v=85` & 2 ảnh nướng `200 OK`; `#loader` ẩn sạch; thấy rõ sàn bóng gương clearcoat, phào khung tranh vàng hai tường, vàng champagne sâu; `55 lệnh vẽ`, `17.7k tam giác`, 0 lỗi console, 0 lỗi 404.
+  - Trình duyệt `390×844`: cả 4 tệp `v88` `200 OK`; `#loader` ẩn sạch; **hết dải đen ngang & hết thoi vàng giữa thảm đỏ**; đủ 9 nhãn tiếng Việt **0 đè, 0 cắt mép**; `21 fps`, `55 lệnh vẽ`, `43.1k tam giác`, 0 lỗi console, 0 lỗi 404.
 - Chưa làm / Chờ Sếp:
   - Server xem trước đang chạy ở `http://localhost:18743/sanh3d/index.html`.
-  - Thử trên máy thật; duyệt push/deploy (`master` ahead 61 commit, chưa push).
+  - Chọn việc tiếp theo: (a) nâng cấp cảnh 3D dưới nước của **LUMA SWIM**; (b) làm thêm game bài mới trong **LUMA CARD**; (c) thử máy thật & duyệt push/deploy (`master` ahead 62 commit, chưa push).
 - Đừng vấp: điện thoại dọc là chính; không push/deploy khi chưa hỏi Sếp; không sửa `poker/game/skin.js`; ví chung `lpSharedWallet`.
 
 ## Quyết định còn hiệu lực
@@ -29,6 +28,10 @@
 - 21/12: Sảnh 3D là mặc định, chốt phòng `7.8m`, bỏ `#dock`, đủ 9 khu tương tác trực tiếp; mục Poker đổi thành **LUMA CARD**.
 
 <!-- LICH-SU -->
+
+### Trước đó (21/12/2026, Antigravity — `1ff95cd`)
+
+- Nâng cấp texture 3K AgX (`Medium High Contrast`), clearcoat sàn đá cẩm thạch, vàng champagne chải xước, phào khung tranh vàng tường, `lpz-v85`.
 
 ### Trước đó (21/12/2026, Antigravity — `3633b3f`)
 
