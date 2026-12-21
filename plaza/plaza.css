@@ -21,7 +21,7 @@
 }
 
 /* ---------- khung thiết kế 450×900 tự thu phóng vừa mọi màn ---------- */
-#stageWrap{position:fixed;inset:0;overflow:clip;background:var(--gray-10)}
+#stageWrap{position:fixed;inset:var(--barH,0px) 0 0 0;overflow:clip;background:var(--gray-10)}
 #stageWrap::before{content:'';position:absolute;inset:-40px;background:var(--lobbyimg) center/cover;filter:blur(26px) brightness(.42);transform:scale(1.12)}
 #stage{position:absolute;left:50%;top:50%;width:450px;height:var(--sh,900px);transform:translate(-50%,-50%) scale(var(--k,1));transform-origin:center;overflow:clip;
   background:var(--gray-10);font-family:var(--font);contain:layout paint;box-shadow:0 0 70px rgba(0,0,0,.85)}
@@ -387,3 +387,16 @@ html.from-game #portal .pIn,#portal.on .pIn{transform:scale(1)}
 #stage.enter-from-game{animation:plazaReturn .48s cubic-bezier(.18,.84,.26,1)}
 #stage.launch-game{transition:transform .3s ease-in,filter .3s ease-in;transform:translate(-50%,-50%) scale(calc(var(--k,1) * 1.07))!important;filter:brightness(.45) blur(3px)}
 @keyframes plazaReturn{0%{transform:translate(-50%,-50%) scale(calc(var(--k,1) * .94));filter:brightness(.55)}100%{transform:translate(-50%,-50%) scale(var(--k,1));filter:none}}
+
+/* Thanh web trên máy tính (màn ngang): cài app, cửa hàng ứng dụng, lưu trang. Điện thoại và app đã cài thì ẩn. */
+#webBar{display:none}
+body.hasBar #webBar{display:flex;position:fixed;left:0;right:0;top:0;height:58px;z-index:20;align-items:center;gap:14px;padding:0 18px;
+  background:linear-gradient(180deg,var(--plum-9),var(--gray-10));box-shadow:0 2px 14px rgba(0,0,0,.6),inset 0 -1px 0 rgba(var(--gold-3-rgb),.35);font-family:var(--font);color:#fff}
+#webBar .wbLogo{font:900 22px/1 var(--font);letter-spacing:2px;color:var(--gold-1);text-shadow:0 2px 0 rgba(var(--orange-7-rgb),.8)}
+#webBar .wbMid{flex:1;display:flex;justify-content:center;gap:10px;align-items:center}
+#webBar button{min-height:38px;padding:4px 14px;border:0;border-radius:10px;font:800 13px/1.1 var(--font);color:#fff;cursor:pointer}
+#webBar .wbInstall{background:linear-gradient(180deg,var(--plum-5),var(--plum-6));box-shadow:0 2px 0 var(--plum-8)}
+#wbStore{display:flex;gap:8px}
+#wbStore button{background:#000;box-shadow:inset 0 0 0 1px var(--gray-6);text-align:left}
+#wbStore small{display:block;font-size:9px;font-weight:600;opacity:.75}
+#wbMark{background:none;color:var(--gold-1)!important}

@@ -1,5 +1,5 @@
 /* LUMA PLAZA — service worker cơ bản (mạng trước cho mã, bộ nhớ đệm trước cho ảnh/phông). */
-const BAN = 'lpz-v38';
+const BAN = 'lpz-v39';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'privacy.html', 'kit/kit.css', 'plaza/plaza.css', 'core/plaza.js', 'plaza/plaza.js',
   'img/reef-hall-portrait.webp', 'img/reef-hall-wide.webp',
   'img/reef-depth.webp', 'fish/core/shoal.js', 'fish/game/scene.js', 'fish/game/water.js',
@@ -9,7 +9,7 @@ const CORE = ['./', 'index.html', 'manifest.webmanifest', 'privacy.html', 'kit/k
   'fish/decor/crystal.webp',
   'fish/decor/lamp.webp',
   'fish/decor/shell.webp',
-  'kit/phone.js', 'blocks/img/gems.webp', 'fish/food/algae.webp', 'fish/food/worm.webp', 'fish/food/meat.webp', 'blocks/img/bg.webp', 'blocks/index.html', 'blocks/core/tetris.js', 'blocks/game/blocks.js', 'blocks/game/blocks.css',
+  'kit/phone.js', 'plaza/webbar.js', 'blocks/img/gems.webp', 'fish/food/algae.webp', 'fish/food/worm.webp', 'fish/food/meat.webp', 'blocks/img/bg.webp', 'blocks/index.html', 'blocks/core/tetris.js', 'blocks/game/blocks.js', 'blocks/game/blocks.css',
   'fish/index.html', 'fish/core/aquarium.js', 'fish/game/fish.css', 'fish/game/fish.js',
   'fish/sprites/angel-gold.webp',
   'fish/sprites/angel-normal.webp',
