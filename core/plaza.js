@@ -1,5 +1,5 @@
 /* LUMA PLAZA — lõi danh mục game con & ví chung (thuần logic, chạy được trong Node để test).
- * - Quản lý danh sách game con (Poker đang mở; Nông trại, Đấu trường, Phiêu lưu sắp mở).
+ * - Quản lý danh sách game con (Poker đang mở; Đấu trường, Phiêu lưu sắp mở).
  * - Quản lý quy đổi Vàng → Chip (một chiều, khớp core/economy.js của LUMA POKER).
  * - Quà điểm danh Plaza (vàng) & đồng bộ số dư từ máy chủ VAULT.
  */
@@ -44,15 +44,17 @@
       liveUrl: 'poker/index.html'
     },
     {
-      id: 'farm',
-      name: 'Nông trại',
-      sub: 'Trồng trọt · Thu hoạch · Giao đơn',
-      desc: 'Gieo hạt, nuôi thú và hoàn thành đơn hàng mỗi ngày để thu Vàng mang về toàn Plaza.',
-      status: 'soon',
-      badge: 'Sắp mở',
+      id: 'blocks',
+      name: 'LUMA Blocks',
+      sub: 'Xếp hình · Xóa dòng · Đổi Vàng',
+      desc: 'Xếp khối rơi, xóa dòng liên tiếp, đạt mốc điểm là nhận ngay Vàng chung toàn Plaza (tối đa 10 Vàng mỗi ngày).',
+      status: 'live',
+      badge: 'Đang mở',
       accent: 'green',
       currency: 'Vàng',
-      earnGold: true
+      earnGold: true,
+      localPath: 'blocks/index.html',
+      liveUrl: 'blocks/index.html'
     },
     {
       id: 'arena',

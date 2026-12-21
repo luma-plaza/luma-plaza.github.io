@@ -22,6 +22,6 @@ Siêu game màn hình dọc phong cách 16+ sang trọng — sảnh trung tâm n
 4. **Cổng cắm game con (`core/plaza.js`)**: mỗi game con khai báo `id`, `name`, `tag`, `status` (`live` | `soon`), `currency`, `earnGold`, `url` — thêm game mới chỉ cần đăng ký vào danh mục và nối ví Vàng qua `/wallet`.
 
 ## Mốc tiếp theo (đề xuất, chờ Sếp chốt)
-- **M1**: Chọn game kiếm Vàng đầu tiên (Nông trại / Đấu trường / Phiêu lưu) để người chơi hết vàng ở Poker bước ra Plaza có ngay chỗ kiếm vàng thật.
+- **M1** (21/12: Reef và LUMA Blocks đã mở, ô Nông trại được thay bằng LUMA Blocks): Chọn game kiếm Vàng kế tiếp (Đấu trường / Phiêu lưu) để người chơi hết vàng ở Poker bước ra Plaza có ngay chỗ kiếm vàng thật.
 - **M2**: Tủ đồ trang trí & hồ sơ chung Plaza (khung ảnh, danh hiệu, ảnh đại diện dùng chung qua mọi game con).
 - **M3**: Đóng gói chung web + Android (Capacitor) và trang chủ / quyền riêng tư để Publish OAuth Google.

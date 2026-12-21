@@ -17,17 +17,20 @@ test('danh mục có 4 game chung Sảnh Game, Poker & Hồ Cá đang mở, game
   eq(C.gameById('fish').status, 'live');
   C.GAMES.forEach(g => eq(g.earnGold, true, g.id));
   const soon = C.GAMES.filter(g => g.status === 'soon');
-  eq(soon.length, 2);
+  eq(soon.length, 1);
+  eq(C.gameById('blocks').status, 'live');
 });
 
 test('đường dẫn mở Poker & Hồ Cá dùng đường dẫn tương đối chung 1 repo, game sắp mở trả null', () => {
-  const poker = C.gameById('poker'), fish = C.gameById('fish'), farm = C.gameById('farm');
+  const poker = C.gameById('poker'), fish = C.gameById('fish'), arena = C.gameById('arena'), blocks = C.gameById('blocks');
   eq(C.resolveUrl(poker, true), 'poker/index.html');
   eq(C.resolveUrl(poker, false), 'poker/index.html');
   eq(C.resolveUrl(fish, true), 'fish/index.html');
-  eq(C.resolveUrl(farm, true), null);
+  eq(C.resolveUrl(blocks, true), 'blocks/index.html');
+  eq(C.resolveUrl(arena, true), null);
   if (!fs.existsSync(path.join(__dirname, 'poker', 'index.html'))) throw new Error('thiếu poker/index.html');
   if (!fs.existsSync(path.join(__dirname, 'fish', 'index.html'))) throw new Error('thiếu fish/index.html');
+  if (!fs.existsSync(path.join(__dirname, 'blocks', 'index.html'))) throw new Error('thiếu blocks/index.html');
   if (!fs.existsSync(path.join(__dirname, 'server', 'wrangler.toml'))) throw new Error('thiếu server/wrangler.toml');
 });
 
@@ -56,6 +59,13 @@ test('điểm danh theo lịch tháng, điểm danh bù, mốc tháng và sang t
   // Sang tháng mới (2027-01-01) → tự reset lịch tháng mới, không mất vàng cũ
   const n1 = C.checkin(st, '2027-01-01'); eq(n1.day, 1); eq(n1.totalDays, 1); eq(n1.month, '2027-01');
   eq(st.checkin.makeupUsed, 0);
+});
+
+test('Poker và Plaza cùng gói đổi Vàng, 1 Vàng = 5.000 Chip', () => {
+  const poker = require('./poker/core/economy.js');
+  eq(JSON.stringify(poker.EXCHANGE), JSON.stringify(C.EXCHANGE));
+  const pack = C.EXCHANGE.find(p => p.id === 'x1');
+  eq(pack.gold, 1); eq(pack.chips, 5000);
 });
 
 test('đổi Vàng → Chip một chiều đúng tỉ giá và chặn khi thiếu Vàng', () => {

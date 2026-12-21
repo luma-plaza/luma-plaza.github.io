@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="theme-color" content="#110320">
+  <title>LUMA BLOCKS — Xếp Hình Kiếm Vàng</title>
+  <link rel="stylesheet" href="../kit/kit.css">
+  <link rel="stylesheet" href="game/blocks.css">
+</head>
+<body>
+  <div id="stage">
+    <main class="bx">
+      <header class="bxTop">
+        <a class="bxBack" href="../index.html" aria-label="Về LUMA Plaza">‹ &nbsp;Plaza</a>
+        <b class="bxTitle">LUMA BLOCKS</b>
+        <div class="bxGold" title="Vàng chung toàn Plaza"><i class="goldDot"></i><span id="goldNum">0</span></div>
+      </header>
+
+      <section class="bxStats" aria-label="Thông số ván chơi">
+        <div><small>ĐIỂM</small><b id="score">0</b></div>
+        <div><small>DÒNG</small><b id="lines">0</b></div>
+        <div><small>CẤP</small><b id="level">1</b></div>
+        <div><small>KỶ LỤC</small><b id="best">0</b></div>
+      </section>
+
+      <section class="bxPlay">
+        <aside class="bxSide">
+          <div class="bxBox"><small>GIỮ</small><canvas id="holdCv" width="58" height="52" aria-label="Khối đang giữ"></canvas></div>
+          <div class="bxBox bxGoldBox"><small>VÀNG HÔM NAY</small><b id="goldToday">0/10</b><span id="nextTier">Mốc 1.500</span></div>
+          <button id="pauseBtn" class="bxMini" aria-label="Tạm dừng">Tạm dừng</button>
+        </aside>
+
+        <div class="bxBoard" id="boardWrap">
+          <canvas id="board" width="280" height="560" aria-label="Bàn xếp hình"></canvas>
+          <div id="fx" aria-hidden="true"></div>
+          <div id="overlay" hidden></div>
+        </div>
+
+        <aside class="bxSide">
+          <div class="bxBox"><small>TIẾP</small>
+            <canvas id="next0" width="58" height="46" aria-label="Khối kế tiếp"></canvas>
+            <canvas id="next1" width="58" height="46"></canvas>
+            <canvas id="next2" width="58" height="46"></canvas>
+          </div>
+        </aside>
+      </section>
+
+      <section class="bxPad" aria-label="Điều khiển">
+        <button data-act="hold" aria-label="Giữ khối"><i>⇄</i><span>Giữ</span></button>
+        <button data-act="left" aria-label="Sang trái"><i>◀</i></button>
+        <button data-act="down" aria-label="Rơi nhanh"><i>▼</i></button>
+        <button data-act="right" aria-label="Sang phải"><i>▶</i></button>
+        <button data-act="rotate" aria-label="Xoay"><i>↻</i></button>
+        <button data-act="drop" class="bxDrop" aria-label="Thả xuống ngay"><i>⤓</i><span>Thả</span></button>
+      </section>
+      <p class="bxHint">Chạm bàn để xoay · kéo ngang để dời · vuốt xuống để thả · phím: ←→ dời, ↑/X xoay, Z xoay ngược, ↓ nhanh, Space thả, C giữ, P dừng</p>
+    </main>
+    <div role="status" id="toast" class="bxToast" hidden></div>
+  </div>
+
+  <script src="core/tetris.js"></script>
+  <script src="game/blocks.js"></script>
+</body>
+</html>

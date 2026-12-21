@@ -339,7 +339,7 @@
 
   // ---------- dựng giao diện ----------
   const ART = {
-    farm: '../img/zone-farm.webp',
+    blocks: '../img/zone-blocks.webp',
     arena: '../img/zone-arena.webp',
     fish: '../img/zone-adventure.webp',
     adventure: '../img/zone-adventure.webp'
@@ -350,8 +350,8 @@
       <div class="phArt"></div><div class="phShade"></div>
       <span class="phTag">ĐANG MỞ</span>
       <span class="phGold"><i class="goldI"></i>Kiếm Vàng</span>
-      <img src="img/logo.webp" alt="LUMA POKER" class="phLogo">
-      <p class="phSub">Texas Hold'em &amp; Sit &amp; Go · chơi &amp; làm nhiệm vụ nhận cả Chip lẫn Vàng</p>
+      <div class="phTitle">LUMA POKER<small>TEXAS HOLD’EM · SIT &amp; GO</small></div>
+      <p class="phSub">Mời bạn vào bàn, hoàn thành nhiệm vụ để nhận Chip và Vàng.</p>
       <div class="phFoot">
         <span class="phChip"><i class="chipI"></i>${C.fmt(st.chips)} chip</span>
         <button class="go phGo" id="btnPlayPoker">VÀO CHƠI</button>
@@ -362,7 +362,7 @@
       <span class="phTag">ĐANG MỞ</span>
       <span class="phGold"><i class="goldI"></i>Kiếm Vàng</span>
       <div class="phTitle">LUMA REEF<small>HỒ CÁ VIP · SĂN BIẾN DỊ</small></div>
-      <p class="phSub">3 loại bể kính · thức ăn riêng · hệ sinh thái cá săn mồi &amp; biến dị Hoàng kim</p>
+      <p class="phSub">Nuôi 8 loài cá trong 3 bể, giao đơn và sưu tầm 24 biến thể.</p>
       <div class="phFoot">
         <span class="phChip"><i class="goldI"></i>${C.fmt(st.gold)} vàng</span>
         <button class="go phGo" id="btnPlayReef">VÀO CHƠI</button>
@@ -598,7 +598,7 @@
       };
     });
     $('pfGames').innerHTML = `<div class="pfG"><b>LUMA POKER</b><small>Cấp ${prog.pk.lv} · ${prog.pk.hands} ván · ${C.fmt(prog.pk.chips)} chip</small></div>
-      <div class="pfG"><b>Nông trại · Đấu trường · Phiêu lưu</b><small>Sắp mở</small></div>`;
+      <div class="pfG"><b>Đấu trường · Phiêu lưu</b><small>Sắp mở</small></div>`;
   }
 
   function closeAll() {
@@ -628,7 +628,7 @@
     $('gmHero').style.setProperty('--hero', 'url(../img/bg-lobby.webp)');
     $('gmTitle').textContent = 'Sự kiện Plaza';
     $('gmSub').textContent = 'Một tài khoản · Một ví Vàng & Bạn bè chung';
-    $('gmDesc').textContent = 'LUMA POKER đã mở cửa trong Sảnh Plaza. Ba trò chơi mới (Nông trại, Đấu trường, Phiêu lưu) đang được dựng để bạn thay đổi không khí và kiếm Vàng tự do.';
+    $('gmDesc').textContent = 'LUMA POKER đã mở cửa trong Sảnh Plaza. LUMA Reef và LUMA Blocks đã mở; Đấu trường và Phiêu lưu đang được dựng để bạn thay đổi không khí và kiếm Vàng tự do.';
     $('gmMeta').innerHTML = 'Hạn mức đồng bộ offline máy chủ hiện tại: <b>100M chip/ngày</b> &amp; <b>1.000 vàng/ngày</b>.';
     openOvl('gameOvl', 'hub');
   }
@@ -640,7 +640,6 @@
     else doCheckin();
   };
   $('btnGold').onclick = $('btnChip').onclick = $('evVault').onclick = () => openOvl('vaultOvl', 'vault');
-  $('btnSetTop').onclick = () => openOvl('settingsOvl', 'settings');
   $('lMe').onclick = $('lWho').onclick = () => openOvl('profileOvl', 'hub');
   $('pfSave').onclick = () => {
     const nm = $('pfNameIn').value.trim().slice(0, 18) || 'Bạn';
