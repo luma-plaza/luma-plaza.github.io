@@ -14,6 +14,7 @@
 <link rel="preload" href="fonts/baloo2-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="kit/kit.css">
 <link rel="stylesheet" href="plaza/plaza.css">
+<script>(function(){try{var p=JSON.parse(sessionStorage.getItem('lpPortal')||'null');if(p&&p.to==='plaza'&&Date.now()-p.t<6000)document.documentElement.classList.add('from-game');}catch(e){}})();</script>
 </head>
 <body class="v16">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -140,6 +141,7 @@
   </div>
 </div></div>
 
+<div id="portal" aria-hidden="true"><div class="pIn"><div class="pEmb">LP</div><h3 class="pTitle">LUMA PLAZA</h3><small>Đang quay về Đại lộ sảnh chính…</small><div class="pBar"><i></i></div></div></div>
 <div id="toast" role="status"></div>
 
 <script src="core/plaza.js"></script>

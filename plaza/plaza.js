@@ -177,7 +177,18 @@
     </div>`;
     const goPoker = () => {
       const url = C.resolveUrl(poker, isLocal);
-      if (url) location.href = url;
+      if (!url) return;
+      const pt = $('portal'), stg = $('stage');
+      try { sessionStorage.setItem('lpPortal', JSON.stringify({ from: 'plaza', to: 'poker', t: Date.now() })); } catch (e) {}
+      if (pt) {
+        pt.style.setProperty('--pbg', 'url(../img/bg-casino.webp)');
+        pt.innerHTML = '<div class="pIn"><img src="img/logo.webp" alt="LUMA POKER" class="pLogo"><small>Đang bước vào Phòng Casino…</small><div class="pBar"><i></i></div></div>';
+        pt.classList.remove('out');
+        void pt.offsetWidth;
+        pt.classList.add('on');
+      }
+      if (stg) stg.classList.add('launch-game');
+      setTimeout(() => { location.href = url; }, 320);
     };
     $('btnPlayPoker').onclick = e => { e.stopPropagation(); goPoker(); };
     $('pokerCard').onclick = goPoker;
@@ -361,4 +372,14 @@
   dragScroll($('zones'), 'x');
   dragScroll($('pgHome'), 'y');
   if (loggedIn()) syncWallet(false);
+  // Vén màn mượt nếu vừa từ game con (LUMA POKER) quay về Đại lộ LUMA Plaza
+  if (document.documentElement.classList.contains('from-game')) {
+    try { sessionStorage.removeItem('lpPortal'); } catch (e) {}
+    const stg = $('stage'), pt = $('portal');
+    setTimeout(() => {
+      if (stg) stg.classList.add('enter-from-game');
+      if (pt) { pt.classList.add('out'); document.documentElement.classList.remove('from-game'); }
+      setTimeout(() => { if (pt) pt.classList.remove('out'); if (stg) stg.classList.remove('enter-from-game'); }, 480);
+    }, 140);
+  }
 })();

@@ -6,12 +6,9 @@
 
 - **Mục tiêu**: trung tâm siêu game **LUMA Plaza** màn dọc 450×900 (web PWA + Android/iOS), giữ tập trung các tính năng chung (tài khoản Google, điểm danh 7 ngày, Kho Vàng `VAULT`, sự kiện chung) và một **SẢNH GAME** thống nhất nơi mọi game con đều thưởng Vàng khi chơi.
 - **Vừa xong, đã commit**:
-  - **Gộp toàn bộ 4 game vào một mục duy nhất `SẢNH GAME`**:
-    - Bỏ khu riêng "KHU KIẾM VÀNG": cả **LUMA POKER**, **Nông trại**, **Đấu trường**, **Phiêu lưu** đều nằm trong `SẢNH GAME` (`earnGold: true` cho cả 4 game).
-    - Thẻ **LUMA POKER** có nhãn `Kiếm Vàng` + `ĐANG MỞ` và nút **`VÀO CHƠI`** (đổi từ `VÀO BÀN`).
-  - **Chuyển phần trùng từ LUMA POKER ra tập trung tại LUMA Plaza**:
-    - Điểm danh 7 ngày, đăng nhập Google và xóa dữ liệu máy chủ (`DELETE /save`) nằm duy nhất tại LUMA Plaza; khi đăng nhập ở Plaza, lưu chung phiên sang `lpAcct` để bấm **VÀO CHƠI** sang Poker tự nhận luôn tài khoản.
-    - Nâng `sw.js` lên `lpz-v3`.
+  - **Chuyển cảnh 2 chiều mượt không nháy trắng (`#portal` qua `sessionStorage['lpPortal']`) & tách không gian Plaza ↔ Poker**:
+    - LUMA Plaza giữ nền đại lộ ngoài trời (`bg-lobby.webp`); khi bấm **VÀO CHƠI** hiện màn chuyển cảnh đèn chùm + logo `LUMA POKER` rồi mở thẳng vào **Phòng Casino trong nhà** (`bg-casino.webp`) của Poker; khi bấm **`‹ Plaza`** ở Poker có màn chuyển cảnh lùi nhẹ quay về đại lộ Plaza (`sw.js` `lpz-v4`).
+  - `92373b4`: Gộp toàn bộ 4 game vào một `SẢNH GAME` duy nhất (`earnGold: true` cho cả Poker), đổi nút thành `VÀO CHƠI`, gom điểm danh/đăng nhập/xóa dữ liệu về LUMA Plaza.
   - Trước đó (`72586df`): dựng sảnh 450×900 đồng bộ đồ họa 16+ LUMA POKER (`bg-lobby.webp`, `Baloo 2`, ví 2 viên nang + `gold.webp` 3D, `nu-banner.webp`, `nu-lounge.webp`, `nu-host.webp`, 3 tranh khu `zone-*.webp`, thanh 5 nút đáy).
 - **Đã kiểm thật**:
   - `node selftest.js`: **7/7 đạt, 0 lỗi**.
