@@ -203,3 +203,34 @@ html body .cfm .cfmNo{min-height:44px;background:none!important;border:0!importa
 
 /* 27. Icon Vàng thay chữ "V" ở mọi giá/thưởng */
 .gI{display:inline-block;width:1.05em;height:1.05em;margin-left:.18em;vertical-align:-.17em;background:url(../img/gold.webp) center/contain no-repeat;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+
+/* 28. Hướng dẫn người mới: banner nhiệm vụ ở sảnh 2D, bảng Hành trình tân thủ, nút "?" ở Sảnh 3D (không hộp: huy hiệu thoi + chữ nổi) */
+.gdBan{display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 6px;margin:2px 0 6px;cursor:pointer;-webkit-tap-highlight-color:transparent;border-bottom:1px solid rgba(242,187,72,.35)}
+.gdBan[hidden]{display:none}
+.gdGem{position:relative;flex:none;width:34px;height:34px;display:grid;place-items:center;color:#ffe9a3}
+.gdGem::before{content:'';position:absolute;inset:4px;transform:rotate(45deg);border-radius:6px;background:linear-gradient(160deg,rgba(255,240,176,.22),rgba(242,184,67,.1));box-shadow:0 0 14px rgba(242,187,72,.55)}
+.gdGem svg{position:relative;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.gdTx{flex:1;display:grid;gap:3px;min-width:0}
+.gdTx b{font:800 14px/1.1 var(--display,inherit);letter-spacing:.06em;color:#fff4d2;text-shadow:var(--aaa-sh)}
+.gdTx small{font:600 12.5px/1.3 inherit;color:#e9dcb8;text-shadow:var(--aaa-sh);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gdBan .ebGo{flex:none;color:#ffe9a3;font-size:22px;text-shadow:var(--aaa-sh)}
+.gdBan.glow .gdGem::before,.gdGem.glow::before{animation:gdPulse 1.6s ease-in-out infinite}
+@keyframes gdPulse{50%{box-shadow:0 0 26px rgba(255,214,102,.95);transform:rotate(45deg) scale(1.12)}}
+body.calm .gdBan.glow .gdGem::before,body.calm .gdGem.glow::before{animation:none}
+.gdList{display:grid;gap:2px;margin:6px 0 14px}
+.gdRow{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid rgba(242,187,72,.18)}
+.gdRow .gdNo{flex:none;width:26px;height:26px;display:grid;place-items:center;font:800 13px/1 inherit;color:#ffe9a3;transform:rotate(45deg);background:rgba(242,187,72,.14);border-radius:5px;box-shadow:0 0 10px rgba(242,187,72,.3)}
+.gdRow .gdNo i{transform:rotate(-45deg);font-style:normal}
+.gdRow.done .gdNo{background:linear-gradient(160deg,#fff0b0,#f2b843);color:#2a1604}
+.gdRow .gdT{flex:1;min-width:0;display:grid;gap:3px}
+.gdRow .gdT b{font:800 14.5px/1.2 inherit;color:#fff4d2;text-shadow:var(--aaa-sh)}
+.gdRow .gdT small{font:500 12.5px/1.35 inherit;color:#d9cba6;text-shadow:var(--aaa-sh)}
+.gdRow.claimed .gdT b{color:#a99f86;text-decoration:line-through}
+.gdRow .gdBtn{flex:none;min-width:84px;min-height:44px;padding:0 14px;border:0;border-radius:12px;background:transparent;color:#ffe9a3;font:800 13px/1 inherit;cursor:pointer;text-shadow:var(--aaa-sh)}
+.gdRow .gdBtn.claim{background:#f2bb48;color:#2a1604;text-shadow:none;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.gdRow.claimed .gdBtn{opacity:.5;pointer-events:none}
+.gdRow .gdBtn .gI{margin-left:.2em}
+.gdBonus{text-align:center;padding:8px 0 2px;font:700 13.5px/1.4 inherit;color:#ffe9a3;text-shadow:var(--aaa-sh)}
+#top2 .gdGemBtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 6px;border:0;background:none;color:#fff4d2;font:800 12px/1 inherit;letter-spacing:.12em;text-shadow:0 1px 2px #000,0 0 14px rgba(0,0,0,.9);cursor:pointer}
+#top2 .gdGemBtn[hidden]{display:none}
+#top2 .gdGemBtn .gdGem{width:30px;height:30px}

@@ -547,6 +547,7 @@
     $('oMusic').checked = !!prefs.music;
     $('oHap').checked = !!prefs.hap;
     $('oCalm').checked = !!prefs.calm;
+    if ($('oGuide') && window.LumaGuide) $('oGuide').checked = LumaGuide.enabled();
     $('oMvol').value = Math.round((prefs.mvol == null ? .8 : prefs.mvol) * 100);
     $('oSvol').value = Math.round((prefs.svol == null ? .9 : prefs.svol) * 100);
   }
@@ -555,6 +556,7 @@
     const prog = plazaProgress();
     $('vGold').textContent = C.fmt(st.gold);
     $('vChips').textContent = C.fmt(st.chips);
+    if (window.LumaGuide && st.checkin && (st.checkin.days || []).length) LumaGuide.mark('checkin');
     const on = loggedIn();
     $('lAv').style.backgroundImage = `url(${avatarUrl(heroArt())})`;
     $('lMyLv').textContent = prog.lv;
@@ -661,7 +663,7 @@
 
   let opening = false;
   function closeAll() {
-    ['checkinOvl', 'vaultOvl', 'friendsOvl', 'settingsOvl', 'fbOvl', 'credOvl', 'gameOvl', 'profileOvl'].forEach(id => { $(id).hidden = true; });
+    ['checkinOvl', 'vaultOvl', 'friendsOvl', 'settingsOvl', 'fbOvl', 'credOvl', 'gameOvl', 'profileOvl', 'guideOvl'].forEach(id => { $(id).hidden = true; });
     document.querySelectorAll('#ltabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'hub'));
     if (EMBED && !opening) toParent({ closed: 1 });
   }
@@ -669,7 +671,8 @@
     opening = true; closeAll(); opening = false;
     $(id).hidden = false;
     if (tabName) document.querySelectorAll('#ltabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tabName));
-    if (id === 'vaultOvl') paintVaultModal();
+    if (id === 'vaultOvl') { paintVaultModal(); if (window.LumaGuide) LumaGuide.mark('vault'); }
+    if (id === 'guideOvl') paintGuide();
     if (id === 'checkinOvl') paintCheckin();
     if (id === 'friendsOvl') { paintFriendsList(); frPoll(true); }
     if (id === 'settingsOvl') { paintPrefsUI(); if (!loggedIn()) renderGisBtn(); }
@@ -804,6 +807,82 @@
     openOvl('gameOvl', 'hub');
   }
 
+
+  // ---------- Hướng dẫn người mới: Hành trình tân thủ (kit/guide.js) ----------
+  const GD = window.LumaGuide;
+  function guideStep(t) {
+    if (t.act === 'checkin') openOvl('checkinOvl', 'checkin');
+    else if (t.act === 'vault') openOvl('vaultOvl', 'vault');
+    else if (t.go) go(t.go);
+  }
+  function paintGuide() {
+    if (!GD) return;
+    const list = $('gdList'); if (!list) return;
+    list.innerHTML = '';
+    GD.TASKS.forEach((t, i) => {
+      const done = GD.isDone(t.id), claimed = GD.isClaimed(t.id);
+      const row = document.createElement('div'); row.className = 'gdRow' + (done ? ' done' : '') + (claimed ? ' claimed' : '');
+      row.innerHTML = `<span class="gdNo"><i>${claimed ? '✓' : i + 1}</i></span><span class="gdT"><b>${esc(t.title)}</b><small>${esc(t.why)}</small></span>`;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'gdBtn';
+      if (claimed) b.textContent = 'Đã nhận';
+      else if (done) { b.className += ' claim'; b.innerHTML = `Nhận +${t.gold}<i class="gI"></i>`; b.onclick = () => guideClaim(t.id); }
+      else { b.innerHTML = `Đi ›<small style="display:block;font-weight:600;margin-top:3px">+${t.gold} Vàng</small>`; b.onclick = () => guideStep(t); }
+      row.appendChild(b); list.appendChild(row);
+    });
+    const p = GD.progress();
+    $('gdLead').textContent = p.done >= p.total ? (p.bonus ? 'Bạn đã hoàn thành hành trình tân thủ. Chúc chơi vui!' : 'Xong hết rồi! Nhận quà hoàn tất bên dưới.') : 'Làm lần lượt từng việc, mỗi việc xong là nhận Vàng. Bấm "Đi" để tới đúng chỗ.';
+    const old = $('gdBonusRow'); if (old) old.remove();
+    if (p.done >= p.total && !p.bonus) {
+      const d = document.createElement('div'); d.id = 'gdBonusRow'; d.className = 'gdBonus';
+      d.innerHTML = `Hoàn tất cả ${p.total} việc: <button type="button" class="gdBtn claim" style="margin-left:8px">Nhận +${GD.BONUS}<i class="gI"></i></button>`;
+      d.querySelector('button').onclick = guideClaimBonus; list.after(d);
+    }
+  }
+  async function guideClaim(id) {
+    const g = GD.claim(id); if (!g) return;
+    syncSharedWallet(); st.gold = (st.gold || 0) + g; ls.set(K_STATE, JSON.stringify(st)); writeSW('guide'); paint();
+    await syncGoldDelta(g);
+    toast(`Xong nhiệm vụ: +${g} Vàng!`); paintGuide(); paintGuideBanner();
+  }
+  async function guideClaimBonus() {
+    const g = GD.claimBonus(); if (!g) return;
+    syncSharedWallet(); st.gold = (st.gold || 0) + g; ls.set(K_STATE, JSON.stringify(st)); writeSW('guide'); paint();
+    await syncGoldDelta(g);
+    toast(`Hoàn tất hành trình tân thủ: +${g} Vàng!`); paintGuide(); paintGuideBanner();
+  }
+  function paintGuideBanner() {
+    const b = $('gdBan'); if (!b || !GD) return;
+    const p = GD.progress(), nx = GD.next(), ready = GD.TASKS.some(t => GD.isDone(t.id) && !GD.isClaimed(t.id)) || (p.done >= p.total && !p.bonus);
+    b.hidden = !GD.enabled() || (p.done >= p.total && p.bonus);
+    $('gdTitle').textContent = `HÀNH TRÌNH TÂN THỦ ${p.done}/${p.total}`;
+    $('gdSub').innerHTML = ready ? 'Có quà chờ bạn nhận — chạm để nhận Vàng' : nx ? `Tiếp theo: ${esc(nx.title)} · +${nx.gold} Vàng` : 'Nhận quà hoàn tất';
+    b.classList.toggle('glow', ready);
+  }
+  const TOUR_2D = [
+    { title: 'Chào mừng đến LUMA Plaza', text: 'Đây là sảnh chung của nhiều game. Mình chỉ nhanh cho bạn trong một phút, chạm “Tiếp” nhé.' },
+    { sel: '#btnGold', title: 'Vàng — tiền quý', text: 'Chơi game, điểm danh, làm nhiệm vụ đều có Vàng. Vàng dùng để mua đồ đẹp, mở bể cá, đổi sang Chip hoặc mở AI Tool VIP.' },
+    { sel: '#btnChip', title: 'Chip — tiền chơi bài', text: 'Chip chỉ dùng ở LUMA CARD (Poker). Hết Chip thì đổi từ Vàng ở Kho Vàng (đổi một chiều).' },
+    { sel: '#evBan', title: 'Quà mỗi ngày', text: 'Chạm vào đây để điểm danh. Vào đều mỗi ngày là có Vàng, đủ 7 ngày thưởng lớn.' },
+    { sel: '#pokerCard', title: 'Chọn game để chơi', text: 'Mỗi thẻ là một game, bấm VÀO CHƠI. Reef, Blocks, Swim nhẹ nhàng và kiếm Vàng đều; Card để đánh bài.' },
+    { sel: '#ltabs', title: 'Thanh dưới cùng', text: 'Kho Vàng (ví và đổi Chip), Sự kiện (vòng quay, rương), Bạn bè và Cài đặt — nơi bật/tắt hướng dẫn này.' },
+    { title: 'Xong rồi! Nhận thêm Vàng nhé', text: 'Làm “Hành trình tân thủ” là nhận tổng cộng 10 Vàng khi đi hết các việc nhỏ. Bấm vào banner Hành trình bất cứ lúc nào.', cta: 'Xem hành trình' }
+  ];
+  function startTour2d() {
+    if (!GD || EMBED) return;
+    const t = TOUR_2D.slice();
+    GD.tour(t, 'lobby2d', { laterText: 'Để sau', onEnd: ok => { if (ok) openOvl('guideOvl', 'hub'); } });
+  }
+  if (GD) {
+    if ($('gdBan')) $('gdBan').onclick = () => openOvl('guideOvl', 'hub');
+    if ($('gdReplay')) $('gdReplay').onclick = () => { closeAll(); if (EMBED) toParent({ tour: 1 }); else startTour2d(); };
+    if ($('oGuide')) $('oGuide').onchange = () => { GD.setEnabled($('oGuide').checked); paintGuideBanner(); toParent({ guide: GD.enabled() ? 1 : 0 }); toast(GD.enabled() ? 'Đã bật hướng dẫn gợi ý.' : 'Đã tắt hướng dẫn. Bật lại bất cứ lúc nào trong Cài đặt.'); };
+    document.addEventListener('lpguide', () => { paintGuide(); paintGuideBanner(); });
+    addEventListener('focus', () => { paintGuideBanner(); });
+    addEventListener('pageshow', () => { paintGuideBanner(); });
+    paintGuideBanner();
+    if (!EMBED && /^(?:|\/|.*\/index\.html)$/.test(location.pathname) && !(document.getElementById('lobby').hidden)) GD.autoTour(TOUR_2D, 'lobby2d', { laterText: 'Để sau', onEnd: ok => { if (ok) openOvl('guideOvl', 'hub'); } }, 1800);
+  }
+
   // ---------- gắn sự kiện ----------
   $('evBan').onclick = () => openOvl('checkinOvl', 'checkin');
   if ($('evCheck')) $('evCheck').onclick = () => openOvl('checkinOvl', 'checkin');
@@ -860,7 +939,7 @@
     addEventListener('message', e => {
       if (e.origin !== location.origin || !e.data || !e.data.lp) return;
       const m = { vault: ['vaultOvl', 'vault'], checkin: ['checkinOvl', 'checkin'], friends: ['friendsOvl', 'friends'], settings: ['settingsOvl', 'settings'], profile: ['profileOvl', 'hub'],
-        feedback: ['fbOvl', 'settings'], credits: ['credOvl', 'settings'] }[e.data.open];
+        feedback: ['fbOvl', 'settings'], credits: ['credOvl', 'settings'], guide: ['guideOvl', 'hub'] }[e.data.open];
       if (e.data.open === 'events') openEvents(); else if (m) openOvl(m[0], m[1]); else if (e.data.close) closeAll();
     });
   }

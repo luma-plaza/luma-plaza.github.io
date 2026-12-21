@@ -16,8 +16,9 @@
 <link rel="preload" href="fonts/baloo2-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="kit/kit.css?v=76">
 <link rel="stylesheet" href="plaza/plaza.css?v=96">
-<link rel="stylesheet" href="kit/aaa.css?v=113">
+<link rel="stylesheet" href="kit/aaa.css?v=118">
 <script src="kit/fullscreen.js?v=1"></script>
+<script src="kit/guide.js?v=2"></script>
 <script>/* Sảnh mặc định là phòng 3D (sanh3d/). Ở lại sảnh 2D khi: ?lobby=2d, đang mở bảng (?open=), Sếp chọn "Chế độ nhẹ", máy tiết kiệm dữ liệu hoặc không có WebGL. Từ game về thì chạy hiệu ứng lùi ra khỏi đúng khu. */
 (function(){try{var q=location.search,s=sessionStorage,enter=s.getItem('lpEnter');s.removeItem('lpEnter');
 var two=/[?&](lobby=2d|open=|srv=)/.test(q)||localStorage.getItem('lpLobby')==='2d'||(navigator.connection&&navigator.connection.saveData);
@@ -60,6 +61,12 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
         <span class="ebGo">›</span>
       </div>
 
+      <div class="gdBan" id="gdBan" role="button" tabindex="0" hidden>
+        <span class="gdGem"><svg viewBox="0 0 24 24"><path d="M12 3l2.4 5.6L20 9.5l-4.3 3.9L17 20l-5-3-5 3 1.3-6.6L4 9.5l5.6-.9z"/></svg></span>
+        <span class="gdTx"><b id="gdTitle">Hành trình tân thủ</b><small id="gdSub"></small></span>
+        <span class="ebGo">›</span>
+      </div>
+
       <div class="sec">
         <div class="pill p1"><i class="pi img" style="--ic:url(../img/i6-lobby.webp)"></i>SẢNH PLAZA</div>
         <button class="go3dBtn" id="btnGo3d" type="button">✦ Sảnh 3D</button>
@@ -95,6 +102,17 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
       <div id="ciList" class="calGrid"></div>
       <button class="gold" id="ciGo">Điểm danh hôm nay</button>
       <p class="calHint" id="ciHint"></p>
+    </div>
+  </div>
+
+  <!-- Hành trình tân thủ + hướng dẫn -->
+  <div class="ovl" id="guideOvl" hidden>
+    <div class="panel guideP">
+      <button class="px" data-close="guideOvl" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>
+      <h2>Hành trình tân thủ</h2>
+      <p class="gsub" id="gdLead">Làm lần lượt từng việc, mỗi việc xong là nhận Vàng.</p>
+      <div class="gdList" id="gdList"></div>
+      <div class="btns"><button id="gdReplay">Xem lại hướng dẫn từng bước</button></div>
     </div>
   </div>
 
@@ -145,6 +163,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
         </div>
       </div>
       <div class="dsec"><span>Cài đặt chung toàn Plaza</span><small>Áp dụng cho mọi game</small></div>
+      <label class="orow"><span>Hướng dẫn gợi ý<small>Hành trình tân thủ và mẹo khi vào game lần đầu</small></span><input type="checkbox" class="sw" id="oGuide"></label>
       <label class="orow"><span>Âm thanh hiệu ứng</span><input type="checkbox" class="sw" id="oSfx"></label>
       <label class="orow"><span>Nhạc nền</span><input type="checkbox" class="sw" id="oMusic"></label>
       <label class="orow"><span>Âm lượng nhạc</span><input type="range" class="vol" id="oMvol" min="0" max="100" step="5" aria-label="Âm lượng nhạc"></label>
@@ -234,6 +253,6 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
 <script src="fish/core/aquarium.js"></script>
 <script src="core/plaza.js"></script>
 <script src="plaza/webbar.js"></script>
-<script src="plaza/plaza.js?v=98"></script>
+<script src="plaza/plaza.js?v=100"></script>
 </body>
 </html>

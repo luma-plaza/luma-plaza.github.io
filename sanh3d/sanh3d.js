@@ -535,6 +535,8 @@ addEventListener('message', e => {
   if (e.origin !== location.origin || !e.data || !e.data.lp) return; const m = e.data;
   if (m.ready) { panelReady = true; ldState.panel = 1; tryFinishLoader(); if (panelQ) { panel.contentWindow.postMessage({lp: 1, open: panelQ}, location.origin); panelQ = null; } }
   else if (m.closed) closePanel();
+  else if (m.tour) { closePanel(); setTimeout(startTour3d, 350); }
+  else if (typeof m.guide === 'number') paintGuideGem();
   else if (m.nav) { try { sessionStorage.setItem('lpEnter', ''); } catch (_) {} location.href = m.nav; }
   else if (m.hud) {
     const h = m.hud, k = JSON.stringify(h); if (k === hudKey) return;
@@ -570,7 +572,7 @@ const GLYPH = {
 };
 const tagDot = {}, tagEls = {};
 const tagsBox = $('tags');
-for (const s of STATIONS) { const el = document.createElement('div'); el.className = 'tag'; tagsBox.appendChild(el); tagEls[s.id] = el; }
+for (const s of STATIONS) { const el = document.createElement('div'); el.className = 'tag'; el.dataset.st = s.id; tagsBox.appendChild(el); tagEls[s.id] = el; }
 function refreshTags() { for (const s of STATIONS) { const el = tagEls[s.id]; el.innerHTML = '<span class="gem"><svg viewBox="0 0 24 24"><path d="' + GLYPH[s.id] + '"/></svg>' + (tagDot[s.id] ? '<i class="dot">!</i>' : '') + '</span><b>' + TAGS[s.id][0] + '</b>'; } tagSig = ''; }
 let tagSig = '';
 refreshTags();
@@ -585,3 +587,39 @@ setHL(null);
 requestAnimationFrame(frame);
 window.SANH3D = {STATIONS, get mode() { return mode; }, get hl() { return hl; }, hover: id => setHL(id), enter: id => enter(STATIONS.find(s => s.id === id)), info: () => renderer.info.render,
   screen: id => { const s = STATIONS.find(k => k.id === id); tmp.set(s.x, 1.0, s.z).project(camera); const r = cv.getBoundingClientRect(); return [(tmp.x + 1) / 2 * r.width + r.left, (1 - tmp.y) / 2 * r.height + r.top]; }};
+
+
+/* ---------- hướng dẫn người mới (kit/guide.js): nút NHIỆM VỤ + tour tự chạy lần đầu ---------- */
+const GD = window.LumaGuide;
+function paintGuideGem() {
+  const b = $('btnGuide'); if (!b || !GD) return; b.hidden = !GD.enabled();
+  const p = GD.progress(), ready = GD.TASKS.some(t => GD.isDone(t.id) && !GD.isClaimed(t.id)) || (p.done >= p.total && !p.bonus);
+  b.querySelector('.gdGem').classList.toggle('glow', ready);
+  b.lastChild.textContent = p.done >= p.total && p.bonus ? 'HƯỚNG DẪN' : 'NHIỆM VỤ ' + p.done + '/' + p.total;
+}
+const TOUR_3D = [
+  {title: 'Chào mừng đến LUMA Plaza', text: 'Mỗi vật thể trong phòng là một khu. Chạm vào vật thể (hoặc tên của nó) để vào. Mình chỉ nhanh cho bạn, chạm “Tiếp” nhé.'},
+  {sel: '#btnGold', title: 'Vàng — tiền quý', text: 'Chơi game, điểm danh, làm nhiệm vụ đều có Vàng. Vàng dùng mua đồ đẹp, mở bể cá, đổi sang Chip hoặc mở AI Tool VIP.'},
+  {sel: '#btnChip', title: 'Chip — tiền chơi bài', text: 'Chip chỉ dùng ở bàn bài LUMA CARD. Hết Chip thì đổi từ Vàng ở Kho Vàng (đổi một chiều).'},
+  {sel: '.tag[data-st="daily"]', title: 'Điểm danh mỗi ngày', text: 'Vào đều mỗi ngày là có Vàng, đủ 7 ngày thưởng lớn. Chấm đỏ nghĩa là hôm nay bạn chưa nhận.'},
+  {sel: '.tag[data-st="blocks"]', title: 'Các game kiếm Vàng', text: 'Máy xếp hình, hồ cá, vòng bơi… đều thưởng Vàng khi chơi. Thoát game là quay lại đúng phòng này.'},
+  {sel: '.tag[data-st="poker"]', title: 'Bàn bài LUMA CARD', text: 'Chơi Poker bằng Chip, có bàn cho người mới và bạn bè.'},
+  {sel: '.tag[data-st="vault"]', title: 'Kho Vàng', text: 'Xem ví Vàng, Chip và đổi Vàng sang Chip. Mọi lần trả Vàng/Chip đều có hỏi xác nhận trước.'},
+  {sel: '#btnGuide', title: 'Còn gì cần xem lại?', text: 'Nút này mở “Hành trình tân thủ”: các việc nhỏ có thưởng tổng 10 Vàng. Muốn ẩn hướng dẫn thì tắt ở Cài đặt, bật lại cũng ở đó.', cta: 'Xem hành trình'}
+];
+function startTour3d(auto) {
+  if (!GD || mode !== 'idle') return;
+  GD.tour(TOUR_3D, 'lobby3d', {laterText: 'Để sau', onEnd: ok => { paintGuideGem(); if (ok) openPanel('guide'); }});
+}
+if (GD) {
+  $('btnGuide').onclick = () => openPanel('guide');
+  document.addEventListener('lpguide', paintGuideGem);
+  paintGuideGem();
+  if (GD.enabled() && !GD.tourSeen('lobby3d')) {
+    let tries = 0; const wait = setInterval(() => {      // chờ phòng 3D dựng xong (hết màn tải) rồi mới chạy
+      const ld = $('loader');
+      if ((!ld || ld.classList.contains('off') || ld.hidden || getComputedStyle(ld).display === 'none' || getComputedStyle(ld).opacity === '0') && mode === 'idle') { clearInterval(wait); setTimeout(() => { if (!GD.tourSeen('lobby3d') && GD.enabled() && mode === 'idle') startTour3d(true); }, 900); }
+      else if (++tries > 80) clearInterval(wait);
+    }, 500);
+  }
+}

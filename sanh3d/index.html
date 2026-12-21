@@ -129,7 +129,7 @@
   #wbStore small{display:block;font-size:9px;font-weight:600;opacity:.75}
   #wbMark{background:none;color:#fde1a8!important}
 </style>
-<link rel="stylesheet" href="../kit/aaa.css?v=117">
+<link rel="stylesheet" href="../kit/aaa.css?v=118">
 </head>
 <body>
 <header id="webBar">
@@ -155,6 +155,7 @@
     </div>
   </div>
   <div class="hud" id="top2">
+    <button class="gdGemBtn" id="btnGuide" type="button" aria-label="Hướng dẫn và nhiệm vụ tân thủ"><span class="gdGem"><svg viewBox="0 0 24 24"><path d="M12 3l2.4 5.6L20 9.5l-4.3 3.9L17 20l-5-3-5 3 1.3-6.6L4 9.5l5.6-.9z"/></svg></span>NHIỆM VỤ</button>
     <a class="go3dBtn" href="../index.html?lobby=2d" id="back">✦ Sảnh 2D</a>
     <div id="fps" aria-hidden="true"></div>
   </div>
@@ -177,9 +178,10 @@
   <div id="nogl"><div>Máy này chưa hỗ trợ 3D (WebGL2).<br><a class="pill" href="../index.html?lobby=2d" style="margin-top:14px">Về sảnh 2D</a></div></div>
 </div>
 <script src="../kit/fullscreen.js?v=1"></script>
+<script src="../kit/guide.js?v=2"></script>
 <script src="../core/plaza.js"></script>
 <script src="../plaza/webbar.js"></script>
 <script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>
-<script type="module" src="sanh3d.js?v=101"></script>
+<script type="module" src="sanh3d.js?v=102"></script>
 </body>
 </html>
