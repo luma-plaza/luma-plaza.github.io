@@ -77,7 +77,7 @@ const FLOOR_W = LW * 3, FLOOR_L = 90;
 floorTex.repeat.set(1, FLOOR_L / 6);
 const floor = mesh(new THREE.PlaneGeometry(FLOOR_W, FLOOR_L).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({map: floorTex, roughness: 1}), 0, 0, -FLOOR_L / 2 + 8);
 scene.add(floor);
-for (const sx of [-1, 1]) scene.add(mesh(new THREE.PlaneGeometry(40, FLOOR_L).rotateX(-Math.PI / 2), M(0x9b8a62, {roughness: 1}), sx * (FLOOR_W / 2 + 20), -.02, -FLOOR_L / 2 + 8));
+for (const sx of [-1, 1]) scene.add(mesh(new THREE.PlaneGeometry(40, FLOOR_L).rotateX(-Math.PI / 2), M(0x9b8a62, {roughness: 1}), sx * (FLOOR_W / 2 + 20), -.08, -FLOOR_L / 2 + 8));
 
 // hai bờ san hô / đá trôi theo
 const decor = [];
@@ -176,7 +176,7 @@ const views = new Map();
 /* ---------- mô hình dựng bằng Blender (swim/models/swim.glb); lỗi thì giữ hình khối tạm ở trên ---------- */
 let tpl = null;
 const vmat = (o = {}) => new THREE.MeshStandardMaterial(Object.assign({vertexColors: true, roughness: .75, metalness: 0}, o));
-const MV = {body: vmat({roughness: .5}), solid: vmat(), jelly: vmat({emissive: 0x6a22b8, emissiveIntensity: .55, transparent: true, opacity: .92, roughness: .35}), pearl: vmat({roughness: .15, emissive: 0xaedcff, emissiveIntensity: .7})};
+const MV = {body: vmat({roughness: .5}), solid: vmat(), road: vmat({roughness: 1}), jelly: vmat({emissive: 0x6a22b8, emissiveIntensity: .55, transparent: true, opacity: .92, roughness: .35}), pearl: vmat({roughness: .15, emissive: 0xaedcff, emissiveIntensity: .7})};
 for (const k in MV) MV[k].color.setScalar(1.0);   // màu đỉnh nướng hơi tối: nhân sáng lên
 const part = (name, material) => { const m = tpl[name].clone(); m.material = material; return m; };
 function buildModel(o) {
@@ -188,7 +188,12 @@ function buildModel(o) {
   else if (o.type === 'pearl') { const p = part('pearl', MV.pearl); p.position.y = 1.0; g.add(p); }
   scene.add(g); return g;
 }
+const ROAD_L = 12, ROAD_N = 8, roadTiles = [];
 function applyModels() {
+  if (tpl.road_tile) {                 // đường cát dựng bằng Blender: 8 đoạn lát nối đuôi, trôi về phía cá; ẩn sàn vẽ tạm
+    floor.visible = false;
+    for (let i = 0; i < ROAD_N; i++) { const m = part('road_tile', MV.road); m.userData.i = i; roadTiles.push(m); scene.add(m); }
+  }
   fish.clear(); fish.add(part('fish_body', MV.body)); tail = part('fish_tail', MV.body); fish.add(tail); fish.scale.setScalar(1.3);
   for (const d of decor) scene.remove(d);
   decor.length = 0;
@@ -362,6 +367,7 @@ function frame(now) {
   }
   // thế giới trôi về phía cá
   floor.material.map.offset.y = (dist / 6) % 1;
+  for (const m of roadTiles) { const span = ROAD_L * ROAD_N, q = (((m.userData.i * ROAD_L - dist) % span) + span) % span; m.position.set(0, 0, 8 + ROAD_L / 2 - q); }
   for (const d of decor) { const dz = (((d.userData.i * DECOR_STEP - dist) % DECOR_L) + DECOR_L) % DECOR_L; d.position.set(d.userData.side * d.userData.off, 0, 8 - dz); }
   if (g) {
     const seen = new Set();
