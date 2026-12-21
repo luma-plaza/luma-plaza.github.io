@@ -2,7 +2,45 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 21/12/2026 — `lpz-v169`)
+## Hiện tại (cập nhật 21/12/2026 — `lpz-v189`, commit `5a0f6ba`)
+
+- **Trạng thái git & deploy**:
+  - `master` = `origin/master` = **`5a0f6ba`** (`lpz-v189`), web live tại **https://luma-plaza.github.io** (GitHub Pages tự build sau push).
+  - Cloudflare Worker server **https://luma-poker.haiduy2405.workers.dev** đã deploy (`ff11ca49-29c1-4ba8-80eb-99e0483ee29c`).
+  - Cache hiện tại: `sw.js` `BAN = 'lpz-v189'`, `#lpVer` ở `index.html` & `sanh3d/index.html` = `v0.3.0 · build lpz-v189`, `poker/index.html` (`aaa.css?v=148`, `app.js?v=7`, `online.js?v=2`).
+- **Đã xong & đã kiểm** (`python D:\DUY.LUMA\LUMALab\KHO-TRI-THUC\cong-cu\gon.py -- npm test` ĐẠT 100%: Plaza 10, Reef 15, Blocks 16, Swim 28, Poker 151, Server 55 + 32):
+  - **LUMA CARD / Poker (`poker/`, `kit/aaa.css`)**:
+    - Thêm chế độ #3 **`HŨ THAM LAM`** (`Pot 20/30` Top 3, `Pot 50` Top 5, `Pot 100` Top 10); khôi phục thẻ phòng + ảnh nền gốc; sửa kéo ngang `#roomsG`.
+    - **Sửa lỗi `CALL 1`/`RAISE 8` bàn online** (`lpz-v186`, `a32fc46`): `rotEv()` chỉ xoay `c.to` khi `c.t !== 'act'`.
+    - **POT tổng trực tiếp + mốc đặt cược** (`1BB`/`2BB`/`3BB`/`4BB`/`1/2`/`POT`/`ALL IN`); thu gọn 5 lá bài chung **`48×68px`** (`x = 97..353`) hết đè tên/avatar 2 bên (`lpz-v188`, `358ba78`).
+    - Phóng to cụm nút menu bên hông **`#tSide/#tFan/#tMore`** (`≥46px`, nền tối feather, `lpz-v185`, `b2ae877`).
+    - Dời nhãn `CALL`/`RAISE`/`ĐẾN LƯỢT` xuống dưới ghế + rung báo 5s cuối (tôn trọng cài đặt Rung).
+    - **Tăng cao trào Showdown / Win** (`FX.stamp` tên người thắng + bộ bài + chip, thêm xu bay & pháo giấy, nhịp lật bài chậm hơn `380ms`) + **bật lại bảng Ném đồ ở bàn online** (`lpz-v187`, `7b0a2f0`).
+    - **Mở rộng vùng bấm toàn bộ `.seat`** (`s.onclick`, `pointer-events: auto` cho `.av/.stk/.nm/.bub/.lv`, bấm được cả khi đã `FOLD` xám) + **căn giữa bong bóng chat trên đầu player** (`lpz-v189`, `5a0f6ba`).
+  - **LUMA PLAZA (`index.html`, `sanh3d/`, `plaza/`, `kit/phone.js`, `kit/aaa.css`)**:
+    - Chống co giãn màn hình khi mở bàn phím ảo (`kit/phone.js`) + thêm nút **`Lưu`** tên ngay cạnh `#pfNameIn` và hỗ trợ phím Enter (`lpz-v186`).
+    - Thêm nhãn phiên bản `#lpVer` ở Sảnh 2D & 3D; thêm bước #1 hướng dẫn đăng nhập Google (trỏ vào Cài đặt); gỡ nút tài khoản Google trùng ở Hồ sơ; thêm nút bật/tắt Fullscreen thủ công trong Cài đặt (đã tắt tự động fullscreen).
+    - Đồng bộ nền mờ loang mềm 2 đầu (feather), không viền cho toàn bộ nút hành động (nút `Đi ›` xanh lam, nút `Nhận` vàng gold).
+  - **LUMA REEF (`fish/`)**: bảng `#fishDetail` hiển thị kỹ năng SWIM; phân biệt hiệu ứng CSS 5 độ hiếm cá trong bể; thêm hướng dẫn độ hiếm 2 trang trong cửa hàng.
+  - **LUMA SWIM (`swim/`)**: cá 3D loft + bọt khí `bubbleTex` + dốc riêng 1 làn Tầng 2 + ngã ba chọn hướng + môi trường hữu cơ `stripGeo` + tăng khoảng trống sau cua `26 m` + sửa thứ tự lớp đường/nước + đổi cá mặc định khi chưa nuôi sang `guppy-normal.webp`.
+- **Chưa kiểm trên điện thoại thật**:
+  - Chuỗi fix `lpz-v185`..`lpz-v189` (nút `#tSide`, `CALL`/`RAISE` bàn online, đổi tên với bàn phím ảo, showdown/ném đồ online, 5 lá bài chung `48×68`, bấm ghế đã `FOLD`, bong bóng chat căn giữa).
+  - Lưu ý: ném đồ ở bàn online hiện mới chạy hiệu ứng phía máy người ném, **chưa đồng bộ qua server**.
+- **Cảnh báo hệ thống còn mở**: `dau-phien.py` báo `[!] Không đọc được nhật ký sao lưu SSD về ổ D: kiểm tác vụ 'LUMALab sao luu SSD ve o D'`.
+- **Lệnh**: chạy thử `python -m http.server 18743 --bind 127.0.0.1`; test `python D:\DUY.LUMA\LUMALab\KHO-TRI-THUC\cong-cu\gon.py -- npm test`; deploy server `cd server; npx wrangler deploy`.
+- **Đừng vấp**:
+  - Luôn nâng `?v=` trên **tất cả HTML nạp tệp** + `BAN` trong `sw.js` + `#lpVer` ở `index.html` & `sanh3d/index.html` (quên nâng cache đã gây lỗi hiển thị cũ trên điện thoại Sếp).
+  - Không sửa `poker/game/skin.js`; không đè màu nền lên ảnh nền gốc của Sếp; không bật lại tự động fullscreen; không commit `.env`/bí mật.
+
+## Quyết định còn hiệu lực
+
+- 21/12: điện thoại dọc là nền tảng chính; Vàng Blocks/Swim trần 35/ngày; 1 Vàng = 3000 chip một chiều; Swim thay ô Đấu trường.
+- 21/12: Sảnh 3D là mặc định, chốt phòng `7.8m`, bỏ `#dock`, đủ 9 khu tương tác trực tiếp; mục Poker đổi thành **LUMA CARD**.
+- 21/12: tắt tự động fullscreen (chỉ bật thủ công trong Cài đặt); giữ nguyên kiểu thẻ phòng cũ và ảnh nền gốc ở sảnh Poker.
+
+<!-- LICH-SU -->
+
+### Hiện tại cũ (21/12 — `lpz-v169`)
 
 - **Đã xong & đã kiểm** (`npm test` ĐẠT 100%: Plaza 10, Reef 15, Blocks 16, Swim 28, Poker 151, Server 55+32):
   - **LUMA SWIM (`swim/`)**:
@@ -21,14 +59,6 @@
 - **Chưa kiểm trực quan**: đoạn dốc riêng 1 làn (96 m+), ngã ba 2 mũi tên, rương kho báu Tầng 2, bảng `#fishDetail` trên Reef, `dropTrails` khi đang chơi Blocks, và 1 ván Pot 20/50/100 đến lúc chia giải.
 - **Lệnh**: chạy thử `python -m http.server 18743 --bind 127.0.0.1`; test `python D:\DUY.LUMA\LUMALab\KHO-TRI-THUC\cong-cu\gon.py -- npm test`; deploy server `cd server; npx wrangler deploy`.
 - **Đừng vấp**: không sửa `poker/game/skin.js`; không đè màu nền lên ảnh nền gốc của Sếp; không commit `.env`/bí mật.
-
-## Quyết định còn hiệu lực
-
-- 21/12: điện thoại dọc là nền tảng chính; Vàng Blocks/Swim trần 35/ngày; 1 Vàng = 3000 chip một chiều; Swim thay ô Đấu trường.
-- 21/12: Sảnh 3D là mặc định, chốt phòng `7.8m`, bỏ `#dock`, đủ 9 khu tương tác trực tiếp; mục Poker đổi thành **LUMA CARD**.
-- 21/12: tắt tự động fullscreen; giữ nguyên kiểu thẻ phòng cũ và ảnh nền gốc ở sảnh Poker.
-
-<!-- LICH-SU -->
 
 ### Hiện tại cũ (21/12 bàn giao cho Antigravity, trước khi sửa cá 3D)
 
