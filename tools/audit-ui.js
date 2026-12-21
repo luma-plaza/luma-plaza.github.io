@@ -8,7 +8,7 @@
     return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && !e.closest('[hidden]'); };
   const name = e => (e.id ? '#' + e.id : '') + (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/).join('.') : '') || e.tagName;
   const label = e => name(e) + ' "' + (e.getAttribute('aria-label') || e.textContent || '').trim().slice(0, 18) + '"';
-  const btns = [...document.querySelectorAll('button,a[href],[role=button],input,label')].filter(vis);
+  const btns = [...document.querySelectorAll('button,a[href],[role=button],input,label')].filter(e => vis(e) && !e.closest('.sr'));
   // k = hệ số thu phóng của khung điện thoại (--k) để đổi về px thật trên màn
   const stage = document.getElementById('stage');
   const k = stage ? (stage.getBoundingClientRect().width / (stage.offsetWidth || 1)) || 1 : 1;

@@ -17,7 +17,7 @@
     background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);backdrop-filter:blur(8px)}
   .pill:active{transform:scale(.96)}
   #fps{font:600 11px/1.3 ui-monospace,monospace;color:#c9b27a;text-align:right;white-space:pre}
-  #bottom{bottom:max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px}
+  #bottom{bottom:max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px;text-shadow:0 2px 10px #000}
   #name{font:800 22px/1.1 inherit;text-shadow:0 2px 10px #000c;text-align:center}
   #name small{display:block;margin-top:4px;font:600 12px/1.2 inherit;color:#e9d9a8;letter-spacing:.4px}
   #go{pointer-events:auto;min-height:52px;min-width:200px;padding:0 28px;border:0;border-radius:999px;color:#2a1604;font:800 16px/1 inherit;
@@ -30,11 +30,15 @@
   #dots .on i{width:18px;border-radius:8px;background:#f2bb48}
   #bottom,#top,.hint{transition:opacity .35s}
   body.busy #bottom,body.busy .hint,body.busy #back{opacity:0;pointer-events:none}
+  .sr{position:absolute;left:0;top:0;width:44px;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none}
+  .sr button{display:block;width:44px;height:44px}
+  #name{min-height:56px;display:flex;flex-direction:column;justify-content:flex-end;opacity:.8;transition:opacity .2s}
+  #name.on{opacity:1}
   #fade{position:absolute;inset:0;pointer-events:none;opacity:0;background:#fff}
   #toast{position:absolute;left:50%;top:38%;translate:-50% 0;padding:12px 18px;border-radius:16px;background:#140a14f2;
     box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);font:700 15px/1.3 inherit;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none;max-width:80%}
   #nogl{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:30px;line-height:1.5}
-  .hint{position:absolute;left:0;right:0;top:46%;text-align:center;font:600 13px/1.3 inherit;color:#e9d9a8;opacity:.85;pointer-events:none;transition:opacity .6s;text-shadow:0 1px 6px #000}
+  .hint{position:absolute;left:0;right:0;top:12%;text-align:center;font:600 13px/1.3 inherit;color:#e9d9a8;opacity:.85;pointer-events:none;transition:opacity .6s;text-shadow:0 1px 6px #000}
 </style>
 </head>
 <body>
@@ -45,11 +49,10 @@
     <a class="pill" href="../index.html" id="back">‹ Plaza</a>
     <div id="fps" aria-hidden="true"></div>
   </div>
-  <div class="hint" id="hint">Vuốt ngang để xoay phòng · chạm bàn để vào</div>
+  <div class="hint" id="hint">Chạm vào một món trong phòng để vào</div>
   <div class="hud" id="bottom">
-    <div id="name"></div>
-    <button id="go"></button>
-    <div id="dots" role="tablist" aria-label="Các khu"></div>
+    <div id="name"><small>Chạm vào một khu để vào</small></div>
+    <div id="sr" class="sr" role="group" aria-label="Các khu"></div>
   </div>
   <div id="toast" role="status"></div>
   <div id="nogl"><div>Máy này chưa hỗ trợ 3D (WebGL2).<br><a class="pill" href="../index.html" style="margin-top:14px">Về sảnh thường</a></div></div>

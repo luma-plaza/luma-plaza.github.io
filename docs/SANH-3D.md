@@ -104,3 +104,12 @@ Rủi ro chính:
 3. Giữ sảnh 2D làm "Chế độ nhẹ" (em khuyên giữ)?
 4. Game chạy dưới nước: đồng ý để làm trang thiết kế riêng sau khi xong S0?
 5. Bắt đầu bằng **S0** để thử cảm giác trước khi vẽ phòng thật?
+
+
+## 7c. Đổi hướng (21/12, Sếp chốt): MỘT CĂN PHÒNG CỐ ĐỊNH, KHÔNG XOAY
+
+Bỏ kiểu rotunda vuốt xoay. Nay là **một phòng nhìn từ cửa**, camera đứng yên, thấy đủ 7 khu cùng lúc: bàn Poker giữa phòng, hồ cá Reef (trái sau), máy Blocks (phải sau), cổng xoáy Cá chạy + bảng Điểm danh ở tường cuối, sofa Bạn bè (trái trước), két Kho Vàng (phải trước).
+- Chỉ chuột / đặt tay vào món nào thì món đó SÁNG (phát sáng vàng + vòng sáng dưới sàn + tên và mô tả ở thanh dưới). Chạm nhanh rồi nhấc = vào; kéo >10px rồi nhả = không vào.
+- Bấm thì camera lao tới theo kiểu từng khu (Poker: ngửa lên đèn chùm; Reef: sát kính; Blocks: vào màn hình; Cá chạy: lao xuống xoáy, đang "Sắp mở"; còn lại: tiến gần rồi lùi ra), chuyển màu rồi vào game. Chiều về chạy ngược (?from=id hoặc sessionStorage.lpExit).
+- Nút ẩn cho bàn phím và trình đọc màn hình trong #sr.
+- Bản hiện tại vẫn là khối đơn giản dựng bằng Three.js (151 lệnh vẽ, ~11k tam giác). Bước tiếp: dựng/nướng sáng bằng Blender (script rotunda cũ để ở tools/blender/_cu, cần viết lại theo bố cục phòng này), xuất GLB.

@@ -4,6 +4,8 @@
 
 ## Hiện tại (21/12/2026, Claude)
 
+- SẢNH 3D ĐỔI HƯỚNG (21/12, Sếp chốt): một phòng cố định nhìn từ cửa, không xoay; chỉ/đặt tay thì món sáng, bấm thì zoom vào rồi vào game (xem docs/SANH-3D.md §7c). sanh3d/sanh3d.js đã viết lại; kiểm 360x640, 390x844, 412x915 sạch lỗi cơ bản, bay thử ?stay chạy được. Chưa nướng sáng Blender, chưa thử máy thật.
+
 - Nền bể Reef đã đổi sang img/reef-depth.webp (sw.js lpz-v27, bỏ reef-garden khỏi cache; tệp reef-garden.webp còn trong thư mục, không dùng nữa).
 - fish/game/water.js viết lại bằng WebGL (fragment shader): ảnh nền khúc xạ theo sóng, cây hai bên đung đưa, mặt nước nhìn từ dưới lên có vân hội tụ, tia nắng quét, vân nắng trên cát và đá, hạt trôi. Canvas #water nay nằm trong .tankBg. Tùy chọn "Ánh sáng chuyển động" tắt thì mất nắng/vân sáng, "Giảm chuyển động" làm chậm. Máy không có WebGL thì thấy ảnh nền tĩnh. Canvas không dùng thuộc tính hidden (hidden làm ResizeObserver đo 0).
 - Đã kiểm trên trình duyệt ở 450x900: không lỗi console, hai khung cách vài giây thấy tia nắng và vân dịch chuyển. npm.cmd test đạt (Plaza 8, Reef 12, Poker 151, server 55+32). Bể chưa có cá khi thử nên chưa nhìn cá chồng lên nước; chưa đo điện thoại thật (hiệu năng GPU, nhiệt).
