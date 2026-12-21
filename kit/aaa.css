@@ -137,7 +137,7 @@ html body #stage #backPlaza span::before{display:none}
 html body #stage #plazaBar{border:0!important;background:none!important}
 html body #stage .room:not(.lock){border:0!important;box-shadow:none!important;border-radius:0!important}
 html body #stage .room .go{background:var(--aaa-gold)!important;border:0!important;box-shadow:none!important;color:#2a1604!important;border-radius:12px!important}
-#roomsG{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px;scroll-snap-type:x proximity}
+#pgHome{overflow-y:auto!important}#roomsG{flex:none!important;display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;padding:2px 2px 6px;scroll-snap-type:x proximity}
 html body #stage #ltabs{background:linear-gradient(0deg,rgba(2,8,20,.65),transparent)!important;border:0!important;box-shadow:none!important}
 
 /* 22. Bảng nổi của Plaza (.ovl > .panel): không thẻ, không khung; nền tối phủ toàn màn thay cho hộp */
