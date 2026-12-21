@@ -374,6 +374,13 @@ html body :is(.ovl,.panel,.cbox,.dlg,.box,#overlay,#guideOvl,.desk) button:not(.
   border:0!important;border-radius:0!important;box-shadow:none!important;
   background:linear-gradient(90deg,transparent 0%,rgba(16,30,52,.38) 18%,rgba(24,44,74,.52) 50%,rgba(16,30,52,.38) 82%,transparent 100%)!important;
   color:#a8bfd4!important;opacity:.75;text-shadow:0 1px 3px rgba(0,8,20,.95)!important}
+/* Nhiệm vụ & Thành tựu: nút "Đi ›" (chưa xong) = mờ xanh lam, nút "Nhận" (xong) = mờ vàng gold rực */
+html body #guideOvl .gdBtn:not(.claim):not(:disabled){
+  background:linear-gradient(90deg,transparent 0%,rgba(52,162,235,.20) 18%,rgba(92,204,255,.32) 50%,rgba(52,162,235,.20) 82%,transparent 100%)!important;
+  color:#e8f8ff!important;text-shadow:0 1px 3px rgba(0,12,28,.95),0 0 10px rgba(92,204,255,.65)!important}
+html body #guideOvl .gdBtn.claim,html body #guideOvl .gdRow.ready .gdBtn{
+  background:linear-gradient(90deg,transparent 0%,rgba(242,187,72,.28) 18%,rgba(255,226,132,.46) 50%,rgba(242,187,72,.28) 82%,transparent 100%)!important;
+  color:#fff9e0!important;text-shadow:0 1px 3px rgba(0,8,20,.95),0 0 14px rgba(255,214,102,.9)!important}
 html body .lkCh:disabled{opacity:1!important;filter:none!important}
 html body .lkCh.away{opacity:.4!important}
 .lkP{padding-bottom:calc(30px + env(safe-area-inset-bottom))!important}

@@ -521,3 +521,37 @@ body.calm .rvl .rvRays,body.calm .rvl.shaking .rvEgg{animation:none}
 .swimFish.v-gold .body{filter:sepia(.32) saturate(1.5) brightness(1.14) drop-shadow(0 0 10px #ffd24a) drop-shadow(0 0 18px rgba(255,193,44,.65))}
 .swimFish.v-rainbow .body{filter:saturate(1.45) brightness(1.12) drop-shadow(0 0 10px #fb76d6) drop-shadow(0 0 18px rgba(120,235,255,.72));animation:rainbowFish 3.8s linear infinite}
 @keyframes rainbowFish{0%{filter:hue-rotate(0deg) saturate(1.45) brightness(1.12) drop-shadow(0 0 10px #fb76d6)}50%{filter:hue-rotate(180deg) saturate(1.55) brightness(1.15) drop-shadow(0 0 12px #70f4ff)}100%{filter:hue-rotate(360deg) saturate(1.45) brightness(1.12) drop-shadow(0 0 10px #fb76d6)}}
+
+/* Hướng dẫn độ hiếm & nuôi cá trong Cửa hàng Reef */
+.sgBar{grid-column:1/-1;display:flex;justify-content:center;margin-bottom:6px}
+.sgBar button{width:100%;min-height:42px;font-weight:800;letter-spacing:.04em}
+#shopGuide{position:absolute;inset:0;z-index:42;display:grid;place-items:center;padding:16px;
+  background:radial-gradient(ellipse 92% 78% at 50% 50%,rgba(2,14,28,.95),rgba(1,8,18,.88));overflow:auto}
+#shopGuide[hidden]{display:none}
+#shopGuide .sgSheet{width:100%;max-width:360px;color:#eef6ff;text-align:center}
+#shopGuide h3{position:relative;margin:0 0 10px;padding-bottom:8px;font:700 22px/1.15 "Palatino Linotype",Georgia,serif;letter-spacing:.1em;text-transform:uppercase;
+  background:linear-gradient(180deg,#fffef8,#ffe8a8 55%,#e2a438);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.95))}
+#shopGuide h3::after{content:'';position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:120px;height:1.5px;
+  background:linear-gradient(90deg,transparent,rgba(255,232,168,.85) 50%,transparent)}
+#shopGuide .sgLead{margin:0 0 10px;font-size:12px;color:#cce2f5;line-height:1.4}
+#shopGuide .sgList,#shopGuide .sgTips{display:grid;gap:8px;text-align:left;margin-bottom:14px}
+#shopGuide .sgRow{display:flex;align-items:center;gap:10px;padding:6px 4px;border-bottom:1px solid rgba(242,187,72,.2)}
+#shopGuide .sgRow.best b{color:#ffdf88}
+#shopGuide .sgPrev{flex:none;width:54px;height:46px;display:grid;place-items:center}
+#shopGuide .sgPrev img,#shopGuide .sgPrev .spr{width:50px;height:42px;object-fit:contain}
+.sgPrev.v-silver{filter:saturate(.22) brightness(1.26) contrast(1.12) drop-shadow(0 0 6px rgba(215,235,255,.88))}
+.sgPrev.v-crystal{filter:hue-rotate(155deg) saturate(1.45) brightness(1.22) drop-shadow(0 0 8px rgba(105,245,255,.95))}
+.sgPrev.v-gold{filter:sepia(.32) saturate(1.5) brightness(1.14) drop-shadow(0 0 8px #ffd24a)}
+.sgPrev.v-rainbow{animation:rainbowFish 3.8s linear infinite}
+#shopGuide .sgInfo{flex:1;display:grid;gap:2px}
+#shopGuide .sgInfo b{font-size:13.5px;color:#fff6dc;display:flex;justify-content:space-between;align-items:center}
+#shopGuide .sgInfo em{font-style:normal;font-size:10px;letter-spacing:.06em;color:#ffd977}
+#shopGuide .sgInfo small{font-size:11.5px;color:#b8d3ea;line-height:1.3}
+#shopGuide .sgInfo .sgMeta{color:#ffe59e;font-weight:700}
+#shopGuide .sgTips div{padding:8px 4px;border-bottom:1px solid rgba(242,187,72,.2);display:grid;gap:3px}
+#shopGuide .sgTips b{color:#ffe59e;font-size:13.5px}
+#shopGuide .sgTips small{color:#cce2f5;font-size:12px;line-height:1.35}
+#shopGuide .sgNav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#shopGuide .sgNav span{font-size:11.5px;color:#b8d3ea}
+#shopGuide .sgNav button{min-height:42px;padding:0 14px;font-weight:800;font-size:12.5px}

@@ -322,7 +322,7 @@
     }
 
     if (tab === 'shop') {
-      body.innerHTML = A.SPECIES.map(sp => {
+      body.innerHTML = `<div class="sgBar"><button class="miniBtn" data-shop-guide="1">✦ Hướng dẫn độ hiếm &amp; nuôi cá</button></div>` + A.SPECIES.map(sp => {
         const lockedLv = sp.lv > st.level;
         const okTank = A.canPlaceInTank(st.activeTank, sp.id);
         const tkState = st.tanks[st.activeTank];
@@ -695,6 +695,64 @@
     tc.addEventListener('pointerleave', clearHold);
   })();
 
+  function showShopGuide(page) {
+    const p = page ? 1 : 0;
+    const S = window.SWIM_CORE;
+    const sample = A.byId('goldfish') || A.SPECIES[0];
+    const order = ['normal', 'silver', 'crystal', 'gold', 'rainbow'];
+    const labels = {normal: 'Cơ bản', silver: 'Hiếm', crystal: 'Rất hiếm', gold: 'Cực hiếm', rainbow: 'HIẾM NHẤT'};
+    const descs = {
+      normal: 'Màu gốc của loài, dễ gặp nhất khi mua cá.',
+      silver: 'Ánh bạc lấp lánh, bán được giá hơn cá thường.',
+      crystal: 'Ánh pha lê xanh ngọc nổi bật trong bể.',
+      gold: 'Hào quang vàng kim rực rỡ, rất hiếm.',
+      rainbow: 'Sắc cầu vồng chuyển màu liên tục — đỉnh cao hiếm!'
+    };
+    const p0Html = `<h3>Độ hiếm của cá</h3>
+      <p class="sgLead">Thứ tự từ <b>Thường</b> đến <b>Cầu vồng (hiếm nhất)</b>. Cá càng hiếm bán càng lời &amp; kỹ năng bên <b>LUMA SWIM</b> càng mạnh.</p>
+      <div class="sgList">${order.map((v, i) => {
+        const vi = A.VARIANTS[v] || {name: v, mult: 1};
+        const pw = (S && S.VARIANT_POWER && S.VARIANT_POWER[v]) || 1;
+        return `<div class="sgRow ${v === 'rainbow' ? 'best' : ''}">
+          <span class="sgPrev v-${v}">${fishSprite(sample, v)}</span>
+          <div class="sgInfo">
+            <b>${i + 1}. ${vi.name} <em>${labels[v]}</em></b>
+            <small>${descs[v]}</small>
+            <small class="sgMeta">Giá bán ×${String(vi.mult).replace('.', ',')} · SWIM ×${String(pw).replace('.', ',')}</small>
+          </div>
+        </div>`;
+      }).join('')}</div>`;
+    const p1Html = `<h3>Cách nuôi &amp; săn cá hiếm</h3>
+      <div class="sgTips">
+        <div><b>1. Kéo thức ăn vào bể</b><small>Mua thức ăn ở thanh trên, kéo thả trực tiếp vào bể cho cá đang đói (ăn đủ 2 lần để lớn nhanh).</small></div>
+        <div><b>2. Cá săn mồi &amp; cá mồi</b><small>Cá có nhãn ⚠ Săn mồi khi đói có thể ăn cá mồi nhỏ cùng bể — nhớ cho ăn đúng giờ.</small></div>
+        <div><b>3. Thu hoạch &amp; giao đơn</b><small>Cá trưởng thành bán lấy Vàng hoặc giao vào mục <b>Đơn hàng</b> để nhận thưởng cao hơn.</small></div>
+        <div><b>4. Dùng cá trong LUMA SWIM</b><small>Bấm giữ con cá đang bơi (hoặc bấm dòng cá trong bể) để xem <b>Kỹ năng SWIM</b> chi tiết của nó.</small></div>
+      </div>`;
+    let el = $('shopGuide');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'shopGuide';
+      el.setAttribute('role', 'dialog');
+      el.setAttribute('aria-modal', 'true');
+      $('stage').appendChild(el);
+      el.addEventListener('click', e => {
+        if (e.target === el || e.target.closest('[data-sg-close]')) { el.hidden = true; return; }
+        const go = e.target.closest('[data-sg-page]');
+        if (go) showShopGuide(Number(go.dataset.sgPage));
+      });
+    }
+    el.innerHTML = `<div class="sgSheet">
+      ${p === 0 ? p0Html : p1Html}
+      <div class="sgNav">
+        <button data-sg-page="${p === 0 ? 1 : 0}">${p === 0 ? 'Tiếp: Cách nuôi ›' : '‹ Độ hiếm cá'}</button>
+        <span>Trang ${p + 1} / 2</span>
+        <button data-sg-close="1">Đóng</button>
+      </div>
+    </div>`;
+    el.hidden = false;
+  }
+
   $('panelBody').addEventListener('click', e => {
     const btn = e.target.closest('button');
     if (!btn) {
@@ -702,6 +760,7 @@
       if (row) showFishDetail(Number(row.dataset.fishId));
       return;
     }
+    if (btn.dataset.shopGuide) { showShopGuide(0); return; }
     if (btn.dataset.go) {
       decor = false;
       tab = btn.dataset.go;
