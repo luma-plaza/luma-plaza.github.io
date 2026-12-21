@@ -354,13 +354,15 @@ const settingsHtml = () => {
 /* chọn cá từ Hồ Cá (lpFishState): mỗi loài một kỹ năng nhỏ, màu thân theo loài */
 const FISH_COL = {guppy: '#ff8a5b', goldfish: '#ff9f1c', neon: '#38bdf8', betta: '#a855f7', angel: '#e2e8f0', koi: '#ef4444', discus: '#14b8a6', arowana: '#f59e0b'};
 const K_PICK = 'lpSwimFish';
-const owned = () => { const st = lsJ('lpFishState'), set = new Set(); for (const f of (st && Array.isArray(st.fish) ? st.fish : [])) if (f && R.PERKS[f.speciesId]) set.add(f.speciesId); return Object.keys(R.PERKS).filter(k => set.has(k)); };
+const bestPower = {};   // loài → hệ số kỹ năng cao nhất trong số cá đang có (màu biến dị mạnh hơn)
+const owned = () => { const st = lsJ('lpFishState'), set = new Set(); for (const k in bestPower) delete bestPower[k]; for (const f of (st && Array.isArray(st.fish) ? st.fish : [])) if (f && R.PERKS[f.speciesId]) { set.add(f.speciesId); bestPower[f.speciesId] = Math.max(bestPower[f.speciesId] || 1, R.VARIANT_POWER[f.variant] || 1); } return Object.keys(R.PERKS).filter(k => set.has(k)); };
+const powerOf = id => (owned(), bestPower[id] || 1);
 const pickId = () => { const p = lsJ(K_PICK); return p && owned().includes(p) ? p : 'none'; };
 function paintFish() { if (typeof MV === 'undefined' || !MV.body) return; const id = pickId(); MV.body.color.set(FISH_COL[id] || '#ffffff').lerp(new THREE.Color('#ffffff'), id === 'none' ? 1 : .3); }
 function pickerHtml() {
-  const ids = ['none'].concat(owned()), cur = pickId(), p = R.PERKS[cur];
+  const ids = ['none'].concat(owned()), cur = pickId(), p = R.PERKS[cur], pw = powerOf(cur), ln = cur === 'none' ? [] : R.perkLines(cur, pw);
   return '<div class="pick">' + ids.map(id => '<button data-f="' + id + '" class="' + (id === cur ? 'on' : '') + '" style="--c:' + (FISH_COL[id] || '#fff') + '">' + (id === 'none' ? 'Mặc định' : R.PERKS[id].name.replace('Cá ', '')) + '</button>').join('') + '</div>' +
-    '<p class="perk"><b>' + p.name + '</b> · ' + p.text + '</p>' + (ids.length === 1 ? '<p class="perk">Nuôi cá trong LUMA Hồ Cá để mở kỹ năng.</p>' : '');
+    '<p class="perk"><b>' + p.name + '</b> · ' + p.text + (pw > 1 ? ' <em>(cá biến dị: mạnh ×' + String(pw).replace('.', ',') + ')</em>' : '') + '</p>' + (ln.length ? '<p class="perk">' + ln.join(' · ') + '</p>' : '') + (ids.length === 1 ? '<p class="perk">Nuôi cá trong LUMA Hồ Cá để mở kỹ năng.</p>' : '');
 }
 function showReady() {
   mode = 'ready'; musicSet(false);
@@ -415,7 +417,7 @@ function showOver() {
   $('goBtn').onclick = start;
 }
 function start() {
-  paintFish(); g = R.newGame(null, pickId()); R.rollDay(save, todayIso()); mode = 'play'; last = 0; shake = 0; blink = 0; overlay('');
+  paintFish(); g = R.newGame(null, pickId(), powerOf(pickId())); R.rollDay(save, todayIso()); mode = 'play'; last = 0; shake = 0; blink = 0; overlay('');
   for (const v of views.values()) scene.remove(v); views.clear();
   paintHearts(); updateHud(); musicSet(true); try { bgm.currentTime = 0; } catch (e) {} unlock(); $('hint').classList.remove('off'); setTimeout(() => $('hint').classList.add('off'), 4500);
 }

@@ -23,7 +23,28 @@
     discus:   {name: 'Cá Đĩa',        text: 'Đổi làn nhanh, bất tử lâu',    lane: .12, invul: 1.9},
     arowana:  {name: 'Cá Rồng',       text: 'Ngọc trai gấp đôi',            pearl: 2}
   };
-  const perkOf = id => Object.assign({}, PERKS[id] || PERKS.none);
+  /* Màu biến dị của cá làm kỹ năng mạnh hơn (Mở hộp ở Hồ Cá): hệ số nhân phần chênh so với mặc định */
+  const VARIANT_POWER = {normal: 1, silver: 1.15, crystal: 1.3, gold: 1.6, rainbow: 2.2};
+  function perkOf(id, power) {
+    const p = Object.assign({}, PERKS[id] || PERKS.none), k = power || 1;
+    if (k !== 1) {
+      if (p.lane) p.lane = Math.max(.06, LANE_TIME - (LANE_TIME - p.lane) * k);
+      if (p.invul) p.invul = INVUL + (p.invul - INVUL) * k;
+      if (p.jh) p.jh = JUMP_H + (p.jh - JUMP_H) * k;
+      if (p.pearl) p.pearl = 1 + (p.pearl - 1) * k;
+    }
+    return p;
+  }
+  const _n = (x, d) => String(+x.toFixed(d == null ? 2 : d)).replace('.', ',');
+  /* Các dòng số liệu của kỹ năng để hiện ở Hồ Cá và màn chọn cá */
+  function perkLines(id, power) {
+    const p = perkOf(id, power), o = [];
+    if (p.lane) o.push('Đổi làn ' + _n(p.lane) + ' giây (gốc ' + _n(LANE_TIME) + ')');
+    if (p.invul) o.push('Bất tử ' + _n(p.invul, 1) + ' giây sau va chạm (gốc ' + _n(INVUL, 1) + ')');
+    if (p.jh) o.push('Nhảy cao ' + _n(p.jh, 1) + ' m (gốc ' + _n(JUMP_H, 1) + ')');
+    if (p.pearl) o.push('Ngọc trai giá trị ×' + _n(p.pearl));
+    return o;
+  }
   const PEARL_BONUS = 5;                                     // mỗi ngọc trai cộng 5 điểm quãng đường
   const REWARD_TIERS = [{score: 500, gold: 1}, {score: 1200, gold: 2}, {score: 2500, gold: 3}, {score: 4500, gold: 4}];
   const PEARL_TIERS = [{pearls: 15, gold: 1}, {pearls: 35, gold: 2}, {pearls: 60, gold: 3}, {pearls: 100, gold: 4}];
@@ -34,12 +55,12 @@
   const speedAt = dist => Math.min(V_MAX, V0 + dist / V_RAMP);
   const rowGap = dist => Math.max(12.2, 20 - dist / 240);   // luôn đủ chỗ đổi 2 làn (2 × 0,12 giây × 26 m/s ≈ 6,24 m)
 
-  function newGame(rng, perkId) {
+  function newGame(rng, perkId, power) {
     rng = rng || Math.random;
     const g = {
       rng, t: 0, dist: 0, bonus: 0, pearls: 0, hearts: HEARTS, invul: 0, over: false,
       lane: 0, x: 0, fromX: 0, moveT: 1,                     // x: vị trí ngang hiện tại (mét), moveT 0..1 trong lúc đổi làn
-      jumpT: 0, diveT: 0, claimed: 0, pearlClaimed: 0, perk: perkOf(perkId),
+      jumpT: 0, diveT: 0, claimed: 0, pearlClaimed: 0, perk: perkOf(perkId, power),
       obs: [], nextZ: 22, events: [], rowId: 0
     };
     gen(g);
@@ -173,7 +194,7 @@
   function endGame(save, g) { save.best = Math.max(save.best, score(g)); save.games++; save.pearls += g.pearls; return save; }
 
   return {
-    PERKS, perkOf, LANES, LANE_W, HEARTS, INVUL, JUMP_T, JUMP_H, DIVE_T, REWARD_TIERS, PEARL_TIERS, DAILY_GOLD_CAP, TYPES, PEARL_BONUS,
+    PERKS, perkOf, perkLines, VARIANT_POWER, LANES, LANE_W, HEARTS, INVUL, JUMP_T, JUMP_H, DIVE_T, REWARD_TIERS, PEARL_TIERS, DAILY_GOLD_CAP, TYPES, PEARL_BONUS,
     newGame, step, laneMove, jump, dive, air, deep, dodges, drain, score, speedAt, rowGap, laneX, gen,
     SHOP_CATS, SHOP, itemById, isOwned, buy, equip, equipped, tierGold, nextTier, pearlGold, nextPearlTier, newSave, normalizeSave, rollDay, claim, endGame
   };

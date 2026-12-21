@@ -453,12 +453,24 @@
     o.connect(g).connect(c.destination); o.start(t); o.stop(t + d + .05);
   }
   const buzz = p => { try { const pr = lsJ('lpPrefs') || {}; if (pr.hap !== false && !pr.calm && navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
+  // Thông tin hiện cùng lúc mở cá: kỹ năng dùng ở SWIM (mạnh hơn theo độ hiếm) + chỉ số trong Hồ Cá
+  function rvInfo(sp, variant) {
+    const S = window.SWIM_CORE, pw = S && S.VARIANT_POWER ? (S.VARIANT_POWER[variant] || 1) : 1;
+    const perk = S && S.PERKS[sp.id], lines = S ? S.perkLines(sp.id, pw) : [];
+    const price = +(sp.sell * A.VARIANTS[variant].mult).toFixed(2), fmtN = x => String(x).replace('.', ',');
+    const food = A.foodById(sp.food), role = sp.predator ? 'Săn cá nhỏ khi đói' : sp.prey ? 'Cá mồi (dễ bị ăn)' : 'Hiền, ở yên';
+    const skill = perk ? `<div class="rvSk"><small>KỸ NĂNG DÙNG Ở SWIM${pw > 1 ? ' · mạnh ×' + fmtN(pw) : ''}</small><b>${esc(perk.text)}</b>${lines.map(l => '<span>' + esc(l) + '</span>').join('')}</div>` : '';
+    const st = [['Giá bán', fmtN(price) + '<i class="gI"></i>'], ['Lớn sau', fmtTime(sp.growSec)], ['Thức ăn', esc(food.short)], ['Mở khóa', 'cấp ' + sp.lv]]
+      .map(x => `<div><small>${x[0]}</small><b>${x[1]}</b></div>`).join('');
+    return skill + `<div class="rvSt">${st}</div><div class="rvRole">${role}</div>`;
+  }
   function revealFish(sp, variant) {
     return new Promise(done => {
       const cfg = RV[variant] || RV.normal, t = cfg.tier, calm = !!(lsJ('lpPrefs') || {}).calm;
       const box = document.createElement('div'); box.className = 'rvl t' + t + ' v-' + variant; box.style.setProperty('--rc', cfg.c);
-      box.innerHTML = `<div class="rvBg"></div><div class="rvRays"></div><div class="rvEgg"><i class="rvShine"></i></div><div class="rvFish">${fishSprite(sp, variant)}</div>
+      box.innerHTML = `<div class="rvBg"></div><div class="rvRays"></div><div class="rvEgg"><i class="rvShine"></i></div><div class="rvStack"><div class="rvFish">${fishSprite(sp, variant)}</div>
         <div class="rvTx"><small>${t ? 'ĐỘ HIẾM' : 'MỞ HỘP'}</small><b>${cfg.name}</b><em>${esc(sp.name)}${t ? ' · giá ×' + A.VARIANTS[variant].mult : ''}</em></div>
+        <div class="rvInfo">${rvInfo(sp, variant)}</div></div>
         <button type="button" class="rvGo gold">THẢ XUỐNG BỂ</button><div class="rvHint">Chạm để bỏ qua</div>`;
       document.body.appendChild(box);
       let phase = 0, closed = false; const timers = [];

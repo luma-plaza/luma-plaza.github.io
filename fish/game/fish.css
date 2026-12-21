@@ -421,3 +421,31 @@ button:active:not(:disabled){transform:scale(.97)}
 body.calm .rvl .rvRays,body.calm .rvl.shaking .rvEgg{animation:none}
 @media (prefers-reduced-motion:reduce){.rvl.shaking .rvEgg,.rvl.cracked .rvRays{animation:none}}
 .bDot.opt{opacity:.5}.bDot.opt.on{opacity:1}
+
+/* thông tin cá lúc mở hộp */
+.rvInfo{position:absolute;left:0;right:0;top:calc(44% + min(34vw,140px) + 92px);display:grid;gap:10px;justify-items:center;padding:0 22px;text-align:center;opacity:0;pointer-events:none}
+.rvl.cracked .rvInfo{animation:rvTxIn .6s ease-out .9s both}
+.rvSk{display:grid;gap:3px}
+.rvSk small,.rvSt small{font:700 10.5px/1 var(--font,system-ui,sans-serif);letter-spacing:.2em;color:#9fd8ff;text-shadow:0 1px 3px #000}
+.rvSk b{font:800 17px/1.25 var(--display,var(--font,system-ui,sans-serif));color:#ffe9a3;text-shadow:0 1px 3px #000,0 0 14px rgba(242,187,72,.8)}
+.rvSk span{font:600 13px/1.3 var(--font,system-ui,sans-serif);color:#fff4d2;text-shadow:0 1px 3px #000}
+.rvSt{display:grid;grid-template-columns:repeat(4,auto);gap:4px 18px;justify-content:center}
+.rvSt div{display:grid;gap:4px}.rvSt b{font:800 14px/1.1 var(--font,system-ui,sans-serif);color:#fff;text-shadow:0 1px 3px #000}.rvSt .gI{width:14px;height:14px;vertical-align:-2px;margin-left:2px}
+.rvRole{font:600 12.5px/1.2 var(--font,system-ui,sans-serif);color:#b9cde6;text-shadow:0 1px 3px #000}
+@media (max-height:700px){.rvFish{top:34%}.rvTx{top:calc(34% + min(30vw,120px))}.rvInfo{top:calc(34% + min(30vw,120px) + 82px);gap:6px}.rvEgg{margin-top:-14vh}.rvRays,.rvSp{top:34%}}
+@media (max-height:700px){.rvGo{bottom:calc(2.5vh + env(safe-area-inset-bottom));min-height:46px}.rvTx b{font-size:32px}.rvl.t4 .rvTx b{font-size:36px}.rvFish{width:min(50vw,200px)}.rvTx{top:calc(34% + min(26vw,100px))}.rvInfo{top:calc(34% + min(26vw,100px) + 78px)}}
+
+/* bố cục xếp chồng: cá, tên, kỹ năng, chỉ số nằm trong một cột, tự co theo chiều cao màn */
+.rvStack{position:absolute;left:0;right:0;top:0;bottom:calc(86px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,1.2vh,12px);padding:0 16px;pointer-events:none}
+.rvStack .rvFish,.rvStack .rvTx,.rvStack .rvInfo{position:static;left:auto;right:auto;top:auto;margin:0;transform:none}
+.rvStack .rvFish{width:min(46vw,210px);max-height:22vh;display:grid;place-items:center;transform:scale(0);opacity:0}
+.rvStack .rvFish img{max-height:22vh;width:auto;max-width:100%;object-fit:contain}
+.rvl.cracked .rvStack .rvFish{animation:rvFishIn2 .8s cubic-bezier(.2,1.5,.4,1) .15s both}
+@keyframes rvFishIn2{from{transform:scale(.1) rotate(-20deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.rvStack .rvTx{padding:0}.rvStack .rvInfo{padding:0}
+.rvl.cracked.cracked .rvEgg{animation:rvPop .5s ease-out both}
+.rvEgg{margin-top:-14vh}
+.rvRays,.rvSp{top:32%}
+.rvGo{bottom:calc(3.5vh + env(safe-area-inset-bottom))}
+.rvHint{display:none}
+@media (max-height:700px){.rvStack{bottom:calc(70px + env(safe-area-inset-bottom))}.rvTx b{font-size:30px}.rvSt{gap:2px 14px}.rvSk b{font-size:15px}}

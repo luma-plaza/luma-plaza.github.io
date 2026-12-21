@@ -13,6 +13,14 @@ const clear = g => { g.obs.length = 0; g.nextZ = 1e9; };      // dọn đường
 const put = (g, type, lane, ahead) => g.obs.push({z: g.dist + ahead, lane, type, row: 99, hit: false});
 const run = (g, sec, dt = 1 / 60) => { for (let t = 0; t < sec && !g.over; t += dt) R.step(g, dt); };
 
+test('Kỹ năng cá mạnh hơn theo màu biến dị và có dòng số liệu', () => {
+  const base = R.perkOf('arowana', 1), rb = R.perkOf('arowana', R.VARIANT_POWER.rainbow);
+  assert.strictEqual(base.pearl, 2); assert(rb.pearl > 2.9 && rb.pearl < 3.4, 'cầu vồng: ngọc trai ' + rb.pearl);
+  assert(R.perkOf('guppy', 2.2).lane < R.perkOf('guppy', 1).lane);
+  assert(R.perkLines('neon', 1.6).length === 1 && /Bất tử/.test(R.perkLines('neon', 1.6)[0]));
+  const g = R.newGame(() => .5, 'koi', R.VARIANT_POWER.gold); assert(g.perk.jh > 2.0);
+});
+
 test('cửa hàng: mua đủ Vàng, không mua hai lần, thiếu Vàng thì từ chối, chỉ dùng món đã có', () => {
   const sv = R.newSave();
   eq(R.buy(sv, 'trail:gold', 9).why, 'gold');
