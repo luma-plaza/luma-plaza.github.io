@@ -247,7 +247,7 @@ stationObjs.forEach(g => { const list = []; g.traverse(o => { if (o.isMesh && o.
 let hl = null;
 const hlAmt = {};                  // độ sáng từng khu (mượt)
 function setHL(id) {
-  if (id === hl) return; hl = id;
+  if (id === hl) return; hl = id; if (id && window.LumaSound && mode === 'idle') LumaSound.hover();
   const s = id && STATIONS.find(k => k.id === id);
   $('name').innerHTML = s ? s.name + '<small>' + s.tag + '</small>' : '<small>Chạm vào một khu để vào</small>';
   $('name').classList.toggle('on', !!s);
@@ -416,6 +416,7 @@ function finalPose(s) {           // điểm sát cuối cùng của cú lao cam
   return {pos: base.clone().addScaledVector(d, -1.8).setY(1.5), look: base.clone().setY(1.5), fov: 46};
 }
 function enter(s) {
+  if (window.LumaSound) LumaSound.pick();
   if (s.panel) return openPanel(s.panel);
   mode = 'fly'; hideHint(); document.body.classList.add('busy');
   // Bắt đầu từ đúng vị trí mắt hiện tại (kể cả độ thở/nghiêng) để không bị giật 1 khung
@@ -591,6 +592,7 @@ window.SANH3D = {STATIONS, get mode() { return mode; }, get hl() { return hl; },
 
 /* ---------- hướng dẫn người mới (kit/guide.js): nút NHIỆM VỤ + tour tự chạy lần đầu ---------- */
 const GD = window.LumaGuide;
+if (window.LumaSound) LumaSound.music('../audio/bgm-plaza.m4a');   // nhạc sảnh dùng chung với Plaza 2D (nhớ vị trí khi đổi qua lại)
 function paintGuideGem() {
   const b = $('btnGuide'); if (!b || !GD) return; b.hidden = !GD.enabled();
   const p = GD.progress(), ready = GD.TASKS.some(t => GD.isDone(t.id) && !GD.isClaimed(t.id)) || (p.done >= p.total && !p.bonus);

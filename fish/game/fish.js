@@ -31,6 +31,21 @@
   }
 
 
+  // ---------- nhạc nền Hồ Cá (audio/bgm-reef.m4a): sau lần chạm đầu, theo lpPrefs.music + mvol, dừng khi tab ẩn ----------
+  (function reefMusic() {
+    let bgm = null, tm = 0;
+    const want = () => { const p = lsJ('lpPrefs') || {}; return p.music === false || document.hidden ? 0 : Math.min(1, p.mvol === undefined ? .8 : p.mvol) * .55; };
+    function step() {
+      if (!bgm) return; const t = want(); let v = bgm.volume; v += Math.max(-.03, Math.min(.03, t - v)); bgm.volume = Math.max(0, Math.min(1, v));
+      if (t > 0 && bgm.paused) { const pr = bgm.play(); if (pr && pr.catch) pr.catch(() => {}); }
+      else if (t === 0 && bgm.volume <= .001 && !bgm.paused) bgm.pause();
+    }
+    const first = () => { removeEventListener('pointerdown', first, true); removeEventListener('keydown', first, true);
+      bgm = new Audio('audio/bgm-reef.m4a'); bgm.loop = true; bgm.preload = 'auto'; bgm.volume = 0; tm = setInterval(step, 80); step(); };
+    addEventListener('pointerdown', first, true); addEventListener('keydown', first, true);
+    document.addEventListener('visibilitychange', step);
+  })();
+
   // ---------- âm thanh (WebAudio, theo lpPrefs.sfx) ----------
   let ac;
   const sfxOn = () => (lsJ('lpPrefs') || {}).sfx !== false;

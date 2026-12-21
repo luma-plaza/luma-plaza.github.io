@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="plaza/plaza.css?v=96">
 <link rel="stylesheet" href="kit/aaa.css?v=119">
 <script src="kit/fullscreen.js?v=1"></script>
+<script src="kit/sound.js?v=2"></script>
 <script src="kit/guide.js?v=3"></script>
 <script>/* Sảnh mặc định là phòng 3D (sanh3d/). Ở lại sảnh 2D khi: ?lobby=2d, đang mở bảng (?open=), Sếp chọn "Chế độ nhẹ", máy tiết kiệm dữ liệu hoặc không có WebGL. Từ game về thì chạy hiệu ứng lùi ra khỏi đúng khu. */
 (function(){try{var q=location.search,s=sessionStorage,enter=s.getItem('lpEnter');s.removeItem('lpEnter');
@@ -204,7 +205,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
         <dt>Tác giả</dt><dd><b>Nguyễn Hải Duy (duy.luma)</b><small>Ý tưởng, thiết kế, chỉ đạo nghệ thuật</small></dd>
         <dt>Lập trình</dt><dd>Tác giả cùng AI trợ lý (Claude &amp; Antigravity)</dd>
         <dt>Hình ảnh</dt><dd>Codex (OpenAI) &amp; Nano Banana theo chỉ đạo của tác giả</dd>
-        <dt>Âm thanh</dt><dd>Stable Audio 3 · Powered by Stability AI</dd>
+        <dt>Âm thanh</dt><dd>Nhạc nền: ACE-Step 1.5 (giấy phép MIT) · Hiệu ứng: Stable Audio 3 · Powered by Stability AI · Tiếng bấm nút: tổng hợp trong game</dd>
         <dt>Phông chữ</dt><dd>Be Vietnam Pro · Baloo 2 (SIL Open Font License 1.1)</dd>
       </dl>
       <p class="dnote">Cảm ơn bạn đã chơi cùng LUMA Plaza · <a href="https://fb.com/duy.luma" target="_blank" rel="noopener">fb.com/duy.luma</a></p>

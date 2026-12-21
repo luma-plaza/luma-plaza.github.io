@@ -7,6 +7,8 @@
      nhận lệnh mở qua postMessage {lp:'open', id}, báo {lp:'closed'} khi đóng hết, {lp:'nav', url} khi cần chuyển trang (vào game từ bảng Bạn bè...). */
   const EMBED = /[?&]embed=1/.test(location.search);
   const LQ = window.LumaQuests, GD = window.LumaGuide;
+  const EMBED_SILENT = false;
+  if (!EMBED && window.LumaSound) LumaSound.music('audio/bgm-plaza.m4a');   // nhạc sảnh (2D); Sảnh 3D tự phát nhạc ở trang của nó
   if (EMBED) document.documentElement.classList.add('embed');
   const toParent = m => { try { parent.postMessage(Object.assign({ lp: 1 }, m), location.origin); } catch (e) {} };
   const go = url => { if (EMBED) toParent({ nav: new URL(url, location.href).href }); else location.href = url; };
@@ -672,6 +674,7 @@
     opening = true; closeAll(); opening = false;
     $(id).hidden = false;
     if (tabName) document.querySelectorAll('#ltabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tabName));
+    if (window.LumaSound && !EMBED_SILENT) LumaSound.open();
     if (id === 'vaultOvl') { paintVaultModal(); if (window.LumaGuide) LumaGuide.mark('vault'); }
     if (id === 'guideOvl') paintGuide();
     if (id === 'checkinOvl') paintCheckin();
@@ -862,19 +865,19 @@
     order.forEach((a, i) => al.appendChild(qRow({ no: i + 1, title: a.t, sub: a.game, n: a.n, prog: a.prog, gold: a.gold, done: a.done, claimed: a.claimed, onClaim: () => questClaim('ach', a.id), onGo: GAME_GO[a.g] ? () => go(GAME_GO[a.g]) : null })));
   }
   async function questClaim(kind, id) {
-    const r = LQ.claim(localStorage, today(), kind, id); if (!r) return;
+    const r = LQ.claim(localStorage, today(), kind, id); if (!r) return; if (window.LumaSound) LumaSound.claim();
     evGrant({ gold: r.gold, chip: r.chips }, 'quest');
     await syncGoldDelta(r.gold);
     toast(`Xong nhiệm vụ: +${r.gold} Vàng` + (r.chips ? ` · +${C.fmt(r.chips)} Chip` : '') + '!'); paintGuide(); paintGuideBanner();
   }
   async function guideClaim(id) {
-    const g = GD.claim(id); if (!g) return;
+    const g = GD.claim(id); if (!g) return; if (window.LumaSound) LumaSound.claim();
     syncSharedWallet(); st.gold = (st.gold || 0) + g; ls.set(K_STATE, JSON.stringify(st)); writeSW('guide'); paint();
     await syncGoldDelta(g);
     toast(`Xong nhiệm vụ: +${g} Vàng!`); paintGuide(); paintGuideBanner();
   }
   async function guideClaimBonus() {
-    const g = GD.claimBonus(); if (!g) return;
+    const g = GD.claimBonus(); if (!g) return; if (window.LumaSound) LumaSound.claim();
     syncSharedWallet(); st.gold = (st.gold || 0) + g; ls.set(K_STATE, JSON.stringify(st)); writeSW('guide'); paint();
     await syncGoldDelta(g);
     toast(`Hoàn tất hành trình tân thủ: +${g} Vàng!`); paintGuide(); paintGuideBanner();
