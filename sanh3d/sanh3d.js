@@ -312,14 +312,16 @@ const hint = $('hint'); let hintGone = false; const hideHint = () => { if (!hint
 setTimeout(hideHint, 5000);
 
 /* ---------- camera ---------- */
-let mode = 'idle', anim = null;                 // idle | fly | out
+let mode = 'idle', anim = null, idleMix = 1, curBx = 0, curBy = 0;                 // idle | fly | out
 const camPos = CAM_POS.clone(), camLook = CAM_LOOK.clone();
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const ease5 = t => t < .5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2;
 const easeOut = t => 1 - Math.pow(1 - t, 3);
+const easeOut4 = t => 1 - Math.pow(1 - t, 4);
 const fadeTo = (col, op, ms) => { fade.style.background = col; fade.style.transition = 'opacity ' + ms + 'ms ease'; fade.style.opacity = op; };
 function run(dur, tick, done) { anim = {t0: performance.now(), dur: (reduced ? Math.min(dur, 250) : dur) * SLOW, tick, done}; }
 
-function endPose(s) {             // điểm đến + điểm nhìn của pha 1 theo kiểu từng khu (dir hướng ra xa người xem)
+function endPose(s) {             // điểm đến + điểm nhìn trung gian theo kiểu từng khu (dir hướng ra xa người xem)
   const d = s.dir, base = s.pos.clone();
   switch (s.fx) {
     case 'up':     return {pos: base.clone().addScaledVector(d, -2.9).setY(1.5), look: base.clone().setY(.95), fov: 46};
@@ -329,60 +331,67 @@ function endPose(s) {             // điểm đến + điểm nhìn của pha 1 
     default:       return {pos: base.clone().addScaledVector(d, -3.0).setY(1.6), look: base.clone().setY(1.5), fov: 46};
   }
 }
+function finalPose(s) {           // điểm sát cuối cùng của cú lao camera vào từng khu
+  const d = s.dir, base = s.pos.clone(), fx = s.fx;
+  if (fx === 'up')     return {pos: base.clone().addScaledVector(d, -1.5).setY(1.2), look: base.clone().setY(4.6), fov: 46};
+  if (fx === 'glass')  return {pos: base.clone().addScaledVector(d, -.85).setY(1.7), look: base.clone().setY(1.65), fov: 34};
+  if (fx === 'screen') return {pos: base.clone().addScaledVector(d, -.78).setY(1.55), look: base.clone().setY(1.55), fov: 22};
+  if (fx === 'dive')   return {pos: base.clone().setY(2.6), look: base.clone().setY(-1), fov: 46};
+  return {pos: base.clone().addScaledVector(d, -1.8).setY(1.5), look: base.clone().setY(1.5), fov: 46};
+}
 function enter(s) {
   if (s.panel) return openPanel(s.panel);
   mode = 'fly'; hideHint(); document.body.classList.add('busy');
-  const P0 = camPos.clone(), L0 = camLook.clone(), E = endPose(s);
-  const C = P0.clone().lerp(E.pos, .5).add(v3(0, -.6, 0)), fov0 = camera.fov;
-  run(1300, u => {                                       // pha 1: lao tới theo đường cong
-    const t = ease(u), a = 1 - t;
-    camPos.set(0, 0, 0).addScaledVector(P0, a * a).addScaledVector(C, 2 * a * t).addScaledVector(E.pos, t * t);
-    camLook.copy(L0).lerp(E.look, easeOut(u));
-    camera.fov = fov0 + (E.fov - fov0) * t; camera.updateProjectionMatrix();
-  }, () => phase2(s));
-}
-function phase2(s) {
-  const P1 = camPos.clone(), L1 = camLook.clone(), base = s.pos.clone(), d = s.dir;
-  let P2, L2, dur = 900; const fx = s.fx;
-  if (fx === 'up') { P2 = base.clone().addScaledVector(d, -1.5).setY(1.2); L2 = base.clone().setY(4.6); dur = 1100; }   // ngửa lên đèn chùm
-  else if (fx === 'glass') { P2 = base.clone().addScaledVector(d, -.85).setY(1.7); L2 = base.clone().setY(1.65); }
-  else if (fx === 'screen') { P2 = base.clone().addScaledVector(d, -.78).setY(1.55); L2 = base.clone().setY(1.55); dur = 800; }
-  else if (fx === 'dive') { P2 = base.clone().setY(2.6); L2 = base.clone().setY(-1); }
-  else { P2 = base.clone().addScaledVector(d, -1.8).setY(1.5); L2 = base.clone().setY(1.5); dur = 600; }
-  const f1 = camera.fov, f2 = fx === 'screen' ? 22 : fx === 'glass' ? 34 : camera.fov;
-  run(dur, u => {
-    const t = ease(u);
-    camPos.lerpVectors(P1, P2, t);
-    camLook.lerpVectors(L1, L2, fx === 'up' ? ease(Math.max(0, (u - .12) / .88)) : t);
-    camera.fov = f1 + (f2 - f1) * t; camera.updateProjectionMatrix();
-    if (u > .45) fadeTo(s.fade, Math.min(1, (u - .45) / .55), 0);
+  // Bắt đầu từ đúng vị trí mắt hiện tại (kể cả độ thở/nghiêng) để không bị giật 1 khung
+  const P0 = camPos.clone().add(v3(curBx, curBy, 0)), L0 = camLook.clone();
+  curBx = 0; curBy = 0; idleMix = 0; camPos.copy(P0);
+  const E = endPose(s), F = finalPose(s);
+  const C1 = P0.clone().lerp(E.pos, .5).add(v3(0, -.5, 0)), fov0 = camera.fov;
+  const dur = s.fx === 'up' ? 1600 : 1450;
+  run(dur, u => {                                        // 1 đường cong Bezier bậc 3 liên tục — không khựng giữa chừng
+    const t = ease5(u), a = 1 - t, a2 = a * a, t2 = t * t;
+    camPos.set(0, 0, 0)
+      .addScaledVector(P0, a2 * a)
+      .addScaledVector(C1, 3 * a2 * t)
+      .addScaledVector(E.pos, 3 * a * t2)
+      .addScaledVector(F.pos, t2 * t);
+    const tl = s.fx === 'up' ? Math.pow(t, 1.35) : easeOut(u);
+    camLook.copy(L0).lerp(E.look, Math.min(1, tl * 1.4)).lerp(F.look, tl);
+    camera.fov = fov0 + (F.fov - fov0) * t; camera.updateProjectionMatrix();
+    if (u > .68) fadeTo(s.fade, easeOut(Math.min(1, (u - .68) / .32)), 0);
   }, () => {
     fade.style.opacity = 1;
     if ((s.live || s.go) && !STAY) { try { if (s.live) sessionStorage.setItem('lpEnter', s.id); } catch (_) {} location.href = s.url; return; }
     toast(s.live ? 'Đã vào ' + s.name + ' (chế độ thử, không chuyển trang)' : (s.note || s.name));
-    setTimeout(() => leave(s, P2, L2), 1100);
+    setTimeout(() => leave(s, F.pos, F.look), 900);
   });
 }
-function leave(s, fromPos, fromLook) {               // lùi ra về khung nhìn phòng (hiệu ứng chiều về)
+function leave(s, fromPos, fromLook) {               // lùi ra theo đường cong Bezier mượt về khung nhìn phòng
   const P0 = fromPos.clone(), L0 = fromLook.clone(), f0 = camera.fov;
-  fadeTo(s.fade, 0, reduced ? 100 : 700);
-  run(1100, u => { const t = easeOut(u); camPos.lerpVectors(P0, CAM_POS, t); camLook.lerpVectors(L0, CAM_LOOK, t); camera.fov = f0 + (BASE_FOV - f0) * t; camera.updateProjectionMatrix(); },
-    () => { mode = 'idle'; setHL(null); document.body.classList.remove('busy'); });
+  const Cback = P0.clone().lerp(CAM_POS, .5).add(v3(0, .9, .6));
+  fadeTo(s.fade, 0, reduced ? 100 : 650);
+  run(1350, u => {
+    const t = easeOut4(u), a = 1 - t;
+    camPos.set(0, 0, 0).addScaledVector(P0, a * a).addScaledVector(Cback, 2 * a * t).addScaledVector(CAM_POS, t * t);
+    camLook.lerpVectors(L0, CAM_LOOK, t);
+    camera.fov = f0 + (BASE_FOV - f0) * t; camera.updateProjectionMatrix();
+  }, () => { mode = 'idle'; setHL(null); document.body.classList.remove('busy'); });
 }
-// vào trang từ game về: ?from=poker (hoặc cờ lpExit) thì chạy ngược khỏi đúng khu đó
+// vào trang từ game về: ?from=poker (hoặc cờ lpExit) thì ẩn màn tải ngay và lướt mượt từ đúng khu đó ra
 (function intro() {
   let from = Q.get('from'); try { from = from || sessionStorage.getItem('lpExit'); sessionStorage.removeItem('lpExit'); } catch (_) {}
   const s = STATIONS.find(k => k.id === from);
   if (s) {
-    mode = 'out'; document.body.classList.add('busy'); const E = endPose(s); camPos.copy(E.pos); camLook.copy(E.look); camera.fov = E.fov; camera.updateProjectionMatrix();
+    if (loaderEl) { loaderEl.classList.add('off'); loaderEl.style.display = 'none'; }
+    mode = 'out'; idleMix = 0; document.body.classList.add('busy'); const E = endPose(s); camPos.copy(E.pos); camLook.copy(E.look); camera.fov = E.fov; camera.updateProjectionMatrix();
     fade.style.background = s.fade; fade.style.opacity = 1; fade.style.transition = 'none';
-    requestAnimationFrame(() => setTimeout(() => leave(s, E.pos, E.look), 150));
+    requestAnimationFrame(() => setTimeout(() => leave(s, E.pos, E.look), 60));
     return;
   }
   if (!reduced) {
     const startP = CAM_POS.clone().add(v3(0, 1.3, 1.6));
-    camPos.copy(startP);
-    run(900, u => { camPos.lerpVectors(startP, CAM_POS, easeOut(u)); });
+    camPos.copy(startP); idleMix = 0;
+    run(950, u => { camPos.lerpVectors(startP, CAM_POS, easeOut4(u)); });
   }
 })();
 
@@ -413,10 +422,15 @@ function frame(now) {
   }
   chand.rotation.y = tt * .1;
   if (motes.visible) { const pa = motes.geometry.attributes.position; for (let i = 0; i < pa.count; i++) { let y = pa.getY(i) + dt * .14; if (y > 5.2) y = .6; pa.setY(i, y); } pa.needsUpdate = true; }
+  if (!anim) {
+    const tf = mode === 'panel' ? BASE_FOV - 3 : BASE_FOV;
+    if (Math.abs(camera.fov - tf) > .02) { camera.fov += (tf - camera.fov) * Math.min(1, dt * 6); camera.updateProjectionMatrix(); }
+  }
+  idleMix += (((mode === 'idle' && !reduced) ? 1 : 0) - idleMix) * Math.min(1, dt * 5);
   tiltX += (tiltTX - tiltX) * Math.min(1, dt * 4); tiltY += (tiltTY - tiltY) * Math.min(1, dt * 4);
-  const bx = (mode === 'idle' && !reduced) ? Math.sin(tt * .7) * .07 + tiltX : 0;
-  const by = (mode === 'idle' && !reduced) ? Math.cos(tt * .5) * .05 - tiltY : 0;
-  camera.position.set(camPos.x + bx, camPos.y + by, camPos.z); camera.lookAt(camLook);
+  curBx = (Math.sin(tt * .7) * .07 + tiltX) * idleMix;
+  curBy = (Math.cos(tt * .5) * .05 - tiltY) * idleMix;
+  camera.position.set(camPos.x + curBx, camPos.y + curBy, camPos.z); camera.lookAt(camLook);
   renderer.render(scene, camera);
   placeTags();
   frames++; const dtm = now - (frame.p || now); acc += dtm; worst = Math.max(worst, dtm); frame.p = now;

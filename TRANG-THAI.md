@@ -4,16 +4,14 @@
 
 ## Hiện tại (cập nhật 21/12/2026, bởi Antigravity)
 
-- Mục tiêu đang theo: Sảnh 3D (`sanh3d/`) làm sảnh mặc định của LUMA Plaza với chất lượng texture cao, chi tiết sang trọng và hiệu ứng sống động; người chơi muốn có thể tự chuyển sang Sảnh 2D.
-- Vừa xong trong phiên này (tiếp nối `c82b09b`):
-  - **Sảnh 3D mặc định**: đã xác nhận `http://localhost:18743/` tự chuyển hướng sang `sanh3d/index.html` (chỉ ở lại 2D khi người chơi tự chọn hoặc `?lobby=2d`).
-  - **Texture & chi tiết Blender (`tools/blender/build_room.py`, `sanh3d/room/*`)**: nâng lên sàn gạch đá cẩm thạch kẻ mạch vàng (`ShaderNodeTexBrick` + vân `Wave`), tường sapphire damask mịn, ốp gỗ óc chó, thảm nhung viền đôi vàng + vòng vàng tròn dưới bàn Poker, nỉ xanh lục dệt, két đồng xước, sofa nhung + 2 gối tựa vàng champagne, 2 đèn cây art-deco ở 2 góc trước. Đã nướng chất lượng cao **`192 samples`** denoised (`5.952 mặt`, `bake_shell.webp` 430 KB, `bake_props.webp` 332 KB).
-  - **Hiệu ứng sống động (`sanh3d/sanh3d.js`)**: màn **BLOCKS** có khối tetromino rơi thật; bảng **ĐIỂM DANH** nhấp nháy ngày hiện tại; cổng **SWIM** có vòng hào quang xanh aqua đập nhẹ; két **KHO VÀNG** có vòng ánh vàng xoay nhẹ.
-  - **Cache**: tăng `BAN` trong `sw.js` lên `lpz-v69`.
+- Mục tiêu đang theo: Sảnh 3D (`sanh3d/`) làm sảnh mặc định với texture cao cấp, hiệu ứng sống động và chuyển cảnh camera vào/ra mượt mà.
+- Vừa xong trong phiên này (tiếp nối `16a8d2d`):
+  - **Chuyển cảnh camera 3D mượt (`sanh3d/sanh3d.js`)**: thêm `idleMix` hòa trộn êm hơi thở/nghiêng khi bắt đầu bay (không giật 1 khung); gộp cú lao vào `enter(s)` thành **1 đường cong Bezier bậc 3 liên tục** (`ease5`, 1450–1600ms) + fade hòa tan `easeOut` ở 32% cuối; nâng cú lùi `leave()` thành **Bezier bậc 2** (`easeOut4`, 1350ms); ẩn `#loader` ngay lập tức khi quay về từ game (`?from=...` / `lpExit`); thêm zoom nhẹ FOV mượt (`BASE_FOV - 3`) khi mở/đóng bảng nhúng Plaza.
+  - **Cache**: tăng `BAN` trong `sw.js` lên `lpz-v70`.
 - Kiểm tra đã chạy:
   - `node --check sanh3d/sanh3d.js`: đạt.
   - `npm test` (qua `gon.py`): ĐẠT 100% — Plaza 8, Reef 14, Blocks 16, Swim 20, Poker 151, server 55+32+32, 0 lỗi.
-  - Trình duyệt `390×844`: tự chuyển hướng về `sanh3d/index.html` OK; `30 fps` (chế độ đứng yên), `40 lệnh vẽ`, `14.8k tam giác`, 0 lỗi console, 0 lỗi 404.
+  - Trình duyệt `390×844`: bấm **POKER** lao vào → thông báo thử → lùi mượt về sảnh chờ (`60 fps / 16.7 ms`); mở `?from=poker` ẩn `#loader` ngay và lướt lùi mượt (`48 fps`), 0 lỗi console.
 - Chưa làm / Chờ Sếp:
   - Ảnh hero thật cho **LUMA SWIM** và **LUMA BLOCKS**; thử máy thật; duyệt push/deploy.
 - Đừng vấp: điện thoại dọc là chính; không push/deploy khi chưa hỏi Sếp; không sửa `poker/game/skin.js`; ví chung `lpSharedWallet`.
@@ -24,6 +22,10 @@
 - 21/12: Sảnh 3D là mặc định, có nút chuyển 2D↔3D hai chiều; Sếp đã duyệt bố cục & tông màu Sapphire-vàng.
 
 <!-- LICH-SU -->
+
+### Trước đó (21/12/2026, Antigravity — `16a8d2d`)
+
+- Xác nhận mặc định Sảnh 3D; nướng `192 samples` (gạch đá cẩm thạch kẻ mạch vàng, damask, thảm viền đôi vàng, đèn cây art-deco, gối tựa vàng); thêm hoạt ảnh Blocks/Swim/Kho Vàng/Điểm danh; `lpz-v69`.
 
 ### Trước đó (21/12/2026, Antigravity — `c82b09b`)
 
