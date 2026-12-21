@@ -304,3 +304,22 @@ html body .lkCh{position:relative;display:grid;justify-items:center;gap:2px;min-
 @keyframes lkShake{0%,100%{transform:rotate(0)}15%{transform:rotate(-9deg) scale(1.08)}35%{transform:rotate(9deg) scale(1.08)}55%{transform:rotate(-7deg) scale(1.1)}75%{transform:rotate(6deg) scale(1.1)}}
 @keyframes lkPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
 @media (prefers-reduced-motion:reduce){.lkPtr.tick,.lkCh.shake .lkSvg,.lkCh.picked .lkGlow{animation:none}}
+
+/* rương: hiệu ứng mở */
+.lkCh{overflow:visible}
+.lkCh .lkRays{position:absolute;left:50%;top:-14px;width:150px;height:150px;margin-left:-75px;border-radius:50%;pointer-events:none;opacity:0;background:repeating-conic-gradient(rgba(255,226,140,.0) 0 10deg,rgba(255,226,140,.5) 10deg 14deg,rgba(255,226,140,0) 14deg 24deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 68%);mask:radial-gradient(circle,#000 0,transparent 68%)}
+.lkCh.picked .lkRays{opacity:1;animation:lkSpinR 9s linear infinite}
+@keyframes lkSpinR{to{transform:rotate(360deg)}}
+.lkCh.mine .lkSvg{transform:translateY(-4px) scale(1.12)}
+.lkCh.away{opacity:.4;transform:scale(.94);transition:opacity .4s,transform .4s}
+.lkCh.picked .lkSvg{transform:translateY(-4px) scale(1.14);filter:drop-shadow(0 0 14px rgba(255,214,102,.9)) drop-shadow(0 6px 8px rgba(0,0,0,.55))}
+.lkCh.open.picked b{color:#ffe9a3;text-shadow:var(--aaa-sh),0 0 12px rgba(242,187,72,.8)}
+.lkBadge{font-style:normal;margin-top:3px;padding:3px 10px;border-radius:99px;background:linear-gradient(180deg,#ffe18a,#e0a52a);color:#3a1d00;font:800 10.5px/1 var(--display,var(--font,system-ui,sans-serif));letter-spacing:.12em;box-shadow:0 0 14px rgba(242,187,72,.7);animation:lkBadgeIn .5s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes lkBadgeIn{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.lkPop{position:absolute;left:50%;top:6px;z-index:4;display:flex;align-items:center;gap:5px;white-space:nowrap;font:800 19px/1 var(--display,var(--font,system-ui,sans-serif));color:#fff3b8;text-shadow:0 2px 3px #000,0 0 16px rgba(242,187,72,1);pointer-events:none;animation:lkPop 1.6s cubic-bezier(.2,.9,.3,1) both}
+.lkPop i{width:22px;height:22px;display:inline-block}
+@keyframes lkPop{0%{transform:translate(-50%,24px) scale(.3);opacity:0}25%{transform:translate(-50%,-36px) scale(1.3);opacity:1}70%{transform:translate(-50%,-44px) scale(1.1);opacity:1}100%{transform:translate(-50%,-58px) scale(1);opacity:0}}
+.lkSp{position:absolute;left:50%;top:26px;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff3b8;box-shadow:0 0 10px #ffd35e,0 0 3px #fff;pointer-events:none;z-index:3}
+html body .lkCh:disabled{opacity:1!important;filter:none!important}
+html body .lkCh.away{opacity:.4!important}
+.lkP{padding-bottom:calc(30px + env(safe-area-inset-bottom))!important}

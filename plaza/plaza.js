@@ -780,7 +780,7 @@
     $('lkChSub').textContent = chestToday ? 'Hôm nay bạn đã mở rương · mai có rương mới' : 'Chọn 1 trong 3 rương mỗi ngày';
     $('lkChests').innerHTML = EV_CHEST_NAMES.map((nm, i) => {
       const open = chestToday && res, pk = open && res.pick === i, pz = open ? res.items[i] : null;
-      return `<button type="button" class="lkCh${open ? ' open' : ''}${pk ? ' picked' : ''}" data-chest="${i}"${open ? ' disabled' : ''} aria-label="Rương ${nm}">${CHEST_SVG(CHEST_COL[i])}<span class="lkGlow"></span><b>${nm}</b><small>${pz ? esc(pz.label) : 'Chạm để mở'}</small></button>`;
+      return `<button type="button" class="lkCh${open ? ' open' : ''}${pk ? ' picked' : ''}" data-chest="${i}"${open ? ' disabled' : ''} aria-label="Rương ${nm}">${CHEST_SVG(CHEST_COL[i])}<span class="lkRays"></span><span class="lkGlow"></span><b>${nm}</b><small>${pz ? esc(pz.label) : 'Chạm để mở'}</small>${pk ? '<em class="lkBadge">VỪA MỞ</em>' : ''}</button>`;
     }).join('');
     $('lkChests').querySelectorAll('[data-chest]').forEach(b => { b.onclick = () => lkChest(+b.dataset.chest, b); });
     if (!lkDrawn) lkDraw();
@@ -791,14 +791,21 @@
     ls.set('lpEvChestDay', today()); ls.set('lpEvChestRes', JSON.stringify({ pick, items }));
     if (window.LumaSound) LumaSound.pick();
     $('lkChests').querySelectorAll('.lkCh').forEach(x => { x.disabled = true; });
-    btn.classList.add('shake');
+    btn.classList.add('shake'); btn.classList.add('mine');
+    $('lkChests').querySelectorAll('.lkCh').forEach(x => { if (x !== btn) x.classList.add('away'); });
     setTimeout(() => {
-      $('lkChests').querySelectorAll('.lkCh').forEach((x, i) => { x.classList.add('open'); x.classList.toggle('picked', i === pick); x.querySelector('small').textContent = items[i].label; });
+      btn.classList.remove('shake'); btn.classList.add('open', 'picked');
+      btn.insertAdjacentHTML('beforeend', '<em class="lkBadge">VỪA MỞ</em>');
+      btn.querySelector('small').textContent = prize.label;
+      // phần thưởng bật lên khỏi rương + tia lấp lánh
+      const pop = document.createElement('span'); pop.className = 'lkPop'; pop.innerHTML = `<i class="${prize.gold ? 'gI' : 'chipSm'}"></i>${esc(prize.label)}`; btn.appendChild(pop);
+      for (let k = 0; k < 14; k++) { const sp = document.createElement('span'); sp.className = 'lkSp'; btn.appendChild(sp); const a = -Math.PI / 2 + (Math.random() - .5) * 2.4, r = 40 + Math.random() * 50; sp.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r}px) scale(0)`, opacity: 0 }], { duration: 700 + Math.random() * 500, easing: 'cubic-bezier(.2,.8,.3,1)', delay: Math.random() * 120 }).onfinish = () => sp.remove(); }
       evGrant(prize, 'ev-chest');
       if (window.LumaSound) LumaSound.claim();
       toast('Mở rương ' + EV_CHEST_NAMES[pick] + ': nhận ' + prize.label + '!');
-      $('lkChSub').textContent = 'Hôm nay bạn đã mở rương · mai có rương mới';
-    }, 650);
+      $('lkChSub').textContent = 'Bạn vừa mở rương ' + EV_CHEST_NAMES[pick] + ' · mai có rương mới';
+      setTimeout(() => { $('lkChests').querySelectorAll('.lkCh').forEach((x, i) => { if (x !== btn) { x.classList.remove('away'); x.classList.add('open'); x.querySelector('small').textContent = items[i].label; } }); setTimeout(() => { pop.remove(); }, 400); }, 1300);
+    }, 700);
   }
   function lkSpinGo() {
     if (evSpinning || ls.get('lpEvSpinDay') === today()) return;
