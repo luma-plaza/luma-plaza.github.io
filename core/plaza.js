@@ -81,7 +81,8 @@
       chips: 20000,
       cap: null,
       checkin: { day: '', streak: 0 },
-      syncedAt: 0
+      syncedAt: 0,
+      walletAt: 0
     };
   }
 

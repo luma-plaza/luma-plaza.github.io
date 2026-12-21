@@ -6,13 +6,12 @@
 
 - **Mục tiêu**: trung tâm siêu game **LUMA Plaza** màn dọc 450×900 (web PWA + Android/iOS), giữ tập trung các tính năng chung (tài khoản Google, điểm danh 7 ngày, Kho Vàng `VAULT`, sự kiện chung) và một **SẢNH GAME** thống nhất nơi mọi game con đều thưởng Vàng khi chơi.
 - **Vừa xong, đã commit**:
-  - **Đồng bộ hệ nút sơn mài viền vàng dát 16+ (`plaza/plaza.css`, `sw.js` `lpz-v8`)**: nâng cấp toàn bộ nhãn/nút phụ (`Chơi game nào cũng có Vàng`, `Kiếm Vàng`, `30K chip`, `SẮP MỞ`, nút phụ hộp thoại) sang cùng ngôn ngữ sơn mài kính + viền vàng đa sắc với LUMA POKER.
-  - `224a6c5`, `5a45b05`: Nền Quảng trường pha lê Sapphire riêng (`bg-plaza.webp`), tông thanh trên/dưới Sapphire, sửa bóng đáy nút góc trên, và 1 Hồ sơ người chơi chung toàn hệ thống (`lpName`/`lpAvatar`).
-  - `922a41d`: Đưa Bạn bè (`/p`), Cài đặt chung (`lpPrefs`), Góp ý (`/feedback`) và Ghi công ra LUMA Plaza; ghi rõ nhãn `Sảnh Plaza` / `Sự kiện Plaza`.
-  - Trước đó (`72586df`): dựng sảnh 450×900 đồng bộ đồ họa 16+ LUMA POKER (`bg-lobby.webp`, `Baloo 2`, ví 2 viên nang + `gold.webp` 3D, `nu-banner.webp`, `nu-lounge.webp`, `nu-host.webp`, 3 tranh khu `zone-*.webp`, thanh 5 nút đáy).
+  - **Đồng bộ ví Chip & Vàng 2 chiều với LUMA POKER (`core/plaza.js`, `plaza/plaza.js`, `sw.js` `lpz-v10`)**: dùng chung 1 khóa ví `lpSharedWallet` (tự gộp số dư cũ với `lpWallet`, cập nhật mốc `lpSrvW` khi đồng bộ VAULT, lắng nghe `storage`/`pageshow`/`visibilitychange`) nên số Chip và Vàng giữa Plaza (thanh trên, thẻ Poker, Kho Vàng, Hồ sơ) và Poker luôn là 1 số duy nhất.
+  - `9efb994`, `01b9d55`: Đồng bộ hệ nút sơn mài viền vàng dát 16+ trên toàn Plaza.
+  - `224a6c5`, `5a45b05`, `922a41d`: Nền Quảng trường pha lê Sapphire riêng (`bg-plaza.webp`), 1 Hồ sơ chung (`lpName`/`lpAvatar`), tập trung Bạn bè (`/p`), Cài đặt chung (`lpPrefs`), Góp ý (`/feedback`), Ghi công tại Plaza.
 - **Đã kiểm thật**:
   - `node selftest.js`: **7/7 đạt, 0 lỗi**.
-  - Trình duyệt thật 450×900 (`http://localhost:8749/LUMA-PLAZA/?v=3`): **0 lỗi JS, 0 lỗi 404**; kiểm trọn luồng `LUMA Plaza` (1 mục `SẢNH GAME`, nút `VÀO CHƠI`) → `LUMA POKER` (không còn banner/popup điểm danh trùng, Nhiệm vụ thưởng cả Chip + Vàng, Cài đặt dẫn về Plaza) → bấm Vàng → **Ra sảnh LUMA Plaza** quay lại mượt.
+  - Trình duyệt thật 450×900 (`LUMA-POKER` ↔ `LUMA-PLAZA`): **0 lỗi JS, 0 lỗi 404**; kiểm đồng bộ 2 chiều Chip & Vàng (`29K/5` → đổi 5 vàng ra +10K chip ở Plaza thành `39K/0` → vào Poker `39K/0` → thắng Mini Poker thành `40.4K/0` → về Plaza `40.4K/0` khớp mọi vị trí).
 - **Chưa làm / chưa kiểm**:
   - Chưa thử đăng nhập Google thật ở origin `localhost:8741` (cổng 8741 đang bị server cũ giữ).
   - Chưa có game con tiếp theo (**Nông trại** / **Đấu trường** / **Phiêu lưu**) và bộ icon PWA riêng cho Plaza.

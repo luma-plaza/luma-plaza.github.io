@@ -3,7 +3,7 @@
   'use strict';
   const C = window.PLAZA_CORE;
   const $ = id => document.getElementById(id);
-  const K_STATE = 'lpPlazaState', K_ACCT = 'lpPlazaAcct', K_PREFS = 'lpPrefs', K_ME = 'lpMe';
+  const K_STATE = 'lpPlazaState', K_ACCT = 'lpPlazaAcct', K_PREFS = 'lpPrefs', K_ME = 'lpMe', K_SW = 'lpSharedWallet';
 
   // Thu phóng khung 450×900 vừa màn hình (y hệt LUMA POKER)
   function fit() {
@@ -69,7 +69,60 @@
   let acct = loadAcct();
   let gisReady = false, syncing = false, toastT = 0;
 
-  const saveSt = () => ls.set(K_STATE, JSON.stringify(st));
+  // ---------- ví chung toàn Plaza (lpSharedWallet) — luôn trùng tuyệt đối với LUMA POKER ----------
+  const readSW = () => {
+    const o = lsJ(K_SW);
+    return o && typeof o.chips === 'number' && typeof o.gold === 'number' ? o : null;
+  };
+  function readPokerLegacy() {
+    try {
+      const packed = lsJ('lpWallet');
+      const d = packed && typeof packed.d === 'string' ? JSON.parse(packed.d) : null;
+      if (!d || typeof d.chips !== 'number') return null;
+      let seat = 0;
+      const s = lsJ('lpSeat');
+      if (s && s.chips > 0) seat = Math.floor(s.chips);
+      return { chips: Math.max(0, Math.floor(d.chips) + seat), gold: Math.max(0, Math.floor(d.gold || 0)) };
+    } catch (e) { return null; }
+  }
+  function writeSW(src) {
+    const now = Date.now();
+    st.walletAt = now;
+    ls.set(K_SW, JSON.stringify({
+      chips: Math.max(0, Math.floor(st.chips || 0)),
+      gold: Math.max(0, Math.floor(st.gold || 0)),
+      updatedAt: now,
+      source: src || 'plaza'
+    }));
+  }
+  function syncSharedWallet() {
+    const sw = readSW();
+    if (sw) {
+      if ((sw.updatedAt || 0) >= (st.walletAt || 0) && (st.chips !== Math.floor(sw.chips) || st.gold !== Math.floor(sw.gold) || (sw.updatedAt || 0) > (st.walletAt || 0))) {
+        st.chips = Math.max(0, Math.floor(sw.chips));
+        st.gold = Math.max(0, Math.floor(sw.gold));
+        st.walletAt = sw.updatedAt || Date.now();
+        ls.set(K_STATE, JSON.stringify(st));
+        return true;
+      }
+      return false;
+    }
+    const pk = readPokerLegacy();
+    if (pk && !(st.syncedAt > 0)) {
+      if (pk.chips !== 20000 || st.chips === 20000) st.chips = pk.chips;
+      st.gold = Math.max(st.gold || 0, pk.gold);
+    }
+    writeSW('plaza');
+    ls.set(K_STATE, JSON.stringify(st));
+    return true;
+  }
+  syncSharedWallet();
+
+  const saveSt = () => { writeSW('plaza'); ls.set(K_STATE, JSON.stringify(st)); };
+  function applyServerVault(data) {
+    C.applyVault(st, data);
+    ls.set('lpSrvW', JSON.stringify({ chips: st.chips, gold: st.gold }));
+  }
   const saveAcct = () => {
     if (acct) { const raw = JSON.stringify(acct); ls.set(K_ACCT, raw); ls.set('lpAcct', raw); }
     else { ls.del(K_ACCT); ls.del('lpAcct'); }
@@ -113,9 +166,9 @@
       if (!r.ok) { if (loud) toast('Không tải được ví từ máy chủ.'); return false; }
       if (!r.data.seeded) {
         const s = await api('POST', '/wallet', { op: 'sync', seedChips: st.chips, seedGold: st.gold });
-        if (s.ok) C.applyVault(st, s.data);
+        if (s.ok) applyServerVault(s.data);
       } else {
-        C.applyVault(st, r.data);
+        applyServerVault(r.data);
       }
       saveSt(); paint();
       if (loud) toast('Đã đồng bộ ví với máy chủ.');
@@ -180,8 +233,7 @@
       const d = packed && typeof packed.d === 'string' ? JSON.parse(packed.d) : null;
       const hands = (d && d.stats && d.stats.hand) || 0;
       const lv = Math.max(1, Math.floor(Math.sqrt(hands / 3)) + 1);
-      const chips = d && typeof d.chips === 'number' ? d.chips : st.chips;
-      return { hands, lv, chips };
+      return { hands, lv, chips: st.chips };
     } catch (e) { return { hands: 0, lv: 1, chips: st.chips }; }
   }
   function plazaProgress() {
@@ -386,7 +438,7 @@
     if (loggedIn()) {
       try {
         const r = await api('POST', '/wallet', { op: 'sync', dChips: 0, dGold: g.gold });
-        if (r.ok) { C.applyVault(st, r.data); saveSt(); paint(); }
+        if (r.ok) { applyServerVault(r.data); saveSt(); paint(); }
       } catch (e) {}
     }
     toast(`Điểm danh ngày ${g.day}: +${g.gold} vàng!`);
@@ -398,7 +450,7 @@
       btn.disabled = true;
       try {
         const r = await api('POST', '/wallet', { op: 'exchange', id });
-        if (r.data && typeof r.data.chips === 'number') C.applyVault(st, r.data);
+        if (r.data && typeof r.data.chips === 'number') applyServerVault(r.data);
         saveSt(); paint();
         if (!r.ok) { toast(r.data && r.data.err || 'Không đổi được.'); return; }
         toast(`Đã đổi ${pack.gold} vàng → +${C.fmt(pack.chips)} chip`);
@@ -557,6 +609,9 @@
   });
 
   if ('serviceWorker' in navigator && !isLocal) navigator.serviceWorker.register('sw.js').catch(() => {});
+  addEventListener('storage', e => { if (e.key === K_SW && syncSharedWallet()) paint(); });
+  addEventListener('pageshow', () => { if (syncSharedWallet()) paint(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && syncSharedWallet()) paint(); });
   paint();
   dragScroll($('zones'), 'x');
   dragScroll($('pgHome'), 'y');
