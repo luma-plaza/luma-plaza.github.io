@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   // vùng cuộn được: dải thẻ ngang + các trang/bảng cuộn dọc
-  const SEL = '#rooms,#roomsS,.lpage,#pfBody,#ciList,#qList,#handsL,#chatL,#shopList,#rankBox,.scroll';
+  const SEL = '#rooms,#roomsS,#roomsG,.lpage,#pfBody,#ciList,#qList,#handsL,#chatL,#shopList,#rankBox,.scroll';
   let cur = null;
 
   function axisOf(el) {
@@ -51,7 +51,7 @@
   addEventListener('pointercancel', () => { if (cur) { cur.el.classList.remove('dragging'); cur.el.style.scrollSnapType = cur.snap || ''; cur = null; } });
   // lăn chuột dọc trên dải ngang thì cuộn ngang
   document.addEventListener('wheel', e => {
-    const el = e.target.closest('#rooms,#roomsS'); if (!el || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    const el = e.target.closest('#rooms,#roomsS,#roomsG'); if (!el || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
     e.preventDefault(); el.scrollBy({ left: e.deltaY, behavior: 'smooth' });
   }, { passive: false });
   // bỏ dấu vết trang web
