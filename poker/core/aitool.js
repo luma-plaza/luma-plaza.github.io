@@ -10,9 +10,9 @@
   'use strict';
   var FREE_PER_DAY = 10, DAY = 86400000;
   var PLANS = [
-    { id: 'd1', days: 1, label: '1 ngày', gold: 20 },    // giá tạm, chờ phiên chính chốt
-    { id: 'd3', days: 3, label: '3 ngày', gold: 50 },
-    { id: 'w1', days: 7, label: '1 tuần', gold: 100 }
+    { id: 'd1', days: 1, label: '1 ngày', gold: 40 },
+    { id: 'd3', days: 3, label: '3 ngày', gold: 100 },
+    { id: 'w1', days: 7, label: '1 tuần', gold: 220 }
   ];
   function dayKey(now) { var d = new Date(now); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function norm(st, now) {

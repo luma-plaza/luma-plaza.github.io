@@ -311,9 +311,9 @@ const bakedBy = {};
     t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   });
   updateLoader('Đang tải mô hình phòng 3D…');
-  new GLTFLoader().load('./room/room.glb?v=88', gltf => {
+  new GLTFLoader().load('./room/room.glb?v=91', gltf => {
     ldState.glb = 1; updateLoader('Đang tải texture ánh sáng…');
-    Promise.all([loadTex('./room/bake_shell.webp?v=88', 'tS'), loadTex('./room/bake_props.webp?v=88', 'tP')]).then(([tS, tP]) => {
+    Promise.all([loadTex('./room/bake_shell.webp?v=91', 'tS'), loadTex('./room/bake_props.webp?v=91', 'tP')]).then(([tS, tP]) => {
       gltf.scene.traverse(o => {
         if (!o.isMesh) return;
         const nm = o.name.replace(/\.?\d+$/, '');       // Blender thêm đuôi .001
@@ -555,7 +555,7 @@ document.querySelectorAll('#dock [data-p]').forEach(b => { b.onclick = () => ope
 addEventListener('keydown', e => { if (e.key === 'Escape' && mode === 'panel') panel.contentWindow.postMessage({lp: 1, close: 1}, location.origin); });
 
 /* nhãn nổi trên từng khu: chạm nhãn = chạm khu */
-const TAGS = {poker: ['ĐÁNH BÀI', 2.0], reef: ['NUÔI CÁ', 3.6], blocks: ['XẾP HÌNH', 3.3], runner: ['BƠI', 3.4], vault: ['KHO VÀNG', 2.6], daily: ['ĐIỂM DANH', 3.6], friends: ['BẠN BÈ', 1.9], events: ['SỰ KIỆN', 2.8], settings: ['CÀI ĐẶT', 2.35]};
+const TAGS = {poker: ['ĐÁNH BÀI', 1.7], reef: ['NUÔI CÁ', 3.25], blocks: ['XẾP HÌNH', 3.15], runner: ['BƠI', 3.0], vault: ['KHO VÀNG', 2.1], daily: ['ĐIỂM DANH', 3.5], friends: ['BẠN BÈ', 1.55], events: ['SỰ KIỆN', 2.45], settings: ['CÀI ĐẶT', 2.1]};
 const GLYPH = {
   poker: 'M12 3c3 4 7 6 7 10a4 4 0 0 1-7 2.5A4 4 0 0 1 5 13c0-4 4-6 7-10zM12 15v5M9 20h6',
   reef: 'M3 12c3-5 9-6 13-2l5-3v10l-5-3c-4 4-10 3-13-2zM8 11h.01',

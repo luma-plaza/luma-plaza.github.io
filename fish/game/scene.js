@@ -243,13 +243,13 @@ function createReefScene({st,options, save, toast, renderAll, updateFood, readWa
       '<small>Mua một lần, dùng ở mọi bể. Kéo đồ để sắp xếp.</small>';
     const fr = A.FRAMES.map(item => {
       const owned = st.frames.includes(item.id), on = st.frame === item.id;
-      const label = on ? 'Gỡ khung' : owned ? 'Dùng khung' : 'Mua '+item.cost+'V';
+      const label = on ? 'Gỡ khung' : owned ? 'Dùng khung' : 'Mua '+item.cost+'<i class="gI"></i>';
       return '<div class="decorCard frameCard"><img src="img/frame.webp" alt=""><div><b>'+item.name+'</b><small>'+item.effect+'. Mua một lần, tùy chọn bật tắt.</small>'+
         '<button class="miniBtn '+(on ? 'ghost' : '')+'" data-frame="'+item.id+'" '+(!owned && readWallet().gold < item.cost ? 'disabled':'')+'>'+label+'</button></div></div>';
     }).join('');
     body.innerHTML = fr + A.DECOR.map(item => {
       const owned = st.decor.includes(item.id), placed = layout()[item.id];
-      const label = placed ? (selected === item.id ? 'Đang chọn' : 'Chỉnh') : owned ? 'Đặt vào bể' : 'Mua '+item.cost+'V';
+      const label = placed ? (selected === item.id ? 'Đang chọn' : 'Chỉnh') : owned ? 'Đặt vào bể' : 'Mua '+item.cost+'<i class="gI"></i>';
       return '<div class="decorCard">'+art(item.id)+'<b>'+item.name+'</b><small>'+item.effect+'</small><button class="miniBtn" data-item="'+item.id+'" '+(!owned && readWallet().gold < item.cost ? 'disabled':'')+'>'+label+'</button></div>';
     }).join('');
   }

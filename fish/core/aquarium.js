@@ -58,14 +58,14 @@
   ];
 
   var SPECIES = [
-    { id: 'guppy',    name: 'Cá Bảy Màu',    lv: 1,  tank: 'freshwater', food: 'algae', prey: true,  predator: false, cost: 1,   growSec: 300,   sell: 2,   bookBonus: 8,   color: '#ff8a5b', accent: '#ffd166' },
-    { id: 'goldfish', name: 'Cá Vàng',       lv: 1,  tank: 'freshwater', food: 'algae', prey: false, predator: false, cost: 3,   growSec: 1200,  sell: 5,   bookBonus: 12,  color: '#ff9f1c', accent: '#ffe082' },
-    { id: 'neon',     name: 'Cá Neon',       lv: 2,  tank: 'tropical',   food: 'worm',  prey: true,  predator: false, cost: 4,   growSec: 1800,  sell: 7,   bookBonus: 18,  color: '#38bdf8', accent: '#f43f5e' },
-    { id: 'betta',    name: 'Cá Betta',      lv: 3,  tank: 'tropical',   food: 'worm',  prey: false, predator: true,  cost: 8,   growSec: 3600,  sell: 14,  bookBonus: 28,  color: '#a855f7', accent: '#f472b6' },
-    { id: 'angel',    name: 'Cá Thiên Thần', lv: 5,  tank: 'tropical',   food: 'worm',  prey: false, predator: true,  cost: 15,  growSec: 7200,  sell: 25,  bookBonus: 45,  color: '#e2e8f0', accent: '#60a5fa' },
-    { id: 'koi',      name: 'Cá Koi',        lv: 7,  tank: 'freshwater', food: 'worm',  prey: false, predator: false, cost: 30,  growSec: 14400, sell: 48,  bookBonus: 70,  color: '#ef4444', accent: '#fef3c7' },
-    { id: 'discus',   name: 'Cá Đĩa',        lv: 9,  tank: 'tropical',   food: 'algae', prey: false, predator: false, cost: 55,  growSec: 28800, sell: 88,  bookBonus: 110, color: '#14b8a6', accent: '#fde047' },
-    { id: 'arowana',  name: 'Cá Rồng',       lv: 12, tank: 'royal',      food: 'meat',  prey: false, predator: true,  cost: 120, growSec: 43200, sell: 195, bookBonus: 200, color: '#f59e0b', accent: '#fef08a' }
+    { id: 'guppy',    name: 'Cá Bảy Màu',    lv: 1,  tank: 'freshwater', food: 'algae', prey: true,  predator: false, cost: 1,   growSec: 300,   sell: 2,   bookBonus: 4,   color: '#ff8a5b', accent: '#ffd166' },
+    { id: 'goldfish', name: 'Cá Vàng',       lv: 1,  tank: 'freshwater', food: 'algae', prey: false, predator: false, cost: 3,   growSec: 1200,  sell: 4,   bookBonus: 6,  color: '#ff9f1c', accent: '#ffe082' },
+    { id: 'neon',     name: 'Cá Neon',       lv: 2,  tank: 'tropical',   food: 'worm',  prey: true,  predator: false, cost: 4,   growSec: 1800,  sell: 5,   bookBonus: 9,  color: '#38bdf8', accent: '#f43f5e' },
+    { id: 'betta',    name: 'Cá Betta',      lv: 3,  tank: 'tropical',   food: 'worm',  prey: false, predator: true,  cost: 8,   growSec: 3600,  sell: 10,  bookBonus: 14,  color: '#a855f7', accent: '#f472b6' },
+    { id: 'angel',    name: 'Cá Thiên Thần', lv: 5,  tank: 'tropical',   food: 'worm',  prey: false, predator: true,  cost: 15,  growSec: 7200,  sell: 19,  bookBonus: 22,  color: '#e2e8f0', accent: '#60a5fa' },
+    { id: 'koi',      name: 'Cá Koi',        lv: 7,  tank: 'freshwater', food: 'worm',  prey: false, predator: false, cost: 30,  growSec: 14400, sell: 38,  bookBonus: 35,  color: '#ef4444', accent: '#fef3c7' },
+    { id: 'discus',   name: 'Cá Đĩa',        lv: 9,  tank: 'tropical',   food: 'algae', prey: false, predator: false, cost: 55,  growSec: 28800, sell: 70,  bookBonus: 55, color: '#14b8a6', accent: '#fde047' },
+    { id: 'arowana',  name: 'Cá Rồng',       lv: 12, tank: 'royal',      food: 'meat',  prey: false, predator: true,  cost: 120, growSec: 43200, sell: 150, bookBonus: 100, color: '#f59e0b', accent: '#fef08a' }
   ];
 
   var VARIANTS = {
@@ -74,7 +74,16 @@
     rainbow: { id: 'rainbow', name: 'Cầu vồng',  mult: 8 }
   };
 
-  var ORDER_ALL_BONUS = 5;
+  var ORDER_ALL_BONUS = 3;
+  // Trần thu nhập Reef mỗi ngày (bán cá + giao đơn): vượt trần chỉ nhận 20%, để Vàng giữ giá.
+  var REEF_DAILY_CAP = 40, REEF_OVER_RATE = 0.2;
+  function reefPay(st, amount, day) {
+    if (st.reefDay !== day) { st.reefDay = day; st.reefGold = 0; }
+    var room = Math.max(0, REEF_DAILY_CAP - (st.reefGold || 0));
+    var full = Math.min(amount, room), over = Math.floor((amount - full) * REEF_OVER_RATE);
+    st.reefGold = (st.reefGold || 0) + full;
+    return { paid: full + over, capped: amount > full };
+  }
 
   function byId(id) {
     for (var i = 0; i < SPECIES.length; i++) if (SPECIES[i].id === id) return SPECIES[i];
@@ -248,8 +257,8 @@
       var wantGold = i === 2 && need === 1 && rnd() < 0.25;
       var variant = wantGold ? 'gold' : 'normal';
       var baseSell = sp.sell * VARIANTS[variant].mult * need;
-      var extra = 2 + Math.floor(rnd() * 5); // 2..6 Vàng (giữ Vàng quý)
-      var reward = Math.round(baseSell * 1.25) + extra;
+      var extra = 1 + Math.floor(rnd() * 3); // 1..3 Vàng (giữ Vàng quý)
+      var reward = Math.round(baseSell * 1.15) + extra;
       orders.push({
         id: day + '-' + (i + 1),
         speciesId: sp.id,
@@ -595,6 +604,7 @@
     DECOR, buyDecor, placeDecor, FRAMES, buyFrame, setFrame,
     freshState: freshState,
     normalizeState: normalizeState,
+    reefPay: reefPay, REEF_DAILY_CAP: REEF_DAILY_CAP,
     fishInTank: fishInTank,
     ensureOrders: ensureOrders,
     fishStage: fishStage,

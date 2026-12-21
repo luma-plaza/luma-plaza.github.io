@@ -9,7 +9,7 @@
   html,body{margin:0;height:100%;background:#050205;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;
     font-family:"Be Vietnam Pro",system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
   #wrap{position:relative;margin:0 auto;width:min(100vw,450px);height:100dvh;max-height:1060px;overflow:hidden;background:#12060c;touch-action:none}
-  canvas{display:block;width:100%;height:100%;filter:saturate(1.22) contrast(1.14) brightness(1.0) hue-rotate(-5deg)}
+  canvas{display:block;width:100%;height:100%;filter:saturate(1.04) contrast(1.06)}
   .hint[hidden]{display:none}
   /* Phối màu điện ảnh: viền tối, ánh vàng ấm từ trên, chân phòng sẫm lại (không phải hộp, chỉ là ánh sáng) */
   #grade{position:absolute;inset:0;pointer-events:none;z-index:2;mix-blend-mode:normal;
@@ -87,6 +87,7 @@
   /* nhãn khu kiểu AAA: huy hiệu hình thoi + biểu tượng nét vàng + tên có quầng bóng, không đóng hộp */
   .tag{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;gap:3px;white-space:nowrap;color:#fff4d2;
     pointer-events:auto;cursor:pointer;transition:opacity .2s,filter .2s;-webkit-tap-highlight-color:transparent}
+  .tag::before{content:'';position:absolute;inset:-8px -14px -8px;z-index:-1}  /* vùng chạm rộng hơn chữ, vẫn thuộc đúng khu của nhãn */
   .tag .gem{position:relative;width:32px;height:32px;display:grid;place-items:center;color:#ffe9a3;transition:transform .2s,color .2s}
   .tag .gem::before{content:'';position:absolute;inset:3px;transform:rotate(45deg);border-radius:6px;
     background:linear-gradient(160deg,rgba(14,34,74,.82),rgba(6,16,40,.9));border:1.5px solid #f2bb48;
@@ -101,7 +102,7 @@
   /* khung bảng nhúng: sảnh 2D chỉ hiện các bảng, phủ lên phòng */
   #panel{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:30;background:transparent;visibility:hidden;pointer-events:none}
   #panel.on{visibility:visible;pointer-events:auto}
-  #wrap.panelOn canvas{filter:saturate(1.22) contrast(1.14) brightness(.55) hue-rotate(-5deg);transition:filter .3s}
+  #wrap.panelOn canvas{filter:saturate(1.04) contrast(1.06) brightness(.55);transition:filter .3s}
   #loader{position:absolute;inset:0;z-index:40;display:grid;place-items:center;padding:28px;box-sizing:border-box;
     background:radial-gradient(90% 55% at 50% 34%,rgba(28,82,150,.55),transparent 65%),linear-gradient(180deg,#081c3e,#040e22 65%,#020814);
     transition:opacity .48s ease,transform .48s ease}
@@ -129,7 +130,7 @@
   #wbStore small{display:block;font-size:9px;font-weight:600;opacity:.75}
   #wbMark{background:none;color:#fde1a8!important}
 </style>
-<link rel="stylesheet" href="../kit/aaa.css?v=116">
+<link rel="stylesheet" href="../kit/aaa.css?v=117">
 </head>
 <body>
 <header id="webBar">
@@ -180,6 +181,6 @@
 <script src="../core/plaza.js"></script>
 <script src="../plaza/webbar.js"></script>
 <script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>
-<script type="module" src="sanh3d.js?v=98"></script>
+<script type="module" src="sanh3d.js?v=99"></script>
 </body>
 </html>

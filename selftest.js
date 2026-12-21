@@ -62,19 +62,19 @@ test('điểm danh theo lịch tháng, điểm danh bù, mốc tháng và sang t
   eq(st.checkin.makeupUsed, 0);
 });
 
-test('Poker và Plaza cùng gói đổi Vàng, 1 Vàng = 5.000 Chip', () => {
+test('Poker và Plaza cùng gói đổi Vàng, 1 Vàng = 3.000 Chip', () => {
   const poker = require('./poker/core/economy.js');
   eq(JSON.stringify(poker.EXCHANGE), JSON.stringify(C.EXCHANGE));
   const pack = C.EXCHANGE.find(p => p.id === 'x1');
-  eq(pack.gold, 1); eq(pack.chips, 5000);
+  eq(pack.gold, 1); eq(pack.chips, 3000);
 });
 
 test('đổi Vàng → Chip một chiều đúng tỉ giá và chặn khi thiếu Vàng', () => {
   const st = C.freshState(); st.gold = 10;
   const ok = C.exchangeLocal(st, 'x5');
-  eq(ok.ok, true); eq(st.gold, 5); eq(st.chips, 48000);
+  eq(ok.ok, true); eq(st.gold, 5); eq(st.chips, 36000);
   const bad = C.exchangeLocal(st, 'x20');
-  eq(bad.ok, false); eq(st.gold, 5); eq(st.chips, 48000);
+  eq(bad.ok, false); eq(st.gold, 5); eq(st.chips, 36000);
 });
 
 test('applyVault nhận số dư và hạn mức từ máy chủ VAULT', () => {

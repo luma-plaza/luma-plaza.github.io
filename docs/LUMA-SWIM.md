@@ -52,7 +52,7 @@ Theo cùng khuôn với Blocks: đạt **mốc quãng đường trong MỘT ván
 | 2.500 m | 3 |
 | 4.500 m | 5 |
 
-- Trần riêng **100 Vàng/ngày** cho game này (đề xuất bằng Blocks; có cộng chung vào một trần tổng toàn Plaza hay không là việc Sếp quyết).
+- Trần riêng **35 Vàng/ngày** cho game này (đề xuất bằng Blocks; có cộng chung vào một trần tổng toàn Plaza hay không là việc Sếp quyết).
 - Lưu `lpSwimState` (kỷ lục, số ván, cá đang chọn), ví ghi `lpSharedWallet` với `source:'run'`.
 - Tránh gian lận cục bộ: quãng đường tính theo thời gian chạy và tốc độ trần (không tin số liệu do giao diện gửi); khi có đăng nhập Google, máy chủ VAULT kiểm tốc độ tối đa theo thời gian ván trước khi cộng Vàng (làm ở bước nối máy chủ, sau bản thử).
 - Không có mua bằng tiền thật, không thưởng thua, không chuyển Vàng giữa người chơi.

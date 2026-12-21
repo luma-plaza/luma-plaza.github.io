@@ -14,13 +14,13 @@
   'use strict';
   var START_CHIPS = 20000, GEM_CHIPS = 1000; // ví cũ: 1 ngọc = 1.000 chip (đổi một lần)
   var LOGIN = [ // quà đăng nhập liên tục ngày 1→7 rồi lặp
-    { chips: 5000, gold: 5 }, { chips: 6000, gold: 5 }, { chips: 8000, gold: 8 }, { chips: 10000, gold: 8 },
-    { chips: 12000, gold: 10 }, { chips: 15000, gold: 12 }, { chips: 30000, gold: 20 }];
+    { chips: 5000, gold: 2 }, { chips: 6000, gold: 2 }, { chips: 8000, gold: 3 }, { chips: 10000, gold: 3 },
+    { chips: 12000, gold: 4 }, { chips: 15000, gold: 5 }, { chips: 30000, gold: 8 }];
   // đổi vàng ra chip (một chiều). Gói lớn lời hơn chút.
   var EXCHANGE = [
-    { id: 'x1', gold: 1, chips: 5000 },
-    { id: 'x5', gold: 5, chips: 28000 },
-    { id: 'x20', gold: 20, chips: 125000 }
+    { id: 'x1', gold: 1, chips: 3000 },
+    { id: 'x5', gold: 5, chips: 16000 },
+    { id: 'x20', gold: 20, chips: 70000 }
   ];
   var BAIL = { below: 2000, amount: 10000, perDay: 3, gapMs: 3 * 3600e3 }; // cứu trợ khi gần hết chip
 
@@ -49,32 +49,32 @@
   //   cat5..cat8 (thắng bằng Thùng/Cù lũ/Tứ quý/TPS), sng (chơi xong 1 Sit & Go), sngTop (vào top nhận thưởng), sngWin,
   //   throw (ném đồ), coach (xem lại một ván với Thầy), bluff (thắng mà bài yếu hơn người bỏ), fold7 (bỏ bài đúng theo Thầy)
   var DAILY_POOL = [
-    { id: 'd-hand', ev: 'hand', n: 15, label: 'Chơi 15 ván', chips: 5000, gold: 3 },
-    { id: 'd-win', ev: 'win', n: 5, label: 'Thắng 5 pot', chips: 6000, gold: 3 },
-    { id: 'd-sd', ev: 'sd', n: 2, label: 'Thắng 2 ván khi lật bài', chips: 6000, gold: 3 },
-    { id: 'd-sng', ev: 'sng', n: 1, label: 'Chơi xong 1 Sit & Go', chips: 8000, gold: 4 },
-    { id: 'd-top', ev: 'sngTop', n: 1, label: 'Vào top nhận thưởng một Sit & Go', chips: 10000, gold: 5 },
-    { id: 'd-allin', ev: 'allin', n: 1, label: 'Thắng một ván có all-in', chips: 6000, gold: 3 },
-    { id: 'd-throw', ev: 'throw', n: 3, label: 'Ném đồ 3 lần', chips: 3000, gold: 2 },
-    { id: 'd-coach', ev: 'coach', n: 1, label: 'Xem lại một ván cùng AI Tool', chips: 5000, gold: 2 },
-    { id: 'd-flush', ev: 'cat5', n: 1, label: 'Thắng bằng Thùng trở lên', chips: 8000, gold: 4 }];
+    { id: 'd-hand', ev: 'hand', n: 15, label: 'Chơi 15 ván', chips: 5000, gold: 1 },
+    { id: 'd-win', ev: 'win', n: 5, label: 'Thắng 5 pot', chips: 6000, gold: 1 },
+    { id: 'd-sd', ev: 'sd', n: 2, label: 'Thắng 2 ván khi lật bài', chips: 6000, gold: 1 },
+    { id: 'd-sng', ev: 'sng', n: 1, label: 'Chơi xong 1 Sit & Go', chips: 8000, gold: 2 },
+    { id: 'd-top', ev: 'sngTop', n: 1, label: 'Vào top nhận thưởng một Sit & Go', chips: 10000, gold: 2 },
+    { id: 'd-allin', ev: 'allin', n: 1, label: 'Thắng một ván có all-in', chips: 6000, gold: 1 },
+    { id: 'd-throw', ev: 'throw', n: 3, label: 'Ném đồ 3 lần', chips: 3000, gold: 1 },
+    { id: 'd-coach', ev: 'coach', n: 1, label: 'Xem lại một ván cùng AI Tool', chips: 5000, gold: 1 },
+    { id: 'd-flush', ev: 'cat5', n: 1, label: 'Thắng bằng Thùng trở lên', chips: 8000, gold: 2 }];
   var MAIN = [ // nhiệm vụ chính: làm theo thứ tự, dẫn người mới đi hết các phần của game
-    { id: 'm1', ev: 'hand', n: 1, label: 'Chơi ván đầu tiên', chips: 15000, gold: 5 },
-    { id: 'm2', ev: 'win', n: 1, label: 'Thắng pot đầu tiên', chips: 15000, gold: 5 },
-    { id: 'm3', ev: 'coach', n: 1, label: 'Xem lại một ván cùng AI Tool', chips: 15000, gold: 5 },
-    { id: 'm4', ev: 'sng', n: 1, label: 'Chơi xong một Sit & Go', chips: 30000, gold: 10 },
-    { id: 'm5', ev: 'sd', n: 5, label: 'Thắng 5 ván khi lật bài', chips: 20000, gold: 8 },
-    { id: 'm6', ev: 'sngTop', n: 1, label: 'Vào top nhận thưởng Sit & Go', chips: 50000, gold: 15 },
-    { id: 'm7', ev: 'throw', n: 1, label: 'Ném đồ vào một người chơi', chips: 10000, gold: 5 },
-    { id: 'm8', ev: 'sngWin', n: 1, label: 'Vô địch một Sit & Go', chips: 100000, gold: 25 }];
+    { id: 'm1', ev: 'hand', n: 1, label: 'Chơi ván đầu tiên', chips: 15000, gold: 2 },
+    { id: 'm2', ev: 'win', n: 1, label: 'Thắng pot đầu tiên', chips: 15000, gold: 2 },
+    { id: 'm3', ev: 'coach', n: 1, label: 'Xem lại một ván cùng AI Tool', chips: 15000, gold: 2 },
+    { id: 'm4', ev: 'sng', n: 1, label: 'Chơi xong một Sit & Go', chips: 30000, gold: 4 },
+    { id: 'm5', ev: 'sd', n: 5, label: 'Thắng 5 ván khi lật bài', chips: 20000, gold: 3 },
+    { id: 'm6', ev: 'sngTop', n: 1, label: 'Vào top nhận thưởng Sit & Go', chips: 50000, gold: 6 },
+    { id: 'm7', ev: 'throw', n: 1, label: 'Ném đồ vào một người chơi', chips: 10000, gold: 2 },
+    { id: 'm8', ev: 'sngWin', n: 1, label: 'Vô địch một Sit & Go', chips: 100000, gold: 10 }];
   var SIDE = [ // nhiệm vụ phụ / thành tích: làm lúc nào cũng được
-    { id: 'a-hands100', ev: 'hand', n: 100, label: 'Chơi 100 ván', chips: 30000, gold: 10 },
-    { id: 'a-hands1000', ev: 'hand', n: 1000, label: 'Chơi 1.000 ván', chips: 150000, gold: 30 },
-    { id: 'a-fh', ev: 'cat6', n: 1, label: 'Thắng bằng Cù lũ', chips: 15000, gold: 10 },
-    { id: 'win-quads', ev: 'cat7', n: 1, label: 'Thắng bằng Tứ quý', chips: 40000, gold: 20, unlocks: 'frame-quads' },
-    { id: 'a-sf', ev: 'cat8', n: 1, label: 'Thắng bằng Thùng phá sảnh', chips: 100000, gold: 50 },
-    { id: 'a-bluff', ev: 'bluff', n: 3, label: 'Thắng 3 ván mà bài yếu hơn người bỏ', chips: 25000, gold: 15 },
-    { id: 'a-sng10', ev: 'sngWin', n: 10, label: 'Vô địch 10 Sit & Go', chips: 120000, gold: 40 }];
+    { id: 'a-hands100', ev: 'hand', n: 100, label: 'Chơi 100 ván', chips: 30000, gold: 4 },
+    { id: 'a-hands1000', ev: 'hand', n: 1000, label: 'Chơi 1.000 ván', chips: 150000, gold: 12 },
+    { id: 'a-fh', ev: 'cat6', n: 1, label: 'Thắng bằng Cù lũ', chips: 15000, gold: 4 },
+    { id: 'win-quads', ev: 'cat7', n: 1, label: 'Thắng bằng Tứ quý', chips: 40000, gold: 8, unlocks: 'frame-quads' },
+    { id: 'a-sf', ev: 'cat8', n: 1, label: 'Thắng bằng Thùng phá sảnh', chips: 100000, gold: 20 },
+    { id: 'a-bluff', ev: 'bluff', n: 3, label: 'Thắng 3 ván mà bài yếu hơn người bỏ', chips: 25000, gold: 6 },
+    { id: 'a-sng10', ev: 'sngWin', n: 10, label: 'Vô địch 10 Sit & Go', chips: 120000, gold: 15 }];
 
   function fresh() {
     return { v: 2, chips: START_CHIPS, gold: 0, earnedGold: 0, earnedChips: START_CHIPS, owned: {}, eq: Object.assign({}, DEFAULT),

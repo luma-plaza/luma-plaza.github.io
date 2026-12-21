@@ -15,11 +15,11 @@
   };
   var GOOGLE_CLIENT_ID = '965413648749-pacces0qq6btdtvhh2ji5jjd4t4iu9bu.apps.googleusercontent.com';
 
-  // Gói đổi Vàng → Chip Poker (một chiều — Vàng quý hiếm: 1 Vàng = 5.000 Chip)
+  // Gói đổi Vàng → Chip Poker (một chiều — Vàng quý hiếm: 1 Vàng = 3.000 Chip)
   var EXCHANGE = [
-    { id: 'x1', gold: 1, chips: 5000 },
-    { id: 'x5', gold: 5, chips: 28000 },
-    { id: 'x20', gold: 20, chips: 125000 }
+    { id: 'x1', gold: 1, chips: 3000 },
+    { id: 'x5', gold: 5, chips: 16000 },
+    { id: 'x20', gold: 20, chips: 70000 }
   ];
 
   // Điểm danh theo lịch tháng + điểm danh bù + mốc tích lũy tháng (giữ Vàng quý giá)
@@ -47,7 +47,7 @@
       id: 'blocks',
       name: 'LUMA Blocks',
       sub: 'Xếp hình · Xóa dòng · Đổi Vàng',
-      desc: 'Xếp khối rơi, xóa dòng liên tiếp, đạt mốc điểm là nhận ngay Vàng chung toàn Plaza (tối đa 100 Vàng mỗi ngày).',
+      desc: 'Xếp khối rơi, xóa dòng liên tiếp, đạt mốc điểm là nhận ngay Vàng chung toàn Plaza (tối đa 35 Vàng mỗi ngày).',
       status: 'live',
       badge: 'Đang mở',
       accent: 'green',
@@ -60,7 +60,7 @@
       id: 'swim',
       name: 'LUMA Swim',
       sub: 'Bơi vô tận · Né lưới · Đổi Vàng',
-      desc: 'Điều khiển cá lao đi dưới đại dương, vuốt đổi làn, nhảy qua san hô, lặn dưới lưới. Cá nuôi trong Hồ Cá có kỹ năng riêng. Đạt mốc quãng đường là nhận Vàng chung (tối đa 100 Vàng mỗi ngày).',
+      desc: 'Điều khiển cá lao đi dưới đại dương, vuốt đổi làn, nhảy qua san hô, lặn dưới lưới. Cá nuôi trong Hồ Cá có kỹ năng riêng. Đạt mốc quãng đường là nhận Vàng chung (tối đa 35 Vàng mỗi ngày).',
       status: 'live',
       badge: 'Đang mở',
       accent: 'blue',

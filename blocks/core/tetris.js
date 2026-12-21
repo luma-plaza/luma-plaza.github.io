@@ -48,9 +48,9 @@
     {score: 1500, gold: 1},
     {score: 4000, gold: 2},
     {score: 8000, gold: 3},
-    {score: 15000, gold: 5}
+    {score: 15000, gold: 4}
   ];
-  const DAILY_GOLD_CAP = 100;
+  const DAILY_GOLD_CAP = 35;
 
   function collides(board, kind, rot, x, y) {
     for (const [cx, cy] of SHAPES[kind][rot]) {

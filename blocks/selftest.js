@@ -194,13 +194,13 @@ test('thua khi chồng lên đỉnh; sau khi thua không nhận lệnh nữa', (
   assert.strictEqual(g.score, s);
 });
 
-test('Vàng: mốc điểm 1.500/4.000/8.000/15.000 cho 1/2/3/5 Vàng mỗi ván, chỉ nhận phần mới', () => {
+test('Vàng: mốc điểm 1.500/4.000/8.000/15.000 cho 1/2/3/4 Vàng mỗi ván, chỉ nhận phần mới', () => {
   assert.strictEqual(B.tierGold(0), 0);
   assert.strictEqual(B.tierGold(1499), 0);
   assert.strictEqual(B.tierGold(1500), 1);
   assert.strictEqual(B.tierGold(4000), 2);
   assert.strictEqual(B.tierGold(8000), 3);
-  assert.strictEqual(B.tierGold(1e6), 5);
+  assert.strictEqual(B.tierGold(1e6), 4);
   assert.strictEqual(B.nextTier(1600).score, 4000);
   assert.strictEqual(B.nextTier(15000), null);
   const save = B.newSave(), g = B.newGame(seeded());
@@ -210,25 +210,25 @@ test('Vàng: mốc điểm 1.500/4.000/8.000/15.000 cho 1/2/3/5 Vàng mỗi ván
   g.score = 4100;
   assert.strictEqual(B.claim(save, g, '2026-12-21').granted, 1, 'chỉ phần chênh');
   g.score = 20000;
-  assert.strictEqual(B.claim(save, g, '2026-12-21').granted, 3);
-  assert.strictEqual(save.goldToday, 5);
-  assert.strictEqual(save.gold, 5);
+  assert.strictEqual(B.claim(save, g, '2026-12-21').granted, 2);
+  assert.strictEqual(save.goldToday, 4);
+  assert.strictEqual(save.gold, 4);
 });
 
-test('Vàng: trần 100 Vàng mỗi ngày, sang ngày mới được tính lại, phần vượt trần không nợ lại', () => {
+test('Vàng: trần 35 Vàng mỗi ngày, sang ngày mới được tính lại, phần vượt trần không nợ lại', () => {
   const save = B.newSave();
-  assert.strictEqual(B.DAILY_GOLD_CAP, 100);
+  assert.strictEqual(B.DAILY_GOLD_CAP, 35);
   for (let i = 0; i < 20; i++) { const g = B.newGame(seeded(i + 1)); g.score = 20000; B.claim(save, g, '2026-12-21'); }
   assert.strictEqual(save.goldToday, B.DAILY_GOLD_CAP);
   const g = B.newGame(seeded(9)); g.score = 20000;
   const r = B.claim(save, g, '2026-12-21');
   assert.strictEqual(r.granted, 0);
-  assert.strictEqual(r.wanted, 5);
+  assert.strictEqual(r.wanted, 4);
   assert.strictEqual(B.claim(save, g, '2026-12-21').wanted, 0, 'phần vượt trần mất, không dồn lại');
   const g2 = B.newGame(seeded(5)); g2.score = 1500;
   assert.strictEqual(B.claim(save, g2, '2026-12-22').granted, 1);
   assert.strictEqual(save.goldToday, 1);
-  assert.strictEqual(save.gold, 101);
+  assert.strictEqual(save.gold, 36);
 });
 
 test('hồ sơ lưu: chuẩn hóa dữ liệu hỏng, kỷ lục và thống kê cập nhật khi hết ván', () => {

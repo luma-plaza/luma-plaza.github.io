@@ -25,9 +25,9 @@
   };
   const perkOf = id => Object.assign({}, PERKS[id] || PERKS.none);
   const PEARL_BONUS = 5;                                     // mỗi ngọc trai cộng 5 điểm quãng đường
-  const REWARD_TIERS = [{score: 500, gold: 1}, {score: 1200, gold: 2}, {score: 2500, gold: 3}, {score: 4500, gold: 5}];
-  const PEARL_TIERS = [{pearls: 15, gold: 1}, {pearls: 35, gold: 2}, {pearls: 60, gold: 3}, {pearls: 100, gold: 5}];
-  const DAILY_GOLD_CAP = 100;
+  const REWARD_TIERS = [{score: 500, gold: 1}, {score: 1200, gold: 2}, {score: 2500, gold: 3}, {score: 4500, gold: 4}];
+  const PEARL_TIERS = [{pearls: 15, gold: 1}, {pearls: 35, gold: 2}, {pearls: 60, gold: 3}, {pearls: 100, gold: 4}];
+  const DAILY_GOLD_CAP = 35;
   // Loại chướng ngại: low = nhảy qua được, high = lặn qua được, block = phải đổi làn.
   const TYPES = {coral: 'low', net: 'high', rock: 'block', jelly: 'block'};
 

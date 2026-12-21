@@ -63,11 +63,11 @@ await t('thu nhập offline bị giới hạn trần mỗi ngày', async()=>{
 await t('đổi vàng → chip, mua trang trí, mua VIP đi qua máy chủ (không bị trần offline chặn)', async()=>{
   const before = await (await R('GET','/wallet',null,sessionTok)).json();
   const ex = await (await R('POST','/wallet',{op:'exchange',id:'x5'},sessionTok)).json();
-  if (!ex.ok || ex.gold !== before.gold - 5 || ex.chips !== before.chips + 28000) throw new Error('exchange');
+  if (!ex.ok || ex.gold !== before.gold - 5 || ex.chips !== before.chips + 16000) throw new Error('exchange');
   const buy = await (await R('POST','/wallet',{op:'buy',id:'back-royal'},sessionTok)).json();
   if (!buy.ok || buy.gold !== ex.gold - 60) throw new Error('buy');
   const vip = await (await R('POST','/wallet',{op:'vip',id:'d1'},sessionTok)).json();
-  if (!vip.ok || vip.gold !== buy.gold - 20) throw new Error('vip');
+  if (!vip.ok || vip.gold !== buy.gold - 40) throw new Error('vip');
   const bad = await R('POST','/wallet',{op:'buy',id:'frame-quads'},sessionTok);
   if (bad.status !== 400) throw new Error('quads should fail');
 });

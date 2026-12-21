@@ -395,7 +395,7 @@
       <span class="phTag">ĐANG MỞ</span>
       <span class="phGold"><i class="goldI"></i>Kiếm Vàng</span>
       <div class="phTitle">LUMA BLOCKS<small>XẾP HÌNH · SĂN MỐC ĐIỂM</small></div>
-      <p class="phSub">Xếp khối ăn hàng, tích combo nhận tới 100 Vàng mỗi ngày.</p>
+      <p class="phSub">Xếp khối ăn hàng, tích combo nhận tới 35 Vàng mỗi ngày.</p>
       <div class="phFoot">
         <button class="go phGo" id="btnPlayBlocks">VÀO CHƠI</button>
       </div>
@@ -405,7 +405,7 @@
       <span class="phTag">ĐANG MỞ</span>
       <span class="phGold"><i class="goldI"></i>Kiếm Vàng</span>
       <div class="phTitle">LUMA SWIM<small>BƠI VÔ TẬN · NÉ LƯỚI</small></div>
-      <p class="phSub">Lướt dưới đáy biển né lưới đánh cá, nhặt sao kiếm 100 Vàng/ngày.</p>
+      <p class="phSub">Lướt dưới đáy biển né lưới đánh cá, nhặt sao kiếm 35 Vàng/ngày.</p>
       <div class="phFoot">
         <button class="go phGo" id="btnPlaySwim">VÀO CHƠI</button>
       </div>
@@ -691,12 +691,12 @@
     { label: '+2 Vàng', gold: 2, w: 20 },
     { label: '+3 Vàng', gold: 3, w: 12 },
     { label: '+5 Vàng', gold: 5, w: 7 },
-    { label: 'JACKPOT +10V', gold: 10, w: 3 }
+    { label: 'JACKPOT +10 Vàng', gold: 10, w: 3 }
   ];
   const EV_CHEST_NAMES = ['Sapphire', 'Hồng Ngọc', 'Hoàng Kim'];
   const EV_CHEST_PRIZES = [
+    { label: '+1 Vàng', gold: 1 },
     { label: '+2 Vàng', gold: 2 },
-    { label: '+4 Vàng', gold: 4 },
     { label: '+8K Chip', chip: 8000 }
   ];
   let evSpinning = false;

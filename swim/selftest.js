@@ -128,16 +128,16 @@ test('Vàng: đạt mốc thì nhận ngay, mỗi mốc một lần, theo tổng
   g.dist = 500; assert.strictEqual(R.claim(save, g, 'd1').granted, 1);
   assert.strictEqual(R.claim(save, g, 'd1').granted, 0);
   g.dist = 1300; assert.strictEqual(R.claim(save, g, 'd1').granted, 1);   // tổng 2, đã có 1
-  g.dist = 4600; assert.strictEqual(R.claim(save, g, 'd1').granted, 3);   // tổng 5, đã có 2
-  assert.strictEqual(save.goldToday, 5);
+  g.dist = 4600; assert.strictEqual(R.claim(save, g, 'd1').granted, 2);   // tổng 4, đã có 2
+  assert.strictEqual(save.goldToday, 4);
 });
 
-test('Vàng: ngọc trai cũng tính vào mốc; trần 100 Vàng/ngày; sang ngày mới thì đặt lại', () => {
+test('Vàng: ngọc trai cũng tính vào mốc; trần 35 Vàng/ngày; sang ngày mới thì đặt lại', () => {
   const save = R.newSave(), g = R.newGame(seeded(1)); clear(g);
   g.dist = 450; g.bonus = 50; assert.strictEqual(R.claim(save, g, 'd1').granted, 1);
-  save.goldToday = 99;
+  save.goldToday = 34;
   const g2 = R.newGame(seeded(1)); clear(g2); g2.dist = 4600;
-  const r = R.claim(save, g2, 'd1'); assert.strictEqual(r.granted, 1); assert.strictEqual(r.wanted, 5); assert.strictEqual(save.goldToday, 100);
+  const r = R.claim(save, g2, 'd1'); assert.strictEqual(r.granted, 1); assert.strictEqual(r.wanted, 4); assert.strictEqual(save.goldToday, 35);
   const g3 = R.newGame(seeded(1)); clear(g3); g3.dist = 600; assert.strictEqual(R.claim(save, g3, 'd1').granted, 0);
   const g4 = R.newGame(seeded(1)); clear(g4); g4.dist = 600;
   assert.strictEqual(R.claim(save, g4, 'd2').granted, 1);   // sang ngày mới: Vàng hôm nay về 0 nên nhận lại được
@@ -152,11 +152,11 @@ test('Vàng: mốc ngọc trai thưởng thêm, cộng dồn cùng mốc quãng 
   assert.strictEqual(R.claim(save, g, 'd1').granted, 0);
   g.pearls = 35; assert.strictEqual(R.claim(save, g, 'd1').granted, 1);   // tổng 2, đã nhận 1
   g.pearls = 100; g.dist = 500;
-  const r2 = R.claim(save, g, 'd1'); assert.strictEqual(r2.granted, 4); assert.strictEqual(r2.fromPearl, 3); // +3 ngọc + 1 quãng đường
-  assert.strictEqual(save.goldToday, 6);
-  save.goldToday = 99;
+  const r2 = R.claim(save, g, 'd1'); assert.strictEqual(r2.granted, 3); assert.strictEqual(r2.fromPearl, 2); // +2 ngọc + 1 quãng đường
+  assert.strictEqual(save.goldToday, 5);
+  save.goldToday = 34;
   const g2 = R.newGame(seeded(1)); clear(g2); g2.pearls = 100;
-  const r3 = R.claim(save, g2, 'd1'); assert.strictEqual(r3.granted, 1); assert.strictEqual(r3.wanted, 5); assert.strictEqual(save.goldToday, 100);
+  const r3 = R.claim(save, g2, 'd1'); assert.strictEqual(r3.granted, 1); assert.strictEqual(r3.wanted, 4); assert.strictEqual(save.goldToday, 35);
 });
 
 test('lưu: dữ liệu hỏng về mặc định, kỷ lục và số ván cập nhật', () => {

@@ -4,6 +4,8 @@
 import bpy, bmesh, math, sys, os
 QUICK = '--quick' in sys.argv
 OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'sanh3d', 'room'))
+for _a in sys.argv:
+    if _a.startswith('--out='): OUT = os.path.abspath(_a[6:])
 os.makedirs(OUT, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
@@ -106,6 +108,12 @@ def light(kind, p, energy, col=(1, .78, .5), size=.3, spot=None):
     if kind == 'SPOT': o.rotation_euler = (0, 0, 0)  # nhìn xuống -Z (mặc định)
     return o
 
+def aim(o, target):
+    from mathutils import Vector
+    d = Vector(tb(*target)) - o.location
+    o.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    return o
+
 # ---------- vỏ phòng ----------
 shell = Grp('shell'); w = RW / 2; y0, y1 = -ZF, -ZB   # blender y
 wallm = tex_mat('wall_sapphire', 0x0c1632, 0x1a2e5c, kind='wave', scale=18.0, rough=.74, bump=.16, wave_dir='X')
@@ -143,7 +151,7 @@ for k in range(6):
     for sx in (-1, 1):
         z = 8.0 - k * 2.6
         shell.sph(.09, (sx * (w - .15), 2.4, z), mat(0xffe0a0, .5, 0, 6)); shell.cyl(.05, .22, (sx * (w - .1), 2.25, z), GOLD(), seg=8)
-        light('POINT', (sx * (w - .5), 2.4, z), 32, size=.12)
+        light('POINT', (sx * (w - .5), 2.4, z), 70, (1, .74, .42), .12)
         if k < 5:    # phào khung tranh vàng dát dọc hai tường tạo vẻ biệt thự cổ điển sang trọng
             fz = z - 1.3
             shell.box(.035, 2.6, .045, (sx * (w - .03), 3.05, fz - .85), GOLD())
@@ -222,8 +230,10 @@ for sx in (-1, 1):                      # hai tường bên: cửa sổ dọc th
         shell.box(.05, 2.6, 1.0, (sx * (w - .04), 7.4, z), glass); shell.box(.07, .1, 1.16, (sx * (w - .05), 8.75, z), GOLD()); shell.box(.07, .1, 1.16, (sx * (w - .05), 6.05, z), GOLD())
         shell.cyl(.5, .05, (sx * (w - .045), 8.7, z), glass, seg=24, r=(0, math.pi / 2, 0))
         shell.box(.16, 4.0, .22, (sx * (w - .09), 4.3 + 2.0, z + 1.45), stone)     # cột ốp giữa hai cửa sổ
-        light('POINT', (sx * (w - .8), 7.4, z), 70, (.45, .65, 1), .5)
-light('POINT', (0, 7.4, ZB + .8), 120, (.45, .65, 1), .6)
+        aim(light('SPOT', (sx * (w - .6), 7.2, z), 900, (.55, .62, 1), .35, spot=.55), (-sx * 1.2, 0, z + 1.0))
+        light('POINT', (sx * (w - .8), 7.4, z), 10, (.4, .45, 1), .5)
+light('POINT', (0, 7.4, ZB + .8), 25, (.45, .5, 1), .6)
+aim(light('SPOT', (0, 7.2, ZB + .6), 1200, (.6, .66, 1), .4, spot=.7), (0, 0, ZB + 4.5))
 # đèn chùm (nướng cố định)
 cp = (0, 3.9, ST['poker'][1])
 shell.tor(.9, .06, cp, GOLD()); shell.tor(.5, .05, (cp[0], cp[1] - .25, cp[2]), GOLD()); shell.cyl(.025, .8, (cp[0], cp[1] + .4, cp[2]), GOLD(), seg=6)
@@ -237,7 +247,10 @@ G = {}
 for k, (x, z, tx, tz) in ST.items():
     fx, fz = tx - x, tz - z; n = math.hypot(fx, fz); fx /= n; fz /= n
     G[k] = Grp(k, x, z, math.atan2(fx, fz))
-    if k != 'poker': light('POINT', (x + fx * 1.2, 2.8, z + fz * 1.2), 60, size=.3)
+    if k != 'poker':
+        light('POINT', (x + fx * 1.2, 2.8, z + fz * 1.2), 45, (1, .8, .5), .3)
+        aim(light('SPOT', (x, 4.2, z), 170, (1, .84, .55), .25, spot=.8), (x, 0, z))
+        light('POINT', (x - fx * 1.0, .9, z - fz * 1.0), 5, (.7, .3, .9), .4)
 g = G['poker']; felt = tex_mat('poker_felt', 0x095838, 0x0e784c, kind='noise', scale=42.0, rough=.92, bump=.08); red = tex_mat('poker_rail', 0x3b131c, 0x571c28, kind='noise', scale=28.0, rough=.45, bump=.10)
 g.cyl(1.55, .14, (0, .92, 0), felt, seg=40); g.tor(1.55, .11, (0, .98, 0), red, 48); g.tor(1.2, .015, (0, 1.0, 0), GOLD(), 48)
 g.cyl(.5, .9, (0, .45, 0), mat(0x2a1218), seg=16)
@@ -302,10 +315,30 @@ try:
 except Exception as e: print('GPU?', e)
 sc.cycles.samples = 48 if QUICK else 192; sc.cycles.use_denoising = True
 try:
-    sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'
+    sc.view_settings.view_transform = 'Standard'
 except Exception:
     sc.view_settings.view_transform = 'Standard'
-w_ = bpy.data.worlds.new('w'); w_.use_nodes = True; w_.node_tree.nodes['Background'].inputs['Color'].default_value = (.06, .03, .03, 1); w_.node_tree.nodes['Background'].inputs['Strength'].default_value = .1; sc.world = w_
+w_ = bpy.data.worlds.new('w'); w_.use_nodes = True; w_.node_tree.nodes['Background'].inputs['Color'].default_value = (.10, .06, .22, 1); w_.node_tree.nodes['Background'].inputs['Strength'].default_value = .55; sc.world = w_
+def grade(path):
+    # Phối màu điện ảnh sau nướng (dùng bpy+numpy): tương phản chữ S, bão hòa mạnh vùng giữa, bóng sẫm ngả tím, sáng ngả vàng ấm.
+    import numpy as np
+    im = bpy.data.images.load(path, check_existing=False)
+    n = im.size[0] * im.size[1]
+    buf = np.empty(n * 4, dtype=np.float32); im.pixels.foreach_get(buf)
+    px = buf.reshape(-1, 4); a = px[:, :3]
+    lum = (a * np.array([.2126, .7152, .0722], dtype=np.float32)).sum(-1, keepdims=True)
+    sat = 1.0 + .16 * (1 - np.abs(lum * 2 - 1) * .6)
+    a = a * .88
+    a = lum + (a - lum) * sat
+    a = a + (np.array([.05, .02, .11], dtype=np.float32) * (1 - lum) ** 2.2) * .5
+    a = a * (1 + np.array([.07, .035, -.06], dtype=np.float32) * lum ** 1.6)
+    a = np.clip(a, 0, 1)
+    a = a * a * (3 - 2 * a) * .4 + a * .6
+    px[:, :3] = np.clip(a * 1.04, 0, 1)
+    im.pixels.foreach_set(buf); im.file_format = 'PNG'; im.filepath_raw = path; im.save()
+    bpy.data.images.remove(im)
+    print('đã phối màu', path)
+
 def bake(objs, size, fname):
     bpy.ops.object.select_all(action='DESELECT')
     for o in objs: o.select_set(True)
@@ -322,6 +355,7 @@ def bake(objs, size, fname):
     sc.render.bake.margin = 6
     bpy.ops.object.bake(type='COMBINED')
     img.filepath_raw = os.path.join(OUT, fname); img.file_format = 'PNG'; img.save(); print('đã nướng', fname)
+    grade(os.path.join(OUT, fname))
 bake([merged['shell']], 3072 if not QUICK else 2048, 'bake_shell.png')
 props = [merged[k] for k in ST]
 bake(props, 2048, 'bake_props.png')
