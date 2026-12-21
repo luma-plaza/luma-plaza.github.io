@@ -12,7 +12,7 @@ const todayIso = () => new Date().toLocaleDateString('sv-SE');
 const fmt = n => Number(n).toLocaleString('vi-VN');
 const prefs = () => Object.assign({sfx: true, music: true, hap: true, calm: false, svol: .9, mvol: .8}, lsJ(K_PREFS) || {});
 const setPref = (k, v) => lsSet(K_PREFS, Object.assign(lsJ(K_PREFS) || {}, {[k]: v}));
-const calm = () => prefs().calm || (matchMedia('(prefers-reduced-motion: reduce)').matches && !Q.has('motion'));
+const calm = () => { const c = prefs().calm; return c === undefined || c === null ? matchMedia('(prefers-reduced-motion: reduce)').matches && !Q.has('motion') : !!c; };   // chưa chọn thì theo hệ điều hành; đã chọn trong Cài đặt thì theo lựa chọn
 
 /* ---------- ví chung (cùng khóa với Plaza, Poker, Reef, Blocks) ---------- */
 function readWallet() {
@@ -441,7 +441,7 @@ function pearlFx(cb, pts) {
     an.onfinish = () => { fl.remove(); const pb = $('pearls').parentNode; pb.classList.remove('pop'); void pb.offsetWidth; pb.classList.add('pop'); beep(1568, .06, 'sine', .03); };
   }
   const r = rings[ringI++ % RING_N]; r.position.set(fish.position.x, fish.position.y + .25, 1.2); r.userData.t = .42; r.visible = true;
-  gulp = .2; fovKick = 3.2;
+  gulp = .2; fovKick = 3.2; for (let i = 0; i < 10; i++) spawnBub(fish.position.x, fish.position.y + .7, -.8, 1.2);
 }
 const v3p = new THREE.Vector3();
 
@@ -452,9 +452,51 @@ let sprMesh = null, sprKey = '', sprFlip = 1, sprDir = 1;
 const shadowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 2, 32, 32, 30); gr.addColorStop(0, 'rgba(0,25,40,.65)'); gr.addColorStop(1, 'rgba(0,25,40,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
 const blob = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.6).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({map: shadowTex, transparent: true, depthWrite: false})); blob.position.y = .05; scene.add(blob);
 const sprTint = {silver: 0xe6eeff, crystal: 0xb8f2ff};
+/* mô hình 3D dựng từ ảnh cá bằng Xưởng Asset (TripoSR): dài theo trục x, mũi về +x. Thân uốn, đuôi vẫy ngang như cần gạt nước = làm trong shader (không cần xương). */
+const FISH3D = {goldfish: 'models/fish-goldfish.glb'};
+let m3d = null, m3dKey = '';
+const fishU = {uT: {value: 0}, uAmp: {value: .3}, uSpd: {value: 8}, uHue: {value: 0}, uSat: {value: 1}, uTint: {value: new THREE.Vector3(1, 1, 1)}};
+const VAR3D = {normal: {sat: 1, tint: [1, 1, 1]}, silver: {sat: .35, tint: [1.12, 1.17, 1.28]}, crystal: {sat: .8, tint: [.85, 1.12, 1.3]}, gold: {sat: 1.3, tint: [1.3, 1.08, .5]}, rainbow: {sat: 1.4, tint: [1.05, 1.05, 1.05]}};
+function load3d(id, vr, key) {
+  new GLTFLoader().load(FISH3D[id], gl => {
+    if (m3dKey !== key) return;
+    let src = null; gl.scene.traverse(o => { if (o.isMesh && !src) src = o; });
+    if (!src) return;
+    const mt = new THREE.MeshBasicMaterial({map: src.material.map, side: THREE.DoubleSide, toneMapped: false, fog: false});
+    if (mt.map) { mt.map.colorSpace = THREE.SRGBColorSpace; mt.map.anisotropy = 4; }
+    mt.onBeforeCompile = sh => {
+      Object.assign(sh.uniforms, fishU);
+      sh.vertexShader = 'uniform float uT,uAmp,uSpd;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+        float dx = position.x, tw = smoothstep(.35, -1.1, dx);
+        float bm = exp(-pow((dx - .2) / .75, 2.)) * exp(-pow((position.y - .75) / .6, 2.));
+        transformed.z *= 1. + 1.2 * bm;
+        float a = uAmp * tw * sin(uT * uSpd - dx * 2.4);
+        transformed.z += min(dx - .35, 0.) * sin(a) * 1.15;
+        transformed.x -= min(dx - .35, 0.) * (1. - cos(a)) * .4;
+        transformed.y += sin(uT * uSpd * .5 + dx * 2.) * .02 * tw;`);
+      sh.fragmentShader = 'uniform float uHue,uSat; uniform vec3 uTint;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+        { vec3 c = diffuseColor.rgb; const vec3 k = vec3(.57735); float ca = cos(uHue);
+          c = c * ca + cross(k, c) * sin(uHue) + k * dot(k, c) * (1. - ca);
+          c = mix(vec3(dot(c, vec3(.299, .587, .114))), c, uSat); diffuseColor.rgb = c * uTint; }`);
+    };
+    const sc = 1.75 / 2.2, holder = new THREE.Group(), body = new THREE.Mesh(src.geometry, mt);
+    body.rotation.y = Math.PI / 2; body.scale.setScalar(sc); body.position.set(0, -.55, 0);   // mũi +x → -z (hướng chạy)
+    holder.add(body);
+    if (m3d) { fishSpr.remove(m3d); }
+    m3d = holder; fishSpr.add(holder); const v = VAR3D[vr] || VAR3D.normal; fishU.uSat.value = v.sat; fishU.uTint.value.set(...v.tint);
+    if (sprMesh) sprMesh.visible = false;
+  }, undefined, () => { m3dKey = ''; });
+}
 function applySprite() {
   const id = pickId();
-  if (id === 'none') { if (sprMesh) sprMesh.visible = false; sprKey = ''; return; }
+  if (id === 'none') { if (sprMesh) sprMesh.visible = false; if (m3d) m3d.visible = false; sprKey = ''; m3dKey = ''; return; }
+  if (FISH3D[id] && Q.has('fish3d')) {      // thử nghiệm: thêm ?fish3d vào địa chỉ
+    const vr3 = bestVar[id] || 'normal', k3 = id + '|' + vr3;
+    if (sprMesh) sprMesh.visible = false;
+    if (k3 !== m3dKey) { m3dKey = k3; load3d(id, vr3, k3); } else if (m3d) m3d.visible = true;
+    return;
+  }
+  if (m3d) { m3d.visible = false; m3dKey = ''; }
   const vr = bestVar[id] || 'normal', sheet = vr === 'silver' || vr === 'crystal' ? 'normal' : vr, key = id + '|' + vr;
   if (key === sprKey) { if (sprMesh) sprMesh.visible = true; return; }
   sprKey = key;
@@ -467,6 +509,24 @@ function applySprite() {
   });
 }
 
+/* bọt khí: nhả ở miệng cá và sau đuôi, nổi lên rồi tan (additive, màu mờ dần theo tuổi) */
+const BUB_N = 56, fbPos = new Float32Array(BUB_N * 3), fbCol = new Float32Array(BUB_N * 3), fbLife = new Float32Array(BUB_N), fbVel = new Float32Array(BUB_N * 3), fbSz = new Float32Array(BUB_N);
+for (let i = 0; i < BUB_N; i++) fbPos[i * 3 + 1] = -99;
+const fbGeo = new THREE.BufferGeometry(); fbGeo.setAttribute('position', new THREE.BufferAttribute(fbPos, 3)); fbGeo.setAttribute('color', new THREE.BufferAttribute(fbCol, 3));
+const fishBub = new THREE.Points(fbGeo, new THREE.PointsMaterial({size: .2, map: dotTex, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false}));
+fishBub.frustumCulled = false; scene.add(fishBub);
+let fbI = 0, fbAcc = 0;
+function spawnBub(x, y, z, vy) { const i = fbI++ % BUB_N; fbPos[i * 3] = x + (Math.random() - .5) * .25; fbPos[i * 3 + 1] = y; fbPos[i * 3 + 2] = z; fbVel[i * 3] = (Math.random() - .5) * .5; fbVel[i * 3 + 1] = vy + Math.random() * .5; fbVel[i * 3 + 2] = 0; fbLife[i] = 1; }
+function bubbleStep(dt, x, y, speed, on) {
+  fishBub.visible = !calm();
+  if (!fishBub.visible) return;
+  if (on) { fbAcc += dt; while (fbAcc > .07) { fbAcc -= .07; spawnBub(x, y + .1, -.85, .35); if (Math.random() < .6) spawnBub(x, y - .05, .9, .5); } }
+  for (let i = 0; i < BUB_N; i++) {
+    if (fbLife[i] > 0) { fbLife[i] -= dt * .8; fbPos[i * 3] += fbVel[i * 3] * dt; fbPos[i * 3 + 1] += fbVel[i * 3 + 1] * dt; fbPos[i * 3 + 2] += speed * dt; const l = Math.max(0, fbLife[i]); fbCol[i * 3] = .55 * l; fbCol[i * 3 + 1] = .8 * l; fbCol[i * 3 + 2] = l; }
+    else fbPos[i * 3 + 1] = -99;
+  }
+  fbGeo.attributes.position.needsUpdate = true; fbGeo.attributes.color.needsUpdate = true;
+}
 /* ---------- vòng chơi ---------- */
 let g = null, mode = 'ready', last = 0, shake = 0, blink = 0;
 const hearts = $('hearts');
@@ -491,7 +551,7 @@ function overlay(html) {
 }
 const settingsHtml = () => {
   const p = prefs(), row = (k, label) => '<label>' + label + '<input type="checkbox" data-k="' + k + '"' + (p[k] !== false ? ' checked' : '') + '></label>';
-  return '<div class="sets">' + row('music', 'Nhạc nền') + row('sfx', 'Âm thanh') + row('hap', 'Rung') + '<label>Giảm chuyển động<input type="checkbox" data-k="calm"' + (p.calm ? ' checked' : '') + '></label></div>';
+  return '<div class="sets">' + row('music', 'Nhạc nền') + row('sfx', 'Âm thanh') + row('hap', 'Rung') + '<label>Giảm chuyển động<input type="checkbox" data-k="calm"' + (calm() ? ' checked' : '') + '></label></div>';
 };
 /* chọn cá từ Hồ Cá (lpFishState): mỗi loài một kỹ năng nhỏ, màu thân theo loài */
 const FISH_COL = {guppy: '#ff8a5b', goldfish: '#ff9f1c', neon: '#38bdf8', betta: '#a855f7', angel: '#e2e8f0', koi: '#ef4444', discus: '#14b8a6', arowana: '#f59e0b'};
@@ -686,6 +746,7 @@ function frame(now) {
   }
   turnProps(gg, dist, tt);
   turnCue(dist);
+  for (const sc_ of ambSchools) sc_.visible = !calm();            // đàn cá nền chỉ chạy khi không bật "Giảm chuyển động" (nếu không chúng đứng yên ngay chỗ cá)
   if (!calm()) {
     causticTex.offset.y = (dist / 8 + tt * .04) % 1; causticTex.offset.x = Math.sin(tt * .35) * .12;
     for (const r of sunbeams) { r.rotation.z = r.userData.baseRot + Math.sin(tt * .6 + r.userData.i) * .05; r.position.x = r.userData.baseX + Math.sin(tt * .4 + r.userData.i) * .45; }
@@ -723,7 +784,11 @@ function frame(now) {
   tail.rotation.y = Math.sin(tt * (g && mode === 'play' ? 16 : 6)) * .38;
   fish.visible = !(g && g.invul > 0 && Math.floor(tt * 14) % 2 === 0);
   blob.position.x = x; blob.scale.setScalar(Math.max(.5, 1 - air * .35)); blob.material.opacity = Math.max(.35, 1 - air * .4);
-  if (sprMesh && sprMesh.visible) {
+  if (m3d && m3d.visible) {
+    const vis = fish.visible; fish.visible = false; fishSpr.visible = vis; const play = g && mode === 'play', lat = g ? R.laneX(g.lane) - g.x : 0, gp = 1 + Math.sin(Math.min(1, gulp / .2) * Math.PI) * .2;
+    fishU.uT.value = tt; fishU.uSpd.value = play ? 13 : 6; fishU.uAmp.value = play ? .7 : .4; fishU.uHue.value = bestVar[pickId()] === 'rainbow' ? tt * 1.1 : 0;
+    fishSpr.position.set(x, fish.position.y + .5, 0); fishSpr.rotation.set(g ? (g.jumpT > 0 ? .32 : g.diveT > 0 ? -.4 : 0) : 0, -lat * .2, -lat * .16); fishSpr.scale.setScalar(gp);
+  } else if (sprMesh && sprMesh.visible) {
     const vis = fish.visible; fish.visible = false; fishSpr.visible = vis;
     const lat = g ? R.laneX(g.lane) - g.x : 0; if (Math.abs(lat) > .12) sprDir = lat > 0 ? 1 : -1;
     sprFlip += (sprDir - sprFlip) * (1 - Math.exp(-dt * 12));
@@ -737,6 +802,7 @@ function frame(now) {
       pa.needsUpdate = true; }
     sprMesh.rotation.y = .5 * sprFlip; sprMesh.rotation.z = (sprFlip > 0 ? 1 : -1) * ((g && g.jumpT > 0 ? .3 : g && g.diveT > 0 ? -.35 : 0) + wob * .05) - lat * .12;
   } else fishSpr.visible = false;
+  bubbleStep(dt, x, fish.position.y + .5, g && mode === 'play' ? R.speedAt(dist) : 2, !!(m3d && m3d.visible || sprMesh && sprMesh.visible));
   // camera sau lưng cá (nghiêng nhẹ theo làn + mở rộng FOV khi bơi nhanh)
   shake = Math.max(0, shake - dt * 1.6);
   const sh = shake > 0 ? (Math.random() - .5) * shake * .35 : 0;
@@ -770,7 +836,7 @@ function frame(now) {
     fpsAcc = 0; fpsN = 0;
   }
 }
-if (Q.has('fps')) window.__swim = {get g() { return g; }, R, get spr() { return [sprKey, !!sprMesh, sprMesh && sprMesh.visible, pickId()]; }};      // chỉ để kiểm thử (?fps)
+if (Q.has('fps')) window.__swim = {get g() { return g; }, R, fishU, VAR3D, scene, camera, get spr() { return [sprKey, !!sprMesh, sprMesh && sprMesh.visible, pickId()]; }};      // chỉ để kiểm thử (?fps)
 applyCosmetics(); paintHearts(); updateHud(); showReady();
 requestAnimationFrame(frame);
 window.SWIM = {bgm, get g() { return g; }, get mode() { return mode; }, start, R, info: () => renderer.info.render};
