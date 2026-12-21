@@ -4,16 +4,15 @@
 
 ## Hiện tại (cập nhật 21/12/2026, bởi Antigravity)
 
-- Mục tiêu đang theo: Sảnh 3D (`sanh3d/`) làm sảnh mặc định với texture cao cấp, hiệu ứng sống động và chuyển cảnh camera vào/ra mượt mà.
-- Vừa xong trong phiên này (tiếp nối `16a8d2d`):
-  - **Chuyển cảnh camera 3D mượt (`sanh3d/sanh3d.js`)**: thêm `idleMix` hòa trộn êm hơi thở/nghiêng khi bắt đầu bay (không giật 1 khung); gộp cú lao vào `enter(s)` thành **1 đường cong Bezier bậc 3 liên tục** (`ease5`, 1450–1600ms) + fade hòa tan `easeOut` ở 32% cuối; nâng cú lùi `leave()` thành **Bezier bậc 2** (`easeOut4`, 1350ms); ẩn `#loader` ngay lập tức khi quay về từ game (`?from=...` / `lpExit`); thêm zoom nhẹ FOV mượt (`BASE_FOV - 3`) khi mở/đóng bảng nhúng Plaza.
-  - **Cache**: tăng `BAN` trong `sw.js` lên `lpz-v70`.
+- Mục tiêu đang theo: hoàn thiện đồng bộ cả Sảnh 3D (mặc định) và Sảnh 2D của LUMA Plaza — giao diện Sapphire-vàng, texture 3D `192 samples`, chuyển cảnh mượt và ảnh hero thật cho đủ 4 game.
+- Vừa xong trong phiên này (tiếp nối `6e5daf1`):
+  - **Ảnh hero thật cho Sảnh 2D**: vẽ bằng AI và cắt chuẩn `840×360` WebP thay ảnh tạm cho **LUMA BLOCKS** (`img/zone-blocks.webp`, 41 KB) và **LUMA SWIM** (`img/zone-swim.webp`, 48 KB). Cả 4 thẻ hero (Poker, Reef, Blocks, Swim) giờ đồng bộ chất lượng 16+ Sapphire-vàng.
+  - **Cache**: tăng `BAN` trong `sw.js` lên `lpz-v71`.
 - Kiểm tra đã chạy:
-  - `node --check sanh3d/sanh3d.js`: đạt.
   - `npm test` (qua `gon.py`): ĐẠT 100% — Plaza 8, Reef 14, Blocks 16, Swim 20, Poker 151, server 55+32+32, 0 lỗi.
-  - Trình duyệt `390×844`: bấm **POKER** lao vào → thông báo thử → lùi mượt về sảnh chờ (`60 fps / 16.7 ms`); mở `?from=poker` ẩn `#loader` ngay và lướt lùi mượt (`48 fps`), 0 lỗi console.
+  - Trình duyệt `390×844`: cuộn Sảnh 2D hiển thị trọn 2 thẻ hero mới sắc nét, đúng tỷ lệ, 0 lỗi console, 0 lỗi 404.
 - Chưa làm / Chờ Sếp:
-  - Ảnh hero thật cho **LUMA SWIM** và **LUMA BLOCKS**; thử máy thật; duyệt push/deploy.
+  - Thử trên máy thật (cảm ứng, FPS, nghe thử nhạc Swim); duyệt push/deploy (hiện đã ahead 48 commit trên `master`, chưa push).
 - Đừng vấp: điện thoại dọc là chính; không push/deploy khi chưa hỏi Sếp; không sửa `poker/game/skin.js`; ví chung `lpSharedWallet`.
 
 ## Quyết định còn hiệu lực
@@ -22,6 +21,10 @@
 - 21/12: Sảnh 3D là mặc định, có nút chuyển 2D↔3D hai chiều; Sếp đã duyệt bố cục & tông màu Sapphire-vàng.
 
 <!-- LICH-SU -->
+
+### Trước đó (21/12/2026, Antigravity — `6e5daf1`)
+
+- Chuyển cảnh camera 3D Bezier bậc 3 liên tục khi vào, Bezier bậc 2 khi lùi ra, `idleMix`, ẩn `#loader` khi quay từ game về, zoom nhẹ FOV khi mở bảng; `lpz-v70`.
 
 ### Trước đó (21/12/2026, Antigravity — `16a8d2d`)
 

@@ -145,13 +145,13 @@ svg.li{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;str
   linear-gradient(180deg,transparent 56%,rgba(4,13,31,.86) 100%)}
 .pHero.blocksHero{background:linear-gradient(120deg,#2a104a,#180930 55%,#0e051d);
   box-shadow:inset 0 0 0 2px var(--gold-2),0 0 0 2px #180930,0 10px 22px rgba(0,0,0,.62)}
-.pHero.blocksHero .phArt{background:url(../img/zone-blocks.webp) center/cover no-repeat;transform:none;
+.pHero.blocksHero .phArt{background:url(../img/zone-blocks.webp?v=2) center/cover no-repeat;transform:none;
   -webkit-mask-image:none;mask-image:none}
 .pHero.blocksHero .phShade{background:linear-gradient(90deg,rgba(18,6,36,.92) 0%,rgba(18,6,36,.64) 48%,rgba(18,6,36,.16) 85%),
   linear-gradient(180deg,transparent 56%,rgba(18,6,36,.88) 100%)}
 .pHero.swimHero{background:linear-gradient(120deg,#08364f,#052136 55%,#031322);
   box-shadow:inset 0 0 0 2px var(--gold-2),0 0 0 2px #052136,0 10px 22px rgba(0,0,0,.62)}
-.pHero.swimHero .phArt{background:url(../img/zone-swim.webp) center/cover no-repeat;transform:none;
+.pHero.swimHero .phArt{background:url(../img/zone-swim.webp?v=2) center/cover no-repeat;transform:none;
   -webkit-mask-image:none;mask-image:none}
 .pHero.swimHero .phShade{background:linear-gradient(90deg,rgba(3,20,36,.92) 0%,rgba(3,20,36,.64) 48%,rgba(3,20,36,.16) 85%),
   linear-gradient(180deg,transparent 56%,rgba(3,20,36,.88) 100%)}
