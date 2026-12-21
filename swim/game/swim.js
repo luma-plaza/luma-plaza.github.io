@@ -462,8 +462,8 @@ function applySprite() {
     if (sprKey !== key) return;
     tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; const asp = tex.image.width / tex.image.height;
     if (sprMesh) { fishSpr.remove(sprMesh); sprMesh.material.dispose(); sprMesh.geometry.dispose(); }
-    sprMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 2.0 / asp), new THREE.MeshBasicMaterial({map: tex, transparent: true, alphaTest: .04, side: THREE.DoubleSide, toneMapped: false, fog: false, color: sprTint[vr] || 0xffffff}));
-    fishSpr.add(sprMesh);
+    sprMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 2.0 / asp, 16, 4), new THREE.MeshBasicMaterial({map: tex, transparent: true, alphaTest: .04, side: THREE.DoubleSide, toneMapped: false, fog: false, color: sprTint[vr] || 0xffffff}));
+    sprMesh.userData.p0 = Float32Array.from(sprMesh.geometry.attributes.position.array); fishSpr.add(sprMesh);
   });
 }
 
@@ -730,6 +730,11 @@ function frame(now) {
     const gp = 1 + Math.sin(Math.min(1, gulp / .2) * Math.PI) * .22, wob = Math.sin(tt * (g && mode === 'play' ? 14 : 5));
     fishSpr.position.set(x, fish.position.y + .5, 0);
     sprMesh.scale.set(Math.max(.03, Math.abs(sprFlip)) * Math.sign(sprFlip || 1) * gp, gp * (1 + wob * .03), 1);
+    // bơi thật: thân uốn lượn từ đầu về đuôi (đuôi ở bên trái ảnh), vây rung, nhanh hơn khi đang chạy
+    { const pa = sprMesh.geometry.attributes.position, p0 = sprMesh.userData.p0, sp = g && mode === 'play' ? 15 : 6, am = g && mode === 'play' ? .16 : .08;
+      for (let i = 0; i < pa.count; i++) { const ox = p0[i * 3], oy = p0[i * 3 + 1], u = (1 - (ox + 1) / 2), w = u * u;       // u: 0 ở đầu → 1 ở đuôi
+        pa.setY(i, oy + Math.sin(tt * sp - u * 4.2) * am * w * (.6 + Math.abs(oy))); pa.setZ(i, Math.sin(tt * sp - u * 4.2 + 1.2) * am * .6 * w); }
+      pa.needsUpdate = true; }
     sprMesh.rotation.y = .5 * sprFlip; sprMesh.rotation.z = (sprFlip > 0 ? 1 : -1) * ((g && g.jumpT > 0 ? .3 : g && g.diveT > 0 ? -.35 : 0) + wob * .05) - lat * .12;
   } else fishSpr.visible = false;
   // camera sau lưng cá (nghiêng nhẹ theo làn + mở rộng FOV khi bơi nhanh)
