@@ -7,7 +7,7 @@ OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'sanh3
 os.makedirs(OUT, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
-RW, ZB, ZF, CH = 6.2, -9.1, 4.0, 4.8
+RW, ZB, ZF, CH = 6.2, -9.1, 9.0, 9.0      # phòng cao và dài hơn bản đầu (4.0 / 4.8) để lấp đầy màn dọc, không còn dải đen trên dưới
 ST = {  # id: (x, z, tx, tz)  (z kiểu three; to = điểm quay mặt về)
  'poker': (0, -1.7, 0, 9), 'reef': (-2.0, -5.4, .6, 9), 'blocks': (2.0, -5.4, -.6, 9), 'runner': (0, -8.3, 0, 9),
  'vault': (2.0, 2.3, -1.2, 9), 'daily': (2.15, -8.9, 0, 9), 'friends': (-1.9, 2.3, 1.2, 9)}
@@ -68,11 +68,27 @@ for sx in (-1, 1): shell.box(.1, 1.2, dep, (sx * (w - .05), .6, zc), wood)
 shell.box(RW, 1.2, .1, (0, .6, ZB + .05), wood)
 shell.box(1.3, .012, dep - .2, (0, .006, zc), mat(0x5a0f20, .95))
 shell.cyl(2.4, .012, (0, .012, ST['poker'][1]), mat(0x4a0f1e, .95), seg=48)
-for k in range(4):
+for k in range(6):
     for sx in (-1, 1):
-        z = ZF - 1.2 - k * 2.6
+        z = 8.0 - k * 2.6
         shell.sph(.09, (sx * (w - .15), 2.4, z), mat(0xffe0a0, .5, 0, 6)); shell.cyl(.05, .22, (sx * (w - .1), 2.25, z), GOLD(), seg=8)
         light('POINT', (sx * (w - .5), 2.4, z), 32, size=.12)
+# nửa trên tường: gờ vàng thứ hai, khung cửa sổ vòm xanh đêm phát sáng, cột ốp, đèn hắt
+wallm2 = mat(0x5a1c30, .9); glass = mat(0x2a6fd0, .4, 0, 4); stone = mat(0x6a2a3c, .7)
+shell.box(RW, .09, .09, (0, 4.9, ZB + .05), GOLD()); shell.box(RW, .09, .09, (0, 6.0, ZB + .05), GOLD())
+for sx in (-1, 1): shell.box(.09, .09, dep, (sx * (w - .05), 4.9, zc), GOLD()); shell.box(.09, .09, dep, (sx * (w - .05), 6.0, zc), GOLD())
+for k in range(3):                      # tường sau: 3 cửa sổ
+    x = -1.9 + k * 1.9
+    shell.box(1.0, 2.6, .05, (x, 7.4, ZB + .04), glass); shell.box(1.16, .1, .08, (x, 8.75, ZB + .05), GOLD()); shell.box(1.16, .1, .08, (x, 6.05, ZB + .05), GOLD()); shell.box(.05, 2.6, .07, (x, 7.4, ZB + .06), GOLD())
+    shell.cyl(.5, .05, (x, 8.7, ZB + .045), glass, seg=24, r=(math.pi / 2, 0, 0))
+for sx in (-1, 1):                      # hai tường bên: cửa sổ dọc theo phòng
+    for k in range(5):
+        z = ZF - 1.2 - k * 2.9 - 1.0
+        shell.box(.05, 2.6, 1.0, (sx * (w - .04), 7.4, z), glass); shell.box(.07, .1, 1.16, (sx * (w - .05), 8.75, z), GOLD()); shell.box(.07, .1, 1.16, (sx * (w - .05), 6.05, z), GOLD())
+        shell.cyl(.5, .05, (sx * (w - .045), 8.7, z), glass, seg=24, r=(0, math.pi / 2, 0))
+        shell.box(.16, 4.0, .22, (sx * (w - .09), 4.3 + 2.0, z + 1.45), stone)     # cột ốp giữa hai cửa sổ
+        light('POINT', (sx * (w - .8), 7.4, z), 70, (.45, .65, 1), .5)
+light('POINT', (0, 7.4, ZB + .8), 120, (.45, .65, 1), .6)
 # đèn chùm (nướng cố định)
 cp = (0, 3.9, ST['poker'][1])
 shell.tor(.9, .06, cp, GOLD()); shell.tor(.5, .05, (cp[0], cp[1] - .25, cp[2]), GOLD()); shell.cyl(.025, .8, (cp[0], cp[1] + .4, cp[2]), GOLD(), seg=6)

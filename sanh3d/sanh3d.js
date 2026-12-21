@@ -12,7 +12,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches && !Q.has
 const SLOW = Number(Q.get('slow')) || 1;           // ?slow=6: làm chậm để quay/chụp kiểm
 
 /* ---------- bố cục phòng (mét, Y-lên; camera nhìn về -z) ---------- */
-const RW = 6.2, Z_BACK = -9.1, Z_FRONT = 4.0, CH = 4.8;                   // rộng, tường sau, mép trước, trần
+const RW = 6.2, Z_BACK = -9.1, Z_FRONT = 9.0, CH = 9.0;                   // rộng, tường sau, mép trước, trần
 const CAM_POS = new THREE.Vector3(0, 9.6, 11.6), CAM_LOOK = new THREE.Vector3(0, .5, -2.6), BASE_FOV = 55;
 const STATIONS = [
   {id: 'poker',  name: 'LUMA POKER',        tag: 'Texas Hold’em · Sit & Go', live: true,  url: '../poker/index.html',  fx: 'up',    fade: '#fff2c4', x: 0,    z: -1.7, to: [0, 9]},
@@ -64,8 +64,8 @@ for (const sx of [-1, 1]) scene.add(gem(new THREE.BoxGeometry(.1, 1.2, DEPTH), M
 scene.add(gem(new THREE.BoxGeometry(RW, 1.2, .1), M(0x4a2218, {roughness: .5}), 0, .6, Z_BACK + .05));
 scene.add(gem(new THREE.BoxGeometry(1.3, .01, DEPTH - .2), M(0x5a0f20, {roughness: .95}), 0, .006, ZC));   // thảm dẫn đường từ cửa vào cổng
 scene.add(gem(new THREE.CircleGeometry(2.4, 48).rotateX(-Math.PI / 2), M(0x4a0f1e, {roughness: .95}), STATIONS[0].x, .012, STATIONS[0].z));
-for (let k = 0; k < 4; k++) for (const sx of [-1, 1]) {         // đèn tường
-  const z = Z_FRONT - 1.2 - k * 2.6, b = gem(new THREE.SphereGeometry(.09, 10, 8), M(0xffe0a0, {emissive: 0xffc870, emissiveIntensity: 3}), sx * (RW / 2 - .15), 2.4, z);
+for (let k = 0; k < 6; k++) for (const sx of [-1, 1]) {         // đèn tường
+  const z = 8.0 - k * 2.6, b = gem(new THREE.SphereGeometry(.09, 10, 8), M(0xffe0a0, {emissive: 0xffc870, emissiveIntensity: 3}), sx * (RW / 2 - .15), 2.4, z);
   scene.add(b); scene.add(gem(new THREE.CylinderGeometry(.05, .05, .22, 8), gold, sx * (RW / 2 - .1), 2.25, z));
   const l = new THREE.PointLight(0xffc98a, 4, 5, 1.6); l.position.set(sx * (RW / 2 - .5), 2.4, z); scene.add(l);
 }
