@@ -1,0 +1,158 @@
+/* LUMA POKER — bộ giao diện dùng chung (kit).
+ * Lấy từ Bí Trận Kỳ 1.0.3 (index.html): cảm giác app (không bôi đen, không menu giữ lâu, vùng an toàn tai thỏ),
+ * nút sơn mài viền vàng + nút vàng lá có vệt sáng, công tắc, thanh âm lượng, bảng (modal), toast,
+ * tài khoản Google, góp ý, bảng tải APK, ghi công. Đổi màu sang casino: đen nhung + vàng kim + đỏ son.
+ * Muốn đổi tông: sửa biến trong :root, đừng sửa từng chỗ.
+ */
+/* === BẢNG MÀU CHUẨN (tạo bằng tools/mau/bang_mau.py, đừng sửa tay: sửa FAM/LS trong script rồi chạy lại) === */
+:root{
+  --plum-0:#f7f3fd; --plum-1:#eadffa; --plum-2:#d9c2f5; --plum-3:#c39cf0; --plum-4:#af74eb; --plum-5:#9c43e5; --plum-6:#7c31ba; --plum-7:#5d238d; --plum-8:#401563; --plum-9:#25093b; --plum-10:#110320;
+  --plum-0-rgb:247,243,253; --plum-1-rgb:234,223,250; --plum-2-rgb:217,194,245; --plum-3-rgb:195,156,240; --plum-4-rgb:175,116,235; --plum-5-rgb:156,67,229; --plum-6-rgb:124,49,186; --plum-7-rgb:93,35,141; --plum-8-rgb:64,21,99; --plum-9-rgb:37,9,59; --plum-10-rgb:17,3,32;
+  --gold-0:#fef4e0; --gold-1:#fde1a8; --gold-2:#fbc543; --gold-3:#dba92c; --gold-4:#b98e24; --gold-5:#98741c; --gold-6:#785c14; --gold-7:#5a440c; --gold-8:#3e2e06; --gold-9:#231902; --gold-10:#110a01;
+  --gold-0-rgb:254,244,224; --gold-1-rgb:253,225,168; --gold-2-rgb:251,197,67; --gold-3-rgb:219,169,44; --gold-4-rgb:185,142,36; --gold-5-rgb:152,116,28; --gold-6-rgb:120,92,20; --gold-7-rgb:90,68,12; --gold-8-rgb:62,46,6; --gold-9-rgb:35,25,2; --gold-10-rgb:17,10,1;
+  --green-0:#e6fed9; --green-1:#b4fd8a; --green-2:#88ec3d; --green-3:#75cb33; --green-4:#62ac2a; --green-5:#4f8d21; --green-6:#3d7018; --green-7:#2d530f; --green-8:#1d3907; --green-9:#0e2003; --green-10:#040f01;
+  --green-0-rgb:230,254,217; --green-1-rgb:180,253,138; --green-2-rgb:136,236,61; --green-3-rgb:117,203,51; --green-4-rgb:98,172,42; --green-5-rgb:79,141,33; --green-6-rgb:61,112,24; --green-7-rgb:45,83,15; --green-8-rgb:29,57,7; --green-9-rgb:14,32,3; --green-10-rgb:4,15,1;
+  --red-0:#fef2f1; --red-1:#fcdcd9; --red-2:#fabcb7; --red-3:#f88f89; --red-4:#f65657; --red-5:#dc2936; --red-6:#af1f29; --red-7:#85151d; --red-8:#5d0b11; --red-9:#380407; --red-10:#1d0102;
+  --red-0-rgb:254,242,241; --red-1-rgb:252,220,217; --red-2-rgb:250,188,183; --red-3-rgb:248,143,137; --red-4-rgb:246,86,87; --red-5-rgb:220,41,54; --red-6-rgb:175,31,41; --red-7-rgb:133,21,29; --red-8-rgb:93,11,17; --red-9-rgb:56,4,7; --red-10-rgb:29,1,2;
+  --blue-0:#eff6fe; --blue-1:#d4e7fb; --blue-2:#aed2f8; --blue-3:#7ab6f4; --blue-4:#3d99f0; --blue-5:#2b7ec9; --blue-6:#2063a0; --blue-7:#164a79; --blue-8:#0c3254; --blue-9:#041c32; --blue-10:#010c1a;
+  --blue-0-rgb:239,246,254; --blue-1-rgb:212,231,251; --blue-2-rgb:174,210,248; --blue-3-rgb:122,182,244; --blue-4-rgb:61,153,240; --blue-5-rgb:43,126,201; --blue-6-rgb:32,99,160; --blue-7-rgb:22,74,121; --blue-8-rgb:12,50,84; --blue-9-rgb:4,28,50; --blue-10-rgb:1,12,26;
+  --pink-0:#fef1f7; --pink-1:#fbdaeb; --pink-2:#f8b7db; --pink-3:#f586c7; --pink-4:#f241b6; --pink-5:#c93196; --pink-6:#a02577; --pink-7:#791a59; --pink-8:#540f3d; --pink-9:#320623; --pink-10:#1a0210;
+  --pink-0-rgb:254,241,247; --pink-1-rgb:251,218,235; --pink-2-rgb:248,183,219; --pink-3-rgb:245,134,199; --pink-4-rgb:242,65,182; --pink-5-rgb:201,49,150; --pink-6-rgb:160,37,119; --pink-7-rgb:121,26,89; --pink-8-rgb:84,15,61; --pink-9-rgb:50,6,35; --pink-10-rgb:26,2,16;
+  --orange-0:#fef3eb; --orange-1:#fddec9; --orange-2:#fbbf97; --orange-3:#f99447; --orange-4:#db7823; --orange-5:#b4611b; --orange-6:#8f4c13; --orange-7:#6c380c; --orange-8:#4b2506; --orange-9:#2c1302; --orange-10:#160701;
+  --orange-0-rgb:254,243,235; --orange-1-rgb:253,222,201; --orange-2-rgb:251,191,151; --orange-3-rgb:249,148,71; --orange-4-rgb:219,120,35; --orange-5-rgb:180,97,27; --orange-6-rgb:143,76,19; --orange-7-rgb:108,56,12; --orange-8-rgb:75,37,6; --orange-9-rgb:44,19,2; --orange-10-rgb:22,7,1;
+  --gray-0:#f8f2ff; --gray-1:#e7e2ee; --gray-2:#d0cbd7; --gray-3:#b4aebb; --gray-4:#98939e; --gray-5:#7d7883; --gray-6:#635e69; --gray-7:#4a4550; --gray-8:#322e38; --gray-9:#1c1921; --gray-10:#0d0911;
+  --gray-0-rgb:248,242,255; --gray-1-rgb:231,226,238; --gray-2-rgb:208,203,215; --gray-3-rgb:180,174,187; --gray-4-rgb:152,147,158; --gray-5-rgb:125,120,131; --gray-6-rgb:99,94,105; --gray-7-rgb:74,69,80; --gray-8-rgb:50,46,56; --gray-9-rgb:28,25,33; --gray-10-rgb:13,9,17;
+  /* vai trò (60-30-10) */
+  --surface-0:var(--plum-10); --surface-1:var(--plum-9); --surface-2:var(--plum-8); --surface-3:var(--plum-7);
+  --frame-hi:var(--gold-1); --frame:var(--gold-4); --frame-lo:var(--gold-6); --title:var(--gold-2); --money:var(--gold-3);
+  --act-hi:var(--green-2); --act:var(--green-4); --act-lo:var(--green-6); --act-ink:var(--green-10);
+  --danger:var(--red-5); --danger-lo:var(--red-7); --ink:var(--plum-10); --text-hi:var(--gray-0); --text-mid:var(--gray-2); --text-lo:var(--gray-4);
+}
+/* === hết bảng màu === */
+:root{
+  --bg0:var(--gray-10); --bg1:var(--gray-10); --felt:var(--gray-9);
+  --gold:var(--gold-3); --goldL:var(--gold-1); --goldD:var(--gold-6);
+  --red:var(--red-5); --redD:var(--red-7); --green:var(--green-4); --violet:var(--plum-5);
+  --text:var(--gray-1); --mut:var(--gray-4);
+  --font:"Be Vietnam Pro","Segoe UI",system-ui,Roboto,sans-serif;
+  --display:"Be Vietnam Pro","Segoe UI",system-ui,sans-serif;
+}
+@font-face{font-family:"Be Vietnam Pro";src:url(../fonts/bevietnam-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Be Vietnam Pro";src:url(../fonts/bevietnam-SemiBold.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Be Vietnam Pro";src:url(../fonts/bevietnam-Bold.woff2) format("woff2");font-weight:700 900;font-display:swap}
+
+/* ---------- cảm giác app ---------- */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+html{-webkit-text-size-adjust:100%;touch-action:manipulation;overscroll-behavior:none}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  font-family:var(--font);color:var(--text);min-height:100dvh;overflow:hidden;
+  background:radial-gradient(120% 60% at 50% -10%,rgba(var(--gold-3-rgb),.10),transparent 60%),
+             radial-gradient(90% 60% at 50% 115%,rgba(var(--plum-5-rgb),.14),transparent 65%),
+             linear-gradient(180deg,var(--bg1),var(--bg0) 75%)}
+input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+img,svg,a{-webkit-user-drag:none;user-drag:none}
+:focus:not(:focus-visible){outline:none}
+[hidden]{display:none!important}
+
+/* ---------- nút ---------- */
+button{font:inherit;cursor:pointer;color:var(--text);min-height:44px;padding:9px 16px;border-radius:14px;border:1px solid transparent;
+  -webkit-touch-callout:none;touch-action:manipulation;transition:transform .08s,filter .08s;
+  background:linear-gradient(180deg,var(--gray-8),var(--gray-10)) padding-box,linear-gradient(160deg,rgba(var(--gold-1-rgb),.55),rgba(var(--gold-6-rgb),.45) 45%,rgba(var(--gold-1-rgb),.35)) border-box;
+  box-shadow:inset 0 1px 0 rgba(var(--gold-0-rgb),.10),inset 0 -2px 6px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.45)}
+@media (hover:hover){button:hover:not(:disabled){filter:brightness(1.15)}}
+button:active:not(:disabled){transform:scale(.97);filter:brightness(1.12)}
+button:disabled{opacity:.38;filter:saturate(.4);cursor:not-allowed}
+button.on{color:var(--goldL);background:linear-gradient(180deg,var(--gray-8),var(--gray-9)) padding-box,linear-gradient(160deg,var(--goldL),var(--gold)) border-box}
+/* nút chính: vàng lá dát + vệt sáng chạy */
+button.gold{position:relative;overflow:hidden;color:var(--gold-8);font-weight:800;letter-spacing:.4px;text-shadow:0 1px 0 rgba(var(--gold-0-rgb),.6);
+  background:linear-gradient(180deg,var(--gold-1) 0%,var(--gold-2) 38%,var(--gold-4) 62%,var(--gold-2) 100%) padding-box,linear-gradient(180deg,var(--gold-0),var(--gold-6)) border-box;
+  box-shadow:inset 0 1px 0 var(--gray-0),inset 0 -3px 0 rgba(var(--gold-7-rgb),.35),0 0 0 1px rgba(0,0,0,.6),0 6px 18px rgba(var(--gold-3-rgb),.28)}
+button.gold::after{content:'';position:absolute;top:0;bottom:0;width:40%;left:-60%;transform:skewX(-20deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:kitSheen 5.5s ease-in-out 1s infinite}
+@keyframes kitSheen{0%,70%{left:-60%}100%{left:130%}}
+body.calm button.gold::after{animation:none;display:none}
+/* nút phụ: đỏ son */
+button.pri{color:var(--gray-0);font-weight:700;text-shadow:0 1px 1px rgba(var(--red-9-rgb),.5);
+  background:linear-gradient(180deg,var(--red),var(--redD)) padding-box,linear-gradient(180deg,var(--goldL),var(--goldD)) border-box;
+  box-shadow:inset 0 1px 0 rgba(var(--orange-2-rgb),.35),inset 0 -3px 0 rgba(var(--red-9-rgb),.35),0 4px 14px rgba(var(--red-6-rgb),.35)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btns>button{flex:1}
+.linkbtn{all:unset;cursor:pointer;display:block;margin:10px auto 0;font-size:12px;color:var(--mut);text-decoration:underline;text-underline-offset:2px}
+.linkbtn.warn{color:var(--red-3)}
+
+/* ---------- bảng (modal) ---------- */
+.modal{position:fixed;inset:0;z-index:42;display:none;place-items:center;padding:14px;background:rgba(var(--gray-10-rgb),.74);backdrop-filter:blur(3px)}
+.modal.on{display:grid}
+.modal .box{width:100%;max-width:420px;max-height:92dvh;overflow:auto;padding:18px 20px;border-radius:18px;border:1px solid rgba(var(--gold-3-rgb),.25);
+  background:linear-gradient(170deg,rgba(var(--gray-9-rgb),.97),rgba(var(--gray-10-rgb),.98));
+  box-shadow:inset 0 0 0 3px rgba(var(--gray-10-rgb),.9),inset 0 0 0 4px rgba(var(--gold-3-rgb),.18),0 10px 30px rgba(0,0,0,.6);animation:kitPop .28s}
+.modal h2{margin:0 0 10px;color:var(--goldL);letter-spacing:.5px}
+@keyframes kitPop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* ---------- dòng cài đặt, công tắc, thanh âm lượng ---------- */
+.orow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.07);cursor:pointer}
+.orow span{font-size:14.5px}.orow small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.sw{appearance:none;-webkit-appearance:none;flex:none;width:46px;height:27px;border-radius:14px;position:relative;cursor:pointer;transition:.2s;margin:0;
+  background:rgba(0,0,0,.5);box-shadow:inset 0 0 0 1px rgba(var(--gold-3-rgb),.35)}
+.sw::after{content:'';position:absolute;left:3px;top:3px;width:21px;height:21px;border-radius:50%;transition:.2s;background:radial-gradient(circle at 40% 35%,var(--gray-0),var(--gold-2))}
+.sw:checked{background:linear-gradient(90deg,var(--goldD),var(--gold))}.sw:checked::after{left:22px}
+.vol{flex:1;max-width:170px;accent-color:var(--gold)}
+.ver{margin:12px 0 0;text-align:center;font-size:11.5px;color:var(--mut)}
+.ver a{color:var(--gold)}
+
+/* ---------- toast ---------- */
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;max-width:92vw;
+  padding:9px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;
+  background:linear-gradient(180deg,var(--gray-8),var(--gray-10));border:1px solid var(--gold)}
+#toast.on{opacity:1}
+
+/* ---------- tài khoản Google ---------- */
+.acct{margin:4px 0 12px;padding:12px;border-radius:14px;background:rgba(var(--gold-3-rgb),.07);border:1px solid rgba(var(--gold-3-rgb),.35)}
+.acctP{margin:0 0 10px;font-size:13px;line-height:1.45}
+.acctP b{display:block;font-size:14.5px;color:var(--goldL)}
+.acctP small{display:block;opacity:.8}
+#gBtn{min-height:44px;display:flex;justify-content:center}
+#acctIn{width:100%}
+
+/* ---------- góp ý ---------- */
+#fbSheet .box{text-align:left}
+#fbMsg,#fbWho{width:100%;margin:0 0 8px;padding:10px 12px;border-radius:12px;border:1px solid rgba(var(--gold-3-rgb),.4);background:#0006;color:var(--gray-0);font:14px/1.45 var(--font);resize:vertical}
+#fbMsg:focus,#fbWho:focus{outline:2px solid var(--gold-2);outline-offset:1px}
+.fbNote{margin:0 0 6px;font-size:11.5px;color:var(--mut);line-height:1.4}
+
+/* ---------- ghi công ---------- */
+.box.cred{text-align:center;max-width:380px}
+.cseal{width:54px;height:54px;margin:2px auto 8px;display:grid;place-items:center;border-radius:12px;font:900 24px/1 var(--display);color:var(--gold-8);
+  background:linear-gradient(180deg,var(--gold-1),var(--gold-4));box-shadow:inset 0 0 0 2px var(--gold-0),0 6px 16px rgba(0,0,0,.5);transform:rotate(-4deg)}
+.cred h2{margin:0;font-size:24px;letter-spacing:2px}
+.cred .cv{margin:2px 0 12px;font-size:11px;letter-spacing:.1em;color:var(--mut)}
+.cred dl{margin:0;padding:12px 0;border-top:1px solid rgba(var(--gold-3-rgb),.22);border-bottom:1px solid rgba(var(--gold-3-rgb),.22)}
+.cred dt{margin-top:11px;font-size:10.5px;letter-spacing:.12em;color:var(--gold);text-transform:uppercase}
+.cred dt:first-child{margin-top:0}
+.cred dd{margin:3px 0 0;font-size:13px;color:var(--gray-1);line-height:1.4}
+.cred dd.big{font-size:20px;font-weight:700;color:#fff}
+.cred dd small{display:block;font-size:10.5px;color:var(--mut)}
+.cthanks{margin:12px 0 2px;font-size:15px;color:var(--goldL)}
+.ccopy{margin:2px 0 14px;font-size:12px}
+.ccopy a{color:var(--gold-2);text-decoration:none;border-bottom:1px solid rgba(var(--gold-2-rgb),.35)}
+
+/* ---------- bảng tải APK ---------- */
+#apkSheet .box{text-align:left}
+.apkweb{display:flex;align-items:center;gap:10px;margin:10px 0 12px;padding:10px 12px;border-radius:12px;background:rgba(var(--green-3-rgb),.08);border:1px solid rgba(var(--green-3-rgb),.35);font-size:13px;line-height:1.4}
+.apkweb button{flex:none;min-height:38px;padding:6px 12px}
+.apkfacts{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.apkfacts li{display:flex;gap:10px;font-size:13px;line-height:1.45}
+.apkfacts li::before{content:"✓";flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font-weight:800;font-size:12px;color:var(--green-8);background:var(--green-2)}
+.apkfacts b{color:var(--goldL)}
+.apkfacts a{color:var(--green-2)}
+.apkIab{margin:10px 0 4px;padding:9px 11px;border-radius:10px;background:rgba(var(--red-3-rgb),.12);border:1px solid rgba(var(--red-3-rgb),.4);font-size:12.5px;line-height:1.45}
+.apkmore{margin-top:10px;font-size:12px;color:var(--mut)}
+.apkmore code{display:block;margin:3px 0 7px;padding:6px 8px;border-radius:8px;background:#0006;font:11px/1.4 ui-monospace,Consolas,monospace;word-break:break-all;user-select:all;-webkit-user-select:all}
+
+/* ---------- xoay ngang trên điện thoại: nhắc xoay dọc ---------- */
+#rotate{display:none}
+@media (orientation:landscape) and (max-height:500px){
+  #rotate{display:grid;position:fixed;inset:0;z-index:99;place-items:center;text-align:center;padding:20px;background:var(--bg0);color:var(--goldL);font-size:16px}
+}

@@ -1,0 +1,478 @@
+/* LUMA POKER — kiểm lõi luật. Chạy: node selftest.js  (thêm --nhanh để bớt số ván giả lập) */
+'use strict';
+const K = require('./core/cards.js'), T = require('./core/table.js'), EQ = require('./core/equity.js'),
+  BOT = require('./core/bot.js'), MD = require('./core/modes.js'), ECO = require('./core/economy.js'), SYNC = require('./kit/sync.js');
+const QUICK = process.argv.includes('--nhanh');
+let pass = 0, fail = 0;
+function ok(cond, name, extra) { if (cond) { pass++; if (process.env.LP_VERBOSE) console.log('  ✓ ' + name + (extra ? '  ' + extra : '')); } else { fail++; console.log('LỖI  ' + name + (extra ? '  ' + extra : '')); } }
+function section(n) { console.log('— ' + n); }
+const P = s => s.split(' ').map(K.parse);
+
+// ---------- 1. Đánh giá tay: so với bộ đánh giá 5 lá viết kiểu khác (sắp xếp, đếm) ----------
+section('Đánh giá tay');
+function naive5(c) { // độc lập với cards.evaluate: trả về [hạng, ...lá]
+  const r = c.map(x => x >> 2).sort((a, b) => b - a), s = c.map(x => x & 3);
+  const flush = s.every(x => x === s[0]);
+  const uniq = [...new Set(r)];
+  let straight = -1;
+  if (uniq.length === 5 && r[0] - r[4] === 4) straight = r[0];
+  if (uniq.length === 5 && r[0] === 12 && r[1] === 3 && r[4] === 0) straight = 3;
+  const cnt = {}; r.forEach(x => cnt[x] = (cnt[x] || 0) + 1);
+  const groups = Object.keys(cnt).map(Number).sort((a, b) => cnt[b] - cnt[a] || b - a);
+  const shape = groups.map(g => cnt[g]).join('');
+  if (flush && straight >= 0) return [8, straight];
+  if (shape === '41') return [7, ...groups];
+  if (shape === '32') return [6, ...groups];
+  if (flush) return [5, ...r];
+  if (straight >= 0) return [4, straight];
+  if (shape === '311') return [3, ...groups];
+  if (shape === '221') return [2, ...groups];
+  if (shape === '2111') return [1, ...groups];
+  return [0, ...r];
+}
+const cmpArr = (a, b) => { for (let i = 0; i < Math.max(a.length, b.length); i++) { const d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; };
+function naive7(c) { let best = null; for (let a = 0; a < 7; a++) for (let b = a + 1; b < 7; b++) { const h = c.filter((_, i) => i !== a && i !== b), v = naive5(h); if (!best || cmpArr(v, best) > 0) best = v; } return best; }
+{
+  const rng = K.seeded(7); let mism = 0; const n = QUICK ? 20000 : 120000;
+  const pairs = [];
+  for (let i = 0; i < n; i++) { const d = K.deck(rng), a = d.slice(0, 7), b = d.slice(7, 14); pairs.push([a, b]); }
+  for (const [a, b] of pairs) {
+    const fa = K.evaluate(a), fb = K.evaluate(b), na = naive7(a), nb = naive7(b);
+    if (Math.sign(fa - fb) !== Math.sign(cmpArr(na, nb)) || K.category(fa) !== na[0]) { mism++; if (mism < 4) console.log('   lệch', a.map(K.name).join(' '), b.map(K.name).join(' ')); }
+  }
+  ok(mism === 0, `so sánh ${n} cặp tay 7 lá với bộ đánh giá độc lập`, mism + ' lệch');
+}
+{ // tần suất hạng tay 7 lá so với xác suất lý thuyết
+  const exp = [.1741, .4383, .2350, .0483, .0462, .0303, .0260, .00168, .000311];
+  const rng = K.seeded(11), n = QUICK ? 200000 : 1000000, c = new Array(9).fill(0);
+  for (let i = 0; i < n; i++) { const d = K.deck(rng); c[K.category(K.evaluate(d.slice(0, 7)))]++; }
+  const bad = c.map((x, i) => { const p = x / n, sd = Math.sqrt(exp[i] * (1 - exp[i]) / n); return Math.abs(p - exp[i]) > 5 * sd + 1e-4 ? K.CAT[i] + ' ' + (p * 100).toFixed(3) + '% (lý thuyết ' + (exp[i] * 100).toFixed(3) + '%)' : null; }).filter(Boolean);
+  ok(!bad.length, `tần suất 9 hạng tay trên ${n} tay khớp lý thuyết`, bad.join('; '));
+}
+{
+  const E = s => K.evaluate(P(s)), cat = s => K.category(E(s));
+  ok(cat('As 2d 3c 4h 5s 9d Kc') === 4 && K.describe(E('As 2d 3c 4h 5s 9d Kc')) === 'Sảnh 5', 'sảnh A-2-3-4-5 là sảnh 5');
+  ok(cat('Ah 2h 3h 4h 5h 9d Kc') === 8, 'thùng phá sảnh A-5');
+  ok(E('Ah Kh Qh Jh Th 9d 8c') > E('9h Kh Qh Jh Th 2d 8c'), 'thùng phá sảnh lớn thắng TPS K');
+  ok(cat('Kh Kd Ks 8c 8s 8d 2c') === 6 && K.describe(E('Kh Kd Ks 8c 8s 8d 2c')) === 'Cù lũ K đầy 8', 'hai bộ ba thành cù lũ');
+  ok(E('Ah Ad Kc Kd Qs Qh 2c') > E('Ah Ad Kc Kd Js Jh Tc') && E('Ah Ad Kc Kd Qs Qh 2c') === E('Ah Ad Kc Kd Js Jh Qc'), 'ba đôi: lấy hai đôi cao nhất, lá phụ cao nhất');
+  ok(E('Ks Kd Kc Kh 2s 3d 9c') > E('Ks Kd Kc Kh 2s 3d 8c'), 'tứ quý: so lá phụ');
+  ok(E('2h 3h 4h 5h 7h Ad Ac') > E('As Ad Ac Kd Kc 2s 3s') === false, 'cù lũ thắng thùng');
+  ok(E('Th Jd Qc Kh Ah 2c 3c') > E('2h 4h 6h 8h Th Jd Qc') === false, 'thùng thắng sảnh');
+  const b = K.best5(P('Kh 8c 8s Kd Kc 2d 3s'));
+  ok(b.cat === 6 && b.cards.length === 5 && b.cards.every(c => [11, 6].includes(c >> 2)), 'best5 chỉ ra đúng 5 lá cù lũ', b.cards.map(K.name).join(' '));
+}
+
+// ---------- 2. Luật ván chơi: các tình huống viết tay ----------
+section('Luật ván');
+const mk = (stacks, o) => T.create(Object.assign({ seats: stacks.map((s, i) => s == null ? null : { id: 'p' + i, name: 'P' + i, stack: s }), sb: 50, bb: 100, button: 0 }, o || {}));
+{
+  const t = mk([10000, 10000, 10000]); T.startHand(t, K.seeded(1));
+  ok(t.hand.sbSeat === 1 && t.hand.bbSeat === 2 && t.hand.toAct === 0, '3 người: SB bên trái button, BB kế tiếp, button nói trước preflop');
+  T.act(t, 0, { type: 'fold' }); const ev = T.act(t, 1, { type: 'fold' });
+  ok(t.hand.done && t.seats[2].stack === 10050 && t.seats[1].stack === 9950, 'mọi người bỏ: BB ăn SB, được trả lại phần BB', JSON.stringify(t.seats.map(s => s.stack)));
+  ok(ev.some(e => e.t === 'refund' && e.amt === 50 && e.seat === 2), 'có sự kiện trả lại cược không ai theo');
+}
+{
+  const t = mk([10000, 10000]); T.startHand(t, K.seeded(2));
+  ok(t.hand.sbSeat === 0 && t.hand.bbSeat === 1 && t.hand.toAct === 0, 'đấu tay đôi: button là SB và nói trước preflop');
+  T.act(t, 0, { type: 'call' }); T.act(t, 1, { type: 'check' });
+  ok(t.hand.street === 1 && t.hand.toAct === 1 && t.hand.board.length === 3, 'đấu tay đôi: sau flop BB nói trước');
+  T.startHand; // không đổi
+}
+{
+  const t = mk([10000, 10000, 10000, 10000]); T.startHand(t, K.seeded(3)); // button 0, sb 1, bb 2, nói đầu 3
+  T.act(t, 3, { type: 'raise', to: 300 });
+  ok(T.legal(t).minTo === 500, 'tố tối thiểu = mức tố gần nhất (300 → 500)', T.legal(t).minTo);
+  let threw = false; try { T.act(t, 0, { type: 'raise', to: 400 }); } catch (e) { threw = true; }
+  ok(threw, 'tố thấp hơn mức tối thiểu bị chặn');
+}
+{ // all-in thiếu mức tố không mở lại quyền tố
+  const t = mk([10000, 350, 10000, 10000]); T.startHand(t, K.seeded(4)); // button0 sb1(350) bb2, nói đầu 3
+  T.act(t, 3, { type: 'raise', to: 300 }); T.act(t, 0, { type: 'call' });
+  T.act(t, 1, { type: 'raise', to: 350 });            // SB all-in 350: tăng 50 < 200
+  T.act(t, 2, { type: 'call' });                       // BB chưa nói trước đó → BB được tố, nhưng chọn theo
+  const L = T.legal(t);
+  ok(L.seat === 3 && !L.canRaise && L.toCall === 50, 'all-in thiếu mức tố: người đã nói chỉ được theo hoặc bỏ', JSON.stringify(L));
+}
+{ // pot phụ 3 tầng
+  const t = mk([100, 300, 500]); T.startHand(t, K.seeded(5)); // b0(100) sb1 bb2: nói đầu là 0
+  ok(!T.legal(t).canRaise, 'chip không đủ theo BB: chỉ được theo (all-in) hoặc bỏ');
+  T.act(t, 0, { type: 'call' });                                   // all-in 100
+  T.act(t, 1, { type: 'raise', to: 300 });                         // SB all-in 300
+  ok(!T.legal(t).canRaise, 'mọi người khác đã all-in: BB chỉ được theo');
+  T.act(t, 2, { type: 'call' });
+  ok(t.hand.done, 'mọi người all-in: tự lật hết bài chung và kết thúc');
+  const ps = T.pots(t).map(p => [p.amt, p.elig.join(''), !!p.refund].join('/'));
+  ok(ps.join(' ') === '300/012/false 400/12/false', 'chia pot: chính 300 (3 người), phụ 400 (2 người)', ps.join(' '));
+  ok(t.seats.reduce((a, s) => a + s.stack, 0) === 900 && t.seats[2].stack >= 200, 'tổng chip không đổi sau pot phụ, BB giữ phần không phải theo');
+}
+{ // tố lớn không ai theo: phần thừa được trả lại riêng
+  const t = mk([10000, 1000, 10000]); T.startHand(t, K.seeded(15));
+  T.act(t, 0, { type: 'raise', to: 3000 }); T.act(t, 1, { type: 'call' }); T.act(t, 2, { type: 'fold' });
+  const ps = T.pots(t).map(p => [p.amt, p.elig.join(''), !!p.refund].join('/'));
+  ok(ps.join(' ') === '2100/01/false 2000/0/true', 'tố 3000, SB all-in 1000: pot 2100, trả lại 2000', ps.join(' '));
+}
+{ // hòa: chia đôi, chip lẻ cho người gần bên trái button
+  const t = mk([1000, 1000, 1000], { sb: 25, bb: 50, ante: 1 });
+  t.button = 0; t.handNo = 0;
+  // ép bộ bài: bài chung là sảnh A-K-Q-J-T, ai cũng hòa
+  const rig = () => { const H = t.hand; H.board = []; H.deck = P('2c Th Jd Qs 3d Kc 4s Ad').reverse(); }; // đốt, flop, đốt, turn, đốt, river
+  T.startHand(t, K.seeded(6)); rig();
+  t.hand.hole = { 0: P('2s 3s'), 1: P('2h 3h'), 2: P('4c 4d') };
+  T.act(t, 0, { type: 'call' }); T.act(t, 1, { type: 'call' });
+  T.act(t, 2, { type: 'raise', to: 100 }); T.act(t, 0, { type: 'call' }); T.act(t, 1, { type: 'fold' }); // pot = 3 ante + 50 + 100*2 = 253
+  while (!t.hand.done) { const L = T.legal(t); T.act(t, L.seat, { type: 'check' }); }
+  const w = t.hand.events.find(e => e.t === 'win');
+  ok(w && w.split && w.seats.join() === '2,0', 'hòa bài chung: chia đôi', JSON.stringify(w));
+  ok(t.seats.map(s => s.stack).join() === '1025,949,1026', 'pot lẻ 253: chip lẻ cho người gần bên trái button (ghế 2)', t.seats.map(s => s.stack).join());
+}
+{ // bot không thấy bài người khác
+  const t = mk([5000, 5000, 5000]); T.startHand(t, K.seeded(8));
+  const v = T.view(t, 1);
+  ok(v.players[1].cards && v.players[1].cards.length === 2 && v.players[0].cards === null && v.players[2].cards === null, 'view chỉ chứa bài của chính ghế đó');
+  ok(!('deck' in v) && !JSON.stringify(v).includes('hole'), 'view không chứa bộ bài và bài úp');
+}
+
+// ---------- 3. Giả lập hàng loạt: hành động ngẫu nhiên hợp lệ, kiểm bảo toàn chip ----------
+section('Giả lập');
+function randomAction(L, rng) {
+  const r = rng();
+  if (L.canRaise && r < .25) { const to = L.minTo + Math.floor(rng() * (L.maxTo - L.minTo + 1)); return { type: 'raise', to: rng() < .15 ? L.maxTo : to }; }
+  if (r < .45 && L.toCall > 0) return { type: 'fold' };
+  return { type: L.canCheck ? 'check' : 'call' };
+}
+for (const size of [2, 6, 9]) {
+  const rng = K.seeded(100 + size), hands = QUICK ? 3000 : 20000; let errs = 0, maxSteps = 0, sidePots = 0;
+  for (let h = 0; h < hands; h++) {
+    const stacks = []; for (let i = 0; i < size; i++) stacks.push(rng() < .1 ? null : 100 + Math.floor(rng() * 20000));
+    if (stacks.filter(x => x).length < 2) continue;
+    const t = mk(stacks, { button: Math.floor(rng() * size) }); const before = T.totalChips(t);
+    try {
+      T.startHand(t, rng); let steps = 0;
+      while (!t.hand.done) { const L = T.legal(t); T.act(t, L.seat, randomAction(L, rng)); if (++steps > 500) throw new Error('không kết thúc'); }
+      maxSteps = Math.max(maxSteps, steps);
+      if (T.pots(t).filter(p => !p.refund).length > 1) sidePots++;
+      if (T.totalChips(t) !== before) throw new Error('mất chip ' + before + '→' + T.totalChips(t));
+      if (t.seats.some(s => s && s.stack < 0)) throw new Error('chip âm');
+    } catch (e) { errs++; if (errs < 4) console.log('   ván lỗi', size, h, e.message); }
+  }
+  ok(errs === 0, `${hands} ván ngẫu nhiên ${size} ghế: không lỗi, chip bảo toàn (có ${sidePots} ván nhiều pot)`);
+}
+{ // bàn liên tục: dời button, người hết chip đứng dậy
+  const rng = K.seeded(55), t = mk([3000, 3000, 3000, 3000, 3000, 3000]); let hands = 0, err = '';
+  try {
+    while (t.seats.filter(s => s && s.stack > 0).length > 1 && hands < 5000) {
+      const b0 = t.button; T.startHand(t, rng); hands++;
+      if (hands > 1 && t.button === b0) { err = 'button không dời'; break; }
+      while (!t.hand.done) { const L = T.legal(t); T.act(t, L.seat, randomAction(L, rng)); }
+    }
+  } catch (e) { err = e.message; }
+  ok(!err && T.totalChips(t) === 18000, `bàn 6 người chơi liên tục ${hands} ván tới khi còn 1 người`, err);
+}
+
+// ---------- 4. Bot ----------
+section('Bot');
+{
+  const rng = K.seeded(77), n = QUICK ? 150 : 600; let errs = 0, acts = { fold: 0, check: 0, call: 0, raise: 0 }, tells = 0;
+  for (let h = 0; h < n; h++) {
+    const t = mk([8000, 8000, 8000, 8000, 8000, 8000], { button: h % 6 }); const ps = BOT.PERSONAS;
+    try {
+      T.startHand(t, rng);
+      while (!t.hand.done) { const L = T.legal(t), v = T.view(t, L.seat), d = BOT.decide(v, ps[(L.seat + h) % ps.length], rng, 'easy'); acts[d.type]++; if (d.tell) tells++; T.act(t, L.seat, d); }
+      if (T.totalChips(t) !== 48000) throw new Error('mất chip');
+    } catch (e) { errs++; if (errs < 3) console.log('   bot lỗi', e.message); }
+  }
+  ok(errs === 0, `${n} ván 6 bot: không lỗi`, JSON.stringify(acts));
+  ok(acts.fold > 0 && acts.raise > 0 && acts.call > 0, 'bot có đủ bỏ, theo, tố', JSON.stringify(acts));
+  ok(tells > 0, 'bot có lộ cử chỉ (tell)', tells);
+}
+{ // bot chặt bỏ nhiều hơn bot lỏng
+  const rng = K.seeded(91), cnt = id => { let f = 0, all = 0; for (let h = 0; h < (QUICK ? 120 : 300); h++) { const t = mk([8000, 8000, 8000, 8000]); T.startHand(t, rng);
+    const L = T.legal(t), d = BOT.decide(T.view(t, L.seat), BOT.persona(id), rng, 'normal'); all++; if (d.type === 'fold') f++; } return f / all; };
+  const tight = cnt('ba'), loose = cnt('vy');
+  ok(tight > loose + .15, 'Bác Ba (chặt) bỏ bài preflop nhiều hơn Vy Liều', (tight * 100).toFixed(0) + '% vs ' + (loose * 100).toFixed(0) + '%');
+}
+
+// ---------- 4b. Bot giả người ----------
+section('Bot giả người');
+{ // lối chơi đọc được: người quan sát (chỉ thấy hành động công khai) chơi vài chục ván là phân biệt được lỏng/chặt, hung/hiền
+  const rng = K.seeded(5), ids = ['vy', 'ba', 'phu', 'tuan', 'hung', 'bin'], obs = BOT.mindNew(), n = QUICK ? 120 : 300;
+  const minds = ids.map((_, k) => BOT.mindNew(K.seeded(50 + k)));
+  for (let h = 0; h < n; h++) {
+    const t = T.create({ seats: ids.map(id => ({ id, name: id, stack: 8000 })), sb: 50, bb: 100, button: h % 6 });
+    const feed = evs => evs.forEach(e => { BOT.mindSee(obs, e, ids, -1); minds.forEach((m, k) => BOT.mindSee(m, e, ids, k)); });
+    feed(T.startHand(t, rng));
+    while (!t.hand.done) { const L = T.legal(t), d = BOT.decide(T.view(t, L.seat), BOT.persona(ids[L.seat]), rng, 'normal', minds[L.seat]); feed(T.act(t, L.seat, d)); }
+  }
+  const pf = id => BOT.profile(obs, id);
+  ok(pf('vy').vpip > pf('ba').vpip + .25 && pf('bin').vpip > pf('hung').vpip + .15, 'sau ' + n + ' ván: thấy rõ ai chơi lỏng ai chơi chặt',
+    ids.map(id => id + ' ' + (pf(id).vpip * 100).toFixed(0) + '%').join(' · '));
+  ok(pf('vy').aggr > pf('phu').aggr + .15 && pf('tuan').aggr > pf('ba').aggr, 'thấy rõ ai hay tố ai chỉ theo', ids.map(id => id + ' ' + (pf(id).aggr * 100).toFixed(0)).join(' · '));
+  // mới vài ván (20) đã đoán đúng người lỏng nhất trong Vy/Bác Ba
+  const o2 = BOT.mindNew(), r2 = K.seeded(9);
+  for (let h = 0; h < 20; h++) { const t = T.create({ seats: ids.map(id => ({ id, name: id, stack: 8000 })), sb: 50, bb: 100, button: h % 6 }); const f = evs => evs.forEach(e => BOT.mindSee(o2, e, ids, -1)); f(T.startHand(t, r2)); while (!t.hand.done) { const L = T.legal(t); f(T.act(t, L.seat, BOT.decide(T.view(t, L.seat), BOT.persona(ids[L.seat]), r2, 'normal'))); } }
+  ok(BOT.profile(o2, 'vy').vpip > BOT.profile(o2, 'ba').vpip, 'chỉ 20 ván đã thấy Vy vào bài nhiều hơn Bác Ba', (BOT.profile(o2, 'vy').vpip * 100).toFixed(0) + '% vs ' + (BOT.profile(o2, 'ba').vpip * 100).toFixed(0) + '%');
+}
+{ // bot khôn đổi cách chơi theo người đang tố: gặp "tảng đá" tố thì bỏ nhiều hơn gặp "kẻ liều" tố
+  const rock = { h: 40, vp: 6, pf: 2, ag: 4, ca: 10, fo: 60, fb: 10, fbN: 14 }, mani = { h: 40, vp: 30, pf: 20, ag: 50, ca: 15, fo: 10, fb: 2, fbN: 14 };
+  const run = (opp, persona) => { const rng = K.seeded(33); let fold = 0, all = 0;
+    for (let h = 0; h < (QUICK ? 200 : 500); h++) {
+      const t = mk([8000, 8000]); T.startHand(t, rng);
+      T.act(t, t.hand.toAct, { type: 'call' }); T.act(t, t.hand.toAct, { type: 'check' }); // lên flop
+      const a = t.hand.toAct; T.act(t, a, { type: 'raise', to: 150 });                 // người kia tố
+      const m = BOT.mindNew(K.seeded(1000 + h)); m.sm = 0; m.opp['p' + a] = Object.assign({}, opp);
+      const d = BOT.decide(T.view(t, t.hand.toAct), BOT.persona(persona), rng, 'normal', m); all++; if (d.type === 'fold') fold++;
+    } return fold / all; };
+  const kr = run(rock, 'khang'), km = run(mani, 'khang'), pr = run(rock, 'phu'), pm = run(mani, 'phu');
+  ok(kr > km + .1, 'bot khôn (Giáo sư Khang): gặp người chặt tố thì bỏ nhiều hơn gặp người liều', (kr * 100).toFixed(0) + '% vs ' + (km * 100).toFixed(0) + '%');
+  ok(Math.abs(pr - pm) < .03, 'bot thường (lối Mập Phú) giữ nguyên lối chơi, dễ đoán', (pr * 100).toFixed(0) + '% vs ' + (pm * 100).toFixed(0) + '%');
+  ok(BOT.PERSONAS.filter(p => p.smart).length >= 2 && BOT.PERSONAS.filter(p => p.smart).length <= 4, 'đa số bot dễ đoán, vài bot khôn', BOT.PERSONAS.filter(p => p.smart).map(p => p.name).join(', '));
+}
+{ // cay cú: KHÔNG phải luật chắc chắn — người dễ cay, người không; cay nhiều ít khác nhau; nguôi lúc nào cũng không chắc
+  const r = K.seeded(12); let tilted = 0, sizes = new Set();
+  for (let k = 0; k < 300; k++) { const m = BOT.mindHandEnd(BOT.mindNew(r), 80, r); if (m.tilt > 0) { tilted++; sizes.add(m.tilt); } }
+  ok(tilted > 60 && tilted < 270, 'thua đau: chỉ một phần bot cay (không đoán chắc được)', tilted + '/300 cay, mức ' + [...sizes].sort().join(','));
+  ok(sizes.size >= 3, 'mức cay mỗi lần mỗi khác');
+  const f = (m, seed) => { const rng = K.seeded(seed); let fo = 0; for (let h = 0; h < 200; h++) { const t = mk([8000, 8000, 8000, 8000]); T.startHand(t, rng); const L = T.legal(t); if (BOT.decide(T.view(t, L.seat), BOT.persona('ba'), rng, 'normal', m).type === 'fold') fo++; } return fo / 200; };
+  const calm = BOT.mindNew(K.seeded(2)), mad = Object.assign(BOT.mindNew(K.seeded(2)), { tilt: 5 });
+  const a = f(calm, 3), b = f(mad, 3);
+  ok(b < a - .1, 'lúc đang cay thì chơi lỏng hơn', (a * 100).toFixed(0) + '% bỏ → ' + (b * 100).toFixed(0) + '%');
+  for (let h = 0; h < 40; h++) BOT.mindSee(mad, { t: 'hand' }, [], 0);
+  ok(mad.tilt === 0, 'lâu dần thì nguôi');
+  // cùng một lối chơi nhưng mỗi "người" một khác (không ai giống hệt ai)
+  const rates = [0, 1, 2, 3, 4].map(k => f(BOT.mindNew(K.seeded(200 + k)), 3));
+  ok(new Set(rates.map(x => x.toFixed(3))).size >= 4, 'cùng lối Bác Ba, 5 người khác nhau bỏ bài khác nhau', rates.map(x => (x * 100).toFixed(0) + '%').join(' '));
+  let smart = 0; for (let k = 0; k < 500; k++) if (BOT.mindNew(r).sm > 0) smart++;
+  ok(smart > 20 && smart < 120, 'thỉnh thoảng bot thường cũng khôn', smart + '/500');
+}
+{ // thời gian nghĩ như người
+  const rng = K.seeded(4), v = { legal: { toCall: 100, stack: 8000, bet: 0, maxTo: 8000 }, street: 'flop', bb: 100 }, ms = [];
+  for (let k = 0; k < 400; k++) ms.push(BOT.thinkMs(v, { type: ['fold', 'check', 'call', 'raise'][k % 4], to: 300 }, BOT.PERSONAS[k % 10], rng));
+  const big = []; for (let k = 0; k < 100; k++) big.push(BOT.thinkMs(v, { type: 'raise', to: 8000 }, BOT.persona('mai'), rng));
+  const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+  const med = ms.slice().sort((a, b) => a - b)[200], slow = ms.filter(x => x > BOT.HECKLE_MS).length;
+  ok(med < 2500 && Math.max(...ms) <= 12500, 'đa số bấm nhanh (không bắt cả bàn chờ)', 'trung vị ' + med + ' ms, ' + Math.min(...ms) + '–' + Math.max(...ms) + ' ms');
+  ok(slow > 0 && slow < 30, 'hiếm khi nghĩ lâu tới mức bị giục', slow + '/400 lần');
+  ok(avg(big) > avg(ms) + 1000, 'tất tay thì nghĩ lâu hơn', Math.round(avg(big)) + ' vs ' + Math.round(avg(ms)) + ' ms');
+  const m = BOT.mindNew(K.seeded(7)), r2 = K.seeded(8), before = [], after = [];
+  for (let k = 0; k < 200; k++) before.push(BOT.thinkMs(v, { type: 'call' }, BOT.persona('ba'), r2, m));
+  BOT.mindHeckled(m); for (let k = 0; k < 200; k++) after.push(BOT.thinkMs(v, { type: 'call' }, BOT.persona('ba'), r2, m));
+  ok(avg(after) < avg(before) * .6 && Math.max(...after) < BOT.HECKLE_MS, 'bị giục thì nhanh tay hẳn, không nghĩ lâu nữa', Math.round(avg(before)) + ' → ' + Math.round(avg(after)) + ' ms');
+  for (let h = 0; h < 6; h++) BOT.mindSee(m, { t: 'hand' }, [], 0);
+  ok(m.hurry === 0, 'vài ván sau thì về nhịp cũ');
+  ok(avg(ms.filter((_, k) => k % 10 === 5)) > avg(ms.filter((_, k) => k % 10 === 1)), 'người chậm (Bác Ba) nghĩ lâu hơn người nhanh (Vy)');
+}
+
+// ---------- AI Tool: 10 ván miễn phí mỗi ngày, hết thì VIP ----------
+section('AI Tool');
+{
+  const AI = require('./core/aitool.js'), t0 = new Date(2026, 11, 21, 9).getTime(); const st = {};
+  let ok10 = 0; for (let h = 0; h < 15; h++) if (AI.use(st, t0, 'h' + h)) ok10++;
+  ok(ok10 === 10 && AI.freeLeft(st, t0) === 0, 'mỗi ngày dùng miễn phí đúng 10 ván', ok10 + ' ván');
+  ok(AI.use(st, t0, 'h9') && AI.canUse(st, t0, 'h9'), 'ván đang dùng thì dùng tiếp tới hết ván (không trừ thêm)');
+  ok(!AI.canUse(st, t0, 'h99'), 'hết lượt thì ván mới không dùng được');
+  const t1 = new Date(2026, 11, 22, 0, 5).getTime();
+  ok(AI.freeLeft(st, t1) === 10 && AI.canUse(st, t1, 'x'), 'qua ngày mới: đầy lại 10 ván');
+  const s2 = { d: AI.dayKey(t0), n: 10 }; AI.buy(s2, t0, 'd1');
+  let vv = 0; for (let h = 0; h < 40; h++) if (AI.use(s2, t0 + h * 60e3, 'v' + h)) vv++;
+  ok(vv === 40 && AI.isVip(s2, t0 + 23 * 3600e3) && !AI.isVip(s2, t0 + 24 * 3600e3 + 1), 'VIP 1 ngày: hết lượt miễn phí vẫn dùng không giới hạn, đúng 24 giờ', vv + ' ván');
+  const s3 = {}; AI.buy(s3, t0, 'd3'); AI.buy(s3, t0, 'w1');
+  ok(Math.round((s3.vip - t0) / 864e5) === 10, 'mua thêm thì cộng dồn hạn VIP (3 + 7 = 10 ngày)');
+  const s4 = { d: AI.dayKey(t0), n: 10 }; AI.buy(s4, t0, 'd1'); const later = t0 + 864e5 + 1000;
+  ok(!AI.isVip(s4, later) && AI.freeLeft(s4, later) === 10, 'hết VIP thì về 10 ván miễn phí');
+  ok(AI.PLANS.map(p => p.days).join() === '1,3,7' && AI.PLANS.every(p => p.gold > 0), 'gói VIP: ngày / 3 ngày / tuần, trả bằng vàng', AI.PLANS.map(p => p.label + ' ' + p.gold).join(' · '));
+}
+
+// ---------- 5. Sit & Go ----------
+section('Sit & Go');
+for (const size of MD.SIZES) {
+  const rng = K.seeded(300 + size), cfg = MD.SNG[0], prizes = MD.prizes(size, cfg.fee);
+  ok(prizes.reduce((a, b) => a + b, 0) <= size * cfg.fee && prizes.length === MD.payout(size).length, `thưởng Sit & Go ${size} ghế không vượt tổng phí`, prizes.join('/'));
+  const seats = []; for (let i = 0; i < size; i++) seats.push({ id: 'b' + i, name: 'B' + i, stack: cfg.stack });
+  const t = T.create({ seats, sb: 10, bb: 20, button: 0 }); let hands = 0, order = [], err = '';
+  try {
+    while (t.seats.filter(s => s.stack > 0).length > 1 && hands < 3000) {
+      const L0 = MD.level(hands); t.sb = L0.sb; t.bb = L0.bb; t.ante = L0.ante;
+      T.startHand(t, rng); hands++;
+      while (!t.hand.done) { const L = T.legal(t); T.act(t, L.seat, BOT.decide(T.view(t, L.seat), BOT.PERSONAS[L.seat % 10], rng, 'easy')); }
+      t.seats.forEach((s, i) => { if (s.stack === 0 && !order.includes(i)) order.push(i); });
+    }
+  } catch (e) { err = e.message; }
+  ok(!err && t.seats.filter(s => s.stack > 0).length === 1 && T.totalChips(t) === size * cfg.stack, `Sit & Go ${size} bot chơi tới khi còn 1 người (${hands} ván, tới cấp ${MD.level(hands).idx + 1})`, err);
+}
+
+// ---------- 6. Tỉ lệ thắng, "có thể lên" ----------
+section('Tỉ lệ thắng');
+{
+  const rng = K.seeded(5), aa = EQ.equity(P('As Ad'), [], 1, 4000, rng).eq, sevtwo = EQ.equity(P('7c 2d'), [], 1, 4000, rng).eq;
+  ok(Math.abs(aa - .852) < .025, 'AA trước 1 tay ngẫu nhiên ≈ 85%', (aa * 100).toFixed(1) + '%');
+  ok(Math.abs(sevtwo - .346) < .025, '72 khác chất ≈ 35%', (sevtwo * 100).toFixed(1) + '%');
+  const dr = EQ.draws(P('Kd Kc'), P('Kh 8c 8s'));
+  ok(dr.length && dr[0].cat === 7 && dr[0].ranks.join() === 'K' && dr[0].outs === 1, 'ảnh mẫu: K♦K♣ + K♥8♣8♠ → có thể lên Tứ quý (bất kỳ K, 1 lá)', JSON.stringify(dr.map(d => d.name + ':' + d.ranks.join(''))));
+  const m = EQ.meter(P('Kd Kc'), P('Kh 8c 8s'), 300, rng);
+  ok(m >= 90, 'thanh sức mạnh cù lũ ≥ 90/100', m);
+}
+
+// ---------- 6b. Thầy chỉ bài ----------
+section('Thầy chỉ bài');
+{
+  const CO = require('./core/coach.js');
+  ok(CO.chen(P('As Ad')) === 20 && CO.chen(P('7c 2d')) <= 0 && CO.chen(P('Ah Kh')) === 12, 'điểm bài khởi đầu: AA 20, AKs 12, 72o thấp', [CO.chen(P('As Ad')), CO.chen(P('Ah Kh')), CO.chen(P('7c 2d'))].join());
+  // dựng một ván thật, đẩy tới lượt người chơi ghế 0 rồi hỏi Thầy bằng đúng view của ghế 0
+  const mk = (n, rngSeed) => { const t = T.create({ seats: Array.from({ length: n }, (_, i) => ({ id: 'p' + i, name: 'P' + i, stack: 10000 })), sb: 50, bb: 100, button: n - 1 }); T.startHand(t, K.seeded(rngSeed)); return t; };
+  let bad = 0, seen = 0, kinds = {}, leak = 0;
+  for (let sd = 1; sd <= (QUICK ? 60 : 200); sd++) {
+    const t = mk(6, sd), rng = K.seeded(sd * 7);
+    while (!t.hand.done) {
+      const L = T.legal(t); if (!L) break;
+      const v = T.view(t, L.seat);
+      if (L.seat === 0) {
+        if (v.players.some((p, i) => i !== 0 && p && p.cards && !t.hand.done && !t.hand.revealed)) leak++;
+        const a = CO.advise(v, { iters: 250, rng }); seen++; kinds[a.best] = (kinds[a.best] || 0) + 1;
+        const legalOk = a.best === 'fold' || (a.best === 'check' && L.canCheck) || (a.best === 'call' && L.canCall) || (a.best === 'raise' && L.canRaise && a.to >= L.minTo && a.to <= L.maxTo);
+        if (!legalOk || !a.why.length || !(a.need >= 0 && a.need < 1)) bad++;
+        const g = CO.grade(a, { type: a.best, to: a.to }); if (!g.ok) bad++;
+        T.act(t, 0, { type: a.best, to: a.to });
+      } else { const d = BOT.decide(v, BOT.PERSONAS[L.seat % 10], rng); T.act(t, L.seat, d); }
+    }
+  }
+  ok(!bad && seen > 100, `Thầy luôn khuyên một nước hợp lệ, có lý do, và tự chấm đúng (${seen} lượt: ${JSON.stringify(kinds)})`, bad + ' sai');
+  ok(!leak, 'Thầy chỉ nhận view của ghế mình: không có bài úp người khác');
+  // tình huống cụ thể
+  const spot = (hole, board, pot, toCall, opp) => {
+    const players = [{ cards: P(hole), inHand: true, stack: 9000 }]; for (let i = 0; i < opp; i++) players.push({ cards: null, inHand: true, folded: false, stack: 9000 });
+    return CO.advise({ seat: 0, button: opp, bb: 100, street: board ? ['', '', '', 'flop', 'turn', 'river'][P(board).length] : 'preflop', board: board ? P(board) : [], players,
+      legal: { toCall, pot, stack: 9000, bet: 0, highBet: toCall, minTo: Math.max(200, toCall * 2), maxTo: 9000, canRaise: true, canCheck: !toCall, canCall: !!toCall } }, { iters: 3000, rng: K.seeded(9) });
+  };
+  const flush = spot('Ah 5h', 'Kh 9h 2c', 600, 100, 1);
+  ok(flush.best !== 'fold' && flush.outs.n >= 9, 'thiếu 1 lá ra thùng, phải theo rẻ: không khuyên bỏ, đếm ≥ 9 lá ăn', flush.best + ' ' + flush.outs.n);
+  const air = spot('7c 2d', 'Ks Qs 9h', 300, 300, 1);
+  ok(air.best === 'fold', 'mậu thầu 7 cao trước cược bằng pot: khuyên bỏ', air.best + ' ' + (air.eqA * 100).toFixed(0) + '%');
+  const nuts = spot('Ks Kd', 'Kh 8c 2s', 400, 0, 2);
+  ok(nuts.best === 'raise', 'sám cô K không ai cược: khuyên tố', nuts.best);
+  ok(spot('As Ad', '', 150, 100, 5).best === 'raise' && spot('7c 2d', '', 150, 100, 5).best === 'fold', 'trước flop: AA tố, 72 bỏ');
+  const fr = CO.review([{ adv: flush, action: { type: 'fold' } }], { net: -100, folded: true });
+  ok(fr.worst && fr.worst.level === 'sai' && /Bỏ bài khi có \d+% mà chỉ cần \d+%/.test(fr.worst.text), 'xem lại: bỏ bài sai thì chỉ ra "Bỏ bài khi có X% mà chỉ cần Y%"', fr.worst && fr.worst.text);
+  const gr = CO.review([{ adv: air, action: { type: 'fold' } }], { net: -100, folded: true });
+  ok(!gr.worst && gr.stars === 3, 'xem lại: bỏ đúng thì 3 sao');
+  // sổ tay đối thủ: Thầy tự học, không biết trước tính cách bot
+  ok(CO.strongShown(P('As Ad'), P('Kh 8c 2s')) === 1 && CO.strongShown(P('7c 2d'), P('Ks Qs 9h')) === 0 && CO.strongShown(P('Kd 9c'), P('Kh 8c 2s')) === 1 && CO.strongShown(P('8d 3c'), P('Kh 8c 2s')) === 0,
+    'bài đã lật: đôi lớn nhất trở lên là mạnh, đôi nhỏ/mậu thầu là yếu');
+  const bk = {}, seats = [null, { key: 'x', name: 'X' }];
+  const hand = (cards, tell) => CO.noteHand(bk, { seats, acts: [{ seat: 1, kind: 'raise', street: 'preflop' }, { seat: 1, kind: 'bet', street: 'flop' }], tells: tell ? [{ seat: 1, text: 'gãi tai' }] : [], shown: cards ? { 1: P(cards) } : {}, board: P('Kh 8c 2s 5d 9h') });
+  hand('Ks Kd', 1);
+  ok(CO.readTell(bk, 'x', 'gãi tai').means === 'unknown', 'mới thấy cử chỉ 1 lần lật bài: Thầy nói chưa biết nghĩa');
+  hand('As Ac', 1); hand(null, 1);
+  const rt = CO.readTell(bk, 'x', 'gãi tai');
+  ok(rt.means === 'strong' && rt.n === 2 && rt.seen === 3, '2 lần lật bài đều mạnh: Thầy học được "mạnh"; ván không lật không tính', JSON.stringify(rt));
+  for (let i = 0; i < 6; i++) hand(null, 0);
+  const sy = CO.style(bk, 'x');
+  ok(sy && sy.tags.indexOf('hay tố') >= 0 && sy.tags.indexOf('chơi rất nhiều tay') >= 0, 'sau 8 ván: nhận ra người chơi nhiều tay và hay tố', sy && sy.say);
+  ok(!CO.style({ y: { name: 'Y', hands: 5, vpip: 5, pfr: 5, agg: 5, pas: 0, tells: {} } }, 'y'), 'chưa đủ 8 ván thì chưa kết luận lối chơi');
+  const tspot = means => CO.advise({ seat: 0, button: 1, bb: 100, street: 'flop', board: P('Kh 8c 2s'), players: [{ cards: P('8d 8h'.replace('8h', '9h')), inHand: true, stack: 9000 }, { cards: null, inHand: true, stack: 9000 }],
+    legal: { toCall: 300, pot: 600, stack: 9000, bet: 0, highBet: 300, minTo: 600, maxTo: 9000, canRaise: true, canCheck: false, canCall: true } }, { iters: 3000, rng: K.seeded(5), tells: [{ name: 'X', text: 'gãi tai', means, n: 3, k: means === 'strong' ? 3 : 0, seen: 3 }] });
+  const tb = tspot('bluff'), ts = tspot('strong');
+  ok(tb.eqA > ts.eqA + .05 && tb.why.some(w => /tố lừa/.test(w)), `cử chỉ đã học làm đổi tỉ lệ thắng: biết hay tố lừa ${Math.round(tb.eqA * 100)}% > biết bài mạnh ${Math.round(ts.eqA * 100)}%`);
+  // chạy thật với bot: sổ tay chỉ ghi từ view của ghế mình + hành động công khai
+  const book = {}; let shownBad = 0;
+  for (let sd = 1; sd <= (QUICK ? 80 : 400); sd++) {
+    const t = T.create({ seats: Array.from({ length: 6 }, (_, i) => ({ id: i ? BOT.PERSONAS[i - 1].id : 'me', name: 'P' + i, stack: 10000 })), sb: 50, bb: 100, button: sd % 6 });
+    T.startHand(t, K.seeded(sd + 900)); const rng = K.seeded(sd * 3), tl = [];
+    while (!t.hand.done) {
+      const L = T.legal(t); if (!L) break;
+      const v = T.view(t, L.seat), d = BOT.decide(v, BOT.PERSONAS[L.seat ? L.seat - 1 : 7], rng);
+      if (L.seat && d.tell && t.hand.street > 0) tl.push({ seat: L.seat, text: d.tell.text });
+      T.act(t, L.seat, d);
+    }
+    const v = T.view(t, 0), shown = {}, acts = []; let st = 'preflop';
+    v.players.forEach((p, i) => { if (i && p.cards) { shown[i] = p.cards; if (t.hand.p[i].folded) shownBad++; } });
+    t.hand.events.forEach(e => { if (e.t === 'street') st = e.street; if (e.t === 'act') acts.push({ seat: e.seat, kind: e.kind, street: st }); });
+    CO.noteHand(book, { seats: v.players.map((p, i) => i ? { key: p.id, name: p.name } : null), acts, tells: tl, shown, board: v.board });
+  }
+  ok(!shownBad, 'sổ tay không bao giờ có bài của người đã bỏ (chỉ bài lật ở showdown)');
+  const rh = CO.readTell(book, 'hung', 'vuốt cằm'), sh = CO.style(book, 'hung'), sv = CO.style(book, 'vy');
+  ok(rh.means !== 'bluff' && sh && sv && sv.vpip > sh.vpip, `học thật qua ván: Lão Hùng vuốt cằm = ${rh.means} (${rh.k}/${rh.n}); Vy vào bài ${Math.round(sv.vpip * 100)}% > Hùng ${Math.round(sh.vpip * 100)}%`);
+}
+
+// ---------- 7. Ví, nhiệm vụ ----------
+section('Ví và nhiệm vụ');
+{
+  let s = ECO.fresh();
+  ok(s.chips === ECO.START_CHIPS && s.gold === 0 && !('gems' in s), 'ví mới: có chip khởi đầu, chưa có vàng, không còn ngọc');
+  const g1 = ECO.login(s, '2026-12-20'); ECO.login(s, '2026-12-20'); const g2 = ECO.login(s, '2026-12-21'); ECO.login(s, '2026-12-23');
+  ok(g1.day === 1 && g2.day === 2 && s.login.streak === 1, 'quà đăng nhập: không nhận 2 lần/ngày, đứt chuỗi thì về ngày 1');
+  ok(ECO.bailout(s, '2026-12-23', 0) !== null, 'còn chip thì không được cứu trợ');
+  s.chips = 0; const now = Date.now();
+  ok(ECO.bailout(s, '2026-12-23', now) === null && s.chips === ECO.BAIL.amount, 'hết chip: được cứu trợ');
+  s.chips = 0; ok(ECO.bailout(s, '2026-12-23', now + 60e3) !== null, 'cứu trợ phải cách nhau vài giờ');
+  s.chips = 500; ok(ECO.throwItem(s, 'cake', 100) !== null && s.chips === 500, 'không đủ chip thì không ném được (bánh kem 10 BB)');
+  ok(ECO.throwItem(s, 'rose', 100) === null && s.chips === 400, 'ném hoa hồng ở bàn 50/100 trừ 1 BB = 100 chip');
+  s.chips = 1e6; ok(ECO.throwItem(s, 'cake', 50000) === null && s.chips === 1e6 - 500000, 'giá ném theo mức cược bàn: bánh kem ở bàn 25K/50K = 500K chip');
+  ok(ECO.throwCost('rose', 0) === 100, 'giá ném tối thiểu 100 chip');
+  ok(ECO.buy(s, 'frame-quads') !== null, 'khung Tứ Quý không mua được, chỉ mở bằng thành tích');
+  s.gold = 10; ok(ECO.buy(s, 'frame-gold') !== null && s.gold === 10 && !ECO.owns(s, 'frame-gold'), 'trang trí: thiếu vàng thì không mua được');
+  s.gold = 100; ok(ECO.buy(s, 'frame-gold') === null && s.gold === 20 && ECO.owns(s, 'frame-gold'), 'trang trí mua bằng vàng (Khung Vàng 80 vàng)');
+  const c1 = s.chips; ok(ECO.exchange(s, 'x5') === null && s.gold === 15 && s.chips === c1 + 10000, 'đổi 5 vàng → 10.000 chip');
+  ok(ECO.exchange(s, 'x20') !== null && s.gold === 15, 'không đủ vàng thì không đổi được');
+  ok(typeof ECO.exchange === 'function' && !Object.keys(ECO).some(k => /chipsToGold|sell/i.test(k)), 'không có đường đổi chip ngược ra vàng');
+  const lg = ECO.fresh(), lgr = ECO.login(lg, '2026-12-20'); ok(lgr.gold === ECO.LOGIN[0].gold && lg.gold === ECO.LOGIN[0].gold, 'quà đăng nhập cho vàng');
+  ECO.record(s, '2026-12-23', { cat7: 1 });
+  ok(ECO.claim(s, '2026-12-23', 'side', 'win-quads') && ECO.owns(s, 'frame-quads'), 'thắng Tứ quý mở khung Tứ Quý');
+  ok(ECO.claim(s, '2026-12-23', 'side', 'win-quads') === null, 'không nhận thưởng hai lần');
+  const q = ECO.quests(s, '2026-12-23');
+  ok(q.daily.length === 3 && new Set(q.daily.map(x => x.id)).size === 3, 'mỗi ngày 3 nhiệm vụ khác nhau');
+  ok(q.main && q.main.id === 'm1', 'nhiệm vụ chính bắt đầu ở bước 1');
+  ECO.record(s, '2026-12-23', { hand: 1 }); const r = ECO.claim(s, '2026-12-23', 'main', 'm1');
+  ok(r && r.chips === ECO.MAIN[0].chips && r.gold === ECO.MAIN[0].gold && r.gold > 0 && !('gems' in r) && ECO.quests(s, '2026-12-23').main.id === 'm2', 'xong nhiệm vụ chính 1 → thưởng chip + vàng, sang bước 2');
+  const packed = ECO.pack(s), back = ECO.unpack(packed);
+  ok(back.gold === s.gold && back.chips === s.chips && back.owned['frame-quads'] === 1, 'đóng gói / mở ví giữ nguyên');
+  const o = JSON.parse(packed); o.d = o.d.replace('"gold":' + s.gold, '"gold":99999'); const tampered = JSON.stringify(o);
+  ok(ECO.unpack(tampered).gold === 0, 'sửa tay ví bị phát hiện → ví mới');
+  const old = ECO.fresh(); delete old.gold; old.gems = 37; old.earnedGems = 40; const oc = old.chips; const mv = ECO.unpack(ECO.pack(old));
+  ok(!('gems' in mv) && mv.chips === oc + 37 * ECO.GEM_CHIPS && mv.gold === 0 && mv.gemsMoved.gems === 37, 'ví cũ còn ngọc: đổi một lần sang chip');
+  ok(ECO.unpack(ECO.pack(mv)).chips === mv.chips, 'đã đổi ngọc rồi thì mở lại không cộng thêm');
+}
+{ // két chip, máy xèng, xếp hạng tuần
+  const s = ECO.fresh(), t0 = Date.parse('2026-12-21T10:00:00');
+  ok(ECO.openChest(s, t0) === ECO.CHEST.chips && ECO.openChest(s, t0 + 60e3) === null && ECO.chestLeft(s, t0 + 60e3) > 0, 'két chip: mở được rồi phải chờ');
+  ok(ECO.openChest(s, t0 + ECO.CHEST.gapMs) === ECO.CHEST.chips, 'két chip: đủ 2 giờ mở lại được');
+  const c0 = s.chips; let fr = 0; while (typeof ECO.spin(s, '2026-12-21', 0, Math.random, true) !== 'string') fr++;
+  ok(fr === ECO.SLOT.freePerDay && s.chips >= c0, 'máy xèng: đúng số lượt miễn phí, không trừ chip');
+  s.chips = 100; ok(typeof ECO.spin(s, '2026-12-21', 500) === 'string' && s.chips === 100, 'máy xèng: thiếu chip không quay được');
+  ok(typeof ECO.spin(s, '2026-12-21', 777) === 'string', 'máy xèng: mức cược lạ bị chặn');
+  const g = [['luma', 'J', 'Q'], ['luma', 'K', 'Q'], ['luma', 'A', 'Q']], ev = ECO.slotEval(g, 1000);
+  ok(ev.win === (ECO.SLOT.PAY3.luma + ECO.SLOT.PAY3.Q) * 200, 'máy xèng: tính đúng đường thắng');
+  const m = ECO.fresh(); m.chips = 1e12; const rng = ECO.seeded('rtp'); let bet = 0, win = 0;
+  for (let i = 0; i < (QUICK ? 60000 : 300000); i++) { win += ECO.spin(m, 'd', 1000, rng).win; bet += 1000; }
+  ok(win / bet > .88 && win / bet < .99, 'máy xèng: tỉ lệ trả ' + (win / bet * 100).toFixed(1) + '% (88–99%)');
+  const gq = ECO.fresh(); gq.chips = 1e12; const rg = ECO.seeded('g'); let gb = 0, gw = 0;
+  for (let i = 0; i < (QUICK ? 40000 : 200000); i++) { for (const k of ['black', 'ace', 'joker']) { gw += ECO.guess(gq, 'd', k, 1000, rg).win; gb += 1000; } }
+  ok(gw / gb > .88 && gw / gb < .99, 'đoán lá: tỉ lệ trả ' + (gw / gb * 100).toFixed(1) + '%');
+  const gf = ECO.fresh(), gc = gf.chips; let gn = 0; while (typeof ECO.guess(gf, 'd', 'red', 0, Math.random, true) !== 'string') gn++;
+  ok(gn === ECO.GUESS.freePerDay && gf.chips >= gc, 'đoán lá: đúng số lượt miễn phí');
+  ok(ECO.guess(gf, 'd', 'red', 1000, () => 52 / 54 + .001).hit === false, 'đoán lá: Joker không tính là Đỏ');
+  const em = ECO.fresh(); ok(ECO.emotes(em).filter(e => e.open).length === ECO.EMO.free, 'cảm xúc: ví mới có đúng 6 cái mở sẵn');
+  em.stats.hand = 30; em.days = 2; em.prof = { won: 20000 }; ok(ECO.emotes(em).filter(e => e.open).length === ECO.EMO.free + 2 + 1 + 1, 'cảm xúc: đạt mốc thì mở thêm');
+  const L = ECO.fresh(); ECO.leagueRoll(L, t0); ECO.leagueAdd(L, t0, 1e9);
+  const b = ECO.league(L, t0); ok(b.rows.length === ECO.LEAGUE.size && b.rank === 1, 'xếp hạng: lãi lớn đứng đầu');
+  const r = ECO.leagueRoll(L, t0 + 7 * 864e5); ok(r && r.newTier === 1 && r.chips === ECO.LEAGUE.reward(1) && L.league.earn === 0, 'xếp hạng: sang tuần chốt hạng, thăng hạng, nhận chip');
+}
+{
+  const SY = SYNC.create({ keys: ['lpWallet', 'lpPrefs'], localFirst: { lpPrefs: 1 }, merge: { lpWallet: 'earned' } });
+  const a = SY.collect(k => ({ lpWallet: JSON.stringify({ earned: 50, owned: { x: 1 } }), lpPrefs: '{"sfx":false}' })[k]);
+  const b = { v: 1, k: { lpWallet: JSON.stringify({ earned: 80, owned: { y: 1 } }), lpPrefs: '{"sfx":true}' } };
+  const m = SY.merge(a, b), w = JSON.parse(m.k.lpWallet);
+  ok(w.earned === 80 && w.owned.x && w.owned.y && m.k.lpPrefs === '{"sfx":false}', 'đồng bộ: lấy ví kiếm nhiều hơn, gộp đồ, cài đặt giữ của máy');
+}
+
+{ // mã giao diện phải đọc được (bắt lỗi cú pháp trước khi mở trình duyệt)
+  const fs = require('fs'), vm = require('vm'), path = require('path'), gdir = path.join(__dirname, 'game');
+  for (const f of fs.readdirSync(gdir).filter(x => x.endsWith('.js')).concat(['../sw.js'])) {
+    let e = null; try { new vm.Script(fs.readFileSync(path.join(gdir, f), 'utf8'), { filename: f }); } catch (x) { e = x; }
+    ok(!e, 'cú pháp ' + f + (e ? ': ' + e.message : ''));
+  }
+}
+
+console.log(`\n${fail ? 'CÓ LỖI' : 'ĐẠT'}: ${pass} đạt, ${fail} lỗi`);
+process.exit(fail ? 1 : 0);

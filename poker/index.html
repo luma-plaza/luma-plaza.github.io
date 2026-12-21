@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#07060a">
+<meta name="description" content="Poker Texas Hold'em màn dọc, chơi ngay trên trình duyệt, offline với bot. Chip ảo, không nạp tiền.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LUMA POKER">
+<title>LUMA POKER</title>
+<link rel="preload" href="fonts/baloo2-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="game/game.css">
+<link rel="stylesheet" href="game/plaza-bridge.css">
+<script>(function(){try{var p=JSON.parse(sessionStorage.getItem('lpPortal')||'null');if(p&&p.to==='poker'&&Date.now()-p.t<6000)document.documentElement.classList.add('from-plaza');}catch(e){}})();</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="li-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="li-pen" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19l-4 1z"/><path d="M14 7l3 3"/></symbol>
+  <symbol id="li-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="li-img" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4 4 3 3-2 4 3"/></symbol>
+  <symbol id="li-more" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></symbol>
+  <symbol id="li-chat" viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4 4v-4h0A2 2 0 0 1 4 14V6.5z"/><path d="M8.5 10h.01M12 10h.01M15.5 10h.01"/></symbol>
+  <symbol id="li-cards" viewBox="0 0 24 24"><rect x="9" y="4" width="10" height="15" rx="1.5" transform="rotate(8 14 11.5)"/><rect x="5" y="5" width="10" height="15" rx="1.5" transform="rotate(-8 10 12.5)"/></symbol>
+  <symbol id="li-list" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="1.5"/><path d="M9 9l1.5 1.5L13 8M9 15l1.5 1.5L13 14M15 9.5h1M15 15.5h1"/></symbol>
+  <symbol id="li-ai" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5"/><path d="M9 2.8V6M15 2.8V6M9 18v3.2M15 18v3.2M2.8 9H6M2.8 15H6M18 9h3.2M18 15h3.2"/><path d="M9.2 14.6l1.5-5.2h.6l1.5 5.2M9.7 13h2.8M14.6 9.4v5.2"/></symbol>
+  <symbol id="li-cap" viewBox="0 0 24 24"><path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5v4.2c1.5 1.4 3.5 2.1 5.5 2.1s4-.7 5.5-2.1v-4.2M21.5 9.5v5"/></symbol>
+  <symbol id="li-play" viewBox="0 0 24 24"><path d="M9 6.5v11l8.5-5.5z"/></symbol>
+  <symbol id="li-ffw" viewBox="0 0 24 24"><path d="M4.5 6.5v11l7.5-5.5zM12.5 6.5v11l7.5-5.5z"/></symbol>
+  <symbol id="li-back" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></symbol>
+  <symbol id="li-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r=".8"/><circle cx="15" cy="15" r=".8"/><circle cx="15" cy="9" r=".8"/><circle cx="9" cy="15" r=".8"/></symbol>
+</svg>
+<div id="rotate">Xoay dọc điện thoại để chơi LUMA POKER</div>
+
+<header id="webBar">
+  <img src="img/logo.webp" alt="LUMA POKER" class="wbLogo">
+  <div class="wbMid"><button class="wbInstall" data-install="bar">⤓ Cài vào máy</button>
+    <span id="wbStore"><button data-s="Google Play"><small>Sắp có trên</small>Google Play</button><button data-s="App Store"><small>Sắp có trên</small>App Store</button></span></div>
+  <button id="wbMark">★ Lưu trang</button>
+</header>
+<div id="stageWrap"><div id="stage">
+<div id="bgLayer"></div>
+<!-- ===== SẢNH ===== -->
+<section class="screen" id="lobby">
+  <div class="ltop">
+    <div class="me" id="lMe"><div class="av" id="lAv"></div><div class="lv" id="lMyLv">1</div></div>
+    <div class="who" id="lWho"><b id="lName">Bạn</b><div class="xp"><i id="lXp"></i></div><small id="lXpT">Cấp 1</small></div>
+    <div class="purse"><span data-tip="<b>Chip</b> dùng để vào bàn, cược và ném đồ. Nhận thêm từ két chip, điểm danh, nhiệm vụ, hoặc đổi từ vàng. Chip ảo, không đổi ra tiền."><i class="chipI"></i><b id="lChips">0</b></span><span id="lGold" role="button" aria-label="Vàng"><i class="goldI"></i><b id="lGems">0</b></span></div>
+    <button class="ico" id="lSet" aria-label="Cài đặt">⚙</button><button class="ico" id="lMenu" aria-label="Menu">☰</button>
+    <div id="lMenuBox" hidden><button id="lProf" hidden>Hồ sơ của bạn</button><button id="lEdit" hidden>Đổi tên và ảnh</button><button id="lTop" hidden>Tay chơi hàng đầu</button><button id="lCheck" hidden>Điểm danh 7 ngày</button><button id="lGoPlaza">Về sảnh LUMA Plaza</button><button id="lFb" hidden>Góp ý</button><button data-credits hidden>Ghi công</button><button data-install="menu">Cài app vào máy</button></div>
+  </div>
+  <div id="plazaBar">
+    <button id="backPlaza" aria-label="Về sảnh LUMA Plaza"><svg class="li"><use href="#li-back"/></svg><span>Plaza</span></button>
+    <div class="pkTag"><img src="img/logo.webp" alt="LUMA POKER"><span>Phòng Casino</span></div>
+  </div>
+  <div class="levents">
+    <button class="ev" id="evChest"><i class="evI chest"></i><b>Két chip Poker</b><small id="evChestT">Mở</small></button>
+    <button class="ev" id="evRules"><i class="evI img" style="background-image:url(img/i6-cards.webp)"></i><b>Luật chơi</b><small>Hướng dẫn</small></button>
+    <button class="ev" id="evCheck" hidden><i class="evI check"></i><b>Điểm danh</b><small id="evCheckT">Ngày 1/7</small></button>
+    <button class="ev" id="evEvent"><i class="evI event"></i><b>Sự kiện Poker</b><small>Sắp có</small></button>
+    <button class="ev" id="evSlot" hidden><i class="evI slot"></i><b>Máy xèng</b><small id="evSlotT">3 lượt</small></button>
+    <button class="ev" id="evRank" hidden><i class="evI rank"></i><b>Xếp hạng</b><small id="evRankT">#1</small></button>
+    <button class="ev" id="evQuest" hidden><i class="evI quest"></i><b>Nhiệm vụ</b><small id="evQuestT">0/3</small></button>
+  </div>
+  <div class="lpage" id="pgHome">
+    <div class="evBan" id="evBan" hidden><span class="ebL"></span><b>Quà đăng nhập</b><em id="evBanT">Điểm danh 7 ngày</em><span class="ebGo">›</span></div>
+    <div class="sec"><div class="pill p1"><i class="pi" data-ic="lobby">♠</i>HOLD'EM</div><button class="codeB frB" id="frB">Bạn bè<i id="frN" hidden></i></button><button class="codeB" id="onJoin">Nhập mã mời</button></div>
+    <div id="rooms"></div>
+    <div class="sec"><div class="pill p2"><i class="pi" data-ic="rank">🏆</i>SIT &amp; GO</div><small class="secN">Giải nhanh · loại dần · nhất ăn lớn</small></div>
+    <div id="roomsS"></div>
+    <button class="onLast" id="onLast" hidden></button>
+    <button class="gold" id="bailB" hidden>Nhận chip cứu trợ</button>
+    <div class="tipbox"><b>Mẹo poker</b><span id="lTip"></span></div>
+  </div>
+  <div class="lpage sub" id="pgShop" hidden><div class="ptop"><div class="pill p3"><i class="pi" data-ic="shop">🛍</i>CỬA HÀNG POKER</div><span class="pbal"><i class="goldI"></i><b id="shGems">0</b></span></div>
+    <div class="tabs shtabs" id="shTabs"></div><div id="shopList"></div><p class="pnote" id="shNote"></p></div>
+  <div class="lpage sub" id="pgRank" hidden><div class="ptop"><div class="pill p4"><i class="pi" data-ic="crown">🏆</i>XẾP HẠNG POKER</div><span class="pbal ptime" id="rkTime"></span></div><div id="rankBox"></div></div>
+  <div class="lpage sub" id="pgMini" hidden><div class="ptop"><div class="pill p2"><i class="pi" data-ic="mini">🎰</i>MINI-GAME POKER</div></div><div id="miniList"></div></div>
+  <nav id="ltabs">
+    <button data-pg="Shop"><i>🛍</i>Shop Poker</button><button data-pg="Quest"><i>🎯</i>Nhiệm vụ Poker</button><button data-pg="Home" class="mid"><i>♠</i>Sảnh Poker</button>
+    <button data-pg="Rank"><i>🏆</i>Hạng Poker</button><button data-pg="Mini"><i>🎰</i>Mini Poker</button>
+  </nav>
+</section>
+
+<!-- ===== BÀN ===== -->
+<section class="screen" id="table" hidden>
+  <div id="dealer"></div>
+  <div id="felt"></div>
+  <div id="potPile"></div>
+  <div id="pot"></div>
+  <div id="board"></div>
+  <div id="possible"></div>
+  <div id="seats"></div>
+  <div id="heroArc"></div>
+  <div id="cards"></div>
+  <div id="heroCards"></div>
+  <div id="meter"></div>
+  <div id="dSay"></div><button id="dTip">Tip cho dealer</button>
+  <div id="tSide"><div id="tFan"><button id="tChat" aria-label="Cảm xúc và trò chuyện"><svg class="li"><use href="#li-chat"/></svg><small>Trò chuyện</small></button><button id="tHands" aria-label="Thứ hạng bài"><svg class="li"><use href="#li-cards"/></svg><small>Thứ hạng bài</small></button><button id="tQuest" aria-label="Nhiệm vụ"><svg class="li"><use href="#li-list"/></svg><small>Nhiệm vụ</small></button><button id="tCoach" aria-label="AI Tool"><svg class="li"><use href="#li-ai"/></svg><small>AI Tool</small></button><button id="tSlot" aria-label="Mini-game"><svg class="li"><use href="#li-dice"/></svg><small>Mini-game</small></button></div>
+    <button id="tMore" aria-label="Thêm"><svg class="li"><use href="#li-more"/></svg></button></div>
+  <div id="handsP"><button class="px" id="handsX" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button><h4>Thứ hạng bài</h4><div id="handsL"></div></div>
+  <div id="chatP"><div class="ctabs"><button data-c="emo" class="on">😊</button><button data-c="txt">💬</button><button class="px" id="chatX" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button></div><div id="chatL"></div></div>
+  <div id="qPop"></div>
+  <button id="coach" hidden></button>
+  <div id="coachP"><div class="ctabs"><button data-k="now" class="on">Lượt này</button><button data-k="rev">Ván vừa rồi</button><button data-k="opp">Đối thủ</button><button data-k="learn">Bài học</button><button data-k="vip" class="vipT">VIP</button><button class="px" id="coachX" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button></div><div id="coachL"></div><div id="coachTerm"></div><div class="cFoot"><label class="cOn"><input type="checkbox" id="coachOn">Bật AI Tool trong ván</label><span id="coachQ"></span></div></div>
+  <div id="tbar"><button id="tLeave">‹ Rời bàn</button><button id="tSet">⚙</button><div class="info" id="tInfo"></div></div>
+  <div id="tHint" hidden></div><button id="sngGo" hidden></button><div id="seatMenu" hidden></div><div id="onNet" hidden>Mất kết nối · đang nối lại…</div><div id="onWait" hidden>Bàn đủ người · bạn đang chờ ghế, vào từ ván sau</div>
+  <div id="preAct" hidden><label><input type="checkbox" id="preCF">Xem / Bỏ</label><label><input type="checkbox" id="preCA">Theo mọi mức</label></div>
+  <div id="raisePanel"><div id="rTip"></div><div id="rQuick"></div><div id="rTrack"><div id="rFill"></div><div id="rVal"></div><button id="rOk">OK</button></div></div>
+  <div id="actions" class="off"><button id="aFold">FOLD</button><button id="aCall">CHECK</button><button id="aRaise">RAISE</button></div>
+</section>
+<div id="slot" hidden><div class="mgm slotm">
+  <button class="mgx" id="slClose" aria-label="Quay lại"><svg class="li"><use href="#li-back"/></svg></button>
+  <div class="stop"><b>MÁY XÈNG</b><small>LUMA · 5 ĐƯỜNG</small></div>
+  <div class="scab"><div class="bulbs"></div>
+    <div id="slReels"><div class="reel"></div><div class="reel"></div><div class="reel"></div><svg id="slLines" viewBox="0 0 300 228"></svg><i class="sglass"></i></div>
+    <div class="sled"><span><small>THẮNG</small><b id="slWin">0</b></span><span><small>VÍ</small><b id="slBal">0</b></span></div>
+    <div class="mbet"><small>CƯỢC MỖI LƯỢT</small><div class="bets chipbets" id="slBets"></div></div>
+    <button id="slSpin" class="gold">QUAY</button>
+  </div>
+  <details class="mpay"><summary>Bảng thưởng</summary><div class="spay" id="slPay"></div>
+    <p class="snote">3 hàng ngang + 2 đường chéo. Ba ô giống nhau trên một đường thì thắng; các ô quý ăn cả khi trùng 2 ô đầu. Chip ảo, chỉ để chơi trong game.</p></details>
+</div></div>
+<div id="buyin" hidden><div class="bbox">
+  <button class="x" id="biClose" aria-label="Đóng">✕</button>
+  <h3 id="biName"></h3><p id="biBlind"></p>
+  <div class="bsel"><button id="biMinus">−</button><b id="biVal"></b><button id="biPlus">+</button></div>
+  <p class="bbal">Số dư: <b id="biBal"></b></p>
+  <input type="range" id="biRange" aria-label="Mức mua vào"><div class="brng"><span id="biMin"></span><span id="biMax"></span></div>
+  <label class="orow"><span>Tự động mua thêm<small>Hết chip trên bàn thì tự mua lại mức này</small></span><input type="checkbox" class="sw" id="biRebuy"></label>
+  <label class="orow"><span>Tự động bù chip<small>Đầu mỗi ván, bù cho đủ mức mua vào</small></span><input type="checkbox" class="sw" id="biTop"></label>
+  <button class="gold" id="biGo">MUA VÀO</button>
+</div></div>
+<div id="prof" class="ov" hidden><div class="obox">
+  <div class="otabs"><button data-pt="me" class="on">👤<small>Hồ sơ</small></button><button data-pt="ach">🏅<small>Thành tích</small></button><button data-pt="emo">😊<small>Cảm xúc</small></button><button data-pt="hist">📜<small>Xem lại bài</small></button><button data-pt="top">👑<small>Hàng đầu</small></button>
+    <button class="ox" id="pfClose" aria-label="Đóng">✕</button></div>
+  <div class="obody" id="pfBody"></div>
+</div></div>
+<div id="checkin" class="ov" hidden><div class="cbox">
+  <button class="ox" id="ciClose" aria-label="Đóng">✕</button>
+  <h2>ĐIỂM DANH 7 NGÀY</h2><p id="ciSub"></p><div id="ciList"></div>
+  <button class="gold" id="ciGo">NHẬN</button>
+</div></div>
+<div id="guess" class="ov" hidden><div class="mgm guessm">
+  <button class="mgx" id="guClose" aria-label="Quay lại"><svg class="li"><use href="#li-back"/></svg></button>
+  <div class="stop gtop"><b>ĐOÁN LÁ</b><small>LUMA · 52 LÁ + 2 JOKER</small></div>
+  <div class="gtable"><div id="guCard" class="gcard"><div class="gin"><div class="gf"></div><div class="gb"></div></div></div>
+    <div id="guMsg">Chọn mức cược rồi đoán lá sắp lật</div><div id="guLast"></div></div>
+  <div class="sled"><span><small>THẮNG</small><b id="guWin">0</b></span><span><small>CƯỢC <em id="guFree"></em></small><b id="guBal">0</b></span></div>
+  <div class="mbet"><div class="bets chipbets" id="guBets"></div></div>
+  <div class="gpicks"><button data-k="black"><i>♠♣</i><b>ĐEN</b><small>×1.9</small></button><button data-k="red"><i>♥♦</i><b>ĐỎ</b><small>×1.9</small></button><button data-k="ace"><i>A</i><b>ÁT</b><small>×13</small></button><button data-k="joker"><i>★</i><b>JOKER</b><small>×26</small></button></div>
+  <button id="guAgain">↻ Cược lại như lần trước</button>
+  <p class="snote">Rút 1 lá từ bộ 52 lá + 2 Joker. Joker không tính là Đen hay Đỏ. Chip ảo, chỉ để chơi trong game.</p>
+</div></div>
+<div id="spot"></div>
+<canvas id="fx" width="900" height="1800"></canvas>
+<div id="rare"></div>
+<div id="squeeze"><div id="sqBox"><div class="face"></div><div class="cover"></div></div>
+  <div id="sqHint">Vuốt lên để hé lá cuối<small>hoặc</small></div><button id="sqSkip" style="position:absolute;bottom:60px;left:50%;transform:translateX(-50%)">Lật luôn</button></div>
+</div></div>
+
+<div class="modal" id="quests"><div class="box">
+  <h2>Nhiệm vụ Poker</h2><p style="margin:0 0 6px;font-size:12.5px;opacity:.8">Làm nhiệm vụ Poker để nhận thêm chip và vàng chung LUMA Plaza.</p>
+  <div id="qList"></div>
+  <div class="btns" style="margin-top:12px"><button class="gold" id="qClose">Đóng</button></div>
+</div></div>
+
+<!-- ===== bảng dùng chung (kit, lấy từ Bí Trận Kỳ) ===== -->
+<div class="modal" id="settings"><div class="box">
+  <h2>Cài đặt Poker</h2>
+  <div class="dsec"><span>Cài đặt chung LUMA Plaza</span><small>Đồng bộ mọi game</small></div>
+  <label class="orow"><span>Âm thanh hiệu ứng</span><input type="checkbox" class="sw" id="oSfx"></label>
+  <label class="orow"><span>Nhạc nền</span><input type="checkbox" class="sw" id="oMusic"></label>
+  <label class="orow"><span>Âm lượng nhạc</span><input type="range" class="vol" id="oMvol" min="0" max="100" step="5" aria-label="Âm lượng nhạc"></label>
+  <label class="orow"><span>Âm lượng hiệu ứng</span><input type="range" class="vol" id="oSvol" min="0" max="100" step="5" aria-label="Âm lượng hiệu ứng"></label>
+  <label class="orow"><span>Rung phản hồi</span><input type="checkbox" class="sw" id="oHap"></label>
+  <label class="orow"><span>Giảm chuyển động<small>Bỏ rung màn hình, hiệu ứng nhẹ hơn</small></span><input type="checkbox" class="sw" id="oCalm"></label>
+  <div class="acct" id="acct" hidden style="margin-top:12px">
+    <div id="acctOut"><p class="acctP"><b>Tài khoản dùng chung LUMA Plaza</b><small>Đăng nhập Google, điểm danh, góp ý và ghi công nằm tập trung tại LUMA Plaza.</small></p>
+      <div class="btns"><button class="gold" id="acctPlaza">Mở Cài đặt LUMA Plaza</button></div>
+      <div id="gBtn" hidden></div><button class="gold" id="acctIn" hidden>Đăng nhập bằng Google</button></div>
+    <div id="acctOn" hidden><p class="acctP"><b id="acctName"></b><small id="acctSt"></small></p>
+      <div class="btns"><button id="acctSync">Đồng bộ ngay</button><button id="acctPlaza2">Cài đặt Plaza</button></div>
+      <button id="acctLogout" hidden>Đăng xuất</button><button class="linkbtn warn" id="acctDel" hidden>Xóa dữ liệu</button></div>
+  </div>
+  <div class="btns" style="margin-top:14px"><button class="gold" id="setClose">Xong</button></div>
+  <p class="ver"><span class="verS"></span> · <button type="button" class="linkInline" id="setGoPlaza">Góp ý &amp; Ghi công tại LUMA Plaza ›</button></p>
+</div></div>
+
+<div class="modal" id="rulesModal"><div class="box rulesB">
+  <button class="px" id="rlX" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>
+  <h2>Luật chơi Poker</h2>
+  <div class="rlTabs" id="rlTabs">
+    <button data-rt="basic" class="on">Cách chơi</button>
+    <button data-rt="hands">Thứ hạng bài</button>
+    <button data-rt="modes">Chế độ &amp; Mẹo</button>
+  </div>
+  <div id="rlBody" class="rlBody"></div>
+  <div class="btns" style="margin-top:12px"><button class="gold" id="rlClose">Đã hiểu</button></div>
+</div></div>
+
+<div class="modal" id="events"><div class="box evts">
+  <button class="px" id="evtX" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>
+  <h2>Sự kiện Poker</h2>
+  <div class="evtL">
+    <div class="evt"><span class="evtI">L·U·M·A</span><span><b>Gom chữ LUMA</b><small>Thắng ván có thể rơi chữ. Gom đủ 4 chữ để nhận quà.</small></span><em>SẮP CÓ</em></div>
+    <div class="evt"><span class="evtI ecard"></span><span><b>Bộ sưu tập thẻ</b><small>Sưu tầm thẻ bài đặc biệt, đủ bộ nhận quà trang trí.</small></span><em>SẮP CÓ</em></div>
+  </div>
+  <p class="dnote">Sự kiện mới sẽ được báo ở đây.</p>
+</div></div>
+<div class="modal" id="credits"><div class="box cred">
+  <div class="cseal">♠</div>
+  <h2 class="appName">LUMA POKER</h2>
+  <p class="cv verS"></p>
+  <dl>
+    <dt>Tác giả</dt><dd class="big auth"></dd>
+    <dd>Ý tưởng, thiết kế, chỉ đạo nghệ thuật</dd>
+    <dt>Lập trình</dt><dd>Tác giả cùng Claude (Anthropic)</dd>
+    <dt>Hình ảnh</dt><dd>Tạo bằng công cụ vẽ ảnh của OpenAI (Codex) theo chỉ đạo của tác giả</dd>
+    <dt>Âm thanh</dt><dd>Stable Audio 3 · Powered by Stability AI</dd>
+    <dt>Phông chữ</dt><dd>Be Vietnam Pro · Baloo 2<small>SIL Open Font License 1.1</small></dd>
+    <dt>Dựa trên</dt><dd>Texas Hold'em, trò chơi bài phổ biến toàn thế giới</dd>
+  </dl>
+  <p class="cthanks">Cảm ơn bạn đã chơi.</p>
+  <p class="ccopy"><a href="https://fb.com/duy.luma" target="_blank" rel="noopener">fb.com/duy.luma</a></p>
+  <div class="btns"><button class="gold" id="credClose">Đóng</button></div>
+</div></div>
+
+<div class="modal" id="fbSheet"><div class="box" role="dialog" aria-modal="true">
+  <h2>Góp ý cho tác giả</h2>
+  <p style="margin:0 0 10px;font-size:13px;opacity:.85">Gặp lỗi, thấy khó hiểu, hay muốn có thêm gì? Viết vài dòng, tác giả đọc hết.</p>
+  <textarea id="fbMsg" maxlength="1500" rows="6" placeholder="Ví dụ: bàn chạy chậm quá, nút khó bấm…"></textarea>
+  <input id="fbWho" maxlength="120" placeholder="Email hoặc Facebook (không bắt buộc, để nhận trả lời)">
+  <p class="fbNote">Chỉ gửi lời nhắn, liên hệ bạn tự ghi, phiên bản game và loại máy. Không gửi dữ liệu nào khác.</p>
+  <div class="btns"><button id="fbClose">Đóng</button><button class="gold" id="fbSend">Gửi góp ý</button></div>
+</div></div>
+
+<div class="modal" id="installSheet"><div class="box">
+  <h2>Cài LUMA POKER vào máy</h2><p style="font-size:13px;opacity:.85;margin:0 0 8px">Có biểu tượng trên màn hình chính, mở toàn màn hình, chơi được cả khi không có mạng.</p>
+  <ol id="isSteps" style="font-size:13.5px;line-height:1.6;padding-left:20px"></ol>
+  <div class="btns"><button class="gold" id="isClose">Đã hiểu</button></div>
+</div></div>
+
+<div id="portal" aria-hidden="true"><div class="pIn"><img src="img/logo.webp" alt="LUMA POKER" class="pLogo"><small>Đang vào Phòng Casino…</small><div class="pBar"><i></i></div></div></div>
+<div id="toast" role="status"></div>
+
+<script src="core/cards.js"></script>
+<script src="core/table.js"></script>
+<script src="core/equity.js"></script>
+<script src="core/bot.js"></script>
+<script src="core/coach.js"></script>
+<script src="core/aitool.js"></script>
+<script src="core/modes.js"></script>
+<script src="core/names.js"></script>
+<script src="core/economy.js"></script>
+<script src="kit/sync.js"></script>
+<script src="kit/kit.js"></script>
+<script src="kit/account.js"></script>
+<script src="game/fx.js"></script>
+<script src="game/depth.js"></script>
+<script src="game/pwa.js"></script>
+<script src="game/app.js"></script>
+<script src="game/extra.js"></script>
+<script src="game/extra2.js"></script>
+<script src="game/skin.js"></script>
+<script src="game/touch.js"></script>
+<script src="game/hoso.js"></script>
+<script src="game/nem.js"></script>
+<script src="game/vang.js"></script><script src="game/thay.js"></script>
+<script src="game/online.js"></script>
+<script src="game/friends.js"></script>
+<script>
+(function () {
+  const ECO = window.LP_ECO;
+  LP.setup({
+    key: 'lp', name: 'LUMA POKER', version: '0.3.0', build: 'M1.5 · 20.12.2026',
+    api: 'https://luma-poker.haiduy2405.workers.dev', site: '', // máy chủ (đăng nhập Google, lưu tiến trình, góp ý); cùng địa chỉ với game/online.js
+    sfxFiles: G.files(),
+    sfxVary: { deal: .12, chip: .15, flip: .1, check: .1, tap: .1 },
+    sfxGain: { tick: .4, tap: .5, deal: .6, squeeze: .6, heartbeat: .9, allin: .9, bigwin: .85, rare: .9 },
+    moods: { menu: ['audio/bgm-sanh.mp3'], table: ['audio/bgm-ban.mp3'], tense: ['audio/bgm-cang.mp3'] },
+    moodVol: { menu: .45, table: .32, tense: .4 }
+  });
+  const SY = LP_SYNC.create({ keys: ['lpWallet', 'lpPrefs'], localFirst: { lpPrefs: 1 }, merge: { lpWallet: (a, b) => {
+    const x = ECO.unpack(a), y = ECO.unpack(b), base = (x.earnedGold || 0) * 1000 + (x.earnedChips || 0) >= (y.earnedGold || 0) * 1000 + (y.earnedChips || 0) ? x : y, o = base === x ? y : x;
+    base.owned = Object.assign({}, o.owned, base.owned); return ECO.pack(base); } } });
+  LP.acctSetup({ clientId: '965413648749-pacces0qq6btdtvhh2ji5jjd4t4iu9bu.apps.googleusercontent.com', sync: SY, onReload: () => location.reload() });
+  G.init();
+})();
+</script>
+</body>
+</html>

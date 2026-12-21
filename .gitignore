@@ -1,5 +1,17 @@
 node_modules/
+server/node_modules/
+server/BI-MAT.local.txt
+server/.wrangler/
 .DS_Store
 *.local.txt
 .env
 .env.*
+keystore.properties
+*.jks
+nguon/
+poker/nguon/
+dist/
+www/
+android/
+__pycache__/
+.claude/settings.local.json

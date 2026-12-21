@@ -4,29 +4,37 @@
 
 ## Hiện tại (cập nhật 21/12/2026, bởi Antigravity)
 
-- **Mục tiêu**: trung tâm siêu game **LUMA Plaza** màn dọc 450×900 (web PWA + Android/iOS), giữ tập trung các tính năng chung (tài khoản Google, điểm danh 7 ngày, Kho Vàng `VAULT`, sự kiện chung) và một **SẢNH GAME** thống nhất nơi mọi game con đều thưởng Vàng khi chơi.
+- **Mục tiêu**: **1 repo duy nhất** cho toàn bộ siêu game **LUMA Plaza** (`games\LUMA-PLAZA`) gồm sảnh Plaza (`/`), game con **LUMA POKER** (`poker/`), các game con sắp mở (Nông trại, Đấu trường, Phiêu lưu) và **1 máy chủ Cloudflare Worker** (`server/`).
 - **Vừa xong, đã commit**:
-  - **Đồng bộ ví Chip & Vàng 2 chiều với LUMA POKER (`core/plaza.js`, `plaza/plaza.js`, `sw.js` `lpz-v10`)**: dùng chung 1 khóa ví `lpSharedWallet` (tự gộp số dư cũ với `lpWallet`, cập nhật mốc `lpSrvW` khi đồng bộ VAULT, lắng nghe `storage`/`pageshow`/`visibilitychange`) nên số Chip và Vàng giữa Plaza (thanh trên, thẻ Poker, Kho Vàng, Hồ sơ) và Poker luôn là 1 số duy nhất.
-  - `9efb994`, `01b9d55`: Đồng bộ hệ nút sơn mài viền vàng dát 16+ trên toàn Plaza.
-  - `224a6c5`, `5a45b05`, `922a41d`: Nền Quảng trường pha lê Sapphire riêng (`bg-plaza.webp`), 1 Hồ sơ chung (`lpName`/`lpAvatar`), tập trung Bạn bè (`/p`), Cài đặt chung (`lpPrefs`), Góp ý (`/feedback`), Ghi công tại Plaza.
+  - **Gộp thành 1 repo duy nhất (`LUMA-PLAZA`)**: đưa toàn bộ mã sạch của `LUMA POKER` vào `poker/`, máy chủ Cloudflare Worker vào `server/`, thêm `privacy.html` & `package.json`, đổi mọi liên kết sang đường dẫn tương đối (`poker/index.html` ↔ `../index.html`) và cập nhật import `server/` sang `poker/core/`. Thư mục cũ `games\LUMA-POKER` vẫn giữ nguyên làm bản sao an toàn.
+  - `95ae863`: Bỏ nút **Bạn bè** trùng ở góc trên phải LUMA Plaza (giữ ở thanh dưới).
+  - `810ac39`: Đồng bộ ví Chip & Vàng 2 chiều qua khóa chung `lpSharedWallet` (khớp tuyệt đối giữa Plaza, thẻ Poker, Kho Vàng, Hồ sơ và LUMA POKER).
+  - Trước đó: thêm nút **Luật chơi Poker** (`#evRules`, 3 thẻ + 10 thứ hạng bài minh họa), bỏ hẳn **Chơi nhanh 2X**, đồng bộ hệ nút sơn mài viền vàng dát 16+, tách nền Sapphire Plaza / đại lộ casino Poker, 1 Hồ sơ chung (`lpName`/`lpAvatar`), và deploy máy chủ ví `VAULT` (`https://luma-poker.haiduy2405.workers.dev`, trần 100M chip/ngày & 1.000 vàng/ngày).
 - **Đã kiểm thật**:
   - `node selftest.js`: **7/7 đạt, 0 lỗi**.
-  - Trình duyệt thật 450×900 (`LUMA-POKER` ↔ `LUMA-PLAZA`): **0 lỗi JS, 0 lỗi 404**; kiểm đồng bộ 2 chiều Chip & Vàng (`29K/5` → đổi 5 vàng ra +10K chip ở Plaza thành `39K/0` → vào Poker `39K/0` → thắng Mini Poker thành `40.4K/0` → về Plaza `40.4K/0` khớp mọi vị trí).
+  - `node poker/selftest.js --nhanh`: **151/151 đạt, 0 lỗi**.
+  - `cd server; npm test`: `test-vault.mjs` + `test-feedback.mjs` + `test-room.mjs` (**55/55**) + `test-friends.mjs` (**32/32**) — **0 lỗi**.
+  - Trình duyệt 450×900 (`http://localhost:8749/LUMA-PLAZA/index.html?v=15` ↔ `http://localhost:8749/LUMA-PLAZA/poker/index.html`): chuyển qua lại mượt, ví khớp `40.4K` chip / `0` vàng cả 2 chiều, nút **Luật chơi** hiện đủ, **0 lỗi JS / 0 lỗi 404**.
 - **Chưa làm / chưa kiểm**:
-  - Chưa thử đăng nhập Google thật ở origin `localhost:8741` (cổng 8741 đang bị server cũ giữ).
-  - Chưa có game con tiếp theo (**Nông trại** / **Đấu trường** / **Phiêu lưu**) và bộ icon PWA riêng cho Plaza.
+  - Chưa nối remote GitHub (Sếp chưa tạo repo online).
+  - Chưa thử đăng nhập Google thật (VAULT) trên origin `localhost:8741`, chưa thử bàn online trên máy chủ live và chưa thử điện thoại thật.
+  - Chưa cài `node_modules` bên trong `LUMA-PLAZA/server/` (khi cần `npx wrangler deploy` từ repo mới chỉ cần `cd server; npm install` hoặc chép `BI-MAT.local.txt` giữ cục bộ).
 - **Chờ Sếp**:
-  - Chọn game con tiếp theo muốn dựng trong **SẢNH GAME** (**Nông trại** / **Đấu trường** / **Phiêu lưu**).
+  - Tạo repo GitHub online (khi Sếp sẵn sàng đẩy lên mạng).
+  - Chọn game con tiếp theo muốn dựng trong **SẢNH PLAZA** (**Nông trại** / **Đấu trường** / **Phiêu lưu**).
+  - Quyết định giữ hay dọn thư mục cũ `games\LUMA-POKER` sau khi chốt hẳn bản gộp.
 - **Việc tiếp theo**:
-  1. Dựng game con tiếp theo theo lựa chọn của Sếp, nối thưởng Vàng về `VAULT`.
-  2. Thử đăng nhập Google thật chung Plaza ↔ Poker trên `localhost:8741`.
+  1. Nối 1 repo GitHub + bật trang web online (GitHub Pages / Cloudflare Pages) để có trang chủ & quyền riêng tư cho Google OAuth.
+  2. Thử thật đăng nhập Google chung Plaza ↔ Poker + bàn online.
+  3. Dựng game con tiếp theo trong `games\LUMA-PLAZA`.
 - **Lệnh**:
-  - Kiểm: `node selftest.js`.
-  - Xem chung Plaza + Poker: `python -m http.server 8749 --bind 127.0.0.1 --directory D:\DUY.LUMA\LUMALab\games` → mở `http://localhost:8749/LUMA-PLAZA/`.
+  - Kiểm toàn bộ: `npm test` (chạy Plaza + Poker + Server).
+  - Xem trên trình duyệt: `python -m http.server 8741 --bind 127.0.0.1` trong `D:\DUY.LUMA\LUMALab\games\LUMA-PLAZA`.
+  - Deploy máy chủ: `cd server; npx wrangler deploy`.
 
 ## Quyết định còn hiệu lực
 
-- 21/12 (Sếp): LUMA Plaza nằm ở dự án riêng `games\LUMA-PLAZA`, giữ `games\LUMA-POKER` riêng repo.
+- 21/12 (Sếp): Gộp toàn bộ siêu game **LUMA Plaza** (sảnh Plaza + `poker/` + `server/` + các game con sau) vào **1 repo duy nhất** `games\LUMA-PLAZA`.
 - 21/12 (Sếp): Chuyển mọi phần trùng (điểm danh, đăng nhập Google, xóa dữ liệu máy chủ) ra tập trung tại LUMA Plaza, tránh 2 nơi trùng nội dung.
 - 21/12 (Sếp): Chỉ có một **SẢNH GAME** duy nhất cho mọi game con; nút vào Poker ghi **VÀO CHƠI**; game nào (kể cả Poker) cũng có cách kiếm Vàng chỉ cần chơi.
 - 21/12 (Sếp): Trần thu nhập offline tạm trên máy chủ `VAULT` là **100M chip / ngày** và **1.000 vàng / ngày**.

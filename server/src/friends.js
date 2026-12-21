@@ -1,0 +1,178 @@
+/* Bạn bè LUMA POKER: mỗi người chơi một Durable Object "PlayerBox" (tên = mã bạn 8 chữ).
+ * Chưa có đăng nhập: máy khách tự sinh khóa bí mật k (≥16 ký tự), hộp chỉ lưu băm của k; ai có k mới dùng được mã đó.
+ * Logic nằm trong class Box (thuần, test bằng Node với kho giả); PlayerBox chỉ nối Box với storage và hộp của người khác.
+ *
+ * Máy khách gửi (POST /p, JSON {c, k, a, ...}):
+ *   hello {name, lv, av, room}  → đăng ký (lần đầu) / cập nhật hồ sơ; trả me
+ *   me {full, room}             → lời mời, lời kết bạn, danh sách bạn (full: kèm trạng thái online/đang chơi)
+ *   add {to} · accept {from} · decline {from} · remove {who}
+ *   invite {to, room:{code, mode, rn}} · dismiss {from}
+ * Hộp gọi nhau (không ra ngoài): in_req, in_ok, in_no, in_rm, in_inv, in_pub
+ */
+export const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+export const ON_MS = 90000;        // thấy trong 90 giây gần đây = đang online
+export const INV_MS = 10 * 60000;  // lời mời giữ 10 phút
+const MAX_FRIENDS = 100, MAX_REQ = 50, MAX_INV = 10;
+
+export const newFriendCode = rnd => { let s = ''; for (let i = 0; i < 8; i++) s += ALPHA[Math.floor(rnd() * ALPHA.length)]; return s; };
+export const okCode = c => typeof c === 'string' && c.length === 8 && [...c].every(ch => ALPHA.includes(ch));
+const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
+const prof = o => ({ name: str(o.name, 18) || 'Người chơi', lv: Math.max(1, Math.min(999, o.lv | 0 || 1)), av: str(o.av, 24) });
+const roomOf = r => r && /^[A-Z0-9]{6}$/.test(r.code) ? { code: r.code, mode: r.mode === 'sng' ? 'sng' : 'cash', rn: str(r.rn, 24) } : null;
+
+async function sha(s) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+
+export class Box {
+  /* kho: {get(key), put(key, v)} bất đồng bộ; peer(code) → async (action, body) => kết quả; now() → ms */
+  constructor(kho, peer, now) { this.kho = kho; this.peer = peer; this.now = now || Date.now; }
+  async load() { return this.s || (this.s = (await this.kho.get('s')) || null); }
+  async save() { await this.kho.put('s', this.s); }
+  pubOf() { const s = this.s; const on = this.now() - (s.seen || 0) < ON_MS; return { name: s.name, lv: s.lv, av: s.av, on, room: on && s.room ? s.room : null }; }
+
+  // ----- máy khách gọi -----
+  async pub(code, b) {
+    const s = await this.load();
+    if (typeof b.k !== 'string' || b.k.length < 16 || b.k.length > 128) return { err: 'Khóa không hợp lệ.' };
+    if (s && b.fresh) return { taken: true };
+    const kh = await sha(b.k);
+    if (!s) {
+      if (b.a !== 'hello') return { err: 'Chưa có mã này.', gone: true };
+      this.s = Object.assign({ code, kh, seen: 0, room: null, friends: {}, reqIn: {}, reqOut: {}, inv: [] }, prof(b));
+    } else if (s.kh !== kh) return { err: 'Sai khóa.' };
+    const me = this.s; me.seen = this.now();
+    if ('room' in b) me.room = roomOf(b.room);
+    const a = b.a;
+    if (a === 'hello') Object.assign(me, prof(b));
+    else if (a === 'add') { const r = await this.add(str(b.to, 8).toUpperCase()); if (r) { await this.save(); return r; } }
+    else if (a === 'accept') { const r = await this.accept(str(b.from, 8)); if (r) { await this.save(); return r; } }
+    else if (a === 'decline') { const f = str(b.from, 8); if (me.reqIn[f]) { delete me.reqIn[f]; await this.call(f, 'in_no'); } }
+    else if (a === 'remove') { const f = str(b.who, 8); if (me.friends[f]) { delete me.friends[f]; await this.call(f, 'in_rm'); } }
+    else if (a === 'invite') {
+      const f = str(b.to, 8), room = roomOf(b.room);
+      if (!me.friends[f]) { await this.save(); return { err: 'Người này chưa là bạn.' }; }
+      if (!room) { await this.save(); return { err: 'Bàn không hợp lệ.' }; }
+      const r = await this.call(f, 'in_inv', { room });
+      if (!r || r.err) { await this.save(); return { err: (r && r.err) || 'Không gửi được lời mời.' }; }
+    }
+    else if (a === 'dismiss') me.inv = me.inv.filter(i => i.from !== b.from);
+    else if (a !== 'me') { await this.save(); return { err: 'Không hiểu yêu cầu.' }; }
+    if (a === 'me' && b.full) await this.refresh();
+    await this.save();
+    return this.view(a === 'me' && b.full);
+  }
+  async call(code, act, body) { try { return await this.peer(code)(act, Object.assign({ from: this.s.code, p: prof(this.s) }, body || {})); } catch (e) { return { err: 'Không liên lạc được.' }; } }
+  async add(to) {
+    const me = this.s;
+    if (!okCode(to)) return { err: 'Mã bạn gồm 8 chữ.' };
+    if (to === me.code) return { err: 'Đây là mã của bạn.' };
+    if (me.friends[to]) return { err: 'Hai bạn đã là bạn.' };
+    if (Object.keys(me.friends).length >= MAX_FRIENDS) return { err: 'Danh sách bạn đã đầy.' };
+    if (me.reqIn[to]) return this.accept(to);
+    const r = await this.call(to, 'in_req');
+    if (!r || r.err) return { err: (r && r.err) || 'Không có mã này.' };
+    if (r.mutual) me.friends[to] = Object.assign({ t: this.now() }, r.p);
+    else me.reqOut[to] = this.now();
+    return null;
+  }
+  async accept(f) {
+    const me = this.s, q = me.reqIn[f];
+    if (!q) return { err: 'Lời kết bạn không còn.' };
+    const r = await this.call(f, 'in_ok');
+    delete me.reqIn[f];
+    if (!r || r.err) return { err: (r && r.err) || 'Không liên lạc được.' };
+    me.friends[f] = Object.assign({ t: this.now() }, r.p || q);
+    return null;
+  }
+  async refresh() {
+    const me = this.s, codes = Object.keys(me.friends);
+    const rs = await Promise.all(codes.map(c => this.call(c, 'in_pub')));
+    codes.forEach((c, i) => {
+      const r = rs[i];
+      if (r && r.gone) { delete me.friends[c]; return; }
+      if (r && !r.err) Object.assign(me.friends[c], { name: r.name, lv: r.lv, av: r.av, on: r.on, room: r.room || null });
+    });
+  }
+  view(full) {
+    const me = this.s, t = this.now();
+    me.inv = me.inv.filter(i => t - i.t < INV_MS && me.friends[i.from]);
+    const fr = Object.entries(me.friends).map(([code, f]) => Object.assign({ code, name: f.name, lv: f.lv, av: f.av }, full ? { on: !!f.on, room: f.room || null } : {}));
+    fr.sort((a, b) => (b.room ? 2 : b.on ? 1 : 0) - (a.room ? 2 : a.on ? 1 : 0) || a.name.localeCompare(b.name));
+    return {
+      code: me.code, name: me.name, friends: fr,
+      reqIn: Object.entries(me.reqIn).map(([code, p]) => ({ code, name: p.name, lv: p.lv, av: p.av })),
+      reqOut: Object.keys(me.reqOut),
+      inv: me.inv.map(i => ({ from: i.from, name: (me.friends[i.from] || {}).name || i.name, room: i.room, t: i.t }))
+    };
+  }
+
+  // ----- hộp khác gọi -----
+  async inner(act, b) {
+    const me = await this.load();
+    if (!me) return { err: 'Không có mã này.', gone: true };
+    const f = b.from, p = prof(b.p || {});
+    if (!okCode(f)) return { err: 'Mã lạ.' };
+    let out = { ok: true };
+    if (act === 'in_pub') return Object.assign({ ok: true }, this.pubOf());
+    if (act === 'in_req') {
+      if (me.friends[f]) { Object.assign(me.friends[f], p); out = { ok: true, mutual: true, p: prof(me) }; }
+      else if (me.reqOut[f]) { delete me.reqOut[f]; me.friends[f] = Object.assign({ t: this.now() }, p); out = { ok: true, mutual: true, p: prof(me) }; }
+      else if (Object.keys(me.reqIn).length >= MAX_REQ && !me.reqIn[f]) return { err: 'Người này đang có quá nhiều lời kết bạn.' };
+      else me.reqIn[f] = Object.assign({ t: this.now() }, p);
+    } else if (act === 'in_ok') {
+      if (!me.reqOut[f] && !me.friends[f]) return { err: 'Lời kết bạn đã hủy.' };
+      delete me.reqOut[f]; me.friends[f] = Object.assign({ t: this.now() }, p); out = { ok: true, p: prof(me) };
+    } else if (act === 'in_no') delete me.reqOut[f];
+    else if (act === 'in_rm') { delete me.friends[f]; me.inv = me.inv.filter(i => i.from !== f); }
+    else if (act === 'in_inv') {
+      if (!me.friends[f]) return { err: 'Người này chưa kết bạn với bạn.' };
+      const room = roomOf(b.room); if (!room) return { err: 'Bàn không hợp lệ.' };
+      me.inv = me.inv.filter(i => i.from !== f).concat({ from: f, name: p.name, room, t: this.now() }).slice(-MAX_INV);
+    } else return { err: 'Không hiểu.' };
+    await this.save();
+    return out;
+  }
+}
+
+export class PlayerBox {
+  constructor(state, env) {
+    const kho = { get: k => state.storage.get(k), put: (k, v) => state.storage.put(k, v) };
+    const peer = code => async (act, body) => {
+      const r = await env.PLAYER.get(env.PLAYER.idFromName(code)).fetch('https://do/in', { method: 'POST', body: JSON.stringify(Object.assign({ act }, body)) });
+      return r.json();
+    };
+    this.box = new Box(kho, peer);
+    this.state = state;
+  }
+  async fetch(req) {
+    const url = new URL(req.url);
+    let b = {}; try { b = await req.json(); } catch (e) {}
+    return Response.json(await this.run(url.pathname, b));
+  }
+  run(path, b) {
+    if (path === '/in') return this.box.inner(b.act, b);
+    if (path === '/pub') return this.box.pub(b.c, b);
+    return { err: 'Không có' };
+  }
+}
+
+/* Worker: POST /p */
+export async function handleFriends(req, env, h) {
+  if (req.method === 'OPTIONS') return new Response(null, { headers: h });
+  if (req.method !== 'POST') return new Response('Không hỗ trợ', { status: 405, headers: h });
+  let b = {}; try { b = await req.json(); } catch (e) {}
+  const call = c => env.PLAYER.get(env.PLAYER.idFromName(c)).fetch('https://do/pub', { method: 'POST', body: JSON.stringify(Object.assign({}, b, { c })) }).then(r => r.json());
+  let out;
+  if (!b.c && b.a === 'hello') { // mã mới
+    for (let t = 0; t < 5 && !out; t++) {
+      const c = newFriendCode(() => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296);
+      b.fresh = true; const r = await call(c);
+      if (!r.taken) out = r;
+    }
+    out = out || { err: 'Máy chủ bận, thử lại.' };
+  } else if (!okCode(b.c)) out = { err: 'Mã bạn không hợp lệ.' };
+  else { delete b.fresh; out = await call(b.c); }
+  return Response.json(out, { headers: h });
+}

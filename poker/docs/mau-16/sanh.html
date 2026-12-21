@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LUMA POKER — trang mẫu phong cách 16+</title>
+<link rel="stylesheet" href="../../kit/kit.css">
+<style>
+/* TRANG MẪU để Sếp duyệt hướng nghệ thuật 16+. Không phải mã game. Dùng đúng bảng màu trong kit/kit.css.
+   Nguyên tắc: tối, ít màu, vàng kim tiết chế, chữ đứng in hoa giãn chữ, viền mảnh 1px, biểu tượng nét mảnh cùng một nét. */
+:root{--line:rgba(var(--gold-3-rgb),.38);--lineS:rgba(var(--gold-3-rgb),.7);--card:rgba(var(--gray-10-rgb),.78)}
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+body{display:grid;place-items:center;font-family:var(--font);color:var(--gray-1)}
+#ph{position:relative;width:390px;height:844px;overflow:hidden;background:var(--gray-10)}
+#bg{position:absolute;inset:0;background:url(../../img/bg-casino.webp) center top/cover;filter:saturate(.55) brightness(.42)}
+#bg::after{content:'';position:absolute;inset:0;background:radial-gradient(120% 60% at 50% 0%,transparent,rgba(var(--gray-10-rgb),.85) 70%),linear-gradient(180deg,rgba(var(--gray-10-rgb),.2),var(--gray-10) 92%)}
+.ui{position:absolute;inset:0;display:flex;flex-direction:column}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+/* thanh trên */
+.top{display:flex;align-items:center;gap:10px;padding:14px 16px 12px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(var(--gray-10-rgb),.95),rgba(var(--gray-10-rgb),.6))}
+.av{width:40px;height:40px;border-radius:50%;background:url(../../img/av-p1.webp) center/cover;box-shadow:0 0 0 1px var(--gold-3),0 0 0 3px var(--gray-10),0 0 0 4px var(--line)}
+.who b{display:block;font-weight:600;font-size:13px;color:var(--gray-0)}.who small{font-size:10.5px;letter-spacing:.14em;color:var(--gold-3);text-transform:uppercase}
+.wal{margin-left:auto;display:flex;gap:6px}
+.wal span{display:flex;align-items:center;gap:6px;height:30px;padding:0 10px 0 6px;border:1px solid var(--line);border-radius:4px;font:600 13px/1 var(--font);font-variant-numeric:tabular-nums;color:var(--gray-0);background:rgba(var(--gray-10-rgb),.6)}
+.wal i{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--gold-1),var(--gold-4) 60%,var(--gold-6));box-shadow:inset 0 0 0 2px rgba(var(--gold-7-rgb),.6)}
+.wal i.g{border-radius:3px;transform:rotate(45deg) scale(.8);background:linear-gradient(135deg,var(--green-1),var(--green-5))}
+.ib{width:32px;height:32px;display:grid;place-items:center;color:var(--gold-3);border:1px solid var(--line);border-radius:4px}
+/* tiêu đề khu: chữ đứng, giãn chữ, gạch mảnh hai bên */
+.h{display:flex;align-items:center;gap:12px;margin:18px 16px 10px;font:600 12px/1 var(--font);letter-spacing:.32em;text-transform:uppercase;color:var(--gold-2)}
+.h::before,.h::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--lineS))}.h::after{transform:scaleX(-1)}
+.h small{letter-spacing:.12em;color:var(--gray-4);font-weight:500;font-size:10px}
+/* băng sự kiện: một dải tối, viền mảnh */
+.ev{display:flex;margin:14px 16px 0;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+.ev div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0 9px;color:var(--gold-3)}
+.ev div+div{border-left:1px solid rgba(var(--gold-3-rgb),.18)}
+.ev b{font:500 10.5px/1 var(--font);letter-spacing:.08em;color:var(--gray-2)}
+.ev small{font:600 10px/1 var(--font);font-variant-numeric:tabular-nums;color:var(--gold-2)}
+.ev .on{position:relative}.ev .on::after{content:'';position:absolute;top:8px;right:28%;width:6px;height:6px;border-radius:50%;background:var(--red-5)}
+/* thẻ phòng: ảnh thật, chữ trên nền tối, viền 1px */
+.rooms{display:flex;gap:10px;padding:0 16px;overflow:hidden}
+.room{flex:none;width:150px;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--card)}
+.room .art{height:110px;background:center 20%/cover;filter:saturate(.7) contrast(1.05);position:relative}
+.room .art::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(var(--gray-10-rgb),.9))}
+.room .tx{padding:8px 10px 10px}
+.room .n{font:600 10.5px/1 var(--font);letter-spacing:.2em;text-transform:uppercase;color:var(--gold-3)}
+.room .bl{margin-top:6px;font:700 22px/1 var(--font);font-variant-numeric:tabular-nums;color:var(--gray-0);letter-spacing:-.01em}
+.room .bi{margin-top:3px;font-size:10.5px;color:var(--gray-4)}
+.btn{display:block;margin-top:10px;height:32px;border:0;border-radius:4px;font:600 11px/32px var(--font);letter-spacing:.2em;text-align:center;color:var(--gold-9);
+  background:linear-gradient(180deg,var(--gold-1),var(--gold-3) 55%,var(--gold-4));box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 1px 0 var(--gold-7)}
+.room.lock .art{filter:grayscale(1) brightness(.6)}.room.lock .btn{background:none;color:var(--gray-4);box-shadow:inset 0 0 0 1px var(--gray-7)}
+/* sit & go: một hàng ngang */
+.sng{margin:0 16px;display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:6px;background:linear-gradient(90deg,var(--card),rgba(var(--gray-10-rgb),.4)),url(../../img/room-s1.webp) right center/auto 140%;}
+.sng .cup{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--gold-2);box-shadow:inset 0 0 0 1px var(--lineS)}
+.sng .cup svg{width:24px;height:24px}
+.sng b{display:block;font:600 14px/1.2 var(--font);color:var(--gray-0)}.sng small{font-size:10.5px;color:var(--gray-3)}
+.sng em{margin-left:auto;text-align:right;font-style:normal}.sng em small{display:block;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-4);font-size:9.5px}
+.sng em strong{font:700 20px/1 var(--font);color:var(--gold-1);font-variant-numeric:tabular-nums}
+/* thanh dưới */
+.nav{margin-top:auto;display:flex;border-top:1px solid var(--line);background:rgba(var(--gray-10-rgb),.96);padding-bottom:6px}
+.nav div{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:11px 0 6px;color:var(--gray-5);font:500 9.5px/1 var(--font);letter-spacing:.12em;text-transform:uppercase}
+.nav div.on{color:var(--gold-2);box-shadow:inset 0 2px 0 var(--gold-3)}
+.nav svg.i{width:22px;height:22px}
+/* chú thích bên cạnh */
+#note{position:absolute;left:calc(50% + 215px);top:50%;transform:translateY(-50%);width:300px;font:13px/1.55 var(--font);color:var(--gray-2)}
+#note h3{margin:0 0 8px;color:var(--gold-2);font-weight:600;letter-spacing:.1em}
+#note li{margin-bottom:6px}
+@media (max-width:960px){#note{display:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="spade" viewBox="0 0 24 24"><path d="M12 3c3 4 7 6 7 10a4 4 0 0 1-6.5 3.1L13 20h-2l.5-3.9A4 4 0 0 1 5 13c0-4 4-6 7-10z"/></symbol>
+  <symbol id="bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
+  <symbol id="list" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="1.5"/><path d="M9 9l1.5 1.5L13 8M9 15l1.5 1.5L13 14M15 9.5h1M15 15.5h1"/></symbol>
+  <symbol id="crown" viewBox="0 0 24 24"><path d="M4 8l4 4 4-7 4 7 4-4-1.5 10h-13L4 8z"/><path d="M6.5 21h11"/></symbol>
+  <symbol id="dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r=".8"/><circle cx="15" cy="15" r=".8"/><circle cx="15" cy="9" r=".8"/><circle cx="9" cy="15" r=".8"/></symbol>
+  <symbol id="vault" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><circle cx="12" cy="12" r="3.5"/><path d="M12 8.5v1M12 14.5v1M8.5 12h1M14.5 12h1M6 19v1.5M18 19v1.5"/></symbol>
+  <symbol id="cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="1.5"/><path d="M4 10h16M8 3v4M16 3v4M9.5 15l2 2 3.5-4"/></symbol>
+  <symbol id="cup" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 3 4M17 6h2.5a2.5 2.5 0 0 1-3 4M12 14v3M8.5 20h7l-1-3h-5l-1 3z"/></symbol>
+  <symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></symbol>
+</svg>
+<div id="ph"><div id="bg"></div><div class="ui">
+  <div class="top"><div class="av"></div><div class="who"><b>Bạn</b><small>Cấp 1 · Đồng</small></div>
+    <div class="wal"><span><i></i>25.000</span><span><i class="g"></i>250</span></div>
+    <div class="ib"><svg class="i"><use href="#gear"/></svg></div></div>
+
+  <div class="ev">
+    <div class="on"><svg class="i"><use href="#vault"/></svg><b>Két chip</b><small>Mở được</small></div>
+    <div><svg class="i"><use href="#cal"/></svg><b>Điểm danh</b><small>Ngày 1/7</small></div>
+    <div><svg class="i"><use href="#crown"/></svg><b>Xếp hạng</b><small>#16 · Đồng</small></div>
+    <div><svg class="i"><use href="#list"/></svg><b>Nhiệm vụ</b><small>0/3</small></div>
+  </div>
+
+  <div class="h">Hold'em <small>9 ghế · vừa</small></div>
+  <div class="rooms">
+    <div class="room"><div class="art" style="background-image:url(../../img/room-c1.webp)"></div><div class="tx"><div class="n">Phòng Đồng</div><div class="bl">50/100</div><div class="bi">Mua vào 4K – 10K</div><span class="btn">VÀO BÀN</span></div></div>
+    <div class="room"><div class="art" style="background-image:url(../../img/room-c2.webp)"></div><div class="tx"><div class="n">Phòng Bạc</div><div class="bl">250/500</div><div class="bi">Mua vào 20K – 50K</div><span class="btn">VÀO BÀN</span></div></div>
+    <div class="room lock"><div class="art" style="background-image:url(../../img/room-c3.webp)"></div><div class="tx"><div class="n">Phòng Vàng</div><div class="bl">1K/2K</div><div class="bi">Mua vào 80K – 200K</div><span class="btn">CẦN 80K</span></div></div>
+  </div>
+
+  <div class="h">Sit &amp; Go <small>giải nhanh</small></div>
+  <div class="sng"><div class="cup"><svg class="i"><use href="#cup"/></svg></div><div><b>Giải Đồng</b><small>9 người · phí 2K</small></div><em><small>Giải nhất</small><strong>9K</strong></em></div>
+  <div class="sng" style="margin-top:8px"><div class="cup"><svg class="i"><use href="#cup"/></svg></div><div><b>Giải Bạc</b><small>9 người · phí 10K</small></div><em><small>Giải nhất</small><strong>45K</strong></em></div>
+
+  <div class="nav">
+    <div><svg class="i"><use href="#bag"/></svg>Cửa hàng</div>
+    <div><svg class="i"><use href="#list"/></svg>Nhiệm vụ</div>
+    <div class="on"><svg class="i"><use href="#spade"/></svg>Sảnh</div>
+    <div><svg class="i"><use href="#crown"/></svg>Xếp hạng</div>
+    <div><svg class="i"><use href="#dice"/></svg>Mini-game</div>
+  </div>
+</div></div>
+<div id="note"><h3>HƯỚNG 16+ (MẪU)</h3><ul>
+  <li>Nền tối, giảm bão hòa ảnh; 60% đen ngả tím, 30% vàng kim, 10% đỏ/xanh cho trạng thái.</li>
+  <li>Chữ đứng, in hoa giãn chữ cho tiêu đề; bỏ chữ nghiêng có viền dày.</li>
+  <li>Viền mảnh 1px, góc bo nhỏ 4–6px; bỏ nút phồng, băng nghiêng xanh/hồng.</li>
+  <li>Một bộ biểu tượng nét mảnh vàng kim, cùng độ dày nét; thay cho biểu tượng bóng kiểu hoạt hình.</li>
+  <li>Lumi không xuất hiện ở sảnh; cảm xúc trong bàn đổi sang bộ biểu tượng trang nhã.</li>
+</ul></div>
+</body>
+</html>

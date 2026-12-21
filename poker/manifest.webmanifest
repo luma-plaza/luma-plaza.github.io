@@ -1,0 +1,18 @@
+{
+  "name": "LUMA POKER",
+  "short_name": "LUMA POKER",
+  "description": "Poker Texas Hold'em màn dọc, chơi offline với bot. Chip ảo, không nạp tiền.",
+  "lang": "vi",
+  "start_url": "./?src=app",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07060a",
+  "theme_color": "#07060a",
+  "categories": ["games", "card"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

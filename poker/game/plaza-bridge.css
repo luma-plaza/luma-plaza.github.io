@@ -1,0 +1,201 @@
+/* LUMA POKER — cầu nối LUMA Plaza: giữ nền sảnh đại lộ casino tím-đỏ riêng của Poker (bg-lobby),
+ * hệ nút sơn mài viền vàng dát sang trọng 16+ đồng bộ toàn Plaza, nút ‹ Plaza trên sảnh, và màn chuyển cảnh 2 chiều không nháy trắng.
+ */
+:root{
+  --goldimg:url(../img/gold.webp);
+  /* Hệ chất liệu nút phụ sang trọng LUMA (sơn mài kính + viền vàng dát đa sắc) */
+  --lux-bg:linear-gradient(180deg,rgba(255,255,255,.11) 0%,rgba(255,255,255,.02) 46%,rgba(0,0,0,.22) 52%,rgba(0,0,0,.42) 100%),
+           linear-gradient(180deg,rgba(var(--plum-7-rgb),.92),rgba(var(--plum-10-rgb),.97));
+  --lux-rim:linear-gradient(135deg,var(--gold-0) 0%,var(--gold-3) 26%,var(--gold-6) 54%,var(--gold-2) 82%,var(--gold-0) 100%);
+  --lux-sh:inset 0 1px 0 rgba(255,248,224,.34),inset 0 -1px 0 rgba(0,0,0,.7),0 2px 0 rgba(12,4,20,.92),0 6px 14px rgba(0,0,0,.55);
+}
+
+/* Nền hậu cảnh ngoài khung giữ tông sảnh Macau tím–vàng của Poker (khác hẳn xanh sapphire của LUMA Plaza) */
+#stageWrap::before{
+  background:url(../img/bg-lobby.webp) center top/cover no-repeat!important;
+  filter:blur(24px) brightness(.45) saturate(1.1);
+}
+
+/* Sửa màu số Vàng ở Poker (từ xanh lá của Ngọc cũ → vàng kim đồng bộ LUMA Plaza) & gọn thanh đầu */
+#stage .ltop{z-index:10}
+#stage .ltop .purse span:last-child b{
+  background:linear-gradient(180deg,var(--gold-0) 10%,var(--gold-2) 55%,var(--orange-3) 95%)!important;
+  -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;
+}
+/* Ẩn nút ☰ thừa (Hồ sơ ở avatar; Góp ý, Ghi công, Điểm danh đã ra Plaza; nút ‹ PLAZA ở ngay dưới) */
+#stage #lMenu{display:none!important}
+
+/* 1. Thanh cầu nối ngay dưới .ltop: nút ‹ PLAZA bên trái + dấu nhận diện Phòng Casino LUMA POKER bên phải */
+#plazaBar{
+  position:absolute;left:0;right:0;top:66px;height:44px;padding:0 12px;z-index:5;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:linear-gradient(180deg,rgba(var(--plum-10-rgb),.82),rgba(var(--plum-10-rgb),.38) 76%,transparent);
+  border-bottom:1px solid rgba(var(--gold-2-rgb),.22);
+}
+
+/* Nút sơn mài viền vàng dát sang trọng — áp đồng bộ cho ‹ Plaza, Bạn bè, Nhập mã mời, ‹ Rời bàn, Bàn đang chơi */
+#stage #backPlaza,
+#stage .codeB,
+#stage .onLast,
+#stage #tbar button:not(.gold){
+  position:relative;overflow:hidden;border-radius:10px!important;border:1px solid transparent!important;
+  background:var(--lux-bg) padding-box,var(--lux-rim) border-box!important;
+  box-shadow:var(--lux-sh)!important;
+  color:var(--gold-0)!important;text-shadow:0 1px 2px rgba(0,0,0,.85)!important;
+  transition:transform .1s,filter .15s,box-shadow .15s;
+}
+#stage #backPlaza::after,
+#stage .codeB::after,
+#stage .onLast::after{
+  content:'';position:absolute;inset:2px;border-radius:7px;pointer-events:none;
+  box-shadow:inset 0 0 0 1px rgba(var(--gold-2-rgb),.18);
+}
+#stage #backPlaza:active,#stage .codeB:active,#stage .onLast:active,#stage #tbar button:active{
+  transform:translateY(1px) scale(.97)!important;filter:brightness(1.12);
+}
+
+/* Chi tiết riêng cho nút ‹ PLAZA: mũi tên vàng trong ô ngăn mảnh + chữ in hoa thanh lịch */
+#stage #backPlaza{
+  min-height:32px;height:32px;padding:0 13px 0 9px;
+  display:inline-flex;align-items:center;gap:7px;
+  font:800 11.5px/1 var(--font);letter-spacing:.12em;text-transform:uppercase;
+}
+#stage #backPlaza svg.li{
+  width:14px;height:14px;stroke-width:2.5;color:var(--gold-1);
+  filter:drop-shadow(0 0 4px rgba(var(--gold-2-rgb),.55));
+}
+#stage #backPlaza span{
+  position:relative;padding-left:7px;
+  background:linear-gradient(180deg,var(--gold-0),var(--gold-2));-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 1px 1px rgba(0,0,0,.8));
+}
+#stage #backPlaza span::before{
+  content:'';position:absolute;left:0;top:50%;width:1px;height:12px;margin-top:-6px;
+  background:linear-gradient(180deg,transparent,rgba(var(--gold-2-rgb),.65),transparent);
+}
+
+/* Nút Bạn bè & Nhập mã mời trên sảnh: cùng đẳng cấp sơn mài viền vàng dát */
+#stage .codeB{
+  min-height:31px;height:31px;padding:0 12px;
+  font:700 11.5px/1 var(--font);letter-spacing:.05em;
+}
+#stage .onLast{
+  min-height:38px;padding:0 14px;font:700 12.5px/1 var(--font);letter-spacing:.03em;
+}
+
+/* Huy hiệu LUMA POKER · PHÒNG CASINO: chữ khắc vàng kim tinh tế không đóng khung thô (không nhầm với nút bấm) */
+.pkTag{display:flex;align-items:center;gap:9px;pointer-events:none}
+.pkTag img{height:30px;width:auto;filter:drop-shadow(0 2px 8px rgba(0,0,0,.9))}
+.pkTag span{
+  position:relative;padding:3px 2px 2px 12px;border:0;background:none;box-shadow:none;
+  font:700 10.5px/1.45 var(--font);letter-spacing:.16em;text-transform:uppercase;
+  background:linear-gradient(180deg,var(--gold-0),var(--gold-2) 65%,var(--gold-4));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 1px 3px rgba(0,0,0,.95));
+}
+.pkTag span::before{
+  content:'◆';position:absolute;left:0;top:50%;transform:translateY(-52%);font-size:7px;color:var(--gold-2);
+  -webkit-text-fill-color:var(--gold-2);opacity:.85;
+}
+
+/* Đẩy nhẹ hàng sự kiện & vùng thẻ phòng xuống dưới thanh #plazaBar */
+#stage #lobby>.levents{top:110px;height:80px}
+#stage #lobby>.lpage{top:192px}
+/* Nhãn thanh 5 nút đáy rõ "Poker" mà không rớt dòng */
+#stage #ltabs button{font-size:9.8px!important;white-space:nowrap;letter-spacing:-.01em}
+#stage #ltabs button.mid{font-size:10.5px!important}
+.linkInline{all:unset;cursor:pointer;color:var(--gold-2);text-decoration:underline;text-underline-offset:2px;font-weight:600}
+
+/* Nút phụ trong hộp thoại Poker đồng bộ sơn mài viền vàng dát */
+.modal .box .btns button:not(.gold),#stage .panel .btns button:not(.gold){
+  border-radius:10px!important;border:1px solid transparent!important;
+  background:var(--lux-bg) padding-box,var(--lux-rim) border-box!important;
+  box-shadow:var(--lux-sh)!important;color:var(--gold-0)!important;
+}
+
+/* 2.5. Bảng Luật chơi Poker (từ nút Luật chơi trên sảnh) */
+.modal .box.rulesB{max-width:410px;text-align:left;padding:20px 16px 16px}
+.rulesB .px{position:absolute;right:12px;top:12px;z-index:3}
+.rlTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 12px}
+.modal .box.rulesB .rlTabs button{
+  min-height:34px;padding:0 6px;border-radius:9px!important;font:700 11.5px/1 var(--font);color:var(--gray-2);
+  background:rgba(var(--plum-10-rgb),.65)!important;border:1px solid rgba(var(--gold-3-rgb),.32)!important;box-shadow:none!important;
+}
+.modal .box.rulesB .rlTabs button.on{
+  color:var(--gold-9)!important;border-color:var(--gold-1)!important;
+  background:linear-gradient(180deg,var(--gold-0),var(--gold-2) 55%,var(--gold-4))!important;
+}
+.rlBody{max-height:54dvh;overflow-y:auto;padding-right:2px;display:flex;flex-direction:column;gap:8px;scrollbar-width:none}
+.rlBody::-webkit-scrollbar{display:none}
+.rlCard{padding:10px 12px;border-radius:12px;background:rgba(var(--plum-10-rgb),.62);box-shadow:inset 0 0 0 1px rgba(var(--gold-3-rgb),.26)}
+.rlCard b{display:block;font:700 13px/1.25 var(--font);color:var(--gold-1);margin-bottom:4px}
+.rlCard p{margin:0;font:500 12px/1.5 var(--font)!important;color:var(--gray-1)!important}
+.rlSteps{display:grid;gap:6px;margin-top:6px}
+.rlSteps div{display:flex;gap:8px;align-items:flex-start;font:500 12px/1.4 var(--font);color:var(--gray-1)}
+.rlSteps em{flex:none;min-width:60px;padding:3px 6px;border-radius:6px;font:700 10.5px/1 var(--font);font-style:normal;text-align:center;
+  color:var(--gold-0);background:rgba(var(--plum-7-rgb),.8);box-shadow:inset 0 0 0 1px rgba(var(--gold-2-rgb),.4)}
+.rlActs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.rlActs div{padding:7px 9px;border-radius:9px;background:rgba(var(--plum-9-rgb),.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.rlActs strong{display:block;font:800 11.5px/1.2 var(--font);margin-bottom:2px}
+.rlActs small{display:block;font:500 11px/1.35 var(--font);color:var(--gray-2)}
+.rlActs .aFold{color:var(--gray-3)}.rlActs .aCheck{color:var(--blue-2)}.rlActs .aCall{color:var(--green-1)}.rlActs .aRaise{color:var(--gold-1)}
+.rlHand{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:11px;
+  background:rgba(var(--plum-10-rgb),.64);box-shadow:inset 0 0 0 1px rgba(var(--gold-3-rgb),.24)}
+.rlHand .rhL{min-width:0;flex:1}
+.rlHand .rhL b{display:block;font:700 12.5px/1.2 var(--font);color:var(--gold-0)}
+.rlHand .rhL small{display:block;font:500 10.5px/1.3 var(--font);color:var(--gray-3);margin-top:2px}
+.rlHand .rhN{flex:none;width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font:800 11px/1 var(--display);
+  color:var(--gold-9);background:linear-gradient(180deg,var(--gold-0),var(--gold-3))}
+.rlCards{display:flex;gap:2px;flex:none}
+.rlC{width:24px;height:32px;border-radius:4px;background:#fffaf2;color:var(--gray-10);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font:900 10.5px/1 var(--font);box-shadow:0 2px 4px rgba(0,0,0,.5),inset 0 0 0 1px rgba(0,0,0,.15)}
+.rlC.red{color:var(--red-5)}
+.rlC i{font-style:normal;font-size:10px;line-height:1;margin-top:1px}
+
+/* 3. Màn chuyển cảnh bước vào / bước ra LUMA Plaza (không nháy trắng, cảm giác bước qua cửa) */
+#portal{
+  position:fixed;inset:0;z-index:999;display:none;place-items:center;overflow:hidden;
+  background:radial-gradient(85% 55% at 50% 35%,rgba(var(--gold-3-rgb),.22),rgba(13,9,17,.98) 72%),#0d0911;
+  opacity:0;pointer-events:none;transition:opacity .36s cubic-bezier(.22,.8,.28,1),transform .42s cubic-bezier(.22,.8,.28,1);
+}
+#portal::before{
+  content:'';position:absolute;inset:-20px;background:var(--pbg,url(../img/bg-lobby.webp)) center/cover no-repeat;
+  filter:blur(18px) brightness(.36) saturate(1.15);transform:scale(1.08);
+}
+#portal .pIn{
+  position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:24px;
+  transform:scale(.94);transition:transform .38s cubic-bezier(.2,.85,.25,1);
+}
+#portal .pLogo{width:220px;max-width:66vw;height:auto;filter:drop-shadow(0 10px 26px rgba(0,0,0,.85)) drop-shadow(0 0 24px rgba(var(--gold-2-rgb),.38))}
+#portal .pEmb{
+  width:68px;height:68px;border-radius:20px;display:grid;place-items:center;
+  font:900 28px/1 var(--display);color:var(--gold-9);letter-spacing:.04em;
+  background:linear-gradient(155deg,var(--gold-0),var(--gold-2) 48%,var(--gold-4));
+  box-shadow:inset 0 2px 0 #fff,0 0 34px rgba(var(--gold-2-rgb),.5),0 10px 24px rgba(0,0,0,.7);
+}
+#portal .pTitle{
+  margin:0;font:900 28px/1 var(--display);letter-spacing:.14em;
+  background:linear-gradient(180deg,var(--gold-0),var(--gold-2) 55%,var(--gold-4));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 10px rgba(0,0,0,.85));
+}
+#portal small{
+  font:600 12px/1.3 var(--font);letter-spacing:.18em;text-transform:uppercase;color:var(--gold-1);opacity:.9;
+}
+#portal .pBar{
+  width:150px;height:4px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.14);
+  box-shadow:inset 0 0 0 1px rgba(var(--gold-2-rgb),.3);
+}
+#portal .pBar i{
+  display:block;height:100%;width:45%;border-radius:999px;
+  background:linear-gradient(90deg,var(--gold-4),var(--gold-0),var(--gold-2));
+  animation:pSlide .9s ease-in-out infinite;
+}
+@keyframes pSlide{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
+
+html.from-plaza #portal,#portal.on{display:grid;opacity:1;pointer-events:auto}
+html.from-plaza #portal .pIn,#portal.on .pIn{transform:scale(1)}
+#portal.out{display:grid;opacity:0;transform:scale(1.06);pointer-events:none}
+#stage.enter-from-plaza{animation:stageArrive .48s cubic-bezier(.18,.84,.26,1)}
+#stage.leave-to-plaza{transition:transform .3s ease-in,filter .3s ease-in;transform:translate(-50%,-50%) scale(calc(var(--k,1) * .94))!important;filter:brightness(.45) blur(3px)}
+@keyframes stageArrive{0%{transform:translate(-50%,-50%) scale(calc(var(--k,1) * 1.06));filter:brightness(.55)}100%{transform:translate(-50%,-50%) scale(var(--k,1));filter:none}}

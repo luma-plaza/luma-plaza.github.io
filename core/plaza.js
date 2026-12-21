@@ -36,8 +36,8 @@
       accent: 'gold',
       currency: 'Chip & Vàng',
       earnGold: true,
-      localPath: '../LUMA-POKER/index.html',
-      liveUrl: 'https://duynh2405.github.io/luma-poker/'
+      localPath: 'poker/index.html',
+      liveUrl: 'poker/index.html'
     },
     {
       id: 'farm',

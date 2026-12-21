@@ -1,0 +1,16 @@
+{
+  "name": "luma-poker-server",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Máy chủ LUMA POKER: đăng nhập Google, lưu tiến trình, góp ý; sau thêm bàn online (Cloudflare Worker + Durable Object)",
+  "scripts": {
+    "dev": "wrangler dev --port 8787",
+    "deploy": "wrangler deploy",
+    "test": "node test-vault.mjs && node test-feedback.mjs && node test-room.mjs && node test-friends.mjs",
+    "test:online": "node test-online-dev.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  },
+  "type": "module"
+}

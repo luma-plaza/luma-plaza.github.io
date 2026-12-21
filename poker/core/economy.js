@@ -1,0 +1,264 @@
+/* LUMA POKER — ví (Vàng + Chip) + nhiệm vụ (thuần logic, chạy được trong Node để test).
+ * Theo Sếp chốt 21/12/2026 tối (LUMA POKER là game con của siêu game LUMA Plaza; Plaza là bất ngờ, hé lộ khi cần vàng):
+ *  - VÀNG: chung cả Plaza. Có từ quà đăng nhập (sau này: các game khác). Dùng mua đồ trang trí, AI Tool VIP, đổi ra chip.
+ *  - CHIP: chỉ trong poker. Chơi bài, ném đồ (giá theo mức cược bàn: món × BB). Nhiệm vụ/thành tích/xếp hạng thưởng chip.
+ *  - Vàng → chip được (EXCHANGE), chip KHÔNG đổi ngược. Không nạp tiền thật, không đổi thưởng, không chuyển/tặng cho người khác.
+ *  - Đã bỏ NGỌC: ví cũ còn ngọc thì đổi một lần sang chip (GEM_CHIPS chip / ngọc) khi mở ví.
+ *  Giá vàng (LOGIN, COSMETIC, EXCHANGE, AI Tool VIP ở core/aitool.js) đang là giá TẠM, chờ Sếp chốt.
+ * Lưu trong máy (cách đóng gói + kiểm tổng lấy từ ví Bí Trận Kỳ). Online (M4) thì máy chủ giữ chip.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.LP_ECO = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+  var START_CHIPS = 20000, GEM_CHIPS = 1000; // ví cũ: 1 ngọc = 1.000 chip (đổi một lần)
+  var LOGIN = [ // quà đăng nhập liên tục ngày 1→7 rồi lặp
+    { chips: 5000, gold: 5 }, { chips: 6000, gold: 5 }, { chips: 8000, gold: 8 }, { chips: 10000, gold: 8 },
+    { chips: 12000, gold: 10 }, { chips: 15000, gold: 12 }, { chips: 30000, gold: 20 }];
+  // đổi vàng ra chip (một chiều). Gói lớn lời hơn chút.
+  var EXCHANGE = [{ id: 'x5', gold: 5, chips: 10000 }, { id: 'x20', gold: 20, chips: 45000 }, { id: 'x50', gold: 50, chips: 125000 }];
+  var BAIL = { below: 2000, amount: 10000, perDay: 3, gapMs: 3 * 3600e3 }; // cứu trợ khi gần hết chip
+
+  // ---- đồ ném nhau (trả chip mỗi lần ném: bb = số lần big blind của bàn) và đồ trang trí (mua bằng vàng, một lần) ----
+  var THROW = [
+    { id: 'rose', name: 'Hoa hồng', bb: 1 }, { id: 'tomato', name: 'Cà chua', bb: 1 }, { id: 'egg', name: 'Trứng thối', bb: 2 },
+    { id: 'kiss', name: 'Nụ hôn gió', bb: 2 }, { id: 'beer', name: 'Ly bia', bb: 3 }, { id: 'champagne', name: 'Sâm panh', bb: 5 },
+    { id: 'bomb', name: 'Bom pháo giấy', bb: 8 }, { id: 'cake', name: 'Bánh kem', bb: 10 }];
+  var COSMETIC = [ // slot: lung bài, bàn, khung ảnh, chip
+    { id: 'back-classic', slot: 'back', name: 'Lưng bài Cổ điển', gold: 0 },
+    { id: 'back-royal', slot: 'back', name: 'Lưng bài Hoàng gia', gold: 60 },
+    { id: 'back-neon', slot: 'back', name: 'Lưng bài Neon', gold: 100 },
+    { id: 'felt-stone', slot: 'felt', name: 'Bàn Đá nâu', gold: 0 },
+    { id: 'felt-velvet', slot: 'felt', name: 'Bàn Nhung tím', gold: 0 },
+    { id: 'felt-emerald', slot: 'felt', name: 'Bàn Ngọc lục bảo', gold: 120 },
+    { id: 'felt-onyx', slot: 'felt', name: 'Bàn Mã não đen', gold: 200 },
+    { id: 'frame-none', slot: 'frame', name: 'Không khung', gold: 0 },
+    { id: 'frame-gold', slot: 'frame', name: 'Khung Vàng', gold: 80 },
+    { id: 'frame-quads', slot: 'frame', name: 'Khung Tứ Quý', gold: -1, unlock: 'win-quads' },   // chỉ mở bằng thành tích
+    { id: 'chip-classic', slot: 'chip', name: 'Chip Cổ điển', gold: 0 },
+    { id: 'chip-crystal', slot: 'chip', name: 'Chip Pha lê', gold: 150 }];
+  var DEFAULT = { back: 'back-classic', felt: 'felt-stone', frame: 'frame-none', chip: 'chip-classic' };
+
+  // ---- nhiệm vụ ----
+  // Sự kiện ghi nhận: hand (chơi xong 1 ván), win (thắng pot), sd (thắng khi lật bài), allin (thắng ván có all-in),
+  //   cat5..cat8 (thắng bằng Thùng/Cù lũ/Tứ quý/TPS), sng (chơi xong 1 Sit & Go), sngTop (vào top nhận thưởng), sngWin,
+  //   throw (ném đồ), coach (xem lại một ván với Thầy), bluff (thắng mà bài yếu hơn người bỏ), fold7 (bỏ bài đúng theo Thầy)
+  var DAILY_POOL = [
+    { id: 'd-hand', ev: 'hand', n: 15, label: 'Chơi 15 ván', chips: 5000, gold: 3 },
+    { id: 'd-win', ev: 'win', n: 5, label: 'Thắng 5 pot', chips: 6000, gold: 3 },
+    { id: 'd-sd', ev: 'sd', n: 2, label: 'Thắng 2 ván khi lật bài', chips: 6000, gold: 3 },
+    { id: 'd-sng', ev: 'sng', n: 1, label: 'Chơi xong 1 Sit & Go', chips: 8000, gold: 4 },
+    { id: 'd-top', ev: 'sngTop', n: 1, label: 'Vào top nhận thưởng một Sit & Go', chips: 10000, gold: 5 },
+    { id: 'd-allin', ev: 'allin', n: 1, label: 'Thắng một ván có all-in', chips: 6000, gold: 3 },
+    { id: 'd-throw', ev: 'throw', n: 3, label: 'Ném đồ 3 lần', chips: 3000, gold: 2 },
+    { id: 'd-coach', ev: 'coach', n: 1, label: 'Xem lại một ván cùng AI Tool', chips: 5000, gold: 2 },
+    { id: 'd-flush', ev: 'cat5', n: 1, label: 'Thắng bằng Thùng trở lên', chips: 8000, gold: 4 }];
+  var MAIN = [ // nhiệm vụ chính: làm theo thứ tự, dẫn người mới đi hết các phần của game
+    { id: 'm1', ev: 'hand', n: 1, label: 'Chơi ván đầu tiên', chips: 15000, gold: 5 },
+    { id: 'm2', ev: 'win', n: 1, label: 'Thắng pot đầu tiên', chips: 15000, gold: 5 },
+    { id: 'm3', ev: 'coach', n: 1, label: 'Xem lại một ván cùng AI Tool', chips: 15000, gold: 5 },
+    { id: 'm4', ev: 'sng', n: 1, label: 'Chơi xong một Sit & Go', chips: 30000, gold: 10 },
+    { id: 'm5', ev: 'sd', n: 5, label: 'Thắng 5 ván khi lật bài', chips: 20000, gold: 8 },
+    { id: 'm6', ev: 'sngTop', n: 1, label: 'Vào top nhận thưởng Sit & Go', chips: 50000, gold: 15 },
+    { id: 'm7', ev: 'throw', n: 1, label: 'Ném đồ vào một người chơi', chips: 10000, gold: 5 },
+    { id: 'm8', ev: 'sngWin', n: 1, label: 'Vô địch một Sit & Go', chips: 100000, gold: 25 }];
+  var SIDE = [ // nhiệm vụ phụ / thành tích: làm lúc nào cũng được
+    { id: 'a-hands100', ev: 'hand', n: 100, label: 'Chơi 100 ván', chips: 30000, gold: 10 },
+    { id: 'a-hands1000', ev: 'hand', n: 1000, label: 'Chơi 1.000 ván', chips: 150000, gold: 30 },
+    { id: 'a-fh', ev: 'cat6', n: 1, label: 'Thắng bằng Cù lũ', chips: 15000, gold: 10 },
+    { id: 'win-quads', ev: 'cat7', n: 1, label: 'Thắng bằng Tứ quý', chips: 40000, gold: 20, unlocks: 'frame-quads' },
+    { id: 'a-sf', ev: 'cat8', n: 1, label: 'Thắng bằng Thùng phá sảnh', chips: 100000, gold: 50 },
+    { id: 'a-bluff', ev: 'bluff', n: 3, label: 'Thắng 3 ván mà bài yếu hơn người bỏ', chips: 25000, gold: 15 },
+    { id: 'a-sng10', ev: 'sngWin', n: 10, label: 'Vô địch 10 Sit & Go', chips: 120000, gold: 40 }];
+
+  function fresh() {
+    return { v: 2, chips: START_CHIPS, gold: 0, earnedGold: 0, earnedChips: START_CHIPS, owned: {}, eq: Object.assign({}, DEFAULT),
+      login: { day: '', streak: 0 }, bail: { day: '', n: 0, at: 0 }, stats: {},
+      daily: { day: '', ids: [], prog: {}, claimed: {} }, main: { i: 0, prog: 0 }, side: { prog: {}, claimed: {} },
+      chest: { at: 0 }, slot: { day: '', free: 0 }, league: { week: '', tier: 0, earn: 0 }, guess: { day: '', free: 0, last: [] } };
+  }
+  function dayNum(d) { var p = String(d).split('-'); return Math.round(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 864e5); }
+  function addGold(s, n) { s.gold = (s.gold || 0) + n; if (n > 0) s.earnedGold = (s.earnedGold || 0) + n; }
+  // vàng: trả lỗi (chuỗi) nếu không đủ
+  function spendGold(s, n) { n = Math.floor(n); if (!(n >= 0)) return 'Số vàng không hợp lệ'; if (n > (s.gold || 0)) return 'Thiếu ' + (n - (s.gold || 0)) + ' vàng'; s.gold -= n; return null; }
+  function exchange(s, id) { var x = EXCHANGE.filter(function (e) { return e.id === id; })[0]; if (!x) return 'Không có gói này'; var e = spendGold(s, x.gold); if (e) return e; addChips(s, x.chips); return null; }
+  function addChips(s, n) { s.chips += n; if (n > 0) s.earnedChips += n; }
+
+  function login(s, today) {
+    if (s.login.day === today) return null;
+    var cont = s.login.day && dayNum(today) - dayNum(s.login.day) === 1, streak = cont ? s.login.streak + 1 : 1, g = LOGIN[(streak - 1) % LOGIN.length];
+    s.days = (s.days || 0) + 1;
+    s.login = { day: today, streak: streak }; addChips(s, g.chips); addGold(s, g.gold); return { day: streak, chips: g.chips, gold: g.gold };
+  }
+  function bailout(s, today, now) {
+    if (s.chips >= BAIL.below) return 'Bạn còn đủ chip';
+    if (s.bail.day !== today) s.bail = { day: today, n: 0, at: 0 };
+    if (s.bail.n >= BAIL.perDay) return 'Hôm nay đã nhận đủ ' + BAIL.perDay + ' lần cứu trợ';
+    if (now - s.bail.at < BAIL.gapMs) return 'Chờ thêm ' + Math.ceil((BAIL.gapMs - (now - s.bail.at)) / 60e3) + ' phút';
+    s.bail.n++; s.bail.at = now; addChips(s, BAIL.amount); return null;
+  }
+  // chip: trả lỗi (chuỗi) nếu không đủ
+  function spendChips(s, n) { if (n > s.chips) return 'Thiếu ' + (n - s.chips).toLocaleString('vi-VN') + ' chip'; s.chips -= n; return null; }
+  // giá ném = món.bb × big blind của bàn (tối thiểu 100 chip)
+  function throwCost(id, bb) { var it = THROW.filter(function (x) { return x.id === id; })[0]; return it ? it.bb * Math.max(100, Math.floor(bb) || 0) : 0; }
+  function throwItem(s, id, bb) {
+    var it = THROW.filter(function (x) { return x.id === id; })[0]; if (!it) return 'Không có món này';
+    var e = spendChips(s, throwCost(id, bb)); if (e) return e;
+    record(s, null, { throw: 1 }); return null;
+  }
+  function item(id) { return COSMETIC.filter(function (x) { return x.id === id; })[0]; }
+  function owns(s, id) { var it = item(id); return !!it && (it.gold === 0 || !!s.owned[id]); }
+  function buy(s, id) {
+    var it = item(id); if (!it) return 'Không có món này'; if (owns(s, id)) return 'Đã có';
+    if (it.gold < 0) return 'Chỉ mở được bằng thành tích';
+    var e = spendGold(s, it.gold); if (e) return e;
+    s.owned[id] = 1; return null;
+  }
+  function equip(s, id) { var it = item(id); if (!it) return 'Không có món này'; if (!owns(s, id)) return 'Chưa sở hữu'; s.eq[it.slot] = id; return null; }
+
+  // 3 nhiệm vụ ngày, chọn theo ngày (cùng ngày ra cùng bộ, khỏi lưu ngẫu nhiên)
+  function dailyIds(today) { var d = dayNum(today), out = [], i = 0; while (out.length < 3) { var q = DAILY_POOL[(d * 7 + i * 5) % DAILY_POOL.length]; if (out.indexOf(q.id) < 0) out.push(q.id); i++; } return out; }
+  function dailyDay(s, today) { if (s.daily.day !== today) s.daily = { day: today, ids: dailyIds(today), prog: {}, claimed: {} }; return s.daily; }
+  // Ghi nhận sự kiện: counts = {hand:1, win:1, …}
+  function record(s, today, counts) {
+    Object.keys(counts).forEach(function (k) { s.stats[k] = (s.stats[k] || 0) + counts[k]; });
+    if (today) { var D = dailyDay(s, today); D.ids.forEach(function (id) { var q = find(DAILY_POOL, id); if (counts[q.ev]) D.prog[id] = Math.min(q.n, (D.prog[id] || 0) + counts[q.ev]); }); }
+    var m = MAIN[s.main.i]; if (m && counts[m.ev]) s.main.prog = Math.min(m.n, s.main.prog + counts[m.ev]);
+    SIDE.forEach(function (q) { if (counts[q.ev]) s.side.prog[q.id] = Math.min(q.n, (s.side.prog[q.id] || 0) + counts[q.ev]); });
+  }
+  function find(list, id) { return list.filter(function (q) { return q.id === id; })[0]; }
+  function quests(s, today) {
+    var D = dailyDay(s, today), m = MAIN[s.main.i];
+    return {
+      daily: D.ids.map(function (id) { var q = find(DAILY_POOL, id); return Object.assign({}, q, { prog: D.prog[id] || 0, claimed: !!D.claimed[id] }); }),
+      main: m ? Object.assign({}, m, { prog: s.main.prog, step: s.main.i + 1, of: MAIN.length }) : null,
+      side: SIDE.map(function (q) { return Object.assign({}, q, { prog: s.side.prog[q.id] || 0, claimed: !!s.side.claimed[q.id] }); })
+    };
+  }
+  // nhận thưởng: kind 'daily' | 'main' | 'side'. Trả về {chips} hoặc null
+  function claim(s, today, kind, id) {
+    var q;
+    if (kind === 'daily') { var D = dailyDay(s, today); q = find(DAILY_POOL, id); if (!q || D.ids.indexOf(id) < 0 || D.claimed[id] || (D.prog[id] || 0) < q.n) return null; D.claimed[id] = 1; }
+    else if (kind === 'main') { q = MAIN[s.main.i]; if (!q || q.id !== id || s.main.prog < q.n) return null; s.main = { i: s.main.i + 1, prog: 0 }; }
+    else if (kind === 'side') { q = find(SIDE, id); if (!q || s.side.claimed[id] || (s.side.prog[id] || 0) < q.n) return null; s.side.claimed[id] = 1; if (q.unlocks) s.owned[q.unlocks] = 1; }
+    else return null;
+    if (q.chips) addChips(s, q.chips);
+    if (q.gold) addGold(s, q.gold);
+    return { chips: q.chips || 0, gold: q.gold || 0 };
+  }
+
+  // ---- két chip: miễn phí mỗi 2 giờ ----
+  var CHEST = { gapMs: 2 * 3600e3, chips: 4000 };
+  function chestLeft(s, now) { return Math.max(0, (s.chest.at || 0) + CHEST.gapMs - now); }
+  function openChest(s, now) { if (chestLeft(s, now) > 0) return null; s.chest.at = now; addChips(s, CHEST.chips); return CHEST.chips; }
+
+  // ---- mini-game máy xèng LUMA: 3 cuộn × 3 hàng, 5 đường (3 hàng + 2 chéo). Chip ảo. ----
+  // Ô sinh độc lập theo trọng số. Trả thưởng theo lần cược mỗi đường (lb = tổng cược / 5).
+  //  3 ô giống nhau trên đường: PAY3; 2 ô đầu giống nhau: PAY2. Kiểm tỉ lệ trả trong selftest (~90–96%).
+  var SYM = ['J', 'Q', 'K', 'A', 'chip', 'gem', 'luma'];
+  var WEIGHT = [30, 26, 22, 18, 10, 6, 3];
+  var PAY3 = { J: 12, Q: 18, K: 28, A: 40, chip: 80, gem: 200, luma: 1000 };
+  var PAY2 = { J: 0, Q: 0, K: 1, A: 1, chip: 2, gem: 4, luma: 10 };
+  var LINES = [[[0, 0], [1, 0], [2, 0]], [[0, 1], [1, 1], [2, 1]], [[0, 2], [1, 2], [2, 2]], [[0, 0], [1, 1], [2, 2]], [[0, 2], [1, 1], [2, 0]]];
+  var SLOT = { bets: [500, 1000, 2500, 5000, 10000], freePerDay: 3, freeBet: 1000, SYM: SYM, WEIGHT: WEIGHT, PAY3: PAY3, PAY2: PAY2, LINES: LINES };
+  function pick(rng) { var t = 0, i, W = 0; for (i = 0; i < WEIGHT.length; i++) W += WEIGHT[i]; var r = rng() * W; for (i = 0; i < WEIGHT.length; i++) { t += WEIGHT[i]; if (r < t) return SYM[i]; } return SYM[0]; }
+  // grid[c][r]; trả {grid, lines:[{k, sym, n, win}], win}
+  function slotEval(grid, bet) {
+    var lb = bet / 5, out = [], tot = 0;
+    LINES.forEach(function (L, k) {
+      var a = grid[L[0][0]][L[0][1]], b = grid[L[1][0]][L[1][1]], c = grid[L[2][0]][L[2][1]], w = 0, n = 0;
+      if (a === b && b === c) { w = PAY3[a] * lb; n = 3; } else if (a === b && PAY2[a]) { w = PAY2[a] * lb; n = 2; }
+      if (w) { out.push({ k: k, sym: a, n: n, win: Math.round(w) }); tot += Math.round(w); }
+    });
+    return { grid: grid, lines: out, win: tot };
+  }
+  function slotFree(s, today) { if (s.slot.day !== today) s.slot = { day: today, free: SLOT.freePerDay }; return s.slot.free; }
+  // bet = tổng cược (một trong SLOT.bets). free = dùng lượt miễn phí. Trả lỗi (chuỗi) hoặc kết quả.
+  function spin(s, today, bet, rng, free) {
+    rng = rng || Math.random;
+    if (free) { if (slotFree(s, today) <= 0) return 'Hết lượt quay miễn phí hôm nay'; s.slot.free--; bet = SLOT.freeBet; }
+    else { if (SLOT.bets.indexOf(bet) < 0) return 'Mức cược không hợp lệ'; var e = spendChips(s, bet); if (e) return e; }
+    var g = [0, 1, 2].map(function () { return [pick(rng), pick(rng), pick(rng)]; }), r = slotEval(g, bet);
+    if (r.win) addChips(s, r.win);
+    r.bet = bet; r.free = !!free; return r;
+  }
+
+  // ---- xếp hạng tuần: so số chip lãi trong tuần với 19 người chơi khác cùng hạng ----
+  var LEAGUE = { tiers: ['Đồng', 'Bạc', 'Vàng', 'Bạch kim', 'Kim cương'], size: 20, up: 3, down: 4, base: 30000,
+    reward: function (rank) { return rank === 1 ? 60000 : rank === 2 ? 40000 : rank === 3 ? 25000 : rank <= 10 ? 10000 : 3000; } }; // thưởng chip
+  function weekId(now) { var d = new Date(now); var day = (d.getDay() + 6) % 7; d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - day); return d.toLocaleDateString('sv-SE'); }
+  function weekFrac(now) { var st = new Date(weekId(now) + 'T00:00:00').getTime(); return Math.min(1, Math.max(0, (now - st) / (7 * 864e5))); }
+  function seeded(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } var a = h >>> 0;
+    return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  // bảng: {week, tier, rows:[{me, seed, score}], rank}. Bot lãi dần theo thời gian trong tuần.
+  function league(s, now) {
+    var wk = weekId(now), L = s.league, rng = seeded('lg:' + L.week + ':' + L.tier), f = L.week === wk ? weekFrac(now) : 1, rows = [];
+    var scale = LEAGUE.base * Math.pow(3, L.tier);
+    for (var i = 0; i < LEAGUE.size - 1; i++) { var tgt = scale * Math.exp((rng() - .5) * 2.6) * (rng() < .15 ? 0 : 1), sh = .6 + rng() * .8;
+      rows.push({ me: false, seed: Math.floor(rng() * 1e9), score: Math.round(tgt * Math.pow(f, sh) / 100) * 100 }); }
+    rows.push({ me: true, score: L.earn });
+    rows.sort(function (a, b) { return b.score - a.score || (a.me ? -1 : 1); });
+    var rank = 0; rows.forEach(function (r, k) { if (r.me) rank = k + 1; });
+    return { week: L.week, tier: L.tier, rows: rows, rank: rank, frac: f };
+  }
+  // gọi khi mở game / sau mỗi ván: sang tuần mới thì chốt hạng tuần cũ, trả {rank, tier, newTier, chips} hoặc null
+  function leagueRoll(s, now) {
+    var wk = weekId(now); if (s.league.week === wk) return null;
+    if (!s.league.week) { s.league = { week: wk, tier: 0, earn: 0 }; return null; }
+    var b = league(s, now), t = s.league.tier, nt = t, chips = s.league.earn > 0 ? LEAGUE.reward(b.rank) : 0;
+    if (s.league.earn > 0 && b.rank <= LEAGUE.up) nt = Math.min(LEAGUE.tiers.length - 1, t + 1);
+    else if (b.rank > LEAGUE.size - LEAGUE.down) nt = Math.max(0, t - 1);
+    addChips(s, chips); s.league = { week: wk, tier: nt, earn: 0 };
+    return { rank: b.rank, tier: t, newTier: nt, chips: chips };
+  }
+  function leagueAdd(s, now, net) { leagueRoll(s, now); if (net > 0) s.league.earn += net; }
+
+  // ---- mini-game Đoán lá: bộ 52 lá + 2 Joker, rút 1 lá. Đen/Đỏ ×1.9 (Joker không đen không đỏ), Át ×13, Joker ×26 ----
+  var GUESS = { bets: [500, 1000, 2500, 5000, 10000], pay: { black: 1.9, red: 1.9, ace: 13, joker: 26 }, freePerDay: 3, freeBet: 1000 };
+  function guessFree(s, today) { if (s.guess.day !== today) s.guess = { day: today, free: GUESS.freePerDay, last: s.guess.last || [] }; return s.guess.free; }
+  // lá: 0..51 như cards.js (chất = c & 3: 0♠ 1♥ 2♦ 3♣, hạng = c >> 2, 12 = Át), 52/53 = Joker
+  function guess(s, today, pick, bet, rng, free) {
+    rng = rng || Math.random; if (!GUESS.pay[pick]) return 'Chọn Đen, Đỏ, Át hoặc Joker';
+    if (free) { if (guessFree(s, today) <= 0) return 'Hết lượt miễn phí hôm nay'; s.guess.free--; bet = GUESS.freeBet; }
+    else { guessFree(s, today); if (GUESS.bets.indexOf(bet) < 0) return 'Mức cược không hợp lệ'; var e = spendChips(s, bet); if (e) return e; }
+    var c = Math.floor(rng() * 54), joker = c >= 52, suit = c & 3, red = !joker && (suit === 1 || suit === 2), black = !joker && !red, ace = !joker && (c >> 2) === 12;
+    var hit = pick === 'joker' ? joker : pick === 'ace' ? ace : pick === 'red' ? red : black, win = hit ? Math.round(bet * GUESS.pay[pick]) : 0;
+    if (win) addChips(s, win);
+    s.guess.last = [c].concat(s.guess.last || []).slice(0, 12);
+    return { card: c, joker: joker, hit: hit, win: win, bet: bet, free: !!free };
+  }
+
+  // ---- bộ cảm xúc Lumi: 24 cái, 6 cái đầu có sẵn, còn lại mở theo 3 đường mốc ----
+  var EMO = { free: 6, tracks: [
+    { key: 'hand', name: 'Số ván đã chơi', from: 7, at: [10, 30, 60, 100, 200, 400] },
+    { key: 'won', name: 'Chip đã thắng', from: 13, at: [20000, 100000, 500000, 2000000, 10000000, 50000000] },
+    { key: 'days', name: 'Số ngày đã vào game', from: 19, at: [2, 3, 5, 7, 14, 30] }] };
+  function emoVal(s, key) { return key === 'hand' ? (s.stats.hand || 0) : key === 'won' ? ((s.prof && s.prof.won) || 0) : Math.max(s.days || 0, (s.login && s.login.streak) || 0); }
+  // trả mảng 24 phần tử: {n, open, track, need, have}
+  function emotes(s) {
+    var out = []; for (var n = 1; n <= 24; n++) out.push({ n: n, open: n <= EMO.free });
+    EMO.tracks.forEach(function (t) { var v = emoVal(s, t.key); t.at.forEach(function (need, k) { var e = out[t.from - 1 + k]; e.track = t.key; e.need = need; e.have = v; e.open = v >= need; }); });
+    return out;
+  }
+  // ví cũ có ngọc: đổi một lần sang chip; s.gemsMoved ghi lại để báo người chơi một lần
+  function migrate(s) {
+    if ('gems' in s) { var g = Math.max(0, Math.floor(s.gems) || 0); if (g) { addChips(s, g * GEM_CHIPS); s.gemsMoved = { gems: g, chips: g * GEM_CHIPS }; } delete s.gems; delete s.earnedGems; }
+    if (typeof s.gold !== 'number' || !(s.gold >= 0)) s.gold = 0; s.v = 2; return s;
+  }
+  function hash(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
+  function pack(s) { var d = JSON.stringify(s); return JSON.stringify({ d: d, h: hash('lp:' + d + ':♠') }); }
+  function unpack(str) {
+    try {
+      var o = JSON.parse(str); if (!o || typeof o.d !== 'string' || o.h !== hash('lp:' + o.d + ':♠')) return fresh();
+      var s = migrate(Object.assign(fresh(), JSON.parse(o.d))); s.eq = Object.assign({}, DEFAULT, s.eq);
+      Object.keys(s.eq).forEach(function (k) { if (!owns(s, s.eq[k])) s.eq[k] = DEFAULT[k]; });
+      return s;
+    } catch (e) { return fresh(); }
+  }
+  return { fresh: fresh, login: login, bailout: bailout, spendChips: spendChips, addChips: addChips, addGold: addGold, spendGold: spendGold, exchange: exchange, EXCHANGE: EXCHANGE, GEM_CHIPS: GEM_CHIPS, migrate: migrate, throwItem: throwItem, throwCost: throwCost, buy: buy, equip: equip, owns: owns,
+    record: record, quests: quests, chestLeft: chestLeft, openChest: openChest, spin: spin, slotEval: slotEval, slotFree: slotFree,
+    emotes: emotes, EMO: EMO, guess: guess, guessFree: guessFree, GUESS: GUESS, league: league, leagueRoll: leagueRoll, leagueAdd: leagueAdd, weekId: weekId, seeded: seeded, CHEST: CHEST, SLOT: SLOT, LEAGUE: LEAGUE,
+     claim: claim, pack: pack, unpack: unpack,
+    THROW: THROW, COSMETIC: COSMETIC, DEFAULT: DEFAULT, LOGIN: LOGIN, BAIL: BAIL, DAILY_POOL: DAILY_POOL, MAIN: MAIN, SIDE: SIDE, START_CHIPS: START_CHIPS };
+});

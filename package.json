@@ -1,0 +1,12 @@
+{
+  "name": "luma-plaza",
+  "version": "0.2.0",
+  "private": true,
+  "description": "LUMA Plaza — siêu game nhiều thế giới (LUMA POKER + máy chủ VAULT chung)",
+  "scripts": {
+    "test": "node selftest.js && node poker/selftest.js --nhanh && npm --prefix server test",
+    "test:plaza": "node selftest.js",
+    "test:poker": "node poker/selftest.js",
+    "test:server": "npm --prefix server test"
+  }
+}

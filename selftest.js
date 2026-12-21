@@ -20,11 +20,13 @@ test('danh mục có 4 game chung Sảnh Game, Poker đang mở, game nào cũng
   eq(soon.length, 3);
 });
 
-test('đường dẫn mở Poker phân biệt local và live, game sắp mở trả null', () => {
+test('đường dẫn mở Poker dùng đường dẫn tương đối chung 1 repo, game sắp mở trả null', () => {
   const poker = C.gameById('poker'), farm = C.gameById('farm');
-  eq(C.resolveUrl(poker, true), '../LUMA-POKER/index.html');
-  eq(C.resolveUrl(poker, false), 'https://duynh2405.github.io/luma-poker/');
+  eq(C.resolveUrl(poker, true), 'poker/index.html');
+  eq(C.resolveUrl(poker, false), 'poker/index.html');
   eq(C.resolveUrl(farm, true), null);
+  if (!fs.existsSync(path.join(__dirname, 'poker', 'index.html'))) throw new Error('thiếu poker/index.html');
+  if (!fs.existsSync(path.join(__dirname, 'server', 'wrangler.toml'))) throw new Error('thiếu server/wrangler.toml');
 });
 
 test('điểm danh 7 ngày liên tiếp cộng đúng Vàng và không nhận trùng ngày', () => {

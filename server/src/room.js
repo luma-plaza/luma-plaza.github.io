@@ -1,0 +1,352 @@
+/* LUMA POKER — một bàn online (thuần logic, không đụng API Cloudflare: test được bằng Node).
+ * Máy chủ giữ bộ bài, bài úp và chip của bàn. Mỗi người chỉ nhận Table.view của ghế mình + sự kiện công khai.
+ *
+ * Cách vào bàn (Sếp 21/12 chiều): bàn 9 ghế, mới tạo chỉ có ghế người mời (+ bot người đó đã mời sẵn khi chuyển bàn offline lên).
+ * Ai đang ngồi cũng mời được người chơi máy (bot) vào ghế trống, hoặc mời bạn bằng mã phòng.
+ *   const r = Room.create({ code, mode: 'cash'|'sng', room: 'c1'|'s1'…, bots: [{seat, id, name, stack}] }, now)
+ *   r.join(key, name, now, buy)  → ghế. Bàn thường: buy = chip người đó mang từ ví vào (máy khách trừ ví). Sit & Go: phí trả ở máy khách.
+ *   r.leave(key, now) / r.drop(key, now)   rời hẳn / rớt mạng (giữ ghế, tới lượt thì tự xem/bỏ)
+ *   r.act(key, {type, to}, now)           → null nếu được, chuỗi lỗi nếu không
+ *   r.bot(key, seat, now) / r.unbot(key, seat, now) / r.rebuy(key, amt, now) / r.start(key, now)
+ *   r.step(now)  r.wake()  r.drain()  r.viewFor(key)  r.toJSON() / Room.from(obj)
+ *
+ * Chip: bàn thường mua vào từ ví (ví ở máy người chơi), rời bàn trả lại; thắng thua chip của nhau trong ván thì được (THIET-KE).
+ * Không có tặng/chuyển chip ngoài ván bài. Bot có chip riêng của bàn (hết thì tự mua lại).
+ */
+import TB from '../../poker/core/table.js';
+import BOT from '../../poker/core/bot.js';
+import K from '../../poker/core/cards.js';
+import NAMES from '../../poker/core/names.js';
+import MD from '../../poker/core/modes.js';
+
+export const TURN_MS = 20000, DROP_MS = 6000, BETWEEN_MS = 4000, GONE_MS = 120000, SEATS = MD.SEATS;
+// Giả người (Sếp 21/12): máy khách không bao giờ biết ghế nào là bot. Không gửi cờ bot / mã nhân vật; ai cũng có id ngẫu nhiên,
+// cấp, ảnh, đồng hồ lượt như nhau; tin vào/rời bàn giống người; bot nghĩ lâu nhanh như người (BOT.thinkMs).
+const tok = () => { const A = 'abcdefghijkmnpqrstuvwxyz23456789'; let t = ''; for (let i = 0; i < 8; i++) t += A[Math.floor(Math.random() * A.length)]; return t; };
+const ARTS = ['p1', 'p2', 'p3', 'p4'];
+const GESTURE = ['gõ ngón tay', 'nhìn chồng chip', 'ngả người ra ghế', 'nhìn chằm chằm', 'vuốt cằm'];
+const PUBLIC = { hand: 1, ante: 1, blind: 1, deal: 1, act: 1, street: 1, showdown: 1, refund: 1, win: 1, end: 1 };
+const clean = n => String(n || 'Khách').replace(/[<>&"]/g, '').trim().slice(0, 18) || 'Khách';
+
+export class Room {
+  static create(cfg, now) {
+    const r = new Room(), sng = cfg.mode === 'sng';
+    const room = (sng ? MD.SNG : MD.CASH).find(x => x.id === cfg.room) || (sng ? MD.SNG : MD.CASH)[0];
+    const L0 = MD.level(0);
+    r.s = { code: cfg.code, mode: sng ? 'sng' : 'cash',
+      cfg: sng ? { seats: SEATS, room: room.id, name: room.name, fee: room.fee, stack: room.stack, sb: L0.sb, bb: L0.bb }
+        : { seats: SEATS, room: room.id, name: room.name, sb: room.sb, bb: room.bb, buyMin: room.buyMin, buyMax: room.buyMax },
+      people: {},            // key → {seat, name, on, seen, leave, buy, place, prize}
+      bots: {},              // ghế → persona id
+      botBy: {},             // ghế bot → key người mời (chỉ người mời mới mời ra được); '*' = người vào đầu tiên
+      minds: {},             // ghế bot → trí nhớ lối chơi đối thủ (BOT.mindNew)
+      wait: [],              // key đang chờ ghế (bàn đủ 9)
+      sng: sng ? { started: false, at: 0, n0: 0, prizes: [], out: 0, over: false } : null,
+      T: null, deadline: 0, botAt: 0, nextAt: now + 1500, seq: 0, out: [], vops: [] };
+    const seats = []; for (let i = 0; i < SEATS; i++) seats.push(null);
+    r.s.T = TB.create({ seats, sb: r.s.cfg.sb, bb: r.s.cfg.bb, button: 0 });
+    (cfg.bots || []).slice(0, SEATS - 1).forEach(b => { const i = b.seat | 0; if (i > 0 && i < SEATS && !r.s.T.seats[i]) { r.botSit(i, b.id, b.name, b.stack, b.art); r.s.botBy[i] = '*'; if (b.lv > 0) r.s.T.seats[i].lv = b.lv | 0; } });
+    return r;
+  }
+  static from(obj) { const r = new Room(); r.s = obj; obj.botBy = obj.botBy || {}; obj.minds = obj.minds || {}; obj.vops = obj.vops || []; obj.T.seats.forEach((x, i) => { if (x && !x.pub) x.pub = tok(); if (x && x.bot && !obj.minds[i]) obj.minds[i] = BOT.mindNew(); }); return r; }
+  toJSON() { return this.s; }
+
+  // ---------- ghế ----------
+  botStack() { const c = this.s.cfg; return this.s.mode === 'sng' ? c.stack : Math.round(40 + Math.random() * 60) * c.bb; }
+  botSit(i, id, name, stack, art) {
+    const used = new Set(Object.values(this.s.bots));
+    let p = id && BOT.PERSONAS.find(x => x.id === id && !used.has(x.id));
+    if (!p) { const free = BOT.PERSONAS.filter(x => !used.has(x.id)); p = free[Math.floor(Math.random() * free.length)] || BOT.PERSONAS[i % BOT.PERSONAS.length]; name = null; }
+    const c = this.s.cfg, st = this.s.mode === 'sng' ? c.stack : Math.max(c.bb * 20, Math.min(c.bb * 250, Math.floor(Number(stack)) || this.botStack()));
+    // ảnh và tên bốc riêng, không gắn với lối chơi (Sếp 21/12: không luật nào đoán chắc được bot)
+    const all = ARTS.concat(BOT.PERSONAS.map(x => x.id)), taken = new Set(this.s.T.seats.map(x => x && x.art));
+    if (!all.includes(art) || taken.has(art)) { const free = all.filter(a => !taken.has(a)); art = free[Math.floor(Math.random() * free.length)] || 'p1'; name = null; }
+    this.s.bots[i] = p.id; this.s.minds[i] = BOT.mindNew();
+    this.s.T.seats[i] = { id: 'b' + i, pub: tok(), name: name ? clean(name) : NAMES.make(art), stack: st, bot: true, out: false, art, lv: 3 + Math.floor(Math.random() * Math.random() * 45) };
+    this.emit({ t: 'room', kind: 'sit', seat: i, name: this.s.T.seats[i].name });
+  }
+  seatOf(key) { const p = this.s.people[key]; return p ? p.seat : -1; }
+  inHand(i) { const H = this.s.T.hand; return !!(H && !H.done && H.p[i]); }
+  humans() { return Object.values(this.s.people).filter(p => p.seat >= 0); }
+  locked() { return this.s.mode === 'sng' && this.s.sng.started; }
+  clampBuy(b) { const c = this.s.cfg; return Math.max(c.buyMin, Math.min(c.buyMax, Math.floor(Number(b)) || c.buyMin)); }
+
+  join(key, name, now, buy, look) {
+    name = clean(name); look = look || {};
+    const art = ARTS.includes(look.art) || BOT.PERSONAS.some(x => x.id === look.art) ? look.art : 'p1', lv = Math.max(1, Math.min(999, look.lv | 0 || 1));
+    const sub = String(look.sub || '').slice(0, 48);
+    const s = this.s; let me = s.people[key];
+    if (me) {
+      // về lại sau quá lâu (khách không đăng nhập, máy khách đã trả chip về ví): coi như mua vào mới; đã đăng nhập thì máy chủ vẫn giữ chip trên bàn
+      if (s.mode === 'cash' && me.seat >= 0 && !me.on && now - me.seen > GONE_MS && !this.inHand(me.seat) && !me.sub) s.T.seats[me.seat].stack = this.clampBuy(buy);
+      me.on = true; me.seen = now; me.leave = false; me.name = name; me.art = art; me.lv = lv; if (sub) me.sub = sub;
+      if (me.seat >= 0 && s.T.seats[me.seat]) Object.assign(s.T.seats[me.seat], { name, art, lv });
+      return me.seat;
+    }
+    me = s.people[key] = { seat: -1, name, art, lv, sub, on: true, seen: now, leave: false, buy: s.mode === 'cash' ? this.clampBuy(buy) : 0 };
+    Object.keys(s.botBy).forEach(i => { if (s.botBy[i] === '*') s.botBy[i] = key; }); // bot mang sang từ bàn offline: của người mở bàn
+    if (this.locked()) { this.emit({ t: 'room', kind: 'watch', name }); return -1; } // giải đã bắt đầu: chỉ xem
+    const seat = s.T.seats.findIndex(x => !x);
+    if (seat < 0) { s.wait.push(key); this.emit({ t: 'room', kind: 'wait', name }); return -1; }
+    this.seat(key, seat, now);
+    return seat;
+  }
+  needsCashHold(key) {
+    const s = this.s;
+    if (s.mode !== 'cash' || s.people[key]) return false;
+    return s.T.seats.some(x => !x);
+  }
+  canRebuy(key, amt) {
+    const s = this.s, i = this.seatOf(key);
+    if (i < 0) return { ok: false, err: 'Bạn chưa có ghế.' };
+    if (s.mode !== 'cash') return { ok: false, err: 'Giải không mua thêm được.' };
+    if (s.T.seats[i].stack > 0 || this.inHand(i)) return { ok: false, err: 'Còn chip thì chưa mua thêm được.' };
+    const p = s.people[key];
+    return { ok: true, amt: this.clampBuy(amt), sub: p ? p.sub || '' : '' };
+  }
+  canStart(key) {
+    const s = this.s;
+    if (s.mode !== 'sng') return { ok: false, err: 'Bàn thường tự chạy.' };
+    if (this.seatOf(key) < 0) return { ok: false, err: 'Bạn chưa có ghế.' };
+    if (s.sng.started) return { ok: false, err: 'Giải đã bắt đầu.' };
+    const n = s.T.seats.filter(x => x).length;
+    if (n < 2) return { ok: false, err: 'Cần ít nhất 2 người.' };
+    const subs = Object.keys(s.people).filter(k => s.people[k].seat >= 0 && s.people[k].sub).map(k => ({ key: k, sub: s.people[k].sub }));
+    return { ok: true, fee: s.cfg.fee, subs };
+  }
+  releaseAllCash() {
+    const s = this.s;
+    if (s.mode !== 'cash') return;
+    Object.keys(s.people).forEach(k => {
+      const p = s.people[k], i = p.seat;
+      if (p.sub && i >= 0 && s.T.seats[i]) {
+        s.vops.push({ op: 'release', sub: p.sub, key: k, amt: Math.max(0, s.T.seats[i].stack | 0), mode: 'cash' });
+        s.T.seats[i].stack = 0;
+      }
+    });
+  }
+  drainVault() { const o = this.s.vops || []; this.s.vops = []; return o; }
+  seat(key, i, now) {
+    const s = this.s, p = s.people[key];
+    delete s.bots[i]; delete s.botBy[i]; delete s.minds[i];
+    s.T.seats[i] = { id: 'u' + i, pub: tok(), name: p.name, stack: s.mode === 'sng' ? s.cfg.stack : p.buy, bot: false, out: false, art: p.art, lv: p.lv };
+    p.seat = i;
+    this.emit({ t: 'room', kind: 'sit', seat: i, name: p.name });
+    this.kick(now);
+  }
+  kick(now) { if (!this.s.T.hand || this.s.T.hand.done) this.s.nextAt = Math.min(this.s.nextAt || Infinity, (now || 0) + 1500); }
+  drop(key, now) { const p = this.s.people[key]; if (p) { p.on = false; p.seen = now; this.emit({ t: 'room', kind: 'drop', seat: p.seat, name: p.name }); } }
+  leave(key, now) {
+    const s = this.s, p = s.people[key]; if (!p) return;
+    p.on = false; p.leave = true; p.seen = now;
+    s.wait = s.wait.filter(k => k !== key);
+    if (p.seat < 0) { delete s.people[key]; return; }
+    this.emit({ t: 'room', kind: 'leave', seat: p.seat, name: p.name });
+    if (!this.inHand(p.seat)) this.free(key, now);
+    else if (s.T.hand.toAct === p.seat) this.auto(p.seat, now); // đang tới lượt thì bỏ luôn
+  }
+  free(key, now) { // người rời hẳn: bàn thường để ghế trống (hoặc người chờ ngồi); giải đang chơi thì bot ngồi thay giữ chip
+    const s = this.s, p = s.people[key], i = p.seat;
+    if (s.mode === 'cash' && p.sub && i >= 0 && s.T.seats[i]) {
+      s.vops.push({ op: 'release', sub: p.sub, key, amt: Math.max(0, s.T.seats[i].stack | 0), mode: 'cash' });
+    }
+    delete s.people[key];
+    if (i < 0) return;
+    if (this.locked() && !s.T.seats[i].out) { const st = s.T.seats[i].stack; this.botSit(i); s.T.seats[i].stack = st; return; }
+    if (this.locked()) return; // đã bị loại: ghế giữ nguyên trạng thái bị loại
+    s.T.seats[i] = null;
+    const w = s.wait.shift();
+    if (w && s.people[w]) this.seat(w, i, now);
+  }
+  // mời / mời ra người chơi máy (ai đang ngồi cũng làm được)
+  bot(key, i, now) {
+    const s = this.s; if (this.seatOf(key) < 0) return 'Bạn chưa có ghế.';
+    if (this.locked()) return 'Giải đã bắt đầu.';
+    i = i | 0; if (i < 0 || i >= SEATS || s.T.seats[i]) return 'Ghế này không trống.';
+    if (Object.keys(s.bots).length >= BOT.PERSONAS.length) return 'Hết người chơi rảnh để mời.';
+    this.botSit(i); s.botBy[i] = key; this.kick(now); return null;
+  }
+  unbot(key, i, now) { // chỉ người đã mời mới mời ra được; lời báo giống nhau với mọi ghế (không lộ ghế nào là bot)
+    const s = this.s; if (this.seatOf(key) < 0) return 'Bạn chưa có ghế.';
+    if (this.locked()) return 'Giải đã bắt đầu.';
+    i = i | 0; const x = s.T.seats[i];
+    if (!x || !x.bot || s.botBy[i] !== key || x.leave) return 'Không mời người này rời bàn được.';
+    this.emit({ t: 'room', kind: 'leave', seat: i, name: x.name });
+    if (this.inHand(i)) { x.leave = true; if (s.T.hand.toAct === i) { s.botD = { type: TB.legal(s.T).canCheck ? 'check' : 'fold' }; s.botAt = now + 400 + Math.random() * 600; } }
+    else this.dropBot(i);
+    return null;
+  }
+  dropBot(i) { const s = this.s; delete s.bots[i]; delete s.botBy[i]; delete s.minds[i]; s.T.seats[i] = null; }
+  rebuy(key, amt, now) {
+    const s = this.s, i = this.seatOf(key); if (i < 0) return 'Bạn chưa có ghế.';
+    if (s.mode !== 'cash') return 'Giải không mua thêm được.';
+    if (s.T.seats[i].stack > 0 || this.inHand(i)) return 'Còn chip thì chưa mua thêm được.';
+    s.T.seats[i].stack = this.clampBuy(amt); s.T.seats[i].busted = 0;
+    this.emit({ t: 'room', kind: 'rebuy', seat: i, amt: s.T.seats[i].stack }); this.kick(now); return null;
+  }
+  start(key, now) { // Sit & Go: bắt đầu giải với số người đang ngồi
+    const s = this.s; if (s.mode !== 'sng') return 'Bàn thường tự chạy.';
+    if (this.seatOf(key) < 0) return 'Bạn chưa có ghế.';
+    if (s.sng.started) return 'Giải đã bắt đầu.';
+    const n = s.T.seats.filter(x => x).length; if (n < 2) return 'Cần ít nhất 2 người.';
+    s.sng.started = true; s.sng.at = now; s.sng.n0 = n; s.sng.prizes = MD.prizes(n, s.cfg.fee);
+    s.wait.forEach(k => { if (s.people[k]) s.people[k].seat = -1; }); s.wait = [];
+    this.emit({ t: 'room', kind: 'start', n, prizes: s.sng.prizes });
+    this.kick(now); return null;
+  }
+
+  // ---------- hành động ----------
+  act(key, a, now) {
+    const s = this.s, H = s.T.hand, i = this.seatOf(key);
+    if (i < 0) return 'Bạn chưa có ghế.';
+    if (!H || H.done) return 'Ván chưa bắt đầu.';
+    if (H.toAct !== i) return 'Chưa tới lượt bạn.';
+    const L = TB.legal(s.T);
+    const type = a && a.type;
+    if (type === 'check' && !L.canCheck) return 'Không được xem lúc này.';
+    if (type === 'call' && !L.canCall) return 'Không có gì để theo.';
+    if (type === 'raise') {
+      if (!L.canRaise) return 'Không được tố lúc này.';
+      const to = Math.floor(Number(a.to));
+      if (!(to >= L.minTo || to === L.maxTo) || to > L.maxTo) return 'Mức tố không hợp lệ.';
+    } else if (type !== 'fold' && type !== 'check' && type !== 'call') return 'Hành động lạ.';
+    s.people[key].seen = now;
+    if (s.T.hand.street > 0 && Math.random() < .08) this.emit({ t: 'tell', seat: i, text: GESTURE[Math.floor(Math.random() * GESTURE.length)] }); // người cũng có lúc lộ cử chỉ
+    this.apply(i, type === 'raise' ? { type, to: Math.floor(Number(a.to)) } : { type }, now);
+    return null;
+  }
+  apply(i, a, now) {
+    const evs = TB.act(this.s.T, i, a);
+    evs.forEach(e => this.emit(e));
+    this.afterAct(now);
+  }
+  auto(i, now) { // hết giờ, rớt mạng: xem nếu được, không thì bỏ. Người đã rời: bỏ luôn.
+    const L = TB.legal(this.s.T), p = this.personAt(i);
+    this.emit({ t: 'room', kind: 'timeout', seat: i });
+    this.apply(i, { type: L.canCheck && !(p && p.leave) ? 'check' : 'fold' }, now);
+  }
+  afterAct(now) {
+    const s = this.s, H = s.T.hand;
+    if (H.done) { this.endHand(now); return; }
+    this.armTurn(now);
+  }
+  armTurn(now) {
+    const s = this.s, i = s.T.hand.toAct;
+    s.deadline = 0; s.botAt = 0; s.hkAt = 0; s.botD = null;
+    const x = s.T.seats[i];
+    if (x.bot) { // quyết ngay (view ghế mình), rồi "nghĩ" một lúc như người; đồng hồ lượt chạy như người
+      const v = TB.view(s.T, i), P = BOT.persona(s.bots[i]);
+      v.players.forEach((p, k) => { if (p) p.id = s.T.seats[k].pub; }); // trí nhớ bot theo id công khai
+      const d = x.leave ? { type: v.legal.canCheck ? 'check' : 'fold' } : BOT.decide(v, P, Math.random, 'normal', s.minds[i]);
+      s.botD = { type: d.type, to: d.to, tell: d.tell ? d.tell.text : null };
+      s.botAt = now + (x.leave ? 500 + Math.random() * 800 : BOT.thinkMs(v, d, P, Math.random, s.minds[i]));
+      s.deadline = now + TURN_MS;
+    }
+    else { const p = this.personAt(i); s.deadline = now + (p && p.on && !p.leave ? TURN_MS : p && p.leave ? 50 : DROP_MS); }
+    s.hkAt = x.leave ? 0 : now + BOT.HECKLE_MS + Math.random() * 2500; // nghĩ quá lâu thì bị giục
+  }
+  personAt(i) { return Object.values(this.s.people).find(p => p.seat === i); }
+  keyAt(i) { return Object.keys(this.s.people).find(k => this.s.people[k].seat === i) || null; }
+  endHand(now) {
+    const s = this.s, T = s.T;
+    s.deadline = 0; s.botAt = 0; s.hkAt = 0; s.nextAt = now + BETWEEN_MS;
+    if (s.mode === 'sng') this.places(now);
+    // người đã rời: trả ghế; người rớt mạng quá lâu: coi như rời
+    Object.keys(s.people).forEach(k => { const p = s.people[k]; if (p.seat >= 0 && (p.leave || (!p.on && now - p.seen > GONE_MS))) this.free(k, now); });
+    // bot được mời ra: rời ghế
+    // bot nhớ ván thua đau (cay cú vài ván)
+    T.seats.forEach((x, i) => { if (x && x.bot && s.minds[i] && s.stk0 && s.stk0[i] != null) BOT.mindHandEnd(s.minds[i], (s.stk0[i] - x.stack) / T.bb); });
+    T.seats.forEach((x, i) => { if (x && x.bot && x.leave) this.dropBot(i); });
+    // người chờ: vào ghế trống
+    while (s.wait.length && !this.locked()) { const i = T.seats.findIndex(x => !x); if (i < 0) break; const k = s.wait.shift(); if (s.people[k]) this.seat(k, i, now); }
+    if (s.mode === 'cash') {
+      // bot hết chip tự mua lại (chip của bàn); người hết chip mua thêm từ ví (máy khách gửi rebuy)
+      T.seats.forEach((x, i) => { if (x && x.bot && x.stack <= 0) { x.stack = this.botStack(); x.busted = 0; this.emit({ t: 'room', kind: 'rebuy', seat: i, amt: x.stack }); } });
+      T.seats.forEach((x, i) => { if (x && !x.bot && x.stack <= 0) this.emit({ t: 'room', kind: 'bust', seat: i }); });
+    }
+  }
+  // Sit & Go: người hết chip bị loại, nhận hạng (và thưởng nếu vào top); còn 1 người là xong giải
+  places(now) {
+    const s = this.s, T = s.T, G = s.sng; if (!G.started || G.over) return;
+    const busted = []; T.seats.forEach((x, i) => { if (x && !x.out && x.stack <= 0) busted.push(i); });
+    let alive = T.seats.filter(x => x && !x.out && x.stack > 0).length;
+    // cùng bị loại một ván: ai vào ván với nhiều chip hơn xếp trên
+    busted.sort((a, b) => (T.hand.p[b] ? T.hand.p[b].total : 0) - (T.hand.p[a] ? T.hand.p[a].total : 0));
+    busted.forEach((i, k) => this.placeSeat(i, alive + 1 + k));
+    if (alive === 1) { const w = T.seats.findIndex(x => x && !x.out && x.stack > 0); this.placeSeat(w, 1); G.over = true; this.emit({ t: 'room', kind: 'over' }); }
+  }
+  placeSeat(i, place) {
+    const s = this.s, x = s.T.seats[i], prize = s.sng.prizes[place - 1] || 0;
+    if (place > 1) x.out = true;
+    x.place = place;
+    const p = this.personAt(i);
+    if (p) {
+      p.place = place; p.prize = prize;
+      if (p.sub) s.vops.push({ op: 'release', sub: p.sub, key: this.keyAt(i), amt: prize, mode: 'sng' });
+    }
+    this.emit({ t: 'room', kind: 'place', seat: i, name: x.name, place, prize });
+  }
+
+  // ---------- đồng hồ ----------
+  canDeal() {
+    const s = this.s, T = s.T;
+    if (s.mode === 'sng' && (!s.sng.started || s.sng.over)) return false;
+    return T.seats.filter(x => x && !x.out && x.stack > 0).length >= 2;
+  }
+  step(now) {
+    const s = this.s, H = s.T.hand;
+    if (!H || H.done) {
+      if (now < s.nextAt) return;
+      if (!this.humans().some(p => p.on) || !this.canDeal()) { s.nextAt = now + 3000; return; } // không ai kết nối / chưa đủ người: chờ
+      if (s.mode === 'sng') { const L = MD.level(Math.floor((now - s.sng.at) / (MD.MINUTES_PER_LEVEL * 60000)) * MD.HANDS_PER_LEVEL); if (L.bb !== s.T.bb) this.emit({ t: 'room', kind: 'level', idx: L.idx, sb: L.sb, bb: L.bb, ante: L.ante }); s.T.sb = L.sb; s.T.bb = L.bb; s.T.ante = L.ante; s.cfg.sb = L.sb; s.cfg.bb = L.bb; s.lvl = L.idx; }
+      s.stk0 = s.T.seats.map(x => x ? x.stack : null);
+      const evs = TB.startHand(s.T, K.cryptoRng());
+      evs.forEach(e => this.emit(e));
+      if (s.T.hand.done) this.endHand(now); else this.armTurn(now);
+      return;
+    }
+    const i = H.toAct;
+    if (s.botAt && now >= s.botAt && s.botD) {
+      const L = TB.legal(s.T), d = s.botD; let a = { type: d.type, to: d.to };
+      if (a.type === 'raise' && a.to < L.minTo && a.to < L.maxTo) a.to = L.minTo;
+      if (a.type === 'check' && !L.canCheck) a = { type: 'fold' };
+      if (d.tell && H.street > 0) this.emit({ t: 'tell', seat: i, text: d.tell });
+      s.botAt = 0; s.botD = null;
+      this.apply(i, a, now);
+    } else if (s.deadline && now >= s.deadline) this.auto(i, now);
+    else if (s.hkAt && now >= s.hkAt) { s.hkAt = 0; this.heckle(i, now); }
+  }
+  // ai nghĩ quá lâu: người chơi máy khác giục (có khi ném đồ); bot bị giục thì đánh luôn và mấy ván sau nhanh tay hơn
+  heckle(i, now) {
+    const s = this.s, bots = s.T.seats.map((x, j) => j).filter(j => j !== i && s.T.seats[j] && s.T.seats[j].bot && !s.T.seats[j].out);
+    const by = bots.filter(() => Math.random() < .35).slice(0, 2);
+    if (!by.length && bots.length && Math.random() < .6) by.push(bots[Math.floor(Math.random() * bots.length)]);
+    by.forEach(j => this.emit({ t: 'room', kind: 'heckle', seat: j, to: i, text: BOT.heckleText(), item: Math.random() < .35 ? ['tomato', 'egg', 'beer'][Math.floor(Math.random() * 3)] : null }));
+    if (by.length && s.T.seats[i].bot && s.botAt) { BOT.mindHeckled(s.minds[i]); s.botAt = Math.min(s.botAt, now + 500 + Math.random() * 1200); }
+  }
+  wake() { const s = this.s, H = s.T.hand; if (!H || H.done) return s.nextAt; const w = [s.botAt, s.deadline, s.hkAt].filter(x => x > 0); return w.length ? Math.min(...w) : 0; }
+
+  // ---------- gửi ----------
+  emit(e) {
+    if (!PUBLIC[e.t] && e.t !== 'room' && e.t !== 'tell') return;
+    if (e.t === 'hand' || e.t === 'act' || e.t === 'street') { // bot nhớ hành động công khai của đối thủ
+      const ids = this.s.T.seats.map(x => x ? x.pub : null);
+      Object.keys(this.s.minds || {}).forEach(i => BOT.mindSee(this.s.minds[i], e, ids, +i));
+    }
+    const c = Object.assign({}, e); delete c.deck; delete c.hole; // phòng xa: sự kiện không bao giờ mang bộ bài
+    this.s.out.push(Object.assign(c, { q: ++this.s.seq }));
+  }
+  drain() { const o = this.s.out; this.s.out = []; return o; }
+  info() { const s = this.s; return { code: s.code, mode: s.mode, cfg: s.cfg, started: !!(s.sng && s.sng.started), seated: s.T.seats.filter(x => x).length, free: s.T.seats.filter(x => !x).length }; }
+  viewFor(key) {
+    const s = this.s, seat = this.seatOf(key), v = TB.view(s.T, seat), me = s.people[key];
+    v.players.forEach((p, i) => { if (p) { const x = s.T.seats[i]; p.id = x.pub; p.art = x.art || 'p1'; p.lv = x.lv || 1; const h = this.personAt(i); p.on = h ? h.on : true; if (x.place) p.place = x.place; } });
+    const kick = Object.keys(s.botBy).filter(i => s.botBy[i] === key && s.T.seats[i] && !s.T.seats[i].leave).map(Number);
+    return { code: s.code, mode: s.mode, cfg: s.cfg, me: seat, waiting: s.wait.indexOf(key) >= 0, deadline: s.deadline, q: s.seq, v, kick,
+      sng: s.sng ? { started: s.sng.started, over: s.sng.over, n0: s.sng.n0, prizes: s.sng.prizes, lvl: s.lvl || 0, at: s.sng.at } : null,
+      mine: me && me.place ? { place: me.place, prize: me.prize } : null };
+  }
+}
+
+// mã phòng: 6 chữ dễ đọc (bỏ 0/O, 1/I/L)
+export function newCode(rnd = Math.random) { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let c = ''; for (let i = 0; i < 6; i++) c += A[Math.floor(rnd() * A.length)]; return c; }

@@ -1,0 +1,155 @@
+/* Durable Object "TableRoom": một bàn online. Bọc Room (room.js) với WebSocket (ngủ đông được) và đồng hồ báo thức.
+ * Máy khách nối: GET /room/<MÃ>/ws?k=<khóa bí mật máy khách>&n=<tên>&buy=<chip mang vào>&t=<sessionToken (nếu đăng nhập Google)>
+ * Khi người chơi đã đăng nhập Google (header nội bộ X-Luma-Sub từ index.js): mua vào, mua thêm, trả chip bàn thường,
+ * phí và thưởng Sit & Go đi qua Durable Object VAULT của tài khoản đó.
+ * Gửi lên:  {t:'act', a:{type, to}} · {t:'leave'} · {t:'ping'} · {t:'bot'|'unbot', seat} · {t:'rebuy', amt} · {t:'start'} (Sit & Go)
+ * Nhận về:  {t:'state', ev:[sự kiện công khai], s: viewFor(mình), now: giờ máy chủ, w?: {chips, gold}} · {t:'err', msg}
+ */
+import { Room } from './room.js';
+
+export class TableRoom {
+  constructor(ctx, env) { this.ctx = ctx; this.env = env; this.room = null; }
+  async load() {
+    if (!this.room) { const s = await this.ctx.storage.get('room'); if (s) this.room = Room.from(s); }
+    return this.room;
+  }
+  async vaultOp(sub, path, body) {
+    if (!sub || !this.env || !this.env.VAULT) return { ok: true };
+    const stub = this.env.VAULT.get(this.env.VAULT.idFromName('g:' + sub));
+    const r = await stub.fetch('https://vault' + path, { method: 'POST', body: JSON.stringify(body) });
+    try { return await r.json(); } catch (e) { return { ok: false, err: 'Lỗi ví máy chủ.' }; }
+  }
+  async fetch(req) {
+    const url = new URL(req.url);
+    if (url.pathname === '/init') {
+      if (await this.load()) return Response.json({ err: 'exists' }, { status: 409 });
+      const cfg = await req.json();
+      this.room = Room.create(cfg, Date.now());
+      await this.flush();
+      return Response.json({ code: cfg.code });
+    }
+    if (!(await this.load())) return new Response('Không có phòng', { status: 404 });
+    if (req.headers.get('Upgrade') !== 'websocket') return Response.json(this.room.info());
+    const key = (url.searchParams.get('k') || '').slice(0, 64);
+    if (key.length < 16) return new Response('Thiếu khóa', { status: 400 });
+    const sub = (req.headers.get('X-Luma-Sub') || '').slice(0, 48);
+    const pair = new WebSocketPair();
+    const wallets = {};
+    if (sub && this.room.needsCashHold(key)) {
+      const buy = this.room.clampBuy(url.searchParams.get('buy'));
+      const hr = await this.vaultOp(sub, '/hold', { code: this.room.s.code, amt: buy, mode: 'cash' });
+      if (!hr.ok) {
+        this.ctx.acceptWebSocket(pair[1], ['err']);
+        try { pair[1].send(JSON.stringify({ t: 'err', msg: hr.err || 'Ví trên máy chủ không đủ chip.' })); pair[1].close(4002, 'no_chips'); } catch (e) {}
+        return new Response(null, { status: 101, webSocket: pair[0] });
+      }
+      if (hr.chips != null) wallets[key] = { chips: hr.chips, gold: hr.gold };
+    }
+    // một máy khách một kết nối: đóng kết nối cũ cùng khóa
+    this.ctx.getWebSockets(key).forEach(ws => { try { ws.close(4000, 'Mở ở nơi khác'); } catch (e) {} });
+    this.ctx.acceptWebSocket(pair[1], [key]);
+    this.room.join(key, url.searchParams.get('n'), Date.now(), url.searchParams.get('buy'), { art: url.searchParams.get('a'), lv: url.searchParams.get('l'), sub });
+    await this.flush(wallets);
+    return new Response(null, { status: 101, webSocket: pair[0] });
+  }
+  async webSocketMessage(ws, msg) {
+    await this.load(); if (!this.room) return;
+    const key = this.ctx.getTags(ws)[0], now = Date.now();
+    if (!key || key === 'err') return;
+    let m; try { m = JSON.parse(msg); } catch (e) { return; }
+    const wallets = {};
+    if (m.t === 'act') { const e = this.room.act(key, m.a || {}, now); if (e) ws.send(JSON.stringify({ t: 'err', msg: e })); }
+    else if (m.t === 'leave') this.room.leave(key, now);
+    else if (m.t === 'rebuy') {
+      const chk = this.room.canRebuy(key, m.amt);
+      if (!chk.ok) { ws.send(JSON.stringify({ t: 'err', msg: chk.err })); return; }
+      if (chk.sub) {
+        const hr = await this.vaultOp(chk.sub, '/hold', { code: this.room.s.code, amt: chk.amt, mode: 'cash' });
+        if (!hr.ok) { ws.send(JSON.stringify({ t: 'err', msg: hr.err || 'Ví trên máy chủ không đủ chip.' })); return; }
+        if (hr.chips != null) wallets[key] = { chips: hr.chips, gold: hr.gold };
+      }
+      const e = this.room.rebuy(key, chk.amt, now);
+      if (e) {
+        if (chk.sub) await this.vaultOp(chk.sub, '/release', { code: this.room.s.code, amt: chk.amt, mode: 'cash' });
+        ws.send(JSON.stringify({ t: 'err', msg: e }));
+      }
+    }
+    else if (m.t === 'start') {
+      const chk = this.room.canStart(key);
+      if (!chk.ok) { ws.send(JSON.stringify({ t: 'err', msg: chk.err })); return; }
+      const held = [];
+      for (const u of chk.subs) {
+        const hr = await this.vaultOp(u.sub, '/hold', { code: this.room.s.code, amt: chk.fee, mode: 'sng' });
+        if (hr.ok) {
+          held.push(u);
+          if (hr.chips != null) wallets[u.key] = { chips: hr.chips, gold: hr.gold };
+        } else {
+          this.room.leave(u.key, now);
+          this.ctx.getWebSockets(u.key).forEach(w => { try { w.send(JSON.stringify({ t: 'err', msg: hr.err || 'Ví không đủ phí để vào giải.' })); } catch (e) {} });
+        }
+      }
+      const e = this.room.start(key, now);
+      if (e) {
+        for (const u of held) {
+          const rr = await this.vaultOp(u.sub, '/release', { code: this.room.s.code, amt: chk.fee, mode: 'sng' });
+          if (rr && rr.chips != null) wallets[u.key] = { chips: rr.chips, gold: rr.gold };
+        }
+        ws.send(JSON.stringify({ t: 'err', msg: e }));
+      }
+    }
+    else if (m.t === 'bot' || m.t === 'unbot') {
+      const e = this.room[m.t](key, m.seat, now);
+      if (e) ws.send(JSON.stringify({ t: 'err', msg: e }));
+    }
+    else if (m.t === 'ping') { ws.send(JSON.stringify({ t: 'pong' })); return; }
+    this.room.step(now);
+    await this.flush(wallets);
+  }
+  async webSocketClose(ws) { await this.gone(ws); }
+  async webSocketError(ws) { await this.gone(ws); }
+  async gone(ws) {
+    await this.load(); if (!this.room) return;
+    const key = this.ctx.getTags(ws)[0];
+    if (!key || key === 'err') return;
+    if (this.ctx.getWebSockets(key).some(w => w !== ws && w.readyState === 1)) return; // đã có kết nối mới
+    this.room.drop(key, Date.now());
+    await this.flush();
+  }
+  async alarm() {
+    await this.load(); if (!this.room) return;
+    // phòng bỏ trống quá 1 ngày: trả chip còn kẹt về Vault rồi xóa
+    if (!this.ctx.getWebSockets().length && this.room.s.idleSince && Date.now() - this.room.s.idleSince > 23 * 3600e3) {
+      this.room.releaseAllCash();
+      await this.settleVault({});
+      await this.ctx.storage.deleteAll(); this.room = null; return;
+    }
+    this.room.step(Date.now());
+    await this.flush();
+  }
+  async settleVault(wallets) {
+    const vops = this.room.drainVault();
+    for (const op of vops) {
+      if (op.op === 'release' && op.sub) {
+        const rr = await this.vaultOp(op.sub, '/release', { code: this.room.s.code, amt: op.amt, mode: op.mode });
+        if (rr && rr.ok && op.key && rr.chips != null) wallets[op.key] = { chips: rr.chips, gold: rr.gold };
+      }
+    }
+  }
+  async flush(wallets = {}) {
+    const r = this.room;
+    await this.settleVault(wallets);
+    const ev = r.drain(), socks = this.ctx.getWebSockets();
+    for (const ws of socks) {
+      const key = this.ctx.getTags(ws)[0];
+      if (!key || key === 'err') continue;
+      const msg = { t: 'state', ev, s: r.viewFor(key), now: Date.now() };
+      if (wallets[key]) msg.w = wallets[key];
+      try { ws.send(JSON.stringify(msg)); } catch (e) {}
+    }
+    const idle = !socks.length && (!r.s.T.hand || r.s.T.hand.done);
+    r.s.idleSince = idle ? (r.s.idleSince || Date.now()) : 0;
+    await this.ctx.storage.put('room', r.toJSON());
+    const w = r.wake();
+    await this.ctx.storage.setAlarm(idle ? Date.now() + 24 * 3600e3 : Math.max(Date.now() + 50, w || Date.now() + 5000));
+  }
+}

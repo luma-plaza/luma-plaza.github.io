@@ -1,14 +1,30 @@
 # LUMA PLAZA — luật cho mọi phiên
 
-Siêu game **LUMA Plaza** màn hình dọc, phong cách người lớn 16+ sang trọng, web PWA + Android (Capacitor). Đọc `docs/THIET-KE.md` (đã chốt gì), `TRANG-THAI.md` (đang ở đâu).
+Siêu game **LUMA Plaza** màn hình dọc, phong cách người lớn 16+ sang trọng, web PWA + Android/iOS (Capacitor). Đọc `docs/THIET-KE.md` (đã chốt gì), `TRANG-THAI.md` (đang ở đâu).
 
-- Web thuần, không framework. Lõi `core/` là thuần logic (chạy được trong Node để test): không chạm DOM.
-- Đồng bộ hệ thống màu OKLCH và cảm giác app từ `kit/kit.css` (lấy chung với `LUMA-POKER`). Sửa màu bằng biến trong `:root`, không sửa từng chỗ.
+## Cấu trúc 1 repo duy nhất
+
+- **Gốc (`/`)**: sảnh trung tâm **LUMA Plaza** (`index.html`, `core/plaza.js`, `plaza/`, `kit/`, `img/`, `fonts/`, `privacy.html`). Tập trung tài khoản Google, điểm danh 7 ngày, Kho Vàng, Bạn bè, Cài đặt chung, Góp ý, Ghi công.
+- **`poker/`**: game con #1 **LUMA POKER** (`poker/index.html`, `poker/core/`, `poker/game/`). Nối về Plaza qua `../index.html`; Plaza mở Poker qua `poker/index.html`.
+- **`server/`**: **1 máy chủ Cloudflare Worker duy nhất** (`https://luma-poker.haiduy2405.workers.dev`) giữ ví `VAULT`, bàn online `TableRoom`, bạn bè `PlayerBox`, góp ý `Inbox`. Dùng chung lõi luật từ `../poker/core/`.
+
+## Luật chung
+
+- Web thuần, không framework. Lõi `core/` và `poker/core/` là thuần logic (chạy được trong Node/Worker): không chạm DOM.
+- Đồng bộ hệ thống màu OKLCH (`kit/kit.css`) và hệ nút sơn mài viền vàng dát 16+ trên toàn Plaza và các game con.
 - **Tiền tệ chung**:
-  - **Vàng**: tiền tệ chung toàn Plaza (kiếm từ đăng nhập hằng ngày và các game con; dùng mua đồ trang trí, VIP, hoặc đổi ra tiền riêng của game con như Chip Poker).
-  - **Tiền riêng game con** (như Chip của LUMA POKER): chỉ dùng trong game đó, **không đổi ngược về Vàng**.
+  - **Vàng**: chung toàn Plaza (kiếm từ điểm danh và mọi game con kể cả Poker; mua trang trí, AI Tool VIP, hoặc đổi ra Chip một chiều).
+  - **Chip**: chỉ dùng trong Poker, **không đổi ngược về Vàng**.
   - Không nạp tiền thật, không đổi thưởng, không chuyển/tặng tiền giữa người chơi.
-- **Ví trên máy chủ (`VAULT`)**: dùng chung tài khoản Google (`luma-plaza`) và máy chủ Cloudflare Worker với `LUMA-POKER` (`GET/POST /wallet`, trần offline tạm: 100M chip/ngày, 1.000 vàng/ngày).
-- **Bí mật chiều vào**: người chơi ở `LUMA POKER` không thấy chữ "LUMA Plaza" cho tới khi cần vàng / bấm vào vàng; ngược lại ở `LUMA Plaza` là sảnh trung tâm kết nối mọi game con.
-- Không sửa `LUMA-POKER` khi mượn file sang; ghi rõ file tái sử dụng trong `docs/TAI-SU-DUNG.md`.
-- Kiểm: `node selftest.js`. Xem trên trình duyệt: `python -m http.server 8741 --bind 127.0.0.1` (Google OAuth nhận origin `localhost:8741`).
+  - Ví cục bộ đồng bộ 2 chiều qua khóa chung `lpSharedWallet`; khi đăng nhập Google thì đồng bộ qua `VAULT` (trần offline tạm: **100M chip/ngày**, **1.000 vàng/ngày**).
+- **Luật riêng trong `poker/`**:
+  - Bot chỉ nhận `Table.view(T, ghế)`, không bao giờ thấy bài úp người khác; bot giả người (không gắn nhãn bot).
+  - Vào bàn chỉ có mình, chạm ghế trống để mời người chơi hoặc bạn; bỏ tính năng Chơi nhanh 2X.
+  - Không chép hình/logo/tên game khác; không sửa đè `poker/game/skin.js`; nhớ tăng `BAN` trong `sw.js` / `poker/sw.js` khi sửa mã.
+- **Không commit bí mật**: `server/BI-MAT.local.txt`, `.env`, `server/.wrangler/`, `node_modules/` nằm trong `.gitignore`.
+
+## Lệnh kiểm tra & chạy
+
+- Kiểm toàn bộ (Plaza + Poker + Server): `npm test` (hoặc chạy riêng `node selftest.js`, `node poker/selftest.js --nhanh`, `cd server; npm test`).
+- Chạy thử trên trình duyệt: `python -m http.server 8741 --bind 127.0.0.1` trong thư mục `LUMA-PLAZA` (Google OAuth nhận origin `localhost:8741`).
+- Deploy máy chủ: `cd server; npx wrangler deploy`.

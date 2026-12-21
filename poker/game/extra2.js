@@ -1,0 +1,248 @@
+/* LUMA POKER — đợt 2 học từ ảnh Sếp chụp (hình và chữ của LUMA):
+ * Hồ sơ (phong cách chơi, bảng ghi, Sit & Go, bài đẹp nhất), Thành tích, Xem lại 20 ván, Tay chơi hàng đầu,
+ * bảng điểm danh 7 ngày, mini-game Đoán lá, trong bàn: bảng thứ hạng bài, cảm xúc + câu nói nhanh (bot đáp lại). */
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const A = G.api, ECO = A.ECO, K = A.K, W = () => A.W(), fmt = A.fmt, S = (n, o) => A.S(n, o), save = () => A.saveW();
+  const SUIT = ['♠', '♥', '♦', '♣'], RK = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+  const mini = (c, cls) => c == null ? `<i class="mc back${cls ? ' ' + cls : ''}"></i>` : `<i class="mc${(c & 3) === 1 || (c & 3) === 2 ? ' red' : ''}${cls ? ' ' + cls : ''}">${RK[c >> 2]}<em>${SUIT[c & 3]}</em></i>`;
+  const pct = (a, b) => b ? (a / b * 100).toFixed(1).replace('.', ',') + '%' : '–';
+
+  // ================= HỒ SƠ =================
+  let ptab = 'me';
+  G.openProf = function (t) { ptab = t || 'me'; $('prof').hidden = false; paintProf(); S('open'); };
+  document.querySelectorAll('#prof .otabs [data-pt]').forEach(b => b.onclick = () => { ptab = b.dataset.pt; paintProf(); S('tap'); });
+  $('pfClose').onclick = () => { $('prof').hidden = true; };
+  // ví ở góc trên: bấm dòng nào hiện chú thích dòng đó
+  const tip = document.createElement('div'); tip.id = 'pTip'; tip.hidden = true; $('lobby').appendChild(tip); let tipT = 0;
+  document.querySelectorAll('.ltop .purse [data-tip]').forEach(sp => sp.onclick = e => {
+    e.stopPropagation(); const same = !tip.hidden && tip.dataset.k === sp.dataset.tip; clearTimeout(tipT);
+    if (same) { tip.hidden = true; return; }
+    const r = sp.getBoundingClientRect(), L = $('lobby').getBoundingClientRect(), k = L.width / $('lobby').offsetWidth;
+    tip.innerHTML = sp.dataset.tip; tip.dataset.k = sp.dataset.tip; tip.hidden = false;
+    tip.style.top = ((r.bottom - L.top) / k + 8) + 'px'; tip.style.setProperty('--ax', ((r.left + r.width / 2 - L.left) / k) + 'px');
+    S('tap'); tipT = setTimeout(() => tip.hidden = true, 4000);
+  });
+  document.addEventListener('click', () => { tip.hidden = true; });
+  $('lMe').onclick = $('lWho').onclick = () => G.openProf('me');
+  $('lEdit').onclick = () => G.openMeEdit(); $('lProf').onclick = () => G.openProf('me'); $('lTop').onclick = () => G.openProf('top');
+  function paintProf() {
+    document.querySelectorAll('#prof .otabs [data-pt]').forEach(b => b.classList.toggle('on', b.dataset.pt === ptab));
+    $('pfBody').innerHTML = ({ me: profMe, ach: profAch, emo: profEmo, hist: profHist, top: profTop })[ptab]();
+    $('pfBody').scrollTop = 0;
+    $('pfBody').querySelectorAll('[data-art]').forEach(el => A.avatarStyle(el, { art: el.dataset.art, name: '?', ci: 1 }));
+    $('pfBody').querySelectorAll('[data-claim]').forEach(b => b.onclick = () => { const r = ECO.claim(W(), A.today(), 'side', b.dataset.claim); if (!r) return; save(); S('gem'); LP.toast('+' + r.chips.toLocaleString('vi-VN') + ' chip' + (r.gold ? ' · +' + r.gold + ' vàng' : '')); paintProf(); A.paintLobby(); });
+  }
+  function head() {
+    const w = W(), lb = ECO.league(w, Date.now()), hands = w.stats.hand || 0, lv = A.heroLv(), next = Math.pow(lv, 2) * 3, prev = Math.pow(lv - 1, 2) * 3;
+    return `<div class="phead"><div class="pav" data-art="${A.heroArt()}"></div><div class="pinfo"><b>${A.esc(A.heroName())} <button class="pedit" id="pEdit" aria-label="Sửa tên và ảnh"><svg class="li"><use href="#li-pen"/></svg></button></b>
+      <div class="badges"><span><small>Cấp</small>${lv}<i style="width:${Math.min(100, (hands - prev) / Math.max(1, next - prev) * 100)}%"></i></span><span><small>Xếp hạng</small>${ECO.LEAGUE.tiers[lb.tier]}</span><span><small>Vàng</small>${w.gold || 0}</span></div>
+      <div class="pchips"><i class="chipI"></i>${w.chips.toLocaleString('vi-VN')}</div></div></div>`;
+  }
+  function profMe() {
+    const w = W(), P = Object.assign({ hands: 0, wins: 0, acts: 0, raises: 0, folds: [0, 0, 0, 0], bigPot: 0, best: 0, won: 0, lost: 0 }, w.prof || {});
+    const fTot = P.folds.reduce((a, b) => a + b, 0), rf = P.acts ? P.raises / P.acts : 0, ff = P.hands ? fTot / P.hands : 0;
+    // phong cách: hay tố → "nóng", hay bỏ → "lạnh"
+    const heat = Math.max(0, Math.min(1, .5 + (rf - .18) * 1.6 - (ff - .5) * .6)), style = P.hands < 10 ? 'Chưa đủ ván' : heat < .25 ? 'Rất chặt' : heat < .45 ? 'Chặt chẽ' : heat < .6 ? 'Cân bằng' : heat < .78 ? 'Năng nổ' : 'Máu lửa';
+    const ang = -90 + heat * 180;
+    const sng = (P.sng || {}), sRows = (LP_MODES.SNG).map(r => { const x = sng[r.id]; return `<tr><td>${r.name.replace('Sit & Go ', '')}</td><td>${x ? x.n : '–'}</td><td>${x ? x.top : '–'}</td><td>${x ? x.win : '–'}</td></tr>`; }).join('');
+    return head() + `<h3 class="psec">Phong cách chơi</h3>
+      <div class="gauge"><svg viewBox="0 0 200 110"><defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#2b7ec9"/><stop offset=".5" stop-color="#af74eb"/><stop offset="1" stop-color="#f65657"/></linearGradient></defs>
+        <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="url(#gg)" stroke-width="14" stroke-linecap="round"/>
+        <g transform="rotate(${ang} 100 100)"><path d="M100 28 L94 44 L106 44 Z" fill="#fff"/></g></svg><b>${style}</b></div>
+      <div class="pstat"><div><span>Tần suất tố</span><b>${pct(P.raises, P.acts)}</b></div><div><span>Tần suất bỏ bài</span><b>${pct(fTot, P.hands)}</b></div>
+        <div class="fsplit">${['Trước flop', 'Flop', 'Turn', 'River'].map((n, k) => `<span><b>${pct(P.folds[k], fTot)}</b>${n}</span>`).join('')}</div></div>
+      <h3 class="psec">Bảng ghi</h3>
+      <div class="prec"><div><span>Tổng số ván</span><b>${P.hands}</b></div><div><span>Lãi trung bình mỗi ván</span><b>${P.hands ? fmt(Math.round((P.won - P.lost) / P.hands)) : 0}</b></div>
+        <div><span>Tỉ lệ thắng</span><b>${pct(P.wins, P.hands)}</b></div><div><span>Pot lớn nhất đã thắng</span><b>${fmt(P.bigPot)}</b></div>
+        <div><span>Tổng chip thắng</span><b>${fmt(P.won)}</b></div><div><span>Bài đẹp nhất</span><b class="bestc">${P.bestCards ? P.bestCards.map(c => mini(c)).join('') + `<small>${K.CAT[K.category(P.best)]}</small>` : '–'}</b></div></div>
+      <h3 class="psec">Sit &amp; Go</h3><table class="ptab"><tr><th></th><th>Số giải</th><th>Vào top</th><th>Vô địch</th></tr>${sRows}</table>`;
+  }
+  const ACH_ICON = { 'a-hands100': '🎴', 'a-hands1000': '🃏', 'a-fh': '🏠', 'win-quads': '4️⃣', 'a-sf': '🌈', 'a-bluff': '🎭', 'a-sng10': '🏆' };
+  function profAch() {
+    const q = ECO.quests(W(), A.today());
+    return head() + `<h3 class="psec">Thành tích</h3><div class="achs">` + q.side.map(x => {
+      const done = x.prog >= x.n, cls = x.claimed ? 'got' : done ? 'ready' : '';
+      return `<div class="ach ${cls}"><div class="ai">${ACH_ICON[x.id] || '⭐'}</div><b>${x.label}</b><small><i class="chipI"></i> ${x.chips.toLocaleString('vi-VN')}${x.unlocks ? ' + khung ảnh' : ''}</small>
+        <div class="qbar"><i style="width:${Math.min(100, x.prog / x.n * 100)}%"></i></div><span>${Math.min(x.prog, x.n)}/${x.n}</span>
+        ${x.claimed ? '<em>Đã nhận ✓</em>' : done ? `<button class="gold" data-claim="${x.id}">Nhận</button>` : ''}</div>`;
+    }).join('') + '</div>';
+  }
+  function profEmo() {
+    const w = W(), es = ECO.emotes(w), img = n => A.ART['emo-' + String(n).padStart(2, '0')];
+    const cell = e => `<div class="ec ${e.open ? 'op' : ''}">${img(e.n) ? `<img src="${img(e.n)}" alt="">` : '<b>?</b>'}${e.open ? '<i>✓</i>' : `<small>${EMO_NEED[e.track](e.need)}</small>`}</div>`;
+    return `<h3 class="psec">Cảm xúc của Lumi</h3><p class="pnote">Dùng trong bàn bằng nút 😊. Chơi nhiều để mở thêm.</p>
+      <div class="etrack"><h4>Có sẵn</h4><div class="egrid">${es.slice(0, ECO.EMO.free).map(cell).join('')}</div></div>` +
+      ECO.EMO.tracks.map(t => { const v = es[t.from - 1].have; return `<div class="etrack"><h4>${t.name} <span>${t.key === 'won' ? fmt(v) : v}</span></h4><div class="egrid">${es.slice(t.from - 1, t.from + 5).map(cell).join('')}</div></div>`; }).join('');
+  }
+  // điểm Thầy trung bình các ván có chấm
+  function avgCoach(h) { const c = h.filter(x => x.coach && x.coach.s); if (c.length < 3) return ''; const m = c.reduce((a, x) => a + x.coach.s, 0) / c.length; return ' · AI chấm trung bình ' + m.toFixed(1).replace('.', ',') + '/3 sao (' + c.length + ' ván)'; }
+  function profHist() {
+    const h = JSON.parse(LP.ls.get('lpHist') || '[]');
+    if (!h.length) return `<h3 class="psec">Xem lại bài</h3><p class="pempty">Chưa có ván nào. Chơi vài ván rồi quay lại xem nhé.</p>`;
+    return `<h3 class="psec">Xem lại bài</h3><p class="pnote">20 ván gần nhất${avgCoach(h)}</p>` + h.map((x, k) => {
+      const res = x.folded ? '<b class="rf">BỎ BÀI</b>' : x.net > 0 ? '<b class="rw">THẮNG</b>' : '<b class="rl">THUA</b>';
+      const board = [0, 1, 2, 3, 4].map(i => mini(x.board[i], x.best && x.best.includes(x.board[i]) ? 'hl' : '')).join('');
+      const co = x.coach ? `<div class="hcoach" title="AI Tool chấm">AI ${'★★★'.slice(0, x.coach.s)}<em>${'★★★'.slice(x.coach.s)}</em></div>` : '';
+      return `<div class="hrow"><div class="hno">Ván ${h.length - k}</div>${co}<div class="hres">${res}</div>
+        <div class="hmid"><small>${x.room} · ${fmt(x.sb)}/${fmt(x.bb)}</small><span class="hnm">${x.nm || ''}</span>${x.coach && x.coach.e ? `<span class="herr">Lỗi: ${A.esc(x.coach.e)}</span>` : ''}<div class="hcards"><span>${x.hole.map(c => mini(c, x.best && x.best.includes(c) ? 'hl' : '')).join('')}</span><span>${board}</span></div></div>
+        <div class="hnet ${x.net > 0 ? 'p' : x.net < 0 ? 'n' : ''}">${x.net > 0 ? '+' : x.net < 0 ? '−' : ''}${fmt(Math.abs(x.net))}</div></div>`;
+    }).join('');
+  }
+  // tay chơi hàng đầu: bot tạo từ hạt cố định theo mùa (tháng), mình ghim ở đáy
+  function profTop() {
+    const w = W(), now = new Date(), season = now.getFullYear() + '-' + (now.getMonth() + 1), per = LP_BOT.PERSONAS, P = w.prof || {};
+    const daysLeft = Math.ceil((new Date(now.getFullYear(), now.getMonth() + 1, 1) - now) / 864e5);
+    const gen = (cat, scale) => { const r = ECO.seeded(season + cat), out = []; for (let i = 0; i < 30; i++) { const p = per[Math.floor(r() * per.length)]; out.push({ art: p.id, name: LP_NAMES.make(p.id, ECO.seeded(cat + i + season)), v: Math.round(scale * Math.pow(.86, i) * (.9 + r() * .2)) }); } return out.sort((a, b) => b.v - a.v); };
+    const cats = [['Chip kiếm được', gen('won', 9e9), P.won || 0, fmt], ['Sit & Go', gen('sng', 4200), (w.stats.sngTop || 0) * 30 + (w.stats.sngWin || 0) * 70, v => v + ' điểm'], ['Vốn chip', gen('cap', 3e10), w.chips, fmt]];
+    const champ = gen('champ' + (now.getMonth()), 8e9)[0];
+    const c0 = cats[0], rankOf = (list, v) => { const i = list.findIndex(x => v >= x.v); return i < 0 ? '999+' : i + 1; };
+    return `<h3 class="psec">Tay chơi hàng đầu</h3><p class="pnote">Mùa ${now.getMonth() + 1}/${now.getFullYear()} · còn ${daysLeft} ngày</p>
+      <div class="champ"><div class="cav" data-art="${champ.art}"></div><div><small>Nhà vô địch mùa trước</small><b>${champ.name}</b><em>${fmt(champ.v)}</em></div></div>
+      <div class="tops">${cats.map(c => `<div class="tc"><small>${c[0]}</small><div class="tav" data-art="${c[1][0].art}"></div><b>${c[1][0].name}</b><em>${c[3](c[1][0].v)}</em><span>#1</span></div>`).join('')}</div>
+      <div class="tlist">${c0[1].slice(1, 15).map((x, i) => `<div class="rrow"><span class="rk">${i + 2}</span><span class="rav" data-art="${x.art}"></span><span class="rn">${x.name}</span><span class="rs">${fmt(x.v)}</span></div>`).join('')}</div>
+      <div class="rrow me pin"><span class="rk">${rankOf(c0[1], c0[2])}</span><span class="rav" data-art="${A.heroArt()}"></span><span class="rn">${A.esc(A.heroName())}</span><span class="rs">${fmt(c0[2])}</span></div>`;
+  }
+
+  // ================= ĐIỂM DANH 7 NGÀY =================
+  G.showCheckin = function (g) {
+    const w = W(), day = g ? g.day : w.login.streak, cur = ((day - 1) % 7) + 1;
+    $('ciSub').textContent = g ? 'Hôm nay là ngày ' + cur + '. Vào game mỗi ngày để nhận nhiều hơn!' : 'Đã nhận hôm nay. Quay lại ngày mai nhé!';
+    $('ciList').innerHTML = ECO.LOGIN.map((x, k) => k + 1).reverse().map(d => {
+      const x = ECO.LOGIN[d - 1], st = d < cur ? 'done' : d === cur ? 'now' : '';
+      return `<div class="ci ${st}"><span class="cd">NGÀY ${d}</span><i class="cpile p${Math.min(4, Math.ceil(d / 2))}"></i><b>${fmt(x.chips)}</b><small><i class="goldI"></i>${x.gold}</small>${st === 'done' ? '<em>✓</em>' : ''}</div>`;
+    }).join('');
+    $('ciGo').textContent = g ? `NHẬN +${fmt(g.chips)} chip · +${g.gold} vàng` : 'ĐÓNG';
+    $('ciGo').dataset.g = g ? 1 : '';
+    $('checkin').hidden = false; S('open');
+  };
+  $('ciGo').onclick = () => { if ($('ciGo').dataset.g) { S('coin'); LP.buzz('mid'); FX.coins(225, 450, 30); } $('checkin').hidden = true; A.paintLobby(); };
+  $('ciClose').onclick = () => { $('checkin').hidden = true; };
+  $('lCheck').onclick = () => G.showCheckin(null);
+
+  // ================= MINI-GAME ĐOÁN LÁ =================
+  const GU = ECO.GUESS; let gbet = +LP.ls.get('lpGuBet') || GU.bets[0], gbusy = false, lastPick = null;
+  function paintGuess() {
+    const fr = ECO.guessFree(W(), A.today());
+    $('guFree').textContent = fr ? `· ${fr} lượt miễn phí` : '';
+    $('guBal').textContent = fmt(fr ? GU.freeBet : gbet);
+    $('guBets').innerHTML = GU.bets.map(b => `<button class="${b === gbet ? 'on' : ''}" data-b="${b}">${fmt(b)}</button>`).join('');
+    $('guBets').querySelectorAll('button').forEach(b => b.onclick = () => { if (gbusy) return; gbet = +b.dataset.b; LP.ls.set('lpGuBet', gbet); paintGuess(); S('tap'); });
+    $('guLast').innerHTML = '<small>Lá vừa ra</small>' + (W().guess.last || []).slice(0, 8).map(c => c >= 52 ? '<i class="mc jk">★</i>' : mini(c)).join('');
+    $('guAgain').disabled = !lastPick;
+  }
+  G.openGuess = function () { const bk = A.ART[W().eq.back]; $('guCard').querySelector('.gb').style.setProperty('--back', bk ? `url(${bk}) center/cover` : ''); $('guess').hidden = false; $('guCard').classList.remove('up'); $('guWin').textContent = '0'; $('guMsg').textContent = 'Chọn mức cược rồi đoán lá sắp lật'; paintGuess(); S('open'); };
+  const oldClose = G.closeSlot; G.closeSlot = function () { oldClose(); if (!$('guess').hidden && !gbusy) $('guess').hidden = true; };
+  $('guClose').onclick = () => { if (!gbusy) { $('guess').hidden = true; A.paintLobby(); } };
+  async function play(k) {
+    if (gbusy) return;
+    const free = ECO.guessFree(W(), A.today()) > 0, r = ECO.guess(W(), A.today(), k, gbet, Math.random, free);
+    if (typeof r === 'string') { LP.toast(r); return; }
+    save(); gbusy = true; lastPick = k; const card = $('guCard');
+    card.classList.remove('up'); $('guMsg').textContent = '...'; S('shuffle'); await A.wait(450);
+    const rd = (r.card & 3) === 1 || (r.card & 3) === 2, rk = RK[r.card >> 2], su = SUIT[r.card & 3];
+    card.querySelector('.gf').innerHTML = r.joker ? (A.ART['card-joker'] ? `<div class="jkimg" style="background-image:url(${A.ART['card-joker']})"></div>` : '<div class="jk">★<small>JOKER</small></div>')
+      : `<div class="cface${rd ? ' red' : ''}"><span class="cix">${rk}<em>${su}</em></span><em class="cbig">${su}</em><span class="cix r">${rk}<em>${su}</em></span></div>`;
+    card.classList.add('up'); S('flip'); await A.wait(500);
+    if (r.hit) { FX.count($('guWin'), 0, r.win, 600, fmt); S(r.win >= r.bet * 10 ? 'bigwin' : 'win'); $('guMsg').innerHTML = `<b class="ok">Trúng! +${fmt(r.win)}</b>`; if (r.win >= r.bet * 10) { FX.confetti(40); FX.coins(225, 300, 30); } }
+    else { $('guWin').textContent = '0'; S('lose', { gain: .4 }); $('guMsg').innerHTML = '<b class="no">Chưa trúng</b>' + (r.free ? ' (lượt miễn phí)' : ''); }
+    gbusy = false; paintGuess();
+  }
+  document.querySelectorAll('.gpicks button').forEach(b => b.onclick = () => play(b.dataset.k));
+  $('guAgain').onclick = () => lastPick && play(lastPick);
+
+  // danh sách mini-game ở sảnh + nút 🎰 trong bàn mở bảng chọn
+  const oldMini = document.querySelector('#ltabs [data-pg="Mini"]');
+  function miniCards() {
+    const ml = $('miniList'); if (!ml || !$('mSlot') || $('mGuess')) return;
+    const fr = ECO.guessFree(W(), A.today());
+    $('mSlot').insertAdjacentHTML('afterend', `<button class="mcard" id="mGuess"><div class="mimg guess"></div><div><b>Đoán lá LUMA</b><small>Đen/Đỏ ×1.9 · Át ×13 · Joker ×26 · ${fr} lượt miễn phí hôm nay</small></div></button>`);
+    $('mGuess').onclick = () => G.openGuess();
+  }
+  oldMini.addEventListener('click', () => setTimeout(miniCards, 0));
+  // bảng mini-game trong bàn: thả từ trên xuống, 2 huy hiệu tròn có tranh + số lượt miễn phí
+  const drop = document.createElement('div'); drop.id = 'miniDrop';
+  drop.innerHTML = `<div class="mdHead"><b>MINI-GAME</b><small>Chơi ngay trong bàn · vẫn xem được ván đang chơi</small>
+      <button class="px" id="mdX" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button></div>
+    <div class="mdGames"><button class="mdG" id="mdSlot"><span class="mdI" data-a="mini-slot"></span><em></em><b>Máy xèng</b></button>
+      <button class="mdG" id="mdGuess"><span class="mdI" data-a="mini-guess"></span><em></em><b>Đoán lá</b></button></div>
+    <label class="mdAuto"><input type="checkbox" class="sw" id="mdAuto"><span>Tự mở khi bạn bỏ bài</span></label>`;
+  $('table').appendChild(drop);
+  const closeDrop = () => drop.classList.remove('on'); G.closeMiniDrop = closeDrop;
+  G.openMiniDrop = function () {
+    if ($('table').hidden) return;
+    const w = W(), fs = ECO.slotFree(w, A.today()), fg = ECO.guessFree(w, A.today());
+    drop.querySelectorAll('.mdI').forEach(el => { const u = A.ART[el.dataset.a]; if (u) el.style.backgroundImage = `url(${u})`; });
+    const [e1, e2] = drop.querySelectorAll('.mdG em'); e1.textContent = fs || ''; e1.hidden = !fs; e2.textContent = fg || ''; e2.hidden = !fg;
+    $('mdAuto').checked = LP.ls.get('lpMiniAuto') === '1';
+    $('chatP').classList.remove('on'); $('handsP').classList.remove('on');
+    drop.classList.add('on'); S('open');
+  };
+  $('tSlot').onclick = e => { e.stopPropagation(); $('tSide').classList.remove('open'); drop.classList.contains('on') ? closeDrop() : G.openMiniDrop(); };
+  $('mdX').onclick = e => { e.stopPropagation(); closeDrop(); S('tap'); };
+  $('mdSlot').onclick = () => { closeDrop(); $('evSlot').click(); };
+  $('mdGuess').onclick = () => { closeDrop(); G.openGuess(); };
+  $('mdAuto').onchange = () => { LP.ls.set('lpMiniAuto', $('mdAuto').checked ? '1' : '0'); S('tap'); };
+  drop.addEventListener('click', e => e.stopPropagation());
+  $('table').addEventListener('click', closeDrop);
+  G.miniAuto = () => LP.ls.get('lpMiniAuto') === '1';
+  // nút quay lại trong mini-game: ở bàn thì về bảng chọn 2 mini-game, ở sảnh thì về sảnh
+  ['slClose', 'guClose'].forEach(id => $(id).addEventListener('click', () => setTimeout(() => {
+    if ($('slot').hidden && $('guess').hidden) G.openMiniDrop();
+  }, 0)));
+  const oc2 = G.closeSlot; G.closeSlot = function () { closeDrop(); oc2(); };
+
+  // ================= TRONG BÀN: thứ hạng bài, cảm xúc, câu nói nhanh =================
+  const HR = [['Thùng phá sảnh', [48, 44, 40, 36, 32]], ['Tứ quý', [48, 49, 50, 51, 44]], ['Cù lũ', [44, 45, 46, 40, 41]], ['Thùng', [49, 37, 25, 21, 9]], ['Sảnh', [36, 33, 30, 27, 24]],
+    ['Sám cô', [32, 33, 34, 48, 21]], ['Thú (hai đôi)', [44, 45, 28, 29, 50]], ['Đôi', [40, 41, 51, 26, 13]], ['Mậu thầu', [48, 41, 34, 19, 8]]];
+  $('handsL').innerHTML = HR.map(([n, cs], k) => `<div><b>${9 - k}. ${n}</b><span>${cs.map(c => mini(c)).join('')}</span></div>`).join('');
+  $('tHands').onclick = e => { e.stopPropagation(); $('chatP').classList.remove('on'); $('handsP').classList.toggle('on'); S('tap'); };
+  const EMO = ['😀', '😂', '😎', '🤔', '😱', '😤', '😭', '🥳', '😴', '🤑', '😇', '🙄', '😡', '🤯', '😏', '👍', '👏', '🙏', '🔥', '💰', '🍀', '💪', '🫡', '🤝'];
+  const TXT = ['Xin chào!', 'Bài đẹp!', 'Cảm ơn!', 'Chơi hay!', 'Quá may!', 'Nhanh tay lên!', 'Bluff à?', 'Cố lên!', 'Ối!', 'Tuyệt vời!', 'Bỏ bài hay đấy', 'Sát nút!', 'Rất tiếc!', 'Haha', 'Chúc may mắn!', 'Tạm biệt!'];
+  let ctab = 'emo';
+  const lumi = () => !!A.ART['emo-01'];
+  const EMO_NEED = { hand: n => n + ' ván', won: n => fmt(n) + ' chip thắng', days: n => n + ' ngày' };
+  function paintChat() {
+    document.querySelectorAll('#chatP .ctabs button').forEach(b => b.classList.toggle('on', b.dataset.c === ctab));
+    if (ctab === 'emo' && lumi()) {
+      $('chatL').className = 'lumi';
+      $('chatL').innerHTML = ECO.emotes(W()).map(e => `<button data-n="${e.n}" class="${e.open ? '' : 'lk'}"><img src="${A.ART['emo-' + String(e.n).padStart(2, '0')] || ''}" alt="">${e.open ? '' : `<small>🔒 ${EMO_NEED[e.track](e.need)}</small>`}</button>`).join('');
+      $('chatL').querySelectorAll('button').forEach(b => b.onclick = e => {
+        e.stopPropagation(); if (b.classList.contains('lk')) { LP.toast('Mở khóa khi đạt ' + b.querySelector('small').textContent.replace('🔒 ', '')); return; }
+        say(A.HERO, 'L:' + b.dataset.n, true); $('chatP').classList.remove('on'); botReply('L');
+      });
+      return;
+    }
+    $('chatL').className = ctab; $('chatL').innerHTML = (ctab === 'emo' ? EMO : TXT).map(x => `<button>${x}</button>`).join('');
+    $('chatL').querySelectorAll('button').forEach(b => b.onclick = () => { say(A.HERO, b.textContent, ctab === 'emo'); $('chatP').classList.remove('on'); botReply(b.textContent); });
+  }
+  document.querySelectorAll('#chatP .ctabs button').forEach(b => b.onclick = e => { e.stopPropagation(); ctab = b.dataset.c; paintChat(); });
+  $('tChat').onclick = e => { e.stopPropagation(); $('handsP').classList.remove('on'); $('chatP').classList.toggle('on'); paintChat(); S('tap'); };
+  $('table').addEventListener('click', e => { if (!e.target.closest('#chatP,#handsP,#tSide')) { $('chatP').classList.remove('on'); $('handsP').classList.remove('on'); } });
+  G.seatSay = (i, t, e) => say(i, t, e);
+  function say(i, text, emo) {
+    const s = $('seat' + i); if (!s) return; const old = s.querySelector('.chat'); if (old) old.remove();
+    const d = document.createElement('div'); d.className = 'chat' + (emo ? ' emo' : '') + (G.pos[i][0] > 225 ? ' r' : '');
+    if (/^L:\d+$/.test(text)) { d.classList.add('lumi'); d.innerHTML = `<img src="${A.ART['emo-' + text.slice(2).padStart(2, '0')]}" alt="">`; } else d.textContent = text;
+    s.appendChild(d);
+    S(emo ? 'tap' : 'tap'); setTimeout(() => d.remove(), 2800);
+  }
+  G.chatSay = say;
+  const REPLY = { 'Xin chào!': ['Chào bạn!', 'Hello 👋', '👋'], 'Cảm ơn!': ['😊', 'Không có gì'], 'Bluff à?': ['😏', 'Đoán xem', '🤫'], 'Chúc may mắn!': ['Bạn cũng vậy!', '🍀'], 'Tạm biệt!': ['Bye!', '👋'] };
+  function botReply(t) {
+    if (!G.T || Math.random() < .35) return;
+    const alive = G.T.seats.map((s, i) => i).filter(i => i !== A.HERO && G.T.seats[i] && G.T.seats[i].stack > 0); if (!alive.length) return;
+    const i = alive[Math.floor(Math.random() * alive.length)], pool = REPLY[t] || ['😄', '👍', 'Haha', '😎', '🤔'];
+    const LR = { 'Xin chào!': [1, 2], 'Cảm ơn!': [14, 2], 'Bluff à?': [15, 5], 'Chúc may mắn!': [19, 13], 'Tạm biệt!': [1], L: [3, 12, 2, 4, 17] };
+    setTimeout(() => { if (lumi() && Math.random() < .6) { const l = LR[t] || [2, 3, 5, 12]; say(i, 'L:' + l[Math.floor(Math.random() * l.length)], true); return; }
+      const x = pool[Math.floor(Math.random() * pool.length)]; say(i, x, [...x].length <= 2); }, 700 + Math.random() * 900);
+  }
+  // bot tự thả cảm xúc khi thắng / thua pot lớn (gọi từ app qua G.botEmote)
+  G.botEmote = function (i, good) {
+    if (i === A.HERO || Math.random() > .3) return;
+    const pool = good ? ['😎', '🤑', '🥳', '💪', 'Haha', 'Bài đẹp!'] : ['😭', '😤', '🙄', 'Ối!', 'Rất tiếc!'];
+    if (lumi()) { const l = good ? [4, 10, 11, 20, 21, 2] : [7, 8, 16, 22, 6]; setTimeout(() => say(i, 'L:' + l[Math.floor(Math.random() * l.length)], true), 600); return; }
+    const x = pool[Math.floor(Math.random() * pool.length)]; setTimeout(() => say(i, x, [...x].length <= 2), 600);
+  };
+})();
