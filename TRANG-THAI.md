@@ -4,14 +4,14 @@
 
 ## Hiện tại (21/12/2026, Codex)
 
-- Mục tiêu trên master là Reef có cá bơi, cho ăn kéo thả và mua đồ trang trí tương tác.
-- Đã thêm fish/core/shoal.js, fish/game/scene.js, img/reef-garden.webp, fish/decor/ và cập nhật giao diện, lõi, cache lpz-v23. Mỗi lần thả một phần đúng loại, chỉ trừ khi cá ăn. Chạm nước trống không có hiệu ứng.
-- Cửa hàng → Trang trí có 6 món 2–9 Vàng (giá tạm), mua một lần dùng ở mọi bể, mỗi bể một bản mỗi món. Kéo, đổi cỡ, lật, trước/sau, cất. Lưu cục bộ lpFishState. Bán cá ở danh sách.
-- gon.py -- npm.cmd test đạt mã 0, Plaza 8/8, Reef 11/11, Poker 151/151, server đạt. Trình duyệt 320×640 và 390×844 đã thử mua và kéo trai ngọc, cất đặt lại, lưu vị trí/lớp sau reload, ngắm toàn bể, hai cá ăn 10→9→8, thả ngoài không trừ.
-- Chưa thử cảm ứng trên máy thật hoặc từng hiệu ứng của cả 6 món. Chưa push, deploy hoặc commit mã và ảnh. Chờ Sếp duyệt phát hành.
-- Xem [bể thử hai cá](http://localhost:18743/fish/) khác ví [bản Sếp](http://127.0.0.1:18743/fish/). Nếu tắt thì python -m http.server 18743 --bind 127.0.0.1. Python ở C:\LUMALab\AI\ComfyUI_windows_portable\python_embeded\python.exe.
-- Tiếp theo khi Sếp cho phép thì phát hành đồng bộ web và Worker, kiểm cache, ví và Reef. Nhớ đưa cả ảnh và JS chưa theo dõi vào commit mã.
-- Đọc lịch sử gần nhất về Google đã đăng nhập, bàn online 2/2, tỉ giá và hero. Đầu phiên còn báo thiếu nhật ký sao lưu SSD.
+- Mục tiêu trên master là toàn Plaza chơi dọc. Reef 450×900 ở mọi chiều rộng, dùng ảnh nền sảnh riêng ngang/dọc, cache lpz-v26. Bỏ bố cục hai cột.
+- Đã sửa trai ngọc giật khi nhấn, thêm Cài đặt Reef (lpReefOptions, calm chung lpPrefs), fish/game/water.js vẽ sóng, nắng, lá, hạt. Chuyển động 2D trên nền tĩnh.
+- Thả mồi trừ ngay một phần, lưu pellets ở từng bể, trôi đáy tới khi cá đúng loại đói ăn. Thay quy tắc cũ. Đồ trang trí mua một lần, chỉnh riêng từng bể.
+- gon.py -- npm.cmd test đạt mã 0. Plaza 8, Reef 12, Poker 151, server đạt. Kiểm trình duyệt 360×720, 390×844, 990×700, tọa độ vỏ trai không đổi khi nhấn. Bể thử riêng thả 2 phần, reload rồi cá tự ăn 1, kho giữ 8, còn 1 phần. Cài đặt lưu sau reload.
+- Chưa đo FPS và cảm ứng máy thật. Chưa commit mã/ảnh, push hoặc deploy. Chờ Sếp duyệt phát hành.
+- Thử [Reef](http://localhost:18743/fish/index.html). Nếu cần chạy lại python -m http.server 18743 --bind 127.0.0.1. Python ở C:\LUMALab\AI\ComfyUI_windows_portable\python_embeded\python.exe.
+- Tiếp theo kiểm trên máy thật, phát hành đồng bộ Worker và web khi được phép, nhớ cả tệp mới chưa theo dõi. Đừng thêm nút trùng hoặc chuyển game ngang.
+- Đọc lịch sử về Google, bàn thật, tỉ giá và hero. Cảnh báo nhật ký sao lưu SSD còn tồn tại.
 
 ## Quyết định còn hiệu lực
 
@@ -21,6 +21,19 @@
 - 21/12 (Sếp): Trần thu nhập offline tạm trên máy chủ `VAULT` là **100M chip / ngày** và **1.000 vàng / ngày**.
 
 <!-- LICH-SU -->
+
+### Trước đó (21/12/2026, Codex)
+
+- Mục tiêu trên master là Reef có cá bơi, cho ăn kéo thả và mua đồ trang trí tương tác.
+- Đã thêm fish/core/shoal.js, fish/game/scene.js, img/reef-garden.webp, fish/decor/ và cập nhật giao diện, lõi, cache lpz-v23. Mỗi lần thả một phần đúng loại, chỉ trừ khi cá ăn. Chạm nước trống không có hiệu ứng.
+- Cửa hàng → Trang trí có 6 món 2–9 Vàng (giá tạm), mua một lần dùng ở mọi bể, mỗi bể một bản mỗi món. Kéo, đổi cỡ, lật, trước/sau, cất. Lưu cục bộ lpFishState. Bán cá ở danh sách.
+- gon.py -- npm.cmd test đạt mã 0, Plaza 8/8, Reef 11/11, Poker 151/151, server đạt. Trình duyệt 320×640 và 390×844 đã thử mua và kéo trai ngọc, cất đặt lại, lưu vị trí/lớp sau reload, ngắm toàn bể, hai cá ăn 10→9→8, thả ngoài không trừ.
+- Chưa thử cảm ứng trên máy thật hoặc từng hiệu ứng của cả 6 món. Chưa push, deploy hoặc commit mã và ảnh. Chờ Sếp duyệt phát hành.
+- Xem [bể thử hai cá](http://localhost:18743/fish/) khác ví [bản Sếp](http://127.0.0.1:18743/fish/). Nếu tắt thì python -m http.server 18743 --bind 127.0.0.1. Python ở C:\LUMALab\AI\ComfyUI_windows_portable\python_embeded\python.exe.
+- Tiếp theo khi Sếp cho phép thì phát hành đồng bộ web và Worker, kiểm cache, ví và Reef. Nhớ đưa cả ảnh và JS chưa theo dõi vào commit mã.
+- Đọc lịch sử gần nhất về Google đã đăng nhập, bàn online 2/2, tỉ giá và hero. Đầu phiên còn báo thiếu nhật ký sao lưu SSD.
+
+
 
 ### Trước đó (21/12/2026, Codex)
 
