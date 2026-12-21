@@ -1014,7 +1014,7 @@
     toast('Đã lưu hồ sơ chung cho toàn LUMA Plaza.');
     frPoll(false);
   };
-  $('pfOpenAcct').onclick = () => openOvl('settingsOvl', 'settings');
+  if ($('pfOpenAcct')) $('pfOpenAcct').onclick = () => openOvl('settingsOvl', 'settings');
   if ($('evEvent')) $('evEvent').onclick = openEvents;
   $('acctSync').onclick = () => syncWallet(true);
   $('acctLogout').onclick = () => {
