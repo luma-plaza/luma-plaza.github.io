@@ -354,7 +354,6 @@
       <div class="phTitle">LUMA CARD<small>GAME BÀI VIP · POKER, SIT &amp; GO</small></div>
       <p class="phSub">Trung tâm game bài VIP — Poker, Sit &amp; Go và nhiều chế độ đánh bài mới.</p>
       <div class="phFoot">
-        <span class="phChip"><i class="chipI"></i>${C.fmt(st.chips)} chip</span>
         <button class="go phGo" id="btnPlayPoker">VÀO CHƠI</button>
       </div>
     </div>
@@ -365,7 +364,6 @@
       <div class="phTitle">LUMA REEF<small>HỒ CÁ VIP · SĂN BIẾN DỊ</small></div>
       <p class="phSub">Nuôi 8 loài cá trong 3 bể, giao đơn và sưu tầm 24 biến thể.</p>
       <div class="phFoot">
-        <span class="phChip"><i class="goldI"></i>${C.fmt(st.gold)} vàng</span>
         <button class="go phGo" id="btnPlayReef">VÀO CHƠI</button>
       </div>
     </div>
@@ -376,7 +374,6 @@
       <div class="phTitle">LUMA BLOCKS<small>XẾP HÌNH · SĂN MỐC ĐIỂM</small></div>
       <p class="phSub">Xếp khối ăn hàng, tích combo nhận tới 100 Vàng mỗi ngày.</p>
       <div class="phFoot">
-        <span class="phChip"><i class="goldI"></i>${C.fmt(st.gold)} vàng</span>
         <button class="go phGo" id="btnPlayBlocks">VÀO CHƠI</button>
       </div>
     </div>
@@ -387,7 +384,6 @@
       <div class="phTitle">LUMA SWIM<small>BƠI VÔ TẬN · NÉ LƯỚI</small></div>
       <p class="phSub">Lướt dưới đáy biển né lưới đánh cá, nhặt sao kiếm 100 Vàng/ngày.</p>
       <div class="phFoot">
-        <span class="phChip"><i class="goldI"></i>${C.fmt(st.gold)} vàng</span>
         <button class="go phGo" id="btnPlaySwim">VÀO CHƠI</button>
       </div>
     </div>`;

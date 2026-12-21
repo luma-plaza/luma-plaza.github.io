@@ -4,19 +4,16 @@
 
 ## Hiện tại (cập nhật 21/12/2026, bởi Antigravity)
 
-- Mục tiêu đang theo: nâng cấp đồ họa bảng Điểm danh tháng chuẩn VIP Sapphire–Vàng và đổi mục Poker ở sảnh thành **LUMA CARD** (trung tâm nhiều game đánh bài).
-- Vừa xong trong phiên này (tiếp nối `23dae62`):
-  - **Nâng cấp UI/đồ họa Điểm danh tháng (`plaza/plaza.css`)**: khung modal `.calBox` tỏa sáng vàng–sapphire, tiêu đề vàng gradient `Baloo 2`; 4 thẻ mốc thưởng sơn mài viền vàng nổi bật; thanh tiến độ `9px` phát sáng vàng champagne; các ô ngày tương lai dạng kính sapphire (`border-radius: 12px`) có chiều sâu, ô ngày lỡ (`BÙ`) dạng hổ phách viền liền gọn sạch (bỏ nét đứt thô), ô đã nhận ngọc lục bảo bóng, nút khóa đồng bộ sơn mài sapphire.
-  - **Đổi Poker → `LUMA CARD` (`plaza/plaza.js`, `sanh3d/sanh3d.js`)**:
-    - Sảnh 2D: thẻ hero `#pokerCard` đổi thành **`LUMA CARD`** (`GAME BÀI VIP · POKER, SIT & GO` — *"Trung tâm game bài VIP — Poker, Sit & Go và nhiều chế độ đánh bài mới."*).
-    - Sảnh 3D: đổi tên khu thành **`LUMA CARD`**, nhãn nổi **`CARD`** (vẫn giữ `id: 'poker'` và `url: '../poker/index.html'` để tương thích toàn bộ test & chuyển cảnh).
-  - **Cache**: gắn `?v=79` cho `plaza.css`/`plaza.js` trong `index.html`, tăng `BAN` trong `sw.js` lên `lpz-v79`.
+- Mục tiêu đang theo: làm gọn thẻ hero Sảnh 2D, đồng bộ toàn bộ LUMA Plaza (Sảnh 3D mặc định, Sảnh 2D, Swim, Blocks, Reef).
+- Vừa xong trong phiên này (tiếp nối `ad5b939`):
+  - **Bỏ số Chip/Vàng trên 4 thẻ hero Sảnh 2D (`plaza/plaza.js`, `plaza/plaza.css`)**: gỡ `.phChip` khỏi `LUMA CARD`, `LUMA REEF`, `LUMA BLOCKS`, `LUMA SWIM` (đã có trên thanh ví `.ltop`), căn phải nút `VÀO CHƠI`.
+  - **Cache**: gắn `?v=80` cho `plaza.css`/`plaza.js` trong `index.html`, tăng `BAN` trong `sw.js` lên `lpz-v80`.
 - Kiểm tra đã chạy:
-  - `node --check plaza/plaza.js` & `node --check sanh3d/sanh3d.js`: đạt.
+  - `node --check plaza/plaza.js`: đạt.
   - `npm test` (qua `gon.py`): ĐẠT 100% — Plaza 8, Reef 14, Blocks 16, Swim 20, Poker 151, server 55+32+32, 0 lỗi.
-  - Trình duyệt `390×844`: thẻ hero `LUMA CARD` hiển thị đúng, bảng Điểm danh tháng mới sắc nét gọn đẹp, nhãn nổi Sảnh 3D đổi thành `CARD`, 0 lỗi console, 0 lỗi 404.
 - Chưa làm / Chờ Sếp:
-  - Thử trên máy thật; duyệt push/deploy (`master` ahead 55 commit, chưa push).
+  - Chưa chụp lại ảnh Sảnh 2D sau khi gỡ `.phChip` (thay đổi CSS/HTML nhỏ).
+  - Thử trên máy thật; duyệt push/deploy (`master` ahead 56 commit, chưa push).
 - Đừng vấp: điện thoại dọc là chính; không push/deploy khi chưa hỏi Sếp; không sửa `poker/game/skin.js`; ví chung `lpSharedWallet`.
 
 ## Quyết định còn hiệu lực
@@ -25,6 +22,10 @@
 - 21/12: Sảnh 3D là mặc định; mục Poker đổi thành **LUMA CARD** (hub nhiều game bài).
 
 <!-- LICH-SU -->
+
+### Trước đó (21/12/2026, Antigravity — `ad5b939`)
+
+- Nâng cấp đồ họa bảng Điểm danh tháng chuẩn VIP Sapphire–Vàng; đổi Poker → `LUMA CARD` trên Sảnh 2D & Sảnh 3D; `lpz-v79`.
 
 ### Trước đó (21/12/2026, Antigravity — `23dae62`)
 

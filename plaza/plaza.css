@@ -168,7 +168,7 @@ svg.li{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;str
   background:var(--lux-bg) padding-box,var(--lux-rim) border-box;box-shadow:inset 0 1px 0 rgba(255,248,224,.28),0 2px 8px rgba(0,0,0,.55);font:800 10px/1 var(--font);letter-spacing:.04em;color:var(--gold-0)}
 .pHero .phGold .goldI{width:14px;height:14px}
 .pHero .phSub{position:absolute;left:14px;top:92px;right:180px;margin:0;font:700 11.5px/1.35 var(--font);color:var(--gray-0);text-shadow:0 1px 4px #000}
-.pHero .phFoot{position:absolute;left:14px;right:14px;bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pHero .phFoot{position:absolute;left:14px;right:14px;bottom:12px;display:flex;align-items:center;justify-content:flex-end;gap:10px}
 .pHero .phChip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border-radius:9px;border:1px solid transparent;
   background:var(--lux-bg) padding-box,var(--lux-rim) border-box;box-shadow:var(--lux-sh);font:800 13px/1 var(--display);color:var(--gold-0)}
 .pHero .phChip .chipI{width:19px;height:19px}
