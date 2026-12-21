@@ -4,28 +4,27 @@
 
 ## Hiện tại (cập nhật 21/12/2026, bởi Antigravity)
 
-- **Mục tiêu**: **1 repo duy nhất** cho toàn bộ siêu game **LUMA Plaza** (`games\LUMA-PLAZA`) gồm sảnh Plaza (`/`), game con **LUMA POKER** (`poker/`), các game con sắp mở (Nông trại, Đấu trường, Phiêu lưu) và **1 máy chủ Cloudflare Worker** (`server/`).
+- **Mục tiêu**: **1 repo duy nhất** cho toàn bộ siêu game **LUMA Plaza** (`games\LUMA-PLAZA`) gồm sảnh Plaza (`/`), game con **LUMA POKER** (`poker/`), game con sắp mở **LUMA Hồ Cá** (`docs/THIET-KE-HO-CA.md`) và **1 máy chủ Cloudflare Worker** (`server/`).
 - **Vừa xong, đã commit**:
-  - `ebbcb96`: **Điểm danh theo lịch tháng & Điểm danh bù** (`core/plaza.js`, `index.html`, `plaza/plaza.css`, `plaza/plaza.js`, `selftest.js`, `sw.js` `lpz-v14`): bảng lịch 7 cột (`T2..CN`) theo tháng thực, quà ngày thường `+5`, ngày bội số 7 `+12`, cuối tháng `+20` vàng; 4 mốc tích lũy tháng (`7/14/21/đủ tháng` → `+15/+30/+50/+100` vàng); chạm trực tiếp ô `BÙ` để điểm danh bù (miễn phí 3 lượt/tháng, chơi mỗi 5 ván Poker +1 lượt, tối đa 8 lượt/tháng).
-  - `e5e35ba`: Gộp thành **1 repo duy nhất** (`LUMA-PLAZA` gồm sảnh Plaza `/`, `poker/`, `server/`, `privacy.html`, `package.json`). Thư mục cũ `games\LUMA-POKER` giữ nguyên làm bản sao dự phòng.
-  - `95ae863`, `810ac39`: Bỏ nút Bạn bè trùng ở góc trên phải Plaza; đồng bộ ví Chip & Vàng 2 chiều qua khóa chung `lpSharedWallet`.
-  - Trước đó: nút **Luật chơi Poker** (`#evRules`, 3 thẻ + 10 thứ hạng bài), bỏ hẳn **Chơi nhanh 2X**, hệ nút sơn mài viền vàng dát 16+, tách nền Sapphire Plaza / đại lộ casino Poker, 1 Hồ sơ chung (`lpName`/`lpAvatar`), deploy máy chủ `VAULT` (`https://luma-poker.haiduy2405.workers.dev`).
+  - `1a88159`: **Rà soát & dọn dẹp toàn dự án**: xóa 34 tệp ảnh/âm thanh thừa, thêm `server/src/cors.js` (nhận origin `https://haiduy2405.github.io`), tối ưu mã Plaza/Poker/Server, thêm bản thiết kế `docs/THIET-KE-HO-CA.md`.
+  - GitHub & Web online: đã nối remote `https://github.com/haiduy2405/luma-plaza.git`, bật GitHub Pages (`https://haiduy2405.github.io/luma-plaza/`), deploy lại máy chủ Worker nhận trang online.
+  - Trước đó: lịch điểm danh tháng & điểm danh bù (`ebbcb96`), gộp 1 repo duy nhất (`e5e35ba`), đồng bộ ví 2 chiều `lpSharedWallet` (`810ac39`).
 - **Đã kiểm thật**:
   - `npm test` (tại gốc `LUMA-PLAZA`): Plaza **7/7**, Poker `--nhanh` **151/151**, Server `test-vault` + `test-feedback` + `test-room` (**55/55**) + `test-friends` (**32/32**) — **0 lỗi**.
-  - Trình duyệt 450×900 (`http://localhost:8749/LUMA-PLAZA/index.html?v=17` ↔ `poker/index.html`): lịch tháng 12/2026 hiển thị đủ 31 ô gọn đẹp, bấm bù ngày 14 cộng ngay `+12` vàng & giảm lượt bù `3/3 → 2/3`; chuyển Plaza ↔ `poker/` khớp ví 2 chiều, **0 lỗi JS / 0 lỗi 404**.
+  - Trình duyệt dọc 450×900 (`http://127.0.0.1:8750/index.html` ↔ `poker/index.html`): Plaza, bảng Điểm danh tháng 12/2026 và Poker hiển thị đầy đủ ảnh/UI, **0 lỗi JS / 0 lỗi 404** sau khi xóa 34 tệp thừa.
 - **Chưa làm / chưa kiểm**:
-  - Chưa nối remote GitHub (Sếp chưa tạo repo online).
-  - Chưa thử đăng nhập Google thật (VAULT) trên origin `localhost:8741`, chưa thử bàn online trên máy chủ live và chưa thử điện thoại thật.
-  - Chưa chạy `npm install` trong `LUMA-PLAZA/server/` (khi cần `npx wrangler deploy` từ repo mới thì chạy `cd server; npm install`; bản bí mật cục bộ đang ở `games\LUMA-POKER\server\BI-MAT.local.txt`).
+  - Chưa `git push` commit dọn dẹp `1a88159` lên GitHub (chờ Sếp xác nhận).
+  - Chưa thử đăng nhập Google thật (VAULT) trên trang online (cần Sếp thêm `https://haiduy2405.github.io` vào *Authorized JavaScript origins* trên Google Cloud Console) và chưa thử bàn online / điện thoại thật.
 - **Chờ Sếp**:
-  - Tạo repo GitHub online khi muốn đẩy lên mạng; chọn game con tiếp theo (**Nông trại** / **Đấu trường** / **Phiêu lưu**); quyết định khi nào dọn thư mục dự phòng `games\LUMA-POKER`.
+  - Xác nhận đẩy (`git push`) bản dọn dẹp `1a88159` lên GitHub Pages.
+  - Thêm `https://haiduy2405.github.io` vào Google Cloud Console (OAuth Client) để đăng nhập Google chạy trên web online.
+  - Chốt bản thiết kế `docs/THIET-KE-HO-CA.md`: tên **LUMA Hồ Cá**, 8 loài cá, bể 4 lên 10 ô, cá đói không chết, người chơi chăm kiếm ~150–300 Vàng/ngày.
 - **Việc tiếp theo**:
-  1. Nối 1 repo GitHub + bật web online (GitHub Pages / Cloudflare Pages) để có trang chủ & quyền riêng tư cho Google OAuth.
-  2. Thử thật đăng nhập Google chung Plaza ↔ Poker + bàn online.
-  3. Dựng game con tiếp theo trong `games\LUMA-PLAZA`.
+  1. Push bản dọn dẹp lên GitHub Pages & kiểm thử đăng nhập Google thật trên trang online.
+  2. Bắt tay dựng game con **LUMA Hồ Cá** sau khi Sếp chốt thiết kế.
 - **Lệnh & Đừng vấp**:
-  - Kiểm toàn bộ: `npm test`. Xem trên trình duyệt: `python -m http.server 8741 --bind 127.0.0.1` trong `D:\DUY.LUMA\LUMALab\games\LUMA-PLAZA`. Deploy máy chủ: `cd server; npx wrangler deploy`.
-  - Nhớ tăng `BAN` trong `sw.js` (`lpz-v14`) / `poker/sw.js` (`lp-v52`) khi sửa mã; không sửa đè `poker/game/skin.js`; ảnh trong `plaza/plaza.css` dùng đường dẫn `../img/...`; cấm đổi Chip ngược về Vàng.
+  - Kiểm toàn bộ: `npm test`. Xem trên trình duyệt: `python -m http.server 8750 --bind 127.0.0.1` trong `D:\DUY.LUMA\LUMALab\games\LUMA-PLAZA`. Deploy máy chủ: `cd server; npx wrangler deploy`.
+  - Nhớ tăng `BAN` trong `sw.js` / `poker/sw.js` khi sửa mã; không sửa đè `poker/game/skin.js`; ảnh trong `plaza/plaza.css` dùng đường dẫn `../img/...`; cấm đổi Chip ngược về Vàng.
 
 ## Quyết định còn hiệu lực
 
