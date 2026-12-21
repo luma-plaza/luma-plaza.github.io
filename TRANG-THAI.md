@@ -4,27 +4,27 @@
 
 ## Hiện tại (cập nhật 21/12/2026, bởi Antigravity)
 
-- Mục tiêu đang theo: đồng bộ 100% kiểu nút, icon, phông chữ và phong cách VIP Sapphire–Vàng (`kit/kit.css`) giữa toàn bộ LUMA Plaza, Sảnh 3D, LUMA SWIM, LUMA BLOCKS và LUMA REEF.
-- Vừa xong trong phiên này (tiếp nối `0654e06`):
-  - **Đưa hệ design token VIP chung vào `kit/kit.css`**: thêm phông `Baloo 2` (`--display`) và các biến `--lux-bg`, `--lux-rim`, `--lux-sh`, `--dlgBg` dùng chung cho toàn bộ các game con.
-  - **LUMA SWIM (`swim/game/swim.css`, `swim/index.html`)**: đưa thanh trên `.rnTop` (`‹ Plaza`, `LUMA SWIM`, Vàng, bánh răng 3D `i6-gear.webp`) nổi lên trên `#overlay` (`z-index: 10`) để luôn bấm được nút về Plaza ngay cả ở menu đầu/cửa hàng/tạm dừng; đồng bộ toàn bộ nút/HUD về chuẩn sơn mài viền vàng `14px` + nút vàng 3D `.btnGold` có vệt sáng `kitSheen`.
-  - **LUMA BLOCKS (`blocks/index.html`, `blocks/game/blocks.css`)**: thay icon bánh răng SVG phẳng bằng `img/i6-gear.webp`, đồng bộ `.bxBack`, `.bxGold`, `.bxGear`, `.btnGold`, `.btnGhost` về chuẩn sơn mài viền vàng `14px`.
-  - **LUMA REEF (`fish/game/fish.css`)**: đồng bộ `.rBack` và `.rGold` về chuẩn sơn mài viền vàng `14px`.
-  - **Sảnh 3D (`sanh3d/index.html`)**: đồng bộ nút `Sảnh 2D` (`.pill`) về chuẩn sơn mài viền vàng `14px`.
-  - **Cache**: gắn `?v=76` cho `kit.css`/`blocks.css`/`fish.css`, `?v=75` cho `swim.css`, tăng `BAN` trong `sw.js` lên `lpz-v76`.
+- Mục tiêu đang theo: hoàn thiện đồng bộ Sảnh 3D (mặc định), Sảnh 2D và toàn bộ game con (Swim, Blocks, Reef) theo chuẩn VIP Sapphire–Vàng (`kit/kit.css`).
+- Vừa xong trong phiên này (tiếp nối `d7c8052`):
+  - **Thanh web máy tính `#webBar` trên Sảnh 3D (`sanh3d/index.html`)**: thêm `<header id="webBar">` (`logo-plaza.webp`, `⤓ Cài vào máy`, `Google Play`, `App Store`, `★ Lưu trang`), CSS Sapphire–Vàng đồng bộ, `body.hasBar #wrap` đẩy xuống `58px`, `#toast.on`, nạp `../plaza/webbar.js`. Điện thoại / app đã cài tự ẩn.
+  - **Cache**: tăng `BAN` trong `sw.js` lên `lpz-v77`.
 - Kiểm tra đã chạy:
-  - `npm test` (qua `gon.py`): ĐẠT 100% ở lần chạy lại (lần 1 vướng 1 test ngẫu nhiên `blind tăng theo phút` bên server Poker, chạy lại ĐẠT 55/55 + 32/32; Plaza 8, Reef 14, Blocks 16, Swim 20, Poker 151).
-  - Trình duyệt `390×844` (và `360×640` cho Swim): đã chụp và kiểm trực tiếp cả 3 game **Swim**, **Blocks**, **Reef** — nút `‹ Plaza`, Vàng, bánh răng 3D và nút chính/phụ `14px` đồng bộ sắc nét, Swim bấm `‹ Plaza` về đúng Sảnh 3D, không đè nhau ở `360×640`, 0 lỗi console, 0 lỗi 404.
+  - `npm test` (qua `gon.py`): ĐẠT 100% — Plaza 8, Reef 14, Blocks 16, Swim 20, Poker 151, server 55+32+32, 0 lỗi.
+  - Trình duyệt: máy tính **`1280×800`** `#webBar` hiện rõ trên cùng, cột Sảnh 3D nằm gọn ngay dưới (`y: 58px`), bấm `★ Lưu trang` hiện toast `Ctrl + D để lưu trang này`; điện thoại **`390×844`** tự ẩn sạch `#webBar`; 0 lỗi console, 0 lỗi 404.
 - Chưa làm / Chờ Sếp:
-  - Thử trên máy thật; duyệt push/deploy (`master` ahead 52 commit, chưa push).
+  - Thử trên máy thật; duyệt push/deploy (`master` ahead 53 commit, chưa push).
 - Đừng vấp: điện thoại dọc là chính; không push/deploy khi chưa hỏi Sếp; không sửa `poker/game/skin.js`; ví chung `lpSharedWallet`.
 
 ## Quyết định còn hiệu lực
 
 - 21/12: điện thoại dọc là nền tảng chính; Vàng Blocks/Swim trần 100/ngày; 1 Vàng = 5000 chip một chiều; Swim thay ô Đấu trường.
-- 21/12: Sảnh 3D là mặc định, có nút chuyển 2D↔3D hai chiều; Sếp yêu cầu nút/icon/đồ họa đồng nhất giữa tất cả game trong Plaza.
+- 21/12: Sảnh 3D là mặc định, có nút chuyển 2D↔3D hai chiều; nút/icon/đồ họa đồng nhất toàn Plaza & các game con.
 
 <!-- LICH-SU -->
+
+### Trước đó (21/12/2026, Antigravity — `d7c8052`)
+
+- Đồng bộ nút sơn mài viền vàng `14px`, phông `Baloo 2`, bánh răng 3D `i6-gear.webp` trên Plaza, Sảnh 3D, Swim, Blocks, Reef qua `kit/kit.css`; luôn hiện `‹ Plaza` trên menu Swim; `lpz-v76`.
 
 ### Trước đó (21/12/2026, Antigravity — `0654e06`)
 
