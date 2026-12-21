@@ -326,9 +326,10 @@
   }
   function showReady() {
     mode = 'ready'; setMusic('menu');
-    overlay('<h2>LUMA BLOCKS</h2><p>Xếp khối, xóa dòng, ăn điểm đổi Vàng.</p><div class="tiers">' +
-      B.REWARD_TIERS.map(t => '<div><span>Đạt ' + fmt(t.score) + ' điểm</span><b>' + t.gold + ' Vàng</b></div>').join('') +
-      '<div><span>Tối đa mỗi ngày</span><b>' + B.DAILY_GOLD_CAP + ' Vàng</b></div></div>' +
+    overlay('<div class="bxHero"><img class="bxHeroBg" src="img/menu-hero.webp?v=93" alt=""><img class="bxHeroLogo" src="img/logo.webp" alt="LUMA BLOCKS"></div>' +
+      '<p>Xếp khối, xóa dòng, ăn điểm đổi Vàng.</p><div class="tiers">' +
+      B.REWARD_TIERS.map(t => '<div><span>Đạt ' + fmt(t.score) + ' điểm</span><b><i class="gCoin"></i>' + t.gold + ' Vàng</b></div>').join('') +
+      '<div><span>Tối đa mỗi ngày</span><b><i class="gCoin"></i>' + B.DAILY_GOLD_CAP + ' Vàng</b></div></div>' +
       '<button class="btnGold" id="goBtn">BẮT ĐẦU</button><button class="btnGhost" id="decoBtn">Trang trí bàn</button>' +
       '<p class="hint"><span class="onTouch">Chạm bàn để xoay · kéo ngang để dời · vuốt nhanh xuống để thả</span><span class="onKeys">←→ dời · ↑/X xoay · Z xoay ngược · ↓ nhanh · Space thả · C giữ · P dừng</span></p>');
     $('goBtn').onclick = start;

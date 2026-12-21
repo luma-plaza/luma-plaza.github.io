@@ -4,18 +4,21 @@
 
 ## Hiện tại (cập nhật 21/12/2026, bởi Antigravity)
 
-- Mục tiêu đang theo: đổi thứ tự thanh điều hướng đáy và chuyển cuộn danh sách **LUMA Reef** sang kiểu bấm giữ kéo (chuẩn điện thoại).
-- Vừa xong trong phiên này (tiếp nối `0ebb135`):
-  - **Đổi thứ tự thanh đáy (`fish/index.html`)**: `Đơn hàng` · `Cửa hàng` · **`Bể cá`** (giữa, mặc định `.on`) · `Sách cá` · `Cài đặt`.
-  - **Ẩn thanh cuộn kiểu máy tính (`fish/game/fish.css`)**: ẩn toàn bộ scrollbar trong `#stage`; bỏ thanh cuộn mảnh trên `.rPanel`, thêm `touch-action:pan-y`, `user-select:none`, con trỏ `grab` / `grabbing`.
-  - **Cuộn bấm giữ kéo (`fish/game/fish.js`)**: thêm `dragScroll($('panelBody'), 'y')` (ngưỡng kéo `6px`, tự chặn `click` nhầm sau khi kéo).
-  - **Cache**: gắn `?v=92` cho `fish.css` & `fish.js`; nâng `BAN` trong `sw.js` lên `lpz-v92`.
+- Mục tiêu đang theo: nâng cấp giao diện menu đầu và độ dễ đọc HUD của **LUMA BLOCKS** đồng bộ chuẩn VIP Sapphire–Vàng như **LUMA SWIM**.
+- Vừa xong trong phiên này (tiếp nối `492bbb4`):
+  - **Banner VIP menu đầu**: tạo ảnh `blocks/img/menu-hero.webp` (`720×260` WebP) vẽ khối ngọc tetromino phát sáng trong sảnh Art-Deco xanh–vàng.
+  - **Menu đầu (`blocks/game/blocks.js`, `blocks/game/blocks.css`)**:
+    - Thay chữ thô `<h2>LUMA BLOCKS</h2>` bằng khung `.bxHero` (banner + `img/logo.webp` nổi).
+    - Thêm icon đồng vàng (`img/gold.webp`) trước mỗi mốc thưởng Vàng trong `.tiers`.
+    - Thẻ `#overlay` chuyển sang Sapphire–Vàng viền vàng, hộp mốc điểm lồng nền tối.
+  - **Dễ đọc HUD**: khôi phục nền kính mờ Sapphire viền vàng mảnh cho `.bxStats` (`ĐIỂM/DÒNG/KỶ LỤC`) và `.bxBox` (`GIỮ/CẤP/VÀNG NGÀY/TIẾP`) để không bị chìm trên nền cột Art-Deco.
+  - **Cache**: gắn `?v=93` cho `blocks.css`, `blocks.js`, `menu-hero.webp`; thêm `blocks/img/menu-hero.webp` vào `sw.js` và nâng `BAN` lên `lpz-v93`.
 - Kiểm tra đã chạy:
-  - `node --check fish/game/fish.js`: đạt.
-  - `npm test` (qua `gon.py`): ĐẠT 100% — Plaza 8, Reef 14, Blocks 16, Swim 20, Poker 151, server 55+32+32, 0 lỗi.
+  - `node --check blocks/game/blocks.js`: đạt.
+  - `npm test` (qua `gon.py`): ĐẠT 100% — Plaza 8, Reef 14, Blocks 16, Swim 20, Poker 151, server 55+32+32, 0 lỗi (gồm kiểm tra tệp `sw.js`).
 - Chưa làm / Chờ Sếp:
-  - Chưa mở lại trình duyệt kiểm tra trực quan sau khi sửa (`http://localhost:18743/fish/index.html`).
-  - Chờ Sếp test tay kéo trên Reef & tốc độ mới của Swim, rồi duyệt push/deploy (chưa push).
+  - Chưa mở lại trình duyệt kiểm tra trực quan (`http://localhost:18743/blocks/index.html`).
+  - Chờ Sếp duyệt hình ảnh Blocks mới, tay kéo Reef & tốc độ mới Swim; chưa push/deploy.
 - Đừng vấp: điện thoại dọc là chính; không push/deploy khi chưa hỏi Sếp; không sửa `poker/game/skin.js`; ví chung `lpSharedWallet`.
 
 ## Quyết định còn hiệu lực
@@ -24,6 +27,10 @@
 - 21/12: Sảnh 3D là mặc định, chốt phòng `7.8m`, bỏ `#dock`, đủ 9 khu tương tác trực tiếp; mục Poker đổi thành **LUMA CARD**.
 
 <!-- LICH-SU -->
+
+### Trước đó (21/12/2026, Antigravity — `492bbb4`)
+
+- LUMA Reef: đổi thứ tự thanh đáy (`Đơn hàng · Cửa hàng · Bể cá · Sách cá · Cài đặt`), ẩn scrollbar máy tính, thêm `dragScroll` bấm giữ kéo cho `#panelBody`, `lpz-v92`.
 
 ### Trước đó (21/12/2026, Antigravity — `0ebb135`)
 

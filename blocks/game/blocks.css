@@ -241,3 +241,27 @@ button{transition:transform .12s,background .15s,filter .15s}
   background:linear-gradient(180deg,var(--gold-0) 0%,var(--gold-2) 45%,var(--gold-4) 72%,var(--gold-2) 100%)!important;
   box-shadow:inset 0 2px 0 var(--gray-0),inset 0 -2px 0 rgba(var(--orange-7-rgb),.3),0 4px 0 var(--orange-6),0 6px 14px rgba(0,0,0,.48)!important}
 .bxPad .bxDrop span{color:var(--gold-9)!important}
+
+/* === Nâng cấp VIP Sapphire–Gold cho menu đầu & nền mờ HUD dễ đọc === */
+.bxStats div,.bxBox{background:linear-gradient(180deg,rgba(8,19,42,.82),rgba(5,12,28,.90))!important;
+  border:1px solid rgba(242,187,72,.26)!important;border-radius:14px!important;padding:6px 5px!important;
+  backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,233,163,.12)!important}
+.bxStats{gap:6px!important}
+.bxStats div+div::before{content:none!important}
+.bxGoldBox{border-color:rgba(242,187,72,.45)!important}
+#overlay{background:linear-gradient(180deg,rgba(8,19,42,.96),rgba(5,12,28,.98))!important;
+  border:1.5px solid rgba(242,187,72,.45)!important;border-radius:16px!important;
+  padding:0 12px 14px!important;overflow-x:hidden;overflow-y:auto;align-content:start!important;
+  box-shadow:0 12px 32px #000c,inset 0 1px 0 rgba(255,233,163,.2)!important}
+.bxHero{margin:0 -12px 8px;position:relative;height:112px;overflow:hidden;border-bottom:1px solid rgba(242,187,72,.35)}
+.bxHeroBg{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(.92)}
+.bxHero::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(5,12,28,0) 35%,rgba(8,19,42,.94) 100%)}
+.bxHeroLogo{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);height:44px;width:auto;z-index:1;
+  filter:drop-shadow(0 3px 8px #000d)}
+.tiers{background:rgba(4,11,26,.65)!important;border:1px solid rgba(242,187,72,.22)!important;
+  border-radius:12px!important;margin:8px 0 10px!important}
+.tiers div{border-bottom:1px solid rgba(255,255,255,.08)!important}
+.tiers div:last-child{border-bottom:0!important}
+.tiers b{display:inline-flex;align-items:center;gap:4px;color:var(--gold-0)!important}
+.gCoin{display:inline-block;width:15px;height:15px;background:url(../../img/gold.webp) center/contain no-repeat;flex:none}
