@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#06304d">
   <title>LUMA SWIM — Bơi Dưới Nước</title>
   <link rel="stylesheet" href="../kit/kit.css?v=76">
-  <link rel="stylesheet" href="game/swim.css?v=98">
-  <link rel="stylesheet" href="../kit/aaa.css?v=127">
+  <link rel="stylesheet" href="game/swim.css?v=102">
+  <link rel="stylesheet" href="../kit/aaa.css?v=132">
   <script src="../kit/fullscreen.js?v=1"></script>
 <script src="../kit/quests.js?v=2"></script>
 <script src="../kit/dragscroll.js?v=1"></script>
@@ -18,32 +18,43 @@
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
-      <symbol id="i-gear" viewBox="0 0 24 24"><g fill="currentColor"><rect x="10.6" y="1.8" width="2.8" height="4.2" rx="1.2"/><rect x="10.6" y="1.8" width="2.8" height="4.2" rx="1.2" transform="rotate(45 12 12)"/><rect x="10.6" y="1.8" width="2.8" height="4.2" rx="1.2" transform="rotate(90 12 12)"/><rect x="10.6" y="1.8" width="2.8" height="4.2" rx="1.2" transform="rotate(135 12 12)"/><rect x="10.6" y="1.8" width="2.8" height="4.2" rx="1.2" transform="rotate(180 12 12)"/><rect x="10.6" y="1.8" width="2.8" height="4.2" rx="1.2" transform="rotate(225 12 12)"/><rect x="10.6" y="1.8" width="2.8" height="4.2" rx="1.2" transform="rotate(270 12 12)"/><rect x="10.6" y="1.8" width="2.8" height="4.2" rx="1.2" transform="rotate(315 12 12)"/><circle cx="12" cy="12" r="6.4"/></g><circle cx="12" cy="12" r="2.6" fill="#0a2a40"/></symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24">
+        <defs>
+          <linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf4"/><stop offset=".48" stop-color="#ffe094"/><stop offset="1" stop-color="#c98924"/></linearGradient>
+          <linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff7dc"/><stop offset="1" stop-color="#8c5812"/></linearGradient>
+        </defs>
+        <g fill="url(#gg)" stroke="#523108" stroke-width=".6" stroke-linejoin="round">
+          <path d="M10.4 1.6h3.2l.55 2.55a7.8 7.8 0 0 1 1.75.73l2.2-1.42 2.26 2.26-1.42 2.2c.32.54.56 1.13.73 1.75l2.55.55v3.2l-2.55.55a7.8 7.8 0 0 1-.73 1.75l1.42 2.2-2.26 2.26-2.2-1.42a7.8 7.8 0 0 1-1.75.73l-.55 2.55h-3.2l-.55-2.55a7.8 7.8 0 0 1-1.75-.73l-2.2 1.42-2.26-2.26 1.42-2.2a7.8 7.8 0 0 1-.73-1.75l-2.55-.55v-3.2l2.55-.55c.17-.62.41-1.21.73-1.75l-1.42-2.2 2.26-2.26 2.2 1.42c.54-.32 1.13-.56 1.75-.73z"/>
+        </g>
+        <circle cx="12" cy="12" r="5.2" fill="#082238" stroke="url(#gd)" stroke-width="1"/>
+        <path d="M12 8.2l1.1 2.7 2.7 1.1-2.7 1.1-1.1 2.7-1.1-2.7-2.7-1.1 2.7-1.1z" fill="url(#gg)"/>
+        <circle cx="12" cy="12" r="1.2" fill="#fffdf4"/>
+      </symbol>
       <symbol id="i-heart" viewBox="0 0 24 24">
         <defs>
-          <linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9db0"/><stop offset=".45" stop-color="#ff3b5c"/><stop offset="1" stop-color="#b3102f"/></linearGradient>
-          <linearGradient id="hr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset="1" stop-color="#e0a22f"/></linearGradient>
+          <linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb3c4"/><stop offset=".35" stop-color="#ff3b61"/><stop offset=".78" stop-color="#b80f33"/><stop offset="1" stop-color="#6e061d"/></linearGradient>
+          <linearGradient id="hfacet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffdce6" stop-opacity=".65"/><stop offset=".5" stop-color="#ff5e7e" stop-opacity=".1"/><stop offset="1" stop-color="#4d0014" stop-opacity=".4"/></linearGradient>
+          <linearGradient id="hr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8d6"/><stop offset=".5" stop-color="#f5c35b"/><stop offset="1" stop-color="#a86a18"/></linearGradient>
         </defs>
-        <path d="M12 21.2s-8.4-5.4-8.4-11.4C3.6 6.4 6.1 4.2 8.9 4.2c1.5 0 2.6.7 3.1 1.8.5-1.1 1.6-1.8 3.1-1.8 2.8 0 5.3 2.2 5.3 5.6 0 6-8.4 11.4-8.4 11.4z" fill="url(#hg)" stroke="url(#hr)" stroke-width="1.2" stroke-linejoin="round"/>
-        <path d="M6.6 9.4c.2-1.6 1.4-2.8 3-2.9" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" opacity=".85"/>
-        <circle cx="16.6" cy="8.2" r=".9" fill="#fff" opacity=".6"/>
+        <path d="M12 21.4S3.4 15.8 3.4 9.5C3.4 6.2 5.9 3.9 8.8 3.9c1.6 0 2.7.8 3.2 1.9.5-1.1 1.6-1.9 3.2-1.9 2.9 0 5.4 2.3 5.4 5.6 0 6.3-8.6 11.9-8.6 11.9z" fill="url(#hg)" stroke="url(#hr)" stroke-width="1.35" stroke-linejoin="round"/>
+        <path d="M12 5.8c-.5-1.1-1.6-1.9-3.2-1.9-2.9 0-5.4 2.3-5.4 5.6 0 2.4 1.3 4.8 3.1 6.9L12 10.6z" fill="url(#hfacet)"/>
+        <path d="M12 20.1s-6.8-4.5-7.4-9.6c.4 4.1 5 7.4 7.4 8.7 2.4-1.3 7-4.6 7.4-8.7-.6 5.1-7.4 9.6-7.4 9.6z" fill="#fff0c8" opacity=".28"/>
+        <path d="M6.4 9.1c.2-1.8 1.5-3.1 3.1-3.2" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".9"/>
+        <path d="M16.8 6.4l.45 1.15 1.15.45-1.15.45-.45 1.15-.45-1.15-1.15-.45 1.15-.45z" fill="#fffdf0"/>
       </symbol>
       <symbol id="i-pearl" viewBox="0 0 24 24">
         <defs>
-          <radialGradient id="pg" cx="34%" cy="30%" r="72%"><stop offset="0" stop-color="#ffffff"/><stop offset=".4" stop-color="#f1ecff"/><stop offset=".75" stop-color="#bcd8f5"/><stop offset="1" stop-color="#7fa6d8"/></radialGradient>
-          <linearGradient id="pr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset="1" stop-color="#d6962a"/></linearGradient>
-          <linearGradient id="pi" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9fd6" stop-opacity=".55"/><stop offset=".5" stop-color="#9ffff0" stop-opacity=".35"/><stop offset="1" stop-color="#b9a6ff" stop-opacity=".5"/></linearGradient>
+          <radialGradient id="pg" cx="35%" cy="30%" r="72%"><stop offset="0" stop-color="#ffffff"/><stop offset=".32" stop-color="#f7f4ff"/><stop offset=".68" stop-color="#b8e0ff"/><stop offset="1" stop-color="#6c8fd0"/></radialGradient>
+          <linearGradient id="pr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff9db"/><stop offset=".45" stop-color="#f4c356"/><stop offset="1" stop-color="#9e6718"/></linearGradient>
+          <linearGradient id="pi" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff99d6" stop-opacity=".55"/><stop offset=".48" stop-color="#96fff0" stop-opacity=".35"/><stop offset="1" stop-color="#baa0ff" stop-opacity=".55"/></linearGradient>
         </defs>
-        <circle cx="12" cy="12" r="10.2" fill="none" stroke="url(#pr)" stroke-width="1.6"/>
-        <circle cx="12" cy="12" r="8" fill="url(#pg)"/>
-        <circle cx="12" cy="12" r="8" fill="url(#pi)"/>
-        <ellipse cx="9.2" cy="8.8" rx="2.6" ry="1.7" fill="#fff" opacity=".92" transform="rotate(-30 9.2 8.8)"/>
-        <path d="M19.2 3.2l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" fill="#fff6c8"/>
-      </symbol>
-    </defs>
-        <circle cx="12" cy="12" r="9.8" fill="none" stroke="#f2bb48" stroke-width="1.3" opacity=".85"/>
-        <circle cx="12" cy="12" r="7.8" fill="url(#pg)"/>
-        <circle cx="9.2" cy="9" r="2.1" fill="#fff" opacity=".9"/>
+        <path d="M4.3 15.8A9 9 0 0 0 18.8 6.2" fill="none" stroke="url(#pr)" stroke-width="1.35" stroke-linecap="round" opacity=".92"/>
+        <circle cx="12" cy="12" r="9.6" fill="none" stroke="url(#pr)" stroke-width=".75" opacity=".55"/>
+        <circle cx="12" cy="12" r="7.6" fill="url(#pg)"/>
+        <circle cx="12" cy="12" r="7.6" fill="url(#pi)"/>
+        <ellipse cx="9.3" cy="8.7" rx="2.5" ry="1.5" fill="#fff" opacity=".95" transform="rotate(-32 9.3 8.7)"/>
+        <circle cx="15.2" cy="15.4" r="1.1" fill="#e6f7ff" opacity=".55"/>
+        <path d="M18.9 2.4l.75 2.05 2.05.75-2.05.75-.75 2.05-.75-2.05-2.05-.75 2.05-.75z" fill="#fff8d6" stroke="#c88d24" stroke-width=".25"/>
       </symbol>
     </defs>
   </svg>
@@ -54,7 +65,7 @@
         <a class="rnBack" href="../index.html" aria-label="Về LUMA Plaza">‹ &nbsp;Plaza</a>
         <div class="rnLogo">LUMA SWIM</div>
         <div class="rnTopR"><div class="rnGold" title="Vàng chung toàn Plaza"><i class="goldDot"></i><span id="goldNum">0</span></div>
-          <button id="pauseBtn" class="rnGear" aria-label="Tạm dừng và cài đặt"><img src="../img/i6-gear.webp" alt=""></button></div>
+          <button id="pauseBtn" class="rnGear" aria-label="Tạm dừng và cài đặt"><svg aria-hidden="true"><use href="#i-gear"/></svg></button></div>
       </header>
       <section class="rnHud" aria-label="Thông số ván chơi">
         <div class="rnHearts" id="hearts" aria-label="Số tim"></div>
@@ -71,7 +82,7 @@
   <script src="../kit/phone.js"></script>
   <script src="../kit/confirm.js?v=1"></script>
   <script src="../plaza/webbar.js?v=78"></script>
-  <script src="core/swim.js?v=97"></script>
-  <script type="module" src="game/swim.js?v=111"></script>
+  <script src="core/swim.js?v=101"></script>
+  <script type="module" src="game/swim.js?v=117"></script>
 </body>
 </html>

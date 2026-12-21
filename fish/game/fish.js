@@ -309,7 +309,7 @@
           : info.hungry
             ? `Đói — cần 1 ${fd.name}`
             : `Còn ${fmtTime(info.remainSec)} · ăn ${fd.short} (${f.feedCount}/2)`;
-        return `<div class="card">
+        return `<div class="card" data-fish-id="${f.id}" style="cursor:pointer">
           <div class="cardMain">
             <b>${fishSprite(sp, f.variant)}${sp.name}${vName} ${badge}</b>
             <small>${status}</small>
@@ -624,9 +624,84 @@
   }
   dragScroll($('panelBody'), 'y');
 
+  function showFishDetail(fid) {
+    const f = st.fish.find(x => x.id === fid);
+    if (!f) return;
+    const sp = A.byId(f.speciesId);
+    const fd = A.foodById(sp.food);
+    const info = A.fishStage(f);
+    const tk = A.tankById(f.tankId || st.activeTank);
+    const vInfo = A.VARIANTS[f.variant] || A.VARIANTS.normal;
+    const pct = Math.round(info.pct * 100);
+      const badge = sp.predator ? '<span class="tagPred">⚠ Săn mồi</span>' : sp.prey ? '<span class="tagPrey">Cá mồi</span>' : '';
+    const statusText = info.mature ? 'Đã trưởng thành' : info.hungry ? `Đói — cần 1 ${fd.name}` : `Còn ${fmtTime(info.remainSec)}`;
+    const S = window.SWIM_CORE;
+    const pw = (S && S.VARIANT_POWER && S.VARIANT_POWER[f.variant]) || 1;
+    const pk = S && S.perkOf ? S.perkOf(f.speciesId, pw) : null;
+    const pkLines = S && S.perkLines ? S.perkLines(f.speciesId, pw) : [];
+    const swimSkill = pk ? pk.text + (pkLines.length ? ' · ' + pkLines.join(', ') : '') : 'Không có';
+    let el = $('fishDetail');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'fishDetail';
+      el.setAttribute('role', 'dialog');
+      el.setAttribute('aria-modal', 'true');
+      $('stage').appendChild(el);
+      el.addEventListener('click', e => {
+        if (e.target === el || e.target.closest('[data-fd-close]')) { el.hidden = true; return; }
+        const sellBtn = e.target.closest('[data-fd-sell]');
+        if (sellBtn) { el.hidden = true; handleSell(Number(sellBtn.dataset.fdSell)); }
+      });
+    }
+    el.innerHTML = `<div class="fdSheet">
+      <div class="fdHero">${fishSprite(sp, f.variant)}</div>
+      <h3>${sp.name}</h3>
+      <div class="fdSub">${vInfo.name}${badge ? ' · ' + badge : ''}</div>
+      <div class="fdProg"><i style="width:${(info.pct * 100).toFixed(1)}%"></i></div>
+      <div class="fdStats">
+        <div><span>Trạng thái</span><b>${statusText} (${pct}%)</b></div>
+        <div><span>Thức ăn</span><b>${fd.name} (${f.feedCount}/2)</b></div>
+        <div><span>Môi trường</span><b>${tk ? tk.name : 'Hồ Cá VIP'}</b></div>
+        <div><span>Kỹ năng SWIM</span><b>${swimSkill}</b></div>
+        <div><span>Giá bán</span><b>${A.sellPrice(f)} Vàng</b></div>
+      </div>
+      <div class="fdBtns">
+        ${info.mature ? `<button class="btnGold" data-fd-sell="${f.id}">BÁN +${A.sellPrice(f)} VÀNG</button>` : ''}
+        <button class="btnSub" data-fd-close="1">Đóng</button>
+      </div>
+    </div>`;
+    el.hidden = false;
+  }
+
+  // Giữ vào cá đang bơi trong bể (~420ms) để mở bảng thông tin chi tiết
+  (() => {
+    const tc = $('tankCanvas');
+    if (!tc) return;
+    let holdT = null, sx = 0, sy = 0;
+    const clearHold = () => { if (holdT) { clearTimeout(holdT); holdT = null; } };
+    tc.addEventListener('pointerdown', e => {
+      const fn = e.target.closest('.swimFish[data-fish]');
+      if (!fn) return;
+      clearHold();
+      sx = e.clientX; sy = e.clientY;
+      const fid = Number(fn.dataset.fish);
+      holdT = setTimeout(() => { holdT = null; showFishDetail(fid); }, 420);
+    });
+    tc.addEventListener('pointermove', e => {
+      if (holdT && Math.hypot(e.clientX - sx, e.clientY - sy) > 12) clearHold();
+    });
+    tc.addEventListener('pointerup', clearHold);
+    tc.addEventListener('pointercancel', clearHold);
+    tc.addEventListener('pointerleave', clearHold);
+  })();
+
   $('panelBody').addEventListener('click', e => {
     const btn = e.target.closest('button');
-    if (!btn) return;
+    if (!btn) {
+      const row = e.target.closest('[data-fish-id]');
+      if (row) showFishDetail(Number(row.dataset.fishId));
+      return;
+    }
     if (btn.dataset.go) {
       decor = false;
       tab = btn.dataset.go;

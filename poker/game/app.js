@@ -690,9 +690,33 @@
         if (me.stack <= 0) { await bustCash(); if (G.quit) break; }
       } else {
         G.sng.hands++;
-        const left = G.T.seats.filter(s => s && s.stack > 0).length;
-        if (G.T.seats[HERO].stack <= 0) { await endSng(left + 1); break; }
-        if (left === 1) { await endSng(1); break; }
+        const tableAlive = G.T.seats.filter(s => s && s.stack > 0).length;
+        if (G.sng.greed) {
+          let otherAlive = Math.max(0, G.sng.alive - tableAlive);
+          if (otherAlive > 0) {
+            const drop = Math.min(otherAlive, 1 + Math.floor(Math.random() * (G.sng.size >= 50 ? 3 : 2)));
+            otherAlive -= drop;
+          }
+          // ghép thêm bot từ bàn khác nếu bàn mình ít hơn 5 người và giải vẫn còn người
+          if (tableAlive < 5 && otherAlive > 0) {
+            for (let i = 1; i < G.size && otherAlive > 0 && G.T.seats.filter(s => s && s.stack > 0).length < 5; i++) {
+              if (!G.T.seats[i] || G.T.seats[i].stack <= 0) {
+                const b = newBot(i), st = Math.max(G.room.stack, G.T.bb * (15 + Math.floor(Math.random() * 20)));
+                G.people[i] = b; G.T.seats[i] = { id: b.uid, name: b.name, stack: st, bot: true, out: false };
+                G.minds = G.minds || {}; G.minds[i] = BOT.mindNew();
+                if (G.disp) { G.disp.stack[i] = st; G.disp.bet[i] = 0; }
+                otherAlive--;
+              }
+            }
+          }
+          G.sng.alive = G.T.seats.filter(s => s && s.stack > 0).length + otherAlive;
+          updateInfo();
+          if (G.T.seats[HERO].stack <= 0) { await endSng(G.sng.alive + 1); break; }
+          if (G.sng.alive <= 1) { await endSng(1); break; }
+        } else {
+          if (G.T.seats[HERO].stack <= 0) { await endSng(tableAlive + 1); break; }
+          if (tableAlive === 1) { await endSng(1); break; }
+        }
       }
     }
     G.busy = false;
@@ -746,6 +770,8 @@
     const T = G.T; if (!T) return;
     $('tInfo').innerHTML = G.mode === 'online' ? (G.onlineInfo ? G.onlineInfo() : '')
       : G.mode === 'sng' && !G.sng.started ? `${G.room.name}<br>Chờ bắt đầu · phí <b>${fmt(G.sng.fee)}</b>`
+      : G.mode === 'sng' && G.sng.greed
+      ? `Hũ Tham Lam · ${G.room.name}<br>Còn <b>${G.sng.alive}/${G.sng.size}</b> · Top ${G.sng.top} có thưởng · Blind <b>${fmt(T.sb)}/${fmt(T.bb)}</b>`
       : G.mode === 'sng'
       ? `Sit & Go · cấp <b>${G.sng.lvl + 1}</b><br>Blind <b>${fmt(T.sb)}/${fmt(T.bb)}</b>${T.ante ? ' · ante ' + T.ante : ''} · còn ${T.seats.filter(s => s && s.stack > 0).length}/${G.sng.size}`
       : `${G.room.name}<br>Blind <b>${fmt(T.sb)}/${fmt(T.bb)}</b> · ván ${T.handNo}`;
@@ -761,16 +787,45 @@
 
   // ---------- sảnh ----------
   let tab = 'cash';
+  async function startGreed(room) {
+    G.quit = false; G.mode = 'sng'; G.room = room; G.size = 9; G.pos = SEATS[9]; NAMES_USED.clear(); G.minds = {};
+    const people = [], seats = [];
+    for (let i = 0; i < 9; i++) {
+      if (i === HERO) { people.push({ name: heroName(), art: heroArt(), ci: 0, lv: heroLv() }); seats.push({ id: 'me', name: heroName(), stack: room.stack }); continue; }
+      const b = newBot(i); people.push(b); seats.push({ id: b.uid, name: b.name, stack: room.stack, bot: true }); G.minds[i] = BOT.mindNew();
+    }
+    const L0 = MD.level(0);
+    G.T = TB.create({ seats, sb: L0.sb, bb: L0.bb, ante: L0.ante, button: 0 });
+    G.sng = { hands: 0, lvl: 0, size: room.players, alive: room.players, greed: true, top: room.top, fee: room.fee, prizes: MD.greedPrizes(room), started: true };
+    G.people = people;
+    show('table'); buildTable(); paintAll(); updateInfo(); G.mood = 'table'; LP.music.set('table');
+    await wait(400);
+    loop();
+  }
+
   function paintLobby() {
     if (!window.__lpChipHold) $('lChips').textContent = fmt(W.chips); $('lGems').textContent = (W.gold || 0).toLocaleString('vi-VN');
     { const g = W.gold || 0; if (window.__lpGoldSeen != null && g > window.__lpGoldSeen && window.LumaGold) { const d = g - window.__lpGoldSeen; window.__lpGoldSeen = g; LumaGold.gain(d, { to: g }); } window.__lpGoldSeen = g; }
     const tile = (tab, list) => list.map((r, k) => {
       const need = tab === 'cash' ? r.buyMin : r.fee, lock = W.chips < need;
+      if (tab === 'greed') {
+        const pz = MD.greedPrizes(r), pool = r.players * r.fee;
+        return `<button class="room sng greed t${k}${lock ? ' lock' : ''}" data-t="greed" data-k="${k}"><span class="tart"></span><span class="rn"><b>${r.name}</b><small>${r.players} người · vé ${fmt(r.fee)} · Top ${r.top}</small></span><span class="prz"><small>Tổng hũ ${fmt(pool)}</small><em>Nhất ${fmt(pz[0])}</em></span><span class="go">${lock ? '🔒 ' + fmt(need) : 'CHƠI ›'}</span></button>`;
+      }
       if (tab === 'sng') return `<button class="room sng t${k}${lock ? ' lock' : ''}" data-t="sng" data-k="${k}"><span class="tart"></span><span class="rn"><b>${r.name.replace('Sit & Go ', '')}</b><small>2–9 người · phí ${fmt(r.fee)}</small></span><span class="prz"><small>Giải nhất tới</small><em>${fmt(MD.prizes(9, r.fee)[0])}</em></span><span class="go">${lock ? '🔒 ' + fmt(need) : 'CHƠI ›'}</span></button>`;
       return `<button class="room tile t${k}${lock ? ' lock' : ''}" data-t="cash" data-k="${k}" style="--art:url(${new URL(`img/room-${r.id}.webp`, location.href).href})"><span class="tart"></span><span class="rn"><b>${r.name}</b><small class="lb">Mức cược</small><em>${fmt(r.sb)}/${fmt(r.bb)}</em><small>Mua vào ${fmt(r.buyMin)}–${fmt(r.buyMax)}</small></span><span class="go">${lock ? '🔒 ' + fmt(need) : 'CHƠI ›'}</span></button>`;
     }).join('');
     $('rooms').innerHTML = tile('cash', MD.CASH); $('roomsS').innerHTML = tile('sng', MD.SNG);
+    if ($('roomsG') && MD.GREED) $('roomsG').innerHTML = tile('greed', MD.GREED);
     document.querySelectorAll('#rooms .room,#roomsS .room').forEach(b => b.onclick = () => { LP.ac(); const t = b.dataset.t, r = (t === 'cash' ? MD.CASH : MD.SNG)[+b.dataset.k]; if (t === 'cash' && G.buyIn) G.buyIn(r); else startSession(t, r); });
+    document.querySelectorAll('#roomsG .room').forEach(b => b.onclick = async () => {
+      LP.ac(); const r = MD.GREED[+b.dataset.k];
+      if (W.chips < r.fee) { LP.toast('Cần ' + fmt(r.fee) + ' chip để mua vé ' + r.name + '.'); return; }
+      const pz = MD.greedPrizes(r), pool = r.players * r.fee;
+      if (!await LumaConfirm.ask({ currency: 'chip', kicker: 'HŨ THAM LAM', title: r.name + ' · ' + r.players + ' người', lines: ['Tổng hũ: ' + fmt(pool) + ' chip · Top ' + r.top + ' chia thưởng', 'Giải nhất: ' + fmt(pz[0]) + ' chip · Top ' + r.top + ': ' + fmt(pz[pz.length - 1]) + ' chip'], cost: r.fee, gold: W.chips, okText: 'MUA VÉ & CHƠI' })) return;
+      if (ECO.spendChips(W, r.fee)) { LP.toast('Cần ' + fmt(r.fee) + ' chip để mua vé.'); return; }
+      saveW(); S('coin'); startGreed(r);
+    });
     $('bailB').hidden = W.chips >= ECO.BAIL.below;
     const ready = window.LumaQuests ? LumaQuests.ready(localStorage, LumaQuests.localDay()) > 0 : false;   // nhiệm vụ nay nằm ở Plaza chung
     G.questReady = ready; if (G.onLobby) G.onLobby();

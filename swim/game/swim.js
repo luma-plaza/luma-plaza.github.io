@@ -83,22 +83,32 @@ const G0 = {segs: [{s0: 0, x: 0, z: 0, h: 0}], turns: []}, AY = new THREE.Vector
 let hs = 0;
 for (const sx of [-1, 1]) scene.add(mesh(new THREE.PlaneGeometry(40, FLOOR_L).rotateX(-Math.PI / 2), M(0x9b8a62, {roughness: 1}), sx * (FLOOR_W / 2 + 20), -.08, -FLOOR_L / 2 + 8));
 
-// hai bờ san hô / đá trôi theo
+// hai bờ đá/san hô: dùng stripGeo hữu cơ gộp 1 lệnh vẽ mỗi đoạn lát (bỏ các khối nón/đá thô)
 const decor = [];
-const decorMats = [M(0xff6f91), M(0xff9a3d), M(0xb56cff), M(0x6e7b8a), M(0xe84a5f)];
-for (let side = -1; side <= 1; side += 2) for (let i = 0; i < 14; i++) {
-  const g = new THREE.Group(), h = 1.2 + Math.random() * 2.6, m = decorMats[(i + (side > 0 ? 2 : 0)) % 5];
-  if (i % 3 === 0) g.add(mesh(new THREE.DodecahedronGeometry(.8 + Math.random() * .8), m, 0, .5, 0));
-  else for (let k = 0; k < 3; k++) g.add(mesh(new THREE.ConeGeometry(.28 + Math.random() * .25, h * (1 - k * .22), 6), m, (k - 1) * .5, h * (1 - k * .22) / 2, (k % 2) * .3));
-  g.userData = {i, side, off: FLOOR_W / 2 + 1.2 + Math.random() * 3.5}; decor.push(g); world.add(g);
-}
 const DECOR_STEP = 7, DECOR_L = 14 * DECOR_STEP;
+
+// họa tiết bọt khí tròn trong, viền sáng mảnh, chấm phản quang (dùng chung cho bọt nền và bọt quanh cá)
+const bubbleTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+  const fill = x.createRadialGradient(32, 32, 2, 32, 32, 27);
+  fill.addColorStop(0, 'rgba(210,245,255,.04)');
+  fill.addColorStop(.78, 'rgba(190,240,255,.09)');
+  fill.addColorStop(1, 'rgba(190,240,255,0)');
+  x.fillStyle = fill; x.beginPath(); x.arc(32, 32, 27, 0, Math.PI * 2); x.fill();
+  x.strokeStyle = 'rgba(220,250,255,.72)'; x.lineWidth = 2.4;
+  x.beginPath(); x.arc(32, 32, 25, 0, Math.PI * 2); x.stroke();
+  const hi = x.createRadialGradient(22, 21, 0, 22, 21, 7);
+  hi.addColorStop(0, 'rgba(255,255,255,.95)');
+  hi.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = hi; x.beginPath(); x.arc(22, 21, 7, 0, Math.PI * 2); x.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+})();
 
 // bong bóng
 const BUB = 70, bubPos = new Float32Array(BUB * 3), bubSpd = new Float32Array(BUB);
 for (let i = 0; i < BUB; i++) { bubPos[i * 3] = (Math.random() - .5) * 14; bubPos[i * 3 + 1] = Math.random() * 7; bubPos[i * 3 + 2] = -Math.random() * 50 + 6; bubSpd[i] = .4 + Math.random() * .8; }
 const bubGeo = new THREE.BufferGeometry(); bubGeo.setAttribute('position', new THREE.BufferAttribute(bubPos, 3));
-const bubbles = new THREE.Points(bubGeo, new THREE.PointsMaterial({color: 0xdff6ff, size: .14, transparent: true, opacity: .7, depthWrite: false}));
+const bubbles = new THREE.Points(bubGeo, new THREE.PointsMaterial({map: bubbleTex, size: .18, transparent: true, opacity: .65, depthWrite: false}));
 scene.add(bubbles);
 
 /* ---------- không khí đại dương: caustic lấp lánh, tia nắng (god rays), mặt nước, vòm san hô, rong biển, đàn cá ---------- */
@@ -159,16 +169,24 @@ for (let i = 0; i < 3; i++) {
 }
 const ARCH_STEP = 32, ARCH_L = arches.length * ARCH_STEP;
 
-// rong biển lắc lư theo dòng nước hai bên hẻm
-const kelps = [];
-const kelpMat = M(0x188f68, {roughness: .65, emissive: 0x052e22, side: THREE.DoubleSide});
-for (let side = -1; side <= 1; side += 2) for (let i = 0; i < 12; i++) {
-  const h = 2.6 + (i % 4) * .85;
-  const k = mesh(new THREE.PlaneGeometry(.42, h, 1, 3).translate(0, h / 2, 0), kelpMat, 0, 0, 0);
-  k.rotation.y = (i * .9) % Math.PI;
-  k.userData = {i, side, off: FLOOR_W / 2 + .95 + (i % 3) * 1.1, ph: i * 1.1 + (side > 0 ? 2 : 0)};
-  kelps.push(k); world.add(k);
+// rặng núi đá ngầm xa tạo đường chân trời có chiều sâu
+{
+  const hrP = [], hrC = [], hN = 36, cBot = new THREE.Color(0x03182a), cTop = new THREE.Color(0x0d3f5e);
+  for (let i = 0; i < hN; i++) {
+    const a0 = (i / hN) * Math.PI * 2, a1 = ((i + 1) / hN) * Math.PI * 2, r = 46;
+    const h = 5 + ((Math.sin(i * 2.7) * .5 + .5) * 9) + ((Math.cos(i * 5.3) * .5 + .5) * 4);
+    const x0 = Math.cos(a0) * r, z0 = Math.sin(a0) * r, x1 = Math.cos(a1) * r, z1 = Math.sin(a1) * r;
+    const am = (a0 + a1) * .5, xm = Math.cos(am) * (r - 2.5), zm = Math.sin(am) * (r - 2.5);
+    hrP.push(x0, -.5, z0, x1, -.5, z1, xm, h, zm);
+    hrC.push(cBot.r, cBot.g, cBot.b, cBot.r, cBot.g, cBot.b, cTop.r, cTop.g, cTop.b);
+  }
+  const hGeo = new THREE.BufferGeometry();
+  hGeo.setAttribute('position', new THREE.Float32BufferAttribute(hrP, 3));
+  hGeo.setAttribute('color', new THREE.Float32BufferAttribute(hrC, 3));
+  scene.add(new THREE.Mesh(hGeo, new THREE.MeshBasicMaterial({vertexColors: true, side: THREE.DoubleSide, fog: true})));
 }
+// rong biển hữu cơ được gộp chung vào stripGeo (bỏ mảng phẳng cũ)
+const kelps = [];
 const KELP_STEP = 7.5, KELP_L = 12 * KELP_STEP;
 
 // 2 đàn cá nhỏ bơi ngang phía xa cho đại dương sống động
@@ -218,7 +236,7 @@ function applyCosmetics() {
   const fr = R.equipped(save, 'frame').id.split(':')[1], m = $('meters').parentNode;
   m.className = 'rnMeters' + (fr === 'none' ? '' : ' fr-' + fr);
   const pe = R.equipped(save, 'pearl');
-  { const none = pe.id === 'pearl:none'; pearlCoreMat.color.set(none ? '#ffffff' : pe.color).lerp(new THREE.Color('#ffffff'), none ? 0 : .35); pearlHaloMat.color.set(none ? '#bfe9ff' : pe.color); }
+  { const none = pe.id === 'pearl:none'; pearlCoreMat.color.set(none ? '#ffffff' : pe.color).lerp(new THREE.Color('#ffffff'), none ? 0 : .22); }
   if (typeof MV !== 'undefined' && MV.pearl) { const none = pe.id === 'pearl:none'; MV.pearl.color.set(none ? '#ffffff' : pe.color); MV.pearl.emissive.set(none ? 0xaedcff : pe.color); MV.pearl.emissiveIntensity = none ? .7 : .45; }
 }
 function trailStep(dt, x, y, speed, tt) {
@@ -265,8 +283,43 @@ const netTex = (() => {
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); t.colorSpace = THREE.SRGBColorSpace; return t;
 })();
 mat.net.map = netTex; mat.net.alphaTest = .2;
+// cá đuối manta phát sáng lướt xa phía trên nền biển tạo chiều sâu kỳ ảo
+const manta = new THREE.Group();
+const mantaWings = [];
+{
+  const mBodyMat = new THREE.MeshBasicMaterial({color: 0x0d4f73, transparent: true, opacity: .62, side: THREE.DoubleSide});
+  const mEdgeMat = new THREE.MeshBasicMaterial({color: 0x62f2ff, transparent: true, opacity: .45, side: THREE.DoubleSide});
+  const core = new THREE.Mesh(new THREE.ConeGeometry(.75, 2.4, 4).rotateX(Math.PI / 2), mBodyMat);
+  core.scale.set(1, .28, 1); manta.add(core);
+  for (const sx of [-1, 1]) {
+    const wg = new THREE.Group();
+    const sh = new THREE.Mesh(new THREE.ConeGeometry(1.15, 2.9, 3).rotateZ(sx * Math.PI / 2), mBodyMat);
+    sh.scale.set(1, .16, .62); sh.position.set(sx * 1.4, 0, .15); wg.add(sh);
+    const ed = new THREE.Mesh(new THREE.PlaneGeometry(2.6, .16).rotateX(-Math.PI / 2), mEdgeMat);
+    ed.position.set(sx * 1.35, .02, .45); ed.rotation.y = sx * -.35; wg.add(ed);
+    manta.add(wg); mantaWings.push(wg);
+  }
+  const mTail = new THREE.Mesh(new THREE.CylinderGeometry(.05, .01, 2.8, 5).rotateX(Math.PI / 2), mBodyMat);
+  mTail.position.set(0, 0, 2.3); manta.add(mTail);
+}
+scene.add(manta);
+
+// vệt gió/dòng nước hai bên màn hình khi tăng tốc hoàng kim hoặc vào dòng hải lưu
+const STR_N = 16, strPos = new Float32Array(STR_N * 6);
+for (let i = 0; i < STR_N; i++) {
+  const sx = (i % 2 ? 1 : -1) * (2.6 + Math.random() * 2.8);
+  const sy = .6 + Math.random() * 5.2, sz = -Math.random() * 34;
+  strPos[i * 6] = sx; strPos[i * 6 + 1] = sy; strPos[i * 6 + 2] = sz;
+  strPos[i * 6 + 3] = sx; strPos[i * 6 + 4] = sy; strPos[i * 6 + 5] = sz + 3.2;
+}
+const strGeo = new THREE.BufferGeometry(); strGeo.setAttribute('position', new THREE.BufferAttribute(strPos, 3));
+const streams = new THREE.LineSegments(strGeo, new THREE.LineBasicMaterial({color: 0x9ef8ff, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false}));
+streams.visible = false; scene.add(streams);
+
 function build(o) {
   if (o.type === 'pearl') return makePearl();
+  if (o.type === 'ring') return makeRing();
+  if (o.type === 'chest') return makeChest();
   const g = new THREE.Group();
   if (tpl) return buildModel(o);
   if (o.type === 'coral') { for (let k = 0; k < 3; k++) g.add(mesh(geo.cone, mat.coral[k % 2], (k - 1) * .42, .52 + (k === 1 ? .25 : 0), (k % 2) * .18).translateY(0)); g.children[1].scale.y = 1.35; }
@@ -302,52 +355,78 @@ const ROAD_L = 12, ROAD_N = 8, roadTiles = [];
 function applyModels() {
 
   fish.clear(); fish.add(part('fish_body', MV.body)); tail = part('fish_tail', MV.body); fish.add(tail); fish.scale.setScalar(1.3);
-  for (const d of decor) d.removeFromParent();
-  decor.length = 0;
-  const names = ['decor_a', 'decor_b', 'decor_c', 'decor_d', 'decor_a', 'decor_b'];
-  for (let side = -1; side <= 1; side += 2) for (let i = 0; i < 14; i++) {
-    const g = new THREE.Group(), m = part(names[(i * 5 + (side > 0 ? 2 : 0)) % names.length], MV.solid), sc = (names[(i * 5 + (side > 0 ? 2 : 0)) % names.length] === 'decor_c' ? .55 : .9) + Math.random() * (names[(i * 5 + (side > 0 ? 2 : 0)) % names.length] === 'decor_c' ? .4 : 1.1);
-    m.scale.setScalar(sc); g.add(m);
-    g.userData = {i, side, off: FLOOR_W / 2 + 1.4 + Math.random() * 3.5}; decor.push(g); world.add(g);
-  }
   for (const v of views.values()) v.removeFromParent(); views.clear();      // dựng lại chướng ngại bằng mô hình mới
 }
-/* dải chi tiết hai bên đường (san hô, rong, hải quỳ, sò): dựng SẴN 1 lần thành 8 hình gộp (mỗi hình 1 lệnh vẽ, màu đỉnh có sẵn đậm→sáng),
-   gắn vào từng đoạn lát nên trôi theo đường mà không tốn tính toán mỗi khung */
+/* dải chi tiết hữu cơ hai bên đường (thềm đá hẻm núi, san hô nhánh, rong S-curve vuốt nhọn, hải quỳ phát sáng):
+   gộp SẴN 1 lệnh vẽ / đoạn lát, bóng gốc đậm (AO) → đỉnh sáng dịu mắt */
 const STRIP_N = 8;
 function stripGeo(seed) {
   let a = seed; const rnd = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const P = [], C = [], m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), c1 = new THREE.Color(), c2 = new THREE.Color(), c = new THREE.Color();
   const base = {
-    kelp: new THREE.ConeGeometry(.13, 1, 4).translate(0, .5, 0).toNonIndexed(), cone: new THREE.ConeGeometry(.3, 1, 5).translate(0, .5, 0).toNonIndexed(),
-    fan: new THREE.ConeGeometry(.55, .9, 3).translate(0, .45, 0).toNonIndexed(), brain: new THREE.IcosahedronGeometry(.5, 0).toNonIndexed(), shell: new THREE.ConeGeometry(.22, .3, 6).translate(0, .15, 0).toNonIndexed()
+    rock: new THREE.IcosahedronGeometry(.85, 1).toNonIndexed(),
+    branch: new THREE.CylinderGeometry(.04, .11, 1, 5).translate(0, .5, 0).toNonIndexed(),
+    bud: new THREE.SphereGeometry(.16, 7, 5).toNonIndexed()
   };
-  const pal = {kelp: [0x0b5a45, 0x58f0a0], cone: [0x7a1d4e, 0xff6f9b], fan: [0x6a2a86, 0xd68bff], brain: [0x8a4a1c, 0xffb15a], shell: [0xb9a88a, 0xfff2d8], glow: [0x0f5a78, 0x7cf6ff]};
-  const put = (kind, x, z, sx, sy, sz, ry, tilt, pk) => {
+  const pal = {
+    rock: [0x092434, 0x30586e],
+    coral: [0x4a1f2d, 0xe88b68],
+    amber: [0x593418, 0xf2b562],
+    teal: [0x0a3846, 0x45d6d6],
+    glow: [0x1c7fa8, 0x9cfaff],
+    kelp: [0x072c2a, 0x24b88d]
+  };
+  const put = (kind, x, y, z, sx, sy, sz, rx, ry, rz, pk) => {
     const g = base[kind], pa = g.attributes.position; g.computeBoundingBox(); const y0 = g.boundingBox.min.y, hh = g.boundingBox.max.y - y0 || 1;
-    e.set(tilt, ry, 0); q.setFromEuler(e); m4.compose(v.set(x, 0, z), q, new THREE.Vector3(sx, sy, sz));
-    c1.set(pal[pk || kind][0]); c2.set(pal[pk || kind][1]);
+    e.set(rx, ry, rz); q.setFromEuler(e); m4.compose(v.set(x, y, z), q, new THREE.Vector3(sx, sy, sz));
+    c1.set(pal[pk][0]); c2.set(pal[pk][1]);
     for (let i = 0; i < pa.count; i++) {
       const h = (pa.getY(i) - y0) / hh; v.fromBufferAttribute(pa, i).applyMatrix4(m4); P.push(v.x, v.y, v.z);
-      c.copy(c1).lerp(c2, Math.pow(h, 1.2)); C.push(c.r, c.g, c.b);
+      c.copy(c1).lerp(c2, Math.pow(Math.max(0, Math.min(1, h)), 1.15)); C.push(c.r, c.g, c.b);
     }
   };
-  for (const side of [-1, 1]) for (let i = 0; i < 17; i++) {
-    const x0 = side * (FLOOR_W / 2 + .9 + Math.pow(rnd(), .8) * 6.5), z0 = (rnd() - .5) * 11.6, r = rnd(), n = 1 + Math.floor(rnd() * 3);
-    for (let k = 0; k < n; k++) {
-      const x = x0 + (rnd() - .5) * .9, z = z0 + (rnd() - .5) * .9, sc = .7 + rnd() * .8;
-      if (r < .34) put('kelp', x, z, 1, 1.6 + rnd() * 1.9, 1, rnd() * 6, (rnd() - .5) * .25);
-      else if (r < .58) put('cone', x, z, sc, .8 + rnd() * 1.1, sc, rnd() * 6, (rnd() - .5) * .2, rnd() < .3 ? 'glow' : 'cone');
-      else if (r < .76) put('fan', x, z, sc * 1.3, sc * 1.1, .28, rnd() * 3, 0, 'fan');
-      else if (r < .9) put('brain', x, z, sc * 1.1, sc * .7, sc * 1.1, rnd() * 6, 0);
-      else put('shell', x, z, sc, sc, sc, rnd() * 6, 0);
+  const addFrond = (x0, z0, h, ang) => {
+    const SEGS = 4, ca = Math.cos(ang), sa = Math.sin(ang);
+    c1.set(pal.kelp[0]); c2.set(pal.kelp[1]);
+    for (let s = 0; s < SEGS; s++) {
+      const t0 = s / SEGS, t1 = (s + 1) / SEGS;
+      const w0 = .20 * (1 - t0 * .78), w1 = .20 * (1 - t1 * .78);
+      const sw0 = Math.sin(t0 * Math.PI * 1.4) * .28, sw1 = Math.sin(t1 * Math.PI * 1.4) * .28;
+      const y0 = t0 * h, y1 = t1 * h;
+      const p0x = x0 + sw0 * ca - w0 * sa, p0z = z0 + sw0 * sa + w0 * ca;
+      const p1x = x0 + sw0 * ca + w0 * sa, p1z = z0 + sw0 * sa - w0 * ca;
+      const p2x = x0 + sw1 * ca - w1 * sa, p2z = z0 + sw1 * sa + w1 * ca;
+      const p3x = x0 + sw1 * ca + w1 * sa, p3z = z0 + sw1 * sa - w1 * ca;
+      P.push(p0x, y0, p0z, p1x, y0, p1z, p2x, y1, p2z, p1x, y0, p1z, p3x, y1, p3z, p2x, y1, p2z);
+      const cl0 = c.copy(c1).lerp(c2, t0), r0 = cl0.r, g0 = cl0.g, b0 = cl0.b;
+      const cl1 = c.copy(c1).lerp(c2, t1), r1 = cl1.r, g1 = cl1.g, b1 = cl1.b;
+      C.push(r0, g0, b0, r0, g0, b0, r1, g1, b1, r0, g0, b0, r1, g1, b1, r1, g1, b1);
+    }
+  };
+  for (const side of [-1, 1]) {
+    // 2–3 thềm đá hẻm núi lớp ngoài
+    for (let i = 0; i < 3; i++) {
+      const rx = side * (FLOOR_W / 2 + 2.8 + rnd() * 4.5), rz = -5.5 + i * 4.5 + (rnd() - .5) * 1.8;
+      put('rock', rx, .1 + rnd() * .3, rz, 1.4 + rnd() * 1.2, .7 + rnd() * .9, 1.4 + rnd() * 1.1, rnd() * .3, rnd() * 6, rnd() * .3, 'rock');
+      if (rnd() < .65) put('bud', rx - side * .45, .85 + rnd() * .5, rz, .8 + rnd() * .6, .7, .8 + rnd() * .6, 0, 0, 0, 'glow');
+    }
+    // san hô nhánh hữu cơ + rong S-curve vuốt nhọn
+    for (let i = 0; i < 5; i++) {
+      const x0 = side * (FLOOR_W / 2 + 1.0 + rnd() * 4.8), z0 = (rnd() - .5) * 11.4, pk = rnd() < .4 ? 'coral' : rnd() < .7 ? 'amber' : 'teal';
+      const th = .8 + rnd() * .75;
+      put('branch', x0, 0, z0, 1.15, th, 1.15, (rnd() - .5) * .25, rnd() * 6, (rnd() - .5) * .25, pk);
+      for (let b = 0; b < 3; b++) {
+        const ang = b * 2.1 + rnd() * .7, bh = .5 + rnd() * .55;
+        put('branch', x0 + Math.cos(ang) * .08, th * (.55 + b * .12), z0 + Math.sin(ang) * .08, .75, bh, .75, Math.sin(ang) * .65, ang, -Math.cos(ang) * .65, pk);
+      }
+      addFrond(x0 + side * (.35 + rnd() * .6), z0 + (rnd() - .5) * .9, 2.0 + rnd() * 1.8, rnd() * 6);
     }
   }
   const gm = new THREE.BufferGeometry();
   gm.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); gm.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
   return gm;
 }
-const stripMat = new THREE.MeshBasicMaterial({vertexColors: true});
+const stripMat = new THREE.MeshBasicMaterial({vertexColors: true, side: THREE.DoubleSide});
 /* dải dẫn đường: viền sáng hai bên + vạch ngăn làn đứt nét + nền làn hơi sáng, phủ lên mỗi đoạn lát để luôn thấy rõ 3 làn */
 const ribbonTex = (() => {
   const c = document.createElement('canvas'); c.width = 256; c.height = 512; const x = c.getContext('2d');
@@ -360,6 +439,83 @@ const ribbonTex = (() => {
 })();
 const ribbonMat = new THREE.MeshBasicMaterial({map: ribbonTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, opacity: .9});
 const ribbonGeo = new THREE.PlaneGeometry(FLOOR_W, ROAD_L).rotateX(-Math.PI / 2);
+// dốc riêng 1 làn -> cầu kính xanh ngọc Tầng 2 -> dốc xuống cả 3 làn
+const rampTex = (() => {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 512; const x = c.getContext('2d');
+  const bg = x.createLinearGradient(0, 0, 128, 0);
+  bg.addColorStop(0, 'rgba(70,220,255,.32)'); bg.addColorStop(.5, 'rgba(20,120,175,.18)'); bg.addColorStop(1, 'rgba(70,220,255,.32)');
+  x.fillStyle = bg; x.fillRect(0, 0, 128, 512);
+  x.fillStyle = '#ffe28a'; x.fillRect(0, 0, 6, 512); x.fillRect(122, 0, 6, 512);
+  x.strokeStyle = '#7bf5ff'; x.lineWidth = 10; x.lineCap = 'round'; x.lineJoin = 'round';
+  for (let y = 70; y < 512; y += 110) {
+    x.beginPath(); x.moveTo(26, y + 32); x.lineTo(64, y); x.lineTo(102, y + 32); x.stroke();
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+})();
+const rampMat = new THREE.MeshBasicMaterial({map: rampTex, transparent: true, side: THREE.DoubleSide, opacity: .9});
+const bridgeMat = new THREE.MeshStandardMaterial({color: 0x3ec8e8, emissive: 0x0c4a66, emissiveIntensity: .6, roughness: .22, metalness: .15, transparent: true, opacity: .78});
+const railMat = new THREE.MeshStandardMaterial({color: 0xffd670, emissive: 0x5c3c08, roughness: .28, metalness: .72});
+const pillarMat = new THREE.MeshStandardMaterial({color: 0x165a78, emissive: 0x062538, roughness: .4, metalness: .3});
+const deckProps = new Map();
+function buildDeck(d) {
+  const grp = new THREE.Group();
+  // dốc riêng 1 làn (chỉ nằm ở d.rampLane)
+  const rLen = Math.hypot(R.RAMP_L, R.ELEV_H), rAng = Math.atan2(R.ELEV_H, R.RAMP_L);
+  const ramp = new THREE.Mesh(new THREE.PlaneGeometry(LW * .92, rLen).rotateX(-Math.PI / 2), rampMat);
+  ramp.position.set(R.laneX(d.rampLane), R.ELEV_H * .5, -R.RAMP_L * .5);
+  ramp.rotation.x = rAng;
+  grp.add(ramp);
+  // cầu kính Tầng 2 rộng cả 3 làn + lan can vàng + 4 trụ cột xuống đáy
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(FLOOR_W + .55, .26, R.DECK_L), bridgeMat);
+  deck.position.set(0, R.ELEV_H - .13, -(R.RAMP_L + R.DECK_L * .5));
+  grp.add(deck);
+  for (const sx of [-1, 1]) {
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(.16, .34, R.DECK_L), railMat);
+    rail.position.set(sx * (FLOOR_W / 2 + .24), R.ELEV_H + .14, -(R.RAMP_L + R.DECK_L * .5));
+    grp.add(rail);
+    for (const fz of [.12, .5, .88]) {
+      const p = new THREE.Mesh(new THREE.CylinderGeometry(.16, .22, R.ELEV_H, 8), pillarMat);
+      p.position.set(sx * (FLOOR_W / 2 + .18), R.ELEV_H * .5, -(R.RAMP_L + R.DECK_L * fz));
+      grp.add(p);
+    }
+  }
+  // dốc trượt xuống (rộng cả 3 làn)
+  const dLen = Math.hypot(R.DROP_L, R.ELEV_H), dAng = Math.atan2(R.ELEV_H, R.DROP_L);
+  const drop = new THREE.Mesh(new THREE.PlaneGeometry(FLOOR_W + .3, dLen).rotateX(-Math.PI / 2), bridgeMat);
+  drop.position.set(0, R.ELEV_H * .5, -(R.RAMP_L + R.DECK_L + R.DROP_L * .5));
+  drop.rotation.x = -dAng;
+  grp.add(drop);
+  world.add(grp);
+  return grp;
+}
+function syncDecks(gg, dist) {
+  const active = new Set();
+  for (const d of (gg.decks || [])) {
+    if (d.s0 > dist + 100 || d.sDropEnd < dist - 20) continue;
+    active.add(d);
+    let grp = deckProps.get(d);
+    if (!grp) {
+      grp = buildDeck(d);
+      const q = R.pathPos(gg, d.s0, 0);
+      grp.position.set(q.x, 0, q.z); grp.rotation.y = -q.h;
+      deckProps.set(d, grp);
+    }
+    grp.visible = true;
+  }
+  for (const [d, grp] of deckProps) if (!active.has(d)) { grp.removeFromParent(); deckProps.delete(d); }
+}
+// vòng hang san hô phát sáng & dòng hải lưu xoáy (6 vòng đặt dọc phía trước cá)
+const zoneRings = [];
+const caveArchGeo = new THREE.TorusGeometry(FLOOR_W * .78, .28, 8, 28, Math.PI);
+const caveArchMat = new THREE.MeshBasicMaterial({color: 0xa274ff, transparent: true, opacity: .72});
+const curRingGeo = new THREE.TorusGeometry(FLOOR_W * .74, .14, 8, 32);
+const curRingMat = new THREE.MeshBasicMaterial({color: 0x5ff2ff, transparent: true, opacity: .68, blending: THREE.AdditiveBlending, depthWrite: false});
+for (let i = 0; i < 6; i++) {
+  const gZ = new THREE.Group();
+  const ca = new THREE.Mesh(caveArchGeo, caveArchMat); ca.position.y = .8; gZ.add(ca);
+  const cr = new THREE.Mesh(curRingGeo, curRingMat); cr.position.y = 2.0; cr.visible = false; gZ.add(cr);
+  gZ.userData = {i, ca, cr}; gZ.visible = false; zoneRings.push(gZ); world.add(gZ);
+}
 const stripGeos = [];
 function attachStrips(tile, i) { const rb = new THREE.Mesh(ribbonGeo, ribbonMat); rb.position.y = .04; tile.add(rb); if (!stripGeos[i % STRIP_N]) stripGeos[i % STRIP_N] = stripGeo(1000 + i * 977); const m = new THREE.Mesh(stripGeos[i % STRIP_N], stripMat); tile.add(m); tile.userData.strip = m; }
 /* đường cát nướng sáng bằng Blender (models/road.glb + img/road_bake.webp): 8 đoạn lát nối đuôi, trôi về phía cá; ẩn sàn vẽ tạm khi nạp xong, lỗi thì giữ sàn tạm */
@@ -381,37 +537,58 @@ new GLTFLoader().load('models/swim.glb', gl => {
 }, undefined, e => console.warn('Không nạp được mô hình, dùng hình khối tạm', e));
 
 
-/* ---------- ngọc trai: lõi ánh xà cừ + quầng sáng + sao lấp lánh; ăn thì nổ tia, vòng sóng, bay vào bộ đếm ---------- */
+/* ---------- ngọc trai pha lê đa sắc (hồng–ngọc lam–tím vàng), bỏ quầng sáng to, chỉ giữ vòng vàng mảnh + chấm sáng nhỏ ---------- */
 const pearlTex = (() => {
   const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
-  const gr = x.createRadialGradient(46, 42, 4, 64, 64, 70); gr.addColorStop(0, '#ffffff'); gr.addColorStop(.35, '#f4f1ff'); gr.addColorStop(.7, '#cfe6ff'); gr.addColorStop(1, '#8fb7e8');
+  const gr = x.createRadialGradient(44, 38, 4, 64, 64, 72);
+  gr.addColorStop(0, '#fff9fe'); gr.addColorStop(.26, '#ffb8df'); gr.addColorStop(.54, '#7be8ff'); gr.addColorStop(.82, '#8f7aff'); gr.addColorStop(1, '#3b2e78');
   x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
-  const bands = [['rgba(255,150,210,.34)', 20], ['rgba(140,255,230,.30)', 52], ['rgba(170,160,255,.32)', 84], ['rgba(255,230,150,.28)', 112]];
-  for (const [col, y] of bands) { const g2 = x.createLinearGradient(0, y - 18, 128, y + 18); g2.addColorStop(0, 'rgba(255,255,255,0)'); g2.addColorStop(.5, col); g2.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g2; x.fillRect(0, y - 18, 128, 36); }
+  const sheen = x.createLinearGradient(0, 20, 128, 108);
+  sheen.addColorStop(0, 'rgba(255,220,120,0)'); sheen.addColorStop(.48, 'rgba(255,236,158,.45)'); sheen.addColorStop(1, 'rgba(130,255,230,0)');
+  x.fillStyle = sheen; x.fillRect(0, 0, 128, 128);
+  x.fillStyle = 'rgba(255,255,255,.92)'; x.beginPath(); x.ellipse(44, 38, 14, 9, -.55, 0, Math.PI * 2); x.fill();
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 })();
 const starTex = (() => {
   const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
-  x.translate(32, 32); x.shadowColor = '#fff'; x.shadowBlur = 8; x.fillStyle = '#fff'; x.beginPath();
-  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = i % 2 ? 5 : 30; x.lineTo(Math.cos(a) * r, Math.sin(a) * r); } x.closePath(); x.fill();
+  x.translate(32, 32); x.shadowColor = '#fff6c8'; x.shadowBlur = 5; x.fillStyle = '#fff'; x.beginPath();
+  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = i % 2 ? 4 : 26; x.lineTo(Math.cos(a) * r, Math.sin(a) * r); } x.closePath(); x.fill();
   return new THREE.CanvasTexture(c);
 })();
-const pearlGeo = new THREE.SphereGeometry(.34, 24, 18);
-const pearlCoreMat = new THREE.MeshBasicMaterial({map: pearlTex, toneMapped: false});
-const pearlHaloMat = new THREE.SpriteMaterial({map: dotTex, color: 0xbfe9ff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: .8});
+const pearlGeo = new THREE.SphereGeometry(.32, 24, 18);
+const pearlCoreMat = new THREE.MeshStandardMaterial({map: pearlTex, roughness: .18, metalness: .32, emissive: 0x3b2860, emissiveIntensity: .35});
+const pearlRingGeo = new THREE.TorusGeometry(.39, .024, 8, 28);
+const pearlRingMat = new THREE.MeshStandardMaterial({color: 0xffd670, emissive: 0x6b4408, roughness: .25, metalness: .78});
 function makePearl() {
   const g = new THREE.Group();
   const core = new THREE.Mesh(pearlGeo, pearlCoreMat); core.position.y = 1;
-  const halo = new THREE.Sprite(pearlHaloMat); halo.position.y = 1; halo.scale.setScalar(1.6);
-  const star = new THREE.Sprite(new THREE.SpriteMaterial({map: starTex, color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: .95})); star.position.set(.16, 1.16, .12); star.scale.setScalar(.7);
-  g.add(core, halo, star); g.userData.pf = {halo, star}; world.add(g); return g;
+  const ring = new THREE.Mesh(pearlRingGeo, pearlRingMat); ring.position.y = 1; ring.rotation.x = 1.15;
+  const star = new THREE.Sprite(new THREE.SpriteMaterial({map: starTex, color: 0xfff8d8, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: .72}));
+  star.position.set(.18, 1.18, .12); star.scale.setScalar(.36);
+  g.add(core, ring, star); g.userData.pf = {ring, star}; world.add(g); return g;
 }
-const RING_N = 4, rings = [];
-for (let i = 0; i < RING_N; i++) {
-  const m = new THREE.Mesh(new THREE.RingGeometry(.34, .44, 44), new THREE.MeshBasicMaterial({color: 0xfff1b8, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0, side: THREE.DoubleSide}));
-  m.visible = false; m.userData.t = 0; rings.push(m); scene.add(m);
+// vòng tăng tốc hoàng kim & rương ngọc trai kho báu
+const boostRingGeo = new THREE.TorusGeometry(.78, .08, 10, 28);
+const boostInnerGeo = new THREE.TorusGeometry(.64, .035, 8, 28);
+const boostRingMat = new THREE.MeshStandardMaterial({color: 0xffd666, emissive: 0x8c5608, emissiveIntensity: .85, roughness: .22, metalness: .82});
+const boostInnerMat = new THREE.MeshBasicMaterial({color: 0x70f8ff, transparent: true, opacity: .82, blending: THREE.AdditiveBlending, depthWrite: false});
+function makeRing() {
+  const g = new THREE.Group();
+  const outer = new THREE.Mesh(boostRingGeo, boostRingMat); outer.position.y = 1.15;
+  const inner = new THREE.Mesh(boostInnerGeo, boostInnerMat); inner.position.y = 1.15;
+  g.add(outer, inner); g.userData.rf = {outer, inner}; world.add(g); return g;
 }
-let ringI = 0, combo = 0, lastPearl = -9, gulp = 0, fovKick = 0;
+const clamShellGeo = new THREE.SphereGeometry(.48, 14, 10, 0, Math.PI * 2, 0, Math.PI * .55);
+const clamShellMat = new THREE.MeshStandardMaterial({color: 0xd49bff, emissive: 0x421a6e, emissiveIntensity: .45, roughness: .32, metalness: .35, side: THREE.DoubleSide});
+function makeChest() {
+  const g = new THREE.Group();
+  const bot = new THREE.Mesh(clamShellGeo, clamShellMat); bot.rotation.x = Math.PI; bot.position.y = .75;
+  const top = new THREE.Mesh(clamShellGeo, clamShellMat); top.rotation.x = -.62; top.position.set(0, .95, -.15);
+  const gem = new THREE.Mesh(new THREE.SphereGeometry(.26, 16, 12), pearlCoreMat); gem.position.y = .92;
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(.50, .035, 8, 20), boostRingMat); rim.rotation.x = Math.PI / 2; rim.position.y = .76;
+  g.add(bot, top, gem, rim); g.userData.cf = {top, gem}; world.add(g); return g;
+}
+let combo = 0, lastPearl = -9, gulp = 0, fovKick = 0;
 const PENT = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5];
 function sweep(f0, f1, d, v, delay) {
   const p = prefs(); if (!p.sfx || !ac) return;
@@ -440,7 +617,6 @@ function pearlFx(cb, pts) {
     const an = fl.animate([{transform: 'translate(-50%,-50%) scale(1.4)', opacity: 1}, {transform: 'translate(' + (tx - p0.x) * .35 + 'px,' + ((ty - p0.y) * .35 - 40) + 'px) translate(-50%,-50%) scale(1.1)', opacity: 1, offset: .4}, {transform: 'translate(' + (tx - p0.x) + 'px,' + (ty - p0.y) + 'px) translate(-50%,-50%) scale(.45)', opacity: .9}], {duration: 560, easing: 'cubic-bezier(.35,.1,.3,1)'});
     an.onfinish = () => { fl.remove(); const pb = $('pearls').parentNode; pb.classList.remove('pop'); void pb.offsetWidth; pb.classList.add('pop'); beep(1568, .06, 'sine', .03); };
   }
-  const r = rings[ringI++ % RING_N]; r.position.set(fish.position.x, fish.position.y + .25, 1.2); r.userData.t = .42; r.visible = true;
   gulp = .2; fovKick = 3.2; for (let i = 0; i < 10; i++) spawnBub(fish.position.x, fish.position.y + .7, -.8, 1.2);
 }
 const v3p = new THREE.Vector3();
@@ -448,55 +624,214 @@ const v3p = new THREE.Vector3();
 
 /* ---------- cá của người chơi: dùng đúng ảnh con cá đang nuôi ở Hồ Cá (kèm màu biến dị); chưa chọn cá thì dùng mô hình mặc định ---------- */
 const fishSpr = new THREE.Group(); scene.add(fishSpr);
+// vòng bảo vệ trong suốt khi bất tử sau va chạm (thay kiểu nháy tắt/bật gắt)
+const invulAura = new THREE.Mesh(
+  new THREE.SphereGeometry(.96, 18, 14),
+  new THREE.MeshBasicMaterial({color: 0x7ef6ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false})
+);
+invulAura.scale.set(.85, .85, 1.25); fishSpr.add(invulAura);
+let hitAnim = 0, hitSlow = 0;
 let sprMesh = null, sprKey = '', sprFlip = 1, sprDir = 1;
 const shadowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 2, 32, 32, 30); gr.addColorStop(0, 'rgba(0,25,40,.65)'); gr.addColorStop(1, 'rgba(0,25,40,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
 const blob = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.6).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({map: shadowTex, transparent: true, depthWrite: false})); blob.position.y = .05; scene.add(blob);
 const sprTint = {silver: 0xe6eeff, crystal: 0xb8f2ff};
-/* Cá 3D dựng NGAY LÚC CHẠY từ chính ảnh cá đang nuôi: lấy hình bóng (kênh alpha) → phồng lên có độ dày theo khoảng cách tới mép (thân tròn, vây mỏng);
-   đuôi tách thành hai cánh xòe chữ V (như đuôi cá vàng cảnh) nên nhìn từ sau lưng thấy rõ; màu/hoa văn lấy từ ảnh. Vẫy đuôi hai bên + uốn thân làm trong shader. */
+/* Cá 3D dựng NGAY LÚC CHẠY bằng hình học tròn kín (watertight loft) + vây/đuôi liền mạch,
+   chỉ lấy màu & hoa văn từ chính ảnh cá đang nuôi. Mũi ở -z, đuôi ở +z, vẫy hai bên bằng shader thống nhất. */
 let m3d = null;
-const fishU = {uT: {value: 0}, uAmp: {value: .3}, uSpd: {value: 8}};
+const fishU = {uT: {value: 0}, uAmp: {value: .24}, uSpd: {value: 8}};
+function applySwimShader(mat) {
+  mat.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, fishU);
+    sh.vertexShader = 'uniform float uT,uAmp,uSpd;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      float w = smoothstep(-0.45, 1.15, position.z);
+      float sway = sin(uT * uSpd - position.z * 3.4) * uAmp * (0.10 + 0.90 * w * w);
+      transformed.x += sway;
+      transformed.y += sin(uT * uSpd * 0.5 + position.z * 2.0) * 0.015 * w;`);
+  };
+  return mat;
+}
 function makeFish3D(tex, tint) {
-  const img = tex.image, W = 170, H = Math.max(8, Math.round(W * img.height / img.width)), cv2 = document.createElement('canvas'); cv2.width = W; cv2.height = H;
-  const cx = cv2.getContext('2d', {willReadFrequently: true}); cx.drawImage(img, 0, 0, W, H); const px = cx.getImageData(0, 0, W, H).data, al = new Float32Array(W * H);
+  const img = tex.image, W = 128, H = Math.max(8, Math.round(W * img.height / img.width));
+  const cv2 = document.createElement('canvas'); cv2.width = W; cv2.height = H;
+  const cx = cv2.getContext('2d', {willReadFrequently: true}); cx.drawImage(img, 0, 0, W, H);
+  const px = cx.getImageData(0, 0, W, H).data;
   let x0 = W, x1 = 0, y0 = H, y1 = 0;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const a = px[(y * W + x) * 4 + 3] / 255; al[y * W + x] = a; if (a > .35) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
-  // khoảng cách tới mép (chamfer 2 lượt)
-  const D = new Float32Array(W * H); for (let i = 0; i < W * H; i++) D[i] = al[i] > .35 ? 1e4 : 0;
-  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; D[i] = Math.min(D[i], D[i - 1] + 1, D[i - W] + 1, D[i - W - 1] + 1.41, D[i - W + 1] + 1.41); }
-  let dm = 0; for (let y = H - 2; y > 0; y--) for (let x = W - 2; x > 0; x--) { const i = y * W + x; D[i] = Math.min(D[i], D[i + 1] + 1, D[i + W] + 1, D[i + W + 1] + 1.41, D[i + W - 1] + 1.41); if (D[i] > dm) dm = D[i]; }
-  const k = 2.2 / Math.max(1, x1 - x0), cxm = (x0 + x1) / 2, cym = (y0 + y1) / 2, xr = -1.1 + .31 * 2.2, pxr = x0 + .31 * (x1 - x0), GS = 3, T = .34;
-  const P = [], UV = [], C = [], I = [];
-  const layer = (region, zs, yaw, ts) => {
-    const nx = Math.floor((W - 1) / GS) + 1, ny = Math.floor((H - 1) / GS) + 1, base = P.length / 3, ok = new Uint8Array(nx * ny);
-    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
-      const X = Math.min(W - 1, i * GS), Y = Math.min(H - 1, j * GS), d = D[Y * W + X], t = T * Math.pow(Math.min(1, d / (dm * .9)), .55) * ts;
-      let x = (X - cxm) * k, y = (cym - Y) * k, z = zs * t;
-      if (yaw) { const dx = x - xr, c = Math.cos(yaw), sn = Math.sin(yaw); x = xr + dx * c - z * sn; z = dx * sn + z * c; }
-      P.push(x, y, z); UV.push(X / W, 1 - Y / H); const sh = .8 + .3 * Math.max(0, Math.min(1, (y + .6) / 1.2)); C.push(sh, sh, sh);
-      ok[j * nx + i] = (region === 'body' ? X >= pxr - GS : X <= pxr + GS) && al[Y * W + X] > .12 ? 1 : 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (px[(y * W + x) * 4 + 3] / 255 > .35) {
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
     }
-    for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
-      if (!(ok[j * nx + i] || ok[j * nx + i + 1] || ok[(j + 1) * nx + i] || ok[(j + 1) * nx + i + 1])) continue;
-      const a = base + j * nx + i, b = a + 1, c = a + nx, d = c + 1;
-      if (zs > 0) I.push(a, c, b, b, c, d); else I.push(a, b, c, b, d, c);
+  }
+  if (x1 <= x0 || y1 <= y0) { x0 = 0; x1 = W - 1; y0 = 0; y1 = H - 1; }
+  const colTop = new Int16Array(W), colBot = new Int16Array(W);
+  for (let x = 0; x < W; x++) {
+    let top = -1, bot = -1;
+    for (let y = 0; y < H; y++) {
+      if (px[(y * W + x) * 4 + 3] / 255 > .35) { if (top < 0) top = y; bot = y; }
     }
-  };
-  layer('body', 1, 0, 1); layer('body', -1, 0, 1);
-  for (const yw of [.62, -.62]) { layer('tail', 1, yw, .45); layer('tail', -1, yw, .45); }
-  const gm = new THREE.BufferGeometry();
-  gm.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); gm.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); gm.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); gm.setIndex(I);
-  const mt = new THREE.MeshBasicMaterial({map: tex, vertexColors: true, alphaTest: .4, side: THREE.DoubleSide, toneMapped: false, fog: false, color: tint || 0xffffff});
-  mt.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, fishU); sh.uniforms.uRoot = {value: xr};
-    sh.vertexShader = 'uniform float uT,uAmp,uSpd,uRoot;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-      float dx = position.x, tw = smoothstep(uRoot, -1.1, dx), a = uAmp * tw * sin(uT * uSpd - dx * 2.4);
-      transformed.z += min(dx - uRoot, 0.) * sin(a) * 1.1;
-      transformed.x -= min(dx - uRoot, 0.) * (1. - cos(a)) * .4;
-      transformed.y += sin(uT * uSpd * .5 + dx * 2.) * .025 * tw;`);
-  };
-  const body = new THREE.Mesh(gm, mt), holder = new THREE.Group();
-  body.rotation.y = Math.PI / 2; body.scale.setScalar(1.75 / 2.2); holder.add(body);   // mũi +x → -z (hướng chạy)
+    colTop[x] = top; colBot[x] = bot;
+  }
+  // nội suy cột trống để không bao giờ bị hổng UV
+  for (let x = x0; x <= x1; x++) if (colTop[x] < 0) {
+    let lx = x - 1, rx = x + 1;
+    while (lx >= x0 && colTop[lx] < 0) lx--;
+    while (rx <= x1 && colTop[rx] < 0) rx++;
+    const ref = lx >= x0 ? lx : (rx <= x1 ? rx : -1);
+    colTop[x] = ref >= 0 ? colTop[ref] : y0;
+    colBot[x] = ref >= 0 ? colBot[ref] : y1;
+  }
+  // màu nhấn cho đuôi và vây: trung bình có trọng số ưu tiên pixel bão hòa trên vùng đục của ảnh cá, chuyển sRGB -> linear
+  let sr = 0, sg = 0, sb = 0, sw = 0;
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    const o = (y * W + x) * 4;
+    if (px[o + 3] / 255 > .35) {
+      const r = px[o], g = px[o + 1], b = px[o + 2];
+      const maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
+      const w = .2 + (maxC - minC) / 255 * 3.0;
+      sr += r * w; sg += g * w; sb += b * w; sw += w;
+    }
+  }
+  const finCol = new THREE.Color(sw ? (sr / sw) / 255 : 1, sw ? (sg / sw) / 255 : .55, sw ? (sb / sw) / 255 : .18);
+  finCol.convertSRGBToLinear();
+  if (tint) finCol.multiply(new THREE.Color(tint));
+  const finTip = finCol.clone().lerp(new THREE.Color(0xffffff), .30);
+
+  const holder = new THREE.Group();
+  const xBody0 = x0 + .28 * (x1 - x0);
+  const zNose = -.78, zTail = .52, lenZ = zTail - zNose;
+  const NZ = 28, NR = 24;
+  const bP = [], bUV = [], bI = [];
+  for (let iz = 0; iz <= NZ; iz++) {
+    const s = iz / NZ;
+    const z = zNose + s * lenZ;
+    const rx = iz === 0 ? 0 : (.28 * Math.pow(Math.max(0, Math.sin(Math.pow(s, .72) * Math.PI)), .85) + .035 * s * s);
+    const ry = iz === 0 ? 0 : (.38 * Math.pow(Math.max(0, Math.sin(Math.pow(s, .68) * Math.PI)), .78) + .065 * s * s);
+    const yc = .03 * Math.sin(s * Math.PI);
+    const pxf = Math.max(x0, Math.min(x1, Math.round(x1 - s * (x1 - xBody0))));
+    const top = colTop[pxf], bot = colBot[pxf];
+    const span = Math.max(2, bot - top);
+    const pad = Math.max(1, span * .08);
+    const yMin = top + pad, yMax = Math.max(yMin + 1, bot - pad);
+    const u = (pxf + .5) / W;
+    for (let ir = 0; ir <= NR; ir++) {
+      const a = (ir / NR) * Math.PI * 2;
+      const ca = Math.cos(a), sa = Math.sin(a);
+      bP.push(ca * rx, yc + sa * ry, z);
+      const tV = (.5 - .5 * sa);   // sa=+1 (lưng) → yMin, sa=-1 (bụng) → yMax
+      const py = yMin + tV * (yMax - yMin);
+      bUV.push(u, 1 - py / H);
+    }
+  }
+  const stride = NR + 1;
+  for (let iz = 0; iz < NZ; iz++) for (let ir = 0; ir < NR; ir++) {
+    const a = iz * stride + ir, b = a + 1, c = a + stride, d = c + 1;
+    bI.push(a, b, c, b, d, c);
+  }
+  const bodyGeo = new THREE.BufferGeometry();
+  bodyGeo.setAttribute('position', new THREE.Float32BufferAttribute(bP, 3));
+  bodyGeo.setAttribute('uv', new THREE.Float32BufferAttribute(bUV, 2));
+  bodyGeo.setIndex(bI);
+  bodyGeo.computeVertexNormals();
+  const bodyMat = applySwimShader(new THREE.MeshStandardMaterial({map: tex, color: tint || 0xffffff, roughness: .35, metalness: .08}));
+  holder.add(new THREE.Mesh(bodyGeo, bodyMat));
+
+  // mắt 3D hai bên đầu
+  const eyeWGeo = new THREE.SphereGeometry(.065, 12, 10), eyePGeo = new THREE.SphereGeometry(.038, 10, 8);
+  const eyeWMat = applySwimShader(new THREE.MeshStandardMaterial({color: 0xffffff, roughness: .18, metalness: .05}));
+  const eyePMat = applySwimShader(new THREE.MeshStandardMaterial({color: 0x0e1318, roughness: .12, metalness: .1}));
+  for (const sx of [-1, 1]) {
+    const ew = new THREE.Mesh(eyeWGeo, eyeWMat); ew.position.set(sx * .17, .09, -.46); holder.add(ew);
+    const ep = new THREE.Mesh(eyePGeo, eyePMat); ep.position.set(sx * .215, .095, -.49); holder.add(ep);
+  }
+
+  // vật liệu chung cho vây/đuôi (có vertex color gradient từ màu thân/đuôi sang mép sáng + emissive nhẹ để không bị xám)
+  const finMat = applySwimShader(new THREE.MeshStandardMaterial({vertexColors: true, emissive: finCol, emissiveIntensity: .45, roughness: .35, metalness: .05, transparent: true, opacity: .90, side: THREE.DoubleSide}));
+
+  // đuôi quạt cong liền mạch (12×12 đoạn) cắm sâu vào cuống đuôi (z=0.46) để không có khe hở
+  const TU = 12, TV = 12, tP = [], tC = [], tI = [], tmpCol = new THREE.Color();
+  for (let iu = 0; iu <= TU; iu++) {
+    const u = iu / TU;
+    tmpCol.copy(finCol).lerp(finTip, Math.pow(u, .85));
+    for (let iv = 0; iv <= TV; iv++) {
+      const v = (iv / TV) * 2 - 1;
+      const y = v * (.06 + .26 * Math.pow(u, .85));
+      const z = .46 + u * (.56 - .14 * (1 - v * v) * u);
+      const x = Math.sin(v * Math.PI) * .02 * u;
+      tP.push(x, y, z);
+      tC.push(tmpCol.r, tmpCol.g, tmpCol.b);
+    }
+  }
+  const tStride = TV + 1;
+  for (let iu = 0; iu < TU; iu++) for (let iv = 0; iv < TV; iv++) {
+    const a = iu * tStride + iv, b = a + 1, c = a + tStride, d = c + 1;
+    tI.push(a, c, b, b, c, d);
+  }
+  const tailGeo = new THREE.BufferGeometry();
+  tailGeo.setAttribute('position', new THREE.Float32BufferAttribute(tP, 3));
+  tailGeo.setAttribute('color', new THREE.Float32BufferAttribute(tC, 3));
+  tailGeo.setIndex(tI);
+  tailGeo.computeVertexNormals();
+  holder.add(new THREE.Mesh(tailGeo, finMat));
+
+  // vây lưng (8×4 đoạn) dọc theo lưng từ z=-0.18 đến z=+0.34
+  const DU = 8, DV = 4, dP = [], dC = [], dI = [];
+  for (let iu = 0; iu <= DU; iu++) {
+    const u = iu / DU;
+    const z = -.18 + u * .52;
+    const sBody = Math.max(0, Math.min(1, (z - zNose) / lenZ));
+    const yBase = .03 * Math.sin(sBody * Math.PI) + .38 * Math.pow(Math.max(0, Math.sin(Math.pow(sBody, .68) * Math.PI)), .78) * .88;
+    const hFin = (.20 + .08 * u) * Math.sin(Math.pow(u, .75) * Math.PI) + .04 * (1 - u);
+    for (let iv = 0; iv <= DV; iv++) {
+      const v = iv / DV;
+      const y = yBase + v * hFin;
+      const zOff = v * (.06 + .10 * u);
+      const x = Math.sin(u * Math.PI * 2) * .012 * v;
+      dP.push(x, y, z + zOff);
+      tmpCol.copy(finCol).lerp(finTip, v * .9);
+      dC.push(tmpCol.r, tmpCol.g, tmpCol.b);
+    }
+  }
+  const dStride = DV + 1;
+  for (let iu = 0; iu < DU; iu++) for (let iv = 0; iv < DV; iv++) {
+    const a = iu * dStride + iv, b = a + 1, c = a + dStride, d = c + 1;
+    dI.push(a, c, b, b, c, d);
+  }
+  const dorsalGeo = new THREE.BufferGeometry();
+  dorsalGeo.setAttribute('position', new THREE.Float32BufferAttribute(dP, 3));
+  dorsalGeo.setAttribute('color', new THREE.Float32BufferAttribute(dC, 3));
+  dorsalGeo.setIndex(dI);
+  dorsalGeo.computeVertexNormals();
+  holder.add(new THREE.Mesh(dorsalGeo, finMat));
+
+  // hai vây ngực hai bên (lượn mềm về sau và hơi chúc xuống)
+  for (const sx of [-1, 1]) {
+    const PU = 5, PV = 4, pP = [], pC = [], pI = [];
+    for (let iu = 0; iu <= PU; iu++) {
+      const u = iu / PU;
+      tmpCol.copy(finCol).lerp(finTip, u * .9);
+      for (let iv = 0; iv <= PV; iv++) {
+        const v = iv / PV;
+        const spread = Math.sin(v * Math.PI);
+        const x = sx * (.20 + u * .28 * (.55 + .45 * spread));
+        const y = -.06 - u * .14 + (v - .5) * (.08 + .16 * u);
+        const z = -.22 + u * .30 + (v - .5) * .06;
+        pP.push(x, y, z);
+        pC.push(tmpCol.r, tmpCol.g, tmpCol.b);
+      }
+    }
+    const pStride = PV + 1;
+    for (let iu = 0; iu < PU; iu++) for (let iv = 0; iv < PV; iv++) {
+      const a = iu * pStride + iv, b = a + 1, c = a + pStride, d = c + 1;
+      pI.push(a, c, b, b, c, d);
+    }
+    const pecGeo = new THREE.BufferGeometry();
+    pecGeo.setAttribute('position', new THREE.Float32BufferAttribute(pP, 3));
+    pecGeo.setAttribute('color', new THREE.Float32BufferAttribute(pC, 3));
+    pecGeo.setIndex(pI);
+    pecGeo.computeVertexNormals();
+    holder.add(new THREE.Mesh(pecGeo, finMat));
+  }
+
+  holder.scale.setScalar(1.05);
   return holder;
 }
 function applySprite() {
@@ -513,23 +848,77 @@ function applySprite() {
   });
 }
 
-/* bọt khí: nhả ở miệng cá và sau đuôi, nổi lên rồi tan (additive, màu mờ dần theo tuổi) */
-const BUB_N = 56, fbPos = new Float32Array(BUB_N * 3), fbCol = new Float32Array(BUB_N * 3), fbLife = new Float32Array(BUB_N), fbVel = new Float32Array(BUB_N * 3), fbSz = new Float32Array(BUB_N);
+/* bọt khí quanh cá: nhỏ, trong, viền sáng mảnh, chấm phản quang, nhiều kích cỡ, bay lên chậm và thưa */
+const BUB_N = 40, fbPos = new Float32Array(BUB_N * 3), fbLife = new Float32Array(BUB_N), fbVel = new Float32Array(BUB_N * 3), fbSz = new Float32Array(BUB_N), fbAl = new Float32Array(BUB_N), fbPh = new Float32Array(BUB_N);
 for (let i = 0; i < BUB_N; i++) fbPos[i * 3 + 1] = -99;
-const fbGeo = new THREE.BufferGeometry(); fbGeo.setAttribute('position', new THREE.BufferAttribute(fbPos, 3)); fbGeo.setAttribute('color', new THREE.BufferAttribute(fbCol, 3));
-const fishBub = new THREE.Points(fbGeo, new THREE.PointsMaterial({size: .2, map: dotTex, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false}));
+const fbGeo = new THREE.BufferGeometry();
+fbGeo.setAttribute('position', new THREE.BufferAttribute(fbPos, 3));
+fbGeo.setAttribute('aSize', new THREE.BufferAttribute(fbSz, 1));
+fbGeo.setAttribute('aAlpha', new THREE.BufferAttribute(fbAl, 1));
+const fbMat = new THREE.ShaderMaterial({
+  uniforms: {uMap: {value: bubbleTex}, uPr: {value: renderer.getPixelRatio()}},
+  vertexShader: `attribute float aSize, aAlpha; varying float vAlpha; uniform float uPr;
+    void main() {
+      vAlpha = aAlpha;
+      vec4 mv = modelViewMatrix * vec4(position, 1.0);
+      gl_PointSize = aSize * uPr * (360.0 / max(1.0, -mv.z));
+      gl_Position = projectionMatrix * mv;
+    }`,
+  fragmentShader: `uniform sampler2D uMap; varying float vAlpha;
+    void main() {
+      vec4 col = texture2D(uMap, gl_PointCoord);
+      float a = col.a * vAlpha;
+      if (a < 0.01) discard;
+      gl_FragColor = vec4(col.rgb, a);
+    }`,
+  transparent: true, depthWrite: false, blending: THREE.NormalBlending
+});
+const fishBub = new THREE.Points(fbGeo, fbMat);
 fishBub.frustumCulled = false; scene.add(fishBub);
-let fbI = 0, fbAcc = 0;
-function spawnBub(x, y, z, vy) { const i = fbI++ % BUB_N; fbPos[i * 3] = x + (Math.random() - .5) * .25; fbPos[i * 3 + 1] = y; fbPos[i * 3 + 2] = z; fbVel[i * 3] = (Math.random() - .5) * .5; fbVel[i * 3 + 1] = vy + Math.random() * .5; fbVel[i * 3 + 2] = 0; fbLife[i] = 1; }
+let fbI = 0, fbAcc = 0, fbTime = 0;
+function spawnBub(x, y, z, vy) {
+  const i = fbI++ % BUB_N;
+  fbPos[i * 3] = x + (Math.random() - .5) * .22;
+  fbPos[i * 3 + 1] = y + (Math.random() - .5) * .08;
+  fbPos[i * 3 + 2] = z + (Math.random() - .5) * .12;
+  fbVel[i * 3] = (Math.random() - .5) * .2;
+  fbVel[i * 3 + 1] = (vy != null ? Math.max(.55, vy * .75) : .65) + Math.random() * .4;
+  fbVel[i * 3 + 2] = 0;
+  fbSz[i] = .08 + Math.random() * .09;
+  fbPh[i] = Math.random() * Math.PI * 2;
+  fbLife[i] = 1;
+  fbAl[i] = 0;
+}
 function bubbleStep(dt, x, y, speed, on) {
   fishBub.visible = !calm();
   if (!fishBub.visible) return;
-  if (on) { fbAcc += dt; while (fbAcc > .07) { fbAcc -= .07; spawnBub(x, y + .1, -.85, .35); if (Math.random() < .6) spawnBub(x, y - .05, .9, .5); } }
-  for (let i = 0; i < BUB_N; i++) {
-    if (fbLife[i] > 0) { fbLife[i] -= dt * .8; fbPos[i * 3] += fbVel[i * 3] * dt; fbPos[i * 3 + 1] += fbVel[i * 3 + 1] * dt; fbPos[i * 3 + 2] += speed * dt; const l = Math.max(0, fbLife[i]); fbCol[i * 3] = .55 * l; fbCol[i * 3 + 1] = .8 * l; fbCol[i * 3 + 2] = l; }
-    else fbPos[i * 3 + 1] = -99;
+  fbTime += dt;
+  fbMat.uniforms.uPr.value = renderer.getPixelRatio();
+  if (on) {
+    fbAcc += dt;
+    while (fbAcc > .13) {
+      fbAcc -= .13;
+      spawnBub(x, y + .08, -.78, .65);
+      if (Math.random() < .35) spawnBub(x, y - .02, .88, .75);
+    }
   }
-  fbGeo.attributes.position.needsUpdate = true; fbGeo.attributes.color.needsUpdate = true;
+  for (let i = 0; i < BUB_N; i++) {
+    if (fbLife[i] > 0) {
+      fbLife[i] -= dt * .62;
+      fbPos[i * 3] += (fbVel[i * 3] + Math.sin(fbTime * 4.5 + fbPh[i]) * .18) * dt;
+      fbPos[i * 3 + 1] += fbVel[i * 3 + 1] * dt;
+      fbPos[i * 3 + 2] += speed * dt;
+      const l = Math.max(0, fbLife[i]);
+      const fadeIn = Math.min(1, (1 - l) * 6.5);
+      fbAl[i] = Math.min(fadeIn, l * 1.15) * .85;
+    } else {
+      fbPos[i * 3 + 1] = -99;
+      fbAl[i] = 0;
+    }
+  }
+  fbGeo.attributes.position.needsUpdate = true;
+  fbGeo.attributes.aSize.needsUpdate = true;
+  fbGeo.attributes.aAlpha.needsUpdate = true;
 }
 /* ---------- vòng chơi ---------- */
 let g = null, mode = 'ready', last = 0, shake = 0, blink = 0;
@@ -630,14 +1019,35 @@ function start() {
 $('pauseBtn').onclick = () => { if (mode === 'play') showPause(); else if (mode === 'paused') { overlay(''); mode = 'play'; last = 0; } };
 document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play') showPause(); });
 
+// banner vùng & hiệu ứng nháy đỏ viền khi mất tim
+const zoneBanner = document.createElement('div'); zoneBanner.id = 'zoneBanner'; stage.appendChild(zoneBanner);
+const hitVig = document.createElement('div'); hitVig.id = 'hitVignette'; stage.appendChild(hitVig);
+let lastZone = 'reef', zbTimer = 0;
+function showZoneBanner(title, sub) {
+  zoneBanner.innerHTML = '<b>' + title + '</b>' + (sub ? '<small>' + sub + '</small>' : '');
+  zoneBanner.classList.remove('on'); void zoneBanner.offsetWidth; zoneBanner.classList.add('on');
+  clearTimeout(zbTimer); zbTimer = setTimeout(() => zoneBanner.classList.remove('on'), 1900);
+}
 function handleEvents() {
   for (const ev of R.drain(g)) {
     if (ev.e === 'pearl') { const nw = performance.now(); combo = nw - lastPearl < 1500 ? combo + 1 : 1; lastPearl = nw; pearlSfx(combo); buzz(combo >= 3 ? [10, 20, 14] : 8); spawnSpark(g ? g.x : 0, fish.position.y); pearlFx(combo, Math.round(R.PEARL_BONUS * ((g && g.perk && g.perk.pearl) || 1))); }
-    else if (ev.e === 'hit') { beep(150, .3, 'sawtooth', .08); buzz(120); shake = calm() ? 0 : .5; paintHearts(); }
+    else if (ev.e === 'ring') { beep(587, .08, 'sine', .07); beep(880, .1, 'sine', .07, .05); beep(1175, .16, 'triangle', .07, .1); buzz(18); fovKick = 6; spawnSpark(g ? g.x : 0, fish.position.y + .4); showZoneBanner('TĂNG TỐC HOÀNG KIM', '+25 m · Bất tử 2 giây'); }
+    else if (ev.e === 'chest') { beep(659, .09, 'sine', .08); beep(987, .11, 'sine', .07, .06); beep(1318, .18, 'triangle', .08, .12); buzz([14, 24, 18]); spawnSpark(g ? g.x : 0, fish.position.y + .3); pearlFx(combo + 2, Math.round(R.PEARL_BONUS * 5 * ((g && g.perk && g.perk.pearl) || 1))); showZoneBanner('KHO BÁU ĐẠI DƯƠNG', '+5 Ngọc Trai'); }
+    else if (ev.e === 'hit') {
+      sweep(115, 52, .22, .12); beep(240, .14, 'triangle', .05); buzz(90);
+      shake = calm() ? 0 : .42; hitAnim = calm() ? 0 : .55; hitSlow = calm() ? 0 : .14;
+      spawnSpark(g ? g.x : 0, fish.position.y + .3);
+      hitVig.classList.remove('on'); void hitVig.offsetWidth; hitVig.classList.add('on'); paintHearts();
+    }
+    else if (ev.e === 'rampUp') { beep(587, .09, 'sine', .06); beep(880, .14, 'sine', .05, .07); showZoneBanner('TẦNG 2 · CẦU NGỌC', 'Đường trên cao · nhiều ngọc trai hơn'); }
+    else if (ev.e === 'rampDown') { beep(440, .09, 'sine', .04); }
     else if (ev.e === 'jump') beep(520, .12, 'triangle', .05);
     else if (ev.e === 'dive') beep(300, .14, 'triangle', .05);
     else if (ev.e === 'lane') beep(420, .05, 'sine', .035);
-    else if (ev.e === 'turn') { beep(620, .07, 'sine', .06); beep(930, .1, 'sine', .05, .05); buzz(10); }
+    else if (ev.e === 'turn') {
+      beep(620, .07, 'sine', .06); beep(930, .1, 'sine', .05, .05); buzz(10);
+      if (ev.fork) showZoneBanner(ev.zone === 'cave' ? 'HANG SAN HÔ PHÁT SÁNG' : 'DÒNG HẢI LƯU', ev.zone === 'cave' ? 'Hướng bạn chọn · nhiều ngọc trai' : 'Hướng bạn chọn · tăng tốc +18%');
+    }
     else if (ev.e === 'over') { beep(200, .4, 'sawtooth', .07); beep(140, .5, 'sawtooth', .07, .25); setTimeout(showOver, 650); }
   }
 }
@@ -696,20 +1106,29 @@ function turnProps(gg, dist, tt) {
       const wall = new THREE.Group(); wall.position.set(0, 0, -(W / 2 + .5));
       wall.add(mesh(new THREE.BoxGeometry(W + 3, 3.4, .9), wallMat, 0, 1.7, 0), mesh(new THREE.BoxGeometry(W + 3.3, .28, 1.2), wallTopMat, 0, 3.5, 0));
       for (const sx of [-1, 1]) wall.add(mesh(new THREE.CylinderGeometry(.34, .44, 3.9, 8), wallTopMat, sx * (W / 2 + 1.5), 1.95, 0));
-      const ar = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.4), arrowMat.clone()); ar.position.set(0, 1.75, .5); ar.scale.x = t.dir; wall.add(ar);
-      const fa = new THREE.Mesh(new THREE.PlaneGeometry(W * .9, W * .9).rotateX(-Math.PI / 2), arrowMat.clone()); fa.position.set(0, .06, 0); fa.scale.x = t.dir; gr.add(fa);   // mũi tên lớn trên sàn góc
-      gr.add(wall); world.add(gr); pr = {g: gr, ar, fa}; tProps.set(idx, pr);
+      if (t.fork) {
+        const arL = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), arrowMat.clone());
+        arL.position.set(-1.35, 1.8, .5); arL.scale.x = -1; arL.material.color.set(0xd2a8ff); wall.add(arL);
+        const arR = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), arrowMat.clone());
+        arR.position.set(1.35, 1.8, .5); arR.scale.x = 1; arR.material.color.set(0x7cf5ff); wall.add(arR);
+        const fa = new THREE.Mesh(new THREE.PlaneGeometry(W * .9, W * .9).rotateX(-Math.PI / 2), arrowMat.clone()); fa.position.set(0, .06, 0); fa.visible = false; gr.add(fa);
+        gr.add(wall); world.add(gr); pr = {g: gr, ar: arL, ar2: arR, fa}; tProps.set(idx, pr);
+      } else {
+        const ar = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.4), arrowMat.clone()); ar.position.set(0, 1.75, .5); ar.scale.x = t.dir; wall.add(ar);
+        const fa = new THREE.Mesh(new THREE.PlaneGeometry(W * .9, W * .9).rotateX(-Math.PI / 2), arrowMat.clone()); fa.position.set(0, .06, 0); fa.scale.x = t.dir; gr.add(fa);   // mũi tên lớn trên sàn góc
+        gr.add(wall); world.add(gr); pr = {g: gr, ar, fa}; tProps.set(idx, pr);
+      }
     }
-    pr.g.visible = true; const pu = t.done ? .3 : .7 + Math.sin(tt * 8) * .3; pr.ar.material.opacity = pu; pr.fa.material.opacity = pu;
+    pr.g.visible = true; const pu = t.done ? .3 : .7 + Math.sin(tt * 8) * .3; pr.ar.material.opacity = pu; if (pr.ar2) pr.ar2.material.opacity = pu; pr.fa.material.opacity = pu;
   });
 }
 const cue = document.createElement('div'); cue.id = 'turnCue'; stage.appendChild(cue);
 function turnCue(dist) {
   const t = g && mode === 'play' ? R.turnAhead(g, 60) : null;
-  const on = !!t && t.s - dist < 58, hot = on && dist >= t.s - R.turnWindow(g), key = on ? (t.dir + ':' + (hot ? 1 : 0)) : '';
+  const on = !!t && t.s - dist < 58, hot = on && dist >= t.s - R.turnWindow(g), key = on ? ((t.fork ? 'F' : t.dir) + ':' + (hot ? 1 : 0)) : '';
   if (cue.dataset.k === key) return; cue.dataset.k = key;
   cue.className = on ? (hot ? 'on hot' : 'on') : '';
-  if (on) cue.innerHTML = t.dir < 0 ? '<b>‹‹</b><span>VUỐT TRÁI</span>' : '<span>VUỐT PHẢI</span><b>››</b>';
+  if (on) cue.innerHTML = t.fork ? '<b>‹‹</b><span>HANG NGỌC · HẢI LƯU</span><b>››</b>' : (t.dir < 0 ? '<b>‹‹</b><span>VUỐT TRÁI</span>' : '<span>VUỐT PHẢI</span><b>››</b>');
 }
 
 /* ---------- vẽ mỗi khung ---------- */
@@ -727,8 +1146,10 @@ function frame(now) {
   const tt = now / 1000;
   const dist = g ? g.dist : 0;
   if (g && mode === 'play') {
-    // chia nhỏ để va chạm không xuyên qua khi máy giật
-    let left = dt; while (left > 0) { const s = Math.min(left, 1 / 60); R.step(g, s); left -= s; }
+    // chia nhỏ để va chạm không xuyên qua khi máy giật; chậm nhẹ lúc vừa va chạm (hit-stop)
+    const effDt = hitSlow > 0 ? dt * .35 : dt;
+    hitSlow = Math.max(0, hitSlow - dt);
+    let left = effDt; while (left > 0) { const s = Math.min(left, 1 / 60); R.step(g, s); left -= s; }
     const c = R.claim(save, g, todayIso());
     if (c.granted > 0) { addGold(c.granted); if (window.LumaGold) LumaGold.gain(c.granted, { from: { x: innerWidth / 2, y: innerHeight * .4 } }); persist(); toast(c.fromPearl > 0 ? 'Thưởng ngọc trai +' + c.granted + ' Vàng!' : '+' + c.granted + ' Vàng'); beep(1040, .1, 'sine', .08); beep(1560, .16, 'sine', .07, .08); }
     handleEvents(); updateHud();
@@ -739,10 +1160,26 @@ function frame(now) {
   hs += (tgtH - hs) * (1 - Math.exp(-dt * (mode === 'play' ? 6 : 20)));         // camera xoay mượt qua góc cua
   world.rotation.y = hs; world.position.set(-pp.x, 0, -pp.z).applyAxisAngle(AY, hs);
   const baseK = Math.floor((dist - ROAD_L) / ROAD_L);
-  for (const m of roadTiles) { const k = baseK + (((m.userData.i - baseK) % ROAD_N) + ROAD_N) % ROAD_N, q = R.pathPos(gg, k * ROAD_L + ROAD_L / 2, 0); m.position.set(q.x, 0, q.z); m.rotation.y = -q.h; m.userData.strip.visible = !gg.turns.some(t => t.s === (k + 1) * ROAD_L || t.s === k * ROAD_L); }
+  for (const m of roadTiles) {
+    const k = baseK + (((m.userData.i - baseK) % ROAD_N) + ROAD_N) % ROAD_N, sMid = k * ROAD_L + ROAD_L / 2;
+    const q = R.pathPos(gg, sMid, 0);
+    m.position.set(q.x, 0, q.z); m.rotation.set(0, -q.h, 0);
+    m.userData.strip.visible = !gg.turns.some(t => t.s === (k + 1) * ROAD_L || t.s === k * ROAD_L);
+  }
+  syncDecks(gg, dist);
   const nearTurn = s => { for (const t of gg.turns) if (Math.abs(s - t.s) < R.TURN_ZONE) return true; return false; };
+  const nearDeck = s => (gg.decks || []).some(d => s >= d.s0 - 12 && s <= d.sDropEnd + 12);
   for (const d of decor) { const s = dist - 8 + ((((d.userData.i * DECOR_STEP - dist) % DECOR_L) + DECOR_L) % DECOR_L); d.visible = !nearTurn(s); if (d.visible) { const q = R.pathPos(gg, s, d.userData.side * d.userData.off); d.position.set(q.x, 0, q.z); d.rotation.y = -q.h; } }
-  for (const a of arches) { const s = dist - 12 + ((((a.userData.i * ARCH_STEP - dist) % ARCH_L) + ARCH_L) % ARCH_L); a.visible = !nearTurn(s); if (a.visible) { const q = R.pathPos(gg, s, 0); a.position.set(q.x, 0, q.z); a.rotation.y = -q.h; } }
+  for (const a of arches) { const s = dist - 12 + ((((a.userData.i * ARCH_STEP - dist) % ARCH_L) + ARCH_L) % ARCH_L); a.visible = !nearTurn(s) && !nearDeck(s); if (a.visible) { const q = R.pathPos(gg, s, 0); a.position.set(q.x, 0, q.z); a.rotation.y = -q.h; } }
+  for (const zR of zoneRings) {
+    const s = dist - 6 + ((((zR.userData.i * 12 - dist) % 72) + 72) % 72), zn = R.zoneAt(s, g), onD = nearDeck(s);
+    zR.visible = (zn === 'cave' || zn === 'current') && !nearTurn(s);
+    if (zR.visible) {
+      const q = R.pathPos(gg, s, 0); zR.position.set(q.x, onD ? 1.6 : 0, q.z); zR.rotation.y = -q.h; zR.scale.setScalar(onD ? 1.45 : 1);
+      zR.userData.ca.visible = zn === 'cave'; zR.userData.cr.visible = zn === 'current';
+      if (zn === 'current') zR.userData.cr.rotation.z = tt * 2.2 + zR.userData.i;
+    }
+  }
   for (const k of kelps) {
     const s = dist - 8 + ((((k.userData.i * KELP_STEP - dist) % KELP_L) + KELP_L) % KELP_L); k.visible = !nearTurn(s);
     if (k.visible) { const q = R.pathPos(gg, s, k.userData.side * k.userData.off); k.position.set(q.x, 0, q.z); k.rotation.y = ((k.userData.i * .9) % Math.PI) - q.h; }
@@ -772,39 +1209,57 @@ function frame(now) {
       const dz = o.z - dist; if (dz > 62 || dz < -7) continue;
       let v = views.get(o); if (!v) { v = build(o); views.set(o, v); }
       seen.add(o); v.visible = !o.hit || o.type !== 'pearl';
-      const q = R.pathPos(gg, o.z, R.laneX(o.lane));
-      v.position.set(q.x, o.type === 'pearl' ? Math.sin(tt * 3 + o.z) * .08 : 0, q.z); v.rotation.y = o.type === 'pearl' ? tt * 2 : -q.h;
-      if (o.type === 'jelly') v.position.y = Math.sin(tt * 2 + o.z) * .15;
-      if (o.type === 'pearl' && v.visible) { const pf = v.userData.pf; pf.halo.scale.setScalar(1.5 + Math.sin(tt * 5 + o.z) * .25); pf.star.material.rotation = tt * 1.6 + o.z; pf.star.scale.setScalar(.55 + (Math.sin(tt * 6 + o.z * 2) * .5 + .5) * .35); }
+      const q = R.pathPos(gg, o.z, R.laneX(o.lane)), oy = o.tier ? R.elevAt(o.z, 1, gg) : 0;
+      const isItem = o.type === 'pearl' || o.type === 'ring' || o.type === 'chest';
+      v.visible = !o.hit || !isItem;
+      v.position.set(q.x, oy + (o.type === 'pearl' ? Math.sin(tt * 3 + o.z) * .08 : o.type === 'chest' ? Math.sin(tt * 2.2 + o.z) * .06 : 0), q.z);
+      v.rotation.y = o.type === 'pearl' ? tt * 2 : o.type === 'ring' ? -q.h : o.type === 'chest' ? Math.sin(tt * 1.4 + o.z) * .25 : -q.h;
+      if (o.type === 'jelly') v.position.y = oy + Math.sin(tt * 2 + o.z) * .15;
+      if (o.type === 'pearl' && v.visible) { const pf = v.userData.pf; pf.ring.rotation.y = tt * 1.4 + o.z; pf.star.material.rotation = tt * 1.4 + o.z; pf.star.scale.setScalar(.34 + (Math.sin(tt * 5 + o.z * 2) * .5 + .5) * .12); }
+      if (o.type === 'ring' && v.visible) { v.userData.rf.inner.rotation.z = tt * 3.5; v.userData.rf.outer.rotation.z = -tt * .8; }
+      if (o.type === 'chest' && v.visible) { v.userData.cf.top.rotation.x = -.62 + Math.sin(tt * 2.5) * .12; }
     }
     for (const [o, v] of views) if (!seen.has(o)) { v.removeFromParent(); views.delete(o); }
   }
-  // cá
-  const air = g ? R.air(g) : 0, deep = g ? R.deep(g) : 0, x = g ? g.x : 0;
-  fish.position.set(x, .95 + air - deep * .68 + Math.sin(tt * 4) * .03, 0);
+  // cá (theo độ cao Tầng 1 hoặc cầu Tầng 2 sau khi lên dốc riêng 1 làn; hết ván ẩn hẳn để không nháy)
+  const air = g ? R.air(g) : 0, deep = g ? R.deep(g) : 0, x = g ? g.x : 0, baseY = g ? g.elev : 0, pitch = g ? g.pitch : 0;
+  fish.position.set(x, baseY + .95 + air - deep * .68 + Math.sin(tt * 4) * .03, 0);
   fish.rotation.z = g ? -(R.laneX(g.lane) - g.x) * .18 : 0;
-  fish.rotation.x = g ? (g.jumpT > 0 ? -.25 : g.diveT > 0 ? .3 : 0) : 0;
+  fish.rotation.x = (g ? (g.jumpT > 0 ? -.25 : g.diveT > 0 ? .3 : 0) : 0) - pitch * .8;
   if (bgmOn && g && mode === 'play') bgm.playbackRate = 1 + Math.max(0, (R.speedAt(dist) - 14)) / 12 * .14;
   tail.rotation.y = Math.sin(tt * (g && mode === 'play' ? 16 : 6)) * .38;
-  fish.visible = !(g && g.invul > 0 && Math.floor(tt * 14) % 2 === 0);
-  blob.position.x = x; blob.scale.setScalar(Math.max(.5, 1 - air * .35)); blob.material.opacity = Math.max(.35, 1 - air * .4);
-  if (m3d && m3d.visible) {
+  const isOver = mode === 'over' || (g && g.over);
+  fish.visible = !isOver;
+  blob.visible = !isOver;
+  blob.position.set(x, baseY + .05, 0); blob.scale.setScalar(Math.max(.5, 1 - air * .35)); blob.material.opacity = Math.max(.35, 1 - air * .4);
+  if (hitAnim > 0) hitAnim = Math.max(0, hitAnim - dt);
+  const hu = hitAnim / .55;
+  invulAura.material.opacity = !isOver && g && g.invul > 0 ? (.16 + .12 * Math.sin(tt * 10)) : 0;
+  if (m3d && m3d.visible && !isOver) {
     const vis = fish.visible; fish.visible = false; fishSpr.visible = vis; const play = g && mode === 'play', lat = g ? R.laneX(g.lane) - g.x : 0, gp = 1 + Math.sin(Math.min(1, gulp / .2) * Math.PI) * .2;
-    fishU.uT.value = tt; fishU.uSpd.value = play ? 13 : 6; fishU.uAmp.value = play ? .7 : .4; 
-    fishSpr.position.set(x, fish.position.y + .5, 0); fishSpr.rotation.set(g ? (g.jumpT > 0 ? .32 : g.diveT > 0 ? -.4 : 0) : 0, -lat * .2, -lat * .16); fishSpr.scale.setScalar(gp);
+    const recZ = hu > 0 ? Math.sin(hu * Math.PI) * .55 : 0;
+    const wobZ = hu > 0 ? Math.sin(hu * 24) * .35 * hu : 0;
+    fishU.uT.value = tt; fishU.uSpd.value = play ? 13 : 6; fishU.uAmp.value = play ? .30 : .18; 
+    fishSpr.position.set(x, fish.position.y + .5, recZ); fishSpr.rotation.set((g ? (g.jumpT > 0 ? .32 : g.diveT > 0 ? -.4 : 0) : 0) + pitch * .8, -lat * .2, -lat * .16 + wobZ); fishSpr.scale.setScalar(gp);
   } else fishSpr.visible = false;
-  bubbleStep(dt, x, fish.position.y + .5, g && mode === 'play' ? R.speedAt(dist) : 2, !!(m3d && m3d.visible));
-  // camera sau lưng cá (nghiêng nhẹ theo làn + mở rộng FOV khi bơi nhanh)
+  bubbleStep(dt, x, fish.position.y + .5, g && mode === 'play' ? R.speedAt(dist) : 2, !isOver && !!(m3d && m3d.visible));
+  // camera sau lưng cá (bám mượt theo tầng 1/2, nghiêng nhẹ theo làn + mở rộng FOV khi bơi nhanh/hải lưu)
   shake = Math.max(0, shake - dt * 1.6);
   const sh = shake > 0 ? (Math.random() - .5) * shake * .35 : 0;
-  camera.position.set(x * .55 + sh, 3.5 + air * .25 + sh, 6.6);
-  camera.lookAt(x * .3, 1.0, -9);
+  const camY = baseY + 3.5 + air * .25;
+  camera.position.set(x * .55 + sh, camY + sh, 6.6);
+  camera.lookAt(x * .3, camY - 2.5, -9);
   camera.rotation.z += (g ? -(R.laneX(g.lane) - g.x) * .022 : 0) - (tgtH - hs) * .1;
-  const spd = g && mode === 'play' ? R.speedAt(dist) : 14;
+  const curZone = R.zoneAt(dist, g), spd = g && mode === 'play' ? R.speedAt(dist) : 14;
+  if (mode === 'play' && curZone !== lastZone) {
+    lastZone = curZone;
+    if (curZone === 'cave') showZoneBanner('HANG SAN HÔ PHÁT SÁNG', 'Tầm nhìn huyền ảo · tập trung né chướng ngại');
+    else if (curZone === 'current') showZoneBanner('DÒNG HẢI LƯU', 'Tăng tốc +18%');
+  }
   fovKick = Math.max(0, fovKick - dt * 14); gulp = Math.max(0, gulp - dt);
-  const tFov = 63 + Math.min(8, Math.max(0, spd - 14) * .67) + air * .8 + fovKick;
+  const tFov = 63 + Math.min(8, Math.max(0, spd - 14) * .67) + air * .8 + fovKick + (curZone === 'current' ? 4 : 0);
   if (Math.abs(camera.fov - tFov) > .05) { camera.fov += (tFov - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix(); }
-  // 3 tầng độ sâu (Biome): Rạn san hô ngọc → Vực Sapphire hoàng gia → Đáy biển phát quang
+  // 3 tầng độ sâu (Biome) + sắc thái vùng (hang san hô phát sáng tím xanh, hải lưu xanh ngọc)
   if (dist < 600) {
     const t = dist / 600; fogCol.copy(FOG_NEAR).lerp(FOG_MID, t); sun.color.copy(SUN_NEAR).lerp(SUN_MID, t);
     causticMat.opacity = .45 - t * .15;
@@ -812,10 +1267,30 @@ function frame(now) {
     const t = Math.min(1, (dist - 600) / 800); fogCol.copy(FOG_MID).lerp(FOG_DEEP, t); sun.color.copy(SUN_MID).lerp(SUN_DEEP, t);
     causticMat.opacity = Math.max(.12, .30 - t * .18);
   }
+  if (curZone === 'cave') fogCol.lerp(tmpC.set(0x140b38), .42);
+  else if (curZone === 'current') fogCol.lerp(tmpC.set(0x0c789c), .28);
   scene.background.copy(fogCol); scene.fog.color.copy(fogCol);
   // bong bóng
   if (!calm()) { bubbles.visible = true; for (let i = 0; i < BUB; i++) { bubPos[i * 3 + 1] += bubSpd[i] * dt; bubPos[i * 3 + 2] += (g && mode === 'play' ? R.speedAt(dist) : 2) * dt; if (bubPos[i * 3 + 1] > 7 || bubPos[i * 3 + 2] > 7) { bubPos[i * 3 + 1] = 0; bubPos[i * 3 + 2] = -52; bubPos[i * 3] = (Math.random() - .5) * 14; } } bubGeo.attributes.position.needsUpdate = true; } else bubbles.visible = false;
-  for (const r of rings) if (r.visible) { r.userData.t -= dt; const u = Math.max(0, r.userData.t / .42); r.scale.setScalar(1 + (1 - u) * 4.2); r.material.opacity = u * .9; if (u <= 0) r.visible = false; }
+  // cá đuối manta phát sáng lướt ngang nền trời nước
+  manta.visible = !calm();
+  if (manta.visible) {
+    const mx = ((tt * 2.1) % 34) - 17;
+    manta.position.set(mx, 9.2 + Math.sin(tt * .7) * 1.1, -30 + Math.cos(tt * .35) * 4);
+    manta.rotation.y = Math.PI / 2;
+    const flap = Math.sin(tt * 1.8) * .22;
+    mantaWings[0].rotation.z = flap; mantaWings[1].rotation.z = -flap;
+  }
+  // vệt nước tốc độ khi đang tăng tốc hoàng kim / dòng hải lưu
+  const fastMode = g && mode === 'play' && !calm() && (g.boostT > 0 || curZone === 'current');
+  streams.visible = !!fastMode;
+  if (fastMode) {
+    for (let i = 0; i < STR_N; i++) {
+      strPos[i * 6 + 2] += dt * 42; strPos[i * 6 + 5] += dt * 42;
+      if (strPos[i * 6 + 2] > 6) { const sz = -34 - Math.random() * 10; strPos[i * 6 + 2] = sz; strPos[i * 6 + 5] = sz + 3.2; }
+    }
+    strGeo.attributes.position.needsUpdate = true;
+  }
   trailStep(dt, x, fish.position.y, g && mode === 'play' ? R.speedAt(dist) : 0, tt);
   renderer.render(scene, camera);
   // đo khung hình, tự co độ nét

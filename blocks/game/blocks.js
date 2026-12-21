@@ -31,7 +31,7 @@
   let save = B.normalizeSave(lsJ(K_SAVE));
   B.rollDay(save, todayIso());
   let g = null, mode = 'ready', soft = false, last = 0, glow = 0, shown = 0;
-  const particles = [], flashes = [];
+  const particles = [], flashes = [], dropTrails = [];
   const persist = () => lsSet(K_SAVE, save);
 
   // ---------- vẽ ----------
@@ -70,9 +70,9 @@
     c.globalAlpha = 1;
   }
   function ghostCell(c, x, y, s, id) {
-    c.strokeStyle = COLORS[id]; c.globalAlpha = .6; c.lineWidth = 2;
-    c.beginPath(); c.roundRect(x + 3, y + 3, s - 6, s - 6, s * .16); c.stroke();
-    c.globalAlpha = .12; c.fillStyle = COLORS[id]; c.fill(); c.globalAlpha = 1;
+    c.strokeStyle = COLORS[id]; c.globalAlpha = .72; c.lineWidth = 1.8;
+    c.beginPath(); c.roundRect(x + 2.5, y + 2.5, s - 5, s - 5, s * .18); c.stroke();
+    c.globalAlpha = .14; c.fillStyle = COLORS[id]; c.fill(); c.globalAlpha = 1;
   }
   const idOf = kind => B.KINDS.indexOf(kind) + 1;
 
@@ -103,6 +103,29 @@
       for (const [cx, cy] of B.SHAPES[p.kind][p.rot]) {
         if (p.y + cy >= B.HIDDEN) cell(ctx, (p.x + cx) * CELL, (p.y + cy - B.HIDDEN) * CELL, CELL, id, 1 - warm * .3);
       }
+    }
+    // cảnh báo nguy hiểm nhẹ ở mép trên khi có khối cao trong 4 hàng đầu
+    let danger = false;
+    for (let y = B.HIDDEN; y < B.HIDDEN + 4 && !danger; y++)
+      for (let x = 0; x < B.COLS; x++) if (g.board[y][x]) { danger = true; break; }
+    if (danger && !calm()) {
+      const pu = .18 + .14 * Math.sin(performance.now() / 220);
+      const dg = ctx.createLinearGradient(0, 0, 0, 96);
+      dg.addColorStop(0, 'rgba(246,78,96,' + pu + ')'); dg.addColorStop(1, 'rgba(246,78,96,0)');
+      ctx.fillStyle = dg; ctx.fillRect(0, 0, W, 96);
+    }
+    // vệt sáng rơi thẳng khi hard-drop
+    for (let i = dropTrails.length - 1; i >= 0; i--) {
+      const tr = dropTrails[i];
+      tr.t -= dt;
+      if (tr.t <= 0) { dropTrails.splice(i, 1); continue; }
+      const a = tr.t / .22;
+      const tGrad = ctx.createLinearGradient(0, tr.y0, 0, tr.y1);
+      tGrad.addColorStop(0, 'rgba(255,255,255,0)');
+      tGrad.addColorStop(1, tr.col);
+      ctx.globalAlpha = a * .32; ctx.fillStyle = tGrad;
+      ctx.fillRect(tr.x0 + 2, Math.max(0, tr.y0), tr.w - 4, Math.max(0, tr.y1 - Math.max(0, tr.y0)));
+      ctx.globalAlpha = 1;
     }
     // khối vừa khóa lóe trắng
     for (let i = flashes.length - 1; i >= 0; i--) {
@@ -266,7 +289,22 @@
   function handle(events) {
     let locked = false;
     for (const e of events) {
-      if (e.type === 'drop') { if (e.cells > 2) { shake(); beep(120, .09, 'triangle', .12); } }
+      if (e.type === 'drop') {
+        if (e.cells > 2) {
+          shake(); beep(120, .09, 'triangle', .12);
+          if (!calm()) {
+            const bw = $('boardWrap');
+            bw.classList.remove('dropBounce'); void bw.offsetWidth; bw.classList.add('dropBounce');
+            if (g.piece) {
+              const p = g.piece, sh = B.SHAPES[p.kind][p.rot];
+              const xs = sh.map(([cx]) => p.x + cx), ys = sh.map(([, cy]) => p.y + cy);
+              const x0 = Math.min(...xs) * CELL, w = (Math.max(...xs) - Math.min(...xs) + 1) * CELL;
+              const y1 = (Math.max(...ys) + 1 - B.HIDDEN) * CELL;
+              dropTrails.push({x0, w, y0: y1 - e.cells * CELL, y1, col: COLORS[idOf(p.kind)], t: .22});
+            }
+          }
+        }
+      }
       if (e.type === 'lock') { locked = true; beep(180, .06, 'square', .05); buzz(8); flashes.push({t: .18, cells: e.cells}); }
       if (e.type === 'hold') beep(420, .05, 'sine', .06);
       if (e.type === 'clear') {

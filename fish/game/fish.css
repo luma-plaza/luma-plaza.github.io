@@ -493,3 +493,24 @@ body.calm .rvl .rvRays,body.calm .rvl.shaking .rvEgg{animation:none}
 .reef[data-view=tank]:not(.editing) #panelBody .card>.miniBtn{grid-row:2/4;align-self:center}
 .reef[data-view=tank]:not(.editing) #panelBody .cardMain b{flex-wrap:nowrap!important;flex-direction:row!important}
 .reef[data-view=tank]:not(.editing) #panelBody .cardMain b img{width:28px!important;height:28px!important;max-width:none}
+
+/* bảng thông tin chi tiết cá khi bấm dòng trong bể hoặc bấm giữ cá đang bơi */
+#fishDetail{position:absolute;inset:0;z-index:40;display:grid;place-items:center;padding:20px;
+  background:radial-gradient(ellipse 90% 70% at 50% 50%,rgba(2,14,28,.92),rgba(1,8,18,.78))}
+#fishDetail[hidden]{display:none}
+#fishDetail .fdSheet{width:100%;max-width:330px;text-align:center;color:#eef6ff}
+#fishDetail .fdHero{display:grid;place-items:center;height:110px;margin-bottom:6px}
+#fishDetail .fdHero img,#fishDetail .fdHero .spr{width:110px;height:110px;transform:scale(1.65);filter:drop-shadow(0 8px 18px rgba(0,0,0,.75))}
+#fishDetail h3{position:relative;margin:0 0 8px;padding-bottom:10px;font:700 26px/1.15 "Palatino Linotype",Georgia,serif;letter-spacing:.1em;text-transform:uppercase;
+  background:linear-gradient(180deg,#fffef8,#ffe8a8 55%,#e2a438);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.95))}
+#fishDetail h3::after{content:'';position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:120px;height:1.5px;
+  background:linear-gradient(90deg,transparent,rgba(255,232,168,.85) 50%,transparent)}
+#fishDetail .fdSub{font-size:13px;color:#ffe59e;margin-bottom:12px;text-shadow:0 1px 3px #000}
+#fishDetail .fdProg{height:5px;margin:0 auto 14px;width:85%;background:rgba(255,255,255,.14);overflow:hidden}
+#fishDetail .fdProg i{display:block;height:100%;background:linear-gradient(90deg,#33e0d0,#8bf08a 55%,#ffd35e)}
+#fishDetail .fdStats{display:grid;gap:8px;margin-bottom:18px;text-align:left;font-size:13px}
+#fishDetail .fdStats div{display:flex;justify-content:space-between;padding:4px 2px;border-bottom:1px solid rgba(242,187,72,.22)}
+#fishDetail .fdStats span{color:#b7d3ea}
+#fishDetail .fdStats b{color:#fff6dc}
+#fishDetail .fdBtns{display:grid;gap:10px}

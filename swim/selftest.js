@@ -60,7 +60,7 @@ test('khoảng cách giữa hai hàng luôn đủ để đổi 2 làn ở tốc 
   const need = 2 * 0.12 * R.speedAt(1e9) * 1.0;     // ~6,24 m
   for (const d of [0, 500, 2000, 10000]) assert.ok(R.rowGap(d) > need + 3, 'gap ' + d);
   const g = R.newGame(seeded(5)); g.dist = 3000; for (let i = 0; i < 100; i++) { g.dist += 12; R.gen(g); }
-  const zs = [...new Set(g.obs.filter(o => o.row > 0 && o.type !== 'pearl').map(o => o.z))].sort((a, b) => a - b);
+  const zs = [...new Set(g.obs.filter(o => o.row > 0 && o.type !== 'pearl' && !o.tier).map(o => o.z))].sort((a, b) => a - b);
   for (let i = 1; i < zs.length; i++) assert.ok(zs[i] - zs[i - 1] >= R.rowGap(0) - 1e-9 || zs[i] - zs[i - 1] > 9.4);
 });
 
@@ -75,6 +75,54 @@ test('khúc cua: nằm ở biên đoạn 12 m, không chướng ngại trong vù
     for (let i = 1; i < g.turns.length; i++) assert.ok(g.turns[i].s - g.turns[i - 1].s >= 120);
     for (let i = 2; i < g.turns.length; i++) assert.ok(!(g.turns[i].dir === g.turns[i - 1].dir && g.turns[i].dir === g.turns[i - 2].dir), '3 cua liền một hướng');
     for (const t of g.turns) { const a = R.pathPos(g, t.s - 1e-6, 0), b = R.pathPos(g, t.s + 1e-6, 0); assert.ok(Math.hypot(a.x - b.x, a.z - b.z) < 1e-3, 'đứt đường'); }
+  }
+});
+
+test('dốc riêng 1 làn -> cầu Tầng 2, va chạm tách tầng, vùng cảnh quan & dòng hải lưu', () => {
+  const g = R.newGame(seeded(11));
+  g.noTurns = true; g.noDecks = true; g.decks = [{s0: 10, sRampEnd: 10 + R.RAMP_L, sEnd: 10 + R.RAMP_L + R.DECK_L, sDropEnd: 10 + R.RAMP_L + R.DECK_L + R.DROP_L, rampLane: 1}];
+  clear(g);
+  // đi làn khác (0) -> ở lại Tầng 1
+  g.dist = 15; g.lane = 0; g.x = R.laneX(0); R.step(g, .016);
+  eq(g.tier, 0); eq(g.elev, 0);
+  // vào đúng làn dốc (1) -> lên Tầng 2
+  g.lane = 1; g.x = R.laneX(1); R.step(g, .016);
+  eq(g.tier, 1);
+  // chướng ngại Tầng 1 không va khi đang ở Tầng 2
+  g.obs.push({z: g.dist, lane: 1, type: 'rock', tier: 0, row: 77, hit: false});
+  R.step(g, .016);
+  eq(g.hearts, 3);
+  // ở giữa cầu -> elev tiệm cận ELEV_H
+  g.dist = 10 + R.RAMP_L + R.DECK_L * .5; for (let i = 0; i < 20; i++) R.step(g, .05);
+  assert.ok(g.elev > R.ELEV_H * .9, 'lên gần độ cao Tầng 2');
+  // hết dốc xuống -> về Tầng 1
+  g.dist = 10 + R.RAMP_L + R.DECK_L + R.DROP_L + 2; R.step(g, .016);
+  eq(g.tier, 0);
+  eq(R.zoneAt(0), 'reef');
+  eq(R.zoneAt(150), 'cave');
+  eq(R.zoneAt(270), 'current');
+  assert.ok(R.speedMult(270) > 1, 'dòng hải lưu tăng tốc');
+});
+
+test('sự kiện vui: vòng tăng tốc hoàng kim và rương ngọc trai kho báu', () => {
+  const g = R.newGame(seeded(15)); g.noTurns = true; g.noDecks = true; clear(g);
+  put(g, 'ring', 0, 0); R.step(g, .016);
+  assert.ok(g.boostT > 1 && g.invul > 1 && g.bonus >= 25, 'ăn vòng hoàng kim tăng tốc + bất tử + cộng điểm');
+  put(g, 'chest', 0, 0); R.step(g, .016);
+  eq(g.pearls, 5, 'mở rương kho báu được 5 ngọc trai');
+});
+
+test('ngã ba chọn hướng: rẽ trái vào hang ngọc, rẽ phải vào dòng hải lưu', () => {
+  for (const [d, wantZone] of [[-1, 'cave'], [1, 'current']]) {
+    const g = R.newGame(seeded(21)); g.noDecks = true;
+    const s = 120;
+    g.turns = [{s, dir: 1, done: false, ok: false, fork: true, leftZone: 'cave', rightZone: 'current'}];
+    g.segs = [{s0: 0, x: 0, z: 0, h: 0}, {s0: s, x: 0, z: -s, h: Math.PI / 2}];
+    g.dist = s - 6;
+    eq(R.turnTry(g, d), true);
+    eq(R.zoneAt(s + 20, g), wantZone);
+    const a = R.pathPos(g, s - 1e-4, 0), b = R.pathPos(g, s + 1e-4, 0);
+    assert.ok(Math.hypot(a.x - b.x, a.z - b.z) < 1e-2, 'đường nối liên tục sau khi rẽ ngã ba');
   }
 });
 

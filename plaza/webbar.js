@@ -23,10 +23,10 @@
         'body.hasBar #wrap{margin-top:var(--barH,58px)!important;height:calc(100dvh - var(--barH,58px))!important}' +
         '#webBar .wbLogo{height:44px;width:auto;display:block}' +
         '#webBar .wbMid{flex:1;display:flex;justify-content:center;gap:10px;align-items:center}' +
-        '#webBar button{min-height:38px;padding:4px 14px;border:0;border-radius:10px;font:800 13px/1.1 inherit;color:#fff;cursor:pointer;box-shadow:none}' +
-        '#webBar .wbInstall{background:linear-gradient(180deg,#ffe69a,#f2b843)!important;color:#231902!important;box-shadow:0 2px 0 #8f4c13!important}' +
+        '#webBar button{min-height:38px;padding:4px 14px;border:0;border-radius:0;font:800 13px/1.1 inherit;color:#fff;cursor:pointer;box-shadow:none;background:none}' +
+        '#webBar .wbInstall{background:linear-gradient(90deg,transparent 0%,rgba(242,187,72,.22) 18%,rgba(255,222,130,.36) 50%,rgba(242,187,72,.22) 82%,transparent 100%)!important;color:#fff8de!important;text-shadow:0 1px 3px rgba(0,8,20,.95),0 0 12px rgba(242,187,72,.75)!important;box-shadow:none!important}' +
         '#wbStore{display:flex;gap:8px}' +
-        '#wbStore button{background:#000!important;box-shadow:inset 0 0 0 1px #635e69!important;text-align:left}' +
+        '#wbStore button{background:none!important;box-shadow:none!important;color:#d9e8f6!important;text-shadow:0 1px 3px #000!important;text-align:left}' +
         '#wbStore small{display:block;font-size:9px;font-weight:600;opacity:.75}' +
         '#wbMark{background:none!important;color:#fde1a8!important}' +
         '#wbToast{position:fixed;left:50%;top:68px;transform:translateX(-50%);z-index:995;padding:10px 18px;border-radius:12px;background:#041c32f2;color:#fef4e0;box-shadow:0 8px 24px #000a,inset 0 0 0 1px #dba92c88;font:700 13px/1.3 "Be Vietnam Pro",system-ui,sans-serif;pointer-events:none;opacity:0;transition:opacity .2s}' +

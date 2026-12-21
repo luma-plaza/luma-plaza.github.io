@@ -57,6 +57,32 @@
 
   const speedAt = dist => Math.min(V_MAX, V0 + dist / V_RAMP);
   const rowGap = dist => Math.max(12.2, 20 - dist / 240);   // luôn đủ chỗ đổi 2 làn (2 × 0,12 giây × 26 m/s ≈ 6,24 m)
+  /* Hệ thống cầu nước Tầng 2: dốc riêng Ở 1 TRONG 3 LÀN dẫn lên cầu kính xanh ngọc phía trên, Tầng 1 vẫn chạy bình thường bên dưới */
+  const ELEV_H = 3.8, RAMP_L = 18, DECK_L = 56, DROP_L = 14;
+  function deckY(d, s) {
+    if (!d || s < d.s0 || s > d.sDropEnd) return 0;
+    if (s < d.sRampEnd) { const t = (s - d.s0) / RAMP_L; return ELEV_H * t * t * (3 - 2 * t); }
+    if (s <= d.sEnd) return ELEV_H;
+    const t = 1 - (s - d.sEnd) / DROP_L; return ELEV_H * t * t * (3 - 2 * t);
+  }
+  function deckPitch(d, s) {
+    if (!d || s < d.s0 || s > d.sDropEnd) return 0;
+    return Math.atan2(deckY(d, s + .5) - deckY(d, s - .5), 1);
+  }
+  function deckAt(g, s) {
+    if (!g || !g.decks) return null;
+    for (const d of g.decks) if (s >= d.s0 && s <= d.sDropEnd) return d;
+    return null;
+  }
+  const elevAt = (s, tier, g) => tier ? deckY(deckAt(g, s), s) : 0;
+  const slopeAt = (s, tier, g) => tier ? deckPitch(deckAt(g, s), s) : 0;
+  function zoneAt(s, g) {
+    if (g && g.chosenZone && s < g.zoneUntil) return g.chosenZone;
+    if (s < 120) return 'reef';
+    const idx = Math.floor((s - 120) / 120) % 3;
+    return idx === 0 ? 'cave' : idx === 1 ? 'current' : 'reef';
+  }
+  const speedMult = (s, g) => zoneAt(s, g) === 'current' ? 1.18 : 1;
 
   function newGame(rng, perkId, power) {
     rng = rng || Math.random;
@@ -65,7 +91,9 @@
       lane: 0, x: 0, fromX: 0, moveT: 1,                     // x: vị trí ngang hiện tại (mét), moveT 0..1 trong lúc đổi làn
       jumpT: 0, diveT: 0, claimed: 0, pearlClaimed: 0, perk: perkOf(perkId, power),
       obs: [], nextZ: 22, events: [], rowId: 0,
-      turns: [], segs: [{s0: 0, x: 0, z: 0, h: 0}], nextTurnS: TURN_FIRST, noTurns: false
+      turns: [], segs: [{s0: 0, x: 0, z: 0, h: 0}], nextTurnS: TURN_FIRST, noTurns: false,
+      tier: 0, elev: 0, pitch: 0, decks: [], nextDeckS: 96, boostT: 0,
+      chosenZone: null, zoneUntil: 0
     };
     gen(g);
     return g;
@@ -81,8 +109,15 @@
     while (g.nextTurnS < g.dist + SPAWN_AHEAD + 60) {
       const r = g.rng, n = g.turns.length; let dir = r() < .5 ? -1 : 1;
       if (n >= 2 && g.turns[n - 1].dir === dir && g.turns[n - 2].dir === dir) dir = -dir;      // tối đa 2 lần liền một hướng
-      const s = g.nextTurnS, sg = segAt(g, s), c = pathPos(g, s, 0);
-      g.turns.push({s, dir, done: false, ok: false});
+      let s = g.nextTurnS;
+      for (let k = 0; k < 6; k++) {
+        const hitDeck = g.decks && g.decks.find(d => s >= d.s0 - 16 && s <= d.sDropEnd + 16);
+        if (!hitDeck) break;
+        s = Math.ceil((hitDeck.sDropEnd + 20) / TURN_TILE) * TURN_TILE;
+      }
+      const sg = segAt(g, s), c = pathPos(g, s, 0);
+      const isFork = n % 2 === 1;
+      g.turns.push(isFork ? {s, dir, done: false, ok: false, fork: true, leftZone: 'cave', rightZone: 'current'} : {s, dir, done: false, ok: false});
       g.segs.push({s0: s, x: c.x, z: c.z, h: sg.h + dir * Math.PI / 2});
       g.nextTurnS = s + TURN_TILE * (10 + Math.floor(r() * 7));                      // cách nhau 120–192 m
     }
@@ -101,11 +136,56 @@
   function turnTry(g, dir) {
     if (g.over) return false;
     const t = g.turns.find(t => !t.done);
-    if (!t || t.dir !== dir || g.dist < t.s - turnWindow(g) || g.dist > t.s + TURN_GRACE) return false;
-    t.done = t.ok = true; g.bonus += 10; g.events.push({e: 'turn', dir}); return true;
+    if (!t || (!t.fork && t.dir !== dir) || (t.fork && dir !== -1 && dir !== 1) || g.dist < t.s - turnWindow(g) || g.dist > t.s + TURN_GRACE) return false;
+    if (t.fork && t.dir !== dir) {
+      t.dir = dir;
+      const si = g.segs.findIndex(sg => sg.s0 === t.s);
+      if (si > 0) {
+        const prev = g.segs[si - 1];
+        g.segs[si].h = prev.h + dir * Math.PI / 2;
+        for (let k = si + 1; k < g.segs.length; k++) {
+          const p = g.segs[k - 1], dLen = g.segs[k].s0 - p.s0;
+          g.segs[k].x = p.x + Math.sin(p.h) * dLen;
+          g.segs[k].z = p.z - Math.cos(p.h) * dLen;
+          const tk = g.turns.find(tr => tr.s === g.segs[k].s0);
+          g.segs[k].h = p.h + (tk ? tk.dir : 1) * Math.PI / 2;
+        }
+      }
+    }
+    if (t.fork) { g.chosenZone = dir < 0 ? t.leftZone : t.rightZone; g.zoneUntil = t.s + 140; }
+    t.done = t.ok = true; g.bonus += 10; g.events.push({e: 'turn', dir, fork: !!t.fork, zone: t.fork ? g.chosenZone : null}); return true;
+  }
+  function genDecks(g) {
+    if (g.noDecks) return;
+    while (g.nextDeckS < g.dist + SPAWN_AHEAD + 60) {
+      let s0 = g.nextDeckS;
+      const total = RAMP_L + DECK_L + DROP_L;
+      for (let k = 0; k < 4; k++) {
+        const ht = g.turns.find(t => t.s >= s0 - 16 && t.s <= s0 + total + 16);
+        if (!ht) break;
+        s0 = ht.s + TURN_ZONE + 12;
+      }
+      const rampLane = pick(g.rng, [-1, 0, 1]);
+      const d = {s0, sRampEnd: s0 + RAMP_L, sEnd: s0 + RAMP_L + DECK_L, sDropEnd: s0 + total, rampLane};
+      g.decks.push(d);
+      g.nextDeckS = d.sDropEnd + 84 + Math.floor(g.rng() * 48);
+      // chuỗi ngọc trai dẫn hướng trên dốc riêng & dọc cầu Tầng 2
+      for (let s = d.s0 + 3; s < d.sRampEnd - 1; s += 3.5) g.obs.push({z: s, lane: rampLane, type: 'pearl', tier: 1, row: -99, hit: false});
+      const deckLane = pick(g.rng, [-1, 0, 1]);
+      for (let s = d.sRampEnd + 6; s < d.sEnd - 4; s += 4.2) g.obs.push({z: s, lane: deckLane, type: 'pearl', tier: 1, row: -99, hit: false});
+      // 1–2 chướng ngại nhẹ trên Tầng 2 (luôn chừa >= 2 làn trống) + rương ngọc trai kho báu
+      const blockLane = pick(g.rng, [-1, 0, 1].filter(l => l !== deckLane));
+      g.obs.push({z: d.sRampEnd + DECK_L * .38, lane: blockLane, type: 'coral', tier: 1, row: ++g.rowId, hit: false});
+      g.obs.push({z: d.sRampEnd + DECK_L * .52, lane: deckLane, type: 'chest', tier: 1, row: -98, hit: false});
+      if (g.rng() < .7) {
+        const bl2 = pick(g.rng, [-1, 0, 1].filter(l => l !== deckLane));
+        g.obs.push({z: d.sRampEnd + DECK_L * .72, lane: bl2, type: 'net', tier: 1, row: ++g.rowId, hit: false});
+      }
+    }
   }
   function gen(g) {
     genTurns(g);
+    genDecks(g);
     while (g.nextZ < g.dist + SPAWN_AHEAD) {
       const zt = g.turns.find(t => Math.abs(g.nextZ - t.s) < TURN_ZONE);
       if (zt) { g.nextZ = zt.s + TURN_ZONE; continue; }
@@ -120,6 +200,7 @@
       for (const l of use) g.obs.push({z, lane: l, type: pick(r, kinds), row, hit: false});
       for (const l of [-1, 0, 1]) if (!use.includes(l) && l !== free && r() < .5 && !inZone(g, z)) g.obs.push({z, lane: l, type: 'pearl', row, hit: false});
       if (r() < .7) for (let k = 1; k <= 3; k++) if (!inZone(g, z - 2.2 * k - 1)) g.obs.push({z: z - 2.2 * k - 1, lane: free, type: 'pearl', row: -row, hit: false});   // vệt ngọc dẫn qua làn trống
+      if (g.dist > 40 && r() < .14 && !inZone(g, z)) g.obs.push({z, lane: free, type: 'ring', row: -row, hit: false});   // vòng tăng tốc hoàng kim ở làn trống
       g.nextZ += rowGap(g.dist) + r() * 5;
     }
   }
@@ -146,17 +227,36 @@
   function step(g, dt) {
     if (g.over) return g;
     g.t += dt; g.invul = Math.max(0, g.invul - dt);
-    g.dist += speedAt(g.dist) * dt;
+    if (g.boostT > 0) g.boostT = Math.max(0, g.boostT - dt);
+    const boostMult = g.boostT > 0 ? 1.28 : 1;
+    g.dist += speedAt(g.dist) * speedMult(g.dist, g) * boostMult * dt;
     if (g.moveT < 1) { g.moveT = Math.min(1, g.moveT + dt / ((g.perk && g.perk.lane) || LANE_TIME)); const k = g.moveT * g.moveT * (3 - 2 * g.moveT); g.x = g.fromX + (laneX(g.lane) - g.fromX) * k; }
     else g.x = laneX(g.lane);
     if (g.jumpT > 0) g.jumpT = Math.max(0, g.jumpT - dt);
     if (g.diveT > 0) g.diveT = Math.max(0, g.diveT - dt);
+    // dốc riêng 1 làn -> cầu nước Tầng 2
+    const activeDeck = deckAt(g, g.dist);
+    if (activeDeck && g.tier === 0 && g.dist >= activeDeck.s0 && g.dist <= activeDeck.sRampEnd && g.lane === activeDeck.rampLane) {
+      g.tier = 1; g.events.push({e: 'rampUp', lane: activeDeck.rampLane});
+    }
+    let tgtY = 0, tgtPitch = 0;
+    if (g.tier === 1 && activeDeck) {
+      tgtY = deckY(activeDeck, g.dist); tgtPitch = deckPitch(activeDeck, g.dist);
+    } else if (g.tier === 1 && !activeDeck) {
+      g.tier = 0; g.events.push({e: 'rampDown'});
+    }
+    const lerpE = Math.min(1, dt * 12);
+    g.elev += (tgtY - g.elev) * lerpE;
+    g.pitch += (tgtPitch - g.pitch) * Math.min(1, dt * 10);
     for (const o of g.obs) {
       if (o.hit) continue;
+      if ((o.tier || 0) !== g.tier) continue;
       const dz = o.z - g.dist;                              // >0: còn ở phía trước
       if (dz > .55 || dz < -.55) continue;
       if (Math.abs(g.x - laneX(o.lane)) > LANE_W * .45) continue;
       if (o.type === 'pearl') { o.hit = true; g.pearls++; g.bonus += Math.round(PEARL_BONUS * ((g.perk && g.perk.pearl) || 1)); g.events.push({e: 'pearl'}); continue; }
+      if (o.type === 'ring') { o.hit = true; g.boostT = 2.2; g.invul = Math.max(g.invul, 2.2); g.bonus += 25; g.events.push({e: 'ring'}); continue; }
+      if (o.type === 'chest') { o.hit = true; g.pearls += 5; g.bonus += Math.round(PEARL_BONUS * 5 * ((g.perk && g.perk.pearl) || 1)); g.events.push({e: 'chest'}); continue; }
       if (dodges(g, o.type)) continue;
       if (g.invul > 0) continue;
       o.hit = true; g.hearts--; g.invul = (g.perk && g.perk.invul) || INVUL; g.events.push({e: 'hit', type: o.type});
@@ -167,6 +267,7 @@
       if (g.invul <= 0 && !g.over) { g.hearts--; g.invul = (g.perk && g.perk.invul) || INVUL; g.events.push({e: 'hit', type: 'wall'}); if (g.hearts <= 0) { g.over = true; g.events.push({e: 'over'}); } }
     }
     g.obs = g.obs.filter(o => o.z > g.dist - BEHIND);
+    if (g.decks) g.decks = g.decks.filter(d => d.sDropEnd > g.dist - 30);
     gen(g);
     return g;
   }
@@ -235,7 +336,7 @@
 
   return {
     PERKS, perkOf, perkLines, perkStats, VARIANT_POWER, LANES, LANE_W, HEARTS, INVUL, JUMP_T, JUMP_H, DIVE_T, REWARD_TIERS, PEARL_TIERS, DAILY_GOLD_CAP, TYPES, PEARL_BONUS,
-    TURN_TILE, TURN_ZONE, TURN_GRACE, turnWindow, turnAhead, turnTry, segAt, pathPos, newGame, step, laneMove, jump, dive, air, deep, dodges, drain, score, speedAt, rowGap, laneX, gen,
+    TURN_TILE, TURN_ZONE, TURN_GRACE, turnWindow, turnAhead, turnTry, segAt, pathPos, ELEV_H, RAMP_L, DECK_L, DROP_L, deckY, deckPitch, deckAt, elevAt, slopeAt, zoneAt, speedMult, newGame, step, laneMove, jump, dive, air, deep, dodges, drain, score, speedAt, rowGap, laneX, gen,
     SHOP_CATS, SHOP, itemById, isOwned, buy, equip, equipped, tierGold, nextTier, pearlGold, nextPearlTier, newSave, normalizeSave, rollDay, claim, endGame
   };
 });

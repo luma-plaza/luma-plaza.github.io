@@ -3,6 +3,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overscroll-behavior:none}
 body{--display:"Baloo 2","Be Vietnam Pro",system-ui,sans-serif;
+  --serif:"Palatino Linotype","Book Antiqua",Georgia,"Times New Roman",serif;
   --hair:rgba(255,255,255,.16);
   --glass:rgba(var(--blue-10-rgb),.86);--glass2:rgba(var(--blue-9-rgb),.92);
   --gold0:var(--gold-0);--gold1:var(--gold-1);--gold2:var(--gold-2);--gold3:var(--gold-4);--dim:var(--blue-2);
@@ -76,10 +77,14 @@ svg{width:26px;height:26px;display:block}
 #overlay > div{width:100%;max-width:368px;padding:18px 18px 16px;border-radius:20px;border:2px solid transparent;overflow:hidden;
   background:var(--panel-bg) padding-box,var(--lux-rim) border-box;
   box-shadow:0 18px 46px rgba(0,0,0,.78),inset 0 1px 0 rgba(255,248,224,.22)}
-.menuHero{position:relative;height:122px;margin:-18px -18px 10px;border-radius:18px 18px 0 0;overflow:hidden;
-  background:url(../img/menu-hero.webp) center/cover no-repeat;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;
-  border-bottom:1.5px solid rgba(var(--gold-2-rgb),.45)}
-.menuHero::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(var(--blue-10-rgb),.88) 100%);pointer-events:none}
+.menuHero{position:relative;height:132px;margin:-12px -8px 10px;border:0!important;border-radius:0!important;overflow:visible;
+  background:none!important;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px}
+.menuHero::before{content:'';position:absolute;inset:0;background:url(../img/menu-hero.webp) center/cover no-repeat;pointer-events:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 18%,#000 82%,transparent 100%),linear-gradient(180deg,transparent 0%,#000 22%,#000 68%,transparent 100%);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent 0%,#000 18%,#000 82%,transparent 100%),linear-gradient(180deg,transparent 0%,#000 22%,#000 68%,transparent 100%);
+  mask-composite:intersect}
+.menuHero::after{display:none!important}
 .menuHero h2{position:relative;z-index:1;margin:0!important}
 #overlay h2{margin:0 0 6px;text-align:center;font:900 29px/1.1 var(--display);letter-spacing:.05em;
   background:linear-gradient(180deg,var(--gold-0),var(--gold-1) 55%,var(--gold-2));-webkit-background-clip:text;background-clip:text;color:transparent;
@@ -189,3 +194,63 @@ html body #turnCue.hot span{font-size:31px}
 .pPop.big{font-size:40px;color:#fff6c8;text-shadow:0 0 16px #ffd36a,0 0 32px #ffae2e}
 @keyframes pPopUp{0%{opacity:0;transform:translate(-50%,-30%) scale(.4)}18%{opacity:1;transform:translate(-50%,-60%) scale(1.25)}100%{opacity:0;transform:translate(-50%,-190%) scale(1)}}
 .pFly{position:absolute;z-index:7;pointer-events:none;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff 0,#f1ecff 35%,#bcd8f5 70%,#7fa6d8);box-shadow:0 0 12px 3px rgba(190,235,255,.85),0 0 24px 6px rgba(150,210,255,.5)}
+
+/* ===== Kiểu chữ Genshin / AAA (serif sang trọng, vàng ngà phát sáng, vạch mảnh + kim cương, không đóng khung) ===== */
+html body .rnLogo{font:700 22px/1 var(--serif);letter-spacing:.14em;text-transform:uppercase;
+  background:linear-gradient(180deg,#fffef8 0%,#ffe8a8 55%,#df9f32 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:none!important;filter:drop-shadow(0 2px 3px rgba(2,10,24,.95)) drop-shadow(0 0 12px rgba(242,187,72,.38))}
+html body .rnGear svg{width:26px;height:26px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.85))}
+html body .rnMeters b{font:700 50px/1 var(--serif);letter-spacing:.03em;
+  background:linear-gradient(180deg,#fffef8 0%,#fff0c4 48%,#f0b949 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-stroke:0;text-shadow:none!important;
+  filter:drop-shadow(0 2px 3px rgba(2,12,28,.95)) drop-shadow(0 0 14px rgba(255,214,120,.38))}
+html body .rnMeters small{font:700 10.5px/1.1 var(--font);letter-spacing:.45em;padding-left:.45em;
+  color:#fff2cc;text-shadow:0 1px 3px rgba(2,10,24,.95),0 0 10px rgba(242,187,72,.45)!important}
+html body .rnPearls b{font:700 25px/1 var(--serif);letter-spacing:.03em;color:#fff8e0;
+  text-shadow:0 1px 2px rgba(2,10,24,.95),0 2px 6px rgba(2,10,24,.9),0 0 10px rgba(255,214,120,.45)!important}
+html body .rnTier span{font:700 11.5px/1.1 var(--font);letter-spacing:.04em;color:#eef6ff;
+  text-shadow:0 1px 3px rgba(2,10,24,.95),0 0 8px rgba(0,18,38,.8)!important}
+html body .rnTier span:last-child{color:#ffe59e}
+/* tiêu đề & điểm lớn trong bảng phủ (#overlay): hết bị tối đen, nổi bật kiểu Genshin */
+html body #overlay h2{position:relative;margin:0 0 12px;padding-bottom:10px;text-align:center;
+  font:700 32px/1.15 var(--serif);letter-spacing:.12em;text-transform:uppercase;
+  background:linear-gradient(180deg,#fffef8 0%,#ffe8a8 52%,#e2a438 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:none!important;filter:drop-shadow(0 2px 2px rgba(2,10,24,.95)) drop-shadow(0 0 14px rgba(242,187,72,.45))}
+html body #overlay h2::after{content:'';position:absolute;left:50%;bottom:0;transform:translateX(-50%);
+  width:136px;height:2px;background:linear-gradient(90deg,transparent,rgba(255,232,168,.85) 35%,#fff9e2 50%,rgba(255,232,168,.85) 65%,transparent)}
+html body #overlay h2::before{content:'';position:absolute;left:50%;bottom:-3px;transform:translateX(-50%) rotate(45deg);
+  width:7px;height:7px;background:#fff5d1;box-shadow:0 0 8px rgba(242,187,72,.95)}
+html body #overlay .big{text-align:center;font:700 58px/1.05 var(--serif);letter-spacing:.04em;margin:6px 0 8px;
+  background:linear-gradient(180deg,#ffffff 0%,#fff2ce 50%,#f0b949 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:none!important;filter:drop-shadow(0 3px 4px rgba(2,10,24,.95)) drop-shadow(0 0 18px rgba(255,214,120,.38))}
+html body #overlay p,html body .menuSub,html body .menuMeta{color:#eef6ff;letter-spacing:.03em;
+  text-shadow:0 1px 3px rgba(0,8,20,.95),0 0 10px rgba(0,12,28,.75)}
+html body #overlay p b,html body .menuMeta b{color:#ffe59e}
+html body #overlay .btnGold,html body #overlay #goBtn{font:700 17px/1 var(--serif);letter-spacing:.14em;text-transform:uppercase}
+/* gợi ý khúc cua & chữ bay ăn ngọc trai */
+html body #turnCue span{font:700 26px/1 var(--serif);letter-spacing:.12em;text-transform:uppercase;
+  background:linear-gradient(180deg,#fffef8,#ffe8a8 55%,#e2a438);-webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-stroke:0;text-shadow:none!important;filter:drop-shadow(0 2px 3px rgba(2,10,24,.95)) drop-shadow(0 0 14px rgba(242,187,72,.75))}
+html body .pPop{font:700 32px/1 var(--serif);letter-spacing:.05em;color:#fffdf6;-webkit-text-stroke:0;
+  text-shadow:0 2px 4px rgba(2,12,28,.95),0 0 14px rgba(159,233,255,.9),0 0 26px rgba(95,208,255,.65)}
+html body .pPop small{font:700 11.5px/1 var(--font);letter-spacing:.22em;color:#ffe59e}
+html body .pPop.big{font-size:42px;color:#fff4c2;text-shadow:0 2px 4px rgba(2,12,28,.95),0 0 16px rgba(255,211,106,.95),0 0 32px rgba(255,174,46,.7)}
+/* banner vùng / Tầng 2 kiểu Genshin (không hộp) + nháy đỏ viền khi mất tim */
+#zoneBanner{position:absolute;left:0;right:0;top:19%;text-align:center;pointer-events:none;z-index:8;opacity:0;transform:translateY(8px);transition:opacity .35s,transform .4s}
+#zoneBanner.on{opacity:1;transform:translateY(0)}
+#zoneBanner b{display:block;font:700 22px/1.2 var(--serif);letter-spacing:.14em;text-transform:uppercase;
+  background:linear-gradient(180deg,#fffef8 0%,#ffe8a8 55%,#e2a438 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 4px rgba(2,10,24,.95)) drop-shadow(0 0 14px rgba(242,187,72,.5))}
+#zoneBanner small{display:inline-block;margin-top:4px;padding-top:4px;border-top:1px solid rgba(255,232,168,.5);
+  font:700 11px/1.2 var(--font);letter-spacing:.08em;color:#e8f6ff;text-shadow:0 1px 3px rgba(2,10,24,.95)}
+#hitVignette{position:absolute;inset:0;pointer-events:none;z-index:7;opacity:0;
+  background:radial-gradient(ellipse 75% 75% at 50% 50%,transparent 48%,rgba(220,30,55,.65) 100%)}
+#hitVignette.on{animation:hitFlash .45s ease-out forwards}
+@keyframes hitFlash{0%{opacity:1}100%{opacity:0}}
+/* bỏ bo tròn & viền nút trong SWIM, feather nhẹ 4 cạnh menuHero */
+html body #overlay .menuHero{border:0!important;border-radius:0!important;background:none!important;overflow:visible}
+html body #overlay button,html body .pick button,html body .btnGold,html body .btnGhost{border-radius:0!important;border:0!important;box-shadow:none!important}
