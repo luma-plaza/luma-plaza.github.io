@@ -284,55 +284,63 @@ body.calm .pHero::after,body.calm .zCard::after{animation:none;display:none}
   background:rgba(var(--plum-10-rgb),.8)!important;box-shadow:inset 0 0 0 1px rgba(var(--gold-3-rgb),.65)!important}
 
 /* bảng điểm danh theo lịch tháng (7 cột chuẩn lịch + mốc tích lũy tháng + điểm danh bù) */
-#stage .cbox.calBox{overflow-y:auto;max-height:90%;padding:16px 14px 14px;text-align:center;max-width:418px}
+#stage .cbox.calBox{overflow-y:auto;max-height:92%;padding:18px 14px 16px;text-align:center;max-width:420px;
+  border:2px solid transparent!important;border-radius:22px!important;
+  background:radial-gradient(120% 45% at 50% -6%,rgba(var(--gold-2-rgb),.20),transparent 62%),var(--dlgBg) padding-box,var(--lux-rim) border-box!important;
+  box-shadow:0 20px 50px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,248,224,.28)!important}
 #stage .cbox.calBox::before{display:none}
-#stage .cbox.calBox h2{text-align:center;font-size:15.5px;margin:2px 34px 10px;letter-spacing:.14em}
+#stage .cbox.calBox h2{text-align:center;font:900 18px/1.1 var(--display);margin:2px 36px 10px;letter-spacing:.12em;
+  background:linear-gradient(180deg,var(--gold-0),var(--gold-1) 52%,var(--gold-2));-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 8px rgba(var(--gold-2-rgb),.32))}
 #stage .cbox.calBox h2::after{margin:8px auto 0}
-.calMeta{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:9px}
-.calPill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:9px;border:1px solid transparent;
+.calMeta{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.calPill{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:12px;border:1.5px solid transparent;
   background:var(--lux-bg) padding-box,var(--lux-rim) border-box;box-shadow:var(--lux-sh);
-  font:700 11px/1.2 var(--font);color:var(--gold-0)}
-.calPill b{font:800 12px/1 var(--display);color:var(--gold-1)}
-.calMiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px}
-#stage .calM{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:46px;padding:5px 4px;border-radius:10px;border:1px solid transparent;
-  background:rgba(var(--blue-10-rgb),.82) padding-box,linear-gradient(180deg,rgba(var(--gold-3-rgb),.5),rgba(var(--gold-5-rgb),.26)) border-box!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 2px 6px rgba(0,0,0,.35)!important;color:var(--gray-1)}
+  font:700 11.5px/1.2 var(--font);color:var(--gold-0)}
+.calPill b{font:800 13px/1 var(--display);color:var(--gold-1)}
+.calMiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+#stage .calM{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:50px;padding:6px 4px;border-radius:12px;border:1.5px solid transparent;
+  background:var(--lux-bg) padding-box,linear-gradient(160deg,rgba(var(--gold-2-rgb),.65),rgba(var(--gold-6-rgb),.35)) border-box!important;
+  box-shadow:var(--lux-sh)!important;color:var(--gray-1)}
 #stage .calM:disabled{opacity:1;cursor:default;filter:none}
-.calM small{font:700 10px/1 var(--font);color:var(--gray-2)}
-.calM b{display:flex;align-items:center;gap:3px;font:800 13px/1 var(--display);color:var(--gold-1)}
-.calM .goldI{width:13px;height:13px}
-#stage .calM.ready{background:linear-gradient(180deg,rgba(var(--gold-4-rgb),.45),rgba(var(--gold-7-rgb),.75)) padding-box,var(--lux-rim) border-box!important;
-  box-shadow:0 0 12px rgba(var(--gold-2-rgb),.45)!important;animation:evPulse 1.8s ease-in-out infinite}
+.calM small{font:700 10.5px/1 var(--font);color:var(--blue-1)}
+.calM b{display:flex;align-items:center;gap:3px;font:900 14px/1 var(--display);color:var(--gold-1)}
+.calM .goldI{width:14px;height:14px}
+#stage .calM.ready{background:linear-gradient(180deg,rgba(var(--gold-4-rgb),.6),rgba(var(--gold-7-rgb),.88)) padding-box,var(--lux-rim) border-box!important;
+  box-shadow:0 0 14px rgba(var(--gold-2-rgb),.55)!important;animation:evPulse 1.8s ease-in-out infinite}
 #stage .calM.ready small{color:#fff}
-#stage .calM.claimed{opacity:.58;background:rgba(var(--blue-10-rgb),.55) padding-box,linear-gradient(180deg,rgba(var(--green-3-rgb),.55),rgba(var(--green-5-rgb),.25)) border-box!important}
-#stage .calM.claimed b{color:var(--green-2)}
-.calBar{height:5px;border-radius:3px;background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 1px rgba(var(--gold-3-rgb),.28);overflow:hidden;margin-bottom:10px}
-.calBar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold-4),var(--gold-1));transition:width .25s ease}
-.calDow{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:5px}
-.calDow span{font:800 10px/1 var(--font);letter-spacing:.08em;color:var(--gold-2);opacity:.85;text-align:center}
+#stage .calM.claimed{opacity:.72;background:linear-gradient(180deg,rgba(var(--green-6-rgb),.45),rgba(var(--blue-10-rgb),.85)) padding-box,linear-gradient(180deg,rgba(var(--green-2-rgb),.7),rgba(var(--green-6-rgb),.4)) border-box!important}
+#stage .calM.claimed b{color:var(--green-1)}
+.calBar{height:9px;border-radius:999px;background:rgba(0,0,0,.62);box-shadow:inset 0 0 0 1px rgba(var(--gold-2-rgb),.32);overflow:hidden;margin-bottom:11px}
+.calBar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--gold-4),var(--gold-0) 60%,var(--gold-2));box-shadow:0 0 10px rgba(var(--gold-2-rgb),.65);transition:width .25s ease}
+.calDow{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:6px}
+.calDow span{font:800 10.5px/1 var(--font);letter-spacing:.08em;color:var(--gold-1);text-align:center}
 .calGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
 .calEmpty{min-height:48px}
-#stage .calCell{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:50px;padding:4px 2px;border-radius:10px;border:1px solid transparent;
-  background:rgba(var(--blue-10-rgb),.78) padding-box,linear-gradient(180deg,rgba(var(--gold-3-rgb),.42),rgba(var(--blue-5-rgb),.36)) border-box!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important;color:var(--gray-1);cursor:default}
-.calCell .cD{font:800 12px/1 var(--display);color:#fff}
-.calCell .cR{display:inline-flex;align-items:center;gap:2px;font:700 10px/1 var(--font);color:var(--gold-1)}
-.calCell .cR .goldI{width:11px;height:11px}
-.calCell .cMk{position:absolute;top:2px;right:3px;font:800 8px/1 var(--font);color:var(--gold-1)}
-#stage .calCell.special{background:linear-gradient(180deg,rgba(var(--gold-6-rgb),.32),rgba(var(--blue-10-rgb),.82)) padding-box,var(--lux-rim) border-box!important}
-#stage .calCell.done{background:linear-gradient(180deg,rgba(var(--green-6-rgb),.38),rgba(var(--blue-10-rgb),.78)) padding-box,linear-gradient(180deg,rgba(var(--green-2-rgb),.65),rgba(var(--gold-3-rgb),.35)) border-box!important}
-#stage .calCell.done .cD{color:var(--green-2)}
-#stage .calCell.done .cOk{font:900 13px/1 var(--font);color:var(--gold-1)}
-#stage .calCell.today{cursor:pointer;background:linear-gradient(180deg,var(--gold-2),var(--gold-5)) padding-box,var(--lux-rim) border-box!important;
-  box-shadow:0 0 14px rgba(var(--gold-2-rgb),.55),inset 0 1px 0 rgba(255,255,255,.5)!important}
-#stage .calCell.today .cD,#stage .calCell.today .cR{color:var(--blue-10)}
-#stage .calCell.missed{cursor:pointer;border:1px dashed rgba(var(--gold-2-rgb),.78)!important;
-  background:linear-gradient(180deg,rgba(var(--gold-7-rgb),.42),rgba(var(--blue-10-rgb),.86))!important;box-shadow:inset 0 1px 0 rgba(255,240,200,.14)!important}
-#stage .calCell.missed .cTag{padding:1px 5px;border-radius:5px;background:linear-gradient(180deg,var(--gold-2),var(--gold-4));color:var(--blue-10);font:800 8.5px/1.2 var(--font);letter-spacing:.03em}
+#stage .calCell{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:4px 2px;border-radius:12px;border:1px solid transparent;
+  background:linear-gradient(180deg,rgba(16,46,86,.78),rgba(6,18,38,.90)) padding-box,linear-gradient(180deg,rgba(var(--gold-2-rgb),.34),rgba(var(--blue-5-rgb),.28)) border-box!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 2px 6px rgba(0,0,0,.35)!important;color:var(--gray-1);cursor:default}
+.calCell .cD{font:800 12.5px/1 var(--display);color:#fff}
+.calCell .cR{display:inline-flex;align-items:center;gap:2px;font:700 10.5px/1 var(--font);color:var(--gold-1)}
+.calCell .cR .goldI{width:12px;height:12px}
+.calCell .cMk{position:absolute;top:2px;right:3px;font:800 8px/1 var(--font);color:var(--gold-0)}
+#stage .calCell.special{background:linear-gradient(180deg,rgba(var(--gold-5-rgb),.38),rgba(var(--blue-10-rgb),.88)) padding-box,var(--lux-rim) border-box!important;box-shadow:0 0 10px rgba(var(--gold-2-rgb),.25)!important}
+#stage .calCell.done{background:linear-gradient(180deg,rgba(var(--green-4-rgb),.58),rgba(var(--green-7-rgb),.85)) padding-box,linear-gradient(180deg,rgba(var(--green-1-rgb),.8),rgba(var(--gold-2-rgb),.5)) border-box!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 2px 8px rgba(var(--green-5-rgb),.35)!important}
+#stage .calCell.done .cD{color:#fff}
+#stage .calCell.done .cOk{font:900 13.5px/1 var(--font);color:var(--gold-0)}
+#stage .calCell.today{cursor:pointer;background:linear-gradient(180deg,var(--gold-0),var(--gold-3)) padding-box,var(--lux-rim) border-box!important;
+  box-shadow:0 0 16px rgba(var(--gold-2-rgb),.65),inset 0 1px 0 #fff!important}
+#stage .calCell.today .cD,#stage .calCell.today .cR{color:var(--gold-9)}
+#stage .calCell.missed{cursor:pointer;border:1px solid rgba(var(--gold-2-rgb),.52)!important;
+  background:linear-gradient(180deg,rgba(56,36,12,.86),rgba(20,14,10,.92))!important;box-shadow:inset 0 1px 0 rgba(255,240,200,.18),0 2px 6px rgba(0,0,0,.38)!important}
+#stage .calCell.missed .cTag{padding:1.5px 5px;border-radius:6px;background:linear-gradient(180deg,var(--gold-1),var(--gold-3));color:var(--gold-9);font:800 8.5px/1.2 var(--font);letter-spacing:.02em;box-shadow:0 1px 2px #0006}
 #stage .calCell.missed:active,#stage .calCell.today:active{transform:scale(.94)}
-#stage .calCell.future{opacity:.88}
-#stage #ciGo{width:100%;margin-top:11px;min-height:42px;font:800 13px/1 var(--font);letter-spacing:.08em;text-transform:uppercase}
-.calHint{margin:7px 2px 0;font:500 10.5px/1.4 var(--font);color:var(--gray-3);text-align:center}
+#stage .calCell.future{opacity:.95}
+#stage #ciGo{width:100%;margin-top:12px;min-height:46px;border-radius:14px;font:900 14.5px/1 var(--display);letter-spacing:.06em;text-transform:uppercase}
+#stage #ciGo:disabled{border:1.5px solid transparent!important;color:var(--blue-2)!important;text-shadow:none!important;opacity:.85!important;
+  background:var(--lux-bg) padding-box,linear-gradient(160deg,rgba(var(--gold-3-rgb),.38),rgba(var(--blue-5-rgb),.38)) border-box!important;box-shadow:var(--lux-sh)!important}
+.calHint{margin:8px 2px 0;font:500 11px/1.4 var(--font);color:var(--blue-1);opacity:.88;text-align:center}
 
 /* bảng Kho Vàng */
 .goldP{text-align:left!important}

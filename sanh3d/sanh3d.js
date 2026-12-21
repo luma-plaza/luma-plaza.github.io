@@ -15,7 +15,7 @@ const SLOW = Number(Q.get('slow')) || 1;           // ?slow=6: làm chậm để
 const RW = 6.2, Z_BACK = -9.1, Z_FRONT = 9.0, CH = 9.0;                   // rộng, tường sau, mép trước, trần
 const CAM_POS = new THREE.Vector3(0, 9.6, 11.6), CAM_LOOK = new THREE.Vector3(0, .5, -2.6), BASE_FOV = 55;
 const STATIONS = [
-  {id: 'poker',  name: 'LUMA POKER',        tag: 'Texas Hold’em · Sit & Go', live: true,  url: '../poker/index.html',  fx: 'up',    fade: '#fff2c4', x: 0,    z: -1.7, to: [0, 9]},
+  {id: 'poker',  name: 'LUMA CARD',         tag: 'Game bài VIP · Poker, Sit & Go', live: true,  url: '../poker/index.html',  fx: 'up',    fade: '#fff2c4', x: 0,    z: -1.7, to: [0, 9]},
   {id: 'reef',   name: 'LUMA REEF',         tag: 'Hồ cá VIP · săn biến dị',  live: true,  url: '../fish/index.html',   fx: 'glass', fade: '#2a9fd0', x: -2.0, z: -5.4, to: [.6, 9]},
   {id: 'blocks', name: 'LUMA BLOCKS',       tag: 'Xếp hình kiếm Vàng',       live: true,  url: '../blocks/index.html', fx: 'screen',fade: '#6b2fc0', x: 2.0,  z: -5.4, to: [-.6, 9]},
   {id: 'runner', name: 'LUMA SWIM', tag: 'Bơi vô tận dưới nước · né lưới', live: true, url: '../swim/index.html',            fx: 'dive',  fade: '#0b5f8a', x: 0,    z: -8.3, to: [0, 9]},
@@ -477,7 +477,7 @@ document.querySelectorAll('#dock [data-p]').forEach(b => { b.onclick = () => ope
 addEventListener('keydown', e => { if (e.key === 'Escape' && mode === 'panel') panel.contentWindow.postMessage({lp: 1, close: 1}, location.origin); });
 
 /* nhãn nổi trên từng khu: chạm nhãn = chạm khu */
-const TAGS = {poker: ['POKER', 2.0], reef: ['REEF', 3.6], blocks: ['BLOCKS', 3.3], runner: ['SWIM', 3.4], vault: ['KHO VÀNG', 2.6], daily: ['ĐIỂM DANH', 3.6], friends: ['BẠN BÈ', 1.9]};
+const TAGS = {poker: ['CARD', 2.0], reef: ['REEF', 3.6], blocks: ['BLOCKS', 3.3], runner: ['SWIM', 3.4], vault: ['KHO VÀNG', 2.6], daily: ['ĐIỂM DANH', 3.6], friends: ['BẠN BÈ', 1.9]};
 const tagDot = {}, tagEls = {};
 const tagsBox = $('tags');
 for (const s of STATIONS) { const el = document.createElement('div'); el.className = 'tag'; tagsBox.appendChild(el); tagEls[s.id] = el; }

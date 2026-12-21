@@ -4,26 +4,31 @@
 
 ## Hiện tại (cập nhật 21/12/2026, bởi Antigravity)
 
-- Mục tiêu đang theo: nâng cấp LUMA BLOCKS chơi 1 tay + nền VIP Art Deco mới, đồng bộ nút toàn hệ thống và gắn thanh tải `#webBar` lên mọi game trên web PC.
-- Vừa xong trong phiên này (tiếp nối `c6461ee`):
-  - **Nền VIP mới cho LUMA BLOCKS (`blocks/img/bg.webp`)**: vẽ AI nền dọc Art Deco (`720×1280`, 51 KB) — cột vàng champagne, đèn chùm ấm, rèm nhung đỏ rượu, đá quý sapphire/thạch anh tím hai bên, giữa tối dịu giúp khối xếp hình nổi rõ.
-  - **Bố cục chơi 1 tay 3×2 (`blocks/index.html`, `blocks/game/blocks.css`)**: chuyển `.bxPad` từ 1 hàng 6 nút nhỏ sang **2 hàng × 3 cột** (`Trái · Xoay · Phải` / `Giữ · Rơi · Thả`), nút sơn mài viền vàng `14px` đồng bộ Poker/Plaza, nút `Thả` vàng nổi 3D.
-  - **Thanh tải `#webBar` toàn hệ thống (`plaza/webbar.js`)**: tự gắn HTML/CSS vào mọi trang & mọi game (`index.html`, `sanh3d/`, `blocks/`, `fish/`, `swim/`, `poker/`) khi mở trên web PC ngang; tự ẩn trên điện thoại dọc / app đã cài; căn chuẩn `body.hasBar > #stage { top: var(--barH, 58px); transform-origin: top center }` không che mép trên.
-  - **Cache**: tăng `BAN` trong `sw.js` lên `lpz-v78`.
+- Mục tiêu đang theo: nâng cấp đồ họa bảng Điểm danh tháng chuẩn VIP Sapphire–Vàng và đổi mục Poker ở sảnh thành **LUMA CARD** (trung tâm nhiều game đánh bài).
+- Vừa xong trong phiên này (tiếp nối `23dae62`):
+  - **Nâng cấp UI/đồ họa Điểm danh tháng (`plaza/plaza.css`)**: khung modal `.calBox` tỏa sáng vàng–sapphire, tiêu đề vàng gradient `Baloo 2`; 4 thẻ mốc thưởng sơn mài viền vàng nổi bật; thanh tiến độ `9px` phát sáng vàng champagne; các ô ngày tương lai dạng kính sapphire (`border-radius: 12px`) có chiều sâu, ô ngày lỡ (`BÙ`) dạng hổ phách viền liền gọn sạch (bỏ nét đứt thô), ô đã nhận ngọc lục bảo bóng, nút khóa đồng bộ sơn mài sapphire.
+  - **Đổi Poker → `LUMA CARD` (`plaza/plaza.js`, `sanh3d/sanh3d.js`)**:
+    - Sảnh 2D: thẻ hero `#pokerCard` đổi thành **`LUMA CARD`** (`GAME BÀI VIP · POKER, SIT & GO` — *"Trung tâm game bài VIP — Poker, Sit & Go và nhiều chế độ đánh bài mới."*).
+    - Sảnh 3D: đổi tên khu thành **`LUMA CARD`**, nhãn nổi **`CARD`** (vẫn giữ `id: 'poker'` và `url: '../poker/index.html'` để tương thích toàn bộ test & chuyển cảnh).
+  - **Cache**: gắn `?v=79` cho `plaza.css`/`plaza.js` trong `index.html`, tăng `BAN` trong `sw.js` lên `lpz-v79`.
 - Kiểm tra đã chạy:
-  - `node --check plaza/webbar.js`: đạt.
+  - `node --check plaza/plaza.js` & `node --check sanh3d/sanh3d.js`: đạt.
   - `npm test` (qua `gon.py`): ĐẠT 100% — Plaza 8, Reef 14, Blocks 16, Swim 20, Poker 151, server 55+32+32, 0 lỗi.
-  - Trình duyệt: **Blocks** `390×844` (nền VIP mới + lưới 3×2 gọn đẹp, `#webBar` ẩn); **Blocks** & **Swim** `1280×800` (`#webBar` ở `y: 0..58`, `#stage` bắt đầu chuẩn `y: 58px`, không che mép trên); 0 lỗi console, 0 lỗi 404.
+  - Trình duyệt `390×844`: thẻ hero `LUMA CARD` hiển thị đúng, bảng Điểm danh tháng mới sắc nét gọn đẹp, nhãn nổi Sảnh 3D đổi thành `CARD`, 0 lỗi console, 0 lỗi 404.
 - Chưa làm / Chờ Sếp:
-  - Thử trên máy thật; duyệt push/deploy (`master` ahead 54 commit, chưa push).
+  - Thử trên máy thật; duyệt push/deploy (`master` ahead 55 commit, chưa push).
 - Đừng vấp: điện thoại dọc là chính; không push/deploy khi chưa hỏi Sếp; không sửa `poker/game/skin.js`; ví chung `lpSharedWallet`.
 
 ## Quyết định còn hiệu lực
 
 - 21/12: điện thoại dọc là nền tảng chính; Vàng Blocks/Swim trần 100/ngày; 1 Vàng = 5000 chip một chiều; Swim thay ô Đấu trường.
-- 21/12: Sảnh 3D là mặc định; nút/icon/đồ họa đồng nhất toàn hệ thống; `#webBar` hiện trên mọi game ở web PC, ẩn ở web điện thoại dọc.
+- 21/12: Sảnh 3D là mặc định; mục Poker đổi thành **LUMA CARD** (hub nhiều game bài).
 
 <!-- LICH-SU -->
+
+### Trước đó (21/12/2026, Antigravity — `23dae62`)
+
+- LUMA BLOCKS nền VIP Art Deco mới + điều khiển 1 tay lưới 3×2; `#webBar` tự gắn lên mọi game trên web PC căn chuẩn `y=58px`; `lpz-v78`.
 
 ### Trước đó (21/12/2026, Antigravity — `c6461ee`)
 

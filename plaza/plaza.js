@@ -351,8 +351,8 @@
       <div class="phArt"></div><div class="phShade"></div>
       <span class="phTag">ĐANG MỞ</span>
       <span class="phGold"><i class="goldI"></i>Kiếm Vàng</span>
-      <div class="phTitle">LUMA POKER<small>TEXAS HOLD’EM · SIT &amp; GO</small></div>
-      <p class="phSub">Mời bạn vào bàn, hoàn thành nhiệm vụ để nhận Chip và Vàng.</p>
+      <div class="phTitle">LUMA CARD<small>GAME BÀI VIP · POKER, SIT &amp; GO</small></div>
+      <p class="phSub">Trung tâm game bài VIP — Poker, Sit &amp; Go và nhiều chế độ đánh bài mới.</p>
       <div class="phFoot">
         <span class="phChip"><i class="chipI"></i>${C.fmt(st.chips)} chip</span>
         <button class="go phGo" id="btnPlayPoker">VÀO CHƠI</button>
