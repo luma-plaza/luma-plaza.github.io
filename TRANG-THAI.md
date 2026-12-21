@@ -4,14 +4,14 @@
 
 ## Hiện tại (21/12/2026, Codex)
 
-- Mục tiêu trên master là hoàn thiện giao diện Reef, thống nhất hero và bỏ nút trùng trong Plaza.
-- Đã làm lại fish/index.html, fish/game/fish.css và fish.js, 24 sprite WebP, 2 cột desktop và 4 thẻ mobile. Hai hero trong plaza/plaza.js dùng chung phTitle, bỏ btnSetTop và CSS thừa. sw.js lpz-v21.
-- gon.py -- npm.cmd test đạt mã 0. Kiểm trình duyệt 390×844, 320×640 và 1050×750. Cài đặt dưới mở được, ví không còn bánh răng. Bản mới [Plaza](http://127.0.0.1:18743/index.html) và [Reef](http://127.0.0.1:18743/fish/).
-- Google đã đăng nhập và đồng bộ VAULT thành công trên trang thật sau khi thêm origin. Thử Node qua gon.py với POST /room và WebSocket của Worker thật đạt 2/2 khách khác ghế, đã rời, chưa chơi ván thật. Wrangler cục bộ đạt 15/15.
-- Chưa commit mã, ảnh, chưa push hay deploy. Tỉ giá và giao diện mới chỉ có ở máy. Chờ Sếp duyệt phát hành.
-- Tiếp theo khi được phép phát hành đồng bộ Worker và web rồi kiểm cache, ví và Reef trên [trang thật](https://haiduy2405.github.io/luma-plaza/).
-- Chạy python -m http.server 18743 --bind 127.0.0.1 nếu máy chủ đã tắt. Python dùng C:\LUMALab\AI\ComfyUI_windows_portable\python_embeded\python.exe.
-- Tránh nút và thông tin trùng. Đọc lịch sử gần nhất khi cần. Còn cảnh báo nhật ký sao lưu SSD.
+- Mục tiêu trên master là Reef có cá bơi, cho ăn kéo thả và mua đồ trang trí tương tác.
+- Đã thêm fish/core/shoal.js, fish/game/scene.js, img/reef-garden.webp, fish/decor/ và cập nhật giao diện, lõi, cache lpz-v23. Mỗi lần thả một phần đúng loại, chỉ trừ khi cá ăn. Chạm nước trống không có hiệu ứng.
+- Cửa hàng → Trang trí có 6 món 2–9 Vàng (giá tạm), mua một lần dùng ở mọi bể, mỗi bể một bản mỗi món. Kéo, đổi cỡ, lật, trước/sau, cất. Lưu cục bộ lpFishState. Bán cá ở danh sách.
+- gon.py -- npm.cmd test đạt mã 0, Plaza 8/8, Reef 11/11, Poker 151/151, server đạt. Trình duyệt 320×640 và 390×844 đã thử mua và kéo trai ngọc, cất đặt lại, lưu vị trí/lớp sau reload, ngắm toàn bể, hai cá ăn 10→9→8, thả ngoài không trừ.
+- Chưa thử cảm ứng trên máy thật hoặc từng hiệu ứng của cả 6 món. Chưa push, deploy hoặc commit mã và ảnh. Chờ Sếp duyệt phát hành.
+- Xem [bể thử hai cá](http://localhost:18743/fish/) khác ví [bản Sếp](http://127.0.0.1:18743/fish/). Nếu tắt thì python -m http.server 18743 --bind 127.0.0.1. Python ở C:\LUMALab\AI\ComfyUI_windows_portable\python_embeded\python.exe.
+- Tiếp theo khi Sếp cho phép thì phát hành đồng bộ web và Worker, kiểm cache, ví và Reef. Nhớ đưa cả ảnh và JS chưa theo dõi vào commit mã.
+- Đọc lịch sử gần nhất về Google đã đăng nhập, bàn online 2/2, tỉ giá và hero. Đầu phiên còn báo thiếu nhật ký sao lưu SSD.
 
 ## Quyết định còn hiệu lực
 
@@ -21,6 +21,19 @@
 - 21/12 (Sếp): Trần thu nhập offline tạm trên máy chủ `VAULT` là **100M chip / ngày** và **1.000 vàng / ngày**.
 
 <!-- LICH-SU -->
+
+### Trước đó (21/12/2026, Codex)
+
+- Mục tiêu trên master là hoàn thiện giao diện Reef, thống nhất hero và bỏ nút trùng trong Plaza.
+- Đã làm lại fish/index.html, fish/game/fish.css và fish.js, 24 sprite WebP, 2 cột desktop và 4 thẻ mobile. Hai hero trong plaza/plaza.js dùng chung phTitle, bỏ btnSetTop và CSS thừa. sw.js lpz-v21.
+- gon.py -- npm.cmd test đạt mã 0. Kiểm trình duyệt 390×844, 320×640 và 1050×750. Cài đặt dưới mở được, ví không còn bánh răng. Bản mới [Plaza](http://127.0.0.1:18743/index.html) và [Reef](http://127.0.0.1:18743/fish/).
+- Google đã đăng nhập và đồng bộ VAULT thành công trên trang thật sau khi thêm origin. Thử Node qua gon.py với POST /room và WebSocket của Worker thật đạt 2/2 khách khác ghế, đã rời, chưa chơi ván thật. Wrangler cục bộ đạt 15/15.
+- Chưa commit mã, ảnh, chưa push hay deploy. Tỉ giá và giao diện mới chỉ có ở máy. Chờ Sếp duyệt phát hành.
+- Tiếp theo khi được phép phát hành đồng bộ Worker và web rồi kiểm cache, ví và Reef trên [trang thật](https://haiduy2405.github.io/luma-plaza/).
+- Chạy python -m http.server 18743 --bind 127.0.0.1 nếu máy chủ đã tắt. Python dùng C:\LUMALab\AI\ComfyUI_windows_portable\python_embeded\python.exe.
+- Tránh nút và thông tin trùng. Đọc lịch sử gần nhất khi cần. Còn cảnh báo nhật ký sao lưu SSD.
+
+
 
 ### Trước đó (21/12/2026, Codex)
 
