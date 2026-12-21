@@ -163,3 +163,29 @@ svg{width:26px;height:26px;display:block}
 #turnCue.on{opacity:.8}#turnCue.hot{opacity:1;animation:tcPulse .38s ease-in-out infinite alternate}
 #turnCue b{font-size:54px;line-height:1;letter-spacing:-6px}#turnCue span{font-size:19px;font-weight:800;letter-spacing:1px}
 @keyframes tcPulse{to{transform:scale(1.12)}}
+
+/* ===== chữ và HUD đẹp hơn: chữ vàng–trắng có viền tối + quầng sáng, không hộp ===== */
+html body .rnMeters b{font-size:50px;letter-spacing:.01em;background:linear-gradient(180deg,#fff 0%,#fff6d6 38%,#ffd36a 78%,#e9a62e 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1.2px rgba(6,40,66,.9);paint-order:stroke fill;filter:drop-shadow(0 3px 0 rgba(4,32,58,.85)) drop-shadow(0 0 14px rgba(120,235,255,.55));text-shadow:none}
+html body .rnMeters small{font-size:11px;letter-spacing:.42em;color:#ffe9a8;text-shadow:0 1px 3px #021a2c,0 0 10px rgba(255,200,90,.6);padding-left:.42em}
+html body .rnPearls b{font:900 26px/1 var(--display);color:#fff6d6;text-shadow:-1.5px 0 #04304f,1.5px 0 #04304f,0 -1.5px #04304f,0 1.5px #04304f,-1px -1px #04304f,1px 1px #04304f,-1px 1px #04304f,1px -1px #04304f,0 3px 0 #04203a,0 0 10px rgba(255,214,110,.55)}
+html body .rnPearls .pearlI{width:32px;height:32px;filter:drop-shadow(0 2px 3px rgba(0,20,40,.75)) drop-shadow(0 0 8px rgba(190,230,255,.7))}
+html body .rnPearls.pop .pearlI{animation:pPulse .38s cubic-bezier(.3,1.6,.5,1)}
+html body .rnPearls.pop b{animation:pPulse .38s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pPulse{0%{transform:scale(1)}40%{transform:scale(1.4)}100%{transform:scale(1)}}
+html body .rnHearts svg{width:30px;height:30px;color:inherit;filter:drop-shadow(0 2px 3px rgba(60,0,15,.7)) drop-shadow(0 0 7px rgba(255,70,100,.5))}
+html body .rnHearts svg.lost{filter:grayscale(1) brightness(.55) drop-shadow(0 1px 2px rgba(0,0,0,.6));opacity:.55}
+html body .rnTier span{font:800 11.5px/1.1 var(--font);color:#e8f6ff;text-shadow:0 1px 3px #021a2c,0 0 8px rgba(0,40,70,.8)}
+html body .rnTier span:last-child{color:#ffe9a8}
+html body .rnHint{font:700 12.5px/1.25 var(--font);color:#f2fbff;text-shadow:0 1px 3px #021a2c,0 0 10px rgba(0,50,80,.9);letter-spacing:.01em}
+/* gợi ý khúc cua */
+html body #turnCue{top:24%;gap:6px}
+html body #turnCue span{font:900 26px/1 var(--display);letter-spacing:.08em;background:linear-gradient(180deg,#fff,#ffe9a8 55%,#f2bb48);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1.2px rgba(70,30,0,.85);paint-order:stroke fill;filter:drop-shadow(0 3px 0 rgba(60,30,0,.75)) drop-shadow(0 0 14px rgba(255,190,70,.9));text-shadow:none}
+html body #turnCue b{font-size:64px;letter-spacing:-8px;background:linear-gradient(180deg,#fff,#ffd36a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(60,30,0,.7)) drop-shadow(0 0 16px rgba(255,190,70,.95));animation:tcSlide .5s ease-in-out infinite alternate}
+html body #turnCue.hot span{font-size:31px}
+@keyframes tcSlide{from{transform:translateX(-6px)}to{transform:translateX(6px)}}
+/* ăn ngọc trai: chữ bay lên + ngọc bay vào bộ đếm */
+.pPop{position:absolute;z-index:7;pointer-events:none;transform:translate(-50%,-50%);font:900 30px/1 var(--display);text-align:center;color:#fff;-webkit-text-stroke:1.2px rgba(6,40,66,.9);paint-order:stroke fill;text-shadow:0 0 14px #9fe9ff,0 0 26px #5fd0ff;animation:pPopUp .9s cubic-bezier(.2,.8,.3,1) forwards;white-space:nowrap}
+.pPop small{display:block;margin-top:3px;font:900 12px/1 var(--font);letter-spacing:.18em;color:#ffe9a8;-webkit-text-stroke:0;text-shadow:0 1px 3px #021a2c,0 0 10px rgba(255,200,90,.9)}
+.pPop.big{font-size:40px;color:#fff6c8;text-shadow:0 0 16px #ffd36a,0 0 32px #ffae2e}
+@keyframes pPopUp{0%{opacity:0;transform:translate(-50%,-30%) scale(.4)}18%{opacity:1;transform:translate(-50%,-60%) scale(1.25)}100%{opacity:0;transform:translate(-50%,-190%) scale(1)}}
+.pFly{position:absolute;z-index:7;pointer-events:none;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff 0,#f1ecff 35%,#bcd8f5 70%,#7fa6d8);box-shadow:0 0 12px 3px rgba(190,235,255,.85),0 0 24px 6px rgba(150,210,255,.5)}
