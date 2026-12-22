@@ -1134,12 +1134,16 @@ function showOver() {
   const sc = R.score(g), record = sc > save.best, prevBest = save.best;
   R.endGame(save, g, {combo: run.combo, fish: pickId()}); persist(); updateHud();
   const dt = DEATH_TIP[g.lastHit] || ['—', ''], goalsDone = run.goals.filter(o => o.done).length;
-  const row = (k, v) => '<div class="sumRow"><span>' + k + '</span><b>' + v + '</b></div>';
-  overlay('<h2>' + (g.daily ? 'Thử thách ngày' : 'Hết ván') + '</h2>' + (record && sc > 0 ? '<p style="color:#ffe9a8;font-weight:700">Kỷ lục mới!</p>' : '') + '<div class="big">' + fmt(sc) + ' m</div>' +
-    (!record && prevBest ? '<p class="sumBest">Kỷ lục ' + fmt(prevBest) + ' m · còn thiếu ' + fmt(prevBest - sc) + ' m</p>' : '') +
-    '<div class="sumGrid">' + row('Ngọc trai', g.pearls) + row('Ngọc liên tiếp tối đa', '×' + run.combo) + row('Né sát nút', g.near || 0) + row('Mục tiêu', goalsDone + '/3') + row('Thua vì', dt[0]) + '</div>' +
-    (dt[1] ? '<p class="sumTip">Mẹo: ' + dt[1] + '</p>' : '') +
-    '<p>Vàng hôm nay: <b style="color:#ffe69a">' + save.goldToday + '/' + R.DAILY_GOLD_CAP + '</b></p><button class="btnGold" id="goBtn">CHƠI LẠI</button><a data-noconfirm="1" class="btnGhost" href="../index.html">Về Plaza</a>');
+  const it = (ic, v, t, ok) => '<div' + (ok ? ' class="ok"' : '') + ' title="' + t + '" aria-label="' + t + ': ' + v + '">' + LpIc(ic) + '<b>' + v + '</b></div>';
+  const cap = R.DAILY_GOLD_CAP, got = Math.min(cap, save.goldToday);
+  overlay('<p class="endTag' + (record && sc > 0 ? ' rec' : '') + '">' + (record && sc > 0 ? 'Kỷ lục mới' : g.daily ? 'Thử thách ngày' : 'Hết ván') + '</p>' +
+    '<div class="endBig">' + fmt(sc) + '<small>m</small></div>' +
+    '<p class="endSub">' + (!record && prevBest ? 'Còn thiếu <b>' + fmt(prevBest - sc) + ' m</b> để phá kỷ lục' : record && prevBest ? 'Cũ ' + fmt(prevBest) + ' m' : '&nbsp;') + '</p>' +
+    '<div class="endIcons">' + it('pearl', g.pearls, 'Ngọc trai') + it('bolt', '×' + run.combo, 'Ngọc liên tiếp tối đa') + it('near', g.near || 0, 'Né sát nút') + it('goal', goalsDone + '/3', 'Mục tiêu', goalsDone === 3) + '</div>' +
+    '<p class="endCause">' + LpIc('skull') + dt[0] + '</p>' + (dt[1] ? '<p class="endTip">' + LpIc('bulb') + '<span>' + dt[1] + '</span></p>' : '<div style="height:8px"></div>') +
+    '<div class="endGold">' + LpIc('coin') + '<span>Hôm nay <b>' + got + '</b> / ' + cap + '</span></div>' +
+    '<button class="btnGold" id="goBtn">CHƠI LẠI</button><div class="rdyMore"><button type="button" id="homeBtn">' + LpIc('home') + ' Về Plaza</button></div>');
+  $('homeBtn').onclick = () => { location.href = '../index.html'; };
   $('goBtn').onclick = () => start();
   if (g.daily) $('goBtn').textContent = 'VỀ MÀN CHỜ', $('goBtn').onclick = showReady;
 }
@@ -1568,5 +1572,5 @@ window.LUMA_SWIM = {perf() {
   const n = Math.min(300, frameI), a = Array.from(frameRing.slice(0, n)).filter(x => x > 0).sort((x, y) => x - y);
   if (!a.length) return null; const avg = a.reduce((s, x) => s + x, 0) / a.length;
   return {frames: a.length, fps: +(1000 / avg).toFixed(1), avgMs: +avg.toFixed(2), p95Ms: +a[Math.floor(a.length * .95)].toFixed(1), worstMs: +a[a.length - 1].toFixed(1), renderMs: +renderMs.toFixed(2), scale: +scale.toFixed(2), calls: renderer.info.render.calls, tris: renderer.info.render.triangles, jank: a.filter(x => x > 33).length};
-}, game: () => g, mode: () => mode, gfx: () => gfx};
+}, game: () => g, mode: () => mode, gfx: () => gfx, over: () => showOver()};
 window.SWIM = {bgm, get g() { return g; }, get mode() { return mode; }, start, R, info: () => renderer.info.render};

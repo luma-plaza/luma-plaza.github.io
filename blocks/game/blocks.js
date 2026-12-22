@@ -715,11 +715,17 @@
     const bigStatic = m === 'sprint' && g.won ? fmtT(st.time) : m === 'zen' ? clock(st.time) : m === 'versus' ? 'vs ' + BLOCKS_BOT.LEVELS[g.botLevel].name : null;
     const goldLine = B.MODES[m].gold || m === 'versus' ? '<p>Vàng ván này: <b style="color:#fbc543">+' + gameGold + '</b> · hôm nay ' + save.goldToday + '/' + B.DAILY_GOLD_CAP + (vsFull ? ' · đã hết 3 trận thưởng hôm nay' : '') + '</p>' : '<p class="dim">Chế độ ' + MODE_TAG[m] + ' không tính Vàng.</p>';
     const again = m === 'daily' ? '<button class="btnGold" id="goBtn">ĐỔI CHẾ ĐỘ</button>' : '<button class="btnGold" id="goBtn">' + (m === 'versus' ? 'ĐẤU LẠI' : 'CHƠI LẠI') + '</button><button class="btnGhost" id="modeBtn">Đổi chế độ</button>';
-    overlay('<h2>' + title + '</h2>' + (record && (g.score > 0 || m === 'sprint') ? '<p class="rec">Kỷ lục mới!</p>' : '') +
-      '<div class="big" id="endScore">' + (bigStatic || '0') + '</div>' + (bigStatic && (m === 'sprint') ? '<p class="dim">' + fmt(g.score) + ' điểm</p>' : '') +
-      '<div class="sum">' + cell('THỜI GIAN', clock(st.time)) + cell('DÒNG', g.lines) + (m === 'versus' ? cell('GỬI', st.sent) : cell(m === 'sprint' || m === 'zen' ? 'KHỐI' : 'CẤP', m === 'sprint' || m === 'zen' ? st.pieces : g.level)) +
-        (m === 'versus' ? cell('NHẬN', st.received) : cell('TETRIS', st.clears[4])) + cell('T-SPIN', st.spins) + cell('COMBO', st.maxCombo > 0 ? '×' + st.maxCombo : '—') + '</div>' +
-      goldLine + again + '<a class="btnGhost" data-noconfirm="1" href="../index.html">Về Plaza</a>');
+    const isRec = record && (g.score > 0 || m === 'sprint');
+    const it = (ic, v, t) => '<div title="' + t + '" aria-label="' + t + ': ' + v + '">' + LpIc(ic) + '<b>' + v + '</b></div>';
+    const sprintZen = m === 'sprint' || m === 'zen';
+    const goldTxt = B.MODES[m].gold || m === 'versus' ? '<span>+<b>' + gameGold + '</b> ván này · hôm nay <b>' + save.goldToday + '</b> / ' + B.DAILY_GOLD_CAP + (vsFull ? ' · hết 3 trận thưởng' : '') + '</span>' : '<span>Chế độ ' + MODE_TAG[m] + ' không tính Vàng</span>';
+    overlay('<p class="endTag' + (isRec ? ' rec' : '') + '">' + (isRec ? 'Kỷ lục mới' : title) + '</p>' +
+      '<div class="endBig" id="endScore">' + (bigStatic || '0') + '</div>' + '<p class="endSub">' + (bigStatic && m === 'sprint' ? fmt(g.score) + ' điểm' : isRec ? title : '&nbsp;') + '</p>' +
+      '<div class="endIcons g3">' + it('clock', clock(st.time), 'Thời gian') + it('rows', g.lines, 'Dòng') + (m === 'versus' ? it('send', st.sent, 'Đã gửi') : sprintZen ? it('cube', st.pieces, 'Khối') : it('level', g.level, 'Cấp')) +
+        (m === 'versus' ? it('recv', st.received, 'Nhận') : it('tetris', st.clears[4], 'Tetris')) + it('spin', st.spins, 'T-spin') + it('bolt', st.maxCombo > 0 ? '×' + st.maxCombo : '—', 'Combo') + '</div>' +
+      '<div class="endGold">' + LpIc('coin') + goldTxt + '</div>' + again.replace('<button class="btnGhost" id="modeBtn">Đổi chế độ</button>', '') +
+      '<div class="rdyMore">' + (m === 'daily' ? '' : '<button type="button" id="modeBtn">Đổi chế độ</button>') + '<button type="button" id="homeBtn">' + LpIc('home') + ' Về Plaza</button></div>');
+    $('homeBtn').onclick = () => { location.href = '../index.html'; };
     $('goBtn').onclick = m === 'daily' ? showReady : start;
     if ($('modeBtn')) $('modeBtn').onclick = showReady;
     if (!bigStatic) countUp($('endScore'), g.score);

@@ -628,3 +628,5 @@ html body .reef .rActions button+button{border-left:1px solid rgba(255,255,255,.
 html body .reef .rActions button .ic{width:22px;height:22px}
 html body .reef .rActions button:disabled{opacity:.55}
 .sectionTitle small .miniBtn{display:inline-flex;align-items:center;gap:5px}
+.fdI{width:20px;height:20px;object-fit:contain;vertical-align:-5px}
+.card small .ic{width:16px;height:16px;vertical-align:-3px;margin-right:3px}

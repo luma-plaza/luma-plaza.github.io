@@ -31,7 +31,7 @@ Soạn 22/12/2026. **LUMA CARD = game `poker/`** (đổi tên hiển thị ngày
 | # | Việc | Xong khi |
 |---|---|---|
 | A1 ✔ 22/12 | **Tạm dừng đồng hồ lượt và bot** khi hộp hướng dẫn/xác nhận/Back hiện ở bàn đang chơi (mục còn treo). | Bật hộp lúc tới lượt: đồng hồ đứng, tắt thì chạy lại; có test lõi |
-| A2 | **Nút cược nhanh một chạm**: ½ pot, ⅔ pot, pot, all-in cạnh thanh trượt; nhớ lựa chọn gần nhất. (Cần xem bàn hiện có gì rồi mới làm, tránh làm trùng.) | Một tay đánh được mọi mức tố không phải kéo |
+| A2 ✔ 22/12 | **Nút cược nhanh một chạm**: ½ pot, ⅔ pot, pot, all-in cạnh thanh trượt; nhớ lựa chọn gần nhất. (Cần xem bàn hiện có gì rồi mới làm, tránh làm trùng.) | Một tay đánh được mọi mức tố không phải kéo |
 | A3 | **Tầng âm thanh theo độ căng** và rung theo `hap` (chia bài, tới lượt mình, all-in, thắng pot lớn). Theo `lpPrefs`. | Nghe thật trên điện thoại, tắt được |
 | A4 | **Phản ứng cảm xúc của bot** không dùng lời (thở dài, ôm đầu, vỗ bàn) khi thua pot lớn/bị bluff; bot nào cũng vậy để không lộ bot. | Có ít nhất 6 phản ứng, tần suất thấp, tắt khi `calm` |
 | A5 | **Màn kết ván giàu thông tin**: tay thắng/thua, pot, lỗi lớn nhất của ván (từ AI Tool), nút "Ván tiếp" ngay trong tầm ngón cái. | Đọc rõ ở 360×640 |

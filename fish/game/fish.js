@@ -235,6 +235,7 @@
     ok: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
     brush: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4c-5 2-9 6-11 10l3 3c4-2 8-6 8-13zM9 14c-3 0-4 2-4 4 0 1-1 2-2 2 3 1 8 0 8-4"/></svg>',
     slot: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM16.5 13v7M13 16.5h7"/></svg>',
+    clock: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.5l3.5 2"/></svg>',
     fish: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c3-5 9-6 13-2l5-3v10l-5-3c-4 4-10 3-13-2z"/><circle cx="8" cy="11" r="1"/></svg>'
   };
   function fishTag(f, info) {
@@ -318,11 +319,12 @@
         const info = A.fishStage(f);
         const vName = f.variant !== 'normal' ? ` · ${A.VARIANTS[f.variant].name}` : '';
         const badge = sp.predator ? '<span class="tagPred">⚠ Săn mồi</span>' : sp.prey ? '<span class="tagPrey">Cá mồi</span>' : '';
+        const fdI = `<img class="fdI" src="food/${fd.id}.webp" alt="${fd.name}" title="${fd.name}">`;
         const status = info.mature
           ? `Trưởng thành`
           : info.hungry
-            ? `Đói — cần 1 ${fd.name}`
-            : `Còn ${fmtTime(info.remainSec)} · ăn ${fd.short} (${f.feedCount}/2)`;
+            ? `${IC.bowl} cần 1 ${fdI}`
+            : `${IC.clock}${fmtTime(info.remainSec)} · ${fdI} ${f.feedCount}/2`;
         return `<div class="card" data-fish-id="${f.id}" style="cursor:pointer">
           <div class="cardMain">
             <b>${fishSprite(sp, f.variant)}${sp.name}${vName} ${badge}</b>

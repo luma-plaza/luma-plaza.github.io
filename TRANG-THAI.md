@@ -2,7 +2,7 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 22/12/2026 — `lpz-v254`)
+## Hiện tại (cập nhật 22/12/2026 — `lpz-v256`)
 
 - **Git & deploy**: `master` đã push đến `lpz-v210`; commit `lpz-v211` (nhạc thích ứng + tài liệu) push cùng bản bàn giao này. Web live https://luma-plaza.github.io. Server deploy lại 22/12 (Worker version `a85ef12e-2e02-4a91-847e-8c550befdc9d`, chỉ thêm khóa thống kê `bs bu bd by`). Cache: `sw.js` `BAN='lpz-v211'`, `poker/sw.js` `lp-v70`; Blocks: `blocks.js?v=114`, `tetris.js?v=7`, `bot.js?v=1`, `blocks.css?v=108`.
 - **Vừa xong** (`npm test` ĐẠT hết: Plaza 10, Reef 15, Blocks 38, Swim 28, Poker 151, Server 61 + 35; kế hoạch ở `docs/KE-HOACH-BLOCKS.md` §11):
@@ -13,6 +13,7 @@
   - v210: **bảng điểm bạn bè** trong tab Bạn bè của Plaza (Marathon / Hôm nay / Sprint / Ultra, có cả mình), dữ liệu qua thống kê công khai `bs bu bd by`.
   - v211: nhạc thích ứng (bàn sắp đầy: nhạc nhỏ 40%, nhanh +5%).
   - v212: nút Back của điện thoại trong Reef/Blocks/Swim/Poker hỏi "Về sảnh Plaza?" (`kit/confirm.js`, mục lịch sử đệm `lpGuard`); đã bỏ `bake_*.png`, `room.blend` khỏi Git (còn trên máy, vào `.gitignore`); commit lớp `aaa.css` "ĐỘ ĐỌC" (`?v=159`).
+  - v256: **Màn kết thúc ván Swim + Blocks** theo phân cấp (nhãn nhỏ / KỶ LỤC MỚI vàng → số lớn → hàng biểu tượng có số → nguyên nhân + mẹo (Swim) → Vàng hôm nay → 1 nút CHƠI LẠI → chữ nhạt Đổi chế độ / Về Plaza). Bộ biểu tượng chung `kit/icons.js` (`LpIc(tên)`), CSS chung `kit/ready.css` (Swim cũng nạp). Reef: thẻ cá "Đói — cần 1 Cám Tảo" → biểu tượng bát + ảnh thức ăn; "Còn 3p · ăn Tảo (0/2)" → đồng hồ + giờ + ảnh thức ăn + 0/2. `LUMA_SWIM.over()` để thử màn kết thúc. Còn chữ nhiều: bảng nổi hồ sơ/Kho Vàng/Nhiệm vụ/Bạn bè/Cài đặt, Cửa hàng + Đơn hàng Reef, Sảnh 3D, Poker.
   - v254: **Màn Bể cá (Reef) dùng biểu tượng thay chữ**: nhãn cá đói = biểu tượng bát (không còn chữ "Đói"), cá sẵn sàng bán chỉ còn "+giá"; hàng "Cho ăn" hiện biểu tượng bát + số cá đói (dấu tích khi no); Trang trí bể = biểu tượng cọ, Mở ô = biểu tượng lưới + giá, hai nút chữ nhạt ngăn bằng vạch (hết nút vàng đặc); "6/6 ›" kèm biểu tượng cá thay "6/6 cá · Xem tất cả". Bộ `IC` trong `fish/game/fish.js`. Luật mới của Sếp: chỗ nào thay chữ bằng icon gọn được thì thay (bộ nhớ `icon-thay-chu`). Còn chữ: thanh đáy, thẻ Cá trong bể, Cửa hàng, Đơn hàng.
   - v253: **Màn chờ Blocks theo phân cấp thị giác**: chế độ là chữ + gạch chân, 1 dòng mô tả + 1 dòng kỷ lục/lượt; Marathon hiện "Vàng hôm nay x/35" + thanh, mốc thưởng giấu sau "Xem mốc thưởng"; BẮT ĐẦU là nút đặc duy nhất; Hướng dẫn / Trang trí / Cài đặt thành 3 chữ nhạt; cột Giữ/Tiếp/Cấp ẩn khi ở menu. CSS dùng chung ở `kit/ready.css` (Swim vẫn giữ bản riêng trong swim.css). **Reef chưa có màn chờ** — vào thẳng bể; cần Sếp chốt có sửa màn Bể cá không.
   - v248: **Sảnh Plaza 2D theo phân cấp thị giác**: mỗi thẻ game còn 3 bậc (tên to · 1 dòng trạng thái · nút VÀO CHƠI); bỏ nhãn ĐANG MỞ, Kiếm Vàng, phụ đề in hoa và đoạn mô tả. Dòng trạng thái: Poker "Poker · Sit & Go", Reef = việc gấp nhất (cá đói / sẵn sàng bán / còn bao lâu), Blocks/Swim = kỷ lục của mình (chưa chơi thì câu giới thiệu ngắn). Thẻ cao 168px. audit-ui chỉ còn báo nút nằm dưới thanh điều hướng khi cuộn (đã biết). Chưa làm: gộp banner Điểm danh + Vòng quay, Sảnh 3D, màn chờ Blocks/Reef.

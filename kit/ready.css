@@ -35,3 +35,25 @@ html body #overlay .hint{overflow-wrap:anywhere}
 html body #overlay#overlay#overlay .rdyMore button{background:none!important;box-shadow:none!important;border:0!important;padding:0 2px!important;font-size:12px!important;text-overflow:clip;color:#b7d3e6!important}
 html body #overlay#overlay#overlay .rdyMore button+button{border-left:1px solid rgba(255,255,255,.14)!important}
 html body #overlay#overlay#overlay .rdyLink{background:none!important;box-shadow:none!important;border:0!important}
+
+/* ===== Màn kết thúc ván: 1 số lớn · hàng biểu tượng · 1 nút ===== */
+.lpic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+html body #overlay .endTag{margin:0;font:700 12px/1 var(--font);letter-spacing:.2em;text-transform:uppercase;color:#8fb4cc;text-align:center}
+html body #overlay .endTag.rec{color:var(--gold-0);text-shadow:0 0 14px rgba(255,214,120,.6)}
+html body #overlay .endBig{margin:8px 0 2px;text-align:center;font:800 56px/1 var(--display);color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 3px 14px rgba(0,0,0,.6)}
+html body #overlay .endBig small{font-size:.4em;font-weight:700;color:#8fb4cc;margin-left:6px}
+html body #overlay .endSub{margin:0 0 12px;text-align:center;font:500 12.5px/1.3 var(--font);color:#9dc3dc}
+html body #overlay .endSub b{color:var(--gold-0)}
+html body #overlay .endIcons{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin:0 0 12px;padding:10px 0;border-top:1px solid rgba(255,255,255,.1);border-bottom:1px solid rgba(255,255,255,.1)}
+html body #overlay .endIcons.g3{grid-auto-flow:row;grid-template-columns:repeat(3,1fr);row-gap:10px}
+html body #overlay .endIcons>div{display:flex;flex-direction:column;align-items:center;gap:5px;color:#8fb4cc}
+html body #overlay .endIcons b{font:800 17px/1 var(--display);color:#fff;font-variant-numeric:tabular-nums}
+html body #overlay .endIcons .ok .lpic,html body #overlay .endIcons .ok b{color:var(--gold-0)}
+html body #overlay .endCause{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 4px;font:700 13px/1.3 var(--font);color:#ff9f95}
+html body #overlay .endTip{display:flex;align-items:flex-start;justify-content:center;gap:7px;margin:0 6px 12px;font:500 12px/1.4 var(--font);color:#9dc3dc;text-align:left}
+html body #overlay .endTip .lpic{width:16px;height:16px;margin-top:1px}
+html body #overlay .endGold{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 12px;font:700 13px/1 var(--font);color:#cfe3f2}
+html body #overlay .endGold b{color:var(--gold-0);font-weight:800}
+html body #overlay .endGold .lpic{color:var(--gold-0)}
+html body #overlay#overlay#overlay .rdyMore button{display:inline-flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:6px}
+html body #overlay .rdyMore .lpic{width:18px;height:18px}
