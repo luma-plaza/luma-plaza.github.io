@@ -824,6 +824,25 @@
   const CHEST_COL = [['s', '#3f6fe0', '#1b2f86'], ['h', '#e0407a', '#7d1440'], ['k', '#e8a92c', '#8a5a0e']];
   const SEG_COL = ['#7a1236', '#1c2f78', '#5a2a9a', '#8a5a0e', '#0f5f74', '#a3182f'];
   let lkDrawn = false, lkAngle = 0;
+  // biểu tượng vẽ trên vòng quay: đồng Vàng, chip Poker, ngôi sao (jackpot) — thay cho chữ VÀNG / CHIP
+  function lkIcon(c, kind, x, y, r, dark) {
+    c.save(); c.translate(x, y); c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 8; c.shadowOffsetY = 3;
+    if (kind === 'star') {
+      c.fillStyle = '#3a1d00'; c.beginPath();
+      for (let k = 0; k < 10; k++) { const rr = k % 2 ? r * .45 : r * 1.1, aa = -Math.PI / 2 + k * Math.PI / 5; c.lineTo(Math.cos(aa) * rr, Math.sin(aa) * rr); }
+      c.closePath(); c.fill();
+    } else if (kind === 'coin') {
+      const g = c.createRadialGradient(-r * .3, -r * .35, r * .1, 0, 0, r); g.addColorStop(0, '#fff6c0'); g.addColorStop(.55, '#ffc93c'); g.addColorStop(1, '#b8780c');
+      c.fillStyle = g; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); c.shadowColor = 'transparent';
+      c.strokeStyle = '#8a5a08'; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, r * .72, 0, 7); c.stroke();
+      c.fillStyle = '#8a5a08'; c.font = '900 ' + Math.round(r * 1.05) + 'px "Be Vietnam Pro",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('V', 0, r * .06);
+    } else {
+      c.fillStyle = '#d62839'; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); c.shadowColor = 'transparent';
+      c.strokeStyle = '#fff'; c.lineWidth = r * .24; c.setLineDash([r * .42, r * .42]); c.beginPath(); c.arc(0, 0, r * .82, 0, 7); c.stroke(); c.setLineDash([]);
+      c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, r * .5, 0, 7); c.stroke();
+    }
+    c.restore();
+  }
   function lkDraw() {
     const cv = $('lkCv'), c = cv.getContext('2d'), W = cv.width, R = W / 2, n = EV_SPIN_PRIZES.length, a0 = -Math.PI / 2, seg = Math.PI * 2 / n;
     c.clearRect(0, 0, W, W);
@@ -838,7 +857,7 @@
       c.fillStyle = i === 5 ? '#3a1d00' : '#fff3c8'; c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 6;
       const big = p.label.replace('JACKPOT ', '').replace(' Vàng', '').replace(' Chip', '');
       c.font = '800 64px "Baloo 2","Be Vietnam Pro",sans-serif'; c.fillText(big, 0, -R * .6);
-      c.font = '700 26px "Be Vietnam Pro",sans-serif'; c.fillText(i === 5 ? 'JACKPOT' : p.gold ? 'VÀNG' : 'CHIP', 0, -R * .47);
+      c.shadowBlur = 0; lkIcon(c, i === 5 ? 'star' : p.gold ? 'coin' : 'chip', 0, -R * .43, 32, i === 5);
       c.restore();
     }
     // vành vàng + bóng đèn

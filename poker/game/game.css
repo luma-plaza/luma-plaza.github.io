@@ -1494,7 +1494,7 @@ body.calm #table:not([hidden]),body.calm #lobby:not([hidden]){animation:fadeOnly
 #lGold{cursor:pointer}
 
 /* A2 — Tố nhanh một chạm: chữ vàng gạch chân trên hàng hành động, không khung */
-#quickBet{position:absolute;left:92px;right:122px;bottom:258px;display:flex;justify-content:center;gap:4px;z-index:6;transition:transform .3s,opacity .3s}
+#quickBet{position:absolute;left:116px;right:122px;bottom:236px;display:flex;justify-content:center;gap:4px;z-index:6;transition:transform .3s,opacity .3s}
 #quickBet.off{transform:translateY(24px);opacity:0;pointer-events:none}
 #raisePanel.on~#quickBet{display:none}
 html body #table #quickBet button{flex:1;max-width:96px;min-height:46px;padding:2px 2px 5px;border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;
@@ -1527,3 +1527,12 @@ html body #table #handEnd .heGo{position:relative;overflow:hidden;width:100%;min
 /* E2 — vùng chạm đủ 44px cho "Tip cho dealer" và nút cài đặt ở bàn (chữ giữ nguyên chỗ) */
 html body #stage #dTip{padding:15px 14px!important;top:151px!important}
 html body #stage #tSet.img{width:44px!important}
+/* E2 — mức tố nhanh trong thanh tố: hàng ngang chữ nổi, 4 mức (trước là cột dài đè nút CALL/RAISE và tràn đáy màn); thanh trượt lo phần mịn */
+html body #table #rQuick:not(#_){left:116px;right:122px;top:auto;bottom:236px;flex-direction:row-reverse;justify-content:center;gap:2px}
+html body #table #rQuick button:nth-child(n+5):not(#_){display:none}
+html body #table #rQuick button:not(#_):not(#__){flex:1;width:auto;min-width:44px;max-width:60px;min-height:46px;padding:2px 0 5px;border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;
+  color:#f2bb48!important;font:900 14px/1.05 var(--display);text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.9)!important;text-decoration:underline;text-decoration-color:rgba(242,187,72,.55);text-underline-offset:5px;text-decoration-thickness:2px}
+html body #table #rQuick button small:not(#_){margin-top:3px;font:800 10.5px/1 var(--display);color:#fff3cf;opacity:.95;text-decoration:none}
+html body #table #rOk:not(#_){height:44px!important}
+/* khi mở thanh tố, ô AI Tool lùi đi để không chui dưới nút OK */
+#table:has(#raisePanel.on) #coach{opacity:0;pointer-events:none}
