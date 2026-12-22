@@ -326,13 +326,16 @@
   function musicStep() {
     const tv = targetVol();
     for (const [name, a] of Object.entries(music)) {
-      const goal = unlocked && name === want && !document.hidden ? tv : 0;
+      const goal = unlocked && name === want && !document.hidden ? tv * (name === 'play' && isDanger && !calm() ? .6 : 1) : 0;
       if (goal > 0 && a.paused) { const r = a.play(); if (r && r.catch) r.catch(() => {}); }
       const d = goal - a.volume;
       a.volume = Math.abs(d) < .02 ? goal : Math.max(0, Math.min(1, a.volume + Math.sign(d) * .03));
       if (goal === 0 && a.volume === 0 && !a.paused) a.pause();
     }
-    if (g && want === 'play') music.play.playbackRate = 1 + Math.min(.12, (g.level - 1) * .012);
+    if (g && want === 'play') {                              // nhạc thích ứng: cấp cao thì nhanh dần, bàn sắp đầy thì nhạc lùi xuống để nghe tim đập và nhanh thêm một chút
+      const goalRate = 1 + Math.min(.12, (g.level - 1) * .012) + (isDanger && !calm() ? .05 : 0);
+      music.play.playbackRate += (goalRate - music.play.playbackRate) * .08;
+    }
   }
   setInterval(musicStep, 60);
   function setMusic(name) { want = name; }
