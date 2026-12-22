@@ -549,7 +549,7 @@
     const sw = '<label>Chơi bằng vuốt (ẩn nút)<input type="checkbox" data-k="swipeOnly"' + (p.swipeOnly ? ' checked' : '') + '></label>' +
       '<label>Ký hiệu trên khối (dễ phân biệt màu)<input type="checkbox" data-k="symbols"' + (p.symbols ? ' checked' : '') + '></label>';
     return '<div class="sets">' + row('music', 'Nhạc nền') + row('sfx', 'Âm thanh') + rng('svol', 'Âm lượng hiệu ứng') + row('hap', 'Rung') +
-      '<div class="setSec">Điều khiển</div>' + sw + rng('das', 'Chờ lặp khi giữ nút') + rng('arr', 'Tốc độ lặp') + rng('swipe', 'Độ nhạy vuốt') +
+      '<div class="setSec">Điều khiển</div>' + sw + rng('das', 'Giữ nút: chờ rồi lặp') + rng('arr', 'Giữ nút: tốc độ lặp') + rng('swipe', 'Độ nhạy vuốt') +
       '<button class="btnGhost slim" id="resetCtl">Về mặc định</button></div>';
   };
   function showSettings(back) {
