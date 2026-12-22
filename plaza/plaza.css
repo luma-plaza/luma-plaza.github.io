@@ -497,3 +497,15 @@ html.embed #stage{background:transparent!important;box-shadow:none!important}
 .frPing{display:flex;align-items:center;gap:6px;margin:8px 0}
 .frPing small{flex:none;color:var(--gold-3);font:700 11px/1 var(--font);margin-right:2px}
 #stage .frPing button{flex:1;min-height:44px;height:44px;padding:0 4px;font-size:12px}
+
+/* đổi ảnh đại diện: bấm vào ảnh ở hồ sơ → hộp nổi */
+.pfAv{position:relative;cursor:pointer}
+.pfEdit{position:absolute;right:-4px;bottom:-4px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,var(--gold-2),var(--gold-4));color:#2a1a00;box-shadow:0 2px 6px rgba(0,0,0,.6)}
+.pfEdit .li{width:13px;height:13px}
+.avPop{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(3,8,18,.78);padding:16px}
+.avPop[hidden]{display:none}
+.avPopIn{width:100%;max-width:360px;display:flex;flex-direction:column;gap:8px;text-align:center}
+.avPopIn h3{margin:0;font:700 18px/1.2 var(--serif,serif);letter-spacing:.06em;color:var(--gold-1)}
+.avPopIn small{font:600 11.5px/1.3 var(--font);color:var(--gold-2)}
+.avPopIn .avGrid{grid-template-columns:repeat(4,1fr);gap:12px;margin:8px 0}
+html body #stage .avPopIn .avPopX{min-height:44px;align-self:center;padding:0 28px}

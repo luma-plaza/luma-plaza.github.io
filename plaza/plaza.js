@@ -729,12 +729,13 @@
     $('pfSub').textContent = `Cấp Plaza ${prog.lv} · còn ${prog.left} điểm · dùng chung mọi game`;
     $('pfAvGrid').innerHTML = AVATARS.map(id => `<button class="avPick${id === pickAv ? ' on' : ''}" data-av="${id}" style="--av:url(../img/av-${id}.webp)" aria-label="Ảnh ${id}"></button>`).join('');
     $('pfAvGrid').querySelectorAll('[data-av]').forEach(b => {
-      b.onclick = () => {
-        pickAv = b.dataset.av;
+      b.onclick = () => {                                   // chọn là đổi luôn, đóng hộp nổi
+        pickAv = b.dataset.av; ls.set('lpAvatar', pickAv);
         $('pfAv').style.backgroundImage = `url(${avatarUrl(pickAv)})`;
-        $('pfAvGrid').querySelectorAll('[data-av]').forEach(x => x.classList.toggle('on', x === b));
+        $('avPop').hidden = true; paint(); frPoll(false); toast('Đã đổi ảnh đại diện.');
       };
     });
+    $('avPop').hidden = true;
     $('pfXp').style.width = prog.pct + '%';
     if (LQ) {
       const P = LQ.profile(localStorage, today()), c = P.cur, g = k => P.per[k] || { done: 0, all: 0 }, f = C.fmt;
@@ -1152,10 +1153,13 @@
   }
   if ($('pfNameSave')) $('pfNameSave').onclick = saveNameNow;
   if ($('pfNameIn')) $('pfNameIn').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); saveNameNow(); } };
+  const openAvPop = () => { $('avPop').hidden = false; $('pfAvGrid').querySelectorAll('[data-av]').forEach(x => x.classList.toggle('on', x.dataset.av === heroArt())); };
+  $('pfAv').onclick = openAvPop; $('pfAv').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAvPop(); } };
+  $('avPopX').onclick = () => { $('avPop').hidden = true; };
+  $('avPop').onclick = e => { if (e.target === $('avPop')) $('avPop').hidden = true; };
   $('pfSave').onclick = () => {
     const nm = $('pfNameIn').value.trim().slice(0, 18) || 'Bạn';
     ls.set('lpName', nm);
-    ls.set('lpAvatar', pickAv);
     paint(); closeAll();
     toast('Đã lưu hồ sơ chung cho toàn LUMA Plaza.');
     frPoll(false);

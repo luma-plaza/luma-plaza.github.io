@@ -15,7 +15,7 @@
 <title>LUMA PLAZA</title>
 <link rel="preload" href="fonts/baloo2-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="kit/kit.css?v=97">
-<link rel="stylesheet" href="plaza/plaza.css?v=104">
+<link rel="stylesheet" href="plaza/plaza.css?v=105">
 <link rel="stylesheet" href="kit/aaa.css?v=159">
 <script src="kit/fullscreen.js?v=1"></script>
 <script src="kit/dragscroll.js?v=1"></script>
@@ -31,6 +31,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
 </head>
 <body class="v16">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="li-pencil" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/></symbol>
   <symbol id="li-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
 </svg>
 
@@ -88,7 +89,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
       </div>
     </div>
 
-    <div id="lpVer" style="text-align:center;padding:4px 0 6px;font:600 10.5px/1 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:.05em;color:rgba(255,244,210,.52);text-shadow:0 1px 3px #000">v0.3.0 · build lpz-v232</div>
+    <div id="lpVer" style="text-align:center;padding:4px 0 6px;font:600 10.5px/1 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:.05em;color:rgba(255,244,210,.52);text-shadow:0 1px 3px #000">v0.3.0 · build lpz-v233</div>
     <!-- Thanh 5 thẻ đáy ghi rõ Plaza -->
     <nav id="ltabs" aria-label="Điều hướng LUMA Plaza">
       <button data-tab="vault"><span class="ti" style="background-image:url(img/i6-chest.webp)"></span>Kho Vàng</button>
@@ -235,7 +236,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
       <button class="px" data-close="profileOvl" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>
       <h2>Hồ sơ người chơi</h2>
       <div class="pfHead">
-        <div class="pfAv" id="pfAv"></div>
+        <div class="pfAv" id="pfAv" role="button" tabindex="0" aria-label="Đổi ảnh đại diện"><span class="pfEdit" aria-hidden="true"><svg class="li"><use href="#li-pencil"/></svg></span></div>
         <div class="pfInfo">
           <div class="pfNameRow" style="display:flex;align-items:center;gap:8px">
             <input id="pfNameIn" class="din" maxlength="18" placeholder="Tên của bạn" style="flex:1;min-width:0">
@@ -250,10 +251,16 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
       <div class="dsec"><span>Từng game</span></div>
       <div class="pfGames" id="pfGames"></div>
       <div class="btns" style="margin-top:12px"><button id="pfAch">Thành tựu<i class="qdt" id="pfAchDot" hidden></i></button></div>
-      <div class="dsec"><span>Chọn ảnh đại diện chung</span><small>Đồng bộ sang Poker &amp; game khác</small></div>
-      <div class="avGrid" id="pfAvGrid"></div>
       <div class="btns" style="margin-top:12px">
         <button class="gold" id="pfSave">Lưu hồ sơ</button>
+      </div>
+    </div>
+    <div class="avPop" id="avPop" hidden>
+      <div class="avPopIn">
+        <h3>Chọn ảnh đại diện</h3>
+        <small>Dùng chung cho Poker và các game khác</small>
+        <div class="avGrid" id="pfAvGrid"></div>
+        <button class="avPopX" id="avPopX" type="button">Đóng</button>
       </div>
     </div>
   </div>
@@ -301,6 +308,6 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
 <script src="core/plaza.js"></script>
 <script src="plaza/webbar.js"></script>
 <script src="kit/quests.js?v=6"></script>
-<script src="plaza/plaza.js?v=122"></script>
+<script src="plaza/plaza.js?v=123"></script>
 </body>
 </html>
