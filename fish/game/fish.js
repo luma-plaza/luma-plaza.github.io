@@ -99,9 +99,9 @@
     if (sec <= 0) return 'Trưởng thành';
     const h = Math.floor(sec / 3600);
     const m = Math.floor((sec % 3600) / 60);
-    const s = sec % 60;
-    if (h > 0) return m ? `${h}g ${m}p` : `${h}g`;
-    if (m > 0) return s ? `${m}p ${s}s` : `${m}p`;
+    const s = sec % 60, en = window.LpLang && LpLang.isEn, G = en ? 'h' : 'g', P = en ? 'm' : 'p';
+    if (h > 0) return m ? `${h}${G} ${m}${P}` : `${h}${G}`;
+    if (m > 0) return s ? `${m}${P} ${s}s` : `${m}${P}`;
     return `${s}s`;
   }
 
