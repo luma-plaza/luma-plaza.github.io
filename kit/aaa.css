@@ -348,13 +348,14 @@ html body :is(.sectionTitle h2,.sectionTitle h3,.dlg h2,.dlg h3,.box h2,.box h3,
   text-shadow:none!important;filter:drop-shadow(0 2px 3px rgba(2,10,24,.95)) drop-shadow(0 0 12px rgba(242,187,72,.42))!important}
 html body .bxPad .bxDrop span{color:#fff8de!important;text-shadow:0 1px 3px rgba(0,8,20,.95)!important}
 /* Bàn Poker (#table): nền mờ loang mềm hai đầu (feather), không viền, không bo góc cho nút hành động */
-html body #table #board{left:50%!important;right:auto!important;width:max-content!important;gap:4px!important;justify-content:center!important;transform:translateX(-50%)!important;z-index:6!important}
-html body #table #board .slot,html body #table #cards .card.board{width:48px!important;height:68px!important}
-html body #table #cards .card.board .rk{font-size:18px!important}
-html body #table #cards .card.board .su{font-size:15px!important}
-html body #table #cards .card.board .big{font-size:30px!important}
+html body #table #board{left:50%!important;right:auto!important;top:472px!important;width:max-content!important;gap:4px!important;justify-content:center!important;transform:translateX(-50%)!important;z-index:6!important}
+html body #table #board .slot,html body #table #cards .card.board{width:46px!important;height:66px!important}
 html body #table #pot{z-index:7!important}
-html body #table .seat .bub{top:auto!important;bottom:-26px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;white-space:nowrap!important;z-index:9!important}
+/* nhãn hành động: viên nhỏ nằm NGAY TRÊN avatar (không che mặt người chơi) */
+html body #table .seat .bub{top:-60px!important;bottom:auto!important;height:19px!important;min-width:0!important;padding:0 9px!important;border-radius:10px!important;font-size:10.5px!important;gap:3px!important;box-shadow:0 2px 6px rgba(0,0,0,.55)!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;white-space:nowrap!important;z-index:9!important}
+html body #table .seat .bub.L{margin-left:-10px!important}
+html body #table .seat .bub.R{margin-left:10px!important}
+html body #table .seat .bub small{font-size:9.5px!important;margin:0!important}
 html body #table .seat .bub.turn{background:rgba(242,187,72,.94)!important;color:#241302!important;font-weight:800!important;box-shadow:0 0 12px rgba(242,187,72,.8)!important}
 html body #table #actions button,html body #table #raisePanel button{
   border:0!important;border-radius:0!important;box-shadow:none!important;

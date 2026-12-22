@@ -121,6 +121,18 @@
     last = CO.review(steps, { net, folded: me.folded, winnerName: wn, winnerHand: wh });
     last.hole = H.hole[HERO].slice(); last.board = H.board.slice(); last.net = net;
     G.lastReview = last;
+    // thống kê lỗi hay mắc (chỉ ván có dùng AI Tool): hồ sơ hiện top lỗi
+    try {
+      const w = A.W(), P = (w.prof = w.prof || {}), C = (P.coach = Object.assign({ n: 0, good: 0, err: {} }, P.coach || {}));
+      steps.forEach(st => {
+        const g = CO.grade(st.adv, st.action), t = st.action.type, best = st.adv.best; C.n++;
+        if (g.level === 'tot') { C.good++; return; }
+        if (g.level !== 'sai') return;
+        const k = t === 'fold' ? 'fold' : t === 'call' ? (best === 'raise' ? 'pass' : 'call') : t === 'check' ? 'pass' : 'raise';
+        C.err[k] = (C.err[k] || 0) + 1;
+      });
+      A.saveW();
+    } catch (e) {}
     saveScore(last);
     const st = '★★★'.slice(0, last.stars) + '<em>' + '★★★'.slice(last.stars) + '</em>';
     showChip(`<i>AI CHẤM</i><b class="stars">${st}</b><small>${last.worst && last.worst.level === 'sai' ? 'Có 1 lỗi lớn · xem lại ›' : 'Xem lại ván ›'}</small>`, 'rev' + (last.worst && last.worst.level === 'sai' ? ' bad' : ''));

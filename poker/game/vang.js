@@ -164,6 +164,7 @@
   if ($('evRules')) {
     $('evRules').onclick = () => { S('open'); renderRules('basic'); LP.open('rulesModal'); };
     $('rlTabs').querySelectorAll('button').forEach(x => x.onclick = () => { S('tap'); renderRules(x.dataset.rt); });
+    if ($('rlTut')) $('rlTut').onclick = () => { S('tap'); LP.close('rulesModal'); G.startTut && G.startTut(0); };
     $('rlX').onclick = $('rlClose').onclick = () => { S('tap'); LP.close('rulesModal'); };
     $('rulesModal').addEventListener('click', e => { if (e.target.id === 'rulesModal') LP.close('rulesModal'); });
   }

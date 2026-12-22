@@ -46,6 +46,9 @@
     // phong cách: hay tố → "nóng", hay bỏ → "lạnh"
     const heat = Math.max(0, Math.min(1, .5 + (rf - .18) * 1.6 - (ff - .5) * .6)), style = P.hands < 10 ? 'Chưa đủ ván' : heat < .25 ? 'Rất chặt' : heat < .45 ? 'Chặt chẽ' : heat < .6 ? 'Cân bằng' : heat < .78 ? 'Năng nổ' : 'Máu lửa';
     const ang = -90 + heat * 180;
+    const C = Object.assign({ n: 0, good: 0, err: {} }, P.coach || {}), ERR = { fold: ['Bỏ bài quá sớm', 'Bạn hay bỏ khi bài vẫn đủ mạnh để theo. Nhìn "cần bao nhiêu %" trước khi bỏ.'], call: ['Theo quá rộng', 'Bạn hay theo khi tỉ lệ thắng thấp hơn mức cần. Bài yếu cứ bỏ, đừng tiếc chip đã bỏ vào.'], pass: ['Quá thụ động', 'Bạn hay chỉ xem/theo khi bài đang dẫn. Hãy tố để người bài yếu phải trả tiền.'], raise: ['Tố quá tay', 'Bạn hay tố khi bài chưa đủ mạnh. Tố cần có bài tốt hoặc lý do rõ ràng.'] };
+    const top = Object.keys(C.err).filter(k => ERR[k] && C.err[k] > 0).sort((a, b) => C.err[b] - C.err[a]).slice(0, 3);
+    const errs = C.n < 5 ? '<p class="pnote">Bật AI Tool vài ván, hồ sơ sẽ chỉ ra lỗi bạn hay mắc nhất.</p>' : top.length ? '<div class="perrs">' + top.map(k => `<div><b>${ERR[k][0]} <em>${C.err[k]} lần</em></b><small>${ERR[k][1]}</small></div>`).join('') + '</div>' : '<p class="pnote">Chưa thấy lỗi lớn nào. Chơi tốt lắm!</p>';
     const sng = (P.sng || {}), sRows = (LP_MODES.SNG).map(r => { const x = sng[r.id]; return `<tr><td>${r.name.replace('Sit & Go ', '')}</td><td>${x ? x.n : '–'}</td><td>${x ? x.top : '–'}</td><td>${x ? x.win : '–'}</td></tr>`; }).join('');
     return head() + `<h3 class="psec">Phong cách chơi</h3>
       <div class="gauge"><svg viewBox="0 0 200 110"><defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#2b7ec9"/><stop offset=".5" stop-color="#af74eb"/><stop offset="1" stop-color="#f65657"/></linearGradient></defs>
@@ -57,6 +60,11 @@
       <div class="prec"><div><span>Tổng số ván</span><b>${P.hands}</b></div><div><span>Lãi trung bình mỗi ván</span><b>${P.hands ? fmt(Math.round((P.won - P.lost) / P.hands)) : 0}</b></div>
         <div><span>Tỉ lệ thắng</span><b>${pct(P.wins, P.hands)}</b></div><div><span>Pot lớn nhất đã thắng</span><b>${fmt(P.bigPot)}</b></div>
         <div><span>Tổng chip thắng</span><b>${fmt(P.won)}</b></div><div><span>Bài đẹp nhất</span><b class="bestc">${P.bestCards ? P.bestCards.map(c => mini(c)).join('') + `<small>${K.CAT[K.category(P.best)]}</small>` : '–'}</b></div></div>
+      <h3 class="psec">Thống kê chi tiết</h3>
+      <div class="prec"><div><span>Vào pot (tự nguyện bỏ chip trước flop)</span><b>${pct(P.vpip || 0, P.hands)}</b></div><div><span>Thắng khi phải lật bài${P.sd ? ' (' + P.sd + ' lần)' : ''}</span><b>${pct(P.sdWin || 0, P.sd || 0)}</b></div>
+        <div><span>Chuỗi thắng dài nhất</span><b>${P.bestStreak || 0} ván</b></div><div><span>Ván thua nặng nhất</span><b>${fmt(P.bigLoss || 0)}</b></div>
+        <div><span>Quyết định đúng (AI Tool chấm)</span><b>${C.n >= 5 ? pct(C.good, C.n) : '–'}</b></div><div><span>Quyết định đã được chấm</span><b>${C.n}</b></div></div>
+      <h3 class="psec">Lỗi hay mắc</h3>${errs}
       <h3 class="psec">Sit &amp; Go</h3><table class="ptab"><tr><th></th><th>Số giải</th><th>Vào top</th><th>Vô địch</th></tr>${sRows}</table>`;
   }
   const ACH_ICON = { 'a-hands100': '🎴', 'a-hands1000': '🃏', 'a-fh': '🏠', 'win-quads': '4️⃣', 'a-sf': '🌈', 'a-bluff': '🎭', 'a-sng10': '🏆' };

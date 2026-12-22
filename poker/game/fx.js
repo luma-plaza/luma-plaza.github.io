@@ -77,12 +77,17 @@
     return a.finished.then(() => { el.style.transform = frames[10].transform; a.cancel(); });
   };
   // chip bay: n đồng chip nhỏ từ A tới B, xong thì xóa
-  FX.chips = function (x0, y0, x1, y1, n, color) {
-    n = Math.max(1, Math.min(calm() ? 2 : 6, n || 3)); const ps = [];
+  // color: một màu, hoặc mảng [[màu, màu sáng], ...] (mỗi đồng một mệnh giá). o: {gap, dur, max, onLand(k,n)}
+  FX.chips = function (x0, y0, x1, y1, n, color, o) {
+    o = o || {}; n = Math.max(1, Math.min(calm() ? 2 : (o.max || 8), n || 3)); const ps = [];
+    const dist = Math.hypot(x1 - x0, y1 - y0), arc = -Math.min(96, 30 + dist * .2), cols = Array.isArray(color) ? color : [color];
     for (let i = 0; i < n; i++) {
-      const c = document.createElement('i'); c.className = 'c3 flyChip'; if (color) c.style.setProperty('--cc', color);
-      stage.appendChild(c);
-      ps.push(FX.wait(i * 45).then(() => FX.fly(c, x0 - 10 + R(-6, 6), y0 - 6 + R(-6, 6), x1 - 10 + R(-6, 6), y1 - 6 + R(-4, 4), { dur: 400, arc: -46 - i * 5, ease: 'cubic-bezier(.3,.6,.4,1)' })).then(() => c.remove()));
+      const c = document.createElement('i'), col = cols[i % cols.length]; c.className = 'c3 flyChip';
+      if (Array.isArray(col)) { c.style.setProperty('--cc', col[0]); c.style.setProperty('--cl', col[1]); } else if (col) c.style.setProperty('--cc', col);
+      c.style.opacity = 0; stage.appendChild(c);
+      ps.push(FX.wait(i * (o.gap || 55)).then(() => { c.style.opacity = 1; if (o.onGo) o.onGo(i, n);
+        return FX.fly(c, x0 - 15 + R(-5, 5), y0 - 9 + R(-5, 5), x1 - 15 + R(-8, 8), y1 - 9 + R(-5, 5), { dur: (o.dur || 440) + R(-30, 50), arc: arc - R(0, 22), r0: R(-50, 50), r1: R(-10, 10), s0: 1.2, s1: 1, ease: 'cubic-bezier(.3,.55,.5,1)' }); })
+        .then(() => { if (o.onLand) o.onLand(i, n); c.remove(); }));
     }
     return Promise.all(ps);
   };

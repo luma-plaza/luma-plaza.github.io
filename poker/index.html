@@ -15,11 +15,11 @@
 <title>LUMA POKER</title>
 <link rel="preload" href="fonts/baloo2-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="kit/kit.css">
-<link rel="stylesheet" href="game/game.css">
+<link rel="stylesheet" href="game/game.css?v=15">
 <link rel="stylesheet" href="game/plaza-bridge.css">
-<link rel="stylesheet" href="../kit/aaa.css?v=159">
+<link rel="stylesheet" href="../kit/aaa.css?v=164">
 <script src="../kit/fullscreen.js?v=1"></script>
-<script src="../kit/quests.js?v=6"></script>
+<script src="../kit/quests.js?v=7"></script>
 <script src="../kit/dragscroll.js?v=1"></script>
 <script src="../kit/goldfx.js?v=1"></script>
 <script src="../kit/guide.js?v=5"></script>
@@ -66,7 +66,7 @@
     <button class="ev" id="evChest"><i class="evI chest"></i><b>Két chip Poker</b><small id="evChestT">Mở</small></button>
     <button class="ev" id="evRules"><i class="evI img" style="background-image:url(img/i6-cards.webp)"></i><b>Luật chơi</b><small>Hướng dẫn</small></button>
     <button class="ev" id="evCheck" hidden><i class="evI check"></i><b>Điểm danh</b><small id="evCheckT">Ngày 1/7</small></button>
-    <button class="ev" id="evEvent"><i class="evI event"></i><b>Sự kiện Poker</b><small>Sắp có</small></button>
+    <button class="ev" id="evEvent"><i class="evI event"></i><b>Tình huống</b><small id="evEventT">0/5</small></button>
     <button class="ev" id="evSlot" hidden><i class="evI slot"></i><b>Máy xèng</b><small id="evSlotT">3 lượt</small></button>
     <button class="ev" id="evRank" hidden><i class="evI rank"></i><b>Xếp hạng</b><small id="evRankT">#1</small></button>
     <button class="ev" id="evQuest" hidden><i class="evI quest"></i><b>Nhiệm vụ</b><small id="evQuestT">0/3</small></button>
@@ -121,6 +121,7 @@
   <div id="actions" class="off"><button id="aFold">FOLD</button><button id="aCall">CHECK</button><button id="aRaise">RAISE</button></div>
   <div id="quickBet" class="off" role="group" aria-label="Tố nhanh"></div>
   <div id="handEnd" hidden></div>
+  <div id="tutBox" hidden></div>
 </section>
 <div id="slot" hidden><div class="mgm slotm">
   <button class="mgx" id="slClose" aria-label="Quay lại"><svg class="li"><use href="#li-back"/></svg></button>
@@ -149,6 +150,7 @@
     <button class="ox" id="pfClose" aria-label="Đóng">✕</button></div>
   <div class="obody" id="pfBody"></div>
 </div></div>
+<div id="scen" class="ov" hidden><div class="obox"></div></div>
 <div id="checkin" class="ov" hidden><div class="cbox">
   <button class="ox" id="ciClose" aria-label="Đóng">✕</button>
   <h2>ĐIỂM DANH 7 NGÀY</h2><p id="ciSub"></p><div id="ciList"></div>
@@ -205,7 +207,7 @@
     <button data-rt="modes">Chế độ &amp; Mẹo</button>
   </div>
   <div id="rlBody" class="rlBody"></div>
-  <div class="btns" style="margin-top:12px"><button class="gold" id="rlClose">Đã hiểu</button></div>
+  <div class="btns" style="margin-top:12px"><button id="rlTut">Học chơi trên bàn thật (4 bài)</button><button class="gold" id="rlClose">Đã hiểu</button></div>
 </div></div>
 
 <div class="modal" id="events"><div class="box evts">
@@ -255,30 +257,33 @@
 
 <script src="../kit/confirm.js?v=3"></script>
 <script src="core/cards.js"></script>
-<script src="core/table.js"></script>
+<script src="core/table.js?v=2"></script>
 <script src="core/equity.js"></script>
 <script src="core/bot.js"></script>
 <script src="core/coach.js"></script>
 <script src="core/aitool.js"></script>
 <script src="core/modes.js?v=2"></script>
+<script src="core/hd.js"></script>
+<script src="core/tinhhuong.js"></script>
 <script src="core/names.js"></script>
 <script src="core/economy.js"></script>
 <script src="kit/sync.js"></script>
 <script src="kit/kit.js?v=2"></script>
 <script src="kit/account.js"></script>
-<script src="game/fx.js"></script>
-<script src="game/depth.js"></script>
+<script src="game/fx.js?v=3"></script>
+<script src="game/depth.js?v=7"></script>
 <script src="game/pwa.js"></script>
-<script src="game/app.js?v=15"></script>
+<script src="game/app.js?v=26"></script>
 <script src="game/extra.js?v=2"></script>
-<script src="game/extra2.js?v=2"></script>
+<script src="game/extra2.js?v=3"></script>
 <script src="game/skin.js"></script>
 <script src="game/touch.js?v=2"></script>
 <script src="game/hoso.js"></script>
 <script src="game/nem.js?v=3"></script>
-<script src="game/vang.js?v=2"></script><script src="game/thay.js?v=2"></script>
+<script src="game/vang.js?v=3"></script><script src="game/thay.js?v=3"></script>
 <script src="game/online.js?v=3"></script>
 <script src="game/friends.js"></script>
+<script src="game/tinhhuong.js?v=1"></script>
 <script>
 (function () {
   const ECO = window.LP_ECO;

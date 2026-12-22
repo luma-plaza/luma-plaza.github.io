@@ -1,10 +1,10 @@
 /* LUMA POKER — service worker: chơi được khi không có mạng.
  * Mã (html/js/css/json): lấy mạng trước, mất mạng thì dùng bản đã lưu (sửa code không bị kẹt bản cũ).
  * Ảnh, tiếng, phông: lấy bản đã lưu trước (nặng, ít đổi). Đổi BAN khi muốn xóa sạch bộ nhớ cũ. */
-const BAN = 'lp-v83';
+const BAN = 'lp-v102';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'kit/kit.css', 'game/game.css', 'game/plaza-bridge.css',
-  'core/cards.js', 'core/table.js', 'core/equity.js', 'core/bot.js', 'core/coach.js', 'core/aitool.js', 'core/modes.js', 'core/names.js', 'core/economy.js',
-  'kit/sync.js', 'kit/kit.js', 'kit/account.js', 'game/fx.js', 'game/depth.js', 'game/extra.js', 'game/extra2.js', 'game/skin.js', 'game/touch.js', 'game/hoso.js', 'game/nem.js', 'game/vang.js', 'game/thay.js', 'game/online.js', 'game/friends.js', 'game/pwa.js', 'game/app.js',
+  'core/cards.js', 'core/table.js', 'core/equity.js', 'core/bot.js', 'core/coach.js', 'core/aitool.js', 'core/modes.js', 'core/hd.js', 'core/tinhhuong.js', 'core/names.js', 'core/economy.js',
+  'kit/sync.js', 'kit/kit.js', 'kit/account.js', 'game/fx.js', 'game/depth.js', 'game/extra.js', 'game/extra2.js', 'game/skin.js', 'game/touch.js', 'game/hoso.js', 'game/nem.js', 'game/vang.js', 'game/thay.js', 'game/online.js', 'game/friends.js', 'game/tinhhuong.js', 'game/pwa.js', 'game/app.js',
   'icons/icon-32.png', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png',
   'fonts/baloo2-var.woff2', 'fonts/bevietnam-Regular.woff2', 'fonts/bevietnam-SemiBold.woff2', 'fonts/bevietnam-Bold.woff2',
   'img/bg-casino.webp', 'img/bg-lobby.webp', 'img/bg-plaza.webp', 'img/dealer.webp', 'img/logo.webp', 'img/chip.webp', 'img/gold.webp', 'img/gem.webp',

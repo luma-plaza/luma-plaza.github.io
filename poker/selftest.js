@@ -504,5 +504,25 @@ section('Hướng dẫn tương tác (4 bài)');
   }
 }
 
+section('Thử thách ngày "Tình huống"');
+{
+  const SC = require('./core/tinhhuong.js');
+  const a = SC.make('2026-12-22'), b = SC.make('2026-12-22'), c = SC.make('2026-12-23');
+  ok(a.items.length === 5, 'mỗi ngày 5 tình huống');
+  ok(JSON.stringify(a) === JSON.stringify(b), 'cùng ngày ra cùng bộ tình huống và cùng đáp án');
+  ok(JSON.stringify(a.items.map(x => x.hole)) !== JSON.stringify(c.items.map(x => x.hole)), 'khác ngày ra bộ khác');
+  let valid = true;
+  for (const d of ['2026-01-01', '2026-06-15', '2026-12-22', '2027-03-09']) for (const it of SC.make(d).items) {
+    const all = it.hole.concat(it.board);
+    if (new Set(all).size !== all.length || it.hole.length !== 2 || ![0, 3, 4, 5].includes(it.board.length) || it.toCall < 1 || it.opp < 1 || it.opp > 3 || !it.ok.includes(it.best)) valid = false;
+  }
+  ok(valid, 'tình huống hợp lệ: bài không trùng, đúng số lá chung, có đáp án');
+  const kinds = new Set(a.items.map(x => x.best)); ok(kinds.size >= 2, 'bộ 5 câu không cùng một đáp án');
+  const it = a.items[0], g1 = SC.grade(it, it.best), other = ['fold', 'call', 'raise'].find(x => !it.ok.includes(x));
+  ok(g1.score === 2, 'chọn đúng đáp án tốt nhất: 2 điểm');
+  ok(!other || SC.grade(it, other).score === 0, 'chọn sai hẳn: 0 điểm');
+  ok(SC.gold(0) === 0 && SC.gold(4) === 0 && SC.gold(5) === 1 && SC.gold(7) === 2 && SC.gold(9) === 3 && SC.gold(10) === 3, 'Vàng theo mốc điểm, tối đa 3/ngày');
+}
+
 console.log(`\n${fail ? 'CÓ LỖI' : 'ĐẠT'}: ${pass} đạt, ${fail} lỗi`);
 process.exit(fail ? 1 : 0);

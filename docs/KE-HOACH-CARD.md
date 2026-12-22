@@ -40,9 +40,9 @@ Soạn 22/12/2026. **LUMA CARD = game `poker/`** (đổi tên hiển thị ngày
 
 | # | Việc | Xong khi |
 |---|---|---|
-| B1 | **Hướng dẫn tương tác 4 bài** ngay ở bàn thật (bài tay, vòng cược, thứ hạng tay, pot odds), bài chia cố định, sai thì thử lại, có nút Bỏ qua. Xong ghi thành tích (+1 Vàng như Swim/Blocks). | Bot hướng dẫn chạy đủ 4 bài trong trình duyệt |
-| B2 | **Thử thách ngày "Tình huống"**: mỗi ngày 5 tình huống bài cho sẵn (hạt giống theo ngày, như Blocks/Swim), người chơi chọn Bỏ/Theo/Tố, chấm bằng `equity` của AI Tool. Một lượt/ngày; Vàng theo mốc điểm **trong trần 35/ngày**. | Cùng ngày ra cùng 5 tình huống; có test chấm điểm |
-| B3 | **Thống kê cá nhân** trong hồ sơ: số ván, tỉ lệ thắng, tay mạnh nhất, pot lớn nhất, tỉ lệ vào pot, lỗi hay mắc (từ chấm quyết định). | Lưu cục bộ, hiện ở hồ sơ |
+| B1 ✔ 22/12 | **Hướng dẫn tương tác 4 bài** ngay ở bàn thật (bài tay, vòng cược, thứ hạng tay, pot odds), bài chia cố định, sai thì thử lại, có nút Bỏ qua. Xong ghi thành tích (+1 Vàng như Swim/Blocks). | Bot hướng dẫn chạy đủ 4 bài trong trình duyệt |
+| B2 ✔ 22/12 | **Thử thách ngày "Tình huống"**: mỗi ngày 5 tình huống bài cho sẵn (hạt giống theo ngày, như Blocks/Swim), người chơi chọn Bỏ/Theo/Tố, chấm bằng `equity` của AI Tool. Một lượt/ngày; Vàng theo mốc điểm **trong trần 35/ngày**. | Cùng ngày ra cùng 5 tình huống; có test chấm điểm |
+| B3 ✔ 22/12 | **Thống kê cá nhân** trong hồ sơ: số ván, tỉ lệ thắng, tay mạnh nhất, pot lớn nhất, tỉ lệ vào pot, lỗi hay mắc (từ chấm quyết định). | Lưu cục bộ, hiện ở hồ sơ |
 | B4 | **Lịch sử 20 ván gần nhất** để xem lại với AI Tool (không chỉ ván vừa chơi). | Mở lại được ván cũ, không phình bộ nhớ |
 
 ## 5. Đợt C — Cân bằng bằng dữ liệu
