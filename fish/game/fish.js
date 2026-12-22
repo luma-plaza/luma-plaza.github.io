@@ -235,11 +235,11 @@
     fang: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c3 2 5 3 8 3s5-1 8-3c-1 6-4 11-8 14-4-3-7-8-8-14z"/></svg>',
     info: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>',
     give: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h12M11 6l6 6-6 6M20 5v14"/></svg>',
-    bowl: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11h18a9 9 0 0 1-18 0zM8 7c0-1.5 1-1.5 1-3M12 7c0-1.5 1-1.5 1-3M16 7c0-1.5 1-1.5 1-3"/></svg>',
+    bowl: '<svg class="ic ic-bowl" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11h18a9 9 0 0 1-18 0zM8 7c0-1.5 1-1.5 1-3M12 7c0-1.5 1-1.5 1-3M16 7c0-1.5 1-1.5 1-3"/></svg>',
     ok: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
     brush: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4c-5 2-9 6-11 10l3 3c4-2 8-6 8-13zM9 14c-3 0-4 2-4 4 0 1-1 2-2 2 3 1 8 0 8-4"/></svg>',
     slot: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM16.5 13v7M13 16.5h7"/></svg>',
-    clock: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.5l3.5 2"/></svg>',
+    clock: '<svg class="ic ic-clock" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.5l3.5 2"/></svg>',
     fish: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c3-5 9-6 13-2l5-3v10l-5-3c-4 4-10 3-13-2z"/><circle cx="8" cy="11" r="1"/></svg>'
   };
   function fishTag(f, info) {

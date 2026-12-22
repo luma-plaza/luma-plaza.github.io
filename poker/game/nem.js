@@ -64,7 +64,7 @@
     card.innerHTML = `<button class="px" id="thrX" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>
       <div class="thrTop"><div class="av" id="thrAv"></div><div><b>${A.esc(p.name)}</b><small>Cấp ${p.lv} · ${fmt(t.stack)} chip</small></div></div>
       <div class="thrHint">Ném đồ <span><i class="chipI"></i>${fmt(w.chips)}</span></div>
-      <div class="thrGrid">${ECO.THROW.map(it => { const c = ECO.throwCost(it.id, bb); return `<button data-id="${it.id}" ${w.chips < c ? 'class="poor"' : ''}><img src="img/throw-${it.id}.webp" alt=""><small><i class="chipI"></i>${fmt(c)}</small></button>`; }).join('')}</div>
+      <div class="thrGrid">${ECO.THROW.map(it => { const c = ECO.throwCost(it.id, bb); return `<button data-id="${it.id}" aria-label="${it.name}" ${w.chips < c ? 'class="poor"' : ''}><img src="img/throw-${it.id}.webp" alt=""><small><i class="chipI"></i>${fmt(c)}</small></button>`; }).join('')}</div>
       ${G.mode === 'sng' && G.sng && G.sng.started ? '' : '<button class="thrOut" id="thrOut">Mời rời bàn</button>'}`;
     A.avatarStyle($('thrAv'), p);
     card.style.top = Math.max(70, Math.min(560, y - 120)) + 'px';
