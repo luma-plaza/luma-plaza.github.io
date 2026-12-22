@@ -2,7 +2,7 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 22/12/2026, bởi Claude; web đang chạy `lpz-v352`, Card `lp-v147`: hệ Rank (`4806a5c`) ĐÃ LÊN WEB, kèm sửa nút Chip/Vàng sảnh 3D cao 44 và danh sách phòng Card dừng trên thanh nút dưới; máy chủ bản `d9259a50`, bản liền trước `18541225`)
+## Hiện tại (cập nhật 22/12/2026, bởi Claude; web đang chạy `lpz-v353`, Card `lp-v148`: hệ Rank (`4806a5c`) ĐÃ LÊN WEB, kèm sửa nút Chip/Vàng sảnh 3D cao 44 và danh sách phòng Card dừng trên thanh nút dưới; máy chủ bản `fada6222`, bản liền trước `d9259a50`)
 
 - **Mục tiêu đang theo**: thay hệ cấp độ của LUMA CARD bằng **20 rank** (1 cao nhất), mỗi rank một bảng tuần, top 10 có thưởng, 20% đầu lên, 30% cuối tụt. Sếp đã duyệt `docs/KE-HOACH-RANK.md` ("Duyệt, làm đi", gồm cả top 3 của rank 20–11 lên hai rank). Mục tiêu lớn vẫn là `docs/KE-HOACH-AAA.md`.
 - **Đã viết xong, đã lên web**:
@@ -19,7 +19,7 @@
 - **Lên web cùng Rank (Sếp chốt 22/12)**: sửa nhấn giữ 5 nút bật/tắt trong Cài đặt không hiện chú thích (`kit/hold-tip.js`, bài thử trong `tools/thu-nhan-giu.js`, đạt 3 cỡ máy; chưa thử điện thoại thật).
 - **Đang dở**: lỗi nhỏ có sẵn, `server/src/index.js` bỏ mất `ng` khi chuyển bàn lên online, nên người máy có thể đổi ngôn ngữ và độ nói.
 - **Công cụ mới**: `tools/mo-phong-rank.js` (mô phỏng luật điểm), `tools/cua-so.js` (đặt `HIEN=1` thì bài thử mở Chrome thật; chỉ dùng cho bài đáng xem).
-- **Hồ sơ và thành tựu, đã lên web 22/12** (`994612f`, `096bc3c`): hồ sơ Plaza có mục rank LUMA CARD (`LumaHuy.tin()` trong `kit/huy.js`) và dòng BONBON; `kit/quests.js` có 64 thành tựu (thêm BONBON, rank, sách cá Reef, sổ Swim, bạn bè), bảng Thành tựu lọc theo game (`#achLoc`). Test và `dem-nut-vang` (hoso, thanhtuu; 3 cỡ máy) đạt; chưa thử điện thoại thật. **Nhiệm vụ mới và cân Vàng đã lên web 22/12** (`a344a99`, `lpz-v352`): 5 việc ngày có rương, 4 việc tuần, thành tựu 711 Vàng; số liệu và điều cần để ý ở `docs/KINH-TE-VANG.md`, chạy lại bằng `node tools/mo-phong-vang.js`. Chưa thử điện thoại thật. Phần Shop Plaza của phiên khác còn trong thư mục làm việc, chưa commit.
+- **Hồ sơ và thành tựu, đã lên web 22/12** (`994612f`, `096bc3c`): hồ sơ Plaza có mục rank LUMA CARD (`LumaHuy.tin()` trong `kit/huy.js`) và dòng BONBON; `kit/quests.js` có 64 thành tựu (thêm BONBON, rank, sách cá Reef, sổ Swim, bạn bè), bảng Thành tựu lọc theo game (`#achLoc`). Test và `dem-nut-vang` (hoso, thanhtuu; 3 cỡ máy) đạt; chưa thử điện thoại thật. **Nhiệm vụ mới và cân Vàng đã lên web 22/12** (`a344a99`, `lpz-v352`): 5 việc ngày có rương, 4 việc tuần, thành tựu 711 Vàng; số liệu và điều cần để ý ở `docs/KINH-TE-VANG.md`, chạy lại bằng `node tools/mo-phong-vang.js`. **Tiếp đó (`14f5fa2`, `lpz-v353`, `lp-v148`, máy chủ `fada6222`)**: thưởng Vàng rank 20–9 nâng, Swim đổi mốc ngọc 80/200/400 và tốc độ tăng tiếp tới 32 m/giây. **Chờ Sếp duyệt `docs/KE-HOACH-SWIM-4.md`** (Swim thêm 4 chế độ). Mức chặn 1.000 Vàng/ngày Sếp chốt giữ nguyên. Chưa thử điện thoại thật. Phần Shop Plaza của phiên khác còn trong thư mục làm việc, chưa commit.
 - **REEF, việc khác, đã lên web 22/12** (`lpz-v344`, `lpz-v345`): quầng vàng cho cá bán được, chạm hình cá trong shop để mua, nút "‹ Danh sách cá", tiếng Anh hết chữ Việt. Selftest, `xem-reef.js` (kiem, anhngu), `thu-back fish` đạt; chưa thử điện thoại.
 - **Chờ Sếp**:
   - Reef: quầng vàng vừa mắt chưa (`?gio=21` xem đêm). iPhone không rung vì Safari không có lệnh rung; em khuyên chờ làm app iOS, Sếp chưa quyết.
