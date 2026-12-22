@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* Thử điều khiển LUMA Blocks bằng CẢM ỨNG THẬT của Chrome (Input.dispatchTouchEvent đi qua bộ nhận cử chỉ, nên thấy được cả lúc trình duyệt giành cú kéo để cuộn).
-   Chạy: node tools/thu-vuot.js [lệch-cổng] [chỉ-một-bề-rộng]. Mỗi cỡ màn thử mọi kiểu vuốt; in số lần khối thật sự dời/xoay/rơi và số lần bị hủy (pointercancel). */
+   WEB=https://luma-plaza.github.io thì thử thẳng trên web thật.
+   Chạy: node tools/thu-vuot.js [lệch-cổng] [chỉ-một-bề-rộng]. Mỗi cỡ màn thử mọi kiểu vuốt; in số lệnh dời/xoay/thả game nhận từ ngón tay (không đếm lần dời thành công: khối ngẫu nhiên, khối I chạm tường là không dời thêm được) và số lần bị hủy (pointercancel). */
 const { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
 const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(fs.existsSync);
 const GOC = path.join(__dirname, '..'), CONG = 10200 + +(process.argv[2] || 0), nghi = ms => new Promise(r => setTimeout(r, ms));
@@ -19,17 +20,17 @@ const KIEU = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 
     await cmd('Page.addScriptToEvaluateOnNewDocument', { source: `try{localStorage.setItem('lpGuide',JSON.stringify({off:1}))}catch(e){}
       window.__d={trai:0,phai:0,xoay:0,roi:0,huy:0,ms:0};let t0=0;addEventListener('pointerdown',e=>{t0=e.timeStamp},true);addEventListener('pointerup',e=>{__d.ms=Math.round(e.timeStamp-t0)},true);addEventListener('pointercancel',()=>__d.huy++,true);
       addEventListener('DOMContentLoaded',()=>{const B=window.BLOCKS_CORE;window.__B=B;if(!B)return;
-        const boc=(k,f)=>{const cu=B[k];B[k]=function(...a){const r=cu.apply(this,a);f(a,r);return r}};boc('moveH',(a,r)=>{if(r)__d[a[1]<0?'trai':'phai']++});boc('rotate',()=>{__d.xoay++});boc('hardDrop',()=>{__d.roi++})});` });
+        const boc=(k,f)=>{const cu=B[k];B[k]=function(...a){const r=cu.apply(this,a);f(a,r);return r}};boc('moveH',a=>{__d[a[1]<0?'trai':'phai']++});boc('rotate',()=>{__d.xoay++});boc('hardDrop',()=>{__d.roi++})});` });
     for (const [w, h] of [[360, 640], [390, 844], [412, 915]].filter(c => !process.argv[3] || +process.argv[3] === c[0])) {
       await cmd('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 2, mobile: true }); await cmd('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
-      await cmd('Page.navigate', { url: 'http://127.0.0.1:' + (CONG + 100) + '/blocks/index.html' }); await nghi(1500);
+      await cmd('Page.navigate', { url: (process.env.WEB || 'http://127.0.0.1:' + (CONG + 100)) + '/blocks/index.html' }); await nghi(1500);
       if (!await js('!!window.__B')) { console.log('không móc được lõi'); hong++; break; }
       const khoi = async () => { await js(`(()=>{const o=document.getElementById('overlay');if(!o.hidden&&o.getClientRects().length)document.getElementById('goBtn').click()})()`); await nghi(300); };
       await khoi(); await nghi(4200);
       const o = await js(`(()=>{const r=document.getElementById('boardWrap').getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height}})()`), cot = o.w / 10, X = o.x + o.w / 2, Y = o.y + o.h / 2;
       const T = (type, x, y, i = 1) => cmd('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: i, radiusX: 8, radiusY: 8 }] });
       const vuot = async (x0, y0, x1, y1, ms, giuCuoi = 0) => { const n = Math.max(3, Math.round(ms / 16)); await T('touchStart', x0, y0); const t0 = performance.now(); for (let i = 1; i <= n; i++) { T('touchMove', x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n); const den = t0 + ms * i / n; while (performance.now() < den) await nghi(1); } if (giuCuoi) await nghi(giuCuoi); await T('touchEnd'); await nghi(120); };
-      const thu = async (ten, lam, dat) => { await js(`Object.keys(__d).forEach(k=>__d[k]=0)`); await lam(); const d = await js('__d'), ok = dat(d) && !d.huy; if (!ok) hong++; console.log(`${w}×${h}`, ok ? 'đạt ' : 'HỎNG', ten.padEnd(34), `trái ${d.trai} phải ${d.phai} xoay ${d.xoay} rơi ${d.roi} hủy ${d.huy} | ${d.ms} ms`); };
+      const thu = async (ten, lam, dat) => { await js(`Object.keys(__d).forEach(k=>__d[k]=0)`); await lam(); const d = await js('__d'), ok = dat(d) && !d.huy; if (!ok) hong++; console.log(`${w}×${h}`, ok ? 'đạt ' : 'HỎNG', ten.padEnd(34), `trái ${d.trai} phải ${d.phai} xoay ${d.xoay} rơi ${d.roi} hủy ${d.huy} | ${d.ms} ms` + (ok ? '' : ' | bảng phủ: ' + await js(`(()=>{const o=document.getElementById('overlay');return o.hidden?'không':o.innerText.slice(0,60)})()`))); };
       await thu('kéo phải 3 cột, chậm', () => vuot(X, Y, X + cot * 3.2, Y, 400), d => d.phai === 3);
       await thu('kéo trái 3 cột, chậm', () => vuot(X, Y, X - cot * 3.2, Y, 400), d => d.trai === 3);
       await thu('quệt phải nhanh', () => vuot(X, Y, X + cot * 2.2, Y + 6, 60), d => d.phai === 2);

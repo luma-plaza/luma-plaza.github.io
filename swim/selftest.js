@@ -468,4 +468,14 @@ test('hàng động xuất hiện sau 450 m, chỉ ở hàng thưa, luôn còn �
   assert(seenS > 5 && seenR > 5, seenS + '/' + seenR);
 });
 
+/* do.js là module của trang: đọc thẳng nội dung, bỏ chữ export để chạy trong Node */
+const {DoNet, SoDo} = new Function(require('fs').readFileSync(__dirname + '/game/do.js', 'utf8').replace(/export class/g, 'class') + ';return {DoNet, SoDo}')();
+test('Tự chỉnh độ nét: chậm thì hạ, nhanh lâu thì thử tăng, hạ mà không nhanh hơn thì trả lại', () => {
+  let d = new DoNet(1), t = 0; const n = (ms, k = true) => d.nhip(ms, t += .5, k);
+  eq(n(16.7), 0); eq(n(19), 0, 'một nhịp chậm chưa hạ'); eq(n(19), .88); for (let i = 0; i < 15; i++) eq(n(16.7), 0); eq(n(16.7), 1, 'ổn 8 giây thì thử tăng'); n(19); assert(d.cho === 16 && d.k === .88, 'tăng mà tụt thì lùi, chờ gấp đôi');
+  d = new DoNet(1); t = 0; eq(n(33), .77, 'tụt nặng hạ hai nấc'); eq(n(33), .6); eq(n(33), 1, 'máy khóa 30 khung: trả lại độ nét'); for (let i = 0; i < 40; i++) eq(n(33), 0);
+  d = new DoNet(1); t = 0; n(33); eq(n(16.7), 0); assert(d.k === .77 && !d.thoi);
+});
+test('Sổ đo ván: đếm khung trễ và chỗ nặng nhất', () => { const s = new SoDo(); eq(s.tong(), null); for (let i = 0; i < 99; i++) s.khung(16.7, i); s.khung(80, 50); const t = s.tong(); eq(t.tre, 1); eq(t.nang[0][1], 50); eq(t.xau, 80); });
+
 console.log(passed + ' đạt' + (process.exitCode ? ', CÓ LỖI' : ', 0 lỗi'));

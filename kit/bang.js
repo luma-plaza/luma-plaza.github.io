@@ -12,7 +12,7 @@
   function dau() { var p = {}; try { p = JSON.parse(localStorage.getItem('lpPrefs') || '{}') || {}; } catch (e) {} return [p.lang || 'vi', p.num || 'dot', localStorage.getItem('lpAcct') ? 1 : 0].join(); }
   function css() {
     if (document.getElementById('bgCss')) return; var s = document.createElement('style'); s.id = 'bgCss';
-    s.textContent = 'html.bangMo #overlay{opacity:0!important}#lpBang{position:fixed;inset:0;z-index:2147482600;background:rgba(5,4,16,.74);opacity:0;transition:opacity .22s}#lpBang.on{opacity:1}#lpBang iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;opacity:0;transition:opacity .2s;color-scheme:normal}#lpBang.ok iframe{opacity:1}' +
+    s.textContent = 'html.bangMo #overlay{opacity:0!important}#lpBang{position:fixed;inset:0;z-index:2147482600;background:rgba(5,4,16,.74);opacity:0;transition:opacity .22s}#lpBang.on{opacity:1}#lpBang iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;opacity:0;transition:opacity .2s;color-scheme:dark}#lpBang.ok iframe{opacity:1}' +
       '#lpBang>i{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;border-radius:50%;border:3px solid rgba(242,187,72,.25);border-top-color:#f2bb48;animation:lpBgQ .8s linear infinite}#lpBang.ok>i{display:none}@keyframes lpBgQ{to{transform:rotate(1turn)}}' +
       '#lpBang>button{position:absolute;right:8px;top:calc(8px + env(safe-area-inset-top,0px));width:44px;height:44px;border:0;background:none!important;box-shadow:none!important;color:#fff3d6;font-size:28px;line-height:1}#lpBang.ok>button{display:none}';
     document.head.appendChild(s);
@@ -42,7 +42,8 @@
   }
   addEventListener('message', function (e) {
     if (!fr || e.origin !== location.origin || e.source !== fr.contentWindow || !e.data || !e.data.lp) return; var m = e.data;
-    if (m.ready) { fr.contentWindow.postMessage({ lp: 1, open: want }, location.origin); el.classList.add('ok'); fr.contentWindow.focus(); }
+    if (m.ready) { fr.contentWindow.postMessage({ lp: 1, open: want }, location.origin); want = 'settings';      // khung chỉ tự nạp lại khi đổi ngôn ngữ hoặc kiểu số ở Cài đặt: lần sẵn sàng sau phải mở lại Cài đặt
+      el.classList.add('ok'); fr.contentWindow.focus(); }
     else if (m.closed) close();
     else if (m.nav) {                                                                                        // "Chơi" ở nhiệm vụ, "Vào cùng" ở bạn bè…
       var d = dir(m.nav), day = dir(location.pathname); if (d && d === day && !new URL(m.nav).search) return close();

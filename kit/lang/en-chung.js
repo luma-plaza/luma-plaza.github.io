@@ -306,6 +306,7 @@ LpLang.add({
   "Cấp": "Level",
   "Cấp càng cao khối rơi càng nhanh.": "The higher the level, the faster pieces fall.",
   "Vàng hôm nay": "Gold today",
+  "Sang {0}, hôm nay còn {1} Vàng": "Go to {0}, {1} Gold left today",
   "Đạt mốc điểm thì được Vàng, có giới hạn mỗi ngày. Dòng dưới là mốc kế tiếp.": "Reach score milestones to earn Gold, with a daily limit. The line below is the next milestone.",
   "Khối kế tiếp": "Next pieces",
   "Ba khối sắp rơi, trên cùng là khối gần nhất.": "The next three pieces, the closest one on top.",

@@ -732,7 +732,7 @@
       '<div class="endIcons g3">' + it('clock', clock(st.time), 'Thời gian') + it('rows', g.lines, 'Dòng') + (m === 'versus' ? it('send', st.sent, 'Đã gửi') : sprintZen ? it('cube', st.pieces, 'Khối') : it('level', g.level, 'Cấp')) +
         (m === 'versus' ? it('recv', st.received, 'Nhận') : it('tetris', st.clears[4], 'Tetris')) + it('spin', st.spins, 'T-spin') + it('bolt', st.maxCombo > 0 ? '×' + st.maxCombo : '—', 'Combo') + '</div>' +
       '<div class="endGold">' + LpIc('coin') + goldTxt + '</div>' + again.replace('<button class="btnGhost" id="modeBtn">Đổi chế độ</button>', '') +
-      '<div class="rdyMore">' + (m === 'daily' ? '' : '<button type="button" id="modeBtn">Đổi chế độ</button>') + '<button type="button" id="homeBtn">' + LpIc('home') + ' Về Plaza</button></div>');
+      '<div class="rdyMore">' + (m === 'daily' ? '' : '<button type="button" id="modeBtn">Đổi chế độ</button>') + '<button type="button" id="homeBtn">' + LpIc('home') + ' Về Plaza</button></div>' + (window.LumaGoiY ? LumaGoiY.html('blocks') : ''));
     $('homeBtn').onclick = () => LumaScene.go('../index.html');
     $('goBtn').onclick = m === 'daily' ? showReady : start;
     if ($('modeBtn')) $('modeBtn').onclick = showReady;
