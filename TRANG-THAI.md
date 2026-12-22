@@ -2,14 +2,15 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 22/12/2026, bởi Claude; web `lpz-v323`, Card `lp-v131`)
+## Hiện tại (cập nhật 22/12/2026, bởi Claude; web `lpz-v326`, Card `lp-v133`)
 
 - **Mục tiêu đang theo**: nâng cấp **chiều dọc** toàn Plaza lên tầm AAA (`docs/KE-HOACH-AAA.md`, Đợt 0–7); mở rộng nội dung để sau.
 - **Vừa xong, đã lên web 22/12** (bản trước góc mẫu: commit `b706840`, `lpz-v321`):
   - **Đợt B: bảng mở tại chỗ, về đúng sảnh** (`lpz-v321`): `kit/bang.js` mở Nhiệm vụ, Cài đặt, Bạn bè, tin nhắn ngay trên game; `sessionStorage.lpSanh` nhớ sảnh 2D/3D. Kèm vá `syncWallet` (`plaza/plaza.js`): số máy chủ từng đè mất Vàng kiếm ở game con khi đã đăng nhập Google, nay gửi phần chênh so với `lpSrvW`. `npm test` và 25 kịch bản `tools/thu-back.js` đạt; 18 tệp trên web khớp commit.
   - **LUMA SWIM 2** (Đợt 0–6 và phần máy tính của Đợt 7), **LUMA REEF Đợt 0–7**, **xem bạn chơi** ở cả 5 game. Bộ kiểm đạt, số đo ở `docs/KE-HOACH-SWIM-2.md`, `docs/KE-HOACH-REEF.md`.
 - **Đã lên web 22/12 (`lpz-v323`)**: **Đợt 3 Sảnh 3D, cả phòng "khách sạn đêm"** (Sếp duyệt), nay là sảnh mặc định; phòng cũ xem bằng `?phong=cu`, mức nhẹ bằng `?nhe`. Mã: `sanh3d/phong.js` (sàn, bàn, vật liệu, nước, đèn, gương), `sanh3d/do-vat.js` (đồ vật từng khu), `sanh3d/room/env.webp` (ảnh phản chiếu tính sẵn). Lệnh vẽ 119 → 88 (nhẹ 58), tam giác 48k → 163k; bộ kiểm đạt, chưa đo điện thoại. `sanh3d.js` đã có sẵn chỗ nối cho `kit/scene.js` bản mới (`LumaScene.wait/opened/prep`), chạy được cả với bản cũ.
-- **Git**: `master` trên máy đã nhập đủ bản web, chỉ hơn web commit bàn giao. Bản kế tiếp là `lpz-v324`; `git fetch` trước khi đẩy.
+- **Đã lên web 22/12 (`lpz-v326`, commit `af6c7c3`): chuyển cảnh hết giật**: `kit/scene.js` viết lại (mảnh vẽ sẵn, chạy bằng `element.animate`, chỉ mở màn khi trang mới sẵn sàng: `LumaScene.wait/opened/prep`), kèm `sanh3d/sanh3d.js` (`phongSan`, `khiThay`, `ngungVe`, nạp ảnh ngoài luồng chính), `sanh3d/index.html` (thanh tải), `swim/game/swim.js`, `plaza/plaza.js`. Đo: `node tools/do-chuyen.js [đường] [hãm CPU] [thư-mục-ảnh]`. Lần đầu tiên vào hoặc rời Card trên một máy còn khựng 1 nhịp khoảng 0,1–0,2 giây (GPU biên dịch shader), các lần sau không. Chưa thử điện thoại thật.
+- **Git**: `master` trên máy đã nhập đủ bản web, chỉ hơn web commit bàn giao. Bản kế tiếp là `lpz-v327`; `git fetch` trước khi đẩy.
 - **Chưa kiểm**:
   - Chưa game nào đo trên điện thoại thật; iPhone, mạng 4G, vuốt mép Back cũng chưa thử. Swim chưa bơi liên tục 10 phút.
   - Tiếng và nhạc của Swim, Reef, Bonbon chưa ai nghe bằng tai.
@@ -27,6 +28,7 @@
   5. Thử Đợt B trên điện thoại: vào Card từ sảnh 3D, mở Nhiệm vụ, đóng, bấm về Plaza (phải về đúng khu Card). Đã đăng nhập Google thì kiếm vài Vàng ở Blocks rồi về Plaza, Vàng phải còn.
   6. Duyệt hay không Đợt C: lần đầu vào mỗi khu giữ cảnh bay đầy đủ, các lần sau khoảng 1,2 giây; hết ván có gợi ý sang game còn Vàng hôm nay.
   7. Xem cả phòng Sảnh 3D mới trên điện thoại , https://luma-plaza.github.io/sanh3d/index.html?fps :, rê ngón tay, gửi số FPS và tên máy.
+  8. Thử chuyển cảnh trên điện thoại: ra vào từng game từ Sảnh 3D, để ý lần đầu vào Card và Reef; chỗ nào còn khựng thì báo tên game và tên máy.
 - **Việc tiếp theo**: 0. Đo Sảnh 3D trên điện thoại, chỉnh theo góp ý, đóng Đợt 3. 1. Sửa Swim và Reef theo số đo và góp ý của Sếp, đóng Đợt 7 của cả hai. 2. Đợt C khi Sếp duyệt. 3. Đợt kế trong `docs/KE-HOACH-AAA.md`; cao trào Bonbon sau khi Sếp chơi thử.
 - **Lệnh** (từ `C:\LUMALab\games\LUMA-PLAZA`):
   - Chạy thử: `python -m http.server 8741 --bind 127.0.0.1`. Kiểm: `npm test`.
