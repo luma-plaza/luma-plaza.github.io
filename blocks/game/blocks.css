@@ -353,3 +353,7 @@ html body #overlay#overlay#overlay .modes .mChip{flex:1 1 30%!important;min-heig
 /* Điện thoại cuộn bằng ngón tay: không hiện thanh cuộn kiểu máy tính (trắng, rộng) trong bảng nổi */
 #overlay,#overlay *{scrollbar-width:none!important}
 #overlay::-webkit-scrollbar,#overlay *::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+
+/* ẩn cột bên khi đang ở menu (đỡ rối) */
+body.menuOn .bxSide{opacity:0;pointer-events:none}
+#overlay .modes .mChip{font-size:13px!important}

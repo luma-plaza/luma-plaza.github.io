@@ -520,7 +520,7 @@
 
   function overlay(html) {
     const o = $('overlay');
-    o.hidden = !html;
+    o.hidden = !html; document.body.classList.toggle('menuOn', !!html && mode === 'ready');
     o.innerHTML = html ? '<div style="width:100%">' + html + '</div>' : '';
     o.querySelectorAll('.sets input[type=checkbox]').forEach(i => {
       i.onchange = () => { setPref(i.dataset.k, i.checked); paintMusicBtn(); applyScheme(); unlock(); };
@@ -601,23 +601,30 @@
   }
   function modeInfo(m) {
     const rec = save.records, day = todayIso(), d = rec.daily;
+    const sub = t => '<p class="rdySub">' + t + '</p>', meta = t => '<p class="rdyMeta">' + t + '</p>';
     if (m === 'marathon') {
-      const tierGrid = B.REWARD_TIERS.map(t => '<div class="tierPill"><span>' + fmt(t.score) + ' đ</span><b><i class="gCoin"></i>+' + t.gold + '</b></div>').join('');
-      return '<p class="menuSub">Chơi tới khi đầy bàn. Đạt mốc điểm là nhận Vàng.</p><div class="tierGrid">' + tierGrid + '</div>' +
-        '<p class="menuMeta">Tối đa <b>' + B.DAILY_GOLD_CAP + ' Vàng/ngày</b></p>';
+      const cap = B.DAILY_GOLD_CAP, got = Math.min(cap, save.goldToday);
+      const tiers = B.REWARD_TIERS.map(t => '<span>' + fmt(t.score) + ' điểm <b>+' + t.gold + '</b></span>').join('<i>·</i>');
+      return sub('Chơi tới khi đầy bàn, đạt mốc điểm là nhận Vàng') +
+        '<div class="rdyDay"><div class="rdyDayRow"><span>Vàng hôm nay</span><b>' + got + '<small> / ' + cap + '</small></b></div><div class="rdyBar"><i style="width:' + Math.round(got / cap * 100) + '%"></i></div>' +
+        '<button type="button" class="rdyLink" id="tierTog" aria-expanded="false">Xem mốc thưởng</button><div class="rdyTiers" id="rdyTiers" hidden><div class="rdyTl">' + tiers + '</div></div></div>';
     }
-    if (m === 'sprint') return '<p class="menuSub">Xóa <b>40 hàng</b> nhanh nhất có thể. Không có Vàng.</p><p class="menuMeta">Kỷ lục: <b>' + (rec.sprint ? fmtT(rec.sprint / 100) : 'chưa có') + '</b></p>';
-    if (m === 'ultra') return '<p class="menuSub">Ghi nhiều điểm nhất trong <b>2 phút</b>. Không có Vàng.</p><p class="menuMeta">Kỷ lục: <b>' + (rec.ultra ? fmt(rec.ultra) + ' điểm' : 'chưa có') + '</b></p>';
-    if (m === 'zen') return '<p class="menuSub">Không thua, không áp lực. Bàn đầy thì tự dọn nửa dưới, nhịp rơi chậm. Không có Vàng.</p>';
+    if (m === 'sprint') return sub('Xóa <b>40 hàng</b> nhanh nhất · không có Vàng') + meta('Kỷ lục <b>' + (rec.sprint ? fmtT(rec.sprint / 100) : 'chưa có') + '</b>');
+    if (m === 'ultra') return sub('Ghi nhiều điểm nhất trong <b>2 phút</b> · không có Vàng') + meta('Kỷ lục <b>' + (rec.ultra ? fmt(rec.ultra) + ' điểm' : 'chưa có') + '</b>');
+    if (m === 'zen') return sub('Không thua, không áp lực · không có Vàng');
     if (m === 'versus') {
       const lv = BLOCKS_BOT.LEVELS, v = save.vs;
-      return '<p class="menuSub">Xóa nhiều hàng để <b>gửi hàng rác</b> sang bàn bot. Ai đầy bàn trước là thua. Thắng nhận Vàng: Dễ +1, Vừa +2, Khó +3 (tối đa 3 trận có thưởng mỗi ngày).</p>' +
+      return sub('Xóa hàng để <b>gửi rác</b> sang bot, ai đầy bàn trước là thua') +
         '<div class="botLvs" role="group" aria-label="Mức bot">' + lv.map((l, i) => '<button class="botLv' + (i === curBot ? ' on' : '') + '" data-l="' + i + '">' + l.name + '</button>').join('') + '</div>' +
-        '<p class="menuMeta">Đã thắng: ' + lv.map((l, i) => l.name + ' <b>' + v.w[i] + '</b>').join(' · ') + '</p>';
+        meta('Thắng nhận Vàng +1 / +2 / +3 · đã thắng ' + lv.map((l, i) => v.w[i]).join(' · '));
     }
     const used = d.day === day && (d.done || d.started);
-    return '<p class="menuSub">Hôm nay <b>mọi người chơi cùng một dãy khối</b>. Mỗi ngày một ván, bỏ giữa chừng là mất lượt. Đạt mốc điểm là nhận Vàng như Marathon.</p><p class="menuMeta">' +
-      (d.day === day && d.done ? 'Hôm nay bạn ghi: <b>' + fmt(d.score) + ' điểm</b> · ' + d.lines + ' hàng' : used ? 'Lượt hôm nay đã dùng.' : 'Còn <b>1 lượt</b> hôm nay.') + '</p>';
+    return sub('Cả thế giới chơi <b>cùng một dãy khối</b> · mỗi ngày một ván') +
+      meta(d.day === day && d.done ? 'Hôm nay bạn ghi <b>' + fmt(d.score) + ' điểm</b> · ' + d.lines + ' hàng' : used ? 'Lượt hôm nay đã dùng' : 'Còn <b>1 lượt</b> hôm nay');
+  }
+  function bindTierTog() {
+    const t = $('tierTog'); if (!t) return;
+    t.onclick = () => { const x = $('rdyTiers'), open = x.hidden; x.hidden = !open; t.setAttribute('aria-expanded', open); t.textContent = open ? 'Ẩn mốc thưởng' : 'Xem mốc thưởng'; };
   }
   function bindBotLv() {
     document.querySelectorAll('#overlay .botLv').forEach(b => b.onclick = () => {
@@ -630,8 +637,9 @@
     const chips = Object.keys(B.MODES).filter(k => k !== 'learn').map(k => '<button class="mChip' + (k === curMode ? ' on' : '') + '" data-m="' + k + '">' + MODE_TAG[k] + '</button>').join('');
     overlay('<div class="bxHero"><img class="bxHeroBg" src="img/menu-hero.webp?v=93" alt=""><img class="bxHeroLogo" src="img/logo.webp" alt="LUMA BLOCKS"></div>' +
       '<div class="modes" role="group" aria-label="Chế độ chơi">' + chips + '</div><div id="modeInfo">' + modeInfo(curMode) + '</div>' +
-      '<button class="btnGold" id="goBtn">BẮT ĐẦU</button><button class="btnGhost" id="learnBtn">Hướng dẫn nhanh · ' + save.learned + '/' + B.LESSONS.length + (save.learned >= B.LESSONS.length ? ' ✓' : '') + '</button><button class="btnGhost" id="decoBtn">Trang trí bàn</button><button class="btnGhost" id="setBtn">Cài đặt</button>' +
-      '<p class="hint"><span class="onTouch">Vuốt trái/phải để dời · vuốt xuống để thả · vuốt lên (hoặc chạm) để xoay</span><span class="onKeys">←→ dời · ↑/X xoay · Z xoay ngược · ↓ nhanh · Space thả · C giữ · P dừng</span></p>');
+      '<button class="btnGold" id="goBtn">BẮT ĐẦU</button>' +
+      '<div class="rdyMore"><button type="button" id="learnBtn">Hướng dẫn ' + save.learned + '/' + B.LESSONS.length + (save.learned >= B.LESSONS.length ? ' ✓' : '') + '</button><button type="button" id="decoBtn">Trang trí</button><button type="button" id="setBtn">Cài đặt</button></div>' +
+      '<p class="hint"><span class="onTouch">Vuốt: trái/phải dời · xuống thả · lên xoay</span><span class="onKeys">←→ dời · ↑ xoay · ↓ nhanh · Space thả · C giữ</span></p>');
     $('goBtn').onclick = start;
     $('learnBtn').onclick = () => startLesson(save.learned >= B.LESSONS.length ? 0 : save.learned);
     $('decoBtn').onclick = () => showDeco(showReady);
@@ -639,9 +647,9 @@
     $('overlay').querySelectorAll('.mChip').forEach(b => b.onclick = () => {
       curMode = b.dataset.m; lsSet(K_MODE, curMode); Snd('hold');
       $('overlay').querySelectorAll('.mChip').forEach(x => x.classList.toggle('on', x === b));
-      $('modeInfo').innerHTML = modeInfo(curMode); bindBotLv(); updateHud();
+      $('modeInfo').innerHTML = modeInfo(curMode); bindBotLv(); bindTierTog(); updateHud();
     });
-    bindBotLv();
+    bindBotLv(); bindTierTog();
   }
   // ---------- hướng dẫn tương tác (4 bài) ----------
   function lessonBar() {
