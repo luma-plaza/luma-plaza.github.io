@@ -52,8 +52,10 @@
     ultra: {name: 'Ultra 2 phút', time: ULTRA_TIME},
     zen: {name: 'Thư giãn', fixedLevel: true, noLose: true},
     daily: {name: 'Thử thách ngày'},
-    learn: {name: 'Hướng dẫn', fixedLevel: true}
+    learn: {name: 'Hướng dẫn', fixedLevel: true},
+    versus: {name: 'Đấu bot'}
   };
+  const GARBAGE_ID = 8, GARBAGE_MAX_PER_LOCK = 8;
   /* Bộ sinh số ngẫu nhiên theo hạt giống (chỉ dùng số nguyên: hai máy cho cùng một dãy khối). */
   function seededRng(seed) {
     let h = 1779033703 ^ String(seed).length;
@@ -111,13 +113,13 @@
     const mode = opts && MODES[opts.mode] ? opts.mode : 'marathon', cfg = MODES[mode];
     if (mode === 'daily') rng = seededRng('luma-blocks-' + ((opts && opts.seed) || ''));
     const g = {
-      mode, goal: cfg.goal || 0, timeLimit: cfg.time || 0, fixedLevel: !!cfg.fixedLevel, noLose: !!cfg.noLose, won: false, spin: null, noGravity: mode === 'learn', lesson: null, lessonDrops: 0,
+      mode, goal: cfg.goal || 0, timeLimit: cfg.time || 0, fixedLevel: !!cfg.fixedLevel, noLose: !!cfg.noLose, won: false, spin: null, noGravity: mode === 'learn', lesson: null, lessonDrops: 0, vs: mode === 'versus', garbage: 0, gapCol: -1, botLevel: (opts && opts.botLevel) || 0,
       rng: rng || Math.random,
       board: Array.from({length: TOTAL}, () => new Array(COLS).fill(0)),
       bag: [], queue: [], hold: null, canHold: true, piece: null,
       score: 0, lines: 0, level: 1, combo: -1, b2b: false, over: false,
       gravT: 0, lockT: 0, lockResets: 0, lowest: 0, clearing: null, claimed: 0,
-      events: [], stats: {pieces: 0, tetris: 0, spins: 0, clears: [0, 0, 0, 0, 0], maxCombo: 0, b2b: 0, perfect: 0, time: 0}
+      events: [], stats: {pieces: 0, tetris: 0, spins: 0, sent: 0, received: 0, clears: [0, 0, 0, 0, 0], maxCombo: 0, b2b: 0, perfect: 0, time: 0}
     };
     spawn(g);
     return g;
@@ -202,6 +204,33 @@
     return true;
   }
 
+  /* ---------- Đấu: hàng rác ---------- */
+  function addGarbage(g, n) {
+    if (!g.vs || g.over || n <= 0) return;
+    g.garbage += n;
+    g.events.push({type: 'garbageIn', lines: n, pending: g.garbage});
+  }
+  /* Khối khóa mà không ăn hàng thì hàng rác chờ trồi lên từ đáy (tối đa 8 hàng mỗi lần), có một lỗ hổng. */
+  function applyGarbage(g) {
+    const n = Math.min(g.garbage, GARBAGE_MAX_PER_LOCK);
+    if (!n) return;
+    g.garbage -= n; g.stats.received += n;
+    if (g.gapCol < 0 || g.rng() < .3) g.gapCol = Math.floor(g.rng() * COLS);      // phần lớn các đợt cùng một cột để dễ dọn
+    const overflow = g.board.slice(0, n).some(r => r.some(Boolean));
+    g.board.splice(0, n);
+    for (let i = 0; i < n; i++) g.board.push(Array.from({length: COLS}, (_, x) => x === g.gapCol ? 0 : GARBAGE_ID));
+    g.events.push({type: 'garbage', lines: n, gap: g.gapCol, pending: g.garbage});
+    if (overflow) finish(g);
+  }
+  /* Số hàng rác gửi đi: Tetris 4, T-spin 2/4/6 (Mini 1/2/3), 2–3 hàng 1–2; +1 nếu liên tiếp, +combo, sạch bàn 10. */
+  function attackOf(n, spin, b2bHit, combo, perfect) {
+    if (perfect) return 10;
+    let a = spin ? (spin === 'mini' ? [0, 1, 2, 3] : [0, 2, 4, 6])[Math.min(n, 3)] : [0, 0, 1, 2, 4][n];
+    if (b2bHit) a += 1;
+    if (combo >= 2) a += Math.min(4, Math.floor(combo / 2));
+    return a;
+  }
+
   /* T-spin theo luật 3 góc: khối T, thao tác cuối là xoay, ít nhất 3 trong 4 góc quanh tâm bị chặn.
    * Mini: chỉ một góc phía mũi T bị chặn và không phải cú đẩy tường thứ 5. Gọi TRƯỚC khi ghi khối lên bàn. */
   const FRONT = [[0, 1], [1, 3], [2, 3], [0, 2]];    // chỉ số góc (0 TL,1 TR,2 BL,3 BR) phía mũi T theo hướng xoay 0..3
@@ -232,6 +261,7 @@
     if (!rows.length) {
       g.combo = -1;
       g.canHold = true;
+      if (g.vs) { applyGarbage(g); if (g.over) return; }
       if (spin) {                                   // T-spin không ăn hàng: có điểm, không đứt back-to-back
         const points = (spin === 'mini' ? MINI_POINTS[0] : SPIN_POINTS[0]) * g.level;
         g.score += points; g.stats.spins++;
@@ -265,6 +295,11 @@
     g.lines += n;
     const level = g.fixedLevel ? 1 : 1 + Math.floor(g.lines / 10);
     g.events.push({type: 'clear', lines: n, rows, combo: g.combo, b2b: b2bHit, perfect, points, spin});
+    if (g.vs) {
+      const total = attackOf(n, spin, b2bHit, g.combo, perfect), cancel = Math.min(g.garbage, total), sent = total - cancel;
+      g.garbage -= cancel; g.stats.sent += sent;
+      if (total) g.events.push({type: 'attack', lines: sent, canceled: cancel, total});
+    }
     if (level > g.level) { g.level = level; g.events.push({type: 'level', level}); }
     if (g.goal && g.lines >= g.goal) return finish(g, true);     // Sprint: đủ số hàng là thắng
     g.canHold = true;
@@ -339,7 +374,7 @@
   const nextTier = score => REWARD_TIERS.find(t => score < t.score) || null;
   /* Khung bàn: đồ trang trí mua một lần bằng Vàng (giá tạm, chờ Sếp chốt). active = '' là bàn gọn mặc định. */
   const FRAMES = [{id: 'amethyst', name: 'Khung Thạch Anh Tím', cost: 25}];
-  const newSave = () => ({v: 2, learned: 0, tetris: 0, spins: 0, records: {sprint: 0, ultra: 0, daily: {day: '', score: 0, lines: 0, done: false, started: false}}, best: 0, day: '', goldToday: 0, games: 0, lines: 0, gold: 0, frames: [], frame: ''});
+  const newSave = () => ({v: 2, learned: 0, tetris: 0, spins: 0, vs: {w: [0, 0, 0], l: [0, 0, 0]}, records: {sprint: 0, ultra: 0, daily: {day: '', score: 0, lines: 0, done: false, started: false}}, best: 0, day: '', goldToday: 0, games: 0, lines: 0, gold: 0, frames: [], frame: ''});
   function normalizeSave(o) {
     const s = newSave(), n = v => Math.max(0, Math.floor(Number(v) || 0));
     if (o && typeof o === 'object') {
@@ -348,6 +383,7 @@
       s.frames = FRAMES.map(f => f.id).filter(id => Array.isArray(o.frames) && o.frames.includes(id));
       s.frame = s.frames.includes(o.frame) ? o.frame : '';
       s.learned = Math.min(LESSONS.length, n(o.learned)); s.tetris = n(o.tetris); s.spins = n(o.spins);
+      const vs = o.vs || {}; for (let i = 0; i < 3; i++) { s.vs.w[i] = n(vs.w && vs.w[i]); s.vs.l[i] = n(vs.l && vs.l[i]); }
       const r = o.records || {}, d = r.daily || {};
       s.records.sprint = n(r.sprint); s.records.ultra = n(r.ultra);
       s.records.daily = {day: typeof d.day === 'string' ? d.day : '', score: n(d.score), lines: n(d.lines), done: !!d.done, started: !!(d.started || d.done)};
@@ -390,6 +426,8 @@
       const t = Math.round(g.stats.time * 100);                       // phần trăm giây, số nguyên
       record = !save.records.sprint || t < save.records.sprint;
       if (record) save.records.sprint = t;
+    } else if (g.mode === 'versus') {
+      const i = Math.max(0, Math.min(2, g.botLevel | 0)); (g.won ? save.vs.w : save.vs.l)[i]++;
     } else if (g.mode === 'daily') {
       const d = save.records.daily; d.score = g.score; d.lines = g.lines; d.done = true;
     }
@@ -409,7 +447,7 @@
   return {
     COLS, ROWS, HIDDEN, TOTAL, KINDS, SHAPES, LOCK_DELAY, LOCK_RESETS, CLEAR_TIME, REWARD_TIERS, DAILY_GOLD_CAP,
     newGame, spawn, moveH, rotate, stepDown, hardDrop, holdPiece, tick, ghostY, gravity, drain, collides,
-    LESSONS, lessonStart, MODES, SPRINT_LINES, ULTRA_TIME, seededRng, lockDelay, lockResets, dailyAvailable, dailyStart,
+    GARBAGE_ID, addGarbage, attackOf, LESSONS, lessonStart, MODES, SPRINT_LINES, ULTRA_TIME, seededRng, lockDelay, lockResets, dailyAvailable, dailyStart,
     tierGold, nextTier, newSave, normalizeSave, rollDay, claim, endGame, FRAMES, buyFrame, setFrame
   };
 });

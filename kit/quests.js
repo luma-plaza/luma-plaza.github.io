@@ -18,7 +18,8 @@
     var w2 = pj(store.getItem('lpSwimState')) || {}; out['swim.games'] = n(w2.games); out['swim.pearls'] = n(w2.pearls);
     var f = pj(store.getItem('lpFishState')) || {}; out['reef.sold'] = n(f.soldTotal); out['reef.orders'] = n(f.ordersDone);
     out['blocks.best'] = n(b.best); out['blocks.tetris'] = n(b.tetris); out['blocks.spins'] = n(b.spins); out['blocks.learned'] = n(b.learned);
-    var rc = (b.records && n(b.records.sprint)) || 0; out['blocks.sprintfast'] = rc > 0 && rc <= 12000 ? 1 : 0; out['swim.best'] = n(w2.best); out['reef.level'] = n(f.level) || 1;
+    var rc = (b.records && n(b.records.sprint)) || 0; out['blocks.sprintfast'] = rc > 0 && rc <= 12000 ? 1 : 0;
+    var vw = (b.vs && b.vs.w) || []; out['blocks.vswin1'] = n(vw[1]) + n(vw[2]) > 0 ? 1 : 0; out['blocks.vswin2'] = n(vw[2]) > 0 ? 1 : 0; out['swim.best'] = n(w2.best); out['reef.level'] = n(f.level) || 1;
     var ps = pj(store.getItem('lpPlazaState')) || {}, ck = ps.checkin || {}, pts = out['poker.hand'] + n(ck.streak) * 5;
     out['plaza.checkin'] = Array.isArray(ck.days) ? ck.days.length : 0; out['plaza.lv'] = Math.max(1, Math.floor(Math.sqrt(pts / 5)) + 1);
     return out;
@@ -79,6 +80,8 @@
     { id: 'a-btet', g: 'blocks', k: 'blocks.tetris', n: 10, t: 'Ăn 10 lần Tetris (4 dòng) ở LUMA BLOCKS', gold: 4 },
     { id: 'a-bspin', g: 'blocks', k: 'blocks.spins', n: 5, t: 'Làm 5 T-spin ở LUMA BLOCKS', gold: 5 },
     { id: 'a-bsprint', g: 'blocks', k: 'blocks.sprintfast', n: 1, t: 'Sprint 40 hàng dưới 2 phút', gold: 6 },
+    { id: 'a-bvs1', g: 'blocks', k: 'blocks.vswin1', n: 1, t: 'Thắng bot mức Vừa hoặc Khó ở LUMA BLOCKS', gold: 3 },
+    { id: 'a-bvs2', g: 'blocks', k: 'blocks.vswin2', n: 1, t: 'Thắng bot mức Khó ở LUMA BLOCKS', gold: 6 },
     { id: 'a-s50', g: 'swim', k: 'swim.games', n: 50, t: 'Bơi 50 lượt ở LUMA SWIM', gold: 3 },
     { id: 'a-s1000', g: 'swim', k: 'swim.pearls', n: 1000, t: 'Nhặt 1.000 ngọc trai ở LUMA SWIM', gold: 6 },
     { id: 'a-r20', g: 'reef', k: 'reef.sold', n: 20, t: 'Bán 20 con cá ở LUMA REEF', gold: 3 },

@@ -451,4 +451,80 @@ test('thành tích Blocks: đếm Tetris/T-spin cộng dồn qua các ván, đ�
   const re = B.normalizeSave(JSON.parse(JSON.stringify(save))); assert.strictEqual(re.tetris, 4); assert.strictEqual(re.records.sprint, 11050);
 });
 
+/* ---------- Đợt D: hàng rác + bot đấu ---------- */
+const AI = require('./core/bot.js');
+test('hàng rác: chỉ chế độ Đấu nhận; khối khóa không ăn hàng thì rác trồi lên từ đáy, có đúng một lỗ', () => {
+  const n = B.newGame(seeded(1)); B.addGarbage(n, 3); assert.strictEqual(n.garbage, 0, 'chế độ khác không nhận rác');
+  const g = B.newGame(seeded(1), {mode: 'versus'}); empty(g);
+  g.board[B.TOTAL - 1][0] = 1;                          // để biết hàng cũ bị đẩy lên
+  B.addGarbage(g, 3); assert.strictEqual(g.garbage, 3);
+  put(g, 'O', 0, 4, 5); B.hardDrop(g);
+  const ev = B.drain(g), gb = ev.find(e => e.type === 'garbage');
+  assert(gb && gb.lines === 3 && g.garbage === 0 && g.stats.received === 3);
+  for (let i = 0; i < 3; i++) {
+    const row = g.board[B.TOTAL - 1 - i];
+    assert.strictEqual(row.filter(c => c === B.GARBAGE_ID).length, 9, 'chín ô rác một hàng');
+    assert.strictEqual(row[gb.gap], 0, 'lỗ ở cột ' + gb.gap);
+  }
+  assert.strictEqual(g.board[B.TOTAL - 4][0], 1, 'ô cũ ở đáy bị đẩy lên 3 hàng');
+  // tối đa 8 hàng mỗi lần khóa
+  const h = B.newGame(seeded(2), {mode: 'versus'}); empty(h); B.addGarbage(h, 12); put(h, 'O', 0, 4, 5); B.hardDrop(h);
+  assert.strictEqual(h.stats.received, 8); assert.strictEqual(h.garbage, 4);
+});
+test('hàng rác đẩy khối lên quá trần thì thua', () => {
+  const g = B.newGame(seeded(1), {mode: 'versus'}); empty(g);
+  for (let y = 0; y < 6; y++) g.board[y][0] = 1;
+  B.addGarbage(g, 4); put(g, 'O', 0, 4, 10); B.hardDrop(g);
+  assert.strictEqual(g.over, true);
+});
+test('tấn công: Tetris 4, T-spin đôi 4, +1 liên tiếp, +combo, sạch bàn 10; xóa hàng thì trừ rác đang chờ trước', () => {
+  assert.strictEqual(B.attackOf(1, null, false, 0, false), 0); assert.strictEqual(B.attackOf(2, null, false, 0, false), 1);
+  assert.strictEqual(B.attackOf(3, null, false, 0, false), 2); assert.strictEqual(B.attackOf(4, null, false, 0, false), 4);
+  assert.strictEqual(B.attackOf(2, 'tspin', false, 0, false), 4); assert.strictEqual(B.attackOf(1, 'mini', false, 0, false), 1);
+  assert.strictEqual(B.attackOf(4, null, true, 0, false), 5); assert.strictEqual(B.attackOf(1, null, false, 4, false), 2);
+  assert.strictEqual(B.attackOf(1, null, false, 0, true), 10);
+  const g = B.newGame(seeded(3), {mode: 'versus'}); empty(g);
+  for (let i = 0; i < 4; i++) fillRow(g, BOT - i, 0); g.board[BOT - 8][9] = 1;
+  B.addGarbage(g, 3);
+  put(g, 'I', 1, -2, 5); B.hardDrop(g); B.drain(g); B.tick(g, B.CLEAR_TIME + .01, false);
+  const a = B.drain(g).find(e => e.type === 'attack');
+  assert(a && a.total === 4 && a.canceled === 3 && a.lines === 1, 'Tetris 4 − 3 rác chờ = gửi 1');
+  assert.strictEqual(g.garbage, 0); assert.strictEqual(g.stats.sent, 1);
+  assert.strictEqual(g.stats.received, 0, 'ăn hàng nên không nhận rác');
+});
+function playMatch(la, lb, seed) {
+  const ga = B.newGame(seeded(seed), {mode: 'versus', botLevel: la}), gb = B.newGame(seeded(seed + 1000), {mode: 'versus', botLevel: lb});
+  const ba = AI.create(la, seeded(seed + 7)), bb = AI.create(lb, seeded(seed + 8));
+  let t = 0;
+  while (!ga.over && !gb.over && t < 900) {
+    t += .05;
+    for (const [g, bot, other] of [[ga, ba, gb], [gb, bb, ga]]) {
+      B.tick(g, .05, false); bot.update(g, .05);
+      for (const e of B.drain(g)) if (e.type === 'attack' && e.lines > 0) B.addGarbage(other, e.lines);
+    }
+  }
+  return {winner: ga.over && !gb.over ? 'b' : gb.over && !ga.over ? 'a' : ga.over && gb.over ? 'both' : 'none', t, ga, gb};
+}
+test('bot tự đấu bot: ván kết thúc có người thắng, hàng rác được gửi qua lại, không lỗi', () => {
+  const m = playMatch(1, 1, 11);
+  assert(m.winner === 'a' || m.winner === 'b', 'có người thắng, thực tế: ' + m.winner + ' sau ' + m.t.toFixed(0) + 's');
+  assert(m.ga.stats.sent + m.gb.stats.sent > 0, 'có gửi rác');
+  assert(m.ga.stats.received + m.gb.stats.received > 0, 'có nhận rác');
+});
+test('bot mức Khó thắng mức Dễ gần như luôn luôn (≥ 8/10 ván); bot chỉ cần bàn của mình để chơi', () => {
+  let hardWins = 0;
+  for (let i = 0; i < 10; i++) { const m = playMatch(0, 2, 100 + i * 13); if (m.winner === 'b') hardWins++; }
+  assert(hardWins >= 8, 'Khó thắng ' + hardWins + '/10');
+  assert.strictEqual(AI.create.length <= 2, true); assert.strictEqual(AI.create(0).update.length, 2);   // chỉ nhận (game của mình, dt)
+});
+test('thống kê đấu bot lưu theo mức, đọc lại được; mức bot cho phép ngoài khoảng bị kẹp', () => {
+  const save = B.newSave(), g = B.newGame(seeded(1), {mode: 'versus', botLevel: 2}); g.won = true; B.endGame(save, g);
+  const l = B.newGame(seeded(1), {mode: 'versus', botLevel: 0}); B.endGame(save, l);
+  assert.deepStrictEqual(save.vs, {w: [0, 0, 1], l: [1, 0, 0]});
+  const Q = require('../kit/quests.js'), mem = {lpBlocksState: JSON.stringify(save)}, st = Q.stats({getItem: k => (k in mem ? mem[k] : null)});
+  assert.strictEqual(st['blocks.vswin1'], 1); assert.strictEqual(st['blocks.vswin2'], 1);
+  assert.deepStrictEqual(B.normalizeSave(JSON.parse(JSON.stringify(save))).vs, save.vs);
+  assert.deepStrictEqual(B.normalizeSave({vs: {w: [-5, 'x', 2]}}).vs.w, [0, 0, 2]);
+});
+
 console.log(`ĐẠT: ${passed} đạt, 0 lỗi`);

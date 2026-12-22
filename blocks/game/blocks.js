@@ -5,7 +5,7 @@
   const $ = id => document.getElementById(id);
   const K_SAVE = 'lpBlocksState', K_SW = 'lpSharedWallet', K_PREFS = 'lpPrefs';
   const CELL = 26;
-  const COLORS = ['', '#3fd7e8', '#fbc543', '#b07af0', '#7bd43a', '#f65e60', '#4c9df2', '#f99a4a'];
+  const COLORS = ['', '#3fd7e8', '#fbc543', '#b07af0', '#7bd43a', '#f65e60', '#4c9df2', '#f99a4a', '#8a8fa6'];   // 8 = hàng rác
 
   const lsJ = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -34,7 +34,10 @@
   const K_MODE = 'lpBlocksMode';
   let curMode = lsJ(K_MODE);                                   // chế độ đang chọn ở màn chờ
   if (!B.MODES[curMode]) curMode = 'marathon';
-  const MODE_TAG = {marathon: 'Marathon', sprint: 'Sprint', ultra: 'Ultra', zen: 'Zen', daily: 'Ngày', learn: 'Học'};
+  const MODE_TAG = {marathon: 'Marathon', sprint: 'Sprint', ultra: 'Ultra', zen: 'Zen', daily: 'Ngày', learn: 'Học', versus: 'Đấu bot'};
+  const K_BOT = 'lpBlocksBot';
+  let curBot = lsJ(K_BOT); if (typeof curBot !== 'number' || !(curBot >= 0 && curBot <= 2)) curBot = 1;     // mức bot đã chọn: 0 Dễ, 1 Vừa, 2 Khó
+  let vsBot = null, botAI = null;
   let g = null, mode = 'ready', soft = false, last = 0, glow = 0, shown = 0;
   const particles = [], flashes = [], dropTrails = [], shards = [], ripples = [];
   let fall = null, flashAll = 0, isDanger = false, dangerT = 0, gameGold = 0, countTimer = 0;
@@ -96,7 +99,7 @@
   function cellBase(c, x, y, s, id, alpha) {
     const col = COLORS[id];
     c.globalAlpha = alpha === undefined ? 1 : alpha;
-    if (gemsOk) { c.drawImage(gems, (id - 1) * 64, 0, 64, 64, x + .5, y + .5, s - 1, s - 1); c.globalAlpha = 1; return; }
+    if (gemsOk && id <= 7) { c.drawImage(gems, (id - 1) * 64, 0, 64, 64, x + .5, y + .5, s - 1, s - 1); c.globalAlpha = 1; return; }
     const grad = c.createLinearGradient(x, y, x + s, y + s);
     grad.addColorStop(0, shade(col, .45)); grad.addColorStop(.45, col); grad.addColorStop(1, shade(col, -.45));
     c.fillStyle = grad;
@@ -121,6 +124,25 @@
   }
   const idOf = kind => B.KINDS.indexOf(kind) + 1;
 
+  // bàn nhỏ của bot (chỉ để xem; bot thao tác trên bàn riêng của nó)
+  const botCv = $('botCv'), BS = 6;
+  botCv.width = 60 * dpr; botCv.height = 120 * dpr;
+  const bcx = botCv.getContext('2d');
+  function drawBot() {
+    bcx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    bcx.fillStyle = '#0c0620'; bcx.fillRect(0, 0, 60, 120);
+    if (!vsBot) return;
+    for (let y = B.HIDDEN; y < B.TOTAL; y++) for (let x = 0; x < B.COLS; x++) {
+      const id = vsBot.board[y][x];
+      if (id) { bcx.fillStyle = COLORS[id]; bcx.fillRect(x * BS + .5, (y - B.HIDDEN) * BS + .5, BS - 1, BS - 1); }
+    }
+    if (vsBot.piece && !vsBot.over) {
+      const p = vsBot.piece; bcx.fillStyle = COLORS[idOf(p.kind)]; bcx.globalAlpha = .8;
+      for (const [cx, cy] of B.SHAPES[p.kind][p.rot]) if (p.y + cy >= B.HIDDEN) bcx.fillRect((p.x + cx) * BS + .5, (p.y + cy - B.HIDDEN) * BS + .5, BS - 1, BS - 1);
+      bcx.globalAlpha = 1;
+    }
+    if (vsBot.garbage > 0) { const gh = Math.min(vsBot.garbage, 20) * BS; bcx.fillStyle = '#ff4a5f'; bcx.fillRect(0, 120 - gh, 2, gh); }
+  }
   const ease = k => 1 - Math.pow(1 - k, 3);
   function drawBoard(dt) {
     const W = 260, H = 520;
@@ -147,6 +169,12 @@
       for (const [cx, cy] of B.SHAPES[p.kind][p.rot]) {
         if (p.y + cy >= B.HIDDEN) cell(ctx, (p.x + cx) * CELL, (p.y + cy - B.HIDDEN) * CELL, CELL, id, 1 - warm * .3);
       }
+    }
+    // thanh rác đang chờ: dải đỏ nhấp nháy bên trái bàn, cao bằng số hàng sắp trồi lên
+    if (g.vs && g.garbage > 0) {
+      const gh = Math.min(g.garbage, B.ROWS) * CELL;
+      ctx.globalAlpha = .75 + .25 * Math.sin(performance.now() / 120); ctx.fillStyle = '#ff4a5f'; ctx.fillRect(0, H - gh, 5, gh);
+      ctx.globalAlpha = .18; ctx.fillRect(5, H - gh, W - 5, 2); ctx.globalAlpha = 1;
     }
     // cảnh báo nguy hiểm nhẹ ở mép trên khi có khối cao trong 4 hàng đầu
     let danger = false;
@@ -232,6 +260,7 @@
     if (g && m === 'sprint') { lbl = 'THỜI GIAN'; val = fmtT1(g.stats.time); }
     else if (g && m === 'ultra') { lbl = 'CÒN LẠI'; val = clock(Math.max(0, Math.ceil(g.timeLimit - g.stats.time))); }
     else if (g && m === 'zen') { lbl = 'THỜI GIAN'; val = clock(g.stats.time); }
+    else if (m === 'versus') { lbl = 'ĐỐI THỦ'; val = 'Bot ' + BLOCKS_BOT.LEVELS[g ? g.botLevel : curBot].name; }
     else if (g && m === 'learn') { lbl = 'BÀI'; val = (g.lesson + 1) + '/' + B.LESSONS.length; }
     else if (m === 'sprint') val = rec.sprint ? fmtT(rec.sprint / 100) : '—';
     else if (m === 'ultra') val = fmt(Math.max(rec.ultra, score));
@@ -242,6 +271,7 @@
     if (m === 'sprint') { const l = g ? g.lines : 0; bar = l / B.SPRINT_LINES; note = Math.max(0, B.SPRINT_LINES - l) + ' hàng nữa'; }
     else if (m === 'ultra') { bar = g ? g.stats.time / g.timeLimit : 0; note = 'Hết giờ là dừng'; }
     else if (m === 'zen') { bar = 0; note = 'Không áp lực'; }
+    else if (m === 'versus') { bar = g ? Math.min(1, g.garbage / 8) : 0; note = g ? 'Rác chờ: ' + g.garbage : 'Đấu bot'; }
     else { const into = g ? g.lines % 10 : 0; bar = into / 10; note = (10 - into) + ' dòng nữa'; }
     $('lvBar').style.width = Math.min(1, bar) * 100 + '%';
     $('lvNote').textContent = note;
@@ -250,6 +280,8 @@
     const prev = nt ? (B.REWARD_TIERS[B.REWARD_TIERS.indexOf(nt) - 1] || {score: 0}).score : 1;
     $('tierBar').style.width = (goldMode ? (nt ? Math.max(0, Math.min(1, (score - prev) / (nt.score - prev))) : 1) : 0) * 100 + '%';
     $('nextTier').textContent = !goldMode ? 'Chế độ này không có Vàng' : save.goldToday >= B.DAILY_GOLD_CAP ? 'Đủ Vàng hôm nay' : nt ? 'Mốc ' + fmt(nt.score) + ' → +' + (nt.gold - claimed) : 'Mốc cao nhất';
+    $('botBox').hidden = !(g && g.vs);
+    if (g && g.vs) $('botName').textContent = 'BOT ' + BLOCKS_BOT.LEVELS[g.botLevel].name.toUpperCase();
     preview('holdCv', g && g.hold, 14);
     for (let i = 0; i < 3; i++) preview('next' + i, g && g.queue[i], 12);
     const badge = $('comboBadge');
@@ -429,6 +461,9 @@
       if (e.type === 'spin') {
         pop(e.spin === 'mini' ? 'T-SPIN MINI' : 'T-SPIN', '+' + fmt(e.points)); Snd('combo', {combo: 3}); buzz(18); glow = .6;
       }
+      if (e.type === 'attack' && e.lines > 0 && vsBot) { B.addGarbage(vsBot, e.lines); pop('ATTACK +' + e.lines, 'Gửi sang bot', 110); Snd('combo', {combo: 3 + Math.min(4, e.lines)}); }
+      if (e.type === 'attack' && e.canceled > 0) toast('Chặn ' + e.canceled + ' hàng rác!', 1200);
+      if (e.type === 'garbage') { shake(); pulse('pulse'); Snd('danger'); buzz(28); pop('RÁC +' + e.lines, 'Hàng rác trồi lên', 110); }
       if (e.type === 'rescue') { pop('DỌN BÀN', 'Nửa dưới đã sạch', 140); Snd('level'); flashAll = .5; }
       if (e.type === 'clear') {
         fall = {t: 0, off: fallOffsets(e.rows)};
@@ -530,16 +565,28 @@
     if (m === 'sprint') return '<p class="menuSub">Xóa <b>40 hàng</b> nhanh nhất có thể. Không có Vàng.</p><p class="menuMeta">Kỷ lục: <b>' + (rec.sprint ? fmtT(rec.sprint / 100) : 'chưa có') + '</b></p>';
     if (m === 'ultra') return '<p class="menuSub">Ghi nhiều điểm nhất trong <b>2 phút</b>. Không có Vàng.</p><p class="menuMeta">Kỷ lục: <b>' + (rec.ultra ? fmt(rec.ultra) + ' điểm' : 'chưa có') + '</b></p>';
     if (m === 'zen') return '<p class="menuSub">Không thua, không áp lực. Bàn đầy thì tự dọn nửa dưới, nhịp rơi chậm. Không có Vàng.</p>';
+    if (m === 'versus') {
+      const lv = BLOCKS_BOT.LEVELS, v = save.vs;
+      return '<p class="menuSub">Xóa nhiều hàng để <b>gửi hàng rác</b> sang bàn bot. Ai đầy bàn trước là thua. Không có Vàng.</p>' +
+        '<div class="botLvs" role="group" aria-label="Mức bot">' + lv.map((l, i) => '<button class="botLv' + (i === curBot ? ' on' : '') + '" data-l="' + i + '">' + l.name + '</button>').join('') + '</div>' +
+        '<p class="menuMeta">Đã thắng: ' + lv.map((l, i) => l.name + ' <b>' + v.w[i] + '</b>').join(' · ') + '</p>';
+    }
     const used = d.day === day && (d.done || d.started);
     return '<p class="menuSub">Hôm nay <b>mọi người chơi cùng một dãy khối</b>. Mỗi ngày một ván, bỏ giữa chừng là mất lượt. Không có Vàng.</p><p class="menuMeta">' +
       (d.day === day && d.done ? 'Hôm nay bạn ghi: <b>' + fmt(d.score) + ' điểm</b> · ' + d.lines + ' hàng' : used ? 'Lượt hôm nay đã dùng.' : 'Còn <b>1 lượt</b> hôm nay.') + '</p>';
   }
+  function bindBotLv() {
+    document.querySelectorAll('#overlay .botLv').forEach(b => b.onclick = () => {
+      curBot = +b.dataset.l; lsSet(K_BOT, curBot); Snd('hold');
+      document.querySelectorAll('#overlay .botLv').forEach(x => x.classList.toggle('on', x === b));
+    });
+  }
   function showReady() {
     mode = 'ready'; setMusic('menu'); updateHud();
-    const chips = Object.keys(B.MODES).map(k => '<button class="mChip' + (k === curMode ? ' on' : '') + '" data-m="' + k + '">' + MODE_TAG[k] + '</button>').join('');
+    const chips = Object.keys(B.MODES).filter(k => k !== 'learn').map(k => '<button class="mChip' + (k === curMode ? ' on' : '') + '" data-m="' + k + '">' + MODE_TAG[k] + '</button>').join('');
     overlay('<div class="bxHero"><img class="bxHeroBg" src="img/menu-hero.webp?v=93" alt=""><img class="bxHeroLogo" src="img/logo.webp" alt="LUMA BLOCKS"></div>' +
       '<div class="modes" role="group" aria-label="Chế độ chơi">' + chips + '</div><div id="modeInfo">' + modeInfo(curMode) + '</div>' +
-      '<button class="btnGold" id="goBtn">BẮT ĐẦU</button><button class="btnGhost" id="learnBtn">Hướng dẫn nhanh · ' + save.learned + '/' + B.LESSONS.length + (save.learned >= B.LESSONS.length ? ' ✓' : '') + '</button><button class="btnGhost" id="decoBtn">Trang trí bàn</button><button class="btnGhost" id="setBtn">Cài đặt điều khiển &amp; âm thanh</button>' +
+      '<button class="btnGold" id="goBtn">BẮT ĐẦU</button><button class="btnGhost" id="learnBtn">Hướng dẫn nhanh · ' + save.learned + '/' + B.LESSONS.length + (save.learned >= B.LESSONS.length ? ' ✓' : '') + '</button><button class="btnGhost" id="decoBtn">Trang trí bàn</button><button class="btnGhost" id="setBtn">Cài đặt</button>' +
       '<p class="hint"><span class="onTouch">Vuốt trái/phải để dời · vuốt xuống để thả · vuốt lên (hoặc chạm) để xoay</span><span class="onKeys">←→ dời · ↑/X xoay · Z xoay ngược · ↓ nhanh · Space thả · C giữ · P dừng</span></p>');
     $('goBtn').onclick = start;
     $('learnBtn').onclick = () => startLesson(save.learned >= B.LESSONS.length ? 0 : save.learned);
@@ -548,8 +595,9 @@
     $('overlay').querySelectorAll('.mChip').forEach(b => b.onclick = () => {
       curMode = b.dataset.m; lsSet(K_MODE, curMode); Snd('hold');
       $('overlay').querySelectorAll('.mChip').forEach(x => x.classList.toggle('on', x === b));
-      $('modeInfo').innerHTML = modeInfo(curMode); updateHud();
+      $('modeInfo').innerHTML = modeInfo(curMode); bindBotLv(); updateHud();
     });
+    bindBotLv();
   }
   // ---------- hướng dẫn tương tác (4 bài) ----------
   function lessonBar() {
@@ -598,16 +646,16 @@
     mode = 'over'; setMusic('menu'); clearTimeout(countTimer);
     const st = g.stats, m = g.mode, res = B.endGame(save, g), record = res.record;
     persist();
-    Snd(g.won ? 'level' : 'over');
+    Snd(g.won ? 'level' : 'over'); vsBot = null; botAI = null;
     const cell = (k, v) => '<div><small>' + k + '</small><b>' + v + '</b></div>';
-    const title = m === 'sprint' ? (g.won ? 'Xong 40 hàng!' : 'Hết ván') : m === 'ultra' ? (g.won ? 'Hết giờ!' : 'Hết ván') : m === 'daily' ? 'Thử thách ngày' : m === 'zen' ? 'Kết thúc thư giãn' : 'Hết ván';
-    const bigStatic = m === 'sprint' && g.won ? fmtT(st.time) : m === 'zen' ? clock(st.time) : null;
+    const title = m === 'versus' ? (g.won ? 'Thắng bot!' : 'Thua bot') : m === 'sprint' ? (g.won ? 'Xong 40 hàng!' : 'Hết ván') : m === 'ultra' ? (g.won ? 'Hết giờ!' : 'Hết ván') : m === 'daily' ? 'Thử thách ngày' : m === 'zen' ? 'Kết thúc thư giãn' : 'Hết ván';
+    const bigStatic = m === 'sprint' && g.won ? fmtT(st.time) : m === 'zen' ? clock(st.time) : m === 'versus' ? 'vs ' + BLOCKS_BOT.LEVELS[g.botLevel].name : null;
     const goldLine = B.MODES[m].gold ? '<p>Vàng ván này: <b style="color:#fbc543">+' + gameGold + '</b> · hôm nay ' + save.goldToday + '/' + B.DAILY_GOLD_CAP + '</p>' : '<p class="dim">Chế độ ' + MODE_TAG[m] + ' không tính Vàng.</p>';
-    const again = m === 'daily' ? '<button class="btnGold" id="goBtn">ĐỔI CHẾ ĐỘ</button>' : '<button class="btnGold" id="goBtn">CHƠI LẠI</button><button class="btnGhost" id="modeBtn">Đổi chế độ</button>';
+    const again = m === 'daily' ? '<button class="btnGold" id="goBtn">ĐỔI CHẾ ĐỘ</button>' : '<button class="btnGold" id="goBtn">' + (m === 'versus' ? 'ĐẤU LẠI' : 'CHƠI LẠI') + '</button><button class="btnGhost" id="modeBtn">Đổi chế độ</button>';
     overlay('<h2>' + title + '</h2>' + (record && (g.score > 0 || m === 'sprint') ? '<p class="rec">Kỷ lục mới!</p>' : '') +
-      '<div class="big" id="endScore">' + (bigStatic || '0') + '</div>' + (bigStatic && m === 'sprint' ? '<p class="dim">' + fmt(g.score) + ' điểm</p>' : '') +
-      '<div class="sum">' + cell('THỜI GIAN', clock(st.time)) + cell('DÒNG', g.lines) + cell(m === 'sprint' || m === 'zen' ? 'KHỐI' : 'CẤP', m === 'sprint' || m === 'zen' ? st.pieces : g.level) +
-        cell('TETRIS', st.clears[4]) + cell('T-SPIN', st.spins) + cell('COMBO', st.maxCombo > 0 ? '×' + st.maxCombo : '—') + '</div>' +
+      '<div class="big" id="endScore">' + (bigStatic || '0') + '</div>' + (bigStatic && (m === 'sprint') ? '<p class="dim">' + fmt(g.score) + ' điểm</p>' : '') +
+      '<div class="sum">' + cell('THỜI GIAN', clock(st.time)) + cell('DÒNG', g.lines) + (m === 'versus' ? cell('GỬI', st.sent) : cell(m === 'sprint' || m === 'zen' ? 'KHỐI' : 'CẤP', m === 'sprint' || m === 'zen' ? st.pieces : g.level)) +
+        (m === 'versus' ? cell('NHẬN', st.received) : cell('TETRIS', st.clears[4])) + cell('T-SPIN', st.spins) + cell('COMBO', st.maxCombo > 0 ? '×' + st.maxCombo : '—') + '</div>' +
       goldLine + again + '<a class="btnGhost" data-noconfirm="1" href="../index.html">Về Plaza</a>');
     $('goBtn').onclick = m === 'daily' ? showReady : start;
     if ($('modeBtn')) $('modeBtn').onclick = showReady;
@@ -626,7 +674,8 @@
     const m = curMode, day = todayIso();
     if (m === 'daily' && !B.dailyStart(save, day)) { toast('Hôm nay bạn đã dùng lượt Thử thách ngày. Mai quay lại nhé!', 3200); showReady(); return; }
     if (m === 'daily') persist();
-    g = B.newGame(null, {mode: m, seed: day});
+    g = B.newGame(null, {mode: m, seed: day, botLevel: curBot});
+    if (m === 'versus') { vsBot = B.newGame(null, {mode: 'versus', botLevel: curBot}); botAI = BLOCKS_BOT.create(curBot); } else { vsBot = null; botAI = null; }
     soft = false; particles.length = 0; flashes.length = 0; shards.length = 0; ripples.length = 0; dropTrails.length = 0; fall = null; flashAll = 0; gameGold = 0; shown = 0; lastLeft = 99; clearTimeout(countTimer);
     B.rollDay(save, todayIso());
     mode = 'play'; overlay(''); setMusic('play');
@@ -763,6 +812,13 @@
     if (mode === 'play' && g && !guideOn()) { // hướng dẫn gợi ý đang hiện: ván đứng yên
       B.tick(g, dt, soft);
       handle(B.drain(g));
+      if (g.vs && vsBot && !g.over) {                     // bot chơi bàn của chính nó; chỉ rác tấn công đi qua lại
+        B.tick(vsBot, dt, false); botAI.update(vsBot, dt);
+        for (const e of B.drain(vsBot)) {
+          if (e.type === 'attack' && e.lines > 0) B.addGarbage(g, e.lines);
+          if (e.type === 'over' && !g.over) { g.over = true; g.won = true; endGame(); break; }
+        }
+      }
       if (g.timeLimit && !g.over) {                       // Ultra: 10 giây cuối tích tắc mỗi giây
         const left = Math.ceil(g.timeLimit - g.stats.time);
         if (left <= 10 && left !== lastLeft) { lastLeft = left; Snd('tick'); }
@@ -789,8 +845,9 @@
     const d0 = performance.now();
     drawBg(dt);
     drawBoard(dt);
+    if (g && g.vs) drawBot();
     drawRing[perfN % 300] = performance.now() - d0; perfN++;
-    const key = g ? [g.lines, g.level, g.hold, g.queue.slice(0, 3).join(), save.goldToday, g.claimed, g.score >> 3, save.best, g.combo, g.b2b, g.mode === 'sprint' ? Math.floor(g.stats.time * 10) : Math.floor(g.stats.time)].join() : 'x';
+    const key = g ? [g.lines, g.level, g.hold, g.queue.slice(0, 3).join(), save.goldToday, g.claimed, g.score >> 3, save.best, g.combo, g.b2b, g.garbage, g.mode === 'sprint' ? Math.floor(g.stats.time * 10) : Math.floor(g.stats.time)].join() : 'x';
     if (key !== hudKey) { hudKey = key; updateHud(); }
   }
   $('goldNum').textContent = fmt(readWallet().gold);
@@ -803,7 +860,7 @@
     const avg = a.reduce((t, x) => t + x, 0) / a.length, r = x => Math.round(x * 10) / 10;
     return {frames: a.length, fps: r(1000 / avg), p95ms: r(a[Math.floor(a.length * .95)]), maxMs: r(a[a.length - 1]), drawAvgMs: r(d.reduce((t, x) => t + x, 0) / d.length), drawMaxMs: r(Math.max(...d))};
   }
-  window.LUMA_BLOCKS = {music, game: () => g, mode: () => mode, perf};   // để kiểm thử từ trình duyệt
+  window.LUMA_BLOCKS = {music, game: () => g, bot: () => vsBot, mode: () => mode, perf};   // để kiểm thử từ trình duyệt
   applyFrame();
   updateHud();
   showReady();
