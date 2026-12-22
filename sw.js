@@ -43,7 +43,7 @@ const CORE = ['./', 'index.html', 'sanh3d/index.html', 'sanh3d/sanh3d.js', 'sanh
   'img/av-linh.webp', 'img/av-mai.webp', 'img/av-tuan.webp', 'img/av-khang.webp',
   'img/av-vy.webp', 'img/av-long.webp', 'img/av-hung.webp', 'img/av-ba.webp',
   'img/zone-blocks.webp', 'img/zone-swim.webp', 'img/zone-adventure.webp', 'img/zone-bonbon.webp',
-  'bonbon/index.html', 'bonbon/core/match3.js', 'bonbon/core/levels.js', 'bonbon/game/bonbon.js', 'bonbon/game/sound.js', 'bonbon/game/juice.js', 'bonbon/audio/tieng.js', 'bonbon/audio/tieng.m4a', 'bonbon/game/bonbon.css', 'bonbon/lang/en.js', 'bonbon/img/bonbons.webp', 'bonbon/img/bg.webp', 'bonbon/img/things.webp', 'bonbon/img/logo.webp', 'bonbon/img/menu-hero.webp',
+  'bonbon/index.html', 'bonbon/core/match3.js', 'bonbon/core/levels.js', 'bonbon/game/bonbon.js', 'bonbon/game/sound.js', 'bonbon/game/juice.js', 'bonbon/audio/tieng.js', 'bonbon/audio/tieng.m4a', 'bonbon/game/bonbon.css', 'bonbon/lang/en.js', 'bonbon/img/bonbons.webp', 'bonbon/img/bg.webp', 'bonbon/img/quay.webp', 'bonbon/img/hop.webp', 'bonbon/img/things.webp', 'bonbon/img/logo.webp', 'bonbon/img/menu-hero.webp',
   'img/i6-chest.webp', 'img/i6-vault.webp', 'img/i6-friends.webp', 'swim/img/logo.webp', 'img/i6-calendar.webp', 'img/i6-gift.webp', 'img/i6-gear.webp', 'img/i6-profile.webp', 'img/i6-lobby.webp'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(BAN).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 // Plaza (lpz-v…) và Card (lp-v…) chung một địa chỉ web nên chung chỗ lưu: chỉ dọn bản cũ của mình; đọc kho của mình trước, mất mạng mới mượn kho bên kia (Card dùng chung kit/)
