@@ -71,7 +71,7 @@
     if (o) {
       $('acctName').textContent = A.email || A.name || 'Tài khoản Google';
       $('acctSt').textContent = A.at ? 'Đã đồng bộ với LUMA Plaza lúc ' + new Date(A.at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : 'Đang đồng bộ…';
-      $('acctDel').textContent = 'Xóa dữ liệu đã lưu trên máy chủ'; $('acctDel').dataset.armed = '';
+      $('acctDel').textContent = 'Xóa dữ liệu đã lưu trên máy chủ';
     } else {
       $('acctIn').hidden = true; $('gBtn').hidden = true;
     }
@@ -92,8 +92,7 @@
       A = null; lastSynced = null; store(); paint(); if (window.G && G.srvWallet) G.srvWallet.clear(); LP.toast('Đã đăng xuất. Tiến trình trên máy này vẫn giữ nguyên.');
     };
     $('acctDel').onclick = async () => {
-      const b = $('acctDel');
-      if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Bấm lần nữa để xóa vĩnh viễn bản lưu trên máy chủ'; setTimeout(() => { if (b.dataset.armed) { b.dataset.armed = ''; paint(); } }, 4000); return; }
+      if (!await LumaConfirm.ask({ kicker: 'TÀI KHOẢN', title: 'Xóa dữ liệu trên máy chủ?', lines: ['Ví và bản lưu trên máy chủ bị xóa vĩnh viễn, rồi đăng xuất.', 'Tiến trình trên máy này vẫn giữ.'], okText: 'NHẤN GIỮ ĐỂ XÓA', cancelText: 'GIỮ LẠI', giu: true, hold: true })) return;
       try { await api('DELETE', '/save'); A = null; lastSynced = null; store(); paint(); if (window.G && G.srvWallet) G.srvWallet.clear(); LP.toast('Đã xóa bản lưu trên máy chủ và đăng xuất. Tiến trình trên máy này vẫn giữ.'); }
       catch (e) { LP.toast('Chưa xóa được, thử lại sau.'); }
     };

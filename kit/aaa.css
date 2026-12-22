@@ -341,12 +341,10 @@ html body :is(.pHero,.zCard){border:0!important;border-radius:0!important;box-sh
 html body button:not(.gold):not(.btnGold):not(#goBtn):not(.phGo):not(.pri):not(.go):not(.zBtn):not(.bxDrop):not(.wbInstall):not(.cfmOk):not(.buy):not(.miniBtn):not(.room){
   border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;outline:0!important;
   color:#ffe9a3!important;text-shadow:var(--aaa-sh)!important}
-/* Sửa triệt để lỗi chữ đen do text-shadow đè lên background-clip:text ở tiêu đề/bảng toàn hệ thống */
+/* Tiêu đề/bảng toàn hệ thống: màu đặc + bóng chữ. Không dùng dải màu cắt theo chữ: một số máy Android vẽ thành chữ đen (selftest.js chặn) */
 html body :is(.sectionTitle h2,.sectionTitle h3,.dlg h2,.dlg h3,.box h2,.box h3,.cbox h2,.calHead h2,.calHead h3,.calT,#overlay h2){
-  background:linear-gradient(180deg,#fffef8 0%,#ffe8a8 52%,#e2a438 100%)!important;
-  -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;
-  padding-block:.24em!important;margin-block:-.24em!important;   /* nền cắt theo chữ: nới khung để dấu tiếng Việt (ể, ạ…) không bị cụt */
-  text-shadow:none!important;filter:drop-shadow(0 2px 3px rgba(2,10,24,.95)) drop-shadow(0 0 12px rgba(242,187,72,.42))!important}
+  color:#ffe39a!important;text-shadow:0 1px 2px rgba(2,10,24,.95),0 2px 5px rgba(2,10,24,.8),0 0 12px rgba(242,187,72,.35)!important;
+  padding-block:.24em!important;margin-block:-.24em!important}
 html body .bxPad .bxDrop span{color:#fff8de!important;text-shadow:0 1px 3px rgba(0,8,20,.95)!important}
 /* Bàn Poker (#table): nền mờ loang mềm hai đầu (feather), không viền, không bo góc cho nút hành động */
 html body #table #board{left:50%!important;right:auto!important;top:472px!important;width:max-content!important;gap:4px!important;justify-content:center!important;transform:translateX(-50%)!important;z-index:6!important}

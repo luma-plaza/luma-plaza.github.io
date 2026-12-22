@@ -692,11 +692,15 @@
       '<a class="btnGhost" href="../index.html">Về Plaza</a>');
     $('goBtn').onclick = resume;
     if ($('chModeBtn')) $('chModeBtn').onclick = async () => {
-      const warn = g && g.mode === 'daily' ? 'Thử thách ngày chỉ chơi một lần mỗi ngày: thoát bây giờ là mất lượt hôm nay.' : 'Ván đang chơi sẽ bị bỏ.';
-      if (!await LumaConfirm.ask({kicker: 'ĐỔI CHẾ ĐỘ', title: 'Bỏ ván này để chọn chế độ khác?', lines: [warn], okText: 'ĐỔI CHẾ ĐỘ', cancelText: 'Ở LẠI', giu: true})) return;
+      if (!await LumaConfirm.lose({title: 'Đổi chế độ?', okText: 'ĐỔI CHẾ ĐỘ'})) return;
       g = null; vsBot = null; botAI = null; lessonBar(); showReady();
     };
-    $('reBtn').onclick = () => { if (g && g.mode === 'learn') leaveLesson(); else if (g && (g.mode === 'zen' || g.mode === 'daily')) { g.over = true; endGame(); } else start(); };
+    $('reBtn').onclick = async () => {
+      if (g && g.mode === 'learn') return leaveLesson();
+      if (g && g.mode === 'zen') { g.over = true; return endGame(); }
+      if (g && g.mode === 'daily') { if (await LumaConfirm.lose({title: 'Kết thúc ván?', lines: ['Điểm hiện tại được tính. Thử thách ngày chỉ chơi một lần mỗi ngày.'], okText: 'KẾT THÚC'})) { g.over = true; endGame(); } return; }
+      if (await LumaConfirm.lose({title: 'Chơi lại từ đầu?', okText: 'CHƠI LẠI'})) start();
+    };
     if ($('decoBtn')) $('decoBtn').onclick = () => showDeco(showPause);
     $('setBtn').onclick = () => showSettings(showPause);
   }
@@ -836,6 +840,8 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) { releaseAll(); pause(); } else last = performance.now(); });
   addEventListener('pagehide', () => { for (const a of Object.values(music)) a.pause(); });
   $('pauseBtn').onclick = () => { mode === 'paused' ? resume() : pause(); };
+  // đang có gì để mất (kit/confirm.js): ván đang chơi hoặc tạm dừng; màn chờ, hết ván, bài học thì không
+  LumaConfirm.risk(() => !g || g.over || g.mode === 'learn' || !['play', 'count', 'paused'].includes(mode) ? null : {lines: [g.mode === 'daily' ? 'Thử thách ngày chỉ chơi một lần mỗi ngày: thoát bây giờ là mất lượt hôm nay.' : 'Ván đang chơi sẽ bị bỏ.', 'Vàng đã nhận vẫn giữ.']});
   LumaBack.add(() => { if (mode !== 'play' && mode !== 'count') return false; pause(); return true; });      // nút Back của điện thoại: đang chơi → tạm dừng
 
   // Vuốt trên bàn: chạm = xoay, kéo ngang = dời từng cột, vuốt nhanh xuống = thả.

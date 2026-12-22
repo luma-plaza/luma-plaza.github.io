@@ -1,5 +1,5 @@
 /* LUMA PLAZA — nút Back của điện thoại (hoặc vuốt lùi) là Back của game, không phải của trình duyệt.
-   Mỗi lần Back lùi đúng một lớp: hộp hỏi → bảng nổi → trang con → màn chính của game → hỏi về sảnh. Ở sảnh: báo "lần nữa để thoát", bấm tiếp thì thoát thật.
+   Mỗi lần Back lùi đúng một lớp: hộp hỏi → bảng nổi → trang con → màn chính của game → về sảnh (chỉ hỏi khi có gì để mất, kit/confirm.js). Ở sảnh: báo "lần nữa để thoát", bấm tiếp thì thoát thật.
    Cách làm: giữ sẵn vài mục lịch sử đệm {lpB:1..N}; mỗi lần Back tiêu một mục rồi gọi step(). Chrome bỏ qua mục đệm nếu người chơi chưa chạm trang lần nào,
    nên đệm được nạp lại ở mỗi lần chạm, và không bao giờ nhốt người chơi trong trang.
    Vào game thì trang sảnh nằm ngay phía sau trong lịch sử (đánh dấu up): chưa chạm gì mà Back cũng về sảnh; về sảnh thì lùi lại đúng trang đó, lịch sử không dài thêm.
@@ -59,7 +59,7 @@
     ],
     poker: [
       ['.modal.on', off],
-      ['.panel', function (el) { return tap('.px,#lvStay,#rStay,#onX,#onOk,#frRmN,#frClose,#pHome,#pLeave,#bLeave,#onBack', el); }],
+      ['.panel', function (el) { return tap('.px,#rStay,#onX,#onOk,#frClose,#pHome,#pLeave,#bLeave,#onBack', el); }],
       ['#meEdit,#prof,#checkin,#buyin', hide],
       ['#scen', function (el) { return tap('.ox,.px', el) || hide(el); }],
       ['#guess', '#guClose'], ['#slot', '#slClose'],

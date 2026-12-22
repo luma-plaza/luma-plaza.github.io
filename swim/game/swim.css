@@ -35,8 +35,7 @@ svg{width:26px;height:26px;display:block}
 .rnGold{gap:6px;padding:0 13px 0 8px;font:800 15px/1 var(--display);font-variant-numeric:tabular-nums}
 .goldDot{width:24px;height:24px;background:url(../../img/gold.webp) center/contain no-repeat;filter:drop-shadow(0 2px 3px #000a)}
 .rnLogo{font:900 22px/1 var(--display);letter-spacing:.06em;
-  background:linear-gradient(180deg,var(--gold-0) 15%,var(--gold-1) 52%,var(--gold-2) 92%);-webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 2px 8px rgba(0,0,0,.9))}
+  color:#ffe39a;text-shadow:0 1px 2px rgba(2,10,24,.95),0 2px 5px rgba(2,10,24,.8),0 0 12px rgba(242,187,72,.35)}
 .rnTopR{display:flex;align-items:center;gap:8px}
 .rnGear{flex:none;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;line-height:0;display:grid;place-items:center;
   border:1.5px solid transparent;border-radius:14px;color:#fff;background:var(--lux-bg) padding-box,var(--lux-rim) border-box;box-shadow:var(--lux-sh)}
@@ -87,8 +86,7 @@ svg{width:26px;height:26px;display:block}
 .menuHero::after{display:none!important}
 .menuHero h2{position:relative;z-index:1;margin:0!important}
 #overlay h2{margin:0 0 6px;text-align:center;font:900 29px/1.1 var(--display);letter-spacing:.05em;
-  background:linear-gradient(180deg,var(--gold-0),var(--gold-1) 55%,var(--gold-2));-webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 2px 10px rgba(var(--gold-2-rgb),.35))}
+  color:#ffe39a;text-shadow:0 1px 2px rgba(2,10,24,.95),0 2px 5px rgba(2,10,24,.8),0 0 12px rgba(242,187,72,.35)}
 #overlay p{margin:0 0 8px;font-size:13px;color:var(--dim);text-align:center}
 #overlay .big{text-align:center;font:900 52px/1.05 var(--display);color:#fff;margin:4px 0;text-shadow:0 3px 14px rgba(0,0,0,.6)}
 .tiers{margin:8px 0;padding:4px 10px;border-radius:14px;background:rgba(0,0,0,.38);box-shadow:inset 0 0 0 1px rgba(var(--gold-2-rgb),.22)}
@@ -170,7 +168,7 @@ svg{width:26px;height:26px;display:block}
 @keyframes tcPulse{to{transform:scale(1.12)}}
 
 /* ===== chữ và HUD đẹp hơn: chữ vàng–trắng có viền tối + quầng sáng, không hộp ===== */
-html body .rnMeters b{font-size:50px;letter-spacing:.01em;background:linear-gradient(180deg,#fff 0%,#fff6d6 38%,#ffd36a 78%,#e9a62e 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1.2px rgba(6,40,66,.9);paint-order:stroke fill;filter:drop-shadow(0 3px 0 rgba(4,32,58,.85)) drop-shadow(0 0 14px rgba(120,235,255,.55));text-shadow:none}
+html body .rnMeters b{font-size:50px;letter-spacing:.01em;color:#ffe39a;text-shadow:0 1px 2px rgba(2,10,24,.95),0 2px 5px rgba(2,10,24,.8),0 0 12px rgba(242,187,72,.35)}
 html body .rnMeters small{font-size:11px;letter-spacing:.42em;color:#ffe9a8;text-shadow:0 1px 3px #021a2c,0 0 10px rgba(255,200,90,.6);padding-left:.42em}
 html body .rnPearls b{font:900 26px/1 var(--display);color:#fff6d6;text-shadow:-1.5px 0 #04304f,1.5px 0 #04304f,0 -1.5px #04304f,0 1.5px #04304f,-1px -1px #04304f,1px 1px #04304f,-1px 1px #04304f,1px -1px #04304f,0 3px 0 #04203a,0 0 10px rgba(255,214,110,.55)}
 html body .rnPearls .pearlI{width:32px;height:32px;filter:drop-shadow(0 2px 3px rgba(0,20,40,.75)) drop-shadow(0 0 8px rgba(190,230,255,.7))}
@@ -184,8 +182,8 @@ html body .rnTier span:last-child{color:#ffe9a8}
 html body .rnHint{font:700 13px/1.25 var(--font);color:#f2fbff;text-shadow:0 1px 3px #021a2c,0 0 10px rgba(0,50,80,.9);letter-spacing:.01em}
 /* gợi ý khúc cua */
 html body #turnCue{top:24%;gap:6px}
-html body #turnCue span{font:900 26px/1 var(--display);letter-spacing:.08em;background:linear-gradient(180deg,#fff,#ffe9a8 55%,#f2bb48);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1.2px rgba(70,30,0,.85);paint-order:stroke fill;filter:drop-shadow(0 3px 0 rgba(60,30,0,.75)) drop-shadow(0 0 14px rgba(255,190,70,.9));text-shadow:none}
-html body #turnCue b{font-size:64px;letter-spacing:-8px;background:linear-gradient(180deg,#fff,#ffd36a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(60,30,0,.7)) drop-shadow(0 0 16px rgba(255,190,70,.95));animation:tcSlide .5s ease-in-out infinite alternate}
+html body #turnCue span{font:900 26px/1 var(--display);letter-spacing:.08em;color:#ffe39a;text-shadow:0 1px 2px rgba(2,10,24,.95),0 2px 5px rgba(2,10,24,.8),0 0 12px rgba(242,187,72,.35)}
+html body #turnCue b{font-size:64px;letter-spacing:-8px;color:#ffe39a;text-shadow:0 1px 2px rgba(2,10,24,.95),0 2px 5px rgba(2,10,24,.8),0 0 12px rgba(242,187,72,.35);animation:tcSlide .5s ease-in-out infinite alternate}
 html body #turnCue.hot span{font-size:31px}
 @keyframes tcSlide{from{transform:translateX(-6px)}to{transform:translateX(6px)}}
 /* ăn ngọc trai: chữ bay lên + ngọc bay vào bộ đếm */
@@ -197,15 +195,10 @@ html body #turnCue.hot span{font-size:31px}
 
 /* ===== Kiểu chữ Genshin / AAA (serif sang trọng, vàng ngà phát sáng, vạch mảnh + kim cương, không đóng khung) ===== */
 html body .rnLogo{font:700 22px/1 var(--serif);letter-spacing:.14em;text-transform:uppercase;
-  background:linear-gradient(180deg,#fffef8 0%,#ffe8a8 55%,#df9f32 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  text-shadow:none!important;filter:drop-shadow(0 2px 3px rgba(2,10,24,.95)) drop-shadow(0 0 12px rgba(242,187,72,.38))}
+  color:#ffe39a!important;text-shadow:0 1px 2px rgba(2,10,24,.95),0 2px 5px rgba(2,10,24,.8),0 0 12px rgba(242,187,72,.35)!important}
 html body .rnGear svg{width:26px;height:26px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.85))}
 html body .rnMeters b{font:700 50px/1 var(--serif);letter-spacing:.03em;
-  background:linear-gradient(180deg,#fffef8 0%,#fff0c4 48%,#f0b949 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  -webkit-text-stroke:0;text-shadow:none!important;
-  filter:drop-shadow(0 2px 3px rgba(2,12,28,.95)) drop-shadow(0 0 14px rgba(255,214,120,.38))}
+  color:#ffe39a!important;text-shadow:0 1px 2px rgba(2,10,24,.95),0 2px 5px rgba(2,10,24,.8),0 0 12px rgba(242,187,72,.35)!important}
 html body .rnMeters small{font:700 11px/1.1 var(--font);letter-spacing:.45em;padding-left:.45em;
   color:#fff2cc;text-shadow:0 1px 3px rgba(2,10,24,.95),0 0 10px rgba(242,187,72,.45)!important}
 html body .rnPearls b{font:700 24px/1 var(--serif);letter-spacing:.03em;color:#fff8e0;
@@ -216,25 +209,20 @@ html body .rnTier span:last-child{color:#ffe59e}
 /* tiêu đề & điểm lớn trong bảng phủ (#overlay): hết bị tối đen, nổi bật kiểu Genshin */
 html body #overlay h2{position:relative;margin:0 0 12px;padding-bottom:10px;text-align:center;
   font:700 32px/1.15 var(--serif);letter-spacing:.12em;text-transform:uppercase;
-  background:linear-gradient(180deg,#fffef8 0%,#ffe8a8 52%,#e2a438 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  text-shadow:none!important;filter:drop-shadow(0 2px 2px rgba(2,10,24,.95)) drop-shadow(0 0 14px rgba(242,187,72,.45))}
+  color:#ffe39a!important;text-shadow:0 1px 2px rgba(2,10,24,.95),0 2px 5px rgba(2,10,24,.8),0 0 12px rgba(242,187,72,.35)!important}
 html body #overlay h2::after{content:'';position:absolute;left:50%;bottom:0;transform:translateX(-50%);
   width:136px;height:2px;background:linear-gradient(90deg,transparent,rgba(255,232,168,.85) 35%,#fff9e2 50%,rgba(255,232,168,.85) 65%,transparent)}
 html body #overlay h2::before{content:'';position:absolute;left:50%;bottom:-3px;transform:translateX(-50%) rotate(45deg);
   width:7px;height:7px;background:#fff5d1;box-shadow:0 0 8px rgba(242,187,72,.95)}
 html body #overlay .big{text-align:center;font:700 58px/1.05 var(--serif);letter-spacing:.04em;margin:6px 0 8px;
-  background:linear-gradient(180deg,#ffffff 0%,#fff2ce 50%,#f0b949 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  text-shadow:none!important;filter:drop-shadow(0 3px 4px rgba(2,10,24,.95)) drop-shadow(0 0 18px rgba(255,214,120,.38))}
+  color:#ffe39a!important;text-shadow:0 1px 2px rgba(2,10,24,.95),0 2px 5px rgba(2,10,24,.8),0 0 12px rgba(242,187,72,.35)!important}
 html body #overlay p,html body .menuSub,html body .menuMeta{color:#eef6ff;letter-spacing:.03em;
   text-shadow:0 1px 3px rgba(0,8,20,.95),0 0 10px rgba(0,12,28,.75)}
 html body #overlay p b,html body .menuMeta b{color:#ffe59e}
 html body #overlay .btnGold,html body #overlay #goBtn{font:700 18px/1 var(--serif);letter-spacing:.14em;text-transform:uppercase}
 /* gợi ý khúc cua & chữ bay ăn ngọc trai */
 html body #turnCue span{font:700 26px/1 var(--serif);letter-spacing:.12em;text-transform:uppercase;
-  background:linear-gradient(180deg,#fffef8,#ffe8a8 55%,#e2a438);-webkit-background-clip:text;background-clip:text;color:transparent;
-  -webkit-text-stroke:0;text-shadow:none!important;filter:drop-shadow(0 2px 3px rgba(2,10,24,.95)) drop-shadow(0 0 14px rgba(242,187,72,.75))}
+  color:#ffe39a!important;text-shadow:0 1px 2px rgba(2,10,24,.95),0 2px 5px rgba(2,10,24,.8),0 0 12px rgba(242,187,72,.35)!important}
 html body .pPop{font:700 32px/1 var(--serif);letter-spacing:.05em;color:#fffdf6;-webkit-text-stroke:0;
   text-shadow:0 2px 4px rgba(2,12,28,.95),0 0 14px rgba(159,233,255,.9),0 0 26px rgba(95,208,255,.65)}
 html body .pPop small{font:700 11px/1 var(--font);letter-spacing:.22em;color:#ffe59e}
@@ -243,8 +231,7 @@ html body .pPop.big{font-size:42px;color:#fff4c2;text-shadow:0 2px 4px rgba(2,12
 #zoneBanner{position:absolute;left:0;right:0;top:35%;text-align:center;pointer-events:none;z-index:8;opacity:0;transform:translateY(8px);transition:opacity .35s,transform .4s}
 #zoneBanner.on{opacity:1;transform:translateY(0)}
 #zoneBanner b{display:block;font:700 22px/1.2 var(--serif);letter-spacing:.14em;text-transform:uppercase;
-  background:linear-gradient(180deg,#fffef8 0%,#ffe8a8 55%,#e2a438 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 2px 4px rgba(2,10,24,.95)) drop-shadow(0 0 14px rgba(242,187,72,.5))}
+  color:#ffe39a;text-shadow:0 1px 2px rgba(2,10,24,.95),0 2px 5px rgba(2,10,24,.8),0 0 12px rgba(242,187,72,.35)}
 #zoneBanner small{display:inline-block;margin-top:4px;padding-top:4px;border-top:1px solid rgba(255,232,168,.5);
   font:700 11px/1.2 var(--font);letter-spacing:.08em;color:#e8f6ff;text-shadow:0 1px 3px rgba(2,10,24,.95)}
 #hitVignette{position:absolute;inset:0;pointer-events:none;z-index:7;opacity:0;

@@ -344,14 +344,12 @@
     const p = A.panel(`<h2>Rời bàn</h2><p>${esc(msg)}</p><div class="btns"><button class="gold" id="onBack">Về sảnh</button></div>`);
     p.querySelector('#onBack').onclick = () => { p.remove(); I.toLobby(); };
   }
-  G.onlineLeaveAsk = () => {
+  G.onlineLeave = leaveNow;
+  G.onlineRisk = () => {
     const mine = V && V.players[HERO], inHand = me >= 0 && V && !V.done && mine && mine.inHand && !mine.folded, sng = S0 && S0.sng;
-    const msg = sng ? (sng.started && !sng.over && me >= 0 ? 'Giải đang chơi: rời bây giờ thì mất phí, sẽ có người ngồi thay ghế bạn.' : 'Giải chưa bắt đầu (hoặc đã xong) nên không mất phí.')
-      : `Số chip trên bàn (<b>${fmt(held())}</b>) sẽ trả về ví.` + (inHand ? '<br>Đang giữa ván: chip đã cược vào pot sẽ mất.' : '');
-    const p = A.panel(`<h2>Rời bàn?</h2><p>${msg}<br><small>Mã bàn ${code}: vào lại bằng Nhập mã mời.</small></p><div class="btns"><button class="gold" id="lvStay">Ở lại</button><button id="lvGo">Rời bàn</button></div>`);
-    p.id = 'leaveP'; S('open');
-    p.querySelector('#lvStay').onclick = () => { p.remove(); S('tap'); };
-    p.querySelector('#lvGo').onclick = () => { p.remove(); leaveNow(); };
+    const lines = sng ? [sng.started && !sng.over && me >= 0 ? 'Giải đang chơi: rời bây giờ thì mất phí, sẽ có người ngồi thay ghế bạn.' : 'Giải chưa bắt đầu (hoặc đã xong) nên không mất phí.']
+      : [`Số chip trên bàn (<b>${fmt(held())}</b>) sẽ trả về ví.`].concat(inHand ? ['Đang giữa ván: chip đã cược vào pot sẽ mất.'] : []);
+    return { lines: lines.concat(`<small>Mã bàn ${code}: vào lại bằng Nhập mã mời.</small>`), done: () => { leaveNow(); return new Promise(r => setTimeout(r, 250)); } };
   };
   G.onlineInfo = () => {
     if (!S0) return `${esc(G.room.name || '')}<br>đang nối…`;
@@ -397,7 +395,7 @@
     const info = { mode, cfg: Object.assign({ name: room.name, fee: room.fee, buyMin: room.buyMin, buyMax: room.buyMax }, room) };
     let buy = null;
     if (mode === 'cash') { // chip đang ở bàn offline mang sang bàn online (máy chủ giới hạn trong mức mua vào; phần dư về ví)
-      const st = T.seats[HERO].stack; credit(st); LP.ls.del('lpSeat');
+      const st = T.seats[HERO].stack; T.seats[HERO].stack = 0; credit(st); LP.ls.del('lpSeat');
       if (srvW()) await G.srvWallet.push();
       buy = Math.max(room.buyMin, Math.min(room.buyMax, st, W().chips));
       if (!srvW()) {

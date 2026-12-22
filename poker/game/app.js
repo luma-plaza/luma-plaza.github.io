@@ -647,13 +647,15 @@
   }
 
   // ---------- một ván ----------
+  // chip bàn thường còn trên bàn, ghi lại sau MỖI nước đi: tắt app hay rời trang giữa ván thì chip đã cược cũng mất như bấm Rời bàn
+  function saveSeat() { if (G.mode === 'cash' && !G.quit && G.T && G.T.seats[HERO]) { LP.ls.set('lpSeat', JSON.stringify({ chips: G.T.seats[HERO].stack })); writeSW('poker'); } }
   async function playHand() {
     const T = G.T;
     animateInfo();
     const stk0 = T.seats.map(x => x ? x.stack : null);
     T.seats.forEach((x, i) => TB.setMuck(T, i, !!x && !G.tut && (i === HERO ? heroMuck() : !!(G.people[i] && G.people[i].ng && G.people[i].ng.muck))));
     let evs = TB.startHand(T, undefined, G.tut ? G.tut.deck : undefined);
-    G.disp = null;
+    saveSeat(); G.disp = null;
     await animate(evs);
     while (!T.hand.done) {
       const L = TB.legal(T); if (!L) break;
@@ -665,7 +667,7 @@
       if (L.seat === HERO && a.type === 'fold' && !G.tut && G.miniAuto && G.miniAuto()) setTimeout(() => G.openMiniDrop && G.openMiniDrop(), 700);
       if (a.type === 'raise' && a.to < L.minTo && a.to < L.maxTo) a.to = L.minTo;
       evs = TB.act(T, L.seat, a);
-      await animate(evs);
+      saveSeat(); await animate(evs);
     }
     $('preAct').hidden = true; G.pre = null; syncPre();
     if (!G.tut) recordHand();
@@ -1069,6 +1071,7 @@
     });
   }
   function endSng(place) {
+    G.sng.over = true;
     return new Promise(res => {
       const prize = G.sng.prizes[place - 1] || 0, c = { sng: 1 };
       if (prize) { ECO.addChips(W, prize); c.sngTop = 1; } if (place === 1) c.sngWin = 1;
@@ -1086,21 +1089,23 @@
   function leave() {
     if (G.mode === 'cash' && G.T) {
       // đang giữa ván: chip đã đặt vào pot coi như mất (như rời bàn thật)
-      const st = G.T.seats[HERO].stack; ECO.addChips(W, st); W.earnedChips -= st; saveW(); LP.ls.del('lpSeat');
+      const st = G.T.seats[HERO].stack; G.T.seats[HERO].stack = 0;   // chip đã rời bàn: ví chung (writeSW) và phần đồng bộ máy chủ không được tính lại lần nữa
+      ECO.addChips(W, st); W.earnedChips -= st; saveW(); LP.ls.del('lpSeat');
     }
     G.quit = true; if (heroResolve) heroResolve({ type: 'fold' }); toLobby();
   }
-  // rời bàn: luôn hỏi lại bằng hộp thoại chung
-  $('tLeave').onclick = () => {
-    if (document.getElementById('leaveP')) return;
-    if (G.mode === 'online') { if (G.onlineLeaveAsk) G.onlineLeaveAsk(); return; }
-    const inHand = G.T && G.T.hand && !G.T.hand.done && G.T.hand.p[HERO] && !G.T.hand.p[HERO].folded;
-    const msg = G.mode === 'tut' ? 'Thoát hướng dẫn? Hướng dẫn không tốn chip, bạn học lại lúc nào cũng được.' : G.mode === 'sng' ? (G.sng.started ? 'Rời giải bây giờ thì mất phí vào giải, không được hoàn lại.' : 'Giải chưa bắt đầu nên chưa trừ phí.')
-      : `Số chip trên bàn (<b>${fmt(G.T ? G.T.seats[HERO].stack : 0)}</b>) sẽ trả về ví.` + (inHand ? '<br>Đang giữa ván: chip đã cược vào pot sẽ mất.' : '');
-    const p = panel(`<h2>${G.mode === 'tut' ? 'Thoát hướng dẫn?' : 'Rời bàn?'}</h2><p>${msg}</p><div class="btns"><button class="gold" id="lvStay">Ở lại</button><button id="lvGo">Rời bàn</button></div>`);
-    p.id = 'leaveP'; S('open');
-    p.querySelector('#lvStay').onclick = () => { p.remove(); S('tap'); };
-    p.querySelector('#lvGo').onclick = () => { p.remove(); leave(); };
+  // đang có gì để mất ở bàn (kit/confirm.js). done() chạy khi rời hẳn game từ bàn: trả chip về ví như bấm Rời bàn
+  LumaConfirm.risk(() => {
+    if ($('table').hidden) return null;
+    if (G.mode === 'online') return G.onlineRisk ? G.onlineRisk() : null;
+    if (!G.T || G.mode === 'tut') return null;
+    if (G.mode === 'sng') return G.sng.started && !G.sng.over ? { lines: ['Rời giải bây giờ thì mất phí vào giải, không được hoàn lại.'], done: leave } : null;
+    const h = G.T.hand, inHand = h && !h.done && h.p[HERO] && !h.p[HERO].folded;
+    return { lines: [`Số chip trên bàn (<b>${fmt(G.T.seats[HERO].stack)}</b>) sẽ trả về ví.`].concat(inHand ? ['Đang giữa ván: chip đã cược vào pot sẽ mất.'] : []), done: leave };
+  });
+  $('tLeave').onclick = async () => {
+    if (!await LumaConfirm.lose({ kicker: 'RỜI BÀN', title: 'Rời bàn?', okText: 'RỜI BÀN' })) return;
+    if (G.mode === 'online') { if (G.onlineLeave) G.onlineLeave(); } else leave();
   };
   $('tSet').onclick = () => LP.openSettings();
   function updateInfo() {
@@ -1170,7 +1175,7 @@
   }
   $('bailB').onclick = () => { const e = ECO.bailout(W, today(), Date.now()); if (e) LP.toast(e); else { saveW(); S('coin'); LP.toast('Nhận ' + fmt(ECO.BAIL.amount) + ' chip cứu trợ.'); } paintLobby(); };
   $('lSet').onclick = () => LP.openSettings(); $('lFb').onclick = () => LP.openFeedback();
-  G.openQuests = async () => { if (window.LumaConfirm && !(await LumaConfirm.leave())) return; LumaScene.go('../index.html?open=quests'); };   // Nhiệm vụ chung mọi game nằm ở Plaza
+  G.openQuests = () => G.goPlaza('quests');   // Nhiệm vụ chung mọi game nằm ở Plaza
 
   // ---------- khởi động ----------
   function fit() { const bh = window.PWA ? PWA.barH() : 0; document.documentElement.style.setProperty('--barH', bh + 'px'); const w = innerWidth, h = innerHeight - bh; let k = w / 450, H = h / k; if (H < 900) { k = h / 900; H = 900; } if (H > 1060) H = 1060;   // khung điện thoại dọc: rộng 450, cao 900–1060 theo màn

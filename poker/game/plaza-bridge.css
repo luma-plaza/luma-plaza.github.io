@@ -19,9 +19,7 @@
 /* Sửa màu số Vàng ở Poker (từ xanh lá của Ngọc cũ → vàng kim đồng bộ LUMA Plaza) & gọn thanh đầu */
 #stage .ltop{z-index:10}
 #stage .ltop .purse span:last-child b{
-  background:linear-gradient(180deg,var(--gold-0) 10%,var(--gold-2) 55%,var(--orange-3) 95%)!important;
-  -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;
-}
+  color:#ffe39a!important;text-shadow:0 1px 2px rgba(2,10,24,.95),0 2px 5px rgba(2,10,24,.8),0 0 12px rgba(242,187,72,.35)!important;}
 /* Ẩn nút ☰ thừa (Hồ sơ ở avatar; Góp ý, Ghi công, Điểm danh đã ra Plaza; nút ‹ PLAZA ở ngay dưới) */
 #stage #lMenu{display:none!important}
 
@@ -66,9 +64,7 @@
 }
 #stage #backPlaza span{
   position:relative;padding-left:7px;
-  background:linear-gradient(180deg,var(--gold-0),var(--gold-2));-webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 1px 1px rgba(0,0,0,.8));
-}
+  color:#ffe39a;text-shadow:0 1px 2px rgba(2,10,24,.95),0 2px 5px rgba(2,10,24,.8),0 0 12px rgba(242,187,72,.35);}
 #stage #backPlaza span::before{
   content:'';position:absolute;left:0;top:50%;width:1px;height:12px;margin-top:-6px;
   background:linear-gradient(180deg,transparent,rgba(var(--gold-2-rgb),.65),transparent);
@@ -87,12 +83,9 @@
 .pkTag{display:flex;align-items:center;gap:9px;pointer-events:none}
 .pkTag img{height:30px;width:auto;filter:drop-shadow(0 2px 8px rgba(0,0,0,.9))}
 .pkTag span{
-  position:relative;padding:3px 2px 2px 12px;border:0;background:none;box-shadow:none;
+  position:relative;padding:3px 2px 2px 12px;border:0;box-shadow:none;
   font:700 10.5px/1.45 var(--font);letter-spacing:.16em;text-transform:uppercase;
-  background:linear-gradient(180deg,var(--gold-0),var(--gold-2) 65%,var(--gold-4));
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 1px 3px rgba(0,0,0,.95));
-}
+  color:#ffe39a;text-shadow:0 1px 2px rgba(2,10,24,.95),0 2px 5px rgba(2,10,24,.8),0 0 12px rgba(242,187,72,.35);}
 .pkTag span::before{
   content:'◆';position:absolute;left:0;top:50%;transform:translateY(-52%);font-size:7px;color:var(--gold-2);
   -webkit-text-fill-color:var(--gold-2);opacity:.85;

@@ -16,7 +16,9 @@
 - `privacy.html` viết lại theo đúng dữ liệu mã đang lưu (`lpz-v309`). Đổi cách lưu dữ liệu ở `server/src/` hay thêm dữ liệu gửi đi thì sửa trang này theo.
 - **Nút Back của điện thoại = Back trong game** (`kit/back.js`, nạp ở 7 trang): mỗi lần lùi đúng một lớp (hộp hỏi, bảng, trang con, tạm dừng, màn chính), rồi hỏi về sảnh; ở sảnh báo "lần nữa để thoát". Thêm bảng/lớp mới thì thêm một dòng vào `PAGE` trong tệp đó, hoặc `LumaBack.add(fn)` ở game. Kiểm: `node tools/thu-back.js` (Chrome ẩn, 61 bước). Chrome chỉ nhận mục lịch sử đệm sau khi người chơi đã chạm trang, nên đệm (12 mục) nạp lại ở mỗi lần chạm.
 - **Mẫu hiệu ứng Bonbon** (Sếp duyệt đẩy web 22/12, `lpz-v313`): `bonbon/game/juice.js` lo rơi nảy, vỡ mảnh, nhịp nổ và 6 kết hợp; tiếng chất liệu `bonbon/audio/tieng.*` làm bằng `bonbon/tools/lam_tieng.py` (nguồn Stable Audio 3 Small SFX chạy trên máy, danh sách `bonbon/tools/tieng.json`). Bàn thử: `bonbon/index.html?mau=1&fx=1` (`fx=1` ép bật chuyển động). Xem từng khung hình và đo: `node tools/xem-bonbon.js <thư-mục-ảnh> [bản-cũ]`. Chờ Sếp chơi và nghe trên điện thoại; sau đó mới làm tiếp cao trào (mục tiêu bay về ô đếm, lượt cuối, Mưa Bonbon, màn thắng, bản đồ).
+- **Bản `lpz-v314` / `lp-v129`, đã commit, CHƯA đẩy lên web**: (a) bỏ `background-clip:text` ở mọi trang (Android vẽ chữ đen), `selftest.js` chặn quay lại; (b) **Đợt A hộp hỏi và cửa ra chung** (`LumaConfirm.risk/leave/lose`, luật ở `CLAUDE.md`); (c) vá chip Card: rời bàn không còn cộng chip hai lần vào ví chung, tắt trang giữa ván mất đúng phần đã cược. Còn Đợt B (về đúng sảnh 3D/2D, bảng mở tại chỗ) và Đợt C (rút ngắn cảnh bay, lối đi thẳng giữa game) chờ Sếp.
 - **Đang dở / chưa kiểm**:
+  - Rời bàn online theo cửa ra mới chưa thử với máy chủ thật.
   - Nút Back mới thử trên Chrome máy tính, chưa thử trên Android thật và iPhone (vuốt mép).
   - Nút "Xóa dữ liệu đã lưu trên máy chủ" chỉ xóa ví và bản lưu (VAULT), chưa xóa hồ sơ bạn bè (PlayerBox); máy chủ chưa có lệnh xóa hộp này. Chưa đặt tên thì tên Google thành tên hiển thị (`heroName` ở `plaza/plaza.js`).
   - Chưa thử điện thoại thật, iPhone, bàn online hai người; nhạc Bonbon chưa ai nghe bằng tai; chưa thử mua Shop bằng tài khoản Google.
@@ -31,6 +33,7 @@
 
 ## Quyết định còn hiệu lực
 
+- 22/12: hỏi theo mức mất mát, không mất gì thì đi thẳng (thay luật "rời game luôn hỏi lại"). Chi tiết ở `CLAUDE.md`.
 - 22/12: nút Back của điện thoại là Back trong game, không phải Back trình duyệt; không nhốt người chơi (ở sảnh bấm hai lần là thoát).
 - 22/12 (Sếp chốt lại): mỗi màn tối đa **một** nút vàng khối cho việc chính; mọi nút khác là chữ vàng nổi, không nền, không viền; hộp làm mất ván thì nút vàng là Ở lại. Kiểm: `node tools/dem-nut-vang.js`.
 - 22/12: Swim không vẽ cá mặc định riêng; mặc định dùng cá bậc thấp nhất (Cá Bảy Màu).

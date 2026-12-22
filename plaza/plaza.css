@@ -82,9 +82,8 @@ svg.li{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;str
 .ltop .purse .chipI,.ltop .purse .goldI{position:absolute;left:-7px;top:50%;width:30px;height:30px;margin-top:-15px;border-radius:50%;
   filter:drop-shadow(0 2px 3px rgba(0,0,0,.75)) drop-shadow(0 0 5px rgba(var(--gold-2-rgb),.45))}
 .ltop .purse b{font:800 13px/1 var(--display);letter-spacing:.03em;font-variant-numeric:tabular-nums;
-  background:linear-gradient(180deg,var(--gold-0) 10%,var(--gold-1) 45%,var(--gold-3) 90%);-webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 1px 0 rgba(var(--gold-9-rgb),.9))}
-.ltop .purse span:last-child b{background:linear-gradient(180deg,var(--gold-0) 10%,var(--gold-2) 55%,var(--orange-3) 95%);-webkit-background-clip:text;background-clip:text}
+  color:#ffe39a;text-shadow:0 1px 2px rgba(2,10,24,.95),0 2px 5px rgba(2,10,24,.8),0 0 12px rgba(242,187,72,.35)}
+.ltop .purse span:last-child b{color:#ffe39a;text-shadow:0 1px 2px rgba(2,10,24,.95),0 2px 5px rgba(2,10,24,.8),0 0 12px rgba(242,187,72,.35)}
 
 .chipI{display:inline-block;width:20px;height:20px;background:var(--chipimg) center/contain no-repeat;flex:none}
 .goldI{display:inline-block;width:20px;height:20px;background:var(--goldimg) center/contain no-repeat;flex:none}
@@ -296,8 +295,7 @@ body.calm .pHero::after,body.calm .zCard::after{animation:none;display:none}
   box-shadow:0 20px 50px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,248,224,.28)!important}
 #stage .cbox.calBox::before{display:none}
 #stage .cbox.calBox h2{text-align:center;font:900 18px/1.1 var(--display);margin:2px 36px 10px;letter-spacing:.12em;
-  background:linear-gradient(180deg,var(--gold-0),var(--gold-1) 52%,var(--gold-2));-webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 2px 8px rgba(var(--gold-2-rgb),.32))}
+  color:#ffe39a;text-shadow:0 1px 2px rgba(2,10,24,.95),0 2px 5px rgba(2,10,24,.8),0 0 12px rgba(242,187,72,.35)}
 #stage .cbox.calBox h2::after{margin:8px auto 0}
 .calMeta{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .calPill{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:12px;border:1.5px solid transparent;

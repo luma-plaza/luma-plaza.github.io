@@ -1101,7 +1101,7 @@ function showPause() {
   mode = 'paused'; musicSet(true, true);
   overlay('<h2>Tạm dừng</h2>' + settingsHtml() + '<button class="btnGold" id="goBtn">TIẾP TỤC</button>' + (g && g.daily ? '' : g && g.practice ? '<button class="btnGhost" id="endPr">Kết thúc tập luyện</button>' : '<button class="btnGhost" id="reBtn">Chơi lại từ đầu</button>') + '<a class="btnGhost" href="../index.html">Về Plaza</a>');
   $('goBtn').onclick = () => { overlay(''); mode = 'play'; last = 0; unlock(); musicSet(true); };
-  if ($('reBtn')) $('reBtn').onclick = start;
+  if ($('reBtn')) $('reBtn').onclick = () => LumaConfirm.lose({title: 'Chơi lại từ đầu?', okText: 'CHƠI LẠI'}).then(ok => { if (ok) start(); });
   if ($('endPr')) $('endPr').onclick = () => { g = null; mode = 'ready'; showReady(); };
 }
 const DEATH_TIP = {
@@ -1163,12 +1163,14 @@ function start(kind) {
 }
 $('pauseBtn').onclick = () => { if (mode === 'play') showPause(); else if (mode === 'paused') { overlay(''); mode = 'play'; last = 0; } };
 document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play') showPause(); });
+// đang có gì để mất (kit/confirm.js): ván đang bơi hoặc tạm dừng; màn chờ, hết ván, tập luyện thì không
+LumaConfirm.risk(() => !g || g.practice || (mode !== 'play' && mode !== 'paused') ? null : {lines: [g.daily ? 'Thử thách ngày chỉ chơi một lần mỗi ngày: thoát bây giờ là mất lượt hôm nay.' : 'Ván đang chơi sẽ bị bỏ.', 'Vàng đã nhận vẫn giữ.']});
 // nút Back của điện thoại: đang bơi → tạm dừng → (hỏi) về màn chờ
 LumaBack.add(() => {
   if (mode === 'play') { showPause(); return true; }
   if (mode === 'over') { g = null; showReady(); return true; }
   if (mode !== 'paused' || !g || g.practice) return false;
-  LumaConfirm.ask({kicker: 'BỎ VÁN', title: 'Về màn chờ?', lines: [g.daily ? 'Thử thách ngày chỉ chơi một lần mỗi ngày: thoát bây giờ là mất lượt hôm nay.' : 'Ván đang chơi sẽ bị bỏ.'], okText: 'VỀ MÀN CHỜ', cancelText: 'Ở LẠI', giu: true})
+  LumaConfirm.lose({title: 'Về màn chờ?', okText: 'VỀ MÀN CHỜ'})
     .then(ok => { if (ok) { stopTut(); g = null; showReady(); } });
   return true;
 });

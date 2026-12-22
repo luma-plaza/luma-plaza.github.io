@@ -96,7 +96,7 @@
     return openTab ? '../index.html?open=' + encodeURIComponent(openTab) : '../index.html';
   }
   async function goPlaza(openTab) {
-    if (window.LumaConfirm && !(await LumaConfirm.leave())) return; // rời game về Plaza: luôn hỏi lại
+    if (window.LumaConfirm && !(await LumaConfirm.leave())) return; // ở bàn thì hỏi và trả chip về ví; ở sảnh thì đi thẳng
     A.saveW(true);
     S('open'); LP.buzz('light'); LP.ls.set('lpPlazaSeen', '1');
     // đã đăng nhập: đẩy chênh lệch ví lên VAULT trước khi rời (tối đa 2,5 giây), nếu không Plaza kéo ví cũ về và mất phần vừa thắng

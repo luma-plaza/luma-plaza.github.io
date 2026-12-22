@@ -142,5 +142,18 @@ test('Nhiệm vụ chung: chấm đỏ "chưa xem" chỉ bật cho việc mới 
   if (P.pct < 1) throw new Error('tổng tiến trình phải > 0');
 });
 
+test('Không dùng dải màu cắt theo chữ (background-clip:text): một số máy Android vẽ thành chữ đen', () => {
+  const fs = require('fs'), path = require('path'), loi = [];
+  (function di(d) {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      if (/^(node_modules|vendor|docs|nguon|tools|\..*)$/.test(e.name) || e.name === 'selftest.js') continue;
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) di(p);
+      else if (/\.(css|html|js)$/.test(e.name) && /background-clip\s*:\s*text|backgroundClip\s*=\s*['"]text/i.test(fs.readFileSync(p, 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''))) loi.push(path.relative(__dirname, p));
+    }
+  })(__dirname);
+  eq(loi.join(', '), '', 'dùng color đặc + text-shadow');
+});
+
 console.log(`\nĐẠT: ${pass} đạt, ${fail} lỗi`);
 if (fail) process.exit(1);

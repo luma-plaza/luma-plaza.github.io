@@ -62,9 +62,14 @@ html body :is(.gdBtn,.phGo,.btnGhost,.btns button:not(.gold),.zBtn,.wbInstall,.r
 html body .room.lock .go:not(#_#_#_#_#_#_){color:#cdbf9f!important;text-shadow:0 1px 2px #000,0 2px 6px rgba(0,0,0,.8)!important}
 /* hộp hỏi làm mất ván (LumaConfirm.ask giu:true): Ở lại là nút vàng, đứng trên; việc bỏ ván là chữ nổi */
 .cfm.giu .cfmOk{order:2}
+html body .cfm.giu .cfmNo:not(#_#_#_#_#_#_){margin-top:14px!important}
 html body .cfm.giu .cfmOk:not(#_#_#_#_#_#_){min-height:44px!important;max-width:none;font-size:var(--t3)!important}
 html body #stage .calCell.future:not(#_#_#_#_){background:none!important;border:0!important;box-shadow:none!important}
 html body .cfm :is(.cfmOk,.cfmNo){text-transform:uppercase}
+/* việc không lấy lại được: nhấn giữ, vạch đỏ chạy hết thì mới làm */
+.cfm.hold .cfmOk{position:relative;touch-action:none;-webkit-user-select:none;user-select:none}
+.cfmBar{position:absolute;left:10%;right:10%;bottom:4px;height:2px;background:#ff8f7a;transform:scaleX(0);transform-origin:left;transition:transform .15s}
+.cfmOk.on .cfmBar{transform:scaleX(1);transition:transform 1.2s linear}
 html body :is([data-fr],[data-sk]):not(#_#_#_#_#_#_){white-space:nowrap;padding-inline:0!important;min-height:44px!important}
 
 /* ---- 2. Chữ: một kiểu tiêu đề thẳng, không chân, không viền dày ---- */

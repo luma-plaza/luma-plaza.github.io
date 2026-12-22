@@ -659,17 +659,19 @@
 
   $('ovl').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.lv) return start(+b.dataset.lv);
+    if (b.dataset.lv) { const i = +b.dataset.lv; return void LumaConfirm.lose({title: i === lvIndex ? 'Chơi lại từ đầu?' : `Sang màn ${i + 1}?`, okText: i === lvIndex ? 'CHƠI LẠI' : 'SANG MÀN'}).then(ok => { if (ok) start(i); }); }
     const go = b.dataset.go;
     if (go === 'next') start(lvIndex + 1);
     else if (go === 'again') restart();
-    else if (go === 'daily') startDaily();
+    else if (go === 'daily') LumaConfirm.lose({title: 'Sang Thử thách ngày?', okText: 'SANG MÀN'}).then(ok => { if (ok) startDaily(); });
     else if (go === 'levels') showLevels();
     else if (go === 'close') { if (g && g.over) showLevels(); else { $('ovl').hidden = true; Mus('play'); } }
   });
   $('btnLevels').addEventListener('click', showLevels);
+  // đang có gì để mất (kit/confirm.js): đã đi ít nhất một nước và màn chưa tính kết quả xong
+  LumaConfirm.risk(() => !g || g.lv.trial || !g.movesUsed || (g.over && !busy && !endStep && !$('ovl').hidden) ? null : {lines: ['Màn đang chơi sẽ bị bỏ, đi lại từ đầu.']});
   LumaBack.add(() => { if (!$('ovl').hidden) return false; if (g && !g.over) showLevels(); return true; });      // nút Back của điện thoại: đang chơi → bản đồ màn (bàn vẫn giữ)
-  $('btnRestart').addEventListener('click', () => { if (!busy) restart(); });
+  $('btnRestart').addEventListener('click', () => { if (!busy) LumaConfirm.lose({title: 'Chơi lại từ đầu?', okText: 'CHƠI LẠI'}).then(ok => { if (ok) restart(); }); });
   $('btnHint').addEventListener('click', () => { if (busy || !g || g.over) return; hintMove = M.hint(g); if (hintMove) hintMove.forced = true; Snd('hint'); });
   $('btnUndo').addEventListener('click', () => {
     if (busy || !g || !M.undo(g)) return;

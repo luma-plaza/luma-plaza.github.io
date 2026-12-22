@@ -96,10 +96,7 @@
       else if (a === 'no') call('decline', { from: c });
       else if (a === 'rm') {
         const f = D.friends.find(x => x.code === c); if (!f) return;
-        const q = A.panel(`<h2>${esc(f.name)}</h2><p>Hủy kết bạn với ${esc(f.name)}? Hai bạn sẽ không mời nhau vào bàn được nữa.</p>
-          <div class="btns"><button class="gold" id="frRmN">Thôi</button><button id="frRmY">Hủy kết bạn</button></div>`);
-        q.querySelector('#frRmN').onclick = () => { q.remove(); S('tap'); };
-        q.querySelector('#frRmY').onclick = async () => { q.remove(); S('tap'); await call('remove', { who: c }); };
+        if (await LumaConfirm.ask({ kicker: 'BẠN BÈ', title: 'Hủy kết bạn với ' + f.name + '?', lines: ['Hai bạn sẽ không mời nhau vào bàn được nữa.'], okText: 'HỦY KẾT BẠN', cancelText: 'GIỮ LẠI', giu: true })) await call('remove', { who: c });
       }
     });
   }

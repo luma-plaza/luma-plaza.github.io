@@ -278,18 +278,15 @@ button{transition:transform .12s,background .15s,filter .15s}
 body{--serif:"Palatino Linotype","Book Antiqua",Georgia,"Times New Roman",serif}
 html body .bxGear svg{width:26px;height:26px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.85))}
 html body .bxStats b{font:700 22px/1.1 var(--serif);letter-spacing:.03em;color:#fff8e0;text-shadow:0 2px 4px rgba(0,0,0,.95)}
-html body .bxStats .wide b{font-size:28px;background:linear-gradient(180deg,#fffef8,#ffe8a8 55%,#e2a438);-webkit-background-clip:text;background-clip:text;color:transparent;
-  text-shadow:none!important;filter:drop-shadow(0 2px 3px rgba(0,0,0,.95)) drop-shadow(0 0 12px rgba(242,187,72,.45))}
+html body .bxStats .wide b{font-size:28px;color:#ffe39a!important;text-shadow:0 1px 2px rgba(2,10,24,.95),0 2px 5px rgba(2,10,24,.8),0 0 12px rgba(242,187,72,.35)!important}
 html body #overlay h2{position:relative;margin:0 0 10px;padding-bottom:10px;font:700 28px/1.15 var(--serif);letter-spacing:.12em;text-transform:uppercase;
-  background:linear-gradient(180deg,#fffef8,#ffe8a8 52%,#e2a438);-webkit-background-clip:text;background-clip:text;color:transparent;
-  text-shadow:none!important;filter:drop-shadow(0 2px 3px rgba(0,0,0,.95)) drop-shadow(0 0 14px rgba(242,187,72,.45))}
+  color:#ffe39a!important;text-shadow:0 1px 2px rgba(2,10,24,.95),0 2px 5px rgba(2,10,24,.8),0 0 12px rgba(242,187,72,.35)!important}
 html body #overlay h2::after{content:'';position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:120px;height:1.5px;
   background:linear-gradient(90deg,transparent,rgba(255,232,168,.85) 50%,transparent)}
 html body #overlay h2::before{content:'';position:absolute;left:50%;bottom:-3px;transform:translateX(-50%) rotate(45deg);width:6px;height:6px;
   background:#fff5d1;box-shadow:0 0 8px rgba(242,187,72,.95)}
 html body #overlay .big{font:700 46px/1.05 var(--serif);letter-spacing:.04em;
-  background:linear-gradient(180deg,#fffef8,#fff0c4 50%,#f0b949);-webkit-background-clip:text;background-clip:text;color:transparent;
-  text-shadow:none!important;filter:drop-shadow(0 3px 4px rgba(0,0,0,.95)) drop-shadow(0 0 16px rgba(242,187,72,.4))}
+  color:#ffe39a!important;text-shadow:0 1px 2px rgba(2,10,24,.95),0 2px 5px rgba(2,10,24,.8),0 0 12px rgba(242,187,72,.35)!important}
 html body .pop{font:700 28px/1 var(--serif);letter-spacing:.06em;text-shadow:0 2px 4px rgba(0,0,0,.95),0 0 16px rgba(242,187,72,.8)}
 .bxBoard.dropBounce{animation:bxDropBounce .14s cubic-bezier(.2,1.4,.4,1)}
 @keyframes bxDropBounce{0%{transform:translateY(0)}45%{transform:translateY(4px)}100%{transform:translateY(0)}}

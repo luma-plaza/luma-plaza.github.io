@@ -21,6 +21,8 @@
   // Vàng do phần ví làm: G.gold = { have(): số vàng, spend(n, lý do): true nếu trừ được }. Chưa có thì báo sắp có.
   async function buyVip(id) {
     const p = AI.PLANS.find(x => x.id === id); if (!p) return;
+    const have = G.gold && G.gold.have ? G.gold.have() : 0;
+    if (have >= p.gold && !await LumaConfirm.ask({ kicker: 'AI TOOL VIP', title: 'VIP ' + p.label, lines: ['Dùng AI Tool không giới hạn số ván.'], cost: p.gold, gold: have, okText: 'MUA' })) return;   // thiếu Vàng thì đi tiếp để báo thiếu
     if (G.srvWallet && G.srvWallet.on()) {
       const r = await G.srvWallet.op('vip', { id });
       if (!r.offline) {

@@ -392,6 +392,7 @@
   const GAME_PING = [['blocks', 'Blocks'], ['reef', 'Reef'], ['swim', 'Swim'], ['poker', 'Card']];
   const GAME_NAME2 = { blocks: 'LUMA BLOCKS', reef: 'LUMA REEF', swim: 'LUMA SWIM', poker: 'LUMA CARD' };
   // thời gian trôi qua: "vừa xong", "5 phút trước", "3 giờ trước", "2 ngày trước"
+  const askUnfriend = name => LumaConfirm.ask({ kicker: 'BẠN BÈ', title: 'Hủy kết bạn với ' + name + '?', lines: ['Hai bên sẽ không còn thấy nhau trong danh sách.'], okText: 'HỦY KẾT BẠN', cancelText: 'GIỮ LẠI', giu: true });
   function ago(t) {
     const m = Math.max(0, Math.floor((Date.now() - t) / 60000));
     return m < 1 ? 'vừa xong' : m < 60 ? m + ' phút trước' : m < 1440 ? Math.floor(m / 60) + ' giờ trước' : Math.floor(m / 1440) + ' ngày trước';
@@ -453,7 +454,7 @@
       else if (a === 'chat') openFriendChat(code);
       else if (a === 'go') launchPoker(b.dataset.r);
       else if (a === 'ping') { b.disabled = true; const r = await frCall('ping', { to: f.code, game: b.dataset.g }); toast(r && r.err ? r.err : `Đã mời ${f.name} chơi ${b.textContent}.`); setTimeout(() => { b.disabled = false; }, 2500); }
-      else if (a === 'rm') { if (!await LumaConfirm.ask({ kicker: 'BẠN BÈ', title: 'Hủy kết bạn với ' + f.name + '?', lines: ['Hai bên sẽ không còn thấy nhau trong danh sách.'], okText: 'HỦY KẾT BẠN', cancelText: 'Thôi', giu: true })) return; await frCall('remove', { who: code }); frView = ''; toast('Đã hủy kết bạn.'); }
+      else if (a === 'rm') { if (!await askUnfriend(f.name)) return; await frCall('remove', { who: code }); frView = ''; toast('Đã hủy kết bạn.'); }
     });
     L.scrollTop = 0;
   }
@@ -502,7 +503,7 @@
       else if (a === 'dis') await frCall('dismiss', { from: c });
       else if (a === 'ok') { b.disabled = true; const r = await frCall('accept', { from: c }); if (r && r.err) toast(r.err); else { toast('Đã thành bạn bè Plaza.'); frPoll(true); } }
       else if (a === 'no') await frCall('decline', { from: c });
-      else if (a === 'rm') { await frCall('remove', { who: c }); toast('Đã hủy kết bạn.'); }
+      else if (a === 'rm') { const f = friends.find(x => x.code === c); if (!await askUnfriend(f ? f.name : '')) return; await frCall('remove', { who: c }); toast('Đã hủy kết bạn.'); }
     });
   }
 
@@ -1309,8 +1310,7 @@
     toast('Đã đăng xuất khỏi LUMA Plaza.');
   };
   if ($('acctDel')) $('acctDel').onclick = async () => {
-    const b = $('acctDel');
-    if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Bấm lần nữa để xóa vĩnh viễn dữ liệu trên máy chủ'; setTimeout(() => { if (b.dataset.armed) { b.dataset.armed = ''; b.textContent = 'Xóa dữ liệu đã lưu trên máy chủ'; } }, 4000); return; }
+    if (!await LumaConfirm.ask({ kicker: 'TÀI KHOẢN', title: 'Xóa dữ liệu trên máy chủ?', lines: ['Ví và bản lưu trên máy chủ bị xóa vĩnh viễn, rồi đăng xuất.', 'Tiến trình trên máy này vẫn giữ.'], okText: 'NHẤN GIỮ ĐỂ XÓA', cancelText: 'GIỮ LẠI', giu: true, hold: true })) return;
     try {
       const r = await api('DELETE', '/save');
       if (r.ok) { acct = null; saveAcct(); paint(); toast('Đã xóa dữ liệu trên máy chủ và đăng xuất.'); }
