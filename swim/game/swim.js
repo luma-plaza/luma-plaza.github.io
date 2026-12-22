@@ -600,6 +600,22 @@ function makePearl() {
   star.position.set(.18, 1.18, .12); star.scale.setScalar(.36);
   g.add(core, ring, star); g.userData.pf = {ring, star}; world.add(g); return g;
 }
+/* Ngọc trai vẽ bằng InstancedMesh: tất cả ngọc (lõi, vòng vàng, ánh sao) chỉ tốn 3 lệnh vẽ dù có hàng chục viên */
+const PEARL_MAX = 160;
+const iCore = new THREE.InstancedMesh(pearlGeo, pearlCoreMat, PEARL_MAX), iRing = new THREE.InstancedMesh(pearlRingGeo, pearlRingMat, PEARL_MAX);
+const iGlow = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({map: starTex, color: 0xfff8d8, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: .72}), PEARL_MAX);
+for (const im of [iCore, iRing, iGlow]) { im.frustumCulled = false; im.count = 0; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); world.add(im); }
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _qi = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _one = new THREE.Vector3(1, 1, 1), _bq = new THREE.Quaternion();
+let pn = 0;
+function pearlBegin() { pn = 0; camera.getWorldQuaternion(_bq); world.getWorldQuaternion(_qi).invert(); _bq.premultiply(_qi); }   // hướng nhìn của camera trong hệ toạ độ "world" để ánh sao luôn quay mặt về phía người chơi
+function pearlAdd(x, y, z, dz, tt, seed) {
+  if (pn >= PEARL_MAX) return;
+  _p.set(x, y, z); _q.identity(); _m.compose(_p, _q, _one); iCore.setMatrixAt(pn, _m);
+  const rs = dz < 16 ? 1 : 0; _e.set(1.15, tt * 1.4 + seed, 0); _q.setFromEuler(_e); _s.set(rs, rs, rs); _m.compose(_p, _q, _s); iRing.setMatrixAt(pn, _m);
+  const gs = dz < 30 ? .34 + (Math.sin(tt * 5 + seed * 2) * .5 + .5) * .12 : 0; _p.set(x + .18, y + .18, z + .12); _s.set(gs, gs, gs); _m.compose(_p, _bq, _s); iGlow.setMatrixAt(pn, _m);
+  pn++;
+}
+function pearlEnd() { for (const im of [iCore, iRing, iGlow]) { im.count = pn; im.instanceMatrix.needsUpdate = true; } }
 // vòng tăng tốc hoàng kim & rương ngọc trai kho báu
 const boostRingGeo = new THREE.TorusGeometry(.78, .08, 10, 28);
 const boostInnerGeo = new THREE.TorusGeometry(.64, .035, 8, 28);
@@ -1390,9 +1406,10 @@ function frame(now) {
     }
   }
   if (g) {
-    const seen = new Set();
+    const seen = new Set(); pearlBegin();
     for (const o of g.obs) {
       const dz = o.z - dist; if (dz > 52 || dz < -7) continue;
+      if (o.type === 'pearl') { if (!o.hit) { const qp = R.pathPos(gg, o.z, R.laneX(o.lane)), opy = o.tier ? R.elevAt(o.z, 1, gg) : 0; pearlAdd(qp.x, opy + 1 + Math.sin(tt * 3 + o.z) * .08, qp.z, dz, tt, o.z); } continue; }
       let v = views.get(o); if (!v) { v = build(o); views.set(o, v); }
       seen.add(o); v.visible = !o.hit || o.type !== 'pearl';
       const q = R.pathPos(gg, o.z, R.obsX(o)), oy = o.tier ? R.elevAt(o.z, 1, gg) : 0;
@@ -1414,8 +1431,9 @@ function frame(now) {
       if (o.type === 'ring' && v.visible) { v.userData.rf.inner.rotation.z = tt * 3.5; v.userData.rf.outer.rotation.z = -tt * .8; }
       if (o.type === 'chest' && v.visible) { v.userData.cf.top.rotation.x = -.62 + Math.sin(tt * 2.5) * .12; }
     }
+    pearlEnd();
     for (const [o, v] of views) if (!seen.has(o)) { v.removeFromParent(); views.delete(o); }
-  }
+  } else if (pn) { pn = 0; pearlEnd(); }
   // cá (theo độ cao Tầng 1 hoặc cầu Tầng 2 sau khi lên dốc riêng 1 làn; hết ván ẩn hẳn để không nháy)
   const air = g ? R.air(g) : 0, deep = g ? R.deep(g) : 0, x = g ? g.x : 0, baseY = g ? g.elev : 0, pitch = g ? g.pitch : 0;
   fish.position.set(x, baseY + .95 + air - deep * .68 + Math.sin(tt * 4) * .03, 0);
