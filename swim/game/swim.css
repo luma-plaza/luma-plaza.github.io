@@ -278,3 +278,12 @@ html body #overlay button,html body .pick button,html body .btnGold,html body .b
 .sumBest{text-align:center;color:#cfe3f5;font-size:13px;margin:0}
 .sumTip{text-align:center;color:#bfe9ff;font-size:12.5px;line-height:1.4;margin:6px 8px}
 .menuStat{text-align:center;color:#9fc3dc;font-size:11.5px;margin:2px 0 6px}
+
+/* hướng dẫn nhanh */
+.rnTut{position:absolute;left:0;right:0;top:27%;display:flex;flex-direction:column;align-items:center;gap:3px;z-index:9;text-align:center;pointer-events:none;color:#f2fbff;text-shadow:0 2px 6px #000,0 0 14px #000a}
+.rnTut[hidden]{display:none}
+.rnTut small{font:700 11px/1 var(--sans,system-ui);letter-spacing:.14em;color:#ffe9a8}
+.rnTut b{font:800 24px/1.1 var(--serif,serif);letter-spacing:.14em}
+.rnTut span{font:700 14px/1.35 var(--sans,system-ui);max-width:300px}
+.rnTut button{pointer-events:auto;margin-top:8px;min-height:44px;padding:0 18px;background:none;border:0;color:#cfe3f5;font:700 12.5px/1 var(--sans,system-ui);text-decoration:underline;text-shadow:0 1px 4px #000}
+html body #tutBar #tutSkip{min-height:44px!important;height:44px!important;padding:0 18px!important}

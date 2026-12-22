@@ -981,9 +981,10 @@ function showReady() {
     '<div class="tierSec">Mốc quãng đường</div><div class="tierGrid">' + distGrid + '</div>' +
     '<div class="tierSec">Thưởng Ngọc Trai</div><div class="tierGrid">' + pearlGrid + '</div>' +
     '<p class="menuMeta">Tối đa <b>' + R.DAILY_GOLD_CAP + ' Vàng/ngày</b> · Kỷ lục: <b>' + fmt(save.best) + ' m</b></p>' + statsHtml() +
-    '<button class="btnGold" id="goBtn">BẮT ĐẦU</button>' +
+    '<button class="btnGold" id="goBtn">BẮT ĐẦU</button>' + '<button class="btnGhost slim" id="tutBtn">' + (save.tutor === 1 ? 'Làm lại hướng dẫn nhanh' : 'Hướng dẫn nhanh (1 phút)') + '</button>' +
     '<p class="menuHint"><span class="onTouch">Vuốt trái/phải đổi làn · lên nhảy · xuống lặn</span><span class="onKeys">← → đổi làn · ↑ nhảy · ↓ lặn</span></p>');
-  $('goBtn').onclick = start;
+  $('goBtn').onclick = () => { if (!save.tutor && !save.games) tutStart(); else start(); };
+  $('tutBtn').onclick = tutStart;
   document.querySelectorAll('.pick:not(.tabs) button').forEach(b => b.onclick = () => { lsSet(K_PICK, b.dataset.f); paintFish(); showReady(); });
 }
 let shopCat = 'trail', confirmId = null, confirmT = 0;
@@ -1037,7 +1038,7 @@ function showOver() {
   $('goBtn').onclick = start;
 }
 function start() {
-  paintFish(); g = R.newGame(null, pickId(), powerOf(pickId())); R.rollDay(save, todayIso()); mode = 'play'; last = 0; shake = 0; blink = 0; overlay('');
+  stopTut(); paintFish(); g = R.newGame(null, pickId(), powerOf(pickId())); R.rollDay(save, todayIso()); mode = 'play'; last = 0; shake = 0; blink = 0; overlay('');
   for (const v of views.values()) v.removeFromParent(); views.clear();
   for (const pr of tProps.values()) pr.g.removeFromParent(); tProps.clear();
   for (const grp of deckProps.values()) grp.removeFromParent(); deckProps.clear();
@@ -1081,6 +1082,65 @@ function checkGoals() {
   for (const o of run.goals) { const p = o.d.p(); if (!o.done && p >= o.n) { o.done = true; ch = true; Snd('gold'); buzz([12, 30, 12]); toast('Mục tiêu: ' + o.d.t(o.n)); } }
   if (ch || (g && mode === 'play' && ((g.pearls + (g.near || 0) + run.combo + run.rings + run.turns) !== checkGoals.sig || (checkGoals.d | 0) !== (g.dist / 25 | 0)))) { if (g) { checkGoals.sig = g.pearls + (g.near || 0) + run.combo + run.rings + run.turns; checkGoals.d = g.dist / 25 | 0; } paintGoals(); }
 }
+/* Hướng dẫn nhanh: cảnh thật, chạy chậm, không mất tim; làm đúng mới qua bài */
+let tut = null;
+const TUT = [
+  {title: 'ĐỔI LÀN', text: 'Vuốt TRÁI hoặc PHẢI để tránh đá', need: 2, place: () => put('rock', g.lane), ok: (ev, st) => ev.e === 'passed'},
+  {title: 'NHẢY', text: 'San hô thấp: vuốt LÊN để nhảy qua', need: 2, place: () => put('coral', g.lane), ok: (ev, st) => ev.e === 'passed' && st.did.jump},
+  {title: 'LẶN', text: 'Lưới treo cao: vuốt XUỐNG để lặn qua', need: 2, place: () => put('net', g.lane), ok: (ev, st) => ev.e === 'passed' && st.did.dive},
+  {title: 'KHÚC CUA', text: 'Khi mũi tên hiện, vuốt đúng hướng cua', need: 1, turn: true, ok: ev => ev.e === 'turn'}
+];
+function put(type, lane) { const o = {z: g.dist + 34, lane, type, row: ++g.rowId, hit: false}; g.obs.push(o); tut.cur = o; tut.did = {}; }
+function tutPaint() {
+  const bar = $('tutBar'); bar.hidden = !tut; if (!tut) return;
+  const d = TUT[tut.i];
+  $('tutStep').textContent = 'HƯỚNG DẪN ' + (tut.i + 1) + '/' + TUT.length + (d.need > 1 ? ' · ' + tut.n + '/' + d.need : '');
+  $('tutTitle').textContent = d.title; $('tutText').textContent = tut.msg || d.text;
+}
+function tutSetup() {
+  const d = TUT[tut.i]; tut.n = tut.n || 0; tut.msg = '';
+  if (d.turn) { g.noTurns = false; g.nextTurnS = g.dist + 60; tut.cur = null; } else d.place();
+  tutPaint();
+}
+function tutStart() {
+  stopTut(); g = R.newGame(null, pickId(), powerOf(pickId())); g.tut = true; g.noTurns = true; g.noDecks = true; g.obs.length = 0; g.nextZ = 1e9; g.speedK = .55; g.hearts = 9;
+  tut = {i: 0, n: 0, did: {}, cur: null, msg: ''};
+  mode = 'play'; last = 0; shake = 0; blink = 0; overlay(''); $('goals').innerHTML = '';
+  for (const v of views.values()) v.removeFromParent(); views.clear();
+  for (const pr of tProps.values()) pr.g.removeFromParent(); tProps.clear();
+  for (const grp of deckProps.values()) grp.removeFromParent(); deckProps.clear();
+  lastZone = 'reef'; hs = 0; paintHearts(); updateHud(); musicSet(true); unlock(); $('hint').classList.add('off');
+  tutSetup();
+}
+function stopTut() { tut = null; const b = $('tutBar'); if (b) b.hidden = true; }
+function tutEvent(ev) {
+  if (!tut || !g) return;
+  if (ev.e === 'jump') tut.did.jump = true; else if (ev.e === 'dive') tut.did.dive = true;
+  const d = TUT[tut.i];
+  if (ev.e === 'hit' && d.turn) return;                      // đâm tường do lỡ cua: đã xử lý ở sự kiện turnfail
+  if (ev.e === 'hit' || ev.e === 'turnfail') {
+    tut.msg = ev.e === 'turnfail' ? 'Chưa kịp cua — thử lại nhé' : 'Chưa được — thử lại nhé'; g.hearts = 9; paintHearts(); tutPaint();
+    if (ev.e === 'turnfail') { g.noTurns = false; g.nextTurnS = g.dist + 60; } else { g.obs = g.obs.filter(o => o !== tut.cur); d.place(); }
+    return;
+  }
+  if (d.ok(ev, tut)) {
+    tut.n++; Snd('gold'); buzz([10, 24, 10]);
+    if (tut.n >= d.need) { tut.i++; tut.n = 0; if (tut.i >= TUT.length) { tutDone(); return; } toast('Bài ' + tut.i + ' xong!'); }
+    else toast('Tốt lắm!');
+    g.noTurns = true; tut.msg = ''; tutSetup();
+  } else if (ev.e === 'passed') { tut.msg = 'Chưa đúng cách — làm theo hướng dẫn nhé'; d.place(); tutPaint(); }
+}
+function tutTick() {
+  if (!tut || !g) return;
+  const d = TUT[tut.i];
+  if (tut.cur && !tut.cur.hit && tut.cur.z < g.dist - .5) { const o = tut.cur; tut.cur = null; tutEvent({e: 'passed'}); }
+  if (g && g.hearts < 9) { g.hearts = 9; paintHearts(); }
+}
+function tutDone() {
+  save.tutor = 1; persist(); stopTut(); g = null; mode = 'ready'; Snd('level'); buzz([20, 40, 20]);
+  toast('Hoàn thành hướng dẫn! Giỏi lắm'); showReady();
+}
+$('tutSkip').onclick = () => { if (save.tutor !== 1) { save.tutor = 2; persist(); } stopTut(); g = null; mode = 'ready'; showReady(); };
 let heartT = 0;                                              // còn 1 tim: tiếng tim đập nhắc nguy hiểm
 function nearPop() {
   if (calm()) return;
@@ -1089,6 +1149,7 @@ function nearPop() {
 }
 function handleEvents() {
   for (const ev of R.drain(g)) {
+    if (tut) { tutEvent(ev); if (!g) break; }
     if (ev.e === 'pearl') { const nw = performance.now(); combo = nw - lastPearl < 1500 ? combo + 1 : 1; lastPearl = nw; run.combo = Math.max(run.combo, combo); Snd('pearl', {combo}); buzz(combo >= 3 ? [10, 20, 14] : 8); spawnSpark(g ? g.x : 0, fish.position.y); pearlFx(combo, Math.round(R.PEARL_BONUS * ((g && g.perk && g.perk.pearl) || 1))); }
     else if (ev.e === 'ring') { run.rings++; Snd('ring'); buzz(18); fovKick = 6; spawnSpark(g ? g.x : 0, fish.position.y + .4); showZoneBanner('TĂNG TỐC HOÀNG KIM', '+25 m · Bất tử 2 giây'); }
     else if (ev.e === 'chest') { run.chests++; Snd('chest'); buzz([14, 24, 18]); spawnSpark(g ? g.x : 0, fish.position.y + .3); pearlFx(combo + 2, Math.round(R.PEARL_BONUS * 5 * ((g && g.perk && g.perk.pearl) || 1))); showZoneBanner('KHO BÁU ĐẠI DƯƠNG', '+5 Ngọc Trai'); }
@@ -1210,9 +1271,9 @@ function frame(now) {
     const effDt = hitSlow > 0 ? dt * .35 : dt;
     hitSlow = Math.max(0, hitSlow - dt);
     let left = effDt; while (left > 0) { const s = Math.min(left, 1 / 60); R.step(g, s); left -= s; }
-    const c = R.claim(save, g, todayIso());
+    const c = g.tut ? {granted: 0} : R.claim(save, g, todayIso());
     if (c.granted > 0) { addGold(c.granted); if (window.LumaGold) LumaGold.gain(c.granted, { from: { x: innerWidth / 2, y: innerHeight * .4 } }); persist(); toast(c.fromPearl > 0 ? 'Thưởng ngọc trai +' + c.granted + ' Vàng!' : '+' + c.granted + ' Vàng'); beep(1040, .1, 'sine', .08); beep(1560, .16, 'sine', .07, .08); }
-    handleEvents(); updateHud();
+    handleEvents(); tutTick(); if (g) updateHud();
   }
   // thế giới trôi về phía cá
   floor.material.map.offset.y = (dist / 6) % 1;

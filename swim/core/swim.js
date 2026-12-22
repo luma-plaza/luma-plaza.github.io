@@ -231,7 +231,7 @@
     g.t += dt; g.invul = Math.max(0, g.invul - dt);
     if (g.boostT > 0) g.boostT = Math.max(0, g.boostT - dt);
     const boostMult = g.boostT > 0 ? 1.28 : 1;
-    g.dist += speedAt(g.dist) * speedMult(g.dist, g) * boostMult * dt;
+    g.dist += speedAt(g.dist) * speedMult(g.dist, g) * boostMult * (g.speedK || 1) * dt;
     if (g.moveT < 1) { g.moveT = Math.min(1, g.moveT + dt / ((g.perk && g.perk.lane) || LANE_TIME)); const k = g.moveT * g.moveT * (3 - 2 * g.moveT); g.x = g.fromX + (laneX(g.lane) - g.fromX) * k; }
     else g.x = laneX(g.lane);
     if (g.jumpT > 0) g.jumpT = Math.max(0, g.jumpT - dt);
