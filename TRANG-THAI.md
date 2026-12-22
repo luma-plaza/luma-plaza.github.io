@@ -2,7 +2,7 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 22/12/2026 — `lpz-v245`)
+## Hiện tại (cập nhật 22/12/2026 — `lpz-v247`)
 
 - **Git & deploy**: `master` đã push đến `lpz-v210`; commit `lpz-v211` (nhạc thích ứng + tài liệu) push cùng bản bàn giao này. Web live https://luma-plaza.github.io. Server deploy lại 22/12 (Worker version `a85ef12e-2e02-4a91-847e-8c550befdc9d`, chỉ thêm khóa thống kê `bs bu bd by`). Cache: `sw.js` `BAN='lpz-v211'`, `poker/sw.js` `lp-v70`; Blocks: `blocks.js?v=114`, `tetris.js?v=7`, `bot.js?v=1`, `blocks.css?v=108`.
 - **Vừa xong** (`npm test` ĐẠT hết: Plaza 10, Reef 15, Blocks 38, Swim 28, Poker 151, Server 61 + 35; kế hoạch ở `docs/KE-HOACH-BLOCKS.md` §11):
@@ -13,6 +13,7 @@
   - v210: **bảng điểm bạn bè** trong tab Bạn bè của Plaza (Marathon / Hôm nay / Sprint / Ultra, có cả mình), dữ liệu qua thống kê công khai `bs bu bd by`.
   - v211: nhạc thích ứng (bàn sắp đầy: nhạc nhỏ 40%, nhanh +5%).
   - v212: nút Back của điện thoại trong Reef/Blocks/Swim/Poker hỏi "Về sảnh Plaza?" (`kit/confirm.js`, mục lịch sử đệm `lpGuard`); đã bỏ `bake_*.png`, `room.blend` khỏi Git (còn trên máy, vào `.gitignore`); commit lớp `aaa.css` "ĐỘ ĐỌC" (`?v=159`).
+  - v247: **Thiết kế lại phân cấp thị giác — thử ở màn chờ Swim** (`docs/THIET-KE-UI.md`: 6 luật + kiểm kê các màn + thứ tự làm). Màn chờ Swim còn 6 bậc: tiêu đề, chọn cá, Vàng hôm nay (số vàng to + thanh), BẮT ĐẦU, 3 lối phụ chữ nhạt, 1 dòng thống kê; mốc thưởng giấu sau "Xem mốc thưởng"; ẩn HUD phía sau menu. Chờ Sếp duyệt hướng này rồi áp cho sảnh Plaza 2D → Blocks/Reef → màn kết thúc → các bảng nổi.
   - v245: Swim: **normal map giả** cho mặt đường (`road_normal.webp` 33 KB, sinh từ lớp hạt cát; shader tính ánh sáng từ hướng nắng cố định, chỉ mức hd, 1 lần lấy mẫu thêm, không thêm lệnh vẽ) và **bóng mềm** dưới san hô/đá/cọc lưới/sứa/cá mập bằng một InstancedMesh (+1 lệnh vẽ, tối đa 40 bóng, mờ dần ở xa). Máy dev hd: 60 FPS, ~77 lệnh vẽ.
   - v244: **Swim đồ họa đẹp hơn không tăng lệnh vẽ**: nướng lại ảnh đường bằng Blender 5.3 ở 2048×1536 (`build_road.py`, thêm `-- sd` để nướng 1024), 34 KB; ảnh cũ giữ làm `road_bake_sd.webp`; lớp hạt cát lặp `road_detail.webp` nhân lên mặt đường (shader `onBeforeCompile`), lọc dị hướng 8. Hai mức `hd`/`sd`: tự chọn theo máy (RAM ≥4 GB và ≥6 nhân → hd), tự hạ xuống sd và nhớ (`lpSwimGfxAuto`) khi độ nét tụt ≤0,72; thanh "Đồ họa" Tự động/Nhẹ/Đẹp trong Cài đặt Swim (`lpPrefs.gfx`). Máy dev: hd 60 FPS, 70 lệnh vẽ. Chưa làm normal map, bóng mềm. Chưa thử Android yếu — cần Sếp gõ `?fps` đọc FPS.
   - v243: Swim: 8 đoạn lát đường (mặt đường, sỏi, dải lụa, dải trang trí hai bên) gộp InstancedMesh, 32→5 lệnh vẽ; dải trang trí còn 2 kiểu xen kẽ (trước 8). Lệnh vẽ máy dev 54–92 (trước 70–115), 60 FPS; qua khúc cua đường vẫn liền.

@@ -1022,6 +1022,7 @@ function updateHud() {
 function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 1700); }
 function overlay(html) {
   const gl = $('goals'); if (gl) gl.style.visibility = html ? 'hidden' : 'visible';
+  stage.classList.toggle('menuOn', !!html && (mode === 'ready' || mode === 'over'));       // đang ở menu: ẩn thanh tim/mét/mốc phía sau cho đỡ rối
   const o = $('overlay'); o.hidden = !html; o.innerHTML = html ? '<div>' + html + '</div>' : '';
   o.querySelectorAll('.sets input[type=range]').forEach(i => { i.oninput = () => { setPref(i.dataset.k, +i.value); if (i.dataset.k === 'gfx') { if (!+i.value) lsSet('lpSwimGfxAuto', null); applyGfx(); } const em = o.querySelector('em[data-v="' + i.dataset.k + '"]'); if (em) { const v = +i.value; em.textContent = i.dataset.k === 'gfx' ? ['Tự động', 'Nhẹ', 'Đẹp'][v | 0] : i.dataset.k === 'svol' ? Math.round(v * 100) + '%' : v < .95 ? 'Chậm' : v > 1.05 ? 'Nhạy ×' + String(v).replace('.', ',') : 'Vừa'; } }; });
   o.querySelectorAll('.sets input[type=checkbox]').forEach(i => { i.onchange = () => { setPref(i.dataset.k, i.checked); unlock(); if (i.dataset.k === 'music') musicSet(mode === 'play' || mode === 'paused', mode !== 'play'); }; });
@@ -1042,7 +1043,7 @@ function paintFish() { applySprite(); if (typeof MV === 'undefined' || !MV.body)
 function pickerHtml() {
   const ids = ['none'].concat(owned()), cur = pickId(), p = R.PERKS[cur], pw = powerOf(cur), ln = cur === 'none' ? [] : R.perkLines(cur, pw);
   return '<div class="pick">' + ids.map(id => '<button data-f="' + id + '" class="' + (id === cur ? 'on' : '') + '" style="--c:' + (FISH_COL[id] || '#fff') + '">' + (id === 'none' ? 'Mặc định' : R.PERKS[id].name.replace('Cá ', '')) + '</button>').join('') + '</div>' +
-    '<p class="perk"><b>' + p.name + '</b> · ' + p.text + (pw > 1 ? ' <em>(cá hiếm)</em>' : '') + '</p>' + (ln.length ? '<p class="perk">' + ln.join(' · ') + '</p>' : '') + (ids.length === 1 ? '<p class="perk">Nuôi cá trong LUMA Hồ Cá để mở kỹ năng.</p>' : '');
+    '<p class="perk">' + (cur === 'none' ? (ids.length === 1 ? 'Nuôi cá trong LUMA Hồ Cá để mở kỹ năng' : 'Chọn cá để dùng kỹ năng riêng') : '<b>' + p.text + '</b>' + (pw > 1 ? ' · cá hiếm' : '') + (ln.length ? ' · ' + ln.join(' · ') : '')) + '</p>';
 }
 function statsHtml() {
   if (!save.games) return '';
@@ -1051,19 +1052,22 @@ function statsHtml() {
 }
 function showReady() {
   mode = 'ready'; musicSet(false);
-  const distGrid = R.REWARD_TIERS.map(t => '<div class="tierPill"><span>' + fmt(t.score) + ' m</span><b><i class="gCoin"></i>+' + t.gold + '</b></div>').join('');
-  const pearlGrid = R.PEARL_TIERS.map(t => '<div class="tierPill"><span><svg class="pCoin" aria-hidden="true"><use href="#i-pearl"/></svg>' + t.pearls + '</span><b><i class="gCoin"></i>+' + t.gold + '</b></div>').join('');
+  const row = (arr, f) => arr.map(f).join('<i>·</i>');
+  const dist = row(R.REWARD_TIERS, t => '<span>' + fmt(t.score) + ' m <b>+' + t.gold + '</b></span>'), pearl = row(R.PEARL_TIERS, t => '<span>' + t.pearls + ' ngọc <b>+' + t.gold + '</b></span>');
+  const cap = R.DAILY_GOLD_CAP, got = Math.min(cap, save.goldToday), pct = Math.round(got / cap * 100);
   overlay('<div class="menuHero"><h2>LUMA SWIM</h2></div>' +
-    '<p class="menuSub">Bơi dưới nước, né chướng ngại, ăn ngọc trai.</p>' + pickerHtml() +
-    '<div class="tierSec">Mốc quãng đường</div><div class="tierGrid">' + distGrid + '</div>' +
-    '<div class="tierSec">Thưởng Ngọc Trai</div><div class="tierGrid">' + pearlGrid + '</div>' +
-    '<p class="menuMeta">Tối đa <b>' + R.DAILY_GOLD_CAP + ' Vàng/ngày</b> · Kỷ lục: <b>' + fmt(save.best) + ' m</b></p>' + statsHtml() +
-    '<button class="btnGold" id="goBtn">BẮT ĐẦU</button>' + '<div class="modeRow"><button class="btnGhost slim" id="dayBtn">' + (R.dailyAvailable(save, todayIso()) ? 'Thử thách ngày' : 'Hôm nay: ' + fmt(save.daily.score) + ' m') + '</button><button class="btnGhost slim" id="prBtn">Tập luyện</button><button class="btnGhost slim" id="tutBtn">Hướng dẫn</button></div>' +
-    '<p class="menuHint"><span class="onTouch">Vuốt trái/phải đổi làn · lên nhảy · xuống lặn</span><span class="onKeys">← → đổi làn · ↑ nhảy · ↓ lặn</span></p>');
+    '<p class="rdyTag">Bơi dưới nước, né chướng ngại, ăn ngọc trai</p>' + pickerHtml() +
+    '<div class="rdyDay"><div class="rdyDayRow"><span>Vàng hôm nay</span><b>' + got + '<small> / ' + cap + '</small></b></div><div class="rdyBar"><i style="width:' + pct + '%"></i></div>' +
+    '<button type="button" class="rdyLink" id="tierTog" aria-expanded="false">Xem mốc thưởng</button>' +
+    '<div class="rdyTiers" id="rdyTiers" hidden><div class="rdyTl"><em>Quãng đường</em>' + dist + '</div><div class="rdyTl"><em>Ngọc trai</em>' + pearl + '</div></div></div>' +
+    '<button class="btnGold" id="goBtn">BẮT ĐẦU</button>' +
+    '<div class="rdyMore"><button type="button" id="dayBtn">' + (R.dailyAvailable(save, todayIso()) ? 'Thử thách ngày' : 'Hôm nay ' + fmt(save.daily.score) + ' m') + '</button><button type="button" id="prBtn">Tập luyện</button><button type="button" id="tutBtn">Hướng dẫn</button></div>' +
+    '<p class="rdyStat">' + (save.games ? 'Kỷ lục ' + fmt(save.best) + ' m · ' + fmt(save.games) + ' ván · ' + fmt(save.pearls) + ' ngọc' : 'Kỷ lục ' + fmt(save.best) + ' m') + '</p>');
   $('goBtn').onclick = () => { if (!save.tutor && !save.games) tutStart(); else start(); };
   $('tutBtn').onclick = tutStart;
   $('prBtn').onclick = showPractice;
   $('dayBtn').onclick = () => { if (R.dailyAvailable(save, todayIso())) showDailyIntro(); else toast('Hôm nay bạn đã bơi thử thách rồi: ' + fmt(save.daily.score) + ' m. Mai có đường mới!'); };
+  $('tierTog').onclick = () => { const t = $('rdyTiers'), open = t.hidden; t.hidden = !open; $('tierTog').setAttribute('aria-expanded', open); $('tierTog').textContent = open ? 'Ẩn mốc thưởng' : 'Xem mốc thưởng'; };
   document.querySelectorAll('.pick:not(.tabs) button').forEach(b => b.onclick = () => { lsSet(K_PICK, b.dataset.f); paintFish(); showReady(); });
 }
 let shopCat = 'trail', confirmId = null, confirmT = 0;

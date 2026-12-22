@@ -293,3 +293,31 @@ html body #tutBar #tutSkip{min-height:44px!important;height:44px!important;paddi
 .modeRow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:2px 0}
 .modeRow .btnGhost{flex:1 1 0;min-width:0;padding:0 6px!important;font-size:12.5px!important}
 html body #overlay .modeRow button{min-height:44px!important}
+
+/* ===== Màn chờ: phân cấp thị giác ===== 1 tiêu đề · 2 chọn cá · 3 Vàng hôm nay · 4 nút BẮT ĐẦU (duy nhất nổi) · 5 lối phụ (chữ nhạt) · 6 thống kê (mờ nhất) */
+#stage.menuOn .rnHud,#stage.menuOn .rnTier,#stage.menuOn .rnHint{opacity:0!important;visibility:hidden}
+html body #overlay .rdyTag{margin:0 0 6px;font:500 12px/1.3 var(--font);color:#8fb4cc;letter-spacing:.04em}
+html body #overlay .pick{gap:2px;margin:4px 0 2px}
+html body #overlay .pick button{min-width:0;padding:0 14px;color:#8fb4cc!important;font:600 14px/1 var(--font);background:none!important;position:relative}
+html body #overlay .pick button.on{color:var(--gold-0)!important;font-weight:800}
+html body #overlay .pick button.on::after{content:'';position:absolute;left:14px;right:14px;bottom:5px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--c,#ffd36a),transparent)}
+html body #overlay .perk{margin:0 0 4px;font:500 12px/1.35 var(--font);color:#9dc3dc}
+html body #overlay .perk b{color:#cfe8f8;font-weight:600}
+html body #overlay .rdyDay{margin:14px 0 14px}
+html body #overlay .rdyDayRow{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+html body #overlay .rdyDayRow span{font:600 12.5px/1 var(--font);color:#9dc3dc;letter-spacing:.06em}
+html body #overlay .rdyDayRow b{font:800 24px/1 var(--display);color:var(--gold-0);font-variant-numeric:tabular-nums}
+html body #overlay .rdyDayRow small{font:600 13px/1 var(--font);color:#7ea3bc}
+.rdyBar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+.rdyBar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--gold-2),var(--gold-0));box-shadow:0 0 10px rgba(255,214,120,.5)}
+html body #overlay .rdyLink{display:block;margin:2px auto 0;min-height:44px;padding:0 16px;font:500 12px/1 var(--font);color:#7ea3bc!important;text-decoration:underline;text-underline-offset:3px;background:none!important}
+.rdyTiers{display:grid;gap:8px;margin:0 0 4px;font:500 12px/1.5 var(--font);color:#b7d3e6;text-align:center}
+.rdyTiers[hidden]{display:none}
+.rdyTl em{display:block;font:700 10.5px/1.6 var(--font);font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:#7ea3bc}
+.rdyTl span{white-space:nowrap}.rdyTl b{color:var(--gold-1);font-weight:800}.rdyTl i{font-style:normal;color:#51748c;margin:0 6px}
+html body #overlay #goBtn{min-height:60px;font-size:19px;letter-spacing:.24em}
+html body #overlay .rdyMore{display:flex;justify-content:center;margin-top:6px}
+html body #overlay .rdyMore button{flex:1 1 0;min-height:48px;font:600 13px/1 var(--font);color:#b7d3e6!important;background:none!important;letter-spacing:.02em}
+html body #overlay .rdyMore button+button{border-left:1px solid rgba(255,255,255,.14)!important}
+html body #overlay .rdyStat{margin:2px 0 0;font:500 11px/1.3 var(--font);color:#6a8ea6;text-align:center}
+html body #overlay .rdyMore button{white-space:nowrap;font-size:12.5px;padding:0 4px}
