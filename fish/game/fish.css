@@ -463,7 +463,7 @@ body.calm .rvl .rvRays,body.calm .rvl.shaking .rvEgg{animation:none}
 .reef[data-view=tank]:not(.editing) .fdChip{padding:3px 4px;display:flex;flex-direction:column;align-items:stretch;gap:2px;text-align:center;min-width:0}
 .reef[data-view=tank]:not(.editing) .portion{min-height:40px;font-size:11.5px;padding:0;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
 .reef[data-view=tank]:not(.editing) .portion i{flex:none;transform:scale(.75)}
-.reef[data-view=tank]:not(.editing) .fdBuy{width:100%;margin:0;min-height:36px;padding:0 4px;font-size:11px}
+.reef[data-view=tank]:not(.editing) .fdBuy{width:100%;margin:0;min-height:44px;padding:0 4px;font-size:11px}
 .reef[data-view=tank]:not(.editing) .rActions{gap:8px}
 .reef[data-view=tank]:not(.editing) .rActions button{min-height:42px;font-size:13px}
 .reef[data-view=tank]:not(.editing) .desk{max-height:118px}
@@ -564,7 +564,7 @@ body.calm .rvl .rvRays,body.calm .rvl.shaking .rvEgg{animation:none}
 #fishDetail .fdHero.v-crystal img{filter:hue-rotate(150deg) saturate(1.5) brightness(1.2) drop-shadow(0 0 7px #7fe9ff)}
 /* Danh sách cá trong bể (màn Bể cá) cuộn ngang: .rPanel chỉ cho vuốt dọc nên cá thứ 3, 4 không với tới được */
 .reef[data-view=tank]:not(.editing) #panelBody{touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
-.sectionTitle small .miniBtn{min-height:34px;padding:0 12px;font:800 12px/1 var(--font,system-ui,sans-serif);white-space:nowrap}
+.sectionTitle small .miniBtn{min-height:44px;padding:0 12px;font:800 12px/1 var(--font,system-ui,sans-serif);white-space:nowrap}
 /* Bảng liệt kê cá trong bể */
 #fishDetail .fdList{display:grid;gap:6px;margin:6px 0 14px;max-height:46vh;overflow-y:auto;text-align:left;touch-action:pan-y}
 #fishDetail .fdRow{display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 6px;text-align:left}
