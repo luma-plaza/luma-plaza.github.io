@@ -36,5 +36,11 @@
   }
   // rank đang có trên máy này (Card ghi vào lpRank); chưa chơi Card thì 20
   function cua() { try { const o = JSON.parse(localStorage.getItem('lpRank') || 'null'), r = o && o.st && o.st.r; return r >= 1 && r <= 20 ? r : 20; } catch (e) { return 20; } }
-  window.LumaHuy = { html, cua };
+  // số liệu rank trên máy này cho bảng hồ sơ: {r, bac 0–4, p điểm tuần, n số ván tuần, pos, N, best}. Tuần đã qua thì điểm và ván về đầu tuần (luật: poker/core/rank.js)
+  function tin() {
+    let o; try { o = JSON.parse(localStorage.getItem('lpRank') || 'null'); } catch (e) {}
+    const s = o && o.st || {}, r = cua(), d = Math.floor((Date.now() + (o && o.skew || 0) + 7 * 36e5) / 864e5), nay = s.wk === new Date((d - (d + 3) % 7) * 864e5).toISOString().slice(0, 10), n = nay ? s.n | 0 : 0;
+    return { r, bac: bac(r), p: nay ? Math.round(s.p) || 0 : 1000, n, pos: n >= 30 ? o.pos | 0 : 0, N: o && o.N | 0, best: s.best >= 1 && s.best < r ? s.best : r };
+  }
+  window.LumaHuy = { html, cua, tin };
 })();

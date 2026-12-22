@@ -8,7 +8,8 @@ const L = 'index.html?lobby=2d', P = 'poker/index.html';
 // [tên, trang, [việc làm lần lượt], chờ tải]
 const MAN = [
   ['sanh2d', L], ['sanh2d-cuoi', L, [`document.querySelectorAll('.zCard').forEach(e=>e.scrollIntoView({block:'center'}))`]], ['diemdanh', L, [c('#evBan')]], ['vongquay', L, [c('#lkBan')]], ['nhiemvu', L + '&open=quests'], ['thanhtuu', L + '&open=quests', [c('[data-qt=ach]')]],
-  ['caidat', L + '&open=settings'], ['ghicong', L + '&open=settings', [c('#btnOpenCred')]], ['banbe', L, [c('[data-tab=friends]')]], ['khovang', L, [`(document.querySelector('[data-tab=vault]')||document.getElementById('btnGold')).click()`]],
+  ['caidat', L + '&open=settings'], ['hoso', L, [c('#lMe')]], ['hoso-hang', L, [`(()=>{const d=Math.floor((Date.now()+252e5)/864e5),wk=new Date((d-(d+3)%7)*864e5).toISOString().slice(0,10);localStorage.setItem('lpRank',JSON.stringify({st:{r:7,wk,p:1284.5,n:46,best:5},pos:12,N:50,q:[],due:[]}))})()`, c('#lMe')]],
+  ['ghicong', L + '&open=settings', [c('#btnOpenCred')]], ['banbe', L, [c('[data-tab=friends]')]], ['khovang', L, [`(document.querySelector('[data-tab=vault]')||document.getElementById('btnGold')).click()`]],
   ['hoi-doivang', L, [`void LumaConfirm.ask({kicker:'ĐỔI VÀNG',title:'+3.000 Chip',lines:['Đổi một chiều.'],cost:1,gold:9,okText:'ĐỔI NGAY'})`]], ['hoi-huyban', L, [`void LumaConfirm.ask({kicker:'BẠN BÈ',title:'Hủy kết bạn với An?',lines:['Hai bên sẽ không còn thấy nhau.'],okText:'HỦY KẾT BẠN',cancelText:'Thôi',giu:true})`]],
   ['sanh3d', 'sanh3d/index.html', [], 9000],
   ['blocks', 'blocks/index.html'], ['blocks-trangtri', 'blocks/index.html', [c('#decoBtn')]], ['blocks-dung', 'blocks/index.html', [c('#goBtn'), `document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',code:'Escape',bubbles:true}))`]], ['blocks-dung-hoi', 'blocks/index.html', [c('#goBtn'), 'history.back()', c('#chModeBtn')]],

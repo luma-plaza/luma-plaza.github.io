@@ -842,6 +842,9 @@
     $('pfSub').textContent = `Cấp ${prog.lv} · còn ${prog.left} điểm`;
     paintAvGrid(); $('avPop').hidden = true;
     $('pfXp').style.width = prog.pct + '%';
+    { const k = LumaHuy.tin(), bac = ['Đồng', 'Bạc', 'Vàng', 'Bạch kim', 'Kim cương'][k.bac];   // rank LUMA CARD
+      $('pfRank').innerHTML = `${LumaHuy.html(k.r)}<div><small>LUMA CARD</small><b><span>Rank ${k.r}</span><i>${bac}</i></b>${k.best < k.r ? `<small>Cao nhất: rank ${k.best}</small>` : ''}</div>
+        <div class="pfRs"><b data-noi18n>${k.pos ? `#${k.pos}<i>/${k.N}</i>` : k.p.toLocaleString()}</b><small>${k.pos ? `${k.p.toLocaleString()} điểm tuần này` : 'điểm tuần này'}</small>${k.n < 30 ? `<small>Còn ${30 - k.n} ván để vào bảng</small>` : ''}</div>`; }
     if (LQ) {
       const P = LQ.profile(localStorage, today()), c = P.cur, g = k => P.per[k] || { done: 0, all: 0 }, f = C.fmt;
       $('pfPct').textContent = P.pct + '%'; $('pfPctBar').style.width = P.pct + '%';

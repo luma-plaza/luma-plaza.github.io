@@ -271,6 +271,13 @@ body.calm .pHero::after,body.calm .zCard::after{animation:none;display:none}
 #stage .avPick{position:relative;aspect-ratio:1;min-height:0;padding:0;border-radius:50%!important;background:var(--av) center/cover no-repeat!important;
   box-shadow:inset 0 0 0 1.5px rgba(var(--gold-3-rgb),.38)!important}
 #stage .avPick.on{box-shadow:0 0 0 2px var(--gold-1),0 0 12px rgba(var(--gold-2-rgb),.6)!important}
+.pfRank{display:flex;align-items:center;gap:12px;margin:2px 0 12px}
+.pfRank .huy{width:64px;height:64px}
+.pfRank>div{min-width:0;display:grid;gap:4px}.pfRank .pfRs{margin-left:auto;text-align:right}
+.pfRank :is(b,small){white-space:nowrap}
+.pfRank b{font:800 20px/1.1 var(--display,var(--font));color:#ffe9a3;text-shadow:var(--aaa-sh,0 1px 3px #000)}
+.pfRank b i{font:700 14px/1 var(--font);color:#d9cba6}.pfRank b span+i{margin-left:7px}
+.pfRank small{font:600 12px/1.25 var(--font);color:#d9cba6;text-shadow:var(--aaa-sh,0 1px 3px #000)}
 .pfGames{display:grid;gap:6px}
 .pfG{display:flex;align-items:center;justify-content:space-between;padding:8px 11px;border-radius:12px;background:rgba(var(--blue-10-rgb),.65);
   box-shadow:inset 0 0 0 1px rgba(var(--gold-3-rgb),.3)}
