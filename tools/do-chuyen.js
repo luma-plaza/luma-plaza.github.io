@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* Đo độ mượt lúc ra vào sảnh và game: đếm khung THẬT SỰ ra màn hình (vết của bộ ghép hình Chrome), có hãm CPU.
    Chạy: node tools/do-chuyen.js [đường,đường…] [hãm CPU, mặc định 4] [thư-mục-ảnh: chụp dải khung thay vì chỉ đo]
+   Biến O=10000: ở lại game 10 giây rồi mới về (giống người chơi thật, trang sảnh nằm trong bộ nhớ lùi của trình duyệt).
    Đường: 3d-poker, 3d-fish, 3d-swim, 3d-blocks, 3d-bonbon (vào rồi về Sảnh 3D), 2d-poker… (vào rồi về Sảnh 2D). Bỏ trống = tất cả.
    In mỗi chặng theo ba pha: PHỦ vào, giữ kín, MỞ ra; "trễ đầu" là từ lúc bấm tới khung đầu tiên (hình chưa chuyển động).
    Lần đầu vào một game GPU phải biên dịch shader nên lặp một đường hai lần (2d-fish,2d-fish) để xem lần sau. "khựng" là khe dài nhất giữa hai khung (ms); PHỦ/MỞ trên 70 ms thì báo GIẬT.
@@ -42,7 +43,7 @@ if(window.top===window){let on=0;const m=()=>{const c=!!document.getElementById(
       if (ANH) { await cmd('Page.stopScreencast'); const n = Math.min(40, phim.length), t0 = phim[0][0]; for (let i = 0; i < n; i++) { const f = phim[Math.floor(i * (phim.length - 1) / Math.max(1, n - 1))]; fs.writeFileSync(path.join(ANH, ten.replace(/\W+/g, '-') + '-' + String(Math.round((f[0] - t0) * 1000)).padStart(5, '0') + '.jpg'), Buffer.from(f[1], 'base64')); } console.log(ten, phim.length, 'khung'); return; }
       const p = new Promise(r => xong = r); await cmd('Tracing.end'); await p;
       const dau = vet.filter(e => /^lp(On|Off|Trang|Kin|Mo)$/.test(e.name)).map(e => [e.name, e.ts / 1000]).sort((a, b) => a[1] - b[1]), on = dau.find(x => x[0] === 'lpOn'), off = [...dau].reverse().find(x => x[0] === 'lpOff');
-      if (!on || !off) { console.log(ten, 'thiếu mốc', JSON.stringify(dau)); return; }
+      if (!on || !off || dau.filter(x => x[0] === 'lpOn').length < 2) { loi++; console.log('HỎNG', ten, 'trang mới không có lớp phủ', dau.map(x => x[0]).join(' ')); return; }
       const ve = vet.filter(e => e.name === 'Display::DrawAndSwap' && (e.ph === 'X' || e.ph === 'B')).map(e => e.ts / 1000).sort((a, b) => a - b);
       const luong = new Set(vet.filter(e => e.name === 'FireAnimationFrame').map(e => e.pid + '/' + e.tid)), chinh = e => luong.has(e.pid + '/' + e.tid) ? e.pid : -1;
       const doan = (a, b) => { const v = [a, ...ve.filter(t => t > a && t < b), b]; let mx = 0, at = 0, dung = 0; for (let i = 1; i < v.length; i++) { const k = v[i] - v[i - 1]; if (k > mx) { mx = k; at = v[i - 1]; } if (k > 50) dung += k - 50; } return { tb: Math.round((v.length - 2) * 1000 / (b - a)), mx: Math.round(mx), at: Math.round(at - on[1]), dung: Math.round(dung) }; };
@@ -57,7 +58,7 @@ if(window.top===window){let on=0;const m=()=>{const c=!!document.getElementById(
       await cmd('Page.navigate', { url: B + (ba ? 'sanh3d/index.html' : 'index.html?lobby=2d') }); await nghi(700); await doi(ba ? TOI + `&&document.getElementById('loader').style.display==='none'` : TOI, 15000); await nghi(1500);
       await cmd('Emulation.setCPUThrottlingRate', { rate: HAM });
       await chang(sanh + '→' + g, ba ? `SANH3D.enter('${KHU[g]}')&&0` : `LumaScene.go('${g}/index.html')`, `/\\/${g}\\//.test(location.pathname)`);
-      await nghi(800); await chang(g + '→' + sanh, `LumaScene.go('../index.html')`, TOI);
+      await nghi(+process.env.O || 800); await chang(g + '→' + sanh, `LumaScene.go('../index.html')`, TOI);
     }
     ws.close();
   } catch (e) { console.log('LỖI', e.message); loi++; } finally { sv.close(); ch.kill(); await nghi(500); try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); } catch (e) {} }

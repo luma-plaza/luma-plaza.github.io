@@ -12,7 +12,7 @@
 (function () {
   'use strict';
   if (window.top !== window) { window.LumaScene = { go: function (u) { location.href = u; }, prep: function () {}, wait: function () {}, opened: function (f) { f(); } }; return; }   // bảng Plaza nhúng trong Sảnh 3D
-  var KEY = 'lpScene', COVER = 520, OPEN = 720, root = document.documentElement, W = 0, H = 0, D = 1, cur = null, ready = null, busy = false, seq = 0;
+  var KEY = 'lpScene', COVER = 520, OPEN = 720, root = document.documentElement, W = 0, H = 0, D = 1, cur = null, ready = null, busy = false, seq = 0, phong = 0;
   var BASE = (function () { try { return new URL('../', document.currentScript.src).href; } catch (e) { return '../'; } })();
   var LOGO = { swim: 'swim/img/logo.webp', fish: 'fish/img/logo.webp', poker: 'poker/img/logo.webp', blocks: 'blocks/img/logo.webp', bonbon: 'bonbon/img/logo.webp', plaza: 'img/logo-plaza.webp' };
   var MAT = { swim: 'water', fish: 'water', poker: 'cards', blocks: 'blocks', bonbon: 'candy', plaza: 'doors' };
@@ -168,7 +168,7 @@
       dispatchEvent(new CustomEvent('lumakin'));                                     // đã kín màn: trang cũ có thể ngừng vẽ
       Promise.resolve(o.wait).catch(function () {}).then(function () {
         setTimeout(function () { if (window.LumaBack) LumaBack.go(p.href); else location.href = p.href; }, Math.max(0, (o.min || 0) - (Date.now() - t0)));
-        setTimeout(function () { if (!busy) return; try { sessionStorage.removeItem(KEY); } catch (e) {} reveal(); }, 9000);    // không chuyển được trang (mất mạng…): mở lại màn
+        phong = setTimeout(function () { if (!busy) return; try { sessionStorage.removeItem(KEY); } catch (e) {} reveal(); }, 9000);    // không chuyển được trang (mất mạng…): mở lại màn
       });
     });
   }
@@ -193,6 +193,7 @@
     addEventListener('load', function () { setTimeout(function () { Promise.all(waits.map(function (p) { return Promise.resolve(p).catch(function () {}); })).then(even); }, 0); });
     setTimeout(function () { if (!waits.length) open(); }, 4000); setTimeout(open, 8000);
   } else if (f) try { sessionStorage.removeItem(KEY); } catch (e) {}
+  addEventListener('pagehide', function () { clearTimeout(phong); });      // đã rời trang: đồng hồ dự phòng mà còn thì lúc Back về nó nổ, xóa mất dấu chuyển cảnh và trang sảnh hiện trần trụi
   addEventListener('pageshow', function (e) { if (e.persisted) { if (window.LumaBack) location.reload(); else unmount(); } });     // lùi về trang còn trong bộ nhớ đệm: tải lại để ví, nhiệm vụ đúng
   addEventListener('resize', function () { ready = null; if (cur && (innerWidth !== cur.w || innerHeight > cur.h) && !cur.anims.length) mount(build(cur.k, cur.to)); });      // đang giữ màn mà xoay máy: dựng lại cho kín
 
