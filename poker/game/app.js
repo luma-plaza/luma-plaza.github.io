@@ -448,6 +448,8 @@
 
   // ---------- lượt người chơi ----------
   let heroResolve = null, turnTimer = 0;
+  // Đồng hồ lượt và bot đứng yên khi có hộp nổi che bàn (offline). Online giữ đồng hồ máy chủ nên không dừng được.
+  G.paused = () => !!(G.holdTurn || (window.LumaConfirm && LumaConfirm.isOpen()) || document.querySelector('.modal.on, .ov:not([hidden]), #buyin:not([hidden]), #stage .cfm:not(.out)'));
   // ms: thời gian còn lại (bàn online lấy theo đồng hồ máy chủ). Kết quả null = lượt bị hủy (máy chủ đã tự xem/bỏ).
   function heroTurn(L, ms) {
     if (G.closeMiniDrop) G.closeMiniDrop();
@@ -466,7 +468,7 @@
       if (G.onHeroTurn) G.onHeroTurn(L);
       const online = G.mode === 'online'; let t0 = Date.now() - (ms != null ? TURN_MS - Math.max(0, Math.min(TURN_MS, ms)) : 0), warned = false, lastSec = 99, hkHero = false;
       turnTimer = setInterval(() => {
-        if (G.holdTurn && !online) { t0 += 100; return; } // đang đọc Thầy chỉ bài: dừng đồng hồ
+        if (!online && G.paused()) { t0 += 100; return; } // có hộp nổi (Thầy chỉ bài, xác nhận, cài đặt…): dừng đồng hồ
         const left = TURN_MS - (Date.now() - t0), k = (Date.now() - t0) / TURN_MS, col = k > .7 ? '#f65657' : '#b4fd8a'; ring(HERO, 1 - k, col);
         const A = $('heroArc'); A.classList.add('on'); A.style.setProperty('--t', Math.max(0, 1 - k)); A.style.setProperty('--ac', col);
         if (k > .7 && !warned) { warned = true; S('timeout'); }
@@ -529,10 +531,11 @@
   async function botTurn(i) {
     const p = G.people[i], s = $('seat' + i); s.classList.add('turn'); bubble(i, 'turn');
     // giả người: quyết theo lối chơi + trí nhớ về đối thủ, rồi nghĩ lâu nhanh như người; đồng hồ chạy như của người chơi
-    const v = TB.view(G.T, i), P = BOT.persona(p.persona), t0 = Date.now();
+    const v = TB.view(G.T, i), P = BOT.persona(p.persona); let t0 = Date.now();
     const d = BOT.decide(v, P, Math.random, G.level, G.minds && G.minds[i]);
     let think = BOT.thinkMs(v, d, P, Math.random, G.minds && G.minds[i]) * .8, hk = false;
     while (Date.now() - t0 < think) {
+      if (G.paused()) { t0 += 60; await wait(60); continue; } // hộp nổi đang mở: bot đứng chờ
       ring(i, 1 - (Date.now() - t0) / TURN_MS, '#62ac2a'); await wait(60);
       if (!hk && (Date.now() - t0) > BOT.HECKLE_MS) { hk = true; if (heckle(i)) { BOT.mindHeckled(G.minds && G.minds[i]); think = Math.min(think, (Date.now() - t0) + 500 + Math.random() * 1200); } }
     }

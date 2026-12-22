@@ -432,7 +432,7 @@
     if (!raw) return;
     const cp = A.normalizeState(JSON.parse(JSON.stringify(raw)));
     A.tick(cp, Date.now());
-    if (!cp.fish.length) { el.textContent = 'Bể đang trống — vào Reef chọn cá giống đầu tiên.'; return; }
+    if (!cp.fish.length) { el.textContent = 'Bể trống — chọn cá giống đầu tiên'; return; }
     const rows = cp.fish.map(f => ({ sp: A.byId(f.speciesId), i: A.fishStage(f) })).filter(r => r.sp);
     const ready = rows.filter(r => r.i.mature).length, hungry = rows.filter(r => r.i.hungry).length;
     const grow = rows.filter(r => !r.i.mature && !r.i.hungry).sort((a, b) => a.i.remainSec - b.i.remainSec)[0];
@@ -441,51 +441,43 @@
     if (hungry) bits.push(`${hungry} cá đang đói`);
     if (ready) bits.push(`${ready} cá sẵn sàng bán`);
     if (!bits.length) bits.push(`${rows.length} cá đang lớn`);
-    el.innerHTML = bits.join('<br>');
+    el.textContent = (hungry ? bits.find(b => /đói/.test(b)) : ready ? bits.find(b => /sẵn sàng/.test(b)) : bits[0]).replace('🐟 ', '');   // một dòng: việc gấp nhất
   }
   setInterval(paintReefLine, 1000);
   addEventListener('storage', e => { if (e.key === 'lpFishState') paintReefLine(); });
 
+  function gameLines() {
+    const m = myStats(), f = n => Number(n).toLocaleString('vi-VN');
+    return {
+      blocks: m.bb ? 'Kỷ lục ' + f(m.bb) + ' điểm' : 'Xếp khối, ăn hàng, săn mốc điểm',
+      swim: m.sb ? 'Kỷ lục ' + f(m.sb) + ' m' : 'Bơi dưới biển, né lưới, ăn ngọc trai'
+    };
+  }
   function paintGames() {
+    const L = gameLines();
     $('featured').innerHTML = `<div class="pHero" id="pokerCard">
       <div class="phArt"></div><div class="phShade"></div>
-      <span class="phTag">ĐANG MỞ</span>
-      <span class="phGold"><i class="goldI"></i>Kiếm Vàng</span>
-      <div class="phTitle">LUMA CARD<small>GAME BÀI VIP · POKER, SIT &amp; GO</small></div>
-      <p class="phSub">Trung tâm game bài VIP — Poker, Sit &amp; Go và nhiều chế độ đánh bài mới.</p>
-      <div class="phFoot">
-        <button class="go phGo" id="btnPlayPoker">VÀO CHƠI</button>
-      </div>
+      <div class="phTitle">LUMA CARD</div>
+      <p class="phSub">Poker · Sit &amp; Go</p>
+      <div class="phFoot"><button class="go phGo" id="btnPlayPoker">VÀO CHƠI</button></div>
     </div>
     <div class="pHero reefHero" id="reefCard">
       <div class="phArt"></div><div class="phShade"></div>
-      <span class="phTag">ĐANG MỞ</span>
-      <span class="phGold"><i class="goldI"></i>Kiếm Vàng</span>
-      <div class="phTitle">LUMA REEF<small>HỒ CÁ VIP · SĂN BIẾN DỊ</small></div>
-      <p class="phSub">Nuôi 8 loài cá trong 3 bể, giao đơn và sưu tầm 24 biến thể.</p>
-      <div class="phFoot">
-        <button class="go phGo" id="btnPlayReef">VÀO CHƠI</button>
-      </div>
+      <div class="phTitle">LUMA REEF</div>
+      <p class="phSub">Nuôi cá, giao đơn, sưu tầm biến thể</p>
+      <div class="phFoot"><button class="go phGo" id="btnPlayReef">VÀO CHƠI</button></div>
     </div>
     <div class="pHero blocksHero" id="blocksCard">
       <div class="phArt"></div><div class="phShade"></div>
-      <span class="phTag">ĐANG MỞ</span>
-      <span class="phGold"><i class="goldI"></i>Kiếm Vàng</span>
-      <div class="phTitle">LUMA BLOCKS<small>XẾP HÌNH · SĂN MỐC ĐIỂM</small></div>
-      <p class="phSub">Xếp khối ăn hàng, tích combo nhận tới 35 Vàng mỗi ngày.</p>
-      <div class="phFoot">
-        <button class="go phGo" id="btnPlayBlocks">VÀO CHƠI</button>
-      </div>
+      <div class="phTitle">LUMA BLOCKS</div>
+      <p class="phSub">${esc(L.blocks)}</p>
+      <div class="phFoot"><button class="go phGo" id="btnPlayBlocks">VÀO CHƠI</button></div>
     </div>
     <div class="pHero swimHero" id="swimCard">
       <div class="phArt"></div><div class="phShade"></div>
-      <span class="phTag">ĐANG MỞ</span>
-      <span class="phGold"><i class="goldI"></i>Kiếm Vàng</span>
-      <div class="phTitle">LUMA SWIM<small>BƠI VÔ TẬN · NÉ LƯỚI</small></div>
-      <p class="phSub">Lướt dưới đáy biển né lưới đánh cá, nhặt sao kiếm 35 Vàng/ngày.</p>
-      <div class="phFoot">
-        <button class="go phGo" id="btnPlaySwim">VÀO CHƠI</button>
-      </div>
+      <div class="phTitle">LUMA SWIM</div>
+      <p class="phSub">${esc(L.swim)}</p>
+      <div class="phFoot"><button class="go phGo" id="btnPlaySwim">VÀO CHƠI</button></div>
     </div>`;
     paintReefLine();
     $('btnPlayPoker').onclick = e => { e.stopPropagation(); launchPoker(); };
