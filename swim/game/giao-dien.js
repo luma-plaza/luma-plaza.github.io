@@ -125,10 +125,11 @@ function showOver() {
   const nt = R.nextTier(sc), dai = Math.max(sc, prevBest, nt ? nt.score : 0) * 1.03 || 1, pc = v => (v / dai * 100).toFixed(1) + '%';
   const thanh = '<div class="endBar" role="img" aria-label="Quãng đường ván này so với kỷ lục và mốc Vàng"><i style="--w:' + pc(sc) + '"></i>' + R.REWARD_TIERS.filter(t => t.score <= dai).map(t => '<u class="' + (sc >= t.score ? 'ok' : '') + '" style="left:' + pc(t.score) + '"></u>').join('') +
     (prevBest && !record ? '<em style="left:' + pc(prevBest) + '">' + LpIc('trophy') + '</em>' : '') + '<b style="--w:' + pc(sc) + '">' + LpIc('skull') + '</b></div>';
+  const ke = S.banKe ? S.banKe(sc, record ? 0 : prevBest) : null;
   const veKetQua = lai => {
   overlay('<p class="endTag' + (record && sc > 0 ? ' rec' : '') + '">' + (record && sc > 0 ? 'Kỷ lục mới' : S.g.daily ? 'Thử thách ngày' : 'Hết ván') + '</p>' +
     '<div class="endBig"><span id="endSo">' + fmt(calm() || lai ? sc : 0) + '</span><small>m</small></div>' + thanh +
-    '<p class="endSub">' + (!record && prevBest ? 'Còn thiếu <b>' + fmt(prevBest - sc) + ' m</b> để phá kỷ lục' : record && prevBest ? 'Cũ ' + fmt(prevBest) + ' m' : '&nbsp;') + '</p>' +
+    '<p class="endSub">' + (ke ? 'Còn <b>' + fmt(ke.con) + ' m</b> nữa là vượt <b data-noi18n>' + ke.ten.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';') + '</b>' : !record && prevBest ? 'Còn thiếu <b>' + fmt(prevBest - sc) + ' m</b> để phá kỷ lục' : record && prevBest ? 'Cũ ' + fmt(prevBest) + ' m' : '&nbsp;') + '</p>' +
     '<div class="endIcons">' + it('pearl', S.g.pearls, 'Ngọc trai') + it('next', '×' + run.combo, 'Ngọc liên tiếp tối đa') + it('near', S.g.near || 0, 'Né sát nút') + it('bolt', S.g.nLuot || 0, 'Số lần lướt') + '</div>' +
     '<button type="button" class="endSo" id="soBtn">' + (run.trang ? LpIc(run.trang.ic) + '<b>Huy hiệu mới</b><span>' + run.trang.ten + '</span>' : LpIc('goal') + (run.so.length ? '<b>✓ ' + run.so.length + '</b>' : '') + '<span>' + (sn ? sn.m.t : 'Đủ sáu huy hiệu') + '</span>' + (sn && sn.m.tong ? '<i>' + soTien(sn) + '</i>' : '')) + '</button>' +
     '<p class="endCause">' + LpIc('skull') + dt[0] + '</p>' + (dt[1] ? '<p class="endTip">' + LpIc('bulb') + '<span>' + dt[1] + '</span></p>' : '<div style="height:8px"></div>') +

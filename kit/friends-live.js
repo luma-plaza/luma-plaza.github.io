@@ -84,6 +84,6 @@
       .then(function (r) { if (r && r.friends) feed(r.friends); })
       .catch(function () {}).then(function () { busy = false; });
   }
-  window.LumaFriendsLive = { poll: poll, doing: doing, watch: watch, feed: feed, api: API_P };
+  window.LumaFriendsLive = { list: function () { return prev || []; }, avatar: avatar, poll: poll, doing: doing, watch: watch, feed: feed, api: API_P };
   if (!window.LP_PLAZA_FR) setTimeout(function () { poll(); timer = setInterval(poll, 30000); }, 1500);
 })();

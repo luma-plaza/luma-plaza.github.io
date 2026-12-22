@@ -163,6 +163,12 @@
     o.x = q.x + sh * d + ch * x; o.z = q.z - ch * d + sh * x; o.h = q.h; return o;
   }
   const turnWindow = g => Math.max(14, speedAt(g.dist) * .8);
+  /* mốc bạn bè: danh sách bạn (kit/friends-live.js, s.sb = kỷ lục Swim) → các mốc tăng dần {d, ten, av, them}; ai cách người trước dưới 40 điểm thì gộp chung một phao */
+  function mocBan(ban) {
+    const a = (Array.isArray(ban) ? ban : []).map(f => ({d: Math.floor(+(f && f.s && f.s.sb)) || 0, ten: String((f && f.name) || '').trim().slice(0, 14), av: String((f && f.av) || ''), them: 0})).filter(b => b.d >= 100 && b.d < 1e7 && b.ten).sort((x, y) => x.d - y.d), ra = [];
+    for (const b of a) { const c = ra[ra.length - 1]; if (c && b.d - c.dau < 40) { ra[ra.length - 1] = {...b, them: c.them + 1, dau: c.dau}; } else ra.push({...b, dau: b.d}); }
+    return ra;
+  }
   function turnAhead(g, range) {
     const t = g.turns.find(t => !t.done && t.s + TURN_GRACE >= g.dist);
     return t && t.s - g.dist <= (range || 45) ? t : null;
@@ -490,7 +496,7 @@
   }
 
   return {
-    CHANG, WHALE_S, WHALE_L, LUOT_T, DEN_CHO, neoX, speedNow, heDa, SO, SO_TRANG, soNay, soXong, soHetVan, CHAM_T, NHIP_FROM, NHIP_L, nhipAt, BUF_T, MAGNET_T, SHARK_T, ROLL_V, WARN_T, obsX, dailyGame, dailyAvailable, dailyStart, daySeed, mulberry, PERKS, perkOf, perkLines, perkStats, VARIANT_POWER, LANES, LANE_W, HEARTS, INVUL, JUMP_T, JUMP_H, DIVE_T, REWARD_TIERS, PEARL_TIERS, DAILY_GOLD_CAP, TYPES, PEARL_BONUS,
+    CHANG, WHALE_S, WHALE_L, LUOT_T, DEN_CHO, neoX, speedNow, heDa, mocBan, SO, SO_TRANG, soNay, soXong, soHetVan, CHAM_T, NHIP_FROM, NHIP_L, nhipAt, BUF_T, MAGNET_T, SHARK_T, ROLL_V, WARN_T, obsX, dailyGame, dailyAvailable, dailyStart, daySeed, mulberry, PERKS, perkOf, perkLines, perkStats, VARIANT_POWER, LANES, LANE_W, HEARTS, INVUL, JUMP_T, JUMP_H, DIVE_T, REWARD_TIERS, PEARL_TIERS, DAILY_GOLD_CAP, TYPES, PEARL_BONUS,
     TURN_TILE, TURN_ZONE, TURN_GRACE, turnWindow, turnAhead, turnTry, segAt, pathPos, ELEV_H, RAMP_L, DECK_L, DROP_L, deckY, deckPitch, deckAt, elevAt, slopeAt, zoneAt, speedMult, newGame, step, laneMove, jump, dive, air, deep, dodges, drain, score, speedAt, rowGap, laneX, gen,
     SHOP_CATS, SHOP, itemById, isOwned, buy, equip, equipped, tierGold, nextTier, pearlGold, nextPearlTier, newSave, normalizeSave, rollDay, claim, endGame
   };

@@ -7,7 +7,7 @@
    nhip: khung/giây khi CPU chậm 1 và 4 lần, số khối hình giữ trong bộ nhớ khi bơi xa · may: 1.200 ván người chơi giả (quãng đường, lý do thua, Vàng) */
 const { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
 const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(fs.existsSync);
-const TS = process.argv.slice(2), CU = (TS.find(a => a.startsWith('--cu=')) || '').slice(5), CAC = ['menu', 'doi', 'tieng', 'canh', 'phim', 'ngoc', 'ca', 'may', 'nhip', 'mui', 'moi', 'muot'];
+const TS = process.argv.slice(2), CU = (TS.find(a => a.startsWith('--cu=')) || '').slice(5), CAC = ['menu', 'doi', 'tieng', 'canh', 'phim', 'ngoc', 'ca', 'may', 'nhip', 'ban', 'mui', 'moi', 'muot'];
 const GOC = path.join(__dirname, '..'), OUT = path.resolve(TS.find(a => !a.startsWith('--')) || '.'), PHAN = process.env.XEM_SWIM_PHAN;
 const nghi = ms => new Promise(r => setTimeout(r, ms));
 const BOT = `window.__bot=function(g,R){const T=R.TYPES;
@@ -92,6 +92,15 @@ else (async () => {
         const cam=new T.PerspectiveCamera(36,1000/560,.1,80);cam.position.set(0,4.2,7.2);cam.lookAt(0,1.45,0);const v0=s.renderer.render.bind(s.renderer);s.renderer.setPixelRatio(1.6);s.renderer.setSize(1000,560,false);window.__chup=()=>{s.renderer.setPixelRatio(1.6);s.renderer.setSize(1000,560,false);v0(s.scene,cam)};s.renderer.render=()=>__chup();})()`);
       const L=`['guppy','goldfish','neon','betta','angel','koi','discus','arowana']`;
       for (const [n,e] of [['ca-sau',`__xep(${L}.map(l=>[l,'normal']),4)`],['ca-ngang',`__xep(${L}.map(l=>[l,'normal']),4,1.1)`],['ca-bien',`__xep(['guppy','koi'].flatMap(l=>['normal','silver','gold','crystal','rainbow'].map(b=>[l,b])),5)`]]) { await js(e); await nghi(900); await anh(n); } }
+    if (PHAN==='ban') {                                         // phao mốc bạn bè và dòng hết ván, danh sách bạn giả; tên có dấu < phải hiện nguyên chữ
+      const DS=[['Bình',190,'p2'],['Mai Anh',330,'p1'],['Khôi',352,'p3'],['Tuấn <b>Long',640,'zz']].map(([name,sb,av],i)=>({code:'AAAAAAA'+i,name,av,s:{sb}}));
+      for (const [w,h] of [[390,844],[360,640],[412,915]]) { await mo(w,h); await js(`LumaFriendsLive.feed(${JSON.stringify(DS)});LUMA_SWIM.save.best=5000`); await nghi(2300);
+        await js('window.__stop=0;window.__pop=[];new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(n=>{if(n.className&&String(n.className).includes("nearPop"))__pop.push(n.textContent)}))).observe(document.getElementById("stage"),{childList:true});SWIM.start();__auto();0');
+        for (const [ten,diem] of [['a',165],['b',195],['c',330]]) { for(let i=0;i<260;i++){await js('SWIM.g.hearts=3;SWIM.g.shield=true');if(await js(`SWIM.R.score(SWIM.g)>${diem}`))break;await nghi(40);} await anh('ban-'+w+ten); }
+        for(let i=0;i<120;i++){await js('SWIM.g.hearts=3;SWIM.g.shield=true');if(await js('SWIM.R.score(SWIM.g)>400'))break;await nghi(40);}
+        const p=JSON.parse(await js('JSON.stringify(__pop)')).filter(t=>/VƯỢT/.test(t)); console.log(w,'đã vượt',JSON.stringify(p)); if(!p.some(t=>t==='VƯỢT Bình!')||!p.some(t=>t==='VƯỢT Khôi +1!')) loi++;
+        await js('window.__stop=1;LUMA_SWIM.over()'); await nghi(700); await anh('ban-'+w+'-het'); const e=await js('document.querySelector(".endSub").textContent'); console.log(w,e); if(!/vượt Tuấn <b>Long/.test(e)) loi++;
+        console.log(w,String(await js(`(async()=>{const v=await (0,eval)(await (await fetch('/tools/audit-ui.js')).text());return JSON.stringify(v)})()`)).slice(0,300)); } }
     if (PHAN==='mui') {                                         // mũi tên khúc cua: tâm và khoảng cách so với hàng chữ, đo trên nét chữ thật
       for (const [w,h] of [[390,844],[360,640],[412,915]]) { await mo(w,h,3); await js('SWIM.start();SWIM.g.obs.length=0'); await nghi(300); await js('SWIM.g.speedK=1e-6;SWIM.g.obs.length=0');
         for (const [ten,fork,dir] of [['trai',0,-1],['phai',0,1],['nga',1,1]]) for (const hot of [0,1]) {

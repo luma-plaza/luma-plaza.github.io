@@ -8,6 +8,7 @@ import { bo, spawnSpark, stage, renderer, camera, G0, world, AY, N, vomU, nuocSt
   bubPos, bubSpd, bubGeo, manta, streams, STR_N, strPos, strGeo, voi, voiStep } from 'swim/canh';
 import { khiCo, khiSau } from 'swim/mo-hinh';
 import { DoNet, SoDo } from 'swim/do';
+import { banLai, banStep } from 'swim/moc-ban';
 import { mauVat, pearlCoreMat, views, vatDau, vatDat, vatXong, _p, _q, _m, _one, _s, pearlBegin, pearlAdd, build, warnMat, shadowAdd, pearlEnd, iShadow } from 'swim/vat';
 import { mauDuong, tProps, deckProps, ROAD_L, roadInst, ROAD_MAX, ROAD_N, roadTiles, syncDecks, boStep, ribbonMat, catDuong, turnProps, gfx, applyGfx } from 'swim/duong';
 import { paintFish, pickId, powerOf, dungCa, LOAI, fish, m3d, blob, invulAura, fishSpr, bubbleStep, spawnBub, tmpC, trailStep, shieldMesh, sprKey,
@@ -26,7 +27,7 @@ function start(kind) {
   for (const v of views.values()) bo(v); views.clear();
   for (const pr of tProps.values()) bo(pr.g); tProps.clear();
   for (const grp of deckProps.values()) bo(grp); deckProps.clear();
-  S.chet = 0; stage.classList.remove('chet'); S.lastZone = 'reef'; S.bienCho = null; S.hs = S.hw = 0; S.kl = null; S.klXong = false; S.hitAnim = S.hitSlow = S.fovKick = 0; run.combo = 0; S.combo = 0; newGoals(); soDo.xoa(); khungDem = 0;
+  S.chet = 0; stage.classList.remove('chet'); S.lastZone = 'reef'; S.bienCho = null; S.hs = S.hw = 0; S.kl = null; S.klXong = false; S.hitAnim = S.hitSlow = S.fovKick = 0; run.combo = 0; S.combo = 0; newGoals(); banLai(); soDo.xoa(); khungDem = 0;
   paintHearts(); updateHud(); musicSet(true); unlock(); $('hint').classList.remove('off'); setTimeout(() => $('hint').classList.add('off'), 4500); hien('#goals', 4500); hien('.rnTier', 4500);
 }
 $('pauseBtn').onclick = () => { if (S.mode === 'play') showPause(); else if (S.mode === 'paused') { overlay(''); S.mode = 'play'; S.last = 0; } };
@@ -229,7 +230,7 @@ function frame(now) {
   syncDecks(gg, dist);
   boStep(gg, dist);
   turnProps(gg, dist, tt);
-  turnCue(dist); bienTick();
+  turnCue(dist); bienTick(); banStep(S.g, dist, tt);
   const bong = voiStep(gg, dist, tt); if (voi.visible && !S.voiKeu) { S.voiKeu = true; Snd('caVoi'); showZoneBanner('CÁ VOI', ''); } else if (!voi.visible) S.voiKeu = false;
   nuocStep(world, calm() ? tt * .35 : tt, dt); dan.im.visible = !calm();
   if (!calm()) {

@@ -478,4 +478,10 @@ test('Tự chỉnh độ nét: chậm thì hạ, nhanh lâu thì thử tăng, h�
 });
 test('Sổ đo ván: đếm khung trễ và chỗ nặng nhất', () => { const s = new SoDo(); eq(s.tong(), null); for (let i = 0; i < 99; i++) s.khung(16.7, i); s.khung(80, 50); const t = s.tong(); eq(t.tre, 1); eq(t.nang[0][1], 50); eq(t.xau, 80); });
 
+test('Mốc bạn bè: xếp tăng dần, gộp người sát điểm, bỏ người chưa chơi và dữ liệu lạ', () => {
+  const f = (name, sb) => ({name, av: 'p1', s: {sb}}), m = R.mocBan([f('Bình', 900), f('An', 300), f('Chi', 925), f('Dũng', 0), {name: 'Hà', s: null}, null, f('', 500), f('Em', 'x')]);
+  eq(m.length, 2); eq(m[0].ten, 'An'); eq(m[1].ten, 'Chi'); eq(m[1].them, 1); eq(m[1].d, 925, 'phao đứng ở điểm người cao nhất nhóm'); eq(R.mocBan(null).length, 0); eq(R.mocBan([f('A'.repeat(40), 500)])[0].ten.length, 14);
+  eq(R.mocBan([0, 30, 60, 90].map((k, i) => f('N' + i, 500 + k))).length, 2, 'không gộp dây chuyền quá 40 điểm');
+});
+
 console.log(passed + ' đạt' + (process.exitCode ? ', CÓ LỖI' : ', 0 lỗi'));

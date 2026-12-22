@@ -119,7 +119,7 @@ Thứ tự đề nghị: 0 và 1 cùng lúc → Sếp thử tay → 2 → 3 → 
 
 ## 6. Tiến độ (22/12/2026)
 
-Đợt 0–4 đã làm xong trên máy, nhánh `swim3` (đã nhập `master` 679f15d, mã mang số `lpz-v332`). **Chưa lên web, chưa đo trên điện thoại thật.**
+Đợt 0–4 đã làm xong trên máy, nhánh `swim3` (đã nhập `master` 679f15d, mã mang số `lpz-v333`). **Chưa lên web, chưa đo trên điện thoại thật.**
 
 | Đo trên máy tính | Trước | Sau |
 |---|---|---|
@@ -133,5 +133,5 @@ Thứ tự đề nghị: 0 và 1 cùng lúc → Sếp thử tay → 2 → 3 → 
 - Trình duyệt mở Swim lần đầu tiên còn khựng vài nhịp (0,05–0,2 giây) trong giây đầu; các lần sau không còn.
 - Tải thêm 0,9 MB (`swim/models/bien-sau.glb`), nạp ngầm. Dựng lại: `tools/blender/build_swim3.py` rồi `python swim/tools/nen_glb.py bien-sau.glb`.
 - Thử thách ngày đổi đường mới từ 25/12/2026 (`HANH_TRINH_FROM` trong `swim/core/swim.js`); lên web muộn hơn thì dời ngày này.
-- Không làm: mốc của bạn bè trên đường.
+- Mốc bạn bè: phao có ảnh và tên bên lề (`swim/game/moc-ban.js`), lấy danh sách mà `kit/friends-live.js` vốn đã tải; hết ván có dòng còn bao nhiêu mét là vượt người kế tiếp. Kiểm: `xem-swim.js … ban`.
 - Kiểm: `node tools/xem-swim.js <thư-mục-ảnh> muot|moi|mui|canh|menu|may`. Đo trên điện thoại: mở `swim/index.html?do=1`, hết ván hiện bảng số, chụp gửi lại.

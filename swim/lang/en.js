@@ -283,5 +283,8 @@ LpLang.add({
   "vẽ {0}×{1} · màn {2}×{3} ×{4} · {5}": "drawn {0}×{1} · screen {2}×{3} ×{4} · {5}",
   "· không đổi": "· unchanged",
   "· giảm nét không giúp": "· lowering did not help",
-  "Chạm bảng này để đóng": "Tap this panel to close"
+  "Chạm bảng này để đóng": "Tap this panel to close",
+  "Còn": "Only",
+  "nữa là vượt": "more to pass",
+  "VƯỢT {0}!": "PASSED {0}!"
 });
