@@ -2,7 +2,7 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 22/12/2026 — `lpz-v211`)
+## Hiện tại (cập nhật 22/12/2026 — `lpz-v213`)
 
 - **Git & deploy**: `master` đã push đến `lpz-v210`; commit `lpz-v211` (nhạc thích ứng + tài liệu) push cùng bản bàn giao này. Web live https://luma-plaza.github.io. Server deploy lại 22/12 (Worker version `a85ef12e-2e02-4a91-847e-8c550befdc9d`, chỉ thêm khóa thống kê `bs bu bd by`). Cache: `sw.js` `BAN='lpz-v211'`, `poker/sw.js` `lp-v70`; Blocks: `blocks.js?v=114`, `tetris.js?v=7`, `bot.js?v=1`, `blocks.css?v=108`.
 - **Vừa xong** (`npm test` ĐẠT hết: Plaza 10, Reef 15, Blocks 38, Swim 28, Poker 151, Server 61 + 35; kế hoạch ở `docs/KE-HOACH-BLOCKS.md` §11):
@@ -12,12 +12,14 @@
   - v209: Vàng cho Thử thách ngày (theo mốc điểm) và Đấu bot (thắng Dễ/Vừa/Khó +1/+2/+3, tối đa 3 trận thưởng/ngày, trong trần 35/ngày, `B.claimVersus`); bộ ngọc **Neon 30 Vàng / Kim loại 40 Vàng** ở Trang trí bàn (`B.SKINS`, vẽ bằng canvas).
   - v210: **bảng điểm bạn bè** trong tab Bạn bè của Plaza (Marathon / Hôm nay / Sprint / Ultra, có cả mình), dữ liệu qua thống kê công khai `bs bu bd by`.
   - v211: nhạc thích ứng (bàn sắp đầy: nhạc nhỏ 40%, nhanh +5%).
+  - v212: nút Back của điện thoại trong Reef/Blocks/Swim/Poker hỏi "Về sảnh Plaza?" (`kit/confirm.js`, mục lịch sử đệm `lpGuard`); đã bỏ `bake_*.png`, `room.blend` khỏi Git (còn trên máy, vào `.gitignore`); commit lớp `aaa.css` "ĐỘ ĐỌC" (`?v=159`).
+  - v213: Sảnh 3D có thêm chế độ nhẹ tự bật (độ nét đã xuống đáy mà vẫn >26ms/khung: vẽ 30 khung/giây, tắt màn hình động); máy dev đo 73 lệnh vẽ, 45k tam giác, đứng yên 30 FPS (chưa đo Android thật); nút Chép/Chia sẻ/Kết bạn/× và tab bảng điểm ở Plaza đủ 44px.
   - Đã chạy `audit-ui` sạch ở 360×640, 390×844, 412×915 cho Blocks (màn chờ, chơi, tạm dừng, kết quả); bảng điểm bạn bè thử bằng dữ liệu bạn giả trong trình duyệt.
 - **Chưa kiểm**: điện thoại thật cho v185…v211 (âm thanh synth chưa nghe, rung, vuốt, độ khó bot Khó, tốc độ vẽ); bảng điểm bạn bè chưa thử với bạn thật (cần 2 tài khoản, bạn phải mở Plaza bản mới một lần để có `bs bu bd by`); CI GitHub chưa xem; audit-ui ở Plaza hiện vài cảnh báo cũ ("NÚT NHỎ" Chép/Chia sẻ/×, "ĐÈ NHAU" do lớp nổi phủ sảnh) — không do đợt này.
-- **Chờ Sếp**: (1) thử điện thoại thật; (2) chuyển `bake_*.png`, `*.blend` ra ngoài Git (~7,6MB không dùng); (3) nếu muốn: đấu 1v1 online (cần phòng mới ở server) và thưởng riêng cho bảng điểm bạn bè.
+- **Chờ Sếp**: (1) thử điện thoại thật; (2) Sếp tạm chưa cần đấu 1v1 online.
 - **Việc tiếp theo**: Đợt 1–2 còn lại của `docs/KE-HOACH-NANG-CAP.md` (nút Back hỏi xác nhận, FPS Sảnh 3D); nếu Sếp duyệt thì Blocks 1v1 online. Cảnh báo hệ thống còn mở: tác vụ `LUMALab sao luu SSD ve o D`.
 - **Lệnh**: chạy thử `python -m http.server 8741 --bind 127.0.0.1` (Plaza 2D: `/index.html?lobby=2d`); test `python D:\DUY.LUMA\LUMALab\KHO-TRI-THUC\cong-cu\gon.py -- npm test`; tăng phiên bản `python tools/bump.py --build [--poker] <tệp…>` rồi `node tools/kiem-tham-chieu.js`; deploy server `cd server; npx wrangler deploy`.
-- **Đừng vấp**: `kit/aaa.css` đang có sửa dở chưa commit (lớp "ĐỘ ĐỌC", từ phiên khác; các trang đang trỏ `aaa.css?v=159`) — đừng ghi đè, đừng `git checkout`. `aaa.css` có luật nút rất mạnh (dùng nhiều id hoặc `!important`); trình duyệt giữ cache cũ sau sửa (xóa service worker + `fetch(url,{cache:'reload'})`); trình duyệt kiểm thử bật "giảm chuyển động" nên game tắt hiệu ứng/nguy hiểm (ghi đè `matchMedia`); mô phỏng vuốt cần stub `Element.prototype.setPointerCapture`. Không sửa `poker/game/skin.js`; không commit bí mật.
+- **Đừng vấp**: `aaa.css` có luật nút rất mạnh (dùng nhiều id hoặc `!important`); trình duyệt giữ cache cũ sau sửa (xóa service worker + `fetch(url,{cache:'reload'})`); trình duyệt kiểm thử bật "giảm chuyển động" nên game tắt hiệu ứng/nguy hiểm (ghi đè `matchMedia`); mô phỏng vuốt cần stub `Element.prototype.setPointerCapture`. Không sửa `poker/game/skin.js`; không commit bí mật.
 
 ## Quyết định còn hiệu lực
 

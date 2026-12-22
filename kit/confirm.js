@@ -61,6 +61,20 @@
   const leave = () => ask({ kicker: 'RỜI GAME', title: 'Về sảnh Plaza?', lines: ['Bạn đang ở trong game. Thoát ra sảnh LUMA Plaza bây giờ?'], okText: 'VỀ PLAZA', cancelText: 'Ở LẠI' });
   window.LumaConfirm = { ask, esc, leave, isOpen: () => !!open };
   // Trang game con (Reef, Blocks, Swim): mọi liên kết về Plaza (nút Plaza, logo, menu tạm dừng) đều qua hộp xác nhận; liên kết có data-noconfirm (màn hết ván) thì đi thẳng.
+  // Nút Back của điện thoại (hoặc cử chỉ vuốt lùi) trong game con: hỏi trước khi về Plaza, tránh mất ván vì chạm nhầm.
+  // Cách làm: đặt thêm một mục lịch sử đệm; khi người dùng lùi lại thì hiện hộp xác nhận, đồng ý mới rời, "Ở lại" thì đặt lại mục đệm.
+  const pm = location.pathname.match(/^(.*\/)(?:fish|blocks|swim|poker)\//);
+  if (pm && window.history && history.pushState) {
+    const home = pm[1] + 'index.html';
+    let busy = false;
+    history.replaceState({ lpGuard: 0 }, '');
+    history.pushState({ lpGuard: 1 }, '');
+    addEventListener('popstate', () => {
+      if (busy || open) { if (!busy) history.pushState({ lpGuard: 1 }, ''); return; }
+      busy = true;
+      leave().then(ok => { busy = false; if (ok) location.replace(home); else history.pushState({ lpGuard: 1 }, ''); });
+    });
+  }
   const gm = location.pathname.match(/^(.*\/)(?:fish|blocks|swim)\//);
   if (gm) document.addEventListener('click', e => {
     const a = e.target.closest && e.target.closest('a[href]');

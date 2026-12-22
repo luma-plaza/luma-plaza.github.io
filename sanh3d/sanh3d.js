@@ -513,11 +513,11 @@ function resize() {
 }
 new ResizeObserver(resize).observe(wrap); resize();
 const fpsEl = $('fps'), showFps = Q.has('fps');
-let last = performance.now(), acc = 0, frames = 0, worst = 0, fpsT = performance.now(), slow = 0, fast = 0, lastDraw = 0;
+let last = performance.now(), acc = 0, frames = 0, worst = 0, fpsT = performance.now(), slow = 0, fast = 0, lastDraw = 0, lite = false, liteN = 0;   // lite: máy quá yếu, độ nét đã xuống đáy mà vẫn chậm → vẽ 30 khung/giây và tắt màn hình động trong phòng
 function frame(now) {
   requestAnimationFrame(frame);
   const settled = (mode === 'idle' || mode === 'panel') && !pt && !hl && Object.values(hlAmt).every(v => v < .01);
-  if (settled && now - lastDraw < 33) return;             // đứng yên: hạ còn ~30 khung/giây cho đỡ pin
+  if ((settled || lite) && now - lastDraw < 33) return;             // đứng yên: hạ còn ~30 khung/giây cho đỡ pin
   const dt = Math.min(.05, (now - last) / 1000); last = now; lastDraw = now;
   if (anim) { const u = Math.min(1, (now - anim.t0) / anim.dur); anim.tick(u); if (u >= 1) { const dn = anim.done; anim = null; dn && dn(); } }
   const tt = now / 1000;
@@ -529,7 +529,7 @@ function frame(now) {
   if (eventsStar) { eventsStar.rotation.y = tt * 1.1; eventsStar.position.y = 2.38 + Math.sin(tt * 2.2) * .08; }
   if (gearSpin) { gearSpin.rotation.z = -tt * .45; }
   if (luckyWheel) luckyWheel.rotation.z = -tt * .35;
-  if (!reduced && mode !== 'panel') {
+  if (!reduced && !lite && mode !== 'panel') {
     if (now - blocksTick > 450) { blocksTick = now; const st = Math.floor(now / 450); if (st % 8 === 0) blocksPiece++; drawBlocksScreen(st); }
     if (now - dailyPulseT > 180) { dailyPulseT = now; drawDailyBoard(Math.sin(tt * 3.2) * .5 + .5); }
   }
@@ -551,8 +551,9 @@ function frame(now) {
     const fps = frames * 1000 / (now - fpsT), avg = acc / frames; fpsT = now;
     if (!settled) { if (avg > 22 && scale > .75) { if (++slow >= 2) { scale = Math.max(.75, scale - .15); resize(); slow = 0; } } else slow = 0;
       if (avg < 13 && scale < MAXDPR) { if (++fast >= 4) { scale = Math.min(MAXDPR, scale + .15); resize(); fast = 0; } } else fast = 0; }
-    motes.visible = scale > .8 && !reduced;
-    if (showFps) { const i = renderer.info.render; fpsEl.textContent = fps.toFixed(0) + ' fps  ' + avg.toFixed(1) + ' ms (tệ nhất ' + worst.toFixed(0) + ')\n' + i.calls + ' lệnh vẽ  ' + (i.triangles / 1000).toFixed(1) + 'k tam giác\nđộ nét ' + scale.toFixed(2) + 'x' + (settled ? '  [đứng yên 30]' : ''); }
+    if (!settled && !lite && scale <= .75 && avg > 26) { if (++liteN >= 3) { lite = true; if (showFps) console.info('Sảnh 3D: chế độ nhẹ tự bật'); } } else if (!lite) liteN = 0;
+    motes.visible = scale > .8 && !reduced && !lite;
+    if (showFps) { const i = renderer.info.render; fpsEl.textContent = fps.toFixed(0) + ' fps  ' + avg.toFixed(1) + ' ms (tệ nhất ' + worst.toFixed(0) + ')\n' + i.calls + ' lệnh vẽ  ' + (i.triangles / 1000).toFixed(1) + 'k tam giác\nđộ nét ' + scale.toFixed(2) + 'x' + (settled ? '  [đứng yên 30]' : '') + (lite ? '  [nhẹ]' : ''); }
     frames = 0; acc = 0; worst = 0;
   }
 }
