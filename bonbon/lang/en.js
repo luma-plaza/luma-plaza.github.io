@@ -48,5 +48,8 @@ LpLang.add({
   "MÀN TIẾP": "NEXT LEVEL",
   "CHƠI LẠI": "PLAY AGAIN",
   "Chơi lại": "Play again",
-  "Quay lại bàn": "Back to board"
+  "Quay lại bàn": "Back to board",
+  "{0} fps · 95% {1} ms · lâu nhất {2} ms": "{0} fps · 95% {1} ms · longest {2} ms",
+  "{0} cả buổi {1} đồ họa {2} · bàn {3}px": "{0} session {1} graphics {2} · board {3}px",
+  "Chơi tiếp ván dở": "Resuming your game"
 });

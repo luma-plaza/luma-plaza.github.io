@@ -4,7 +4,7 @@
   'use strict';
   const M = window.BONBON_CORE, LEVELS = window.BONBON_LEVELS;
   const $ = id => document.getElementById(id);
-  const K_SAVE = 'lpBonbonState', K_SW = 'lpSharedWallet', K_PREFS = 'lpPrefs';
+  const K_SAVE = 'lpBonbonState', K_VAN = 'lpBonbonVan', K_SW = 'lpSharedWallet', K_PREFS = 'lpPrefs';
   const lsJ = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const todayIso = () => new Date().toLocaleDateString('sv-SE');
@@ -20,11 +20,8 @@
     if (sw && typeof sw.gold === 'number') return {chips: Math.max(0, Math.floor(sw.chips || 0)), gold: Math.max(0, Math.floor(sw.gold || 0))};
     return {chips: 20000, gold: 5};
   }
-  function addGold(n) {
-    const cur = readWallet();
-    if (n) lsSet(K_SW, {chips: cur.chips, gold: cur.gold + n, updatedAt: Date.now(), source: 'bonbon'});
-    $('goldNum').textContent = fmt(cur.gold + n);
-  }
+  function addGold(n) { const cur = readWallet(); if (n) lsSet(K_SW, {chips: cur.chips, gold: cur.gold + n, updatedAt: Date.now(), source: 'bonbon'}); }
+  const showGold = () => { $('goldNum').textContent = fmt(readWallet().gold); };
 
   /* ---------- trạng thái ---------- */
   let save = M.normalizeSave(lsJ(K_SAVE));
@@ -32,6 +29,20 @@
   let lvIndex = 0, g = null, disp = null, cream = null, busy = false, sel = null, down = null;
   let queue = [], anim = null, lastAct = performance.now(), hintMove = null, endStep = null;
   let drag = null, back = null, buffered = null, glint = null;     // kéo theo tay, bật về, nước vuốt trước, vệt sáng lướt
+  /* Ván dở và kết quả đều ghi ngay khi luật tính xong, trước phần diễn: tắt trang lúc nào cũng không mất.
+   * Khung xem bạn chơi và bàn thử không ghi gì. */
+  let kq = null;                                    // kết quả ván vừa xong, showEnd chỉ hiển thị
+  const giu = () => !window.LumaXem && g && !g.lv.trial;
+  const boVan = () => { try { localStorage.removeItem(K_VAN); } catch (e) {} };
+  function ghi() {
+    if (!giu()) return;
+    if (!g.over) return lsSet(K_VAN, M.packGame(g));
+    boVan(); kq = {gold: 0, daily: null};
+    if (g.lv.daily) { kq.daily = M.claimDaily(save, g.lv.daily, g.score, g.won); kq.gold = kq.daily.gold; }
+    else if (g.won) kq.gold = M.claimLevel(save, g.lv.id, g.stars, todayIso()).gold;
+    persist(); addGold(kq.gold);
+  }
+  const daGiu = () => { const v = lsJ(K_VAN); return !!v && !!g && v.id === g.lv.id && v.movesUsed === g.movesUsed && v.score === g.score; };
   const parts = [], fx = [], J = window.BonbonJuice;
   const Snd = (n, a) => { if (window.BonbonSound) BonbonSound.play(n, a); };
   const Mus = (n, v) => { if (window.BonbonSound) BonbonSound.music(n, v); };
@@ -275,12 +286,21 @@
   function playBuffered() {
     const b = buffered; buffered = null;
     if (!b || g.over || performance.now() - b.t > 2500 || !same(b.a, b.ca) || !same(b.b, b.cb)) return;
-    const r = M.swap(g, b.a, b.b); if (!r.ok) return;
+    const r = M.swap(g, b.a, b.b); if (!r.ok) return; ghi();
     lastAct = performance.now(); hintMove = null; sel = null; play(r.steps); hud(true);
   }
 
   /* ---------- vẽ ---------- */
-  function draw(now) { render(now); requestAnimationFrame(draw); }
+  function draw(now) { render(now); if (DO) doNhip(now); requestAnimationFrame(draw); }
+  // ?fps=1: số đo cho điện thoại thật. Dòng 1 là giây vừa qua, dòng 2 là từ lúc mở (bỏ 3 giây đầu và lúc trang bị ẩn)
+  const DO = Q.has('fps'), nhip = {truoc: 0, giay: 0, s: [], all: [], tu: performance.now()};
+  function doNhip(now) {
+    const n = nhip, d = now - n.truoc; n.truoc = now; if (document.hidden || d <= 0 || d > 1000) return;
+    n.s.push(d); if (now - n.tu > 3000) { n.all.push(d); if (n.all.length > 36000) n.all.shift(); }
+    if (now - n.giay < 1000) return; n.giay = now;
+    const so = a => { if (!a.length) return '…'; const b = a.slice().sort((x, y) => x - y), t = b.reduce((x, y) => x + y, 0); return (1000 * b.length / t).toFixed(0) + ' fps · 95% ' + b[Math.floor(b.length * .95)].toFixed(0) + ' ms · lâu nhất ' + b[b.length - 1].toFixed(0) + ' ms'; };
+    const el = $('fps'); el.hidden = false; el.textContent = so(n.s) + '\ncả buổi ' + so(n.all) + '\nđồ họa ' + LumaGfx.tier() + ' · bàn ' + cv.width + 'px'; n.s = [];
+  }
   function render(now) {
     if (!calm()) J.draw(now);
     if (anim && anim.heavy) settleLand(anim, now - anim.t0);
@@ -539,12 +559,12 @@
   }
 
   /* ---------- màn chơi ---------- */
-  function begin(level, seed, name) {
-    g = M.newGame(level, seed);
+  function begin(level, seed, name, van) {
+    g = van || M.newGame(level, seed); kq = null; if (!van && giu()) boVan();
     disp = M.snap(g); cream = g.cream.map(r => r.slice());
     queue = []; anim = null; busy = false; drag = back = buffered = null; J.reset(); sel = null; endStep = null; hintMove = null; lastAct = performance.now();
     $('lvName').textContent = name;
-    $('ovl').hidden = true; Mus('play');
+    $('ovl').hidden = true; Mus('play'); showGold();
     layout(); buildGoals(); hud(); if (LV) LV.full();
   }
   // bàn thử (?mau=1): đủ viên đặc biệt đặt cạnh nhau; không tính sao, không cộng Vàng
@@ -565,6 +585,14 @@
     lvIndex = -1;
     begin(d.level, d.seed, 'Hôm nay');
   }
+  // mở lại ván đang chơi dở; trả false nếu không có hoặc không đọc được
+  function tiepVan() {
+    if (window.LumaXem) return false;
+    const v = M.loadGame(lsJ(K_VAN), LEVELS, todayIso()); if (!v) { boVan(); return false; }
+    lvIndex = v.lv.daily ? -1 : LEVELS.findIndex(l => l.id === v.lv.id);
+    begin(v.lv, 1, v.lv.daily ? 'Hôm nay' : `Màn ${lvIndex + 1}`, v); toast('Chơi tiếp ván dở');
+    return true;
+  }
   const restart = () => (g && g.lv.trial ? startTrial() : g && g.lv.daily ? startDaily() : start(lvIndex));
 
   function tryMove(a, b, from) {
@@ -578,19 +606,17 @@
       if (r.reason === 'invalid' && disp[a[1]][a[0]] && disp[b[1]][b[0]]) { anim = {kind: 'bad', a, b, t0: performance.now(), dur: dur(260)}; busy = true; buzz(8); Snd('bad'); }
       return;
     }
-    play(r.steps);
+    ghi(); play(r.steps);
     hud(true);
   }
 
   function showEnd() {
-    const s = endStep; endStep = null; if (window.LumaXem) return;
+    const s = endStep, van = g; endStep = null; if (window.LumaXem) return;
     setTimeout(() => {
+      if (g !== van) return;                                       // đã sang ván khác trong lúc chờ
       const o = $('ovl'), win = s.t === 'win';
       o.classList.remove('lvMode'); Mus('play', .45);
-      let gold = 0, daily = null;
-      if (g.lv.trial) gold = 0;
-      else if (g.lv.daily) { daily = M.claimDaily(save, g.lv.daily, g.score, win); persist(); gold = daily.gold; addGold(gold); }
-      else if (win) { const r = M.claimLevel(save, g.lv.id, g.stars, todayIso()); persist(); gold = r.gold; addGold(gold); }
+      const {gold, daily} = kq || {gold: 0, daily: null}; showGold();
       if (win) {
         Snd('win'); buzz([30, 60, 30]);
         for (let n = 1; n <= g.stars; n++) setTimeout(() => Snd('star', {n}), (calm() ? 100 : 420) + (n - 1) * 150);
@@ -641,7 +667,7 @@
         const i = j * 10 + k, st = save.levels[lv.id] || 0, open = M.unlocked(save, LEVELS, i);
         if (st) lastDone = k;
         if (open && !st && !cur) cur = i;
-        nodes += `<button data-lv="${i}" ${open ? '' : 'disabled'} class="${(g && i === lvIndex) || (!g && open && !st) ? 'cur' : ''}${st ? ' won' : ''}" style="left:${pts[k][0].toFixed(1)}px;top:${pts[k][1]}px" aria-label="Màn ${i + 1}">` +
+        nodes += `<button data-lv="${i}" ${open ? '' : 'disabled'} class="${(g && i === lvIndex) || (!g && open && !st) ? 'dang' : ''}${st ? ' won' : ''}" style="left:${pts[k][0].toFixed(1)}px;top:${pts[k][1]}px" aria-label="Màn ${i + 1}">` +
           `<span class="dia"><b data-noi18n>${i + 1}</b></span><span class="ss" data-noi18n>${'★'.repeat(st)}<i>${'★'.repeat(3 - st)}</i></span></button>`;
       });
       const doneTo = Math.min(chunk.length - 1, lastDone + 1);
@@ -651,7 +677,7 @@
         `<path class="todo" d="${mapCurve(pts)}"/>${lastDone >= 0 ? `<path class="done" d="${mapCurve(pts.slice(0, doneTo + 1))}"/>` : ''}</svg>${nodes}</div>`;
     }
     o.classList.add('lvMode'); Mus('map');
-    o.innerHTML = `<div class="lvHero"><img src="img/logo.webp?v=1" alt="LUMA BONBON" width="640" height="180"></div><div class="sub"><span data-noi18n>★ ${total}/${LEVELS.length * 3}</span></div>` +
+    o.innerHTML = `<img class="lvLogo" src="img/logo.webp?v=1" alt="LUMA BONBON" width="640" height="180"><div class="lvHero" aria-hidden="true"></div><div class="sub"><span data-noi18n>★ ${total}/${LEVELS.length * 3}</span></div>` +
       `<div class="lvScroll">${html}</div>` + (g ? `<div class="acts"><button class="btnGhost" data-go="close">Quay lại bàn</button></div>` : '');
     o.hidden = false;
     const tgt = o.querySelector(`[data-lv="${g && lvIndex >= 0 ? lvIndex : cur}"]`);
@@ -670,13 +696,14 @@
   });
   $('btnLevels').addEventListener('click', showLevels);
   // đang có gì để mất (kit/confirm.js): đã đi ít nhất một nước và màn chưa tính kết quả xong
-  LumaConfirm.risk(() => !g || g.lv.trial || !g.movesUsed || (g.over && !busy && !endStep && !$('ovl').hidden) ? null : {lines: ['Màn đang chơi sẽ bị bỏ, đi lại từ đầu.']});
+  // rời game thì ván dở được giữ lại nên không mất gì; bỏ ván (chơi lại, sang màn khác) mới mất
+  LumaConfirm.risk(roi => !g || g.lv.trial || !g.movesUsed || g.over || (roi && daGiu()) ? null : {lines: ['Màn đang chơi sẽ bị bỏ, đi lại từ đầu.']});
   LumaBack.add(() => { if (!$('ovl').hidden) return false; if (g && !g.over) showLevels(); return true; });      // nút Back của điện thoại: đang chơi → bản đồ màn (bàn vẫn giữ)
   $('btnRestart').addEventListener('click', () => { if (!busy) LumaConfirm.lose({title: 'Chơi lại từ đầu?', okText: 'CHƠI LẠI'}).then(ok => { if (ok) restart(); }); });
   $('btnHint').addEventListener('click', () => { if (busy || !g || g.over) return; hintMove = M.hint(g); if (hintMove) hintMove.forced = true; Snd('hint'); });
   $('btnUndo').addEventListener('click', () => {
     if (busy || !g || !M.undo(g)) return;
-    disp = M.snap(g); cream = g.cream.map(r => r.slice()); sel = null; hintMove = null; hud(); if (LV) LV.full(); toast('Nước cứu'); Snd('undo');
+    disp = M.snap(g); cream = g.cream.map(r => r.slice()); sel = null; hintMove = null; ghi(); hud(); if (LV) LV.full(); toast('Nước cứu'); Snd('undo');
   });
 
   /* ---------- chạm / vuốt ---------- */
@@ -722,9 +749,9 @@
   addEventListener('resize', () => { if (g) layout(); });
 
   J.init({wrap: $('boardWrap'), after: cv, art: c => art(c), snd: Snd, buzz, duck: (v, ms) => window.BonbonSound && BonbonSound.dip && BonbonSound.dip(v, ms)});
-  addGold(0);
+  showGold();
   const firstOpen = LEVELS.findIndex((lv, i) => !save.levels[lv.id] && M.unlocked(save, LEVELS, i));
-  if (TRIAL) startTrial(); else { start(firstOpen < 0 ? 0 : firstOpen); showLevels(); }
+  if (TRIAL) startTrial(); else if (!tiepVan()) { start(firstOpen < 0 ? 0 : firstOpen); showLevels(); }
   // máy người chơi gửi từng nước đi (kèm các bước nổ, rơi đã tính sẵn); máy người xem diễn lại đúng các bước đó
   if (LV) {
     let xemId = '';

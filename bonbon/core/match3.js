@@ -613,6 +613,45 @@
     return {gold, best: d.best, newBest};
   }
 
+  /* ---------- ván đang chơi dở ----------
+   * packGame: phần cần để dựng lại đúng ván (cả hạt giống đang chạy và Nước cứu). loadGame: đọc lại, sai một chỗ là trả null.
+   * Màn lấy từ danh sách màn theo id, không tin bản lưu; Thử thách ngày chỉ nhận của đúng hôm nay. */
+  const PLAY = ['cells', 'cream', 'moves', 'movesUsed', 'score', 'rs', 'collected', 'dropsDone', 'dropsSpawned'];
+  function packGame(g) {
+    const o = {v: 1, id: g.lv.id, daily: g.lv.daily || '', undoLeft: g.undoLeft, undo: g.undo ? JSON.parse(g.undo) : null};
+    for (const k of PLAY) o[k] = clone(g[k]);
+    return o;
+  }
+  const int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
+  function cellOk(g, c) {
+    if (!c || typeof c !== 'object') return false;
+    if (c.k === 'p') return ['', 'h', 'v', 'b', 'r'].includes(c.s) && int(c.i, 0, 2) && int(c.c, c.s === 'r' ? -1 : 0, MAX_COLORS - 1);
+    return c.k === 'box' ? int(c.hp, 1, 2) : c.k === 'choc' || c.k === 'd';
+  }
+  function stateOk(g, o) {
+    const grid = a => Array.isArray(a) && a.length === g.H && a.every(r => Array.isArray(r) && r.length === g.W);
+    if (!o || typeof o !== 'object' || !grid(o.cells) || !grid(o.cream)) return false;
+    for (let y = 0; y < g.H; y++) for (let x = 0; x < g.W; x++) {
+      if (g.mask[y][x] ? !cellOk(g, o.cells[y][x]) : o.cells[y][x] !== null) return false;
+      if (!int(o.cream[y][x], 0, g.mask[y][x] ? 2 : 0)) return false;
+    }
+    if (!int(o.moves, 1, g.lv.moves) || o.movesUsed !== g.lv.moves - o.moves) return false;
+    if (!int(o.score, 0, 1e9) || !int(o.rs, 0, 4294967295) || !int(o.dropsDone, 0, 99) || !int(o.dropsSpawned, 0, 99)) return false;
+    return !!o.collected && typeof o.collected === 'object' && Object.keys(o.collected).every(k => /^[0-5]$/.test(k) && int(o.collected[k], 0, 1e6));
+  }
+  function loadGame(o, levels, day) {
+    try {
+      if (!o || o.v !== 1) return null;
+      const lv = o.daily ? (o.daily === day ? dailyLevel(levels, day).level : null) : levels.find(l => l.id === o.id);
+      if (!lv || lv.id !== o.id) return null;
+      const g = newGame(lv, 1);
+      if (!stateOk(g, o) || !int(o.undoLeft, 0, 1) || (o.undo && !stateOk(g, o.undo))) return null;
+      for (const k of PLAY) g[k] = clone(o[k]);
+      g.undoLeft = o.undoLeft; g.undo = o.undo ? JSON.stringify(Object.fromEntries(PLAY.map(k => [k, o.undo[k]]))) : null;
+      return allDone(g) && !scoreOnly(g) || findGroups(g).length || !findMove(g) ? null : g;
+    } catch (e) { return null; }
+  }
+
   // Màn mở khóa: màn 1 luôn mở, màn n mở khi màn n-1 đã có sao.
   function unlocked(save, levels, index) { return index === 0 || !!save.levels[levels[index - 1].id]; }
 
@@ -620,7 +659,7 @@
     MAX_COLORS, DAILY_GOLD_CAP, PTS,
     newGame, swap, undo, hint, findMove, findGroups, classify, shuffle, goals, starsOf, snap, clone,
     newSave, normalizeSave, claimLevel, unlocked, creamLeft, chocLeft,
-    DAILY_REWARD, DAILY_UNLOCK, dailyLevel, dailyOpen, dailyState, claimDaily,
+    packGame, loadGame, DAILY_REWARD, DAILY_UNLOCK, dailyLevel, dailyOpen, dailyState, claimDaily,
     _internal: {piece, settle, cascade, trySwapValid, isCombo, rnd}
   };
 });

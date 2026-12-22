@@ -6,6 +6,7 @@
      4. Không lấy lại được: nút vàng là giữ lại; xóa dữ liệu phải nhấn giữ → ask({giu:true, hold:true}).
    LumaConfirm.ask({kicker, art, title, lines:[html], cost, gold, currency:'gold'|'chip', okText, cancelText, giu, hold}) -> Promise<boolean>
    LumaConfirm.risk(fn): mỗi game khai "đang có gì để mất". fn() trả null (không mất gì) hoặc {lines:[html], done}; done() chạy khi người chơi chịu rời game (trả chip về ví…).
+     fn nhận true khi là rời game, false khi bỏ ván mà vẫn ở trong game: game giữ được ván dở (Bonbon) thì rời game không mất gì.
    LumaConfirm.leave(o): mọi đường rời game (nút Plaza, Back, Cài đặt, Nhiệm vụ, tin nhắn) đi qua đây. lose(o): bỏ ván nhưng vẫn ở trong game. */
 (function () {
   'use strict';
@@ -71,7 +72,7 @@
   }
   let riskFn = null;
   async function guard(o, exit) {
-    const r = riskFn && riskFn();
+    const r = riskFn && riskFn(!!exit);
     if (!r) return !open;                                   // không mất gì: đi thẳng
     if (!await ask(Object.assign({ lines: r.lines, cancelText: 'Ở LẠI', giu: true }, o))) return false;
     if (exit && r.done) await r.done();
@@ -80,7 +81,7 @@
   const leave = o => guard(Object.assign({ kicker: 'RỜI GAME', title: 'Về sảnh Plaza?', okText: 'VỀ PLAZA' }, o), true);
   const lose = o => guard(Object.assign({ kicker: 'BỎ VÁN' }, o), false);
   // game đang chạy đứng yên khi hộp mở (isOpen)
-  window.LumaConfirm = { ask, esc, risk: fn => { riskFn = fn; }, risky: () => !!(riskFn && riskFn()), leave, lose, isOpen: () => !!open };
+  window.LumaConfirm = { ask, esc, risk: fn => { riskFn = fn; }, risky: () => !!(riskFn && riskFn(true)), leave, lose, isOpen: () => !!open };
   // Trang game con (Reef, Blocks, Swim): mọi liên kết về Plaza (nút Plaza, logo, menu tạm dừng) đều đi qua leave().
   // Nút Back của điện thoại: kit/back.js.
   const gm = location.pathname.match(/^(.*\/)(?:fish|blocks|swim|bonbon)\//);

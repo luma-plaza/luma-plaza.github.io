@@ -364,4 +364,29 @@ test('normalizeSave lọc dữ liệu hỏng; màn mở khóa theo thứ tự', 
   assert.ok(M.unlocked(s, LEVELS, 0)); assert.ok(!M.unlocked(s, LEVELS, 1)); assert.ok(M.unlocked(s, LEVELS, 2));
 });
 
+
+/* ---------- ván dở ---------- */
+test('ván dở: lưu rồi mở lại thì đi tiếp ra đúng kết quả như không tắt (mọi màn, kể cả Nước cứu)', () => {
+  for (let i = 0; i < LEVELS.length; i++) {
+    const a = M.newGame(LEVELS[i], 100 + i);
+    for (let n = 0; n < 4 && !a.over; n++) {
+      const h = M.hint(a); M.swap(a, h.a, h.b);
+      if (n === 1 && !a.over) assert.ok(M.undo(a));
+      if (a.over) break;
+      const b = M.loadGame(JSON.parse(JSON.stringify(M.packGame(a))), LEVELS, '2026-12-22');
+      assert.ok(b, LEVELS[i].id + ' nước ' + n);
+      const c = M.clone(a), h2 = M.hint(a), ra = M.swap(c, h2.a, h2.b), rb = M.swap(b, h2.a, h2.b);
+      assert.deepStrictEqual(rb.steps, ra.steps); assert.strictEqual(b.score, c.score); assert.strictEqual(b.undoLeft, c.undoLeft);
+    }
+  }
+});
+
+test('ván dở: Thử thách ngày hôm trước, màn lạ, dữ liệu hỏng thì bỏ', () => {
+  const d = M.dailyLevel(LEVELS, '2026-12-22'), g = M.newGame(d.level, d.seed), h = M.hint(g); M.swap(g, h.a, h.b);
+  const o = M.packGame(g), L = (f, day) => { const x = M.clone(o); if (f) f(x); return M.loadGame(x, LEVELS, day || '2026-12-22'); };
+  assert.ok(L()); assert.strictEqual(L(null, '2026-12-23'), null);
+  for (const f of [x => { x.id = 'la'; }, x => { x.moves++; }, x => { x.cells.pop(); }, x => { x.score = -5; }, x => { x.rs = 'a'; }, x => { x.undoLeft = 9; }, x => { x.undo.moves = 0; }, x => { x.collected = {9: 1}; }, x => { x.cells = x.cells.map(r => r.map(c => c && {k: 'p', c: 99, s: '', i: 0})); }]) assert.strictEqual(L(f), null, String(f));
+  for (const x of [null, 1, 'a', {}, {v: 1}]) assert.strictEqual(M.loadGame(x, LEVELS, '2026-12-22'), null);
+});
+
 console.log((process.exitCode ? 'BONBON: CÓ LỖI' : 'BONBON: ĐẠT') + ' — ' + passed + ' ca');

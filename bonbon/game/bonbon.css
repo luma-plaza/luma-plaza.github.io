@@ -76,12 +76,12 @@ svg{display:block}
 .bbOvl .acts{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:6px}
 .bbOvl .acts .gold{min-width:240px;min-height:52px;font-size:18px}
 .bbOvl .acts .btnGhost{min-height:44px;padding:0 16px}
-.bbOvl.lvMode{background:radial-gradient(90% 60% at 50% 40%,rgba(42,10,20,.97),rgba(8,2,5,.99));justify-content:flex-start;padding:calc(58px + env(safe-area-inset-top)/var(--k,1)) 0 calc(14px + env(safe-area-inset-bottom)/var(--k,1))}
+.bbOvl.lvMode{background:radial-gradient(90% 60% at 50% 40%,rgba(42,10,20,.97),rgba(8,2,5,.99));justify-content:flex-start;padding:calc(12px + env(safe-area-inset-top)/var(--k,1)) 0 calc(14px + env(safe-area-inset-bottom)/var(--k,1))}
 .bbOvl.lvMode h2{display:none}
-#stage:has(.bbOvl.lvMode:not([hidden])) .bbTitle{visibility:hidden}
-.lvHero{width:100%;height:118px;flex:none;display:grid;place-items:center;margin-top:-8px;
-  background:url(../img/menu-hero.webp?v=1) center/cover;-webkit-mask:linear-gradient(transparent,#000 22%,#000 70%,transparent);mask:linear-gradient(transparent,#000 22%,#000 70%,transparent)}
-.lvHero img{width:300px;height:auto;filter:drop-shadow(0 4px 10px #000)}
+/* đầu bản đồ: logo, dưới là khay kẹo đủ cả khay và đúng giữa (ảnh gốc khay lệch phải; cắt theo viền khay để không lộ mép ảnh) */
+.lvLogo{height:62px;width:auto;flex:none;filter:drop-shadow(0 4px 10px #000)}
+.lvHero{width:100%;height:118px;flex:none;margin-top:-8px;background:url(../img/menu-hero.webp?v=1) -57px -12px/420px auto no-repeat;
+  clip-path:polygon(120px 5px,332px 5px,344px 13px,357px 100px,353px 111px,342px 116px,106px 116px,96px 111px,92px 100px,107px 13px)}
 #stage:has(.bbOvl.lvMode:not([hidden])) .bbBar{visibility:hidden}
 .lvScroll{flex:1;min-height:0;width:100%;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:center;
   -webkit-mask:linear-gradient(transparent,#000 18px,#000 calc(100% - 18px),transparent);mask:linear-gradient(transparent,#000 18px,#000 calc(100% - 18px),transparent);padding:10px 0 18px}
@@ -97,9 +97,9 @@ svg{display:block}
 .lvMap .mapLine .todo{stroke:rgba(233,194,122,.28);stroke-width:4;stroke-dasharray:1 12}
 .lvMap .mapLine .done{stroke:#e9b955;stroke-width:5;filter:drop-shadow(0 0 6px rgba(255,200,90,.55))}
 .lvMap button{position:absolute;width:76px;transform:translate(-50%,-38%)}
-.lvMap button.cur .dia{animation:curPulse 1.6s ease-in-out infinite}
+.lvMap button.dang .dia{animation:curPulse 1.6s ease-in-out infinite}
 @keyframes curPulse{50%{box-shadow:0 0 0 3px #fff3cf,0 0 26px rgba(255,209,92,1)}}
-@media (prefers-reduced-motion:reduce){.lvMap button.cur .dia{animation:none}}
+@media (prefers-reduced-motion:reduce){.lvMap button.dang .dia{animation:none}}
 .dailyBtn{display:flex;align-items:center;gap:12px;width:340px;min-height:64px;margin:6px 0 4px;padding:8px 14px;text-align:left;color:#fff1d0;
   border-bottom:1px solid rgba(233,194,122,.35)}
 .dailyBtn>svg{width:34px;height:34px;flex:none;fill:none;stroke:#ffd66b;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 8px rgba(255,200,90,.45))}
@@ -110,13 +110,14 @@ svg{display:block}
 .dailyBtn .dRw svg{width:26px;height:26px;fill:none;stroke:#7fe3a0;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .dailyBtn:disabled{opacity:.5}
 .dailyBtn:active{transform:scale(.97)}
-.lvGrid button.cur .dia{box-shadow:0 0 0 3px #fff3cf,0 0 18px rgba(255,209,92,.8)}
+.lvGrid button.dang .dia{box-shadow:0 0 0 3px #fff3cf,0 0 18px rgba(255,209,92,.8)}
 .lvGrid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:80px}
 .lvGrid .dia{width:44px;height:44px;display:grid;place-items:center;transform:rotate(45deg);
   background:linear-gradient(135deg,#ffe69a,#c98924);box-shadow:0 4px 12px #000a}
 .lvGrid .dia b{transform:rotate(-45deg);font:900 18px/1 "Be Vietnam Pro",sans-serif;color:#3a1608}
-.lvGrid button:disabled .dia{background:linear-gradient(135deg,#6b5050,#3a2626)}
-.lvGrid button:disabled .dia b{color:#c9a8a0}
+.lvMap button:disabled{opacity:1;filter:none}          /* ô phải đặc, không thì đường chấm chạy xuyên qua số */
+.lvGrid button:disabled .dia{background:linear-gradient(135deg,#3f2a2c,#261517)}
+.lvGrid button:disabled .dia b{color:#a88a83}
 .lvGrid .ss{font-size:11px;letter-spacing:1px;color:#ffd15c;text-shadow:var(--tsh);min-height:16px}
 .lvGrid .ss i{color:#5b4040;font-style:normal}
 
@@ -128,3 +129,4 @@ svg{display:block}
 @keyframes conf{to{transform:translate(0,var(--sh,900px)) rotate(var(--r));opacity:.2}}
 
 .bbTitle{line-height:0}.bbTitle img{height:48px;margin:-4px 0;width:auto;display:block;filter:drop-shadow(0 2px 4px #000c)}
+.bbFps{position:absolute;left:8px;bottom:calc(74px + env(safe-area-inset-bottom,0px)/var(--k,1));z-index:9;margin:0;font:700 12px/1.35 ui-monospace,monospace;color:#b6ffb0;text-shadow:0 1px 2px #000,0 0 4px #000;pointer-events:none;white-space:pre}
