@@ -565,13 +565,14 @@ new GLTFLoader().load('models/road.glb', gl => {
   const loadRoad = (u, an) => { const t = new THREE.TextureLoader().load(u); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = an; return t; };
   const tex = loadRoad(gfx === 'hd' ? 'img/road_bake.webp' : 'img/road_bake_sd.webp', gfx === 'hd' ? 8 : 4);
   const detTex = new THREE.TextureLoader().load('img/road_detail.webp'); detTex.wrapS = detTex.wrapT = THREE.RepeatWrapping; detTex.flipY = false; detTex.anisotropy = 4;
-  const detU = {value: gfx === 'hd' ? .34 : 0};
+  const nrmTex = new THREE.TextureLoader().load('img/road_normal.webp'); nrmTex.wrapS = nrmTex.wrapT = THREE.RepeatWrapping; nrmTex.flipY = false; nrmTex.anisotropy = 4;
+  const detU = {value: gfx === 'hd' ? .24 : 0}, nrmU = {value: gfx === 'hd' ? .85 : 0};
   const gMat = new THREE.MeshBasicMaterial({map: tex, toneMapped: false, color: 0xd4d4d4});
   gMat.onBeforeCompile = sh => {                      // lớp hạt cát lặp lại nhân lên ảnh nướng: thêm chi tiết mịn mà không tốn thêm tam giác
-    sh.uniforms.dMap = {value: detTex}; sh.uniforms.uDet = detU;
-    sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'uniform sampler2D dMap; uniform float uDet;\nvoid main() {').replace('#include <map_fragment>', '#include <map_fragment>\n  if (uDet > .001) diffuseColor.rgb *= 1.0 + (texture2D(dMap, vMapUv * vec2(16., 12.)).r - .5) * uDet * 2.0;');
+    sh.uniforms.dMap = {value: detTex}; sh.uniforms.uDet = detU; sh.uniforms.nMap = {value: nrmTex}; sh.uniforms.uNrm = nrmU;
+    sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'uniform sampler2D dMap, nMap; uniform float uDet, uNrm;\nvoid main() {').replace('#include <map_fragment>', '#include <map_fragment>\n  if (uDet > .001) diffuseColor.rgb *= 1.0 + (texture2D(dMap, vMapUv * vec2(16., 12.)).r - .5) * uDet * 2.0;\n  if (uNrm > .001) { vec3 nn = normalize(texture2D(nMap, vMapUv * vec2(16., 12.)).xyz * 2.0 - 1.0); vec3 Ld = normalize(vec3(-.5, .45, .74)); diffuseColor.rgb *= 1.0 + (dot(nn, Ld) / Ld.z - 1.0) * uNrm; }');
   };
-  roadGfx = {mat: gMat, detU, an: t => { tex.anisotropy = t === 'hd' ? 8 : 4; }, swap: t => { const nt = loadRoad(t === 'hd' ? 'img/road_bake.webp' : 'img/road_bake_sd.webp', t === 'hd' ? 8 : 4); gMat.map.dispose(); gMat.map = nt; gMat.needsUpdate = true; detU.value = t === 'hd' ? .34 : 0; }};
+  roadGfx = {mat: gMat, detU, an: t => { tex.anisotropy = t === 'hd' ? 8 : 4; }, swap: t => { const nt = loadRoad(t === 'hd' ? 'img/road_bake.webp' : 'img/road_bake_sd.webp', t === 'hd' ? 8 : 4); gMat.map.dispose(); gMat.map = nt; gMat.needsUpdate = true; detU.value = t === 'hd' ? .24 : 0; nrmU.value = t === 'hd' ? .85 : 0; }};
   let ground = null, peb = null; gl.scene.traverse(o => { if (o.isMesh) { if (o.name.startsWith('road_ground')) ground = o; else if (o.name.startsWith('road_pebbles')) peb = o; } });
   if (!ground) return;
   /* 8 đoạn lát đường vẽ bằng InstancedMesh: mặt đường, sỏi, dải lụa, 2 kiểu dải trang trí = 5 lệnh vẽ (trước là 32) */
@@ -699,6 +700,18 @@ invulAura.scale.set(.85, .85, 1.25); fishSpr.add(invulAura);
 let hitAnim = 0, hitSlow = 0;
 let sprMesh = null, sprKey = '', sprFlip = 1, sprDir = 1;
 const shadowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 2, 32, 32, 30); gr.addColorStop(0, 'rgba(0,25,40,.65)'); gr.addColorStop(1, 'rgba(0,25,40,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+/* Bóng mềm dưới chướng ngại: một InstancedMesh (1 lệnh vẽ) quầng tối mờ dưới san hô, đá, cọc lưới, sứa, cá mập; sứa bay nên bóng nhạt hơn */
+const SHADOW_MAX = 40;
+const iShadow = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({map: shadowTex, transparent: true, depthWrite: false, opacity: .8, polygonOffset: true, polygonOffsetFactor: -2}), SHADOW_MAX);
+iShadow.frustumCulled = false; iShadow.count = 0; iShadow.instanceMatrix.setUsage(THREE.DynamicDrawUsage); iShadow.renderOrder = 1; world.add(iShadow);
+const SHADOW_SZ = {coral: [2.1, 1.9], rock: [2.4, 2.1], net: [LW * 1.0, 1.1], jelly: [1.5, 1.5], shark: [1.8, 3.4]};
+let sn = 0;
+function shadowAdd(x, z, h, o, dz) {
+  const sz = SHADOW_SZ[o.type]; if (!sz || sn >= SHADOW_MAX) return;
+  const fade = dz > 38 ? Math.max(0, 1 - (dz - 38) / 14) : 1, f = (o.type === 'jelly' ? .6 : 1) * fade;
+  _p.set(x, .075, z); _q.setFromAxisAngle(AY, -h); _s.set(sz[0] * f, 1, sz[1] * f); _m.compose(_p, _q, _s); iShadow.setMatrixAt(sn++, _m);
+}
+
 const blob = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.6).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({map: shadowTex, transparent: true, depthWrite: false})); blob.position.y = .05; scene.add(blob);
 const sprTint = {silver: 0xe6eeff, crystal: 0xb8f2ff};
 /* Cá 3D dựng NGAY LÚC CHẠY bằng hình học tròn kín (watertight loft) + vây/đuôi liền mạch,
@@ -1425,7 +1438,7 @@ function frame(now) {
     }
   }
   if (g) {
-    const seen = new Set(); pearlBegin();
+    const seen = new Set(); pearlBegin(); sn = 0;
     for (const o of g.obs) {
       const dz = o.z - dist; if (dz > 52 || dz < -7) continue;
       if (o.type === 'pearl') { if (!o.hit) { const qp = R.pathPos(gg, o.z, R.laneX(o.lane)), opy = o.tier ? R.elevAt(o.z, 1, gg) : 0; pearlAdd(qp.x, opy + 1 + Math.sin(tt * 3 + o.z) * .08, qp.z, dz, tt, o.z); } continue; }
@@ -1442,6 +1455,7 @@ function frame(now) {
       }
       const isItem = o.type === 'pearl' || o.type === 'ring' || o.type === 'chest';
       v.visible = !o.hit || !isItem;
+      if (!o.hit && !o.tier) shadowAdd(q.x, q.z, q.h, o, dz);
       v.position.set(q.x, oy + (o.type === 'pearl' ? Math.sin(tt * 3 + o.z) * .08 : o.type === 'chest' ? Math.sin(tt * 2.2 + o.z) * .06 : 0), q.z);
       v.rotation.y = o.type === 'pearl' ? tt * 2 : o.type === 'ring' ? -q.h : o.type === 'chest' ? Math.sin(tt * 1.4 + o.z) * .25 : -q.h;
       if (o.type === 'jelly') v.position.y = oy + Math.sin(tt * 2 + o.z) * .15;
@@ -1450,9 +1464,9 @@ function frame(now) {
       if (o.type === 'ring' && v.visible) { v.userData.rf.inner.rotation.z = tt * 3.5; v.userData.rf.outer.rotation.z = -tt * .8; }
       if (o.type === 'chest' && v.visible) { v.userData.cf.top.rotation.x = -.62 + Math.sin(tt * 2.5) * .12; }
     }
-    pearlEnd();
+    pearlEnd(); iShadow.count = sn; iShadow.instanceMatrix.needsUpdate = true;
     for (const [o, v] of views) if (!seen.has(o)) { v.removeFromParent(); views.delete(o); }
-  } else if (pn) { pn = 0; pearlEnd(); }
+  } else { if (pn) { pn = 0; pearlEnd(); } if (sn) { sn = 0; iShadow.count = 0; } }
   // cá (theo độ cao Tầng 1 hoặc cầu Tầng 2 sau khi lên dốc riêng 1 làn; hết ván ẩn hẳn để không nháy)
   const air = g ? R.air(g) : 0, deep = g ? R.deep(g) : 0, x = g ? g.x : 0, baseY = g ? g.elev : 0, pitch = g ? g.pitch : 0;
   fish.position.set(x, baseY + .95 + air - deep * .68 + Math.sin(tt * 4) * .03, 0);
