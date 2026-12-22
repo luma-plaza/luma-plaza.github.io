@@ -136,3 +136,7 @@ button.pri{color:var(--gray-0);font-weight:700;text-shadow:0 1px 1px rgba(var(--
 .ccopy{margin:2px 0 14px;font-size:12px}
 .ccopy a{color:var(--gold-2);text-decoration:none;border-bottom:1px solid rgba(var(--gold-2-rgb),.35)}
 
+
+/* Điện thoại: cuộn bằng ngón tay, không hiện thanh cuộn kiểu máy tính ở bất kỳ khung cuộn nào */
+*{scrollbar-width:none}
+*::-webkit-scrollbar{display:none;width:0;height:0}

@@ -680,8 +680,14 @@
     overlay('<h2>Tạm dừng</h2>' + settingsHtml() + '<button class="btnGold" id="goBtn">TIẾP TỤC</button>' +
       '<button class="btnGhost" id="setBtn">Điều khiển &amp; âm lượng</button>' + (g && g.mode === 'learn' ? '' : '<button class="btnGhost" id="decoBtn">Trang trí bàn</button>') +
       (g && g.mode === 'learn' ? '<button class="btnGhost" id="reBtn">Thoát hướng dẫn</button>' : g && (g.mode === 'zen' || g.mode === 'daily') ? '<button class="btnGhost" id="reBtn">Kết thúc ván</button>' : '<button class="btnGhost" id="reBtn">Chơi lại từ đầu</button>') +
+      (g && g.mode === 'learn' ? '' : '<button class="btnGhost" id="chModeBtn">Đổi chế độ</button>') +
       '<a class="btnGhost" href="../index.html">Về Plaza</a>');
     $('goBtn').onclick = resume;
+    if ($('chModeBtn')) $('chModeBtn').onclick = async () => {
+      const warn = g && g.mode === 'daily' ? 'Thử thách ngày chỉ chơi một lần mỗi ngày: thoát bây giờ là mất lượt hôm nay.' : 'Ván đang chơi sẽ bị bỏ.';
+      if (!await LumaConfirm.ask({kicker: 'ĐỔI CHẾ ĐỘ', title: 'Bỏ ván này để chọn chế độ khác?', lines: [warn], okText: 'ĐỔI CHẾ ĐỘ', cancelText: 'Ở LẠI'})) return;
+      g = null; vsBot = null; botAI = null; lessonBar(); showReady();
+    };
     $('reBtn').onclick = () => { if (g && g.mode === 'learn') leaveLesson(); else if (g && (g.mode === 'zen' || g.mode === 'daily')) { g.over = true; endGame(); } else start(); };
     if ($('decoBtn')) $('decoBtn').onclick = () => showDeco(showPause);
     $('setBtn').onclick = () => showSettings(showPause);

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#12060c">
 <title>LUMA PLAZA — Sảnh 3D (bản thử S0)</title>
-<style>
+<style>*{scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;height:0}
   html,body{margin:0;height:100%;background:#050205;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;
     font-family:"Be Vietnam Pro",system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
   #wrap{position:relative;margin:0 auto;width:min(100vw,450px);height:100dvh;max-height:1060px;overflow:hidden;background:#12060c;touch-action:none}
@@ -141,7 +141,7 @@
 <div id="wrap">
   <canvas id="cv" aria-label="Sảnh 3D LUMA Plaza"></canvas>
   <div id="grade" aria-hidden="true"></div>
-  <div id="lpVer" style="position:absolute;right:10px;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:12;pointer-events:none;font:600 10.5px/1 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:.04em;color:rgba(255,244,210,.78);text-shadow:0 1px 3px #000">v0.3.0 · build lpz-v216</div>
+  <div id="lpVer" style="position:absolute;right:10px;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:12;pointer-events:none;font:600 10.5px/1 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:.04em;color:rgba(255,244,210,.78);text-shadow:0 1px 3px #000">v0.3.0 · build lpz-v218</div>
   <div id="tags" aria-hidden="true"></div>
   <div class="hud" id="top">
     <button class="me" id="btnMe" aria-label="Hồ sơ"><b id="meLv">1</b></button>
@@ -186,6 +186,6 @@
 <script src="../core/plaza.js"></script>
 <script src="../plaza/webbar.js"></script>
 <script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>
-<script type="module" src="sanh3d.js?v=112"></script>
+<script type="module" src="sanh3d.js?v=113"></script>
 </body>
 </html>
