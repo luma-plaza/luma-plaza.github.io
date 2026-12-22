@@ -3,6 +3,11 @@ import { Room, newCode, TURN_MS, DROP_MS, GONE_MS } from './src/room.js';
 import MD from '../poker/core/modes.js';
 import TB from '../poker/core/table.js';
 import BOT from '../poker/core/bot.js';
+import CARDS from '../poker/core/cards.js';
+// Mọi ngẫu nhiên (bot lẫn xáo bài) chạy theo hạt giống cố định: lần nào cũng ra một kết quả, hỏng là do mã đổi chứ không do may rủi.
+// Thử hạt giống khác: SEED=123 node test-room.mjs
+const SEED = Number(process.env.SEED) || 2212;
+{ const g = CARDS.seeded(SEED); Math.random = g; globalThis.crypto.getRandomValues = a => { for (let i = 0; i < a.length; i++) a[i] = Math.floor(g() * 4294967296); return a; }; }
 const res = []; let bad = 0;
 const ok = (c, name, extra) => { res.push((c ? 'ok   ' : 'FAIL ') + name + (extra ? '  ' + extra : '')); if (!c) bad++; };
 
@@ -55,7 +60,7 @@ let seed = 7; const rng = () => (seed = (seed * 16807) % 2147483647) / 214748364
   ok(!o.leaks, 'không ai thấy bài úp của người khác trong lúc chơi');
   const js = JSON.stringify(o.msgs);
   ok(!/"deck"|"hole"/.test(js) && o.msgs.every(e => e.t !== 'deal' || !e.cards), 'sự kiện gửi đi không mang bộ bài hay bài úp');
-  ok(o.msgs.some(e => e.t === 'showdown') && o.msgs.some(e => e.t === 'tell'), 'có so bài và cử chỉ bot trong luồng sự kiện');
+  ok(o.msgs.some(e => e.t === 'showdown'), 'có so bài trong luồng sự kiện');
   ok(!js.includes(A) && !js.includes(B) && !JSON.stringify(r.viewFor(B)).includes(A), 'khóa bí mật của người chơi không bao giờ bị gửi đi');
 }
 
@@ -87,10 +92,12 @@ let seed = 7; const rng = () => (seed = (seed * 16807) % 2147483647) / 214748364
   ok(r.bot('a', 4, clock.t) === null && r.s.T.seats[4].bot, 'chạm ghế trống mời người chơi máy');
   run(r, clock, [], {}, () => r.s.T.hand && !r.s.T.hand.done);
   ok(!!r.s.T.hand, 'có thêm một người là bàn chạy');
-  ok(r.unbot('a', 4, clock.t) === null && r.s.T.seats[4], 'mời ra giữa ván: chơi nốt ván');
+  const cu = r.s.T.seats[4].pub;
+  ok(cu && r.unbot('a', 4, clock.t) === null && r.s.T.seats[4], 'mời ra giữa ván: chơi nốt ván');
   run(r, clock, [], {}, () => r.s.T.hand.done);
   r.step(clock.t + 1);
-  ok(!r.s.T.seats[4], 'hết ván thì ghế trống lại');
+  // ghế vừa trống có thể được người khác tự vào ngồi ngay (khoảng 3%, đúng luật bàn)
+  ok(!r.s.T.seats.some(x => x && x.pub === cu), 'hết ván thì người được mời ra không còn ngồi ở bàn');
 }
 
 // 4. rớt mạng, vào lại, lưu/nạp, người thứ 10 chờ ghế
@@ -189,16 +196,16 @@ let seed = 7; const rng = () => (seed = (seed * 16807) % 2147483647) / 214748364
   }
   // thời gian nghĩ và đồng hồ lượt
   const clock = { t: 1000 }, waits = [];
-  for (let k = 0; k < 400 && waits.length < 40; k++) {
-    r.step(clock.t);
+  for (let k = 0; k < 4000 && waits.length < 150; k++) {
+    r.step(clock.t); ['kA', 'kB'].forEach(x => { const i = r.seatOf(x); if (i >= 0 && r.s.T.seats[i].stack <= 0) r.rebuy(x, 5000, clock.t); });
     const H = r.s.T.hand;
     if (H && !H.done && r.s.T.seats[H.toAct].bot && r.s.botAt) { if (!waits.length || waits[waits.length - 1].q !== r.s.seq) waits.push({ ms: r.s.botAt - clock.t, dl: r.s.deadline - clock.t, q: r.s.seq }); clock.t = r.s.botAt; continue; }
-    if (H && !H.done) { const i = H.toAct, key = r.seatOf('kA') === i ? 'kA' : 'kB'; const L = TB.legal(r.s.T); r.act(key, { type: L.canCheck ? 'check' : 'call' }, clock.t); continue; }
-    clock.t = r.wake() || clock.t + 1000;
+    if (H && !H.done && !r.s.T.seats[H.toAct].bot) { const i = H.toAct, key = r.seatOf('kA') === i ? 'kA' : 'kB'; const L = TB.legal(r.s.T); r.act(key, { type: L.canCheck ? 'check' : 'call' }, clock.t); continue; }
+    clock.t = Math.max(clock.t + 50, r.wake() || clock.t + 1000); // chờ ván mới, hoặc bot treo máy để hết giờ
   }
   const ms = waits.map(w => w.ms);
   const med = ms.slice().sort((a, b) => a - b)[ms.length >> 1];
-  ok(ms.length >= 20 && Math.min(...ms) < 1000 && Math.max(...ms) > 1.5 * med && med < 2500, 'bot nghĩ nhanh như người thật, lúc nhanh lúc chậm hơn', 'trung vị ' + med + ' ms, ' + Math.min(...ms) + '–' + Math.max(...ms) + ' ms, ' + ms.length + ' lượt');
+  ok(ms.length >= 100 && Math.min(...ms) < 1000 && Math.max(...ms) > 1.5 * med && med < 2500, 'bot nghĩ nhanh như người thật, lúc nhanh lúc chậm hơn', 'trung vị ' + med + ' ms, ' + Math.min(...ms) + '–' + Math.max(...ms) + ' ms, ' + ms.length + ' lượt');
   ok(waits.every(w => w.dl === 20000), 'lượt bot cũng có đồng hồ 20 giây như người');
   ok(Object.values(r.s.minds).some(m => Object.keys(m.opp).length >= 2), 'bot nhớ hành động công khai của đối thủ');
 }
@@ -233,17 +240,23 @@ let seed = 7; const rng = () => (seed = (seed * 16807) % 2147483647) / 214748364
 }
 // 10. Lớp người thật (Sếp 22/12): bot nói ít và đúng lúc, treo máy, rời bàn, khoe bài, úp bài; người thật không còn "cử chỉ"
 {
-  const clock = { t: 0 }, bots = [1, 2, 3, 4, 5, 6].map(i => ({ seat: i, id: '', name: '', stack: 5000 }));
-  const r = Room.create({ code: newCode(), mode: 'cash', room: 'c1', bots }, 0);
-  const A = 'khoa-nguoi-that'; r.join(A, 'Nguyễn Hải Duy', 0, 5000); r.muck(A, true);
-  let hands = 0; const end0 = r.endHand.bind(r);
-  r.endHand = now => { hands = r.s.T.hand.n; end0(now); const i = r.seatOf(A); if (i >= 0 && r.s.T.seats[i].stack <= 0) r.rebuy(A, 5000, now);
-    if (r.s.T.seats.filter(x => x && x.bot).length < 3) [1, 2, 3, 4, 5, 6, 7, 8].forEach(j => { if (!r.s.T.seats[j]) r.bot(A, j, now); }); };
-  const o = run(r, clock, [A], { [A]: randomPol(rng) }, () => hands >= 300, 900000);
+  // gom 3 bàn, mỗi bàn 300 ván: tính người mỗi bàn một khác, một bàn thì có khi toàn người im hoặc không ai treo máy
+  const o = { msgs: [], leaks: 0 }, A = 'khoa-nguoi-that'; let hands = 0, meSeat = -1, du = true;
+  for (let b = 0; b < 3; b++) {
+    const clock = { t: 0 }, bots = [1, 2, 3, 4, 5, 6].map(i => ({ seat: i, id: '', name: '', stack: 5000 }));
+    const r = Room.create({ code: newCode(), mode: 'cash', room: 'c1', bots }, 0);
+    r.join(A, 'Nguyễn Hải Duy', 0, 5000); r.muck(A, true);
+    let h1 = 0; const end0 = r.endHand.bind(r);
+    r.endHand = now => { h1 = r.s.T.hand.n; end0(now); const i = r.seatOf(A); if (i >= 0 && r.s.T.seats[i].stack <= 0) r.rebuy(A, 5000, now);
+      if (r.s.T.seats.filter(x => x && x.bot).length < 3) [1, 2, 3, 4, 5, 6, 7, 8].forEach(j => { if (!r.s.T.seats[j]) r.bot(A, j, now); }); };
+    const o1 = run(r, clock, [A], { [A]: randomPol(rng) }, () => h1 >= 300, 900000);
+    o.msgs.push(...o1.msgs); o.leaks += o1.leaks; hands += h1; if (h1 < 300) du = false;
+    ok(b === 0 || r.seatOf(A) === meSeat, 'người thật giữ ghế (bàn ' + (b + 1) + ')'); meSeat = r.seatOf(A);
+  }
   const chats = o.msgs.filter(e => e.t === 'room' && e.kind === 'chat'), botHands = hands * 6;
-  ok(hands >= 300 && !o.leaks, '300 ván với 6 bot: không kẹt, không rò bài', hands + ' ván');
-  ok(chats.length > 10 && chats.length < botHands * .12, 'bot có nói chuyện nhưng ít (đa số im lặng)', chats.length + ' câu / ' + botHands + ' lượt-ván');
-  const meSeat = r.seatOf(A);
+  ok(du && !o.leaks, '3 bàn, mỗi bàn 300 ván với 6 bot: không kẹt, không rò bài', hands + ' ván');
+  ok(chats.length > 20 && chats.length < botHands * .12, 'bot có nói chuyện nhưng ít (đa số im lặng)', chats.length + ' câu / ' + botHands + ' lượt-ván');
+  ok(o.msgs.some(e => e.t === 'tell'), 'có cử chỉ bot trong luồng sự kiện');
   ok(o.msgs.filter(e => e.t === 'tell').every(e => e.seat !== meSeat), 'người thật không còn bị gắn cử chỉ');
   ok(o.msgs.filter(e => e.t === 'tell').every(e => !/vuốt cằm|gõ ngón tay|nhìn chồng chip/.test(e.text)), 'không còn chữ cử chỉ kiểu cũ');
   const tmo = o.msgs.filter(e => e.t === 'room' && e.kind === 'timeout' && e.seat !== meSeat).length;
@@ -264,5 +277,5 @@ let seed = 7; const rng = () => (seed = (seed * 16807) % 2147483647) / 214748364
   r.drain(); ok(r.show(wk, clock.t) === null && r.drain().some(e => e.t === 'show' && e.cards.length === 2), 'thắng không ai theo: lật khoe được, cả bàn nhận 2 lá');
   ok(r.viewFor(other).v.players[+w].cards, 'người kia thấy bài đã khoe');
 }
-console.log(res.join('\n')); console.log(bad ? `\n${bad} LỖI` : `\nĐẠT ${res.length}/${res.length}`);
+console.log(res.join('\n')); console.log(bad ? `\n${bad} LỖI (SEED=${SEED})` : `\nĐẠT ${res.length}/${res.length}`);
 if (bad) process.exit(1);
