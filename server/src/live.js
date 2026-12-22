@@ -67,6 +67,8 @@ export class Live {
     this.toHost({ t: 'w', list: this.list().filter(x => code && x.c !== code) });
     return true;
   }
+  // hộp bị xóa: ngắt mọi máy đang nối (chủ phòng, người xem, đường báo tin)
+  shut() { this.drop('', 'off'); ['h', 'i'].forEach(t => this.socks(t).forEach(w => { try { w.close(4000, 'bye'); } catch (e) {} })); this.log = []; }
   gone(ws) {
     const a = ws.deserializeAttachment(); if (!a || a.role === 'i') return;
     if (a.role === 'h') { if (!this.socks('h').some(w => w !== ws)) { this.log = []; this.toViewers({ t: 'off' }); } }

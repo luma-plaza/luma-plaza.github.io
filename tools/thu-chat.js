@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Thử nhắn tin bằng hai Chrome ẩn với máy chủ thử trên máy: An mở chat ngay trong game Blocks (bảng nhúng), Bình ở sảnh 2D.
    Trước đó: cd server; npx wrangler dev --port 8787. Chạy: node tools/thu-chat.js <thư-mục-ảnh> [rộngxcao] [lệch-cổng] [vi|en]
-   Thử web thật: WEB=https://luma-plaza.github.io node tools/thu-chat.js … (tạo 3 tài khoản thử trên máy chủ, xong thì hủy kết bạn)
+   Thử web thật: WEB=https://luma-plaza.github.io node tools/thu-chat.js … (tạo 3 tài khoản thử trên máy chủ, xong thì xóa hẳn)
    Kiểm: tin tới tức thì, đang soạn, đã xem, trả lời, cảm xúc, thu hồi, rủ chơi, mất mạng vẫn không mất tin, nút Back, thông báo khi không mở chat, lỗi bố cục. */
 const { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path'), http = require('http');
 const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'].find(fs.existsSync);
@@ -37,7 +37,7 @@ async function may(ten, cong, me) {
   return o;
 }
 const xong = () => { may_.forEach(m => m.tat()); sv.close(); console.log(hong ? 'HỎNG ' + hong : 'ĐẠT ' + CO); setTimeout(() => process.exit(hong ? 1 : 0), 900); };
-setTimeout(() => { ok('xong trong 100 giây', false); xong(); }, 100000).unref();
+setTimeout(() => { ok('xong trong 130 giây', false); xong(); }, 130000).unref();
 const CO_TIN = x => `[...document.querySelectorAll('#dm .dmX')].some(e=>e.textContent===${JSON.stringify(x)})`, CUOI = `(l=>l[l.length-1])(document.querySelectorAll('#dm .dmM'))`, EN = NG === 'en';
 (async () => {
   const tao = async (n, av) => { const k = Array.from({ length: 32 }, () => 'abcdefghjkmnpqrstuvwxyz23456789'[Math.random() * 31 | 0]).join(''), r = await api(null, 'hello', { k, name: n, lv: 7, av }); return { c: r.code, k }; };
@@ -69,7 +69,20 @@ const CO_TIN = x => `[...document.querySelectorAll('#dm .dmX')].some(e=>e.textCo
     await A.gui('tin lúc Bình ở danh sách'); ok('danh sách nhảy tin mới ngay', await B.doi(`document.querySelector('.frRow.moi .frLast')?.textContent.includes('tin lúc Bình')`, 4000));
     if (EN) { const s = await A.j(`document.querySelector('#dm').innerText`) + await B.j(`document.querySelector('#friendsOvl').innerText+(LpLang.missing?LpLang.missing().join('|'):'')`); ok('tiếng Anh: hết chữ giao diện tiếng Việt', !/Đã gửi|Đã xem|Hôm nay|Tin mới|Trả lời|Rủ bạn/.test(s)); }
     await B.nut('#friendsOvl [data-close]'); await nghi(500); await B.j(`document.querySelector('#lMe')?.click()`); await nghi(900); await B.anh('11-ho-so'); await B.soi('hồ sơ');
+    // xóa hồ sơ bạn bè: sạch ở cả hai phía, không tự tạo mã mới, bấm mới tạo lại
+    const NGAY = `parseInt(new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10).replace(/-/g,''),10)`;
+    await api(mC, 'hello', { name: 'Chi', lv: 7, av: 'p4', s: { hd: 9100, hy: +(await B.j(NGAY)) } }); await api(mA, 'hello', { name: 'An', lv: 7, av: 'p2' }); await A.j(`localStorage.setItem('lpBonbonState',JSON.stringify({daily:{day:'2020-01-01',best:9999}}))`);
+    await A.di('index.html?lobby=2d&open=friends'); await A.doi(`document.querySelectorAll('.frRow').length===2`); await A.j(`document.querySelector('[data-lb=hd]').click()`);
+    ok('bảng điểm Bonbon hôm nay: chỉ tính điểm của hôm nay', await A.doi(`(l=>l.length===1&&/Chi/.test(l[0].textContent)&&/9[.,]1/.test(l[0].textContent))(document.querySelectorAll('.lbRow'))`), await A.j(`document.querySelector('#frList').innerText`)); await A.anh('12-bang-diem'); await A.soi('bảng điểm');
+    await B.di('index.html?lobby=2d&open=friends'); await B.doi(`!!document.querySelector('.frRow')`); await nghi(900); await B.j(`document.querySelector('[data-a=bye]').scrollIntoView({block:'end'})`); await nghi(200); await B.anh('13-xoa'); await B.soi('cuối danh sách bạn');
+    await B.nut('[data-a=bye]'); await B.doi(`!!document.querySelector('.cfm:not(.out) .cfmOk')`, 3000); await nghi(700); await B.anh('14-hoi-xoa'); await B.j(`document.querySelector('.cfmOk').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))`);
+    ok('nhấn giữ thì xóa', await B.doi(`!!document.querySelector('#frNew')`, 6000)); await nghi(500); await B.anh('15-da-xoa'); await B.soi('đã xóa hồ sơ');
+    ok('máy An gỡ Bình ngay', await A.doi(`document.querySelectorAll('.frRow').length===1`, 5000)); ok('máy chủ: mã cũ không còn', (await api(mB, 'me')).gone === true && (await api(mA, 'chat', { with: mB.c })).err !== undefined);
+    await B.cmd('Page.addScriptToEvaluateOnNewDocument', { source: `if(sessionStorage.xoaRoi)localStorage.removeItem('lpMe');` }); await B.j(`sessionStorage.xoaRoi=1`); await B.di('index.html?lobby=2d&open=friends'); await B.doi(`!!document.querySelector('#frNew')`); await nghi(3500);
+    ok('mở lại Plaza: không tự tạo mã mới', await B.j(`!localStorage.getItem('lpMe')&&!!document.querySelector('#frNew')`)); await B.nut('#frNew');
+    ok('bấm tạo hồ sơ: có mã mới', await B.doi(`(m=>!!m&&!!m.c&&m.c!==${JSON.stringify(mB.c)}&&!document.querySelector('#frNew')&&document.querySelector('#frMyCode').textContent.replace(' ','')===m.c)(JSON.parse(localStorage.getItem('lpMe')||'null'))`, 6000)); const moi = await B.j(`JSON.parse(localStorage.getItem('lpMe'))`); if (moi && moi.c) await api(moi, 'bye');
   } catch (e) { ok('chạy hết kịch bản', false, e.stack); }
-  for (const m of [mB, mC]) await api(mA, 'remove', { who: m.c }).catch(() => {});
+  for (const m of [mB, mC]) await api(m, 'bye').catch(() => {});
+  await api(mA, 'bye').catch(() => {});                          // xong thì xóa hẳn tài khoản thử, không để rác trên máy chủ
   xong();
 })();

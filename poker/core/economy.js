@@ -181,7 +181,7 @@
     var e = spendGold(s, p.n); if (e) return e;
     bundle(id).items.forEach(function (k) { s.owned[k] = 1; }); return null;
   }
-  function equip(s, id) { var it = item(id); if (!it) return 'Không có món này'; if (!owns(s, id)) return 'Chưa sở hữu'; s.eq[it.slot] = id; return null; }
+  function equip(s, id) { var it = item(id); if (!it) return 'Không có món này'; if (!owns(s, id)) return 'Chưa sở hữu'; s.eq[it.slot] = id; s.eqAt = Date.now(); return null; }   // eqAt: lần đổi đồ gần nhất, để tab cũ không ghi đè
 
   // 3 nhiệm vụ ngày, chọn theo ngày (cùng ngày ra cùng bộ, khỏi lưu ngẫu nhiên)
   function dailyIds(today) { var d = dayNum(today), out = [], i = 0; while (out.length < 3) { var q = DAILY_POOL[(d * 7 + i * 5) % DAILY_POOL.length]; if (out.indexOf(q.id) < 0) out.push(q.id); i++; } return out; }

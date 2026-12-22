@@ -95,13 +95,14 @@
       W.chips = Math.max(0, Math.floor(sw.chips) - tableStack());
       W.gold = Math.max(0, Math.floor(sw.gold));
       W._swAt = sw.updatedAt;
+      keepOwned();                                           // tab kia vừa mua hay đổi đồ: nhận trước, đừng ghi bản cũ đè lên
       LP.ls.set('lpWallet', ECO.pack(W));
       return true;
     }
     return false;
   }
   // đồ đã sở hữu chỉ có thêm, không mất: tab khác (mở game 2 nơi) có thể ghi ví cũ đè lên → gộp lại trước khi lưu (bản có kiểm mã)
-  const keepOwned = () => { const o = ECO.unpack(LP.ls.get('lpWallet') || 'null').owned || {}; Object.keys(o).forEach(k => { if (o[k]) W.owned[k] = 1; }); };
+  const keepOwned = () => { const s = ECO.unpack(LP.ls.get('lpWallet') || 'null'), o = s.owned || {}; Object.keys(o).forEach(k => { if (o[k]) W.owned[k] = 1; }); if ((s.eqAt || 0) > (W.eqAt || 0)) { W.eq = s.eq; W.eqAt = s.eqAt; setTimeout(() => G.reskin && G.reskin()); } };   // đồ đang dùng: lần đổi sau cùng thắng
   addEventListener('storage', e => { if (e.key === 'lpWallet') keepOwned(); });
   const saveW = (noSync, skipSW) => {
     keepOwned();

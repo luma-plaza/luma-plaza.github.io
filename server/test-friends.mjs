@@ -6,7 +6,7 @@ const ok = (c, n, x) => { res.push((c ? 'ok   ' : 'FAIL ') + n + (x !== undefine
 let T = 1000000;
 const now = () => T;
 const boxes = {}, tin = {}, khoCua = {};   // tin: những gì máy chủ báo ngay tới máy đang mở của từng người
-const kho = () => { const m = new Map(); return { get: async k => structuredClone(m.get(k)), put: async (k, v) => { m.set(k, structuredClone(v)); }, del: async k => { m.delete(k); }, m }; };
+const kho = () => { const m = new Map(); return { get: async k => structuredClone(m.get(k)), put: async (k, v) => { m.set(k, structuredClone(v)); }, del: async k => { m.delete(k); }, wipe: async () => { m.clear(); }, m }; };
 const boxOf = c => boxes[c] || (boxes[c] = new Box(khoCua[c] = khoCua[c] || kho(), peer, now, null, o => (tin[c] = tin[c] || []).push(o)));
 const peer = c => async (act, body) => boxOf(c).inner(act, JSON.parse(JSON.stringify(body)));
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -173,6 +173,28 @@ const nc = (await call(A, { a: 'me', k: kA, full: 1 })).friends.find(f => f.code
 ok(!/[<>]/.test(nc) && nc.length <= 18, 'tên có thẻ HTML / quá dài bị lọc', nc);
 // hộp gọi nhau không có khóa: chỉ đi qua đường trong, máy khách không gọi được (worker chỉ chuyển /pub)
 ok((await boxOf(A).inner('in_inv', { from: 'ZZZZZZZZ', room: { code: 'K7Q2MX' } })).err, 'lời mời giả từ người lạ bị bỏ');
+
+{ // Card báo hồ sơ không kèm thống kê: kỷ lục cho bảng điểm phải còn
+  await call(C, { a: 'hello', k: kC, name: 'Chi', lv: 1, s: { bb: 777, hd: 5200, hy: 20261222 } }); await call(C, { a: 'hello', k: kC, name: 'Chi', lv: 2 });
+  const s = boxOf(C).pubOf().s; ok(s && s.bb === 777 && s.hd === 5200 && s.hy === 20261222, 'hồ sơ gửi từ Card không xóa kỷ lục; điểm Bonbon ngày đi qua', JSON.stringify(s));
+}
+{ // xóa hẳn hồ sơ
+  const kD = 'd'.repeat(20), kE = 'e'.repeat(20), D = newFriendCode(rnd), E = newFriendCode(rnd);
+  await call(D, { a: 'hello', k: kD, name: 'Dung', lv: 1 }); await call(E, { a: 'hello', k: kE, name: 'Em', lv: 1 });
+  await call(D, { a: 'add', k: kD, to: A }); await call(A, { a: 'accept', k: kA, from: D }); await call(D, { a: 'msg', k: kD, to: A, text: 'chào An' });
+  await call(D, { a: 'add', k: kD, to: B }); await call(E, { a: 'add', k: kE, to: D });
+  ok(khoCua[A].m.has('c:' + D) && !!boxOf(B).s.reqIn[D] && !!boxOf(E).s.reqOut[D], 'trước khi xóa: có tin nhắn và lời kết bạn hai chiều');
+  ok((await call(D, { a: 'bye', k: kA })).err === 'Sai khóa.' && khoCua[D].m.size > 0, 'xóa hồ sơ bằng khóa của người khác: từ chối');
+  const x = await call(D, { a: 'bye', k: kD });
+  ok(x.bye && khoCua[D].m.size === 0, 'xóa hồ sơ: kho trống');
+  ok(!boxOf(A).s.friends[D] && !khoCua[A].m.has('c:' + D) && !boxOf(B).s.reqIn[D] && !boxOf(E).s.reqOut[D], 'xóa hồ sơ: bạn bè, tin nhắn, lời kết bạn phía người khác cũng sạch');
+  ok(tin[A].some(t => t.t === 'rmf' && t.c === D), 'xóa hồ sơ: máy của bạn được báo ngay');
+  ok((await call(D, { a: 'me', k: kD })).gone && (await call(A, { a: 'add', k: kA, to: D })).err, 'sau khi xóa: mã không còn dùng được');
+  // bạn không liên lạc được đúng lúc xóa: lần hỏi đầy đủ sau tự dọn cả tin nhắn
+  await call(D, { a: 'hello', k: kD, name: 'Dung', lv: 1 }); await call(D, { a: 'add', k: kD, to: A }); await call(A, { a: 'accept', k: kA, from: D }); await call(D, { a: 'msg', k: kD, to: A, text: 'lần hai' });
+  await khoCua[D].wipe(); boxes[D] = null; await call(A, { a: 'me', k: kA, full: 1 });
+  ok(!boxOf(A).s.friends[D] && !khoCua[A].m.has('c:' + D), 'hộp kia mất mà chưa kịp báo: danh sách và tin nhắn vẫn tự dọn');
+}
 
 // ----- hoạt động gần đây (diffAct) -----
 {

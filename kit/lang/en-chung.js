@@ -38,7 +38,9 @@ LpLang.add({
   "Dùng AI Tool không giới hạn số ván.": "Use the AI Tool in unlimited hands.",
   "TÀI KHOẢN": "ACCOUNT",
   "Xóa dữ liệu trên máy chủ?": "Delete server data?",
-  "Ví và bản lưu trên máy chủ bị xóa vĩnh viễn, rồi đăng xuất.": "Your server wallet and save are permanently deleted, then you're signed out.",
+  "Ví, bản lưu, hồ sơ bạn bè và tin nhắn trên máy chủ bị xóa vĩnh viễn, rồi đăng xuất.": "Your server wallet, save, friend profile and messages are permanently deleted, then you're signed out.",
+  "Bạn đã xóa hồ sơ bạn bè. Tạo hồ sơ mới thì bạn có mã mới và kết bạn lại từ đầu.": "You deleted your friend profile. A new profile gives you a new code, and you'll need to add friends again.",
+  "Tạo hồ sơ mới": "Create new profile",
   "Tiến trình trên máy này vẫn giữ.": "Progress on this device is kept.",
   "NHẤN GIỮ ĐỂ XÓA": "HOLD TO DELETE",
   // kit/friends-live.js

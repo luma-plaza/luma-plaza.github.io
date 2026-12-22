@@ -17,8 +17,11 @@
     const st = G.online.state(); if (!st.code || st.me < 0) return null;
     return { code: st.code, mode: (st.S0 && st.S0.mode) || 'cash', rn: (G.room && G.room.name) || '' };
   }
+  const off = () => LP.ls.get('lpFrOff') === '1';           // đã xóa hồ sơ bạn bè: không tự tạo lại
   async function call(a, body) {
     if (!G.online) return null;
+    if (off()) { ME = D = null; return null; }
+    const luu = lsJ('lpMe'); if (luu && luu.k) ME = luu;   // tab khác vừa đổi mã
     if (!ME) { ME = { k: key() }; LP.ls.set('lpMe', JSON.stringify(ME)); }
     const b = Object.assign({ a, c: ME.c, k: ME.k, g: 'poker', gs: window.LumaLive ? LumaLive.label() : '' }, body || {});
     if (a !== 'hello' && !ME.c) return null;
@@ -81,6 +84,11 @@
     if (panel && !panel.isConnected) panel = null; // bảng đã bị đóng chỗ khác
     const L = panel && panel.querySelector('#frList'); if (!L) return;
     $('frMyCode').textContent = D ? fmtCode(D.code) : '…';
+    panel.querySelectorAll('.frMe,.frAdd').forEach(e => { e.style.display = off() ? 'none' : ''; });
+    if (off()) {
+      L.innerHTML = '<p class="frEmpty">Bạn đã xóa hồ sơ bạn bè. Tạo hồ sơ mới thì bạn có mã mới và kết bạn lại từ đầu.</p><button class="gold" id="frNew" style="display:block;margin:14px auto 0">Tạo hồ sơ mới</button>';
+      L.querySelector('#frNew').onclick = async () => { LP.ls.del('lpFrOff'); ME = null; await poll(true); fill(); }; return;
+    }
     if (!D) { L.innerHTML = '<p class="frEmpty">Chưa nối được máy chủ. Kiểm tra mạng rồi thử lại nhé.</p>'; return; }
     let h = '';
     if (D.inv.length) h += '<div class="dsec">Lời mời vào bàn</div>' + D.inv.map(i => row({ code: i.from, name: i.name, lv: ((D.friends.find(f => f.code === i.from) || {}).lv) || 1, av: (D.friends.find(f => f.code === i.from) || {}).av, st: `<em class="frOn">mời vào ${esc(i.room.rn || 'bàn')}</em>` },

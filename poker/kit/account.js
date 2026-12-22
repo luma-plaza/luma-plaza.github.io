@@ -92,8 +92,8 @@
       A = null; lastSynced = null; store(); paint(); if (window.G && G.srvWallet) G.srvWallet.clear(); LP.toast('Đã đăng xuất. Tiến trình trên máy này vẫn giữ nguyên.');
     };
     $('acctDel').onclick = async () => {
-      if (!await LumaConfirm.ask({ kicker: 'TÀI KHOẢN', title: 'Xóa dữ liệu trên máy chủ?', lines: ['Ví và bản lưu trên máy chủ bị xóa vĩnh viễn, rồi đăng xuất.', 'Tiến trình trên máy này vẫn giữ.'], okText: 'NHẤN GIỮ ĐỂ XÓA', cancelText: 'GIỮ LẠI', giu: true, hold: true })) return;
-      try { await api('DELETE', '/save'); A = null; lastSynced = null; store(); paint(); if (window.G && G.srvWallet) G.srvWallet.clear(); LP.toast('Đã xóa bản lưu trên máy chủ và đăng xuất. Tiến trình trên máy này vẫn giữ.'); }
+      if (!await LumaConfirm.ask({ kicker: 'TÀI KHOẢN', title: 'Xóa dữ liệu trên máy chủ?', lines: ['Ví, bản lưu, hồ sơ bạn bè và tin nhắn trên máy chủ bị xóa vĩnh viễn, rồi đăng xuất.', 'Tiến trình trên máy này vẫn giữ.'], okText: 'NHẤN GIỮ ĐỂ XÓA', cancelText: 'GIỮ LẠI', giu: true, hold: true })) return;
+      try { if (!window.LumaFriendsLive || !await LumaFriendsLive.forget()) throw new Error('bye'); await api('DELETE', '/save'); A = null; lastSynced = null; store(); paint(); if (window.G && G.srvWallet) G.srvWallet.clear(); LP.toast('Đã xóa bản lưu trên máy chủ và đăng xuất. Tiến trình trên máy này vẫn giữ.'); }
       catch (e) { LP.toast('Chưa xóa được, thử lại sau.'); }
     };
     setInterval(push, 30000);

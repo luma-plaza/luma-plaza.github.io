@@ -112,6 +112,14 @@
   });
   addEventListener('pagehide', function () { clearTimeout(hen); if (ws) { var w = ws; ws = null; clearInterval(nhip); try { w.close(1000); } catch (e) {} } });
   addEventListener('pageshow', function (e) { if (e.persisted && prev && prev.length) sock(); });
-  window.LumaFriendsLive = { on: function (fn) { subs.push(fn); }, off: function (fn) { subs = subs.filter(function (x) { return x !== fn; }); }, send: function (o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }, live: function () { return !!ws && ws.readyState === 1; }, preview: preview, hide: hide, list: function () { return prev || []; }, avatar: avatar, poll: poll, doing: doing, watch: watch, feed: feed, api: API_P };
+  // xóa hồ sơ bạn bè trên máy chủ (mã, danh sách bạn, tin nhắn). Xong thì đặt lpFrOff: không tự tạo mã mới cho tới khi người chơi bấm tạo lại trong bảng Bạn bè
+  function forget() {
+    var m = me(); if (!m) { try { localStorage.removeItem('lpMe'); } catch (e) {} return Promise.resolve(true); }
+    return fetch(API + '/p', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ a: 'bye', c: m.c, k: m.k }) }).then(function (r) { return r.json(); }).then(function (r) {
+      if (!r || !(r.bye || r.gone)) return false;
+      localStorage.setItem('lpFrOff', '1'); localStorage.removeItem('lpMe'); prev = null; clearTimeout(hen); if (ws) { var w = ws; ws = null; clearInterval(nhip); try { w.close(1000); } catch (e) {} } return true;
+    }).catch(function () { return false; });
+  }
+  window.LumaFriendsLive = { forget: forget, on: function (fn) { subs.push(fn); }, off: function (fn) { subs = subs.filter(function (x) { return x !== fn; }); }, send: function (o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }, live: function () { return !!ws && ws.readyState === 1; }, preview: preview, hide: hide, list: function () { return prev || []; }, avatar: avatar, poll: poll, doing: doing, watch: watch, feed: feed, api: API_P };
   if (!window.LP_PLAZA_FR) setTimeout(function () { poll(); timer = setInterval(poll, 30000); }, 1500);
 })();

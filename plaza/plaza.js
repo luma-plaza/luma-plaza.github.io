@@ -265,20 +265,20 @@
   function blocksBoardStats() {
     try {
       const r = (JSON.parse(localStorage.getItem('lpBlocksState') || '{}').records) || {}, d = r.daily || {};
-      const sw = JSON.parse(localStorage.getItem('lpSwimState') || '{}').daily || {};
+      const sw = JSON.parse(localStorage.getItem('lpSwimState') || '{}').daily || {}, bn = JSON.parse(localStorage.getItem('lpBonbonState') || '{}').daily || {};
       const bsv = JSON.parse(localStorage.getItem('lpBlocksState') || '{}'), vsN = ((bsv.vs && bsv.vs.w) || []).concat((bsv.vs && bsv.vs.l) || []).reduce((a, b) => a + (b | 0), 0);
       const bm = ((bsv.best | 0) > 0 ? 1 : 0) | (r.sprint ? 2 : 0) | (r.ultra ? 4 : 0) | (d.started || d.done ? 8 : 0) | (vsN ? 16 : 0), sm = ((JSON.parse(localStorage.getItem('lpSwimState') || '{}').best | 0) > 0 ? 1 : 0) | (sw.started || sw.done ? 2 : 0);
       const sw0 = readSW();
-      return { gd: sw0 ? Math.floor(sw0.gold) : 0, bm, sm, bs: r.sprint | 0, bu: r.ultra | 0, bd: d.done ? d.score | 0 : 0, by: d.done ? parseInt(String(d.day).replace(/-/g, ''), 10) || 0 : 0, sd: sw.done ? sw.score | 0 : 0, sy: sw.done ? parseInt(String(sw.day).replace(/-/g, ''), 10) || 0 : 0 };
+      return { gd: sw0 ? Math.floor(sw0.gold) : 0, bm, sm, bs: r.sprint | 0, bu: r.ultra | 0, bd: d.done ? d.score | 0 : 0, by: d.done ? parseInt(String(d.day).replace(/-/g, ''), 10) || 0 : 0, sd: sw.done ? sw.score | 0 : 0, sy: sw.done ? parseInt(String(sw.day).replace(/-/g, ''), 10) || 0 : 0, hd: bn.best | 0, hy: bn.best ? parseInt(String(bn.day).replace(/-/g, ''), 10) || 0 : 0 };
     } catch (e) { return {}; }
   }
   const dayInt = () => parseInt(today().replace(/-/g, ''), 10);
   let frBoard = 'bb';
-  const BOARDS = [['bb', 'Blocks'], ['bd', 'Blocks hôm nay'], ['bs', 'Sprint'], ['bu', 'Ultra'], ['sb', 'Swim'], ['sd', 'Swim hôm nay']];
+  const BOARDS = [['bb', 'Blocks'], ['bd', 'Blocks hôm nay'], ['bs', 'Sprint'], ['bu', 'Ultra'], ['sb', 'Swim'], ['sd', 'Swim hôm nay'], ['hd', 'Bonbon hôm nay']], NGAY = { bd: 'by', sd: 'sy', hd: 'hy' };   // bảng theo ngày: khóa giữ ngày của điểm đó
   // bảng điểm: bạn bè + mình, xếp theo chỉ số đang chọn (Sprint: thời gian ngắn hơn là hạng cao hơn)
   function boardHtml(friends) {
     const me = Object.assign({ name: heroName() === 'Bạn' ? 'Bạn' : heroName() + ' (bạn)', me: 1 }, myStats()), day = dayInt();
-    const val = p => { const s = p.me ? p : (p.s || {}); return frBoard === 'bd' && s.by !== day ? 0 : frBoard === 'sd' && s.sy !== day ? 0 : (s[frBoard] | 0); };
+    const val = p => { const s = p.me ? p : (p.s || {}); return NGAY[frBoard] && s[NGAY[frBoard]] !== day ? 0 : (s[frBoard] | 0); };
     const rows = [me].concat(friends).map(p => ({ name: p.me ? p.name : p.name, me: p.me, v: val(p) })).filter(r => r.v > 0);
     rows.sort((a, b) => frBoard === 'bs' ? a.v - b.v : b.v - a.v);
     const fmt = v => frBoard === 'bs' ? Math.floor(v / 6000) + ':' + String(Math.floor(v / 100) % 60).padStart(2, '0') + '.' + String(v % 100).padStart(2, '0') : C.fmt(v);
@@ -296,7 +296,10 @@
   }
   function myProf() { const p = plazaProgress(), art = heroArt(); return { name: heroName(), lv: p.lv, av: AVATARS.includes(art) ? art : 'p1', s: myStats() }; }
 
+  const frOff = () => ls.get('lpFrOff') === '1';               // đã xóa hồ sơ bạn bè: không tự tạo lại (kit/friends-live.js forget)
   async function frCall(a, body) {
+    if (frOff()) { frMe = frData = null; return null; }
+    const luu = lsJ(K_ME); if (luu && luu.k) frMe = luu;   // tab khác vừa đổi mã
     if (!frMe) { frMe = { k: genKey() }; ls.set(K_ME, JSON.stringify(frMe)); }
     const b = Object.assign({ a, c: frMe.c, k: frMe.k, g: 'plaza', gs: '' }, body || {});
     if (a !== 'hello' && !frMe.c) return null;
@@ -432,6 +435,12 @@
   }
   function paintFriendsList() {
     const L = $('frList'); if (!L) return;
+    $('friendsOvl').classList.toggle('frNo', frOff());
+    if (frOff()) {
+      frChat = frView = ''; LumaDM.close(); L.classList.remove('det'); L.innerHTML = '<p class="frEmpty">Bạn đã xóa hồ sơ bạn bè. Tạo hồ sơ mới thì bạn có mã mới và kết bạn lại từ đầu.</p><button class="gold" id="frNew">Tạo hồ sơ mới</button>';
+      $('frNew').onclick = async () => { ls.del('lpFrOff'); frMe = null; L.innerHTML = '<p class="frEmpty">Đang tải danh sách bạn bè…</p>'; await frPoll(true); paintFriendsList(); };
+      return;
+    }
     if (frChat && frOf(frChat)) return LumaDM.open(frOf(frChat));
     frChat = ''; LumaDM.close();
     if (frView && frData) return paintFriendDetail(frView);
@@ -461,6 +470,7 @@
       : '<p class="frEmpty">Chưa có bạn nào. Gửi mã của bạn, hoặc nhập mã của họ ở trên.</p>';
     if ((frData.reqOut || []).length) h += `<p class="frEmpty">Đang chờ ${frData.reqOut.length} người đồng ý.</p>`;
     if (friends.length) h += `<button class="frSee" data-a="nw" aria-pressed="${!frData.nw}">${eye}<span>${frData.nw ? 'Bạn bè không xem được bạn chơi' : 'Bạn bè xem được bạn chơi'}</span><b>${frData.nw ? 'Bật' : 'Tắt'}</b></button>`;
+    h += '<button class="frSee" data-a="bye"><span>Hồ sơ bạn bè trên máy chủ</span><b>Xóa</b></button>';
     L.innerHTML = h;
     L.querySelectorAll('.frRow').forEach(r => r.onclick = e => { // chạm vào hàng (không phải nút) → thẻ chi tiết của bạn
       if (e.target.closest('button') || !friends.some(f => f.code === r.dataset.c)) return;
@@ -469,6 +479,10 @@
     L.querySelectorAll('button').forEach(b => b.onclick = async () => {
       if (b.classList.contains('lbTab')) { frBoard = b.dataset.lb; paintFriendsList(); return; }
       if (b.dataset.a === 'nw') { const r = await frCall('watchset', { on: !!frData.nw }); if (r && r.ok) { frData.nw = r.nw; paintFriendsList(); } else toast('Chưa nối được máy chủ, thử lại nhé.'); return; }
+      if (b.dataset.a === 'bye') {
+        if (!await LumaConfirm.ask({ kicker: 'BẠN BÈ', title: 'Xóa hồ sơ bạn bè?', lines: ['Mã bạn, danh sách bạn và mọi tin nhắn bị xóa vĩnh viễn, cả ở phía bạn bè.', 'Ví và tiến trình chơi vẫn giữ.'], okText: 'NHẤN GIỮ ĐỂ XÓA', cancelText: 'GIỮ LẠI', giu: true, hold: true })) return;
+        const ok = await FL.forget(); if (ok) { frMe = frData = null; paintFriendsBadge(); paintFriendsList(); } toast(ok ? 'Đã xóa hồ sơ bạn bè.' : 'Chưa xóa được, thử lại sau.'); return;
+      }
       const c = b.closest('.frRow').dataset.c, a = b.dataset.a;
       if (a === 'chat') openFriendChat(c);
       else if (a === 'watch') FL.watch(friends.find(f => f.code === c));
@@ -1284,8 +1298,10 @@
     toast('Đã đăng xuất khỏi LUMA Plaza.');
   };
   if ($('acctDel')) $('acctDel').onclick = async () => {
-    if (!await LumaConfirm.ask({ kicker: 'TÀI KHOẢN', title: 'Xóa dữ liệu trên máy chủ?', lines: ['Ví và bản lưu trên máy chủ bị xóa vĩnh viễn, rồi đăng xuất.', 'Tiến trình trên máy này vẫn giữ.'], okText: 'NHẤN GIỮ ĐỂ XÓA', cancelText: 'GIỮ LẠI', giu: true, hold: true })) return;
+    if (!await LumaConfirm.ask({ kicker: 'TÀI KHOẢN', title: 'Xóa dữ liệu trên máy chủ?', lines: ['Ví, bản lưu, hồ sơ bạn bè và tin nhắn trên máy chủ bị xóa vĩnh viễn, rồi đăng xuất.', 'Tiến trình trên máy này vẫn giữ.'], okText: 'NHẤN GIỮ ĐỂ XÓA', cancelText: 'GIỮ LẠI', giu: true, hold: true })) return;
     try {
+      if (!await FL.forget()) { toast('Chưa xóa được, thử lại sau.'); return; }
+      frMe = frData = null; paintFriendsBadge();
       const r = await api('DELETE', '/save');
       if (r.ok) { acct = null; ls.del('lpSrvW'); saveAcct(); paint(); toast('Đã xóa dữ liệu trên máy chủ và đăng xuất.'); }
       else toast('Chưa xóa được, thử lại sau.');

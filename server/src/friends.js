@@ -13,8 +13,9 @@
  *   watchset {on}               → bật/tắt cho bạn bè xem mình chơi
  *   msg {to, text|game, i, q}   → nhắn tin (i mã tin do máy khách đặt, gửi lại không trùng; q mã tin được trả lời)
  *   chat {with} · read {with} · react {with, i, e} · unsend {with, i} · inbox → vé mở đường báo tin (docs/KE-HOACH-CHAT.md)
+ *   bye                         → xóa hẳn hộp này: hồ sơ, danh sách bạn, tin nhắn (cả ở phía bạn bè)
  *   mọi lệnh có thể kèm g, gs   → đang ở đâu (blocks|reef|swim|poker|bonbon|plaza) và chế độ, để bạn bè biết đang làm gì
- * Hộp gọi nhau (không ra ngoài): in_req, in_ok, in_no, in_rm, in_inv, in_pub, in_msg, in_rd, in_ty, in_re, in_un, in_watch
+ * Hộp gọi nhau (không ra ngoài): in_req, in_ok, in_no, in_rm, in_inv, in_pub, in_msg, in_rd, in_ty, in_re, in_un, in_watch, in_bye
  */
 import { Live, placeOf, MAX_VIEW, KICK_MS } from './live.js';
 export const TICKET_MS = 60000;    // vé vào phòng xem: dùng một lần, sống 60 giây
@@ -37,8 +38,9 @@ const GAME_VI = { blocks: 'LUMA BLOCKS', reef: 'LUMA REEF', swim: 'LUMA SWIM', p
 const peek = m => m.x.replace(/\n/g, ' ').slice(0, 60).replace(/[\ud800-\udbff]$/, '');
 // thống kê công khai cho thẻ chi tiết bạn bè: chỉ số nguyên, đúng các khóa này (ph/pw ván và pot thắng Poker, pc chip, bb/bl Blocks, sb/sp Swim, rl/rs Reef, ad/aa thành tựu)
 // Blocks cho bảng điểm bạn bè: bs Sprint (phần trăm giây, 0 = chưa có), bu Ultra, bd điểm Thử thách ngày, by ngày của bd (yyyymmdd)
-export const STAT_KEYS = ['ph', 'pw', 'pc', 'bb', 'bl', 'sb', 'sp', 'rl', 'rs', 'ad', 'aa', 'bs', 'bu', 'bd', 'by', 'sd', 'sy', 'bm', 'sm', 'gd', 'ck'];
+export const STAT_KEYS = ['ph', 'pw', 'pc', 'bb', 'bl', 'sb', 'sp', 'rl', 'rs', 'ad', 'aa', 'bs', 'bu', 'bd', 'by', 'sd', 'sy', 'bm', 'sm', 'gd', 'ck', 'hd', 'hy'];
 // gd: Vàng hiện có (chip hiện có = pc); ck: số ngày điểm danh trong tháng
+// hd: điểm Thử thách ngày Bonbon, hy: ngày của hd (yyyymmdd)
 // bm: Blocks đã chơi chế độ nào (bit 1 Marathon, 2 Sprint, 4 Ultra, 8 Thử thách ngày, 16 Đấu bot); sm: Swim (1 thường, 2 Thử thách ngày)
 // Hoạt động gần đây: máy chủ so thống kê cũ/mới khi hello, giữ tối đa 6 mục {k, v, t}; cùng loại trong 30 phút thì gộp
 const ACT_KEYS = { bb: 'Blocks kỷ lục', bs: 'Sprint kỷ lục', bu: 'Ultra kỷ lục', sb: 'Swim kỷ lục', rl: 'Reef lên cấp', ad: 'Thành tựu', ph: 'Poker' };
@@ -72,7 +74,7 @@ const chatInfo = (me, code) => { const c = (me.cv || {})[code]; return c && c.lt
 const wipe = m => { m.x = ''; m.d = 1; delete m.g; delete m.q; delete m.rm; delete m.rt; };   // thu hồi: xóa hẳn nội dung, chỉ giữ chỗ
 
 export class Box {
-  /* kho: {get(key), put(key, v), del(key)} bất đồng bộ; peer(code) → async (action, body) => kết quả; now() → ms */
+  /* kho: {get(key), put(key, v), del(key), wipe()} bất đồng bộ; peer(code) → async (action, body) => kết quả; now() → ms */
   constructor(kho, peer, now, live, push) { this.kho = kho; this.peer = peer; this.now = now || Date.now; this.live = live || null; this.push = push || (() => {}); this.cc = {}; this.rl = new Map(); }   // push(tin): báo ngay tới các máy đang mở của chủ hộp
   async load() {
     if (this.s) return this.s;
@@ -130,7 +132,8 @@ export class Box {
     if ('room' in b) me.room = roomOf(b.room);
     if ('g' in b) me.g = placeOf(b.g, b.gs);
     const a = b.a;
-    if (a === 'hello') { const old = me.s; delete me.s; Object.assign(me, prof(b)); me.act = diffAct(old, me.s, me.act, this.now()); }
+    if (a === 'hello') { const old = me.s; if ('s' in b) delete me.s; Object.assign(me, prof(b)); me.act = diffAct(old, me.s, me.act, this.now()); }   // Card báo hồ sơ không kèm thống kê: giữ số cũ
+    else if (a === 'bye') return this.bye();
     else if (a === 'add') { const r = await this.add(str(b.to, 8).toUpperCase()); if (r) { await this.save(); return r; } }
     else if (a === 'accept') { const r = await this.accept(str(b.from, 8)); if (r) { await this.save(); return r; } }
     else if (a === 'decline') { const f = str(b.from, 8); if (me.reqIn[f]) { delete me.reqIn[f]; await this.call(f, 'in_no'); } }
@@ -206,6 +209,14 @@ export class Box {
     return this.view(a === 'me' && b.full);
   }
   async call(code, act, body) { try { return await this.peer(code)(act, Object.assign({ from: this.s.code, p: prof(this.s) }, body || {})); } catch (e) { return { err: 'Không liên lạc được.' }; } }
+  // xóa hẳn: báo mọi người liên quan gỡ mình ra, ngắt các máy đang nối, rồi xóa sạch kho
+  async bye() {
+    const me = this.s, ai = [...new Set([...Object.keys(me.friends), ...Object.keys(me.reqIn), ...Object.keys(me.reqOut)])];
+    await Promise.all(ai.map(async c => { const r = await this.call(c, 'in_bye'); if (r && r.err && !r.gone) await this.call(c, 'in_bye'); }));   // vẫn hỏng thì refresh() của người kia tự dọn khi thấy hộp này không còn
+    if (this.live) this.live.shut();
+    this.s = null; this.cc = {}; this.rl.clear(); await this.kho.wipe();
+    return { ok: true, bye: true };
+  }
   async add(to) {
     const me = this.s;
     if (!okCode(to)) return { err: 'Mã bạn gồm 8 chữ.' };
@@ -231,9 +242,9 @@ export class Box {
   async refresh() {
     const me = this.s, codes = Object.keys(me.friends);
     const rs = await Promise.all(codes.map(c => this.call(c, 'in_pub')));
+    for (let i = 0; i < codes.length; i++) if (rs[i] && rs[i].gone) { delete me.friends[codes[i]]; await this.dropConv(codes[i]); }
     codes.forEach((c, i) => {
-      const r = rs[i];
-      if (r && r.gone) { delete me.friends[c]; return; }
+      const r = rs[i]; if (!me.friends[c]) return;
       if (r && !r.err) Object.assign(me.friends[c], { name: r.name, lv: r.lv, av: r.av, s: r.s || null, on: r.on, seen: r.seen || 0, act: r.act || [], room: r.room || null, g: r.g || null, w: r.w || 0 });
     });
   }
@@ -268,6 +279,7 @@ export class Box {
       delete me.reqOut[f]; me.friends[f] = Object.assign({ t: this.now() }, p); out = { ok: true, p: prof(me) };
     } else if (act === 'in_no') delete me.reqOut[f];
     else if (act === 'in_rm') { delete me.friends[f]; me.inv = me.inv.filter(i => i.from !== f); await this.dropConv(f); if (this.live) this.live.drop(f, 'friend'); this.push({ t: 'rmf', c: f }); }
+    else if (act === 'in_bye') { const la = !!me.friends[f]; delete me.friends[f]; delete me.reqIn[f]; delete me.reqOut[f]; me.inv = me.inv.filter(i => i.from !== f); await this.dropConv(f); if (la) { if (this.live) this.live.drop(f, 'friend'); this.push({ t: 'rmf', c: f }); } }
     else if (act === 'in_msg') {
       if (!me.friends[f]) return { err: 'Người này chưa kết bạn với bạn.' };
       const x = msgStr(b.text), g = GAMES.includes(b.g) ? b.g : ''; if (!x) return { err: 'Tin nhắn trống.' };
@@ -307,7 +319,7 @@ export class Box {
 
 export class PlayerBox {
   constructor(state, env) {
-    const kho = { get: k => state.storage.get(k), put: (k, v) => state.storage.put(k, v), del: k => state.storage.delete(k) };
+    const kho = { get: k => state.storage.get(k), put: (k, v) => state.storage.put(k, v), del: k => state.storage.delete(k), wipe: () => state.storage.deleteAll() };
     const peer = code => async (act, body) => {
       const r = await env.PLAYER.get(env.PLAYER.idFromName(code)).fetch('https://do/in', { method: 'POST', body: JSON.stringify(Object.assign({ act }, body)) });
       return r.json();
