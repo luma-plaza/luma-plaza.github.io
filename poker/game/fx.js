@@ -96,6 +96,10 @@
   FX.stamp = function (text, x, y, color) {
     const d = document.createElement('div'); d.className = 'stamp'; d.textContent = text; d.style.left = x + 'px'; d.style.top = y + 'px';
     if (color) d.style.color = color; stage.appendChild(d); setTimeout(() => d.remove(), 1500);
+    // chữ dài (tên + bộ bài + số): thu nhỏ cho vừa màn 450, còn dài thì xuống dòng. Đo ở khung hình kế để tính cả bản dịch; chừa 5% cho nhịp phóng cuối
+    requestAnimationFrame(() => { const M = 404, w = d.offsetWidth; if (w > M) { const c = Math.max(30, Math.floor(44 * M / w) - 1); d.style.fontSize = c + 'px';
+      if (d.offsetWidth > M) Object.assign(d.style, { width: M + 'px', whiteSpace: 'normal', textAlign: 'center', textWrap: 'balance', lineHeight: 1.15 }); }
+      const n = Math.min(M, d.offsetWidth) / 2 * 1.05 + 8; d.style.left = Math.max(n, Math.min(450 - n, x)) + 'px'; });
   };
   FX.rare = function (title, sub) {
     const r = document.getElementById('rare'); r.innerHTML = `<div><b>${title}</b><small>${sub || ''}</small></div>`;
