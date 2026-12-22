@@ -45,7 +45,8 @@ svg{display:block}
 /* bàn */
 .bbBoard{position:relative;flex:1;min-height:0;width:432px;display:grid;place-items:center}
 #board{display:block;touch-action:none}
-#pop{position:absolute;inset:0;pointer-events:none;overflow:visible}
+#fxc{position:absolute;pointer-events:none;z-index:2}
+#pop{z-index:3;position:absolute;inset:0;pointer-events:none;overflow:visible}
 .pts{position:absolute;transform:translate(-50%,-50%);font:900 20px/1 "Be Vietnam Pro",sans-serif;color:#fff3c4;
   text-shadow:0 2px 0 #7a3a12,0 0 12px rgba(251,197,67,.9);animation:ptsUp .9s ease-out forwards;white-space:nowrap}
 .pts.big{font-size:30px;letter-spacing:2px}

@@ -10,7 +10,8 @@
   const todayIso = () => new Date().toLocaleDateString('sv-SE');
   const fmt = n => Number(n).toLocaleString();
   const prefs = () => Object.assign({hap: true, calm: false}, lsJ(K_PREFS) || {});
-  const calm = () => prefs().calm || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const Q = new URLSearchParams(location.search), TRIAL = Q.has('mau'), MOVE = Q.has('fx');   // ?mau=1 bàn thử hiệu ứng, ?fx=1 luôn bật chuyển động
+  const calm = () => !MOVE && (prefs().calm || matchMedia('(prefers-reduced-motion: reduce)').matches);
   const buzz = ms => { try { if (prefs().hap && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(ms); } catch (e) {} };
 
   /* ---------- ví chung (cùng khóa với Plaza, Blocks, Reef) ---------- */
@@ -30,7 +31,8 @@
   const persist = () => lsSet(K_SAVE, save);
   let lvIndex = 0, g = null, disp = null, cream = null, busy = false, sel = null, down = null;
   let queue = [], anim = null, lastAct = performance.now(), hintMove = null, endStep = null;
-  const parts = [], fx = [];
+  let drag = null, back = null, buffered = null, glint = null;     // kéo theo tay, bật về, nước vuốt trước, vệt sáng lướt
+  const parts = [], fx = [], J = window.BonbonJuice;
   const Snd = (n, a) => { if (window.BonbonSound) BonbonSound.play(n, a); };
   const Mus = (n, v) => { if (window.BonbonSound) BonbonSound.music(n, v); };
   let shakeT0 = 0, shakeAmp = 0;
@@ -43,6 +45,13 @@
   const dpr = LumaGfx.dpr(2);
   let CELL = 54, sprites = {};
 
+  let warmT = 0;
+  function warm() {
+    if (calm()) return; clearTimeout(warmT);
+    warmT = setTimeout(() => { if (!g) return; const L = [0, 1, 2, 3, 4, 5].flatMap(c => ['', 'b'].map(s => ({k: 'p', c, s}))).concat({k: 'p', c: 0, s: 'r'});
+      J.warm(L.map(c => () => ({spr: spriteOf(c, CELL), id: artId(c)}))); }, 120);
+  }
+  const artId = c => c.k + (c.s === 'r' || c.c === undefined ? '' : c.c) + (c.s || '') + (c.hp || '');
   function shade(hex, t) {          // t>0 sáng hơn, t<0 tối hơn
     const n = parseInt(hex.slice(1), 16), f = (v) => Math.round(t > 0 ? v + (255 - v) * t : v * (1 + t));
     return 'rgb(' + f(n >> 16) + ',' + f((n >> 8) & 255) + ',' + f(n & 255) + ')';
@@ -61,8 +70,8 @@
   // và things.webp (băng 1, băng 2, hộp 1, hộp 2, sô-cô-la, hạt cacao, kem). Chưa tải xong / lỗi thì vẽ hình khối.
   const ATLAS = new Image(), THINGS = new Image();
   let atlasOk = false, thingsOk = false;
-  ATLAS.onload = () => { atlasOk = true; sprites = {}; if (g) buildGoals(), hud(); };
-  THINGS.onload = () => { thingsOk = true; sprites = {}; if (g) buildGoals(), hud(); };
+  ATLAS.onload = () => { atlasOk = true; sprites = {}; J.flushArt(); warm(); if (g) buildGoals(), hud(); };
+  THINGS.onload = () => { thingsOk = true; sprites = {}; J.flushArt(); warm(); if (g) buildGoals(), hud(); };
   ATLAS.src = 'img/bonbons.webp?v=2'; THINGS.src = 'img/things.webp?v=1';
   const THING_IX = {ice1: 0, ice2: 1, box1: 2, box2: 3, choc: 4, drop: 5, cream: 6};
   function paintAtlas(c2, idx, s, r) {
@@ -174,7 +183,13 @@
     CELL = Math.floor(Math.min(432 / g.W, availH / g.H));
     cv.width = g.W * CELL * dpr; cv.height = g.H * CELL * dpr;
     cv.style.width = g.W * CELL + 'px'; cv.style.height = g.H * CELL + 'px';
-    sprites = {};
+    sprites = {}; J.resize(CELL, g.W, g.H, cv); warm();
+  }
+  // hình để đập vỡ: đúng viên / vật cản đang nằm ở ô đó
+  function art(c, hit) {
+    const cell = hit ? (c.k === 'ice' ? null : disp[c.y][c.x]) : disp[c.y][c.x] && disp[c.y][c.x].k !== 'p' ? disp[c.y][c.x] : c.c >= 0 || c.s === 'r' ? {k: 'p', c: c.c, s: c.s === 'r' ? 'r' : c.s === 'b' ? 'b' : ''} : null;
+    if (hit && c.k === 'ice') return {spr: thingSprite('ice1', CELL), id: 'ice1'};
+    return cell ? {spr: spriteOf(cell, CELL), id: artId(cell)} : null;
   }
 
   /* ---------- diễn hoạt các bước luật trả về ---------- */
@@ -186,17 +201,18 @@
 
   function next() {
     const s = queue.shift();
-    if (!s) { anim = null; busy = false; hud(); if (endStep) showEnd(); return; }
+    if (!s) { anim = null; busy = false; hud(); if (endStep) { buffered = null; showEnd(); } else playBuffered(); return; }
     const now = performance.now();
-    if (s.t === 'swap') { anim = {kind: 'swap', a: s.a, b: s.b, t0: now, dur: dur(150)}; Snd('swap'); }
+    if (s.t === 'swap') { anim = {kind: 'swap', a: s.a, b: s.b, t0: now, dur: dur(150), from: swapFrom}; swapFrom = 0; Snd('swap'); }
     else if (s.t === 'clear') {
       const set = new Set(s.cleared.map(c => key(c.x, c.y)));
-      anim = {kind: 'clear', set, t0: now, dur: dur(s.combo ? 320 : 210), step: s};
-      burst(s);
-      clearFx(s);
-      if (s.score) popPoints(s);
+      if (calm()) { anim = {kind: 'clear', set, t0: now, dur: dur(s.combo ? 320 : 210), step: s}; clearFx(s); if (s.score) popPoints(s); }
+      else {
+        const pl = J.plan(s, art); anim = {kind: 'clear', set, t0: now, dur: pl.dur, step: s, pl};
+        if (s.score) setTimeout(() => popPoints(s), pl.main);
+      }
       if (s.chain >= 3 && !s.bonus) cheer(s.chain);
-      if (s.fired.length) buzz(s.combo ? 40 : s.fired.some(f => f.s === 'b' || f.s === 'r') ? 25 : 15);
+      if (s.fired.length && calm()) buzz(s.combo ? 40 : s.fired.some(f => f.s === 'b' || f.s === 'r') ? 25 : 15);
     } else if (s.t === 'fall') {
       disp = s.board;
       const origin = new Map(), spawnN = {};
@@ -214,6 +230,16 @@
         far = Math.max(far, Math.abs(o.y - y), Math.abs(o.x - x));
       }
       anim = {kind: 'fall', off, t0: now, dur: dur(Math.min(460, 110 + far * 55))};
+      if (!calm()) {                                               // mỗi viên rơi theo trọng lực, viên dưới đi trước, cột lệch nhịp nhau
+        const jit = Array.from({length: g.W}, () => Math.random() * 24), rank = {}; let end = 0;
+        const from = [...off].filter(([, o]) => !o.pop && o.dy <= -1 && Number.isInteger(o.dy)).map(([k, o]) => [(Math.floor(k / 64) + o.dy) * 64 + k % 64 + o.dx, k]);
+        from.sort((a, b) => b[1] - a[1]).forEach(([a, b]) => J.moved(a, b));
+        for (const [k, o] of [...off].sort((a, b) => b[0] - a[0])) {
+          const x = k % 64; rank[x] = (rank[x] || 0) + 1; o.d = Math.hypot(o.dx, o.dy);
+          o.at = o.pop ? 0 : jit[x] + rank[x] * 11; o.end = o.at + (o.pop ? 160 : 112 * Math.sqrt(o.d)); end = Math.max(end, o.end);
+        }
+        anim.dur = end + 45; anim.heavy = true;
+      }
       if (s.outs && s.outs.length) { Snd('drop'); s.outs.forEach(o => addFx({kind: 'glow', x: o.x, y: o.y, dur: 600, c: '255,214,107'})); }
     } else if (s.t === 'choc' || s.t === 'shuffle' || s.t === 'bonus') {
       disp = s.board;
@@ -235,15 +261,28 @@
     else if (a.kind === 'clear') {
       if (a.step.cream && cream) creamFx(cream, a.step.cream);
       disp = a.step.board; if (a.step.cream) cream = a.step.cream; hud(true);
-      if (a.step.born.length) { Snd('born'); a.step.born.forEach(b => addFx({kind: 'glow', x: b.x, y: b.y, dur: 480, c: '255,226,140'})); }
-    } else if (a.kind === 'fall') Snd('land');
+      if (a.step.born.length) { Snd('born'); a.step.born.forEach(b => a.pl ? J.pop(b.x, b.y) : addFx({kind: 'glow', x: b.x, y: b.y, dur: 480, c: '255,226,140'})); }
+    } else if (a.kind === 'fall') { if (a.heavy) settleLand(a, 1e9); else Snd('land'); }
     if (a.kind === 'bad') { anim = null; busy = false; return; }
     next();
+  }
+
+  function settleLand(a, t) { for (const [k, o] of a.off) if (!o.hit && !o.pop && t >= o.end) { o.hit = true; J.land(k % 64, Math.floor(k / 64), o.d); } }
+  let swapFrom = 0;
+  // vuốt sẵn nước kế tiếp trong lúc kẹo còn rơi: chờ bàn yên rồi đi luôn, viên đã đổi khác thì bỏ
+  const same = (p, c) => { const o = disp[p[1]][p[0]]; return o && c && o.k === c.k && o.c === c.c && o.s === c.s; };
+  function playBuffered() {
+    const b = buffered; buffered = null;
+    if (!b || g.over || performance.now() - b.t > 2500 || !same(b.a, b.ca) || !same(b.b, b.cb)) return;
+    const r = M.swap(g, b.a, b.b); if (!r.ok) return;
+    lastAct = performance.now(); hintMove = null; sel = null; play(r.steps); hud(true);
   }
 
   /* ---------- vẽ ---------- */
   function draw(now) { render(now); requestAnimationFrame(draw); }
   function render(now) {
+    if (!calm()) J.draw(now);
+    if (anim && anim.heavy) settleLand(anim, now - anim.t0);
     if (anim && now - anim.t0 >= anim.dur) finishAnim();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, cv.width, cv.height);
@@ -265,19 +304,33 @@
     }
     const p = anim ? Math.max(0, Math.min(1, (now - anim.t0) / anim.dur)) : 1;
     const hintOn = !busy && hintMove && !g.over && (now - lastAct > 4500 || hintMove.forced);
+    const live = !calm(), u = anim ? now - anim.t0 : 0, top = [];
+    const blit = (cell, spr, cx, cy, s, sx, sy, rot, white) => {
+      ctx.save(); ctx.translate(cx, cy + s * (1 - sy) / 2); if (rot) ctx.rotate(rot); ctx.scale(sx, sy);
+      ctx.drawImage(spr, -s / 2, -s / 2, s, s);
+      if (cell.k === 'p' && cell.i) ctx.drawImage(thingSprite(cell.i > 1 ? 'ice2' : 'ice1', C), -s / 2, -s / 2, s, s);
+      if (white > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= white; ctx.drawImage(spr, -s / 2, -s / 2, s, s); }
+      ctx.restore();
+    };
     for (let y = 0; y < g.H; y++) for (let x = 0; x < g.W; x++) {
       const cell = disp[y][x];
       if (!cell) continue;
-      let dx = 0, dy = 0, sc = 1, al = 1;
+      let dx = 0, dy = 0, sc = 1, al = 1, sx = 1, sy = 1, rot = 0, white = 0, lift = false;
       if (anim) {
         if (anim.kind === 'swap' || anim.kind === 'bad') {
-          const [a, b] = [anim.a, anim.b], q = anim.kind === 'bad' ? Math.sin(Math.PI * p) * .45 : ease(p);
-          if (x === a[0] && y === a[1]) { dx = (b[0] - a[0]) * q; dy = (b[1] - a[1]) * q; sc = 1.08; }
+          const [a, b] = [anim.a, anim.b], q = anim.kind === 'bad' ? (live ? Math.max(Math.sin(Math.PI * Math.min(1, p * 1.5)) * .38, 0) - (p > .667 ? Math.sin((p - .667) * 3 * Math.PI) * .07 : 0) : Math.sin(Math.PI * p) * .45) : (anim.from || 0) + (1 - (anim.from || 0)) * (live ? 1 - Math.pow(1 - p, 2.4) : ease(p));
+          if (x === a[0] && y === a[1]) { dx = (b[0] - a[0]) * q; dy = (b[1] - a[1]) * q; sc = live ? 1.05 + .11 * Math.sin(Math.PI * p) : 1.08; lift = live; }
           else if (x === b[0] && y === b[1]) { dx = (a[0] - b[0]) * q; dy = (a[1] - b[1]) * q; }
-        } else if (anim.kind === 'clear' && anim.set.has(key(x, y))) { sc = 1 + .25 * p - 1.25 * p * p; al = 1 - p; if (sc <= 0) continue; }
+        } else if (anim.pl && anim.set.has(key(x, y))) {            // lấy đà: co lại, phồng lên trắng nóng rồi vỡ
+          const k = key(x, y), v = u - anim.pl.at.get(k), to = anim.pl.gather.get(k);
+          if (anim.pl.hide.has(k)) continue;
+          if (to) { if (v >= 130) continue; if (v > 0) { const q = Math.pow(v / 130, 1.8); dx = (to[0] - x) * q; dy = (to[1] - y) * q; sc = 1 - .45 * q; white = q * .8; lift = true; } else sc = 1 + .08 * Math.max(0, 1 + v / 60); }
+          else { if (v >= 0) continue; if (v > -90) { const q = 1 + v / 90; sc = q < .45 ? 1 - .1 * q / .45 : .9 + .3 * (q - .45) / .55; white = q * .9; } }
+        } else if (anim.kind === 'clear' && !anim.pl && anim.set.has(key(x, y))) { sc = 1 + .25 * p - 1.25 * p * p; al = 1 - p; if (sc <= 0) continue; }
         else if (anim.kind === 'fall') {
           const o = anim.off.get(key(x, y));
-          if (o) { if (o.pop) sc = p; else { const q = p * p; dx = o.dx * (1 - q); dy = o.dy * (1 - q); } }
+          if (o && anim.heavy) { if (o.pop) sc = Math.min(1, u / 160); else { const v = Math.max(0, Math.min(1, (u - o.at) / (o.end - o.at))), q = v * v; dx = o.dx * (1 - q); dy = o.dy * (1 - q); if (v > 0 && v < 1) { const st = Math.min(.16, v * o.d * .035); sy = 1 + st; sx = 1 - st * .6; } } }
+          else if (o) { if (o.pop) sc = p; else { const q = p * p; dx = o.dx * (1 - q); dy = o.dy * (1 - q); } }
         } else if (anim.kind === 'pulse') {
           if (anim.which === 'shuffle') sc = 1 - .3 * Math.sin(Math.PI * p);
           else if (anim.cells && anim.cells.some(c => c[0] === x && c[1] === y)) sc = .4 + .6 * p;
@@ -286,14 +339,36 @@
       }
       if (hintOn && [hintMove.a, hintMove.b].some(h => h[0] === x && h[1] === y)) sc *= 1 + .09 * Math.sin(now / 140);
       if (sel && sel[0] === x && sel[1] === y && !busy) sc *= 1.1 + .04 * Math.sin(now / 120);
+      if (live) {
+        const falling = anim && anim.heavy && anim.off.get(key(x, y));
+        if (!falling || falling.hit || u >= falling.end) { const w = J.shape(x, y, now); sx *= w[0]; sy *= w[1]; sc *= w[2]; }
+        const ps = J.push(x, y, now); dx += ps[0]; dy += ps[1];
+        const h = drag || back;
+        if (h && !busy) {
+          const k = drag ? 1 : Math.exp(-(now - back.t0) / 70) * Math.cos((now - back.t0) / 38);
+          if (back && !drag && now - back.t0 > 380) back = null;
+          else if (h.p[0] === x && h.p[1] === y) { dx += h.dx * k; dy += h.dy * k; rot = h.dx * .32 * k; sc *= 1 + .1 * (drag ? Math.min(1, (now - drag.t0) / 80) : Math.max(0, k)); lift = true; }
+          else if (h.n && h.n[0] === x && h.n[1] === y) { dx -= h.dx * .55 * k; dy -= h.dy * .55 * k; }
+        }
+      }
       const cx = (x + dx + .5) * C, cy = (y + dy + .5) * C;
       if (cy < -C) continue;
       const spr = spriteOf(cell, C);
       ctx.globalAlpha = al;
       const s = C * sc;
-      ctx.drawImage(spr, cx - s / 2, cy - s / 2, s, s);
-      if (cell.k === 'p' && cell.i) ctx.drawImage(thingSprite(cell.i > 1 ? 'ice2' : 'ice1', C), cx - s / 2, cy - s / 2, s, s);
+      if (lift) top.push([cell, spr, cx, cy, s, sx, sy, rot, white]);
+      else if (sx !== 1 || sy !== 1 || rot || white) blit(cell, spr, cx, cy, s, sx, sy, rot, white);
+      else {
+        ctx.drawImage(spr, cx - s / 2, cy - s / 2, s, s);
+        if (cell.k === 'p' && cell.i) ctx.drawImage(thingSprite(cell.i > 1 ? 'ice2' : 'ice1', C), cx - s / 2, cy - s / 2, s, s);
+      }
       ctx.globalAlpha = 1;
+    }
+    for (const t of top) blit(...t);                                // viên đang cầm / đang bay nằm trên các viên khác
+    if (live) {
+      drawGlint(now);
+      const dk = J.dim(now); if (dk > 0) { ctx.globalCompositeOperation = 'source-atop'; ctx.fillStyle = 'rgba(12,2,6,' + dk + ')'; ctx.fillRect(0, 0, g.W * C, g.H * C); ctx.globalCompositeOperation = 'source-over'; }
+      if (buffered) { const t = .55 + .3 * Math.sin(now / 90); ctx.strokeStyle = 'rgba(255,226,140,' + t + ')'; ctx.lineWidth = 2; for (const q of [buffered.a, buffered.b]) { ctx.beginPath(); ctx.roundRect(q[0] * C + 3, q[1] * C + 3, C - 6, C - 6, 9); ctx.stroke(); } }
     }
     // vòng chọn
     if (sel && !busy) {
@@ -312,14 +387,17 @@
     ctx.globalAlpha = 1;
   }
 
-  function burst(s) {
-    if (calm()) return;
-    for (const c of s.cleared) {
-      const n = c.s ? 10 : 5;
-      for (let i = 0; i < n; i++) parts.push({x: (c.x + .5) * CELL, y: (c.y + .5) * CELL, vx: (Math.random() - .5) * 6, vy: -Math.random() * 5 - 1,
-        r: 2 + Math.random() * 3, life: .5 + Math.random() * .4, c: c.c >= 0 ? COL[c.c] : '#ffd66b'});
-    }
-    if (parts.length > 400) parts.splice(0, parts.length - 400);
+  // bàn đứng yên: thỉnh thoảng một vệt sáng lướt qua lớp men của một viên
+  let glCv = null;
+  function drawGlint(now) {
+    if (busy || !g || LumaGfx.tier() === 'nhe') { glint = null; return; }
+    if (!glint || now - glint.t0 > glint.gap) { glint = {x: Math.floor(Math.random() * g.W), y: Math.floor(Math.random() * g.H), t0: now, gap: 700 + Math.random() * 900}; }
+    const p = (now - glint.t0) / 520, cell = disp[glint.y][glint.x]; if (p >= 1 || !cell || cell.k !== 'p') return;
+    const n = Math.ceil(CELL * dpr); if (!glCv) glCv = document.createElement('canvas'); if (glCv.width !== n) glCv.width = glCv.height = n;
+    const c = glCv.getContext('2d'), m = (p * 1.8 - .4) * n; c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, n, n); c.drawImage(spriteOf(cell, CELL), 0, 0, n, n);
+    c.globalCompositeOperation = 'source-in'; const gr = c.createLinearGradient(m - n * .22, 0, m + n * .22, n * .25);
+    gr.addColorStop(0, 'rgba(255,250,230,0)'); gr.addColorStop(.5, 'rgba(255,250,230,.75)'); gr.addColorStop(1, 'rgba(255,250,230,0)'); c.fillStyle = gr; c.fillRect(0, 0, n, n);
+    ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(glCv, glint.x * CELL, glint.y * CELL, CELL, CELL); ctx.globalCompositeOperation = 'source-over';
   }
 
   function boardPx(x, y) { return {left: cv.offsetLeft + x * CELL, top: cv.offsetTop + y * CELL}; }
@@ -463,10 +541,17 @@
   function begin(level, seed, name) {
     g = M.newGame(level, seed);
     disp = M.snap(g); cream = g.cream.map(r => r.slice());
-    queue = []; anim = null; busy = false; sel = null; endStep = null; hintMove = null; lastAct = performance.now();
+    queue = []; anim = null; busy = false; drag = back = buffered = null; J.reset(); sel = null; endStep = null; hintMove = null; lastAct = performance.now();
     $('lvName').textContent = name;
     $('ovl').hidden = true; Mus('play');
     layout(); buildGoals(); hud();
+  }
+  // bàn thử (?mau=1): đủ viên đặc biệt đặt cạnh nhau; không tính sao, không cộng Vàng
+  function startTrial() {
+    lvIndex = -1;
+    begin({id: 'thu', trial: true, map: Array(8).fill('........'), colors: 5, moves: 40, stars: [1e6, 2e6, 3e6], goals: {score: 1e6}}, (Date.now() ^ (Math.random() * 1e9)) >>> 0, 'Bàn thử');
+    [[1, 1, 'b'], [2, 1, 'h'], [5, 1, 'b'], [6, 1, 'b'], [1, 4, 'r'], [2, 4, ''], [5, 4, 'h'], [6, 4, 'v'], [1, 6, 'r'], [2, 6, 'b'], [5, 6, 'r'], [6, 6, 'r']].forEach(([x, y, s]) => { g.cells[y][x].s = s; });
+    disp = M.snap(g);
   }
   function start(i) {
     lvIndex = i;
@@ -479,11 +564,13 @@
     lvIndex = -1;
     begin(d.level, d.seed, 'Hôm nay');
   }
-  const restart = () => (g && g.lv.daily ? startDaily() : start(lvIndex));
+  const restart = () => (g && g.lv.trial ? startTrial() : g && g.lv.daily ? startDaily() : start(lvIndex));
 
-  function tryMove(a, b) {
-    if (busy || !g || g.over) return;
+  function tryMove(a, b, from) {
+    if (!g || g.over) return;
     if (!g.mask[b[1]] || !g.mask[b[1]][b[0]]) return;
+    if (busy) { if (disp[a[1]][a[0]] && disp[b[1]][b[0]]) buffered = {a, b, ca: disp[a[1]][a[0]], cb: disp[b[1]][b[0]], t: performance.now()}; return; }
+    swapFrom = calm() ? 0 : from || 0; back = null;
     lastAct = performance.now(); hintMove = null; sel = null;
     const r = M.swap(g, a, b);
     if (!r.ok) {
@@ -500,7 +587,8 @@
       const o = $('ovl'), win = s.t === 'win';
       o.classList.remove('lvMode'); Mus('play', .45);
       let gold = 0, daily = null;
-      if (g.lv.daily) { daily = M.claimDaily(save, g.lv.daily, g.score, win); persist(); gold = daily.gold; addGold(gold); }
+      if (g.lv.trial) gold = 0;
+      else if (g.lv.daily) { daily = M.claimDaily(save, g.lv.daily, g.score, win); persist(); gold = daily.gold; addGold(gold); }
       else if (win) { const r = M.claimLevel(save, g.lv.id, g.stars, todayIso()); persist(); gold = r.gold; addGold(gold); }
       if (win) {
         Snd('win'); buzz([30, 60, 30]);
@@ -595,28 +683,34 @@
     return x >= 0 && y >= 0 && x < g.W && y < g.H && g.mask[y][x] ? [x, y] : null;
   }
   cv.addEventListener('pointerdown', e => {
-    if (busy || !g || g.over) return;
+    if (!g || g.over) return;
     const p = cellAt(e); if (!p) return;
     try { cv.setPointerCapture(e.pointerId); } catch (er) {}
     down = {p, x: e.clientX, y: e.clientY, k: cv.getBoundingClientRect().width / (g.W * CELL)};
+    drag = !busy && M && disp[p[1]][p[0]] && disp[p[1]][p[0]].k !== 'box' && disp[p[1]][p[0]].k !== 'choc' && !disp[p[1]][p[0]].i ? {p, dx: 0, dy: 0, n: null, t0: performance.now()} : null;
     lastAct = performance.now();
   });
+  const letGo = () => { if (drag && !calm()) back = Object.assign(drag, {t0: performance.now()}); drag = null; };
   cv.addEventListener('pointermove', e => {
     if (!down) return;
     const dx = e.clientX - down.x, dy = e.clientY - down.y, th = CELL * down.k * .32;
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < th) return;
-    const p = down.p; down = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < th) {
+      if (drag) { const hz = Math.abs(dx) > Math.abs(dy), k = CELL * down.k; drag.dx = hz ? dx / k : 0; drag.dy = hz ? 0 : dy / k; drag.n = hz ? [down.p[0] + Math.sign(dx), down.p[1]] : [down.p[0], down.p[1] + Math.sign(dy)]; }
+      return;
+    }
+    const p = down.p; down = null; const held = drag; letGo(); if (held) back = null;
     const b = Math.abs(dx) > Math.abs(dy) ? [p[0] + Math.sign(dx), p[1]] : [p[0], p[1] + Math.sign(dy)];
-    if (b[0] >= 0 && b[1] >= 0 && b[0] < g.W && b[1] < g.H) tryMove(p, b);
+    if (b[0] >= 0 && b[1] >= 0 && b[0] < g.W && b[1] < g.H) tryMove(p, b, held ? .32 : 0);
   });
   cv.addEventListener('pointerup', e => {
     if (!down) return;
-    const p = down.p; down = null;
+    const p = down.p; down = null; letGo();
+    if (busy) return;
     if (sel && Math.abs(sel[0] - p[0]) + Math.abs(sel[1] - p[1]) === 1) return tryMove(sel, p);
     sel = sel && sel[0] === p[0] && sel[1] === p[1] ? null : p;
     if (sel) Snd('select');
   });
-  cv.addEventListener('pointercancel', () => { down = null; });
+  cv.addEventListener('pointercancel', () => { down = null; letGo(); });
 
   // dự phòng khi trình duyệt dừng requestAnimationFrame (trang chạy nền): vẫn đẩy diễn hoạt tới bước sau để luật không bị kẹt
   setInterval(() => { if (anim && performance.now() - anim.t0 >= anim.dur + 80) finishAnim(); }, 100);
@@ -624,10 +718,10 @@
   setInterval(() => { if (g && !busy && !g.over && !hintMove && performance.now() - lastAct > 4500) hintMove = M.hint(g); }, 500);
   addEventListener('resize', () => { if (g) layout(); });
 
+  J.init({wrap: $('boardWrap'), after: cv, art: c => art(c), snd: Snd, buzz, duck: (v, ms) => window.BonbonSound && BonbonSound.dip && BonbonSound.dip(v, ms)});
   addGold(0);
   const firstOpen = LEVELS.findIndex((lv, i) => !save.levels[lv.id] && M.unlocked(save, LEVELS, i));
-  start(firstOpen < 0 ? 0 : firstOpen);
-  showLevels();
+  if (TRIAL) startTrial(); else { start(firstOpen < 0 ? 0 : firstOpen); showLevels(); }
   requestAnimationFrame(draw);
-  window.BONBON_DEBUG = {get g() { return g; }, get busy() { return busy; }, start, tryMove, M, render, addFx, fx, sync() { disp = M.snap(g); }};
+  window.BONBON_DEBUG = {get g() { return g; }, get busy() { return busy; }, start, tryMove, M, render, addFx, fx, J, startTrial, get buffered() { return buffered; }, get anim() { return anim; }, sync() { disp = M.snap(g); }};
 })();

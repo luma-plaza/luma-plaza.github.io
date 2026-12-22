@@ -1,12 +1,13 @@
-/* LUMA BONBON — hiệu ứng âm thanh tổng hợp bằng WebAudio (không cần tệp), nhiều lớp + vang nhẹ; nhạc nền ở cuối tệp.
+/* LUMA BONBON — tiếng chất liệu thật (sô-cô-la vỡ, giấy gói, nhân dẻo: audio/tieng.m4a, làm bằng tools/lam_tieng.py) + chuông tổng hợp WebAudio.
+ * Tiếng thật chưa tải xong thì dùng bản tổng hợp cũ. Nhạc nền ở cuối tệp.
  * Dùng: BonbonSound.play('match', {chain: 2}). Bật/tắt và âm lượng theo lpPrefs (sfx, svol). Chỉ phát sau lần chạm đầu (unlock).
  * Chất liệu âm: chuông thủy tinh + tiếng giấy gói kẹo + tiếng "bụp" mềm — hợp chủ đề tiệm sô-cô-la sang. */
 (function () {
   'use strict';
   const prefs = () => { try { return Object.assign({sfx: true, svol: .9}, JSON.parse(localStorage.getItem('lpPrefs') || 'null') || {}); } catch (e) { return {sfx: true, svol: .9}; } };
   let ac = null, master = null, wet = null, noiseBuf = null, unlocked = false;
-  // thang ngũ cung (C D E G A): chuỗi nổ càng dài nốt càng cao, nghe thành giai điệu
-  const PENTA = [261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25, 784, 880, 1046.5, 1174.7, 1318.5, 1568, 1760, 2093];
+  // thang ngũ cung giọng Fa (C D F G A), cùng giọng với nhạc nền: chuỗi nổ càng dài nốt càng cao, nghe thành giai điệu
+  const PENTA = [261.63, 293.66, 349.23, 392, 440, 523.25, 587.33, 698.46, 784, 880, 1046.5, 1174.7, 1396.9, 1568, 1760, 2093];
   const note = i => PENTA[Math.max(0, Math.min(PENTA.length - 1, i))];
 
   function ctx() {
@@ -54,25 +55,48 @@
   // chuông thủy tinh: nốt chính + bội âm lệch nhẹ, vang dài
   const bell = (f, at, v, d) => { tone({f, dur: d || .45, vol: v || .06, type: 'sine', at, rev: .9}); tone({f: f * 2.76, dur: (d || .45) * .5, vol: (v || .06) * .3, type: 'sine', at, rev: 1}); };
 
+  /* tiếng thật: một tệp chứa nhiều đoạn; mỗi lần phát chọn biến thể khác lần trước, lệch nhẹ cao độ, đặt trái/phải theo cột */
+  const T = window.BONBON_TIENG, SRC = document.currentScript ? document.currentScript.src : location.href;
+  let buf = null, asked = false, shift = 0; const lastV = {};
+  function load() {
+    if (asked || !T || !ctx()) return; asked = true;
+    fetch(new URL('../audio/tieng.m4a?v=1', SRC)).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => { const p = ac.decodeAudioData(b, ok, no); if (p && p.catch) p.catch(() => {}); })).then(b => {
+      const d = b.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < .05) i++;
+      shift = i / b.sampleRate - T.dau; if (Math.abs(shift) > .1) shift = 0; buf = b;
+    }).catch(() => { asked = false; });
+  }
+  function smp(name, o) {
+    const v = vol(); if (!v || !buf || !T.v[name]) return false;
+    o = o || {}; const L = T.v[name]; let i = Math.floor(Math.random() * L.length); if (i === lastV[name]) i = (i + 1) % L.length; lastV[name] = i;
+    const src = ac.createBufferSource(), g = ac.createGain(), t0 = ac.currentTime + (o.at || 0), rate = o.fit ? Math.max(.6, Math.min(2, L[i][1] / o.fit)) : jit(o.rate || 1, .06);
+    src.buffer = buf; src.playbackRate.value = rate; g.gain.value = (o.vol || .3) * v; src.connect(g); let out = g;
+    if (o.x !== undefined && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, (o.x - .5) * 1.1)); g.connect(p); out = p; }
+    out.connect(master); if (o.rev) { const s = ac.createGain(); s.gain.value = o.rev; out.connect(s); s.connect(wet.conv); }
+    src.start(t0, Math.max(0, L[i][0] + shift), L[i][1]); return true;
+  }
+
   const LIB = {
     select() { tone({f: jit(880, .03), dur: .05, vol: .04, type: 'triangle'}); },
-    swap()   { noise({f: 900, to: 2600, q: 1.6, dur: .11, vol: .05, atk: .02}); tone({f: jit(520, .03), to: 700, dur: .08, vol: .03, type: 'triangle'}); },
+    swap()   { if (smp('giay', {vol: .3, rate: 1.1})) return tone({f: jit(520, .03), to: 700, dur: .07, vol: .025, type: 'triangle'}); noise({f: 900, to: 2600, q: 1.6, dur: .11, vol: .05, atk: .02}); tone({f: jit(520, .03), to: 700, dur: .08, vol: .03, type: 'triangle'}); },
     bad()    { tone({f: 240, to: 200, dur: .09, vol: .07, type: 'triangle'}); tone({f: 240, to: 190, dur: .09, vol: .06, type: 'triangle', at: .11}); },
-    match(a) { const c = Math.max(1, (a && a.chain) || 1), base = 4 + Math.min(10, (c - 1) * 2);                 // "bụp" mềm + chuông theo chuỗi
+    match(a) { const c = Math.max(1, (a && a.chain) || 1), base = 4 + Math.min(10, (c - 1) * 2); if (buf) { bell(note(base), 0, .075); bell(note(base + 2), .05, .05, .35); if (c > 2) bell(note(base + 4), .1, .04, .4); return; }                 // "bụp" mềm + chuông theo chuỗi
                tone({f: jit(190, .06), to: 80, dur: .08, vol: .1, type: 'sine'});
                noise({f: 3000, to: 1500, q: 1.2, dur: .07, vol: .04});
                bell(note(base), .02, .07); bell(note(base + 2), .07, .045, .35); },
+    vo(a)    { const c = (a && a.chain) || 1; if (!smp('vo', {vol: .42, rate: 1 + Math.min(5, c - 1) * .05, x: a && a.x})) return; tone({f: jit(210, .1), to: 85, dur: .07, vol: .09}); if (Math.random() < .3) smp('nhan', {vol: .16, x: a && a.x}); },
+    gom()    { [4, 6, 8, 10].forEach((n, i) => bell(note(n), i * .028, .04, .3)); smp('giay', {vol: .2, rate: 1.3}); },
+    tu(a)    { const d = ((a && a.dur) || 200) / 1000; if (!smp('tu', {vol: a && a.big ? .5 : .32, fit: d, x: a && a.x})) noise({f: 400, to: 5000, q: 1.2, dur: d, vol: .06, atk: d * .8}); tone({f: 110, to: a && a.big ? 440 : 330, dur: d, vol: .05, type: 'triangle', atk: d * .7}); },
     born()   { [9, 11, 13].forEach((n, i) => bell(note(n), i * .05, .05, .4)); noise({f: 5000, to: 9000, q: 2, dur: .25, vol: .025, rev: .8}); },
-    line()   { noise({f: 600, to: 6000, q: 1.1, dur: .26, vol: .08, atk: .01, rev: .4}); tone({f: 1400, to: 300, dur: .22, vol: .05, type: 'sawtooth', lp: 3000}); },
-    bomb()   { tone({f: 120, to: 40, dur: .35, vol: .24, type: 'sine'}); noise({f: 900, to: 120, q: .6, dur: .32, vol: .13}); noise({f: 4000, q: 1, dur: .4, vol: .04, at: .05, rev: .7}); },
+    line(a)  { if (smp('xe', {vol: a && a.big ? .6 : .42, rate: a && a.big ? .8 : 1, x: a && a.x, rev: .3})) { tone({f: 1500, to: 260, dur: .2, vol: .035, type: 'sawtooth', lp: 2600}); bell(note(12), .02, .04, .5); return; } noise({f: 600, to: 6000, q: 1.1, dur: .26, vol: .08, atk: .01, rev: .4}); tone({f: 1400, to: 300, dur: .22, vol: .05, type: 'sawtooth', lp: 3000}); },
+    bomb(a)  { if (smp('no', {vol: .62, x: a && a.x, rev: .18})) { smp('vun', {vol: .3, at: .11, x: a && a.x}); smp('nhan', {vol: .22, at: .03}); tone({f: 150, to: 48, dur: .22, vol: .16}); return; } tone({f: 120, to: 40, dur: .35, vol: .24, type: 'sine'}); noise({f: 900, to: 120, q: .6, dur: .32, vol: .13}); noise({f: 4000, q: 1, dur: .4, vol: .04, at: .05, rev: .7}); },
     rainbow(){ for (let i = 0; i < 8; i++) bell(note(5 + i), i * .045, .05, .5); noise({f: 2000, to: 9000, q: .9, dur: .6, vol: .05, rev: .9}); },
-    combo()  { LIB.bomb(); for (let i = 0; i < 6; i++) bell(note(7 + i), .08 + i * .05, .06, .6); tone({f: 60, to: 30, dur: .7, vol: .2, type: 'sine', at: .04}); },
-    ice()    { noise({f: 6000, q: 3, dur: .05, vol: .06}); tone({f: jit(2400, .05), dur: .06, vol: .03, type: 'square', lp: 5000}); },
+    combo(a) { if (smp('lon', {vol: .8, rev: .25})) { smp('no', {vol: .45, rate: .82}); smp('vun', {vol: .4, at: .16}); smp('vun', {vol: .28, at: .34, rate: .85}); tone({f: 95, to: 32, dur: .6, vol: .22}); for (let i = 0; i < 6; i++) bell(note(7 + i), .16 + i * .055, .05, .8); return; } LIB.bomb(); for (let i = 0; i < 6; i++) bell(note(7 + i), .08 + i * .05, .06, .6); tone({f: 60, to: 30, dur: .7, vol: .2, type: 'sine', at: .04}); },
+    ice()    { smp('vo', {vol: .2, rate: 1.7}); noise({f: 6000, q: 3, dur: .05, vol: .06}); tone({f: jit(2400, .05), dur: .06, vol: .03, type: 'square', lp: 5000}); },
     box()    { tone({f: jit(210, .05), to: 150, dur: .07, vol: .12, type: 'triangle'}); noise({f: 1400, q: 2, dur: .05, vol: .05}); },
-    choc()   { noise({f: 1800, q: 1.5, dur: .09, vol: .07}); noise({f: 900, q: 2, dur: .07, vol: .05, at: .04}); },
-    cream()  { noise({f: 500, to: 220, q: 1.4, dur: .12, vol: .05}); tone({f: 300, to: 180, dur: .1, vol: .04, type: 'sine'}); },
+    choc()   { if (smp('vo', {vol: .45, rate: .8})) { smp('vun', {vol: .22, at: .03}); return; } noise({f: 1800, q: 1.5, dur: .09, vol: .07}); noise({f: 900, q: 2, dur: .07, vol: .05, at: .04}); },
+    cream()  { if (smp('nhan', {vol: .35})) return; noise({f: 500, to: 220, q: 1.4, dur: .12, vol: .05}); tone({f: 300, to: 180, dur: .1, vol: .04, type: 'sine'}); },
     drop()   { bell(note(10), 0, .07, .6); bell(note(12), .1, .06, .6); },
-    land()   { tone({f: jit(140, .08), to: 90, dur: .05, vol: .04, type: 'sine'}); },
+    land(a)  { const d = (a && a.d) || 1; if (smp('cham', {vol: Math.min(.3, .1 + d * .035), rate: 1.15 - Math.min(.3, d * .04), x: a && a.x})) return; tone({f: jit(140, .08), to: 90, dur: .05, vol: .04, type: 'sine'}); },
     ooze()   { tone({f: 110, to: 80, dur: .25, vol: .08, type: 'sine'}); noise({f: 300, q: 2, dur: .2, vol: .04}); },
     shuffle(){ for (let i = 0; i < 6; i++) noise({f: jit(1800, .3), q: 3, dur: .05, vol: .04, at: i * .05}); },
     rain()   { for (let i = 0; i < 10; i++) bell(note(8 + (i % 6)), i * .06, .04, .5); },
@@ -105,7 +129,7 @@
         if (!goal) continue;                                  // bài chưa cần thì chưa tải
         t.el = new Audio(t.src); t.el.loop = true;
         t.gain = ac.createGain(); t.gain.gain.value = 0;
-        ac.createMediaElementSource(t.el).connect(t.gain).connect(ac.destination);
+        ac.createMediaElementSource(t.el).connect(t.gain).connect(musicBus());
       }
       clearTimeout(t.stop);
       const now = ac.currentTime, p = t.gain.gain, v = p.value;
@@ -115,11 +139,18 @@
       else t.stop = setTimeout(() => t.el.pause(), FADE * 1000 + 60);
     }
   }
+  // nổ lớn: nhạc lùi xuống một nhịp rồi trở lại
+  let bus = null;
+  function musicBus() { if (!bus) { bus = ac.createGain(); bus.connect(ac.destination); } return bus; }
+  function dip(v, ms) {
+    if (!unlocked || !ctx()) return; const p = musicBus().gain, n = ac.currentTime, c = p.value;
+    p.cancelScheduledValues(n); p.setValueAtTime(c, n); p.linearRampToValueAtTime(v, n + .08); p.setValueAtTime(v, n + ms / 1000); p.linearRampToValueAtTime(1, n + ms / 1000 + .6);
+  }
   // music('map' | 'play', mức): mức < 1 để nhạc lùi xuống (màn kết quả)
   function music(name, level) { want = name; duck = level === undefined ? 1 : level; applyMusic(); }
 
   function unlock() {
-    unlocked = true; if (!ctx()) return;
+    unlocked = true; if (!ctx()) return; load();
     if (ac.state !== 'running') ac.resume();
     if (Object.values(tracks).every(t => !t.el || t.el.paused)) applyMusic();
   }
@@ -129,5 +160,5 @@
   addEventListener('pagehide', () => { for (const t of Object.values(tracks)) if (t.el) t.el.pause(); });
   addEventListener('pageshow', e => { if (e.persisted) applyMusic(); });
   addEventListener('storage', e => { if (e.key === 'lpPrefs') applyMusic(); });
-  window.BonbonSound = {play, unlock, music, tracks};
+  window.BonbonSound = {play, unlock, music, tracks, dip, get ready() { return !!buf; }, get shift() { return shift; }};
 })();
