@@ -146,6 +146,7 @@
 
   // ---------- mini-game: thẻ to có tranh ----------
   function paintMini() {
+    if (G.miniSanh) return G.miniSanh();
     const w = W(), fs = ECO.slotFree(w, A.today()), fg = ECO.guessFree ? ECO.guessFree(w, A.today()) : 0, art = n => A.ART[n] ? ` style="--art:url(${A.ART[n]})"` : '';
     const card = (id, img, cls, title, sub, free, extra) => `<button class="mbig ${cls}" id="${id}"${art(img)}><span class="mart"></span><span class="mtx"><b>${title}</b><small>${sub}</small></span>
       ${free ? `<span class="mfree">${free} lượt miễn phí</span>` : ''}${extra || '<span class="mgo">CHƠI ›</span>'}</button>`;
@@ -157,9 +158,8 @@
 
   // ---------- máy xèng ----------
   const SL = ECO.SLOT; let bet = +LP.ls.get('lpSlotBet') || SL.bets[0], spinning = false;
-  const SYIMG = { J: 'cherry', Q: 'bell', K: 'star', A: 'seven', gem: 'diamond' };
-  const syAll = () => Object.values(SYIMG).every(n => A.ART['sy-' + n]);  // đủ bộ mới dùng, tránh lẫn kiểu
-  const symHTML = s => SYIMG[s] && syAll() ? `<i class="sy im" style="background-image:url(${A.ART['sy-' + SYIMG[s]]})"></i>` : s === 'chip' ? '<i class="sy chip"></i>' : s === 'gem' ? '<i class="sy gem"></i>' : s === 'luma' ? '<i class="sy luma"></i>' : `<i class="sy cd ${s === 'Q' || s === 'A' ? 'red' : ''}">${s}<em>${s === 'Q' || s === 'A' ? '♥' : '♠'}</em></i>`;
+  const SY3 = { J: 'cherry', Q: 'bell', K: 'star', A: 'seven', chip: 'chip', gem: 'diamond', luma: 'luma' };
+  const symHTML = s => `<i class="sy im" style="background-image:url(img/sy3-${SY3[s]}.webp)"></i>`;
   const rnd = () => SL.SYM[Math.floor(Math.random() * SL.SYM.length)];
   function setReels(g) { document.querySelectorAll('#slReels .reel').forEach((r, c) => { r.innerHTML = '<div class="strip">' + g[c].map(x => `<div class="cell">${symHTML(x)}</div>`).join('') + '</div>'; }); }
   function paintSlot() {
@@ -172,6 +172,7 @@
     $('slPay').innerHTML = SL.SYM.slice().reverse().map(s => `<span>${symHTML(s)}<b>×${SL.PAY3[s]}</b>${SL.PAY2[s] ? `<small>2 ô: ×${SL.PAY2[s]}</small>` : ''}</span>`).join('');
   }
   function openSlot() {
+    if (G.miniMo && G.miniMo('slot')) return;      // ở sảnh: máy toàn màn hình (mini.js)
     $('slot').hidden = false; $('slWin').textContent = '0'; $('slLines').innerHTML = '';
     setReels([[rnd(), rnd(), rnd()], [rnd(), rnd(), rnd()], [rnd(), rnd(), rnd()]]); paintSlot(); S('open');
   }
