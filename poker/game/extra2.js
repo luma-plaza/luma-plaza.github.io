@@ -218,12 +218,14 @@
       $('chatL').innerHTML = ECO.emotes(W()).map(e => `<button data-n="${e.n}" class="${e.open ? '' : 'lk'}"><img src="${A.ART['emo-' + String(e.n).padStart(2, '0')] || ''}" alt="">${e.open ? '' : `<small>🔒 ${EMO_NEED[e.track](e.need)}</small>`}</button>`).join('');
       $('chatL').querySelectorAll('button').forEach(b => b.onclick = e => {
         e.stopPropagation(); if (b.classList.contains('lk')) { LP.toast('Mở khóa khi đạt ' + b.querySelector('small').textContent.replace('🔒 ', '')); return; }
-        say(A.HERO, 'L:' + b.dataset.n, true); $('chatP').classList.remove('on'); botReply('L');
+        $('chatP').classList.remove('on');
+        if (G.mode === 'online' && G.sendChat) { G.sendChat('L:' + b.dataset.n); return; } // online: máy chủ phát lại cho cả bàn (bong bóng hiện ở mọi máy)
+        say(A.HERO, 'L:' + b.dataset.n, true); botReply('L');
       });
       return;
     }
     $('chatL').className = ctab; $('chatL').innerHTML = (ctab === 'emo' ? EMO : TXT).map(x => `<button>${x}</button>`).join('');
-    $('chatL').querySelectorAll('button').forEach(b => b.onclick = () => { say(A.HERO, b.textContent, ctab === 'emo'); $('chatP').classList.remove('on'); botReply(b.textContent); });
+    $('chatL').querySelectorAll('button').forEach(b => b.onclick = () => { $('chatP').classList.remove('on'); if (G.mode === 'online' && G.sendChat) { G.sendChat(b.textContent); return; } say(A.HERO, b.textContent, ctab === 'emo'); botReply(b.textContent); });
   }
   document.querySelectorAll('#chatP .ctabs button').forEach(b => b.onclick = e => { e.stopPropagation(); ctab = b.dataset.c; paintChat(); });
   $('tChat').onclick = e => { e.stopPropagation(); $('handsP').classList.remove('on'); $('chatP').classList.toggle('on'); paintChat(); S('tap'); };
@@ -238,6 +240,7 @@
   }
   G.chatSay = say;
   const REPLY = { 'Xin chào!': ['Chào bạn!', 'Hello 👋', '👋'], 'Cảm ơn!': ['😊', 'Không có gì'], 'Bluff à?': ['😏', 'Đoán xem', '🤫'], 'Chúc may mắn!': ['Bạn cũng vậy!', '🍀'], 'Tạm biệt!': ['Bye!', '👋'] };
+  G.sayAt = say;
   function botReply(t) {
     if (!G.T || Math.random() < .35) return;
     const alive = G.T.seats.map((s, i) => i).filter(i => i !== A.HERO && G.T.seats[i] && G.T.seats[i].stack > 0); if (!alive.length) return;

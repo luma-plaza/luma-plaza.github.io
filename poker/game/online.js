@@ -437,6 +437,7 @@
   }
   G.seatMenu = seatMenu;
   { const sc = document.createElement('script'); sc.src = 'game/chat.js?v=1'; document.head.appendChild(sc); } // chat trong bàn (tải riêng để không đụng index.html)
+  G.rotSeat = rot;
   G.sendChat = text => G.mode === 'online' && send({ t: 'chat', text });
   G.chatLogReq = () => { if (G.mode === 'online') send({ t: 'chatlog' }); };
   G.sendThrow = (to, item) => { if (G.mode === 'online') send({ t: 'throw', seat: unrot(to), item }); };

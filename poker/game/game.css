@@ -1655,3 +1655,19 @@ html body #scen .scAns button.c{color:#9be07a!important;text-decoration-color:#9
 html body #scen .scAns button.r{color:#ffd45a!important;text-decoration-color:#ffd45a}
 #scen .card.up .in{animation:none}#scen .card .f::after{display:none}
 #scen .scHead .ox{width:44px;height:44px;flex:none}
+
+/* ===== Sảnh LUMA CARD: chữ to hơn ở thanh trên, bớt chữ phụ (đồng bộ Plaza) ===== */
+html body .ltop{height:78px;padding:10px 12px;gap:10px}
+html body .ltop .me,html body .ltop .me .av{width:54px;height:54px}
+html body .ltop .me .lv{min-width:24px;height:24px;font-size:13px;line-height:24px;border-radius:12px}
+html body .ltop .who b{font-size:18px}
+html body .ltop .who small{font-size:13px;font-weight:700}
+html body .ltop .who .xp{height:6px}
+html body .ltop .purse span{padding:8px 12px;font-size:17px}
+html body .ltop .purse .chipI,html body .ltop .purse .goldI{width:24px;height:24px}
+html body .ltop .ico{width:44px;height:44px;font-size:21px}
+html body #stage #plazaBar{top:78px}
+html body #stage #lobby>.levents{top:122px}
+html body #stage #lobby>.lpage{top:204px}
+html body .pkTag span,html body .secN,html body .room small.lb,html body #evRules small{display:none}
+html body .ev b{font-size:13px}
