@@ -1,6 +1,7 @@
 /* LUMA POKER — bot có tính cách.
  * Bot CHỈ nhận Table.view(T, ghế của nó): bài mình, bài chung, chip, cược. Không thấy bài người khác, không biết bộ bài.
- * Mỗi bot có lối chơi riêng (chặt/lỏng, hiền/hung, hay bluff, lì đòn) và một cử chỉ lộ bài (tell) để người chơi học đọc.
+ * Mỗi bot có lối chơi riêng (chặt/lỏng, hiền/hung, hay bluff, lì đòn) và một dấu hiệu lộ bài (tell) để người chơi học đọc.
+ * Dấu hiệu là thứ người chơi online thật cũng có (Sếp 22/12, bỏ chữ cử chỉ kiểu "vuốt cằm"): nghĩ rất lâu (slow), bấm ngay (fast), gửi emoji (emo).
  * Bản M0: quyết định dựa trên tỉ lệ thắng Monte Carlo trước số đối thủ còn lại + tỉ lệ pot. M2 sẽ thêm đoán dải bài.
  * Giả người (Sếp 21/12): đa số bot giữ một lối chơi rõ (chơi vài ván là đoán được); vài bot "khôn" (smart) nhớ lối chơi từng đối thủ
  * qua các hành động công khai (mind) và đổi cách chơi theo; bot nào cũng có lúc cay cú sau khi thua pot lớn (tilt).
@@ -11,18 +12,18 @@
   else root.LP_BOT = factory(root.LP_EQUITY);
 })(typeof self !== 'undefined' ? self : this, function (EQ) {
   'use strict';
-  // tight: chặt (bỏ nhiều), aggr: hung (hay tố), bluff: hay tố láo, sticky: lì (khó bỏ), tell: cử chỉ lộ + khi nào lộ + tần suất
+  // tight: chặt (bỏ nhiều), aggr: hung (hay tố), bluff: hay tố láo, sticky: lì (khó bỏ), tell: dấu hiệu lộ (slow/fast/emo) + khi nào lộ + tần suất
   var PERSONAS = [
-    { id: 'hung', name: 'Lão Hùng', tag: 'Tảng đá', pace: 1.3, tight: .85, aggr: .35, bluff: .05, sticky: .2, tell: { kind: 'chin', when: 'strong', rate: .6, text: 'vuốt cằm' } },
-    { id: 'vy', name: 'Vy Liều', tag: 'Liều mạng', pace: .6, tight: .15, aggr: .9, bluff: .55, sticky: .4, tell: { kind: 'smile', when: 'bluff', rate: .55, text: 'cười mỉm' } },
-    { id: 'khang', name: 'Giáo sư Khang', tag: 'Chuẩn mực', pace: 1.2, smart: .9, tight: .6, aggr: .65, bluff: .15, sticky: .3, tell: { kind: 'glasses', when: 'strong', rate: .2, text: 'đẩy gọng kính' } },
-    { id: 'phu', name: 'Mập Phú', tag: 'Theo tới cùng', pace: .8, tight: .3, aggr: .2, bluff: .05, sticky: .9, tell: { kind: 'chips', when: 'strong', rate: .5, text: 'nhìn chồng chip' } },
-    { id: 'linh', name: 'Linh Cáo', tag: 'Gài bẫy', pace: 1, smart: .7, tight: .5, aggr: .55, bluff: .35, sticky: .35, slow: .35, tell: { kind: 'hair', when: 'bluff', rate: .3, text: 'vén tóc' } },
-    { id: 'ba', name: 'Bác Ba', tag: 'Cẩn thận', pace: 1.5, tight: .95, aggr: .25, bluff: .02, sticky: .1, tell: { kind: 'sweat', when: 'bluff', rate: .8, text: 'lau mồ hôi' } },
-    { id: 'tuan', name: 'Tuấn Sói', tag: 'Săn mồi', pace: .9, tight: .35, aggr: .8, bluff: .3, sticky: .3, tell: { kind: 'stare', when: 'bluff', rate: .35, text: 'nhìn chằm chằm' } },
-    { id: 'mai', name: 'Cô Mai', tag: 'Cân bằng', pace: 1.1, smart: .5, tight: .55, aggr: .5, bluff: .18, sticky: .35, tell: { kind: 'tap', when: 'strong', rate: .3, text: 'gõ ngón tay' } },
-    { id: 'long', name: 'Đại ca Long', tag: 'Ép người', pace: .7, tight: .4, aggr: .75, bluff: .25, sticky: .25, bully: 1, tell: { kind: 'lean', when: 'strong', rate: .4, text: 'ngả người ra ghế' } },
-    { id: 'bin', name: 'Nhóc Bin', tag: 'Tay mơ', pace: 1.2, tight: .25, aggr: .3, bluff: .1, sticky: .6, noise: .35, tell: { kind: 'fidget', when: 'any', rate: .7, text: 'bồn chồn' } }
+    { id: 'hung', name: 'Lão Hùng', tag: 'Tảng đá', pace: 1.3, tight: .85, aggr: .35, bluff: .05, sticky: .2, tell: { kind: 'slow', when: 'strong', rate: .6, text: 'nghĩ rất lâu' } },
+    { id: 'vy', name: 'Vy Liều', tag: 'Liều mạng', pace: .6, tight: .15, aggr: .9, bluff: .55, sticky: .4, tell: { kind: 'emo', emo: '😏', when: 'bluff', rate: .55, text: 'gửi 😏' } },
+    { id: 'khang', name: 'Giáo sư Khang', tag: 'Chuẩn mực', pace: 1.2, smart: .9, tight: .6, aggr: .65, bluff: .15, sticky: .3, tell: { kind: 'slow', when: 'strong', rate: .2, text: 'nghĩ lâu' } },
+    { id: 'phu', name: 'Mập Phú', tag: 'Theo tới cùng', pace: .8, tight: .3, aggr: .2, bluff: .05, sticky: .9, tell: { kind: 'fast', when: 'strong', rate: .5, text: 'bấm ngay' } },
+    { id: 'linh', name: 'Linh Cáo', tag: 'Gài bẫy', pace: 1, smart: .7, tight: .5, aggr: .55, bluff: .35, sticky: .35, slow: .35, tell: { kind: 'emo', emo: '😇', when: 'bluff', rate: .3, text: 'gửi 😇' } },
+    { id: 'ba', name: 'Bác Ba', tag: 'Cẩn thận', pace: 1.5, tight: .95, aggr: .25, bluff: .02, sticky: .1, tell: { kind: 'emo', emo: '😅', when: 'bluff', rate: .8, text: 'gửi 😅' } },
+    { id: 'tuan', name: 'Tuấn Sói', tag: 'Săn mồi', pace: .9, tight: .35, aggr: .8, bluff: .3, sticky: .3, tell: { kind: 'fast', when: 'bluff', rate: .35, text: 'tố ngay' } },
+    { id: 'mai', name: 'Cô Mai', tag: 'Cân bằng', pace: 1.1, smart: .5, tight: .55, aggr: .5, bluff: .18, sticky: .35, tell: { kind: 'emo', emo: '🤔', when: 'strong', rate: .3, text: 'gửi 🤔' } },
+    { id: 'long', name: 'Đại ca Long', tag: 'Ép người', pace: .7, tight: .4, aggr: .75, bluff: .25, sticky: .25, bully: 1, tell: { kind: 'fast', when: 'strong', rate: .4, text: 'bấm ngay' } },
+    { id: 'bin', name: 'Nhóc Bin', tag: 'Tay mơ', pace: 1.2, tight: .25, aggr: .3, bluff: .1, sticky: .6, noise: .35, tell: { kind: 'emo', emo: '😬', when: 'any', rate: .5, text: 'gửi 😬' } }
   ];
   function persona(id) { for (var i = 0; i < PERSONAS.length; i++) if (PERSONAS[i].id === id) return PERSONAS[i]; return PERSONAS[7]; }
   var LEVEL = { easy: { iters: 150, err: .18 }, normal: { iters: 350, err: .07 }, hard: { iters: 700, err: 0 } };
@@ -165,6 +166,8 @@
     if (r < .035 && !hurry) t = 6000 + rng() * 6000;      // hiếm: ngồi nghĩ rất lâu (sẽ bị cả bàn giục)
     else if (r < .2 && !big) t = 300 + rng() * 450;       // có lúc bấm ngay
     t *= 1 - .55 * hurry;                                  // vừa bị giục: nhanh tay hơn
+    if (d.tell && d.tell.kind === 'slow') t = Math.max(t, 4200 + rng() * 2600);   // dấu hiệu: bài mạnh thì ngồi nghĩ rất lâu
+    if (d.tell && d.tell.kind === 'fast') t = 250 + rng() * 300;                    // dấu hiệu: bấm ngay
     return Math.round(Math.min(12500, Math.max(280, t)));
   }
   // bị cả bàn giục: mấy ván sau đánh nhanh hơn (nguôi dần)
@@ -176,7 +179,7 @@
   function tellFor(p, kind, rng) {
     var t = p.tell; if (!t || !kind) return null;
     if (t.when !== 'any' && t.when !== kind) return null;
-    return rng() < t.rate ? { kind: t.kind, text: t.text } : null;
+    return rng() < t.rate ? { kind: t.kind, text: t.text, emo: t.emo || null } : null;
   }
   return { PERSONAS: PERSONAS, persona: persona, decide: decide, LEVEL: LEVEL, thinkMs: thinkMs, HECKLE_MS: HECKLE_MS, mindHeckled: mindHeckled, heckleText: heckleText, mindNew: mindNew, mindSee: mindSee, mindHandEnd: mindHandEnd, profile: profile };
 });

@@ -15,7 +15,7 @@
 <title>LUMA POKER</title>
 <link rel="preload" href="fonts/baloo2-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="kit/kit.css">
-<link rel="stylesheet" href="game/game.css?v=23">
+<link rel="stylesheet" href="game/game.css?v=26">
 <link rel="stylesheet" href="game/plaza-bridge.css">
 <link rel="stylesheet" href="../kit/aaa.css?v=164">
 <script src="../kit/fullscreen.js?v=1"></script>
@@ -186,6 +186,7 @@
   <label class="orow"><span>Âm lượng hiệu ứng</span><input type="range" class="vol" id="oSvol" min="0" max="100" step="5" aria-label="Âm lượng hiệu ứng"></label>
   <label class="orow"><span>Rung phản hồi</span><input type="checkbox" class="sw" id="oHap"></label>
   <label class="orow"><span>Giảm chuyển động<small>Bỏ rung màn hình, hiệu ứng nhẹ hơn</small></span><input type="checkbox" class="sw" id="oCalm"></label>
+  <label class="orow"><span>Tự úp bài thua<small>Lúc so bài, thua thì úp, không lật cho cả bàn xem</small></span><input type="checkbox" class="sw" id="oMuck"></label>
   <div class="acct" id="acct" hidden style="margin-top:12px">
     <div id="acctOut"><p class="acctP"><b>Tài khoản dùng chung LUMA Plaza</b><small>Đăng nhập Google, điểm danh, góp ý và ghi công nằm tập trung tại LUMA Plaza.</small></p>
       <div class="btns"><button class="gold" id="acctPlaza">Mở Cài đặt LUMA Plaza</button></div>
@@ -258,15 +259,16 @@
 <script src="../kit/confirm.js?v=3"></script>
 <script src="../kit/friends-live.js?v=1"></script>
 <script src="core/cards.js"></script>
-<script src="core/table.js?v=2"></script>
+<script src="core/table.js?v=3"></script>
 <script src="core/equity.js"></script>
-<script src="core/bot.js"></script>
-<script src="core/coach.js"></script>
+<script src="core/bot.js?v=2"></script>
+<script src="core/coach.js?v=3"></script>
 <script src="core/aitool.js"></script>
 <script src="core/modes.js?v=2"></script>
 <script src="core/hd.js"></script>
 <script src="core/tinhhuong.js"></script>
 <script src="core/names.js"></script>
+<script src="core/nguoi.js?v=1"></script>
 <script src="core/economy.js"></script>
 <script src="kit/sync.js"></script>
 <script src="kit/kit.js?v=2"></script>
@@ -274,15 +276,15 @@
 <script src="game/fx.js?v=3"></script>
 <script src="game/depth.js?v=7"></script>
 <script src="game/pwa.js"></script>
-<script src="game/app.js?v=27"></script>
+<script src="game/app.js?v=29"></script>
 <script src="game/extra.js?v=4"></script>
-<script src="game/extra2.js?v=6"></script>
+<script src="game/extra2.js?v=8"></script>
 <script src="game/skin.js"></script>
 <script src="game/touch.js?v=2"></script>
 <script src="game/hoso.js"></script>
 <script src="game/nem.js?v=3"></script>
-<script src="game/vang.js?v=3"></script><script src="game/thay.js?v=4"></script>
-<script src="game/online.js?v=4"></script>
+<script src="game/vang.js?v=4"></script><script src="game/thay.js?v=5"></script>
+<script src="game/online.js?v=6"></script>
 <script src="game/friends.js"></script>
 <script src="game/tinhhuong.js?v=1"></script>
 <script>

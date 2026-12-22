@@ -17,6 +17,7 @@ import TB from '../../poker/core/table.js';
 import BOT from '../../poker/core/bot.js';
 import K from '../../poker/core/cards.js';
 import NAMES from '../../poker/core/names.js';
+import NG from '../../poker/core/nguoi.js';
 import MD from '../../poker/core/modes.js';
 const THROW_IDS = ['rose', 'tomato', 'egg', 'kiss', 'beer', 'champagne', 'bomb', 'cake']; // khớp ECO.THROW
 
@@ -25,8 +26,8 @@ export const TURN_MS = 20000, DROP_MS = 6000, BETWEEN_MS = 4000, GONE_MS = 12000
 // cấp, ảnh, đồng hồ lượt như nhau; tin vào/rời bàn giống người; bot nghĩ lâu nhanh như người (BOT.thinkMs).
 const tok = () => { const A = 'abcdefghijkmnpqrstuvwxyz23456789'; let t = ''; for (let i = 0; i < 8; i++) t += A[Math.floor(Math.random() * A.length)]; return t; };
 const ARTS = ['p1', 'p2', 'p3', 'p4'];
-const GESTURE = ['gõ ngón tay', 'nhìn chồng chip', 'ngả người ra ghế', 'nhìn chằm chằm', 'vuốt cằm'];
-const PUBLIC = { hand: 1, ante: 1, blind: 1, deal: 1, act: 1, street: 1, showdown: 1, refund: 1, win: 1, end: 1 };
+const PUBLIC = { hand: 1, ante: 1, blind: 1, deal: 1, act: 1, street: 1, showdown: 1, refund: 1, win: 1, end: 1, show: 1 };
+// lớp người thật (Sếp 22/12, core/nguoi.js): mỗi bot có danh tính riêng (s.ng[ghế]): độ nói, kiểu gõ, thời gian ngồi, treo máy, khoe bài, úp bài
 const clean = n => String(n || 'Khách').replace(/[<>&"]/g, '').trim().slice(0, 18) || 'Khách';
 
 export class Room {
@@ -46,15 +47,17 @@ export class Room {
       T: null, deadline: 0, botAt: 0, nextAt: now + 1500, seq: 0, out: [], vops: [] };
     const seats = []; for (let i = 0; i < SEATS; i++) seats.push(null);
     r.s.T = TB.create({ seats, sb: r.s.cfg.sb, bb: r.s.cfg.bb, button: 0 });
-    (cfg.bots || []).slice(0, SEATS - 1).forEach(b => { const i = b.seat | 0; if (i > 0 && i < SEATS && !r.s.T.seats[i]) { r.botSit(i, b.id, b.name, b.stack, b.art); r.s.botBy[i] = '*'; if (b.lv > 0) r.s.T.seats[i].lv = b.lv | 0; } });
+    r.now = now;
+    (cfg.bots || []).slice(0, SEATS - 1).forEach(b => { const i = b.seat | 0; if (i > 0 && i < SEATS && !r.s.T.seats[i]) { r.botSit(i, b.id, b.name, b.stack, b.art, b.ng); r.s.botBy[i] = '*'; if (b.lv > 0) r.s.T.seats[i].lv = b.lv | 0; } });
     return r;
   }
-  static from(obj) { const r = new Room(); r.s = obj; obj.botBy = obj.botBy || {}; obj.minds = obj.minds || {}; obj.vops = obj.vops || []; obj.T.seats.forEach((x, i) => { if (x && !x.pub) x.pub = tok(); if (x && x.bot && !obj.minds[i]) obj.minds[i] = BOT.mindNew(); }); return r; }
+  static from(obj) { const r = new Room(); r.s = obj; obj.botBy = obj.botBy || {}; obj.minds = obj.minds || {}; obj.vops = obj.vops || []; obj.ng = obj.ng || {}; obj.say = obj.say || [];
+    obj.T.seats.forEach((x, i) => { if (x && x.bot && !obj.ng[i]) obj.ng[i] = NG.make(Math.random, { art: x.art }); }); obj.T.seats.forEach((x, i) => { if (x && !x.pub) x.pub = tok(); if (x && x.bot && !obj.minds[i]) obj.minds[i] = BOT.mindNew(); }); return r; }
   toJSON() { return this.s; }
 
   // ---------- ghế ----------
   botStack() { const c = this.s.cfg; return this.s.mode === 'sng' ? c.stack : Math.round(40 + Math.random() * 60) * c.bb; }
-  botSit(i, id, name, stack, art) {
+  botSit(i, id, name, stack, art, hint) {
     const used = new Set(Object.values(this.s.bots));
     let p = id && BOT.PERSONAS.find(x => x.id === id && !used.has(x.id));
     if (!p) { const free = BOT.PERSONAS.filter(x => !used.has(x.id)); p = free[Math.floor(Math.random() * free.length)] || BOT.PERSONAS[i % BOT.PERSONAS.length]; name = null; }
@@ -63,8 +66,14 @@ export class Room {
     const all = ARTS.concat(BOT.PERSONAS.map(x => x.id)), taken = new Set(this.s.T.seats.map(x => x && x.art));
     if (!all.includes(art) || taken.has(art)) { const free = all.filter(a => !taken.has(a)); art = free[Math.floor(Math.random() * free.length)] || 'p1'; name = null; }
     this.s.bots[i] = p.id; this.s.minds[i] = BOT.mindNew();
-    this.s.T.seats[i] = { id: 'b' + i, pub: tok(), name: name ? clean(name) : NAMES.make(art), stack: st, bot: true, out: false, art, lv: 3 + Math.floor(Math.random() * Math.random() * 45) };
+    this.s.ng = this.s.ng || {};
+    const ng = this.s.ng[i] = NG.make(Math.random, { art, persona: p.id, noChatty: Object.values(this.s.ng).some(q => q && q.chat === 2) });
+    if (name) { ng.name = clean(name); ng.lang = hint && hint.lang === 'en' ? 'en' : 'vi'; if (hint && [0, 1, 2].includes(hint.chat)) ng.chat = hint.chat; } // người mang sang từ bàn offline: giữ tiếng nói và độ nói
+    ng.sat = this.now || 0; ng.st0 = st; ng.hh = 0;
+    this.s.T.seats[i] = { id: 'b' + i, pub: tok(), name: ng.name, stack: st, bot: true, out: false, art, lv: NG.level(ng, 0) };
+    TB.setMuck(this.s.T, i, ng.muck);
     this.emit({ t: 'room', kind: 'sit', seat: i, name: this.s.T.seats[i].name });
+    this.botTalk(i, 'hi', (this.now || 0) + 800 + Math.random() * 2500);
   }
   seatOf(key) { const p = this.s.people[key]; return p ? p.seat : -1; }
   inHand(i) { const H = this.s.T.hand; return !!(H && !H.done && H.p[i]); }
@@ -162,6 +171,7 @@ export class Room {
   }
   // mời / mời ra người chơi máy (ai đang ngồi cũng làm được)
   bot(key, i, now) {
+    this.now = now;
     const s = this.s; if (this.seatOf(key) < 0) return 'Bạn chưa có ghế.';
     if (this.locked()) return 'Giải đã bắt đầu.';
     i = i | 0; if (i < 0 || i >= SEATS || s.T.seats[i]) return 'Ghế này không trống.';
@@ -196,10 +206,43 @@ export class Room {
     s.chatAt[key] = now;
     const e = { seat: p.seat, name: String(p.name || '').slice(0, 18), text: x, at: now };
     s.chatLog = (s.chatLog || []).concat(e).slice(-60);
-    this.emit(Object.assign({ t: 'room', kind: 'chat' }, e)); return null;
+    this.emit(Object.assign({ t: 'room', kind: 'chat' }, e));
+    // người máy đáp lại (đa số im, tối đa 2 người)
+    const kind = { 'Xin chào!': 'replyHi', 'Cảm ơn!': 'replyThanks', 'Chúc may mắn!': 'replyLuck', 'Bluff à?': 'replyBluff', 'Tạm biệt!': 'replyBye' }[x] || (/^(hi|hello|chao|chào|alo)\b/i.test(x) ? 'replyHi' : 'replyAny');
+    let n = 0, gap = 0; s.T.seats.map((y, j) => j).filter(j => s.T.seats[j] && s.T.seats[j].bot).sort(() => Math.random() - .5).forEach(j => {
+      if (n < 2 && this.botTalk(j, kind, now + 400 + gap)) { n++; gap += 1500 + Math.random() * 1500; } });
+    return null;
   }
   chatLog() { return (this.s.chatLog || []).slice(-40); }
-  dropBot(i) { const s = this.s; delete s.bots[i]; delete s.botBy[i]; delete s.minds[i]; s.T.seats[i] = null; }
+  dropBot(i) { const s = this.s; delete s.bots[i]; delete s.botBy[i]; delete s.minds[i]; if (s.ng) delete s.ng[i]; s.say = (s.say || []).filter(x => x.seat !== i); TB.setMuck(s.T, i, false); s.T.seats[i] = null; }
+  // bot nói một câu (theo độ nói của họ), hiện sau khi "gõ" xong như người; vào lịch sử chat như mọi người
+  botTalk(i, kind, at) {
+    const s = this.s, q = s.ng && s.ng[i], x = s.T.seats[i]; if (!q || !x || !x.bot) return false;
+    const t = NG.line(q, kind, { hero: this.heroName(i) }); if (!t) return false;
+    s.say = (s.say || []).concat({ at: Math.round(at + NG.typeMs(t)), seat: i, text: t }); return true;
+  }
+  heroName(i) { const h = this.humans(); return h.length ? h[Math.floor(Math.random() * h.length)].name : ''; }
+  flushSay(now) {
+    const s = this.s; if (!s.say || !s.say.length) return;
+    const due = s.say.filter(x => x.at <= now); if (!due.length) return;
+    s.say = s.say.filter(x => x.at > now);
+    due.forEach(x => { const seat = s.T.seats[x.seat]; if (!seat || !seat.bot) return; const e = { seat: x.seat, name: seat.name, text: x.text, at: now };
+      s.chatLog = (s.chatLog || []).concat(e).slice(-60); this.emit(Object.assign({ t: 'room', kind: 'chat' }, e)); });
+  }
+  // người chơi bật/tắt "tự úp bài thua"
+  muck(key, on) { const i = this.seatOf(key); if (i < 0) return 'Bạn chưa có ghế.'; TB.setMuck(this.s.T, i, !!on); return null; }
+  // hết ván: lật bài khoe cả bàn
+  show(key, now) {
+    const i = this.seatOf(key); if (i < 0) return 'Bạn chưa có ghế.';
+    const e = TB.show(this.s.T, i); if (!e) return 'Không lật được lúc này.';
+    this.emit(e); this.reactShow(i, e.cards, now); return null;
+  }
+  reactShow(i, cards, now) {
+    const s = this.s, H = s.T.hand; if (!H) return;
+    const weak = H.board.length >= 3 && K.category(K.evaluate(cards.concat(H.board))) === 0;
+    const f = s.T.seats.map((x, j) => j).filter(j => j !== i && s.T.seats[j] && s.T.seats[j].bot && H.p[j] && H.p[j].folded);
+    if (f.length) this.botTalk(f[Math.floor(Math.random() * f.length)], weak ? 'loseBig' : 'praise', now + 300);
+  }
   rebuy(key, amt, now) {
     const s = this.s, i = this.seatOf(key); if (i < 0) return 'Bạn chưa có ghế.';
     if (s.mode !== 'cash') return 'Giải không mua thêm được.';
@@ -234,7 +277,6 @@ export class Room {
       if (!(to >= L.minTo || to === L.maxTo) || to > L.maxTo) return 'Mức tố không hợp lệ.';
     } else if (type !== 'fold' && type !== 'check' && type !== 'call') return 'Hành động lạ.';
     s.people[key].seen = now;
-    if (s.T.hand.street > 0 && Math.random() < .08) this.emit({ t: 'tell', seat: i, text: GESTURE[Math.floor(Math.random() * GESTURE.length)] }); // người cũng có lúc lộ cử chỉ
     this.apply(i, type === 'raise' ? { type, to: Math.floor(Number(a.to)) } : { type }, now);
     return null;
   }
@@ -261,9 +303,13 @@ export class Room {
       const v = TB.view(s.T, i), P = BOT.persona(s.bots[i]);
       v.players.forEach((p, k) => { if (p) p.id = s.T.seats[k].pub; }); // trí nhớ bot theo id công khai
       const d = x.leave ? { type: v.legal.canCheck ? 'check' : 'fold' } : BOT.decide(v, P, Math.random, 'normal', s.minds[i]);
-      s.botD = { type: d.type, to: d.to, tell: d.tell ? d.tell.text : null };
-      s.botAt = now + (x.leave ? 500 + Math.random() * 800 : BOT.thinkMs(v, d, P, Math.random, s.minds[i]));
+      const q = s.ng && s.ng[i]; if (q) q.lastEq = d.eq;
       s.deadline = now + TURN_MS;
+      if (!x.leave && q && NG.afk(q)) { q.afkN = (q.afkN || 0) + 1; } // treo máy: để hết giờ như người (bàn tự xem/bỏ)
+      else {
+        s.botD = { type: d.type, to: d.to, tell: d.tell ? d.tell.text : null, emo: d.tell && d.tell.kind === 'emo' ? d.tell.emo : null };
+        s.botAt = now + (x.leave ? 500 + Math.random() * 800 : BOT.thinkMs(v, d, P, Math.random, s.minds[i]));
+      }
     }
     else { const p = this.personAt(i); s.deadline = now + (p && p.on && !p.leave ? TURN_MS : p && p.leave ? 50 : DROP_MS); }
     s.hkAt = x.leave ? 0 : now + BOT.HECKLE_MS + Math.random() * 2500; // nghĩ quá lâu thì bị giục
@@ -279,14 +325,50 @@ export class Room {
     // bot được mời ra: rời ghế
     // bot nhớ ván thua đau (cay cú vài ván)
     T.seats.forEach((x, i) => { if (x && x.bot && s.minds[i] && s.stk0 && s.stk0[i] != null) BOT.mindHandEnd(s.minds[i], (s.stk0[i] - x.stack) / T.bb); });
+    this.afterHandBots(now);
     T.seats.forEach((x, i) => { if (x && x.bot && x.leave) this.dropBot(i); });
     // người chờ: vào ghế trống
     while (s.wait.length && !this.locked()) { const i = T.seats.findIndex(x => !x); if (i < 0) break; const k = s.wait.shift(); if (s.people[k]) this.seat(k, i, now); }
     if (s.mode === 'cash') {
       // bot hết chip tự mua lại (chip của bàn); người hết chip mua thêm từ ví (máy khách gửi rebuy)
-      T.seats.forEach((x, i) => { if (x && x.bot && x.stack <= 0) { x.stack = this.botStack(); x.busted = 0; this.emit({ t: 'room', kind: 'rebuy', seat: i, amt: x.stack }); } });
+      // bot: hết giờ ngồi thì đứng dậy, thắng đậm có khi "ăn rồi chạy", hết chip thì mua lại hoặc đi (core/nguoi.js)
+      T.seats.forEach((x, i) => {
+        if (!x || !x.bot) return; const q = s.ng && s.ng[i], busted = x.stack <= 0;
+        const lv = q ? NG.leave(q, { min: (now - (q.sat || now)) / 60e3, netBB: (x.stack - (q.st0 || x.stack)) / T.bb, busted }) : null;
+        if (busted && !lv) { x.stack = this.botStack(); x.busted = 0; if (q) q.st0 = (q.st0 || 0) + x.stack; this.emit({ t: 'room', kind: 'rebuy', seat: i, amt: x.stack }); this.botTalk(i, 'rebuy', now + 300); return; }
+        if (!lv) return;
+        if (lv.say && q) { const t = NG.line(q, lv.say, { hero: this.heroName(i) }); if (t) { const e = { seat: i, name: x.name, text: t, at: now }; s.chatLog = (s.chatLog || []).concat(e).slice(-60); this.emit(Object.assign({ t: 'room', kind: 'chat' }, e)); } }
+        this.emit({ t: 'room', kind: 'leave', seat: i, name: x.name }); this.dropBot(i);
+      });
+      // ghế trống: thỉnh thoảng có người tự vào (bàn vắng thì hay có hơn)
+      const nb = T.seats.filter(x => x && x.bot).length, empty = T.seats.map((x, j) => j).filter(j => !T.seats[j]);
+      if (empty.length && !s.wait.length && Math.random() < (nb <= 1 ? .3 : nb < 5 ? .07 : .02)) { const j = empty[Math.floor(Math.random() * empty.length)]; this.now = now; this.botSit(j); s.botBy[j] = '*'; }
       T.seats.forEach((x, i) => { if (x && !x.bot && x.stack <= 0) this.emit({ t: 'room', kind: 'bust', seat: i }); });
     }
+  }
+  // sau ván: người máy nói gì, có người lật bài khoe (thắng nhờ tố láo), vừa treo máy xong thì xin lỗi
+  afterHandBots(now) {
+    const s = this.s, T = s.T, H = T.hand; if (!H || !H.result || !s.ng) return;
+    const bb = T.bb, won = H.result.won, sd = H.result.showdown, potBB = Object.values(won).reduce((a, b) => a + b, 0) / bb;
+    const humanWon = T.seats.some((x, i) => x && !x.bot && H.p[i] && (won[i] || 0) > H.p[i].total);
+    let said = 0; const say = (i, k, d) => { if (said < 2 && this.botTalk(i, k, now + (d || 0))) said++; };
+    const bots = T.seats.map((x, i) => i).filter(i => T.seats[i] && T.seats[i].bot && s.ng[i] && H.p[i]);
+    bots.forEach(i => { s.ng[i].hh = (s.ng[i].hh || 0) + 1; });
+    if (!sd) {
+      const w = +Object.keys(won).find(k => H.p[k] && won[k] > H.p[k].total), q = s.ng[w];
+      if (q && T.seats[w].bot) {
+        const bluff = (q.lastEq == null ? 1 : q.lastEq) < .35;
+        if (NG.showOff(q, { bluff, potBB }, Math.random)) { const e = TB.show(T, w); if (e) { this.emit(e); say(w, bluff ? 'showBluffHero' : 'showNuts', 200); } }
+      }
+    }
+    bots.forEach(i => {
+      const net = (T.seats[i].stack - (s.stk0 ? s.stk0[i] : T.seats[i].stack)) / bb;
+      if (net <= -20) { const strong = sd && !H.mucked[i] && K.category(K.evaluate(H.hole[i].concat(H.board))) >= 2; say(i, strong ? (humanWon ? 'badBeatHero' : 'badBeat') : 'loseBig'); if (humanWon && net <= -40) say(i, 'revenge', 2500); }
+      else if (net >= 25) say(i, 'winBig');
+      if (s.ng[i].afkN) { s.ng[i].afkN = 0; say(i, 'afkBack', 1500); }
+    });
+    const hw = T.seats.findIndex((x, i) => x && !x.bot && H.p[i] && !H.p[i].folded && (won[i] || 0) > H.p[i].total);
+    if (sd && hw >= 0 && bots.length && (K.category(K.evaluate(H.hole[hw].concat(H.board))) >= 5 || potBB >= 40)) say(bots[Math.floor(Math.random() * bots.length)], 'praise', 600);
   }
   // Sit & Go: người hết chip bị loại, nhận hạng (và thưởng nếu vào top); còn 1 người là xong giải
   places(now) {
@@ -317,6 +399,7 @@ export class Room {
     return T.seats.filter(x => x && !x.out && x.stack > 0).length >= 2;
   }
   step(now) {
+    this.now = now; this.flushSay(now);
     const s = this.s, H = s.T.hand;
     if (!H || H.done) {
       if (now < s.nextAt) return;
@@ -333,7 +416,7 @@ export class Room {
       const L = TB.legal(s.T), d = s.botD; let a = { type: d.type, to: d.to };
       if (a.type === 'raise' && a.to < L.minTo && a.to < L.maxTo) a.to = L.minTo;
       if (a.type === 'check' && !L.canCheck) a = { type: 'fold' };
-      if (d.tell && H.street > 0) this.emit({ t: 'tell', seat: i, text: d.tell });
+      if (d.tell && H.street > 0) this.emit({ t: 'tell', seat: i, text: d.tell, emo: d.emo || null });
       s.botAt = 0; s.botD = null;
       this.apply(i, a, now);
     } else if (s.deadline && now >= s.deadline) this.auto(i, now);
@@ -348,7 +431,11 @@ export class Room {
     if (by.length && Math.random() < .25) this.emit({ t: 'room', kind: 'throw', seat: by[0], to: i, item: ['tomato', 'egg', 'beer'][Math.floor(Math.random() * 3)] });
     if (by.length && s.T.seats[i].bot && s.botAt) { BOT.mindHeckled(s.minds[i]); s.botAt = Math.min(s.botAt, now + 500 + Math.random() * 1200); }
   }
-  wake() { const s = this.s, H = s.T.hand; if (!H || H.done) return s.nextAt; const w = [s.botAt, s.deadline, s.hkAt].filter(x => x > 0); return w.length ? Math.min(...w) : 0; }
+  wake() {
+    const s = this.s, H = s.T.hand, say = (s.say || []).map(x => x.at);
+    if (!H || H.done) return Math.min(s.nextAt, ...say);
+    const w = [s.botAt, s.deadline, s.hkAt].concat(say).filter(x => x > 0); return w.length ? Math.min(...w) : 0;
+  }
 
   // ---------- gửi ----------
   emit(e) {

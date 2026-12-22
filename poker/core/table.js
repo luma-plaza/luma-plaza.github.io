@@ -6,6 +6,8 @@
  *   Table.legal(T)                      // lượt hiện tại được làm gì
  *   Table.act(T, seat, {type:'fold'|'check'|'call'|'raise', to})   // "raise" cũng là "bet" khi chưa ai cược; to = tổng cược vòng này
  *   Table.view(T, seat)                 // thứ người ngồi ghế `seat` được thấy (bot chỉ nhận cái này: không nhìn trộm bài)
+ *   Table.setMuck(T, seat, true)        // bật "úp bài thua": lúc so bài, đã thua bài vừa lật (và không còn pot nào khác) thì úp, không lật
+ *   Table.show(T, seat)                 // hết ván: chủ động lật bài khoe cả bàn (thắng không ai theo, hoặc đã bỏ/úp) → sự kiện {t:'show'}
  *
  * Luật đã cài: blind + ante, đấu tay đôi (button là SB, nói trước preflop, nói sau các vòng sau),
  * mức tố tối thiểu = mức tố đủ gần nhất, all-in thiếu mức tố không mở lại quyền tố cho người đã nói,
@@ -21,7 +23,7 @@
 
   function create(o) {
     return { seats: o.seats.map(function (s) { return s ? { id: s.id, name: s.name, stack: s.stack, bot: !!s.bot, out: !!s.out } : null; }),
-      sb: o.sb, bb: o.bb, ante: o.ante || 0, button: o.button == null ? -1 : o.button - 0, handNo: 0, hand: null };
+      sb: o.sb, bb: o.bb, ante: o.ante || 0, button: o.button == null ? -1 : o.button - 0, handNo: 0, hand: null, muck: {} };
   }
   function N(T) { return T.seats.length; }
   function seated(T, i) { var s = T.seats[i]; return !!(s && !s.out && s.stack > 0); }
@@ -46,7 +48,7 @@
     else T.button = nextFrom(T, T.button, function (j) { return seated(T, j); });
     T.handNo++;
     var H = T.hand = { n: T.handNo, deck: fixedDeck ? fixedDeck.slice() : K.deck(rng), board: [], hole: {}, p: [], street: 0, highBet: 0, minRaise: T.bb, level: 0, toAct: -1,
-      done: false, result: null, events: [], lastAggr: -1 };
+      done: false, result: null, events: [], lastAggr: -1, aggrStreet: -1, mucked: {}, shown: {} };
     for (i = 0; i < n; i++) H.p.push(seated(T, i) ? { in: true, folded: false, allin: false, bet: 0, total: 0, acted: false, seen: 0 } : null);
     var ev = H.events, heads = ready.length === 2;
     ev.push({ t: 'hand', n: H.n, button: T.button });
@@ -101,7 +103,7 @@
       if (inc >= H.minRaise) { H.minRaise = inc; H.level++; }
       // all-in thiếu mức tố: người sau phải theo mức mới nhưng không mở lại quyền tố
       if (to > H.highBet) H.highBet = to;
-      H.lastAggr = seat;
+      H.lastAggr = seat; H.aggrStreet = H.street;
       ev.push({ t: 'act', seat: seat, kind: p.allin ? 'allin' : wasBet ? 'bet' : 'raise', to: to });
     }
     p.acted = true; p.seen = H.level;
@@ -162,8 +164,18 @@
     if (showdown) {
       while (H.board.length < 5) H.board.push(H.deck.pop());
       lv.forEach(function (i) { scores[i] = K.evaluate(H.hole[i].concat(H.board)); });
-      var sd = { t: 'showdown', board: H.board.slice(), hands: {} };
-      lv.forEach(function (i) { sd.hands[i] = { cards: H.hole[i].slice(), score: scores[i], name: K.describe(scores[i]) }; });
+      var sd = { t: 'showdown', board: H.board.slice(), hands: {}, mucked: [] };
+      // thứ tự lật: người tố cuối ở river lật trước, không ai tố thì người còn bài đầu tiên bên trái button.
+      // Ai bật "úp bài thua" mà đã thua một bài đã lật (người đó góp ít nhất bằng mình, tức tranh đủ mọi pot của mình) thì úp.
+      // Đã lật hết lúc all-in (H.revealed) thì không úp được nữa.
+      var first = H.aggrStreet === 3 && lv.indexOf(H.lastAggr) >= 0 ? H.lastAggr : nextFrom(T, T.button, function (j) { return live(H, j); });
+      var ord = [], j0 = first; for (var q = 0; q < n; q++) { var jj = (j0 + q) % n; if (live(H, jj)) ord.push(jj); }
+      var shownSeats = [];
+      ord.forEach(function (i) {
+        var beatenBy = shownSeats.some(function (w) { return scores[w] > scores[i] && H.p[w].total >= H.p[i].total; });
+        if (!H.revealed && T.muck && T.muck[i] && beatenBy) { H.mucked[i] = true; sd.mucked.push(i); return; }
+        shownSeats.push(i); sd.hands[i] = { cards: H.hole[i].slice(), score: scores[i], name: K.describe(scores[i]) };
+      });
       ev.push(sd);
     }
     var won = {}, list = pots(T), order = [];
@@ -198,7 +210,7 @@
     for (var i = 0; i < n; i++) {
       var s = T.seats[i]; if (!s) { players.push(null); continue; }
       var p = H && H.p[i];
-      var showCards = H && p && (i === seat || (H.done && H.result.showdown && !p.folded) || (H.revealed && !p.folded));
+      var showCards = H && p && (i === seat || (H.done && H.result.showdown && !p.folded && !H.mucked[i]) || (H.revealed && !p.folded) || (H.shown && H.shown[i]));
       players.push({ id: s.id, name: s.name, stack: s.stack, inHand: !!(p && p.in), folded: !!(p && p.folded), allin: !!(p && p.allin),
         bet: p ? p.bet : 0, total: p ? p.total : 0, cards: showCards ? H.hole[i].slice() : null, out: s.out });
     }
@@ -207,7 +219,17 @@
       toAct: H ? H.toAct : -1, players: players, legal: H && H.toAct === seat ? legal(T) : null, done: H ? H.done : true };
   }
 
+  function setMuck(T, seat, on) { T.muck = T.muck || {}; if (on) T.muck[seat] = true; else delete T.muck[seat]; }
+  // hết ván: lật bài khoe cả bàn (mỗi ghế một lần; bài đang hiện sẵn thì thôi)
+  function show(T, seat) {
+    var H = T.hand; if (!H || !H.done || !H.p[seat] || !H.hole[seat]) return null;
+    var p = H.p[seat], visible = (H.result.showdown && !p.folded && !H.mucked[seat]) || (H.revealed && !p.folded);
+    if (visible || H.shown[seat]) return null;
+    H.shown[seat] = true;
+    var e = { t: 'show', seat: seat, cards: H.hole[seat].slice() }; H.events.push(e); return e;
+  }
+
   function totalChips(T) { var s = 0; T.seats.forEach(function (x) { if (x) s += x.stack; }); if (T.hand && !T.hand.done) s += pot(T); return s; }
 
-  return { create: create, startHand: startHand, legal: legal, act: act, view: view, pots: pots, pot: pot, totalChips: totalChips, STREET: STREET };
+  return { create: create, setMuck: setMuck, show: show, startHand: startHand, legal: legal, act: act, view: view, pots: pots, pot: pot, totalChips: totalChips, STREET: STREET };
 });

@@ -3,6 +3,7 @@
  * Khi người chơi đã đăng nhập Google (header nội bộ X-Luma-Sub từ index.js): mua vào, mua thêm, trả chip bàn thường,
  * phí và thưởng Sit & Go đi qua Durable Object VAULT của tài khoản đó.
  * Gửi lên:  {t:'act', a:{type, to}} · {t:'leave'} · {t:'ping'} · {t:'bot'|'unbot', seat} · {t:'rebuy', amt} · {t:'start'} (Sit & Go)
+ *           {t:'muck', on} (tự úp bài thua) · {t:'show'} (hết ván lật bài khoe)
  * Nhận về:  {t:'state', ev:[sự kiện công khai], s: viewFor(mình), now: giờ máy chủ, w?: {chips, gold}} · {t:'err', msg}
  */
 import { Room } from './room.js';
@@ -112,6 +113,11 @@ export class TableRoom {
     }
     else if (m.t === 'chat') {
       const e = this.room.chat(key, m.text, now);
+      if (e) ws.send(JSON.stringify({ t: 'err', msg: e }));
+    }
+    else if (m.t === 'muck') { this.room.muck(key, !!m.on); }
+    else if (m.t === 'show') {
+      const e = this.room.show(key, now);
       if (e) ws.send(JSON.stringify({ t: 'err', msg: e }));
     }
     else if (m.t === 'chatlog') { ws.send(JSON.stringify({ t: 'chatlog', msgs: this.room.chatLog() })); return; }

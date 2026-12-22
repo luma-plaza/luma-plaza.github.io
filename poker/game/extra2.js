@@ -239,15 +239,19 @@
     S(emo ? 'tap' : 'tap'); setTimeout(() => d.remove(), 2800);
   }
   G.chatSay = say;
-  const REPLY = { 'Xin chào!': ['Chào bạn!', 'Hello 👋', '👋'], 'Cảm ơn!': ['😊', 'Không có gì'], 'Bluff à?': ['😏', 'Đoán xem', '🤫'], 'Chúc may mắn!': ['Bạn cũng vậy!', '🍀'], 'Tạm biệt!': ['Bye!', '👋'] };
   G.sayAt = say;
+  // người máy trả lời chat của người chơi theo độ nói của từng người (core/nguoi.js): đa số im, vài người đáp, gõ xong mới hiện
+  const RPK = { 'Xin chào!': 'replyHi', 'Cảm ơn!': 'replyThanks', 'Chúc may mắn!': 'replyLuck', 'Bluff à?': 'replyBluff', 'Tạm biệt!': 'replyBye' };
   function botReply(t) {
-    if (!G.T || Math.random() < .35) return;
-    const alive = G.T.seats.map((s, i) => i).filter(i => i !== A.HERO && G.T.seats[i] && G.T.seats[i].stack > 0); if (!alive.length) return;
-    const i = alive[Math.floor(Math.random() * alive.length)], pool = REPLY[t] || ['😄', '👍', 'Haha', '😎', '🤔'];
-    const LR = { 'Xin chào!': [1, 2], 'Cảm ơn!': [14, 2], 'Bluff à?': [15, 5], 'Chúc may mắn!': [19, 13], 'Tạm biệt!': [1], L: [3, 12, 2, 4, 17] };
-    setTimeout(() => { if (lumi() && Math.random() < .6) { const l = LR[t] || [2, 3, 5, 12]; say(i, 'L:' + l[Math.floor(Math.random() * l.length)], true); return; }
-      const x = pool[Math.floor(Math.random() * pool.length)]; say(i, x, [...x].length <= 2); }, 700 + Math.random() * 900);
+    if (!G.T || !G.botSay) return;
+    const alive = G.T.seats.map((s, i) => i).filter(i => i !== A.HERO && G.T.seats[i] && !G.T.seats[i].out && G.people[i] && G.people[i].ng);
+    for (let k = alive.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [alive[k], alive[j]] = [alive[j], alive[k]]; }
+    let n = 0, gap = 0;
+    for (const i of alive) {
+      if (n >= 2) break;
+      const kind = t === 'L' ? 'replyAny' : (RPK[t] || 'replyAny');
+      if (G.botSay(i, kind, gap)) { n++; gap += 1200 + Math.random() * 1800; }
+    }
   }
   // A4: bot phản ứng cảm xúc, KHÔNG dùng lời (chỉ hình/biểu tượng), hiếm, mỗi bot nghỉ 12 giây giữa hai lần. Gọi từ app qua G.botReact.
   // l = số hình Lumi (1-24), e = biểu tượng thay thế khi chưa có bộ hình. Tắt khi "Giảm chuyển động" và ở bàn online.
@@ -262,7 +266,8 @@
   };
   const rxLast = {};
   G.botReact = function (kind, i) {
-    const c = RX[kind]; if (!c || i === A.HERO || G.mode === 'online' || (window.LP && LP.P && LP.P.calm) || Math.random() > c.p) return;
+    const q = G.people[i], lv = q && q.ng ? [.25, 1, 1.6][q.ng.chat || 0] : 1; // người im lặng hiếm khi gửi biểu cảm
+    const c = RX[kind]; if (!c || i === A.HERO || G.mode === 'online' || (window.LP && LP.P && LP.P.calm) || Math.random() > c.p * lv) return;
     const now = Date.now(); if (now - (rxLast[i] || 0) < 12000) return; rxLast[i] = now;
     const k = Math.floor(Math.random() * c.l.length);
     setTimeout(() => { if (!G.T || !$('seat' + i)) return; if (lumi()) say(i, 'L:' + c.l[k], true); else say(i, c.e[k], true); }, 500 + Math.random() * 900);

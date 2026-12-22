@@ -99,6 +99,7 @@
     const s = m.s;
     if (s.me !== me || s.cfg.seats !== n) needSnap = true;
     me = s.me; n = s.cfg.seats; R = me >= 0 ? me : 0; G.spectate = me < 0; S0 = s;
+    if (me >= 0 && !muckSent && ws && ws.readyState === 1) { muckSent = true; ws.send(JSON.stringify({ t: 'muck', on: LP.ls.get('lpMuck') !== '0' })); } // tự úp bài thua (Cài đặt)
     const evs = (m.ev || []).filter(e => e.q > lastQ).map(rotEv);
     lastQ = Math.max(lastQ, s.q || 0);
     evs.forEach(e => { if (e.t === 'hand') handEv = []; if (e.t !== 'room' && e.t !== 'tell') handEv.push(e); });
@@ -133,10 +134,9 @@
       rebuy: e.seat === HERO ? '' : (p ? p.name : 'Một người') + ' mua thêm ' + fmt(e.amt || 0) }[e.kind];
     if (txt && !(e.kind === 'sit' && e.seat === HERO)) LP.toast(txt);
   }
-  function tell(e) {
-    if (e.seat === HERO && me >= 0) return; // cử chỉ của chính mình: không hiện
-    const s = $('seat' + e.seat); if (!s) return; const t = s.querySelector('.tell');
-    t.textContent = '(' + e.text + ')'; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 1800);
+  function tell(e) { // dấu hiệu lộ bài kiểu online: emoji thì hiện bong bóng; nghĩ lâu / bấm ngay đã nằm sẵn trong nhịp đánh
+    if (e.seat === HERO && me >= 0) return;
+    if (e.emo && G.sayAt) G.sayAt(e.seat, e.emo, true);
     if (G.onTell) G.onTell(e.seat, G.people[e.seat], { text: e.text });
   }
   function paintAway() { if (!V) return; V.players.forEach((p, i) => { const s = $('seat' + i); if (s) s.classList.toggle('away', !!(p && p.on === false)); }); }
@@ -211,6 +211,7 @@
   }
 
   // ---------- kết nối ----------
+  let muckSent = false;
   function send(o) { if (ws && ws.readyState === 1) { ws.send(JSON.stringify(o)); return true; } LP.toast('Đang mất kết nối, chưa gửi được.'); return false; }
   function net(bad) { $('onNet').hidden = !bad; }
   function connect() {
@@ -218,7 +219,7 @@
     const url = base().replace(/^http/, 'ws') + '/room/' + code + '/ws?k=' + encodeURIComponent(keyFor(code)) + '&n=' + encodeURIComponent(A.heroName()) + '&a=' + encodeURIComponent(A.heroArt() === 'photo' ? 'p1' : A.heroArt()) + '&l=' + A.heroLv() + (held() ? '&buy=' + held() : '') + (srvW() ? '&t=' + encodeURIComponent(G.srvWallet.token()) : '');
     let w; try { w = new WebSocket(url); } catch (e) { retry(); return; }
     ws = w;
-    w.onopen = () => { if (w !== ws) return; tries = 0; needSnap = true; acted = null; net(false); lastMsg = Date.now(); };
+    w.onopen = () => { if (w !== ws) return; tries = 0; needSnap = true; acted = null; net(false); lastMsg = Date.now(); muckSent = false; };
     w.onmessage = e => { if (w !== ws) return; let m; try { m = JSON.parse(e.data); } catch (x) { return; } onMsg(m); };
     w.onclose = e => {
       if (w !== ws) return; ws = null; if (!want) return;
@@ -390,7 +391,7 @@
   // bàn offline → máy chủ (gọi từ vòng chơi của app.js lúc giữa hai ván)
   async function convert() {
     const T = G.T, room = G.room, mode = G.mode, ppl = G.people;
-    const bots = T.seats.map((x, i) => x && i !== HERO && !x.leaving && x.stack > 0 ? { seat: i, id: ppl[i].persona, art: ppl[i].art, name: x.name, stack: x.stack, lv: ppl[i].lv } : null).filter(Boolean);
+    const bots = T.seats.map((x, i) => x && i !== HERO && !x.leaving && x.stack > 0 ? { seat: i, id: ppl[i].persona, art: ppl[i].art, name: x.name, stack: x.stack, lv: ppl[i].lv, ng: ppl[i].ng ? { lang: ppl[i].ng.lang, chat: ppl[i].ng.chat } : null } : null).filter(Boolean);
     let r = null; try { r = await api('/room', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode, room: room.id, bots }) }); } catch (e) {}
     if (!r || !r.code) { offline(); G.quit = false; I.loop(); return; }
     const info = { mode, cfg: Object.assign({ name: room.name, fee: room.fee, buyMin: room.buyMin, buyMax: room.buyMax }, room) };
@@ -436,9 +437,10 @@
     });
   }
   G.seatMenu = seatMenu;
-  { const sc = document.createElement('script'); sc.src = 'game/chat.js?v=1'; document.head.appendChild(sc); } // chat trong bàn (tải riêng để không đụng index.html)
+  { const sc = document.createElement('script'); sc.src = 'game/chat.js?v=2'; document.head.appendChild(sc); } // chat trong bàn (tải riêng để không đụng index.html)
   G.rotSeat = rot;
   G.sendChat = text => G.mode === 'online' && send({ t: 'chat', text });
+  G.onlineShow = () => G.mode === 'online' && send({ t: 'show' }); // lật bài khoe sau ván
   G.chatLogReq = () => { if (G.mode === 'online') send({ t: 'chatlog' }); };
   G.sendThrow = (to, item) => { if (G.mode === 'online') send({ t: 'throw', seat: unrot(to), item }); };
   G.botOut = i => { if (G.mode === 'online') send({ t: 'unbot', seat: unrot(i) }); else I.removeBot(i); };

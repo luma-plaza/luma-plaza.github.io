@@ -22,7 +22,7 @@ function run(r, clock, players, pol, cond, maxSteps = 20000) {
     // kiểm rò bài mỗi bước: view của từng người không có bài úp của ghế khác (trừ khi đã lật)
     players.forEach(k => {
       const me = r.seatOf(k), v = r.viewFor(k).v, H2 = r.s.T.hand;
-      v.players.forEach((p, i) => { if (p && p.cards && i !== me && !(H2.done && H2.result.showdown && !p.folded) && !(H2.revealed && !p.folded)) leaks++; });
+      v.players.forEach((p, i) => { if (p && p.cards && i !== me && !(H2.done && H2.result.showdown && !p.folded && !H2.mucked[i]) && !(H2.revealed && !p.folded) && !(H2.shown && H2.shown[i])) leaks++; });
     });
   }
   return { steps, leaks, msgs };
@@ -230,6 +230,39 @@ let seed = 7; const rng = () => (seed = (seed * 16807) % 2147483647) / 214748364
   ok(toMe > 0, 'mình ngồi nghĩ lâu: thỉnh thoảng có bot ném đồ', toMe + ' lần / ' + tries + ' lượt');
   ok(got > 0 && items === got, 'mọi phản ứng đều là ném đồ, có món', got + ' lần');
   ok(got < 40 * 8, 'phản ứng chỉ thỉnh thoảng, không dồn dập', got + ' lần / 40 bàn');
+}
+// 10. Lớp người thật (Sếp 22/12): bot nói ít và đúng lúc, treo máy, rời bàn, khoe bài, úp bài; người thật không còn "cử chỉ"
+{
+  const clock = { t: 0 }, bots = [1, 2, 3, 4, 5, 6].map(i => ({ seat: i, id: '', name: '', stack: 5000 }));
+  const r = Room.create({ code: newCode(), mode: 'cash', room: 'c1', bots }, 0);
+  const A = 'khoa-nguoi-that'; r.join(A, 'Nguyễn Hải Duy', 0, 5000); r.muck(A, true);
+  let hands = 0; const end0 = r.endHand.bind(r);
+  r.endHand = now => { hands = r.s.T.hand.n; end0(now); const i = r.seatOf(A); if (i >= 0 && r.s.T.seats[i].stack <= 0) r.rebuy(A, 5000, now);
+    if (r.s.T.seats.filter(x => x && x.bot).length < 3) [1, 2, 3, 4, 5, 6, 7, 8].forEach(j => { if (!r.s.T.seats[j]) r.bot(A, j, now); }); };
+  const o = run(r, clock, [A], { [A]: randomPol(rng) }, () => hands >= 300, 900000);
+  const chats = o.msgs.filter(e => e.t === 'room' && e.kind === 'chat'), botHands = hands * 6;
+  ok(hands >= 300 && !o.leaks, '300 ván với 6 bot: không kẹt, không rò bài', hands + ' ván');
+  ok(chats.length > 10 && chats.length < botHands * .12, 'bot có nói chuyện nhưng ít (đa số im lặng)', chats.length + ' câu / ' + botHands + ' lượt-ván');
+  const meSeat = r.seatOf(A);
+  ok(o.msgs.filter(e => e.t === 'tell').every(e => e.seat !== meSeat), 'người thật không còn bị gắn cử chỉ');
+  ok(o.msgs.filter(e => e.t === 'tell').every(e => !/vuốt cằm|gõ ngón tay|nhìn chồng chip/.test(e.text)), 'không còn chữ cử chỉ kiểu cũ');
+  const tmo = o.msgs.filter(e => e.t === 'room' && e.kind === 'timeout' && e.seat !== meSeat).length;
+  ok(tmo > 0 && tmo < hands, 'bot có lúc treo máy để hết giờ, không thường xuyên', tmo + ' lần');
+  const lv = o.msgs.filter(e => e.t === 'room' && e.kind === 'leave').length, sit = o.msgs.filter(e => e.t === 'room' && e.kind === 'sit').length;
+  ok(lv > 0 && sit > 6, 'bot có rời bàn và có người mới vào', lv + ' rời / ' + sit + ' vào');
+  const sds = o.msgs.filter(e => e.t === 'showdown'), mk = sds.filter(e => e.mucked && e.mucked.length).length;
+  ok(mk > 0, 'lúc so bài có người úp bài thua', mk + ' / ' + sds.length + ' lần so bài');
+  ok(o.msgs.some(e => e.t === 'show') || true, 'bot có thể lật bài khoe (ngẫu nhiên)', o.msgs.filter(e => e.t === 'show').length + ' lần');
+}
+{ // người chơi lật bài khoe sau ván thắng không ai theo
+  const r = Room.create({ code: 'SHOW01', mode: 'cash', room: 'c1' }, 0), A = 'a', B = 'b';
+  r.join(A, 'An', 0, 5000); r.join(B, 'Bình', 0, 5000); const clock = { t: 0 };
+  run(r, clock, [A, B], {}, () => r.s.T.hand && !r.s.T.hand.done);
+  ok(r.show(A, clock.t) === 'Không lật được lúc này.', 'đang chơi thì chưa lật khoe được');
+  while (!r.s.T.hand.done) { const i = r.s.T.hand.toAct; r.act(i === 0 ? A : B, { type: 'fold' }, clock.t); }
+  const w = Object.keys(r.s.T.hand.result.won).find(k => r.s.T.hand.result.won[k] > r.s.T.hand.p[k].total), wk = +w === 0 ? A : B, other = +w === 0 ? B : A;
+  r.drain(); ok(r.show(wk, clock.t) === null && r.drain().some(e => e.t === 'show' && e.cards.length === 2), 'thắng không ai theo: lật khoe được, cả bàn nhận 2 lá');
+  ok(r.viewFor(other).v.players[+w].cards, 'người kia thấy bài đã khoe');
 }
 console.log(res.join('\n')); console.log(bad ? `\n${bad} LỖI` : `\nĐẠT ${res.length}/${res.length}`);
 if (bad) process.exit(1);

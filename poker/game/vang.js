@@ -143,7 +143,7 @@
     if (tab === 'modes') {
       b.innerHTML = `<div class="rlCard"><b>Hold'em (Bàn thường)</b><p>Chọn phòng theo mức cược (SB/BB), mua vào 40–100 BB từ ví chip. Rời bàn nhận lại toàn bộ chip đang có trên bàn.</p></div>
         <div class="rlCard"><b>Sit &amp; Go (Giải nhanh)</b><p>2–9 người, đóng phí 1 lần để nhận 1.500 chip giải. Blind tăng dần, ai hết chip bị loại. 2–3 người nhất ăn hết; 4–6 người chia 65/35%; 7–9 người chia 50/30/20%.</p></div>
-        <div class="rlCard"><b>Mời người chơi &amp; Mời bạn bè</b><p>Vào bàn chỉ có mình bạn: chạm vào bất kỳ ghế trống nào để mời thêm người chơi hoặc lấy mã 6 chữ / mời thẳng từ danh sách <b>Bạn bè Plaza</b>.</p></div>
+        <div class="rlCard"><b>Mời người chơi &amp; Mời bạn bè</b><p>Vào phòng là được xếp vào một bàn đang chơi. Chạm vào bất kỳ ghế trống nào để mời thêm người chơi hoặc lấy mã 6 chữ / mời thẳng từ danh sách <b>Bạn bè Plaza</b>.</p></div>
         <div class="rlCard"><b>AI Tool &amp; Kiếm Vàng</b><p>Bật <b>AI Tool</b> trong bàn để xem tỉ lệ thắng, pot odds và chấm lại từng quyết định (miễn phí 10 ván/ngày). Chơi và làm <b>Nhiệm vụ Poker</b> để nhận cả Chip lẫn <b>Vàng</b> dùng chung toàn LUMA Plaza.</p></div>`;
       return;
     }

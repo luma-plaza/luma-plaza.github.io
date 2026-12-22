@@ -167,7 +167,7 @@
   function paintVip(locked) {
     const now = Date.now(), vip = AI.isVip(ai, now); locked = locked || (!vip && !AI.freeLeft(ai, now));
     let h = `<div class="cVip"><div class="cVipT"><b>AI TOOL VIP</b><small>${locked ? `Bạn đã dùng hết ${AI.FREE_PER_DAY} ván miễn phí hôm nay.` : vip ? 'VIP đang bật: dùng AI Tool không giới hạn.' : `Mỗi ngày dùng miễn phí ${AI.FREE_PER_DAY} ván.`}</small></div>`;
-    h += '<ul class="cVipL"><li>Gợi ý mỗi lượt: tỉ lệ thắng, mức cần để theo, nên làm gì</li><li>Chấm điểm từng quyết định sau ván</li><li>Sổ tay đối thủ: lối chơi, cử chỉ từng người</li><li>Không giới hạn số ván</li></ul>';
+    h += '<ul class="cVipL"><li>Gợi ý mỗi lượt: tỉ lệ thắng, mức cần để theo, nên làm gì</li><li>Chấm điểm từng quyết định sau ván</li><li>Sổ tay đối thủ: lối chơi, dấu hiệu từng người</li><li>Không giới hạn số ván</li></ul>';
     h += '<div class="cPlans">' + AI.PLANS.map(p => `<button data-vip="${p.id}"><span>${p.label}</span><b><i class="gold"></i>${p.gold} vàng</b></button>`).join('') + '</div>';
     h += `<p class="cNote">${vip ? 'Mua thêm thì cộng dồn vào hạn VIP đang còn.' : `Lượt miễn phí đầy lại mỗi ngày (${AI.FREE_PER_DAY} ván). Bài học luôn miễn phí.`}</p></div>`;
     return h;
@@ -187,7 +187,7 @@
         <p>${st ? esc(st.say.replace(p.name + ' ', '')) : b ? 'Cần thêm ' + Math.max(1, 8 - b.hands) + ' ván để biết lối chơi.' : 'Chưa chơi ván nào với người này.'}</p>
         ${tl.map(t => `<span class="cTell ${MEAN[t.means][1]}">(${esc(t.text)}) <em>${MEAN[t.means][0]}</em> · thấy ${t.seen} lần, lật bài ${t.n}</span>`).join('')}</div>`);
     });
-    return '<p class="cNote">AI chỉ ghi những gì ai cũng thấy: ai theo, ai tố, cử chỉ, và bài đã lật lúc so bài.</p>' + (rows.join('') || '<p class="cEmpty">Bàn chưa có ai.</p>');
+    return '<p class="cNote">AI chỉ ghi những gì ai cũng thấy: ai theo, ai tố, nghĩ lâu hay bấm nhanh, emoji, và bài đã lật lúc so bài.</p>' + (rows.join('') || '<p class="cEmpty">Bàn chưa có ai.</p>');
   }
   function paint() {
     document.querySelectorAll('#coachP .ctabs [data-k]').forEach(b => b.classList.toggle('on', b.dataset.k === tab));

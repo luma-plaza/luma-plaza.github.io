@@ -25,7 +25,8 @@ Siêu game **LUMA Plaza** màn hình dọc, phong cách người lớn 16+ sang 
   - Ví cục bộ đồng bộ 2 chiều qua khóa chung `lpSharedWallet`; khi đăng nhập Google thì đồng bộ qua `VAULT` (trần offline tạm: **100M chip/ngày**, **1.000 vàng/ngày**).
 - **Luật riêng trong `poker/`**:
   - Bot chỉ nhận `Table.view(T, ghế)`, không bao giờ thấy bài úp người khác; bot giả người (không gắn nhãn bot).
-  - Vào bàn chỉ có mình, chạm ghế trống để mời người chơi hoặc bạn; bỏ tính năng Chơi nhanh 2X.
+  - Vào bàn là được xếp vào một bàn đang chơi (3–7 người, đông vắng theo giờ; Sit & Go người vào dần) — Sếp thay luật cũ "vào bàn chỉ có mình" ngày 22/12; ghế trống vẫn chạm để mời người chơi hoặc bạn; bỏ tính năng Chơi nhanh 2X.
+  - Bot có danh tính người thật (`poker/core/nguoi.js`): tên Việt + quốc tế, đa số ít nói, treo máy hiếm, tự rời/vào bàn, khoe bài sau khi tố láo thắng; người chơi có thể úp bài thua (Cài đặt) và KHOE BÀI sau ván. Không bao giờ xếp bài.
   - Không chép hình/logo/tên game khác; không sửa đè `poker/game/skin.js`; nhớ tăng `BAN` trong `sw.js` / `poker/sw.js` khi sửa mã.
 - **Không commit bí mật**: `server/BI-MAT.local.txt`, `.env`, `server/.wrangler/`, `node_modules/` nằm trong `.gitignore`.
 

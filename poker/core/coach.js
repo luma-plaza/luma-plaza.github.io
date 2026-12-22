@@ -289,8 +289,8 @@
   }
   function tellLine(t) {
     var who = t.name + ' vừa ' + t.text;
-    if (t.means === 'strong') return who + '. AI đã thấy cử chỉ này ' + t.n + ' lần lúc lật bài, ' + t.k + ' lần là [[bài mạnh]]: cẩn thận.';
-    if (t.means === 'bluff') return who + '. AI đã thấy cử chỉ này ' + t.n + ' lần lúc lật bài, ' + (t.n - t.k) + ' lần là bài yếu: có thể đang [[tố lừa]].';
+    if (t.means === 'strong') return who + '. AI đã thấy dấu hiệu này ' + t.n + ' lần lúc lật bài, ' + t.k + ' lần là [[bài mạnh]]: cẩn thận.';
+    if (t.means === 'bluff') return who + '. AI đã thấy dấu hiệu này ' + t.n + ' lần lúc lật bài, ' + (t.n - t.k) + ' lần là bài yếu: có thể đang [[tố lừa]].';
     if (t.means === 'mixed') return who + '. Cử chỉ này của họ lúc mạnh lúc yếu (' + t.k + '/' + t.n + ' lần mạnh): không nên dựa vào.';
     return who + '. AI chưa đủ lần lật bài để biết nghĩa (' + t.n + ' lần). Nhớ lấy, đối chiếu khi họ lật bài.';
   }
@@ -341,7 +341,7 @@
     { id: 'pos', title: 'Vị trí', body: 'Người nói sau có lợi vì thấy người khác làm gì trước. Ngồi sớm (ngay sau blind) chỉ chơi bài mạnh; ngồi gần nút D thì chơi rộng tay hơn.' },
     { id: 'odds', title: 'Cần bao nhiêu % để theo', body: 'Lấy chip phải bỏ chia cho (pot + chip phải bỏ). Bỏ 100 tranh pot 300 + 100 = 400 → cần thắng 25%. Nếu tỉ lệ thắng của bạn cao hơn mức cần, theo có lời về lâu dài, kể cả khi ván này thua.' },
     { id: 'outs', title: 'Đếm lá ăn', body: 'Lá ăn là những lá ra thì bài bạn lên mạnh. Thiếu 1 lá ra thùng: 9 lá ăn. Sảnh hở hai đầu: 8 lá. Mẹo nhanh: lá ăn × 2 ≈ % ra ở lá kế tiếp; ở flop mà đi tới river thì × 4.' },
-    { id: 'tells', title: 'Đọc cử chỉ', body: 'Mỗi đối thủ có một thói quen: người thì vuốt cằm khi bài mạnh, người thì cười mỉm khi tố lừa. Cử chỉ hiện trong ngoặc dưới tên họ. Nhớ ai làm gì, lúc nào, rồi đối chiếu khi họ lật bài. AI Tool cũng ghi sổ như vậy: xem thẻ "Đối thủ" để biết AI đã học được gì về từng người.' },
+    { id: 'tells', title: 'Đọc dấu hiệu', body: 'Người chơi online cũng lộ thói quen: người thì ngồi nghĩ rất lâu khi bài mạnh, người bấm ngay, người hay gửi 😏 khi tố lừa. Nhớ ai làm gì, lúc nào, rồi đối chiếu khi họ lật bài. AI Tool cũng ghi sổ như vậy: xem thẻ "Đối thủ" để biết AI đã học được gì về từng người.' },
     { id: 'tilt', title: 'Thua vẫn có thể là chơi đúng', body: 'Theo khi có 40% mà chỉ cần 25% là đúng, dù 60% số lần vẫn thua. Đánh giá mình bằng quyết định, không bằng kết quả một ván. AI Tool chấm từng quyết định sau mỗi ván để bạn thấy điều này.' }
   ];
 

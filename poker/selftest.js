@@ -134,6 +134,47 @@ const mk = (stacks, o) => T.create(Object.assign({ seats: stacks.map((s, i) => s
   ok(!('deck' in v) && !JSON.stringify(v).includes('hole'), 'view không chứa bộ bài và bài úp');
 }
 
+// ---------- 2b. Úp bài thua lúc so bài, lật bài khoe sau ván ----------
+section('Úp bài / khoe bài');
+// bộ bài xếp sẵn: holes theo thứ tự chia (từ trái button, 2 vòng), rồi đốt-flop-đốt-turn-đốt-river; lá rút đầu nằm cuối mảng
+const deckFor = (order, holes, board) => {
+  const seq = []; [0, 1].forEach(r => order.forEach(s => seq.push(K.parse(holes[s][r]))));
+  const b = P(board), used = new Set(seq.concat(b)), fill = K.deck(K.seeded(9)).filter(c => !used.has(c));
+  seq.push(fill.pop(), b[0], b[1], b[2], fill.pop(), b[3], fill.pop(), b[4]);
+  return seq.concat(fill.slice(0, 52 - seq.length - b.length)).reverse();
+};
+const toShow = t => { while (!t.hand.done) { const L = T.legal(t); T.act(t, L.seat, { type: L.canCheck ? 'check' : 'call' }); } };
+{
+  const holes = { 0: ['Kh', 'Kd'], 1: ['Ah', 'Ad'], 2: ['7c', '2s'] }, board = '9s 5c 3d Jh 4c';
+  const a = mk([5000, 5000, 5000]); T.startHand(a, null, deckFor([1, 2, 0], holes, board)); toShow(a);
+  const sdA = a.hand.events.find(e => e.t === 'showdown');
+  ok(Object.keys(sdA.hands).length === 3, 'mặc định: so bài thì lật hết');
+  const t = mk([5000, 5000, 5000]); T.setMuck(t, 0, true); T.setMuck(t, 2, true);
+  T.startHand(t, null, deckFor([1, 2, 0], holes, board)); toShow(t);
+  const sd = t.hand.events.find(e => e.t === 'showdown'), v = T.view(t, -1);
+  ok(Object.keys(sd.hands).join() === '1' && sd.mucked.slice().sort().join() === '0,2', 'người thua bật "úp bài" thì không lật, người thắng vẫn lật', JSON.stringify(sd.mucked));
+  ok(!v.players[0].cards && !v.players[2].cards && v.players[1].cards, 'người xem không thấy bài đã úp');
+  ok(t.seats[1].stack === 5000 + 2 * 100 && T.totalChips(t) === 15000, 'úp bài không đổi kết quả chia pot', JSON.stringify(t.seats.map(s => s.stack)));
+}
+{ // pot phụ: người chồng to thua người all-in nhưng còn pot phụ thì không được úp
+  const holes = { 0: ['Qc', 'Qs'], 1: ['Ah', 'Ad'], 2: ['Kh', 'Kd'] }, board = '9s 5c 3d Jh 4c'; // lật: 1 (AA) → 2 (KK) → 0 (QQ)
+  const t = mk([5000, 1000, 5000]); T.setMuck(t, 0, true); T.setMuck(t, 2, true);
+  T.startHand(t, null, deckFor([1, 2, 0], holes, board));
+  T.act(t, 0, { type: 'raise', to: 3000 }); T.act(t, 1, { type: 'call' }); T.act(t, 2, { type: 'call' }); toShow(t);
+  const sd = t.hand.events.find(e => e.t === 'showdown');
+  ok(sd.hands[1] && sd.hands[2] && !sd.hands[0], 'pot phụ: người còn tranh pot phụ phải lật, người thua hết mới được úp', JSON.stringify(Object.keys(sd.hands)));
+  ok(t.seats[1].stack === 3000 && t.seats[2].stack === 6000, 'pot chính cho AA, pot phụ cho KK', JSON.stringify(t.seats.map(s => s.stack)));
+}
+{ // thắng không ai theo thì chủ động lật bài khoe
+  const t = mk([5000, 5000, 5000]); T.startHand(t, K.seeded(11));
+  ok(T.show(t, 0) === null, 'đang chơi thì chưa lật khoe được');
+  T.act(t, 0, { type: 'raise', to: 300 }); T.act(t, 1, { type: 'fold' }); T.act(t, 2, { type: 'fold' });
+  ok(!T.view(t, 1).players[0].cards, 'thắng không ai theo: bài vẫn úp');
+  const e = T.show(t, 0);
+  ok(e && e.t === 'show' && e.seat === 0 && e.cards.join() === t.hand.hole[0].join() && T.view(t, 1).players[0].cards, 'lật bài khoe: cả bàn thấy 2 lá');
+  ok(T.show(t, 0) === null && T.show(t, 1) && !T.show(t, 4), 'lật một lần; người đã bỏ bài cũng lật khoe được; ghế không chơi thì không');
+}
+
 // ---------- 3. Giả lập hàng loạt: hành động ngẫu nhiên hợp lệ, kiểm bảo toàn chip ----------
 section('Giả lập');
 function randomAction(L, rng) {
@@ -264,6 +305,51 @@ section('Bot giả người');
   ok(avg(ms.filter((_, k) => k % 10 === 5)) > avg(ms.filter((_, k) => k % 10 === 1)), 'người chậm (Bác Ba) nghĩ lâu hơn người nhanh (Vy)');
 }
 
+// ---------- 4c. Lớp người thật (core/nguoi.js) ----------
+section('Người thật');
+{
+  const NG = require('./core/nguoi.js'), rng = K.seeded(2212), N = 4000;
+  const ids = []; for (let i = 0; i < N; i++) ids.push(NG.make(rng, { art: ['p1', 'p2', 'vy', 'hung'][i % 4] }));
+  const frac = f => ids.filter(f).length / N;
+  const fe = frac(x => x.lang === 'en'), sil = frac(x => x.chat === 0), chy = frac(x => x.chat === 2);
+  ok(fe > .21 && fe < .29, 'khoảng 25% tên quốc tế', fe.toFixed(3));
+  ok(sil > .56 && sil < .64 && chy > .07 && chy < .13, '60% im lặng, 10% nói nhiều', sil.toFixed(3) + ' / ' + chy.toFixed(3));
+  ok(!ids.some(x => x.chat === 2 && NG.make(K.seeded(1), { noChatty: true }).chat === 2), 'bàn đã có người nói nhiều thì người mới không nói nhiều');
+  const sess = ids.map(x => x.sess).sort((a, b) => a - b), med = sess[N >> 1];
+  ok(med >= 21 && med <= 29 && sess[0] >= 4 && sess[N - 1] <= 120, 'thời gian ngồi trung vị ~25 phút (4–120)', med);
+  ok(ids.every(x => x.name && x.name.length <= 16), 'tên không quá 16 ký tự');
+  ok(ids.filter(x => x.lang === 'en').every(x => /^[\x20-\x7e]+$/.test(x.name)), 'tên quốc tế không có chữ Việt');
+  // người im lặng gần như không nói, người nói nhiều nói thường xuyên
+  const talk = (lvl, kind) => { let n = 0; const p = ids.find(x => x.chat === lvl); for (let i = 0; i < 2000; i++) if (NG.line(p, kind, { hero: 'Duy' }, rng)) n++; return n / 2000; };
+  const s0 = talk(0, 'winBig'), s2 = talk(2, 'winBig');
+  ok(s0 < .05 && s2 > .4, 'im lặng hiếm nói, nói nhiều hay nói', s0.toFixed(3) + ' / ' + s2.toFixed(3));
+  const vi = ids.find(x => x.lang === 'vi' && x.st.nod), en = ids.find(x => x.lang === 'en');
+  const lv = NG.line(vi, 'badBeatHero', { hero: 'Nguyễn Hải Duy' }, rng, true), le = NG.line(en, 'hi', {}, rng, true);
+  ok(lv && /duy/i.test(lv) && !/[àáảãạăâđèéêìíòóôơùúưỳý]/i.test(lv), 'người gõ không dấu: câu không dấu, gọi tên ngắn của người chơi', lv);
+  ok(le && /^[\x20-\x7e\u{1F300}-\u{1FAFF}]+$/u.test(le), 'người nước ngoài chat tiếng Anh', le);
+  const tm = NG.typeMs('đen vãi thật sự', rng); ok(tm >= 2000 && tm < 8000 && NG.typeMs('😂', rng) < 1500, 'gõ chữ mất vài giây, emoji nhanh', tm);
+  let none = 0, js = []; for (let i = 0; i < 2000; i++) { const m = NG.joinMs(rng); if (m < 0) none++; else js.push(m); }
+  ok(none / 2000 > .07 && none / 2000 < .13 && Math.min(...js) >= 3000 && Math.max(...js) <= 20000, 'mời ngồi: chờ 3–20 giây, ~10% không ai nhận', (none / 2000).toFixed(3));
+  const afkR = ids.reduce((s, x) => { let n = 0; for (let i = 0; i < 200; i++) if (NG.afk(x, rng)) n++; return s + n; }, 0) / (N * 200);
+  ok(afkR > .001 && afkR < .004, 'treo máy hiếm (khoảng 0,2% lượt, vài chục ván mới có một lần)', afkR.toFixed(4));
+  // rời bàn: quá giờ thì rời trong vài ván; đang trong giờ thì hiếm khi rời
+  const p = ids[5]; let early = 0, late = 0;
+  for (let i = 0; i < 3000; i++) { if (NG.leave(p, { min: p.sess * .5, netBB: 0 }, rng)) early++; if (NG.leave(p, { min: p.sess + 1, netBB: 0 }, rng)) late++; }
+  ok(early / 3000 < .01 && late / 3000 > .25, 'quá giờ ngồi thì đứng dậy, chưa tới giờ thì hiếm', (early / 3000).toFixed(4) + ' / ' + (late / 3000).toFixed(3));
+  const shows = ids.filter(x => NG.showOff(x, { bluff: true, potBB: 12 }, rng)).length / N;
+  ok(shows > .08 && shows < .25 && !NG.showOff(ids[0], { bluff: true, potBB: 2 }, rng), 'thắng nhờ tố láo: thỉnh thoảng lật bài khoe; pot nhỏ thì không', shows.toFixed(3));
+  // người quen
+  const st = { list: [] }, now = Date.UTC(2026, 11, 22);
+  NG.regNote(st, ids[1], now, 3, 0); ok(st.list.length === 0, 'ngồi chưa đủ 8 ván thì chưa thành người quen');
+  NG.regNote(st, ids[1], now, 12, 45); ok(st.list.length === 1 && st.list[0].met === 1 && NG.greetKind(st.list[0]) === 'backBeef', 'ngồi lâu thành người quen; thua đậm thì gặp lại đòi phục thù');
+  for (let i = 10; i < 40; i++) NG.regNote(st, ids[i], now + i * 1000, 10, 0);
+  ok(st.list.length === NG.REG_MAX, 'giữ tối đa 15 người quen', st.list.length);
+  let got = 0; for (let i = 0; i < 1000; i++) if (NG.regPick(st, now + 3600e3, rng, [])) got++;
+  ok(got > 280 && got < 420, 'khoảng 35% lần mời gặp lại người quen', got);
+  ok(!NG.regPick(st, now + 60e3, () => 0, []), 'vừa rời bàn thì chưa quay lại ngay');
+  const x = st.list[0]; ok(NG.level(x, now + 30 * 864e5) > NG.level(x, now), 'người quen lên cấp dần theo ngày');
+}
+
 // ---------- AI Tool: 10 ván miễn phí mỗi ngày, hết thì VIP ----------
 section('AI Tool');
 {
@@ -391,8 +477,8 @@ section('Thầy chỉ bài');
     CO.noteHand(book, { seats: v.players.map((p, i) => i ? { key: p.id, name: p.name } : null), acts, tells: tl, shown, board: v.board });
   }
   ok(!shownBad, 'sổ tay không bao giờ có bài của người đã bỏ (chỉ bài lật ở showdown)');
-  const rh = CO.readTell(book, 'hung', 'vuốt cằm'), sh = CO.style(book, 'hung'), sv = CO.style(book, 'vy');
-  ok(rh.means !== 'bluff' && sh && sv && sv.vpip > sh.vpip, `học thật qua ván: Lão Hùng vuốt cằm = ${rh.means} (${rh.k}/${rh.n}); Vy vào bài ${Math.round(sv.vpip * 100)}% > Hùng ${Math.round(sh.vpip * 100)}%`);
+  const rh = CO.readTell(book, 'hung', 'nghĩ rất lâu'), sh = CO.style(book, 'hung'), sv = CO.style(book, 'vy');
+  ok(rh.means !== 'bluff' && sh && sv && sv.vpip > sh.vpip, `học thật qua ván: Lão Hùng nghĩ rất lâu = ${rh.means} (${rh.k}/${rh.n}); Vy vào bài ${Math.round(sv.vpip * 100)}% > Hùng ${Math.round(sh.vpip * 100)}%`);
 }
 
 // ---------- 7. Ví, nhiệm vụ ----------

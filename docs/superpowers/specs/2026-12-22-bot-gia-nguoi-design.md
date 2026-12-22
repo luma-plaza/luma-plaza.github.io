@@ -24,7 +24,7 @@ hay nói; có đến có đi, có lúc treo máy; có "người quen" gặp lạ
 - **Đến / đi**: mỗi người có thời gian ngồi riêng (trung vị ~25 phút, log-normal); thắng đậm có thể "ăn rồi chạy";
   hết chip thì có người mua lại (theo tính nóng), có người đi. Mời người chơi: chờ 3–20 s, ~10% không ai nhận.
   Ghế trống ở bàn thường thỉnh thoảng có người tự vào.
-- **Treo máy**: ~0,5–3% lượt mỗi người, để hết giờ (tự xem/bỏ); quay lại có khi nói "sr co dt".
+- **Treo máy**: ~0,1–0,6% lượt mỗi người (một bàn vài chục ván mới có một lần), để hết giờ (tự xem/bỏ); quay lại có khi nói "sr co dt".
 - **Người quen**: mỗi máy giữ tối đa 15 người quen (tên, ảnh, cấp lên dần theo ngày, số lần gặp, "thù" pot lớn).
   ~35% lần mời gặp lại người quen; gặp lại thì có thể chào; người từng thua Sếp pot to thì nhắm đánh Sếp.
 - **Pha đáng nhớ**: thắng nhờ tố láo rồi lật bài khoe; nghĩ rất lâu rồi theo đúng; thua đau đòi phục thù/mua lại;
@@ -34,3 +34,10 @@ hay nói; có đến có đi, có lúc treo máy; có "người quen" gặp lạ
 
 ## Để người làm tự quyết
 Câu chat cụ thể, xác suất từng loại câu, cách hiện "lật bài khoe" ở ghế, khóa lưu người quen (`lpRegs`).
+
+## Bổ sung 22/12 (Sếp yêu cầu trong lúc làm)
+- **Vào bàn có người sẵn** (thay luật 21/12 "vào bàn chỉ có mình"): bàn thường xếp sẵn 3–7 người theo giờ máy
+  (19–23h: 5–7; 12–19h: 4–6; 7–12h: 3–5; khuya: 2–4), chip mỗi người khác nhau, họ đã ngồi được một lúc;
+  người quen (nếu có) chào. Sit & Go: người vào dần mỗi 0,8–3,5 s tới 6–9 người. Hũ Tham Lam vẫn đủ bàn ngay.
+- **Úp bài / khoe bài**: thua lúc so bài có thể úp (mặc định bật, Cài đặt "Tự úp bài thua"); hết ván bấm KHOE BÀI
+  để cả bàn thấy; bot thỉnh thoảng lật bài khoe sau khi thắng nhờ tố láo. Có cả trên máy chủ bàn online.
