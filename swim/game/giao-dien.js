@@ -126,7 +126,7 @@ function showOver() {
     '<div class="endIcons">' + it('pearl', S.g.pearls, 'Ngọc trai') + it('bolt', '×' + run.combo, 'Ngọc liên tiếp tối đa') + it('near', S.g.near || 0, 'Né sát nút') + it('goal', goalsDone + '/3', 'Mục tiêu', goalsDone === 3) + '</div>' +
     '<p class="endCause">' + LpIc('skull') + dt[0] + '</p>' + (dt[1] ? '<p class="endTip">' + LpIc('bulb') + '<span>' + dt[1] + '</span></p>' : '<div style="height:8px"></div>') +
     '<div class="endGold">' + LpIc('coin') + '<span>Hôm nay <b>' + got + '</b> / ' + cap + '</span></div>' +
-    '<button class="btnGold" id="goBtn">CHƠI LẠI</button><div class="rdyMore"><button type="button" id="homeBtn">' + LpIc('home') + ' Về Plaza</button></div>');
+    '<button class="btnGold" id="goBtn">CHƠI LẠI</button><div class="rdyMore"><button type="button" id="homeBtn">' + LpIc('home') + ' Về Plaza</button></div>' + (window.LumaGoiY ? LumaGoiY.html('swim') : ''));
   $('homeBtn').onclick = () => LumaScene.go('../index.html');
   $('goBtn').onclick = () => S.start();
   if (!calm()) { const t0 = performance.now(), el = $('endSo'), chay = n => { if (!el.isConnected) return; const k = Math.min(1, (n - t0) / 900); el.textContent = fmt(Math.round(sc * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(chay); }; requestAnimationFrame(chay); }

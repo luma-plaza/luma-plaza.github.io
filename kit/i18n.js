@@ -71,6 +71,8 @@
     return s.match(/^\s*/)[0] + r + s.match(/\s*$/)[0];
   }
 
+  // sảnh 2D: nạp lại trang xong thì mở lại đúng bảng Cài đặt đang xem (plaza.js đọc lpMo)
+  const nhoBang = () => { try { const o = document.getElementById('settingsOvl'); if (window.top === window && o && !o.hidden) sessionStorage.setItem('lpMo', 'settings'); } catch (e) {} };
   const api = window.LpLang = {
     lang, isEn: lang === 'en', t, add,
     missing: () => [...miss],
@@ -78,6 +80,7 @@
       let p = {}; try { p = JSON.parse(localStorage.getItem('lpPrefs') || '{}') || {}; } catch (e) { p = {}; }
       p.lang = l === 'en' ? 'en' : 'vi';
       try { localStorage.setItem('lpPrefs', JSON.stringify(p)); } catch (e) {}
+      nhoBang();
       // bỏ ?lang= khỏi địa chỉ để lựa chọn mới có hiệu lực
       try { const u = new URL(location.href); u.searchParams.delete('lang'); location.replace(u.toString()); } catch (e) { location.reload(); }
     }
@@ -85,8 +88,14 @@
   window.LpT = t;
   try { document.documentElement.lang = lang; } catch (e) {}
   // cách viết số (lpPrefs.num): 'dot' 19.000 (mặc định) | 'comma' 19,000 — độc lập với ngôn ngữ
-  const SEP = prefs.num === 'comma' ? ',' : '.', DEC = SEP === '.' ? ',' : '.';
-  api.sep = SEP; api.dec = DEC;
+  let SEP;
+  const kieuSo = v => { SEP = v === 'comma' ? ',' : '.'; api.sep = SEP; api.dec = SEP === '.' ? ',' : '.'; try { document.documentElement.setAttribute('data-num', SEP === ',' ? 'comma' : 'dot'); } catch (e) {} };
+  kieuSo(prefs.num);
+  // Đọc lại lpPrefs sau khi bảng Cài đặt nhúng vừa đổi: số thì áp dụng ngay (nơi gọi tự vẽ lại), trả {so, ngu} cho biết đổi gì. Đổi ngôn ngữ thì nơi gọi phải nạp lại trang
+  api.docLai = () => {
+    let p = {}; try { p = JSON.parse(localStorage.getItem('lpPrefs') || '{}') || {}; } catch (e) { p = {}; }
+    const cu = SEP; kieuSo(p.num); return { so: SEP !== cu, ngu: (p.lang === 'en' ? 'en' : 'vi') !== lang };
+  };
   const nOrig = Number.prototype.toLocaleString;
   Number.prototype.toLocaleString = function (loc, opt) {
     const s = nOrig.call(this, 'en-US', opt);
@@ -105,9 +114,8 @@
     e.preventDefault(); if ((prefs.num === 'comma' ? 'comma' : 'dot') === v) return;
     let p = {}; try { p = JSON.parse(localStorage.getItem('lpPrefs') || '{}') || {}; } catch (er) { p = {}; }
     p.num = v; try { localStorage.setItem('lpPrefs', JSON.stringify(p)); } catch (er) {}
-    location.reload();
+    nhoBang(); location.reload();
   }, true);
-  try { document.documentElement.setAttribute('data-num', SEP === ',' ? 'comma' : 'dot'); } catch (e) {}
   if (lang !== 'en') return;
 
   // ---------- đổi chữ trên trang ----------

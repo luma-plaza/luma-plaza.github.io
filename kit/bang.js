@@ -42,7 +42,8 @@
   }
   addEventListener('message', function (e) {
     if (!fr || e.origin !== location.origin || e.source !== fr.contentWindow || !e.data || !e.data.lp) return; var m = e.data;
-    if (m.ready) { fr.contentWindow.postMessage({ lp: 1, open: want }, location.origin); el.classList.add('ok'); fr.contentWindow.focus(); }
+    if (m.ready) { fr.contentWindow.postMessage({ lp: 1, open: want }, location.origin); want = 'settings';      // khung chỉ tự nạp lại khi đổi ngôn ngữ hoặc kiểu số ở Cài đặt: lần sẵn sàng sau phải mở lại Cài đặt
+      el.classList.add('ok'); fr.contentWindow.focus(); }
     else if (m.closed) close();
     else if (m.nav) {                                                                                        // "Chơi" ở nhiệm vụ, "Vào cùng" ở bạn bè…
       var d = dir(m.nav), day = dir(location.pathname); if (d && d === day && !new URL(m.nav).search) return close();

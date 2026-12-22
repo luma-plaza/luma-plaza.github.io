@@ -606,7 +606,7 @@
           (hasNext ? `<button class="gold" data-go="next">MÀN TIẾP</button>` : `<button class="gold" data-go="again">CHƠI LẠI</button>`) +
           (hasNext ? `<button class="btnGhost" data-go="again">Chơi lại</button>` : '') +
           `<button class="btnGhost" data-go="levels">Chọn màn</button>` +
-        `</div>` + (win && !calm() ? confetti() : '');
+        `</div>` + (window.LumaGoiY ? LumaGoiY.html('bonbon') : '') + (win && !calm() ? confetti() : '');
       o.hidden = false;
     }, calm() ? 200 : 650);
   }

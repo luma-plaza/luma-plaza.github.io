@@ -1406,7 +1406,7 @@
   setTimeout(() => { frPoll(false); setInterval(() => frPoll(!$('friendsOvl').hidden), 30000); }, 1600);
 
   // Hỗ trợ mở thẳng bảng từ link của game con (?open=settings|feedback|credits|friends)
-  const thamSo = new URLSearchParams(location.search), openQ = thamSo.get('open');
+  const thamSo = new URLSearchParams(location.search), openQ = thamSo.get('open') || (() => { try { const m = EMBED ? null : sessionStorage.getItem('lpMo'); if (m) sessionStorage.removeItem('lpMo'); return m; } catch (e) { return null; } })();
   if (openQ === 'settings') openOvl('settingsOvl', 'settings');
   else if (openQ === 'feedback') openOvl('fbOvl', 'settings');
   else if (openQ === 'credits') openOvl('credOvl', 'settings');

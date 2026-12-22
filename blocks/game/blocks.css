@@ -367,3 +367,5 @@ body.menuOn .bxSide{opacity:0;pointer-events:none}
 /* Hướng dẫn = icon bóng đèn + tiến độ (chữ cũ "Hướng dẫn 0/4" bị cắt ở máy nhỏ) */
 html body #learnBtn{display:inline-flex;align-items:center;justify-content:center;gap:4px}
 html body #learnBtn svg{width:18px;height:18px;flex:none}
+/* Hết ván: nội dung nằm giữa bảng, không dính mép trên */
+html body #overlay:has(.endTag){align-content:safe center!important;padding-top:12px!important;padding-bottom:12px!important}

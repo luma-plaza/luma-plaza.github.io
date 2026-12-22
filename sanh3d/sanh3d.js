@@ -507,6 +507,9 @@ function finalPose(s) {           // điểm sát cuối cùng của cú lao cam
   if (fx === 'rise')   return {pos: base.clone().addScaledVector(d, -.9).setY(s.y - .15), look: base.clone().setY(s.y + .05), fov: 30};
   return {pos: base.clone().addScaledVector(d, -1.8).setY(1.5), look: base.clone().setY(1.5), fov: 46};
 }
+/* Lần đầu tới một khu: cảnh bay đầy đủ. Các lần sau: khoảng 1,2 giây (Đợt C). Nhớ theo máy, lượt vào và lượt ra tính riêng. */
+const daBay = (() => { try { return JSON.parse(localStorage.getItem('lpDaBay') || '{}') || {}; } catch (_) { return {}; } })();
+function nhipBay(khoa, day) { const quen = daBay[khoa]; if (!quen) { daBay[khoa] = 1; try { localStorage.setItem('lpDaBay', JSON.stringify(daBay)); } catch (_) {} } return quen ? 1200 : day; }
 function enter(s) {
   if (window.LumaSound) LumaSound.pick();
   if (s.panel) return openPanel(s.panel);
@@ -516,7 +519,7 @@ function enter(s) {
   curBx = 0; curBy = 0; idleMix = 0; camPos.copy(P0);
   const E = endPose(s), F = finalPose(s);
   const C1 = P0.clone().lerp(E.pos, .5).add(v3(0, -.5, 0)), fov0 = camera.fov;
-  const dur = s.fx === 'up' ? 2600 : 2400, hop = (s.live || s.go) && !STAY; let hopped = false;
+  const dur = nhipBay(s.id, s.fx === 'up' ? 2600 : 2400), hop = (s.live || s.go) && !STAY; let hopped = false;
   if (hop && LumaScene.prep) LumaScene.prep(s.url);                          // vẽ sẵn lớp phủ trước khi camera chạy, lúc phủ khỏi khựng
   run(dur, u => {                                        // 1 đường cong Bezier bậc 3 liên tục — không khựng giữa chừng
     const t = easeIO(u), a = 1 - t, a2 = a * a, t2 = t * t;
@@ -540,7 +543,7 @@ function leave(s, fromPos, fromLook) {               // lùi ra theo đường c
   const P0 = fromPos.clone(), L0 = fromLook.clone(), f0 = camera.fov;
   const Cback = P0.clone().lerp(CAM_POS, .5).add(v3(0, .9, .6));
   if (!denTuCanh || fade.style.opacity !== '0') fadeTo(s.fade, 0, reduced ? 100 : 900);
-  run(2300, u => {
+  run(nhipBay('ra-' + s.id, 2300), u => {
     const t = easeIO(u), a = 1 - t;
     camPos.set(0, 0, 0).addScaledVector(P0, a * a).addScaledVector(Cback, 2 * a * t).addScaledVector(CAM_POS, t * t);
     camLook.lerpVectors(L0, CAM_LOOK, t);
@@ -631,11 +634,19 @@ function openPanel(id) {
   panel.classList.add('on'); wrap.classList.add('panelOn'); document.body.classList.add('busy');
   if (panelReady) panel.contentWindow.postMessage({lp: 1, open: id}, location.origin); else panelQ = id;
 }
-function closePanel() { if (mode !== 'panel') return; mode = 'idle'; panel.classList.remove('on'); wrap.classList.remove('panelOn'); document.body.classList.remove('busy'); panelQ = null; }
+function closePanel() { if (mode !== 'panel') return; mode = 'idle'; apCaiDat(); panel.classList.remove('on'); wrap.classList.remove('panelOn'); document.body.classList.remove('busy'); panelQ = null; }
 let hudKey = '';
+function veVi(h) { $('vGold').textContent = fmt(h.gold); $('vChips').textContent = fmt(h.chips); }
+function apCaiDat() {                                      // đóng bảng: kiểu số đổi thì vẽ lại ví, ngôn ngữ đổi thì nạp lại sảnh (chữ trong phòng vẽ bằng canvas)
+  const d = window.LpLang && LpLang.docLai ? LpLang.docLai() : {}; if (d.so && hudKey) veVi(JSON.parse(hudKey));
+  if (d.ngu) { const u = new URL(location.href); ['lang', 'open', 'chat'].forEach(k => u.searchParams.delete(k)); setTimeout(() => location.replace(u.href), 60); }
+}
 addEventListener('message', e => {
   if (e.origin !== location.origin || !e.data || !e.data.lp) return; const m = e.data;
-  if (m.ready) { panelReady = true; ldState.panel = 1; tryFinishLoader(); if (panelQ) { panel.contentWindow.postMessage({lp: 1, open: panelQ}, location.origin); panelQ = null; } }
+  if (m.ready) {
+    panelReady = true; ldState.panel = 1; tryFinishLoader();
+    if (!panelQ && mode === 'panel') panelQ = 'settings';      // khung tự nạp lại vì vừa đổi ngôn ngữ hoặc kiểu số ở Cài đặt: phải mở lại, không thì khung trống phủ kín sảnh, bấm gì cũng không ăn
+    if (panelQ) { panel.contentWindow.postMessage({lp: 1, open: panelQ}, location.origin); panelQ = null; } }
   else if (m.closed) closePanel();
   else if (m.tour) { closePanel(); setTimeout(startTour3d, 350); }
   else if (typeof m.guide === 'number') paintGuideGem();
@@ -643,7 +654,7 @@ addEventListener('message', e => {
   else if (m.hud) {
     const h = m.hud, k = JSON.stringify(h); if (k === hudKey) return;
     const old = hudKey ? JSON.parse(hudKey) : null; hudKey = k;
-    $('vGold').textContent = fmt(h.gold); $('vChips').textContent = fmt(h.chips); $('meLv').textContent = h.lv;
+    veVi(h); $('meLv').textContent = h.lv;
     if ($('meName')) $('meName').textContent = h.name || 'Bạn';
     if ($('meXp')) $('meXp').style.width = h.xpPct || '0%';
     if ($('meSub')) $('meSub').textContent = h.sub || ('Cấp ' + h.lv);
