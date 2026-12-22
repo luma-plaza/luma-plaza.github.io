@@ -254,7 +254,9 @@
     try {
       const r = (JSON.parse(localStorage.getItem('lpBlocksState') || '{}').records) || {}, d = r.daily || {};
       const sw = JSON.parse(localStorage.getItem('lpSwimState') || '{}').daily || {};
-      return { bs: r.sprint | 0, bu: r.ultra | 0, bd: d.done ? d.score | 0 : 0, by: d.done ? parseInt(String(d.day).replace(/-/g, ''), 10) || 0 : 0, sd: sw.done ? sw.score | 0 : 0, sy: sw.done ? parseInt(String(sw.day).replace(/-/g, ''), 10) || 0 : 0 };
+      const bsv = JSON.parse(localStorage.getItem('lpBlocksState') || '{}'), vsN = ((bsv.vs && bsv.vs.w) || []).concat((bsv.vs && bsv.vs.l) || []).reduce((a, b) => a + (b | 0), 0);
+      const bm = ((bsv.best | 0) > 0 ? 1 : 0) | (r.sprint ? 2 : 0) | (r.ultra ? 4 : 0) | (d.started || d.done ? 8 : 0) | (vsN ? 16 : 0), sm = ((JSON.parse(localStorage.getItem('lpSwimState') || '{}').best | 0) > 0 ? 1 : 0) | (sw.started || sw.done ? 2 : 0);
+      return { bm, sm, bs: r.sprint | 0, bu: r.ultra | 0, bd: d.done ? d.score | 0 : 0, by: d.done ? parseInt(String(d.day).replace(/-/g, ''), 10) || 0 : 0, sd: sw.done ? sw.score | 0 : 0, sy: sw.done ? parseInt(String(sw.day).replace(/-/g, ''), 10) || 0 : 0 };
     } catch (e) { return {}; }
   }
   const dayInt = () => parseInt(today().replace(/-/g, ''), 10);
@@ -321,12 +323,34 @@
   }
   const GAME_PING = [['blocks', 'Blocks'], ['reef', 'Reef'], ['swim', 'Swim'], ['poker', 'Card']];
   const GAME_NAME2 = { blocks: 'LUMA BLOCKS', reef: 'LUMA REEF', swim: 'LUMA SWIM', poker: 'LUMA CARD' };
+  // thời gian trôi qua: "vừa xong", "5 phút trước", "3 giờ trước", "2 ngày trước"
+  function ago(t) {
+    const m = Math.max(0, Math.floor((Date.now() - t) / 60000));
+    return m < 1 ? 'vừa xong' : m < 60 ? m + ' phút trước' : m < 1440 ? Math.floor(m / 60) + ' giờ trước' : Math.floor(m / 1440) + ' ngày trước';
+  }
+  const MODE_LIST = [['b', 1, 'Marathon'], ['b', 2, 'Sprint'], ['b', 4, 'Ultra'], ['b', 8, 'Ngày'], ['b', 16, 'Bot'], ['s', 1, 'Thường'], ['s', 2, 'Ngày']];
+  const ACT_TXT = { bb: v => 'Kỷ lục Blocks ' + C.fmt(v), bs: v => 'Sprint kỷ lục ' + Math.floor(v / 6000) + ':' + String(Math.floor(v / 100) % 60).padStart(2, '0'), bu: v => 'Ultra kỷ lục ' + C.fmt(v), sb: v => 'Kỷ lục Swim ' + C.fmt(v), rl: v => 'Reef lên cấp ' + v, ad: v => 'Đạt ' + v + ' thành tựu', ph: v => 'Chơi Poker · ' + v + ' ván' };
+  const ACT_IC = { bb: 'tetris', bs: 'clock', bu: 'bolt', sb: 'fish', rl: 'fish', ad: 'trophy', ph: 'spin' };
+  function frActHtml(f) {
+    const s = f.s || {}, ic = n => (window.LpIc ? LpIc(n) : '');
+    const grp = (g, icn, title, extra) => {
+      const chips = MODE_LIST.filter(m => m[0] === g && (((g === 'b' ? s.bm : s.sm) | 0) & m[1])).map(m => `<em>${m[2]}</em>`).join('') + (extra || '');
+      return chips ? `<div class="mdRow" title="${title}"><i aria-label="${title}">${ic(icn)}</i>${chips}</div>` : '';
+    };
+    const modes = grp('b', 'tetris', 'LUMA BLOCKS') + grp('s', 'fish', 'LUMA SWIM') +
+      ((s.ph | 0) > 0 ? `<div class="mdRow" title="LUMA CARD"><i aria-label="LUMA CARD">${ic('spin')}</i><em>${C.fmt(s.ph)} ván</em></div>` : '') +
+      ((s.rl | 0) > 0 ? `<div class="mdRow" title="LUMA REEF"><i aria-label="LUMA REEF">${ic('cube')}</i><em>Cấp ${s.rl}</em></div>` : '');
+    const acts = (f.act || []).filter(a => ACT_TXT[a.k]).map(a => `<div class="actRow"><i>${ic(ACT_IC[a.k] || 'star')}</i><b>${esc(ACT_TXT[a.k](a.v))}</b><small>${ago(a.t)}</small></div>`).join('');
+    return `<div class="dsec"><span>Hoạt động</span></div>
+      <div class="frModes">${modes || '<small>Chưa chơi mode nào</small>'}</div>
+      ${acts ? `<div class="frActs">${acts}</div>` : '<p class="frEmpty">Chưa có hoạt động gần đây.</p>'}`;
+  }
   function paintFriendDetail(code) {
     const L = $('frList'), f = ((frData && frData.friends) || []).find(x => x.code === code);
     if (!f) { frView = ''; return paintFriendsList(); }
     L.classList.add('det');
     const s = f.s, n = k => C.fmt((s && s[k]) || 0), since = f.since ? new Date(f.since).toLocaleDateString('vi-VN') : '';
-    const live = f.room ? `Đang chơi Poker · ${esc(f.room.rn || 'bàn')}` : f.on ? 'Đang online' : 'Ngoại tuyến';
+    const live = f.room ? `Đang chơi Poker · ${esc(f.room.rn || 'bàn')}` : f.on ? 'Đang online' : f.seen ? 'Online ' + ago(f.seen) : 'Ngoại tuyến';
     const g = (name, txt) => `<div class="pfG"><div class="pfGh"><b>${name}</b></div><small>${txt}</small></div>`;
     L.innerHTML = `<div class="frDet">
       <button class="frBack" data-a="back">‹ Danh sách bạn</button>
@@ -335,6 +359,7 @@
       <div class="frAct">${f.room ? `<button class="gold" data-a="go" data-r="${esc(f.room.code)}">Vào cùng</button>` : ''}<button data-a="rm">Hủy kết bạn</button></div>
       <div class="frPing"><small>Mời chơi nhanh</small>${GAME_PING.map(([k, n]) => `<button data-a="ping" data-g="${k}">${n}</button>`).join('')}</div>
       <p class="frMeta">Mã bạn: <b>${esc(fmtCode(f.code))}</b>${since ? ' · Bạn từ ' + since : ''}</p>
+      ${frActHtml(f)}
       ${s ? `<div class="pfGames">
         ${g('LUMA CARD', `${n('ph')} ván · thắng ${n('pw')} pot · ${n('pc')} chip`)}
         ${g('LUMA BLOCKS', `kỷ lục ${n('bb')} điểm · xóa ${n('bl')} dòng`)}
@@ -356,7 +381,7 @@
     L.classList.remove('det');
     $('frMyCode').textContent = frData ? fmtCode(frData.code) : '…';
     if (!frData) { L.innerHTML = '<p class="frEmpty">Chưa nối được máy chủ bạn bè. Kiểm tra mạng rồi thử lại nhé.</p>'; return; }
-    const status = f => f.room ? `<em class="frOn">Đang chơi Poker · ${esc(f.room.rn || 'bàn')}</em>` : f.on ? '<em class="frOn">Đang online</em>' : '<em>Ngoại tuyến</em>';
+    const status = f => f.room ? `<em class="frOn">Đang chơi Poker · ${esc(f.room.rn || 'bàn')}</em>` : f.on ? '<em class="frOn">Đang online</em>' : f.seen ? `<em>${ago(f.seen)}</em>` : '<em>Ngoại tuyến</em>';
     const row = (f, btns) => `<div class="frRow" data-c="${esc(f.code)}"><div class="av" style="background-image:url(${esc(avatarUrl(f.av === 'photo' ? 'p1' : f.av))})"></div><p><b>${esc(f.name)}</b><small>Cấp ${f.lv | 0}</small>${f.st || ''}</p>${btns}</div>`;
     let h = '';
     if ((frData.inv || []).length) {

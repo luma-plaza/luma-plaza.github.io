@@ -114,5 +114,21 @@ ok(!/[<>]/.test(nc) && nc.length <= 18, 'tên có thẻ HTML / quá dài bị l�
 // hộp gọi nhau không có khóa: chỉ đi qua đường trong, máy khách không gọi được (worker chỉ chuyển /pub)
 ok((await boxOf(A).inner('in_inv', { from: 'ZZZZZZZZ', room: { code: 'K7Q2MX' } })).err, 'lời mời giả từ người lạ bị bỏ');
 
+// ----- hoạt động gần đây (diffAct) -----
+{
+  const { diffAct } = await import('./src/friends.js');
+  const ok = (c, m) => { if (!c) { console.log('FAIL ' + m); process.exitCode = 1; } else console.log('ok   ' + m); };
+  const t0 = 1e12;
+  let a = diffAct({ bb: 100, ph: 3 }, { bb: 200, ph: 3 }, [], t0);
+  ok(a.length === 1 && a[0].k === 'bb' && a[0].v === 200, 'hoạt động: phá kỷ lục Blocks được ghi');
+  a = diffAct({ bb: 200 }, { bb: 300 }, a, t0 + 60000);
+  ok(a.length === 1 && a[0].v === 300, 'hoạt động: cùng loại trong 30 phút gộp lại');
+  a = diffAct({ bs: 0 }, { bs: 9000 }, a, t0 + 120000);
+  ok(a.some(x => x.k === 'bs'), 'hoạt động: Sprint lần đầu có thời gian được ghi');
+  a = diffAct({ bs: 9000 }, { bs: 9500 }, a, t0 + 180000);
+  ok(a.find(x => x.k === 'bs').v === 9000, 'hoạt động: Sprint chậm hơn không tính');
+  let big = []; for (let i = 0; i < 9; i++) big = diffAct({ rl: i }, { rl: i + 1 }, big, t0 + i * 3600000);
+  ok(big.length <= 6 && big[0].v === 9, 'hoạt động: giữ tối đa 6 mục, mới nhất đứng đầu');
+}
 console.log(res.join('\n')); console.log(bad ? `\n${bad} LỖI` : `\nĐẠT ${res.length}/${res.length}`);
 process.exit(bad ? 1 : 0);

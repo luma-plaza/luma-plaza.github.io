@@ -654,3 +654,16 @@ html body .pill.p1 .pi{width:30px;height:30px}
 html body .ltop .purse span::before{content:'';position:absolute;inset:-5px -8px;}
 
 #gmMeta{display:flex;align-items:center;justify-content:center;gap:18px;font:800 16px/1 var(--display)}#gmMeta .lpic{width:22px;height:22px}#gmMeta .goldI{width:20px;height:20px;vertical-align:-5px}
+
+/* thẻ bạn bè: mode đã chơi + hoạt động gần đây */
+.frModes{display:flex;flex-direction:column;gap:8px;padding:4px 0 10px}
+.mdRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.mdRow i{width:30px;height:30px;display:grid;place-items:center;color:var(--gold-0);flex:none}.mdRow i svg{width:22px;height:22px}
+.mdRow em{font:700 13px/1 var(--font);font-style:normal;color:#fff3d6;padding:7px 12px;border-radius:14px;box-shadow:inset 0 0 0 1.5px rgba(var(--gold-2-rgb),.5)}
+.frModes .mdI{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;color:var(--gold-0);box-shadow:inset 0 0 0 1.5px rgba(var(--gold-2-rgb),.55)}
+.frModes .mdI svg{width:22px;height:22px}
+.frActs{display:flex;flex-direction:column;gap:2px;padding-bottom:8px}
+.actRow{display:flex;align-items:center;gap:10px;min-height:40px;border-bottom:1px solid rgba(var(--gold-2-rgb),.18)}
+.actRow i{width:24px;height:24px;color:var(--gold-0);flex:none}.actRow i svg{width:22px;height:22px}
+.actRow b{flex:1;min-width:0;font:700 14px/1.2 var(--font);color:#fff3d6}
+.actRow small{flex:none;font:600 12px/1 var(--font);color:#b9c7da}
+.frModes svg,.mdRow svg,.actRow svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}

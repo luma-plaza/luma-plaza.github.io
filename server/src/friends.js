@@ -23,7 +23,25 @@ export const okCode = c => typeof c === 'string' && c.length === 8 && [...c].eve
 const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
 // thống kê công khai cho thẻ chi tiết bạn bè: chỉ số nguyên, đúng các khóa này (ph/pw ván và pot thắng Poker, pc chip, bb/bl Blocks, sb/sp Swim, rl/rs Reef, ad/aa thành tựu)
 // Blocks cho bảng điểm bạn bè: bs Sprint (phần trăm giây, 0 = chưa có), bu Ultra, bd điểm Thử thách ngày, by ngày của bd (yyyymmdd)
-export const STAT_KEYS = ['ph', 'pw', 'pc', 'bb', 'bl', 'sb', 'sp', 'rl', 'rs', 'ad', 'aa', 'bs', 'bu', 'bd', 'by', 'sd', 'sy'];
+export const STAT_KEYS = ['ph', 'pw', 'pc', 'bb', 'bl', 'sb', 'sp', 'rl', 'rs', 'ad', 'aa', 'bs', 'bu', 'bd', 'by', 'sd', 'sy', 'bm', 'sm'];
+// bm: Blocks đã chơi chế độ nào (bit 1 Marathon, 2 Sprint, 4 Ultra, 8 Thử thách ngày, 16 Đấu bot); sm: Swim (1 thường, 2 Thử thách ngày)
+// Hoạt động gần đây: máy chủ so thống kê cũ/mới khi hello, giữ tối đa 6 mục {k, v, t}; cùng loại trong 30 phút thì gộp
+const ACT_KEYS = { bb: 'Blocks kỷ lục', bs: 'Sprint kỷ lục', bu: 'Ultra kỷ lục', sb: 'Swim kỷ lục', rl: 'Reef lên cấp', ad: 'Thành tựu', ph: 'Poker' };
+export const ACT_MS = 30 * 60000, ACT_MAX = 6;
+export function diffAct(old, nu, act, t) {
+  if (!old || !nu) return act;
+  const out = (act || []).slice();
+  for (const k of Object.keys(ACT_KEYS)) {
+    const a = old[k] | 0, b = nu[k] | 0;
+    const better = k === 'bs' ? (b > 0 && (a === 0 || b < a)) : b > a;
+    if (!better) continue;
+    const i = out.findIndex(x => x.k === k && t - x.t < ACT_MS);
+    const e = { k, v: b, t };
+    if (i >= 0) out.splice(i, 1);
+    out.unshift(e);
+  }
+  return out.sort((x, y) => y.t - x.t).slice(0, ACT_MAX);
+}
 const statsOf = o => { if (!o || typeof o !== 'object') return null; const r = {}; for (const k of STAT_KEYS) { const v = Number(o[k]); if (Number.isFinite(v)) r[k] = Math.max(0, Math.min(1e12, Math.floor(v))); } return Object.keys(r).length ? r : null; };
 const prof = o => { const p = { name: str(o.name, 18) || 'Người chơi', lv: Math.max(1, Math.min(999, o.lv | 0 || 1)), av: str(o.av, 24) }; const s = statsOf(o.s); if (s) p.s = s; return p; };
 const roomOf = r => r && /^[A-Z0-9]{6}$/.test(r.code) ? { code: r.code, mode: r.mode === 'sng' ? 'sng' : 'cash', rn: str(r.rn, 24) } : null;
@@ -38,7 +56,7 @@ export class Box {
   constructor(kho, peer, now) { this.kho = kho; this.peer = peer; this.now = now || Date.now; }
   async load() { return this.s || (this.s = (await this.kho.get('s')) || null); }
   async save() { await this.kho.put('s', this.s); }
-  pubOf() { const s = this.s; const on = this.now() - (s.seen || 0) < ON_MS; return { name: s.name, lv: s.lv, av: s.av, s: s.s || null, on, room: on && s.room ? s.room : null }; }
+  pubOf() { const s = this.s; const on = this.now() - (s.seen || 0) < ON_MS; return { name: s.name, lv: s.lv, av: s.av, s: s.s || null, on, seen: s.seen || 0, act: s.act || [], room: on && s.room ? s.room : null }; }
 
   // ----- máy khách gọi -----
   async pub(code, b) {
@@ -53,7 +71,7 @@ export class Box {
     const me = this.s; me.seen = this.now();
     if ('room' in b) me.room = roomOf(b.room);
     const a = b.a;
-    if (a === 'hello') { delete me.s; Object.assign(me, prof(b)); }
+    if (a === 'hello') { const old = me.s; delete me.s; Object.assign(me, prof(b)); me.act = diffAct(old, me.s, me.act, this.now()); }
     else if (a === 'add') { const r = await this.add(str(b.to, 8).toUpperCase()); if (r) { await this.save(); return r; } }
     else if (a === 'accept') { const r = await this.accept(str(b.from, 8)); if (r) { await this.save(); return r; } }
     else if (a === 'decline') { const f = str(b.from, 8); if (me.reqIn[f]) { delete me.reqIn[f]; await this.call(f, 'in_no'); } }
@@ -110,13 +128,13 @@ export class Box {
     codes.forEach((c, i) => {
       const r = rs[i];
       if (r && r.gone) { delete me.friends[c]; return; }
-      if (r && !r.err) Object.assign(me.friends[c], { name: r.name, lv: r.lv, av: r.av, s: r.s || null, on: r.on, room: r.room || null });
+      if (r && !r.err) Object.assign(me.friends[c], { name: r.name, lv: r.lv, av: r.av, s: r.s || null, on: r.on, seen: r.seen || 0, act: r.act || [], room: r.room || null });
     });
   }
   view(full) {
     const me = this.s, t = this.now();
     me.inv = me.inv.filter(i => t - i.t < INV_MS && me.friends[i.from]);
-    const fr = Object.entries(me.friends).map(([code, f]) => Object.assign({ code, name: f.name, lv: f.lv, av: f.av, s: f.s || null, since: f.t || 0 }, full ? { on: !!f.on, room: f.room || null } : {}));
+    const fr = Object.entries(me.friends).map(([code, f]) => Object.assign({ code, name: f.name, lv: f.lv, av: f.av, s: f.s || null, since: f.t || 0 }, full ? { on: !!f.on, seen: f.seen || 0, act: f.act || [], room: f.room || null } : {}));
     fr.sort((a, b) => (b.room ? 2 : b.on ? 1 : 0) - (a.room ? 2 : a.on ? 1 : 0) || a.name.localeCompare(b.name));
     return {
       code: me.code, name: me.name, friends: fr,
