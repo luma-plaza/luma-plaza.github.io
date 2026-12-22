@@ -1,0 +1,463 @@
+# Lịch sử trạng thái — LUMA PLAZA
+
+<!-- Mục mới nối vào ĐẦU tệp. -->
+
+## Hiện tại cũ (đến `lpz-v304`, dời xuống 22/12/2026 khi bàn giao)
+
+- **Game mới LUMA BONBON (ghép 3, chủ đề sô-cô-la, Sếp duyệt 22/12)**: kế hoạch `docs/KE-HOACH-BONBON.md`. Bước 1–3 xong (bước 3: âm thanh WebAudio + hiệu ứng nổ, rung): lõi `bonbon/core/match3.js` + 6 màn mẫu + `bonbon/selftest.js` 39 ca (trong `npm test`); trang chơi được `/bonbon/index.html` (vuốt, diễn hoạt, gợi ý, Nước cứu, chọn màn, thắng/thua/chơi lại, song ngữ), audit-ui sạch 3 cỡ. Chưa: nhạc nền, hình thật, đèn chùm Sảnh 3D, thêm vào `sw.js`; chưa thử trên điện thoại thật. Bước 4: ảnh tạm AI cục bộ đã gắn, Sếp chê chưa đẹp → phiếu cho Codex `docs/YEU-CAU-CODEX-ANH.md` (Bonbon 31 tệp + Plaza 6 tệp: thẻ Reef đúng chủ đề, logo Swim, 4 biểu tượng i6). **Bước 5 xong**: bot `bonbon/core/bot.js` + công cụ tự chỉnh độ khó `bonbon/tools/tao-man.js` sinh 40 màn (4 chương, đường khó răng cưa 97% → ~60% bot thắng), màn chọn màn cuộn 4 chương. `tools/audit-ui.js` giờ bỏ qua nút bị lớp phủ che hoặc cuộn khuất (vẫn bắt nút đè nút). **Bước 4 (ảnh Codex) + bước 7 xong** (`lpz-v303`): ảnh Codex đã gắn vào Bonbon (viên thường/xé/nổ, chướng ngại, kem, nền, logo); đèn chùm bonbon + nhãn KẸO ở Sảnh 3D bay vào/ra được; thẻ Sảnh 2D; `sw.js` có Bonbon; thanh dưới Plaza dùng biểu tượng Kho Vàng/Bạn bè mới; LUMA SWIM có logo ảnh. **Bước 6 xong** (`lpz-v304`): bản đồ màn uốn lượn 4 chương + Thử thách ngày (màn chung theo ngày, +3 Vàng khi thắng lần đầu, lưu kỷ lục). Tiếp: nhạc nền, bảng điểm bạn bè cho thử thách ngày (cần máy chủ + Sếp cho deploy), bước 8 (đo trên Android). Chưa thử trên điện thoại thật.
+- **Mới nhất (v296 → v301, chưa commit lúc viết)**: **song ngữ Việt/Anh** toàn Plaza + mọi game con (Cài đặt → Tiếng Việt / English), **chọn cách viết số** 19.000 / 19,000 (mặc định dấu chấm). Lõi `kit/i18n.js`, từ điển ở `kit/lang/`, `poker/lang/`, `<game>/lang/`; công cụ `tools/i18n-quet.js` quét 2.286 câu (100%), đã nằm trong `npm test`. Đã thử bằng trình duyệt tiếng Anh: Sảnh 2D + 6 bảng nổi, Poker (sảnh, 4 tab, Hồ sơ, bàn chơi, AI Tool), Blocks, Swim, Reef → `LpLang.missing()` rỗng sau khi bổ sung. Nút Google đổi ngôn ngữ theo game. **Số Chip/Vàng ở thanh trên** (Sảnh 3D, 2D, Poker) đổi sang màu đặc sáng (trước dùng dải màu cắt theo chữ → một số Android vẽ tối, Sếp báo). **Nút về Plaza** một kiểu chung cho Blocks/Swim/Reef/Poker (mũi tên vẽ + PLAZA, 44px, luật ở cuối `kit/aaa.css`). Blocks: "Hướng dẫn 0/4" → icon bóng đèn + 0/4 (trước bị cắt chữ).
+  - Chưa kiểm: tiếng Anh ở Sảnh 3D (nhãn khu), trang `cai-dat.html`/`privacy.html`, các kịch bản Luyện tập + luật chơi Poker từng trang, chữ dài tràn ở vài bảng hiếm mở; số rút gọn "19.8K" vẫn dùng dấu chấm thập phân ở mọi chế độ (chưa hỏi Sếp). `server/test-room.mjs` "bot có lúc treo máy" thỉnh thoảng lỗi (test ngẫu nhiên của phần bot giống người, phiên khác).
+
+- **Mục tiêu đang theo**: làm mọi màn của Plaza và các game con **tinh tế, ít chữ, thay chữ bằng icon, phone-first**, rồi thêm tính năng xã hội cho bạn bè (online, nhắn tin, chat bàn, gọi thoại qua Messenger/Zalo). Sếp (gọi "Sếp", trả lời tiếng Việt dễ hiểu) duyệt commit + push sau mỗi mốc xong.
+- **Vừa xong (v248 → v292, đã kiểm)**: chi tiết từng bước nằm trong mục "Hiện tại cũ" dưới LICH-SU (các dòng v248…v292). Tóm tắt:
+  - Phân cấp thị giác + icon thay chữ: sảnh 2D, thẻ game, màn chờ/kết thúc Swim + Blocks, Reef (bể, Cửa hàng, Đơn hàng, Sách cá), mọi bảng nổi Plaza (Kho Vàng, Bạn bè, Cài đặt, Hồ sơ, Nhiệm vụ, Điểm danh, Vòng quay + Rương, hộp thông tin game, hướng dẫn lần đầu), HUD Blocks, sảnh LUMA CARD. Bộ icon chung `kit/icons.js` (`LpIc(tên)`), CSS chung `kit/ready.css`.
+  - Thanh trên to hơn ở sảnh 2D, Sảnh 3D và sảnh Poker (cao 78, tên 18, ví 17–19).
+  - **Bạn bè**: thẻ bạn gọn (online lần cuối, Chip/Vàng, mode đã chơi, hoạt động gần đây; mục bấm để mở), banner thả từ trên xuống khi bạn lên/xuống mạng hoặc có tin (`plaza/plaza.js` `frBanner`, và `kit/friends-live.js` cho Blocks/Swim/Reef/Poker), **nhắn tin 1-1** (tab Bạn bè, 300 ký tự, giữ 80 tin), **chat trong bàn Poker** (lưu 60 tin, nối vào khung chat có sẵn `#chatP`, bong bóng cạnh ghế), **gọi thoại = mở Messenger/Zalo của bạn** (Hồ sơ nhập `m.me/…`/số Zalo, khóa `ct`, chỉ bạn bè thấy; Sếp quyết **không tự làm voice/TURN**).
+  - Kiểm: `npm test` ĐẠT (Plaza 10, Reef 15, Blocks 38, Swim 36, Poker 182, Server 68 + 55), `audit-ui` sạch ở 360×640 / 390×844 / 412×915 cho các màn đã sửa. Máy chủ **đã deploy 22/12** (Worker version `722aca6d-222d-448b-9e81-b3e4e44d7502`).
+- **Chưa kiểm / dở (nói thẳng)**: chưa thử trên **điện thoại thật** (âm thanh, rung, FPS Android); chat bàn / nhắn tin / banner / Vàng trên thẻ bạn / liên hệ gọi thoại **chưa thử với 2 tài khoản thật** (chỉ thử bằng máy chủ giả trong trình duyệt + test Node); bàn Poker + Shop/Hạng/Mini **đã gọn (v293)**: rời bàn = mũi tên, thông tin bàn = icon Chip + `50/100 #ván`, bỏ chữ "Mời" ở ghế trống, Tip có icon Chip, nhãn AI TOOL = icon, thanh dưới bỏ chữ "Poker", menu "…" tự đóng và ẩn khi bảng mở, tab/nút đóng trong bàn 44px; **cố ý giữ** FOLD/CALL/RAISE (thuật ngữ Poker), tên mục trong menu "…", tab danh mục Shop, chữ phụ Mini; **v295** gọn nốt Hồ sơ Poker (Vàng = icon, nhãn thống kê ngắn, Xem lại bài `#ván` + icon AI), Mua vào (icon Chip thay Blind/Số dư, công tắc không còn dòng phụ), Máy xèng (Ví = icon Chip), Đoán lá; nền bảng Chat trong bàn mờ 50% + blur 6px (Sếp yêu cầu 50%, em thêm blur vì không có thì ghế/chip phía sau chen vào icon — chờ Sếp duyệt trên máy thật); Sảnh 3D còn nhãn tên khu bằng chữ (cố ý giữ); thông báo bạn bè mới thăm dò mỗi 30 giây (chưa có đẩy thật); tab Thành tựu dùng chung dòng Nhiệm vụ nên chưa chỉnh riêng.
+- **Chờ Sếp**: chơi thử trên điện thoại thật; thử nhắn tin/chat bàn với một người bạn thật; chốt có muốn bỏ chữ tên khu ở Sảnh 3D không.
+- **Việc tiếp theo (theo thứ tự)**: 1. Sếp xem nền bảng Chat (50% + blur) trên điện thoại; khi sửa mã Poker nhớ: `poker/game/skin.js` **không sửa**, tăng `BAN` ở `poker/sw.js` + `?v=`. 2. Thử hai tài khoản: nhắn tin, banner online/offline, chat bàn, nút Messenger/Zalo, thẻ bạn có Vàng. 3. Đo hiệu năng Android (Swim `?fps`, Sảnh 3D). 4. Phần còn lại của `docs/KE-HOACH-NANG-CAP.md` và `docs/KE-HOACH-CARD.md`; `docs/KE-HOACH-CHAT.md` (thông báo ngoài Plaza đã làm; chat bàn đã làm; voice đã đổi thành link Messenger/Zalo).
+- **Lệnh chạy và kiểm**: chạy thử `python -m http.server 8741 --bind 127.0.0.1` ở thư mục dự án (Plaza 2D: `/index.html?lobby=2d`, Poker `/poker/index.html`). Test tất cả (~8 giây): `PYTHONIOENCODING=utf-8 python D:\DUY.LUMA\LUMALab\KHO-TRI-THUC\cong-cu\gon.py -- npm test`. Tăng phiên bản sau mỗi sửa: `PYTHONIOENCODING=utf-8 python tools/bump.py --build [--poker] <tệp…>` rồi `node tools/kiem-tham-chieu.js` (kiểm tham chiếu, `?v=`, `#lpVer` == `BAN` trong `sw.js`). Kiểm giao diện: nạp `tools/audit-ui.js` bằng `eval(await (await fetch('/tools/audit-ui.js',{cache:'reload'})).text())` trong trang, ở 3 cỡ điện thoại. Deploy máy chủ: `cd server; npx wrangler deploy` (**cần Sếp cho phép từng lần** — hệ thống chặn lệnh deploy nếu chưa được cho phép rõ).
+- **Đừng vấp**: (1) Luật Sếp: dùng **icon có sẵn** của Plaza (Vàng `img/gold.webp`/`.goldI`, Chip `img/chip.webp`/`.chipI`), không tự vẽ icon cho cùng thứ; chỉ giữ chữ khi không thể rút gọn/thay bằng icon; chi tiết phụ giấu sau nút ⓘ hoặc chú thích khi chạm giữ; UI không đóng khung (chữ nổi, gạch chân). (2) `kit/aaa.css` có luật nút rất mạnh → dùng `html body …` chuỗi id hoặc `!important`. (3) Trình duyệt giữ cache sau sửa: xóa service worker + cache rồi `fetch(url,{cache:'reload'})` đúng URL có `?v=`; thử trong iframe cỡ điện thoại. (4) Không commit `server/BI-MAT.local.txt`, `.env`; không dùng tiền thật/chuyển tiền giữa người chơi (vì vậy tin nhắn **không đính kèm quà/tiền**). (5) `audit-ui` (v293 đã bỏ qua bảng đóng mờ 0/trượt ra ngoài màn) còn báo giả đã biết: "TRÀN RA NGOÀI MÀN" ở FOLD/CALL/RAISE khi đo lúc hàng nút đang trượt lên (đo lại sau 1 giây), "ĐÈ NHAU" giữa bảng nổi và thứ nằm dưới nó, emoji lệch tâm ~1px ở tab Chat, `.bxPad`, "ĐÈ NHAU/TRÀN RA NGOÀI MÀN" ở thẻ game dưới thanh nav, "XONG", `.rTop`, `.fBar.hungry`, `.vrow`. (6) Khi nhiều phiên cùng sửa một repo, chỉ `git add` tệp của mình. (7) Cuối mỗi mốc: cập nhật phần này, commit + push (Sếp luôn duyệt).
+- **Đọc thêm khi cần**: `CLAUDE.md` (luật dự án), `docs/THIET-KE-UI.md` (6 luật phân cấp thị giác + kiểm kê màn), `docs/KE-HOACH-CHAT.md`, `docs/KE-HOACH-CARD.md`, `docs/KE-HOACH-NANG-CAP.md`, `server/src/friends.js` (bạn bè, tin nhắn, `ct`, hoạt động `diffAct`), `server/src/room.js` (`chat`), `kit/friends-live.js`, `poker/game/chat.js`.
+- **Bộ nhớ Claude của dự án** (`C:\Users\Admin\.claude\projects\C--LUMALab-games-LUMA-PLAZA\memory\`) đã có: phone-first, luật Vàng Blocks, kiểm UI trước khi báo, UI không đóng khung, icon thay chữ, icon có sẵn.
+
+## Hiện tại cũ (đến `lpz-v292`, dời xuống lịch sử 22/12/2026 khi bàn giao)
+
+- **Git & deploy**: `master` đã push đến `lpz-v210`; commit `lpz-v211` (nhạc thích ứng + tài liệu) push cùng bản bàn giao này. Web live https://luma-plaza.github.io. Server deploy lại 22/12 (Worker version `a85ef12e-2e02-4a91-847e-8c550befdc9d`, chỉ thêm khóa thống kê `bs bu bd by`). Cache: `sw.js` `BAN='lpz-v211'`, `poker/sw.js` `lp-v70`; Blocks: `blocks.js?v=114`, `tetris.js?v=7`, `bot.js?v=1`, `blocks.css?v=108`.
+- **Vừa xong** (`npm test` ĐẠT hết: Plaza 10, Reef 15, Blocks 38, Swim 28, Poker 151, Server 61 + 35; kế hoạch ở `docs/KE-HOACH-BLOCKS.md` §11):
+  - v204 Đợt B: T-spin + back-to-back, gravity theo cấp, chế độ Sprint / Ultra / Zen / Thử thách ngày.
+  - v206 Đợt C: hướng dẫn tương tác 4 bài, thành tích Blocks, nền theo cấp, ký hiệu khối cho người khó phân biệt màu.
+  - v208 Đợt D: **Đấu bot** (hàng rác, bot Dễ/Vừa/Khó ở `blocks/core/bot.js`, bàn bot nhỏ, thanh rác đỏ).
+  - v209: Vàng cho Thử thách ngày (theo mốc điểm) và Đấu bot (thắng Dễ/Vừa/Khó +1/+2/+3, tối đa 3 trận thưởng/ngày, trong trần 35/ngày, `B.claimVersus`); bộ ngọc **Neon 30 Vàng / Kim loại 40 Vàng** ở Trang trí bàn (`B.SKINS`, vẽ bằng canvas).
+  - v210: **bảng điểm bạn bè** trong tab Bạn bè của Plaza (Marathon / Hôm nay / Sprint / Ultra, có cả mình), dữ liệu qua thống kê công khai `bs bu bd by`.
+  - v211: nhạc thích ứng (bàn sắp đầy: nhạc nhỏ 40%, nhanh +5%).
+  - v212: nút Back của điện thoại trong Reef/Blocks/Swim/Poker hỏi "Về sảnh Plaza?" (`kit/confirm.js`, mục lịch sử đệm `lpGuard`); đã bỏ `bake_*.png`, `room.blend` khỏi Git (còn trên máy, vào `.gitignore`); commit lớp `aaa.css` "ĐỘ ĐỌC" (`?v=159`).
+  - v284: **Bạn bè: thời gian online + mode + hoạt động**. Máy chủ (`server/src/friends.js`): `pubOf`/`view` trả thêm `seen` (lần cuối thấy) và `act` (tối đa 6 hoạt động, máy chủ tự so thống kê cũ/mới khi `hello`: kỷ lục Blocks/Sprint/Ultra/Swim, lên cấp Reef, thành tựu, ván Poker; cùng loại trong 30 phút gộp), thêm khóa thống kê `bm` (mode Blocks đã chơi, bit) và `sm` (Swim). Máy khách: hàng bạn hiển thị "Online 25 phút trước"; thẻ chi tiết có mục Hoạt động (mode đã chơi theo game + danh sách hoạt động có thời gian). Đã deploy 22/12 (Worker version `8ab65a91-f967-4986-b4ec-781ea497d0dc`).
+  - v283: Hộp thông tin game = icon đồng hồ + "+Vàng"; hướng dẫn lần đầu (TOUR_2D) rút còn 1 câu mỗi bước; index.html nạp `kit/icons.js`.
+  - v282: **Blocks HUD bằng icon**: Điểm (sao) / Dòng / Kỷ lục (cúp, đồng hồ…) / Giữ / Kế tiếp / Cấp / Vàng ngày là icon, mốc thưởng `1.500 ›+1●`, nhãn nút điều khiển bỏ chữ (còn aria-label). `kit/icons.js` thêm star, trophy, hold, next.
+  - v281: **Quét chữ Plaza + Reef + chữ to hơn**: bỏ khối giới thiệu cuối sảnh, nhãn "Kiếm Vàng" thành icon, "Nhận tất cả" / thành tựu / hạn mức đồng bộ dùng icon Vàng-Chip, thanh đáy chỉ hiện chữ ở thẻ đang chọn, nút Sảnh 3D/2D là icon + "3D"/"2D", bỏ câu "Chạm vào một khu" ở Sảnh 3D. **Thanh trên (sảnh 2D và 3D) to hơn**: cao 78px, avatar 56, tên 18, cấp 13 ("Cấp 3", bỏ "Plaza · Khách"), ví 34px số 19; nhãn khu 3D 13,5, ô Vàng/Chip có vùng chạm mở rộng. Reef: Cửa hàng (thẻ cá = ảnh + tên + ảnh thức ăn · đồng hồ · giá bán + nút giá/khóa; ⓘ hướng dẫn; tab Cá giống/Trang trí là icon), Đơn hàng (×số · tiến độ · thưởng · nút giao icon, 3 chấm thưởng), Sách cá bỏ nhãn chữ.
+  - v275: **Hàng "việc hôm nay"** ở sảnh thay 3 biểu ngữ chữ (Điểm danh / Vòng quay / Hành trình tân thủ) bằng 3 ô icon + số (lịch `0/31 +1●`, vòng quay + chấm số lượt, sao `n/6` khi còn hành trình); chi tiết nằm ở `title`/`aria-label`. Vòng quay vẽ ảnh Vàng/Chip có sẵn (`img/gold.webp`, `img/chip.webp`) thay cho chữ — luật Sếp: **dùng đúng icon có sẵn của Plaza, không tự vẽ icon riêng cho cùng thứ**; và chỉ giữ chữ khi không thể rút gọn/thay bằng icon.
+  - v271: **Vòng quay & Rương dùng biểu tượng**: gợi ý "Kéo vòng để quay" kèm icon tay; nút quay dự phòng là icon ↻ (ẩn khi đã quay); kết quả = dấu tích + "+1 Vàng"; tiêu đề Rương là icon rương; rương chỉ còn hình (tên và "Chạm để mở" bỏ, mở xong hiện phần thưởng); bỏ 2 dòng phụ đề; dòng biểu ngữ ngoài sảnh "Còn N lượt hôm nay". audit-ui sạch 3 cỡ ở cả hai trạng thái (đã quay / chưa quay). Vòng quay vẽ icon đồng Vàng / chip / sao thay chữ VÀNG, CHIP, JACKPOT (`lkIcon`).
+  - v266: **Nhiệm vụ + Điểm danh dùng biểu tượng**. Nhiệm vụ: mỗi dòng = ảnh tròn của game (không còn chữ tên game) + tên việc 1 dòng + thanh tiến độ mảnh + 1 nút gộp thưởng và hành động (`+2● ›` đi làm, `+1●` vàng = nhận, dấu tích = đã nhận); bỏ đoạn giới thiệu, "Hôm nay 0/4", nút Hướng dẫn thành icon ?. Điểm danh: pill icon (✓ 0/31, ↺ 6/6), ô bỏ lỡ chỉ có ↺ (không còn chữ "BÙ +1" lặp), ô tương lai chỉ có số (trừ ô thưởng lớn), ghi chú điểm danh bù giấu sau ⓘ, nút "Điểm danh +1●". Nút Đóng `.ox` 44px. Chưa làm: tab Thành tựu (dùng chung qRow nên đã đổi một phần), Vòng quay, Sảnh 3D.
+  - v260: **Chọn cá bằng hình** ở màn chờ Swim (vòng tròn cuộn ngang, ảnh cá từ `fish/sprites`, cá chọn có vòng vàng + tên và kỹ năng 1 dòng; dòng giới thiệu đổi thành "Chọn cá để nhận kỹ năng thưởng"). **Bảng nổi Plaza dùng biểu tượng**: Kho Vàng (số dư to không nhãn, giải thích giấu sau nút ⓘ, hàng đổi chỉ icon+số), Bạn bè (mã to + icon chép/chia sẻ/kết bạn), Cài đặt (5 công tắc là icon sáng vàng khi bật, 2 thanh âm lượng có icon, 3 lối Toàn màn hình/Góp ý/Ghi công icon + nhãn nhỏ), Hồ sơ (nút lưu tên = dấu tích, thành tựu = icon cúp, bỏ vài dòng chú thích); nút Đóng .px nâng 44px. Chưa làm: Nhiệm vụ, Thành tựu, bảng Điểm danh, Vòng quay.
+  - v256: **Màn kết thúc ván Swim + Blocks** theo phân cấp (nhãn nhỏ / KỶ LỤC MỚI vàng → số lớn → hàng biểu tượng có số → nguyên nhân + mẹo (Swim) → Vàng hôm nay → 1 nút CHƠI LẠI → chữ nhạt Đổi chế độ / Về Plaza). Bộ biểu tượng chung `kit/icons.js` (`LpIc(tên)`), CSS chung `kit/ready.css` (Swim cũng nạp). Reef: thẻ cá "Đói — cần 1 Cám Tảo" → biểu tượng bát + ảnh thức ăn; "Còn 3p · ăn Tảo (0/2)" → đồng hồ + giờ + ảnh thức ăn + 0/2. `LUMA_SWIM.over()` để thử màn kết thúc. Còn chữ nhiều: bảng nổi hồ sơ/Kho Vàng/Nhiệm vụ/Bạn bè/Cài đặt, Cửa hàng + Đơn hàng Reef, Sảnh 3D, Poker.
+  - v254: **Màn Bể cá (Reef) dùng biểu tượng thay chữ**: nhãn cá đói = biểu tượng bát (không còn chữ "Đói"), cá sẵn sàng bán chỉ còn "+giá"; hàng "Cho ăn" hiện biểu tượng bát + số cá đói (dấu tích khi no); Trang trí bể = biểu tượng cọ, Mở ô = biểu tượng lưới + giá, hai nút chữ nhạt ngăn bằng vạch (hết nút vàng đặc); "6/6 ›" kèm biểu tượng cá thay "6/6 cá · Xem tất cả". Bộ `IC` trong `fish/game/fish.js`. Luật mới của Sếp: chỗ nào thay chữ bằng icon gọn được thì thay (bộ nhớ `icon-thay-chu`). Còn chữ: thanh đáy, thẻ Cá trong bể, Cửa hàng, Đơn hàng.
+  - v253: **Màn chờ Blocks theo phân cấp thị giác**: chế độ là chữ + gạch chân, 1 dòng mô tả + 1 dòng kỷ lục/lượt; Marathon hiện "Vàng hôm nay x/35" + thanh, mốc thưởng giấu sau "Xem mốc thưởng"; BẮT ĐẦU là nút đặc duy nhất; Hướng dẫn / Trang trí / Cài đặt thành 3 chữ nhạt; cột Giữ/Tiếp/Cấp ẩn khi ở menu. CSS dùng chung ở `kit/ready.css` (Swim vẫn giữ bản riêng trong swim.css). **Reef chưa có màn chờ** — vào thẳng bể; cần Sếp chốt có sửa màn Bể cá không.
+  - v248: **Sảnh Plaza 2D theo phân cấp thị giác**: mỗi thẻ game còn 3 bậc (tên to · 1 dòng trạng thái · nút VÀO CHƠI); bỏ nhãn ĐANG MỞ, Kiếm Vàng, phụ đề in hoa và đoạn mô tả. Dòng trạng thái: Poker "Poker · Sit & Go", Reef = việc gấp nhất (cá đói / sẵn sàng bán / còn bao lâu), Blocks/Swim = kỷ lục của mình (chưa chơi thì câu giới thiệu ngắn). Thẻ cao 168px. audit-ui chỉ còn báo nút nằm dưới thanh điều hướng khi cuộn (đã biết). Chưa làm: gộp banner Điểm danh + Vòng quay, Sảnh 3D, màn chờ Blocks/Reef.
+  - v247: **Thiết kế lại phân cấp thị giác — thử ở màn chờ Swim** (`docs/THIET-KE-UI.md`: 6 luật + kiểm kê các màn + thứ tự làm). Màn chờ Swim còn 6 bậc: tiêu đề, chọn cá, Vàng hôm nay (số vàng to + thanh), BẮT ĐẦU, 3 lối phụ chữ nhạt, 1 dòng thống kê; mốc thưởng giấu sau "Xem mốc thưởng"; ẩn HUD phía sau menu. Chờ Sếp duyệt hướng này rồi áp cho sảnh Plaza 2D → Blocks/Reef → màn kết thúc → các bảng nổi.
+  - v245: Swim: **normal map giả** cho mặt đường (`road_normal.webp` 33 KB, sinh từ lớp hạt cát; shader tính ánh sáng từ hướng nắng cố định, chỉ mức hd, 1 lần lấy mẫu thêm, không thêm lệnh vẽ) và **bóng mềm** dưới san hô/đá/cọc lưới/sứa/cá mập bằng một InstancedMesh (+1 lệnh vẽ, tối đa 40 bóng, mờ dần ở xa). Máy dev hd: 60 FPS, ~77 lệnh vẽ.
+  - v244: **Swim đồ họa đẹp hơn không tăng lệnh vẽ**: nướng lại ảnh đường bằng Blender 5.3 ở 2048×1536 (`build_road.py`, thêm `-- sd` để nướng 1024), 34 KB; ảnh cũ giữ làm `road_bake_sd.webp`; lớp hạt cát lặp `road_detail.webp` nhân lên mặt đường (shader `onBeforeCompile`), lọc dị hướng 8. Hai mức `hd`/`sd`: tự chọn theo máy (RAM ≥4 GB và ≥6 nhân → hd), tự hạ xuống sd và nhớ (`lpSwimGfxAuto`) khi độ nét tụt ≤0,72; thanh "Đồ họa" Tự động/Nhẹ/Đẹp trong Cài đặt Swim (`lpPrefs.gfx`). Máy dev: hd 60 FPS, 70 lệnh vẽ. Chưa làm normal map, bóng mềm. Chưa thử Android yếu — cần Sếp gõ `?fps` đọc FPS.
+  - v243: Swim: 8 đoạn lát đường (mặt đường, sỏi, dải lụa, dải trang trí hai bên) gộp InstancedMesh, 32→5 lệnh vẽ; dải trang trí còn 2 kiểu xen kẽ (trước 8). Lệnh vẽ máy dev 54–92 (trước 70–115), 60 FPS; qua khúc cua đường vẫn liền.
+  - v242: Swim: **ngọc trai gộp InstancedMesh** (lõi + vòng + ánh sao = 3 lệnh vẽ cho mọi viên, tối đa 160). Lệnh vẽ máy dev còn ~70–115 (trước 65–152). Còn lại chủ yếu trang trí hai bên đường (8 cụm × 4 mesh) và chướng ngại; chưa gộp.
+  - v239: **Swim B3 + E**: chướng ngại động (sau 450 m, chỉ ở hàng thưa, +0,5 giây giãn cách): **cá mập lao ngang** sang làn trống trong 0,6 giây, **đá lăn** nhanh thêm 7 m/s; cả hai báo trước ≥1,15 giây (vệt đỏ nhấp nháy trên sàn, tiếng); luôn còn làn thứ ba. Giảm lệnh vẽ Swim: gộp đàn cá nền (28→4), ngọc trai xa chỉ vẽ lõi, cắt vật thể xa hơn 52 m (sương đã che); đo máy dev 65–152 lệnh (trước 128–186), 60 FPS, ~14–32k tam giác — vẫn chưa đạt 80 ở đoạn nhiều cua/cầu. Hồ sơ: nút **+** đầu tiên trong hộp chọn avatar để thêm ảnh từ máy (cắt vuông 192px, lưu `lpPhoto`, chỉ ở máy này; Poker đọc chung). Swim selftest 36.
+  - v233: Hồ sơ người chơi: bấm vào ảnh đại diện (có biểu tượng bút) hiện hộp nổi chọn avatar, chọn là đổi luôn; bỏ mục "Chọn ảnh đại diện chung" ở cuối bảng. Worker deploy lại cho khóa `sd sy` (version `dbee5ac5`).
+  - v232: **Swim Đợt D (D1–D3)**: **Thử thách ngày** (`R.dailyGame(day)`: hạt giống theo ngày, 2 bộ ngẫu nhiên riêng cho hàng và cấu trúc cua/cầu để không lệch theo khung hình; cá mặc định; một lượt/ngày `save.daily`; Vàng theo mốc thường trong trần 35), **Tập luyện** (tự do / khúc cua dày / cầu tầng 2 dày; không tim, không Vàng, không kỷ lục), hàng nút Thử thách ngày / Tập luyện / Hướng dẫn ở màn chờ; **bảng điểm bạn bè** thêm tab Swim và Swim hôm nay (khóa công khai `sd sy`, `sb` có sẵn; Worker deploy lại). D4 (nhạc dòng xiết) chưa làm. Swim selftest 34, server friends 42.
+  - v231: **Swim Đợt B (B1, B2, B4, B5; B3 chưa làm)**: vật phẩm nhặt trong ván (khiên bong bóng chặn 1 lần va, nam châm hút ngọc cả 3 làn 6 giây, sao biển +10 ngọc; xuất hiện ~13%/hàng sau 100 m, không mua); thư viện mẫu hàng (`nextRow` trong `swim/core/swim.js`: giữ làn, bậc thang, zig-zag, nhịp nhảy–lặn có giãn cách ≥1 giây, luôn có hàng thở; 200 m đầu chỉ giữ/bậc thang nhẹ); `TURN_GRACE` 1,5→2. Test mới: mẫu hàng 40 hạt giống × 700 hàng, vật phẩm. Swim selftest 33.
+  - v229: **Swim C1 hướng dẫn nhanh**: 4 bài trong cảnh thật (đổi làn 2 lần, nhảy san hô 2 lần, lặn lưới 2 lần, 1 khúc cua), chạy chậm (`g.speedK=.55`), không mất tim, sai thì thử lại, có nút "Bỏ qua hướng dẫn"; tự bật lần đầu khi bấm BẮT ĐẦU (chưa có ván nào), nút "Hướng dẫn nhanh" ở màn chờ; xong ghi `save.tutor=1` + thành tích `a-stut` (+1 Vàng). Chưa có bài cầu tầng 2. Đã chạy bot đủ 4 bài trong trình duyệt; chưa thử vuốt tay thật.
+  - v226: **Swim Đợt C (trừ C1 hướng dẫn tương tác)**: màn tổng kết (kỷ lục còn thiếu, ngọc, combo cao nhất, sát nút, mục tiêu, thua vì gì + mẹo theo cách thua), 3 mục tiêu nhỏ mỗi ván hiện ở đáy màn (không Vàng), thống kê cá nhân ở màn chờ, 4 thành tích mới (`a-snear/scombo/sclean/sdist`) nối `kit/quests.js`; save Swim thêm `dist near combo clean fishUse tutor`. C1 (hướng dẫn tương tác 4 bài) chưa làm. Swim selftest 30, Plaza 10 đạt; audit-ui sạch 3 cỡ.
+  - v223: **Swim Đợt A** (`docs/KE-HOACH-SWIM.md`): bộ âm synth nhiều tầng `swim/game/sound.js` (ngọc trai theo thang âm tăng theo combo, nhảy/lặn/đổi làn, va chạm, vòng, rương, khúc cua, tim đập khi còn 1 tim); **"SÁT NÚT!"** (lõi `near` trong `swim/core/swim.js`: né san hô/lưới sát hoặc đổi làn sát chướng ngại ≤0,3 giây); đường tốc độ khi >19 m/giây; rung có tầng; **đệm lệnh** nhảy/lặn 0,14 giây (`BUF_T`); thanh Âm lượng và Độ nhạy vuốt trong Cài đặt Swim; `LUMA_SWIM.perf()`. Máy dev: 60 FPS, vẽ ~1ms, 128–186 lệnh vẽ (vượt ngân sách 80 trong thiết kế gốc — cần giảm ở Đợt E), 26–52k tam giác. Chưa nghe/chơi trên điện thoại thật. Swim selftest 30 đạt (thêm 2 test).
+  - v220: sửa Reef bị cắt mất hàng nút "Trang trí bể / +1 ô" ở máy màn thấp/rộng (412×720, 430×740): bể cá giờ co theo chỗ còn lại (`min-height:190px`, trước là cứng 330px) nên nút +10 cao 44px không đẩy tràn. Kế hoạch Swim: `docs/KE-HOACH-SWIM.md` (Sếp duyệt làm Đợt A).
+  - v219: Reef nút "+10" mua thức ăn và "Xem tất cả" nâng lên 44px thật (trước chỉ 29–36px, vùng chạm phụ bị che). `audit-ui` Reef còn cảnh báo "HÀNG LỆCH TÂM DỌC" ở `.rTop` (logo cao hơn hai nút bên, theo thiết kế) và `.fBar.hungry` (thanh đói nhấp nháy) — chưa coi là lỗi.
+  - v218: Blocks menu Tạm dừng có nút **Đổi chế độ** (hỏi xác nhận; Thử thách ngày cảnh báo mất lượt); v217: ẩn thanh cuộn kiểu PC ở mọi game (`kit/kit.css`, Sảnh 3D).
+  - v216: Blocks bỏ thanh cuộn kiểu máy tính trong bảng nổi (cuộn bằng ngón tay), đổi nhãn "Chờ lặp/Tốc độ lặp" thành "Giữ nút: chờ rồi lặp / tốc độ lặp".
+  - v215: nút **Nhận tất cả** ở tab Nhiệm vụ (nhiệm vụ ngày + quà đủ 4 việc + hành trình tân thủ) và tab Thành tựu (hiện khi có ≥2 phần thưởng chờ, một toast tổng); **mời chơi nhanh** cho bạn bè: thẻ bạn có 4 nút Blocks/Reef/Swim/Card, server action `ping` (cooldown 30s, lọc game lạ; Worker deploy lại, version `e509c8b3`), bạn nhận thấy ở mục "Lời mời chơi" với nút Chơi.
+  - v214: hướng dẫn lần đầu gọn hơn: Sảnh 3D 8→5 bước, Plaza 2D 8→6 bước (gộp Vàng+Chip, gộp thanh dưới vào bước chọn game); nút "Bỏ qua" thành "Bỏ qua tất cả", có ngay từ bước 1.
+  - v213: Sảnh 3D có thêm chế độ nhẹ tự bật (độ nét đã xuống đáy mà vẫn >26ms/khung: vẽ 30 khung/giây, tắt màn hình động); máy dev đo 73 lệnh vẽ, 45k tam giác, đứng yên 30 FPS (chưa đo Android thật); nút Chép/Chia sẻ/Kết bạn/× và tab bảng điểm ở Plaza đủ 44px.
+  - Đã chạy `audit-ui` sạch ở 360×640, 390×844, 412×915 cho Blocks (màn chờ, chơi, tạm dừng, kết quả); bảng điểm bạn bè thử bằng dữ liệu bạn giả trong trình duyệt.
+- **Chưa kiểm**: điện thoại thật cho v185…v211 (âm thanh synth chưa nghe, rung, vuốt, độ khó bot Khó, tốc độ vẽ); bảng điểm bạn bè chưa thử với bạn thật (cần 2 tài khoản, bạn phải mở Plaza bản mới một lần để có `bs bu bd by`); CI GitHub chưa xem; audit-ui ở Plaza hiện vài cảnh báo cũ ("NÚT NHỎ" Chép/Chia sẻ/×, "ĐÈ NHAU" do lớp nổi phủ sảnh) — không do đợt này.
+- **Chờ Sếp**: (1) thử điện thoại thật; (2) Sếp tạm chưa cần đấu 1v1 online.
+- **Việc tiếp theo**: Đợt 1–2 còn lại của `docs/KE-HOACH-NANG-CAP.md` (nút Back hỏi xác nhận, FPS Sảnh 3D); nếu Sếp duyệt thì Blocks 1v1 online. Cảnh báo hệ thống còn mở: tác vụ `LUMALab sao luu SSD ve o D`.
+- **Lệnh**: chạy thử `python -m http.server 8741 --bind 127.0.0.1` (Plaza 2D: `/index.html?lobby=2d`); test `python D:\DUY.LUMA\LUMALab\KHO-TRI-THUC\cong-cu\gon.py -- npm test`; tăng phiên bản `python tools/bump.py --build [--poker] <tệp…>` rồi `node tools/kiem-tham-chieu.js`; deploy server `cd server; npx wrangler deploy`.
+- **Đừng vấp**: `aaa.css` có luật nút rất mạnh (dùng nhiều id hoặc `!important`); trình duyệt giữ cache cũ sau sửa (xóa service worker + `fetch(url,{cache:'reload'})`); trình duyệt kiểm thử bật "giảm chuyển động" nên game tắt hiệu ứng/nguy hiểm (ghi đè `matchMedia`); mô phỏng vuốt cần stub `Element.prototype.setPointerCapture`. Không sửa `poker/game/skin.js`; không commit bí mật.
+
+
+
+## Hiện tại cũ (đến `lpz-v196`, dời xuống lịch sử 22/12/2026)
+
+- **Git & deploy**: `master` = `origin/master` = `11b22c5` (`lpz-v196`); web live https://luma-plaza.github.io. Worker https://luma-poker.haiduy2405.workers.dev đã deploy (version `b349297a-f67a-4511-b20a-165d216ba33e`, có tin `throw` và thống kê bạn bè). Cache: `sw.js` `BAN='lpz-v196'`, `poker/sw.js` `BAN='lp-v68'`, `#lpVer` ở `index.html` & `sanh3d/index.html`, `kit/aaa.css?v=149`, `plaza.js?v=114`, `plaza.css?v=98`, `fish.js?v=106`, `fish.css?v=113`, `scene.js?v=7`, `blocks.js?v=98`, `swim.js?v=121`, `confirm.js?v=2`, `poker extra.js?v=2`, `sanh3d.js?v=109`, `blocks.js?v=97`, `swim.js?v=120`, `scene.js?v=6`, `poker/index.html` (`online.js?v=3`, `nem.js?v=2`).
+- **Vừa xong (v190–v192)**; `python D:\DUY.LUMA\LUMALab\KHO-TRI-THUC\cong-cu\gon.py -- npm test` ĐẠT hết (Plaza 10, Reef 15, Blocks 16, Swim 28, Poker 151, Server 60 + 32):
+  - **Ném đồ online đồng bộ qua server** (v190): client gửi `{t:'throw',seat,item}` (`G.sendThrow` trong `poker/game/online.js`); `Room.throwAt` (`server/src/room.js`) kiểm ghế/món/tự ném, chặn spam 700ms, phát `room` kind `throw`; máy nhận gọi `G.heckle(from,to,'',item)`. Món của mình không bay 2 lần. Offline vẫn có "bị ném lại" giả, online tắt. Test mới ở `server/test-room.mjs`.
+  - **Sửa avatar** (v191): luật nút chung trong `kit/aaa.css` (`html body button:not(...)` và khối "Toàn Plaza... feather") đè nền ảnh thành gradient/none và bo 0. Đã thêm luật 2 id cho `#pfAvGrid .avPick` và `#btnMe` (sảnh 3D), `sanh3d.js` đặt ảnh bằng `setProperty(...,'important')`. Đã xem bằng trình duyệt ở 412×915.
+  - **Tạm dừng khi hiện hướng dẫn gợi ý** (v192): `LumaGuide.running()` làm Blocks (`blocks.js` `guideOn()`), Swim và Reef (`scene.js`) đứng yên. Đã đo thật trên Blocks (đứng yên khi hiện, chạy lại khi tắt).
+  - **Thẻ chi tiết bạn bè** (v193): chạm hàng bạn trong Bạn bè Plaza mở thẻ (ảnh lớn, cấp, trạng thái, mã, ngày kết bạn, thống kê 4 game + thành tựu, nút Vào cùng / Hủy kết bạn). Server `friends.js` lưu `s` (11 khóa số nguyên `STAT_KEYS`, đã lọc), `plaza.js` `myStats()` gửi kèm hồ sơ; `frPoll` gửi lại `hello` khi hồ sơ đổi (trước đây đổi tên không tới bạn). Bạn chưa mở bản mới thì thẻ ghi chưa có thống kê. Test `server/test-friends.mjs` 34/34.
+  - **Màu độ hiếm ở bảng chi tiết cá Reef** (v193): luật `#fishDetail .fdHero img` từng đè mất bộ lọc Ánh bạc/Pha lê/Hoàng kim/Cầu vồng; nay `.fdHero.v-*` mang bộ lọc giống `.swimFish.v-* .body`. Mới xem bằng bản dựng thử ở 5 độ hiếm.
+  - **Reef: danh sách cá trong bể** (v194): `.rPanel` có `touch-action:pan-y` chặn vuốt ngang nên cá thứ 3–4 không với tới; màn Bể cá nay `pan-x pan-y`, `dragScroll` trục động, nút "N/N cá · Xem tất cả ›" mở bảng liệt kê (`showTankList`, `#fishDetail`).
+  - **Hỏi xác nhận khi về Plaza** (v195): `LumaConfirm.leave()` + chặn liên kết về Plaza trong Reef/Blocks/Swim (`kit/confirm.js`, liên kết `data-noconfirm` ở màn Hết ván đi thẳng); Poker `goPlaza`/`openQuests` hỏi trước. Blocks/Swim/Reef đứng yên khi hộp mở (`LumaConfirm.isOpen()`). Nút Back của trình duyệt/điện thoại chưa chặn được.
+  - **Nút Nhiệm vụ** (v195): luật chung "feather vàng" trong `aaa.css` thắng luật riêng; đã nâng ưu tiên (`#guideOvl#guideOvl#guideOvl`): Đi = xanh lam, Nhận = vàng.
+  - **Chấm đỏ lượt quay miễn phí** (v196): `poker/game/extra.js` `paintFreeDot` gắn `.dot` lên `#tSlot` khi còn lượt máy xèng/Đoán lá, CSS `aaa.css` hiện chấm trên `#tMore`.
+- **Chưa kiểm**:
+  - Điện thoại thật cho `lpz-v185`..`v196`; riêng thẻ bạn bè cần thử 2 tài khoản thật, màu độ hiếm cần thử cá thật (nút `#tSide`, CALL/RAISE online, bàn phím đổi tên, showdown, 5 lá chung, bấm ghế FOLD, ném đồ giữa 2 máy, avatar).
+  - Gợi ý tạm dừng ở Swim và Reef chỉ mới kiểm cú pháp + test, chưa chơi thử; Sảnh 3D, Plaza 2D, Poker không gắn (gợi ý chỉ hiện ở sảnh/menu). Poker tại bàn đang chơi (đồng hồ lượt, bot) chưa tạm dừng.
+  - `audit-ui.js` chưa chạy cho thay đổi avatar ở 360×640 và 390×844.
+  - Người xem (chưa có ghế) ném đồ: server từ chối nhưng chip ví máy đã bị trừ. Nên chặn nút ném với người xem.
+- **Chờ Sếp**: thử bản `lpz-v192` trên điện thoại (tải lại 1–2 lần để bỏ cache cũ), nhất là ném đồ 2 máy và hộp gợi ý khi đang chơi Swim/Reef.
+- **Việc tiếp theo**: (1) chặn ném đồ khi đang xem; (2) chạy `audit-ui.js` ba cỡ màn cho hồ sơ; (3) sửa lỗi Sếp báo sau khi thử điện thoại.
+- **Cảnh báo hệ thống còn mở**: `dau-phien.py` từng báo không đọc được nhật ký sao lưu SSD về ổ D (tác vụ `LUMALab sao luu SSD ve o D`).
+- **Lệnh**: chạy thử `python -m http.server 8741 --bind 127.0.0.1`; test `python D:\DUY.LUMA\LUMALab\KHO-TRI-THUC\cong-cu\gon.py -- npm test`; deploy `cd server; npx wrangler deploy`.
+- **Đừng vấp**: nâng `?v=` ở mọi HTML nạp tệp + `BAN` + `#lpVer` mỗi lần sửa. Luật nút chung `aaa.css` rất mạnh (nhiều `:not()`); nút cần ảnh nền phải dùng luật 2 id (`#a#a`) hoặc `!important` inline. Không sửa `poker/game/skin.js`; không bật lại tự động fullscreen; không commit bí mật.
+
+
+## Hiện tại (cập nhật 21/12/2026 — `lpz-v189`, commit `5a0f6ba`)
+
+- **Trạng thái git & deploy**:
+  - `master` = `origin/master` = **`5a0f6ba`** (`lpz-v189`), web live tại **https://luma-plaza.github.io** (GitHub Pages tự build sau push).
+  - Cloudflare Worker server **https://luma-poker.haiduy2405.workers.dev** đã deploy (`ff11ca49-29c1-4ba8-80eb-99e0483ee29c`).
+  - Cache hiện tại: `sw.js` `BAN = 'lpz-v189'`, `#lpVer` ở `index.html` & `sanh3d/index.html` = `v0.3.0 · build lpz-v189`, `poker/index.html` (`aaa.css?v=148`, `app.js?v=7`, `online.js?v=2`).
+- **Đã xong & đã kiểm** (`python D:\DUY.LUMA\LUMALab\KHO-TRI-THUC\cong-cu\gon.py -- npm test` ĐẠT 100%: Plaza 10, Reef 15, Blocks 16, Swim 28, Poker 151, Server 55 + 32):
+  - **LUMA CARD / Poker (`poker/`, `kit/aaa.css`)**:
+    - Thêm chế độ #3 **`HŨ THAM LAM`** (`Pot 20/30` Top 3, `Pot 50` Top 5, `Pot 100` Top 10); khôi phục thẻ phòng + ảnh nền gốc; sửa kéo ngang `#roomsG`.
+    - **Sửa lỗi `CALL 1`/`RAISE 8` bàn online** (`lpz-v186`, `a32fc46`): `rotEv()` chỉ xoay `c.to` khi `c.t !== 'act'`.
+    - **POT tổng trực tiếp + mốc đặt cược** (`1BB`/`2BB`/`3BB`/`4BB`/`1/2`/`POT`/`ALL IN`); thu gọn 5 lá bài chung **`48×68px`** (`x = 97..353`) hết đè tên/avatar 2 bên (`lpz-v188`, `358ba78`).
+    - Phóng to cụm nút menu bên hông **`#tSide/#tFan/#tMore`** (`≥46px`, nền tối feather, `lpz-v185`, `b2ae877`).
+    - Dời nhãn `CALL`/`RAISE`/`ĐẾN LƯỢT` xuống dưới ghế + rung báo 5s cuối (tôn trọng cài đặt Rung).
+    - **Tăng cao trào Showdown / Win** (`FX.stamp` tên người thắng + bộ bài + chip, thêm xu bay & pháo giấy, nhịp lật bài chậm hơn `380ms`) + **bật lại bảng Ném đồ ở bàn online** (`lpz-v187`, `7b0a2f0`).
+    - **Mở rộng vùng bấm toàn bộ `.seat`** (`s.onclick`, `pointer-events: auto` cho `.av/.stk/.nm/.bub/.lv`, bấm được cả khi đã `FOLD` xám) + **căn giữa bong bóng chat trên đầu player** (`lpz-v189`, `5a0f6ba`).
+  - **LUMA PLAZA (`index.html`, `sanh3d/`, `plaza/`, `kit/phone.js`, `kit/aaa.css`)**:
+    - Chống co giãn màn hình khi mở bàn phím ảo (`kit/phone.js`) + thêm nút **`Lưu`** tên ngay cạnh `#pfNameIn` và hỗ trợ phím Enter (`lpz-v186`).
+    - Thêm nhãn phiên bản `#lpVer` ở Sảnh 2D & 3D; thêm bước #1 hướng dẫn đăng nhập Google (trỏ vào Cài đặt); gỡ nút tài khoản Google trùng ở Hồ sơ; thêm nút bật/tắt Fullscreen thủ công trong Cài đặt (đã tắt tự động fullscreen).
+    - Đồng bộ nền mờ loang mềm 2 đầu (feather), không viền cho toàn bộ nút hành động (nút `Đi ›` xanh lam, nút `Nhận` vàng gold).
+  - **LUMA REEF (`fish/`)**: bảng `#fishDetail` hiển thị kỹ năng SWIM; phân biệt hiệu ứng CSS 5 độ hiếm cá trong bể; thêm hướng dẫn độ hiếm 2 trang trong cửa hàng.
+  - **LUMA SWIM (`swim/`)**: cá 3D loft + bọt khí `bubbleTex` + dốc riêng 1 làn Tầng 2 + ngã ba chọn hướng + môi trường hữu cơ `stripGeo` + tăng khoảng trống sau cua `26 m` + sửa thứ tự lớp đường/nước + đổi cá mặc định khi chưa nuôi sang `guppy-normal.webp`.
+- **Chưa kiểm trên điện thoại thật**:
+  - Chuỗi fix `lpz-v185`..`lpz-v189` (nút `#tSide`, `CALL`/`RAISE` bàn online, đổi tên với bàn phím ảo, showdown/ném đồ online, 5 lá bài chung `48×68`, bấm ghế đã `FOLD`, bong bóng chat căn giữa).
+  - Lưu ý: ném đồ ở bàn online hiện mới chạy hiệu ứng phía máy người ném, **chưa đồng bộ qua server**.
+- **Cảnh báo hệ thống còn mở**: `dau-phien.py` báo `[!] Không đọc được nhật ký sao lưu SSD về ổ D: kiểm tác vụ 'LUMALab sao luu SSD ve o D'`.
+- **Lệnh**: chạy thử `python -m http.server 18743 --bind 127.0.0.1`; test `python D:\DUY.LUMA\LUMALab\KHO-TRI-THUC\cong-cu\gon.py -- npm test`; deploy server `cd server; npx wrangler deploy`.
+- **Đừng vấp**:
+  - Luôn nâng `?v=` trên **tất cả HTML nạp tệp** + `BAN` trong `sw.js` + `#lpVer` ở `index.html` & `sanh3d/index.html` (quên nâng cache đã gây lỗi hiển thị cũ trên điện thoại Sếp).
+  - Không sửa `poker/game/skin.js`; không đè màu nền lên ảnh nền gốc của Sếp; không bật lại tự động fullscreen; không commit `.env`/bí mật.
+
+
+### Hiện tại cũ (21/12 — `lpz-v169`)
+
+- **Đã xong & đã kiểm** (`npm test` ĐẠT 100%: Plaza 10, Reef 15, Blocks 16, Swim 28, Poker 151, Server 55+32):
+  - **LUMA SWIM (`swim/`)**:
+    - Sửa dứt điểm **cá 3D** (`makeFish3D`): thân tròn kín loft 28×24 chiếu màu từ ảnh cá đang nuôi, mắt 3D, đuôi quạt cong liền mạch + vây lưng/ngực màu bão hòa có `emissive`, vẫy shader thống nhất.
+    - **Bọt khí**: chung `bubbleTex` tròn trong viền sáng mảnh cho cả bọt quanh cá (`fishBub`) lẫn bọt nền (`bubbles` — hết ô vuông trắng).
+    - **UI kiểu Genshin/AAA**: chữ serif vàng ngà chuyển sắc (`--serif`), gạch mảnh + hạt kim cương dưới tiêu đề, vẽ lại 3 icon SVG (`#i-heart`, `#i-pearl`, `#i-gear`), bỏ vòng tròn loang khi ăn ngọc, sửa lỗi chữ "Hết ván" tối đen, feather 4 cạnh `.menuHero` bằng `mask-composite: intersect`.
+    - **Ngọc trai pha lê đa sắc** có vòng vàng mảnh + chấm sao nhỏ (bỏ quầng sáng to).
+    - **Map nhiều tầng nâng cấp**: **dốc riêng 1 làn** → cầu kính xanh ngọc **Tầng 2** (`g.decks`, `ELEV_H = 3.8 m`, Tầng 1 giữ phẳng phía dưới, va chạm tách tầng); tự ẩn vòm đá ở Tầng 2 và phóng to vòm hang/hải lưu.
+    - **Sự kiện & cảnh quan**: Vòng Tăng Tốc Hoàng Kim (`ring`), Rương Ngọc Trai Kho Báu (`chest` trên cầu Tầng 2), cá đuối manta phát sáng, vệt nước tốc độ, **ngã ba chọn hướng đi** (Trái → Hang San Hô Phát Sáng, Phải → Dòng Hải Lưu +18%).
+    - **Môi trường hữu cơ vẽ bằng code** (`stripGeo` 1 lệnh vẽ/đoạn: thềm đá, san hô nhánh, rong cong chữ S, nụ hải quỳ, rặng núi xa; giảm từ 157 → **110 lệnh vẽ, 61 fps**).
+    - **Va chạm tinh tế**: bỏ nhấp nháy gắt khi bất tử (thay bằng `invulAura`), thêm hit-stop nhẹ + giật lùi + lắc nghiêng + âm trầm dưới nước; ẩn hẳn cá khi hết ván.
+  - **LUMA REEF (`fish/`)**: bảng **Thông tin chi tiết cá (`#fishDetail`)** khi bấm dòng cá trong bể hoặc bấm giữ cá đang bơi (~420 ms), hiển thị đủ **Kỹ năng SWIM** theo loài + màu biến dị.
+  - **LUMA BLOCKS (`blocks/`)**: bánh răng vàng-ngà mới, chữ serif kiểu Genshin/AAA, vệt sáng rơi thẳng (`dropTrails`) + nảy bàn (`dropBounce`), `ghostCell` sắc nét, cảnh báo đỏ êm mép trên.
+  - **LUMA CARD (`poker/`)**: thêm chế độ thứ 3 **`HŨ THAM LAM`** (`Pot 20` Top 3, `Pot 30` Top 3, `Pot 50` Top 5, `Pot 100` Top 10, tự mô phỏng loại người các bàn khác & ghép bàn). Khôi phục kiểu thẻ phòng cũ (`HOLD'EM` đỏ/cam, `SIT & GO` + `HŨ THAM LAM` tím có cúp vàng, nút `CHƠI ›` vàng bo góc) và giữ nguyên ảnh nền gốc.
+  - **Toàn hệ thống (`kit/aaa.css`, `plaza/webbar.js`, `kit/fullscreen.js`)**: nút chính dải sáng vàng loang mềm hai đầu (feather), gỡ viền/bo tròn ở nút thường (Nhiệm vụ, Thành tựu, webbar...), sửa toàn bộ tiêu đề đen do `text-shadow` đè `background-clip: text`, **tắt tự động fullscreen** (`kit/fullscreen.js` no-op). `sw.js` = `lpz-v169`.
+- **Chưa kiểm trực quan**: đoạn dốc riêng 1 làn (96 m+), ngã ba 2 mũi tên, rương kho báu Tầng 2, bảng `#fishDetail` trên Reef, `dropTrails` khi đang chơi Blocks, và 1 ván Pot 20/50/100 đến lúc chia giải.
+- **Lệnh**: chạy thử `python -m http.server 18743 --bind 127.0.0.1`; test `python D:\DUY.LUMA\LUMALab\KHO-TRI-THUC\cong-cu\gon.py -- npm test`; deploy server `cd server; npx wrangler deploy`.
+- **Đừng vấp**: không sửa `poker/game/skin.js`; không đè màu nền lên ảnh nền gốc của Sếp; không commit `.env`/bí mật.
+
+### Hiện tại cũ (21/12 bàn giao cho Antigravity, trước khi sửa cá 3D)
+
+- Mục tiêu: LUMA SWIM (`swim/`) lên chất lượng AAA (cá 3D `makeFish3D` lúc đó bị xẻ giữa, đuôi/vây nham nhở, bọt khí xấu — đã sửa xong).
+
+### Hiện tại cũ (trước 21/12 bàn giao Antigravity)
+
+- Mục tiêu đang theo: đồng bộ thiết kế AAA (`DESIGN.md` trên Stitch, `projects/6785866997314650757`) toàn Plaza. Đã xong Sảnh 3D, SWIM, BLOCKS, REEF, CARD.
+- Vừa xong và đã kiểm:
+  - Commit `c71a3ff` (`lpz-v97`): **REEF** (`fish/game/fish.css`) chữ nổi `--aaa-sh`, bảng dưới/Cài đặt/toast dùng kính `--aaa-glass`, nút 14px, nút chạm 44px. **CARD** (`poker/game/plaza-bridge.css`) thêm token AAA tông tím, nút Plaza/Bạn bè/Nhập mã/Rời bàn 14px & 44px, Mẹo poker bỏ hộp, `.panel` kính mờ. `poker/sw.js` = `lp-v60`, `sw.js` = `lpz-v97`.
+  - **Đã push**: `master` = `origin/master` = `c71a3ff` (70 commit lên; dùng tài khoản `duynh2405`, đã được cấp quyền ghi). Chưa deploy server/web.
+  - Bốn tệp Blender trung gian (`bake_props.png`, `bake_shell.png`, `room.blend`, `room.blend1`) đã hoàn tác về bản commit theo lệnh Sếp (bản nướng mới bị bỏ).
+  - Test: `npm test` qua `gon.py` ĐẠT hết (Plaza 8, Reef 14, Blocks 16, Swim 21, Poker 151, Server 55 + 32). `audit-ui.js` chạy ở 360×640, 390×844, 412×915 cho Reef và sảnh Poker: chỉ còn cảnh báo cũ (`.rTop` lệch tâm do dòng XP, dải phòng cuộn ngang, `#ltabs` lệch 6px).
+- Chưa kiểm / dở:
+  - Cảnh bàn Poker lúc đang chia bài (thanh FOLD/CHECK/RAISE) chưa nhìn ở cỡ nhỏ. Audit trong bàn còn nhiều nút <44px (Tip dealer, tab chat/nhiệm vụ/AI Tool, nút Đóng các bảng, OK) thuộc lõi giao diện bàn, chưa sửa.
+  - Chưa test tay Vòng Quay May Mắn & Rương Kho Báu (`SỰ KIỆN`), cảm giác tốc độ SWIM (14→26 m/s), kéo tay REEF, BLOCKS không đóng hộp.
+  - Chưa chụp màn live lên canvas Stitch để phê bình.
+- **Địa chỉ mới (21/12)**: web **https://luma-plaza.github.io** (kho `luma-plaza/luma-plaza.github.io`, tổ chức GitHub `luma-plaza` do tài khoản haiduy2405 sở hữu; `origin` đã trỏ kho mới; máy chủ Worker cho phép origin mới, `luma-poker.haiduy2405.workers.dev` không đổi). Link cũ `haiduy2405.github.io/luma-plaza/` đã 404, không tự chuyển hướng. **Việc Sếp phải làm**: thêm `https://luma-plaza.github.io` vào Authorized JavaScript origins của Client ID Web (Google Cloud, dự án `luma-plaza`) thì đăng nhập Google mới chạy ở địa chỉ mới.
+- **Chuẩn UI không đóng khung (21/12, Sếp chốt)**: `kit/aaa.css` (nạp cuối mọi trang, đang `?v=112`, `sw.js` = `lpz-v100`) bỏ hộp/viền/nền mờ/backdrop-filter ở Plaza 2D, Sảnh 3D (nhãn huy hiệu thoi + biểu tượng), Reef, Blocks, Swim, Card, bảng nổi (Sự kiện, Cài đặt, Kho Vàng, Bạn bè). Quét sót bằng `tools/scan-khung.js`. Chưa kiểm: bàn Poker đang chơi, bảng Điểm danh/Cài đặt chi tiết, Reef tab Cửa hàng/Sách cá, Blocks/Swim lúc đang chơi. Bảng fps Sảnh 3D chỉ hiện với `?fps`. Chưa push các commit này.
+- **Xác nhận mua (21/12)**: `kit/confirm.js` (`LumaConfirm.ask`) = hộp xác nhận chung, mọi chỗ trừ Vàng/Chip phải qua đây: Reef (thức ăn, cá, mở bể, +ô, khung, trang trí), Kho Vàng đổi Chip, Blocks khung, Swim cửa hàng, Poker phí giải SNG + mua thêm chip. Mua cá → về tab Bể, cá rơi từ đỉnh bể + tiếng tõm (`scene.dropIn`, `sfxSplash` trong `fish/game/fish.js`). Hero Reef ở Plaza hiện cá sắp lớn + thời gian (`paintReefLine`). `kit/fullscreen.js` tự toàn màn hình sau lần chạm đầu (iPhone Safari không hỗ trợ; manifest đã `fullscreen`). Nút Sảnh 3D → `✦ Sảnh 2D` bên phải. Chưa kiểm: Blocks/Swim/Poker hộp xác nhận bằng tay, mua thêm tại bàn Poker. `sw.js` = `lpz-v103`, `poker/sw.js` = `lp-v63`. Đã push + web lên (21/12). Chạm cá trong bể → thanh thời gian trên đầu cá tự mờ (`.fBar`). Két chip Poker: chip bay về ô Chip (`chestFly` trong `poker/game/extra.js`). Sảnh 3D: bỏ dòng hướng dẫn trên, phối màu bằng CSS (`#grade`); muốn ngang Sảnh 2D cần nướng lại ánh sáng phòng trong Blender.
+- **Cân đối Vàng (21/12, Sếp duyệt)**: Blocks/Swim mốc 1/2/3/4 Vàng, trần 35/ngày mỗi game; Reef trần 40 Vàng/ngày (bán cá + đơn, vượt chỉ nhận 20%, `reefPay` trong `fish/core/aquarium.js`), giá bán cá giảm lãi còn ~20–30%, thưởng đơn ×1.15 + 1–3, bonus sách cá/2; Poker đăng nhập 2/2/3/3/4/5/8, nhiệm vụ & thành tích ~1/3–1/2; rương Plaza +1/+2 Vàng; đổi Chip 1 Vàng = 3.000 (gói 5 = 16.000, gói 20 = 70.000); AI Tool VIP 40/100/220. Test cập nhật, `npm test` ĐẠT hết. Máy chủ Worker CHƯA deploy nên `/wallet` trên mạng còn giá cũ (đổi Chip, VIP) cho tới khi `cd server; npx wrangler deploy`.
+- **Sảnh 3D (21/12)**: ánh sáng phòng nướng lại bằng Blender (`tools/blender/build_room.py`, 3072/192 mẫu, grade bpy+numpy), nhãn khu sát vùng bấm (`.tag::before` mở rộng vùng chạm, độ cao nhãn `TAGS`). Vàng hiển thị bằng icon `.gI` thay chữ V.
+- **Hướng dẫn người mới (21/12)**: `kit/guide.js` (`LumaGuide`): tour từng bước làm tối nền + sáng chỗ chỉ (Sảnh 3D 8 bước, Plaza 2D 7 bước, tự chạy lần đầu), mẹo 1 bước khi vào Reef/Blocks/Swim/Card lần đầu, **Hành trình tân thủ** 6 việc (điểm danh, Kho Vàng, Blocks, Reef, Swim, Card; 7 Vàng + 3 khi xong hết) nhận ở bảng `guideOvl` (banner ở 2D, nút NHIỆM VỤ ở 3D), công tắc "Hướng dẫn gợi ý" trong Cài đặt (`lpGuide.off`). Trạng thái ở localStorage `lpGuide`. Chưa kiểm trên điện thoại thật, chưa kiểm Swim/Card/Reef tip bằng tay.
+- **Nhiệm vụ chung (21/12, Sếp chốt)**: tab/khu "Sự kiện" đổi thành **Nhiệm vụ** (Plaza 2D, Sảnh 3D). `kit/quests.js` (`LumaQuests`): 4 việc ngày (mỗi game 1 việc, đủ 4 thưởng thêm 2 Vàng) + 22 thành tích, tiến độ đọc thẳng từ bộ lưu từng game (ngày = hiện tại − ảnh chụp đầu ngày, mọi trang chụp qua `kit/guide.js`), nhận thưởng ở bảng `guideOvl` (gồm cả Hành trình tân thủ; Vòng quay & Rương nằm ở nút dưới bảng). Nhiệm vụ riêng trong LUMA CARD đã gỡ (tab/nút Nhiệm vụ trong Poker chỉ chuyển sang Plaza `?open=quests`; Poker vẫn ghi `ECO.record` để đếm; khung Tứ quý tự mở khi thắng Tứ quý; thành tích Poker đã nhận bên cũ coi như đã nhận). Reef đếm thêm `ordersDone`.
+- **Âm thanh (21/12)**: nhạc sảnh Plaza (`audio/bgm-plaza.m4a`, 2D+3D) và nhạc Reef (`fish/audio/bgm-reef.m4a`) làm bằng ACE-Step qua `tools/nhac-plaza/` (bản gốc `goc/` không commit); `kit/sound.js` (`LumaSound`) = tiếng bấm/mở bảng/nhận thưởng + nhạc sảnh. Ghi công + Quyền riêng tư đã cập nhật. Nhạc chọn theo độ đều âm lượng, CHƯA nghe tai — nhờ Sếp nghe thử.
+- **Chấm đỏ + Thành tựu + Hồ sơ (21/12)**: chấm đỏ chỉ bật cho việc mới xong mà chưa xem; mở bảng/tab là tắt (`LumaQuests.unseen/markSeen`, lưu `lpQuests.seen`); điểm danh tắt khi mở bảng (`lpCiSeen`). Bảng Nhiệm vụ có 2 tab Nhiệm vụ | Thành tựu (31 thành tựu, thưởng Vàng); Hồ sơ có tổng tiến trình % + từng game (`LumaQuests.profile`).
+- **Cộng Vàng thỏa mãn (21/12)**: `kit/goldfx.js` (`LumaGold.gain(n,{from,to,big})`): xu bay cong về ô Vàng, số chạy dần, ô nảy sáng, gam nốt cao dần, 3 mức (1–2 / 3–9 / ≥10 có tia sáng + chữ lớn + rung), tôn trọng `lpPrefs` (sfx, hap, calm). Đã gắn: Plaza (điểm danh/bù/mốc, nhiệm vụ, hành trình, rương/vòng quay), Reef (bán cá, đơn, sách), Blocks, Swim, Poker (tự bắt khi Vàng tăng ở sảnh). Chưa thử cảm giác trên điện thoại thật; `sw.js` = `lpz-v125`, `poker/sw.js` = `lp-v66`.
+- Ý Sếp chờ duyệt: Reef mở hộp khi mua cá (trứng/ốc phát sáng, độ hiếm ngẫu nhiên, hiệu ứng + sfx) — em sẽ đưa bản phác trước vì đụng kinh tế Reef.
+- Chờ Sếp:  (hướng dẫn từng bước + nhiệm vụ thưởng nhẹ + nút ẩn/hiện trong Cài đặt) rồi em làm; xem thử trên điện thoại thật; quyết định deploy (`cd server; npx wrangler deploy` chỉ khi Sếp bảo).
+- Việc tiếp theo: (1) test tay các mục trên, (2) sửa nút <44px trong bàn Poker, (3) deploy khi Sếp duyệt.
+- Lệnh: chạy thử `python -m http.server 8741 --bind 127.0.0.1` (hoặc `http://localhost:18743/`); kiểm `python D:\DUY.LUMA\LUMALab\KHO-TRI-THUC\cong-cu\gon.py -- npm test`; audit UI `eval(await (await fetch('/tools/audit-ui.js',{cache:'reload'})).text())`.
+- Đừng vấp: điện thoại dọc là chính; không sửa `poker/game/skin.js`; ví chung `lpSharedWallet`; không deploy khi chưa hỏi; sau khi sửa CSS phải xóa cache SW trong trình duyệt thử (`caches.keys()` + `getRegistrations()`) mới thấy bản mới; Poker giữ tông tím riêng.
+- Đọc thêm khi cần: `docs/THIET-KE.md`, `CLAUDE.md`.
+
+
+### (cũ) Hiện tại (cập nhật 21/12/2026, bởi Antigravity)
+
+- Mục tiêu đang theo: làm **2 sự kiện hoạt động mỗi ngày** trong **SỰ KIỆN PLAZA** và khởi tạo hệ thống **`DESIGN.md`** đồng nhất toàn Plaza trên **Stitch Design**.
+- Vừa xong trong phiên này (tiếp nối `d53e4a9`):
+  - **2 Sự kiện trực tiếp có thưởng thật (`plaza/plaza.js`, `plaza/plaza.css`)**:
+    - **🎡 Vòng Quay May Mắn**: 1 lượt quay miễn phí/ngày, 6 ô có trọng số (`+1V`, `+5K Chip`, `+2V`, `+3V`, `+5V`, **`JACKPOT +10V`**), hiệu ứng đèn chạy chậm dần rồi cộng thẳng vào `lpSharedWallet`.
+    - **🗝️ Rương Kho Báu Bí Ẩn**: chọn 1 trong 3 rương (`Sapphire`, `Hồng Ngọc`, `Hoàng Kim`) mỗi ngày để nhận ngẫu nhiên `+2V`, `+4V` hoặc `+8K Chip`, mở xong lật xem cả 2 rương còn lại.
+    - Tự động hiện lại `#gmDesc` khi mở các khu sắp mở sau khi vừa mở bảng Sự kiện.
+  - **Hệ thống `DESIGN.md` trên Stitch Design**:
+    - Tạo project **`LUMA PLAZA — AAA Design System`** (`projects/6785866997314650757`) và lưu `DESIGN.md` chuẩn hóa toàn bộ bảng màu Sapphire–Vàng, `Baloo 2`, quy tắc **HUD không đóng hộp (`--aaa-sh`)**, kính mờ (`--aaa-glass`), nút sơn mài `14px`, bố cục từng game và 2 sự kiện ngày.
+  - **Cache**: gắn `?v=96` cho `plaza.css` & `plaza.js` trong `index.html`; nâng `BAN` trong `sw.js` lên `lpz-v96`.
+- Kiểm tra đã chạy:
+  - `node --check plaza/plaza.js`: đạt.
+  - `npm test` (qua `gon.py`): Plaza 8, Reef 14, Blocks 16, Swim 21, Poker 151 đạt (lần 1 vướng 1 test random `blind tăng theo phút 6 phút` bên `server`); chạy lại `npm --prefix server test`: **ĐẠT 55/55 + 32/32**, 0 lỗi.
+- Chưa làm / Chờ Sếp:
+  - Chưa chụp/đẩy toàn bộ màn hình live của 4 game lên canvas Stitch để phê bình/tối ưu chi tiết từng màn (có thể làm bước tiếp theo trên project `6785866997314650757`).
+  - Chưa mở lại trình duyệt test tay Vòng Quay & Rương Kho Báu (`http://localhost:18743/sanh3d/index.html` → bấm `SỰ KIỆN`).
+  - Chưa push/deploy (tệp trung gian Blender vẫn để unstaged).
+- Đừng vấp: điện thoại dọc là chính; không push/deploy khi chưa hỏi Sếp; không sửa `poker/game/skin.js`; ví chung `lpSharedWallet`.
+
+
+### Trước đó (21/12/2026, Antigravity — `d53e4a9`)
+
+- LUMA BLOCKS: thêm `--aaa-sh` & `--aaa-glass` vào `kit/kit.css`, bỏ đóng hộp HUD (chỉ số nổi halo `--aaa-sh`), đồng bộ menu kính mờ + lưới mốc 2×2 với LUMA SWIM; `lpz-v95`.
+
+### Trước đó (21/12/2026, Antigravity — `416158f`)
+
+- LUMA SWIM: bỏ nút cửa hàng trang trí khỏi menu, thêm thưởng Vàng theo mốc ngọc trai (`15/35/60/100 → +1/+2/+3/+5V`), menu kính mờ `backdrop-filter: blur(10px)` + 2 lưới pill 2×2; `lpz-v94`.
+
+### Trước đó (21/12/2026, Antigravity — `2377336`)
+
+- LUMA BLOCKS: tạo banner VIP `blocks/img/menu-hero.webp` (`720×260`), ghép `logo.webp`, icon vàng từng mốc điểm, nền kính mờ cho HUD (`ĐIỂM/DÒNG/KỶ LỤC`, `GIỮ/CẤP/VÀNG NGÀY/TIẾP`), `lpz-v93`.
+
+### Trước đó (21/12/2026, Antigravity — `492bbb4`)
+
+- LUMA Reef: đổi thứ tự thanh đáy (`Đơn hàng · Cửa hàng · Bể cá · Sách cá · Cài đặt`), ẩn scrollbar máy tính, thêm `dragScroll` bấm giữ kéo cho `#panelBody`, `lpz-v92`.
+
+### Trước đó (21/12/2026, Antigravity — `0ebb135`)
+
+- LUMA SWIM: tăng tốc độ bơi (`V0`: `8 → 14 m/s`, `V_MAX`: `18 → 26 m/s`, `V_RAMP`: `250 → 140`), đổi làn `0.16 → 0.12s`, nhảy `0.75 → 0.60s`, lặn `0.65 → 0.52s`, `rowGap` `Math.max(12.2, 20 - dist/240)`, đồng bộ `playbackRate` & `FOV`, `lpz-v91`.
+
+### Trước đó (21/12/2026, Antigravity — `a91fc91`)
+
+- LUMA SWIM cảnh 3D dưới nước: caustic đáy cát, mặt nước `y=13.5`, 6 god rays, 3 cổng vòm đá–vàng, rong biển, 2 đàn cá nhỏ, 3 tầng độ sâu (biome), camera nghiêng + FOV, nổ 18 hạt ngọc; `61 fps / 16.7 ms` ở `390×844`; `lpz-v89`.
+
+### Trước đó (21/12/2026, Antigravity — `03fe87e`)
+
+- Sảnh 3D `v88`: thêm hoa văn/trang trí (thảm tròn viền vàng, tia nắng Art-Deco, biển nhung, chậu hoa, bình cổ), bỏ dầm trần & thoi vàng, Việt hóa 9 nhãn nổi (`ĐÁNH BÀI`, `NUÔI CÁ`, `XẾP HÌNH`, `BƠI`), `lpz-v88`.
+
+### Trước đó (21/12/2026, Antigravity — `1ff95cd`)
+
+- Nâng cấp texture 3K AgX (`Medium High Contrast`), clearcoat sàn đá cẩm thạch, vàng champagne chải xước, phào khung tranh vàng tường, `lpz-v85`.
+
+### Trước đó (21/12/2026, Antigravity — `3633b3f`)
+
+- Màn tải VIP Sảnh 3D tối ưu (`0–100%` thật, chờ đủ texture, `renderer.compile`, prefetch ảnh Sảnh 2D lúc rảnh, mẹo xoay vòng, tự bỏ qua khi `?from=...`), `lpz-v84`.
+
+### Trước đó (21/12/2026, Antigravity — `c21254f`)
+
+- Chốt phòng 3D `7.8m` nướng `192 samples`, đưa `SỰ KIỆN` & `CÀI ĐẶT` vào rõ khung hình, phá cache GLB `?v=83`, `lpz-v83`.
+
+### Trước đó (21/12/2026, Antigravity — `7dccc89`)
+
+- Sửa vòng tròn nút `×` bị đè viền, bỏ nút `Vào sảnh 3D` / `Chuyển sang sảnh 2D` trong bảng Cài đặt, khôi phục phòng `7.8m`, `lpz-v82`.
+
+### Trước đó (21/12/2026, Antigravity — `52a4c90`)
+
+- Bỏ `#dock` trùng, mở rộng phòng `RW=7.8m`, thêm 2 khối `SỰ KIỆN` & `CÀI ĐẶT`, bật bấm nhãn `#tags`, `lpz-v81`.
+
+### Trước đó (21/12/2026, Antigravity — `8fb88e2`)
+
+- Bỏ số Chip/Vàng trùng lặp (`.phChip`) trên 4 thẻ hero Sảnh 2D, căn phải nút `VÀO CHƠI`, `lpz-v80`.
+
+### Trước đó (21/12/2026, Antigravity — `ad5b939`)
+
+- Nâng cấp đồ họa bảng Điểm danh tháng chuẩn VIP Sapphire–Vàng; đổi Poker → `LUMA CARD` trên Sảnh 2D & Sảnh 3D; `lpz-v79`.
+
+### Trước đó (21/12/2026, Antigravity — `23dae62`)
+
+- LUMA BLOCKS nền VIP Art Deco mới + điều khiển 1 tay lưới 3×2; `#webBar` tự gắn lên mọi game trên web PC căn chuẩn `y=58px`; `lpz-v78`.
+
+### Trước đó (21/12/2026, Antigravity — `c6461ee`)
+
+- Thêm thanh web máy tính `#webBar` (`webbar.js`) vào Sảnh 3D (`lpz-v77`).
+
+### Trước đó (21/12/2026, Antigravity — `d7c8052`)
+
+- Đồng bộ nút sơn mài viền vàng `14px`, phông `Baloo 2`, bánh răng 3D `i6-gear.webp` trên Plaza, Sảnh 3D, Swim, Blocks, Reef qua `kit/kit.css`; luôn hiện `‹ Plaza` trên menu Swim; `lpz-v76`.
+
+### Trước đó (21/12/2026, Antigravity — `0654e06`)
+
+- LUMA SWIM: vẽ nền cung điện đại dương (`swim/img/bg-menu.webp`) và banner menu đầu (`swim/img/menu-hero.webp`), `lpz-v74`.
+
+### Trước đó (21/12/2026, Antigravity — `a0d5d41`)
+
+- LUMA SWIM: nâng cấp UI, HUD, icon (`Baloo 2`, bánh răng 3D `i6-gear.webp`, tim ruby bóng, ngọc trai SVG viền vàng, modal VIP khung vàng, `.btnGold` 3D), `lpz-v73`.
+
+### Trước đó (21/12/2026, Antigravity — `e91d7ba`)
+
+- Dọn Sảnh 2D: bỏ 3 nút trùng `.levents`, kéo `.lpage` sát dưới `.ltop`, thay tab `Điểm danh` ở `#ltabs` bằng `Sự kiện`, `?v=72`, `lpz-v72`.
+
+### Trước đó (21/12/2026, Antigravity — `1813ab7`)
+
+- Vẽ mới và thay 2 ảnh hero VIP thật `840×360` WebP cho **LUMA BLOCKS** (41 KB) và **LUMA SWIM** (48 KB), `?v=2`, `lpz-v71`.
+
+### Trước đó (21/12/2026, Antigravity — `6e5daf1`)
+
+- Chuyển cảnh camera 3D Bezier bậc 3 liên tục khi vào, Bezier bậc 2 khi lùi ra, `idleMix`, ẩn `#loader` khi quay từ game về, zoom nhẹ FOV khi mở bảng; `lpz-v70`.
+
+### Trước đó (21/12/2026, Antigravity — `16a8d2d`)
+
+- Xác nhận mặc định Sảnh 3D; nướng `192 samples` (gạch đá cẩm thạch kẻ mạch vàng, damask, thảm viền đôi vàng, đèn cây art-deco, gối tựa vàng); thêm hoạt ảnh Blocks/Swim/Kho Vàng/Điểm danh; `lpz-v69`.
+
+### Trước đó (21/12/2026, Antigravity — `c82b09b`)
+
+- Đồng bộ thanh trên Sảnh 3D giống Sảnh 2D, dời Cài đặt xuống dock 5 nút, treo bảng Điểm danh lên tường phải, thêm texture procedural bản `--quick`, kẹp biên nhãn nổi `#tags`, `lpz-v68`.
+
+### Trước đó (21/12/2026, Antigravity — `ab68445`)
+
+- Sửa iframe nhúng trong suốt, thêm thẻ hero Blocks/Swim và nút `✦ Sảnh 3D` ở sảnh 2D, thêm camera thở nhẹ/nghiêng, bụi vàng, màn tải `#loader`, `lpz-v67`.
+
+### Trước đó (21/12/2026, Claude — bàn giao 3252b3a)
+
+- Đã mở rộng phòng 3D (`25b72e9`, nướng `--quick`) và dựng bộ khung chế độ nhúng `?embed=1`, HUD, 4 lối tắt, nhãn nổi `#tags` trong `sanh3d/` (`3252b3a`).
+
+### Trước đó (21/12/2026, Codex)
+
+- Mục tiêu trên master là toàn Plaza chơi dọc. Reef 450×900 ở mọi chiều rộng, dùng ảnh nền sảnh riêng ngang/dọc, cache lpz-v26. Bỏ bố cục hai cột.
+- Đã sửa trai ngọc giật khi nhấn, thêm Cài đặt Reef (lpReefOptions, calm chung lpPrefs), fish/game/water.js vẽ sóng, nắng, lá, hạt. Chuyển động 2D trên nền tĩnh.
+- Thả mồi trừ ngay một phần, lưu pellets ở từng bể, trôi đáy tới khi cá đúng loại đói ăn. Thay quy tắc cũ. Đồ trang trí mua một lần, chỉnh riêng từng bể.
+- gon.py -- npm.cmd test đạt mã 0. Plaza 8, Reef 12, Poker 151, server đạt. Kiểm trình duyệt 360×720, 390×844, 990×700, tọa độ vỏ trai không đổi khi nhấn. Bể thử riêng thả 2 phần, reload rồi cá tự ăn 1, kho giữ 8, còn 1 phần. Cài đặt lưu sau reload.
+- Chưa đo FPS và cảm ứng máy thật. Chưa commit mã/ảnh, push hoặc deploy. Chờ Sếp duyệt phát hành.
+- Thử [Reef](http://localhost:18743/fish/index.html). Nếu cần chạy lại python -m http.server 18743 --bind 127.0.0.1. Python ở C:\LUMALab\AI\ComfyUI_windows_portable\python_embeded\python.exe.
+- Tiếp theo kiểm trên máy thật, phát hành đồng bộ Worker và web khi được phép, nhớ cả tệp mới chưa theo dõi. Đừng thêm nút trùng hoặc chuyển game ngang.
+- Đọc lịch sử về Google, bàn thật, tỉ giá và hero. Cảnh báo nhật ký sao lưu SSD còn tồn tại.
+
+
+
+### Trước đó (21/12/2026, Codex)
+
+- Mục tiêu trên master là Reef có cá bơi, cho ăn kéo thả và mua đồ trang trí tương tác.
+- Đã thêm fish/core/shoal.js, fish/game/scene.js, img/reef-garden.webp, fish/decor/ và cập nhật giao diện, lõi, cache lpz-v23. Mỗi lần thả một phần đúng loại, chỉ trừ khi cá ăn. Chạm nước trống không có hiệu ứng.
+- Cửa hàng → Trang trí có 6 món 2–9 Vàng (giá tạm), mua một lần dùng ở mọi bể, mỗi bể một bản mỗi món. Kéo, đổi cỡ, lật, trước/sau, cất. Lưu cục bộ lpFishState. Bán cá ở danh sách.
+- gon.py -- npm.cmd test đạt mã 0, Plaza 8/8, Reef 11/11, Poker 151/151, server đạt. Trình duyệt 320×640 và 390×844 đã thử mua và kéo trai ngọc, cất đặt lại, lưu vị trí/lớp sau reload, ngắm toàn bể, hai cá ăn 10→9→8, thả ngoài không trừ.
+- Chưa thử cảm ứng trên máy thật hoặc từng hiệu ứng của cả 6 món. Chưa push, deploy hoặc commit mã và ảnh. Chờ Sếp duyệt phát hành.
+- Xem [bể thử hai cá](http://localhost:18743/fish/) khác ví [bản Sếp](http://127.0.0.1:18743/fish/). Nếu tắt thì python -m http.server 18743 --bind 127.0.0.1. Python ở C:\LUMALab\AI\ComfyUI_windows_portable\python_embeded\python.exe.
+- Tiếp theo khi Sếp cho phép thì phát hành đồng bộ web và Worker, kiểm cache, ví và Reef. Nhớ đưa cả ảnh và JS chưa theo dõi vào commit mã.
+- Đọc lịch sử gần nhất về Google đã đăng nhập, bàn online 2/2, tỉ giá và hero. Đầu phiên còn báo thiếu nhật ký sao lưu SSD.
+
+
+
+### Trước đó (21/12/2026, Codex)
+
+- Mục tiêu trên master là hoàn thiện giao diện Reef, thống nhất hero và bỏ nút trùng trong Plaza.
+- Đã làm lại fish/index.html, fish/game/fish.css và fish.js, 24 sprite WebP, 2 cột desktop và 4 thẻ mobile. Hai hero trong plaza/plaza.js dùng chung phTitle, bỏ btnSetTop và CSS thừa. sw.js lpz-v21.
+- gon.py -- npm.cmd test đạt mã 0. Kiểm trình duyệt 390×844, 320×640 và 1050×750. Cài đặt dưới mở được, ví không còn bánh răng. Bản mới [Plaza](http://127.0.0.1:18743/index.html) và [Reef](http://127.0.0.1:18743/fish/).
+- Google đã đăng nhập và đồng bộ VAULT thành công trên trang thật sau khi thêm origin. Thử Node qua gon.py với POST /room và WebSocket của Worker thật đạt 2/2 khách khác ghế, đã rời, chưa chơi ván thật. Wrangler cục bộ đạt 15/15.
+- Chưa commit mã, ảnh, chưa push hay deploy. Tỉ giá và giao diện mới chỉ có ở máy. Chờ Sếp duyệt phát hành.
+- Tiếp theo khi được phép phát hành đồng bộ Worker và web rồi kiểm cache, ví và Reef trên [trang thật](https://haiduy2405.github.io/luma-plaza/).
+- Chạy python -m http.server 18743 --bind 127.0.0.1 nếu máy chủ đã tắt. Python dùng C:\LUMALab\AI\ComfyUI_windows_portable\python_embeded\python.exe.
+- Tránh nút và thông tin trùng. Đọc lịch sử gần nhất khi cần. Còn cảnh báo nhật ký sao lưu SSD.
+
+
+
+### Trước đó (21/12/2026, Codex)
+
+- Mục tiêu master là xác nhận Google và bàn thật trên [Plaza](https://haiduy2405.github.io/luma-plaza/).
+- Đã thêm https://haiduy2405.github.io vào Authorized JavaScript origins của Web trong dự án luma-plaza, mở lại xác minh đủ 4 origin. Google báo cần 5 phút tới vài giờ.
+- Đã chạy trong server với wrangler dev --local --port 8787 và gon.py -- node test-online-dev.mjs đạt 15/15. Đã dừng Wrangler.
+- Đang mở bản mới [Reef](http://127.0.0.1:18743/fish/) cho Sếp xem bằng python -m http.server 18743 --bind 127.0.0.1. Bản công khai chưa có sprite và tỉ giá Poker mới.
+- Chờ Sếp thao tác nếu Google yêu cầu xác thực. Chưa xác nhận đăng nhập hay bàn production.
+- Tiếp theo kiểm tra Cài đặt → Google rồi thử bàn. Chỉ phát hành web và Worker khi Sếp yêu cầu.
+- Kiểm bằng npm test qua gon.py. Mã và 24 WebP còn ở working tree. Cổng 8741 có dịch vụ khác.
+- Đọc lịch sử ngay dưới để xem kiểm tra sprite và tỉ giá. Đầu phiên còn cảnh báo nhật ký sao lưu.
+
+
+
+### Trước đó (21/12/2026, Codex)
+
+- Mục tiêu trên master là hoàn thiện Reef và thử Google cùng bàn online thật.
+- Đã thay SVG bằng 24 WebP trong fish/sprites cho bể, cửa hàng, Sách cá. sw.js lpz-v19 lưu cả 24 ảnh. Giữ thay đổi tỉ giá ở mốc trước (1/5/20 Vàng đổi 5.000/28.000/125.000 Chip).
+- gon.py -- npm.cmd test đạt mã 0, Plaza 8/8, Reef 8/8, Poker 151/151 và server đạt. node --check fish/game/fish.js đạt. Trình duyệt cục bộ tải 24 ảnh sách, 8 ảnh shop và thả guppy thành công.
+- Chưa commit mã và ảnh, chưa push hoặc deploy Worker. Chưa thử đăng nhập thành công và bàn thật.
+- Chờ Sếp thêm https://haiduy2405.github.io vào Authorized JavaScript origins của client 965413648749-pacces0… ở [Google Cloud](https://console.cloud.google.com/apis/credentials). GSI báo origin không được phép trên [Plaza](https://haiduy2405.github.io/luma-plaza/).
+- Tiếp theo thử lại đăng nhập và bàn online. Khi Sếp cho phép thì phát hành đồng bộ web và Worker.
+- Kiểm bằng npm test qua gon.py. Python ở C:\LUMALab\AI\ComfyUI_windows_portable\python_embeded\python.exe. Dùng -m http.server 18743 --bind 127.0.0.1 cho Reef vì 8741 đang có dịch vụ khác.
+- Lưu ý nhật ký sao lưu SSD chưa đọc được. Đọc docs/THIET-KE.md và lịch sử khi cần.
+
+
+
+### Trước đó (21/12/2026, Codex)
+
+- Mục tiêu trên master là đồng bộ đổi Vàng một chiều giữa Plaza, Poker và VAULT.
+- Đã sửa poker/core/economy.js theo core/plaza.js, giữ thưởng gói lớn (1/5/20 Vàng nhận 5.000/28.000/125.000 Chip), bỏ x50. server/src/wallet.js dùng ECO.EXCHANGE. Tăng cache hai sw.js.
+- Đã chạy gon.py -- npm.cmd test, mã 0. Plaza 8/8, Reef 7/7, Poker 151/151, server đạt. selftest.js kiểm hai bảng giống nhau, server/test-vault.mjs kiểm x5.
+- Mã còn ở working tree, chưa push hay deploy Worker. Reef v2 vẫn dùng SVG. Chưa thử Google và bàn thật.
+- Chờ Sếp chọn có làm 24 sprite và xác nhận đã thêm https://haiduy2405.github.io ở [Google Cloud](https://console.cloud.google.com/apis/credentials).
+- Tiếp theo khi được phép, triển khai Worker cùng bản web rồi kiểm đăng nhập và bàn trên https://haiduy2405.github.io/luma-plaza/.
+- Kiểm lại bằng npm test. Python trên máy dùng C:\LUMALab\AI\ComfyUI_windows_portable\python_embeded\python.exe để chạy gon.py và dau-phien.py.
+- Lưu ý bản Worker cũ có thể trả sai gói. Đầu phiên báo thiếu nhật ký sao lưu SSD. Đọc docs/THIET-KE.md và lịch sử Reef v2 khi cần.
+
+
+
+### Trước đó (cập nhật 21/12/2026, bởi Antigravity)
+
+- **Mục tiêu**: **1 repo duy nhất** cho toàn bộ siêu game **LUMA Plaza** (`games\LUMA-PLAZA`) gồm sảnh Plaza (`/`), game con #1 **LUMA POKER** (`poker/`), game con #2 **LUMA Reef** (`fish/`) và **1 máy chủ Cloudflare Worker** (`server/`).
+- **Vừa xong, đã commit & push lên GitHub Pages**:
+  - **LUMA Reef v2 (`fish/` + Plaza Hero Card)**: nâng cấp toàn diện đồ họa 16+ & chiều sâu gameplay:
+    - **2 ảnh nghệ thuật riêng**: `img/hero-reef.jpg` (banner Hero ngang dài cho thẻ **LUMA REEF** trên Plaza, ngang tầm **LUMA POKER**) và `img/bg-reef-tank.jpg` (nền bể thủy cung sâu có ánh sáng caustics).
+    - **3 loại bể riêng**: Bể Nước Ngọt (mở sẵn), Bể Thủy Sinh (`80V`), Bể Hoàng Gia (`250V`); mỗi bể mở rộng `4 → 8` ô riêng, filter màu riêng.
+    - **3 loại thức ăn mua bằng Vàng (không miễn phí)**: Cám Tảo (`1V/10 phần`), Trùn Huyết (`3V/10 phần`), Tép Thịt (`8V/10 phần`).
+    - **Cơ chế sinh thái cá ăn cá**: cá săn mồi (`Betta`, `Thiên Thần`, `Cá Rồng`) khi đói sẽ tự ăn cá mồi nhỏ (`Bảy Màu`, `Neon`) chung bể và hiện cảnh báo.
+    - **Cân bằng giá trị Vàng toàn Plaza**: Vàng quý hiếm như tiền nạp (`1V = 5.000 Chip`; điểm danh `+1V/ngày`, bội số 7 `+3V`, cuối tháng `+5V`, mốc tháng `+5/+10/+15/+30V`; đơn hàng ngày Hồ Cá giảm thưởng gọn gàng +5V khi xong cả 3).
+    - Tăng `sw.js` lên `lpz-v17`.
+- **Đã kiểm thật**:
+  - `npm test` (tại gốc `LUMA-PLAZA`): Plaza **7/7**, LUMA Reef **7/7**, Poker `--nhanh` **151/151**, Server **55/55** + **32/32** — **0 lỗi**.
+  - Trình duyệt dọc 450×900 (`http://127.0.0.1:8752/index.html` → `fish/index.html`): 2 Hero Card bằng nhau, ảnh `hero-reef.jpg` & `bg-reef-tank.jpg` HTTP 200 sắc nét, điểm danh `+3V` → mua Cám Tảo (`-1V`, kho `10`) → mua Cá Bảy Màu (`-1V`, bơi trong bể `1/4 ô`), **0 lỗi JS / 0 lỗi 404**.
+- **Chưa làm / chưa kiểm**:
+  - Đăng nhập Google thật trên trang online `https://haiduy2405.github.io/luma-plaza/` (cần Sếp thêm `https://haiduy2405.github.io` vào *Authorized JavaScript origins* trên Google Cloud Console).
+  - Chưa đồng bộ tỉ giá Vàng mới (`1V = 5.000 Chip`) vào `poker/core/economy.js` nếu Sếp muốn Poker dùng cùng tỉ giá mới.
+  - Chưa thử bàn online trên máy chủ live và chưa thử điện thoại thật.
+- **Chờ Sếp**:
+  - Thêm `https://haiduy2405.github.io` vào Google Cloud Console để thử đăng nhập Google thật trên web online.
+  - Chốt có muốn đồng bộ tỉ giá Vàng mới sang `poker/core/economy.js` và vẽ sprite ảnh riêng cho từng loài cá không.
+- **Việc tiếp theo**:
+  1. Đồng bộ tỉ giá Vàng mới sang `poker/core/economy.js` & máy chủ nếu Sếp duyệt.
+  2. Thử thật đăng nhập Google chung Plaza ↔ Poker ↔ LUMA Reef trên web online.
+- **Lệnh & Đừng vấp**:
+  - Kiểm toàn bộ: `npm test`. Xem trên trình duyệt: `python -m http.server 8752 --bind 127.0.0.1` trong `D:\DUY.LUMA\LUMALab\games\LUMA-PLAZA`. Deploy máy chủ: `cd server; npx wrangler deploy`.
+  - Nhớ tăng `BAN` trong `sw.js` (`lpz-v17`) / `poker/sw.js` khi sửa mã; không sửa đè `poker/game/skin.js`; ảnh trong `plaza/plaza.css` dùng đường dẫn `../img/...`; cấm đổi Chip ngược về Vàng.
+
+### (cũ) Hiện tại (21/12/2026, Claude)
+
+- LUMA SWIM nướng bóng vật cản (21/12): build_swim.py nướng Cycles vào MÀU ĐỈNH (không ảnh, glb vẫn 179 KB) cho san hô, cọc lưới, đá chắn, tháp san hô/cụm đá/hải quỳ hai bờ (decor_a, b, d) với cùng nắng xiên + nước xanh như đường (build_road.py); mặt cát nhận bóng và hắt sáng; đỉnh bị đen (lọt trong hình khác) được nâng sàn 42% màu gốc, đá tối hơn 28% cho dễ nhận là vật cản. swim.js dùng MeshBasicMaterial màu đỉnh (không đèn, vẫn có sương); bỏ xoay ngẫu nhiên đá/trang trí vì ánh sáng đã nướng cố định. Tảo bẹ (decor_c), sứa, ngọc trai, cá giữ vật liệu cũ (tảo nướng ra bạc nhợt; sứa/ngọc có phát sáng). Đo: 49–57 lệnh vẽ, ~15–17k tam giác, ~60 FPS; audit-ui sạch 3 cỡ; sw.js lpz-v66. Chưa đo máy thật; nướng lại: `blender -b --factory-startup -P tools/blender/build_swim.py` (-- quick để nhanh).
+
+- LUMA SWIM đường nướng sáng (21/12): tools/blender/build_road.py nướng Cycles (nắng xiên ấm + nước xanh, bóng sỏi, hai bờ dốc, vạch phân làn tính bằng nút vật liệu, có 2 bản sao ±12 m để mép nối liền) ra swim/models/road.glb (mặt đường UV + sỏi màu đỉnh, 112 KB) và swim/img/road_bake.png → `python tools/road_texture.py` đổi sang road_bake.webp (13 KB, PNG đã xóa, nướng lại thì chạy 2 lệnh này; thêm `-- quick` để nướng nhanh). swim.js lát 8 đoạn bằng MeshBasicMaterial (sáng cố định + sương), sỏi vẫn là vật liệu chuẩn; lỗi nạp thì giữ sàn canvas. build_swim.py không còn road_tile. Đo: 41–46 lệnh vẽ, ~15k tam giác; audit-ui sạch 3 cỡ; không thấy vệt nối giữa các đoạn khi cuộn. sw.js lpz-v65. Chưa: sỏi và mặt đường lệch nhẹ sáng/tối (sỏi dùng đèn game), chưa nướng bóng cho san hô/đá chắn, chưa đo máy thật.
+
+- LUMA SWIM đường + đuôi cá (21/12): tools/blender/build_swim.py (nay xuất đúng swim/models/swim.glb, 190 KB) thêm `road_tile` (đoạn cát 12 m × 16 m, gợn sóng tuần hoàn để nối liền, hai bờ dốc nhẹ, nét đứt phân làn, ~34 viên sỏi/vỏ sò, tô màu đỉnh, tạo mặt phẳng low-poly) và đuôi cá mới (xòe hai thùy, nằm ngang, quẫy quanh gốc). swim.js lát 8 đoạn trôi theo quãng đường (tái dùng vòng, ẩn sàn canvas cũ khi nạp xong; GLB lỗi thì dùng sàn cũ). Đo: 34–48 lệnh vẽ, ~16–17k tam giác, ~60 FPS trên trình duyệt thử; audit-ui sạch 360x640/390x844/412x915. sw.js lpz-v64. Chưa: đo máy thật (17k tam giác + 48 lệnh vẽ nên nhẹ), đoạn đường chưa nướng sáng Cycles (vẫn tô màu đỉnh), chưa đổi màu nền theo độ sâu cho đường.
+
+- LUMA SWIM cửa hàng trang trí (21/12): nút "Cửa hàng trang trí" ở màn chờ. 3 nhóm, 15 món, chỉ đổi vẻ ngoài: Vệt nước sau cá (Xanh ngọc 3, Hồng san hô 6, Ánh vàng 10, Cầu vồng 20 Vàng), Khung số mét (Viền vàng 5, Viền san hô 5, Viền ngọc trai 10, Hoàng kim 20), Màu ngọc trai (hồng 4, tím 4, vàng 8, đen 12); món mặc định miễn phí. Mua bấm hai lần ("Chắc chắn?") rồi trừ Vàng khỏi lpSharedWallet (source 'swim'), tự gắn món mới mua. Lõi: R.SHOP/buy/equip/equipped trong swim/core/swim.js, lưu trong lpSwimState (owned, equip, v2; id lạ bị bỏ). 20 test Swim đạt, npm test đạt, audit-ui sạch 360x640/390x844/412x915 (màn chờ, cửa hàng, đang chơi, hết ván), thử mua thật trên trình duyệt ví 60→16 Vàng đúng. sw.js lpz-v63. Giá Sếp chỉnh trong mảng SHOP. Chưa: đo máy thật; chưa đồng bộ món đã mua qua tài khoản Google (chỉ lưu máy này).
+
+- LUMA SWIM R3 (21/12): Sếp đổi tên RUN → SWIM; thư mục `swim/` (core/swim.js, game/swim.{js,css}, models/swim.glb, audio/bgm-swim.m4a, tools/), tài liệu docs/LUMA-SWIM.md, test `npm run test:swim` (18 test), khóa lưu lpSwimState/lpSwimFish, ví source 'swim'. Đã nối Plaza: ô "Đấu trường" thành LUMA Swim (id 'swim', status live, ảnh thẻ img/zone-swim.webp — PIL vẽ tạm, nên thay bằng bản Codex), cổng xoáy trong phòng 3D mở thật (sanh3d STATIONS id 'runner' → ../swim/index.html), sw.js lpz-v62 precache swim (không precache nhạc). Chọn cá trước khi bơi: đọc lpFishState (Hồ Cá), mỗi loài một kỹ năng nhỏ (guppy đổi làn nhanh, goldfish/koi/arowana ngọc nhân điểm, neon/betta/discus bất tử lâu hơn, angel/koi nhảy cao; không đổi số tim), màu thân theo loài. Kiểm 360x640, 390x844, 412x915 audit-ui sạch (màn chờ + đang chơi + hết ván), npm test đạt, luồng thật 2D thẻ Swim và 3D cổng → game. Chưa: đo máy thật, cửa hàng trang trí, nghe nhạc.
+
+- LUMA SWIM R2 (21/12): hình và nhạc. Mô hình low-poly dựng bằng Blender (`python tools/blender/build_swim.py` → swim/models/swim.glb, 82 KB, màu đỉnh có tô tối dần xuống đáy, không ảnh): cá (thân + đuôi riêng để quẫy), san hô, cọc lưới + phao, đá, sứa, ngọc trai, 4 kiểu trang trí hai bờ (tháp san hô, cụm đá, tảo bẹ, hải quỳ). run.js nạp bằng GLTFLoader, lỗi thì dùng hình khối cũ. Nhạc nền `swim/audio/bgm-swim.m4a` (92,6 giây, 1,1 MB, vòng lặp, sinh bằng ACE-Step qua ComfyUI từ swim/tools/nhac.json, chọn bản đều nhất bằng swim/tools/lam_nhac.py; Claude chưa nghe được, Sếp nghe thử), nhanh dần theo tốc độ, có công tắc Nhạc nền trong Tạm dừng, theo lpPrefs.music. Đo: 28–47 lệnh vẽ, ~5–8k tam giác, ~60 FPS. Kiểm audit-ui sạch ở 360x640, 390x844, 412x915. Còn xấu/chưa làm: đuôi cá nhìn từ sau hơi to (chỉnh trong build_swim.py), chưa có đoạn đường nướng sáng riêng (sàn vẫn là vân cát vẽ bằng canvas), chưa nối Plaza/precache, chưa kỹ năng cá, chưa thử máy thật. ComfyUI em đã bật để sinh nhạc rồi đã tắt lại.
+
+- LUMA SWIM bản thử R0+R1 (Sếp chốt camera 3D, còn lại theo docs/LUMA-SWIM.md): swim/core/swim.js (lõi thuần, 17 test trong swim/selftest.js, npm test đã gọi), swim/index.html + swim/game/run.{js,css} (Three.js, 3 làn, vuốt/chạm nửa màn/bàn phím, 3 tim, Vàng theo mốc 500/1.200/2.500/4.500 m trần 100/ngày ghi lpSharedWallet source 'run', lưu lpSwimState). Chạy thử: /swim/index.html (?fps hiện FPS, ?motion bỏ giảm chuyển động). Đã thử trên trình duyệt thử ở 360x640, 390x844, 412x915: audit-ui sạch, vuốt/chạm/nhảy/lặn đúng, chết ra bảng Hết ván, Vàng cộng đúng 1 lần. 54–86 lệnh vẽ, ~60 FPS. CHƯA: nhạc, hình đẹp (đoạn đường Blender, cá thấp tam giác), nối Plaza (ô Đấu trường, cổng 3D mở thật), sw.js precache, thử máy thật, kỹ năng cá, trang trí.
+
+- Đã viết đề xuất thiết kế game bơi vô tận dưới nước thay Đấu trường: docs/LUMA-SWIM.md (LUMA SWIM tên tạm; 3 làn vuốt, camera sau lưng bằng Three.js, mốc Vàng theo quãng đường trần 100/ngày, cá Reef làm áo, mốc R0–R3). Chưa có mã. Chờ Sếp chốt 4 việc ở mục 11 (tên, luật Vàng, 3D hay 2D cuộn, cá Reef làm áo).
+
+- SẢNH 3D ĐÃ LÀ SẢNH MẶC ĐỊNH (21/12): index.html (gốc) tự chuyển sang sanh3d/ trừ khi có ?lobby=2d, ?open=, ?srv=, localStorage lpLobby='2d' (bấm "Chế độ nhẹ" trong 3D), saveData hoặc không có WebGL. Từ game bấm Về Plaza: 3D chạy hiệu ứng lùi ra đúng khu (sessionStorage lpEnter→lpExit, không cần sửa game). Kho Vàng/Điểm danh/Bạn bè trong 3D mở sảnh 2D (?lobby=2d, Bạn bè mở bảng bạn bè). Cài đặt Plaza có nút "Vào sảnh 3D". sw.js lpz-v61 precache sanh3d, vendor, room. Đã thử luồng thật trên trình duyệt thử: gốc→3D, Reef→về→lùi ra, Chế độ nhẹ nhớ lựa chọn. Chưa thử máy thật; nút Đóng (.px) bảng cài đặt 34px là lỗi cũ, chưa sửa.
+
+- SẢNH 3D ĐỔI HƯỚNG (21/12, Sếp chốt): một phòng cố định nhìn từ cửa, không xoay; chỉ/đặt tay thì món sáng, bấm thì zoom vào rồi vào game (xem docs/SANH-3D.md §7c). sanh3d/sanh3d.js đã viết lại; kiểm 360x640, 390x844, 412x915 sạch lỗi cơ bản, bay thử ?stay chạy được. Đã nướng sáng bằng Blender (tools/blender/build_room.py → sanh3d/room/*), 35 lệnh vẽ; kiểm lại 360x640/412x915 sạch, bay thử Poker chạy. Chưa nối vào Plaza (sảnh 2D vẫn là mặc định), sanh3d chưa vào precache sw.js, chưa thử máy thật.
+
+- Nền bể Reef đã đổi sang img/reef-depth.webp (sw.js lpz-v27, bỏ reef-garden khỏi cache; tệp reef-garden.webp còn trong thư mục, không dùng nữa).
+- fish/game/water.js viết lại bằng WebGL (fragment shader): ảnh nền khúc xạ theo sóng, cây hai bên đung đưa, mặt nước nhìn từ dưới lên có vân hội tụ, tia nắng quét, vân nắng trên cát và đá, hạt trôi. Canvas #water nay nằm trong .tankBg. Tùy chọn "Ánh sáng chuyển động" tắt thì mất nắng/vân sáng, "Giảm chuyển động" làm chậm. Máy không có WebGL thì thấy ảnh nền tĩnh. Canvas không dùng thuộc tính hidden (hidden làm ResizeObserver đo 0).
+- Đã kiểm trên trình duyệt ở 450x900: không lỗi console, hai khung cách vài giây thấy tia nắng và vân dịch chuyển. npm.cmd test đạt (Plaza 8, Reef 12, Poker 151, server 55+32). Bể chưa có cá khi thử nên chưa nhìn cá chồng lên nước; chưa đo điện thoại thật (hiệu năng GPU, nhiệt).
+- Cá bơi (commit sau, sw.js lpz-v28): fish/core/shoal.js thêm depth, tilt, swim, bubble; scene.js cho cá gần/dưới to hơn, cá xa tối và nằm sau (CSS --tone), thân uốn theo nhịp đuôi, nghiêng mượt, nhấp nhô nhẹ, thỉnh thoảng nhả bong bóng ở miệng (tắt khi Giảm chuyển động hoặc tắt Bong bóng). Đã xem 4 cá trong bể ở 450x900, không lỗi, npm test đạt. Vùng chạm và logic ăn mồi giữ nguyên.
+- Đuôi cá quẫy bằng khung hình (sw.js lpz-v29): tools/fish_swim.py uốn chính ảnh cá gốc theo sóng đầu→đuôi (cv2.remap, không dùng AI) ra 24 dải 6 khung trong fish/sprites/swim/ (1,3 MB, không precache, cache khi dùng). scene.js đổi khung theo p.phase, ảnh tĩnh hiện tới khi dải tải xong và khi bật Giảm chuyển động. Sửa ảnh cá hoặc thêm loài thì chạy lại python tools/fish_swim.py; selftest kiểm đủ 24 dải. Đã xem trên trình duyệt (phải giả matchMedia vì trình duyệt thử đang bật giảm chuyển động): 6 khung đổi đúng, không cắt đuôi. Biên độ chỉnh bằng AMP trong tool.
+- Lá tảo hai bên đã trở lại (lớp canvas 2D phủ trên nước trong water.js); đuôi cá quẫy nhanh hơn (cycle phase*4.6) và biên độ AMP gần gấp đôi, chạy lại tools/fish_swim.py. Trình duyệt thử của Claude luôn bật prefers-reduced-motion, không tắt được từ pane (là cài đặt hệ điều hành) nên khi thử phải giả matchMedia; máy Sếp bật Giảm chuyển động (Plaza hoặc Windows) thì cá chỉ hiện ảnh tĩnh.
+- GAME MỚI thay ô Nông trại: LUMA BLOCKS (xếp hình kiểu Tetris) ở blocks/ (core/tetris.js lõi thuần, game/blocks.js + blocks.css, selftest.js 15 test, npm test đã gọi). Đã đăng ký id 'blocks' trong core/plaza.js (status live), thẻ Plaza dùng img/zone-blocks.webp (vẽ bằng PIL, thay zone-farm.webp, tệp cũ còn đó chưa dùng), sw.js lpz-v31 có blocks/*. Luật Vàng (đề xuất của Claude, Sếp chưa duyệt, sửa hằng REWARD_TIERS và DAILY_GOLD_CAP trong blocks/core/tetris.js): mốc điểm trong một ván 1.500/4.000/8.000/15.000 cho tổng 1/2/3/5 Vàng, trả ngay khi đạt mốc, trần 10 Vàng/ngày (Vàng quý: 1 Vàng = 5.000 chip). Hồ sơ lưu ở lpBlocksState, ví ghi vào lpSharedWallet với source 'blocks'. Điều khiển: nút trên màn hình, vuốt/chạm bàn, bàn phím. Đã thử trên trình duyệt: chơi được, Vàng cộng đúng vào ví một lần. Chưa thử cảm ứng thật, chưa đo điện thoại, chưa có nhạc nền (chỉ tiếng bíp WebAudio theo cài đặt Âm thanh Plaza).
+- Sếp duyệt luật Vàng Blocks, nâng trần lên 100 Vàng/ngày (DAILY_GOLD_CAP). Nhạc nền Blocks: blocks/audio/bgm-choi.m4a (92 giây, chơi, nhanh dần theo cấp) và bgm-sanh.m4a (68 giây, sảnh/tạm dừng), sinh bằng ACE-Step qua ComfyUI (blocks/tools/nhac.json, lam_nhac.py ghép vòng lặp; flac gốc ở blocks/tools/goc, đã .gitignore). Dùng .m4a vì ffmpeg máy này không có mp3lame (MediaFoundation ghi sai độ dài). Chọn bản theo độ đều âm lượng, Claude chưa nghe được: Sếp nghe thử, không ưng thì sinh lại (xóa goc/*.flac của bản đó rồi chạy sinh.py). sw.js bỏ qua yêu cầu Range để nhạc chạy được trên iPhone, nhạc không precache.
+- Giao diện Blocks làm lại: nền động, viền vàng sáng lên khi xóa dòng, khối ngọc, khối vừa khóa lóe, thanh cấp, thanh mốc Vàng, huy hiệu combo, icon SVG, nút nhạc, bảng cài đặt trong màn tạm dừng, điểm chạy số.
+- Phone-first (Sếp chốt 21/12): kit/phone.js (--k, --sh, rộng 450 cao 800–1060) áp cho Plaza, Reef, Blocks; tai thỏ qua env(safe-area-inset-*); gợi ý phím chỉ hiện khi có chuột. Đã xem ở 360x640, 390x844, 450x900. Poker đã chuyển (poker/game/app.js fit(): --sh 900–1060; #table và #fx là vùng 450x900 đặt giữa khung cao, nền bgLayer và sảnh giãn; poker/sw.js lp-v56). Đã vào bàn chơi thử ở 390x844, xem sảnh ở 360x640 và 412x915. Chưa thử trên điện thoại thật.
+- Ảnh vẽ bằng Codex CLI (codex exec, mô hình sinh ảnh có sẵn; nền xanh #00FF00 rồi tách bằng tools/chroma.py): mồi cá fish/food/{algae,worm,meat}.webp (thay chấm tròn CSS), dải 7 viên ngọc blocks/img/gems.webp (canvas vẽ ô bằng ảnh, còn mã vẽ cũ làm dự phòng), nền blocks/img/bg.webp, thẻ img/zone-blocks.webp. Vẫn còn chỗ dùng hình tạm có thể thay tiếp: biểu tượng game "Đấu trường" sắp mở, icon SVG của Blocks, ảnh nền Plaza/Poker nếu Sếp muốn. Lưu ý chroma.py: ảnh có vật màu xanh lá phải dùng key(..., flood=True).
+- Giao diện Reef và Blocks nâng cấp lần 2 (21/12, ảnh Codex vẽ + CSS chất liệu sơn mài viền vàng, không bo phẳng/xanh mặc định): Reef có logo fish/img/logo.webp, khung bể vàng san hô fish/img/frame.webp (border-image trên .tankWrap::before), 5 biểu tượng 3D ở thanh dưới, cửa hàng cá dạng thẻ sưu tầm 2 cột với 3 khung độ hiếm (card-common/rare/legend); Blocks có logo, khung bàn vàng nạm thạch anh tím blocks/img/frame.webp (bàn nay ô 26px, 260x520, khung 308x568), nút điều khiển sơn mài. Các khối CSS mới nằm cuối fish.css và blocks.css. Chưa làm: tab Đơn hàng/Sách cá/Cài đặt của Reef chỉ được hưởng nút và khung chung, chưa có tranh riêng.
+- Giao diện lần 3 (21/12, Sếp chê nút "quê" và quá nhiều khung vuông/chữ nhật): bỏ khung vàng kép, nút nổi khối, thẻ đóng khung; thay bằng kính tối, nút chính vàng phẳng bo tròn, nút phụ kính, thanh dưới chỉ biểu tượng + gạch vàng, thẻ cá không viền (dải màu độ hiếm + quầng sáng). Khung bể Reef (fish/img/frame.webp, 30 Vàng, `st.frames/frame`, `A.buyFrame/setFrame`, mua ở Cửa hàng > Trang trí) và khung bàn Blocks (blocks/img/frame.webp, 25 Vàng, `save.frames/frame`, `B.buyFrame/setFrame`, mua ở "Trang trí bàn" trong màn bắt đầu/tạm dừng) là đồ mua tùy chọn, mặc định không khung. Giá 30/25 là giá Claude đặt tạm, Sếp chỉnh trong FRAMES. Các tệp fish/img/card-*.webp không còn dùng. sw.js lpz-v51, test: Reef 14, Blocks 16. Đã xem 390x844 và 360x640; chưa thử máy thật.
+- Blocks HUD làm lại (21/12): bàn không khung gọn 260x520 giữa hai cột rộng (Giữ/Cấp/Vàng ngày | Tiếp); nút nhạc và nút tạm dừng riêng đã bỏ, thay bằng một bánh răng ở đầu trang (cạnh số Vàng) mở bảng Tạm dừng + Cài đặt (Nhạc nền, Âm thanh, Rung, Tiếp tục, Trang trí bàn, Chơi lại, Về Plaza). sw.js lpz-v55.
+- SẢNH 3D bản thử S0 (21/12, chưa thay sảnh thật): trang riêng `sanh3d/index.html` + `sanh3d/sanh3d.js`, Three.js 0.180 bản rút gọn chép vào `vendor/` (kèm giấy phép; Sếp chưa chốt chính thức việc đưa Three.js vào, xem docs/SANH-3D.md mục 8). Phòng tròn bằng khối đơn sắc, 7 khu (Poker, Reef, Blocks, cổng xoáy "Cá chạy" sắp mở, Kho Vàng, Điểm danh, Bạn bè), vuốt ngang xoay (có quán tính, hít về khu gần nhất, kéo >10px không tính chạm), chạm vật thể hoặc nút VÀO CHƠI để bay vào. Poker: lao tới bàn rồi ngửa lên đèn chùm, ánh sáng vàng tràn màn hình rồi chuyển sang `poker/index.html`; Reef: tiến sát kính, chuyển xanh nước; Blocks: phóng vào màn hình arcade; Cá chạy: lao xuống xoáy nước (chưa có game); 3 khu còn lại chỉ bay sát rồi lùi ra. Ghi `sessionStorage.lpEnter`; mở trang với `?from=poker` (hoặc cờ `lpExit`) thì chạy chiều ngược, camera lùi ra khỏi khu đó. Tham số thử: `?stay` (không chuyển trang, bay xong lùi ra), `?slow=6` (chậm 6 lần để chụp), `?motion` (bỏ qua Giảm chuyển động của máy), `?nofps`. Đo trong trình duyệt thử: ~64 lệnh vẽ, ~8,6k tam giác, đứng yên hạ còn 30 khung/giây, tự co độ nét; không lỗi console, `tools/audit-ui.js` sạch ở 360x640. Chưa đo trên điện thoại thật (khung hình, nóng máy), chưa nướng ánh sáng (S1), game về chưa tự ghi `lpExit`, chưa có sảnh 2D dự phòng tự chuyển, chưa vào precache sw.js.
+- Việc tiếp: Sếp xem bằng mắt rồi chỉnh độ mạnh (hằng số trong shader: .0032 khúc xạ, vân cát 3.4/3.0/2.0, tia nắng .72). Nếu muốn có bộ chọn nền cũ/mới thì chưa làm. Chưa commit mã, chưa push, chưa deploy.
+- Chạy thử: python -m http.server 18743 --bind 127.0.0.1 (cổng 8741 đã bận). Python dùng C:\LUMALab\AI\ComfyUI_windows_portable\python_embeded\python.exe. Vẫn có cảnh báo thiếu nhật ký sao lưu SSD.
+
+## Quyết định còn hiệu lực
+
+- 21/12 (Sếp): Gộp toàn bộ siêu game **LUMA Plaza** (sảnh Plaza + `poker/` + `server/` + các game con sau) vào **1 repo duy nhất** `games\LUMA-PLAZA`.
+- 21/12 (Sếp): Chuyển mọi phần trùng (điểm danh, đăng nhập Google, xóa dữ liệu máy chủ) ra tập trung tại LUMA Plaza, tránh 2 nơi trùng nội dung.
+- 21/12 (Sếp): Chỉ có một **SẢNH GAME** duy nhất cho mọi game con; nút vào Poker ghi **VÀO CHƠI**; game nào (kể cả Poker) cũng có cách kiếm Vàng chỉ cần chơi.
+- 21/12 (Sếp): Trần thu nhập offline tạm trên máy chủ `VAULT` là **100M chip / ngày** và **1.000 vàng / ngày**.
+
