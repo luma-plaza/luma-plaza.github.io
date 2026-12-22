@@ -2,7 +2,7 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 22/12/2026, bởi Claude; web đang chạy `lpz-v347`, Card `lp-v144`: hệ Rank (`4806a5c`) ĐÃ LÊN WEB, kèm sửa nút Chip/Vàng sảnh 3D cao 44 và danh sách phòng Card dừng trên thanh nút dưới; máy chủ bản `d9259a50`, bản liền trước `18541225`)
+## Hiện tại (cập nhật 22/12/2026, bởi Claude; web đang chạy `lpz-v349`, Card `lp-v146`: hệ Rank (`4806a5c`) ĐÃ LÊN WEB, kèm sửa nút Chip/Vàng sảnh 3D cao 44 và danh sách phòng Card dừng trên thanh nút dưới; máy chủ bản `d9259a50`, bản liền trước `18541225`)
 
 - **Mục tiêu đang theo**: thay hệ cấp độ của LUMA CARD bằng **20 rank** (1 cao nhất), mỗi rank một bảng tuần, top 10 có thưởng, 20% đầu lên, 30% cuối tụt. Sếp đã duyệt `docs/KE-HOACH-RANK.md` ("Duyệt, làm đi", gồm cả top 3 của rank 20–11 lên hai rank). Mục tiêu lớn vẫn là `docs/KE-HOACH-AAA.md`.
 - **Đã viết xong, đã lên web**:
@@ -19,6 +19,7 @@
 - **Lên web cùng Rank (Sếp chốt 22/12)**: sửa nhấn giữ 5 nút bật/tắt trong Cài đặt không hiện chú thích (`kit/hold-tip.js`, bài thử trong `tools/thu-nhan-giu.js`, đạt 3 cỡ máy; chưa thử điện thoại thật).
 - **Đang dở**: lỗi nhỏ có sẵn, `server/src/index.js` bỏ mất `ng` khi chuyển bàn lên online, nên người máy có thể đổi ngôn ngữ và độ nói.
 - **Công cụ mới**: `tools/mo-phong-rank.js` (mô phỏng luật điểm), `tools/cua-so.js` (đặt `HIEN=1` thì bài thử mở Chrome thật; chỉ dùng cho bài đáng xem).
+- **Hồ sơ và thành tựu, đã lên web 22/12** (`994612f`, `096bc3c`): hồ sơ Plaza có mục rank LUMA CARD (`LumaHuy.tin()` trong `kit/huy.js`) và dòng BONBON; `kit/quests.js` có 64 thành tựu (thêm BONBON, rank, sách cá Reef, sổ Swim, bạn bè), bảng Thành tựu lọc theo game (`#achLoc`). Test và `dem-nut-vang` (hoso, thanhtuu; 3 cỡ máy) đạt; chưa thử điện thoại thật. Nhiệm vụ ngày chưa có BONBON, chờ Sếp quyết vì đổi mức Vàng mỗi ngày.
 - **REEF, việc khác, đã lên web 22/12** (`lpz-v344`, `lpz-v345`): quầng vàng cho cá bán được, chạm hình cá trong shop để mua, nút "‹ Danh sách cá", tiếng Anh hết chữ Việt. Selftest, `xem-reef.js` (kiem, anhngu), `thu-back fish` đạt; chưa thử điện thoại.
 - **Chờ Sếp**:
   - Reef: quầng vàng vừa mắt chưa (`?gio=21` xem đêm). iPhone không rung vì Safari không có lệnh rung; em khuyên chờ làm app iOS, Sếp chưa quyết.
@@ -29,6 +30,7 @@
 - **Nợ cũ còn lại**: ví và mua Shop chưa thử với tài khoản Google thật; máy chủ thật còn tài khoản thử "Thu A", "Thu B"; Tip ở bàn online; gom cỡ chữ Card; cá Reef chưa chui qua lòng cầu; vào hoặc rời Card lần đầu khựng 0,1–0,2 giây. `test-room.mjs` đôi lúc hỏng ngẫu nhiên, chạy lại thì đạt. `thu-chat` phải chạy riêng.
 - **Lệnh** (từ gốc dự án): web thử cổng 8741, `cd server; npx wrangler dev --port 8787`, mở `poker/index.html?srv=dev` (hoặc `?srv=<cổng>`, riêng rank); `npm test`; `node tools/thu-rank.js <thư-mục-ảnh>`; `CHI=card-rank node tools/dem-nut-vang.js <thư-mục-ảnh> [360]`; `node tools/{thu-back,thu-offline}.js`; `node tools/i18n-quet.js --kiem`; `python tools/bump.py <tệp…> --build --poker` rồi `node tools/kiem-tham-chieu.js`. Đẩy web và `npx wrangler deploy` phải **xin Sếp từng lần**; `git fetch` trước khi đẩy.
 - **Bài thử trình duyệt chạy lần lượt**: chạy nhiều bộ cùng lúc thì trùng cổng và báo hỏng giả. `test-rank-dev` đã dùng cổng ngẫu nhiên nên chạy song song được.
+- **Pages dựng hỏng vì GitHub báo 503**: `gh run rerun <mã> --failed`, không cần đẩy lại.
 - **Đừng vấp**:
   1. Nhiều phiên cùng repo: chỉ `git add` tệp của mình. `.gitignore` đang có một dòng trống sửa sẵn, không thuộc việc Rank.
   2. Khung trình duyệt ẩn làm bàn chơi chạy rất chậm: thử ván bằng `tools/thu-rank.js`. `dem-nut-vang` báo "ĐÈ NHAU" giữa bảng nổi và thẻ phòng phía sau, màn cũ cũng báo vậy.
