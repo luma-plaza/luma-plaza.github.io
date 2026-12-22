@@ -1,0 +1,16 @@
+[
+ {"ten":"giot","loai":"sfx","giay":1.0,"so_ban":6,"loi":"single water droplet plop into still water, close up, clean, dry foley"},
+ {"ten":"rac","loai":"sfx","giay":1.5,"so_ban":5,"loi":"small dry fish food pellets sprinkled onto the surface of water, tiny light patter, close up foley"},
+ {"ten":"dop","loai":"sfx","giay":1.0,"so_ban":8,"loi":"one quick small fish gulp at water surface, short wet bubble pop, close up foley"},
+ {"ten":"quay","loai":"sfx","giay":1.0,"so_ban":6,"loi":"quick fish tail swish underwater, short soft whoosh of water, muffled, close up foley"},
+ {"ten":"tom","loai":"sfx","giay":2.0,"so_ban":6,"loi":"a small fish dropped into a pond, deep clean plunge splash followed by rising bubbles, close up foley"},
+ {"ten":"nut","loai":"sfx","giay":1.0,"so_ban":6,"loi":"egg shell cracking, single crisp crack, close up, dry foley"},
+ {"ten":"lon","loai":"sfx","giay":3.0,"so_ban":6,"loi":"magical shimmering glass chimes rising gently with soft water sparkle, short elegant success sound, clean game sound effect"},
+ {"ten":"roi","loai":"sfx","giay":2.0,"so_ban":6,"loi":"fish leaping out of water surface with a light splash and falling droplets, close up foley"},
+ {"ten":"kinh","loai":"sfx","giay":1.0,"so_ban":6,"loi":"finger tapping aquarium glass once, soft dull tap, close up, dry foley"},
+ {"ten":"nenngot","loai":"nen","giay":45,"so_ban":2,"loi":"calm underwater ambience of a gentle mountain stream, soft steady trickle and distant water flow, peaceful, no music"},
+ {"ten":"nenthuysinh","loai":"nen","giay":45,"so_ban":2,"loi":"deep calm underwater ambience, slow soft bubbles rising, muffled jungle river, peaceful, no music"},
+ {"ten":"nenhoanggia","loai":"nen","giay":45,"so_ban":2,"loi":"deep underwater cavern ambience, low resonant hum, very distant echoing water drops in a large hall, peaceful, no music"},
+ {"ten":"nhacdem","loai":"nen","giay":170,"so_ban":2,"loi":"slow peaceful night ambient music, warm felt piano, soft harp arpeggios, airy pads, underwater dreamlike mood, elegant aquarium lounge, 60 bpm, no drums"},
+ {"ten":"nhacngay","loai":"nen","giay":170,"so_ban":2,"loi":"relaxing bright ambient music, gentle marimba and harp, warm strings pad, light celesta, elegant luxury aquarium lounge, calm optimistic, 76 bpm, no drums"}
+]

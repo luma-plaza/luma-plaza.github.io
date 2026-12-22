@@ -9,8 +9,16 @@
 
 
 
-  const lsJ = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
-  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  // Bản thử ?mau=1: xem trọn đời một con Koi trong khoảng 40 giây. Bể và ví nằm trong bộ nhớ, không đụng dữ liệu thật.
+  const MAU = /[?&]mau=1/.test(location.search), tam = {};
+  if (MAU) {
+    A.byId('koi').growSec = 36;
+    if (window.LumaGuide) LumaGuide.tourSeen = () => true;   // không bật mẹo lần đầu giữa lúc xem thử
+    tam[K_SW] = {chips: 0, gold: 999};
+    tam[K_FISH] = Object.assign(A.freshState(), {xp: 1600, food: {algae: 10, worm: 20, meat: 5}});
+  }
+  const lsJ = k => { if (MAU && (k === K_FISH || k === K_SW)) return tam[k]; try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+  const lsSet = (k, v) => { if (MAU && (k === K_FISH || k === K_SW)) { tam[k] = v; return; } try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const todayIso = () => new Date().toLocaleDateString('sv-SE');
 
   function readWallet() {
@@ -31,73 +39,9 @@
   }
 
 
-  // ---------- nhạc nền Hồ Cá (audio/bgm-reef.m4a): sau lần chạm đầu, theo lpPrefs.music + mvol, dừng khi tab ẩn ----------
-  (function reefMusic() {
-    let bgm = null, tm = 0;
-    const want = () => { const p = lsJ('lpPrefs') || {}; return p.music === false || document.hidden ? 0 : Math.min(1, p.mvol === undefined ? .8 : p.mvol) * .55; };
-    function step() {
-      if (!bgm) return; const t = want(); let v = bgm.volume; v += Math.max(-.03, Math.min(.03, t - v)); bgm.volume = Math.max(0, Math.min(1, v));
-      if (t > 0 && bgm.paused) { const pr = bgm.play(); if (pr && pr.catch) pr.catch(() => {}); }
-      else if (t === 0 && bgm.volume <= .001 && !bgm.paused) bgm.pause();
-    }
-    const first = () => { removeEventListener('pointerdown', first, true); removeEventListener('keydown', first, true);
-      bgm = new Audio('audio/bgm-reef.m4a'); bgm.loop = true; bgm.preload = 'auto'; bgm.volume = 0; tm = setInterval(step, 80); step(); };
-    addEventListener('pointerdown', first, true); addEventListener('keydown', first, true);
-    document.addEventListener('visibilitychange', step);
-  })();
-
-  // ---------- âm thanh (WebAudio, theo lpPrefs.sfx) ----------
-  let ac;
-  const sfxOn = () => (lsJ('lpPrefs') || {}).sfx !== false;
-  function audio() {
-    try {
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-      if (ac.state === 'suspended') ac.resume();
-      return ac;
-    } catch (e) { return null; }
-  }
-  function noise(c, dur) {
-    const b = c.createBuffer(1, Math.max(1, c.sampleRate * dur | 0), c.sampleRate), d = b.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    const n = c.createBufferSource(); n.buffer = b; return n;
-  }
-  const vol = () => { const v = (lsJ('lpPrefs') || {}).svol; return v === undefined ? .9 : v; };
-  // Tiếng cá rơi xuống nước: vút gió, "tõm" trầm, rồi lăn tăn bọt.
-  function sfxSplash() {
-    if (!sfxOn()) return;
-    const c = audio(); if (!c) return;
-    const t = c.currentTime, out = c.createGain(); out.gain.value = .9 * vol(); out.connect(c.destination);
-    const w = noise(c, .5), wf = c.createBiquadFilter(), wg = c.createGain();
-    wf.type = 'bandpass'; wf.Q.value = 1.2; wf.frequency.setValueAtTime(2600, t); wf.frequency.exponentialRampToValueAtTime(700, t + .5);
-    wg.gain.setValueAtTime(.0001, t); wg.gain.exponentialRampToValueAtTime(.3, t + .05); wg.gain.exponentialRampToValueAtTime(.0001, t + .5);
-    w.connect(wf).connect(wg).connect(out); w.start(t);
-    const tt = t + .3;
-    const sp = noise(c, .55), sf = c.createBiquadFilter(), sg = c.createGain();
-    sf.type = 'lowpass'; sf.frequency.setValueAtTime(1800, tt); sf.frequency.exponentialRampToValueAtTime(260, tt + .5);
-    sg.gain.setValueAtTime(.0001, tt); sg.gain.exponentialRampToValueAtTime(.7, tt + .02); sg.gain.exponentialRampToValueAtTime(.0001, tt + .55);
-    sp.connect(sf).connect(sg).connect(out); sp.start(tt);
-    const o = c.createOscillator(), og = c.createGain();
-    o.type = 'sine'; o.frequency.setValueAtTime(420, tt); o.frequency.exponentialRampToValueAtTime(110, tt + .25);
-    og.gain.setValueAtTime(.0001, tt); og.gain.exponentialRampToValueAtTime(.55, tt + .015); og.gain.exponentialRampToValueAtTime(.0001, tt + .32);
-    o.connect(og).connect(out); o.start(tt); o.stop(tt + .35);
-    [0, .09, .19, .3].forEach((d, i) => {
-      const b = c.createOscillator(), bg = c.createGain(), f = 520 + i * 170 + Math.random() * 90;
-      b.type = 'sine'; b.frequency.setValueAtTime(f, tt + .12 + d); b.frequency.exponentialRampToValueAtTime(f * 1.9, tt + .12 + d + .07);
-      bg.gain.setValueAtTime(.0001, tt + .12 + d); bg.gain.exponentialRampToValueAtTime(.1, tt + .13 + d); bg.gain.exponentialRampToValueAtTime(.0001, tt + .2 + d);
-      b.connect(bg).connect(out); b.start(tt + .12 + d); b.stop(tt + .24 + d);
-    });
-  }
-  function sfxPellets() {
-    if (!sfxOn()) return;
-    const c = audio(); if (!c) return;
-    const t = c.currentTime;
-    for (let i = 0; i < 6; i++) {
-      const o = c.createOscillator(), g = c.createGain(), at = t + i * .05 + Math.random() * .02;
-      o.type = 'sine'; o.frequency.setValueAtTime(900 + Math.random() * 500, at); o.frequency.exponentialRampToValueAtTime(380, at + .07);
-      g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(.1 * vol(), at + .005); g.gain.exponentialRampToValueAtTime(.0001, at + .09);
-      o.connect(g).connect(c.destination); o.start(at); o.stop(at + .1);
-    }
-  }
+  // Âm thanh: game/sound.js. Ở đây chỉ còn chuông tổng hợp của màn mở hộp (hàm tone).
+  const tieng = (n, x, to) => ReefSound.play(n, x, to), amBe = () => ReefSound.tank(st.activeTank);
+  const audio = () => ReefSound.ctx(), sfxOn = () => ReefSound.volume() > 0, vol = () => ReefSound.volume();
 
   const esc = LumaConfirm.esc;
   const confirmBox = o => LumaConfirm.ask(Object.assign({root: document.querySelector('.reef')}, o));
@@ -138,8 +82,8 @@
   addEventListener('storage', e => { if (e.key === 'lpPrefs') applyOptions(); });
   addEventListener('pageshow', applyOptions);
   applyOptions();
-  reefWater($('water'),options);
-  const scene = createReefScene({st,options,save,toast,renderAll,updateFood:renderFoodBar,readWallet,writeWallet});
+  const nuoc = reefWater($('water'),options);
+  const scene = createReefScene({st,options,save,toast,renderAll,updateFood:renderFoodBar,readWallet,writeWallet,sound:(n,x) => tieng(n,x),onFish,buyFood});
   let toastT = 0;
 
   function save() { lsSet(K_FISH, st); }
@@ -183,27 +127,14 @@
     }
 
     const active = st.activeTank;
-    const tk = A.tankById(active);
     const tkState = st.tanks[active];
     const list = A.fishInTank(st, active);
-    $('tankBg').style.filter = tk.filter || 'none';
 
     const hungry = list.filter(f => A.fishStage(f).hungry).length;
-    $('careStatus').innerHTML = hungry ? IC.bowl + hungry : list.length ? IC.ok : '';
-    $('careStatus').setAttribute('aria-label', hungry ? hungry + ' cá đang đói' : list.length ? 'Cá đã no' : '');
-    $('careStatus').classList.toggle('hot', !!hungry);
-    $('styleTank').innerHTML = IC.brush; $('styleTank').setAttribute('aria-label', 'Trang trí bể');
-
-
-    const cost = A.nextSlotCost(tkState.slots);
-    const btnEx = $('btnExpand');
-    if (cost === null) {
-      btnEx.disabled = true;
-      btnEx.innerHTML = IC.slot + A.MAX_SLOTS + '/' + A.MAX_SLOTS;
-    } else {
-      btnEx.disabled = w.gold < cost;
-      btnEx.innerHTML = `${IC.slot}${cost}<i class="gI"></i>`; btnEx.setAttribute('aria-label', 'Mở thêm 1 ô, giá ' + cost + ' Vàng');
-    }
+    const fa = $('feedAll'); fa.hidden = !hungry; fa.innerHTML = IC.bowl + '<b>' + hungry + '</b>';
+    fa.setAttribute('aria-label', 'Rắc thức ăn cho ' + hungry + ' cá đang đói');
+    $('styleTank').innerHTML = IC.brush;
+    $('tankList').innerHTML = IC.fish + '<b>' + list.length + '/' + tkState.slots + '</b>';
 
     const canOrd = st.orders.some(o => !o.claimed && A.orderPick(st, o));
     $('ordDot').hidden = !canOrd;
@@ -225,9 +156,9 @@
     const w = readWallet();
     $('foodBar').innerHTML = A.FOODS.map(fd => {
       const qty = (st.food && st.food[fd.id]) || 0;
-      return `<div class="fdChip" data-kind="${fd.id}" title="${fd.name}: ${fd.desc}">
-        <button class="portion" data-drag="${fd.id}" ${qty ? '' : 'disabled'}><i></i>${fd.name} <b>×${qty}</b></button>
-        <button class="fdBuy" data-food="${fd.id}" ${w.gold >= fd.cost ? '' : 'disabled'}>+${fd.qty} (${fd.cost}<i class="gI"></i>)</button>
+      return `<div class="fdChip" data-kind="${fd.id}">
+        <button class="portion ${qty ? '' : 'het'}" data-drag="${fd.id}" title="${fd.name}: ${fd.desc}" aria-label="${fd.name}: ${fd.desc}"><i></i><b>${qty}</b></button>
+        <button class="fdBuy" data-food="${fd.id}" ${w.gold >= fd.cost ? '' : 'disabled'} aria-label="Mua ${fd.qty} ${fd.name}, giá ${fd.cost} Vàng">+</button>
       </div>`;
     }).join('');
   }
@@ -248,7 +179,7 @@
   const quoteOf = f => A.reefQuote(st, A.sellPrice(f), todayIso(), A.byId(f.speciesId).cost);
   const sellNow = f => quoteOf(f).paid;
   function fishTag(f, info) {
-    return info.mature ? '+' + sellNow(f) + '<i class="gI"></i>' : info.hungry ? IC.bowl : fmtTime(info.remainSec);
+    return info.hungry ? IC.bowl : '';
   }
 
   // Thanh thời gian lớn nổi trên đầu cá (hiện khi chạm vào cá, tự mờ dần).
@@ -266,7 +197,7 @@
       if (box.querySelector('.tankEmpty') && box.dataset.signature === st.activeTank) return;
       box.dataset.signature = st.activeTank;
       const tk = A.tankById(st.activeTank);
-      box.innerHTML = `<div class="tankEmpty"><b>${tk.name} đang trống</b><span>Chọn cá giống trong cửa hàng.</span></div>`;
+      box.innerHTML = `<div class="tankEmpty"><b>${tk.name} đang trống</b><span>Chọn cá giống trong cửa hàng.</span><button class="btnGold" data-go="shop">Mở Cửa hàng</button></div>`;
       return;
     }
     const signature = JSON.stringify(list.map(f => [f.id, f.variant, f.speciesId]));
@@ -312,57 +243,27 @@
     $('panelTitle').textContent = {tank:'Cá trong bể', shop:'Cửa hàng', orders:'Đơn hàng', book:'Sách cá'}[tab];
     const collected = A.SPECIES.reduce((n, sp) => n + ['normal', 'gold', 'rainbow'].filter(v => st.book?.[sp.id]?.[v]).length, 0);
     $('panelCount').textContent = {tank:'', shop:'', orders:st.orders.filter(o => o.claimed).length + '/3 đơn', book:collected + '/24 đã sưu tầm'}[tab];
-    if (tab === 'tank') { // tổng số cá + nút mở bảng liệt kê cá trong bể
-      const tl = A.fishInTank(st, st.activeTank), slots = (st.tanks[st.activeTank] || {}).slots || tl.length;
-      $('panelCount').innerHTML = `<button type="button" class="miniBtn" data-tank-list="1">${IC.fish}${tl.length}/${slots} ›</button>`; $('panelCount').firstChild.setAttribute('aria-label', 'Xem tất cả cá trong bể');;
-    }
+    if (tab === 'shop') $('panelCount').innerHTML = `<button class="miniBtn" data-shop-guide="1" aria-label="Hướng dẫn độ hiếm và nuôi cá">${IC.info}</button>`;
     if (scene.panel(tab,decor,body)) return;
-    if (tab === 'tank') {
-      if (list.length === 0) {
-        body.innerHTML = `<div class="card"><div class="cardMain"><b>Chọn cá giống</b><small>Cá săn mồi khi đói có thể ăn cá nhỏ cùng bể.</small></div><button class="btnGold" data-go="shop">Mở Cửa hàng</button></div>`;
-        return;
-      }
-      body.innerHTML = list.map(f => {
-        const sp = A.byId(f.speciesId);
-        const fd = A.foodById(sp.food);
-        const info = A.fishStage(f);
-        const vName = f.variant !== 'normal' ? ` · ${A.VARIANTS[f.variant].name}` : '';
-        const badge = sp.predator ? '<span class="tagPred">⚠ Săn mồi</span>' : sp.prey ? '<span class="tagPrey">Cá mồi</span>' : '';
-        const fdI = `<img class="fdI" src="food/${fd.id}.webp" alt="${fd.name}" title="${fd.name}">`;
-        const status = info.mature
-          ? `Trưởng thành`
-          : info.hungry
-            ? `${IC.bowl} cần 1 ${fdI}`
-            : `${IC.clock}${fmtTime(info.remainSec)} · ${fdI} ${f.feedCount}/2`;
-        return `<div class="card" data-fish-id="${f.id}" style="cursor:pointer">
-          <div class="cardMain">
-            <b>${fishSprite(sp, f.variant)}${sp.name}${vName} ${badge}</b>
-            <small>${status}</small>
-            <div class="prog"><i style="width:${(info.pct * 100).toFixed(1)}%"></i></div>
-          </div>
-          ${info.mature ? `<button class="miniBtn" data-sell="${f.id}">Bán +${sellNow(f)}<i class="gI"></i></button>` : `<button class="pct" disabled>${Math.round(info.pct * 100)}%</button>`}
-        </div>`;
-      }).join('');
-      return;
-    }
+    if (tab === 'tank') { body.innerHTML = ''; return; }   // cá xem ngay trong bể; danh sách nằm ở nút góc phải
 
     if (tab === 'shop') {
-      body.innerHTML = `<div class="sgBar"><button class="miniBtn" data-shop-guide="1" aria-label="Hướng dẫn độ hiếm và nuôi cá">${IC.info}</button></div>` + A.SPECIES.map(sp => {
-        const lockedLv = sp.lv > st.level;
-        const okTank = A.canPlaceInTank(st.activeTank, sp.id);
-        const tkState = st.tanks[st.activeTank];
-        const canBuy = !lockedLv && okTank && w.gold >= sp.cost && list.length < tkState.slots;
-        const fd = A.foodById(sp.food);
-        const homeTank = A.tankById(sp.tank);
-        const badge = sp.predator ? `<span class="tagPred" title="Cá săn mồi: ăn cá nhỏ cùng bể" aria-label="Cá săn mồi">${IC.fang}</span>` : sp.prey ? '<span class="tagPrey" title="Cá mồi">·</span>' : '';
-        const label = lockedLv ? `${IC.lock}${sp.lv}` : !okTank ? `${IC.lock}${homeTank.short}` : `${sp.cost}<i class="gI"></i>`;
+      const tkState = st.tanks[st.activeTank], full = list.length >= tkState.slots;
+      const rank = sp => (A.canPlaceInTank(st.activeTank, sp.id) ? 0 : 2) + (sp.lv > st.level ? 1 : 0);
+      body.innerHTML = A.SPECIES.slice().sort((a, b) => rank(a) - rank(b)).map(sp => {
+        const lockedLv = sp.lv > st.level, okTank = A.canPlaceInTank(st.activeTank, sp.id), open = !lockedLv && okTank;
+        const fd = A.foodById(sp.food), homeTank = A.tankById(sp.tank), poor = w.gold < sp.cost;
+        const badge = sp.predator ? `<span class="tagPred" title="Cá săn mồi: ăn cá nhỏ cùng bể" aria-label="Cá săn mồi">${IC.fang}</span>` : '';
+        const btn = lockedLv ? `<button class="miniBtn buy ghost" disabled aria-label="Mở khóa ở cấp ${sp.lv}">${IC.lock}Cấp ${sp.lv}</button>`
+          : !okTank ? `<button class="miniBtn buy ghost go" data-goto="${homeTank.id}" aria-label="Sang ${homeTank.name}">${homeTank.short} ›</button>`
+          : full ? `<button class="miniBtn buy ghost go" data-tank-list="1" aria-label="Bể đã đầy, mở thêm ô">Bể đầy ›</button>`
+          : `<button class="miniBtn buy ${poor ? 'poor' : ''}" data-buy="${sp.id}" ${poor ? 'disabled' : ''} aria-label="Mua ${sp.name} giá ${sp.cost} Vàng">${sp.cost}<i class="gI"></i></button>`;
         const rar = sp.cost >= 60 ? 'legend' : sp.cost >= 8 ? 'rare' : 'common';
-        return `<div class="card fcard r-${rar} ${lockedLv || !okTank ? 'locked' : ''}">
-          <div class="fArt">${fishSprite(sp)}</div>
+        return `<div class="card fcard r-${rar} ${lockedLv ? 'locked' : open ? '' : 'other'}">
+          <div class="fArt">${fishSprite(sp)}${badge}</div>
           <b class="fName">${sp.name}</b>
-          <div class="fTags">${badge}</div>
           <small class="fInfo"><img class="fdI" src="food/${fd.id}.webp" alt="${fd.name}" title="${fd.name}">${IC.clock}${fmtTime(sp.growSec)}<span class="fSell" title="Giá bán">${sp.sell}<i class="gI"></i></span></small>
-          <button class="miniBtn buy ${lockedLv || !okTank ? 'ghost' : ''}" data-buy="${sp.id}" ${canBuy ? '' : 'disabled'} aria-label="${lockedLv ? 'Mở khóa ở cấp ' + sp.lv : !okTank ? 'Cần bể ' + homeTank.name : 'Mua ' + sp.name + ' giá ' + sp.cost + ' Vàng'}">${label}</button>
+          ${btn}
         </div>`;
       }).join('');
       return;
@@ -375,39 +276,49 @@
         const sp = A.byId(o.speciesId);
         const pick = !o.claimed && A.orderPick(st, o), match = pick && pick.fish;
         const req = o.variant === 'gold' ? `${sp.name} (Biến dị)` : sp.name;
-        return `<div class="card">
-          <div class="cardMain">
-            <b title="${req}">${fishSprite(sp, o.variant === 'gold' ? 'gold' : 'normal')}<span class="ordN">×${o.need}</span>${o.variant === 'gold' ? '<span class="ordMut" title="Biến dị">✦</span>' : ''}<em class="ordP">${o.done}/${o.need}</em></b>
-            <small class="ordR">+${o.claimed ? o.reward : A.reefQuote(st, o.reward, todayIso(), sp.cost * o.need).paid}<i class="gI"></i></small>
-          </div>
-          ${o.claimed ? `<button class="miniBtn ghost" disabled aria-label="Đã xong">${IC.ok}</button>` : `<button class="miniBtn" data-deliver="${o.id}" data-fid="${match ? match.id : ''}" ${match ? '' : 'disabled'} aria-label="${match ? 'Giao 1 con' : 'Chưa có cá phù hợp'}">${match ? IC.give : IC.lock}</button>`}
+        const who = khach(o.id), v = o.variant === 'gold' ? 'gold' : 'normal';
+        return `<div class="card ordC ${o.claimed ? 'xong' : match ? 'co' : ''}">
+          <span class="ordWho"><img src="../poker/img/av-${who[0]}.webp" alt=""><small data-noi18n>${who[1]}</small></span>
+          <span class="ordWant" title="${req}">${fishSprite(sp, v)}<small>${sp.name}${o.variant === 'gold' ? ' <span class="ordMut" title="Biến dị">✦</span>' : ''}</small></span>
+          <span class="ordNum"><b>${o.done}/${o.need}</b><small class="ordR">+${o.claimed ? o.reward : A.reefQuote(st, o.reward, todayIso(), sp.cost * o.need).paid}<i class="gI"></i></small></span>
+          ${o.claimed ? `<span class="ordOk" aria-label="Đã xong">${IC.ok}</span>` : match ? `<button class="miniBtn" data-deliver="${o.id}" data-fid="${match.id}" aria-label="Giao 1 con"><span class="ordMine v-${match.variant || 'normal'}">${fishSprite(sp, match.variant)}</span>Giao</button>` : `<button class="miniBtn ghost" data-go="shop" aria-label="Chưa có cá phù hợp, mở cửa hàng">Tìm cá ›</button>`}
         </div>`;
       }).join('');
       return;
     }
 
-    if (tab === 'book') {
-      body.innerHTML = A.SPECIES.map(sp => {
-        const e = (st.book && st.book[sp.id]) || {};
-        const full = e.normal && e.gold && e.rainbow;
-        return `<div class="card">
-          <div class="cardMain">
-            <b>${sp.name}</b>
-            <div class="bookDots">
-              <span class="bDot ${e.normal ? 'on' : ''}" title="Thường">${fishSprite(sp, 'normal')}</span>
-              <span class="bDot ${e.gold ? 'on' : ''}" title="Hoàng kim">${fishSprite(sp, 'gold')}</span>
-              <span class="bDot ${e.rainbow ? 'on' : ''}" title="Cầu vồng">${fishSprite(sp, 'rainbow')}</span>
-              <span class="bDot opt ${e.crystal ? 'on' : ''}" title="Pha lê">${fishSprite(sp, 'crystal')}</span>
-              <span class="bDot opt ${e.silver ? 'on' : ''}" title="Ánh bạc">${fishSprite(sp, 'silver')}</span>
-            </div>
-          </div>
-          ${e.claimed ? '<button class="miniBtn ghost" disabled>Đã nhận</button>' : `<button class="miniBtn" data-book="${sp.id}" ${full ? '' : 'disabled'}>+${sp.bookBonus}<i class="gI"></i></button>`}
-        </div>`;
-      }).join('');
-    }
+    if (tab === 'book') renderBook(body);
   }
 
+  // Khách đặt đơn: lấy theo mã đơn nên mở lại vẫn đúng người đó
+  const KHACH = [['mai', 'Mai'], ['hung', 'Hùng'], ['linh', 'Linh'], ['khang', 'Khang'], ['vy', 'Vy'], ['tuan', 'Tuấn'], ['long', 'Long'], ['phu', 'Phú']];
+  const khach = id => { let h = 0; for (const c of id.slice(0, -1)) h = (h * 31 + c.charCodeAt(0)) % 9973; return KHACH[(h + Number(id.slice(-1)) * 3) % KHACH.length]; };
+
+  // Sách cá: mỗi loài một trang; màu đã có thì bơi thật, chưa có thì chỉ thấy bóng
+  const NET = { guppy: 'Nhanh nhẹn, thích lượn gần mặt nước.', goldfish: 'Chậm rãi, đuôi mềm, hay dạo gần đáy.', neon: 'Luôn bơi thành đàn.', betta: 'Thích một mình, vây xòe như lụa.', angel: 'Đứng thẳng, lướt nhẹ giữa bể.', koi: 'Điềm tĩnh, lượn chậm sát đáy.', discus: 'Hiền, gần như đứng yên.', arowana: 'Tuần tra ngay dưới mặt nước.' };
+  const MAUS = ['normal', 'silver', 'crystal', 'gold', 'rainbow'];
+  let trang = 0, mauXem = '';
+  function renderBook(body) {
+    const sp = A.SPECIES[trang], e = (st.book && st.book[sp.id]) || {}, co = MAUS.filter(v => e[v]), full = e.normal && e.gold && e.rainbow;
+    const v = mauXem || co[co.length - 1] || 'normal', has = !!e[v], fd = A.foodById(sp.food);
+    body.innerHTML = `<div class="bkStrip">${A.SPECIES.map((x, i) => `<button class="${i === trang ? 'on' : ''} ${MAUS.some(k => st.book?.[x.id]?.[k]) ? '' : 'bong'}" data-trang="${i}" aria-label="${x.name}">${fishSprite(x)}</button>`).join('')}</div>
+      <div class="bkStage ${has ? '' : 'bong'}">${fishSprite(sp, v)}</div>
+      <h3 class="bkName">${sp.name}</h3><p class="bkNet">${NET[sp.id]}</p>
+      <div class="bkFacts"><span><img class="fdI" src="food/${fd.id}.webp" alt="${fd.name}" title="${fd.name}">${fd.short}</span><span>${IC.clock}${fmtTime(sp.growSec)}</span><span>${A.tankById(sp.tank).short}</span></div>
+      <div class="bkMaus">${MAUS.map(k => `<button class="${k === v ? 'on' : ''} ${e[k] ? '' : 'bong'}" data-mau="${k}"><span class="v-${k}">${fishSprite(sp, k)}</span><small>${A.VARIANTS[k].name}</small></button>`).join('')}</div>
+      ${e.claimed ? `<p class="bkDone">${IC.ok}Đã nhận</p>` : full ? `<button class="btnGold" data-book="${sp.id}">Nhận ${sp.bookBonus}<i class="gI"></i></button>` : `<p class="bkDone">Đủ Thường, Hoàng kim, Cầu vồng: +${sp.bookBonus}<i class="gI"></i></p>`}`;
+    if (has && window.ReefFish) ReefFish.portrait(body.querySelector('.bkStage img'), sp.id, v, {calm: options.calm});
+    body.querySelector('.bkStrip .on').scrollIntoView({block: 'nearest', inline: 'center'});
+  }
+  (() => {   // vuốt ngang khung cá để sang trang
+    let x0 = null, y0 = 0;
+    $('panelBody').addEventListener('pointerdown', e => { x0 = e.target.closest('.bkStage') ? e.clientX : null; y0 = e.clientY; });
+    addEventListener('pointerup', e => { if (x0 === null) return; const d = e.clientX - x0; x0 = null; if (Math.abs(d) > 40 && Math.abs(d) > Math.abs(e.clientY - y0)) { trang = (trang + (d < 0 ? 1 : 7)) % 8; mauXem = ''; renderBook($('panelBody')); } });
+  })();
+
+  let beNow = '';
   function renderAll() {
+    if (beNow !== st.activeTank) { nuoc.go(st.activeTank, 0); beNow = st.activeTank; amBe(); }
     renderHeader();
     renderTankBar();
     renderFoodBar();
@@ -435,8 +346,17 @@
     else {
       renderHeader();
       renderTank();
-      if (tab === 'tank' && st.fish.length) renderPanel();
     }
+  }
+
+  // Sang bể khác: máy quay lướt ngang, nước và cá trôi cùng lúc
+  function sangBe(tid) {
+    if (tid === st.activeTank) return;
+    const at = id => A.TANKS.findIndex(t => t.id === id), dir = Math.sign(at(tid) - at(st.activeTank)), ms = 900, still = options.calm || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const inTank = tab === 'tank' || (tab === 'shop' && decor);
+    const swap = () => { st.activeTank = tid; beNow = tid; save(); amBe(); renderAll(); };
+    if (still || !inTank) { nuoc.go(tid, 0); swap(); return; }
+    if (scene.glide(dir, ms, swap)) { nuoc.go(tid, dir, ms); tieng('quay'); document.querySelectorAll('.tkBtn').forEach(b => { b.classList.toggle('on', b.dataset.tank === tid); b.setAttribute('aria-pressed', b.dataset.tank === tid); }); }
   }
 
   // Sự kiện chọn / mua bể
@@ -445,9 +365,7 @@
     if (!btn) return;
     const tid = btn.dataset.tank;
     if (st.tanks[tid] && st.tanks[tid].owned) {
-      st.activeTank = tid;
-      save();
-      renderAll();
+      sangBe(tid);
     } else {
       const t0 = A.tankById(tid), g0 = readWallet().gold;
       if (g0 < t0.cost) return toast('Chưa đủ Vàng (cần ' + t0.cost + ' Vàng).');
@@ -460,6 +378,7 @@
       save();
       toast(`Đã mở ${r.tank.name}!`);
       renderAll();
+      sangBe(tid);
     }
   });
 
@@ -504,6 +423,7 @@
         <div class="rvInfo">${rvInfo(sp, variant)}</div></div>
         <button type="button" class="rvGo gold">THẢ XUỐNG BỂ</button><div class="rvHint">Chạm để bỏ qua</div>`;
       document.body.appendChild(box);
+      if (window.ReefFish) ReefFish.portrait(box.querySelector('.rvFish img'), sp.id, variant, {calm});
       let phase = 0, closed = false; const timers = [];
       const at = (ms, fn) => timers.push(setTimeout(fn, ms));
       const close = () => { if (closed) return; closed = true; timers.forEach(clearTimeout); box.classList.add('out'); setTimeout(() => { box.remove(); done(); }, 320); };
@@ -535,7 +455,7 @@
         box.classList.remove('shaking'); box.classList.add('cracked'); lockOdds(); shellSplit(); rings();
         if (t >= 3 && !calm) { box.classList.add('quake'); setTimeout(() => box.classList.remove('quake'), 700); }
         if (t >= 3 && !calm) confetti();
-        tone(180, .25, 'sine', .3, 0, 60); tone(900, .08, 'square', .06, 0);
+        tieng('nut'); tone(180, .25, 'sine', .3, 0, 60);
         const burst = [[784, 1046, 1318], [880, 1175, 1568], [1046, 1318, 1760], [1046, 1568, 2093], [1046, 1318, 1568, 2093, 2637]][t];
         burst.forEach((f, i) => { tone(f, t >= 3 ? .9 : .5, 'triangle', .1, .05 + i * (t >= 3 ? .09 : .07)); tone(f * 2, .4, 'sine', .035, .06 + i * .07); });
         if (t >= 3) tone(130, .9, 'sine', .25, 0, 50);
@@ -547,7 +467,7 @@
         at(t <= 1 ? 2400 : 99999, close);
       };
       // rơi xuống → rung tăng dần (mỗi nhịp một tiếng tim đập) → nứt
-      sfxSplash();
+      tieng('tom', .5, .7);
       at(450, () => { phase = 1; box.classList.add('shaking'); });
       const beats = [600, 1050, 1450, 1800, 2100, 2350, 2550, 2720]; beats.forEach((ms, i) => at(ms + 450, () => { tone(70 + i * 6, .16, 'sine', .35 + i * .03, 0, 45); if (t) tone(420 + i * 90, .12, 'sine', .02 + t * .006, .02); buzz(8 + i * 2); }));
       // con trỏ chạy qua dải tỉ lệ, chậm dần rồi dừng đúng ô độ hiếm vừa tung (kèm tiếng tích tắc)
@@ -562,12 +482,13 @@
         lockAt = ms + 40;
       }
       at(lockAt, () => { box.classList.add('hint'); setGlow(cfg.c); odEls.forEach(o => o.classList.toggle('lock', o.dataset.v === variant)); });
-      [900, 1600, 2300].forEach((ms, i) => at(ms + 450, () => { box.classList.add('ck' + (i + 1)); tone(300 - i * 40, .07, 'square', .05); }));
+      [900, 1600, 2300].forEach((ms, i) => at(ms + 450, () => { box.classList.add('ck' + (i + 1)); tieng('nut', .5, .6 + i * .2) || tone(300 - i * 40, .07, 'square', .05); }));
       at(Math.max(3350, lockAt + 650), crack);
       box.addEventListener('click', e => { if (phase < 2) crack(); else if (box.classList.contains('ready') || e.target.closest('.rvGo')) close(); });
     });
   }
 
+  let mauLan = -1;   // bản thử: lần lượt đủ năm màu
   async function buyFishFlow(id) {
     const sp = A.byId(id), w0 = readWallet(), tk = A.tankById(st.activeTank);
     const ok = await confirmBox({
@@ -585,20 +506,20 @@
     writeWallet(r.goldAfter);
     save();
     const newId = st.nextFishId - 1;
+    if (MAU) { mauLan = (mauLan + 1) % 5; r.variant = st.fish.find(x => x.id === newId).variant = ['normal', 'rainbow', 'gold', 'crystal', 'silver'][mauLan]; }
     await revealFish(sp, r.variant);
     tab = 'tank'; decor = false;
     document.querySelectorAll('.rTabs [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === 'tank'));
     renderAll();
-    sfxSplash();
+    tieng('tom');
     scene.dropIn(newId);
     toast(r.variant !== 'normal' ? `Đã thả ${sp.name} ${A.VARIANTS[r.variant].name} vào ${tk.name}!` : `Đã thả ${sp.name} vào ${tk.name}!`);
   }
 
   // Sự kiện mua thức ăn (có xác nhận)
-  $('foodBar').addEventListener('click', async e => {
-    const btn = e.target.closest('.fdBuy');
-    if (!btn) return;
-    const fd = A.foodById(btn.dataset.food);
+  $('foodBar').addEventListener('click', e => { const btn = e.target.closest('.fdBuy'); if (btn) buyFood(btn.dataset.food); });
+  async function buyFood(id) {
+    const fd = A.foodById(id);
     const w0 = readWallet();
     if (w0.gold < fd.cost) return toast('Chưa đủ Vàng (cần ' + fd.cost + ' Vàng).');
     const have = (st.food && st.food[fd.id]) || 0;
@@ -615,10 +536,16 @@
     if (!r.ok) return toast(r.err);
     writeWallet(r.goldAfter);
     save();
-    sfxPellets();
+    tieng('rac');
     toast(`Đã mua +${r.qtyAdded} ${r.food.name} (-${r.food.cost} Vàng)`);
     renderAll();
-  });
+  }
+  $('panelCount').onclick = e => { if (e.target.closest('[data-shop-guide]')) showShopGuide(0); };
+  $('feedAll').onclick = () => scene.feed();
+  $('tankList').onclick = () => showTankList();
+  // Chạm cá: con đã lớn thì mở bảng luôn (để bán); con đang lớn thì hiện giờ, chạm lần nữa mới mở bảng
+  function onFish(f, again) { if (!f.mature && !again) return false; showFishDetail(f.id); return true; }
+  $('tankCanvas').addEventListener('click', e => { if (e.target.closest('[data-go]')) document.querySelector('[data-tab=shop]').click(); });
 
   $('styleTank').onclick = () => {
     decor = true;
@@ -627,7 +554,7 @@
   $('stock').onclick = () => { decor = false; renderPanel(); };
   $('objects').onclick = () => { decor = true; renderPanel(); };
 
-  $('btnExpand').addEventListener('click', async () => {
+  async function expandTank() {
     const c0 = A.nextSlotCost(st.tanks[st.activeTank].slots), g0 = readWallet().gold;
     if (c0 === null) return;
     if (g0 < c0) return toast('Chưa đủ Vàng (cần ' + c0 + ' Vàng).');
@@ -640,7 +567,7 @@
     save();
     toast(`Đã mở rộng ${A.tankById(st.activeTank).name} lên ${r.slots} ô!`);
     renderAll();
-  });
+  }
 
   document.querySelectorAll('.rTabs [data-tab]').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -666,6 +593,7 @@
     const w = readWallet();
     writeWallet(w.gold + pay.paid);
     if (window.LumaGold && pay.paid > 0) LumaGold.gain(pay.paid, { to: w.gold + pay.paid });
+    scene.leave(f);
     save();
     toast(`Bán ${r.species.name} +${pay.paid} Vàng${pay.capped ? ' (vượt mức lời trong ngày, phần vượt chỉ nhận 20%)' : ''}${r.leveledUp ? ` · Lên cấp ${r.level}!` : ''}`, pay.capped ? 4200 : 2600);
     renderAll();
@@ -701,7 +629,7 @@
       if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; }
     }, true);
   }
-  dragScroll($('panelBody'), () => document.querySelector('.reef').dataset.view === 'tank' ? 'x' : 'y'); // màn Bể cá: danh sách cá cuộn ngang
+  dragScroll($('panelBody'), 'y');
 
   function ensureDetailEl() {
     let el = $('fishDetail');
@@ -713,6 +641,7 @@
       $('stage').appendChild(el);
       el.addEventListener('click', e => {
         if (e.target === el || e.target.closest('[data-fd-close]')) { el.hidden = true; return; }
+        if (e.target.closest('[data-fd-expand]')) { el.hidden = true; expandTank(); return; }
         const openBtn = e.target.closest('[data-fd-open]');
         if (openBtn) { showFishDetail(Number(openBtn.dataset.fdOpen)); return; }
         const sellBtn = e.target.closest('[data-fd-sell]');
@@ -737,16 +666,16 @@
     const pw = (S && S.VARIANT_POWER && S.VARIANT_POWER[f.variant]) || 1;
     const pk = S && S.perkOf ? S.perkOf(f.speciesId, pw) : null;
     const pkLines = S && S.perkLines ? S.perkLines(f.speciesId, pw) : [];
-    const swimSkill = pk ? pk.text + (pkLines.length ? ' · ' + pkLines.join(', ') : '') : 'Không có';
+    const swimSkill = pk ? '<span>' + pk.text + '</span>' + pkLines.map(x => '<br><span>' + x + '</span>').join('') : 'Không có';
     const el = ensureDetailEl();
     el.innerHTML = `<div class="fdSheet">
-      <div class="fdHero v-${f.variant || 'normal'}">${fishSprite(sp, f.variant)}</div>
+      <div class="fdHero to v-${f.variant || 'normal'}">${fishSprite(sp, f.variant)}</div>
       <h3>${sp.name}</h3>
-      <div class="fdSub">${vInfo.name}${badge ? ' · ' + badge : ''}</div>
+      <div class="fdSub"><span>${vInfo.name}</span>${badge ? ' · ' + badge : ''}</div>
       <div class="fdProg"><i style="width:${(info.pct * 100).toFixed(1)}%"></i></div>
       <div class="fdStats">
         <div><span>Trạng thái</span><b>${statusText} (${pct}%)</b></div>
-        <div><span>Thức ăn</span><b>${fd.name} (${f.feedCount}/2)</b></div>
+        <div><span>Thức ăn</span><b><span>${fd.name}</span> <span>${f.feedCount}/2</span></b></div>
         <div><span>Môi trường</span><b>${tk ? tk.name : 'Hồ Cá VIP'}</b></div>
         <div><span>Kỹ năng SWIM</span><b>${swimSkill}</b></div>
         <div><span>Giá bán</span><b>${info.mature ? sellNow(f) : A.sellPrice(f)} Vàng${info.mature && quoteOf(f).capped ? '<small class="fdCap">Vượt mức lời trong ngày, phần vượt chỉ nhận 20%</small>' : ''}</b></div>
@@ -757,13 +686,15 @@
       </div>
     </div>`;
     el.hidden = false;
+    if (window.ReefFish) ReefFish.portrait(el.querySelector('.fdHero img'), sp.id, f.variant || 'normal', {pct: info.mature ? 1 : info.pct, hungry: info.hungry, look: true, calm: options.calm});
   }
 
   // Bảng liệt kê cá trong bể: tổng số, từng loài, từng con (chạm một con để xem chi tiết)
   function showTankList() {
     const list = A.fishInTank(st, st.activeTank), tk = A.tankById(st.activeTank), slots = (st.tanks[st.activeTank] || {}).slots || list.length;
+    const ex = A.nextSlotCost(slots);
     const bySp = {}; list.forEach(f => { const n = A.byId(f.speciesId).name; bySp[n] = (bySp[n] || 0) + 1; });
-    const sum = Object.keys(bySp).map(n => `${n} ×${bySp[n]}`).join(' · ') || 'Chưa có cá';
+    const sum = Object.keys(bySp).map(n => `<span>${n}</span> ×${bySp[n]}`).join(' · ') || 'Chưa có cá';
     const el = ensureDetailEl();
     el.innerHTML = `<div class="fdSheet">
       <h3>${tk ? tk.name : 'Bể cá'}</h3>
@@ -771,10 +702,10 @@
       <div class="fdList">${list.map(f => {
         const sp = A.byId(f.speciesId), info = A.fishStage(f), vi = A.VARIANTS[f.variant] || A.VARIANTS.normal;
         const stt = info.mature ? 'Trưởng thành' : info.hungry ? 'Đang đói' : `Còn ${fmtTime(info.remainSec)}`;
-        return `<button type="button" class="fdRow" data-fd-open="${f.id}"><span class="fdThumb v-${f.variant || 'normal'}">${fishSprite(sp, f.variant)}</span>
-          <span class="fdTx"><b>${sp.name}</b><small>${vi.name} · ${stt} · ${info.mature ? sellNow(f) : A.sellPrice(f)} Vàng</small></span></button>`;
+        return `<div class="fdLine"><button type="button" class="fdRow" data-fd-open="${f.id}"><span class="fdThumb v-${f.variant || 'normal'}">${fishSprite(sp, f.variant)}</span>
+          <span class="fdTx"><b>${sp.name}</b><small><span>${vi.name}</span> · <span>${stt}</span></small></span></button>${info.mature ? `<button class="miniBtn" data-fd-sell="${f.id}">Bán +${sellNow(f)}<i class="gI"></i></button>` : `<span class="fdPct">${Math.round(info.pct * 100)}%</span>`}</div>`;
       }).join('')}</div>
-      <div class="fdBtns"><button class="btnSub" data-fd-close="1">Đóng</button></div></div>`;
+      <div class="fdBtns">${ex === null ? '' : `<button class="btnSub" data-fd-expand="1" ${readWallet().gold < ex ? 'disabled' : ''}>Thêm 1 ô · ${ex}<i class="gI"></i></button>`}<button class="btnSub" data-fd-close="1">Đóng</button></div></div>`;
     el.hidden = false;
   }
 
@@ -829,10 +760,10 @@
       }).join('')}</div>`;
     const p1Html = `<h3>Cách nuôi &amp; săn cá hiếm</h3>
       <div class="sgTips">
-        <div><b>1. Kéo thức ăn vào bể</b><small>Mua thức ăn ở thanh trên, kéo thả trực tiếp vào bể cho cá đang đói (ăn đủ 2 lần để lớn nhanh).</small></div>
-        <div><b>2. Cá săn mồi &amp; cá mồi</b><small>Cá có nhãn ⚠ Săn mồi khi đói có thể ăn cá mồi nhỏ cùng bể — nhớ cho ăn đúng giờ.</small></div>
+        <div><b>1. Chạm mặt nước để cho ăn</b><small>Mỗi con đang đói được một phần đúng loại. Muốn thả đúng chỗ thì kéo thức ăn vào bể. Cá ăn đủ 2 lần mới lớn hết.</small></div>
+        <div><b>2. Cá săn mồi &amp; cá mồi</b><small>Cá săn mồi khi đói có thể ăn cá mồi nhỏ cùng bể — nhớ cho ăn đúng giờ.</small></div>
         <div><b>3. Thu hoạch &amp; giao đơn</b><small>Cá trưởng thành bán lấy Vàng hoặc giao vào mục <b>Đơn hàng</b> để nhận thưởng cao hơn.</small></div>
-        <div><b>4. Dùng cá trong LUMA SWIM</b><small>Bấm giữ con cá đang bơi (hoặc bấm dòng cá trong bể) để xem <b>Kỹ năng SWIM</b> chi tiết của nó.</small></div>
+        <div><b>4. Dùng cá trong LUMA SWIM</b><small>Bấm giữ con cá đang bơi để xem <b>Kỹ năng SWIM</b> chi tiết của nó.</small></div>
       </div>`;
     let el = $('shopGuide');
     if (!el) {
@@ -858,8 +789,6 @@
     el.hidden = false;
   }
 
-  $('panelCount').addEventListener('click', e => { if (e.target.closest('[data-tank-list]')) showTankList(); });
-  $('panelTitle').addEventListener('click', () => { if (document.querySelector('.reef').dataset.view === 'tank') showTankList(); });
   $('panelBody').addEventListener('click', async e => {
     const btn = e.target.closest('button');
     if (!btn) {
@@ -867,6 +796,10 @@
       if (row) showFishDetail(Number(row.dataset.fishId));
       return;
     }
+    if (btn.dataset.trang) { trang = Number(btn.dataset.trang); mauXem = ''; renderBook($('panelBody')); return; }
+    if (btn.dataset.mau) { mauXem = btn.dataset.mau; renderBook($('panelBody')); return; }
+    if (btn.dataset.tankList) { showTankList(); return; }
+    if (btn.dataset.goto) { const to = A.tankById(btn.dataset.goto); if (st.tanks[to.id].owned) sangBe(to.id); else document.querySelector('[data-tank=' + to.id + ']').click(); return; }
     if (btn.dataset.shopGuide) { showShopGuide(0); return; }
     if (btn.dataset.go) {
       decor = false;
@@ -889,6 +822,7 @@
       if (pick.better && !await askLose(pick.fish, 'GIAO CÁ QUÝ HƠN ĐƠN CẦN', `Trong bể chỉ còn con này hợp đơn. Bán riêng được <b>${sellNow(pick.fish)}</b> Vàng.`, 'VẪN GIAO')) return;
       const r = A.deliverToOrder(st, ord.id, pick.fish.id, Date.now());
       if (!r.ok) return toast(r.err);
+      scene.leave(pick.fish);
       let pay = {paid: 0};
       if (r.goldReward > 0) { pay = A.reefPay(st, r.goldReward, todayIso(), r.cost); writeWallet(readWallet().gold + pay.paid); if (window.LumaGold && pay.paid > 0) { if (r.allCompleted) LumaReward.show({ title: 'Đủ cả 3 đơn hàng', gold: pay.paid, to: readWallet().gold, tier: 4 }); else LumaGold.gain(pay.paid, { to: readWallet().gold }); } }
       save();
@@ -908,6 +842,7 @@
 
   ensureDetailEl().hidden = true;   // tạo sẵn để kit/look.js theo dõi được và làm mờ cảnh phía sau khi bảng mở
   doTick();
+  if (MAU) { document.querySelector('[data-tab=shop]').click(); toast('Bản thử: mua Cá Koi, lớn trong 36 giây. Không đụng bể và ví thật.', 6000); }
   // cho bạn bè ngắm bể (kit/live.js): gửi cả bể khi có thay đổi; máy người xem tự cho cá bơi
   if (window.LumaLive) LumaLive.game({id: 'reef', rate: 1, label: () => A.tankById(st.activeTank).name,
     snap: () => ({st: 'play', s: st}),
