@@ -100,7 +100,7 @@ sc.cycles.samples = 32 if QUICK else 256; sc.cycles.use_denoising = True
 sc.view_settings.view_transform = 'Standard'
 
 # ---------- nướng chỉ mặt đường ----------
-W, H = 1024, 768
+W, H = (1024, 768) if "sd" in sys.argv else (2048, 1536)      # mặc định HD; thêm  -- sd  để nướng bản 1024
 img = bpy.data.images.new('road_bake', W, H)
 tn = nt.nodes.new('ShaderNodeTexImage'); tn.image = img; nt.nodes.active = tn
 bpy.ops.object.select_all(action='DESELECT'); ground.select_set(True); bpy.context.view_layer.objects.active = ground

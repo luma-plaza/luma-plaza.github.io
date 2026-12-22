@@ -10,7 +10,7 @@ const lsJ = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); }
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const todayIso = () => new Date().toLocaleDateString('sv-SE');
 const fmt = n => Number(n).toLocaleString('vi-VN');
-const prefs = () => Object.assign({sfx: true, music: true, hap: true, calm: false, svol: .9, mvol: .8, swipe: 1}, lsJ(K_PREFS) || {});
+const prefs = () => Object.assign({sfx: true, music: true, hap: true, calm: false, svol: .9, mvol: .8, swipe: 1, gfx: 0}, lsJ(K_PREFS) || {});
 const setPref = (k, v) => lsSet(K_PREFS, Object.assign(lsJ(K_PREFS) || {}, {[k]: v}));
 const calm = () => { const c = prefs().calm; return c === undefined || c === null ? matchMedia('(prefers-reduced-motion: reduce)').matches && !Q.has('motion') : !!c; };   // chưa chọn thì theo hệ điều hành; đã chọn trong Cài đặt thì theo lựa chọn
 
@@ -384,7 +384,15 @@ function buildModel(o) {
   else if (o.type === 'pearl') { const p = part('pearl', MV.pearl); p.position.y = 1.0; g.add(p); }
   world.add(g); return g;
 }
-const ROAD_L = 12, ROAD_N = 8, roadTiles = []; let roadInst = null;
+const ROAD_L = 12, ROAD_N = 8, roadTiles = []; let roadInst = null, roadGfx = null;
+const gfxSaved = () => lsJ('lpSwimGfxAuto');
+function gfxTier() {                                   // 0 tự động, 1 nhẹ, 2 đẹp
+  const p = (+prefs().gfx) | 0; if (p === 1) return 'sd'; if (p === 2) return 'hd';
+  if (gfxSaved() === 'sd') return 'sd';
+  return (navigator.deviceMemory || 4) >= 4 && (navigator.hardwareConcurrency || 4) >= 6 ? 'hd' : 'sd';
+}
+let gfx = gfxTier();
+function applyGfx() { const t = gfxTier(); if (t !== gfx) { gfx = t; if (roadGfx) roadGfx.swap(t); } }
 function applyModels() {
 
   fish.clear(); fish.add(part('fish_body', MV.body)); tail = part('fish_tail', MV.body); fish.add(tail); fish.scale.setScalar(1.3);
@@ -553,8 +561,17 @@ const stripGeos = [];
 function attachStrips(tile, i) { const rb = new THREE.Mesh(ribbonGeo, ribbonMat); rb.position.y = .07; tile.add(rb); if (!stripGeos[i % STRIP_N]) stripGeos[i % STRIP_N] = stripGeo(1000 + i * 977); const m = new THREE.Mesh(stripGeos[i % STRIP_N], stripMat); tile.add(m); tile.userData.strip = m; }
 /* đường cát nướng sáng bằng Blender (models/road.glb + img/road_bake.webp): 8 đoạn lát nối đuôi, trôi về phía cá; ẩn sàn vẽ tạm khi nạp xong, lỗi thì giữ sàn tạm */
 new GLTFLoader().load('models/road.glb', gl => {
-  const tex = new THREE.TextureLoader().load('img/road_bake.webp'); tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  /* Chất lượng đồ họa: 'hd' = ảnh đường 2048×1536 + lớp hạt mịn + lọc dị hướng 8; 'sd' = ảnh 1024×768 như cũ (máy yếu). Tự chọn theo máy, tự hạ khi tụt khung, chỉnh tay trong Cài đặt. */
+  const loadRoad = (u, an) => { const t = new THREE.TextureLoader().load(u); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = an; return t; };
+  const tex = loadRoad(gfx === 'hd' ? 'img/road_bake.webp' : 'img/road_bake_sd.webp', gfx === 'hd' ? 8 : 4);
+  const detTex = new THREE.TextureLoader().load('img/road_detail.webp'); detTex.wrapS = detTex.wrapT = THREE.RepeatWrapping; detTex.flipY = false; detTex.anisotropy = 4;
+  const detU = {value: gfx === 'hd' ? .34 : 0};
   const gMat = new THREE.MeshBasicMaterial({map: tex, toneMapped: false, color: 0xd4d4d4});
+  gMat.onBeforeCompile = sh => {                      // lớp hạt cát lặp lại nhân lên ảnh nướng: thêm chi tiết mịn mà không tốn thêm tam giác
+    sh.uniforms.dMap = {value: detTex}; sh.uniforms.uDet = detU;
+    sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'uniform sampler2D dMap; uniform float uDet;\nvoid main() {').replace('#include <map_fragment>', '#include <map_fragment>\n  if (uDet > .001) diffuseColor.rgb *= 1.0 + (texture2D(dMap, vMapUv * vec2(16., 12.)).r - .5) * uDet * 2.0;');
+  };
+  roadGfx = {mat: gMat, detU, an: t => { tex.anisotropy = t === 'hd' ? 8 : 4; }, swap: t => { const nt = loadRoad(t === 'hd' ? 'img/road_bake.webp' : 'img/road_bake_sd.webp', t === 'hd' ? 8 : 4); gMat.map.dispose(); gMat.map = nt; gMat.needsUpdate = true; detU.value = t === 'hd' ? .34 : 0; }};
   let ground = null, peb = null; gl.scene.traverse(o => { if (o.isMesh) { if (o.name.startsWith('road_ground')) ground = o; else if (o.name.startsWith('road_pebbles')) peb = o; } });
   if (!ground) return;
   /* 8 đoạn lát đường vẽ bằng InstancedMesh: mặt đường, sỏi, dải lụa, 2 kiểu dải trang trí = 5 lệnh vẽ (trước là 32) */
@@ -993,13 +1010,13 @@ function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false
 function overlay(html) {
   const gl = $('goals'); if (gl) gl.style.visibility = html ? 'hidden' : 'visible';
   const o = $('overlay'); o.hidden = !html; o.innerHTML = html ? '<div>' + html + '</div>' : '';
-  o.querySelectorAll('.sets input[type=range]').forEach(i => { i.oninput = () => { setPref(i.dataset.k, +i.value); const em = o.querySelector('em[data-v="' + i.dataset.k + '"]'); if (em) { const v = +i.value; em.textContent = i.dataset.k === 'svol' ? Math.round(v * 100) + '%' : v < .95 ? 'Chậm' : v > 1.05 ? 'Nhạy ×' + String(v).replace('.', ',') : 'Vừa'; } }; });
+  o.querySelectorAll('.sets input[type=range]').forEach(i => { i.oninput = () => { setPref(i.dataset.k, +i.value); if (i.dataset.k === 'gfx') { if (!+i.value) lsSet('lpSwimGfxAuto', null); applyGfx(); } const em = o.querySelector('em[data-v="' + i.dataset.k + '"]'); if (em) { const v = +i.value; em.textContent = i.dataset.k === 'gfx' ? ['Tự động', 'Nhẹ', 'Đẹp'][v | 0] : i.dataset.k === 'svol' ? Math.round(v * 100) + '%' : v < .95 ? 'Chậm' : v > 1.05 ? 'Nhạy ×' + String(v).replace('.', ',') : 'Vừa'; } }; });
   o.querySelectorAll('.sets input[type=checkbox]').forEach(i => { i.onchange = () => { setPref(i.dataset.k, i.checked); unlock(); if (i.dataset.k === 'music') musicSet(mode === 'play' || mode === 'paused', mode !== 'play'); }; });
 }
 const settingsHtml = () => {
   const p = prefs(), row = (k, label) => '<label>' + label + '<input type="checkbox" data-k="' + k + '"' + (p[k] !== false ? ' checked' : '') + '></label>';
   const rng = (k, label, min, max, step, fmtv) => '<label class="rng"><span>' + label + '<em data-v="' + k + '">' + fmtv(p[k]) + '</em></span><input type="range" data-k="' + k + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + p[k] + '"></label>';
-  return '<div class="sets">' + row('music', 'Nhạc nền') + row('sfx', 'Âm thanh') + rng('svol', 'Âm lượng hiệu ứng', 0, 1, .05, v => Math.round(v * 100) + '%') + row('hap', 'Rung') + rng('swipe', 'Độ nhạy vuốt', .6, 1.6, .1, v => v < .95 ? 'Chậm' : v > 1.05 ? 'Nhạy ×' + String(v).replace('.', ',') : 'Vừa') + '<label>Giảm chuyển động<input type="checkbox" data-k="calm"' + (calm() ? ' checked' : '') + '></label></div>';
+  return '<div class="sets">' + row('music', 'Nhạc nền') + row('sfx', 'Âm thanh') + rng('svol', 'Âm lượng hiệu ứng', 0, 1, .05, v => Math.round(v * 100) + '%') + row('hap', 'Rung') + rng('gfx', 'Đồ họa', 0, 2, 1, v => ['Tự động', 'Nhẹ', 'Đẹp'][v | 0]) + rng('swipe', 'Độ nhạy vuốt', .6, 1.6, .1, v => v < .95 ? 'Chậm' : v > 1.05 ? 'Nhạy ×' + String(v).replace('.', ',') : 'Vừa') + '<label>Giảm chuyển động<input type="checkbox" data-k="calm"' + (calm() ? ' checked' : '') + '></label></div>';
 };
 /* chọn cá từ Hồ Cá (lpFishState): mỗi loài một kỹ năng nhỏ, màu thân theo loài */
 const FISH_COL = {guppy: '#ff8a5b', goldfish: '#ff9f1c', neon: '#38bdf8', betta: '#a855f7', angel: '#e2e8f0', koi: '#ef4444', discus: '#14b8a6', arowana: '#f59e0b'};
@@ -1520,7 +1537,7 @@ function frame(now) {
   if (dt > 0) { fpsAcc += dt; fpsN++; frameRing[frameI++ % 300] = dt * 1000; }
   if (now - fpsT > 1000) {
     const avg = fpsN ? fpsAcc / fpsN * 1000 : 0; fpsT = now;
-    if (mode === 'play') { if (avg > 22 && scale > .6) { if (++slow >= 2) { scale = Math.max(.6, scale - .12); resize(); slow = 0; } } else slow = 0; if (avg < 13 && scale < MAXK) { if (++fast >= 5) { scale = Math.min(1, scale + .1); resize(); fast = 0; } } else fast = 0; }
+    if (mode === 'play') { if (avg > 22 && scale > .6) { if (++slow >= 2) { scale = Math.max(.6, scale - .12); resize(); slow = 0; if (scale <= .72 && gfx === 'hd' && !((+prefs().gfx) | 0)) { lsSet('lpSwimGfxAuto', 'sd'); applyGfx(); } } } else slow = 0; if (avg < 13 && scale < MAXK) { if (++fast >= 5) { scale = Math.min(1, scale + .1); resize(); fast = 0; } } else fast = 0; }
     if (Q.has('fps')) $('fps').textContent = (fpsN).toFixed(0) + ' fps ' + avg.toFixed(1) + ' ms\n' + renderer.info.render.calls + ' lệnh vẽ ' + (renderer.info.render.triangles / 1000).toFixed(1) + 'k tg  nét ' + scale.toFixed(2);
     fpsAcc = 0; fpsN = 0;
   }
@@ -1533,5 +1550,5 @@ window.LUMA_SWIM = {perf() {
   const n = Math.min(300, frameI), a = Array.from(frameRing.slice(0, n)).filter(x => x > 0).sort((x, y) => x - y);
   if (!a.length) return null; const avg = a.reduce((s, x) => s + x, 0) / a.length;
   return {frames: a.length, fps: +(1000 / avg).toFixed(1), avgMs: +avg.toFixed(2), p95Ms: +a[Math.floor(a.length * .95)].toFixed(1), worstMs: +a[a.length - 1].toFixed(1), renderMs: +renderMs.toFixed(2), scale: +scale.toFixed(2), calls: renderer.info.render.calls, tris: renderer.info.render.triangles, jank: a.filter(x => x > 33).length};
-}, game: () => g, mode: () => mode};
+}, game: () => g, mode: () => mode, gfx: () => gfx};
 window.SWIM = {bgm, get g() { return g; }, get mode() { return mode; }, start, R, info: () => renderer.info.render};

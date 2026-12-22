@@ -2,7 +2,7 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 22/12/2026 — `lpz-v243`)
+## Hiện tại (cập nhật 22/12/2026 — `lpz-v244`)
 
 - **Git & deploy**: `master` đã push đến `lpz-v210`; commit `lpz-v211` (nhạc thích ứng + tài liệu) push cùng bản bàn giao này. Web live https://luma-plaza.github.io. Server deploy lại 22/12 (Worker version `a85ef12e-2e02-4a91-847e-8c550befdc9d`, chỉ thêm khóa thống kê `bs bu bd by`). Cache: `sw.js` `BAN='lpz-v211'`, `poker/sw.js` `lp-v70`; Blocks: `blocks.js?v=114`, `tetris.js?v=7`, `bot.js?v=1`, `blocks.css?v=108`.
 - **Vừa xong** (`npm test` ĐẠT hết: Plaza 10, Reef 15, Blocks 38, Swim 28, Poker 151, Server 61 + 35; kế hoạch ở `docs/KE-HOACH-BLOCKS.md` §11):
@@ -13,6 +13,7 @@
   - v210: **bảng điểm bạn bè** trong tab Bạn bè của Plaza (Marathon / Hôm nay / Sprint / Ultra, có cả mình), dữ liệu qua thống kê công khai `bs bu bd by`.
   - v211: nhạc thích ứng (bàn sắp đầy: nhạc nhỏ 40%, nhanh +5%).
   - v212: nút Back của điện thoại trong Reef/Blocks/Swim/Poker hỏi "Về sảnh Plaza?" (`kit/confirm.js`, mục lịch sử đệm `lpGuard`); đã bỏ `bake_*.png`, `room.blend` khỏi Git (còn trên máy, vào `.gitignore`); commit lớp `aaa.css` "ĐỘ ĐỌC" (`?v=159`).
+  - v244: **Swim đồ họa đẹp hơn không tăng lệnh vẽ**: nướng lại ảnh đường bằng Blender 5.3 ở 2048×1536 (`build_road.py`, thêm `-- sd` để nướng 1024), 34 KB; ảnh cũ giữ làm `road_bake_sd.webp`; lớp hạt cát lặp `road_detail.webp` nhân lên mặt đường (shader `onBeforeCompile`), lọc dị hướng 8. Hai mức `hd`/`sd`: tự chọn theo máy (RAM ≥4 GB và ≥6 nhân → hd), tự hạ xuống sd và nhớ (`lpSwimGfxAuto`) khi độ nét tụt ≤0,72; thanh "Đồ họa" Tự động/Nhẹ/Đẹp trong Cài đặt Swim (`lpPrefs.gfx`). Máy dev: hd 60 FPS, 70 lệnh vẽ. Chưa làm normal map, bóng mềm. Chưa thử Android yếu — cần Sếp gõ `?fps` đọc FPS.
   - v243: Swim: 8 đoạn lát đường (mặt đường, sỏi, dải lụa, dải trang trí hai bên) gộp InstancedMesh, 32→5 lệnh vẽ; dải trang trí còn 2 kiểu xen kẽ (trước 8). Lệnh vẽ máy dev 54–92 (trước 70–115), 60 FPS; qua khúc cua đường vẫn liền.
   - v242: Swim: **ngọc trai gộp InstancedMesh** (lõi + vòng + ánh sao = 3 lệnh vẽ cho mọi viên, tối đa 160). Lệnh vẽ máy dev còn ~70–115 (trước 65–152). Còn lại chủ yếu trang trí hai bên đường (8 cụm × 4 mesh) và chướng ngại; chưa gộp.
   - v239: **Swim B3 + E**: chướng ngại động (sau 450 m, chỉ ở hàng thưa, +0,5 giây giãn cách): **cá mập lao ngang** sang làn trống trong 0,6 giây, **đá lăn** nhanh thêm 7 m/s; cả hai báo trước ≥1,15 giây (vệt đỏ nhấp nháy trên sàn, tiếng); luôn còn làn thứ ba. Giảm lệnh vẽ Swim: gộp đàn cá nền (28→4), ngọc trai xa chỉ vẽ lõi, cắt vật thể xa hơn 52 m (sương đã che); đo máy dev 65–152 lệnh (trước 128–186), 60 FPS, ~14–32k tam giác — vẫn chưa đạt 80 ở đoạn nhiều cua/cầu. Hồ sơ: nút **+** đầu tiên trong hộp chọn avatar để thêm ảnh từ máy (cắt vuông 192px, lưu `lpPhoto`, chỉ ở máy này; Poker đọc chung). Swim selftest 36.
