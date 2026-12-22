@@ -474,4 +474,8 @@ LpLang.add({
   "Sang game khác?": "Go to another game?",
   "SANG LUÔN": "GO NOW",
   "Thay đổi sẽ áp dụng khi bạn mở lại game.": "Changes apply when you reopen the game.",
+  "Tin đã thu hồi": "Message unsent",
+  "Rủ bạn chơi {0}": "Invites you to play {0}",
+  "Tin này không còn.": "This message is gone.",
+  "Chỉ thu hồi được tin trong 24 giờ.": "You can only unsend within 24 hours.",
 });

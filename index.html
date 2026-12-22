@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8"><meta name="color-scheme" content="dark">
-<script src="kit/i18n.js?v=7"></script><script src="kit/hold-tip.js?v=2"></script><script src="kit/lang/en-chung.js?v=12"></script><script src="kit/lang/en-plaza.js?v=9"></script>
+<script src="kit/i18n.js?v=7"></script><script src="kit/hold-tip.js?v=2"></script><script src="kit/lang/en-chung.js?v=13"></script><script src="kit/lang/en-plaza.js?v=10"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0d0911">
 <meta name="description" content="LUMA Plaza — siêu game nhiều thế giới dùng chung ví Vàng, bạn bè và tài khoản Google.">
@@ -17,7 +17,7 @@
 <title>LUMA PLAZA</title>
 <link rel="preload" href="fonts/baloo2-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="kit/kit.css?v=98">
-<link rel="stylesheet" href="plaza/plaza.css?v=144">
+<link rel="stylesheet" href="plaza/plaza.css?v=145">
 <link rel="stylesheet" href="kit/aaa.css?v=170">
 <link rel="stylesheet" href="kit/look.css?v=3">
 <script src="kit/gfx.js?v=1"></script><script src="kit/scene.js?v=4"></script><script src="kit/look.js?v=1"></script>
@@ -31,7 +31,7 @@
 var two=/[?&](lobby=2d|srv=)/.test(q)||(o?o==='2d':localStorage.getItem('lpLobby')==='2d'||(navigator.connection&&navigator.connection.saveData));
 if(!two){var c=document.createElement('canvas');two=!(c.getContext('webgl2')||c.getContext('webgl'));}
 if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace('sanh3d/index.html'+(/[?&](open|chat)=/.test(q)?q:''));}else s.setItem('lpSanh','2d');}catch(e){}})();</script>
-<script src="kit/back.js?v=4"></script>
+<script src="kit/back.js?v=5"></script>
 </head>
 <body class="v16">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -83,7 +83,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace('sanh
       <div id="zones"></div>
 
 <span id="vaultInfo" hidden></span><span id="syncTag" hidden></span>
-      <div id="lpVer" style="text-align:center;padding:4px 0 6px;font:600 10.5px/1 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:.05em;color:rgba(255,244,210,.52);text-shadow:0 1px 3px #000">v0.3.0 · build lpz-v333</div>
+      <div id="lpVer" style="text-align:center;padding:4px 0 6px;font:600 10.5px/1 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:.05em;color:rgba(255,244,210,.52);text-shadow:0 1px 3px #000">v0.3.0 · build lpz-v334</div>
     </div>
 
     <!-- Thanh 5 thẻ đáy ghi rõ Plaza -->
@@ -238,10 +238,6 @@ if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace('sanh
         </div>
       </div>
       <div class="pfLv"><div class="pfBar"><i id="pfXp" style="width:0%"></i></div></div>
-      <details class="frAcc" id="pfVoice"><summary><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><b>Gọi thoại với bạn bè</b></summary>
-        <p class="frEmpty" style="margin:2px 0 8px">Chỉ bạn bè thấy. Họ chạm để mở Messenger/Zalo và gọi.</p>
-        <input id="pfMsgr" class="din" maxlength="60" placeholder="Tên Messenger (m.me/…)" autocomplete="off" style="margin-bottom:8px">
-        <input id="pfZalo" class="din" maxlength="16" inputmode="tel" placeholder="Số Zalo" autocomplete="off"></details>
       <div class="dsec"><span>Tổng tiến trình</span><small id="pfAchTxt"></small></div>
       <div class="pfTot"><b id="pfPct">0%</b><div class="pfBar big"><i id="pfPctBar" style="width:0%"></i></div></div>
             <div class="pfGames" id="pfGames"></div>
@@ -303,7 +299,8 @@ if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace('sanh
 <script src="plaza/webbar.js"></script>
 <script src="kit/quests.js?v=7"></script>
 <script src="kit/icons.js?v=5"></script>
-<script>window.LP_PLAZA_FR=1</script><script src="kit/friends-live.js?v=8"></script>
-<script src="plaza/plaza.js?v=159"></script>
+<script>window.LP_PLAZA_FR=1</script><script src="kit/friends-live.js?v=9"></script>
+<script src="plaza/nhan-tin.js?v=1"></script>
+<script src="plaza/plaza.js?v=160"></script>
 </body>
 </html>

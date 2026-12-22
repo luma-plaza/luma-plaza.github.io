@@ -5,7 +5,7 @@ let bad = 0; const res = [], ok = (c, n, x) => { res.push((c ? 'ok   ' : 'FAIL '
 let T = 1e6; const now = () => T;
 const ctx = () => { let a = []; return { acceptWebSocket(ws, tags) { ws.tags = tags; a.push(ws); }, getWebSockets: t => a.filter(w => w.readyState === 1 && (!t || w.tags.includes(t))) }; };
 const sock = () => ({ readyState: 1, got: [], send(x) { this.got.push(JSON.parse(x)); }, close(c) { this.readyState = 3; this.code = c; }, serializeAttachment(o) { this.at = structuredClone(o); }, deserializeAttachment() { return this.at; } });
-const kho = () => { const m = new Map(); return { get: async k => structuredClone(m.get(k)), put: async (k, v) => { m.set(k, structuredClone(v)); } }; };
+const kho = () => { const m = new Map(); return { get: async k => structuredClone(m.get(k)), put: async (k, v) => { m.set(k, structuredClone(v)); }, del: async k => { m.delete(k); } }; };
 const boxes = {}, boxOf = c => boxes[c] || (boxes[c] = new Box(kho(), peer, now, new Live(ctx(), now)));
 const peer = c => async (act, b) => boxOf(c).inner(act, JSON.parse(JSON.stringify(b)));
 const K = { AAAAAAAA: 'a'.repeat(20), BBBBBBBB: 'b'.repeat(20), CCCCCCCC: 'c'.repeat(20) }, [A, B, C] = Object.keys(K);

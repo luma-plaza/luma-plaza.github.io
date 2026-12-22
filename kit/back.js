@@ -30,6 +30,7 @@
   var PAGE = {
     plaza: [
       ['#avPop', hide],
+      ['#dm', function (el) { return tap('[data-a=back]', el); }],                                        // màn chat: đóng menu tin, bỏ trả lời, rồi về danh sách
       ['#friendsOvl [data-a=back]', function (el) { el.click(); }],                                      // cuộc trò chuyện, thẻ bạn → danh sách
       ['#fbOvl,#credOvl', function () { return tap('#ltabs [data-tab=settings]'); }],                     // mở từ Cài đặt → về Cài đặt
       ['.ovl', function (el) { return tap('[data-close]', el); }]

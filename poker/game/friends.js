@@ -87,7 +87,7 @@
       `<button class="gold" data-a="go" data-r="${esc(i.room.code)}">Vào</button><button class="frX" data-a="dis" aria-label="Bỏ qua">×</button>`)).join('');
     if (D.reqIn.length) h += '<div class="dsec">Lời kết bạn</div>' + D.reqIn.map(r => row(r, `<button class="gold" data-a="ok">Đồng ý</button><button class="frX" data-a="no" aria-label="Từ chối">×</button>`)).join('');
     h += `<div class="dsec">Bạn bè <small>${D.friends.length}</small></div>`;
-    h += D.friends.length ? D.friends.map(f => row(Object.assign({ st: status(f) }, f), (f.room ? `<button class="gold" data-a="go" data-r="${esc(f.room.code)}">Vào cùng</button>` : '') + (f.w ? '<button class="frX frEye" data-a="watch" aria-label="Vào xem" title="Vào xem"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>' : '') + '<button class="frX" data-a="rm" aria-label="Hủy kết bạn">⋯</button>')).join('')
+    h += D.friends.length ? D.friends.map(f => row(Object.assign({ st: status(f) }, f), (f.room ? `<button class="gold" data-a="go" data-r="${esc(f.room.code)}">Vào cùng</button>` : '') + (f.w ? '<button class="frX frEye" data-a="watch" aria-label="Vào xem" title="Vào xem"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>' : '') + `<button class="frX frEye" data-a="chat" aria-label="Nhắn tin"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>${f.u ? `<i class="frN" data-noi18n>${f.u | 0}</i>` : ''}</button>` + '<button class="frX" data-a="rm" aria-label="Hủy kết bạn">⋯</button>')).join('')
       : '<p class="frEmpty">Chưa có bạn nào. Gửi mã của bạn cho bạn bè, hoặc nhập mã của họ ở trên.</p>';
     if (D.reqOut.length) h += `<p class="frEmpty">Đang chờ ${D.reqOut.length} người đồng ý.</p>`;
     L.innerHTML = h; avs(L);
@@ -97,6 +97,7 @@
       else if (a === 'dis') { const r = await call('dismiss', { from: c }); if (!r) LP.toast('Chưa nối được máy chủ.'); }
       else if (a === 'ok') { b.disabled = true; const r = await call('accept', { from: c }); if (r && r.err) LP.toast(r.err); else if (r) { LP.toast('Đã thành bạn bè.'); poll(true); } }
       else if (a === 'no') call('decline', { from: c });
+      else if (a === 'chat') { close(); LumaFriendsLive.api.chat(c); }
       else if (a === 'watch') { const f = D.friends.find(x => x.code === c); if (f) { close(); LumaFriendsLive.watch(f); } }
       else if (a === 'rm') {
         const f = D.friends.find(x => x.code === c); if (!f) return;

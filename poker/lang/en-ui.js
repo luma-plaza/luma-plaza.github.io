@@ -220,13 +220,11 @@ LpLang.add({
   "Hay quá!": "Nice one!",
   "Nhanh lên nào": "Hurry up",
   "Lịch sử chat bàn": "Table chat history",
-  "Gọi thoại qua Messenger hoặc Zalo": "Voice call via Messenger or Zalo",
   "Nhắn cho cả bàn…": "Message the table…",
   "Gửi": "Send",
   "Chat bàn": "Table chat",
   "Chưa có tin. Gửi lời chào nhé.": "No messages yet. Say hello.",
   "Đang tải…": "Loading…",
-  "Chưa có bạn nào để lại Messenger/Zalo. Bạn bè nhập ở Hồ sơ trong Plaza.": "No friend has shared Messenger/Zalo yet. Friends add it in their Plaza Profile.",
 
   // poker/game/extra.js
   "Két chip mở lại sau {0}": "Chip Safe reopens in {0}",

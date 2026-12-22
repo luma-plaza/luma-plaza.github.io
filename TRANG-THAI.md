@@ -5,6 +5,7 @@
 ## Hiện tại (cập nhật 22/12/2026, bởi Claude; web `lpz-v333`, Card `lp-v138`)
 
 - **Mục tiêu đang theo**: nâng cấp **chiều dọc** toàn Plaza (`docs/KE-HOACH-AAA.md`); mở rộng nội dung để sau.
+- **Làm xong trên máy 22/12, CHƯA commit, CHƯA lên web (`lpz-v334`, Card `lp-v139`): bỏ gọi thoại, nâng cấp nhắn tin 1-1** (`docs/KE-HOACH-CHAT.md`). Màn chat `plaza/nhan-tin.js`, đường báo tin ở `kit/friends-live.js`, máy chủ `server/src/friends.js` (mỗi cuộc trò chuyện một khóa `c:<mã>`, tự chuyển `s.chat` cũ). **Thứ tự đưa lên: máy chủ trước (`cd server; npx wrangler deploy`), rồi web**; máy chủ đã chuyển dữ liệu thì bản máy chủ cũ không đọc lại được tin nhắn. Kiểm: `cd server; npx wrangler dev --port 8787` rồi `node tools/thu-chat.js <thư-mục-ảnh> [360x640|390x844|412x915] [lệch-cổng] [vi|en]`. Đã đạt ở 3 cỡ máy, bàn phím mới giả lập. Chưa thử điện thoại thật.
 - **BONBON, việc bàn giao cho phiên khác**: đọc `docs/KE-HOACH-BONBON-2.md` (mục 10 là sổ tay kỹ thuật cho người làm thay). **Chưa sửa dòng mã nào.**
   - Làm trước: **Đợt 0** (vá lỗi; nặng nhất là tắt game giữa Mưa Bonbon thì mất sao và Vàng) và **Đợt 1** (kẹo vỡ bay về quầy mục tiêu, điểm chạy theo nhịp nổ). Xong Đợt 1 thì dừng cho Sếp chơi thử.
   - **Sếp chốt 22/12: hết lượt vẫn dùng được Nước cứu** để đi lại nước cuối (làm ở Đợt 2). Chưa trả lời: sau Đợt 1 có làm tiếp các đợt còn lại không.

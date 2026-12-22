@@ -68,7 +68,7 @@ export class Live {
     return true;
   }
   gone(ws) {
-    const a = ws.deserializeAttachment(); if (!a) return;
+    const a = ws.deserializeAttachment(); if (!a || a.role === 'i') return;
     if (a.role === 'h') { if (!this.socks('h').some(w => w !== ws)) { this.log = []; this.toViewers({ t: 'off' }); } }
     else if (!this.socks(a.c).some(w => w !== ws)) this.room(ws);
   }

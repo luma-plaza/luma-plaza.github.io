@@ -1,4 +1,5 @@
 /* Thông báo bạn bè cho game con và Sảnh 3D: bạn lên/xuống mạng, tin nhắn mới; lần đầu mở trong phiên thì báo đang có bạn nào online và họ đang làm gì.
+   Tin nhắn tới ngay qua WebSocket (vé /p inbox → /live/<mã mình>); mỗi tab một đường, trang nhúng dùng chung đường của trang ngoài cùng. on(fn) nghe · send(o) · live() đang nối không · api.open = mã bạn đang mở chat (khỏi báo).
    LumaFriendsLive: doing(f) chữ "đang làm gì" · watch(f) vào xem bạn chơi · feed(danh sách) so với lần trước rồi báo. Plaza 2D (window.LP_PLAZA_FR) tự hỏi máy chủ và đưa danh sách vào feed.
    Dùng chung khóa `lpMe` của Plaza (mã bạn + khóa bí mật). Không có `lpMe` (chưa mở bạn bè lần nào) thì im lặng.
    Chạm nút nhắn tin → hỏi rời game → mở Plaza đúng cuộc trò chuyện. Dùng: <script src="../kit/friends-live.js"></script> */
@@ -39,6 +40,7 @@
   function watch(f) { leaveTo(PLAZA + 'xem.html?c=' + encodeURIComponent(f.code) + (/[?&]srv=dev/.test(location.search) ? '&srv=dev' : ''), { kicker: 'XEM BẠN CHƠI', title: 'Vào xem ' + f.name + '?', okText: 'VÀO XEM' }); }
   // đầu phiên: đang có bạn nào online, họ đang làm gì (một lần mỗi phiên, kể cả khi đi qua nhiều game)
   function hello(list) {
+    if (API_P.open) return false;                                 // đang mở chat: đừng che đầu trang
     try { if (sessionStorage.getItem('lpFrHello')) return false; sessionStorage.setItem('lpFrHello', '1'); } catch (e) { return false; }
     var on = (list || []).filter(function (f) { return f.on || f.room; }); if (!on.length) return false;
     on.sort(function (a, b) { return (b.w | 0) - (a.w | 0) || (GN[b.g && b.g.g] ? 1 : 0) - (GN[a.g && a.g.g] ? 1 : 0); });
@@ -70,12 +72,12 @@
     var pf = {}; prev.forEach(function (f) { pf[f.code] = f; });
     for (var i = 0; i < cur.length; i++) {
       var f = cur[i], p = pf[f.code]; if (!p) continue;
-      if ((f.u | 0) > (p.u | 0) && f.code !== dangMo) return banner(f, f.lm || 'Tin nhắn mới', 'msg');
+      if ((f.u | 0) > (p.u | 0) && f.code !== dangMo && f.code !== API_P.open) return banner(f, preview(f.lm), 'msg');
       if (!calm() && !p.w && f.w) return banner(f, doing(f), 'on');          // vừa mở game: vào xem được
       if (!calm() && !!p.on !== !!f.on) return banner(f, f.on ? doing(f) : 'Vừa offline', f.on ? 'on' : 'off');
     }
   }
-  function feed(list, dangMo) { if (!prev) hello(list); else notify(list, dangMo); prev = list; }       // dangMo: cuộc trò chuyện đang mở thì khỏi báo tin
+  function feed(list, dangMo) { if (!prev) hello(list); else notify(list, dangMo); prev = list; if (list && list.length) sock(); }       // dangMo: cuộc trò chuyện đang mở thì khỏi báo tin
   function poll() {
     var m = me(); if (!m || document.hidden || busy) return;
     busy = true;
@@ -84,6 +86,32 @@
       .then(function (r) { if (r && r.friends) feed(r.friends); })
       .catch(function () {}).then(function () { busy = false; });
   }
-  window.LumaFriendsLive = { list: function () { return prev || []; }, avatar: avatar, poll: poll, doing: doing, watch: watch, feed: feed, api: API_P };
+  // câu do máy chủ đặt sẵn (rủ chơi, thu hồi) thì dịch, tin người gõ thì giữ nguyên
+  function preview(x) { return /^(Rủ bạn chơi LUMA [A-Z]+|Tin đã thu hồi)$/.test(x || '') ? T(x) : x || T('Tin nhắn mới'); }
+  /* ---- đường báo tin nhắn ---- */
+  var subs = [], ws = null, noi = false, tries = 0, hen = 0, nhip = 0, nghe = 0, thoi = false;
+  function emit(m) { subs.slice().forEach(function (fn) { try { fn(m); } catch (e) { console.error(e); } }); }
+  function sock() {
+    if (window.top !== window || ws || noi || thoi || document.hidden) return; var m = me(); if (!m) return; noi = true; clearTimeout(hen);
+    fetch(API + '/p', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ a: 'inbox', c: m.c, k: m.k }) }).then(function (r) { return r.json(); }).then(function (r) {
+      noi = false; if (!r.tk) { thoi = true; return; }                                         // máy chủ bản cũ: vẫn hỏi định kỳ như trước
+      var w = ws = new WebSocket(API.replace(/^http/, 'ws') + '/live/' + m.c + '?tk=' + encodeURIComponent(r.tk));
+      w.onopen = function () { tries = 0; nghe = Date.now(); clearInterval(nhip); nhip = setInterval(function () { if (w.readyState === 1) w.send('ping'); }, 25000); emit({ t: 'on' }); };
+      w.onmessage = function (e) { nghe = Date.now(); if (e.data === 'pong') return; var o; try { o = JSON.parse(e.data); } catch (x) { return; } tin(o); emit(o); };
+      w.onclose = function (e) { if (ws !== w) return; ws = null; clearInterval(nhip); emit({ t: 'off' }); if (e.code !== 4000) lai(); };     // 4000: đã mở ở quá nhiều nơi, chờ người chơi quay lại trang này
+    }).catch(function () { noi = false; lai(); });
+  }
+  function lai() { clearTimeout(hen); hen = setTimeout(sock, Math.min(60000, 2000 * Math.pow(1.8, tries++)) * (.8 + Math.random() * .4)); }
+  function tin(m) {
+    if (m.t !== 'dm' || m.m.o) return; var f = (prev || []).filter(function (x) { return x.code === m.c; })[0]; if (f) { f.u = m.u; f.lm = m.m.x; }
+    if (!m.w && API_P.open !== m.c) banner(f || { code: m.c, name: m.name, av: m.av }, preview(m.m.x), 'msg');
+  }
+  document.addEventListener('visibilitychange', function () {                                  // điện thoại ngủ dậy: đường cũ có thể đã chết mà chưa báo
+    if (document.hidden) return; if (!ws) { if (prev && prev.length) { tries = 0; sock(); } return; }
+    var w = ws, t = Date.now(); if (w.readyState === 1) { w.send('ping'); setTimeout(function () { if (ws === w && nghe < t) { ws = null; clearInterval(nhip); try { w.close(); } catch (e) {} emit({ t: 'off' }); tries = 0; sock(); } }, 4000); }
+  });
+  addEventListener('pagehide', function () { clearTimeout(hen); if (ws) { var w = ws; ws = null; clearInterval(nhip); try { w.close(1000); } catch (e) {} } });
+  addEventListener('pageshow', function (e) { if (e.persisted && prev && prev.length) sock(); });
+  window.LumaFriendsLive = { on: function (fn) { subs.push(fn); }, off: function (fn) { subs = subs.filter(function (x) { return x !== fn; }); }, send: function (o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }, live: function () { return !!ws && ws.readyState === 1; }, preview: preview, hide: hide, list: function () { return prev || []; }, avatar: avatar, poll: poll, doing: doing, watch: watch, feed: feed, api: API_P };
   if (!window.LP_PLAZA_FR) setTimeout(function () { poll(); timer = setInterval(poll, 30000); }, 1500);
 })();

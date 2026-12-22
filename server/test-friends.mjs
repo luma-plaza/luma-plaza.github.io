@@ -5,9 +5,9 @@ const ok = (c, n, x) => { res.push((c ? 'ok   ' : 'FAIL ') + n + (x !== undefine
 
 let T = 1000000;
 const now = () => T;
-const boxes = {};
-const kho = () => { const m = new Map(); return { get: async k => structuredClone(m.get(k)), put: async (k, v) => { m.set(k, structuredClone(v)); } }; };
-const boxOf = c => boxes[c] || (boxes[c] = new Box(kho(), peer, now));
+const boxes = {}, tin = {}, khoCua = {};   // tin: những gì máy chủ báo ngay tới máy đang mở của từng người
+const kho = () => { const m = new Map(); return { get: async k => structuredClone(m.get(k)), put: async (k, v) => { m.set(k, structuredClone(v)); }, del: async k => { m.delete(k); }, m }; };
+const boxOf = c => boxes[c] || (boxes[c] = new Box(khoCua[c] = khoCua[c] || kho(), peer, now, null, o => (tin[c] = tin[c] || []).push(o)));
 const peer = c => async (act, body) => boxOf(c).inner(act, JSON.parse(JSON.stringify(body)));
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const call = (c, b) => boxOf(c).pub(c, JSON.parse(JSON.stringify(Object.assign({ c }, b))));
@@ -107,7 +107,8 @@ ok(!r.err, 'nhắn tin cho bạn được');
 r = await call(B, { a: 'me', k: kB, full: 1 });
 const fa = r.friends.find(f => f.code === A);
 ok(fa.u === 1 && /Chào/.test(fa.lm) && !/[<>]/.test(fa.lm), 'người nhận thấy 1 tin chưa đọc, đã lọc thẻ HTML', fa.lm);
-ok((await call(A, { a: 'msg', k: kA, to: B, text: 'lại' })).err, 'gửi dồn trong 1 giây bị chặn');
+{ let slow = 0; for (let i = 0; i < 5; i++) { const q = await call(A, { a: 'msg', k: kA, to: C, text: 'n' + i }); if (q.slow) slow++; }
+  ok(!slow && (await call(A, { a: 'msg', k: kA, to: C, text: 'n5' })).slow, 'gõ nhanh 5 tin liền được, tin thứ 6 trong 5 giây mới bị chặn'); }
 T += 1500;
 ok((await call(B, { a: 'msg', k: kB, to: C, text: 'xin chào' })).err, 'không nhắn được người chưa là bạn');
 ok((await call(B, { a: 'msg', k: kB, to: A, text: '   ' })).err, 'tin trống bị từ chối');
@@ -116,20 +117,47 @@ r = await call(B, { a: 'chat', k: kB, with: A });
 ok(r.msgs.length === 2 && r.msgs[0].o === 0 && r.msgs[1].o === 1, 'mở cuộc trò chuyện: 2 tin, đúng chiều gửi/nhận');
 ok(!(await call(B, { a: 'me', k: kB })).friends.find(f => f.code === A).u, 'mở xem xong thì hết chưa đọc');
 ok((await call(A, { a: 'me', k: kA })).friends.find(f => f.code === B).u === 1, 'An có 1 tin chưa đọc từ Bình');
-for (let i = 0; i < 90; i++) { T += 1100; await call(A, { a: 'msg', k: kA, to: B, text: 'm' + i }); }
+for (let i = 0; i < 215; i++) { T += 1100; await call(A, { a: 'msg', k: kA, to: B, text: 'm' + i }); }
 r = await call(A, { a: 'chat', k: kA, with: B });
-ok(r.msgs.length <= 80, 'cuộc trò chuyện giữ tối đa 80 tin', r.msgs.length);
+ok(r.msgs.length === 200, 'cuộc trò chuyện giữ tối đa 200 tin', r.msgs.length);
 
-// liên hệ gọi thoại (Messenger/Zalo): chỉ bạn bè thấy, lọc đúng dạng
+// báo tin ngay, trả lời, đã xem, cảm xúc, thu hồi, gửi lại không trùng
 {
-  const { ctOf } = await import('./src/friends.js');
-  ok(JSON.stringify(ctOf({ m: 'https://m.me/abc.def12', z: '+84 912-345-678' })) === '{"m":"abc.def12","z":"0912345678"}', 'liên hệ: chuẩn hóa link Messenger và số Zalo');
-  ok(ctOf({ m: 'a b', z: '12' }) === null && ctOf({ m: '<x>', z: 'abc' }) === null, 'liên hệ: giá trị bậy bị loại');
-  await call(A, { a: 'hello', k: kA, name: 'An', lv: 3, ct: { m: 'an.gamer', z: '0901234567' } });
-  const seenB = (await call(B, { a: 'me', k: kB, full: 1 })).friends.find(f => f.code === A);
-  ok(seenB && seenB.ct && seenB.ct.m === 'an.gamer', 'bạn bè thấy liên hệ gọi thoại của An');
-  await call(A, { a: 'hello', k: kA, name: 'An', lv: 3, ct: {} });
-  ok(!(await call(B, { a: 'me', k: kB, full: 1 })).friends.find(f => f.code === A).ct, 'xóa liên hệ thì bạn bè không còn thấy');
+  T += 9000; tin[A] = []; tin[B] = [];
+  const msgs = async (c, k, w) => (await call(c, { a: 'chat', k, with: w })).msgs;
+  await call(A, { a: 'chat', k: kA, with: B }); await call(B, { a: 'chat', k: kB, with: A }); tin[A] = []; tin[B] = [];
+  r = await call(A, { a: 'msg', k: kA, to: B, text: 'dòng 1\ndòng 2 <3', i: 'aaaaaaaa01' });
+  ok(r.sent === 'aaaaaaaa01' && tin[B].some(x => x.t === 'dm' && x.c === A && x.m.i === 'aaaaaaaa01' && x.u === 1) && tin[A].some(x => x.t === 'dm' && x.m.o === 1), 'tin mới báo ngay cho cả hai bên');
+  await call(A, { a: 'msg', k: kA, to: B, text: 'dòng 1\ndòng 2 <3', i: 'aaaaaaaa01' });
+  let b = await msgs(B, kB, A);
+  ok(b.filter(x => x.i === 'aaaaaaaa01').length === 1 && b.at(-1).x === 'dòng 1\ndòng 2 ❤️', 'gửi lại cùng mã: không trùng; giữ xuống dòng, <3 thành tim', JSON.stringify(b.at(-1)));
+  ok(tin[A].some(x => x.t === 'rd' && x.c === B) && (await call(A, { a: 'chat', k: kA, with: B })).rd === T, 'Bình mở xem: An biết là đã xem');
+  const nRd = tin[A].filter(x => x.t === 'rd').length; await msgs(B, kB, A); ok(tin[A].filter(x => x.t === 'rd').length === nRd, 'không có tin mới thì không báo đã xem lần nữa');
+  await call(B, { a: 'msg', k: kB, to: A, text: 'ừ', q: 'aaaaaaaa01', i: 'bbbbbbbb01' });
+  let a = (await msgs(A, kA, B)).at(-1); b = (await msgs(B, kB, A)).at(-1);
+  ok(a.q && a.q.o === 1 && b.q.o === 0 && /^dòng 1 dòng 2/.test(a.q.x), 'trả lời: hai bên thấy đúng tin được trích và là của ai');
+  await call(A, { a: 'react', k: kA, with: B, i: 'bbbbbbbb01', e: 3 }); await call(B, { a: 'react', k: kB, with: A, i: 'bbbbbbbb01', e: 0 });
+  a = (await msgs(A, kA, B)).at(-1); b = (await msgs(B, kB, A)).at(-1);
+  ok(a.rm === 3 && a.rt === 0 && b.rm === 0 && b.rt === 3, 'cảm xúc: đúng của mình, của bạn ở cả hai máy');
+  await call(A, { a: 'react', k: kA, with: B, i: 'bbbbbbbb01', e: 99 }); b = (await msgs(B, kB, A)).at(-1); ok(!('rt' in b) && b.rm === 0, 'cảm xúc lạ hoặc -1: gỡ');
+  ok((await call(A, { a: 'unsend', k: kA, with: B, i: 'bbbbbbbb01' })).err, 'không thu hồi được tin của người khác');
+  ok((await call(B, { a: 'unsend', k: kB, with: A, i: 'bbbbbbbb01' })).ok, 'thu hồi tin của mình');
+  a = (await msgs(A, kA, B)).at(-1); ok(a.d === 1 && a.x === '' && !a.q && !a.rm && tin[A].some(x => x.t === 'un'), 'thu hồi: nội dung mất ở cả hai máy');
+  T += 25 * 3600000; ok((await call(A, { a: 'unsend', k: kA, with: B, i: 'aaaaaaaa01' })).err, 'quá 24 giờ thì không thu hồi được');
+  await call(A, { a: 'msg', k: kA, to: B, game: 'blocks', i: 'cccccccc01' }); b = (await msgs(B, kB, A)).at(-1); ok(b.g === 'blocks' && /LUMA BLOCKS/.test(b.x), 'rủ chơi game trong chat');
+  tin[B] = []; await boxOf(A).typing(B); await boxOf(A).typing(B); await boxOf(A).typing('ZZZZZZZZ'); ok(tin[B].filter(x => x.t === 'ty').length === 1, 'đang soạn: báo một lần mỗi 2 giây, chỉ cho bạn bè');
+  ok(!(await boxOf(B).inner('in_msg', { from: 'ZZZZZZZZ', text: 'x' })).ok && !(await boxOf(B).inner('in_un', { from: 'ZZZZZZZZ', i: 'aaaaaaaa01' })).ok, 'người lạ không chèn hay thu hồi được tin');
+  const v = (await call(B, { a: 'me', k: kB })).friends.find(f => f.code === A); ok(v.lt === T && /LUMA BLOCKS/.test(v.lm) && !v.lo && !v.u, 'danh sách bạn có tin cuối và giờ, kể cả khi đã đọc');
+  ok((await call(A, { a: 'inbox', k: kA })).tk.length === 36, 'xin được vé mở đường báo tin');
+}
+// dữ liệu cũ: s.chat chuyển sang từng khóa riêng, liên hệ gọi thoại bị bỏ
+{
+  const S = khoCua[A].m.get('s'), k0 = khoCua[A].m.get('c:' + C); khoCua[A].m.delete('c:' + C); delete S.cv[C];
+  S.chat = { [C]: { m: [{ o: 0, t: 5, x: 'tin cũ' }], u: 3 }, ZZZZZZZZ: { m: [{ o: 0, t: 5, x: 'người đã hủy' }], u: 1 } }; S.ct = { m: 'an.gamer' }; delete boxes[A];
+  const v = (await call(A, { a: 'me', k: kA })).friends.find(f => f.code === C), s2 = khoCua[A].m.get('s');
+  ok(v.u === 3 && v.lm === 'tin cũ' && !s2.chat && !s2.ct && khoCua[A].m.get('c:' + C).m.length === 1 && !khoCua[A].m.has('c:ZZZZZZZZ'), 'chuyển tin nhắn cũ sang kho mới, giữ số chưa đọc');
+  ok((await call(A, { a: 'chat', k: kA, with: C })).msgs[0].x === 'tin cũ' && k0.m.length === 5, 'tin cũ vẫn đọc được');
+  ok(!('ct' in boxOf(A).pubOf()), 'bạn bè không còn thấy liên hệ Messenger/Zalo');
 }
 
 // hủy kết bạn
@@ -137,6 +165,7 @@ await call(A, { a: 'invite', k: kA, to: B, room: { code: 'K7Q2MX', mode: 'cash' 
 await call(B, { a: 'remove', k: kB, who: A });
 ok(!(await call(A, { a: 'me', k: kA })).friends.some(f => f.code === B), 'Bình hủy kết bạn: An cũng mất Bình');
 ok(!(await call(B, { a: 'me', k: kB })).inv.length, 'hủy kết bạn: lời mời cũ của người đó mất');
+ok(!khoCua[A].m.has('c:' + B) && !khoCua[B].m.has('c:' + A), 'hủy kết bạn: tin nhắn xóa ở cả hai phía');
 
 // tên bậy
 await call(C, { a: 'hello', k: kC, name: '<script>x</script>' + 'y'.repeat(40) });
