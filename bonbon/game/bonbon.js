@@ -56,7 +56,29 @@
     else { p.moveTo(0, -r * .96); p.bezierCurveTo(r * .55, -r * .36, r * .82, -r * .02, r * .82, r * .24); p.arc(0, r * .24, r * .82, 0, Math.PI, false); p.bezierCurveTo(-r * .82, -r * .02, -r * .55, -r * .36, 0, -r * .96); }
     return p;
   }
+  // Ảnh thật (bonbon/img/bonbons.webp: 6 màu + Cầu vồng, mỗi ô 128 px). Chưa tải xong / lỗi thì vẽ hình khối.
+  const ATLAS = new Image();
+  let atlasOk = false;
+  ATLAS.onload = () => { atlasOk = true; sprites = {}; if (g) buildGoals(), hud(); };
+  ATLAS.src = 'img/bonbons.webp?v=1';
+  function paintAtlas(c2, idx, s, r) {
+    const k = s === 'b' ? .82 : 1, d = r * 2.12 * k;
+    c2.drawImage(ATLAS, idx * 128, 0, 128, 128, -d / 2, -d / 2, d, d);
+    if (s === 'h' || s === 'v') {    // sọc trắng chỉ phủ lên chỗ có viên (source-atop)
+      c2.save(); c2.globalCompositeOperation = 'source-atop'; c2.fillStyle = 'rgba(255,255,255,.62)';
+      for (const q of [-.42, 0, .42]) s === 'h' ? c2.fillRect(-r, q * r - r * .075, r * 2, r * .15) : c2.fillRect(q * r - r * .075, -r, r * .15, r * 2);
+      c2.restore();
+      c2.fillStyle = '#ffe08a';
+      for (const sg of [-1, 1]) { c2.save(); if (s === 'v') c2.rotate(Math.PI / 2); c2.translate(sg * r * .95, 0); c2.scale(sg, 1);
+        c2.beginPath(); c2.moveTo(r * .14, 0); c2.lineTo(-r * .06, -r * .15); c2.lineTo(-r * .06, r * .15); c2.closePath(); c2.fill(); c2.restore(); }
+    }
+    if (s === 'b') {
+      c2.lineWidth = r * .13; c2.strokeStyle = '#ffd66b'; c2.beginPath(); c2.arc(0, 0, r * .95, 0, Math.PI * 2); c2.stroke();
+      c2.lineWidth = r * .04; c2.strokeStyle = '#7a4a10'; c2.stroke();
+    }
+  }
   function paintPiece(c2, color, s, r) {
+    if (atlasOk) return paintAtlas(c2, s === 'r' ? 6 : color, s, r);
     if (s === 'r') {                 // Cầu vồng: viên sô-cô-la đen rắc cốm 6 màu, viền vàng
       const gr = c2.createRadialGradient(-r * .3, -r * .35, r * .1, 0, 0, r * .9);
       gr.addColorStop(0, '#8a4a2a'); gr.addColorStop(.6, '#3a160a'); gr.addColorStop(1, '#1a0703');
@@ -560,5 +582,5 @@
   start(firstOpen < 0 ? 0 : firstOpen);
   showLevels();
   requestAnimationFrame(draw);
-  window.BONBON_DEBUG = {get g() { return g; }, get busy() { return busy; }, start, tryMove, M, render, addFx, fx};
+  window.BONBON_DEBUG = {get g() { return g; }, get busy() { return busy; }, start, tryMove, M, render, addFx, fx, sync() { disp = M.snap(g); }};
 })();
