@@ -1215,7 +1215,7 @@
     await Promise.all(BOT.PERSONAS.map(p => probe('av-' + p.id, `img/av-${p.id}.webp`)).concat(['p1', 'p2', 'p3', 'p4'].map(p => probe('av-' + p, `img/av-${p}.webp`))));
     if (!$('lobby').hidden) paintLobby();
     await Promise.all(ECO.COSMETIC.filter(c => !['felt-stone', 'frame-none', 'frame-rank', 'chip-classic'].includes(c.id)).map(c => probe(c.id, `img/${c.id}.webp`)));
-    reskin(); if (G.T) { buildTable(); paintAll(); }
+    reskin(); if (G.T) { drawTable(); buildTableBacks(); paintAll(); }        // vào bàn trước khi hình tải xong: chỉ vẽ lại lớp trang trí, KHÔNG buildTable() vì sẽ xóa lá bài và chip của ván đang chơi
   };
   G.files = () => { const f = {}; SFX_NAMES.concat(NEM_SFX).forEach(n => f[n] = [0, 1, 2].map(k => `audio/sfx-${n}-${k}.mp3`)); return f; };
   // tiếng ném đồ (Stable Audio 3, tools/am-thanh/dot-nem.json); thiếu tệp thì nem.js dùng âm tổng hợp
