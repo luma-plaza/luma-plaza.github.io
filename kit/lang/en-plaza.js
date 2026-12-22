@@ -166,7 +166,7 @@ LpLang.add({
   "Hình ảnh": "Art",
   "Codex (OpenAI) & Nano Banana theo chỉ đạo của tác giả": "Codex (OpenAI) & Nano Banana under the author's direction",
   "Âm thanh": "Audio",
-  "Nhạc nền: ACE-Step 1.5 (giấy phép MIT) · Hiệu ứng: Stable Audio 3 · Powered by Stability AI · Tiếng bấm nút: tổng hợp trong game": "Music: ACE-Step 1.5 (MIT license) · Effects: Stable Audio 3 · Powered by Stability AI · Button clicks: synthesized in-game",
+  "Nhạc nền: Suno (gói Pro) và ACE-Step 1.5 (giấy phép MIT) · Hiệu ứng: Stable Audio 3 · Powered by Stability AI · Tiếng bấm nút: tổng hợp trong game": "Music: Suno (Pro plan) and ACE-Step 1.5 (MIT license) · Effects: Stable Audio 3 · Powered by Stability AI · Button clicks: synthesized in-game",
   "Phông chữ": "Fonts",
   "Cảm ơn bạn đã chơi cùng LUMA Plaza ·": "Thank you for playing LUMA Plaza ·",
   "Hồ sơ người chơi": "Player profile",

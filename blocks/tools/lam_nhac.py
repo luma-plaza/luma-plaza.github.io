@@ -1,6 +1,7 @@
 """Chọn bản nhạc, cân độ to và ghép đầu-cuối thành vòng lặp liền mạch, nén AAC (.m4a, chạy trên cả Android và iPhone).
 Nguồn: blocks/tools/goc/*.flac (sinh bằng poker/tools/am-thanh/sinh.py từ blocks/tools/nhac.json, ACE-Step 1.5).
-Chạy từ gốc repo: python blocks/tools/lam_nhac.py  (cần ffmpeg trong PATH)."""
+Chạy từ gốc repo: python blocks/tools/lam_nhac.py  (cần ffmpeg trong PATH).
+LƯU Ý 22/12/2026: bgm-choi nay là nhạc Suno (tools/nhac-plaza/lam_suno.py); chạy tệp này sẽ GHI ĐÈ bài đó."""
 import subprocess
 from pathlib import Path
 G, A = Path('blocks/tools/goc'), Path('blocks/audio')

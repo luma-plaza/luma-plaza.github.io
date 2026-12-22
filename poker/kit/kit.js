@@ -106,13 +106,15 @@
     },
     swap() {
       const url = this.url(this.mood); if (!url) return;
-      const next = this.get(url); if (next === this.el || next._bad) return;
+      const next = this.get(url); if (next._bad) return;
+      if (next === this.el) { this.fade(next, this.vol(), 900); return; }   // sảnh và bàn dùng chung bài: chỉ đổi độ to, nhạc không ngắt
       const old = this.el; this.el = next;
       if (old) this.fade(old, 0, 900, () => old.pause());
-      next.volume = 0; next.play().then(() => this.fade(next, this.vol(), 1200)).catch(() => {});
+      next.volume = 0; next.play().then(() => this.fade(next, this.vol(), 1200)).catch(e => { if (e && e.name === 'NotAllowedError' && this.el === next) { this.el = null; this.on = false; } });   // chưa chạm màn hình: lần chạm sau thử lại
     },
     set(m) { if (m === this.mood) return; if (C.moods[m] && C.moods[m].length > 1) this.idx[m] = (this.idx[m] || 0) + 1; this.mood = m; if (this.on) this.swap(); },
-    start() { if (this.on || !P.music) return; this.on = true; this.swap(); },
+    start() { if (this.on || !P.music || !this.url(this.mood)) return;   // tiếng nút gọi sớm khi chưa có danh sách bài: đừng bật cờ, không thì sảnh im mãi
+      this.on = true; this.swap(); },
     stop() { this.on = false; if (this.el) { const e = this.el; this.el = null; this.fade(e, 0, 400, () => e.pause()); } },
     duck(ms) { const e = this.el; if (!e || !this.on) return; this.fade(e, this.vol() * .25, 250); setTimeout(() => { if (this.el === e && this.on) this.fade(e, this.vol(), 1200); }, ms); },
     volNow() { if (this.el && this.on) this.fade(this.el, this.vol(), 150); }

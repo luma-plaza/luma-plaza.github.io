@@ -1,0 +1,38 @@
+#!/usr/bin/env node
+/* Phát thử nhạc nền từng game trong Chrome ẩn (tắt tiếng): đúng tệp, đang chạy, vòng qua điểm nối không dừng. Chạy: node tools/thu-nhac.js */
+const { spawn } = require('child_process'), http = require('http'), fs = require('fs'), os = require('os'), path = require('path');
+const G = path.join(__dirname, '..'), P = 8793, C = 9393, nghi = ms => new Promise(r => setTimeout(r, ms));
+const M = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', m4a: 'audio/mp4', mp3: 'audio/mpeg', webp: 'image/webp', svg: 'image/svg+xml', woff2: 'font/woff2' };
+const may = http.createServer((q, r) => {
+  const f = path.join(G, decodeURIComponent(q.url.split('?')[0])); let b; try { b = fs.readFileSync(f); } catch (e) { r.writeHead(404); return r.end(); }
+  const h = { 'Content-Type': M[f.split('.').pop()] || 'application/octet-stream', 'Accept-Ranges': 'bytes' }, m = /bytes=(\d+)-(\d*)/.exec(q.headers.range || '');
+  if (!m) { r.writeHead(200, h); return r.end(b); }
+  const s = +m[1], e = m[2] ? +m[2] : b.length - 1; r.writeHead(206, { ...h, 'Content-Range': `bytes ${s}-${e}/${b.length}` }); r.end(b.subarray(s, e + 1));
+}).listen(P);
+const TRANG = [
+  ['Sảnh 2D', 'index.html?lobby=2d', '', 'audio/bgm-plaza.m4a'], ['Sảnh 3D', 'sanh3d/index.html', '', 'audio/bgm-plaza.m4a'],
+  ['Card sảnh', 'poker/index.html', '', 'poker/audio/bgm-card.m4a'], ['Card bàn', 'poker/index.html', "setTimeout(()=>LP.music.set('table'),500)", 'poker/audio/bgm-card.m4a'],
+  ['Blocks chơi', 'blocks/index.html', "document.querySelector('#goBtn').click()", 'blocks/audio/bgm-choi.m4a'], ['Bonbon chơi', 'bonbon/index.html', "BonbonSound.unlock&&BonbonSound.unlock();BonbonSound.music('play')", 'bonbon/audio/bgm-choi.m4a']];
+(async () => {
+  const exe = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'].find(fs.existsSync);
+  const cr = spawn(exe, ['--headless=new', '--mute-audio', '--autoplay-policy=no-user-gesture-required', '--no-first-run', `--remote-debugging-port=${C}`, '--user-data-dir=' + fs.mkdtempSync(path.join(os.tmpdir(), 'nhac-')), '--window-size=390,844', 'about:blank']);
+  await nghi(2000); let hong = 0;
+  const goc = new WebSocket((await (await fetch(`http://127.0.0.1:${C}/json/version`)).json()).webSocketDebuggerUrl); await new Promise(r => goc.onopen = r);
+  // mỗi trang một cửa sổ: trang bị che thì document.hidden = true và game tự tắt nhạc
+  const moi = id => new Promise(r => { const f = e => { const d = JSON.parse(e.data); if (d.id === id) { goc.removeEventListener('message', f); r(d.result.targetId); } }; goc.addEventListener('message', f); goc.send(JSON.stringify({ id, method: 'Target.createTarget', params: { url: 'about:blank', newWindow: true, width: 390, height: 844 } })); });
+  await Promise.all(TRANG.map(async ([ten, url, ma, tep], i) => {
+    const w = new WebSocket(`ws://127.0.0.1:${C}/devtools/page/${await moi(i + 1)}`); await new Promise(r => w.onopen = r);
+    let n = 0; const cho = {}; w.onmessage = e => { const d = JSON.parse(e.data); if (cho[d.id]) cho[d.id](d.result); };
+    const goi = (method, params = {}) => new Promise(r => { cho[++n] = r; w.send(JSON.stringify({ id: n, method, params })); });
+    const js = async x => { const r = await goi('Runtime.evaluate', { expression: x, awaitPromise: true, returnByValue: true, userGesture: true }); return r.exceptionDetails ? 'LỖI ' + (r.exceptionDetails.exception || {}).description : r.result.value; };
+    await goi('Page.enable'); await goi('Page.addScriptToEvaluateOnNewDocument', { source: 'window._m=new Set();const _p=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){_m.add(this);return _p.call(this)}' });
+    await goi('Page.navigate', { url: `http://127.0.0.1:${P}/${url}` }); await nghi(9000);
+    await goi('Input.dispatchMouseEvent', { type: 'mousePressed', x: 3, y: 420, button: 'left', clickCount: 1 }); await goi('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 3, y: 420, button: 'left', clickCount: 1 });
+    const loi = ma ? await js(ma) : ''; await nghi(4500);
+    const D = `(()=>{const a=[..._m].filter(x=>!x.paused&&x.loop).map(x=>[new URL(x.src).pathname.slice(1),+x.currentTime.toFixed(1),+x.duration.toFixed(1),+x.volume.toFixed(2)]);return a})()`;
+    const a = await js(D); await js(`[..._m].filter(x=>!x.paused&&x.loop).forEach(x=>x.currentTime=x.duration-1)`); await nghi(3000); const b = await js(D);
+    const ok = Array.isArray(a) && a.length === 1 && a[0][0] === tep && a[0][1] > 0 && Array.isArray(b) && b.length === 1 && b[0][1] > .3 && b[0][1] < 6;
+    if (!ok) hong++; console.log(ok ? 'ĐẠT ' : 'HỎNG', ten, '·', JSON.stringify(a), '→ sau điểm nối', JSON.stringify(b), await js('document.hidden') ? 'BỊ CHE' : '', typeof loi === 'string' && loi.startsWith('LỖI') ? loi : ''); w.close();
+  }));
+  goc.close(); cr.kill(); may.close(); console.log(hong ? `HỎNG ${hong}` : 'NHẠC: ĐẠT'); process.exit(hong ? 1 : 0);
+})();

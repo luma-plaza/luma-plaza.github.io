@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<script src="../kit/live.js?v=1"></script><script src="../kit/i18n.js?v=6"></script><script src="../kit/hold-tip.js?v=1"></script><script src="../kit/lang/en-chung.js?v=10"></script><script src="lang/en-ui.js?v=5"></script><script src="lang/en-dai.js?v=4"></script>
+<script src="../kit/live.js?v=1"></script><script src="../kit/i18n.js?v=6"></script><script src="../kit/hold-tip.js?v=1"></script><script src="../kit/lang/en-chung.js?v=10"></script><script src="lang/en-ui.js?v=6"></script><script src="lang/en-dai.js?v=4"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07060a">
 <meta name="description" content="Poker Texas Hold'em màn dọc, chơi ngay trên trình duyệt, offline với bot. Chip ảo, không nạp tiền.">
@@ -235,7 +235,7 @@
     <dd>Ý tưởng, thiết kế, chỉ đạo nghệ thuật</dd>
     <dt>Lập trình</dt><dd>Tác giả cùng Claude (Anthropic)</dd>
     <dt>Hình ảnh</dt><dd>Tạo bằng công cụ vẽ ảnh của OpenAI (Codex) theo chỉ đạo của tác giả</dd>
-    <dt>Âm thanh</dt><dd>Nhạc nền: ACE-Step 1.5 (giấy phép MIT) · Hiệu ứng: Stable Audio 3 · Powered by Stability AI · Tiếng bấm nút: tổng hợp trong game</dd>
+    <dt>Âm thanh</dt><dd>Nhạc nền: Suno (gói Pro) và ACE-Step 1.5 (giấy phép MIT) · Hiệu ứng: Stable Audio 3 · Powered by Stability AI · Tiếng bấm nút: tổng hợp trong game</dd>
     <dt>Phông chữ</dt><dd>Be Vietnam Pro · Baloo 2<small>SIL Open Font License 1.1</small></dd>
     <dt>Dựa trên</dt><dd>Texas Hold'em, trò chơi bài phổ biến toàn thế giới</dd>
   </dl>
@@ -276,7 +276,7 @@
 <script src="core/nguoi.js?v=1"></script>
 <script src="core/economy.js?v=1"></script>
 <script src="kit/sync.js"></script>
-<script src="kit/kit.js?v=2"></script>
+<script src="kit/kit.js?v=3"></script>
 <script src="kit/account.js?v=3"></script>
 <script src="game/fx.js?v=3"></script>
 <script src="game/depth.js?v=8"></script>
@@ -302,7 +302,7 @@
     sfxFiles: G.files(),
     sfxVary: { deal: .12, chip: .15, flip: .1, check: .1, tap: .1 },
     sfxGain: { tick: .4, tap: .5, deal: .6, squeeze: .6, heartbeat: .9, allin: .9, bigwin: .85, rare: .9 },
-    moods: { menu: ['audio/bgm-sanh.mp3'], table: ['audio/bgm-ban.mp3'], tense: ['audio/bgm-cang.mp3'] },
+    moods: { menu: ['audio/bgm-card.m4a'], table: ['audio/bgm-card.m4a'], tense: ['audio/bgm-cang.mp3'] },
     moodVol: { menu: .45, table: .32, tense: .4 }
   });
   const SY = LP_SYNC.create({ keys: ['lpWallet', 'lpPrefs'], localFirst: { lpPrefs: 1 }, merge: { lpWallet: (a, b) => {

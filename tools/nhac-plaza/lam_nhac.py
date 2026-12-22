@@ -1,6 +1,7 @@
 """Chọn bản nhạc sảnh Plaza + nhạc Hồ Cá, ghép đầu-cuối thành vòng lặp liền mạch, nén AAC (.m4a).
 Nguồn: tools/nhac-plaza/goc/*.flac (sinh bằng poker/tools/am-thanh/sinh.py từ tools/nhac-plaza/nhac.json, ACE-Step 1.5, giấy phép MIT).
-Chạy từ gốc repo: python tools/nhac-plaza/lam_nhac.py  (cần ffmpeg trong PATH)."""
+Chạy từ gốc repo: python tools/nhac-plaza/lam_nhac.py  (cần ffmpeg trong PATH).
+LƯU Ý 22/12/2026: bgm-plaza nay là nhạc Suno (tools/nhac-plaza/lam_suno.py); chạy tệp này sẽ GHI ĐÈ bài đó."""
 import subprocess
 from pathlib import Path
 G = Path('tools/nhac-plaza/goc')

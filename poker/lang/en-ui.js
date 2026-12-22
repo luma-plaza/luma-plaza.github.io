@@ -659,7 +659,7 @@ LpLang.add({
   "Hình ảnh": "Visuals",
   "Tạo bằng công cụ vẽ ảnh của OpenAI (Codex) theo chỉ đạo của tác giả": "Made with OpenAI's image tool (Codex) under the author's direction",
   "Âm thanh": "Audio",
-  "Nhạc nền: ACE-Step 1.5 (giấy phép MIT) · Hiệu ứng: Stable Audio 3 · Powered by Stability AI · Tiếng bấm nút: tổng hợp trong game": "Music: ACE-Step 1.5 (MIT license) · Effects: Stable Audio 3 · Powered by Stability AI · Button sounds: synthesized in-game",
+  "Nhạc nền: Suno (gói Pro) và ACE-Step 1.5 (giấy phép MIT) · Hiệu ứng: Stable Audio 3 · Powered by Stability AI · Tiếng bấm nút: tổng hợp trong game": "Music: Suno (Pro plan) and ACE-Step 1.5 (MIT license) · Effects: Stable Audio 3 · Powered by Stability AI · Button sounds: synthesized in-game",
   "Phông chữ": "Fonts",
   "Dựa trên": "Based on",
   "Texas Hold'em, trò chơi bài phổ biến toàn thế giới": "Texas Hold'em, the world's most popular card game",
