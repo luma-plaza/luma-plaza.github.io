@@ -167,6 +167,9 @@ let seed = 7; const rng = () => (seed = (seed * 16807) % 2147483647) / 214748364
   ok(!/"bot"/.test(J) && !ps.some(p => 'bot' in p), 'view không có cờ bot');
   ok(ps.every(p => /^[a-z0-9]{8}$/.test(p.id)) && !BOT.PERSONAS.some(x => ps.some(p => p.id === x.id)), 'id mọi người cùng dạng ngẫu nhiên, không lộ mã nhân vật', ps.map(p => p.id).join(','));
   ok(ps.every(p => p.art && p.rk >= 1 && p.rk <= 20), 'ai cũng có ảnh và rank');
+  { const x = Room.create({ code: 'DEO001', mode: 'cash', room: 'c1' }, 0); x.join('kA', 'An', 0, 5000, { art: 'p2', rk: 7, fr: 'frame-gold', tt: 'title-champ', cd: 'felt-onyx' }); x.join('kB', 'Bình', 0, 5000, { rk: 2 }); for (let i = 2; i < 7; i++) x.bot('kA', i, 0); const v = x.viewFor('kB').v.players;
+    ok(v[0].fr === 'frame-gold' && v[0].tt === 'title-champ' && !('cd' in v[0]) && !('fr' in v[1]), 'người khác ở bàn thấy khung và danh hiệu, mã sai loại bị bỏ', JSON.stringify(v[0]));
+    ok(v.slice(2).filter(Boolean).length > 0 && v.slice(2).filter(Boolean).every(p => p.fr), 'người máy cũng có khung'); }
   ok(ps.find(p => p.name === 'Bình').art === 'hung', 'người chọn ảnh giống ảnh bot được');
   ok(!evs.some(e => e.t === 'room' && (e.kind === 'bot' || e.kind === 'unbot')), 'tin vào bàn của bot giống người (sit)');
   ok(JSON.stringify(v.kick) === '[3,4]' && JSON.stringify(r.viewFor('kB').kick) === '[6]', 'chỉ người mời mới thấy quyền mời ra (bot mang sang thuộc người mở bàn)', JSON.stringify(v.kick) + ' ' + JSON.stringify(r.viewFor('kB').kick));
@@ -276,6 +279,17 @@ let seed = 7; const rng = () => (seed = (seed * 16807) % 2147483647) / 214748364
   const w = Object.keys(r.s.T.hand.result.won).find(k => r.s.T.hand.result.won[k] > r.s.T.hand.p[k].total), wk = +w === 0 ? A : B, other = +w === 0 ? B : A;
   r.drain(); ok(r.show(wk, clock.t) === null && r.drain().some(e => e.t === 'show' && e.cards.length === 2), 'thắng không ai theo: lật khoe được, cả bàn nhận 2 lá');
   ok(r.viewFor(other).v.players[+w].cards, 'người kia thấy bài đã khoe');
+}
+{ // thẻ người chơi: tên, ví của đúng người, mã bạn không lọt ra
+  const r = Room.create({ code: 'WHO001', mode: 'cash', room: 'c1', bots: [{ seat: 3, id: 'hung', name: 'Lão Hùng', stack: 9000 }] }, 0), A = 'khoa-a-1234567890', B = 'khoa-b-1234567890';
+  r.join(A, 'An', 0, 5000); r.join(B, 'Bạn', 0, 5000); const n = r.s.T.seats[1].name;
+  ok(/^Khách \d{4}$/.test(n), 'bản cũ gửi chữ "Bạn": cả bàn thấy Khách kèm số', n); r.join(B, 'Bạn', 5, 5000); ok(r.s.T.seats[1].name === n, 'vào lại vẫn giữ số đó');
+  r.setMe(A, 'AAAAAAAA', [111, 11]); r.setMe(B, 'BBBBBBBB', [22222.9, -5]); const b = r.who(A, 1), a = r.who(B, 0), m = r.who(A, 3);
+  ok(b.w[0] === 22222 && b.w[1] === 0 && a.w[0] === 111 && a.w[1] === 11, 'chạm ghế nào ra ví người đó', JSON.stringify([a.w, b.w]));
+  ok(m && m.w[0] > 0 && m.w[1] > 0 && JSON.stringify(Object.keys(m)) === JSON.stringify(Object.keys(b)), 'người máy cũng có ví, cùng kiểu trả lời', JSON.stringify(m.w));
+  ok(r.who(A, 0) === null && r.who(A, 7) === null && r.who(A, 99) === null && r.who('la', 1) === null, 'chính mình, ghế trống, ghế lạ, người lạ: không trả gì');
+  const v = JSON.stringify([r.viewFor(A), r.viewFor(B), r.drain(), r.info()]); ok(!v.includes('AAAAAAAA') && !v.includes('BBBBBBBB') && !v.includes('22222'), 'trạng thái gửi cả bàn không có mã bạn, không có ví');
+  r.xin(A, m.pub); ok(r.who(A, 3).asked && !r.who(B, 3).asked, 'nhớ đã gửi lời kết bạn, riêng từng người');
 }
 console.log(res.join('\n')); console.log(bad ? `\n${bad} LỖI (SEED=${SEED})` : `\nĐẠT ${res.length}/${res.length}`);
 if (bad) process.exit(1);

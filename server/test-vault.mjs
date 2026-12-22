@@ -83,6 +83,18 @@ await t('shop: mua món giá Chip trừ chip, món nổi bật giảm giá, mua 
   if (r4.ok || w.gold !== g2) throw new Error('bundle owned');
   w.chips = 10; const r5 = buyCosmetic(w, 'back-jade', T); if (r5.ok || w.chips !== 10) throw new Error('chip short');
 });
+await t('sổ đồ đã mua: mua lại không trừ lần hai, máy khác nhận đủ đồ, quà một lần', async()=>{
+  const { takeGift } = await import('./src/wallet.js'), ECO = (await import('../poker/core/economy.js')).default, T = Date.UTC(2026, 11, 22, 12);
+  const w = freshWallet(T); w.gold = 1000;
+  const a = buyCosmetic(w, 'nhac-card', T); if (!a.ok || w.gold !== 968 || !a.own.includes('nhac-card')) throw new Error('giá ra mắt ' + w.gold);
+  const b = buyCosmetic(w, 'nhac-card', T); if (!b.ok || !b.had || w.gold !== 968) throw new Error('trừ hai lần');
+  const giu = ['card-silk', 'card-garden'].map(ECO.item); giu.forEach(c => { c.cho = 1; });       // giả như chưa có hình
+  try { if (buyCosmetic(w, 'card-silk', T).ok || takeGift(w, 'card-silk', T).ok || buyBundle(w, 'pb-garden', [], T).ok || w.gold !== 968) throw new Error('món chưa bán'); } finally { giu.forEach(c => { delete c.cho; }); }
+  if (buyCosmetic(w, 'title-champ', T).ok) throw new Error('danh hiệu không bán');
+  const g = takeGift(w, 'card-silk', T); if (!g.ok || !g.gift || w.gold !== 968 || !g.own.includes('card-silk') || takeGift(w, 'card-slate', T).ok) throw new Error('quà');
+  buyCosmetic(w, 'av-s3', T); const v = w.gold, p = ECO.bundlePrice({ owned: { 'av-s3': 1 } }, 'pb-garden'), r = buyBundle(w, 'pb-garden', [], T);   // máy khách khai thiếu: sổ máy chủ vẫn biết đã có ảnh
+  if (!r.ok || v - w.gold !== p.n || !r.own.includes('frame-laurel')) throw new Error('bộ');
+});
 await t('hold / release không gọi được từ ngoài (404)', async()=>{
   const r1 = await R('POST','/hold',{code:'ABC123',amt:1000},sessionTok);
   const r2 = await R('POST','/release',{code:'ABC123',amt:1000},sessionTok);

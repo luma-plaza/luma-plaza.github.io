@@ -39,17 +39,24 @@
   }, true);
 
   /* nhạc sảnh */
+  // bài đang phát: nghe thử (Shop) → bài đã chọn (lpNhacSanh, đường dẫn từ gốc Plaza) → bài mặc định của trang
+  var GOC = new URL('../', document.currentScript.src).href, nghe = '', muon = 0;
+  function bai() { var c = ''; try { c = localStorage.getItem('lpNhacSanh') || ''; } catch (e) {} return new URL(nghe || c ? GOC + (nghe || c) : window.LP_BGM || 'audio/bgm-plaza.m4a', location.href).href; }
+  S.nhac = function () { if (bgm && bgm.src !== bai()) { bgm.pause(); bgm.src = bai(); bgm.volume = 0; bgm.currentTime = 0; } };
+  // nghe thử một bài; '' là thôi nghe, trả lại nhạc cũ (trang chưa có nhạc sảnh thì tắt hẳn)
+  S.thu = function (f) { nghe = f || ''; if (nghe && !started) { muon = 1; startMusic(); } else if (!nghe && muon) { muon = 0; started = false; clearInterval(tick); if (bgm) bgm.pause(); bgm = null; } else S.nhac(); };
+  addEventListener('storage', function (e) { if (e.key === 'lpNhacSanh') S.nhac(); });      // Sảnh 3D: đổi bài trong bảng nhúng
   var bgm = null, started = false, tgt = 0, tick = 0;
   function startMusic() {
     if (started) return; started = true;
-    bgm = new Audio(window.LP_BGM || 'audio/bgm-plaza.m4a'); bgm.loop = true; bgm.preload = 'auto'; bgm.volume = 0;
+    bgm = new Audio(bai()); bgm.loop = true; bgm.preload = 'auto'; bgm.volume = 0;
     try { var t = parseFloat(sessionStorage.getItem('lpBgmT') || '0'); if (t > 0) bgm.addEventListener('loadedmetadata', function () { try { bgm.currentTime = t % (bgm.duration || 1e9); } catch (e) {} }, { once: true }); } catch (e) {}
     tick = setInterval(step, 80); step();
   }
   function step() {
-    if (!bgm) return; var p = prefs(), want = p.music === false || document.hidden ? 0 : Math.min(1, (p.mvol == null ? .8 : p.mvol)) * .5;
+    if (!bgm) return; var p = prefs(), want = (p.music === false && !nghe) || document.hidden ? 0 : Math.min(1, (p.mvol == null ? .8 : p.mvol)) * .5;
     tgt = want; var v = bgm.volume; v += Math.max(-.03, Math.min(.03, tgt - v)); bgm.volume = Math.max(0, Math.min(1, v));
-    if (tgt > 0 && bgm.paused) { var pr = bgm.play(); if (pr && pr.catch) pr.catch(function () { started = false; clearInterval(tick); bgm = null; }); }
+    if (tgt > 0 && bgm.paused) { var pr = bgm.play(); if (pr && pr.catch) pr.catch(function (e) { if (e && e.name === 'AbortError') return;   /* chỉ là đổi bài giữa lúc đang tải */ started = false; clearInterval(tick); bgm = null; }); }
     else if (tgt === 0 && bgm.volume <= .001 && !bgm.paused) bgm.pause();
   }
   S.music = function (url) {

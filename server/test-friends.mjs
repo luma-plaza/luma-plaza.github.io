@@ -35,6 +35,12 @@ ok((await call('ZZZZZZZZ', { a: 'me', k: kA })).gone, 'mã chưa đăng ký: bá
   const pb = boxOf(C).pubOf();
   ok(pb.s && pb.s.bs === 4750 && pb.s.bu === 9100 && pb.s.bd === 3200 && pb.s.by === 20261222 && pb.s.sd === 1800 && pb.s.sy === 20261222 && !('bx' in pb.s), 'số liệu bảng điểm Blocks (bs/bu/bd/by) đi qua, khóa lạ bỏ', JSON.stringify(pb.s));
 }
+{ // đồ đang đeo: khung, thẻ tên, danh hiệu
+  await call(C, { a: 'hello', k: kC, name: 'Chi', rk: 7, fr: 'frame-gold', cd: 'card-<x>', tt: 'title-champ' }); let p = boxOf(C).pubOf();
+  ok(p.fr === 'frame-gold' && !p.cd && p.tt === 'title-champ', 'hồ sơ mang khung và danh hiệu, mã lạ bị bỏ', JSON.stringify([p.fr, p.cd, p.tt]));
+  await call(C, { a: 'hello', k: kC, name: 'Chi' }); p = boxOf(C).pubOf(); ok(p.fr === 'frame-gold' && p.tt === 'title-champ', 'bản cũ không gửi đồ đeo: giữ đồ đã biết');
+  await call(C, { a: 'hello', k: kC, name: 'Chi', fr: 'frame-rank', cd: '', tt: '' }); p = boxOf(C).pubOf(); ok(p.fr === 'frame-rank' && !p.tt, 'tháo danh hiệu thì bạn bè không còn thấy');
+}
 ok((await call(A, { a: 'add', k: kA, to: A })).err === 'Đây là mã của bạn.', 'không tự kết bạn với mình');
 ok((await call(A, { a: 'add', k: kA, to: 'ZZZZZZZZ' })).err, 'kết bạn mã không tồn tại: báo lỗi');
 r = await call(A, { a: 'add', k: kA, to: B.toLowerCase() });
@@ -211,6 +217,12 @@ ok((await boxOf(A).inner('in_inv', { from: 'ZZZZZZZZ', room: { code: 'K7Q2MX' } 
   ok(a.find(x => x.k === 'bs').v === 9000, 'hoạt động: Sprint chậm hơn không tính');
   let big = []; for (let i = 0; i < 9; i++) big = diffAct({ rl: i }, { rl: i + 1 }, big, t0 + i * 3600000);
   ok(big.length <= 6 && big[0].v === 9, 'hoạt động: giữ tối đa 6 mục, mới nhất đứng đầu');
+}
+{ // kết bạn từ bàn chơi (table-do.js gọi tuBan sau khi đã kiểm khóa)
+  const X = newFriendCode(rnd), Y = newFriendCode(rnd); await call(X, { a: 'hello', k: 'x'.repeat(20), name: 'Xuân' }); await call(Y, { a: 'hello', k: 'y'.repeat(20), name: 'Yên' });
+  ok((await boxOf(X).tuBan('rel', Y)).f === 'no', 'chưa quen: no'); ok((await boxOf(X).tuBan('add', Y)).f === 'sent' && (await boxOf(Y).tuBan('rel', X)).f === 'in', 'gửi lời: bên kia thấy in');
+  ok((await boxOf(X).tuBan('add', Y)).f === 'sent', 'gửi lần nữa: không lỗi'); ok((await boxOf(Y).tuBan('add', X)).f === 'yes' && (await boxOf(X).tuBan('rel', Y)).f === 'yes', 'bên kia bấm đồng ý: thành bạn cả hai');
+  ok((await boxOf('ZZZZZZZ2').tuBan('rel', X)).err, 'hộp chưa có: báo lỗi');
 }
 console.log(res.join('\n')); console.log(bad ? `\n${bad} LỖI` : `\nĐẠT ${res.length}/${res.length}`);
 process.exit(bad ? 1 : 0);

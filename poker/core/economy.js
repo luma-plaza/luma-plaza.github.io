@@ -81,13 +81,61 @@
     { id: 'chip-crystal', slot: 'chip', tier: 3, name: 'Chip Pha lê', gold: 300, desc: 'Pha lê xanh băng, cạnh giác lấp lánh.', look: { den: [['#2a4a7a', '#7ab6f4'], ['#3a6aa8', '#a8d4ff'], ['#5a8ac8', '#cfe8ff'], ['#8ab8e8', '#eef8ff'], ['#c8e4ff', '#ffffff']] } },
     { id: 'chip-obsidian', slot: 'chip', tier: 4, name: 'Chip Obsidian', gold: 620, desc: 'Đá obsidian đen bóng khảm vàng.', look: { den: [['#0a0a0c', '#c9a040'], ['#18181c', '#dba92c'], ['#26262c', '#fbc543'], ['#34343c', '#fde1a8'], ['#44444c', '#fef4e0']] } },
     { id: 'chip-sun', slot: 'chip', tier: 5, name: 'Chip Mặt trời', gold: 1500, desc: 'Vàng ròng chạm mặt trời, viền hồng ngọc.', look: { den: [['#8a1c3c', '#fbc543'], ['#b98e24', '#fef4e0'], ['#dba92c', '#fff6dc'], ['#fbc543', '#ffffff'], ['#fde1a8', '#ffffff']] } }];
-  var DEFAULT = { back: 'back-classic', felt: 'felt-stone', frame: 'frame-rank', chip: 'chip-classic' };
+  // ---- SHOP PLAZA (docs/KE-HOACH-SHOP.md): khung ở trên + thẻ tên, ảnh đại diện, danh hiệu, nhạc sảnh. Bán ở plaza/shop.js, không hiện trong shop Card.
+  // cho: 1 = chưa có hình, chưa bán, chưa hiện (có hình thì bỏ cờ và đặt ra). ra: ngày lên kệ, giảm LAUNCH_OFF trong LAUNCH_DAYS ngày. ach: mở khi đạt thành tựu này (kit/quests.js)
+  // file: tệp nhạc tính từ gốc Plaza
+  [
+    { id: 'card-none', slot: 'card', tier: 1, name: 'Không thẻ', gold: 0, desc: 'Tên để trơn, không có hình nền.' },
+    { id: 'card-silk', slot: 'card', tier: 1, name: 'Thẻ Lụa mận', gold: 40, ra: '2026-12-23', desc: 'Lụa tím mận gấp nếp, một đường chỉ vàng.' },
+    { id: 'card-slate', slot: 'card', tier: 1, name: 'Thẻ Đá đêm', gold: 40, ra: '2026-12-23', desc: 'Đá phiến đen xanh dưới ánh trăng.' },
+    { id: 'card-garden', slot: 'card', tier: 2, name: 'Thẻ Vườn trăng', gold: 110, ra: '2026-12-23', desc: 'Vườn đêm, hoa trắng và đom đóm.' },
+    { id: 'card-street', slot: 'card', tier: 2, name: 'Thẻ Phố đèn', gold: 120, ra: '2026-12-23', desc: 'Phố cổ sau mưa, đèn lồng soi mặt đường.' },
+    { id: 'card-reef', slot: 'card', tier: 3, name: 'Thẻ Vịnh san hô', gold: 280, ra: '2026-12-23', desc: 'San hô hồng cam trong làn nước xanh ngọc.' },
+    { id: 'card-theatre', slot: 'card', tier: 3, name: 'Thẻ Nhà hát', gold: 320, ra: '2026-12-23', desc: 'Khán phòng nhung đỏ, ban công mạ vàng.' },
+    { id: 'card-observatory', slot: 'card', tier: 4, name: 'Thẻ Đài thiên văn', gold: 700, ra: '2026-12-23', desc: 'Thiên cầu vàng dưới dải ngân hà.' },
+    { id: 'card-palace', slot: 'card', tier: 5, name: 'Thẻ Cung điện', gold: 1600, ra: '2026-12-23', desc: 'Đại sảnh ngọc trai, đèn chùm và bụi vàng.' },
+    { id: 'card-a-reef', slot: 'card', tier: 4, name: 'Thẻ Sổ cá đầy', gold: -1, ach: 'a-rk8s', ra: '2026-12-23', desc: 'Tám loài cá bơi quanh rong và ngọc trai.' },
+    { id: 'card-a-blocks', slot: 'card', tier: 4, name: 'Thẻ Khối vàng', gold: -1, ach: 'a-bbest', ra: '2026-12-23', desc: 'Khối thủy tinh xếp khít, một hàng phát sáng.' },
+    { id: 'card-a-swim', slot: 'card', tier: 4, name: 'Thẻ Hải trình', gold: -1, ach: 'a-sdist', ra: '2026-12-23', desc: 'Đường bơi phát sáng qua hẻm biển sâu.' },
+    { id: 'card-a-diamond', slot: 'card', tier: 4, name: 'Thẻ Bậc Kim cương', gold: -1, ach: 'a-rk4', ra: '2026-12-23', desc: 'Tinh thể kim cương trên men tím than.' },
+
+    { id: 'av-s1', slot: 'avatar', tier: 2, name: 'Phi công', gold: 110, ra: '2026-12-23', desc: 'Áo da nâu, kính bay đẩy lên trán.' },
+    { id: 'av-s2', slot: 'avatar', tier: 2, name: 'Họa sĩ', gold: 110, ra: '2026-12-23', desc: 'Tóc búi cài cọ, vệt màu còn trên má.' },
+    { id: 'av-s3', slot: 'avatar', tier: 2, name: 'Người làm vườn đêm', gold: 120, ra: '2026-12-23', desc: 'Khăn lụa xanh rêu, hoa trắng bên tai.' },
+    { id: 'av-s4', slot: 'avatar', tier: 3, name: 'Nhạc trưởng', gold: 280, ra: '2026-12-23', desc: 'Tóc bạc, áo đuôi tôm, ánh đèn sân khấu.' },
+    { id: 'av-s5', slot: 'avatar', tier: 3, name: 'Thuyền trưởng', gold: 300, ra: '2026-12-23', desc: 'Áo hải quân xanh đậm, khuy vàng.' },
+    { id: 'av-s6', slot: 'avatar', tier: 4, name: 'Nữ hoàng dạ tiệc', gold: 650, ra: '2026-12-23', desc: 'Váy rượu vang, vương miện mảnh và ngọc trai.' },
+
+    { id: 'nhac-plaza', slot: 'music', tier: 1, name: 'Nhạc Plaza', gold: 0, desc: 'Bài quen thuộc của sảnh.', file: 'audio/bgm-plaza.m4a' },
+    { id: 'nhac-card', slot: 'music', tier: 1, name: 'Đĩa LUMA CARD', gold: 40, ra: '2026-12-22', desc: 'Nhạc bàn bài, nghe ngay ở sảnh.', file: 'poker/audio/bgm-card.m4a' },
+    { id: 'nhac-blocks', slot: 'music', tier: 1, name: 'Đĩa LUMA BLOCKS', gold: 40, ra: '2026-12-22', desc: 'Nhạc chờ của LUMA BLOCKS.', file: 'blocks/audio/bgm-sanh.m4a' },
+    { id: 'nhac-bonbon', slot: 'music', tier: 1, name: 'Đĩa LUMA BONBON', gold: 40, ra: '2026-12-22', desc: 'Nhạc bản đồ của LUMA BONBON.', file: 'bonbon/audio/bgm-ban-do.m4a' },
+
+    // danh hiệu: chỉ có bằng thành tựu, không bán (Sếp duyệt 22/12)
+    { id: 'title-none', slot: 'title', tier: 1, name: 'Không danh hiệu', gold: 0, desc: 'Chỉ hiện tên.' },
+    { id: 'title-regular', slot: 'title', tier: 1, name: 'Khách quen', gold: -1, ach: 'a-ci21', desc: 'Tuần nào cũng ghé Plaza.' },
+    { id: 'title-host', slot: 'title', tier: 2, name: 'Quảng giao', gold: -1, ach: 'a-fr5', desc: 'Đi đâu cũng có bạn.' },
+    { id: 'title-diver', slot: 'title', tier: 2, name: 'Thợ lặn', gold: -1, ach: 'a-s50', desc: 'Quen từng dòng nước.' },
+    { id: 'title-tank', slot: 'title', tier: 2, name: 'Chủ bể', gold: -1, ach: 'a-rtank', desc: 'Ba bể cá, bể nào cũng đẹp.' },
+    { id: 'title-stack', slot: 'title', tier: 2, name: 'Thợ xếp khối', gold: -1, ach: 'a-b500', desc: 'Năm trăm dòng đã xóa.' },
+    { id: 'title-candy', slot: 'title', tier: 2, name: 'Thợ kẹo', gold: -1, ach: 'a-n20', desc: 'Hai mươi màn kẹo đã qua.' },
+    { id: 'title-bluff', slot: 'title', tier: 3, name: 'Kẻ tố láo', gold: -1, ach: 'a-bluff', desc: 'Bài yếu mà vẫn ăn pot.' },
+    { id: 'title-sprint', slot: 'title', tier: 3, name: 'Tay tốc độ', gold: -1, ach: 'a-bsprint', desc: 'Bốn mươi hàng dưới hai phút.' },
+    { id: 'title-champ', slot: 'title', tier: 4, name: 'Vua Sit & Go', gold: -1, ach: 'a-sng10', desc: 'Mười lần đứng đầu giải.' },
+    { id: 'title-top', slot: 'title', tier: 5, name: 'Đỉnh bảng', gold: -1, ach: 'a-rk1', desc: 'Đã lên tới rank 1.' }
+  ].forEach(function (c) { COSMETIC.push(c); });
+  var PLAZA = ['frame', 'card', 'avatar', 'title', 'music'];     // các loại món thuộc Shop Plaza
+  var isPlaza = function (c) { return !!c && PLAZA.indexOf(c.slot) >= 0; };
+  var DEFAULT = { back: 'back-classic', felt: 'felt-stone', frame: 'frame-rank', chip: 'chip-classic', card: 'card-none', title: 'title-none', music: 'nhac-plaza' };   // ảnh đại diện nằm ở lpAvatar, không ở đây
   // bộ trọn gói: mua cả bộ rẻ hơn BUNDLE_OFF (chỉ tính món chưa có)
   var BUNDLES = [
     { id: 'b-night', tier: 4, name: 'Bộ Hoàng kim Đêm', items: ['felt-onyx', 'back-ruby', 'chip-obsidian'] },
     { id: 'b-garden', tier: 3, name: 'Bộ Vườn ngọc', items: ['felt-emerald', 'back-peacock', 'chip-crystal'] },
     { id: 'b-cosmos', tier: 5, name: 'Bộ Thiên hà', items: ['felt-nebula', 'back-celestial', 'chip-sun'] }];
-  var BUNDLE_OFF = .2, FEAT_OFF = .2, FEAT_N = 3;
+  var PBUNDLES = [                                               // trọn bộ của Shop Plaza; còn món chưa có hình thì cả bộ chưa bán
+    { id: 'pb-garden', tier: 3, name: 'Bộ Vườn đêm', items: ['frame-laurel', 'card-garden', 'av-s3'] },
+    { id: 'pb-palace', tier: 5, name: 'Bộ Cung điện', items: ['frame-crown', 'card-palace', 'av-s6'] }];
+  var BUNDLE_OFF = .2, FEAT_OFF = .2, FEAT_N = 3, LAUNCH_OFF = .2, LAUNCH_DAYS = 14, WEEK_OFF = .2, WEEK_N = 2;
 
   // ---- nhiệm vụ ----
   // Sự kiện ghi nhận: hand (chơi xong 1 ván), win (thắng pot), sd (thắng khi lật bài), allin (thắng ván có all-in),
@@ -160,8 +208,19 @@
   function owns(s, id) { var it = item(id); return !!it && ((!it.chips && it.gold === 0) || (it.week ? s.owned[id] > Date.now() : !!s.owned[id])); }
   // món nổi bật hôm nay: FEAT_N món tầng ≥3 trả bằng Vàng, xoay theo ngày UTC (cùng ngày ra cùng bộ, máy chủ tính giống)
   function featured(day) {
-    var pool = COSMETIC.filter(function (c) { return c.tier >= 3 && c.gold > 0 && c.slot !== 'frame'; }), d = dayNum(day), out = [], i = 0;
+    var pool = COSMETIC.filter(function (c) { return c.tier >= 3 && c.gold > 0 && !isPlaza(c); }), d = dayNum(day), out = [], i = 0;
     while (out.length < FEAT_N && i < 50) { var c = pool[(d * 5 + i * 7) % pool.length]; if (out.indexOf(c.id) < 0) out.push(c.id); i++; }
+    return out;
+  }
+  function isNew(it, day) { var k = it.ra && day ? dayNum(day) - dayNum(it.ra) : -1; return k >= 0 && k < LAUNCH_DAYS; }
+  // Shop Plaza: WEEK_N món giảm giá trong tuần, đổi 0 giờ UTC thứ Hai, đi hết lượt mọi món rồi lặp lại. Món đang giá ra mắt thì bỏ qua
+  function weekly(day) {
+    var wk = Math.floor((dayNum(day) + 3) / 7), mon = new Date((wk * 7 - 3) * 864e5).toISOString().slice(0, 10), out = [], i;
+    var pool = COSMETIC.filter(function (c) { return isPlaza(c) && c.gold > 0 && !c.cho && !(c.ra && dayNum(mon) - dayNum(c.ra) < LAUNCH_DAYS); });
+    // xếp xen kẽ món rẻ và món đắt để hai món trong tuần không cùng tầm giá
+    pool.sort(function (a, b) { return a.gold - b.gold || (a.id < b.id ? -1 : 1); }); var h = Math.ceil(pool.length / 2), mix = [];
+    for (i = 0; i < h; i++) { mix.push(pool[i]); if (pool[i + h]) mix.push(pool[i + h]); }
+    for (i = 0; i < Math.min(WEEK_N, mix.length); i++) out.push(mix[(wk * WEEK_N + i) % mix.length].id);
     return out;
   }
   // giá một món: {cur:'gold'|'chips', n, was} (was = giá gốc khi đang giảm). day = ngày UTC 'YYYY-MM-DD' (để tính món nổi bật)
@@ -169,16 +228,25 @@
     var it = item(id); if (!it) return null;
     if (it.chips) return { cur: 'chips', n: it.chips, was: 0 };
     if (!(it.gold > 0)) return { cur: 'gold', n: it.gold, was: 0 };
+    if (isPlaza(it)) {                                            // hai kiểu giảm không cộng dồn
+      var off = day && isNew(it, day) ? LAUNCH_OFF : day && weekly(day).indexOf(id) >= 0 ? WEEK_OFF : 0;
+      return { cur: 'gold', n: Math.round(it.gold * (1 - off)), was: off ? it.gold : 0 };
+    }
     if (day && featured(day).indexOf(id) >= 0) return { cur: 'gold', n: Math.round(it.gold * (1 - FEAT_OFF)), was: it.gold };
     return { cur: 'gold', n: it.gold, was: 0 };
   }
   function buy(s, id, day) {
     var it = item(id); if (!it) return 'Không có món này'; if (owns(s, id)) return 'Đã có';
+    if (it.cho) return 'Món này chưa bán';
     if (!it.chips && it.gold < 0) return 'Chỉ mở được bằng thành tích';
     var p = price(id, day), e = p.cur === 'chips' ? spendChips(s, p.n) : spendGold(s, p.n); if (e) return e;
     s.owned[id] = 1; return null;
   }
-  function bundle(id) { return BUNDLES.filter(function (b) { return b.id === id; })[0]; }
+  // quà ghé Shop Plaza lần đầu: một thẻ tên tầng Thường
+  function giftable(id) { var it = item(id); return !!it && it.slot === 'card' && it.tier === 1 && it.gold > 0 && !it.cho; }
+  function gift(s, id) { if (s.gift) return 'Đã nhận quà rồi'; if (!giftable(id)) return 'Món này không nằm trong quà'; if (owns(s, id)) return 'Đã có'; s.gift = 1; s.owned[id] = 1; return null; }
+  function bundleReady(b) { return b.items.every(function (k) { return !item(k).cho; }); }
+  function bundle(id) { return BUNDLES.concat(PBUNDLES).filter(function (b) { return b.id === id; })[0]; }
   // giá bộ: tổng giá Vàng gốc các món chưa có, giảm BUNDLE_OFF. {n, was, left: số món chưa có}
   function bundlePrice(s, id) {
     var b = bundle(id); if (!b) return null; var sum = 0, left = 0;
@@ -186,7 +254,7 @@
     return { n: Math.round(sum * (1 - BUNDLE_OFF)), was: sum, left: left };
   }
   function buyBundle(s, id) {
-    var p = bundlePrice(s, id); if (!p) return 'Không có bộ này'; if (!p.left) return 'Đã có cả bộ';
+    var p = bundlePrice(s, id); if (!p) return 'Không có bộ này'; if (!bundleReady(bundle(id))) return 'Bộ này chưa bán'; if (!p.left) return 'Đã có cả bộ';
     var e = spendGold(s, p.n); if (e) return e;
     bundle(id).items.forEach(function (k) { s.owned[k] = 1; }); return null;
   }
@@ -200,6 +268,30 @@
     var f = s.eq.frame; if (f === 'frame-none') return '';
     if (f !== 'frame-rank' && item(f) && owns(s, f)) return f;
     return owns(s, 'frame-champ') ? 'frame-champ' : 'frame-rk' + Math.floor((20 - Math.max(1, Math.min(20, Math.floor(rank) || 20))) / 4);
+  }
+
+  // ---- đồ đang đeo gửi cho người khác xem: {fr: khung, cd: thẻ tên, tt: danh hiệu}. 'frame-rank' để nguyên, máy người xem tự vẽ theo rank ----
+  function look(s, rank) {
+    var fr = s.eq.frame === 'frame-rank' ? (owns(s, 'frame-champ') ? 'frame-champ' : 'frame-rank') : frameOf(s, rank) || 'frame-none';
+    return cleanLook({ fr: fr, cd: s.eq.card, tt: s.eq.title });
+  }
+  // chỉ giữ mã có thật và đúng loại; món mặc định của thẻ và danh hiệu thì bỏ cho gọn
+  function cleanLook(o) {
+    var out = {}, k = { fr: 'frame', cd: 'card', tt: 'title' };
+    Object.keys(k).forEach(function (f) { var it = o && typeof o[f] === 'string' && item(o[f]); if (it && it.slot === k[f] && !it.cho && (f === 'fr' || it.id !== DEFAULT[k[f]])) out[f] = it.id; });
+    return out;
+  }
+  // hình khung cần vẽ cho một người khác: '' là để trơn. Hồ sơ cũ chưa có mã khung: có rank thì vẽ khung theo rank
+  function frameSee(fr, rank) {
+    if (fr === 'frame-none' || (!fr && !(rank >= 1))) return '';
+    if (fr && fr !== 'frame-rank' && item(fr)) return fr;
+    return 'frame-rk' + Math.floor((20 - Math.max(1, Math.min(20, Math.floor(rank) || 20))) / 4);
+  }
+  // đồ đeo của người máy, cố định theo mã người: phần lớn để khung rank, một ít đeo khung mua, thẻ và danh hiệu
+  function botLook(seed) {
+    var g = seeded('deo:' + seed), x = g(), pick = function (a) { return a[Math.floor(g() * a.length)]; }, on = function (slot, max) { return COSMETIC.filter(function (c) { return c.slot === slot && !c.cho && c.id !== DEFAULT[slot] && c.unlock !== 'rank' && c.id !== 'frame-none' && c.tier <= max; }).map(function (c) { return c.id; }); };
+    var fr = x < .7 ? 'frame-rank' : x < .76 ? 'frame-none' : pick(on('frame', x < .97 ? 3 : 4)), cd = g() < .4 ? pick(on('card', g() < .9 ? 3 : 4)) : '', tt = g() < .35 ? pick(on('title', 3)) : '';
+    return cleanLook({ fr: fr, cd: cd, tt: tt });
   }
 
   // 3 nhiệm vụ ngày, chọn theo ngày (cùng ngày ra cùng bộ, khỏi lưu ngẫu nhiên)
@@ -316,7 +408,7 @@
       return s;
     } catch (e) { return fresh(); }
   }
-  return { fresh: fresh, login: login, bailout: bailout, spendChips: spendChips, addChips: addChips, addGold: addGold, spendGold: spendGold, exchange: exchange, EXCHANGE: EXCHANGE, GEM_CHIPS: GEM_CHIPS, migrate: migrate, throwItem: throwItem, throwCost: throwCost, buy: buy, equip: equip, unequip: unequip, frameOf: frameOf, owns: owns, item: item, price: price, featured: featured, bundle: bundle, bundlePrice: bundlePrice, buyBundle: buyBundle, TIERS: TIERS, BUNDLES: BUNDLES, FEAT_OFF: FEAT_OFF, BUNDLE_OFF: BUNDLE_OFF,
+  return { fresh: fresh, login: login, bailout: bailout, spendChips: spendChips, addChips: addChips, addGold: addGold, spendGold: spendGold, exchange: exchange, EXCHANGE: EXCHANGE, GEM_CHIPS: GEM_CHIPS, migrate: migrate, throwItem: throwItem, throwCost: throwCost, buy: buy, equip: equip, unequip: unequip, frameOf: frameOf, look: look, cleanLook: cleanLook, frameSee: frameSee, botLook: botLook, weekly: weekly, isNew: isNew, isPlaza: isPlaza, gift: gift, giftable: giftable, bundleReady: bundleReady, PBUNDLES: PBUNDLES, PLAZA: PLAZA, owns: owns, item: item, price: price, featured: featured, bundle: bundle, bundlePrice: bundlePrice, buyBundle: buyBundle, TIERS: TIERS, BUNDLES: BUNDLES, FEAT_OFF: FEAT_OFF, BUNDLE_OFF: BUNDLE_OFF,
     record: record, quests: quests, chestLeft: chestLeft, openChest: openChest, spin: spin, slotEval: slotEval, slotFree: slotFree,
     emotes: emotes, EMO: EMO, guess: guess, guessFree: guessFree, GUESS: GUESS, weekId: weekId, seeded: seeded, CHEST: CHEST, SLOT: SLOT,
      claim: claim, pack: pack, unpack: unpack,

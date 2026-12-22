@@ -1821,7 +1821,7 @@ html body #stage #shDet .shbuy{width:100%;min-height:54px;font-size:19px}
 html body #stage #shDet .shbuy.used{color:#8dff9a!important;opacity:1}
 /* khung ảnh của mình: ghế trong bàn + ảnh ở sảnh */
 .seat .avf{display:none}
-body.hasFrame .seat.me .avf{display:block;position:absolute;left:-47px;top:-47px;width:94px;height:94px;background:var(--myframe) center/contain no-repeat;pointer-events:none;z-index:2}
+.seat.coKhung:not(.empty) .avf{display:block;position:absolute;left:-47px;top:-47px;width:94px;height:94px;background:center/contain no-repeat;pointer-events:none;z-index:2}
 body.hasFrame #lMe::after{content:'';position:absolute;left:50%;top:50%;width:161%;height:161%;transform:translate(-50%,-50%);background:var(--myframe) center/contain no-repeat;pointer-events:none;z-index:2}
 /* nền riêng của Shop: nhung tối, ánh đèn rọi từ trên (che ảnh sảnh sáng để món và chữ nổi rõ) */
 body.onShop #lobby::before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;
@@ -1905,3 +1905,17 @@ html body .pbal:not(#_){background:none!important;box-shadow:none!important;bord
 /* nút nhắn tin ở danh sách bạn: số chưa đọc */
 .frRow [data-a=chat]{position:relative}.frRow .frN{position:absolute;top:0;right:0;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:#e8344f;color:#fff;font:800 11px/16px sans-serif;font-style:normal;text-align:center}
 html body #stage .frPanel .frRow .frX:not(#_#_#_#_#_){background:none!important;box-shadow:none!important}
+
+/* thẻ người chơi (nguoi-ban.js): ví của họ, nút kết bạn / nhắn riêng: chữ vàng nổi, không hộp */
+.whoW{display:flex;gap:14px;margin-top:5px;font:800 14px/1 var(--display);color:#fff4d2}
+.whoW span{display:inline-flex;align-items:center;gap:4px}#thrCard .whoW i{width:15px;height:15px}
+.whoB:empty{display:none}
+html body #stage #thrCard .whoN:not(#_){display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:4px 0 0;padding:0;background:none!important;border:0!important;box-shadow:none!important;font:800 15px/1 var(--font);color:#ffe9a3;text-shadow:0 1px 3px #000}
+html body #stage #thrCard .whoN:not(#_):disabled{color:#c9bde2;opacity:1}.whoN svg{width:20px;height:20px}
+.thrHint span small{font:600 11px/1 var(--font);color:#c9bde2;text-transform:none}
+/* bàn online: thông tin bàn gồm hai dòng, không rơi vào lưới ba cột của bàn thường */
+#tbar .info>span{grid-column:1/-1;white-space:nowrap}
+#stage #thrCard .thrTop{gap:20px;padding:6px 40px 0 6px}
+html body #stage #thrCard .px:not(#_){width:44px;height:44px;min-width:44px;min-height:44px;right:2px;top:2px}
+html body #stage #thrCard .thrOut:not(#_){min-height:44px;margin-top:2px}
+#thrCard{animation-name:theVao}@keyframes theVao{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}

@@ -27,6 +27,7 @@ export function normWallet(w, now = Date.now()) {
   if (typeof w.gold !== 'number' || !Number.isFinite(w.gold) || w.gold < 0) w.gold = 0;
   w.chips = Math.floor(w.chips); w.gold = Math.floor(w.gold);
   if (!w.holds || typeof w.holds !== 'object') w.holds = {};
+  if (!w.own || typeof w.own !== 'object') w.own = {};            // sổ đồ đã mua: có từ 22/12/2026, đồ mua trước đó không nằm trong sổ
   const d = utcDay(now);
   if (w.day !== d) { w.day = d; w.capChips = 0; w.capGold = 0; }
   w.capChips = Math.max(0, Math.floor(Number(w.capChips) || 0));
@@ -48,6 +49,8 @@ export function walletView(w, now = Date.now()) {
     },
     holds: w.holds,
     seeded: !!w.seeded,
+    own: Object.keys(w.own),
+    gift: w.gift ? 1 : 0,
     t: w.t || now
   };
 }
@@ -97,6 +100,8 @@ export function buyCosmetic(w, id, now = Date.now()) {
   normWallet(w, now); w.seeded = true;
   const item = ECO.item(id);
   if (!item) return { ok: false, err: 'Không có món này', ...walletView(w, now) };
+  if (w.own[id]) return { ok: true, item, had: true, ...walletView(w, now) };       // đã mua rồi (máy khác, hoặc gửi lại vì rớt mạng): không trừ lần hai
+  if (item.cho) return { ok: false, err: 'Món này chưa bán', ...walletView(w, now) };
   if (!item.chips && item.gold < 0) return { ok: false, err: 'Chỉ mở được bằng thành tích', ...walletView(w, now) };
   const p = ECO.price(id, utcDay(now));            // giá theo tầng, món nổi bật hôm nay (ngày UTC) được giảm
   if (!(p.n > 0)) return { ok: true, item, ...walletView(w, now) };
@@ -107,7 +112,7 @@ export function buyCosmetic(w, id, now = Date.now()) {
     if (w.gold < p.n) return { ok: false, err: 'Thiếu ' + (p.n - w.gold) + ' vàng', ...walletView(w, now) };
     w.gold -= p.n;
   }
-  w.t = now;
+  w.own[id] = 1; w.t = now;
   return { ok: true, item, paid: p, ...walletView(w, now) };
 }
 
@@ -115,12 +120,22 @@ export function buyCosmetic(w, id, now = Date.now()) {
 export function buyBundle(w, id, owned, now = Date.now()) {
   normWallet(w, now); w.seeded = true;
   const b = ECO.bundle(id); if (!b) return { ok: false, err: 'Không có bộ này', ...walletView(w, now) };
-  const have = {}; (Array.isArray(owned) ? owned : []).forEach(k => { if (b.items.includes(k)) have[k] = 1; });
+  if (!ECO.bundleReady(b)) return { ok: false, err: 'Bộ này chưa bán', ...walletView(w, now) };
+  const have = {}; b.items.forEach(k => { if (w.own[k]) have[k] = 1; }); (Array.isArray(owned) ? owned : []).forEach(k => { if (b.items.includes(k)) have[k] = 1; });
   const p = ECO.bundlePrice({ owned: have }, id);
   if (!p.left) return { ok: false, err: 'Đã có cả bộ', ...walletView(w, now) };
   if (w.gold < p.n) return { ok: false, err: 'Thiếu ' + (p.n - w.gold) + ' vàng', ...walletView(w, now) };
-  w.gold -= p.n; w.t = now;
+  w.gold -= p.n; b.items.forEach(k => { w.own[k] = 1; }); w.t = now;
   return { ok: true, bundle: b, paid: p, ...walletView(w, now) };
+}
+
+// quà ghé Shop Plaza lần đầu: một thẻ tên tầng Thường, mỗi tài khoản một lần
+export function takeGift(w, id, now = Date.now()) {
+  normWallet(w, now); w.seeded = true;
+  const s = { gift: w.gift, owned: w.own }, e = ECO.gift(s, id);
+  if (e) return { ok: false, err: e, ...walletView(w, now) };
+  w.gift = 1; w.t = now;
+  return { ok: true, item: ECO.item(id), ...walletView(w, now) };
 }
 
 export function buyVip(w, id, now = Date.now()) {

@@ -43,7 +43,7 @@
   function sync() {
     if (busy) return busy; clearTimeout(timer); timer = 0; sentAt = Date.now();
     return busy = (async () => {
-      const art = A.heroArt(), v = await call({ a: 'sync', name: A.heroName(), av: art === 'photo' ? 'p1' : art, dv: D.dv, mig: old(), ev: D.q.slice(0, 150) });
+      const art = A.heroArt(), v = await call({ a: 'sync', name: A.tenGui(), av: art === 'photo' ? 'p1' : art, dv: D.dv, mig: old(), ev: D.q.slice(0, 150) });
       if (v) {
         const o = J(KEY); if (o && o.dv === D.dv) D = o;                                      // ván ghi thêm trong lúc chờ
         const loc = D.due.filter(y => y.loc); take(v); D.due = loc.concat(D.due); D.q = D.q.filter(e => e.t > v.last && R.week(e.t) === v.wk); D.q.forEach(e => R.score(D.st, e)); save();

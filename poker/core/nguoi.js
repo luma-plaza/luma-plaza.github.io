@@ -42,6 +42,14 @@
     var s = pick(mau, r)(); return s.length > 16 ? cap(n) : s;
   }
 
+  // ---------- ví của người chơi máy (chạm vào họ thì thấy như người thật) ----------
+  // cố định theo tên và mức bàn: [chip, vàng]
+  function wallet(name, bb) {
+    var h = 2166136261, s = String(name); for (var i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0;
+    var a = (h % 1000) / 1000, b = ((h >>> 10) % 1000) / 1000, c = Math.max(1, bb | 0) * (60 + Math.pow(a, 3) * 2600), u = Math.max(1, (bb | 0) / 2);
+    return [Math.round(c / u) * u + (h % 7 ? 0 : h % 90), Math.round(3 + Math.pow(b, 2.4) * 420)];
+  }
+
   // ---------- câu chat ----------
   // {ten} = tên người chơi (rút gọn). Câu Việt viết có dấu; người gõ không dấu sẽ được bỏ dấu khi nói.
   var VI = {
@@ -192,6 +200,6 @@
   // gặp lại người quen: chào kiểu gì
   function greetKind(x) { return x && x.met ? (x.beef >= 30 ? 'backBeef' : 'back') : 'hi'; }
 
-  return { make: make, level: level, line: line, typeMs: typeMs, afk: afk, joinMs: joinMs, leave: leave, rebuyChance: rebuyChance, showOff: showOff,
+  return { make: make, wallet: wallet, level: level, line: line, typeMs: typeMs, afk: afk, joinMs: joinMs, leave: leave, rebuyChance: rebuyChance, showOff: showOff,
     regPick: regPick, regNote: regNote, greetKind: greetKind, kieuGo: kieuGo, shortName: shortName, foreignName: foreignName, TALK: TALK, VI: VI, EN: EN, REG_MAX: REG_MAX };
 });

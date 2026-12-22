@@ -11,7 +11,7 @@
   let ME = lsJ('lpMe'), D = null, pollT = 0, sent = '', seenInv = new Set(lsJ('lpInvSeen') || []), panel = null;
 
   function key() { const a = new Uint8Array(24); crypto.getRandomValues(a); return [...a].map(b => b.toString(16).padStart(2, '0')).join(''); }
-  const prof = () => { const art = A.heroArt(); return { name: A.heroName(), rk: G.rank.r(), av: /^p\d$/.test(art) ? art : 'p1' }; };
+  const prof = () => { const art = A.heroArt(); return Object.assign({ name: A.tenGui(), rk: G.rank.r(), av: art === 'photo' ? 'p1' : art, fr: '', cd: '', tt: '' }, LumaDeo.cua()); };
   function room() {
     if (G.mode !== 'online' || !G.online) return null;
     const st = G.online.state(); if (!st.code || st.me < 0) return null;
@@ -66,7 +66,7 @@
     b.innerHTML = `<div class="av"></div><p><b>${esc(i.name)}</b> mời bạn vào<br><span>${esc(i.room.rn || (i.room.mode === 'sng' ? 'Sit & Go' : 'bàn'))}</span></p>
       <button class="gold" data-a="go">Vào</button><button class="frX" data-a="x" aria-label="Bỏ qua">×</button>`;
     const f = (D.friends || []).find(x => x.code === i.from);
-    A.avatarStyle(b.querySelector('.av'), { art: (f && f.av) || 'p1', name: i.name, ci: 0 });
+    A.avatarStyle(b.querySelector('.av'), { art: (f && f.av) || 'p1', name: i.name, ci: 0 }); if (f) b.querySelector('.av').insertAdjacentHTML('beforeend', LumaDeo.vong(f.fr, f.rk));
     b.hidden = false;
     b.querySelector('[data-a=go]').onclick = () => { b.hidden = true; S('tap'); call('dismiss', { from: i.from }); G.online.join(i.room.code); };
     b.querySelector('[data-a=x]').onclick = () => { b.hidden = true; S('tap'); call('dismiss', { from: i.from }); };
@@ -76,10 +76,11 @@
   // ---------- bảng Bạn bè ----------
   function status(f) { return f.room || f.on ? `<em class="frOn" data-noi18n>${esc(LumaFriendsLive.doing(f))}</em>` : '<em>Ngoại tuyến</em>'; }
   function row(f, btns) {
-    return `<div class="frRow" data-c="${esc(f.code)}"><div class="av" data-av="${esc(f.av || 'p1')}" data-nm="${esc(f.name)}"></div>
-      <p><b>${esc(f.name)}</b><small>${f.rk ? 'Rank ' + f.rk : ''}</small>${f.st || ''}</p>${btns}</div>`;
+    const n = LumaDeo.nen(f.cd);
+    return `<div class="frRow${n.lop}"${n.kieu} data-c="${esc(f.code)}"><div class="av" data-av="${esc(f.av || 'p1')}" data-nm="${esc(f.name)}" data-deo="${esc(f.fr || '')}" data-rk="${f.rk | 0}"></div>
+      <p><b>${esc(f.name)}</b>${LumaDeo.hieu(f.tt)}<small>${f.rk ? 'Rank ' + f.rk : ''}</small>${f.st || ''}</p>${btns}</div>`;
   }
-  function avs(root) { root.querySelectorAll('.frRow .av').forEach(el => A.avatarStyle(el, { art: el.dataset.av, name: el.dataset.nm, ci: 0 })); }
+  function avs(root) { root.querySelectorAll('.frRow .av').forEach(el => { A.avatarStyle(el, { art: el.dataset.av, name: el.dataset.nm, ci: 0 }); el.insertAdjacentHTML('beforeend', LumaDeo.vong(el.dataset.deo, +el.dataset.rk)); }); }
   function fill() {
     if (panel && !panel.isConnected) panel = null; // bảng đã bị đóng chỗ khác
     const L = panel && panel.querySelector('#frList'); if (!L) return;
@@ -91,7 +92,7 @@
     }
     if (!D) { L.innerHTML = '<p class="frEmpty">Chưa nối được máy chủ. Kiểm tra mạng rồi thử lại nhé.</p>'; return; }
     let h = '';
-    if (D.inv.length) h += '<div class="dsec">Lời mời vào bàn</div>' + D.inv.map(i => row({ code: i.from, name: i.name, rk: ((D.friends.find(f => f.code === i.from) || {}).rk) || 0, av: (D.friends.find(f => f.code === i.from) || {}).av, st: `<em class="frOn">mời vào ${esc(i.room.rn || 'bàn')}</em>` },
+    if (D.inv.length) h += '<div class="dsec">Lời mời vào bàn</div>' + D.inv.map(i => row({ ...(D.friends.find(f => f.code === i.from) || {}), code: i.from, name: i.name, st: `<em class="frOn">mời vào ${esc(i.room.rn || 'bàn')}</em>` },
       `<button class="gold" data-a="go" data-r="${esc(i.room.code)}">Vào</button><button class="frX" data-a="dis" aria-label="Bỏ qua">×</button>`)).join('');
     if (D.reqIn.length) h += '<div class="dsec">Lời kết bạn</div>' + D.reqIn.map(r => row(r, `<button class="gold" data-a="ok">Đồng ý</button><button class="frX" data-a="no" aria-label="Từ chối">×</button>`)).join('');
     h += `<div class="dsec">Bạn bè <small>${D.friends.length}</small></div>`;

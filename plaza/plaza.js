@@ -127,7 +127,7 @@
 
   const saveSt = () => { writeSW('plaza'); ls.set(K_STATE, JSON.stringify(st)); };
   function applyServerVault(data) {
-    C.applyVault(st, data);
+    C.applyVault(st, data); LumaShop.nhanSo(data);
     ls.set('lpSrvW', JSON.stringify({ chips: st.chips, gold: st.gold }));
   }
   const saveAcct = () => {
@@ -193,7 +193,7 @@
     } finally { syncing = false; }
   }
 
-  LumaShop.init({ ls, st: () => st, saveSt, paint: () => paint(), loggedIn, api, applyServerVault, syncWallet, toast, esc, fmt: C.fmt, anh: () => avatarUrl(heroArt()) });
+  LumaShop.init({ ls, st: () => st, saveSt, paint: () => paint(), loggedIn, api, applyServerVault, syncWallet, toast, esc, fmt: C.fmt, anh: () => avatarUrl(heroArt()), ten: () => heroName(), today: () => today(), embed: EMBED, hoSo: () => frPoll(false) });
   async function doLogin(idToken) {
     const r = await api('POST', '/auth', { idToken });
     if (!r.ok || !r.data.token) throw new Error('auth');
@@ -242,6 +242,7 @@
   const heroArt = () => ls.get('lpAvatar') || 'p1';
   function avatarUrl(art) {
     if (art === 'photo') { const ph = ls.get('lpPhoto'); if (ph) return ph; }
+    const d = LumaDeo.anh(art); if (d) return d.replace(/^.*\/img\//, 'img/');
     return 'img/av-' + (AVATARS.includes(art) || art === 'phu' || art === 'bin' ? art : 'p1') + '.webp';
   }
   function pokerStats() {
@@ -295,7 +296,8 @@
         rl: c['reef.level'] || 0, rs: c['reef.sold'] || 0, ad: P ? P.ach.done : 0, aa: P ? P.ach.all : 0, ...blocksBoardStats() };
     } catch (e) { return {}; }
   }
-  function myProf() { const p = plazaProgress(), art = heroArt(); return { name: heroName(), lv: p.lv, av: AVATARS.includes(art) ? art : 'p1', s: myStats() }; }
+  function myProf() { const p = plazaProgress(), art = heroArt(); return Object.assign({ name: heroName() === 'Bạn' ? 'Khách ' + (ls.get('lpKhach') || (k => (ls.set('lpKhach', k), k))(String(1000 + Math.floor(Math.random() * 9000)))) : heroName(), lv: p.lv, av: AVATARS.includes(art) || LumaDeo.anh(art) ? art : 'p1', s: myStats() }, DEO0, LumaDeo.cua()); }
+  const DEO0 = { fr: '', cd: '', tt: '' };                     // gửi đủ ba mã để máy chủ biết món nào vừa tháo
 
   const frOff = () => ls.get('lpFrOff') === '1';               // đã xóa hồ sơ bạn bè: không tự tạo lại (kit/friends-live.js forget)
   async function frCall(a, body) {
@@ -344,7 +346,7 @@
   let frChat = '';
   const TOPFL = (() => { try { return EMBED && window.top.LumaFriendsLive || FL; } catch (e) { return FL; } })();
   const frOf = c => ((frData && frData.friends) || []).find(x => x.code === c);
-  LumaDM.init({ host: $('friendsOvl'), call: frCall, live: TOPFL, toast, avatar: a => avatarUrl(a === 'photo' ? 'p1' : a),
+  LumaDM.init({ deo: LumaDeo, host: $('friendsOvl'), call: frCall, live: TOPFL, toast, avatar: a => avatarUrl(a === 'photo' ? 'p1' : a),
     doing: f => f.room || f.on ? FL.doing(f) : f.seen ? ago(f.seen) : 'Ngoại tuyến',
     back: () => { frChat = ''; paintFriendsList(); }, profile: c => { frChat = ''; frView = c; paintFriendsList(); }, watch: f => FL.watch(f), play: g => { if (GAME_GO[g]) go(GAME_GO[g]); } });
   function frHear(m) {                                         // tin tới: cập nhật số chưa đọc và dòng tin cuối ngay, không chờ lần hỏi sau
@@ -403,8 +405,8 @@
     const stat = (icn, name, val, sub) => `<div class="stRow"><i>${ic(icn)}</i><b>${name}</b><span>${val}</span>${sub ? `<small>${sub}</small>` : ''}</div>`;
     L.innerHTML = `<div class="frDet">
       <button class="frBack" data-a="back" aria-label="Về danh sách bạn">‹</button>
-      <div class="frBig"><div class="av" style="background-image:url(${esc(avatarUrl(f.av === 'photo' ? 'p1' : f.av))})">${f.rk ? LumaHuy.html(f.rk) : ''}</div>
-        <b>${esc(f.name)}</b><small>Cấp ${f.lv | 0}</small>
+      <div class="frBig${LumaDeo.nen(f.cd).lop}"${LumaDeo.nen(f.cd).kieu}><div class="av" style="background-image:url(${esc(avatarUrl(f.av === 'photo' ? 'p1' : f.av))})">${LumaDeo.vong(f.fr, f.rk)}${f.rk ? LumaHuy.html(f.rk) : ''}</div>
+        <b>${esc(f.name)}</b>${LumaDeo.hieu(f.tt)}<small>Cấp ${f.lv | 0}</small>
         <em class="${dot ? 'frOn' : ''}"><i class="liveDot ${dot}"></i>${live}${lastSeen ? `<span class="lsAt"> · ${lastSeen}</span>` : ''}</em></div>
       <div class="frBal">
         <span title="Chip"><i class="chipI"></i><b>${hasS ? n('pc') : '—'}</b></span>
@@ -449,14 +451,14 @@
     $('frMyCode').textContent = frData ? fmtCode(frData.code) : '…';
     if (!frData) { L.innerHTML = '<p class="frEmpty">Chưa nối được máy chủ bạn bè. Kiểm tra mạng rồi thử lại nhé.</p>'; return; }
     const status = f => f.room || f.on ? `<em class="frOn" data-noi18n>${esc(FL.doing(f))}</em>` : f.seen ? `<em>${ago(f.seen)}</em>` : '<em>Ngoại tuyến</em>';
-    const row = (f, btns) => `<div class="frRow${f.u ? ' moi' : ''}" data-c="${esc(f.code)}"><div class="av" style="background-image:url(${esc(avatarUrl(f.av === 'photo' ? 'p1' : f.av))})">${f.rk ? LumaHuy.html(f.rk, 'nho') : ''}</div><p><b>${esc(f.name)}</b>${f.lt ? '' : `<small>Cấp ${f.lv | 0}</small>`}${f.st || ''}${f.lt ? `<em class="frLast">${f.lo ? '<i>Bạn:</i> ' : ''}<span data-noi18n>${esc(FL.preview(f.lm))}</span></em>` : ''}</p>${f.lt ? `<time data-noi18n>${luc(f.lt)}</time>` : ''}${btns}</div>`;
+    const row = (f, btns) => `<div class="frRow${f.u ? ' moi' : ''}${LumaDeo.nen(f.cd).lop}"${LumaDeo.nen(f.cd).kieu} data-c="${esc(f.code)}"><div class="av" style="background-image:url(${esc(avatarUrl(f.av === 'photo' ? 'p1' : f.av))})">${LumaDeo.vong(f.fr, f.rk)}${f.rk ? LumaHuy.html(f.rk, 'nho') : ''}</div><p><b>${esc(f.name)}</b>${LumaDeo.hieu(f.tt)}${f.lt ? '' : `<small>Cấp ${f.lv | 0}</small>`}${f.st || ''}${f.lt ? `<em class="frLast">${f.lo ? '<i>Bạn:</i> ' : ''}<span data-noi18n>${esc(FL.preview(f.lm))}</span></em>` : ''}</p>${f.lt ? `<time data-noi18n>${luc(f.lt)}</time>` : ''}${btns}</div>`;
     const luc = t => { const d = new Date(t); return d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString('vi-VN', { day: 'numeric', month: 'numeric' }); };
     const chatBtn = f => `<button class="frMsg" data-a="chat" aria-label="Nhắn tin">${window.LpIc ? LpIc('chat') : ''}${f.u ? `<i class="frBadge" data-noi18n>${f.u}</i>` : ''}</button>`;
     let h = '';
     if ((frData.inv || []).length) {
       h += '<div class="dsec"><span>Lời mời chơi</span></div>' + frData.inv.map(i => {
         const fr = (frData.friends || []).find(x => x.code === i.from);
-        return row({ code: i.from, name: i.name, lv: (fr && fr.lv) || 1, rk: fr && fr.rk, av: i.av || (fr && fr.av), st: `<em class="frOn">${i.game ? 'mời chơi ' + GAME_NAME2[i.game] : 'mời vào ' + esc(i.room && i.room.rn || 'bàn')}</em>` },
+        return row({ code: i.from, name: i.name, lv: (fr && fr.lv) || 1, rk: fr && fr.rk, fr: fr && fr.fr, cd: fr && fr.cd, tt: fr && fr.tt, av: i.av || (fr && fr.av), st: `<em class="frOn">${i.game ? 'mời chơi ' + GAME_NAME2[i.game] : 'mời vào ' + esc(i.room && i.room.rn || 'bàn')}</em>` },
           (i.game ? `<button class="gold" data-a="gogame" data-g="${esc(i.game)}">Chơi</button>` : `<button class="gold" data-a="go" data-r="${esc(i.room && i.room.code || '')}">Vào</button>`) + `<button class="frX" data-a="dis" aria-label="Bỏ qua">×</button>`);
       }).join('');
     }
@@ -760,6 +762,7 @@
     paintGames();
     paintPrefsUI();
     paintFriendsBadge();
+    LumaShop.ghiVang(st.gold || 0);
     if (!$('vaultOvl').hidden) paintVaultModal();
     if (EMBED) {
       const td = today(), ci = st.checkin || {}, info = C.parseDay(td);
@@ -825,7 +828,7 @@
     const photo = ls.get('lpPhoto'), cur = heroArt();
     $('pfAvGrid').innerHTML = '<button class="avPick avAdd" id="avAdd" type="button" aria-label="Thêm ảnh từ máy"><svg class="li"><use href="#li-plus"/></svg></button>' +
       (photo ? `<button class="avPick${cur === 'photo' ? ' on' : ''}" data-av="photo" style="--av:url(${photo})" aria-label="Ảnh của bạn"></button>` : '') +
-      AVATARS.map(id => `<button class="avPick${id === cur ? ' on' : ''}" data-av="${id}" style="--av:url(../img/av-${id}.webp)" aria-label="Ảnh ${id}"></button>`).join('');
+      LumaShop.anhCo().concat(AVATARS).map(id => `<button class="avPick${id === cur ? ' on' : ''}" data-av="${id}" style="--av:url(../img/av-${id}.webp)" aria-label="Ảnh ${id}"></button>`).join('');
     $('avAdd').onclick = () => $('avFile').click();
     $('pfAvGrid').querySelectorAll('[data-av]').forEach(b => {
       b.onclick = () => {                                   // chọn là đổi luôn, đóng hộp nổi
@@ -842,6 +845,7 @@
     $('pfAv').style.backgroundImage = `url(${avatarUrl(pickAv)})`;
     $('pfNameIn').value = heroName();
     $('pfSub').textContent = `Cấp ${prog.lv} · còn ${prog.left} điểm`;
+    { const d = LumaDeo.cua(), n = LumaDeo.nen(d.cd), h = document.querySelector('.pfHead'); h.classList.toggle('deoT', !!n.lop); h.style.setProperty('--the', n.lop ? `url(${LumaDeo.the(d.cd)})` : 'none'); $('pfHieu').innerHTML = LumaDeo.hieu(d.tt); }
     paintAvGrid(); $('avPop').hidden = true;
     $('pfXp').style.width = prog.pct + '%';
     { const k = LumaHuy.tin(), bac = ['Đồng', 'Bạc', 'Vàng', 'Bạch kim', 'Kim cương'][k.bac];   // rank LUMA CARD
@@ -865,6 +869,7 @@
 
   let opening = false, qWant = 'quest';
   function closeAll() {
+    LumaShop.dong();
     ['checkinOvl', 'vaultOvl', 'shopOvl', 'friendsOvl', 'settingsOvl', 'fbOvl', 'credOvl', 'gameOvl', 'profileOvl', 'guideOvl', 'luckyOvl'].forEach(id => { $(id).hidden = true; });
     document.querySelectorAll('#ltabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'hub'));
     frChat = ''; LumaDM.close();

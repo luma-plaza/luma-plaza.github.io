@@ -543,4 +543,10 @@ LpLang.add({
   "Nơi dùng Vàng đổi khung ảnh đại diện.": "Spend Gold on avatar frames here.",
   "Chọn bàn, ngồi vào ghế trống rồi bấm FOLD (bỏ), CHECK/CALL (theo) hay RAISE (tố). Chip dùng ở đây; hết Chip thì chạm số Vàng ở sảnh Card để đổi.": "Pick a table, take an empty seat, then tap FOLD, CHECK/CALL or RAISE. Chips are used here; if you run out, tap your Gold in the Card lobby to exchange.",
   "Mua bàn, lưng bài và chip trang trí.": "Buy tables, card backs and decorative chips.",
+  // Shop Plaza đợt 1
+  "Món này chưa bán": "Not for sale yet",
+  "Bộ này chưa bán": "This set is not for sale yet",
+  "Khách {0}": "Guest {0}",
+  "Hồ sơ bạn bè chưa sẵn sàng.": "Friend profile isn't ready yet.",
+  "Hồ sơ bạn bè chưa sẵn sàng. Thử lại sau vài giây nhé.": "Your friend profile isn't ready yet. Try again in a few seconds.",
 });

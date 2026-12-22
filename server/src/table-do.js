@@ -3,14 +3,17 @@
  * Khi người chơi đã đăng nhập Google (header nội bộ X-Luma-Sub từ index.js): mua vào, mua thêm, trả chip bàn thường,
  * phí và thưởng Sit & Go đi qua Durable Object VAULT của tài khoản đó.
  * Gửi lên:  {t:'act', a:{type, to}} · {t:'leave'} · {t:'ping'} · {t:'bot'|'unbot', seat} · {t:'rebuy', amt} · {t:'start'} (Sit & Go)
+ *           {t:'me', c, k, w:[chip, vàng]} (giới thiệu mình) · {t:'who', seat} (xem thẻ một người) · {t:'friend', seat} (kết bạn)
  *           {t:'muck', on} (tự úp bài thua) · {t:'show'} (hết ván lật bài khoe)
  * Nhận về:  {t:'state', ev:[sự kiện công khai], s: viewFor(mình), now: giờ máy chủ, w?: {chips, gold}} · {t:'err', msg}
+ *           {t:'who', seat, pub, w, f: 'no'|'sent'|'in'|'yes', c?: mã bạn, chỉ khi đã là bạn} · {t:'fr', seat, f} (có người kết bạn với mình)
  */
 import { Room } from './room.js';
 import { callRank } from './rank.js';
+import { okCode } from './friends.js';
 
 export class TableRoom {
-  constructor(ctx, env) { this.ctx = ctx; this.env = env; this.room = null; }
+  constructor(ctx, env) { this.ctx = ctx; this.env = env; this.room = null; this.nhip = new Map(); }
   async load() {
     if (!this.room) { const s = await this.ctx.storage.get('room'); if (s) this.room = Room.from(s); }
     return this.room;
@@ -20,6 +23,34 @@ export class TableRoom {
     const stub = this.env.VAULT.get(this.env.VAULT.idFromName('g:' + sub));
     const r = await stub.fetch('https://vault' + path, { method: 'POST', body: JSON.stringify(body) });
     try { return await r.json(); } catch (e) { return { ok: false, err: 'Lỗi ví máy chủ.' }; }
+  }
+  async hop(code, path, body) {                             // hỏi hộp bạn bè (PlayerBox)
+    try { const r = await this.env.PLAYER.get(this.env.PLAYER.idFromName(code)).fetch('https://do' + path, { method: 'POST', body: JSON.stringify(body) }); return await r.json(); } catch (e) { return { err: 'Không liên lạc được.' }; }
+  }
+  nhanh(key, n, ms) { const t = Date.now(), a = (this.nhip.get(key) || []).filter(x => t - x < ms); if (a.length >= n) return true; a.push(t); this.nhip.set(key, a); return false; }
+  // thẻ người chơi: không đụng ván bài, không gửi lại trạng thái cho cả bàn
+  async theNguoi(ws, key, m) {
+    const r = this.room, gui = o => { try { ws.send(JSON.stringify(o)); } catch (e) {} };
+    if (this.nhanh(key + m.t, m.t === 'friend' ? 5 : 15, 10000)) { if (m.t !== 'me') gui({ t: 'err', msg: 'Chậm lại một chút nhé.' }); return; }
+    if (m.t === 'me') {
+      const p = r.s.people[key]; if (!p) return; let fc = '';
+      if (okCode(m.c) && typeof m.k === 'string' && m.k.length <= 128) { if (p.fc === m.c) fc = null; else { const q = await this.hop(m.c, '/pub', { a: 'me', c: m.c, k: m.k }); fc = q && q.code === m.c ? m.c : ''; } }
+      if (r.setMe(key, fc, m.w)) await this.ctx.storage.put('room', r.toJSON());
+      return;
+    }
+    const i = Number(m.seat), x = r.who(key, i); if (!x) return;
+    const fc = r.s.people[key].fc || '', that = x.fc && fc && x.fc !== fc; let f = x.asked ? 'sent' : 'no', done = 0;
+    if (m.t === 'friend') {
+      if (!fc) { gui({ t: 'err', msg: 'Hồ sơ bạn bè chưa sẵn sàng. Thử lại sau vài giây nhé.' }); return; }
+      if (that) {
+        const nk = r.keyAt(i), q = await this.hop(fc, '/ban', { act: 'add', to: x.fc }); if (q.err) { gui({ t: 'err', msg: q.err }); return; }
+        f = q.f; const toi = r.seatOf(key);
+        if (nk && toi >= 0) this.ctx.getWebSockets(nk).forEach(w => { try { w.send(JSON.stringify({ t: 'fr', seat: toi, f: f === 'yes' ? 'yes' : 'in' })); } catch (e) {} });
+      } else { await new Promise(z => setTimeout(z, 60 + Math.random() * 160)); if (r.s.people[key]) { r.xin(key, x.pub); await this.ctx.storage.put('room', r.toJSON()); } f = 'sent'; }
+      done = 1;
+    } else if (that) { const q = await this.hop(fc, '/ban', { act: 'rel', to: x.fc }); if (q.f) f = q.f; }
+    else await new Promise(z => setTimeout(z, 20 + Math.random() * 60));                     // trả lời nhanh chậm như nhau
+    gui(Object.assign({ t: 'who', seat: i, pub: x.pub, w: x.w, f }, f === 'yes' ? { c: x.fc } : {}, done ? { done } : {}));
   }
   async fetch(req) {
     const url = new URL(req.url);
@@ -54,7 +85,7 @@ export class TableRoom {
     this.ctx.acceptWebSocket(pair[1], [key]);
     // trong lúc chờ VAULT, kết nối khác cùng khóa có thể đã vào, hoặc bàn đã đủ ghế: trả lại phần vừa giữ
     const existed = !!this.room.s.people[key];
-    const seat = this.room.join(key, url.searchParams.get('n'), Date.now(), url.searchParams.get('buy'), { art: url.searchParams.get('a'), rk: url.searchParams.get('rk'), rid: sub ? 'g:' + sub : /^k:[0-9a-f]{40}$/.test(url.searchParams.get('rid') || '') ? url.searchParams.get('rid') : '', sub, held: held > 0 && !existed });
+    const seat = this.room.join(key, url.searchParams.get('n'), Date.now(), url.searchParams.get('buy'), { art: url.searchParams.get('a'), rk: url.searchParams.get('rk'), fr: url.searchParams.get('fr'), cd: url.searchParams.get('cd'), tt: url.searchParams.get('tt'), rid: sub ? 'g:' + sub : /^k:[0-9a-f]{40}$/.test(url.searchParams.get('rid') || '') ? url.searchParams.get('rid') : '', sub, held: held > 0 && !existed });
     if (held && (existed || seat < 0)) this.room.s.vops.push({ op: 'release', sub, key, amt: held, mode: 'cash', part: true, rid: crypto.randomUUID() });
     await this.flush(wallets);
     return new Response(null, { status: 101, webSocket: pair[0] });
@@ -64,6 +95,7 @@ export class TableRoom {
     const key = this.ctx.getTags(ws)[0], now = Date.now();
     if (!key || key === 'err') return;
     let m; try { m = JSON.parse(msg); } catch (e) { return; }
+    if (m.t === 'me' || m.t === 'who' || m.t === 'friend') return this.theNguoi(ws, key, m);
     const wallets = {};
     if (m.t === 'act') { const e = this.room.act(key, m.a || {}, now); if (e) ws.send(JSON.stringify({ t: 'err', msg: e })); }
     else if (m.t === 'leave') this.room.leave(key, now);

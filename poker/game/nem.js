@@ -62,13 +62,14 @@
     const p = G.people[i], t = G.T && G.T.seats[i]; if (!p || !t || i === HERO) return;
     target = i; const w = W(), [x, y] = G.pos[i], bb = tableBB();
     card.innerHTML = `<button class="px" id="thrX" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>
-      <div class="thrTop"><div class="av" id="thrAv"></div><div><b>${A.esc(p.name)}</b><small>${p.rk ? 'Rank ' + p.rk + ' · ' : ''}${fmt(t.stack)} chip</small></div></div>
-      <div class="thrHint">Ném đồ <span><i class="chipI"></i>${fmt(w.chips)}</span></div>
+      <div class="thrTop${LumaDeo.nen(G.deo(i).cd).lop}"${LumaDeo.nen(G.deo(i).cd).kieu}><div class="av" id="thrAv"></div><div><b>${A.esc(p.name)}</b>${LumaDeo.hieu(G.deo(i).tt)}<small>${p.rk ? 'Rank ' + p.rk : ''}</small><div class="whoW"></div></div></div>
+      <div class="whoB"></div>
+      <div class="thrHint">Ném đồ <span><small>Ví bạn</small><i class="chipI"></i>${fmt(w.chips)}</span></div>
       <div class="thrGrid">${ECO.THROW.map(it => { const c = ECO.throwCost(it.id, bb); return `<button data-id="${it.id}" aria-label="${it.name}" ${w.chips < c ? 'class="poor"' : ''}><img src="img/throw-${it.id}.webp" alt=""><small><i class="chipI"></i>${fmt(c)}</small></button>`; }).join('')}</div>
       ${G.mode === 'sng' && G.sng && G.sng.started ? '' : '<button class="thrOut" id="thrOut">Mời rời bàn</button>'}`;
-    A.avatarStyle($('thrAv'), p);
+    A.avatarStyle($('thrAv'), p); if (p.rk) $('thrAv').insertAdjacentHTML('beforeend', LumaDeo.vong(G.deo(i).fr, p.rk));
     card.style.top = Math.max(70, Math.min(560, y - 120)) + 'px';
-    card.classList.toggle('r', x > 225); card.hidden = false; S('open');
+    card.classList.toggle('r', x > 225); card.hidden = false; S('open'); if (G.whoCard) G.whoCard(i);
     $('thrX').onclick = e => { e.stopPropagation(); closeCard(); };
     if ($('thrOut')) $('thrOut').onclick = e => { e.stopPropagation(); const t = target; closeCard(); S('tap'); if (G.botOut) G.botOut(t); };
     card.querySelectorAll('.thrGrid button').forEach(b => b.onclick = e => {

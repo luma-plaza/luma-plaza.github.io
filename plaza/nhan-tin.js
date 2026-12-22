@@ -73,6 +73,7 @@
   // ----- vẽ -----
   function head() {
     $('.dmAv').style.backgroundImage = 'url("' + D.avatar(F.av) + '")'; $('.dmWho b').textContent = F.name;
+    if (D.deo) { const n = D.deo.nen(F.cd), t = $('.dmTop'); $('.dmAv').innerHTML = D.deo.vong(F.fr, F.rk); t.classList.toggle('deoT', !!n.lop); t.style.setProperty('--the', n.lop ? `url(${D.deo.the(F.cd)})` : 'none'); }
     const s = $('.dmWho small'), ty = Date.now() < tyT; s.className = ty ? 'ty' : F.on || F.room ? 'on' : ''; s.textContent = ty ? 'đang soạn tin…' : D.doing(F); $('[data-a=watch]').hidden = !F.w;
   }
   function body(m) {

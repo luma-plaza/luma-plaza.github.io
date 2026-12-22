@@ -41,7 +41,15 @@
   function probe(name, url) { return new Promise(res => { const im = new Image(); im.onload = () => { ART[name] = new URL(url, location.href).href; res(true); }; im.onerror = () => res(false); im.src = url; }); }
   const AV_COLORS = ['#9c43e5', '#dc2936', '#62ac2a', '#dba92c', '#2b7ec9', '#c93196', '#2063a0', '#8f4c13', '#62ac2a', '#af1f29'];
   // tên và ảnh đại diện của người chơi: lưu riêng trên máy (ảnh chụp không gửi đi đâu)
-  const heroName = () => LP.ls.get('lpName') || 'Bạn';
+  // chưa tự đặt tên thì lấy tên tài khoản Google (như Plaza)
+  const tenAcct = () => { try { return String((JSON.parse(LP.ls.get('lpAcct') || 'null') || {}).name || '').trim().slice(0, 18); } catch (e) { return ''; } };
+  const heroName = () => LP.ls.get('lpName') || tenAcct() || 'Bạn';
+  // tên gửi cho NGƯỜI KHÁC thấy: "Bạn" chỉ đúng khi mình tự nhìn mình, nên người chưa có tên thành "Khách 1234" (số giữ cố định trên máy)
+  function tenGui() {
+    const n = heroName(); if (n !== 'Bạn') return n;
+    let k = LP.ls.get('lpKhach'); if (!/^\d{4}$/.test(k || '')) { k = String(1000 + Math.floor(Math.random() * 9000)); LP.ls.set('lpKhach', k); }
+    return 'Khách ' + k;
+  }
   const heroArt = () => LP.ls.get('lpAvatar') || 'p1';
   { const ph = LP.ls.get('lpPhoto'); if (ph) ART['av-photo'] = ph; }
   function avatarStyle(el, p) {
@@ -214,12 +222,15 @@
     stg.classList.toggle('img-back', !!bk); if (bk) stg.style.setProperty('--back', `url(${bk}) center/100% 100%`);
     stg.classList.toggle('back-royal', W.eq.back === 'back-royal'); stg.classList.toggle('back-neon', W.eq.back === 'back-neon');
   }
+  // đồ người ở ghế i đang đeo: bàn online do máy chủ gửi, bàn offline thì người máy có đồ cố định theo tên
+  G.deo = i => { const p = G.people[i]; if (!p || !p.rk) return {}; if (i === HERO && !G.spectate) return LumaDeo.cua(); return p.deo || (p.deo = ECO.botLook(p.name)); };
   function paintSeat(i) {
     const s = $('seat' + i), p = G.people[i], t = G.T.seats[i];
     if (!p || !t) { s.className = 'seat empty'; s.querySelector('.nm').textContent = ''; s.querySelector('.stk').textContent = ''; const av = s.querySelector('.av'); av.style.backgroundImage = ''; av.innerHTML = '<span class="plus">+</span>'; s.querySelector('.lv').hidden = true; return; }
     avatarStyle(s.querySelector('.av'), p);
     s.querySelector('.nm').textContent = i === HERO && !G.spectate ? heroName() : p.name;
     const lv = s.querySelector('.lv'); lv.hidden = !p.rk; if (p.rk && +lv.dataset.r !== p.rk) { lv.dataset.r = p.rk; lv.innerHTML = G.rank.huy(p.rk, 'nho'); }
+    { const k = p.rk ? LumaDeo.khung(G.deo(i).fr, i === HERO && !G.spectate && G.rank ? G.rank.r() : p.rk) : '', f = s.querySelector('.avf'); if (f.dataset.k !== k) { f.dataset.k = k; f.style.backgroundImage = k ? `url(${k})` : ''; } s.classList.toggle('coKhung', !!k); }
     s.querySelector('.stk').textContent = fmt(G.disp ? G.disp.stack[i] : t.stack);
     s.classList.toggle('out', t.stack <= 0 && !(G.T.hand && G.T.hand.p[i] && !G.T.hand.done));
     s.classList.remove('empty'); s.classList.toggle('me', i === HERO && !G.spectate);
@@ -1214,13 +1225,14 @@
     if (await probe('gem', 'img/gem.webp')) document.documentElement.style.setProperty('--gemimg', `url(${ART.gem})`);
     await Promise.all(BOT.PERSONAS.map(p => probe('av-' + p.id, `img/av-${p.id}.webp`)).concat(['p1', 'p2', 'p3', 'p4'].map(p => probe('av-' + p, `img/av-${p}.webp`))));
     if (!$('lobby').hidden) paintLobby();
-    await Promise.all(ECO.COSMETIC.filter(c => !['felt-stone', 'frame-none', 'frame-rank', 'chip-classic'].includes(c.id)).map(c => probe(c.id, `img/${c.id}.webp`)));
+    await Promise.all(ECO.COSMETIC.filter(c => ['felt', 'back', 'frame', 'chip'].includes(c.slot) && !['felt-stone', 'frame-none', 'frame-rank', 'chip-classic'].includes(c.id)).map(c => probe(c.id, `img/${c.id}.webp`))
+      .concat(ECO.COSMETIC.filter(c => c.slot === 'avatar' && !c.cho).map(c => probe(c.id, `../img/${c.id}.webp`))));        // ảnh đại diện của Shop Plaza nằm ở gốc Plaza
     reskin(); if (G.T) { drawTable(); buildTableBacks(); paintAll(); }        // vào bàn trước khi hình tải xong: chỉ vẽ lại lớp trang trí, KHÔNG buildTable() vì sẽ xóa lá bài và chip của ván đang chơi
   };
   G.files = () => { const f = {}; SFX_NAMES.concat(NEM_SFX).forEach(n => f[n] = [0, 1, 2].map(k => `audio/sfx-${n}-${k}.mp3`)); return f; };
   // tiếng ném đồ (Stable Audio 3, tools/am-thanh/dot-nem.json); thiếu tệp thì nem.js dùng âm tổng hợp
   const NEM_SFX = ['bay', 'rose', 'kiss', 'tomato', 'egg', 'beer', 'champagne', 'bomb', 'cake'].map(n => 'nem-' + n);
-  G.api = { heroName, heroArt, esc, K, ECO, makeCard, setFace, W: () => W, saveW, fmt, S, today, panel, paintLobby, startSession, ART, avatarStyle, HERO, wait };
+  G.api = { heroName, tenGui, heroArt, esc, K, ECO, makeCard, setFace, W: () => W, saveW, fmt, S, today, panel, paintLobby, startSession, ART, avatarStyle, HERO, wait };
   // cho bàn online (game/online.js): dùng lại bàn này, chỉ thay nguồn sự kiện
   G.int = { loop, addBot, removeBot, seatedN, paintSeat, buildTable, paintAll, animate, heroTurn, cancelHero: () => { if (heroResolve) heroResolve(null); }, show, toLobby, makeCard, setFace, place, holePos, boardX, get BOARD_Y() { return BOARD_Y; }, betPos, setBet, setPot, setStack, ring, clearBubbles, updateMeter, updatePossible, hidePossible, updateInfo, revealAll, syncPre, SEATS, CENTER, lerp, TURN_MS };
   window.__lp = { G, TB, W: () => W, startSession, toLobby, MD };

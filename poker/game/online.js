@@ -68,7 +68,7 @@
     return v.players.map((p, i) => {
       if (!p) return null;
       const mine = i === HERO && me >= 0;
-      return { name: p.name, art: mine ? A.heroArt() : p.art || 'p' + (1 + hash(p.name) % 4), ci: i, rk: mine ? G.rank.r() : p.rk || 0, on: p.on }; // không có cờ bot: ai cũng như người
+      return { name: p.name, art: mine ? A.heroArt() : p.art || 'p' + (1 + hash(p.name) % 4), ci: i, rk: mine ? G.rank.r() : p.rk || 0, on: p.on, deo: mine ? null : { fr: p.fr, cd: p.cd, tt: p.tt } }; // không có cờ bot: ai cũng như người
     });
   }
 
@@ -78,7 +78,8 @@
     lastMsg = Date.now();
     if (m.t === 'pong') return;
     if (m.t === 'chatlog') { if (G.onChatLog) G.onChatLog(m.msgs || []); return; }
-    if (m.t === 'err') { LP.toast(m.msg); if (acted) { acted = null; afterState(); } return; }
+    if (m.t === 'who' || m.t === 'fr') { if (G.onWho && V) G.onWho(Object.assign({}, m, { seat: rot(m.seat) })); return; }
+    if (m.t === 'err') { LP.toast(m.msg); if (G.whoErr) G.whoErr(); if (acted) { acted = null; afterState(); } return; }
     if (m.t !== 'state' || !m.s) return;
     if (m.w && srvW()) G.srvWallet.apply(m.w);
     if (m.now) skew = m.now - Date.now();
@@ -216,10 +217,10 @@
   function net(bad) { $('onNet').hidden = !bad; }
   function connect() {
     clearTimeout(retryT); if (!want) return;
-    const url = base().replace(/^http/, 'ws') + '/room/' + code + '/ws?k=' + encodeURIComponent(keyFor(code)) + '&n=' + encodeURIComponent(A.heroName()) + '&a=' + encodeURIComponent(A.heroArt() === 'photo' ? 'p1' : A.heroArt()) + '&rk=' + G.rank.r() + (!srvW() && G.rank.id() ? '&rid=' + encodeURIComponent(G.rank.id()) : '') + (held() ? '&buy=' + held() : '') + (srvW() ? '&t=' + encodeURIComponent(G.srvWallet.token()) : '');
+    const url = base().replace(/^http/, 'ws') + '/room/' + code + '/ws?k=' + encodeURIComponent(keyFor(code)) + '&n=' + encodeURIComponent(A.tenGui()) + '&a=' + encodeURIComponent(A.heroArt() === 'photo' ? 'p1' : A.heroArt()) + '&rk=' + G.rank.r() + Object.entries(LumaDeo.cua()).map(([k, v]) => '&' + k + '=' + encodeURIComponent(v)).join('') + (!srvW() && G.rank.id() ? '&rid=' + encodeURIComponent(G.rank.id()) : '') + (held() ? '&buy=' + held() : '') + (srvW() ? '&t=' + encodeURIComponent(G.srvWallet.token()) : '');
     let w; try { w = new WebSocket(url); } catch (e) { retry(); return; }
     ws = w;
-    w.onopen = () => { if (w !== ws) return; tries = 0; needSnap = true; acted = null; net(false); lastMsg = Date.now(); muckSent = false; };
+    w.onopen = () => { if (w !== ws) return; tries = 0; needSnap = true; acted = null; net(false); lastMsg = Date.now(); muckSent = false; if (G.onOnlineOpen) G.onOnlineOpen(); };
     w.onmessage = e => { if (w !== ws) return; let m; try { m = JSON.parse(e.data); } catch (x) { return; } onMsg(m); };
     w.onclose = e => {
       if (w !== ws) return; ws = null; if (!want) return;
@@ -318,7 +319,7 @@
     G.room = Object.assign({ code: c }, info.cfg); n = 9; G.size = n;
     me = -1; R = 0; V = null; S0 = null; Q = []; lastQ = 0; handEv = []; needSnap = true; acted = null; turnOpen = false; tries = 0;
     G.heroView = () => V; want = true;
-    I.show('table'); I.buildTable(); $('tInfo').innerHTML = `${esc(info.cfg.name || '')}<br>đang nối…`;
+    I.show('table'); I.buildTable(); $('tInfo').innerHTML = `<span>${esc(info.cfg.name || '')}</span><span>đang nối…</span>`;
     G.mood = 'table'; LP.music.set('table');
     connect(); startTimers();
   }
@@ -352,10 +353,11 @@
     return { lines: lines.concat(`<small>Mã bàn ${code}: vào lại bằng Nhập mã mời.</small>`), done: () => { leaveNow(); return new Promise(r => setTimeout(r, 250)); } };
   };
   G.onlineInfo = () => {
-    if (!S0) return `${esc(G.room.name || '')}<br>đang nối…`;
+    const hai = (a, b) => `<span>${a}</span><span>${b}</span>`;                  // hai dòng (#tInfo là lưới)
+    if (!S0) return hai(esc(G.room.name || ''), 'đang nối…');
     const v = V, c = S0.cfg, sng = S0.sng;
-    return sng ? `${esc(c.name)} · mã <b>${code}</b><br>${sng.started ? `Mức <b>${(sng.lvl || 0) + 1}</b> · blind <b>${fmt(v.sb)}/${fmt(v.bb)}</b>` : 'Chờ bắt đầu · phí <b>' + fmt(c.fee) + '</b>'}`
-      : `${esc(c.name)}${code === 'XEM' ? '' : ` · mã <b>${code}</b>`}<br>Blind <b>${fmt(v.sb)}/${fmt(v.bb)}</b> · ván ${v.handNo}`;
+    return sng ? hai(`${esc(c.name)} · mã <b>${code}</b>`, `${sng.started ? `Mức <b>${(sng.lvl || 0) + 1}</b> · blind <b>${fmt(v.sb)}/${fmt(v.bb)}</b>` : 'Chờ bắt đầu · phí <b>' + fmt(c.fee) + '</b>'}`)
+      : hai(`${esc(c.name)}${code === 'XEM' ? '' : ` · mã <b>${code}</b>`}`, `Blind <b>${fmt(v.sb)}/${fmt(v.bb)}</b> · ván ${v.handNo}`);
   };
   // chạm dòng thông tin bàn: chép mã mời
   $('tInfo').addEventListener('click', () => { if (G.mode === 'online' && code) copy(code); });
@@ -440,6 +442,8 @@
   G.sendChat = text => G.mode === 'online' && send({ t: 'chat', text });
   G.onlineShow = () => G.mode === 'online' && send({ t: 'show' }); // lật bài khoe sau ván
   G.chatLogReq = () => { if (G.mode === 'online') send({ t: 'chatlog' }); };
+  G.onlineGui = o => { if (!ws || ws.readyState !== 1) return false; ws.send(JSON.stringify(o)); return true; };   // tin phụ (nguoi-ban.js): mất mạng thì im lặng
+  G.onlineSeat = unrot;
   G.sendThrow = (to, item) => { if (G.mode === 'online') send({ t: 'throw', seat: unrot(to), item }); };
   G.botOut = i => { if (G.mode === 'online') send({ t: 'unbot', seat: unrot(i) }); else I.removeBot(i); };
   document.addEventListener('click', e => { if (!e.target.closest('#seatMenu,.seat')) $('seatMenu').hidden = true; });
@@ -509,7 +513,7 @@
       const T = G.T; if (!T) return null;
       const on = G.mode === 'online', v = on ? (V ? JSON.parse(JSON.stringify(V)) : null) : TB.view(T, -1); if (!v) return null;
       v.seat = -1; v.legal = null;
-      v.players.forEach((p, i) => { if (!p) return; const x = G.people[i] || {}; p.name = i === HERO && (!on || me >= 0) ? A.heroName() : p.name; p.art = x.art === 'photo' ? 'p1' : x.art; p.rk = x.rk; p.id = 's' + i; if (on && i === HERO && me >= 0 && !lat[HERO]) p.cards = null; });
+      v.players.forEach((p, i) => { if (!p) return; const x = G.people[i] || {}; p.name = i === HERO && (!on || me >= 0) ? A.tenGui() : p.name; p.art = x.art === 'photo' ? 'p1' : x.art; p.rk = x.rk; p.id = 's' + i; if (on && i === HERO && me >= 0 && !lat[HERO]) p.cards = null; });
       const r = G.room || {};
       return { code: 'XEM', mode: 'cash', cfg: { seats: v.players.length, name: r.name || '', sb: v.sb, bb: v.bb }, me: -1, waiting: false, deadline: 0, q, v, kick: [], sng: null, mine: null };
     };

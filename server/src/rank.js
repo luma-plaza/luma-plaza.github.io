@@ -11,7 +11,7 @@ import { readSessionToken } from './vault.js';
 
 const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>&"]/g, '').trim().slice(0, n);
 export const GAP_MS = 1500, EV_MAX = 200, DUE_MAX = 8;
-const ARTS = /^(p[1-4]|hung|ba|khang|phu|long|tuan|bin|vy|linh|mai)$/;
+const ARTS = /^(p[1-4]|s[1-6]|hung|ba|khang|phu|long|tuan|bin|vy|linh|mai)$/;
 
 /* kho: {get, put, wipe} · peer(tên) → async (action, body) · grant(sub, items) → ví sau khi cộng, hoặc null */
 export class Me {
