@@ -8,11 +8,14 @@
  *   me {full, room}             → lời mời, lời kết bạn, danh sách bạn (full: kèm trạng thái online/đang chơi)
  *   add {to} · accept {from} · decline {from} · remove {who}
  *   invite {to, room:{code, mode, rn}} · dismiss {from}
+ *   ping {to, game}             → mời chơi nhanh một game (blocks|reef|swim|poker), không cần phòng; bạn nhận thấy trong lời mời
  * Hộp gọi nhau (không ra ngoài): in_req, in_ok, in_no, in_rm, in_inv, in_pub
  */
 export const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const ON_MS = 90000;        // thấy trong 90 giây gần đây = đang online
 export const INV_MS = 10 * 60000;  // lời mời giữ 10 phút
+export const PING_MS = 30000;      // mời chơi nhanh: một người gửi cho cùng một bạn tối đa 1 lần / 30 giây
+export const GAMES = ['blocks', 'reef', 'swim', 'poker'];
 const MAX_FRIENDS = 100, MAX_REQ = 50, MAX_INV = 10;
 
 export const newFriendCode = rnd => { let s = ''; for (let i = 0; i < 8; i++) s += ALPHA[Math.floor(rnd() * ALPHA.length)]; return s; };
@@ -62,6 +65,16 @@ export class Box {
       const r = await this.call(f, 'in_inv', { room });
       if (!r || r.err) { await this.save(); return { err: (r && r.err) || 'Không gửi được lời mời.' }; }
     }
+    else if (a === 'ping') {
+      const f = str(b.to, 8), game = GAMES.includes(b.game) ? b.game : '';
+      if (!me.friends[f]) { await this.save(); return { err: 'Người này chưa là bạn.' }; }
+      if (!game) { await this.save(); return { err: 'Game không hợp lệ.' }; }
+      me.pinged = me.pinged || {};
+      if (this.now() - (me.pinged[f] || 0) < PING_MS) { await this.save(); return { err: 'Vừa mời xong, đợi một chút nhé.' }; }
+      const r = await this.call(f, 'in_inv', { game });
+      if (!r || r.err) { await this.save(); return { err: (r && r.err) || 'Không gửi được lời mời.' }; }
+      me.pinged[f] = this.now();
+    }
     else if (a === 'dismiss') me.inv = me.inv.filter(i => i.from !== b.from);
     else if (a !== 'me') { await this.save(); return { err: 'Không hiểu yêu cầu.' }; }
     if (a === 'me' && b.full) await this.refresh();
@@ -109,7 +122,7 @@ export class Box {
       code: me.code, name: me.name, friends: fr,
       reqIn: Object.entries(me.reqIn).map(([code, p]) => ({ code, name: p.name, lv: p.lv, av: p.av })),
       reqOut: Object.keys(me.reqOut),
-      inv: me.inv.map(i => ({ from: i.from, name: (me.friends[i.from] || {}).name || i.name, room: i.room, t: i.t }))
+      inv: me.inv.map(i => Object.assign({ from: i.from, name: (me.friends[i.from] || {}).name || i.name, room: i.room || null, t: i.t }, i.game ? { game: i.game } : {}))
     };
   }
 
@@ -133,8 +146,9 @@ export class Box {
     else if (act === 'in_rm') { delete me.friends[f]; me.inv = me.inv.filter(i => i.from !== f); }
     else if (act === 'in_inv') {
       if (!me.friends[f]) return { err: 'Người này chưa kết bạn với bạn.' };
-      const room = roomOf(b.room); if (!room) return { err: 'Bàn không hợp lệ.' };
-      me.inv = me.inv.filter(i => i.from !== f).concat({ from: f, name: p.name, room, t: this.now() }).slice(-MAX_INV);
+      const room = roomOf(b.room), game = GAMES.includes(b.game) ? b.game : '';
+      if (!room && !game) return { err: 'Bàn không hợp lệ.' };
+      me.inv = me.inv.filter(i => i.from !== f).concat(room ? { from: f, name: p.name, room, t: this.now() } : { from: f, name: p.name, game, t: this.now() }).slice(-MAX_INV);
     } else return { err: 'Không hiểu.' };
     await this.save();
     return out;

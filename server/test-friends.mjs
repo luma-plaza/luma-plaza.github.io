@@ -87,6 +87,20 @@ await call(A, { a: 'invite', k: kA, to: B, room: { code: 'K7Q2MX', mode: 'cash' 
 T += INV_MS + 1;
 ok(!(await call(B, { a: 'me', k: kB })).inv.length, 'lời mời hết hạn sau 10 phút');
 
+// mời chơi nhanh (ping): không cần phòng, có cooldown, chống game lạ
+r = await call(A, { a: 'ping', k: kA, to: B, game: 'blocks' });
+ok(!r.err, 'An mời Bình chơi Blocks nhanh', r.err);
+r = await call(B, { a: 'me', k: kB });
+ok(r.inv.length === 1 && r.inv[0].from === A && r.inv[0].game === 'blocks' && r.inv[0].room === null, 'Bình nhận lời mời nhanh kèm tên game, không có bàn');
+ok((await call(A, { a: 'ping', k: kA, to: B, game: 'reef' })).err, 'mời lại trong 30 giây bị chặn');
+T += 31000;
+ok(!(await call(A, { a: 'ping', k: kA, to: B, game: 'reef' })).err, 'qua 30 giây mời lại được');
+ok((await call(B, { a: 'me', k: kB })).inv.length === 1, 'mời nhanh lại: thay lời cũ, không nhân đôi');
+T += 31000;
+ok((await call(A, { a: 'ping', k: kA, to: B, game: 'hack' })).err, 'game lạ bị từ chối');
+ok((await call(B, { a: 'ping', k: kB, to: C, game: 'blocks' })).err, 'không mời nhanh được người chưa là bạn');
+await call(B, { a: 'dismiss', k: kB, from: A });
+
 // hủy kết bạn
 await call(A, { a: 'invite', k: kA, to: B, room: { code: 'K7Q2MX', mode: 'cash' } });
 await call(B, { a: 'remove', k: kB, who: A });

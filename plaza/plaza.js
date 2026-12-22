@@ -318,6 +318,8 @@
     const el = $('frN');
     if (el) { el.hidden = !n; el.textContent = n; }
   }
+  const GAME_PING = [['blocks', 'Blocks'], ['reef', 'Reef'], ['swim', 'Swim'], ['poker', 'Card']];
+  const GAME_NAME2 = { blocks: 'LUMA BLOCKS', reef: 'LUMA REEF', swim: 'LUMA SWIM', poker: 'LUMA CARD' };
   function paintFriendDetail(code) {
     const L = $('frList'), f = ((frData && frData.friends) || []).find(x => x.code === code);
     if (!f) { frView = ''; return paintFriendsList(); }
@@ -330,6 +332,7 @@
       <div class="frBig"><div class="av" style="background-image:url(${esc(avatarUrl(f.av === 'photo' ? 'p1' : f.av))})"></div>
         <b>${esc(f.name)}</b><small>Cấp Plaza ${f.lv | 0}</small><em class="${f.on || f.room ? 'frOn' : ''}">${live}</em></div>
       <div class="frAct">${f.room ? `<button class="gold" data-a="go" data-r="${esc(f.room.code)}">Vào cùng</button>` : ''}<button data-a="rm">Hủy kết bạn</button></div>
+      <div class="frPing"><small>Mời chơi nhanh</small>${GAME_PING.map(([k, n]) => `<button data-a="ping" data-g="${k}">${n}</button>`).join('')}</div>
       <p class="frMeta">Mã bạn: <b>${esc(fmtCode(f.code))}</b>${since ? ' · Bạn từ ' + since : ''}</p>
       ${s ? `<div class="pfGames">
         ${g('LUMA CARD', `${n('ph')} ván · thắng ${n('pw')} pot · ${n('pc')} chip`)}
@@ -341,6 +344,7 @@
       const a = b.dataset.a;
       if (a === 'back') { frView = ''; paintFriendsList(); }
       else if (a === 'go') launchPoker(b.dataset.r);
+      else if (a === 'ping') { b.disabled = true; const r = await frCall('ping', { to: f.code, game: b.dataset.g }); toast(r && r.err ? r.err : `Đã mời ${f.name} chơi ${b.textContent}.`); setTimeout(() => { b.disabled = false; }, 2500); }
       else if (a === 'rm') { if (!await LumaConfirm.ask({ kicker: 'BẠN BÈ', title: 'Hủy kết bạn với ' + f.name + '?', lines: ['Hai bên sẽ không còn thấy nhau trong danh sách.'], okText: 'HỦY KẾT BẠN' })) return; await frCall('remove', { who: code }); frView = ''; toast('Đã hủy kết bạn.'); }
     });
     L.scrollTop = 0;
@@ -355,10 +359,10 @@
     const row = (f, btns) => `<div class="frRow" data-c="${esc(f.code)}"><div class="av" style="background-image:url(${esc(avatarUrl(f.av === 'photo' ? 'p1' : f.av))})"></div><p><b>${esc(f.name)}</b><small>Cấp ${f.lv | 0}</small>${f.st || ''}</p>${btns}</div>`;
     let h = '';
     if ((frData.inv || []).length) {
-      h += '<div class="dsec"><span>Lời mời vào bàn Poker</span></div>' + frData.inv.map(i => {
+      h += '<div class="dsec"><span>Lời mời chơi</span></div>' + frData.inv.map(i => {
         const fr = (frData.friends || []).find(x => x.code === i.from);
-        return row({ code: i.from, name: i.name, lv: (fr && fr.lv) || 1, av: i.av || (fr && fr.av), st: `<em class="frOn">mời vào ${esc(i.room && i.room.rn || 'bàn')}</em>` },
-          `<button class="gold" data-a="go" data-r="${esc(i.room && i.room.code || '')}">Vào</button><button class="frX" data-a="dis" aria-label="Bỏ qua">×</button>`);
+        return row({ code: i.from, name: i.name, lv: (fr && fr.lv) || 1, av: i.av || (fr && fr.av), st: `<em class="frOn">${i.game ? 'mời chơi ' + GAME_NAME2[i.game] : 'mời vào ' + esc(i.room && i.room.rn || 'bàn')}</em>` },
+          (i.game ? `<button class="gold" data-a="gogame" data-g="${esc(i.game)}">Chơi</button>` : `<button class="gold" data-a="go" data-r="${esc(i.room && i.room.code || '')}">Vào</button>`) + `<button class="frX" data-a="dis" aria-label="Bỏ qua">×</button>`);
       }).join('');
     }
     if ((frData.reqIn || []).length) {
@@ -385,6 +389,7 @@
         }
         launchPoker(b.dataset.r);
       }
+      else if (a === 'gogame') { await Promise.race([frCall('dismiss', { from: c }), new Promise(r => setTimeout(r, 800))]); go(GAME_GO[b.dataset.g]); }
       else if (a === 'dis') await frCall('dismiss', { from: c });
       else if (a === 'ok') { b.disabled = true; const r = await frCall('accept', { from: c }); if (r && r.err) toast(r.err); else { toast('Đã thành bạn bè Plaza.'); frPoll(true); } }
       else if (a === 'no') await frCall('decline', { from: c });
@@ -980,6 +985,7 @@
       if (!v.bonus.claimed) d.querySelector('button').onclick = () => questClaim('bonus', 'bonus');
       dl.after(d);
     }
+    paintClaimAll();
     { const P = LQ.profile(localStorage, today()); $('achPct').textContent = P.pct + '%'; $('achBar').style.width = P.pct + '%'; $('achTxt').textContent = `${P.ach.done}/${P.ach.all} thành tựu · đã nhận ${P.ach.gold}/${P.ach.goldAll} Vàng`; }
     const al = $('qaList'); al.innerHTML = '';
     const order = v.ach.slice().sort((a, b) => (a.claimed - b.claimed) || (b.done - a.done) || ((b.prog / b.n) - (a.prog / a.n)));
@@ -997,6 +1003,50 @@
     paint();
   }
   document.querySelectorAll('.qTabs [data-qt]').forEach(b => { b.onclick = () => { if (window.LumaSound) LumaSound.tap(); setQTab(b.dataset.qt); }; });
+  // Nhận tất cả: gom mọi phần thưởng đang chờ của tab (nhiệm vụ ngày + quà đủ 4 việc + hành trình tân thủ, hoặc mọi thành tựu) thành MỘT lần nhận
+  function claimableAll(group) {
+    const out = { n: 0, gold: 0, chips: 0 };
+    if (!LQ) return out;
+    const v = LQ.view(localStorage, today());
+    if (group === 'ach') v.ach.forEach(a => { if (a.done && !a.claimed) { out.n++; out.gold += a.gold; } });
+    else {
+      let allDaily = true;
+      v.daily.forEach(q => { if (q.done && !q.claimed) { out.n++; out.gold += q.gold; out.chips += q.chips || 0; } if (!q.done && !q.claimed) allDaily = false; });
+      if (!v.bonus.claimed && (v.bonus.ready || allDaily)) { out.n++; out.gold += v.bonus.gold; }
+      if (GD && GD.enabled()) {
+        GD.TASKS.forEach(t => { if (GD.isDone(t.id) && !GD.isClaimed(t.id)) { out.n++; out.gold += t.gold; } });
+        const p = GD.progress(); if (p.done >= p.total && !p.bonus) { out.n++; out.gold += GD.BONUS; }
+      }
+    }
+    return out;
+  }
+  async function claimAll(group) {
+    let gold = 0, chips = 0, n = 0;
+    if (group === 'ach') {
+      LQ.view(localStorage, today()).ach.forEach(a => { if (a.done && !a.claimed) { const r = LQ.claim(localStorage, today(), 'ach', a.id); if (r) { gold += r.gold; chips += r.chips || 0; n++; } } });
+    } else {
+      LQ.view(localStorage, today()).daily.forEach(q => { if (q.done && !q.claimed) { const r = LQ.claim(localStorage, today(), 'daily', q.id); if (r) { gold += r.gold; chips += r.chips || 0; n++; } } });
+      const rb = LQ.claim(localStorage, today(), 'bonus', 'bonus'); if (rb) { gold += rb.gold; chips += rb.chips || 0; n++; }   // chỉ nhận được khi đã đủ 4 việc
+      if (GD && GD.enabled()) {
+        GD.TASKS.forEach(t => { if (GD.isDone(t.id) && !GD.isClaimed(t.id)) { const g = GD.claim(t.id); if (g) { gold += g; n++; } } });
+        const p = GD.progress(); if (p.done >= p.total && !p.bonus) { const g = GD.claimBonus(); if (g) { gold += g; n++; } }
+      }
+    }
+    if (!n) return;
+    if (window.LumaSound) LumaSound.claim();
+    evGrant({ gold, chip: chips }, 'quest');
+    await syncGoldDelta(gold);
+    if (LQ) LQ.markSeen(localStorage, today(), group === 'ach' ? 'ach' : 'quest', group === 'ach' ? undefined : journeyIds());
+    toast(`Đã nhận ${n} phần thưởng: +${gold} Vàng` + (chips ? ` · +${C.fmt(chips)} Chip` : '') + '!'); paintGuide(); paintGuideBanner();
+  }
+  function paintClaimAll() {
+    [['qAllQ', 'quest'], ['qAllA', 'ach']].forEach(([id, grp]) => {
+      const b = $(id); if (!b) return; const c = claimableAll(grp);
+      b.hidden = c.n < 2;                          // một phần thưởng thì nút riêng của nó là đủ
+      b.textContent = `Nhận tất cả (${c.n}) · +${c.gold} Vàng` + (c.chips ? ` · +${C.fmt(c.chips)} Chip` : '');
+      b.onclick = () => claimAll(grp);
+    });
+  }
   async function questClaim(kind, id) {
     const r = LQ.claim(localStorage, today(), kind, id); if (!r) return; if (window.LumaSound) LumaSound.claim();
     evGrant({ gold: r.gold, chip: r.chips }, 'quest');
