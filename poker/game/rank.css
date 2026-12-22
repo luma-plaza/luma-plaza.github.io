@@ -67,5 +67,4 @@ body.hasFrame #lobby .ltop #lMe{margin:9px 6px 0 11px}
 html body.hasFrame #lobby .ltop .me .lv:not(#_):not(#__){z-index:3;right:-15px;bottom:-13px}
 html body #stage #table .seat.coKhung .lv:not(#_):not(#__){z-index:4}
 /* thẻ kết ván: đã có dòng AI CHẤM nên ẩn thẻ AI phía sau; câu kết quả xuống dòng, không đè tên bài ở hai ghế bên */
-#table:has(#handEnd.on) #coach{visibility:hidden}
-#handEnd:not(.cs) .heS{max-width:206px;text-wrap:balance}
+#table.oKet #coach{visibility:hidden}

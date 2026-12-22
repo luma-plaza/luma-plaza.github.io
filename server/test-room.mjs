@@ -291,5 +291,22 @@ let seed = 7; const rng = () => (seed = (seed * 16807) % 2147483647) / 214748364
   const v = JSON.stringify([r.viewFor(A), r.viewFor(B), r.drain(), r.info()]); ok(!v.includes('AAAAAAAA') && !v.includes('BBBBBBBB') && !v.includes('22222'), 'trạng thái gửi cả bàn không có mã bạn, không có ví');
   r.xin(A, m.pub); ok(r.who(A, 3).asked && !r.who(B, 3).asked, 'nhớ đã gửi lời kết bạn, riêng từng người');
 }
+// Card đợt 6: thêm giờ và nối lại mạng êm
+{
+  const clock = { t: 0 }, A = 'khoa-a-1234567890', B = 'khoa-b-1234567890', r = Room.create({ code: 'GIO001', mode: 'cash', room: 'c1', bots: [] }, 0);
+  r.join(A, 'An', 0, 5000); r.join(B, 'Bình', 0, 5000);
+  const den = k => { for (let n = 0; n < 400; n++) { const H = r.s.T.hand; if (H && !H.done && H.toAct === r.seatOf(k)) return true; const o = k === A ? B : A; if (H && !H.done && H.toAct === r.seatOf(o)) r.act(o, r.viewFor(o).v.legal.canCheck ? { type: 'check' } : { type: 'call' }, clock.t); clock.t = Math.max(clock.t + 50, r.wake() && !(H && !H.done) ? r.wake() : 0); r.step(clock.t); } return false; };
+  ok(den(A), 'tới lượt An'); const d0 = r.s.deadline;
+  ok(r.time(B, clock.t) && r.s.deadline === d0, 'chưa tới lượt thì không thêm giờ được');
+  ok(r.viewFor(A).tg === 3 && !r.time(A, clock.t) && r.s.deadline === d0 + 15000 && r.viewFor(A).tg === 2, 'thêm 15 giây, còn 2 lần');
+  r.time(A, clock.t); r.time(A, clock.t); ok(!!r.time(A, clock.t) && r.s.deadline === d0 + 45000, 'quá 3 lần thì từ chối');
+  r.drop(A, clock.t); clock.t = r.s.deadline - 1000; r.join(A, 'An', clock.t, 5000); ok(r.s.deadline === clock.t + 8000, 'nối lại lúc còn 1 giây: được 8 giây nhìn lại bài');
+  clock.t += 7500; r.drop(A, clock.t); r.join(A, 'An', clock.t, 5000); ok(r.s.deadline - clock.t === 500, 'cùng ván, ngắt mạng lần nữa không câu thêm giờ');
+  // tới lượt mà rớt mạng: xem được miễn phí thì xem, không bỏ bài
+  r.act(A, r.viewFor(A).v.legal.canCheck ? { type: 'check' } : { type: 'call' }, clock.t); let thay = 0, sai = 0;
+  for (let n = 0; n < 60 && thay < 5; n++) { if (!den(A)) break; const co = r.viewFor(A).v.legal.canCheck, i = r.seatOf(A), so = r.s.T.hand; if (!co) { r.act(A, { type: 'call' }, clock.t); continue; }
+    r.drop(A, clock.t); clock.t = r.s.deadline + 60; r.step(clock.t); thay++; if (so.p[i].folded) sai++; r.join(A, 'An', clock.t, 5000); }
+  ok(thay >= 5 && !sai, 'rớt mạng lúc xem được miễn phí: không bao giờ bị bỏ bài', thay + ' lần, sai ' + sai);
+}
 console.log(res.join('\n')); console.log(bad ? `\n${bad} LỖI (SEED=${SEED})` : `\nĐẠT ${res.length}/${res.length}`);
 if (bad) process.exit(1);

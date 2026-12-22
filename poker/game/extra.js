@@ -183,7 +183,7 @@
     $('biRebuy').checked = auto.rebuy; $('biTop').checked = auto.top;
     upd(); $('buyin').hidden = false; S('open');
   };
-  function upd() { const rg = $('biRange'), v = +rg.value; $('biVal').textContent = fmt(v); rg.style.setProperty('--p', ((v - rg.min) / Math.max(1, rg.max - rg.min) * 100) + '%'); }
+  function upd() { const rg = $('biRange'), v = +rg.value; $('biVal').innerHTML = `${fmt(v)}<small>${Math.round(v / room.bb)} BB</small>`; rg.style.setProperty('--p', ((v - rg.min) / Math.max(1, rg.max - rg.min) * 100) + '%'); }
   $('biRange').oninput = upd;
   $('biMinus').onclick = () => { const rg = $('biRange'); rg.value = Math.max(+rg.min, +rg.value - +rg.step); upd(); S('tap'); };
   $('biPlus').onclick = () => { const rg = $('biRange'); rg.value = Math.min(+rg.max, +rg.value + +rg.step); upd(); S('tap'); };
@@ -241,6 +241,15 @@
     bots.slice(0, m === 3 ? 2 : Math.random() < m * .3 ? 1 : 0).forEach((i, k) => setTimeout(() => { if (G.T && G.sayAt) G.sayAt(i, REACT[Math.floor(Math.random() * REACT.length)], false); }, 900 + k * 700));
   };
   document.addEventListener('click', e => { if (!tipBox.hidden && !e.target.closest('#tipPick,#dTip')) tipClose(); });
+
+  // xong nhiệm vụ ngay trong bàn: app.js gọi doneQuests() trước và questPop(trước) sau khi ghi ván
+  const nvXong = () => { const v = LumaQuests.view(localStorage, LumaQuests.localDay()), m = {};
+    [['d', v.daily], ['w', v.weekly], ['a', v.ach]].forEach(([k, l]) => l.forEach(q => { if (q.done && !q.claimed) m[k + q.id] = q; })); return m; };
+  if (window.LumaQuests) {
+    G.doneQuests = nvXong;
+    G.questPop = truoc => { const m = nvXong(), moi = Object.keys(m).filter(k => !truoc[k]).map(k => m[k]); if (!moi.length) return; S('levelup');
+      LP.toast(moi.length > 1 ? `Xong ${moi.length} nhiệm vụ. Nhận thưởng ở Nhiệm vụ.` : `Xong nhiệm vụ: ${LpT(moi[0].t)}`, 3200); };
+  }
 
   go('Home');
 })();
