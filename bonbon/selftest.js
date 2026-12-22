@@ -389,4 +389,21 @@ test('ván dở: Thử thách ngày hôm trước, màn lạ, dữ liệu hỏng
   for (const x of [null, 1, 'a', {}, {v: 1}]) assert.strictEqual(M.loadGame(x, LEVELS, '2026-12-22'), null);
 });
 
+test('Nước cứu ở lượt cuối: thua thì đi lại được đúng một lần, lưu rồi mở lại vẫn còn mời; thắng thì không', () => {
+  let thua = 0, thang = 0;
+  for (let i = 0; i < LEVELS.length; i++) {
+    const a = M.newGame(LEVELS[i], 900 + i);
+    while (!a.over) { const h = M.findMove(a); M.swap(a, h.a || h[0], h.b || h[1]); }
+    if (a.won) { thang++; assert.ok(!M.canRescue(a)); assert.strictEqual(M.undo(a), false); assert.ok(a.over); continue; }
+    thua++; assert.ok(M.canRescue(a));
+    const b = M.loadGame(JSON.parse(JSON.stringify(M.packGame(a))), LEVELS, '2026-12-22');
+    assert.ok(b && b.over && M.canRescue(b), LEVELS[i].id);
+    for (const g of [a, b]) { assert.ok(M.undo(g)); assert.ok(!g.over); assert.strictEqual(g.moves, 1); }
+    assert.deepStrictEqual(b.cells, a.cells); assert.strictEqual(b.score, a.score);
+    const h = M.hint(a); M.swap(a, h.a, h.b); assert.ok(a.over); assert.ok(!M.canRescue(a)); assert.strictEqual(M.undo(a), false);
+    if (!a.won) assert.strictEqual(M.loadGame(M.packGame(a), LEVELS, '2026-12-22'), null);
+  }
+  assert.ok(thua > 5, 'thua ' + thua + ', thắng ' + thang);
+});
+
 console.log((process.exitCode ? 'BONBON: CÓ LỖI' : 'BONBON: ĐẠT') + ' — ' + passed + ' ca');

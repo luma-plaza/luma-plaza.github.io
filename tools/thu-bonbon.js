@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 /* Thử Bonbon bằng Chrome ẩn: không mất kết quả khi tắt trang, ván dở mở lại đúng, số trên quầy khớp luật.
-   Chạy: node tools/thu-bonbon.js   → in từng mục, mã 1 nếu có mục hỏng (khoảng 1 phút, các mục chạy song song) */
+   Chạy: node tools/thu-bonbon.js [thư-mục-ảnh]   → in từng mục, mã 1 nếu có mục hỏng (khoảng 1 phút, các mục chạy song song)
+   Có thư mục ảnh thì chụp thêm năm lượt cuối, cú quyết định, Mưa Bonbon, màn thắng, màn thua ở 3 cỡ máy và chạy audit-ui */
+const ANH = process.argv[2] && require('path').resolve(process.argv[2]);
 const { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
 const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(fs.existsSync);
 const GOC = path.join(__dirname, '..'), nghi = ms => new Promise(r => setTimeout(r, ms));
@@ -38,7 +40,7 @@ const MUC = {
   'ngay': async (b, sai) => {
     await b.js(DEMAN(5)); await b.mo(); await b.js(`document.querySelector('[data-go=daily]').click()`); await nghi(300); await b.js(CHOI('D.g.movesUsed>=2')); const d = await b.js('BONBON_DEBUG.g.score');
     await b.mo(); if (await b.js('BONBON_DEBUG.g.score') !== d || !await b.js('!!BONBON_DEBUG.g.lv.daily')) sai('không mở lại được ván ngày');
-    const r = await b.js(CHOI('D.g.over')); await b.mo(); const s = JSON.parse(await b.js('JSON.stringify(JSON.parse(localStorage.lpBonbonState).daily)')); if (s.tries !== 1 || s.won !== /true,true/.test(r)) sai(JSON.stringify(s) + r); return JSON.stringify(s);
+    const r = await b.js(CHOI('D.g.over')); await b.mo(); if (!/true,true/.test(r)) await b.js(`document.querySelector('[data-go=levels]').click()`); const s = JSON.parse(await b.js('JSON.stringify(JSON.parse(localStorage.lpBonbonState).daily)')); if (s.tries !== 1 || s.won !== /true,true/.test(r)) sai(JSON.stringify(s) + r); return JSON.stringify(s);
   },
 };
 // số trên quầy đi theo từng bước nổ nhưng lúc bàn yên phải khớp luật; Giảm chuyển động và Nước cứu cũng vậy
@@ -55,7 +57,50 @@ const QUAY = (man, nuoc) => async (b, sai) => {
   }
   if (giua < so * .6) sai(`điểm chỉ chạy giữa chừng ở ${giua}/${so} nước`); return `${so} nước khớp luật, điểm chạy giữa chừng ở ${giua}`;
 };
-Object.assign(MUC, { 'quay-thu': QUAY([1, 33, 21], 6), 'quay-kem': QUAY([3, 10, 31], 6), 'quay-khac': QUAY([0, 7, 20, 27], 5) });
+const cho = async (b, dk, ms = 15000) => { for (let i = 0; i < ms / 50; i++) { if (await b.js(dk)) return true; await nghi(50); } return false; };
+// dựng ván sắp xong: màn i, còn n lượt, mục tiêu thu/kem chỉ thiếu một chút, nước kế tiếp (gợi ý) là thắng
+const SAP = (i, n) => `(()=>{const D=BONBON_DEBUG;D.start(${i});const g=D.g;for(let s=1;s<400;s++){D.start(${i});const g=D.g,G=D.M.goals(g);g.moves=${n};g.movesUsed=g.lv.moves-${n};G.forEach(o=>{if(o.k==='collect')g.collected[o.c]=o.need-1});const c=D.M.clone(g),h=D.M.hint(c),r=D.M.swap(c,h.a,h.b);if(c.won){D.datLai();return JSON.stringify({a:h.a,b:h.b,diem:c.score,sao:c.stars,du:c.movesLeftAtWin})}}return ''})()`;
+Object.assign(MUC, {
+  // hết lượt: mời Nước cứu, chưa tính thua; tắt trang mở lại vẫn mời; dùng thì đi tiếp, bỏ qua thì mới tính (ngày: đúng một lần thử)
+  'cuu': async (b, sai) => {
+    const THUA = `(async()=>{const D=BONBON_DEBUG,ng=ms=>new Promise(r=>setTimeout(r,ms));for(let k=0;k<30;k++){const g=D.g;g.moves=1;g.movesUsed=g.lv.moves-1;const h=D.M.hint(g),c=D.M.clone(g);D.M.swap(c,h.a,h.b);if(c.over&&!c.won){D.datLai();D.tryMove(h.a,h.b);return true}return false}})()`;
+    const MOI = `!document.getElementById('ovl').hidden&&!!document.querySelector('[data-go=cuu]')`;
+    await b.js(DEMAN(9)); await b.mo(); await b.js(`document.querySelector('[data-go=daily]').click()`); await nghi(200);
+    if (!await b.js(THUA)) return sai('không dựng được ván thua');
+    if (!await cho(b, MOI)) return sai('hết lượt không mời Nước cứu'); if (!await b.js(`!JSON.parse(localStorage.lpBonbonState).daily`)) sai('chưa bỏ qua mà đã tính lần thử');
+    if (await b.js(`document.querySelectorAll('#ovl .gold').length`) !== 1) sai('phải có đúng một nút vàng');
+    await b.mo(); if (!await cho(b, MOI)) return sai('mở lại không còn mời');
+    await b.js(`document.querySelector('[data-go=cuu]').click()`); await nghi(200);
+    if (await b.js(`BONBON_DEBUG.g.over||BONBON_DEBUG.g.moves!==1||!document.getElementById('ovl').hidden||+document.getElementById('moves').textContent!==1`)) sai('Nước cứu không trả lại lượt cuối');
+    if (!await b.js(THUA)) return sai('không thua lần hai'); await cho(b, `!document.getElementById('ovl').hidden`);
+    if (await b.js(`!!document.querySelector('[data-go=cuu]')`)) sai('mời Nước cứu lần hai'); const t = await b.js(`JSON.parse(localStorage.lpBonbonState).daily.tries`); if (t !== 1) sai('số lần thử ' + t);
+    await b.js(`document.querySelector('[data-go=again]').click()`); await nghi(200); if (!await b.js(THUA)) return sai('không thua lần ba'); await cho(b, MOI);
+    await b.js(`document.querySelector('[data-go=levels]').click()`); const t2 = await b.js(`JSON.parse(localStorage.lpBonbonState).daily.tries`); if (t2 !== 2 || await b.js('localStorage.lpBonbonVan')) sai('bỏ qua mà không tính thua: ' + t2);
+    return 'mời, mở lại vẫn mời, đi lại được, bỏ qua thì tính một lần thử';
+  },
+  // Mưa Bonbon: dư bao nhiêu lượt cũng không quá 4 giây, điểm đúng như luật, lượt trừ về 0; chạm một cái là tới kết quả
+  'mua': async (b, sai) => {
+    const ra = []; await b.js(DEMAN(39)); await b.mo();
+    for (const [n, cham] of [[4, 0], [12, 0], [26, 0], [26, 1]]) {
+      const q = JSON.parse(await b.js(SAP(1, n)) || 'null'); if (!q) return sai('không dựng được ván sắp thắng');
+      const cham1 = await b.js(`(async()=>{const D=BONBON_DEBUG,ng=ms=>new Promise(r=>setTimeout(r,ms));window.__cham=0;D.tryMove(${JSON.stringify(q.a)},${JSON.stringify(q.b)});let chot=0;for(let i=0;i<3000&&(D.busy||!D.ht.xongMua);i++){await ng(8);if(D.J.tocDo<.5)chot=1;if(${cham}&&D.ht.mua&&!window.__cham&&performance.now()-D.ht.mua>700){window.__cham=performance.now();document.getElementById('board').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:200,clientY:500}))}}return JSON.stringify({ms:Math.round(D.ht.xongMua),chot})})()`);
+      await cho(b, `!document.getElementById('ovl').hidden`); await nghi(600); const r = JSON.parse(cham1), s = JSON.parse(await b.js(`JSON.stringify([BONBON_DEBUG.g.score,+document.getElementById('score').textContent.replace(/\\D/g,''),+document.getElementById('moves').textContent,document.querySelectorAll('.hopThang .on').length,BONBON_DEBUG.J.tocDo])`));
+      if (r.ms > 4000 || (cham && r.ms > 900) || !r.chot || s[0] !== q.diem || s[1] !== q.diem || s[2] !== 0 || s[3] !== q.sao || s[4] !== 1) sai(JSON.stringify([n, cham, r, s, q])); ra.push(`dư ${q.du}${cham ? ' chạm bỏ qua' : ''}: ${r.ms} ms`);
+    }
+    return ra.join(' · ');
+  },
+  'quay-thu': QUAY([1, 33, 21], 6), 'quay-kem': QUAY([3, 10, 31], 6), 'quay-khac': QUAY([0, 7, 20, 27], 5) });
+if (ANH) { fs.mkdirSync(ANH, { recursive: true });
+  for (const [w, h] of [[360, 640], [390, 844], [412, 915]]) MUC['anh-' + w] = async (b, sai) => {
+    const SOI = async t => { const r = await b.js(`(async()=>JSON.stringify(eval(await (await fetch('/tools/audit-ui.js',{cache:'reload'})).text())))()`); if (!/KHÔNG THẤY LỖI/.test(r)) sai(t + ' ' + r.slice(0, 500)); }, C = t => b.anh(path.join(ANH, w + '-' + t + '.jpg'));
+    await b.co(w, h, 2); await b.js(DEMAN(39)); await b.mo(); await nghi(500);
+    const q = JSON.parse(await b.js(SAP(1, 5)) || 'null'); if (!q) return sai('không dựng được'); await nghi(1500); await C('1-nam-luot'); await SOI('năm lượt');
+    await b.js(`BONBON_DEBUG.tryMove(${JSON.stringify(q.a)},${JSON.stringify(q.b)})`); await cho(b, 'BONBON_DEBUG.J.tocDo<.5'); await nghi(200); await C('2-quyet-dinh'); await nghi(330); await C('3-bung');
+    await cho(b, 'BONBON_DEBUG.ht.mua'); await nghi(500); await C('4-mua'); await nghi(700); await C('5-mua'); await cho(b, `!document.getElementById('ovl').hidden`); await nghi(700); await C('6-thang'); await nghi(1900); await C('7-thang'); await SOI('thắng');
+    await b.js(DEMAN(39)); await b.js('BONBON_DEBUG.start(3);BONBON_DEBUG.g.moves=1;BONBON_DEBUG.datLai();(h=>BONBON_DEBUG.tryMove(h.a,h.b))(BONBON_DEBUG.M.hint(BONBON_DEBUG.g))'); await cho(b, `!document.getElementById('ovl').hidden`); await nghi(700); await C('8-thua'); await SOI('thua');
+    await b.js('document.querySelector("[data-go=levels]").click()'); await nghi(700); await C('9-ban-do'); await SOI('bản đồ');
+  };
+}
 async function chay(ten, fn, i) {
   const CONG = 18810 + i, dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bbt-')); let loi = 0; const sai = t => { loi++; console.log('HỎNG', ten + ':', t); };
   const sv = require('http').createServer((q, r) => { const p = path.join(GOC, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': KIEU[p.split('.').pop()] || 'application/octet-stream', 'cache-control': 'no-store' }); fs.createReadStream(p).pipe(r); }).listen(CONG + 100, '127.0.0.1');
@@ -69,8 +114,12 @@ async function chay(ten, fn, i) {
     const mo = async () => { await cmd('Page.navigate', { url: 'http://127.0.0.1:' + (CONG + 100) + '/bonbon/index.html?n=' + Date.now() }); await nghi(300); for (let k = 0; k < 60; k++) { try { if (await js('!!(window.BONBON_DEBUG&&document.readyState==="complete")')) break; } catch (e) {} await nghi(100); } await nghi(300); };
     await cmd('Page.enable'); await cmd('Runtime.enable'); await cmd('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] }); await cmd('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
     await cmd('Page.addScriptToEvaluateOnNewDocument', { source: `try{localStorage.setItem('lpGuide',JSON.stringify({off:1}))}catch(e){}` });
-    await mo(); const kq = await fn({ js, mo }, sai); if (!loi) console.log('ĐẠT', ten + ':', kq || ''); ws.close();
+    await mo(); const anh = async f => fs.writeFileSync(f, Buffer.from((await cmd('Page.captureScreenshot', { format: 'jpeg', quality: 88 })).data, 'base64')), co = (width, height, deviceScaleFactor) => cmd('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor, mobile: true });
+    const kq = await fn({ js, mo, anh, co }, sai); if (!loi) console.log('ĐẠT', ten + ':', kq || ''); ws.close();
   } catch (e) { sai(e.message); } finally { sv.close(); ch.kill(); await nghi(500); try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); } catch (e) {} }
   return loi;
 }
-Promise.all(Object.entries(MUC).map(([t, f], i) => chay(t, f, i))).then(a => process.exit(a.some(Boolean) ? 1 : 0));
+(async () => {                                       // ảnh chụp chạy sau, để máy không quá tải làm lệch nhịp đo
+  const L = Object.entries(MUC).map(([t, f], i) => [t, f, i]), chup = L.filter(x => x[0].startsWith('anh-')), nhip = L.filter(x => x[0] === 'mua'), con = L.filter(x => !chup.includes(x) && !nhip.includes(x)), a = [];
+  for (const g of [con, nhip, chup]) a.push(...await Promise.all(g.map(x => chay(...x)))); process.exit(a.some(Boolean) ? 1 : 0);
+})();

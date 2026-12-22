@@ -11,6 +11,10 @@
   const GOLD = [255, 214, 107], MX = 9, MB = 76;                 // phần phủ ra ngoài bàn (px của khung): hai bên, dưới; phía trên MY đủ tới quầy mục tiêu
   const rnd = (a, b) => a + Math.random() * (b - a), key = (x, y) => y * 64 + x, cl = v => v < 0 ? 0 : v > 1 ? 1 : v;
   const out3 = p => 1 - Math.pow(1 - cl(p), 3);
+  /* Đồng hồ của ván: làm chậm (cú quyết định) hay nhanh dần (Mưa Bonbon) bằng toc(). Mọi diễn hoạt của bàn đọc giờ ở đây. */
+  let gBase = 0, gReal = 0, gToc = 1;
+  const gio = () => gBase + (performance.now() - gReal) * gToc;
+  const toc = v => { gBase = gio(); gReal = performance.now(); gToc = v; };
   let MY = 150, bay = [];
   let cv, cx, wrap, C = 54, W = 8, H = 8, dpr = 1, api = {}, dirty = false, lastT = 0;
   let shards = [], bits = [], fx = [], evs = [], shocks = [], squash = new Map(), pops = new Map(), cut = {}, glows = {};
@@ -32,7 +36,8 @@
     flushArt(); reset();
   }
   function flushArt() { cut = {}; }
-  function reset() { bay = []; shards = []; bits = []; fx = []; evs = []; shocks = []; squash.clear(); pops.clear(); shakeAmp = zoomAmp = dimTo = 0; if (wrap) wrap.style.transform = ''; }
+  function xa() { evs = []; toc(1); }                              // bỏ các hẹn giờ còn lại, mảnh đang bay thì để rơi nốt
+  function reset() { toc(1); bay = []; shards = []; bits = []; fx = []; evs = []; shocks = []; squash.clear(); pops.clear(); shakeAmp = zoomAmp = dimTo = 0; if (wrap) wrap.style.transform = ''; }
 
   /* ---------- hình dựng sẵn ---------- */
   function canvas(w, h, fn) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); fn(c.getContext('2d'), c.width, c.height); return c; }
@@ -121,10 +126,10 @@
   function bit(b) { b.age = 0; bits.push(b); const m = cap()[1]; if (bits.length > m) bits.splice(0, bits.length - m); }
 
   /* ---------- hiệu ứng có hình ---------- */
-  const add = o => { o.t0 = performance.now(); fx.push(o); };
-  const at = (t, fn) => evs.push({t: performance.now() + t, fn});
-  function shake(a, z) { shakeAmp = Math.max(a, shakeAmp * .6); shakeT = performance.now(); if (z) zoomAmp = Math.max(z, zoomAmp); }
-  function shock(x, y, R, p) { shocks.push({x, y, R, p, t0: performance.now()}); if (shocks.length > 8) shocks.shift(); add({k: 'ring', x, y, r: R, dur: 380 + Math.min(5, R) * 30}); }
+  const add = o => { o.t0 = gio(); fx.push(o); };
+  const at = (t, fn) => evs.push({t: gio() + t, fn});
+  function shake(a, z) { shakeAmp = Math.max(a, shakeAmp * .6); shakeT = gio(); if (z) zoomAmp = Math.max(z, zoomAmp); }
+  function shock(x, y, R, p) { shocks.push({x, y, R, p, t0: gio()}); if (shocks.length > 8) shocks.shift(); add({k: 'ring', x, y, r: R, dur: 380 + Math.min(5, R) * 30}); }
   function push(x, y, now) {
     let dx = 0, dy = 0;
     for (const s of shocks) {
@@ -216,7 +221,7 @@
   function rainbow(x, y, list, t, reach) {
     const gap = Math.min(46, 560 / Math.max(1, list.length)); list = list.slice().sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y));
     const tg = list.map((c, i) => { const q = t + i * gap; reach(c.x, c.y, q); return {x: c.x, y: c.y, t: q, i}; });
-    at(t - 190, () => { const b = performance.now(); add({k: 'ribbon', x, y, dur: 190 + list.length * gap + 180, tg: tg.map(q => ({x: q.x, y: q.y, i: q.i, a: b + (q.t - t) + 190})), rgb: GOLD}); Snd('rainbow'); });
+    at(t - 190, () => { const b = gio(); add({k: 'ribbon', x, y, dur: 190 + list.length * gap + 180, tg: tg.map(q => ({x: q.x, y: q.y, i: q.i, a: b + (q.t - t) + 190})), rgb: GOLD}); Snd('rainbow'); });
     tg.forEach(q => at(q.t, () => { dust(q.x, q.y, 4, 160, RGB[q.i % 6]); shake(3); }));
     return t + list.length * gap;
   }
@@ -226,7 +231,7 @@
     const go = S === 'rr' ? 520 : big ? 430 : S.includes('r') ? 260 : 270, rgb = RGB[(B.s === 'r' ? A : B).c] || GOLD;
     hide.add(key(A.x, A.y)); hide.add(key(B.x, B.y)); reach(A.x, A.y, 0); reach(B.x, B.y, 0);
     at(0, () => { const a = api.art(A), b = api.art(B); add({k: 'fuse', x: f.x, y: f.y, ax: A.x, ay: A.y, a: a && a.spr, b: b && b.spr, dur: go, big: big ? 2.5 : 1.7, rgb}); add({k: 'charge', x: f.x, y: f.y, r: big ? 3.4 : 2.2, dur: go, rgb});
-      Snd('tu', {x: (f.x + .5) / W, dur: go, big}); if (big) { dimTo = .5; dimT0 = performance.now(); dimT1 = dimT0 + go; } api.duck && api.duck(big ? .25 : .5, go + 500); });
+      Snd('tu', {x: (f.x + .5) / W, dur: go, big}); if (big) { dimTo = .5; dimT0 = gio(); dimT1 = dimT0 + go; } api.duck && api.duck(big ? .25 : .5, go + 500); });
     at(go, () => { const b = api.art(B), a = api.art(A); for (const q of [a, b]) if (q) shatter(f.x, f.y, q.spr, q.id, {c: B.c, power: big ? 2.6 : 1.7, size: big ? 1.7 : 1.2}); });
     if (S === 'bb') { for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) reach(f.x + i, f.y + j, go + Math.hypot(i, j) * 34); at(go, () => { boom(f.x, f.y, 2, rgb); }); at(go + 110, () => shock(f.x, f.y, 5, .3)); }
     else if (S === 'rr') { for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) reach(i, j, go + Math.hypot(i - f.x, j - f.y) * 52); at(go, () => { boom(f.x, f.y, 3, GOLD); shock(f.x, f.y, 11, .55); }); }
@@ -236,14 +241,21 @@
     return go;
   }
 
+  // cú quyết định: bàn tối đi trong lúc chậm, rồi bùng sáng từ đúng chỗ vỡ
+  function toiBan(v, ms) { dimTo = v; dimT0 = gio(); dimT1 = dimT0 + ms; }
+  function bung(x, y, nhe) {
+    add({k: 'flash', x, y, r: nhe ? 4 : 5.5, dur: 420, rgb: GOLD}); shock(x, y, nhe ? 5 : 9, nhe ? .25 : .45); dust(x, y, tier() === 'nhe' ? 12 : 44, 520);
+    if (!nhe) { setTimeout(() => shock(x, y, 6, .2), 120); shake(13, .035); }
+  }
+
   /* ---------- sức nặng ---------- */
   function land(x, y, d) {
-    const now = performance.now(), A = Math.min(.3, .08 + .075 * Math.sqrt(d)); squash.set(key(x, y), {t: now, a: A});
+    const now = gio(), A = Math.min(.3, .08 + .075 * Math.sqrt(d)); squash.set(key(x, y), {t: now, a: A});
     for (let j = 1; j < 3; j++) { const k = key(x, y + j), o = squash.get(k); if (!o || now - o.t > 90) squash.set(k, {t: now + j * 16, a: A * (j === 1 ? .42 : .2)}); }
     Snd('land', {x: (x + .5) / W, d});
     if (d >= 3 && tier() === 'dep') for (let i = -1; i < 2; i += 2) bit({c: puff(), x: px(x) + i * C * .25, y: (y + 1) * C - 3, vx: i * 45, vy: -8, g: -10, dr: 4, r: C * .16, gr: 1.6, life: .3, al: .55});
   }
-  function pop(x, y) { pops.set(key(x, y), performance.now()); add({k: 'flash', x, y, r: 1.25, dur: 260, rgb: GOLD}); dust(x, y, 12, 210); }
+  function pop(x, y) { pops.set(key(x, y), gio()); add({k: 'flash', x, y, r: 1.25, dur: 260, rgb: GOLD}); dust(x, y, 12, 210); }
   function moved(from, to) { if (pops.has(from)) { pops.set(to, pops.get(from)); pops.delete(from); } }
   function shape(x, y, now) {                                      // [co ngang, co dọc, phóng]
     let sx = 1, sy = 1, z = 1; const k = key(x, y), s = squash.get(k), p = pops.get(k);
@@ -322,5 +334,5 @@
     const a = shakeAmp * k * .55; wrap.style.transform = 'translate(' + (Math.sin(t / 13) * a).toFixed(2) + 'px,' + (Math.sin(t / 10.3 + 1.4) * a).toFixed(2) + 'px) scale(' + (1 + z).toFixed(4) + ')';
   }
 
-  window.BonbonJuice = {init, resize, reset, flushArt, warm, plan, draw, push, land, pop, moved, shape, dim, dust, fly, flyEnd, get stats() { return {bay: bay.length, shards: shards.length, bits: bits.length, fx: fx.length, evs: evs.length}; }};
+  window.BonbonJuice = {init, resize, reset, flushArt, warm, plan, draw, push, land, pop, moved, shape, dim, dust, fly, flyEnd, at, gio, toc, xa, toiBan, bung, get tocDo() { return gToc; }, get stats() { return {bay: bay.length, shards: shards.length, bits: bits.length, fx: fx.length, evs: evs.length}; }};
 })();

@@ -38,7 +38,15 @@ svg{display:block}
 /* chân số lượt và chân hình cùng đứng ở giữa mặt đá (14% chiều cao quầy) */
 .bbMoves,.goal{position:relative;display:flex;flex-direction:column;align-items:center;margin-top:calc(var(--q)*.17 - var(--ic))}
 .bbMoves b{height:var(--ic);display:flex;align-items:flex-end;font:900 62px/.84 "Be Vietnam Pro",sans-serif;color:#fff;text-shadow:var(--tsh);font-variant-numeric:tabular-nums}
-.bbMoves.low b{color:#ff8a7a}
+.bbMoves b{transition:color .6s}
+.bbMoves.low b{color:#ffc39a;text-shadow:var(--tsh),0 0 16px rgba(255,120,50,.95),0 0 34px rgba(255,90,30,.6)}
+/* năm lượt cuối: đèn phòng hạ dần (chỉ phủ cảnh nền, quầy và bàn vẫn sáng); cú quyết định: đèn bùng lên */
+.bbToi,.bbSang{position:absolute;inset:0;pointer-events:none;opacity:0}
+.bbToi{background:radial-gradient(85% 60% at 50% 55%,rgba(6,1,3,.62),rgba(4,0,2,.94));transition:opacity 1.1s}
+.bbSang{z-index:4;background:radial-gradient(80% 55% at 50% 55%,rgba(255,232,170,.6),rgba(255,180,70,.22) 60%,transparent);mix-blend-mode:screen}
+/* chỉ còn một chút nữa: mục tiêu đó sáng lên */
+.goal.gan canvas{filter:drop-shadow(0 0 6px #ffe9a8) drop-shadow(0 0 16px rgba(255,190,80,.9))}
+.goal.gan b{color:#ffe9a8;text-shadow:var(--tsh),0 0 14px rgba(255,190,80,.95)}
 .bbMoves small,.goal b{margin-top:calc(var(--q)*.255);height:28px;display:grid;place-items:center}
 .bbMoves small svg,.bbBar svg{width:22px;height:22px;fill:none;stroke:var(--amber);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 3px #000)}
 .bbMoves small svg{width:28px;height:28px}
@@ -88,11 +96,33 @@ svg{display:block}
 @keyframes fadeIn{from{opacity:0}}
 .bbOvl h2{margin:0;font:900 30px/1.1 "Be Vietnam Pro",sans-serif;letter-spacing:3px;color:#ffeac0;text-shadow:0 2px #6b2a14,0 0 22px rgba(251,197,67,.55)}
 .bbOvl .sub{color:var(--dim);text-shadow:var(--tsh);margin-top:-6px}
-.bbOvl .bigStars{display:flex;gap:10px}
-.bbOvl .bigStars span{width:48px;height:48px;clip-path:polygon(50% 0,62% 36%,100% 38%,70% 60%,80% 100%,50% 76%,20% 100%,30% 60%,0 38%,38% 36%);background:#4b3030}
-.bbOvl .bigStars span.on{background:linear-gradient(180deg,#ffe69a,#f2b843);animation:starIn .45s backwards}
-.bbOvl .bigStars span:nth-child(2).on{animation-delay:.15s}.bbOvl .bigStars span:nth-child(3).on{animation-delay:.3s}
-@keyframes starIn{from{transform:scale(2.2) rotate(-30deg);opacity:0}}
+/* màn kết quả: bàn vẫn thấy mờ phía sau */
+.bbOvl.kq{background:radial-gradient(75% 52% at 50% 47%,rgba(22,4,11,.88),rgba(10,2,6,.62) 72%,rgba(8,2,5,.72))}
+/* hộp bonbon: nắp (sau) · thân · ba ngôi sao · mặt trước thân che chân sao. Ảnh hop-to.webp: khung trái thân, khung phải nắp */
+.hopThang{position:relative;width:300px;height:185px;margin:50px 0 2px;animation:hopVao .34s cubic-bezier(.2,.9,.3,1.2) backwards}
+.hopThang i{position:absolute;inset:0;background:url(../img/hop-to.webp?v=1) 0 0/200% 100% no-repeat;filter:drop-shadow(0 6px 12px rgba(0,0,0,.6))}
+.hopThang .nap{background-position:100% 0;transform:translate(6px,-62px) rotate(-7deg) scale(.94);animation:moNap .62s .38s cubic-bezier(.3,.8,.4,1) backwards}
+.hopThang .mat{clip-path:inset(68.5% 0 0 0);filter:none}
+.hopThang span{position:absolute;left:29px;top:50px;width:78px;height:78px}
+.hopThang span:nth-of-type(2){left:111px;top:44px}.hopThang span:nth-of-type(3){left:193px}
+.hopThang svg{width:100%;height:100%;filter:drop-shadow(0 3px 4px rgba(60,20,0,.7))}
+.hopThang path{fill:rgba(70,30,8,.62);stroke:rgba(70,30,8,.62);stroke-width:.6}
+.hopThang path.f1{fill:rgba(48,18,6,.7)}
+.hopThang .on path{fill:#ffe48c;stroke:#ffe48c}.hopThang .on path.f1{fill:#e0901c;stroke:#e0901c}
+.hopThang .on{animation:saoRoi .42s .82s cubic-bezier(.45,0,.8,.6) backwards}
+.hopThang .on svg{animation:saoNhun .3s 1.24s ease-out;transform-origin:50% 90%}
+.hopThang .on:nth-of-type(2){animation-delay:1.08s}.hopThang .on:nth-of-type(2) svg{animation-delay:1.5s}
+.hopThang .on:nth-of-type(3){animation-delay:1.34s}.hopThang .on:nth-of-type(3) svg{animation-delay:1.76s}
+@keyframes hopVao{from{transform:translateY(30px) scale(.7);opacity:0}}
+@keyframes moNap{0%{transform:none;z-index:3}45%{transform:translate(0,-120px) rotate(5deg);z-index:3}46%{z-index:0}100%{z-index:0}}
+@keyframes saoRoi{from{transform:translateY(-330px) rotate(-200deg) scale(1.5);opacity:0}25%{opacity:1}}
+@keyframes saoNhun{30%{transform:scale(1.16,.82)}65%{transform:scale(.95,1.07)}}
+@media (prefers-reduced-motion:reduce){.hopThang,.hopThang *{animation:none!important}}
+.thieu{display:flex;gap:26px;margin:6px 0 0}
+.thieu span{display:grid;justify-items:center;gap:6px}
+.thieu img{width:84px;height:84px;filter:drop-shadow(0 4px 10px #000)}
+.thieu b{font:900 24px/1 "Be Vietnam Pro",sans-serif;text-shadow:var(--tsh);font-variant-numeric:tabular-nums}
+.bbOvl .cau{font:800 21px/1.2 "Be Vietnam Pro",sans-serif;color:#fff0d2;text-shadow:var(--tsh)}
 .bbOvl .res{display:flex;gap:22px;align-items:center;font:800 22px/1 "Be Vietnam Pro",sans-serif;text-shadow:var(--tsh)}
 .bbOvl .res span{display:flex;align-items:center;gap:6px}
 .bbOvl .acts{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:6px}

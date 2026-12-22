@@ -100,6 +100,11 @@
     hop()    { tone({f: 170, to: 95, dur: .1, vol: .13, type: 'triangle'}); smp('giay', {vol: .3, rate: .9}); [8, 10, 12, 14].forEach((n, i) => bell(note(n), .06 + i * .06, .055, .6)); },
     khen(a)  { const n = (a && a.n) || 3; for (let i = 0; i < n; i++) bell(note(3 + n + i * 2), i * .05, .03 + n * .006, .5); },
     drop()   { bell(note(10), 0, .07, .6); bell(note(12), .1, .06, .6); },
+    // năm lượt cuối: tim đập rất nhẹ · một lượt dư bắn xuống bàn · cú quyết định · hộp mở nắp
+    tim()    { tone({f: 105, to: 62, dur: .13, vol: .1, lp: 420}); tone({f: 92, to: 55, dur: .15, vol: .07, lp: 380, at: .17}); },
+    ban(a)   { const n = (a && a.n) || 0; bell(note(6 + n % 10), 0, .045, .35); noise({f: 1800, to: 5200, q: 1.4, dur: .08, vol: .025}); },
+    quyet()  { smp('lon', {vol: .5, rev: .3}); tone({f: 130, to: 44, dur: .5, vol: .18}); [5, 7, 9, 12, 14].forEach((n, i) => bell(note(n), i * .045, .07, .9)); },
+    mo()     { smp('giay', {vol: .35, rate: .85}); tone({f: 260, to: 420, dur: .12, vol: .06, type: 'triangle'}); [7, 9, 12].forEach((n, i) => bell(note(n), .08 + i * .05, .05, .6)); },
     land(a)  { const d = (a && a.d) || 1; if (smp('cham', {vol: Math.min(.3, .1 + d * .035), rate: 1.15 - Math.min(.3, d * .04), x: a && a.x})) return; tone({f: jit(140, .08), to: 90, dur: .05, vol: .04, type: 'sine'}); },
     ooze()   { tone({f: 110, to: 80, dur: .25, vol: .08, type: 'sine'}); noise({f: 300, q: 2, dur: .2, vol: .04}); },
     shuffle(){ for (let i = 0; i < 6; i++) noise({f: jit(1800, .3), q: 3, dur: .05, vol: .04, at: i * .05}); },

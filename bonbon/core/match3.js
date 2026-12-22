@@ -363,9 +363,11 @@
       collected: g.collected, dropsDone: g.dropsDone, dropsSpawned: g.dropsSpawned});
   }
 
+  // Hết lượt mà chưa dùng Nước cứu thì vẫn đi lại được nước cuối. Ván thắng thì không: sao và Vàng đã nhận.
+  const canRescue = g => !!g.over && !g.won && !!g.undo && g.undoLeft > 0;
   function undo(g) {
-    if (g.over || !g.undo || g.undoLeft <= 0) return false;
-    Object.assign(g, JSON.parse(g.undo));
+    if ((g.over && g.won) || !g.undo || g.undoLeft <= 0) return false;
+    Object.assign(g, JSON.parse(g.undo)); g.over = false;
     g.undo = null; g.undoLeft--;
     return true;
   }
@@ -628,14 +630,14 @@
     if (c.k === 'p') return ['', 'h', 'v', 'b', 'r'].includes(c.s) && int(c.i, 0, 2) && int(c.c, c.s === 'r' ? -1 : 0, MAX_COLORS - 1);
     return c.k === 'box' ? int(c.hp, 1, 2) : c.k === 'choc' || c.k === 'd';
   }
-  function stateOk(g, o) {
+  function stateOk(g, o, min) {
     const grid = a => Array.isArray(a) && a.length === g.H && a.every(r => Array.isArray(r) && r.length === g.W);
     if (!o || typeof o !== 'object' || !grid(o.cells) || !grid(o.cream)) return false;
     for (let y = 0; y < g.H; y++) for (let x = 0; x < g.W; x++) {
       if (g.mask[y][x] ? !cellOk(g, o.cells[y][x]) : o.cells[y][x] !== null) return false;
       if (!int(o.cream[y][x], 0, g.mask[y][x] ? 2 : 0)) return false;
     }
-    if (!int(o.moves, 1, g.lv.moves) || o.movesUsed !== g.lv.moves - o.moves) return false;
+    if (!int(o.moves, min, g.lv.moves) || o.movesUsed !== g.lv.moves - o.moves) return false;
     if (!int(o.score, 0, 1e9) || !int(o.rs, 0, 4294967295) || !int(o.dropsDone, 0, 99) || !int(o.dropsSpawned, 0, 99)) return false;
     return !!o.collected && typeof o.collected === 'object' && Object.keys(o.collected).every(k => /^[0-5]$/.test(k) && int(o.collected[k], 0, 1e6));
   }
@@ -645,9 +647,11 @@
       const lv = o.daily ? (o.daily === day ? dailyLevel(levels, day).level : null) : levels.find(l => l.id === o.id);
       if (!lv || lv.id !== o.id) return null;
       const g = newGame(lv, 1);
-      if (!stateOk(g, o) || !int(o.undoLeft, 0, 1) || (o.undo && !stateOk(g, o.undo))) return null;
+      const cho = o.moves === 0 && !!o.undo && o.undoLeft === 1;                 // ván thua đang chờ Nước cứu
+      if (!stateOk(g, o, cho ? 0 : 1) || !int(o.undoLeft, 0, 1) || (o.undo && !stateOk(g, o.undo, 1))) return null;
       for (const k of PLAY) g[k] = clone(o[k]);
       g.undoLeft = o.undoLeft; g.undo = o.undo ? JSON.stringify(Object.fromEntries(PLAY.map(k => [k, o.undo[k]]))) : null;
+      if (cho) { g.over = true; return allDone(g) || findGroups(g).length ? null : g; }
       return allDone(g) && !scoreOnly(g) || findGroups(g).length || !findMove(g) ? null : g;
     } catch (e) { return null; }
   }
@@ -657,7 +661,7 @@
 
   return {
     MAX_COLORS, DAILY_GOLD_CAP, PTS,
-    newGame, swap, undo, hint, findMove, findGroups, classify, shuffle, goals, starsOf, snap, clone,
+    newGame, swap, undo, canRescue, hint, findMove, findGroups, classify, shuffle, goals, starsOf, snap, clone,
     newSave, normalizeSave, claimLevel, unlocked, creamLeft, chocLeft,
     packGame, loadGame, DAILY_REWARD, DAILY_UNLOCK, dailyLevel, dailyOpen, dailyState, claimDaily,
     _internal: {piece, settle, cascade, trySwapValid, isCombo, rnd}

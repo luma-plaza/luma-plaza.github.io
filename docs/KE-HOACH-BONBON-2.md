@@ -1,6 +1,6 @@
 # LUMA BONBON: kế hoạch nâng cấp chiều dọc (bản 2)
 
-Lập 22/12/2026, trên bản `lpz-v331`. **Đợt 0 và Đợt 1 đã làm xong mã 22/12/2026, chưa lên web; Sếp chơi thử rồi mới làm Đợt 2** (mục 11). Nối tiếp `KE-HOACH-BONBON.md` (đã xong 40 màn) và phần Bonbon trong Đợt 5 của `KE-HOACH-AAA.md` (cú nổ đã làm lại ở `lpz-v313`).
+Lập 22/12/2026, trên bản `lpz-v331`. **Đợt 0, 1, 2 đã làm xong mã 22/12/2026, chưa lên web** (mục 11, 12). Nối tiếp `KE-HOACH-BONBON.md` (đã xong 40 màn) và phần Bonbon trong Đợt 5 của `KE-HOACH-AAA.md` (cú nổ đã làm lại ở `lpz-v313`).
 
 Mục tiêu: cùng 40 màn, cùng số Vàng, nhưng mỗi ván có hồi hộp, có cao trào, thắng thì sướng, thua thì muốn chơi lại ngay.
 
@@ -211,3 +211,14 @@ Chạy từ gốc `LUMA-PLAZA`:
 - Bản đồ dùng `scrollIntoView` làm cả khung game cuộn theo; đã thay bằng cuộn riêng danh sách.
 
 **Kiểm:** `node tools/thu-bonbon.js` (tắt trang lúc thắng, ván dở, Thử thách ngày, số trên quầy khớp luật ở 10 màn, cả khi Giảm chuyển động).
+
+## 12. Đã làm: Đợt 2 (22/12/2026)
+
+- **Đồng hồ của ván** (`gio`, `toc` trong `juice.js`): mọi diễn hoạt của bàn đọc giờ ở đây, nên làm chậm hay tăng tốc chỉ là `J.toc(số)`. Mã mới trong `bonbon.js`, `juice.js` dùng `gio()`, không dùng `performance.now()` (trừ khi cần giờ thật, như giới hạn 4 giây).
+- **Năm lượt cuối** (`veCang`): lớp `#toi` chỉ phủ cảnh nền; tim đập tối đa 8 nhịp mỗi nước; mục tiêu gần xong có lớp `gan`. Đang diễn nước cuối thì giữ nguyên để không lộ kết quả.
+- **Cú quyết định** (`danhDau` tìm bước, `quyetDinh` diễn): chậm còn 0,28 lần trong nửa giây rồi `J.bung`.
+- **Mưa Bonbon** (`muaBan`, `nhipMua`, `ketMua`): cả phần diễn tối đa 3,9 giây giờ thật; quá giờ hoặc người chơi chạm thì về thẳng bàn cuối. Điểm lấy từ luật, không đổi.
+- **Màn thắng**: hộp mở nắp, sao rơi vào khay (`img/hop-to.webp`, ghép từ ảnh gốc của Đợt 1). **Màn thua**: nói còn thiếu gì.
+- **Nước cứu ở lượt cuối** (`canRescue`, `undo`, `loadGame` trong `match3.js`): thua mà còn Nước cứu thì ván vẫn được lưu và chưa tính lần thử; `ghi(true)` mới tính thua khi người chơi chọn Chơi lại hoặc Chọn màn.
+
+**Kiểm:** `node tools/thu-bonbon.js [thư-mục-ảnh]` có thêm mục `cuu`, `mua`; có thư mục ảnh thì chụp cả chuỗi cao trào và chạy audit-ui ở 3 cỡ máy. Đừng chạy chung lúc với `thu-back.js`, `thu-vuot.js`: máy quá tải làm hai bài đó báo hỏng nhầm.

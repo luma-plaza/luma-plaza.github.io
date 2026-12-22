@@ -26,29 +26,30 @@
   /* ---------- trạng thái ---------- */
   let save = M.normalizeSave(lsJ(K_SAVE));
   const persist = () => lsSet(K_SAVE, save);
+  const J = window.BonbonJuice, gio = J.gio;                       // giờ của ván, chậm hay nhanh theo J.toc (bản đo ?fps vẫn dùng giờ thật)
   let lvIndex = 0, g = null, disp = null, cream = null, busy = false, sel = null, down = null;
-  let queue = [], anim = null, lastAct = performance.now(), hintMove = null, endStep = null;
+  let queue = [], anim = null, lastAct = gio(), hintMove = null, endStep = null;
   let drag = null, back = null, buffered = null, glint = null;     // kéo theo tay, bật về, nước vuốt trước, vệt sáng lướt
   /* Ván dở và kết quả đều ghi ngay khi luật tính xong, trước phần diễn: tắt trang lúc nào cũng không mất.
    * Khung xem bạn chơi và bàn thử không ghi gì. */
   let kq = null;                                    // kết quả ván vừa xong, showEnd chỉ hiển thị
   const giu = () => !window.LumaXem && g && !g.lv.trial;
   const boVan = () => { try { localStorage.removeItem(K_VAN); } catch (e) {} };
-  function ghi() {
+  function ghi(boQua) {                              // hết lượt mà còn Nước cứu: chưa tính thua, giữ ván để mời; boQua = người chơi không dùng
     if (!giu()) return;
-    if (!g.over) return lsSet(K_VAN, M.packGame(g));
+    if (!g.over || (!boQua && M.canRescue(g))) return lsSet(K_VAN, M.packGame(g));
     boVan(); kq = {gold: 0, daily: null};
     if (g.lv.daily) { kq.daily = M.claimDaily(save, g.lv.daily, g.score, g.won); kq.gold = kq.daily.gold; }
     else if (g.won) kq.gold = M.claimLevel(save, g.lv.id, g.stars, todayIso()).gold;
     persist(); addGold(kq.gold);
   }
   const daGiu = () => { const v = lsJ(K_VAN); return !!v && !!g && v.id === g.lv.id && v.movesUsed === g.movesUsed && v.score === g.score; };
-  const parts = [], fx = [], J = window.BonbonJuice;
+  const parts = [], fx = [];
   const Snd = (n, a) => { if (window.BonbonSound) BonbonSound.play(n, a); };
   const Mus = (n, v) => { if (window.BonbonSound) BonbonSound.music(n, v); };
   let shakeT0 = 0, shakeAmp = 0;
-  const shake = amp => { if (calm()) return; shakeT0 = performance.now(); shakeAmp = Math.max(amp, shakeAmp * .5); };
-  const addFx = o => { o.t0 = performance.now(); fx.push(o); if (fx.length > 60) fx.shift(); };
+  const shake = amp => { if (calm()) return; shakeT0 = gio(); shakeAmp = Math.max(amp, shakeAmp * .5); };
+  const addFx = o => { o.t0 = gio(); fx.push(o); if (fx.length > 60) fx.shift(); };
 
   /* ---------- hình viên kẹo (vẽ sẵn vào canvas nhỏ, dùng lại mỗi khung hình) ---------- */
   const COL = ['#e2394f', '#f2b843', '#35c48a', '#9b5cf0', '#f08a3c', '#5fb0ff'];
@@ -209,12 +210,12 @@
   const key = (x, y) => y * 64 + x;
 
   const LV = window.LumaLive, goi = () => JSON.parse(JSON.stringify(g, (k, v) => k === 'undo' ? undefined : v));      // cho bạn bè xem (kit/live.js)
-  function play(steps) { if (LV && LV.on) LV.ev({steps, g: goi()}); queue.push(...steps); busy = true; if (!anim) next(); }
+  function play(steps) { danhDau(steps); if (LV && LV.on) LV.ev({steps, g: goi()}); queue.push(...steps); busy = true; if (!anim) next(); }
 
   function next() {
     const s = queue.shift();
     if (!s) { anim = null; busy = false; hud(); if (endStep) { buffered = null; showEnd(); } else playBuffered(); return; }
-    const now = performance.now();
+    nhipMua(s); const now = gio();
     if (s.t === 'swap') { anim = {kind: 'swap', a: s.a, b: s.b, t0: now, dur: dur(150), from: swapFrom}; swapFrom = 0; Snd('swap'); }
     else if (s.t === 'clear') {
       const set = new Set(s.cleared.map(c => key(c.x, c.y)));
@@ -223,6 +224,7 @@
         const bay = chonBay(s), pl = J.plan(s, art, bay.nguyen); anim = {kind: 'clear', set, t0: now, dur: pl.dur, step: s, pl};
         thaBay(bay, pl, now);
         if (s.score) setTimeout(() => popPoints(s), pl.main);
+        if (s.chot) { const c = tamVo(s.cleared); J.at(Math.max(0, pl.main - 20), () => quyetDinh(c[0], c[1])); }
       }
       congDiem(s.score, anim.pl ? anim.pl.main : 0);
       if (calm()) thuNgay(s);
@@ -255,14 +257,15 @@
         }
         anim.dur = end + 45; anim.heavy = true;
       }
+      if (s.chot && !calm()) { const c = tamVo(s.outs); J.at(60, () => quyetDinh(c[0], c[1])); }
       if (s.outs && s.outs.length) { congDiem(M.PTS.drop * s.outs.length, 0); thuCacao(s.outs, now); Snd('drop'); s.outs.forEach(o => addFx({kind: 'glow', x: o.x, y: o.y, dur: 600, c: '255,214,107'})); }
-    } else if (s.t === 'choc' || s.t === 'shuffle' || s.t === 'bonus') {
+    } else if (s.t === 'bonus' && !calm()) muaBan(s, now);
+    else if (s.t === 'choc' || s.t === 'shuffle' || s.t === 'bonus') {
       disp = s.board;
       if (s.t === 'shuffle') { toast('Xáo bàn'); Snd('shuffle'); }
       if (s.t === 'choc') { Snd('ooze'); const i = dich('choc'); if (i >= 0) { ht.left[i]++; veSo(); } }
       if (s.t === 'bonus') {
-        toast('Mưa Bonbon!'); Snd('rain'); congDiem(M.PTS.bonus * s.turned.length, 0); ht.mua = true; hud(true);
-        s.turned.forEach(t => addFx({kind: 'glow', x: t.x, y: t.y, dur: 500, c: '255,240,190'}));
+        toast('Mưa Bonbon!'); Snd('rain'); congDiem(M.PTS.bonus * s.turned.length, 0); ht.mua = 1; hud(true);
         if (!calm()) for (let i = 0; i < 70; i++) parts.push({x: Math.random() * g.W * CELL, y: -10 - Math.random() * 200, vx: (Math.random() - .5) * .6, vy: 2 + Math.random() * 3, g: .04, r: 2 + Math.random() * 2.5, life: 1.6, c: Math.random() < .5 ? '#ffd66b' : '#fff3d0'});
       }
       anim = {kind: 'pulse', which: s.t, t0: now, dur: dur(s.t === 'bonus' ? 600 : 300), cells: s.t === 'choc' ? [[s.x, s.y]] : null};
@@ -278,9 +281,85 @@
       disp = a.step.board; if (a.step.cream) cream = a.step.cream; hud(true);
       if (a.step.born.length) { Snd('born'); a.step.born.forEach(b => a.pl ? J.pop(b.x, b.y) : addFx({kind: 'glow', x: b.x, y: b.y, dur: 480, c: '255,226,140'})); }
     } else if (a.kind === 'fall') { if (a.heavy) settleLand(a, 1e9); else Snd('land'); }
+    if (a.kind === 'mua') { disp = a.step.board; for (let j = a.toi; j < a.n; j++) a.trung(j); }
     if (a.kind === 'bad') { anim = null; busy = false; return; }
     next();
   }
+
+  /* ---------- cao trào: cú quyết định, Mưa Bonbon ---------- */
+  const tamVo = ds => ds.length ? [ds.reduce((a, c) => a + c.x, 0) / ds.length, ds.reduce((a, c) => a + c.y, 0) / ds.length] : [(g.W - 1) / 2, (g.H - 1) / 2];
+  // tìm bước làm xong mục tiêu cuối cùng của ván thắng, tính trước khi diễn
+  function danhDau(steps) {
+    if (!g.won || !ht) return;
+    const G = M.goals(g), left = ht.left.slice(); let tong = ht.tong;
+    const xong = () => G.every((o, i) => o.k === 'score' ? tong >= o.need : left[i] <= 0); if (xong()) return;
+    for (const s of steps) {
+      if (s.t === 'bonus' || s.bonus) return;
+      if (s.t === 'clear') tong += s.score;
+      if (s.t === 'fall' && s.outs) tong += M.PTS.drop * s.outs.length;
+      G.forEach((o, i) => {
+        if (o.k === 'collect' && s.t === 'clear') left[i] -= s.cleared.filter((c, j) => c.c === o.c && !(s.combo && j < 2)).length;
+        else if (o.k === 'choc') left[i] += s.t === 'choc' ? 1 : s.t === 'clear' ? -s.hits.filter(h => h.k === 'choc').length : 0;
+        else if (o.k === 'cream' && s.cream) left[i] = s.cream.reduce((n, r) => n + r.reduce((a, b) => a + b, 0), 0);
+        else if (o.k === 'drops' && s.outs) left[i] -= s.outs.length;
+      });
+      if (xong()) { if (s.t === 'clear' || s.t === 'fall') s.chot = true; return; }
+    }
+  }
+  function quyetDinh(x, y) {                          // chậm lại nửa giây, bàn tối đi, rồi bùng sáng và đèn phòng bật lại
+    const h = ht; J.toc(.28); J.toiBan(.5, 150); if (window.BonbonSound) BonbonSound.dip(.2, 900); Snd('tu', {dur: 480});
+    setTimeout(() => { if (h !== ht) return; if (!h.mua) J.toc(1); J.bung(x, y); Snd('quyet'); buzz([25, 30, 70]); thaCang();
+      $('sang').animate([{opacity: 0}, {opacity: 1, offset: .18}, {opacity: 0}], {duration: 900, easing: 'ease-out'}); }, 500);
+  }
+  /* Mưa Bonbon: từng lượt dư bay từ số lượt xuống bàn, nhanh dần. Cả phần diễn không quá MUA_MAX (giờ thật) dù dư bao nhiêu lượt. */
+  const MUA_MAX = 3900;
+  function batMua() { if (ht.mua) return; ht.mua = performance.now(); ht.luot = g.movesLeftAtWin; thaCang(); }
+  function muaBan(s, now) {
+    batMua(); toast('Mưa Bonbon!'); Snd('rain');
+    const n = s.turned.length, h = ht, du = g.movesLeftAtWin, gap = []; let t = 260, sum = 0;
+    for (let i = 0; i < n; i++) { gap.push(Math.max(34, 170 * Math.pow(.87, i))); sum += gap[i]; }
+    const ep = Math.min(1, 1150 / sum), p = tamCua($('moves')), a = anim = {kind: 'mua', step: s, n, toi: 0, t0: now, dur: 0};
+    a.trung = j => {
+      if (h !== ht || j < a.toi) return; a.toi = j + 1; const c = s.turned[j], phan = Math.floor(du * (j + 1) / n) - Math.floor(du * j / n);
+      if (disp !== s.board) disp[c.y][c.x] = s.board[c.y][c.x];
+      h.luot -= phan; congDiem(M.PTS.bonus * phan, 0); hud(true); J.pop(c.x, c.y); Snd('ban', {n: j}); if (j % 3 === 0) buzz(8);
+    };
+    disp = disp.map(r => r.slice()); const spr = thingSprite('star', CELL);
+    s.turned.forEach((c, j) => {
+      J.fly({spr, x: p.x / CELL - .5, y: p.y / CELL - .5, tx: (c.x + .5) * CELL, ty: (c.y + .5) * CELL, tu: now + t, di: now + t, dur: 300, s0: 24, s1: CELL * .7, rgb: [255, 214, 107], xong: () => { if (anim === a) a.trung(j); }});
+      t += gap[j] * ep;
+    });
+    a.dur = t + 300 + 170;
+  }
+  // các bước nổ sau đó: ước lượng phần còn lại rồi tăng tốc cho vừa giờ, chỉ tăng chứ không giảm
+  function nhipMua(s) {
+    if (!g.won || calm()) return; if (s.bonus) batMua(); if (!ht.mua || s.t === 'bonus') return;
+    const con = MUA_MAX - 250 - (performance.now() - ht.mua), uoc = [s, ...queue].reduce((n, q) => n + (q.t === 'clear' ? 520 : q.t === 'fall' ? 440 : 0), 0);
+    J.toc(Math.max(J.tocDo, Math.min(2.6, uoc / Math.max(150, con))));
+  }
+  // chạm lúc đang mưa, hoặc hết giờ: về thẳng bàn cuối và kết quả
+  function ketMua() {
+    const w = queue.find(q => q.t === 'win'); if (!w || !ht.mua) return;
+    queue = []; anim = null; busy = false; buffered = null; J.xa(); disp = M.snap(g); cream = g.cream.map(r => r.slice());
+    J.bung((g.W - 1) / 2, (g.H - 1) / 2, true); Snd('bomb'); endStep = w; ht.xongMua = performance.now() - ht.mua; hud(); showEnd(true);
+  }
+  $('stage').addEventListener('pointerdown', e => { if (ht && ht.mua && busy && !window.LumaXem && performance.now() - ht.mua > 350 && !e.target.closest('a,button')) ketMua(); }, true);
+
+  /* ---------- năm lượt cuối ---------- */
+  const CANG = 5; let timN = 0, timT = 0;
+  function thaCang() { $('toi').style.opacity = 0; $('moves').parentNode.classList.remove('low'); document.querySelectorAll('.goal.gan').forEach(e => e.classList.remove('gan')); }
+  const ganXong = (o, i) => { const left = o.k === 'score' ? o.need - g.score : ht.left[i]; return left > 0 && left <= (o.k === 'cream' || o.k === 'choc' ? 3 : Math.max(1, o.need * .15)); };
+  function veCang() {                                 // đang diễn nước quyết định thì giữ nguyên, không lộ kết quả
+    if (busy && g.over) return; if (g.won) return thaCang();
+    const n = g.moves, on = n <= CANG; $('moves').parentNode.classList.toggle('low', on);
+    $('toi').style.opacity = on ? (.25 + .75 * (CANG - n) / CANG).toFixed(2) : 0;
+    if (!busy) M.goals(g).forEach((o, i) => { const el = $('goals').children[i]; if (el) el.classList.toggle('gan', on && !g.over && ganXong(o, i)); });
+  }
+  setInterval(() => {                                 // tim đập khi đang nghĩ, tối đa 8 nhịp mỗi nước rồi im
+    if (!g || g.over || busy || g.moves > CANG || timN >= 8 || window.LumaXem || document.hidden || !$('ovl').hidden) return;
+    const t = performance.now(); if (t - timT < 700 + g.moves * 90) return; timT = t; timN++; Snd('tim');
+    if (!calm()) $('moves').animate([{transform: 'scale(1)'}, {transform: 'scale(1.09)', offset: .2}, {transform: 'scale(1)', offset: .42}, {transform: 'scale(1.05)', offset: .58}, {transform: 'scale(1)'}], {duration: 560, easing: 'ease-out'});
+  }, 90);
 
   function settleLand(a, t) { for (const [k, o] of a.off) if (!o.hit && !o.pop && t >= o.end) { o.hit = true; J.land(k % 64, Math.floor(k / 64), o.d); } }
   let swapFrom = 0;
@@ -288,13 +367,13 @@
   const same = (p, c) => { const o = disp[p[1]][p[0]]; return o && c && o.k === c.k && o.c === c.c && o.s === c.s; };
   function playBuffered() {
     const b = buffered; buffered = null;
-    if (!b || g.over || performance.now() - b.t > 2500 || !same(b.a, b.ca) || !same(b.b, b.cb)) return;
+    if (!b || g.over || gio() - b.t > 2500 || !same(b.a, b.ca) || !same(b.b, b.cb)) return;
     const r = M.swap(g, b.a, b.b); if (!r.ok) return; ghi();
-    lastAct = performance.now(); hintMove = null; sel = null; play(r.steps); hud(true);
+    lastAct = gio(); hintMove = null; sel = null; play(r.steps); hud(true);
   }
 
   /* ---------- vẽ ---------- */
-  function draw(now) { render(now); if (DO) doNhip(now); requestAnimationFrame(draw); }
+  function draw(now) { render(); if (DO) doNhip(now); requestAnimationFrame(draw); }
   // ?fps=1: số đo cho điện thoại thật. Dòng 1 là giây vừa qua, dòng 2 là từ lúc mở (bỏ 3 giây đầu và lúc trang bị ẩn)
   const DO = Q.has('fps'), nhip = {truoc: 0, giay: 0, s: [], all: [], tu: performance.now()};
   function doNhip(now) {
@@ -304,8 +383,9 @@
     const so = a => { if (!a.length) return '…'; const b = a.slice().sort((x, y) => x - y), t = b.reduce((x, y) => x + y, 0); return (1000 * b.length / t).toFixed(0) + ' fps · 95% ' + b[Math.floor(b.length * .95)].toFixed(0) + ' ms · lâu nhất ' + b[b.length - 1].toFixed(0) + ' ms'; };
     const el = $('fps'); el.hidden = false; el.textContent = so(n.s) + '\ncả buổi ' + so(n.all) + '\nđồ họa ' + LumaGfx.tier() + ' · bàn ' + cv.width + 'px'; n.s = [];
   }
-  function render(now) {
-    if (!calm()) J.draw(now); chayDiem(now);
+  function render() {
+    if (ht && ht.mua && busy && !calm() && performance.now() - ht.mua > MUA_MAX) ketMua();
+    const now = gio(); if (!calm()) J.draw(now); chayDiem(now);
     if (anim && anim.heavy) settleLand(anim, now - anim.t0);
     if (anim && now - anim.t0 >= anim.dur) finishAnim();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -558,7 +638,7 @@
   let ht = null;
   const conLai = () => M.goals(g).map(o => o.k === 'cream' || o.k === 'choc' ? o.have : Math.max(0, o.need - o.have));
   const dich = (k, c) => ht ? M.goals(g).findIndex(o => o.k === k && (c === undefined || o.c === c)) : -1;
-  function datSo() { const left = conLai(); ht = {tong: g.score, d: g.score, v: g.score, left, bay: left.map(() => 0), xong: [], cu: [], sao: -1, mua: false, n: 0, nT: 0, t: 0}; veSo(); }
+  function datSo() { const left = conLai(); ht = {tong: g.score, d: g.score, v: g.score, left, bay: left.map(() => 0), xong: [], cu: [], sao: -1, mua: 0, luot: 0, n: 0, nT: 0, t: 0}; veSo(); }
   function congDiem(n, tre) {
     if (!n) return; const h = ht, t = h.tong += n; if (!tre || calm()) { h.d = Math.max(h.d, t); return; }
     setTimeout(() => { h.d = Math.max(h.d, Math.min(t, g.score)); }, tre);
@@ -589,9 +669,9 @@
     });
   }
   // điểm tới của từng mục tiêu, tính bằng px của khung từ góc trên trái bàn
-  function diem(i) {
-    const el = $('goals').children[i]; if (!el) return null;
-    const b = cv.getBoundingClientRect(), r = el.firstChild.getBoundingClientRect(), k = b.width / (g.W * CELL) || 1;
+  const diem = i => { const el = $('goals').children[i]; return el ? tamCua(el.firstChild) : null; };
+  function tamCua(el) {
+    const b = cv.getBoundingClientRect(), r = el.getBoundingClientRect(), k = b.width / (g.W * CELL) || 1;
     return {x: (r.left + r.width / 2 - b.left) / k, y: (r.top + r.width / 2 - b.top) / k, s: r.width / k};
   }
   const doCao = () => { const p = $('goals').children.length ? diem(0) : null; return p ? p.s * .8 - p.y : 0; };
@@ -622,7 +702,7 @@
       const phan = Math.floor(n * (j + 1) / ds.length) - Math.floor(n * j / ds.length), tu = now + c.t;
       J.fly({spr, x: c.x, y: c.y, tx: p.x, ty: p.y, tu, di: tu + 50 + j * 26, dur: 330 + Math.min(200, Math.hypot(c.x * CELL - p.x, c.y * CELL - p.y) * .34), s0: CELL * co, s1: p.s * .5, rgb, xong: tieng => {
         h.bay[i] -= phan; if (h !== ht) return; veSo();
-        const t = performance.now(); h.n = t - h.nT < 420 ? h.n + 1 : 0; h.nT = t; if (tieng) Snd('vao', {n: h.n});
+        const t = gio(); h.n = t - h.nT < 420 ? h.n + 1 : 0; h.nT = t; if (tieng) Snd('vao', {n: h.n});
         const el = $('goals').children[i]; if (el && !el.classList.contains('done')) el.firstChild.animate([{transform: 'scale(1)'}, {transform: 'scale(1.2,1.1)', offset: .35}, {transform: 'scale(1)'}], {duration: 190, easing: 'ease-out'});
       }});
     });
@@ -632,27 +712,27 @@
     for (let y = 0; y < g.H; y++) for (let x = 0; x < g.W; x++) if (moi[y][x] < cu[y][x]) ds.push({x, y, t: 0});
     if (!ds.length) return; if (calm()) { ht.left[i] -= ds.length; return veSo(); }
     const m = toiDa(), it = ds.length <= m ? ds : ds.filter((_, j) => Math.floor(j * m / ds.length) !== Math.floor((j - 1) * m / ds.length));
-    bay(i, {k: 'cream'}, it, ds.length, performance.now(), .46);
+    bay(i, {k: 'cream'}, it, ds.length, gio(), .46);
   }
   function thuCacao(outs, now) { const i = dich('drops'); if (i < 0) return; if (calm()) { ht.left[i] = Math.max(0, ht.left[i] - outs.length); return veSo(); } bay(i, {k: 'drops'}, outs.map(o => ({x: o.x, y: o.y, t: 0})), outs.length, now, 1); }
   // Giảm chuyển động: không có gì bay, số trừ ngay ở bước nổ
   function thuNgay(s) { for (const q of chonBay(s).nhom) ht.left[q.i] = Math.max(0, ht.left[q.i] - q.n); veSo(); }
   function hud(partial) {
     if (!g) return;
-    const luot = g.won && busy && !(ht && ht.mua) ? g.movesLeftAtWin : g.moves;      // thắng rồi mà còn đang diễn: chưa tới Mưa Bonbon thì lượt dư vẫn còn đó
-    $('moves').textContent = luot; $('moves').parentNode.classList.toggle('low', luot <= 5);
-    $('btnUndo').disabled = busy || g.over || !g.undo || g.undoLeft <= 0;
+    const luot = g.won && busy ? (ht && ht.mua ? ht.luot : g.movesLeftAtWin) : g.moves;      // thắng rồi mà còn đang diễn: lượt dư còn đó, tới Mưa Bonbon thì trừ từng lượt
+    $('moves').textContent = luot; if (ht) veCang();
+    $('btnUndo').disabled = busy || (g.over && g.won) || !g.undo || g.undoLeft <= 0;
     $('btnHint').disabled = busy || g.over;
     if (partial) return;
     ht.tong = ht.d = g.score; ht.left = conLai(); if (calm()) { ht.bay.fill(0); ht.v = g.score; } veSo();
-    $('undoN').textContent = g.undoLeft;
+    $('undoN').textContent = g.undoLeft; timN = 0; timT = performance.now() + 500; veCang();
   }
 
   /* ---------- màn chơi ---------- */
   function begin(level, seed, name, van) {
     g = van || M.newGame(level, seed); kq = ht = null; if (!van && giu()) boVan();
     disp = M.snap(g); cream = g.cream.map(r => r.slice());
-    queue = []; anim = null; busy = false; drag = back = buffered = null; J.reset(); sel = null; endStep = null; hintMove = null; lastAct = performance.now();
+    queue = []; anim = null; busy = false; drag = back = buffered = glint = null; J.reset(); sel = null; endStep = null; hintMove = null; lastAct = gio();
     $('lvName').textContent = name;
     $('ovl').hidden = true; Mus('play'); showGold();
     buildGoals(); layout(); datSo(); hud(); if (LV) LV.full();
@@ -680,7 +760,8 @@
     if (window.LumaXem) return false;
     const v = M.loadGame(lsJ(K_VAN), LEVELS, todayIso()); if (!v) { boVan(); return false; }
     lvIndex = v.lv.daily ? -1 : LEVELS.findIndex(l => l.id === v.lv.id);
-    begin(v.lv, 1, v.lv.daily ? 'Hôm nay' : `Màn ${lvIndex + 1}`, v); toast('Chơi tiếp ván dở');
+    begin(v.lv, 1, v.lv.daily ? 'Hôm nay' : `Màn ${lvIndex + 1}`, v);
+    if (v.over) { endStep = {t: 'lose'}; showEnd(true); } else toast('Chơi tiếp ván dở');
     return true;
   }
   const restart = () => (g && g.lv.trial ? startTrial() : g && g.lv.daily ? startDaily() : start(lvIndex));
@@ -688,43 +769,53 @@
   function tryMove(a, b, from) {
     if (!g || g.over) return;
     if (!g.mask[b[1]] || !g.mask[b[1]][b[0]]) return;
-    if (busy) { if (disp[a[1]][a[0]] && disp[b[1]][b[0]]) buffered = {a, b, ca: disp[a[1]][a[0]], cb: disp[b[1]][b[0]], t: performance.now()}; return; }
+    if (busy) { if (disp[a[1]][a[0]] && disp[b[1]][b[0]]) buffered = {a, b, ca: disp[a[1]][a[0]], cb: disp[b[1]][b[0]], t: gio()}; return; }
     swapFrom = calm() ? 0 : from || 0; back = null;
-    lastAct = performance.now(); hintMove = null; sel = null;
+    lastAct = gio(); hintMove = null; sel = null;
     const r = M.swap(g, a, b);
     if (!r.ok) {
-      if (r.reason === 'invalid' && disp[a[1]][a[0]] && disp[b[1]][b[0]]) { anim = {kind: 'bad', a, b, t0: performance.now(), dur: dur(260)}; busy = true; buzz(8); Snd('bad'); }
+      if (r.reason === 'invalid' && disp[a[1]][a[0]] && disp[b[1]][b[0]]) { anim = {kind: 'bad', a, b, t0: gio(), dur: dur(260)}; busy = true; buzz(8); Snd('bad'); }
       return;
     }
     ghi(); play(r.steps);
     hud(true);
   }
 
-  function showEnd() {
-    const s = endStep, van = g; endStep = null; if (window.LumaXem) return;
+  const SAO_SVG = '<svg viewBox="-50 -50 100 100" aria-hidden="true">' + Array.from({length: 10}, (_, i) => {        // sao khối: 10 mặt sáng tối xen kẽ
+    const q = k => { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 21 : 47; return (Math.cos(a) * r).toFixed(1) + ',' + (Math.sin(a) * r).toFixed(1); };
+    return `<path class="f${i % 2}" d="M0,0L${q(i)} ${q(i + 1)}Z"/>`; }).join('') + '</svg>';
+  // còn thiếu gì: hình mục tiêu kèm số; chỉ thiếu một thứ thì nói thẳng thành câu
+  const cauThieu = (o, n) => o.k === 'score' ? `Còn thiếu ${fmt(n)} điểm` : o.k === 'cream' ? `Còn ${n} lớp kem` : o.k === 'choc' ? `Còn ${n} miếng sô-cô-la` : o.k === 'drops' ? `Còn ${n} hạt cacao` : `Còn thiếu ${n} viên`;
+  function bangThua(daily, cuu) {
+    const left = conLai(), G = M.goals(g).map((o, i) => ({o, n: left[i]})).filter(q => q.n > 0), sat = G.length === 1 && M.goals(g).some((o, i) => left[i] > 0 && ganXong(o, i));
+    return `<h2>${sat ? 'SÁT NÚT RỒI' : 'HẾT LƯỢT'}</h2><div class="thieu">${G.map(q => `<span><img alt="" src="${goalSprite(q.o, 80).toDataURL()}">${G.length > 1 ? `<b data-noi18n>${fmt(q.n)}</b>` : ''}</span>`).join('')}</div>` +
+      `<div class="cau">${G.length === 1 ? cauThieu(G[0].o, G[0].n) : 'Còn thiếu từng này'}</div>` + (daily ? `<div class="sub">${daily.newBest && daily.best ? 'Kỷ lục mới hôm nay!' : `Thử thách ngày · kỷ lục ${fmt(daily.best)}`}</div>` : '') +
+      `<div class="acts">${cuu ? '<button class="gold" data-go="cuu">NƯỚC CỨU</button><div class="sub">Đi lại nước cuối, miễn phí</div><button class="btnGhost" data-go="again">Chơi lại</button>' : '<button class="gold" data-go="again">CHƠI LẠI</button>'}` +
+      `<button class="btnGhost" data-go="levels">Chọn màn</button></div>`;
+  }
+  function bangThang(daily, gold, hasNext) {
+    return `<h2>HOÀN THÀNH</h2><div class="sub">${daily ? (daily.newBest && daily.best ? 'Kỷ lục mới hôm nay!' : `Thử thách ngày · kỷ lục ${fmt(daily.best)}`) : g.lv.trial ? 'Bàn thử' : `Màn ${lvIndex + 1}`}</div>` +
+      `<div class="hopThang" role="img" aria-label="${g.stars} sao"><i class="nap"></i><i class="than"></i>${[1, 2, 3].map(n => `<span class="${g.stars >= n ? 'on' : ''}">${SAO_SVG}</span>`).join('')}<i class="mat"></i></div>` +
+      `<div class="res"><span data-noi18n>${fmt(g.score)}</span>${gold ? `<span>+${gold}<i class="goldDot"></i></span>` : ''}</div>` +
+      `<div class="acts">${hasNext ? '<button class="gold" data-go="next">MÀN TIẾP</button><button class="btnGhost" data-go="again">Chơi lại</button>' : '<button class="gold" data-go="again">CHƠI LẠI</button>'}` +
+      `<button class="btnGhost" data-go="levels">Chọn màn</button></div>`;
+  }
+  function showEnd(nhanh) {
+    const s = endStep, van = g; endStep = null; J.toc(1); if (ht && ht.mua && !ht.xongMua) ht.xongMua = performance.now() - ht.mua; if (window.LumaXem) return;
     setTimeout(() => {
-      if (g !== van) return;                                       // đã sang ván khác trong lúc chờ
-      const o = $('ovl'), win = s.t === 'win';
-      o.classList.remove('lvMode'); Mus('play', .45);
+      if (g !== van || !g.over) return;                            // đã sang ván khác hoặc đã đi lại trong lúc chờ
+      const o = $('ovl'), win = s.t === 'win', cuu = !win && M.canRescue(g), c = calm();
+      o.classList.remove('lvMode'); o.classList.add('kq'); Mus('play', .45);
       const {gold, daily} = kq || {gold: 0, daily: null}; showGold();
-      if (win) {
-        Snd('win'); buzz([30, 60, 30]);
-        for (let n = 1; n <= g.stars; n++) setTimeout(() => Snd('star', {n}), (calm() ? 100 : 420) + (n - 1) * 150);
-        if (gold) setTimeout(() => { Snd('gold'); LumaGold.gain(gold, {from: document.querySelector('.res .goldDot') || {x: innerWidth / 2, y: innerHeight / 2}, to: readWallet().gold}); }, 950);
+      if (win) {                                                   // hộp hiện → mở nắp → từng ngôi sao rơi vào khay → Vàng bay về ví
+        Snd('win'); buzz([30, 60, 30]); if (!c) setTimeout(() => Snd('mo'), 380);
+        for (let n = 1; n <= g.stars; n++) setTimeout(() => { Snd('star', {n}); buzz(12); }, c ? 100 * n : 700 + n * 260);
+        if (gold) setTimeout(() => { if (o.hidden) return; Snd('gold'); LumaGold.gain(gold, {from: document.querySelector('.res .goldDot') || {x: innerWidth / 2, y: innerHeight / 2}, to: readWallet().gold}); }, c ? 500 : 950 + g.stars * 260);
       } else Snd('lose');
-      const hasNext = win && !daily && lvIndex + 1 < LEVELS.length;
-      o.innerHTML =
-        `<h2>${win ? 'HOÀN THÀNH' : 'HẾT LƯỢT'}</h2>` +
-        `<div class="sub">${daily ? (daily.newBest && daily.best ? 'Kỷ lục mới hôm nay!' : `Thử thách ngày · kỷ lục ${fmt(daily.best)}`) : win ? `Màn ${lvIndex + 1}` : 'Thử lại nhé, bàn mới sẽ khác.'}</div>` +
-        (win ? `<div class="bigStars">${[1, 2, 3].map(n => `<span class="${g.stars >= n ? 'on' : ''}"></span>`).join('')}</div>` : '') +
-        `<div class="res"><span data-noi18n>${fmt(g.score)}</span>${gold ? `<span>+${gold}<i class="goldDot"></i></span>` : ''}</div>` +
-        `<div class="acts">` +
-          (hasNext ? `<button class="gold" data-go="next">MÀN TIẾP</button>` : `<button class="gold" data-go="again">CHƠI LẠI</button>`) +
-          (hasNext ? `<button class="btnGhost" data-go="again">Chơi lại</button>` : '') +
-          `<button class="btnGhost" data-go="levels">Chọn màn</button>` +
-        `</div>` + (window.LumaGoiY ? LumaGoiY.html('bonbon') : '') + (win && !calm() ? confetti() : '');
+      o.innerHTML = (win ? bangThang(daily, gold, !daily && !g.lv.trial && lvIndex + 1 < LEVELS.length) : bangThua(daily, cuu)) +
+        (window.LumaGoiY && !cuu ? LumaGoiY.html('bonbon') : '') + (win && !c ? confetti() : '');
       o.hidden = false;
-    }, calm() ? 200 : Math.max(650, J.flyEnd(performance.now()) + (g.won ? 900 : 200)));      // chờ hình cuối cùng tới quầy và hộp đóng nắp
+    }, calm() ? 200 : nhanh ? 380 : Math.max(500, J.flyEnd(gio()) + (g.won && !ht.mua ? 900 : 250)));      // chờ hình cuối cùng tới quầy và hộp đóng nắp
   }
 
   const CHAPS = ['Khai trương', 'Băng đường', 'Sô-cô-la đen', 'Tuyển chọn'];
@@ -766,9 +857,9 @@
         `<div class="lvGrid lvMap" style="height:${h}px"><svg class="mapLine" viewBox="0 0 ${MAP_W} ${h}" aria-hidden="true">` +
         `<path class="todo" d="${mapCurve(pts)}"/>${lastDone >= 0 ? `<path class="done" d="${mapCurve(pts.slice(0, doneTo + 1))}"/>` : ''}</svg>${nodes}</div>`;
     }
-    o.classList.add('lvMode'); Mus('map');
+    o.classList.add('lvMode'); o.classList.remove('kq'); Mus('map');
     o.innerHTML = `<img class="lvLogo" src="img/logo.webp?v=1" alt="LUMA BONBON" width="640" height="180"><div class="lvHero" aria-hidden="true"></div><div class="sub"><span data-noi18n>★ ${total}/${LEVELS.length * 3}</span></div>` +
-      `<div class="lvScroll">${html}</div>` + (g ? `<div class="acts"><button class="btnGhost" data-go="close">Quay lại bàn</button></div>` : '');
+      `<div class="lvScroll">${html}</div>` + (g && !g.over ? `<div class="acts"><button class="btnGhost" data-go="close">Quay lại bàn</button></div>` : '');
     o.hidden = false;
     const tgt = o.querySelector(`[data-lv="${g && lvIndex >= 0 ? lvIndex : cur}"]`);
     // không dùng scrollIntoView: nó cuộn cả khung game (canvas hiệu ứng thò dưới mép) làm mất thanh trên
@@ -779,6 +870,8 @@
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.lv) { const i = +b.dataset.lv; return void LumaConfirm.lose({title: i === lvIndex ? 'Chơi lại từ đầu?' : `Sang màn ${i + 1}?`, okText: i === lvIndex ? 'CHƠI LẠI' : 'SANG MÀN'}).then(ok => { if (ok) start(i); }); }
     const go = b.dataset.go;
+    if (go === 'cuu') return nuocCuu();
+    if (g && M.canRescue(g) && (go === 'again' || go === 'levels')) { ghi(true); g.undoLeft = 0; }      // không dùng Nước cứu: giờ mới tính thua
     if (go === 'next') start(lvIndex + 1);
     else if (go === 'again') restart();
     else if (go === 'daily') LumaConfirm.lose({title: 'Sang Thử thách ngày?', okText: 'SANG MÀN'}).then(ok => { if (ok) startDaily(); });
@@ -792,10 +885,12 @@
   LumaBack.add(() => { if (!$('ovl').hidden) return false; if (g && !g.over) showLevels(); return true; });      // nút Back của điện thoại: đang chơi → bản đồ màn (bàn vẫn giữ)
   $('btnRestart').addEventListener('click', () => { if (!busy) LumaConfirm.lose({title: 'Chơi lại từ đầu?', okText: 'CHƠI LẠI'}).then(ok => { if (ok) restart(); }); });
   $('btnHint').addEventListener('click', () => { if (busy || !g || g.over) return; hintMove = M.hint(g); if (hintMove) hintMove.forced = true; Snd('hint'); });
-  $('btnUndo').addEventListener('click', () => {
+  const nuocCuu = () => {
     if (busy || !g || !M.undo(g)) return;
     disp = M.snap(g); cream = g.cream.map(r => r.slice()); sel = null; hintMove = null; J.reset(); datSo(); ghi(); hud(); if (LV) LV.full(); toast('Nước cứu'); Snd('undo');
-  });
+    $('ovl').hidden = true; Mus('play'); lastAct = gio();
+  };
+  $('btnUndo').addEventListener('click', nuocCuu);
 
   /* ---------- chạm / vuốt ---------- */
   function cellAt(e) {
@@ -808,10 +903,10 @@
     const p = cellAt(e); if (!p) return;
     try { cv.setPointerCapture(e.pointerId); } catch (er) {}
     down = {p, x: e.clientX, y: e.clientY, k: cv.getBoundingClientRect().width / (g.W * CELL)};
-    drag = !busy && M && disp[p[1]][p[0]] && disp[p[1]][p[0]].k !== 'box' && disp[p[1]][p[0]].k !== 'choc' && !disp[p[1]][p[0]].i ? {p, dx: 0, dy: 0, n: null, t0: performance.now()} : null;
-    lastAct = performance.now();
+    drag = !busy && M && disp[p[1]][p[0]] && disp[p[1]][p[0]].k !== 'box' && disp[p[1]][p[0]].k !== 'choc' && !disp[p[1]][p[0]].i ? {p, dx: 0, dy: 0, n: null, t0: gio()} : null;
+    lastAct = gio();
   });
-  const letGo = () => { if (drag && !calm()) back = Object.assign(drag, {t0: performance.now()}); drag = null; };
+  const letGo = () => { if (drag && !calm()) back = Object.assign(drag, {t0: gio()}); drag = null; };
   cv.addEventListener('pointermove', e => {
     if (!down) return;
     const dx = e.clientX - down.x, dy = e.clientY - down.y, th = CELL * down.k * .32;
@@ -834,9 +929,9 @@
   cv.addEventListener('pointercancel', () => { down = null; letGo(); });
 
   // dự phòng khi trình duyệt dừng requestAnimationFrame (trang chạy nền): vẫn đẩy diễn hoạt tới bước sau để luật không bị kẹt
-  setInterval(() => { if (anim && performance.now() - anim.t0 >= anim.dur + 80) finishAnim(); }, 100);
+  setInterval(() => { if (anim && gio() - anim.t0 >= anim.dur + 80) finishAnim(); }, 100);
   // gợi ý tự hiện khi đứng yên lâu
-  setInterval(() => { if (g && !window.LumaXem && !busy && !g.over && !hintMove && performance.now() - lastAct > 4500) hintMove = M.hint(g); }, 500);
+  setInterval(() => { if (g && !window.LumaXem && !busy && !g.over && !hintMove && gio() - lastAct > 4500) hintMove = M.hint(g); }, 500);
   addEventListener('resize', () => { if (g) layout(); });
 
   J.init({wrap: $('boardWrap'), after: cv, art: c => art(c), snd: Snd, buzz, duck: (v, ms) => window.BonbonSound && BonbonSound.dip && BonbonSound.dip(v, ms)});
@@ -860,5 +955,5 @@
       }});
   }
   requestAnimationFrame(draw);
-  window.BONBON_DEBUG = {get g() { return g; }, get busy() { return busy; }, start, tryMove, M, render, addFx, fx, J, startTrial, get buffered() { return buffered; }, get anim() { return anim; }, get ht() { return ht; }, sync() { disp = M.snap(g); }};
+  window.BONBON_DEBUG = {get g() { return g; }, get busy() { return busy; }, start, tryMove, M, render, addFx, fx, J, startTrial, get buffered() { return buffered; }, get anim() { return anim; }, get ht() { return ht; }, datLai() { disp = M.snap(g); datSo(); hud(); }, sync() { disp = M.snap(g); }};
 })();
