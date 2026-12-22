@@ -686,3 +686,31 @@ html body .ltop .purse span::before{content:'';position:absolute;inset:-5px -8px
 .stRow b{font:700 14px/1.2 var(--font);color:#fff3d6;flex:1}.stRow span{font:800 14px/1 var(--display);color:var(--gold-0)}.stRow small{font:600 12px/1 var(--font);color:#b9c7da;margin-left:6px}
 .frDet .dsec{display:none}
 html body .frDet .frBack{min-width:44px;min-height:44px;width:44px;height:44px;font-size:30px;line-height:1;display:grid;place-items:center;padding:0;border-radius:50%;text-transform:none}
+
+/* ===== thông báo bạn online/offline + tin nhắn: thả từ trên xuống ===== */
+#frBanner{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));width:min(430px,96vw);transform:translate(-50%,-140%);transition:transform .28s cubic-bezier(.2,.9,.3,1.1);z-index:80;
+  display:flex;align-items:center;gap:10px;padding:10px 10px 10px 12px;border-radius:18px;border:1.5px solid rgba(var(--gold-2-rgb),.7);
+  background:linear-gradient(180deg,rgba(14,34,74,.97),rgba(6,16,36,.98));box-shadow:0 10px 28px rgba(0,0,0,.65)}
+#frBanner.show{transform:translate(-50%,0)}#frBanner[hidden]{display:none}
+#frBanner .av{width:44px;height:44px;border-radius:50%;background:center/cover;flex:none;box-shadow:0 0 0 2px var(--gold-1)}
+#frBanner p{flex:1;min-width:0;margin:0;display:flex;flex-direction:column;gap:3px}
+#frBanner b{font:800 15px/1.1 var(--font);color:#fff3d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#frBanner small{font:700 13px/1.1 var(--font);color:#b9c7da;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#frBanner.on small{color:#4fe08a}#frBanner.off small{color:#9aa7ba}
+#frBanner button{width:44px;height:44px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(255,255,255,.07);color:var(--gold-0);font-size:22px;padding:0}
+#frBanner button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* chat */
+.frChat{display:flex;flex-direction:column;height:100%;min-height:360px}
+.chHead{display:flex;align-items:center;gap:10px}.chHead .av{width:40px;height:40px;border-radius:50%;background:center/cover;flex:none}
+.chHead p{margin:0;display:flex;flex-direction:column;gap:2px}.chHead b{font:800 16px/1 var(--font);color:#fff3d6}.chHead small{font:600 12px/1 var(--font);color:var(--gray-4)}
+.chLog{flex:1;min-height:200px;max-height:48vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:10px 2px}
+.chM{max-width:80%;align-self:flex-start;display:flex;flex-direction:column;gap:2px}.chM.me{align-self:flex-end;align-items:flex-end}
+.chM span{padding:9px 13px;border-radius:16px 16px 16px 4px;background:rgba(var(--blue-10-rgb),.9);box-shadow:inset 0 0 0 1px rgba(var(--gold-2-rgb),.25);font:600 15px/1.35 var(--font);color:#fff3d6;word-break:break-word}
+.chM.me span{border-radius:16px 16px 4px 16px;background:linear-gradient(180deg,#f2c25a,#c98c24);color:#2a1604;box-shadow:none}
+.chM small{font:600 10.5px/1 var(--font);color:var(--gray-4)}
+.chIn{display:flex;gap:8px;padding-top:8px}.chIn input{flex:1;min-width:0;min-height:46px;padding:0 14px;border-radius:23px;border:1.5px solid rgba(var(--gold-2-rgb),.5);background:rgba(0,0,0,.4);color:#fff;font:600 16px var(--font)}
+.chIn button{width:46px;height:46px;border-radius:50%;border:0;display:grid;place-items:center;background:linear-gradient(180deg,#f2c25a,#c98c24);color:#2a1604;padding:0}
+.chIn button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.frAct button[data-a=chat]{position:relative;width:48px;height:44px;display:inline-grid;place-items:center}
+.frAct button[data-a=chat] svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.frAct button[data-a=chat] .frBadge{position:absolute;top:-4px;right:-4px}

@@ -101,6 +101,25 @@ ok((await call(A, { a: 'ping', k: kA, to: B, game: 'hack' })).err, 'game lạ b�
 ok((await call(B, { a: 'ping', k: kB, to: C, game: 'blocks' })).err, 'không mời nhanh được người chưa là bạn');
 await call(B, { a: 'dismiss', k: kB, from: A });
 
+// nhắn tin
+r = await call(A, { a: 'msg', k: kA, to: B, text: '  Chào <b>Bình</b>  ' });
+ok(!r.err, 'nhắn tin cho bạn được');
+r = await call(B, { a: 'me', k: kB, full: 1 });
+const fa = r.friends.find(f => f.code === A);
+ok(fa.u === 1 && /Chào/.test(fa.lm) && !/[<>]/.test(fa.lm), 'người nhận thấy 1 tin chưa đọc, đã lọc thẻ HTML', fa.lm);
+ok((await call(A, { a: 'msg', k: kA, to: B, text: 'lại' })).err, 'gửi dồn trong 1 giây bị chặn');
+T += 1500;
+ok((await call(B, { a: 'msg', k: kB, to: C, text: 'xin chào' })).err, 'không nhắn được người chưa là bạn');
+ok((await call(B, { a: 'msg', k: kB, to: A, text: '   ' })).err, 'tin trống bị từ chối');
+await call(B, { a: 'msg', k: kB, to: A, text: 'Chào An' });
+r = await call(B, { a: 'chat', k: kB, with: A });
+ok(r.msgs.length === 2 && r.msgs[0].o === 0 && r.msgs[1].o === 1, 'mở cuộc trò chuyện: 2 tin, đúng chiều gửi/nhận');
+ok(!(await call(B, { a: 'me', k: kB })).friends.find(f => f.code === A).u, 'mở xem xong thì hết chưa đọc');
+ok((await call(A, { a: 'me', k: kA })).friends.find(f => f.code === B).u === 1, 'An có 1 tin chưa đọc từ Bình');
+for (let i = 0; i < 90; i++) { T += 1100; await call(A, { a: 'msg', k: kA, to: B, text: 'm' + i }); }
+r = await call(A, { a: 'chat', k: kA, with: B });
+ok(r.msgs.length <= 80, 'cuộc trò chuyện giữ tối đa 80 tin', r.msgs.length);
+
 // hủy kết bạn
 await call(A, { a: 'invite', k: kA, to: B, room: { code: 'K7Q2MX', mode: 'cash' } });
 await call(B, { a: 'remove', k: kB, who: A });
