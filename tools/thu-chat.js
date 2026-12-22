@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 /* Thử nhắn tin bằng hai Chrome ẩn với máy chủ thử trên máy: An mở chat ngay trong game Blocks (bảng nhúng), Bình ở sảnh 2D.
    Trước đó: cd server; npx wrangler dev --port 8787. Chạy: node tools/thu-chat.js <thư-mục-ảnh> [rộngxcao] [lệch-cổng] [vi|en]
+   Thử web thật: WEB=https://luma-plaza.github.io node tools/thu-chat.js … (tạo 3 tài khoản thử trên máy chủ, xong thì hủy kết bạn)
    Kiểm: tin tới tức thì, đang soạn, đã xem, trả lời, cảm xúc, thu hồi, rủ chơi, mất mạng vẫn không mất tin, nút Back, thông báo khi không mở chat, lỗi bố cục. */
 const { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path'), http = require('http');
 const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'].find(fs.existsSync);
-const ANH = process.argv[2] || os.tmpdir(), CO = process.argv[3] || '390x844', [W, H] = CO.split('x').map(Number), LE = +process.argv[4] || 0, NG = process.argv[5] || 'vi', API = 'http://127.0.0.1:8787';
+const ANH = process.argv[2] || os.tmpdir(), CO = process.argv[3] || '390x844', [W, H] = CO.split('x').map(Number), LE = +process.argv[4] || 0, NG = process.argv[5] || 'vi', WEB = process.env.WEB || '', API = WEB ? 'https://luma-poker.haiduy2405.workers.dev' : 'http://127.0.0.1:8787';
 const nghi = ms => new Promise(r => setTimeout(r, ms)), GOC = path.join(__dirname, '..'), KIEU = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml' };
-const P = 10100 + LE * 10, CW = P + 5, U = 'http://127.0.0.1:' + CW + '/'; fs.mkdirSync(ANH, { recursive: true });
+const P = 10100 + LE * 10, CW = P + 5, U = WEB ? WEB.replace(/\/?$/, '/') : 'http://127.0.0.1:' + CW + '/'; fs.mkdirSync(ANH, { recursive: true });
 const sv = http.createServer((q, r) => { let p = path.join(GOC, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith(path.sep)) p += 'index.html'; if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': KIEU[p.split('.').pop()] || 'application/octet-stream', 'Cache-Control': 'no-store' }); fs.createReadStream(p).pipe(r); }).listen(CW, '127.0.0.1');
 let hong = 0; const ok = (t, b, them) => { if (!b) hong++; console.log((b ? 'đạt   ' : 'HỎNG  ') + t + (them === undefined ? '' : ' → ' + (typeof them === 'string' ? them : JSON.stringify(them)).slice(0, 700))); };
 const api = (m, a, b) => fetch(API + '/p', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ a, c: m && m.c, k: m && m.k }, b)) }).then(r => r.json());
@@ -22,7 +23,7 @@ async function may(ten, cong, me) {
   const js = async s => { const r = await cmd('Runtime.evaluate', { expression: s, awaitPromise: true, returnByValue: true, userGesture: true, timeout: 9000 }); return r.exceptionDetails ? 'LỖI ' + JSON.stringify((r.exceptionDetails.exception || r.exceptionDetails).description || r.exceptionDetails) : r.result.value; };
   const o = { cmd, js, j: s => js(`(()=>{const w=(document.querySelector('#lpBang iframe')||{}).contentWindow||window;return w.eval(${JSON.stringify(s)})})()`),
     doi: async (s, ms) => { let v; for (const t = Date.now(); Date.now() - t < (ms || 12000);) { v = await o.j(s); if (v && !String(v).startsWith('LỖI')) return v; await nghi(60); } return v; },
-    di: async u => { await cmd('Page.navigate', { url: U + u + (u.includes('?') ? '&' : '?') + 'srv=dev' }); },
+    di: async u => { await cmd('Page.navigate', { url: U + u + (WEB ? '' : (u.includes('?') ? '&' : '?') + 'srv=dev') }); },
     nut: async s => { const p = await o.j(`(e=>{if(!e)return null;const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,t=document.elementFromPoint(x,y);return {x,y,che:!(t&&(t===e||e.contains(t)))}})(${s.startsWith('(') ? s : 'document.querySelector(' + JSON.stringify(s) + ')'})`); if (!p || p.che || p.x === undefined) { ok(ten + ': bấm được ' + s, false, p || 'không thấy'); return; } for (const type of ['mousePressed', 'mouseReleased']) await cmd('Input.dispatchMouseEvent', { type, x: p.x, y: p.y, button: 'left', clickCount: 1 }); },
     go: x => cmd('Input.insertText', { text: x }), enter: async () => { for (const type of ['keyDown', 'keyUp']) await cmd('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: type === 'keyDown' ? '\r' : undefined }); },
     gui: async x => { await o.j(`document.querySelector('#dm textarea').focus()`); await o.go(x); await o.enter(); },
@@ -30,7 +31,7 @@ async function may(ten, cong, me) {
     anh: async n => { const r = await cmd('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(path.join(ANH, CO + '-' + n + '.png'), Buffer.from(r.data, 'base64')); },
     soi: async n => { const r = await o.j(fs.readFileSync(path.join(__dirname, 'audit-ui.js'), 'utf8')); ok('soi bố cục ' + n, /KHÔNG THẤY LỖI/.test(typeof r === 'string' ? r : JSON.stringify(r)), r); },
     tat: () => { ch.kill(); setTimeout(() => { try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {} }, 500); } };
-  may_.push(o); await cmd('Page.enable'); await cmd('Runtime.enable'); await cmd('Network.enable'); await cmd('Network.setBlockedURLs', { urls: ['*workers.dev*', '*accounts.google.com*'] });
+  may_.push(o); await cmd('Page.enable'); await cmd('Runtime.enable'); await cmd('Network.enable'); await cmd('Network.setBlockedURLs', { urls: (WEB ? [] : ['*workers.dev*']).concat('*accounts.google.com*') });
   await cmd('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 2, mobile: true });
   await cmd('Page.addScriptToEvaluateOnNewDocument', { source: `try{localStorage.setItem('lpGuide',JSON.stringify({off:1}));localStorage.setItem('lpMe',${JSON.stringify(JSON.stringify(me))});localStorage.setItem('lpName',${JSON.stringify(ten)});localStorage.setItem('lpPrefs',JSON.stringify({lang:'${NG}'}))}catch(e){}` });
   return o;
@@ -69,5 +70,6 @@ const CO_TIN = x => `[...document.querySelectorAll('#dm .dmX')].some(e=>e.textCo
     if (EN) { const s = await A.j(`document.querySelector('#dm').innerText`) + await B.j(`document.querySelector('#friendsOvl').innerText+(LpLang.missing?LpLang.missing().join('|'):'')`); ok('tiếng Anh: hết chữ giao diện tiếng Việt', !/Đã gửi|Đã xem|Hôm nay|Tin mới|Trả lời|Rủ bạn/.test(s)); }
     await B.nut('#friendsOvl [data-close]'); await nghi(500); await B.j(`document.querySelector('#lMe')?.click()`); await nghi(900); await B.anh('11-ho-so'); await B.soi('hồ sơ');
   } catch (e) { ok('chạy hết kịch bản', false, e.stack); }
+  for (const m of [mB, mC]) await api(mA, 'remove', { who: m.c }).catch(() => {});
   xong();
 })();

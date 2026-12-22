@@ -1331,7 +1331,7 @@
       const r = await fetch(apiBase() + '/feedback', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ msg, contact: $('fbWho').value.trim(), ver: 'plaza-0.4', plat: /iPhone|iPad|iPod/.test(navigator.userAgent) ? 'ios-web' : 'web' })
+        body: JSON.stringify({ msg, contact: $('fbWho').value.trim(), ver: 'plaza ' + $('lpVer').textContent.trim(), plat: /iPhone|iPad|iPod/.test(navigator.userAgent) ? 'ios-web' : 'web' })
       });
       if (r.status === 429) toast('Bạn đã gửi nhiều góp ý, nghỉ một lát rồi gửi tiếp nhé.');
       else if (!r.ok) throw new Error(r.status);

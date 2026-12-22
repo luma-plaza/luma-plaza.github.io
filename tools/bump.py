@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tăng số phiên bản một lệnh (thay cho sửa tay nhiều chỗ).
   python tools/bump.py kit/aaa.css fish/game/fish.js   -> tăng ?v= của các tệp đó ở MỌI trang HTML (lấy số lớn nhất + 1, đồng nhất)
-  python tools/bump.py --build                         -> tăng lpz-vNNN: BAN trong sw.js và #lpVer ở index.html, sanh3d/index.html
+  python tools/bump.py --build                         -> tăng lpz-vNNN: BAN trong sw.js và số phiên bản v0.N.NN ở index.html, sanh3d/index.html, poker/index.html
   python tools/bump.py --poker                         -> tăng BAN lp-vNN trong poker/sw.js
 Có thể gộp: python tools/bump.py --build --poker poker/game/app.js
 Sau đó chạy: node tools/kiem-tham-chieu.js"""
@@ -35,12 +35,14 @@ def bump_files(names):
                 return m.group(1) + '?v=' + str(nv) + '"' if tgt == os.path.normpath(name).replace('\\', '/') else m.group(0)
             wr(h, pat.sub(sub, s))
         print(name, '→ ?v=' + str(nv), 'ở', len({h for h, _ in hits}), 'trang')
+def ban_so(n): return '0.%d.%d' % (n // 100, n % 100)          # build 335 → 0.3.35, build 400 → 0.4.0: số phiên bản luôn đi theo build
 def bump_build():
     s = rd('sw.js'); m = re.search(r"BAN\s*=\s*'lpz-v(\d+)'", s); n = int(m.group(1)) + 1
     wr('sw.js', s.replace(m.group(0), m.group(0).replace(m.group(1), str(n))))
     for h in ('index.html', 'sanh3d/index.html'):
-        t = rd(h); wr(h, re.sub(r'build lpz-v\d+', 'build lpz-v' + str(n), t))
-    print('build → lpz-v' + str(n))
+        t = rd(h); wr(h, re.sub(r'v[\d.]+ · build lpz-v\d+', 'v' + ban_so(n) + ' · build lpz-v' + str(n), t))
+    t = rd('poker/index.html'); wr('poker/index.html', re.sub(r"version: '[^']*', build: '[^']*'", "version: '%s', build: 'lpz-v%d'" % (ban_so(n), n), t))
+    print('build → lpz-v' + str(n) + ' · v' + ban_so(n))
 def bump_poker():
     s = rd('poker/sw.js'); m = re.search(r"BAN\s*=\s*'lp-v(\d+)'", s); n = int(m.group(1)) + 1
     wr('poker/sw.js', s.replace(m.group(0), m.group(0).replace(m.group(1), str(n)))); print('poker BAN → lp-v' + str(n))
