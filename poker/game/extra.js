@@ -226,17 +226,47 @@
     allin: ['Căng quá!', 'All-in rồi kìa!', 'Ván này quyết định đây!'], tip: ['Cảm ơn bạn nhiều!', 'Cảm ơn, chúc bạn đỏ bài!', 'Bạn thật hào phóng!']
   };
   let sayT = 0;
-  G.say = function (kind) {
+  G.say = function (kind, extra, ms) {
     const L = LINES[kind]; if (!L) return; const el = $('dSay'); el.textContent = L[Math.floor(Math.random() * L.length)];
-    el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => el.classList.remove('on'), 2600);
+    if (extra) { const d = document.createElement('div'); d.className = 'sub'; d.innerHTML = extra; el.appendChild(d); }
+    el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => el.classList.remove('on'), ms || 2600);
   };
-  $('dTip').onclick = () => {
-    if (!G.T || G.mode !== 'cash') { LP.toast('Chỉ tip được ở bàn thường.'); return; }
-    const amt = G.T.bb, st = G.T.seats[A.HERO].stack - (G.tipQ || 0);
-    if (st < amt * 3) { LP.toast('Còn ít chip quá, giữ lại chơi nhé.'); return; }
-    G.tipQ = (G.tipQ || 0) + amt; G.say('tip'); S('coin'); FX.chips(128, 754, 225, 200, 2, '#fbc543');
-    LP.toast('Tip ' + fmt(amt) + ' chip (trừ sau ván này)');
+  // Tip: chạm nút → xổ 3 mức 1/2/3 BB ngay dưới nút; mức càng cao hiệu ứng càng lớn, cả bàn đều thấy + phản ứng (Sếp 22/12)
+  const tipBox = document.createElement('div'); tipBox.id = 'tipPick'; tipBox.hidden = true; $('dTip').after(tipBox);
+  const TIPX = [null, { n: 3, coin: 0, line: 'tip' }, { n: 6, coin: 18, line: 'tip' }, { n: 10, coin: 34, line: 'tip3' }];
+  LINES.tip3 = ['Ôi, cảm ơn bạn rất nhiều!', 'Hào phóng quá! Chúc cả bàn đỏ bài!', 'Tuyệt vời! Cảm ơn bạn!'];
+  const REACT = ['Hào phóng ghê', 'Chịu chơi đấy', 'Đẹp trai quá', '👏', 'Tip xịn', '🔥'];
+  let tipT = 0;
+  const tipClose = () => { tipBox.hidden = true; clearTimeout(tipT); };
+  function tipOk(m) {
+    if (!G.T || G.mode !== 'cash') { LP.toast('Chỉ tip được ở bàn thường.'); return false; }
+    const st = G.T.seats[A.HERO].stack - (G.tipQ || 0);
+    if (st < G.T.bb * (m + 2)) { LP.toast('Còn ít chip quá, giữ lại chơi nhé.'); return false; }
+    return true;
+  }
+  $('dTip').onclick = e => {
+    e.stopPropagation();
+    if (!tipBox.hidden) { tipClose(); return; }
+    if (!tipOk(1)) return;
+    const bb = G.T.bb;
+    tipBox.innerHTML = [1, 2, 3].map(m => `<button type="button" class="tp${m}" data-m="${m}"><b>${m}BB</b><small>${fmt(bb * m)}</small></button>`).join('');
+    tipBox.hidden = false; S('tap'); clearTimeout(tipT); tipT = setTimeout(tipClose, 5000);
   };
+  tipBox.onclick = e => {
+    e.stopPropagation(); const b = e.target.closest('button[data-m]'); if (!b) return;
+    const m = +b.dataset.m; tipClose(); if (!tipOk(m)) return;
+    const amt = G.T.bb * m, x = TIPX[m], hp = G.pos[A.HERO] || [128, 754], dx = 225, dy = 205;
+    G.tipQ = (G.tipQ || 0) + amt; S('coin');
+    // dealer báo cho cả bàn: lời cảm ơn + mức tip trong bong bóng của cô ấy
+    G.say(x.line, `<b>Tip ${m}BB</b><i class="chipI"></i>${fmt(amt)}`, 3000 + m * 500);
+    FX.chips(hp[0], hp[1], dx, dy, x.n, '#fbc543', { max: x.n, gap: 70, onLand: (k, n) => { if (k === n - 1) { if (x.coin) FX.coins(dx, dy, x.coin); if (m === 3) { FX.burst(dx, dy, { n: 40, min: 80, max: 260 }); FX.confetti(70); S('win'); } } } });
+    for (let k = 0; k < m * 3; k++) setTimeout(() => FX.twinkle(dx + (Math.random() - .5) * 90, dy - 40 + (Math.random() - .5) * 60), 400 + k * 90);
+    $('dealer').classList.remove('tipGlow', 'g1', 'g2', 'g3'); void $('dealer').offsetWidth; $('dealer').classList.add('tipGlow', 'g' + m);
+    // cả bàn phản ứng
+    const bots = G.T.seats.map((p, i) => p && i !== A.HERO && !p.out ? i : -1).filter(i => i >= 0).sort(() => Math.random() - .5);
+    bots.slice(0, m === 3 ? 2 : Math.random() < m * .3 ? 1 : 0).forEach((i, k) => setTimeout(() => { if (G.T && G.sayAt) G.sayAt(i, REACT[Math.floor(Math.random() * REACT.length)], false); }, 900 + k * 700));
+  };
+  document.addEventListener('click', e => { if (!tipBox.hidden && !e.target.closest('#tipPick,#dTip')) tipClose(); });
 
   go('Home');
 })();

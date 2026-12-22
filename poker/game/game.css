@@ -1842,3 +1842,21 @@ html body #table .seat .lv.blue::before{background:linear-gradient(180deg,#2b5fa
 html body #table .seat .lv.star::before{background:linear-gradient(180deg,#b0203a,#4a0614)}
 html body #table .seat .lv.star{color:#ffe9a3;width:32px;left:-16px}
 html body #table .seat .lv{isolation:isolate}
+
+/* ---- Tip dealer: 3 mức 1/2/3 BB xổ dưới nút, hiệu ứng theo mức, dòng thông báo cả bàn (22/12) ---- */
+#tipPick{position:absolute;left:50%;top:228px;transform:translateX(-50%);display:flex;gap:10px;z-index:60;animation:tipIn .18s ease-out}
+#tipPick[hidden]{display:none}
+@keyframes tipIn{from{opacity:0;transform:translate(-50%,-6px) scale(.9)}to{opacity:1;transform:translateX(-50%)}}
+html body #stage #tipPick button{width:52px;height:52px;min-height:0;padding:0!important;border-radius:50%!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  border:2px solid #f6d27a!important;color:#2a1604!important;background:radial-gradient(circle at 50% 35%,#fff0bd,#f0bd4e 55%,#a8711d)!important;
+  box-shadow:0 3px 8px rgba(0,0,0,.6),inset 0 0 0 3px rgba(122,74,12,.35)!important;text-shadow:0 1px 0 rgba(255,240,200,.6)}
+#tipPick b{font:900 13px/1 var(--display)}
+#tipPick small{font:800 9.5px/1 var(--font);opacity:.85}
+html body #stage #tipPick .tp2{border-color:#ffe08a!important;box-shadow:0 3px 10px rgba(0,0,0,.6),0 0 10px rgba(255,200,80,.55),inset 0 0 0 3px rgba(122,74,12,.35)!important}
+html body #stage #tipPick .tp3{border-color:#fff3c4!important;box-shadow:0 3px 10px rgba(0,0,0,.6),0 0 16px rgba(255,190,60,.9),inset 0 0 0 3px rgba(122,74,12,.35)!important}
+#dealer.tipGlow{animation:tipGlow 1.6s ease-out}
+#dealer.tipGlow.g3{animation-duration:2.6s}
+@keyframes tipGlow{0%,100%{filter:none}30%{filter:drop-shadow(0 0 10px rgba(255,200,80,.9)) brightness(1.12)}}
+#dSay .sub{display:flex;align-items:center;justify-content:center;gap:3px;margin-top:3px;font:800 11px/1 var(--font);color:#7a4a0c}
+#dSay .sub b{font:900 12px/1 var(--display);color:#b0122e}
+#dSay .sub .chipI{width:13px;height:13px;background:var(--chipimg,url(../../img/chip.webp)) center/contain no-repeat;box-shadow:none}
