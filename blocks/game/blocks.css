@@ -6,6 +6,7 @@ body{--line:#d8b4f61f;--dim:#b8a6cf;--gold:#fbc543;--amber:#ffdc90;
   background:#0d0620 url(../../img/bg-plaza.webp) center/cover no-repeat;
   color:#f6efff;font:14px/1.4 "Be Vietnam Pro",system-ui,sans-serif;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.bx{touch-action:none}      /* cú vuốt thuộc về game, trình duyệt không được giành để cuộn trang; #overlay tự cuộn riêng */
 #stage{position:absolute;width:450px;height:var(--sh,900px);transform:scale(var(--k,1));transform-origin:center;overflow:hidden;
   background:url(../img/bg.webp?v=78) center/cover,#0a0418;
   box-shadow:0 0 65px #000c}
