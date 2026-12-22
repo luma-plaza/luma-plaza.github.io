@@ -325,8 +325,8 @@ function applyHL(dt, tt) {
   glowRings.forEach(r => { const a = hlAmt[r.userData.id] || 0; r.material.opacity = a * .9 + (phong ? 0 : 1 - a) * (.1 + .08 * Math.sin(tt * 2 + r.position.x)); r.scale.setScalar(1 + a * .15 + .03 * Math.sin(tt * 3)); });
 }
 
-/* ---------- màn tải VIP: tiến độ thật, nạp đủ texture trước khi hiện, biên dịch shader sẵn, mẹo xoay vòng, nạp nền sảnh 2D ---------- */
-const loaderEl = $('loader'), ldBar = $('ldBar'), ldPct = $('ldPct'), ldTxt = $('ldTxt'), ldTip = $('ldTip');
+/* ---------- màn chờ (hình, tiến độ và cảnh mở cửa nằm trong index.html, LpCho): ở đây chỉ báo phần dựng phòng, xoay mẹo, và gọi mở cửa khi phòng nhìn được ---------- */
+const loaderEl = $('loader'), ldTip = $('ldTip');
 const LD_TIPS = [
   'Mẹo: Chạm trực tiếp vào đồ vật hoặc nhãn nổi để vào nhanh từng khu.',
   'Mẹo: Vàng chung LUMA Plaza kiếm từ Điểm danh, Blocks, Swim, Reef và Card.',
@@ -335,14 +335,9 @@ const LD_TIPS = [
   'Mẹo: Đăng nhập Google trong Cài đặt để đồng bộ ví Vàng & Bạn bè trên mọi máy.'
 ];
 let ldTipIdx = 0, ldTipT = null, ldDone = false;
-if (ldTip) ldTipT = setInterval(() => { if (ldDone) return; ldTipIdx = (ldTipIdx + 1) % LD_TIPS.length; ldTip.textContent = LD_TIPS[ldTipIdx]; }, 2400);
+if (ldTip) ldTipT = setInterval(() => { if (ldDone) return; ldTipIdx = (ldTipIdx + 1) % LD_TIPS.length; ldTip.classList.add('doi'); setTimeout(() => { ldTip.textContent = LD_TIPS[ldTipIdx]; ldTip.classList.remove('doi'); }, 300); }, 4200);
 const ldState = {glb: 0, tS: 0, tP: 0, compiled: 0, panel: 0};
-function updateLoader(msg) {
-  const p = Math.round(ldState.glb * 45 + ldState.tS * 15 + ldState.tP * 15 + ldState.compiled * 17 + ldState.panel * 8);
-  if (ldBar) ldBar.style.transform = 'translateX(' + (Math.min(100, p) - 100) + '%)';
-  if (ldPct) ldPct.textContent = Math.min(100, p) + '%';
-  if (msg && ldTxt) ldTxt.textContent = msg;
-}
+function updateLoader() { LpCho.toi('room.glb', ldState.glb); LpCho.toi('bake_shell.webp', ldState.tS); LpCho.toi('dung', ldState.compiled); LpCho.toi('bang', ldState.panel); }
 function warm2DAssets() {
   const go = () => ['../img/zone-blocks.webp?v=2', '../img/zone-swim.webp?v=2', '../img/zone-bonbon.webp?v=2', '../img/hero-reef.jpg'].forEach(u => { const im = new Image(); im.src = u; });
   if (window.requestIdleCallback) requestIdleCallback(go, {timeout: 2000}); else setTimeout(go, 900);
@@ -353,12 +348,11 @@ if (denTuCanh) { LumaScene.wait(phongSan); if (loaderEl) { loaderEl.classList.ad
 const khiThay = fn => denTuCanh ? LumaScene.opened(fn) : phongSan.then(fn);
 let ngungVe = false; addEventListener('lumakin', () => { ngungVe = true; }); addEventListener('lumamo', () => { ngungVe = false; });      // đã phủ kín để sang game: thôi vẽ, nhường máy cho trang mới
 function hideLoader() {
-  if (ldDone) return; ldDone = true; performance.mark('s3-xong'); clearInterval(ldTipT); phongXong();
-  Object.keys(ldState).forEach(k => ldState[k] = 1); updateLoader('Sẵn sàng!');
+  if (ldDone) return; ldDone = true; performance.mark('s3-xong'); clearInterval(ldTipT); Object.keys(ldState).forEach(k => ldState[k] = 1);
   if (loaderEl && !loaderEl.classList.contains('off')) {
-    loaderEl.classList.add('off');
-    setTimeout(() => { loaderEl.style.display = 'none'; }, 520);
-  }
+    setTimeout(() => { loaderEl.style.display = 'none'; }, LpCho.xong(reduced));
+    setTimeout(phongXong, reduced ? 0 : 300);            // cửa hé rồi camera mới bước vào
+  } else phongXong();
   warm2DAssets();
 }
 function tryFinishLoader() {
@@ -376,16 +370,16 @@ const bakedBy = {};
   // giải mã ảnh ngoài luồng chính (ảnh nướng lớn, giải mã lúc nạp lên GPU làm đứng hình ~0,3 giây); máy không có thì nạp kiểu thường
   const loadTex = (u, key) => new Promise((res, rej) => {
     if (!window.createImageBitmap) return rej();
-    new THREE.ImageBitmapLoader().setOptions({premultiplyAlpha: 'none', colorSpaceConversion: 'none'}).load(u, bm => { const t = new THREE.Texture(bm); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; ldState[key] = 1; updateLoader('Đang giải mã ánh sáng & vật liệu…'); res(t); }, undefined, rej);
+    new THREE.ImageBitmapLoader().setOptions({premultiplyAlpha: 'none', colorSpaceConversion: 'none'}).load(u, bm => { const t = new THREE.Texture(bm); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; ldState[key] = 1; updateLoader(); res(t); }, undefined, rej);
   }).catch(() => loadTexThuong(u, key));
   const loadTexThuong = (u, key) => new Promise(res => {
-    const t = tl.load(u, () => { ldState[key] = 1; updateLoader('Đang giải mã ánh sáng & vật liệu…'); res(t); }, undefined, () => { ldState[key] = 1; res(t); });
+    const t = tl.load(u, () => { ldState[key] = 1; updateLoader(); res(t); }, undefined, () => { ldState[key] = 1; res(t); });
     t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   });
-  updateLoader('Đang tải mô hình phòng 3D…');
+  updateLoader();
   const choTai = Promise.all([loadTex('./room/bake_shell.webp?v=91', 'tS'), CU ? null : import('./phong.js?v=1').catch(e => { console.warn('Không nạp được phong.js, dùng phòng cũ', e); return null; })]);      // tải song song với mô hình
   new GLTFLoader().load('./room/room.glb?v=91', gltf => {
-    performance.mark('s3-glb'); ldState.glb = 1; updateLoader('Đang tải texture ánh sáng…');
+    performance.mark('s3-glb'); ldState.glb = 1; updateLoader();
     choTai.then(async ([tS, mau]) => {
       const tP = mau ? (ldState.tP = 1, null) : await loadTex('./room/bake_props.webp?v=91', 'tP');
       performance.mark('s3-anh+ma'); const boDi = [];
@@ -408,19 +402,19 @@ const bakedBy = {};
         document.body.classList.add('dem'); Object.assign(TAGS, TAGS_DEM); refreshTags(); drawBlocksScreen(0);
       }
       document.body.classList.add('baked');
-      updateLoader('Đang tối ưu đồ họa GPU…');
+      updateLoader();
       performance.mark('s3-dung'); const nhip = () => new Promise(r => setTimeout(r, 30));
       const hien = {traverse: f => scene.traverseVisible(f), traverseVisible() {}};      // chỉ biên dịch thứ đang hiện: three mặc định làm cả khối cũ đang ẩn, tốn thêm 1,5 giây ở máy yếu
       const dich = rt => { renderer.setRenderTarget(rt || null); const p = renderer.compileAsync(hien, camera, scene); renderer.setRenderTarget(null); return p; };      // gương dùng bộ shader riêng (không chỉnh màu cuối)
       (async () => {                                   // chia việc nặng của GPU ra từng nhịp: shader biên dịch nền, mỗi nhịp nạp một ảnh
         try { await Promise.race([Promise.all([dich(), phong && !lite && dich(phong.guong)]), new Promise(r => setTimeout(r, 3000))]); performance.mark('s3-shader'); for (const t of [tS, tP].filter(Boolean)) { await nhip(); renderer.initTexture(t); } await nhip(); if (phong) phong.veGuong(lite); renderer.render(scene, camera); } catch (_) {}
-        performance.mark('s3-ve1'); ldState.compiled = 1; updateLoader('Đang kết nối sảnh Plaza…');
+        performance.mark('s3-ve1'); ldState.compiled = 1; updateLoader();
         setTimeout(() => { ldWaitExpired = true; tryFinishLoader(); }, 1200);
         tryFinishLoader();
       })();
     });
   }, ev => {
-    if (ev && ev.total) { ldState.glb = Math.min(.98, ev.loaded / ev.total); updateLoader('Đang tải mô hình phòng 3D…'); }
+    if (ev && ev.total) { ldState.glb = Math.min(.98, ev.loaded / ev.total); updateLoader(); }
   }, e => { console.warn('Không nạp được phòng nướng sáng, dùng bản khối', e); ldState.glb = ldState.tS = ldState.tP = ldState.compiled = 1; hideLoader(); });
 })();
 
@@ -644,7 +638,7 @@ function apCaiDat() {                                      // đóng bảng: ki�
 addEventListener('message', e => {
   if (e.origin !== location.origin || !e.data || !e.data.lp) return; const m = e.data;
   if (m.ready) {
-    panelReady = true; ldState.panel = 1; tryFinishLoader();
+    panelReady = true; ldState.panel = 1; updateLoader(); tryFinishLoader();
     if (!panelQ && mode === 'panel') panelQ = 'settings';      // khung tự nạp lại vì vừa đổi ngôn ngữ hoặc kiểu số ở Cài đặt: phải mở lại, không thì khung trống phủ kín sảnh, bấm gì cũng không ăn
     if (panelQ) { panel.contentWindow.postMessage({lp: 1, open: panelQ}, location.origin); panelQ = null; } }
   else if (m.closed) closePanel();
