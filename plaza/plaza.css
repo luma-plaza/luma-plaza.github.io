@@ -654,18 +654,10 @@ html body .ltop .purse span::before{content:'';position:absolute;inset:-5px -8px
 .frDet .dsec{display:none}
 html body .frDet .frBack{min-width:44px;min-height:44px;width:44px;height:44px;font-size:30px;line-height:1;display:grid;place-items:center;padding:0;border-radius:50%;text-transform:none}
 
-/* ===== thông báo bạn online/offline + tin nhắn: thả từ trên xuống ===== */
-#frBanner{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));width:min(430px,96vw);transform:translate(-50%,-140%);transition:transform .28s cubic-bezier(.2,.9,.3,1.1);z-index:80;
-  display:flex;align-items:center;gap:10px;padding:10px 10px 10px 12px;border-radius:18px;border:1.5px solid rgba(var(--gold-2-rgb),.7);
-  background:linear-gradient(180deg,rgba(14,34,74,.97),rgba(6,16,36,.98));box-shadow:0 10px 28px rgba(0,0,0,.65)}
-#frBanner.show{transform:translate(-50%,0)}#frBanner[hidden]{display:none}
-#frBanner .av{width:44px;height:44px;border-radius:50%;background:center/cover;flex:none;box-shadow:0 0 0 2px var(--gold-1)}
-#frBanner p{flex:1;min-width:0;margin:0;display:flex;flex-direction:column;gap:3px}
-#frBanner b{font:800 15px/1.1 var(--font);color:#fff3d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#frBanner small{font:700 13px/1.1 var(--font);color:#b9c7da;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#frBanner.on small{color:#4fe08a}#frBanner.off small{color:#9aa7ba}
-#frBanner button{width:44px;height:44px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(255,255,255,.07);color:var(--gold-0);font-size:22px;padding:0}
-#frBanner button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* xem bạn chơi: con mắt ở hàng bạn bè, công tắc cho xem ở cuối danh sách */
+html body .frEye,html body .frSee{background:none!important;box-shadow:none!important}
+html body .frEye{width:44px;height:44px;min-width:44px;padding:0;display:grid;place-items:center;color:var(--gold-1)}.frEye svg,.frSee svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+html body .frSee{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 4px;color:var(--gray-2);font:600 13px/1.3 var(--font);text-align:left;text-transform:none}.frSee span{flex:1}.frSee b{color:var(--gold-1);font:800 14px/1 var(--font)}
 /* chat */
 .frChat{display:flex;flex-direction:column;height:100%;min-height:360px}
 .chHead{display:flex;align-items:center;gap:10px}.chHead .av{width:40px;height:40px;border-radius:50%;background:center/cover;flex:none}

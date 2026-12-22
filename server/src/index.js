@@ -5,12 +5,13 @@
  *   GET  /room/<MÃ>                    → thông tin phòng
  *   GET  /room/<MÃ>/ws?k=…&n=…         → WebSocket vào bàn
  *   POST /p {c, k, a, …}               → bạn bè (friends.js): mã bạn, kết bạn, lời mời vào bàn
+ *   GET  /live/<MÃ BẠN>?tk=…           → WebSocket phòng xem bạn chơi (live.js), vé lấy từ /p live | watch
  */
 import { Vault, handleVault, readSessionToken } from './vault.js';
 import { Inbox, handleFeedback } from './inbox.js';
 import { TableRoom } from './table-do.js';
 import { newCode } from './room.js';
-import { PlayerBox, handleFriends } from './friends.js';
+import { PlayerBox, handleFriends, okCode } from './friends.js';
 export { Vault, Inbox, TableRoom, PlayerBox };
 
 import { cors, originOk } from './cors.js';
@@ -49,12 +50,20 @@ async function handleRoom(req, env, url) {
   return new Response(r.body, { status: r.status, headers: Object.assign({ 'content-type': 'application/json; charset=utf-8' }, h) });
 }
 
+function handleLive(req, env, url) {
+  const c = url.pathname.slice(6), og = req.headers.get('Origin');
+  if (!okCode(c)) return new Response('Không có', { status: 404 });
+  if (og && !originOk(og)) return new Response('Origin không được phép', { status: 403 });
+  return env.PLAYER.get(env.PLAYER.idFromName(c)).fetch(new Request('https://do/live' + url.search, req));
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (url.pathname === '/auth' || url.pathname === '/save' || url.pathname === '/wallet') return handleVault(req, env, url.pathname);
     if (url.pathname === '/feedback') return handleFeedback(req, env, url);
     if (url.pathname.startsWith('/room')) return handleRoom(req, env, url);
+    if (url.pathname.startsWith('/live/')) return handleLive(req, env, url);
     if (url.pathname === '/p') return handleFriends(req, env, cors(req));
     if (url.pathname === '/') return new Response('LUMA POKER · máy chủ', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
     return new Response('Không có', { status: 404 });

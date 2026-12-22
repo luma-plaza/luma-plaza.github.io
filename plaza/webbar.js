@@ -1,6 +1,7 @@
 /* LUMA PLAZA — thanh web trên máy tính + cài như app (PWA). Tự gắn vào mọi trang/game. Điện thoại dọc hoặc app đã cài thì không hiện. */
 (function () {
   'use strict';
+  if (window.LumaXem) return;                                // khung xem bạn chơi: không có thanh web
   const $ = id => document.getElementById(id);
   const root = document.documentElement;
   const selfSrc = (document.currentScript && document.currentScript.src) || '';

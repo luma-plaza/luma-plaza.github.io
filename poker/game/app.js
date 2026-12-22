@@ -261,7 +261,7 @@
     evs.forEach(e => { if (e.t === 'hand' || e.t === 'act' || e.t === 'street') Object.keys(G.minds).forEach(k => BOT.mindSee(G.minds[k], e, ids, +k)); });
   }
   async function animate(evs) {
-    feedMinds(evs);
+    feedMinds(evs); if (window.LumaLive && LumaLive.on && G.liveEv) G.liveEv(evs);
     for (const e of evs) await (EV[e.t] || (() => 0))(e);
   }
   function collectBets() {

@@ -197,7 +197,8 @@
   const dur = ms => calm() ? Math.min(ms, 120) : ms;
   const key = (x, y) => y * 64 + x;
 
-  function play(steps) { queue.push(...steps); busy = true; if (!anim) next(); }
+  const LV = window.LumaLive, goi = () => JSON.parse(JSON.stringify(g, (k, v) => k === 'undo' ? undefined : v));      // cho bạn bè xem (kit/live.js)
+  function play(steps) { if (LV && LV.on) LV.ev({steps, g: goi()}); queue.push(...steps); busy = true; if (!anim) next(); }
 
   function next() {
     const s = queue.shift();
@@ -544,7 +545,7 @@
     queue = []; anim = null; busy = false; drag = back = buffered = null; J.reset(); sel = null; endStep = null; hintMove = null; lastAct = performance.now();
     $('lvName').textContent = name;
     $('ovl').hidden = true; Mus('play');
-    layout(); buildGoals(); hud();
+    layout(); buildGoals(); hud(); if (LV) LV.full();
   }
   // bàn thử (?mau=1): đủ viên đặc biệt đặt cạnh nhau; không tính sao, không cộng Vàng
   function startTrial() {
@@ -582,7 +583,7 @@
   }
 
   function showEnd() {
-    const s = endStep; endStep = null;
+    const s = endStep; endStep = null; if (window.LumaXem) return;
     setTimeout(() => {
       const o = $('ovl'), win = s.t === 'win';
       o.classList.remove('lvMode'); Mus('play', .45);
@@ -675,7 +676,7 @@
   $('btnHint').addEventListener('click', () => { if (busy || !g || g.over) return; hintMove = M.hint(g); if (hintMove) hintMove.forced = true; Snd('hint'); });
   $('btnUndo').addEventListener('click', () => {
     if (busy || !g || !M.undo(g)) return;
-    disp = M.snap(g); cream = g.cream.map(r => r.slice()); sel = null; hintMove = null; hud(); toast('Nước cứu'); Snd('undo');
+    disp = M.snap(g); cream = g.cream.map(r => r.slice()); sel = null; hintMove = null; hud(); if (LV) LV.full(); toast('Nước cứu'); Snd('undo');
   });
 
   /* ---------- chạm / vuốt ---------- */
@@ -717,13 +718,29 @@
   // dự phòng khi trình duyệt dừng requestAnimationFrame (trang chạy nền): vẫn đẩy diễn hoạt tới bước sau để luật không bị kẹt
   setInterval(() => { if (anim && performance.now() - anim.t0 >= anim.dur + 80) finishAnim(); }, 100);
   // gợi ý tự hiện khi đứng yên lâu
-  setInterval(() => { if (g && !busy && !g.over && !hintMove && performance.now() - lastAct > 4500) hintMove = M.hint(g); }, 500);
+  setInterval(() => { if (g && !window.LumaXem && !busy && !g.over && !hintMove && performance.now() - lastAct > 4500) hintMove = M.hint(g); }, 500);
   addEventListener('resize', () => { if (g) layout(); });
 
   J.init({wrap: $('boardWrap'), after: cv, art: c => art(c), snd: Snd, buzz, duck: (v, ms) => window.BonbonSound && BonbonSound.dip && BonbonSound.dip(v, ms)});
   addGold(0);
   const firstOpen = LEVELS.findIndex((lv, i) => !save.levels[lv.id] && M.unlocked(save, LEVELS, i));
   if (TRIAL) startTrial(); else { start(firstOpen < 0 ? 0 : firstOpen); showLevels(); }
+  // máy người chơi gửi từng nước đi (kèm các bước nổ, rơi đã tính sẵn); máy người xem diễn lại đúng các bước đó
+  if (LV) {
+    let xemId = '';
+    const nhan = (x, ten) => { begin(x.lv, 1, ten); g = x; disp = M.snap(g); cream = g.cream.map(r => r.slice()); layout(); buildGoals(); hud(); };
+    LV.game({id: 'bonbon', rate: 2, eye: '17%', label: () => $('ovl').hidden || !$('ovl').classList.contains('lvMode') ? $('lvName').textContent : 'Bản đồ màn',
+      snap: full => { const o = !$('ovl').hidden, d = {st: g && g.over && !busy ? 'over' : o && $('ovl').classList.contains('lvMode') ? 'ready' : 'play', sc: g ? g.score : 0, ten: $('lvName').textContent}; if (g && full) d.g = goi(); return d; },
+      apply: d => {
+        const k = x => [x.lv.id, x.movesUsed, x.moves, x.undoLeft].join();
+        $('ovl').hidden = true;
+        if (d.ev) for (const e of d.ev) {
+          if (!g || !xemId) { nhan(e.g, d.ten); xemId = k(g); continue; }
+          if (queue.length > 14) { queue = []; anim = null; busy = false; endStep = null; disp = M.snap(g); cream = g.cream.map(r => r.slice()); }      // tụt lại xa: bỏ diễn hoạt cũ
+          g = e.g; xemId = k(g); play(e.steps); hud(true);
+        } else if (d.g && !busy && k(d.g) !== xemId) { nhan(d.g, d.ten); xemId = k(g); }
+      }});
+  }
   requestAnimationFrame(draw);
   window.BONBON_DEBUG = {get g() { return g; }, get busy() { return busy; }, start, tryMove, M, render, addFx, fx, J, startTrial, get buffered() { return buffered; }, get anim() { return anim; }, sync() { disp = M.snap(g); }};
 })();

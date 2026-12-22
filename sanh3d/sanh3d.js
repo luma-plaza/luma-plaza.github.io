@@ -618,7 +618,9 @@ addEventListener('message', e => {
     tagDot.daily = !!h.dailyReady; tagDot.friends = !!h.friendsN; tagDot.events = !!h.questN; tagDot.lucky = !!h.luckyN; refreshTags();
   }
 });
-panel.src = '../index.html?embed=1&lobby=2d';
+panel.src = '../index.html?embed=1&lobby=2d' + (/[?&]srv=dev/.test(location.search) ? '&srv=dev' : '');
+// thông báo bạn bè (kit/friends-live.js): mở bảng ngay trong phòng 3D, không chuyển trang
+if (window.LumaFriendsLive) { LumaFriendsLive.api.all = () => openPanel('friends'); LumaFriendsLive.api.chat = c => openPanel('chat:' + c); }
 $('btnMe').onclick = () => openPanel('profile'); if ($('btnWho')) $('btnWho').onclick = () => openPanel('profile'); $('btnChip').onclick = () => openPanel('vault'); $('btnGold').onclick = () => openPanel('vault');
 document.querySelectorAll('#dock [data-p]').forEach(b => { b.onclick = () => openPanel(b.dataset.p); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && mode === 'panel') panel.contentWindow.postMessage({lp: 1, close: 1}, location.origin); });

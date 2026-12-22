@@ -908,6 +908,10 @@
 
   ensureDetailEl().hidden = true;   // tạo sẵn để kit/look.js theo dõi được và làm mờ cảnh phía sau khi bảng mở
   doTick();
-  setInterval(doTick, 1000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) doTick(); });   // trở lại: tính ngay phần vắng mặt
+  // cho bạn bè ngắm bể (kit/live.js): gửi cả bể khi có thay đổi; máy người xem tự cho cá bơi
+  if (window.LumaLive) LumaLive.game({id: 'reef', rate: 1, label: () => A.tankById(st.activeTank).name,
+    snap: () => ({st: 'play', s: st}),
+    apply: d => { const cu = JSON.stringify(st.fish.map(f => f.id)) + st.activeTank; for (const k in st) if (!(k in d.s)) delete st[k]; Object.assign(st, d.s); if (cu !== JSON.stringify(st.fish.map(f => f.id)) + st.activeTank || d.full) renderAll(); else { renderHeader(); renderTank(); scene.sync(); } }});
+  if (!window.LumaXem) setInterval(doTick, 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !window.LumaXem) doTick(); });   // trở lại: tính ngay phần vắng mặt
 })();

@@ -287,7 +287,7 @@
 
   async function frCall(a, body) {
     if (!frMe) { frMe = { k: genKey() }; ls.set(K_ME, JSON.stringify(frMe)); }
-    const b = Object.assign({ a, c: frMe.c, k: frMe.k }, body || {});
+    const b = Object.assign({ a, c: frMe.c, k: frMe.k, g: 'plaza', gs: '' }, body || {});
     if (a !== 'hello' && !frMe.c) return null;
     if (a === 'hello' && !frMe.c && helloInFlight) return helloInFlight;
     const run = async () => {
@@ -316,37 +316,15 @@
     if (!frMe || !frMe.c) { const r = await frCall('hello', Object.assign({ room: null }, myProf())); if (!full || !r || r.err) return r; }
     const sig = JSON.stringify(myProf()); // hồ sơ (tên, ảnh, cấp, thống kê) đổi thì báo lại máy chủ để bạn bè thấy
     if (sig !== frSig) { frSig = sig; await frCall('hello', Object.assign({ room: null }, JSON.parse(sig))); }
-    const prev = frData;
     const r = await frCall('me', { full: 1, room: null });
-    if (r && r.friends) frNotify(prev, r);
+    if (r && r.friends && FL && !EMBED) FL.feed(r.friends, $('friendsOvl').hidden ? '' : frChat);
     return r;
   }
-  // ---- thông báo bạn lên/xuống mạng và tin nhắn mới (thả từ trên xuống) ----
-  let frBanT = 0;
-  function frBanner(f, text, kind) {
-    const el = $('frBanner'); if (!el || (window.LumaSound && 0)) return;
-    const ic = n => (window.LpIc ? LpIc(n) : '');
-    el.className = kind;
-    el.innerHTML = `<div class="av" style="background-image:url(${esc(avatarUrl(f.av === 'photo' ? 'p1' : f.av))})"></div><p><b>${esc(f.name)}</b><small>${esc(text)}</small></p>` +
-      `<button data-a="chat" aria-label="Nhắn tin">${ic('chat')}</button>` + (kind === 'on' ? `<button data-a="inv" aria-label="Mời chơi">${ic('bolt')}</button>` : '') + '<button data-a="x" aria-label="Đóng">×</button>';
-    el.hidden = false; requestAnimationFrame(() => el.classList.add('show'));
-    el.querySelectorAll('button').forEach(b => b.onclick = () => {
-      const a = b.dataset.a; el.classList.remove('show'); setTimeout(() => { el.hidden = true; }, 250);
-      if (a === 'chat') openFriendChat(f.code);
-      else if (a === 'inv') { openOvl('friendsOvl', 'friends'); frChat = ''; frView = f.code; paintFriendsList(); frPoll(true); }
-    });
-    clearTimeout(frBanT); frBanT = setTimeout(() => { el.classList.remove('show'); setTimeout(() => { el.hidden = true; }, 250); }, 6000);
-  }
-  function frNotify(prev, cur) {
-    if (!prev || !prev.friends) return; // lần tải đầu: không báo
-    const pf = {}; prev.friends.forEach(f => { pf[f.code] = f; });
-    const quiet = !!prefs.calm;
-    for (const f of cur.friends) {
-      const p = pf[f.code]; if (!p) continue;
-      if ((f.u | 0) > (p.u | 0) && !(frChat === f.code && !$('friendsOvl').hidden)) { frBanner(f, f.lm || 'Tin nhắn mới', 'msg'); return; }
-      if (!quiet && !!p.on !== !!f.on) { frBanner(f, f.on ? 'Vừa online' : 'Vừa offline', f.on ? 'on' : 'off'); return; }
-    }
-  }
+  // thông báo bạn lên/xuống mạng, tin nhắn mới, đầu phiên đang có ai online: kit/friends-live.js (trong Sảnh 3D thì trang 3D tự báo)
+  const FL = window.LumaFriendsLive;
+  if (FL) { FL.api.chat = c => openFriendChat(c); FL.api.all = () => openOvl('friendsOvl', 'friends'); }
+  const eye = '<svg class="lpic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const watchBtn = f => f.w ? `<button class="frEye" data-a="watch" aria-label="Vào xem" title="Vào xem">${eye}</button>` : '';
   // ---- nhắn tin ----
   let frChat = '', frMsgs = [], frChatT = 0;
   function openFriendChat(code) {
@@ -389,8 +367,8 @@
     const el = $('frN');
     if (el) { el.hidden = !n; el.textContent = n; }
   }
-  const GAME_PING = [['blocks', 'Blocks'], ['reef', 'Reef'], ['swim', 'Swim'], ['poker', 'Card']];
-  const GAME_NAME2 = { blocks: 'LUMA BLOCKS', reef: 'LUMA REEF', swim: 'LUMA SWIM', poker: 'LUMA CARD' };
+  const GAME_PING = [['blocks', 'Blocks'], ['reef', 'Reef'], ['swim', 'Swim'], ['bonbon', 'Bonbon'], ['poker', 'Card']];
+  const GAME_NAME2 = { blocks: 'LUMA BLOCKS', reef: 'LUMA REEF', swim: 'LUMA SWIM', bonbon: 'LUMA BONBON', poker: 'LUMA CARD' };
   // thời gian trôi qua: "vừa xong", "5 phút trước", "3 giờ trước", "2 ngày trước"
   const askUnfriend = name => LumaConfirm.ask({ kicker: 'BẠN BÈ', title: 'Hủy kết bạn với ' + name + '?', lines: ['Hai bên sẽ không còn thấy nhau trong danh sách.'], okText: 'HỦY KẾT BẠN', cancelText: 'GIỮ LẠI', giu: true });
   function ago(t) {
@@ -419,7 +397,7 @@
     if (!f) { frView = ''; return paintFriendsList(); }
     L.classList.add('det');
     const s = f.s, n = k => C.fmt((s && s[k]) || 0), since = f.since ? new Date(f.since).toLocaleDateString('vi-VN') : '';
-    const live = f.room ? `Đang chơi Poker · ${esc(f.room.rn || 'bàn')}` : f.on ? 'Đang online' : f.seen ? 'Online lần cuối ' + ago(f.seen) : 'Ngoại tuyến';
+    const live = f.room || f.on ? `<span data-noi18n>${esc(FL.doing(f))}</span>` : f.seen ? 'Online lần cuối ' + ago(f.seen) : 'Ngoại tuyến';
     const g = (name, txt) => `<div class="pfG"><div class="pfGh"><b>${name}</b></div><small>${txt}</small></div>`;
     const dot = f.room || f.on ? 'on' : '', ic = nm => (window.LpIc ? LpIc(nm) : '');
     const lastSeen = f.on || f.room ? '' : f.seen ? (d => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' ' + d.getDate() + '/' + (d.getMonth() + 1))(new Date(f.seen)) : '';
@@ -435,7 +413,7 @@
         <span title="Vàng"><i class="goldI"></i><b>${hasS ? n('gd') : '—'}</b></span>
         <span title="Thành tựu">${ic('trophy')}<b>${hasS ? n('ad') + '/' + n('aa') : '—'}</b></span>
       </div>
-      <div class="frAct">${f.room ? `<button class="gold" data-a="go" data-r="${esc(f.room.code)}">Vào cùng</button>` : ''}<button data-a="chat" aria-label="Nhắn tin">${ic('chat')}${f.u ? `<i class="frBadge">${f.u}</i>` : ''}</button></div>
+      <div class="frAct">${f.room ? `<button class="gold" data-a="go" data-r="${esc(f.room.code)}">Vào cùng</button>` : ''}${watchBtn(f)}<button data-a="chat" aria-label="Nhắn tin">${ic('chat')}${f.u ? `<i class="frBadge">${f.u}</i>` : ''}</button></div>
       <div class="frPing"><small>Mời</small>${GAME_PING.map(([k, n]) => `<button data-a="ping" data-g="${k}">${n}</button>`).join('')}</div>
       <details class="frAcc" open><summary>${ic('clock')}<b>Hoạt động</b></summary>${frActHtml(f)}</details>
       ${hasS ? `<details class="frAcc"><summary>${ic('tetris')}<b>Thông số từng game</b></summary>
@@ -452,6 +430,7 @@
       const a = b.dataset.a;
       if (a === 'back') { frView = ''; paintFriendsList(); }
       else if (a === 'chat') openFriendChat(code);
+      else if (a === 'watch') FL.watch(f);
       else if (a === 'go') launchPoker(b.dataset.r);
       else if (a === 'ping') { b.disabled = true; const r = await frCall('ping', { to: f.code, game: b.dataset.g }); toast(r && r.err ? r.err : `Đã mời ${f.name} chơi ${b.textContent}.`); setTimeout(() => { b.disabled = false; }, 2500); }
       else if (a === 'rm') { if (!await askUnfriend(f.name)) return; await frCall('remove', { who: code }); frView = ''; toast('Đã hủy kết bạn.'); }
@@ -465,7 +444,7 @@
     L.classList.remove('det');
     $('frMyCode').textContent = frData ? fmtCode(frData.code) : '…';
     if (!frData) { L.innerHTML = '<p class="frEmpty">Chưa nối được máy chủ bạn bè. Kiểm tra mạng rồi thử lại nhé.</p>'; return; }
-    const status = f => f.room ? `<em class="frOn">Đang chơi Poker · ${esc(f.room.rn || 'bàn')}</em>` : f.on ? '<em class="frOn">Đang online</em>' : f.seen ? `<em>${ago(f.seen)}</em>` : '<em>Ngoại tuyến</em>';
+    const status = f => f.room || f.on ? `<em class="frOn" data-noi18n>${esc(FL.doing(f))}</em>` : f.seen ? `<em>${ago(f.seen)}</em>` : '<em>Ngoại tuyến</em>';
     const row = (f, btns) => `<div class="frRow" data-c="${esc(f.code)}"><div class="av" style="background-image:url(${esc(avatarUrl(f.av === 'photo' ? 'p1' : f.av))})"></div><p><b>${esc(f.name)}</b><small>Cấp ${f.lv | 0}</small>${f.st || ''}${f.u ? `<em class="frOn">${esc(f.lm || '')}</em>` : ''}</p>${f.u ? `<i class="frBadge">${f.u}</i>` : ''}${btns}</div>`;
     let h = '';
     if ((frData.inv || []).length) {
@@ -482,9 +461,10 @@
     if (friends.length) h += boardHtml(friends);
     h += `<div class="dsec"><span>Bạn bè Plaza</span><small>${friends.length} người</small></div>`;
     h += friends.length
-      ? friends.map(f => row(Object.assign({ st: status(f) }, f), (f.room ? `<button class="gold" data-a="go" data-r="${esc(f.room.code)}">Vào cùng</button>` : '') + '<button class="frX" data-a="rm" aria-label="Hủy kết bạn">×</button>')).join('')
+      ? friends.map(f => row(Object.assign({ st: status(f) }, f), (f.room ? `<button class="gold" data-a="go" data-r="${esc(f.room.code)}">Vào cùng</button>` : '') + watchBtn(f) + '<button class="frX" data-a="rm" aria-label="Hủy kết bạn">×</button>')).join('')
       : '<p class="frEmpty">Chưa có bạn nào. Gửi mã của bạn, hoặc nhập mã của họ ở trên.</p>';
     if ((frData.reqOut || []).length) h += `<p class="frEmpty">Đang chờ ${frData.reqOut.length} người đồng ý.</p>`;
+    if (friends.length) h += `<button class="frSee" data-a="nw" aria-pressed="${!frData.nw}">${eye}<span>${frData.nw ? 'Bạn bè không xem được bạn chơi' : 'Bạn bè xem được bạn chơi'}</span><b>${frData.nw ? 'Bật' : 'Tắt'}</b></button>`;
     L.innerHTML = h;
     L.querySelectorAll('.frRow').forEach(r => r.onclick = e => { // chạm vào hàng (không phải nút) → thẻ chi tiết của bạn
       if (e.target.closest('button') || !friends.some(f => f.code === r.dataset.c)) return;
@@ -492,8 +472,10 @@
     });
     L.querySelectorAll('button').forEach(b => b.onclick = async () => {
       if (b.classList.contains('lbTab')) { frBoard = b.dataset.lb; paintFriendsList(); return; }
+      if (b.dataset.a === 'nw') { const r = await frCall('watchset', { on: !!frData.nw }); if (r && r.ok) { frData.nw = r.nw; paintFriendsList(); } else toast('Chưa nối được máy chủ, thử lại nhé.'); return; }
       const c = b.closest('.frRow').dataset.c, a = b.dataset.a;
-      if (a === 'go') {
+      if (a === 'watch') FL.watch(friends.find(f => f.code === c));
+      else if (a === 'go') {
         if ((frData.inv || []).some(i => i.from === c)) {
           await Promise.race([frCall('dismiss', { from: c }), new Promise(r => setTimeout(r, 800))]);
         }
@@ -1080,7 +1062,7 @@
     else { b.innerHTML = `<small style="font-weight:600">${rw}</small>`; b.disabled = true; }
     row.appendChild(b); return row;
   }
-  const GAME_GO = { poker: 'poker/index.html', blocks: 'blocks/index.html', swim: 'swim/index.html', reef: 'fish/index.html' };
+  const GAME_GO = { poker: 'poker/index.html', blocks: 'blocks/index.html', swim: 'swim/index.html', reef: 'fish/index.html', bonbon: 'bonbon/index.html' };
   function paintGuide() {
     const list = $('gdList'); if (!list) return;
     // Hành trình tân thủ (ẩn khi xong hết hoặc tắt hướng dẫn)
@@ -1346,7 +1328,7 @@
       if (e.origin !== location.origin || !e.data || !e.data.lp) return;
       const m = { vault: ['vaultOvl', 'vault'], checkin: ['checkinOvl', 'checkin'], friends: ['friendsOvl', 'friends'], settings: ['settingsOvl', 'settings'], profile: ['profileOvl', 'hub'],
         feedback: ['fbOvl', 'settings'], credits: ['credOvl', 'settings'], guide: ['guideOvl', 'hub'] }[e.data.open];
-      if (e.data.open === 'events') openOvl('guideOvl', 'events'); else if (e.data.open === 'lucky') openEvents(); else if (m) openOvl(m[0], m[1]); else if (e.data.close) closeAll();
+      if (/^chat:/.test(e.data.open)) frPoll(true).then(() => openFriendChat(e.data.open.slice(5))); else if (e.data.open === 'events') openOvl('guideOvl', 'events'); else if (e.data.open === 'lucky') openEvents(); else if (m) openOvl(m[0], m[1]); else if (e.data.close) closeAll();
     });
   }
   $('fbSend').onclick = async () => {

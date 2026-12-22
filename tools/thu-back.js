@@ -25,6 +25,7 @@ const KB = {
   swim: ['swim/index.html', [[c('#goBtn'), hien('#overlay')], ['', hoi('Về màn chờ')], [OK, hien('.fishPick')], ...VE], 3500],
   'swim-van': ['swim/index.html', [['~' + c('#goBtn'), an('#overlay')], [NUT, hoi('Ván đang chơi sẽ bị bỏ')], [NO, HETHOI], ['', hien('#reBtn')], ['~' + c('#reBtn'), hoi('Chơi lại từ đầu')], [OK, an('#overlay')], [NUT, HOI], [OK, PLAZA, 3500]], 3500],
   'swim-ngay': ['swim/index.html', [['~' + c('#dayBtn'), hien('#backBtn')], ['~' + c('#goBtn'), an('#overlay')], [NUT, hoi('mất lượt hôm nay')], [OK, PLAZA, 3500]], 3500],
+  xem: ['xem.html?c=AAAAAAAA', VE],
   bonbon: ['bonbon/index.html', [[`(document.querySelector('[data-lv]')||{click(){}}).click()`, hien('.lvMap')], ...VE]],
   'bonbon-van': ['bonbon/index.html', [['~' + c('[data-lv]'), an('#ovl') + '&&' + HETHOI], [`~BONBON_DEBUG.g.movesUsed=3;${c('.bxBack')}`, hoi('Màn đang chơi sẽ bị bỏ')], [NO, HETHOI], ['~' + c('#btnRestart'), hoi('Chơi lại từ đầu')], [NO, `BONBON_DEBUG.g.movesUsed===3`], ['', hien('.lvMap')], ['~' + c('[data-lv]'), hoi('Chơi lại từ đầu')], [OK, an('#ovl') + '&&BONBON_DEBUG.g.movesUsed===0'], [NUT, PLAZA, 3500]]],
   poker: ['poker/index.html', [[c('#ltabs [data-pg=Shop]'), hien('#pgHome')], [c('#ltabs [data-pg=Shop]') + `;new Promise(r=>setTimeout(()=>{${c('.shi')};setTimeout(r,500)},900))`, an('#shDet') + '&&' + hien('#pgShop')], ['', hien('#pgHome')], [c('#lSet'), an('#settings.on')], [c('#evRules'), an('#rulesModal.on')],

@@ -442,9 +442,11 @@
   }
 
   // ---------- luồng ván chơi ----------
+  const LV = window.LumaLive;               // cho bạn bè xem (kit/live.js)
   const NAMES = ['', 'MỘT DÒNG', 'HAI DÒNG', 'BA DÒNG', 'TETRIS!'];
   const SPIN_NAMES = ['', 'ĐƠN', 'ĐÔI', 'BA', 'BỐN'];
   function handle(events) {
+    if (LV && LV.on) for (const e of events) LV.ev(e);
     let locked = false;
     const hadDrop = events.some(e => e.type === 'drop');
     for (const e of events) {
@@ -503,6 +505,7 @@
       if (e.type === 'level') { pop('CẤP ' + e.level, 'Rơi nhanh hơn', 120); Snd('level'); glow = 1; }
       if (e.type === 'over' && g.mode !== 'learn') endGame();
     }
+    if (window.LumaXem) return;
     if (g.mode === 'learn') { lessonStep(events); return; }
     if (locked || events.some(e => e.type === 'clear')) payGold();
   }
@@ -705,6 +708,7 @@
     $('setBtn').onclick = () => showSettings(showPause);
   }
   function endGame() {
+    if (window.LumaXem) return;
     mode = 'over'; setMusic('menu'); clearTimeout(countTimer);
     const st = g.stats, m = g.mode, res = B.endGame(save, g), record = res.record;
     let vsFull = false;
@@ -937,6 +941,17 @@
     return {frames: a.length, fps: r(1000 / avg), p95ms: r(a[Math.floor(a.length * .95)]), maxMs: r(a[a.length - 1]), drawAvgMs: r(d.reduce((t, x) => t + x, 0) / d.length), drawMaxMs: r(Math.max(...d))};
   }
   window.LUMA_BLOCKS = {music, game: () => g, bot: () => vsBot, mode: () => mode, perf};   // để kiểm thử từ trình duyệt
+  // cho bạn bè xem ván đang chơi: gửi bàn, khối đang rơi và sự kiện; máy người xem chỉ vẽ, không chạy luật
+  if (LV) {
+    const goi = o => { const r = {}; for (const k in o) if (k !== 'events' && k !== 'bag' && typeof o[k] !== 'function') r[k] = o[k]; return r; }, mo = o => Object.assign(o, {events: [], bag: [], rng: Math.random});
+    LV.game({id: 'blocks', rate: 10, label: () => g && mode !== 'ready' ? MODE_TAG[g.mode] || B.MODES[g.mode].name || '' : 'Màn chờ',
+      snap: () => !g || mode === 'ready' ? {st: 'ready'} : {st: g.over || mode === 'over' ? 'over' : mode === 'paused' ? 'paused' : 'play', sc: g.score, g: goi(g), b: vsBot ? goi(vsBot) : null, sk: save.skin || '', fr: save.frame || '', be: save.best, gt: save.goldToday},
+      apply: d => {
+        mode = 'xem'; if (!d.g) { if (g) { g = null; resetFx(); } return; }
+        overlay(''); g = mo(d.g); vsBot = d.b ? mo(d.b) : null; skinNow = d.sk; save.best = d.be; save.goldToday = d.gt; if (save.frame !== d.fr) { save.frame = d.fr; applyFrame(); }
+        if (d.ev) handle(d.ev);
+      }});
+  }
   applyFrame();
   updateHud();
   showReady();

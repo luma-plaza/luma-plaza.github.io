@@ -355,7 +355,7 @@
     if (!S0) return `${esc(G.room.name || '')}<br>đang nối…`;
     const v = V, c = S0.cfg, sng = S0.sng;
     return sng ? `${esc(c.name)} · mã <b>${code}</b><br>${sng.started ? `Cấp <b>${(sng.lvl || 0) + 1}</b> · blind <b>${fmt(v.sb)}/${fmt(v.bb)}</b>` : 'Chờ bắt đầu · phí <b>' + fmt(c.fee) + '</b>'}`
-      : `${esc(c.name)} · mã <b>${code}</b><br>Blind <b>${fmt(v.sb)}/${fmt(v.bb)}</b> · ván ${v.handNo}`;
+      : `${esc(c.name)}${code === 'XEM' ? '' : ` · mã <b>${code}</b>`}<br>Blind <b>${fmt(v.sb)}/${fmt(v.bb)}</b> · ván ${v.handNo}`;
   };
   // chạm dòng thông tin bàn: chép mã mời
   $('tInfo').addEventListener('click', () => { if (G.mode === 'online' && code) copy(code); });
@@ -501,6 +501,36 @@
     enter(c, info);
   }
   G.online = { base, SERVER, api, join, copy, share, state: () => ({ me, n, code, want, V, S0, connected: !!(ws && ws.readyState === 1) }) };
+  // ---------- cho bạn bè xem (kit/live.js) ----------
+  // Người xem chỉ nhận những gì cả bàn đã thấy: bài úp của người đang chơi (ghế HERO) bị bỏ ra cho tới khi lật.
+  if (window.LumaLive) {
+    const TB = window.LP_TABLE; let q = 0, lat = {};
+    const xem = () => {
+      const T = G.T; if (!T) return null;
+      const on = G.mode === 'online', v = on ? (V ? JSON.parse(JSON.stringify(V)) : null) : TB.view(T, -1); if (!v) return null;
+      v.seat = -1; v.legal = null;
+      v.players.forEach((p, i) => { if (!p) return; const x = G.people[i] || {}; p.name = i === HERO && (!on || me >= 0) ? A.heroName() : p.name; p.art = x.art === 'photo' ? 'p1' : x.art; p.lv = x.lv; p.id = 's' + i; if (on && i === HERO && me >= 0 && !lat[HERO]) p.cards = null; });
+      const r = G.room || {};
+      return { code: 'XEM', mode: 'cash', cfg: { seats: v.players.length, name: r.name || '', sb: v.sb, bb: v.bb }, me: -1, waiting: false, deadline: 0, q, v, kick: [], sng: null, mine: null };
+    };
+    const san = () => !G.T || G.mode === 'tut' || $('table').hidden;
+    G.liveEv = evs => {
+      if (san()) return;
+      evs.forEach(e => { if (e.t === 'hand') lat = {}; if (e.hands) Object.keys(e.hands).forEach(i => { lat[i] = 1; }); if (e.reveal) Object.keys(e.reveal).forEach(i => { lat[i] = 1; }); if (e.t === 'show') lat[e.seat] = 1; });
+      const s = xem(); if (s) LumaLive.ev({ e: evs.map(e => Object.assign({}, e, { q: ++q })), s: Object.assign(s, { q }) });
+    };
+    LumaLive.game({ id: 'poker', rate: 1, eye: '9%', label: () => san() ? 'Sảnh Card' : (G.room && G.room.name) || '',
+      snap: full => san() ? { st: 'ready' } : { st: 'play', s: full ? xem() : null },
+      apply: d => {
+        if (d.st === 'ready') { if (want) { want = false; stopTimers(); Q = []; V = null; G.mode = null; G.T = null; G.disp = null; I.show('lobby'); } return; }
+        const s = (d.ev && d.ev[0].s) || d.s; if (!s) return;
+        if (!want) {
+          clearTimeout(retryT); G.mode = 'online'; G.quit = false; G.T = null; G.disp = null; G.people = []; G.room = Object.assign({ code: 'XEM' }, s.cfg); n = s.cfg.seats; G.size = n;
+          me = -1; R = 0; S0 = null; Q = []; lastQ = 0; handEv = []; needSnap = true; code = 'XEM'; want = true; G.heroView = () => V; I.show('table'); I.buildTable(); tickT = setInterval(tick, 100);
+        }
+        if (d.ev) d.ev.forEach(x => onMsg({ t: 'state', s: x.s, ev: x.e })); else if (needSnap || !V || (!running && s.q > lastQ + 1)) { needSnap = true; onMsg({ t: 'state', s, ev: [] }); }
+      } });
+  }
   // vào thẳng bàn từ lời mời trong Bạn bè Plaza (?join=<MÃ 6 CHỮ>)
   const jCode = (new URLSearchParams(location.search).get('join') || '').toUpperCase();
   if (/^[A-Z0-9]{6}$/.test(jCode)) setTimeout(() => join(jCode), 500);

@@ -8,7 +8,7 @@
   'use strict';
   var N = 12, H = window.history, EMBED = window.top !== window, extra = [], depth = 0, skip = null, leaving = false, armed = 0, up = 0;
   var $ = function (id) { return document.getElementById(id); };
-  var game = (location.pathname.match(/\/(fish|blocks|swim|poker|bonbon|sanh3d)\//) || [])[1] || 'plaza';
+  var game = (location.pathname.match(/\/(fish|blocks|swim|poker|bonbon|sanh3d|xem(?=\.html))(\/|\.html)/) || [])[1] || 'plaza';
 
   function vis(el) {
     if (!el || !el.isConnected || el.closest('[hidden]')) return false;
@@ -71,7 +71,8 @@
       ['#table', '#tLeave'],                                                                              // hỏi rời bàn
       ['#pgShop,#pgRank,#pgMini', '#ltabs [data-pg=Home]']
     ],
-    sanh3d: []
+    sanh3d: [],
+    xem: []
   };
 
   // còn lớp nào trong trang này để lùi không
@@ -83,7 +84,7 @@
   }
   function home() {
     if (window.G && G.goPlaza) return G.goPlaza();                                                        // Poker: hỏi, đẩy ví lên máy chủ rồi mới rời
-    var url = new URL('../index.html', location.href).href;
+    var url = new URL(game === 'xem' ? 'index.html' : '../index.html', location.href).href;
     LumaConfirm.leave().then(function (ok) { if (ok) LumaScene.go(url); });
   }
   function toast(t) {
@@ -105,7 +106,7 @@
     skip = end; H.go(-depth); setTimeout(end, 600);
   }
   function ss(k, v) { try { if (v === undefined) { v = sessionStorage.getItem(k); return v; } if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} return null; }
-  function isLobby(u) { return !/\/(fish|blocks|swim|poker|bonbon)\//.test(u.pathname); }
+  function isLobby(u) { return !/\/(fish|blocks|swim|poker|bonbon)\/|\/xem\.html/.test(u.pathname); }
   function toLobby() {                                                                                    // lùi về trang sảnh phía sau
     var e = ss('lpEnter'); if (e) { ss('lpExit', e); ss('lpEnter', null); }                               // Sảnh 3D lướt ra từ đúng khu vừa chơi
     H.go(-(depth + 1));

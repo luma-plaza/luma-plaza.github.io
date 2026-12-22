@@ -3,6 +3,7 @@
  * Hỏi máy chủ mỗi 20 giây khi app đang mở (kèm bàn online đang ngồi, để bạn bè thấy "Đang chơi · Vào cùng"). */
 (function () {
   'use strict';
+  if (window.LumaXem) return;                                // khung xem bạn chơi
   const $ = id => document.getElementById(id), A = G.api, S = n => A.S(n), esc = A.esc;
   const POLL_MS = 20000;
   const lsJ = k => { try { return JSON.parse(LP.ls.get(k) || 'null'); } catch (e) { return null; } };
@@ -19,14 +20,15 @@
   async function call(a, body) {
     if (!G.online) return null;
     if (!ME) { ME = { k: key() }; LP.ls.set('lpMe', JSON.stringify(ME)); }
-    const b = Object.assign({ a, c: ME.c, k: ME.k }, body || {});
+    const b = Object.assign({ a, c: ME.c, k: ME.k, g: 'poker', gs: window.LumaLive ? LumaLive.label() : '' }, body || {});
     if (a !== 'hello' && !ME.c) return null;
     let r = null;
     try { const x = await fetch(G.online.base() + '/p', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }); r = await x.json(); } catch (e) { return null; }
     if (r && r.gone && a !== 'hello') { delete ME.c; LP.ls.set('lpMe', JSON.stringify(ME)); return hello(); } // máy chủ mất hộp: đăng ký lại
+    if (r && r.inv) r.inv = r.inv.filter(i => i.room);        // ở đây chỉ hiện lời mời vào bàn
     if (r && r.code) {
       if (ME.c !== r.code) { ME.c = r.code; LP.ls.set('lpMe', JSON.stringify(ME)); }
-      if (D && r.friends) r.friends.forEach(f => { if (!('on' in f)) { const o = D.friends.find(x => x.code === f.code); if (o) { f.on = o.on; f.room = o.room; } } }); // trả lời ngắn: giữ trạng thái cũ
+      if (D && r.friends) r.friends.forEach(f => { if (!('on' in f)) { const o = D.friends.find(x => x.code === f.code); if (o) { f.on = o.on; f.room = o.room; f.g = o.g; f.w = o.w; } } }); // trả lời ngắn: giữ trạng thái cũ
       D = r; paint();
     }
     return r;
@@ -55,6 +57,7 @@
     if (panel) fill();
   }
   function banner(i) {
+    if (!i.room) return;                                     // lời mời chơi game khác: xem ở Plaza
     let b = $('frInv');
     if (!b) { b = document.createElement('div'); b.id = 'frInv'; $('lobby').appendChild(b); }
     b.innerHTML = `<div class="av"></div><p><b>${esc(i.name)}</b> mời bạn vào<br><span>${esc(i.room.rn || (i.room.mode === 'sng' ? 'Sit & Go' : 'bàn'))}</span></p>
@@ -68,7 +71,7 @@
   }
 
   // ---------- bảng Bạn bè ----------
-  function status(f) { return f.room ? `<em class="frOn">Đang chơi · ${esc(f.room.rn || 'bàn')}</em>` : f.on ? '<em class="frOn">Đang online</em>' : '<em>Ngoại tuyến</em>'; }
+  function status(f) { return f.room || f.on ? `<em class="frOn" data-noi18n>${esc(LumaFriendsLive.doing(f))}</em>` : '<em>Ngoại tuyến</em>'; }
   function row(f, btns) {
     return `<div class="frRow" data-c="${esc(f.code)}"><div class="av" data-av="${esc(f.av || 'p1')}" data-nm="${esc(f.name)}"></div>
       <p><b>${esc(f.name)}</b><small>Cấp ${f.lv | 0}</small>${f.st || ''}</p>${btns}</div>`;
@@ -84,7 +87,7 @@
       `<button class="gold" data-a="go" data-r="${esc(i.room.code)}">Vào</button><button class="frX" data-a="dis" aria-label="Bỏ qua">×</button>`)).join('');
     if (D.reqIn.length) h += '<div class="dsec">Lời kết bạn</div>' + D.reqIn.map(r => row(r, `<button class="gold" data-a="ok">Đồng ý</button><button class="frX" data-a="no" aria-label="Từ chối">×</button>`)).join('');
     h += `<div class="dsec">Bạn bè <small>${D.friends.length}</small></div>`;
-    h += D.friends.length ? D.friends.map(f => row(Object.assign({ st: status(f) }, f), (f.room ? `<button class="gold" data-a="go" data-r="${esc(f.room.code)}">Vào cùng</button>` : '') + '<button class="frX" data-a="rm" aria-label="Hủy kết bạn">⋯</button>')).join('')
+    h += D.friends.length ? D.friends.map(f => row(Object.assign({ st: status(f) }, f), (f.room ? `<button class="gold" data-a="go" data-r="${esc(f.room.code)}">Vào cùng</button>` : '') + (f.w ? '<button class="frX frEye" data-a="watch" aria-label="Vào xem" title="Vào xem"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>' : '') + '<button class="frX" data-a="rm" aria-label="Hủy kết bạn">⋯</button>')).join('')
       : '<p class="frEmpty">Chưa có bạn nào. Gửi mã của bạn cho bạn bè, hoặc nhập mã của họ ở trên.</p>';
     if (D.reqOut.length) h += `<p class="frEmpty">Đang chờ ${D.reqOut.length} người đồng ý.</p>`;
     L.innerHTML = h; avs(L);
@@ -94,6 +97,7 @@
       else if (a === 'dis') { const r = await call('dismiss', { from: c }); if (!r) LP.toast('Chưa nối được máy chủ.'); }
       else if (a === 'ok') { b.disabled = true; const r = await call('accept', { from: c }); if (r && r.err) LP.toast(r.err); else if (r) { LP.toast('Đã thành bạn bè.'); poll(true); } }
       else if (a === 'no') call('decline', { from: c });
+      else if (a === 'watch') { const f = D.friends.find(x => x.code === c); if (f) { close(); LumaFriendsLive.watch(f); } }
       else if (a === 'rm') {
         const f = D.friends.find(x => x.code === c); if (!f) return;
         if (await LumaConfirm.ask({ kicker: 'BẠN BÈ', title: 'Hủy kết bạn với ' + f.name + '?', lines: ['Hai bạn sẽ không mời nhau vào bàn được nữa.'], okText: 'HỦY KẾT BẠN', cancelText: 'GIỮ LẠI', giu: true })) await call('remove', { who: c });

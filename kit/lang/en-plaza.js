@@ -521,4 +521,6 @@ LpLang.add({
   "Phần thưởng nhiệm vụ": "Quest rewards",
   "{0} phần thưởng": "{0} rewards",
   "Hoàn tất hành trình tân thủ": "Beginner journey complete",
+  "lần hoạt động gần nhất, game và bàn đang mở và tối đa 6 hoạt động gần đây;": "your last activity, the game and table you have open, and up to 6 recent activities;",
+  "Bạn bè thấy bạn đang online, đang ở sảnh hay đang chơi game nào, chế độ nào. Họ vào xem được ván bạn đang chơi; máy chủ chỉ chuyển tiếp ván và lời nhắn trong phòng xem, không lưu lại (tin nhắn riêng thì lưu như trên). Muốn chơi riêng, tắt ở cuối danh sách Bạn bè.": "Friends can see when you're online, whether you're in the lobby or which game and mode you're playing. They can watch the game you're playing; the server only passes along the game and the messages in the viewing room and doesn't store them (private messages are stored as described above). To play in private, turn this off at the bottom of your Friends list.",
 });
