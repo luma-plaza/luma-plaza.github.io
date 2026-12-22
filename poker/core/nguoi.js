@@ -178,13 +178,14 @@
     return ok[ok.length - 1];
   }
   // sau khi người này rời bàn: hh = số ván ngồi cùng người chơi, beef = chip (theo BB) người này đã thua người chơi
-  function regNote(store, id, now, hh, beefBB) {
+  function regNote(store, id, now, hh, beefBB, ts) {          // ts: [mình thắng họ, họ thắng mình] trong lần ngồi này
     if (!store || !id) return store; store.list = store.list || [];
     var x = store.list.filter(function (y) { return y.uid === id.uid; })[0];
     if (!x) {
       if ((hh || 0) < 8) return store;                                    // ngồi chưa đủ lâu thì chưa thành người quen
       x = JSON.parse(JSON.stringify(id)); x.met = 0; x.beef = 0; x.hh = 0; store.list.push(x);
     }
+    if (ts) { x.w = (x.w || 0) + ts[0]; x.l = (x.l || 0) + ts[1]; }
     x.met++; x.last = now; x.hh += hh || 0; x.beef = Math.max(0, (x.beef || 0) * .7 + (beefBB || 0));
     if (store.list.length > REG_MAX) { store.list.sort(function (a, b) { return (b.met * 4 + b.last / 864e5) - (a.met * 4 + a.last / 864e5); }); store.list.length = REG_MAX; }
     return store;

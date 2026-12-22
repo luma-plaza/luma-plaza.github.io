@@ -31,6 +31,7 @@
     document.querySelectorAll('#prof .otabs [data-pt]').forEach(b => b.classList.toggle('on', b.dataset.pt === ptab));
     $('pfBody').innerHTML = ({ me: profMe, ach: profAch, emo: profEmo, hist: profHist, top: profTop })[ptab]();
     $('pfBody').scrollTop = 0;
+    $('pfBody').querySelectorAll('[data-xl]').forEach(el => el.onclick = () => G.xemLai(JSON.parse(LP.ls.get('lpHist') || '[]')[+el.dataset.xl]));
     $('pfBody').querySelectorAll('[data-art]').forEach(el => A.avatarStyle(el, { art: el.dataset.art, name: '?', ci: 1 }));
     $('pfBody').querySelectorAll('[data-claim]').forEach(b => b.onclick = () => { const r = ECO.claim(W(), A.today(), 'side', b.dataset.claim); if (!r) return; save(); S('gem'); LP.toast('+' + r.chips.toLocaleString('vi-VN') + ' chip' + (r.gold ? ' · +' + r.gold + ' vàng' : '')); paintProf(); A.paintLobby(); });
   }
@@ -89,11 +90,11 @@
   function profHist() {
     const h = JSON.parse(LP.ls.get('lpHist') || '[]');
     if (!h.length) return `<h3 class="psec">Xem lại bài</h3><p class="pempty">Chưa có ván nào. Chơi vài ván rồi quay lại xem nhé.</p>`;
-    return `<h3 class="psec">Xem lại bài</h3><p class="pnote">20 ván gần nhất${avgCoach(h)}</p>` + h.map((x, k) => {
+    return `<h3 class="psec">Xem lại bài</h3><p class="pnote">20 ván gần nhất${avgCoach(h)} · chạm để xem từng nước</p>` + h.map((x, k) => {
       const res = x.folded ? '<b class="rf">BỎ BÀI</b>' : x.net > 0 ? '<b class="rw">THẮNG</b>' : '<b class="rl">THUA</b>';
       const board = [0, 1, 2, 3, 4].map(i => mini(x.board[i], x.best && x.best.includes(x.board[i]) ? 'hl' : '')).join('');
       const co = x.coach ? `<div class="hcoach" title="AI Tool chấm"><svg class="li"><use href="#li-ai"/></svg>${'★★★'.slice(0, x.coach.s)}<em>${'★★★'.slice(x.coach.s)}</em></div>` : '';
-      return `<div class="hrow"><div class="hno">#${h.length - k}</div>${co}<div class="hres">${res}</div>
+      return `<div class="hrow${x.r ? ' coR' : ''}" ${x.r ? `role="button" tabindex="0" data-xl="${k}"` : ''}><div class="hno">#${h.length - k}</div>${co}<div class="hres">${res}</div>
         <div class="hmid"><small>${String(x.room || '').replace(/^Phòng /, '')} · ${fmt(x.sb)}/${fmt(x.bb)}</small><span class="hnm">${x.nm || ''}</span>${x.coach && x.coach.e ? `<span class="herr">Lỗi: ${A.esc(x.coach.e)}</span>` : ''}<div class="hcards"><span>${x.hole.map(c => mini(c, x.best && x.best.includes(c) ? 'hl' : '')).join('')}</span><span>${board}</span></div></div>
         <div class="hnet ${x.net > 0 ? 'p' : x.net < 0 ? 'n' : ''}">${x.net > 0 ? '+' : x.net < 0 ? '−' : ''}${fmt(Math.abs(x.net))}</div></div>`;
     }).join('');
@@ -232,7 +233,7 @@
   $('table').addEventListener('click', e => { if (!e.target.closest('#chatP,#handsP,#tSide')) { $('chatP').classList.remove('on'); $('handsP').classList.remove('on'); } });
   G.seatSay = (i, t, e) => say(i, t, e);
   function say(i, text, emo, raw) {
-    const s = $('seat' + i); if (!s) return; const old = s.querySelector('.chat'); if (old) old.remove();
+    const s = $('seat' + i); if (!s || G.biIm && G.biIm(i)) return; const old = s.querySelector('.chat'); if (old) old.remove();
     const d = document.createElement('div'); if (raw) d.setAttribute('data-noi18n', ''); d.className = 'chat' + (emo ? ' emo' : '') + (G.pos[i][0] > 225 ? ' r' : '');
     if (/^L:\d+$/.test(text)) { d.classList.add('lumi'); d.innerHTML = `<img src="${A.ART['emo-' + text.slice(2).padStart(2, '0')]}" alt="">`; } else d.textContent = text;
     s.appendChild(d);

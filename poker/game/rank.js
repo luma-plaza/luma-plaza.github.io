@@ -122,9 +122,11 @@
 
   // ---------- tổng kết tuần ----------
   let dangMo = false;
-  function tongKet() {
+  function tongKet(tuMo) {
     if (xem || dangMo || $('lobby').hidden || document.querySelector('#stage .panel,.modal.on,.ov:not([hidden])')) return;
     if (!D.due.length) { khung(); return; }
+    if (!tuMo && (G.luotSanh || window.LumaGuide && LumaGuide.running && LumaGuide.running())) return;   // lần vào sảnh này đã có một bảng tự bật: chỉ để chấm đỏ ở nút Rank
+    G.luotSanh = 1;
     dangMo = true; const x = D.due[D.due.length - 1], chips = D.due.reduce((a, y) => a + y.chips, 0), gold = D.due.reduce((a, y) => a + y.gold, 0), z = Math.sign(x.r - x.nr), co = chips || gold, hd = Math.min(...D.due.map(y => y.chips || y.gold ? y.pos : 99));
     const p = hop(`<small class="rkK">Tổng kết tuần</small><div class="rkMo z${z}"><div class="rkCu">${huy(x.r, 'to')}</div><div class="rkMoi">${huy(x.nr, 'to')}</div></div>
       <h2>${z > 0 ? `Lên rank ${x.nr}!` : z < 0 ? `Xuống rank ${x.nr}` : `Giữ rank ${x.nr}`}</h2><p>${x.pos ? `<b data-noi18n>#${x.pos}</b>/${x.n} · ${Math.round(x.p).toLocaleString()} điểm` : 'Bạn nghỉ hơn một tuần nên tụt rank. Chơi 30 ván để vào bảng lại nhé.'}</p>
@@ -146,6 +148,7 @@
 
   // ---------- sảnh ----------
   function lobby() {
+    { const b = document.querySelector('#ltabs [data-pg=Rank]'); if (b) b.classList.toggle('cham', D.due.length > 0); }
     turn(); const st = D.st, m = mine(), z = m ? R.zone(st.r, m.pos, m.n) : 0, k = st.r + '/' + (m ? m.pos + '/' + m.n : st.n); if (!$('pgRank').hidden) time();
     if (lobby.k === k) return; lobby.k = k; if (G.reskin) G.reskin(); $('lMyLv').innerHTML = huy(st.r, 'nho');
     $('lXp').style.width = Math.round(100 * (m ? 1 - (m.pos - 1) / Math.max(1, m.n - 1) : st.n / R.MIN_HANDS)) + '%';
@@ -153,7 +156,7 @@
   }
   // rank người máy: quanh rank của mình (cộng trừ 2), cùng một người thì lệch như nhau
   const near = uid => { let h = 7; for (const c of String(uid || Math.random())) h = (h * 31 + c.charCodeAt(0)) >>> 0; return Math.max(1, Math.min(R.MAX, D.st.r + h % 5 - 2)); };
-  const api = G.rank = { r: () => D.st.r, st: () => D.st, note, sync, soon, huy, paint, open: () => { coi = 0; paint(); }, lobby, near, tongKet, id: () => D.id || '', name: r => R.TIERS[R.tier(r)].name, gain: null, state: () => D };
+  const api = G.rank = { r: () => D.st.r, st: () => D.st, note, sync, soon, huy, paint, open: () => { coi = 0; paint(); if (D.due.length) tongKet(true); }, lobby, near, tongKet, id: () => D.id || '', name: r => R.TIERS[R.tier(r)].name, gain: null, state: () => D };
   if (xem) return;
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (D.q.length) sync(); } else if (Date.now() - sentAt > 60000) soon(500); });
   setTimeout(sync, 2600);                                           // sau khi bạn bè (friends.js) có khóa lpMe

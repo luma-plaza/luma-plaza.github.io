@@ -25,6 +25,7 @@
   const reg = () => { const y = LP.cfg.synth; if (y['nem-bay']) return; Object.keys(HIT).forEach(k => { y['nem-' + k] = HIT[k].snd; }); y['nem-bay'] = () => LP.noise(.18, .12, 2500); };
   // bay + chạm
   function fling(from, to, id) {
+    if (G.anNem || G.biIm && G.biIm(from)) return;
     const st = $('stage'), [x0, y0] = center(from), [x1, y1] = center(to);
     const el = document.createElement('img'); el.className = 'thrFly'; el.src = `img/throw-${id}.webp`; el.alt = '';
     st.appendChild(el); reg(); S('nem-bay', { gain: .7 });
@@ -58,18 +59,25 @@
   const card = document.createElement('div'); card.id = 'thrCard'; card.hidden = true; $('stage').appendChild(card);
   let target = -1;
   function closeCard() { card.hidden = true; target = -1; }
+  // tỉ số với người này: các lần trước (người quen, lpRegs) cộng lần đang ngồi
+  const tiSo = p => { const g = p.reg || {}, w = (g.w || 0) + (p.thang || 0), l = (g.l || 0) + (p.thua || 0); return w + l ? `<small class="tiSo">Bạn <b data-noi18n>${w}–${l}</b>${g.met ? ` · gặp ${g.met + 1} lần` : ''}</small>` : ''; };
+  // tắt chat, tắt đồ ném của riêng một người (nhớ tới khi tắt app)
+  const im = G.im = new Set(), khoaIm = p => p.uid || p.name;
+  G.biIm = i => { const p = G.people && G.people[i]; return !!p && i !== HERO && im.has(khoaIm(p)); };
   G.openThrow = function (i) {
     const p = G.people[i], t = G.T && G.T.seats[i]; if (!p || !t || i === HERO) return;
     target = i; const w = W(), [x, y] = G.pos[i], bb = tableBB();
     card.innerHTML = `<button class="px" id="thrX" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>
-      <div class="thrTop"><div class="av" id="thrAv"></div><div><b>${A.esc(p.name)}</b><small>${p.rk ? 'Rank ' + p.rk + ' · ' : ''}${fmt(t.stack)} chip</small></div></div>
+      <div class="thrTop"><div class="av" id="thrAv"></div><div><b>${A.esc(p.name)}</b><small>${p.rk ? 'Rank ' + p.rk + ' · ' : ''}${fmt(t.stack)} chip</small>${tiSo(p)}</div></div>
       <div class="thrHint">Ném đồ <span><i class="chipI"></i>${fmt(w.chips)}</span></div>
       <div class="thrGrid">${ECO.THROW.map(it => { const c = ECO.throwCost(it.id, bb); return `<button data-id="${it.id}" aria-label="${it.name}" ${w.chips < c ? 'class="poor"' : ''}><img src="img/throw-${it.id}.webp" alt=""><small><i class="chipI"></i>${fmt(c)}</small></button>`; }).join('')}</div>
+      <button type="button" class="thrIm" id="thrIm">${G.biIm(i) ? 'Nghe lại người này' : 'Tắt chat và đồ ném người này'}</button>
       ${G.mode === 'sng' && G.sng && G.sng.started ? '' : '<button class="thrOut" id="thrOut">Mời rời bàn</button>'}`;
     A.avatarStyle($('thrAv'), p);
     card.style.top = Math.max(70, Math.min(560, y - 120)) + 'px';
     card.classList.toggle('r', x > 225); card.hidden = false; S('open');
     $('thrX').onclick = e => { e.stopPropagation(); closeCard(); };
+    $('thrIm').onclick = e => { e.stopPropagation(); const k = khoaIm(p); im.has(k) ? im.delete(k) : im.add(k); S('tap'); $('thrIm').textContent = G.biIm(i) ? 'Nghe lại người này' : 'Tắt chat và đồ ném người này'; };
     if ($('thrOut')) $('thrOut').onclick = e => { e.stopPropagation(); const t = target; closeCard(); S('tap'); if (G.botOut) G.botOut(t); };
     card.querySelectorAll('.thrGrid button').forEach(b => b.onclick = e => {
       e.stopPropagation(); const id = b.dataset.id, to = target;

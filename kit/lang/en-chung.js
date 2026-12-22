@@ -79,7 +79,7 @@ LpLang.add({
   "Bơi né lưới": "Swim past the nets",
   "Vuốt trái/phải để đổi làn, vuốt lên để nhảy qua san hô, vuốt xuống để lặn dưới lưới. Càng bơi xa càng nhiều Vàng.": "Swipe left/right to change lanes, up to leap over coral, down to dive under nets. The farther you swim, the more Gold.",
   "Chơi bài Poker": "Play Poker",
-  "Chọn bàn, ngồi vào ghế trống rồi bấm FOLD (bỏ), CHECK/CALL (theo) hay RAISE (tố). Chip dùng ở đây; hết Chip thì đổi từ Vàng ở Kho Vàng bên Plaza.": "Pick a table, take an empty seat, then tap FOLD, CHECK/CALL or RAISE. Chips are used here; out of chips? Convert Gold in the Plaza's Gold Vault.",
+  "Chọn bàn, ngồi vào ghế trống rồi bấm BỎ, XEM, THEO hay TỐ. Chip dùng ở đây; hết Chip thì đổi từ Vàng ở Kho Vàng bên Plaza.": "Pick a table, take an empty seat, then tap FOLD, CHECK, CALL or RAISE. Chips are used here; out of chips? Convert Gold in the Plaza's Gold Vault.",
   "Chơi thôi": "Let's play",
   "MẸO NHANH": "QUICK TIP",
   // kit/quests.js
@@ -541,6 +541,7 @@ LpLang.add({
   "Thiếu khóa.": "Missing key.",
   "Ghé Shop Plaza": "Visit the Plaza Shop",
   "Nơi dùng Vàng đổi khung ảnh đại diện.": "Spend Gold on avatar frames here.",
-  "Chọn bàn, ngồi vào ghế trống rồi bấm FOLD (bỏ), CHECK/CALL (theo) hay RAISE (tố). Chip dùng ở đây; hết Chip thì chạm số Vàng ở sảnh Card để đổi.": "Pick a table, take an empty seat, then tap FOLD, CHECK/CALL or RAISE. Chips are used here; if you run out, tap your Gold in the Card lobby to exchange.",
+  "Chọn bàn, ngồi vào ghế trống rồi bấm BỎ, XEM, THEO hay TỐ. Chip dùng ở đây; hết Chip thì chạm số Vàng ở sảnh Card để đổi.": "Pick a table, take an empty seat, then tap FOLD, CHECK, CALL or RAISE. Chips are used here; if you run out, tap your Gold in the Card lobby to exchange.",
   "Mua bàn, lưng bài và chip trang trí.": "Buy tables, card backs and decorative chips.",
+  "Bạn đã dùng hết lượt thêm giờ.": "You have used all your extra time.",
 });
