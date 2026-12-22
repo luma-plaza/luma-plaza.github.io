@@ -2,42 +2,46 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 22/12/2026, bởi Claude; web đang chạy `lpz-v356`, Card `lp-v151`; máy chủ `d2608539`, bản liền trước `fada6222`)
+## Hiện tại (cập nhật 22/12/2026 23:45, bởi Claude; web đang chạy `lpz-v356`, Card `lp-v151`; máy chủ `d2608539`, bản liền trước `fada6222`)
 
-- **Mục tiêu đang theo**: `docs/KE-HOACH-AAA.md`. Hệ 20 rank của LUMA CARD (`docs/KE-HOACH-RANK.md`) đã lên web; thứ Hai 28/12/2026 (`SEASON0` trong `poker/core/rank.js`) mùa đầu bắt đầu, tuần này là chạy thử, không thưởng.
-- **Vừa xong, đã lên web 22/12** (chi tiết: đầu `docs/LICH-SU-TRANG-THAI.md`):
-  - Bàn Card (`dab431d`, `lpz-v355`): khung avatar nằm dưới lá bài, nhãn BET đủ nền, nhãn dài không chui dưới 5 lá chung, số "+thắng" không đè tên (`kit/aaa.css`); chữ thắng tự thu nhỏ hoặc xuống dòng (`FX.stamp`, `poker/game/fx.js`). Chơi ván thật trên Chrome ẩn ở 3 cỡ máy, `audit-ui`, mọi phần của `npm test` đạt; bản thật khớp commit.
-  - Nhấn giữ 5 nút bật/tắt trong Cài đặt hiện chú thích (`kit/hold-tip.js`, bài `tools/thu-nhan-giu.js`).
-  - Bonbon: đường về, bản đồ màn, về đúng sảnh 2D/3D (`59cd9b7`, `996a4d6`, `lpz-v356`).
-  - Shop Plaza và khung theo rank (`cd01879`); hồ sơ, 64 thành tựu, nhiệm vụ, cân Vàng (`docs/KINH-TE-VANG.md`); hệ Rank (`4806a5c`); Reef quầng vàng.
-  - Tất cả chưa thử trên điện thoại thật và tài khoản Google thật.
+- **Mục tiêu đang theo**: Shop Plaza đợt 1 theo `docs/KE-HOACH-SHOP.md` (Sếp duyệt 22/12, gồm giá, danh hiệu không bán, giảm 20% hai món mỗi tuần). Mục tiêu lớn: `docs/KE-HOACH-AAA.md`.
+- **Vừa xong, CHƯA commit, CHƯA lên web, CHƯA deploy máy chủ**: mã Shop đợt 1.
+  - Shop: `plaza/shop.js`, `#shopOvl` trong `index.html`, cuối `plaza/plaza.css`. Danh mục, giá, luật mua: `poker/core/economy.js`. Vẽ khung, thẻ, danh hiệu: `kit/deo.js`. Nhạc sảnh và nghe thử: `kit/sound.js` (`lpNhacSanh`).
+  - Máy chủ: sổ đồ đã mua `w.own` và quà đầu (`server/src/{wallet,vault}.js`); khung, thẻ, danh hiệu cho bạn bè và bàn Card (`friends, room, table-do`); ảnh `s1..s6` (`rank, room`).
+  - Đã chạy và đạt: từng phần `npm test` (trừ i18n), `thu-shop`, `dem-nut-vang` các màn `shopplaza*` ở 3 cỡ máy, `thu-back`, `thu-nhan-giu`. Lúc đó phiên khác chưa sửa xong, nên phải chạy lại trước khi lên.
+  - Chưa thử: điện thoại thật, tài khoản Google thật, bàn online thật có đồ đeo.
 - **Đang dở**:
-  - **Lỗi mất lá bài ở ván đầu (chưa sửa, chờ Sếp)**: vào bàn khi hình trang trí chưa tải xong thì cuối `G.init` (`poker/game/app.js`, dòng `reskin(); if (G.T) { buildTable(); paintAll(); }`) dựng lại bàn, xóa `#cards` và chip cược; tới lượt mình mà không thấy bài. Gặp 1 trong 6 lần thử trên web thật. Hướng sửa: ở đó chỉ gọi `drawTable(); buildTableBacks(); reskin()`, không `buildTable()`. Kiểm: làm chậm tải hình, vào bàn ngay, tới lượt mình phải có 2 lá `#cards .card[data-seat="0"]`.
-  - **Shop Plaza đợt 1 (`docs/KE-HOACH-SHOP.md`, Sếp duyệt): viết xong, CHƯA commit, CHƯA lên web**, là phần lớn các tệp đang sửa trong `git status` (`plaza/`, `kit/deo.js`, `kit/sound.js`, `poker/`, `server/`). Chờ hình 12 thẻ tên, 6 ảnh theo `docs/YEU-CAU-CODEX-SHOP.md`: món chờ mang cờ `cho:1` trong `poker/core/economy.js`; có hình thì đổi ra `img/card-*.webp`, `img/av-s*.webp`, bỏ cờ, đặt `ra`. Kiểm: `node tools/thu-shop.js` (PHAN=1|2), `CHI=shopplaza node tools/dem-nut-vang.js`. Khi lên: tăng phiên bản, máy chủ trước, web sau. Giới hạn: người biết sửa máy vẫn gửi được mã đồ chưa mua; đồ mua trước 22/12 không có trong sổ `w.own`.
-  - **Phiên khác đang làm chung cây**: thẻ người chơi ở bàn (`poker/game/nguoi-ban.js`, `tools/thu-nguoi-ban.js`), tên "Khách 1234", dòng "mã bàn / Blind" của bàn online xếp lại hai hàng (`poker/game/online.js`). Chưa commit; tách phần khi commit.
-  - `server/src/index.js` bỏ mất `ng` khi chuyển bàn lên online, nên người máy có thể đổi ngôn ngữ và độ nói.
+  - Codex đang giao hình vào `nguon/codex-shop-20261222/` (không nằm trong git): lúc 23:40 có 5/18, là `the-lua-man, the-vinh-san-ho, the-cung-dien, nguoi-1, nguoi-6`; đã xem, đạt. Đơn: `docs/YEU-CAU-CODEX-SHOP.md`.
+  - 12 thẻ, 6 ảnh, 2 bộ và quà đầu đang ẩn bằng cờ `cho:1` trong `economy.js`.
+  - Phiên BLOCKS đang sửa thẻ người chơi bàn online (`poker/game/nguoi-ban.js`, `tools/thu-nguoi-ban.js`), chung tệp với Shop: `poker/game/{app,online,nem,friends}.js`, `game.css`, `poker/index.html`, `poker/core/nguoi.js`, `server/src/{room,table-do,friends}.js`. Họ chờ phần Shop commit trước. `i18n` thiếu câu "Khách {0}{1}" (`room.js`) là phần của họ, đã nhắn.
+  - Lỗi nhỏ cũ: `server/src/index.js` bỏ mất `ng` khi chuyển bàn lên online, người máy có thể đổi ngôn ngữ.
 - **Chờ Sếp**:
-  - Sửa lỗi mất lá bài rồi lên web luôn, hay chỉ sửa trên máy.
+  - Shop mới: chờ đủ 18 hình rồi lên (em khuyên), hay lên trước với khung, danh hiệu, nhạc?
   - Duyệt `docs/KE-HOACH-SWIM-4.md` (Swim thêm 4 chế độ).
-  - Reef: quầng vàng vừa mắt chưa (`?gio=21` xem đêm). iPhone không rung vì Safari không có lệnh rung; em khuyên chờ app iOS.
-  - Thử điện thoại, gửi FPS và tên máy: https://luma-plaza.github.io/swim/index.html?do=1, https://luma-plaza.github.io/sanh3d/index.html?fps, https://luma-plaza.github.io/fish/index.html, https://luma-plaza.github.io/bonbon/index.html?fps=1; bàn Card, rank, nhạc, nhắn tin bạn thật, chế độ máy bay.
+  - Reef: quầng vàng vừa mắt chưa (`?gio=21` xem đêm). iPhone không rung: chờ làm app iOS hay không.
+  - Thử điện thoại thật và Google thật: Rank, Shop, bàn Card, Bonbon. Gửi FPS và tên máy: https://luma-plaza.github.io/swim/index.html?do=1, https://luma-plaza.github.io/sanh3d/index.html?fps, https://luma-plaza.github.io/bonbon/index.html?fps=1
   - Cho xóa hay không 4 tệp Swim cũ (1,5 MB): `swim/audio/bgm-swim.m4a`, `swim/models/swim.glb`, `swim/img/bg-menu.webp`, `swim/img/menu-hero.webp`.
-- **Việc tiếp theo**: 1. Lỗi mất lá bài. 2. Xong và đưa Shop Plaza đợt 1 lên. 3. Thứ Hai 4/1/2027 xem lần chốt bảng rank và trả thưởng đầu tiên có đúng không. 4. Sửa theo số đo điện thoại, rồi đợt kế trong `docs/KE-HOACH-AAA.md`.
-- **Nợ cũ**: máy chủ thật còn tài khoản thử "Thu A", "Thu B"; Tip ở bàn online; gom cỡ chữ Card; cá Reef chưa chui qua lòng cầu; vào hoặc rời Card lần đầu khựng 0,1–0,2 giây.
-- **Lệnh** (từ gốc dự án): web thử cổng 8741; `cd server; npx wrangler dev --port 8787` rồi mở `poker/index.html?srv=dev`; `npm test`; `node tools/thu-rank.js <thư-mục-ảnh>`; `CHI=card-rank node tools/dem-nut-vang.js <thư-mục-ảnh> [360]`; `node tools/{thu-back,thu-offline}.js`; `python tools/bump.py <tệp…> --build --poker` rồi `node tools/kiem-tham-chieu.js`. Đẩy web và `npx wrangler deploy` phải **xin Sếp từng lần**.
+- **Việc tiếp theo**:
+  1. Đủ hình: đổi thẻ ra `img/card-*.webp`, ảnh ra `img/av-s1..s6.webp` (tên theo `id` trong `economy.js`), bỏ `cho`, đặt `ra` là ngày lên. Bài thử trong `poker/selftest.js`, `server/test-vault.mjs`, `tools/thu-shop.js` có đoạn dựa vào `cho`: sửa theo. Xem hình thật ở shop, danh sách bạn, chat.
+  2. Tăng phiên bản: `python tools/bump.py <tệp đã sửa…> --build --poker`, rồi `node tools/kiem-tham-chieu.js`. Chạy lại đủ bài thử.
+  3. Commit riêng phần Shop (`git add -p` ở tệp chung), nhắn phiên BLOCKS. Xin Sếp rồi đưa lên: **máy chủ trước, web sau**. `wrangler deploy` lấy cả phần dở của phiên khác trong thư mục, nên báo họ trước.
+  4. 28/12/2026 mùa rank đầu bắt đầu; 4/1/2027 xem lần chốt bảng và trả thưởng đầu tiên.
+  5. Shop đợt 2, 3 trong kế hoạch chưa làm, chưa được giao.
+- **Lệnh** (từ gốc dự án): web thử cổng 8741; `cd server; npx wrangler dev --port 8787`, mở `poker/index.html?srv=dev`. `npm test`. `PHAN=1 node tools/thu-shop.js <thư-mục-ảnh>` và `PHAN=2` chạy cùng lúc được (khoảng 1 phút). `CHI=shopplaza LECH=300 node tools/dem-nut-vang.js <thư-mục-ảnh>`. Đẩy web và deploy phải **xin Sếp từng lần**; `git fetch` trước khi đẩy.
 - **Đừng vấp**:
-  1. Nhiều phiên chung cây: chỉ `git add` tệp của mình, `git fetch` trước khi đẩy. Lên web riêng một việc: `git worktree add` từ `master`, áp phần của mình, `bump.py`, kiểm, đẩy; rồi `bump.py` lại ở cây chính. `bump.py` có thể hỏng giữa chừng khi tệp đang bị khóa: chạy `kiem-tham-chieu.js` và sửa trang còn số cũ, đừng chạy lại (sẽ tăng thêm một số).
-  2. Bài thử trình duyệt chạy lần lượt (trùng cổng thì hỏng giả); `thu-chat` chạy riêng; `test-room.mjs` đôi lúc hỏng ngẫu nhiên. `dem-nut-vang` báo "ĐÈ NHAU" giữa bảng nổi và thẻ phòng phía sau là bình thường.
-  3. Nút trong `.panel` dùng `data-a` bị mất nền vàng. Nhãn hành động ở ghế mang lớp theo tên lệnh (`.bub.bet`), dễ trùng lớp khác.
-  4. Quay lại máy chủ cũ: bản trước `4159a80d` làm mất tin nhắn, bản trước `18541225` làm hỏng nút xóa hồ sơ.
-  5. Trang mới cần `<meta name="color-scheme" content="dark">`; vùng kéo cần `touch-action:none`; chuyển trang gọi `LumaScene.go`; lớp mới khai với `kit/back.js`. Đổi dữ liệu lưu thì sửa `privacy.html`. Không sửa `poker/game/skin.js`.
-  6. Đừng sửa tay `bonbon/core/levels.js`, `fish/game/ca-hinh.js`. Tệp Swim mới phải vào importmap và `CORE` của `sw.js`. Câu ghép số cần mẫu dịch `{0}`.
-  7. GitHub Pages báo 503: `gh run rerun <mã> --failed`.
-- **Đọc thêm khi cần**: `docs/KE-HOACH-RANK.md`, `docs/LICH-SU-TRANG-THAI.md`.
+  1. Nhiều phiên cùng repo: chỉ `git add` phần của mình. Dòng sửa trong `.gitignore` và `bonbon/tools/tao-man.js` không thuộc Shop.
+  2. Máy bận thì `thu-back` hỏng giả: chạy riêng `node tools/thu-back.js <tên-phần> <số>`.
+  3. Nút trong `.panel` bị `kit/aaa.css` tô vàng; đừng dùng `data-fr`, `data-sk` cho việc khác vì `kit/look.css` xóa nền.
+  4. Đừng quay lại máy chủ trước `18541225` (hỏng nút xóa hồ sơ, bản cũ hơn nữa mất tin nhắn).
+  5. Không sửa `poker/game/skin.js`; `bonbon/core/levels.js`, `fish/game/ca-hinh.js` sinh tự động.
+  6. Giới hạn đã biết: hồ sơ bạn bè không gắn Google nên người sửa máy vẫn khoe được đồ chưa mua; đồ mua trước 22/12 không có trong sổ máy chủ.
+- **Đọc thêm khi cần**: `docs/KE-HOACH-SHOP.md`; Rank, Bonbon, Reef, nợ cũ: đầu `docs/LICH-SU-TRANG-THAI.md`.
 
 ## Quyết định còn hiệu lực (luật giao diện, nút, hộp hỏi ở `CLAUDE.md`)
 
 - 22/12: từ ván Card 151 trong ngày, thắng thua đều không tính điểm rank. Mức chặn 1.000 Vàng/ngày giữ nguyên.
+- 22/12: Shop Plaza bán đồ dùng chung bằng Vàng; danh hiệu không bán, chỉ mở bằng thành tựu; khung mặc định theo rank, khung mua đeo thay được. Đổi Vàng ra Chip làm trong Card.
+- 22/12: từ ván 151 trong ngày không tính điểm rank; mức chặn 1.000 Vàng/ngày giữ nguyên.
 - 22/12: nút Back của điện thoại là Back trong game; ở sảnh bấm hai lần là thoát.
 - 22/12: Swim mặc định dùng cá bậc thấp nhất (Cá Bảy Màu). Tạm bỏ gọi thoại, kể cả nút Messenger/Zalo, tới khi Sếp có hướng mới; chat bàn Poker lưu 60 tin.
 - 22/12: Shop Card kiểu gacha sang, 5 tầng hiếm, chỉ bán món hiện thật ở bàn; Tip dealer 1/2/3 BB.
