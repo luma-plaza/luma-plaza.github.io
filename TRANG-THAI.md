@@ -14,6 +14,7 @@
   - Đã kiểm ở bản sạch: selftest gốc và 5 game, `kiem-tham-chieu`, i18n, `thu-back`, `thu-vuot`, `thu-offline`, `thu-xem bonbon`, `node tools/thu-bonbon.js`, `xem-bonbon.js` (3 cỡ máy, bàn chơi). Chưa kiểm: điện thoại thật, nghe tiếng bằng tai, audit-ui ở bản đồ màn và bảng kết quả.
   - Khi đẩy web: tăng `?v=` của `kit/confirm.js`, `kit/lang/en-plaza.js` và số bản bằng `tools/bump.py … --build` (chưa làm vì phiên màn chờ đang sửa cùng tệp).
   - Sếp đã chốt: hết lượt vẫn dùng được Nước cứu để đi lại nước cuối (làm ở Đợt 2).
+- **Màn chờ vào Plaza bản mới đã lên web 22/12 (`lpz-v337`, commit `a03c9b3`)**: mặt tiền Plaza ban đêm, bóng đèn quanh cửa bật theo phần trăm, tải xong thì cửa mở vào phòng 3D thật. `docs/KE-HOACH-MAN-CHO.md` có kết quả đo, lệnh và chỗ dễ vấp. Chưa thử điện thoại thật. **Chỉ màn chờ lên web; Bonbon Đợt 0 và 1 vẫn chỉ ở máy.** Lần đẩy sau phải tăng `--build` lên quá 337.
 - **SWIM 3 đã lên web** (`79d502d`, xem mục 6 `docs/KE-HOACH-SWIM-3.md`). Thử thách ngày dùng đường mới từ 25/12.
 - Các việc trước đó: đầu `docs/LICH-SU-TRANG-THAI.md`.
 - **Chưa kiểm**:

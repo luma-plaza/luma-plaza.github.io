@@ -32,7 +32,7 @@ Người chơi đứng trước cửa Plaza ban đêm. **Tải tới đâu, mặ
 - Phần trăm nhích trong giây đầu, thời gian mở sảnh không chậm hơn bản cũ.
 - `npm test` đạt; vào từ game vẫn bỏ qua màn này.
 
-## Kết quả 22/12 (bản `lpz-v337`, chưa đẩy web)
+## Kết quả 22/12 (bản `lpz-v337`, đã lên web)
 
 - Dùng tranh **bản B** của Codex (`nguon/codex-man-cho-20261222/mat-tien-b.png`, nén còn 103 KB). 58 bóng đèn quanh cửa bật dần theo phần trăm.
 - Đo ở mạng 700 KB/giây: khung hình đầu và lúc sảnh sẵn sàng **ngang bản cũ** (khoảng 0,65 giây và 7–8 giây), không nhanh hơn vì nghẽn ở dung lượng tải. Cái được là phần trăm nhích ngay từ đầu. Cảnh mở cửa dài hơn cảnh mờ cũ khoảng 0,8 giây.
