@@ -807,7 +807,7 @@
     return 0;
   }
   const luckyLeft = () => (ls.get('lpEvSpinDay') === today() ? 0 : 1) + (ls.get('lpEvChestDay') === today() ? 0 : 1);
-  function paintLuckyDot() { const n = luckyLeft(), b = $('lkBan'); if (b) { b.classList.toggle('glow', n > 0); $('lkBanSub').textContent = n ? `Hôm nay còn ${n} lượt miễn phí chưa dùng` : 'Hôm nay đã dùng hết · mai có lượt mới'; } }
+  function paintLuckyDot() { const n = luckyLeft(), b = $('lkBan'); if (b) { b.classList.toggle('glow', n > 0); $('lkBanSub').textContent = n ? `Còn ${n} lượt hôm nay` : 'Đã dùng hết · mai có lượt mới'; } }
   function evGrant(prize, src) {
     syncSharedWallet();
     if (prize.gold) st.gold = (st.gold || 0) + prize.gold;
@@ -849,15 +849,15 @@
   }
   function lkRender() {
     const td = today(), spun = ls.get('lpEvSpinDay') === td, prize = ls.get('lpEvSpinPrize') || '';
-    const sp = $('lkSpin'); sp.disabled = spun || evSpinning; sp.textContent = spun ? 'Mai quay tiếp nhé' : evSpinning ? 'Đang quay…' : 'hoặc bấm để quay';
+    const sp = $('lkSpin'); sp.disabled = spun || evSpinning; sp.innerHTML = spun ? '<svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>' : evSpinning ? '…' : '<svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/></svg>'; sp.setAttribute('aria-label', spun ? 'Mai quay tiếp' : 'Bấm để quay'); sp.hidden = spun;
     const hn = $('lkHint'); if (hn) { hn.hidden = spun || evSpinning; }
-    $('lkRes').innerHTML = spun ? `Hôm nay trúng <b>${esc(prize)}</b>` : '';
-    $('lkSpinSub').textContent = spun ? 'Hôm nay bạn đã quay rồi · mai có lượt mới' : '1 lượt quay miễn phí mỗi ngày · có cơ hội nổ Jackpot +10 Vàng';
+    $('lkRes').innerHTML = spun ? `<svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b>${esc(prize)}</b>` : '';
+    $('lkSpinSub').hidden = true;
     const chestToday = ls.get('lpEvChestDay') === td, res = lsJ('lpEvChestRes');
-    $('lkChSub').textContent = chestToday ? 'Hôm nay bạn đã mở rương · mai có rương mới' : 'Chọn 1 trong 3 rương mỗi ngày';
+    $('lkChSub').hidden = true;
     $('lkChests').innerHTML = EV_CHEST_NAMES.map((nm, i) => {
       const open = chestToday && res, pk = open && res.pick === i, pz = open ? res.items[i] : null;
-      return `<button type="button" class="lkCh${open ? ' open' : ''}${pk ? ' picked' : ''}" data-chest="${i}"${open ? ' disabled' : ''} aria-label="Rương ${nm}">${CHEST_SVG(CHEST_COL[i])}<span class="lkRays"></span><span class="lkGlow"></span><b>${nm}</b><small>${pz ? esc(pz.label) : 'Chạm để mở'}</small>${pk ? '<em class="lkBadge">VỪA MỞ</em>' : ''}</button>`;
+      return `<button type="button" class="lkCh${open ? ' open' : ''}${pk ? ' picked' : ''}" data-chest="${i}"${open ? ' disabled' : ''} aria-label="Rương ${nm}">${CHEST_SVG(CHEST_COL[i])}<span class="lkRays"></span><span class="lkGlow"></span><small>${pz ? esc(pz.label) : ''}</small>${pk ? '<em class="lkBadge">VỪA MỞ</em>' : ''}</button>`;
     }).join('');
     $('lkChests').querySelectorAll('[data-chest]').forEach(b => { b.onclick = () => lkChest(+b.dataset.chest, b); });
     if (!lkDrawn) lkDraw();
@@ -880,7 +880,6 @@
       evGrant(prize, 'ev-chest');
       if (window.LumaSound) LumaSound.claim();
       toast('Mở rương ' + EV_CHEST_NAMES[pick] + ': nhận ' + prize.label + '!');
-      $('lkChSub').textContent = 'Bạn vừa mở rương ' + EV_CHEST_NAMES[pick] + ' · mai có rương mới';
       setTimeout(() => { $('lkChests').querySelectorAll('.lkCh').forEach((x, i) => { if (x !== btn) { x.classList.remove('away'); x.classList.add('open'); x.querySelector('small').textContent = items[i].label; } }); setTimeout(() => { pop.remove(); }, 400); }, 1300);
     }, 700);
   }

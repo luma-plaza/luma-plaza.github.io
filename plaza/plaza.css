@@ -595,3 +595,14 @@ html body .gdRow .gdBtn:not(.claim){background:none!important}
 .calHint[hidden]{display:none}
 html body .gdList .gdRow button.gdBtn:not(.claim){background:none!important;box-shadow:none!important}
 html body .ovl .ox{width:44px!important;height:44px!important;min-height:44px!important}
+
+/* ===== Vòng quay: bớt chữ — gợi ý ngắn có icon tay, nút quay là icon, rương chỉ còn hình ===== */
+.lkHint{display:flex;align-items:center;justify-content:center;gap:8px;font:600 12.5px/1 var(--font);color:#9dc3dc}
+.lkHint .ib{width:22px;height:22px;color:var(--gold-0)}
+#lkRes{display:flex;align-items:center;justify-content:center;gap:8px;min-height:30px;font:800 20px/1 var(--display);color:var(--gold-0)}
+#lkRes .ib{width:22px;height:22px;color:#9dffb0}
+html body #lkSpin{display:grid;place-items:center;width:48px;height:48px;margin:6px auto 0;padding:0;border-radius:50%!important;color:var(--gold-0)!important;background:none!important;box-shadow:inset 0 0 0 1.5px rgba(242,187,72,.5)!important}
+html body #lkSpin[hidden]{display:none}
+#lkSpin .ib{width:24px;height:24px}
+.lkDiv span{display:inline-grid;place-items:center;color:var(--gold-0)}.lkDiv .ib{width:22px;height:22px}
+.lkCh b{display:none}

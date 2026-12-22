@@ -1523,3 +1523,7 @@ html body #table #handEnd .heGo{position:relative;overflow:hidden;width:100%;min
 #handEnd .heGo s{position:absolute;left:10%;bottom:0;height:3px;width:80%;background:#f2bb48;transform-origin:left;animation:heBar linear forwards}
 @keyframes heBar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 #handEnd .heI{display:flex;flex-direction:column;align-items:center;gap:3px;margin-bottom:84px}
+
+/* E2 — vùng chạm đủ 44px cho "Tip cho dealer" và nút cài đặt ở bàn (chữ giữ nguyên chỗ) */
+html body #stage #dTip{padding:15px 14px!important;top:151px!important}
+html body #stage #tSet.img{width:44px!important}
