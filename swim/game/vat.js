@@ -69,6 +69,19 @@ const starTex = (() => {
 })();
 const pearlGeo = new THREE.SphereGeometry(.3, 18, 14);
 const pearlCoreMat = nuoc(new THREE.MeshStandardMaterial({map: pearlTex, roughness: .16, metalness: .1, emissive: 0xffe2ea, emissiveIntensity: .22}), {cau: .2, vien: 1.1, mu: 2.2});
+/* Ảnh phẳng của đúng viên ngọc trên đường (cùng màu vật liệu), dùng cho bảng điểm, viên đang bay và bảng kết quả.
+   Vẽ sẵn cả viền và bóng vào ảnh, không dùng dải màu SVG hay filter để máy nào cũng ra một màu. */
+function pearlPic() {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), m = pearlCoreMat.color, e = [255, 226, 234];
+  const mau = (r, g, b) => 'rgb(' + [r * m.r ** .4545, g * m.g ** .4545, b * m.b ** .4545].map((v, i) => Math.round(Math.min(255, v + (255 - v) * .12 * e[i] / 255))) + ')';   // màu vật liệu là tuyến tính, đổi về sRGB
+  x.shadowColor = 'rgba(8,40,70,.45)'; x.shadowBlur = 8; x.shadowOffsetY = 3;
+  const g = x.createRadialGradient(50, 44, 4, 64, 62, 56);
+  g.addColorStop(0, mau(255, 255, 255)); g.addColorStop(.4, mau(250, 241, 244)); g.addColorStop(.72, mau(226, 212, 224)); g.addColorStop(.9, mau(204, 196, 226)); g.addColorStop(1, mau(226, 226, 250));
+  x.fillStyle = g; x.beginPath(); x.arc(64, 62, 52, 0, Math.PI * 2); x.fill(); x.shadowColor = 'transparent';
+  x.strokeStyle = 'rgba(240,244,255,.85)'; x.lineWidth = 3; x.beginPath(); x.arc(64, 62, 50, 0, Math.PI * 2); x.stroke();
+  x.fillStyle = 'rgba(255,255,255,.95)'; x.beginPath(); x.ellipse(46, 40, 13, 8, -.6, 0, Math.PI * 2); x.fill();
+  return c.toDataURL();
+}
 /* Ngọc trai vẽ bằng InstancedMesh: tất cả ngọc (lõi, ánh sao) chỉ tốn 2 lệnh vẽ dù có hàng chục viên */
 const PEARL_MAX = 160;
 const iCore = new THREE.InstancedMesh(pearlGeo, pearlCoreMat, PEARL_MAX);
@@ -114,4 +127,4 @@ function shadowAdd(x, z, h, o, dz) {
   _p.set(x, .075, z); _q.setFromAxisAngle(AY, -h); _s.set(sz[0] * f, 1, sz[1] * f); _m.compose(_p, _q, _s); iShadow.setMatrixAt(S.sn++, _m);
 }
 
-export { pearlCoreMat, vatDau, vatDat, vatXong, views, shadowTex, _p, _q, _m, _one, _s, pearlBegin, pearlAdd, build, warnMat, shadowAdd, pearlEnd, iShadow };
+export { pearlCoreMat, pearlPic, vatDau, vatDat, vatXong, views, shadowTex, _p, _q, _m, _one, _s, pearlBegin, pearlAdd, build, warnMat, shadowAdd, pearlEnd, iShadow };

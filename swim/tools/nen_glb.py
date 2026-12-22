@@ -1,8 +1,8 @@
 # Nén models/the-gioi.glb: vị trí về int16, pháp tuyến về int8 (KHR_mesh_quantization); màu giữ 16 bit vì vùng hang rất tối.
-# Chạy sau tools/blender/build_swim2.py:  python swim/tools/nen_glb.py     (chạy lại trên tệp đã nén thì không làm gì)
-import json, os, struct
+# Chạy sau tools/blender/build_swim2.py:  python swim/tools/nen_glb.py     hoặc thêm tên tệp khác: bien-sau.glb     (chạy lại trên tệp đã nén thì không làm gì)
+import json, os, struct, sys
 import numpy as np
-P = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'models', 'the-gioi.glb')
+P = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'models', sys.argv[1] if len(sys.argv) > 1 else 'the-gioi.glb')
 b = open(P, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + n]); B = b[20 + n + 8:]
 if 'KHR_mesh_quantization' in j.get('extensionsUsed', []): print('Đã nén rồi'); raise SystemExit
 KIEU = {5126: '<f4', 5123: '<u2', 5125: '<u4', 5121: 'u1'}; SO = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}

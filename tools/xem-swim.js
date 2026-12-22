@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 /* Xem và đo LUMA SWIM bằng Chrome ẩn (luôn có chuyển động) và người chơi giả. Dùng để so trước/sau mỗi đợt.
-   Chạy: node tools/xem-swim.js <thư-mục-ảnh> [--cu=<thư-mục-swim-bản-cũ>] [menu canh phim ca nhip may]   (không ghi phần nào = làm hết)
+   Chạy: node tools/xem-swim.js <thư-mục-ảnh> [--cu=<thư-mục-swim-bản-cũ>] [menu canh phim ngoc ca nhip may]   (không ghi phần nào = làm hết)
    menu: màn chờ, đang chơi, tạm dừng, hết ván ở 3 cỡ máy + audit-ui · canh: 8 cảnh trong ván kèm số lệnh vẽ · phim: từng khung hình nhảy, đổi làn, va, chết, qua cua
+   ngoc: viên ngọc trên đường, lúc ăn, lúc bay và ở bảng điểm phải cùng một màu, với đủ 5 màu ngọc
    nhip: khung/giây khi CPU chậm 1 và 4 lần, số khối hình giữ trong bộ nhớ khi bơi xa · may: 1.200 ván người chơi giả (quãng đường, lý do thua, Vàng) */
 const { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
 const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(fs.existsSync);
-const TS = process.argv.slice(2), CU = (TS.find(a => a.startsWith('--cu=')) || '').slice(5), CAC = ['menu', 'doi', 'tieng', 'canh', 'phim', 'ca', 'may', 'nhip'];
+const TS = process.argv.slice(2), CU = (TS.find(a => a.startsWith('--cu=')) || '').slice(5), CAC = ['menu', 'doi', 'tieng', 'canh', 'phim', 'ngoc', 'ca', 'may', 'nhip'];
 const GOC = path.join(__dirname, '..'), OUT = path.resolve(TS.find(a => !a.startsWith('--')) || '.'), PHAN = process.env.XEM_SWIM_PHAN;
 const nghi = ms => new Promise(r => setTimeout(r, ms));
 const BOT = `window.__bot=function(g,R){const T=R.TYPES;
@@ -41,7 +42,7 @@ else (async () => {
     const anh=async(f,clip)=>fs.writeFileSync(path.join(OUT,f+'.jpg'),Buffer.from((await cmd('Page.captureScreenshot',{format:'jpeg',quality:88,clip})).data,'base64'));
     const mo=async(w=390,h=844,dsf=2)=>{await cmd('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:dsf,mobile:true});await cmd('Page.navigate',{url:B+'swim/index.html?fps=1&motion=1'});for(let i=0;i<80;i++){await nghi(100);try{if(await js('!!(window.SWIM&&window.__swim&&__swim.spr[1]&&document.readyState==="complete")'))break}catch(e){}}await nghi(900);await js(BOT);};
     await cmd('Page.enable');await cmd('Runtime.enable');await cmd('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
-    await cmd('Page.addScriptToEvaluateOnNewDocument',{source:`try{localStorage.setItem('lpGuide',JSON.stringify({off:1}));localStorage.setItem('lpPrefs',JSON.stringify({gfx:2,calm:false}));localStorage.setItem('lpSwimState',JSON.stringify({v:2,games:5,best:900,tutor:1,dist:3000}))}catch(e){}`+(PHAN==='phim'?`;(()=>{let T=1000,q=[];performance.now=()=>T;window.requestAnimationFrame=f=>{q.push(f);return q.length};window.__buoc=ms=>{for(let i=0;i<ms/16;i++){T+=16;const a=q;q=[];a.forEach(f=>f(T))}}})()`:'')});
+    await cmd('Page.addScriptToEvaluateOnNewDocument',{source:`try{localStorage.setItem('lpGuide',JSON.stringify({off:1}));localStorage.setItem('lpPrefs',JSON.stringify({gfx:2,calm:false}));localStorage.setItem('lpSwimState',JSON.stringify({v:2,games:5,best:900,tutor:1,dist:3000}))}catch(e){}`+(PHAN==='phim'||PHAN==='ngoc'?`;(()=>{let T=1000,q=[];performance.now=()=>T;window.requestAnimationFrame=f=>{q.push(f);return q.length};window.__buoc=ms=>{for(let i=0;i<ms/16;i++){T+=16;const a=q;q=[];a.forEach(f=>f(T))}}})()`:'')});
     if (PHAN==='menu') { for (const [w,h] of [[390,844],[360,640],[412,915]]) { await mo(w,h); await anh('menu-'+w); console.log(w,'menu',String(await js(`(async()=>{const v=await (0,eval)(await (await fetch('/tools/audit-ui.js')).text());return typeof v==='string'?v:JSON.stringify(v)})()`)).slice(0,500));
         await js('SWIM.start()'); await nghi(700); await anh('choi-'+w); console.log(w,'chơi',String(await js(`(async()=>{const v=await (0,eval)(await (await fetch('/tools/audit-ui.js')).text());return typeof v==='string'?v:JSON.stringify(v)})()`)).slice(0,500));
         await js('document.getElementById("pauseBtn").click()'); await nghi(400); await anh('dung-'+w); await js('LUMA_SWIM.over()'); await nghi(600); await anh('het-'+w);
@@ -71,6 +72,14 @@ else (async () => {
       await phim('nhay',`(()=>{${sach}})()`,'SWIM.R.jump(SWIM.g)'); await phim('lan',`(()=>{${sach}})()`,'SWIM.R.laneMove(SWIM.g,1)',15,16);
       await phim('va',`(()=>{${sach}g.obs.push({z:g.dist+5,lane:0,type:'rock',row:1,hit:false})})()`,'0'); await phim('chet',`(()=>{${sach}g.hearts=1;g.obs.push({z:g.dist+5,lane:0,type:'rock',row:1,hit:false})})()`,'0');
       await phim('cua',`(()=>{const g=SWIM.g;__toi(100,g=>{const t=g.turns.find(t=>!t.done);return t&&t.s-g.dist<14});})()`,'(()=>{const g=SWIM.g,t=g.turns.find(t=>!t.done);SWIM.R.turnTry(g,t.dir)})()',15,96); }
+    if (PHAN==='ngoc') { for (const mau of ['none','pink','violet','gold','black']) {
+      await cmd('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('lpSwimState',JSON.stringify({v:2,games:5,best:900,tutor:1,dist:3000,owned:['pearl:${mau}'],equip:{trail:'trail:none',frame:'frame:none',pearl:'pearl:${mau}'}}))`});
+      await mo(390,844,2); await js('SWIM.start();__buoc(400)'); await js(`(()=>{const g=SWIM.g;g.obs.length=0;g.nextZ=1e9;g.noTurns=g.noDecks=true;g.turns.length=0;g.decks.length=0;for(const z of [4,14,18])g.obs.push({z:g.dist+z,lane:0,type:'pearl',row:1,hit:false})})()`); await js('__buoc(32)');
+      const d=path.join(OUT,'_ngoc-'+mau); fs.mkdirSync(d,{recursive:true});
+      for (let i=0,n=0;i<60&&n<8;i++) { await js('__buoc(48)'); if (await js('SWIM.g.pearls')||i===0) { await js('for(const a of document.getAnimations())if(a.effect.target.className==="pFly"){a.pause();a.currentTime='+(n-1)*80+'}'); await anh('_ngoc-'+mau+'/'+n++,{x:0,y:30,width:390,height:560,scale:.75}); } }
+      require('child_process').spawnSync('ffmpeg',['-y','-v','error','-i',path.join(d,'%d.jpg'),'-vf','tile=4x2:padding=4','-frames:v','1',path.join(OUT,'ngoc-'+mau+'.jpg')]);
+      await js('for(const a of document.getAnimations())if(a.effect.target.className==="pFly")a.finish()'); await nghi(100); await anh('ngoc-so-'+mau,{x:250,y:30,width:140,height:50,scale:2});
+      await js('LUMA_SWIM.over()'); await js('__buoc(3000)'); await nghi(400); await anh('ngoc-het-'+mau,{x:30,y:390,width:330,height:120,scale:1.5}); } }
     if (PHAN==='ca') { await mo(1000,560,1.6);       // 8 loài cạnh nhau nhìn từ sau, rồi 5 biến dị
       await js(`(()=>{const s=__swim,T=s.THREE;for(const e of document.querySelectorAll('#stage>*'))if(e.id!=='cv')e.style.visibility='hidden';s.fishSpr.scale.setScalar(.001);
         const cv=document.getElementById('cv');Object.assign(cv.style,{position:'fixed',left:0,top:0,width:'1000px',height:'560px',zIndex:9999});document.body.appendChild(cv);

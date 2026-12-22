@@ -31,7 +31,7 @@ test('kỹ năng ghi "đổi làn nhanh" thì phải nhanh hơn cá thường, m
 
 test('ngã rẽ hang: nhiều ngọc hơn hẳn hải lưu; tổng ngọc cả ván không lệch quá 10%; chướng ngại không đổi', () => {
   const boi = (seed, chon, opt) => {                         // chon: -1 luôn rẽ hang, 1 luôn rẽ hải lưu, 0 xen kẽ
-    const g = R.newGame(R.mulberry(seed), 'none', 1, R.mulberry(seed + 999), opt), seen = new Set(), z = {n: 0, d: 0}, vat = new Set(); let d0 = 0, k = seed;
+    const g = Object.assign(R.newGame(R.mulberry(seed), 'none', 1, R.mulberry(seed + 999), opt), {tut: true}), seen = new Set(), z = {n: 0, d: 0}, vat = new Set(); let d0 = 0, k = seed;
     while (g.dist < 2500) {
       g.hearts = 99; R.step(g, .05); const t = g.turns.find(t => !t.done); if (t && t.s - g.dist < 15) R.turnTry(g, t.fork ? chon || (k++ % 2 ? 1 : -1) : t.dir);
       const re = g.chosenZone && g.dist < g.zoneUntil; if (re) z.d += g.dist - d0; d0 = g.dist;
@@ -128,10 +128,9 @@ test('dốc riêng 1 làn -> cầu Tầng 2, va chạm tách tầng, vùng cản
   // hết dốc xuống -> về Tầng 1
   g.dist = 10 + R.RAMP_L + R.DECK_L + R.DROP_L + 2; R.step(g, .016);
   eq(g.tier, 0);
-  eq(R.zoneAt(0), 'reef');
-  eq(R.zoneAt(150), 'cave');
-  eq(R.zoneAt(270), 'current');
-  assert.ok(R.speedMult(270) > 1, 'dòng hải lưu tăng tốc');
+  const cu = {duongCu: true};                                // thử thách ngày của ngày cũ giữ vòng 120 m
+  eq(R.zoneAt(0, cu), 'reef'); eq(R.zoneAt(150, cu), 'cave'); eq(R.zoneAt(270, cu), 'current');
+  assert.ok(R.speedMult(270, cu) > 1, 'dòng hải lưu tăng tốc');
 });
 
 test('sự kiện vui: vòng tăng tốc hoàng kim và rương ngọc trai kho báu', () => {
@@ -342,6 +341,61 @@ test('nhịp sau 1.900 m: có đoạn thở nhiều ngọc, cá mập đuổi, h
   assert(map > 60 && sua > 100, 'cá mập ' + map + ', sứa ' + sua);
   assert(ng.tho[0] / 50 > 1.5 * ng.cang[0] / 210, 'ngọc đoạn thở ' + (ng.tho[0] / 50).toFixed(1) + ' / đoạn căng ' + (ng.cang[0] / 210).toFixed(1));
   eq(R.dailyGame('2026-12-23').nhipCu, true); eq(R.dailyGame('2026-12-24').nhipCu, false);
+});
+
+test('hành trình: rạn nắng → hang hoặc hải lưu theo lần rẽ → xác tàu → vực đêm → trộn đủ năm chặng', () => {
+  eq(R.zoneAt(0), 'reef'); eq(R.zoneAt(599), 'reef'); eq(R.zoneAt(700), 'cave'); eq(R.zoneAt(700, {vungChon: 'current'}), 'current'); eq(R.zoneAt(1300), 'wreck'); eq(R.zoneAt(2300), 'abyss');
+  const v = new Set(); for (let s = 3510; s < 5000; s += 10) v.add(R.zoneAt(s)); eq(v.size, 5); for (const m of R.CHANG) eq(m % 12, 0, 'mốc chặng phải đúng biên đoạn đường');
+  for (let k = 1; k <= 20; k++) { const g = R.newGame(R.mulberry(k)); for (let i = 0; i < 400; i++) { g.dist += 10; R.gen(g); g.obs = g.obs.filter(o => o.z > g.dist - 6); }
+    for (const t of g.turns) { assert(t.s <= R.WHALE_S - 24 || t.s >= R.WHALE_S + R.WHALE_L, 'cua giữa cảnh cá voi'); if (t.fork) assert(t.s < 1140 || t.s > 3504, 'ngã ba trong xác tàu hoặc vực'); } }
+});
+
+test('ngã ba: cảnh chỉ đổi từ góc rẽ trở đi, không đổi ngay dưới chân lúc vừa vuốt', () => {
+  const g = R.newGame(seeded(21)); g.noDecks = true; g.turns = [{s: 300, dir: 1, done: false, ok: false, fork: true, leftZone: 'cave', rightZone: 'current'}]; g.segs = [{s0: 0, x: 0, z: 0, h: 0}, {s0: 300, x: 0, z: -300, h: Math.PI / 2}]; g.dist = 292;
+  eq(R.turnTry(g, -1), true); eq(R.zoneAt(295, g), 'reef'); eq(R.zoneAt(305, g), 'cave'); eq(R.zoneAt(700, g), 'cave');
+});
+
+test('tốc độ liền mạch: vào và ra hải lưu, vòng tăng tốc, lướt đều không đổi quá 0,3 m/giây mỗi khung; lướt không vượt trần 1,5 lần', () => {
+  let to = 0, max = 0, vung = new Set();
+  for (let k = 1; k <= 12; k++) { const g = R.newGame(R.mulberry(k)); g.noTurns = true; g.turns.length = 0; g.segs.length = 1; g.vungChon = 'current'; g.dist = k % 2 ? 560 : 3400; let v = 0;
+    for (let i = 0; i < 2600; i++) { g.invul = 9; g.hearts = 3; if (i % 400 === 200) g.boostT = 2.2; if (i % 700 === 300) { g.da = 1; g.luot = R.LUOT_T; } const d = g.dist; R.step(g, 1 / 60); const n = (g.dist - d) * 60; if (i) to = Math.max(to, Math.abs(n - v)); v = n; max = Math.max(max, g.nhan); vung.add(R.zoneAt(g.dist, g)); } }
+  assert(vung.has('current')); assert(to <= .3, 'đổi tốc độ ' + to.toFixed(2)); assert(max <= 1.5001 && max > 1.3, 'nhân ' + max);
+});
+
+test('mỏ neo: quét qua hai làn bị chặn, không bao giờ chạm làn trống; đứng đúng nhịp thì lọt', () => {
+  let co = 0;
+  for (let k = 1; k <= 20; k++) { const g = R.newGame(R.mulberry(k)); g.dist = 1210; g.obs.length = 0; g.nextZ = 1230; g.noDecks = true; g.decks.length = 0; for (let i = 0; i < 60; i++) { g.dist += 12; R.gen(g); }
+    for (const o of g.obs.filter(o => o.type === 'anchor')) { co++; const tr = g.rows.find(r => r.row === o.row).free; assert(tr !== o.lane && tr !== o.to); for (let t = 0; t < 3; t += .05) assert(Math.abs(R.neoX(o, t) - R.laneX(tr)) > R.LANE_W * .45 + .3, 'quét vào làn trống'); } }
+  assert(co > 60, 'số mỏ neo ' + co);
+  const thu = lech => { const g = R.newGame(seeded(1)); clear(g); g.obs.push({z: 6, lane: 0, to: -1, type: 'anchor', dyn: 'neo', go: true, row: 9, hit: false}); g.t = lech; run(g, 1); return g.hearts; };
+  const kq = new Set(); for (let t = 0; t < 2.3; t += .2) kq.add(thu(t)); eq(kq.size, 2, 'phải có lúc va, có lúc lọt');
+});
+
+test('cá đèn lồng: bật đèn ít nhất nửa giây rồi mới lao, đứng yên thì va, đổi làn thì thoát', () => {
+  const lam = ne => { const g = R.newGame(seeded(1)); clear(g); g.noTurns = g.noDecks = true; g.turns.length = g.decks.length = 0; g.dist = 2300; g.obs.push({z: 2360, lane: 0, type: 'lantern', dyn: 'den', row: 9, hit: false}); const o = g.obs[0]; let bat = 0, lao = 0; for (let i = 0; i < 300 && !g.over; i++) { const z = o.z; R.step(g, 1 / 60); for (const e of R.drain(g)) if (e.e === 'lantern') { bat = g.t; if (ne) R.laneMove(g, 1); } if (!lao && o.z < z) lao = g.t; } return {h: g.hearts, cho: lao - bat}; };
+  const a = lam(false), b = lam(true); eq(a.h, 2); eq(b.h, 3); assert(a.cho >= .45, 'báo trước ' + a.cho);
+});
+
+test('Đà bơi: né sát, cua, ngọc liên tiếp làm đầy; va là mất; đầy thì lướt, hút ngọc, phá san hô và đá nhưng không phá lưới', () => {
+  let g = R.newGame(seeded(1)); clear(g); for (let i = 0; i < 8; i++) put(g, 'pearl', 0, 2 + i * 2); run(g, 1.6); assert(g.da > .05 && g.da < .5, 'đà ' + g.da); eq(g.maxChuoi, 8);
+  put(g, 'rock', 0, 2); run(g, .4); eq(g.hearts, 2); eq(g.da, 0, 'va là mất đà');
+  g = R.newGame(seeded(1)); clear(g); g.da = .999; put(g, 'pearl', 0, 1); put(g, 'pearl', 0, 2); put(g, 'pearl', 0, 3); run(g, .4); assert(g.luot > 3 && g.nLuot === 1); assert(R.drain(g).some(e => e.e === 'luot'));
+  put(g, 'coral', 0, 4); put(g, 'rock', 0, 9); put(g, 'pearl', 1, 6); const p = g.pearls, b = g.bonus; run(g, .8); eq(g.hearts, 3); eq(g.nPha, 2); eq(g.pearls, p + 1, 'hút ngọc làn bên'); eq(g.bonus, b + 10 + R.PEARL_BONUS * 2, 'ngọc gấp đôi khi lướt');
+  put(g, 'net', 0, 3); run(g, .3); eq(g.hearts, 2); eq(g.luot, 0);
+  g = R.newGame(seeded(1)); clear(g); g.da = 1; g.luot = R.LUOT_T; run(g, R.LUOT_T + .1); eq(g.luot, 0); eq(g.da, 0); assert(g.invul > .4, 'hết lướt được che chở một nhịp');
+  g = R.dailyGame('2026-12-24'); clear(g); g.da = .9; put(g, 'pearl', 0, 2); run(g, .4); eq(g.nLuot, 0, 'thử thách ngày cũ không có Đà bơi');
+});
+
+test('vuốt ở làn ngoài cùng: không đổi làn nhưng có báo để phản hồi', () => {
+  const g = R.newGame(seeded(1)); clear(g); R.laneMove(g, 1); R.drain(g); eq(R.laneMove(g, 1), false); const e = R.drain(g); eq(e.length, 1); eq(e[0].e, 'mep'); eq(e[0].dir, 1);
+});
+
+test('Sổ hành trình: từng mục một, cộng dồn qua ván, bốn mục một huy hiệu, lưu và đọc lại đúng, hết sổ không lỗi', () => {
+  const sv = R.newSave(), g = R.newGame(seeded(1)); clear(g); eq(R.SO.length, R.SO_TRANG.length * 4); eq(R.soXong(sv, g), null);
+  g.dist = 700; g.pearls = 25; g.near = 3; eq(R.soXong(sv, g).i, 0); eq(R.soXong(sv, g).i, 1); eq(R.soXong(sv, g).trang, null); const t = R.soXong(sv, g); eq(t.i, 3); eq(t.trang.ten, 'Rạn nắng'); eq(R.soXong(sv, g), null);
+  sv.so = 9; const a = R.newGame(seeded(1)); clear(a); a.so0 = 0; a.pearls = 120; eq(R.soNay(sv, a).co, 120); R.soHetVan(sv, a); eq(sv.soN, 120); const b = R.newGame(seeded(1)); clear(b); b.pearls = 200; eq(R.soNay(sv, b).co, 300); assert(R.soXong(sv, b)); eq(sv.soN, 0);
+  const l = R.normalizeSave(JSON.parse(JSON.stringify(Object.assign(sv, {so: 9, soN: 50})))); eq(l.so, 9); eq(l.soN, 50); eq(R.normalizeSave({so: 999}).so, R.SO.length); eq(R.normalizeSave({best: 5}).so, 0);
+  sv.so = R.SO.length; eq(R.soNay(sv, g), null); eq(R.soXong(sv, g), null); R.soHetVan(sv, g);
 });
 
 test('mẫu hàng: làn trống liền kề nhau (≤1 làn trước 600 m, ≤2 sau đó), hàng nhảy/lặn đủ giãn cách', () => {

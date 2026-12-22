@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { S, R, save, $, calm, lsJ } from 'swim/chung';
 import { dotTex, scene, bubbleTex, renderer } from 'swim/canh';
-import { pearlCoreMat, shadowTex } from 'swim/vat';
+import { pearlCoreMat, pearlPic, shadowTex } from 'swim/vat';
 import { dungCa, LOAI } from 'swim/ca-loai';
 
 /* ---------- trang trí đã mua: vệt nước sau cá, khung số mét, màu ngọc trai ---------- */
@@ -19,6 +19,7 @@ function applyCosmetics() {
   m.className = 'rnMeters' + (fr === 'none' ? '' : ' fr-' + fr);
   const pe = R.equipped(save, 'pearl');
   { const none = pe.id === 'pearl:none'; pearlCoreMat.color.set(none ? '#ffffff' : pe.color).lerp(new THREE.Color('#ffffff'), none ? 0 : .22); }
+  $('stage').style.setProperty('--ngoc', 'url(' + pearlPic() + ')');   // bảng điểm, viên đang bay, bảng kết quả dùng cùng viên này
 }
 function trailStep(dt, x, y, speed, tt) {
   trail.visible = trailId !== 'trail:none' && !calm() && S.mode === 'play';
