@@ -1,5 +1,5 @@
 /* LUMA PLAZA — service worker cơ bản (mạng trước cho mã, bộ nhớ đệm trước cho ảnh/phông). */
-const BAN = 'lpz-v335';
+const BAN = 'lpz-v336';
 const CORE = ['./', 'index.html', 'sanh3d/index.html', 'sanh3d/sanh3d.js', 'sanh3d/phong.js', 'sanh3d/do-vat.js', 'vendor/three.module.min.js', 'vendor/three.core.min.js', 'vendor/addons/loaders/GLTFLoader.js', 'vendor/addons/utils/BufferGeometryUtils.js', 'sanh3d/room/room.glb', 'swim/index.html', 'swim/core/swim.js', 'swim/game/swim.js', 'swim/game/xem.js', 'swim/game/chung.js', 'swim/game/do.js', 'swim/game/moc-ban.js', 'swim/game/nuoc.js', 'swim/game/ca-loai.js', 'swim/game/mo-hinh.js', 'swim/game/canh.js', 'swim/game/vat.js', 'swim/game/duong.js', 'swim/game/ca.js', 'swim/game/hieu-ung.js', 'swim/game/giao-dien.js', 'swim/game/dieu-khien.js', 'swim/game/sound.js', 'swim/audio/tieng.js', 'swim/audio/tieng.m4a', 'swim/game/swim.css', 'swim/models/the-gioi.glb', 'swim/models/bien-sau.glb', 'swim/models/road.glb', 'swim/img/road_bake.webp', 'swim/img/road_bake_sd.webp', 'swim/img/road_detail.webp', 'swim/img/road_normal.webp', 'sanh3d/room/bake_shell.webp', 'sanh3d/room/env.webp', 'sanh3d/room/bake_props.webp', 'manifest.webmanifest', 'privacy.html', 'cai-dat.html', 'icons/icon-512.png', 'icons/favicon-32.png', 'icons/icon.svg', 'kit/i18n.js', 'kit/lang/en-chung.js', 'kit/lang/en-plaza.js', 'blocks/lang/en.js', 'swim/lang/en.js', 'fish/lang/en.js', 'kit/kit.css', 'kit/aaa.css', 'kit/ready.css', 'kit/icons.js', 'kit/goiy.js', 'kit/friends-live.js', 'kit/bang.js', 'kit/live.js', 'kit/live.css', 'kit/xem.js', 'xem.html', 'kit/confirm.js', 'kit/back.js', 'kit/fullscreen.js', 'kit/guide.js', 'kit/quests.js', 'kit/sound.js', 'kit/goldfx.js', 'kit/dragscroll.js', 'plaza/plaza.css', 'core/plaza.js', 'plaza/plaza.js',
   'img/reef-hall-portrait.webp', 'img/reef-hall-wide.webp',
   'img/reef-depth.webp', 'fish/core/shoal.js', 'fish/game/scene.js', 'fish/game/water.js', 'fish/game/ca-hinh.js', 'fish/game/ca3d.js', 'fish/game/sound.js', 'fish/audio/tieng.js', 'fish/audio/tieng.m4a', 'fish/img/be-ngot.webp', 'fish/img/be-thuysinh.webp', 'fish/img/be-hoanggia.webp',
@@ -46,12 +46,14 @@ const CORE = ['./', 'index.html', 'sanh3d/index.html', 'sanh3d/sanh3d.js', 'sanh
   'bonbon/index.html', 'bonbon/core/match3.js', 'bonbon/core/levels.js', 'bonbon/game/bonbon.js', 'bonbon/game/sound.js', 'bonbon/game/juice.js', 'bonbon/audio/tieng.js', 'bonbon/audio/tieng.m4a', 'bonbon/game/bonbon.css', 'bonbon/lang/en.js', 'bonbon/img/bonbons.webp', 'bonbon/img/bg.webp', 'bonbon/img/things.webp', 'bonbon/img/logo.webp', 'bonbon/img/menu-hero.webp',
   'img/i6-chest.webp', 'img/i6-vault.webp', 'img/i6-friends.webp', 'swim/img/logo.webp', 'img/i6-calendar.webp', 'img/i6-gift.webp', 'img/i6-gear.webp', 'img/i6-profile.webp', 'img/i6-lobby.webp'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(BAN).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== BAN).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+// Plaza (lpz-v…) và Card (lp-v…) chung một địa chỉ web nên chung chỗ lưu: chỉ dọn bản cũ của mình; đọc kho của mình trước, mất mạng mới mượn kho bên kia (Card dùng chung kit/)
+const tim = (r, o) => caches.open(BAN).then(c => c.match(r, o)), muon = r => tim(r, { ignoreSearch: true }).then(h => h || caches.match(r, { ignoreSearch: true })).then(h => h || Response.error());
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== BAN && !k.startsWith('lp-v')).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== location.origin || r.headers.has('range')) return;   // nhạc/video xin từng đoạn (Range): để trình duyệt tự lấy
   const code = /\.(html|js|css|json|webmanifest)$/.test(u.pathname) || u.pathname.endsWith('/');
   const put = res => { if (res && res.ok && res.type === 'basic') { const c = res.clone(); caches.open(BAN).then(x => x.put(r, c)); } return res; };
-  if (code) e.respondWith(fetch(r).then(put).catch(() => caches.match(r, { ignoreSearch: true })));
-  else e.respondWith(caches.match(r).then(hit => hit || fetch(r).then(put)));
+  if (code) e.respondWith(fetch(r).then(put).catch(() => muon(r)));
+  else e.respondWith(tim(r).then(hit => hit || fetch(r).then(put).catch(() => muon(r))));
 });

@@ -2,10 +2,11 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 22/12/2026, bởi Claude; web `lpz-v335`, Card `lp-v140`)
+## Hiện tại (cập nhật 22/12/2026, bởi Claude; web `lpz-v336`, Card `lp-v141`)
 
 - **Mục tiêu đang theo**: nâng cấp **chiều dọc** toàn Plaza (`docs/KE-HOACH-AAA.md`); mở rộng nội dung để sau.
 - **Đã lên web 22/12 (`lpz-v335` = v0.3.35, Card `lp-v140`; máy chủ `4159a80d`): bỏ gọi thoại, nâng cấp nhắn tin 1-1** (`docs/KE-HOACH-CHAT.md`). Màn chat `plaza/nhan-tin.js`, đường báo tin ở `kit/friends-live.js`, máy chủ `server/src/friends.js` (mỗi cuộc trò chuyện một khóa `c:<mã>`, tự chuyển `s.chat` cũ; không quay lại máy chủ bản cũ được nếu muốn giữ tin nhắn). Số phiên bản hết kẹt 0.3.0, nay tự theo build (`tools/bump.py`: build 335 = v0.3.35). Kiểm: `cd server; npx wrangler dev --port 8787` rồi `node tools/thu-chat.js <thư-mục-ảnh> [360x640|390x844|412x915] [lệch-cổng] [vi|en]`. Thử web thật: thêm `WEB=https://luma-plaza.github.io`. Đã đạt ở 3 cỡ máy và trên web thật, bàn phím mới giả lập. Chưa thử điện thoại thật.
+- **Đã lên web 22/12 (`lpz-v336` = v0.3.36, Card `lp-v141`): Plaza và Card hết xóa kho lưu ngoại tuyến của nhau** (`sw.js`, `poker/sw.js`: chỉ dọn bản cũ của mình, mất mạng thì mượn kho bên kia). Kiểm: `node tools/thu-offline.js` (`OLD=1` để so với HEAD).
 - **BONBON, việc bàn giao cho phiên khác**: đọc `docs/KE-HOACH-BONBON-2.md` (mục 10 là sổ tay kỹ thuật cho người làm thay). **Chưa sửa dòng mã nào.**
   - Làm trước: **Đợt 0** (vá lỗi; nặng nhất là tắt game giữa Mưa Bonbon thì mất sao và Vàng) và **Đợt 1** (kẹo vỡ bay về quầy mục tiêu, điểm chạy theo nhịp nổ). Xong Đợt 1 thì dừng cho Sếp chơi thử.
   - **Sếp chốt 22/12: hết lượt vẫn dùng được Nước cứu** để đi lại nước cuối (làm ở Đợt 2). Chưa trả lời: sau Đợt 1 có làm tiếp các đợt còn lại không.
