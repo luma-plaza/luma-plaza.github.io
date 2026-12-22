@@ -615,3 +615,16 @@ body.calm .rvl .rvRays,body.calm .rvl.shaking .rvEgg{animation:none}
 body.calm .rvl .rvOd.cur,body.calm .rvl .rvOd.lock{transition:none}
 body.calm .rvl.quake{animation:none}
 @media (max-height:700px){.rvOdds{top:calc(env(safe-area-inset-top,0px) + 10px)}.rvOd{padding:4px 2px 3px}.rvOd b{font-size:13px}}
+
+/* ===== Màn bể: chữ → biểu tượng, một nhịp nhìn (docs/THIET-KE-UI.md) ===== */
+.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
+.careTitle span{display:inline-flex;align-items:center;gap:4px;font:800 14px/1 var(--display);color:#9dc3dc}
+.careTitle span.hot{color:#ff8f86}
+.careTitle b{font:600 12.5px/1 var(--font);color:#b7d3e6;letter-spacing:.04em}
+.fTag .ic{width:15px;height:15px;vertical-align:-3px}
+html body .reef .rActions{justify-content:center;gap:0}
+html body .reef .rActions button{flex:1;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:none!important;border:0!important;box-shadow:none!important;color:#cfe3f2!important;font:700 14px/1 var(--display)}
+html body .reef .rActions button+button{border-left:1px solid rgba(255,255,255,.16)!important}
+html body .reef .rActions button .ic{width:22px;height:22px}
+html body .reef .rActions button:disabled{opacity:.55}
+.sectionTitle small .miniBtn{display:inline-flex;align-items:center;gap:5px}

@@ -187,17 +187,20 @@
     $('tankBg').style.filter = tk.filter || 'none';
 
     const hungry = list.filter(f => A.fishStage(f).hungry).length;
-    $('careStatus').textContent = hungry ? hungry + ' cá đang đói' : list.length ? 'Cá đã no' : '';
+    $('careStatus').innerHTML = hungry ? IC.bowl + hungry : list.length ? IC.ok : '';
+    $('careStatus').setAttribute('aria-label', hungry ? hungry + ' cá đang đói' : list.length ? 'Cá đã no' : '');
+    $('careStatus').classList.toggle('hot', !!hungry);
+    $('styleTank').innerHTML = IC.brush; $('styleTank').setAttribute('aria-label', 'Trang trí bể');
 
 
     const cost = A.nextSlotCost(tkState.slots);
     const btnEx = $('btnExpand');
     if (cost === null) {
       btnEx.disabled = true;
-      btnEx.textContent = `Đã đủ ${A.MAX_SLOTS}/${A.MAX_SLOTS} ô`;
+      btnEx.innerHTML = IC.slot + A.MAX_SLOTS + '/' + A.MAX_SLOTS;
     } else {
       btnEx.disabled = w.gold < cost;
-      btnEx.innerHTML = `+1 ô (${cost}<i class="gI"></i>)`;
+      btnEx.innerHTML = `${IC.slot}${cost}<i class="gI"></i>`; btnEx.setAttribute('aria-label', 'Mở thêm 1 ô, giá ' + cost + ' Vàng');
     }
 
     const canOrd = st.orders.some(o => !o.claimed && st.fish.some(f => f.mature && f.speciesId === o.speciesId && (o.variant !== 'gold' || A.isMutant(f.variant))));
@@ -227,8 +230,15 @@
     }).join('');
   }
 
+  const IC = {
+    bowl: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11h18a9 9 0 0 1-18 0zM8 7c0-1.5 1-1.5 1-3M12 7c0-1.5 1-1.5 1-3M16 7c0-1.5 1-1.5 1-3"/></svg>',
+    ok: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    brush: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4c-5 2-9 6-11 10l3 3c4-2 8-6 8-13zM9 14c-3 0-4 2-4 4 0 1-1 2-2 2 3 1 8 0 8-4"/></svg>',
+    slot: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM16.5 13v7M13 16.5h7"/></svg>',
+    fish: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c3-5 9-6 13-2l5-3v10l-5-3c-4 4-10 3-13-2z"/><circle cx="8" cy="11" r="1"/></svg>'
+  };
   function fishTag(f, info) {
-    return info.mature ? 'Bán +' + A.sellPrice(f) + '<i class="gI"></i>' : info.hungry ? 'Đói' : fmtTime(info.remainSec);
+    return info.mature ? '+' + A.sellPrice(f) + '<i class="gI"></i>' : info.hungry ? IC.bowl : fmtTime(info.remainSec);
   }
 
   // Thanh thời gian lớn nổi trên đầu cá (hiện khi chạm vào cá, tự mờ dần).
@@ -294,7 +304,7 @@
     $('panelCount').textContent = {tank:'', shop:'', orders:st.orders.filter(o => o.claimed).length + '/3 đơn', book:collected + '/24 đã sưu tầm'}[tab];
     if (tab === 'tank') { // tổng số cá + nút mở bảng liệt kê cá trong bể
       const tl = A.fishInTank(st, st.activeTank), slots = (st.tanks[st.activeTank] || {}).slots || tl.length;
-      $('panelCount').innerHTML = `<button type="button" class="miniBtn" data-tank-list="1">${tl.length}/${slots} cá · Xem tất cả ›</button>`;
+      $('panelCount').innerHTML = `<button type="button" class="miniBtn" data-tank-list="1">${IC.fish}${tl.length}/${slots} ›</button>`; $('panelCount').firstChild.setAttribute('aria-label', 'Xem tất cả cá trong bể');;
     }
     if (scene.panel(tab,decor,body)) return;
     if (tab === 'tank') {

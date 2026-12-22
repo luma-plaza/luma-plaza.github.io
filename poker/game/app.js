@@ -457,7 +457,7 @@
       // hành động đặt trước
       if (G.pre === 'checkfold') { G.pre = null; syncPre(); return res({ type: L.canCheck ? 'check' : 'fold' }); }
       if (G.pre === 'callany') { G.pre = null; syncPre(); return res({ type: L.canCheck ? 'check' : 'call' }); }
-      heroResolve = a => { clearInterval(turnTimer); ring(HERO, 0); $('heroArc').classList.remove('on'); $('seat0').classList.remove('turn'); $('actions').classList.add('off'); closeRaise(); heroResolve = null; res(a); };
+      heroResolve = a => { clearInterval(turnTimer); ring(HERO, 0); $('heroArc').classList.remove('on'); $('seat0').classList.remove('turn'); $('actions').classList.add('off'); closeRaise(); heroResolve = null; $('quickBet').classList.add('off'); res(a); };
       $('preAct').hidden = true;
       $('aFold').disabled = false;
       const allinCall = L.canCall && L.toCall >= L.stack;
@@ -465,7 +465,7 @@
       $('aRaise').disabled = !L.canRaise;
       $('aRaise').innerHTML = !L.canRaise ? 'RAISE' : L.minTo >= L.maxTo ? `ALL-IN<small>${fmt(L.maxTo)}</small>` : L.highBet ? 'RAISE' : 'BET';
       G.L = L; $('actions').classList.remove('off'); $('seat0').classList.add('turn'); bubble(HERO, 'turn'); LP.buzz('light');
-      if (G.onHeroTurn) G.onHeroTurn(L);
+      paintQuick(L); if (G.onHeroTurn) G.onHeroTurn(L);
       const online = G.mode === 'online'; let t0 = Date.now() - (ms != null ? TURN_MS - Math.max(0, Math.min(TURN_MS, ms)) : 0), warned = false, lastSec = 99, hkHero = false;
       turnTimer = setInterval(() => {
         if (!online && G.paused()) { t0 += 100; return; } // có hộp nổi (Thầy chỉ bài, xác nhận, cài đặt…): dừng đồng hồ
@@ -501,6 +501,22 @@
     q.innerHTML = opts.map(o => `<button data-to="${o[1]}">${o[0]}<small>${fmt(o[1])}</small></button>`).join('');
     q.querySelectorAll('button').forEach(b => b.onclick = () => setRaise(+b.dataset.to));
     setRaise(G.coachTo && G.coachTo >= L.minTo ? G.coachTo : L.minTo); $('raisePanel').classList.add('on'); S('slide');
+  }
+  // Tố nhanh một chạm: ½ pot, ⅔ pot, pot, all-in. Chạm là tố luôn; nhớ mức dùng gần nhất (tô vàng).
+  function quickTo(L, f) {
+    const pot = L.pot + L.toCall, bb = G.T.bb; let to = L.highBet + L.toCall + Math.round(pot * f);
+    to = Math.max(L.minTo, Math.min(L.maxTo, to)); if (to < L.maxTo) to = Math.max(L.minTo, Math.round(to / (bb / 2)) * (bb / 2));
+    return to;
+  }
+  function paintQuick(L) {
+    const q = $('quickBet'); if (!L.canRaise || L.minTo >= L.maxTo) { q.classList.add('off'); return; }
+    const raw = [['½', .5], ['⅔', 2 / 3], ['POT', 1]], seen = new Set(), opts = [];
+    for (const [n, f] of raw) { const to = quickTo(L, f); if (to >= L.maxTo || seen.has(to)) continue; seen.add(to); opts.push([n, to, n]); }
+    opts.push(['ALL-IN', L.maxTo, 'ALL-IN']);
+    let last = ''; try { last = localStorage.getItem('lpQuickBet') || ''; } catch (e) {}
+    q.innerHTML = opts.map(o => `<button type="button" data-to="${o[1]}" data-k="${o[2]}"${o[2] === last ? ' class="last"' : ''}>${o[0]}<small>${fmt(o[1])}</small></button>`).join('');
+    q.querySelectorAll('button').forEach(b => b.onclick = () => { if (!heroResolve) return; try { localStorage.setItem('lpQuickBet', b.dataset.k); } catch (e) {} S('chip'); heroResolve({ type: 'raise', to: +b.dataset.to }); });
+    q.classList.remove('off');
   }
   function closeRaise() { $('raisePanel').classList.remove('on'); }
   function setRaise(to) {
