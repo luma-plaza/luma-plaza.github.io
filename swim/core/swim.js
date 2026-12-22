@@ -269,12 +269,12 @@
       if (o.type === 'chest') { o.hit = true; g.pearls += 5; g.bonus += Math.round(PEARL_BONUS * 5 * ((g.perk && g.perk.pearl) || 1)); g.events.push({e: 'chest'}); continue; }
       if (dodges(g, o.type)) continue;
       if (g.invul > 0) continue;
-      o.hit = true; g.hearts--; g.invul = (g.perk && g.perk.invul) || INVUL; g.events.push({e: 'hit', type: o.type});
+      o.hit = true; g.hearts--; g.hits = (g.hits || 0) + 1; g.lastHit = o.type; g.invul = (g.perk && g.perk.invul) || INVUL; g.events.push({e: 'hit', type: o.type});
       if (g.hearts <= 0) { g.over = true; g.events.push({e: 'over'}); break; }
     }
     for (const t of g.turns) if (!t.done && g.dist > t.s + TURN_GRACE) {                 // lỡ cua: đâm tường, tự cua theo
       t.done = true; g.events.push({e: 'turnfail', dir: t.dir});
-      if (g.invul <= 0 && !g.over) { g.hearts--; g.invul = (g.perk && g.perk.invul) || INVUL; g.events.push({e: 'hit', type: 'wall'}); if (g.hearts <= 0) { g.over = true; g.events.push({e: 'over'}); } }
+      if (g.invul <= 0 && !g.over) { g.hearts--; g.hits = (g.hits || 0) + 1; g.lastHit = 'wall'; g.invul = (g.perk && g.perk.invul) || INVUL; g.events.push({e: 'hit', type: 'wall'}); if (g.hearts <= 0) { g.over = true; g.events.push({e: 'over'}); } }
     }
     g.obs = g.obs.filter(o => o.z > g.dist - BEHIND);
     if (g.decks) g.decks = g.decks.filter(d => d.sDropEnd > g.dist - 30);
@@ -319,10 +319,11 @@
   }
   function equip(save, id) { const it = itemById(id); if (!it || !isOwned(save, id)) return false; save.equip[it.cat] = id; return true; }
   const equipped = (save, cat) => { const id = save.equip[cat]; return itemById(id) && itemById(id).cat === cat && isOwned(save, id) ? itemById(id) : itemById(cat + ':none'); };
-  const newSave = () => ({v: 2, best: 0, day: '', goldToday: 0, games: 0, pearls: 0, gold: 0, owned: [], equip: {trail: 'trail:none', frame: 'frame:none', pearl: 'pearl:none'}});
+  const newSave = () => ({v: 2, best: 0, day: '', goldToday: 0, games: 0, pearls: 0, gold: 0, dist: 0, near: 0, combo: 0, clean: 0, fishUse: {}, tutor: 0, owned: [], equip: {trail: 'trail:none', frame: 'frame:none', pearl: 'pearl:none'}});
   function normalizeSave(o) {
     const s = newSave(), n = v => Math.max(0, Math.floor(Number(v) || 0));
-    if (o && typeof o === 'object') { s.best = n(o.best); s.goldToday = n(o.goldToday); s.games = n(o.games); s.pearls = n(o.pearls); s.gold = n(o.gold);
+    if (o && typeof o === 'object') { s.best = n(o.best); s.goldToday = n(o.goldToday); s.games = n(o.games); s.pearls = n(o.pearls); s.gold = n(o.gold); s.dist = n(o.dist); s.near = n(o.near); s.combo = n(o.combo); s.clean = n(o.clean); s.tutor = n(o.tutor);
+      if (o.fishUse && typeof o.fishUse === 'object') for (const k of Object.keys(o.fishUse)) if (PERKS[k]) s.fishUse[k] = n(o.fishUse[k]);
       if (Array.isArray(o.owned)) s.owned = [...new Set(o.owned.filter(id => itemById(id) && itemById(id).price > 0))];
       if (o.equip && typeof o.equip === 'object') for (const c of SHOP_CATS) { const it = itemById(o.equip[c.id]); if (it && it.cat === c.id && (it.price === 0 || s.owned.includes(it.id))) s.equip[c.id] = it.id; }
        s.day = typeof o.day === 'string' ? o.day : ''; }
@@ -342,7 +343,12 @@
     save.goldToday += granted; save.gold += granted;
     return {granted, wanted: want, left: DAILY_GOLD_CAP - save.goldToday, fromPearl: wantPearl};
   }
-  function endGame(save, g) { save.best = Math.max(save.best, score(g)); save.games++; save.pearls += g.pearls; return save; }
+  function endGame(save, g, extra) {
+    save.best = Math.max(save.best, score(g)); save.games++; save.pearls += g.pearls; save.dist += Math.floor(g.dist); save.near += g.near || 0;
+    const x = extra || {}; save.combo = Math.max(save.combo || 0, x.combo | 0); if (g.dist >= 1000 && !g.hits) save.clean = (save.clean || 0) + 1;
+    if (x.fish && PERKS[x.fish]) { save.fishUse = save.fishUse || {}; save.fishUse[x.fish] = (save.fishUse[x.fish] || 0) + 1; }
+    return save;
+  }
 
   return {
     BUF_T, PERKS, perkOf, perkLines, perkStats, VARIANT_POWER, LANES, LANE_W, HEARTS, INVUL, JUMP_T, JUMP_H, DIVE_T, REWARD_TIERS, PEARL_TIERS, DAILY_GOLD_CAP, TYPES, PEARL_BONUS,

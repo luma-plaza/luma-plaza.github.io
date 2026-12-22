@@ -944,6 +944,7 @@ function updateHud() {
 }
 function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 1700); }
 function overlay(html) {
+  const gl = $('goals'); if (gl) gl.style.visibility = html ? 'hidden' : 'visible';
   const o = $('overlay'); o.hidden = !html; o.innerHTML = html ? '<div>' + html + '</div>' : '';
   o.querySelectorAll('.sets input[type=range]').forEach(i => { i.oninput = () => { setPref(i.dataset.k, +i.value); const em = o.querySelector('em[data-v="' + i.dataset.k + '"]'); if (em) { const v = +i.value; em.textContent = i.dataset.k === 'svol' ? Math.round(v * 100) + '%' : v < .95 ? 'Chậm' : v > 1.05 ? 'Nhạy ×' + String(v).replace('.', ',') : 'Vừa'; } }; });
   o.querySelectorAll('.sets input[type=checkbox]').forEach(i => { i.onchange = () => { setPref(i.dataset.k, i.checked); unlock(); if (i.dataset.k === 'music') musicSet(mode === 'play' || mode === 'paused', mode !== 'play'); }; });
@@ -966,6 +967,11 @@ function pickerHtml() {
   return '<div class="pick">' + ids.map(id => '<button data-f="' + id + '" class="' + (id === cur ? 'on' : '') + '" style="--c:' + (FISH_COL[id] || '#fff') + '">' + (id === 'none' ? 'Mặc định' : R.PERKS[id].name.replace('Cá ', '')) + '</button>').join('') + '</div>' +
     '<p class="perk"><b>' + p.name + '</b> · ' + p.text + (pw > 1 ? ' <em>(cá hiếm)</em>' : '') + '</p>' + (ln.length ? '<p class="perk">' + ln.join(' · ') + '</p>' : '') + (ids.length === 1 ? '<p class="perk">Nuôi cá trong LUMA Hồ Cá để mở kỹ năng.</p>' : '');
 }
+function statsHtml() {
+  if (!save.games) return '';
+  const fu = Object.entries(save.fishUse || {}).sort((a, b) => b[1] - a[1])[0], nm = fu && R.PERKS[fu[0]] && (R.PERKS[fu[0]].name || fu[0]);
+  return '<p class="menuStat">' + fmt(save.games) + ' ván · ' + fmt(save.dist) + ' m · ' + fmt(save.pearls) + ' ngọc · ' + fmt(save.near) + ' lần sát nút' + (nm ? ' · hay dùng: ' + nm : '') + '</p>';
+}
 function showReady() {
   mode = 'ready'; musicSet(false);
   const distGrid = R.REWARD_TIERS.map(t => '<div class="tierPill"><span>' + fmt(t.score) + ' m</span><b><i class="gCoin"></i>+' + t.gold + '</b></div>').join('');
@@ -974,7 +980,7 @@ function showReady() {
     '<p class="menuSub">Bơi dưới nước, né chướng ngại, ăn ngọc trai.</p>' + pickerHtml() +
     '<div class="tierSec">Mốc quãng đường</div><div class="tierGrid">' + distGrid + '</div>' +
     '<div class="tierSec">Thưởng Ngọc Trai</div><div class="tierGrid">' + pearlGrid + '</div>' +
-    '<p class="menuMeta">Tối đa <b>' + R.DAILY_GOLD_CAP + ' Vàng/ngày</b> · Kỷ lục: <b>' + fmt(save.best) + ' m</b></p>' +
+    '<p class="menuMeta">Tối đa <b>' + R.DAILY_GOLD_CAP + ' Vàng/ngày</b> · Kỷ lục: <b>' + fmt(save.best) + ' m</b></p>' + statsHtml() +
     '<button class="btnGold" id="goBtn">BẮT ĐẦU</button>' +
     '<p class="menuHint"><span class="onTouch">Vuốt trái/phải đổi làn · lên nhảy · xuống lặn</span><span class="onKeys">← → đổi làn · ↑ nhảy · ↓ lặn</span></p>');
   $('goBtn').onclick = start;
@@ -1010,11 +1016,23 @@ function showPause() {
   $('goBtn').onclick = () => { overlay(''); mode = 'play'; last = 0; unlock(); musicSet(true); };
   $('reBtn').onclick = start;
 }
+const DEATH_TIP = {
+  coral: ['San hô', 'San hô thấp: vuốt lên để NHẢY qua, hoặc đổi làn.'],
+  net: ['Lưới', 'Lưới treo cao: vuốt xuống để LẶN qua bên dưới.'],
+  rock: ['Đá', 'Đá chắn cả làn: không nhảy được, hãy đổi làn sớm.'],
+  jelly: ['Sứa', 'Sứa trôi ngang: nhìn trước làn và đổi làn sớm một nhịp.'],
+  wall: ['Tường khúc cua', 'Khúc cua: vuốt đúng hướng mũi tên khi vạch sáng tới gần.']
+};
 function showOver() {
   mode = 'over'; musicSet(true, true);
-  const sc = R.score(g), record = sc > save.best;
-  R.endGame(save, g); persist(); updateHud();
-  overlay('<h2>Hết ván</h2>' + (record && sc > 0 ? '<p style="color:#ffe9a8;font-weight:700">Kỷ lục mới!</p>' : '') + '<div class="big">' + fmt(sc) + ' m</div><p>' + g.pearls + ' ngọc trai</p>' +
+  const sc = R.score(g), record = sc > save.best, prevBest = save.best;
+  R.endGame(save, g, {combo: run.combo, fish: pickId()}); persist(); updateHud();
+  const dt = DEATH_TIP[g.lastHit] || ['—', ''], goalsDone = run.goals.filter(o => o.done).length;
+  const row = (k, v) => '<div class="sumRow"><span>' + k + '</span><b>' + v + '</b></div>';
+  overlay('<h2>Hết ván</h2>' + (record && sc > 0 ? '<p style="color:#ffe9a8;font-weight:700">Kỷ lục mới!</p>' : '') + '<div class="big">' + fmt(sc) + ' m</div>' +
+    (!record && prevBest ? '<p class="sumBest">Kỷ lục ' + fmt(prevBest) + ' m · còn thiếu ' + fmt(prevBest - sc) + ' m</p>' : '') +
+    '<div class="sumGrid">' + row('Ngọc trai', g.pearls) + row('Ngọc liên tiếp tối đa', '×' + run.combo) + row('Né sát nút', g.near || 0) + row('Mục tiêu', goalsDone + '/3') + row('Thua vì', dt[0]) + '</div>' +
+    (dt[1] ? '<p class="sumTip">Mẹo: ' + dt[1] + '</p>' : '') +
     '<p>Vàng hôm nay: <b style="color:#ffe69a">' + save.goldToday + '/' + R.DAILY_GOLD_CAP + '</b></p><button class="btnGold" id="goBtn">CHƠI LẠI</button><a data-noconfirm="1" class="btnGhost" href="../index.html">Về Plaza</a>');
   $('goBtn').onclick = start;
 }
@@ -1023,7 +1041,7 @@ function start() {
   for (const v of views.values()) v.removeFromParent(); views.clear();
   for (const pr of tProps.values()) pr.g.removeFromParent(); tProps.clear();
   for (const grp of deckProps.values()) grp.removeFromParent(); deckProps.clear();
-  lastZone = 'reef'; hs = 0;
+  lastZone = 'reef'; hs = 0; run.combo = run.rings = run.turns = run.chests = 0; combo = 0; newGoals();
   paintHearts(); updateHud(); musicSet(true); try { bgm.currentTime = 0; } catch (e) {} unlock(); $('hint').classList.remove('off'); setTimeout(() => $('hint').classList.add('off'), 4500);
 }
 $('pauseBtn').onclick = () => { if (mode === 'play') showPause(); else if (mode === 'paused') { overlay(''); mode = 'play'; last = 0; } };
@@ -1038,6 +1056,31 @@ function showZoneBanner(title, sub) {
   zoneBanner.classList.remove('on'); void zoneBanner.offsetWidth; zoneBanner.classList.add('on');
   clearTimeout(zbTimer); zbTimer = setTimeout(() => zoneBanner.classList.remove('on'), 1900);
 }
+/* Mục tiêu nhỏ mỗi ván (chỉ để vui, không có Vàng) + số liệu ván cho màn tổng kết */
+const run = {combo: 0, rings: 0, turns: 0, chests: 0, goals: []};
+const GOAL_POOL = [
+  {k: 'pearls', v: [15, 25, 40], t: n => 'Nhặt ' + n + ' ngọc trai', p: () => g ? g.pearls : 0},
+  {k: 'near', v: [2, 4, 6], t: n => 'Né sát nút ' + n + ' lần', p: () => g ? g.near || 0 : 0},
+  {k: 'combo', v: [5, 8, 12], t: n => 'Ngọc liên tiếp ×' + n, p: () => run.combo},
+  {k: 'dist', v: [500, 800, 1200], t: n => 'Bơi ' + fmt(n) + ' m', p: () => g ? Math.floor(g.dist) : 0},
+  {k: 'rings', v: [1, 2, 3], t: n => 'Lấy ' + n + ' vòng tăng tốc', p: () => run.rings},
+  {k: 'turns', v: [2, 3, 5], t: n => 'Qua ' + n + ' khúc cua', p: () => run.turns}
+];
+function newGoals() {
+  const pool = GOAL_POOL.slice().sort(() => Math.random() - .5).slice(0, 3);
+  run.goals = pool.map((d, i) => ({d, n: d.v[Math.min(2, i)] , done: false}));
+  run.goals.sort((a, b) => a.d.k === 'dist' ? 1 : b.d.k === 'dist' ? -1 : 0);
+  paintGoals();
+}
+function paintGoals() {
+  const el = $('goals'); if (!el) return;
+  el.innerHTML = run.goals.map(o => '<span class="' + (o.done ? 'ok' : '') + '">' + (o.done ? '✓ ' : '') + o.d.t(o.n) + (o.done ? '' : ' <i>' + Math.min(o.n, o.d.p()) + '/' + o.n + '</i>') + '</span>').join('');
+}
+function checkGoals() {
+  let ch = false;
+  for (const o of run.goals) { const p = o.d.p(); if (!o.done && p >= o.n) { o.done = true; ch = true; Snd('gold'); buzz([12, 30, 12]); toast('Mục tiêu: ' + o.d.t(o.n)); } }
+  if (ch || (g && mode === 'play' && ((g.pearls + (g.near || 0) + run.combo + run.rings + run.turns) !== checkGoals.sig || (checkGoals.d | 0) !== (g.dist / 25 | 0)))) { if (g) { checkGoals.sig = g.pearls + (g.near || 0) + run.combo + run.rings + run.turns; checkGoals.d = g.dist / 25 | 0; } paintGoals(); }
+}
 let heartT = 0;                                              // còn 1 tim: tiếng tim đập nhắc nguy hiểm
 function nearPop() {
   if (calm()) return;
@@ -1046,9 +1089,9 @@ function nearPop() {
 }
 function handleEvents() {
   for (const ev of R.drain(g)) {
-    if (ev.e === 'pearl') { const nw = performance.now(); combo = nw - lastPearl < 1500 ? combo + 1 : 1; lastPearl = nw; Snd('pearl', {combo}); buzz(combo >= 3 ? [10, 20, 14] : 8); spawnSpark(g ? g.x : 0, fish.position.y); pearlFx(combo, Math.round(R.PEARL_BONUS * ((g && g.perk && g.perk.pearl) || 1))); }
-    else if (ev.e === 'ring') { Snd('ring'); buzz(18); fovKick = 6; spawnSpark(g ? g.x : 0, fish.position.y + .4); showZoneBanner('TĂNG TỐC HOÀNG KIM', '+25 m · Bất tử 2 giây'); }
-    else if (ev.e === 'chest') { Snd('chest'); buzz([14, 24, 18]); spawnSpark(g ? g.x : 0, fish.position.y + .3); pearlFx(combo + 2, Math.round(R.PEARL_BONUS * 5 * ((g && g.perk && g.perk.pearl) || 1))); showZoneBanner('KHO BÁU ĐẠI DƯƠNG', '+5 Ngọc Trai'); }
+    if (ev.e === 'pearl') { const nw = performance.now(); combo = nw - lastPearl < 1500 ? combo + 1 : 1; lastPearl = nw; run.combo = Math.max(run.combo, combo); Snd('pearl', {combo}); buzz(combo >= 3 ? [10, 20, 14] : 8); spawnSpark(g ? g.x : 0, fish.position.y); pearlFx(combo, Math.round(R.PEARL_BONUS * ((g && g.perk && g.perk.pearl) || 1))); }
+    else if (ev.e === 'ring') { run.rings++; Snd('ring'); buzz(18); fovKick = 6; spawnSpark(g ? g.x : 0, fish.position.y + .4); showZoneBanner('TĂNG TỐC HOÀNG KIM', '+25 m · Bất tử 2 giây'); }
+    else if (ev.e === 'chest') { run.chests++; Snd('chest'); buzz([14, 24, 18]); spawnSpark(g ? g.x : 0, fish.position.y + .3); pearlFx(combo + 2, Math.round(R.PEARL_BONUS * 5 * ((g && g.perk && g.perk.pearl) || 1))); showZoneBanner('KHO BÁU ĐẠI DƯƠNG', '+5 Ngọc Trai'); }
     else if (ev.e === 'hit') {
       Snd('hit'); buzz(ev.type === 'wall' ? [60, 30, 60] : 90); if (g && g.hearts === 1) heartT = .6;
       shake = calm() ? 0 : .42; hitAnim = calm() ? 0 : .55; hitSlow = calm() ? 0 : .14;
@@ -1062,7 +1105,7 @@ function handleEvents() {
     else if (ev.e === 'dive') { Snd('dive'); buzz(5); }
     else if (ev.e === 'lane') Snd('lane');
     else if (ev.e === 'turn') {
-      Snd('turn'); buzz(10);
+      Snd('turn'); buzz(10); run.turns++;
       if (ev.fork) showZoneBanner(ev.zone === 'cave' ? 'HANG SAN HÔ PHÁT SÁNG' : 'DÒNG HẢI LƯU', ev.zone === 'cave' ? 'Hướng bạn chọn · nhiều ngọc trai' : 'Hướng bạn chọn · tăng tốc +18%');
     }
     else if (ev.e === 'over') { Snd('over'); buzz([40, 40, 120]); setTimeout(showOver, 650); }
@@ -1310,6 +1353,7 @@ function frame(now) {
   }
   trailStep(dt, x, fish.position.y, g && mode === 'play' ? R.speedAt(dist) : 0, tt);
   const r0 = performance.now(); renderer.render(scene, camera); renderMs = renderMs * .9 + (performance.now() - r0) * .1;
+  if (g && mode === 'play') checkGoals();
   if (g && mode === 'play') {                                  // hiệu ứng theo tốc độ + tim đập khi còn 1 tim
     const sp = R.speedAt(dist) * (R.zoneAt(dist, g) === 'current' ? 1.18 : 1);
     speedFx.style.opacity = calm() ? 0 : Math.max(0, Math.min(.9, (sp - 19) / 7)).toFixed(2);

@@ -15,7 +15,7 @@
     var out = {}, w = pj(store.getItem('lpWallet')), d = w && typeof w.d === 'string' ? pj(w.d) : null, s = (d && d.stats) || {};
     ['hand', 'win', 'sd', 'allin', 'sng', 'sngTop', 'sngWin', 'throw', 'coach', 'cat5', 'cat6', 'cat7', 'cat8', 'bluff'].forEach(function (k) { out['poker.' + k] = n(s[k]); });
     var b = pj(store.getItem('lpBlocksState')) || {}; out['blocks.games'] = n(b.games); out['blocks.lines'] = n(b.lines);
-    var w2 = pj(store.getItem('lpSwimState')) || {}; out['swim.games'] = n(w2.games); out['swim.pearls'] = n(w2.pearls);
+    var w2 = pj(store.getItem('lpSwimState')) || {}; out['swim.games'] = n(w2.games); out['swim.pearls'] = n(w2.pearls); out['swim.dist'] = n(w2.dist); out['swim.near'] = n(w2.near); out['swim.combo'] = n(w2.combo); out['swim.clean'] = n(w2.clean);
     var f = pj(store.getItem('lpFishState')) || {}; out['reef.sold'] = n(f.soldTotal); out['reef.orders'] = n(f.ordersDone);
     out['blocks.best'] = n(b.best); out['blocks.tetris'] = n(b.tetris); out['blocks.spins'] = n(b.spins); out['blocks.learned'] = n(b.learned);
     var rc = (b.records && n(b.records.sprint)) || 0; out['blocks.sprintfast'] = rc > 0 && rc <= 12000 ? 1 : 0;
@@ -88,6 +88,10 @@
     { id: 'a-r100', g: 'reef', k: 'reef.sold', n: 100, t: 'Bán 100 con cá ở LUMA REEF', gold: 8 },
     { id: 'a-ro25', g: 'reef', k: 'reef.orders', n: 25, t: 'Hoàn thành 25 đơn hàng ở LUMA REEF', gold: 6 },
     { id: 'a-bbest', g: 'blocks', k: 'blocks.best', n: 8000, t: 'Đạt 8.000 điểm một ván ở LUMA BLOCKS', gold: 4 },
+    { id: 'a-snear', g: 'swim', k: 'swim.near', n: 20, t: 'Né sát nút 20 lần ở LUMA SWIM', gold: 2 },
+    { id: 'a-scombo', g: 'swim', k: 'swim.combo', n: 10, t: 'Ăn ngọc trai liên tiếp ×10 ở LUMA SWIM', gold: 2 },
+    { id: 'a-sclean', g: 'swim', k: 'swim.clean', n: 1, t: 'Bơi 1.000 m mà không mất tim ở LUMA SWIM', gold: 4 },
+    { id: 'a-sdist', g: 'swim', k: 'swim.dist', n: 20000, t: 'Tổng cộng bơi 20.000 m ở LUMA SWIM', gold: 4 },
     { id: 'a-sbest', g: 'swim', k: 'swim.best', n: 2500, t: 'Đạt kỷ lục 2.500 ở LUMA SWIM', gold: 4 },
     { id: 'a-rlv5', g: 'reef', k: 'reef.level', n: 5, t: 'Đạt cấp 5 ở LUMA REEF', gold: 4 },
     { id: 'a-ci7', g: 'plaza', k: 'plaza.checkin', n: 7, t: 'Điểm danh đủ 7 ngày trong một tháng', gold: 3 },
