@@ -4,7 +4,7 @@
    Tự chia 4 phần chạy song song (3 cỡ màn + Blocks/Reef), xong trong khoảng 20 giây. */
 const { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
 const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(fs.existsSync);
-const OUT = process.argv[2] || '', PHAN = process.argv[3], CONG = 9377 + (+PHAN || 0), B = 'http://127.0.0.1:' + (CONG + 100) + '/', dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lptip-')), nghi = ms => new Promise(r => setTimeout(r, ms));
+const OUT = process.argv[2] || '', PHAN = process.argv[3], CONG = 9377 + (+PHAN || 0), B = 'http://127.0.0.1:' + (CONG + 100) + '/', dir = require('./cua-so.js').dir('lptip-'), nghi = ms => new Promise(r => setTimeout(r, ms));
 if (PHAN === undefined) Promise.all([0, 1, 2, 3].map(i => new Promise(r => spawn(process.execPath, [__filename, OUT, String(i)], { stdio: 'inherit' }).on('exit', r)))).then(m => { const x = m.filter(Boolean).length; console.log(x ? x + ' PHẦN HỎNG' : 'TẤT CẢ ĐẠT'); process.exit(x ? 1 : 0); });
 else (async () => {
   const GOC = path.join(__dirname, '..'), KIEU = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml', woff2: 'font/woff2' };

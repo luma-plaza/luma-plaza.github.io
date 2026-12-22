@@ -129,7 +129,7 @@ if (ANH) { fs.mkdirSync(ANH, { recursive: true });
   };
 }
 async function chay(ten, fn, i) {
-  const CONG = 18810 + i, dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bbt-')); let loi = 0; const sai = t => { loi++; console.log('HỎNG', ten + ':', t); };
+  const CONG = 18810 + i, dir = require('./cua-so.js').dir('bbt-'); let loi = 0; const sai = t => { loi++; console.log('HỎNG', ten + ':', t); };
   const sv = require('http').createServer((q, r) => { const p = path.join(GOC, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': KIEU[p.split('.').pop()] || 'application/octet-stream', 'cache-control': 'no-store' }); fs.createReadStream(p).pipe(r); }).listen(CONG + 100, '127.0.0.1');
   const ch = spawn(CHROME, [...require('./cua-so.js')(), '--remote-debugging-port=' + CONG, '--user-data-dir=' + dir, '--no-first-run', '--mute-audio', 'about:blank'], { stdio: 'ignore' });
   try {

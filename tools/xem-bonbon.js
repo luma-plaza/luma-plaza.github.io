@@ -13,7 +13,7 @@ if (!PHAN) (async () => {                                          // nhịp đo
   const a = await Promise.all(['phim1', 'phim2', 'co', 'choi'].map(chay)), b = await chay('nhip'); process.exit([...a, b].some(Boolean) ? 1 : 0);
 })();
 else (async () => {
-  const CONG = 18610 + ['phim1', 'phim2', 'co', 'choi', 'nhip'].indexOf(PHAN), B = 'http://127.0.0.1:' + (CONG + 100) + '/', GOC = path.join(__dirname, '..'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bbxem-'));
+  const CONG = 18610 + ['phim1', 'phim2', 'co', 'choi', 'nhip'].indexOf(PHAN), B = 'http://127.0.0.1:' + (CONG + 100) + '/', GOC = path.join(__dirname, '..'), dir = require('./cua-so.js').dir('bbxem-');
   const KIEU = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', png: 'image/png', m4a: 'audio/mp4', woff2: 'font/woff2', svg: 'image/svg+xml' };
   const sv = require('http').createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]), g = GOC; if (u.startsWith('/cu/')) { g = CU; u = u.slice(3); } const p = path.join(g, u); if (!g || !p.startsWith(g) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': KIEU[p.split('.').pop()] || 'application/octet-stream', 'cache-control': 'no-store' }); fs.createReadStream(p).pipe(r); }).listen(CONG + 100, '127.0.0.1');
   const ch = spawn(CHROME, [...require('./cua-so.js')(), '--remote-debugging-port=' + CONG, '--user-data-dir=' + dir, '--no-first-run', '--touch-events=enabled', '--autoplay-policy=no-user-gesture-required', '--mute-audio', 'about:blank'], { stdio: 'ignore' });

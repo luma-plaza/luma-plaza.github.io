@@ -15,7 +15,7 @@ const TRANG = [
   ['Blocks chơi', 'blocks/index.html', "document.querySelector('#goBtn').click()", 'blocks/audio/bgm-choi.m4a'], ['Bonbon chơi', 'bonbon/index.html', "BonbonSound.unlock&&BonbonSound.unlock();BonbonSound.music('play')", 'bonbon/audio/bgm-choi.m4a']];
 (async () => {
   const exe = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'].find(fs.existsSync);
-  const cr = spawn(exe, [...require('./cua-so.js')(), '--mute-audio', '--autoplay-policy=no-user-gesture-required', '--no-first-run', `--remote-debugging-port=${C}`, '--user-data-dir=' + fs.mkdtempSync(path.join(os.tmpdir(), 'nhac-')), '--window-size=390,844', 'about:blank']);
+  const cr = spawn(exe, [...require('./cua-so.js')(), '--mute-audio', '--autoplay-policy=no-user-gesture-required', '--no-first-run', `--remote-debugging-port=${C}`, '--user-data-dir=' + require('./cua-so.js').dir('nhac-'), '--window-size=390,844', 'about:blank']);
   await nghi(2000); let hong = 0;
   const goc = new WebSocket((await (await fetch(`http://127.0.0.1:${C}/json/version`)).json()).webSocketDebuggerUrl); await new Promise(r => goc.onopen = r);
   // mỗi trang một cửa sổ: trang bị che thì document.hidden = true và game tự tắt nhạc

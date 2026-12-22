@@ -11,7 +11,7 @@ const sv = http.createServer((q, r) => { let p = path.join(GOC, decodeURICompone
 let hong = 0; const ok = (t, b, them) => { if (!b) hong++; console.log((b ? 'đạt   ' : 'HỎNG  ') + t + (b || them === undefined ? '' : ' → ' + JSON.stringify(them).slice(0, 400))); };
 const api = (m, a, b) => fetch(API + '/p', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ a, c: m && m.c, k: m && m.k }, b)) }).then(r => r.json());
 async function may(ten, cong, me) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lpxem-')), ch = spawn(CHROME, [...require('./cua-so.js')(), '--mute-audio', '--remote-debugging-port=' + cong, '--user-data-dir=' + dir, '--no-first-run', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', 'about:blank'], { stdio: 'ignore' });
+  const dir = require('./cua-so.js').dir('lpxem-'), ch = spawn(CHROME, [...require('./cua-so.js')(), '--mute-audio', '--remote-debugging-port=' + cong, '--user-data-dir=' + dir, '--no-first-run', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', 'about:blank'], { stdio: 'ignore' });
   let tg; for (let i = 0; i < 60 && !tg; i++) { await nghi(200); try { tg = (await (await fetch('http://127.0.0.1:' + cong + '/json')).json()).find(t => t.type === 'page'); } catch (e) {} }
   const ws = new WebSocket(tg.webSocketDebuggerUrl), cho = new Map(), khung = []; let id = 0; await new Promise(r => ws.onopen = r);
   ws.onmessage = m => { const d = JSON.parse(m.data); if (d.id) { cho.get(d.id)(d.result || { exceptionDetails: d.error }); cho.delete(d.id); }

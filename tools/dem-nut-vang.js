@@ -26,7 +26,7 @@ const NEN = `[...new Set([...document.querySelectorAll('button,a,.go')].filter(e
 // chạy song song: chia đều các màn cho SO cửa sổ Chrome
 if (PHAN === undefined) Promise.all([...Array(SO).keys()].map(i => new Promise(r => spawn(process.execPath, [__filename, OUT || '', process.argv[3] || '', String(i)], { stdio: 'inherit' }).on('exit', r)))).then(m => { const h = m.some(Boolean); console.log(h ? 'HỎNG' : 'ĐẠT'); process.exit(h ? 1 : 0); });
 else (async () => {
-  const GOC = path.join(__dirname, '..'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lpvang-')), KIEU = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml', woff2: 'font/woff2' };
+  const GOC = path.join(__dirname, '..'), dir = require('./cua-so.js').dir('lpvang-'), KIEU = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml', woff2: 'font/woff2' };
   const sv = require('http').createServer((q, r) => { const p = path.join(GOC, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': KIEU[p.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); }).listen(CONG + 100, '127.0.0.1');
   const ch = spawn(CHROME, [...require('./cua-so.js')(+PHAN || 0), '--mute-audio', '--remote-debugging-port=' + CONG, '--user-data-dir=' + dir, '--no-first-run', '--enable-unsafe-swiftshader', 'about:blank'], { stdio: 'ignore' });
   let hong = 0;

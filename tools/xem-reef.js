@@ -19,7 +19,7 @@ if(P==='vang')vang();
 else if(!P){fs.mkdirSync(OUT,{recursive:true});const chay=p=>new Promise(r=>spawn(process.execPath,[__filename,OUT,p],{stdio:'inherit'}).on('exit',r));
  (async()=>{const a=await Promise.all(['man','co','phim','kiem','vang','doi','anhngu'].map(chay));a.push(await chay('nhip'));process.exit(a.some(Boolean)?1:0)})()}
 else{
-(async()=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'reefx-'));
+(async()=>{const dir=require('./cua-so.js').dir('reefx-');
 const ch=spawn(CH,[...require('./cua-so.js')(),'--remote-debugging-port='+PORT,'--user-data-dir='+dir,'--no-first-run','--touch-events=enabled','--mute-audio','--autoplay-policy=no-user-gesture-required','about:blank'],{stdio:'ignore'});
 try{let tg;for(let i=0;i<100&&!tg;i++){await ng(200);try{tg=(await(await fetch('http://127.0.0.1:'+PORT+'/json')).json()).find(t=>t.type==='page')}catch(e){}}
 const ws=new WebSocket(tg.webSocketDebuggerUrl),w8=new Map();let id=0;await new Promise(r=>ws.onopen=r);

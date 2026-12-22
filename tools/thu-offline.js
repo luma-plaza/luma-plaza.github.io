@@ -12,7 +12,7 @@ const srv = http.createServer((q, r) => {
 (async () => {
   await new Promise(r => srv.listen(P, '127.0.0.1', r));
   const exe = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'].find(fs.existsSync);
-  const ch = spawn(exe, [...require('./cua-so.js')(), '--remote-debugging-port=' + D, '--window-size=390,844', '--user-data-dir=' + fs.mkdtempSync(path.join(os.tmpdir(), 'lpoff')), 'about:blank']);
+  const ch = spawn(exe, [...require('./cua-so.js')(), '--remote-debugging-port=' + D, '--window-size=390,844', '--user-data-dir=' + require('./cua-so.js').dir('lpoff'), 'about:blank']);
   try {
     let t; for (let i = 0; i < 60 && !t; i++) { await z(300); try { t = (await (await fetch('http://127.0.0.1:' + D + '/json')).json()).find(x => x.type === 'page'); } catch {} }
     const w = new WebSocket(t.webSocketDebuggerUrl); await new Promise(r => w.onopen = r);

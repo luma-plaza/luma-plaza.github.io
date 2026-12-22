@@ -65,7 +65,7 @@ const KB = {
 const T = process.argv[2];
 if (!T) { const hang = Object.keys(KB).map((k, i) => [k, i]), ma = []; Promise.all([...Array(6)].map(async () => { while (hang.length) { const [k, i] = hang.shift(); ma.push(await new Promise(r => spawn(process.execPath, [__filename, k, String(i)], { stdio: 'inherit' }).on('exit', r))); } })).then(() => { const h = ma.some(Boolean); console.log(h ? 'CÓ BƯỚC HỎNG' : 'TẤT CẢ ĐẠT'); process.exit(h ? 1 : 0); }); }
 else (async () => {
-  const CONG = 9600 + +(process.argv[3] || 0), GOC = path.join(__dirname, '..'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lpback-')), KIEU = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml' };
+  const CONG = 9600 + +(process.argv[3] || 0), GOC = path.join(__dirname, '..'), dir = require('./cua-so.js').dir('lpback-'), KIEU = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml' };
   const sv = require('http').createServer((q, r) => { let p = path.join(GOC, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith(path.sep)) p += 'index.html'; if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': KIEU[p.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); }).listen(CONG + 100, '127.0.0.1');
   const ch = spawn(CHROME, [...require('./cua-so.js')(), '--mute-audio', '--remote-debugging-port=' + CONG, '--user-data-dir=' + dir, '--no-first-run', '--enable-unsafe-swiftshader', 'about:blank'], { stdio: 'ignore' });
   let hong = 0;

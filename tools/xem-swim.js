@@ -28,7 +28,7 @@ if (!PHAN) (async () => {                                     // nhịp đo riê
 })();
 else if (PHAN === 'may') may();
 else (async () => {
-  let loi = 0; const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'swx-'));
+  let loi = 0; const dir = require('./cua-so.js').dir('swx-');
   const K = { html:'text/html', js:'text/javascript', css:'text/css', json:'application/json', webp:'image/webp', png:'image/png', m4a:'audio/mp4', woff2:'font/woff2', svg:'image/svg+xml', glb:'model/gltf-binary' };
   const sv = require('http').createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]), p = CU && u.startsWith('/swim/') ? path.join(CU, u.slice(5)) : path.join(GOC, u); if (!fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, {'content-type': K[p.split('.').pop()] || 'application/octet-stream','cache-control':'no-store'}); fs.createReadStream(p).pipe(r); }).listen(0, '127.0.0.1'); await new Promise(r => sv.once('listening', r));
   const B = 'http://127.0.0.1:' + sv.address().port + '/';
