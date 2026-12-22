@@ -1855,3 +1855,49 @@ html body #stage #tipPick .tp3{border-color:#fff3c4!important;box-shadow:0 3px 1
 #dSay .sub{display:flex;align-items:center;justify-content:center;gap:3px;margin-top:3px;font:800 11px/1 var(--font);color:#7a4a0c}
 #dSay .sub b{font:900 12px/1 var(--display);color:#b0122e}
 #dSay .sub .chipI{width:13px;height:13px;background:var(--chipimg,url(../../img/chip.webp)) center/contain no-repeat;box-shadow:none}
+/* --- màn Hạng: không ô tô phẳng. Huân chương kim loại, bục sơn mài đen viền sáng, dòng của mình là vệt vàng --- */
+html body #pgRank .chipI{background:var(--chipimg,url(../../img/chip.webp)) center/contain no-repeat;box-shadow:none}
+html body #pgRank #rkTime{background:none!important;box-shadow:none!important;border:0!important;padding:0 2px;text-shadow:0 1px 2px #000,0 0 10px rgba(0,0,0,.8)}
+html body #pgRank .rcard{padding:8px 14px 8px 6px;border-radius:0;box-shadow:none;background:linear-gradient(90deg,transparent,rgba(12,4,24,.82) 14%,rgba(12,4,24,.82) 86%,transparent)}
+.huan{flex:none;width:84px;display:grid;justify-items:center;--m:#e8a56c}.huan.t1{--m:#dfe5ee}.huan.t2{--m:#ffd978}.huan.t3{--m:#d5edf5}.huan.t4{--m:#c4dcff}
+.huan svg{width:76px;height:76px;display:block;filter:drop-shadow(0 3px 5px rgba(0,0,0,.75))}
+.huan span{margin-top:1px;font:800 13px/1.2 var(--display);letter-spacing:.04em;color:var(--m);text-shadow:0 1px 2px #000,0 0 8px rgba(0,0,0,.8)}
+html body #pgRank :is(.rci b,.pod>b,.pod>em,.pstep span){-webkit-text-stroke:0;text-shadow:0 1px 2px #000,0 2px 8px rgba(0,0,0,.85)}
+html body #pgRank .pod>:is(b,em){position:relative;z-index:1;padding:0 3px;text-shadow:0 1px 2px #000,0 0 6px #000,0 0 12px rgba(0,0,0,.9)}
+.pod{--m:#d5dbe6;--g:213,219,230}.pod.p1{--m:#ffd36a;--g:255,205,96}.pod.p3{--m:#eba06a;--g:235,150,96}
+html body #pgRank .pod .pav{width:auto;height:auto;box-shadow:none;margin-bottom:8px}
+html body #pgRank .pod .rav{box-shadow:0 0 0 2px var(--m),0 0 0 4px rgba(10,3,20,.85),0 0 0 5px rgba(var(--g),.55),0 6px 14px rgba(0,0,0,.7)}
+html body #pgRank .pod.p1 .rav{box-shadow:0 0 0 2.5px var(--m),0 0 0 5px rgba(10,3,20,.85),0 0 0 6px rgba(var(--g),.6),0 0 22px rgba(var(--g),.45)}
+html body #pgRank .pstep{position:relative;border-radius:0;box-shadow:none;
+  background:radial-gradient(ellipse 62% 46% at 50% 0,rgba(var(--g),.3),transparent),linear-gradient(90deg,rgba(var(--g),.16),transparent 9%,transparent 91%,rgba(var(--g),.16)),linear-gradient(180deg,#1b0d2a,#0b0414)}
+html body #pgRank .pstep::before{content:'';position:absolute;left:-2px;right:-2px;top:-2px;height:3px;border-radius:2px;background:linear-gradient(90deg,rgba(var(--g),.35),var(--m) 25%,#fff 50%,var(--m) 75%,rgba(var(--g),.35));box-shadow:0 1px 10px rgba(var(--g),.55)}
+html body #pgRank .pstep span{color:var(--m)}
+html body #pgRank .pstep small{background:none;padding:0;gap:4px;font-size:13px;text-shadow:0 1px 2px #000}
+html body #pgRank .rlegend{border-radius:0;background:#0b0414}
+html body #pgRank .rlist{border-radius:0;box-shadow:none}
+html body #pgRank .rlist .rrow{background:none;border-radius:0;border-bottom:1px solid rgba(255,226,160,.1)}
+html body #pgRank .rlist .rrow:last-child{border-bottom:0}
+html body .rrow.me{background:linear-gradient(90deg,rgba(255,205,96,.3),rgba(255,205,96,.07) 60%,transparent),#170a24;border-radius:0}
+html body .rrow.pin{box-shadow:0 -1px 0 rgba(255,211,106,.75),0 1px 0 rgba(255,211,106,.45),0 -10px 18px rgba(8,2,16,.85)}
+html body .rrow.me .rn{color:#ffe9a3}
+html body #pgRank .rcard{background:radial-gradient(ellipse 58% 62% at 50% 50%,rgba(12,4,24,.9) 35%,rgba(12,4,24,.62) 68%,transparent)}
+html body #pgRank .pod.p3 .pstep{height:54px}html body #pgRank .pod.p2 .pstep{height:64px}html body #pgRank .pod.p1 .pstep{height:84px}
+html body #stage #plazaBar .pkTag:not(#_):not(#__):not(#___){background:none!important}
+html body .ev.ready small:not(#_):not(#__){background:none!important;box-shadow:none!important;border:0!important;color:#a8f58a!important;-webkit-text-stroke:0!important;text-shadow:0 1px 2px #000,0 0 8px rgba(0,0,0,.9)!important}
+html body #pgRank .rcard{background:radial-gradient(ellipse 56% 70% at 50% 50%,rgba(12,4,24,.94) 45%,rgba(12,4,24,.7) 72%,transparent)}
+
+/* --- thẻ phòng, Sit & Go, Hũ, Mini: cùng chất sơn mài tối, mỗi hạng một ánh kim loại (--g), không tô mảng màu tươi --- */
+#stage .room.t0{--g:226,140,84}#stage .room.t1{--g:206,216,232}#stage .room.t2{--g:255,205,96}#stage .room.t3{--g:170,220,240}#stage .room.t4{--g:178,140,255}
+html body #stage .room.tile:not(#_):not(#__){border-radius:0!important;box-shadow:none!important;background:radial-gradient(ellipse 80% 34% at 50% 48%,rgba(var(--g),.26),transparent),linear-gradient(180deg,#1d0e2c,#0b0414)!important}
+html body #stage .room:is(.tile,.sng):not(#_):not(#__)::before{content:'';position:absolute;z-index:2;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,rgb(var(--g)) 25%,#fff 50%,rgb(var(--g)) 75%,transparent);box-shadow:0 0 10px rgba(var(--g),.6)}
+#stage .room.tile .tart{inset:0 0 auto;height:112px;border-radius:0;box-shadow:none;-webkit-mask-image:linear-gradient(180deg,#000 62%,transparent);mask-image:linear-gradient(180deg,#000 62%,transparent)}
+html body #stage .room.tile .rn em:not(#_#_#_){color:rgb(var(--g))!important}
+html body #stage .room.sng:not(#_):not(#__){filter:none!important;border-radius:0!important;box-shadow:none!important}
+#stage .room.sng .tart{background:linear-gradient(90deg,#150921 34%,rgba(21,9,33,.72) 56%,transparent 78%),radial-gradient(ellipse 27% 62% at 72% 48%,rgba(21,9,33,.12) 35%,rgba(21,9,33,.86) 100%),linear-gradient(90deg,transparent 88%,#150921)}
+html body #stage .room.sng .prz em:not(#_#_#_){color:rgb(var(--g))!important}
+html body #stage #miniList .mbig:not(#_):not(#__){border-radius:0!important;box-shadow:none!important;background:linear-gradient(180deg,#1d0e2c,#0b0414)!important}
+html body #stage #miniList .mbig::before{content:'';position:absolute;z-index:2;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,#ffd36a 25%,#fff 50%,#ffd36a 75%,transparent);box-shadow:0 0 10px rgba(255,205,96,.5)}
+html body #stage #miniList .mbig .mtx:not(#_):not(#__):not(#___){background:none!important}
+html body #stage #miniList .mbig .mfree{padding:0;background:none;box-shadow:none;border-radius:0;color:#a8f58a;font-size:13px;-webkit-text-stroke:0;text-shadow:0 1px 2px #000}
+html body #stage #miniList .mbig .mgo{left:4px;bottom:4px;min-height:44px;padding:0 12px;display:flex;align-items:center;background:none;box-shadow:none;border-radius:0;color:#ffe9a3;letter-spacing:.06em;-webkit-text-stroke:0;text-shadow:0 1px 2px #000,0 0 12px rgba(255,205,96,.45)}
+html body .pbal:not(#_){background:none!important;box-shadow:none!important;border:0!important}
