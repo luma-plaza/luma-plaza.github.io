@@ -48,13 +48,14 @@
   // ---------- vẽ ----------
   const cv = $('board'), ctx = cv.getContext('2d');
   const dpr = LumaGfx.dpr(2);
-  cv.width = 260 * dpr; cv.height = 520 * dpr;
-  ctx.scale(dpr, dpr);
+  const net = dpr * 1.18;                                   // bàn phóng tối đa 1,18 lần (vuaBan) nên vẽ dày điểm ảnh hơn cho nét
+  cv.width = Math.round(260 * net); cv.height = Math.round(520 * net);
+  ctx.scale(net, net);
   // nền + lưới vẽ một lần vào canvas ẩn; các dải màu dùng lại (không tạo gradient mỗi khung hình)
   const bgCache = document.createElement('canvas');
-  bgCache.width = 260 * dpr; bgCache.height = 520 * dpr;
+  bgCache.width = cv.width; bgCache.height = cv.height;
   (function () {
-    const k = bgCache.getContext('2d'); k.scale(dpr, dpr);
+    const k = bgCache.getContext('2d'); k.scale(net, net);
     const gr = k.createLinearGradient(0, 0, 0, 520); gr.addColorStop(0, '#120726'); gr.addColorStop(1, '#0a0418');
     k.fillStyle = gr; k.fillRect(0, 0, 260, 520);
     k.strokeStyle = 'rgba(216,180,246,.065)'; k.lineWidth = 1; k.beginPath();
@@ -71,7 +72,7 @@
   }
   const gems = new Image();       // dải 7 viên ngọc do Codex vẽ (64px mỗi viên), thứ tự theo COLORS
   let gemsOk = false;
-  gems.onload = () => { gemsOk = true; };
+  gems.onload = () => { gemsOk = true; veTranh(); };
   gems.src = 'img/gems.webp';
   // Ký hiệu trên khối cho người khó phân biệt màu: mỗi loại một hình (I thanh, O vuông, T tam giác, S tròn, Z chữ X, J thoi, L dấu cộng)
   let symOn = false;
@@ -300,7 +301,7 @@
     const nt = B.nextTier(score), claimed = g ? g.claimed : 0;
     const prev = nt ? (B.REWARD_TIERS[B.REWARD_TIERS.indexOf(nt) - 1] || {score: 0}).score : 1;
     $('tierBar').style.width = (goldMode ? (nt ? Math.max(0, Math.min(1, (score - prev) / (nt.score - prev))) : 1) : 0) * 100 + '%';
-    $('nextTier').innerHTML = m === 'versus' ? '+' + B.VS_GOLD[g ? g.botLevel : curBot] + '<i class="goldDot"></i>' : !goldMode ? '—' : save.goldToday >= B.DAILY_GOLD_CAP ? '✓' : nt ? fmt(nt.score) + ' ›+' + (nt.gold - claimed) + '<i class="goldDot"></i>' : '★';
+    $('nextTier').innerHTML = m === 'versus' ? '+' + B.VS_GOLD[g ? g.botLevel : curBot] + '<i class="goldDot"></i>' : !goldMode ? '—' : save.goldToday >= B.DAILY_GOLD_CAP ? '✓' : nt ? '<span>' + fmt(nt.score) + '</span><span>+' + (nt.gold - claimed) + '<i class="goldDot"></i></span>' : '★';
     $('botBox').hidden = !(g && g.vs);
     if (g && g.vs) $('botName').textContent = 'BOT ' + BLOCKS_BOT.LEVELS[g.botLevel].name.toUpperCase();
     preview('holdCv', g && g.hold, 14);
@@ -521,9 +522,25 @@
     } else if (r.wanted > 0) toast('Hôm nay đã đủ ' + B.DAILY_GOLD_CAP + ' Vàng, mai chơi tiếp nhé!', 2800);
   }
 
+  // Bàn to theo máy: lấy hết chiều cao còn trống giữa chỉ số và hàng nút, không nhỏ hơn 260×520; có khung mua thì giữ cỡ cũ (khung chiếm chỗ cột bên), máy ngắn co lại cho lọt
+  function vuaBan() {
+    if (document.body.classList.contains('ovOn')) return;
+    const bx = document.querySelector('.bx'), cs = getComputedStyle(bx), gap = parseFloat(cs.rowGap) || 8, khung = $('boardWrap').classList.contains('framed');
+    let con = bx.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - gap * 3 - 12;      // 12: khe dưới bàn (.bxPlay margin-bottom), hẹp hơn thì vuốt ở khe thành bấm nút trái
+    ['.bxTop', '.bxStats', '.bxPad'].forEach(q => { con -= document.querySelector(q).offsetHeight; });
+    document.documentElement.style.setProperty('--bs', (khung ? Math.max(.9, Math.min(1, con / 568)) : Math.max(1, Math.min(1.18, con / 520))).toFixed(4));
+  }
+  addEventListener('resize', () => setTimeout(vuaBan, 0));
+  if (window.visualViewport) visualViewport.addEventListener('resize', () => setTimeout(vuaBan, 0));
+  // Tranh các chế độ ở màn chờ (game/mode-art.js); vẽ lại khi ngọc tải xong, đổi bộ ngọc hoặc chọn chế độ khác
+  function veTranh(chiLon) {
+    const h = $('heroCv'); if (!h || !window.BlocksArt) return;
+    const ve = (c, m) => BlocksArt.draw(c, m, cell, {w: c.offsetWidth, h: c.offsetHeight, dpr: dpr, day: +todayIso().slice(8)});
+    ve(h, curMode); if (!chiLon) document.querySelectorAll('.mChip canvas').forEach(c => ve(c, c.parentNode.dataset.m));
+  }
   function overlay(html) {
     const o = $('overlay');
-    o.hidden = !html; document.body.classList.toggle('menuOn', !!html && mode === 'ready');
+    o.hidden = !html; document.body.classList.toggle('ovOn', !!html); document.body.classList.toggle('menuOn', !!html && mode === 'ready'); vuaBan();
     o.innerHTML = html ? '<div style="width:100%">' + html + '</div>' : '';
     o.querySelectorAll('.sets input[type=checkbox]').forEach(i => {
       i.onchange = () => { setPref(i.dataset.k, i.checked); paintMusicBtn(); applyScheme(); unlock(); };
@@ -537,7 +554,7 @@
     const rs = o.querySelector('#resetCtl');
     if (rs) rs.onclick = () => ['das', 'arr', 'swipe'].forEach(k => { setPref(k, DEFAULTS[k]); const i = o.querySelector('input[data-k="' + k + '"]'); if (i) { i.value = DEFAULTS[k]; i.oninput(); } });
   }
-  const applyScheme = () => { skinNow = save.skin || ''; const p = prefs(); document.body.classList.toggle('swipeOnly', !!p.swipeOnly); symOn = !!p.symbols; hudKey = ''; };
+  const applyScheme = () => { skinNow = save.skin || ''; const p = prefs(); document.body.classList.toggle('swipeOnly', !!p.swipeOnly); symOn = !!p.symbols; hudKey = ''; vuaBan(); };
   const DEFAULTS = {das: 170, arr: 55, swipe: 1};
   const RANGES = {
     das: {min: 80, max: 300, step: 10, fmt: v => v + ' ms'},        // chờ bao lâu thì bắt đầu lặp khi giữ nút
@@ -559,7 +576,7 @@
     overlay('<h2>Cài đặt</h2>' + settingsHtml(true) + '<button class="btnGold" id="backBtn">XONG</button>');
     $('backBtn').onclick = back;
   }
-  const applyFrame = () => $('boardWrap').classList.toggle('framed', !!save.frame);
+  const applyFrame = () => { $('boardWrap').classList.toggle('framed', !!save.frame); vuaBan(); };
   function showDeco(back) {
     const rows = B.FRAMES.map(f => {
       const owned = save.frames.includes(f.id), on = save.frame === f.id;
@@ -607,10 +624,10 @@
     const sub = t => '<p class="rdySub">' + t + '</p>', meta = t => '<p class="rdyMeta">' + t + '</p>';
     if (m === 'marathon') {
       const cap = B.DAILY_GOLD_CAP, got = Math.min(cap, save.goldToday);
-      const tiers = B.REWARD_TIERS.map(t => '<span>' + fmt(t.score) + ' điểm <b>+' + t.gold + '</b></span>').join('<i>·</i>');
+      const tiers = B.REWARD_TIERS.map(t => '<div><b>+' + t.gold + '<i></i></b><span>' + fmt(t.score) + '</span></div>').join('');
       return sub('Chơi tới khi đầy bàn, đạt mốc điểm là nhận Vàng') +
         '<div class="rdyDay"><div class="rdyDayRow"><span>Vàng hôm nay</span><b>' + got + '<small> / ' + cap + '</small></b></div><div class="rdyBar"><i style="width:' + Math.round(got / cap * 100) + '%"></i></div>' +
-        '<button type="button" class="rdyLink" id="tierTog" aria-expanded="false">Xem mốc thưởng</button><div class="rdyTiers" id="rdyTiers" hidden><div class="rdyTl">' + tiers + '</div></div></div>';
+        '<div class="mocs" role="group" aria-label="Mốc điểm nhận Vàng">' + tiers + '</div></div>';
     }
     if (m === 'sprint') return sub('Xóa <b>40 hàng</b> nhanh nhất · không có Vàng') + meta('Kỷ lục <b>' + (rec.sprint ? fmtT(rec.sprint / 100) : 'chưa có') + '</b>');
     if (m === 'ultra') return sub('Ghi nhiều điểm nhất trong <b>2 phút</b> · không có Vàng') + meta('Kỷ lục <b>' + (rec.ultra ? fmt(rec.ultra) + ' điểm' : 'chưa có') + '</b>');
@@ -625,10 +642,6 @@
     return sub('Cả thế giới chơi <b>cùng một dãy khối</b> · mỗi ngày một ván') +
       meta(d.day === day && d.done ? 'Hôm nay bạn ghi <b>' + fmt(d.score) + ' điểm</b> · ' + d.lines + ' hàng' : used ? 'Lượt hôm nay đã dùng' : 'Còn <b>1 lượt</b> hôm nay');
   }
-  function bindTierTog() {
-    const t = $('tierTog'); if (!t) return;
-    t.onclick = () => { const x = $('rdyTiers'), open = x.hidden; x.hidden = !open; t.setAttribute('aria-expanded', open); t.textContent = open ? 'Ẩn mốc thưởng' : 'Xem mốc thưởng'; };
-  }
   function bindBotLv() {
     document.querySelectorAll('#overlay .botLv').forEach(b => b.onclick = () => {
       curBot = +b.dataset.l; lsSet(K_BOT, curBot); Snd('hold');
@@ -637,9 +650,12 @@
   }
   function showReady() {
     mode = 'ready'; setMusic('menu'); updateHud();
-    const chips = Object.keys(B.MODES).filter(k => k !== 'learn').map(k => '<button class="mChip' + (k === curMode ? ' on' : '') + '" data-m="' + k + '">' + MODE_TAG[k] + '</button>').join('');
-    overlay('<div class="bxHero"><img class="bxHeroBg" src="img/menu-hero.webp?v=93" alt=""><img class="bxHeroLogo" src="img/logo.webp" alt="LUMA BLOCKS"></div>' +
-      '<div class="modes" role="group" aria-label="Chế độ chơi">' + chips + '</div><div id="modeInfo">' + modeInfo(curMode) + '</div>' +
+    const d = save.records.daily, hetLuot = d.day === todayIso() && (d.done || d.started);
+    const chips = Object.keys(B.MODES).filter(k => k !== 'learn').map(k => '<button class="mChip' + (k === curMode ? ' on' : '') + '" data-m="' + k + '" aria-pressed="' + (k === curMode) + '"><canvas aria-hidden="true"></canvas><span class="mTen"><span>' + MODE_TAG[k] + '</span>' +
+      (k === 'daily' && hetLuot ? '<span class="mXong" aria-hidden="true">✓</span>' : B.MODES[k].gold || k === 'versus' ? '<i title="Có Vàng"></i>' : '') + '</span></button>').join('');
+    const ten = k => k === 'marathon' ? MODE_TAG[k] : B.MODES[k].name;
+    overlay('<div class="bxCho"><canvas id="heroCv" aria-hidden="true"></canvas><p class="choTen" id="choTen">' + ten(curMode) + '</p><div id="modeInfo">' + modeInfo(curMode) + '</div></div>' +
+      '<div class="modes" role="group" aria-label="Chế độ chơi">' + chips + '</div>' +
       '<button class="btnGold" id="goBtn">BẮT ĐẦU</button>' +
       '<div class="rdyMore"><button type="button" id="learnBtn" aria-label="Hướng dẫn" title="Hướng dẫn">' + LpIc('bulb') + save.learned + '/' + B.LESSONS.length + (save.learned >= B.LESSONS.length ? ' ✓' : '') + '</button><button type="button" id="decoBtn">Trang trí</button><button type="button" id="setBtn">Cài đặt</button></div>' +
       '<p class="hint"><span class="onTouch">Vuốt: trái/phải dời · xuống thả · lên xoay</span><span class="onKeys">←→ dời · ↑ xoay · ↓ nhanh · Space thả · C giữ</span></p>');
@@ -649,10 +665,12 @@
     $('setBtn').onclick = () => showSettings(showReady);
     $('overlay').querySelectorAll('.mChip').forEach(b => b.onclick = () => {
       curMode = b.dataset.m; lsSet(K_MODE, curMode); Snd('hold');
-      $('overlay').querySelectorAll('.mChip').forEach(x => x.classList.toggle('on', x === b));
-      $('modeInfo').innerHTML = modeInfo(curMode); bindBotLv(); bindTierTog(); updateHud();
+      $('overlay').querySelectorAll('.mChip').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+      $('choTen').textContent = ten(curMode); $('modeInfo').innerHTML = modeInfo(curMode); bindBotLv(); updateHud(); veTranh(true);
+      const cho = document.querySelector('.bxCho'); cho.classList.remove('doi'); void cho.offsetWidth; cho.classList.add('doi');
     });
-    bindBotLv(); bindTierTog();
+    bindBotLv(); veTranh();
+    if (document.fonts && document.fonts.load) document.fonts.load('800 38px "Baloo 2"').then(() => veTranh());      // số ngày trên tờ lịch dùng phông này
   }
   // ---------- hướng dẫn tương tác (4 bài) ----------
   function lessonBar() {

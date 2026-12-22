@@ -94,6 +94,8 @@ LpLang.add({
 
   // blocks/game/blocks.js — màn chờ, thông tin chế độ
   "{0} điểm": "{0} pts",
+  "Mốc điểm nhận Vàng": "Score milestones for Gold",
+  "Có Vàng": "Earns Gold",
   "Xem mốc thưởng": "View rewards",
   "Chơi tới khi đầy bàn, đạt mốc điểm là nhận Vàng": "Play until the board fills; hit score milestones to earn Gold",
   "Xóa": "Clear",

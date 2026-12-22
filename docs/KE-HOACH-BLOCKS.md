@@ -121,3 +121,10 @@ Giữ nguyên nguyên tắc: Vàng là tiền quý chung cả Plaza, chỉ Marat
 - **Bảng điểm bạn bè xong** (`lpz-v210`): tab Bạn bè của Plaza có bảng Marathon / Hôm nay / Sprint / Ultra gồm cả mình; server lọc thêm khóa `bs bu bd by` (đã deploy, Worker `a85ef12e`). Không cần cột server riêng, dùng thống kê công khai sẵn có.
 - **Đợt E (một phần)** (`lpz-v211`): nhạc thích ứng — bàn sắp đầy thì nhạc nền nhỏ đi 40% và nhanh thêm 5%, cấp cao nhạc nhanh dần. Chưa làm: đấu 1v1 online (cần phòng mới ở server, để sau nếu Sếp muốn).
 
+## 12. Màn chờ rộng, thẻ chế độ có tranh, bàn chơi to theo máy (Sếp yêu cầu 22/12/2026)
+**Vấn đề**: màn chờ nằm lọt trong lòng bàn xếp (260 trên khung rộng 450); sáu chế độ chỉ là sáu chữ; bàn chơi cứng 260×520 nên máy cao thừa nhiều chỗ.
+1. **Bảng dùng cả màn**: mở bảng nào (chờ, tạm dừng, cài đặt, trang trí, kết ván) thì ẩn bàn, cột bên, hàng nút; nền tối dần, không đóng hộp. Lớp `ovOn`/`menuOn`, kiểu ở `blocks/game/menu.css`.
+2. **Thẻ chế độ**: mỗi chế độ một tranh xếp bằng ngọc của game (`blocks/game/mode-art.js`), đổi bộ ngọc thì tranh đổi theo. Lưới 3×2, thẻ chọn sáng và có thoi vàng; đồng Vàng nhỏ ở chế độ có thưởng, dấu ✓ khi hết lượt Ngày. Tranh lớn, tên và luật của chế độ đang chọn ở trên.
+3. **Mốc Vàng hiện sẵn** (bốn mốc), bỏ nút "Xem mốc thưởng".
+4. **Bàn chơi to theo máy**: `vuaBan()` đặt `--bs` từ 1 tới 1,18 theo chiều cao trống (có khung mua: 0,9 tới 1, vì khung chiếm chỗ cột bên).
+5. Không đổi luật chơi, luật Vàng, cách vuốt.

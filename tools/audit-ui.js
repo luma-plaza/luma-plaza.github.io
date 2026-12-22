@@ -64,6 +64,7 @@
     if (!vis(row)) return;
     const kids = [...row.children].filter(vis); if (kids.length < 2) return;
     const cs = getComputedStyle(row); if (cs.display !== 'flex' && cs.display !== 'grid') return;
+    if (cs.display === 'grid' && cs.gridTemplateRows.split(' ').length > 1) return;   // lưới nhiều hàng (nút 3×2 của Blocks) không phải một hàng ngang
     const cy = kids.map(c => { const r = c.getBoundingClientRect(); return r.y + r.height / 2; });
     const spread = Math.max(...cy) - Math.min(...cy);
     if (spread > 2.5 && cs.flexDirection !== 'column') out.push('HÀNG LỆCH TÂM DỌC ' + real(spread) + 'px: ' + name(row));

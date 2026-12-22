@@ -1,0 +1,71 @@
+/* LUMA BLOCKS — màn chờ và các bảng (tạm dừng, cài đặt, trang trí, kết ván) dùng cả màn hình; bàn chơi to theo máy.
+ * Nạp SAU kit/look.css. Kế hoạch: docs/KE-HOACH-BLOCKS.md mục 12. --bs (tỉ lệ bàn, 1–1.18) do vuaBan() trong blocks.js đặt. */
+
+/* ---- bàn chơi to theo chiều cao máy ---- */
+.bxPlay{width:444px;margin-bottom:12px;grid-template-columns:minmax(0,1fr) calc(260px*var(--bs,1)) minmax(0,1fr);gap:6px}
+.bxBoard:not(.framed){width:calc(260px*var(--bs,1));height:calc(520px*var(--bs,1))}
+.bxBoard canvas#board{width:calc(260px*var(--bs,1));height:calc(520px*var(--bs,1))}
+.bxBoard.framed{width:calc(308px*var(--bs,1));height:calc(568px*var(--bs,1));margin:0 -22px}
+.bxBoard #fx{width:260px;height:520px;right:auto;bottom:auto;transform:scale(var(--bs,1));transform-origin:0 0}
+.bxBoard.framed #fx{left:calc(24px*var(--bs,1));top:calc(24px*var(--bs,1))}
+#nextTier{flex-wrap:wrap;gap:3px 5px}#nextTier span{display:inline-flex;align-items:center;gap:2px;white-space:nowrap;font-size:12px}   /* mốc kế tiếp: cột hẹp thì xuống hai dòng gọn */
+
+/* ---- mở bảng: ẩn bàn, cột bên và nút; bảng chiếm hết phần dưới đầu trang ---- */
+.bx{isolation:isolate}
+.bx::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .3s;background:linear-gradient(180deg,rgba(8,3,22,.2),rgba(8,3,22,.72) 24%,rgba(8,3,22,.86) 70%,rgba(8,3,22,.94))}
+body.ovOn .bx::before{opacity:1}
+body.ovOn :is(.bxSide,.bxPad,#board,#lessonBar){display:none!important}
+body.menuOn .bxStats{display:none!important}
+body.ovOn .bxPlay{display:block;flex:1;min-height:0;width:432px;margin:0}
+html body.ovOn .bxPlay .bxBoard{display:block;width:100%;height:100%;margin:0}
+body.ovOn .bxBoard::before,body.ovOn .bxBoard::after{content:none!important}
+html body.ovOn .bxBoard #overlay:not(#_):not(#__):not(#___):not(#____){inset:0;padding:0 8px!important;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none}
+html body.ovOn .bxBoard #overlay:not([hidden]){display:flex;flex-direction:column}
+html body.ovOn #overlay>div{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;max-width:400px;margin:0 auto}
+html body.menuOn #overlay>div:has(.bxCho){max-width:none;justify-content:space-between;padding-inline:0!important}
+
+/* ---- màn chờ ---- */
+html body .bxBoard:not(#_) #overlay :is(#heroCv,.mChip canvas){background:none;box-shadow:none;border-radius:0}   /* kiểu canvas của bàn chơi không được lan sang tranh */
+.bxCho{display:flex;flex-direction:column;align-items:center;flex:1 1 auto;justify-content:center;min-height:0}
+#heroCv{display:block;width:300px;height:calc(150px + (var(--sh,900px) - 800px)*.36);filter:drop-shadow(0 8px 14px rgba(0,0,0,.55))}
+.bxCho.doi #heroCv{animation:choVao .36s cubic-bezier(.2,1.3,.4,1)}
+@keyframes choVao{0%{transform:scale(.8);opacity:0}100%{transform:none;opacity:1}}
+html body #overlay .choTen{margin:2px 0 0!important;font:800 30px/1.15 var(--display)!important;letter-spacing:.02em;color:#ffe9a3!important;text-align:center;text-shadow:0 2px 4px #000,0 0 18px rgba(242,187,72,.45)!important}
+html body #overlay #modeInfo{width:100%;max-width:360px;margin:0 auto;height:154px;display:flex;flex-direction:column;justify-content:center;flex:none}
+html body #overlay #modeInfo .rdySub{font-size:15px;color:#e3dcf4;margin:2px 0 6px}
+html body #overlay #modeInfo .rdyMeta{font-size:15px;margin:4px 0}
+html body #overlay #modeInfo .rdyDay{margin:4px 0 0}
+html body #overlay .mocs{display:grid;grid-template-columns:repeat(4,1fr);margin-top:8px}
+html body #overlay .mocs div{display:grid;justify-items:center;gap:3px}
+html body #overlay .mocs b{display:flex;align-items:center;gap:3px;font:800 15px/1 var(--display);color:#ffe9a3}
+html body #overlay .mocs i{width:16px;height:16px;background:url(../../img/gold.webp) center/contain no-repeat}
+html body #overlay .mocs span{font:600 12px/1.1 var(--font);color:#c9bde2;font-variant-numeric:tabular-nums}
+
+/* thẻ chế độ: tranh ngọc + tên, không hộp không viền; thẻ đang chọn sáng lên, có thoi vàng */
+html body #overlay .modes{display:grid!important;grid-template-columns:repeat(3,1fr);gap:4px 0;margin:0 0 8px;flex:none}
+html body #overlay#overlay#overlay#overlay .modes .mChip{position:relative;display:flex!important;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;width:100%;min-width:0;height:auto!important;min-height:0!important;padding:0 0 11px!important;
+  font:700 15px/1.15 var(--font)!important;color:#d9cdee!important;text-decoration:none!important;opacity:1!important;text-shadow:0 1px 3px #000,0 0 8px #000!important;overflow:visible}
+.mChip canvas{display:block;width:120px;height:calc(76px + (var(--sh,900px) - 800px)*.09);opacity:.62;filter:saturate(.75);transform:scale(.9);transition:transform .22s cubic-bezier(.2,1.4,.4,1),opacity .2s,filter .2s}
+html body #overlay#overlay#overlay#overlay .modes .mChip.on{color:#ffe9a3!important;font-weight:900!important;text-shadow:0 1px 3px #000,0 0 14px rgba(242,187,72,.75)!important}
+.mChip.on canvas{opacity:1;filter:none;transform:none}
+.mChip:active canvas{transform:scale(.95)}
+html body #overlay#overlay#overlay#overlay .modes .mChip::after{content:none!important}
+html body #overlay#overlay#overlay#overlay .modes .mChip.on::after{content:''!important;display:block!important;position:absolute;left:50%;right:auto;top:auto;bottom:0;width:7px;height:7px;margin:0 0 0 -3.5px;border-radius:0;background:#ffe28a;box-shadow:0 0 9px rgba(242,187,72,.95);transform:rotate(45deg);opacity:1}
+.mChip .mTen{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.mChip .mTen i{width:15px;height:15px;background:url(../../img/gold.webp) center/contain no-repeat}
+.mChip .mXong{color:#9be7a8;font-weight:900}
+html body #overlay#overlay#overlay#overlay .botLvs .botLv{font-size:15px!important}
+html body.menuOn #overlay#overlay#overlay .rdyMore button{font-size:14px!important}
+html body.menuOn #overlay .rdyMore{width:100%;max-width:380px;margin:4px auto 0}
+html body.menuOn #overlay .hint{font-size:12px;color:#a99cc6;padding-bottom:4px}
+body.calm .bxCho.doi #heroCv{animation:none}
+@media (prefers-reduced-motion:reduce){.bxCho.doi #heroCv{animation:none}.bx::before{transition:none}}
+
+/* mức bot, nút Thả: bỏ nền nâu cạnh cứng của kiểu chung, chỉ còn chữ và quầng sáng tròn */
+html body #overlay#overlay#overlay#overlay .botLvs .botLv:not(#_#_#_#_#_#_){background:none!important;box-shadow:none!important;opacity:1!important;color:#c9bde2!important}
+html body #overlay#overlay#overlay#overlay .botLvs .botLv.on:not(#_#_#_#_#_#_){color:#ffe9a3!important}
+html body #overlay#overlay#overlay#overlay .botLvs .botLv::after{content:none!important}
+html body .bxPad .bxDrop:not(#_#_#_#_#_#_){background:radial-gradient(ellipse closest-side,rgba(242,187,72,.42),rgba(242,187,72,.12) 60%,transparent)!important;box-shadow:none!important}
+/* trang trí: mô tả một khối, nút giá xuống dòng riêng */
+html body #overlay .deco .dItem small{display:block;font-size:13px;line-height:1.4;color:#c9bde2}
+html body #overlay .deco .dItem button{display:block;margin:2px 0 0;padding-inline:0!important;min-height:44px;text-align:left}
