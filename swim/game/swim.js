@@ -172,12 +172,12 @@ function amLai() {
   amCho = []; scene.traverse(o => { if ((o.isMesh || o.isPoints || o.isLine) && !(o.userData.am === o.geometry)) amCho.push(o); });
 }
 function amVe(ve) {
-  if (!amCho.length) return ve(); const n = S.am ? 1 : amCho.length, tra = [];
+  if (!amCho.length) return ve(); const n = S.am ? 1 : amCho.length, tra = [], rong = [];
   for (const o of amCho.splice(0, n)) {
     o.userData.am = o.geometry; for (let p = o; p; p = p.parent) if (!p.visible) { tra.push(p); p.visible = true; }
-    if (o.isInstancedMesh && !o.count) { o.setMatrixAt(0, KHONG); o.instanceMatrix.needsUpdate = true; o.count = 1; tra.push(o); }
+    if (o.isInstancedMesh && !o.count) { o.setMatrixAt(0, KHONG); o.instanceMatrix.needsUpdate = true; o.count = 1; rong.push(o); }
   }
-  ve(); for (const o of tra) if (o.isInstancedMesh && o.count === 1) { o.count = 0; o.visible = false; } else o.visible = false;
+  ve(); for (const o of rong) o.count = 0; for (const o of tra) o.visible = false;      // chỉ trả lại đúng thứ đã đổi: ngọc trai và bóng không tự bật visible, tắt ở đây là mất cả ván
   if (!amCho.length) S.am = true;
 }
 let duongCo = false, coHinh = false; khiCo(() => { coHinh = true; if (duongCo) amLai(); }); khiSau(() => { if (S.am) amLai(); });
