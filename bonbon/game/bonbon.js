@@ -21,7 +21,7 @@
     return {chips: 20000, gold: 5};
   }
   function addGold(n) { const cur = readWallet(); if (n) lsSet(K_SW, {chips: cur.chips, gold: cur.gold + n, updatedAt: Date.now(), source: 'bonbon'}); }
-  const showGold = () => { $('goldNum').textContent = fmt(readWallet().gold); };
+  const showGold = () => { const t = fmt(readWallet().gold); $('goldNum').textContent = t; const m = document.querySelector('.lvTop .so'); if (m) m.textContent = t; };
 
   /* ---------- trạng thái ---------- */
   let save = M.normalizeSave(lsJ(K_SAVE));
@@ -875,6 +875,7 @@
     return `<h2>HOÀN THÀNH</h2><div class="sub">${daily ? (daily.newBest && daily.best ? 'Kỷ lục mới hôm nay!' : `Thử thách ngày · kỷ lục ${fmt(daily.best)}`) : g.lv.trial ? 'Bàn thử' : `Màn ${lvIndex + 1}`}</div>` +
       `<div class="hopThang" role="img" aria-label="${g.stars} sao"><i class="nap"></i><i class="than"></i>${[1, 2, 3].map(n => `<span class="${g.stars >= n ? 'on' : ''}">${SAO_SVG}</span>`).join('')}<i class="mat"></i></div>` +
       `<div class="res"><span data-noi18n>${fmt(g.score)}</span>${gold ? `<span>+${gold}<i class="goldDot"></i></span>` : ''}</div>` +
+      (!daily && !g.lv.trial && g.stars < 3 && g.score > g.lv.stars[g.stars] * .65 ? `<div class="sub">${`Thêm ${fmt(g.lv.stars[g.stars] - g.score)} điểm là được ${g.stars + 1} sao`}</div>` : '') +
       `<div class="acts">${hasNext ? '<button class="gold" data-go="next">MÀN TIẾP</button><button class="btnGhost" data-go="again">Chơi lại</button>' : '<button class="gold" data-go="again">CHƠI LẠI</button>'}` +
       `<button class="btnGhost" data-go="levels">Chọn màn</button></div>`;
   }
@@ -920,7 +921,10 @@
   function showLevels() {
     const o = $('ovl');
     const total = LEVELS.reduce((n, lv) => n + (save.levels[lv.id] || 0), 0);
-    let cur = 0, html = dailyCard();
+    // việc chính của bản đồ: đang có bàn thì quay lại bàn; vừa thua thì chơi lại màn đó; còn lại là màn mới kế tiếp, hết màn mới thì màn chưa đủ 3 sao
+    const coBan = !!g && !g.over, moiMo = LEVELS.findIndex((lv, i) => !save.levels[lv.id] && M.unlocked(save, LEVELS, i));
+    const dich = coBan && lvIndex >= 0 ? lvIndex : g && g.over && !g.won && lvIndex >= 0 ? lvIndex : moiMo >= 0 ? moiMo : LEVELS.findIndex(lv => save.levels[lv.id] < 3);
+    let html = dailyCard();
     for (let j = 0; j * 10 < LEVELS.length; j++) {
       const chunk = LEVELS.slice(j * 10, j * 10 + 10), pts = chunk.map((_, k) => mapPt(k, j));
       const cs = chunk.reduce((n, lv) => n + (save.levels[lv.id] || 0), 0);
@@ -928,8 +932,7 @@
       chunk.forEach((lv, k) => {
         const i = j * 10 + k, st = save.levels[lv.id] || 0, open = M.unlocked(save, LEVELS, i);
         if (st) lastDone = k;
-        if (open && !st && !cur) cur = i;
-        nodes += `<button data-lv="${i}" ${open ? '' : 'disabled'} class="${(g && i === lvIndex) || (!g && open && !st) ? 'dang' : ''}${st ? ' won' : open ? ' mo' : ''}" style="left:${pts[k][0].toFixed(1)}px;top:${pts[k][1]}px" aria-label="Màn ${i + 1}">` +
+        nodes += `<button data-lv="${i}" ${open ? '' : 'disabled'} class="${i === dich ? 'dang' : ''}${st ? ' won' : open ? ' mo' : ''}" style="left:${pts[k][0].toFixed(1)}px;top:${pts[k][1]}px" aria-label="Màn ${i + 1}">` +
           `<span class="vien">${st || open ? `<i style="background-position:${(i * 5 + j) % 6 / 6 * 100}% 0"></i>` : ''}</span><b data-noi18n>${i + 1}</b><span class="ss" data-noi18n>${'★'.repeat(st)}<i>${open ? '★'.repeat(3 - st) : ''}</i></span></button>`;
       });
       const doneTo = Math.min(chunk.length - 1, lastDone + 1);
@@ -940,8 +943,9 @@
         `<path class="todo" d="${mapCurve(pts)}"/>${lastDone >= 0 ? `<path class="done" d="${mapCurve(pts.slice(0, doneTo + 1))}"/>` : ''}</svg>${nodes}</div></section>`;
     }
     o.classList.add('lvMode'); o.classList.remove('kq'); Mus('map'); Sac(1, 500, 1);
-    o.innerHTML = `<img class="lvLogo" src="img/logo.webp?v=1" alt="LUMA BONBON" width="640" height="180"><div class="lvHero" aria-hidden="true"></div><div class="sub"><span data-noi18n>★ ${total}/${LEVELS.length * 3}</span></div>` +
-      `<div class="lvScroll">${html}</div>` + (g && !g.over ? `<div class="acts"><button class="btnGhost" data-go="close">Quay lại bàn</button></div>` : '');
+    o.innerHTML = `<div class="lvTop"><a class="bxBack" href="../index.html" aria-label="Về LUMA Plaza"><svg class="pzI" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg><span>Plaza</span></a>` +
+      `<img class="lvLogo" src="img/logo.webp?v=1" alt="LUMA BONBON" width="640" height="180"><div class="bbGold" title="Vàng chung toàn Plaza"><i class="goldDot"></i><span class="so" data-noi18n>${fmt(readWallet().gold)}</span></div></div><div class="lvHero" aria-hidden="true"></div><div class="sub"><span data-noi18n>★ ${total}/${LEVELS.length * 3}</span></div>` +
+      `<div class="lvScroll">${html}</div>` + (coBan ? `<div class="acts"><button class="gold" data-go="close">${g.movesUsed || lvIndex < 0 ? 'CHƠI TIẾP' : `CHƠI MÀN ${lvIndex + 1}`}</button></div>` : dich >= 0 ? `<div class="acts"><button class="gold" data-lv="${dich}">${`CHƠI MÀN ${dich + 1}`}</button></div>` : '');
     o.hidden = false;
     const cuon = o.querySelector('.lvScroll'), anhGian = e => { if (!e.dataset.t) { e.dataset.t = 1; e.style.setProperty('--anh', `url(${new URL(GIAN(+e.dataset.g), location.href).href})`); } };
     const nhin = new IntersectionObserver(L => L.forEach(e => { if (e.isIntersecting) { anhGian(e.target); nhin.unobserve(e.target); } }), {root: cuon, rootMargin: '300px 0px'}); o.querySelectorAll('.gian').forEach(e => nhin.observe(e));
@@ -952,14 +956,15 @@
       if (ke) { anhGian(ke); setTimeout(() => { if (o.hidden || !cuon.isConnected) return; cuon.scrollTo({top: toi(ke), behavior: calm() ? 'auto' : 'smooth'}); Snd('born'); }, calm() ? 600 : 1900); }
       return;
     }
-    const tgt = o.querySelector(`[data-lv="${g && lvIndex >= 0 ? lvIndex : cur}"]`);
+    const tgt = cuon.querySelector(`[data-lv="${dich}"]`);
     // không dùng scrollIntoView: nó cuộn cả khung game (canvas hiệu ứng thò dưới mép) làm mất thanh trên
-    if (tgt && (g ? lvIndex : cur) > 1) { const sc = cuon, k = sc.getBoundingClientRect().height / sc.clientHeight || 1; sc.scrollTop += (tgt.getBoundingClientRect().top - sc.getBoundingClientRect().top) / k - sc.clientHeight / 2 + 40; }
+    if (tgt && dich > 1) { const sc = cuon, k = sc.getBoundingClientRect().height / sc.clientHeight || 1; sc.scrollTop += (tgt.getBoundingClientRect().top - sc.getBoundingClientRect().top) / k - sc.clientHeight / 2 + 40; }
   }
 
   $('ovl').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.lv) { const i = +b.dataset.lv; return void LumaConfirm.lose({title: i === lvIndex ? 'Chơi lại từ đầu?' : `Sang màn ${i + 1}?`, okText: i === lvIndex ? 'CHƠI LẠI' : 'SANG MÀN'}).then(ok => { if (ok) start(i); }); }
+    if (b.dataset.lv) { const i = +b.dataset.lv; if (g && !g.over && g.movesUsed && i === lvIndex) return tiepBan();      // chạm màn đang chơi dở là chơi tiếp, muốn chơi lại thì đã có nút Chơi lại
+      return void LumaConfirm.lose({title: `Sang màn ${i + 1}?`, okText: 'SANG MÀN'}).then(ok => { if (ok) start(i); }); }
     const go = b.dataset.go;
     if (go === 'cuu') return nuocCuu();
     if (g && M.canRescue(g) && (go === 'again' || go === 'levels')) { ghi(true); g.undoLeft = 0; }      // không dùng Nước cứu: giờ mới tính thua
@@ -967,13 +972,17 @@
     else if (go === 'again') restart();
     else if (go === 'daily') LumaConfirm.lose({title: 'Sang Thử thách ngày?', okText: 'SANG MÀN'}).then(ok => { if (ok) startDaily(); });
     else if (go === 'levels') showLevels();
-    else if (go === 'close') { if (g && g.over) showLevels(); else { $('ovl').hidden = true; Mus('play'); if (!busy) hud(); } }
+    else if (go === 'close') tiepBan();
   });
-  $('btnLevels').addEventListener('click', showLevels);
+  function tiepBan() { if (g && g.over) showLevels(); else { $('ovl').hidden = true; Mus('play'); if (!busy) hud(); } }
+  // rời bàn ra bản đồ: ván vừa xong thì đợi bảng kết quả, đừng để bảng đè lên bản đồ
+  const raBanDo = e => { if (e) e.preventDefault(); if (!$('ovl').hidden) return; if (!g || !g.over) showLevels(); };
+  $('btnLevels').addEventListener('click', raBanDo); $('btnMap').addEventListener('click', raBanDo);
+  addEventListener('lumabang', e => { if (!e.detail) showGold(); });                  // vừa mua hay nhận Vàng trong bảng Plaza
   // đang có gì để mất (kit/confirm.js): đã đi ít nhất một nước và màn chưa tính kết quả xong
   // rời game thì ván dở được giữ lại nên không mất gì; bỏ ván (chơi lại, sang màn khác) mới mất
   LumaConfirm.risk(roi => !g || g.lv.trial || !g.movesUsed || g.over || (roi && daGiu()) ? null : {lines: ['Màn đang chơi sẽ bị bỏ, đi lại từ đầu.']});
-  LumaBack.add(() => { if (!$('ovl').hidden) return false; if (g && !g.over) showLevels(); return true; });      // nút Back của điện thoại: đang chơi → bản đồ màn (bàn vẫn giữ)
+  LumaBack.add(() => { if (!$('ovl').hidden) return false; raBanDo(); return true; });      // nút Back của điện thoại: đang chơi → bản đồ màn (bàn vẫn giữ)
   $('btnRestart').addEventListener('click', () => { if (!busy) LumaConfirm.lose({title: 'Chơi lại từ đầu?', okText: 'CHƠI LẠI'}).then(ok => { if (ok) restart(); }); });
   $('btnHint').addEventListener('click', () => { if (busy || !g || g.over) return; hintMove = M.hint(g); if (hintMove) hintMove.forced = true; Snd('hint'); });
   const nuocCuu = () => {
@@ -989,17 +998,18 @@
     const x = Math.floor((e.clientX - r.left) / r.width * g.W), y = Math.floor((e.clientY - r.top) / r.height * g.H);
     return x >= 0 && y >= 0 && x < g.W && y < g.H && g.mask[y][x] ? [x, y] : null;
   }
+  const diDuoc = p => { const c = disp[p[1]][p[0]]; return !!c && c.k !== 'box' && c.k !== 'choc' && !c.i; };
   cv.addEventListener('pointerdown', e => {
-    if (!g || g.over) return;
+    if (!g || g.over || down) return;                             // đang vuốt bằng một ngón: ngón thứ hai chạm nhầm thì bỏ qua
     const p = cellAt(e); if (!p) return;
     try { cv.setPointerCapture(e.pointerId); } catch (er) {}
-    down = {p, x: e.clientX, y: e.clientY, k: cv.getBoundingClientRect().width / (g.W * CELL)};
-    drag = !busy && M && disp[p[1]][p[0]] && disp[p[1]][p[0]].k !== 'box' && disp[p[1]][p[0]].k !== 'choc' && !disp[p[1]][p[0]].i ? {p, dx: 0, dy: 0, n: null, t0: gio()} : null;
+    down = {p, id: e.pointerId, x: e.clientX, y: e.clientY, k: cv.getBoundingClientRect().width / (g.W * CELL)};
+    drag = !busy && diDuoc(p) ? {p, dx: 0, dy: 0, n: null, t0: gio()} : null;
     lastAct = gio();
   });
   const letGo = () => { if (drag && !calm()) back = Object.assign(drag, {t0: gio()}); drag = null; };
   cv.addEventListener('pointermove', e => {
-    if (!down) return;
+    if (!down || e.pointerId !== down.id) return;
     const dx = e.clientX - down.x, dy = e.clientY - down.y, th = CELL * down.k * .32;
     if (Math.max(Math.abs(dx), Math.abs(dy)) < th) {
       if (drag) { const hz = Math.abs(dx) > Math.abs(dy), k = CELL * down.k; drag.dx = hz ? dx / k : 0; drag.dy = hz ? 0 : dy / k; drag.n = hz ? [down.p[0] + Math.sign(dx), down.p[1]] : [down.p[0], down.p[1] + Math.sign(dy)]; }
@@ -1010,14 +1020,14 @@
     if (b[0] >= 0 && b[1] >= 0 && b[0] < g.W && b[1] < g.H) tryMove(p, b, held ? .32 : 0);
   });
   cv.addEventListener('pointerup', e => {
-    if (!down) return;
+    if (!down || e.pointerId !== down.id) return;
     const p = down.p; down = null; letGo();
     if (busy) return;
     if (sel && Math.abs(sel[0] - p[0]) + Math.abs(sel[1] - p[1]) === 1) return tryMove(sel, p);
-    sel = sel && sel[0] === p[0] && sel[1] === p[1] ? null : p;
+    sel = !diDuoc(p) || (sel && sel[0] === p[0] && sel[1] === p[1]) ? null : p;
     if (sel) Snd('select');
   });
-  cv.addEventListener('pointercancel', () => { down = null; letGo(); });
+  cv.addEventListener('pointercancel', e => { if (!down || e.pointerId !== down.id) return; down = null; letGo(); });
 
   // dự phòng khi trình duyệt dừng requestAnimationFrame (trang chạy nền): vẫn đẩy diễn hoạt tới bước sau để luật không bị kẹt
   setInterval(() => { if (anim && gio() - anim.t0 >= anim.dur + 80) finishAnim(); }, 100);

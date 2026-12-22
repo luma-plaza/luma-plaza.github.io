@@ -39,7 +39,7 @@ STATIONS.forEach(s => {
 /* ---------- dựng cảnh ---------- */
 let renderer;
 try { renderer = new THREE.WebGLRenderer({canvas: cv, antialias: true, powerPreference: 'high-performance'}); }
-catch (e) { $('nogl').style.display = 'grid'; setTimeout(() => location.replace('../index.html?lobby=2d'), 1500); throw e; }
+catch (e) { $('nogl').style.display = 'grid'; setTimeout(() => location.replace('../index.html?lobby=2d&tam=1'), 1500); throw e; }
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
 const scene = new THREE.Scene();

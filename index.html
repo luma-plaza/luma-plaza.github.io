@@ -26,12 +26,13 @@
 <script src="kit/goldfx.js?v=2"></script>
 <script src="kit/sound.js?v=2"></script>
 <script src="kit/guide.js?v=8"></script>
-<script>/* Sảnh mặc định là phòng 3D (sanh3d/). Phiên này đang ở sảnh nào thì về đúng sảnh đó (sessionStorage lpSanh: 2d | 3d). Chưa có thì ở lại 2D khi: ?lobby=2d, Sếp chọn "Chế độ nhẹ", máy tiết kiệm dữ liệu hoặc không có WebGL. ?open= và ?chat= đi theo sang Sảnh 3D. Bảng nhúng (?embed=1) không đụng gì tới các dấu này. Từ game về thì chạy hiệu ứng lùi ra khỏi đúng khu. */
+<script>/* Sảnh mặc định là phòng 3D (sanh3d/). Phiên này đang ở sảnh nào thì về đúng sảnh đó (sessionStorage lpSanh: 2d | 3d). Chỉ ghi 2d khi người chơi TỰ chọn; ?tam=1 là sảnh 3D kẹt nên ghé tạm 2D, lần về sau vẫn thử lại 3D. Chưa có thì ở lại 2D khi: ?lobby=2d, Sếp chọn "Chế độ nhẹ", máy tiết kiệm dữ liệu hoặc không có WebGL. ?open= và ?chat= đi theo sang Sảnh 3D. Bảng nhúng (?embed=1) không đụng gì tới các dấu này. Từ game về thì chạy hiệu ứng lùi ra khỏi đúng khu. */
 (function(){try{var q=location.search;if(/[?&]embed=1/.test(q))return;var s=sessionStorage,o=s.getItem('lpSanh'),enter=s.getItem('lpEnter');s.removeItem('lpEnter');
-var two=/[?&](lobby=2d|srv=)/.test(q)||(o?o==='2d':localStorage.getItem('lpLobby')==='2d'||(navigator.connection&&navigator.connection.saveData));
-if(!two){var c=document.createElement('canvas');two=!(c.getContext('webgl2')||c.getContext('webgl'));}
-if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace('sanh3d/index.html'+(/[?&](open|chat)=/.test(q)?q:''));}else s.setItem('lpSanh','2d');}catch(e){}})();</script>
-<script src="kit/back.js?v=6"></script>
+var tam=/[?&]tam=1/.test(q),chon=!tam&&/[?&](lobby=2d|srv=)/.test(q);if(tam)history.replaceState(history.state,'',location.pathname);
+var two=tam||chon||(o?o==='2d':localStorage.getItem('lpLobby')==='2d'||(navigator.connection&&navigator.connection.saveData));
+if(!two){var c=document.createElement('canvas');two=!c.getContext('webgl2');}
+if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace('sanh3d/index.html'+(/[?&](open|chat)=/.test(q)?q:''));}else if(chon)s.setItem('lpSanh','2d');}catch(e){}})();</script>
+<script src="kit/back.js?v=7"></script>
 </head>
 <body class="v16">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">

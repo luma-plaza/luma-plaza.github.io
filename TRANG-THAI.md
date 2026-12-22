@@ -27,6 +27,9 @@
   - Sảnh 3D: két Kho Vàng thành quầy Shop. Đổi Vàng ra Chip ở Card (chạm số Vàng); sảnh 2D giữ Kho Vàng.
   - Kèm sửa lỗi đứng ở sảnh 3D 25 giây sau khi từ game về thì nhảy sang 2D (`sanh3d/sanh3d.js`, bài `tools/thu-dung-sanh.js`).
   - Kiểm bằng `node tools/thu-shop.js` (mua chưa/đã đăng nhập, máy thứ hai; máy chủ giả dùng luật ví thật). Chưa thử điện thoại thật và tài khoản Google thật.
+- **BONBON: đường về và bản đồ màn, đã commit, CHƯA lên web** (22/12). Trong ván, nút góc trái là "‹ Bản đồ" (`#btnMap`), bản đồ mới có "‹ Plaza"; bản đồ có số Vàng và một nút vàng Chơi tiếp / Chơi màn N; chạm màn đang chơi dở là chơi tiếp; bảng thắng báo còn bao nhiêu điểm tới sao kế khi đã gần; ngón thứ hai chạm nhầm không cướp cú vuốt.
+  - Về đúng sảnh: `lpSanh=2d` chỉ ghi khi người chơi tự chọn 2D. Sảnh 3D kẹt thì sang `?lobby=2d&tam=1`, lần về sau vẫn vào 3D. "Cài app" mở từ trong game giờ tới đúng trang hướng dẫn (`kit/back.js`).
+  - Kiểm: `thu-bonbon`, `dem-nut-vang` (bonbon) ở 3 cỡ máy, `thu-back` (thêm `ve-3d-sau-tam`, `ve-2d-tu-chon`, `bonbon-3d`, `cai-app`, `bonbon-hai-ngon`) đạt; chưa thử điện thoại thật. Lên web nhớ `bump.py --build`; cây làm việc còn phần Shop/đồ đeo của phiên khác.
 - **Chờ Sếp**:
   - Reef: quầng vàng vừa mắt chưa (`?gio=21` xem đêm). iPhone không rung vì Safari không có lệnh rung; em khuyên chờ làm app iOS, Sếp chưa quyết.
   - Thử hệ Rank trên điện thoại thật và với tài khoản Google thật; xem huy hiệu rank của một người bạn thật.

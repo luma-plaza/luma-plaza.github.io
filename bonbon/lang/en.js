@@ -67,5 +67,10 @@ LpLang.add({
   "Quay lại bàn": "Back to board",
   "{0} fps · 95% {1} ms · lâu nhất {2} ms": "{0} fps · 95% {1} ms · longest {2} ms",
   "{0} cả buổi {1} đồ họa {2} · bàn {3}px": "{0} session {1} graphics {2} · board {3}px",
+  "Bản đồ": "Map",
+  "Về màn chọn màn": "Back to the level map",
+  "CHƠI TIẾP": "CONTINUE",
+  "CHƠI MÀN {0}": "PLAY LEVEL {0}",
+  "Thêm {0} điểm là được {1} sao": "{0} more points for {1} stars",
   "Chơi tiếp ván dở": "Resuming your game"
 });

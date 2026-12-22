@@ -107,7 +107,7 @@
     skip = end; H.go(-depth); setTimeout(end, 600);
   }
   function ss(k, v) { try { if (v === undefined) { v = sessionStorage.getItem(k); return v; } if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} return null; }
-  function isLobby(u) { return !/\/(fish|blocks|swim|poker|bonbon)\/|\/xem\.html/.test(u.pathname); }
+  function isLobby(u) { return !/\/(fish|blocks|swim|poker|bonbon)\/|\/(xem|cai-dat)\.html/.test(u.pathname); }
   function toLobby() {                                                                                    // lùi về trang sảnh phía sau
     var e = ss('lpEnter'); if (e) { ss('lpExit', e); ss('lpEnter', null); }                               // Sảnh 3D lướt ra từ đúng khu vừa chơi
     H.go(-(depth + 1));
@@ -118,7 +118,7 @@
     var vao = KHU[(u.pathname.match(/\/(fish|blocks|swim|poker|bonbon)\//) || [])[1]]; if (vao && ss('lpSanh') === '3d') ss('lpEnter', vao);   // lúc về lướt ra từ đúng khu, kể cả khi vào từ bảng hay từ game khác
     if (lobby && !isLobby(u)) { ss('lpUp', '1'); location.href = u.href; return; }                        // sảnh → game: giữ sảnh phía sau
     if (!lobby && up && isLobby(u) && !u.search) { toLobby(); setTimeout(function () { location.replace(u.href); }, 2500); return; }
-    ss('lpUp', up ? '1' : null); unwind(function () { location.replace(u.href); });
+    ss('lpUp', up && !/cai-dat/.test(u.pathname) ? '1' : null); unwind(function () { location.replace(u.href); });
   }
 
   window.LumaBack = { step: step, add: function (fn) { extra.push(fn); }, go: go, get depth() { return depth; } };
