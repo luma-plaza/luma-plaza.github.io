@@ -1,6 +1,6 @@
 # LUMA REEF: kế hoạch nâng cấp chất lượng theo chiều dọc
 
-Lập 22/12/2026 trên bản `lpz-v313`. **Sếp duyệt cả 5 đề xuất ở mục 8. Đợt 0 đã làm xong phần mã, còn chờ đo trên điện thoại Android.** Thay phần Đợt 6 của `KE-HOACH-AAA.md`.
+Lập 22/12/2026 trên bản `lpz-v313`. **Sếp duyệt cả 5 đề xuất ở mục 8. Đợt 0 đến 7 đã làm xong phần mã; còn chờ đo và nghe trên điện thoại thật.** Thay phần Đợt 6 của `KE-HOACH-AAA.md`.
 
 Phạm vi: làm sâu cái đang có (8 loài, 5 độ hiếm, 3 bể, 6 đồ trang trí, đơn hàng, sách cá). Không thêm loài, bể, món bán hay chế độ mới.
 
@@ -78,11 +78,15 @@ Thêm một chỗ **lệch thiết kế đã duyệt**: `THIET-KE-HO-CA.md` nói
 
 ### Đợt 1: Một con Koi mẫu (cổng duyệt)
 
+**Xong 22/12/2026.** Sếp cho làm tiếp cả các đợt sau. Xem thử: `fish/index.html?mau=1` (Koi lớn trong 36 giây, bể và ví trong bộ nhớ, mua lần lượt ra đủ năm màu). Bộ vẽ `fish/game/ca3d.js`; tranh và lưới dựng bằng `tools/lam_ca3d.py` từ tranh gốc ở `nguon/reef-ca-goc/` (đủ tám loài, không nằm trong git). Kiểm trọn đời: `node tools/xem-reef.js <thư-mục-ảnh> doi`.
+
 Một con Koi ở chất lượng đích, đi trọn đời: mở hộp, thả xuống, còn bé, đói, ăn, lớn dần, trưởng thành, bán. Kèm bản cầu vồng của nó.
 
 **Xong khi:** Sếp xem trên điện thoại và gật. Chưa gật thì chỉnh ở đây, chưa nhân rộng.
 
 ### Đợt 2: Con cá
+
+**Xong 22/12/2026.** Tám loài đều là 3D. Dáng bơi từng loài: bảng `TINH` trong `fish/game/ca3d.js`; tầng nước, đi đàn, giữ khoảng cách: bảng `NET` trong `fish/core/shoal.js`; cỡ trưởng thành: `LON` trong `fish/game/scene.js`. Thêm loài: khai viền thân trong `tools/lam_ca3d.py` rồi chạy lại.
 
 | Việc | Hiện nay | Sau nâng cấp |
 |---|---|---|
@@ -100,6 +104,8 @@ Một con Koi ở chất lượng đích, đi trọn đời: mở hộp, thả x
 
 ### Đợt 3: Chăm cá có cảm xúc
 
+**Xong 22/12/2026.** Chạm mặt nước hoặc nút bát ăn thì rắc đúng loại, đúng số con đói. Cá đã diễn cảnh trưởng thành được nhớ bằng trường `shown`; vắng lâu chỉ diễn tối đa bốn con.
+
 1. **Cho ăn bằng một chạm**: chạm vào mặt nước là rắc thức ăn, game tự chọn đúng loại cá đang đói cần. Vẫn kéo được như cũ.
 2. **Cá phản ứng**: chạm kính thì cá lại gần nhìn; rắc mồi thì cả đàn đua tới, đớp, nhả bọt; đói thì lờ đờ sát kính.
 3. **Lớn xong là một khoảnh khắc**: ánh sáng dồn vào con cá, nó lượn một vòng khoe vây, có tiếng riêng. Lúc vắng mặt có cá lớn thì mở game thấy lần lượt từng con.
@@ -110,6 +116,8 @@ Một con Koi ở chất lượng đích, đi trọn đời: mở hộp, thả x
 
 ### Đợt 4: Ba bể là ba thế giới
 
+**Xong 22/12/2026, trừ một ý:** cá ghé chơi quanh cầu chứ chưa chui qua lòng cầu (đồ trang trí vẫn là ảnh phẳng). Cảnh: `fish/img/be-*.webp` (một tranh có chiều sâu, cộng lớp cỏ mờ sát kính vẽ bằng mã), bảng `BE` và giờ thật `ReefGio` trong `fish/game/water.js`; thử giờ bằng `?gio=21`.
+
 1. **Ba cảnh riêng**, mỗi cảnh có lớp xa, lớp giữa, lớp gần mờ: suối đá rêu nắng sớm (Nước Ngọt), rừng thủy sinh rậm (Thủy Sinh), cung điện chìm dát vàng (Hoàng Gia).
 2. **Ánh sáng theo giờ thật**: sáng, chiều vàng, đêm có đèn đá và san hô phát sáng.
 3. **Đồ trang trí thuộc về bể**: bóng đổ trên cát, gợn nắng, cá bơi vòng và chui qua cầu; đèn bật thì soi sáng cá quanh nó.
@@ -118,6 +126,8 @@ Một con Koi ở chất lượng đích, đi trọn đời: mở hộp, thả x
 **Xong khi:** nhìn ảnh không chữ, đoán đúng đang ở bể nào.
 
 ### Đợt 5: Giao diện nhường chỗ cho bể
+
+**Xong 22/12/2026.** Bể chiếm 72% ở 390×844 và 65% ở 360×640; `audit-ui` sạch ở cả ba cỡ. Danh sách cá, bán từng con và mở thêm ô nằm ở nút góc phải dưới bể.
 
 1. **Màn Bể**: bể chiếm ít nhất 65% chiều cao ở 390×844 và 55% ở 360×640. Thức ăn còn một hàng ba biểu tượng có số; hết thì chạm để mua. Bỏ danh sách cá lặp ở dưới.
 2. **Nhãn trên cá**: bình thường không có gì. Cá đói có dấu nhỏ, cá lớn xong có ánh vàng; giá và giờ chỉ hiện khi chạm.
@@ -130,6 +140,8 @@ Một con Koi ở chất lượng đích, đi trọn đời: mở hộp, thả x
 
 ### Đợt 6: Âm thanh
 
+**Dựng xong 22/12/2026, CHƯA ai nghe bằng tai.** `fish/game/sound.js`, ghép bằng `fish/tools/lam_tieng.py` (tự chọn bản gọn nhất, danh sách `fish/tools/tieng.json`).
+
 1. Tiếng thật theo chất liệu bằng cách làm của Bonbon (`bonbon/tools/lam_tieng.py`): giọt nước, rắc mồi, đớp mồi, vây quẫy, trứng nứt, cá lớn, cá rời bể.
 2. Nền nước êm riêng cho từng bể; nhạc có bản ngày và bản đêm, dài hơn 92 giây.
 3. Chế độ ngắm: nhạc lùi xuống, nghe tiếng nước.
@@ -137,6 +149,8 @@ Một con Koi ở chất lượng đích, đi trọn đời: mở hộp, thả x
 **Xong khi:** Sếp nghe bằng tai nghe và loa điện thoại.
 
 ### Đợt 7: Mượt trên máy thật
+
+**Phần máy tính xong 22/12/2026:** 60 khung/giây khi hãm CPU 6 lần (RTX 3060 Ti, không đại diện cho điện thoại); lúc mở tải khoảng 2,5 MB, bật nhạc thêm khoảng 2,6 MB. **Chưa đo Android, iPhone, nóng máy, hao pin.**
 
 Đo Android và một iPhone ở ba mức đồ họa, để bể chạy 10 phút xem nóng máy và hao pin. Mức Nhẹ bớt gợn nắng trên cá và lớp gần.
 

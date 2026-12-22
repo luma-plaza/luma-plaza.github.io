@@ -451,49 +451,7 @@ body.calm .rvl .rvRays,body.calm .rvl.shaking .rvEgg{animation:none}
 @media (max-height:700px){.rvStack{bottom:calc(70px + env(safe-area-inset-bottom))}.rvTx b{font-size:30px}.rvSt{gap:2px 14px}.rvSk b{font-size:15px}}
 .rvSk span em{font-style:normal;font-weight:800;color:#ffe9a3}.rvSk span i{font-style:normal;color:#9fb6d0;font-size:11px}
 
-/* ===== Bố cục Bể cá (tab Bể cá) gọn hơn: bể cao hơn, thức ăn một hàng thấp, danh sách cá thành dải ngang ===== */
-.reef[data-view=tank]:not(.editing){grid-template-rows:auto minmax(0,1fr) auto auto;gap:6px}
-.reef[data-view=tank]:not(.editing) .habitat{gap:6px}
-.reef[data-view=tank]:not(.editing) .tankWrap{flex:1 1 0;height:auto;min-height:190px}
-.reef[data-view=tank]:not(.editing) .tankBar{gap:4px}
-.reef[data-view=tank]:not(.editing) .tkBtn{padding:2px 0;min-height:40px}
-.reef[data-view=tank]:not(.editing) .care{display:grid;gap:2px;flex:none}
-.reef[data-view=tank]:not(.editing) .careTitle{min-height:20px;font-size:11px}
-.reef[data-view=tank]:not(.editing) .foodBar{margin:0;gap:6px}
-.reef[data-view=tank]:not(.editing) .fdChip{padding:3px 4px;display:flex;flex-direction:column;align-items:stretch;gap:2px;text-align:center;min-width:0}
-.reef[data-view=tank]:not(.editing) .portion{min-height:40px;font-size:11px;padding:0;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
-.reef[data-view=tank]:not(.editing) .portion i{flex:none;transform:scale(.75)}
-.reef[data-view=tank]:not(.editing) .fdBuy{width:100%;margin:0;min-height:44px;padding:0 4px;font-size:11px}
-.reef[data-view=tank]:not(.editing) .rActions{gap:8px}
-.reef[data-view=tank]:not(.editing) .rActions button{min-height:44px;font-size:13px}
-.reef[data-view=tank]:not(.editing) .desk{max-height:176px}
-.reef[data-view=tank]:not(.editing) .sectionTitle{padding:4px 12px 0}
-.reef[data-view=tank]:not(.editing) .sectionTitle h2{font-size:13px}
-.reef[data-view=tank]:not(.editing) #panelBody{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:2px 10px 8px;scrollbar-width:none}
-.reef[data-view=tank]:not(.editing) #panelBody::-webkit-scrollbar{display:none}
-.reef[data-view=tank]:not(.editing) #panelBody .card{flex:0 0 150px;display:grid;grid-template-columns:1fr;gap:2px;padding:4px 0;border:0}
-.reef[data-view=tank]:not(.editing) #panelBody .cardMain b{display:flex;align-items:center;gap:4px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.reef[data-view=tank]:not(.editing) #panelBody .cardMain b img{width:30px;height:auto;flex:none}
-.reef[data-view=tank]:not(.editing) #panelBody .cardMain .tagPred,.reef[data-view=tank]:not(.editing) #panelBody .cardMain .tagPrey{display:none}
-.reef[data-view=tank]:not(.editing) #panelBody .cardMain small{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.reef[data-view=tank]:not(.editing) #panelBody .pct{display:none}
-.reef[data-view=tank]:not(.editing) #panelBody .card:has([data-go]){flex:1 1 100%}   /* bể trống: câu gợi ý hiện trọn */
-.reef[data-view=tank]:not(.editing) #panelBody .miniBtn{min-height:40px;width:100%}
-.reef[data-view=tank]:not(.editing) #panelBody .card:has(.cardMain>.prog) .cardMain .prog{margin-top:2px}
-.reef[data-view=tank]:not(.editing) .habitat{min-height:0;overflow:hidden}
-.reef[data-view=tank]:not(.editing) .desk{flex:none;min-height:96px}
-@media (max-height:700px){.reef[data-view=tank]:not(.editing) .tankWrap{min-height:200px}.reef[data-view=tank]:not(.editing) .desk{max-height:150px;min-height:84px}}
 /* thẻ cá trong bể: mọi thẻ cùng khung, tên/biểu tượng/dòng trạng thái/thanh tiến độ luôn thẳng hàng */
-.reef[data-view=tank]:not(.editing) #panelBody{align-items:flex-start}
-.reef[data-view=tank]:not(.editing) #panelBody .card{flex:0 0 156px;height:64px;box-sizing:border-box;padding:0;grid-template-rows:30px 16px 6px;align-content:start;gap:3px}
-.reef[data-view=tank]:not(.editing) #panelBody .cardMain{display:contents}
-.reef[data-view=tank]:not(.editing) #panelBody .cardMain b{height:30px;line-height:30px;margin:0}
-.reef[data-view=tank]:not(.editing) #panelBody .cardMain b img,.reef[data-view=tank]:not(.editing) #panelBody .cardMain b svg,.reef[data-view=tank]:not(.editing) #panelBody .cardMain b canvas,.reef[data-view=tank]:not(.editing) #panelBody .cardMain b .sprite{width:30px;height:30px;flex:none;object-fit:contain}
-.reef[data-view=tank]:not(.editing) #panelBody .cardMain small{height:16px;line-height:16px;margin:0}
-.reef[data-view=tank]:not(.editing) #panelBody .cardMain .prog{height:5px;margin:0;align-self:end}
-.reef[data-view=tank]:not(.editing) #panelBody .card>.miniBtn{grid-row:2/4;align-self:center}
-.reef[data-view=tank]:not(.editing) #panelBody .cardMain b{flex-wrap:nowrap!important;flex-direction:row!important}
-.reef[data-view=tank]:not(.editing) #panelBody .cardMain b img{width:28px!important;height:28px!important;max-width:none}
 
 /* bảng thông tin chi tiết cá khi bấm dòng trong bể hoặc bấm giữ cá đang bơi */
 #fishDetail{position:absolute;inset:0;z-index:40;display:grid;place-items:center;padding:20px;
@@ -561,8 +519,6 @@ body.calm .rvl .rvRays,body.calm .rvl.shaking .rvEgg{animation:none}
 #fishDetail .fdHero.v-rainbow{filter:saturate(1.45) brightness(1.12) drop-shadow(0 0 10px #fb76d6) drop-shadow(0 0 18px rgba(120,235,255,.72));animation:rainbowFish 3.8s linear infinite}
 #fishDetail .fdHero.v-silver img{filter:grayscale(.55) brightness(1.35) contrast(1.05) drop-shadow(0 0 5px #fff)}
 #fishDetail .fdHero.v-crystal img{filter:hue-rotate(150deg) saturate(1.5) brightness(1.2) drop-shadow(0 0 7px #7fe9ff)}
-/* Danh sách cá trong bể (màn Bể cá) cuộn ngang: .rPanel chỉ cho vuốt dọc nên cá thứ 3, 4 không với tới được */
-.reef[data-view=tank]:not(.editing) #panelBody{touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
 .sectionTitle small .miniBtn{min-height:44px;padding:0 12px;font:800 11px/1 var(--font,system-ui,sans-serif);white-space:nowrap}
 /* Bảng liệt kê cá trong bể */
 #fishDetail .fdList{display:grid;gap:6px;margin:6px 0 14px;max-height:46vh;overflow-y:auto;text-align:left;touch-action:pan-y}
@@ -578,8 +534,6 @@ body.calm .rvl .rvRays,body.calm .rvl.shaking .rvEgg{animation:none}
 #fishDetail .fdThumb.v-gold{filter:sepia(.32) saturate(1.5) brightness(1.14) drop-shadow(0 0 8px #ffd24a)}
 #fishDetail .fdThumb.v-rainbow{animation:rainbowFish 3.8s linear infinite}
 /* Vùng chạm tối thiểu ~44px cho nút thấp (giữ nguyên hình dáng, chỉ nới vùng bấm bằng phần tử ẩn) */
-.reef[data-view=tank]:not(.editing) .fdBuy,#panelCount .miniBtn{position:relative}
-.reef[data-view=tank]:not(.editing) .fdBuy::after,#panelCount .miniBtn::after{content:'';position:absolute;left:0;right:0;top:50%;height:46px;transform:translateY(-50%)}
 
 /* ===== Mở hộp v2: dải tỉ lệ + con trỏ hồi hộp, vết nứt dần, vỏ tách đôi, vòng sóng, rung, pháo giấy ===== */
 .rvl{--gc:#a0d2ff}
@@ -621,11 +575,6 @@ body.calm .rvl.quake{animation:none}
 .careTitle span.hot{color:#ff8f86}
 .careTitle b{font:600 13px/1 var(--font);color:#b7d3e6;letter-spacing:.04em}
 .fTag .ic{width:15px;height:15px;vertical-align:-3px}
-html body .reef .rActions{justify-content:center;gap:0}
-html body .reef .rActions button{flex:1;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:none!important;border:0!important;box-shadow:none!important;color:#cfe3f2!important;font:700 13px/1 var(--display)}
-html body .reef .rActions button+button{border-left:1px solid rgba(255,255,255,.16)!important}
-html body .reef .rActions button .ic{width:22px;height:22px}
-html body .reef .rActions button:disabled{opacity:.55}
 .sectionTitle small .miniBtn{display:inline-flex;align-items:center;gap:5px}
 .fdI{width:20px;height:20px;object-fit:contain;vertical-align:-5px}
 .card small .ic{width:16px;height:16px;vertical-align:-3px;margin-right:3px}
@@ -655,11 +604,117 @@ html body .rvl:not(.ready) .rvGo:not(#_#_#_#_#_#_){opacity:0!important;pointer-e
 .tn-silver{filter:saturate(.22) brightness(1.26) contrast(1.12) drop-shadow(0 0 5px #fff)}
 :is(.swimFish .body,.sgPrev,#fishDetail .fdThumb,#fishDetail .fdHero:is(.v-silver,.v-crystal,.v-gold,.v-rainbow)) img:is(.fishSprite,.tn-silver,.tn-crystal){filter:none}
 #fishDetail .fdCap{display:block;margin-top:3px;font-size:11px;font-weight:500;color:#ffd9a0}
-/* dòng giờ ở "Cá trong bể" đủ cao cho chân chữ */
-.reef[data-view=tank]:not(.editing) #panelBody .card{height:70px;grid-template-rows:30px 20px 6px}
-.reef[data-view=tank]:not(.editing) #panelBody .cardMain small{height:20px;line-height:20px}
 /* mức Nhẹ: giữ màu độ hiếm, bỏ quầng sáng (vẽ lại từng khung rất nặng máy) */
 html[data-gfx=nhe] .swimFish.v-silver .body{filter:saturate(.22) brightness(1.26) contrast(1.12)}
 html[data-gfx=nhe] .swimFish.v-crystal .body{filter:hue-rotate(155deg) saturate(1.45) brightness(1.22)}
 html[data-gfx=nhe] .swimFish.v-gold .body{filter:sepia(.32) saturate(1.5) brightness(1.14)}
 html[data-gfx=nhe] .swimFish.v-rainbow .body{filter:saturate(1.45) brightness(1.12);animation:none}
+/* Đợt 1 Reef: cá 3D. Canvas nằm dưới lớp cá ảnh; thẻ cá 3D chỉ còn chỗ chạm, nhãn và thanh thời gian. */
+#fish3d{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}
+#fish3d.on{opacity:1}
+.swimFish.in3d,.swimFish.in3d .body{filter:none!important}
+.swimFish.in3d .body{visibility:hidden}
+.rvStack .rvFish,#fishDetail .fdHero{position:relative}
+.ca3d{position:absolute;left:50%;top:50%;width:150%;aspect-ratio:1.5;translate:-50% -50%;pointer-events:none}
+#fishDetail .fdHero .ca3d{width:min(84%,330px)}
+.rvFish:has(.ca3d),#fishDetail .fdHero:has(.ca3d){filter:none!important}
+.rvStack .rvFish .ca3d{width:185%}
+.tankEmpty{animation:beTrong .6s 1.7s both}
+@keyframes beTrong{from{opacity:0}}
+/* ===== Đợt 2-5 Reef (22/12/2026): bể là chính, giao diện nhường chỗ ===== */
+.reef[data-view=tank]:not(.editing){grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top" "sea" "nav";gap:6px}
+.reef[data-view=tank]:not(.editing) .desk{display:none}
+.reef[data-view=tank]:not(.editing) .habitat{gap:6px;min-height:0}
+.reef[data-view=tank]:not(.editing) .tankWrap{flex:1 1 0;height:auto;min-height:0}
+.reef[data-view=tank]:not(.editing) .tkBtn{padding:0;min-height:44px}
+.rTop{row-gap:2px}.rXpRow{min-height:14px}
+.care{flex:none;display:grid;grid-template-columns:52px minmax(0,1fr) 58px;align-items:center;gap:2px}
+.care .foodBar{margin:0;gap:0}
+html body .care>button:not(#_#_#_#_){min-height:52px;padding:0;display:grid;place-items:center;gap:2px;background:none!important;border:0!important;box-shadow:none!important;color:#dcebf6!important;text-shadow:var(--aaa-sh)}
+.care>button .ic{width:26px;height:26px}.care>button b{font:800 13px/1 var(--display)}
+.fdChip{flex:1;display:flex;align-items:center;justify-content:center;gap:0;padding:0;background:none;box-shadow:none}
+.fdChip .portion{position:relative;flex:none;width:54px;min-height:52px;padding:0;display:grid;place-items:center;touch-action:none}
+.fdChip .portion i{margin:0;width:42px;height:42px}
+.fdChip .portion b{position:absolute;right:2px;bottom:2px;font:800 15px/1 var(--display);color:#fff;text-shadow:0 1px 2px #000,0 0 5px #000}
+.fdChip .portion.het i{opacity:.38;filter:grayscale(.7)}.fdChip .portion.het b{color:#ff9d90}
+html body .fdChip .fdBuy:not(#_#_#_#_){width:44px;min-width:0;min-height:52px;margin:0;padding:0;background:none!important;border:0!important;box-shadow:none!important;color:var(--gold1);font:800 24px/1 var(--display)!important}
+.fdChip .fdBuy:disabled{opacity:.35}
+.pellet[hidden]{display:none}
+/* nút rắc cho cả đàn: nổi ngay mặt nước khi có cá đói */
+html body #feedAll:not(#_#_#_#_){position:absolute;left:50%;top:10px;translate:-50% 0;z-index:5;min-width:64px;min-height:44px;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:5px;background:none!important;border:0!important;box-shadow:none!important;color:#ffe3a1!important;font:800 18px/1 var(--display);text-shadow:0 1px 3px #000,0 0 9px #000;animation:nhapNho 2.2s ease-in-out infinite}
+html body #feedAll[hidden]:not(#_#_#_#_),.editing #feedAll{display:none}
+#feedAll .ic{width:28px;height:28px;filter:drop-shadow(0 1px 2px #000)}
+@keyframes nhapNho{50%{transform:translateY(4px)}}
+.reef-calm #feedAll{animation:none!important}
+/* cá không dán nhãn: chỉ con đói có dấu bát nhỏ, con lớn thì tự ánh vàng */
+.swimFish.isMature .fTag,.swimFish:not(.isHungry) .fTag{display:none!important}
+.swimFish.isHungry .fTag{top:auto;bottom:-8px;padding:0;background:none;color:#ffb3a6;filter:drop-shadow(0 1px 2px #000)}
+.swimFish.isHungry .fTag .ic{width:18px;height:18px}
+.swimFish.showBar .fTag{visibility:hidden}
+/* khoảnh khắc trưởng thành */
+#spot{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .45s;background:radial-gradient(circle at var(--sx,50%) var(--sy,50%),#ffdf8a2e 0,transparent var(--sr,120px),#01060fb8 calc(var(--sr,120px)*2.1))}
+#spot.on{opacity:1}
+#spot p{position:absolute;left:12px;right:12px;bottom:15%;margin:0;display:grid;gap:5px;text-align:center;text-shadow:0 1px 3px #000,0 0 12px #000}
+#spot b{font:800 24px/1.1 var(--display);color:#ffe3a1}#spot span{font:600 13px/1.2 var(--font);color:#fff}
+/* gõ kính: hai vòng sóng */
+.gokinh{position:absolute;width:0;height:0}
+.gokinh:before,.gokinh:after{content:"";position:absolute;width:90px;height:90px;margin:-45px;border-radius:50%;border:2px solid #dffcff;animation:goLan .8s ease-out both}
+.gokinh:after{animation-delay:.12s}
+@keyframes goLan{from{transform:scale(.1);opacity:.9}to{transform:scale(1);opacity:0}}
+/* cỏ mờ sát kính, bóng đồ trang trí trên cát */
+#gan{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.9;transform-origin:50% 100%;animation:ganLac 9s ease-in-out infinite}
+@keyframes ganLac{0%,100%{transform:skewX(-.9deg)}50%{transform:skewX(.9deg)}}
+html[data-gfx=nhe] #gan,.editing #gan{display:none}.reef-calm #gan{animation:none}
+.prop:before{content:"";position:absolute;z-index:-1;left:4%;right:4%;bottom:-3%;height:17%;border-radius:50%;background:radial-gradient(#00060ea8,transparent 70%)}
+.tankEmpty .btnGold{pointer-events:auto;margin-top:12px;min-height:48px;padding:0 26px}
+.tankBg{background:#04202c}
+/* cửa hàng: mua được, chưa đủ cấp, khác bể nhìn là biết */
+.fcard .fArt{position:relative}.fcard .fArt .tagPred{position:absolute;right:2px;top:2px;background:none}
+.fcard.locked .fArt img{filter:brightness(.12) opacity(.75)}
+.fcard.other .fArt img{opacity:.55}
+.fcard .buy .ic{width:18px;height:18px}
+html body .fcard .miniBtn.buy.ghost:not(#_#_#_#_){color:#b9cfe0!important;font-size:13px!important}
+html body .fcard .miniBtn.buy.go:not(#_#_#_#_){color:#8ff3e0!important}
+html body .fcard .miniBtn.buy.poor:not(#_#_#_#_){color:#ff9d90!important;opacity:1}
+/* đơn hàng: ai đặt, đặt cá gì, con nào của mình hợp */
+.card.ordC{display:grid;grid-template-columns:58px minmax(0,1fr) auto 92px;align-items:center;gap:8px;min-height:92px}
+.ordWho{display:grid;justify-items:center;gap:4px}.ordWho img{width:50px;height:50px;border-radius:50%;object-fit:cover}
+.ordWho small,.ordWant small{font:600 13px/1.2 var(--font);color:#dcebf6}
+.ordWant{display:grid;justify-items:center;gap:2px;text-align:center;min-width:0}.ordWant .fishSprite{width:84px;height:54px;object-fit:contain}
+.ordNum{display:grid;justify-items:end;gap:6px}.ordNum b{font:800 18px/1 var(--display);color:#fff}
+.ordC .ordR{margin:0}.ordC .ordMut{margin:0}
+.card.ordC .miniBtn[data-deliver]{display:grid;justify-items:center;gap:0;padding:4px 0;min-height:62px}
+.ordMine .fishSprite{width:58px;height:36px;object-fit:contain;display:block}
+.ordC.xong{opacity:.6}.ordOk{display:grid;place-items:center;color:#8ff3e0}.ordOk .ic{width:28px;height:28px}
+/* sách cá: mỗi loài một trang */
+.rPanel[data-tab=book]{display:flex;flex-direction:column;align-items:center;padding-bottom:12px}
+.bkStrip{align-self:stretch;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:none}
+.bkStrip::-webkit-scrollbar{display:none}
+html body .reef :is(.bkStrip,.bkMaus) button:not(#_#_#_#_){background:none!important;border:0!important;box-shadow:none!important;padding:0;color:#b9cfe0!important}
+.bkStrip button{flex:0 0 58px;min-height:48px;display:grid;place-items:center;opacity:.62}
+.bkStrip button.on{opacity:1;transform:scale(1.14)}.bkStrip img{width:48px;height:36px;object-fit:contain}
+.bkStage{position:relative;flex:1 1 220px;min-height:150px;max-height:380px;align-self:stretch;display:grid;place-items:center;touch-action:pan-y}
+.bkStage>img{width:58%;max-height:100%;object-fit:contain}
+.bkStage .ca3d{width:min(100%,430px)}
+.bong img{filter:brightness(0) invert(.62) sepia(.5) hue-rotate(150deg) opacity(.42)!important}
+.bkStrip .bong.on img{opacity:1}
+.bkName{margin:0;font:800 24px/1.1 var(--display);color:#ffe3a1}.bkNet{margin:6px 0 10px;font:500 13px/1.35 var(--font);color:#dcebf6;text-align:center}
+.bkFacts{display:flex;gap:20px;font:700 13px/1 var(--font);color:#dcebf6}.bkFacts span{display:inline-flex;align-items:center;gap:5px}.bkFacts .ic{width:17px;height:17px}
+.bkMaus{align-self:stretch;display:grid;grid-template-columns:repeat(5,1fr);margin:12px 0 8px}
+.bkMaus button{min-height:66px;display:grid;justify-items:center;align-content:center;gap:4px}
+.bkMaus img{width:60px;height:40px;object-fit:contain}.bkMaus small{font:600 11px/1 var(--font)}
+.bkMaus .on small{color:#ffe3a1}
+.bkDone{display:flex;align-items:center;gap:5px;min-height:48px;margin:0;font:600 13px/1.2 var(--font);color:#dcebf6}.bkDone .ic{width:20px;height:20px;color:#8ff3e0}
+.rPanel[data-tab=book] .btnGold{min-width:220px;min-height:48px}
+/* bảng chi tiết: con cá sống ở giữa */
+#fishDetail .fdHero.to{height:min(30vh,210px);display:grid;place-items:center}
+#fishDetail .fdHero.to .ca3d{width:min(100%,400px)}
+.fdLine{display:flex;align-items:center;gap:6px}.fdLine .fdRow{flex:1;min-width:0}.fdLine .miniBtn{flex:none;min-height:44px}.fdPct{flex:none;min-width:52px;text-align:center;font:700 13px/1 var(--font);color:#b9cfe0}
+/* mở hộp: nền nước sâu che kín cửa hàng, trứng đúng giữa phần trống dưới dải tỉ lệ */
+.rvBg,.rvl.hint .rvBg{background:radial-gradient(circle at 50% 42%,color-mix(in oklab,var(--gc,var(--rc)) 26%,#0b3c52),#062338 46%,#020b16 86%)}
+#panelCount .miniBtn .ic{width:24px;height:24px}#panelCount .miniBtn{padding:0 8px}
+.editing #shopMode,#shopMode{margin-top:0}
+#gan,.prop:not(.lit){filter:brightness(calc(1 - .5*var(--dem,0)))}
+.rvEgg{position:absolute;left:50%;top:41%;margin:-82px 0 0 -64px}
+.rvRays,.rvSp{top:41%}
+.rHead{grid-area:top;min-width:0}.rHead .rTop{grid-area:auto}.rHead .rXpRow{margin-top:2px}

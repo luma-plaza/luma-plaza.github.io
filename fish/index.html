@@ -2,12 +2,12 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-<script src="../kit/live.js?v=1"></script><script src="../kit/i18n.js?v=6"></script><script src="../kit/hold-tip.js?v=1"></script><script src="../kit/lang/en-chung.js?v=9"></script><script src="lang/en.js?v=5"></script>
+<script src="../kit/live.js?v=1"></script><script src="../kit/i18n.js?v=6"></script><script src="../kit/hold-tip.js?v=1"></script><script src="../kit/lang/en-chung.js?v=9"></script><script src="lang/en.js?v=7"></script>
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <meta name="theme-color" content="#071225">
   <title>LUMA Reef — Hồ Cá VIP</title>
   <link rel="stylesheet" href="../kit/kit.css?v=98">
-  <link rel="stylesheet" href="game/fish.css?v=126">
+  <link rel="stylesheet" href="game/fish.css?v=128">
   <link rel="stylesheet" href="../kit/aaa.css?v=170">
 <link rel="stylesheet" href="../kit/look.css?v=3">
 <script src="../kit/gfx.js?v=1"></script><script src="../kit/scene.js?v=2"></script><script src="../kit/look.js?v=1"></script><script src="../kit/back.js?v=3"></script>
@@ -15,7 +15,7 @@
 <body>
   <div id="stage">
     <main class="reef">
-      <header class="rTop">
+      <header class="rHead"><div class="rTop">
         <a class="rBack" href="../index.html" aria-label="Về LUMA Plaza"><svg class="pzI" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg><span>Plaza</span></a>
         <div class="rTitle">
           <img class="rLogo" src="img/logo.webp" alt="LUMA REEF">
@@ -24,8 +24,7 @@
         <div class="rGold" title="Vàng chung toàn Plaza (quý hiếm)">
           <i class="goldDot"></i><span id="goldNum">0</span>
         </div>
-
-
+      </div>
       <div class="rXpRow">
         <div class="rXpBar"><i id="xpFill" style="width:0%"></i></div>
         <span id="xpText">0/8 XP</span>
@@ -45,20 +44,16 @@
         <div id="scenery"></div>
         <div id="tankCanvas" class="tankCanvas"></div>
         <div id="effects" aria-hidden="true"></div>
+        <button id="feedAll" hidden></button>
         <button id="watch" aria-label="Ngắm toàn bể" aria-pressed="false">⛶</button>
         <div class="tankGlass" aria-hidden="true"></div>
       </section>
 
-      <div class="care"><div class="careTitle"><b>Cho ăn · kéo vào bể</b><span id="careStatus"></span></div>
-      <!-- Kho thức ăn (mua bằng Vàng, không miễn phí) -->
-      <div id="foodBar" class="foodBar" aria-label="Kho thức ăn cá"></div>
-
-      <!-- Thanh hành động nhanh -->
-      <div class="rActions">
-        <button id="styleTank" class="btnSub" aria-label="Trang trí bể"></button>
-        <button id="btnExpand" class="btnSub" aria-label="Mở thêm ô"></button>
-      </div>
-
+      <!-- Một hàng: trang trí · ba loại thức ăn (chạm để rắc, kéo để thả đúng chỗ) · cá trong bể -->
+      <div class="care">
+        <button id="styleTank" aria-label="Trang trí bể"></button>
+        <div id="foodBar" class="foodBar" aria-label="Kho thức ăn cá"></div>
+        <button id="tankList" aria-label="Xem tất cả cá trong bể"></button>
       </div></div>
       <div class="desk">
       <div class="sectionTitle"><h2 id="panelTitle"></h2><small id="panelCount"></small></div>
@@ -100,10 +95,14 @@
   <script src="../kit/friends-live.js?v=6"></script>
   <script src="../plaza/webbar.js?v=78"></script>
   <script src="core/aquarium.js?v=3"></script>
-  <script src="core/shoal.js"></script>
-  <script src="game/water.js?v=2"></script>
-  <script src="game/scene.js?v=8"></script>
+  <script src="core/shoal.js?v=3"></script>
+  <script src="audio/tieng.js?v=1"></script>
+  <script src="game/sound.js?v=1"></script>
+  <script src="game/water.js?v=3"></script>
+  <script src="game/ca-hinh.js?v=1"></script>
+  <script src="game/ca3d.js?v=1"></script>
+  <script src="game/scene.js?v=10"></script>
   <script src="../swim/core/swim.js?v=113"></script>
-  <script src="game/fish.js?v=117"></script>
+  <script src="game/fish.js?v=118"></script>
 </body>
 </html>
