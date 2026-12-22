@@ -79,14 +79,20 @@
   function isMutant(v) { return v === 'gold' || v === 'rainbow'; }
 
   var ORDER_ALL_BONUS = 3;
-  // Trần thu nhập Reef mỗi ngày (bán cá + giao đơn): vượt trần chỉ nhận 20%, để Vàng giữ giá.
+  // Trần LỜI Reef mỗi ngày (bán cá + giao đơn), Sếp chốt 22/12/2026: tiền giống (`cost`) luôn trả đủ,
+  // phần lời vượt trần chỉ nhận 20%. Nhờ vậy nuôi cá đắt không bao giờ bị lỗ vì trần.
   var REEF_DAILY_CAP = 40, REEF_OVER_RATE = 0.2;
-  function reefPay(st, amount, day) {
-    if (st.reefDay !== day) { st.reefDay = day; st.reefGold = 0; }
-    var room = Math.max(0, REEF_DAILY_CAP - (st.reefGold || 0));
-    var full = Math.min(amount, room), over = Math.floor((amount - full) * REEF_OVER_RATE);
-    st.reefGold = (st.reefGold || 0) + full;
-    return { paid: full + over, capped: amount > full };
+  // Xem trước số Vàng sẽ nhận, không ghi gì: nút Bán và lúc trả tiền dùng chung hàm này nên luôn khớp nhau.
+  function reefQuote(st, amount, day, cost) {
+    var used = st.reefDay === day ? (st.reefGold || 0) : 0;
+    var back = Math.min(amount, cost || 0), profit = amount - back;
+    var full = Math.min(profit, Math.max(0, REEF_DAILY_CAP - used));
+    return { paid: Math.floor(back + full + (profit - full) * REEF_OVER_RATE + 1e-9), capped: profit > full, full: full, used: used };
+  }
+  function reefPay(st, amount, day, cost) {
+    var q = reefQuote(st, amount, day, cost);
+    st.reefDay = day; st.reefGold = q.used + q.full;
+    return { paid: q.paid, capped: q.capped };
   }
 
   function byId(id) {
@@ -252,7 +258,10 @@
     var day = String(todayIso || '2026-12-21');
     if (st.ordersDay === day && Array.isArray(st.orders) && st.orders.length === 3) return st.orders;
     var lv = levelFromXp(st.xp);
-    var pool = unlockedSpecies(lv);
+    // Chỉ ra đơn cho cá nuôi được ở bể đang có
+    var pool = unlockedSpecies(lv).filter(function (sp) {
+      return TANKS.some(function (t) { return st.tanks[t.id] && st.tanks[t.id].owned && canPlaceInTank(t.id, sp.id); });
+    });
     var rnd = hashSeed('luma-reef-v2-' + day);
     var orders = [];
     for (var i = 0; i < 3; i++) {
@@ -316,6 +325,15 @@
     return 'normal';
   }
 
+  // Vắng mặt quá lâu (tắt máy, đổi ứng dụng), hoặc bể không hiện trên màn: không ai thấy cá đớp mồi,
+  // nên cá tự ăn mồi đã thả sẵn đúng lúc nó đói rồi lớn tiếp.
+  var AWAY_MS = 15000;
+  function takePellet(st, tankId, foodId) {
+    var p = st.tanks[tankId].pellets;
+    for (var i = 0; i < p.length; i++) if (p[i].food === foodId) { p.splice(i, 1); return true; }
+    return false;
+  }
+
   // Cập nhật toàn bộ cá tới thời điểm `now` (ms).
   // Xử lý luôn sinh thái "cá ăn cá": cá săn mồi đang đói sẽ tự ăn 1 con cá mồi nhỏ cùng bể!
   function tick(st, now, rng) {
@@ -323,9 +341,13 @@
     var newlyMature = [];
     var predations = [];
     var eatenIds = {};
+    var autoFed = 0;
 
-    for (var i = 0; i < st.fish.length; i++) {
-      var f = st.fish[i];
+    // Cá hiền tính trước cá săn mồi: con nào kịp lớn trong lúc vắng mặt thì không bị ăn
+    var isPred = function (f) { var s = f && byId(f.speciesId); return s && s.predator ? 1 : 0; };
+    var line = st.fish.slice().sort(function (a, b) { return isPred(a) - isPred(b); });
+    for (var i = 0; i < line.length; i++) {
+      var f = line[i];
       if (!f || eatenIds[f.id]) continue;
       if (f.mature) { f.lastTickAt = t; continue; }
       var sp = byId(f.speciesId);
@@ -334,12 +356,17 @@
       var totalMs = sp.growSec * 1000;
       var prevTick = typeof f.lastTickAt === 'number' ? f.lastTickAt : t;
       var dt = Math.max(0, t - prevTick);
-      var capMs = totalMs;
-      if ((f.feedCount || 0) < 1) capMs = totalMs / 3;
-      else if ((f.feedCount || 0) < 2) capMs = (totalMs * 2) / 3;
-
-      var nextMs = Math.min(capMs, (f.elapsedMs || 0) + dt);
-      f.elapsedMs = nextMs;
+      var home = f.tankId || 'freshwater', left = dt;
+      var alone = dt > AWAY_MS || home !== st.activeTank;
+      for (;;) {
+        var capMs = (f.feedCount || 0) < 1 ? totalMs / 3 : (f.feedCount || 0) < 2 ? totalMs * 2 / 3 : totalMs;
+        var from = f.elapsedMs || 0;
+        f.elapsedMs = Math.max(from, Math.min(capMs, from + left));
+        left -= f.elapsedMs - from;
+        if (!alone || !fishStage(f).hungry || !takePellet(st, home, sp.food)) break;
+        f.feedCount = (f.feedCount || 0) + 1;
+        autoFed++;
+      }
       f.lastTickAt = t;
 
       // Cơ chế cá săn mồi ăn cá mồi nhỏ cùng bể khi đói
@@ -352,7 +379,8 @@
           if (!pf || pf.id === f.id || eatenIds[pf.id]) continue;
           if ((pf.tankId || 'freshwater') !== (f.tankId || 'freshwater')) continue;
           var psp = byId(pf.speciesId);
-          if (psp && psp.prey) { preyIdx = j; break; }
+          // Chỉ ăn cá mồi thường còn bé: không bao giờ đụng cá đã lớn hoặc cá hiếm
+          if (psp && psp.prey && !fishStage(pf).mature && (pf.variant || 'normal') === 'normal') { preyIdx = j; break; }
         }
         if (preyIdx >= 0) {
           var victim = st.fish[preyIdx];
@@ -377,7 +405,7 @@
       st.fish = st.fish.filter(function (f) { return !eatenIds[f.id]; });
     }
 
-    return { newlyMature: newlyMature, predations: predations };
+    return { newlyMature: newlyMature, predations: predations, autoFed: autoFed };
   }
 
   function buyTank(st, tankId, gold) {
@@ -487,7 +515,17 @@
     var sp = byId(f.speciesId);
     if (!sp) return 0;
     var v = VARIANTS[f.variant || 'normal'] || VARIANTS.normal;
-    return sp.sell * v.mult;
+    return Math.floor(sp.sell * v.mult);   // ví chỉ giữ số nguyên
+  }
+
+  // Cá để giao một đơn: con rẻ nhất hợp lệ. `better` = con này quý hơn thứ đơn cần, phải hỏi trước khi giao.
+  function orderPick(st, ord) {
+    var best = null;
+    st.fish.forEach(function (f) {
+      if (!f.mature || f.speciesId !== ord.speciesId || (ord.variant === 'gold' && !isMutant(f.variant))) return;
+      if (!best || sellPrice(f) < sellPrice(best)) best = f;
+    });
+    return best && { fish: best, better: (best.variant || 'normal') !== ord.variant };
   }
 
   function sellFish(st, fishId, now, rng) {
@@ -510,6 +548,7 @@
     return {
       ok: true,
       earned: earned,
+      cost: sp.cost,
       xpGain: xpGain,
       leveledUp: st.level > oldLv,
       level: st.level,
@@ -559,6 +598,7 @@
     return {
       ok: true,
       goldReward: goldReward,
+      cost: orderCompleted ? sp.cost * ord.need : 0,
       xpGain: xpGain,
       leveledUp: st.level > oldLv,
       level: st.level,
@@ -620,7 +660,7 @@
     DECOR, buyDecor, placeDecor, FRAMES, buyFrame, setFrame,
     freshState: freshState,
     normalizeState: normalizeState,
-    reefPay: reefPay, REEF_DAILY_CAP: REEF_DAILY_CAP,
+    reefPay: reefPay, reefQuote: reefQuote, orderPick: orderPick, REEF_DAILY_CAP: REEF_DAILY_CAP,
     fishInTank: fishInTank,
     ensureOrders: ensureOrders,
     fishStage: fishStage,

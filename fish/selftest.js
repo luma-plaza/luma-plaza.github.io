@@ -92,7 +92,7 @@ test('Cá săn mồi (Betta) tự ăn cá mồi nhỏ (Bảy Màu) khi đói tro
   A.buyTank(st, 'tropical', 200);
   // Thả 1 Betta (săn mồi) + 1 Cá Bảy Màu (mồi sống — thả được vào mọi bể)
   const b1 = A.buyFish(st, 'betta', 120, t0, 'tropical');
-  const b2 = A.buyFish(st, 'guppy', b1.goldAfter, t0, 'tropical');
+  const b2 = A.buyFish(st, 'guppy', b1.goldAfter, t0, 'tropical', () => .9);
   assert.strictEqual(b1.ok, true);
   assert.strictEqual(b2.ok, true);
   assert.strictEqual(st.fish.length, 2);
@@ -139,7 +139,7 @@ test('Mở rộng ô từng bể từ 4 lên tối đa 8 ô đúng bảng giá',
   assert.strictEqual(A.expandTankSlot(st, 'freshwater', g).ok, false);
 });
 
-test('Đơn hàng mỗi ngày cố định theo ngày & thưởng +5 Vàng khi xong cả 3 đơn', () => {
+test('Đơn hàng mỗi ngày cố định theo ngày & thưởng thêm khi xong cả 3 đơn', () => {
   const st = A.freshState();
   const o1 = A.ensureOrders(st, '2026-12-21');
   const o2 = A.ensureOrders(st, '2026-12-21');
@@ -238,7 +238,7 @@ test('Mồi chờ dưới đáy qua tải lại, đổi bể và chỉ trừ kho
   const id = saved.fish[0].id, food = saved.tanks.freshwater.pellets;
   assert.strictEqual(food.length,3);
   assert(!A.eatPellet(saved,id,food[0],2000));
-  A.tick(saved,121000);
+  for (let t=11000;t<=121000;t+=10000) A.tick(saved,t);   // đang mở màn hình: cá không tự ăn, chờ cảnh đớp mồi
   A.buyTank(saved,'tropical',100);
   assert(!A.eatPellet(saved,id,food[0],121001));
   assert.deepStrictEqual(saved.tanks.tropical.pellets,[]);
@@ -249,6 +249,70 @@ test('Mồi chờ dưới đáy qua tải lại, đổi bể và chỉ trừ kho
   assert.strictEqual(food.length,2);
   assert(!A.eatPellet(saved,id,food[0],121004));
   assert.strictEqual(food[0].x,.8);
+});
+
+test('Trần lời: tiền giống luôn trả đủ, xem trước khớp số nhận, sang ngày mới tính lại', () => {
+  const st = A.freshState(), D = '2026-12-22';
+  for (const sp of A.SPECIES) for (const v of Object.keys(A.VARIANTS)) for (const used of [0, 39, 40]) {
+    st.reefDay = D; st.reefGold = used;
+    const price = A.sellPrice({speciesId: sp.id, variant: v}), q = A.reefQuote(st, price, D, sp.cost), before = st.reefGold;
+    assert.strictEqual(st.reefGold, before);                        // xem trước không ghi gì
+    assert.strictEqual(A.reefPay(st, price, D, sp.cost).paid, q.paid);
+    assert(q.paid >= sp.cost && q.paid <= price && Number.isInteger(q.paid), sp.id + v);
+  }
+  st.reefGold = 0;
+  assert.strictEqual(A.reefPay(st, 150, D, 120).paid, 150);         // Cá Rồng: trước đây chỉ nhận 62
+  assert.strictEqual(st.reefGold, 30);
+  assert.deepStrictEqual(A.reefPay(st, 150, D, 120), {paid: 134, capped: true});   // 120 vốn + 10 + 20% của 20
+  assert.strictEqual(A.reefQuote(st, 150, '2026-12-23', 120).paid, 150);
+  assert.strictEqual(A.sellPrice({speciesId: 'guppy', variant: 'silver'}), 2);
+});
+
+test('Cá săn mồi không ăn cá đã lớn, cá hiếm; vẫn ăn cá mồi thường còn bé', () => {
+  const run = prey => {
+    const st = A.freshState(); st.tanks.tropical.owned = true;
+    st.fish = [{id: 1, speciesId: 'betta', tankId: 'tropical', elapsedMs: 0, lastTickAt: 0, feedCount: 0, variant: 'normal', rolled: true},
+      Object.assign({id: 2, speciesId: 'neon', tankId: 'tropical', elapsedMs: 0, lastTickAt: 0, feedCount: 0, variant: 'normal', rolled: true}, prey)];
+    return A.tick(st, 3600e3).predations.length;
+  };
+  assert.strictEqual(run({}), 1);
+  assert.strictEqual(run({mature: true, elapsedMs: 1800e3, feedCount: 2}), 0);
+  assert.strictEqual(run({feedCount: 2}), 0);                        // kịp lớn trong lúc vắng mặt
+  for (const variant of ['silver', 'crystal', 'gold', 'rainbow']) assert.strictEqual(run({variant}), 0);
+});
+
+test('Thả qua đêm: mồi thả sẵn được ăn đúng lúc đói, thiếu mồi hoặc sai loại thì dừng', () => {
+  const night = (drops, active) => {
+    const st = A.freshState(); st.tanks.tropical.owned = true; st.activeTank = 'tropical'; st.food = {algae: 9, worm: 9, meat: 9};
+    st.fish = [{id: 1, speciesId: 'discus', tankId: 'tropical', elapsedMs: 0, lastTickAt: 0, feedCount: 0, variant: 'normal', rolled: true}];
+    drops.forEach(d => assert(A.dropFood(st, d, .5, 0)));
+    if (active) { st.activeTank = active; for (let s = 1; s <= 28800; s += 10) A.tick(st, s * 1000); }
+    return {r: A.tick(st, 10 * 3600e3), st, pct: Math.round(A.fishStage(st.fish[0]).pct * 100)};
+  };
+  const ok = night(['algae', 'algae', 'algae']);
+  assert.strictEqual(ok.pct, 100); assert.strictEqual(ok.r.autoFed, 2); assert.strictEqual(ok.r.newlyMature.length, 1);
+  assert.strictEqual(ok.st.tanks.tropical.pellets.length, 1);
+  assert.strictEqual(night(['algae']).pct, 67);
+  assert.strictEqual(night(['worm', 'worm']).pct, 33);
+  assert.strictEqual(night(['algae', 'algae'], 'freshwater').pct, 100);   // bể không hiện trên màn cũng tự ăn
+});
+
+test('Đơn hàng chỉ đòi cá nuôi được ở bể đang có', () => {
+  for (const own of [[], ['tropical'], ['tropical', 'royal']]) for (let d = 0; d < 200; d++) {
+    const st = A.freshState(); st.xp = 9999; own.forEach(t => { st.tanks[t].owned = true; });
+    for (const o of A.ensureOrders(st, 'ngay-' + d)) assert(['freshwater'].concat(own).some(t => A.canPlaceInTank(t, o.speciesId)), o.speciesId);
+  }
+});
+
+test('Giao đơn chọn con rẻ nhất hợp lệ và báo khi con đó quý hơn đơn cần', () => {
+  const st = A.freshState(), koi = (id, variant, mature = true) => ({id, speciesId: 'koi', variant, mature});
+  st.fish = [koi(1, 'rainbow'), koi(2, 'gold'), koi(3, 'normal', false), koi(4, 'normal')];
+  const n = {speciesId: 'koi', variant: 'normal'}, g = {speciesId: 'koi', variant: 'gold'};
+  assert.strictEqual(A.orderPick(st, n).fish.id, 4); assert.strictEqual(A.orderPick(st, n).better, false);
+  assert.strictEqual(A.orderPick(st, g).fish.id, 2); assert.strictEqual(A.orderPick(st, g).better, false);
+  st.fish = [koi(1, 'rainbow')];
+  assert.strictEqual(A.orderPick(st, n).better, true); assert.strictEqual(A.orderPick(st, g).better, true);
+  assert.strictEqual(A.orderPick(st, {speciesId: 'guppy', variant: 'normal'}), null);
 });
 
 test('Mỗi ảnh cá có dải khung đuôi quẫy (chạy tools/fish_swim.py nếu thiếu)', () => {

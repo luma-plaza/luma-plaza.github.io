@@ -19,6 +19,7 @@ function createReefScene({st,options, save, toast, renderAll, updateFood, readWa
   function burst(x, y, color, count = 10) {
     if (!options.bubbles && color === '#dcffff') return;
     if (reduced.matches || options.calm) count = 3;
+    else if (window.LumaGfx && count > 3) count = Math.max(3, Math.round(count * LumaGfx.k()));
     for (let i = 0; i < count; i++) {
       const b = document.createElement('i');
       b.className = 'spark';

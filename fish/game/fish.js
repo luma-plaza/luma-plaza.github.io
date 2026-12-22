@@ -103,7 +103,9 @@
   const confirmBox = o => LumaConfirm.ask(Object.assign({root: document.querySelector('.reef')}, o));
 
   let st = A.normalizeState(lsJ(K_FISH));
+  const ordersWas = st.ordersDay;
   A.ensureOrders(st, todayIso());
+  if (ordersWas !== st.ordersDay) lsSet(K_FISH, st);   // lưu ngay, kẻo lên cấp rồi mở lại là đơn bị đổi
   let tab = 'tank', decor = false;
   const options = Object.assign({pace:1,bubbles:true,rays:true,labels:true},lsJ('lpReefOptions'));
   const applyOptions = () => {
@@ -203,7 +205,7 @@
       btnEx.innerHTML = `${IC.slot}${cost}<i class="gI"></i>`; btnEx.setAttribute('aria-label', 'Mở thêm 1 ô, giá ' + cost + ' Vàng');
     }
 
-    const canOrd = st.orders.some(o => !o.claimed && st.fish.some(f => f.mature && f.speciesId === o.speciesId && (o.variant !== 'gold' || A.isMutant(f.variant))));
+    const canOrd = st.orders.some(o => !o.claimed && A.orderPick(st, o));
     $('ordDot').hidden = !canOrd;
   }
 
@@ -242,14 +244,17 @@
     clock: '<svg class="ic ic-clock" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.5l3.5 2"/></svg>',
     fish: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c3-5 9-6 13-2l5-3v10l-5-3c-4 4-10 3-13-2z"/><circle cx="8" cy="11" r="1"/></svg>'
   };
+  // Số Vàng thật sẽ vào ví nếu bán ngay bây giờ (đã tính trần ngày)
+  const quoteOf = f => A.reefQuote(st, A.sellPrice(f), todayIso(), A.byId(f.speciesId).cost);
+  const sellNow = f => quoteOf(f).paid;
   function fishTag(f, info) {
-    return info.mature ? '+' + A.sellPrice(f) + '<i class="gI"></i>' : info.hungry ? IC.bowl : fmtTime(info.remainSec);
+    return info.mature ? '+' + sellNow(f) + '<i class="gI"></i>' : info.hungry ? IC.bowl : fmtTime(info.remainSec);
   }
 
   // Thanh thời gian lớn nổi trên đầu cá (hiện khi chạm vào cá, tự mờ dần).
   function paintBar(el, f, info) {
     const bar = el.querySelector('.fBar'); if (!bar) return;
-    bar.querySelector('b').innerHTML = info.mature ? 'Trưởng thành · bán +' + A.sellPrice(f) + '<i class="gI"></i>' : info.hungry ? 'Đói — cho ăn đi!' : 'Còn ' + fmtTime(info.remainSec);
+    bar.querySelector('b').innerHTML = info.mature ? 'Trưởng thành · bán +' + sellNow(f) + '<i class="gI"></i>' : info.hungry ? 'Đói — cho ăn đi!' : 'Còn ' + fmtTime(info.remainSec);
     bar.querySelector('u').style.width = (info.pct * 100).toFixed(1) + '%';
     bar.classList.toggle('hungry', info.hungry); bar.classList.toggle('mature', info.mature);
   }
@@ -335,7 +340,7 @@
             <small>${status}</small>
             <div class="prog"><i style="width:${(info.pct * 100).toFixed(1)}%"></i></div>
           </div>
-          ${info.mature ? `<button class="miniBtn" data-sell="${f.id}">Bán +${A.sellPrice(f)}<i class="gI"></i></button>` : `<button class="pct" disabled>${Math.round(info.pct * 100)}%</button>`}
+          ${info.mature ? `<button class="miniBtn" data-sell="${f.id}">Bán +${sellNow(f)}<i class="gI"></i></button>` : `<button class="pct" disabled>${Math.round(info.pct * 100)}%</button>`}
         </div>`;
       }).join('');
       return;
@@ -365,15 +370,15 @@
 
     if (tab === 'orders') {
       const doneAll = st.orders.every(o => o.claimed);
-      const head = `<div class="card summary ordSum" title="Xong cả 3 đơn nhận thêm +5 Vàng" aria-label="Xong cả 3 đơn nhận thêm 5 Vàng"><span class="ordDots">${st.orders.map(o => `<i class="${o.claimed ? 'on' : ''}"></i>`).join('')}</span><b>${doneAll ? IC.ok : '+5<i class="gI"></i>'}</b></div>`;
+      const head = `<div class="card summary ordSum" title="Xong cả 3 đơn nhận thêm +${A.ORDER_ALL_BONUS} Vàng" aria-label="Xong cả 3 đơn nhận thêm ${A.ORDER_ALL_BONUS} Vàng"><span class="ordDots">${st.orders.map(o => `<i class="${o.claimed ? 'on' : ''}"></i>`).join('')}</span><b>${doneAll ? IC.ok : '+' + A.ORDER_ALL_BONUS + '<i class="gI"></i>'}</b></div>`;
       body.innerHTML = head + st.orders.map(o => {
         const sp = A.byId(o.speciesId);
-        const match = !o.claimed && st.fish.find(f => f.mature && f.speciesId === o.speciesId && (o.variant !== 'gold' || A.isMutant(f.variant)));
+        const pick = !o.claimed && A.orderPick(st, o), match = pick && pick.fish;
         const req = o.variant === 'gold' ? `${sp.name} (Biến dị)` : sp.name;
         return `<div class="card">
           <div class="cardMain">
             <b title="${req}">${fishSprite(sp, o.variant === 'gold' ? 'gold' : 'normal')}<span class="ordN">×${o.need}</span>${o.variant === 'gold' ? '<span class="ordMut" title="Biến dị">✦</span>' : ''}<em class="ordP">${o.done}/${o.need}</em></b>
-            <small class="ordR">+${o.reward}<i class="gI"></i></small>
+            <small class="ordR">+${o.claimed ? o.reward : A.reefQuote(st, o.reward, todayIso(), sp.cost * o.need).paid}<i class="gI"></i></small>
           </div>
           ${o.claimed ? `<button class="miniBtn ghost" disabled aria-label="Đã xong">${IC.ok}</button>` : `<button class="miniBtn" data-deliver="${o.id}" data-fid="${match ? match.id : ''}" ${match ? '' : 'disabled'} aria-label="${match ? 'Giao 1 con' : 'Chưa có cá phù hợp'}">${match ? IC.give : IC.lock}</button>`}
         </div>`;
@@ -413,6 +418,8 @@
 
   function doTick() {
     const previousDay = st.ordersDay;
+    A.ensureOrders(st, todayIso());   // mở qua nửa đêm vẫn có đơn của ngày mới
+    if (previousDay !== st.ordersDay) save();
     const res = A.tick(st, Date.now());
     if (res.predations.length > 0) {
       save();
@@ -423,7 +430,8 @@
       const rare = res.newlyMature.find(x => x.variant !== 'normal' && !x.revealed);
       if (rare) toast(`✨ Biến dị ${A.VARIANTS[rare.variant].name}! ${rare.species.name} giá ×${A.VARIANTS[rare.variant].mult}!`, 3400);
     }
-    if (previousDay !== st.ordersDay || res.predations.length || res.newlyMature.length || !$('tankBar').children.length) renderAll();
+    if (res.autoFed) save();
+    if (res.autoFed || previousDay !== st.ordersDay || res.predations.length || res.newlyMature.length || !$('tankBar').children.length) renderAll();
     else {
       renderHeader();
       renderTank();
@@ -476,7 +484,7 @@
   function rvInfo(sp, variant) {
     const S = window.SWIM_CORE, pw = S && S.VARIANT_POWER ? (S.VARIANT_POWER[variant] || 1) : 1;
     const perk = S && S.PERKS[sp.id], stats = S ? S.perkStats(sp.id, pw) : [];
-    const price = +(sp.sell * A.VARIANTS[variant].mult).toFixed(2), fmtN = x => String(x).replace('.', window.LpLang ? LpLang.dec : ',');
+    const price = A.sellPrice({speciesId: sp.id, variant}), fmtN = x => String(x).replace('.', window.LpLang ? LpLang.dec : ',');
     const food = A.foodById(sp.food), role = sp.predator ? 'Săn cá nhỏ khi đói' : sp.prey ? 'Cá mồi (dễ bị ăn)' : 'Hiền, ở yên';
     const skill = perk ? `<div class="rvSk"><small>KỸ NĂNG KHI BƠI Ở SWIM</small><b>${esc(perk.text)}</b>${stats.map(x => `<span>${esc(x.label)}: <em>${esc(x.val)}</em>${pw > 1 ? ' <i>(cá thường ' + esc(x.base) + ')</i>' : ''}</span>`).join('')}</div>` : '';
     const st = [['Giá bán', fmtN(price) + '<i class="gI"></i>'], ['Lớn sau', fmtTime(sp.growSec)], ['Thức ăn', esc(food.short)], ['Mở khóa', 'cấp ' + sp.lv]]
@@ -642,15 +650,24 @@
     });
   });
 
-  function handleSell(fid) {
+  // Bán hoặc giao cá quý là mất hẳn: hỏi trước, nút vàng là giữ lại.
+  const VQUY = ['crystal', 'gold', 'rainbow'];
+  function askLose(f, kicker, line, okText) {
+    const sp = A.byId(f.speciesId);
+    return confirmBox({ kicker, art: fishSprite(sp, f.variant), title: `${sp.name} ${A.VARIANTS[f.variant].name}`, lines: [line, 'Không lấy lại được.'], okText, cancelText: 'GIỮ LẠI', giu: true });
+  }
+
+  async function handleSell(fid) {
+    const f = st.fish.find(x => x.id === fid);
+    if (f && f.mature && VQUY.includes(f.variant) && !await askLose(f, 'BÁN CÁ HIẾM', `Bán được <b>${sellNow(f)}</b> Vàng.`, 'BÁN')) return;
     const r = A.sellFish(st, fid, Date.now());
     if (!r.ok) return toast(r.err);
-    const pay = A.reefPay(st, r.earned, todayIso());
+    const pay = A.reefPay(st, r.earned, todayIso(), r.cost);
     const w = readWallet();
     writeWallet(w.gold + pay.paid);
     if (window.LumaGold && pay.paid > 0) LumaGold.gain(pay.paid, { to: w.gold + pay.paid });
     save();
-    toast(`Bán ${r.species.name} +${pay.paid} Vàng${pay.capped ? ' (quá mức Vàng Reef hôm nay, chỉ nhận 20% phần vượt)' : ''}${r.leveledUp ? ` · Lên cấp ${r.level}!` : ''}`, pay.capped ? 4200 : 2600);
+    toast(`Bán ${r.species.name} +${pay.paid} Vàng${pay.capped ? ' (vượt mức lời trong ngày, phần vượt chỉ nhận 20%)' : ''}${r.leveledUp ? ` · Lên cấp ${r.level}!` : ''}`, pay.capped ? 4200 : 2600);
     renderAll();
   }
 
@@ -732,10 +749,10 @@
         <div><span>Thức ăn</span><b>${fd.name} (${f.feedCount}/2)</b></div>
         <div><span>Môi trường</span><b>${tk ? tk.name : 'Hồ Cá VIP'}</b></div>
         <div><span>Kỹ năng SWIM</span><b>${swimSkill}</b></div>
-        <div><span>Giá bán</span><b>${A.sellPrice(f)} Vàng</b></div>
+        <div><span>Giá bán</span><b>${info.mature ? sellNow(f) : A.sellPrice(f)} Vàng${info.mature && quoteOf(f).capped ? '<small class="fdCap">Vượt mức lời trong ngày, phần vượt chỉ nhận 20%</small>' : ''}</b></div>
       </div>
       <div class="fdBtns">
-        ${info.mature ? `<button class="btnGold" data-fd-sell="${f.id}">BÁN +${A.sellPrice(f)} VÀNG</button>` : ''}
+        ${info.mature ? `<button class="btnGold" data-fd-sell="${f.id}">BÁN +${sellNow(f)} VÀNG</button>` : ''}
         <button class="btnSub" data-fd-close="1">Đóng</button>
       </div>
     </div>`;
@@ -755,7 +772,7 @@
         const sp = A.byId(f.speciesId), info = A.fishStage(f), vi = A.VARIANTS[f.variant] || A.VARIANTS.normal;
         const stt = info.mature ? 'Trưởng thành' : info.hungry ? 'Đang đói' : `Còn ${fmtTime(info.remainSec)}`;
         return `<button type="button" class="fdRow" data-fd-open="${f.id}"><span class="fdThumb v-${f.variant || 'normal'}">${fishSprite(sp, f.variant)}</span>
-          <span class="fdTx"><b>${sp.name}</b><small>${vi.name} · ${stt} · ${A.sellPrice(f)} Vàng</small></span></button>`;
+          <span class="fdTx"><b>${sp.name}</b><small>${vi.name} · ${stt} · ${info.mature ? sellNow(f) : A.sellPrice(f)} Vàng</small></span></button>`;
       }).join('')}</div>
       <div class="fdBtns"><button class="btnSub" data-fd-close="1">Đóng</button></div></div>`;
     el.hidden = false;
@@ -843,7 +860,7 @@
 
   $('panelCount').addEventListener('click', e => { if (e.target.closest('[data-tank-list]')) showTankList(); });
   $('panelTitle').addEventListener('click', () => { if (document.querySelector('.reef').dataset.view === 'tank') showTankList(); });
-  $('panelBody').addEventListener('click', e => {
+  $('panelBody').addEventListener('click', async e => {
     const btn = e.target.closest('button');
     if (!btn) {
       const row = e.target.closest('[data-fish-id]');
@@ -867,10 +884,13 @@
       return;
     }
     if (btn.dataset.deliver) {
-      const r = A.deliverToOrder(st, btn.dataset.deliver, Number(btn.dataset.fid), Date.now());
+      const ord = st.orders.find(o => o.id === btn.dataset.deliver), pick = ord && A.orderPick(st, ord);
+      if (!pick) return;
+      if (pick.better && !await askLose(pick.fish, 'GIAO CÁ QUÝ HƠN ĐƠN CẦN', `Trong bể chỉ còn con này hợp đơn. Bán riêng được <b>${sellNow(pick.fish)}</b> Vàng.`, 'VẪN GIAO')) return;
+      const r = A.deliverToOrder(st, ord.id, pick.fish.id, Date.now());
       if (!r.ok) return toast(r.err);
       let pay = {paid: 0};
-      if (r.goldReward > 0) { pay = A.reefPay(st, r.goldReward, todayIso()); writeWallet(readWallet().gold + pay.paid); if (window.LumaGold && pay.paid > 0) { if (r.allCompleted) LumaReward.show({ title: 'Đủ cả 3 đơn hàng', gold: pay.paid, to: readWallet().gold, tier: 4 }); else LumaGold.gain(pay.paid, { to: readWallet().gold }); } }
+      if (r.goldReward > 0) { pay = A.reefPay(st, r.goldReward, todayIso(), r.cost); writeWallet(readWallet().gold + pay.paid); if (window.LumaGold && pay.paid > 0) { if (r.allCompleted) LumaReward.show({ title: 'Đủ cả 3 đơn hàng', gold: pay.paid, to: readWallet().gold, tier: 4 }); else LumaGold.gain(pay.paid, { to: readWallet().gold }); } }
       save();
       if (!r.allCompleted || !pay.paid) toast(r.allCompleted ? 'Hoàn tất cả 3 đơn!' : r.orderCompleted ? `Xong đơn hàng +${pay.paid} Vàng!` : 'Đã giao 1 con cá vào đơn!');
       renderAll();
@@ -886,6 +906,8 @@
     }
   });
 
+  ensureDetailEl().hidden = true;   // tạo sẵn để kit/look.js theo dõi được và làm mờ cảnh phía sau khi bảng mở
   doTick();
   setInterval(doTick, 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) doTick(); });   // trở lại: tính ngay phần vắng mặt
 })();

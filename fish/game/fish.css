@@ -647,3 +647,19 @@ html body .reef .rActions button:disabled{opacity:.55}
 .card .miniBtn .ic{width:22px;height:22px}
 .bDot{font-size:0}.bDot img{margin:0}
 .card .cardMain{display:flex;align-items:center;gap:14px}.card .cardMain .ordR{margin-left:auto}
+/* ---------- Đợt 0 Reef (22/12/2026) ---------- */
+/* nút của màn Mở hộp chỉ hiện khi cá đã lộ (kit/look.css ép mọi nút vàng opacity:1) */
+html body .rvl:not(.ready) .rvGo:not(#_#_#_#_#_#_){opacity:0!important;pointer-events:none!important;visibility:hidden}
+/* độ hiếm tô MỘT lần: khung .v-* đã mang bộ lọc thì ảnh bên trong không lọc thêm (trước đây Koi pha lê lệch màu giữa bể và bảng chi tiết) */
+.tn-crystal{filter:hue-rotate(155deg) saturate(1.45) brightness(1.22) drop-shadow(0 0 7px #7fe9ff)}
+.tn-silver{filter:saturate(.22) brightness(1.26) contrast(1.12) drop-shadow(0 0 5px #fff)}
+:is(.swimFish .body,.sgPrev,#fishDetail .fdThumb,#fishDetail .fdHero:is(.v-silver,.v-crystal,.v-gold,.v-rainbow)) img:is(.fishSprite,.tn-silver,.tn-crystal){filter:none}
+#fishDetail .fdCap{display:block;margin-top:3px;font-size:11px;font-weight:500;color:#ffd9a0}
+/* dòng giờ ở "Cá trong bể" đủ cao cho chân chữ */
+.reef[data-view=tank]:not(.editing) #panelBody .card{height:70px;grid-template-rows:30px 20px 6px}
+.reef[data-view=tank]:not(.editing) #panelBody .cardMain small{height:20px;line-height:20px}
+/* mức Nhẹ: giữ màu độ hiếm, bỏ quầng sáng (vẽ lại từng khung rất nặng máy) */
+html[data-gfx=nhe] .swimFish.v-silver .body{filter:saturate(.22) brightness(1.26) contrast(1.12)}
+html[data-gfx=nhe] .swimFish.v-crystal .body{filter:hue-rotate(155deg) saturate(1.45) brightness(1.22)}
+html[data-gfx=nhe] .swimFish.v-gold .body{filter:sepia(.32) saturate(1.5) brightness(1.14)}
+html[data-gfx=nhe] .swimFish.v-rainbow .body{filter:saturate(1.45) brightness(1.12);animation:none}

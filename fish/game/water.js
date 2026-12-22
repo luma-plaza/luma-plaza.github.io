@@ -7,7 +7,7 @@ precision highp float;
 uniform sampler2D img;
 uniform vec2 size;     // điểm ảnh của canvas
 uniform vec2 imgSize;
-uniform float t, light;
+uniform float t, light, rich;   // rich 0 = mức Nhẹ: bỏ vân nắng trên đá và lớp hạt thứ hai
 
 float hash(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
 float noise(vec2 p){
@@ -84,10 +84,11 @@ void main(){
     col += col*c*light*smoothstep(.0,.09,g)*vec3(3.4,3.0,2.0)*(.5+lum);
   }
   float rock = smoothstep(.45,.7,iy)*side;
-  col += col*caustic(q*1.7+t*.02,t*.5)*rock*light*.9;
+  if (rich>.5) col += col*caustic(q*1.7+t*.02,t*.5)*rock*light*.9;
 
   // Hạt li ti trôi trong nước
   for (int k=0;k<2;k++) {
+    if (k==1 && rich<.5) break;
     float n = 13.+float(k)*9.;
     vec2 m = q*n+vec2(sin(t*.3+float(k))*.5, t*(.16+.1*float(k)));
     vec2 id = floor(m); float r = hash(id+float(k)*17.);
@@ -98,20 +99,24 @@ void main(){
 }`;
 
   // Lá tảo hai bên vẽ lớp 2D riêng phía trên nước: gốc cố định, ngọn uốn theo dòng.
+  const net = () => window.LumaGfx ? LumaGfx.dpr(1.6) : Math.min(1.6,devicePixelRatio || 1);
+  const tier = () => window.LumaGfx ? LumaGfx.tier() : 'dep';
   const leaves = document.createElement('canvas'), lg = leaves.getContext('2d');
   leaves.setAttribute('aria-hidden','true');
   leaves.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
   canvas.after(leaves);
   const LW = 450;
   let LH = 0;
-  new ResizeObserver(([entry]) => {
-    const {width,height} = entry.contentRect;
+  let boxL = {width:0,height:0}, box = {width:0,height:0};
+  function fitLeaves() {
+    const {width,height} = boxL;
     if (!width || !height) { LH = 0; return; }
-    const k = Math.min(1.6,devicePixelRatio || 1);
+    const k = net();
     LH = LW*height/width;
     leaves.width = LW*k; leaves.height = LH*k;
     lg.setTransform(k,0,0,k,0,0);
-  }).observe(leaves);
+  }
+  new ResizeObserver(([entry]) => { boxL = entry.contentRect; fitLeaves(); }).observe(leaves);
   function fronds(side,t) {
     lg.save();
     lg.translate(side===1?0:LW,LH*.97); lg.scale(side,1);
@@ -156,7 +161,7 @@ void main(){
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
     loc = {};
-    for (const n of ['size','imgSize','t','light']) loc[n] = gl.getUniformLocation(prog,n);
+    for (const n of ['size','imgSize','t','light','rich']) loc[n] = gl.getUniformLocation(prog,n);
 
     gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,image);
@@ -170,26 +175,29 @@ void main(){
     ready = true;
   }
 
-  new ResizeObserver(([entry]) => {
-    const {width,height} = entry.contentRect;
-    const k = Math.min(1.6,devicePixelRatio || 1);
+  function fitWater() {
+    const {width,height} = box;
+    const k = net();
     W = Math.round(width*k); H = Math.round(height*k);
     if (W && H) { canvas.width = W; canvas.height = H; }
     last = 0;   // đổi cỡ xóa canvas, vẽ lại ngay
-  }).observe(canvas);
+  }
+  new ResizeObserver(([entry]) => { box = entry.contentRect; fitWater(); }).observe(canvas);
+  if (window.LumaGfx) LumaGfx.on(() => { fitLeaves(); fitWater(); });
 
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); ready = false; canvas.style.opacity = 0; });
   canvas.addEventListener('webglcontextrestored', setup);
 
   function paint(now) {
     requestAnimationFrame(paint);
-    if (!ready || !W || !H || document.hidden || now-last < 30) return;
+    if (!ready || !W || !H || document.hidden || now-last < (tier()==='nhe' ? 46 : 30)) return;
     t += Math.min(.07,(now-last)/1000)*(options.calm || still.matches ? .22 : 1);
     last = now;
     gl.viewport(0,0,W,H);
     gl.uniform2f(loc.size,W,H);
     gl.uniform1f(loc.t,t);
     gl.uniform1f(loc.light,options.rays ? 1 : 0);
+    gl.uniform1f(loc.rich,tier()==='nhe' ? 0 : 1);
     gl.drawArrays(gl.TRIANGLES,0,3);
     canvas.style.opacity = 1;
     if (LH) { lg.clearRect(0,0,LW,LH); fronds(1,t); fronds(-1,t); }
