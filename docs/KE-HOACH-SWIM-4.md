@@ -1,6 +1,6 @@
 # LUMA SWIM: kế hoạch phát triển theo chiều ngang (bản 4)
 
-Lập 22/12/2026, trên bản web `lpz-v353`. **Chờ Sếp duyệt, chưa sửa game.** Ba bản trước lo hình, tiếng, độ mượt và lối chơi của một chế độ. Bản này thêm cách chơi mới.
+Lập 22/12/2026, trên bản web `lpz-v353`. **Đợt 1 đã làm xong ở nhánh `swim4` (22/12), chờ Sếp thử rồi mới lên web; Đợt 2 và 3 chưa làm.** Ba bản trước lo hình, tiếng, độ mượt và lối chơi của một chế độ. Bản này thêm cách chơi mới.
 
 ## 1. Kết luận
 
@@ -104,6 +104,39 @@ Lưới 3×2 như Blocks, mỗi thẻ một cảnh nhỏ dựng từ mô hình c
 | **3** | Săn ngọc, bảng bạn bè, nhiệm vụ, thành tựu, xem bạn chơi | Tay giỏi hơn tay mới ít nhất 30% số ngọc; Vàng mỗi ngày lệch không quá 10% so với mục 5 |
 
 Thẻ của chế độ chưa làm thì chưa hiện ra. Mỗi đợt lên web riêng để Sếp thử tay. Nếu chỉ làm một đợt thì làm Đợt 1; muốn giữ chân lâu dài thì Đợt 2 quan trọng nhất.
+
+### Đợt 1: đã làm gì, đo được gì
+
+Luật: `DUA` trong `swim/core/swim.js`; đường đua, cá máy, bóng mờ, thưởng ở `swim/core/dua.js`; hình và bảng ở `swim/game/dua.js`; thẻ chế độ ở `swim/game/giao-dien.js`.
+
+- **Luật đã tính lại so với mục 4:** tốc độ gốc chỉ 14–17 m/giây, đà đầy thêm tới 60%. Bơi sạch thì đà tự dâng, va là về không. Đường dày hơn Bơi xa. Cá mập, đá lăn, cá đèn lồng không có trong đường đua, vì mỗi con cá sẽ thấy chúng ở một chỗ khác nhau; mỏ neo vẫn có. Nước rút luôn cùng một đường và không tính kỹ năng cá.
+- **Giỏi so với mới** (máy tự chơi, 120 ván mỗi tay): Nước rút 39,6 so với 46,2 giây, nhanh hơn 14,3%. Đua cá, đường đổi mỗi trận, 60 trận mỗi tay mỗi mức: nhanh hơn 12–16%.
+- **Tỉ lệ về nhất:**
+
+| | Dễ | Vừa | Khó |
+|---|---|---|---|
+| Tay mới | 45% | 12% | 0% |
+| Tay vừa | 92% | 38% | 13% |
+| Tay giỏi | 100% | 73% | 37% |
+
+- **Bơi xa và Thử thách ngày không đổi:** 240 ván mẫu trùng từng số với bản đang trên web; `swim/selftest.js` giữ dấu vân tay của các ván mẫu.
+- **Khung hình (máy tính, Chrome ẩn):** khung giữa 16,7 ms (60 khung/giây) ở cả Bơi xa và Đua cá, thời gian tính mỗi khung 1,4 so với 1,6 ms. Có vài lần khựng ở cả hai chế độ vì lúc đo máy đang chạy việc khác; soi thì mã game chỉ tốn vài ms ở những lần đó. Chưa đo trên điện thoại thật.
+- Một trận đua dài khoảng 46–56 giây, ngắn hơn mức 60 giây dự tính.
+- Xem lại: `node tools/xem-swim.js <thư-mục> dua`; chụp lại ảnh thẻ: `… cd`; đo khung hình khi đua: `… nhipdua`.
+- **Chưa làm:** bạn bè xem ván đua thì chưa thấy cá đối thủ (Đợt 3).
+
+### Đưa đợt 1 lên web (viết 22/12, chưa làm, phải xin Sếp)
+
+**Đã đạt trên nhánh:** mọi bài trong `npm test` (swim 60 bài; phần máy chủ chạy ở thư mục chính), 240 ván mẫu trùng bản cũ, soi giao diện, `thu-back` (swim, swim-van, swim-ngay), `dem-nut-vang` các màn swim.
+
+**Chưa thử:** điện thoại thật, `thu-xem.js swim`, và toàn bộ sau khi gộp với bản `lpz-v356`. Vài lần khựng 100–1.500 ms khi đo khung hình có ở cả Bơi xa lẫn Đua cá, nghi do máy bận, chưa chứng minh được. Đo lại khi CPU dưới 20% và không chạy việc khác.
+
+1. Chờ phần Shop commit xong, vì `sw.js` ở thư mục chính đang có sửa dở của Shop.
+2. `git merge swim4`. Đã thử gộp khô: chỉ xung đột `sw.js` (giữ số bản mới, thêm `swim/core/dua.js`, `swim/game/dua.js` và 4 ảnh `swim/img/cd-*.webp` vào `CORE`) và `TRANG-THAI.md` (giữ bản master).
+3. `python tools/bump.py <tệp swim đã sửa…> --build --poker`, `node tools/kiem-tham-chieu.js`, chạy lại đủ bài thử và `node tools/thu-xem.js <thư-mục-ảnh> swim`.
+4. Xin Sếp rồi mới đẩy web. Swim không cần deploy máy chủ.
+
+Lệnh soi: `node tools/xem-swim.js <thư-mục-ảnh> dua` (thêm `cd` để chụp lại ảnh thẻ, `nhipdua` để đo khung hình). Nếu thư mục làm việc của nhánh mất: `git worktree prune`, `git worktree add <thư-mục> swim4`, đặt `NODE_PATH` tới `node_modules` của dự án.
 
 ## 8. Cố ý không làm
 
