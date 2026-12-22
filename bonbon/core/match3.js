@@ -568,7 +568,7 @@
 
   /* ---------- lưu tiến độ + Vàng ----------
    * Vàng theo SAO MỚI: lần đầu đạt mỗi sao của một màn được 1 Vàng (chơi lại chỉ tính sao tăng thêm), trần DAILY_GOLD_CAP/ngày. */
-  function newSave() { return {v: 1, levels: {}, day: '', goldToday: 0}; }
+  function newSave() { return {v: 1, levels: {}, day: '', goldToday: 0, wins: 0}; }   // wins: tổng số màn đã thắng, kể cả chơi lại (nhiệm vụ Plaza đọc)
 
   function normalizeSave(s) {
     const n = newSave();
@@ -576,6 +576,7 @@
     if (s.levels && typeof s.levels === 'object') for (const k in s.levels) { const v = +s.levels[k]; if (v >= 1 && v <= 3) n.levels[k] = Math.floor(v); }
     if (typeof s.day === 'string') n.day = s.day;
     n.goldToday = Math.max(0, Math.min(DAILY_GOLD_CAP, Math.floor(+s.goldToday || 0)));
+    n.wins = Math.max(0, Math.floor(+s.wins || 0));
     const d = s.daily;
     if (d && typeof d === 'object' && typeof d.day === 'string')
       n.daily = {day: d.day, best: Math.max(0, Math.floor(+d.best || 0)), won: !!d.won, claimed: !!d.claimed, tries: Math.max(0, Math.floor(+d.tries || 0))};
@@ -584,6 +585,7 @@
 
   function claimLevel(save, id, stars, day) {
     if (save.day !== day) { save.day = day; save.goldToday = 0; }
+    save.wins = (save.wins || 0) + 1;
     const before = save.levels[id] || 0, after = Math.max(before, Math.min(3, stars | 0));
     save.levels[id] = after;
     const want = after - before, gold = Math.max(0, Math.min(want, DAILY_GOLD_CAP - save.goldToday));
@@ -611,7 +613,7 @@
     d.tries++;
     const newBest = score > d.best; if (newBest) d.best = Math.floor(score);
     let gold = 0;
-    if (won) { d.won = true; if (!d.claimed) { d.claimed = true; gold = Math.max(0, Math.min(DAILY_REWARD, DAILY_GOLD_CAP - save.goldToday)); save.goldToday += gold; } }
+    if (won) { save.wins = (save.wins || 0) + 1; d.won = true; if (!d.claimed) { d.claimed = true; gold = Math.max(0, Math.min(DAILY_REWARD, DAILY_GOLD_CAP - save.goldToday)); save.goldToday += gold; } }
     return {gold, best: d.best, newBest};
   }
 

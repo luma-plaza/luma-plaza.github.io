@@ -25,6 +25,7 @@
     ['body:has(#pgRank) .ltop .xp', 'Hạng trong bảng rank', 'Thanh càng đầy thì bạn càng gần đầu bảng.'],
     ['.xp', 'Kinh nghiệm', 'Đầy thanh thì lên cấp.'],
     ['#frCopy', '', 'Gửi mã này cho bạn để kết bạn.'],
+    ['.qMoc button', '', 'Xong đủ số việc trong ngày thì mở được, có thêm Vàng.'],
     ['.achLoc button', '', 'Chạm để chỉ xem thành tựu của game này, chạm lại để xem hết.'],
     ['#pfAchTxt,#achTxt', 'Thành tựu đã đạt và Vàng đã nhận', ''],
     ['#capBox', '', 'Lượng Vàng và Chip còn được lưu lên tài khoản trong hôm nay.'],

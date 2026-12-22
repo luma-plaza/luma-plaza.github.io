@@ -111,13 +111,13 @@
     { id: 'm7', ev: 'throw', n: 1, label: 'Ném đồ vào một người chơi', chips: 10000, gold: 2 },
     { id: 'm8', ev: 'sngWin', n: 1, label: 'Vô địch một Sit & Go', chips: 100000, gold: 10 }];
   var SIDE = [ // nhiệm vụ phụ / thành tích: làm lúc nào cũng được
-    { id: 'a-hands100', ev: 'hand', n: 100, label: 'Chơi 100 ván', chips: 30000, gold: 4 },
-    { id: 'a-hands1000', ev: 'hand', n: 1000, label: 'Chơi 1.000 ván', chips: 150000, gold: 12 },
-    { id: 'a-fh', ev: 'cat6', n: 1, label: 'Thắng bằng Cù lũ', chips: 15000, gold: 4 },
-    { id: 'win-quads', ev: 'cat7', n: 1, label: 'Thắng bằng Tứ quý', chips: 40000, gold: 8, unlocks: 'frame-quads' },
-    { id: 'a-sf', ev: 'cat8', n: 1, label: 'Thắng bằng Thùng phá sảnh', chips: 100000, gold: 20 },
-    { id: 'a-bluff', ev: 'bluff', n: 3, label: 'Thắng 3 ván mà bài yếu hơn người bỏ', chips: 25000, gold: 6 },
-    { id: 'a-sng10', ev: 'sngWin', n: 10, label: 'Vô địch 10 Sit & Go', chips: 120000, gold: 15 }];
+    { id: 'a-hands100', ev: 'hand', n: 100, label: 'Chơi 100 ván', chips: 30000 },
+    { id: 'a-hands1000', ev: 'hand', n: 1000, label: 'Chơi 1.000 ván', chips: 150000 },
+    { id: 'a-fh', ev: 'cat6', n: 1, label: 'Thắng bằng Cù lũ', chips: 15000 },
+    { id: 'win-quads', ev: 'cat7', n: 1, label: 'Thắng bằng Tứ quý', chips: 40000, unlocks: 'frame-quads' },
+    { id: 'a-sf', ev: 'cat8', n: 1, label: 'Thắng bằng Thùng phá sảnh', chips: 100000 },
+    { id: 'a-bluff', ev: 'bluff', n: 3, label: 'Thắng 3 ván mà bài yếu hơn người bỏ', chips: 25000 },
+    { id: 'a-sng10', ev: 'sngWin', n: 10, label: 'Vô địch 10 Sit & Go', chips: 120000 }];
 
   function fresh() {
     return { v: 2, chips: START_CHIPS, gold: 0, earnedGold: 0, earnedChips: START_CHIPS, owned: {}, eq: Object.assign({}, DEFAULT),
@@ -218,7 +218,7 @@
     var q;
     if (kind === 'daily') { var D = dailyDay(s, today); q = find(DAILY_POOL, id); if (!q || D.ids.indexOf(id) < 0 || D.claimed[id] || (D.prog[id] || 0) < q.n) return null; D.claimed[id] = 1; }
     else if (kind === 'main') { q = MAIN[s.main.i]; if (!q || q.id !== id || s.main.prog < q.n) return null; s.main = { i: s.main.i + 1, prog: 0 }; }
-    else if (kind === 'side') { q = find(SIDE, id); if (!q || s.side.claimed[id] || (s.side.prog[id] || 0) < q.n) return null; s.side.claimed[id] = 1; if (q.unlocks) s.owned[q.unlocks] = 1; }
+    else if (kind === 'side') { q = find(SIDE, id); if (!q || s.side.claimed[id] || (s.side.prog[id] || 0) < q.n) return null; s.side.claimed[id] = 2; if (q.unlocks) s.owned[q.unlocks] = 1; }
     else return null;
     if (q.chips) addChips(s, q.chips);
     if (q.gold) addGold(s, q.gold);

@@ -1061,7 +1061,7 @@
   }
   function qRow(o) {
     const row = document.createElement('div'); row.className = 'gdRow' + (o.done ? ' done' : '') + (o.claimed ? ' claimed' : '');
-    const pr = o.n > 1 && !o.done ? ` <em class="gdPr">${o.prog}/${o.n}</em>` : '';
+    const pr = o.n > 1 && !o.done ? ` <em class="gdPr">${o.prog.toLocaleString()}/${o.n.toLocaleString()}</em>` : '';
     const bar = o.n > 1 && !o.claimed ? `<i class="gdBar"><u style="width:${Math.min(100, Math.round(o.prog / o.n * 100))}%"></u></i>` : '';
     const lead = o.g ? `<span class="gdG g-${o.g}" role="img" aria-label="${esc(o.sub)}" title="${esc(o.sub)}">${o.g === 'poker' ? '♠' : ''}</span>` : `<span class="gdNo"><i>${o.claimed ? '✓' : o.no}</i></span>`;
     row.innerHTML = `${lead}<span class="gdT"><b>${esc(o.title)}${pr}</b>${bar}${o.g ? '' : `<small>${esc(o.sub)}</small>`}</span>`;
@@ -1093,17 +1093,15 @@
     }
     if (!LQ) return;
     const v = LQ.view(localStorage, today());
-    const dl = $('qdList'); dl.innerHTML = '';
-    v.daily.forEach((q, i) => dl.appendChild(qRow({ no: i + 1, title: q.t, sub: q.game, n: q.n, prog: q.prog, g: q.g, gold: q.gold, chips: q.chips, done: q.done, claimed: q.claimed, onClaim: () => questClaim('daily', q.id), onGo: () => go(GAME_GO[q.g]) })));
-    const ob = $('qdBonus'); if (ob) ob.remove();
-    const left = v.daily.filter(q => !q.claimed).length;
-    $('qdLeft').textContent = v.bonus.claimed ? '4/4 ✓' : `${4 - left}/4`;
-    if (v.bonus.ready || v.bonus.claimed) {
-      const d = document.createElement('div'); d.id = 'qdBonus'; d.className = 'gdBonus';
-      d.innerHTML = v.bonus.claimed ? 'Đã nhận quà làm đủ 4 việc hôm nay ✓' : `Làm đủ cả 4 việc hôm nay: <button type="button" class="gdBtn claim" style="margin-left:8px">Nhận +${v.bonus.gold}<i class="gI"></i></button>`;
-      if (!v.bonus.claimed) d.querySelector('button').onclick = () => questClaim('bonus', 'bonus');
-      dl.after(d);
-    }
+    const qr = (kind, q, i) => qRow({ no: i + 1, title: q.t, sub: q.game, n: q.n, prog: q.prog, g: q.g, gold: q.gold, chips: q.chips, done: q.done, claimed: q.claimed, onClaim: () => questClaim(kind, q.id), onGo: GAME_GO[q.g] ? () => go(GAME_GO[q.g]) : null });
+    const dl = $('qdList'), wl = $('qwList'), mc = $('qdMoc'), all = v.daily.length; dl.innerHTML = wl.innerHTML = '';
+    if (v.late) dl.appendChild(qRow({ g: 'plaza', title: 'Thưởng trước chưa nhận', sub: 'LUMA PLAZA', n: 1, prog: 1, gold: v.late.gold, chips: v.late.chips, done: true, onClaim: () => questClaim('late', 'late') }));
+    v.daily.forEach((q, i) => dl.appendChild(qr('daily', q, i)));
+    v.weekly.forEach((q, i) => wl.appendChild(qr('weekly', q, i)));
+    $('qdLeft').textContent = `${v.done}/${all}`; $('qwLeft').textContent = v.daysLeft > 1 ? `còn ${v.daysLeft} ngày` : 'ngày cuối';
+    // thanh ngày: xong 3 việc và 5 việc có rương thêm
+    mc.innerHTML = `<i class="qMb"><u style="width:${100 * v.done / all}%"></u></i>` + v.moc.map(m => `<button type="button" data-m="${m.id}" class="${m.claimed ? 'got' : m.done ? 'san' : ''}" style="left:${100 * m.need / all}%" aria-label="Rương ${m.need} việc"><img src="img/i6-chest.webp" alt=""><b data-noi18n>+${m.gold}${m.claimed ? '<svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : '<i class="gI"></i>'}</b></button>`).join('');
+    mc.querySelectorAll('button').forEach(b => { const m = v.moc.find(x => x.id === b.dataset.m); b.onclick = () => m.done && !m.claimed ? questClaim('moc', m.id) : m.claimed || toast(`Xong ${m.need} việc trong ngày để mở rương này.`); });
     paintClaimAll();
     { const P = LQ.profile(localStorage, today()); $('achPct').textContent = P.pct + '%'; $('achBar').style.width = P.pct + '%'; $('achTxt').innerHTML = `<svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8.5 20h7"/></svg>${P.ach.done}/${P.ach.all} <i class="goldI"></i>${P.ach.gold}/${P.ach.goldAll}`; }
     // hàng biểu tượng lọc theo game: chạm để chỉ xem một game, chạm lại để xem hết
@@ -1126,16 +1124,14 @@
     paint();
   }
   document.querySelectorAll('.qTabs [data-qt]').forEach(b => { b.onclick = () => { if (window.LumaSound) LumaSound.tap(); setQTab(b.dataset.qt); }; });
-  // Nhận tất cả: gom mọi phần thưởng đang chờ của tab (nhiệm vụ ngày + quà đủ 4 việc + hành trình tân thủ, hoặc mọi thành tựu) thành MỘT lần nhận
+  // Nhận tất cả: gom mọi phần thưởng đang chờ của tab (nhiệm vụ ngày và tuần + rương + thưởng cũ + hành trình tân thủ, hoặc mọi thành tựu) thành MỘT lần nhận
   function claimableAll(group) {
     const out = { n: 0, gold: 0, chips: 0 };
     if (!LQ) return out;
     const v = LQ.view(localStorage, today());
     if (group === 'ach') v.ach.forEach(a => { if (a.done && !a.claimed) { out.n++; out.gold += a.gold; } });
     else {
-      let allDaily = true;
-      v.daily.forEach(q => { if (q.done && !q.claimed) { out.n++; out.gold += q.gold; out.chips += q.chips || 0; } if (!q.done && !q.claimed) allDaily = false; });
-      if (!v.bonus.claimed && (v.bonus.ready || allDaily)) { out.n++; out.gold += v.bonus.gold; }
+      LQ.waiting(v).forEach(q => { out.n++; out.gold += q.gold; out.chips += q.chips; });
       if (GD && GD.enabled()) {
         GD.TASKS.forEach(t => { if (GD.isDone(t.id) && !GD.isClaimed(t.id)) { out.n++; out.gold += t.gold; } });
         const p = GD.progress(); if (p.done >= p.total && !p.bonus) { out.n++; out.gold += GD.BONUS; }
@@ -1148,8 +1144,7 @@
     if (group === 'ach') {
       LQ.view(localStorage, today()).ach.forEach(a => { if (a.done && !a.claimed) { const r = LQ.claim(localStorage, today(), 'ach', a.id); if (r) { gold += r.gold; chips += r.chips || 0; n++; } } });
     } else {
-      LQ.view(localStorage, today()).daily.forEach(q => { if (q.done && !q.claimed) { const r = LQ.claim(localStorage, today(), 'daily', q.id); if (r) { gold += r.gold; chips += r.chips || 0; n++; } } });
-      const rb = LQ.claim(localStorage, today(), 'bonus', 'bonus'); if (rb) { gold += rb.gold; chips += rb.chips || 0; n++; }   // chỉ nhận được khi đã đủ 4 việc
+      LQ.waiting(LQ.view(localStorage, today())).forEach(q => { const r = LQ.claim(localStorage, today(), q.kind, q.id); if (r) { gold += r.gold; chips += r.chips; n++; } });
       if (GD && GD.enabled()) {
         GD.TASKS.forEach(t => { if (GD.isDone(t.id) && !GD.isClaimed(t.id)) { const g = GD.claim(t.id); if (g) { gold += g; n++; } } });
         const p = GD.progress(); if (p.done >= p.total && !p.bonus) { const g = GD.claimBonus(); if (g) { gold += g; n++; } }

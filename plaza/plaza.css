@@ -467,6 +467,13 @@ html.embed #stage{background:transparent!important;box-shadow:none!important}
 
 #stage .qAll{display:block;width:100%;min-height:44px;margin:6px 0 4px;font-size:13px}
 #stage .qAll[hidden]{display:none}
+.qMoc{position:relative;height:66px;margin:0 34px 2px 4px}
+.qMb{position:absolute;left:0;right:0;top:24px;height:6px;border-radius:6px;background:rgba(255,255,255,.12)}
+.qMb u{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#f2b843,#fff0b0);transition:width .5s}
+html body #stage .qMoc button:not(#_):not(#__){position:absolute;top:0;width:60px;min-width:0;height:66px;min-height:0;margin-left:-30px;padding:0;display:grid;justify-items:center;align-content:space-between;border:0!important;background:none!important;box-shadow:none!important;color:#ffe9a3}
+.qMoc img{width:46px;height:46px;object-fit:contain;filter:grayscale(.5) brightness(.8) drop-shadow(0 2px 4px #000)}.qMoc .san img{filter:drop-shadow(0 0 9px rgba(255,205,96,.95));animation:qRung 1.6s ease-in-out infinite}.qMoc .got img{filter:grayscale(1) brightness(.5)}.qMoc .got b{opacity:.7}
+.qMoc b{display:flex;align-items:center;gap:2px;font:800 13px/18px var(--font);text-shadow:var(--aaa-sh,0 1px 3px #000)}.qMoc .ib{width:18px;height:18px}
+@keyframes qRung{0%,60%,100%{transform:none}70%{transform:rotate(-7deg)}80%{transform:rotate(7deg)}90%{transform:rotate(-4deg)}}body.calm .qMoc .san img{animation:none}@media (prefers-reduced-motion:reduce){.qMoc .san img{animation:none}}
 
 .frPing{display:flex;align-items:center;gap:6px;margin:8px 0}
 .frPing small{flex:none;color:var(--gold-3);font:700 11px/1 var(--font);margin-right:2px}
