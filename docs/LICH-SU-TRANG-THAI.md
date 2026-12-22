@@ -2,6 +2,22 @@
 
 <!-- Mục mới nối vào ĐẦU tệp. -->
 
+## Thẻ người chơi bàn online, chi tiết (22/12 23:59)
+
+- **Thẻ người chơi ở bàn online: mã xong, CHƯA commit, CHƯA lên web, CHƯA deploy** (cần cả máy chủ và web).
+  - Tên thật thay chữ "Bạn" (tên đặt, rồi tên Google, rồi "Khách 1234"); chạm ai ra Chip và Vàng của người đó; nút Kết bạn, Đồng ý kết bạn; Nhắn riêng chỉ khi đã là bạn; dòng đầu bàn gọn hai dòng.
+  - Mã: `poker/game/nguoi-ban.js` (mới), `tenGui()` trong `poker/game/app.js`, `NG.wallet` trong `poker/core/nguoi.js`; máy chủ `setMe/who/xin/tenKhach` (`room.js`), `theNguoi` (`table-do.js`), `tuBan` (`friends.js`).
+  - Đạt: các phần `npm test`, i18n 3028/3028, `test-rank-dev`, `thu-rank`, `thu-back poker`, `thu-offline`, `node tools/thu-nguoi-ban.js <thư-mục-ảnh>` (hai Chrome, một người máy, máy chủ riêng). `thu-xem poker` hỏng 4 mục lần đầu, chạy lại đạt, chưa rõ vì sao. `CHI=card dem-nut-vang` hỏng hai màn `card-mon` khi chạy chung, chạy riêng không báo lỗi; bản đã commit cũng hỏng ngẫu nhiên kiểu này ở màn khác.
+  - Chưa thử: điện thoại thật, Google thật. Số ví do máy từng người gửi, máy chủ chưa đối chiếu. Người máy cũng có ví và nút Kết bạn, lời mời đứng ở "Đã gửi".
+
+## Quyết định cũ VẪN CÒN HIỆU LỰC, dời từ `TRANG-THAI.md` 22/12 23:59
+
+- 22/12: nút Back của điện thoại là Back trong game; ở sảnh bấm hai lần là thoát.
+- 22/12: Swim mặc định dùng cá bậc thấp nhất (Cá Bảy Màu). Tạm bỏ gọi thoại, kể cả nút Messenger/Zalo, tới khi Sếp có hướng mới; chat bàn Poker lưu 60 tin.
+- 22/12: Shop Card kiểu gacha sang, 5 tầng hiếm, chỉ bán món hiện thật ở bàn; Tip dealer 1/2/3 BB.
+- 22/12: Bonbon 40 màn, trần 35 Vàng/ngày, có Nước cứu (miễn phí, một lần mỗi màn, dùng được cả khi hết lượt), lối vào là đèn chùm trên cổng BƠI; ảnh do Codex vẽ.
+- 21/12: Vàng Blocks và Swim trần 35/ngày; 1 Vàng = 3000 chip một chiều. Sảnh 3D mặc định, phòng `7.8m`, 9 khu, bỏ `#dock`; Poker tên **LUMA CARD**; chỉ bật toàn màn hình thủ công; giữ kiểu thẻ phòng cũ và ảnh nền gốc ở sảnh Poker.
+
 ## Bản đầy đủ của phần Hiện tại, trước lần viết gọn 22/12 23:45: (cập nhật 22/12/2026, bởi Claude; web đang chạy `lpz-v356`, Card `lp-v151`; máy chủ `d2608539`, bản liền trước `fada6222`)
 
 - **Mục tiêu đang theo**: `docs/KE-HOACH-AAA.md`. Hệ 20 rank của LUMA CARD (`docs/KE-HOACH-RANK.md`) đã lên web; thứ Hai 28/12/2026 (`SEASON0` trong `poker/core/rank.js`) mùa đầu bắt đầu, tuần này là chạy thử, không thưởng.
