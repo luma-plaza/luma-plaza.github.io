@@ -465,4 +465,10 @@ LpLang.add({
   "Bể Thủy Sinh": "Planted Tank",
   "Bể Hoàng Gia": "Royal Tank",
   "Bể cá": "Tank",
+  "Bảng Plaza": "Plaza panel",
+  "Vào xem bạn chơi?": "Watch your friend play?",
+  "Sang bàn khác?": "Go to another table?",
+  "Sang game khác?": "Go to another game?",
+  "SANG LUÔN": "GO NOW",
+  "Thay đổi sẽ áp dụng khi bạn mở lại game.": "Changes apply when you reopen the game.",
 });

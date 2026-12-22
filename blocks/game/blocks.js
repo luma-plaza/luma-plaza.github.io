@@ -841,6 +841,7 @@
     release(e.code);
   });
   addEventListener('blur', releaseAll);
+  addEventListener('lumabang', e => { if (e.detail) { releaseAll(); pause(); } });      // mở bảng Plaza trên game: tạm dừng, đóng bảng thì tự bấm chơi tiếp
   document.addEventListener('visibilitychange', () => { if (document.hidden) { releaseAll(); pause(); } else last = performance.now(); });
   addEventListener('pagehide', () => { for (const a of Object.values(music)) a.pause(); });
   $('pauseBtn').onclick = () => { mode === 'paused' ? resume() : pause(); };

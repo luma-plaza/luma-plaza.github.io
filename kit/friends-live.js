@@ -33,7 +33,7 @@
     var g = f.g && f.g.g; return GN[g] ? GN[g] + (f.g.s ? ' · ' + T(f.g.s) : '') : g === 'plaza' ? T('Đang ở sảnh Plaza') : T('Đang online');
   }
   function leaveTo(u, o) {
-    var go = function () { if (window.LumaScene && window.top === window) LumaScene.go(u); else window.top.location.href = u; };
+    var go = function () { if (window.LumaScene && window.top === window) LumaScene.go(u); else if (window.parent !== window) window.parent.postMessage({ lp: 1, nav: new URL(u, location.href).href }, location.origin); else location.href = u; };
     if (window.LumaConfirm) LumaConfirm.leave(o).then(function (ok) { if (ok) go(); }); else go();
   }
   function watch(f) { leaveTo(PLAZA + 'xem.html?c=' + encodeURIComponent(f.code) + (/[?&]srv=dev/.test(location.search) ? '&srv=dev' : ''), { kicker: 'XEM BẠN CHƠI', title: 'Vào xem ' + f.name + '?', okText: 'VÀO XEM' }); }

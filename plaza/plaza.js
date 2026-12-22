@@ -10,6 +10,7 @@
   const EMBED_SILENT = false;
   if (!EMBED && window.LumaSound) LumaSound.music('audio/bgm-plaza.m4a');   // nhạc sảnh (2D); Sảnh 3D tự phát nhạc ở trang của nó
   if (EMBED) document.documentElement.classList.add('embed');
+  if (/[?&]game=1/.test(location.search)) document.documentElement.classList.add('trongGame');   // bảng mở trên game (kit/bang.js)
   const toParent = m => { try { parent.postMessage(Object.assign({ lp: 1 }, m), location.origin); } catch (e) {} };
   const go = url => { if (EMBED) toParent({ nav: new URL(url, location.href).href }); else if (window.LumaScene) LumaScene.go(url); else location.href = url; };
   const K_STATE = 'lpPlazaState', K_ACCT = 'lpPlazaAcct', K_PREFS = 'lpPrefs', K_ME = 'lpMe', K_SW = 'lpSharedWallet';
@@ -166,13 +167,20 @@
     if (!loggedIn() || syncing) return false;
     syncing = true;
     try {
-      const r = await api('GET', '/wallet');
+      // Vàng/Chip kiếm hoặc tiêu ở game con chưa lên máy chủ: gửi phần chênh so với lần khớp trước (lpSrvW) chứ không lấy số máy chủ đè lên
+      syncSharedWallet();
+      const b = lsJ('lpSrvW'), snap = { chips: st.chips, gold: st.gold };
+      const lech = b && typeof b.chips === 'number' && typeof b.gold === 'number' && (b.chips !== snap.chips || b.gold !== snap.gold);
+      const r = lech ? await api('POST', '/wallet', { op: 'sync', dChips: snap.chips - b.chips, dGold: snap.gold - b.gold }) : await api('GET', '/wallet');
       if (!r.ok) { if (loud) toast('Không tải được ví từ máy chủ.'); return false; }
       if (!r.data.seeded) {
         const s = await api('POST', '/wallet', { op: 'sync', seedChips: st.chips, seedGold: st.gold });
         if (s.ok) applyServerVault(s.data);
       } else {
+        syncSharedWallet();                                       // vừa kiếm thêm trong lúc chờ máy chủ: giữ lại, lần sau gửi
+        const dc = st.chips - snap.chips, dg = st.gold - snap.gold;
         applyServerVault(r.data);
+        st.chips = Math.max(0, st.chips + dc); st.gold = Math.max(0, st.gold + dg);
       }
       saveSt(); paint();
       if (loud) toast('Đã đồng bộ ví với máy chủ.');
@@ -189,6 +197,8 @@
     const p = jwt(idToken);
     acct = { token: r.data.token, exp: r.data.exp, email: p.email || '', name: p.name || p.given_name || '' };
     saveAcct();
+    if (ls.get('lpSrvWho') !== acct.email) ls.del('lpSrvW');       // tài khoản khác: mốc khớp ví cũ không dùng được
+    ls.set('lpSrvWho', acct.email);
     await syncWallet(false);
     paint();
     toast('Đã đăng nhập ' + (acct.email || 'Google') + ' · ví đã đồng bộ.');
@@ -759,10 +769,8 @@
 
   async function syncGoldDelta(dGold) {
     if (!loggedIn() || !dGold) return;
-    try {
-      const r = await api('POST', '/wallet', { op: 'sync', dChips: 0, dGold });
-      if (r.ok) { applyServerVault(r.data); saveSt(); paint(); }
-    } catch (e) {}
+    for (let i = 0; syncing && i < 40; i++) await new Promise(r => setTimeout(r, 100));   // đang khớp ví dở thì chờ xong, khỏi gửi trùng
+    await syncWallet(false);                                      // phần vừa nhận đã nằm trong ví máy, gửi cả chênh lệch một lần
   }
 
   // quà lớn: nghi thức chung (kit/look.js); việc nhỏ từng món thì Vàng bay thẳng về ví
@@ -1288,14 +1296,14 @@
   $('acctSync').onclick = () => syncWallet(true);
   $('acctLogout').onclick = () => {
     try { window.google && google.accounts && google.accounts.id.disableAutoSelect(); } catch (e) {}
-    acct = null; saveAcct(); paint();
+    acct = null; ls.del('lpSrvW'); saveAcct(); paint();
     toast('Đã đăng xuất khỏi LUMA Plaza.');
   };
   if ($('acctDel')) $('acctDel').onclick = async () => {
     if (!await LumaConfirm.ask({ kicker: 'TÀI KHOẢN', title: 'Xóa dữ liệu trên máy chủ?', lines: ['Ví và bản lưu trên máy chủ bị xóa vĩnh viễn, rồi đăng xuất.', 'Tiến trình trên máy này vẫn giữ.'], okText: 'NHẤN GIỮ ĐỂ XÓA', cancelText: 'GIỮ LẠI', giu: true, hold: true })) return;
     try {
       const r = await api('DELETE', '/save');
-      if (r.ok) { acct = null; saveAcct(); paint(); toast('Đã xóa dữ liệu trên máy chủ và đăng xuất.'); }
+      if (r.ok) { acct = null; ls.del('lpSrvW'); saveAcct(); paint(); toast('Đã xóa dữ liệu trên máy chủ và đăng xuất.'); }
       else toast('Chưa xóa được, thử lại sau.');
     } catch (e) { toast('Chưa xóa được, thử lại sau.'); }
   };
@@ -1315,7 +1323,7 @@
   if ($('btnInstall')) {
     const inst = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
     if (inst) $('btnInstall').hidden = true;
-    $('btnInstall').onclick = () => { const u = new URL('cai-dat.html', location.href).href; try { (window.top || window).location.href = u; } catch (e) { location.href = u; } };
+    $('btnInstall').onclick = () => { const u = new URL('cai-dat.html', location.href).href; if (document.documentElement.classList.contains('trongGame')) return go(u); try { (window.top || window).location.href = u; } catch (e) { location.href = u; } };
   }
   if ($('btnLobby3d')) $('btnLobby3d').onclick = () => { try { localStorage.removeItem('lpLobby'); } catch (e) {} go('sanh3d/index.html'); };
   if ($('btnGo3d')) $('btnGo3d').onclick = () => { try { localStorage.removeItem('lpLobby'); } catch (e) {} go('sanh3d/index.html'); };
@@ -1396,11 +1404,12 @@
   setTimeout(() => { frPoll(false); setInterval(() => frPoll(!$('friendsOvl').hidden), 30000); }, 1600);
 
   // Hỗ trợ mở thẳng bảng từ link của game con (?open=settings|feedback|credits|friends)
-  const openQ = new URLSearchParams(location.search).get('open');
+  const thamSo = new URLSearchParams(location.search), openQ = thamSo.get('open');
   if (openQ === 'settings') openOvl('settingsOvl', 'settings');
   else if (openQ === 'feedback') openOvl('fbOvl', 'settings');
   else if (openQ === 'credits') openOvl('credOvl', 'settings');
   else if (openQ === 'friends') openOvl('friendsOvl', 'friends');
   else if (openQ === 'quests') openOvl('guideOvl', 'events');
-  { const chatQ = new URLSearchParams(location.search).get('chat'); if (chatQ && /^[A-Z0-9]{8}$/.test(chatQ)) frPoll(true).then(() => openFriendChat(chatQ)); }
+  if (!EMBED && !window.lpDi && (openQ || thamSo.get('chat'))) { const u = new URL(location.href); u.searchParams.delete('open'); u.searchParams.delete('chat'); history.replaceState(history.state, '', u.href); }   // tải lại trang không mở bảng lần nữa
+  { const chatQ = thamSo.get('chat'); if (chatQ && /^[A-Z0-9]{8}$/.test(chatQ)) frPoll(true).then(() => openFriendChat(chatQ)); }
 })();

@@ -96,6 +96,12 @@
     return openTab ? '../index.html?open=' + encodeURIComponent(openTab) : '../index.html';
   }
   async function goPlaza(openTab) {
+    if (typeof openTab !== 'string') openTab = '';                 // gắn thẳng làm onclick thì tham số là sự kiện bấm
+    if (openTab && window.LumaBang) {                               // Nhiệm vụ, Cài đặt: mở bảng ngay trên Card. Đẩy ví lên trước để bảng không kéo số cũ về
+      A.saveW(true); S('open');
+      if (on()) await Promise.race([push().catch(() => {}), new Promise(r => setTimeout(r, 1500))]);
+      return LumaBang.open(openTab);
+    }
     if (window.LumaConfirm && !(await LumaConfirm.leave())) return; // ở bàn thì hỏi và trả chip về ví; ở sảnh thì đi thẳng
     A.saveW(true);
     S('open'); LP.buzz('light'); LP.ls.set('lpPlazaSeen', '1');

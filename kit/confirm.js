@@ -80,7 +80,7 @@
   const leave = o => guard(Object.assign({ kicker: 'RỜI GAME', title: 'Về sảnh Plaza?', okText: 'VỀ PLAZA' }, o), true);
   const lose = o => guard(Object.assign({ kicker: 'BỎ VÁN' }, o), false);
   // game đang chạy đứng yên khi hộp mở (isOpen)
-  window.LumaConfirm = { ask, esc, risk: fn => { riskFn = fn; }, leave, lose, isOpen: () => !!open };
+  window.LumaConfirm = { ask, esc, risk: fn => { riskFn = fn; }, risky: () => !!(riskFn && riskFn()), leave, lose, isOpen: () => !!open };
   // Trang game con (Reef, Blocks, Swim): mọi liên kết về Plaza (nút Plaza, logo, menu tạm dừng) đều đi qua leave().
   // Nút Back của điện thoại: kit/back.js.
   const gm = location.pathname.match(/^(.*\/)(?:fish|blocks|swim|bonbon)\//);
@@ -90,6 +90,7 @@
     let u; try { u = new URL(a.getAttribute('href'), location.href); } catch (x) { return; }
     if (u.origin !== location.origin || (u.pathname !== gm[1] && u.pathname !== gm[1] + 'index.html')) return;
     e.preventDefault(); e.stopPropagation();
+    const bang = u.searchParams.get('open'); if (bang && window.LumaBang) return LumaBang.open(bang);      // ?open=settings…: mở bảng ngay trên game, không rời đi
     leave().then(ok => { if (ok) { if (window.LumaScene) LumaScene.go(u.href); else location.href = u.href; } });
   }, true);
 })();

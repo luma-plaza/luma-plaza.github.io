@@ -517,8 +517,12 @@ function leave(s, fromPos, fromLook) {               // lùi ra theo đường c
   }, () => { mode = 'idle'; setHL(null); document.body.classList.remove('busy'); });
 }
 // vào trang từ game về: ?from=poker (hoặc cờ lpExit) thì ẩn màn tải ngay và lướt mượt từ đúng khu đó ra
+try { sessionStorage.setItem('lpSanh', '3d'); } catch (_) {}      // từ game về thì về lại phòng 3D (index.html đọc)
+// ?open=settings|friends|quests… hoặc ?chat=MÃ: mở bảng ngay trong phòng, bỏ cảnh lướt
+const MOBANG = Q.get('chat') && /^[A-Z0-9]{8}$/.test(Q.get('chat')) ? 'chat:' + Q.get('chat') : ({quests: 'events'})[Q.get('open')] || Q.get('open');
 (function intro() {
   let from = Q.get('from'); try { from = from || sessionStorage.getItem('lpExit'); sessionStorage.removeItem('lpExit'); } catch (_) {}
+  if (MOBANG) return;
   const s = STATIONS.find(k => k.id === from);
   if (s) {
     if (loaderEl) { loaderEl.classList.add('off'); loaderEl.style.display = 'none'; }
@@ -603,7 +607,7 @@ addEventListener('message', e => {
   else if (m.closed) closePanel();
   else if (m.tour) { closePanel(); setTimeout(startTour3d, 350); }
   else if (typeof m.guide === 'number') paintGuideGem();
-  else if (m.nav) { try { sessionStorage.setItem('lpEnter', ''); } catch (_) {} LumaScene.go(m.nav); }
+  else if (m.nav) LumaScene.go(m.nav);      // kit/back.js ghi khu sắp vào để lúc về lướt ra đúng chỗ
   else if (m.hud) {
     const h = m.hud, k = JSON.stringify(h); if (k === hudKey) return;
     const old = hudKey ? JSON.parse(hudKey) : null; hudKey = k;
@@ -618,6 +622,7 @@ addEventListener('message', e => {
     tagDot.daily = !!h.dailyReady; tagDot.friends = !!h.friendsN; tagDot.events = !!h.questN; tagDot.lucky = !!h.luckyN; refreshTags();
   }
 });
+if (MOBANG) { Q.delete('open'); Q.delete('chat'); history.replaceState(history.state, '', location.pathname + (String(Q) ? '?' + Q : '')); openPanel(MOBANG); }
 panel.src = '../index.html?embed=1&lobby=2d' + (/[?&]srv=dev/.test(location.search) ? '&srv=dev' : '');
 // thông báo bạn bè (kit/friends-live.js): mở bảng ngay trong phòng 3D, không chuyển trang
 if (window.LumaFriendsLive) { LumaFriendsLive.api.all = () => openPanel('friends'); LumaFriendsLive.api.chat = c => openPanel('chat:' + c); }

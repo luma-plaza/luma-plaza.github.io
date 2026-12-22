@@ -111,8 +111,10 @@
     var e = ss('lpEnter'); if (e) { ss('lpExit', e); ss('lpEnter', null); }                               // Sảnh 3D lướt ra từ đúng khu vừa chơi
     H.go(-(depth + 1));
   }
+  var KHU = { poker: 'poker', fish: 'reef', blocks: 'blocks', swim: 'runner', bonbon: 'bonbon' };         // tên khu trong Sảnh 3D (STATIONS)
   function go(href) {
     var u = new URL(href, location.href), lobby = game === 'plaza' || game === 'sanh3d'; leaving = true; setTimeout(function () { leaving = false; }, 9500);
+    var vao = KHU[(u.pathname.match(/\/(fish|blocks|swim|poker|bonbon)\//) || [])[1]]; if (vao && ss('lpSanh') === '3d') ss('lpEnter', vao);   // lúc về lướt ra từ đúng khu, kể cả khi vào từ bảng hay từ game khác
     if (lobby && !isLobby(u)) { ss('lpUp', '1'); location.href = u.href; return; }                        // sảnh → game: giữ sảnh phía sau
     if (!lobby && up && isLobby(u) && !u.search) { toLobby(); setTimeout(function () { location.replace(u.href); }, 2500); return; }
     ss('lpUp', up ? '1' : null); unwind(function () { location.replace(u.href); });

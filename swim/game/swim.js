@@ -29,6 +29,7 @@ function start(kind) {
 }
 $('pauseBtn').onclick = () => { if (S.mode === 'play') showPause(); else if (S.mode === 'paused') { overlay(''); S.mode = 'play'; S.last = 0; } };
 document.addEventListener('visibilitychange', () => { if (document.hidden && S.mode === 'play') showPause(); });
+addEventListener('lumabang', e => { if (e.detail && S.mode === 'play') showPause(); });      // mở bảng Plaza trên game (kit/bang.js)
 // đang có gì để mất (kit/confirm.js): ván đang bơi hoặc tạm dừng; màn chờ, hết ván, tập luyện thì không
 LumaConfirm.risk(() => !S.g || S.g.practice || (S.mode !== 'play' && S.mode !== 'paused') ? null : {lines: [S.g.daily ? 'Thử thách ngày chỉ chơi một lần mỗi ngày: thoát bây giờ là mất lượt hôm nay.' : 'Ván đang chơi sẽ bị bỏ.', 'Vàng đã nhận vẫn giữ.']});
 // nút Back của điện thoại: đang bơi → tạm dừng → (hỏi) về màn chờ
