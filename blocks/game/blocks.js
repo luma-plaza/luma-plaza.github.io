@@ -547,12 +547,14 @@
   }
   function releaseAll() { for (const id of [...timers.keys()]) release(id); soft = false; document.querySelectorAll('.bxPad .on').forEach(b => b.classList.remove('on')); }
 
+  const a0 = b => b.dataset.act === 'drop' ? 18 : 10;   // rung ngắn khi chạm nút (thả mạnh hơn một chút)
   const pad = document.querySelector('.bxPad');
   pad.addEventListener('pointerdown', e => {
     const b = e.target.closest('[data-act]');
     if (!b) return;
     b.setPointerCapture(e.pointerId);
     b.classList.add('on');
+    buzz(a0(b));
     const a = b.dataset.act, key = 'btn' + e.pointerId;
     if (a === 'left' || a === 'right') { b.dataset.key = key; holdRepeat(key, act[a]); }
     else if (a === 'down') { b.dataset.key = key; soft = true; }
@@ -603,8 +605,8 @@
     const scale = wrap.getBoundingClientRect().width / 308, step = CELL * scale / Math.max(.5, Math.min(2, prefs().swipe || 1));
     const dx = e.clientX - swipe.x, want = Math.trunc(dx / step);
     if (Math.hypot(dx, e.clientY - swipe.y) > 10) swipe.moved = true; // kéo quá ~10px thì không còn là chạm
-    while (swipe.cols < want) { act.right(); swipe.cols++; swipe.moved = true; }
-    while (swipe.cols > want) { act.left(); swipe.cols--; swipe.moved = true; }
+    while (swipe.cols < want) { act.right(); swipe.cols++; swipe.moved = true; buzz(6); }
+    while (swipe.cols > want) { act.left(); swipe.cols--; swipe.moved = true; buzz(6); }
     if (Math.abs(e.clientY - swipe.y) > step * .8) swipe.moved = true;
     soft = e.clientY - swipe.sy > step * 1.2 && Math.abs(dx) < step * 2 && performance.now() - swipe.t > 220;
   });
@@ -614,7 +616,7 @@
     swipe = null; soft = false;
     if (e.type !== 'pointerup' || !playing()) return;
     if (dy > 90 * scale && dt < 260 && Math.abs(e.clientX - s.x) < 60 * scale) act.drop();
-    else if (!s.moved && dt < 300) act.rotate();
+    else if (!s.moved && dt < 300) { act.rotate(); buzz(10); }
   };
   wrap.addEventListener('pointerup', endSwipe);
   wrap.addEventListener('pointercancel', endSwipe);
