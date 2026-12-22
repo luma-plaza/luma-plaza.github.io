@@ -9,8 +9,8 @@ const wrap = $('wrap'), cv = $('cv'), fade = $('fade'), toastEl = $('toast');
 const Q = new URLSearchParams(location.search);
 const STAY = Q.has('stay');                       // ?stay: không chuyển trang, bay xong thì lùi ra (để thử)
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches && !Q.has('motion');
-const MAU = Q.get('mau') === 'ban';                // ?mau=ban: góc mẫu Đợt 3 (bàn bài + sàn soi bóng) chờ Sếp duyệt, xem goc-mau.js
-let gocMau = null, soiLan = 0;
+const CU = Q.get('phong') === 'cu';                // ?phong=cu: xem lại phòng nướng sáng trước Đợt 3 (cũng là bản dự phòng khi phong.js không nạp được)
+let bayVao = '', phong = null, soiLan = 0;
 const SLOW = Number(Q.get('slow')) || 1;           // ?slow=6: làm chậm để quay/chụp kiểm
 
 /* ---------- bố cục phòng (mét, Y-lên; camera nhìn về -z) ---------- */
@@ -22,7 +22,7 @@ const STATIONS = [
   {id: 'blocks',   name: 'LUMA BLOCKS',        tag: 'Xếp hình kiếm Vàng',             live: true,  url: '../blocks/index.html', fx: 'screen',fade: '#6b2fc0', x: 2.55,  z: -5.4, to: [-.6, 9]},
   {id: 'runner',   name: 'LUMA SWIM',          tag: 'Bơi vô tận dưới nước · né lưới', live: true,  url: '../swim/index.html',   fx: 'dive',  fade: '#0b5f8a', x: 0,     z: -8.3, to: [0, 9]},
   {id: 'vault',    name: 'KHO VÀNG',           tag: 'Ví Vàng và Chip',                live: false, panel: 'vault',          fx: 'near',  fade: '#f2bb48', x: 2.45,  z: 2.4,  to: [-1.5, 9], note: 'Mở Kho Vàng (trong Plaza)'},
-  {id: 'daily',    name: 'ĐIỂM DANH',          tag: 'Điểm danh tháng nhận Vàng',      live: false, panel: 'checkin',        fx: 'near',  fade: '#f2bb48', x: 3.75,  z: -1.4, to: [-3.0, 2.0], note: 'Mở Điểm danh (trong Plaza)'},
+  {id: 'daily',    name: 'ĐIỂM DANH',          tag: 'Điểm danh tháng nhận Vàng',      live: false, panel: 'checkin',        fx: 'near',  fade: '#f2bb48', x: 3.3,   z: -2.1, to: [-2.2, 3.4], note: 'Mở Điểm danh (trong Plaza)'},
   {id: 'friends',  name: 'BẠN BÈ',             tag: 'Mời bạn, kết bạn',               live: false, panel: 'friends',        fx: 'near',  fade: '#c05a7a', x: -2.45, z: 2.4,  to: [1.5, 9], note: 'Mở Bạn bè (trong Plaza)'},
   {id: 'events',   name: 'NHIỆM VỤ',           tag: 'Kiếm Vàng từ mọi game',           live: false, panel: 'events',         fx: 'near',  fade: '#e85d75', x: -2.85, z: -1.4, to: [2.5, 4.0], note: 'Mở Sự kiện (trong Plaza)'},
   {id: 'lucky',    name: 'VÒNG QUAY',          tag: 'Vòng quay & Rương may mắn',      live: false, panel: 'lucky',          fx: 'near',  fade: '#f2bb48', x: -1.55, z: 5.3,  to: [.6, 12], note: 'Mở Vòng quay & Rương (trong Plaza)'},
@@ -128,22 +128,23 @@ function place(g, s) {
   }
   place(g, s);
 })();
+let blocksScr, dailyScr;
 let blocksTex = null, blocksCtx = null, blocksW = 160, blocksH = 240, blocksTick = 0, blocksPiece = 0;
 const BLOCK_COLS = ['#e33', '#fb3', '#3c6', '#3be', '#a4e', '#f80', '#36f'];
 const TETROMINOS = [[[0,0],[1,0],[0,1],[1,1]],[[0,0],[1,0],[2,0],[3,0]],[[0,0],[1,0],[2,0],[1,1]],[[0,0],[0,1],[1,1],[2,1]],[[0,1],[1,1],[1,0],[2,0]]];
+const oGach = (c, x, y, m) => { x = x * 16 + 1; y = y * 12 + 1; c.fillStyle = m; c.fillRect(x, y, 14, 10); c.fillStyle = 'rgba(255,255,255,.4)'; c.fillRect(x, y, 14, 2); c.fillRect(x, y, 2, 10); c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(x, y + 8, 14, 2); c.fillRect(x + 12, y, 2, 10); };
 function drawBlocksScreen(step) {
   if (!blocksCtx) return;
   const c = blocksCtx, w = blocksW, h = blocksH;
   c.fillStyle = '#0d0622'; c.fillRect(0, 0, w, h);
   let n = 0;
   for (let y = 11; y < 20; y++) for (let x = 0; x < 10; x++) if (((x * 7 + y * 3) % 5) < 3) {
-    c.fillStyle = BLOCK_COLS[(n++) % 7]; c.fillRect(x * 16 + 1, y * 12 + 1, 14, 10);
+    oGach(c, x, y, BLOCK_COLS[(n++) % 7]);
   }
   const sh = TETROMINOS[blocksPiece % TETROMINOS.length];
   const px = 2 + (blocksPiece * 2) % 5, py = 3 + (step % 8);
-  c.fillStyle = BLOCK_COLS[(blocksPiece + 2) % 7];
-  for (const [dx, dy] of sh) c.fillRect((px + dx) * 16 + 1, (py + dy) * 12 + 1, 14, 10);
-  c.fillStyle = '#f2bb48'; c.font = '800 20px sans-serif'; c.textAlign = 'center'; c.fillText('BLOCKS', w / 2, 32);
+  for (const [dx, dy] of sh) oGach(c, px + dx, py + dy, BLOCK_COLS[(blocksPiece + 2) % 7]);
+  if (!phong) { c.fillStyle = '#f2bb48'; c.font = '800 20px sans-serif'; c.textAlign = 'center'; c.fillText('BLOCKS', w / 2, 32); }
   if (blocksTex) blocksTex.needsUpdate = true;
 }
 (function blocks() {
@@ -154,7 +155,7 @@ function drawBlocksScreen(step) {
   blocksCtx = cvB.getContext('2d');
   blocksTex = new THREE.CanvasTexture(cvB); blocksTex.colorSpace = THREE.SRGBColorSpace; blocksTex.anisotropy = 4;
   drawBlocksScreen(0);
-  const scr = gem(new THREE.PlaneGeometry(.95, 1.4), new THREE.MeshBasicMaterial({map: blocksTex}), 0, 1.55, .5);
+  const scr = blocksScr = gem(new THREE.PlaneGeometry(.95, 1.4), new THREE.MeshBasicMaterial({map: blocksTex}), 0, 1.55, .5);
   scr.userData.dyn = true; g.add(scr);
   g.add(gem(new THREE.BoxGeometry(1.0, .12, .5), M(0x3a1a66), 0, .78, .55));
   for (let i = 0; i < 3; i++) g.add(gem(new THREE.CylinderGeometry(.06, .06, .05, 12), M([0xe33, 0xfb3, 0x3be][i]), -.25 + i * .25, .86, .6));
@@ -231,7 +232,7 @@ function drawDailyBoard(pulse) {
   dailyTex = new THREE.CanvasTexture(cvD); dailyTex.colorSpace = THREE.SRGBColorSpace; dailyTex.anisotropy = 4;
   drawDailyBoard(0);
   g.add(gem(new THREE.BoxGeometry(2.0, 1.45, .1), gold, 0, 2.6, 0));
-  const scr = gem(new THREE.PlaneGeometry(1.86, 1.32), new THREE.MeshBasicMaterial({map: dailyTex}), 0, 2.6, .08);
+  const scr = dailyScr = gem(new THREE.PlaneGeometry(1.86, 1.32), new THREE.MeshBasicMaterial({map: dailyTex}), 0, 2.6, .08);
   scr.userData.dyn = true; g.add(scr);
   place(g, s);
 })();
@@ -321,7 +322,7 @@ function applyHL(dt, tt) {
     if (s.id === 'lucky') luckyMats.forEach(r => r.m.color.copy(r.c).multiplyScalar(1 + n * .6 * pulse));
     (hlMeshes.get(s.id) || []).forEach(r => { r.m.emissive.copy(r.e).lerp(GLOW, n * .85 * pulse * (r.k || 1)); r.m.emissiveIntensity = Math.max(r.i, .6) + n * 1.2 * (r.k || 1); });
   }
-  glowRings.forEach(r => { const a = hlAmt[r.userData.id] || 0; r.material.opacity = a * .9 + (gocMau ? 0 : 1 - a) * (.1 + .08 * Math.sin(tt * 2 + r.position.x)); r.scale.setScalar(1 + a * .15 + .03 * Math.sin(tt * 3)); });
+  glowRings.forEach(r => { const a = hlAmt[r.userData.id] || 0; r.material.opacity = a * .9 + (phong ? 0 : 1 - a) * (.1 + .08 * Math.sin(tt * 2 + r.position.x)); r.scale.setScalar(1 + a * .15 + .03 * Math.sin(tt * 3)); });
 }
 
 /* ---------- màn tải VIP: tiến độ thật, nạp đủ texture trước khi hiện, biên dịch shader sẵn, mẹo xoay vòng, nạp nền sảnh 2D ---------- */
@@ -338,7 +339,7 @@ if (ldTip) ldTipT = setInterval(() => { if (ldDone) return; ldTipIdx = (ldTipIdx
 const ldState = {glb: 0, tS: 0, tP: 0, compiled: 0, panel: 0};
 function updateLoader(msg) {
   const p = Math.round(ldState.glb * 45 + ldState.tS * 15 + ldState.tP * 15 + ldState.compiled * 17 + ldState.panel * 8);
-  if (ldBar) ldBar.style.width = Math.min(100, p) + '%';
+  if (ldBar) ldBar.style.transform = 'translateX(' + (Math.min(100, p) - 100) + '%)';
   if (ldPct) ldPct.textContent = Math.min(100, p) + '%';
   if (msg && ldTxt) ldTxt.textContent = msg;
 }
@@ -346,8 +347,13 @@ function warm2DAssets() {
   const go = () => ['../img/zone-blocks.webp?v=2', '../img/zone-swim.webp?v=2', '../img/zone-bonbon.webp?v=2', '../img/hero-reef.jpg'].forEach(u => { const im = new Image(); im.src = u; });
   if (window.requestIdleCallback) requestIdleCallback(go, {timeout: 2000}); else setTimeout(go, 900);
 }
+// phòng đã sẵn sàng để nhìn: màn chuyển cảnh (kit/scene.js) chờ hứa này rồi mới mở; cảnh bay chỉ bắt đầu khi người chơi thật sự thấy phòng
+let phongXong; const phongSan = new Promise(r => { phongXong = r; }), denTuCanh = !!(window.LumaScene && LumaScene.covering);
+if (denTuCanh) { LumaScene.wait(phongSan); if (loaderEl) { loaderEl.classList.add('off'); loaderEl.style.display = 'none'; } }
+const khiThay = fn => denTuCanh ? LumaScene.opened(fn) : phongSan.then(fn);
+let ngungVe = false; addEventListener('lumakin', () => { ngungVe = true; }); addEventListener('lumamo', () => { ngungVe = false; });      // đã phủ kín để sang game: thôi vẽ, nhường máy cho trang mới
 function hideLoader() {
-  if (ldDone) return; ldDone = true; clearInterval(ldTipT);
+  if (ldDone) return; ldDone = true; performance.mark('s3-xong'); clearInterval(ldTipT); phongXong();
   Object.keys(ldState).forEach(k => ldState[k] = 1); updateLoader('Sẵn sàng!');
   if (loaderEl && !loaderEl.classList.contains('off')) {
     loaderEl.classList.add('off');
@@ -358,26 +364,35 @@ function hideLoader() {
 function tryFinishLoader() {
   if (ldState.compiled && (ldState.panel || ldWaitExpired)) hideLoader();
 }
-let ldWaitExpired = false;
+let ldWaitExpired = denTuCanh;                  // vào từ game: không bắt lớp phủ chờ khung bảng Plaza
 setTimeout(() => { ldWaitExpired = true; tryFinishLoader(); }, 3200);
-setTimeout(hideLoader, 5000);
+setTimeout(hideLoader, 12000);      // chốt an toàn khi mạng hỏng; bình thường mở ngay lúc phòng xong
 
 /* ---------- phòng nướng sáng từ Blender (room/room.glb + 2 ảnh nướng); chờ đủ 2 texture rồi biên dịch shader sẵn ---------- */
 const bakedBy = {};
 (function loadBaked() {
   if (Q.has('whitebox')) { ldState.glb = ldState.tS = ldState.tP = ldState.compiled = 1; updateLoader(); return tryFinishLoader(); }
   const tl = new THREE.TextureLoader();
-  const loadTex = (u, key) => new Promise(res => {
+  // giải mã ảnh ngoài luồng chính (ảnh nướng lớn, giải mã lúc nạp lên GPU làm đứng hình ~0,3 giây); máy không có thì nạp kiểu thường
+  const loadTex = (u, key) => new Promise((res, rej) => {
+    if (!window.createImageBitmap) return rej();
+    new THREE.ImageBitmapLoader().setOptions({premultiplyAlpha: 'none', colorSpaceConversion: 'none'}).load(u, bm => { const t = new THREE.Texture(bm); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; ldState[key] = 1; updateLoader('Đang giải mã ánh sáng & vật liệu…'); res(t); }, undefined, rej);
+  }).catch(() => loadTexThuong(u, key));
+  const loadTexThuong = (u, key) => new Promise(res => {
     const t = tl.load(u, () => { ldState[key] = 1; updateLoader('Đang giải mã ánh sáng & vật liệu…'); res(t); }, undefined, () => { ldState[key] = 1; res(t); });
     t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   });
   updateLoader('Đang tải mô hình phòng 3D…');
+  const choTai = Promise.all([loadTex('./room/bake_shell.webp?v=91', 'tS'), CU ? null : import('./phong.js?v=1').catch(e => { console.warn('Không nạp được phong.js, dùng phòng cũ', e); return null; })]);      // tải song song với mô hình
   new GLTFLoader().load('./room/room.glb?v=91', gltf => {
-    ldState.glb = 1; updateLoader('Đang tải texture ánh sáng…');
-    Promise.all([loadTex('./room/bake_shell.webp?v=91', 'tS'), loadTex('./room/bake_props.webp?v=91', 'tP'), MAU ? import('./goc-mau.js?v=1') : null]).then(([tS, tP, mau]) => {
+    performance.mark('s3-glb'); ldState.glb = 1; updateLoader('Đang tải texture ánh sáng…');
+    choTai.then(async ([tS, mau]) => {
+      const tP = mau ? (ldState.tP = 1, null) : await loadTex('./room/bake_props.webp?v=91', 'tP');
+      performance.mark('s3-anh+ma'); const boDi = [];
       gltf.scene.traverse(o => {
         if (!o.isMesh) return;
         const nm = o.name.replace(/\.?\d+$/, '');       // Blender thêm đuôi .001
+        if (mau && nm !== 'shell') { boDi.push(o); return; }        // phòng mới dựng lại đồ vật bằng mã
         o.material = new THREE.MeshBasicMaterial({map: nm === 'shell' ? tS : tP, toneMapped: false});
         if (nm !== 'shell') bakedBy[nm] = o;
       });
@@ -387,13 +402,22 @@ const bakedBy = {};
         if (o.isMesh && !o.userData.dyn && !o.material.transparent && !o.material.isMeshBasicMaterial) o.visible = false;
       });
       chand.visible = false; scene.add(gltf.scene);
-      if (mau) { gocMau = mau.dungGocMau({renderer, scene, camera, STATIONS, room: gltf.scene, bakedBy, motes, giauGuong: [motes, bonbonChand, luckyWheel, gearSpin, ...fishes, ...glowRings].filter(Boolean), hlList: hlMeshes.get('poker'), RW, Z_BACK, Z_FRONT}); document.body.classList.add('mau'); TAGS.poker[1] = .5; TAGS.poker[2] = 1.95; tagSig = ''; }
+      boDi.forEach(o => { o.removeFromParent(); o.geometry.dispose(); });
+      if (mau) {
+        const t0 = performance.now(); phong = await mau.dungPhong({renderer, scene, camera, STATIONS, room: gltf.scene, stationObjs, giuLai: [blocksScr, dailyScr], dong: {fishes, bonbonChand, gearSpin, luckyWheel, eventsStar}, motes, RW, Z_BACK, Z_FRONT}); if (Q.has('fps')) console.info('dung phong ' + Math.round(performance.now() - t0) + ' ms: ' + phong.moc.join(' · '));
+        document.body.classList.add('dem'); Object.assign(TAGS, TAGS_DEM); refreshTags(); drawBlocksScreen(0);
+      }
       document.body.classList.add('baked');
       updateLoader('Đang tối ưu đồ họa GPU…');
-      try { renderer.compile(scene, camera); renderer.render(scene, camera); } catch (_) {}
-      ldState.compiled = 1; updateLoader('Đang kết nối sảnh Plaza…');
-      setTimeout(() => { ldWaitExpired = true; tryFinishLoader(); }, 1200);
-      tryFinishLoader();
+      performance.mark('s3-dung'); const nhip = () => new Promise(r => setTimeout(r, 30));
+      const hien = {traverse: f => scene.traverseVisible(f), traverseVisible() {}};      // chỉ biên dịch thứ đang hiện: three mặc định làm cả khối cũ đang ẩn, tốn thêm 1,5 giây ở máy yếu
+      const dich = rt => { renderer.setRenderTarget(rt || null); const p = renderer.compileAsync(hien, camera, scene); renderer.setRenderTarget(null); return p; };      // gương dùng bộ shader riêng (không chỉnh màu cuối)
+      (async () => {                                   // chia việc nặng của GPU ra từng nhịp: shader biên dịch nền, mỗi nhịp nạp một ảnh
+        try { await Promise.race([Promise.all([dich(), phong && !lite && dich(phong.guong)]), new Promise(r => setTimeout(r, 3000))]); performance.mark('s3-shader'); for (const t of [tS, tP].filter(Boolean)) { await nhip(); renderer.initTexture(t); } await nhip(); if (phong) phong.veGuong(lite); renderer.render(scene, camera); } catch (_) {}
+        performance.mark('s3-ve1'); ldState.compiled = 1; updateLoader('Đang kết nối sảnh Plaza…');
+        setTimeout(() => { ldWaitExpired = true; tryFinishLoader(); }, 1200);
+        tryFinishLoader();
+      })();
     });
   }, ev => {
     if (ev && ev.total) { ldState.glb = Math.min(.98, ev.loaded / ev.total); updateLoader('Đang tải mô hình phòng 3D…'); }
@@ -413,7 +437,10 @@ const motes = (() => {
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), tmp = v3();
 function pick(x, y) {
   const r = cv.getBoundingClientRect(); ndc.set((x - r.left) / r.width * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
-  for (const k of STATIONS) { const t = tagEls[k.id].getBoundingClientRect(); if (x >= t.left && x <= t.right && y >= t.top && y <= t.bottom) return k.id; }   // đang chạm lên chữ/huy hiệu của nhãn = đúng khu đó (nhãn nằm trên vật thể, chỗ sát mép màn hình bị kẹp vẫn trúng)
+  let gan = null, gd = 1e9;                                    // đang chạm lên nhãn = đúng khu đó (nhãn nằm trên vật thể, chỗ sát mép màn hình bị kẹp vẫn trúng); hai nhãn sát nhau thì lấy cái gần ngón tay hơn
+  for (const k of STATIONS) { const e = tagEls[k.id], t = (phong ? e.firstChild : e).getBoundingClientRect(), le = phong ? Math.max(0, 22 - t.width / 2) : 0;   // phòng đêm giấu chữ nên chỉ tính biểu tượng, nới cho đủ 44px
+    if (x >= t.left - le && x <= t.right + le && y >= t.top - le && y <= t.bottom + le) { const d = Math.hypot(x - (t.left + t.right) / 2, y - (t.top + t.bottom) / 2); if (d < gd) { gd = d; gan = k.id; } } }
+  if (gan) return gan;
   ray.setFromCamera(ndc, camera);
   const hit = ray.intersectObjects(stationObjs, true)[0];
   if (hit) { let o = hit.object; while (o && !o.userData.id) o = o.parent; if (o) return o.userData.id; }
@@ -483,13 +510,14 @@ function finalPose(s) {           // điểm sát cuối cùng của cú lao cam
 function enter(s) {
   if (window.LumaSound) LumaSound.pick();
   if (s.panel) return openPanel(s.panel);
-  mode = 'fly'; hideHint(); document.body.classList.add('busy');
+  mode = 'fly'; bayVao = s.id; hideHint(); document.body.classList.add('busy');
   // Bắt đầu từ đúng vị trí mắt hiện tại (kể cả độ thở/nghiêng) để không bị giật 1 khung
   const P0 = camPos.clone().add(v3(curBx, curBy, 0)), L0 = camLook.clone();
   curBx = 0; curBy = 0; idleMix = 0; camPos.copy(P0);
   const E = endPose(s), F = finalPose(s);
   const C1 = P0.clone().lerp(E.pos, .5).add(v3(0, -.5, 0)), fov0 = camera.fov;
   const dur = s.fx === 'up' ? 2600 : 2400, hop = (s.live || s.go) && !STAY; let hopped = false;
+  if (hop && LumaScene.prep) LumaScene.prep(s.url);                          // vẽ sẵn lớp phủ trước khi camera chạy, lúc phủ khỏi khựng
   run(dur, u => {                                        // 1 đường cong Bezier bậc 3 liên tục — không khựng giữa chừng
     const t = easeIO(u), a = 1 - t, a2 = a * a, t2 = t * t;
     camPos.set(0, 0, 0)
@@ -511,7 +539,7 @@ function enter(s) {
 function leave(s, fromPos, fromLook) {               // lùi ra theo đường cong Bezier mượt về khung nhìn phòng
   const P0 = fromPos.clone(), L0 = fromLook.clone(), f0 = camera.fov;
   const Cback = P0.clone().lerp(CAM_POS, .5).add(v3(0, .9, .6));
-  fadeTo(s.fade, 0, reduced ? 100 : 900);
+  if (!denTuCanh || fade.style.opacity !== '0') fadeTo(s.fade, 0, reduced ? 100 : 900);
   run(2300, u => {
     const t = easeIO(u), a = 1 - t;
     camPos.set(0, 0, 0).addScaledVector(P0, a * a).addScaledVector(Cback, 2 * a * t).addScaledVector(CAM_POS, t * t);
@@ -528,16 +556,15 @@ const MOBANG = Q.get('chat') && /^[A-Z0-9]{8}$/.test(Q.get('chat')) ? 'chat:' + 
   if (MOBANG) return;
   const s = STATIONS.find(k => k.id === from);
   if (s) {
-    if (loaderEl) { loaderEl.classList.add('off'); loaderEl.style.display = 'none'; }
     mode = 'out'; idleMix = 0; document.body.classList.add('busy'); const E = endPose(s); camPos.copy(E.pos); camLook.copy(E.look); camera.fov = E.fov; camera.updateProjectionMatrix();
-    fade.style.background = s.fade; fade.style.opacity = 1; fade.style.transition = 'none';
-    requestAnimationFrame(() => setTimeout(() => leave(s, E.pos, E.look), 60));
+    fade.style.transition = 'none'; fade.style.background = s.fade; fade.style.opacity = denTuCanh ? 0 : 1;       // có lớp phủ rồi thì không cần thêm màn màu
+    khiThay(() => leave(s, E.pos, E.look));
     return;
   }
   if (!reduced) {
     const startP = CAM_POS.clone().add(v3(0, 1.3, 1.6));
     camPos.copy(startP); idleMix = 0;
-    run(950, u => { camPos.lerpVectors(startP, CAM_POS, easeOut4(u)); });
+    khiThay(() => { if (mode === 'idle' || mode === 'panel') run(950, u => { camPos.lerpVectors(startP, CAM_POS, easeOut4(u)); }); });
   }
 })();
 
@@ -549,9 +576,10 @@ function resize() {
 }
 new ResizeObserver(resize).observe(wrap); resize();
 const fpsEl = $('fps'), showFps = Q.has('fps');
-let last = performance.now(), acc = 0, frames = 0, worst = 0, fpsT = performance.now(), slow = 0, fast = 0, lastDraw = 0, lite = false, liteN = 0;   // lite: máy quá yếu, độ nét đã xuống đáy mà vẫn chậm → vẽ 30 khung/giây và tắt màn hình động trong phòng
+let last = performance.now(), acc = 0, frames = 0, worst = 0, fpsT = performance.now(), slow = 0, fast = 0, lastDraw = 0, lite = Q.has('nhe'), liteN = 0;   // lite: máy quá yếu, độ nét đã xuống đáy mà vẫn chậm → vẽ 30 khung/giây và tắt màn hình động trong phòng
 function frame(now) {
   requestAnimationFrame(frame);
+  if (ngungVe || (!ldState.compiled && !ldDone)) { last = now; frame.p = 0; return; }      // phòng chưa nạp xong hoặc đã bị phủ kín: vẽ chỉ tốn GPU
   const settled = (mode === 'idle' || mode === 'panel') && !pt && !hl && Object.values(hlAmt).every(v => v < .01);
   if ((settled || lite) && now - lastDraw < 33) return;             // đứng yên: hạ còn ~30 khung/giây cho đỡ pin
   const dt = Math.min(.05, (now - last) / 1000); last = now; lastDraw = now;
@@ -581,7 +609,7 @@ function frame(now) {
   curBx = (Math.sin(tt * .7) * .07 + tiltX) * idleMix;
   curBy = (Math.cos(tt * .5) * .05 - tiltY) * idleMix;
   camera.position.set(camPos.x + curBx, camPos.y + curBy, camPos.z); camera.lookAt(camLook);
-  if (gocMau) soiLan = gocMau.veGuong(lite);
+  if (phong) { phong.buoc(tt, dt, mode === 'fly' && bayVao === 'poker'); phong.sang(hlAmt, .75 + .25 * Math.sin(tt * 6)); soiLan = phong.veGuong(lite); }
   renderer.render(scene, camera);
   placeTags();
   frames++; const dtm = now - (frame.p || now); acc += dtm; worst = Math.max(worst, dtm); frame.p = now;
@@ -643,6 +671,7 @@ LumaBack.add(() => {
 
 /* nhãn nổi trên từng khu: chạm nhãn = chạm khu */
 const TAGS = {poker: ['ĐÁNH BÀI', .9], reef: ['NUÔI CÁ', 1.5], blocks: ['XẾP HÌNH', 1.5], runner: ['BƠI', 2.0], vault: ['KHO VÀNG', 1.0], daily: ['ĐIỂM DANH', 1.5], friends: ['BẠN BÈ', .7], lucky: ['VÒNG QUAY', 1.5], events: ['NHIỆM VỤ', 1.0], settings: ['CÀI ĐẶT', 1.0], bonbon: ['KẸO', 5.1]};  // độ cao đặt TÂM nhãn nằm ngay trên thân vật thể: chạm nhãn = chạm vật thể
+const TAGS_DEM = {poker: ['ĐÁNH BÀI', .5, 1.95], reef: ['NUÔI CÁ', .3, 1.15], blocks: ['XẾP HÌNH', .42, .75], runner: ['BƠI', .3, 1.7], vault: ['KHO VÀNG', .42, .75, -.55], daily: ['ĐIỂM DANH', 1.0, .2], friends: ['BẠN BÈ', .45, .7, -.25], lucky: ['VÒNG QUAY', .3, .75], events: ['NHIỆM VỤ', .5, .6], settings: ['CÀI ĐẶT', .5, .6], bonbon: ['KẸO', 3.6]};   // phòng đêm: nhãn nằm ở chân món đồ, không che món đồ; số thứ ba = lùi về phía người xem
 const GLYPH = {
   poker: 'M12 3c3 4 7 6 7 10a4 4 0 0 1-7 2.5A4 4 0 0 1 5 13c0-4 4-6 7-10zM12 15v5M9 20h6',
   reef: 'M3 12c3-5 9-6 13-2l5-3v10l-5-3c-4 4-10 3-13-2zM8 11h.01',
@@ -664,7 +693,7 @@ let tagSig = '';
 refreshTags();
 function placeTags() {
   const r = cv.getBoundingClientRect(); const sig = camPos.x + ',' + camPos.y + ',' + camPos.z + ',' + camera.fov + ',' + r.width + ',' + hl; if (sig === tagSig) return; tagSig = sig;
-  for (const s of STATIONS) { tmp.set(s.x, TAGS[s.id][1], s.z + (TAGS[s.id][2] || 0)).project(camera); const el = tagEls[s.id];
+  for (const s of STATIONS) { tmp.set(s.x + (TAGS[s.id][3] || 0), TAGS[s.id][1], s.z + (TAGS[s.id][2] || 0)).project(camera); const el = tagEls[s.id];
     const hw = el.offsetWidth / 2 + 8, px = Math.max(hw, Math.min(r.width - hw, (tmp.x + 1) / 2 * r.width));
     el.style.transform = 'translate(' + px.toFixed(1) + 'px,' + ((1 - tmp.y) / 2 * r.height).toFixed(1) + 'px) translate(-50%,-50%)'; el.classList.toggle('on', s.id === hl); }
 }

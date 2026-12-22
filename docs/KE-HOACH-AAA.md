@@ -87,7 +87,7 @@ Xong khi: ảnh chụp ván chơi đặt cạnh ảnh thẻ game ở Sảnh 2D k
 
 ### Đợt 3 — Sảnh 3D: từ phòng đồ chơi thành sảnh khách sạn 5 sao
 
-**22/12/2026: đã dựng góc mẫu, chờ Sếp duyệt** (`/sanh3d/?mau=ban`, mã ở `sanh3d/goc-mau.js`): bàn bài, sàn, ánh đêm, nhãn. Theo hướng "sang đêm" (đề xuất mục 6). Các món khác chưa dựng lại.
+**22/12/2026: Sếp duyệt góc mẫu, đã dựng cả phòng** (`sanh3d/phong.js`, `sanh3d/do-vat.js`), theo hướng "sang đêm". Còn: đo trên điện thoại, tường và cửa sổ vẫn dùng khối nướng sáng cũ, camera chưa hạ thấp (mục 6).
 
 1. **Vật liệu**: vàng, kính, đá cẩm thạch, nhung thật. Hiện cả phòng dùng ảnh ánh sáng nướng phẳng nên kim loại không phản chiếu; thêm lớp phản chiếu môi trường cho vàng, kính, sàn.
 2. **Dựng lại món chính**: bàn bài, bể cá, máy xếp hình, cổng bơi, đèn chùm kẹo, két vàng: bo cạnh, chi tiết, tỉ lệ đúng.
