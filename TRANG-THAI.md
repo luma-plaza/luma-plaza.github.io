@@ -12,6 +12,9 @@
 - **Thẻ người chơi ở bàn online: mã xong, CHƯA commit, CHƯA lên web, CHƯA deploy** (cần cả máy chủ và web; chi tiết: đầu `docs/LICH-SU-TRANG-THAI.md`).
   - Hiện tên thật thay chữ "Bạn", Chip và Vàng của đúng người, nút Kết bạn; Nhắn riêng chỉ khi đã là bạn. Mã chính: `poker/game/nguoi-ban.js`, `theNguoi` trong `server/src/table-do.js`.
   - Đạt: các phần `npm test`, i18n, `thu-back poker`, `thu-offline`, `node tools/thu-nguoi-ban.js <thư-mục-ảnh>`. `thu-xem poker` hỏng 4 mục lần đầu, chạy lại đạt. Chưa thử điện thoại và Google thật.
+- **Bonbon, hạ mốc sao: mã xong, đã commit, CHƯA lên web** (Sếp yêu cầu 22/12: gom đủ 120 sao không quá khó). Chỉ đổi mốc sao trong `bonbon/core/levels.js`.
+  - Máy tự chơi: 3 sao từ 16% lên 51% số ván thắng, tỉ lệ thắng vẫn 77%. `bonbon/selftest.js`, `thu-bonbon` đạt. Chưa có số đo người thật.
+  - Nút về bản đồ và về đúng sảnh 2D/3D đã lên web ở `lpz-v356` (chi tiết: đầu `docs/LICH-SU-TRANG-THAI.md`).
 - **Đang dở**:
   - `thu-nhan-giu` hỏng ở cả 3 cỡ máy: giữ thẻ Kho Vàng ở sảnh 2D không ra chú thích. Bản đã commit `996a4d6` cũng hỏng y vậy, nên có từ trước; chưa tìm nguyên nhân (`kit/hold-tip.js` dòng 42, `tools/thu-nhan-giu.js` dòng 34).
   - Codex đang giao hình vào `nguon/codex-shop-20261222/` (không nằm trong git): lúc 23:40 có 5/18, là `the-lua-man, the-vinh-san-ho, the-cung-dien, nguoi-1, nguoi-6`; đã xem, đạt. Đơn: `docs/YEU-CAU-CODEX-SHOP.md`.
@@ -19,6 +22,7 @@
   - **Swim đợt 1 (Đua cá, Nước rút) xong mã ở nhánh `swim4`, CHƯA gộp, CHƯA lên web.** Kết quả kiểm, phần chưa thử, cách gộp: `git show swim4:docs/KE-HOACH-SWIM-4.md`, mục "Đưa đợt 1 lên web".
   - Lỗi nhỏ cũ: `server/src/index.js` bỏ mất `ng` khi chuyển bàn lên online, người máy có thể đổi ngôn ngữ.
 - **Chờ Sếp**:
+  - Bonbon: cho đưa mốc sao mới lên web không? Lên riêng được, không dính Shop.
   - Thẻ người chơi: cho đưa máy chủ và web lên không? Lên trước Shop thì phải tách phần Shop ra, vì chung tệp.
   - Shop mới: chờ đủ 18 hình rồi lên (em khuyên), hay lên trước với khung, danh hiệu, nhạc?
   - Swim đợt 1: cho gộp và lên web không? Đợt 2, 3 quyết sau khi chơi thử.
@@ -32,9 +36,10 @@
   4. 28/12/2026 mùa rank đầu bắt đầu; 4/1/2027 xem lần chốt bảng và trả thưởng đầu tiên.
   5. Swim: khi Sếp đồng ý và phần Shop đã commit thì gộp `swim4` theo tài liệu trên.
   6. Shop đợt 2, 3 trong kế hoạch chưa làm, chưa được giao.
+  7. Bonbon: Sếp muốn mở rộng thêm chế độ chơi. Viết `docs/KE-HOACH-BONBON-3.md` cho Sếp chọn trước (kèm Vàng, trần 35/ngày).
 - **Lệnh** (từ gốc dự án): web thử cổng 8741; `cd server; npx wrangler dev --port 8787`, mở `poker/index.html?srv=dev`. `npm test`. `PHAN=1 node tools/thu-shop.js <thư-mục-ảnh>` và `PHAN=2` chạy cùng lúc được (khoảng 1 phút). `CHI=shopplaza LECH=300 node tools/dem-nut-vang.js <thư-mục-ảnh>`. Đẩy web và deploy phải **xin Sếp từng lần**; `git fetch` trước khi đẩy.
 - **Đừng vấp**:
-  1. Nhiều phiên cùng repo: chỉ `git add` phần của mình. Dòng sửa trong `.gitignore` và `bonbon/tools/tao-man.js` không thuộc Shop.
+  1. Nhiều phiên cùng repo: chỉ `git add` phần của mình. Dòng sửa trong `.gitignore` không thuộc Shop. Lên web khi thư mục còn việc dở: đẩy từ `git worktree` sạch.
   2. Máy bận thì `thu-back` hỏng giả: chạy riêng `node tools/thu-back.js <tên-phần> <số>`.
   3. Nút trong `.panel` bị `kit/aaa.css` tô vàng; đừng dùng `data-fr`, `data-sk` cho việc khác vì `kit/look.css` xóa nền.
   4. Đừng quay lại máy chủ trước `18541225` (hỏng nút xóa hồ sơ, bản cũ hơn nữa mất tin nhắn).
@@ -47,6 +52,8 @@
 
 - 22/12: bàn Card online: nhắn riêng chỉ với bạn bè, người lạ thì không; chạm người khác phải thấy Chip, Vàng của họ và có nút kết bạn.
 - 22/12: từ ván Card 151 trong ngày, thắng thua đều không tính điểm rank. Mức chặn 1.000 Vàng/ngày giữ nguyên.
+- 22/12: Bonbon: khoảng một nửa số ván thắng được 3 sao; mỗi sao mới 1 Vàng, cả đời 120 Vàng.
+- 22/12: rời game luôn về đúng sảnh 2D/3D người chơi đã chọn; máy tự chuyển tạm (`?tam=1`) không được ghi thành lựa chọn.
 - 22/12: Shop Plaza bán đồ dùng chung bằng Vàng; danh hiệu không bán, chỉ mở bằng thành tựu; khung mặc định theo rank, khung mua đeo thay được. Đổi Vàng ra Chip làm trong Card.
 - Quyết định cũ hơn (Back, Swim, shop Card, Bonbon, trần Vàng, Sảnh 3D): vẫn hiệu lực, xem đầu `docs/LICH-SU-TRANG-THAI.md`.
 

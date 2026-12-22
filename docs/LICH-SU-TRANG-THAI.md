@@ -2,6 +2,13 @@
 
 <!-- Mục mới nối vào ĐẦU tệp. -->
 
+## Bonbon: đường về, bản đồ, đúng sảnh (22/12, `lpz-v356`, `59cd9b7`, `996a4d6`)
+
+- Trong ván, nút góc trái là "‹ Bản đồ" (`#btnMap`, `raBanDo` trong `bonbon/game/bonbon.js`); bản đồ có "‹ Plaza", số Vàng và một nút vàng Chơi tiếp / Chơi màn N. Chạm màn đang chơi dở là chơi tiếp. Bảng thắng báo số điểm còn thiếu tới sao kế khi đã đạt 65% mốc đó. Ngón thứ hai chạm nhầm không cướp cú vuốt.
+- Về nhầm 2D: sảnh 3D kẹt thì tự sang 2D và `lpSanh=2d` bị nhớ cả phiên. Giờ `index.html` chỉ ghi khi người chơi tự chọn; tự chuyển tạm dùng `?lobby=2d&tam=1`.
+- "Cài app" mở từ trong game từng rơi về sảnh, đã sửa ở `kit/back.js`.
+- Bài thử thêm trong `tools/thu-back.js`: `ve-3d-sau-tam`, `ve-2d-tu-chon`, `bonbon-3d`, `cai-app`, `bonbon-hai-ngon`. Chưa thử điện thoại thật.
+
 ## Thẻ người chơi bàn online, chi tiết (22/12 23:59)
 
 - **Thẻ người chơi ở bàn online: mã xong, CHƯA commit, CHƯA lên web, CHƯA deploy** (cần cả máy chủ và web).
