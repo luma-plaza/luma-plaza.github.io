@@ -849,17 +849,20 @@
   LumaConfirm.risk(() => !g || g.over || g.mode === 'learn' || !['play', 'count', 'paused'].includes(mode) ? null : {lines: [g.mode === 'daily' ? 'Thử thách ngày chỉ chơi một lần mỗi ngày: thoát bây giờ là mất lượt hôm nay.' : 'Ván đang chơi sẽ bị bỏ.', 'Vàng đã nhận vẫn giữ.']});
   LumaBack.add(() => { if (mode !== 'play' && mode !== 'count') return false; pause(); return true; });      // nút Back của điện thoại: đang chơi → tạm dừng
 
-  // Vuốt trên bàn: chạm = xoay, kéo ngang = dời từng cột, vuốt nhanh xuống = thả.
+  // Vuốt ở bất cứ đâu trên màn chơi (trừ nút): kéo ngang = dời từng cột, vuốt nhanh xuống = thả, lên = xoay. Chạm = xoay chỉ tính trên bàn.
+  // Vùng này phải có touch-action:none (blocks.css, .bx), không thì trình duyệt coi cú kéo là cuộn trang và hủy (pointercancel) sau ~10px. Kiểm: node tools/thu-vuot.js
   let swipe = null;
-  const wrap = $('boardWrap');
-  wrap.addEventListener('pointerdown', e => {
-    if (!playing() || e.target.closest('#overlay')) return;
-    wrap.setPointerCapture(e.pointerId);
-    swipe = {id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), moved: false, cols: 0, sy: e.clientY};
+  const wrap = $('boardWrap'), vung = document.querySelector('.bx');
+  vung.addEventListener('pointerdown', e => {
+    if (!playing() || e.target.closest('#overlay,button,a,input')) return;
+    vung.setPointerCapture(e.pointerId);
+    swipe = {id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), moved: false, cols: 0, sy: e.clientY, ban: wrap.contains(e.target), vet: [[e.timeStamp, e.clientX, e.clientY]]};
   });
-  wrap.addEventListener('pointermove', e => {
+  vung.addEventListener('pointermove', e => {
     if (!swipe || swipe.id !== e.pointerId || !playing()) return;
     const scale = wrap.getBoundingClientRect().width / 308, step = CELL * scale / Math.max(.5, Math.min(2, prefs().swipe || 1));
+    const gop = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const c of gop.length ? gop : [e]) swipe.vet.push([c.timeStamp, c.clientX, c.clientY]);      // khung hình khựng thì nhiều điểm chạm bị gộp vào một sự kiện
+    if (swipe.vet.length > 60) swipe.vet.splice(0, swipe.vet.length - 60);
     const dx = e.clientX - swipe.x, want = Math.trunc(dx / step);
     if (Math.hypot(dx, e.clientY - swipe.y) > 10) swipe.moved = true; // kéo quá ~10px thì không còn là chạm
     while (swipe.cols < want) { act.right(); swipe.cols++; swipe.moved = true; buzz(6); }
@@ -872,12 +875,18 @@
     const s = swipe, dt = performance.now() - s.t, dy = e.clientY - s.y, scale = wrap.getBoundingClientRect().width / 308;
     swipe = null; soft = false;
     if (e.type !== 'pointerup' || !playing()) return;
-    if (dy > 90 * scale && dt < 260 && Math.abs(e.clientX - s.x) < 60 * scale) act.drop();
-    else if (dy < -70 * scale && dt < 320 && Math.abs(e.clientX - s.x) < 60 * scale) { act.rotate(); buzz(10); }   // vuốt nhanh lên = xoay
-    else if (!s.moved && dt < 300) { act.rotate(); buzz(10); }
+    // quệt = ngón đang lao nhanh theo chiều dọc trong 100ms cuối; không tính từ lúc đặt ngón, nên giữ một nhịp hay dời cột xong rồi quệt vẫn ăn
+    // lấy điểm đầu tiên trong 100ms và điểm liền trước nó (không quá 200ms): máy khựng, điểm thưa, vẫn tính đúng tốc độ
+    let vx = 0, vy = 0; const k = s.vet.findIndex(v => e.timeStamp - v[0] <= 100);
+    for (const v of [s.vet[k], s.vet[k < 0 ? s.vet.length - 1 : k - 1]]) { if (!v || e.timeStamp - v[0] > 200) continue; const ms = Math.max(16, e.timeStamp - v[0]), y = (e.clientY - v[2]) / ms / scale; if (Math.abs(y) > Math.abs(vy)) { vy = y; vx = (e.clientX - v[1]) / ms / scale; } }
+    const doc = Math.abs(vy) > .8 && Math.abs(vy) > Math.abs(vx) * 1.6;
+    if (doc && vy > 0 && dy > 60 * scale) act.drop();
+    else if (doc && vy < 0 && dy < -50 * scale) { act.rotate(); buzz(10); }   // vuốt nhanh lên = xoay
+    else if (s.ban && !s.moved && dt < 300) { act.rotate(); buzz(10); }
   };
-  wrap.addEventListener('pointerup', endSwipe);
-  wrap.addEventListener('pointercancel', endSwipe);
+  vung.addEventListener('pointerup', endSwipe);
+  vung.addEventListener('pointercancel', endSwipe);
+  vung.addEventListener('touchmove', e => { if (swipe && e.cancelable) e.preventDefault(); }, {passive: false});      // máy cũ không hiểu touch-action
 
   applyScheme();
 
