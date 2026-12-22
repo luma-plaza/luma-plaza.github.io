@@ -4,7 +4,7 @@
  *       node bonbon/tools/tao-man.js --xem  → chỉ in, không ghi
  * Mỗi màn có tỉ lệ thắng mục tiêu (đường răng cưa: khó dần, cứ 5 màn có 1 màn khó, sau màn khó là màn dễ thở).
  * Màn có mục tiêu khác điểm: tìm SỐ LƯỢT ít nhất để bot thắng ≥ mục tiêu. Màn chỉ có điểm: giữ số lượt, đặt điểm cần đạt theo phân bố điểm của bot.
- * Mốc sao: 1 sao = thắng; 2 sao / 3 sao = phân vị 55% / 85% điểm các ván bot thắng. */
+ * Mốc sao: 1 sao = thắng; 2 sao / 3 sao = phân vị 20% / 50% điểm các ván bot thắng: khoảng một nửa số ván thắng được 3 sao (Sếp chốt 22/12/2026, trước là 55% / 85%). */
 'use strict';
 const fs = require('fs'), path = require('path');
 const M = require('../core/match3.js');
@@ -131,9 +131,9 @@ S.forEach((spec, i) => {
     lv = mk(i, spec, lo);
     res = run(lv);
   }
-  const s1 = lv.goals.score || round(pct(res.wins, .1), 500);
-  const s2 = Math.max(s1 + 500, round(pct(res.wins, .55), 500));
-  const s3 = Math.max(s2 + 500, round(pct(res.wins, .85), 500));
+  const s1 = lv.goals.score || round(pct(res.wins, .05), 500);
+  const s2 = Math.max(s1 + 500, round(pct(res.wins, .2), 500));
+  const s3 = Math.max(s2 + 500, round(pct(res.wins, .5), 500));
   lv.stars = [s1, s2, s3];
   lv.t = t;
   out.push(lv);
