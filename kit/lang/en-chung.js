@@ -13,6 +13,7 @@ LpLang.add({
   "Về sảnh Plaza?": "Back to the Plaza lobby?",
   "Bạn đang ở trong game. Thoát ra sảnh LUMA Plaza bây giờ?": "You're in a game. Exit to the LUMA Plaza lobby now?",
   "VỀ PLAZA": "TO PLAZA",
+  "Thôi": "Cancel",
   "Ở LẠI": "STAY",
   // kit/friends-live.js
   "Nhắn tin": "Message",

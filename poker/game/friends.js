@@ -97,7 +97,7 @@
       else if (a === 'rm') {
         const f = D.friends.find(x => x.code === c); if (!f) return;
         const q = A.panel(`<h2>${esc(f.name)}</h2><p>Hủy kết bạn với ${esc(f.name)}? Hai bạn sẽ không mời nhau vào bàn được nữa.</p>
-          <div class="btns"><button id="frRmN">Thôi</button><button class="gold" id="frRmY">Hủy kết bạn</button></div>`);
+          <div class="btns"><button class="gold" id="frRmN">Thôi</button><button id="frRmY">Hủy kết bạn</button></div>`);
         q.querySelector('#frRmN').onclick = () => { q.remove(); S('tap'); };
         q.querySelector('#frRmY').onclick = async () => { q.remove(); S('tap'); await call('remove', { who: c }); };
       }

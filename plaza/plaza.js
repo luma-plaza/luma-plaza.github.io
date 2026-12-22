@@ -453,7 +453,7 @@
       else if (a === 'chat') openFriendChat(code);
       else if (a === 'go') launchPoker(b.dataset.r);
       else if (a === 'ping') { b.disabled = true; const r = await frCall('ping', { to: f.code, game: b.dataset.g }); toast(r && r.err ? r.err : `Đã mời ${f.name} chơi ${b.textContent}.`); setTimeout(() => { b.disabled = false; }, 2500); }
-      else if (a === 'rm') { if (!await LumaConfirm.ask({ kicker: 'BẠN BÈ', title: 'Hủy kết bạn với ' + f.name + '?', lines: ['Hai bên sẽ không còn thấy nhau trong danh sách.'], okText: 'HỦY KẾT BẠN' })) return; await frCall('remove', { who: code }); frView = ''; toast('Đã hủy kết bạn.'); }
+      else if (a === 'rm') { if (!await LumaConfirm.ask({ kicker: 'BẠN BÈ', title: 'Hủy kết bạn với ' + f.name + '?', lines: ['Hai bên sẽ không còn thấy nhau trong danh sách.'], okText: 'HỦY KẾT BẠN', cancelText: 'Thôi', giu: true })) return; await frCall('remove', { who: code }); frView = ''; toast('Đã hủy kết bạn.'); }
     });
     L.scrollTop = 0;
   }
@@ -1165,8 +1165,8 @@
   function paintClaimAll() {
     [['qAllQ', 'quest'], ['qAllA', 'ach']].forEach(([id, grp]) => {
       const b = $(id); if (!b) return; const c = claimableAll(grp);
-      b.hidden = c.n < 2;                          // một phần thưởng thì nút riêng của nó là đủ
-      b.innerHTML = `Nhận ${c.n}  +${c.gold}<i class="goldI"></i>` + (c.chips ? ` +${C.fmt(c.chips)}<i class="chipI"></i>` : ''); b.setAttribute('aria-label', 'Nhận tất cả phần thưởng');
+      b.hidden = c.n < 1;                          // có thưởng chờ là hiện, để luôn thấy nút ở đúng một chỗ
+      b.innerHTML = `Nhận tất cả +${c.gold}<i class="goldI"></i>` + (c.chips ? ` +${C.fmt(c.chips)}<i class="chipI"></i>` : ''); b.setAttribute('aria-label', 'Nhận tất cả phần thưởng');
       b.onclick = () => claimAll(grp);
     });
   }

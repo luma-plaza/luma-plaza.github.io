@@ -1097,7 +1097,7 @@
     const inHand = G.T && G.T.hand && !G.T.hand.done && G.T.hand.p[HERO] && !G.T.hand.p[HERO].folded;
     const msg = G.mode === 'tut' ? 'Thoát hướng dẫn? Hướng dẫn không tốn chip, bạn học lại lúc nào cũng được.' : G.mode === 'sng' ? (G.sng.started ? 'Rời giải bây giờ thì mất phí vào giải, không được hoàn lại.' : 'Giải chưa bắt đầu nên chưa trừ phí.')
       : `Số chip trên bàn (<b>${fmt(G.T ? G.T.seats[HERO].stack : 0)}</b>) sẽ trả về ví.` + (inHand ? '<br>Đang giữa ván: chip đã cược vào pot sẽ mất.' : '');
-    const p = panel(`<h2>${G.mode === 'tut' ? 'Thoát hướng dẫn?' : 'Rời bàn?'}</h2><p>${msg}</p><div class="btns"><button id="lvStay">Ở lại</button><button class="gold" id="lvGo">Rời bàn</button></div>`);
+    const p = panel(`<h2>${G.mode === 'tut' ? 'Thoát hướng dẫn?' : 'Rời bàn?'}</h2><p>${msg}</p><div class="btns"><button class="gold" id="lvStay">Ở lại</button><button id="lvGo">Rời bàn</button></div>`);
     p.id = 'leaveP'; S('open');
     p.querySelector('#lvStay').onclick = () => { p.remove(); S('tap'); };
     p.querySelector('#lvGo').onclick = () => { p.remove(); leave(); };

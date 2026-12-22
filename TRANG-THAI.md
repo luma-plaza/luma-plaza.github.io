@@ -31,7 +31,7 @@
 ## Quyết định còn hiệu lực
 
 - 22/12: nút Back của điện thoại là Back trong game, không phải Back trình duyệt; không nhốt người chơi (ở sảnh bấm hai lần là thoát).
-- 22/12: nút hành động chính của mọi màn là khối vàng dát đặc (ngoại lệ duy nhất của luật không đóng khung); mọi thứ khác vẫn là chữ và biểu tượng nổi.
+- 22/12 (Sếp chốt lại): mỗi màn tối đa **một** nút vàng khối cho việc chính; mọi nút khác là chữ vàng nổi, không nền, không viền; hộp làm mất ván thì nút vàng là Ở lại. Kiểm: `node tools/dem-nut-vang.js`.
 - 22/12: Swim không vẽ cá mặc định riêng; mặc định dùng cá bậc thấp nhất (Cá Bảy Màu).
 - 22/12: Shop LUMA CARD kiểu gacha sang (không chép tên/hình game khác), 5 tầng độ hiếm, ảnh Codex vẽ, chỉ bán món hiện thật ở bàn; Tip dealer có 3 mức 1/2/3 BB, hiệu ứng theo mức, báo cả bàn.
 - 22/12: game mới **LUMA BONBON** (ghép 3 chủ đề sô-cô-la sang): Sếp duyệt chủ đề, tên tạm LUMA BONBON, 40 màn bản đầu, trần 35 Vàng/ngày, cơ chế riêng Nước cứu; không chép tên/hình/bản đồ của Candy Crush. Lối vào = đèn chùm treo trên cổng BƠI ở Sảnh 3D. Ảnh do Codex vẽ.

@@ -348,7 +348,7 @@
     const mine = V && V.players[HERO], inHand = me >= 0 && V && !V.done && mine && mine.inHand && !mine.folded, sng = S0 && S0.sng;
     const msg = sng ? (sng.started && !sng.over && me >= 0 ? 'Giải đang chơi: rời bây giờ thì mất phí, sẽ có người ngồi thay ghế bạn.' : 'Giải chưa bắt đầu (hoặc đã xong) nên không mất phí.')
       : `Số chip trên bàn (<b>${fmt(held())}</b>) sẽ trả về ví.` + (inHand ? '<br>Đang giữa ván: chip đã cược vào pot sẽ mất.' : '');
-    const p = A.panel(`<h2>Rời bàn?</h2><p>${msg}<br><small>Mã bàn ${code}: vào lại bằng Nhập mã mời.</small></p><div class="btns"><button id="lvStay">Ở lại</button><button class="gold" id="lvGo">Rời bàn</button></div>`);
+    const p = A.panel(`<h2>Rời bàn?</h2><p>${msg}<br><small>Mã bàn ${code}: vào lại bằng Nhập mã mời.</small></p><div class="btns"><button class="gold" id="lvStay">Ở lại</button><button id="lvGo">Rời bàn</button></div>`);
     p.id = 'leaveP'; S('open');
     p.querySelector('#lvStay').onclick = () => { p.remove(); S('tap'); };
     p.querySelector('#lvGo').onclick = () => { p.remove(); leaveNow(); };

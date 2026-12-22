@@ -352,7 +352,7 @@ LpLang.add({
   "Đã nhận quà làm đủ 4 việc hôm nay ✓": "Today's 4-task reward claimed ✓",
   "Làm đủ cả 4 việc hôm nay:": "Finish all 4 tasks today:",
   "Đã nhận {0} phần thưởng: +{1} Vàng{2}!": "Claimed {0} rewards: +{1} Gold{2}!",
-  "Nhận {0} +{1}": "Claim {0} +{1}",
+  "Nhận tất cả +{0}": "Claim all +{0}",
   "Nhận tất cả phần thưởng": "Claim all rewards",
   "Xong nhiệm vụ: +{0} Vàng{1}!": "Quest complete: +{0} Gold{1}!",
   "Xong nhiệm vụ: +{0} Vàng!": "Quest complete: +{0} Gold!",

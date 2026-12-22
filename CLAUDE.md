@@ -19,7 +19,8 @@ Siêu game **LUMA Plaza** màn hình dọc, phong cách người lớn 16+ sang 
 - **Song ngữ Việt/Anh** (Sếp chốt 22/12): mặc định tiếng Việt, đổi trong Cài đặt (`lpPrefs.lang`). Viết chữ tiếng Việt như cũ; `kit/i18n.js` dịch lúc chạy theo từ điển `kit/lang/en-chung.js`, `kit/lang/en-plaza.js`, `poker/lang/en-ui.js`, `poker/lang/en-dai.js`, `<game>/lang/en.js` (thuật ngữ: `kit/lang/TU-VUNG.md`). **Thêm chữ giao diện mới thì thêm bản dịch**: `npm test` chạy `node tools/i18n-quet.js --kiem` và báo câu thiếu. Câu ghép số dùng mẫu `{0}`; chữ người chơi gõ (chat, tin nhắn) đặt `data-noi18n`; từ đa nghĩa dùng `data-en="..."`. Kiểm lúc chạy: `?lang=en&i18n=debug` rồi `LpLang.missing()`. Tên bot giữ tiếng Việt.
 - **Cách viết số** do người chơi chọn trong Cài đặt (`lpPrefs.num`: `dot` mặc định 19.000, hoặc `comma` 19,000), độc lập với ngôn ngữ. Dùng `toLocaleString()` (đã được `kit/i18n.js` chỉnh) hoặc `LpLang.sep`/`LpLang.dec`, không viết cứng dấu.
 - Web thuần, không framework. Lõi `core/` và `poker/core/` là thuần logic (chạy được trong Node/Worker): không chạm DOM.
-- Đồng bộ hệ thống màu OKLCH (`kit/kit.css`) và hệ nút sơn mài viền vàng dát 16+ trên toàn Plaza và các game con.
+- Đồng bộ hệ thống màu OKLCH (`kit/kit.css`) trên toàn Plaza và các game con.
+- **Nút (Sếp chốt 22/12, thay kiểu "sơn mài viền vàng" cũ)**: mỗi màn hoặc bảng **tối đa MỘT nút vàng khối**, chỉ cho việc chính (Bắt đầu, Nhận tất cả, Điểm danh, Mua). Mọi nút còn lại (nút theo dòng, trên thẻ game/thẻ phòng, Đóng, nút phụ) là chữ vàng nổi: không nền, không viền. Hộp hỏi làm mất ván hoặc khó lấy lại thì nút vàng là **Ở lại**, việc kia là chữ nổi: gọi `LumaConfirm.ask({..., giu:true})`. Danh sách nút ở `kit/look.css` mục 1 và 1b; kiểm bằng `node tools/dem-nut-vang.js`.
 - **Tiền tệ chung**:
   - **Vàng**: chung toàn Plaza (kiếm từ điểm danh và mọi game con kể cả Poker; mua trang trí, AI Tool VIP, hoặc đổi ra Chip một chiều).
   - **Chip**: chỉ dùng trong Poker, **không đổi ngược về Vàng**.

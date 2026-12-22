@@ -34,7 +34,7 @@
     el.querySelector('[data-a=chat]').onclick = function () {
       hide();
       var go = function () { var u = PLAZA + 'index.html?chat=' + encodeURIComponent(f.code); if (window.LumaScene) LumaScene.go(u); else location.href = u; };
-      if (window.LumaConfirm) LumaConfirm.ask({ kicker: 'NHẮN TIN', title: 'Mở tin nhắn với ' + f.name + '?', lines: ['Bạn sẽ rời game này và về Plaza để nhắn tin.'], okText: 'Mở', cancelText: 'Ở lại' }).then(function (ok) { if (ok) go(); });
+      if (window.LumaConfirm) LumaConfirm.ask({ kicker: 'NHẮN TIN', title: 'Mở tin nhắn với ' + f.name + '?', lines: ['Bạn sẽ rời game này và về Plaza để nhắn tin.'], okText: 'Mở', cancelText: 'Ở lại', giu: true }).then(function (ok) { if (ok) go(); });
       else go();
     };
     clearTimeout(banT); banT = setTimeout(hide, 6000);
