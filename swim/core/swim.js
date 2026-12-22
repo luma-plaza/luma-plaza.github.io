@@ -94,6 +94,7 @@
       if (s < 120) return 'reef';
       const idx = Math.floor((s - 120) / 120) % 3; return idx === 0 ? 'cave' : idx === 1 ? 'current' : 'reef';
     }
+    if (s >= WHALE_S && s < CHANG[1]) return 'reef';         // trước cá voi là vùng nước trống, không trần hang
     if (g && g.chosenZone && s < g.zoneUntil && s >= (g.zoneFrom || 0)) return g.chosenZone;
     return s < CHANG[0] ? 'reef' : s < CHANG[1] ? (g && g.vungChon) || 'cave' : s < CHANG[2] ? 'wreck' : s < CHANG[3] ? 'abyss' : TRON[Math.floor((s - CHANG[3]) / TRON_L) % TRON.length];
   }

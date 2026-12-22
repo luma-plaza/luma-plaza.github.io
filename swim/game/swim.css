@@ -350,3 +350,12 @@ html body .nearPop.luot{color:#fff1b0;font-size:38px;text-shadow:0 2px 4px rgba(
 .soDs{list-style:none;margin:0 0 12px;padding:0}.soDs li{display:flex;justify-content:space-between;gap:12px;padding:8px 6px;font:600 14px/1.35 var(--font);color:#8fa6bb;text-align:left}.soDs li.nay{color:#fff}.soDs li.ok{color:#8fe3b4}.soDs i{font-style:normal;font-variant-numeric:tabular-nums;color:#ffe59e;white-space:nowrap}
 #overlay .endSo{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:0;padding:4px 6px;border:0;background:none;color:#cfe4f4;font:600 13.5px/1.3 var(--font);cursor:pointer}.endSo .lpic{width:20px;height:20px;color:#ffd76a;flex:none}.endSo b{color:#8fe3b4;white-space:nowrap}.endSo i{font-style:normal;color:#ffe59e;white-space:nowrap}
 #bangDo{position:absolute;left:0;right:0;top:0;z-index:60;margin:0;padding:calc(env(safe-area-inset-top)/var(--k,1) + 14px) 16px 14px;background:#041424f2;color:#dff3ff;font:600 13px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-word;text-align:left}
+html body #overlay .endSo:not(#_#_#_#_#_){background:none!important;text-decoration:none!important}
+#overlay .hhs{margin-top:28px}
+/* mũi tên khúc cua: cùng tâm với hàng chữ, hai bên cách chữ bằng nhau */
+html body #turnCue{gap:14px}html body #turnCue span{margin-right:-.12em}html body #turnCue.nga span{margin-right:-.06em}
+html body #turnCue b{display:block;flex:none;font-size:0;letter-spacing:0;line-height:0;position:relative;top:-1px;--x:5px}html body #turnCue b.t{--x:-5px}
+html body #turnCue b svg{width:34px;height:32px;fill:none;stroke:#ffe39a;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px rgba(2,10,24,.95)) drop-shadow(0 0 7px rgba(242,187,72,.45))}
+html body #turnCue.nga b svg{width:26px;height:25px}
+html body #turnCue b{animation:tcMui .5s ease-in-out infinite alternate}@keyframes tcMui{to{transform:translateX(var(--x))}}
+html.lk-calm body #turnCue b{animation:none}

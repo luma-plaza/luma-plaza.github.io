@@ -124,7 +124,7 @@ const _vp = {};
 function voiStep(gg, dist, tt) {                             // trả 0..1: đang bị bóng che bao nhiêu
   const k = gg.duongCu || gg.practice || gg === G0 ? -1 : (dist - R.WHALE_S) / (R.WHALE_L - 26), co = k > 0 && k < 1; voi.visible = voiBong.visible = co; if (!co) return 0;
   const xa = -22 + 88 * (k * .55 + k * k * .45), q = R.pathPos(gg, R.WHALE_S + 1, 0, _vp), d = dist - R.WHALE_S - 1 + xa, ngang = Math.sin(k * 2.6 - .5) * 2.2, x = q.x + Math.sin(q.h) * d + Math.cos(q.h) * ngang, z = q.z - Math.cos(q.h) * d + Math.sin(q.h) * ngang;
-  voi.position.set(x, 8.6 + Math.sin(tt * .8) * .35, z); voi.rotation.set(-.05 + Math.sin(tt * .8) * .04, -q.h - .06, Math.sin(tt * .55) * .1, 'YXZ'); voiBong.position.set(x, .085, z); voiBong.rotation.y = -q.h;
+  voi.position.set(x, 9.4 + Math.sin(tt * .8) * .35, z); voi.rotation.set(-.05 + Math.sin(tt * .8) * .04, -q.h - .06, Math.sin(tt * .55) * .1, 'YXZ'); voiBong.position.set(x, .085, z); voiBong.rotation.y = -q.h;
   return Math.max(0, 1 - Math.abs(xa - 1) / 13);
 }
 

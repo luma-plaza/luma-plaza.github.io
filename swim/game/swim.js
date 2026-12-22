@@ -303,7 +303,7 @@ function frame(now) {
     else if (curZone === 'current') showZoneBanner('DÒNG HẢI LƯU', 'Tăng tốc +18%');
     else if (curZone === 'wreck') { showZoneBanner('XÁC TÀU ĐẮM', 'Mỏ neo đung đưa · qua đúng nhịp'); Snd('zone'); }
     else if (curZone === 'abyss') { showZoneBanner('VỰC ĐÊM', 'Cá đèn lồng bật sáng là sắp lao ra'); Snd('zone'); }
-    else if (curZone === 'reef' && dist > 700) showZoneBanner('RẠN NẮNG', '');
+    else if (curZone === 'reef' && dist > R.CHANG[1]) showZoneBanner('RẠN NẮNG', '');
   }
   S.fovKick = Math.max(0, S.fovKick - dt * 14); S.gulp = Math.max(0, S.gulp - dt);
   const tFov = 63 + (calm() ? 0 : Math.min(15, Math.max(0, vNay - 14) * .72)) + air * .8 + S.fovKick;      // theo tốc độ thật nên vào ra hải lưu đều mềm
@@ -379,6 +379,6 @@ window.LUMA_SWIM = {so: () => soDo.tong(), am: () => !!S.am && !amCho.length, pe
   const n = Math.min(300, S.frameI), a = Array.from(frameRing.slice(0, n)).filter(x => x > 0).sort((x, y) => x - y);
   if (!a.length) return null; const avg = a.reduce((s, x) => s + x, 0) / a.length;
   return {frames: a.length, fps: +(1000 / avg).toFixed(1), avgMs: +avg.toFixed(2), p95Ms: +a[Math.floor(a.length * .95)].toFixed(1), worstMs: +a[a.length - 1].toFixed(1), renderMs: +S.renderMs.toFixed(2), scale: +scale.toFixed(2), calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, texs: renderer.info.memory.textures, jank: a.filter(x => x > 33).length};
-}, game: () => S.g, mode: () => S.mode, gfx: () => gfx, over: () => showOver()};
+}, game: () => S.g, mode: () => S.mode, gfx: () => gfx, over: () => showOver(), get save() { return save; }};
 window.SWIM = {get g() { return S.g; }, get mode() { return S.mode; }, start, R, info: () => renderer.info.render};
 S.start = start;

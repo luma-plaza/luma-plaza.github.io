@@ -347,6 +347,7 @@ test('hành trình: rạn nắng → hang hoặc hải lưu theo lần rẽ → 
   eq(R.zoneAt(0), 'reef'); eq(R.zoneAt(599), 'reef'); eq(R.zoneAt(700), 'cave'); eq(R.zoneAt(700, {vungChon: 'current'}), 'current'); eq(R.zoneAt(1300), 'wreck'); eq(R.zoneAt(2300), 'abyss');
   const v = new Set(); for (let s = 3510; s < 5000; s += 10) v.add(R.zoneAt(s)); eq(v.size, 5); for (const m of R.CHANG) eq(m % 12, 0, 'mốc chặng phải đúng biên đoạn đường');
   for (let k = 1; k <= 20; k++) { const g = R.newGame(R.mulberry(k)); for (let i = 0; i < 400; i++) { g.dist += 10; R.gen(g); g.obs = g.obs.filter(o => o.z > g.dist - 6); }
+    assert(R.zoneAt(1100, g) === 'reef' && R.zoneAt(1070, g) !== 'reef', 'cá voi phải ở vùng nước trống');
     for (const t of g.turns) { assert(t.s <= R.WHALE_S - 24 || t.s >= R.WHALE_S + R.WHALE_L, 'cua giữa cảnh cá voi'); if (t.fork) assert(t.s < 1140 || t.s > 3504, 'ngã ba trong xác tàu hoặc vực'); } }
 });
 

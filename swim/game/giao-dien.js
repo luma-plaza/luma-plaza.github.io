@@ -248,13 +248,15 @@ function tutDone() {
 }
 $('tutSkip').onclick = () => { if (save.tutor !== 1) { save.tutor = 2; persist(); } stopTut(); S.g = null; S.mode = 'ready'; showReady(); };
 const cue = document.createElement('div'); cue.id = 'turnCue'; stage.appendChild(cue);
+/* mũi tên vẽ bằng hình, không dùng dấu ‹‹ của phông chữ: dấu đó nằm thấp trong ô chữ nên lệch với hàng chữ */
+const muiTen = h => '<b class="' + h + '"><svg viewBox="0 0 34 32" aria-hidden="true"><path d="' + (h === 't' ? 'M16 4 5 16l11 12M29 4 18 16l11 12' : 'M5 4l11 12L5 28M18 4l11 12-11 12') + '"/></svg></b>';
 function turnCue(dist) {
   const t = S.g && S.mode === 'play' ? R.turnAhead(S.g, 60) : null;
   const on = !!t && t.s - dist < 58, hot = on && dist >= t.s - R.turnWindow(S.g), key = on ? ((t.fork ? 'F' : t.dir) + ':' + (hot ? 1 : 0)) : '';
   if (cue.dataset.k === key) return; cue.dataset.k = key;
   cue.className = on ? (hot ? 'on hot' : 'on') : '';
   if (on) zoneBanner.classList.remove('on');                    // mũi tên khúc cua hiện thì biển tên vùng nhường chỗ
-  if (on) cue.classList.toggle('nga', !!t.fork), cue.innerHTML = t.fork ? '<b>‹‹</b><span>HANG NGỌC · HẢI LƯU</span><b>››</b>' : (t.dir < 0 ? '<b>‹‹</b><span>VUỐT TRÁI</span>' : '<span>VUỐT PHẢI</span><b>››</b>');
+  if (on) cue.classList.toggle('nga', !!t.fork), cue.innerHTML = t.fork ? muiTen('t') + '<span>HANG NGỌC · HẢI LƯU</span>' + muiTen('p') : (t.dir < 0 ? muiTen('t') + '<span>VUỐT TRÁI</span>' : '<span>VUỐT PHẢI</span>' + muiTen('p'));
 }
 
 export { hien, showPause, stopTut, practiceGame, overlay, run, newGoals, paintGoals, paintHearts, updateHud, showReady, tut, tutEvent, showZoneBanner,

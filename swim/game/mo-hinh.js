@@ -17,7 +17,7 @@ const VL = {
   ran: CAT(nuoc(DUA(nen({side: THREE.DoubleSide})), {cau: 1, vien: .3})), luu: CAT(nuoc(DUA(nen({side: THREE.DoubleSide})), {cau: .9, vien: .35})), hang: CAT(PHAT(nuoc(nen({side: THREE.DoubleSide}), {cau: .2, vien: .28}))),
   moc: nuoc(nen({side: THREE.DoubleSide}), {cau: .8, vien: .4}), mocHang: PHAT(nuoc(nen({side: THREE.DoubleSide}), {cau: .1, vien: .5}), .7),
   tau: CAT(PHAT(nuoc(nen({side: THREE.DoubleSide}), {cau: .7, vien: .22}), 1.2)), vuc: CAT(PHAT(nuoc(nen({side: THREE.DoubleSide}), {cau: .06, vien: .3}), 1.25)), mocTau: PHAT(nuoc(nen({side: THREE.DoubleSide}), {cau: .6, vien: .35}), 1.2),
-  neo: nuoc(nen(), {cau: .8, vien: 1.15, mu: 2}), den: PHAT(nuoc(nen({side: THREE.DoubleSide}), {cau: .06, vien: 1, mu: 2}), 1.3), voi: nuoc(nen({side: THREE.DoubleSide}), {cau: 1, vien: .45}), vang: nuoc(nen({side: THREE.DoubleSide, color: 0xffc655}), {cau: 1.1, vien: 1.1, mu: 2}),
+  neo: nuoc(nen(), {cau: .8, vien: 1.15, mu: 2}), den: PHAT(nuoc(nen({side: THREE.DoubleSide}), {cau: .06, vien: 1, mu: 2}), 1.3), voi: nuoc(nen({side: THREE.DoubleSide}), {cau: 1, vien: .45}), vang: nuoc(nen({side: THREE.DoubleSide, color: 0xffc655, emissive: 0x7a4300}), {cau: 1.3, vien: 1.5, mu: 1.8}),
   sua: PHAT(nuoc(new THREE.MeshBasicMaterial({vertexColors: true, toneMapped: false, transparent: true, opacity: .95, side: THREE.DoubleSide, depthWrite: true}), {cau: .2, vien: 1.1, mu: 1.8}), .8)
 };
 VL.sua.forceSinglePass = true;
@@ -25,6 +25,7 @@ them(VL.sua, 'suab', sh => { sh.uniforms.uNT = N.uNT; sh.vertexShader = sh.verte
   { float ph = instanceMatrix[3].z * .7 + instanceMatrix[3].x, b = sin(uNT * 3.4 + ph), v = smoothstep(1.05, 1.5, position.y), t = clamp((1.15 - position.y) / 1.1, 0., 1.); transformed.xz *= 1. + b * .13 * (1. - v) * (1. - t) ; transformed.y += b * .05 * v; transformed.x += sin(uNT * 2.6 + ph - t * 4.) * .17 * t * t; transformed.z += cos(uNT * 2.1 + ph - t * 3.) * .12 * t * t; }`); });
 them(VL.map, 'mapb', sh => { sh.uniforms.uNT = N.uNT; sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  { float k = clamp((position.z + 1.4) / 3.2, 0., 1.); transformed.x += sin(uNT * 9. - k * 4.) * .34 * k * k; }'); });
 them(VL.voi, 'voib', sh => { sh.uniforms.uNT = N.uNT; sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  { float k = clamp((position.z + 2.) / 9., 0., 1.); transformed.y += sin(uNT * 1.5 - position.z * .35) * (.12 + 1.5 * k * k) + sin(uNT * 1.5 + .8) * max(0., abs(position.x) - 1.7) * .32 * (1. - k); }'); });
+VL.vang.color.setRGB(1.9, 1.12, .28);                       // đá xám nhân lên thành vàng
 const luoiTex = (() => {                                      // mắt lưới hình thoi, sợi xoắn có nút
   const n = 256, c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'); x.lineCap = 'round';
   for (const [w, m] of [[13, '#4d5a3a'], [8, '#d9e6bf'], [2.5, '#ffffff']]) { x.strokeStyle = m; x.lineWidth = w; for (let i = -n; i <= n * 2; i += 64) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + n, n); x.stroke(); x.beginPath(); x.moveTo(i, 0); x.lineTo(i - n, n); x.stroke(); } }
