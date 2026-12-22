@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { S, R, save, $, calm, lsJ } from 'swim/chung';
 import { dotTex, scene, bubbleTex, renderer } from 'swim/canh';
 import { pearlCoreMat, pearlPic, shadowTex } from 'swim/vat';
-import { dungCa, LOAI } from 'swim/ca-loai';
+import { dungCa, napTruoc, LOAI } from 'swim/ca-loai';
 
 /* ---------- trang trí đã mua: vệt nước sau cá, khung số mét, màu ngọc trai ---------- */
 const TRAIL_N = 96, trPos = new Float32Array(TRAIL_N * 3), trCol = new Float32Array(TRAIL_N * 3), trLife = new Float32Array(TRAIL_N);
@@ -56,6 +56,7 @@ function applySprite() {
   if (key === sprKey) return; sprKey = key;
   if (m3d) { fishSpr.remove(m3d); m3d.userData.bo(); }
   m3d = dungCa(id, vr, renderer); fishSpr.add(m3d);
+  setTimeout(() => napTruoc(owned().map(l => [l, bestVar[l] || 'normal'])), 2500);      // cá khác đang nuôi: tải ngầm để vuốt đổi là có ngay
 }
 
 /* bọt khí quanh cá: nhỏ, trong, viền sáng mảnh, chấm phản quang, nhiều kích cỡ, bay lên chậm và thưa */

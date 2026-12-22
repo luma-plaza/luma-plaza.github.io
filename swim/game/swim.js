@@ -121,7 +121,7 @@ function caStep(dt, tt, x, air, deep, pitch, v, hu) {
   ca.uon += (-ca.vx * .035 - cua * .06 - ca.uon) * e(13); ca.lan += (-ca.vx * .055 - cua * .1 - ca.lan) * e(15);      // cua thì nghiêng người và uốn thân theo
   const nh = play && g.jumpT > 0, lx = play && g.diveT > 0, muc = (nh ? (g.jumpT > R.JUMP_T * .5 ? .42 : -.3) : lx ? (g.diveT > R.DIVE_T * .45 ? -.5 : .32) : 0) + pitch * .8;
   ca.nga += (muc - ca.nga) * e(16); ca.doc += (-ca.nga * .22 - ca.doc) * e(10); ca.khep += ((nh || lx ? .75 : nhanh * .45) - ca.khep) * e(9);
-  U.uPha.value = ca.pha; U.uBien.value = (play ? .15 + nhanh * .05 : .13) * (.6 + tuDo * .4); U.uUon.value = ca.uon; U.uDoc.value = ca.doc; U.uKhep.value = Math.min(.8, ca.khep);
+  U.uPha.value = ca.pha; U.uBien.value = (play ? .15 + nhanh * .05 : .13) * (.6 + tuDo * .4); U.uUon.value = ca.uon; U.uDoc.value = ca.doc; U.uKhep.value = Math.min(.8, ca.khep); U.uXoe.value = 1 - S.mk * S.mk * (3 - 2 * S.mk);
   const nuot = 1 + Math.sin(Math.min(1, S.gulp / .2) * Math.PI) * .12, dau = Math.sin(ca.pha + .9) * .05 * tuDo;
   const vang = hu > 0 ? Math.pow(hu, 1.4) * Math.min(1, (1 - hu) * 7) : 0;                  // va: bật ngược về phía máy quay rồi bơi lại lên
   fishSpr.position.set(x + S.mepX, fish.position.y + .42 + vang * .35, vang * 1.5);

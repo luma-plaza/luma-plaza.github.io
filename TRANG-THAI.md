@@ -14,6 +14,7 @@
   - Đã kiểm trên bản tách riêng của commit đó: selftest gốc, Bonbon, Reef, Blocks, Swim, Poker `--nhanh`; `kiem-tham-chieu`, i18n, `thu-offline`, `thu-bonbon` (có audit-ui 3 cỡ máy), `thu-xem bonbon`, `xem-bonbon`, `thu-back` (xem, bonbon, bonbon-van), `thu-vuot`. Selftest máy chủ không chạy lại (không sửa máy chủ).
   - Chưa kiểm: điện thoại thật (FPS, nóng máy), nghe tiếng và nhạc bằng tai.
 - **Màn chờ vào Plaza bản mới đã lên web 22/12 (`lpz-v337`, commit `a03c9b3`)**: mặt tiền Plaza ban đêm, bóng đèn quanh cửa bật theo phần trăm, tải xong thì cửa mở vào phòng 3D thật. `docs/KE-HOACH-MAN-CHO.md` có kết quả đo, lệnh và chỗ dễ vấp. Chưa thử điện thoại thật.
+- **Cá SWIM dựng lại, đã lên web 22/12** (`lpz-v340`; `docs/KE-HOACH-CA-SWIM.md`): 8 loài dựng từ tranh nét cao của Reef, đuôi hai dáng (`uXoe`) nên hết lỗi đuôi rời ở màn chờ. Tệp: `swim/game/{ca-loai,ca,swim}.js`, `swim/index.html`, `sw.js`, `tools/xem-swim.js`. Chưa thử điện thoại thật.
 - **SWIM 3 đã lên web** (`79d502d`, xem mục 6 `docs/KE-HOACH-SWIM-3.md`). Thử thách ngày dùng đường mới từ 25/12.
 - Các việc trước đó: đầu `docs/LICH-SU-TRANG-THAI.md`.
 - **Chưa kiểm**:
