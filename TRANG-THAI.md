@@ -7,7 +7,7 @@
 - **Mục tiêu đang theo**: nâng cấp **chiều dọc** toàn Plaza (`docs/KE-HOACH-AAA.md`); mở rộng nội dung để sau.
 - **BONBON, việc bàn giao cho phiên khác**: đọc `docs/KE-HOACH-BONBON-2.md` (mục 10 là sổ tay kỹ thuật cho người làm thay). **Chưa sửa dòng mã nào.**
   - Làm trước: **Đợt 0** (vá lỗi; nặng nhất là tắt game giữa Mưa Bonbon thì mất sao và Vàng) và **Đợt 1** (kẹo vỡ bay về quầy mục tiêu, điểm chạy theo nhịp nổ). Xong Đợt 1 thì dừng cho Sếp chơi thử.
-  - Sếp chưa trả lời: (a) hết lượt có cho dùng Nước cứu không (cần trước Đợt 2); (b) sau Đợt 1 có làm tiếp cả 5 đợt không.
+  - **Sếp chốt 22/12: hết lượt vẫn dùng được Nước cứu** để đi lại nước cuối (làm ở Đợt 2). Chưa trả lời: sau Đợt 1 có làm tiếp các đợt còn lại không.
 - **SWIM 3 đã lên web, phiên làm đã xong và dọn worktree** (commit `79d502d`, `lpz-v333`): Đợt 0–4, phao mốc bạn bè, mũi tên khúc cua. Số đo và cách làm ở mục 6 `docs/KE-HOACH-SWIM-3.md`. Đã kiểm trên máy tính, web khớp commit, bơi thử web thật không lỗi. **Chưa**: điện thoại thật, nghe tiếng mới, phao với bạn bè thật. Thử thách ngày dùng đường mới từ 25/12.
 - **Vừa xong, đã lên web 22/12** (chi tiết từng mục ở đầu `docs/LICH-SU-TRANG-THAI.md`): bảng mở tại chỗ và vá mất Vàng; Swim 2; Reef Đợt 0–7; xem bạn chơi; Sảnh 3D "khách sạn đêm"; chuyển cảnh hết giật; Blocks vuốt lại được (Sếp đã thử, ngon); Đợt C; chặn Chrome tự đảo màu; Máy xèng và Đoán lá mới của Card.
 - **Chưa kiểm**:
@@ -36,7 +36,7 @@
 - 22/12: nút Back của điện thoại là Back trong game; ở sảnh bấm hai lần là thoát.
 - 22/12: Swim mặc định dùng cá bậc thấp nhất (Cá Bảy Màu). Voice chat không tự làm, dùng nút mở Messenger/Zalo; chat bàn Poker lưu 60 tin.
 - 22/12: Shop Card kiểu gacha sang, 5 tầng hiếm, chỉ bán món hiện thật ở bàn; Tip dealer 1/2/3 BB.
-- 22/12: Bonbon 40 màn, trần 35 Vàng/ngày, có Nước cứu, lối vào là đèn chùm trên cổng BƠI; ảnh do Codex vẽ.
+- 22/12: Bonbon 40 màn, trần 35 Vàng/ngày, có Nước cứu (miễn phí, một lần mỗi màn, dùng được cả khi hết lượt), lối vào là đèn chùm trên cổng BƠI; ảnh do Codex vẽ.
 - 21/12: Vàng Blocks và Swim trần 35/ngày; 1 Vàng = 3000 chip một chiều. Sảnh 3D mặc định, phòng `7.8m`, 9 khu, bỏ `#dock`; Poker tên **LUMA CARD**; chỉ bật toàn màn hình thủ công; giữ kiểu thẻ phòng cũ và ảnh nền gốc ở sảnh Poker.
 
 <!-- LICH-SU -->

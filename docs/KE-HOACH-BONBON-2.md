@@ -76,7 +76,7 @@ Mục tiêu: cùng 40 màn, cùng số Vàng, nhưng mỗi ván có hồi hộp,
 3. **Mưa Bonbon làm lại**: từng lượt dư bắn từ số lượt xuống bàn, biến thành viên đặc biệt, nhanh dần, điểm chạy theo. Phần diễn không quá 4 giây dù dư bao nhiêu lượt; chạm một cái là tới kết quả. Điểm tính y như cũ.
 4. **Màn thắng**: hộp bonbon mở nắp, ba sao rơi vào khay từng ngôi, Vàng bay về ví. Bàn vẫn thấy mờ phía sau.
 5. **Màn thua**: nói rõ còn thiếu gì ("Còn 2 ô kem") thay cho "Thử lại nhé".
-6. **Nước cứu dùng được ở lượt cuối** [Sếp chốt]: hết lượt mà chưa dùng Nước cứu thì được đi lại nước vừa rồi, miễn phí, vẫn một lần mỗi màn. Hiện nay hết lượt là nút bị khóa. Kết quả thua (và lần thử của Thử thách ngày) chỉ ghi khi người chơi bỏ qua.
+6. **Nước cứu dùng được ở lượt cuối** (Sếp duyệt 22/12/2026): hết lượt mà chưa dùng Nước cứu thì được đi lại nước vừa rồi, miễn phí, vẫn một lần mỗi màn. Hiện nay hết lượt là nút bị khóa. Kết quả thua (và lần thử của Thử thách ngày) chỉ ghi khi người chơi bỏ qua.
 
 **Đạt khi:** quay ba cảnh (thắng sát nút, thắng dư nhiều lượt, thua sát nút), không cần đọc chữ vẫn hiểu; điểm và sao của cùng một ván trùng bản cũ, trừ ván có dùng Nước cứu ở lượt cuối.
 
@@ -131,7 +131,7 @@ Cần ảnh mới: 4 nền gian và viên bonbon còn gói giấy; em viết phi
 
 ## 9. Cần Sếp trả lời
 
-1. **Nước cứu dùng được ở lượt cuối không?** Em đề xuất có: thua sát nút là lúc dễ bỏ game nhất, và tính năng này đã có sẵn, miễn phí.
+1. ~~Nước cứu dùng được ở lượt cuối không?~~ **Sếp chốt 22/12/2026: có**, miễn phí, vẫn một lần mỗi màn.
 2. **Làm hết 5 đợt hay dừng xem ở Đợt 2?** Em đề xuất làm Đợt 0 và 1 trước, Sếp chơi thử rồi quyết tiếp.
 
 ## 10. Sổ tay cho phiên làm thay
@@ -140,7 +140,7 @@ Viết 22/12/2026 cho người chưa biết gì về phiên lập kế hoạch. 
 
 ### Bắt đầu
 
-1. Việc được giao: làm bản kế hoạch này. Sếp **chưa trả lời** hai câu ở mục 9. Đợt 0 và 1 không phụ thuộc câu nào nên làm được ngay; xong Đợt 1 thì dừng cho Sếp chơi thử. Nước cứu ở lượt cuối (Đợt 2, mục 6) phải có câu trả lời của Sếp rồi mới làm.
+1. Việc được giao: làm bản kế hoạch này. Nước cứu ở lượt cuối (Đợt 2, mục 6) **đã được Sếp duyệt**. Câu 2 ở mục 9 chưa trả lời: làm Đợt 0 và 1 trước, xong thì dừng cho Sếp chơi thử rồi hỏi có làm tiếp không.
 2. Commit theo từng đợt được; đẩy web, đổi máy chủ phải xin Sếp.
 3. `git status` và `git fetch` trước: có phiên khác làm Swim song song trên cùng repo. Chỉ `git add` tệp của mình (`.gitignore` đang sửa dở không phải của việc này).
 
@@ -170,6 +170,14 @@ Viết 22/12/2026 cho người chưa biết gì về phiên lập kế hoạch. 
 - **Bay về quầy:** hẹn theo giờ vỡ của từng ô (`plan().at`), vẽ bằng `#fxc` hoặc một canvas riêng. Quầy nằm cao hơn vùng phủ 150 thì phải nới `MY`, vùng vẽ lớn hơn tốn chip đồ họa hơn. Bay xong sau khi bàn đã mở khóa cũng được, đừng kéo dài `anim.dur`. Nhiều viên quá thì gộp, theo `cap()`.
 - **Bố cục:** khung rộng 450, cao 800–1060 (`--sh`). Khoảng trống trên bàn ở 360×640 hẹp hơn nhiều so với 390×844: bố trí cỡ nhỏ trước. Sếp không thích hộp, viền, nền mờ quanh UI: quầy phải là cảnh, không phải khung.
 - `Giảm chuyển động` không gọi `juice.js`: số vẫn phải chạy đúng ở nhánh `clearFx`.
+
+### Gợi ý cho Nước cứu ở lượt cuối (Đợt 2)
+
+- `undo` trong `match3.js` đang chặn khi `g.over`, và `hud` khóa nút theo `g.over`. Chỉ mở cho ván **thua** còn `undoLeft`; ván thắng vẫn chặn, vì sao và Vàng đã nhận.
+- Bản lưu để hoàn tác chụp trước khi trừ lượt, nên đi lại là được trả 1 lượt và hạt giống cũ: đi đúng nước cũ thì ra đúng kết quả cũ, phải chọn nước khác.
+- Chưa ghi kết quả thua khi còn mời dùng Nước cứu. Với Thử thách ngày, `claimDaily` (tăng số lần thử, ghi kỷ lục) chỉ gọi khi người chơi bỏ qua. Tắt trang lúc đang mời thì mở lại vẫn thấy lời mời. Phần nhận kết quả ngay ở lỗi 1 vì vậy chỉ áp dụng cho ván thắng và ván thua đã hết Nước cứu.
+- Lời mời theo luật nút: tối đa một nút vàng khối.
+- Thêm ca vào `bonbon/selftest.js`: thua rồi hoàn tác được đúng một lần; thắng thì không; Thử thách ngày không bị tính hai lần thử.
 
 ### Lệnh kiểm
 
