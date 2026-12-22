@@ -122,9 +122,9 @@
   <div id="coachP"><div class="ctabs"><button data-k="now" class="on">Lượt này</button><button data-k="rev">Ván vừa rồi</button><button data-k="opp">Đối thủ</button><button data-k="learn">Bài học</button><button data-k="vip" class="vipT">VIP</button><button class="px" id="coachX" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button></div><div id="coachL"></div><div id="coachTerm"></div><div class="cFoot"><label class="cOn"><input type="checkbox" id="coachOn">Bật AI Tool trong ván</label><span id="coachQ"></span></div></div>
   <div id="tbar"><button id="tLeave" aria-label="Rời bàn"><svg class="li"><use href="#li-back"/></svg></button><button id="tSet" aria-label="Cài đặt">⚙</button><div class="info" id="tInfo"></div></div>
   <div id="tHint" hidden></div><button id="sngGo" hidden></button><div id="seatMenu" hidden></div><div id="onNet" hidden>Mất kết nối · đang nối lại…</div><div id="onWait" hidden>Bàn đủ người · bạn đang chờ ghế, vào từ ván sau</div>
-  <div id="preAct" hidden><label><input type="checkbox" id="preCF">Xem / Bỏ</label><label><input type="checkbox" id="preCA">Theo mọi mức</label></div>
-  <div id="raisePanel"><div id="rTip"></div><div id="rQuick"></div><div id="rTrack"><div id="rFill"></div><div id="rVal"></div><button id="rOk">OK</button></div></div>
-  <div id="actions" class="off"><button id="aFold">FOLD</button><button id="aCall">CHECK</button><button id="aRaise">RAISE</button></div>
+  <div id="preAct" hidden><label><input type="checkbox" id="preCF">Xem / Bỏ</label><label><input type="checkbox" id="preCA"><span id="preCAt">Xem</span></label></div>
+  <div id="raisePanel"><div id="rTip"></div><div id="rQuick"></div><div id="rTrack"><div id="rFill"></div><div id="rVal"></div><button id="rOk" data-notip>OK</button></div><button type="button" id="rDong" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button></div>
+  <div id="actions" class="off"><button id="aFold">FOLD</button><button id="aCall" data-notip>CHECK</button><button id="aRaise" data-notip>RAISE</button></div>
   <div id="quickBet" class="off" role="group" aria-label="Tố nhanh"></div>
   <div id="handEnd" hidden></div>
   <div id="tutBox" hidden></div>
@@ -193,6 +193,7 @@
   <label class="orow"><span>Rung phản hồi</span><input type="checkbox" class="sw" id="oHap"></label>
   <label class="orow"><span>Giảm chuyển động<small>Bỏ rung màn hình, hiệu ứng nhẹ hơn</small></span><input type="checkbox" class="sw" id="oCalm"></label>
   <label class="orow"><span>Tự úp bài thua<small>Lúc so bài, thua thì úp, không lật cho cả bàn xem</small></span><input type="checkbox" class="sw" id="oMuck"></label>
+  <label class="orow"><span>Hoạt ảnh nhanh<small>Rút ngắn chia bài, lật bài, gom chip</small></span><input type="checkbox" class="sw" id="oNhip"></label>
   <div class="langRow" role="group" aria-label="Ngôn ngữ · Language" data-noi18n><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><button type="button" data-lang="vi">Tiếng Việt</button><button type="button" data-lang="en">English</button></div>
   <div class="langRow numRow" role="group" aria-label="Cách viết số · Number format" data-noi18n><b class="ib" aria-hidden="true">#</b><button type="button" data-num="dot">19.000</button><button type="button" data-num="comma">19,000</button></div>
   <div class="acct" id="acct" hidden style="margin-top:12px">

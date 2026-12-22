@@ -1919,3 +1919,20 @@ html body #stage #thrCard .whoN:not(#_):disabled{color:#c9bde2;opacity:1}.whoN s
 html body #stage #thrCard .px:not(#_){width:44px;height:44px;min-width:44px;min-height:44px;right:2px;top:2px}
 html body #stage #thrCard .thrOut:not(#_){min-height:44px;margin-top:2px}
 #thrCard{animation-name:theVao}@keyframes theVao{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* KE-HOACH-CARD-2, Đợt 0 và 1 */
+/* ô đặt trước nằm đúng trên nút cùng nghĩa: Xem/Bỏ trên FOLD, Theo trên CALL, chỗ RAISE để trống. Chữ nổi, không khung */
+#preAct{bottom:14px;display:grid;grid-template-columns:repeat(3,1fr)}
+html body #table #preAct label{min-height:52px;border:0;border-radius:0;box-shadow:none;background:none;color:#fff3cf;font:800 15px/1.1 var(--font);text-shadow:0 1px 3px #000,0 0 10px #000;white-space:nowrap}
+#preAct label[hidden]{display:none}
+#preAct input{appearance:none;width:20px;height:20px;flex:none;border-radius:50%;border:2px solid #f2bb48;background:rgba(3,5,16,.6)}
+#preAct input:checked{background:radial-gradient(circle,#ffe08a 0 45%,rgba(3,5,16,.6) 52%)}
+#preAct label:has(input:checked){color:#ffe08a}
+/* nhấn giữ để ALL-IN: vạch vàng chạy đầy trong 0,5 giây */
+#actions button,#rOk{touch-action:manipulation;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+#actions button{position:relative}
+#actions button::after,#rOk::after{content:'';position:absolute;left:8%;right:8%;bottom:0;height:4px;background:#ffe08a;box-shadow:0 0 10px #f2bb48;transform:scaleX(0);transform-origin:left;pointer-events:none}
+#actions button.dang::after,#rOk.dang::after{transform:scaleX(1);transition:transform .5s linear}
+/* đóng thanh tố */
+html body #table #raisePanel #rDong:not(#_){position:absolute;left:346px;top:338px;width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;background:radial-gradient(closest-side,rgba(3,5,16,.75) 40%,transparent)!important;color:#ffe08a!important}
+#rDong svg{width:22px;height:22px}

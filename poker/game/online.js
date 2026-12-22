@@ -185,7 +185,7 @@
     if (!myTurn && turnOpen) { turnOpen = false; I.cancelHero(); }
     if (myTurn && !turnOpen) openTurn(v.legal);
     const mine = v.players[HERO], inHand = me >= 0 && mine && mine.inHand && !mine.folded && !mine.allin && !v.done;
-    $('preAct').hidden = !(inHand && v.toAct !== HERO);
+    if (!myTurn) I.paintPre(inHand && v.toAct !== HERO);
     if (!inHand && G.pre) { G.pre = null; I.syncPre(); }
   }
   function openTurn(L) {

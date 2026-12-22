@@ -242,5 +242,14 @@
   };
   document.addEventListener('click', e => { if (!tipBox.hidden && !e.target.closest('#tipPick,#dTip')) tipClose(); });
 
+  // xong nhiệm vụ ngay trong bàn: app.js gọi doneQuests() trước và questPop(trước) sau khi ghi ván
+  const nvXong = () => { const v = LumaQuests.view(localStorage, LumaQuests.localDay()), m = {};
+    [['d', v.daily], ['w', v.weekly], ['a', v.ach]].forEach(([k, l]) => l.forEach(q => { if (q.done && !q.claimed) m[k + q.id] = q; })); return m; };
+  if (window.LumaQuests) {
+    G.doneQuests = nvXong;
+    G.questPop = truoc => { const m = nvXong(), moi = Object.keys(m).filter(k => !truoc[k]).map(k => m[k]); if (!moi.length) return; S('levelup');
+      LP.toast(moi.length > 1 ? `Xong ${moi.length} nhiệm vụ. Nhận thưởng ở Nhiệm vụ.` : `Xong nhiệm vụ: ${LpT(moi[0].t)}`, 3200); };
+  }
+
   go('Home');
 })();

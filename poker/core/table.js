@@ -88,7 +88,7 @@
     if (!L || seat !== L.seat) throw new Error('chưa tới lượt ghế ' + seat);
     var p = H.p[seat], s = T.seats[seat], ev = [];
     var type = a.type;
-    if (type === 'check' && !L.canCheck) type = 'call';
+    if (type === 'check' && !L.canCheck) throw new Error('không xem được, phải theo hoặc bỏ'); // không tự đổi thành theo: tốn chip ngoài ý người chơi
     if (type === 'call' && !L.canCall) type = 'check';
     if (type === 'fold') { p.folded = true; ev.push({ t: 'act', seat: seat, kind: 'fold' }); }
     if (type === 'check') ev.push({ t: 'act', seat: seat, kind: 'check' });
