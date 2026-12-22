@@ -136,6 +136,14 @@ test('Cầu vồng bị nổ lây: hai màu bằng nhau thì lấy màu số nh�
   assert.strictEqual(st.cleared.filter(c => c.c === 3).length, 0);
 });
 
+test('không có viên mới nhưng vẫn sinh viên đặc biệt: ghép 4 → viên xé ở ô vừa đổi', () => {
+  const g = C.newGame(cau(['..0..', '00100'].map(r => r), {}));
+  g.cells[1][4] = null;                                   // hàng đáy 0 0 1 0, viên 0 ở trên đổi xuống thành hàng 4
+  const st = C.swap(g, [2, 0], [2, 1]).steps.find(x => x.t === 'clear');
+  assert.deepStrictEqual(st.born.map(b => [b.s, b.x, b.y, b.c]), [['v', 2, 1, 0]]);
+  assert.strictEqual(C.left(g), 2);                       // viên xé cột vừa sinh + viên 1 đã đổi lên, nay rơi quanh nó
+});
+
 test('hết nước và bí nước đều báo thua nhẹ, hoàn tác được', () => {
   const het = C.newGame(Object.assign({}, DATA[0], {n: 1})), m = DATA[0].sol[0];
   const r = solSwap(het, m);
