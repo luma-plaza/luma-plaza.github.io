@@ -21,6 +21,34 @@ test('Kỹ năng cá mạnh hơn theo màu biến dị và có dòng số liệu
   const g = R.newGame(() => .5, 'koi', R.VARIANT_POWER.gold); assert(g.perk.jh > 2.0);
 });
 
+test('kỹ năng ghi "đổi làn nhanh" thì phải nhanh hơn cá thường, màu hiếm càng nhanh', () => {
+  const base = R.perkOf('none', 1).lane || .12;
+  for (const [id, p] of Object.entries(R.PERKS)) {
+    if (/đổi làn nhanh/i.test(p.text)) { assert(p.lane < base, id + ' ghi nhanh mà mất ' + p.lane + ' giây'); assert(R.perkOf(id, 2.2).lane < p.lane, id + ' cầu vồng phải nhanh hơn'); }
+    else assert(p.lane === undefined, id + ' đổi làn khác thường mà không ghi');
+  }
+});
+
+test('ngã rẽ hang: nhiều ngọc hơn hẳn hải lưu; tổng ngọc cả ván không lệch quá 10%; chướng ngại không đổi', () => {
+  const boi = (seed, chon, opt) => {                         // chon: -1 luôn rẽ hang, 1 luôn rẽ hải lưu, 0 xen kẽ
+    const g = R.newGame(R.mulberry(seed), 'none', 1, R.mulberry(seed + 999), opt), seen = new Set(), z = {n: 0, d: 0}, vat = new Set(); let d0 = 0, k = seed;
+    while (g.dist < 2500) {
+      g.hearts = 99; R.step(g, .05); const t = g.turns.find(t => !t.done); if (t && t.s - g.dist < 15) R.turnTry(g, t.fork ? chon || (k++ % 2 ? 1 : -1) : t.dir);
+      const re = g.chosenZone && g.dist < g.zoneUntil; if (re) z.d += g.dist - d0; d0 = g.dist;
+      for (const o of g.obs) { if (o.type === 'pearl' && !o.tier && o.z < g.dist && !seen.has(o)) { seen.add(o); if (re) z.n++; } if (R.TYPES[o.type] && !o.tier && !o.dyn) vat.add(o.type + o.lane + '@' + o.z.toFixed(2)); }
+    }
+    return {z, tong: seen.size, vat};
+  };
+  let c = [0, 0], h = [0, 0], moi = 0, cu = 0;
+  for (let i = 1; i <= 25; i++) {
+    const a = boi(i, -1), b = boi(i, 1), m = boi(i, 0), f = boi(i, 0, {flatPearl: true});
+    c[0] += a.z.n; c[1] += a.z.d; h[0] += b.z.n; h[1] += b.z.d; moi += m.tong; cu += f.tong;
+    assert.deepStrictEqual([...m.vat].sort(), [...f.vat].sort(), 'luật ngọc không được đổi chướng ngại');
+  }
+  assert(c[0] / c[1] > 1.5 * h[0] / h[1], 'hang ' + (c[0] / c[1] * 100).toFixed(1) + ' so với hải lưu ' + (h[0] / h[1] * 100).toFixed(1) + ' viên/100 m');
+  assert(Math.abs(moi / cu - 1) < .1, 'tổng ngọc mới/cũ ' + (moi / cu).toFixed(2));
+});
+
 test('cửa hàng: mua đủ Vàng, không mua hai lần, thiếu Vàng thì từ chối, chỉ dùng món đã có', () => {
   const sv = R.newSave();
   eq(R.buy(sv, 'trail:gold', 9).why, 'gold');

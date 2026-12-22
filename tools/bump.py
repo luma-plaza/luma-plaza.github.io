@@ -18,20 +18,20 @@ def htmls():
 def bump_files(names):
     for name in names:
         base = os.path.basename(name)
-        pat = re.compile(r'((?:src|href)="[^"#?]*' + re.escape(base) + r')\?v=(\d+)"')
+        pat = re.compile(r'((?:(?:src|href)=|"swim/[a-z-]+":)"[^"#?]*' + re.escape(base) + r')\?v=(\d+)"')
         pages = {h: rd(h) for h in htmls()}
         # chỉ khớp đúng đường dẫn (cùng thư mục cuối) để không nhầm tệp trùng tên
         hits = []
         for h, s in pages.items():
             for m in pat.finditer(s):
-                tgt = os.path.normpath(os.path.join(os.path.dirname(h), m.group(1).split('"')[1])).replace('\\', '/')
+                tgt = os.path.normpath(os.path.join(os.path.dirname(h), m.group(1).split('"')[-1])).replace('\\', '/')
                 if tgt == os.path.normpath(name).replace('\\', '/'): hits.append((h, int(m.group(2))))
         if not hits: print('! không thấy trang nào nạp', name, '(?v= chưa có?)'); continue
         nv = max(v for _, v in hits) + 1
         for h in {h for h, _ in hits}:
             s = pages[h]
             def sub(m):
-                tgt = os.path.normpath(os.path.join(os.path.dirname(h), m.group(1).split('"')[1])).replace('\\', '/')
+                tgt = os.path.normpath(os.path.join(os.path.dirname(h), m.group(1).split('"')[-1])).replace('\\', '/')
                 return m.group(1) + '?v=' + str(nv) + '"' if tgt == os.path.normpath(name).replace('\\', '/') else m.group(0)
             wr(h, pat.sub(sub, s))
         print(name, '→ ?v=' + str(nv), 'ở', len({h for h, _ in hits}), 'trang')
