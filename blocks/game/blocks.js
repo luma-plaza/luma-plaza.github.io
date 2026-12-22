@@ -287,7 +287,7 @@
     else if (m === 'ultra') val = fmt(Math.max(rec.ultra, score));
     else if (m === 'zen') val = '—';
     else val = fmt(Math.max(save.best, score));
-    $('bestLbl').textContent = lbl; $('best').textContent = val;
+    const LI = {'KỶ LỤC': 'trophy', 'THỜI GIAN': 'clock', 'CÒN LẠI': 'clock', 'ĐỐI THỦ': 'bolt', 'BÀI': 'goal'}; $('bestLbl').innerHTML = LpIc(LI[lbl] || 'trophy'); $('bestLbl').title = lbl[0] + lbl.slice(1).toLowerCase(); $('best').textContent = val;
     let bar, note;
     if (m === 'sprint') { const l = g ? g.lines : 0; bar = l / B.SPRINT_LINES; note = Math.max(0, B.SPRINT_LINES - l) + ' hàng nữa'; }
     else if (m === 'ultra') { bar = g ? g.stats.time / g.timeLimit : 0; note = 'Hết giờ là dừng'; }
@@ -295,12 +295,12 @@
     else if (m === 'versus') { bar = g ? Math.min(1, g.garbage / 8) : 0; note = g ? 'Rác chờ: ' + g.garbage : 'Đấu bot'; }
     else { const into = g ? g.lines % 10 : 0; bar = into / 10; note = (10 - into) + ' dòng nữa'; }
     $('lvBar').style.width = Math.min(1, bar) * 100 + '%';
-    $('lvNote').textContent = note;
+    $('lvNote').textContent = ''; $('lvNote').parentNode.title = note;
     $('goldToday').textContent = save.goldToday + '/' + B.DAILY_GOLD_CAP;
     const nt = B.nextTier(score), claimed = g ? g.claimed : 0;
     const prev = nt ? (B.REWARD_TIERS[B.REWARD_TIERS.indexOf(nt) - 1] || {score: 0}).score : 1;
     $('tierBar').style.width = (goldMode ? (nt ? Math.max(0, Math.min(1, (score - prev) / (nt.score - prev))) : 1) : 0) * 100 + '%';
-    $('nextTier').textContent = m === 'versus' ? 'Thắng bot: +' + B.VS_GOLD[g ? g.botLevel : curBot] + ' Vàng' : !goldMode ? 'Chế độ này không có Vàng' : save.goldToday >= B.DAILY_GOLD_CAP ? 'Đủ Vàng hôm nay' : nt ? 'Mốc ' + fmt(nt.score) + ' → +' + (nt.gold - claimed) : 'Mốc cao nhất';
+    $('nextTier').innerHTML = m === 'versus' ? '+' + B.VS_GOLD[g ? g.botLevel : curBot] + '<i class="goldDot"></i>' : !goldMode ? '—' : save.goldToday >= B.DAILY_GOLD_CAP ? '✓' : nt ? fmt(nt.score) + ' ›+' + (nt.gold - claimed) + '<i class="goldDot"></i>' : '★';
     $('botBox').hidden = !(g && g.vs);
     if (g && g.vs) $('botName').textContent = 'BOT ' + BLOCKS_BOT.LEVELS[g.botLevel].name.toUpperCase();
     preview('holdCv', g && g.hold, 14);

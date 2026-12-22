@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#110320">
   <title>LUMA BLOCKS — Xếp Hình Kiếm Vàng</title>
   <link rel="stylesheet" href="../kit/kit.css?v=97">
-  <link rel="stylesheet" href="game/blocks.css?v=110">
+  <link rel="stylesheet" href="game/blocks.css?v=111">
   <link rel="stylesheet" href="../kit/aaa.css?v=159">
   <link rel="stylesheet" href="../kit/ready.css?v=8">
 </head>
@@ -46,16 +46,16 @@
       </header>
 
       <section class="bxStats" aria-label="Thông số ván chơi">
-        <div class="wide"><small>ĐIỂM</small><b id="score">0</b></div>
-        <div><small>DÒNG</small><b id="lines">0</b></div>
-        <div><small id="bestLbl">KỶ LỤC</small><b id="best">0</b></div>
+        <div class="wide"><small aria-label="Điểm" title="Điểm"><svg class="lpic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/></svg></small><b id="score">0</b></div>
+        <div><small aria-label="Dòng" title="Dòng"><svg class="lpic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></small><b id="lines">0</b></div>
+        <div><small id="bestLbl" aria-label="Kỷ lục"></small><b id="best">0</b></div>
       </section>
 
       <section class="bxPlay">
         <aside class="bxSide">
-          <div class="bxBox"><small>GIỮ</small><canvas id="holdCv" width="60" height="52" aria-label="Khối đang giữ"></canvas></div>
-          <div class="bxBox"><small>CẤP <b id="level">1</b></small><div class="bar"><i id="lvBar"></i></div><span id="lvNote">10 dòng nữa</span></div>
-          <div class="bxBox bxGoldBox"><small>VÀNG NGÀY</small><b id="goldToday">0/35</b><div class="bar gold"><i id="tierBar"></i></div><span id="nextTier">Mốc 1.500</span></div>
+          <div class="bxBox"><small aria-label="Giữ" title="Giữ"><svg class="lpic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></small><canvas id="holdCv" width="60" height="52" aria-label="Khối đang giữ"></canvas></div>
+          <div class="bxBox" title="Cấp"><small aria-label="Cấp"><svg class="lpic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18l5-6 4 3 7-9M15 6h5v5"/></svg><b id="level">1</b></small><div class="bar"><i id="lvBar"></i></div><span id="lvNote">10 dòng nữa</span></div>
+          <div class="bxBox bxGoldBox" title="Vàng hôm nay"><small aria-label="Vàng hôm nay"><i class="goldDot"></i></small><b id="goldToday">0/35</b><div class="bar gold"><i id="tierBar"></i></div><span id="nextTier">Mốc 1.500</span></div>
         </aside>
 
         <div class="bxBoard" id="boardWrap">
@@ -65,7 +65,7 @@
         </div>
 
         <aside class="bxSide">
-          <div class="bxBox"><small>TIẾP</small>
+          <div class="bxBox"><small aria-label="Khối kế tiếp" title="Kế tiếp"><svg class="lpic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6l6 6-6 6M13 6l6 6-6 6"/></svg></small>
             <canvas id="next0" width="60" height="50" aria-label="Khối kế tiếp"></canvas>
             <canvas id="next1" width="60" height="46"></canvas>
             <canvas id="next2" width="60" height="46"></canvas>
@@ -76,29 +76,29 @@
       </section>
 
       <section class="bxPad" aria-label="Điều khiển">
-        <button data-act="left" aria-label="Sang trái"><svg><use href="#i-left"/></svg><span>Trái</span></button>
-        <button data-act="rotate" aria-label="Xoay"><svg><use href="#i-rot"/></svg><span>Xoay</span></button>
-        <button data-act="right" aria-label="Sang phải"><svg><use href="#i-right"/></svg><span>Phải</span></button>
-        <button data-act="hold" aria-label="Giữ khối"><svg><use href="#i-hold"/></svg><span>Giữ</span></button>
-        <button data-act="down" aria-label="Rơi nhanh"><svg><use href="#i-down"/></svg><span>Rơi</span></button>
-        <button data-act="drop" class="bxDrop" aria-label="Thả xuống ngay"><svg><use href="#i-drop"/></svg><span>Thả</span></button>
+        <button data-act="left" aria-label="Sang trái"><svg><use href="#i-left"/></svg></button>
+        <button data-act="rotate" aria-label="Xoay"><svg><use href="#i-rot"/></svg></button>
+        <button data-act="right" aria-label="Sang phải"><svg><use href="#i-right"/></svg></button>
+        <button data-act="hold" aria-label="Giữ khối"><svg><use href="#i-hold"/></svg></button>
+        <button data-act="down" aria-label="Rơi nhanh"><svg><use href="#i-down"/></svg></button>
+        <button data-act="drop" class="bxDrop" aria-label="Thả xuống ngay"><svg><use href="#i-drop"/></svg></button>
       </section>
     </main>
     <div role="status" id="toast" class="bxToast" hidden></div>
   </div>
 
   <script src="../kit/fullscreen.js?v=1"></script>
-<script src="../kit/quests.js?v=6"></script>
+<script src="../kit/quests.js?v=7"></script>
 <script src="../kit/dragscroll.js?v=1"></script>
 <script src="../kit/goldfx.js?v=1"></script>
 <script src="../kit/guide.js?v=5"></script>
 <script src="../kit/phone.js"></script>
   <script src="../kit/confirm.js?v=3"></script>
   <script src="../plaza/webbar.js?v=78"></script>
-  <script src="../kit/icons.js?v=2"></script>
+  <script src="../kit/icons.js?v=3"></script>
   <script src="core/tetris.js?v=7"></script>
   <script src="core/bot.js?v=1"></script>
   <script src="game/sound.js?v=1"></script>
-  <script src="game/blocks.js?v=120"></script>
+  <script src="game/blocks.js?v=121"></script>
 </body>
 </html>

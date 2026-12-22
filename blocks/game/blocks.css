@@ -357,3 +357,11 @@ html body #overlay#overlay#overlay .modes .mChip{flex:1 1 30%!important;min-heig
 /* ẩn cột bên khi đang ở menu (đỡ rối) */
 body.menuOn .bxSide{opacity:0;pointer-events:none}
 #overlay .modes .mChip{font-size:13px!important}
+
+/* HUD: nhãn chữ → biểu tượng */
+.bxStats small,.bxBox small{display:flex;align-items:center;justify-content:center;gap:4px}
+.bxStats .lpic,.bxBox .lpic{width:18px;height:18px;color:#b9a6dc}
+.bxBox small b{font:800 16px/1 "Be Vietnam Pro",sans-serif;color:#fff}
+.bxGoldBox .goldDot{width:18px;height:18px}
+#nextTier{display:inline-flex;align-items:center;justify-content:center;gap:2px;font-weight:700}#nextTier .goldDot{width:12px;height:12px}
+.bxPad button span{display:none}
