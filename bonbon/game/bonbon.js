@@ -491,6 +491,7 @@
     const s = endStep; endStep = null;
     setTimeout(() => {
       const o = $('ovl'), win = s.t === 'win';
+      o.classList.remove('lvMode');
       let gold = 0;
       if (win) { const r = M.claimLevel(save, g.lv.id, g.stars, todayIso()); persist(); gold = r.gold; addGold(gold); }
       if (win) {
@@ -513,15 +514,24 @@
     }, calm() ? 200 : 650);
   }
 
+  const CHAPS = ['Khai trương', 'Băng đường', 'Sô-cô-la đen', 'Tuyển chọn'];
   function showLevels() {
     const o = $('ovl');
-    o.innerHTML = `<h2>LUMA BONBON</h2><div class="sub">Chọn màn</div><div class="lvGrid">` +
-      LEVELS.map((lv, i) => {
-        const st = save.levels[lv.id] || 0, open = M.unlocked(save, LEVELS, i);
-        return `<button data-lv="${i}" ${open ? '' : 'disabled'} aria-label="Màn ${i + 1}"><span class="dia"><b data-noi18n>${i + 1}</b></span>` +
-          `<span class="ss" data-noi18n>${'★'.repeat(st)}<i>${'★'.repeat(3 - st)}</i></span></button>`;
-      }).join('') + `</div>` + (g ? `<div class="acts"><button class="btnGhost" data-go="close">Quay lại bàn</button></div>` : '');
+    const total = LEVELS.reduce((n, lv) => n + (save.levels[lv.id] || 0), 0);
+    let cur = 0, html = '';
+    LEVELS.forEach((lv, i) => {
+      const st = save.levels[lv.id] || 0, open = M.unlocked(save, LEVELS, i);
+      if (open && (!st || i === lvIndex)) cur = cur || i;
+      if (i % 10 === 0) html += (i ? '</div>' : '') + `<div class="chap">${CHAPS[i / 10] || ''}</div><div class="lvGrid">`;
+      html += `<button data-lv="${i}" ${open ? '' : 'disabled'} class="${i === lvIndex && g ? 'cur' : ''}" aria-label="Màn ${i + 1}"><span class="dia"><b data-noi18n>${i + 1}</b></span>` +
+        `<span class="ss" data-noi18n>${'★'.repeat(st)}<i>${'★'.repeat(3 - st)}</i></span></button>`;
+    });
+    o.classList.add('lvMode');
+    o.innerHTML = `<h2>LUMA BONBON</h2><div class="sub"><span data-noi18n>★ ${total}/${LEVELS.length * 3}</span></div>` +
+      `<div class="lvScroll">${html}</div></div>` + (g ? `<div class="acts"><button class="btnGhost" data-go="close">Quay lại bàn</button></div>` : '');
     o.hidden = false;
+    const tgt = o.querySelector(`[data-lv="${g ? lvIndex : cur}"]`);
+    if (tgt) tgt.scrollIntoView({block: 'center'});
   }
 
   $('ovl').addEventListener('click', e => {

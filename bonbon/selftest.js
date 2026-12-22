@@ -31,7 +31,7 @@ test('cùng hạt giống → cùng bàn; khác hạt giống → khác bàn', (
   assert.notDeepStrictEqual(a.cells, c.cells);
 });
 
-test('bàn mở đầu của mọi màn mẫu: không có hàng ghép sẵn và luôn có nước đi (6 màn × 25 hạt giống)', () => {
+test('bàn mở đầu của mọi màn mẫu: không có hàng ghép sẵn và luôn có nước đi (mọi màn × 25 hạt giống)', () => {
   for (const lv of LEVELS) for (let s = 1; s <= 25; s++) {
     const g = M.newGame(lv, s);
     assert.strictEqual(M.findGroups(g).length, 0, lv.id + ' seed ' + s);
@@ -41,7 +41,7 @@ test('bàn mở đầu của mọi màn mẫu: không có hàng ghép sẵn và 
 });
 
 test('ô khoét (dấu cách) không thuộc bàn và luôn trống', () => {
-  const g = M.newGame(LEVELS[3], 5);
+  const g = M.newGame(LEVELS.find(l => l.map[0][0] === ' ' && l.map[7][7] === ' ' && l.map[3][3] !== ' '), 5);
   assert.strictEqual(g.mask[0][0], false); assert.strictEqual(g.cells[0][0], null);
   assert.strictEqual(g.mask[7][7], false); assert.strictEqual(g.mask[3][3], true);
 });
@@ -288,7 +288,7 @@ test('xáo bàn: sau khi xáo không có hàng sẵn và có nước đi, giữ 
 });
 
 /* ---------- chơi thử hàng loạt ---------- */
-test('bot chơi 6 màn × 30 hạt giống: không lỗi, bàn luôn đầy, không còn hàng sẵn, chưa hết thì còn nước', () => {
+test('bot chơi mọi màn × 30 hạt giống: không lỗi, bàn luôn đầy, không còn hàng sẵn, chưa hết thì còn nước', () => {
   let wins = 0, games = 0;
   for (const lv of LEVELS) for (let s = 1; s <= 30; s++) {
     const g = M.newGame(lv, s * 7919); games++;
@@ -308,6 +308,18 @@ test('bot chơi 6 màn × 30 hạt giống: không lỗi, bàn luôn đầy, kh�
 });
 
 /* ---------- lưu + Vàng ---------- */
+test('40 màn: đủ số, mã không trùng, mốc sao tăng dần, độ khó vừa sức bot (bonbon/core/bot.js)', () => {
+  const B = require('./core/bot.js');
+  assert.strictEqual(LEVELS.length, 40);
+  assert.strictEqual(new Set(LEVELS.map(l => l.id)).size, 40);
+  for (const lv of LEVELS) {
+    assert.ok(lv.stars[0] < lv.stars[1] && lv.stars[1] < lv.stars[2], lv.id + ' mốc sao');
+    assert.ok(lv.moves >= 12 && lv.moves <= 45, lv.id + ' số lượt');
+    const r = B.winRate(lv, 24, .75, 31337);
+    assert.ok(r.rate >= lv.t - .25, lv.id + ' khó hơn dự tính: ' + r.rate + ' < ' + lv.t);
+  }
+});
+
 test('Vàng theo sao mới: 3 sao lần đầu = 3 Vàng, chơi lại chỉ tính sao tăng, trần 35/ngày', () => {
   const s = M.newSave();
   assert.strictEqual(M.claimLevel(s, 'L1', 2, 'd1').gold, 2);

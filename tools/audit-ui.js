@@ -9,7 +9,22 @@
     // bảng đang đóng kiểu "mờ hẳn + không bấm được" (opacity 0 ở chính nó hoặc tổ tiên) thì coi như ẩn
     if (s.pointerEvents === 'none' && (r.bottom <= 0 || r.top >= vh || r.right <= 0 || r.left >= vw)) return false; // bảng đóng trượt ra ngoài màn
     if (s.pointerEvents === 'none') for (let p = e; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).opacity === '0') return false;
+    // nằm trong vùng cuộn nhưng đang cuộn khuất hẳn → chưa thấy, không tính
+    for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) {
+      const ps = getComputedStyle(p);
+      if (/auto|scroll|hidden/.test(ps.overflowX + ps.overflowY)) { const pr = p.getBoundingClientRect(); if (r.bottom <= pr.top || r.top >= pr.bottom || r.right <= pr.left || r.left >= pr.right) return false; }
+    }
+    // bị lớp phủ (không phải nút) che kín tâm → không bấm được, không tính; bị NÚT khác che thì vẫn tính để bắt lỗi đè nhau
+    const cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2;
+    if (cx > 0 && cy > 0 && cx < vw && cy < vh) { const t = document.elementFromPoint(cx, cy);
+      if (t && !e.contains(t) && !t.contains(e) && !t.closest('button,a[href],[role=button],input,label')) return false; }
     return true; };
+  // khung thấy được thật: cắt theo các vùng cuộn/ẩn tràn bao quanh
+  const clip = e => { let r = e.getBoundingClientRect(); r = {left: r.left, top: r.top, right: r.right, bottom: r.bottom};
+    for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) { const ps = getComputedStyle(p);
+      if (/auto|scroll|hidden/.test(ps.overflowX + ps.overflowY)) { const q = p.getBoundingClientRect();
+        r = {left: Math.max(r.left, q.left), top: Math.max(r.top, q.top), right: Math.min(r.right, q.right), bottom: Math.min(r.bottom, q.bottom)}; } }
+    return r; };
   const name = e => (e.id ? '#' + e.id : '') + (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/).join('.') : '') || e.tagName;
   const label = e => name(e) + ' "' + (e.getAttribute('aria-label') || e.textContent || '').trim().slice(0, 18) + '"';
   const btns = [...document.querySelectorAll('button,a[href],[role=button],input,label')].filter(e => vis(e) && !e.closest('.sr'));
@@ -34,7 +49,7 @@
   });
   for (let i = 0; i < btns.length; i++) for (let j = i + 1; j < btns.length; j++) {
     const a = btns[i], b = btns[j]; if (a.contains(b) || b.contains(a)) continue;
-    const p = a.getBoundingClientRect(), q = b.getBoundingClientRect();
+    const p = clip(a), q = clip(b);
     const w = Math.min(p.right, q.right) - Math.max(p.left, q.left), h = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top);
     if (w > 3 && h > 3) out.push('ĐÈ NHAU: ' + label(a) + ' và ' + label(b));
   }

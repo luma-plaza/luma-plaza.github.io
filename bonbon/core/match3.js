@@ -526,6 +526,7 @@
   function finish(g, steps) {
     if (allDone(g) && (!scoreOnly(g) || g.moves <= 0)) {
       g.won = true;
+      g.movesLeftAtWin = g.moves;
       bonusRain(g, steps);
       g.over = true;
       g.stars = Math.max(1, starsOf(g));

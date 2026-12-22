@@ -16,7 +16,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 svg{display:block}
 
 /* thanh trên */
-.bbTop{width:432px;height:52px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bbTop{position:relative;z-index:6;width:432px;height:52px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .bbTop .bxBack{min-height:44px;padding:0 6px;color:var(--amber)}
 .bbTitle{font:900 19px/1 "Be Vietnam Pro",sans-serif;letter-spacing:3px;color:#ffeac0;text-shadow:0 2px #6b2a14,0 0 18px rgba(251,197,67,.45)}
 .bbGold{min-height:44px;display:flex;align-items:center;gap:6px;font:800 18px/1 "Be Vietnam Pro",sans-serif;color:#ffe9a3;text-shadow:var(--tsh)}
@@ -75,14 +75,24 @@ svg{display:block}
 .bbOvl .acts{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:6px}
 .bbOvl .acts .gold{min-width:240px;min-height:52px;font-size:18px}
 .bbOvl .acts .btnGhost{min-height:44px;padding:0 16px}
-.lvGrid{display:grid;grid-template-columns:repeat(3,96px);gap:18px 22px;margin:8px 0}
-.lvGrid button{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:96px}
-.lvGrid .dia{width:58px;height:58px;display:grid;place-items:center;transform:rotate(45deg);
+.bbOvl.lvMode{background:radial-gradient(90% 60% at 50% 40%,rgba(42,10,20,.97),rgba(8,2,5,.99));justify-content:flex-start;padding:calc(58px + env(safe-area-inset-top)/var(--k,1)) 0 calc(14px + env(safe-area-inset-bottom)/var(--k,1))}
+.bbOvl.lvMode h2{display:none}
+#stage:has(.bbOvl.lvMode:not([hidden])) .bbBar{visibility:hidden}
+.lvScroll{flex:1;min-height:0;width:100%;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:center;
+  -webkit-mask:linear-gradient(transparent,#000 18px,#000 calc(100% - 18px),transparent);mask:linear-gradient(transparent,#000 18px,#000 calc(100% - 18px),transparent);padding:10px 0 18px}
+.lvScroll::-webkit-scrollbar{display:none}
+.chap{margin:14px 0 4px;font:800 13px/1 "Be Vietnam Pro",sans-serif;letter-spacing:4px;text-transform:uppercase;color:#e9c27a;text-shadow:var(--tsh)}
+.chap::before,.chap::after{content:'';display:inline-block;width:34px;height:1px;margin:0 10px;vertical-align:middle;background:linear-gradient(90deg,transparent,#e9c27a)}
+.chap::after{transform:scaleX(-1)}
+.lvGrid{display:grid;grid-template-columns:repeat(4,76px);gap:6px 10px;margin:4px 0}
+.lvGrid button.cur .dia{box-shadow:0 0 0 3px #fff3cf,0 0 18px rgba(255,209,92,.8)}
+.lvGrid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:80px}
+.lvGrid .dia{width:44px;height:44px;display:grid;place-items:center;transform:rotate(45deg);
   background:linear-gradient(135deg,#ffe69a,#c98924);box-shadow:0 4px 12px #000a}
-.lvGrid .dia b{transform:rotate(-45deg);font:900 22px/1 "Be Vietnam Pro",sans-serif;color:#3a1608}
+.lvGrid .dia b{transform:rotate(-45deg);font:900 18px/1 "Be Vietnam Pro",sans-serif;color:#3a1608}
 .lvGrid button:disabled .dia{background:linear-gradient(135deg,#6b5050,#3a2626)}
 .lvGrid button:disabled .dia b{color:#c9a8a0}
-.lvGrid .ss{font-size:13px;letter-spacing:2px;color:#ffd15c;text-shadow:var(--tsh);min-height:16px}
+.lvGrid .ss{font-size:12px;letter-spacing:1px;color:#ffd15c;text-shadow:var(--tsh);min-height:16px}
 .lvGrid .ss i{color:#5b4040;font-style:normal}
 
 .bbToast{position:absolute;left:50%;top:22%;transform:translateX(-50%);z-index:6;font:800 18px/1.2 "Be Vietnam Pro",sans-serif;color:#fff3c4;
