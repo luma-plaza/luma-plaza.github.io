@@ -27,13 +27,54 @@ test('60 câu, 5 khay × 12, N từ 2 tới 7 không giảm, khay không quá 6�
   assert.strictEqual(DATA[0].n, 2); assert.strictEqual(DATA[59].n, 7);
 });
 
-test('mỗi khay có vài hình; viên đặc biệt đặt sẵn chỉ từ khay 3; không câu nào trùng (kể cả lật ngang, đổi màu)', () => {
+test('mỗi khay có vài hình; viên đặc biệt đặt sẵn chỉ từ khay 3', () => {
   for (let t = 1; t <= 5; t++) {
     const list = DATA.filter(l => l.tray === t);
     assert.ok(new Set(list.map(l => l.map.map(r => r.replace(/[^ ]/g, '#')).join('/'))).size >= 3, 'khay ' + t);
     assert.strictEqual(list.some(hasSpecial), t >= 3, 'khay ' + t);
   }
-  assert.strictEqual(new Set(DATA.map(l => { const g = C.newGame(l); return T.canon(g.cells, g.mask); })).size, 60);
+});
+
+test('không câu nào trùng, kể cả dịch chuyển, lật ngang, đổi màu', () => {
+  assert.strictEqual(new Set(DATA.map(l => T.canon(C.newGame(l).cells))).size, 60);
+  // cùng viên đặt ở chỗ khác trên bàn rộng hơn vẫn phải tính là một
+  assert.strictEqual(T.canon(C.newGame(cau(['00 ', '1.1'])).cells), T.canon(C.newGame(cau(['....', '.22.', '.3.3'])).cells));
+});
+
+test('hai câu đứng cạnh nhau khác hình bàn và khác các nước giải', () => {
+  for (let i = 1; i < DATA.length; i++) {
+    assert.notStrictEqual(T.shapeOf(DATA[i]), T.shapeOf(DATA[i - 1]), DATA[i].id + ' hình');
+    assert.notStrictEqual(T.relative(DATA[i].sol), T.relative(DATA[i - 1].sol), DATA[i].id + ' nước giải');
+  }
+});
+
+test('khay cắt gọn: hàng và cột ngoài mép đều có viên', () => {
+  for (const l of DATA) {
+    const g = C.newGame(l), has = (xs, ys) => ys.some(y => xs.some(x => g.cells[y][x]));
+    const X = Array.from({length: g.W}, (_, i) => i), Y = Array.from({length: g.H}, (_, i) => i);
+    assert.ok(has(X, [0]) && has(X, [g.H - 1]) && has([0], Y) && has([g.W - 1], Y), l.id);
+  }
+});
+
+test('câu 1: hai nhóm rời nhau, chỉ có 2 nước, đi nước nào trước cũng thắng', () => {
+  const moves = C.legalMoves(C.newGame(DATA[0]));
+  assert.strictEqual(moves.length, 2);
+  for (const order of [moves, moves.slice().reverse()]) {
+    const g = C.newGame(DATA[0]);
+    for (const m of order) { const r = C.swap(g, m.a, m.b); assert.ok(r.ok); assert.strictEqual(r.steps.filter(s => s.t === 'clear').length, 1); }
+    assert.ok(g.won);
+  }
+});
+
+test('câu phải TẠO viên đặc biệt rồi dùng: khay 3 ≥ 3, khay 4 và 5 ≥ 5 (đúng với MỌI lời giải ngắn nhất)', () => {
+  const count = [0, 0, 0, 0, 0];
+  for (const l of DATA) {
+    if (!T.makesAndUses(l, l.sol)) continue;
+    const all = T.allSolutions(l);
+    if (all && all.every(s => T.makesAndUses(l, s))) count[l.tray - 1]++;
+  }
+  console.log('       (theo khay: ' + count.join(' / ') + ')');
+  assert.ok(count[2] >= 3 && count[3] >= 5 && count[4] >= 5);
 });
 
 test('khay mở đầu: không lơ lửng, không có hàng ghép sẵn', () => {
