@@ -94,13 +94,13 @@
   };
   // nút chọn ngôn ngữ dùng chung: <button data-lang="vi|en"> (đặt trong khối data-noi18n để tên ngôn ngữ không bị dịch)
   document.addEventListener('click', e => {
-    const b = e.target && e.target.closest && e.target.closest('[data-lang]'); if (!b) return;
+    const b = e.target && e.target.closest && e.target.closest('button[data-lang]'); if (!b) return;
     const l = b.getAttribute('data-lang'); if (l !== 'vi' && l !== 'en') return;
     e.preventDefault(); if (l !== lang) api.set(l);
   }, true);
   // nút chọn cách viết số: <button data-num="dot|comma">
   document.addEventListener('click', e => {
-    const b = e.target && e.target.closest && e.target.closest('[data-num]'); if (!b) return;
+    const b = e.target && e.target.closest && e.target.closest('button[data-num]'); if (!b) return; // chỉ nút: <html> cũng mang data-num, đừng chặn mọi cú bấm
     const v = b.getAttribute('data-num') === 'comma' ? 'comma' : 'dot';
     e.preventDefault(); if ((prefs.num === 'comma' ? 'comma' : 'dot') === v) return;
     let p = {}; try { p = JSON.parse(localStorage.getItem('lpPrefs') || '{}') || {}; } catch (er) { p = {}; }

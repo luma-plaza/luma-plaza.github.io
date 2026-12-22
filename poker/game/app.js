@@ -952,10 +952,10 @@
     // lật bài khoe: khi bài mình chưa hiện cho cả bàn (thắng không ai theo, đã bỏ, đã úp)
     const canShow = !G.tut && H.hole[HERO] && !(H.shown && H.shown[HERO]) && !((sd && !me.folded && !(H.mucked && H.mucked[HERO])) || (H.revealed && !me.folded)) && (net > 0 || me.folded || (H.mucked && H.mucked[HERO]));
     const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-    box.className = kind;
+    box.className = kind + (canShow ? ' cs' : '');
     box.innerHTML = `<div class="heI"><div class="heT">${title}</div>${sub ? `<div class="heS">${esc(sub)}</div>` : ''}<div class="heP">Pot ${fmt(pot)}</div>`
       + (r ? `<div class="heC"><i>AI CHẤM</i> <b>${'★'.repeat(r.stars)}<em>${'★'.repeat(3 - r.stars)}</em></b>${err ? `<span>${esc(err)}</span>` : ''}</div>` : '')
-      + `</div>${canShow ? '<button type="button" class="heShow" aria-label="Lật bài khoe cả bàn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>KHOE BÀI</button>' : ''}<button type="button" class="heGo">VÁN TIẾP ›<s style="animation-duration:${ms}ms"></s></button>`;
+      + `${canShow ? '<button type="button" class="heShow" aria-label="Lật bài khoe cả bàn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>KHOE BÀI</button>' : ''}</div><button type="button" class="heGo">VÁN TIẾP ›<s style="animation-duration:${ms}ms"></s></button>`;
     box.hidden = false; void box.offsetWidth; box.classList.add('on');
     await new Promise(res => {
       let done = false; const fin = () => { if (done) return; done = true; clearTimeout(tm); clearInterval(iv); res(); };
