@@ -2,14 +2,14 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 22/12/2026, bởi Claude; web `lpz-v339`, Card `lp-v141`)
+## Hiện tại (cập nhật 22/12/2026, bởi Claude; web `lpz-v343`, Card `lp-v142`)
 
 - **Mục tiêu đang theo**: nâng cấp **chiều dọc** toàn Plaza (`docs/KE-HOACH-AAA.md`); mở rộng nội dung để sau.
 - **Vừa xong, đã lên web 22/12 (`lpz-v336` = v0.3.36, Card `lp-v141`, commit `fd1294d`; máy chủ bản `4159a80d`)**:
   - **Bỏ gọi thoại, nhắn tin 1-1 bản mới** (`docs/KE-HOACH-CHAT.md`, có cả phần chưa làm như thông báo khi đóng web): `plaza/nhan-tin.js`, `kit/friends-live.js`, `server/src/friends.js`. Quay lại máy chủ bản cũ là mất tin nhắn.
   - **Số phiên bản tự theo build** (`tools/bump.py`). **Plaza và Card hết xóa kho ngoại tuyến của nhau** (`sw.js`, `poker/sw.js`).
   - Đã kiểm: `npm test`, `thu-chat.js` (3 cỡ máy, và web thật), `thu-offline.js` đều đạt. Dấu "đã xem" hỏng 1 lần ngay sau khi đổi máy chủ, 12 lần chạy lại đều đạt, chưa rõ nguyên nhân.
-- **Trả nợ 22/12, đã commit, CHƯA đẩy web, CHƯA đẩy máy chủ** (`lpz-v341`, Card `lp-v142`). **Phải đẩy máy chủ trước, web sau** (web mới gọi lệnh `bye`; máy chủ cũ không hiểu thì nút xóa báo "Chưa xóa được").
+- **Trả nợ 22/12, đã lên web** (`lpz-v343`, Card `lp-v142`) **và máy chủ** (bản `18541225`). Quay lại máy chủ bản cũ thì nút xóa hồ sơ báo "Chưa xóa được".
   - Xóa hồ sơ bạn bè: lệnh `bye` ở `server/src/friends.js`, `LumaFriendsLive.forget()` ở `kit/friends-live.js`. Có ở cuối bảng Bạn bè (không cần đăng nhập) và trong nút "Xóa dữ liệu trên máy chủ" của Plaza, Card. Xóa xong đặt `lpFrOff`, không tự tạo mã mới tới khi bấm "Tạo hồ sơ mới".
   - Vào Card không còn làm mất kỷ lục trên bảng điểm bạn bè (máy chủ giữ thống kê khi hồ sơ gửi lên không kèm).
   - Tab cũ của Card không ghi đè món vừa mua hay vừa đổi: `eqAt` trong ví, `keepOwned()` gọi cả trong `pullSW()`.
@@ -36,7 +36,7 @@
   4. Máy xèng, Đoán lá, Đợt C, đổi kiểu số; chuyển cảnh vào ra từng game, chỗ nào khựng thì báo.
   5. Nhắn tin với một người bạn: ô gõ có nằm ngay trên bàn phím không, tin tới có nhanh không, "Đã xem" có hiện không. Ngoại tuyến: mở Plaza, vào Card, chờ nửa phút, bật chế độ máy bay, mở lại cả hai.
   6. Cho xóa hay không 4 tệp Swim cũ (1,5 MB): `swim/audio/bgm-swim.m4a`, `swim/models/swim.glb`, `swim/img/bg-menu.webp`, `swim/img/menu-hero.webp`.
-- **Việc tiếp theo**: 0. Sếp duyệt đẩy máy chủ rồi đẩy web `lpz-v341`. 1. Sếp thử Bonbon trên điện thoại (`bonbon/index.html?fps=1`). 2. Sửa Sảnh 3D, Swim, Reef, mini game Card theo số đo và góp ý của Sếp. 3. Đợt kế trong `docs/KE-HOACH-AAA.md`.
+- **Việc tiếp theo**: 1. Sếp thử Bonbon trên điện thoại (`bonbon/index.html?fps=1`). 2. Sửa Sảnh 3D, Swim, Reef, mini game Card theo số đo và góp ý của Sếp. 3. Đợt kế trong `docs/KE-HOACH-AAA.md`.
 - **Lệnh** (từ gốc dự án): chạy thử `python -m http.server 8741 --bind 127.0.0.1`; kiểm `npm test`; xem và đo `node tools/xem-{swim,reef,bonbon,look,sanh,mini,goiy}.js <thư-mục-ảnh>`; `node tools/{thu-back,thu-vuot,do-chuyen,thu-offline}.js`; nhắn tin: `cd server; npx wrangler dev --port 8787` rồi từ gốc `node tools/thu-chat.js <thư-mục-ảnh> [360x640|390x844|412x915] [lệch-cổng] [vi|en]` (thêm biến `WEB=https://luma-plaza.github.io` là thử web thật, có tạo tài khoản thử); tăng phiên bản `python tools/bump.py <tệp…> --build` (Poker: `--poker`) rồi `node tools/kiem-tham-chieu.js`. Đẩy web và `cd server; npx wrangler deploy` phải **xin Sếp từng lần**; `git fetch` trước khi đẩy.
 - **Đừng vấp**:
   1. Nhiều phiên cùng repo: chỉ `git add` tệp của mình; web mới hơn thì gộp ở `git worktree` riêng.
