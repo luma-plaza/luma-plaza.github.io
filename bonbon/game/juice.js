@@ -196,7 +196,12 @@
     for (const h of s.hits) {
       const t = geo.has(key(h.x, h.y)) ? geo.get(key(h.x, h.y)) : combo ? main : BASE + 20; hit.set(key(h.x, h.y), t);
       const a = art(h, true);
-      at(t, () => { if (a) shatter(h.x, h.y, a.spr, a.id, {c: h.k === 'choc' ? -1 : 1, power: .75, size: .8}); Snd(h.k); });
+      at(t, () => {
+        if (h.k === 'ice') { nut(h.x, h.y); if (a) shatter(h.x, h.y, a.spr, a.id, {c: 5, power: a.con ? .4 : .8, size: a.con ? .45 : .8}); }
+        else if (h.k === 'box' && a) { moHop(h.x, h.y, a.spr, a.con); if (!a.con) dust(h.x, h.y, 10, 220); }
+        else if (a) shatter(h.x, h.y, a.spr, a.id, {c: -1, power: .75, size: .8});
+        Snd(h.k);
+      });
     }
     if (gather.size) { at(60, () => Snd('gom')); end = Math.max(end, 200); }
     if (!s.bonus || !s.fired.length) at(main === BASE ? BASE : main + 40, () => Snd('match', {chain: s.chain || 1}));
@@ -241,6 +246,12 @@
     return go;
   }
 
+  // vật cản: băng nứt (vết nứt trắng tỏa ra) · hộp 2 lớp tuột nơ, hộp 1 lớp bật cả nắp lên
+  function nut(x, y) { const r = []; for (let i = 0; i < 6; i++) { let a = i * 1.047 + rnd(-.3, .3), l = 0; const p = [[0, 0]]; for (let j = 0; j < 3; j++) { l += rnd(.12, .2); a += rnd(-.35, .35); p.push([Math.cos(a) * l, Math.sin(a) * l]); } r.push(p); } add({k: 'nut', x, y, r, dur: 340}); }
+  function moHop(x, y, spr, con) {
+    const s = spr.width, q = con ? .56 : 1, id = 'hop' + (con ? 1 : 0) + s, c = cut[id] || (cut[id] = canvas(s * q, s * q, c => { if (con) { c.beginPath(); c.arc(s * q / 2, s * q / 2, s * q / 2, 0, 7); c.clip(); } c.drawImage(spr, -s * (1 - q) / 2, -s * (1 - q) / 2); }));
+    shards.push({c, x: px(x), y: px(y), vx: rnd(-70, 70), vy: con ? -230 : -330, a: 0, va: rnd(-5, 5), f: 0, vf: con ? 0 : rnd(4, 7), w: C * q, h: C * q, g: 900, life: .75, age: 0, grow: con ? .3 : .55});
+  }
   // cú quyết định: bàn tối đi trong lúc chậm, rồi bùng sáng từ đúng chỗ vỡ
   function toiBan(v, ms) { dimTo = v; dimT0 = gio(); dimT1 = dimT0 + ms; }
   function bung(x, y, nhe) {
@@ -268,7 +279,8 @@
   function sprite(c, x, y, r, al) { cx.globalAlpha = al; cx.drawImage(c, x - r, y - r, r * 2, r * 2); }
   function drawFx(f, now) {
     const u = now - f.t0, p = u / f.dur, X = px(f.x), Y = px(f.y); if (p < 0) return;
-    if (f.k === 'spark') { const r = C * (.5 + .55 * p); sprite(glow(f.rgb, 1), X, Y, r, (1 - p) * f.al); }
+    if (f.k === 'nut') { const q = cl(p * 3); cx.globalAlpha = 1 - cl((p - .4) / .6); cx.strokeStyle = '#f2fdff'; cx.lineWidth = 1.8; cx.beginPath(); for (const l of f.r) l.forEach((o, i) => i / 3 <= q && (i ? cx.lineTo(X + o[0] * C, Y + o[1] * C) : cx.moveTo(X, Y))); cx.stroke(); }
+    else if (f.k === 'spark') { const r = C * (.5 + .55 * p); sprite(glow(f.rgb, 1), X, Y, r, (1 - p) * f.al); }
     else if (f.k === 'flash') { sprite(glow(f.rgb, 1), X, Y, C * f.r * (.65 + .5 * out3(p)), Math.pow(1 - p, 1.6) * (f.al || 1)); }
     else if (f.k === 'ring') { const r = C * f.r * 1.35 * out3(p); sprite(ring(), X, Y, r, Math.pow(1 - p, 2.4)); }
     else if (f.k === 'charge') {
@@ -334,5 +346,5 @@
     const a = shakeAmp * k * .55; wrap.style.transform = 'translate(' + (Math.sin(t / 13) * a).toFixed(2) + 'px,' + (Math.sin(t / 10.3 + 1.4) * a).toFixed(2) + 'px) scale(' + (1 + z).toFixed(4) + ')';
   }
 
-  window.BonbonJuice = {init, resize, reset, flushArt, warm, plan, draw, push, land, pop, moved, shape, dim, dust, fly, flyEnd, at, gio, toc, xa, toiBan, bung, get tocDo() { return gToc; }, get stats() { return {bay: bay.length, shards: shards.length, bits: bits.length, fx: fx.length, evs: evs.length}; }};
+  window.BonbonJuice = {init, glow, resize, reset, flushArt, warm, plan, draw, push, land, pop, moved, shape, dim, dust, fly, flyEnd, at, gio, toc, xa, toiBan, bung, get tocDo() { return gToc; }, get stats() { return {bay: bay.length, shards: shards.length, bits: bits.length, fx: fx.length, evs: evs.length}; }};
 })();

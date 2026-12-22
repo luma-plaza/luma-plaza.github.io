@@ -8,7 +8,8 @@
   let ac = null, master = null, wet = null, noiseBuf = null, unlocked = false;
   // thang ngũ cung giọng Fa (C D F G A), cùng giọng với nhạc nền: chuỗi nổ càng dài nốt càng cao, nghe thành giai điệu
   const PENTA = [261.63, 293.66, 349.23, 392, 440, 523.25, 587.33, 698.46, 784, 880, 1046.5, 1174.7, 1396.9, 1568, 1760, 2093];
-  const note = i => PENTA[Math.max(0, Math.min(PENTA.length - 1, i))];
+  // đo 22/12: bài bản đồ giọng Fa, bài lúc chơi giọng Sol, nên lúc chơi cả thang chuông nâng một cung (Sol La Si Rê Mi)
+  const note = i => PENTA[Math.max(0, Math.min(PENTA.length - 1, i))] * (want === 'play' ? 1.12246 : 1);
 
   function ctx() {
     if (ac) return ac;
@@ -138,7 +139,7 @@
         if (!goal) continue;                                  // bài chưa cần thì chưa tải
         t.el = new Audio(t.src); t.el.loop = true;
         t.gain = ac.createGain(); t.gain.gain.value = 0;
-        ac.createMediaElementSource(t.el).connect(t.gain).connect(musicBus());
+        ac.createMediaElementSource(t.el).connect(t.gain).connect(musicBus()); t.el.playbackRate = nhanh;
       }
       clearTimeout(t.stop);
       const now = ac.currentTime, p = t.gain.gain, v = p.value;
@@ -150,7 +151,14 @@
   }
   // nổ lớn: nhạc lùi xuống một nhịp rồi trở lại
   let bus = null;
-  function musicBus() { if (!bus) { bus = ac.createGain(); bus.connect(ac.destination); } return bus; }
+  function musicBus() { if (!bus) { bus = ac.createGain(); loc = ac.createBiquadFilter(); loc.type = 'lowpass'; loc.Q.value = .5; loc.frequency.value = tan(sangNay); bus.connect(loc).connect(ac.destination); } return bus; }
+  /* nhạc theo nhịp chơi: sang 0..1 mở dần bộ lọc (yên thì khép, nổ dây chuyền thì sáng lên), toc > 1 dồn nhanh ở năm lượt cuối (giữ nguyên cao độ) */
+  let loc = null, sangNay = 1, nhanh = 1; const tan = v => 900 * Math.pow(20, v);        // 0 → 900 Hz, .5 → 4 kHz, 1 → 18 kHz
+  function sac(sang, ms, toc) {
+    if (toc && toc !== nhanh) { nhanh = toc; const e = tracks.play.el; if (e) { e.preservesPitch = true; e.playbackRate = toc; } }
+    if (sang === sangNay) return; sangNay = sang; if (!loc) return;
+    const f = loc.frequency, n = ac.currentTime, c = f.value; f.cancelScheduledValues(n); f.setValueAtTime(c, n); f.exponentialRampToValueAtTime(tan(sang), n + (ms || 400) / 1000);
+  }
   function dip(v, ms) {
     if (!unlocked || !ctx()) return; const p = musicBus().gain, n = ac.currentTime, c = p.value;
     p.cancelScheduledValues(n); p.setValueAtTime(c, n); p.linearRampToValueAtTime(v, n + .08); p.setValueAtTime(v, n + ms / 1000); p.linearRampToValueAtTime(1, n + ms / 1000 + .6);
@@ -169,5 +177,5 @@
   addEventListener('pagehide', () => { for (const t of Object.values(tracks)) if (t.el) t.el.pause(); });
   addEventListener('pageshow', e => { if (e.persisted) applyMusic(); });
   addEventListener('storage', e => { if (e.key === 'lpPrefs') applyMusic(); });
-  window.BonbonSound = {play, unlock, music, tracks, dip, get ready() { return !!buf; }, get shift() { return shift; }};
+  window.BonbonSound = {play, unlock, music, tracks, dip, sac, get ready() { return !!buf; }, get shift() { return shift; }};
 })();

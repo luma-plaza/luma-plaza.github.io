@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Thử Bonbon bằng Chrome ẩn: không mất kết quả khi tắt trang, ván dở mở lại đúng, số trên quầy khớp luật.
-   Chạy: node tools/thu-bonbon.js [thư-mục-ảnh]   → in từng mục, mã 1 nếu có mục hỏng (khoảng 1 phút, các mục chạy song song)
+   Chạy: node tools/thu-bonbon.js [thư-mục-ảnh] [mục,mục]   → in từng mục, mã 1 nếu có mục hỏng (khoảng 1 phút, các mục chạy song song)
    Có thư mục ảnh thì chụp thêm năm lượt cuối, cú quyết định, Mưa Bonbon, màn thắng, màn thua ở 3 cỡ máy và chạy audit-ui */
 const ANH = process.argv[2] && require('path').resolve(process.argv[2]);
 const { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
@@ -78,6 +78,22 @@ Object.assign(MUC, {
     await b.js(`document.querySelector('[data-go=levels]').click()`); const t2 = await b.js(`JSON.parse(localStorage.lpBonbonState).daily.tries`); if (t2 !== 2 || await b.js('localStorage.lpBonbonVan')) sai('bỏ qua mà không tính thua: ' + t2);
     return 'mời, mở lại vẫn mời, đi lại được, bỏ qua thì tính một lần thử';
   },
+  // dạy bằng tay chỉ: gặp thứ mới thì hiện, làm theo là tắt và không hiện lại kể cả khi mở lại trang; người chơi cũ không bị dạy lại
+  'day': async (b, sai) => {
+    const HIEN = `!document.getElementById('tay').hidden&&!document.getElementById('day').hidden&&BONBON_DEBUG.bai.k`, ra = [];
+    await b.js('localStorage.clear()'); await b.mo(); if (await b.js(HIEN)) sai('dạy khi bản đồ còn mở'); await b.js(`document.querySelector('[data-lv="0"]').click()`);
+    if (!await cho(b, HIEN, 4000) || await b.js('BONBON_DEBUG.bai.k') !== 'vuot') return sai('màn 1 không dạy vuốt'); await b.js('(q=>BONBON_DEBUG.tryMove(q.a,q.b))(BONBON_DEBUG.bai)');
+    if (await b.js(HIEN)) sai('làm theo mà chưa tắt'); if (await b.js('JSON.parse(localStorage.lpBonbonDay).vuot') !== 9) sai('chưa ghi là đã biết vuốt'); ra.push('vuốt');
+    for (const [i, k] of [[3, 'kem'], [7, 'cacao'], [10, 'bang'], [16, 'hop'], [20, 'choc']]) {
+      await b.js(`localStorage.setItem('lpBonbonDay',JSON.stringify({vuot:9,db:9${k === 'bang' ? ',kem:9' : ''}}))`); await b.mo(); let ok = false;
+      for (let l = 0; l < 6 && !ok; l++) { await b.js(`BONBON_DEBUG.start(${i});document.getElementById('ovl').hidden=true`); ok = await cho(b, HIEN, 1500); for (let m = 0; k === 'cacao' && m < 9 && !ok; m++) { await b.js('(h=>BONBON_DEBUG.tryMove(h.a,h.b))(BONBON_DEBUG.M.hint(BONBON_DEBUG.g))'); await cho(b, '!BONBON_DEBUG.busy'); ok = await cho(b, HIEN, 1000); } }
+      if (!ok) { sai(`màn ${i + 1} không dạy ${k}`); continue; } const c = await b.js('BONBON_DEBUG.bai.k'); if (c !== k) sai(`màn ${i + 1} dạy ${c}, cần ${k}`);
+      if (b.anh && ANH) { await nghi(900); await b.anh(path.join(ANH, 'day-' + k + '.jpg')); }
+      await b.js('(q=>BONBON_DEBUG.tryMove(q.a,q.b))(BONBON_DEBUG.bai)'); if (await b.js(HIEN)) sai('chưa tắt ' + k); if (await b.js(`JSON.parse(localStorage.lpBonbonDay)['${k}']`) !== 9) sai('chưa ghi ' + k); ra.push(k);
+    }
+    await b.js(`localStorage.removeItem('lpBonbonDay');${DEMAN(30)}`); await b.mo(); await b.js(`BONBON_DEBUG.start(24);document.getElementById('ovl').hidden=true`); if (await cho(b, HIEN, 1500)) sai('dạy lại người đã qua 30 màn');
+    return ra.join(', ');
+  },
   // Mưa Bonbon: dư bao nhiêu lượt cũng không quá 4 giây, điểm đúng như luật, lượt trừ về 0; chạm một cái là tới kết quả
   'mua': async (b, sai) => {
     const ra = []; await b.js(DEMAN(39)); await b.mo();
@@ -99,6 +115,12 @@ if (ANH) { fs.mkdirSync(ANH, { recursive: true });
     await cho(b, 'BONBON_DEBUG.ht.mua'); await nghi(500); await C('4-mua'); await nghi(700); await C('5-mua'); await cho(b, `!document.getElementById('ovl').hidden`); await nghi(700); await C('6-thang'); await nghi(1900); await C('7-thang'); await SOI('thắng');
     await b.js(DEMAN(39)); await b.js('BONBON_DEBUG.start(3);BONBON_DEBUG.g.moves=1;BONBON_DEBUG.datLai();(h=>BONBON_DEBUG.tryMove(h.a,h.b))(BONBON_DEBUG.M.hint(BONBON_DEBUG.g))'); await cho(b, `!document.getElementById('ovl').hidden`); await nghi(700); await C('8-thua'); await SOI('thua');
     await b.js('document.querySelector("[data-go=levels]").click()'); await nghi(700); await C('9-ban-do'); await SOI('bản đồ');
+    if (w === 390) for (const i of [15, 25, 35]) { await b.js(`BONBON_DEBUG.start(${i})`); await nghi(900); await C('nen-' + i); }
+    // xong chương 1: hộp đóng nắp rồi cuộn sang gian kế bật đèn
+    await b.js(DEMAN(9)); await b.mo(); await b.js(`BONBON_DEBUG.start(9)`); let ok = false;
+    for (let k = 0; k < 12 && !ok; k++) { await b.js(`BONBON_DEBUG.start(9)`); ok = await b.js(`(()=>{const D=BONBON_DEBUG,g=D.g,h=D.M.hint(g);for(const r of g.cream)r.fill(0);D.datLai();D.tryMove(h.a,h.b);return D.g.won})()`); }
+    if (!ok) return sai('không dựng được cảnh xong chương'); await cho(b, `!!document.querySelector('[data-go=next]')&&!document.getElementById('ovl').hidden`); await b.js(`document.querySelector('[data-go=next]').click()`);
+    await nghi(1500); await C('a-xong-chuong'); await nghi(1700); await C('b-gian-ke'); await nghi(2200); await C('c-gian-ke'); if (await b.js(`!!document.querySelector('[data-lv="10"]').disabled`)) sai('gian kế chưa mở'); await SOI('gian kế');
   };
 }
 async function chay(ten, fn, i) {
@@ -120,6 +142,6 @@ async function chay(ten, fn, i) {
   return loi;
 }
 (async () => {                                       // ảnh chụp chạy sau, để máy không quá tải làm lệch nhịp đo
-  const L = Object.entries(MUC).map(([t, f], i) => [t, f, i]), chup = L.filter(x => x[0].startsWith('anh-')), nhip = L.filter(x => x[0] === 'mua'), con = L.filter(x => !chup.includes(x) && !nhip.includes(x)), a = [];
+  const CHI = (process.argv[3] || '').split(',').filter(Boolean), L = Object.entries(MUC).map(([t, f], i) => [t, f, i]).filter(x => !CHI.length || CHI.some(c => x[0].startsWith(c))), chup = L.filter(x => x[0].startsWith('anh-')), nhip = L.filter(x => x[0] === 'mua'), con = L.filter(x => !chup.includes(x) && !nhip.includes(x)), a = [];
   for (const g of [con, nhip, chup]) a.push(...await Promise.all(g.map(x => chay(...x)))); process.exit(a.some(Boolean) ? 1 : 0);
 })();
