@@ -1,5 +1,5 @@
 /* LUMA PLAZA — service worker cơ bản (mạng trước cho mã, bộ nhớ đệm trước cho ảnh/phông). */
-const BAN = 'lpz-v200';
+const BAN = 'lpz-v201';
 const CORE = ['./', 'index.html', 'sanh3d/index.html', 'sanh3d/sanh3d.js', 'vendor/three.module.min.js', 'vendor/three.core.min.js', 'vendor/addons/loaders/GLTFLoader.js', 'vendor/addons/utils/BufferGeometryUtils.js', 'sanh3d/room/room.glb', 'swim/index.html', 'swim/core/swim.js', 'swim/game/swim.js', 'swim/game/swim.css', 'swim/img/bg-menu.webp', 'swim/img/menu-hero.webp', 'swim/models/swim.glb', 'swim/models/road.glb', 'swim/img/road_bake.webp', 'sanh3d/room/bake_shell.webp', 'sanh3d/room/bake_props.webp', 'manifest.webmanifest', 'privacy.html', 'kit/kit.css', 'kit/aaa.css', 'kit/confirm.js', 'kit/fullscreen.js', 'kit/guide.js', 'kit/quests.js', 'kit/sound.js', 'kit/goldfx.js', 'kit/dragscroll.js', 'plaza/plaza.css', 'core/plaza.js', 'plaza/plaza.js',
   'img/reef-hall-portrait.webp', 'img/reef-hall-wide.webp',
   'img/reef-depth.webp', 'fish/core/shoal.js', 'fish/game/scene.js', 'fish/game/water.js',
@@ -9,7 +9,7 @@ const CORE = ['./', 'index.html', 'sanh3d/index.html', 'sanh3d/sanh3d.js', 'vend
   'fish/decor/crystal.webp',
   'fish/decor/lamp.webp',
   'fish/decor/shell.webp',
-  'kit/phone.js', 'plaza/webbar.js', 'img/logo-plaza.webp', 'fish/img/logo.webp', 'fish/img/frame.webp', 'fish/img/nav-tank.webp', 'fish/img/nav-shop.webp', 'fish/img/nav-orders.webp', 'fish/img/nav-book.webp', 'fish/img/nav-gear.webp', 'blocks/img/logo.webp', 'blocks/img/frame.webp', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'blocks/img/gems.webp', 'fish/food/algae.webp', 'fish/food/worm.webp', 'fish/food/meat.webp', 'blocks/img/bg.webp', 'blocks/img/menu-hero.webp', 'blocks/index.html', 'blocks/core/tetris.js', 'blocks/game/blocks.js', 'blocks/game/blocks.css',
+  'kit/phone.js', 'plaza/webbar.js', 'img/logo-plaza.webp', 'fish/img/logo.webp', 'fish/img/frame.webp', 'fish/img/nav-tank.webp', 'fish/img/nav-shop.webp', 'fish/img/nav-orders.webp', 'fish/img/nav-book.webp', 'fish/img/nav-gear.webp', 'blocks/img/logo.webp', 'blocks/img/frame.webp', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'blocks/img/gems.webp', 'fish/food/algae.webp', 'fish/food/worm.webp', 'fish/food/meat.webp', 'blocks/img/bg.webp', 'blocks/img/menu-hero.webp', 'blocks/index.html', 'blocks/core/tetris.js', 'blocks/game/blocks.js', 'blocks/game/sound.js', 'blocks/game/blocks.css',
   'fish/index.html', 'fish/core/aquarium.js', 'fish/game/fish.css', 'fish/game/fish.js',
   'fish/sprites/angel-gold.webp',
   'fish/sprites/angel-normal.webp',

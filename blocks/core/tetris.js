@@ -85,7 +85,7 @@
       bag: [], queue: [], hold: null, canHold: true, piece: null,
       score: 0, lines: 0, level: 1, combo: -1, b2b: false, over: false,
       gravT: 0, lockT: 0, lockResets: 0, lowest: 0, clearing: null, claimed: 0,
-      events: [], stats: {pieces: 0, tetris: 0}
+      events: [], stats: {pieces: 0, tetris: 0, clears: [0, 0, 0, 0, 0], maxCombo: 0, b2b: 0, perfect: 0, time: 0}
     };
     spawn(g);
     return g;
@@ -180,6 +180,7 @@
       return spawn(g);
     }
     g.clearing = {rows, t: 0};
+    g.events.push({type: 'clearStart', rows: rows.slice()});   // giao diện cho ngọc vỡ ngay lúc bắt đầu xóa (ô còn nguyên trên bàn)
   }
 
   function finishClear(g) {
@@ -187,20 +188,21 @@
     g.board = g.board.filter((_, y) => !rows.includes(y));
     while (g.board.length < TOTAL) g.board.unshift(new Array(COLS).fill(0));
     g.clearing = null;
-    let points = LINE_POINTS[n] * g.level;
+    let points = LINE_POINTS[n] * g.level, b2bHit = false;
     if (n === 4) {
       g.stats.tetris++;
-      if (g.b2b) points = Math.floor(points * 1.5);
+      if (g.b2b) { points = Math.floor(points * 1.5); b2bHit = true; }
       g.b2b = true;
     } else g.b2b = false;
     g.combo++;
+    g.stats.clears[n]++; g.stats.maxCombo = Math.max(g.stats.maxCombo, g.combo); if (b2bHit) g.stats.b2b++;
     if (g.combo > 0) points += 50 * g.combo * g.level;
     const perfect = g.board.every(r => r.every(c => !c));
-    if (perfect) points += PERFECT_CLEAR * g.level;
+    if (perfect) { points += PERFECT_CLEAR * g.level; g.stats.perfect++; }
     g.score += points;
     g.lines += n;
     const level = 1 + Math.floor(g.lines / 10);
-    g.events.push({type: 'clear', lines: n, rows, combo: g.combo, b2b: n === 4 && points > LINE_POINTS[4] * g.level, perfect, points});
+    g.events.push({type: 'clear', lines: n, rows, combo: g.combo, b2b: b2bHit, perfect, points});
     if (level > g.level) { g.level = level; g.events.push({type: 'level', level}); }
     g.canHold = true;
     spawn(g);
@@ -209,6 +211,7 @@
   /* Cập nhật theo thời gian. soft = đang giữ nút rơi nhanh. dt tính bằng giây (nên ≤ 0,05). */
   function tick(g, dt, soft) {
     if (g.over) return;
+    g.stats.time += dt;
     if (g.clearing) {
       g.clearing.t += dt;
       if (g.clearing.t >= CLEAR_TIME) finishClear(g);

@@ -11,7 +11,7 @@
   const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const todayIso = () => new Date().toLocaleDateString('sv-SE');
   const fmt = n => Number(n).toLocaleString('vi-VN');
-  const prefs = () => Object.assign({sfx: true, music: true, hap: true, calm: false, mvol: .8, svol: .9}, lsJ(K_PREFS) || {});
+  const prefs = () => Object.assign({sfx: true, music: true, hap: true, calm: false, mvol: .8, svol: .9, das: 170, arr: 55, swipe: 1}, lsJ(K_PREFS) || {});
   const setPref = (k, v) => lsSet(K_PREFS, Object.assign(lsJ(K_PREFS) || {}, {[k]: v}));
   const calm = () => prefs().calm || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -31,7 +31,10 @@
   let save = B.normalizeSave(lsJ(K_SAVE));
   B.rollDay(save, todayIso());
   let g = null, mode = 'ready', soft = false, last = 0, glow = 0, shown = 0;
-  const particles = [], flashes = [], dropTrails = [];
+  const particles = [], flashes = [], dropTrails = [], shards = [], ripples = [];
+  let fall = null, flashAll = 0, isDanger = false, dangerT = 0, gameGold = 0, countTimer = 0;
+  const FALL_T = .17;
+  const perfRing = new Float32Array(300), drawRing = new Float32Array(300); let perfN = 0, lastRaf = 0;
   const persist = () => lsSet(K_SAVE, save);
 
   // ---------- vẽ ----------
@@ -39,6 +42,20 @@
   const dpr = Math.min(2, devicePixelRatio || 1);
   cv.width = 260 * dpr; cv.height = 520 * dpr;
   ctx.scale(dpr, dpr);
+  // nền + lưới vẽ một lần vào canvas ẩn; các dải màu dùng lại (không tạo gradient mỗi khung hình)
+  const bgCache = document.createElement('canvas');
+  bgCache.width = 260 * dpr; bgCache.height = 520 * dpr;
+  (function () {
+    const k = bgCache.getContext('2d'); k.scale(dpr, dpr);
+    const gr = k.createLinearGradient(0, 0, 0, 520); gr.addColorStop(0, '#120726'); gr.addColorStop(1, '#0a0418');
+    k.fillStyle = gr; k.fillRect(0, 0, 260, 520);
+    k.strokeStyle = 'rgba(216,180,246,.065)'; k.lineWidth = 1; k.beginPath();
+    for (let x = 1; x < B.COLS; x++) { k.moveTo(x * CELL + .5, 0); k.lineTo(x * CELL + .5, 520); }
+    for (let y = 1; y < B.ROWS; y++) { k.moveTo(0, y * CELL + .5); k.lineTo(260, y * CELL + .5); }
+    k.stroke();
+  })();
+  const dangerGrad = ctx.createLinearGradient(0, 0, 0, 96); dangerGrad.addColorStop(0, 'rgba(246,78,96,1)'); dangerGrad.addColorStop(1, 'rgba(246,78,96,0)');
+  const sweepGrad = ctx.createLinearGradient(0, 0, 260, 0); sweepGrad.addColorStop(0, 'rgba(255,240,170,0)'); sweepGrad.addColorStop(.5, 'rgba(255,252,230,1)'); sweepGrad.addColorStop(1, 'rgba(255,240,170,0)');
 
   function shade(hex, k) {            // k>0 sáng hơn, k<0 tối hơn
     const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255];
@@ -76,22 +93,21 @@
   }
   const idOf = kind => B.KINDS.indexOf(kind) + 1;
 
+  const ease = k => 1 - Math.pow(1 - k, 3);
   function drawBoard(dt) {
     const W = 260, H = 520;
-    const bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#120726'); bg.addColorStop(1, '#0a0418');
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = 'rgba(216,180,246,.065)'; ctx.lineWidth = 1;
-    ctx.beginPath();
-    for (let x = 1; x < B.COLS; x++) { ctx.moveTo(x * CELL + .5, 0); ctx.lineTo(x * CELL + .5, H); }
-    for (let y = 1; y < B.ROWS; y++) { ctx.moveTo(0, y * CELL + .5); ctx.lineTo(W, y * CELL + .5); }
-    ctx.stroke();
+    ctx.drawImage(bgCache, 0, 0, W, H);
     if (!g) return;
-    const rowsClearing = g.clearing ? g.clearing.rows : [];
+    const clearing = g.clearing, rowsClearing = clearing ? clearing.rows : [], ck = clearing ? Math.min(1, clearing.t / B.CLEAR_TIME) : 0;
+    if (fall) { fall.t += dt; if (fall.t >= FALL_T) fall = null; }
+    const fk = fall ? ease(fall.t / FALL_T) : 1;
     for (let y = B.HIDDEN; y < B.TOTAL; y++) {
+      const off = fall ? fall.off[y] * CELL * (1 - fk) : 0, clr = clearing && rowsClearing.includes(y);
       for (let x = 0; x < B.COLS; x++) {
         const id = g.board[y][x];
-        if (id) cell(ctx, x * CELL, (y - B.HIDDEN) * CELL, CELL, id);
+        if (!id) continue;
+        if (clr) { const sz = CELL * (1 - .45 * ck), d = (CELL - sz) / 2; cell(ctx, x * CELL + d, (y - B.HIDDEN) * CELL + d, sz, id, 1 - ck * .8); }   // ô sắp xóa co lại, mờ dần khi ngọc vỡ
+        else cell(ctx, x * CELL, (y - B.HIDDEN) * CELL - off, CELL, id);
       }
     }
     if (g.piece && !g.over) {
@@ -108,23 +124,28 @@
     let danger = false;
     for (let y = B.HIDDEN; y < B.HIDDEN + 4 && !danger; y++)
       for (let x = 0; x < B.COLS; x++) if (g.board[y][x]) { danger = true; break; }
+    isDanger = danger && !g.over;
     if (danger && !calm()) {
-      const pu = .18 + .14 * Math.sin(performance.now() / 220);
-      const dg = ctx.createLinearGradient(0, 0, 0, 96);
-      dg.addColorStop(0, 'rgba(246,78,96,' + pu + ')'); dg.addColorStop(1, 'rgba(246,78,96,0)');
-      ctx.fillStyle = dg; ctx.fillRect(0, 0, W, 96);
+      ctx.globalAlpha = .18 + .14 * Math.sin(performance.now() / 220);
+      ctx.fillStyle = dangerGrad; ctx.fillRect(0, 0, W, 96); ctx.globalAlpha = 1;
     }
     // vệt sáng rơi thẳng khi hard-drop
     for (let i = dropTrails.length - 1; i >= 0; i--) {
       const tr = dropTrails[i];
       tr.t -= dt;
       if (tr.t <= 0) { dropTrails.splice(i, 1); continue; }
-      const a = tr.t / .22;
-      const tGrad = ctx.createLinearGradient(0, tr.y0, 0, tr.y1);
-      tGrad.addColorStop(0, 'rgba(255,255,255,0)');
-      tGrad.addColorStop(1, tr.col);
-      ctx.globalAlpha = a * .32; ctx.fillStyle = tGrad;
+      ctx.globalAlpha = tr.t / .22 * .32; ctx.fillStyle = tr.grad;
       ctx.fillRect(tr.x0 + 2, Math.max(0, tr.y0), tr.w - 4, Math.max(0, tr.y1 - Math.max(0, tr.y0)));
+      ctx.globalAlpha = 1;
+    }
+    // gợn sóng dưới chân khối vừa chạm
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const r = ripples[i];
+      r.t -= dt;
+      if (r.t <= 0) { ripples.splice(i, 1); continue; }
+      const k = 1 - r.t / r.max;
+      ctx.globalAlpha = (1 - k) * .6; ctx.strokeStyle = r.col; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(r.x, r.y, CELL * (.4 + k * 1.3 * r.s), CELL * (.08 + k * .3 * r.s), 0, 0, 6.283); ctx.stroke();
       ctx.globalAlpha = 1;
     }
     // khối vừa khóa lóe trắng
@@ -136,21 +157,30 @@
       for (const [x, y] of f.cells) if (y >= B.HIDDEN) ctx.fillRect(x * CELL + 1, (y - B.HIDDEN) * CELL + 1, CELL - 2, CELL - 2);
     }
     if (rowsClearing.length) {
-      const k = g.clearing.t / B.CLEAR_TIME;
       for (const y of rowsClearing) {
-        const grad = ctx.createLinearGradient(0, 0, W, 0);
-        grad.addColorStop(0, 'rgba(255,240,170,0)'); grad.addColorStop(.5, 'rgba(255,252,230,' + (.98 - k * .5) + ')'); grad.addColorStop(1, 'rgba(255,240,170,0)');
-        ctx.fillStyle = grad;
-        const w = W * Math.min(1, .3 + k * 1.4);
+        ctx.globalAlpha = Math.min(1, ck * 1.15) * .7; ctx.fillStyle = '#fff6d8';
+        ctx.fillRect(0, (y - B.HIDDEN) * CELL, W, CELL);
+        const w = W * Math.min(1, .3 + ck * 1.4);
+        ctx.globalAlpha = .98 - ck * .5; ctx.fillStyle = sweepGrad;
         ctx.fillRect((W - w) / 2, (y - B.HIDDEN) * CELL, w, CELL);
       }
+      ctx.globalAlpha = 1;
     }
     for (const q of particles) {
       ctx.globalAlpha = Math.max(0, q.life / q.max);
       ctx.fillStyle = q.color;
       ctx.fillRect(q.x, q.y, q.size, q.size);
     }
+    // mảnh ngọc vỡ: xoay và rơi
+    for (const q of shards) {
+      ctx.globalAlpha = Math.min(1, q.life / q.max * 1.6);
+      ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.r);
+      ctx.fillStyle = q.color; ctx.fillRect(-q.s / 2, -q.s / 2, q.s, q.s * .7);
+      ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillRect(-q.s / 2, -q.s / 2, q.s, q.s * .22);
+      ctx.restore();
+    }
     ctx.globalAlpha = 1;
+    if (flashAll > 0) { ctx.globalAlpha = flashAll * .42; ctx.fillStyle = '#fff8e0'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; flashAll = Math.max(0, flashAll - dt * 5.5); }
   }
 
   function preview(id, kind, size) {
@@ -187,20 +217,7 @@
   }
 
   // ---------- âm thanh, nhạc, rung ----------
-  let ac;
-  function beep(freq, dur, type, vol, when) {
-    const p = prefs();
-    if (!p.sfx) return;
-    try {
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-      if (ac.state === 'suspended') ac.resume();
-      const t0 = ac.currentTime + (when || 0), o = ac.createOscillator(), v = ac.createGain();
-      o.type = type || 'sine'; o.frequency.value = freq;
-      const peak = (vol || .08) * (p.svol === undefined ? 1 : p.svol);
-      v.gain.setValueAtTime(peak, t0); v.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
-      o.connect(v).connect(ac.destination); o.start(t0); o.stop(t0 + dur);
-    } catch (e) {}
-  }
+  const Snd = (n, a) => { if (window.BlocksSound) BlocksSound.play(n, a); };
   const buzz = ms => { const p = prefs(); if (p.hap && !p.calm && navigator.vibrate) navigator.vibrate(ms); };
 
   // Nhạc nền: hai bài lặp (sảnh nhẹ, chơi dồn dập), chuyển mềm bằng hạ/nâng âm lượng, chơi càng cao cấp nhạc càng nhanh.
@@ -222,6 +239,7 @@
   setInterval(musicStep, 60);
   function setMusic(name) { want = name; }
   function unlock() {
+    if (window.BlocksSound) BlocksSound.unlock();
     if (unlocked) return;
     unlocked = true;
     musicStep();
@@ -264,6 +282,31 @@
     }
   }
 
+  // ngọc vỡ thành mảnh có màu viên ngọc, văng ra rồi rơi (gọi lúc bắt đầu xóa hàng, ô còn nguyên trên bàn)
+  function shatter(rows, big) {
+    if (calm()) return;
+    for (const r of rows) for (let x = 0; x < B.COLS; x++) {
+      const id = g.board[r][x]; if (!id) continue;
+      for (let i = 0; i < (big ? 4 : 3); i++) {
+        if (shards.length > 320) return;
+        shards.push({x: x * CELL + CELL / 2 + (Math.random() - .5) * 10, y: (r - B.HIDDEN) * CELL + CELL / 2 + (Math.random() - .5) * 10,
+          vx: (x - 4.5) * 26 + (Math.random() - .5) * 120, vy: -130 - Math.random() * 230 - (big ? 70 : 0),
+          r: Math.random() * 6.28, vr: (Math.random() - .5) * 14, life: .75 + Math.random() * .5, max: 1.25, s: 5 + Math.random() * 6, color: COLORS[id]});
+      }
+    }
+  }
+  // hàng nào sụp xuống bao nhiêu ô sau khi xóa (để hàng trên trượt mượt thay vì nhảy)
+  function fallOffsets(rows) {
+    const n = rows.length, off = new Array(B.TOTAL).fill(0), kept = [];
+    for (let y = 0; y < B.TOTAL; y++) if (!rows.includes(y)) kept.push(y);
+    kept.forEach((old, j) => { off[n + j] = n + j - old; });
+    return off;
+  }
+  function pulse(cls) {
+    if (calm()) return;
+    const w = $('boardWrap'); w.classList.remove(cls); void w.offsetWidth; w.classList.add(cls);
+  }
+
   // ---------- nền động: khối mờ trôi lên ----------
   const bg = $('bgCv'), bctx = bg.getContext('2d'), drifters = [];
   function sizeBg() { bg.width = 225; bg.height = Math.round(225 * (parseFloat(getComputedStyle($('stage')).height) / 450)) || 450; }
@@ -288,10 +331,12 @@
   const NAMES = ['', 'MỘT DÒNG', 'HAI DÒNG', 'BA DÒNG', 'TETRIS!'];
   function handle(events) {
     let locked = false;
+    const hadDrop = events.some(e => e.type === 'drop');
     for (const e of events) {
       if (e.type === 'drop') {
+        Snd('drop', {cells: e.cells});
         if (e.cells > 2) {
-          shake(); beep(120, .09, 'triangle', .12);
+          shake();
           if (!calm()) {
             const bw = $('boardWrap');
             bw.classList.remove('dropBounce'); void bw.offsetWidth; bw.classList.add('dropBounce');
@@ -299,22 +344,39 @@
               const p = g.piece, sh = B.SHAPES[p.kind][p.rot];
               const xs = sh.map(([cx]) => p.x + cx), ys = sh.map(([, cy]) => p.y + cy);
               const x0 = Math.min(...xs) * CELL, w = (Math.max(...xs) - Math.min(...xs) + 1) * CELL;
-              const y1 = (Math.max(...ys) + 1 - B.HIDDEN) * CELL;
-              dropTrails.push({x0, w, y0: y1 - e.cells * CELL, y1, col: COLORS[idOf(p.kind)], t: .22});
+              const y1 = (Math.max(...ys) + 1 - B.HIDDEN) * CELL, y0 = y1 - e.cells * CELL, col = COLORS[idOf(p.kind)];
+              const grad = ctx.createLinearGradient(0, y0, 0, y1); grad.addColorStop(0, 'rgba(255,255,255,0)'); grad.addColorStop(1, col);
+              dropTrails.push({x0, w, y0, y1, grad, t: .22});
             }
           }
         }
       }
-      if (e.type === 'lock') { locked = true; beep(180, .06, 'square', .05); buzz(8); flashes.push({t: .18, cells: e.cells}); }
-      if (e.type === 'hold') beep(420, .05, 'sine', .06);
+      if (e.type === 'lock') {
+        locked = true; buzz(8); flashes.push({t: .18, cells: e.cells});
+        Snd('lock', {col: Math.round(e.cells.reduce((t, c) => t + c[0], 0) / e.cells.length), thud: !hadDrop});
+        if (!calm()) {                      // gợn sóng dưới chân khối: mỗi cột một vệt
+          const bottom = {};
+          for (const [cx, cy] of e.cells) if (!(cx in bottom) || cy > bottom[cx]) bottom[cx] = cy;
+          for (const cx in bottom) ripples.push({x: (+cx + .5) * CELL, y: (bottom[cx] - B.HIDDEN + 1) * CELL, t: .3, max: .3, s: hadDrop ? 1.5 : .8, col: COLORS[idOf(e.kind)]});
+        }
+      }
+      if (e.type === 'hold') Snd('hold');
+      if (e.type === 'clearStart') {
+        const big = e.rows.length === 4;
+        shatter(e.rows, big); burst(e.rows, big); shake(); buzz(e.rows.length * 12);
+        Snd('clear', {lines: e.rows.length});
+        if (e.rows.length >= 3) pulse('pulse');
+      }
       if (e.type === 'clear') {
-        burst(e.rows, e.lines === 4); shake(); buzz(e.lines * 12);
+        fall = {t: 0, off: fallOffsets(e.rows)};
         glow = Math.min(1, .45 + e.lines * .2);
+        flashAll = e.perfect || e.lines === 4 ? 1 : e.lines === 3 ? .5 : 0;
         const sub = [e.b2b ? 'Liên tiếp ×1,5' : '', e.combo > 0 ? 'Combo ' + e.combo : '', e.perfect ? 'SẠCH BÀN +1.500' : ''].filter(Boolean).join(' · ');
         pop(NAMES[e.lines], (sub ? sub + ' · ' : '') + '+' + fmt(e.points));
-        [0, 1, 2, 3].slice(0, e.lines + 1).forEach(i => beep(520 * Math.pow(1.26, i), .12, 'triangle', .07, i * .06));
+        if (e.combo > 0) Snd('combo', {combo: e.combo});
+        if (e.perfect) { Snd('perfect'); pulse('pulse'); }
       }
-      if (e.type === 'level') { pop('CẤP ' + e.level, 'Rơi nhanh hơn', 120); beep(880, .18, 'sine', .08); glow = 1; }
+      if (e.type === 'level') { pop('CẤP ' + e.level, 'Rơi nhanh hơn', 120); Snd('level'); glow = 1; }
       if (e.type === 'over') endGame();
     }
     if (locked || events.some(e => e.type === 'clear')) payGold();
@@ -325,8 +387,8 @@
     if (r.granted > 0) {
       addGold(r.granted);
       if (window.LumaGold) LumaGold.gain(r.granted, { from: { x: innerWidth / 2, y: innerHeight * .4 } });
-      toast('+' + r.granted + ' Vàng · mốc ' + fmt(g.score) + ' điểm!');
-      beep(1320, .1, 'sine', .08); beep(1760, .18, 'sine', .08, .09);
+      toast('+' + r.granted + ' Vàng · mốc ' + fmt(g.score) + ' điểm!'); gameGold += r.granted;
+      Snd('gold');
       glow = 1; buzz(30);
     } else if (r.wanted > 0) toast('Hôm nay đã đủ ' + B.DAILY_GOLD_CAP + ' Vàng, mai chơi tiếp nhé!', 2800);
   }
@@ -335,14 +397,37 @@
     const o = $('overlay');
     o.hidden = !html;
     o.innerHTML = html ? '<div style="width:100%">' + html + '</div>' : '';
-    o.querySelectorAll('.sets input').forEach(i => {
+    o.querySelectorAll('.sets input[type=checkbox]').forEach(i => {
       i.onchange = () => { setPref(i.dataset.k, i.checked); paintMusicBtn(); unlock(); };
     });
+    o.querySelectorAll('.sets input[type=range]').forEach(i => {        // thanh chỉnh điều khiển / âm lượng
+      const show = () => { const v = o.querySelector('[data-v="' + i.dataset.k + '"]'); if (v) v.textContent = RANGES[i.dataset.k].fmt(+i.value); };
+      i.oninput = () => { setPref(i.dataset.k, +i.value); show(); };
+      i.onchange = () => { if (i.dataset.k === 'svol') Snd('rotate'); };
+      show();
+    });
+    const rs = o.querySelector('#resetCtl');
+    if (rs) rs.onclick = () => ['das', 'arr', 'swipe'].forEach(k => { setPref(k, DEFAULTS[k]); const i = o.querySelector('input[data-k="' + k + '"]'); if (i) { i.value = DEFAULTS[k]; i.oninput(); } });
   }
-  const settingsHtml = () => {
-    const p = prefs(), row = (k, label) => '<label>' + label + '<input type="checkbox" data-k="' + k + '"' + (p[k] !== false ? ' checked' : '') + '></label>';
-    return '<div class="sets">' + row('music', 'Nhạc nền') + row('sfx', 'Âm thanh') + row('hap', 'Rung') + '</div>';
+  const DEFAULTS = {das: 170, arr: 55, swipe: 1};
+  const RANGES = {
+    das: {min: 80, max: 300, step: 10, fmt: v => v + ' ms'},        // chờ bao lâu thì bắt đầu lặp khi giữ nút
+    arr: {min: 15, max: 120, step: 5, fmt: v => v + ' ms'},          // bao lâu lặp một ô
+    swipe: {min: .6, max: 1.6, step: .1, fmt: v => v < .95 ? 'Chậm' : v > 1.05 ? 'Nhạy ×' + String(v).replace('.', ',') : 'Vừa'},
+    svol: {min: 0, max: 1, step: .05, fmt: v => Math.round(v * 100) + '%'}
   };
+  const settingsHtml = (full) => {
+    const p = prefs(), row = (k, label) => '<label>' + label + '<input type="checkbox" data-k="' + k + '"' + (p[k] !== false ? ' checked' : '') + '></label>';
+    const rng = (k, label) => '<label class="rng"><span>' + label + '<em data-v="' + k + '"></em></span><input type="range" data-k="' + k + '" min="' + RANGES[k].min + '" max="' + RANGES[k].max + '" step="' + RANGES[k].step + '" value="' + p[k] + '"></label>';
+    if (!full) return '<div class="sets">' + row('music', 'Nhạc nền') + row('sfx', 'Âm thanh') + row('hap', 'Rung') + '</div>';
+    return '<div class="sets">' + row('music', 'Nhạc nền') + row('sfx', 'Âm thanh') + rng('svol', 'Âm lượng hiệu ứng') + row('hap', 'Rung') +
+      '<div class="setSec">Điều khiển</div>' + rng('das', 'Chờ lặp khi giữ nút') + rng('arr', 'Tốc độ lặp') + rng('swipe', 'Độ nhạy vuốt') +
+      '<button class="btnGhost slim" id="resetCtl">Về mặc định</button></div>';
+  };
+  function showSettings(back) {
+    overlay('<h2>Cài đặt</h2>' + settingsHtml(true) + '<button class="btnGold" id="backBtn">XONG</button>');
+    $('backBtn').onclick = back;
+  }
   const applyFrame = () => $('boardWrap').classList.toggle('framed', !!save.frame);
   function showDeco(back) {
     const rows = B.FRAMES.map(f => {
@@ -360,7 +445,7 @@
         if (!await LumaConfirm.ask({kicker:'MUA KHUNG BÀN', art:'<img src="img/frame.webp" alt="">', title:fr.name, lines:['Mua một lần, bật tắt tùy ý.'], cost:fr.cost, gold:readWallet().gold})) return;
         const r = B.buyFrame(save, id, readWallet().gold);
         if (!r.ok) return toast('Chưa đủ Vàng.');
-        addGold(-r.cost); beep(1320, .1, 'sine', .08); beep(1760, .18, 'sine', .08, .09);
+        addGold(-r.cost); Snd('buy');
       } else B.setFrame(save, save.frame === id ? '' : id);
       persist(); applyFrame(); showDeco(back);
     });
@@ -373,50 +458,78 @@
       '<p class="menuSub">Xếp khối, xóa dòng, ăn điểm đổi Vàng.</p>' +
       '<div class="tierSec">Mốc thưởng Vàng</div><div class="tierGrid">' + tierGrid + '</div>' +
       '<p class="menuMeta">Tối đa <b>' + B.DAILY_GOLD_CAP + ' Vàng/ngày</b></p>' +
-      '<button class="btnGold" id="goBtn">BẮT ĐẦU</button><button class="btnGhost" id="decoBtn">Trang trí bàn</button>' +
+      '<button class="btnGold" id="goBtn">BẮT ĐẦU</button><button class="btnGhost" id="decoBtn">Trang trí bàn</button><button class="btnGhost" id="setBtn">Cài đặt điều khiển &amp; âm thanh</button>' +
       '<p class="hint"><span class="onTouch">Chạm bàn để xoay · kéo ngang để dời · vuốt nhanh xuống để thả</span><span class="onKeys">←→ dời · ↑/X xoay · Z xoay ngược · ↓ nhanh · Space thả · C giữ · P dừng</span></p>');
     $('goBtn').onclick = start;
     $('decoBtn').onclick = () => showDeco(showReady);
+    $('setBtn').onclick = () => showSettings(showReady);
   }
   function showPause() {
     mode = 'paused'; setMusic('menu');
-    overlay('<h2>Tạm dừng</h2><p>Ván đang dừng. Chỉnh nhạc, âm thanh, rung ở đây.</p>' + settingsHtml() + '<button class="btnGold" id="goBtn">TIẾP TỤC</button>' +
-      '<button class="btnGhost" id="decoBtn">Trang trí bàn</button><button class="btnGhost" id="reBtn">Chơi lại từ đầu</button><a class="btnGhost" href="../index.html">Về Plaza</a>');
+    overlay('<h2>Tạm dừng</h2>' + settingsHtml() + '<button class="btnGold" id="goBtn">TIẾP TỤC</button>' +
+      '<button class="btnGhost" id="setBtn">Điều khiển &amp; âm lượng</button><button class="btnGhost" id="decoBtn">Trang trí bàn</button><button class="btnGhost" id="reBtn">Chơi lại từ đầu</button><a class="btnGhost" href="../index.html">Về Plaza</a>');
     $('goBtn').onclick = resume; $('reBtn').onclick = start;
     $('decoBtn').onclick = () => showDeco(showPause);
+    $('setBtn').onclick = () => showSettings(showPause);
   }
+  const clock = sec => Math.floor(sec / 60) + ':' + String(Math.floor(sec % 60)).padStart(2, '0');
   function endGame() {
-    mode = 'over'; setMusic('menu');
-    const record = g.score > save.best;
+    mode = 'over'; setMusic('menu'); clearTimeout(countTimer);
+    const record = g.score > save.best, st = g.stats;
     B.endGame(save, g);
     persist();
-    beep(200, .35, 'sawtooth', .06); beep(150, .45, 'sawtooth', .06, .22);
-    overlay('<h2>Hết ván</h2>' + (record && g.score > 0 ? '<p style="color:#ffe9a8;font-weight:700">Kỷ lục mới!</p>' : '') +
-      '<div class="big">' + fmt(g.score) + '</div><p>' + g.lines + ' dòng · cấp ' + g.level + '</p>' +
-      '<p>Vàng hôm nay: <b style="color:#fbc543">' + save.goldToday + '/' + B.DAILY_GOLD_CAP + '</b></p>' +
+    Snd('over');
+    const cell = (k, v) => '<div><small>' + k + '</small><b>' + v + '</b></div>';
+    overlay('<h2>Hết ván</h2>' + (record && g.score > 0 ? '<p class="rec">Kỷ lục mới!</p>' : '') +
+      '<div class="big" id="endScore">0</div>' +
+      '<div class="sum">' + cell('THỜI GIAN', clock(st.time)) + cell('DÒNG', g.lines) + cell('CẤP', g.level) +
+        cell('TETRIS', st.clears[4]) + cell('COMBO', st.maxCombo > 0 ? '×' + st.maxCombo : '—') + cell('KHỐI', st.pieces) + '</div>' +
+      '<p>Vàng ván này: <b style="color:#fbc543">+' + gameGold + '</b> · hôm nay ' + save.goldToday + '/' + B.DAILY_GOLD_CAP + '</p>' +
       '<button class="btnGold" id="goBtn">CHƠI LẠI</button><a class="btnGhost" data-noconfirm="1" href="../index.html">Về Plaza</a>');
     $('goBtn').onclick = start;
+    countUp($('endScore'), g.score);
     updateHud();
+  }
+  function countUp(el, to) {          // số điểm đếm lên trong ~0,8 giây
+    const t0 = performance.now(), dur = calm() ? 1 : 800;
+    (function step(now) {
+      const k = Math.min(1, (now - t0) / dur);
+      if (el.isConnected) el.textContent = fmt(Math.round(to * ease(k)));
+      if (k < 1 && el.isConnected) requestAnimationFrame(step);
+    })(t0);
   }
   function start() {
     g = B.newGame();
-    soft = false; particles.length = 0; flashes.length = 0; shown = 0;
+    soft = false; particles.length = 0; flashes.length = 0; shards.length = 0; ripples.length = 0; dropTrails.length = 0; fall = null; flashAll = 0; gameGold = 0; shown = 0; clearTimeout(countTimer);
     B.rollDay(save, todayIso());
     mode = 'play'; overlay(''); setMusic('play');
     music.play.currentTime = 0;
     updateHud();
-    beep(660, .08, 'triangle', .07);
+    Snd('start');
   }
-  function resume() { if (mode === 'paused') { mode = 'play'; overlay(''); setMusic('play'); last = performance.now(); } }
-  function pause() { if (mode === 'play') showPause(); }
+  function resume() {
+    if (mode !== 'paused') return;
+    overlay(''); setMusic('play'); mode = 'count';
+    const cd = document.createElement('div'); cd.className = 'cd'; $('boardWrap').appendChild(cd);
+    let n = 3;
+    const tick = () => {
+      if (n > 0) { cd.textContent = n; cd.style.animation = 'none'; void cd.offsetWidth; cd.style.animation = ''; Snd('tick'); n--; countTimer = setTimeout(tick, 650); }
+      else { cd.textContent = 'TIẾP!'; Snd('tick', {go: 1}); mode = 'play'; last = performance.now(); countTimer = setTimeout(() => cd.remove(), 450); }
+    };
+    tick();
+  }
+  function pause() {
+    if (mode === 'count') { clearTimeout(countTimer); document.querySelectorAll('.cd').forEach(e => e.remove()); mode = 'play'; }
+    if (mode === 'play') showPause();
+  }
 
   // ---------- điều khiển ----------
   const playing = () => mode === 'play' && g && !g.over;
   const act = {
-    left: () => { if (playing() && B.moveH(g, -1)) beep(300, .02, 'square', .025); },
-    right: () => { if (playing() && B.moveH(g, 1)) beep(300, .02, 'square', .025); },
-    rotate: () => { if (playing() && B.rotate(g, 1)) beep(520, .03, 'square', .035); },
-    rotateBack: () => { if (playing() && B.rotate(g, -1)) beep(480, .03, 'square', .035); },
+    left: () => { if (playing() && B.moveH(g, -1)) Snd('move'); },
+    right: () => { if (playing() && B.moveH(g, 1)) Snd('move'); },
+    rotate: () => { if (playing() && B.rotate(g, 1)) Snd('rotate'); },
+    rotateBack: () => { if (playing() && B.rotate(g, -1)) Snd('rotate'); },
     drop: () => { if (playing()) { B.hardDrop(g); handle(B.drain(g)); } },
     hold: () => { if (playing()) B.holdPiece(g); }
   };
@@ -424,7 +537,7 @@
   function holdRepeat(id, fn) {
     if (timers.has(id)) return;
     fn();
-    const t = {first: setTimeout(() => { t.rep = setInterval(fn, 55); }, 170)};
+    const p = prefs(), t = {first: setTimeout(() => { t.rep = setInterval(fn, Math.max(12, p.arr)); }, Math.max(60, p.das))};
     timers.set(id, t);
   }
   function release(id) {
@@ -487,7 +600,7 @@
   });
   wrap.addEventListener('pointermove', e => {
     if (!swipe || swipe.id !== e.pointerId || !playing()) return;
-    const scale = wrap.getBoundingClientRect().width / 308, step = CELL * scale;
+    const scale = wrap.getBoundingClientRect().width / 308, step = CELL * scale / Math.max(.5, Math.min(2, prefs().swipe || 1));
     const dx = e.clientX - swipe.x, want = Math.trunc(dx / step);
     if (Math.hypot(dx, e.clientY - swipe.y) > 10) swipe.moved = true; // kéo quá ~10px thì không còn là chạm
     while (swipe.cols < want) { act.right(); swipe.cols++; swipe.moved = true; }
@@ -511,6 +624,8 @@
   const guideOn = () => !!((window.LumaGuide && LumaGuide.running()) || (window.LumaConfirm && LumaConfirm.isOpen()));
   function frame(now) {
     requestAnimationFrame(frame);
+    if (lastRaf) perfRing[perfN % 300] = now - lastRaf;
+    lastRaf = now;
     const dt = Math.min(.05, (now - last) / 1000 || 0);
     last = now;
     if (mode === 'play' && g && !guideOn()) { // hướng dẫn gợi ý đang hiện: ván đứng yên
@@ -522,6 +637,12 @@
       q.life -= dt; q.vy += 520 * dt; q.x += q.vx * dt; q.y += q.vy * dt;
       if (q.life <= 0) particles.splice(i, 1);
     }
+    for (let i = shards.length - 1; i >= 0; i--) {
+      const q = shards[i];
+      q.life -= dt; q.vy += 720 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.r += q.vr * dt;
+      if (q.life <= 0 || q.y > 560) shards.splice(i, 1);
+    }
+    if (mode === 'play' && isDanger && !calm() && !guideOn()) { dangerT -= dt; if (dangerT <= 0) { Snd('danger'); dangerT = .95; } } else dangerT = Math.min(dangerT, .3);
     if (glow > 0) { glow = Math.max(0, glow - dt * 2.2); wrap.style.setProperty('--glow', glow.toFixed(3)); }
     const target = g ? g.score : 0;
     if (shown !== target) {
@@ -529,15 +650,24 @@
       if (Math.abs(target - shown) < 1) shown = target;
       $('score').textContent = fmt(Math.round(shown));
     }
+    const d0 = performance.now();
     drawBg(dt);
     drawBoard(dt);
+    drawRing[perfN % 300] = performance.now() - d0; perfN++;
     const key = g ? [g.lines, g.level, g.hold, g.queue.slice(0, 3).join(), save.goldToday, g.claimed, g.score >> 3, save.best, g.combo, g.b2b].join() : 'x';
     if (key !== hudKey) { hudKey = key; updateHud(); }
   }
   $('goldNum').textContent = fmt(readWallet().gold);
   addEventListener('storage', e => { if (e.key === K_SW) $('goldNum').textContent = fmt(readWallet().gold); });
   addEventListener('pageshow', () => { $('goldNum').textContent = fmt(readWallet().gold); });
-  window.LUMA_BLOCKS = {music, game: () => g, mode: () => mode};   // để kiểm thử từ trình duyệt
+  // đo hiệu năng thật: LUMA_BLOCKS.perf() sau vài giây chơi → fps, khung hình chậm nhất, thời gian vẽ
+  function perf() {
+    const n = Math.min(perfN, 300); if (!n) return null;
+    const a = Array.from(perfRing.slice(0, n)).filter(x => x > 0).sort((x, y) => x - y), d = Array.from(drawRing.slice(0, n));
+    const avg = a.reduce((t, x) => t + x, 0) / a.length, r = x => Math.round(x * 10) / 10;
+    return {frames: a.length, fps: r(1000 / avg), p95ms: r(a[Math.floor(a.length * .95)]), maxMs: r(a[a.length - 1]), drawAvgMs: r(d.reduce((t, x) => t + x, 0) / d.length), drawMaxMs: r(Math.max(...d))};
+  }
+  window.LUMA_BLOCKS = {music, game: () => g, mode: () => mode, perf};   // để kiểm thử từ trình duyệt
   applyFrame();
   updateHud();
   showReady();

@@ -256,4 +256,25 @@ test('khung bàn: mua một lần bằng Vàng, thiếu Vàng thì không mua, d
   assert.strictEqual(B.setFrame(B.newSave(), 'amethyst'), false);
 });
 
+test('sự kiện clearStart báo trước khi xóa, thống kê cuối ván, nhãn liên tiếp chỉ khi đúng back-to-back', () => {
+  const g = B.newGame(seeded(5)); empty(g);
+  const bottom = B.TOTAL - 1;
+  for (let i = 0; i < 4; i++) fillRow(g, bottom - i, 0);
+  g.board[bottom - 8][9] = 1;
+  put(g, 'I', 1, -2, 5); B.hardDrop(g);
+  const ev0 = B.drain(g), cs = ev0.find(e => e.type === 'clearStart');
+  assert(cs && cs.rows.length === 4, 'clearStart có đủ 4 hàng, còn ô trên bàn để vẽ vỡ');
+  assert(g.board[bottom][0] !== undefined && g.board[bottom].some(Boolean), 'ô chưa bị xóa lúc clearStart');
+  B.tick(g, B.CLEAR_TIME + .01, false);
+  const c1 = B.drain(g).find(e => e.type === 'clear');
+  assert.strictEqual(c1.b2b, false, 'Tetris đầu tiên không có back-to-back');
+  assert.deepStrictEqual(g.stats.clears.slice(1), [0, 0, 0, 1]); assert.strictEqual(g.stats.maxCombo, 0);
+  // Tetris thứ hai liền sau: có back-to-back, kèm combo
+  empty(g); for (let i = 0; i < 4; i++) fillRow(g, bottom - i, 0); g.board[bottom - 8][9] = 1;
+  put(g, 'I', 1, -2, 5); B.hardDrop(g); B.tick(g, B.CLEAR_TIME + .01, false);
+  const c2 = B.drain(g).find(e => e.type === 'clear');
+  assert.strictEqual(c2.b2b, true); assert.strictEqual(g.stats.b2b, 1); assert.strictEqual(g.stats.maxCombo, 1);
+  assert(g.stats.time >= 0);
+});
+
 console.log(`ĐẠT: ${passed} đạt, 0 lỗi`);
