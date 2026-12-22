@@ -1,5 +1,5 @@
 /* Phần hiển thị bể và thao tác kéo bằng chuột hoặc ngón tay. */
-function createReefScene({st,options, save, toast, renderAll, updateFood, readWallet, writeWallet}) {
+function createReefScene({st,options, save, toast, renderAll, updateFood, readWallet, writeWallet, sound, onFish, buyFood}) {
   const A = window.AQUARIUM_CORE, $ = id => document.getElementById(id);
   const tank = $('tankWrap'), water = $('tankCanvas'), props = $('scenery');
   const school = window.createShoal(), reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -14,6 +14,7 @@ function createReefScene({st,options, save, toast, renderAll, updateFood, readWa
     height = entry.contentRect.height;
     size = Math.min(width * .25, height * .37, 158);
     water.style.setProperty('--fish-size', size + 'px');
+    fit3();
   }).observe(water);
 
   function burst(x, y, color, count = 10) {
@@ -29,6 +30,64 @@ function createReefScene({st,options, save, toast, renderAll, updateFood, readWa
         {transform:'translate('+(Math.random()-.5)*110+'px,-'+(40+Math.random()*120)+'px) scale(1.3)',opacity:0}],
         {duration:850+Math.random()*800,delay:i*35,fill:'both'}).onfinish = () => b.remove();
     }
+  }
+
+  // Cá 3D (game/ca3d.js) vẽ trên một canvas riêng nằm sau lớp cá ảnh; thẻ .swimFish vẫn giữ làm chỗ chạm và nhãn.
+  // Loài nào có hình trong ca-hinh.js thì dùng; máy không có WebGL hoặc tranh chưa tải xong thì vẫn là ảnh như cũ.
+  const cv3 = document.createElement('canvas'), born = performance.now(), bodies = new Map(), leaving = [];
+  cv3.id = 'fish3d'; cv3.setAttribute('aria-hidden','true'); water.before(cv3);
+  const R3 = window.ReefFish ? ReefFish(cv3) : null;
+  function fit3() {
+    const k = window.LumaGfx ? LumaGfx.dpr(2) : Math.min(2,devicePixelRatio||1);
+    if (width && height) { cv3.width = Math.round(width*k); cv3.height = Math.round(height*k); }
+  }
+  if (window.LumaGfx) LumaGfx.on(fit3);
+  const LON = {guppy:.80,goldfish:1.02,neon:.64,betta:1.02,angel:1.0,koi:1.62,discus:1.12,arowana:1.95};                                                      // cỡ khi trưởng thành so với cỡ chung
+  const grown = pct => .52 + .48*Math.pow(pct,.85);                            // cá con bằng gần nửa cá lớn
+  const sizeOf = (f,pct) => size*(LON[f.speciesId]||1)*grown(pct);
+  function body3(f) {
+    let b = bodies.get(f.id);
+    if (!b) bodies.set(f.id, b = ReefFish.newFish({id:f.id,sp:f.speciesId,v:f.variant||'normal'}));
+    return b;
+  }
+  // Một khung của cá 3D: p là con trong đàn, trả về cỡ đang dùng
+  function live3(p,el,f,dt,still) {
+    const info = A.fishStage(f), b = body3(f);
+    p.needs = info.hungry; p.kind = f.speciesId;
+    const goal = info.mature ? 1 : info.pct;
+    b.pct = b.pct === undefined ? goal : b.pct + (goal-b.pct)*(1-Math.exp(-dt*2.5));   // lớn thêm thì phồng dần, không nhảy cỡ
+    if (b.mature === false && info.mature) { b.joy = 1; }
+    if (info.mature && !f.shown && !b.drop && !b.hide && !window.LumaXem && !waiting.includes(f)) waiting.push(f);
+    b.glow = (b.glow||0)+((info.mature ? 1 : 0)-(b.glow||0))*Math.min(1,dt*1.5);
+    b.mature = info.mature;
+    const s = p.size = sizeOf(f,b.pct), near = p.depth*(.92+.14*p.y);
+    if (Math.abs((el._s||0)-s) > .5) { el._s = s; el.style.setProperty('--fish-size',s+'px'); }
+    b.z = clamp((p.depth-.86)/.22,0,1)*.75+.25;
+    b.px = s*near*.92;
+    let y = p.y*height+(still ? 0 : Math.sin(p.phase*.5)*2.4*p.swim), tilt = p.tilt, speed = Math.hypot(p.vx,p.vy);
+    if (b.drop) {                                                              // rơi từ mặt nước: lao nhanh, nước hãm lại, rồi ngóc lên
+      b.drop.t += dt; const q = Math.min(1,b.drop.t/b.drop.d), k = 1-Math.pow(1-q,2.6);
+      y = mix3(-s*.5,y,k); tilt = mix3(46,tilt,q*q); speed += 260*(1-q);
+      if ((b.drop.puff -= dt) < 0 && q < .8) { b.drop.puff = .07; burst(p.x*100+(Math.random()-.5)*4,y/height*100,'#dcffff',1); }
+      if (q >= 1) b.drop = null;
+    }
+    ReefFish.pose(b,Math.min(.05,dt*(options.pace||1)),{want:p.want||p.dir,speed,size:s,tilt,pct:b.pct,hungry:info.hungry,open:p.near||0,look:p.look,calm:still});
+    b.x = p.x*width; b.y = y; b.alpha = b.hide ? 0 : 1; b.sand = height*.955;
+    return s;
+  }
+  const mix3 = (a,b,k) => a+(b-a)*k;
+  // Cá vừa bán hoặc giao đơn: quay lên, quẫy mạnh, bơi ra khỏi mặt nước và tan thành bụi vàng
+  function leave(f) {
+    sound('roi');
+    const b = bodies.get(f.id); if (!R3 || !b || b.x === undefined || !cv3.classList.contains('on')) return;
+    bodies.delete(f.id); b.out = 0; b.flash = 0; b.joy = .6; b.vx = Math.cos(b.yaw)*60; b.vy = 0; leaving.push(b);
+  }
+  function gone3(b,dt) {
+    b.out += dt; b.vy -= 520*dt; b.vx *= 1-dt*.6; b.x += b.vx*dt; b.y += b.vy*dt; b.sand = 0;
+    b.alpha = clamp((1.15-b.out)/.45,0,1);
+    ReefFish.pose(b,dt,{want:b.goal,speed:200,size:b.px,tilt:-48,pct:b.pct,hungry:false});
+    if ((b.puff = (b.puff||0)-dt) < 0) { b.puff = .06; burst(b.x/width*100,b.y/height*100,'#ffd873',1); }
+    return b.out < 1.15 && b.y > -b.px*.6;
   }
 
   // Dải khung đuôi quẫy tải ngầm; chưa xong thì cá vẫn hiện ảnh tĩnh.
@@ -64,9 +123,84 @@ function createReefScene({st,options, save, toast, renderAll, updateFood, readWa
     }
   }
 
+  // Khoảnh khắc trưởng thành: ánh sáng dồn vào con cá, nó lượn một vòng ăn mừng. Nhiều con thì lần lượt; chạm bể để bỏ qua.
+  const waiting = [], spot = document.createElement('div'); let moment = null;
+  spot.id = 'spot'; spot.setAttribute('aria-live','polite'); $('effects').after(spot);
+  function celebrate(dt,still) {
+    if (!moment) {
+      if (!waiting.length || editing || gliding) return;
+      const f = waiting.shift(), b = bodies.get(f.id), p = swimmers.find(p => p.id === f.id);
+      f.shown = 1; save();
+      if (!b || !p || !fish().includes(f)) return;
+      moment = {f,b,t:0,d:still ? 1.7 : 2.9,a:Math.atan2(p.y-.44,p.x-.5)};
+      for (const g of waiting.splice(3)) g.shown = 1;                          // vắng lâu có nhiều con lớn: chỉ diễn bốn con đầu
+      b.flash = 0; b.joy = 1; sound('lon');
+      burst(b.x/width*100,b.y/height*100,b.v === 'normal' ? '#ffe9a8' : '#ffd24a',18);
+      const sp = A.byId(f.speciesId);
+      spot.innerHTML = '<p><b>'+sp.name+(b.v === 'normal' ? '' : ' · '+A.VARIANTS[b.v].name)+'</b><span>đã trưởng thành</span></p>';
+      spot.classList.add('on');
+    }
+    const m = moment; m.t += dt;
+    if (m.t >= m.d || !bodies.has(m.f.id)) { moment = null; spot.classList.remove('on'); return; }
+    spot.style.setProperty('--sx',m.b.x+'px'); spot.style.setProperty('--sy',m.b.y+'px'); spot.style.setProperty('--sr',m.b.px*1.05+'px');
+    if (still) return;
+    const a = m.a+m.t*3.4; targets.set(m.f.id,{id:m.f.id,x:.5+Math.cos(a)*.24,y:.44+Math.sin(a)*.13});
+  }
+
+  // Lướt ngang sang bể khác, nước lướt cùng lúc (game/water.js)
+  let gliding = false;
+  function glide(dir,ms,swap) {
+    if (gliding) return false;
+    if (reduced.matches || options.calm) { swap(); return true; }
+    gliding = true; moment = null; waiting.length = 0; spot.classList.remove('on');
+    const all = [cv3,water,props,$('effects'),gan], half = ms/2;
+    const move = (from,to,easing,fade) => all.map(el => el.animate([{translate:from+'% 0',opacity:fade ? 1 : 0},{opacity:1,offset:fade ? .55 : .45},{translate:to+'% 0',opacity:fade ? 0 : 1}],{duration:half,easing,fill:'forwards'}));
+    const out = move(0,-50*dir,'cubic-bezier(.55,0,1,.6)',true);
+    setTimeout(() => { swap(); out.forEach(a => a.cancel()); const into = move(50*dir,0,'cubic-bezier(0,.4,.45,1)',false); setTimeout(() => { into.forEach(a => a.cancel()); gliding = false; },half); },half);
+    return true;
+  }
+
+  // Cỏ lá mờ sát kính: vẽ một lần ở cỡ nhỏ rồi phóng to nên tự nhòe, không tốn máy
+  const gan = document.createElement('canvas'); let ganKey = '';
+  gan.id = 'gan'; gan.setAttribute('aria-hidden','true'); $('effects').after(gan);
+  function near() {
+    const key = st.activeTank+Math.round(width)+'x'+Math.round(height); if (!width || key === ganKey) return; ganKey = key;
+    const w = gan.width = Math.round(width/5), h = gan.height = Math.round(height/5), g = gan.getContext('2d');
+    if ('filter' in g) g.filter = 'blur(1.6px)';
+    const [n,tall,fat,c0,c1] = {freshwater:[9,.26,.010,'#0f3a2c','#5f9a45'],tropical:[6,.26,.024,'#07251a','#2f7d3d'],royal:[6,.20,.016,'#24163f','#a06bc4']}[st.activeTank];
+    for (let i=0;i<n*2;i++) {
+      const left = i<n, k = (i%n)/n, r = Math.abs(Math.sin(i*12.9898)), x = (left ? k*.20-.03 : 1.03-k*.20)*w, y = h*(1.02-tall*(1-k*.75)*(.6+.4*r)), bend = (left ? 1 : -1)*w*(.03+.07*r), f = w*fat*(1+r)*1.6;
+      const c = g.createLinearGradient(0,h,0,y); c.addColorStop(0,c0); c.addColorStop(1,c1); g.fillStyle = c; g.globalAlpha = .8;
+      g.beginPath(); g.moveTo(x-f,h*1.03); g.quadraticCurveTo(x-f*1.5,(h+y)/2,x+bend,y); g.quadraticCurveTo(x+f*1.5,(h+y)/2,x+f,h*1.03); g.fill();
+    }
+  }
+
+  // Rắc một phần đúng loại: rơi gần con đang đói ăn loại đó
+  function sprinkle(food) {
+    const hungry = fish().filter(f => A.byId(f.speciesId).food === food && A.fishStage(f).hungry && !targets.has(f.id));
+    const p = hungry.length && swimmers.find(p => p.id === hungry[0].id);
+    const x = clamp((p ? p.x : .5)+(Math.random()-.5)*(p ? .12 : .5),.06,.94);
+    drop(food,x);
+    return x;
+  }
+  // Chạm mặt nước hoặc nút bát ăn: mỗi con đang đói được một phần đúng loại
+  let feeding = 0;
+  function feed() {
+    const need = {}, now = performance.now(); if (now < feeding) return;
+    for (const f of fish()) if (A.fishStage(f).hungry) { const k = A.byId(f.speciesId).food; need[k] = (need[k]||0)+1; }
+    for (const d of st.tanks[st.activeTank].pellets) if (need[d.food]) need[d.food]--;
+    const todo = [], out = []; for (const k in need) { const n = Math.min(need[k],st.food[k]||0); for (let i=0;i<n;i++) todo.push(k); if (need[k] > n) out.push(k); }
+    if (!todo.length) { if (out.length) buyFood(out[0]); else school.call(.5,.2,1.8); return; }
+    feeding = now+todo.length*130+500;
+    todo.forEach((k,i) => setTimeout(() => { if (st.food[k]) sprinkle(k); },i*130));
+    if (out.length) setTimeout(() => toast('Kho đã hết '+A.foodById(out[0]).name+'.'),todo.length*130+300);
+  }
+
   function drop(food,x) {
     if (!A.dropFood(st,food,x,Date.now())) return toast('Kho đã hết ' + A.foodById(food).name + '.');
     save();
+    sound('rac',x);
+    burst(x*100,2,'#dcffff',4);
     syncPellets();
     updateFood();
   }
@@ -93,7 +227,9 @@ function createReefScene({st,options, save, toast, renderAll, updateFood, readWa
       }
       if (id !== undefined) {
         item.id = id;
-        targets.set(id,item);
+        const b = bodies.get(id);
+        // cá 3D: tâm thân phải dừng cách viên mồi đúng một đoạn đầu, để miệng chạm mồi chứ không phải bụng
+        targets.set(id,b && b.px ? {id,item,x:item.x-(b.goal||1)*b.px*.38/width,y:item.y+Math.sin(b.pitch)*b.px*.38/height} : {id,item,x:item.x,y:item.y});
       }
     }
   }
@@ -105,12 +241,21 @@ function createReefScene({st,options, save, toast, renderAll, updateFood, readWa
     if (!width || !height || document.hidden || (window.LumaGuide && LumaGuide.running()) || (window.LumaConfirm && LumaConfirm.isOpen())) return; // hướng dẫn gợi ý đang hiện: bể đứng yên
     const time = Date.now();
     drift(time);
+    celebrate(dt,reduced.matches || options.calm);
+    near();
+    const dem = ReefGio().night.toFixed(2); if (tank._dem !== dem) { tank._dem = dem; tank.style.setProperty('--dem',dem); }
+    const lampD = layout().lamp, lamp = lampD && lampD.mode && !gliding ? {x:lampD.x/100,y:lampD.y/100-Math.min(lampD.size/100*width,lampD.size*1.3/100*height)*.66/height} : null;
+    options.lamp = lamp;
+    const three = [], still3 = reduced.matches || options.calm, byId = new Map(fish().map(f => [f.id,f]));
     swimmers = school.step(dt*options.pace,width,height,size,options.calm,targets);
     for (let i=0;i<swimmers.length;i++) {
       const p = swimmers[i];
       const el = water.children[i];
       if (!el) continue;
-      const still = reduced.matches || options.calm;
+      const still = still3, f = byId.get(p.id);
+      const is3 = !!(R3 && f && R3.has(f.speciesId) && R3.ready(f.speciesId,f.variant||'normal'));
+      if (el._3 !== is3) { el._3 = is3; el.classList.toggle('in3d',is3); if (!is3) { p.needs = false; el.style.removeProperty('--fish-size'); el._s = 0; } }
+      if (is3) three.push(body3(f)), live3(p,el,f,dt,still);
       // Cá phía dưới và cá gần to hơn, cá xa nhạt hơn và nằm sau.
       const near = p.depth * (.92 + .14*p.y);
       el.style.transform = 'translate3d('+p.x*width+'px,'+(p.y*height+(still ? 0 : Math.sin(p.phase*.5)*2.4*p.swim))+'px,0) translate(-50%,-50%) scale('+near.toFixed(3)+')';
@@ -118,6 +263,12 @@ function createReefScene({st,options, save, toast, renderAll, updateFood, readWa
         el._depth = p.depth;
         el.style.zIndex = Math.round(p.depth*100);
         el.style.setProperty('--tone',(.7+.3*(p.depth-.86)/.22).toFixed(2));
+      }
+      if (is3) {
+        const b = bodies.get(p.id);
+        el.style.transform = 'translate3d('+b.x+'px,'+b.y+'px,0) translate(-50%,-50%)';
+        if (p.bubble <= 0 && options.bubbles && p.swim > .35) { p.bubble = 4+Math.random()*6; burst((b.x+Math.cos(b.yaw)*b.px*.42)/width*100,(b.y/height-.012)*100,'#dcffff',1); }
+        continue;
       }
       if (still) {
         el.firstElementChild.style.transform = p.dir < 0 ? 'scaleX(-1)' : 'none';
@@ -144,14 +295,33 @@ function createReefScene({st,options, save, toast, renderAll, updateFood, readWa
         burst(mouth*100,(p.y-.012)*100,'#dcffff',1);
       }
     }
-    for (const [id, item] of targets) {
+    for (let i=leaving.length;i--;) if (gone3(leaving[i],dt)) three.push(leaving[i]); else leaving.splice(i,1);
+    for (const id of bodies.keys()) if (!byId.has(id)) bodies.delete(id);
+    if (R3) {
+      const show = three.length > 0;
+      if (show || cv3.classList.contains('on')) R3.draw(three,width,height,{time:20+(now-born)/1000*(still3 ? .22 : 1),light:options.rays ? 1 : 0,gio:ReefGio(),lamp,rich:!window.LumaGfx || LumaGfx.tier() !== 'nhe'});
+      cv3.classList.toggle('on',show);
+    }
+    for (const p of swimmers) p.near = 0;
+    for (const [id, {item}] of targets) {
+      if (!item) continue;
       const p = swimmers.find(p => p.id === id);
       if (!p || time-item.data.time < 300) continue;
+      const b3 = R3 && cv3.classList.contains('on') ? bodies.get(id) : null;
+      if (b3) {                                                                // cá 3D: miệng phải tới đúng viên mồi, há dần khi tới gần
+        const mx = b3.x+Math.cos(b3.yaw)*b3.px*.40, my = b3.y-Math.sin(b3.pitch)*b3.px*.40, far = Math.hypot(mx-item.x*width,my-item.y*height);
+        p.near = clamp(1.6-far/(b3.px*.4),0,1);
+        p.wait = far < b3.px*.62 ? (p.wait||0)+dt : 0;
+        if (far > b3.px*.17 && p.wait < .9) continue;
+        p.wait = 0;
+      } else {
       const dx = Math.abs(p.x-item.x)*width, dy = Math.abs(p.y-item.y)*height;
       if (dx > size*.51 || dy > size*.4) continue;
+      }
       if (A.eatPellet(st,id,item.data,time)) {
         burst(item.x*100,item.y*100,'#b6ffde',6);
-        toast(A.byId(fish().find(f => f.id === id).speciesId).name+' đã ăn!',1300);
+        sound('dop',item.x);
+        if (b3) { b3.bite = 0; b3.belly = 1; b3.joy = 1; }
         save();
         renderAll();
         break;
@@ -170,6 +340,7 @@ function createReefScene({st,options, save, toast, renderAll, updateFood, readWa
       selected = null;
     }
     const ids = fish().map(f => f.id);
+    school.spots(Object.keys(layout()).map(id => { const d = layout()[id]; return {x:d.x/100,y:clamp(d.y/100-(id === 'bridge' ? .06 : .17),.3,.9)}; }));
     syncPellets();
     school.sync(ids);
     draw();
@@ -178,17 +349,19 @@ function createReefScene({st,options, save, toast, renderAll, updateFood, readWa
   const foodBar = $('foodBar');
   foodBar.addEventListener('pointerdown', e => {
     const source = e.target.closest('[data-drag]');
-    if (!source || !e.isPrimary || e.button !== 0 || !st.food[source.dataset.drag]) return;
+    if (!source || !e.isPrimary || e.button !== 0 || !st.food[source.dataset.drag] || editing) return;
     foodBar.setPointerCapture(e.pointerId);
     const ghost = document.createElement('i');
     ghost.className = 'pellet held';
     ghost.dataset.kind = source.dataset.drag;
     document.body.append(ghost);
-    drag = {ghost, food:source.dataset.drag, pointer:e.pointerId};
+    drag = {ghost, food:source.dataset.drag, pointer:e.pointerId, sx:e.clientX, sy:e.clientY};
     move(e);
   });
   function move(e) {
     if (drag?.pointer !== e.pointerId) return;
+    if (Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy) > 12) drag.moved = true;
+    drag.ghost.hidden = !drag.moved;
     drag.ghost.style.left = e.clientX+'px';
     drag.ghost.style.top = e.clientY+'px';
     const box = tank.getBoundingClientRect();
@@ -201,7 +374,8 @@ function createReefScene({st,options, save, toast, renderAll, updateFood, readWa
     if (drag?.pointer !== e.pointerId) return;
     if (e.type === 'pointerup') {
       move(e);
-      if (drag.x !== null) drop(drag.food,drag.x);
+      if (!drag.moved) sprinkle(drag.food);
+      else if (drag.x !== null) drop(drag.food,drag.x);
     }
     tank.classList.remove('aiming');
     drag.ghost.remove();
@@ -211,8 +385,9 @@ function createReefScene({st,options, save, toast, renderAll, updateFood, readWa
   foodBar.onpointerup = foodBar.onpointercancel = foodBar.onlostpointercapture = endDrag;
   foodBar.addEventListener('click', e => {
     const source = e.target.closest('[data-drag]');
-    if (source && !e.detail) drop(source.dataset.drag,.5);
-    else if (source) toast('Giữ rồi kéo thức ăn vào bể.');
+    if (!source) return;
+    if (!st.food[source.dataset.drag]) buyFood(source.dataset.drag);
+    else if (!e.detail) sprinkle(source.dataset.drag);
   });
 
   const art = id => '<img alt="" draggable="false" src="decor/'+id+'.webp">';
@@ -328,23 +503,34 @@ function createReefScene({st,options, save, toast, renderAll, updateFood, readWa
       if (id === 'bridge') school.call(d.x/100,d.y/100-.2);
       const box = tank.getBoundingClientRect(), rect = el.getBoundingClientRect();
       if (id === 'shell' || id === 'chest') burst(d.x,d.y-rect.height/box.height*36,id === 'chest'?'#ffcf56':'#dcffff');
+      if (id !== 'bridge') sound('giot',d.x/100);
       if (id === 'coral') el.querySelector('img').animate({rotate:['0deg','-4deg','3deg','0deg']},{duration:750});
     }
   };
-  water.onclick = e => {
+  tank.addEventListener('click',e => {
+    if (editing || gliding || e.target.closest('button,a')) return;
+    if (moment) { moment.t = moment.d; return; }
     const el = e.target.closest('[data-fish]');
-    if (!el || editing) return;
+    if (!el) {
+      const r = tank.getBoundingClientRect(), x = (e.clientX-r.left)/r.width, y = (e.clientY-r.top)/r.height;
+      if (!fish().length) return;
+      if (y < .2) return feed();
+      const ring = document.createElement('i'); ring.className = 'gokinh'; ring.style.cssText = 'left:'+x*100+'%;top:'+y*100+'%'; $('effects').append(ring); setTimeout(() => ring.remove(),900);
+      sound('kinh',x); school.call(clamp(x,.12,.88),clamp(y,.18,.82),2.6,true);
+      return;
+    }
     const f = fish().find(f => String(f.id) === el.dataset.fish);
     if (!f) return;
-    const sp = A.byId(f.speciesId);
+    if (onFish(f,el.classList.contains('showBar'))) return;
     el.classList.add('showBar');
     clearTimeout(el._barT);
     el._barT = setTimeout(() => el.classList.remove('showBar'),3200);
     const rect = tank.getBoundingClientRect();
     burst((e.clientX-rect.left)/rect.width*100,(e.clientY-rect.top)/rect.height*100,'#cdfaff',4);
-  };
+  });
   $('watch').onclick = () => {
     const full = tank.classList.toggle('watching');
+    ReefSound.watch(full);
     $('watch').setAttribute('aria-pressed',full);
     $('watch').setAttribute('aria-label',full?'Thoát chế độ ngắm':'Ngắm toàn bể');
     $('watch').textContent = full?'×':'⛶';
@@ -371,6 +557,15 @@ function createReefScene({st,options, save, toast, renderAll, updateFood, readWa
       const el = water.querySelector('[data-fish="'+id+'"]');
       if (!el) return ++tries < 8 && requestAnimationFrame(go);
       const i = [...water.children].indexOf(el), p = swimmers[i];
+      const f3 = fish().find(f => f.id === id);
+      if (f3 && R3 && R3.has(f3.speciesId)) {
+        if (tries >= 90) { body3(f3).hide = false; return; }
+        if (!p || p.id !== id || !R3.ready(f3.speciesId,f3.variant||'normal')) { tries++; body3(f3).hide = true; return requestAnimationFrame(go); }
+        body3(f3).hide = false;
+        body3(f3).drop = {t:0,d:options.calm ? .35 : 1.25,puff:.05};
+        burst(p.x*100,3,'#dcffff',options.calm ? 4 : 18);
+        return;
+      }
       const fall = (p ? p.y*height : height*.4) + size;
       const still = options.calm;
       el.classList.add('arriving');
@@ -387,6 +582,6 @@ function createReefScene({st,options, save, toast, renderAll, updateFood, readWa
     };
     requestAnimationFrame(go);
   }
-  return {sync,panel,dropIn};
+  return {sync,panel,dropIn,leave,bodies,feed,glide};
 
 }

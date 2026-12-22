@@ -21,7 +21,7 @@ const KHU = {
   swim: { src: ['swim/index.html', 'swim/core/*.js', 'swim/game/*.js'], dict: 'swim/lang/en.js' },
   reef: { src: ['fish/index.html', 'fish/core/*.js', 'fish/game/*.js'], dict: 'fish/lang/en.js' }
 };
-const BO = [/kit\/i18n\.js$/, /\/lang\//, /selftest/, /names\.js$/, /fish\/game\/water\.js$/ /* mã shader */];
+const BO = [/kit\/i18n\.js$/, /\/lang\//, /selftest/, /names\.js$/, /fish\/game\/(water|ca3d)\.js$/ /* mã shader */];
 
 function glob(p) {
   const m = p.match(/^(.*?)([^/]*)$/), dir = m[1], pat = m[2];
