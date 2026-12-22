@@ -30,7 +30,7 @@ function ve(b) {
 }
 
 let ds = [], nay = null, co = true; const _q = {};
-function banLai() { ds = []; co = !!(S.g.practice || S.g.tut || S.g.daily || S.xem); nay = null; phao.visible = false; }      // gọi khi vào ván
+function banLai() { ds = []; co = !!(S.dua || S.g.practice || S.g.tut || S.g.daily || S.xem); nay = null; phao.visible = false; }      // gọi khi vào ván
 function banStep(gg, dist, tt) {
   if (!gg || gg !== S.g || S.mode === 'over') { phao.visible = false; return; } if (S.mode !== 'play' && S.mode !== 'paused') return;
   const sc = R.score(gg); if (!co) { const a = dsBan(); if (a.length) { co = true; ds = a.filter(b => b.d > sc); } }      // vào ván trước khi danh sách về thì lấy muộn

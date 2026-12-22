@@ -30,6 +30,8 @@ Mốc ngọc trai cũ 15/35/60/100 quá dễ, người mới nhặt hơn 90 viê
 Cùng ngày, tốc độ bơi được cho tăng tiếp sau 1.680 m: cứ 700 m thêm 1 m/giây, trần 32 (trước đứng ở 26). Ván của tay giỏi ngắn lại khoảng 12%.
 Bảng ở trên đã tính cả mốc mới này; cột Trước là mức trước mọi thay đổi ngày 22/12.
 
+**Đua cá (Đợt 1 của `KE-HOACH-SWIM-4.md`):** về nhất mức Dễ/Vừa/Khó được 1/2/3 Vàng, tối đa 3 trận có thưởng mỗi ngày, nằm trong trần 35 của Swim. Nhiều nhất 9 Vàng/ngày, trần chung không đổi. Nước rút không trả Vàng. `mo-phong-vang.js` chưa tính phần này.
+
 ## Giữ nguyên
 Trần từng game, giá Shop, đổi Vàng ra Chip, điểm danh, vòng quay.
 

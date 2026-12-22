@@ -122,7 +122,7 @@ const voi = new THREE.Mesh(MH.ca_voi, VL.voi); khiCo(() => { voi.geometry = MH.c
 const voiBong = new THREE.Mesh(new THREE.PlaneGeometry(11, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({map: (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 4, 32, 32, 31); g.addColorStop(0, 'rgba(0,18,36,.8)'); g.addColorStop(.6, 'rgba(0,18,36,.55)'); g.addColorStop(1, 'rgba(0,18,36,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })(), transparent: true, depthWrite: false, opacity: .8, polygonOffset: true, polygonOffsetFactor: -3})); voiBong.renderOrder = 1; voiBong.visible = false; world.add(voiBong);
 const _vp = {};
 function voiStep(gg, dist, tt) {                             // trả 0..1: đang bị bóng che bao nhiêu
-  const k = gg.duongCu || gg.practice || gg === G0 ? -1 : (dist - R.WHALE_S) / (R.WHALE_L - 26), co = k > 0 && k < 1; voi.visible = voiBong.visible = co; if (!co) return 0;
+  const k = gg.duongCu || gg.dua || gg.practice || gg === G0 ? -1 : (dist - R.WHALE_S) / (R.WHALE_L - 26), co = k > 0 && k < 1; voi.visible = voiBong.visible = co; if (!co) return 0;
   const xa = -22 + 88 * (k * .55 + k * k * .45), q = R.pathPos(gg, R.WHALE_S + 1, 0, _vp), d = dist - R.WHALE_S - 1 + xa, ngang = Math.sin(k * 2.6 - .5) * 2.2, x = q.x + Math.sin(q.h) * d + Math.cos(q.h) * ngang, z = q.z - Math.cos(q.h) * d + Math.sin(q.h) * ngang;
   voi.position.set(x, 9.4 + Math.sin(tt * .8) * .35, z); voi.rotation.set(-.05 + Math.sin(tt * .8) * .04, -q.h - .06, Math.sin(tt * .55) * .1, 'YXZ'); voiBong.position.set(x, .085, z); voiBong.rotation.y = -q.h;
   return Math.max(0, 1 - Math.abs(xa - 1) / 13);

@@ -43,6 +43,6 @@ function troi(dt, suKien) {
   suKien();
 }
 if (LV) {
-  LV.game({id: 'swim', rate: 10, label: () => S.g && S.mode !== 'ready' ? (S.g.daily ? 'Thử thách ngày' : S.g.practice ? 'Tập luyện' : '') : 'Màn chờ', snap, apply});
+  LV.game({id: 'swim', rate: 10, label: () => S.g && S.mode !== 'ready' ? (S.g.daily ? 'Thử thách ngày' : S.g.practice ? 'Tập luyện' : S.dua ? (S.dua.che === 'nr' ? 'Nước rút' : 'Đua cá') : '') : 'Màn chờ', snap, apply});
   if (LV.xem) S.xem = troi;
 }
