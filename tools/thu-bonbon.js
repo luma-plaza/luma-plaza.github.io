@@ -116,6 +116,11 @@ if (ANH) { fs.mkdirSync(ANH, { recursive: true });
     await b.js(DEMAN(39)); await b.js('BONBON_DEBUG.start(3);BONBON_DEBUG.g.moves=1;BONBON_DEBUG.datLai();(h=>BONBON_DEBUG.tryMove(h.a,h.b))(BONBON_DEBUG.M.hint(BONBON_DEBUG.g))'); await cho(b, `!document.getElementById('ovl').hidden`); await nghi(700); await C('8-thua'); await SOI('thua');
     await b.js('document.querySelector("[data-go=levels]").click()'); await nghi(700); await C('9-ban-do'); await SOI('bản đồ');
     if (w === 390) for (const i of [15, 25, 35]) { await b.js(`BONBON_DEBUG.start(${i})`); await nghi(900); await C('nen-' + i); }
+    // sô-cô-la phồng lên rồi tràn sang ô bên; hộp bật nắp; băng nứt
+    if (w === 390) for (const [i, dk, ten] of [[20, "D.anim&&D.anim.which==='choc'&&D.J.gio()-D.anim.t0>240", 'lan'], [16, "D.J.stats.shards&&D.anim&&D.anim.step&&D.anim.step.hits&&D.anim.step.hits.some(h=>h.k==='box')&&D.J.gio()-D.anim.t0>190", 'hop'], [12, "D.J.stats.shards&&D.anim&&D.anim.step&&D.anim.step.hits&&D.anim.step.hits.some(h=>h.k==='ice')&&D.J.gio()-D.anim.t0>150", 'bang']]) {
+      const thay = await b.js(`(async()=>{const D=BONBON_DEBUG;for(let v=0;v<8;v++){D.start(${i});for(let n=0;n<6&&!D.g.over;n++){const h=D.M.hint(D.g);D.tryMove(h.a,h.b);while(D.busy){if(${dk}){D.J.toc(.0001);return true}await new Promise(r=>setTimeout(r,8))}}}return false})()`);
+      if (!thay) sai('không gặp cảnh ' + ten); await nghi(150); await C('can-' + ten); await b.js('BONBON_DEBUG.J.toc(1)');
+    }
     // xong chương 1: hộp đóng nắp rồi cuộn sang gian kế bật đèn
     await b.js(DEMAN(9)); await b.mo(); await b.js(`BONBON_DEBUG.start(9)`); let ok = false;
     for (let k = 0; k < 12 && !ok; k++) { await b.js(`BONBON_DEBUG.start(9)`); ok = await b.js(`(()=>{const D=BONBON_DEBUG,g=D.g,h=D.M.hint(g);for(const r of g.cream)r.fill(0);D.datLai();D.tryMove(h.a,h.b);return D.g.won})()`); }

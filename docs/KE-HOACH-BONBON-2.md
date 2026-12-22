@@ -222,3 +222,21 @@ Chạy từ gốc `LUMA-PLAZA`:
 - **Nước cứu ở lượt cuối** (`canRescue`, `undo`, `loadGame` trong `match3.js`): thua mà còn Nước cứu thì ván vẫn được lưu và chưa tính lần thử; `ghi(true)` mới tính thua khi người chơi chọn Chơi lại hoặc Chọn màn.
 
 **Kiểm:** `node tools/thu-bonbon.js [thư-mục-ảnh]` có thêm mục `cuu`, `mua`; có thư mục ảnh thì chụp cả chuỗi cao trào và chạy audit-ui ở 3 cỡ máy. Đừng chạy chung lúc với `thu-back.js`, `thu-vuot.js`: máy quá tải làm hai bài đó báo hỏng nhầm.
+
+## 13. Đã làm: Đợt 3, 4, 5 (22/12/2026, `lpz-v339`)
+
+**Đợt 3**
+- Vật cản: băng nứt trước khi vỡ, nơ tuột rồi nắp bật (`nut`, `moHop` trong `juice.js`), sô-cô-la phồng từ ô bên rồi tràn sang, kem bị quệt theo hướng ghép, cacao lăn khi rơi. Kẹo đặc biệt có dấu hiệu lúc đứng yên (`veLap`); tắt khi Giảm chuyển động hoặc đồ họa nhẹ.
+- Dạy bằng tay chỉ (`BAI`, `dayGi`, `veTay`, `xongBai`): gặp thứ mới thì hiện, làm theo là tắt, tối đa 3 lần mỗi thứ. Khóa lưu `lpBonbonDay` (9 = đã biết). Người đã qua màn có thứ đó thì không bị dạy lại.
+
+**Đợt 4**
+- Bốn gian do Codex vẽ (`docs/YEU-CAU-CODEX-BONBON-4.md`), vào game bằng `bonbon/tools/anh/gian_vao_game.py`. Mỗi chương một gian, vừa là nền bản đồ vừa là nền lúc chơi (`veGian`); chỉ tải khi cuộn tới. Gian 1, cốc giấy và bánh thêm khoảng 136 KB; ba gian sau 53–64 KB mỗi gian.
+- Màn chưa mở là kẹo còn gói, đã mở là viên màu trong cốc giấy. Xong 10 màn thì hộp đóng nắp, bản đồ cuộn sang gian kế đang bật đèn (`chuongMoi`), không thêm Vàng. Thử thách ngày có 7 loại bánh theo thứ trong tuần.
+- Kế hoạch ghi duyệt một gian rồi mới làm ba gian còn lại; Sếp bảo làm tiếp cho xong nên làm cả bốn.
+
+**Đợt 5**
+- Nhạc đục và nhanh dần tối đa khoảng 7% ở năm lượt cuối (`sac` trong `sound.js`). Chuông nâng một cung khi nhạc chơi đang bật, vì đo ra nhạc chơi giọng Sol trưởng, nhạc bản đồ giọng Fa trưởng.
+- Ngưỡng ba sao: bot chơi 500 ván mỗi màn, 8–24% số ván thắng đạt ba sao. Không đổi `levels.js`.
+- Còn lại: đo FPS, độ nóng và nghe bằng tai trên điện thoại thật.
+
+**Kiểm:** `node tools/thu-bonbon.js [thư-mục-ảnh] [mục,mục]`, thêm mục `day`; mục `anh-*` chụp thêm bản đồ, nền từng gian, cảnh xong chương và ba vật cản.
