@@ -9,7 +9,7 @@
   const LANES = 3, LANE_W = 1.7, LANE_TIME = .12;           // làn -1,0,1; đổi làn mất 0,12 giây
   const HEARTS = 3, INVUL = 1.5;
   const JUMP_T = .60, JUMP_H = 1.7, DIVE_T = .52;            // nhảy / lặn kéo dài bao lâu
-  const V0 = 14, V_MAX = 26, V_RAMP = 140;                   // tốc độ: 14 + dist/140, trần 26 m/giây
+  const V0 = 14, V_MAX = 26, V_RAMP = 140, V_XA = 32, V_XA_L = 700;   // tốc độ: 14 + dist/140 tới 26 m/giây (1.680 m), rồi cứ 700 m thêm 1 tới trần 32 (5.880 m)
   const SPAWN_AHEAD = 70, BEHIND = 6;
   /* Khúc cua kiểu Temple Run: cua 90° tại mốc chia hết cho 12 m (đúng biên một đoạn đường lát); vuốt đúng hướng trước khi tới góc, trễ là đâm tường mất 1 tim */
   const TURN_TILE = 12, TURN_FIRST = 156, TURN_ZONE = 14, TURN_GRACE = 2;
@@ -64,8 +64,10 @@
   const LUOT_T = 4, LUOT_K = 1.2, DA = {near: .17, pearl: .016, cua: .16, cuaDep: .26}, DA_KHO = .4, CHUOI_T = 1.5, NHAN_MAX = 1.5;
   const obsX = o => o.mx !== undefined ? o.mx : o.lane * LANE_W;
 
-  const speedAt = dist => Math.min(V_MAX, V0 + dist / V_RAMP);
-  const rowGap = dist => Math.max(12.2, 20 - dist / 240);   // luôn đủ chỗ đổi 2 làn (2 × 0,12 giây × 26 m/s ≈ 6,24 m)
+  const V_DU = (V_MAX - V0) * V_RAMP;
+  // g chỉ cần khi có ván: thử thách ngày kiểu cũ (nhipCu) giữ trần 26 để ai bơi trước hay sau bản này cũng cùng một đường
+  const speedAt = (dist, g) => dist < V_DU ? V0 + dist / V_RAMP : g && g.nhipCu ? V_MAX : Math.min(V_XA, V_MAX + (dist - V_DU) / V_XA_L);
+  const rowGap = dist => Math.max(12.2, 20 - dist / 240);   // luôn đủ chỗ đổi 2 làn (2 × 0,12 giây × 32 m/s ≈ 7,7 m, lúc lướt nhanh nhất ≈ 11,5 m)
   /* Hệ thống cầu nước Tầng 2: dốc riêng Ở 1 TRONG 3 LÀN dẫn lên cầu kính xanh ngọc phía trên, Tầng 1 vẫn chạy bình thường bên dưới */
   const ELEV_H = 3.8, RAMP_L = 18, DECK_L = 56, DROP_L = 14;
   function deckY(d, s) {
@@ -162,7 +164,7 @@
     const q = segAt(g, s), d = s - q.s0, o = ra || {}, sh = Math.sin(q.h), ch = Math.cos(q.h); x = x || 0;
     o.x = q.x + sh * d + ch * x; o.z = q.z - ch * d + sh * x; o.h = q.h; return o;
   }
-  const turnWindow = g => Math.max(14, speedAt(g.dist) * .8);
+  const turnWindow = g => Math.max(14, speedAt(g.dist, g) * .8);
   /* mốc bạn bè: danh sách bạn (kit/friends-live.js, s.sb = kỷ lục Swim) → các mốc tăng dần {d, ten, av, them}; ai cách người trước dưới 40 điểm thì gộp chung một phao */
   function mocBan(ban) {
     const a = (Array.isArray(ban) ? ban : []).map(f => ({d: Math.floor(+(f && f.s && f.s.sb)) || 0, ten: String((f && f.name) || '').trim().slice(0, 14), av: String((f && f.av) || ''), them: 0})).filter(b => b.d >= 100 && b.d < 1e7 && b.ten).sort((x, y) => x.d - y.d), ra = [];
@@ -285,7 +287,7 @@
         const q = r(), kind = q < .45 ? 'shield' : q < .9 ? 'magnet' : 'star';
         if (!(kind === 'shield' && g.shield)) g.obs.push({z: z + 5.5, lane: free, type: kind, row: -row, hit: false});
       }
-      g.nextZ += Math.max(rowGap(g.dist) + r() * (nhipAt(z, g) ? 2 : 5), (sp.all || sp.wide) ? speedAt(z + 30) * 1.05 : 0) + (dyn ? speedAt(z + 30) * .5 : 0);
+      g.nextZ += Math.max(rowGap(g.dist) + r() * (nhipAt(z, g) ? 2 : 5), (sp.all || sp.wide) ? speedAt(z + 30, g) * 1.05 : 0) + (dyn ? speedAt(z + 30, g) * .5 : 0);
     }
   }
 
@@ -305,7 +307,7 @@
   const deep = g => Math.max(g.lan || 0, g.diveT > 0 ? Math.sin((1 - g.diveT / DIVE_T) * Math.PI) : 0);               // độ sâu 0..1
 
   const nhanMuc = g => Math.min(NHAN_MAX, speedMult(g.dist, g) * (g.boostT > 0 ? 1.28 : 1) * (g.luot > 0 ? LUOT_K : 1));
-  const speedNow = g => speedAt(g.dist) * g.nhan;             // tốc độ thật đang chạy (chưa tính lúc khựng vì va)
+  const speedNow = g => speedAt(g.dist, g) * g.nhan;             // tốc độ thật đang chạy (chưa tính lúc khựng vì va)
   const heDa = g => g.luot > 0 ? 2 : g.da >= .66 ? 1.5 : g.da >= .33 ? 1.25 : 1;      // đà cao thì ngọc đáng điểm hơn
   function themDa(g, k) {
     if (g.duongCu || g.tut || g.luot > 0 || g.over) return;
@@ -332,11 +334,11 @@
     if (g.boostT > 0) g.boostT = Math.max(0, g.boostT - dt);
     if (g.magnetT > 0) g.magnetT = Math.max(0, g.magnetT - dt);
     if (g.luot > 0) { g.luot = Math.max(0, g.luot - dt); g.da = g.luot / LUOT_T; if (g.luot <= 0) { g.da = 0; g.invul = Math.max(g.invul, .7); g.events.push({e: 'luotEnd'}); } }
-    { const d = nhanMuc(g) - g.nhan; g.nhan += Math.max(-.66 * dt, Math.min(.66 * dt, d * 8 * dt)); }
+    { const d = nhanMuc(g) - g.nhan, m = .66 * dt * Math.min(1, V_MAX / speedAt(g.dist, g)); g.nhan += Math.max(-m, Math.min(m, d * 8 * dt)); }   // càng nhanh càng đổi từ tốn để không giật
     const boostMult = (1 - CHAM_K * (g.chamT || 0) / CHAM_T);
     if (g.chamT > 0) g.chamT = Math.max(0, g.chamT - dt);
     if (g.roi > 0) g.roi = Math.max(0, g.roi - ROI_V * dt); if (g.lan > 0) g.lan = Math.max(0, g.lan - NOI_V * dt);
-    g.dist += speedAt(g.dist) * g.nhan * boostMult * (g.speedK || 1) * dt;
+    g.dist += speedAt(g.dist, g) * g.nhan * boostMult * (g.speedK || 1) * dt;
     { const x0 = g.x;
       if (g.moveT < 1) { const T = (g.perk && g.perk.lane) || LANE_TIME; g.moveT = Math.min(1, g.moveT + dt / T); const m = g.moveT, k = m * m * (3 - 2 * m); g.x = g.fromX + (laneX(g.lane) - g.fromX) * k + (g.v0 || 0) * T * m * (1 - m) * (1 - m); }
       else g.x = laneX(g.lane);
@@ -362,7 +364,7 @@
       if (o.hit) continue;
       if ((o.tier || 0) !== g.tier) continue;
       if (o.dyn) {                                          // chướng ngại động: luôn có báo trước (cảnh báo hiện từ xa) rồi mới lao vào
-        const sp = speedAt(g.dist) * g.nhan * (g.speedK || 1), d0 = o.z - g.dist;
+        const sp = speedAt(g.dist, g) * g.nhan * (g.speedK || 1), d0 = o.z - g.dist;
         if (o.dyn === 'shark') { if (!o.go && d0 < sp * WARN_T + 3) { o.go = true; o.mt = 0; g.events.push({e: 'shark'}); } if (o.go && o.mt < SHARK_T) { o.mt = Math.min(SHARK_T, o.mt + dt); o.mx = laneX(o.lane) + (laneX(o.to) - laneX(o.lane)) * (o.mt / SHARK_T); } }
         else if (o.dyn === 'roll') { if (!o.go && d0 < sp * WARN_T + 3) { o.go = true; g.events.push({e: 'rumble'}); } if (o.go) o.z -= ROLL_V * dt; }
         else if (o.dyn === 'neo') o.mx = neoX(o, g.t);

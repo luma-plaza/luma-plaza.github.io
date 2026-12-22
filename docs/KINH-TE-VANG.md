@@ -26,7 +26,8 @@ Phần lớn Vàng đến từ chơi game (trần 35 Vàng/ngày ở Blocks, Swi
 Trang Thành tích trong Card chỉ trả Chip, Vàng nhận ở Plaza. Trước đó 7 mục trả Vàng hai lần nếu nhận ở Plaza trước.
 
 ## Swim (cân lại 22/12)
-Mốc ngọc trai cũ 15/35/60/100 quá dễ, người mới nhặt hơn 90 viên một ván, nên Swim trả 2,6–3,6 Vàng mỗi phút trong khi Blocks trả 0,7–0,9. Mốc mới 80/200/400 ngọc, mỗi mốc thêm 1 Vàng; mốc quãng đường và trần 35 giữ nguyên. Đo bằng máy tự chơi (`node tools/mo-phong-van.js`): 3,0 / 4,3 / 5,7 Vàng một ván cho tay mới / vừa / giỏi, khoảng 2 Vàng mỗi phút.
+Mốc ngọc trai cũ 15/35/60/100 quá dễ, người mới nhặt hơn 90 viên một ván, nên Swim trả 2,6–3,6 Vàng mỗi phút trong khi Blocks trả 0,7–0,9. Mốc mới 80/200/400 ngọc, mỗi mốc thêm 1 Vàng; mốc quãng đường và trần 35 giữ nguyên. Đo bằng máy tự chơi (`node tools/mo-phong-van.js`): 2,9 / 4,2 / 5,5 Vàng một ván cho tay mới / vừa / giỏi, khoảng 2 Vàng mỗi phút.
+Cùng ngày, tốc độ bơi được cho tăng tiếp sau 1.680 m: cứ 700 m thêm 1 m/giây, trần 32 (trước đứng ở 26). Ván của tay giỏi ngắn lại khoảng 12%.
 Bảng ở trên đã tính cả mốc mới này; cột Trước là mức trước mọi thay đổi ngày 22/12.
 
 ## Giữ nguyên
