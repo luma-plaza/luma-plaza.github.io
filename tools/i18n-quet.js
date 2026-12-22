@@ -17,6 +17,7 @@ const KHU = {
   'poker-ui': { src: ['poker/index.html', 'poker/privacy.html', 'poker/kit/*.js', 'poker/core/{cards,table,modes,economy}.js', 'poker/game/{app,chat,depth,extra,extra2,friends,fx,hoso,nem,online,pwa,skin,touch}.js'], dict: 'poker/lang/en-ui.js' },
   'poker-dai': { src: ['poker/core/{coach,aitool,tinhhuong,hd,bot,equity}.js', 'poker/game/{thay,tinhhuong,vang}.js'], dict: 'poker/lang/en-dai.js', kem: ['poker/lang/en-ui.js'] },
   blocks: { src: ['blocks/index.html', 'blocks/core/*.js', 'blocks/game/*.js'], dict: 'blocks/lang/en.js' },
+  bonbon: { src: ['bonbon/index.html', 'bonbon/core/*.js', 'bonbon/game/*.js'], dict: 'bonbon/lang/en.js' },
   swim: { src: ['swim/index.html', 'swim/core/*.js', 'swim/game/*.js'], dict: 'swim/lang/en.js' },
   reef: { src: ['fish/index.html', 'fish/core/*.js', 'fish/game/*.js'], dict: 'fish/lang/en.js' }
 };

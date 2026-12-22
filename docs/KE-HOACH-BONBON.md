@@ -6,6 +6,7 @@ Việc nào cần Sếp chốt ghi **[Sếp chốt]**.
 **Tiến độ**
 - 22/12: Sếp duyệt chủ đề A (sô-cô-la/bonbon) và cho làm. Các mục khác tạm theo đề xuất: tên LUMA BONBON, trần 35 Vàng/ngày, bản đầu 40 màn, cơ chế riêng trước mắt là **Nước cứu** (hoàn tác 1 lần/màn). Khay quà và Viên vàng lá chưa làm, chờ Sếp chọn.
 - 22/12, **bước 1 xong**: `bonbon/core/match3.js` (lõi luật), `bonbon/core/levels.js` (6 màn mẫu), `bonbon/selftest.js` (38 ca, đã nằm trong `npm test`). Bot chơi thử 180 ván không lỗi, thắng 83 ván (màn mẫu chưa chỉnh độ khó).
+  - 22/12, **bước 2 xong**: `bonbon/index.html` + `bonbon/game/bonbon.js` + `bonbon/game/bonbon.css` + `bonbon/lang/en.js`. Chơi được 6 màn: vuốt hoặc chạm-chạm để đổi, diễn hoạt đổi/nổ/rơi, hạt vụn, điểm bay, gợi ý (tự hiện sau 4,5 giây hoặc bấm bóng đèn), Nước cứu, chọn màn (mở khóa theo thứ tự, hiện sao), thắng (sao + Vàng) / hết lượt / chơi lại / màn tiếp. Viên kẹo vẽ bằng canvas, mỗi màu một hình (tròn, vuông, thoi, tim, lục giác, giọt). Màn chỉ có mục tiêu điểm thì chơi hết lượt mới chấm. Kiểm: audit-ui sạch ở 360×640, 390×844, 412×915 (bàn chơi + bảng chọn màn), tiếng Anh `LpLang.missing()` rỗng, bot chơi thật trong trình duyệt thắng màn 1 và 5, thua màn 4 và 6 (bàn luôn đầy, không lỗi). Chưa có âm thanh, chưa nối Sảnh, chưa thêm vào `sw.js` (chơi offline chưa được).
   - Luật rơi đã chốt trong mã: viên bị băng vẫn rơi, chỉ không đổi chỗ được. Hộp và sô-cô-la đứng yên. Ô dưới chướng ngại được lấp theo thứ tự: rơi thẳng → trượt chéo → dồn ngang → nếu bị vây kín hoàn toàn thì viên mới hiện tại chỗ.
 
 > Nguyên tắc: chỉ học **cơ chế chung của thể loại ghép 3** (đổi chỗ, ghép, viên đặc biệt, mục tiêu màn, số lượt). Không chép tên, nhân vật, hình, nhạc, tên viên kẹo, tên hiệu ứng hay bản đồ của game nào. Mọi tên và hình là của LUMA.
@@ -91,7 +92,7 @@ Nối vào: `npm test`, `sw.js` (tăng `BAN`), `tools/bump.py`, `tools/i18n-quet
 |---|---|---|
 | 0 | Sếp duyệt kế hoạch này + chốt tên, chủ đề, cơ chế riêng | Sếp trả lời các mục **[Sếp chốt]** |
 | 1 ✅ | Lõi luật `match3.js` + test (đổi, ghép 3/4/5/L/T, 6 kết hợp đặc biệt, rơi, xáo, seed) | `node bonbon/selftest.js` đạt ≥30 ca |
-| 2 | Bàn chơi tối thiểu bằng hình khối: 1 màn, thắng / thua / chơi lại | Chơi được trên 390×844, audit-ui sạch |
+| 2 ✅ | Bàn chơi tối thiểu bằng hình khối: 1 màn, thắng / thua / chơi lại | Chơi được trên 390×844, audit-ui sạch |
 | 3 | Cảm giác tay: hoạt ảnh, hạt, âm thanh, rung, gợi ý, "Mưa Bonbon" | Sếp chơi thử thấy "đã" |
 | 4 | Hình thật: 6 viên bonbon + 3 viên đặc biệt + nền, ảnh thẻ sảnh | Duyệt một cảnh mẫu trước khi làm hàng loạt |
 | 5 | Bot giải + 40 màn đầu (4 loại mục tiêu, 3 chướng ngại) | Mọi màn bot thắng ≥ ngưỡng đặt trước |

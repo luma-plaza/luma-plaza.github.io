@@ -207,7 +207,7 @@ test('lớp kem giảm khi viên phía trên bị phá; hết kem là thắng', 
 test('viên rơi xuyên qua ô khoét', () => {
   const g = mk(rows({2: ' .......', 3: '001.....', 4: '..0.....'}));
   const fall = M.swap(g, [2, 4], [2, 3]).steps.find(s => s.t === 'fall');
-  assert.ok(fall.moves.some(m => m.fx === 0 && m.fy === 1 && m.tx === 0 && m.ty === 3), JSON.stringify(fall.moves));
+  assert.ok(fall.moves.some(m => !m.spawn && m.fx === 0 && m.fy === 1 && m.tx === 0 && m.ty === 3), JSON.stringify(fall.moves));
   assert.strictEqual(g.cells[2][0], null);
   assert.ok(fullBoard(g));
 });
@@ -216,7 +216,7 @@ test('ô kẹt dưới hộp được lấp bằng trượt chéo', () => {
   const r = M.swap(g, [3, 2], [3, 1]);
   assert.ok(r.ok);
   assert.ok(fullBoard(g));
-  assert.ok(r.steps.some(s => s.t === 'fall' && s.moves.some(m => m.fx !== m.tx)), 'phải có nước trượt chéo');
+  assert.ok(r.steps.some(s => s.t === 'fall' && s.moves.some(m => !m.spawn && m.fx !== m.tx)), 'phải có nước trượt chéo');
 });
 test('hạt cacao chạm đáy được thu, đủ mục tiêu là thắng', () => {
   const g = mk(rows({6: 'd.......', 7: '001.....'}).concat([]), {goals: {drops: 1}, stars: [1, 1e9, 2e9]});
@@ -241,13 +241,21 @@ test('hết lượt chưa đạt mục tiêu → thua', () => {
   assert.strictEqual(M.swap(g, [0, 0], [1, 0]).reason, 'over');
 });
 test('thắng còn lượt → Mưa Bonbon dùng hết lượt dư, cộng điểm, có sao', () => {
-  const g = mk(rows({0: '001.....', 1: '..0.....'}), {moves: 6, goals: {score: 1}, stars: [1, 3000, 1e9]});
+  const g = mk(rows({0: '001.....', 1: '..0.....'}), {moves: 6, goals: {collect: {0: 3}}, stars: [1, 3000, 1e9]});
   const r = M.swap(g, [2, 1], [2, 0]);
   assert.ok(g.won); assert.strictEqual(g.moves, 0);
   const bonus = r.steps.find(s => s.t === 'bonus');
   assert.strictEqual(bonus.turned.length, 5);
   assert.ok(g.score >= 5 * M.PTS.bonus);
   assert.ok(g.stars >= 2);
+});
+
+test('màn chỉ có mục tiêu điểm: đạt điểm sớm vẫn chơi tiếp, hết lượt mới chấm thắng', () => {
+  const g = mk(rows({0: '001.....', 1: '..0.....', 4: '110.....', 5: '..1.....'}), {moves: 2, goals: {score: 1}, stars: [1, 1e9, 2e9]});
+  M.swap(g, [2, 1], [2, 0]);
+  assert.ok(!g.over, 'chưa được kết thúc khi còn lượt');
+  const h = M.hint(g); M.swap(g, h.a, h.b);
+  assert.ok(g.over && g.won);
 });
 
 /* ---------- Nước cứu, gợi ý, xáo ---------- */

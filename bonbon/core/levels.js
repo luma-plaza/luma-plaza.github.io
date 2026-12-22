@@ -7,7 +7,7 @@
   'use strict';
   const FULL = ['........', '........', '........', '........', '........', '........', '........', '........'];
   return [
-    {id: 'L1', colors: 4, moves: 20, map: FULL, goals: {score: 3000}, stars: [3000, 6000, 9000]},
+    {id: 'L1', colors: 4, moves: 15, map: FULL, goals: {score: 5000}, stars: [5000, 9000, 14000]},
     {id: 'L2', colors: 5, moves: 22, map: FULL,
       floor: ['........', '........', '..1111..', '..1111..', '..1111..', '..1111..', '........', '........'],
       goals: {cream: true}, stars: [2500, 5000, 8000]},

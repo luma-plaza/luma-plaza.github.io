@@ -5,6 +5,7 @@
  * Chướng ngại: băng khóa viên (i), hộp nhiều lớp (box), sô-cô-la lan (choc); lớp kem dưới nền (cream); hạt cacao đưa xuống đáy (drop).
  * Mọi ngẫu nhiên đi qua hạt giống của ván (g.rs) → cùng màn + cùng hạt giống thì cùng diễn biến (so điểm công bằng, xem lại ván).
  * Mỗi nước đi trả về danh sách bước (steps) kèm ảnh chụp bàn sau từng bước để phần vẽ diễn hoạt.
+ * Bước 'fall': moves theo đúng thứ tự xảy ra; viên mới thả vào là {spawn:true, tx, ty} (pop = hiện tại chỗ vì ô bị vây kín).
  * "Nước cứu": mỗi màn 1 lần hoàn tác nước vừa đi. "Mưa Bonbon": thắng còn lượt thì lượt dư biến thành viên xé và tự nổ. */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -240,7 +241,7 @@
           if (falls(src)) { g.cells[y][x] = src; g.cells[y2][x] = null; moves.push({fx: x, fy: y2, tx: x, ty: y}); changed = true; }
         } else {
           const cell = newFallCell(g);
-          g.cells[y][x] = cell; spawned.push({x, y, cell: Object.assign({}, cell)}); changed = true;
+          g.cells[y][x] = cell; spawned.push({x, y, cell: Object.assign({}, cell)}); moves.push({spawn: true, tx: x, ty: y}); changed = true;
         }
       }
       // 2) hạt cacao chạm đáy thì thu về
@@ -286,11 +287,11 @@
       eachCell(g, (c, x, y) => {
         if (c) return;
         const cell = newFallCell(g);
-        g.cells[y][x] = cell; spawned.push({x, y, cell: Object.assign({}, cell), pop: true}); changed = true;
+        g.cells[y][x] = cell; spawned.push({x, y, cell: Object.assign({}, cell), pop: true}); moves.push({spawn: true, pop: true, tx: x, ty: y}); changed = true;
       });
       if (!changed) break;
     }
-    if (moves.length || spawned.length || outs.length) steps.push({t: 'fall', moves, spawned, outs, board: snap(g)});
+    if (moves.length || spawned.length || outs.length) steps.push({t: 'fall', moves, spawned, outs, board: snap(g), cream: g.cream.map(r => r.slice())});
   }
 
   /* ---------- nước đi ---------- */
@@ -430,7 +431,7 @@
         ctx.score += sp.s === 'r' ? PTS.rainbow : sp.s === 'b' ? PTS.bomb : PTS.line;
       }
       g.score += ctx.score;
-      steps.push({t: 'clear', chain, cleared: ctx.cleared, fired: ctx.fired, hits: ctx.hits, born, score: ctx.score, board: snap(g)});
+      steps.push({t: 'clear', chain, cleared: ctx.cleared, fired: ctx.fired, hits: ctx.hits, born, score: ctx.score, board: snap(g), cream: g.cream.map(r => r.slice())});
       settle(g, steps);
     }
     return chain;
@@ -450,7 +451,7 @@
     if (!opts.length) return;
     const [x, y] = opts[rint(g, opts.length)];
     g.cells[y][x] = {k: 'choc'};
-    steps.push({t: 'choc', x, y, board: snap(g)});
+    steps.push({t: 'choc', x, y, board: snap(g), cream: g.cream.map(r => r.slice())});
   }
 
   function shuffle(g, steps) {
@@ -471,7 +472,7 @@
       if (tries > 60) pos.forEach(([x, y]) => { g.cells[y][x].c = -1; }), pos.forEach(([x, y]) => { g.cells[y][x].c = safeColor(g, x, y); });
       if (!findGroups(g).length && findMove(g)) break;
     }
-    if (steps) steps.push({t: 'shuffle', board: snap(g)});
+    if (steps) steps.push({t: 'shuffle', board: snap(g), cream: g.cream.map(r => r.slice())});
   }
 
   /* ---------- mục tiêu ---------- */
@@ -505,7 +506,7 @@
       g.cells[y][x].s = rnd(g) < .5 ? 'h' : 'v';
       turned.push({x, y, s: g.cells[y][x].s});
     }
-    if (turned.length) steps.push({t: 'bonus', turned, board: snap(g)});
+    if (turned.length) steps.push({t: 'bonus', turned, board: snap(g), cream: g.cream.map(r => r.slice())});
     for (let guard = 0; guard < 40; guard++) {
       const q = [];
       eachCell(g, (c, x, y) => { if (isPiece(c) && c.s) q.push([x, y]); });
@@ -513,14 +514,17 @@
       const ctx = newCtx();
       blast(g, q, ctx, PTS.blast);
       g.score += ctx.score;
-      steps.push({t: 'clear', chain: 0, bonus: true, cleared: ctx.cleared, fired: ctx.fired, hits: ctx.hits, born: [], score: ctx.score, board: snap(g)});
+      steps.push({t: 'clear', chain: 0, bonus: true, cleared: ctx.cleared, fired: ctx.fired, hits: ctx.hits, born: [], score: ctx.score, board: snap(g), cream: g.cream.map(r => r.slice())});
       settle(g, steps);
       cascade(g, steps, null);
     }
   }
 
+  // Màn chỉ có mục tiêu điểm: chơi hết lượt rồi mới chấm (đạt điểm sớm không kết thúc màn). Màn có mục tiêu khác: xong là thắng ngay.
+  const scoreOnly = g => { const G = g.lv.goals || {}; return Object.keys(G).every(k => k === 'score'); };
+
   function finish(g, steps) {
-    if (allDone(g)) {
+    if (allDone(g) && (!scoreOnly(g) || g.moves <= 0)) {
       g.won = true;
       bonusRain(g, steps);
       g.over = true;
@@ -547,7 +551,7 @@
       const ctx = newCtx();
       combo(g, a, b, ctx);
       g.score += ctx.score;
-      steps.push({t: 'clear', chain: 1, combo: true, cleared: ctx.cleared, fired: ctx.fired, hits: ctx.hits, born: [], score: ctx.score, board: snap(g)});
+      steps.push({t: 'clear', chain: 1, combo: true, cleared: ctx.cleared, fired: ctx.fired, hits: ctx.hits, born: [], score: ctx.score, board: snap(g), cream: g.cream.map(r => r.slice())});
       settle(g, steps);
       cascade(g, steps, null);
     } else {
