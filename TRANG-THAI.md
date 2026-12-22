@@ -2,30 +2,33 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 22/12/2026, bởi Claude; web `lpz-v345`, Card `lp-v142`; hệ Rank CHƯA commit, CHƯA lên web)
+## Hiện tại (cập nhật 22/12/2026, bởi Claude; web đang chạy `lpz-v345`, Card `lp-v142`; trong thư mục là `lpz-v346`, `lp-v143`: hệ Rank đủ hình, CHƯA commit, CHƯA lên web)
 
 - **Mục tiêu đang theo**: thay hệ cấp độ của LUMA CARD bằng **20 rank** (1 cao nhất), mỗi rank một bảng tuần, top 10 có thưởng, 20% đầu lên, 30% cuối tụt. Sếp đã duyệt `docs/KE-HOACH-RANK.md` ("Duyệt, làm đi", gồm cả top 3 của rank 20–11 lên hai rank). Mục tiêu lớn vẫn là `docs/KE-HOACH-AAA.md`.
 - **Đã viết xong, nằm trong thư mục làm việc (`git status`)**:
   - Luật: `poker/core/rank.js`. Máy chủ: `server/src/rank.js` (`POST /rank`, Durable Object `RankBook`, migration v4 trong `server/wrangler.toml`), nối vào `index, room, table-do, vault, wallet, friends`.
-  - Máy người chơi: `poker/game/rank.js`, `rank.css` (trang Rank, tổng kết tuần, huy hiệu SVG tạm). Đã thay cấp bằng rank ở `app, extra, extra2, nem, friends, online`, `poker/index.html`; bỏ league cũ trong `poker/core/economy.js` (giữ `s.league` để quy đổi hạng cũ).
+  - Máy người chơi: `poker/game/rank.js`, `rank.css` (trang Rank, tổng kết tuần, khung thưởng). Đã thay cấp bằng rank ở `app, extra, extra2, nem, friends, online`, `poker/index.html`; bỏ league cũ trong `poker/core/economy.js` (giữ `s.league` để quy đổi hạng cũ).
   - Kèm theo: bản dịch, `kit/hold-tip.js`, `privacy.html`, `poker/sw.js` CORE, `plaza/plaza.js` (rank ở chi tiết bạn bè), `tools/thu-rank.js` (mới), `tools/dem-nut-vang.js` (thêm màn rank, biến `CHI=`, `TIENG=en`).
 - **Đã kiểm**: `node poker/selftest-rank.js` 33 đạt; `server/test-rank.mjs` 30 đạt; `test-room` 83/83; `test-friends` 79/79; `poker/selftest.js --nhanh` 234 đạt; i18n 2830/2830; `dem-nut-vang` các màn rank đạt ở 3 cỡ máy (tiếng Anh ở 360). Trang Rank đã chạy với máy chủ thử trên máy này.
-- **Đang dở, chưa kiểm**:
-  1. `tools/thu-rank.js`: lần chạy duy nhất hỏng một bài vì bài thử chờ rank 14, luật đúng là 13. Đã sửa bài thử, chưa chạy lại.
-  2. Sau lần chạy đó mới dời dòng điểm rank vào cùng hàng Pot ở thẻ kết ván (trước đó nó đẩy chữ THẮNG/THUA lên sau bài chung), sửa ô Rank/Vàng ở Hồ sơ và chấm dưới huy hiệu. Chưa nhìn lại bằng ảnh.
-  3. Chưa chạy: `npm test` trọn bộ, `thu-offline`, `thu-back`, `thu-xem.js … poker`, bàn online và Google với rank, `kiem-tham-chieu` sau các sửa cuối.
-  4. Chưa tăng phiên bản: `?v=` các tệp đã sửa, `--build`, `--poker`. `poker/core/rank.js`, `poker/game/rank.js`, `rank.css` chưa có `?v=`.
-  5. Kế hoạch còn hứa mô phỏng lại với trần ngày và luật phòng rồi ghi số; đầu tệp kế hoạch còn ghi "CHỜ SẾP DUYỆT".
-  6. Hình Codex chưa có (thư mục `nguon/codex-rank-20261222/` chưa tồn tại). Có hình thì đổi hàm `huy()` trong `poker/game/rank.js`, nền `body.onRank`, và làm khung thưởng theo `best`/`champ`.
+- **Hình Codex đã lắp (22/12)**: `python tools/lam_rank.py` đổi `nguon/codex-rank-20261222/` thành `poker/img/rk-*`, `frame-rk0..4`, `frame-champ`, `bg-rank*` (1,3 MB). Có huy hiệu, bục, rương đóng/mở, hai nền, mũi tên, tổng kết tuần phủ cả màn. `huy-16` Codex vẽ thành đồng xu tròn nên dùng khiên `nho-bac`.
+- **Khung thưởng**: `R.frames(st)` + `khung()` trong `poker/game/rank.js`. Khung bậc giữ mãi, trao sau tuần đầu đủ 30 ván; khung Quán quân `week:1` trong `economy.js`, `owned` ghi giờ hết hạn, hết tuần tự đeo lại khung cũ. Shop hiện cách mở.
+- **Avatar hiện số rank (22/12, Sếp yêu cầu)**: `kit/huy.js` (`LumaHuy.html(r, 'nho')`, `LumaHuy.cua()`) vẽ huy hiệu và số đẹp dần, dùng ở Card, sảnh 2D, 3D và Bạn bè; Cấp Plaza chỉ còn là dòng chữ dưới tên. Huy hiệu ở ghế nằm mép trái avatar.
+- **Luật ván 151 (Sếp chốt 22/12)**: từ ván 151 trong ngày, thắng thua đều không tính điểm rank.
+- **Sửa kèm**: thẻ kết ván không còn hiện AI CHẤM hai lần, câu kết quả không đè ghế bên.
+- **Đã kiểm bản cuối**: mọi phần của `npm test`, `thu-rank`, `thu-offline`, `thu-xem … poker`, `test-rank-dev`, `dem-nut-vang` (card, sảnh, bạn bè; 3 cỡ máy) đạt; `thu-back` đạt sau khi chạy riêng ba bài hỏng do máy quá tải. Danh sách bạn có rank mới xem bằng dữ liệu mẫu. Chưa thử điện thoại thật, chưa thử tài khoản Google thật.
+- **Lên web cùng Rank (Sếp chốt 22/12)**: sửa nhấn giữ 5 nút bật/tắt trong Cài đặt không hiện chú thích (`kit/hold-tip.js`, bài thử trong `tools/thu-nhan-giu.js`, đạt 3 cỡ máy; chưa thử điện thoại thật).
+- **Đang dở**: lỗi nhỏ có sẵn, `server/src/index.js` bỏ mất `ng` khi chuyển bàn lên online, nên người máy có thể đổi ngôn ngữ và độ nói.
+- **Công cụ mới**: `tools/mo-phong-rank.js` (mô phỏng luật điểm), `tools/cua-so.js` (đặt `HIEN=1` thì bài thử mở Chrome thật; chỉ dùng cho bài đáng xem).
 - **REEF, việc khác, đã lên web 22/12** (`lpz-v344`, `lpz-v345`): quầng vàng cho cá bán được, chạm hình cá trong shop để mua, nút "‹ Danh sách cá", tiếng Anh hết chữ Việt. Selftest, `xem-reef.js` (kiem, anhngu), `thu-back fish` đạt; chưa thử điện thoại.
 - **Chờ Sếp**:
   - Reef: quầng vàng vừa mắt chưa (`?gio=21` xem đêm). iPhone không rung vì Safari không có lệnh rung; em khuyên chờ làm app iOS, Sếp chưa quyết.
-  - Chuyển `docs/YEU-CAU-CODEX-RANK.md` (44 hình) cho Codex vẽ.
+  - Duyệt đưa hệ Rank lên: máy chủ trước, web sau, trước thứ Hai 28/12.
   - Thử trên điện thoại, gửi FPS và tên máy: Swim https://luma-plaza.github.io/swim/index.html?do=1, Sảnh 3D https://luma-plaza.github.io/sanh3d/index.html?fps, Reef https://luma-plaza.github.io/fish/index.html, Bonbon https://luma-plaza.github.io/bonbon/index.html?fps=1; nghe tiếng và nhạc; nhắn tin với một người bạn; mở Plaza và Card khi bật chế độ máy bay; vào Card từ Sảnh 3D rồi về.
   - Cho xóa hay không 4 tệp Swim cũ (1,5 MB): `swim/audio/bgm-swim.m4a`, `swim/models/swim.glb`, `swim/img/bg-menu.webp`, `swim/img/menu-hero.webp`.
-- **Việc tiếp theo**: 1. Làm hết mục "Đang dở" 1–5. 2. Báo Sếp duyệt đưa lên: máy chủ trước, web sau. `SEASON0` là 28/12/2026 (tuần trước đó là chạy thử, không chốt, không thưởng); lên trễ hơn thì dời ngày trong `poker/core/rank.js`. 3. Gắn hình Codex khi có. 4. Sửa theo số đo điện thoại của Sếp, rồi đợt kế trong `docs/KE-HOACH-AAA.md`.
+- **Việc tiếp theo**: 1. Làm hết mục "Đang dở". 2. Báo Sếp duyệt đưa lên: máy chủ trước, web sau. `SEASON0` là 28/12/2026 (tuần trước đó là chạy thử, không chốt, không thưởng); lên trễ hơn thì dời ngày trong `poker/core/rank.js`. 3. Sửa theo số đo điện thoại của Sếp, rồi đợt kế trong `docs/KE-HOACH-AAA.md`.
 - **Nợ cũ còn lại**: ví và mua Shop chưa thử với tài khoản Google thật; máy chủ thật còn tài khoản thử "Thu A", "Thu B"; Tip ở bàn online; gom cỡ chữ Card; cá Reef chưa chui qua lòng cầu; vào hoặc rời Card lần đầu khựng 0,1–0,2 giây. `test-room.mjs` đôi lúc hỏng ngẫu nhiên, chạy lại thì đạt. `thu-chat` phải chạy riêng.
 - **Lệnh** (từ gốc dự án): web thử cổng 8741, `cd server; npx wrangler dev --port 8787`, mở `poker/index.html?srv=dev` (hoặc `?srv=<cổng>`, riêng rank); `npm test`; `node tools/thu-rank.js <thư-mục-ảnh>`; `CHI=card-rank node tools/dem-nut-vang.js <thư-mục-ảnh> [360]`; `node tools/{thu-back,thu-offline}.js`; `node tools/i18n-quet.js --kiem`; `python tools/bump.py <tệp…> --build --poker` rồi `node tools/kiem-tham-chieu.js`. Đẩy web và `npx wrangler deploy` phải **xin Sếp từng lần**; `git fetch` trước khi đẩy.
+- **Bài thử trình duyệt chạy lần lượt**: chạy nhiều bộ cùng lúc thì trùng cổng và báo hỏng giả. `test-rank-dev` đã dùng cổng ngẫu nhiên nên chạy song song được.
 - **Đừng vấp**:
   1. Nhiều phiên cùng repo: chỉ `git add` tệp của mình. `.gitignore` đang có một dòng trống sửa sẵn, không thuộc việc Rank.
   2. Khung trình duyệt ẩn làm bàn chơi chạy rất chậm: thử ván bằng `tools/thu-rank.js`. `dem-nut-vang` báo "ĐÈ NHAU" giữa bảng nổi và thẻ phòng phía sau, màn cũ cũng báo vậy.

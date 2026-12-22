@@ -32,5 +32,13 @@ new_sqlite_classes = ["TableRoom"]
 tag = "v3"
 new_sqlite_classes = ["PlayerBox"]
 
+[[durable_objects.bindings]]
+name = "RANK"
+class_name = "RankBook"
+
+[[migrations]]
+tag = "v4"
+new_sqlite_classes = ["RankBook"]
+
 [vars]
 GOOGLE_CLIENT_IDS = "965413648749-pacces0qq6btdtvhh2ji5jjd4t4iu9bu.apps.googleusercontent.com"

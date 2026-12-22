@@ -6,12 +6,13 @@
  *  DELETE /save    Bearer <token>          → {ok:true}       (xóa sạch dữ liệu của tài khoản)
  *  GET    /wallet  Bearer <token>          → {chips, gold, cap, holds, seeded, t}
  *  POST   /wallet  Bearer <token> {op, …}  → op: 'sync' | 'exchange' | 'buy' | 'bundle' | 'vip'
- * Nội bộ DO (chỉ TableRoom gọi, không mở ra ngoài): POST /hold, POST /release
+ * Nội bộ DO (không mở ra ngoài): TableRoom gọi POST /hold, /release; RankBook gọi POST /grant
  */
-import { freshWallet, normWallet, walletView, syncDelta, exchangeGold, buyCosmetic, buyBundle, buyVip, holdChips, releaseChips } from './wallet.js';
+import { freshWallet, normWallet, walletView, syncDelta, exchangeGold, buyCosmetic, buyBundle, buyVip, holdChips, releaseChips, grantRank } from './wallet.js';
 
 const SESSION_DAYS = 180, MAX_BLOB = 64 * 1024;
 import { cors as corsH } from './cors.js';
+import { forgetRank } from './rank.js';
 
 export class Vault {
   constructor(ctx) { this.ctx = ctx; }
@@ -44,6 +45,10 @@ export class Vault {
       const res = holdChips(w, body, now);
       if (res.ok) await this.ctx.storage.put('w', w);
       return Response.json(res, { status: res.ok ? 200 : 400 });
+    }
+    if (p === '/grant' && req.method === 'POST') {                                // chỉ RankBook gọi (rank.js)
+      const w = await this.getW(now), body = await req.json(), res = grantRank(w, body.items, now);
+      await this.ctx.storage.put('w', w); return Response.json(res);
     }
     if (p === '/release' && req.method === 'POST') {
       const w = await this.getW(now);
@@ -134,6 +139,7 @@ export async function handleVault(req, env, path) {
     if (!blob || blob.v !== 1 || typeof blob.k !== 'object') return json(req, { error: 'sai dữ liệu' }, 400);
     const r = await stub.fetch('https://vault/', { method: 'PUT', body: JSON.stringify(blob) }); return json(req, await r.json());
   }
+  if (req.method === 'DELETE') await forgetRank(env, { sub });
   if (req.method === 'GET' || req.method === 'DELETE') { const r = await stub.fetch('https://vault/', { method: req.method }); return json(req, await r.json()); }
   return json(req, { error: 'không hỗ trợ' }, 405);
 }

@@ -65,6 +65,13 @@
     { id: 'frame-quads', slot: 'frame', tier: 4, name: 'Khung Tứ Quý', gold: -1, unlock: 'win-quads', desc: 'Bốn chất bài vàng đính ruby. Chỉ mở khi thắng bằng Tứ quý.' },
     { id: 'frame-crown', slot: 'frame', tier: 4, name: 'Khung Vương miện', gold: 750, desc: 'Vàng chạm trổ, vương miện ruby trên đỉnh.' },
     { id: 'frame-phoenix', slot: 'frame', tier: 5, name: 'Khung Phượng lửa', gold: 1800, desc: 'Đôi cánh lửa hồng ngọc ôm quanh ảnh.' },
+    // khung thưởng của hệ Rank: không bán, game/rank.js trao. week: chỉ dùng tới giờ ghi trong owned
+    { id: 'frame-rk0', slot: 'frame', tier: 1, name: 'Khung Rank Đồng', gold: -1, unlock: 'rank', how: 'Nhận sau tuần đầu chơi đủ 30 ván', desc: 'Đồng đỏ khắc vòng nguyệt quế.' },
+    { id: 'frame-rk1', slot: 'frame', tier: 2, name: 'Khung Rank Bạc', gold: -1, unlock: 'rank', how: 'Nhận khi lên tới rank 16', desc: 'Bạc chạm hoa văn trên men xanh đêm.' },
+    { id: 'frame-rk2', slot: 'frame', tier: 3, name: 'Khung Rank Vàng', gold: -1, unlock: 'rank', how: 'Nhận khi lên tới rank 12', desc: 'Mặt trời vàng 18K nạm ruby.' },
+    { id: 'frame-rk3', slot: 'frame', tier: 4, name: 'Khung Rank Bạch kim', gold: -1, unlock: 'rank', how: 'Nhận khi lên tới rank 8', desc: 'Bạch kim đính sao tám cánh ngọc lục bảo.' },
+    { id: 'frame-rk4', slot: 'frame', tier: 5, name: 'Khung Rank Kim cương', gold: -1, unlock: 'rank', how: 'Nhận khi lên tới rank 4', desc: 'Vàng trắng nạm kim cương, men tím than.' },
+    { id: 'frame-champ', slot: 'frame', tier: 5, name: 'Khung Quán quân', gold: -1, unlock: 'rank', week: 1, how: 'Đứng nhất rank 1, đeo trong một tuần', desc: 'Vương miện kim cương, nguyệt quế vàng trắng và lửa vàng.' },
 
     { id: 'chip-classic', slot: 'chip', tier: 1, name: 'Chip Cổ điển', gold: 0, desc: 'Bộ chip màu quen thuộc.' },
     { id: 'chip-ivory', slot: 'chip', tier: 1, name: 'Chip Ngà', gold: 40, desc: 'Ngà trắng sọc nâu gỗ, nhã nhặn.', look: { den: [['#5a3a22', '#a47a52'], ['#6e4a2c', '#c49a6c'], ['#8a6a48', '#dcc2a0'], ['#b8a488', '#f1e8d8'], ['#d8ccb6', '#fffaf0']] } },
@@ -116,7 +123,7 @@
     return { v: 2, chips: START_CHIPS, gold: 0, earnedGold: 0, earnedChips: START_CHIPS, owned: {}, eq: Object.assign({}, DEFAULT),
       login: { day: '', streak: 0 }, bail: { day: '', n: 0, at: 0 }, stats: {},
       daily: { day: '', ids: [], prog: {}, claimed: {} }, main: { i: 0, prog: 0 }, side: { prog: {}, claimed: {} },
-      chest: { at: 0 }, slot: { day: '', free: 0 }, league: { week: '', tier: 0, earn: 0 }, guess: { day: '', free: 0, last: [] } };
+      chest: { at: 0 }, slot: { day: '', free: 0 }, league: { week: '', tier: 0, earn: 0 } /* hạng cũ, chỉ để quy đổi sang rank */, guess: { day: '', free: 0, last: [] } };
   }
   function dayNum(d) { var p = String(d).split('-'); return Math.round(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 864e5); }
   function addGold(s, n) { s.gold = (s.gold || 0) + n; if (n > 0) s.earnedGold = (s.earnedGold || 0) + n; }
@@ -148,7 +155,7 @@
     record(s, null, { throw: 1 }); return null;
   }
   function item(id) { return COSMETIC.filter(function (x) { return x.id === id; })[0]; }
-  function owns(s, id) { var it = item(id); return !!it && ((!it.chips && it.gold === 0) || !!s.owned[id]); }
+  function owns(s, id) { var it = item(id); return !!it && ((!it.chips && it.gold === 0) || (it.week ? s.owned[id] > Date.now() : !!s.owned[id])); }
   // món nổi bật hôm nay: FEAT_N món tầng ≥3 trả bằng Vàng, xoay theo ngày UTC (cùng ngày ra cùng bộ, máy chủ tính giống)
   function featured(day) {
     var pool = COSMETIC.filter(function (c) { return c.tier >= 3 && c.gold > 0; }), d = dayNum(day), out = [], i = 0;
@@ -181,7 +188,10 @@
     var e = spendGold(s, p.n); if (e) return e;
     bundle(id).items.forEach(function (k) { s.owned[k] = 1; }); return null;
   }
-  function equip(s, id) { var it = item(id); if (!it) return 'Không có món này'; if (!owns(s, id)) return 'Chưa sở hữu'; s.eq[it.slot] = id; s.eqAt = Date.now(); return null; }   // eqAt: lần đổi đồ gần nhất, để tab cũ không ghi đè
+  function equip(s, id) { var it = item(id); if (!it) return 'Không có món này'; if (!owns(s, id)) return 'Chưa sở hữu'; if (it.week && s.eq[it.slot] !== id) s.eqBack = s.eq[it.slot]; s.eq[it.slot] = id; s.eqAt = Date.now(); return null; }   // eqAt: lần đổi đồ gần nhất, để tab cũ không ghi đè
+
+  // món mượn theo tuần đã hết hạn: đeo lại món trước đó
+  function unequip(s, slot) { var b = item(s.eqBack); s.eq[slot] = b && b.slot === slot && !b.week && owns(s, b.id) ? b.id : DEFAULT[slot]; s.eqAt = Date.now(); }
 
   // 3 nhiệm vụ ngày, chọn theo ngày (cùng ngày ra cùng bộ, khỏi lưu ngẫu nhiên)
   function dailyIds(today) { var d = dayNum(today), out = [], i = 0; while (out.length < 3) { var q = DAILY_POOL[(d * 7 + i * 5) % DAILY_POOL.length]; if (out.indexOf(q.id) < 0) out.push(q.id); i++; } return out; }
@@ -251,36 +261,9 @@
     r.bet = bet; r.free = !!free; return r;
   }
 
-  // ---- xếp hạng tuần: so số chip lãi trong tuần với 19 người chơi khác cùng hạng ----
-  var LEAGUE = { tiers: ['Đồng', 'Bạc', 'Vàng', 'Bạch kim', 'Kim cương'], size: 20, up: 3, down: 4, base: 30000,
-    reward: function (rank) { return rank === 1 ? 60000 : rank === 2 ? 40000 : rank === 3 ? 25000 : rank <= 10 ? 10000 : 3000; } }; // thưởng chip
   function weekId(now) { var d = new Date(now); var day = (d.getDay() + 6) % 7; d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - day); return d.toLocaleDateString('sv-SE'); }
-  function weekFrac(now) { var st = new Date(weekId(now) + 'T00:00:00').getTime(); return Math.min(1, Math.max(0, (now - st) / (7 * 864e5))); }
   function seeded(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } var a = h >>> 0;
     return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-  // bảng: {week, tier, rows:[{me, seed, score}], rank}. Bot lãi dần theo thời gian trong tuần.
-  function league(s, now) {
-    var wk = weekId(now), L = s.league, rng = seeded('lg:' + L.week + ':' + L.tier), f = L.week === wk ? weekFrac(now) : 1, rows = [];
-    var scale = LEAGUE.base * Math.pow(3, L.tier);
-    for (var i = 0; i < LEAGUE.size - 1; i++) { var tgt = scale * Math.exp((rng() - .5) * 2.6) * (rng() < .15 ? 0 : 1), sh = .6 + rng() * .8;
-      rows.push({ me: false, seed: Math.floor(rng() * 1e9), score: Math.round(tgt * Math.pow(f, sh) / 100) * 100 }); }
-    rows.push({ me: true, score: L.earn });
-    rows.sort(function (a, b) { return b.score - a.score || (a.me ? -1 : 1); });
-    var rank = 0; rows.forEach(function (r, k) { if (r.me) rank = k + 1; });
-    return { week: L.week, tier: L.tier, rows: rows, rank: rank, frac: f };
-  }
-  // gọi khi mở game / sau mỗi ván: sang tuần mới thì chốt hạng tuần cũ, trả {rank, tier, newTier, chips} hoặc null
-  function leagueRoll(s, now) {
-    var wk = weekId(now); if (s.league.week === wk) return null;
-    if (!s.league.week) { s.league = { week: wk, tier: 0, earn: 0 }; return null; }
-    var b = league(s, now), t = s.league.tier, nt = t, chips = s.league.earn > 0 ? LEAGUE.reward(b.rank) : 0;
-    if (s.league.earn > 0 && b.rank <= LEAGUE.up) nt = Math.min(LEAGUE.tiers.length - 1, t + 1);
-    else if (b.rank > LEAGUE.size - LEAGUE.down) nt = Math.max(0, t - 1);
-    addChips(s, chips); s.league = { week: wk, tier: nt, earn: 0 };
-    return { rank: b.rank, tier: t, newTier: nt, chips: chips };
-  }
-  function leagueAdd(s, now, net) { leagueRoll(s, now); if (net > 0) s.league.earn += net; }
-
   // ---- mini-game Đoán lá: bộ 52 lá + 2 Joker, rút 1 lá. Đen/Đỏ ×1.9 (Joker không đen không đỏ), Át ×13, Joker ×26 ----
   var GUESS = { bets: [500, 1000, 2500, 5000, 10000], pay: { black: 1.9, red: 1.9, ace: 13, joker: 26 }, freePerDay: 3, freeBet: 1000 };
   function guessFree(s, today) { if (s.guess.day !== today) s.guess = { day: today, free: GUESS.freePerDay, last: s.guess.last || [] }; return s.guess.free; }
@@ -319,13 +302,13 @@
     try {
       var o = JSON.parse(str); if (!o || typeof o.d !== 'string' || o.h !== hash('lp:' + o.d + ':♠')) return fresh();
       var s = migrate(Object.assign(fresh(), JSON.parse(o.d))); s.eq = Object.assign({}, DEFAULT, s.eq);
-      Object.keys(s.eq).forEach(function (k) { if (!owns(s, s.eq[k])) s.eq[k] = DEFAULT[k]; });
+      Object.keys(s.eq).forEach(function (k) { if (!owns(s, s.eq[k])) unequip(s, k); });
       return s;
     } catch (e) { return fresh(); }
   }
-  return { fresh: fresh, login: login, bailout: bailout, spendChips: spendChips, addChips: addChips, addGold: addGold, spendGold: spendGold, exchange: exchange, EXCHANGE: EXCHANGE, GEM_CHIPS: GEM_CHIPS, migrate: migrate, throwItem: throwItem, throwCost: throwCost, buy: buy, equip: equip, owns: owns, item: item, price: price, featured: featured, bundle: bundle, bundlePrice: bundlePrice, buyBundle: buyBundle, TIERS: TIERS, BUNDLES: BUNDLES, FEAT_OFF: FEAT_OFF, BUNDLE_OFF: BUNDLE_OFF,
+  return { fresh: fresh, login: login, bailout: bailout, spendChips: spendChips, addChips: addChips, addGold: addGold, spendGold: spendGold, exchange: exchange, EXCHANGE: EXCHANGE, GEM_CHIPS: GEM_CHIPS, migrate: migrate, throwItem: throwItem, throwCost: throwCost, buy: buy, equip: equip, unequip: unequip, owns: owns, item: item, price: price, featured: featured, bundle: bundle, bundlePrice: bundlePrice, buyBundle: buyBundle, TIERS: TIERS, BUNDLES: BUNDLES, FEAT_OFF: FEAT_OFF, BUNDLE_OFF: BUNDLE_OFF,
     record: record, quests: quests, chestLeft: chestLeft, openChest: openChest, spin: spin, slotEval: slotEval, slotFree: slotFree,
-    emotes: emotes, EMO: EMO, guess: guess, guessFree: guessFree, GUESS: GUESS, league: league, leagueRoll: leagueRoll, leagueAdd: leagueAdd, weekId: weekId, seeded: seeded, CHEST: CHEST, SLOT: SLOT, LEAGUE: LEAGUE,
+    emotes: emotes, EMO: EMO, guess: guess, guessFree: guessFree, GUESS: GUESS, weekId: weekId, seeded: seeded, CHEST: CHEST, SLOT: SLOT,
      claim: claim, pack: pack, unpack: unpack,
     THROW: THROW, COSMETIC: COSMETIC, DEFAULT: DEFAULT, LOGIN: LOGIN, BAIL: BAIL, DAILY_POOL: DAILY_POOL, MAIN: MAIN, SIDE: SIDE, START_CHIPS: START_CHIPS };
 });

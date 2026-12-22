@@ -717,3 +717,6 @@ html[lang=vi] .langRow [data-lang=vi],html[lang=en] .langRow [data-lang=en]{opac
 html[data-num=dot] .numRow [data-num=dot],html[data-num=comma] .numRow [data-num=comma]{opacity:1;box-shadow:inset 0 0 0 2px var(--gold-2,#e7c46a)}
 /* đã xóa hồ sơ bạn bè: ẩn mã và ô kết bạn */
 #friendsOvl.frNo :is(.frMe,.frAdd){display:none!important}#frNew{display:block;min-height:44px;margin:18px auto 0}
+/* avatar mang huy hiệu rank LUMA CARD (kit/huy.js) */
+html body .ltop .me .lv:not(#_):not(#__){right:-9px;bottom:-7px;min-width:0;width:30px;height:30px;padding:0;background:none!important;box-shadow:none!important;border:0!important;line-height:0}
+#lMyLv .huy{width:30px;height:30px}.frRow .av,.frBig .av{position:relative}.frRow .av .huy{position:absolute;right:-8px;bottom:-6px;width:25px;height:25px}.frBig .av .huy{position:absolute;right:-12px;bottom:-8px;width:42px;height:42px}

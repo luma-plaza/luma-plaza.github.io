@@ -9,7 +9,7 @@ if (PHAN === undefined) Promise.all([0, 1, 2, 3].map(i => new Promise(r => spawn
 else (async () => {
   const GOC = path.join(__dirname, '..'), KIEU = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml', woff2: 'font/woff2' };
   const sv = require('http').createServer((q, r) => { const p = path.join(GOC, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': KIEU[p.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); }).listen(CONG + 100, '127.0.0.1');
-  const ch = spawn(CHROME, ['--headless=new', '--mute-audio', '--remote-debugging-port=' + CONG, '--user-data-dir=' + dir, '--no-first-run', '--touch-events=enabled', 'about:blank'], { stdio: 'ignore' });
+  const ch = spawn(CHROME, [...require('./cua-so.js')(), '--mute-audio', '--remote-debugging-port=' + CONG, '--user-data-dir=' + dir, '--no-first-run', '--touch-events=enabled', 'about:blank'], { stdio: 'ignore' });
   let loi = 0; const ok = (c, t) => { console.log((c ? 'ĐẠT   ' : 'HỎNG  ') + t); if (!c) loi++; };
   try {
     let tg; for (let i = 0; i < 50 && !tg; i++) { await nghi(200); try { tg = (await (await fetch('http://127.0.0.1:' + CONG + '/json')).json()).find(t => t.type === 'page'); } catch (e) {} }
@@ -35,6 +35,12 @@ else (async () => {
       await nha(); await nghi(300); ok(await js(`document.getElementById('vaultOvl').hidden`), c + 'thả tay không mở Kho Vàng'); await nghi(1700); ok(!(await tip()), c + 'thông tin tự tắt');
       await giu('#ltabs [data-tab=vault]', 60); await nha(); ok(await den(`!document.getElementById('vaultOvl').hidden`), c + 'chạm nhanh vẫn mở Kho Vàng'); await nghi(500);
       await giu('#vaultOvl .px', 650); t = await tip(); ok(t === 'Đóng', c + 'giữ nút X: ' + t); await nha();
+      await mo('index.html?lobby=2d', w, h); await js(`document.querySelector('#ltabs [data-tab=settings]').click()`); await nghi(700);
+      for (const [i, n] of [['oGuide', 'Hướng dẫn'], ['oSfx', 'Âm thanh'], ['oMusic', 'Nhạc'], ['oHap', 'Rung'], ['oCalm', 'Giảm chuyển động']]) {
+        const cu = await js(`document.getElementById('${i}').checked`); await giu('#' + i, 650); t = await tip(); if (i === 'oCalm') await anh('caidat-' + w); await nha(); await nghi(250);
+        ok(t.startsWith(n) && cu === await js(`document.getElementById('${i}').checked`), c + 'Cài đặt giữ ' + i + ' hiện tên, không đổi trạng thái: ' + t);
+      }
+      await giu('#oCalm', 60); await nha(); ok(await den(`document.getElementById('oCalm').checked`), c + 'chạm nhanh vẫn bật được Giảm chuyển động');
       await mo('index.html?lobby=2d', w, h); await giu('#btnGold', 600, 40); ok(!(await tip()), c + 'kéo tay thì không hiện'); await nha();
       await mo('bonbon/index.html', w, h); await js(`[...document.querySelectorAll('#ovl button')].find(b=>/Màn 1$/.test(b.getAttribute('aria-label')||'')).click()`); await nghi(900);
       ok(await js(`document.getElementById('btnUndo').disabled!==undefined`), c + 'Bonbon btnUndo disabled=' + await js(`document.getElementById('btnUndo').disabled`));

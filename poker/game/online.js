@@ -68,7 +68,7 @@
     return v.players.map((p, i) => {
       if (!p) return null;
       const mine = i === HERO && me >= 0;
-      return { name: p.name, art: mine ? A.heroArt() : p.art || 'p' + (1 + hash(p.name) % 4), ci: i, lv: mine ? A.heroLv() : p.lv || 0, on: p.on }; // không có cờ bot: ai cũng như người
+      return { name: p.name, art: mine ? A.heroArt() : p.art || 'p' + (1 + hash(p.name) % 4), ci: i, rk: mine ? G.rank.r() : p.rk || 0, on: p.on }; // không có cờ bot: ai cũng như người
     });
   }
 
@@ -128,7 +128,7 @@
     if (e.kind === 'throw') { if (e.seat !== HERO && G.heckle) G.heckle(e.seat, e.to, '', e.item); return; } // của mình đã bay sẵn ở máy mình
     if (e.kind === 'heckle') { if (G.heckle) G.heckle(e.seat, e.to, e.text, e.item); return; }
     if (e.kind === 'place' && e.seat !== HERO) { LP.toast(nm + (e.place === 1 ? ' vô địch!' : ' về hạng ' + e.place + (e.prize ? ' · ' + fmt(e.prize) + ' chip' : ''))); return; }
-    if (e.kind === 'level') { S('levelup'); FX.stamp('CẤP ' + (e.idx + 1), 225, 330, 'var(--gray-0)'); LP.toast('Blind tăng: ' + fmt(e.sb) + '/' + fmt(e.bb) + (e.ante ? ' · ante ' + e.ante : '')); return; }
+    if (e.kind === 'level') { S('levelup'); FX.stamp('BLIND ' + fmt(e.sb) + '/' + fmt(e.bb), 225, 330, 'var(--gray-0)'); LP.toast('Blind tăng: ' + fmt(e.sb) + '/' + fmt(e.bb) + (e.ante ? ' · ante ' + e.ante : '')); return; }
     const txt = { sit: nm + ' vào bàn', leave: nm + ' rời bàn', drop: nm + ' mất kết nối', wait: nm + ' đang chờ ghế', watch: nm + ' vào xem',
       bot: nm + ' vào bàn', unbot: nm + ' sẽ rời bàn sau ván này', start: 'Giải bắt đầu · ' + e.n + ' người',
       rebuy: e.seat === HERO ? '' : (p ? p.name : 'Một người') + ' mua thêm ' + fmt(e.amt || 0) }[e.kind];
@@ -216,7 +216,7 @@
   function net(bad) { $('onNet').hidden = !bad; }
   function connect() {
     clearTimeout(retryT); if (!want) return;
-    const url = base().replace(/^http/, 'ws') + '/room/' + code + '/ws?k=' + encodeURIComponent(keyFor(code)) + '&n=' + encodeURIComponent(A.heroName()) + '&a=' + encodeURIComponent(A.heroArt() === 'photo' ? 'p1' : A.heroArt()) + '&l=' + A.heroLv() + (held() ? '&buy=' + held() : '') + (srvW() ? '&t=' + encodeURIComponent(G.srvWallet.token()) : '');
+    const url = base().replace(/^http/, 'ws') + '/room/' + code + '/ws?k=' + encodeURIComponent(keyFor(code)) + '&n=' + encodeURIComponent(A.heroName()) + '&a=' + encodeURIComponent(A.heroArt() === 'photo' ? 'p1' : A.heroArt()) + '&rk=' + G.rank.r() + (!srvW() && G.rank.id() ? '&rid=' + encodeURIComponent(G.rank.id()) : '') + (held() ? '&buy=' + held() : '') + (srvW() ? '&t=' + encodeURIComponent(G.srvWallet.token()) : '');
     let w; try { w = new WebSocket(url); } catch (e) { retry(); return; }
     ws = w;
     w.onopen = () => { if (w !== ws) return; tries = 0; needSnap = true; acted = null; net(false); lastMsg = Date.now(); muckSent = false; };
@@ -354,7 +354,7 @@
   G.onlineInfo = () => {
     if (!S0) return `${esc(G.room.name || '')}<br>đang nối…`;
     const v = V, c = S0.cfg, sng = S0.sng;
-    return sng ? `${esc(c.name)} · mã <b>${code}</b><br>${sng.started ? `Cấp <b>${(sng.lvl || 0) + 1}</b> · blind <b>${fmt(v.sb)}/${fmt(v.bb)}</b>` : 'Chờ bắt đầu · phí <b>' + fmt(c.fee) + '</b>'}`
+    return sng ? `${esc(c.name)} · mã <b>${code}</b><br>${sng.started ? `Mức <b>${(sng.lvl || 0) + 1}</b> · blind <b>${fmt(v.sb)}/${fmt(v.bb)}</b>` : 'Chờ bắt đầu · phí <b>' + fmt(c.fee) + '</b>'}`
       : `${esc(c.name)}${code === 'XEM' ? '' : ` · mã <b>${code}</b>`}<br>Blind <b>${fmt(v.sb)}/${fmt(v.bb)}</b> · ván ${v.handNo}`;
   };
   // chạm dòng thông tin bàn: chép mã mời
@@ -389,7 +389,7 @@
   // bàn offline → máy chủ (gọi từ vòng chơi của app.js lúc giữa hai ván)
   async function convert() {
     const T = G.T, room = G.room, mode = G.mode, ppl = G.people;
-    const bots = T.seats.map((x, i) => x && i !== HERO && !x.leaving && x.stack > 0 ? { seat: i, id: ppl[i].persona, art: ppl[i].art, name: x.name, stack: x.stack, lv: ppl[i].lv, ng: ppl[i].ng ? { lang: ppl[i].ng.lang, chat: ppl[i].ng.chat } : null } : null).filter(Boolean);
+    const bots = T.seats.map((x, i) => x && i !== HERO && !x.leaving && x.stack > 0 ? { seat: i, id: ppl[i].persona, art: ppl[i].art, name: x.name, stack: x.stack, rk: ppl[i].rk, ng: ppl[i].ng ? { lang: ppl[i].ng.lang, chat: ppl[i].ng.chat } : null } : null).filter(Boolean);
     let r = null; try { r = await api('/room', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode, room: room.id, bots }) }); } catch (e) {}
     if (!r || !r.code) { offline(); G.quit = false; I.loop(); return; }
     const info = { mode, cfg: Object.assign({ name: room.name, fee: room.fee, buyMin: room.buyMin, buyMax: room.buyMax }, room) };
@@ -419,7 +419,7 @@
     } else if (on) {
       const p = V.players[i]; if (!p) return;
       const mine = (S0.kick || []).includes(unrot(i)); // ghế mình đã mời người chơi vào
-      html = `<b>${esc(p.name)}</b><small>Cấp ${p.lv || 1} · ${fmt(p.stack)} chip</small>${mine && !locked && me >= 0 ? '<button data-a="out">Mời rời bàn</button>' : ''}`;
+      html = `<b>${esc(p.name)}</b><small>${p.rk ? 'Rank ' + p.rk + ' · ' : ''}${fmt(p.stack)} chip</small>${mine && !locked && me >= 0 ? '<button data-a="out">Mời rời bàn</button>' : ''}`;
     } else return;
     M.innerHTML = html; M.style.left = Math.max(10, Math.min(290, x - 75)) + 'px'; M.style.top = Math.max(60, Math.min(700, y + (y > 600 ? -150 : 36))) + 'px'; M.hidden = false; S('open');
     M.querySelectorAll('button').forEach(b => b.onclick = e => {
@@ -509,7 +509,7 @@
       const T = G.T; if (!T) return null;
       const on = G.mode === 'online', v = on ? (V ? JSON.parse(JSON.stringify(V)) : null) : TB.view(T, -1); if (!v) return null;
       v.seat = -1; v.legal = null;
-      v.players.forEach((p, i) => { if (!p) return; const x = G.people[i] || {}; p.name = i === HERO && (!on || me >= 0) ? A.heroName() : p.name; p.art = x.art === 'photo' ? 'p1' : x.art; p.lv = x.lv; p.id = 's' + i; if (on && i === HERO && me >= 0 && !lat[HERO]) p.cards = null; });
+      v.players.forEach((p, i) => { if (!p) return; const x = G.people[i] || {}; p.name = i === HERO && (!on || me >= 0) ? A.heroName() : p.name; p.art = x.art === 'photo' ? 'p1' : x.art; p.rk = x.rk; p.id = 's' + i; if (on && i === HERO && me >= 0 && !lat[HERO]) p.cards = null; });
       const r = G.room || {};
       return { code: 'XEM', mode: 'cash', cfg: { seats: v.players.length, name: r.name || '', sb: v.sb, bb: v.bb }, me: -1, waiting: false, deadline: 0, q, v, kick: [], sng: null, mine: null };
     };

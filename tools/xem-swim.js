@@ -32,7 +32,7 @@ else (async () => {
   const K = { html:'text/html', js:'text/javascript', css:'text/css', json:'application/json', webp:'image/webp', png:'image/png', m4a:'audio/mp4', woff2:'font/woff2', svg:'image/svg+xml', glb:'model/gltf-binary' };
   const sv = require('http').createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]), p = CU && u.startsWith('/swim/') ? path.join(CU, u.slice(5)) : path.join(GOC, u); if (!fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, {'content-type': K[p.split('.').pop()] || 'application/octet-stream','cache-control':'no-store'}); fs.createReadStream(p).pipe(r); }).listen(0, '127.0.0.1'); await new Promise(r => sv.once('listening', r));
   const B = 'http://127.0.0.1:' + sv.address().port + '/';
-  const ch = spawn(CHROME, ['--headless=new','--remote-debugging-port=0','--user-data-dir='+dir,'--no-first-run','--touch-events=enabled','--mute-audio','--enable-precise-memory-info','--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist','about:blank'], {stdio:'ignore'});
+  const ch = spawn(CHROME, [...require('./cua-so.js')(),'--remote-debugging-port=0','--user-data-dir='+dir,'--no-first-run','--touch-events=enabled','--mute-audio','--enable-precise-memory-info','--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist','about:blank'], {stdio:'ignore'});
   const chan = setTimeout(() => { console.log(PHAN, 'QUÁ GIỜ'); ch.kill(); process.exit(1); }, 100000);
   try {
     let tg; for (let i=0;i<100&&!tg;i++){ await nghi(200); try { const cong=fs.readFileSync(path.join(dir,'DevToolsActivePort'),'utf8').split('\n')[0]; tg=(await (await fetch('http://127.0.0.1:'+cong+'/json')).json()).find(t=>t.type==='page'); } catch(e){} }

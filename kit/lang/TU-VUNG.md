@@ -51,7 +51,8 @@ Giữ nguyên: số, `{0}` `{1}`…, emoji, ký hiệu (› ‹ · ✓ ★ ▲ �
 | Mời người chơi / Mời bạn | Invite a player / Invite a friend |
 | Ván | Hand (ván bài) — "ván 1" = "hand 1" |
 | Phòng Đồng / Bạc / Vàng / Kim Cương / Hoàng Gia | Bronze / Silver / Gold / Diamond / Royal Room |
-| Hạng Đồng / Bạc / Vàng… (giải xếp hạng tuần) | Bronze / Silver / Gold… league |
+| Rank 1–20 của LUMA CARD (1 cao nhất) | rank 1–20 |
+| Lên rank / Tụt rank | move up / drop |
 | Xếp hạng / Bảng xếp hạng | Ranking / Leaderboard |
 | Hũ Tham Lam | Greedy Jackpot |
 | Sit & Go | Sit & Go |

@@ -20,7 +20,7 @@ else if(!P){fs.mkdirSync(OUT,{recursive:true});const chay=p=>new Promise(r=>spaw
  (async()=>{const a=await Promise.all(['man','co','phim','kiem','vang','doi','anhngu'].map(chay));a.push(await chay('nhip'));process.exit(a.some(Boolean)?1:0)})()}
 else{
 (async()=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'reefx-'));
-const ch=spawn(CH,['--headless=new','--remote-debugging-port='+PORT,'--user-data-dir='+dir,'--no-first-run','--touch-events=enabled','--mute-audio','--autoplay-policy=no-user-gesture-required','about:blank'],{stdio:'ignore'});
+const ch=spawn(CH,[...require('./cua-so.js')(),'--remote-debugging-port='+PORT,'--user-data-dir='+dir,'--no-first-run','--touch-events=enabled','--mute-audio','--autoplay-policy=no-user-gesture-required','about:blank'],{stdio:'ignore'});
 try{let tg;for(let i=0;i<100&&!tg;i++){await ng(200);try{tg=(await(await fetch('http://127.0.0.1:'+PORT+'/json')).json()).find(t=>t.type==='page')}catch(e){}}
 const ws=new WebSocket(tg.webSocketDebuggerUrl),w8=new Map();let id=0;await new Promise(r=>ws.onopen=r);
 ws.onmessage=m=>{const d=JSON.parse(m.data);if(d.method==='Runtime.exceptionThrown')sai('lỗi trang '+JSON.stringify(d.params.exceptionDetails).slice(0,300));if(w8.has(d.id)){w8.get(d.id)(d.result||{});w8.delete(d.id)}};

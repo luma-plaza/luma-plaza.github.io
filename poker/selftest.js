@@ -569,9 +569,6 @@ section('Ví và nhiệm vụ');
   ok(ECO.guess(gf, 'd', 'red', 1000, () => 52 / 54 + .001).hit === false, 'đoán lá: Joker không tính là Đỏ');
   const em = ECO.fresh(); ok(ECO.emotes(em).filter(e => e.open).length === ECO.EMO.free, 'cảm xúc: ví mới có đúng 6 cái mở sẵn');
   em.stats.hand = 30; em.days = 2; em.prof = { won: 20000 }; ok(ECO.emotes(em).filter(e => e.open).length === ECO.EMO.free + 2 + 1 + 1, 'cảm xúc: đạt mốc thì mở thêm');
-  const L = ECO.fresh(); ECO.leagueRoll(L, t0); ECO.leagueAdd(L, t0, 1e9);
-  const b = ECO.league(L, t0); ok(b.rows.length === ECO.LEAGUE.size && b.rank === 1, 'xếp hạng: lãi lớn đứng đầu');
-  const r = ECO.leagueRoll(L, t0 + 7 * 864e5); ok(r && r.newTier === 1 && r.chips === ECO.LEAGUE.reward(1) && L.league.earn === 0, 'xếp hạng: sang tuần chốt hạng, thăng hạng, nhận chip');
 }
 {
   const SY = SYNC.create({ keys: ['lpWallet', 'lpPrefs'], localFirst: { lpPrefs: 1 }, merge: { lpWallet: 'earned' } });

@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8"><meta name="color-scheme" content="dark">
-<script src="../kit/i18n.js?v=7"></script><script src="../kit/hold-tip.js?v=2"></script><script src="../kit/lang/en-chung.js?v=14"></script><script src="../kit/lang/en-plaza.js?v=13"></script>
+<script src="../kit/i18n.js?v=7"></script><script src="../kit/hold-tip.js?v=3"></script><script src="../kit/lang/en-chung.js?v=15"></script><script src="../kit/lang/en-plaza.js?v=14"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#12060c">
 <title>LUMA PLAZA — Sảnh 3D (bản thử S0)</title>
@@ -162,7 +162,7 @@
   #top{height:78px;padding:10px 14px;gap:12px}
   #top2{top:calc(env(safe-area-inset-top) + 88px)}
   .me{width:56px;height:56px}
-  .me b{min-width:24px;height:24px;font-size:13px;line-height:24px;border-radius:12px}
+  html body .me b:not(#_):not(#__){right:-9px;bottom:-7px;min-width:0;width:30px;height:30px;padding:0;background:none!important;box-shadow:none!important;border:0!important;line-height:0}#meLv .huy{width:30px;height:30px}
   .who{gap:6px}.who b{font-size:18px}.who small{font-size:13px;font-weight:700}.who .xp{height:6px;max-width:140px}
   .purse{gap:7px}.cur{min-width:118px;height:34px;min-height:34px;padding-left:34px;border-radius:17px}
   .cur img{width:38px;height:38px;margin-top:-19px;left:-9px}.cur span{font-size:19px}
@@ -187,10 +187,10 @@
 <div id="wrap">
   <canvas id="cv" aria-label="Sảnh 3D LUMA Plaza"></canvas>
   <div id="grade" aria-hidden="true"></div>
-  <div id="lpVer" style="position:absolute;right:10px;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:12;pointer-events:none;font:600 10.5px/1 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:.04em;color:rgba(255,244,210,.78);text-shadow:0 1px 3px #000">v0.3.45 · build lpz-v345</div>
+  <div id="lpVer" style="position:absolute;right:10px;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:12;pointer-events:none;font:600 10.5px/1 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:.04em;color:rgba(255,244,210,.78);text-shadow:0 1px 3px #000">v0.3.46 · build lpz-v346</div>
   <div id="tags" aria-hidden="true"></div>
   <div class="hud" id="top">
-    <button class="me" id="btnMe" aria-label="Hồ sơ"><b id="meLv">1</b></button>
+    <button class="me" id="btnMe" aria-label="Hồ sơ"><b id="meLv"></b></button>
     <button class="who" id="btnWho" aria-label="Thông tin người chơi">
       <b id="meName">Bạn</b>
       <div class="xp"><i id="meXp" style="width:0%"></i></div>
@@ -272,6 +272,7 @@
 </div>
 <script src="../kit/fullscreen.js?v=1"></script>
 <script src="../kit/quests.js?v=7"></script>
+<script src="../kit/huy.js?v=1"></script>
 <script src="../kit/dragscroll.js?v=1"></script>
 <script src="../kit/goldfx.js?v=2"></script>
 <script src="../kit/sound.js?v=2"></script>
@@ -279,6 +280,6 @@
 <script src="../core/plaza.js"></script>
 <script src="../plaza/webbar.js"></script>
 <script src="../kit/friends-live.js?v=10"></script>
-<script type="module" src="sanh3d.js?v=129"></script>
+<script type="module" src="sanh3d.js?v=130"></script>
 </body>
 </html>

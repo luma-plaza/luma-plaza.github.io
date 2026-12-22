@@ -402,7 +402,7 @@
     const stat = (icn, name, val, sub) => `<div class="stRow"><i>${ic(icn)}</i><b>${name}</b><span>${val}</span>${sub ? `<small>${sub}</small>` : ''}</div>`;
     L.innerHTML = `<div class="frDet">
       <button class="frBack" data-a="back" aria-label="Về danh sách bạn">‹</button>
-      <div class="frBig"><div class="av" style="background-image:url(${esc(avatarUrl(f.av === 'photo' ? 'p1' : f.av))})"></div>
+      <div class="frBig"><div class="av" style="background-image:url(${esc(avatarUrl(f.av === 'photo' ? 'p1' : f.av))})">${f.rk ? LumaHuy.html(f.rk) : ''}</div>
         <b>${esc(f.name)}</b><small>Cấp ${f.lv | 0}</small>
         <em class="${dot ? 'frOn' : ''}"><i class="liveDot ${dot}"></i>${live}${lastSeen ? `<span class="lsAt"> · ${lastSeen}</span>` : ''}</em></div>
       <div class="frBal">
@@ -414,7 +414,7 @@
       <div class="frPing"><small>Mời</small>${GAME_PING.map(([k, n]) => `<button data-a="ping" data-g="${k}">${n}</button>`).join('')}</div>
       <details class="frAcc" open><summary>${ic('clock')}<b>Hoạt động</b></summary>${frActHtml(f)}</details>
       ${hasS ? `<details class="frAcc"><summary>${ic('tetris')}<b>Thông số từng game</b></summary>
-        ${stat('spin', 'LUMA CARD', n('ph') + ' ván', 'thắng ' + n('pw') + ' pot')}
+        ${stat('spin', 'LUMA CARD' + (f.rk ? ' · Rank ' + (f.rk | 0) : ''), n('ph') + ' ván', 'thắng ' + n('pw') + ' pot')}
         ${stat('tetris', 'LUMA BLOCKS', C.fmt(s.bb | 0), 'xóa ' + n('bl') + ' dòng')}
         ${stat('fish', 'LUMA SWIM', C.fmt(s.sb | 0), n('sp') + ' ngọc trai')}
         ${stat('cube', 'LUMA REEF', 'Cấp ' + n('rl'), 'bán ' + n('rs') + ' cá')}</details>` : '<p class="frEmpty">Bạn này cần mở Plaza bản mới nhất một lần để có thông số.</p>'}
@@ -448,14 +448,14 @@
     $('frMyCode').textContent = frData ? fmtCode(frData.code) : '…';
     if (!frData) { L.innerHTML = '<p class="frEmpty">Chưa nối được máy chủ bạn bè. Kiểm tra mạng rồi thử lại nhé.</p>'; return; }
     const status = f => f.room || f.on ? `<em class="frOn" data-noi18n>${esc(FL.doing(f))}</em>` : f.seen ? `<em>${ago(f.seen)}</em>` : '<em>Ngoại tuyến</em>';
-    const row = (f, btns) => `<div class="frRow${f.u ? ' moi' : ''}" data-c="${esc(f.code)}"><div class="av" style="background-image:url(${esc(avatarUrl(f.av === 'photo' ? 'p1' : f.av))})"></div><p><b>${esc(f.name)}</b>${f.lt ? '' : `<small>Cấp ${f.lv | 0}</small>`}${f.st || ''}${f.lt ? `<em class="frLast">${f.lo ? '<i>Bạn:</i> ' : ''}<span data-noi18n>${esc(FL.preview(f.lm))}</span></em>` : ''}</p>${f.lt ? `<time data-noi18n>${luc(f.lt)}</time>` : ''}${btns}</div>`;
+    const row = (f, btns) => `<div class="frRow${f.u ? ' moi' : ''}" data-c="${esc(f.code)}"><div class="av" style="background-image:url(${esc(avatarUrl(f.av === 'photo' ? 'p1' : f.av))})">${f.rk ? LumaHuy.html(f.rk, 'nho') : ''}</div><p><b>${esc(f.name)}</b>${f.lt ? '' : `<small>Cấp ${f.lv | 0}</small>`}${f.st || ''}${f.lt ? `<em class="frLast">${f.lo ? '<i>Bạn:</i> ' : ''}<span data-noi18n>${esc(FL.preview(f.lm))}</span></em>` : ''}</p>${f.lt ? `<time data-noi18n>${luc(f.lt)}</time>` : ''}${btns}</div>`;
     const luc = t => { const d = new Date(t); return d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString('vi-VN', { day: 'numeric', month: 'numeric' }); };
     const chatBtn = f => `<button class="frMsg" data-a="chat" aria-label="Nhắn tin">${window.LpIc ? LpIc('chat') : ''}${f.u ? `<i class="frBadge" data-noi18n>${f.u}</i>` : ''}</button>`;
     let h = '';
     if ((frData.inv || []).length) {
       h += '<div class="dsec"><span>Lời mời chơi</span></div>' + frData.inv.map(i => {
         const fr = (frData.friends || []).find(x => x.code === i.from);
-        return row({ code: i.from, name: i.name, lv: (fr && fr.lv) || 1, av: i.av || (fr && fr.av), st: `<em class="frOn">${i.game ? 'mời chơi ' + GAME_NAME2[i.game] : 'mời vào ' + esc(i.room && i.room.rn || 'bàn')}</em>` },
+        return row({ code: i.from, name: i.name, lv: (fr && fr.lv) || 1, rk: fr && fr.rk, av: i.av || (fr && fr.av), st: `<em class="frOn">${i.game ? 'mời chơi ' + GAME_NAME2[i.game] : 'mời vào ' + esc(i.room && i.room.rn || 'bàn')}</em>` },
           (i.game ? `<button class="gold" data-a="gogame" data-g="${esc(i.game)}">Chơi</button>` : `<button class="gold" data-a="go" data-r="${esc(i.room && i.room.code || '')}">Vào</button>`) + `<button class="frX" data-a="dis" aria-label="Bỏ qua">×</button>`);
       }).join('');
     }
@@ -740,7 +740,7 @@
     try { paintQuestDot(); } catch (e) {}
     const on = loggedIn();
     $('lAv').style.backgroundImage = `url(${avatarUrl(heroArt())})`;
-    $('lMyLv').textContent = prog.lv;
+    { const rk = LumaHuy.cua(), e = $('lMyLv'); if (+e.dataset.r !== rk) { e.dataset.r = rk; e.innerHTML = LumaHuy.html(rk, 'nho'); } }   // avatar hiện rank LUMA CARD, cấp Plaza ở dòng dưới tên
     $('lXp').style.width = prog.pct + '%';
     $('lName').textContent = heroName();
     $('acctBadge').textContent = `Cấp ${prog.lv}` + (on ? ' ✓' : '');
@@ -761,7 +761,7 @@
     if (!$('vaultOvl').hidden) paintVaultModal();
     if (EMBED) {
       const td = today(), ci = st.checkin || {}, info = C.parseDay(td);
-      toParent({ hud: { gold: st.gold, chips: st.chips, lv: prog.lv, avatar: avatarUrl(heroArt()).replace(/^img\//, '../img/'), name: heroName(),
+      toParent({ hud: { gold: st.gold, chips: st.chips, lv: prog.lv, rk: LumaHuy.cua(), avatar: avatarUrl(heroArt()).replace(/^img\//, '../img/'), name: heroName(),
         xpPct: $('lXp') ? $('lXp').style.width : '0%', sub: $('acctBadge') ? $('acctBadge').textContent : 'Cấp 1',
         dailyReady: !(ci.month === info.ym && (ci.days || []).indexOf(info.d) >= 0) && ls.get('lpCiSeen') !== td, luckyN: luckyLeft(), friendsN: Number(($('frN') && !$('frN').hidden && $('frN').textContent) || 0), questN: qUnseen() + aUnseen() } });
     }

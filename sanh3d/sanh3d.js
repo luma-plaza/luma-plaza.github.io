@@ -648,7 +648,7 @@ addEventListener('message', e => {
   else if (m.hud) {
     const h = m.hud, k = JSON.stringify(h); if (k === hudKey) return;
     const old = hudKey ? JSON.parse(hudKey) : null; hudKey = k;
-    veVi(h); $('meLv').textContent = h.lv;
+    veVi(h); if (+$('meLv').dataset.r !== h.rk) { $('meLv').dataset.r = h.rk; $('meLv').innerHTML = LumaHuy.html(h.rk, 'nho'); }
     if ($('meName')) $('meName').textContent = h.name || 'Bạn';
     if ($('meXp')) $('meXp').style.width = h.xpPct || '0%';
     if ($('meSub')) $('meSub').textContent = h.sub || ('Cấp ' + h.lv);

@@ -138,7 +138,7 @@
       if (c.slot === 'felt' && c.look && c.look.rim) lines.push('<li>Viền bàn chỉ vàng</li>');
       if (c.slot === 'chip') lines.push('<li>Đổi màu mọi chồng chip cược trên bàn</li>');
       if (c.slot === 'frame') lines.push('<li>Khung quanh ảnh của bạn ở ghế và sảnh</li>');
-      if (c.unlock) lines.push('<li>Mở khi thắng một ván bằng Tứ quý</li>');
+      if (c.unlock) lines.push(c.how ? `<li>${esc(c.how)}</li>` : '<li>Mở khi thắng một ván bằng Tứ quý</li>');
       if (st.k === 'buy') lines.push(st.p.cur === 'chips' ? '<li>Trả bằng Chip · sở hữu vĩnh viễn</li>' : '<li>Trả bằng Vàng · sở hữu vĩnh viễn</li>');
     }
     let btn;

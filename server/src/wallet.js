@@ -132,6 +132,18 @@ export function buyVip(w, id, now = Date.now()) {
   return { ok: true, plan, ...walletView(w, now) };
 }
 
+// thưởng Rank hằng tuần: items [{wk, chips, gold}]. Mỗi tuần chỉ cộng một lần (w.rkw = tuần cuối đã cộng), không tính vào trần ngày.
+export function grantRank(w, items, now = Date.now()) {
+  normWallet(w, now); w.seeded = true;
+  let last = w.rkw || '';
+  for (const x of (Array.isArray(items) ? items : []).slice().sort((a, b) => a.wk < b.wk ? -1 : 1)) {
+    if (!/^\d{4}-\d\d-\d\d$/.test(x.wk) || x.wk <= last) continue;
+    w.chips += Math.max(0, Math.min(5e6, Math.floor(Number(x.chips) || 0))); w.gold += Math.max(0, Math.min(200, Math.floor(Number(x.gold) || 0))); last = x.wk;
+  }
+  w.rkw = last; w.t = now;
+  return { ok: true, ...walletView(w, now) };
+}
+
 export function holdChips(w, { code, amt, mode } = {}, now = Date.now()) {
   normWallet(w, now); w.seeded = true;
   const n = Math.floor(Number(amt) || 0);

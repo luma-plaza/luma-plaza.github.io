@@ -159,14 +159,14 @@ let seed = 7; const rng = () => (seed = (seed * 16807) % 2147483647) / 214748364
 {
   const bots = [3, 4].map(i => ({ seat: i, id: 'hung', name: 'Hùng 2k3', stack: 5000 }));
   const r = Room.create({ code: newCode(), mode: 'cash', room: 'c1', bots }, 0);
-  r.join('kA', 'An', 0, 5000, { art: 'p2', lv: 7 }); r.join('kB', 'Bình', 0, 5000, { art: 'hung', lv: 2 });
+  r.join('kA', 'An', 0, 5000, { art: 'p2', rk: 7, rid: 'k:an' }); r.join('kB', 'Bình', 0, 5000, { art: 'hung', rk: 2 });
   r.bot('kB', 6, 0);
   const evs = r.drain();
   const v = r.viewFor('kA'), ps = v.v.players.filter(Boolean);
   const J = JSON.stringify(v);
   ok(!/"bot"/.test(J) && !ps.some(p => 'bot' in p), 'view không có cờ bot');
   ok(ps.every(p => /^[a-z0-9]{8}$/.test(p.id)) && !BOT.PERSONAS.some(x => ps.some(p => p.id === x.id)), 'id mọi người cùng dạng ngẫu nhiên, không lộ mã nhân vật', ps.map(p => p.id).join(','));
-  ok(ps.every(p => p.art && p.lv >= 1), 'ai cũng có ảnh và cấp');
+  ok(ps.every(p => p.art && p.rk >= 1 && p.rk <= 20), 'ai cũng có ảnh và rank');
   ok(ps.find(p => p.name === 'Bình').art === 'hung', 'người chọn ảnh giống ảnh bot được');
   ok(!evs.some(e => e.t === 'room' && (e.kind === 'bot' || e.kind === 'unbot')), 'tin vào bàn của bot giống người (sit)');
   ok(JSON.stringify(v.kick) === '[3,4]' && JSON.stringify(r.viewFor('kB').kick) === '[6]', 'chỉ người mời mới thấy quyền mời ra (bot mang sang thuộc người mở bàn)', JSON.stringify(v.kick) + ' ' + JSON.stringify(r.viewFor('kB').kick));

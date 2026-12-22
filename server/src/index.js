@@ -5,6 +5,7 @@
  *   GET  /room/<MÃ>                    → thông tin phòng
  *   GET  /room/<MÃ>/ws?k=…&n=…         → WebSocket vào bàn
  *   POST /p {c, k, a, …}               → bạn bè (friends.js): mã bạn, kết bạn, lời mời vào bàn
+ *   POST /rank {a, k, t?, …}           → hệ Rank của Card (rank.js): gửi điểm, xem bảng, nhận thưởng tuần
  *   GET  /live/<MÃ BẠN>?tk=…           → WebSocket phòng xem bạn chơi (live.js), vé lấy từ /p live | watch
  */
 import { Vault, handleVault, readSessionToken } from './vault.js';
@@ -12,7 +13,8 @@ import { Inbox, handleFeedback } from './inbox.js';
 import { TableRoom } from './table-do.js';
 import { newCode } from './room.js';
 import { PlayerBox, handleFriends, okCode } from './friends.js';
-export { Vault, Inbox, TableRoom, PlayerBox };
+import { RankBook, handleRank } from './rank.js';
+export { Vault, Inbox, TableRoom, PlayerBox, RankBook };
 
 import { cors, originOk } from './cors.js';
 
@@ -24,7 +26,7 @@ async function handleRoom(req, env, url) {
   if (!m[1]) {
     if (req.method !== 'POST') return new Response('Không hỗ trợ', { status: 405, headers: h });
     let o = {}; try { o = await req.json(); } catch (e) {}
-    const bots = Array.isArray(o.bots) ? o.bots.slice(0, 8).map(b => ({ seat: b.seat | 0, id: String(b.id || '').slice(0, 20), name: String(b.name || '').slice(0, 18), stack: Math.floor(Number(b.stack)) || 0, art: String(b.art || '').slice(0, 12), lv: Math.max(1, Math.min(99, b.lv | 0)) })) : [];
+    const bots = Array.isArray(o.bots) ? o.bots.slice(0, 8).map(b => ({ seat: b.seat | 0, id: String(b.id || '').slice(0, 20), name: String(b.name || '').slice(0, 18), stack: Math.floor(Number(b.stack)) || 0, art: String(b.art || '').slice(0, 12), rk: Math.max(0, Math.min(20, b.rk | 0)) })) : [];
     const cfg = { mode: o.mode === 'sng' ? 'sng' : 'cash', room: String(o.room || '').slice(0, 4), bots };
     for (let t = 0; t < 5; t++) { // mã trùng thì thử mã khác
       const code = newCode(() => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296);
@@ -64,6 +66,7 @@ export default {
     if (url.pathname === '/feedback') return handleFeedback(req, env, url);
     if (url.pathname.startsWith('/room')) return handleRoom(req, env, url);
     if (url.pathname.startsWith('/live/')) return handleLive(req, env, url);
+    if (url.pathname === '/rank') return handleRank(req, env, cors(req));
     if (url.pathname === '/p') return handleFriends(req, env, cors(req));
     if (url.pathname === '/') return new Response('LUMA POKER · máy chủ', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
     return new Response('Không có', { status: 404 });

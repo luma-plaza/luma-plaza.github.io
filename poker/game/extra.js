@@ -14,9 +14,9 @@
   let page = 'Home';
   function go(pg) {
     if (pg === 'Quest') { G.openQuests(); return; }
-    page = pg; ['Home', 'Shop', 'Rank', 'Mini'].forEach(p => { $('pg' + p).hidden = p !== pg; }); document.body.classList.toggle('onShop', pg === 'Shop');
+    page = pg; ['Home', 'Shop', 'Rank', 'Mini'].forEach(p => { $('pg' + p).hidden = p !== pg; }); document.body.classList.toggle('onShop', pg === 'Shop'); document.body.classList.toggle('onRank', pg === 'Rank');
     document.querySelectorAll('#ltabs button').forEach(b => b.classList.toggle('on', b.dataset.pg === pg));
-    if (pg === 'Shop') paintShop(); if (pg === 'Rank') paintRank(); if (pg === 'Mini') paintMini();
+    if (pg === 'Shop') paintShop(); if (pg === 'Rank') { G.rank.open(); G.rank.soon(200); } if (pg === 'Mini') paintMini();
     S('tap');
   }
   document.querySelectorAll('#ltabs button').forEach(b => b.onclick = () => go(b.dataset.pg));
@@ -87,12 +87,10 @@
     const w = W(), now = Date.now(), left = ECO.chestLeft(w, now);
     $('evChestT').textContent = left ? mmss(left) : 'Mở!'; $('evChest').classList.toggle('ready', !left);
     const fr = ECO.slotFree(w, A.today()); $('evSlotT').textContent = fr ? fr + ' lượt free' : 'Chơi'; $('evSlot').classList.toggle('ready', fr > 0);
-    const lb = ECO.league(w, now); $('evRankT').textContent = '#' + lb.rank + ' · ' + ECO.LEAGUE.tiers[lb.tier];
     { const l = w.login || {}; $('evCheckT').textContent = 'Ngày ' + Math.min(7, l.streak || 1) + '/7'; }
     { const n = window.LumaQuests ? LumaQuests.ready(localStorage, LumaQuests.localDay()) : 0; $('evQuestT').textContent = n ? n + ' chờ nhận' : 'Ở Plaza'; } $('evQuest').classList.toggle('ready', !!G.questReady);
     document.querySelector('#ltabs [data-pg="Quest"]').classList.toggle('dot', !!G.questReady);
-    const av = $('lAv'); A.avatarStyle(av, { art: A.heroArt(), name: A.heroName(), ci: 0 }); $('lMyLv').textContent = A.heroLv(); $('lMyLv').dataset.n = A.heroLv();
-    { const h = (w.stats && w.stats.hand) || 0, L = A.heroLv(), a = 3 * (L - 1) * (L - 1), b = 3 * L * L; $('lName').textContent = A.heroName(); $('lXp').style.width = Math.round(100 * (h - a) / (b - a)) + '%'; $('lXpT').textContent = `Cấp ${L} · còn ${b - h} ván`; }
+    const av = $('lAv'); A.avatarStyle(av, { art: A.heroArt(), name: A.heroName(), ci: 0 }); $('lName').textContent = A.heroName(); G.rank.lobby();
     if (!$('lTip').textContent) nextTip();
   };
   setInterval(() => { if (!$('lobby').hidden) { G.onLobby(); } }, 1000);
@@ -100,49 +98,6 @@
 
   // ---------- cửa hàng: xem game/shop.js (G.paintShop) ----------
   const paintShop = () => G.paintShop && G.paintShop();
-
-  // huy hiệu hạng: huân chương kim loại vẽ bằng SVG, mỗi hạng một bảng màu [sáng, chính, tối, viền tối, mặt men]
-  const KIM = [['#ffe0c2', '#d98a4e', '#7a3d16', '#3a1a08', '#4a1d10'], ['#ffffff', '#c3cad6', '#6c7484', '#2b303b', '#232a3a'], ['#fff6d2', '#f0bd4c', '#96621a', '#472a06', '#3f1030'],
-    ['#ffffff', '#cfe6ee', '#6f9aac', '#24404c', '#0f3340'], ['#ffffff', '#b6dcff', '#6b7fe0', '#272a6a', '#2a1460']];
-  function huanChuong(t) {
-    const [s, c, d, v, m] = KIM[t] || KIM[0], tia = [...Array(24)].map((_, i) => { const a = i * Math.PI / 12, r = i % 2 ? 44 : 48; return (50 + r * Math.sin(a)).toFixed(1) + ',' + (50 - r * Math.cos(a)).toFixed(1); }).join(' ');
-    const la = k => [0, 1, 2, 3, 4].map(i => `<ellipse cx="50" cy="19.5" rx="2.5" ry="5.4" transform="rotate(${k * (58 + i * 24)} 50 50) rotate(${k * 38} 50 19.5)"/>`).join('');
-    return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs>
-      <linearGradient id="hcA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${s}"/><stop offset=".38" stop-color="${c}"/><stop offset=".62" stop-color="${d}"/><stop offset=".82" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></linearGradient>
-      <linearGradient id="hcB" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${s}"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></linearGradient>
-      <radialGradient id="hcM" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="${m}"/><stop offset="1" stop-color="#0b0412"/></radialGradient>
-      <linearGradient id="hcS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></linearGradient></defs>
-      <polygon points="${tia}" fill="url(#hcA)" stroke="${v}" stroke-width="1" stroke-linejoin="round"/>
-      <circle cx="50" cy="50" r="40" fill="url(#hcB)" stroke="${v}" stroke-width=".8"/><circle cx="50" cy="50" r="36.5" fill="url(#hcM)" stroke="${v}" stroke-width="1"/>
-      <g fill="url(#hcS)">${la(1)}${la(-1)}</g>
-      <path d="M50 27c7 9.500 16.500 13.500 16.500 23 0 5.600-4.200 9-8.600 9-2.500 0-4.500-1-5.900-2.700.3 5 1.900 8.500 5 11.200H43c3.100-2.700 4.700-6.200 5-11.200-1.400 1.700-3.400 2.700-5.900 2.700-4.400 0-8.600-3.400-8.600-9 0-9.500 9.500-13.500 16.500-23z" fill="url(#hcS)" stroke="${v}" stroke-width=".8"/>
-      <path d="M22 34a33 33 0 0 1 30-18.500" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/></svg>`;
-  }
-
-  // ---------- xếp hạng tuần: huy hiệu hạng, bục 3 người đầu, danh sách ----------
-  function paintRank() {
-    const w = W(), now = Date.now(), b = ECO.league(w, now), L = ECO.LEAGUE;
-    const per = window.LP_BOT ? LP_BOT.PERSONAS : [{ id: 'tuan' }];
-    const end = new Date(b.week + 'T00:00:00').getTime() + 7 * 864e5;
-    $('rkTime').textContent = '⏱ ' + mmss(end - now);
-    const rs = b.rows.map((r, k) => {
-      const rank = k + 1, zone = rank <= L.up ? 'up' : rank > L.size - L.down ? 'down' : '';
-      let name = A.esc(A.heroName()), art = A.heroArt();
-      if (!r.me) { const p = per[r.seed % per.length]; art = p.id; name = LP_NAMES.make(p.id, ECO.seeded('n' + r.seed)); }
-      return { rank, zone, name, art, me: r.me, score: r.score, prize: r.score > 0 ? L.reward(rank) : 0 };
-    });
-    const row = r => `<div class="rrow ${r.zone}${r.me ? ' me' : ''}"><span class="rk">${r.rank}</span><span class="rav" data-art="${r.art}"></span><span class="rn">${r.name}</span><span class="rs">${fmt(r.score)}</span><span class="rg">${r.prize ? '<i class="chipI"></i>' + fmt(r.prize) : ''}</span></div>`;
-    const pod = [rs[1], rs[0], rs[2]].map(r => `<div class="pod p${r.rank}${r.me ? ' me' : ''}"><div class="pav"><span class="rav" data-art="${r.art}"></span>${r.rank === 1 ? '<i class="crown"></i>' : ''}</div>
-      <b>${r.name}</b><em>${fmt(r.score)}</em><div class="pstep"><span>${r.rank}</span>${r.prize ? `<small><i class="chipI"></i>${fmt(r.prize)}</small>` : ''}</div></div>`).join('');
-    const me = rs[b.rank - 1], nxt = b.rank > 1 ? rs[b.rank - 2] : null;
-    const goal = b.rank <= L.up ? 'Đang ở vùng lên hạng, giữ vững!' : nxt ? `Cần thêm ${fmt(Math.max(100, nxt.score - me.score + 100))} chip lãi để lên hạng ${b.rank - 1}` : '';
-    $('rankBox').innerHTML = `<div class="rcard"><div class="huan t${b.tier}">${huanChuong(b.tier)}<span>${L.tiers[b.tier]}</span></div><div class="rci"><small>Hạng của bạn</small><b>${b.rank}<i>/${L.size}</i></b><em>${goal}</em></div>
-        <div class="rcg"><small>Thưởng</small><b><i class="chipI"></i>${fmt(me.score > 0 ? L.reward(b.rank) : 0)}</b></div></div>
-      <div class="podium">${pod}</div>
-      <div class="rlegend"><span class="up">▲ Top ${L.up}</span><span>Chip lãi trong tuần</span><span class="down">${L.down} cuối ▼</span></div>
-      <div class="rlist glass">${rs.slice(3).map(row).join('')}</div>${b.rank > 3 ? row(me).replace('rrow ', 'rrow pin ') : ''}`;
-    $('rankBox').querySelectorAll('.rav').forEach(el => A.avatarStyle(el, { art: el.dataset.art, name: '?', ci: 1 }));
-  }
 
   // ---------- mini-game: thẻ to có tranh ----------
   function paintMini() {

@@ -35,9 +35,9 @@
     $('pfBody').querySelectorAll('[data-claim]').forEach(b => b.onclick = () => { const r = ECO.claim(W(), A.today(), 'side', b.dataset.claim); if (!r) return; save(); S('gem'); LP.toast('+' + r.chips.toLocaleString('vi-VN') + ' chip' + (r.gold ? ' · +' + r.gold + ' vàng' : '')); paintProf(); A.paintLobby(); });
   }
   function head() {
-    const w = W(), lb = ECO.league(w, Date.now()), hands = w.stats.hand || 0, lv = A.heroLv(), next = Math.pow(lv, 2) * 3, prev = Math.pow(lv - 1, 2) * 3;
+    const w = W(), rk = G.rank.r();
     return `<div class="phead"><div class="pav" data-art="${A.heroArt()}"></div><div class="pinfo"><b>${A.esc(A.heroName())} <button class="pedit" id="pEdit" aria-label="Sửa tên và ảnh"><svg class="li"><use href="#li-pen"/></svg></button></b>
-      <div class="badges"><span><small>Cấp</small>${lv}<i style="width:${Math.min(100, (hands - prev) / Math.max(1, next - prev) * 100)}%"></i></span><span><small>Xếp hạng</small>${ECO.LEAGUE.tiers[lb.tier]}</span><span aria-label="Vàng"><small><i class="goldI"></i></small>${w.gold || 0}</span></div>
+      <div class="badges"><span><small>Rank</small>${G.rank.huy(rk, 'nho')}</span><span><small>Tuần này</small>${G.rank.st().p.toLocaleString()}</span><span aria-label="Vàng"><small><i class="goldI"></i></small>${w.gold || 0}</span></div>
       <div class="pchips"><i class="chipI"></i>${w.chips.toLocaleString('vi-VN')}</div></div></div>`;
   }
   function profMe() {

@@ -18,6 +18,7 @@ import BOT from '../../poker/core/bot.js';
 import K from '../../poker/core/cards.js';
 import NAMES from '../../poker/core/names.js';
 import NG from '../../poker/core/nguoi.js';
+import RK from '../../poker/core/rank.js';
 import MD from '../../poker/core/modes.js';
 const THROW_IDS = ['rose', 'tomato', 'egg', 'kiss', 'beer', 'champagne', 'bomb', 'cake']; // khớp ECO.THROW
 
@@ -44,11 +45,11 @@ export class Room {
       minds: {},             // ghế bot → trí nhớ lối chơi đối thủ (BOT.mindNew)
       wait: [],              // key đang chờ ghế (bàn đủ 9)
       sng: sng ? { started: false, at: 0, n0: 0, prizes: [], out: 0, over: false } : null,
-      T: null, deadline: 0, botAt: 0, nextAt: now + 1500, seq: 0, out: [], vops: [] };
+      T: null, deadline: 0, botAt: 0, nextAt: now + 1500, seq: 0, out: [], vops: [], rops: [] };
     const seats = []; for (let i = 0; i < SEATS; i++) seats.push(null);
     r.s.T = TB.create({ seats, sb: r.s.cfg.sb, bb: r.s.cfg.bb, button: 0 });
     r.now = now;
-    (cfg.bots || []).slice(0, SEATS - 1).forEach(b => { const i = b.seat | 0; if (i > 0 && i < SEATS && !r.s.T.seats[i]) { r.botSit(i, b.id, b.name, b.stack, b.art, b.ng); r.s.botBy[i] = '*'; if (b.lv > 0) r.s.T.seats[i].lv = b.lv | 0; } });
+    (cfg.bots || []).slice(0, SEATS - 1).forEach(b => { const i = b.seat | 0; if (i > 0 && i < SEATS && !r.s.T.seats[i]) { r.botSit(i, b.id, b.name, b.stack, b.art, b.ng); r.s.botBy[i] = '*'; if (b.rk > 0) r.s.T.seats[i].rk = RK.clampR(b.rk); } });
     return r;
   }
   static from(obj) { const r = new Room(); r.s = obj; obj.botBy = obj.botBy || {}; obj.minds = obj.minds || {}; obj.vops = obj.vops || []; obj.ng = obj.ng || {}; obj.say = obj.say || [];
@@ -70,11 +71,19 @@ export class Room {
     const ng = this.s.ng[i] = NG.make(Math.random, { art, persona: p.id, noChatty: Object.values(this.s.ng).some(q => q && q.chat === 2) });
     if (name) { ng.name = clean(name); ng.lang = hint && hint.lang === 'en' ? 'en' : 'vi'; if (hint && [0, 1, 2].includes(hint.chat)) ng.chat = hint.chat; } // người mang sang từ bàn offline: giữ tiếng nói và độ nói
     ng.sat = this.now || 0; ng.st0 = st; ng.hh = 0;
-    this.s.T.seats[i] = { id: 'b' + i, pub: tok(), name: ng.name, stack: st, bot: true, out: false, art, lv: NG.level(ng, 0) };
+    this.s.T.seats[i] = { id: 'b' + i, pub: tok(), name: ng.name, stack: st, bot: true, out: false, art, rk: this.rkNear() };
     TB.setMuck(this.s.T, i, ng.muck);
     this.emit({ t: 'room', kind: 'sit', seat: i, name: this.s.T.seats[i].name });
     this.botTalk(i, 'hi', (this.now || 0) + 800 + Math.random() * 2500);
   }
+  // rank của người máy: quanh rank của người thật ở bàn (cộng trừ 2)
+  rkNear() { const p = Object.values(this.s.people).find(x => x.rk), b = p ? p.rk : (this.s.T.seats.find(x => x && x.rk) || {}).rk || 18; return Math.max(1, Math.min(20, b + Math.floor(Math.random() * 5) - 2)); }
+  // điểm Rank của người thật ở ghế i, máy chủ tự tính (table-do.js gửi sang RankBook). look.rid = mã sổ rank
+  rankOp(i, e) {
+    const s = this.s, p = this.personAt(i); if (!p || !p.rid) return; const list = s.mode === 'sng' ? MD.SNG : MD.CASH;
+    (s.rops = s.rops || []).push({ rid: p.rid, e: Object.assign({ t: this.now, c: Math.max(0, list.findIndex(x => x.id === s.cfg.room)), o: 1 }, e) });
+  }
+  drainRank() { const o = this.s.rops || []; this.s.rops = []; return o; }
   seatOf(key) { const p = this.s.people[key]; return p ? p.seat : -1; }
   inHand(i) { const H = this.s.T.hand; return !!(H && !H.done && H.p[i]); }
   humans() { return Object.values(this.s.people).filter(p => p.seat >= 0); }
@@ -83,17 +92,17 @@ export class Room {
 
   join(key, name, now, buy, look) {
     name = clean(name); look = look || {};
-    const art = ARTS.includes(look.art) || BOT.PERSONAS.some(x => x.id === look.art) ? look.art : 'p1', lv = Math.max(1, Math.min(999, look.lv | 0 || 1));
+    const art = ARTS.includes(look.art) || BOT.PERSONAS.some(x => x.id === look.art) ? look.art : 'p1', rk = RK.clampR(look.rk), rid = String(look.rid || '').slice(0, 64);
     const sub = String(look.sub || '').slice(0, 48);
     const s = this.s; let me = s.people[key];
     if (me) {
       // về lại sau quá lâu (khách không đăng nhập, máy khách đã trả chip về ví): coi như mua vào mới; đã đăng nhập thì máy chủ vẫn giữ chip trên bàn
       if (s.mode === 'cash' && me.seat >= 0 && !me.on && now - me.seen > GONE_MS && !this.inHand(me.seat) && !me.sub) s.T.seats[me.seat].stack = this.clampBuy(buy);
-      me.on = true; me.seen = now; me.leave = false; me.name = name; me.art = art; me.lv = lv; if (sub) me.sub = sub;
-      if (me.seat >= 0 && s.T.seats[me.seat]) Object.assign(s.T.seats[me.seat], { name, art, lv });
+      me.on = true; me.seen = now; me.leave = false; me.name = name; me.art = art; me.rk = rk; me.rid = rid; if (sub) me.sub = sub;
+      if (me.seat >= 0 && s.T.seats[me.seat]) Object.assign(s.T.seats[me.seat], { name, art, rk });
       return me.seat;
     }
-    me = s.people[key] = { seat: -1, name, art, lv, sub, on: true, seen: now, leave: false, held: false, buy: s.mode === 'cash' ? this.clampBuy(buy) : 0 };
+    me = s.people[key] = { seat: -1, name, art, rk, rid, sub, on: true, seen: now, leave: false, held: false, buy: s.mode === 'cash' ? this.clampBuy(buy) : 0 };
     Object.keys(s.botBy).forEach(i => { if (s.botBy[i] === '*') s.botBy[i] = key; }); // bot mang sang từ bàn offline: của người mở bàn
     if (this.locked()) { this.emit({ t: 'room', kind: 'watch', name }); return -1; } // giải đã bắt đầu: chỉ xem
     const seat = s.T.seats.findIndex(x => !x);
@@ -140,7 +149,7 @@ export class Room {
   seat(key, i, now) {
     const s = this.s, p = s.people[key];
     delete s.bots[i]; delete s.botBy[i]; delete s.minds[i];
-    s.T.seats[i] = { id: 'u' + i, pub: tok(), name: p.name, stack: s.mode === 'sng' ? s.cfg.stack : (p.sub && !p.held ? 0 : p.buy), bot: false, out: false, art: p.art, lv: p.lv };
+    s.T.seats[i] = { id: 'u' + i, pub: tok(), name: p.name, stack: s.mode === 'sng' ? s.cfg.stack : (p.sub && !p.held ? 0 : p.buy), bot: false, out: false, art: p.art, rk: p.rk };
     p.seat = i;
     this.emit({ t: 'room', kind: 'sit', seat: i, name: p.name });
     this.kick(now);
@@ -319,6 +328,8 @@ export class Room {
   endHand(now) {
     const s = this.s, T = s.T;
     s.deadline = 0; s.botAt = 0; s.hkAt = 0; s.nextAt = now + BETWEEN_MS;
+    this.now = now;
+    if (s.mode === 'cash' && s.stk0) T.seats.forEach((x, i) => { if (x && !x.bot && T.hand.p[i] && s.stk0[i] != null) { const p = this.personAt(i); this.rankOp(i, { m: 'o', b: (x.stack - s.stk0[i]) / T.bb, x: p && !p.on ? 1 : 0 }); } });
     if (s.mode === 'sng') this.places(now);
     // người đã rời: trả ghế; người rớt mạng quá lâu: coi như rời
     Object.keys(s.people).forEach(k => { const p = s.people[k]; if (p.seat >= 0 && (p.leave || (!p.on && now - p.seen > GONE_MS))) this.free(k, now); });
@@ -387,6 +398,7 @@ export class Room {
     const p = this.personAt(i);
     if (p) {
       p.place = place; p.prize = prize;
+      this.rankOp(i, { m: 's', b: s.cfg.fee ? prize / s.cfg.fee - 1 : 0, n: s.T.handNo || 1 });
       if (p.sub) s.vops.push({ op: 'release', sub: p.sub, key: this.keyAt(i), amt: prize, mode: 'sng' });
     }
     this.emit({ t: 'room', kind: 'place', seat: i, name: x.name, place, prize });
@@ -451,7 +463,7 @@ export class Room {
   info() { const s = this.s; return { code: s.code, mode: s.mode, cfg: s.cfg, started: !!(s.sng && s.sng.started), seated: s.T.seats.filter(x => x).length, free: s.T.seats.filter(x => !x).length }; }
   viewFor(key) {
     const s = this.s, seat = this.seatOf(key), v = TB.view(s.T, seat), me = s.people[key];
-    v.players.forEach((p, i) => { if (p) { const x = s.T.seats[i]; p.id = x.pub; p.art = x.art || 'p1'; p.lv = x.lv || 1; const h = this.personAt(i); p.on = h ? h.on : true; if (x.place) p.place = x.place; } });
+    v.players.forEach((p, i) => { if (p) { const x = s.T.seats[i]; p.id = x.pub; p.art = x.art || 'p1'; p.rk = x.rk || 20; const h = this.personAt(i); p.on = h ? h.on : true; if (x.place) p.place = x.place; } });
     const kick = Object.keys(s.botBy).filter(i => s.botBy[i] === key && s.T.seats[i] && !s.T.seats[i].leave).map(Number);
     return { code: s.code, mode: s.mode, cfg: s.cfg, me: seat, waiting: s.wait.indexOf(key) >= 0, deadline: s.deadline, q: s.seq, v, kick,
       sng: s.sng ? { started: s.sng.started, over: s.sng.over, n0: s.sng.n0, prizes: s.sng.prizes, lvl: s.lvl || 0, at: s.sng.at } : null,

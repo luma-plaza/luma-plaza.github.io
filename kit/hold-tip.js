@@ -20,8 +20,9 @@
     ['.go3dBtn#btnGo3d', '', 'Đi lại trong sảnh dạng phòng 3D.'],
     ['.go3dBtn#back', '', 'Sảnh dạng thẻ, nhẹ máy hơn.'],
     ['.zReward', '', 'Chơi game này được cộng Vàng chung của Plaza.'],
-    ['#lMe .lv,#btnMe #meLv', 'Cấp của bạn', 'Càng chơi nhiều càng lên cấp.'],
+    ['#lMe .lv,.badges .huy,#btnMe #meLv', 'Rank LUMA CARD của bạn', '1 là cao nhất, 20 là thấp nhất. Mỗi thứ Hai chốt bảng một lần.'],
     ['#lMe,#btnMe', 'Hồ sơ', 'Chạm để đổi tên, ảnh đại diện và xem tiến trình.'],
+    ['body:has(#pgRank) .ltop .xp', 'Hạng trong bảng rank', 'Thanh càng đầy thì bạn càng gần đầu bảng.'],
     ['.xp', 'Kinh nghiệm', 'Đầy thanh thì lên cấp.'],
     ['#frCopy', '', 'Gửi mã này cho bạn để kết bạn.'],
     ['#pfAchTxt,#achTxt', 'Thành tựu đã đạt và Vàng đã nhận', ''],
@@ -44,7 +45,7 @@
     ['#ltabs [data-pg=Shop]', '=', 'Mua bàn, lưng bài, khung ảnh và chip trang trí.'],
     ['#ltabs [data-pg=Quest]', '=', 'Làm nhiệm vụ mỗi ngày và nhận thưởng thành tựu.'],
     ['#ltabs [data-pg=Home]', '=', 'Chọn phòng và vào bàn.'],
-    ['#ltabs [data-pg=Rank]', '=', 'Bảng xếp hạng người chơi Poker.'],
+    ['#ltabs [data-pg=Rank]', '=', 'Bảng điểm tuần của 20 rank.'],
     ['#ltabs [data-pg=Mini]', '=', 'Máy xèng và đoán lá.'],
     ['.rTabs [data-tab=orders]', '=', 'Giao cá đúng yêu cầu để nhận Vàng.'],
     ['.rTabs [data-tab=shop]', '=', 'Mua cá giống và đồ trang trí.'],
@@ -101,7 +102,10 @@
     ['.seat.empty', 'Ghế trống', 'Chạm để mời người chơi hoặc bạn bè vào bàn.'],
     ['.bub.sb', 'Small blind', 'Tiền cược bắt buộc của người ngồi ngay sau nút D.'],
     ['.bub.bb', 'Big blind', 'Tiền cược bắt buộc, bằng mức cược tối thiểu của bàn.'],
-    ['.seat .lv', 'Cấp người chơi', 'Chơi càng nhiều ván cấp càng cao.'],
+    ['.seat .lv', 'Rank người chơi', '1 là cao nhất, 20 là thấp nhất.'],
+    ['.heR', 'Điểm rank', 'Điểm vừa cộng hoặc trừ vào bảng rank tuần này.'],
+    ['#rkGift', 'Thưởng tuần', 'Top 10 của rank này nhận Chip và Vàng khi chốt bảng.'],
+    ['.rz.z1', 'Lên rank', 'Đang ở vùng lên rank.'], ['.rz.z0', 'Giữ rank', 'Đang ở vùng giữ rank.'], ['.rz.z-1', 'Tụt rank', 'Đang ở vùng tụt rank.'],
     ['.bStk', 'Chip đang cược', 'Số chip người này đã đặt ở vòng này.'],
     ['.pod .crown', 'Dẫn đầu tuần này', ''],
     ['.dbtn', 'Nút chia bài', 'Người giữ nút này hành động sau cùng, có lợi thế.'],
@@ -131,6 +135,7 @@
   function tim(t) {
     if (!t || t.nodeType !== 1 || t.closest(KHONG)) return null;
     if (t.closest('.bxPad') && document.querySelector('#overlay[hidden]')) return null;   // đang chơi Blocks: giữ nút là điều khiển khối
+    if (t.nodeName === 'INPUT' && /^(checkbox|radio)$/.test(t.type) && t.parentElement) t = t.parentElement;   // ô bật/tắt trong suốt phủ lên biểu tượng: tên nằm ở nhãn chứa nó
     if (t.nodeName === 'CANVAS' && t.offsetHeight < 130) t = t.parentElement;   // khối vẽ nhỏ (Giữ, Kế tiếp) thuộc về ô chứa nó
     var el, i, len = function (e) { return e && !DUNG.test(e.nodeName) && e.id !== 'stage'; };
     for (el = t; len(el); el = el.parentElement) for (i = 0; i < MO_TA.length; i++) if (hop(el, MO_TA[i][0])) {

@@ -1,0 +1,71 @@
+/* LUMA CARD — hệ Rank: huy hiệu, trang Rank, tổng kết tuần (game/rank.js) */
+/* sảnh và ghế: huy hiệu nhỏ thay số cấp */
+html body #lobby .ltop .me .lv:not(#_):not(#__){right:-9px;bottom:-7px;min-width:0;width:30px;height:30px;padding:0;background:none!important;box-shadow:none!important;border:0!important;line-height:0}
+#lMyLv .huy{width:30px;height:30px}
+html body .ltop .who small{display:flex;align-items:center;gap:3px;line-height:16px;height:16px}
+.rz{display:inline-block;width:18px;height:18px;flex:none;background:url(../img/rk-giu.webp) center/contain no-repeat}.rz.z1{background-image:url(../img/rk-len.webp)}.rz.z-1{background-image:url(../img/rk-tut.webp);width:15px;height:15px;margin:0 1.5px;filter:brightness(1.7)}
+html body #stage #table .seat .lv:not(#_):not(#__){left:-37px;top:-3px;width:26px;height:26px;clip-path:none;background:none!important;box-shadow:none!important;border:0!important;filter:none}
+html body #stage #table .seat .lv::before{content:none!important}.seat .lv .huy{width:26px;height:26px}
+/* trang Rank */
+html body #pgRank #rankBox{display:flex;flex-direction:column;gap:10px}
+.rdai{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:4px 16px;touch-action:pan-x;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent)}
+.rdai::-webkit-scrollbar{display:none}
+html body #stage .rdai button:not(#_):not(#__){flex:none;width:52px;height:56px;min-height:0;padding:0;display:grid;place-items:center;background:none!important;border:0!important;box-shadow:none!important;opacity:.8;position:relative}
+html body #stage .rdai button.on:not(#_):not(#__){opacity:1}.rdai .huy{width:40px;height:40px;transition:transform .15s}.rdai .on .huy{transform:scale(1.2)}
+.rdai .toi .huy{position:relative}.rdai .toi .huy::after{content:'';position:absolute;left:50%;bottom:-6px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#ffd36a}
+.rtop{display:flex;align-items:center;gap:10px}
+html body #stage .rtop button:not(#_):not(#__){background:none!important;border:0!important;box-shadow:none!important;padding:0;flex:none}
+.rtop .rci{flex:1;min-width:0;text-shadow:0 1px 2px #000,0 0 10px rgba(0,0,0,.9)}
+html body #pgRank .rtop .rci small{font:800 13px/1.3 var(--font);color:#e9dcc0}
+html body #pgRank .rtop .rci b{font:900 36px/1.05 var(--display);color:#ffe3a0}html body #pgRank .rtop .rci b i{font-size:18px;color:#d8cdb8;font-style:normal}
+html body #pgRank .rtop .rci em{display:flex;align-items:center;gap:4px;font:800 14px/1.25 var(--font);color:#e6e1f0}.rci em.z1{color:#8fe89a!important}.rci em.z-1{color:#ff9d95!important}
+.rtop .rci :is(small,p) span+span{margin-left:4px}
+.rtop .rci p{margin:2px 0 0;font:700 13px/1.3 var(--font);color:#cfc6dc}
+.rruong{width:92px;display:flex;flex-direction:column;align-items:center;gap:3px;color:#ffe3a0}
+.rruong>i{width:72px;height:64px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.7))}
+.ru1,.ru2,.ru3{background:url(../img/rk-ruong-1-dong.webp) center/contain no-repeat}.ru2{background-image:url(../img/rk-ruong-2-dong.webp)}.ru3{background-image:url(../img/rk-ruong-3-dong.webp)}.ru1.mo{background-image:url(../img/rk-ruong-1-mo.webp)}.ru2.mo{background-image:url(../img/rk-ruong-2-mo.webp)}.ru3.mo{background-image:url(../img/rk-ruong-3-mo.webp)}
+.rruong small{display:flex;align-items:center;gap:3px;font:800 13px/1.2 var(--font);white-space:nowrap;text-shadow:0 1px 2px #000}
+#pgRank :is(.chipI,.goldI),.rkP :is(.chipI,.goldI){display:inline-block;flex:none;width:15px;height:15px;transform:none}
+.rkP .chipI{background:var(--chipimg,url(../img/chip.webp)) center/contain no-repeat;box-shadow:none}.rkP .goldI{background:var(--goldimg,url(../img/gold.webp)) center/contain no-repeat;box-shadow:none}
+.rnote{margin:0;text-align:center;font:700 13px/1.3 var(--font);color:#f0c9a0;text-shadow:0 1px 2px #000}
+/* bục men đen: ba cột chữ nằm đúng mặt trước của ba bậc trong hình */
+html body #pgRank .podium{padding:34px 14px 0;background:url(../img/rk-buc.webp) center bottom/100% 160px no-repeat}
+html body #pgRank .pstep{background:none;margin-top:0;padding:33px 0 25px;box-sizing:border-box}html body #pgRank .pstep::before{display:none}html body #pgRank .pstep small{flex-wrap:wrap;justify-content:center;gap:2px 3px;font-size:12.5px}
+html body #pgRank .pod.p3 .pstep{height:98px}html body #pgRank .pod.p2 .pstep{height:129px}html body #pgRank .pod.p1 .pstep{height:160px}html body #pgRank .pod.p3 .pstep span{font-size:21px}html body #pgRank .pod.p3 .pstep{gap:0}
+html body #pgRank .rrow{gap:7px;padding:6px 6px;font-size:14px;box-shadow:none}html body #pgRank .rrow .rk{width:26px}html body #pgRank .rrow .rs{width:50px;text-align:right;font-size:14.5px;font-variant-numeric:tabular-nums}
+html body #pgRank .rrow .rg{width:auto;font-size:12.5px;gap:3px;white-space:nowrap}
+.rcut{display:flex;align-items:center;gap:8px;padding:5px 2px;font:800 12.5px/1.2 var(--font);white-space:nowrap}.rcut::before,.rcut::after{content:'';flex:1;height:1.5px;background:currentColor;opacity:.55}.rcut.up{color:#8fe89a}.rcut.down{color:#ff9d95}
+.rgap{text-align:center;color:#a99fc0;line-height:1}
+/* bảng nổi */
+.rkTh section{display:flex;align-items:center;gap:10px;margin-top:10px}.rkTh section>i{flex:none;width:96px;height:85px}
+.rkG{flex:1;display:grid;gap:2px}.rkG div{display:flex;align-items:center;gap:8px;min-height:32px}.rkG b{width:32px;text-align:right;font:900 17px/1 var(--display);color:#ffd36a}.rkG span,.rkT{display:flex;align-items:center;gap:4px;font:800 14.5px/1 var(--font);color:#fff}
+.rkL{margin:10px 0 0;padding-left:18px;text-align:left;font:600 14px/1.45 var(--font);color:#ece6f5;display:grid;gap:7px}
+.rkT{justify-content:center;gap:7px;font-size:24px!important;margin:12px 0 4px;color:#ffe3a0!important}.rkP .rkT :is(.chipI,.goldI){width:26px;height:26px}.rkT .goldI{margin-left:10px}
+.rkK{display:block;font:800 14px/1.2 var(--font);color:#e9dcc0;letter-spacing:.04em}
+.rkMo{position:relative;height:150px;margin:6px 0}.rkMo>div{position:absolute;left:50%;top:50%;margin:-70px 0 0 -70px}.rkMo .huy{width:140px;height:140px}
+.rkMo::before{content:'';position:absolute;left:50%;top:50%;width:340px;height:340px;margin:-170px;background:url(../img/rk-hao.webp) center/contain no-repeat;opacity:0;animation:rkSang 1s .7s forwards,rkXoay 40s linear infinite}.rkMo:not(.z1)::before{display:none}
+.rkCu{animation:rkDi .45s .5s cubic-bezier(.5,0,.9,.5) forwards}.rkMoi{opacity:0;animation:rkDen .55s .85s cubic-bezier(.2,1.4,.4,1) forwards}
+.rkMo.z0 .rkCu{display:none}.rkMo.z-1 .rkCu{animation-name:rkDiX}
+@keyframes rkDi{to{opacity:0;transform:translateY(46px) scale(.5)}}@keyframes rkDiX{to{opacity:0;transform:translateY(-46px) scale(.5)}}@keyframes rkDen{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}@keyframes rkSang{to{opacity:.85}}@keyframes rkXoay{to{rotate:360deg}}
+/* tổng kết tuần: phủ cả màn, huy hiệu đứng trong luồng đèn của đại sảnh */
+html body #stage>.panel.rkTK:not(#_#_#_#_#_#_){inset:0!important;transform:none!important;padding:0 20px calc(26px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(180deg,rgba(8,3,14,.25),transparent 30%,transparent 55%,rgba(8,3,14,.8) 78%),url(../img/bg-rank-tk.webp) center/cover!important}
+html body #stage>.rkTK .px:not(#_#_#_#_#_#_){position:absolute!important;left:8px!important;top:calc(8px + env(safe-area-inset-top,0px))!important}.rkTK .rkK{position:relative;z-index:1;margin-bottom:34px;font-size:17px;color:#fff3d0;text-shadow:0 1px 3px #000,0 0 12px #000}.rkTK h2,.rkTK p{position:relative;z-index:1;text-shadow:0 1px 3px #000,0 0 10px #000!important}.rkTK .rkMo{height:170px}.rkTK .rkMo>div{margin:-85px 0 0 -85px}.rkTK .rkMo .huy{width:170px;height:170px}
+.rkRu{position:relative;width:150px;height:132px;margin:2px auto 0}.rkRu i{position:absolute;inset:0;filter:drop-shadow(0 6px 8px rgba(0,0,0,.7))}.rkRu .mo,.rkTK.mo .rkRu i{opacity:0}.rkTK.mo .rkRu .mo{opacity:1;animation:rkBat .45s cubic-bezier(.2,1.6,.4,1)}@keyframes rkBat{from{scale:.9}}
+@media (prefers-reduced-motion:reduce){.rkCu{display:none}.rkMoi,.rkMo::before{animation:none;opacity:1}}
+.heP{display:flex;align-items:center;justify-content:center;gap:12px}.heP .heR{height:18px}.heP .huy{width:22px;height:22px}
+.heR{display:flex;align-items:center;justify-content:center;gap:5px;font:800 13px/1.3 var(--font);color:#d9d0e8}.heR b{color:#8fe89a}.heR b.tru{color:#ff9d95}
+.pfRk{display:flex;align-items:center;gap:6px}
+/* nền riêng của trang Rank: đại sảnh danh vọng, tối dần xuống danh sách */
+body.onRank #lobby::before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(8,3,14,.35),rgba(8,3,14,.5) 34%,rgba(8,3,14,.2)),#050208 url(../img/bg-rank.webp) center top/cover no-repeat}
+html body #pgRank .rtop .rci small{margin-bottom:5px}
+html body #stage .rkP .px:not(#_):not(#__){width:44px!important;min-width:44px!important;height:44px!important;left:2px!important;top:2px!important;right:auto!important;display:grid;place-items:center}
+.badges .huy{width:32px;height:32px}
+.badges small .goldI{position:static;display:inline-block;width:16px;height:16px;margin:0;background:var(--goldimg,url(../../img/gold.webp)) center/contain no-repeat}
+
+/* khung ảnh ở sảnh: lùi vào cho khung rộng khỏi bị mép màn cắt; số rank luôn nằm trên khung */
+body.hasFrame #lobby .ltop #lMe{margin:9px 6px 0 11px}
+html body.hasFrame #lobby .ltop .me .lv:not(#_):not(#__){z-index:3;right:-15px;bottom:-13px}
+html body.hasFrame #stage #table .seat.me .lv:not(#_):not(#__){z-index:4}
+/* thẻ kết ván: đã có dòng AI CHẤM nên ẩn thẻ AI phía sau; câu kết quả xuống dòng, không đè tên bài ở hai ghế bên */
+#table:has(#handEnd.on) #coach{visibility:hidden}
+#handEnd:not(.cs) .heS{max-width:206px;text-wrap:balance}

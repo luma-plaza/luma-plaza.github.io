@@ -7,6 +7,7 @@
  * Nhận về:  {t:'state', ev:[sự kiện công khai], s: viewFor(mình), now: giờ máy chủ, w?: {chips, gold}} · {t:'err', msg}
  */
 import { Room } from './room.js';
+import { callRank } from './rank.js';
 
 export class TableRoom {
   constructor(ctx, env) { this.ctx = ctx; this.env = env; this.room = null; }
@@ -53,7 +54,7 @@ export class TableRoom {
     this.ctx.acceptWebSocket(pair[1], [key]);
     // trong lúc chờ VAULT, kết nối khác cùng khóa có thể đã vào, hoặc bàn đã đủ ghế: trả lại phần vừa giữ
     const existed = !!this.room.s.people[key];
-    const seat = this.room.join(key, url.searchParams.get('n'), Date.now(), url.searchParams.get('buy'), { art: url.searchParams.get('a'), lv: url.searchParams.get('l'), sub, held: held > 0 && !existed });
+    const seat = this.room.join(key, url.searchParams.get('n'), Date.now(), url.searchParams.get('buy'), { art: url.searchParams.get('a'), rk: url.searchParams.get('rk'), rid: sub ? 'g:' + sub : /^k:[0-9a-f]{40}$/.test(url.searchParams.get('rid') || '') ? url.searchParams.get('rid') : '', sub, held: held > 0 && !existed });
     if (held && (existed || seat < 0)) this.room.s.vops.push({ op: 'release', sub, key, amt: held, mode: 'cash', part: true, rid: crypto.randomUUID() });
     await this.flush(wallets);
     return new Response(null, { status: 101, webSocket: pair[0] });
@@ -161,6 +162,8 @@ export class TableRoom {
   async flush(wallets = {}) {
     const r = this.room;
     await this.settleVault(wallets);
+    const rk = r.drainRank();
+    if (rk.length && this.env.RANK) this.ctx.waitUntil(Promise.all(rk.map(x => callRank(this.env, x.rid, { a: 'add', ev: [x.e] }).catch(() => {}))));
     const ev = r.drain(), socks = this.ctx.getWebSockets();
     for (const ws of socks) {
       const key = this.ctx.getTags(ws)[0];
