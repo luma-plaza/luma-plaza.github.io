@@ -81,7 +81,7 @@ const sv = http.createServer((q, r) => { const p = path.join(GOC, decodeURICompo
     const di = await js(`__di.slice(${n})`); ok((di.length > 4 || LOAN < 500) && !di.some(d => d.kind === 'allin'), `bấm loạn ${LOAN} lần, ${di.length} nước đi, không all-in`, di.filter(d => d.kind === 'allin'));
 
     // 6. nhiệm vụ xong trong bàn
-    const nv = await js(`(()=>{const v=LumaQuests.view,cu=G.doneQuests();LumaQuests.view=function(){const r=v.apply(this,arguments);r.daily=[{id:'zz',t:'Việc thử',done:true,claimed:false}].concat(r.daily);return r};G.questPop(cu);LumaQuests.view=v;return document.getElementById('toast').textContent})()`);
+    const nv = await js(`(()=>{const v=LumaQuests.view,cu=G.doneQuests();LumaQuests.view=function(){const r=v.apply(this,arguments);r.daily=[{id:'zz',t:'Việc thử',done:true,claimed:false}].concat(r.daily);return r};G.questPop(cu);LumaQuests.view=v;return 1})()`) && await (async () => { let t = ''; for (let i = 0; i < 80 && !/Việc thử/.test(t); i++) { await nghi(100); t = await js(`document.getElementById('bNhe').textContent+' '+document.getElementById('toast').textContent`); } return t; })();
     ok(/Việc thử/.test(nv), 'xong nhiệm vụ trong bàn thì báo', nv);
   } catch (e) { ok(false, e.stack); }
   ch.kill(); sv.close(); console.log(hong ? 'HỎNG ' + hong : 'ĐẠT'); setTimeout(() => process.exit(hong ? 1 : 0), 300);

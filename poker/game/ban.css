@@ -70,10 +70,10 @@ html body #table #preAct label{min-height:var(--n48);border:0;border-radius:0;bo
 #raisePanel{position:absolute;left:12px;right:12px;bottom:14px;z-index:8;display:flex;flex-direction:column;gap:7px;opacity:0;visibility:hidden;transform:translateY(20px);transition:opacity .16s,transform .16s,visibility 0s .16s;pointer-events:none}
 #raisePanel.on{opacity:1;visibility:visible;transform:none;transition-delay:0s;pointer-events:auto}
 #raisePanel.on~#actions{opacity:0;pointer-events:none;visibility:hidden}
-#table:has(#raisePanel.on) :is(#seat0,#meter,#tSide,#coach,#bet0,#quickBet){opacity:0!important;visibility:hidden;pointer-events:none}
+#table.oTo :is(#seat0,#meter,#tSide,#coach,#bet0,#quickBet){opacity:0!important;visibility:hidden;pointer-events:none}
 #table #cards .card[data-seat="0"],#heroArc{transition:top .2s,opacity .25s}
-#table:has(#raisePanel.on) #cards .card[data-seat="0"]{top:calc(-116px - max(0px,var(--n48) - 52px) - 2 * max(0px,var(--n44) - 46px))}
-#table:has(#raisePanel.on) #heroArc{top:calc(588px - var(--d) - max(0px,var(--n48) - 52px) - 2 * max(0px,var(--n44) - 46px))}
+#table.oTo #cards .card[data-seat="0"]{top:calc(-116px - max(0px,var(--n48) - 52px) - 2 * max(0px,var(--n44) - 46px))}
+#table.oTo #heroArc{top:calc(588px - var(--d) - max(0px,var(--n48) - 52px) - 2 * max(0px,var(--n44) - 46px))}
 #rQuick,.rKeo,.rCuoi{display:flex;align-items:stretch}
 #rQuick{gap:4px}.rKeo{gap:10px;align-items:center}.rCuoi{gap:8px}
 html body #table #raisePanel button:not(#_){min-height:max(46px,var(--n44));padding:2px;border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;color:#fff3cf!important;font:900 18px/1.05 var(--display);text-shadow:0 1px 3px #000,0 0 9px #000!important;position:relative;touch-action:manipulation;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
@@ -97,7 +97,7 @@ html body #table #raisePanel #rOk:not(#_):not(#__){flex:0 0 150px;min-height:var
   background:linear-gradient(180deg,#fff0b8,#ffd45a 45%,#e59f1f)!important;box-shadow:0 3px 0 #8a5608,0 8px 18px rgba(0,0,0,.55)!important}
 html body #table #raisePanel #rOk.max:not(#_):not(#__){background:linear-gradient(180deg,#ffd9a8,#ff8f5a 45%,#d9432f)!important;box-shadow:0 3px 0 #7a1a10,0 8px 18px rgba(0,0,0,.55)!important}
 #raisePanel.go :is(#rQuick,.rKeo){visibility:hidden}
-#table:has(#raisePanel.go) :is(#heroArc,#cards .card[data-seat="0"]){opacity:0}
+#table.oGo :is(#heroArc,#cards .card[data-seat="0"]){opacity:0}
 #rPhim{position:absolute;left:30px;right:30px;bottom:calc(var(--n48) + 8px);z-index:3;display:grid;grid-template-columns:repeat(3,1fr);background:linear-gradient(90deg,transparent,rgba(3,5,16,.95) 12% 88%,transparent)}
 #rPhim[hidden]{display:none}
 html body #table #rPhim button:not(#_){font-size:26px;min-height:max(48px,var(--n44))}
@@ -115,7 +115,7 @@ html body #stage #tbar:not(#_#_){background:none!important}
 #bNhe{position:absolute;right:16px;top:58px;z-index:9;max-width:168px;text-align:right;text-wrap:balance;font:700 max(13px,var(--c11))/1.25 var(--font);color:#fff4d2;text-shadow:0 1px 3px #000,0 0 9px #000,0 0 14px #000;opacity:0;transform:translateY(-5px);transition:opacity .16s,transform .16s;pointer-events:none}
 #bNhe.on{opacity:1;transform:none}
 /* nặng: bàn và sảnh lùi mờ hẳn, chữ phía sau không lọt qua bảng */
-#stage:has(>.panel) :is(#table,#lobby,#bgLayer),#stageWrap:has(~.modal.on) #stage :is(#table,#bgLayer){filter:blur(6px) brightness(.3)}
+#stage.oBang :is(#table,#lobby,#bgLayer),#stage.oModal :is(#table,#bgLayer){filter:blur(6px) brightness(.3)}
 html body #stage>.panel.doc .btns:not(#_){display:flex;flex-direction:column;gap:6px;align-items:stretch}
 .panel p b{color:var(--gold-1);font-size:1.15em}
 /* vừa: thẻ kết ván. Chữ ở khoảng trống giữa bài chung và bài mình, nút ở hàng ngón cái */
@@ -160,7 +160,7 @@ body.mau4 #table .card .f.su2,body.mau4 #table .card .f.su2 span{color:#1769d1!i
 body.trai :is(#actions,.rCuoi){flex-direction:row-reverse}
 body.trai #preAct{direction:rtl}body.trai #preAct label{direction:ltr}
 html body #table #themGio:not(#_){position:absolute;right:16px;top:calc(752px - var(--d));z-index:9;min-width:130px;min-height:var(--n44);padding:0 6px;border:0!important;background:none!important;box-shadow:none!important;color:#ffe08a!important;font:900 19px/1 var(--display);text-shadow:0 1px 3px #000,0 0 10px #000!important}
-#table:has(#themGio:not([hidden])) :is(#meter,#coach){visibility:hidden}
+#table.oGio :is(#meter,#coach){visibility:hidden}
 #themGio[hidden]{display:none!important}#themGio small{display:block;margin-top:3px;font:700 max(12px,var(--c11))/1 var(--font);opacity:.9}
 .tiSo b{color:#ffe08a}
 html body #stage #thrCard .thrIm:not(#_){display:block;width:100%;min-height:44px;margin-top:6px;border:0!important;background:none!important;box-shadow:none!important;color:#f2bb48!important;font:700 13px/1.1 var(--font)}
@@ -184,7 +184,7 @@ html body #stage #xemLai .px:not(#_):not(#__){position:absolute;right:8px;top:8p
 .xlD{display:flex;align-items:center;gap:8px;padding:0 4px}.xlD input{flex:1;accent-color:#f2bb48;height:44px}
 html body #stage #xemLai .xlD button:not(#_){width:64px;height:56px;border:0!important;background:none!important;box-shadow:none!important;color:#ffe08a!important}.xlD svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.xlD button:disabled{opacity:.25}
 html body #stage>.panel .btns button:not(#_#_#_#_#_){font-size:16px!important}
-#stage:has(>#xemLai)>:not(#xemLai){visibility:hidden}
+#stage.oXL>:not(#xemLai){visibility:hidden}
 html.lk-cfm #stage>#xemLai:not(#_#_#_#_){filter:none!important}
 #handEnd .heShow svg{width:23px;height:23px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #handEnd .heN button{white-space:nowrap}
@@ -193,7 +193,7 @@ html.lk-cfm #stage>#xemLai:not(#_#_#_#_){filter:none!important}
 #handEnd .heI>s{bottom:calc(.04 * var(--d))}
 #tHint{font-size:max(12px,var(--c11))}
 #xemLai .xlD button{display:grid;place-items:center;padding:0!important;line-height:0!important}#xemLai .xlD svg{display:block}
-#table:has(#handEnd.on) #dbtn{opacity:0}
+#table.oKet #dbtn{opacity:0}
 #seats .seat .chat{font-size:max(12px,var(--c11))}
 .seat .pct.trai{left:82px;top:-14px}.seat .pct.phai{left:-82px;top:-14px}
-#table:has(#sngGo:not([hidden])) #tHint{display:none}
+#table.oSng #tHint{display:none}

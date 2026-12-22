@@ -7,6 +7,16 @@
   'use strict';
   const $ = id => document.getElementById(id), A = G.api, MD = A.MD, fmt = A.fmt, S = n => A.S(n), xem = !!window.LumaXem;
 
+  // ---------- lớp trạng thái cho CSS ----------
+  // Thay cho #table:has(...): đo 23/12, :has() ở bàn làm máy yếu tính kiểu lâu gấp bốn. Mỗi lớp chỉ đổi khi trạng thái đổi.
+  const B = $('table'), ST = $('stage'), dat = (el, c, v) => { if (el.classList.contains(c) !== v) el.classList.toggle(c, v); };
+  const coi = (el, f, o) => { f(); new MutationObserver(f).observe(el, o || { attributes: true, attributeFilter: ['class', 'hidden'] }); };
+  coi($('raisePanel'), () => { const c = $('raisePanel').classList; dat(B, 'oTo', c.contains('on')); dat(B, 'oGo', c.contains('go')); });
+  coi($('handEnd'), () => dat(B, 'oKet', $('handEnd').classList.contains('on')));
+  coi($('themGio'), () => dat(B, 'oGio', !$('themGio').hidden)); coi($('sngGo'), () => dat(B, 'oSng', !$('sngGo').hidden));
+  coi(ST, () => { dat(ST, 'oBang', !!ST.querySelector(':scope>.panel')); dat(ST, 'oXL', !!$('xemLai')); }, { childList: true });
+  document.querySelectorAll('.modal').forEach(m => coi(m, () => dat(ST, 'oModal', !!document.querySelector('.modal.on'))));
+
   // ---------- nhẹ ----------
   const o = document.createElement('div'); o.id = 'bNhe'; o.setAttribute('role', 'status'); $('table').appendChild(o);
   let q = [], dang = '';
