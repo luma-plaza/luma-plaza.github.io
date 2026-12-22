@@ -459,16 +459,26 @@
   }
 
   /* ---------- màn chơi ---------- */
-  function start(i) {
-    lvIndex = i;
-    const seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0;
-    g = M.newGame(LEVELS[i], seed);
+  function begin(level, seed, name) {
+    g = M.newGame(level, seed);
     disp = M.snap(g); cream = g.cream.map(r => r.slice());
     queue = []; anim = null; busy = false; sel = null; endStep = null; hintMove = null; lastAct = performance.now();
-    $('lvName').textContent = `Màn ${i + 1}`;
+    $('lvName').textContent = name;
     $('ovl').hidden = true;
     layout(); buildGoals(); hud();
   }
+  function start(i) {
+    lvIndex = i;
+    begin(LEVELS[i], (Date.now() ^ (Math.random() * 1e9)) >>> 0, `Màn ${i + 1}`);
+  }
+  // Thử thách ngày: cùng màn, cùng hạt giống cho mọi người trong ngày → chơi lại vẫn là bàn đó
+  function startDaily() {
+    if (!M.dailyOpen(save, LEVELS)) return;
+    const d = M.dailyLevel(LEVELS, todayIso());
+    lvIndex = -1;
+    begin(d.level, d.seed, 'Hôm nay');
+  }
+  const restart = () => (g && g.lv.daily ? startDaily() : start(lvIndex));
 
   function tryMove(a, b) {
     if (busy || !g || g.over) return;
@@ -488,17 +498,18 @@
     setTimeout(() => {
       const o = $('ovl'), win = s.t === 'win';
       o.classList.remove('lvMode');
-      let gold = 0;
-      if (win) { const r = M.claimLevel(save, g.lv.id, g.stars, todayIso()); persist(); gold = r.gold; addGold(gold); }
+      let gold = 0, daily = null;
+      if (g.lv.daily) { daily = M.claimDaily(save, g.lv.daily, g.score, win); persist(); gold = daily.gold; addGold(gold); }
+      else if (win) { const r = M.claimLevel(save, g.lv.id, g.stars, todayIso()); persist(); gold = r.gold; addGold(gold); }
       if (win) {
         Snd('win'); buzz([30, 60, 30]);
         for (let n = 1; n <= g.stars; n++) setTimeout(() => Snd('star', {n}), (calm() ? 100 : 420) + (n - 1) * 150);
         if (gold) setTimeout(() => Snd('gold'), 950);
       } else Snd('lose');
-      const hasNext = win && lvIndex + 1 < LEVELS.length;
+      const hasNext = win && !daily && lvIndex + 1 < LEVELS.length;
       o.innerHTML =
         `<h2>${win ? 'HOÀN THÀNH' : 'HẾT LƯỢT'}</h2>` +
-        `<div class="sub">${win ? `Màn ${lvIndex + 1}` : 'Thử lại nhé, bàn mới sẽ khác.'}</div>` +
+        `<div class="sub">${daily ? (daily.newBest && daily.best ? 'Kỷ lục mới hôm nay!' : `Thử thách ngày · kỷ lục ${fmt(daily.best)}`) : win ? `Màn ${lvIndex + 1}` : 'Thử lại nhé, bàn mới sẽ khác.'}</div>` +
         (win ? `<div class="bigStars">${[1, 2, 3].map(n => `<span class="${g.stars >= n ? 'on' : ''}"></span>`).join('')}</div>` : '') +
         `<div class="res"><span data-noi18n>${fmt(g.score)}</span>${gold ? `<span>+${gold}<i class="goldDot"></i></span>` : ''}</div>` +
         `<div class="acts">` +
@@ -511,23 +522,50 @@
   }
 
   const CHAPS = ['Khai trương', 'Băng đường', 'Sô-cô-la đen', 'Tuyển chọn'];
+  // Bản đồ màn: mỗi chương 10 màn nằm trên một đường uốn lượn; đoạn đã qua tô vàng, đoạn chưa tới là chấm mờ.
+  const MAP_W = 380, MAP_STEP = 78, MAP_TOP = 46;
+  const mapPt = (k, j) => [MAP_W / 2 + Math.sin(k * .95 + j * 1.7) * 118, MAP_TOP + k * MAP_STEP];
+  function mapCurve(pts) {
+    if (!pts.length) return '';
+    let d = `M${pts[0][0].toFixed(1)} ${pts[0][1]}`;
+    for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], my = (y0 + y1) / 2; d += ` C${x0.toFixed(1)} ${my} ${x1.toFixed(1)} ${my} ${x1.toFixed(1)} ${y1}`; }
+    return d;
+  }
+  function dailyCard() {
+    const day = todayIso(), open = M.dailyOpen(save, LEVELS), d = M.dailyState(save, day);
+    const sub = !open ? `Qua màn ${M.DAILY_UNLOCK} để mở` : d.claimed ? `Kỷ lục ${fmt(d.best)}` : d.tries ? `Kỷ lục ${fmt(d.best)} · chưa thắng` : 'Màn chung hôm nay';
+    return `<button class="dailyBtn${d.claimed ? ' done' : ''}" data-go="daily" ${open ? '' : 'disabled'} aria-label="Thử thách ngày">` +
+      `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M4 10h16"/><path d="M12 12.5l1.1 2.2 2.4.3-1.8 1.6.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.6 2.4-.3z"/></svg>` +
+      `<span class="dTx"><b>Thử thách ngày</b><small>${sub}</small></span>` +
+      `<span class="dRw">${d.claimed ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : `+${M.DAILY_REWARD}<i class="goldDot"></i>`}</span></button>`;
+  }
   function showLevels() {
     const o = $('ovl');
     const total = LEVELS.reduce((n, lv) => n + (save.levels[lv.id] || 0), 0);
-    let cur = 0, html = '';
-    LEVELS.forEach((lv, i) => {
-      const st = save.levels[lv.id] || 0, open = M.unlocked(save, LEVELS, i);
-      if (open && (!st || i === lvIndex)) cur = cur || i;
-      if (i % 10 === 0) html += (i ? '</div>' : '') + `<div class="chap">${CHAPS[i / 10] || ''}</div><div class="lvGrid">`;
-      html += `<button data-lv="${i}" ${open ? '' : 'disabled'} class="${i === lvIndex && g ? 'cur' : ''}" aria-label="Màn ${i + 1}"><span class="dia"><b data-noi18n>${i + 1}</b></span>` +
-        `<span class="ss" data-noi18n>${'★'.repeat(st)}<i>${'★'.repeat(3 - st)}</i></span></button>`;
-    });
+    let cur = 0, html = dailyCard();
+    for (let j = 0; j * 10 < LEVELS.length; j++) {
+      const chunk = LEVELS.slice(j * 10, j * 10 + 10), pts = chunk.map((_, k) => mapPt(k, j));
+      const cs = chunk.reduce((n, lv) => n + (save.levels[lv.id] || 0), 0);
+      let lastDone = -1, nodes = '';
+      chunk.forEach((lv, k) => {
+        const i = j * 10 + k, st = save.levels[lv.id] || 0, open = M.unlocked(save, LEVELS, i);
+        if (st) lastDone = k;
+        if (open && !st && !cur) cur = i;
+        nodes += `<button data-lv="${i}" ${open ? '' : 'disabled'} class="${(g && i === lvIndex) || (!g && open && !st) ? 'cur' : ''}${st ? ' won' : ''}" style="left:${pts[k][0].toFixed(1)}px;top:${pts[k][1]}px" aria-label="Màn ${i + 1}">` +
+          `<span class="dia"><b data-noi18n>${i + 1}</b></span><span class="ss" data-noi18n>${'★'.repeat(st)}<i>${'★'.repeat(3 - st)}</i></span></button>`;
+      });
+      const doneTo = Math.min(chunk.length - 1, lastDone + 1);
+      const h = MAP_TOP + (chunk.length - 1) * MAP_STEP + 52;
+      html += `<div class="chap">${CHAPS[j] || ''}</div><div class="chapSt" data-noi18n>★ ${cs}/${chunk.length * 3}</div>` +
+        `<div class="lvGrid lvMap" style="height:${h}px"><svg class="mapLine" viewBox="0 0 ${MAP_W} ${h}" aria-hidden="true">` +
+        `<path class="todo" d="${mapCurve(pts)}"/>${lastDone >= 0 ? `<path class="done" d="${mapCurve(pts.slice(0, doneTo + 1))}"/>` : ''}</svg>${nodes}</div>`;
+    }
     o.classList.add('lvMode');
     o.innerHTML = `<div class="lvHero"><img src="img/logo.webp?v=1" alt="LUMA BONBON" width="640" height="180"></div><div class="sub"><span data-noi18n>★ ${total}/${LEVELS.length * 3}</span></div>` +
-      `<div class="lvScroll">${html}</div></div>` + (g ? `<div class="acts"><button class="btnGhost" data-go="close">Quay lại bàn</button></div>` : '');
+      `<div class="lvScroll">${html}</div>` + (g ? `<div class="acts"><button class="btnGhost" data-go="close">Quay lại bàn</button></div>` : '');
     o.hidden = false;
-    const tgt = o.querySelector(`[data-lv="${g ? lvIndex : cur}"]`);
-    if (tgt) tgt.scrollIntoView({block: 'center'});
+    const tgt = o.querySelector(`[data-lv="${g && lvIndex >= 0 ? lvIndex : cur}"]`);
+    if (tgt && (g ? lvIndex : cur) > 1) tgt.scrollIntoView({block: 'center'});
   }
 
   $('ovl').addEventListener('click', e => {
@@ -535,12 +573,13 @@
     if (b.dataset.lv) return start(+b.dataset.lv);
     const go = b.dataset.go;
     if (go === 'next') start(lvIndex + 1);
-    else if (go === 'again') start(lvIndex);
+    else if (go === 'again') restart();
+    else if (go === 'daily') startDaily();
     else if (go === 'levels') showLevels();
     else if (go === 'close') { if (g && g.over) showLevels(); else $('ovl').hidden = true; }
   });
   $('btnLevels').addEventListener('click', showLevels);
-  $('btnRestart').addEventListener('click', () => { if (!busy) start(lvIndex); });
+  $('btnRestart').addEventListener('click', () => { if (!busy) restart(); });
   $('btnHint').addEventListener('click', () => { if (busy || !g || g.over) return; hintMove = M.hint(g); if (hintMove) hintMove.forced = true; Snd('hint'); });
   $('btnUndo').addEventListener('click', () => {
     if (busy || !g || !M.undo(g)) return;

@@ -14,6 +14,7 @@
   'use strict';
   const MAX_COLORS = 6;
   const DAILY_GOLD_CAP = 35;
+  const DAILY_REWARD = 3, DAILY_UNLOCK = 5;      // thử thách ngày: thắng lần đầu trong ngày = 3 Vàng; mở sau khi qua màn 5
   const PTS = {piece: 20, blast: 30, line: 100, bomb: 200, rainbow: 400, ice: 20, box: 50, choc: 50, cream: 100, drop: 1000, bonus: 500};
 
   /* ---------- ngẫu nhiên có hạt giống (mulberry32) ---------- */
@@ -573,6 +574,9 @@
     if (s.levels && typeof s.levels === 'object') for (const k in s.levels) { const v = +s.levels[k]; if (v >= 1 && v <= 3) n.levels[k] = Math.floor(v); }
     if (typeof s.day === 'string') n.day = s.day;
     n.goldToday = Math.max(0, Math.min(DAILY_GOLD_CAP, Math.floor(+s.goldToday || 0)));
+    const d = s.daily;
+    if (d && typeof d === 'object' && typeof d.day === 'string')
+      n.daily = {day: d.day, best: Math.max(0, Math.floor(+d.best || 0)), won: !!d.won, claimed: !!d.claimed, tries: Math.max(0, Math.floor(+d.tries || 0))};
     return n;
   }
 
@@ -585,6 +589,30 @@
     return {gold, newStars: want, best: after};
   }
 
+  /* ---------- thử thách ngày: một màn chung cho mọi người mỗi ngày ----------
+   * Cùng ngày → cùng màn gốc + cùng hạt giống → cùng bàn và cùng viên rơi xuống, nên điểm so được với nhau.
+   * Chọn trong các màn sau phần làm quen (từ màn DAILY_UNLOCK+1) mà bot thắng ≥68%, thêm 3 lượt cho dễ thở. */
+  function hashStr(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function dailyLevel(levels, day) {
+    const h = hashStr('bonbon-daily-' + day), pool = levels.slice(DAILY_UNLOCK).filter(l => !(l.t < .68));   // bỏ màn KHÓ: thử thách ngày phải vừa sức
+    const base = pool[h % pool.length];
+    const lv = JSON.parse(JSON.stringify(base));
+    lv.id = 'D-' + day; lv.daily = day; lv.baseId = base.id; lv.moves = base.moves + 3;
+    return {level: lv, seed: hashStr('seed-' + day) || 1};
+  }
+  function dailyOpen(save, levels) { return !!save.levels[levels[DAILY_UNLOCK - 1].id]; }
+  function dailyState(save, day) { return save.daily && save.daily.day === day ? save.daily : {day, best: 0, won: false, claimed: false, tries: 0}; }
+  // Ghi một lượt chơi thử thách ngày. Thắng lần đầu trong ngày = DAILY_REWARD Vàng (vẫn chịu trần Vàng ngày).
+  function claimDaily(save, day, score, won) {
+    if (save.day !== day) { save.day = day; save.goldToday = 0; }
+    const d = save.daily = dailyState(save, day);
+    d.tries++;
+    const newBest = score > d.best; if (newBest) d.best = Math.floor(score);
+    let gold = 0;
+    if (won) { d.won = true; if (!d.claimed) { d.claimed = true; gold = Math.max(0, Math.min(DAILY_REWARD, DAILY_GOLD_CAP - save.goldToday)); save.goldToday += gold; } }
+    return {gold, best: d.best, newBest};
+  }
+
   // Màn mở khóa: màn 1 luôn mở, màn n mở khi màn n-1 đã có sao.
   function unlocked(save, levels, index) { return index === 0 || !!save.levels[levels[index - 1].id]; }
 
@@ -592,6 +620,7 @@
     MAX_COLORS, DAILY_GOLD_CAP, PTS,
     newGame, swap, undo, hint, findMove, findGroups, classify, shuffle, goals, starsOf, snap, clone,
     newSave, normalizeSave, claimLevel, unlocked, creamLeft, chocLeft,
+    DAILY_REWARD, DAILY_UNLOCK, dailyLevel, dailyOpen, dailyState, claimDaily,
     _internal: {piece, settle, cascade, trySwapValid, isCombo, rnd}
   };
 });
