@@ -254,3 +254,16 @@ html body .pPop.big{font-size:42px;color:#fff4c2;text-shadow:0 2px 4px rgba(2,12
 /* bỏ bo tròn & viền nút trong SWIM, feather nhẹ 4 cạnh menuHero */
 html body #overlay .menuHero{border:0!important;border-radius:0!important;background:none!important;overflow:visible}
 html body #overlay button,html body .pick button,html body .btnGold,html body .btnGhost{border-radius:0!important;border:0!important;box-shadow:none!important}
+
+/* Đợt A: đường tốc độ, "SÁT NÚT!", thanh trượt cài đặt */
+#speedFx{position:absolute;inset:0;pointer-events:none;z-index:6;opacity:0;transition:opacity .4s;
+  background:repeating-conic-gradient(from 0deg at 50% 62%,rgba(255,255,255,.0) 0deg 5deg,rgba(210,240,255,.10) 5deg 5.6deg,rgba(255,255,255,0) 5.6deg 11deg);
+  -webkit-mask:radial-gradient(ellipse 70% 62% at 50% 62%,transparent 35%,#000 100%);mask:radial-gradient(ellipse 70% 62% at 50% 62%,transparent 35%,#000 100%)}
+.nearPop{position:absolute;left:0;right:0;top:57%;text-align:center;pointer-events:none;z-index:9;font:800 20px/1 var(--serif,serif);letter-spacing:.16em;color:#fff3c4;
+  text-shadow:0 2px 6px #000,0 0 16px rgba(255,214,120,.9);animation:nearPop .7s ease-out forwards}
+@keyframes nearPop{0%{opacity:0;transform:scale(.7)}18%{opacity:1;transform:scale(1.12)}100%{opacity:0;transform:translateY(-26px) scale(1)}}
+.sets .rng{display:grid;grid-template-columns:1fr;gap:4px;padding:8px 4px 4px;height:auto}
+.sets .rng span{display:flex;justify-content:space-between;align-items:baseline;width:100%}
+.sets .rng em{font-style:normal;font-weight:800;color:var(--gold-1,#ffe9a3)}
+.sets input[type=range]{appearance:auto;-webkit-appearance:auto;width:100%;height:28px;background:none;border-radius:0;accent-color:#f2bb48}
+.sets input[type=range]::after{content:none}

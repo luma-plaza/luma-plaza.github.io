@@ -208,11 +208,13 @@
   function laneMove(g, dir) {
     const to = Math.max(-1, Math.min(1, g.lane + dir));
     if (to === g.lane) return false;
-    g.fromX = g.x; g.lane = to; g.moveT = 0; g.events.push({e: 'lane'});
+    g.fromX = g.x; g.lane = to; g.moveT = 0; g.laneT = g.t; g.events.push({e: 'lane'});
     return true;
   }
-  function jump(g) { if (g.over || g.jumpT > 0 || g.diveT > 0) return false; g.jumpT = JUMP_T; g.events.push({e: 'jump'}); return true; }
-  function dive(g) { if (g.over || g.diveT > 0 || g.jumpT > 0) return false; g.diveT = DIVE_T; g.events.push({e: 'dive'}); return true; }
+  /* Đệm lệnh: vuốt lên/xuống hơi sớm khi cá còn đang nhảy/lặn thì nhớ lại BUF_T giây rồi làm ngay khi xong (không "nuốt" lệnh). */
+  const BUF_T = .14;
+  function jump(g) { if (g.over) return false; if (g.jumpT > 0 || g.diveT > 0) { g.buf = {k: 'jump', t: g.t}; return false; } g.jumpT = JUMP_T; g.events.push({e: 'jump'}); return true; }
+  function dive(g) { if (g.over) return false; if (g.diveT > 0 || g.jumpT > 0) { g.buf = {k: 'dive', t: g.t}; return false; } g.diveT = DIVE_T; g.events.push({e: 'dive'}); return true; }
   const air = g => g.jumpT > 0 ? Math.sin((1 - g.jumpT / JUMP_T) * Math.PI) * ((g.perk && g.perk.jh) || JUMP_H) : 0;     // độ cao (m)
   const deep = g => g.diveT > 0 ? Math.sin((1 - g.diveT / DIVE_T) * Math.PI) : 0;               // độ sâu 0..1
 
@@ -234,6 +236,7 @@
     else g.x = laneX(g.lane);
     if (g.jumpT > 0) g.jumpT = Math.max(0, g.jumpT - dt);
     if (g.diveT > 0) g.diveT = Math.max(0, g.diveT - dt);
+    if (g.buf && g.jumpT <= 0 && g.diveT <= 0) { const b = g.buf; g.buf = null; if (g.t - b.t <= BUF_T) (b.k === 'jump' ? jump : dive)(g); }
     // dốc riêng 1 làn -> cầu nước Tầng 2
     const activeDeck = deckAt(g, g.dist);
     if (activeDeck && g.tier === 0 && g.dist >= activeDeck.s0 && g.dist <= activeDeck.sRampEnd && g.lane === activeDeck.rampLane) {
@@ -252,6 +255,13 @@
       if (o.hit) continue;
       if ((o.tier || 0) !== g.tier) continue;
       const dz = o.z - g.dist;                              // >0: còn ở phía trước
+      if (dz <= 0 && !o.passed && TYPES[o.type]) {          // vừa lướt qua một chướng ngại mà không va: "sát nút" nếu né rất gần
+        o.passed = true;
+        const dx = Math.abs(g.x - laneX(o.lane)), k = TYPES[o.type];
+        const closeUp = dx <= LANE_W * .45 && ((k === 'low' && air(g) < 1.15) || (k === 'high' && deep(g) < .8));
+        const sideStep = dx > LANE_W * .45 && dx < LANE_W * 1.2 && (g.moveT < 1 || g.t - (g.laneT == null ? -9 : g.laneT) < .3);
+        if (closeUp || sideStep) { g.near = (g.near || 0) + 1; g.events.push({e: 'near', type: o.type}); }
+      }
       if (dz > .55 || dz < -.55) continue;
       if (Math.abs(g.x - laneX(o.lane)) > LANE_W * .45) continue;
       if (o.type === 'pearl') { o.hit = true; g.pearls++; g.bonus += Math.round(PEARL_BONUS * ((g.perk && g.perk.pearl) || 1)); g.events.push({e: 'pearl'}); continue; }
@@ -335,7 +345,7 @@
   function endGame(save, g) { save.best = Math.max(save.best, score(g)); save.games++; save.pearls += g.pearls; return save; }
 
   return {
-    PERKS, perkOf, perkLines, perkStats, VARIANT_POWER, LANES, LANE_W, HEARTS, INVUL, JUMP_T, JUMP_H, DIVE_T, REWARD_TIERS, PEARL_TIERS, DAILY_GOLD_CAP, TYPES, PEARL_BONUS,
+    BUF_T, PERKS, perkOf, perkLines, perkStats, VARIANT_POWER, LANES, LANE_W, HEARTS, INVUL, JUMP_T, JUMP_H, DIVE_T, REWARD_TIERS, PEARL_TIERS, DAILY_GOLD_CAP, TYPES, PEARL_BONUS,
     TURN_TILE, TURN_ZONE, TURN_GRACE, turnWindow, turnAhead, turnTry, segAt, pathPos, ELEV_H, RAMP_L, DECK_L, DROP_L, deckY, deckPitch, deckAt, elevAt, slopeAt, zoneAt, speedMult, newGame, step, laneMove, jump, dive, air, deep, dodges, drain, score, speedAt, rowGap, laneX, gen,
     SHOP_CATS, SHOP, itemById, isOwned, buy, equip, equipped, tierGold, nextTier, pearlGold, nextPearlTier, newSave, normalizeSave, rollDay, claim, endGame
   };

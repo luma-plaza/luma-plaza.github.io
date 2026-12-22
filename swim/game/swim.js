@@ -10,7 +10,7 @@ const lsJ = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); }
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const todayIso = () => new Date().toLocaleDateString('sv-SE');
 const fmt = n => Number(n).toLocaleString('vi-VN');
-const prefs = () => Object.assign({sfx: true, music: true, hap: true, calm: false, svol: .9, mvol: .8}, lsJ(K_PREFS) || {});
+const prefs = () => Object.assign({sfx: true, music: true, hap: true, calm: false, svol: .9, mvol: .8, swipe: 1}, lsJ(K_PREFS) || {});
 const setPref = (k, v) => lsSet(K_PREFS, Object.assign(lsJ(K_PREFS) || {}, {[k]: v}));
 const calm = () => { const c = prefs().calm; return c === undefined || c === null ? matchMedia('(prefers-reduced-motion: reduce)').matches && !Q.has('motion') : !!c; };   // chưa chọn thì theo hệ điều hành; đã chọn trong Cài đặt thì theo lựa chọn
 
@@ -31,7 +31,8 @@ const persist = () => lsSet(K_SAVE, save);
 
 /* ---------- âm thanh đơn giản (WebAudio), theo lpPrefs ---------- */
 let ac = null;
-const unlock = () => { try { if (bgmOn && bgm.paused && prefs().music !== false) musicSet(true); ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {} };
+const Snd = (n, a) => { if (window.SwimSound) SwimSound.play(n, a); };
+const unlock = () => { try { if (window.SwimSound) SwimSound.unlock(); if (bgmOn && bgm.paused && prefs().music !== false) musicSet(true); ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {} };
 function beep(f, d, type, v, delay) {
   const p = prefs(); if (!p.sfx || !ac) return;
   const t = ac.currentTime + (delay || 0), o = ac.createOscillator(), gn = ac.createGain();
@@ -588,7 +589,8 @@ function makeChest() {
   const rim = new THREE.Mesh(new THREE.TorusGeometry(.50, .035, 8, 20), boostRingMat); rim.rotation.x = Math.PI / 2; rim.position.y = .76;
   g.add(bot, top, gem, rim); g.userData.cf = {top, gem}; world.add(g); return g;
 }
-let combo = 0, lastPearl = -9, gulp = 0, fovKick = 0;
+let combo = 0, lastPearl = -9, gulp = 0, fovKick = 0, renderMs = 0;
+const speedFx = $('speedFx'), frameRing = new Float32Array(300); let frameI = 0;
 const PENT = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5];
 function sweep(f0, f1, d, v, delay) {
   const p = prefs(); if (!p.sfx || !ac) return;
@@ -943,11 +945,13 @@ function updateHud() {
 function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 1700); }
 function overlay(html) {
   const o = $('overlay'); o.hidden = !html; o.innerHTML = html ? '<div>' + html + '</div>' : '';
-  o.querySelectorAll('.sets input').forEach(i => { i.onchange = () => { setPref(i.dataset.k, i.checked); unlock(); if (i.dataset.k === 'music') musicSet(mode === 'play' || mode === 'paused', mode !== 'play'); }; });
+  o.querySelectorAll('.sets input[type=range]').forEach(i => { i.oninput = () => { setPref(i.dataset.k, +i.value); const em = o.querySelector('em[data-v="' + i.dataset.k + '"]'); if (em) { const v = +i.value; em.textContent = i.dataset.k === 'svol' ? Math.round(v * 100) + '%' : v < .95 ? 'Chậm' : v > 1.05 ? 'Nhạy ×' + String(v).replace('.', ',') : 'Vừa'; } }; });
+  o.querySelectorAll('.sets input[type=checkbox]').forEach(i => { i.onchange = () => { setPref(i.dataset.k, i.checked); unlock(); if (i.dataset.k === 'music') musicSet(mode === 'play' || mode === 'paused', mode !== 'play'); }; });
 }
 const settingsHtml = () => {
   const p = prefs(), row = (k, label) => '<label>' + label + '<input type="checkbox" data-k="' + k + '"' + (p[k] !== false ? ' checked' : '') + '></label>';
-  return '<div class="sets">' + row('music', 'Nhạc nền') + row('sfx', 'Âm thanh') + row('hap', 'Rung') + '<label>Giảm chuyển động<input type="checkbox" data-k="calm"' + (calm() ? ' checked' : '') + '></label></div>';
+  const rng = (k, label, min, max, step, fmtv) => '<label class="rng"><span>' + label + '<em data-v="' + k + '">' + fmtv(p[k]) + '</em></span><input type="range" data-k="' + k + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + p[k] + '"></label>';
+  return '<div class="sets">' + row('music', 'Nhạc nền') + row('sfx', 'Âm thanh') + rng('svol', 'Âm lượng hiệu ứng', 0, 1, .05, v => Math.round(v * 100) + '%') + row('hap', 'Rung') + rng('swipe', 'Độ nhạy vuốt', .6, 1.6, .1, v => v < .95 ? 'Chậm' : v > 1.05 ? 'Nhạy ×' + String(v).replace('.', ',') : 'Vừa') + '<label>Giảm chuyển động<input type="checkbox" data-k="calm"' + (calm() ? ' checked' : '') + '></label></div>';
 };
 /* chọn cá từ Hồ Cá (lpFishState): mỗi loài một kỹ năng nhỏ, màu thân theo loài */
 const FISH_COL = {guppy: '#ff8a5b', goldfish: '#ff9f1c', neon: '#38bdf8', betta: '#a855f7', angel: '#e2e8f0', koi: '#ef4444', discus: '#14b8a6', arowana: '#f59e0b'};
@@ -1034,27 +1038,34 @@ function showZoneBanner(title, sub) {
   zoneBanner.classList.remove('on'); void zoneBanner.offsetWidth; zoneBanner.classList.add('on');
   clearTimeout(zbTimer); zbTimer = setTimeout(() => zoneBanner.classList.remove('on'), 1900);
 }
+let heartT = 0;                                              // còn 1 tim: tiếng tim đập nhắc nguy hiểm
+function nearPop() {
+  if (calm()) return;
+  const el = document.createElement('div'); el.className = 'nearPop'; el.textContent = 'SÁT NÚT!'; stage.appendChild(el);
+  setTimeout(() => el.remove(), 700);
+}
 function handleEvents() {
   for (const ev of R.drain(g)) {
-    if (ev.e === 'pearl') { const nw = performance.now(); combo = nw - lastPearl < 1500 ? combo + 1 : 1; lastPearl = nw; pearlSfx(combo); buzz(combo >= 3 ? [10, 20, 14] : 8); spawnSpark(g ? g.x : 0, fish.position.y); pearlFx(combo, Math.round(R.PEARL_BONUS * ((g && g.perk && g.perk.pearl) || 1))); }
-    else if (ev.e === 'ring') { beep(587, .08, 'sine', .07); beep(880, .1, 'sine', .07, .05); beep(1175, .16, 'triangle', .07, .1); buzz(18); fovKick = 6; spawnSpark(g ? g.x : 0, fish.position.y + .4); showZoneBanner('TĂNG TỐC HOÀNG KIM', '+25 m · Bất tử 2 giây'); }
-    else if (ev.e === 'chest') { beep(659, .09, 'sine', .08); beep(987, .11, 'sine', .07, .06); beep(1318, .18, 'triangle', .08, .12); buzz([14, 24, 18]); spawnSpark(g ? g.x : 0, fish.position.y + .3); pearlFx(combo + 2, Math.round(R.PEARL_BONUS * 5 * ((g && g.perk && g.perk.pearl) || 1))); showZoneBanner('KHO BÁU ĐẠI DƯƠNG', '+5 Ngọc Trai'); }
+    if (ev.e === 'pearl') { const nw = performance.now(); combo = nw - lastPearl < 1500 ? combo + 1 : 1; lastPearl = nw; Snd('pearl', {combo}); buzz(combo >= 3 ? [10, 20, 14] : 8); spawnSpark(g ? g.x : 0, fish.position.y); pearlFx(combo, Math.round(R.PEARL_BONUS * ((g && g.perk && g.perk.pearl) || 1))); }
+    else if (ev.e === 'ring') { Snd('ring'); buzz(18); fovKick = 6; spawnSpark(g ? g.x : 0, fish.position.y + .4); showZoneBanner('TĂNG TỐC HOÀNG KIM', '+25 m · Bất tử 2 giây'); }
+    else if (ev.e === 'chest') { Snd('chest'); buzz([14, 24, 18]); spawnSpark(g ? g.x : 0, fish.position.y + .3); pearlFx(combo + 2, Math.round(R.PEARL_BONUS * 5 * ((g && g.perk && g.perk.pearl) || 1))); showZoneBanner('KHO BÁU ĐẠI DƯƠNG', '+5 Ngọc Trai'); }
     else if (ev.e === 'hit') {
-      sweep(115, 52, .22, .12); beep(240, .14, 'triangle', .05); buzz(90);
+      Snd('hit'); buzz(ev.type === 'wall' ? [60, 30, 60] : 90); if (g && g.hearts === 1) heartT = .6;
       shake = calm() ? 0 : .42; hitAnim = calm() ? 0 : .55; hitSlow = calm() ? 0 : .14;
       spawnSpark(g ? g.x : 0, fish.position.y + .3);
       hitVig.classList.remove('on'); void hitVig.offsetWidth; hitVig.classList.add('on'); paintHearts();
     }
-    else if (ev.e === 'rampUp') { beep(587, .09, 'sine', .06); beep(880, .14, 'sine', .05, .07); showZoneBanner('TẦNG 2 · CẦU NGỌC', 'Đường trên cao · nhiều ngọc trai hơn'); }
-    else if (ev.e === 'rampDown') { beep(440, .09, 'sine', .04); }
-    else if (ev.e === 'jump') beep(520, .12, 'triangle', .05);
-    else if (ev.e === 'dive') beep(300, .14, 'triangle', .05);
-    else if (ev.e === 'lane') beep(420, .05, 'sine', .035);
+    else if (ev.e === 'rampUp') { Snd('rampUp'); buzz(8); showZoneBanner('TẦNG 2 · CẦU NGỌC', 'Đường trên cao · nhiều ngọc trai hơn'); }
+    else if (ev.e === 'rampDown') { Snd('rampDown'); }
+    else if (ev.e === 'near') { Snd('near'); buzz(12); nearPop(); }
+    else if (ev.e === 'jump') { Snd('jump'); buzz(5); }
+    else if (ev.e === 'dive') { Snd('dive'); buzz(5); }
+    else if (ev.e === 'lane') Snd('lane');
     else if (ev.e === 'turn') {
-      beep(620, .07, 'sine', .06); beep(930, .1, 'sine', .05, .05); buzz(10);
+      Snd('turn'); buzz(10);
       if (ev.fork) showZoneBanner(ev.zone === 'cave' ? 'HANG SAN HÔ PHÁT SÁNG' : 'DÒNG HẢI LƯU', ev.zone === 'cave' ? 'Hướng bạn chọn · nhiều ngọc trai' : 'Hướng bạn chọn · tăng tốc +18%');
     }
-    else if (ev.e === 'over') { beep(200, .4, 'sawtooth', .07); beep(140, .5, 'sawtooth', .07, .25); setTimeout(showOver, 650); }
+    else if (ev.e === 'over') { Snd('over'); buzz([40, 40, 120]); setTimeout(showOver, 650); }
   }
 }
 
@@ -1068,7 +1079,7 @@ stage.addEventListener('pointerdown', e => {
 stage.addEventListener('pointermove', e => {
   if (!ptr || ptr.id !== e.pointerId || ptr.done || mode !== 'play') return;
   const dx = e.clientX - ptr.x, dy = e.clientY - ptr.y;
-  if (Math.hypot(dx, dy) < 26) return;
+  if (Math.hypot(dx, dy) < 26 / Math.max(.5, Math.min(1.8, +prefs().swipe || 1))) return;      // độ nhạy vuốt chỉnh trong Cài đặt
   ptr.done = true;                                         // vuốt: làm ngay khi đủ xa, mỗi lần chạm một lệnh
   if (Math.abs(dx) > Math.abs(dy)) steer(dx > 0 ? 1 : -1); else if (dy < 0) R.jump(g); else R.dive(g);
 });
@@ -1298,9 +1309,14 @@ function frame(now) {
     strGeo.attributes.position.needsUpdate = true;
   }
   trailStep(dt, x, fish.position.y, g && mode === 'play' ? R.speedAt(dist) : 0, tt);
-  renderer.render(scene, camera);
+  const r0 = performance.now(); renderer.render(scene, camera); renderMs = renderMs * .9 + (performance.now() - r0) * .1;
+  if (g && mode === 'play') {                                  // hiệu ứng theo tốc độ + tim đập khi còn 1 tim
+    const sp = R.speedAt(dist) * (R.zoneAt(dist, g) === 'current' ? 1.18 : 1);
+    speedFx.style.opacity = calm() ? 0 : Math.max(0, Math.min(.9, (sp - 19) / 7)).toFixed(2);
+    if (g.hearts === 1 && !calm() && !g.over) { heartT -= dt; if (heartT <= 0) { Snd('heart'); buzz(14); heartT = 1.05; } }
+  } else speedFx.style.opacity = 0;
   // đo khung hình, tự co độ nét
-  if (dt > 0) { fpsAcc += dt; fpsN++; }
+  if (dt > 0) { fpsAcc += dt; fpsN++; frameRing[frameI++ % 300] = dt * 1000; }
   if (now - fpsT > 1000) {
     const avg = fpsN ? fpsAcc / fpsN * 1000 : 0; fpsT = now;
     if (mode === 'play') { if (avg > 22 && scale > .6) { if (++slow >= 2) { scale = Math.max(.6, scale - .12); resize(); slow = 0; } } else slow = 0; if (avg < 13 && scale < MAXK) { if (++fast >= 5) { scale = Math.min(1, scale + .1); resize(); fast = 0; } } else fast = 0; }
@@ -1311,4 +1327,10 @@ function frame(now) {
 if (Q.has('fps')) window.__swim = {get g() { return g; }, R, fishU, scene, camera, get spr() { return [sprKey, !!m3d, m3d && m3d.visible, pickId()]; }};      // chỉ để kiểm thử (?fps)
 applyCosmetics(); paintHearts(); updateHud(); showReady();
 requestAnimationFrame(frame);
+/* đo hiệu năng thật: LUMA_SWIM.perf() sau vài giây chơi → fps, khung chậm nhất, thời gian vẽ, độ nét */
+window.LUMA_SWIM = {perf() {
+  const n = Math.min(300, frameI), a = Array.from(frameRing.slice(0, n)).filter(x => x > 0).sort((x, y) => x - y);
+  if (!a.length) return null; const avg = a.reduce((s, x) => s + x, 0) / a.length;
+  return {frames: a.length, fps: +(1000 / avg).toFixed(1), avgMs: +avg.toFixed(2), p95Ms: +a[Math.floor(a.length * .95)].toFixed(1), worstMs: +a[a.length - 1].toFixed(1), renderMs: +renderMs.toFixed(2), scale: +scale.toFixed(2), calls: renderer.info.render.calls, tris: renderer.info.render.triangles, jank: a.filter(x => x > 33).length};
+}, game: () => g, mode: () => mode};
 window.SWIM = {bgm, get g() { return g; }, get mode() { return mode; }, start, R, info: () => renderer.info.render};

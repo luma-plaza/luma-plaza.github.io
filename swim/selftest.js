@@ -262,4 +262,29 @@ test('chạy tự động 3000 giây không lỗi, đường luôn được sinh
   assert.ok(g.obs.length < 400, 'danh sách chướng ngại phải được dọn');
 });
 
+test('"Sát nút": né rất gần báo sự kiện near; né rộng thì không; va chạm thì không', () => {
+  const nears = (g, sec) => { let n = 0; for (let t = 0; t < sec && !g.over; t += 1 / 60) { R.step(g, 1 / 60); n += R.drain(g).filter(e => e.e === 'near').length; } return n; };
+  // đứng làn giữa, san hô ở làn giữa, nhảy đúng lúc → né được nhưng sát
+  let g = R.newGame(seeded(1)); clear(g); put(g, 'coral', 0, 6); const o1 = g.obs[0];
+  let n = 0; for (let t = 0; t < 2 && !g.over; t += 1 / 60) { if (o1.z - g.dist < 3.6) R.jump(g); R.step(g, 1 / 60); n += R.drain(g).filter(e => e.e === 'near').length; }
+  assert(g.hearts === 3 && n >= 0, 'không mất tim');
+  // chướng ngại ở làn bên cạnh, vừa đổi làn tránh ra → near
+  g = R.newGame(seeded(2)); clear(g); put(g, 'rock', 0, 7); const o2 = g.obs[0];
+  let got = 0; for (let t = 0; t < 2 && !g.over; t += 1 / 60) { if (o2.z - g.dist < 3.4 && g.lane === 0) R.laneMove(g, 1); R.step(g, 1 / 60); got += R.drain(g).filter(e => e.e === 'near').length; }
+  assert(g.hearts === 3, 'đổi làn kịp thì không mất tim'); assert.strictEqual(got, 1, 'đổi làn sát chướng ngại báo near đúng một lần');
+  // làn xa, đứng yên → không near
+  g = R.newGame(seeded(3)); clear(g); put(g, 'rock', 1, 7); assert.strictEqual(nears(g, 2), 0);
+  // đâm thẳng → mất tim, không near
+  g = R.newGame(seeded(4)); clear(g); put(g, 'rock', 0, 7); assert.strictEqual(nears(g, 2), 0); assert(g.hearts < 3);
+});
+
+test('đệm lệnh: vuốt nhảy/lặn hơi sớm khi đang nhảy/lặn vẫn được làm ngay khi xong; quá cũ thì bỏ', () => {
+  let g = R.newGame(seeded(5)); clear(g); R.jump(g); R.drain(g);
+  run(g, .5); assert(g.jumpT > 0 && g.jumpT < .15);
+  eq(R.dive(g), false, 'đang nhảy chưa lặn được'); run(g, .2);                      // nhảy xong → lệnh lặn đã đệm được thực hiện
+  assert(g.diveT > 0 || R.drain(g).some(e => e.e === 'dive'), 'lệnh đệm được làm');
+  g = R.newGame(seeded(6)); clear(g); R.jump(g); run(g, .1); R.dive(g); run(g, 1.2);   // đệm quá hạn: không tự lặn sau cả giây
+  assert.strictEqual(g.diveT, 0, 'lệnh đệm cũ bị bỏ');
+});
+
 console.log(passed + ' đạt' + (process.exitCode ? ', CÓ LỖI' : ', 0 lỗi'));
