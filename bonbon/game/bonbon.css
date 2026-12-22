@@ -88,3 +88,6 @@ svg{display:block}
 .bbToast{position:absolute;left:50%;top:22%;transform:translateX(-50%);z-index:6;font:800 18px/1.2 "Be Vietnam Pro",sans-serif;color:#fff3c4;
   text-shadow:var(--tsh);white-space:nowrap;pointer-events:none}
 @media (hover:hover) and (pointer:fine){.bbBar button:hover{filter:brightness(1.25)}}
+.conf{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:-1}
+.conf i{position:absolute;top:-20px;width:8px;height:14px;border-radius:2px;opacity:.9;animation:conf 2s ease-in forwards}
+@keyframes conf{to{transform:translate(0,var(--sh,900px)) rotate(var(--r));opacity:.2}}

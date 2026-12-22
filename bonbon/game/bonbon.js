@@ -30,7 +30,11 @@
   const persist = () => lsSet(K_SAVE, save);
   let lvIndex = 0, g = null, disp = null, cream = null, busy = false, sel = null, down = null;
   let queue = [], anim = null, lastAct = performance.now(), hintMove = null, endStep = null;
-  const parts = [];
+  const parts = [], fx = [];
+  const Snd = (n, a) => { if (window.BonbonSound) BonbonSound.play(n, a); };
+  let shakeT0 = 0, shakeAmp = 0;
+  const shake = amp => { if (calm()) return; shakeT0 = performance.now(); shakeAmp = Math.max(amp, shakeAmp * .5); };
+  const addFx = o => { o.t0 = performance.now(); fx.push(o); if (fx.length > 60) fx.shift(); };
 
   /* ---------- hình viên kẹo (vẽ sẵn vào canvas nhỏ, dùng lại mỗi khung hình) ---------- */
   const COL = ['#e2394f', '#f2b843', '#35c48a', '#9b5cf0', '#f08a3c', '#5fb0ff'];
@@ -168,14 +172,15 @@
     const s = queue.shift();
     if (!s) { anim = null; busy = false; hud(); if (endStep) showEnd(); return; }
     const now = performance.now();
-    if (s.t === 'swap') anim = {kind: 'swap', a: s.a, b: s.b, t0: now, dur: dur(150)};
+    if (s.t === 'swap') { anim = {kind: 'swap', a: s.a, b: s.b, t0: now, dur: dur(150)}; Snd('swap'); }
     else if (s.t === 'clear') {
       const set = new Set(s.cleared.map(c => key(c.x, c.y)));
       anim = {kind: 'clear', set, t0: now, dur: dur(s.combo ? 320 : 210), step: s};
       burst(s);
+      clearFx(s);
       if (s.score) popPoints(s);
       if (s.chain >= 3 && !s.bonus) cheer(s.chain);
-      if (s.fired.length) buzz(s.combo ? 40 : 18);
+      if (s.fired.length) buzz(s.combo ? 40 : s.fired.some(f => f.s === 'b' || f.s === 'r') ? 25 : 15);
     } else if (s.t === 'fall') {
       disp = s.board;
       const origin = new Map(), spawnN = {};
@@ -193,10 +198,16 @@
         far = Math.max(far, Math.abs(o.y - y), Math.abs(o.x - x));
       }
       anim = {kind: 'fall', off, t0: now, dur: dur(Math.min(460, 110 + far * 55))};
+      if (s.outs && s.outs.length) { Snd('drop'); s.outs.forEach(o => addFx({kind: 'glow', x: o.x, y: o.y, dur: 600, c: '255,214,107'})); }
     } else if (s.t === 'choc' || s.t === 'shuffle' || s.t === 'bonus') {
       disp = s.board;
-      if (s.t === 'shuffle') toast('Xáo bàn');
-      if (s.t === 'bonus') toast('Mưa Bonbon!');
+      if (s.t === 'shuffle') { toast('Xáo bàn'); Snd('shuffle'); }
+      if (s.t === 'choc') Snd('ooze');
+      if (s.t === 'bonus') {
+        toast('Mưa Bonbon!'); Snd('rain');
+        s.turned.forEach(t => addFx({kind: 'glow', x: t.x, y: t.y, dur: 500, c: '255,240,190'}));
+        if (!calm()) for (let i = 0; i < 70; i++) parts.push({x: Math.random() * g.W * CELL, y: -10 - Math.random() * 200, vx: (Math.random() - .5) * .6, vy: 2 + Math.random() * 3, g: .04, r: 2 + Math.random() * 2.5, life: 1.6, c: Math.random() < .5 ? '#ffd66b' : '#fff3d0'});
+      }
       anim = {kind: 'pulse', which: s.t, t0: now, dur: dur(s.t === 'bonus' ? 600 : 300), cells: s.t === 'choc' ? [[s.x, s.y]] : null};
     } else if (s.t === 'win' || s.t === 'lose') { endStep = s; next(); }
     else next();
@@ -205,17 +216,22 @@
   function finishAnim() {
     const a = anim;
     if (a.kind === 'swap') { const t = disp[a.a[1]][a.a[0]]; disp[a.a[1]][a.a[0]] = disp[a.b[1]][a.b[0]]; disp[a.b[1]][a.b[0]] = t; }
-    else if (a.kind === 'clear') { disp = a.step.board; if (a.step.cream) cream = a.step.cream; hud(true); }
+    else if (a.kind === 'clear') {
+      if (a.step.cream && cream) creamFx(cream, a.step.cream);
+      disp = a.step.board; if (a.step.cream) cream = a.step.cream; hud(true);
+      if (a.step.born.length) { Snd('born'); a.step.born.forEach(b => addFx({kind: 'glow', x: b.x, y: b.y, dur: 480, c: '255,226,140'})); }
+    } else if (a.kind === 'fall') Snd('land');
     if (a.kind === 'bad') { anim = null; busy = false; return; }
     next();
   }
 
   /* ---------- vẽ ---------- */
-  function draw(now) {
+  function draw(now) { render(now); requestAnimationFrame(draw); }
+  function render(now) {
     if (anim && now - anim.t0 >= anim.dur) finishAnim();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, cv.width, cv.height);
-    if (!g) return requestAnimationFrame(draw);
+    if (!g) return;
     const C = CELL;
     // nền ô (bàn cờ sô-cô-la) + lớp kem
     for (let y = 0; y < g.H; y++) for (let x = 0; x < g.W; x++) {
@@ -228,7 +244,7 @@
         ctx.beginPath(); ctx.roundRect(x * C + 3, y * C + 3, C - 6, C - 6, 8); ctx.fill();
       }
     }
-    const p = anim ? Math.min(1, (now - anim.t0) / anim.dur) : 1;
+    const p = anim ? Math.max(0, Math.min(1, (now - anim.t0) / anim.dur)) : 1;
     const hintOn = !busy && hintMove && !g.over && (now - lastAct > 4500 || hintMove.forced);
     for (let y = 0; y < g.H; y++) for (let x = 0; x < g.W; x++) {
       const cell = disp[y][x];
@@ -265,16 +281,16 @@
       ctx.strokeStyle = 'rgba(255,226,140,.95)'; ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.roundRect(sel[0] * C + 2, sel[1] * C + 2, C - 4, C - 4, 9); ctx.stroke();
     }
+    drawFx(now);
     // hạt vụn
     for (let i = parts.length - 1; i >= 0; i--) {
       const q = parts[i];
       q.life -= 1 / 60; if (q.life <= 0) { parts.splice(i, 1); continue; }
-      q.x += q.vx; q.y += q.vy; q.vy += .25;
+      q.x += q.vx; q.y += q.vy; q.vy += q.g === undefined ? .25 : q.g;
       ctx.globalAlpha = Math.min(1, q.life * 2); ctx.fillStyle = q.c;
       ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, Math.PI * 2); ctx.fill();
     }
     ctx.globalAlpha = 1;
-    requestAnimationFrame(draw);
   }
 
   function burst(s) {
@@ -304,6 +320,88 @@
   function toast(t) {
     const el = $('toast'); el.textContent = t; el.hidden = false;
     clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 1100);
+  }
+
+  /* ---------- hiệu ứng nổ đặc biệt ---------- */
+  const RAIN = ['255,110,130', '255,214,107', '110,230,170', '190,140,255', '255,170,100', '130,200,255'];
+  function clearFx(s) {
+    const kinds = new Set();
+    for (const f of s.fired) {
+      if (f.combo) {
+        kinds.add('combo'); shake(9);
+        const S = f.s.split('').sort().join('');
+        if (S.includes('r')) { addFx({kind: 'rays', x: f.x, y: f.y, targets: s.cleared.slice(0, 40).map(c => [c.x, c.y]), dur: 520}); addFx({kind: 'ring', x: f.x, y: f.y, r: 3, dur: 520}); }
+        else if (S === 'bb') addFx({kind: 'ring', x: f.x, y: f.y, r: 2.6, dur: 520, w: 1.4});
+        else { const w = S.includes('b') ? 3 : 1; addFx({kind: 'beam', x: f.x, y: f.y, dir: 'h', w, dur: 460}); addFx({kind: 'beam', x: f.x, y: f.y, dir: 'v', w, dur: 460}); }
+        continue;
+      }
+      kinds.add(f.s);
+      if (f.s === 'h' || f.s === 'v') addFx({kind: 'beam', x: f.x, y: f.y, dir: f.s, w: 1, dur: 380});
+      else if (f.s === 'b') { addFx({kind: 'ring', x: f.x, y: f.y, r: 1.6, dur: 420}); shake(5); }
+      else if (f.s === 'r') addFx({kind: 'rays', x: f.x, y: f.y, targets: s.cleared.slice(0, 30).map(c => [c.x, c.y]), dur: 480});
+    }
+    if (kinds.has('combo')) Snd('combo');
+    else { if (kinds.has('r')) Snd('rainbow'); if (kinds.has('b')) Snd('bomb'); if (kinds.has('h') || kinds.has('v')) Snd('line'); }
+    if (!s.bonus || !kinds.size) Snd('match', {chain: s.chain || 1});
+    const hk = new Set(s.hits.map(h => h.k));
+    for (const k of hk) Snd(k);
+    if (!calm()) for (const h of s.hits) {
+      const c = h.k === 'ice' ? '#e8f8ff' : h.k === 'box' ? '#f2c55a' : '#6e3a1e';
+      for (let i = 0; i < 7; i++) parts.push({x: (h.x + .5) * CELL, y: (h.y + .5) * CELL, vx: (Math.random() - .5) * 5, vy: -Math.random() * 4 - 1, r: 1.5 + Math.random() * 2.5, life: .5 + Math.random() * .3, c});
+    }
+  }
+  function creamFx(before, after) {
+    let n = 0;
+    for (let y = 0; y < g.H; y++) for (let x = 0; x < g.W; x++) if (after[y][x] < before[y][x]) {
+      n++;
+      if (!calm()) for (let i = 0; i < 6; i++) parts.push({x: (x + .5) * CELL, y: (y + .5) * CELL, vx: (Math.random() - .5) * 4, vy: -Math.random() * 3, r: 2 + Math.random() * 3, life: .55, c: '#f6dfc2'});
+    }
+    if (n) Snd('cream');
+  }
+  function drawFx(now) {
+    const C = CELL, BW = g.W * C, BH = g.H * C;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (let i = fx.length - 1; i >= 0; i--) {
+      const f = fx[i], p = Math.max(0, (now - f.t0) / f.dur);
+      if (p >= 1) { fx.splice(i, 1); continue; }
+      const cx = (f.x + .5) * C, cy = (f.y + .5) * C, a = 1 - p;
+      if (f.kind === 'beam') {
+        const grow = Math.min(1, p / .25), th = C * f.w * (.35 + .65 * a);
+        const gr = f.dir === 'h' ? ctx.createLinearGradient(0, cy - th / 2, 0, cy + th / 2) : ctx.createLinearGradient(cx - th / 2, 0, cx + th / 2, 0);
+        gr.addColorStop(0, 'rgba(255,214,107,0)'); gr.addColorStop(.5, 'rgba(255,248,225,' + a + ')'); gr.addColorStop(1, 'rgba(255,214,107,0)');
+        ctx.fillStyle = gr;
+        if (f.dir === 'h') { const L = BW * grow; ctx.fillRect(cx - L, cy - th / 2, L * 2, th); }
+        else { const L = BH * grow; ctx.fillRect(cx - th / 2, cy - L, th, L * 2); }
+      } else if (f.kind === 'ring') {
+        const r = f.r * C * (1 - Math.pow(1 - p, 3));
+        if (p < .3) { ctx.fillStyle = 'rgba(255,240,200,' + (.6 * (1 - p / .3)) + ')'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill(); }
+        ctx.strokeStyle = 'rgba(255,214,107,' + a + ')'; ctx.lineWidth = C * .28 * (f.w || 1) * a + 1;
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+      } else if (f.kind === 'rays') {
+        ctx.lineWidth = 3 * a + 1;
+        f.targets.forEach(([tx, ty], j) => {
+          ctx.strokeStyle = 'rgba(' + RAIN[j % 6] + ',' + a + ')';
+          const q = Math.min(1, p / .3);
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + ((tx + .5) * C - cx) * q, cy + ((ty + .5) * C - cy) * q); ctx.stroke();
+        });
+      } else if (f.kind === 'glow') {
+        const r = C * (.45 + .55 * p), gr = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+        gr.addColorStop(0, 'rgba(' + (f.c || '255,226,140') + ',' + (.85 * a) + ')'); gr.addColorStop(1, 'rgba(' + (f.c || '255,226,140') + ',0)');
+        ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    ctx.restore();
+    // rung bàn
+    if (shakeAmp) {
+      const q = Math.max(0, (now - shakeT0) / 320);
+      if (q >= 1) { shakeAmp = 0; cv.style.transform = ''; }
+      else { const k = shakeAmp * (1 - q); cv.style.transform = 'translate(' + ((Math.random() - .5) * k).toFixed(1) + 'px,' + ((Math.random() - .5) * k).toFixed(1) + 'px)'; }
+    }
+  }
+  function confetti() {
+    let h = '<div class="conf" aria-hidden="true">';
+    for (let i = 0; i < 36; i++) h += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:rgb(' + RAIN[i % 6] + ');animation-delay:' + (Math.random() * .6).toFixed(2) + 's;animation-duration:' + (1.6 + Math.random()).toFixed(2) + 's;--r:' + Math.round(Math.random() * 720 - 360) + 'deg"></i>';
+    return h + '</div>';
   }
 
   /* ---------- mục tiêu, điểm ---------- */
@@ -360,7 +458,7 @@
     lastAct = performance.now(); hintMove = null; sel = null;
     const r = M.swap(g, a, b);
     if (!r.ok) {
-      if (r.reason === 'invalid' && disp[a[1]][a[0]] && disp[b[1]][b[0]]) { anim = {kind: 'bad', a, b, t0: performance.now(), dur: dur(260)}; busy = true; buzz(8); }
+      if (r.reason === 'invalid' && disp[a[1]][a[0]] && disp[b[1]][b[0]]) { anim = {kind: 'bad', a, b, t0: performance.now(), dur: dur(260)}; busy = true; buzz(8); Snd('bad'); }
       return;
     }
     play(r.steps);
@@ -373,6 +471,11 @@
       const o = $('ovl'), win = s.t === 'win';
       let gold = 0;
       if (win) { const r = M.claimLevel(save, g.lv.id, g.stars, todayIso()); persist(); gold = r.gold; addGold(gold); }
+      if (win) {
+        Snd('win'); buzz([30, 60, 30]);
+        for (let n = 1; n <= g.stars; n++) setTimeout(() => Snd('star', {n}), (calm() ? 100 : 420) + (n - 1) * 150);
+        if (gold) setTimeout(() => Snd('gold'), 950);
+      } else Snd('lose');
       const hasNext = win && lvIndex + 1 < LEVELS.length;
       o.innerHTML =
         `<h2>${win ? 'HOÀN THÀNH' : 'HẾT LƯỢT'}</h2>` +
@@ -383,7 +486,7 @@
           (hasNext ? `<button class="gold" data-go="next">MÀN TIẾP</button>` : `<button class="gold" data-go="again">CHƠI LẠI</button>`) +
           (hasNext ? `<button class="btnGhost" data-go="again">Chơi lại</button>` : '') +
           `<button class="btnGhost" data-go="levels">Chọn màn</button>` +
-        `</div>`;
+        `</div>` + (win && !calm() ? confetti() : '');
       o.hidden = false;
     }, calm() ? 200 : 650);
   }
@@ -410,10 +513,10 @@
   });
   $('btnLevels').addEventListener('click', showLevels);
   $('btnRestart').addEventListener('click', () => { if (!busy) start(lvIndex); });
-  $('btnHint').addEventListener('click', () => { if (busy || !g || g.over) return; hintMove = M.hint(g); if (hintMove) hintMove.forced = true; });
+  $('btnHint').addEventListener('click', () => { if (busy || !g || g.over) return; hintMove = M.hint(g); if (hintMove) hintMove.forced = true; Snd('hint'); });
   $('btnUndo').addEventListener('click', () => {
     if (busy || !g || !M.undo(g)) return;
-    disp = M.snap(g); cream = g.cream.map(r => r.slice()); sel = null; hintMove = null; hud(); toast('Nước cứu');
+    disp = M.snap(g); cream = g.cream.map(r => r.slice()); sel = null; hintMove = null; hud(); toast('Nước cứu'); Snd('undo');
   });
 
   /* ---------- chạm / vuốt ---------- */
@@ -442,6 +545,7 @@
     const p = down.p; down = null;
     if (sel && Math.abs(sel[0] - p[0]) + Math.abs(sel[1] - p[1]) === 1) return tryMove(sel, p);
     sel = sel && sel[0] === p[0] && sel[1] === p[1] ? null : p;
+    if (sel) Snd('select');
   });
   cv.addEventListener('pointercancel', () => { down = null; });
 
@@ -456,5 +560,5 @@
   start(firstOpen < 0 ? 0 : firstOpen);
   showLevels();
   requestAnimationFrame(draw);
-  window.BONBON_DEBUG = {get g() { return g; }, get busy() { return busy; }, start, tryMove, M};
+  window.BONBON_DEBUG = {get g() { return g; }, get busy() { return busy; }, start, tryMove, M, render, addFx, fx};
 })();

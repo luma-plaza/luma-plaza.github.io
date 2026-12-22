@@ -1,0 +1,98 @@
+/* LUMA BONBON — hiệu ứng âm thanh tổng hợp bằng WebAudio (không cần tệp), nhiều lớp + vang nhẹ.
+ * Dùng: BonbonSound.play('match', {chain: 2}). Bật/tắt và âm lượng theo lpPrefs (sfx, svol). Chỉ phát sau lần chạm đầu (unlock).
+ * Chất liệu âm: chuông thủy tinh + tiếng giấy gói kẹo + tiếng "bụp" mềm — hợp chủ đề tiệm sô-cô-la sang. */
+(function () {
+  'use strict';
+  const prefs = () => { try { return Object.assign({sfx: true, svol: .9}, JSON.parse(localStorage.getItem('lpPrefs') || 'null') || {}); } catch (e) { return {sfx: true, svol: .9}; } };
+  let ac = null, master = null, wet = null, noiseBuf = null, unlocked = false;
+  // thang ngũ cung (C D E G A): chuỗi nổ càng dài nốt càng cao, nghe thành giai điệu
+  const PENTA = [261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25, 784, 880, 1046.5, 1174.7, 1318.5, 1568, 1760, 2093];
+  const note = i => PENTA[Math.max(0, Math.min(PENTA.length - 1, i))];
+
+  function ctx() {
+    if (ac) return ac;
+    try {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.attack.value = .004; comp.release.value = .2;
+      master = ac.createGain(); master.connect(comp).connect(ac.destination);
+      const len = Math.floor(ac.sampleRate * 1.1), imp = ac.createBuffer(2, len, ac.sampleRate);
+      for (let c = 0; c < 2; c++) { const d = imp.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+      const conv = ac.createConvolver(); conv.buffer = imp;
+      wet = ac.createGain(); wet.gain.value = .26; conv.connect(wet).connect(master); wet.conv = conv;
+      noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+      const n = noiseBuf.getChannelData(0); for (let i = 0; i < n.length; i++) n[i] = Math.random() * 2 - 1;
+    } catch (e) { ac = null; }
+    return ac;
+  }
+  const vol = () => { const p = prefs(); return p.sfx === false || !unlocked ? 0 : Math.max(0, Math.min(1, p.svol === undefined ? .9 : p.svol)); };
+
+  function tone(o) {
+    const v = vol(); if (!v || !ctx()) return;
+    const t0 = ac.currentTime + (o.at || 0), dur = o.dur || .15, peak = (o.vol || .1) * v;
+    const osc = ac.createOscillator(), g = ac.createGain();
+    osc.type = o.type || 'sine'; osc.frequency.setValueAtTime(o.f, t0);
+    if (o.to) osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.to), t0 + dur);
+    g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(Math.max(.0002, peak), t0 + (o.atk || .005)); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+    let out = osc;
+    if (o.lp) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.lp; out.connect(f); out = f; }
+    out.connect(g); g.connect(master);
+    if (o.rev) { const s = ac.createGain(); s.gain.value = o.rev; g.connect(s); s.connect(wet.conv); }
+    osc.start(t0); osc.stop(t0 + dur + .05);
+  }
+  function noise(o) {
+    const v = vol(); if (!v || !ctx()) return;
+    const t0 = ac.currentTime + (o.at || 0), dur = o.dur || .1, peak = (o.vol || .08) * v;
+    const src = ac.createBufferSource(); src.buffer = noiseBuf; src.playbackRate.value = o.rate || 1;
+    const f = ac.createBiquadFilter(); f.type = o.ftype || 'bandpass'; f.Q.value = o.q || 1;
+    f.frequency.setValueAtTime(o.f || 1200, t0); if (o.to) f.frequency.exponentialRampToValueAtTime(Math.max(40, o.to), t0 + dur);
+    const g = ac.createGain(); g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(Math.max(.0002, peak), t0 + (o.atk || .004)); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+    src.connect(f).connect(g); g.connect(master);
+    if (o.rev) { const s = ac.createGain(); s.gain.value = o.rev; g.connect(s); s.connect(wet.conv); }
+    src.start(t0, Math.random() * .5); src.stop(t0 + dur + .05);
+  }
+  const jit = (x, k) => x * (1 + (Math.random() - .5) * 2 * (k || .04));
+  // chuông thủy tinh: nốt chính + bội âm lệch nhẹ, vang dài
+  const bell = (f, at, v, d) => { tone({f, dur: d || .45, vol: v || .06, type: 'sine', at, rev: .9}); tone({f: f * 2.76, dur: (d || .45) * .5, vol: (v || .06) * .3, type: 'sine', at, rev: 1}); };
+
+  const LIB = {
+    select() { tone({f: jit(880, .03), dur: .05, vol: .04, type: 'triangle'}); },
+    swap()   { noise({f: 900, to: 2600, q: 1.6, dur: .11, vol: .05, atk: .02}); tone({f: jit(520, .03), to: 700, dur: .08, vol: .03, type: 'triangle'}); },
+    bad()    { tone({f: 240, to: 200, dur: .09, vol: .07, type: 'triangle'}); tone({f: 240, to: 190, dur: .09, vol: .06, type: 'triangle', at: .11}); },
+    match(a) { const c = Math.max(1, (a && a.chain) || 1), base = 4 + Math.min(10, (c - 1) * 2);                 // "bụp" mềm + chuông theo chuỗi
+               tone({f: jit(190, .06), to: 80, dur: .08, vol: .1, type: 'sine'});
+               noise({f: 3000, to: 1500, q: 1.2, dur: .07, vol: .04});
+               bell(note(base), .02, .07); bell(note(base + 2), .07, .045, .35); },
+    born()   { [9, 11, 13].forEach((n, i) => bell(note(n), i * .05, .05, .4)); noise({f: 5000, to: 9000, q: 2, dur: .25, vol: .025, rev: .8}); },
+    line()   { noise({f: 600, to: 6000, q: 1.1, dur: .26, vol: .08, atk: .01, rev: .4}); tone({f: 1400, to: 300, dur: .22, vol: .05, type: 'sawtooth', lp: 3000}); },
+    bomb()   { tone({f: 120, to: 40, dur: .35, vol: .24, type: 'sine'}); noise({f: 900, to: 120, q: .6, dur: .32, vol: .13}); noise({f: 4000, q: 1, dur: .4, vol: .04, at: .05, rev: .7}); },
+    rainbow(){ for (let i = 0; i < 8; i++) bell(note(5 + i), i * .045, .05, .5); noise({f: 2000, to: 9000, q: .9, dur: .6, vol: .05, rev: .9}); },
+    combo()  { LIB.bomb(); for (let i = 0; i < 6; i++) bell(note(7 + i), .08 + i * .05, .06, .6); tone({f: 60, to: 30, dur: .7, vol: .2, type: 'sine', at: .04}); },
+    ice()    { noise({f: 6000, q: 3, dur: .05, vol: .06}); tone({f: jit(2400, .05), dur: .06, vol: .03, type: 'square', lp: 5000}); },
+    box()    { tone({f: jit(210, .05), to: 150, dur: .07, vol: .12, type: 'triangle'}); noise({f: 1400, q: 2, dur: .05, vol: .05}); },
+    choc()   { noise({f: 1800, q: 1.5, dur: .09, vol: .07}); noise({f: 900, q: 2, dur: .07, vol: .05, at: .04}); },
+    cream()  { noise({f: 500, to: 220, q: 1.4, dur: .12, vol: .05}); tone({f: 300, to: 180, dur: .1, vol: .04, type: 'sine'}); },
+    drop()   { bell(note(10), 0, .07, .6); bell(note(12), .1, .06, .6); },
+    land()   { tone({f: jit(140, .08), to: 90, dur: .05, vol: .04, type: 'sine'}); },
+    ooze()   { tone({f: 110, to: 80, dur: .25, vol: .08, type: 'sine'}); noise({f: 300, q: 2, dur: .2, vol: .04}); },
+    shuffle(){ for (let i = 0; i < 6; i++) noise({f: jit(1800, .3), q: 3, dur: .05, vol: .04, at: i * .05}); },
+    rain()   { for (let i = 0; i < 10; i++) bell(note(8 + (i % 6)), i * .06, .04, .5); },
+    hint()   { bell(note(9), 0, .025, .3); },
+    undo()   { noise({f: 2600, to: 700, q: 1.6, dur: .18, vol: .05, atk: .03}); tone({f: 700, to: 400, dur: .16, vol: .04, type: 'triangle'}); },
+    star(a)  { const i = (a && a.n) || 1; bell(note(6 + i * 2), 0, .08, .7); noise({f: 5000, to: 9000, q: 2, dur: .2, vol: .03, rev: .8}); },
+    win()    { [0, 2, 4, 7, 9].forEach((s, i) => bell(note(5 + s), i * .09, .07, .8)); tone({f: 80, to: 40, dur: .5, vol: .15, type: 'sine'}); },
+    lose()   { [7, 5, 3, 0].forEach((s, i) => tone({f: note(s), dur: .4, vol: .06, type: 'triangle', at: i * .14, rev: .6, lp: 1600})); },
+    gold()   { tone({f: 1320, dur: .12, vol: .07, type: 'sine', rev: .5}); tone({f: 1760, dur: .26, vol: .07, type: 'sine', at: .09, rev: .8}); },
+    tap()    { tone({f: 920, to: 700, dur: .06, vol: .05, type: 'triangle'}); }
+  };
+  const last = {};
+  function play(name, arg) {
+    const now = performance.now();
+    if (last[name] && now - last[name] < 35) return;      // chống chồng tiếng cùng loại trong một khung hình
+    last[name] = now;
+    try { if (LIB[name]) LIB[name](arg); } catch (e) {}
+  }
+  function unlock() { unlocked = true; if (ctx() && ac.state === 'suspended') ac.resume(); }
+  document.addEventListener('pointerdown', unlock, {once: true, capture: true});
+  document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
+  window.BonbonSound = {play, unlock};
+})();
