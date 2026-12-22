@@ -129,3 +129,9 @@ Người chơi đều, để dành toàn bộ Vàng: món Thường một đến
 
 ## Nguồn
 Số liệu trong dự án: `docs/KINH-TE-VANG.md`, `poker/core/economy.js`. Genshin (đọc qua kết quả tìm kiếm, chưa kiểm trong game): [danh thiếp](https://progameguides.com/genshin-impact/how-to-get-and-change-namecards-in-genshin-impact), [giá trang phục](https://www.sportskeeda.com/esports/genshin-impact-yelan-outfit-price-availability-discount), [Ấm Trần Ca và thương nhân](https://primagames.com/gaming/genshin-impact-serenitea-pot-traveling-salesman-items-furnishings-guide).
+
+## Mã đợt 1 nằm ở đâu (22/12, chưa commit)
+
+- Shop: `plaza/shop.js`, `#shopOvl` trong `index.html`, cuối `plaza/plaza.css`. Danh mục, giá, luật mua: `poker/core/economy.js`. Vẽ khung, thẻ, danh hiệu: `kit/deo.js`. Nhạc sảnh và nghe thử: `kit/sound.js` (`lpNhacSanh`).
+- Máy chủ: sổ đồ đã mua `w.own` và quà đầu (`server/src/{wallet,vault}.js`); khung, thẻ, danh hiệu cho bạn bè và bàn Card (`friends, room, table-do`); ảnh `s1..s6` (`rank, room`).
+- Thẻ người chơi và Shop sửa chung tệp: `poker/game/{app,online,nem,friends,rank}.js`, `game.css`, `poker/index.html`, `poker/sw.js`, `poker/lang/en-ui.js`, `kit/lang/en-chung.js`, `plaza/plaza.js`, `server/src/{room,table-do,friends}.js`, `server/test-{room,friends}.mjs`, `tools/i18n-quet.js`.
