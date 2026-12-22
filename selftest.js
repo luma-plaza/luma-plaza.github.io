@@ -138,8 +138,21 @@ test('Nhiệm vụ chung: chấm đỏ "chưa xem" chỉ bật cho việc mới 
   store.setItem('lpBlocksState', JSON.stringify({ games: 60, lines: 600, best: 9000 }));  // thêm 'a-b500'
   eq(Q.unseen(store, day, 'ach'), 1, 'việc mới xong thì bật lại');
   eq(Q.claim(store, day, 'ach', 'a-b50').gold, 3);
-  const P = Q.profile(store, day); eq(P.ach.done, 1); eq(P.per.blocks.all, 9); eq(P.per.plaza.all, 6);
+  const P = Q.profile(store, day); eq(P.ach.done, 1); eq(P.per.blocks.all, 9); eq(P.per.plaza.all, 9); eq(P.per.bonbon.all, 6);
   if (P.pct < 1) throw new Error('tổng tiến trình phải > 0');
+});
+
+test('Thành tựu mới: BONBON, rank Card, sách cá, sổ Swim, bạn bè tính từ dữ liệu đã lưu', () => {
+  const Q = require('./kit/quests.js'), mem = {}, store = { getItem: k => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); } }, set = (k, o) => store.setItem(k, JSON.stringify(o)), day = '2026-12-22';
+  const xong = d => Q.view(store, d || day).ach.filter(a => a.done).map(a => a.id).sort().join();
+  eq(xong(), '', 'máy mới chưa có gì');
+  eq(new Set(Q.ACH.map(a => a.id)).size, Q.ACH.length, 'mã không trùng');
+  Q.ACH.forEach(a => { if (!(a.k in Q.stats(store))) throw new Error('thiếu số liệu ' + a.k); });
+  const lv = {}; for (let i = 1; i <= 20; i++) lv['L' + i] = 3; set('lpBonbonState', { levels: lv }); eq(xong(), 'a-n1,a-n10,a-n20,a-ns60');
+  set('lpBonbonState', {}); set('lpRank', { st: { r: 14, best: 12 } }); eq(xong(), 'a-rk12,a-rk16'); set('lpRank', { st: { r: 1, best: 1 } }); eq(xong(), 'a-rk1,a-rk12,a-rk16,a-rk4,a-rk8'); set('lpRank', {});
+  set('lpFishState', { book: { guppy: { normal: 1 }, koi: { gold: 1 }, neon: {} }, tanks: { a: { owned: true }, b: { owned: false } } }); eq(Q.stats(store)['reef.kinds'], 2); eq(xong(), 'a-rvar'); set('lpFishState', {});
+  set('lpSwimState', { so: 24 }); eq(xong(), 'a-sso24,a-sso8'); set('lpSwimState', {});
+  Q.friends(store, 5); Q.friends(store, 2); eq(xong(), 'a-fr1,a-fr5', 'bớt bạn không mất'); eq(xong('2026-12-23'), 'a-fr1,a-fr5', 'sang ngày vẫn giữ');
 });
 
 test('Không dùng dải màu cắt theo chữ (background-clip:text): một số máy Android vẽ thành chữ đen', () => {

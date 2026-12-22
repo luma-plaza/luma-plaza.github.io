@@ -564,6 +564,8 @@ LpLang.add({
   "{0} điểm tuần này": "{0} points this week",
   "điểm tuần này": "points this week",
   "Còn {0} ván để vào bảng": "{0} hands to qualify",
+  "Lọc theo game": "Filter by game",
+  "Qua {0} màn · {1} sao": "{0} levels cleared · {1} stars",
   "Bảng rank LUMA CARD": "LUMA CARD rank boards",
   "Khi bạn chơi LUMA CARD, máy chủ lưu tên hiển thị, hình đại diện có sẵn, rank, điểm và số ván trong tuần, phần thưởng chờ nhận, một mã ngẫu nhiên của máy và giờ của các ván đã tính điểm. Người chơi khác thấy tên, hình và điểm của bạn trên bảng rank. Chưa đăng nhập thì sổ này gắn với hồ sơ bạn bè; đăng nhập rồi thì gắn với tài khoản Google. Xóa hồ sơ bạn bè hoặc xóa dữ liệu tài khoản thì sổ rank bị xóa theo.": "When you play LUMA CARD, the server stores your display name, built-in avatar, rank, points and hands played this week, rewards waiting to be claimed, a random device code and the times of scored hands. Other players see your name, picture and points on the rank board. If you are not signed in, this record is tied to your friend profile; once signed in, it is tied to your Google account. Deleting your friend profile or your account data also deletes your rank record.",
 });

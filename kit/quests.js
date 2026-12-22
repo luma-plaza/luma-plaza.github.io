@@ -2,7 +2,8 @@
    Nguồn số liệu: chính bộ lưu của từng game (không game nào phải tự báo tin):
      poker  → lpWallet.d.stats (hand, win, sd, allin, sng, sngTop, sngWin, throw, coach, cat5..cat8, bluff)
      blocks → lpBlocksState (games, lines)        swim → lpSwimState (games, pearls)
-     reef   → lpFishState (soldTotal, ordersDone)
+     reef   → lpFishState (soldTotal, ordersDone, book, tanks)   bonbon → lpBonbonState (levels: màn → số sao)
+     rank   → lpRank.st.best (rank cao nhất, 1 là nhất)     bạn bè → lpQuests.fr (Plaza ghi số bạn nhiều nhất từng có)
    Nhiệm vụ NGÀY: tiến độ = số liệu hiện tại − ảnh chụp đầu ngày (snap). Mọi trang đều chụp khi mở (kit/guide.js gọi snap).
    Thành tích: tiến độ = tổng từ trước tới nay, nhận một lần. Thưởng Vàng (+ Chip với việc Poker) nhận ở bảng Nhiệm vụ của Plaza. */
 (function (root) {
@@ -22,6 +23,15 @@
     var vw = (b.vs && b.vs.w) || []; out['blocks.vswin1'] = n(vw[1]) + n(vw[2]) > 0 ? 1 : 0; out['blocks.vswin2'] = n(vw[2]) > 0 ? 1 : 0; out['swim.best'] = n(w2.best); out['reef.level'] = n(f.level) || 1;
     var ps = pj(store.getItem('lpPlazaState')) || {}, ck = ps.checkin || {}, pts = out['poker.hand'] + n(ck.streak) * 5;
     out['plaza.checkin'] = Array.isArray(ck.days) ? ck.days.length : 0; out['plaza.lv'] = Math.max(1, Math.floor(Math.sqrt(pts / 5)) + 1);
+    out['swim.so'] = n(w2.so);
+    var bk = f.book || {}, kinds = Object.keys(bk).filter(function (k) { var e = bk[k] || {}; return e.normal || e.gold || e.rainbow; });
+    out['reef.kinds'] = kinds.length; out['reef.rare'] = kinds.some(function (k) { return bk[k].gold || bk[k].rainbow; }) ? 1 : 0;
+    out['reef.tanks'] = Object.keys(f.tanks || {}).filter(function (k) { return f.tanks[k] && f.tanks[k].owned; }).length;
+    var lv = (pj(store.getItem('lpBonbonState')) || {}).levels || {}, ids = Object.keys(lv).filter(function (k) { return n(lv[k]) > 0; });
+    out['bonbon.lv'] = ids.length; out['bonbon.stars'] = ids.reduce(function (a, k) { return a + Math.min(3, n(lv[k])); }, 0);
+    var rk = (pj(store.getItem('lpRank')) || {}).st || {}, best = n(rk.best) || n(rk.r); out['poker.rankup'] = best >= 1 && best <= 20 ? 20 - best : 0;   // số bậc đã leo từ rank 20
+    out['plaza.friends'] = n(load(store).fr);
+    out['plaza.games'] = [out['poker.hand'], out['blocks.games'], out['swim.games'], out['reef.sold'] + kinds.length, ids.length].filter(function (x) { return x > 0; }).length;
     return out;
   }
 
@@ -54,7 +64,7 @@
       { id: 'r-s2', k: 'reef.sold', n: 2, t: 'Bán 2 con cá ở LUMA REEF', gold: 1 }]
   };
   var GAMES = ['poker', 'blocks', 'swim', 'reef'];
-  var GAME_NAME = { poker: 'LUMA CARD', blocks: 'LUMA BLOCKS', swim: 'LUMA SWIM', reef: 'LUMA REEF', plaza: 'LUMA PLAZA' };
+  var GAME_NAME = { poker: 'LUMA CARD', blocks: 'LUMA BLOCKS', swim: 'LUMA SWIM', reef: 'LUMA REEF', bonbon: 'LUMA BONBON', plaza: 'LUMA PLAZA' };
   var DAILY_BONUS = 2;
 
   /* thành tích: nhận một lần. mirror = id nhiệm vụ cũ trong Poker (đã nhận bên đó thì coi như đã nhận, không trả lại) */
@@ -101,7 +111,28 @@
     { id: 'a-ci21', g: 'plaza', k: 'plaza.checkin', n: 21, t: 'Điểm danh đủ 21 ngày trong một tháng', gold: 8 },
     { id: 'a-lv5', g: 'plaza', k: 'plaza.lv', n: 5, t: 'Đạt cấp Plaza 5', gold: 3 },
     { id: 'a-lv10', g: 'plaza', k: 'plaza.lv', n: 10, t: 'Đạt cấp Plaza 10', gold: 8 },
-    { id: 'a-lv20', g: 'plaza', k: 'plaza.lv', n: 20, t: 'Đạt cấp Plaza 20', gold: 15 }
+    { id: 'a-lv20', g: 'plaza', k: 'plaza.lv', n: 20, t: 'Đạt cấp Plaza 20', gold: 15 },
+    { id: 'a-n1', g: 'bonbon', k: 'bonbon.lv', n: 1, t: 'Qua màn đầu tiên ở LUMA BONBON', gold: 1 },
+    { id: 'a-n10', g: 'bonbon', k: 'bonbon.lv', n: 10, t: 'Qua 10 màn ở LUMA BONBON', gold: 3 },
+    { id: 'a-n20', g: 'bonbon', k: 'bonbon.lv', n: 20, t: 'Qua 20 màn ở LUMA BONBON', gold: 5 },
+    { id: 'a-n40', g: 'bonbon', k: 'bonbon.lv', n: 40, t: 'Qua 40 màn ở LUMA BONBON', gold: 10 },
+    { id: 'a-ns60', g: 'bonbon', k: 'bonbon.stars', n: 60, t: 'Gom 60 sao ở LUMA BONBON', gold: 5 },
+    { id: 'a-ns120', g: 'bonbon', k: 'bonbon.stars', n: 120, t: 'Gom 120 sao ở LUMA BONBON', gold: 15 },
+    { id: 'a-rk16', g: 'poker', k: 'poker.rankup', n: 4, t: 'Lên rank 16 (bậc Bạc) ở LUMA CARD', gold: 4 },
+    { id: 'a-rk12', g: 'poker', k: 'poker.rankup', n: 8, t: 'Lên rank 12 (bậc Vàng) ở LUMA CARD', gold: 8 },
+    { id: 'a-rk8', g: 'poker', k: 'poker.rankup', n: 12, t: 'Lên rank 8 (bậc Bạch kim) ở LUMA CARD', gold: 12 },
+    { id: 'a-rk4', g: 'poker', k: 'poker.rankup', n: 16, t: 'Lên rank 4 (bậc Kim cương) ở LUMA CARD', gold: 20 },
+    { id: 'a-rk1', g: 'poker', k: 'poker.rankup', n: 19, t: 'Lên rank 1 ở LUMA CARD', gold: 40 },
+    { id: 'a-sso8', g: 'swim', k: 'swim.so', n: 8, t: 'Xong 8 mục trong sổ ở LUMA SWIM', gold: 3 },
+    { id: 'a-sso24', g: 'swim', k: 'swim.so', n: 24, t: 'Xong cả 24 mục trong sổ ở LUMA SWIM', gold: 10 },
+    { id: 'a-rk4s', g: 'reef', k: 'reef.kinds', n: 4, t: 'Nuôi được 4 loài cá ở LUMA REEF', gold: 3 },
+    { id: 'a-rk8s', g: 'reef', k: 'reef.kinds', n: 8, t: 'Nuôi được đủ 8 loài cá ở LUMA REEF', gold: 10 },
+    { id: 'a-rvar', g: 'reef', k: 'reef.rare', n: 1, t: 'Có một con cá biến dị ở LUMA REEF', gold: 4 },
+    { id: 'a-rtank', g: 'reef', k: 'reef.tanks', n: 3, t: 'Mở đủ 3 bể ở LUMA REEF', gold: 6 },
+    { id: 'a-rlv10', g: 'reef', k: 'reef.level', n: 10, t: 'Đạt cấp 10 ở LUMA REEF', gold: 8 },
+    { id: 'a-all5', g: 'plaza', k: 'plaza.games', n: 5, t: 'Chơi thử đủ 5 game của Plaza', gold: 3 },
+    { id: 'a-fr1', g: 'plaza', k: 'plaza.friends', n: 1, t: 'Kết bạn với một người ở Plaza', gold: 2 },
+    { id: 'a-fr5', g: 'plaza', k: 'plaza.friends', n: 5, t: 'Có 5 người bạn ở Plaza', gold: 5 }
   ];
 
   function dayNum(day) { var p = String(day).split('-'); return Math.floor(Date.UTC(+p[0], (+p[1] || 1) - 1, +p[2] || 1) / 864e5); }
@@ -114,9 +145,11 @@
   /* chụp số liệu đầu ngày (nếu chưa có) — gọi ở mọi trang */
   function snap(store, day) {
     var o = load(store);
-    if (o.day !== day || !o.base) { o = { day: day, base: stats(store), claimed: {}, bonus: 0, ach: o.ach || {} }; save(store, o); }
+    if (o.day !== day || !o.base) { o = { day: day, base: stats(store), claimed: {}, bonus: 0, ach: o.ach || {}, fr: n(o.fr) }; save(store, o); }
     return o;
   }
+  /* số bạn bè nhiều nhất từng có (Plaza gọi khi máy chủ trả danh sách) */
+  function friends(store, c) { var o = load(store); if (n(c) > n(o.fr)) { o.fr = n(c); save(store, o); } }
   /* ảnh chụp thành tích đã nhận bên Poker cũ */
   function pokerOld(store) {
     var w = pj(store.getItem('lpWallet')), d = w && typeof w.d === 'string' ? pj(w.d) : null, out = {};
@@ -184,6 +217,6 @@
   }
   function localDay(d) { d = d || new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 
-  var API = { readyIds: readyIds, unseen: unseen, markSeen: markSeen, profile: profile, stats: stats, dailyOf: dailyOf, snap: snap, view: view, claim: claim, ready: ready, localDay: localDay, DAILY: DAILY, ACH: ACH, DAILY_BONUS: DAILY_BONUS, GAME_NAME: GAME_NAME };
+  var API = { friends: friends, readyIds: readyIds, unseen: unseen, markSeen: markSeen, profile: profile, stats: stats, dailyOf: dailyOf, snap: snap, view: view, claim: claim, ready: ready, localDay: localDay, DAILY: DAILY, ACH: ACH, DAILY_BONUS: DAILY_BONUS, GAME_NAME: GAME_NAME };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.LumaQuests = API;
 })(typeof window !== 'undefined' ? window : globalThis);

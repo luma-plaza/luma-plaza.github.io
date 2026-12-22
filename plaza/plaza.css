@@ -540,10 +540,15 @@ html body .ovl .px{width:44px!important;height:44px!important;min-height:44px!im
 html body #stage #btnFullscreen{background:none!important}
 
 /* ===== Nhiệm vụ: thumbnail game thay chữ tên game; thưởng + hành động gộp một nút ===== */
-.gdRow .gdG{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:900 20px/1 var(--display);color:#ffe9a3;background:#2a1448 center/cover no-repeat;box-shadow:inset 0 0 0 1.5px rgba(242,187,72,.55)}
-.gdRow .gdG.g-blocks{background-image:url(../img/zone-blocks.webp?v=2)}
-.gdRow .gdG.g-swim{background-image:url(../img/zone-swim.webp?v=2)}
-.gdRow .gdG.g-reef,.gdRow .gdG.g-fish{background-image:url(../img/hero-reef.jpg)}
+:is(.gdRow,.achLoc) .gdG{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:900 20px/1 var(--display);color:#ffe9a3;background:#2a1448 center/cover no-repeat;box-shadow:inset 0 0 0 1.5px rgba(242,187,72,.55)}
+:is(.gdRow,.achLoc) .gdG.g-blocks{background-image:url(../img/zone-blocks.webp?v=2)}
+:is(.gdRow,.achLoc) .gdG.g-swim{background-image:url(../img/zone-swim.webp?v=2)}
+:is(.gdRow,.achLoc) :is(.gdG.g-reef,.gdG.g-fish){background-image:url(../img/hero-reef.jpg)}
+:is(.gdRow,.achLoc) .gdG.g-bonbon{background-image:url(../img/zone-bonbon.webp?v=2)}
+.achLoc{display:flex;justify-content:space-between;margin:2px 0 6px}
+html body #stage .achLoc button:not(#_):not(#__){flex:1;min-width:44px;min-height:62px;padding:4px 0;display:grid;justify-items:center;align-content:center;gap:4px;border:0!important;background:none!important;box-shadow:none!important;color:#d9cba6;opacity:.8}
+html body #stage .achLoc button.on:not(#_):not(#__){opacity:1;color:#ffe9a3}
+.achLoc small{font:700 12px/1 var(--font);text-shadow:var(--aaa-sh,0 1px 3px #000)}.achLoc .on .gdG{box-shadow:0 0 0 2px #f2bb48,0 0 12px rgba(242,187,72,.6)}
 .gdRow.claimed .gdG{filter:grayscale(.8) brightness(.7)}
 .gdRow .gdT b{font-size:13px;white-space:normal}
 .gdBar{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:5px}
@@ -555,7 +560,7 @@ html body .gdRow .gdBtn.claim{border-radius:18px!important;padding:0 14px;min-wi
 .qTabs+#qtQuest h3 small,#qtQuest h3 small{font:800 13px/1 var(--display);color:var(--gold-0);margin-left:6px}
 .replayBtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;color:#8fa6bd!important;background:none!important;border:0!important;box-shadow:none!important;font:600 11px/1 var(--font)}
 .replayBtn .ib{width:18px;height:18px}
-.gdRow .gdG.g-plaza::before{content:'★'}
+:is(.gdRow,.achLoc) .gdG.g-plaza::before{content:'★'}
 html body .gdRow .gdT{text-align:left}
 html body .guideP #gdReplay.replayBtn{background:none!important;min-height:44px}
 html body .gdRow .gdBtn:not(.claim){background:none!important}
