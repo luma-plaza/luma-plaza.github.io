@@ -2,13 +2,13 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 22/12/2026, bởi Claude; web `lpz-v333`, Card `lp-v137`)
+## Hiện tại (cập nhật 22/12/2026, bởi Claude; web `lpz-v333`, Card `lp-v138`)
 
 - **Mục tiêu đang theo**: nâng cấp **chiều dọc** toàn Plaza (`docs/KE-HOACH-AAA.md`); mở rộng nội dung để sau.
 - **BONBON, việc bàn giao cho phiên khác**: đọc `docs/KE-HOACH-BONBON-2.md` (mục 10 là sổ tay kỹ thuật cho người làm thay). **Chưa sửa dòng mã nào.**
   - Làm trước: **Đợt 0** (vá lỗi; nặng nhất là tắt game giữa Mưa Bonbon thì mất sao và Vàng) và **Đợt 1** (kẹo vỡ bay về quầy mục tiêu, điểm chạy theo nhịp nổ). Xong Đợt 1 thì dừng cho Sếp chơi thử.
   - Sếp chưa trả lời: (a) hết lượt có cho dùng Nước cứu không (cần trước Đợt 2); (b) sau Đợt 1 có làm tiếp cả 5 đợt không.
-- **SWIM 3, phiên khác làm**: Đợt 0–4 đã lên web (commit `79d502d`, `lpz-v333`), chưa đo trên điện thoại; tiến độ ở mục 6 `docs/KE-HOACH-SWIM-3.md`. Phiên đó có thể còn chạy (worktree `swim3`): đừng đụng `swim/`. Dòng sửa `.gitignore` chưa commit không phải của phiên Bonbon.
+- **SWIM 3 đã lên web, phiên làm đã xong và dọn worktree** (commit `79d502d`, `lpz-v333`): Đợt 0–4, phao mốc bạn bè, mũi tên khúc cua. Số đo và cách làm ở mục 6 `docs/KE-HOACH-SWIM-3.md`. Đã kiểm trên máy tính, web khớp commit, bơi thử web thật không lỗi. **Chưa**: điện thoại thật, nghe tiếng mới, phao với bạn bè thật. Thử thách ngày dùng đường mới từ 25/12.
 - **Vừa xong, đã lên web 22/12** (chi tiết từng mục ở đầu `docs/LICH-SU-TRANG-THAI.md`): bảng mở tại chỗ và vá mất Vàng; Swim 2; Reef Đợt 0–7; xem bạn chơi; Sảnh 3D "khách sạn đêm"; chuyển cảnh hết giật; Blocks vuốt lại được (Sếp đã thử, ngon); Đợt C; chặn Chrome tự đảo màu; Máy xèng và Đoán lá mới của Card.
 - **Chưa kiểm**:
   - Ngoài cú vuốt Blocks, chưa game nào đo trên điện thoại thật; iPhone, 4G, vuốt mép Back chưa thử. Tiếng và nhạc Swim, Reef, Bonbon, mini game Card chưa ai nghe bằng tai.
@@ -16,7 +16,7 @@
   - Card: chưa soi màu hồ sơ, lịch sử ván, bàn chơi. Lần đầu vào hoặc rời Card còn khựng 0,1–0,2 giây.
   - Còn nợ: "Xóa dữ liệu trên máy chủ" chưa xóa hồ sơ bạn bè (PlayerBox); tab cũ có thể ghi đè món đang trang bị ở `lpWallet`; bảng điểm bạn bè Bonbon ngày; Tip ở bàn online; gom cỡ chữ Card; cá Reef chưa chui qua lòng cầu. `server/test-room.mjs` đôi lúc hỏng ở ca ngẫu nhiên, chạy lại thì đạt.
 - **Chờ Sếp** (thử trên điện thoại, gửi số FPS và tên máy):
-  1. Swim https://luma-plaza.github.io/swim/index.html?fps=1 (vài phút, máy có nóng không) và Sảnh 3D https://luma-plaza.github.io/sanh3d/index.html?fps
+  1. Swim https://luma-plaza.github.io/swim/index.html?do=1 (bơi vài ván, hết ván chụp bảng số đo; máy có nóng không; ngọc trên bảng điểm đã trắng chưa; phao tên bạn bè) và Sảnh 3D https://luma-plaza.github.io/sanh3d/index.html?fps
   2. Reef https://luma-plaza.github.io/fish/index.html (`?mau=1` xem cá lớn, `?gio=21` xem đêm); nghe tiếng và nhạc Swim, Reef, Bonbon.
   3. Vào Card từ Sảnh 3D, mở Nhiệm vụ, đóng, về Plaza phải đúng khu Card; đã đăng nhập Google thì kiếm Vàng ở Blocks rồi về, Vàng phải còn.
   4. Máy xèng, Đoán lá, Đợt C, đổi kiểu số; chuyển cảnh vào ra từng game, chỗ nào khựng thì báo.

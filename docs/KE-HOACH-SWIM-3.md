@@ -119,7 +119,7 @@ Thứ tự đề nghị: 0 và 1 cùng lúc → Sếp thử tay → 2 → 3 → 
 
 ## 6. Tiến độ (22/12/2026)
 
-Đợt 0–4 đã làm xong trên máy, nhánh `swim3` (đã nhập `master` 679f15d, mã mang số `lpz-v333`). **Chưa lên web, chưa đo trên điện thoại thật.**
+Đợt 0–4 đã làm xong trên máy, nhánh `swim3` (đã nhập `master` 679f15d, mã mang số `lpz-v333`). **Đã lên web 22/12 (`lpz-v333`), chưa đo trên điện thoại thật.**
 
 | Đo trên máy tính | Trước | Sau |
 |---|---|---|
