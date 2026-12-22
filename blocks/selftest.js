@@ -393,8 +393,9 @@ test('Thử thách ngày: cùng ngày cùng dãy khối (kể cả khi rng khác
   const g = B.newGame(seeded(1), {mode: 'daily', seed: 'd'}); g.score = 4321; g.lines = 12; B.endGame(save, g);
   assert.strictEqual(save.records.daily.score, 4321); assert.strictEqual(save.records.daily.done, true);
 });
-test('chỉ Marathon cho Vàng; chế độ khác điểm cao mấy cũng 0 Vàng; save cũ (v1) vẫn đọc được', () => {
-  for (const mode of ['sprint', 'ultra', 'zen', 'daily']) {
+test('Vàng: Marathon và Thử thách ngày theo mốc điểm; Sprint/Ultra/Zen điểm cao mấy cũng 0 Vàng; save cũ (v1) vẫn đọc được', () => {
+  const dg = B.newGame(seeded(8), {mode: 'daily', seed: 'x'}); dg.score = 4000; assert.strictEqual(B.claim(B.newSave(), dg, '2026-12-22').granted, 2, 'Thử thách ngày có Vàng theo mốc');
+  for (const mode of ['sprint', 'ultra', 'zen']) {
     const g = B.newGame(seeded(8), {mode}); g.score = 99999; const save = B.newSave();
     assert.strictEqual(B.claim(save, g, '2026-12-22').granted, 0, mode); assert.strictEqual(save.gold, 0);
   }
@@ -525,6 +526,33 @@ test('thống kê đấu bot lưu theo mức, đọc lại được; mức bot c
   assert.strictEqual(st['blocks.vswin1'], 1); assert.strictEqual(st['blocks.vswin2'], 1);
   assert.deepStrictEqual(B.normalizeSave(JSON.parse(JSON.stringify(save))).vs, save.vs);
   assert.deepStrictEqual(B.normalizeSave({vs: {w: [-5, 'x', 2]}}).vs.w, [0, 0, 2]);
+});
+
+test('Đấu bot có Vàng: thắng Dễ/Vừa/Khó +1/+2/+3, thua 0, tối đa 3 trận thưởng/ngày, nằm trong trần 35', () => {
+  const win = lv => { const g = B.newGame(seeded(4), {mode: 'versus', botLevel: lv}); g.won = true; return g; };
+  const save = B.newSave(), day = '2026-12-22';
+  assert.strictEqual(B.claimVersus(save, win(0), day).granted, 1);
+  assert.strictEqual(B.claimVersus(save, win(1), day).granted, 2);
+  assert.strictEqual(B.claimVersus(save, win(2), day).granted, 3);
+  const r4 = B.claimVersus(save, win(2), day); assert.strictEqual(r4.granted, 0); assert.strictEqual(r4.full, true, 'trận thứ 4 không thưởng');
+  assert.strictEqual(save.gold, 6); assert.strictEqual(save.goldToday, 6);
+  assert.strictEqual(B.claimVersus(save, win(2), '2026-12-23').granted, 3, 'sang ngày mới thưởng lại');
+  const lost = B.newGame(seeded(4), {mode: 'versus', botLevel: 2}); assert.strictEqual(B.claimVersus(B.newSave(), lost, day).granted, 0);
+  const full = B.newSave(); full.day = day; full.goldToday = B.DAILY_GOLD_CAP - 1; assert.strictEqual(B.claimVersus(full, win(2), day).granted, 1, 'chỉ còn 1 Vàng trong trần');
+  assert.strictEqual(B.claimVersus(B.newSave(), B.newGame(seeded(4), {mode: 'sprint'}), day).granted, 0);
+});
+
+test('bộ ngọc: mua một lần bằng Vàng (neon 30, kim loại 40), thiếu Vàng thì không mua, dùng/gỡ, dữ liệu hỏng bị loại', () => {
+  const s = B.newSave();
+  assert.deepStrictEqual(B.SKINS.map(x => [x.id, x.cost]), [['neon', 30], ['metal', 40]]);
+  assert.strictEqual(B.buySkin(s, 'neon', 29).ok, false);
+  const r = B.buySkin(s, 'neon', 30); assert(r.ok && r.cost === 30 && s.skin === 'neon');
+  assert.strictEqual(B.buySkin(s, 'neon', 999).ok, false, 'không mua hai lần');
+  assert.strictEqual(B.setSkin(s, ''), true); assert.strictEqual(s.skin, '');
+  assert.strictEqual(B.setSkin(s, 'metal'), false, 'chưa mua thì không dùng');
+  assert.strictEqual(B.setSkin(s, 'neon'), true);
+  const bad = B.normalizeSave({skins: ['neon', 'ma'], skin: 'ma'}); assert.deepStrictEqual(bad.skins, ['neon']); assert.strictEqual(bad.skin, '');
+  assert.strictEqual(B.normalizeSave(JSON.parse(JSON.stringify(s))).skin, 'neon');
 });
 
 console.log(`ĐẠT: ${passed} đạt, 0 lỗi`);

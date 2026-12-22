@@ -51,10 +51,11 @@
     sprint: {name: 'Sprint 40 hàng', goal: SPRINT_LINES, fixedLevel: true},
     ultra: {name: 'Ultra 2 phút', time: ULTRA_TIME},
     zen: {name: 'Thư giãn', fixedLevel: true, noLose: true},
-    daily: {name: 'Thử thách ngày'},
+    daily: {name: 'Thử thách ngày', gold: true},
     learn: {name: 'Hướng dẫn', fixedLevel: true},
     versus: {name: 'Đấu bot'}
   };
+  const VS_GOLD = [1, 2, 3], VS_WINS_PER_DAY = 3;      // thắng bot Dễ/Vừa/Khó → Vàng; tối đa 3 trận có thưởng mỗi ngày
   const GARBAGE_ID = 8, GARBAGE_MAX_PER_LOCK = 8;
   /* Bộ sinh số ngẫu nhiên theo hạt giống (chỉ dùng số nguyên: hai máy cho cùng một dãy khối). */
   function seededRng(seed) {
@@ -374,14 +375,18 @@
   const nextTier = score => REWARD_TIERS.find(t => score < t.score) || null;
   /* Khung bàn: đồ trang trí mua một lần bằng Vàng (giá tạm, chờ Sếp chốt). active = '' là bàn gọn mặc định. */
   const FRAMES = [{id: 'amethyst', name: 'Khung Thạch Anh Tím', cost: 25}];
-  const newSave = () => ({v: 2, learned: 0, tetris: 0, spins: 0, vs: {w: [0, 0, 0], l: [0, 0, 0]}, records: {sprint: 0, ultra: 0, daily: {day: '', score: 0, lines: 0, done: false, started: false}}, best: 0, day: '', goldToday: 0, games: 0, lines: 0, gold: 0, frames: [], frame: ''});
+  /* Bộ ngọc: đồ trang trí mua một lần bằng Vàng; skin '' là ngọc mặc định miễn phí. */
+  const SKINS = [{id: 'neon', name: 'Ngọc Neon', cost: 30}, {id: 'metal', name: 'Ngọc Kim Loại', cost: 40}];
+  const newSave = () => ({v: 2, skins: [], skin: '', learned: 0, tetris: 0, spins: 0, vs: {w: [0, 0, 0], l: [0, 0, 0]}, records: {sprint: 0, ultra: 0, daily: {day: '', score: 0, lines: 0, done: false, started: false}}, best: 0, day: '', goldToday: 0, vsWinsToday: 0, games: 0, lines: 0, gold: 0, frames: [], frame: ''});
   function normalizeSave(o) {
     const s = newSave(), n = v => Math.max(0, Math.floor(Number(v) || 0));
     if (o && typeof o === 'object') {
-      s.best = n(o.best); s.goldToday = n(o.goldToday); s.games = n(o.games); s.lines = n(o.lines); s.gold = n(o.gold);
+      s.best = n(o.best); s.goldToday = n(o.goldToday); s.vsWinsToday = n(o.vsWinsToday); s.games = n(o.games); s.lines = n(o.lines); s.gold = n(o.gold);
       s.day = typeof o.day === 'string' ? o.day : '';
       s.frames = FRAMES.map(f => f.id).filter(id => Array.isArray(o.frames) && o.frames.includes(id));
       s.frame = s.frames.includes(o.frame) ? o.frame : '';
+      s.skins = SKINS.map(f => f.id).filter(id => Array.isArray(o.skins) && o.skins.includes(id));
+      s.skin = s.skins.includes(o.skin) ? o.skin : '';
       s.learned = Math.min(LESSONS.length, n(o.learned)); s.tetris = n(o.tetris); s.spins = n(o.spins);
       const vs = o.vs || {}; for (let i = 0; i < 3; i++) { s.vs.w[i] = n(vs.w && vs.w[i]); s.vs.l[i] = n(vs.l && vs.l[i]); }
       const r = o.records || {}, d = r.daily || {};
@@ -397,13 +402,24 @@
     save.frames.push(id); save.frame = id;
     return {ok: true, cost: f.cost};
   }
+  function buySkin(save, id, goldHave) {
+    const f = SKINS.find(x => x.id === id);
+    if (!f || save.skins.includes(id) || !Number.isFinite(goldHave) || goldHave < f.cost) return {ok: false};
+    save.skins.push(id); save.skin = id;
+    return {ok: true, cost: f.cost};
+  }
+  function setSkin(save, id) {
+    if (id && !save.skins.includes(id)) return false;
+    save.skin = id || '';
+    return true;
+  }
   function setFrame(save, id) {
     if (id && !save.frames.includes(id)) return false;
     save.frame = id || '';
     return true;
   }
   function rollDay(save, day) {
-    if (save.day !== day) { save.day = day; save.goldToday = 0; }
+    if (save.day !== day) { save.day = day; save.goldToday = 0; save.vsWinsToday = 0; }
     return save;
   }
   /* Gọi sau mỗi lần khối khóa: trả số Vàng được cộng thêm ngay (có thể 0). */
@@ -414,6 +430,18 @@
     if (want <= 0) return {granted: 0, wanted: 0, left: Math.max(0, DAILY_GOLD_CAP - save.goldToday)};
     g.claimed += want;
     const granted = Math.max(0, Math.min(want, DAILY_GOLD_CAP - save.goldToday));
+    save.goldToday += granted; save.gold += granted;
+    return {granted, wanted: want, left: DAILY_GOLD_CAP - save.goldToday};
+  }
+  /* Đấu bot: thắng thì nhận Vàng theo mức bot, tối đa 3 trận có thưởng/ngày, nằm trong trần Vàng ngày chung. Gọi một lần khi ván kết thúc. */
+  function claimVersus(save, g, day) {
+    rollDay(save, day);
+    const left0 = Math.max(0, DAILY_GOLD_CAP - save.goldToday);
+    if (g.mode !== 'versus' || !g.won) return {granted: 0, wanted: 0, left: left0};
+    if (save.vsWinsToday >= VS_WINS_PER_DAY) return {granted: 0, wanted: 0, left: left0, full: true};
+    const want = VS_GOLD[Math.max(0, Math.min(2, g.botLevel | 0))];
+    save.vsWinsToday++;
+    const granted = Math.min(want, left0);
     save.goldToday += granted; save.gold += granted;
     return {granted, wanted: want, left: DAILY_GOLD_CAP - save.goldToday};
   }
@@ -447,7 +475,7 @@
   return {
     COLS, ROWS, HIDDEN, TOTAL, KINDS, SHAPES, LOCK_DELAY, LOCK_RESETS, CLEAR_TIME, REWARD_TIERS, DAILY_GOLD_CAP,
     newGame, spawn, moveH, rotate, stepDown, hardDrop, holdPiece, tick, ghostY, gravity, drain, collides,
-    GARBAGE_ID, addGarbage, attackOf, LESSONS, lessonStart, MODES, SPRINT_LINES, ULTRA_TIME, seededRng, lockDelay, lockResets, dailyAvailable, dailyStart,
-    tierGold, nextTier, newSave, normalizeSave, rollDay, claim, endGame, FRAMES, buyFrame, setFrame
+    GARBAGE_ID, addGarbage, attackOf, VS_GOLD, VS_WINS_PER_DAY, claimVersus, LESSONS, lessonStart, MODES, SPRINT_LINES, ULTRA_TIME, seededRng, lockDelay, lockResets, dailyAvailable, dailyStart,
+    tierGold, nextTier, newSave, normalizeSave, rollDay, claim, endGame, FRAMES, buyFrame, setFrame, SKINS, buySkin, setSkin
   };
 });

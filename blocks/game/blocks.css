@@ -347,3 +347,5 @@ html body #overlay#overlay#overlay .botLvs .botLv.on{color:#ffe9a3!important;fon
 #overlay .modes{flex-wrap:wrap!important;row-gap:0}
 html body #overlay#overlay#overlay .modes .mChip{flex:1 1 30%!important;min-height:40px!important;height:40px!important}
 #overlay .bxHero{height:60px!important}
+
+.deco canvas.skPrev{width:64px;height:16px;flex:none;align-self:center}

@@ -95,7 +95,28 @@
     path(); if (line) { c.strokeStyle = '#fff'; c.lineWidth = s * .08; c.stroke(); } else { c.fillStyle = '#fff'; c.fill(); }
     c.globalAlpha = 1;
   }
-  function cell(c, x, y, s, id, alpha) { cellBase(c, x, y, s, id, alpha); if (symOn) symbol(c, x, y, s, id, alpha); }
+  // bộ ngọc mua bằng Vàng: vẽ bằng canvas, không cần ảnh
+  let skinNow = '';
+  function skinCell(c, x, y, s, id, skin, alpha) {
+    const col = COLORS[id];
+    c.globalAlpha = alpha === undefined ? 1 : alpha;
+    if (skin === 'neon') {
+      c.fillStyle = '#0c0722'; c.beginPath(); c.roundRect(x + 1, y + 1, s - 2, s - 2, s * .22); c.fill();
+      c.globalAlpha *= .32; c.strokeStyle = col; c.lineWidth = s * .2; c.beginPath(); c.roundRect(x + 2, y + 2, s - 4, s - 4, s * .2); c.stroke();
+      c.globalAlpha = alpha === undefined ? 1 : alpha; c.lineWidth = Math.max(1.4, s * .08); c.strokeStyle = shade(col, .35);
+      c.beginPath(); c.roundRect(x + 2.5, y + 2.5, s - 5, s - 5, s * .18); c.stroke();
+      c.globalAlpha *= .28; c.fillStyle = col; c.beginPath(); c.roundRect(x + s * .3, y + s * .3, s * .4, s * .4, s * .08); c.fill();
+    } else {                                        // kim loại: viền bạc vát cạnh, lõi nhuộm màu khối
+      const g1 = c.createLinearGradient(x, y, x + s, y + s); g1.addColorStop(0, '#f4f6fb'); g1.addColorStop(.5, '#8b93a6'); g1.addColorStop(1, '#d6dbe6');
+      c.fillStyle = g1; c.beginPath(); c.roundRect(x + 1, y + 1, s - 2, s - 2, s * .16); c.fill();
+      const g2 = c.createLinearGradient(x, y, x, y + s); g2.addColorStop(0, shade(col, .25)); g2.addColorStop(1, shade(col, -.45));
+      c.fillStyle = g2; c.beginPath(); c.roundRect(x + s * .2, y + s * .2, s * .6, s * .6, s * .1); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(x + s * .24, y + s * .24, s * .52, s * .08);
+      c.strokeStyle = 'rgba(10,10,25,.55)'; c.lineWidth = 1; c.beginPath(); c.roundRect(x + 1.5, y + 1.5, s - 3, s - 3, s * .15); c.stroke();
+    }
+    c.globalAlpha = 1;
+  }
+  function cell(c, x, y, s, id, alpha) { if (skinNow && id <= 7) skinCell(c, x, y, s, id, skinNow, alpha); else cellBase(c, x, y, s, id, alpha); if (symOn) symbol(c, x, y, s, id, alpha); }
   function cellBase(c, x, y, s, id, alpha) {
     const col = COLORS[id];
     c.globalAlpha = alpha === undefined ? 1 : alpha;
@@ -279,7 +300,7 @@
     const nt = B.nextTier(score), claimed = g ? g.claimed : 0;
     const prev = nt ? (B.REWARD_TIERS[B.REWARD_TIERS.indexOf(nt) - 1] || {score: 0}).score : 1;
     $('tierBar').style.width = (goldMode ? (nt ? Math.max(0, Math.min(1, (score - prev) / (nt.score - prev))) : 1) : 0) * 100 + '%';
-    $('nextTier').textContent = !goldMode ? 'Chế độ này không có Vàng' : save.goldToday >= B.DAILY_GOLD_CAP ? 'Đủ Vàng hôm nay' : nt ? 'Mốc ' + fmt(nt.score) + ' → +' + (nt.gold - claimed) : 'Mốc cao nhất';
+    $('nextTier').textContent = m === 'versus' ? 'Thắng bot: +' + B.VS_GOLD[g ? g.botLevel : curBot] + ' Vàng' : !goldMode ? 'Chế độ này không có Vàng' : save.goldToday >= B.DAILY_GOLD_CAP ? 'Đủ Vàng hôm nay' : nt ? 'Mốc ' + fmt(nt.score) + ' → +' + (nt.gold - claimed) : 'Mốc cao nhất';
     $('botBox').hidden = !(g && g.vs);
     if (g && g.vs) $('botName').textContent = 'BOT ' + BLOCKS_BOT.LEVELS[g.botLevel].name.toUpperCase();
     preview('holdCv', g && g.hold, 14);
@@ -510,7 +531,7 @@
     const rs = o.querySelector('#resetCtl');
     if (rs) rs.onclick = () => ['das', 'arr', 'swipe'].forEach(k => { setPref(k, DEFAULTS[k]); const i = o.querySelector('input[data-k="' + k + '"]'); if (i) { i.value = DEFAULTS[k]; i.oninput(); } });
   }
-  const applyScheme = () => { const p = prefs(); document.body.classList.toggle('swipeOnly', !!p.swipeOnly); symOn = !!p.symbols; hudKey = ''; };
+  const applyScheme = () => { skinNow = save.skin || ''; const p = prefs(); document.body.classList.toggle('swipeOnly', !!p.swipeOnly); symOn = !!p.symbols; hudKey = ''; };
   const DEFAULTS = {das: 170, arr: 55, swipe: 1};
   const RANGES = {
     das: {min: 80, max: 300, step: 10, fmt: v => v + ' ms'},        // chờ bao lâu thì bắt đầu lặp khi giữ nút
@@ -540,7 +561,13 @@
         '<button data-fr="' + f.id + '" class="' + (owned && !on ? '' : on ? '' : 'gold') + '"' + (!owned && readWallet().gold < f.cost ? ' disabled' : '') + '>' +
         (on ? 'Gỡ khung' : owned ? 'Dùng khung' : 'Mua ' + f.cost + ' Vàng') + '</button></div></div>';
     }).join('');
-    overlay('<h2>Trang trí bàn</h2><div class="deco">' + rows + '</div><button class="btnGhost" id="backBtn">Quay lại</button>');
+    const skRows = B.SKINS.map(f => {
+      const owned = save.skins.includes(f.id), on = save.skin === f.id;
+      return '<div class="dItem"><canvas class="skPrev" data-sk="' + f.id + '" width="128" height="32"></canvas><div><b>' + f.name + '</b><small>Đổi diện mạo mọi khối trên bàn. Mua một lần, bật tắt tùy ý.</small>' +
+        '<button data-sk="' + f.id + '" class="' + (on ? '' : 'gold') + '"' + (!owned && readWallet().gold < f.cost ? ' disabled' : '') + '>' +
+        (on ? 'Gỡ bộ ngọc' : owned ? 'Dùng bộ ngọc' : 'Mua ' + f.cost + ' Vàng') + '</button></div></div>';
+    }).join('');
+    overlay('<h2>Trang trí bàn</h2><div class="deco">' + rows + skRows + '</div><button class="btnGhost" id="backBtn">Quay lại</button>');
     $('overlay').querySelectorAll('[data-fr]').forEach(b => b.onclick = async () => {
       const id = b.dataset.fr;
       if (!save.frames.includes(id)) {
@@ -552,6 +579,20 @@
         addGold(-r.cost); Snd('buy');
       } else B.setFrame(save, save.frame === id ? '' : id);
       persist(); applyFrame(); showDeco(back);
+    });
+    $('overlay').querySelectorAll('canvas.skPrev').forEach(cv => {
+      const c = cv.getContext('2d'); [1, 2, 3, 5].forEach((id, i) => skinCell(c, i * 32, 0, 31, id, cv.dataset.sk));
+    });
+    $('overlay').querySelectorAll('button[data-sk]').forEach(b => b.onclick = async () => {
+      const id = b.dataset.sk, sk = B.SKINS.find(x => x.id === id);
+      if (!save.skins.includes(id)) {
+        if (readWallet().gold < sk.cost) return toast('Chưa đủ Vàng.');
+        if (!await LumaConfirm.ask({kicker: 'MUA BỘ NGỌC', art: '', title: sk.name, lines: ['Mua một lần, bật tắt tùy ý.'], cost: sk.cost, gold: readWallet().gold})) return;
+        const r = B.buySkin(save, id, readWallet().gold);
+        if (!r.ok) return toast('Chưa đủ Vàng.');
+        addGold(-r.cost); Snd('buy');
+      } else B.setSkin(save, save.skin === id ? '' : id);
+      persist(); applyScheme(); showDeco(back);
     });
     $('backBtn').onclick = back;
   }
@@ -567,12 +608,12 @@
     if (m === 'zen') return '<p class="menuSub">Không thua, không áp lực. Bàn đầy thì tự dọn nửa dưới, nhịp rơi chậm. Không có Vàng.</p>';
     if (m === 'versus') {
       const lv = BLOCKS_BOT.LEVELS, v = save.vs;
-      return '<p class="menuSub">Xóa nhiều hàng để <b>gửi hàng rác</b> sang bàn bot. Ai đầy bàn trước là thua. Không có Vàng.</p>' +
+      return '<p class="menuSub">Xóa nhiều hàng để <b>gửi hàng rác</b> sang bàn bot. Ai đầy bàn trước là thua. Thắng nhận Vàng: Dễ +1, Vừa +2, Khó +3 (tối đa 3 trận có thưởng mỗi ngày).</p>' +
         '<div class="botLvs" role="group" aria-label="Mức bot">' + lv.map((l, i) => '<button class="botLv' + (i === curBot ? ' on' : '') + '" data-l="' + i + '">' + l.name + '</button>').join('') + '</div>' +
         '<p class="menuMeta">Đã thắng: ' + lv.map((l, i) => l.name + ' <b>' + v.w[i] + '</b>').join(' · ') + '</p>';
     }
     const used = d.day === day && (d.done || d.started);
-    return '<p class="menuSub">Hôm nay <b>mọi người chơi cùng một dãy khối</b>. Mỗi ngày một ván, bỏ giữa chừng là mất lượt. Không có Vàng.</p><p class="menuMeta">' +
+    return '<p class="menuSub">Hôm nay <b>mọi người chơi cùng một dãy khối</b>. Mỗi ngày một ván, bỏ giữa chừng là mất lượt. Đạt mốc điểm là nhận Vàng như Marathon.</p><p class="menuMeta">' +
       (d.day === day && d.done ? 'Hôm nay bạn ghi: <b>' + fmt(d.score) + ' điểm</b> · ' + d.lines + ' hàng' : used ? 'Lượt hôm nay đã dùng.' : 'Còn <b>1 lượt</b> hôm nay.') + '</p>';
   }
   function bindBotLv() {
@@ -645,12 +686,17 @@
   function endGame() {
     mode = 'over'; setMusic('menu'); clearTimeout(countTimer);
     const st = g.stats, m = g.mode, res = B.endGame(save, g), record = res.record;
+    let vsFull = false;
+    if (m === 'versus' && g.won) {                       // thắng bot: thưởng Vàng theo mức (trong trần ngày chung)
+      const r = B.claimVersus(save, g, todayIso()); vsFull = !!r.full; gameGold = r.granted;
+      if (r.granted > 0) { addGold(r.granted); if (window.LumaGold) LumaGold.gain(r.granted, {from: {x: innerWidth / 2, y: innerHeight * .4}}); }
+    }
     persist();
     Snd(g.won ? 'level' : 'over'); vsBot = null; botAI = null;
     const cell = (k, v) => '<div><small>' + k + '</small><b>' + v + '</b></div>';
     const title = m === 'versus' ? (g.won ? 'Thắng bot!' : 'Thua bot') : m === 'sprint' ? (g.won ? 'Xong 40 hàng!' : 'Hết ván') : m === 'ultra' ? (g.won ? 'Hết giờ!' : 'Hết ván') : m === 'daily' ? 'Thử thách ngày' : m === 'zen' ? 'Kết thúc thư giãn' : 'Hết ván';
     const bigStatic = m === 'sprint' && g.won ? fmtT(st.time) : m === 'zen' ? clock(st.time) : m === 'versus' ? 'vs ' + BLOCKS_BOT.LEVELS[g.botLevel].name : null;
-    const goldLine = B.MODES[m].gold ? '<p>Vàng ván này: <b style="color:#fbc543">+' + gameGold + '</b> · hôm nay ' + save.goldToday + '/' + B.DAILY_GOLD_CAP + '</p>' : '<p class="dim">Chế độ ' + MODE_TAG[m] + ' không tính Vàng.</p>';
+    const goldLine = B.MODES[m].gold || m === 'versus' ? '<p>Vàng ván này: <b style="color:#fbc543">+' + gameGold + '</b> · hôm nay ' + save.goldToday + '/' + B.DAILY_GOLD_CAP + (vsFull ? ' · đã hết 3 trận thưởng hôm nay' : '') + '</p>' : '<p class="dim">Chế độ ' + MODE_TAG[m] + ' không tính Vàng.</p>';
     const again = m === 'daily' ? '<button class="btnGold" id="goBtn">ĐỔI CHẾ ĐỘ</button>' : '<button class="btnGold" id="goBtn">' + (m === 'versus' ? 'ĐẤU LẠI' : 'CHƠI LẠI') + '</button><button class="btnGhost" id="modeBtn">Đổi chế độ</button>';
     overlay('<h2>' + title + '</h2>' + (record && (g.score > 0 || m === 'sprint') ? '<p class="rec">Kỷ lục mới!</p>' : '') +
       '<div class="big" id="endScore">' + (bigStatic || '0') + '</div>' + (bigStatic && (m === 'sprint') ? '<p class="dim">' + fmt(g.score) + ' điểm</p>' : '') +
