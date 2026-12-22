@@ -125,6 +125,19 @@ Luật: `DUA` trong `swim/core/swim.js`; đường đua, cá máy, bóng mờ, t
 - Xem lại: `node tools/xem-swim.js <thư-mục> dua`; chụp lại ảnh thẻ: `… cd`; đo khung hình khi đua: `… nhipdua`.
 - **Chưa làm:** bạn bè xem ván đua thì chưa thấy cá đối thủ (Đợt 3).
 
+### Đưa đợt 1 lên web (viết 22/12, chưa làm, phải xin Sếp)
+
+**Đã đạt trên nhánh:** mọi bài trong `npm test` (swim 60 bài; phần máy chủ chạy ở thư mục chính), 240 ván mẫu trùng bản cũ, soi giao diện, `thu-back` (swim, swim-van, swim-ngay), `dem-nut-vang` các màn swim.
+
+**Chưa thử:** điện thoại thật, `thu-xem.js swim`, và toàn bộ sau khi gộp với bản `lpz-v356`. Vài lần khựng 100–1.500 ms khi đo khung hình có ở cả Bơi xa lẫn Đua cá, nghi do máy bận, chưa chứng minh được. Đo lại khi CPU dưới 20% và không chạy việc khác.
+
+1. Chờ phần Shop commit xong, vì `sw.js` ở thư mục chính đang có sửa dở của Shop.
+2. `git merge swim4`. Đã thử gộp khô: chỉ xung đột `sw.js` (giữ số bản mới, thêm `swim/core/dua.js`, `swim/game/dua.js` và 4 ảnh `swim/img/cd-*.webp` vào `CORE`) và `TRANG-THAI.md` (giữ bản master).
+3. `python tools/bump.py <tệp swim đã sửa…> --build --poker`, `node tools/kiem-tham-chieu.js`, chạy lại đủ bài thử và `node tools/thu-xem.js <thư-mục-ảnh> swim`.
+4. Xin Sếp rồi mới đẩy web. Swim không cần deploy máy chủ.
+
+Lệnh soi: `node tools/xem-swim.js <thư-mục-ảnh> dua` (thêm `cd` để chụp lại ảnh thẻ, `nhipdua` để đo khung hình). Nếu thư mục làm việc của nhánh mất: `git worktree prune`, `git worktree add <thư-mục> swim4`, đặt `NODE_PATH` tới `node_modules` của dự án.
+
 ## 8. Cố ý không làm
 
 - Không năng lượng, quảng cáo, hồi sinh bằng Vàng.
