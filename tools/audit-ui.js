@@ -11,6 +11,7 @@
     // cảnh đang lùi mờ sau bảng nổi (kit/look.css) hoặc sau hộp hỏi lại: không bấm được, không tính
     if (document.documentElement.classList.contains('lk-behind') && s.pointerEvents === 'none' && !e.disabled) return false;
     if (document.querySelector('.cfm:not(.out)') && !e.closest('.cfm')) return false;
+    if (document.querySelector('.rvl:not(.out)') && !e.closest('.rvl')) return false;   // màn mở cá Reef che kín phía sau
     if (s.pointerEvents === 'none') for (let p = e; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).opacity === '0') return false;
     // nằm trong vùng cuộn nhưng đang cuộn khuất hẳn → chưa thấy, không tính
     for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) {
@@ -47,7 +48,8 @@
       const q = svg.getBoundingClientRect(), dx = (q.x + q.width / 2) - (r.x + r.width / 2), dy = (q.y + q.height / 2) - (r.y + r.height / 2);
       if (Math.abs(dx) > 1 || Math.abs(dy) > 1) out.push('BIỂU TƯỢNG LỆCH TÂM (' + real(dx) + ',' + real(dy) + '): ' + label(b));
     }
-    if (b.scrollWidth > b.clientWidth + 2 && s.overflow !== 'visible') out.push('CHỮ BỊ CẮT NGANG: ' + label(b));
+    const chu = document.createRange(); chu.selectNodeContents(b);   // đo chữ thật, không tính vệt sáng ::after đang lướt
+    if (b.scrollWidth > b.clientWidth + 2 && s.overflow !== 'visible' && chu.getBoundingClientRect().width > b.getBoundingClientRect().width + 1) out.push('CHỮ BỊ CẮT NGANG: ' + label(b));
     const rc = clip(b); // phần bị vùng cuộn che thì không tính là tràn
     if (rc.bottom > rc.top && (rc.right > vw + 1 || rc.left < -1 || rc.bottom > vh + 1)) out.push('TRÀN RA NGOÀI MÀN: ' + label(b) + ' [' + real(r.left) + ',' + real(r.top) + ',' + real(r.right) + ',' + real(r.bottom) + ']');
   });

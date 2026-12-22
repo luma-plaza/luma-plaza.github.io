@@ -380,76 +380,11 @@ button:active:not(:disabled){transform:scale(.97)}
 .tn-crystal{filter:hue-rotate(150deg) saturate(1.5) brightness(1.2) drop-shadow(0 0 7px #7fe9ff)}
 .swimFish.v-silver .body{filter:drop-shadow(0 0 7px #eaf2ff)}
 .swimFish.v-crystal .body{filter:drop-shadow(0 0 9px #7fe9ff)}
-.rvl{position:fixed;inset:0;z-index:99990;display:grid;place-items:center;overflow:hidden;animation:rvIn .3s ease-out both}
-.rvl.out{animation:rvOut .32s ease-in both}
-@keyframes rvIn{from{opacity:0}to{opacity:1}}@keyframes rvOut{to{opacity:0}}
-.rvBg{position:absolute;inset:0;background:radial-gradient(circle at 50% 44%,rgba(8,26,52,.55),rgba(2,8,20,.92) 70%)}
-.rvl.hint .rvBg{background:radial-gradient(circle at 50% 44%,color-mix(in oklab,var(--rc) 32%,rgba(8,26,52,.6)),rgba(2,8,20,.94) 70%);transition:background 1s}
-.rvRays{position:absolute;left:50%;top:44%;width:min(150vw,820px);aspect-ratio:1;margin:calc(min(150vw,820px)/-2) 0 0 calc(min(150vw,820px)/-2);border-radius:50%;opacity:0;background:repeating-conic-gradient(color-mix(in oklab,var(--rc) 0%,transparent) 0 8deg,color-mix(in oklab,var(--rc) 55%,transparent) 8deg 11deg,transparent 11deg 20deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 66%);mask:radial-gradient(circle,#000 0,transparent 66%)}
-.rvl.v-rainbow .rvRays{background:repeating-conic-gradient(from 0deg,rgba(255,80,120,.6) 0 8deg,rgba(255,210,70,.6) 8deg 16deg,rgba(80,255,170,.6) 16deg 24deg,rgba(90,170,255,.6) 24deg 32deg,rgba(200,110,255,.6) 32deg 40deg)}
-.rvl.cracked.t1 .rvRays,.rvl.cracked.t2 .rvRays,.rvl.cracked.t3 .rvRays,.rvl.cracked.t4 .rvRays{opacity:1;animation:rvSpin 12s linear infinite,rvFade .8s ease-out both}
-@keyframes rvSpin{to{transform:rotate(360deg)}}@keyframes rvFade{from{opacity:0;scale:.4}to{opacity:1;scale:1}}
-.rvEgg{position:relative;width:128px;height:164px;margin-top:-6vh;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:radial-gradient(ellipse at 34% 28%,#fff 0,#e9f4ff 22%,#a9c6e6 60%,#5b7da6);box-shadow:0 0 34px 8px rgba(160,210,255,.45),inset -10px -14px 24px rgba(30,60,110,.45);animation:rvDrop .45s cubic-bezier(.3,1.4,.5,1) both}
-.rvl.hint .rvEgg{box-shadow:0 0 46px 14px color-mix(in oklab,var(--rc) 70%,transparent),inset -10px -14px 24px rgba(30,60,110,.4);transition:box-shadow 1s}
-.rvl.v-rainbow.hint .rvEgg{animation:rvDrop .45s both,rvRb 1.2s linear infinite}
-@keyframes rvRb{to{filter:hue-rotate(360deg)}}
-.rvShine{position:absolute;left:22%;top:14%;width:26%;height:20%;border-radius:50%;background:rgba(255,255,255,.85);filter:blur(3px);transform:rotate(-30deg)}
-@keyframes rvDrop{from{transform:translateY(-70vh) scale(.8)}to{transform:translateY(0) scale(1)}}
-.rvl.shaking .rvEgg{animation:rvShake .5s ease-in-out infinite}
-.rvl.shaking.hint .rvEgg{animation-duration:.26s}
-@keyframes rvShake{0%,100%{transform:rotate(0) scale(1)}20%{transform:rotate(-7deg) scale(1.04)}50%{transform:rotate(7deg) scale(1.06)}80%{transform:rotate(-5deg) scale(1.04)}}
-.rvl.cracked .rvEgg{animation:rvPop .5s ease-out both}
-@keyframes rvPop{0%{transform:scale(1);opacity:1;filter:brightness(1)}30%{transform:scale(1.35);opacity:1;filter:brightness(4)}100%{transform:scale(1.9);opacity:0;filter:brightness(2)}}
-.rvFish{position:absolute;left:50%;top:44%;width:min(62vw,250px);transform:translate(-50%,-50%) scale(0);opacity:0;filter:drop-shadow(0 0 22px var(--rc))}
-.rvFish img{width:100%;display:block}
-.rvl.cracked .rvFish{animation:rvFishIn .8s cubic-bezier(.2,1.5,.4,1) .15s both}
-@keyframes rvFishIn{from{transform:translate(-50%,-50%) scale(.1) rotate(-20deg);opacity:0}to{transform:translate(-50%,-50%) scale(1) rotate(0);opacity:1}}
-.rvTx{position:absolute;left:0;right:0;top:calc(44% + min(34vw,140px));text-align:center;display:grid;gap:3px;opacity:0}
-.rvl.cracked .rvTx{animation:rvTxIn .6s ease-out .5s both}
-@keyframes rvTxIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-.rvTx small{font:700 11px/1 var(--font,system-ui,sans-serif);letter-spacing:.3em;color:#cfe6ff;text-shadow:0 1px 3px #000}
-.rvTx b{font:800 38px/1.05 var(--display,var(--font,system-ui,sans-serif));letter-spacing:.06em;color:var(--rc);text-shadow:0 2px 3px #000,0 0 22px var(--rc)}
-.rvl.t0 .rvTx b{font-size:28px}.rvl.t4 .rvTx b{font-size:44px;color:#fff0c4;text-shadow:0 2px 3px rgba(0,0,0,.9),0 0 12px #ff7a9c,0 0 26px #6ab4ff}
-.rvTx em{font:700 13px/1.3 var(--font,system-ui,sans-serif);font-style:normal;color:#fff4d2;text-shadow:0 1px 3px #000}
-.rvGo{position:absolute;left:0;right:0;margin:0 auto;bottom:calc(9vh + env(safe-area-inset-bottom));width:min(78vw,300px);min-height:50px;transform:none!important;opacity:0;pointer-events:none;font-size:15px;letter-spacing:.08em}
-.rvl.ready .rvGo{opacity:1;pointer-events:auto;transition:opacity .4s}
-.rvHint{position:absolute;left:0;right:0;bottom:calc(3.5vh + env(safe-area-inset-bottom));text-align:center;font:600 11px/1 var(--font,system-ui,sans-serif);color:#9fb6d0;text-shadow:0 1px 3px #000}
-.rvl.cracked .rvHint{display:none}
-.rvSp{position:absolute;left:50%;top:44%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#fff;box-shadow:0 0 12px var(--rc),0 0 4px #fff;pointer-events:none}
-.rvl.cracked.t3::after,.rvl.cracked.t4::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 44%,rgba(255,240,190,.75),transparent 60%);animation:rvFlash .8s ease-out both;pointer-events:none}
-@keyframes rvFlash{from{opacity:1}to{opacity:0}}
-body.calm .rvl .rvRays,body.calm .rvl.shaking .rvEgg{animation:none}
-@media (prefers-reduced-motion:reduce){.rvl.shaking .rvEgg,.rvl.cracked .rvRays{animation:none}}
 .bDot.opt{opacity:.5}.bDot.opt.on{opacity:1}
 
 /* thông tin cá lúc mở hộp */
-.rvInfo{position:absolute;left:0;right:0;top:calc(44% + min(34vw,140px) + 92px);display:grid;gap:10px;justify-items:center;padding:0 22px;text-align:center;opacity:0;pointer-events:none}
-.rvl.cracked .rvInfo{animation:rvTxIn .6s ease-out .9s both}
-.rvSk{display:grid;gap:3px}
-.rvSk small,.rvSt small{font:700 11px/1 var(--font,system-ui,sans-serif);letter-spacing:.2em;color:#9fd8ff;text-shadow:0 1px 3px #000}
-.rvSk b{font:800 18px/1.25 var(--display,var(--font,system-ui,sans-serif));color:#ffe9a3;text-shadow:0 1px 3px #000,0 0 14px rgba(242,187,72,.8)}
-.rvSk span{font:600 13px/1.3 var(--font,system-ui,sans-serif);color:#fff4d2;text-shadow:0 1px 3px #000}
-.rvSt{display:grid;grid-template-columns:repeat(4,auto);gap:4px 18px;justify-content:center}
-.rvSt div{display:grid;gap:4px}.rvSt b{font:800 13px/1.1 var(--font,system-ui,sans-serif);color:#fff;text-shadow:0 1px 3px #000}.rvSt .gI{width:14px;height:14px;vertical-align:-2px;margin-left:2px}
-.rvRole{font:600 13px/1.2 var(--font,system-ui,sans-serif);color:#b9cde6;text-shadow:0 1px 3px #000}
-@media (max-height:700px){.rvFish{top:34%}.rvTx{top:calc(34% + min(30vw,120px))}.rvInfo{top:calc(34% + min(30vw,120px) + 82px);gap:6px}.rvEgg{margin-top:-14vh}.rvRays,.rvSp{top:34%}}
-@media (max-height:700px){.rvGo{bottom:calc(2.5vh + env(safe-area-inset-bottom));min-height:46px}.rvTx b{font-size:32px}.rvl.t4 .rvTx b{font-size:36px}.rvFish{width:min(50vw,200px)}.rvTx{top:calc(34% + min(26vw,100px))}.rvInfo{top:calc(34% + min(26vw,100px) + 78px)}}
 
 /* bố cục xếp chồng: cá, tên, kỹ năng, chỉ số nằm trong một cột, tự co theo chiều cao màn */
-.rvStack{position:absolute;left:0;right:0;top:0;bottom:calc(86px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,1.2vh,12px);padding:0 16px;pointer-events:none}
-.rvStack .rvFish,.rvStack .rvTx,.rvStack .rvInfo{position:static;left:auto;right:auto;top:auto;margin:0;transform:none}
-.rvStack .rvFish{width:min(46vw,210px);max-height:22vh;display:grid;place-items:center;transform:scale(0);opacity:0}
-.rvStack .rvFish img{max-height:22vh;width:auto;max-width:100%;object-fit:contain}
-.rvl.cracked .rvStack .rvFish{animation:rvFishIn2 .8s cubic-bezier(.2,1.5,.4,1) .15s both}
-@keyframes rvFishIn2{from{transform:scale(.1) rotate(-20deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
-.rvStack .rvTx{padding:0}.rvStack .rvInfo{padding:0}
-.rvl.cracked.cracked .rvEgg{animation:rvPop .5s ease-out both}
-.rvEgg{margin-top:-14vh}
-.rvRays,.rvSp{top:32%}
-.rvGo{bottom:calc(3.5vh + env(safe-area-inset-bottom))}
-.rvHint{display:none}
-@media (max-height:700px){.rvStack{bottom:calc(70px + env(safe-area-inset-bottom))}.rvTx b{font-size:30px}.rvSt{gap:2px 14px}.rvSk b{font-size:15px}}
-.rvSk span em{font-style:normal;font-weight:800;color:#ffe9a3}.rvSk span i{font-style:normal;color:#9fb6d0;font-size:11px}
 
 /* thẻ cá trong bể: mọi thẻ cùng khung, tên/biểu tượng/dòng trạng thái/thanh tiến độ luôn thẳng hàng */
 
@@ -536,38 +471,6 @@ body.calm .rvl .rvRays,body.calm .rvl.shaking .rvEgg{animation:none}
 /* Vùng chạm tối thiểu ~44px cho nút thấp (giữ nguyên hình dáng, chỉ nới vùng bấm bằng phần tử ẩn) */
 
 /* ===== Mở hộp v2: dải tỉ lệ + con trỏ hồi hộp, vết nứt dần, vỏ tách đôi, vòng sóng, rung, pháo giấy ===== */
-.rvl{--gc:#a0d2ff}
-.rvEgg{box-shadow:0 0 34px 8px color-mix(in oklab,var(--gc) 55%,transparent),inset -10px -14px 24px rgba(30,60,110,.45);transition:box-shadow .12s}
-.rvl.hint .rvEgg{box-shadow:0 0 54px 18px color-mix(in oklab,var(--rc) 75%,transparent),inset -10px -14px 24px rgba(30,60,110,.4)}
-.rvOdds{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 16px);transform:translateX(-50%);width:min(94vw,430px);display:grid;grid-template-columns:repeat(5,1fr);gap:4px;pointer-events:none}
-.rvOd{display:grid;gap:2px;justify-items:center;padding:6px 2px 5px;border-radius:12px;background:rgba(6,16,34,.72);box-shadow:inset 0 0 0 1px rgba(160,200,255,.22);opacity:.55;transition:opacity .08s,transform .08s,box-shadow .08s,background .08s}
-.rvOd small{font:700 9px/1 var(--font,system-ui,sans-serif);letter-spacing:.04em;color:var(--oc);white-space:nowrap;text-shadow:0 1px 2px #000}
-.rvOd b{font:800 13px/1 var(--font,system-ui,sans-serif);color:#fff;text-shadow:0 1px 3px #000}
-.rvOd.cur{opacity:1;transform:translateY(-2px) scale(1.07);background:color-mix(in oklab,var(--oc) 26%,rgba(6,16,34,.85));box-shadow:inset 0 0 0 2px var(--oc),0 0 16px color-mix(in oklab,var(--oc) 70%,transparent)}
-.rvOd.lock{opacity:1;transform:translateY(-2px) scale(1.1);background:color-mix(in oklab,var(--oc) 34%,rgba(6,16,34,.85));box-shadow:inset 0 0 0 2px var(--oc),0 0 22px var(--oc)}
-.rvl.cracked .rvOd:not(.win){opacity:.28;transform:none;box-shadow:inset 0 0 0 1px rgba(160,200,255,.12)}
-.rvl.cracked .rvOd.win{opacity:1;animation:rvWin 1.1s ease-in-out infinite alternate}
-@keyframes rvWin{from{filter:brightness(1)}to{filter:brightness(1.45)}}
-.rvCk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px var(--gc))}
-.rvCk path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .28s ease-out}
-.rvl.ck1 .rvCk .c1,.rvl.ck2 .rvCk .c2,.rvl.ck3 .rvCk .c3{stroke-dashoffset:0}
-.rvl.ck3 .rvEgg::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 26px 6px color-mix(in oklab,var(--gc) 80%,#fff);animation:rvLeak .22s ease-in-out infinite alternate}
-@keyframes rvLeak{from{opacity:.25}to{opacity:.9}}
-.rvl.cracked .rvEgg{animation:rvGone .16s ease-out both}
-@keyframes rvGone{from{opacity:1;filter:brightness(1)}to{opacity:0;filter:brightness(3.5)}}
-.rvHalf{position:fixed;z-index:3;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:radial-gradient(ellipse at 34% 28%,#fff 0,#e9f4ff 22%,#a9c6e6 60%,#5b7da6);box-shadow:inset -10px -14px 24px rgba(30,60,110,.45),0 0 18px color-mix(in oklab,var(--rc) 60%,transparent);pointer-events:none}
-.rvHalf.top{clip-path:polygon(0 0,100% 0,100% 52%,86% 46%,72% 55%,58% 45%,44% 56%,30% 46%,16% 54%,0 48%)}
-.rvHalf.bot{clip-path:polygon(0 48%,16% 54%,30% 46%,44% 56%,58% 45%,72% 55%,86% 46%,100% 52%,100% 100%,0 100%)}
-.rvRing{position:absolute;left:50%;top:32%;width:120px;height:120px;margin:-60px;border-radius:50%;border:3px solid var(--rc);box-shadow:0 0 22px var(--rc),inset 0 0 22px var(--rc);opacity:0;pointer-events:none;animation:rvRing .9s ease-out both}
-@keyframes rvRing{0%{transform:scale(.3);opacity:.95}100%{transform:scale(5.2);opacity:0}}
-.rvCf{position:absolute;top:0;width:8px;height:13px;border-radius:2px;pointer-events:none;box-shadow:0 0 6px rgba(255,255,255,.4)}
-.rvl.quake{animation:rvQuake .6s ease-out}
-@keyframes rvQuake{0%,100%{transform:none}12%{transform:translate(-7px,4px)}26%{transform:translate(6px,-5px)}40%{transform:translate(-5px,-3px)}56%{transform:translate(4px,3px)}74%{transform:translate(-2px,2px)}}
-.rvTx b .rvPct{display:inline-block;margin-left:.35em;font-size:.46em;letter-spacing:.02em;vertical-align:.32em;color:#fff;-webkit-text-fill-color:#fff;background:none;text-shadow:0 1px 3px #000,0 0 10px var(--rc)}
-.rvl.t0 .rvTx b .rvPct{font-size:.52em}
-body.calm .rvl .rvOd.cur,body.calm .rvl .rvOd.lock{transition:none}
-body.calm .rvl.quake{animation:none}
-@media (max-height:700px){.rvOdds{top:calc(env(safe-area-inset-top,0px) + 10px)}.rvOd{padding:4px 2px 3px}.rvOd b{font-size:13px}}
 
 /* ===== Màn bể: chữ → biểu tượng, một nhịp nhìn (docs/THIET-KE-UI.md) ===== */
 .ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
@@ -598,7 +501,6 @@ body.calm .rvl.quake{animation:none}
 .card .cardMain{display:flex;align-items:center;gap:14px}.card .cardMain .ordR{margin-left:auto}
 /* ---------- Đợt 0 Reef (22/12/2026) ---------- */
 /* nút của màn Mở hộp chỉ hiện khi cá đã lộ (kit/look.css ép mọi nút vàng opacity:1) */
-html body .rvl:not(.ready) .rvGo:not(#_#_#_#_#_#_){opacity:0!important;pointer-events:none!important;visibility:hidden}
 /* độ hiếm tô MỘT lần: khung .v-* đã mang bộ lọc thì ảnh bên trong không lọc thêm (trước đây Koi pha lê lệch màu giữa bể và bảng chi tiết) */
 .tn-crystal{filter:hue-rotate(155deg) saturate(1.45) brightness(1.22) drop-shadow(0 0 7px #7fe9ff)}
 .tn-silver{filter:saturate(.22) brightness(1.26) contrast(1.12) drop-shadow(0 0 5px #fff)}
@@ -614,11 +516,10 @@ html[data-gfx=nhe] .swimFish.v-rainbow .body{filter:saturate(1.45) brightness(1.
 #fish3d.on{opacity:1}
 .swimFish.in3d,.swimFish.in3d .body{filter:none!important}
 .swimFish.in3d .body{visibility:hidden}
-.rvStack .rvFish,#fishDetail .fdHero{position:relative}
+#fishDetail .fdHero{position:relative}
 .ca3d{position:absolute;left:50%;top:50%;width:150%;aspect-ratio:1.5;translate:-50% -50%;pointer-events:none}
 #fishDetail .fdHero .ca3d{width:min(84%,330px)}
-.rvFish:has(.ca3d),#fishDetail .fdHero:has(.ca3d){filter:none!important}
-.rvStack .rvFish .ca3d{width:185%}
+#fishDetail .fdHero:has(.ca3d){filter:none!important}
 .tankEmpty{animation:beTrong .6s 1.7s both}
 @keyframes beTrong{from{opacity:0}}
 /* ===== Đợt 2-5 Reef (22/12/2026): bể là chính, giao diện nhường chỗ ===== */
@@ -711,10 +612,96 @@ html body .reef :is(.bkStrip,.bkMaus) button:not(#_#_#_#_){background:none!impor
 #fishDetail .fdHero.to .ca3d{width:min(100%,400px)}
 .fdLine{display:flex;align-items:center;gap:6px}.fdLine .fdRow{flex:1;min-width:0}.fdLine .miniBtn{flex:none;min-height:44px}.fdPct{flex:none;min-width:52px;text-align:center;font:700 13px/1 var(--font);color:#b9cfe0}
 /* mở hộp: nền nước sâu che kín cửa hàng, trứng đúng giữa phần trống dưới dải tỉ lệ */
-.rvBg,.rvl.hint .rvBg{background:radial-gradient(circle at 50% 42%,color-mix(in oklab,var(--gc,var(--rc)) 26%,#0b3c52),#062338 46%,#020b16 86%)}
 #panelCount .miniBtn .ic{width:24px;height:24px}#panelCount .miniBtn{padding:0 8px}
 .editing #shopMode,#shopMode{margin-top:0}
 #gan,.prop:not(.lit){filter:brightness(calc(1 - .5*var(--dem,0)))}
-.rvEgg{position:absolute;left:50%;top:41%;margin:-82px 0 0 -64px}
-.rvRays,.rvSp{top:41%}
 .rHead{grid-area:top;min-width:0}.rHead .rTop{grid-area:auto}.rHead .rXpRow{margin-top:2px}
+/* ===== Mua và mở cá (22/12/2026, viết lại): một cột trong #stage, mỗi phần một chỗ nên chữ không đè nhau ===== */
+.cfm:has(.cfSt) .cfmArt{width:300px;height:190px;position:relative;filter:none}
+.cfm:has(.cfSt) .cfmArt>img{max-width:210px;max-height:150px}
+.cfmArt .ca3d{width:300px}
+.cfSt,.rvSt{display:flex;justify-content:center;align-items:center;gap:20px;font:700 15px/1.2 var(--font);color:#fff}
+.cfSt>span,.rvSt>span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.cfSt .fdI,.rvSt .fdI{width:26px;height:26px}
+.rvl{position:absolute;inset:0;z-index:190;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;
+  padding:calc(env(safe-area-inset-top,0px)/var(--k,1) + 18px) 18px calc(env(safe-area-inset-bottom,0px)/var(--k,1) + 26px);animation:rvIn .3s ease-out both;text-shadow:0 1px 3px #000}
+.rvl>:not(.rvBg):not(.rvCf):not(.rvBot){position:relative;z-index:1}
+@keyframes rvIn{from{opacity:0}}
+.rvBg{position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,color-mix(in oklab,var(--gc) 30%,#0b3c52),#062338 48%,#020b16 88%);transition:opacity .4s}
+.rvOdds{flex:none;align-self:stretch;display:grid;grid-template-columns:repeat(5,1fr)}
+.rvOd{display:grid;gap:5px;justify-items:center;opacity:.5;transition:opacity .1s,transform .12s}
+.rvOd small{font:700 11px/1 var(--font);color:var(--oc);white-space:nowrap}
+.rvOd b{font:800 15px/1 var(--display);color:#fff}
+.rvOd:is(.cur,.win){opacity:1;transform:scale(1.16);text-shadow:0 1px 2px #000,0 0 14px var(--oc)}
+.cracked .rvOd:not(.win){opacity:.3}
+.rvSan{flex:1 1 0;min-height:0;align-self:stretch;display:grid;place-items:center}
+.rvSan>*{grid-area:1/1}
+.rvRays{position:absolute;left:50%;top:50%;width:760px;height:760px;margin:-380px;border-radius:50%;opacity:0;pointer-events:none;
+  background:repeating-conic-gradient(transparent 0 8deg,color-mix(in oklab,var(--rc) 50%,transparent) 11deg,transparent 14deg 22deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 64%);mask:radial-gradient(circle,#000 0,transparent 64%)}
+.v-rainbow .rvRays{background:repeating-conic-gradient(#ff5078aa 0 8deg,#ffd246aa 16deg,#50ffaaaa 24deg,#5aaaffaa 32deg,#c86effaa 40deg,#ff5078aa 45deg)}
+.rvl.cracked:not(.t0) .rvRays{opacity:.8;transition:opacity .8s;animation:rvSpin 16s linear infinite}
+@keyframes rvSpin{to{rotate:360deg}}
+/* bong bóng ngọc */
+.rvBong{position:relative;width:230px;height:230px;display:grid;place-items:center;transition:scale .35s cubic-bezier(.2,1.6,.4,1);animation:rvNoi 2.6s ease-in-out infinite}
+.rvBong>*{grid-area:1/1}
+@keyframes rvNoi{0%,100%{transform:translateY(7px) scale(1.015,.985)}50%{transform:translateY(-7px) scale(.985,1.015)}}
+.rvAura{width:330px;height:330px;margin:-50px;border-radius:50%;background:radial-gradient(circle,color-mix(in oklab,var(--gc) 75%,#fff) 0,color-mix(in oklab,var(--gc) 45%,transparent) 42%,transparent 68%);opacity:.45;transition:opacity .3s}
+.rvCau{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 50% 58%,color-mix(in oklab,var(--gc) 62%,#fff),color-mix(in oklab,var(--gc) 60%,#0a5570) 58%,#07344a 100%)}
+.rvBong .fishSprite{width:62%;filter:brightness(0) opacity(.62)!important;animation:rvBoi 1.5s ease-in-out infinite}
+@keyframes rvBoi{0%,100%{transform:translateX(-9px) rotate(-6deg) scaleX(1)}50%{transform:translateX(9px) rotate(6deg) scaleX(.9)}}
+.rvKinh{width:100%;height:100%;border-radius:50%;background:radial-gradient(ellipse 26% 15% at 32% 21%,#fffffff2,#ffffff00 100%),radial-gradient(ellipse 8% 6% at 71% 78%,#ffffffc0,#ffffff00 100%),radial-gradient(circle,transparent 60%,#ffffff70 69%,#ffffff10 71%);box-shadow:inset 0 -12px 34px color-mix(in oklab,var(--gc) 60%,#fff),inset 0 0 0 1.5px #ffffffa0}
+.ck1 .rvBong{scale:1.05}.ck2 .rvBong{scale:1.11}.ck3 .rvBong{scale:1.2}
+.ck1 .rvAura{opacity:.6}.ck2 .rvAura{opacity:.8}.ck3 .rvAura{opacity:1}
+.ck1 .rvBong .fishSprite{animation-duration:.9s}.ck2 .rvBong .fishSprite{animation-duration:.55s}.ck3 .rvBong .fishSprite{animation-duration:.3s}
+.shaking.ck2 .rvBong{animation-duration:.7s}.shaking.ck3 .rvBong{animation-duration:.22s}
+.cracked .rvBong{animation:rvVo .22s ease-out both;pointer-events:none}
+@keyframes rvVo{to{transform:scale(1.5);opacity:0}}
+.rvFish{position:relative;width:236px;display:grid;place-items:center;transform:scale(0);opacity:0}
+.rvFish>img{max-width:100%;max-height:230px;object-fit:contain}
+.rvFish .ca3d{width:400px}
+.cracked .rvFish{animation:rvCa .75s cubic-bezier(.2,1.5,.4,1) .08s both}
+@keyframes rvCa{from{transform:scale(.45) rotate(-10deg);opacity:0}30%{opacity:1}to{transform:none;opacity:1}}
+.rvTx,.rvInfo,.rvGo{opacity:0}
+.cracked .rvTx{animation:rvLen .5s ease-out .35s both}.cracked .rvInfo{animation:rvLen .5s ease-out .6s both}
+@keyframes rvLen{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.rvTx{flex:none;display:grid;gap:8px;justify-items:center}
+.rvTx small{font:700 13px/1 var(--font);letter-spacing:.08em;color:#d5e8f6}
+.rvTx b{font:800 40px/1.35 var(--display);color:color-mix(in oklab,var(--rc) 80%,#fff);text-shadow:0 2px 3px #000,0 0 24px var(--rc)}
+.t0 .rvTx b{font-size:32px;color:#fff2cc}
+.rvTx em{font:700 18px/1.2 var(--display);font-style:normal;color:#fff2cc}
+.rvInfo{flex:none;display:grid;justify-items:center;gap:12px;margin:16px 0 20px}
+.rvRole{display:inline-flex;align-items:center;gap:6px;font:600 13px/1.2 var(--font);color:#ffb3a6}
+.rvSk{display:grid;gap:5px;justify-items:center;margin-top:4px}
+.rvSk small{font:700 11px/1 var(--font);letter-spacing:.1em;color:#9fd8ff}
+.rvSk b{font:800 18px/1.25 var(--display);color:#ffe9a3}
+.rvSk span{font:600 13px/1.35 var(--font);color:#fff4d2}.rvSk em{font-style:normal;font-weight:800;color:#ffe9a3}.rvSk i{font-style:normal;color:#a9c0d6}
+.rvDay{flex:none;align-self:stretch;height:58px;display:grid;place-items:center}.rvDay>*{grid-area:1/1}
+html body .rvl .rvGo:not(#_#_#_#_#_#_){width:300px;min-height:54px;font-size:18px}
+html body .rvl:not(.ready) .rvGo:not(#_#_#_#_#_#_){opacity:0!important;visibility:hidden;pointer-events:none!important}
+.rvl.ready .rvGo{animation:rvLen .35s ease-out both}
+.rvHint{font:600 13px/1 var(--font);color:#c5d9e8;pointer-events:none}.cracked .rvHint{display:none}
+.rvSp{width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--rc));box-shadow:0 0 10px var(--rc);pointer-events:none}
+.rvRing{width:210px;height:210px;border-radius:50%;border:3px solid var(--rc);box-shadow:0 0 22px var(--rc);opacity:0;pointer-events:none;animation:rvRing 1s ease-out both}
+@keyframes rvRing{from{transform:scale(.7);opacity:.95}to{transform:scale(2.6);opacity:0}}
+.rvCf{position:absolute;top:0;width:8px;height:13px;border-radius:2px;pointer-events:none}
+.rvBot{position:absolute;bottom:-70px;z-index:3;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff 0 9%,#ffffff26 26%,#bdf3ff30 60%,#e2fbffc0 97%);pointer-events:none}
+.rvl.quake{animation:rvRung .6s ease-out}
+@keyframes rvRung{0%,100%{transform:none}12%{transform:translate(-7px,4px)}26%{transform:translate(6px,-5px)}40%{transform:translate(-5px,-3px)}56%{transform:translate(4px,3px)}74%{transform:translate(-2px,2px)}}
+.rvl.out{pointer-events:none}.rvl.out>:not(.rvBot){opacity:0!important;animation:none!important;transition:opacity .32s}
+:is(.reef-calm,.calm) .rvl :is(.rvRays,.rvBong,.rvBong .fishSprite){animation:none!important}
+@media (prefers-reduced-motion:reduce){.rvl :is(.rvRays,.rvBong,.rvBong .fishSprite){animation:none!important}}
+/* ===== Cá đói thèm món gì, ăn no (22/12/2026) ===== */
+#feedAll>span{display:inline-flex;align-items:center;gap:2px}#feedAll>span+span{margin-left:8px}
+#feedAll .fdI{width:34px;height:34px;filter:drop-shadow(0 2px 3px #000b)}#feedAll .thieu b{color:#ff9d90}
+.swimFish.isHungry .fTag{left:50%;translate:-50% 0;bottom:-20px;filter:none}
+.swimFish.isHungry .fTag .fdI{display:block;width:30px;height:30px;filter:drop-shadow(0 0 5px #fff6cf) drop-shadow(0 2px 3px #000a);animation:them 1.5s ease-in-out infinite}
+@keyframes them{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.12)}}
+.fBar .fdI{width:20px;height:20px;margin:0 3px}
+.fdChip.can .portion i{animation:them 1.5s ease-in-out infinite;filter:drop-shadow(0 0 7px #ffe28a) drop-shadow(0 2px 3px #0008)}
+.reef-calm :is(.fTag .fdI,.fdChip.can .portion i){animation:none!important}
+#effects .pellet{width:28px;height:28px}
+.gokinh.gon{top:2.5%;scale:1 .24}.gokinh.gon.to{scale:2.1 .5}
+.no{position:absolute;translate:-50% -100%;display:flex;gap:7px;animation:noLen 1.5s ease-out both}
+.no b{width:15px;height:15px;border-radius:50%;background:#062a3a;box-shadow:0 0 0 2px #e6fbffcc}
+.no b.on{background:radial-gradient(circle at 35% 30%,#fff7d0,#ffcf4a 60%,#e39a1c);box-shadow:0 0 0 2px #fff3c4,0 0 12px #ffd44f}
+@keyframes noLen{0%{transform:translateY(12px) scale(.4);opacity:0}18%{transform:translateY(0) scale(1.2);opacity:1}30%{transform:scale(1)}75%{opacity:1}100%{transform:translateY(-26px);opacity:0}}

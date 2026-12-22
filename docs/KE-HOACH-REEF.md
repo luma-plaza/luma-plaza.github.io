@@ -194,3 +194,13 @@ Em đề xuất: luôn trả lại đủ tiền giống, trần 40 chỉ tính t
 **4. Đơn hàng:** em đề xuất chỉ ra đơn cho cá nuôi được ở bể đang có.
 
 **5. Tranh mới:** 8 cá nét cao và 3 cảnh bể, em viết phiếu cho Codex vẽ như trước. Độ hiếm do máy tô chất liệu nên không cần vẽ thêm 16 con.
+
+## Sau Đợt 7 (22/12/2026, theo góp ý của Sếp): cho ăn và mở cá
+
+Trạng thái: lên web 22/12 cùng `lpz-v325`. Chưa thử trên điện thoại thật.
+
+- **Mồi chìm chậm**: tảo 12 giây, trùn 10, tép 8,5 (trước đây đều 4 giây), mỗi loại một dáng rơi (`CHIM`, `CHAO` ở `fish/game/scene.js`).
+- **Ăn**: cá chọn một bên, khựng lại ngắm, lao tới, đớp ba miếng (`chew`), hiện hai chấm no, lượn mừng. Hướng mặt khi ăn do `target.face` trong `fish/core/shoal.js` giữ.
+- **Cá đói** hiện đúng món nó ăn; nút trên mặt nước ghi từng món và số con; chạm con đói là rắc riêng cho nó.
+- **Mua và mở cá** viết lại: nằm trong `#stage`, một cột; chỉ nút THẢ XUỐNG BỂ mới thả. Lỗi cũ: `kit/look.css` ép nút vàng `position:relative` nên nút đè chữ, và hẹn giờ 2,4 giây tự đóng.
+- **Kiểm**: `node tools/xem-reef.js <ảnh> an` và `mohop 360|390|390b|412` (chạy song song được).

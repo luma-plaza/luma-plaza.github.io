@@ -81,8 +81,8 @@
       }
       let dx = (clamp(x, marginX, 1-marginX) - p.x) * width;
       let dy = (clamp(y, marginY, 1-marginY) - p.y) * height;
-      const limit = speed * (gentle && !eating ? .55 : 1) * p.pace * (NET[p.kind] && !eating && !playing ? NET[p.kind].toc : 1) * (eating ? 3.4 : playing ? 2.35 : p.buddy ? 1.35 : 1);
-      const scale = limit / Math.max(eating && p.size ? p.size * .22 : size * .55, Math.hypot(dx, dy));
+      const limit = speed * (gentle && !eating ? .55 : 1) * p.pace * (NET[p.kind] && !eating && !playing ? NET[p.kind].toc : 1) * (eating ? 3.4 * (p.rush || 1) : playing ? 2.35 : p.buddy ? 1.35 : 1);
+      const scale = limit / Math.max(eating && p.size ? p.size * (p.rush > 1.2 ? .5 : .22) : size * .55, Math.hypot(dx, dy));
       dx *= scale;
       dy = dy * scale + Math.sin(p.phase) * 7;
       for (const q of school) {
@@ -94,8 +94,9 @@
         dx += a * push;
         dy += b * push;
       }
-      if (Math.abs(dx) > limit * .3) p.want = Math.sign(dx);   // hướng muốn bơi, có trước khi vận tốc đổi dấu: cá 3D quay đầu theo hướng này
-      const ease = 1 - Math.exp(-dt * (playing ? 5 : 2.6));
+      if (eating && target.face) p.want = target.face;         // sát mồi hoặc đang nhai: giữ mặt về phía mồi, không quay qua quay lại
+      else if (Math.abs(dx) > limit * .3) p.want = Math.sign(dx);   // hướng muốn bơi, có trước khi vận tốc đổi dấu: cá 3D quay đầu theo hướng này
+      const ease = 1 - Math.exp(-dt * (eating && p.rush > 1.2 ? 9 : playing ? 5 : 2.6));
       p.vx += (dx - p.vx) * ease;
       p.vy += (dy - p.vy) * ease;
       p.phase += dt * (2.5 + Math.hypot(p.vx,p.vy) * .04);

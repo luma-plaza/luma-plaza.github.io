@@ -333,6 +333,16 @@ LpLang.add({
   "Rương cổ · Kéo để di chuyển": "Ancient Chest · Drag to move",
   "Pha lê · Đổi màu tinh thể": "Crystal · Shifting crystal colors",
   "Pha lê · Kéo để di chuyển": "Crystal · Drag to move",
+  // mua, mở cá, cá thèm ăn
+  "MUA CÁ": "BUY FISH",
+  "Bán {0}": "Sells {0}",
+  "Có thể ra màu hiếm, bán tới ×8": "May hatch a rare color worth up to ×8",
+  "Chạm để mở ngay": "Tap to open now",
+  "Thèm {0}{1}": "Craves {0}{1}",
+  "Thèm": "Craves",
+  "{0}Săn cá nhỏ khi đói": "{0}Hunts small fish when hungry",
+  "{0} · giá ×{1}": "{0} · worth ×{1}",
+  "Cá đói hiện đúng món nó thèm. Chạm vào con cá đó để cho riêng nó ăn, hoặc kéo thức ăn vào bể. Cá ăn đủ 2 lần mới lớn hết.": "A hungry fish shows the food it craves. Tap that fish to feed just that one, or drag food into the tank. A fish needs 2 meals to grow up.",
   // chữ không dấu (công cụ quét không bắt được)
   "Ra sau": "Send back",
   // mô tả thức ăn (chú thích khi chạm giữ)
