@@ -557,6 +557,7 @@ html body .infoBtn{background:none!important;border:0!important;box-shadow:none!
 #stage .acts button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:60px;padding:8px 2px;background:none!important;border:0!important;box-shadow:none!important;color:#b7d3e6!important;font:600 11px/1 var(--font);letter-spacing:.02em}
 #stage .acts button+button{border-left:1px solid rgba(255,255,255,.1)!important}
 #stage .acts .ib{width:24px;height:24px}
+#stage .acts button[hidden]{display:none!important}
 #pfAch{display:flex;align-items:center;justify-content:center;gap:8px}#pfAch .ib{width:20px;height:20px}
 #pfNameSave{color:var(--gold-0)!important;background:none!important;border:0!important;box-shadow:none!important}
 html body .infoBtn{width:44px;height:44px;margin:-6px 0 -6px 2px}

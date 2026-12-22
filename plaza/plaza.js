@@ -1324,6 +1324,12 @@
   // Góp ý & Ghi công Plaza
   $('btnOpenFb').onclick = () => { openOvl('fbOvl', 'settings'); setTimeout(() => $('fbMsg').focus(), 120); };
   $('btnOpenCred').onclick = () => openOvl('credOvl', 'settings');
+  // Hướng dẫn cài ra màn hình (ẩn khi đã mở từ màn hình chính)
+  if ($('btnInstall')) {
+    const inst = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+    if (inst) $('btnInstall').hidden = true;
+    $('btnInstall').onclick = () => { const u = new URL('cai-dat.html', location.href).href; try { (window.top || window).location.href = u; } catch (e) { location.href = u; } };
+  }
   if ($('btnLobby3d')) $('btnLobby3d').onclick = () => { try { localStorage.removeItem('lpLobby'); } catch (e) {} go('sanh3d/index.html'); };
   if ($('btnGo3d')) $('btnGo3d').onclick = () => { try { localStorage.removeItem('lpLobby'); } catch (e) {} go('sanh3d/index.html'); };
   if (EMBED) {     // trong sảnh 3D: giữ listener postMessage mở/đóng bảng

@@ -65,7 +65,7 @@
     const ins = $('wbInstall');
     if (ins) ins.onclick = async () => {
       if (prompt) { prompt.prompt(); const r = await prompt.userChoice.catch(() => null); if (r && r.outcome === 'accepted') prompt = null; return; }
-      say(isIOS ? 'Bấm Chia sẻ trong Safari, chọn Thêm vào MH chính.' : 'Mở menu ⋮ của trình duyệt, chọn Cài đặt ứng dụng.');
+      location.href = selfSrc ? new URL('../cai-dat.html', selfSrc).href : 'cai-dat.html';
     };
     document.querySelectorAll('#wbStore button').forEach(b => b.onclick = () => say('Bản ' + b.dataset.s + ' đang làm. Tạm thời bấm "Cài vào máy" để có biểu tượng như app.'));
     const mk = $('wbMark');

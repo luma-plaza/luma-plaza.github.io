@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14050c">
+<meta name="description" content="Hướng dẫn cài LUMA Plaza ra màn hình chính iPhone, iPad và Android: mở như app, toàn màn hình, không cần cửa hàng.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LUMA Plaza">
+<meta property="og:title" content="Cài LUMA Plaza ra màn hình">
+<meta property="og:image" content="icons/icon-512.png">
+<title>Cài LUMA Plaza ra màn hình</title>
+<style>
+@font-face{font-family:"Be Vietnam Pro";src:url(fonts/bevietnam-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Be Vietnam Pro";src:url(fonts/bevietnam-SemiBold.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Be Vietnam Pro";src:url(fonts/bevietnam-Bold.woff2) format("woff2");font-weight:800;font-display:swap}
+:root{--g0:#fff4d6;--g1:#fde1a8;--g2:#fbc543;--g3:#dba92c;--g5:#98741c;--g7:#5a440c;--ink:#f6ead2;--mute:#cdb9a0;--wine:#3a0c1d;--bg:#0c0307}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;min-height:100dvh;color:var(--ink);font:400 16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(120% 55% at 50% -8%,#6a1832 0%,#3a0c1d 38%,#14050c 72%,var(--bg) 100%) fixed}
+main{max-width:450px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 20px calc(env(safe-area-inset-bottom) + 28px)}
+a{color:var(--g2)}
+.top{display:flex;align-items:center;gap:6px;margin:0 -8px}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;color:var(--g1);text-decoration:none;font-weight:600;font-size:15px}
+.back svg{width:22px;height:22px}
+.hero{text-align:center;margin:8px 0 18px}
+.hero img{width:132px;height:132px;border-radius:30px;display:block;margin:6px auto 14px;
+  box-shadow:0 18px 40px rgba(0,0,0,.6),0 0 0 1px rgba(253,225,168,.35),0 0 46px rgba(251,197,67,.22)}
+h1{margin:0;font-size:25px;line-height:1.2;font-weight:800;letter-spacing:.2px;
+  background:linear-gradient(180deg,var(--g0),var(--g2) 55%,var(--g3));-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
+.sub{margin:8px auto 0;color:var(--mute);font-size:15px;max-width:330px}
+.perks{display:flex;justify-content:center;gap:14px;margin:16px 0 4px;padding:0;list-style:none}
+.perks li{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12.5px;color:var(--g1);font-weight:600;width:92px;text-align:center;line-height:1.3}
+.perks svg{width:28px;height:28px;color:var(--g2)}
+/* chọn máy: gạch chân vàng, không hộp */
+.tabs{display:flex;justify-content:center;gap:8px;margin:20px 0 6px;border-bottom:1px solid rgba(219,169,44,.25)}
+.tabs button{appearance:none;background:none;border:0;color:var(--mute);font:800 16px/1 inherit;min-height:48px;padding:0 18px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:8px;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button svg{width:20px;height:20px}
+.tabs button[aria-selected="true"]{color:var(--g1);border-bottom-color:var(--g2);text-shadow:0 0 14px rgba(251,197,67,.45)}
+.mine{font-size:11px;font-weight:600;color:var(--g2);letter-spacing:.3px}
+/* nút cài nhanh */
+.go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;margin:18px 0 4px;border:0;border-radius:16px;cursor:pointer;
+  font:800 18px/1 inherit;color:#2a1a02;letter-spacing:.3px;text-shadow:0 1px 0 rgba(255,244,214,.6);
+  background:linear-gradient(180deg,var(--g1) 0%,var(--g2) 40%,var(--g3) 64%,var(--g2) 100%);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -3px 0 rgba(90,68,12,.35),0 0 0 1px rgba(0,0,0,.55),0 10px 26px rgba(219,169,44,.3)}
+.go svg{width:22px;height:22px}
+.go[hidden]{display:none}
+.or{text-align:center;color:var(--mute);font-size:13px;margin:10px 0 0}
+/* các bước: huy hiệu số + chữ nổi */
+ol.steps{list-style:none;margin:16px 0 0;padding:0;counter-reset:s}
+ol.steps>li{position:relative;padding:0 0 22px 58px;counter-increment:s}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:-2px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+  font:800 18px/1 "Be Vietnam Pro",sans-serif;color:#2a1a02;background:radial-gradient(circle at 38% 30%,var(--g0),var(--g2) 45%,var(--g5));
+  box-shadow:0 0 0 2px rgba(58,12,29,.9),0 0 0 3px rgba(253,225,168,.5),0 6px 14px rgba(0,0,0,.5)}
+ol.steps>li:not(:last-child)::after{content:"";position:absolute;left:19px;top:44px;bottom:4px;width:2px;background:linear-gradient(var(--g3),rgba(219,169,44,0))}
+.steps b{display:block;font-size:17px;font-weight:800;color:#fff4e2;line-height:1.3;margin-top:6px}
+.steps p{margin:4px 0 0;color:var(--mute);font-size:14.5px}
+.k{display:inline-flex;align-items:center;gap:5px;padding:1px 8px 1px 6px;border-radius:8px;vertical-align:-3px;white-space:nowrap;
+  color:#1d1d1f;background:#f2f2f7;font:600 13.5px/1.6 -apple-system,"Segoe UI",Roboto,sans-serif}
+.k svg{width:16px;height:16px;color:#0a84ff}
+.k.and svg{color:#3c4043}
+.shot{display:block;margin:10px 0 0;width:100%;max-width:300px}
+.note{display:flex;gap:10px;align-items:flex-start;margin:4px 0 0;color:var(--mute);font-size:14px}
+.note svg{flex:none;width:20px;height:20px;color:var(--g2);margin-top:2px}
+h2{font-size:15px;color:var(--g1);font-weight:800;margin:26px 0 6px;letter-spacing:.3px}
+/* cảnh báo trình duyệt trong Zalo/Facebook */
+.warn{margin:16px 0 0;padding:14px 0 14px 16px;border-left:3px solid #ff8a5c;color:#ffe2d2}
+.warn b{display:block;color:#ffb48f;font-size:16px;margin-bottom:4px}
+.warn button{margin-top:10px}
+.ghost{appearance:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;cursor:pointer;
+  background:none;color:var(--g1);font:700 15px/1 inherit;border:1px solid rgba(253,225,168,.45)}
+.ghost svg{width:18px;height:18px}
+.done{text-align:center;margin:20px 0}
+.done b{display:block;font-size:20px;color:var(--g1)}
+.done[hidden],[hidden]{display:none!important}
+.foot{margin-top:28px;text-align:center;color:#8f7c6a;font-size:12.5px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translateX(-50%);padding:10px 16px;border-radius:12px;
+  background:#2a0a16f2;color:var(--g0);font-weight:600;font-size:14px;box-shadow:0 8px 24px #000a,0 0 0 1px rgba(219,169,44,.5);opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media (max-width:370px){h1{font-size:22px}.hero img{width:112px;height:112px;border-radius:26px}.perks{gap:4px}.tabs button{padding:0 12px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></symbol>
+  <symbol id="i-plusq" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.6"/><path d="M10.5 18.5h3"/></symbol>
+  <symbol id="i-apple" viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.6zM14.1 5.6c.6-.8 1.1-1.9 1-3-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.9 1.1.1 2.1-.5 2.7-1.3z"/></symbol>
+  <symbol id="i-android" viewBox="0 0 24 24" fill="currentColor"><path d="M7.2 9.5h9.6c.6 0 1 .4 1 1V17c0 .6-.4 1-1 1h-.8v2.3a1.2 1.2 0 0 1-2.4 0V18h-3.2v2.3a1.2 1.2 0 0 1-2.4 0V18h-.8c-.6 0-1-.4-1-1v-6.5c0-.6.4-1 1-1zM4.6 9.6c.7 0 1.2.5 1.2 1.2v4.6a1.2 1.2 0 0 1-2.4 0v-4.6c0-.7.5-1.2 1.2-1.2zm14.8 0c.7 0 1.2.5 1.2 1.2v4.6a1.2 1.2 0 0 1-2.4 0v-4.6c0-.7.5-1.2 1.2-1.2zM8.3 3.2l.9 1.5A6 6 0 0 1 12 4c1 0 2 .2 2.8.7l.9-1.5a.3.3 0 0 1 .5.3l-.9 1.5A5.4 5.4 0 0 1 17.8 8.7H6.2a5.4 5.4 0 0 1 2.5-3.7l-.9-1.5a.3.3 0 0 1 .5-.3zM9.6 6.4a.7.7 0 1 0 0 1.4.7.7 0 0 0 0-1.4zm4.8 0a.7.7 0 1 0 0 1.4.7.7 0 0 0 0-1.4z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-free" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol>
+</svg>
+
+<main>
+  <div class="top"><a class="back" href="index.html"><svg><use href="#i-back"/></svg>Về Plaza</a></div>
+
+  <header class="hero">
+    <img src="icons/icon-512.png" width="132" height="132" alt="Biểu tượng LUMA Plaza">
+    <h1>Cài LUMA Plaza<br>ra màn hình</h1>
+    <p class="sub">Bấm biểu tượng là vào chơi ngay, như một app thật. Miễn phí, không cần cửa hàng.</p>
+    <ul class="perks">
+      <li><svg><use href="#i-full"/></svg>Toàn màn hình</li>
+      <li><svg><use href="#i-bolt"/></svg>Mở nhanh hơn</li>
+      <li><svg><use href="#i-free"/></svg>Không tốn dung lượng</li>
+    </ul>
+  </header>
+
+  <section class="done" id="done" hidden>
+    <b>Bạn đang mở từ màn hình chính</b>
+    <p class="sub">LUMA Plaza đã được cài. Chúc chơi vui!</p>
+    <a class="go" href="index.html" style="text-decoration:none">Vào Plaza</a>
+  </section>
+
+  <div id="guide">
+    <section class="warn" id="inapp" hidden>
+      <b>Bạn đang mở trong <span id="appName">ứng dụng</span></b>
+      Trình duyệt bên trong Zalo / Facebook / Messenger không cài được. Bấm <b style="display:inline;font-size:inherit">⋯</b> hoặc <b style="display:inline;font-size:inherit">⋮</b> ở góc màn hình, chọn <b style="display:inline;font-size:inherit">Mở bằng trình duyệt</b> (<span id="needBr">Safari</span>), rồi làm theo các bước dưới.
+      <div><button class="ghost" id="copy"><svg><use href="#i-link"/></svg>Chép đường dẫn</button></div>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button role="tab" id="tIos" aria-controls="pIos" aria-selected="true"><svg><use href="#i-apple"/></svg>iPhone · iPad</button>
+      <button role="tab" id="tAnd" aria-controls="pAnd" aria-selected="false"><svg><use href="#i-android"/></svg>Android</button>
+    </nav>
+
+    <!-- iPhone / iPad -->
+    <section id="pIos" role="tabpanel" aria-labelledby="tIos">
+      <ol class="steps">
+        <li><b>Mở trang này bằng Safari</b>
+          <p>Trang web: <a href="./" id="siteLink">LUMA Plaza</a>. Trên iOS 16.4 trở lên, Chrome cũng làm được (nút Chia sẻ nằm ở thanh địa chỉ).</p></li>
+        <li><b>Bấm nút Chia sẻ <span class="k"><svg><use href="#i-share"/></svg>Chia sẻ</span></b>
+          <p>iPhone: ở thanh dưới cùng, giữa màn hình. iPad: ở góc trên bên phải. Không thấy thanh? Chạm nhẹ vào cuối màn hình hoặc kéo trang lên.</p></li>
+        <li><b>Chọn <span class="k"><svg><use href="#i-plusq"/></svg>Thêm vào MH chính</span></b>
+          <p>Kéo danh sách lên một chút nếu chưa thấy. Máy cài tiếng Anh sẽ ghi <i>Add to Home Screen</i>.</p></li>
+        <li><b>Bấm <span class="k">Thêm</span> ở góc trên bên phải</b>
+          <p>Biểu tượng vương miện vàng <b style="display:inline;font-size:inherit">LUMA Plaza</b> sẽ hiện trên màn hình chính. Từ giờ mở game bằng biểu tượng này.</p></li>
+      </ol>
+      <p class="note"><svg><use href="#i-info"/></svg><span>Bật <b>Mở dưới dạng ứng dụng web</b> nếu máy hỏi (iOS 26) để chơi toàn màn hình, không có thanh địa chỉ.</span></p>
+    </section>
+
+    <!-- Android -->
+    <section id="pAnd" role="tabpanel" aria-labelledby="tAnd" hidden>
+      <button class="go" id="fast" hidden><svg><use href="#i-down"/></svg>Cài ngay · 1 chạm</button>
+      <p class="or" id="orTxt" hidden>Hoặc làm tay theo các bước:</p>
+      <ol class="steps">
+        <li><b>Mở trang này bằng Chrome</b>
+          <p>Trang web: <a href="./">LUMA Plaza</a>. Máy Samsung có thể dùng Samsung Internet (xem cuối trang).</p></li>
+        <li><b>Bấm nút menu <span class="k and"><svg><use href="#i-dots"/></svg></span> ở góc trên bên phải</b>
+          <p>Ba chấm dọc, cạnh thanh địa chỉ.</p></li>
+        <li><b>Chọn <span class="k and"><svg><use href="#i-phone"/></svg>Thêm vào màn hình chính</span></b>
+          <p>Có máy ghi <i>Cài đặt ứng dụng</i> hoặc <i>Install app</i>, chọn cái đó cũng được.</p></li>
+        <li><b>Bấm <span class="k and">Cài đặt</span> để xác nhận</b>
+          <p>Biểu tượng vương miện vàng <b style="display:inline;font-size:inherit">LUMA Plaza</b> sẽ có trên màn hình chính và trong danh sách ứng dụng.</p></li>
+      </ol>
+      <h2>Samsung Internet</h2>
+      <p class="note"><svg><use href="#i-menu"/></svg><span>Bấm <span class="k and"><svg><use href="#i-menu"/></svg></span> ở thanh dưới, chọn <b>Thêm trang vào</b>, rồi <b>Màn hình chính</b>.</span></p>
+    </section>
+
+    <h2>Hỏi nhanh</h2>
+    <p class="note"><svg><use href="#i-info"/></svg><span><b>Vàng, Chip, bạn bè có mất không?</b> Không. Bản trên màn hình dùng chung dữ liệu với trang web. Đăng nhập Google trong Cài đặt để giữ khi đổi máy.</span></p>
+    <p class="note"><svg><use href="#i-info"/></svg><span><b>Gỡ thế nào?</b> Chạm giữ biểu tượng, chọn Xóa (iPhone) hoặc Gỡ cài đặt (Android), như mọi app.</span></p>
+    <p class="note"><svg><use href="#i-info"/></svg><span><b>Có bản trên App Store / Google Play không?</b> Đang làm. Khi có, bạn vẫn giữ nguyên tài khoản Google.</span></p>
+  </div>
+
+  <p class="foot">LUMA Plaza · tiền ảo, chỉ để giải trí · 16+ · <a href="privacy.html">Quyền riêng tư</a></p>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var ua = navigator.userAgent || '';
+  var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isAnd = /Android/i.test(ua);
+  var standalone = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+  var inApp = /FBAN|FBAV|FB_IAB|Instagram|Zalo|Line\/|TikTok|musical_ly/i.test(ua);
+  var site = new URL('./', location.href).href;
+  $('siteLink').textContent = site.replace(/^https?:\/\//, '').replace(/\/$/, '');
+
+  function toast(m) { var t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.k); toast.k = setTimeout(function () { t.classList.remove('on'); }, 2600); }
+
+  function pick(which) {
+    var ios = which === 'ios';
+    $('tIos').setAttribute('aria-selected', ios); $('tAnd').setAttribute('aria-selected', !ios);
+    $('pIos').hidden = !ios; $('pAnd').hidden = ios;
+    $('needBr').textContent = ios ? 'Safari' : 'Chrome';
+  }
+  $('tIos').onclick = function () { pick('ios'); };
+  $('tAnd').onclick = function () { pick('and'); };
+  pick(isAnd ? 'and' : 'ios');
+  var mine = isIOS ? $('tIos') : isAnd ? $('tAnd') : null;
+  if (mine) { var s = document.createElement('span'); s.className = 'mine'; s.textContent = '· máy bạn'; mine.appendChild(s); }
+
+  if (standalone) { $('done').hidden = false; $('guide').hidden = true; }
+  if (inApp) {
+    $('inapp').hidden = false;
+    $('appName').textContent = /Zalo/i.test(ua) ? 'Zalo' : /Instagram/i.test(ua) ? 'Instagram' : /TikTok|musical_ly/i.test(ua) ? 'TikTok' : /FB|Messenger/i.test(ua) ? 'Facebook / Messenger' : 'ứng dụng khác';
+  }
+  $('copy').onclick = function () {
+    var done = function () { toast('Đã chép. Dán vào Safari hoặc Chrome nhé.'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(site).then(done, function () { prompt('Chép đường dẫn này:', site); });
+    else prompt('Chép đường dẫn này:', site);
+  };
+
+  // Android/Chrome: nút cài 1 chạm khi trình duyệt cho phép
+  var ev = null;
+  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ev = e; $('fast').hidden = false; $('orTxt').hidden = false; });
+  $('fast').onclick = function () {
+    if (!ev) return;
+    ev.prompt();
+    ev.userChoice.then(function (r) { if (r && r.outcome === 'accepted') { ev = null; $('fast').hidden = true; $('orTxt').hidden = true; } });
+  };
+  addEventListener('appinstalled', function () { toast('Đã cài LUMA Plaza. Mở từ màn hình chính nhé!'); $('fast').hidden = true; $('orTxt').hidden = true; });
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+})();
+</script>
+</body>
+</html>
