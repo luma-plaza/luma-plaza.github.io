@@ -193,6 +193,7 @@
     } finally { syncing = false; }
   }
 
+  LumaShop.init({ ls, st: () => st, saveSt, paint: () => paint(), loggedIn, api, applyServerVault, syncWallet, toast, esc, fmt: C.fmt, anh: () => avatarUrl(heroArt()) });
   async function doLogin(idToken) {
     const r = await api('POST', '/auth', { idToken });
     if (!r.ok || !r.data.token) throw new Error('auth');
@@ -202,7 +203,7 @@
     if (ls.get('lpSrvWho') !== acct.email) ls.del('lpSrvW');       // tài khoản khác: mốc khớp ví cũ không dùng được
     ls.set('lpSrvWho', acct.email);
     await syncWallet(false);
-    paint();
+    paint(); LumaShop.luuMay();
     toast('Đã đăng nhập ' + (acct.email || 'Google') + ' · ví đã đồng bộ.');
   }
 
@@ -741,6 +742,7 @@
     const on = loggedIn();
     $('lAv').style.backgroundImage = `url(${avatarUrl(heroArt())})`;
     { const rk = LumaHuy.cua(), e = $('lMyLv'); if (+e.dataset.r !== rk) { e.dataset.r = rk; e.innerHTML = LumaHuy.html(rk, 'nho'); } }   // avatar hiện rank LUMA CARD, cấp Plaza ở dòng dưới tên
+    { const k = LumaShop.khung(); document.documentElement.style.setProperty('--khung', k ? `url(${k})` : 'none'); document.body.classList.toggle('coKhung', !!k); }   // khung ảnh: theo rank hoặc mua ở Shop Plaza
     $('lXp').style.width = prog.pct + '%';
     $('lName').textContent = heroName();
     $('acctBadge').textContent = `Cấp ${prog.lv}` + (on ? ' ✓' : '');
@@ -761,7 +763,7 @@
     if (!$('vaultOvl').hidden) paintVaultModal();
     if (EMBED) {
       const td = today(), ci = st.checkin || {}, info = C.parseDay(td);
-      toParent({ hud: { gold: st.gold, chips: st.chips, lv: prog.lv, rk: LumaHuy.cua(), avatar: avatarUrl(heroArt()).replace(/^img\//, '../img/'), name: heroName(),
+      toParent({ hud: { gold: st.gold, chips: st.chips, lv: prog.lv, rk: LumaHuy.cua(), khung: LumaShop.khung(), avatar: avatarUrl(heroArt()).replace(/^img\//, '../img/'), name: heroName(),
         xpPct: $('lXp') ? $('lXp').style.width : '0%', sub: $('acctBadge') ? $('acctBadge').textContent : 'Cấp 1',
         dailyReady: !(ci.month === info.ym && (ci.days || []).indexOf(info.d) >= 0) && ls.get('lpCiSeen') !== td, luckyN: luckyLeft(), friendsN: Number(($('frN') && !$('frN').hidden && $('frN').textContent) || 0), questN: qUnseen() + aUnseen() } });
     }
@@ -863,7 +865,7 @@
 
   let opening = false, qWant = 'quest';
   function closeAll() {
-    ['checkinOvl', 'vaultOvl', 'friendsOvl', 'settingsOvl', 'fbOvl', 'credOvl', 'gameOvl', 'profileOvl', 'guideOvl', 'luckyOvl'].forEach(id => { $(id).hidden = true; });
+    ['checkinOvl', 'vaultOvl', 'shopOvl', 'friendsOvl', 'settingsOvl', 'fbOvl', 'credOvl', 'gameOvl', 'profileOvl', 'guideOvl', 'luckyOvl'].forEach(id => { $(id).hidden = true; });
     document.querySelectorAll('#ltabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'hub'));
     frChat = ''; LumaDM.close();
     if (EMBED && !opening) toParent({ closed: 1 });
@@ -874,6 +876,7 @@
     if (tabName) document.querySelectorAll('#ltabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tabName));
     if (window.LumaSound && !EMBED_SILENT) LumaSound.open();
     if (id === 'vaultOvl') { paintVaultModal(); if (window.LumaGuide) LumaGuide.mark('vault'); }
+    if (id === 'shopOvl') { LumaShop.paint(); if (window.LumaGuide) LumaGuide.mark('vault'); }
     if (id === 'guideOvl') { paintGuide(); setQTab(qWant); qWant = 'quest'; }
     if (id === 'checkinOvl') { ls.set('lpCiSeen', today()); paint(); }
     if (id === 'checkinOvl') paintCheckin();
@@ -1056,7 +1059,7 @@
   // ---------- Hướng dẫn người mới: Hành trình tân thủ (kit/guide.js) ----------
   function guideStep(t) {
     if (t.act === 'checkin') openOvl('checkinOvl', 'checkin');
-    else if (t.act === 'vault') openOvl('vaultOvl', 'vault');
+    else if (t.act === 'shop') openOvl('shopOvl', 'hub');
     else if (t.go) go(t.go);
   }
   function qRow(o) {
@@ -1255,6 +1258,7 @@
     else doCheckin();
   };
   $('btnGold').onclick = $('btnChip').onclick = () => openOvl('vaultOvl', 'vault');
+  $('vShop').onclick = () => openOvl('shopOvl', 'hub');
   if ($('evVault')) $('evVault').onclick = () => openOvl('vaultOvl', 'vault');
   $('lMe').onclick = $('lWho').onclick = () => openOvl('profileOvl', 'hub');
   function saveNameNow() {
@@ -1338,7 +1342,7 @@
     }
     addEventListener('message', e => {
       if (e.origin !== location.origin || !e.data || !e.data.lp) return;
-      const m = { vault: ['vaultOvl', 'vault'], checkin: ['checkinOvl', 'checkin'], friends: ['friendsOvl', 'friends'], settings: ['settingsOvl', 'settings'], profile: ['profileOvl', 'hub'],
+      const m = { vault: ['vaultOvl', 'vault'], shop: ['shopOvl', 'hub'], checkin: ['checkinOvl', 'checkin'], friends: ['friendsOvl', 'friends'], settings: ['settingsOvl', 'settings'], profile: ['profileOvl', 'hub'],
         feedback: ['fbOvl', 'settings'], credits: ['credOvl', 'settings'], guide: ['guideOvl', 'hub'] }[e.data.open];
       if (/^chat:/.test(e.data.open)) openFriendChat(e.data.open.slice(5)); else if (e.data.open === 'events') openOvl('guideOvl', 'events'); else if (e.data.open === 'lucky') openEvents(); else if (m) openOvl(m[0], m[1]); else if (e.data.close) closeAll();
     });
@@ -1404,7 +1408,7 @@
   if (EMBED) toParent({ ready: 1 });
   dragScroll($('zones'), 'x');
   dragScroll($('pgHome'), 'y');
-  if (loggedIn()) syncWallet(false);
+  if (loggedIn()) syncWallet(false).then(() => LumaShop.luuMay());
   setTimeout(() => { frPoll(false); setInterval(() => frPoll(!$('friendsOvl').hidden), 30000); }, 1600);
 
   // Hỗ trợ mở thẳng bảng từ link của game con (?open=settings|feedback|credits|friends)

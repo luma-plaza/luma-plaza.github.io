@@ -57,15 +57,17 @@
     { id: 'back-ruby', slot: 'back', tier: 4, name: 'Lưng bài Ren hồng ngọc', gold: 680, desc: 'Men onyx, ren vàng chạm lộng, ruby giữa tâm.' },
     { id: 'back-celestial', slot: 'back', tier: 5, name: 'Lưng bài Thiên văn', gold: 1600, desc: 'La bàn thiên văn vàng giữa trời đêm tím than.' },
 
+    // khung ảnh đại diện: dùng chung cả Plaza, bán ở Shop Plaza (plaza/shop.js), không bán trong shop Card. frame-rank: tự đổi theo rank, xem frameOf
+    { id: 'frame-rank', slot: 'frame', tier: 1, name: 'Khung theo rank', gold: 0, desc: 'Tự đổi theo rank LUMA CARD: Đồng, Bạc, Vàng, Bạch kim, Kim cương.' },
     { id: 'frame-none', slot: 'frame', tier: 1, name: 'Không khung', gold: 0, desc: 'Ảnh đại diện để trơn.' },
-    { id: 'frame-silver', slot: 'frame', tier: 1, name: 'Khung Bạc', chips: 50000, desc: 'Vòng bạc đánh bóng, gọn và sáng.' },
+    { id: 'frame-silver', slot: 'frame', tier: 1, name: 'Khung Bạc', gold: 40, desc: 'Vòng bạc đánh bóng, gọn và sáng.' },
     { id: 'frame-rose', slot: 'frame', tier: 2, name: 'Khung Vàng hồng', gold: 110, desc: 'Vàng hồng khắc dây lá mảnh.' },
     { id: 'frame-gold', slot: 'frame', tier: 2, name: 'Khung Vàng', gold: 120, desc: 'Vàng 18K viền vát, bốn viên đá nhỏ.' },
     { id: 'frame-laurel', slot: 'frame', tier: 3, name: 'Khung Nguyệt quế', gold: 300, desc: 'Vòng nguyệt quế vàng buộc nơ tím.' },
     { id: 'frame-quads', slot: 'frame', tier: 4, name: 'Khung Tứ Quý', gold: -1, unlock: 'win-quads', desc: 'Bốn chất bài vàng đính ruby. Chỉ mở khi thắng bằng Tứ quý.' },
     { id: 'frame-crown', slot: 'frame', tier: 4, name: 'Khung Vương miện', gold: 750, desc: 'Vàng chạm trổ, vương miện ruby trên đỉnh.' },
     { id: 'frame-phoenix', slot: 'frame', tier: 5, name: 'Khung Phượng lửa', gold: 1800, desc: 'Đôi cánh lửa hồng ngọc ôm quanh ảnh.' },
-    // khung thưởng của hệ Rank: không bán, game/rank.js trao. week: chỉ dùng tới giờ ghi trong owned
+    // khung của hệ Rank: không bán, hiện qua frame-rank. week: chỉ dùng tới giờ ghi trong owned
     { id: 'frame-rk0', slot: 'frame', tier: 1, name: 'Khung Rank Đồng', gold: -1, unlock: 'rank', how: 'Nhận sau tuần đầu chơi đủ 30 ván', desc: 'Đồng đỏ khắc vòng nguyệt quế.' },
     { id: 'frame-rk1', slot: 'frame', tier: 2, name: 'Khung Rank Bạc', gold: -1, unlock: 'rank', how: 'Nhận khi lên tới rank 16', desc: 'Bạc chạm hoa văn trên men xanh đêm.' },
     { id: 'frame-rk2', slot: 'frame', tier: 3, name: 'Khung Rank Vàng', gold: -1, unlock: 'rank', how: 'Nhận khi lên tới rank 12', desc: 'Mặt trời vàng 18K nạm ruby.' },
@@ -79,12 +81,12 @@
     { id: 'chip-crystal', slot: 'chip', tier: 3, name: 'Chip Pha lê', gold: 300, desc: 'Pha lê xanh băng, cạnh giác lấp lánh.', look: { den: [['#2a4a7a', '#7ab6f4'], ['#3a6aa8', '#a8d4ff'], ['#5a8ac8', '#cfe8ff'], ['#8ab8e8', '#eef8ff'], ['#c8e4ff', '#ffffff']] } },
     { id: 'chip-obsidian', slot: 'chip', tier: 4, name: 'Chip Obsidian', gold: 620, desc: 'Đá obsidian đen bóng khảm vàng.', look: { den: [['#0a0a0c', '#c9a040'], ['#18181c', '#dba92c'], ['#26262c', '#fbc543'], ['#34343c', '#fde1a8'], ['#44444c', '#fef4e0']] } },
     { id: 'chip-sun', slot: 'chip', tier: 5, name: 'Chip Mặt trời', gold: 1500, desc: 'Vàng ròng chạm mặt trời, viền hồng ngọc.', look: { den: [['#8a1c3c', '#fbc543'], ['#b98e24', '#fef4e0'], ['#dba92c', '#fff6dc'], ['#fbc543', '#ffffff'], ['#fde1a8', '#ffffff']] } }];
-  var DEFAULT = { back: 'back-classic', felt: 'felt-stone', frame: 'frame-none', chip: 'chip-classic' };
+  var DEFAULT = { back: 'back-classic', felt: 'felt-stone', frame: 'frame-rank', chip: 'chip-classic' };
   // bộ trọn gói: mua cả bộ rẻ hơn BUNDLE_OFF (chỉ tính món chưa có)
   var BUNDLES = [
-    { id: 'b-night', tier: 4, name: 'Bộ Hoàng kim Đêm', items: ['felt-onyx', 'back-ruby', 'frame-crown', 'chip-obsidian'] },
-    { id: 'b-garden', tier: 3, name: 'Bộ Vườn ngọc', items: ['felt-emerald', 'back-peacock', 'frame-laurel', 'chip-crystal'] },
-    { id: 'b-cosmos', tier: 5, name: 'Bộ Thiên hà', items: ['felt-nebula', 'back-celestial', 'frame-phoenix', 'chip-sun'] }];
+    { id: 'b-night', tier: 4, name: 'Bộ Hoàng kim Đêm', items: ['felt-onyx', 'back-ruby', 'chip-obsidian'] },
+    { id: 'b-garden', tier: 3, name: 'Bộ Vườn ngọc', items: ['felt-emerald', 'back-peacock', 'chip-crystal'] },
+    { id: 'b-cosmos', tier: 5, name: 'Bộ Thiên hà', items: ['felt-nebula', 'back-celestial', 'chip-sun'] }];
   var BUNDLE_OFF = .2, FEAT_OFF = .2, FEAT_N = 3;
 
   // ---- nhiệm vụ ----
@@ -123,7 +125,7 @@
     return { v: 2, chips: START_CHIPS, gold: 0, earnedGold: 0, earnedChips: START_CHIPS, owned: {}, eq: Object.assign({}, DEFAULT),
       login: { day: '', streak: 0 }, bail: { day: '', n: 0, at: 0 }, stats: {},
       daily: { day: '', ids: [], prog: {}, claimed: {} }, main: { i: 0, prog: 0 }, side: { prog: {}, claimed: {} },
-      chest: { at: 0 }, slot: { day: '', free: 0 }, league: { week: '', tier: 0, earn: 0 } /* hạng cũ, chỉ để quy đổi sang rank */, guess: { day: '', free: 0, last: [] } };
+      chest: { at: 0 }, slot: { day: '', free: 0 }, league: { week: '', tier: 0, earn: 0 } /* hạng cũ, chỉ để quy đổi sang rank */, guess: { day: '', free: 0, last: [] }, frRk: 1 /* khung đã theo rank */ };
   }
   function dayNum(d) { var p = String(d).split('-'); return Math.round(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 864e5); }
   function addGold(s, n) { s.gold = (s.gold || 0) + n; if (n > 0) s.earnedGold = (s.earnedGold || 0) + n; }
@@ -158,7 +160,7 @@
   function owns(s, id) { var it = item(id); return !!it && ((!it.chips && it.gold === 0) || (it.week ? s.owned[id] > Date.now() : !!s.owned[id])); }
   // món nổi bật hôm nay: FEAT_N món tầng ≥3 trả bằng Vàng, xoay theo ngày UTC (cùng ngày ra cùng bộ, máy chủ tính giống)
   function featured(day) {
-    var pool = COSMETIC.filter(function (c) { return c.tier >= 3 && c.gold > 0; }), d = dayNum(day), out = [], i = 0;
+    var pool = COSMETIC.filter(function (c) { return c.tier >= 3 && c.gold > 0 && c.slot !== 'frame'; }), d = dayNum(day), out = [], i = 0;
     while (out.length < FEAT_N && i < 50) { var c = pool[(d * 5 + i * 7) % pool.length]; if (out.indexOf(c.id) < 0) out.push(c.id); i++; }
     return out;
   }
@@ -192,6 +194,13 @@
 
   // món mượn theo tuần đã hết hạn: đeo lại món trước đó
   function unequip(s, slot) { var b = item(s.eqBack); s.eq[slot] = b && b.slot === slot && !b.week && owns(s, b.id) ? b.id : DEFAULT[slot]; s.eqAt = Date.now(); }
+
+  // hình khung đang hiện quanh ảnh: '' là không khung. Theo rank thì lấy khung của bậc hiện tại, đang là Quán quân thì khung Quán quân
+  function frameOf(s, rank) {
+    var f = s.eq.frame; if (f === 'frame-none') return '';
+    if (f !== 'frame-rank' && item(f) && owns(s, f)) return f;
+    return owns(s, 'frame-champ') ? 'frame-champ' : 'frame-rk' + Math.floor((20 - Math.max(1, Math.min(20, Math.floor(rank) || 20))) / 4);
+  }
 
   // 3 nhiệm vụ ngày, chọn theo ngày (cùng ngày ra cùng bộ, khỏi lưu ngẫu nhiên)
   function dailyIds(today) { var d = dayNum(today), out = [], i = 0; while (out.length < 3) { var q = DAILY_POOL[(d * 7 + i * 5) % DAILY_POOL.length]; if (out.indexOf(q.id) < 0) out.push(q.id); i++; } return out; }
@@ -301,12 +310,13 @@
   function unpack(str) {
     try {
       var o = JSON.parse(str); if (!o || typeof o.d !== 'string' || o.h !== hash('lp:' + o.d + ':♠')) return fresh();
-      var s = migrate(Object.assign(fresh(), JSON.parse(o.d))); s.eq = Object.assign({}, DEFAULT, s.eq);
+      var d = JSON.parse(o.d), s = migrate(Object.assign(fresh(), d)); s.eq = Object.assign({}, DEFAULT, s.eq);
+      if (!d.frRk && /^frame-(none|rk\d)$/.test(s.eq.frame)) s.eq.frame = 'frame-rank';   // một lần: ai chưa đeo khung mua thì chuyển sang khung theo rank
       Object.keys(s.eq).forEach(function (k) { if (!owns(s, s.eq[k])) unequip(s, k); });
       return s;
     } catch (e) { return fresh(); }
   }
-  return { fresh: fresh, login: login, bailout: bailout, spendChips: spendChips, addChips: addChips, addGold: addGold, spendGold: spendGold, exchange: exchange, EXCHANGE: EXCHANGE, GEM_CHIPS: GEM_CHIPS, migrate: migrate, throwItem: throwItem, throwCost: throwCost, buy: buy, equip: equip, unequip: unequip, owns: owns, item: item, price: price, featured: featured, bundle: bundle, bundlePrice: bundlePrice, buyBundle: buyBundle, TIERS: TIERS, BUNDLES: BUNDLES, FEAT_OFF: FEAT_OFF, BUNDLE_OFF: BUNDLE_OFF,
+  return { fresh: fresh, login: login, bailout: bailout, spendChips: spendChips, addChips: addChips, addGold: addGold, spendGold: spendGold, exchange: exchange, EXCHANGE: EXCHANGE, GEM_CHIPS: GEM_CHIPS, migrate: migrate, throwItem: throwItem, throwCost: throwCost, buy: buy, equip: equip, unequip: unequip, frameOf: frameOf, owns: owns, item: item, price: price, featured: featured, bundle: bundle, bundlePrice: bundlePrice, buyBundle: buyBundle, TIERS: TIERS, BUNDLES: BUNDLES, FEAT_OFF: FEAT_OFF, BUNDLE_OFF: BUNDLE_OFF,
     record: record, quests: quests, chestLeft: chestLeft, openChest: openChest, spin: spin, slotEval: slotEval, slotFree: slotFree,
     emotes: emotes, EMO: EMO, guess: guess, guessFree: guessFree, GUESS: GUESS, weekId: weekId, seeded: seeded, CHEST: CHEST, SLOT: SLOT,
      claim: claim, pack: pack, unpack: unpack,

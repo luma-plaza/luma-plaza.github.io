@@ -95,16 +95,19 @@ export const DUNG = {
     for (const x of [-1, 1]) { daNgam(A, x * 1.6, .35, .1, .3, rd, 0x33405c); daNgam(A, x * 1.9, .25, -.15, .3, rd, 0x2a3650); sanHo(A, x * 1.55, .45, .12, .9, 0x9c2348, 0xff8da0, rd); sanHo(A, x * 1.88, .35, .0, .75, 0x137a72, 0x7ff5df, rd); sanHo(A, x * 1.32, .3, .3, .5, 0xb8571c, 0xffc07a, rd); }
     for (const x of [-2.75, 2.75]) { be((v, g, m, n) => A(v, g.translate(x, 0, .35), m, n), .27, .9); A('vang', tien([[0, .9], [.13, .9], [.1, .96], [.2, 1.1], [.29, 1.32], [.27, 1.5], [.13, 1.64], [.12, 1.7], [.2, 1.78]], 32).translate(x, 0, .35)); }
   },
-  vault(A, rd) {
-    A('bong', hop(1.56, 1.66, 1.1, .07, 0, .95, 0, 3), 0x17141f); for (const x of [-.6, .6]) for (const z of [-.38, .38]) A('vang', tien([[0, 0], [.1, 0], [.12, .04], [.08, .12], [0, .12]], 16).translate(x, 0, z));
-    for (const y of [.17, 1.73]) A('vang', hop(1.6, .06, 1.14, .025, 0, y, 0)); for (const x of [-.75, .75]) for (const z of [-.52, .52]) A('vang', hop(.07, 1.52, .07, .025, x, .95, z));
-    const cua = (v, g, m) => A(v, g.rotateX(Math.PI / 2).translate(0, .95, .54), m);
-    cua('vang', tien([[.62, 0], [.62, .05], [.58, .08], [.5, .08], [.48, .05]], 56)); cua('bong', tien([[.5, .04], [.46, .1], [.3, .12], [0, .12]], 48), 0x2a2432); cua('vang', vong(.36, .012, .115, 48));
-    for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; cua('vang', tru(.028, .034, .05, Math.cos(a) * .55, .1, Math.sin(a) * .55, 10)); }
-    cua('vang', tru(.075, .09, .12, 0, .17, 0, 20)); cua('vang', vong(.25, .024, .2, 40)); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; cua('vang', tru(.016, .016, .25, 0, .125, 0, 8).rotateZ(-Math.PI / 2).rotateY(a).translate(0, .2, 0)); cua('vang', cau(.036, Math.cos(a) * .26, .2, Math.sin(a) * .26, 10)); }
-    const thoi = (x, y, z, r) => A('vang', new THREE.CylinderGeometry(.075, .105, .09, 4, 1).rotateY(Math.PI / 4).scale(1.9, 1, 1).rotateY(r).translate(x, y, z));
-    for (let i = 0; i < 4; i++) thoi(-.42 + i * .28, 1.83, .1, Math.PI / 2 + (rd() - .5) * .12); for (let i = 0; i < 3; i++) thoi(-.28 + i * .28, 1.92, .1, Math.PI / 2 + (rd() - .5) * .12); for (let i = 0; i < 2; i++) thoi(-.14 + i * .28, 2.01, .1, Math.PI / 2);
-    for (const [x, z, n] of [[-.98, .5, 7], [-1.14, .28, 4], [-.86, .74, 4], [-1.12, .72, 2]]) for (let j = 0; j < n; j++) A('vang', tru(.115, .115, .034, x + (rd() - .5) * .025, .02 + j * .038, z + (rd() - .5) * .025, 22));
+  shop(A, rd) {                                                     // quầy Shop Plaza: mái sọc, quầy đen viền vàng, ba khung ảnh trưng trên giá, hộp quà
+    const KEM = 0xf6e6c8, DO = 0x8e1f3c;
+    A('bong', hop(1.66, .8, .92, .06, 0, .46, .04, 3), 0x17141f); for (const y of [.09, .85]) A('vang', hop(1.74, .06, 1.0, .025, 0, y, .04)); A('bong', hop(1.62, .03, .88, .012, 0, .885, .04), 0x3a1026);
+    for (const x of [-.52, 0, .52]) { A('da', hop(.44, .52, .03, .014, x, .47, .5), DO); A('vang', new THREE.TorusGeometry(.13, .014, 8, 32).translate(x, .47, .525)); A('ngoc', cau(.045, x, .47, .52), 0xffe2a0); }
+    for (const x of [-.8, .8]) { A('vang', tru(.032, .04, 2.2, x, 1.1, -.4, 14)); A('vang', cau(.06, x, 2.26, -.4)); }
+    A('bong', hop(1.56, 1.0, .05, .02, 0, 1.4, -.42), 0x241026); A('vang', hop(1.6, .035, .07, .015, 0, 1.92, -.41));
+    const n = 9, w = 1.86 / n; for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * w, m = i % 2 ? KEM : DO; A('da', hop(w * .995, .035, .74, .012, 0, 0, 0, 1).rotateX(.42).translate(x, 2.14, -.16), m); A('da', new THREE.CylinderGeometry(w / 2, w / 2, .035, 18, 1, false, -Math.PI / 2, Math.PI).rotateX(Math.PI / 2).translate(x, 1.985, .18), m); }
+    A('vang', new THREE.CylinderGeometry(.022, .022, 1.9, 10).rotateZ(Math.PI / 2).translate(0, 2.0, .185));
+    for (const [x, r, mau, z] of [[-.5, .2, 0x35b98a, .1], [0, .25, 0xe0355c, .02], [.5, .2, 0x4a8cff, .1]]) {      // khung ảnh: vòng vàng, mặt tối, ngọc trên đỉnh, chân đế
+      const y = .95 + r, g = q => q.rotateX(-.22).translate(x, y, z); A('vang', g(new THREE.TorusGeometry(r, .036, 10, 40))); A('vang', g(new THREE.TorusGeometry(r * .78, .012, 8, 36))); A('bong', g(new THREE.CylinderGeometry(r * .78, r * .78, .02, 32).rotateX(Math.PI / 2)), 0x2b2147, 0x5b4a8c);
+      A('ngoc', g(new THREE.OctahedronGeometry(.062).translate(0, r + .035, .02)), mau); for (const a of [.55, -.55, Math.PI / 2, -Math.PI / 2, Math.PI]) A('ngoc', g(cau(.024, Math.sin(a) * r, Math.cos(a) * r, .036, 8)), mau); A('vang', tru(.09, .11, .03, x, .915, z, 20)); }
+    const qua = (x, y, z, c, m, r) => { const t = q => q.rotateY(r).translate(x, y, z), k = c * .18; A('da', t(hop(c, c * .8, c, .02, 0, c * .4, 0)), m); A('vang', t(hop(k, c * .83, c * 1.03, .008, 0, c * .4, 0, 1))); A('vang', t(hop(c * 1.03, c * .83, k, .008, 0, c * .4, 0, 1))); for (const e of [-1, 1]) A('vang', t(new THREE.TorusGeometry(c * .15, c * .04, 6, 16).rotateZ(e * .5).translate(e * c * .15, c * .92, 0))); };
+    qua(-1.08, 0, .42, .42, DO, .3); qua(-1.02, .336, .4, .27, 0x1f3f78, -.25); qua(-1.3, 0, .78, .28, 0x1d6b52, -.4);
   },
   daily(A) {
     A('bong', hop(2.06, 1.5, .1, .04, 0, 2.6, 0), 0x14101c); for (const y of [1.88, 3.32]) A('vang', hop(2.12, .07, .15, .03, 0, y, .01)); for (const x of [-1.03, 1.03]) A('vang', hop(.07, 1.5, .15, .03, x, 2.6, .01));

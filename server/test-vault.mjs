@@ -79,7 +79,7 @@ await t('shop: mua món giá Chip trừ chip, món nổi bật giảm giá, mua 
   if (!r2.ok || g0 - w.gold !== Math.round(ECO.item(f).gold * .8)) throw new Error('featured');
   const p = ECO.bundlePrice({ owned: {} }, 'b-night'), g1 = w.gold, r3 = buyBundle(w, 'b-night', [], T);
   if (!r3.ok || g1 - w.gold !== p.n) throw new Error('bundle');
-  const g2 = w.gold, r4 = buyBundle(w, 'b-night', ['felt-onyx', 'back-ruby', 'frame-crown', 'chip-obsidian'], T);
+  const g2 = w.gold, r4 = buyBundle(w, 'b-night', ['felt-onyx', 'back-ruby', 'chip-obsidian'], T);
   if (r4.ok || w.gold !== g2) throw new Error('bundle owned');
   w.chips = 10; const r5 = buyCosmetic(w, 'back-jade', T); if (r5.ok || w.chips !== 10) throw new Error('chip short');
 });

@@ -44,7 +44,7 @@
     ['#ltabs [data-tab=hub]', '=', 'Màn chính, chọn game để chơi.'],
     ['#ltabs [data-tab=friends]', '=', 'Kết bạn, nhắn tin và mời chơi cùng.'],
     ['#ltabs [data-tab=settings]', '=', 'Tài khoản, âm thanh, ngôn ngữ và góp ý.'],
-    ['#ltabs [data-pg=Shop]', '=', 'Mua bàn, lưng bài, khung ảnh và chip trang trí.'],
+    ['#ltabs [data-pg=Shop]', '=', 'Mua bàn, lưng bài và chip trang trí.'],
     ['#ltabs [data-pg=Quest]', '=', 'Làm nhiệm vụ mỗi ngày và nhận thưởng thành tựu.'],
     ['#ltabs [data-pg=Home]', '=', 'Chọn phòng và vào bàn.'],
     ['#ltabs [data-pg=Rank]', '=', 'Bảng điểm tuần của 20 rank.'],

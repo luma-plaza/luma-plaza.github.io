@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8"><meta name="color-scheme" content="dark">
-<script src="../kit/live.js?v=1"></script><script src="../kit/i18n.js?v=7"></script><script src="../kit/hold-tip.js?v=5"></script><script src="../kit/lang/en-chung.js?v=17"></script><script src="lang/en-ui.js?v=9"></script><script src="lang/en-dai.js?v=4"></script>
+<script src="../kit/live.js?v=1"></script><script src="../kit/i18n.js?v=7"></script><script src="../kit/hold-tip.js?v=7"></script><script src="../kit/lang/en-chung.js?v=19"></script><script src="lang/en-ui.js?v=12"></script><script src="lang/en-dai.js?v=4"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07060a">
 <meta name="description" content="Poker Texas Hold'em màn dọc, chơi ngay trên trình duyệt, offline với bot. Chip ảo, không nạp tiền.">
@@ -27,7 +27,7 @@
 <script src="../kit/quests.js?v=9"></script>
 <script src="../kit/dragscroll.js?v=1"></script>
 <script src="../kit/goldfx.js?v=2"></script>
-<script src="../kit/guide.js?v=5"></script>
+<script src="../kit/guide.js?v=8"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -87,7 +87,7 @@
     <button class="gold" id="bailB" hidden>Nhận chip cứu trợ</button>
     <div class="tipbox"><b>Mẹo poker</b><span id="lTip"></span></div>
   </div>
-  <div class="lpage sub" id="pgShop" hidden><div class="ptop"><div class="pill p3"><i class="pi" data-ic="shop">🛍</i>CỬA HÀNG</div><span class="pbal shbal"><i class="goldI"></i><b id="shGems">0</b><i class="chipI"></i><b id="shChips">0</b></span></div>
+  <div class="lpage sub" id="pgShop" hidden><div class="ptop"><div class="pill p3"><i class="pi" data-ic="shop">🛍</i>CỬA HÀNG</div><span class="pbal shbal" id="shBal" role="button" tabindex="0" aria-label="Đổi Vàng ra Chip"><i class="goldI"></i><b id="shGems">0</b><i class="chipI"></i><b id="shChips">0</b></span></div>
     <div class="shhero"><div id="shHero"></div><span class="shtime"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><b id="shTime"></b></span><span class="shdots" id="shDots"></span></div>
     <div class="shtabs" id="shTabs"></div><div id="shopList"></div><p class="pnote" id="shNote"></p></div>
   <div class="lpage sub" id="pgRank" hidden><div class="ptop"><div class="pill p4"><i class="pi" data-ic="crown">🏆</i>RANK TUẦN</div><span class="pbal ptime" id="rkTime"></span></div><div id="rankBox"></div></div>
@@ -264,7 +264,7 @@
 <div id="toast" role="status"></div>
 
 <script src="../kit/confirm.js?v=8"></script>
-<script src="../kit/friends-live.js?v=10"></script><script src="../kit/bang.js?v=3"></script>
+<script src="../kit/friends-live.js?v=10"></script><script src="../kit/bang.js?v=6"></script>
 <script src="core/cards.js"></script>
 <script src="core/table.js?v=3"></script>
 <script src="core/equity.js"></script>
@@ -277,18 +277,18 @@
 <script src="core/names.js"></script>
 <script src="core/rank.js?v=2"></script>
 <script src="core/nguoi.js?v=1"></script>
-<script src="core/economy.js?v=4"></script>
+<script src="core/economy.js?v=6"></script>
 <script src="kit/sync.js"></script>
 <script src="kit/kit.js?v=3"></script>
 <script src="kit/account.js?v=4"></script>
 <script src="game/fx.js?v=3"></script>
 <script src="game/depth.js?v=8"></script>
 <script src="game/pwa.js?v=2"></script>
-<script src="game/app.js?v=39"></script>
+<script src="game/app.js?v=42"></script>
 <script src="../kit/huy.js?v=2"></script>
-<script src="game/rank.js?v=1"></script>
+<script src="game/rank.js?v=4"></script>
 <script src="game/extra.js?v=12"></script>
-<script src="game/shop.js?v=6"></script>
+<script src="game/shop.js?v=9"></script>
 <script src="game/extra2.js?v=9"></script>
 <script src="game/mini.js?v=1"></script>
 <script src="game/skin.js"></script>
@@ -303,7 +303,7 @@
 (function () {
   const ECO = window.LP_ECO;
   LP.setup({
-    key: 'lp', name: 'LUMA POKER', version: '0.3.53', build: 'lpz-v353',
+    key: 'lp', name: 'LUMA POKER', version: '0.3.54', build: 'lpz-v354',
     api: 'https://luma-poker.haiduy2405.workers.dev', site: '', // máy chủ (đăng nhập Google, lưu tiến trình, góp ý); cùng địa chỉ với game/online.js
     sfxFiles: G.files(),
     sfxVary: { deal: .12, chip: .15, flip: .1, check: .1, tap: .1 },

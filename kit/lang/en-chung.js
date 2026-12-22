@@ -539,4 +539,8 @@ LpLang.add({
   "Máy chủ bận, thử lại sau.": "The server is busy. Try again later.",
   "Quá lớn.": "Too large.",
   "Thiếu khóa.": "Missing key.",
+  "Ghé Shop Plaza": "Visit the Plaza Shop",
+  "Nơi dùng Vàng đổi khung ảnh đại diện.": "Spend Gold on avatar frames here.",
+  "Chọn bàn, ngồi vào ghế trống rồi bấm FOLD (bỏ), CHECK/CALL (theo) hay RAISE (tố). Chip dùng ở đây; hết Chip thì chạm số Vàng ở sảnh Card để đổi.": "Pick a table, take an empty seat, then tap FOLD, CHECK/CALL or RAISE. Chips are used here; if you run out, tap your Gold in the Card lobby to exchange.",
+  "Mua bàn, lưng bài và chip trang trí.": "Buy tables, card backs and decorative chips.",
 });

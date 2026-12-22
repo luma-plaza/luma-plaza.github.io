@@ -13,7 +13,7 @@
   /* nhiệm vụ tân thủ: tổng 7 Vàng + 3 Vàng khi xong hết = 10 Vàng một lần duy nhất */
   var TASKS = [
     { id: 'checkin', gold: 1, title: 'Điểm danh hôm nay', why: 'Vào mỗi ngày là có Vàng, đủ 7 ngày thưởng lớn.', act: 'checkin' },
-    { id: 'vault', gold: 1, title: 'Mở Kho Vàng xem ví', why: 'Nơi xem Vàng, Chip và đổi Vàng sang Chip.', act: 'vault' },
+    { id: 'vault', gold: 1, title: 'Ghé Shop Plaza', why: 'Nơi dùng Vàng đổi khung ảnh đại diện.', act: 'shop' },
     { id: 'blocks', gold: 1, title: 'Chơi thử LUMA BLOCKS', why: 'Xếp khối, đạt mốc điểm là nhận Vàng ngay.', go: 'blocks/index.html' },
     { id: 'reef', gold: 2, title: 'Ghé LUMA REEF nuôi cá', why: 'Mua cá, cho ăn, cá lớn rồi bán lấy Vàng.', go: 'fish/index.html' },
     { id: 'swim', gold: 1, title: 'Bơi thử LUMA SWIM', why: 'Vuốt đổi làn né lưới, nhặt sao lấy Vàng.', go: 'swim/index.html' },
@@ -119,7 +119,7 @@
     blocks: ['blocks', 'Xếp khối nhận Vàng', 'Chạm để xoay, kéo ngang để dời, vuốt nhanh xuống để thả. Đạt mốc điểm trong một ván là nhận Vàng ngay (tối đa 35 Vàng mỗi ngày).'],
     reef: ['reef', 'Nuôi cá kiếm Vàng', 'Vào Cửa hàng mua cá và thức ăn, cho cá ăn cho lớn, rồi bán hoặc giao Đơn hàng lấy Vàng. Chạm vào con cá để xem nó còn bao lâu nữa lớn.'],
     swim: ['swim', 'Bơi né lưới', 'Vuốt trái/phải để đổi làn, vuốt lên để nhảy qua san hô, vuốt xuống để lặn dưới lưới. Càng bơi xa càng nhiều Vàng.'],
-    card: ['card', 'Chơi bài Poker', 'Chọn bàn, ngồi vào ghế trống rồi bấm FOLD (bỏ), CHECK/CALL (theo) hay RAISE (tố). Chip dùng ở đây; hết Chip thì đổi từ Vàng ở Kho Vàng bên Plaza.']
+    card: ['card', 'Chơi bài Poker', 'Chọn bàn, ngồi vào ghế trống rồi bấm FOLD (bỏ), CHECK/CALL (theo) hay RAISE (tố). Chip dùng ở đây; hết Chip thì chạm số Vàng ở sảnh Card để đổi.']
   };
   var m = location.pathname.match(/\/(fish|blocks|swim|poker)\//);
   if (m) {

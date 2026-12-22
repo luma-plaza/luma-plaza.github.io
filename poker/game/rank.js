@@ -58,12 +58,12 @@
   // lop: 'nho' ghế ngồi (hình rút gọn theo bậc) · 'to' hình lớn (mất mạng mà chưa có thì dùng hình nhỏ) · trống: hình nhỏ
   const huy = (r, lop) => LumaHuy.html(r, lop);                         // hình và số: kit/huy.js (dùng chung với Plaza)
   const ruong = pos => pos === 1 ? 3 : pos <= 3 ? 2 : 1;                // rương vàng cho hạng 1, men đen hạng 2–3, gỗ gụ hạng 4–10
-  // ---------- khung ảnh thưởng: mỗi bậc một khung (giữ mãi), Quán quân đeo một tuần ----------
+  // ---------- khung ảnh đi theo rank (ECO.frameOf); ở đây chỉ báo khi lần đầu tới bậc mới và trao khung Quán quân một tuần ----------
   function khung() {
     if (xem || D.due.length) return; const w = A.W(), moi = R.frames(D.st).filter(k => !w.owned[k]), het = R.weekEnd(D.st.wk), vua = D.champ && D.champ === R.addWeek(D.st.wk, -1) && !(w.owned['frame-champ'] >= het);
-    moi.forEach(k => { w.owned[k] = 1; }); if (vua) { w.owned['frame-champ'] = het; moi.push('frame-champ'); }
-    if (!moi.length) { if (!ECO.owns(w, w.eq.frame)) { ECO.unequip(w, 'frame'); A.saveW(); G.reskin(); } return; }
-    const k = moi[moi.length - 1], c = ECO.item(k); if (vua || w.eq.frame === 'frame-none') ECO.equip(w, k);
+    moi.forEach(k => { w.owned[k] = 1; }); const dong = moi[0] === 'frame-rk0'; if (dong) moi.shift(); if (vua) { w.owned['frame-champ'] = het; moi.push('frame-champ'); }
+    if (!moi.length) { const het2 = !ECO.owns(w, w.eq.frame); if (het2) ECO.unequip(w, 'frame'); if (het2 || dong) { A.saveW(); G.reskin(); } return; }
+    const k = moi[moi.length - 1], c = ECO.item(k); if (vua && w.eq.frame !== 'frame-rank') ECO.equip(w, k);
     A.saveW(); G.reskin(); S('gem'); LumaReward.show({ title: 'Khung ảnh mới', name: c.name, tier: c.tier, quiet: true, art: `<img alt="" src="img/${k}.webp">` });
   }
 
@@ -147,7 +147,7 @@
   // ---------- sảnh ----------
   function lobby() {
     turn(); const st = D.st, m = mine(), z = m ? R.zone(st.r, m.pos, m.n) : 0, k = st.r + '/' + (m ? m.pos + '/' + m.n : st.n); if (!$('pgRank').hidden) time();
-    if (lobby.k === k) return; lobby.k = k; $('lMyLv').innerHTML = huy(st.r, 'nho');
+    if (lobby.k === k) return; lobby.k = k; if (G.reskin) G.reskin(); $('lMyLv').innerHTML = huy(st.r, 'nho');
     $('lXp').style.width = Math.round(100 * (m ? 1 - (m.pos - 1) / Math.max(1, m.n - 1) : st.n / R.MIN_HANDS)) + '%';
     $('lXpT').innerHTML = m ? `${icon(z)}<span data-noi18n>#${m.pos}/${m.n}</span>` : `<span>Còn ${R.MIN_HANDS - st.n} ván</span>`;
   }

@@ -21,7 +21,7 @@ const STATIONS = [
   {id: 'reef',     name: 'LUMA REEF',          tag: 'Hồ cá VIP · săn biến dị',        live: true,  url: '../fish/index.html',   fx: 'glass', fade: '#2a9fd0', x: -2.55, z: -5.4, to: [.6, 9]},
   {id: 'blocks',   name: 'LUMA BLOCKS',        tag: 'Xếp hình kiếm Vàng',             live: true,  url: '../blocks/index.html', fx: 'screen',fade: '#6b2fc0', x: 2.55,  z: -5.4, to: [-.6, 9]},
   {id: 'runner',   name: 'LUMA SWIM',          tag: 'Bơi vô tận dưới nước · né lưới', live: true,  url: '../swim/index.html',   fx: 'dive',  fade: '#0b5f8a', x: 0,     z: -8.3, to: [0, 9]},
-  {id: 'vault',    name: 'KHO VÀNG',           tag: 'Ví Vàng và Chip',                live: false, panel: 'vault',          fx: 'near',  fade: '#f2bb48', x: 2.45,  z: 2.4,  to: [-1.5, 9], note: 'Mở Kho Vàng (trong Plaza)'},
+  {id: 'shop',     name: 'SHOP PLAZA',         tag: 'Khung ảnh đại diện, trả bằng Vàng', live: false, panel: 'shop',         fx: 'near',  fade: '#f2bb48', x: 2.45,  z: 2.4,  to: [-1.5, 9], note: 'Mở Shop Plaza'},
   {id: 'daily',    name: 'ĐIỂM DANH',          tag: 'Điểm danh tháng nhận Vàng',      live: false, panel: 'checkin',        fx: 'near',  fade: '#f2bb48', x: 3.3,   z: -2.1, to: [-2.2, 3.4], note: 'Mở Điểm danh (trong Plaza)'},
   {id: 'friends',  name: 'BẠN BÈ',             tag: 'Mời bạn, kết bạn',               live: false, panel: 'friends',        fx: 'near',  fade: '#c05a7a', x: -2.45, z: 2.4,  to: [1.5, 9], note: 'Mở Bạn bè (trong Plaza)'},
   {id: 'events',   name: 'NHIỆM VỤ',           tag: 'Kiếm Vàng từ mọi game',           live: false, panel: 'events',         fx: 'near',  fade: '#e85d75', x: -2.85, z: -1.4, to: [2.5, 4.0], note: 'Mở Sự kiện (trong Plaza)'},
@@ -352,7 +352,7 @@ function hideLoader() {
   if (loaderEl && !loaderEl.classList.contains('off')) {
     setTimeout(() => { loaderEl.style.display = 'none'; }, LpCho.xong(reduced));
     setTimeout(phongXong, reduced ? 0 : 300);            // cửa hé rồi camera mới bước vào
-  } else phongXong();
+  } else { LpCho.xong(true); phongXong(); }      // từ game về, màn chờ đã giấu sẵn: vẫn phải tắt bộ đếm 25 giây trong index.html, không thì nó đá sang Sảnh 2D
   warm2DAssets();
 }
 function tryFinishLoader() {
@@ -377,7 +377,7 @@ const bakedBy = {};
     t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   });
   updateLoader();
-  const choTai = Promise.all([loadTex('./room/bake_shell.webp?v=91', 'tS'), CU ? null : import('./phong.js?v=1').catch(e => { console.warn('Không nạp được phong.js, dùng phòng cũ', e); return null; })]);      // tải song song với mô hình
+  const choTai = Promise.all([loadTex('./room/bake_shell.webp?v=91', 'tS'), CU ? null : import('./phong.js?v=2').catch(e => { console.warn('Không nạp được phong.js, dùng phòng cũ', e); return null; })]);      // tải song song với mô hình
   new GLTFLoader().load('./room/room.glb?v=91', gltf => {
     performance.mark('s3-glb'); ldState.glb = 1; updateLoader();
     choTai.then(async ([tS, mau]) => {
@@ -466,7 +466,7 @@ const up = e => {
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 const sr = $('sr');            // danh sách nút cho bàn phím và trình đọc màn hình
 STATIONS.forEach(s => { const b = document.createElement('button'); b.textContent = s.name; b.onclick = () => { if (mode === 'idle') enter(s); }; b.onfocus = () => setHL(s.id); b.onblur = () => setHL(null); sr.appendChild(b); });
-let toastT; function toast(t) { toastEl.textContent = t; toastEl.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => toastEl.style.opacity = 0, 1600); }
+let toastT; function toast(t, ms = 1600) { toastEl.textContent = t; toastEl.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => toastEl.style.opacity = 0, ms); }
 const hint = $('hint'); let hintGone = false; const hideHint = () => { if (!hintGone) { hintGone = true; hint.style.opacity = 0; } };
 setTimeout(hideHint, 5000);
 
@@ -649,6 +649,7 @@ addEventListener('message', e => {
     const h = m.hud, k = JSON.stringify(h); if (k === hudKey) return;
     const old = hudKey ? JSON.parse(hudKey) : null; hudKey = k;
     veVi(h); if (+$('meLv').dataset.r !== h.rk) { $('meLv').dataset.r = h.rk; $('meLv').innerHTML = LumaHuy.html(h.rk, 'nho'); }
+    document.documentElement.style.setProperty('--khung', h.khung ? `url(${h.khung})` : 'none'); document.body.classList.toggle('coKhung', !!h.khung);
     if ($('meName')) $('meName').textContent = h.name || 'Bạn';
     if ($('meXp')) $('meXp').style.width = h.xpPct || '0%';
     if ($('meSub')) $('meSub').textContent = h.sub || ('Cấp ' + h.lv);
@@ -663,7 +664,7 @@ if (MOBANG) { Q.delete('open'); Q.delete('chat'); history.replaceState(history.s
 panel.src = '../index.html?embed=1&lobby=2d' + (/[?&]srv=dev/.test(location.search) ? '&srv=dev' : '');
 // thông báo bạn bè (kit/friends-live.js): mở bảng ngay trong phòng 3D, không chuyển trang
 if (window.LumaFriendsLive) { LumaFriendsLive.api.all = () => openPanel('friends'); LumaFriendsLive.api.chat = c => openPanel('chat:' + c); }
-$('btnMe').onclick = () => openPanel('profile'); if ($('btnWho')) $('btnWho').onclick = () => openPanel('profile'); $('btnChip').onclick = () => openPanel('vault'); $('btnGold').onclick = () => openPanel('vault');
+$('btnMe').onclick = () => openPanel('profile'); if ($('btnWho')) $('btnWho').onclick = () => openPanel('profile'); $('btnChip').onclick = () => toast('Chip chỉ dùng trong LUMA CARD. Vào Card, chạm số Vàng để đổi ra Chip.', 3600); $('btnGold').onclick = () => openPanel('shop');
 document.querySelectorAll('#dock [data-p]').forEach(b => { b.onclick = () => openPanel(b.dataset.p); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && mode === 'panel') panel.contentWindow.postMessage({lp: 1, close: 1}, location.origin); });
 
@@ -675,14 +676,14 @@ LumaBack.add(() => {
 });
 
 /* nhãn nổi trên từng khu: chạm nhãn = chạm khu */
-const TAGS = {poker: ['ĐÁNH BÀI', .9], reef: ['NUÔI CÁ', 1.5], blocks: ['XẾP HÌNH', 1.5], runner: ['BƠI', 2.0], vault: ['KHO VÀNG', 1.0], daily: ['ĐIỂM DANH', 1.5], friends: ['BẠN BÈ', .7], lucky: ['VÒNG QUAY', 1.5], events: ['NHIỆM VỤ', 1.0], settings: ['CÀI ĐẶT', 1.0], bonbon: ['KẸO', 5.1]};  // độ cao đặt TÂM nhãn nằm ngay trên thân vật thể: chạm nhãn = chạm vật thể
-const TAGS_DEM = {poker: ['ĐÁNH BÀI', .5, 1.95], reef: ['NUÔI CÁ', .3, 1.15], blocks: ['XẾP HÌNH', .42, .75], runner: ['BƠI', .3, 1.7], vault: ['KHO VÀNG', .42, .75, -.55], daily: ['ĐIỂM DANH', 1.0, .2], friends: ['BẠN BÈ', .45, .7, -.25], lucky: ['VÒNG QUAY', .3, .75], events: ['NHIỆM VỤ', .5, .6], settings: ['CÀI ĐẶT', .5, .6], bonbon: ['KẸO', 3.6]};   // phòng đêm: nhãn nằm ở chân món đồ, không che món đồ; số thứ ba = lùi về phía người xem
+const TAGS = {poker: ['ĐÁNH BÀI', .9], reef: ['NUÔI CÁ', 1.5], blocks: ['XẾP HÌNH', 1.5], runner: ['BƠI', 2.0], shop: ['SHOP', 1.0], daily: ['ĐIỂM DANH', 1.5], friends: ['BẠN BÈ', .7], lucky: ['VÒNG QUAY', 1.5], events: ['NHIỆM VỤ', 1.0], settings: ['CÀI ĐẶT', 1.0], bonbon: ['KẸO', 5.1]};  // độ cao đặt TÂM nhãn nằm ngay trên thân vật thể: chạm nhãn = chạm vật thể
+const TAGS_DEM = {poker: ['ĐÁNH BÀI', .5, 1.95], reef: ['NUÔI CÁ', .3, 1.15], blocks: ['XẾP HÌNH', .42, .75], runner: ['BƠI', .3, 1.7], shop: ['SHOP', .42, .75, -.55], daily: ['ĐIỂM DANH', 1.0, .2], friends: ['BẠN BÈ', .45, .7, -.25], lucky: ['VÒNG QUAY', .3, .75], events: ['NHIỆM VỤ', .5, .6], settings: ['CÀI ĐẶT', .5, .6], bonbon: ['KẸO', 3.6]};   // phòng đêm: nhãn nằm ở chân món đồ, không che món đồ; số thứ ba = lùi về phía người xem
 const GLYPH = {
   poker: 'M12 3c3 4 7 6 7 10a4 4 0 0 1-7 2.5A4 4 0 0 1 5 13c0-4 4-6 7-10zM12 15v5M9 20h6',
   reef: 'M3 12c3-5 9-6 13-2l5-3v10l-5-3c-4 4-10 3-13-2zM8 11h.01',
   blocks: 'M4 4h6v6H4zM14 4h6v6h-6zM14 14h6v6h-6zM4 14h6v6H4z',
   runner: 'M3 9c3-3 6 3 9 0s6 3 9 0M3 15c3-3 6 3 9 0s6 3 9 0',
-  vault: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8v8M9.5 10.5h5M9.5 13.5h5',
+  shop: 'M6 8h12l1 12H5zM9 10.5V7a3 3 0 0 1 6 0v3.5',
   daily: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4',
   friends: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19c0-3 3-5 6-5s6 2 6 5M17 10a2.5 2.5 0 1 0 0-5M16 14c3 0 5 2 5 5',
   events: 'M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 9h6M9 13h6M9 17h3',
@@ -723,7 +724,7 @@ const TOUR_3D = [
   {title: 'Chào mừng đến LUMA Plaza', text: 'Mỗi vật thể trong phòng là một khu. Chạm vào vật thể (hoặc tên của nó) để vào. Mình chỉ nhanh cho bạn, chạm “Tiếp” nhé.'},
   {sel: '#btnGold', title: 'Vàng và Chip', text: 'Chơi game, điểm danh, làm nhiệm vụ đều có Vàng: dùng mua đồ đẹp, mở bể cá hoặc đổi sang Chip (một chiều). Chip chỉ dùng ở bàn bài LUMA CARD.'},
   {sel: '.tag[data-st="daily"]', title: 'Điểm danh mỗi ngày', text: 'Vào đều mỗi ngày là có Vàng, đủ 7 ngày thưởng lớn. Chấm đỏ nghĩa là hôm nay bạn chưa nhận.'},
-  {sel: '.tag[data-st="blocks"]', title: 'Game kiếm Vàng', text: 'Máy xếp hình, hồ cá, vòng bơi đều thưởng Vàng; bàn bài và Kho Vàng nằm ở các vật thể khác trong phòng. Thoát game là quay lại đúng phòng này.'},
+  {sel: '.tag[data-st="blocks"]', title: 'Game kiếm Vàng', text: 'Máy xếp hình, hồ cá, vòng bơi đều thưởng Vàng; bàn bài và Shop Plaza nằm ở các vật thể khác trong phòng. Thoát game là quay lại đúng phòng này.'},
 ];
 function startTour3d(auto) {
   if (!GD || mode !== 'idle') return;

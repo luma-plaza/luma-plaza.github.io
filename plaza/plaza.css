@@ -739,3 +739,26 @@ html[data-num=dot] .numRow [data-num=dot],html[data-num=comma] .numRow [data-num
 /* avatar mang huy hiệu rank LUMA CARD (kit/huy.js) */
 html body .ltop .me .lv:not(#_):not(#__){right:-9px;bottom:-7px;min-width:0;width:30px;height:30px;padding:0;background:none!important;box-shadow:none!important;border:0!important;line-height:0}
 #lMyLv .huy{width:30px;height:30px}.frRow .av,.frBig .av{position:relative}.frRow .av .huy{position:absolute;right:-8px;bottom:-6px;width:25px;height:25px}.frBig .av .huy{position:absolute;right:-12px;bottom:-8px;width:42px;height:42px}
+
+/* ---------- khung ảnh đại diện: ở sảnh, hồ sơ và Shop Plaza (hình khung rộng 161% ảnh) ---------- */
+#lMe::after,#pfAv::after{content:'';position:absolute;left:50%;top:50%;width:161%;height:161%;transform:translate(-50%,-50%);background:var(--khung,none) center/contain no-repeat;pointer-events:none}
+body.coKhung .ltop .me::before{display:none}
+html body.coKhung .ltop #lMe{margin:7px 7px 0 10px}
+html body.coKhung .ltop .me .lv:not(#_):not(#__){z-index:3;right:-15px;bottom:-13px}
+body.coKhung #pfAv{margin:16px 20px 14px 18px;box-shadow:none}#pfAv .pfEdit{z-index:3}
+.vShop{display:block;margin:12px auto 0;min-height:44px;padding:0 16px;border:0;background:none;color:var(--gold-1);font:800 15px/1 var(--display)}
+#stage .spP{display:flex;flex-direction:column;max-height:calc(var(--sh) - 60px)}
+.spVi{display:flex;align-items:center;justify-content:center;gap:6px;margin:-2px 0 6px;font:900 18px/1 var(--display);color:var(--gold-0)}.spVi .goldI{width:22px;height:22px}
+.kAv{position:relative;display:block;width:50px;height:50px;margin:16px auto}.kAv b{position:absolute;inset:0;border-radius:50%;background:center/cover no-repeat}
+.kAv img{position:absolute;left:50%;top:50%;width:161%;height:161%;transform:translate(-50%,-50%);object-fit:contain;pointer-events:none}
+.kAv.to{width:92px;height:92px;margin:30px auto 28px}
+#spXem{text-align:center;flex:none}.spTo{position:relative;display:flow-root;width:148px;margin:0 auto;background:radial-gradient(closest-side,rgba(242,187,72,.28),transparent)}.spTo .huy{position:absolute;right:-6px;bottom:0;width:44px;height:44px}
+#stage #spXem .spDeo{min-height:48px;margin:0 auto 8px;display:grid;place-items:center;font:800 16px/1 var(--display);color:#8dff9a}
+#spXem h3{margin:0 0 4px;font:900 19px/1.2 var(--display);color:var(--gold-0);letter-spacing:0;text-transform:none}#spXem p{margin:0 auto 10px;max-width:310px;min-height:36px;font-size:13px;line-height:1.4;color:var(--gray-1)}
+#stage #spGo{display:flex;align-items:center;justify-content:center;gap:6px;min-width:190px;min-height:48px;margin:0 auto 8px;padding:0 24px}#spGo .goldI{width:20px;height:20px}
+.spBac{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;margin:0 0 12px}.spBac span{display:flex;flex-direction:column;align-items:center;gap:2px;opacity:.55}.spBac span.on{opacity:1}
+.spBac img{width:46px;height:46px;object-fit:contain}.spBac b{font:800 11px/1.15 var(--font);color:#fff}.spBac small{font:600 10px/1.15 var(--font);color:var(--gold-1)}.spBac .on b{color:var(--gold-1)}
+#spList{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 4px;overflow-y:auto;min-height:0;flex:1 1 auto;padding-top:4px;touch-action:pan-y}
+html body #stage #spList .spI:not(#_):not(#__){display:flex;flex-direction:column;align-items:center;gap:3px;min-height:132px;padding:2px 2px 8px;border:0;background:none!important;box-shadow:none!important;color:#fff}
+#spList .spI b{font:800 12px/1.2 var(--font)}#spList .spI .kAv b{font-size:0}#spList .spI>span{display:flex;align-items:center;gap:4px;min-height:18px;font:900 14px/1 var(--display);color:var(--gold-1)}#spList .goldI{width:16px;height:16px}
+#spList .spI em{font-style:normal}#spList .spI em.on{color:#8dff9a}#spList .chon .kAv{filter:drop-shadow(0 0 10px rgba(255,214,110,.75))}#spList .chon>b{color:var(--gold-1)}

@@ -895,4 +895,8 @@ LpLang.add({
   "Vàng trắng nạm kim cương, men tím than.": "White gold set with diamonds over deep violet enamel.",
   "Vương miện kim cương, nguyệt quế vàng trắng và lửa vàng.": "A diamond crown, white gold laurels and golden fire.",
 
+  "Khung theo rank": "Rank frame",
+  "Tự đổi theo rank LUMA CARD: Đồng, Bạc, Vàng, Bạch kim, Kim cương.": "Changes with your LUMA CARD rank: Bronze, Silver, Gold, Platinum, Diamond.",
+  "Khung ảnh đại diện: Shop Plaza ›": "Avatar frames: Plaza Shop ›",
+  "Đổi Vàng ra Chip": "Exchange Gold for Chips",
 });

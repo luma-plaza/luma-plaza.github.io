@@ -203,7 +203,7 @@
   }
   // đồ trang trí của mình ngoài mặt bàn/lưng bài: khung ảnh (ghế mình + ảnh ở sảnh), màu chồng chip cược (mọi ghế)
   function reskin() {
-    const fr = W.eq.frame, fu = fr && fr !== 'frame-none' ? ART[fr] : '';
+    const fr = ECO.frameOf(W, G.rank ? G.rank.r() : LumaHuy.cua()), fu = fr ? ART[fr] : '';
     document.documentElement.style.setProperty('--myframe', fu ? `url(${fu})` : 'none');
     document.body.classList.toggle('hasFrame', !!fu);
     const ck = ECO.item(W.eq.chip); if (window.DEPTH && DEPTH.skin) DEPTH.skin(ck && ck.look && ck.look.den);
@@ -1214,7 +1214,7 @@
     if (await probe('gem', 'img/gem.webp')) document.documentElement.style.setProperty('--gemimg', `url(${ART.gem})`);
     await Promise.all(BOT.PERSONAS.map(p => probe('av-' + p.id, `img/av-${p.id}.webp`)).concat(['p1', 'p2', 'p3', 'p4'].map(p => probe('av-' + p, `img/av-${p}.webp`))));
     if (!$('lobby').hidden) paintLobby();
-    await Promise.all(ECO.COSMETIC.filter(c => !['felt-stone', 'frame-none', 'chip-classic'].includes(c.id)).map(c => probe(c.id, `img/${c.id}.webp`)));
+    await Promise.all(ECO.COSMETIC.filter(c => !['felt-stone', 'frame-none', 'frame-rank', 'chip-classic'].includes(c.id)).map(c => probe(c.id, `img/${c.id}.webp`)));
     reskin(); if (G.T) { buildTable(); paintAll(); }
   };
   G.files = () => { const f = {}; SFX_NAMES.concat(NEM_SFX).forEach(n => f[n] = [0, 1, 2].map(k => `audio/sfx-${n}-${k}.mp3`)); return f; };
