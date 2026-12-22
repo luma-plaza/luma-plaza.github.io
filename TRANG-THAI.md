@@ -9,9 +9,11 @@
   - **Bỏ gọi thoại, nhắn tin 1-1 bản mới** (`docs/KE-HOACH-CHAT.md`, có cả phần chưa làm như thông báo khi đóng web): `plaza/nhan-tin.js`, `kit/friends-live.js`, `server/src/friends.js`. Quay lại máy chủ bản cũ là mất tin nhắn.
   - **Số phiên bản tự theo build** (`tools/bump.py`). **Plaza và Card hết xóa kho ngoại tuyến của nhau** (`sw.js`, `poker/sw.js`).
   - Đã kiểm: `npm test`, `thu-chat.js` (3 cỡ máy, và web thật), `thu-offline.js` đều đạt. Dấu "đã xem" hỏng 1 lần ngay sau khi đổi máy chủ, 12 lần chạy lại đều đạt, chưa rõ nguyên nhân.
-- **BONBON, việc bàn giao cho phiên khác**: đọc `docs/KE-HOACH-BONBON-2.md` (mục 10 là sổ tay kỹ thuật cho người làm thay). **Chưa sửa dòng mã nào.**
-  - Làm trước: **Đợt 0** (vá lỗi; nặng nhất là tắt game giữa Mưa Bonbon thì mất sao và Vàng) và **Đợt 1** (kẹo vỡ bay về quầy mục tiêu, điểm chạy theo nhịp nổ). Xong Đợt 1 thì dừng cho Sếp chơi thử.
-  - **Sếp chốt 22/12: hết lượt vẫn dùng được Nước cứu** để đi lại nước cuối (làm ở Đợt 2). Chưa trả lời: sau Đợt 1 có làm tiếp các đợt còn lại không.
+- **BONBON Đợt 0 và Đợt 1 xong ở máy, đã commit, CHƯA đẩy web** (4 commit `Bonbon…`/`Xem bạn chơi…` sau `b6997ed`; kế hoạch và ghi chú: `docs/KE-HOACH-BONBON-2.md`, mục 11). **Dừng ở đây chờ Sếp chơi thử rồi mới làm Đợt 2.**
+  - Đợt 0: thắng là lưu sao và Vàng ngay, tắt giữa chừng thì mở lại chơi tiếp (`lpBonbonVan`). Đợt 1: quầy mục tiêu, kẹo vỡ bay về quầy, điểm chạy theo nhịp nổ, hộp quà, lời khen ba bậc; khung xem bạn chơi (`kit/xem.js`) thấy đủ bàn.
+  - Đã kiểm ở bản sạch: selftest gốc và 5 game, `kiem-tham-chieu`, i18n, `thu-back`, `thu-vuot`, `thu-offline`, `thu-xem bonbon`, `node tools/thu-bonbon.js`, `xem-bonbon.js` (3 cỡ máy, bàn chơi). Chưa kiểm: điện thoại thật, nghe tiếng bằng tai, audit-ui ở bản đồ màn và bảng kết quả.
+  - Khi đẩy web: tăng `?v=` của `kit/confirm.js`, `kit/lang/en-plaza.js` và số bản bằng `tools/bump.py … --build` (chưa làm vì phiên màn chờ đang sửa cùng tệp).
+  - Sếp đã chốt: hết lượt vẫn dùng được Nước cứu để đi lại nước cuối (làm ở Đợt 2).
 - **SWIM 3 đã lên web** (`79d502d`, xem mục 6 `docs/KE-HOACH-SWIM-3.md`). Thử thách ngày dùng đường mới từ 25/12.
 - Các việc trước đó: đầu `docs/LICH-SU-TRANG-THAI.md`.
 - **Chưa kiểm**:
@@ -27,7 +29,7 @@
   4. Máy xèng, Đoán lá, Đợt C, đổi kiểu số; chuyển cảnh vào ra từng game, chỗ nào khựng thì báo.
   5. Nhắn tin với một người bạn: ô gõ có nằm ngay trên bàn phím không, tin tới có nhanh không, "Đã xem" có hiện không. Ngoại tuyến: mở Plaza, vào Card, chờ nửa phút, bật chế độ máy bay, mở lại cả hai.
   6. Cho xóa hay không 4 tệp Swim cũ (1,5 MB): `swim/audio/bgm-swim.m4a`, `swim/models/swim.glb`, `swim/img/bg-menu.webp`, `swim/img/menu-hero.webp`.
-- **Việc tiếp theo**: 1. Bonbon Đợt 0 và 1. 2. Sửa Sảnh 3D, Swim, Reef, mini game Card theo số đo và góp ý của Sếp. 3. Đợt kế trong `docs/KE-HOACH-AAA.md`.
+- **Việc tiếp theo**: 1. Sếp thử Bonbon, rồi Đợt 2. 2. Sửa Sảnh 3D, Swim, Reef, mini game Card theo số đo và góp ý của Sếp. 3. Đợt kế trong `docs/KE-HOACH-AAA.md`.
 - **Lệnh** (từ gốc dự án): chạy thử `python -m http.server 8741 --bind 127.0.0.1`; kiểm `npm test`; xem và đo `node tools/xem-{swim,reef,bonbon,look,sanh,mini,goiy}.js <thư-mục-ảnh>`; `node tools/{thu-back,thu-vuot,do-chuyen,thu-offline}.js`; nhắn tin: `cd server; npx wrangler dev --port 8787` rồi từ gốc `node tools/thu-chat.js <thư-mục-ảnh> [360x640|390x844|412x915] [lệch-cổng] [vi|en]` (thêm biến `WEB=https://luma-plaza.github.io` là thử web thật, có tạo tài khoản thử); tăng phiên bản `python tools/bump.py <tệp…> --build` (Poker: `--poker`) rồi `node tools/kiem-tham-chieu.js`. Đẩy web và `cd server; npx wrangler deploy` phải **xin Sếp từng lần**; `git fetch` trước khi đẩy.
 - **Đừng vấp**:
   1. Nhiều phiên cùng repo: chỉ `git add` tệp của mình; web mới hơn thì gộp ở `git worktree` riêng.
