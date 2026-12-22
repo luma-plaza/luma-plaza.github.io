@@ -249,11 +249,33 @@
     return { lv, pts, left: Math.max(1, b - pts), pct, pk };
   }
   // thống kê công khai gửi kèm hồ sơ để bạn bè xem ở thẻ chi tiết (khớp STAT_KEYS ở server/src/friends.js)
+  // số liệu Blocks cho bảng điểm bạn bè: Sprint/Ultra tốt nhất và điểm Thử thách ngày (kèm ngày, để bạn bè biết còn mới không)
+  function blocksBoardStats() {
+    try {
+      const r = (JSON.parse(localStorage.getItem('lpBlocksState') || '{}').records) || {}, d = r.daily || {};
+      return { bs: r.sprint | 0, bu: r.ultra | 0, bd: d.done ? d.score | 0 : 0, by: d.done ? parseInt(String(d.day).replace(/-/g, ''), 10) || 0 : 0 };
+    } catch (e) { return {}; }
+  }
+  const dayInt = () => parseInt(today().replace(/-/g, ''), 10);
+  let frBoard = 'bb';
+  const BOARDS = [['bb', 'Marathon'], ['bd', 'Hôm nay'], ['bs', 'Sprint'], ['bu', 'Ultra']];
+  // bảng điểm: bạn bè + mình, xếp theo chỉ số đang chọn (Sprint: thời gian ngắn hơn là hạng cao hơn)
+  function boardHtml(friends) {
+    const me = Object.assign({ name: heroName() === 'Bạn' ? 'Bạn' : heroName() + ' (bạn)', me: 1 }, myStats()), day = dayInt();
+    const val = p => { const s = p.me ? p : (p.s || {}); return frBoard === 'bd' && s.by !== day ? 0 : (s[frBoard] | 0); };
+    const rows = [me].concat(friends).map(p => ({ name: p.me ? p.name : p.name, me: p.me, v: val(p) })).filter(r => r.v > 0);
+    rows.sort((a, b) => frBoard === 'bs' ? a.v - b.v : b.v - a.v);
+    const fmt = v => frBoard === 'bs' ? Math.floor(v / 6000) + ':' + String(Math.floor(v / 100) % 60).padStart(2, '0') + '.' + String(v % 100).padStart(2, '0') : C.fmt(v);
+    const tabs = BOARDS.map(([k, n]) => `<button class="lbTab${k === frBoard ? ' on' : ''}" data-lb="${k}">${n}</button>`).join('');
+    const body = rows.length ? rows.slice(0, 10).map((r, i) => `<div class="lbRow${r.me ? ' me' : ''}"><i>${i + 1}</i><b>${esc(r.name)}</b><span>${fmt(r.v)}</span></div>`).join('')
+      : '<p class="frEmpty">Chưa ai có kết quả ở mục này.</p>';
+    return `<div class="dsec"><span>Bảng điểm LUMA BLOCKS</span></div><div class="lbTabs">${tabs}</div>${body}`;
+  }
   function myStats() {
     try {
       const p = plazaProgress(), P = LQ && LQ.profile(localStorage, today()), c = P ? P.cur : {};
       return { ph: c['poker.hand'] || 0, pw: c['poker.win'] || 0, pc: (p.pk && p.pk.chips) || 0, bb: c['blocks.best'] || 0, bl: c['blocks.lines'] || 0, sb: c['swim.best'] || 0, sp: c['swim.pearls'] || 0,
-        rl: c['reef.level'] || 0, rs: c['reef.sold'] || 0, ad: P ? P.ach.done : 0, aa: P ? P.ach.all : 0 };
+        rl: c['reef.level'] || 0, rs: c['reef.sold'] || 0, ad: P ? P.ach.done : 0, aa: P ? P.ach.all : 0, ...blocksBoardStats() };
     } catch (e) { return {}; }
   }
   function myProf() { const p = plazaProgress(), art = heroArt(); return { name: heroName(), lv: p.lv, av: AVATARS.includes(art) ? art : 'p1', s: myStats() }; }
@@ -343,6 +365,7 @@
       h += '<div class="dsec"><span>Lời kết bạn</span></div>' + frData.reqIn.map(r => row(r, `<button class="gold" data-a="ok">Đồng ý</button><button class="frX" data-a="no" aria-label="Từ chối">×</button>`)).join('');
     }
     const friends = frData.friends || [];
+    if (friends.length) h += boardHtml(friends);
     h += `<div class="dsec"><span>Bạn bè Plaza</span><small>${friends.length} người</small></div>`;
     h += friends.length
       ? friends.map(f => row(Object.assign({ st: status(f) }, f), (f.room ? `<button class="gold" data-a="go" data-r="${esc(f.room.code)}">Vào cùng</button>` : '') + '<button class="frX" data-a="rm" aria-label="Hủy kết bạn">×</button>')).join('')
@@ -354,6 +377,7 @@
       frView = r.dataset.c; paintFriendDetail(frView);
     });
     L.querySelectorAll('button').forEach(b => b.onclick = async () => {
+      if (b.classList.contains('lbTab')) { frBoard = b.dataset.lb; paintFriendsList(); return; }
       const c = b.closest('.frRow').dataset.c, a = b.dataset.a;
       if (a === 'go') {
         if ((frData.inv || []).some(i => i.from === c)) {

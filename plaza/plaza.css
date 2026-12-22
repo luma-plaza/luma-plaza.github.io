@@ -480,3 +480,13 @@ html.embed #stage{background:transparent!important;box-shadow:none!important}
 .frAct{display:flex;gap:8px;justify-content:center;margin-top:2px}
 .frAct button{min-height:44px;padding:0 18px;font:800 13px/1 var(--font)}
 .frList.det{max-height:min(560px,calc(var(--sh,800px) - 250px))}
+
+/* bảng điểm Blocks trong tab Bạn bè (chữ nổi, không hộp) */
+.lbTabs{display:flex;gap:4px;margin:2px 0 4px}
+#stage .lbTabs .lbTab{flex:1;min-height:44px;height:44px;padding:0 4px;font-size:12px;background:none;box-shadow:none;border:0;border-radius:0;color:var(--gray-4);border-bottom:2px solid transparent}
+#stage .lbTabs .lbTab.on{color:var(--gold-2);border-bottom-color:var(--gold-2)}
+.lbRow{display:flex;align-items:center;gap:10px;padding:6px 2px;border-bottom:1px solid rgba(var(--gold-3-rgb),.16)}
+.lbRow i{flex:none;width:20px;font:700 12px/1 var(--font);font-style:normal;color:var(--gold-3);text-align:center}
+.lbRow b{flex:1;min-width:0;font:700 13px/1.2 var(--font);color:var(--gray-0);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbRow span{flex:none;font:700 13px/1 var(--font);color:var(--gold-2)}
+.lbRow.me b{color:var(--gold-2)}

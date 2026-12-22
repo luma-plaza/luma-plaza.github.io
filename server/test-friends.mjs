@@ -31,6 +31,9 @@ ok((await call('ZZZZZZZZ', { a: 'me', k: kA })).gone, 'mã chưa đăng ký: bá
   ok(rS.code === C, 'hello kèm thống kê vẫn đăng ký được');
   const pubC = boxOf(C).pubOf();
   ok(pubC.s && pubC.s.ph === 12 && pubC.s.bb === 0 && pubC.s.aa === 31 && !('zzz' in pubC.s) && !('sb' in pubC.s), 'thống kê bị lọc: khóa lạ bỏ, số âm về 0, chữ bỏ', JSON.stringify(pubC.s));
+  await call(C, { a: 'hello', k: kC, name: 'Chi', lv: 1, s: { bs: 4750, bu: 9100.7, bd: 3200, by: 20261222, bx: 5 } });
+  const pb = boxOf(C).pubOf();
+  ok(pb.s && pb.s.bs === 4750 && pb.s.bu === 9100 && pb.s.bd === 3200 && pb.s.by === 20261222 && !('bx' in pb.s), 'số liệu bảng điểm Blocks (bs/bu/bd/by) đi qua, khóa lạ bỏ', JSON.stringify(pb.s));
 }
 ok((await call(A, { a: 'add', k: kA, to: A })).err === 'Đây là mã của bạn.', 'không tự kết bạn với mình');
 ok((await call(A, { a: 'add', k: kA, to: 'ZZZZZZZZ' })).err, 'kết bạn mã không tồn tại: báo lỗi');

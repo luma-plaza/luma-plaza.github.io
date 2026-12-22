@@ -2,6 +2,7 @@
  * Chưa có đăng nhập: máy khách tự sinh khóa bí mật k (≥16 ký tự), hộp chỉ lưu băm của k; ai có k mới dùng được mã đó.
  * Logic nằm trong class Box (thuần, test bằng Node với kho giả); PlayerBox chỉ nối Box với storage và hộp của người khác.
  *
+ * Bảng điểm Blocks nằm ở máy khách: nó đọc các khóa bb/bs/bu/bd/by trong thống kê công khai của bạn bè.
  * Máy khách gửi (POST /p, JSON {c, k, a, ...}):
  *   hello {name, lv, av, room}  → đăng ký (lần đầu) / cập nhật hồ sơ; trả me
  *   me {full, room}             → lời mời, lời kết bạn, danh sách bạn (full: kèm trạng thái online/đang chơi)
@@ -18,7 +19,8 @@ export const newFriendCode = rnd => { let s = ''; for (let i = 0; i < 8; i++) s 
 export const okCode = c => typeof c === 'string' && c.length === 8 && [...c].every(ch => ALPHA.includes(ch));
 const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
 // thống kê công khai cho thẻ chi tiết bạn bè: chỉ số nguyên, đúng các khóa này (ph/pw ván và pot thắng Poker, pc chip, bb/bl Blocks, sb/sp Swim, rl/rs Reef, ad/aa thành tựu)
-export const STAT_KEYS = ['ph', 'pw', 'pc', 'bb', 'bl', 'sb', 'sp', 'rl', 'rs', 'ad', 'aa'];
+// Blocks cho bảng điểm bạn bè: bs Sprint (phần trăm giây, 0 = chưa có), bu Ultra, bd điểm Thử thách ngày, by ngày của bd (yyyymmdd)
+export const STAT_KEYS = ['ph', 'pw', 'pc', 'bb', 'bl', 'sb', 'sp', 'rl', 'rs', 'ad', 'aa', 'bs', 'bu', 'bd', 'by'];
 const statsOf = o => { if (!o || typeof o !== 'object') return null; const r = {}; for (const k of STAT_KEYS) { const v = Number(o[k]); if (Number.isFinite(v)) r[k] = Math.max(0, Math.min(1e12, Math.floor(v))); } return Object.keys(r).length ? r : null; };
 const prof = o => { const p = { name: str(o.name, 18) || 'Người chơi', lv: Math.max(1, Math.min(999, o.lv | 0 || 1)), av: str(o.av, 24) }; const s = statsOf(o.s); if (s) p.s = s; return p; };
 const roomOf = r => r && /^[A-Z0-9]{6}$/.test(r.code) ? { code: r.code, mode: r.mode === 'sng' ? 'sng' : 'cash', rn: str(r.rn, 24) } : null;
