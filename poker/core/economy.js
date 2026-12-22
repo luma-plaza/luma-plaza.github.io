@@ -122,11 +122,14 @@
     { id: 'title-bluff', slot: 'title', tier: 3, name: 'Kẻ tố láo', gold: -1, ach: 'a-bluff', desc: 'Bài yếu mà vẫn ăn pot.' },
     { id: 'title-sprint', slot: 'title', tier: 3, name: 'Tay tốc độ', gold: -1, ach: 'a-bsprint', desc: 'Bốn mươi hàng dưới hai phút.' },
     { id: 'title-champ', slot: 'title', tier: 4, name: 'Vua Sit & Go', gold: -1, ach: 'a-sng10', desc: 'Mười lần đứng đầu giải.' },
-    { id: 'title-top', slot: 'title', tier: 5, name: 'Đỉnh bảng', gold: -1, ach: 'a-rk1', desc: 'Đã lên tới rank 1.' }
+    { id: 'title-top', slot: 'title', tier: 5, name: 'Đỉnh bảng', gold: -1, ach: 'a-rk1', desc: 'Đã lên tới rank 1.' },
+    // nội thất Sảnh 3D (sanh3d/phong.js đổi màu và chất liệu): chỉ mình thấy, không nằm trong look
+    { id: 'room-none', slot: 'room', tier: 1, name: 'Nội thất gốc', gold: 0, desc: 'Sofa đỏ rượu, ghế mận và gỗ nâu quen thuộc.' },
+    { id: 'room-jade', slot: 'room', tier: 3, name: 'Nội thất Ngọc lục', gold: 320, ra: '2026-12-23', desc: 'Nhung xanh ngọc lục, đồng cổ và mặt gỗ khảm ngọc cho Sảnh 3D.' }
   ].forEach(function (c) { COSMETIC.push(c); });
-  var PLAZA = ['frame', 'card', 'avatar', 'title', 'music'];     // các loại món thuộc Shop Plaza
+  var PLAZA = ['frame', 'card', 'avatar', 'title', 'music', 'room'];     // các loại món thuộc Shop Plaza
   var isPlaza = function (c) { return !!c && PLAZA.indexOf(c.slot) >= 0; };
-  var DEFAULT = { back: 'back-classic', felt: 'felt-stone', frame: 'frame-rank', chip: 'chip-classic', card: 'card-none', title: 'title-none', music: 'nhac-plaza' };   // ảnh đại diện nằm ở lpAvatar, không ở đây
+  var DEFAULT = { back: 'back-classic', felt: 'felt-stone', frame: 'frame-rank', chip: 'chip-classic', card: 'card-none', title: 'title-none', music: 'nhac-plaza', room: 'room-none' };   // ảnh đại diện nằm ở lpAvatar, không ở đây
   // bộ trọn gói: mua cả bộ rẻ hơn BUNDLE_OFF (chỉ tính món chưa có)
   var BUNDLES = [
     { id: 'b-night', tier: 4, name: 'Bộ Hoàng kim Đêm', items: ['felt-onyx', 'back-ruby', 'chip-obsidian'] },

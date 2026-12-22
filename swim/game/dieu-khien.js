@@ -5,8 +5,8 @@ import { showPause } from 'swim/giao-dien';
 
 /* ---------- điều khiển: vuốt, chạm nửa màn, bàn phím ---------- */
 let ptr = null;
-const steer = d => { if (!R.turnTry(S.g, d)) R.laneMove(S.g, d); };      // đang tới khúc cua thì vuốt cùng hướng = cua, còn lại = đổi làn
-const lam = h => { if (h === 'p' || h === 't') steer(h === 'p' ? 1 : -1); else if (h === 'l') R.jump(S.g); else R.dive(S.g); };
+const steer = d => { if (S.dua && S.dua.cho > 0) return; if (!R.turnTry(S.g, d)) R.laneMove(S.g, d); };      // đang tới khúc cua thì vuốt cùng hướng = cua, còn lại = đổi làn
+const lam = h => { if (S.dua && S.dua.cho > 0) return; if (h === 'p' || h === 't') steer(h === 'p' ? 1 : -1); else if (h === 'l') R.jump(S.g); else R.dive(S.g); };
 stage.addEventListener('pointerdown', e => {
   if (e.target.closest('button,a,#overlay')) return;
   unlock(); ptr = {id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), done: false};
@@ -31,7 +31,7 @@ const endPtr = e => {
 };
 stage.addEventListener('pointerup', endPtr); stage.addEventListener('pointercancel', endPtr);
 addEventListener('keydown', e => {
-  if (S.mode === 'ready' && (e.key === 'Enter' || e.key === ' ')) { S.start(); return; }
+  if (S.mode === 'ready' && (e.key === 'Enter' || e.key === ' ')) { const b = document.getElementById('goBtn'); if (b) b.click(); return; }
   if (S.mode !== 'play') return;
   const k = e.key; if (k === 'ArrowLeft' || k === 'a') steer(-1); else if (k === 'ArrowRight' || k === 'd') steer(1);
   else if (k === 'ArrowUp' || k === 'w' || k === ' ') R.jump(S.g); else if (k === 'ArrowDown' || k === 's') R.dive(S.g); else if (k === 'Escape' || k === 'p') showPause();

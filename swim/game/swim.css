@@ -359,3 +359,50 @@ html body #turnCue b svg{width:34px;height:32px;fill:none;stroke:#ffe39a;stroke-
 html body #turnCue.nga b svg{width:26px;height:25px}
 html body #turnCue b{animation:tcMui .5s ease-in-out infinite alternate}@keyframes tcMui{to{transform:translateX(var(--x))}}
 html.lk-calm body #turnCue b{animation:none}
+
+/* ---------- bản 4: thẻ chế độ ở màn chờ ---------- */
+.cds{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:2px -14px 6px}
+html body #overlay#overlay#overlay#overlay .cds button:not(#_#_#_#_#_){position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;min-width:0;height:auto;min-height:0;margin:0;padding:0 0 11px!important;background:none!important;box-shadow:none!important;opacity:1!important;font:700 13px/1.2 var(--font)!important;letter-spacing:0;color:#b9d6ea!important;text-decoration:none!important;text-shadow:0 1px 3px #000,0 0 8px #000;overflow:visible;white-space:nowrap}
+.cds img{display:block;width:96px;height:86px;object-fit:cover;opacity:.66;filter:saturate(.75);-webkit-mask:radial-gradient(closest-side,#000 58%,transparent)!important;mask:radial-gradient(closest-side,#000 58%,transparent)!important;transform:scale(.9);transition:transform .22s cubic-bezier(.2,1.4,.4,1),opacity .2s,filter .2s}
+html body #overlay#overlay#overlay#overlay .cds button.on:not(#_#_#_#_#_){color:#ffe9a3!important;font-weight:800!important}
+.cds .on img{opacity:1;filter:none;transform:scale(1.08)}
+html body #overlay#overlay#overlay#overlay .cds button::before{content:none!important}
+html body #overlay#overlay#overlay#overlay .cds button:not(#_#_#_#_#_)::after{content:none!important}
+html body #overlay#overlay#overlay#overlay .cds button.on:not(#_#_#_#_#_)::after{content:''!important;display:block!important;position:absolute;left:50%;right:auto;top:auto;bottom:0;width:7px;height:7px;margin:0 0 0 -3.5px;border-radius:0;background:#ffe28a;box-shadow:0 0 9px rgba(242,187,72,.95);transform:rotate(45deg);opacity:1}
+.cds em{font-style:normal;color:#9be7a8;font-weight:900}
+.cds .cdV{position:absolute;right:14px;top:6px;width:18px;height:18px;background:url(../../img/gold.webp) center/contain no-repeat;filter:drop-shadow(0 1px 3px #000)}
+#cdInfo{height:104px;display:flex;flex-direction:column;justify-content:center;gap:5px}
+html body #overlay #cdInfo p{margin:0;font:600 13px/1.35 var(--font);letter-spacing:0;color:#d4ecfb;text-align:center;text-shadow:0 1px 3px #000}
+html body #overlay #cdInfo p.to{font:800 19px/1.2 var(--display);color:#ffe9a3}
+html body #overlay #cdInfo p.mo{color:#a9c8dc}
+#cdInfo .moc span{white-space:nowrap}#cdInfo .moc b{color:var(--gold-1);font-weight:800}#cdInfo .moc i{font-style:normal;color:#6f94ac;margin:0 5px}
+.duaMuc{display:flex;justify-content:center;gap:4px}
+html body #overlay#overlay#overlay#overlay .duaMuc button:not(#_#_#_#_#_){display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:88px;min-height:44px;margin:0;padding:0 8px!important;background:none!important;box-shadow:none!important;opacity:1!important;font:700 16px/1 var(--font)!important;color:#a9c8dc!important;text-decoration:none!important;text-shadow:0 1px 3px #000}
+html body #overlay#overlay#overlay#overlay .duaMuc button.on:not(#_#_#_#_#_){color:#ffe9a3!important;font-weight:800!important;text-shadow:0 1px 3px #000,0 0 14px rgba(242,187,72,.8)}
+.duaMuc .cdV{display:inline-flex;align-items:center;font:800 14px/1 var(--display);font-style:normal;color:#ffe9a3}.duaMuc .cdV::after{content:'';width:15px;height:15px;margin-left:2px;background:url(../../img/gold.webp) center/contain no-repeat}
+.duaMuc button:not(.on) .cdV{opacity:.6}
+
+/* ---------- bản 4: trong ván đua ---------- */
+#duaHud,#duaDem{display:none}
+#stage.choi.dua #duaHud{position:absolute;z-index:7;left:12px;right:64px;top:calc(12px + env(safe-area-inset-top,0px)/var(--k,1));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;pointer-events:none;font-variant-numeric:tabular-nums}
+#stage.dua :is(.rnHud,.rnTier,.rnGoals,.rnBuffs){display:none!important}
+#duaHud b{display:block;min-width:96px;text-align:center;font:700 46px/1 var(--serif);color:#ffe39a;text-shadow:0 1px 2px rgba(2,10,24,.95),0 2px 5px rgba(2,10,24,.8),0 0 12px rgba(242,187,72,.35)}
+#duaHud small{display:block;text-align:center;font:700 11px/1.2 var(--font);letter-spacing:.3em;padding-left:.3em;color:#ffe9a8;text-shadow:0 1px 3px #021a2c}
+#duaHud span{font:700 21px/1 var(--serif);color:#fff;text-shadow:0 1px 2px #02101f,0 2px 6px rgba(2,10,24,.9)}
+#duaHud .dP{text-align:right}
+#stage.nr #duaHud .dP span{color:#9ff0b8}#stage.nr #duaHud.cham .dP span{color:#ffb3a6}
+.dD{position:relative;grid-column:1/4;width:300px;height:4px;margin:20px auto 0;left:26px;border-radius:4px;background:rgba(210,240,255,.3);box-shadow:0 1px 3px rgba(2,16,32,.6)}
+.dD u{position:absolute;left:-6px;top:-4px;width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #06243c;will-change:transform}
+.dD u.toi{left:-9px;top:-7px;width:18px;height:18px;background:#ffe39a;box-shadow:0 0 0 2.5px #06243c,0 0 10px rgba(255,214,120,.9)}
+.dD u.bong{background:#9fe8ff;opacity:.7}
+.dD .ket{position:absolute;right:-7px;top:-6px;width:14px;height:16px;background:conic-gradient(#fff6da 25%,#0b2740 0 50%,#fff6da 0 75%,#0b2740 0) 0 0/7px 8px}
+#stage.choi.dua #duaDem{position:absolute;z-index:8;left:0;right:0;top:30%;display:block;text-align:center;pointer-events:none;font:800 96px/1 var(--display);color:#ffe39a;opacity:0;text-shadow:0 3px 6px rgba(2,10,24,.9),0 0 26px rgba(242,187,72,.6)}
+#duaDem.on{animation:demSo .7s cubic-bezier(.2,1.2,.4,1)}
+@keyframes demSo{0%{opacity:0;transform:scale(1.7)}25%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:scale(.85)}}
+html body .nearPop.matDa{color:#ffc2b4}
+#overlay .duaV{display:inline-flex;align-items:center;gap:5px;font:800 26px/1 var(--display)}.duaV .cdV{width:24px;height:24px;background:url(../../img/gold.webp) center/contain no-repeat}
+.duaBang{list-style:none;margin:10px 0 8px;padding:0}
+.duaBang li{display:grid;grid-template-columns:26px 18px 1fr auto;align-items:center;gap:8px;min-height:42px;padding:0 6px;font:600 16px/1.2 var(--font);color:#c5dcec;text-align:left;font-variant-numeric:tabular-nums}
+.duaBang li.toi{color:#ffe9a3;font-weight:800;font-size:19px}
+.duaBang i{font:700 20px/1 var(--serif);font-style:normal;text-align:center}.duaBang u{width:14px;height:14px;border-radius:50%;background:var(--c)}.duaBang b{font-weight:inherit}
+@media (prefers-reduced-motion:reduce){#duaDem.on{animation:demMo .7s linear}@keyframes demMo{0%,80%{opacity:1}100%{opacity:0}}}

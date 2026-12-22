@@ -267,20 +267,21 @@
   function blocksBoardStats() {
     try {
       const r = (JSON.parse(localStorage.getItem('lpBlocksState') || '{}').records) || {}, d = r.daily || {};
-      const sw = JSON.parse(localStorage.getItem('lpSwimState') || '{}').daily || {}, bn = JSON.parse(localStorage.getItem('lpBonbonState') || '{}').daily || {};
+      const sw = JSON.parse(localStorage.getItem('lpSwimState') || '{}').daily || {}, bn = JSON.parse(localStorage.getItem('lpBonbonState') || '{}').daily || {}, bt = JSON.parse(localStorage.getItem('lpBonbonState') || '{}').tiem || {};
       const bsv = JSON.parse(localStorage.getItem('lpBlocksState') || '{}'), vsN = ((bsv.vs && bsv.vs.w) || []).concat((bsv.vs && bsv.vs.l) || []).reduce((a, b) => a + (b | 0), 0);
       const bm = ((bsv.best | 0) > 0 ? 1 : 0) | (r.sprint ? 2 : 0) | (r.ultra ? 4 : 0) | (d.started || d.done ? 8 : 0) | (vsN ? 16 : 0), sm = ((JSON.parse(localStorage.getItem('lpSwimState') || '{}').best | 0) > 0 ? 1 : 0) | (sw.started || sw.done ? 2 : 0);
       const sw0 = readSW();
-      return { gd: sw0 ? Math.floor(sw0.gold) : 0, bm, sm, bs: r.sprint | 0, bu: r.ultra | 0, bd: d.done ? d.score | 0 : 0, by: d.done ? parseInt(String(d.day).replace(/-/g, ''), 10) || 0 : 0, sd: sw.done ? sw.score | 0 : 0, sy: sw.done ? parseInt(String(sw.day).replace(/-/g, ''), 10) || 0 : 0, hd: bn.best | 0, hy: bn.best ? parseInt(String(bn.day).replace(/-/g, ''), 10) || 0 : 0 };
+      return { gd: sw0 ? Math.floor(sw0.gold) : 0, bm, sm, bs: r.sprint | 0, bu: r.ultra | 0, bd: d.done ? d.score | 0 : 0, by: d.done ? parseInt(String(d.day).replace(/-/g, ''), 10) || 0 : 0, sd: sw.done ? sw.score | 0 : 0, sy: sw.done ? parseInt(String(sw.day).replace(/-/g, ''), 10) || 0 : 0, hd: bn.best | 0, hy: bn.best ? parseInt(String(bn.day).replace(/-/g, ''), 10) || 0 : 0, ht: bt.wbest | 0, hw: bt.wbest ? parseInt(String(bt.wk).replace(/-/g, ''), 10) || 0 : 0 };
     } catch (e) { return {}; }
   }
   const dayInt = () => parseInt(today().replace(/-/g, ''), 10);
+  const tuanInt = () => { const d = new Date(today() + 'T00:00:00Z'); return parseInt(new Date(d - (d.getUTCDay() + 6) % 7 * 864e5).toISOString().slice(0, 10).replace(/-/g, ''), 10); };      // thứ Hai của tuần này
   let frBoard = 'bb';
-  const BOARDS = [['bb', 'Blocks'], ['bd', 'Blocks hôm nay'], ['bs', 'Sprint'], ['bu', 'Ultra'], ['sb', 'Swim'], ['sd', 'Swim hôm nay'], ['hd', 'Bonbon hôm nay']], NGAY = { bd: 'by', sd: 'sy', hd: 'hy' };   // bảng theo ngày: khóa giữ ngày của điểm đó
+  const BOARDS = [['bb', 'Blocks'], ['bd', 'Blocks hôm nay'], ['bs', 'Sprint'], ['bu', 'Ultra'], ['sb', 'Swim'], ['sd', 'Swim hôm nay'], ['hd', 'Bonbon hôm nay'], ['ht', 'Tiệm Bonbon tuần này']], NGAY = { bd: 'by', sd: 'sy', hd: 'hy', ht: 'hw' };   // bảng theo ngày: khóa giữ ngày của điểm đó
   // bảng điểm: bạn bè + mình, xếp theo chỉ số đang chọn (Sprint: thời gian ngắn hơn là hạng cao hơn)
   function boardHtml(friends) {
     const me = Object.assign({ name: heroName() === 'Bạn' ? 'Bạn' : heroName() + ' (bạn)', me: 1 }, myStats()), day = dayInt();
-    const val = p => { const s = p.me ? p : (p.s || {}); return NGAY[frBoard] && s[NGAY[frBoard]] !== day ? 0 : (s[frBoard] | 0); };
+    const val = p => { const s = p.me ? p : (p.s || {}); return NGAY[frBoard] && s[NGAY[frBoard]] !== (frBoard === 'ht' ? tuanInt() : day) ? 0 : (s[frBoard] | 0); };
     const rows = [me].concat(friends).map(p => ({ name: p.me ? p.name : p.name, me: p.me, v: val(p) })).filter(r => r.v > 0);
     rows.sort((a, b) => frBoard === 'bs' ? a.v - b.v : b.v - a.v);
     const fmt = v => frBoard === 'bs' ? Math.floor(v / 6000) + ':' + String(Math.floor(v / 100) % 60).padStart(2, '0') + '.' + String(v % 100).padStart(2, '0') : C.fmt(v);

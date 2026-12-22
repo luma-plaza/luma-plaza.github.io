@@ -485,4 +485,45 @@ test('Mốc bạn bè: xếp tăng dần, gộp người sát điểm, bỏ ngư
   eq(R.mocBan([0, 30, 60, 90].map((k, i) => f('N' + i, 500 + k))).length, 2, 'không gộp dây chuyền quá 40 điểm');
 });
 
+/* ---------- Đua cá và Nước rút (core/dua.js) ---------- */
+const DU = require('./core/dua.js');
+const TAY_THU = {moi: {rt: .45, miss: .12, khon: 0}, gioi: {rt: .28, miss: .015, khon: 0}};
+const chayDua = (o, tay, hat) => { const d = DU.tao(o), b = {...tay}, r = R.mulberry(hat); while (!d.g.xong && d.g.t < 200) { DU.lai(d.g, b, r, d.ds); DU.buoc(d, 1 / 60); } return d; };
+const giua = a => a.slice().sort((x, y) => x - y)[a.length >> 1];
+
+test('Luật đua không đụng Bơi xa và Thử thách ngày: dấu vân tay của ván mẫu giữ nguyên như bản v354', () => {
+  const van = g => { const r = R.mulberry(5); let h = 0; const them = x => { for (const c of String(x)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; };
+    for (let i = 0; i < 60 * 100 && !g.over; i++) { if (r() < .06) { const q = r(); q < .3 ? R.laneMove(g, -1) : q < .6 ? R.laneMove(g, 1) : q < .8 ? R.jump(g) : R.dive(g); } const t = R.turnAhead(g, 30); if (t && r() < .2) R.turnTry(g, t.dir); if (g.hearts < 3 && r() < .004) g.hearts = 3; R.step(g, 1 / 60); if (i % 30 === 0) them([g.dist.toFixed(6), g.x.toFixed(6), g.pearls, g.bonus, g.da.toFixed(6), g.hearts, g.obs.length]); } return h; };
+  eq([1, 2, 3, 4, 5, 6].map(s => van(R.newGame(R.mulberry(s), 'koi', 1, R.mulberry(s * 7)))).join(), '4031024061,4150083941,3276257177,1689554168,3468999494,1322540626'); eq(['2026-12-22', '2026-12-24', '2026-12-28'].map(d => van(R.dailyGame(d))).join(), '2313337348,2826378464,3097768750');
+});
+test('Đua: tay giỏi nhanh hơn tay mới ít nhất 12%, cả Nước rút lẫn đường đổi mỗi trận', () => {
+  for (const che of ['nr', 'dua']) { const t = k => giua(Array.from({length: 40}, (_, i) => chayDua({che, cap: 1, giong: i * 7919 + 3}, TAY_THU[k], i * 13 + 1).g.tDich)), a = t('moi'), b = t('gioi'); assert(1 - b / a >= .12, che + ': ' + a.toFixed(1) + ' → ' + b.toFixed(1)); }
+});
+test('Đua: cùng hạt giống thì mọi con cá cùng một đường; Nước rút luôn một đường; hàng nào cũng qua được', () => {
+  for (let s = 1; s <= 60; s++) { const d = DU.tao({che: 'dua', cap: 0, giong: s}), k = g => JSON.stringify([g.obs, g.turns, g.segs, g.decks]); for (const b of d.ban) eq(k(b.g), k(d.g)); assert(d.ban[0].g.obs[0] !== d.g.obs[0], 'mỗi con một bản riêng');
+    const h = new Map(); for (const o of d.g.obs) if (R.TYPES[o.type]) { assert(!o.dyn || o.dyn === 'neo'); const q = o.row; if (!h.has(q)) h.set(q, []); h.get(q).push(o); }
+    for (const r of h.values()) { const chan = new Set(r.filter(o => R.TYPES[o.type] === 'block').flatMap(o => o.dyn === 'neo' ? [o.lane, o.to] : [o.lane])); assert(chan.size < 3, 'bít cả ba làn'); }
+    assert(d.g.obs.every(o => o.z < DU.DUA_L) && d.g.turns.every(t => t.s < DU.DUA_L && !t.fork)); }
+  eq(JSON.stringify(DU.tao({che: 'nr'}).g.obs), JSON.stringify(DU.tao({che: 'nr'}).g.obs));
+});
+test('Đua: va không mất tim, mất đà và chậm hẳn khoảng một giây; hút đuôi giúp nhanh hơn', () => {
+  const d = DU.tao({che: 'nr'}), g = d.g; g.obs = []; g.turns = []; run(g, 3); g.da = .8; const v = () => { const a = g.dist; run(g, .1); return (g.dist - a) / .1; }, v0 = v(); g.obs.push({z: g.dist + 2, lane: 0, type: 'rock', row: 9, hit: false}); run(g, .15); eq(g.hearts, 3); eq(g.hits, 1); assert(g.da < .05); assert(v() < v0 * .3); run(g, .5); assert(v() < v0 * .6); run(g, 1.4); assert(v() > v0 * .5); assert(!g.over);
+  const e = DU.tao({che: 'dua', cap: 0, giong: 5}), a = e.g, b = e.ban[0].g; for (const x of [a, b]) { x.obs = []; x.turns = []; } b.lane = 0; b.x = b.fromX = 0; b.dist = a.dist + 5; DU.hutDuoi([a, b], 1 / 60); assert(a.hut && !b.hut); b.x = R.LANE_W; DU.hutDuoi([a, b], 1 / 60); assert(!a.hut);
+});
+test('Đua cá: thắng Dễ/Vừa/Khó được 1/2/3 Vàng, ba trận mỗi ngày, trong trần 35, gọi hai lần không trả hai lần', () => {
+  const s = R.newSave(), thang = (cap, ngay) => { const d = DU.tao({che: 'dua', cap, giong: 9}); d.g.xong = true; d.g.tDich = 1; const r = DU.ketThuc(s, d, ngay); eq(DU.ketThuc(s, d, ngay).vang, 0); return r; };
+  eq(thang(0, 'a').vang, 1); eq(thang(1, 'a').vang, 2); eq(thang(2, 'a').vang, 3); const r = thang(2, 'a'); eq(r.vang, 0); assert(r.het); eq(s.goldToday, 6); eq(DU.conThuong(s, 'a'), 0); eq(DU.conThuong(s, 'b'), 3);
+  eq(thang(2, 'b').vang, 3); s.goldToday = 34; const q = thang(2, 'b'); eq(q.vang, 1); assert(q.tran); eq(s.goldToday, 35); eq(s.best, 0, 'đua không tính vào kỷ lục Bơi xa');
+  const t = DU.tao({che: 'dua', cap: 2, giong: 9}); t.g.xong = true; t.g.tDich = 999; const u = DU.ketThuc(R.newSave(), t, 'a'); eq(u.hang, 4); eq(u.vang, 0); eq(u.bang.length, 4);
+});
+test('Nước rút: lưu lần nhanh nhất, bóng mờ đi lại đúng đường đã bơi, không trả Vàng', () => {
+  const s = R.newSave(), d = chayDua({che: 'nr'}, TAY_THU.gioi, 4), r = DU.ketThuc(s, d, 'a'); eq(r.vang, 0); eq(s.gold, 0); assert(r.moi && s.nr === r.ms); const B = DU.bongDoc(JSON.parse(JSON.stringify(r.bong))); assert(B); assert(JSON.stringify(B).length < 12000, 'gọn');
+  for (const m of [100, 500, 900]) { const t = DU.bongQua(B, m); assert(Math.abs(DU.bongLuc(B, t).dist - m) < .5); } assert(Math.abs(DU.bongQua(B, 1000) - r.ms / 1000) < .15);
+  const d2 = chayDua({che: 'nr'}, TAY_THU.moi, 3), r2 = DU.ketThuc(s, d2, 'a'); if (r2.ms >= r.ms) { assert(!r2.moi && !r2.bong); eq(s.nr, r.ms); } for (const x of [null, {}, {v: 1, ms: 5, d: [1, 2]}, {v: 9, ms: 5, d: Array(60).fill(1)}]) eq(DU.bongDoc(x), null);
+});
+test('Bản lưu cũ chưa có chế độ mới vẫn đọc được; dữ liệu lạ về mặc định', () => {
+  const a = R.normalizeSave({best: 900}); eq(a.cheDo, 'xa'); eq(a.nr, 0); eq(a.dua.thang.length, 3); const b = R.normalizeSave({cheDo: 'hack', nr: 'x', dua: {cap: 9, thang: 'a', an: -4}}); eq(b.cheDo, 'xa'); eq(b.nr, 0); eq(b.dua.cap, 2); eq(b.dua.an, 0);
+  const c = R.normalizeSave(JSON.parse(JSON.stringify(Object.assign(R.newSave(), {cheDo: 'nr', nr: 41234, dua: {day: 'a', an: 2, cap: 1, thang: [3, 2, 1], tran: 9}})))); eq(c.nr, 41234); eq(c.dua.thang.join(), '3,2,1'); eq(c.dua.an, 2);
+});
+
 console.log(passed + ' đạt' + (process.exitCode ? ', CÓ LỖI' : ', 0 lỗi'));

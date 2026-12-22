@@ -57,7 +57,7 @@ const KB = {
   'blocks-ngay': ['blocks/index.html', [[nut('.modes', 'Ngày'), HETHOI], ['~' + c('#goBtn'), an('#overlay')], [NUT, hoi('mất lượt hôm nay')], [NO, HETHOI], ['', hien('#reBtn')], ['~' + c('#reBtn'), hoi('Điểm hiện tại được tính')], [OK, hien('#homeBtn')], [NUT, PLAZA, 3500]]],
   swim: ['swim/index.html', [[c('#goBtn'), hien('#overlay')], ['', hoi('Về màn chờ')], [OK, hien('#caChon')], ...VE], 3500],
   'swim-van': ['swim/index.html', [['~' + c('#goBtn'), an('#overlay')], [NUT, hoi('Ván đang chơi sẽ bị bỏ')], [NO, HETHOI], ['', hien('#reBtn')], ['~' + c('#reBtn'), hoi('Chơi lại từ đầu')], [OK, an('#overlay')], [NUT, HOI], [OK, PLAZA, 3500]], 3500],
-  'swim-ngay': ['swim/index.html', [['~' + c('#dayBtn'), hien('#backBtn')], ['~' + c('#goBtn'), an('#overlay')], [NUT, hoi('mất lượt hôm nay')], [OK, PLAZA, 3500]], 3500],
+  'swim-ngay': ['swim/index.html', [['~' + c('[data-cd=ngay]') + ';' + c('#goBtn'), hien('#backBtn')], ['~' + c('#goBtn'), an('#overlay')], [NUT, hoi('mất lượt hôm nay')], [OK, PLAZA, 3500]], 3500],
   xem: ['xem.html?c=AAAAAAAA', VE],
   bonbon: ['bonbon/index.html', [[`(document.querySelector('[data-lv]')||{click(){}}).click()`, hien('.lvMap')], ...VE]],
   // hai ngón: ngón thứ hai chạm nhầm không được cướp cú vuốt của ngón đầu

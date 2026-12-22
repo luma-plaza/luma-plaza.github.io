@@ -47,35 +47,43 @@ function doiCa(d) {
 }
 function noiCa() { document.querySelectorAll('#caChon [data-d]').forEach(b => b.onclick = () => doiCa(+b.dataset.d)); }
 function pickerHtml() {
-  const ids = dsCa(), cur = pickId(), p = R.PERKS[cur], pw = powerOf(cur), ln = cur === 'none' ? [] : R.perkLines(cur, pw), nhieu = ids.length > 1;
+  const khong = save.cheDo === 'nr' || save.cheDo === 'ngay', ids = dsCa(), cur = pickId(), p = R.PERKS[cur], pw = powerOf(cur), ln = cur === 'none' ? [] : R.perkLines(cur, pw), nhieu = ids.length > 1;
   const nut = (d, t, c) => nhieu ? '<button type="button" class="caNut" data-d="' + d + '" aria-label="' + t + '">' + c + '</button>' : '';
   return '<div class="caTen">' + nut(-1, 'Cá trước', '‹') + '<b>' + (cur === 'none' ? R.PERKS.guppy.name : p.name) + '</b>' + nut(1, 'Cá sau', '›') + '</div>' +
-    '<p class="perk">' + (cur === 'none' ? 'Nuôi cá ở Reef để mở kỹ năng' : ln.length ? ln.join(' · ') : p.text) + '</p>' +
+    '<p class="perk">' + (khong ? 'Chế độ này không dùng kỹ năng cá' : cur === 'none' ? 'Nuôi cá ở Reef để mở kỹ năng' : ln.length ? ln.join(' · ') : p.text) + '</p>' +
     (nhieu ? '<div class="caCham" aria-hidden="true">' + ids.map(id => '<i class="' + (id === cur ? 'on' : '') + '" style="--c:' + (FISH_COL[id] || '#cfe3f2') + '"></i>').join('') + '</div>' : '');
 }
 { let v = null; const o = $('overlay');
   o.addEventListener('pointerdown', e => { v = stage.classList.contains('cho') ? {x: e.clientX, y: e.clientY} : null; });
   o.addEventListener('pointerup', e => { if (!v) return; const dx = e.clientX - v.x, dy = e.clientY - v.y; v = null; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.4) doiCa(dx < 0 ? 1 : -1); }); }
+/* thẻ chế độ: mỗi thẻ một cảnh chụp từ chính game (img/cd-*.webp); chọn thẻ thì phần giới thiệu đổi theo, nút vàng bắt đầu chế độ đó */
+const CD = [['xa', 'Bơi xa', 1], ['dua', 'Đua cá', 1], ['nr', 'Nước rút'], ['ngay', 'Thử thách ngày', 1]], MUC = ['Dễ', 'Vừa', 'Khó'];
+function cdInfo() {
+  const row = arr => arr.join('<i>·</i>'), DU = window.SWIM_DUA;
+  if (save.cheDo === 'dua') { const con = DU.conThuong(save, todayIso()), cap = save.dua.cap; return '<div class="duaMuc" role="group" aria-label="Mức đối thủ">' + MUC.map((m, i) => '<button type="button" data-cap="' + i + '" class="' + (i === cap ? 'on' : '') + '" aria-pressed="' + (i === cap) + '">' + m + '<i class="cdV">' + DU.GOLD[i] + '</i></button>').join('') + '</div><p>Đua ' + fmt(DU.DUA_L) + ' m, bơi sát đuôi để được hút theo</p><p class="mo">' + (con ? 'Về nhất có Vàng, hôm nay còn ' + con + ' trận' : 'Hôm nay đã nhận đủ 3 trận có thưởng') + '</p>'; }
+  if (save.cheDo === 'nr') return '<p class="to">' + (save.nr ? 'Kỷ lục ' + S.giay(save.nr / 1000) + ' giây' : 'Chưa có kỷ lục') + '</p><p>Bơi ' + fmt(DU.NR_L) + ' m thật nhanh, đường luôn như cũ</p><p class="mo">' + (save.nr ? 'Bóng mờ là lần nhanh nhất của bạn' : 'Bơi xong một lần sẽ có bóng mờ để đua') + '</p>';
+  if (save.cheDo === 'ngay') return '<p class="to">' + (R.dailyAvailable(save, todayIso()) ? 'Hôm nay chưa bơi' : 'Hôm nay ' + fmt(save.daily.score) + ' m') + '</p><p>Mọi người cùng một đường, mỗi ngày một lượt</p><p class="mo">Vàng tính theo quãng đường như Bơi xa</p>';
+  return '<p class="to">Kỷ lục ' + fmt(save.best) + ' m</p><p class="moc">' + row(R.REWARD_TIERS.map(t => '<span>' + fmt(t.score) + ' m <b>+' + t.gold + '</b></span>')) + '</p><p class="moc">' + row(R.PEARL_TIERS.map(t => '<span>' + t.pearls + ' ngọc <b>+' + t.gold + '</b></span>')) + '</p>';
+}
+function chonCd(id) {
+  save.cheDo = id; persist(); document.querySelectorAll('[data-cd]').forEach(b => { const on = b.dataset.cd === id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  $('cdInfo').innerHTML = cdInfo(); $('caChon').innerHTML = pickerHtml(); noiCa(); if (id === 'dua') S.napCaDua();
+  document.querySelectorAll('[data-cap]').forEach(b => b.onclick = () => { save.dua.cap = +b.dataset.cap; Snd('lane'); buzz(6); chonCd('dua'); });
+}
 function showReady() {
-  S.mode = 'ready'; musicSet(false); S.chet = 0; stage.classList.remove('chet');
-  const row = (arr, f) => arr.map(f).join('<i>·</i>');
-  const dist = row(R.REWARD_TIERS, t => '<span>' + fmt(t.score) + ' m <b>+' + t.gold + '</b></span>'), pearl = row(R.PEARL_TIERS, t => '<span>' + t.pearls + ' ngọc <b>+' + t.gold + '</b></span>');
-  const cap = R.DAILY_GOLD_CAP, got = Math.min(cap, save.goldToday), pct = Math.round(got / cap * 100);
+  if (S.duaDon) S.duaDon(); S.mode = 'ready'; musicSet(false); S.chet = 0; stage.classList.remove('chet'); R.rollDay(save, todayIso());
+  const cap = R.DAILY_GOLD_CAP, got = Math.min(cap, save.goldToday), xongNgay = !R.dailyAvailable(save, todayIso());
   overlay('<div class="rdySwim"></div><div id="caChon">' + pickerHtml() + '</div>' +
-    '<div class="rdyDay"><div class="rdyDayRow"><span>Vàng hôm nay</span><b>' + got + '<small> / ' + cap + '</small></b></div><div class="rdyBar"><i style="width:' + pct + '%"></i></div>' +
-    '<button type="button" class="rdyLink" id="tierTog" aria-expanded="false">Xem mốc thưởng</button>' +
-    '<div class="rdyTiers" id="rdyTiers" hidden><div class="rdyTl"><em>Quãng đường</em>' + dist + '</div><div class="rdyTl"><em>Ngọc trai</em>' + pearl + '</div></div></div>' +
-    '<button class="btnGold" id="goBtn">BẮT ĐẦU</button>' +
-    '<div class="rdyMore"><button type="button" id="dayBtn">' + (R.dailyAvailable(save, todayIso()) ? 'Thử thách ngày' : 'Hôm nay ' + fmt(save.daily.score) + ' m') + '</button><button type="button" id="prBtn">Tập luyện</button><button type="button" id="tutBtn">Hướng dẫn</button><button type="button" id="soBtn">Sổ hành trình</button></div>' +
-    '<p class="rdyStat">' + (save.games ? 'Kỷ lục ' + fmt(save.best) + ' m · ' + fmt(save.games) + ' ván' : 'Kỷ lục ' + fmt(save.best) + ' m') + '</p>');
-  $('goBtn').onclick = () => { if (!save.tutor && !save.games) tutStart(); else S.start(); };
-  $('tutBtn').onclick = tutStart;
-  $('prBtn').onclick = showPractice; $('soBtn').onclick = () => showSo(showReady);
-  $('dayBtn').onclick = () => { if (R.dailyAvailable(save, todayIso())) showDailyIntro(); else toast('Hôm nay bạn đã bơi thử thách rồi: ' + fmt(save.daily.score) + ' m. Mai có đường mới!'); };
-  $('tierTog').onclick = () => { const t = $('rdyTiers'), open = t.hidden; t.hidden = !open; $('tierTog').setAttribute('aria-expanded', open); $('tierTog').textContent = open ? 'Ẩn mốc thưởng' : 'Xem mốc thưởng'; };
-  noiCa();
+    '<div class="cds" role="group" aria-label="Chế độ chơi">' + CD.map(([id, ten, v]) => '<button type="button" data-cd="' + id + '"><img src="img/cd-' + id + '.webp?v=1" alt="" width="200" height="180" draggable="false"><span>' + ten + (id === 'ngay' && xongNgay ? ' <em>✓</em>' : '') + '</span>' + (v ? '<i class="cdV" aria-hidden="true"></i>' : '') + '</button>').join('') + '</div>' +
+    '<div id="cdInfo"></div><button class="btnGold" id="goBtn">BẮT ĐẦU</button>' +
+    '<div class="rdyMore"><button type="button" id="prBtn">Tập luyện</button><button type="button" id="tutBtn">Hướng dẫn</button><button type="button" id="soBtn">Sổ hành trình</button></div>' +
+    '<p class="rdyStat">Vàng hôm nay ' + got + ' / ' + cap + '</p>');
+  $('goBtn').onclick = () => { if (!save.tutor && !save.games && save.cheDo !== 'ngay') return tutStart(); if (save.cheDo !== 'ngay') return S.start(); if (R.dailyAvailable(save, todayIso())) showDailyIntro(); else toast('Hôm nay bạn đã bơi thử thách rồi: ' + fmt(save.daily.score) + ' m. Mai có đường mới!'); };
+  $('tutBtn').onclick = tutStart; $('prBtn').onclick = showPractice; $('soBtn').onclick = () => showSo(showReady);
+  document.querySelectorAll('[data-cd]').forEach(b => b.onclick = () => { Snd('lane'); buzz(6); chonCd(b.dataset.cd); }); chonCd(save.cheDo);
 }
 function showPause() {
+  if (S.dua && S.dua.g.xong) return S.duaKetQua();             // đã qua vạch đích: hiện luôn kết quả
   S.mode = 'paused'; musicSet(true, true);
   overlay('<h2>Tạm dừng</h2>' + settingsHtml() + '<button class="btnGold" id="goBtn">TIẾP TỤC</button>' + (S.g && S.g.daily ? '' : S.g && S.g.practice ? '<button class="btnGhost" id="endPr">Kết thúc tập luyện</button>' : '<button class="btnGhost" id="reBtn">Chơi lại từ đầu</button>') + '<a class="btnGhost" href="../index.html">Về Plaza</a>');
   $('goBtn').onclick = () => { overlay(''); S.mode = 'play'; S.last = 0; unlock(); musicSet(true); };
@@ -114,6 +122,7 @@ function showDailyIntro() {
   $('goBtn').onclick = () => S.start('daily'); $('backBtn').onclick = showReady;
 }
 function showOver() {
+  if (S.dua) return S.duaKetQua();
   S.mode = 'over'; musicSet(true, true); stage.classList.remove('chet');
   const sc = R.score(S.g), record = sc > save.best, prevBest = save.best;
   if (coSo()) { for (let r; (r = R.soXong(save, S.g));) soGhi(r); R.soHetVan(save, S.g); }
@@ -137,8 +146,8 @@ function showOver() {
     '<button class="btnGold" id="goBtn">CHƠI LẠI</button><div class="rdyMore"><button type="button" id="homeBtn">' + LpIc('home') + ' Về Plaza</button></div>' + (window.LumaGoiY ? LumaGoiY.html('swim') : ''));
   $('soBtn').onclick = () => showSo(() => veKetQua(true));
   $('homeBtn').onclick = () => LumaScene.go('../index.html');
-  $('goBtn').onclick = () => S.start();
-  if (S.g.daily) $('goBtn').textContent = 'VỀ MÀN CHỜ', $('goBtn').onclick = showReady;
+  $('goBtn').onclick = () => S.start(save.cheDo === 'ngay' ? 'xa' : undefined);
+  if (S.g.daily) $('goBtn').textContent = 'VỀ MÀN CHỜ', $('goBtn').onclick = () => S.veCho();
   };
   veKetQua(); if (S.bangDo) S.bangDo();
   if (!calm()) { const t0 = performance.now(), el = $('endSo'), chay = n => { if (!el.isConnected) return; const k = Math.min(1, (n - t0) / 900); el.textContent = fmt(Math.round(sc * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(chay); }; requestAnimationFrame(chay); }
@@ -161,7 +170,7 @@ function showZoneBanner(title, sub) {
 }
 /* Sổ hành trình: một mục tiêu đang làm, nối tiếp qua các ván (luật ở core: SO). Trong ván chỉ hiện một dòng một lát khi vừa vào hoặc vừa xong. */
 const run = {combo: 0, so: [], trang: null}; let soLuc = 0, soChu = '';
-const coSo = () => !!S.g && !S.g.practice && !S.g.tut && !S.xem;
+const coSo = () => !!S.g && !S.dua && !S.g.practice && !S.g.tut && !S.xem;
 function newGoals() { run.so = []; run.trang = null; soLuc = 0; if (S.g) S.g.so0 = 0; paintGoals(); }
 function paintGoals() {
   const el = $('goals'); if (!el) return; const c = coSo() ? R.soNay(save, S.g) : null, t = c ? c.m.t + '|' + soTien(c) : ''; if (t === soChu) return; soChu = t;
@@ -209,7 +218,7 @@ function tutSetup() {
   tutPaint();
 }
 function tutStart() {
-  stopTut(); S.g = R.newGame(null, pickId(), powerOf(pickId())); S.g.tut = true; S.g.noTurns = true; S.g.noDecks = true; S.g.obs.length = 0; S.g.nextZ = 1e9; S.g.speedK = .55; S.g.hearts = 9;
+  stopTut(); if (S.duaDon) S.duaDon(); S.g = R.newGame(null, pickId(), powerOf(pickId())); S.g.tut = true; S.g.noTurns = true; S.g.noDecks = true; S.g.obs.length = 0; S.g.nextZ = 1e9; S.g.speedK = .55; S.g.hearts = 9;
   tut = {i: 0, n: 0, did: {}, cur: null, msg: ''};
   S.mode = 'play'; S.last = 0; S.shake = 0; S.blink = 0; overlay(''); $('goals').innerHTML = '';
   for (const v of views.values()) bo(v); views.clear();

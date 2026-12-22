@@ -1024,4 +1024,8 @@ LpLang.add({
   "Đổi chiều hàng nút hành động": "Mirror the action buttons",
   "Ẩn đồ ném": "Hide throws",
   "Không thấy hoa, trứng, cà chua bay trên bàn": "No flowers, eggs or tomatoes flying over the table",
+  "Nội thất gốc": "Original furniture",
+  "Sofa đỏ rượu, ghế mận và gỗ nâu quen thuộc.": "The familiar wine-red sofa, plum chairs and brown wood.",
+  "Nội thất Ngọc lục": "Emerald furniture",
+  "Nhung xanh ngọc lục, đồng cổ và mặt gỗ khảm ngọc cho Sảnh 3D.": "Emerald velvet, antique brass and jade-inlaid wood for the 3D lobby.",
 });
