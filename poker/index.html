@@ -15,7 +15,7 @@
 <title>LUMA POKER</title>
 <link rel="preload" href="fonts/baloo2-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="kit/kit.css">
-<link rel="stylesheet" href="game/game.css?v=20">
+<link rel="stylesheet" href="game/game.css?v=23">
 <link rel="stylesheet" href="game/plaza-bridge.css">
 <link rel="stylesheet" href="../kit/aaa.css?v=164">
 <script src="../kit/fullscreen.js?v=1"></script>
@@ -128,8 +128,8 @@
   <div class="stop"><b>MÁY XÈNG</b><small>LUMA · 5 ĐƯỜNG</small></div>
   <div class="scab"><div class="bulbs"></div>
     <div id="slReels"><div class="reel"></div><div class="reel"></div><div class="reel"></div><svg id="slLines" viewBox="0 0 300 228"></svg><i class="sglass"></i></div>
-    <div class="sled"><span><small>THẮNG</small><b id="slWin">0</b></span><span><small>VÍ</small><b id="slBal">0</b></span></div>
-    <div class="mbet"><small>CƯỢC MỖI LƯỢT</small><div class="bets chipbets" id="slBets"></div></div>
+    <div class="sled"><span><small>THẮNG</small><b id="slWin">0</b></span><span aria-label="Ví"><small><i class="chipI"></i></small><b id="slBal">0</b></span></div>
+    <div class="mbet"><div class="bets chipbets" id="slBets" aria-label="Cược mỗi lượt"></div></div>
     <button id="slSpin" class="gold">QUAY</button>
   </div>
   <details class="mpay"><summary>Bảng thưởng</summary><div class="spay" id="slPay"></div>
@@ -139,10 +139,10 @@
   <button class="x" id="biClose" aria-label="Đóng">✕</button>
   <h3 id="biName"></h3><p id="biBlind"></p>
   <div class="bsel"><button id="biMinus">−</button><b id="biVal"></b><button id="biPlus">+</button></div>
-  <p class="bbal">Số dư: <b id="biBal"></b></p>
+  <p class="bbal" aria-label="Số dư"><i class="chipI"></i><b id="biBal"></b></p>
   <input type="range" id="biRange" aria-label="Mức mua vào"><div class="brng"><span id="biMin"></span><span id="biMax"></span></div>
-  <label class="orow"><span>Tự động mua thêm<small>Hết chip trên bàn thì tự mua lại mức này</small></span><input type="checkbox" class="sw" id="biRebuy"></label>
-  <label class="orow"><span>Tự động bù chip<small>Đầu mỗi ván, bù cho đủ mức mua vào</small></span><input type="checkbox" class="sw" id="biTop"></label>
+  <label class="orow"><span>Hết chip thì tự mua lại</span><input type="checkbox" class="sw" id="biRebuy"></label>
+  <label class="orow"><span>Đầu ván tự bù đủ mức</span><input type="checkbox" class="sw" id="biTop"></label>
   <button class="gold" id="biGo">MUA VÀO</button>
 </div></div>
 <div id="prof" class="ov" hidden><div class="obox">
@@ -164,8 +164,8 @@
   <div class="sled"><span><small>THẮNG</small><b id="guWin">0</b></span><span><small>CƯỢC <em id="guFree"></em></small><b id="guBal">0</b></span></div>
   <div class="mbet"><div class="bets chipbets" id="guBets"></div></div>
   <div class="gpicks"><button data-k="black"><i>♠♣</i><b>ĐEN</b><small>×1.9</small></button><button data-k="red"><i>♥♦</i><b>ĐỎ</b><small>×1.9</small></button><button data-k="ace"><i>A</i><b>ÁT</b><small>×13</small></button><button data-k="joker"><i>★</i><b>JOKER</b><small>×26</small></button></div>
-  <button id="guAgain">↻ Cược lại như lần trước</button>
-  <p class="snote">Rút 1 lá từ bộ 52 lá + 2 Joker. Joker không tính là Đen hay Đỏ. Chip ảo, chỉ để chơi trong game.</p>
+  <button id="guAgain">↻ Cược lại</button>
+  <p class="snote">Joker không tính Đen hay Đỏ · Chip ảo, chỉ để chơi trong game.</p>
 </div></div>
 <div id="spot"></div>
 <canvas id="fx" width="900" height="1800"></canvas>
@@ -275,8 +275,8 @@
 <script src="game/depth.js?v=7"></script>
 <script src="game/pwa.js"></script>
 <script src="game/app.js?v=27"></script>
-<script src="game/extra.js?v=3"></script>
-<script src="game/extra2.js?v=5"></script>
+<script src="game/extra.js?v=4"></script>
+<script src="game/extra2.js?v=6"></script>
 <script src="game/skin.js"></script>
 <script src="game/touch.js?v=2"></script>
 <script src="game/hoso.js"></script>

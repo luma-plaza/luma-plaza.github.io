@@ -1690,3 +1690,15 @@ html body #stage #coachP .ctabs button[data-k]{min-height:44px;border-radius:22p
 html body #stage #chatP .ctabs button{min-height:44px}
 html body #stage #coachP .px,html body #stage #chatP .px,html body #stage #handsP .px,html body #stage .mdHead .px{width:44px!important;height:44px}
 html body #stage #chatP,html body #stage #handsP{z-index:10}
+/* v294: nền bảng Chat (chọn biểu cảm) mờ 50% theo Sếp */
+html body #stage #chatP{background:linear-gradient(180deg,rgba(var(--plum-9-rgb),.43),rgba(var(--plum-10-rgb),.48))!important;-webkit-backdrop-filter:blur(6px)!important;backdrop-filter:blur(6px)!important}
+/* v294: Hồ sơ gọn */
+.badges small .goldI{width:11px;height:11px;vertical-align:-1px}
+.hcoach{display:flex;align-items:center;gap:2px}.hcoach .li{width:13px;height:13px;stroke:var(--gold-2)}
+#biBlind,#buyin .bbal{display:flex;align-items:center;justify-content:center;gap:5px}
+#biBlind .chipI,#buyin .bbal .chipI{width:16px;height:16px;background:var(--chipimg,url(../../img/chip.webp)) center/contain no-repeat;box-shadow:none}
+/* v294: Máy xèng / Đoán lá */
+html body #stage .mgx{width:44px!important;height:44px!important}
+html body #stage .mgx .li{width:26px;height:26px;stroke-width:2.6;filter:drop-shadow(0 1px 2px rgba(0,0,0,.9))}
+.sled small .chipI{width:13px;height:13px;vertical-align:-2px;background:var(--chipimg,url(../../img/chip.webp)) center/contain no-repeat;box-shadow:none}
+html body #stage #pfClose,html body #stage #biClose,html body #stage #ciClose{width:44px!important;height:44px!important;min-height:44px}

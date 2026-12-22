@@ -37,7 +37,7 @@
   function head() {
     const w = W(), lb = ECO.league(w, Date.now()), hands = w.stats.hand || 0, lv = A.heroLv(), next = Math.pow(lv, 2) * 3, prev = Math.pow(lv - 1, 2) * 3;
     return `<div class="phead"><div class="pav" data-art="${A.heroArt()}"></div><div class="pinfo"><b>${A.esc(A.heroName())} <button class="pedit" id="pEdit" aria-label="Sửa tên và ảnh"><svg class="li"><use href="#li-pen"/></svg></button></b>
-      <div class="badges"><span><small>Cấp</small>${lv}<i style="width:${Math.min(100, (hands - prev) / Math.max(1, next - prev) * 100)}%"></i></span><span><small>Xếp hạng</small>${ECO.LEAGUE.tiers[lb.tier]}</span><span><small>Vàng</small>${w.gold || 0}</span></div>
+      <div class="badges"><span><small>Cấp</small>${lv}<i style="width:${Math.min(100, (hands - prev) / Math.max(1, next - prev) * 100)}%"></i></span><span><small>Xếp hạng</small>${ECO.LEAGUE.tiers[lb.tier]}</span><span aria-label="Vàng"><small><i class="goldI"></i></small>${w.gold || 0}</span></div>
       <div class="pchips"><i class="chipI"></i>${w.chips.toLocaleString('vi-VN')}</div></div></div>`;
   }
   function profMe() {
@@ -57,13 +57,13 @@
       <div class="pstat"><div><span>Tần suất tố</span><b>${pct(P.raises, P.acts)}</b></div><div><span>Tần suất bỏ bài</span><b>${pct(fTot, P.hands)}</b></div>
         <div class="fsplit">${['Trước flop', 'Flop', 'Turn', 'River'].map((n, k) => `<span><b>${pct(P.folds[k], fTot)}</b>${n}</span>`).join('')}</div></div>
       <h3 class="psec">Bảng ghi</h3>
-      <div class="prec"><div><span>Tổng số ván</span><b>${P.hands}</b></div><div><span>Lãi trung bình mỗi ván</span><b>${P.hands ? fmt(Math.round((P.won - P.lost) / P.hands)) : 0}</b></div>
+      <div class="prec"><div><span>Tổng số ván</span><b>${P.hands}</b></div><div><span>Lãi mỗi ván</span><b>${P.hands ? fmt(Math.round((P.won - P.lost) / P.hands)) : 0}</b></div>
         <div><span>Tỉ lệ thắng</span><b>${pct(P.wins, P.hands)}</b></div><div><span>Pot lớn nhất đã thắng</span><b>${fmt(P.bigPot)}</b></div>
         <div><span>Tổng chip thắng</span><b>${fmt(P.won)}</b></div><div><span>Bài đẹp nhất</span><b class="bestc">${P.bestCards ? P.bestCards.map(c => mini(c)).join('') + `<small>${K.CAT[K.category(P.best)]}</small>` : '–'}</b></div></div>
       <h3 class="psec">Thống kê chi tiết</h3>
-      <div class="prec"><div><span>Vào pot (tự nguyện bỏ chip trước flop)</span><b>${pct(P.vpip || 0, P.hands)}</b></div><div><span>Thắng khi phải lật bài${P.sd ? ' (' + P.sd + ' lần)' : ''}</span><b>${pct(P.sdWin || 0, P.sd || 0)}</b></div>
+      <div class="prec"><div><span>Vào pot trước flop</span><b>${pct(P.vpip || 0, P.hands)}</b></div><div><span>Thắng khi phải lật bài${P.sd ? ' (' + P.sd + ' lần)' : ''}</span><b>${pct(P.sdWin || 0, P.sd || 0)}</b></div>
         <div><span>Chuỗi thắng dài nhất</span><b>${P.bestStreak || 0} ván</b></div><div><span>Ván thua nặng nhất</span><b>${fmt(P.bigLoss || 0)}</b></div>
-        <div><span>Quyết định đúng (AI Tool chấm)</span><b>${C.n >= 5 ? pct(C.good, C.n) : '–'}</b></div><div><span>Quyết định đã được chấm</span><b>${C.n}</b></div></div>
+        <div><span>AI chấm đúng</span><b>${C.n >= 5 ? pct(C.good, C.n) : '–'}</b></div><div><span>Số lần AI chấm</span><b>${C.n}</b></div></div>
       <h3 class="psec">Lỗi hay mắc</h3>${errs}
       <h3 class="psec">Sit &amp; Go</h3><table class="ptab"><tr><th></th><th>Số giải</th><th>Vào top</th><th>Vô địch</th></tr>${sRows}</table>`;
   }
@@ -80,21 +80,21 @@
   function profEmo() {
     const w = W(), es = ECO.emotes(w), img = n => A.ART['emo-' + String(n).padStart(2, '0')];
     const cell = e => `<div class="ec ${e.open ? 'op' : ''}">${img(e.n) ? `<img src="${img(e.n)}" alt="">` : '<b>?</b>'}${e.open ? '<i>✓</i>' : `<small>${EMO_NEED[e.track](e.need)}</small>`}</div>`;
-    return `<h3 class="psec">Cảm xúc của Lumi</h3><p class="pnote">Dùng trong bàn bằng nút 😊. Chơi nhiều để mở thêm.</p>
+    return `<h3 class="psec">Cảm xúc của Lumi</h3>
       <div class="etrack"><h4>Có sẵn</h4><div class="egrid">${es.slice(0, ECO.EMO.free).map(cell).join('')}</div></div>` +
       ECO.EMO.tracks.map(t => { const v = es[t.from - 1].have; return `<div class="etrack"><h4>${t.name} <span>${t.key === 'won' ? fmt(v) : v}</span></h4><div class="egrid">${es.slice(t.from - 1, t.from + 5).map(cell).join('')}</div></div>`; }).join('');
   }
   // điểm Thầy trung bình các ván có chấm
-  function avgCoach(h) { const c = h.filter(x => x.coach && x.coach.s); if (c.length < 3) return ''; const m = c.reduce((a, x) => a + x.coach.s, 0) / c.length; return ' · AI chấm trung bình ' + m.toFixed(1).replace('.', ',') + '/3 sao (' + c.length + ' ván)'; }
+  function avgCoach(h) { const c = h.filter(x => x.coach && x.coach.s); if (c.length < 3) return ''; const m = c.reduce((a, x) => a + x.coach.s, 0) / c.length; return ' · AI ★ ' + m.toFixed(1).replace('.', ',') + '/3'; }
   function profHist() {
     const h = JSON.parse(LP.ls.get('lpHist') || '[]');
     if (!h.length) return `<h3 class="psec">Xem lại bài</h3><p class="pempty">Chưa có ván nào. Chơi vài ván rồi quay lại xem nhé.</p>`;
     return `<h3 class="psec">Xem lại bài</h3><p class="pnote">20 ván gần nhất${avgCoach(h)}</p>` + h.map((x, k) => {
       const res = x.folded ? '<b class="rf">BỎ BÀI</b>' : x.net > 0 ? '<b class="rw">THẮNG</b>' : '<b class="rl">THUA</b>';
       const board = [0, 1, 2, 3, 4].map(i => mini(x.board[i], x.best && x.best.includes(x.board[i]) ? 'hl' : '')).join('');
-      const co = x.coach ? `<div class="hcoach" title="AI Tool chấm">AI ${'★★★'.slice(0, x.coach.s)}<em>${'★★★'.slice(x.coach.s)}</em></div>` : '';
-      return `<div class="hrow"><div class="hno">Ván ${h.length - k}</div>${co}<div class="hres">${res}</div>
-        <div class="hmid"><small>${x.room} · ${fmt(x.sb)}/${fmt(x.bb)}</small><span class="hnm">${x.nm || ''}</span>${x.coach && x.coach.e ? `<span class="herr">Lỗi: ${A.esc(x.coach.e)}</span>` : ''}<div class="hcards"><span>${x.hole.map(c => mini(c, x.best && x.best.includes(c) ? 'hl' : '')).join('')}</span><span>${board}</span></div></div>
+      const co = x.coach ? `<div class="hcoach" title="AI Tool chấm"><svg class="li"><use href="#li-ai"/></svg>${'★★★'.slice(0, x.coach.s)}<em>${'★★★'.slice(x.coach.s)}</em></div>` : '';
+      return `<div class="hrow"><div class="hno">#${h.length - k}</div>${co}<div class="hres">${res}</div>
+        <div class="hmid"><small>${String(x.room || '').replace(/^Phòng /, '')} · ${fmt(x.sb)}/${fmt(x.bb)}</small><span class="hnm">${x.nm || ''}</span>${x.coach && x.coach.e ? `<span class="herr">Lỗi: ${A.esc(x.coach.e)}</span>` : ''}<div class="hcards"><span>${x.hole.map(c => mini(c, x.best && x.best.includes(c) ? 'hl' : '')).join('')}</span><span>${board}</span></div></div>
         <div class="hnet ${x.net > 0 ? 'p' : x.net < 0 ? 'n' : ''}">${x.net > 0 ? '+' : x.net < 0 ? '−' : ''}${fmt(Math.abs(x.net))}</div></div>`;
     }).join('');
   }
