@@ -95,6 +95,10 @@
     box()    { tone({f: jit(210, .05), to: 150, dur: .07, vol: .12, type: 'triangle'}); noise({f: 1400, q: 2, dur: .05, vol: .05}); },
     choc()   { if (smp('vo', {vol: .45, rate: .8})) { smp('vun', {vol: .22, at: .03}); return; } noise({f: 1800, q: 1.5, dur: .09, vol: .07}); noise({f: 900, q: 2, dur: .07, vol: .05, at: .04}); },
     cream()  { if (smp('nhan', {vol: .35})) return; noise({f: 500, to: 220, q: 1.4, dur: .12, vol: .05}); tone({f: 300, to: 180, dur: .1, vol: .04, type: 'sine'}); },
+    // kẹo chạm quầy: tiếng gõ nhỏ, càng nhiều viên liền nhau nốt càng lên; hộp quà đóng nắp
+    vao(a)   { const f = note(6 + Math.min(9, (a && a.n) || 0)); tone({f, dur: .13, vol: .05, type: 'triangle', rev: .5}); tone({f: f * 2, dur: .07, vol: .018}); },
+    hop()    { tone({f: 170, to: 95, dur: .1, vol: .13, type: 'triangle'}); smp('giay', {vol: .3, rate: .9}); [8, 10, 12, 14].forEach((n, i) => bell(note(n), .06 + i * .06, .055, .6)); },
+    khen(a)  { const n = (a && a.n) || 3; for (let i = 0; i < n; i++) bell(note(3 + n + i * 2), i * .05, .03 + n * .006, .5); },
     drop()   { bell(note(10), 0, .07, .6); bell(note(12), .1, .06, .6); },
     land(a)  { const d = (a && a.d) || 1; if (smp('cham', {vol: Math.min(.3, .1 + d * .035), rate: 1.15 - Math.min(.3, d * .04), x: a && a.x})) return; tone({f: jit(140, .08), to: 90, dur: .05, vol: .04, type: 'sine'}); },
     ooze()   { tone({f: 110, to: 80, dur: .25, vol: .08, type: 'sine'}); noise({f: 300, q: 2, dur: .2, vol: .04}); },

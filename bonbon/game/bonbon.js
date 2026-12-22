@@ -194,7 +194,7 @@
     CELL = Math.floor(Math.min(432 / g.W, availH / g.H));
     cv.width = g.W * CELL * dpr; cv.height = g.H * CELL * dpr;
     cv.style.width = g.W * CELL + 'px'; cv.style.height = g.H * CELL + 'px';
-    sprites = {}; J.resize(CELL, g.W, g.H, cv); warm();
+    sprites = {}; J.resize(CELL, g.W, g.H, cv, doCao()); if (ht) { ht.bay.fill(0); veSo(); } warm();
   }
   // hình để đập vỡ: đúng viên / vật cản đang nằm ở ô đó
   function art(c, hit) {
@@ -220,9 +220,12 @@
       const set = new Set(s.cleared.map(c => key(c.x, c.y)));
       if (calm()) { anim = {kind: 'clear', set, t0: now, dur: dur(s.combo ? 320 : 210), step: s}; clearFx(s); if (s.score) popPoints(s); }
       else {
-        const pl = J.plan(s, art); anim = {kind: 'clear', set, t0: now, dur: pl.dur, step: s, pl};
+        const bay = chonBay(s), pl = J.plan(s, art, bay.nguyen); anim = {kind: 'clear', set, t0: now, dur: pl.dur, step: s, pl};
+        thaBay(bay, pl, now);
         if (s.score) setTimeout(() => popPoints(s), pl.main);
       }
+      congDiem(s.score, anim.pl ? anim.pl.main : 0);
+      if (calm()) thuNgay(s);
       if (s.chain >= 3 && !s.bonus) cheer(s.chain);
       if (s.fired.length && calm()) buzz(s.combo ? 40 : s.fired.some(f => f.s === 'b' || f.s === 'r') ? 25 : 15);
     } else if (s.t === 'fall') {
@@ -252,13 +255,13 @@
         }
         anim.dur = end + 45; anim.heavy = true;
       }
-      if (s.outs && s.outs.length) { Snd('drop'); s.outs.forEach(o => addFx({kind: 'glow', x: o.x, y: o.y, dur: 600, c: '255,214,107'})); }
+      if (s.outs && s.outs.length) { congDiem(M.PTS.drop * s.outs.length, 0); thuCacao(s.outs, now); Snd('drop'); s.outs.forEach(o => addFx({kind: 'glow', x: o.x, y: o.y, dur: 600, c: '255,214,107'})); }
     } else if (s.t === 'choc' || s.t === 'shuffle' || s.t === 'bonus') {
       disp = s.board;
       if (s.t === 'shuffle') { toast('Xáo bàn'); Snd('shuffle'); }
-      if (s.t === 'choc') Snd('ooze');
+      if (s.t === 'choc') { Snd('ooze'); const i = dich('choc'); if (i >= 0) { ht.left[i]++; veSo(); } }
       if (s.t === 'bonus') {
-        toast('Mưa Bonbon!'); Snd('rain');
+        toast('Mưa Bonbon!'); Snd('rain'); congDiem(M.PTS.bonus * s.turned.length, 0); ht.mua = true; hud(true);
         s.turned.forEach(t => addFx({kind: 'glow', x: t.x, y: t.y, dur: 500, c: '255,240,190'}));
         if (!calm()) for (let i = 0; i < 70; i++) parts.push({x: Math.random() * g.W * CELL, y: -10 - Math.random() * 200, vx: (Math.random() - .5) * .6, vy: 2 + Math.random() * 3, g: .04, r: 2 + Math.random() * 2.5, life: 1.6, c: Math.random() < .5 ? '#ffd66b' : '#fff3d0'});
       }
@@ -271,7 +274,7 @@
     const a = anim;
     if (a.kind === 'swap') { const t = disp[a.a[1]][a.a[0]]; disp[a.a[1]][a.a[0]] = disp[a.b[1]][a.b[0]]; disp[a.b[1]][a.b[0]] = t; }
     else if (a.kind === 'clear') {
-      if (a.step.cream && cream) creamFx(cream, a.step.cream);
+      if (a.step.cream && cream) { thuKem(cream, a.step.cream); creamFx(cream, a.step.cream); }
       disp = a.step.board; if (a.step.cream) cream = a.step.cream; hud(true);
       if (a.step.born.length) { Snd('born'); a.step.born.forEach(b => a.pl ? J.pop(b.x, b.y) : addFx({kind: 'glow', x: b.x, y: b.y, dur: 480, c: '255,226,140'})); }
     } else if (a.kind === 'fall') { if (a.heavy) settleLand(a, 1e9); else Snd('land'); }
@@ -302,7 +305,7 @@
     const el = $('fps'); el.hidden = false; el.textContent = so(n.s) + '\ncả buổi ' + so(n.all) + '\nđồ họa ' + LumaGfx.tier() + ' · bàn ' + cv.width + 'px'; n.s = [];
   }
   function render(now) {
-    if (!calm()) J.draw(now);
+    if (!calm()) J.draw(now); chayDiem(now);
     if (anim && anim.heavy) settleLand(anim, now - anim.t0);
     if (anim && now - anim.t0 >= anim.dur) finishAnim();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -431,13 +434,16 @@
     $('pop').appendChild(el); setTimeout(() => el.remove(), 950);
   }
   function cheer(chain) {
-    const words = ['', '', '', 'Ngon!', 'Tuyệt hảo!', 'Thượng hạng!'];
-    toast(words[Math.min(5, chain)]);
+    const words = ['', '', '', 'Ngon!', 'Tuyệt hảo!', 'Thượng hạng!'], n = Math.min(5, chain), el = $('loi');
+    toast(words[n], 'k' + n, 900 + n * 100); Snd('khen', {n});
+    if (calm()) return;
+    el.animate([{transform: 'scale(.5)', opacity: 0}, {transform: `scale(${1 + n * .03})`, opacity: 1, offset: .55}, {transform: 'scale(1)', opacity: 1}], {duration: 260, easing: 'cubic-bezier(.2,.9,.3,1)'});
+    for (let i = 0; i < (n - 3) * 3; i++) J.dust(Math.random() * (g.W - 1), -.9, 3, 130 + n * 15);
   }
   let toastT = 0;
-  function toast(t) {
-    const el = $('toast'); el.textContent = t; el.hidden = false;
-    clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 1100);
+  function toast(t, bac, ms) {
+    const el = $('loi'); el.textContent = t; el.className = 'bbToast ' + (bac || ''); el.hidden = false;
+    clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, ms || 1100);
   }
 
   /* ---------- hiệu ứng nổ đặc biệt ---------- */
@@ -523,10 +529,15 @@
   }
 
   /* ---------- mục tiêu, điểm ---------- */
+  const goalSprite = (o, size) => o.k === 'collect' ? spriteOf({k: 'p', c: o.c, s: ''}, size) : thingSprite(o.k === 'drops' ? 'drop' : o.k === 'score' ? 'star' : o.k, size);
+  // hình mục tiêu đứng trên mặt đá, kèm bóng soi mờ dần bên dưới (khung cao 1,4 lần bề ngang)
   function goalIcon(o) {
-    const c = document.createElement('canvas'); c.width = c.height = 34 * dpr;
-    const spr = o.k === 'collect' ? spriteOf({k: 'p', c: o.c, s: ''}, 34) : thingSprite(o.k === 'drops' ? 'drop' : o.k === 'score' ? 'star' : o.k, 34);
-    c.getContext('2d').drawImage(spr, 0, 0, c.width, c.height);
+    const c = document.createElement('canvas'), n = c.width = Math.round(80 * dpr); c.height = Math.round(n * 1.4);
+    const x = c.getContext('2d'), spr = goalSprite(o, 80), y = n * .97;
+    x.save(); x.translate(0, y * 2 - n * .02); x.scale(1, -1); x.globalAlpha = .34; x.drawImage(spr, 0, 0, n, n); x.restore();
+    const m = x.createLinearGradient(0, y, 0, n * 1.4); m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(1, '#000');
+    x.globalCompositeOperation = 'destination-out'; x.fillStyle = m; x.fillRect(0, y, n, n); x.globalCompositeOperation = 'source-over';
+    x.drawImage(spr, 0, 0, n, n);
     return c;
   }
   const GOAL_LABEL = {score: 'Điểm cần đạt', cream: 'Phá hết lớp kem', collect: 'Thu thập', drops: 'Đưa hạt cacao xuống đáy', choc: 'Phá hết sô-cô-la'};
@@ -534,38 +545,117 @@
     const box = $('goals'); box.innerHTML = '';
     M.goals(g).forEach(o => {
       const d = document.createElement('div'); d.className = 'goal'; d.title = GOAL_LABEL[o.k]; d.setAttribute('aria-label', GOAL_LABEL[o.k]);
-      d.appendChild(goalIcon(o)); const b = document.createElement('b'); b.setAttribute('data-noi18n', ''); d.appendChild(b); box.appendChild(d);
+      d.appendChild(goalIcon(o)); d.insertAdjacentHTML('beforeend', '<span class="hop" aria-hidden="true"><i></i><i></i></span><b data-noi18n></b>'); box.appendChild(d);
     });
+    if (ht) { ht.cu = []; veSo(); }
   }
-  function hud(partial) {
-    if (!g) return;
-    $('moves').textContent = g.moves;
-    $('moves').parentNode.classList.toggle('low', g.moves <= 5);
-    $('btnUndo').disabled = busy || g.over || !g.undo || g.undoLeft <= 0;
-    $('btnHint').disabled = busy || g.over;
-    if (partial) return;
-    $('score').textContent = fmt(g.score);
-    const st = g.lv.stars, top = st[2];
-    $('starBar').style.width = Math.min(100, g.score / top * 100) + '%';
-    document.querySelectorAll('.bbStars .st').forEach((el, i) => { el.style.left = (st[i] / top * 100) + '%'; el.classList.toggle('on', g.score >= st[i]); });
+
+  /* ---------- số đang hiện (ht) ----------
+   * Luật tính xong cả nước ngay từ lúc vuốt, nên g luôn là số CUỐI. ht đi theo từng bước đang diễn:
+   *   tong/d/v  điểm đã cộng tới bước này / điểm đích để chạy tới / điểm đang vẽ
+   *   left[i]   mục tiêu i còn thiếu sau các bước đã diễn; bay[i] số đang bay chưa tới quầy → số trên quầy = left + bay
+   * Bàn yên thì hud() chốt lại theo g. */
+  let ht = null;
+  const conLai = () => M.goals(g).map(o => o.k === 'cream' || o.k === 'choc' ? o.have : Math.max(0, o.need - o.have));
+  const dich = (k, c) => ht ? M.goals(g).findIndex(o => o.k === k && (c === undefined || o.c === c)) : -1;
+  function datSo() { const left = conLai(); ht = {tong: g.score, d: g.score, v: g.score, left, bay: left.map(() => 0), xong: [], cu: [], sao: -1, mua: false, n: 0, nT: 0, t: 0}; veSo(); }
+  function congDiem(n, tre) {
+    if (!n) return; const h = ht, t = h.tong += n; if (!tre || calm()) { h.d = Math.max(h.d, t); return; }
+    setTimeout(() => { h.d = Math.max(h.d, Math.min(t, g.score)); }, tre);
+  }
+  function chayDiem(now) {                             // điểm đuổi theo điểm đích, xong một nhịp trong khoảng 0,3 giây
+    if (!ht || ht.v === ht.d) { if (ht) ht.t = now; return; }
+    const dt = Math.min(60, now - ht.t); ht.t = now;
+    ht.v = calm() || ht.v > ht.d ? ht.d : Math.min(ht.d, ht.v + Math.max(7, Math.ceil((ht.d - ht.v) * (1 - Math.exp(-dt / 85))))); veSo();
+  }
+  function veSo() {
+    if (!ht || !g) return;
+    const st = g.lv.stars, top = st[2], sao = st.filter(s => ht.v >= s).length, truoc = ht.sao, dau = truoc < 0; ht.sao = sao;
+    $('score').textContent = fmt(ht.v); $('starBar').style.transform = 'scaleX(' + Math.min(1, ht.v / top).toFixed(3) + ')';
+    if (sao !== truoc) document.querySelectorAll('.bbStars .st').forEach((el, i) => {
+      el.style.left = (st[i] / top * 100) + '%'; el.classList.toggle('on', i < sao);
+      if (dau || i < truoc || i >= sao) return;
+      Snd('star', {n: i + 1}); if (!calm()) el.animate([{transform: 'scale(1)'}, {transform: 'scale(2.1) rotate(-14deg)', offset: .35}, {transform: 'scale(1)'}], {duration: 460, easing: 'ease-out'});
+    });
     const els = $('goals').children;
     M.goals(g).forEach((o, i) => {
       const el = els[i]; if (!el) return;
-      const left = o.k === 'cream' || o.k === 'choc' ? o.have : o.k === 'score' ? Math.max(0, o.need - o.have) : o.need - o.have;
-      el.classList.toggle('done', o.done);
-      el.lastChild.textContent = o.done ? '' : o.k === 'score' ? fmt(left) : left;
+      const left = o.k === 'score' ? Math.max(0, o.need - ht.v) : ht.left[i] + ht.bay[i], xong = left <= 0;
+      if (ht.cu[i] === left) return; ht.cu[i] = left;
+      el.lastChild.textContent = xong ? '' : fmt(left); el.classList.toggle('dai', left >= 10000);
+      const moi = xong && !dau && ht.xong[i] === false; ht.xong[i] = xong; el.classList.toggle('done', xong);
+      if (!xong) el.classList.remove('dong');
+      else if (moi) { if (!calm()) el.classList.add('dong'); setTimeout(() => Snd('hop'), calm() ? 0 : 680); }
     });
+  }
+  // điểm tới của từng mục tiêu, tính bằng px của khung từ góc trên trái bàn
+  function diem(i) {
+    const el = $('goals').children[i]; if (!el) return null;
+    const b = cv.getBoundingClientRect(), r = el.firstChild.getBoundingClientRect(), k = b.width / (g.W * CELL) || 1;
+    return {x: (r.left + r.width / 2 - b.left) / k, y: (r.top + r.width / 2 - b.top) / k, s: r.width / k};
+  }
+  const doCao = () => { const p = $('goals').children.length ? diem(0) : null; return p ? p.s * .8 - p.y : 0; };
+  const toiDa = () => ({dep: 14, vua: 9, nhe: 5})[LumaGfx.tier()] || 9;
+  // chọn viên sẽ bay: chỉ đủ số còn thiếu, viên dư vỡ như thường. Hai viên kết hợp đầu tiên không được luật tính vào "thu thập"
+  function chonBay(s) {
+    const nguyen = new Set(), nhom = [];
+    M.goals(g).forEach((o, i) => {
+      if (o.k === 'collect') {
+        const o1 = s.cleared.filter((c, j) => c.c === o.c && !(s.combo && j < 2)).slice(0, ht.left[i]); if (!o1.length) return;
+        nhom.push({i, o, n: o1.length, ds: o1.slice(0, toiDa())}); nhom[nhom.length - 1].ds.forEach(c => nguyen.add(key(c.x, c.y)));
+      } else if (o.k === 'choc') { const h = s.hits.filter(h => h.k === 'choc'); if (h.length) nhom.push({i, o, n: h.length, ds: h.slice(0, toiDa()), hit: true}); }
+    });
+    return {nguyen, nhom};
+  }
+  function thaBay(b, pl, now) {
+    for (const q of b.nhom) {
+      const ds = q.ds.map(c => { const k = key(c.x, c.y), tu = pl.gather.get(k); return {x: tu ? tu[0] : c.x, y: tu ? tu[1] : c.y, t: (q.hit ? pl.hit.get(k) : pl.at.get(k)) + (tu ? 130 : 0)}; }).sort((x, y) => x.t - y.t);
+      bay(q.i, q.o, ds, q.n, now, q.hit ? .6 : 1);
+    }
+  }
+  // n đơn vị chia cho các hình bay trong ds: {x, y, t}. Bay xong sau khi bàn mở khóa cũng được, không kéo dài bước đang diễn
+  function bay(i, o, ds, n, now, co) {
+    const p = diem(i), h = ht; if (!p || !ds.length) { h.left[i] = Math.max(0, h.left[i] - n); return veSo(); }
+    n = Math.min(n, h.left[i]); if (n <= 0) return; ds = ds.slice(0, n); h.left[i] -= n; h.bay[i] += n;
+    const spr = goalSprite(o, CELL), rgb = o.k === 'collect' ? [1, 3, 5].map(j => parseInt(COL[o.c].slice(j, j + 2), 16)) : o.k === 'cream' ? [255, 240, 214] : [255, 190, 110];
+    ds.forEach((c, j) => {
+      const phan = Math.floor(n * (j + 1) / ds.length) - Math.floor(n * j / ds.length), tu = now + c.t;
+      J.fly({spr, x: c.x, y: c.y, tx: p.x, ty: p.y, tu, di: tu + 50 + j * 26, dur: 330 + Math.min(200, Math.hypot(c.x * CELL - p.x, c.y * CELL - p.y) * .34), s0: CELL * co, s1: p.s * .5, rgb, xong: tieng => {
+        h.bay[i] -= phan; if (h !== ht) return; veSo();
+        const t = performance.now(); h.n = t - h.nT < 420 ? h.n + 1 : 0; h.nT = t; if (tieng) Snd('vao', {n: h.n});
+        const el = $('goals').children[i]; if (el && !el.classList.contains('done')) el.firstChild.animate([{transform: 'scale(1)'}, {transform: 'scale(1.2,1.1)', offset: .35}, {transform: 'scale(1)'}], {duration: 190, easing: 'ease-out'});
+      }});
+    });
+  }
+  function thuKem(cu, moi) {
+    const i = dich('cream'); if (i < 0) return; const ds = [];
+    for (let y = 0; y < g.H; y++) for (let x = 0; x < g.W; x++) if (moi[y][x] < cu[y][x]) ds.push({x, y, t: 0});
+    if (!ds.length) return; if (calm()) { ht.left[i] -= ds.length; return veSo(); }
+    const m = toiDa(), it = ds.length <= m ? ds : ds.filter((_, j) => Math.floor(j * m / ds.length) !== Math.floor((j - 1) * m / ds.length));
+    bay(i, {k: 'cream'}, it, ds.length, performance.now(), .46);
+  }
+  function thuCacao(outs, now) { const i = dich('drops'); if (i < 0) return; if (calm()) { ht.left[i] = Math.max(0, ht.left[i] - outs.length); return veSo(); } bay(i, {k: 'drops'}, outs.map(o => ({x: o.x, y: o.y, t: 0})), outs.length, now, 1); }
+  // Giảm chuyển động: không có gì bay, số trừ ngay ở bước nổ
+  function thuNgay(s) { for (const q of chonBay(s).nhom) ht.left[q.i] = Math.max(0, ht.left[q.i] - q.n); veSo(); }
+  function hud(partial) {
+    if (!g) return;
+    const luot = g.won && busy && !(ht && ht.mua) ? g.movesLeftAtWin : g.moves;      // thắng rồi mà còn đang diễn: chưa tới Mưa Bonbon thì lượt dư vẫn còn đó
+    $('moves').textContent = luot; $('moves').parentNode.classList.toggle('low', luot <= 5);
+    $('btnUndo').disabled = busy || g.over || !g.undo || g.undoLeft <= 0;
+    $('btnHint').disabled = busy || g.over;
+    if (partial) return;
+    ht.tong = ht.d = g.score; ht.left = conLai(); if (calm()) { ht.bay.fill(0); ht.v = g.score; } veSo();
     $('undoN').textContent = g.undoLeft;
   }
 
   /* ---------- màn chơi ---------- */
   function begin(level, seed, name, van) {
-    g = van || M.newGame(level, seed); kq = null; if (!van && giu()) boVan();
+    g = van || M.newGame(level, seed); kq = ht = null; if (!van && giu()) boVan();
     disp = M.snap(g); cream = g.cream.map(r => r.slice());
     queue = []; anim = null; busy = false; drag = back = buffered = null; J.reset(); sel = null; endStep = null; hintMove = null; lastAct = performance.now();
     $('lvName').textContent = name;
     $('ovl').hidden = true; Mus('play'); showGold();
-    layout(); buildGoals(); hud(); if (LV) LV.full();
+    buildGoals(); layout(); datSo(); hud(); if (LV) LV.full();
   }
   // bàn thử (?mau=1): đủ viên đặc biệt đặt cạnh nhau; không tính sao, không cộng Vàng
   function startTrial() {
@@ -634,7 +724,7 @@
           `<button class="btnGhost" data-go="levels">Chọn màn</button>` +
         `</div>` + (window.LumaGoiY ? LumaGoiY.html('bonbon') : '') + (win && !calm() ? confetti() : '');
       o.hidden = false;
-    }, calm() ? 200 : 650);
+    }, calm() ? 200 : Math.max(650, J.flyEnd(performance.now()) + (g.won ? 900 : 200)));      // chờ hình cuối cùng tới quầy và hộp đóng nắp
   }
 
   const CHAPS = ['Khai trương', 'Băng đường', 'Sô-cô-la đen', 'Tuyển chọn'];
@@ -681,7 +771,8 @@
       `<div class="lvScroll">${html}</div>` + (g ? `<div class="acts"><button class="btnGhost" data-go="close">Quay lại bàn</button></div>` : '');
     o.hidden = false;
     const tgt = o.querySelector(`[data-lv="${g && lvIndex >= 0 ? lvIndex : cur}"]`);
-    if (tgt && (g ? lvIndex : cur) > 1) tgt.scrollIntoView({block: 'center'});
+    // không dùng scrollIntoView: nó cuộn cả khung game (canvas hiệu ứng thò dưới mép) làm mất thanh trên
+    if (tgt && (g ? lvIndex : cur) > 1) { const sc = o.querySelector('.lvScroll'), k = sc.getBoundingClientRect().height / sc.clientHeight || 1; sc.scrollTop += (tgt.getBoundingClientRect().top - sc.getBoundingClientRect().top) / k - sc.clientHeight / 2 + 40; }
   }
 
   $('ovl').addEventListener('click', e => {
@@ -703,7 +794,7 @@
   $('btnHint').addEventListener('click', () => { if (busy || !g || g.over) return; hintMove = M.hint(g); if (hintMove) hintMove.forced = true; Snd('hint'); });
   $('btnUndo').addEventListener('click', () => {
     if (busy || !g || !M.undo(g)) return;
-    disp = M.snap(g); cream = g.cream.map(r => r.slice()); sel = null; hintMove = null; ghi(); hud(); if (LV) LV.full(); toast('Nước cứu'); Snd('undo');
+    disp = M.snap(g); cream = g.cream.map(r => r.slice()); sel = null; hintMove = null; J.reset(); datSo(); ghi(); hud(); if (LV) LV.full(); toast('Nước cứu'); Snd('undo');
   });
 
   /* ---------- chạm / vuốt ---------- */
@@ -755,7 +846,7 @@
   // máy người chơi gửi từng nước đi (kèm các bước nổ, rơi đã tính sẵn); máy người xem diễn lại đúng các bước đó
   if (LV) {
     let xemId = '';
-    const nhan = (x, ten) => { begin(x.lv, 1, ten); g = x; disp = M.snap(g); cream = g.cream.map(r => r.slice()); layout(); buildGoals(); hud(); };
+    const nhan = (x, ten) => { begin(x.lv, 1, ten); g = x; disp = M.snap(g); cream = g.cream.map(r => r.slice()); buildGoals(); layout(); datSo(); hud(); };
     LV.game({id: 'bonbon', rate: 2, eye: '17%', label: () => $('ovl').hidden || !$('ovl').classList.contains('lvMode') ? $('lvName').textContent : 'Bản đồ màn',
       snap: full => { const o = !$('ovl').hidden, d = {st: g && g.over && !busy ? 'over' : o && $('ovl').classList.contains('lvMode') ? 'ready' : 'play', sc: g ? g.score : 0, ten: $('lvName').textContent}; if (g && full) d.g = goi(); return d; },
       apply: d => {
@@ -763,11 +854,11 @@
         $('ovl').hidden = true;
         if (d.ev) for (const e of d.ev) {
           if (!g || !xemId) { nhan(e.g, d.ten); xemId = k(g); continue; }
-          if (queue.length > 14) { queue = []; anim = null; busy = false; endStep = null; disp = M.snap(g); cream = g.cream.map(r => r.slice()); }      // tụt lại xa: bỏ diễn hoạt cũ
+          if (queue.length > 14) { queue = []; anim = null; busy = false; endStep = null; disp = M.snap(g); cream = g.cream.map(r => r.slice()); J.reset(); datSo(); }      // tụt lại xa: bỏ diễn hoạt cũ
           g = e.g; xemId = k(g); play(e.steps); hud(true);
         } else if (d.g && !busy && k(d.g) !== xemId) { nhan(d.g, d.ten); xemId = k(g); }
       }});
   }
   requestAnimationFrame(draw);
-  window.BONBON_DEBUG = {get g() { return g; }, get busy() { return busy; }, start, tryMove, M, render, addFx, fx, J, startTrial, get buffered() { return buffered; }, get anim() { return anim; }, sync() { disp = M.snap(g); }};
+  window.BONBON_DEBUG = {get g() { return g; }, get busy() { return busy; }, start, tryMove, M, render, addFx, fx, J, startTrial, get buffered() { return buffered; }, get anim() { return anim; }, get ht() { return ht; }, sync() { disp = M.snap(g); }};
 })();

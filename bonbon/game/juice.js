@@ -8,9 +8,10 @@
   'use strict';
   const COL = ['#e2394f', '#f2b843', '#35c48a', '#9b5cf0', '#f08a3c', '#5fb0ff'];
   const RGB = COL.map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
-  const GOLD = [255, 214, 107], MX = 9, MY = 150;                 // MX, MY: phần phủ ra ngoài bàn (px của khung)
+  const GOLD = [255, 214, 107], MX = 9, MB = 76;                 // phần phủ ra ngoài bàn (px của khung): hai bên, dưới; phía trên MY đủ tới quầy mục tiêu
   const rnd = (a, b) => a + Math.random() * (b - a), key = (x, y) => y * 64 + x, cl = v => v < 0 ? 0 : v > 1 ? 1 : v;
   const out3 = p => 1 - Math.pow(1 - cl(p), 3);
+  let MY = 150, bay = [];
   let cv, cx, wrap, C = 54, W = 8, H = 8, dpr = 1, api = {}, dirty = false, lastT = 0;
   let shards = [], bits = [], fx = [], evs = [], shocks = [], squash = new Map(), pops = new Map(), cut = {}, glows = {};
   let shakeAmp = 0, shakeT = 0, zoomAmp = 0, dimTo = 0, dimT0 = 0, dimT1 = 0;
@@ -23,15 +24,15 @@
     cv = document.createElement('canvas'); cv.id = 'fxc'; cv.setAttribute('aria-hidden', 'true');
     wrap.insertBefore(cv, o.after.nextSibling); cx = cv.getContext('2d');
   }
-  function resize(cell, w, h, board) {
-    C = cell; W = w; H = h; dpr = window.LumaGfx ? LumaGfx.dpr(tier() === 'dep' ? 2 : 1.5) : 1;
-    const pw = W * C + MX * 2, ph = H * C + MY * 2;
+  function resize(cell, w, h, board, top) {
+    MY = Math.ceil(Math.max(150, top || 0)); C = cell; W = w; H = h; dpr = window.LumaGfx ? LumaGfx.dpr(tier() === 'dep' ? 2 : 1.5) : 1;
+    const pw = W * C + MX * 2, ph = H * C + MY + MB;
     cv.width = pw * dpr; cv.height = ph * dpr; cv.style.width = pw + 'px'; cv.style.height = ph + 'px';
     cv.style.left = board.offsetLeft - MX + 'px'; cv.style.top = board.offsetTop - MY + 'px';
     flushArt(); reset();
   }
   function flushArt() { cut = {}; }
-  function reset() { shards = []; bits = []; fx = []; evs = []; shocks = []; squash.clear(); pops.clear(); shakeAmp = zoomAmp = dimTo = 0; if (wrap) wrap.style.transform = ''; }
+  function reset() { bay = []; shards = []; bits = []; fx = []; evs = []; shocks = []; squash.clear(); pops.clear(); shakeAmp = zoomAmp = dimTo = 0; if (wrap) wrap.style.transform = ''; }
 
   /* ---------- hình dựng sẵn ---------- */
   function canvas(w, h, fn) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); fn(c.getContext('2d'), c.width, c.height); return c; }
@@ -134,11 +135,32 @@
     return [dx, dy];
   }
 
-  /* ---------- chia giờ cho một bước 'clear' ---------- */
-  function plan(s, art) {
+  /* ---------- bay về quầy ----------
+   * o: spr, x, y (ô), tx, ty (điểm tới, px tính từ góc bàn), tu (giờ hiện ra), di (giờ bắt đầu bay), dur, s0, s1 (cỡ px), rgb, xong().
+   * xong() luôn được gọi đúng một lần kể cả khi trang bị ẩn giữa chừng (reset thì không: bonbon.js tự đặt lại số). */
+  function fly(o) {
+    const x = px(o.x), y = px(o.y), dx = o.tx - x, dy = o.ty - y;
+    bay.push(Object.assign(o, {px: x, py: y, mx: x + dx * .25 + (dx > 0 ? -1 : 1) * rnd(30, 80), my: y + dy * .55 + rnd(10, 60)}));
+  }
+  const flyEnd = now => bay.reduce((m, b) => Math.max(m, b.di + b.dur - now), 0);
+  function flyDone(now) { if (!bay.length) return; const het = bay.filter(b => now >= b.di + b.dur); if (het.length) { bay = bay.filter(b => now < b.di + b.dur); het.forEach(b => { b.xong(now - b.di - b.dur < 400); if (tier() !== 'nhe') for (let i = 0; i < 4; i++) { const a = rnd(0, 6.283); bit({c: glow(b.rgb, 1), x: b.tx, y: b.ty, vx: Math.cos(a) * 110, vy: Math.sin(a) * 110, g: 60, dr: 3, r: 5, life: .4, tw: 20, add: 1}); } }); } }
+  function flyDraw(now) {
+    const vet = tier() !== 'nhe';
+    for (const b of bay) {
+      if (now < b.tu) continue;
+      const u = cl((now - b.di) / b.dur), e = u * u * (2.2 - 1.2 * u), at = t => { const w = 1 - t; return [w * w * b.px + 2 * w * t * b.mx + t * t * b.tx, w * w * b.py + 2 * w * t * b.my + t * t * b.ty]; };
+      const [x, y] = at(e), nhac = u ? 1 : 1 + .16 * cl((now - b.tu) / 90), s = (b.s0 + (b.s1 - b.s0) * e) * (nhac + .16 * (u ? 1 - u : 0));
+      if (vet && u > 0) { cx.globalCompositeOperation = 'lighter'; for (let i = 1; i < 6; i++) { const [a, c] = at(Math.max(0, e - i * .035)); sprite(glow(b.rgb, 1), a, c, s * (.42 - i * .05), .34 - i * .05); } cx.globalCompositeOperation = 'source-over'; }
+      cx.globalAlpha = 1; cx.drawImage(b.spr, x - s / 2, y - s / 2, s, s);
+    }
+  }
+
+  /* ---------- chia giờ cho một bước 'clear' ----------
+   * nguyen: các ô sẽ bay về quầy, tới giờ thì không vỡ mảnh (bonbon.js cho bay từ đúng giờ đó) */
+  function plan(s, art, nguyen) {
     const has = new Map(s.cleared.map(c => [key(c.x, c.y), c])), geo = new Map(), hide = new Set(), gather = new Map();
     const BASE = 70, reach = (x, y, t) => { const k = key(x, y); if (!(geo.get(k) <= t)) geo.set(k, t); };
-    let main = BASE, combo = s.fired.find(f => f.combo), quiet = new Set();
+    let main = BASE, combo = s.fired.find(f => f.combo), quiet = new Set(); const hit = new Map();
     if (combo) main = comboFx(s, combo, reach, hide, has);
     for (const b of s.born) for (const c of s.cleared) {            // ghép 4–5: các viên bay tụ về chỗ viên đặc biệt sinh ra, không vỡ
       if (Math.abs(c.x - b.x) + Math.abs(c.y - b.y) > 4 || c.s || !(c.x === b.x || c.y === b.y || s.born.length === 1 && Math.max(Math.abs(c.x - b.x), Math.abs(c.y - b.y)) < 3)) continue;
@@ -161,19 +183,19 @@
       const from = s.fired.length ? s.fired[0] : null, l = from ? Math.hypot(c.x - from.x, c.y - from.y) || 1 : 1;
       const a = art(c);
       at(t, () => {
-        if (a) shatter(c.x, c.y, a.spr, a.id, {c: c.c, power: (quiet.has(k) ? 1.7 : many ? .8 : 1) , dx: from ? (c.x - from.x) / l * .5 : 0, dy: from ? (c.y - from.y) / l * .5 : 0});
+        if (a && !(nguyen && nguyen.has(k))) shatter(c.x, c.y, a.spr, a.id, {c: c.c, power: (quiet.has(k) ? 1.7 : many ? .8 : 1) , dx: from ? (c.x - from.x) / l * .5 : 0, dy: from ? (c.y - from.y) / l * .5 : 0});
         add({k: 'spark', x: c.x, y: c.y, dur: 170, rgb: RGB[c.c] || GOLD, al: many ? .45 : .85});
         Snd('vo', {x: (c.x + .5) / W, chain: s.chain || 1});
       });
     }
     for (const h of s.hits) {
-      const t = geo.has(key(h.x, h.y)) ? geo.get(key(h.x, h.y)) : combo ? main : BASE + 20;
+      const t = geo.has(key(h.x, h.y)) ? geo.get(key(h.x, h.y)) : combo ? main : BASE + 20; hit.set(key(h.x, h.y), t);
       const a = art(h, true);
       at(t, () => { if (a) shatter(h.x, h.y, a.spr, a.id, {c: h.k === 'choc' ? -1 : 1, power: .75, size: .8}); Snd(h.k); });
     }
     if (gather.size) { at(60, () => Snd('gom')); end = Math.max(end, 200); }
     if (!s.bonus || !s.fired.length) at(main === BASE ? BASE : main + 40, () => Snd('match', {chain: s.chain || 1}));
-    return {at: tm, gather, hide, main, dur: Math.max(200, end + (combo ? 170 : 110))};
+    return {at: tm, hit, gather, hide, main, dur: Math.max(200, end + (combo ? 170 : 110))};
   }
 
   function line(x, y, dir, w, t, rgb, reach) {
@@ -244,9 +266,9 @@
       const L = Math.max(W, H) + 3, hd = Math.min(L, u / f.v), tail = Math.max(0, (u - 120) / f.v * .85), fade = 1 - cl((u - f.dur + 200) / 200), th = C * f.w * (.62 + .22 * Math.sin(u / 22)) * (.35 + .65 * fade);
       cx.save(); cx.translate(X, Y); if (!f.hz) cx.rotate(Math.PI / 2);
       for (const d of [-1, 1]) {
-        cx.save(); cx.scale(d, 1); const a = Math.min(tail, hd) * C - C * .35, b = hd * C + C * .3;
+        cx.save(); cx.scale(d, 1); const het = f.hz ? 1e9 : (d < 0 ? f.y + 1 : H - f.y) * C, a = Math.min(tail, hd) * C - C * .35, b = Math.min(het, hd * C + C * .3);      // xé dọc dừng ở mép bàn, không đâm lên quầy
         if (b > a + 4) { const n = f.w > 1 ? 3 : 1, h = th / n * 1.25, wide = f.w > 1 ? .28 : .4; for (let i = 0; i < n; i++) { cx.globalAlpha = (n > 1 ? .62 : .95) * fade; cx.drawImage(strip(f.rgb), a - Math.abs(i - (n >> 1)) * C * .5, (i - (n - 1) / 2) * C * .95 - h / 2, b - a, h); } cx.globalAlpha = wide * fade; cx.drawImage(glow(f.rgb), a, -th * .9, b - a, th * 1.8); }
-        if (hd < L) { const o = Math.floor(f.w / 2); for (let i = -o; i <= o; i++) { cx.globalAlpha = 1; cx.drawImage(blade(), b - C * (.72 + .3 * Math.abs(i)), i * C - C * .5, C * .62, C); } if (f.w < 2) sprite(glow(f.rgb, 1), b - C * .3, 0, C * .8, .8); else sprite(glow(f.rgb), b - C * .5, 0, C * 1.9, .6); }
+        if (hd < L && b < het) { const o = Math.floor(f.w / 2); for (let i = -o; i <= o; i++) { cx.globalAlpha = 1; cx.drawImage(blade(), b - C * (.72 + .3 * Math.abs(i)), i * C - C * .5, C * .62, C); } if (f.w < 2) sprite(glow(f.rgb, 1), b - C * .3, 0, C * .8, .8); else sprite(glow(f.rgb), b - C * .5, 0, C * 1.9, .6); }
         cx.restore();
       }
       cx.restore();
@@ -271,8 +293,8 @@
   function draw(now) {
     const dt = Math.min(.034, Math.max(0, (now - lastT) / 1000)); lastT = now;
     if (evs.length) { const due = evs.filter(e => e.t <= now); if (due.length) { evs = evs.filter(e => e.t > now); due.sort((a, b) => a.t - b.t).forEach(e => { if (now - e.t < 700) e.fn(); }); } }
-    camera(now);
-    if (!shards.length && !bits.length && !fx.length) { if (dirty) { cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height); dirty = false; } return; }
+    camera(now); flyDone(now);
+    if (!shards.length && !bits.length && !fx.length && !bay.length) { if (dirty) { cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height); dirty = false; } return; }
     dirty = true; cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalCompositeOperation = 'source-over'; cx.globalAlpha = 1; cx.clearRect(0, 0, cv.width, cv.height);
     const base = () => cx.setTransform(dpr, 0, 0, dpr, MX * dpr, MY * dpr); base();
     fx = fx.filter(f => now - f.t0 < f.dur); shocks = shocks.filter(s => now - s.t0 < 1000);
@@ -290,6 +312,7 @@
     shards.length = w; base(); cx.globalCompositeOperation = 'lighter';
     for (const b of bits) if (b.add) { const p = b.age / b.life; sprite(b.c, b.x, b.y, b.r * (1 - p * .4), (1 - p) * (.55 + .45 * Math.sin(b.age * b.tw))); }
     for (const f of fx) if (f.k !== 'fuse') drawFx(f, now);
+    cx.globalCompositeOperation = 'source-over'; flyDraw(now);
     cx.globalAlpha = 1;
   }
   function camera(now) {
@@ -299,5 +322,5 @@
     const a = shakeAmp * k * .55; wrap.style.transform = 'translate(' + (Math.sin(t / 13) * a).toFixed(2) + 'px,' + (Math.sin(t / 10.3 + 1.4) * a).toFixed(2) + 'px) scale(' + (1 + z).toFixed(4) + ')';
   }
 
-  window.BonbonJuice = {init, resize, reset, flushArt, warm, plan, draw, push, land, pop, moved, shape, dim, dust, get stats() { return {shards: shards.length, bits: bits.length, fx: fx.length, evs: evs.length}; }};
+  window.BonbonJuice = {init, resize, reset, flushArt, warm, plan, draw, push, land, pop, moved, shape, dim, dust, fly, flyEnd, get stats() { return {bay: bay.length, shards: shards.length, bits: bits.length, fx: fx.length, evs: evs.length}; }};
 })();

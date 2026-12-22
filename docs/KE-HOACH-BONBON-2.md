@@ -1,6 +1,6 @@
 # LUMA BONBON: kế hoạch nâng cấp chiều dọc (bản 2)
 
-Lập 22/12/2026, trên bản `lpz-v331`. **Chờ Sếp duyệt, chưa làm gì.** Nối tiếp `KE-HOACH-BONBON.md` (đã xong 40 màn) và phần Bonbon trong Đợt 5 của `KE-HOACH-AAA.md` (cú nổ đã làm lại ở `lpz-v313`).
+Lập 22/12/2026, trên bản `lpz-v331`. **Đợt 0 và Đợt 1 đã làm xong mã 22/12/2026, chưa lên web; Sếp chơi thử rồi mới làm Đợt 2** (mục 11). Nối tiếp `KE-HOACH-BONBON.md` (đã xong 40 màn) và phần Bonbon trong Đợt 5 của `KE-HOACH-AAA.md` (cú nổ đã làm lại ở `lpz-v313`).
 
 Mục tiêu: cùng 40 màn, cùng số Vàng, nhưng mỗi ván có hồi hộp, có cao trào, thắng thì sướng, thua thì muốn chơi lại ngay.
 
@@ -194,3 +194,20 @@ Chạy từ gốc `LUMA-PLAZA`:
 - 1.000 ván: `bonbon/core/bot.js` với `choose(g, .75, r)`, mỗi màn 25 ván, hạt giống `s*7919` (s từ 1 tới 25). Mỗi màn chỉ 25 ván nên số của từng màn còn thô; số chung thì tin được hơn.
 - Nhịp và ảnh: Chrome ẩn, 390×844, độ nét 2; nước đi lấy từ gợi ý của game trên màn 1, 12, 25. Cảnh kết 5,7 giây là **một** lần đo. Bài đo tạm đã xóa, không nằm trong repo.
 - Chưa chạy trong phiên này: `npm test`, `audit-ui`, `xem-bonbon.js`. Chưa sửa mã nào; mọi số đo là của Bonbon ở `lpz-v331`.
+
+## 11. Đã làm: Đợt 0 và Đợt 1 (22/12/2026)
+
+**Đợt 0**
+- Kết quả và Vàng ghi ngay khi luật báo xong (`ghi()` trong `bonbon.js`), `showEnd` chỉ hiển thị (`kq`).
+- Ván dở lưu ở khóa `lpBonbonVan` sau mỗi nước và sau Nước cứu (`packGame`, `loadGame` trong `match3.js`, có kiểm hợp lệ). Mở game là vào thẳng ván đó. Thử thách ngày hôm trước thì bỏ.
+- Rời game khi ván đã lưu thì không hỏi; chơi lại hoặc sang màn khác vẫn hỏi. `kit/confirm.js` truyền `true` cho `risk(fn)` khi là rời game.
+- Bản đồ: lớp `cur` đổi thành `dang`, ô khóa vẽ đặc, logo và khay kẹo đúng giữa. Biểu tượng lượt vẽ lại. `?fps=1`.
+
+**Đợt 1**
+- Quầy kính và hộp quà do Codex vẽ (`docs/YEU-CAU-CODEX-BONBON-2.md`), vào game là `bonbon/img/quay.webp`, `hop.webp`.
+- `ht` trong `bonbon.js` là bộ số đang hiện; số trên quầy = `left + bay`; `hud()` chốt lại theo luật lúc bàn yên. `J.fly` vẽ hình bay, `toiDa()` giới hạn số hình theo mức đồ họa.
+- Bàn dời xuống sát thanh công cụ để lấy chỗ cho quầy, cỡ bàn giữ nguyên.
+- Lời khen trước đây không hề hiện: mã `#toast` trùng luật chung `opacity:0` của `kit/kit.css`. Đã đổi mã thành `#loi`.
+- Bản đồ dùng `scrollIntoView` làm cả khung game cuộn theo; đã thay bằng cuộn riêng danh sách.
+
+**Kiểm:** `node tools/thu-bonbon.js` (tắt trang lúc thắng, ván dở, Thử thách ngày, số trên quầy khớp luật ở 10 màn, cả khi Giảm chuyển động).
