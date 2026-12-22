@@ -2,7 +2,7 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 22/12/2026, bởi Claude; web đang chạy `lpz-v346`, Card `lp-v143`, commit `4806a5c`: hệ Rank ĐÃ LÊN WEB; máy chủ bản `d9259a50`, bản liền trước `18541225`)
+## Hiện tại (cập nhật 22/12/2026, bởi Claude; web đang chạy `lpz-v347`, Card `lp-v144`: hệ Rank (`4806a5c`) ĐÃ LÊN WEB, kèm sửa nút Chip/Vàng sảnh 3D cao 44 và danh sách phòng Card dừng trên thanh nút dưới; máy chủ bản `d9259a50`, bản liền trước `18541225`)
 
 - **Mục tiêu đang theo**: thay hệ cấp độ của LUMA CARD bằng **20 rank** (1 cao nhất), mỗi rank một bảng tuần, top 10 có thưởng, 20% đầu lên, 30% cuối tụt. Sếp đã duyệt `docs/KE-HOACH-RANK.md` ("Duyệt, làm đi", gồm cả top 3 của rank 20–11 lên hai rank). Mục tiêu lớn vẫn là `docs/KE-HOACH-AAA.md`.
 - **Đã viết xong, đã lên web**:

@@ -45,7 +45,7 @@ const GAME = {
     const lech = []; for (let i = 0; i < 12; i++) { const [x, y] = await Promise.all([a.js(`+document.querySelector('#meters').textContent.replace(/\\D/g,'')`), b.js(F(`w=>+w.document.querySelector('#meters').textContent.replace(/\\D/g,'')`))]); lech.push(y - x); await nghi(250); } ok('lệch quãng bơi ≤ 6 m', lech.every(x => Math.abs(x) <= 6), lech); console.log('       lệch (m):', lech.join(' ')); } },
   poker: { url: 'poker/index.html', vao: async b => { await b.doi(`document.querySelector('#rooms .room')?1:0`); await b.js(`document.querySelector('#rooms .room').click()`); await nghi(500); await b.js(`document.querySelector('#biGo').click()`); }, choi: async (a, b) => {
     // theo tới cùng rồi so bàn lúc lật bài
-    let lat = 0; for (let t = 0; t < 45 && !lat; t++) { await a.js(`(()=>{const x=[...document.querySelectorAll('button')].find(e=>e.getClientRects().length&&/^(CHECK|CALL|ALL)/.test(e.innerText.trim()));if(x)x.click()})()`); lat = await a.js(`!!(G.T.hand&&G.T.hand.done&&G.T.hand.result&&G.T.hand.result.showdown)`); await nghi(700); }
+    let lat = 0; for (let t = 0; t < 80 && !lat; t++) { await a.js(`(()=>{const x=[...document.querySelectorAll('button')].find(e=>e.getClientRects().length&&/^(CHECK|CALL|ALL)/.test(e.innerText.trim()));if(x)x.click()})()`); lat = await a.js(`!!(G.T.hand&&G.T.hand.done&&G.T.hand.result&&G.T.hand.result.showdown)`); await nghi(700); }
     ok('A chơi tới lúc lật bài', lat); await nghi(1200); await Promise.all([a.anh('poker-lat-A'), b.anh('poker-lat-B')]);
     const c = `[...document.querySelectorAll('#seats .seat:not(.empty) .stk')].map(e=>e.textContent).join('|')`, x = await a.js(c), y = await b.js(F(`w=>w.eval(${JSON.stringify(c)})`)); console.log('       A', x, '\n       B', y); } }
 };

@@ -659,7 +659,7 @@ body.calm .room.tile::after{animation:none}
 .ev small{font:800 11px/1.1 var(--display);color:var(--gold-1);-webkit-text-stroke:2.5px var(--plum-9)}
 .ev.ready b{color:var(--green-1)}
 .lpage{top:160px}
-#pgHome{gap:8px;padding-top:2px}
+#pgHome{gap:8px;padding-top:2px;bottom:102px;-webkit-mask-image:linear-gradient(0deg,transparent,#000 16px);mask-image:linear-gradient(0deg,transparent,#000 16px)}   /* dừng trên biểu tượng bích của thanh nút dưới */
 /* băng sự kiện ngang */
 .evBan{flex:none;position:relative;height:60px;margin:0 0 2px;border-radius:30px;display:flex;align-items:center;gap:8px;padding:0 14px 0 78px;cursor:pointer;
   background:var(--banimg,linear-gradient(90deg,var(--plum-6),var(--plum-7))) center/100% 100% no-repeat;box-shadow:0 6px 14px rgba(0,0,0,.5)}
