@@ -139,6 +139,10 @@ LpLang.add({
   "Ngọc liên tiếp tối đa": "Best pearl streak",
   "Né sát nút": "Near misses",
   "Mục tiêu": "Goals",
+  "BỎ VÁN": "ABANDON RUN",
+  "Về màn chờ?": "Back to the menu?",
+  "Thử thách ngày chỉ chơi một lần mỗi ngày: thoát bây giờ là mất lượt hôm nay.": "The daily challenge is once a day: leaving now uses up today's attempt.",
+  "Ván đang chơi sẽ bị bỏ.": "The current run will be abandoned.",
   "VỀ MÀN CHỜ": "TO MENU",
 
   // swim/game/swim.js — mục tiêu ván

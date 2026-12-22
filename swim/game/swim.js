@@ -1163,6 +1163,15 @@ function start(kind) {
 }
 $('pauseBtn').onclick = () => { if (mode === 'play') showPause(); else if (mode === 'paused') { overlay(''); mode = 'play'; last = 0; } };
 document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play') showPause(); });
+// nút Back của điện thoại: đang bơi → tạm dừng → (hỏi) về màn chờ
+LumaBack.add(() => {
+  if (mode === 'play') { showPause(); return true; }
+  if (mode === 'over') { g = null; showReady(); return true; }
+  if (mode !== 'paused' || !g || g.practice) return false;
+  LumaConfirm.ask({kicker: 'BỎ VÁN', title: 'Về màn chờ?', lines: [g.daily ? 'Thử thách ngày chỉ chơi một lần mỗi ngày: thoát bây giờ là mất lượt hôm nay.' : 'Ván đang chơi sẽ bị bỏ.'], okText: 'VỀ MÀN CHỜ', cancelText: 'Ở LẠI', giu: true})
+    .then(ok => { if (ok) { stopTut(); g = null; showReady(); } });
+  return true;
+});
 
 // banner vùng & hiệu ứng nháy đỏ viền khi mất tim
 const zoneBanner = document.createElement('div'); zoneBanner.id = 'zoneBanner'; stage.appendChild(zoneBanner);

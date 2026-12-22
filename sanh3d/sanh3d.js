@@ -623,6 +623,13 @@ $('btnMe').onclick = () => openPanel('profile'); if ($('btnWho')) $('btnWho').on
 document.querySelectorAll('#dock [data-p]').forEach(b => { b.onclick = () => openPanel(b.dataset.p); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && mode === 'panel') panel.contentWindow.postMessage({lp: 1, close: 1}, location.origin); });
 
+// nút Back của điện thoại: lùi trong bảng nhúng trước, hết lớp thì đóng bảng; đang bay thì bỏ qua
+LumaBack.add(() => {
+  if (mode !== 'panel') return mode !== 'idle';
+  const w = panel.contentWindow; if (!(w.LumaBack && w.LumaBack.step())) closePanel();
+  return true;
+});
+
 /* nhãn nổi trên từng khu: chạm nhãn = chạm khu */
 const TAGS = {poker: ['ĐÁNH BÀI', .9], reef: ['NUÔI CÁ', 1.5], blocks: ['XẾP HÌNH', 1.5], runner: ['BƠI', 2.0], vault: ['KHO VÀNG', 1.0], daily: ['ĐIỂM DANH', 1.5], friends: ['BẠN BÈ', .7], lucky: ['VÒNG QUAY', 1.5], events: ['NHIỆM VỤ', 1.0], settings: ['CÀI ĐẶT', 1.0], bonbon: ['KẸO', 5.1]};  // độ cao đặt TÂM nhãn nằm ngay trên thân vật thể: chạm nhãn = chạm vật thể
 const GLYPH = {

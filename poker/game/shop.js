@@ -160,6 +160,7 @@
     if ($('shEq')) $('shEq').onclick = () => { ECO.equip(W(), c.id); save(); S('tap'); A.paintLobby(); refresh(); };
   }
   function closeDet() { const d = $('shDet'); d.classList.remove('in'); d.hidden = true; document.body.classList.remove('shDetOn'); detC = null; S('tap'); }
+  G.closeDet = closeDet;      // nút Back của điện thoại (kit/back.js)
   function refresh() { $('shGems').textContent = fmt(W().gold || 0); paintHero(); paint(); if (detC) openDet(detC); }
   function done(msg, c) {
     save(); S('gem');

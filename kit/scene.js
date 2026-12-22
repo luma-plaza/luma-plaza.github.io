@@ -1,11 +1,11 @@
 /* LUMA Plaza — chuyển cảnh nối liền hai trang, theo chất liệu từng game.
-   LumaScene.go(url, {replace, min})  phủ màn bằng chất liệu rồi mới chuyển trang; trang mới dựng lại đúng lớp phủ đó và mở ra.
+   LumaScene.go(url, {wait, min})  phủ màn bằng chất liệu rồi mới chuyển trang; trang mới dựng lại đúng lớp phủ đó và mở ra.
    Nước (Swim, Reef) · lá bài (Card) · khối đá quý (Blocks) · sô-cô-la (Bonbon) · cửa vàng (hai sảnh).
    Nạp trong <head>, trước thân trang, để trang mới không bị nháy. Giảm chuyển động: chỉ mờ dần. */
 (function () {
   'use strict';
   if (window.top !== window) { window.LumaScene = { go: function (u) { location.href = u; } }; return; }   // bảng Plaza nhúng trong Sảnh 3D
-  var KEY = 'lpScene', COVER = 460, OPEN = 620, cv = null, cx = null, W = 0, H = 0, raf = 0, busy = false;
+  var KEY = 'lpScene', COVER = 460, OPEN = 620, cv = null, cx = null, W = 0, H = 0, raf = 0, busy = false, seq = 0;
   var BASE = (function () { try { return new URL('../', document.currentScript.src).href; } catch (e) { return '../'; } })();
   var LOGO = { swim: 'swim/img/logo.webp', fish: 'fish/img/logo.webp', poker: 'poker/img/logo.webp', blocks: 'blocks/img/logo.webp', bonbon: 'bonbon/img/logo.webp', plaza: 'img/logo-plaza.webp' };
   var MAT = { swim: 'water', fish: 'water', poker: 'cards', blocks: 'blocks', bonbon: 'candy', plaza: 'doors' };
@@ -137,19 +137,20 @@
   function run(ms, f, done) { var s = performance.now(); (function step(now) { var u = cl(((now || s) - s) / ms); f(u); if (u < 1) raf = requestAnimationFrame(step); else if (done) done(); })(s); }
 
   function go(url, o) {
-    if (busy) return; busy = true; o = o || {};
+    if (busy) return; busy = true; seq++; o = o || {};
     var href = new URL(url, location.href).href, from = where(location.pathname), to = where(new URL(href).pathname), k = MAT[to === 'plaza' ? from : to];
     loadLogo(to); mount(); var t0 = Date.now(), ms = calm() ? 160 : COVER;
     run(ms, function (u) { paint(k, u, 0, T()); }, function () {
       try { sessionStorage.setItem(KEY, JSON.stringify({ k: k, to: to, t: Date.now() })); } catch (e) {}
       (function hold() { paint(k, 1, 0, T()); raf = requestAnimationFrame(hold); })();
       Promise.resolve(o.wait).catch(function () {}).then(function () {
-        setTimeout(function () { if (o.replace) location.replace(href); else location.href = href; }, Math.max(0, (o.min || 0) - (Date.now() - t0)));
+        setTimeout(function () { if (window.LumaBack) LumaBack.go(href); else location.href = href; }, Math.max(0, (o.min || 0) - (Date.now() - t0)));
         setTimeout(function () { if (!busy) return; try { sessionStorage.removeItem(KEY); } catch (e) {} reveal(k); }, 9000);    // không chuyển được trang (mất mạng…): mở lại màn
       });
     });
   }
-  function reveal(k) { cancelAnimationFrame(raf); run(calm() ? 200 : OPEN, function (u) { paint(k, 1, u, T()); if (u > .35 && cv) cv.style.pointerEvents = 'none'; }, unmount); }
+  function reveal(k) { var my = seq; setTimeout(function () { if (busy && my === seq) unmount(); }, OPEN + 500);      // khung hình bị nghẽn vẫn phải mở màn (nút Back chờ màn mở)
+    cancelAnimationFrame(raf); run(calm() ? 200 : OPEN, function (u) { paint(k, 1, u, T()); if (u > .35 && cv) cv.style.pointerEvents = 'none'; }, unmount); }
 
   // trang mới: dựng lại lớp phủ ngay, mở khi trang tải xong (chậm nhất 2,2 giây)
   var f = null; try { f = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) {}
@@ -159,7 +160,7 @@
     var opened = false, open = function () { if (opened) return; opened = true; try { sessionStorage.removeItem(KEY); } catch (e) {} reveal(f.k); };
     addEventListener('load', function () { setTimeout(open, 60); }); setTimeout(open, 2200);
   } else if (f) try { sessionStorage.removeItem(KEY); } catch (e) {}
-  addEventListener('pageshow', function (e) { if (e.persisted) unmount(); });
+  addEventListener('pageshow', function (e) { if (e.persisted) { if (window.LumaBack) location.reload(); else unmount(); } });     // lùi về trang còn trong bộ nhớ đệm: tải lại để ví, nhiệm vụ đúng
   addEventListener('resize', function () { if (cv && cv.isConnected) mount(); });
 
   window.LumaScene = { go: go, get busy() { return busy; }, _paint: function (k, a, b) { mount(); paint(k, a, b, T()); }, _off: unmount };

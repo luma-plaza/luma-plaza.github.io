@@ -693,7 +693,7 @@
     $('goBtn').onclick = resume;
     if ($('chModeBtn')) $('chModeBtn').onclick = async () => {
       const warn = g && g.mode === 'daily' ? 'Thử thách ngày chỉ chơi một lần mỗi ngày: thoát bây giờ là mất lượt hôm nay.' : 'Ván đang chơi sẽ bị bỏ.';
-      if (!await LumaConfirm.ask({kicker: 'ĐỔI CHẾ ĐỘ', title: 'Bỏ ván này để chọn chế độ khác?', lines: [warn], okText: 'ĐỔI CHẾ ĐỘ', cancelText: 'Ở LẠI'})) return;
+      if (!await LumaConfirm.ask({kicker: 'ĐỔI CHẾ ĐỘ', title: 'Bỏ ván này để chọn chế độ khác?', lines: [warn], okText: 'ĐỔI CHẾ ĐỘ', cancelText: 'Ở LẠI', giu: true})) return;
       g = null; vsBot = null; botAI = null; lessonBar(); showReady();
     };
     $('reBtn').onclick = () => { if (g && g.mode === 'learn') leaveLesson(); else if (g && (g.mode === 'zen' || g.mode === 'daily')) { g.over = true; endGame(); } else start(); };
@@ -836,6 +836,7 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) { releaseAll(); pause(); } else last = performance.now(); });
   addEventListener('pagehide', () => { for (const a of Object.values(music)) a.pause(); });
   $('pauseBtn').onclick = () => { mode === 'paused' ? resume() : pause(); };
+  LumaBack.add(() => { if (mode !== 'play' && mode !== 'count') return false; pause(); return true; });      // nút Back của điện thoại: đang chơi → tạm dừng
 
   // Vuốt trên bàn: chạm = xoay, kéo ngang = dời từng cột, vuốt nhanh xuống = thả.
   let swipe = null;

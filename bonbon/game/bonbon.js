@@ -580,6 +580,7 @@
     else if (go === 'close') { if (g && g.over) showLevels(); else { $('ovl').hidden = true; Mus('play'); } }
   });
   $('btnLevels').addEventListener('click', showLevels);
+  LumaBack.add(() => { if (!$('ovl').hidden) return false; if (g && !g.over) showLevels(); return true; });      // nút Back của điện thoại: đang chơi → bản đồ màn (bàn vẫn giữ)
   $('btnRestart').addEventListener('click', () => { if (!busy) restart(); });
   $('btnHint').addEventListener('click', () => { if (busy || !g || g.over) return; hintMove = M.hint(g); if (hintMove) hintMove.forced = true; Snd('hint'); });
   $('btnUndo').addEventListener('click', () => {

@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<script src="kit/i18n.js?v=6"></script><script src="kit/hold-tip.js?v=1"></script><script src="kit/lang/en-chung.js?v=5"></script><script src="kit/lang/en-plaza.js?v=5"></script>
+<script src="kit/i18n.js?v=6"></script><script src="kit/hold-tip.js?v=1"></script><script src="kit/lang/en-chung.js?v=6"></script><script src="kit/lang/en-plaza.js?v=6"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0d0911">
 <meta name="description" content="LUMA Plaza — siêu game nhiều thế giới dùng chung ví Vàng, bạn bè và tài khoản Google.">
@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="plaza/plaza.css?v=141">
 <link rel="stylesheet" href="kit/aaa.css?v=169">
 <link rel="stylesheet" href="kit/look.css?v=1">
-<script src="kit/gfx.js?v=1"></script><script src="kit/scene.js?v=1"></script><script src="kit/look.js?v=1"></script>
+<script src="kit/gfx.js?v=1"></script><script src="kit/scene.js?v=2"></script><script src="kit/look.js?v=1"></script>
 <script src="kit/fullscreen.js?v=1"></script>
 <script src="kit/dragscroll.js?v=1"></script>
 <script src="kit/goldfx.js?v=2"></script>
@@ -30,7 +30,8 @@
 (function(){try{var q=location.search,s=sessionStorage,enter=s.getItem('lpEnter');s.removeItem('lpEnter');
 var two=/[?&](lobby=2d|open=|srv=)/.test(q)||localStorage.getItem('lpLobby')==='2d'||(navigator.connection&&navigator.connection.saveData);
 if(!two){var c=document.createElement('canvas');two=!(c.getContext('webgl2')||c.getContext('webgl'));}
-if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html');}}catch(e){}})();</script>
+if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace('sanh3d/index.html');}}catch(e){}})();</script>
+<script src="kit/back.js?v=1"></script>
 </head>
 <body class="v16">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -82,7 +83,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
       <div id="zones"></div>
 
 <span id="vaultInfo" hidden></span><span id="syncTag" hidden></span>
-      <div id="lpVer" style="text-align:center;padding:4px 0 6px;font:600 10.5px/1 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:.05em;color:rgba(255,244,210,.52);text-shadow:0 1px 3px #000">v0.3.0 · build lpz-v308</div>
+      <div id="lpVer" style="text-align:center;padding:4px 0 6px;font:600 10.5px/1 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:.05em;color:rgba(255,244,210,.52);text-shadow:0 1px 3px #000">v0.3.0 · build lpz-v310</div>
     </div>
 
     <!-- Thanh 5 thẻ đáy ghi rõ Plaza -->
@@ -297,7 +298,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
 <div id="toast" role="status"></div>
 
 <script src="kit/phone.js?v=2"></script>
-<script src="kit/confirm.js?v=4"></script>
+<script src="kit/confirm.js?v=5"></script>
 <script src="fish/core/aquarium.js?v=2"></script>
 <script src="core/plaza.js"></script>
 <script src="plaza/webbar.js"></script>

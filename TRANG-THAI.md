@@ -2,7 +2,7 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 22/12/2026, bởi Claude — Plaza `lpz-v308`, Poker `lp-v126`)
+## Hiện tại (cập nhật 22/12/2026, bởi Claude — Plaza `lpz-v310`, Poker `lp-v127`)
 
 - **Mục tiêu đang theo**: nâng cấp **chiều dọc** toàn Plaza lên tầm AAA (Sếp giao 22/12; mở rộng nội dung để sau). Kế hoạch: `docs/KE-HOACH-AAA.md` (Đợt 0–7).
 - **Vừa xong: Đợt 1 LUMA Look** (Sếp duyệt làm và duyệt đẩy web 22/12). Bốn tệp chung, nạp ở cả 7 trang:
@@ -13,7 +13,11 @@
   - Cỡ chữ: 253 chỗ lệch không quá 1px đã về thang 6 cỡ. **Card chưa gom cỡ chữ** (để Đợt 4 vì sẽ dựng lại sảnh và bàn); số lớn và nhãn dưới 10px còn ngoài thang.
   - Kiểm: `npm test` đạt; xem ở 360×640, 390×844, 412×915; CPU chậm 4 lần vẫn quanh 45–60 khung/giây (đo trên máy tính, không phải điện thoại).
 - Commit `0f70786` của phiên kia (nhấn giữ biểu tượng hiện thông tin, `kit/hold-tip.js`) lên web cùng đợt này.
+- `privacy.html` viết lại theo đúng dữ liệu mã đang lưu (`lpz-v309`). Đổi cách lưu dữ liệu ở `server/src/` hay thêm dữ liệu gửi đi thì sửa trang này theo.
+- **Nút Back của điện thoại = Back trong game** (`kit/back.js`, nạp ở 7 trang): mỗi lần lùi đúng một lớp (hộp hỏi, bảng, trang con, tạm dừng, màn chính), rồi hỏi về sảnh; ở sảnh báo "lần nữa để thoát". Thêm bảng/lớp mới thì thêm một dòng vào `PAGE` trong tệp đó, hoặc `LumaBack.add(fn)` ở game. Kiểm: `node tools/thu-back.js` (Chrome ẩn, 61 bước). Chrome chỉ nhận mục lịch sử đệm sau khi người chơi đã chạm trang, nên đệm (12 mục) nạp lại ở mỗi lần chạm.
 - **Đang dở / chưa kiểm**:
+  - Nút Back mới thử trên Chrome máy tính, chưa thử trên Android thật và iPhone (vuốt mép).
+  - Nút "Xóa dữ liệu đã lưu trên máy chủ" chỉ xóa ví và bản lưu (VAULT), chưa xóa hồ sơ bạn bè (PlayerBox); máy chủ chưa có lệnh xóa hộp này. Chưa đặt tên thì tên Google thành tên hiển thị (`heroName` ở `plaza/plaza.js`).
   - Chưa thử điện thoại thật, iPhone, bàn online hai người; nhạc Bonbon chưa ai nghe bằng tai; chưa thử mua Shop bằng tài khoản Google.
   - `server/test-room.mjs` hỏng chập chờn ở các ca kiểm hành vi ngẫu nhiên của bot; chạy lại thì đạt.
   - `audit-ui.js` còn báo chỗ có từ trước: Reef `.rTop`, Blocks `.bxPad`, sảnh Card thẻ cuộn dưới thanh đáy.
@@ -26,6 +30,7 @@
 
 ## Quyết định còn hiệu lực
 
+- 22/12: nút Back của điện thoại là Back trong game, không phải Back trình duyệt; không nhốt người chơi (ở sảnh bấm hai lần là thoát).
 - 22/12: nút hành động chính của mọi màn là khối vàng dát đặc (ngoại lệ duy nhất của luật không đóng khung); mọi thứ khác vẫn là chữ và biểu tượng nổi.
 - 22/12: Swim không vẽ cá mặc định riêng; mặc định dùng cá bậc thấp nhất (Cá Bảy Màu).
 - 22/12: Shop LUMA CARD kiểu gacha sang (không chép tên/hình game khác), 5 tầng độ hiếm, ảnh Codex vẽ, chỉ bán món hiện thật ở bàn; Tip dealer có 3 mức 1/2/3 BB, hiệu ứng theo mức, báo cả bàn.

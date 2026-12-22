@@ -3,6 +3,7 @@
    Danh sách câu còn thiếu: node tools/i18n-quet.js → tools/i18n-out/thieu-<khu>.json */
 LpLang.add({
   // kit/confirm.js
+  "Nhấn Back lần nữa để thoát LUMA Plaza": "Press Back again to exit LUMA Plaza",
   "Xác nhận": "Confirm",
   "Vàng": "Gold",
   "Còn lại {0}": "Left {0}",
