@@ -16,7 +16,7 @@
   var DAY = 864e5, TZ = 7 * 3600e3;
   var TIERS = [{ k: 'dong', name: 'Đồng' }, { k: 'bac', name: 'Bạc' }, { k: 'vang', name: 'Vàng' }, { k: 'bachkim', name: 'Bạch kim' }, { k: 'kimcuong', name: 'Kim cương' }];
   var CHIPS = [3000000, 2350000, 1850000, 1450000, 1150000, 890000, 700000, 550000, 430000, 340000, 265000, 210000, 165000, 130000, 100000, 79000, 62000, 49000, 38000, 30000];
-  var GOLD = [120, 102, 86, 73, 62, 52, 44, 37, 32, 27, 23, 19, 16, 14, 12, 10, 8, 7, 6, 5];
+  var GOLD = [120, 102, 86, 73, 62, 52, 44, 37, 35, 33, 31, 29, 27, 25, 23, 21, 19, 17, 16, 15], GOLD_MIN = 3;   // rank 20–9 nâng 22/12 cho người mới thấy đáng công; ai trong top 10 cũng được ít nhất GOLD_MIN
   var SHARE = [1, .7, .5, .35, .3, .25, .2, .16, .13, .1];
   var OLD = [20, 18, 16, 14, 12];              // hạng cũ Đồng → Kim cương
 
@@ -57,7 +57,7 @@
   function reward(r, pos) {
     if (!(pos >= 1 && pos <= TOP)) return null;
     var k = SHARE[pos - 1], c = CHIPS[clampR(r) - 1] * k, u = Math.pow(10, Math.max(2, Math.floor(Math.log(c + .5) / Math.LN10) - 1));
-    return { chips: Math.round(c / u) * u, gold: Math.max(1, Math.round(GOLD[clampR(r) - 1] * k)) };
+    return { chips: Math.round(c / u) * u, gold: Math.max(GOLD_MIN, Math.round(GOLD[clampR(r) - 1] * k)) };
   }
   /* Đưa st sang tuần hiện tại. fin = {pos, n} hạng cuối của tuần st.wk, hoặc null nếu tuần đó không vào bảng (chưa đủ ván).
      Trả {wk, r, nr, pos, n, p, chips, gold, idle} của tuần vừa chốt, hoặc null nếu chưa sang tuần / tuần chạy thử. */

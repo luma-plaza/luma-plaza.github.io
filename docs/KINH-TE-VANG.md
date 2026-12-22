@@ -26,10 +26,12 @@ Phần lớn Vàng đến từ chơi game (trần 35 Vàng/ngày ở Blocks, Swi
 Trang Thành tích trong Card chỉ trả Chip, Vàng nhận ở Plaza. Trước đó 7 mục trả Vàng hai lần nếu nhận ở Plaza trước.
 
 ## Giữ nguyên
-Trần từng game, giá Shop, đổi Vàng ra Chip, điểm danh, vòng quay, bảng thưởng Rank.
+Trần từng game, giá Shop, đổi Vàng ra Chip, điểm danh, vòng quay.
+
+## Thưởng Rank
+Rank 20–9 được nâng Vàng ngày 22/12/2026: hạng 1 của rank 20 từ 5 lên 15, rank 16 từ 10 lên 21, rank 12 từ 19 lên 29. Ai vào top 10 cũng được ít nhất 3 Vàng. Rank 8–1 và phần Chip giữ nguyên. Bảng đủ ở `KE-HOACH-RANK.md` mục 5.
 
 ## Cần để ý
 1. **Swim trả Vàng nhanh nhất**: khoảng 7 Vàng một ván, Blocks 1–4 Vàng một ván. Trần ngày bằng nhau nên chỉ lệch về tốc độ.
-2. **Rank thấp thưởng ít**: hạng 1 của rank 20 được 5 Vàng cả tuần, bằng một nhiệm vụ tuần.
-3. **Người chơi lâu sẽ hết đồ để mua**: Shop Card khoảng 14.450 Vàng, người chăm mua hết trong khoảng 5 tháng.
-4. **Vàng tính ở máy người chơi**, máy chủ chỉ chặn 1.000 Vàng một ngày, trong khi trần lý thuyết khoảng 200.
+2. **Người chơi lâu sẽ hết đồ để mua**: Shop Card khoảng 14.450 Vàng, người chăm mua hết trong khoảng 5 tháng.
+3. **Vàng tính ở máy người chơi**, máy chủ chỉ chặn 1.000 Vàng một ngày, trong khi trần lý thuyết khoảng 200.
