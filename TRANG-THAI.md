@@ -2,14 +2,16 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 22/12/2026 — `lpz-v201`)
+## Hiện tại (cập nhật 22/12/2026 — `lpz-v203`)
 
-- **Git & deploy**: `master` = `origin/master` = `f33377a` (`lpz-v201`, đã push 22/12). Web live https://luma-plaza.github.io. Server không đổi từ v199 (Worker version `deb1c765-eba8-4749-95c2-5009e48af49b`). Cache: `sw.js` `BAN='lpz-v201'`, `poker/sw.js` `lp-v70`; Blocks: `blocks.js?v=102`, `blocks.css?v=98`, `sound.js?v=1`, `tetris.js?v=2`.
+- **Git & deploy**: `master` = `origin/master` = `22eb295` + commit bàn giao này (`lpz-v203`; mọi thứ trước đó đã push 22/12). Web live https://luma-plaza.github.io. Server không đổi từ v199 (Worker version `deb1c765-eba8-4749-95c2-5009e48af49b`). Cache: `sw.js` `BAN='lpz-v203'`, `poker/sw.js` `lp-v70`; Blocks: `blocks.js?v=104`, `blocks.css?v=99`, `sound.js?v=1`, `tetris.js?v=2`.
 - **Vừa xong** (`npm test` ĐẠT hết: Plaza 10, Reef 15, Blocks 17, Swim 28, Poker 151, Server 61 + 34):
   - v200 Reef: màn Mở hộp hiện % tỉ lệ độ hiếm (Thường 70, Ánh bạc 15, Pha lê 9, Hoàng kim 5, Cầu vồng 1), thanh con trỏ chạy rồi chốt, trứng nứt dần, vỏ tách đôi, vòng sóng, pháo giấy.
   - v201 Blocks Đợt A (`docs/KE-HOACH-BLOCKS.md`): bộ âm synth `blocks/game/sound.js`; ngọc vỡ thành mảnh, hàng trên sụp mượt, gợn sóng khi khóa khối, bàn nảy/lóe khi ăn 3–4 hàng; cài đặt DAS/ARR/độ nhạy vuốt/âm lượng (khóa `lpPrefs`: `das, arr, swipe, svol`); đếm ngược 3-2-1 sau tạm dừng; màn Hết ván có thống kê; `LUMA_BLOCKS.perf()` đo FPS (máy dev: 60 FPS, vẽ ~0,1ms); sửa lỗi nhãn "Liên tiếp" hiện sai.
+  - v202 Blocks: rung ngắn khi bấm nút (Thả mạnh hơn), khi vuốt dời cột (6ms) và chạm xoay; tắt được bằng công tắc Rung / chế độ Calm; iPhone Safari không có API rung.
+  - v203 Blocks: vuốt trái/phải dời, vuốt nhanh xuống thả, vuốt lên (hoặc chạm) xoay; công tắc `swipeOnly` "Chơi bằng vuốt (ẩn nút)" ẩn các nút, chỉ còn nút Giữ (lớp `body.swipeOnly`). Đã thử bằng sự kiện giả lập + `audit-ui` 360×640 sạch.
   - Kế hoạch tổng: `docs/KE-HOACH-NANG-CAP.md`.
-- **Chưa kiểm**: điện thoại thật cho `v185`…`v201` (đặc biệt FPS Blocks bằng `LUMA_BLOCKS.perf()`); **nghe thật** âm thanh Blocks (chưa nghe, chỉ kiểm mã); Reef Ánh bạc/Pha lê chưa nhìn riêng; Blocks Đợt A chưa chạy `audit-ui` ở 360×640 màn Cài đặt (còn 1 cảnh báo "XONG" nằm dưới phần cuộn — vuốt tới được, coi là báo nhầm); CI GitHub chưa xem kết quả.
+- **Chưa kiểm**: điện thoại thật cho `v185`…`v201` (đặc biệt FPS Blocks bằng `LUMA_BLOCKS.perf()`); **nghe thật** âm thanh Blocks (chưa nghe, chỉ kiểm mã); cảm giác rung và cú vuốt bằng ngón tay thật (ngưỡng vuốt nhanh xuống vs xuống chậm có thể cần chỉnh); Reef Ánh bạc/Pha lê chưa nhìn riêng; Blocks Đợt A chưa chạy `audit-ui` ở 360×640 màn Cài đặt (còn 1 cảnh báo "XONG" nằm dưới phần cuộn — vuốt tới được, coi là báo nhầm); CI GitHub chưa xem kết quả.
 - **Chờ Sếp**: (1) chốt 5 mục ở `docs/KE-HOACH-BLOCKS.md` §10 (tính điểm T-spin? Vàng thử thách ngày? giá skin/khung? thời điểm Đấu bot) rồi mới làm Đợt B; (2) chuyển `bake_*.png`, `*.blend` ra ngoài Git (~7,6MB không dùng); (3) thử điện thoại thật.
 - **Việc tiếp theo**: Blocks Đợt B (gameplay: chế độ chơi, thử thách ngày…) sau khi Sếp chốt §10; Đợt 1–2 còn lại của `docs/KE-HOACH-NANG-CAP.md` (audit tự động, nút Back hỏi xác nhận, FPS Sảnh 3D). Cảnh báo hệ thống còn mở: tác vụ `LUMALab sao luu SSD ve o D`.
 - **Lệnh**: chạy thử `python -m http.server 8741 --bind 127.0.0.1`; test `python D:\DUY.LUMA\LUMALab\KHO-TRI-THUC\cong-cu\gon.py -- npm test`; tăng phiên bản `python tools/bump.py --build [--poker] <tệp…>` rồi `node tools/kiem-tham-chieu.js`.
