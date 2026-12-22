@@ -778,7 +778,7 @@
     $('gmSub').textContent = g.sub;
     $('gmDesc').hidden = false;
     $('gmDesc').textContent = g.desc;
-    $('gmMeta').innerHTML = 'Trạng thái: <b>Sắp mở</b> · Phần thưởng: <b>Vàng chung toàn Plaza</b> (chơi game nào cũng kiếm được Vàng).';
+    $('gmMeta').innerHTML = '<span title="Sắp mở" aria-label="Sắp mở">' + (window.LpIc ? LpIc('clock') : '⏳') + '</span><span title="Chơi game nào cũng kiếm Vàng chung">+<i class="goldI"></i></span>';
     openOvl('gameOvl', 'hub');
   }
   const EV_SPIN_PRIZES = [
@@ -1097,12 +1097,12 @@
     b.classList.toggle('glow', ready);
   }
   const TOUR_2D = [
-    { sel: '#ltabs button[data-tab="settings"]', title: 'Đăng nhập Google trước khi chơi', text: 'Mở Cài đặt và đăng nhập tài khoản Google để bảo vệ toàn bộ dữ liệu game (Vàng, Chip, cá, kỷ lục) không bị mất khi đổi máy hay xóa trình duyệt.' },
-    { title: 'Chào mừng đến LUMA Plaza', text: 'Đây là sảnh chung của nhiều game. Mình chỉ nhanh cho bạn trong một phút, chạm “Tiếp” nhé.' },
-    { sel: '#btnGold', title: 'Vàng và Chip', text: 'Chơi game, điểm danh, làm nhiệm vụ đều có Vàng: dùng mua đồ đẹp, mở bể cá hoặc đổi sang Chip (một chiều). Chip chỉ dùng ở LUMA CARD (Poker).' },
-    { sel: '#evBan', title: 'Quà mỗi ngày', text: 'Chạm vào đây để điểm danh. Vào đều mỗi ngày là có Vàng, đủ 7 ngày thưởng lớn.' },
-    { sel: '#pokerCard', title: 'Chọn game để chơi', text: 'Mỗi thẻ là một game, bấm VÀO CHƠI. Thanh dưới cùng có Kho Vàng, Nhiệm vụ, Bạn bè và Cài đặt (nơi bật/tắt hướng dẫn này).' },
-    { title: 'Xong rồi! Nhận thêm Vàng nhé', text: 'Làm “Hành trình tân thủ” là nhận tổng cộng 10 Vàng khi đi hết các việc nhỏ. Bấm vào banner Hành trình bất cứ lúc nào.', cta: 'Xem hành trình' }
+    { sel: '#ltabs button[data-tab="settings"]', title: 'Đăng nhập Google', text: 'Vào Cài đặt để lưu Vàng, Chip, cá, kỷ lục khi đổi máy.' },
+    { title: 'Chào mừng đến LUMA Plaza', text: 'Sảnh chung của nhiều game. Chạm “Tiếp” nhé.' },
+    { sel: '#btnGold', title: 'Vàng và Chip', text: 'Chơi, điểm danh, làm nhiệm vụ để có Vàng. Vàng đổi được sang Chip (một chiều); Chip chỉ dùng ở LUMA CARD.' },
+    { sel: '#evBan', title: 'Quà mỗi ngày', text: 'Điểm danh mỗi ngày, đủ 7 ngày thưởng lớn.' },
+    { sel: '#pokerCard', title: 'Chọn game để chơi', text: 'Mỗi thẻ là một game. Thanh dưới: Kho Vàng, Nhiệm vụ, Bạn bè, Cài đặt.' },
+    { title: 'Xong rồi! Nhận thêm Vàng nhé', text: 'Hoàn thành “Hành trình tân thủ” nhận 10 Vàng.', cta: 'Xem hành trình' }
   ];
   function startTour2d() {
     if (!GD || EMBED) return;

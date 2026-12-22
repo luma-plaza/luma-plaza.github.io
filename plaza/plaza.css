@@ -652,3 +652,5 @@ html body .todayRow .tdTile em,html body .todayRow .tdTile small{font-size:17px!
 html body .go3dBtn b{font-size:18px}html body .go3dBtn .ib{width:24px;height:24px}
 html body .pill.p1 .pi{width:30px;height:30px}
 html body .ltop .purse span::before{content:'';position:absolute;inset:-5px -8px;}
+
+#gmMeta{display:flex;align-items:center;justify-content:center;gap:18px;font:800 16px/1 var(--display)}#gmMeta .lpic{width:22px;height:22px}#gmMeta .goldI{width:20px;height:20px;vertical-align:-5px}
