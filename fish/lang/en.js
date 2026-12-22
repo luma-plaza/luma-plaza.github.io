@@ -177,6 +177,7 @@ LpLang.add({
 
   // fish/game/fish.js — chi tiết cá
   "Đã trưởng thành": "Fully grown",
+  "Danh sách cá": "Fish list",
   "Đói — cần 1 {0}": "Hungry — needs 1 {0}",
   "Không có": "None",
   "Trạng thái": "Status",

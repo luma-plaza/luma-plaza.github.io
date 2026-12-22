@@ -145,14 +145,14 @@ void main(){
   o *= mix(vec3(1.),tint,.66);
   if (lamp.w > .3 && v > 1.5) o += col*fr*lamp.w*.55;        // cá quý tự phát sáng nhẹ ban đêm
   if (lamp.z > 0.) { vec2 d = loc.xy-lamp.xy; o += col*vec3(1.,.68,.32)*exp(-dot(d,d)*11.)*lamp.z*(.35+1.1*lamp.w); }
-  o += vec3(1.,.74,.28)*ngoc*(fr*.55+.05)*(.75+.25*sin(env.x*2.2));
+  o += vec3(1.,.74,.28)*ngoc*(fr*.85+.07)*(.75+.25*sin(env.x*2.2));
   if (!than) a *= mix(.90,.74,rim*.6);
   a *= env.w;
   gl_FragColor = vec4(clamp(o,0.,1.)*a,a);
 }`;
 
-  const SV = 'attribute vec3 aP; uniform vec4 place, pose; varying vec2 q; void main(){ q=aP.xy; vec2 p=place.xy+aP.xy*vec2(place.z,place.z*.2); gl_Position=vec4(p.x/place.w*2.-1.,1.-p.y/pose.w*2.,0.,1.); }';
-  const SF = 'precision mediump float; varying vec2 q; uniform vec4 env; void main(){ float a=smoothstep(1.,0.,length(q)); a*=a*env.w; gl_FragColor=vec4(0.,.03*a,.06*a,a); }';
+  const SV = 'attribute vec3 aP; uniform vec4 place, pose; varying vec2 q; void main(){ q=aP.xy; vec2 p=place.xy+aP.xy*vec2(place.z,place.z*pose.x); gl_Position=vec4(p.x/place.w*2.-1.,1.-p.y/pose.w*2.,0.,1.); }';
+  const SF = 'precision mediump float; varying vec2 q; uniform vec4 env; void main(){ float a=1.-smoothstep(0.,1.,length(q)); a*=mix(a,1.,env.x*.6)*env.w; gl_FragColor=env.x>.5?vec4(vec3(1.,.80,.34)*a,a*.85):vec4(0.,.03*a,.06*a,a); }'; // env.x = 1: quầng vàng của cá bán được, 0: bóng dưới cát
 
   function line(pts, x) { let i = 1; while (i < pts.length - 1 && pts[i][0] < x) i++; const a = pts[i - 1], b = pts[i], k = clamp((x - a[0]) / (b[0] - a[0]), 0, 1); return mix(a[1], b[1], k); }
 
@@ -274,7 +274,9 @@ void main(){
         gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
         if (!list.length) return; const W = canvas.width, Hh = canvas.height;
         gl.useProgram(sloc.p); gl.disable(gl.DEPTH_TEST); attr(Q, false);
-        for (const f of list) if (f.sand) { const up = clamp((f.sand - f.y) / h, 0, 1); gl.uniform4f(sloc.place, f.x * k, f.sand * k, f.px * k * (.36 + up * .25) * (.45 + .55 * Math.abs(Math.cos(f.yaw))), W); gl.uniform4f(sloc.pose, 0, 1, 0, Hh); gl.uniform4f(sloc.env, 0, 0, 0, .42 * (1 - up * .85) * f.alpha); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+        for (const f of list) if (f.sand) { const up = clamp((f.sand - f.y) / h, 0, 1); gl.uniform4f(sloc.place, f.x * k, f.sand * k, f.px * k * (.36 + up * .25) * (.45 + .55 * Math.abs(Math.cos(f.yaw))), W); gl.uniform4f(sloc.pose, .2, 1, 0, Hh); gl.uniform4f(sloc.env, 0, 0, 0, .42 * (1 - up * .85) * f.alpha); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+        // quầng sáng vàng sau lưng cá đã trưởng thành: nhìn bể là biết con nào bán được; mỗi con thở một nhịp riêng
+        for (const f of list) if (f.glow > .01) { const th = .5 + .5 * Math.sin(e.time * 1.6 + f.seed), cao = f.sp === 'angel' || f.sp === 'discus'; gl.uniform4f(sloc.place, f.x * k, f.y * k, f.px * k * ((cao ? .92 : .80) + .05 * th) * (.62 + .38 * Math.abs(Math.cos(f.yaw))), W); gl.uniform4f(sloc.pose, cao ? 1 : .74, 1, 0, Hh); gl.uniform4f(sloc.env, 1, 0, 0, (.78 + .20 * th) * (1 - .3 * (e.gio ? e.gio.night : 0)) * f.glow * f.alpha); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
         gl.useProgram(P); gl.enable(gl.DEPTH_TEST); gl.uniform1i(loc.img, 0);
         const g = e.gio || {tint: [1, 1, 1], sun: [1, 1, 1], night: 0}, lp = e.lamp; gl.uniform3fv(loc.tint, g.tint); gl.uniform3fv(loc.sun, g.sun); gl.uniform4f(loc.lamp, lp ? lp.x : 0, lp ? lp.y * h / w : 0, lp ? 1 : 0, g.night);
         for (const f of list.slice().sort((a, b) => a.z - b.z)) {

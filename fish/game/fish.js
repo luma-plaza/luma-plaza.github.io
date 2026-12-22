@@ -654,7 +654,8 @@
         if (e.target === el || e.target.closest('[data-fd-close]')) { el.hidden = true; return; }
         if (e.target.closest('[data-fd-expand]')) { el.hidden = true; expandTank(); return; }
         const openBtn = e.target.closest('[data-fd-open]');
-        if (openBtn) { showFishDetail(Number(openBtn.dataset.fdOpen)); return; }
+        if (openBtn) { const cuon = el.querySelector('.fdList').scrollTop; showFishDetail(Number(openBtn.dataset.fdOpen), true); el._cuon = cuon; return; }
+        if (e.target.closest('[data-fd-back]')) { showTankList(); el.querySelector('.fdList').scrollTop = el._cuon || 0; return; }   // về đúng chỗ đang cuộn
         const sellBtn = e.target.closest('[data-fd-sell]');
         if (sellBtn) { el.hidden = true; handleSell(Number(sellBtn.dataset.fdSell)); }
       });
@@ -662,7 +663,7 @@
     return el;
   }
 
-  function showFishDetail(fid) {
+  function showFishDetail(fid, tuDanhSach) {   // tuDanhSach: mở từ danh sách cá trong bể thì có đường quay lại
     const f = st.fish.find(x => x.id === fid);
     if (!f) return;
     const sp = A.byId(f.speciesId);
@@ -693,7 +694,7 @@
       </div>
       <div class="fdBtns">
         ${info.mature ? `<button class="btnGold" data-fd-sell="${f.id}">BÁN +${sellNow(f)} VÀNG</button>` : ''}
-        <button class="btnSub" data-fd-close="1">Đóng</button>
+        ${tuDanhSach ? '<div class="fdHai"><button class="btnSub" data-fd-back="1">‹ <span>Danh sách cá</span></button><button class="btnSub" data-fd-close="1">Đóng</button></div>' : '<button class="btnSub" data-fd-close="1">Đóng</button>'}
       </div>
     </div>`;
     el.hidden = false;
@@ -803,6 +804,9 @@
   $('panelBody').addEventListener('click', async e => {
     const btn = e.target.closest('button');
     if (!btn) {
+      // chạm hình cá trong cửa hàng = bấm nút của thẻ đó (mua, sang bể, mở thêm ô)
+      const art = e.target.closest('.fcard .fArt'), nut = art && art.parentNode.querySelector('.buy');
+      if (nut) { if (!nut.disabled) nut.click(); else toast(nut.classList.contains('poor') ? 'Chưa đủ Vàng.' : nut.getAttribute('aria-label')); return; }
       const row = e.target.closest('[data-fish-id]');
       if (row) showFishDetail(Number(row.dataset.fishId));
       return;

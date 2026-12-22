@@ -67,6 +67,12 @@ if(P==='kiem'){
  await mo(bo([mk(1,'guppy','freshwater',1,2,'silver'),mk(2,'koi','freshwater',1,2,'rainbow'),mk(3,'koi','freshwater',1,2)]));
  await ds();let v=await V(),n=+(await mau('[data-fd-sell="1"]')).match(/\d+/)[0];await bam('[data-fd-sell="1"]');await ng(300);dung(await V()-v===n,'bán Bảy Màu ánh bạc: nhãn '+n+', ví tăng '+(await V()-v));
  await ds();v=await V();n=+(await mau('[data-fd-sell="2"]')).replace(/\D/g,'');await bam('[data-fd-sell="2"]');await ng(400);dung(await hoi(),'bán Koi cầu vồng thì hỏi trước');await anh('hoi-ban');await bam('.cfmNo');await ng(400);dung(await V()===v&&(await con()).includes('rainbow'),'bấm Giữ lại: cá và ví nguyên vẹn');
+ // shop: chạm hình cá cũng hỏi mua như bấm nút giá
+ await tab('shop');await ng(300);await js(`document.querySelector('[data-buy=guppy]').closest('.fcard').querySelector('.fArt img').click()`);await ng(400);dung(await hoi()&&/Bảy Màu/.test(await mau('.cfm')),'chạm hình cá trong shop: hiện hỏi mua');await bam('.cfmNo');await ng(400);
+ // chi tiết mở từ danh sách: nút quay lại và Back của máy đều về danh sách; mở thẳng từ bể thì không có nút
+ const oDs=()=>js(`!document.querySelector('#fishDetail').hidden&&!!document.querySelector('#fishDetail .fdList')`);
+ await tab('tank');await ds();await bam('[data-fd-open="3"]');await ng(700);await anh('chitiet-ds');dung(!(await oDs()),'mở chi tiết từ danh sách');await bam('[data-fd-back]');await ng(300);dung(await oDs(),'nút Danh sách cá: về lại danh sách');
+ await bam('[data-fd-open="3"]');await ng(300);await js('history.back()');await ng(500);dung(await oDs(),'Back của máy: về lại danh sách');await bam('[data-fd-close]');await ng(300);
  // giao đơn: lấy con rẻ nhất; chỉ còn con quý thì hỏi
  await tab('orders');await ng(200);v=await V();n=+(await mau('.card:has([data-deliver]:not(:disabled)) .ordR')).replace(/\D/g,'');await bam('[data-deliver]:not(:disabled)');await ng(400);dung(await V()-v===n,'thưởng đơn: nhãn '+n+', ví tăng '+(await V()-v));dung(!(await hoi())&&(await con())==='koi/rainbow','giao đơn Koi: tự lấy con thường, giữ cầu vồng');
  await bam('[data-deliver]:not(:disabled)');await ng(400);dung(await hoi(),'chỉ còn cầu vồng thì hỏi trước khi giao');await anh('hoi-giao');await bam('.cfmNo');await ng(300);dung((await con())==='koi/rainbow','không giao thì cá còn');

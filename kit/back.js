@@ -38,7 +38,7 @@
     fish: [
       ['.rvl:not(.out)', function (el) { var b = el.querySelector('.rvGo'); (b && +getComputedStyle(b).opacity > .5 ? b : el).click(); }],
       ['#options', '#closeOptions'],
-      ['#fishDetail', function (el) { return tap('[data-fd-close]', el); }],
+      ['#fishDetail', function (el) { return tap('[data-fd-back]', el) || tap('[data-fd-close]', el); }],   // chi tiết mở từ danh sách → về danh sách
       ['#shopGuide', function (el) { return tap('[data-sg-close]', el); }],
       ['.watching', '#watch'],
       ['.reef:not([data-view=tank])', '.rTabs [data-tab=tank]']

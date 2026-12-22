@@ -705,3 +705,7 @@ html body .rvl:not(.ready) .rvGo:not(#_#_#_#_#_#_){opacity:0!important;visibilit
 .no b{width:15px;height:15px;border-radius:50%;background:#062a3a;box-shadow:0 0 0 2px #e6fbffcc}
 .no b.on{background:radial-gradient(circle at 35% 30%,#fff7d0,#ffcf4a 60%,#e39a1c);box-shadow:0 0 0 2px #fff3c4,0 0 12px #ffd44f}
 @keyframes noLen{0%{transform:translateY(12px) scale(.4);opacity:0}18%{transform:translateY(0) scale(1.2);opacity:1}30%{transform:scale(1)}75%{opacity:1}100%{transform:translateY(-26px);opacity:0}}
+/* cá bán được: quầng vàng sau lưng (cá 3D tự vẽ quầng trong ca3d.js, đây là cho cá dạng ảnh) */
+.swimFish.isMature:not(.in3d)::before{content:'';position:absolute;inset:-22% -14%;border-radius:50%;background:radial-gradient(closest-side,#ffd06a99,#ffc34a44 55%,transparent);pointer-events:none}
+.fcard .fArt{cursor:pointer}
+#fishDetail .fdHai{display:grid;grid-template-columns:1fr 1fr;gap:10px}
