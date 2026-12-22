@@ -667,6 +667,6 @@
     newGame, swap, undo, canRescue, hint, findMove, findGroups, classify, shuffle, goals, starsOf, snap, clone,
     newSave, normalizeSave, claimLevel, unlocked, creamLeft, chocLeft,
     packGame, loadGame, DAILY_REWARD, DAILY_UNLOCK, dailyLevel, dailyOpen, dailyState, claimDaily,
-    _internal: {piece, settle, cascade, trySwapValid, isCombo, rnd, stateOk, PLAY}
+    _internal: {piece, settle, cascade, trySwapValid, isCombo, rnd, stateOk, PLAY, swapCells, combo, blast, newCtx}
   };
 });
