@@ -51,7 +51,8 @@
     sprint: {name: 'Sprint 40 hàng', goal: SPRINT_LINES, fixedLevel: true},
     ultra: {name: 'Ultra 2 phút', time: ULTRA_TIME},
     zen: {name: 'Thư giãn', fixedLevel: true, noLose: true},
-    daily: {name: 'Thử thách ngày'}
+    daily: {name: 'Thử thách ngày'},
+    learn: {name: 'Hướng dẫn', fixedLevel: true}
   };
   /* Bộ sinh số ngẫu nhiên theo hạt giống (chỉ dùng số nguyên: hai máy cho cùng một dãy khối). */
   function seededRng(seed) {
@@ -110,7 +111,7 @@
     const mode = opts && MODES[opts.mode] ? opts.mode : 'marathon', cfg = MODES[mode];
     if (mode === 'daily') rng = seededRng('luma-blocks-' + ((opts && opts.seed) || ''));
     const g = {
-      mode, goal: cfg.goal || 0, timeLimit: cfg.time || 0, fixedLevel: !!cfg.fixedLevel, noLose: !!cfg.noLose, won: false, spin: null,
+      mode, goal: cfg.goal || 0, timeLimit: cfg.time || 0, fixedLevel: !!cfg.fixedLevel, noLose: !!cfg.noLose, won: false, spin: null, noGravity: mode === 'learn', lesson: null, lessonDrops: 0,
       rng: rng || Math.random,
       board: Array.from({length: TOTAL}, () => new Array(COLS).fill(0)),
       bag: [], queue: [], hold: null, canHold: true, piece: null,
@@ -281,6 +282,7 @@
     }
     if (!g.piece) return;
     if (g.timeLimit && g.stats.time >= g.timeLimit) { g.stats.time = g.timeLimit; return finish(g, true); }   // Ultra: hết giờ
+    if (g.noGravity && !soft) return;                 // bài hướng dẫn: khối đứng yên cho tới khi người chơi thả
     const interval = soft ? Math.min(gravity(g.level), .05) : gravity(g.level);
     g.gravT += dt;
     while (g.gravT >= interval) {
@@ -295,12 +297,49 @@
 
   const drain = g => g.events.splice(0);
 
+  /* ---------- Hướng dẫn: 4 bài, mỗi bài một bàn dựng sẵn ---------- */
+  const LB = TOTAL - 1;
+  const fillBottom = (g, y, gapFrom, gapTo) => { for (let x = 0; x < COLS; x++) g.board[y][x] = x >= gapFrom && x <= gapTo ? 0 : 1; };
+  function lessonBase(g, queue) {
+    g.board.forEach(r => r.fill(0)); g.queue = queue.slice(); g.hold = null; g.canHold = true; g.clearing = null; g.over = false;
+    g.lines = 0; g.score = 0; g.combo = -1; g.b2b = false; g.spin = null; g.events.length = 0; g.lessonDrops = 0; g.stats.pieces = 0;
+  }
+  function lessonPiece(g, kind, rot, x, y) {
+    g.piece = {kind, rot, x, y}; g.gravT = 0; g.lockT = 0; g.lockResets = 0; g.lowest = y; g.spin = null; g.stats.pieces++;
+  }
+  /* check(g, events) → 'done' | 'fail' | null. Thua = khối khóa mà không đang xóa hàng. */
+  const clearOrFail = (g, ev, ok) => {
+    const c = ev.find(e => e.type === 'clear');
+    if (c) return ok(c) ? 'done' : 'fail';
+    return ev.some(e => e.type === 'lock') && !g.clearing ? 'fail' : null;
+  };
+  const LESSONS = [
+    {title: 'Dời và xoay', text: 'Xoay khối I nằm ngang, kéo sang đúng khe rồi thả để xóa hàng.', goal: 'Xóa 1 hàng',
+     setup(g) { lessonBase(g, ['O', 'O', 'O', 'O', 'O']); fillBottom(g, LB, 3, 6); lessonPiece(g, 'I', 1, 4, 5); },
+     check: (g, ev) => clearOrFail(g, ev, c => c.lines >= 1)},
+    {title: 'Giữ khối', text: 'Khối I không vừa khe 2×2. Bấm GIỮ để đổi sang khối kế tiếp.', goal: 'Xóa 2 hàng',
+     setup(g) { lessonBase(g, ['O', 'I', 'O', 'I', 'O']); fillBottom(g, LB, 0, 1); fillBottom(g, LB - 1, 0, 1); lessonPiece(g, 'I', 0, 3, 1); },
+     check: (g, ev) => clearOrFail(g, ev, c => c.lines >= 2)},
+    {title: 'Thả nhanh', text: 'Vuốt nhanh xuống (hoặc bấm THẢ) để khối rơi ngay xuống đáy.', goal: 'Thả 3 khối',
+     setup(g) { lessonBase(g, ['O', 'T', 'L', 'J', 'S']); lessonPiece(g, 'O', 0, 4, 1); },
+     check(g, ev) { for (const e of ev) if (e.type === 'drop') g.lessonDrops++; return g.lessonDrops >= 3 ? 'done' : null; }},
+    {title: 'T-spin', text: 'Thả T xuống sát khe, rồi xoay để chui vào dưới gờ bên trái.', goal: 'Làm 1 T-spin ăn hàng',
+     setup(g) {
+       lessonBase(g, ['I', 'I', 'I', 'I', 'I']);
+       for (let x = 0; x < COLS; x++) { g.board[LB][x] = x === 1 ? 0 : 1; g.board[LB - 1][x] = x <= 2 ? 0 : 1; }
+       g.board[LB - 2][0] = 1;
+       lessonPiece(g, 'T', 0, 0, LB - 6);
+     },
+     check: (g, ev) => clearOrFail(g, ev, c => c.spin === 'tspin' && c.lines >= 1)}
+  ];
+  function lessonStart(g, n) { g.lesson = n; LESSONS[n].setup(g); g.noGravity = true; return g; }
+
   /* ---------- Vàng ---------- */
   const tierGold = score => REWARD_TIERS.reduce((best, t) => score >= t.score ? t.gold : best, 0);
   const nextTier = score => REWARD_TIERS.find(t => score < t.score) || null;
   /* Khung bàn: đồ trang trí mua một lần bằng Vàng (giá tạm, chờ Sếp chốt). active = '' là bàn gọn mặc định. */
   const FRAMES = [{id: 'amethyst', name: 'Khung Thạch Anh Tím', cost: 25}];
-  const newSave = () => ({v: 2, records: {sprint: 0, ultra: 0, daily: {day: '', score: 0, lines: 0, done: false, started: false}}, best: 0, day: '', goldToday: 0, games: 0, lines: 0, gold: 0, frames: [], frame: ''});
+  const newSave = () => ({v: 2, learned: 0, tetris: 0, spins: 0, records: {sprint: 0, ultra: 0, daily: {day: '', score: 0, lines: 0, done: false, started: false}}, best: 0, day: '', goldToday: 0, games: 0, lines: 0, gold: 0, frames: [], frame: ''});
   function normalizeSave(o) {
     const s = newSave(), n = v => Math.max(0, Math.floor(Number(v) || 0));
     if (o && typeof o === 'object') {
@@ -308,6 +347,7 @@
       s.day = typeof o.day === 'string' ? o.day : '';
       s.frames = FRAMES.map(f => f.id).filter(id => Array.isArray(o.frames) && o.frames.includes(id));
       s.frame = s.frames.includes(o.frame) ? o.frame : '';
+      s.learned = Math.min(LESSONS.length, n(o.learned)); s.tetris = n(o.tetris); s.spins = n(o.spins);
       const r = o.records || {}, d = r.daily || {};
       s.records.sprint = n(r.sprint); s.records.ultra = n(r.ultra);
       s.records.daily = {day: typeof d.day === 'string' ? d.day : '', score: n(d.score), lines: n(d.lines), done: !!d.done, started: !!(d.started || d.done)};
@@ -353,7 +393,7 @@
     } else if (g.mode === 'daily') {
       const d = save.records.daily; d.score = g.score; d.lines = g.lines; d.done = true;
     }
-    save.games++; save.lines += g.lines;
+    save.games++; save.lines += g.lines; save.tetris += g.stats.tetris; save.spins += g.stats.spins;
     return {save, record};
   }
   /* Thử thách ngày: mỗi ngày một ván. Gọi khi BẮT ĐẦU (đánh dấu đã dùng lượt, bỏ giữa chừng là mất lượt). */
@@ -369,7 +409,7 @@
   return {
     COLS, ROWS, HIDDEN, TOTAL, KINDS, SHAPES, LOCK_DELAY, LOCK_RESETS, CLEAR_TIME, REWARD_TIERS, DAILY_GOLD_CAP,
     newGame, spawn, moveH, rotate, stepDown, hardDrop, holdPiece, tick, ghostY, gravity, drain, collides,
-    MODES, SPRINT_LINES, ULTRA_TIME, seededRng, lockDelay, lockResets, dailyAvailable, dailyStart,
+    LESSONS, lessonStart, MODES, SPRINT_LINES, ULTRA_TIME, seededRng, lockDelay, lockResets, dailyAvailable, dailyStart,
     tierGold, nextTier, newSave, normalizeSave, rollDay, claim, endGame, FRAMES, buyFrame, setFrame
   };
 });

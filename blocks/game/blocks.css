@@ -330,3 +330,9 @@ html body #overlay#overlay#overlay .modes .mChip.on{color:#ffe9a3!important;font
 #overlay .menuSub b,#overlay .menuMeta b{color:var(--gold-1,#ffd978)}
 #overlay .dim{color:#b9a6dc!important;font-size:12.5px}
 #overlay .bxHero{height:92px}
+
+/* ===== Đợt C: thanh hướng dẫn trên bàn (chữ nổi, không hộp) ===== */
+#lessonBar{position:absolute;left:6px;right:6px;top:4px;z-index:5;pointer-events:none;text-align:center;display:grid;gap:2px;text-shadow:0 1px 3px #000,0 0 10px #000}
+#lessonBar small{font:800 10px/1.1 "Be Vietnam Pro",sans-serif;letter-spacing:.14em;color:#ffd978}
+#lessonBar span{font:600 12px/1.25 "Be Vietnam Pro",sans-serif;color:#fff}
+#lessonBar b{font:800 11px/1.1 "Be Vietnam Pro",sans-serif;color:#9be7ff}

@@ -138,7 +138,7 @@ test('Nhiệm vụ chung: chấm đỏ "chưa xem" chỉ bật cho việc mới 
   store.setItem('lpBlocksState', JSON.stringify({ games: 60, lines: 600, best: 9000 }));  // thêm 'a-b500'
   eq(Q.unseen(store, day, 'ach'), 1, 'việc mới xong thì bật lại');
   eq(Q.claim(store, day, 'ach', 'a-b50').gold, 3);
-  const P = Q.profile(store, day); eq(P.ach.done, 1); eq(P.per.blocks.all, 3); eq(P.per.plaza.all, 6);
+  const P = Q.profile(store, day); eq(P.ach.done, 1); eq(P.per.blocks.all, 7); eq(P.per.plaza.all, 6);
   if (P.pct < 1) throw new Error('tổng tiến trình phải > 0');
 });
 

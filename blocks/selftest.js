@@ -404,4 +404,51 @@ test('chỉ Marathon cho Vàng; chế độ khác điểm cao mấy cũng 0 Vàn
   assert.strictEqual(old.records.sprint, 0); assert.strictEqual(old.records.daily.done, false);
 });
 
+test('hướng dẫn: 4 bài, mỗi bài làm đúng thì "done", làm sai (khóa khối mà không xóa) thì "fail"', () => {
+  assert.strictEqual(B.LESSONS.length, 4);
+  const run = (n, steps) => {
+    const g = B.newGame(seeded(2), {mode: 'learn'}); B.lessonStart(g, n);
+    const L = B.LESSONS[n]; let res = null;
+    const pump = () => { const ev = B.drain(g); const r = L.check(g, ev); if (r) res = res || r; return ev; };
+    steps(g, pump);
+    return {g, res};
+  };
+  const settle = (g, pump) => { pump(); B.tick(g, B.CLEAR_TIME + .01, false); pump(); };
+  // bài 1: xoay I nằm ngang, dời tới khe 3..6, thả
+  let r = run(0, (g, pump) => { assert(B.rotate(g, -1)); while (g.piece.x > 3) B.moveH(g, -1); while (g.piece.x < 3) B.moveH(g, 1); B.hardDrop(g); settle(g, pump); });
+  assert.strictEqual(r.res, 'done'); assert.strictEqual(r.g.lines, 1);
+  r = run(0, (g, pump) => { B.hardDrop(g); settle(g, pump); });
+  assert.strictEqual(r.res, 'fail', 'thả bừa không xóa hàng → làm lại');
+  // bài 2: giữ I, dùng O vào khe 2×2
+  r = run(1, (g, pump) => { assert(B.holdPiece(g)); assert.strictEqual(g.piece.kind, 'O'); while (g.piece.x > 0) B.moveH(g, -1); B.hardDrop(g); settle(g, pump); });
+  assert.strictEqual(r.res, 'done'); assert.strictEqual(r.g.lines, 2);
+  r = run(1, (g, pump) => { B.hardDrop(g); settle(g, pump); });
+  assert.strictEqual(r.res, 'fail');
+  // bài 3: thả 3 khối
+  const g3 = B.newGame(seeded(2), {mode: 'learn'}); B.lessonStart(g3, 2); const L3 = B.LESSONS[2], res3 = [];
+  for (let i = 0; i < 3; i++) { B.hardDrop(g3); res3.push(L3.check(g3, B.drain(g3))); B.tick(g3, B.CLEAR_TIME + .01, false); B.drain(g3); }
+  assert.deepStrictEqual(res3, [null, null, 'done']); assert.strictEqual(g3.lessonDrops, 3);
+  // bài 4: T-spin thật bằng thao tác: xoay, rơi 4 hàng, xoay vào khe, thả
+  r = run(3, (g, pump) => { assert(B.rotate(g, 1)); for (let i = 0; i < 4; i++) assert(B.stepDown(g, false)); assert(B.rotate(g, 1)); B.hardDrop(g); settle(g, pump); });
+  assert.strictEqual(r.res, 'done', 'T-spin ăn hàng theo đúng cách làm'); assert(r.g.stats.spins >= 1);
+  r = run(3, (g, pump) => { B.hardDrop(g); settle(g, pump); });
+  assert.strictEqual(r.res, 'fail');
+  // khối đứng yên khi không giữ nút rơi (noGravity)
+  const g = B.newGame(seeded(2), {mode: 'learn'}); B.lessonStart(g, 2); const y0 = g.piece.y; B.tick(g, 3, false); assert.strictEqual(g.piece.y, y0);
+  assert.strictEqual(B.normalizeSave({learned: 9}).learned, 4); assert.strictEqual(B.normalizeSave({}).learned, 0);
+});
+
+test('thành tích Blocks: đếm Tetris/T-spin cộng dồn qua các ván, đọc được từ nhiệm vụ chung của Plaza', () => {
+  const save = B.newSave(), g = B.newGame(seeded(1)); g.stats.tetris = 3; g.stats.spins = 2; g.lines = 12; B.endGame(save, g);
+  const g2 = B.newGame(seeded(2)); g2.stats.tetris = 1; B.endGame(save, g2);
+  assert.strictEqual(save.tetris, 4); assert.strictEqual(save.spins, 2);
+  const sp = B.newGame(seeded(3), {mode: 'sprint'}); sp.won = true; sp.stats.time = 110.5; B.endGame(save, sp);
+  save.learned = 4;
+  const Q = require('../kit/quests.js'), mem = {lpBlocksState: JSON.stringify(save)};
+  const st = Q.stats({getItem: k => (k in mem ? mem[k] : null)});
+  assert.strictEqual(st['blocks.tetris'], 4); assert.strictEqual(st['blocks.spins'], 2); assert.strictEqual(st['blocks.learned'], 4);
+  assert.strictEqual(st['blocks.sprintfast'], 1, 'Sprint dưới 2 phút');
+  const re = B.normalizeSave(JSON.parse(JSON.stringify(save))); assert.strictEqual(re.tetris, 4); assert.strictEqual(re.records.sprint, 11050);
+});
+
 console.log(`ĐẠT: ${passed} đạt, 0 lỗi`);
