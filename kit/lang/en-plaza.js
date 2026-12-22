@@ -721,4 +721,5 @@ LpLang.add({
   "Món này không nằm trong quà": "This item is not part of the gift",
   "Bộ này chưa bán": "This set is not for sale yet",
   "Vua Sit & Go": "Sit & Go King",
+  "Tiệm Bonbon tuần này": "Bonbon Shop this week"
 });

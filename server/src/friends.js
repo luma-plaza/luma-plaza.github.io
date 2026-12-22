@@ -41,9 +41,9 @@ const GAME_VI = { blocks: 'LUMA BLOCKS', reef: 'LUMA REEF', swim: 'LUMA SWIM', p
 const peek = m => m.x.replace(/\n/g, ' ').slice(0, 60).replace(/[\ud800-\udbff]$/, '');
 // thống kê công khai cho thẻ chi tiết bạn bè: chỉ số nguyên, đúng các khóa này (ph/pw ván và pot thắng Poker, pc chip, bb/bl Blocks, sb/sp Swim, rl/rs Reef, ad/aa thành tựu)
 // Blocks cho bảng điểm bạn bè: bs Sprint (phần trăm giây, 0 = chưa có), bu Ultra, bd điểm Thử thách ngày, by ngày của bd (yyyymmdd)
-export const STAT_KEYS = ['ph', 'pw', 'pc', 'bb', 'bl', 'sb', 'sp', 'rl', 'rs', 'ad', 'aa', 'bs', 'bu', 'bd', 'by', 'sd', 'sy', 'bm', 'sm', 'gd', 'ck', 'hd', 'hy'];
+export const STAT_KEYS = ['ph', 'pw', 'pc', 'bb', 'bl', 'sb', 'sp', 'rl', 'rs', 'ad', 'aa', 'bs', 'bu', 'bd', 'by', 'sd', 'sy', 'bm', 'sm', 'gd', 'ck', 'hd', 'hy', 'ht', 'hw'];
 // gd: Vàng hiện có (chip hiện có = pc); ck: số ngày điểm danh trong tháng
-// hd: điểm Thử thách ngày Bonbon, hy: ngày của hd (yyyymmdd)
+// hd: điểm Thử thách ngày Bonbon, hy: ngày của hd (yyyymmdd) · ht: số khách Tiệm Bonbon cao nhất tuần, hw: thứ Hai của tuần đó
 // bm: Blocks đã chơi chế độ nào (bit 1 Marathon, 2 Sprint, 4 Ultra, 8 Thử thách ngày, 16 Đấu bot); sm: Swim (1 thường, 2 Thử thách ngày)
 // Hoạt động gần đây: máy chủ so thống kê cũ/mới khi hello, giữ tối đa 6 mục {k, v, t}; cùng loại trong 30 phút thì gộp
 const ACT_KEYS = { bb: 'Blocks kỷ lục', bs: 'Sprint kỷ lục', bu: 'Ultra kỷ lục', sb: 'Swim kỷ lục', rl: 'Reef lên cấp', ad: 'Thành tựu', ph: 'Poker' };

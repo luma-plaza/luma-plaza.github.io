@@ -12,14 +12,14 @@
   'use strict';
   const I = M._internal, clone = M.clone;
   const LUOT = 20, MAU = 5, MOC = [5, 10, 16], THEM_VAN = 10, KHACH = 6;   // MOC: mốc khách trả 1, 2, 3 Vàng, mỗi mốc một lần mỗi ngày; sau đó mỗi ván từ THEM_VAN khách trả 1
-  const CO = {mot: 14, hai: 9, lon: 1, l1: 3, l2: 4};               // cỡ đơn một món, hai món, mỗi khách sau đơn lớn thêm bao nhiêu, lượt thưởng; cân bằng tools/mo-phong-tiem.js
+  const CO = {mot: 14, hai: 9, lon: 1.2, l1: 3, l2: 4};               // cỡ đơn một món, hai món, mỗi khách sau đơn lớn thêm bao nhiêu, lượt thưởng; cân bằng tools/mo-phong-tiem.js
   const MO = 5;                                                       // mở sau khi qua màn 5
 
   function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
   // khách thứ n (từ 0) của một ngày: {ai: hình khách 0–5, mon, luot: lượt được thưởng, vat: vật cản mang theo}
   function khach(ngay, n) {
     const r = {rs: hash('tiem-' + ngay + '-' + n) || 1}, u = () => I.rnd(r), tu = (a, b) => a + Math.floor(u() * (b - a + 1)); u();
-    const mon = [], c = tu(0, MAU - 1), lon = Math.floor(n * CO.lon);
+    const mon = [], c = mauCua(ngay, n), lon = Math.floor(n * CO.lon);
     const dacBiet = n >= 3 && u() < Math.min(.75, .25 + n * .03), hai = !dacBiet && n >= 2 && u() < .6;
     if (dacBiet) {
       mon.push({k: 'mau', c, n: tu(CO.hai, CO.hai + 2) + lon});
@@ -30,6 +30,7 @@
     const vat = n >= 15 ? (u() < .5 ? 'hop' : 'bang') : '';
     return {ai: khachAi(ngay, n), mon, luot: mon.length > 1 ? CO.l2 : CO.l1, vat};
   }
+  function mauCua(ngay, n) { let c = hash('mau-' + ngay) % MAU; for (let i = 1; i <= n; i++) c = (c + 1 + hash('mau-' + ngay + i) % (MAU - 1)) % MAU; return c; }      // khách liền nhau không bao giờ xin cùng màu chính
   function khachAi(ngay, n) { const g = hash('ai-' + ngay) % KHACH; return (g + n * 5 + Math.floor(n / KHACH) * 2) % KHACH; }   // sáu người lần lượt
 
   const level = (ngay, them) => ({id: 'TIEM', tiem: ngay, map: Array(8).fill('........'), colors: MAU, moves: LUOT + (them || 0), goals: {score: 1e12}, stars: [1e12, 1e12, 1e12]});
@@ -136,7 +137,7 @@
     const cu = t.moc; let v = 0; while (t.moc < MOC.length && so >= MOC[t.moc]) v += ++t.moc;
     if (t.moc === cu && so >= THEM_VAN) v = 1;                       // hôm nay không còn mốc mới ở ván này
     const gold = Math.max(0, Math.min(v, M.DAILY_GOLD_CAP - save.goldToday)), kyLuc = so > t.best;
-    save.goldToday += gold; t.best = Math.max(t.best, so); t.wbest = Math.max(t.wbest, so); t.n++; if (so > 0) save.wins = (save.wins || 0) + 1;
+    save.goldToday += gold; t.best = Math.max(t.best, so); t.wbest = Math.max(t.wbest, so); t.n++; if (so >= MOC[0]) save.wins = (save.wins || 0) + 1;
     return {gold, so, best: t.best, kyLuc, moc: t.moc};
   }
   const open = (save, levels) => !!save.levels[levels[MO - 1].id];
