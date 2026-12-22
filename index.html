@@ -15,7 +15,7 @@
 <title>LUMA PLAZA</title>
 <link rel="preload" href="fonts/baloo2-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="kit/kit.css?v=97">
-<link rel="stylesheet" href="plaza/plaza.css?v=123">
+<link rel="stylesheet" href="plaza/plaza.css?v=124">
 <link rel="stylesheet" href="kit/aaa.css?v=159">
 <script src="kit/fullscreen.js?v=1"></script>
 <script src="kit/dragscroll.js?v=1"></script>
@@ -60,21 +60,16 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
 
     <!-- Nội dung chính cuộn dọc mượt -->
     <div class="lpage" id="pgHome">
-      <div class="evBan art" id="evBan" role="button" tabindex="0">
-        <b id="ckTitle">Quà Vàng Plaza<i class="qdt" id="ciDot" hidden></i></b>
-        <em id="ckSub">+5 Vàng</em>
-        <span class="ebGo">›</span>
-      </div>
-
-      <div class="gdBan" id="gdBan" role="button" tabindex="0" hidden>
-        <span class="gdGem"><svg viewBox="0 0 24 24"><path d="M12 3l2.4 5.6L20 9.5l-4.3 3.9L17 20l-5-3-5 3 1.3-6.6L4 9.5l5.6-.9z"/></svg></span>
-        <span class="gdTx"><b id="gdTitle">Hành trình tân thủ</b><small id="gdSub"></small></span>
-        <span class="ebGo">›</span>
-      </div>
-      <div class="gdBan" id="lkBan" role="button" tabindex="0">
-        <span class="gdGem"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg></span>
-        <span class="gdTx"><b>Vòng quay &amp; Rương may mắn</b><small id="lkBanSub">Mỗi ngày 1 lượt quay + 1 rương miễn phí</small></span>
-        <span class="ebGo">›</span>
+      <div class="todayRow">
+        <div class="evBan art tdTile" id="evBan" role="button" tabindex="0" aria-label="Điểm danh">
+          <svg class="tdI" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/></svg><b id="ckTitle"></b><em id="ckSub"></em><i class="qdt" id="ciDot" hidden></i><span class="ebGo" hidden>›</span>
+        </div>
+        <div class="gdBan tdTile" id="lkBan" role="button" tabindex="0" aria-label="Vòng quay và Rương may mắn">
+          <svg class="tdI" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 3v7M12 14v7M3 12h7M14 12h7M5.6 5.6l5 5M13.4 13.4l5 5M18.4 5.6l-5 5M10.6 13.4l-5 5"/></svg><b id="lkBanSub"></b>
+        </div>
+        <div class="gdBan tdTile" id="gdBan" role="button" tabindex="0" hidden aria-label="Hành trình tân thủ">
+          <svg class="tdI" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/></svg><b id="gdTitle"></b><small id="gdSub"></small>
+        </div>
       </div>
 
       <div class="sec">
@@ -90,7 +85,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
       </div>
     </div>
 
-    <div id="lpVer" style="text-align:center;padding:4px 0 6px;font:600 10.5px/1 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:.05em;color:rgba(255,244,210,.52);text-shadow:0 1px 3px #000">v0.3.0 · build lpz-v273</div>
+    <div id="lpVer" style="text-align:center;padding:4px 0 6px;font:600 10.5px/1 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:.05em;color:rgba(255,244,210,.52);text-shadow:0 1px 3px #000">v0.3.0 · build lpz-v275</div>
     <!-- Thanh 5 thẻ đáy ghi rõ Plaza -->
     <nav id="ltabs" aria-label="Điều hướng LUMA Plaza">
       <button data-tab="vault"><span class="ti" style="background-image:url(img/i6-chest.webp)"></span>Kho Vàng</button>
@@ -300,6 +295,6 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
 <script src="core/plaza.js"></script>
 <script src="plaza/webbar.js"></script>
 <script src="kit/quests.js?v=6"></script>
-<script src="plaza/plaza.js?v=136"></script>
+<script src="plaza/plaza.js?v=138"></script>
 </body>
 </html>

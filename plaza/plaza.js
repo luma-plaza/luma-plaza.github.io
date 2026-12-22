@@ -531,10 +531,11 @@
 
     if ($('evCheckT')) $('evCheckT').textContent = doneToday ? `${c.days.length}/${info.daysInMonth} ngày` : `+${todayGold} Vàng`;
     if ($('evCheck')) $('evCheck').classList.toggle('ready', !doneToday || hasReadyMile);
-    $('ckTitle').textContent = `Điểm danh tháng ${info.m} · ${c.days.length}/${info.daysInMonth}`;
-    $('ckSub').textContent = !doneToday
-      ? `Hôm nay +${todayGold} Vàng`
-      : hasReadyMile ? 'Có mốc thưởng!' : (nextMakeupDay && quota.left > 0 ? `Còn ${quota.left} lượt bù` : 'Hôm nay đã nhận');
+    $('ckTitle').textContent = `${c.days.length}/${info.daysInMonth}`;
+    $('ckSub').innerHTML = !doneToday
+      ? `+${todayGold}<i class="gI"></i>`
+      : hasReadyMile ? '<span class="tdGift">★</span>' : (nextMakeupDay && quota.left > 0 ? `↺${quota.left}` : '<svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>');
+    $('evBan').setAttribute('aria-label', !doneToday ? `Điểm danh hôm nay, thưởng ${todayGold} Vàng` : hasReadyMile ? 'Có mốc thưởng điểm danh' : 'Điểm danh');
 
     $('ciMonth').textContent = `Điểm danh tháng ${info.m}/${info.y}`;
     $('ciMeta').innerHTML = `<span class="calPill" title="Số ngày đã điểm danh" aria-label="Đã điểm danh ${c.days.length}/${info.daysInMonth} ngày"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b>${c.days.length}/${info.daysInMonth}</b></span>
@@ -807,7 +808,7 @@
     return 0;
   }
   const luckyLeft = () => (ls.get('lpEvSpinDay') === today() ? 0 : 1) + (ls.get('lpEvChestDay') === today() ? 0 : 1);
-  function paintLuckyDot() { const n = luckyLeft(), b = $('lkBan'); if (b) { b.classList.toggle('glow', n > 0); $('lkBanSub').textContent = n ? `Còn ${n} lượt hôm nay` : 'Đã dùng hết · mai có lượt mới'; } }
+  function paintLuckyDot() { const n = luckyLeft(), b = $('lkBan'); if (b) { b.classList.toggle('glow', n > 0); $('lkBanSub').innerHTML = n ? `<span class="tdN">${n}</span>` : '<svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'; b.setAttribute('aria-label', n ? `Vòng quay và Rương, còn ${n} lượt hôm nay` : 'Vòng quay và Rương, đã dùng hết'); } }
   function evGrant(prize, src) {
     syncSharedWallet();
     if (prize.gold) st.gold = (st.gold || 0) + prize.gold;
@@ -824,24 +825,11 @@
   const CHEST_COL = [['s', '#3f6fe0', '#1b2f86'], ['h', '#e0407a', '#7d1440'], ['k', '#e8a92c', '#8a5a0e']];
   const SEG_COL = ['#7a1236', '#1c2f78', '#5a2a9a', '#8a5a0e', '#0f5f74', '#a3182f'];
   let lkDrawn = false, lkAngle = 0;
-  // biểu tượng vẽ trên vòng quay: đồng Vàng, chip Poker, ngôi sao (jackpot) — thay cho chữ VÀNG / CHIP
-  function lkIcon(c, kind, x, y, r, dark) {
-    c.save(); c.translate(x, y); c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 8; c.shadowOffsetY = 3;
-    if (kind === 'star') {
-      c.fillStyle = '#3a1d00'; c.beginPath();
-      for (let k = 0; k < 10; k++) { const rr = k % 2 ? r * .45 : r * 1.1, aa = -Math.PI / 2 + k * Math.PI / 5; c.lineTo(Math.cos(aa) * rr, Math.sin(aa) * rr); }
-      c.closePath(); c.fill();
-    } else if (kind === 'coin') {
-      const g = c.createRadialGradient(-r * .3, -r * .35, r * .1, 0, 0, r); g.addColorStop(0, '#fff6c0'); g.addColorStop(.55, '#ffc93c'); g.addColorStop(1, '#b8780c');
-      c.fillStyle = g; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); c.shadowColor = 'transparent';
-      c.strokeStyle = '#8a5a08'; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, r * .72, 0, 7); c.stroke();
-      c.fillStyle = '#8a5a08'; c.font = '900 ' + Math.round(r * 1.05) + 'px "Be Vietnam Pro",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('V', 0, r * .06);
-    } else {
-      c.fillStyle = '#d62839'; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); c.shadowColor = 'transparent';
-      c.strokeStyle = '#fff'; c.lineWidth = r * .24; c.setLineDash([r * .42, r * .42]); c.beginPath(); c.arc(0, 0, r * .82, 0, 7); c.stroke(); c.setLineDash([]);
-      c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, r * .5, 0, 7); c.stroke();
-    }
-    c.restore();
+  // biểu tượng trên vòng quay: dùng đúng ảnh Vàng / Chip có sẵn của Plaza (img/gold.webp, img/chip.webp)
+  const LK_IMG = {}; ['gold', 'chip'].forEach(k => { const im = new Image(); im.onload = () => { if (lkDrawn) lkDraw(); }; im.src = 'img/' + k + '.webp'; LK_IMG[k] = im; });
+  function lkIcon(c, kind, x, y, r) {
+    const im = LK_IMG[kind === 'chip' ? 'chip' : 'gold']; if (!im.complete || !im.naturalWidth) return;
+    c.save(); c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 8; c.shadowOffsetY = 3; c.drawImage(im, x - r, y - r, r * 2, r * 2); c.restore();
   }
   function lkDraw() {
     const cv = $('lkCv'), c = cv.getContext('2d'), W = cv.width, R = W / 2, n = EV_SPIN_PRIZES.length, a0 = -Math.PI / 2, seg = Math.PI * 2 / n;
@@ -857,7 +845,7 @@
       c.fillStyle = i === 5 ? '#3a1d00' : '#fff3c8'; c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 6;
       const big = p.label.replace('JACKPOT ', '').replace(' Vàng', '').replace(' Chip', '');
       c.font = '800 64px "Baloo 2","Be Vietnam Pro",sans-serif'; c.fillText(big, 0, -R * .6);
-      c.shadowBlur = 0; lkIcon(c, i === 5 ? 'star' : p.gold ? 'coin' : 'chip', 0, -R * .43, 32, i === 5);
+      c.shadowBlur = 0; lkIcon(c, p.gold ? 'gold' : 'chip', 0, -R * .43, i === 5 ? 38 : 32);
       c.restore();
     }
     // vành vàng + bóng đèn
@@ -1106,8 +1094,8 @@
     const ready = qUnseen() > 0;
     const jDone = p.done >= p.total && p.bonus;
     b.hidden = !GD.enabled() || (jDone && !qn);
-    $('gdTitle').textContent = jDone ? 'NHIỆM VỤ' : `HÀNH TRÌNH TÂN THỦ ${p.done}/${p.total}`;
-    $('gdSub').innerHTML = ready ? 'Có quà chờ bạn nhận — chạm để nhận Vàng' : nx ? `Tiếp theo: ${esc(nx.title)} · +${nx.gold} Vàng` : 'Nhận quà hoàn tất';
+    $('gdTitle').textContent = jDone ? '' : `${p.done}/${p.total}`;
+    $('gdSub').innerHTML = ready ? '<span class="tdGift">★</span>' : ''; $('gdBan').title = nx ? `Tiếp theo: ${nx.title} (+${nx.gold} Vàng)` : '';
     b.classList.toggle('glow', ready);
   }
   const TOUR_2D = [

@@ -606,3 +606,16 @@ html body #lkSpin[hidden]{display:none}
 #lkSpin .ib{width:24px;height:24px}
 .lkDiv span{display:inline-grid;place-items:center;color:var(--gold-0)}.lkDiv .ib{width:22px;height:22px}
 .lkCh b{display:none}
+
+/* ===== Hàng "việc hôm nay": 3 ô icon + số, thay 3 biểu ngữ chữ ===== */
+.todayRow{display:flex;gap:0;margin:0 0 10px;border-bottom:1px solid rgba(242,187,72,.2)}
+html body .todayRow .tdTile{flex:1;display:flex!important;align-items:center;justify-content:center;gap:8px;min-height:56px;margin:0!important;padding:6px 4px!important;position:relative;cursor:pointer;background:none!important}
+html body .todayRow .tdTile[hidden]{display:none!important}
+html body .todayRow .tdTile+.tdTile{box-shadow:inset 1px 0 rgba(255,255,255,.1)!important}
+.tdI{width:26px;height:26px;fill:none;stroke:var(--gold-0);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+html body .todayRow .tdTile b{margin:0!important;font:800 17px/1 var(--display)!important;font-style:normal!important;color:#fff!important;letter-spacing:0!important;display:inline-flex;align-items:center;gap:4px}
+html body .todayRow .tdTile em,html body .todayRow .tdTile small{margin:0!important;font:800 14px/1 var(--display)!important;font-style:normal!important;color:var(--gold-0)!important;opacity:1!important;display:inline-flex;align-items:center;gap:2px}
+.tdN{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:var(--gold-0);color:#2a1604;font:900 14px/1 var(--display)}
+.tdGift{color:var(--gold-0);font-size:18px}
+.todayRow .tdTile .ib{width:20px;height:20px;color:#9dffb0}
+.todayRow .qdt{position:absolute;top:8px;right:14px}
