@@ -14,7 +14,7 @@ const KIEU = [
   { ten: 'Chơi đều (~45 phút)', swim: 2, blocks: 2, reef: 10, bon: .5, th: 1, viec: 3, tuan: 2, vao: 26, rank: [18, 6] },
   { ten: 'Chăm (~2 giờ)', swim: 4, blocks: 4, reef: 24, bon: .8, th: 2, viec: 5, tuan: 4, vao: 30, rank: [12, 4] },
   { ten: 'Cày hết trần', swim: 99, blocks: 99, reef: 40, bon: 1, th: 3, viec: 5, tuan: 4, vao: 30, rank: [1, 1] }];
-const swimVan = 6.8, blocksVan = 3;                                                                // Vàng mỗi ván: Swim đo ở docs/KE-HOACH-SWIM-2.md; Blocks mốc 8.000 điểm
+const swimVan = 4.2, blocksVan = 3;                                                                // Vàng mỗi ván: đo bằng tools/mo-phong-van.js, tay vừa
 const gia = E.COSMETIC.filter(x => x.gold > 0).map(x => x.gold), shop = gia.reduce((a, b) => a + b, 0), f1 = x => x.toFixed(1).padStart(6);
 const viecNgay = k => tb([...Array(NGAY)].map((_, i) => Q.dailyOf(ngay(i)).map(q => q.gold).sort((a, b) => a - b).slice(0, k).reduce((a, b) => a + b, 0))) + Q.MOC.filter(m => k >= m.need).reduce((a, m) => a + m.gold, 0);
 const viecTuan = k => tb([...Array(NGAY / 7)].map((_, i) => Q.weeklyOf(ngay(i * 7)).map(q => q.gold).sort((a, b) => a - b).slice(0, k).reduce((a, b) => a + b, 0))) / 7;

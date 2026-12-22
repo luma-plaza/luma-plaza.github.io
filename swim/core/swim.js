@@ -50,7 +50,7 @@
   const perkLines = (id, power) => perkStats(id, power).map(x => x.label + ' ' + x.val + (power && power > 1 ? ' (cá thường ' + x.base + ')' : ''));
   const PEARL_BONUS = 5;                                     // mỗi ngọc trai cộng 5 điểm quãng đường
   const REWARD_TIERS = [{score: 500, gold: 1}, {score: 1200, gold: 2}, {score: 2500, gold: 3}, {score: 4500, gold: 4}];
-  const PEARL_TIERS = [{pearls: 15, gold: 1}, {pearls: 35, gold: 2}, {pearls: 60, gold: 3}, {pearls: 100, gold: 4}];
+  const PEARL_TIERS = [{pearls: 80, gold: 1}, {pearls: 200, gold: 2}, {pearls: 400, gold: 3}];   // nâng 22/12 (cũ 15/35/60/100): người mới bơi một ván đã có hơn 90 viên. Đo: tools/mo-phong-van.js
   const DAILY_GOLD_CAP = 35;
   // Loại chướng ngại: low = nhảy qua được, high = lặn qua được, block = phải đổi làn.
   const TYPES = {coral: 'low', net: 'high', rock: 'block', jelly: 'block', shark: 'block', anchor: 'block', lantern: 'block'};
