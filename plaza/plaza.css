@@ -714,3 +714,8 @@ html body .frDet .frBack{min-width:44px;min-height:44px;width:44px;height:44px;f
 .frAct button[data-a=chat]{position:relative;width:48px;height:44px;display:inline-grid;place-items:center}
 .frAct button[data-a=chat] svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .frAct button[data-a=chat] .frBadge{position:absolute;top:-4px;right:-4px}
+
+.frCall{display:flex;gap:10px;justify-content:center;padding:6px 0 10px}
+.frCall a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:22px;text-decoration:none;color:#2a1604;background:linear-gradient(180deg,#8fe6a8,#35b96a);font:800 14px/1 var(--font)}
+.frCall svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#pfVoice input{width:100%;box-sizing:border-box}

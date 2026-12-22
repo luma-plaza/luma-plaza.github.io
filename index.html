@@ -15,7 +15,7 @@
 <title>LUMA PLAZA</title>
 <link rel="preload" href="fonts/baloo2-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="kit/kit.css?v=97">
-<link rel="stylesheet" href="plaza/plaza.css?v=135">
+<link rel="stylesheet" href="plaza/plaza.css?v=136">
 <link rel="stylesheet" href="kit/aaa.css?v=164">
 <script src="kit/fullscreen.js?v=1"></script>
 <script src="kit/dragscroll.js?v=1"></script>
@@ -82,7 +82,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
 <span id="vaultInfo" hidden></span><span id="syncTag" hidden></span>
     </div>
 
-    <div id="lpVer" style="text-align:center;padding:4px 0 6px;font:600 10.5px/1 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:.05em;color:rgba(255,244,210,.52);text-shadow:0 1px 3px #000">v0.3.0 · build lpz-v290</div>
+    <div id="lpVer" style="text-align:center;padding:4px 0 6px;font:600 10.5px/1 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:.05em;color:rgba(255,244,210,.52);text-shadow:0 1px 3px #000">v0.3.0 · build lpz-v291</div>
     <!-- Thanh 5 thẻ đáy ghi rõ Plaza -->
     <nav id="ltabs" aria-label="Điều hướng LUMA Plaza">
       <button data-tab="vault"><span class="ti" style="background-image:url(img/i6-chest.webp)"></span>Kho Vàng</button>
@@ -231,6 +231,10 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
         </div>
       </div>
       <div class="pfLv"><div class="pfBar"><i id="pfXp" style="width:0%"></i></div></div>
+      <details class="frAcc" id="pfVoice"><summary><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><b>Gọi thoại với bạn bè</b></summary>
+        <p class="frEmpty" style="margin:2px 0 8px">Chỉ bạn bè thấy. Họ chạm để mở Messenger/Zalo và gọi.</p>
+        <input id="pfMsgr" class="din" maxlength="60" placeholder="Tên Messenger (m.me/…)" autocomplete="off" style="margin-bottom:8px">
+        <input id="pfZalo" class="din" maxlength="16" inputmode="tel" placeholder="Số Zalo" autocomplete="off"></details>
       <div class="dsec"><span>Tổng tiến trình</span><small id="pfAchTxt"></small></div>
       <div class="pfTot"><b id="pfPct">0%</b><div class="pfBar big"><i id="pfPctBar" style="width:0%"></i></div></div>
             <div class="pfGames" id="pfGames"></div>
@@ -294,6 +298,6 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
 <script src="plaza/webbar.js"></script>
 <script src="kit/quests.js?v=7"></script>
 <script src="kit/icons.js?v=4"></script>
-<script src="plaza/plaza.js?v=147"></script>
+<script src="plaza/plaza.js?v=148"></script>
 </body>
 </html>

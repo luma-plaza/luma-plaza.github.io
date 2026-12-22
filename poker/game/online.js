@@ -77,6 +77,7 @@
   function onMsg(m) {
     lastMsg = Date.now();
     if (m.t === 'pong') return;
+    if (m.t === 'chatlog') { if (G.onChatLog) G.onChatLog(m.msgs || []); return; }
     if (m.t === 'err') { LP.toast(m.msg); if (acted) { acted = null; afterState(); } return; }
     if (m.t !== 'state' || !m.s) return;
     if (m.w && srvW()) G.srvWallet.apply(m.w);
@@ -121,6 +122,7 @@
   function roomEvent(e, quiet) {
     const p = e.seat != null && e.seat >= 0 && G.people[e.seat], nm = String(e.name || (p && p.name) || ''); // LP.toast dùng textContent: không esc (esc sẽ hiện &amp;...)
     if (e.kind === 'timeout' && e.seat === HERO) { LP.toast('Hết giờ: bàn tự xem/bỏ giúp bạn.'); return; }
+    if (e.kind === 'chat') { if (G.onChat) G.onChat(e, !!quiet); return; }
     if (quiet) return;
     if (e.kind === 'throw') { if (e.seat !== HERO && G.heckle) G.heckle(e.seat, e.to, '', e.item); return; } // của mình đã bay sẵn ở máy mình
     if (e.kind === 'heckle') { if (G.heckle) G.heckle(e.seat, e.to, e.text, e.item); return; }
@@ -434,6 +436,9 @@
     });
   }
   G.seatMenu = seatMenu;
+  { const sc = document.createElement('script'); sc.src = 'game/chat.js?v=1'; document.head.appendChild(sc); } // chat trong bàn (tải riêng để không đụng index.html)
+  G.sendChat = text => G.mode === 'online' && send({ t: 'chat', text });
+  G.chatLogReq = () => { if (G.mode === 'online') send({ t: 'chatlog' }); };
   G.sendThrow = (to, item) => { if (G.mode === 'online') send({ t: 'throw', seat: unrot(to), item }); };
   G.botOut = i => { if (G.mode === 'online') send({ t: 'unbot', seat: unrot(i) }); else I.removeBot(i); };
   document.addEventListener('click', e => { if (!e.target.closest('#seatMenu,.seat')) $('seatMenu').hidden = true; });

@@ -187,6 +187,18 @@ export class Room {
     s.thrAt[key] = now;
     this.emit({ t: 'room', kind: 'throw', seat: from, to, item }); return null;
   }
+  // chat trong bàn: lưu 60 tin gần nhất (có trong trạng thái phòng), 1 tin / 1,2 giây / người, tối đa 120 ký tự
+  chat(key, text, now) {
+    const s = this.s, p = s.people[key]; if (!p) return 'Bạn chưa vào bàn.';
+    const x = String(text == null ? '' : text).replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+    if (!x) return null;
+    s.chatAt = s.chatAt || {}; if (now - (s.chatAt[key] || 0) < 1200) return 'Chat chậm lại một chút nhé.';
+    s.chatAt[key] = now;
+    const e = { seat: p.seat, name: String(p.name || '').slice(0, 18), text: x, at: now };
+    s.chatLog = (s.chatLog || []).concat(e).slice(-60);
+    this.emit(Object.assign({ t: 'room', kind: 'chat' }, e)); return null;
+  }
+  chatLog() { return (this.s.chatLog || []).slice(-40); }
   dropBot(i) { const s = this.s; delete s.bots[i]; delete s.botBy[i]; delete s.minds[i]; s.T.seats[i] = null; }
   rebuy(key, amt, now) {
     const s = this.s, i = this.seatOf(key); if (i < 0) return 'Bạn chưa có ghế.';

@@ -46,6 +46,8 @@ export function diffAct(old, nu, act, t) {
 }
 const statsOf = o => { if (!o || typeof o !== 'object') return null; const r = {}; for (const k of STAT_KEYS) { const v = Number(o[k]); if (Number.isFinite(v)) r[k] = Math.max(0, Math.min(1e12, Math.floor(v))); } return Object.keys(r).length ? r : null; };
 const prof = o => { const p = { name: str(o.name, 18) || 'Người chơi', lv: Math.max(1, Math.min(999, o.lv | 0 || 1)), av: str(o.av, 24) }; const s = statsOf(o.s); if (s) p.s = s; return p; };
+// liên hệ gọi thoại ngoài app (chỉ bạn bè thấy): m = tên Messenger (m.me/<tên>), z = số Zalo (zalo.me/<số>)
+export const ctOf = o => { if (!o || typeof o !== 'object') return null; const m = String(o.m || '').trim().replace(/^.*m\.me\//, '').replace(/^@/, ''), z = String(o.z || '').replace(/[\s.\-()]/g, '').replace(/^\+84/, '0'); const r = {}; if (/^[A-Za-z0-9.]{5,50}$/.test(m)) r.m = m; if (/^\d{9,12}$/.test(z)) r.z = z; return Object.keys(r).length ? r : null; };
 const roomOf = r => r && /^[A-Z0-9]{6}$/.test(r.code) ? { code: r.code, mode: r.mode === 'sng' ? 'sng' : 'cash', rn: str(r.rn, 24) } : null;
 
 async function sha(s) {
@@ -60,7 +62,7 @@ export class Box {
   constructor(kho, peer, now) { this.kho = kho; this.peer = peer; this.now = now || Date.now; }
   async load() { return this.s || (this.s = (await this.kho.get('s')) || null); }
   async save() { await this.kho.put('s', this.s); }
-  pubOf() { const s = this.s; const on = this.now() - (s.seen || 0) < ON_MS; return { name: s.name, lv: s.lv, av: s.av, s: s.s || null, on, seen: s.seen || 0, act: s.act || [], room: on && s.room ? s.room : null }; }
+  pubOf() { const s = this.s; const on = this.now() - (s.seen || 0) < ON_MS; return { name: s.name, lv: s.lv, av: s.av, s: s.s || null, on, seen: s.seen || 0, act: s.act || [], ct: s.ct || null, room: on && s.room ? s.room : null }; }
 
   // ----- máy khách gọi -----
   async pub(code, b) {
@@ -75,7 +77,7 @@ export class Box {
     const me = this.s; me.seen = this.now();
     if ('room' in b) me.room = roomOf(b.room);
     const a = b.a;
-    if (a === 'hello') { const old = me.s; delete me.s; Object.assign(me, prof(b)); me.act = diffAct(old, me.s, me.act, this.now()); }
+    if (a === 'hello') { const old = me.s; delete me.s; Object.assign(me, prof(b)); if ('ct' in b) { const c = ctOf(b.ct); if (c) me.ct = c; else delete me.ct; } me.act = diffAct(old, me.s, me.act, this.now()); }
     else if (a === 'add') { const r = await this.add(str(b.to, 8).toUpperCase()); if (r) { await this.save(); return r; } }
     else if (a === 'accept') { const r = await this.accept(str(b.from, 8)); if (r) { await this.save(); return r; } }
     else if (a === 'decline') { const f = str(b.from, 8); if (me.reqIn[f]) { delete me.reqIn[f]; await this.call(f, 'in_no'); } }
@@ -151,13 +153,13 @@ export class Box {
     codes.forEach((c, i) => {
       const r = rs[i];
       if (r && r.gone) { delete me.friends[c]; return; }
-      if (r && !r.err) Object.assign(me.friends[c], { name: r.name, lv: r.lv, av: r.av, s: r.s || null, on: r.on, seen: r.seen || 0, act: r.act || [], room: r.room || null });
+      if (r && !r.err) Object.assign(me.friends[c], { name: r.name, lv: r.lv, av: r.av, s: r.s || null, on: r.on, seen: r.seen || 0, act: r.act || [], ct: r.ct || null, room: r.room || null });
     });
   }
   view(full) {
     const me = this.s, t = this.now();
     me.inv = me.inv.filter(i => t - i.t < INV_MS && me.friends[i.from]);
-    const fr = Object.entries(me.friends).map(([code, f]) => Object.assign({ code, name: f.name, lv: f.lv, av: f.av, s: f.s || null, since: f.t || 0 }, chatInfo(me, code), full ? { on: !!f.on, seen: f.seen || 0, act: f.act || [], room: f.room || null } : {}));
+    const fr = Object.entries(me.friends).map(([code, f]) => Object.assign({ code, name: f.name, lv: f.lv, av: f.av, s: f.s || null, since: f.t || 0 }, chatInfo(me, code), full ? { on: !!f.on, seen: f.seen || 0, act: f.act || [], ct: f.ct || null, room: f.room || null } : {}));
     fr.sort((a, b) => (b.room ? 2 : b.on ? 1 : 0) - (a.room ? 2 : a.on ? 1 : 0) || a.name.localeCompare(b.name));
     return {
       code: me.code, name: me.name, friends: fr,

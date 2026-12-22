@@ -120,6 +120,18 @@ for (let i = 0; i < 90; i++) { T += 1100; await call(A, { a: 'msg', k: kA, to: B
 r = await call(A, { a: 'chat', k: kA, with: B });
 ok(r.msgs.length <= 80, 'cuộc trò chuyện giữ tối đa 80 tin', r.msgs.length);
 
+// liên hệ gọi thoại (Messenger/Zalo): chỉ bạn bè thấy, lọc đúng dạng
+{
+  const { ctOf } = await import('./src/friends.js');
+  ok(JSON.stringify(ctOf({ m: 'https://m.me/abc.def12', z: '+84 912-345-678' })) === '{"m":"abc.def12","z":"0912345678"}', 'liên hệ: chuẩn hóa link Messenger và số Zalo');
+  ok(ctOf({ m: 'a b', z: '12' }) === null && ctOf({ m: '<x>', z: 'abc' }) === null, 'liên hệ: giá trị bậy bị loại');
+  await call(A, { a: 'hello', k: kA, name: 'An', lv: 3, ct: { m: 'an.gamer', z: '0901234567' } });
+  const seenB = (await call(B, { a: 'me', k: kB, full: 1 })).friends.find(f => f.code === A);
+  ok(seenB && seenB.ct && seenB.ct.m === 'an.gamer', 'bạn bè thấy liên hệ gọi thoại của An');
+  await call(A, { a: 'hello', k: kA, name: 'An', lv: 3, ct: {} });
+  ok(!(await call(B, { a: 'me', k: kB, full: 1 })).friends.find(f => f.code === A).ct, 'xóa liên hệ thì bạn bè không còn thấy');
+}
+
 // hủy kết bạn
 await call(A, { a: 'invite', k: kA, to: B, room: { code: 'K7Q2MX', mode: 'cash' } });
 await call(B, { a: 'remove', k: kB, who: A });

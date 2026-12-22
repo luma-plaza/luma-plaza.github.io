@@ -175,6 +175,18 @@ let seed = 7; const rng = () => (seed = (seed * 16807) % 2147483647) / 214748364
     ok(typeof r.throwAt('kA', b, 'rm-rf', 9000) === 'string', 'món lạ bị từ chối');
     r.throwAt('kA', b, 'rose', 5100); ok(r.drain().filter(e => e.kind === 'throw').length === 0, 'ném dồn dập bị bỏ');
   }
+  { // chat trong bàn: tin tới cả bàn, lưu lịch sử, lọc, chặn spam
+    r.drain();
+    ok(r.chat('kA', '  Chào <b>cả</b>  bàn ', 20000) === null, 'chat hợp lệ không báo lỗi');
+    const c1 = r.drain().filter(e => e.kind === 'chat');
+    ok(c1.length === 1 && c1[0].text === 'Chào b cả /b bàn' && c1[0].seat === r.seatOf('kA'), 'chat phát tin chat, đã lọc thẻ HTML', JSON.stringify(c1.map(x => x.text)));
+    ok(typeof r.chat('kA', 'lại', 20500) === 'string', 'chat dồn dập bị chặn');
+    ok(r.chat('kA', '   ', 30000) === null && r.drain().filter(e => e.kind === 'chat').length === 0, 'tin trống bị bỏ');
+    ok(typeof r.chat('kZ', 'ai đó', 30000) === 'string', 'người ngoài bàn không chat được');
+    for (let i = 0; i < 70; i++) r.chat('kB', 'tin ' + i, 40000 + i * 1300);
+    ok(r.chatLog().length === 40 && r.s.chatLog.length === 60 && r.chatLog()[39].text === 'tin 69', 'lịch sử giữ 60 tin, gửi lại 40 tin gần nhất cho người mới vào');
+    ok(r.chat('kA', 'x'.repeat(300), 200000) === null && r.drain().filter(e => e.kind === 'chat').pop().text.length === 120, 'tin quá dài bị cắt 120 ký tự');
+  }
   // thời gian nghĩ và đồng hồ lượt
   const clock = { t: 1000 }, waits = [];
   for (let k = 0; k < 400 && waits.length < 40; k++) {

@@ -282,7 +282,8 @@
         rl: c['reef.level'] || 0, rs: c['reef.sold'] || 0, ad: P ? P.ach.done : 0, aa: P ? P.ach.all : 0, ...blocksBoardStats() };
     } catch (e) { return {}; }
   }
-  function myProf() { const p = plazaProgress(), art = heroArt(); return { name: heroName(), lv: p.lv, av: AVATARS.includes(art) ? art : 'p1', s: myStats() }; }
+  const myCt = () => lsJ('lpContact') || {};
+  function myProf() { const p = plazaProgress(), art = heroArt(); return { name: heroName(), lv: p.lv, av: AVATARS.includes(art) ? art : 'p1', s: myStats(), ct: myCt() }; }
 
   async function frCall(a, body) {
     if (!frMe) { frMe = { k: genKey() }; ls.set(K_ME, JSON.stringify(frMe)); }
@@ -441,6 +442,7 @@
         ${stat('tetris', 'LUMA BLOCKS', C.fmt(s.bb | 0), 'xóa ' + n('bl') + ' dòng')}
         ${stat('fish', 'LUMA SWIM', C.fmt(s.sb | 0), n('sp') + ' ngọc trai')}
         ${stat('cube', 'LUMA REEF', 'Cấp ' + n('rl'), 'bán ' + n('rs') + ' cá')}</details>` : '<p class="frEmpty">Bạn này cần mở Plaza bản mới nhất một lần để có thông số.</p>'}
+      ${f.ct && (f.ct.m || f.ct.z) ? `<div class="frCall">${f.ct.m ? `<a href="https://m.me/${esc(f.ct.m)}" target="_blank" rel="noopener" aria-label="Gọi qua Messenger">${ic('call')}<b>Messenger</b></a>` : ''}${f.ct.z ? `<a href="https://zalo.me/${esc(f.ct.z)}" target="_blank" rel="noopener" aria-label="Gọi qua Zalo">${ic('call')}<b>Zalo</b></a>` : ''}</div>` : ''}
       <details class="frAcc"><summary>${ic('home')}<b>Tài khoản</b></summary>
         <div class="stRow"><b>Mã bạn</b><span>${esc(fmtCode(f.code))}</span></div>
         ${since ? `<div class="stRow"><b>Bạn từ</b><span>${since}</span></div>` : ''}
@@ -840,6 +842,7 @@
     pickAv = heroArt();
     $('pfAv').style.backgroundImage = `url(${avatarUrl(pickAv)})`;
     $('pfNameIn').value = heroName();
+    $('pfMsgr').value = myCt().m || ''; $('pfZalo').value = myCt().z || '';
     $('pfSub').textContent = `Cấp ${prog.lv} · còn ${prog.left} điểm`;
     paintAvGrid(); $('avPop').hidden = true;
     $('pfXp').style.width = prog.pct + '%';
@@ -1288,6 +1291,7 @@
   $('pfSave').onclick = () => {
     const nm = $('pfNameIn').value.trim().slice(0, 18) || 'Bạn';
     ls.set('lpName', nm);
+    ls.set('lpContact', JSON.stringify({ m: $('pfMsgr').value.trim(), z: $('pfZalo').value.trim() }));
     paint(); closeAll();
     toast('Đã lưu hồ sơ chung cho toàn LUMA Plaza.');
     frPoll(false);
@@ -1405,6 +1409,7 @@
   else if (openQ === 'credits') openOvl('credOvl', 'settings');
   else if (openQ === 'friends') openOvl('friendsOvl', 'friends');
   else if (openQ === 'quests') openOvl('guideOvl', 'events');
+  { const chatQ = new URLSearchParams(location.search).get('chat'); if (chatQ && /^[A-Z0-9]{8}$/.test(chatQ)) frPoll(true).then(() => openFriendChat(chatQ)); }
 
   // Vén màn mượt nếu vừa từ game con quay về Đại lộ LUMA Plaza
   if (document.documentElement.classList.contains('from-game')) {

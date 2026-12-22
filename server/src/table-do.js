@@ -110,6 +110,11 @@ export class TableRoom {
       const e = this.room.throwAt(key, m.seat, String(m.item || ''), now);
       if (e) ws.send(JSON.stringify({ t: 'err', msg: e }));
     }
+    else if (m.t === 'chat') {
+      const e = this.room.chat(key, m.text, now);
+      if (e) ws.send(JSON.stringify({ t: 'err', msg: e }));
+    }
+    else if (m.t === 'chatlog') { ws.send(JSON.stringify({ t: 'chatlog', msgs: this.room.chatLog() })); return; }
     else if (m.t === 'ping') { ws.send(JSON.stringify({ t: 'pong' })); return; }
     this.room.step(now);
     await this.flush(wallets);
