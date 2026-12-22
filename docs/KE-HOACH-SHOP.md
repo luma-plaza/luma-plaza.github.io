@@ -1,6 +1,6 @@
 # Kế hoạch nâng cấp Shop Plaza
 
-Lập 22/12/2026. **Sếp đã duyệt 22/12/2026. Đợt 1 đã viết xong mã, chờ hình Codex (tiến độ ở `TRANG-THAI.md`); đợt 2 và 3 chưa làm.** Giá trong bảng là giá đề xuất. Mức Vàng mỗi ngày lấy từ `node tools/mo-phong-vang.js`.
+Lập 22/12/2026. **Sếp đã duyệt 22/12/2026. Đợt 1 đã xong mã và hình (tiến độ ở `TRANG-THAI.md`); đợt 2 và 3 chưa làm.** Giá trong bảng là giá đề xuất. Mức Vàng mỗi ngày lấy từ `node tools/mo-phong-vang.js`.
 
 ## 1. Vấn đề của shop hiện tại
 
@@ -130,7 +130,7 @@ Người chơi đều, để dành toàn bộ Vàng: món Thường một đến
 ## Nguồn
 Số liệu trong dự án: `docs/KINH-TE-VANG.md`, `poker/core/economy.js`. Genshin (đọc qua kết quả tìm kiếm, chưa kiểm trong game): [danh thiếp](https://progameguides.com/genshin-impact/how-to-get-and-change-namecards-in-genshin-impact), [giá trang phục](https://www.sportskeeda.com/esports/genshin-impact-yelan-outfit-price-availability-discount), [Ấm Trần Ca và thương nhân](https://primagames.com/gaming/genshin-impact-serenitea-pot-traveling-salesman-items-furnishings-guide).
 
-## Mã đợt 1 nằm ở đâu (22/12, chưa commit)
+## Mã đợt 1 nằm ở đâu (22/12)
 
 - Shop: `plaza/shop.js`, `#shopOvl` trong `index.html`, cuối `plaza/plaza.css`. Danh mục, giá, luật mua: `poker/core/economy.js`. Vẽ khung, thẻ, danh hiệu: `kit/deo.js`. Nhạc sảnh và nghe thử: `kit/sound.js` (`lpNhacSanh`).
 - Máy chủ: sổ đồ đã mua `w.own` và quà đầu (`server/src/{wallet,vault}.js`); khung, thẻ, danh hiệu cho bạn bè và bàn Card (`friends, room, table-do`); ảnh `s1..s6` (`rank, room`).
