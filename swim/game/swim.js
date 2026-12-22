@@ -171,7 +171,7 @@ function amLai() {
   amCho = []; scene.traverse(o => { if ((o.isMesh || o.isPoints || o.isLine) && !(o.userData.am === o.geometry)) amCho.push(o); });
 }
 function amVe(ve) {
-  if (!amCho.length) return ve(); const n = S.mode === 'play' ? 1 : amCho.length, tra = [];
+  if (!amCho.length) return ve(); const n = S.am ? 1 : amCho.length, tra = [];
   for (const o of amCho.splice(0, n)) {
     o.userData.am = o.geometry; for (let p = o; p; p = p.parent) if (!p.visible) { tra.push(p); p.visible = true; }
     if (o.isInstancedMesh && !o.count) { o.setMatrixAt(0, KHONG); o.instanceMatrix.needsUpdate = true; o.count = 1; tra.push(o); }
@@ -364,7 +364,7 @@ const homNay = now => { if (now - ngayT > 5000 || !ngayNho) { ngayT = now; ngayN
 /* ?do=1: hết ván hiện bảng số đo để chụp màn hình gửi lại */
 S.bangDo = () => {
   if (!DO) return; const t = soDo.tong(); if (!t) return; let gpu = '?'; try { const c = renderer.getContext(), e = c.getExtension('WEBGL_debug_renderer_info'); gpu = c.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : c.RENDERER); } catch (e) {}
-  const f = (x, d = 1) => x.toFixed(d), cu = $('bangDo'); if (cu) cu.remove(); const el = document.createElement('pre'); el.id = 'bangDo'; el.setAttribute('data-noi18n', '');
+  const f = (x, d = 1) => x.toFixed(d), cu = $('bangDo'); if (cu) cu.remove(); const el = document.createElement('pre'); el.id = 'bangDo';
   el.textContent = ['ĐO SWIM · ' + f(t.giay, 0) + ' giây · ' + f(t.fps) + ' khung/giây', 'khung giữa ' + f(t.giua) + ' · 95% ' + f(t.p95) + ' · 99% ' + f(t.p99) + ' · tệ nhất ' + f(t.xau) + ' ms', 'khựng (>25 ms): ' + t.tre + ' lần', 'nặng nhất: ' + (t.nang.map(n => n[0] + 'ms@' + n[1] + 'm').join('  ') || 'không'),
     'độ nét ' + f(scale, 2) + (t.net.length ? ' · đổi: ' + t.net.map(n => f(n[0], 2) + '@' + n[1] + 'm').join(' ') : ' · không đổi') + (net.thoi ? ' · giảm nét không giúp' : ''), 'vẽ ' + $('cv').width + '×' + $('cv').height + ' · màn ' + innerWidth + '×' + innerHeight + ' ×' + devicePixelRatio + ' · ' + gfx, gpu, navigator.userAgent.replace(/^Mozilla\/5\.0 /, ''), 'Chạm bảng này để đóng'].join('\n');
   el.onclick = () => el.remove(); stage.appendChild(el);

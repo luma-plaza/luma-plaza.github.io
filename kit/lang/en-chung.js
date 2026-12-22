@@ -319,6 +319,8 @@ LpLang.add({
   "Nước cứu": "Rescue move",
   "Hoàn tác nước vừa đi. Số bên cạnh là số lần còn lại.": "Undo your last move. The number shows how many are left.",
   "Va vật cản mất một tim, hết tim là hết ván.": "Hitting an obstacle costs one heart. No hearts left ends the run.",
+  "Đà bơi": "Momentum",
+  "Vạch dưới số mét đầy lên khi né sát nút, ăn ngọc liên tiếp, cua sát góc. Đầy thì lướt: nhanh hơn, hút ngọc, phá san hô và đá. Va là mất đà.": "The bar under the distance fills with close calls, pearl streaks and tight turns. When full you surge: faster, pulling in pearls, smashing coral and rocks. A hit empties it.",
   "Ngọc trai": "Pearls",
   "Nhặt đủ mốc ngọc trai trong ván thì được thêm Vàng.": "Collect enough pearls in a run to earn extra Gold.",
   "Vàng kiếm được từ game này trong ngày, có giới hạn.": "Gold earned from this game today, with a limit.",

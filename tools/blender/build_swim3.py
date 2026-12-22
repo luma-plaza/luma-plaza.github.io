@@ -117,7 +117,7 @@ def moc_vuc():
     for sx in (-1, 1):
         P = [(sx * (5.3 + .7 * math.sin(t * 2.6) - 4.6 * t ** 2.4), .2 * math.sin(t * 5), -.3 + 8.2 * math.sin(t * 1.5)) for t in [i / 11 for i in range(12)]]
         for i, p in enumerate(P): r = 1.05 * (1 - i / 11) ** .7 + .16; v.cuc(p, (r, r * .95, r), K0, K1, .4, 1.1, i * 3.1 + sx)
-        for g in (-.5, .5): v.ong([(p[0] - sx * (1.05 * (1 - i / 11) ** .7 + .2) * .75, p[1] - (1.05 * (1 - i / 11) ** .7 + .2) * .75 + g * .3, p[2] + g * .4) for i, p in enumerate(P)], [.07 * (1 - i / 14) for i in range(12)], H(0x1488ff), H(0xa8f6ff), 6, .8, 1, roi=True)
+        for g in (-.5, .5): v.ong([(p[0] - sx * (1.05 * (1 - i / 11) ** .7 + .2) * .75, p[1] - (1.05 * (1 - i / 11) ** .7 + .2) * .75 + g * .3, p[2] + g * .4) for i, p in enumerate(P[:9])], [.08 * (1 - i / 9) + .004 for i in range(9)], H(0x1488ff), H(0xa8f6ff), 6, .8, 1, roi=True)
         for q in range(9): a = q / 9 * TAU; h = U(.6, 1.7); v.ong([(sx * 5 + math.cos(a), math.sin(a), 0), (sx * 5 + math.cos(a) * 1.25, math.sin(a) * 1.2, h)], [.05, .03], K1, H(0xc0ffe8), 5, .3, 1, roi=True)
     return v.dung('moc_vuc', .1, 2000, .08, 2)
 @mon('hang')
