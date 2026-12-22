@@ -1,4 +1,4 @@
-/* LUMA Plaza — Shop Plaza: đồ dùng chung mọi nơi, trả bằng Vàng: khung, thẻ tên, ảnh đại diện, danh hiệu, nhạc sảnh, trọn bộ (docs/KE-HOACH-SHOP.md).
+/* LUMA Plaza — Shop Plaza: đồ dùng chung mọi nơi, trả bằng Vàng: khung, thẻ tên, ảnh đại diện, danh hiệu, nhạc sảnh, nội thất Sảnh 3D, trọn bộ (docs/KE-HOACH-SHOP.md).
  * Món nào chỉ dùng ở bàn bài thì bán trong LUMA CARD. Danh mục, giá, giảm giá, luật mua: poker/core/economy.js; máy chủ tính lại giá và giữ sổ đồ đã mua (server/src/wallet.js).
  * Đồ đã có và đang đeo nằm trong ví Card (lpWallet), riêng ảnh đại diện là lpAvatar. Vẽ đồ đeo: kit/deo.js.
  * plaza.js gọi LumaShop.init(ctx) một lần; paint() khi mở bảng; dong() khi đóng; khung() trả địa chỉ hình khung đang đeo ('' là không khung). */
@@ -6,12 +6,14 @@
   'use strict';
   const $ = id => document.getElementById(id), ECO = LP_ECO, LQ = window.LumaQuests;
   const HINH = new URL('../poker/img/', document.currentScript.src).href, src = id => HINH + id + '.webp';
+  const ANH = new URL('../img/', document.currentScript.src).href, anhPhong = id => ANH + id + '.webp';       // ảnh chụp Sảnh 3D
   const BAC = [['Đồng', '20–17'], ['Bạc', '16–13'], ['Vàng', '12–9'], ['Bạch kim', '8–5'], ['Kim cương', '4–1']];
   const IC = { sao: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/>', frame: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/>', card: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="8" cy="12" r="2"/><path d="M12.5 10.5h5.5M12.5 13.5h4"/>',
     avatar: '<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/>', title: '<path d="M4 18h16M4.5 15L3.5 7l5 3.500L12 5l3.5 5.5 5-3.5-1 8z"/>', music: '<circle cx="7.5" cy="17" r="2.5"/><circle cx="17" cy="15" r="2.5"/><path d="M10 17V6l9.5-2v11"/>', bo: '<path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7C9 7 7 5.5 8 4s3.5 0 4 3c.5-3 3-4.5 4-3s-1 3-4 3"/>',
+    room: '<path d="M6 11V8a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v3M3 13a2 2 0 0 1 4 0v1.500h10V13a2 2 0 0 1 4 0v5H3zM5.500 18v2M18.500 18v2"/>',
     phat: '<path d="M8 5l11 7-11 7z"/>', dung: '<path d="M8 5v14M16 5v14"/>' };
   const ic = n => `<svg class="lpic" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
-  const TAB = [['sao', 'Nổi bật'], ['frame', 'Khung'], ['card', 'Thẻ tên'], ['avatar', 'Ảnh đại diện'], ['title', 'Danh hiệu'], ['music', 'Nhạc sảnh'], ['bo', 'Trọn bộ']];
+  const TAB = [['sao', 'Nổi bật'], ['frame', 'Khung'], ['card', 'Thẻ tên'], ['avatar', 'Ảnh đại diện'], ['title', 'Danh hiệu'], ['music', 'Nhạc sảnh'], ['room', 'Nội thất'], ['bo', 'Trọn bộ']];
   let X = null, chon = '', tab = 'sao', ban = false, nghe = '';
 
   const docVi = () => ECO.unpack(X.ls.get('lpWallet') || 'null'), ghiVi = w => X.ls.set('lpWallet', ECO.pack(w));
@@ -37,6 +39,7 @@
     if (c.slot === 'frame') return nguoi(X.anh(), vongKhung(id));
     if (c.slot === 'avatar') return nguoi(LumaDeo.anh(art(id)), '', 'tron');
     if (c.slot === 'card') return `<i class="kThe${id === 'card-none' ? ' khong' : ''}"${id === 'card-none' ? '' : ` style="background-image:url(${LumaDeo.the(id)})"`}></i>`;
+    if (c.slot === 'room') return `<i class="kPhong" style="background-image:url(${anhPhong(id)})"></i>`;
     if (c.slot === 'music') return `<i class="kDia${nghe === id ? ' quay' : ''} ${id}"></i>`;
     return `<i class="kHieu${id === 'title-none' ? ' khong' : ''}">${LpIc({ regular: 'home', host: 'chat', diver: 'anchor', tank: 'fish', stack: 'cube', candy: 'star', bluff: 'moon', sprint: 'bolt', champ: 'trophy' }[id.slice(6)] || 'crown')}</i>`;
   }
@@ -51,6 +54,7 @@
 
   // ---------- hồ sơ mặc thử ở đầu bảng ----------
   function veToi(w) {
+    if (!laBo(chon) && ECO.item(chon).slot === 'room') { $('spMe').className = 'spMe phong'; $('spMe').innerHTML = `<img src="${anhPhong(chon)}" alt="" draggable="false">`; return; }       // nội thất: xem ảnh phòng thay cho hồ sơ mặc thử
     const thu = {}; (laBo(chon) ? ECO.bundle(chon).items : [chon]).forEach(k => { const c = ECO.item(k); if (c) thu[c.slot] = k; });
     const the = LumaDeo.the(thu.card || w.eq.card), hieu = LumaDeo.hieu(thu.title || w.eq.title), anh = thu.avatar && LumaDeo.anh(art(thu.avatar)) || X.anh();
     $('spMe').className = 'spMe' + (the ? ' co' : ''); $('spMe').style.setProperty('--the', the ? `url(${the})` : 'none');
@@ -78,9 +82,9 @@
     const w = docVi(), td = ngay(); if (!coTab(tab)) tab = 'sao';
     const tuan = ECO.weekly(td).filter(k => !co(w, k)), moi = ECO.COSMETIC.filter(c => ECO.isPlaza(c) && bay(c) && c.gold > 0 && ECO.isNew(c, td)).map(c => c.id).filter(k => !tuan.includes(k) && !co(w, k)), mt = muon();
     if (!chon || !mon(chon) || !laBo(chon) && !bay(mon(chon)) && ECO.item(chon).slot !== 'avatar') chon = 'frame-rank';
-    const c = mon(chon), daCo = co(w, chon), deo = !laBo(chon) && chon === dang(w, c.slot), p = daCo ? null : gia(chon), tt = !daCo && !laBo(chon) ? thanhTuu(c) : null, nhac = c.slot === 'music', qua = quaDuoc(w, chon);
+    const c = mon(chon), daCo = co(w, chon), deo = !laBo(chon) && chon === dang(w, c.slot), phong = c.slot === 'room', p = daCo ? null : gia(chon), tt = !daCo && !laBo(chon) ? thanhTuu(c) : null, nhac = c.slot === 'music', qua = quaDuoc(w, chon);
     $('spGold').textContent = X.fmt(X.st().gold); veToi(w);
-    const nut = deo ? `<p class="spDeo">✓ ${nhac ? 'Đang phát' : 'Đang đeo'}</p>` : laBo(chon) && daCo ? '<p class="spDeo">✓ Đã có cả bộ</p>' : daCo ? `<button class="gold" id="spGo">${nhac ? 'DÙNG' : 'ĐEO'}</button>`
+    const nut = deo ? `<p class="spDeo">✓ ${nhac ? 'Đang phát' : phong ? 'Đang dùng' : 'Đang đeo'}</p>` : laBo(chon) && daCo ? '<p class="spDeo">✓ Đã có cả bộ</p>' : daCo ? `<button class="gold" id="spGo">${nhac || phong ? 'DÙNG' : 'ĐEO'}</button>`
       : qua ? '<button class="gold" id="spGo">NHẬN QUÀ</button>' : p.n > 0 ? `<button class="gold" id="spGo"><i class="goldI"></i>${so(p.n)}${p.was > p.n ? `<s>${so(p.was)}</s>` : ''} · MUA</button>` : '';
     const phu = (nhac ? `<button type="button" class="spN" id="spNghe" aria-label="Nghe thử" aria-pressed="${nghe === chon}">${ic(nghe === chon ? 'dung' : 'phat')}</button>` : '') + (p && p.n > 0 && !qua ? `<button type="button" class="spN${mt === chon ? ' on' : ''}" id="spMuon" aria-label="Món muốn có" aria-pressed="${mt === chon}">${ic('sao')}</button>` : '');
     $('spXem').className = 't' + c.tier;
@@ -112,12 +116,15 @@
   // ---------- nhạc sảnh ----------
   const loa = () => { try { if (X.embed && window.top.LumaSound && window.top.LumaSound.thu) return window.top.LumaSound; } catch (e) {} return window.LumaSound; };   // Sảnh 3D phát nhạc ở trang ngoài
   function ngheThu(id) { nghe = id; const l = loa(); if (l && l.thu) l.thu(id ? ECO.item(id).file : ''); }
+  // Sảnh 3D đọc lpPhongSanh và nghe sự kiện storage: đổi ngay cả khi mua trong bảng nhúng
+  function datPhong() { const f = docVi().eq.room === 'room-jade' ? 'jade' : ''; if (f === (X.ls.get('lpPhongSanh') || '')) return; if (f) X.ls.set('lpPhongSanh', f); else X.ls.del('lpPhongSanh'); }
+  const datSanh = () => { datNhac(); datPhong(); };
   function datNhac() { const c = ECO.item(docVi().eq.music), f = c && c.id !== ECO.DEFAULT.music ? c.file : '', cu = X.ls.get('lpNhacSanh') || ''; if (f === cu) return; if (f) X.ls.set('lpNhacSanh', f); else X.ls.del('lpNhacSanh'); const l = loa(); if (l && l.nhac) l.nhac(); }
 
   // ---------- đeo, mua ----------
   function xong() { X.paint(); veLai(); X.hoSo(); luuMay(); }
   function mac(w, ds) { let e = null; ds.forEach(k => { const c = ECO.item(k); if (c.slot === 'avatar') X.ls.set('lpAvatar', art(k)); else e = ECO.equip(w, k) || e; }); return e; }
-  function deoVao(ds) { const w = docVi(), e = mac(w, ds); if (e) return X.toast(e); ghiVi(w); if (nghe) ngheThu(''); datNhac(); xong(); }
+  function deoVao(ds) { const w = docVi(), e = mac(w, ds); if (e) return X.toast(e); ghiVi(w); if (nghe) ngheThu(''); datSanh(); xong(); }
   async function mua(id) {
     const c = mon(id), p = gia(id), v = X.st().gold || 0; if (v < p.n) { X.toast(`Thiếu ${X.fmt(p.n - v)} Vàng.`); return; }
     if (await LumaConfirm.ask({ kicker: 'SHOP PLAZA', title: c.name, lines: ['Mua một lần, giữ mãi.'], cost: p.n, gold: v, okText: 'MUA' })) await giaoDich(laBo(id) ? 'bundle' : 'buy', id);
@@ -137,8 +144,8 @@
         X.st().gold = w.gold;
       }
       mac(w, ds); ghiVi(w); X.saveSt();                                // ghi sau ví Card: số Vàng ở đây là số mới nhất
-      if (nghe) ngheThu(''); datNhac(); if (X.ls.get('lpShopMuon') === id) X.ls.del('lpShopMuon');
-      LumaReward.show({ title: { frame: 'Khung ảnh mới', card: 'Thẻ tên mới', avatar: 'Ảnh đại diện mới', music: 'Đĩa nhạc mới' }[c.slot] || 'Trọn bộ mới', name: c.name, tier: c.tier, art: c.slot === 'frame' ? `<img alt="" src="${src(id)}">` : `<span class="spQua">${hinh(id)}</span>` });
+      if (nghe) ngheThu(''); datSanh(); if (X.ls.get('lpShopMuon') === id) X.ls.del('lpShopMuon');
+      LumaReward.show({ title: { frame: 'Khung ảnh mới', card: 'Thẻ tên mới', avatar: 'Ảnh đại diện mới', music: 'Đĩa nhạc mới', room: 'Nội thất mới' }[c.slot] || 'Trọn bộ mới', name: c.name, tier: c.tier, art: c.slot === 'frame' ? `<img alt="" src="${src(id)}">` : `<span class="spQua">${hinh(id)}</span>` });
       xong();
     } catch (e) { if (e.message !== '401') X.toast('Chưa nối được máy chủ.'); }
     finally { ban = false; }
@@ -165,7 +172,7 @@
       if (m) {
         const cu = JSON.stringify([m.owned, m.eq]), all = Object.assign({}, m.owned, w.owned); Object.keys(m.owned).forEach(k => { all[k] = Math.max(+all[k] || 0, +m.owned[k] || 0); });
         const moi = (m.eqAt || 0) > (w.eqAt || 0) ? m : w, eq = Object.assign({}, moi.eq), at = moi.eqAt; [m, w].forEach(x => { x.owned = Object.assign({}, all); x.eq = Object.assign({}, eq); if (at) x.eqAt = at; });
-        if (JSON.stringify([w.owned, w.eq]) !== truoc) { ghiVi(w); datNhac(); X.paint(); if (!$('shopOvl').hidden) veLai(); }
+        if (JSON.stringify([w.owned, w.eq]) !== truoc) { ghiVi(w); datSanh(); X.paint(); if (!$('shopOvl').hidden) veLai(); }
         if (JSON.stringify([m.owned, m.eq]) === cu) return;
         b.k.lpWallet = ECO.pack(m);
       } else { if (!X.ls.get('lpWallet')) return; b.k = Object.assign({}, b.k, { lpWallet: X.ls.get('lpWallet') }); }
@@ -174,5 +181,5 @@
   }
   // ảnh đại diện đã mua, cho bảng chọn ảnh ở Hồ sơ
   const anhCo = () => { const w = docVi(); return ECO.COSMETIC.filter(c => c.slot === 'avatar' && bay(c) && ECO.owns(w, c.id)).map(c => art(c.id)); };
-  window.LumaShop = { init: ctx => { X = ctx; setTimeout(moThuong, 1500); }, paint: () => { moThuong(); chon = muon() || dang(docVi(), 'frame'); tab = 'sao'; paint(); $('spList').scrollTop = 0; }, dong: () => { if (nghe) ngheThu(''); }, khung, luuMay, nhanSo, ghiVang, anhCo };
+  window.LumaShop = { init: ctx => { X = ctx; setTimeout(() => { moThuong(); datPhong(); }, 1500); }, paint: () => { moThuong(); chon = muon() || dang(docVi(), 'frame'); tab = 'sao'; paint(); $('spList').scrollTop = 0; }, dong: () => { if (nghe) ngheThu(''); }, khung, luuMay, nhanSo, ghiVang, anhCo };
 })();

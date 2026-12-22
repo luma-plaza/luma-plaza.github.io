@@ -981,4 +981,8 @@ LpLang.add({
   "Nhắn riêng": "Message",
   "{0} và bạn đã thành bạn bè.": "You and {0} are now friends.",
   "{0} muốn kết bạn. Chạm vào ảnh để đồng ý.": "{0} wants to be friends. Tap their photo to accept.",
+  "Nội thất gốc": "Original furniture",
+  "Sofa đỏ rượu, ghế mận và gỗ nâu quen thuộc.": "The familiar wine-red sofa, plum chairs and brown wood.",
+  "Nội thất Ngọc lục": "Emerald furniture",
+  "Nhung xanh ngọc lục, đồng cổ và mặt gỗ khảm ngọc cho Sảnh 3D.": "Emerald velvet, antique brass and jade-inlaid wood for the 3D lobby.",
 });

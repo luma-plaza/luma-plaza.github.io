@@ -63,7 +63,7 @@ let hong = 0; const ok = (d, t, x) => { if (!d) hong++; console.log((d ? 'ok   '
     if (PHAN.includes('2')) {
     // 4. đồ mới: quà đầu, trọn bộ, đĩa nhạc, danh hiệu, món muốn có.
     const MO = `document.getElementById('vShop').click()`;
-    const doc = () => js(`(()=>{const w=LP_ECO.unpack(localStorage.lpWallet);return{eq:w.eq,co:w.owned,gift:w.gift,vang:JSON.parse(localStorage.lpSharedWallet).gold,av:localStorage.lpAvatar,nhac:localStorage.lpNhacSanh||'',muon:localStorage.lpShopMuon||''}})()`);
+    const doc = () => js(`(()=>{const w=LP_ECO.unpack(localStorage.lpWallet);return{eq:w.eq,co:w.owned,gift:w.gift,vang:JSON.parse(localStorage.lpSharedWallet).gold,av:localStorage.lpAvatar,nhac:localStorage.lpNhacSanh||'',muon:localStorage.lpShopMuon||'',phong:localStorage.lpPhongSanh||''}})()`);
     kho.w = V.freshWallet(Date.now()); Object.assign(kho.w, { seeded: true, gold: 1000, chips: 20000 }); kho.blob = null;
     await mo(L, SAN, 'sảnh'); await js('localStorage.clear()'); await mo(L, SAN, 'sảnh'); await DN(); await dat(1000); await js(`localStorage.lpSrvW=JSON.stringify({chips:20000,gold:1000})`); await mo(L, SAN, 'sảnh'); await nghi(900); await js(MO);
     await chon('card-silk'); await go(); await doi(`!!document.querySelector('.lkRw')`, 'màn nhận quà'); await nghi(900); await anh('nhan-qua'); let d = await doc(); ok(d.vang === 1000 && d.gift && d.eq.card === 'card-silk' && kho.w.gift && kho.w.own['card-silk'], 'quà đầu: nhận thẻ miễn phí và đeo ngay', d); await xong();
@@ -74,9 +74,13 @@ let hong = 0; const ok = (d, t, x) => { if (!d) hong++; console.log((d ? 'ok   '
     await chon('nhac-plaza'); await go(); d = await doc(); ok(!d.nhac && d.eq.music === 'nhac-plaza', 'đổi lại nhạc Plaza', d);
     await chon('title-champ'); ok(!await js(`!!document.getElementById('spGo')`) && await js(`!!document.querySelector('.spCach')`), 'danh hiệu chưa đạt: không có nút mua, có cách mở');
     await chon('frame-crown'); await js(`document.getElementById('spMuon').click()`); await js(`document.querySelector('#spTab [data-t=sao]').click()`); d = await doc(); ok(d.muon === 'frame-crown' && await js(`!!document.querySelector('.spMt')`), 'món muốn có hiện ở Nổi bật', d); await anh('muon-co');
+    // nội thất Sảnh 3D: mua, đeo, đổi về gốc
+    { const gp = gia('room-jade'), truoc = (await doc()).vang; await chon('room-jade'); ok(await js(`!!document.querySelector('#spMe.phong img')`) && await js(`document.querySelector('#spMe img').naturalWidth>0`), 'chọn nội thất thì đầu bảng hiện ảnh phòng'); await anh('noi-that');
+      await go(); await dong(); await xong(); d = await doc(); ok(d.vang === truoc - gp && kho.w.gold === d.vang && d.eq.room === 'room-jade' && d.phong === 'jade' && kho.w.own['room-jade'], 'mua nội thất Ngọc lục: trừ đúng Vàng, dùng ngay', [gp, truoc, d]);
+      await chon('room-none'); await go(); d = await doc(); ok(!d.phong && d.eq.room === 'room-none', 'đổi về nội thất gốc', d); await chon('room-jade'); await go(); d = await doc(); ok(d.phong === 'jade' && d.vang === truoc - gp, 'dùng lại bộ đã mua không mất thêm Vàng', d); }
     // máy mới, không có bản lưu Card: sổ trên máy chủ trả lại đồ đã mua
     kho.blob = null; await js('localStorage.clear()'); await mo(L, SAN, 'sảnh'); await DN(); await js(`localStorage.lpSrvW=JSON.stringify({chips:20000,gold:${kho.w.gold}})`); await dat(kho.w.gold); await mo(L, SAN, 'sảnh'); await nghi(1500); d = await doc();
-    ok(['frame-laurel', 'card-garden', 'card-silk', 'av-s3', 'nhac-card'].every(k => d.co[k]) && d.gift, 'máy mới: sổ đồ trên máy chủ trả lại đủ món đã mua', d);
+    ok(['frame-laurel', 'card-garden', 'card-silk', 'av-s3', 'nhac-card', 'room-jade'].every(k => d.co[k]) && d.gift, 'máy mới: sổ đồ trên máy chủ trả lại đủ món đã mua', d);
     }
     ws.close();
   } catch (e) { ok(false, e.message); }
