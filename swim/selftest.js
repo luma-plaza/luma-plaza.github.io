@@ -46,13 +46,15 @@ test('kỹ năng cá: đổi làn nhanh, bất tử lâu, ngọc trai nhân đi�
   eq(g3.bonus, R.PEARL_BONUS * 2);
 });
 
+const TYPES_OK = t => t !== 'pearl' && t !== 'shield' && t !== 'magnet' && t !== 'star' && t !== 'ring' && t !== 'chest';
 test('mọi hàng chướng ngại luôn chừa ít nhất một làn hoàn toàn trống (nhiều hạt giống, đi 6000 m)', () => {
   for (let seed = 1; seed <= 12; seed++) {
     const g = R.newGame(seeded(seed)); g.dist = seed * 500;
     for (let i = 0; i < 400; i++) { g.dist += 12; R.gen(g); }
     const rows = {};
     for (const o of g.obs) if (o.row > 0 && o.type !== 'pearl') (rows[o.row] = rows[o.row] || new Set()).add(o.lane);
-    for (const [id, set] of Object.entries(rows)) assert.ok(set.size <= 2, 'hàng ' + id + ' chặn cả 3 làn');
+    const types = {}; for (const o of g.obs) if (o.row > 0 && TYPES_OK(o.type)) (types[o.row] = types[o.row] || new Set()).add(o.type);
+    for (const [id, set] of Object.entries(rows)) assert.ok(set.size <= 2 || (types[id].size === 1 && ['coral', 'net'].includes([...types[id]][0])), 'hàng ' + id + ' chặn cả 3 làn bằng vật không né được');
   }
 });
 
@@ -285,6 +287,35 @@ test('đệm lệnh: vuốt nhảy/lặn hơi sớm khi đang nhảy/lặn vẫn
   assert(g.diveT > 0 || R.drain(g).some(e => e.e === 'dive'), 'lệnh đệm được làm');
   g = R.newGame(seeded(6)); clear(g); R.jump(g); run(g, .1); R.dive(g); run(g, 1.2);   // đệm quá hạn: không tự lặn sau cả giây
   assert.strictEqual(g.diveT, 0, 'lệnh đệm cũ bị bỏ');
+});
+
+test('mẫu hàng: làn trống liền kề nhau (≤1 làn trước 600 m, ≤2 sau đó), hàng nhảy/lặn đủ giãn cách', () => {
+  for (let seed = 1; seed <= 40; seed++) {
+    const g = R.newGame(seeded(seed * 7)); g.noTurns = true; g.noDecks = true;
+    for (let i = 0; i < 700; i++) { g.dist += 9; R.gen(g); g.obs = g.obs.filter(o => o.z > g.dist - 100); }
+    const rows = g.rows; assert(rows.length > 100);
+    for (let i = 1; i < rows.length; i++) {
+      const df = Math.abs(rows[i].free - rows[i - 1].free), gap = rows[i].z - rows[i - 1].z;
+      assert(df <= 2, 'nhảy làn quá xa'); if (rows[i].z < 600) assert(df <= 1, 'trước 600 m chỉ đổi ≤1 làn, hàng ' + i);
+      if (rows[i].all || rows[i - 1].all) assert(gap >= R.speedAt(rows[i].z) * 1.0 - 1e-6, 'giãn cách hàng nhảy/lặn ' + gap.toFixed(1));
+    }
+  }
+});
+
+test('vật phẩm: khiên chặn một lần va; nam châm hút ngọc cả ba làn 6 giây; sao biển +10 ngọc', () => {
+  let g = R.newGame(seeded(1)); clear(g); put(g, 'shield', 0, 2); run(g, .5);
+  assert(g.shield, 'nhặt khiên'); clear(g); put(g, 'rock', 0, 3); run(g, .6);
+  assert(!g.shield && g.hearts === 3, 'khiên vỡ, không mất tim'); assert(g.invul > 0);
+  g = R.newGame(seeded(2)); clear(g); put(g, 'magnet', 0, 2); run(g, .4); assert(g.magnetT > 5);
+  put(g, 'pearl', 1, 6); put(g, 'pearl', -1, 7); run(g, .8); assert.strictEqual(g.pearls, 2, 'hút ngọc làn bên');
+  run(g, 6.5); eq(g.magnetT, 0);
+  g = R.newGame(seeded(3)); clear(g); put(g, 'star', 0, 2); run(g, .4); eq(g.pearls, 10);
+});
+
+test('đường 8000 m có vật phẩm xuất hiện, và không bao giờ có hai khiên chồng nhau', () => {
+  const g = R.newGame(seeded(11)); g.noTurns = true; g.noDecks = true; const seen = {};
+  for (let i = 0; i < 900; i++) { g.dist += 9; R.gen(g); for (const o of g.obs) if (['shield', 'magnet', 'star'].includes(o.type)) seen[o.type] = 1; g.obs = g.obs.filter(o => o.z > g.dist - 50); }
+  assert(seen.shield && seen.magnet && seen.star, JSON.stringify(seen));
 });
 
 console.log(passed + ' đạt' + (process.exitCode ? ', CÓ LỖI' : ', 0 lỗi'));

@@ -12,7 +12,7 @@
   const V0 = 14, V_MAX = 26, V_RAMP = 140;                   // tốc độ: 14 + dist/140, trần 26 m/giây
   const SPAWN_AHEAD = 70, BEHIND = 6;
   /* Khúc cua kiểu Temple Run: cua 90° tại mốc chia hết cho 12 m (đúng biên một đoạn đường lát); vuốt đúng hướng trước khi tới góc, trễ là đâm tường mất 1 tim */
-  const TURN_TILE = 12, TURN_FIRST = 156, TURN_ZONE = 14, TURN_GRACE = 1.5;
+  const TURN_TILE = 12, TURN_FIRST = 156, TURN_ZONE = 14, TURN_GRACE = 2;
   /* kỹ năng theo loài cá trong Hồ Cá (chỉ nhỏ, không đổi số tim; lane = giây đổi làn, invul = giây bất tử sau va, jh = độ cao nhảy, pearl = nhân điểm ngọc) */
   const PERKS = {
     none:     {name: 'Cá mặc định',   text: 'Không có kỹ năng'},
@@ -183,25 +183,48 @@
       }
     }
   }
+  const ITEM_P = .13;
+  /* Thư viện mẫu hàng chướng ngại: mỗi mẫu là một dãy "làn trống" đi liền kề nhau để luôn có đường; sau mỗi mẫu có một hàng thở (thưa). */
+  function nextRow(g) {
+    const r = g.rng, dist = g.dist, d = Math.min(.7, .15 + dist / 2200);
+    if (!g.pat || !g.pat.length) {
+      const q = r(), f0 = g.lastFree == null ? Math.floor(r() * 3) - 1 : g.lastFree, pat = [];
+      const step = (f, dir) => { let n = f + dir; if (n > 1 || n < -1) { dir = -dir; n = f + dir; } return [n, dir]; };
+      const w = dist < 200 ? 0 : dist < 500 ? 1 : 2;           // bậc độ khó theo quãng đường
+      let kind = dist < 200 ? (q < .5 ? 'hold' : 'stairs') : q < .3 ? 'hold' : q < .62 ? 'stairs' : (q < .82 && w >= 1) ? 'rhythm' : (w >= 2 ? 'zig' : 'stairs');
+      if (kind === 'hold') { for (let i = 0; i < 3; i++) pat.push({free: f0, heavy: r() < d}); }
+      else if (kind === 'stairs') { let f = f0, dir = r() < .5 ? -1 : 1; for (let i = 0; i < 4; i++) { pat.push({free: f, heavy: r() < d}); [f, dir] = step(f, dir); } }
+      else if (kind === 'zig') { let f = f0; for (let i = 0; i < 4; i++) { pat.push({free: f, heavy: true}); f = f === 0 ? (r() < .5 ? -1 : 1) : -f; } }
+      else { const first = r() < .5 ? 'coral' : 'net'; pat.push({free: f0, heavy: false, wide: true}); for (let i = 0; i < 3; i++) pat.push({free: f0, all: i % 2 ? (first === 'coral' ? 'net' : 'coral') : first}); }
+      pat.push({free: pat[pat.length - 1].free, heavy: false});    // hàng thở
+      g.pat = pat;
+    }
+    const sp = g.pat.shift(); g.lastFree = sp.free; return sp;
+  }
   function gen(g) {
     genTurns(g);
     genDecks(g);
     while (g.nextZ < g.dist + SPAWN_AHEAD) {
       const zt = g.turns.find(t => g.nextZ > t.s - TURN_ZONE && g.nextZ < t.s + 26);
       if (zt) { g.nextZ = zt.s + 26; continue; }
-      const z = g.nextZ, d = Math.min(.75, .25 + g.dist / 1800), r = g.rng;
-      const free = Math.floor(r() * LANES) - 1;
+      const z = g.nextZ, r = g.rng;
+      const sp = nextRow(g);
+      const free = sp.free;
       const blocked = [-1, 0, 1].filter(l => l !== free);
       const row = ++g.rowId;
-      const heavy = r() < d;                                  // dày: chặn 2 làn; thưa: chặn 1 làn
-      const use = heavy ? blocked : [pick(r, blocked)];
+      const use = sp.all ? [-1, 0, 1] : sp.heavy ? blocked : [pick(r, blocked)];
       const easy = g.dist < 150;                              // đoạn đầu chỉ có san hô và lưới
-      const kinds = easy ? ['coral', 'net'] : ['coral', 'net', 'coral', 'net', 'rock', 'jelly'];
+      const kinds = sp.all ? [sp.all] : easy ? ['coral', 'net'] : ['coral', 'net', 'coral', 'net', 'rock', 'jelly'];
       for (const l of use) g.obs.push({z, lane: l, type: pick(r, kinds), row, hit: false});
+      (g.rows = g.rows || []).push({z, free, all: !!sp.all}); if (g.rows.length > 600) g.rows.shift();
       for (const l of [-1, 0, 1]) if (!use.includes(l) && l !== free && r() < .5 && !inZone(g, z)) g.obs.push({z, lane: l, type: 'pearl', row, hit: false});
       if (r() < .7) for (let k = 1; k <= 3; k++) if (!inZone(g, z - 2.2 * k - 1)) g.obs.push({z: z - 2.2 * k - 1, lane: free, type: 'pearl', row: -row, hit: false});   // vệt ngọc dẫn qua làn trống
       if (g.dist > 40 && r() < .14 && !inZone(g, z)) g.obs.push({z, lane: free, type: 'ring', row: -row, hit: false});   // vòng tăng tốc hoàng kim ở làn trống
-      g.nextZ += rowGap(g.dist) + r() * 5;
+      if (g.dist > 100 && !inZone(g, z + 5.5) && r() < ITEM_P) {   // vật phẩm hỗ trợ trong ván (nhặt được, không mua)
+        const q = r(), kind = q < .45 ? 'shield' : q < .9 ? 'magnet' : 'star';
+        if (!(kind === 'shield' && g.shield)) g.obs.push({z: z + 5.5, lane: free, type: kind, row: -row, hit: false});
+      }
+      g.nextZ += Math.max(rowGap(g.dist) + r() * 5, (sp.all || sp.wide) ? speedAt(z + 30) * 1.05 : 0);
     }
   }
 
@@ -212,7 +235,7 @@
     return true;
   }
   /* Đệm lệnh: vuốt lên/xuống hơi sớm khi cá còn đang nhảy/lặn thì nhớ lại BUF_T giây rồi làm ngay khi xong (không "nuốt" lệnh). */
-  const BUF_T = .14;
+  const BUF_T = .14, MAGNET_T = 6;
   function jump(g) { if (g.over) return false; if (g.jumpT > 0 || g.diveT > 0) { g.buf = {k: 'jump', t: g.t}; return false; } g.jumpT = JUMP_T; g.events.push({e: 'jump'}); return true; }
   function dive(g) { if (g.over) return false; if (g.diveT > 0 || g.jumpT > 0) { g.buf = {k: 'dive', t: g.t}; return false; } g.diveT = DIVE_T; g.events.push({e: 'dive'}); return true; }
   const air = g => g.jumpT > 0 ? Math.sin((1 - g.jumpT / JUMP_T) * Math.PI) * ((g.perk && g.perk.jh) || JUMP_H) : 0;     // độ cao (m)
@@ -230,6 +253,7 @@
     if (g.over) return g;
     g.t += dt; g.invul = Math.max(0, g.invul - dt);
     if (g.boostT > 0) g.boostT = Math.max(0, g.boostT - dt);
+    if (g.magnetT > 0) g.magnetT = Math.max(0, g.magnetT - dt);
     const boostMult = g.boostT > 0 ? 1.28 : 1;
     g.dist += speedAt(g.dist) * speedMult(g.dist, g) * boostMult * (g.speedK || 1) * dt;
     if (g.moveT < 1) { g.moveT = Math.min(1, g.moveT + dt / ((g.perk && g.perk.lane) || LANE_TIME)); const k = g.moveT * g.moveT * (3 - 2 * g.moveT); g.x = g.fromX + (laneX(g.lane) - g.fromX) * k; }
@@ -262,13 +286,18 @@
         const sideStep = dx > LANE_W * .45 && dx < LANE_W * 1.2 && (g.moveT < 1 || g.t - (g.laneT == null ? -9 : g.laneT) < .3);
         if (closeUp || sideStep) { g.near = (g.near || 0) + 1; g.events.push({e: 'near', type: o.type}); }
       }
+      if (o.type === 'pearl' && g.magnetT > 0 && dz < 5 && dz > -.55) { o.hit = true; g.pearls++; g.bonus += Math.round(PEARL_BONUS * ((g.perk && g.perk.pearl) || 1)); g.events.push({e: 'pearl', mag: true}); continue; }
       if (dz > .55 || dz < -.55) continue;
       if (Math.abs(g.x - laneX(o.lane)) > LANE_W * .45) continue;
+      if (o.type === 'shield') { o.hit = true; g.shield = true; g.events.push({e: 'item', kind: 'shield'}); continue; }
+      if (o.type === 'magnet') { o.hit = true; g.magnetT = MAGNET_T; g.events.push({e: 'item', kind: 'magnet'}); continue; }
+      if (o.type === 'star') { o.hit = true; g.pearls += 10; g.bonus += Math.round(PEARL_BONUS * 10 * ((g.perk && g.perk.pearl) || 1)); g.events.push({e: 'item', kind: 'star'}); continue; }
       if (o.type === 'pearl') { o.hit = true; g.pearls++; g.bonus += Math.round(PEARL_BONUS * ((g.perk && g.perk.pearl) || 1)); g.events.push({e: 'pearl'}); continue; }
       if (o.type === 'ring') { o.hit = true; g.boostT = 2.2; g.invul = Math.max(g.invul, 2.2); g.bonus += 25; g.events.push({e: 'ring'}); continue; }
       if (o.type === 'chest') { o.hit = true; g.pearls += 5; g.bonus += Math.round(PEARL_BONUS * 5 * ((g.perk && g.perk.pearl) || 1)); g.events.push({e: 'chest'}); continue; }
       if (dodges(g, o.type)) continue;
       if (g.invul > 0) continue;
+      if (g.shield) { o.hit = true; g.shield = false; g.invul = .9; g.events.push({e: 'shieldBreak', type: o.type}); continue; }
       o.hit = true; g.hearts--; g.hits = (g.hits || 0) + 1; g.lastHit = o.type; g.invul = (g.perk && g.perk.invul) || INVUL; g.events.push({e: 'hit', type: o.type});
       if (g.hearts <= 0) { g.over = true; g.events.push({e: 'over'}); break; }
     }
@@ -351,7 +380,7 @@
   }
 
   return {
-    BUF_T, PERKS, perkOf, perkLines, perkStats, VARIANT_POWER, LANES, LANE_W, HEARTS, INVUL, JUMP_T, JUMP_H, DIVE_T, REWARD_TIERS, PEARL_TIERS, DAILY_GOLD_CAP, TYPES, PEARL_BONUS,
+    BUF_T, MAGNET_T, PERKS, perkOf, perkLines, perkStats, VARIANT_POWER, LANES, LANE_W, HEARTS, INVUL, JUMP_T, JUMP_H, DIVE_T, REWARD_TIERS, PEARL_TIERS, DAILY_GOLD_CAP, TYPES, PEARL_BONUS,
     TURN_TILE, TURN_ZONE, TURN_GRACE, turnWindow, turnAhead, turnTry, segAt, pathPos, ELEV_H, RAMP_L, DECK_L, DROP_L, deckY, deckPitch, deckAt, elevAt, slopeAt, zoneAt, speedMult, newGame, step, laneMove, jump, dive, air, deep, dodges, drain, score, speedAt, rowGap, laneX, gen,
     SHOP_CATS, SHOP, itemById, isOwned, buy, equip, equipped, tierGold, nextTier, pearlGold, nextPearlTier, newSave, normalizeSave, rollDay, claim, endGame
   };

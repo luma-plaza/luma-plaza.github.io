@@ -317,7 +317,22 @@ const strGeo = new THREE.BufferGeometry(); strGeo.setAttribute('position', new T
 const streams = new THREE.LineSegments(strGeo, new THREE.LineBasicMaterial({color: 0x9ef8ff, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false}));
 streams.visible = false; scene.add(streams);
 
+const shieldMesh = new THREE.Mesh(new THREE.SphereGeometry(1.15, 18, 14), new THREE.MeshStandardMaterial({color: 0x9fe8ff, emissive: 0x2a8cb8, emissiveIntensity: .7, transparent: true, opacity: .3, roughness: .1, depthWrite: false})); shieldMesh.visible = false; shieldMesh.position.y = .75; fish.add(shieldMesh);
+const itemMats = {
+  bub: new THREE.MeshStandardMaterial({color: 0x9fe8ff, emissive: 0x1a6a8c, emissiveIntensity: .8, transparent: true, opacity: .55, roughness: .1}),
+  mag: new THREE.MeshStandardMaterial({color: 0xff4d5e, emissive: 0x7a0b18, emissiveIntensity: .8, roughness: .3, metalness: .5}),
+  tip: new THREE.MeshStandardMaterial({color: 0xe8eef5, roughness: .3, metalness: .6}),
+  star: new THREE.MeshStandardMaterial({color: 0xffd23a, emissive: 0xa86a00, emissiveIntensity: .9, roughness: .3})
+};
+function makeItem(kind) {
+  const g = new THREE.Group(), y = 1.1;
+  if (kind === 'shield') { const b = new THREE.Mesh(new THREE.SphereGeometry(.6, 16, 12), itemMats.bub); b.position.y = y; g.add(b); const c = new THREE.Mesh(new THREE.OctahedronGeometry(.2), itemMats.star); c.position.y = y; g.add(c); }
+  else if (kind === 'magnet') { const t = new THREE.Mesh(new THREE.TorusGeometry(.38, .14, 8, 16, Math.PI), itemMats.mag); t.position.y = y + .1; g.add(t); for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.BoxGeometry(.28, .3, .28), itemMats.tip); e.position.set(sx * .38, y - .05, 0); g.add(e); } }
+  else { const s = new THREE.Mesh(new THREE.OctahedronGeometry(.55, 0), itemMats.star); s.position.y = y; s.scale.set(1, 1, .5); g.add(s); }
+  g.userData.item = true; world.add(g); return g;
+}
 function build(o) {
+  if (o.type === 'shield' || o.type === 'magnet' || o.type === 'star') return makeItem(o.type);
   if (o.type === 'pearl') return makePearl();
   if (o.type === 'ring') return makeRing();
   if (o.type === 'chest') return makeChest();
@@ -1161,6 +1176,8 @@ function handleEvents() {
     }
     else if (ev.e === 'rampUp') { Snd('rampUp'); buzz(8); showZoneBanner('TẦNG 2 · CẦU NGỌC', 'Đường trên cao · nhiều ngọc trai hơn'); }
     else if (ev.e === 'rampDown') { Snd('rampDown'); }
+    else if (ev.e === 'item') { Snd(ev.kind === 'star' ? 'chest' : 'ring'); buzz(16); spawnSpark(g ? g.x : 0, fish.position.y + .4); toast(ev.kind === 'shield' ? 'Khiên bong bóng: chặn 1 lần va!' : ev.kind === 'magnet' ? 'Nam châm: hút ngọc trai 6 giây!' : 'Sao biển! +10 ngọc trai'); if (ev.kind === 'star') { combo = 0; } }
+    else if (ev.e === 'shieldBreak') { Snd('hit'); buzz([30, 20, 30]); shake = Math.max(shake, .25); spawnSpark(g ? g.x : 0, fish.position.y + .6); toast('Khiên vỡ!'); }
     else if (ev.e === 'near') { Snd('near'); buzz(12); nearPop(); }
     else if (ev.e === 'jump') { Snd('jump'); buzz(5); }
     else if (ev.e === 'dive') { Snd('dive'); buzz(5); }
@@ -1337,6 +1354,7 @@ function frame(now) {
       v.rotation.y = o.type === 'pearl' ? tt * 2 : o.type === 'ring' ? -q.h : o.type === 'chest' ? Math.sin(tt * 1.4 + o.z) * .25 : -q.h;
       if (o.type === 'jelly') v.position.y = oy + Math.sin(tt * 2 + o.z) * .15;
       if (o.type === 'pearl' && v.visible) { const pf = v.userData.pf; pf.ring.rotation.y = tt * 1.4 + o.z; pf.star.material.rotation = tt * 1.4 + o.z; pf.star.scale.setScalar(.34 + (Math.sin(tt * 5 + o.z * 2) * .5 + .5) * .12); }
+      if (v.userData.item && v.visible) { v.rotation.y = tt * 2.2; v.position.y = Math.sin(tt * 3 + o.z) * .12; }
       if (o.type === 'ring' && v.visible) { v.userData.rf.inner.rotation.z = tt * 3.5; v.userData.rf.outer.rotation.z = -tt * .8; }
       if (o.type === 'chest' && v.visible) { v.userData.cf.top.rotation.x = -.62 + Math.sin(tt * 2.5) * .12; }
     }
@@ -1413,6 +1431,8 @@ function frame(now) {
     strGeo.attributes.position.needsUpdate = true;
   }
   trailStep(dt, x, fish.position.y, g && mode === 'play' ? R.speedAt(dist) : 0, tt);
+  shieldMesh.visible = !!(g && g.shield && mode !== 'ready'); if (shieldMesh.visible) { shieldMesh.rotation.y = tt; shieldMesh.scale.setScalar(1 + Math.sin(tt * 5) * .03); }
+  { const b = $('buffs'), txt = g && mode === 'play' && g.magnetT > 0 ? 'NAM CHÂM ' + Math.ceil(g.magnetT) + 's' : ''; if (b.textContent !== txt) b.textContent = txt; }
   const r0 = performance.now(); renderer.render(scene, camera); renderMs = renderMs * .9 + (performance.now() - r0) * .1;
   if (g && mode === 'play') checkGoals();
   if (g && mode === 'play') {                                  // hiệu ứng theo tốc độ + tim đập khi còn 1 tim
