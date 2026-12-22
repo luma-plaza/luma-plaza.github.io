@@ -4,7 +4,7 @@
   "private": true,
   "description": "LUMA Plaza — siêu game nhiều thế giới (LUMA POKER + máy chủ VAULT chung)",
   "scripts": {
-    "test": "node tools/kiem-tham-chieu.js && node tools/i18n-quet.js --kiem && node selftest.js && node fish/selftest.js && node blocks/selftest.js && node bonbon/selftest.js && node swim/selftest.js && node poker/selftest.js --nhanh && node poker/selftest-rank.js && npm --prefix server test",
+    "test": "node tools/kiem-tham-chieu.js && node tools/i18n-quet.js --kiem && node selftest.js && node fish/selftest.js && node blocks/selftest.js && node bonbon/selftest.js && node bonbon/selftest-tiem.js && node swim/selftest.js && node poker/selftest.js --nhanh && node poker/selftest-rank.js && npm --prefix server test",
     "test:plaza": "node selftest.js",
     "test:fish": "node fish/selftest.js",
     "test:blocks": "node blocks/selftest.js",

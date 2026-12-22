@@ -577,6 +577,7 @@
     if (typeof s.day === 'string') n.day = s.day;
     n.goldToday = Math.max(0, Math.min(DAILY_GOLD_CAP, Math.floor(+s.goldToday || 0)));
     n.wins = Math.max(0, Math.floor(+s.wins || 0));
+    if (s.tiem && typeof s.tiem === 'object') n.tiem = clone(s.tiem);          // Tiệm đông khách: tiem.js tự kiểm từng số
     const d = s.daily;
     if (d && typeof d === 'object' && typeof d.day === 'string')
       n.daily = {day: d.day, best: Math.max(0, Math.floor(+d.best || 0)), won: !!d.won, claimed: !!d.claimed, tries: Math.max(0, Math.floor(+d.tries || 0))};
@@ -666,6 +667,6 @@
     newGame, swap, undo, canRescue, hint, findMove, findGroups, classify, shuffle, goals, starsOf, snap, clone,
     newSave, normalizeSave, claimLevel, unlocked, creamLeft, chocLeft,
     packGame, loadGame, DAILY_REWARD, DAILY_UNLOCK, dailyLevel, dailyOpen, dailyState, claimDaily,
-    _internal: {piece, settle, cascade, trySwapValid, isCombo, rnd}
+    _internal: {piece, settle, cascade, trySwapValid, isCombo, rnd, stateOk, PLAY}
   };
 });
