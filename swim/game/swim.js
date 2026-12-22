@@ -1,5 +1,5 @@
 /* LUMA SWIM — tệp chính: bắt đầu ván, sự kiện, vẽ mỗi khung. Luật ở core/swim.js. Thiết kế điện thoại dọc.
-   Các tệp, tệp dưới chỉ dùng tệp trên: chung (lưu, ví, nhạc, trạng thái S) → nuoc (lớp nước chung) → mo-hinh (kho hình Blender, vật liệu) → canh (cảnh, nước) → vat (chướng ngại, ngọc) → duong (đường, cua, cầu) → ca + ca-loai (cá người chơi) → hieu-ung → giao-dien → dieu-khien → swim.
+   Các tệp, tệp dưới chỉ dùng tệp trên: chung (lưu, ví, nhạc, trạng thái S) → nuoc (lớp nước chung) → mo-hinh (kho hình Blender, vật liệu) → canh (cảnh, nước) → vat (chướng ngại, ngọc) → duong (đường, cua, cầu) → ca + ca-loai (cá người chơi) → hieu-ung → giao-dien → dua (Đua cá, Nước rút) → dieu-khien → swim.
    Biến do nhiều tệp cùng ghi nằm trong S. Đường dẫn và số ?v= của từng tệp ở importmap trong index.html. */
 import * as THREE from 'three';
 import { S, R, save, todayIso, persist, musicSet, unlock, $, Snd, buzz, calm, addGold, beep, bgmOn, prefs, lsSet, Q } from 'swim/chung';
@@ -18,47 +18,51 @@ import { hien, stopTut, practiceGame, overlay, run, newGoals, paintGoals, paintH
   hitVig, toast, showOver, tutTick, turnCue, bienTick, soTick, veDa } from 'swim/giao-dien';
 import 'swim/dieu-khien';
 import { phatSuKien } from 'swim/xem';
+import { vao, buoc, veDua, suKien } from 'swim/dua';
 
 function start(kind) {
-  stopTut(); paintFish(); R.rollDay(save, todayIso());
-  if (kind === 'daily' && R.dailyStart(save, todayIso())) { S.g = R.dailyGame(todayIso()); persist(); }
+  stopTut(); paintFish(); R.rollDay(save, todayIso()); if (S.duaDon) S.duaDon(); if (!kind && (save.cheDo === 'dua' || save.cheDo === 'nr')) kind = save.cheDo;
+  if (kind === 'dua' || kind === 'nr') vao(kind);
+  else if (kind === 'daily' && R.dailyStart(save, todayIso())) { S.g = R.dailyGame(todayIso()); persist(); }
   else if (kind && typeof kind.practice === 'string') S.g = practiceGame(kind.practice);
   else S.g = R.newGame(null, pickId(), powerOf(pickId())); S.mode = 'play'; S.last = 0; S.shake = 0; S.blink = 0; overlay('');
   for (const v of views.values()) bo(v); views.clear();
   for (const pr of tProps.values()) bo(pr.g); tProps.clear();
   for (const grp of deckProps.values()) bo(grp); deckProps.clear();
   S.chet = 0; stage.classList.remove('chet'); S.lastZone = 'reef'; S.bienCho = null; S.hs = S.hw = 0; S.kl = null; S.klXong = false; S.hitAnim = S.hitSlow = S.fovKick = 0; run.combo = 0; S.combo = 0; newGoals(); banLai(); soDo.xoa(); khungDem = 0;
-  paintHearts(); updateHud(); musicSet(true); unlock(); $('hint').classList.remove('off'); setTimeout(() => $('hint').classList.add('off'), 4500); hien('#goals', 4500); hien('.rnTier', 4500);
+  paintHearts(); updateHud(); musicSet(true); unlock(); $('hint').classList.remove('off'); setTimeout(() => $('hint').classList.add('off'), 4500); if (!S.dua) { hien('#goals', 4500); hien('.rnTier', 4500); }
 }
 $('pauseBtn').onclick = () => { if (S.mode === 'play') showPause(); else if (S.mode === 'paused') { overlay(''); S.mode = 'play'; S.last = 0; } };
 document.addEventListener('visibilitychange', () => { if (document.hidden && S.mode === 'play') showPause(); });
 addEventListener('lumabang', e => { if (e.detail && S.mode === 'play') showPause(); });      // mở bảng Plaza trên game (kit/bang.js)
 // đang có gì để mất (kit/confirm.js): ván đang bơi hoặc tạm dừng; màn chờ, hết ván, tập luyện thì không
-LumaConfirm.risk(() => !S.g || S.g.practice || (S.mode !== 'play' && S.mode !== 'paused') ? null : {lines: [S.g.daily ? 'Thử thách ngày chỉ chơi một lần mỗi ngày: thoát bây giờ là mất lượt hôm nay.' : 'Ván đang chơi sẽ bị bỏ.', 'Vàng đã nhận vẫn giữ.']});
+LumaConfirm.risk(() => !S.g || S.g.practice || S.dua && S.dua.xongSo || (S.mode !== 'play' && S.mode !== 'paused') ? null : {lines: [S.g.daily ? 'Thử thách ngày chỉ chơi một lần mỗi ngày: thoát bây giờ là mất lượt hôm nay.' : 'Ván đang chơi sẽ bị bỏ.', 'Vàng đã nhận vẫn giữ.']});
 // nút Back của điện thoại: đang bơi → tạm dừng → (hỏi) về màn chờ
 LumaBack.add(() => {
   if (S.mode === 'play') { showPause(); return true; }
-  if (S.mode === 'over') { S.g = null; showReady(); return true; }
+  if (S.mode === 'over') { S.veCho(); return true; }
   if (S.mode !== 'paused' || !S.g || S.g.practice) return false;
   LumaConfirm.lose({title: 'Về màn chờ?', okText: 'VỀ MÀN CHỜ'})
-    .then(ok => { if (ok) { stopTut(); S.g = null; showReady(); } });
+    .then(ok => { if (ok) { stopTut(); S.veCho(); } });
   return true;
 });
+S.veCho = () => { if (S.duaDon) S.duaDon(); S.g = null; showReady(); };
 let heartT = 0;                                              // còn 1 tim: tiếng tim đập nhắc nguy hiểm
 function handleEvents() {
   for (const ev of R.drain(S.g)) {
     phatSuKien(ev);
+    if (S.dua && suKien(ev)) continue;
     if (tut) { tutEvent(ev); if (!S.g) break; }
-    if (ev.e === 'pearl') { const nw = performance.now(); S.combo = nw - S.lastPearl < 1500 ? S.combo + 1 : 1; S.lastPearl = nw; run.combo = Math.max(run.combo, S.combo); Snd('pearl', {combo: S.combo}); buzz(S.combo >= 3 ? 14 : 8); spawnSpark(S.g ? S.g.x : 0, fish.position.y); pearlFx(S.combo, ev.pts || R.PEARL_BONUS); }
-    else if (ev.e === 'ring') { Snd('ring'); buzz(18); S.fovKick = 6; spawnSpark(S.g ? S.g.x : 0, fish.position.y + .4); showZoneBanner('TĂNG TỐC HOÀNG KIM', '+25 m · Bất tử 2 giây'); }
-    else if (ev.e === 'chest') { Snd('chest'); buzz([14, 24, 18]); spawnSpark(S.g ? S.g.x : 0, fish.position.y + .3); pearlFx(S.combo + 2, ev.pts || R.PEARL_BONUS * 5); showZoneBanner('KHO BÁU ĐẠI DƯƠNG', '+5 Ngọc Trai'); }
+    if (ev.e === 'pearl') { const nw = performance.now(); S.combo = nw - S.lastPearl < 1500 ? S.combo + 1 : 1; S.lastPearl = nw; run.combo = Math.max(run.combo, S.combo); Snd('pearl', {combo: S.combo}); buzz(S.combo >= 3 ? 14 : 8); spawnSpark(S.g ? S.g.x : 0, fish.position.y); if (S.dua) S.gulp = .2; else pearlFx(S.combo, ev.pts || R.PEARL_BONUS); }
+    else if (ev.e === 'ring') { Snd('ring'); buzz(18); S.fovKick = 6; spawnSpark(S.g ? S.g.x : 0, fish.position.y + .4); if (!S.dua) showZoneBanner('TĂNG TỐC HOÀNG KIM', '+25 m · Bất tử 2 giây'); }
+    else if (ev.e === 'chest') { Snd('chest'); buzz([14, 24, 18]); spawnSpark(S.g ? S.g.x : 0, fish.position.y + .3); if (!S.dua) { pearlFx(S.combo + 2, ev.pts || R.PEARL_BONUS * 5); showZoneBanner('KHO BÁU ĐẠI DƯƠNG', '+5 Ngọc Trai'); } }
     else if (ev.e === 'hit') {
-      Snd('hit', {type: ev.type}); buzz(ev.type === 'wall' ? [60, 30, 60] : 90); if (S.g && S.g.hearts === 1) heartT = .6;
+      Snd('hit', {type: ev.type}); buzz(ev.type === 'wall' ? [60, 30, 60] : 90); if (S.g && S.g.hearts === 1) heartT = .6; if (S.dua) nearPop('MẤT ĐÀ', 'matDa');
       S.shake = calm() ? 0 : .5; S.hitAnim = calm() ? 0 : .55; S.hitSlow = calm() ? 0 : .11; for (let i = 0; i < 14; i++) spawnBub(fish.position.x, fish.position.y + .5, -.6, 1.6);
       spawnSpark(S.g ? S.g.x : 0, fish.position.y + .3);
       hitVig.classList.remove('on'); void hitVig.offsetWidth; hitVig.classList.add('on'); paintHearts();
     }
-    else if (ev.e === 'rampUp') { Snd('rampUp'); buzz(8); showZoneBanner('TẦNG 2 · CẦU NGỌC', 'Đường trên cao · nhiều ngọc trai hơn'); }
+    else if (ev.e === 'rampUp') { Snd('rampUp'); buzz(8); if (!S.dua) showZoneBanner('TẦNG 2 · CẦU NGỌC', 'Đường trên cao · nhiều ngọc trai hơn'); }
     else if (ev.e === 'rampDown') { Snd('rampDown'); }
     else if (ev.e === 'item') { Snd(ev.kind === 'star' ? 'chest' : 'ring'); buzz(16); spawnSpark(S.g ? S.g.x : 0, fish.position.y + .4); toast(ev.kind === 'shield' ? 'Khiên bong bóng: chặn 1 lần va!' : ev.kind === 'magnet' ? 'Nam châm: hút ngọc trai 6 giây!' : 'Sao biển! +10 ngọc trai'); if (ev.kind === 'star') { S.combo = 0; } }
     else if (ev.e === 'shieldBreak') { Snd('pop'); buzz([30, 20, 30]); S.shake = Math.max(S.shake, .25); spawnSpark(S.g ? S.g.x : 0, fish.position.y + .6); toast('Khiên vỡ!'); }
@@ -159,7 +163,7 @@ function duongDi(gg, dist, v) {
 }
 /* cổng san hô vàng: khi còn cách kỷ lục một tầm nhìn thì dựng ở đúng chỗ điểm sẽ bằng kỷ lục (điểm = mét + ngọc nên phải ước theo nhịp ăn ngọc của ván này) */
 function congKyLuc(g, dist) {
-  if (S.klXong || g.practice || g.tut || S.xem || save.best < 300) return; const sc = R.score(g);
+  if (S.klXong || S.dua || g.practice || g.tut || S.xem || save.best < 300) return; const sc = R.score(g);
   if (!S.kl) { const s = dist + (save.best - sc) / Math.max(1, sc / Math.max(60, dist)); if (sc >= save.best) { S.klXong = true; return; } if (s - dist < 62 && s - dist > 30) { let k = s; for (const t of g.turns) if (Math.abs(t.s - k) < 9) k = t.s + 9; S.kl = {s: k}; } return; }
   if (dist > S.kl.s && sc > save.best) { S.klXong = true; Snd('ring'); Snd('gold'); buzz([14, 24, 30]); spawnSpark(g.x, fish.position.y + .5); showZoneBanner('VƯỢT KỶ LỤC', ''); }
 }
@@ -193,8 +197,8 @@ function frame(now) {
     // chia nhỏ để va chạm không xuyên qua khi máy giật; chậm nhẹ lúc vừa va chạm (hit-stop)
     const effDt = S.hitSlow > 0 ? dt * .12 : dt;
     S.hitSlow = Math.max(0, S.hitSlow - dt);
-    let left = effDt; while (left > 0) { const s = Math.min(left, 1 / 60); R.step(S.g, s); left -= s; }
-    const c = S.g.tut || S.g.practice || khungDem++ % 6 && !S.g.over ? null : R.claim(save, S.g, homNay(now));      // 10 lần mỗi giây là đủ
+    let left = effDt; while (left > 0) { const s = Math.min(left, 1 / 60); if (S.dua) buoc(s); else R.step(S.g, s); left -= s; }
+    const c = S.dua || S.g.tut || S.g.practice || khungDem++ % 6 && !S.g.over ? null : R.claim(save, S.g, homNay(now));      // 10 lần mỗi giây là đủ
     if (c && c.granted > 0) { hien('.rnTier'); hien('.rnGold'); addGold(c.granted); if (window.LumaGold) LumaGold.gain(c.granted, { from: { x: innerWidth / 2, y: innerHeight * .4 } }); persist(); toast(c.fromPearl > 0 ? 'Thưởng ngọc trai +' + c.granted + ' Vàng!' : '+' + c.granted + ' Vàng'); beep(1040, .1, 'sine', .08); beep(1560, .16, 'sine', .07, .08); }
     handleEvents(); tutTick(); if (S.g) { updateHud(); congKyLuc(S.g, S.g.dist); }
   }
@@ -242,6 +246,7 @@ function frame(now) {
       if (S.spkLife <= 0) { for (let i = 0; i < SPK_N; i++) spkPos[i * 3 + 1] = -99; spkGeo.attributes.position.needsUpdate = true; }
     }
   }
+  veDua(dt, tt);
   if (S.g) {
     seen.clear(); pearlBegin(); vatDau(); S.sn = 0;
     for (const o of S.g.obs) {
@@ -298,7 +303,7 @@ function frame(now) {
   { const k = S.mk * S.mk * (3 - 2 * S.mk); camera.position.set((cam.x + sh + S.mepX * .5) * (1 - k), cam.y + sh + (1.95 - cam.y) * k, cam.z + (4.5 - cam.z) * k); camera.lookAt(cam.nx * (1 - k), cam.ny + (.35 - cam.ny) * k, -9 + 9 * k); }
   camera.rotation.z += cam.r;
   const curZone = R.zoneAt(dist, S.g);
-  if (S.mode === 'play' && curZone !== S.lastZone && !(S.g && S.g.zoneFrom > dist)) {
+  if (S.mode === 'play' && !S.dua && curZone !== S.lastZone && !(S.g && S.g.zoneFrom > dist)) {
     S.lastZone = curZone;
     if (curZone === 'cave') showZoneBanner('HANG SAN HÔ PHÁT SÁNG', 'Tầm nhìn huyền ảo · tập trung né chướng ngại');
     else if (curZone === 'current') showZoneBanner('DÒNG HẢI LƯU', 'Tăng tốc +18%');
@@ -312,7 +317,7 @@ function frame(now) {
   mauNuoc(dist, curZone, dt, bong);
   if (window.SwimSound) {                                    // nhạc và không gian vang theo lúc chơi; lặn, va, kiệt sức thì đục tiếng
     if (bgmOn && choi) SwimSound.lop({nhanh: Math.min(1, dist / 1500), cao: S.g.boostT > 0 || S.g.luot > 0 || R.nhipAt(dist, S.g) === 'don' ? 1 : Math.max(S.g.da * .7, R.nhipAt(dist, S.g) === 'cang' ? .6 : 0), tim1: S.g.hearts === 1});
-    SwimSound.vung(curZone); SwimSound.duc(!choi ? 0 : S.chet > 0 ? Math.min(1, S.chet) : Math.max(deep * .55, S.g.chamT / R.CHAM_T * .8));
+    SwimSound.vung(curZone); SwimSound.duc(!choi ? 0 : S.chet > 0 ? Math.min(1, S.chet) : Math.max(deep * .55, Math.min(1, S.g.chamT / R.CHAM_T) * .8));
   }
   // bong bóng
   if (!calm()) { bubbles.visible = true; for (let i = 0; i < BUB; i++) { bubPos[i * 3 + 1] += bubSpd[i] * dt; bubPos[i * 3 + 2] += (choi ? vNay : 2) * dt; if (bubPos[i * 3 + 1] > 7 || bubPos[i * 3 + 2] > 7) { bubPos[i * 3 + 1] = 0; bubPos[i * 3 + 2] = -52; bubPos[i * 3] = (Math.random() - .5) * 14; } } bubGeo.attributes.position.needsUpdate = true; } else bubbles.visible = false;
@@ -370,8 +375,8 @@ S.bangDo = () => {
     'độ nét ' + f(scale, 2) + (t.net.length ? ' · đổi: ' + t.net.map(n => f(n[0], 2) + '@' + n[1] + 'm').join(' ') : ' · không đổi') + (net.thoi ? ' · giảm nét không giúp' : ''), 'vẽ ' + $('cv').width + '×' + $('cv').height + ' · màn ' + innerWidth + '×' + innerHeight + ' ×' + devicePixelRatio + ' · ' + gfx, gpu, navigator.userAgent.replace(/^Mozilla\/5\.0 /, ''), 'Chạm bảng này để đóng'].join('\n');
   el.onclick = () => el.remove(); stage.appendChild(el);
 };
-if (Q.has('fps')) window.__swim = {get g() { return S.g; }, R, dungCa, LOAI, renderer, fishSpr, THREE, scene, camera, get spr() { return [sprKey, !!m3d, m3d && m3d.visible, pickId()]; }};      // chỉ để kiểm thử (?fps)
-applyCosmetics(); paintHearts(); updateHud(); paintFish(); showReady();
+if (Q.has('fps')) window.__swim = {S, get g() { return S.g; }, R, dungCa, LOAI, renderer, fishSpr, THREE, scene, camera, get spr() { return [sprKey, !!m3d, m3d && m3d.visible, pickId()]; }};      // chỉ để kiểm thử (?fps)
+applyCosmetics(); paintHearts(); updateHud(); paintFish(); showReady(); if (save.cheDo === 'dua') S.napCaDua();
 // từ sảnh vào: màn nước (kit/scene.js) chờ mọi hình nạp xong và vẽ được vài khung (shader biên dịch xong) mới mở
 if (window.LumaScene && LumaScene.wait) LumaScene.wait(new Promise(r => { const m = THREE.DefaultLoadingManager, cu = m.onLoad; m.onLoad = () => { if (cu) cu(); let n = 0; requestAnimationFrame(function f() { ++n < 4 ? requestAnimationFrame(f) : r(); }); }; }));
 requestAnimationFrame(frame);
@@ -381,5 +386,5 @@ window.LUMA_SWIM = {so: () => soDo.tong(), am: () => !!S.am && !amCho.length, pe
   if (!a.length) return null; const avg = a.reduce((s, x) => s + x, 0) / a.length;
   return {frames: a.length, fps: +(1000 / avg).toFixed(1), avgMs: +avg.toFixed(2), p95Ms: +a[Math.floor(a.length * .95)].toFixed(1), worstMs: +a[a.length - 1].toFixed(1), renderMs: +S.renderMs.toFixed(2), scale: +scale.toFixed(2), calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, texs: renderer.info.memory.textures, jank: a.filter(x => x > 33).length};
 }, game: () => S.g, mode: () => S.mode, gfx: () => gfx, over: () => showOver(), get save() { return save; }};
-window.SWIM = {get g() { return S.g; }, get mode() { return S.mode; }, start, R, info: () => renderer.info.render};
+window.SWIM = {get g() { return S.g; }, get dua() { return S.dua; }, get mode() { return S.mode; }, start, R, info: () => renderer.info.render};
 S.start = start;
