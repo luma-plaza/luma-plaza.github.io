@@ -280,7 +280,7 @@ const hlAmt = {};                  // độ sáng từng khu (mượt)
 function setHL(id) {
   if (id === hl) return; hl = id; if (id && window.LumaSound && mode === 'idle') LumaSound.hover();
   const s = id && STATIONS.find(k => k.id === id);
-  $('name').innerHTML = s ? s.name + '<small>' + s.tag + '</small>' : '<small>Chạm vào một khu để vào</small>';
+  $('name').innerHTML = s ? s.name + '<small>' + s.tag + '</small>' : '<small></small>';
   $('name').classList.toggle('on', !!s);
 }
 const GLOW = new THREE.Color(0xffc860);
@@ -580,7 +580,7 @@ addEventListener('message', e => {
     $('vGold').textContent = fmt(h.gold); $('vChips').textContent = fmt(h.chips); $('meLv').textContent = h.lv;
     if ($('meName')) $('meName').textContent = h.name || 'Bạn';
     if ($('meXp')) $('meXp').style.width = h.xpPct || '0%';
-    if ($('meSub')) $('meSub').textContent = h.sub || ('Cấp Plaza ' + h.lv);
+    if ($('meSub')) $('meSub').textContent = h.sub || ('Cấp ' + h.lv);
     $('btnMe').style.setProperty('background-image', 'url(' + h.avatar + ')', 'important'); // important: luật nút chung của aaa.css đặt nền none!important
     if (old && old.gold !== h.gold) { const b = $('btnGold'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
     if ($('dotDaily')) $('dotDaily').hidden = !h.dailyReady;

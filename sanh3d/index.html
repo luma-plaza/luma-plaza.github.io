@@ -128,6 +128,21 @@
   #wbStore button{background:#000;box-shadow:inset 0 0 0 1px #635e69;text-align:left}
   #wbStore small{display:block;font-size:9px;font-weight:600;opacity:.75}
   #wbMark{background:none;color:#fde1a8!important}
+
+  /* chữ và ví to hơn trên điện thoại */
+  #top{height:78px;padding:10px 14px;gap:12px}
+  #top2{top:calc(env(safe-area-inset-top) + 88px)}
+  .me{width:56px;height:56px}
+  .me b{min-width:24px;height:24px;font-size:13px;line-height:24px;border-radius:12px}
+  .who{gap:6px}.who b{font-size:18px}.who small{font-size:13px;font-weight:700}.who .xp{height:6px;max-width:140px}
+  .purse{gap:7px}.cur{min-width:118px;height:34px;min-height:34px;padding-left:34px;border-radius:17px}
+  .cur img{width:38px;height:38px;margin-top:-19px;left:-9px}.cur span{font-size:19px}
+  .tag .gem{width:40px;height:40px}.tag .gem svg{width:21px;height:21px}.tag b{font-size:13.5px}
+  #name{font-size:27px}#name small{font-size:15px}
+  .cur::before{content:'';position:absolute;inset:-5px -8px}
+  #go{min-height:56px;font-size:19px}
+  .hint{font-size:15px}
+  .pill{font-size:15px}
 </style>
 <link rel="stylesheet" href="../kit/aaa.css?v=159">
 </head>
@@ -141,14 +156,14 @@
 <div id="wrap">
   <canvas id="cv" aria-label="Sảnh 3D LUMA Plaza"></canvas>
   <div id="grade" aria-hidden="true"></div>
-  <div id="lpVer" style="position:absolute;right:10px;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:12;pointer-events:none;font:600 10.5px/1 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:.04em;color:rgba(255,244,210,.78);text-shadow:0 1px 3px #000">v0.3.0 · build lpz-v275</div>
+  <div id="lpVer" style="position:absolute;right:10px;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:12;pointer-events:none;font:600 10.5px/1 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:.04em;color:rgba(255,244,210,.78);text-shadow:0 1px 3px #000">v0.3.0 · build lpz-v281</div>
   <div id="tags" aria-hidden="true"></div>
   <div class="hud" id="top">
     <button class="me" id="btnMe" aria-label="Hồ sơ"><b id="meLv">1</b></button>
     <button class="who" id="btnWho" aria-label="Thông tin người chơi">
       <b id="meName">Bạn</b>
       <div class="xp"><i id="meXp" style="width:0%"></i></div>
-      <small id="meSub">Cấp Plaza 1 · Khách</small>
+      <small id="meSub">Cấp 1</small>
     </button>
     <div class="purse">
       <button class="cur" id="btnChip" aria-label="Chip Poker"><img src="../img/chip.webp" alt=""><span id="vChips">0</span></button>
@@ -156,12 +171,12 @@
     </div>
   </div>
   <div class="hud" id="top2">
-    <a class="go3dBtn" href="../index.html?lobby=2d" id="back">✦ Sảnh 2D</a>
+    <a class="go3dBtn" href="../index.html?lobby=2d" id="back" aria-label="Về Sảnh 2D"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 10h16M10 10v10"/></svg><b style="font:900 18px/1 inherit;margin-left:6px">2D</b></a>
     <div id="fps" aria-hidden="true"></div>
   </div>
   <div class="hint" id="hint" hidden></div>
   <div class="hud" id="bottom">
-    <div id="name"><small>Chạm vào một khu để vào</small></div>
+    <div id="name"><small></small></div>
     <div id="sr" class="sr" role="group" aria-label="Các khu"></div>
   </div>
   <iframe id="panel" title="Bảng Plaza" allowtransparency="true"></iframe>
@@ -186,6 +201,6 @@
 <script src="../core/plaza.js"></script>
 <script src="../plaza/webbar.js"></script>
 <script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>
-<script type="module" src="sanh3d.js?v=113"></script>
+<script type="module" src="sanh3d.js?v=115"></script>
 </body>
 </html>

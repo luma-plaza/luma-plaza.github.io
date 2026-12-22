@@ -15,7 +15,7 @@
 <title>LUMA PLAZA</title>
 <link rel="preload" href="fonts/baloo2-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="kit/kit.css?v=97">
-<link rel="stylesheet" href="plaza/plaza.css?v=124">
+<link rel="stylesheet" href="plaza/plaza.css?v=128">
 <link rel="stylesheet" href="kit/aaa.css?v=159">
 <script src="kit/fullscreen.js?v=1"></script>
 <script src="kit/dragscroll.js?v=1"></script>
@@ -50,7 +50,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
       <div class="who" id="lWho">
         <b id="lName">Bạn</b>
         <div class="xp"><i id="lXp" style="width:0%"></i></div>
-        <small id="acctBadge">Cấp Plaza 1 · Khách</small>
+        <small id="acctBadge">Cấp 1</small>
       </div>
       <div class="purse">
         <span id="btnChip" role="button" aria-label="Chip Poker"><i class="chipI"></i><b id="vChips">20K</b></span>
@@ -73,19 +73,16 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
       </div>
 
       <div class="sec">
-        <div class="pill p1"><i class="pi img" style="--ic:url(../img/i6-lobby.webp)"></i>SẢNH PLAZA</div>
-        <button class="go3dBtn" id="btnGo3d" type="button">✦ Sảnh 3D</button>
+        <div class="pill p1" aria-label="Sảnh Plaza"><i class="pi img" style="--ic:url(../img/i6-lobby.webp)"></i></div>
+        <button class="go3dBtn" id="btnGo3d" type="button" aria-label="Vào Sảnh 3D"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg><b>3D</b></button>
       </div>
       <div id="featured"></div>
       <div id="zones"></div>
 
-      <div class="tipbox">
-        <b>Trung tâm LUMA Plaza</b>
-        <span id="vaultInfo">Tài khoản Google, điểm danh 7 ngày, bạn bè, góp ý và cài đặt chung nằm tại đây — mọi game trong Sảnh Plaza đều thưởng Vàng khi chơi.</span>
-      </div>
+<span id="vaultInfo" hidden></span><span id="syncTag" hidden></span>
     </div>
 
-    <div id="lpVer" style="text-align:center;padding:4px 0 6px;font:600 10.5px/1 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:.05em;color:rgba(255,244,210,.52);text-shadow:0 1px 3px #000">v0.3.0 · build lpz-v275</div>
+    <div id="lpVer" style="text-align:center;padding:4px 0 6px;font:600 10.5px/1 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:.05em;color:rgba(255,244,210,.52);text-shadow:0 1px 3px #000">v0.3.0 · build lpz-v281</div>
     <!-- Thanh 5 thẻ đáy ghi rõ Plaza -->
     <nav id="ltabs" aria-label="Điều hướng LUMA Plaza">
       <button data-tab="vault"><span class="ti" style="background-image:url(img/i6-chest.webp)"></span>Kho Vàng</button>
@@ -295,6 +292,6 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
 <script src="core/plaza.js"></script>
 <script src="plaza/webbar.js"></script>
 <script src="kit/quests.js?v=6"></script>
-<script src="plaza/plaza.js?v=138"></script>
+<script src="plaza/plaza.js?v=140"></script>
 </body>
 </html>

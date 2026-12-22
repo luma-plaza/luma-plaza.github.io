@@ -331,7 +331,7 @@
     L.innerHTML = `<div class="frDet">
       <button class="frBack" data-a="back">‹ Danh sách bạn</button>
       <div class="frBig"><div class="av" style="background-image:url(${esc(avatarUrl(f.av === 'photo' ? 'p1' : f.av))})"></div>
-        <b>${esc(f.name)}</b><small>Cấp Plaza ${f.lv | 0}</small><em class="${f.on || f.room ? 'frOn' : ''}">${live}</em></div>
+        <b>${esc(f.name)}</b><small>Cấp ${f.lv | 0}</small><em class="${f.on || f.room ? 'frOn' : ''}">${live}</em></div>
       <div class="frAct">${f.room ? `<button class="gold" data-a="go" data-r="${esc(f.room.code)}">Vào cùng</button>` : ''}<button data-a="rm">Hủy kết bạn</button></div>
       <div class="frPing"><small>Mời chơi nhanh</small>${GAME_PING.map(([k, n]) => `<button data-a="ping" data-g="${k}">${n}</button>`).join('')}</div>
       <p class="frMeta">Mã bạn: <b>${esc(fmtCode(f.code))}</b>${since ? ' · Bạn từ ' + since : ''}</p>
@@ -496,7 +496,7 @@
     $('zones').hidden = !others.length;
     $('zones').innerHTML = others.map(g => `<button class="zCard" data-gid="${g.id}">
       <div class="zArt" style="--art:url(${ART[g.id] || '../img/zone-adventure.webp'})"></div>
-      <span class="zReward"><i class="goldI"></i>Kiếm Vàng</span>
+      <span class="zReward" aria-label="Kiếm Vàng"><i class="goldI"></i></span>
       <div class="zn"><b>${esc(g.name)}</b><small>${esc(g.sub.split('·')[0].trim())}</small></div>
       <span class="zBtn">${g.status === 'live' ? 'VÀO CHƠI' : esc(g.badge)}</span>
     </button>`).join('');
@@ -611,7 +611,7 @@
     const cap = $('capBox');
     if (loggedIn() && st.cap) {
       cap.hidden = false;
-      cap.innerHTML = `Hạn mức đồng bộ offline hôm nay (${esc(st.cap.day)} UTC):<br>Còn <b>${C.fmt(st.cap.goldLeft)}/${C.fmt(st.cap.maxGold)}</b> vàng · <b>${C.fmt(st.cap.chipsLeft)}/${C.fmt(st.cap.maxChips)}</b> chip.`;
+      cap.innerHTML = `<i class="goldI"></i><b>${C.fmt(st.cap.goldLeft)}/${C.fmt(st.cap.maxGold)}</b> <i class="chipI"></i><b>${C.fmt(st.cap.chipsLeft)}/${C.fmt(st.cap.maxChips)}</b>`; cap.title = 'Hạn mức đồng bộ hôm nay (UTC ' + esc(st.cap.day) + ')';
     } else cap.hidden = true;
   }
 
@@ -636,11 +636,9 @@
     $('lMyLv').textContent = prog.lv;
     $('lXp').style.width = prog.pct + '%';
     $('lName').textContent = heroName();
-    $('acctBadge').textContent = `Cấp Plaza ${prog.lv} · ` + (on ? 'VAULT' : 'Khách');
-    if ($('syncTag')) $('syncTag').textContent = on ? 'VAULT · Chơi nào cũng có Vàng' : 'Chơi game nào cũng có Vàng';
-    $('vaultInfo').textContent = on
-      ? `Đã nối tài khoản ${acct.email || 'Google'}. Điểm danh, bạn bè, góp ý và cài đặt chung áp dụng cho mọi game trong Sảnh Plaza.`
-      : 'Tài khoản Google, điểm danh theo lịch tháng, bạn bè, góp ý và cài đặt chung nằm tại đây — mọi game trong Sảnh Plaza đều thưởng Vàng khi chơi.';
+    $('acctBadge').textContent = `Cấp ${prog.lv}` + (on ? ' ✓' : '');
+    
+
     $('acctOut').hidden = on;
     $('acctOn').hidden = !on;
     if (on) {
@@ -657,7 +655,7 @@
     if (EMBED) {
       const td = today(), ci = st.checkin || {}, info = C.parseDay(td);
       toParent({ hud: { gold: st.gold, chips: st.chips, lv: prog.lv, avatar: avatarUrl(heroArt()).replace(/^img\//, '../img/'), name: heroName(),
-        xpPct: $('lXp') ? $('lXp').style.width : '0%', sub: $('acctBadge') ? $('acctBadge').textContent : 'Cấp Plaza 1 · Khách',
+        xpPct: $('lXp') ? $('lXp').style.width : '0%', sub: $('acctBadge') ? $('acctBadge').textContent : 'Cấp 1',
         dailyReady: !(ci.month === info.ym && (ci.days || []).indexOf(info.d) >= 0) && ls.get('lpCiSeen') !== td, luckyN: luckyLeft(), friendsN: Number(($('frN') && !$('frN').hidden && $('frN').textContent) || 0), questN: qUnseen() + aUnseen() } });
     }
   }
@@ -742,7 +740,7 @@
     if (LQ) {
       const P = LQ.profile(localStorage, today()), c = P.cur, g = k => P.per[k] || { done: 0, all: 0 }, f = C.fmt;
       $('pfPct').textContent = P.pct + '%'; $('pfPctBar').style.width = P.pct + '%';
-      $('pfAchTxt').textContent = `${P.ach.done}/${P.ach.all} thành tựu · đã nhận ${P.ach.gold}/${P.ach.goldAll} Vàng`;
+      $('pfAchTxt').innerHTML = `<svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8.5 20h7"/></svg>${P.ach.done}/${P.ach.all} <i class="goldI"></i>${P.ach.gold}/${P.ach.goldAll}`;
       const row = (name, stat, k) => `<div class="pfG"><div class="pfGh"><b>${name}</b><em>${g(k).done}/${g(k).all} thành tựu</em></div><small>${stat}</small><div class="pfBar"><i style="width:${g(k).all ? Math.round(100 * g(k).done / g(k).all) : 0}%"></i></div></div>`;
       $('pfGames').innerHTML =
         row('LUMA PLAZA', `Cấp ${prog.lv} · điểm danh ${c['plaza.checkin']} ngày tháng này`, 'plaza') +
@@ -997,7 +995,7 @@
       dl.after(d);
     }
     paintClaimAll();
-    { const P = LQ.profile(localStorage, today()); $('achPct').textContent = P.pct + '%'; $('achBar').style.width = P.pct + '%'; $('achTxt').textContent = `${P.ach.done}/${P.ach.all} thành tựu · đã nhận ${P.ach.gold}/${P.ach.goldAll} Vàng`; }
+    { const P = LQ.profile(localStorage, today()); $('achPct').textContent = P.pct + '%'; $('achBar').style.width = P.pct + '%'; $('achTxt').innerHTML = `<svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8.5 20h7"/></svg>${P.ach.done}/${P.ach.all} <i class="goldI"></i>${P.ach.gold}/${P.ach.goldAll}`; }
     const al = $('qaList'); al.innerHTML = '';
     const order = v.ach.slice().sort((a, b) => (a.claimed - b.claimed) || (b.done - a.done) || ((b.prog / b.n) - (a.prog / a.n)));
     order.forEach((a, i) => al.appendChild(qRow({ no: i + 1, title: a.t, sub: a.game, n: a.n, prog: a.prog, g: a.g, gold: a.gold, done: a.done, claimed: a.claimed, onClaim: () => questClaim('ach', a.id), onGo: GAME_GO[a.g] ? () => go(GAME_GO[a.g]) : null })));
@@ -1054,7 +1052,7 @@
     [['qAllQ', 'quest'], ['qAllA', 'ach']].forEach(([id, grp]) => {
       const b = $(id); if (!b) return; const c = claimableAll(grp);
       b.hidden = c.n < 2;                          // một phần thưởng thì nút riêng của nó là đủ
-      b.textContent = `Nhận tất cả (${c.n}) · +${c.gold} Vàng` + (c.chips ? ` · +${C.fmt(c.chips)} Chip` : '');
+      b.innerHTML = `Nhận ${c.n}  +${c.gold}<i class="goldI"></i>` + (c.chips ? ` +${C.fmt(c.chips)}<i class="chipI"></i>` : ''); b.setAttribute('aria-label', 'Nhận tất cả phần thưởng');
       b.onclick = () => claimAll(grp);
     });
   }

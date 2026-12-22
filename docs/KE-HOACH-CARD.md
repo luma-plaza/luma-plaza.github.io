@@ -66,7 +66,7 @@ Soạn 22/12/2026. **LUMA CARD = game `poker/`** (đổi tên hiển thị ngày
 | # | Việc | Xong khi |
 |---|---|---|
 | E1 | `LUMA_POKER.perf()` (FPS, khung chậm nhất, thời gian vẽ) và tự hạ hiệu ứng khi dưới ngưỡng. | Có số đo ghi vào `TRANG-THAI.md` |
-| E2 | Rà `audit-ui` ba cỡ màn ở **bàn đang chơi** (chưa kiểm sau đợt "độ đọc": nút hành động, Tip/Chat/xếp hạng tay, tiêu đề phòng). | "KHÔNG THẤY LỖI CƠ BẢN" cả ba cỡ |
+| E2 ✔ 22/12 | Rà `audit-ui` ba cỡ màn ở **bàn đang chơi** (chưa kiểm sau đợt "độ đọc": nút hành động, Tip/Chat/xếp hạng tay, tiêu đề phòng). | "KHÔNG THẤY LỖI CƠ BẢN" cả ba cỡ |
 | E3 | Sếp thử trên Android/iPhone thật, ghi lỗi vào một chỗ. | Danh sách lỗi có thứ tự |
 
 ## 8. Thứ tự đề xuất

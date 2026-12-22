@@ -231,6 +231,10 @@
   }
 
   const IC = {
+    lock: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+    fang: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c3 2 5 3 8 3s5-1 8-3c-1 6-4 11-8 14-4-3-7-8-8-14z"/></svg>',
+    info: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>',
+    give: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h12M11 6l6 6-6 6M20 5v14"/></svg>',
     bowl: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11h18a9 9 0 0 1-18 0zM8 7c0-1.5 1-1.5 1-3M12 7c0-1.5 1-1.5 1-3M16 7c0-1.5 1-1.5 1-3"/></svg>',
     ok: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
     brush: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4c-5 2-9 6-11 10l3 3c4-2 8-6 8-13zM9 14c-3 0-4 2-4 4 0 1-1 2-2 2 3 1 8 0 8-4"/></svg>',
@@ -338,23 +342,22 @@
     }
 
     if (tab === 'shop') {
-      body.innerHTML = `<div class="sgBar"><button class="miniBtn" data-shop-guide="1">✦ Hướng dẫn độ hiếm &amp; nuôi cá</button></div>` + A.SPECIES.map(sp => {
+      body.innerHTML = `<div class="sgBar"><button class="miniBtn" data-shop-guide="1" aria-label="Hướng dẫn độ hiếm và nuôi cá">${IC.info}</button></div>` + A.SPECIES.map(sp => {
         const lockedLv = sp.lv > st.level;
         const okTank = A.canPlaceInTank(st.activeTank, sp.id);
         const tkState = st.tanks[st.activeTank];
         const canBuy = !lockedLv && okTank && w.gold >= sp.cost && list.length < tkState.slots;
         const fd = A.foodById(sp.food);
         const homeTank = A.tankById(sp.tank);
-        const badge = sp.predator ? '<span class="tagPred">⚠ Săn mồi</span>' : sp.prey ? '<span class="tagPrey">Cá mồi</span>' : '';
-        const tkTag = `<span class="tagTank">${sp.prey ? 'Mọi bể' : homeTank.short}</span>`;
-        const label = lockedLv ? `Cấp ${sp.lv}` : !okTank ? homeTank.short : `Mua ${sp.cost}<i class="gI"></i>`;
+        const badge = sp.predator ? `<span class="tagPred" title="Cá săn mồi: ăn cá nhỏ cùng bể" aria-label="Cá săn mồi">${IC.fang}</span>` : sp.prey ? '<span class="tagPrey" title="Cá mồi">·</span>' : '';
+        const label = lockedLv ? `${IC.lock}${sp.lv}` : !okTank ? `${IC.lock}${homeTank.short}` : `${sp.cost}<i class="gI"></i>`;
         const rar = sp.cost >= 60 ? 'legend' : sp.cost >= 8 ? 'rare' : 'common';
         return `<div class="card fcard r-${rar} ${lockedLv || !okTank ? 'locked' : ''}">
           <div class="fArt">${fishSprite(sp)}</div>
           <b class="fName">${sp.name}</b>
-          <div class="fTags">${badge} ${tkTag}</div>
-          <small>Ăn ${fd.short} · Lớn ${fmtTime(sp.growSec)}<br>Bán ${sp.sell}<i class="gI"></i></small>
-          <button class="miniBtn buy ${lockedLv || !okTank ? 'ghost' : ''}" data-buy="${sp.id}" ${canBuy ? '' : 'disabled'}>${!lockedLv && okTank ? '<i class="goldDot"></i>' : ''}${label}</button>
+          <div class="fTags">${badge}</div>
+          <small class="fInfo"><img class="fdI" src="food/${fd.id}.webp" alt="${fd.name}" title="${fd.name}">${IC.clock}${fmtTime(sp.growSec)}<span class="fSell" title="Giá bán">${sp.sell}<i class="gI"></i></span></small>
+          <button class="miniBtn buy ${lockedLv || !okTank ? 'ghost' : ''}" data-buy="${sp.id}" ${canBuy ? '' : 'disabled'} aria-label="${lockedLv ? 'Mở khóa ở cấp ' + sp.lv : !okTank ? 'Cần bể ' + homeTank.name : 'Mua ' + sp.name + ' giá ' + sp.cost + ' Vàng'}">${label}</button>
         </div>`;
       }).join('');
       return;
@@ -362,17 +365,17 @@
 
     if (tab === 'orders') {
       const doneAll = st.orders.every(o => o.claimed);
-      const head = `<div class="card summary"><div class="cardMain"><b>Thưởng hoàn thành</b><small>${doneAll ? 'Đã hoàn thành cả 3 đơn (+5 Vàng)!' : 'Xong cả 3 đơn nhận thêm +5 Vàng.'}</small></div></div>`;
+      const head = `<div class="card summary ordSum" title="Xong cả 3 đơn nhận thêm +5 Vàng" aria-label="Xong cả 3 đơn nhận thêm 5 Vàng"><span class="ordDots">${st.orders.map(o => `<i class="${o.claimed ? 'on' : ''}"></i>`).join('')}</span><b>${doneAll ? IC.ok : '+5<i class="gI"></i>'}</b></div>`;
       body.innerHTML = head + st.orders.map(o => {
         const sp = A.byId(o.speciesId);
         const match = !o.claimed && st.fish.find(f => f.mature && f.speciesId === o.speciesId && (o.variant !== 'gold' || A.isMutant(f.variant)));
         const req = o.variant === 'gold' ? `${sp.name} (Biến dị)` : sp.name;
         return `<div class="card">
           <div class="cardMain">
-            <b>${fishSprite(sp, o.variant === 'gold' ? 'gold' : 'normal')}Cần ${o.need} ${req} (${o.done}/${o.need})</b>
-            <small>Thưởng: +${o.reward} Vàng</small>
+            <b title="${req}">${fishSprite(sp, o.variant === 'gold' ? 'gold' : 'normal')}<span class="ordN">×${o.need}</span>${o.variant === 'gold' ? '<span class="ordMut" title="Biến dị">✦</span>' : ''}<em class="ordP">${o.done}/${o.need}</em></b>
+            <small class="ordR">+${o.reward}<i class="gI"></i></small>
           </div>
-          ${o.claimed ? '<button class="miniBtn ghost" disabled>Đã xong</button>' : `<button class="miniBtn" data-deliver="${o.id}" data-fid="${match ? match.id : ''}" ${match ? '' : 'disabled'}>${match ? 'Giao 1 con' : 'Chưa có'}</button>`}
+          ${o.claimed ? `<button class="miniBtn ghost" disabled aria-label="Đã xong">${IC.ok}</button>` : `<button class="miniBtn" data-deliver="${o.id}" data-fid="${match ? match.id : ''}" ${match ? '' : 'disabled'} aria-label="${match ? 'Giao 1 con' : 'Chưa có cá phù hợp'}">${match ? IC.give : IC.lock}</button>`}
         </div>`;
       }).join('');
       return;
@@ -386,11 +389,11 @@
           <div class="cardMain">
             <b>${sp.name}</b>
             <div class="bookDots">
-              <span class="bDot ${e.normal ? 'on' : ''}">${fishSprite(sp, 'normal')}Thường</span>
-              <span class="bDot ${e.gold ? 'on' : ''}">${fishSprite(sp, 'gold')}Hoàng kim</span>
-              <span class="bDot ${e.rainbow ? 'on' : ''}">${fishSprite(sp, 'rainbow')}Cầu vồng</span>
-              <span class="bDot opt ${e.crystal ? 'on' : ''}">${fishSprite(sp, 'crystal')}Pha lê</span>
-              <span class="bDot opt ${e.silver ? 'on' : ''}">${fishSprite(sp, 'silver')}Ánh bạc</span>
+              <span class="bDot ${e.normal ? 'on' : ''}" title="Thường">${fishSprite(sp, 'normal')}</span>
+              <span class="bDot ${e.gold ? 'on' : ''}" title="Hoàng kim">${fishSprite(sp, 'gold')}</span>
+              <span class="bDot ${e.rainbow ? 'on' : ''}" title="Cầu vồng">${fishSprite(sp, 'rainbow')}</span>
+              <span class="bDot opt ${e.crystal ? 'on' : ''}" title="Pha lê">${fishSprite(sp, 'crystal')}</span>
+              <span class="bDot opt ${e.silver ? 'on' : ''}" title="Ánh bạc">${fishSprite(sp, 'silver')}</span>
             </div>
           </div>
           ${e.claimed ? '<button class="miniBtn ghost" disabled>Đã nhận</button>' : `<button class="miniBtn" data-book="${sp.id}" ${full ? '' : 'disabled'}>+${sp.bookBonus}<i class="gI"></i></button>`}

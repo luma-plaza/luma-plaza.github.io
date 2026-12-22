@@ -36,7 +36,8 @@
     s.stack -= a; p.bet += a; p.total += a; if (s.stack === 0) p.allin = true; return a;
   }
 
-  function startHand(T, rng) {
+  // fixedDeck (tùy chọn, chỉ dùng cho bài hướng dẫn): bộ bài xếp sẵn, lá rút đầu tiên nằm cuối mảng.
+  function startHand(T, rng, fixedDeck) {
     rng = rng || K.cryptoRng();
     var n = N(T), ready = []; for (var i = 0; i < n; i++) if (seated(T, i)) ready.push(i);
     if (ready.length < 2) throw new Error('cần ít nhất 2 người còn chip');
@@ -44,7 +45,7 @@
     if (T.handNo === 0) T.button = T.button >= 0 && seated(T, T.button) ? T.button : ready[0];
     else T.button = nextFrom(T, T.button, function (j) { return seated(T, j); });
     T.handNo++;
-    var H = T.hand = { n: T.handNo, deck: K.deck(rng), board: [], hole: {}, p: [], street: 0, highBet: 0, minRaise: T.bb, level: 0, toAct: -1,
+    var H = T.hand = { n: T.handNo, deck: fixedDeck ? fixedDeck.slice() : K.deck(rng), board: [], hole: {}, p: [], street: 0, highBet: 0, minRaise: T.bb, level: 0, toAct: -1,
       done: false, result: null, events: [], lastAggr: -1 };
     for (i = 0; i < n; i++) H.p.push(seated(T, i) ? { in: true, folded: false, allin: false, bet: 0, total: 0, acted: false, seen: 0 } : null);
     var ev = H.events, heads = ready.length === 2;
