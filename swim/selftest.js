@@ -234,8 +234,7 @@ test('chướng ngại ở làn khác không đụng mình', () => {
 
 test('không nhảy và lặn chồng nhau, không nhảy lúc đang nhảy', () => {
   const g = R.newGame(seeded(1)); clear(g);
-  assert.ok(R.jump(g)); assert.ok(!R.jump(g)); assert.ok(!R.dive(g));
-  run(g, 1); assert.ok(R.dive(g));
+  assert.ok(R.jump(g)); assert.ok(!R.jump(g)); assert.ok(R.dive(g)); eq(g.jumpT, 0); assert.ok(!R.dive(g)); assert.ok(R.jump(g)); eq(g.diveT, 0);
 });
 
 test('Vàng: đạt mốc thì nhận ngay, mỗi mốc một lần, theo tổng của mốc', () => {
@@ -308,13 +307,41 @@ test('"Sát nút": né rất gần báo sự kiện near; né rộng thì không
   g = R.newGame(seeded(4)); clear(g); put(g, 'rock', 0, 7); assert.strictEqual(nears(g, 2), 0); assert(g.hearts < 3);
 });
 
-test('đệm lệnh: vuốt nhảy/lặn hơi sớm khi đang nhảy/lặn vẫn được làm ngay khi xong; quá cũ thì bỏ', () => {
-  let g = R.newGame(seeded(5)); clear(g); R.jump(g); R.drain(g);
-  run(g, .5); assert(g.jumpT > 0 && g.jumpT < .15);
-  eq(R.dive(g), false, 'đang nhảy chưa lặn được'); run(g, .2);                      // nhảy xong → lệnh lặn đã đệm được thực hiện
-  assert(g.diveT > 0 || R.drain(g).some(e => e.e === 'dive'), 'lệnh đệm được làm');
-  g = R.newGame(seeded(6)); clear(g); R.jump(g); run(g, .1); R.dive(g); run(g, 1.2);   // đệm quá hạn: không tự lặn sau cả giây
-  assert.strictEqual(g.diveT, 0, 'lệnh đệm cũ bị bỏ');
+test('nối lệnh: đang nhảy vuốt xuống thì lặn ngay, đang lặn vuốt lên thì nhảy ngay, độ cao không nhảy bậc', () => {
+  for (const [a, b, ev] of [['jump', 'dive', 'dive'], ['dive', 'jump', 'jump']]) {
+    const g = R.newGame(seeded(6)); clear(g); R[a](g); run(g, .25); R.drain(g); const h0 = R.air(g), d0 = R.deep(g);
+    eq(R[b](g), true, b + ' phải làm ngay'); assert(R.drain(g).some(e => e.e === ev)); assert(Math.abs(R.air(g) - h0) < 1e-9 && Math.abs(R.deep(g) - d0) < 1e-9, 'giữ nguyên vị trí lúc nối');
+    let truoc = R.air(g) - R.deep(g); for (let i = 0; i < 40; i++) { R.step(g, 1 / 60); const n = R.air(g) - R.deep(g); assert(Math.abs(n - truoc) < .4, 'nhảy bậc ' + (n - truoc)); truoc = n; }
+  }
+  let g = R.newGame(seeded(6)); clear(g); R.jump(g); run(g, .15); R.dive(g); put(g, 'net', 0, R.speedAt(g.dist) * .22); const h = g.hearts; run(g, .5); eq(g.hearts, h, 'nhảy hụt vẫn kịp lặn qua lưới');
+});
+
+test('đệm lệnh: vuốt lại đúng động tác đang làm hơi sớm thì làm tiếp khi xong; quá cũ thì bỏ', () => {
+  let g = R.newGame(seeded(6)); clear(g); R.jump(g); run(g, R.JUMP_T - .1); R.drain(g); eq(R.jump(g), false); run(g, .2); assert(R.drain(g).some(e => e.e === 'jump'), 'lệnh đệm được làm');
+  g = R.newGame(seeded(6)); clear(g); R.jump(g); run(g, .1); R.jump(g); run(g, 1.2); eq(g.jumpT, 0, 'lệnh đệm cũ bị bỏ');
+});
+
+test('đổi làn liên tiếp giữ đà: không khựng giữa chừng, không vọt quá mép, dừng đúng làn', () => {
+  const g = R.newGame(seeded(6)); clear(g); R.laneMove(g, -1); run(g, .3); R.laneMove(g, 1); for (let i = 0; i < 4; i++) R.step(g, 1 / 60); const v = g.vx; assert(v > 5); R.laneMove(g, 1); R.step(g, 1 / 60); assert(g.vx > v * .6, 'mất đà ' + v + ' → ' + g.vx);
+  let max = 0; for (let i = 0; i < 30; i++) { R.step(g, 1 / 60); max = Math.max(max, g.x); } eq(g.x, R.laneX(1)); assert(max < R.laneX(1) + .12, 'vọt quá ' + max);
+});
+
+test('va thì chậm hẳn rồi hồi đủ tốc độ sau nửa giây', () => {
+  const g = R.newGame(seeded(6)); clear(g); put(g, 'rock', 0, .3); R.step(g, 1 / 60); eq(g.hearts, 2); const v = () => { const d = g.dist; R.step(g, 1 / 60); return (g.dist - d) * 60 / R.speedAt(g.dist); };
+  assert(v() < .5); run(g, R.CHAM_T); assert(Math.abs(v() - 1) < .02);
+});
+
+test('nhịp sau 1.900 m: có đoạn thở nhiều ngọc, cá mập đuổi, hành lang sứa; hàng nào cũng còn lối; thử thách ngày cũ giữ đường cũ', () => {
+  let map = 0, sua = 0; const ng = {tho: [0, 0], cang: [0, 0]};
+  for (let seed = 1; seed <= 10; seed++) {
+    const g = R.newGame(R.mulberry(seed), 'none', 1, R.mulberry(seed + 9)); g.dist = 1900; g.nextZ = 1920; g.noDecks = true; const seen = new Set();
+    for (let i = 0; i < 260; i++) { g.dist += 12; R.gen(g); for (const o of g.obs) if (!seen.has(o)) { seen.add(o); const n = R.nhipAt(o.z, g); if (o.type === 'pearl' && ng[n]) ng[n][0]++; if (o.dyn === 'shark') map++; if (o.type === 'jelly' && n === 'don') sua++; } g.obs = g.obs.filter(o => o.z > g.dist - 6); }
+    const rows = {}; for (const o of seen) if (o.row > 0 && R.TYPES[o.type]) (rows[o.row] = rows[o.row] || []).push(o);
+    for (const r of Object.values(rows)) { const chan = new Set(r.map(o => o.dyn === 'shark' ? o.to : o.lane)); assert(chan.size < 3 || r.every(o => R.TYPES[o.type] !== 'block'), 'hàng kín'); }
+  }
+  assert(map > 60 && sua > 100, 'cá mập ' + map + ', sứa ' + sua);
+  assert(ng.tho[0] / 50 > 1.5 * ng.cang[0] / 210, 'ngọc đoạn thở ' + (ng.tho[0] / 50).toFixed(1) + ' / đoạn căng ' + (ng.cang[0] / 210).toFixed(1));
+  eq(R.dailyGame('2026-12-23').nhipCu, true); eq(R.dailyGame('2026-12-24').nhipCu, false);
 });
 
 test('mẫu hàng: làn trống liền kề nhau (≤1 làn trước 600 m, ≤2 sau đó), hàng nhảy/lặn đủ giãn cách', () => {
@@ -373,13 +400,13 @@ test('cá mập lao ngang và đá lăn: báo trước ≥1 giây, né được 
 });
 
 const TYPE_BLOCK = t => ['coral', 'net', 'rock', 'jelly', 'shark'].includes(t);
-test('hàng động xuất hiện sau 450 m, chỉ ở hàng thưa, luôn còn làn thứ ba trống', () => {
+test('hàng động xuất hiện sau 450 m, chỉ ở hàng thưa, luôn còn ít nhất một làn trống', () => {
   let seenS = 0, seenR = 0;
   for (let seed = 1; seed <= 30; seed++) {
     const g = R.newGame(seeded(seed * 13)); g.noTurns = true; g.noDecks = true; g.dist = 460;
     for (let i = 0; i < 500; i++) { g.dist += 9; R.gen(g); }
     for (const o of g.obs) if (o.dyn) {
-      if (o.dyn === 'shark') { seenS++; assert(o.to !== o.lane && Math.abs(o.to) <= 1); const same = g.obs.filter(x => x.row === o.row && x !== o && TYPE_BLOCK(x.type)); assert.strictEqual(same.length, 0, 'hàng cá mập chỉ có một vật cản'); }
+      if (o.dyn === 'shark') { seenS++; assert(o.to !== o.lane && Math.abs(o.to) <= 1); const same = g.obs.filter(x => x.row === o.row && x !== o && TYPE_BLOCK(x.type)); assert(same.every(x => x.lane !== o.lane && x.lane !== o.to) && (same.length === 0 || o.z > R.NHIP_FROM - 40), 'làn cá mập vừa rời phải trống; vật kèm chỉ có từ 1.900 m'); }
       else seenR++;
     }
   }

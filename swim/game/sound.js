@@ -1,10 +1,12 @@
-/* LUMA SWIM — bộ hiệu ứng âm thanh tổng hợp (WebAudio) nhiều lớp + vang nước, không cần tệp âm thanh.
- * Dùng: SwimSound.play("pearl", {combo: 3}) ... Âm lượng và bật/tắt theo lpPrefs (sfx, svol). Nhạc nền do swim.js lo. */
+/* LUMA SWIM — âm thanh: tiếng chất liệu thật (audio/tieng.m4a, làm bằng tools/lam_tieng.py), chuông và nốt tổng hợp, nhạc ba lớp khớp nhau (audio/nhac-*.m4a, tools/lam_nhac.py),
+ * mỗi vùng một không gian vang, lặn hoặc va thì mọi tiếng đục lại. Chưa tải xong tệp thì dùng tiếng tổng hợp.
+ * SwimSound.play('pearl', {combo: 3}) · .vung('cave') · .duc(0..1) · .nhac(bật, nhỏ) · .lop({nhanh, cao, tim1}). Âm lượng, bật/tắt theo lpPrefs (sfx, svol, music, mvol). */
 (function () {
   'use strict';
   const K_PREFS = 'lpPrefs';
   const prefs = () => { try { return Object.assign({sfx: true, svol: .9}, JSON.parse(localStorage.getItem(K_PREFS) || 'null') || {}); } catch (e) { return {sfx: true, svol: .9}; } };
-  let ac = null, master = null, wet = null, noiseBuf = null;
+  const SRC = document.currentScript.src, url = f => new URL('../audio/' + f, SRC);
+  let ac = null, master = null, wet = null, noiseBuf = null, loc = null, conv = null, bank = null, vungNay = '';
   // thang ngũ cung (C D E G A) trải hai quãng tám: combo càng cao nốt càng cao, nghe thành giai điệu
   const PENTA = [261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25, 784, 880, 1046.5, 1174.7, 1318.5, 1568, 1760];
 
@@ -13,17 +15,51 @@
     try {
       ac = new (window.AudioContext || window.webkitAudioContext)();
       const comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4; comp.attack.value = .004; comp.release.value = .18;
-      master = ac.createGain(); master.gain.value = 1; master.connect(comp).connect(ac.destination);
-      // vang: xung nhiễu tắt dần ~0,8 giây
-      const len = Math.floor(ac.sampleRate * .8), imp = ac.createBuffer(2, len, ac.sampleRate);
-      for (let c = 0; c < 2; c++) { const d = imp.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
-      const conv = ac.createConvolver(); conv.buffer = imp;
-      wet = ac.createGain(); wet.gain.value = .22; conv.connect(wet).connect(master); wet.conv = conv;
+      master = ac.createGain(); master.gain.value = 1; loc = ac.createBiquadFilter(); loc.type = 'lowpass'; loc.frequency.value = 19000; loc.Q.value = .5; master.connect(comp).connect(loc).connect(ac.destination);
+      conv = ac.createConvolver(); wet = ac.createGain(); wet.gain.value = .22; conv.connect(wet).connect(master); wet.conv = conv; vung('reef');
       noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
       const n = noiseBuf.getChannelData(0); for (let i = 0; i < n.length; i++) n[i] = Math.random() * 2 - 1;
+      tai('tieng.m4a?v=1').then(b => { bank = b; }).catch(() => {});
     } catch (e) { ac = null; }
     return ac;
   }
+  const tai = f => fetch(url(f)).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => { const p = ac.decodeAudioData(b, ok, no); if (p && p.catch) p.catch(() => {}); }));
+  /* không gian vang: rạn thoáng, hang vang dài và tối, hải lưu ngắn và khô */
+  const VANG = {reef: [.8, 2.6, .22, 1], cave: [2.6, 2.1, .5, .35], current: [.5, 3, .14, 1]};
+  function vung(v) {
+    if (!ac || v === vungNay || !VANG[v]) return; vungNay = v; const [giay, mu, to, sang] = VANG[v], len = Math.floor(ac.sampleRate * giay), imp = ac.createBuffer(2, len, ac.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = imp.getChannelData(c); let y = 0; for (let i = 0; i < len; i++) { y += ((Math.random() * 2 - 1) - y) * sang; d[i] = y * Math.pow(1 - i / len, mu); } }
+    conv.buffer = imp; wet.gain.setTargetAtTime(to, ac.currentTime, .3);
+  }
+  let ducNay = 0;
+  function duc(k) { if (!ac || Math.abs(k - ducNay) < .04 && !(k === 0 && ducNay)) return; ducNay = k; loc.frequency.setTargetAtTime(19000 * Math.pow(.035, k), ac.currentTime, .035); }
+  /* phát một tiếng thật; trả false nếu chưa có để dùng tiếng tổng hợp */
+  let lan = {};
+  function that(ten, o = {}) {
+    const v = vol(), T = window.SWIM_TIENG; if (!v || !ctx() || !bank || !T || !(T.v[ten] || []).length) return false;
+    const ds = T.v[ten]; let i = Math.floor(Math.random() * ds.length); if (i === lan[ten]) i = (i + 1) % ds.length; lan[ten] = i;
+    const [t, d] = ds[i], src = ac.createBufferSource(), g = ac.createGain(), t0 = ac.currentTime + (o.at || 0); src.buffer = bank; src.playbackRate.value = o.cao ? o.cao : 1 + (Math.random() - .5) * .1;
+    g.gain.value = (o.vol || .4) * v; src.connect(g); g.connect(master); if (o.rev) { const r = ac.createGain(); r.gain.value = o.rev; g.connect(r); r.connect(conv); }
+    src.start(t0, t + T.dau, d); return true;
+  }
+  /* nhạc ba lớp cùng chạy, chỉ đổi âm lượng từng lớp */
+  const LOP = ['nen', 'nhip', 'cao'], DEM = .1; let nhacBuf = null, nhacTai = false, nguon = null, tong = null, gl = {}, bat = false, nho = false, lopNay = {nhanh: 0, cao: 0, tim1: 0};
+  function nhac(on, quiet) {
+    bat = on; nho = !!quiet; if (!on && !ac) return; if (!ctx()) return;
+    const p = Object.assign({music: true, mvol: .8}, prefs()), mo = on && p.music !== false, t = ac.currentTime;
+    if (!tong) { tong = ac.createGain(); tong.gain.value = 0; tong.connect(loc); for (const k of LOP) { gl[k] = ac.createGain(); gl[k].gain.value = k === 'nen' ? 1 : 0; gl[k].connect(tong); } }
+    if (mo && !nhacBuf && !nhacTai) { nhacTai = true; Promise.all(LOP.map(k => tai('nhac-' + k + '.m4a?v=1'))).then(b => { nhacBuf = b; nhac(bat, nho); }).catch(() => { nhacTai = false; }); }
+    if (mo && nhacBuf && !nguon) { nguon = nhacBuf.map((b, i) => { const s = ac.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = DEM; s.loopEnd = DEM + 60; s.connect(gl[LOP[i]]); s.start(t + .05, DEM); return s; }); }
+    tong.gain.setTargetAtTime(mo ? Math.max(0, Math.min(1, p.mvol ?? .8)) * (quiet ? .4 : .95) : 0, t, mo ? .25 : .12);
+    if (!mo && nguon) { const cu = nguon; nguon = null; cu.forEach(s => { try { s.stop(t + .8); } catch (e) {} }); }
+    lop(lopNay, true);
+  }
+  function lop(o, ep) {                                        // nhanh 0..1: trống vào dần; cao 0..1: lớp cao trào; tim1: rút còn nền, giữ căng
+    const n = {nhanh: +(o.nhanh || 0).toFixed(1), cao: +(o.cao || 0).toFixed(1), tim1: o.tim1 ? 1 : 0}; if (!ac || !tong || !ep && n.nhanh === lopNay.nhanh && n.cao === lopNay.cao && n.tim1 === lopNay.tim1) return; lopNay = n;
+    const t = ac.currentTime; gl.nhip.gain.setTargetAtTime(n.tim1 ? .12 : .35 + n.nhanh * .75, t, .6); gl.cao.gain.setTargetAtTime(n.tim1 ? 0 : n.cao, t, .8); gl.nen.gain.setTargetAtTime(n.tim1 ? .8 : 1, t, .5);
+    if (nguon) nguon.forEach(s => s.playbackRate.setTargetAtTime(1 + n.nhanh * .05, t, 1));
+  }
+  document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
   const vol = () => { const p = prefs(); return p.sfx === false ? 0 : Math.max(0, Math.min(1, p.svol === undefined ? .9 : p.svol)); };
 
   // một nốt: dao động + vỏ âm lượng (attack ngắn, tắt dần), tùy chọn trượt tần số, lọc, gửi vang
@@ -58,31 +94,34 @@
 
   const LIB = {
     // ngọc trai: chuông nước, mỗi combo một nốt cao hơn trên thang ngũ cung
-    pearl(a) { const c = Math.max(1, Math.min(12, (a && a.combo) | 0 || 1)), f = note(4 + c);
+    pearl(a) { { const k = Math.max(1, Math.min(12, (a && a.combo) | 0 || 1)); that('ngoc', {vol: .16, cao: Math.pow(2, k / 24), rev: .4}); } const c = Math.max(1, Math.min(12, (a && a.combo) | 0 || 1)), f = note(4 + c);
                tone({f, dur: .3, vol: .08, type: 'sine', rev: .9, atk: .004});
                tone({f: f * 2.005, dur: .22, vol: .03, type: 'sine', rev: 1, at: .012});
                tone({f: f * 3, dur: .14, vol: .014, type: 'triangle', at: .02});
                if (c >= 4) tone({f: f / 2, dur: .3, vol: .04, type: 'sine', at: .03, rev: .6}); },
-    lane()   { noise({f: 900, to: 2600, q: 1.2, dur: .07, vol: .035, atk: .012}); tone({f: jit(300, .04), to: 380, dur: .06, vol: .02, type: 'sine'}); },
-    jump()   { noise({f: 500, to: 3000, q: 1, dur: .18, vol: .05, atk: .03}); tone({f: 300, to: 620, dur: .15, vol: .05, type: 'sine', rev: .4}); },
-    dive()   { noise({f: 2800, to: 400, q: 1, dur: .22, vol: .05, atk: .02}); tone({f: 520, to: 200, dur: .2, vol: .05, type: 'sine', rev: .4}); },
+    lane()   { if (that('vay', {vol: .2})) return; noise({f: 900, to: 2600, q: 1.2, dur: .07, vol: .035, atk: .012}); tone({f: jit(300, .04), to: 380, dur: .06, vol: .02, type: 'sine'}); },
+    jump()   { if (that('nhay', {vol: .3, rev: .3})) return; noise({f: 500, to: 3000, q: 1, dur: .18, vol: .05, atk: .03}); tone({f: 300, to: 620, dur: .15, vol: .05, type: 'sine', rev: .4}); },
+    dive()   { if (that('lan', {vol: .34, rev: .2})) return; noise({f: 2800, to: 400, q: 1, dur: .22, vol: .05, atk: .02}); tone({f: 520, to: 200, dur: .2, vol: .05, type: 'sine', rev: .4}); },
     land()   { noise({f: 600, q: .8, dur: .09, vol: .045}); tone({f: 140, to: 70, dur: .1, vol: .1, type: 'sine'}); },
     near()   { noise({f: 3600, to: 900, q: 2, dur: .16, vol: .07, atk: .01}); tone({f: 880, to: 1320, dur: .12, vol: .04, type: 'triangle', rev: .5}); },
-    hit()    { tone({f: 120, to: 44, dur: .3, vol: .26, type: 'sine'}); noise({f: 1400, to: 140, q: .7, dur: .26, vol: .1, rev: .4});
+    hit(a)   { const t = {coral: 'sanho', net: 'luoi', rock: 'da', wall: 'da', jelly: 'sua', shark: 'da'}[a && a.type] || 'da';      // va vào gì nghe ra thứ ấy, cộng một cú trầm chung
+               if (that(t, {vol: .75, rev: .35})) { tone({f: 110, to: 42, dur: .28, vol: .2, type: 'sine'}); that('bot', {vol: .2, at: .08}); return; }
+               tone({f: 120, to: 44, dur: .3, vol: .26, type: 'sine'}); noise({f: 1400, to: 140, q: .7, dur: .26, vol: .1, rev: .4});
                tone({f: 240, to: 90, dur: .16, vol: .06, type: 'sawtooth', lp: 800}); },
-    ring()   { [0, 2, 4, 7].forEach((s, i) => tone({f: note(5 + s), dur: .3, vol: .07, type: 'triangle', at: i * .05, rev: .8}));
+    ring()   { that('vong', {vol: .4, rev: .4}); [0, 2, 4, 7].forEach((s, i) => tone({f: note(5 + s), dur: .3, vol: .07, type: 'triangle', at: i * .05, rev: .8}));
                noise({f: 700, to: 5200, q: 1.1, dur: .4, vol: .06, atk: .05, rev: .5}); },
-    chest()  { tone({f: note(5), dur: .16, vol: .08, type: 'triangle', rev: .5}); tone({f: note(7), dur: .16, vol: .08, type: 'triangle', at: .07, rev: .6});
+    chest()  { that('trai', {vol: .4, rev: .4}); tone({f: note(5), dur: .16, vol: .08, type: 'triangle', rev: .5}); tone({f: note(7), dur: .16, vol: .08, type: 'triangle', at: .07, rev: .6});
                tone({f: note(10), dur: .36, vol: .08, type: 'sine', at: .14, rev: 1}); noise({f: 2400, to: 6000, q: 1.4, dur: .3, vol: .05, at: .12, rev: .8}); },
-    turn()   { noise({f: 500, to: 2400, q: 1.2, dur: .2, vol: .05, atk: .04}); tone({f: 440, to: 660, dur: .14, vol: .04, type: 'triangle', rev: .4}); },
+    turn()   { if (that('nhay', {vol: .22, cao: .85, rev: .3})) return; noise({f: 500, to: 2400, q: 1.2, dur: .2, vol: .05, atk: .04}); tone({f: 440, to: 660, dur: .14, vol: .04, type: 'triangle', rev: .4}); },
     rampUp() { [0, 2, 4].forEach((s, i) => tone({f: note(4 + s), dur: .25, vol: .06, type: 'triangle', at: i * .06, rev: .7})); },
     rampDown(){ tone({f: 440, to: 300, dur: .16, vol: .04, type: 'sine', rev: .4}); },
-    shark()  { noise({f: 400, to: 2200, q: 1.1, dur: .45, vol: .06, atk: .12, rev: .5}); tone({f: 140, to: 260, dur: .4, vol: .05, type: 'sawtooth', lp: 600}); },
-    rumble() { tone({f: 70, to: 48, dur: .6, vol: .16, type: 'sine'}); noise({f: 200, q: .7, dur: .6, vol: .08, atk: .05}); },
+    shark()  { if (that('map', {vol: .55, rev: .4})) return; noise({f: 400, to: 2200, q: 1.1, dur: .45, vol: .06, atk: .12, rev: .5}); tone({f: 140, to: 260, dur: .4, vol: .05, type: 'sawtooth', lp: 600}); },
+    rumble() { if (that('lanDa', {vol: .55})) return; tone({f: 70, to: 48, dur: .6, vol: .16, type: 'sine'}); noise({f: 200, q: .7, dur: .6, vol: .08, atk: .05}); },
     zone()   { tone({f: 196, to: 392, dur: .7, vol: .05, type: 'sine', rev: 1, atk: .08}); noise({f: 300, to: 1800, q: .8, dur: .7, vol: .04, atk: .15, rev: .8}); },
     gold()   { tone({f: 1320, dur: .12, vol: .07, type: 'sine', rev: .5}); tone({f: 1760, dur: .26, vol: .07, type: 'sine', at: .09, rev: .8}); tone({f: 2640, dur: .2, vol: .03, type: 'sine', at: .12, rev: 1}); },
     heart()  { tone({f: 62, to: 52, dur: .16, vol: .15, type: 'sine'}); tone({f: 62, to: 52, dur: .16, vol: .1, type: 'sine', at: .2}); },
-    over()   { tone({f: 330, to: 110, dur: 1, vol: .09, type: 'sawtooth', lp: 900}); tone({f: 262, to: 82, dur: 1.1, vol: .08, type: 'sawtooth', lp: 700, at: .12});
+    pop()    { that('bong', {vol: .6, rev: .3}) || LIB.near(); tone({f: 700, to: 240, dur: .12, vol: .05, type: 'sine'}); },
+    over()   { that('bot', {vol: .6, rev: .6, cao: .8}); tone({f: 330, to: 110, dur: 1, vol: .09, type: 'sawtooth', lp: 900}); tone({f: 262, to: 82, dur: 1.1, vol: .08, type: 'sawtooth', lp: 700, at: .12});
                tone({f: 80, to: 30, dur: 1.2, vol: .22, type: 'sine', at: .05}); noise({f: 1200, to: 120, q: .6, dur: .9, vol: .06, rev: .7}); },
     tick(a)  { tone({f: (a && a.go) ? 880 : 520, dur: (a && a.go) ? .26 : .09, vol: .08, type: (a && a.go) ? 'triangle' : 'sine', rev: (a && a.go) ? .6 : 0}); },
     start()  { tone({f: 440, to: 880, dur: .14, vol: .06, type: 'triangle'}); },
@@ -90,5 +129,5 @@
   };
   function play(name, arg) { try { if (LIB[name]) LIB[name](arg); } catch (e) {} }
   function unlock() { if (ctx() && ac.state === 'suspended') ac.resume(); }
-  window.SwimSound = {play, unlock};
+  window.SwimSound = {play, unlock, vung, duc, nhac, lop, tinh: () => ({co: !!bank, nhac: !!nguon, lop: lopNay, vung: vungNay, ctx: ac && ac.state})};
 })();

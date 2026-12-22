@@ -1,0 +1,107 @@
+[
+ {
+  "ten": "vay",
+  "loai": "sfx",
+  "giay": 1.0,
+  "so_ban": 6,
+  "loi": "quick soft fish fin swish through water, short gentle underwater whoosh, close up"
+ },
+ {
+  "ten": "nhay",
+  "loai": "sfx",
+  "giay": 1.0,
+  "so_ban": 6,
+  "loi": "fast upward burst of water with bubbles, short swimming thrust rising underwater, clean game sound effect"
+ },
+ {
+  "ten": "lan",
+  "loai": "sfx",
+  "giay": 1.0,
+  "so_ban": 6,
+  "loi": "quick plunge downward into deep water, short bubbly submerge gulp, clean game sound effect"
+ },
+ {
+  "ten": "ngoc",
+  "loai": "sfx",
+  "giay": 1.0,
+  "so_ban": 6,
+  "loi": "single small pearl tapped on a glass bowl, one short bright clear tick with soft ring, close up, dry"
+ },
+ {
+  "ten": "da",
+  "loai": "sfx",
+  "giay": 1.0,
+  "so_ban": 6,
+  "loi": "heavy dull impact against a big underwater rock, stone crunch and low thud, muffled, single hit"
+ },
+ {
+  "ten": "sanho",
+  "loai": "sfx",
+  "giay": 1.0,
+  "so_ban": 6,
+  "loi": "coral branch snapping and crumbling, brittle crunch underwater, short single hit"
+ },
+ {
+  "ten": "luoi",
+  "loai": "sfx",
+  "giay": 1.0,
+  "so_ban": 6,
+  "loi": "rope fishing net snagging and stretching tight, short twang of wet rope, close up"
+ },
+ {
+  "ten": "sua",
+  "loai": "sfx",
+  "giay": 1.0,
+  "so_ban": 6,
+  "loi": "squishy jellyfish bounce with small electric zap, short wet rubbery sound, cartoon game"
+ },
+ {
+  "ten": "map",
+  "loai": "sfx",
+  "giay": 1.6,
+  "so_ban": 6,
+  "loi": "large shark rushing past underwater, deep fast water whoosh, menacing, short"
+ },
+ {
+  "ten": "bong",
+  "loai": "sfx",
+  "giay": 1.0,
+  "so_ban": 6,
+  "loi": "one big soap bubble popping, short soft wet pop, close up"
+ },
+ {
+  "ten": "bot",
+  "loai": "sfx",
+  "giay": 2.5,
+  "so_ban": 6,
+  "loi": "stream of air bubbles rising slowly underwater, deep gurgle, close up"
+ },
+ {
+  "ten": "lanDa",
+  "loai": "sfx",
+  "giay": 2.0,
+  "so_ban": 6,
+  "loi": "big boulder rolling on the sea floor, low rumble, underwater"
+ },
+ {
+  "ten": "vong",
+  "loai": "sfx",
+  "giay": 1.6,
+  "so_ban": 6,
+  "loi": "magical speed boost whoosh with shimmering sparkle, water rushing, clean game sound effect"
+ },
+ {
+  "ten": "trai",
+  "loai": "sfx",
+  "giay": 1.6,
+  "so_ban": 6,
+  "loi": "giant clam shell opening, creaky shell click then soft magical shimmer, clean game sound effect"
+ },
+ {
+  "ten": "mo",
+  "loai": "sfx",
+  "giay": 12,
+  "so_ban": 1,
+  "loi": "soft underwater ambience, gentle water movement and distant bubbles, calm, continuous"
+ }
+]

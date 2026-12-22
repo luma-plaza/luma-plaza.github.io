@@ -78,6 +78,8 @@ Rạn san hô, có một san hô, một lưới, một đá, một khúc cua, m�
 
 **Xong khi:** Sếp chơi trên điện thoại và gật. Chưa gật thì chỉnh ở đây, chưa nhân rộng.
 
+**Tiến độ (22/12/2026):** Sếp dặn làm liền mạch, nên đoạn mẫu nhập vào Đợt 2 và 3, bỏ cổng duyệt.
+
 ### Đợt 2: Con cá
 
 | Việc | Hiện nay | Sau nâng cấp |
@@ -89,6 +91,8 @@ Rạn san hô, có một san hô, một lưới, một đá, một khúc cua, m�
 | Trạng thái | không có | nhảy, lặn, giật mình, choáng, kiệt sức |
 
 **Xong khi:** đặt 8 con cạnh nhau, nhìn từ sau vẫn nhận ra từng loài.
+
+**Tiến độ (22/12/2026):** xong ở máy. Khác kế hoạch: cá dựng bằng mã (`swim/game/ca-loai.js`), không phải Blender, vì thân và đuôi phải uốn theo từng cử động; đổi hình chỉ cần sửa bảng số của loài. Cá màn chờ và cá lúc bơi là cùng một mô hình. Xem cả 8: `node tools/xem-swim.js <thư-mục-ảnh> ca`.
 
 ### Đợt 3: Thế giới
 
@@ -102,6 +106,11 @@ Rạn san hô, có một san hô, một lưới, một đá, một khúc cua, m�
 
 **Xong khi:** che bảng số vẫn đoán đúng đang ở vùng nào; không quá 100 lệnh vẽ ở mức Đẹp, 70 ở mức Nhẹ.
 
+**Tiến độ (22/12/2026):** xong ở máy. Đo được 29–55 lệnh vẽ ở mức Đẹp, 34–47 ở mức Nhẹ, 115–220 nghìn tam giác.
+
+- 21 món nướng sáng trong `swim/models/the-gioi.glb`, dựng bằng `tools/blender/build_swim2.py` rồi nén bằng `python swim/tools/nen_glb.py` (2.921 → 2.114 KB).
+- Mỗi vùng 2 mẫu đoạn và 1 cổng mốc. Rạn và hang xoay 180° thành 4 kiểu bờ như kế hoạch; hải lưu chỉ có 2 vì rong phải rạp theo chiều chảy.
+
 ### Đợt 4: Cảm giác chơi
 
 1. **Nối lệnh**: đang nhảy vuốt xuống thì lao xuống lặn ngay, và ngược lại; giữ tay vuốt liên tiếp được; đổi làn giữa chừng giữ đà.
@@ -114,6 +123,11 @@ Rạn san hô, có một san hô, một lưới, một đá, một khúc cua, m�
 
 **Xong khi:** máy tự chơi cho thấy khoảng cách mới/giỏi không giãn thêm, số Vàng trung bình mỗi ván lệch không quá 10%; mọi hàng vẫn có đường thoát.
 
+**Tiến độ (22/12/2026):** việc 1–6 xong ở máy. Việc 7 giữ nguyên số kỹ năng đã sửa ở Đợt 0.
+
+- Máy tự chơi, quãng đường giữa của người mới/vừa/giỏi: 1.412 / 2.433 / 3.771 m (cũ 1.438 / 2.387 / 4.379). Vàng trung bình 5,1 / 6,8 / 7,5 (cũ 5,4 / 6,9 / 7,7), lệch nhiều nhất 6%.
+- Thử thách ngày dùng nhịp mới từ 24/12/2026; ngày trước đó giữ đường cũ.
+
 ### Đợt 5: Âm thanh
 
 1. Tiếng thật theo chất liệu thay tiếng tổng hợp, dùng lại cách làm của Bonbon (`bonbon/tools/lam_tieng.py`): nước, vây, ngọc, đá, lưới, san hô.
@@ -121,6 +135,8 @@ Rạn san hô, có một san hô, một lưới, một đá, một khúc cua, m�
 3. Mỗi vùng một không gian vang; lặn hoặc va thì tiếng đục lại.
 
 **Xong khi:** Sếp nghe thử bằng tai nghe và loa điện thoại.
+
+**Tiến độ (22/12/2026):** xong phần làm, chờ Sếp nghe. 14 loại tiếng (`swim/audio/tieng.m4a`, 302 KB, làm bằng `swim/tools/lam_tieng.py`), nhạc cũ tách ba lớp (`swim/tools/lam_nhac.py`). Đã đo bằng máy là mọi tiếng có âm và lớp nhạc đổi đúng (`node tools/xem-swim.js <thư-mục-ảnh> tieng`), nhưng chưa ai nghe bằng tai.
 
 ### Đợt 6: Màn chờ, bảng số, kết quả
 
@@ -131,11 +147,19 @@ Rạn san hô, có một san hô, một lưới, một đá, một khúc cua, m�
 
 **Xong khi:** `audit-ui` sạch ở cả 3 cỡ máy, mỗi màn tối đa một nút vàng.
 
+**Tiến độ (22/12/2026):** xong ở máy. `audit-ui` sạch ở 360×640, 390×844, 412×915; đếm nút vàng và nút Back đạt. Ảnh kiểm: `node tools/xem-swim.js <thư-mục-ảnh> menu doi`.
+
 ### Đợt 7: Mượt trên máy thật
 
 Đo lại Android và một iPhone ở ba mức đồ họa, bơi liên tục 10 phút xem nóng máy và bộ nhớ; nén ảnh và mô hình.
 
 **Mục tiêu:** 60 FPS, không dưới 45 ở mức Nhẹ; phần tải của Swim không quá 6 MB.
+
+**Tiến độ (22/12/2026):** phần làm trên máy tính xong, phần đo điện thoại chưa làm (cần máy của Sếp, mở `swim/index.html?fps=1`).
+
+- Phần tải của Swim khoảng 4,3 MB.
+- Trên máy tính RTX 3060 Ti: 59 FPS, hãm CPU 4 lần vẫn 59 FPS. Số này không thay cho điện thoại thật.
+- Bơi 4.800 m, khối hình trong bộ nhớ đứng quanh 55–65. Chưa thử bơi liên tục 10 phút.
 
 ## 6. Thứ tự
 

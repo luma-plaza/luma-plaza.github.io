@@ -11,11 +11,13 @@ stage.addEventListener('pointerdown', e => {
   unlock(); ptr = {id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), done: false};
 });
 stage.addEventListener('pointermove', e => {
-  if (!ptr || ptr.id !== e.pointerId || ptr.done || S.mode !== 'play') return;
+  if (!ptr || ptr.id !== e.pointerId || S.mode !== 'play') return;
   const dx = e.clientX - ptr.x, dy = e.clientY - ptr.y;
   if (Math.hypot(dx, dy) < 26 / Math.max(.5, Math.min(1.8, +prefs().swipe || 1))) return;      // độ nhạy vuốt chỉnh trong Cài đặt
-  ptr.done = true;                                         // vuốt: làm ngay khi đủ xa, mỗi lần chạm một lệnh
-  if (Math.abs(dx) > Math.abs(dy)) steer(dx > 0 ? 1 : -1); else if (dy < 0) R.jump(S.g); else R.dive(S.g);
+  const h = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'p' : 't') : dy < 0 ? 'l' : 'x', now = performance.now();
+  if (ptr.h === h && now - ptr.tl < 130) { ptr.x = e.clientX; ptr.y = e.clientY; return; }      // cùng một cú vuốt dài: không tính thành hai lệnh
+  ptr.done = true; ptr.h = h; ptr.tl = now; ptr.x = e.clientX; ptr.y = e.clientY;      // làm ngay khi đủ xa; giữ tay vuốt tiếp hướng khác thì ra lệnh tiếp
+  if (h === 'p' || h === 't') steer(h === 'p' ? 1 : -1); else if (h === 'l') R.jump(S.g); else R.dive(S.g);
 });
 const endPtr = e => {
   if (!ptr || ptr.id !== e.pointerId) return;

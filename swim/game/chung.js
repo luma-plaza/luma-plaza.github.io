@@ -31,23 +31,18 @@ const persist = () => lsSet(K_SAVE, save);
 /* ---------- âm thanh đơn giản (WebAudio), theo lpPrefs ---------- */
 let ac = null;
 const Snd = (n, a) => { if (window.SwimSound) SwimSound.play(n, a); };
-const unlock = () => { try { if (window.SwimSound) SwimSound.unlock(); if (bgmOn && bgm.paused && prefs().music !== false) musicSet(true); ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {} };
+const unlock = () => { try { if (window.SwimSound) SwimSound.unlock(); ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {} };
 function beep(f, d, type, v, delay) {
   const p = prefs(); if (!p.sfx || !ac) return;
   const t = ac.currentTime + (delay || 0), o = ac.createOscillator(), gn = ac.createGain();
   o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); gn.gain.setValueAtTime((v || .08) * (p.svol ?? .9), t); gn.gain.exponentialRampToValueAtTime(.0001, t + d);
   o.connect(gn); gn.connect(ac.destination); o.start(t); o.stop(t + d);
 }
-/* nhạc nền (swim/audio/bgm-swim.m4a, vòng lặp): chỉ bắt đầu sau lần chạm đầu; nhanh dần theo tốc độ; theo lpPrefs.music */
-const bgm = new Audio('audio/bgm-swim.m4a'); bgm.loop = true; bgm.preload = 'auto';
+/* nhạc ba lớp nằm ở sound.js: chỉ bắt đầu sau lần chạm đầu, theo lpPrefs.music */
 let bgmOn = false;
-function musicSet(on, quiet) {
-  bgmOn = on;
-  const p = prefs(); bgm.volume = Math.max(0, Math.min(1, (p.mvol ?? .8) * (quiet ? .35 : .7)));
-  if (on && p.music !== false) { const pr = bgm.play(); if (pr && pr.catch) pr.catch(() => {}); } else bgm.pause();
-}
+function musicSet(on, quiet) { bgmOn = on; if (window.SwimSound) SwimSound.nhac(on, quiet); }
 const buzz = ms => { if (prefs().hap && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(ms); };
 /* ---------- vòng chơi ---------- */
 S.g = null, S.mode = 'ready', S.last = 0, S.shake = 0, S.blink = 0;
 
-export { $, R, calm, lsJ, prefs, save, beep, fmt, readWallet, setPref, lsSet, unlock, musicSet, todayIso, persist, Snd, buzz, bgm, addGold, bgmOn, Q };
+export { $, R, calm, lsJ, prefs, save, beep, fmt, readWallet, setPref, lsSet, unlock, musicSet, todayIso, persist, Snd, buzz, addGold, bgmOn, Q };

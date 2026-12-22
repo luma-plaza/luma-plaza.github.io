@@ -1,19 +1,20 @@
 /* LUMA SWIM — tệp chính: bắt đầu ván, sự kiện, vẽ mỗi khung. Luật ở core/swim.js. Thiết kế điện thoại dọc.
-   Các tệp, tệp dưới chỉ dùng tệp trên: chung (lưu, ví, nhạc, trạng thái S) → canh (cảnh, nước) → vat (chướng ngại, ngọc) → duong (đường, cua, cầu) → ca (cá người chơi) → hieu-ung → giao-dien → dieu-khien → swim.
+   Các tệp, tệp dưới chỉ dùng tệp trên: chung (lưu, ví, nhạc, trạng thái S) → nuoc (lớp nước chung) → mo-hinh (kho hình Blender, vật liệu) → canh (cảnh, nước) → vat (chướng ngại, ngọc) → duong (đường, cua, cầu) → ca + ca-loai (cá người chơi) → hieu-ung → giao-dien → dieu-khien → swim.
    Biến do nhiều tệp cùng ghi nằm trong S. Đường dẫn và số ?v= của từng tệp ở importmap trong index.html. */
 import * as THREE from 'three';
-import { S, R, save, todayIso, persist, musicSet, bgm, unlock, $, Snd, buzz, calm, addGold, beep, bgmOn, prefs, lsSet, Q } from 'swim/chung';
-import { bo, spawnSpark, stage, renderer, camera, floor, G0, world, AY, arches, ARCH_STEP, ARCH_L, ambSchools, causticTex, sunbeams, SPK_N, spkPos,
-  spkVel, spkGeo, spk, geoC, LW, matRieng, fogCol, FOG_NEAR, FOG_MID, sun, SUN_NEAR, SUN_MID, causticMat, FOG_DEEP, SUN_DEEP, scene, bubbles, BUB,
-  bubPos, bubSpd, bubGeo, manta, mantaWings, streams, STR_N, strPos, strGeo } from 'swim/canh';
-import { views, _p, _q, _m, _one, _s, pearlBegin, pearlAdd, build, warnMat, shadowAdd, pearlEnd, iShadow } from 'swim/vat';
-import { tProps, deckProps, ROAD_L, roadInst, ROAD_MAX, ROAD_N, roadTiles, syncDecks, zoneRings, turnProps, gfx, applyGfx } from 'swim/duong';
-import { paintFish, pickId, powerOf, fish, tail, sprFail, m3d, blob, invulAura, fishSpr, fishU, bubbleStep, tmpC, trailStep, shieldMesh, sprKey,
+import { S, R, save, todayIso, persist, musicSet, unlock, $, Snd, buzz, calm, addGold, beep, bgmOn, prefs, lsSet, Q } from 'swim/chung';
+import { bo, spawnSpark, stage, renderer, camera, G0, world, AY, N, vomU, nuocStep, VL, catMat, danStep, dan, sunbeams, rayMat, SPK_N, spkPos,
+  spkVel, spkGeo, spk, geoC, LW, matRieng, fogCol, sun, scene, bubbles, BUB,
+  bubPos, bubSpd, bubGeo, manta, streams, STR_N, strPos, strGeo } from 'swim/canh';
+import { views, vatDau, vatDat, vatXong, _p, _q, _m, _one, _s, pearlBegin, pearlAdd, build, warnMat, shadowAdd, pearlEnd, iShadow } from 'swim/vat';
+import { tProps, deckProps, ROAD_L, roadInst, ROAD_MAX, ROAD_N, roadTiles, syncDecks, boStep, ribbonMat, catDuong, turnProps, gfx, applyGfx } from 'swim/duong';
+import { paintFish, pickId, powerOf, dungCa, LOAI, fish, m3d, blob, invulAura, fishSpr, bubbleStep, spawnBub, tmpC, trailStep, shieldMesh, sprKey,
   applyCosmetics } from 'swim/ca';
 import { pearlFx, nearPop, speedFx, frameRing } from 'swim/hieu-ung';
-import { stopTut, practiceGame, overlay, run, newGoals, paintGoals, paintHearts, updateHud, showPause, showReady, tut, tutEvent, showZoneBanner,
+import { hien, stopTut, practiceGame, overlay, run, newGoals, paintGoals, paintHearts, updateHud, showPause, showReady, tut, tutEvent, showZoneBanner,
   hitVig, toast, showOver, tutTick, turnCue, bienTick, checkGoals } from 'swim/giao-dien';
 import 'swim/dieu-khien';
+import { phatSuKien } from 'swim/xem';
 
 function start(kind) {
   stopTut(); paintFish(); R.rollDay(save, todayIso());
@@ -23,8 +24,8 @@ function start(kind) {
   for (const v of views.values()) bo(v); views.clear();
   for (const pr of tProps.values()) bo(pr.g); tProps.clear();
   for (const grp of deckProps.values()) bo(grp); deckProps.clear();
-  S.lastZone = 'reef'; S.bienCho = null; S.hs = 0; run.combo = run.rings = run.turns = run.chests = 0; S.combo = 0; newGoals(); if (S.g.practice) { run.goals = []; paintGoals(); }
-  paintHearts(); updateHud(); musicSet(true); try { bgm.currentTime = 0; } catch (e) {} unlock(); $('hint').classList.remove('off'); setTimeout(() => $('hint').classList.add('off'), 4500);
+  S.chet = 0; stage.classList.remove('chet'); S.lastZone = 'reef'; S.bienCho = null; S.hs = 0; run.combo = run.rings = run.turns = run.chests = 0; S.combo = 0; newGoals(); if (S.g.practice) { run.goals = []; paintGoals(); }
+  paintHearts(); updateHud(); musicSet(true); unlock(); $('hint').classList.remove('off'); setTimeout(() => $('hint').classList.add('off'), 4500); hien('#goals', 4500); hien('.rnTier', 4500);
 }
 $('pauseBtn').onclick = () => { if (S.mode === 'play') showPause(); else if (S.mode === 'paused') { overlay(''); S.mode = 'play'; S.last = 0; } };
 document.addEventListener('visibilitychange', () => { if (document.hidden && S.mode === 'play') showPause(); });
@@ -42,20 +43,21 @@ LumaBack.add(() => {
 let heartT = 0;                                              // còn 1 tim: tiếng tim đập nhắc nguy hiểm
 function handleEvents() {
   for (const ev of R.drain(S.g)) {
+    phatSuKien(ev);
     if (tut) { tutEvent(ev); if (!S.g) break; }
     if (ev.e === 'pearl') { const nw = performance.now(); S.combo = nw - S.lastPearl < 1500 ? S.combo + 1 : 1; S.lastPearl = nw; run.combo = Math.max(run.combo, S.combo); Snd('pearl', {combo: S.combo}); buzz(S.combo >= 3 ? [10, 20, 14] : 8); spawnSpark(S.g ? S.g.x : 0, fish.position.y); pearlFx(S.combo, Math.round(R.PEARL_BONUS * ((S.g && S.g.perk && S.g.perk.pearl) || 1))); }
     else if (ev.e === 'ring') { run.rings++; Snd('ring'); buzz(18); S.fovKick = 6; spawnSpark(S.g ? S.g.x : 0, fish.position.y + .4); showZoneBanner('TĂNG TỐC HOÀNG KIM', '+25 m · Bất tử 2 giây'); }
     else if (ev.e === 'chest') { run.chests++; Snd('chest'); buzz([14, 24, 18]); spawnSpark(S.g ? S.g.x : 0, fish.position.y + .3); pearlFx(S.combo + 2, Math.round(R.PEARL_BONUS * 5 * ((S.g && S.g.perk && S.g.perk.pearl) || 1))); showZoneBanner('KHO BÁU ĐẠI DƯƠNG', '+5 Ngọc Trai'); }
     else if (ev.e === 'hit') {
-      Snd('hit'); buzz(ev.type === 'wall' ? [60, 30, 60] : 90); if (S.g && S.g.hearts === 1) heartT = .6;
-      S.shake = calm() ? 0 : .42; S.hitAnim = calm() ? 0 : .55; S.hitSlow = calm() ? 0 : .14;
+      Snd('hit', {type: ev.type}); buzz(ev.type === 'wall' ? [60, 30, 60] : 90); if (S.g && S.g.hearts === 1) heartT = .6;
+      S.shake = calm() ? 0 : .5; S.hitAnim = calm() ? 0 : .55; S.hitSlow = calm() ? 0 : .11; for (let i = 0; i < 14; i++) spawnBub(fish.position.x, fish.position.y + .5, -.6, 1.6);
       spawnSpark(S.g ? S.g.x : 0, fish.position.y + .3);
       hitVig.classList.remove('on'); void hitVig.offsetWidth; hitVig.classList.add('on'); paintHearts();
     }
     else if (ev.e === 'rampUp') { Snd('rampUp'); buzz(8); showZoneBanner('TẦNG 2 · CẦU NGỌC', 'Đường trên cao · nhiều ngọc trai hơn'); }
     else if (ev.e === 'rampDown') { Snd('rampDown'); }
     else if (ev.e === 'item') { Snd(ev.kind === 'star' ? 'chest' : 'ring'); buzz(16); spawnSpark(S.g ? S.g.x : 0, fish.position.y + .4); toast(ev.kind === 'shield' ? 'Khiên bong bóng: chặn 1 lần va!' : ev.kind === 'magnet' ? 'Nam châm: hút ngọc trai 6 giây!' : 'Sao biển! +10 ngọc trai'); if (ev.kind === 'star') { S.combo = 0; } }
-    else if (ev.e === 'shieldBreak') { Snd('hit'); buzz([30, 20, 30]); S.shake = Math.max(S.shake, .25); spawnSpark(S.g ? S.g.x : 0, fish.position.y + .6); toast('Khiên vỡ!'); }
+    else if (ev.e === 'shieldBreak') { Snd('pop'); buzz([30, 20, 30]); S.shake = Math.max(S.shake, .25); spawnSpark(S.g ? S.g.x : 0, fish.position.y + .6); toast('Khiên vỡ!'); }
     else if (ev.e === 'shark') { Snd('shark'); buzz(8); }
     else if (ev.e === 'rumble') { Snd('rumble'); buzz([6, 20, 6]); }
     else if (ev.e === 'near') { Snd('near'); buzz(12); nearPop(); }
@@ -66,10 +68,25 @@ function handleEvents() {
       Snd('turn'); buzz(10); run.turns++;
       if (ev.fork) S.lastZone = ev.zone, showZoneBanner(ev.zone === 'cave' ? 'HANG SAN HÔ PHÁT SÁNG' : 'DÒNG HẢI LƯU', ev.zone === 'cave' ? 'Hướng bạn chọn · nhiều ngọc trai' : 'Hướng bạn chọn · tăng tốc +18%');
     }
-    else if (ev.e === 'over') { Snd('over'); buzz([40, 40, 120]); setTimeout(showOver, 650); }
+    else if (ev.e === 'over') { Snd('over'); buzz([40, 40, 120]); S.chet = .001; stage.classList.add('chet'); const v = S.g; setTimeout(() => { if (S.g === v && S.mode === 'play') showOver(); }, calm() ? 650 : 1500); }
   }
 }
 
+/* màu nước theo độ sâu và vùng: rạn nắng ấm, hang tối tím với san hô tự sáng, hải lưu xanh ngọc trong; chuyển mềm khi qua vùng */
+const C = h => new THREE.Color(h), VUNG = {
+  reef: {xa: C(0x2aa3cf), tren: C(0x8fe9f7), nang: C(0xfff0c0), k: 0, cau: 1, cat: C(0xe0dccb), vat: C(0xffffff), tia: .34, lan: C(0x9ff4ff), vien: C(0x9fecff)},
+  cave: {xa: C(0x1d1550), tren: C(0x2c1d6e), nang: C(0x5a3cc0), k: .8, cau: .22, cat: C(0x6d63a0), vat: C(0xb9b2e6), tia: .05, lan: C(0xc59bff), vien: C(0xb58cff)},
+  current: {xa: C(0x0fa3a8), tren: C(0x9ff8e2), nang: C(0xe4ffe8), k: .62, cau: .85, cat: C(0xbfdcd0), vat: C(0xeafff8), tia: .22, lan: C(0xb4ffe0), vien: C(0x9fffe6)}
+}, nay = {xa: C(0x2aa3cf), tren: C(0x8fe9f7), nang: C(0xfff0c0), cau: 1, cat: C(0xe0dccb), vat: C(0xffffff), tia: .3, lan: C(0x9ff4ff), vien: C(0x9fecff)}, tam_ = C(0);
+const SAU = [C(0x2aa3cf), C(0x1b6fb4), C(0x123f86)], SAUT = [C(0x8fe9f7), C(0x5cc0ec), C(0x3b86cc)];
+function mauNuoc(dist, zn, dt) {
+  const Z = VUNG[zn] || VUNG.reef, e = S.mode === 'ready' || !dt ? 1 : 1 - Math.exp(-dt * 2.6), d = Math.min(2, dist < 700 ? dist / 700 : 1 + (dist - 700) / 1100), i = Math.min(1, Math.floor(d)), f = d - i, sau = 1 - d * .16;
+  tam_.copy(SAU[i]).lerp(SAU[i + 1], f).lerp(Z.xa, Z.k); nay.xa.lerp(tam_, e); tam_.copy(SAUT[i]).lerp(SAUT[i + 1], f).lerp(Z.tren, Z.k); nay.tren.lerp(tam_, e);
+  for (const k of ['nang', 'cat', 'vat', 'lan', 'vien']) nay[k].lerp(tam_.copy(Z[k]).multiplyScalar(k === 'cat' ? sau : 1), e); nay.cau += (Z.cau * sau - nay.cau) * e; nay.tia += (Z.tia * sau - nay.tia) * e;
+  fogCol.copy(nay.xa); scene.background.copy(fogCol); scene.fog.color.copy(fogCol); vomU.uXa.value.copy(fogCol); vomU.uTren.value.copy(nay.tren); vomU.uNang.value.copy(nay.nang);
+  N.uCauK.value = nay.cau; N.uVien.value.copy(nay.vien); catDuong.color.copy(nay.cat); catMat.color.copy(nay.cat).multiply(tam_.set(0xb9a982)); for (const k of ['vat', 'da', 'map']) VL[k].color.copy(nay.vat);
+  rayMat.opacity = nay.tia; ribbonMat.color.copy(nay.lan); sun.color.copy(nay.nang).lerp(tam_.set(0xffffff), .5); sun.intensity = 1.1 + nay.cau * .6;
+}
 /* ---------- vẽ mỗi khung ---------- */
 const MAXK = 1.5; let scale = 1, fpsAcc = 0, fpsN = 0, fpsT = 0, slow = 0, fast = 0;
 function resize() {
@@ -79,22 +96,50 @@ function resize() {
 }
 new ResizeObserver(resize).observe(stage); addEventListener('resize', () => setTimeout(resize, 50)); resize();
 
+/* dáng bơi: thân uốn theo cú rẽ, chúc đầu khi lặn, ngẩng khi nhảy, khép vây khi lao nhanh; mọi thứ đều trễ mềm chứ không bật */
+const ca = {pha: 0, x: 0, vx: 0, uon: 0, doc: 0, khep: 0, nga: 0, lan: 0, y: 0};
+function caStep(dt, tt, x, air, deep, pitch, v, hu) {
+  const g = S.g, play = !!g && !g.over && S.mode === 'play', e = k => 1 - Math.exp(-dt * k), U = m3d.userData.U;
+  if (dt > 0) { const vx = Math.max(-16, Math.min(16, (x - ca.x) / dt)); ca.vx += (vx - ca.vx) * e(22); ca.x = x; }
+  const nhanh = play ? Math.min(1, (v - 12) / 16) + (g.boostT > 0 ? .5 : 0) : 0, tuDo = calm() ? .5 : 1;
+  ca.pha += dt * (play ? 9 + nhanh * 6 : 4.5) * tuDo; if (ca.pha > 1e4) ca.pha -= 1e4 - 1e4 % (Math.PI * 4);
+  ca.uon += (-ca.vx * .035 - ca.uon) * e(13); ca.lan += (-ca.vx * .055 - ca.lan) * e(15);
+  const nh = play && g.jumpT > 0, lx = play && g.diveT > 0, muc = (nh ? (g.jumpT > R.JUMP_T * .5 ? .42 : -.3) : lx ? (g.diveT > R.DIVE_T * .45 ? -.5 : .32) : 0) + pitch * .8;
+  ca.nga += (muc - ca.nga) * e(16); ca.doc += (-ca.nga * .22 - ca.doc) * e(10); ca.khep += ((nh || lx ? .75 : nhanh * .45) - ca.khep) * e(9);
+  U.uPha.value = ca.pha; U.uBien.value = (play ? .15 + nhanh * .05 : .13) * (.6 + tuDo * .4); U.uUon.value = ca.uon; U.uDoc.value = ca.doc; U.uKhep.value = Math.min(.8, ca.khep);
+  const nuot = 1 + Math.sin(Math.min(1, S.gulp / .2) * Math.PI) * .12, dau = Math.sin(ca.pha + .9) * .05 * tuDo;
+  const vang = hu > 0 ? Math.pow(hu, 1.4) * Math.min(1, (1 - hu) * 7) : 0;                  // va: bật ngược về phía máy quay rồi bơi lại lên
+  fishSpr.position.set(x, fish.position.y + .42 + vang * .35, vang * 1.5);
+  fishSpr.rotation.set(ca.nga - vang * .5, -ca.vx * .03 + dau + Math.sin(hu * 20) * .5 * vang, ca.lan + Math.sin(hu * 15) * .55 * vang); m3d.scale.set(1, 1, 1).multiplyScalar(nuot);
+  if (S.mk > .001) {                                        // màn chờ: cá quay mặt lại, bơi tại chỗ; bắt đầu thì xoay người lao vào đường
+    const k = S.mk, t2 = tt * .6; if (S.doiCa) { S.doiCa.t += dt * 2.6; if (S.doiCa.t >= 1) S.doiCa = null; } const vao = S.doiCa ? Math.pow(1 - S.doiCa.t, 3) * S.doiCa.d : 0;
+    fishSpr.rotation.y += k * (2.25 + Math.sin(t2) * .55 * tuDo) - vao * 1.2; fishSpr.rotation.x += k * .06; fishSpr.position.x += k * Math.sin(t2 * 1.3) * .08 * tuDo + vao * 3; fishSpr.position.y += k * Math.sin(t2 * 1.7) * .06 * tuDo; U.uUon.value += k * Math.cos(t2) * .25 * tuDo;
+  }
+  if (S.chet > 0) {                                         // kiệt sức: xoay nghiêng, chìm chậm xuống cát, bọt tan dần
+    S.chet = Math.min(1.6, S.chet + dt); const k = Math.min(1, S.chet / 1.5), m = 1 - Math.pow(1 - k, 2);
+    fishSpr.position.y -= m * (fish.position.y - (g ? g.elev : 0) + .02); fishSpr.position.z += .4 + m * .5; fishSpr.rotation.set(-.12 + m * .3, m * .9, m * 1.75 + Math.sin(S.chet * 3) * .08 * (1 - k));
+    U.uBien.value = .15 * (1 - m); U.uKhep.value = m * .5; ca.pha -= dt * 8 * m; if (k < .9 && Math.random() < dt * 22) spawnBub(x, fishSpr.position.y, fishSpr.position.z - .3, 1);
+  }
+}
+
+S.mk = 0; S.doiCa = null;
+const cam = {x: 0, y: 3.5, z: 6.6, nx: 0, ny: 1, r: 0};
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(.05, S.last ? (now - S.last) / 1000 : 0); S.last = now;
   const tt = now / 1000;
   const dist = S.g ? S.g.dist : 0;
-  if (S.g && S.mode === 'play' && !((window.LumaGuide && LumaGuide.running()) || (window.LumaConfirm && LumaConfirm.isOpen()))) { // hướng dẫn gợi ý đang hiện: ván đứng yên
+  if (S.xem) S.xem(dt, handleEvents);                      // đang xem bạn chơi (xem.js)
+  else if (S.g && S.mode === 'play' && !((window.LumaGuide && LumaGuide.running()) || (window.LumaConfirm && LumaConfirm.isOpen()))) { // hướng dẫn gợi ý đang hiện: ván đứng yên
     // chia nhỏ để va chạm không xuyên qua khi máy giật; chậm nhẹ lúc vừa va chạm (hit-stop)
-    const effDt = S.hitSlow > 0 ? dt * .35 : dt;
+    const effDt = S.hitSlow > 0 ? dt * .12 : dt;
     S.hitSlow = Math.max(0, S.hitSlow - dt);
     let left = effDt; while (left > 0) { const s = Math.min(left, 1 / 60); R.step(S.g, s); left -= s; }
     const c = S.g.tut || S.g.practice ? {granted: 0} : R.claim(save, S.g, todayIso());
-    if (c.granted > 0) { addGold(c.granted); if (window.LumaGold) LumaGold.gain(c.granted, { from: { x: innerWidth / 2, y: innerHeight * .4 } }); persist(); toast(c.fromPearl > 0 ? 'Thưởng ngọc trai +' + c.granted + ' Vàng!' : '+' + c.granted + ' Vàng'); beep(1040, .1, 'sine', .08); beep(1560, .16, 'sine', .07, .08); }
+    if (c.granted > 0) { hien('.rnTier'); hien('.rnGold'); addGold(c.granted); if (window.LumaGold) LumaGold.gain(c.granted, { from: { x: innerWidth / 2, y: innerHeight * .4 } }); persist(); toast(c.fromPearl > 0 ? 'Thưởng ngọc trai +' + c.granted + ' Vàng!' : '+' + c.granted + ' Vàng'); beep(1040, .1, 'sine', .08); beep(1560, .16, 'sine', .07, .08); }
     handleEvents(); tutTick(); if (S.g) updateHud();
   }
   // thế giới trôi về phía cá
-  floor.material.map.offset.y = (dist / 6) % 1;
   const gg = S.g || G0, pp = R.pathPos(gg, dist, 0), tgtH = pp.h;
   S.hs += (tgtH - S.hs) * (1 - Math.exp(-dt * (S.mode === 'play' ? 6 : 20)));         // camera xoay mượt qua góc cua
   world.rotation.y = S.hs; world.position.set(-pp.x, 0, -pp.z).applyAxisAngle(AY, S.hs);
@@ -117,35 +162,16 @@ function frame(now) {
       const i = m.userData.i, k = baseK + (((i - baseK) % ROAD_N) + ROAD_N) % ROAD_N, s0 = k * ROAD_L, q = R.pathPos(gg, s0 + ROAD_L / 2, 0);
       const e = goc.find(e => e.s === s0 || e.s === s0 + ROAD_L);
       dat(q.x, q.z, q.h, e ? (e.s === s0 ? e.sau : e.truoc) : null);
-      _p.set(q.x, 0, q.z); _q.setFromAxisAngle(AY, -q.h); const sc = gg.turns.some(t => t.s === s0 || t.s === s0 + ROAD_L) ? 0 : 1; _s.set(sc, sc, sc); _m.compose(_p, _q, _s); roadInst.strip[i % 2].setMatrixAt(i >> 1, _m);
     }
     for (const im of [roadInst.ground, roadInst.peb, roadInst.rib]) if (im) { im.count = n; im.instanceMatrix.needsUpdate = true; im.geometry.attributes.aClip.needsUpdate = true; }
-    for (const st of roadInst.strip) st.instanceMatrix.needsUpdate = true;
   }
   syncDecks(gg, dist);
-  const nearTurn = s => { for (const t of gg.turns) if (Math.abs(s - t.s) < R.TURN_ZONE) return true; return false; };
-  const nearDeck = s => (gg.decks || []).some(d => s >= d.s0 - 12 && s <= d.sDropEnd + 12);
-  for (const a of arches) { const s = dist - 12 + ((((a.userData.i * ARCH_STEP - dist) % ARCH_L) + ARCH_L) % ARCH_L); a.visible = !nearTurn(s) && !nearDeck(s); if (a.visible) { const q = R.pathPos(gg, s, 0); a.position.set(q.x, 0, q.z); a.rotation.y = -q.h; } }
-  for (const zR of zoneRings) {
-    const s = dist - 6 + ((((zR.userData.i * 12 - dist) % 72) + 72) % 72), zn = R.zoneAt(s, S.g), onD = nearDeck(s);
-    zR.visible = (zn === 'cave' || zn === 'current') && !nearTurn(s);
-    if (zR.visible) {
-      const q = R.pathPos(gg, s, 0); zR.position.set(q.x, onD ? 1.6 : 0, q.z); zR.rotation.y = -q.h; zR.scale.setScalar(onD ? 1.45 : 1);
-      zR.userData.ca.visible = zn === 'cave'; zR.userData.cr.visible = zn === 'current';
-      if (zn === 'current') zR.userData.cr.rotation.z = tt * 2.2 + zR.userData.i;
-    }
-  }
+  boStep(gg, dist);
   turnProps(gg, dist, tt);
   turnCue(dist); bienTick();
-  for (const sc_ of ambSchools) sc_.visible = !calm();            // đàn cá nền chỉ chạy khi không bật "Giảm chuyển động" (nếu không chúng đứng yên ngay chỗ cá)
+  nuocStep(world, calm() ? tt * .35 : tt, dt); dan.im.visible = !calm();
   if (!calm()) {
-    causticTex.offset.y = (dist / 8 + tt * .04) % 1; causticTex.offset.x = Math.sin(tt * .35) * .12;
-    for (const r of sunbeams) { r.rotation.z = r.userData.baseRot + Math.sin(tt * .6 + r.userData.i) * .05; r.position.x = r.userData.baseX + Math.sin(tt * .4 + r.userData.i) * .45; }
-    for (const sc_ of ambSchools) {
-      const d = sc_.userData; let sx = ((tt * d.spd * d.dir + d.s * 9) % 28 + 28) % 28 - 14;
-      sc_.position.set(sx, d.y + Math.sin(tt * 1.4 + d.s) * .28, d.z);
-      sc_.rotation.y = d.dir > 0 ? 0 : Math.PI;
-    }
+    danStep(tt); for (const r of sunbeams) { r.rotation.z = r.userData.baseRot + Math.sin(tt * .5 + r.userData.i) * .04; r.position.x = r.userData.baseX + Math.sin(tt * .3 + r.userData.i * 2) * .6; }
     if (S.spkLife > 0) {
       S.spkLife = Math.max(0, S.spkLife - dt);
       for (let i = 0; i < SPK_N; i++) { spkPos[i * 3] += spkVel[i * 3] * dt; spkPos[i * 3 + 1] += spkVel[i * 3 + 1] * dt; spkPos[i * 3 + 2] += spkVel[i * 3 + 2] * dt; spkVel[i * 3 + 1] -= 2.5 * dt; }
@@ -154,63 +180,59 @@ function frame(now) {
     }
   }
   if (S.g) {
-    const seen = new Set(); pearlBegin(); S.sn = 0;
+    const seen = new Set(); pearlBegin(); vatDau(); S.sn = 0;
     for (const o of S.g.obs) {
-      const dz = o.z - dist; if (dz > 52 || dz < -7) continue;
+      const dz = o.z - dist; if (dz > 60 || dz < -7) continue;
       if (o.type === 'pearl') { if (!o.hit) { const qp = R.pathPos(gg, o.z, R.laneX(o.lane)), opy = o.tier ? R.elevAt(o.z, 1, gg) : 0; pearlAdd(qp.x, opy + 1 + Math.sin(tt * 3 + o.z) * .08, qp.z, dz, tt, o.z); } continue; }
-      let v = views.get(o); if (!v) { v = build(o); views.set(o, v); }
-      seen.add(o); 
       const q = R.pathPos(gg, o.z, R.obsX(o)), oy = o.tier ? R.elevAt(o.z, 1, gg) : 0;
+      if (R.TYPES[o.type]) {
+        if (o.hit && !o.vo) o.vo = tt; vatDat(o, q, oy, tt, o.vo ? tt - o.vo : -1); if (!o.hit && !o.tier) shadowAdd(q.x, q.z, q.h, o, dz);
+        if (!o.dyn) continue;
+      }
+      let v = views.get(o); if (!v) { v = build(o); views.set(o, v); }
+      seen.add(o);
       if (o.dyn) {                                         // báo trước: vệt đỏ trên sàn làn sẽ bị lao vào / làn đá đang lăn tới
         let w = v.userData.warn;
         if (!w) { w = new THREE.Mesh(geoC('bao', () => new THREE.PlaneGeometry(LW * .85, 7).rotateX(-Math.PI / 2)), matRieng(warnMat)); w.position.y = .06; v.add(w); v.userData.warn = w; }
         w.position.x = o.dyn === 'shark' ? R.laneX(o.to) - R.obsX(o) : 0; w.position.z = o.dyn === 'shark' ? 0 : 3.5;
         w.visible = !o.hit && dz > 0 && (o.dyn === 'roll' || !(o.mt >= R.SHARK_T)); w.material.opacity = .22 + (Math.sin(tt * (o.go ? 18 : 7)) * .5 + .5) * .35;
-        if (o.dyn === 'roll' && o.go && v.children[0]) v.children[0].rotation.x = -tt * 7;
-        if (o.dyn === 'shark') v.rotation.z = 0;
       }
       const isItem = o.type === 'ring' || o.type === 'chest';
       v.visible = !o.hit || !isItem;
-      if (!o.hit && !o.tier) shadowAdd(q.x, q.z, q.h, o, dz);
       v.position.set(q.x, oy + (o.type === 'chest' ? Math.sin(tt * 2.2 + o.z) * .06 : 0), q.z);
       v.rotation.y = o.type === 'chest' ? Math.sin(tt * 1.4 + o.z) * .25 : -q.h;
-      if (o.type === 'jelly') v.position.y = oy + Math.sin(tt * 2 + o.z) * .15;
       if (v.userData.item && v.visible) { v.rotation.y = tt * 2.2; v.position.y = Math.sin(tt * 3 + o.z) * .12; }
       if (o.type === 'ring' && v.visible) { v.userData.rf.inner.rotation.z = tt * 3.5; v.userData.rf.outer.rotation.z = -tt * .8; }
-      if (o.type === 'chest' && v.visible) { v.userData.cf.top.rotation.x = -.62 + Math.sin(tt * 2.5) * .12; }
+      if (o.type === 'chest' && v.visible) { v.userData.cf.top.rotation.x = -.95 + Math.sin(tt * 2.5) * .14; }
     }
-    pearlEnd(); iShadow.count = S.sn; iShadow.instanceMatrix.needsUpdate = true;
+    pearlEnd(); vatXong(); iShadow.count = S.sn; iShadow.instanceMatrix.needsUpdate = true;
     for (const [o, v] of views) if (!seen.has(o)) { bo(v); views.delete(o); }
-  } else { if (S.pn) { S.pn = 0; pearlEnd(); } if (S.sn) { S.sn = 0; iShadow.count = 0; } }
+  } else { vatDau(); vatXong(); if (S.pn) { S.pn = 0; pearlEnd(); } if (S.sn) { S.sn = 0; iShadow.count = 0; } }
   // cá (theo độ cao Tầng 1 hoặc cầu Tầng 2 sau khi lên dốc riêng 1 làn; hết ván ẩn hẳn để không nháy)
-  const air = S.g ? R.air(S.g) : 0, deep = S.g ? R.deep(S.g) : 0, x = S.g ? S.g.x : 0, baseY = S.g ? S.g.elev : 0, pitch = S.g ? S.g.pitch : 0;
+  const air = S.g ? R.air(S.g) : 0, deep = S.g ? R.deep(S.g) : 0, x = S.g ? S.g.x : 0, baseY = S.g ? S.g.elev : 0, pitch = S.g ? S.g.pitch : 0, spd0 = S.g ? R.speedAt(dist) : 2;
   fish.position.set(x, baseY + .95 + air - deep * .68 + Math.sin(tt * 4) * .03, 0);
-  fish.rotation.z = S.g ? -(R.laneX(S.g.lane) - S.g.x) * .18 : 0;
-  fish.rotation.x = (S.g ? (S.g.jumpT > 0 ? -.25 : S.g.diveT > 0 ? .3 : 0) : 0) - pitch * .8;
-  if (bgmOn && S.g && S.mode === 'play') bgm.playbackRate = 1 + Math.max(0, (R.speedAt(dist) - 14)) / 12 * .14;
-  tail.rotation.y = Math.sin(tt * (S.g && S.mode === 'play' ? 16 : 6)) * .38;
   const isOver = S.mode === 'over' || (S.g && S.g.over);
-  fish.visible = !isOver && (sprFail || !!(m3d && m3d.visible));   // đang chờ tải thì ẩn, không lộ cá tạm
   blob.visible = !isOver;
   blob.position.set(x, baseY + .05, 0); blob.scale.setScalar(Math.max(.5, 1 - air * .35)); blob.material.opacity = Math.max(.35, 1 - air * .4);
   if (S.hitAnim > 0) S.hitAnim = Math.max(0, S.hitAnim - dt);
   const hu = S.hitAnim / .55;
-  invulAura.material.opacity = !isOver && S.g && S.g.invul > 0 ? (.16 + .12 * Math.sin(tt * 10)) : 0;
-  if (m3d && m3d.visible && !isOver) {
-    const vis = fish.visible; fish.visible = false; fishSpr.visible = vis; const play = S.g && S.mode === 'play', lat = S.g ? R.laneX(S.g.lane) - S.g.x : 0, gp = 1 + Math.sin(Math.min(1, S.gulp / .2) * Math.PI) * .2;
-    const recZ = hu > 0 ? Math.sin(hu * Math.PI) * .55 : 0;
-    const wobZ = hu > 0 ? Math.sin(hu * 24) * .35 * hu : 0;
-    fishU.uT.value = tt; fishU.uSpd.value = play ? 13 : 6; fishU.uAmp.value = play ? .30 : .18; 
-    fishSpr.position.set(x, fish.position.y + .5, recZ); fishSpr.rotation.set((S.g ? (S.g.jumpT > 0 ? .32 : S.g.diveT > 0 ? -.4 : 0) : 0) + pitch * .8, -lat * .2, -lat * .16 + wobZ); fishSpr.scale.setScalar(gp);
-  } else fishSpr.visible = false;
-  bubbleStep(dt, x, fish.position.y + .5, S.g && S.mode === 'play' ? R.speedAt(dist) : 2, !isOver && !!(m3d && m3d.visible));
+  invulAura.visible = !isOver && !!S.g && S.g.invul > 0; invulAura.material.uniforms.uK.value = .75 + .25 * Math.sin(tt * 10);
+  fishSpr.visible = !!m3d && (!isOver || S.chet > 0);
+  if (fishSpr.visible) caStep(dt, tt, x, air, deep, pitch, spd0, hu);
+  bubbleStep(dt, x, fish.position.y + .5, S.g && S.mode === 'play' ? R.speedAt(dist) : 2, fishSpr.visible);
   // camera sau lưng cá (bám mượt theo tầng 1/2, nghiêng nhẹ theo làn + mở rộng FOV khi bơi nhanh/hải lưu)
   S.shake = Math.max(0, S.shake - dt * 1.6);
-  const sh = S.shake > 0 ? (Math.random() - .5) * S.shake * .35 : 0;
-  const camY = baseY + 3.5 + air * .25;
-  camera.position.set(x * .55 + sh, camY + sh, 6.6);
-  camera.lookAt(x * .3, camY - 2.5, -9);
-  camera.rotation.z += (S.g ? -(R.laneX(S.g.lane) - S.g.x) * .022 : 0) - (tgtH - S.hs) * .1;
+  const sh = S.shake > 0 ? (Math.random() - .5) * S.shake * .35 : 0, vi = calm() ? 0 : 1, ek = k => 1 - Math.exp(-dt * k), choi = S.g && S.mode === 'play';
+  const vNay = choi ? R.speedAt(dist) * R.speedMult(dist, S.g) * (S.g.boostT > 0 ? 1.28 : 1) : 14, nhanhC = Math.max(0, Math.min(1, (vNay - 14) / 18));
+  if (!dt || !choi) { cam.x = x * .55; cam.y = baseY + 3.5; cam.z = 6.6; cam.nx = x * .3; cam.ny = cam.y - 2.5; cam.r = 0; }
+  else {                                                    // trễ mềm theo cá; lặn thì hạ thấp, nhanh thì lùi ra, rẽ thì nghiêng
+    cam.x += (x * .55 - cam.x) * ek(9); cam.y += (baseY + 3.5 + air * .3 - deep * .75 * vi - nhanhC * .25 - cam.y) * ek(8); cam.z += (6.6 + nhanhC * .75 * vi - (S.chet > 0 ? 1.7 * vi : 0) - cam.z) * ek(S.chet > 0 ? 2.2 : 3);
+    cam.nx += (x * .34 - cam.nx) * ek(7); cam.ny += (baseY + 1 + air * .12 - (S.chet > 0 ? .9 : 0) - cam.ny) * ek(7);
+    cam.r += ((-ca.vx * .006 - (tgtH - S.hs) * .16) * vi - cam.r) * ek(10);
+  }
+  { const dich = stage.classList.contains('cho') ? 1 : 0; S.mk = calm() ? dich : S.mk + (dich - S.mk) * ek(dich ? 6 : 3.4); if (S.mk < .001) S.mk = 0; }
+  { const k = S.mk * S.mk * (3 - 2 * S.mk); camera.position.set((cam.x + sh) * (1 - k), cam.y + sh + (1.95 - cam.y) * k, cam.z + (4.5 - cam.z) * k); camera.lookAt(cam.nx * (1 - k), cam.ny + (.35 - cam.ny) * k, -9 + 9 * k); }
+  camera.rotation.z += cam.r;
   const curZone = R.zoneAt(dist, S.g), spd = S.g && S.mode === 'play' ? R.speedAt(dist) : 14;
   if (S.mode === 'play' && curZone !== S.lastZone) {
     S.lastZone = curZone;
@@ -220,35 +242,27 @@ function frame(now) {
   S.fovKick = Math.max(0, S.fovKick - dt * 14); S.gulp = Math.max(0, S.gulp - dt);
   const tFov = 63 + Math.min(8, Math.max(0, spd - 14) * .67) + air * .8 + S.fovKick + (curZone === 'current' ? 4 : 0);
   if (Math.abs(camera.fov - tFov) > .05) { camera.fov += (tFov - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix(); }
-  // 3 tầng độ sâu (Biome) + sắc thái vùng (hang san hô phát sáng tím xanh, hải lưu xanh ngọc)
-  if (dist < 600) {
-    const t = dist / 600; fogCol.copy(FOG_NEAR).lerp(FOG_MID, t); sun.color.copy(SUN_NEAR).lerp(SUN_MID, t);
-    causticMat.opacity = .45 - t * .15;
-  } else {
-    const t = Math.min(1, (dist - 600) / 800); fogCol.copy(FOG_MID).lerp(FOG_DEEP, t); sun.color.copy(SUN_MID).lerp(SUN_DEEP, t);
-    causticMat.opacity = Math.max(.12, .30 - t * .18);
+  mauNuoc(dist, curZone, dt);
+  if (window.SwimSound) {                                    // nhạc và không gian vang theo lúc chơi; lặn, va, kiệt sức thì đục tiếng
+    if (bgmOn && choi) SwimSound.lop({nhanh: Math.min(1, dist / 1500), cao: S.g.boostT > 0 || R.nhipAt(dist, S.g) === 'don' ? 1 : R.nhipAt(dist, S.g) === 'cang' ? .6 : 0, tim1: S.g.hearts === 1});
+    SwimSound.vung(curZone); SwimSound.duc(!choi ? 0 : S.chet > 0 ? Math.min(1, S.chet) : Math.max(deep * .55, S.g.chamT / R.CHAM_T * .8));
   }
-  if (curZone === 'cave') fogCol.lerp(tmpC.set(0x140b38), .42);
-  else if (curZone === 'current') fogCol.lerp(tmpC.set(0x0c789c), .28);
-  scene.background.copy(fogCol); scene.fog.color.copy(fogCol);
   // bong bóng
   if (!calm()) { bubbles.visible = true; for (let i = 0; i < BUB; i++) { bubPos[i * 3 + 1] += bubSpd[i] * dt; bubPos[i * 3 + 2] += (S.g && S.mode === 'play' ? R.speedAt(dist) : 2) * dt; if (bubPos[i * 3 + 1] > 7 || bubPos[i * 3 + 2] > 7) { bubPos[i * 3 + 1] = 0; bubPos[i * 3 + 2] = -52; bubPos[i * 3] = (Math.random() - .5) * 14; } } bubGeo.attributes.position.needsUpdate = true; } else bubbles.visible = false;
   // cá đuối manta phát sáng lướt ngang nền trời nước
   manta.visible = !calm();
   if (manta.visible) {
-    const mx = ((tt * 2.1) % 34) - 17;
+    const mx = ((tt * 2.1) % 60) - 30;
     manta.position.set(mx, 9.2 + Math.sin(tt * .7) * 1.1, -30 + Math.cos(tt * .35) * 4);
-    manta.rotation.y = Math.PI / 2;
-    const flap = Math.sin(tt * 1.8) * .22;
-    mantaWings[0].rotation.z = flap; mantaWings[1].rotation.z = -flap;
+    manta.rotation.set(.1, -Math.PI / 2, Math.sin(tt * .5) * .12);
   }
   // vệt nước tốc độ khi đang tăng tốc hoàng kim / dòng hải lưu
-  const fastMode = S.g && S.mode === 'play' && !calm() && (S.g.boostT > 0 || curZone === 'current');
+  const manh = !choi || calm() || S.g.over ? 0 : Math.min(1, Math.max(0, (vNay - 16.5) / 12) + (S.g.boostT > 0 || curZone === 'current' ? .45 : 0)), fastMode = manh > .02; streams.material.opacity = manh * .55;
   streams.visible = !!fastMode;
   if (fastMode) {
     for (let i = 0; i < STR_N; i++) {
-      strPos[i * 6 + 2] += dt * 42; strPos[i * 6 + 5] += dt * 42;
-      if (strPos[i * 6 + 2] > 6) { const sz = -34 - Math.random() * 10; strPos[i * 6 + 2] = sz; strPos[i * 6 + 5] = sz + 3.2; }
+      strPos[i * 6 + 2] += dt * vNay * 1.7; strPos[i * 6 + 5] += dt * vNay * 1.7;
+      if (strPos[i * 6 + 2] > 6) { const sz = -34 - Math.random() * 10; strPos[i * 6 + 2] = sz; strPos[i * 6 + 5] = sz + 1.2 + manh * 2.6; }
     }
     strGeo.attributes.position.needsUpdate = true;
   }
@@ -271,7 +285,7 @@ function frame(now) {
     fpsAcc = 0; fpsN = 0;
   }
 }
-if (Q.has('fps')) window.__swim = {get g() { return S.g; }, R, fishU, scene, camera, get spr() { return [sprKey, !!m3d, m3d && m3d.visible, pickId()]; }};      // chỉ để kiểm thử (?fps)
+if (Q.has('fps')) window.__swim = {get g() { return S.g; }, R, dungCa, LOAI, renderer, fishSpr, THREE, scene, camera, get spr() { return [sprKey, !!m3d, m3d && m3d.visible, pickId()]; }};      // chỉ để kiểm thử (?fps)
 applyCosmetics(); paintHearts(); updateHud(); paintFish(); showReady();
 requestAnimationFrame(frame);
 /* đo hiệu năng thật: LUMA_SWIM.perf() sau vài giây chơi → fps, khung chậm nhất, thời gian vẽ, độ nét */
@@ -280,5 +294,5 @@ window.LUMA_SWIM = {perf() {
   if (!a.length) return null; const avg = a.reduce((s, x) => s + x, 0) / a.length;
   return {frames: a.length, fps: +(1000 / avg).toFixed(1), avgMs: +avg.toFixed(2), p95Ms: +a[Math.floor(a.length * .95)].toFixed(1), worstMs: +a[a.length - 1].toFixed(1), renderMs: +S.renderMs.toFixed(2), scale: +scale.toFixed(2), calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, texs: renderer.info.memory.textures, jank: a.filter(x => x > 33).length};
 }, game: () => S.g, mode: () => S.mode, gfx: () => gfx, over: () => showOver()};
-window.SWIM = {bgm, get g() { return S.g; }, get mode() { return S.mode; }, start, R, info: () => renderer.info.render};
+window.SWIM = {get g() { return S.g; }, get mode() { return S.mode; }, start, R, info: () => renderer.info.render};
 S.start = start;

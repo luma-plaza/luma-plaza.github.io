@@ -214,5 +214,11 @@ LpLang.add({
   "Vàng ngày 0/35": "Daily Gold 0/35",
   "Vuốt ngang đổi làn, lên nhảy, xuống lặn": "Swipe sideways to switch, up to jump, down to dive",
   "Bỏ qua hướng dẫn": "Skip tutorial",
+  "Chạm để tiếp tục": "Tap to continue",
+  "Cá trước": "Previous fish",
+  "Cá sau": "Next fish",
+  "Nuôi cá ở Reef để mở kỹ năng": "Raise fish in Reef to unlock skills",
+  "Kỷ lục {0} m · {1} ván": "Best {0} m · {1} runs",
+  "Quãng đường ván này so với kỷ lục và mốc Vàng": "This run's distance against your best and the Gold goals",
   "LUMA SWIM — Bơi Dưới Nước": "LUMA SWIM — Underwater Run"
 });

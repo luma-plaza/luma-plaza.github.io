@@ -71,20 +71,11 @@ svg{width:26px;height:26px;display:block}
 /* bảng phủ VIP có khung vàng đôi đồng bộ Plaza, chừa vùng .rnTop ở trên */
 #overlay{position:absolute;inset:0;z-index:5;display:grid;place-items:center;
   padding:calc(74px + env(safe-area-inset-top,0px)/var(--k,1)) 18px calc(18px + env(safe-area-inset-bottom,0px)/var(--k,1));
-  background:linear-gradient(180deg,rgba(var(--blue-10-rgb),.46),rgba(var(--blue-10-rgb),.78)),url(../img/bg-menu.webp) center/cover no-repeat;overflow:auto}
+  background:linear-gradient(180deg,rgba(var(--blue-10-rgb),.46),rgba(var(--blue-10-rgb),.78));overflow:auto}
 #overlay[hidden]{display:none}
 #overlay > div{width:100%;max-width:368px;padding:18px 18px 16px;border-radius:20px;border:2px solid transparent;overflow:hidden;
   background:var(--panel-bg) padding-box,var(--lux-rim) border-box;
   box-shadow:0 18px 46px rgba(0,0,0,.78),inset 0 1px 0 rgba(255,248,224,.22)}
-.menuHero{position:relative;height:132px;margin:-12px -8px 10px;border:0!important;border-radius:0!important;overflow:visible;
-  background:none!important;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px}
-.menuHero::before{content:'';position:absolute;inset:0;background:url(../img/menu-hero.webp) center/cover no-repeat;pointer-events:none;
-  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 18%,#000 82%,transparent 100%),linear-gradient(180deg,transparent 0%,#000 22%,#000 68%,transparent 100%);
-  -webkit-mask-composite:source-in;
-  mask-image:linear-gradient(90deg,transparent 0%,#000 18%,#000 82%,transparent 100%),linear-gradient(180deg,transparent 0%,#000 22%,#000 68%,transparent 100%);
-  mask-composite:intersect}
-.menuHero::after{display:none!important}
-.menuHero h2{position:relative;z-index:1;margin:0!important}
 #overlay h2{margin:0 0 6px;text-align:center;font:900 29px/1.1 var(--display);letter-spacing:.05em;
   color:#ffe39a;text-shadow:0 1px 2px rgba(2,10,24,.95),0 2px 5px rgba(2,10,24,.8),0 0 12px rgba(242,187,72,.35)}
 #overlay p{margin:0 0 8px;font-size:13px;color:var(--dim);text-align:center}
@@ -228,8 +219,7 @@ html body .pPop.big{font-size:42px;color:#fff4c2;text-shadow:0 2px 4px rgba(2,12
   background:radial-gradient(ellipse 75% 75% at 50% 50%,transparent 48%,rgba(220,30,55,.65) 100%)}
 #hitVignette.on{animation:hitFlash .45s ease-out forwards}
 @keyframes hitFlash{0%{opacity:1}100%{opacity:0}}
-/* bỏ bo tròn & viền nút trong SWIM, feather nhẹ 4 cạnh menuHero */
-html body #overlay .menuHero{border:0!important;border-radius:0!important;background:none!important;overflow:visible}
+/* bỏ bo tròn & viền nút trong SWIM */
 html body #overlay button,html body .pick button,html body .btnGold,html body .btnGhost{border-radius:0!important;border:0!important;box-shadow:none!important}
 
 /* Đợt A: đường tốc độ, "SÁT NÚT!", thanh trượt cài đặt */
@@ -306,3 +296,41 @@ html body .rnLogoI img{height:46px;margin:-6px 0;width:auto;display:block;filter
 html body .rnHint{align-self:center;text-align:center;text-wrap:balance}
 html body #overlay h2+p.menuSub{margin-top:18px}
 html body #overlay:not([hidden])~#tutBar{display:none}      /* tạm dừng giữa bài học: thanh hướng dẫn nhường chỗ cho bảng */
+/* cảnh kiệt sức: ánh sáng thu dần về con cá rồi mới hiện kết quả */
+#stage::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(60% 34% at 50% 66%,transparent 30%,rgba(2,14,34,.55) 74%,rgba(2,10,26,.86));transition:opacity .25s;z-index:1}
+#stage.chet::after{opacity:1;transition:opacity 1.2s cubic-bezier(.3,0,.3,1)}
+/* màn chờ: cá thật ở nửa trên, chữ và nút dồn xuống dưới, nền chỉ tối ở chân */
+html body #stage.cho #overlay:not(#_):not(#_):not(#_):not(#_){background:linear-gradient(180deg,rgba(2,14,34,0) 0%,rgba(2,14,34,0) 40%,rgba(2,14,34,.62) 58%,rgba(2,10,26,.9) 100%)!important;place-items:end center;touch-action:pan-y}
+html body #stage.cho #overlay>div{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px)/var(--k,1))!important;overflow:visible}
+.rdySwim{display:none}
+.caTen{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px}
+html body #overlay .caTen b{min-width:190px;text-align:center;font:800 26px/1.1 var(--display);color:var(--gold-0);letter-spacing:.03em}
+html body #overlay#overlay#overlay#overlay .caNut{width:48px;min-width:48px;height:48px;min-height:48px!important;padding:0 0 6px!important;font:700 34px/1 var(--display)!important;color:var(--gold-0)!important;background:none!important;text-decoration:none!important}
+html body #stage.cho #overlay .perk{margin:0 0 8px;font:600 13px/1.35 var(--font);color:#d4ecfb}
+.caCham{display:flex;justify-content:center;gap:9px;margin:0 0 4px}
+.caCham i{width:8px;height:8px;border-radius:50%;background:var(--c);opacity:.45}
+.caCham i.on{opacity:1;transform:scale(1.35);box-shadow:0 0 8px var(--c)}
+html body #stage.cho #overlay .rdyDay{margin:10px 0 4px}
+html body #overlay .rdyStat{color:#a9c8dc}
+/* lúc chơi: chỉ còn tim, mét, ngọc và nút dừng */
+#stage .rnHud,#stage .rnTop>*,#stage .rnGold{transition:opacity .35s,transform .45s cubic-bezier(.3,.8,.3,1)}
+#stage.choi .rnTop>:not(.rnTopR),#stage.choi .rnGold:not(.hien){opacity:0!important;pointer-events:none!important}
+#stage.choi .rnHud{transform:translateY(-50px)}
+#stage.choi .rnPearls{margin-right:52px}
+#stage .rnTier,#stage .rnGoals{transition:opacity .4s,transform .4s}
+#stage.choi .rnTier{transform:translateY(-50px)}
+#stage.choi .rnTier:not(.hien),#stage.choi .rnGoals:not(.hien){opacity:0!important}
+/* kết quả: thanh quãng đường có mốc Vàng, kỷ lục và chỗ vừa kết thúc */
+.endBar{position:relative;height:6px;margin:30px 10px 18px;border-radius:3px;background:rgba(255,255,255,.16)}
+.endBar i{position:absolute;left:0;top:0;bottom:0;width:var(--w);border-radius:3px;background:linear-gradient(90deg,#3bc7e8,#a8f3ff);animation:endChay .9s cubic-bezier(.2,.7,.3,1)}
+.endBar u{position:absolute;top:-3px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#35506a;box-shadow:0 0 0 2px #0a1c30}
+.endBar u.ok{background:var(--gold-1);box-shadow:0 0 0 2px #0a1c30,0 0 8px rgba(255,214,120,.8)}
+.endBar b,.endBar em{position:absolute;top:-29px;width:22px;margin-left:-11px;color:#ff9f95}
+.endBar em{color:var(--gold-0)}
+.endBar b{left:var(--w);animation:endMoc .9s cubic-bezier(.2,.7,.3,1)}
+.endBar .lpic{width:22px;height:22px;display:block}
+@keyframes endChay{from{width:0}}
+@keyframes endMoc{from{left:0}}
+#stage:not(.choi) #zoneBanner{opacity:0;transition:none}
+.kyLuc .lpic{width:118px;height:118px;color:var(--gold-0);filter:drop-shadow(0 0 16px rgba(255,214,120,.7))}
+html body #turnCue.nga span,html body #turnCue.nga.hot span{font-size:20px;letter-spacing:.06em}html body #turnCue.nga{gap:16px}
