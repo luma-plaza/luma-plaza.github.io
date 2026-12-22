@@ -17,7 +17,9 @@
   4. Chưa tăng phiên bản: `?v=` các tệp đã sửa, `--build`, `--poker`. `poker/core/rank.js`, `poker/game/rank.js`, `rank.css` chưa có `?v=`.
   5. Kế hoạch còn hứa mô phỏng lại với trần ngày và luật phòng rồi ghi số; đầu tệp kế hoạch còn ghi "CHỜ SẾP DUYỆT".
   6. Hình Codex chưa có (thư mục `nguon/codex-rank-20261222/` chưa tồn tại). Có hình thì đổi hàm `huy()` trong `poker/game/rank.js`, nền `body.onRank`, và làm khung thưởng theo `best`/`champ`.
+- **REEF, việc khác, đã lên web 22/12** (`lpz-v344`, `lpz-v345`): quầng vàng cho cá bán được, chạm hình cá trong shop để mua, nút "‹ Danh sách cá", tiếng Anh hết chữ Việt. Selftest, `xem-reef.js` (kiem, anhngu), `thu-back fish` đạt; chưa thử điện thoại.
 - **Chờ Sếp**:
+  - Reef: quầng vàng vừa mắt chưa (`?gio=21` xem đêm). iPhone không rung vì Safari không có lệnh rung; em khuyên chờ làm app iOS, Sếp chưa quyết.
   - Chuyển `docs/YEU-CAU-CODEX-RANK.md` (44 hình) cho Codex vẽ.
   - Thử trên điện thoại, gửi FPS và tên máy: Swim https://luma-plaza.github.io/swim/index.html?do=1, Sảnh 3D https://luma-plaza.github.io/sanh3d/index.html?fps, Reef https://luma-plaza.github.io/fish/index.html, Bonbon https://luma-plaza.github.io/bonbon/index.html?fps=1; nghe tiếng và nhạc; nhắn tin với một người bạn; mở Plaza và Card khi bật chế độ máy bay; vào Card từ Sảnh 3D rồi về.
   - Cho xóa hay không 4 tệp Swim cũ (1,5 MB): `swim/audio/bgm-swim.m4a`, `swim/models/swim.glb`, `swim/img/bg-menu.webp`, `swim/img/menu-hero.webp`.
@@ -31,6 +33,7 @@
   4. Quay lại máy chủ bản cũ: bản trước `4159a80d` làm mất tin nhắn, bản trước `18541225` làm hỏng nút xóa hồ sơ.
   5. Trang mới cần `<meta name="color-scheme" content="dark">`; vùng kéo cần `touch-action:none`; chuyển trang gọi `LumaScene.go`; lớp mới khai với `kit/back.js`. Đổi dữ liệu lưu thì sửa `privacy.html`. Không sửa `poker/game/skin.js`.
   6. Sinh tự động, đừng sửa tay: `bonbon/core/levels.js`, `fish/game/ca-hinh.js`. Tệp Swim mới phải vào importmap và `CORE` của `sw.js`.
+  7. Câu ghép với số lúc chạy thì `i18n-quet.js` không thấy: thêm mẫu `{0}`; Reef quét bằng `node tools/xem-reef.js <thư-mục-ảnh> anhngu`.
 - **Đọc thêm khi cần**: `docs/KE-HOACH-RANK.md`; các việc trước đó và ghi chú Sảnh 3D, Swim: đầu `docs/LICH-SU-TRANG-THAI.md`.
 
 ## Quyết định còn hiệu lực (luật giao diện, nút, hộp hỏi ở `CLAUDE.md`)
