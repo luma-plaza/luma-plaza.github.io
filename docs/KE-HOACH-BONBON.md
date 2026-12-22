@@ -1,0 +1,110 @@
+# Kế hoạch game ghép 3 mới — **LUMA BONBON**
+
+Lập 22/12/2026. Yêu cầu Sếp: thêm một vật trang trí treo ở tường sau Sảnh 3D (khoảng trống phía trên cổng BƠI, chỗ hình tia nắng vàng) làm lối vào một game mới kiểu ghép 3 (dòng Candy Crush): học hết cái hay của thể loại, sáng tạo, nâng cấp, tối ưu thành game của LUMA.
+Việc nào cần Sếp chốt ghi **[Sếp chốt]**.
+
+**Tiến độ**
+- 22/12: Sếp duyệt chủ đề A (sô-cô-la/bonbon) và cho làm. Các mục khác tạm theo đề xuất: tên LUMA BONBON, trần 35 Vàng/ngày, bản đầu 40 màn, cơ chế riêng trước mắt là **Nước cứu** (hoàn tác 1 lần/màn). Khay quà và Viên vàng lá chưa làm, chờ Sếp chọn.
+- 22/12, **bước 1 xong**: `bonbon/core/match3.js` (lõi luật), `bonbon/core/levels.js` (6 màn mẫu), `bonbon/selftest.js` (38 ca, đã nằm trong `npm test`). Bot chơi thử 180 ván không lỗi, thắng 83 ván (màn mẫu chưa chỉnh độ khó).
+  - Luật rơi đã chốt trong mã: viên bị băng vẫn rơi, chỉ không đổi chỗ được. Hộp và sô-cô-la đứng yên. Ô dưới chướng ngại được lấp theo thứ tự: rơi thẳng → trượt chéo → dồn ngang → nếu bị vây kín hoàn toàn thì viên mới hiện tại chỗ.
+
+> Nguyên tắc: chỉ học **cơ chế chung của thể loại ghép 3** (đổi chỗ, ghép, viên đặc biệt, mục tiêu màn, số lượt). Không chép tên, nhân vật, hình, nhạc, tên viên kẹo, tên hiệu ứng hay bản đồ của game nào. Mọi tên và hình là của LUMA.
+
+---
+
+## 1. Chủ đề và tên [Sếp chốt]
+
+Blocks đã dùng **ngọc** (`img/gems.webp`), nên game này không dùng ngọc để khỏi trùng. Hợp phong cách Plaza (sang, 16+, đỏ rượu + vàng):
+
+| Phương án | Viên trên bàn | Cảm giác | Đề xuất |
+|---|---|---|---|
+| **A. Tiệm sô-cô-la cao cấp** — tên tạm **LUMA BONBON** | 6 loại bonbon/macaron bóng như sơn mài, viền vàng dát | Ngọt nhưng sang, giống hộp quà khách sạn 5 sao | **Chọn** |
+| B. Quầy cocktail đêm | ly, quả, đá, lát chanh | Người lớn, nhưng nhiều màu trong suốt khó nhìn trên điện thoại | Không |
+| C. Hoa và nước hoa | lọ nước hoa, cánh hoa | Thanh lịch, kém "đã tay" khi nổ | Không |
+
+Tên khác có thể chọn: LUMA SWEETS, LUMA PRALINE, LUMA TRUFFLE.
+
+## 2. Đồ trang trí treo ở sảnh (lối vào)
+
+Vị trí: tường sau, phía trên cổng BƠI (trong phòng 3D: `x = 0`, `z ≈ Z_BACK + 0,2`, cao khoảng 4–5,5 m), đúng chỗ khoanh đỏ.
+
+- **Đèn chùm bonbon**: một vòng đèn chùm vàng treo bằng xích mảnh, thay pha lê bằng những viên bonbon thủy tinh màu (6 màu của game), xoay rất chậm, lấp lánh nhẹ. Hình tia nắng sau lưng giữ lại làm hào quang.
+- Nhãn nổi như các khu khác: icon viên kẹo trong huy hiệu kim cương + chữ **KẸO** (hoặc tên Sếp chốt), cùng kiểu `TAGS` trong `sanh3d/sanh3d.js`. Chạm đèn hoặc nhãn đều vào game.
+- Chuyển cảnh mới `fx: 'rise'`: camera ngửa lên tới đèn chùm, các viên bonbon rơi xuống phủ màn hình rồi khớp với cảnh bàn chơi (game đọc `sessionStorage.lpEnter`). Về sảnh thì chạy ngược.
+- Cách làm: dựng bằng khối Three.js trong `sanh3d.js` (như vòng `swimHalo`), không phải nướng lại `room.glb`. Kiểm: không che nhãn BƠI, chạm không lẫn với cổng BƠI, FPS không tụt.
+- Sảnh 2D: thêm thẻ game (ảnh `img/zone-bonbon.webp`) vào danh sách game trong `plaza/plaza.js`.
+
+## 3. Cái hay của thể loại phải có (học)
+
+| Cơ chế | Ghi chú |
+|---|---|
+| Đổi chỗ 2 viên cạnh nhau, chỉ hợp lệ khi tạo hàng ≥3 | Vuốt hoặc chạm-chạm, đổi sai thì bật về |
+| Ghép 4 thẳng → viên **xé hàng** (xóa cả hàng/cột) | Hướng theo chiều vuốt |
+| Ghép chữ L/T → viên **nổ 3×3** | |
+| Ghép 5 thẳng → viên **cầu vồng** (xóa mọi viên cùng màu) | |
+| Kết hợp 2 viên đặc biệt → hiệu ứng lớn hơn (6 cặp) | Điểm "đã tay" nhất của thể loại |
+| Rơi dây chuyền (cascade), điểm nhân theo lượt nổ liên tiếp | |
+| Màn có **số lượt** và **mục tiêu**: đạt điểm, phá lớp nền dưới viên, đưa vật xuống đáy, thu thập đủ màu | |
+| Chướng ngại: lớp băng/khóa, ô đá, ô sô-cô-la lan dần, hộp nhiều lớp | Thêm dần mỗi 10–15 màn |
+| 1–3 sao theo điểm, bản đồ đi tiếp màn | |
+| Gợi ý sau 5 giây đứng yên, tự xáo khi hết nước đi | |
+| Kết màn: lượt dư biến thành viên đặc biệt và tự nổ (màn "thưởng") | Đặt tên riêng, ví dụ **"Mưa Bonbon"** |
+
+## 4. Nâng cấp và sáng tạo (khác và hơn)
+
+1. **Không có "mạng/tim" chờ hồi, không bán lượt bằng tiền thật**: chơi bao nhiêu cũng được (đúng luật Plaza: không nạp tiền). Thua thì chơi lại ngay.
+2. **Mọi màn đều chắc chắn qua được**: có **bot giải** chạy trong Node chơi mỗi màn hàng nghìn lần; màn nào bot thắng dưới ngưỡng thì chỉnh lại. Độ khó theo đường răng cưa (khó – dễ – dễ – khó), không có màn "kẹt" cố tình.
+3. **Bàn sinh theo hạt giống (seed)**: cùng màn ai cũng nhận cùng bàn đầu và cùng chuỗi viên rơi → công bằng khi so điểm với bạn bè, và cho phép xem lại ván.
+4. **Thử thách hằng ngày**: 1 màn chung cho mọi người mỗi ngày, bảng điểm bạn bè (dùng `PlayerBox` sẵn có).
+5. **Cơ chế riêng của LUMA** (chọn 1–2 để thành dấu ấn) [Sếp chốt]:
+   - **Khay quà**: ghép đủ một bộ 3 màu theo đơn hiển thị trên đầu bàn thì được một viên đặc biệt tự chọn chỗ đặt.
+   - **Viên vàng lá**: hiếm, nổ ra Vàng thật của Plaza (có trần ngày) → nối game với ví chung.
+   - **Nước cứu**: mỗi màn 1 lần **hoàn tác** nước vừa đi (miễn phí), thay cho mua thêm lượt.
+6. **Ván ngắn 1–3 phút**, chơi một tay: bàn 8×8 (màn sau tới 9×9), nút ≥44px, không phụ thuộc hover.
+7. **Cảm giác tay**: phản hồi trong 1 khung hình, rung nhẹ theo `lpPrefs.hap`, âm thanh tăng cao độ theo chuỗi nổ, chế độ "Giảm chuyển động" (`calm`) tắt rung màn và hạt.
+8. **Tối ưu Android tầm trung**: canvas 2D một lớp, ảnh viên kẹo chung một tấm (atlas), hạt dùng lại (pool), 60 FPS; không thư viện ngoài.
+
+## 5. Tiền tệ và phần thưởng [Sếp chốt]
+
+- Vàng theo **sao lần đầu** mỗi màn (1/2/3 sao → 1/2/3 Vàng) + thử thách ngày (3 Vàng) + viên vàng lá.
+- Trần đề xuất **35 Vàng/ngày** (bằng Blocks). Chơi lại màn cũ chỉ tính phần sao tăng thêm.
+- Dùng Vàng mua trang trí: bộ viên kẹo khác (hộp quà Tết, Giáng sinh), khung bàn, nền.
+
+## 6. Cấu trúc mã (giống Blocks)
+
+```
+bonbon/
+  index.html
+  core/match3.js     luật thuần (không DOM): bàn, đổi, tìm hàng, viên đặc biệt, rơi, seed, mục tiêu
+  core/levels.js     dữ liệu màn (JSON gọn)
+  core/bot.js        bot giải để kiểm độ khó
+  game/bonbon.js     vẽ canvas, chạm/vuốt, hoạt ảnh, âm thanh
+  game/bonbon.css
+  img/  audio/  lang/en.js
+  selftest.js        test Node
+```
+Nối vào: `npm test`, `sw.js` (tăng `BAN`), `tools/bump.py`, `tools/i18n-quet.js`, nút về Plaza chung (`kit/aaa.css`), `kit/phone.js`, `kit/friends-live.js`, ví `lpSharedWallet`.
+
+## 7. Lộ trình (mỗi bước có tiêu chí đạt)
+
+| Bước | Việc | Đạt khi |
+|---|---|---|
+| 0 | Sếp duyệt kế hoạch này + chốt tên, chủ đề, cơ chế riêng | Sếp trả lời các mục **[Sếp chốt]** |
+| 1 ✅ | Lõi luật `match3.js` + test (đổi, ghép 3/4/5/L/T, 6 kết hợp đặc biệt, rơi, xáo, seed) | `node bonbon/selftest.js` đạt ≥30 ca |
+| 2 | Bàn chơi tối thiểu bằng hình khối: 1 màn, thắng / thua / chơi lại | Chơi được trên 390×844, audit-ui sạch |
+| 3 | Cảm giác tay: hoạt ảnh, hạt, âm thanh, rung, gợi ý, "Mưa Bonbon" | Sếp chơi thử thấy "đã" |
+| 4 | Hình thật: 6 viên bonbon + 3 viên đặc biệt + nền, ảnh thẻ sảnh | Duyệt một cảnh mẫu trước khi làm hàng loạt |
+| 5 | Bot giải + 40 màn đầu (4 loại mục tiêu, 3 chướng ngại) | Mọi màn bot thắng ≥ ngưỡng đặt trước |
+| 6 | Bản đồ màn, sao, Vàng có trần, thử thách ngày, song ngữ | `npm test` đạt, `LpLang.missing()` rỗng |
+| 7 | Đèn chùm ở Sảnh 3D + chuyển cảnh `rise` + thẻ sảnh 2D | Kiểm 3 cỡ điện thoại, FPS sảnh không tụt |
+| 8 | Đo hiệu năng Android, sửa, commit + push (Sếp duyệt) | 60 FPS trên máy thử |
+
+Sau bản đầu: thêm màn theo đợt 20, sự kiện tuần, bảng điểm bạn bè.
+
+## 8. Cần Sếp trả lời
+
+1. Chủ đề **A (sô-cô-la/bonbon)** được không, tên gì?
+2. Nhãn ở sảnh ghi gì (KẸO / BONBON / …)?
+3. Chọn cơ chế riêng: Khay quà, Viên vàng lá, Nước cứu (chọn 1–2 hoặc cả 3).
+4. Trần Vàng/ngày: 35 như Blocks hay khác?
+5. Bản đầu bao nhiêu màn: đề xuất 40.

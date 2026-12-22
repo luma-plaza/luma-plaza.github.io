@@ -1,0 +1,319 @@
+/* Tự kiểm lõi LUMA BONBON (bonbon/core/match3.js) — chạy bằng Node */
+'use strict';
+const assert = require('assert');
+const M = require('./core/match3.js');
+const LEVELS = require('./core/levels.js');
+let passed = 0;
+function test(name, fn) {
+  try { fn(); passed++; console.log('  ok   ' + name); }
+  catch (e) { console.log('  LỖI  ' + name + '\n       ' + (e && e.stack ? e.stack.split('\n').slice(0, 3).join('\n       ') : e)); process.exitCode = 1; }
+}
+
+/* Bàn thử: '.' = nền xen kẽ 4 màu 2–5 (không bao giờ có hàng 3), chữ số = màu cố định, chữ khác giữ nguyên (b, B, x, d, ' '). */
+const fill = (x, y) => String(2 + (x % 2) + 2 * (y % 2));
+function mk(spec, o = {}) {
+  const map = spec.map((r, y) => r.split('').map((ch, x) => (ch === '.' ? fill(x, y) : ch)).join(''));
+  const lv = {id: 'T', colors: 6, moves: o.moves || 20, map, floor: o.floor, goals: o.goals || {score: 1e9}, stars: o.stars || [1e9, 2e9, 3e9], dropsOnBoard: 1};
+  return M.newGame(lv, o.seed || 7);
+}
+const E = ['........', '........', '........', '........', '........', '........', '........', '........'];
+const rows = (over) => E.map((r, y) => over[y] || r);
+const firstClear = res => res.steps.find(s => s.t === 'clear');
+const key = (x, y) => x + ',' + y;
+const clearedSet = st => new Set(st.cleared.map(c => key(c.x, c.y)));
+const sp = (c, s) => M._internal.piece(c, s);
+const fullBoard = g => g.mask.every((r, y) => r.every((m, x) => !m || g.cells[y][x]));
+
+/* ---------- tạo ván ---------- */
+test('cùng hạt giống → cùng bàn; khác hạt giống → khác bàn', () => {
+  const a = M.newGame(LEVELS[0], 42), b = M.newGame(LEVELS[0], 42), c = M.newGame(LEVELS[0], 43);
+  assert.deepStrictEqual(a.cells, b.cells);
+  assert.notDeepStrictEqual(a.cells, c.cells);
+});
+
+test('bàn mở đầu của mọi màn mẫu: không có hàng ghép sẵn và luôn có nước đi (6 màn × 25 hạt giống)', () => {
+  for (const lv of LEVELS) for (let s = 1; s <= 25; s++) {
+    const g = M.newGame(lv, s);
+    assert.strictEqual(M.findGroups(g).length, 0, lv.id + ' seed ' + s);
+    assert.ok(M.findMove(g), lv.id + ' không có nước, seed ' + s);
+    assert.ok(fullBoard(g));
+  }
+});
+
+test('ô khoét (dấu cách) không thuộc bàn và luôn trống', () => {
+  const g = M.newGame(LEVELS[3], 5);
+  assert.strictEqual(g.mask[0][0], false); assert.strictEqual(g.cells[0][0], null);
+  assert.strictEqual(g.mask[7][7], false); assert.strictEqual(g.mask[3][3], true);
+});
+
+test('đọc map: băng, hộp, sô-cô-la, hạt cacao, lớp kem', () => {
+  const g = mk(rows({0: 'iIbBxd..'}), {floor: ['12......']});
+  assert.strictEqual(g.cells[0][0].i, 1); assert.strictEqual(g.cells[0][1].i, 2);
+  assert.strictEqual(g.cells[0][2].hp, 1); assert.strictEqual(g.cells[0][3].hp, 2);
+  assert.strictEqual(g.cells[0][4].k, 'choc'); assert.strictEqual(g.cells[0][5].k, 'd');
+  assert.strictEqual(g.cream[0][0], 1); assert.strictEqual(g.cream[0][1], 2); assert.strictEqual(g.cream[0][2], 0);
+});
+
+/* ---------- nước đi hợp lệ ---------- */
+test('đổi 2 ô không cạnh nhau bị từ chối, không mất lượt', () => {
+  const g = mk(E);
+  assert.strictEqual(M.swap(g, [0, 0], [2, 0]).ok, false);
+  assert.strictEqual(M.swap(g, [0, 0], [1, 1]).ok, false);
+  assert.strictEqual(g.moves, 20);
+});
+
+test('đổi không tạo hàng bị từ chối, bàn giữ nguyên', () => {
+  const g = mk(E), before = JSON.stringify(g.cells);
+  const r = M.swap(g, [0, 0], [1, 0]);
+  assert.strictEqual(r.ok, false); assert.strictEqual(r.reason, 'invalid');
+  assert.strictEqual(JSON.stringify(g.cells), before); assert.strictEqual(g.moves, 20);
+});
+
+test('ghép 3: mất 1 lượt, phá đúng 3 viên, có điểm, bàn đầy lại', () => {
+  const g = mk(rows({0: '001.....', 1: '..0.....'}));
+  const r = M.swap(g, [2, 1], [2, 0]);
+  assert.ok(r.ok); assert.strictEqual(g.moves, 19);
+  const st = firstClear(r);
+  assert.deepStrictEqual([...clearedSet(st)].sort(), ['0,0', '1,0', '2,0']);
+  assert.ok(g.score >= 60);
+  assert.ok(fullBoard(g));
+  assert.strictEqual(M.findGroups(g).length, 0);
+});
+
+/* ---------- sinh viên đặc biệt ---------- */
+test('ghép 4 ngang → viên xé cột (v) đặt ở ô vừa đổi', () => {
+  const g = mk(rows({0: '0010....', 1: '..0.....'}));
+  const st = firstClear(M.swap(g, [2, 1], [2, 0]));
+  assert.deepStrictEqual(st.born.map(b => [b.s, b.x, b.y, b.c]), [['v', 2, 0, 0]]);
+  assert.strictEqual(st.board[0][2].s, 'v');
+});
+
+test('ghép 4 dọc → viên xé hàng (h)', () => {
+  const g = mk(rows({0: '0.......', 1: '0.......', 2: '10......', 3: '0.......'}));
+  const st = firstClear(M.swap(g, [1, 2], [0, 2]));
+  assert.deepStrictEqual(st.born.map(b => [b.s, b.x, b.y]), [['h', 0, 2]]);
+});
+
+test('ghép chữ L → viên nổ (b) ở góc', () => {
+  const g = mk(rows({0: '..0.....', 1: '..0.....', 2: '0010....'}));
+  const st = firstClear(M.swap(g, [3, 2], [2, 2]));
+  assert.deepStrictEqual(st.born.map(b => [b.s, b.x, b.y]), [['b', 2, 2]]);
+  assert.strictEqual(st.cleared.length, 5);
+});
+
+test('ghép chữ T → viên nổ (b)', () => {
+  const g = mk(rows({1: '..0.....', 2: '.010....', 3: '..0.....', 4: '..0.....'}));
+  const st = firstClear(M.swap(g, [2, 1], [2, 2]));
+  assert.deepStrictEqual(st.born.map(b => b.s), ['b']);
+});
+
+test('ghép 5 thẳng → viên Cầu vồng (r, không màu)', () => {
+  const g = mk(rows({0: '00100...', 1: '..0.....'}));
+  const st = firstClear(M.swap(g, [2, 1], [2, 0]));
+  assert.deepStrictEqual(st.born.map(b => [b.s, b.c]), [['r', -1]]);
+});
+
+/* ---------- viên đặc biệt nổ ---------- */
+function fireCase(s) {
+  const g = mk(rows({3: '001.....'}));
+  g.cells[4][2] = sp(0, s);
+  return firstClear(M.swap(g, [2, 4], [2, 3]));
+}
+test('viên xé hàng bị ghép → phá cả hàng', () => {
+  const set = clearedSet(fireCase('h'));
+  for (let x = 0; x < 8; x++) assert.ok(set.has(key(x, 3)), 'thiếu ' + x);
+});
+test('viên xé cột bị ghép → phá cả cột', () => {
+  const set = clearedSet(fireCase('v'));
+  for (let y = 0; y < 8; y++) assert.ok(set.has(key(2, y)), 'thiếu ' + y);
+});
+test('viên nổ bị ghép → phá vùng 3×3', () => {
+  const set = clearedSet(fireCase('b'));
+  for (let y = 2; y <= 4; y++) for (let x = 1; x <= 3; x++) assert.ok(set.has(key(x, y)));
+  assert.ok(!set.has(key(5, 3)));
+});
+
+/* ---------- kết hợp ---------- */
+function comboCase(sa, sb, ca = 0, cb = 1) {
+  const g = mk(E);
+  g.cells[3][3] = sp(ca, sa); g.cells[3][4] = sp(cb, sb);
+  const r = M.swap(g, [3, 3], [4, 3]);
+  assert.ok(r.ok, 'kết hợp phải hợp lệ dù không có hàng ghép');
+  return {g, st: firstClear(r)};
+}
+test('Cầu vồng + viên thường → phá mọi viên cùng màu', () => {
+  const g = mk(E);
+  g.cells[3][3] = sp(-1, 'r');            // đổi với viên màu nền ở (4,3)
+  const col = g.cells[3][4].c;
+  let n = 0; g.cells.forEach(r => r.forEach(c => { if (c && c.c === col) n++; }));
+  const st = firstClear(M.swap(g, [3, 3], [4, 3]));
+  assert.strictEqual(st.cleared.filter(c => c.c === col).length, n);
+});
+test('xé + xé → phá cả hàng lẫn cột ở tâm', () => {
+  const set = clearedSet(comboCase('h', 'v').st);
+  for (let i = 0; i < 8; i++) { assert.ok(set.has(key(i, 3))); assert.ok(set.has(key(4, i))); }
+});
+test('xé + nổ → 3 hàng và 3 cột', () => {
+  const set = clearedSet(comboCase('h', 'b').st);
+  for (let i = 0; i < 8; i++) for (const d of [-1, 0, 1]) { assert.ok(set.has(key(i, 3 + d))); assert.ok(set.has(key(4 + d, i))); }
+});
+test('nổ + nổ → vùng 5×5', () => {
+  const set = clearedSet(comboCase('b', 'b').st);
+  for (let y = 1; y <= 5; y++) for (let x = 2; x <= 6; x++) assert.ok(set.has(key(x, y)));
+  assert.ok(!set.has(key(0, 0)));
+});
+test('Cầu vồng + xé → mọi viên cùng màu hóa viên xé và nổ', () => {
+  const {st} = comboCase('r', 'h', -1, 2);
+  assert.ok(st.fired.filter(f => f.s === 'h' || f.s === 'v').length >= 8);
+});
+test('Cầu vồng + Cầu vồng → phá sạch bàn', () => {
+  const {st} = comboCase('r', 'r', -1, -1);
+  assert.strictEqual(st.cleared.length, 64);
+});
+
+/* ---------- chướng ngại ---------- */
+test('băng: viên bị băng không đổi được; ghép thì mất lớp băng, viên ở lại', () => {
+  const g = mk(rows({0: '001.....', 1: '..0.....'}));
+  g.cells[0][1].i = 1;
+  assert.strictEqual(M.swap(g, [1, 0], [1, 1]).ok, false);
+  const st = firstClear(M.swap(g, [2, 1], [2, 0]));
+  assert.ok(!clearedSet(st).has('1,0'));
+  assert.strictEqual(st.board[0][1].i, 0); assert.strictEqual(st.board[0][1].c, 0);
+});
+test('hộp 1 lớp cạnh hàng ghép vỡ; hộp 2 lớp còn 1', () => {
+  const g = mk(rows({0: '001.....', 1: 'bB0.....'}));
+  const st = firstClear(M.swap(g, [2, 1], [2, 0]));
+  assert.strictEqual(st.board[1][0], null);
+  assert.strictEqual(st.board[1][1].hp, 1);
+});
+test('sô-cô-la: vỡ khi cạnh hàng ghép; nước không phá miếng nào thì lan thêm 1 ô', () => {
+  const g = mk(rows({0: '001.....', 1: 'x.0.....', 7: '.......x'}));
+  M.swap(g, [2, 1], [2, 0]);
+  assert.strictEqual(M.chocLeft(g), 1);
+  const g2 = mk(rows({0: '001.....', 1: '..0.....', 7: '.......x'}));
+  const r = M.swap(g2, [2, 1], [2, 0]);
+  assert.strictEqual(M.chocLeft(g2), 2);
+  assert.ok(r.steps.some(s => s.t === 'choc'));
+});
+test('lớp kem giảm khi viên phía trên bị phá; hết kem là thắng', () => {
+  const g = mk(rows({0: '001.....', 1: '..0.....'}), {floor: ['111.....'], goals: {cream: true}, stars: [1, 1e9, 2e9]});
+  assert.strictEqual(M.creamLeft(g), 3);
+  M.swap(g, [2, 1], [2, 0]);
+  assert.strictEqual(M.creamLeft(g), 0);
+  assert.ok(g.won);
+});
+
+/* ---------- rơi ---------- */
+test('viên rơi xuyên qua ô khoét', () => {
+  const g = mk(rows({2: ' .......', 3: '001.....', 4: '..0.....'}));
+  const fall = M.swap(g, [2, 4], [2, 3]).steps.find(s => s.t === 'fall');
+  assert.ok(fall.moves.some(m => m.fx === 0 && m.fy === 1 && m.tx === 0 && m.ty === 3), JSON.stringify(fall.moves));
+  assert.strictEqual(g.cells[2][0], null);
+  assert.ok(fullBoard(g));
+});
+test('ô kẹt dưới hộp được lấp bằng trượt chéo', () => {
+  const g = mk(rows({0: '...B....', 1: '..010...', 2: '...0....'}));
+  const r = M.swap(g, [3, 2], [3, 1]);
+  assert.ok(r.ok);
+  assert.ok(fullBoard(g));
+  assert.ok(r.steps.some(s => s.t === 'fall' && s.moves.some(m => m.fx !== m.tx)), 'phải có nước trượt chéo');
+});
+test('hạt cacao chạm đáy được thu, đủ mục tiêu là thắng', () => {
+  const g = mk(rows({6: 'd.......', 7: '001.....'}).concat([]), {goals: {drops: 1}, stars: [1, 1e9, 2e9]});
+  g.cells[6][2] = sp(0);                   // (2,6) màu 0 để đổi xuống (2,7)
+  const r = M.swap(g, [2, 6], [2, 7]);
+  assert.ok(r.ok);
+  assert.strictEqual(g.dropsDone, 1);
+  assert.ok(g.won);
+});
+
+/* ---------- mục tiêu, thắng thua ---------- */
+test('mục tiêu thu thập đếm đúng màu', () => {
+  const g = mk(rows({0: '001.....', 1: '..0.....'}), {goals: {collect: {0: 3}}, stars: [1, 1e9, 2e9]});
+  M.swap(g, [2, 1], [2, 0]);
+  assert.ok(M.goals(g)[0].done); assert.ok(g.won);
+});
+test('hết lượt chưa đạt mục tiêu → thua', () => {
+  const g = mk(rows({0: '001.....', 1: '..0.....'}), {moves: 1});
+  const r = M.swap(g, [2, 1], [2, 0]);
+  assert.ok(g.over); assert.ok(!g.won);
+  assert.strictEqual(r.steps[r.steps.length - 1].t, 'lose');
+  assert.strictEqual(M.swap(g, [0, 0], [1, 0]).reason, 'over');
+});
+test('thắng còn lượt → Mưa Bonbon dùng hết lượt dư, cộng điểm, có sao', () => {
+  const g = mk(rows({0: '001.....', 1: '..0.....'}), {moves: 6, goals: {score: 1}, stars: [1, 3000, 1e9]});
+  const r = M.swap(g, [2, 1], [2, 0]);
+  assert.ok(g.won); assert.strictEqual(g.moves, 0);
+  const bonus = r.steps.find(s => s.t === 'bonus');
+  assert.strictEqual(bonus.turned.length, 5);
+  assert.ok(g.score >= 5 * M.PTS.bonus);
+  assert.ok(g.stars >= 2);
+});
+
+/* ---------- Nước cứu, gợi ý, xáo ---------- */
+test('Nước cứu: hoàn tác 1 lần trả lại bàn, lượt, điểm; lần 2 bị từ chối', () => {
+  const g = mk(rows({0: '001.....', 1: '..0.....'}));
+  const before = JSON.stringify(g.cells);
+  M.swap(g, [2, 1], [2, 0]);
+  assert.ok(M.undo(g));
+  assert.strictEqual(JSON.stringify(g.cells), before);
+  assert.strictEqual(g.moves, 20); assert.strictEqual(g.score, 0);
+  M.swap(g, [2, 1], [2, 0]);
+  assert.strictEqual(M.undo(g), false);
+});
+test('cùng hạt giống + cùng chuỗi nước → cùng kết quả (so điểm công bằng)', () => {
+  const play = () => { const g = M.newGame(LEVELS[2], 99); for (let i = 0; i < 12 && !g.over; i++) { const h = M.hint(g); M.swap(g, h.a, h.b); } return [g.score, JSON.stringify(g.cells)]; };
+  assert.deepStrictEqual(play(), play());
+});
+test('gợi ý luôn là nước hợp lệ và ưu tiên nước sinh viên đặc biệt', () => {
+  const g = mk(rows({0: '0010....', 1: '..0.....', 5: '11.1....'}));
+  const h = M.hint(g);
+  assert.deepStrictEqual([h.a, h.b].map(String).sort(), ['2,0', '2,1']);
+});
+test('xáo bàn: sau khi xáo không có hàng sẵn và có nước đi, giữ nguyên số viên mỗi màu', () => {
+  const g = M.newGame(LEVELS[0], 3);
+  const count = () => { const n = {}; g.cells.forEach(r => r.forEach(c => { if (c) n[c.c] = (n[c.c] || 0) + 1; })); return n; };
+  const before = count();
+  M.shuffle(g, []);
+  assert.strictEqual(M.findGroups(g).length, 0); assert.ok(M.findMove(g));
+  assert.deepStrictEqual(count(), before);
+});
+
+/* ---------- chơi thử hàng loạt ---------- */
+test('bot chơi 6 màn × 30 hạt giống: không lỗi, bàn luôn đầy, không còn hàng sẵn, chưa hết thì còn nước', () => {
+  let wins = 0, games = 0;
+  for (const lv of LEVELS) for (let s = 1; s <= 30; s++) {
+    const g = M.newGame(lv, s * 7919); games++;
+    for (let i = 0; i < 80 && !g.over; i++) {
+      const h = (s % 3 === 0) ? M.findMove(g) : M.hint(g);
+      assert.ok(h, lv.id + ' hết nước khi chưa xong');
+      const r = M.swap(g, h.a, h.b);
+      assert.ok(r.ok);
+      assert.ok(fullBoard(g), lv.id + ' bàn thủng');
+      assert.strictEqual(M.findGroups(g).length, 0, lv.id + ' còn hàng chưa nổ');
+      if (!g.over) assert.ok(M.findMove(g), lv.id + ' kẹt không có nước');
+    }
+    assert.ok(g.over, lv.id + ' không kết thúc');
+    if (g.won) wins++;
+  }
+  console.log('       (bot thắng ' + wins + '/' + games + ' ván)');
+});
+
+/* ---------- lưu + Vàng ---------- */
+test('Vàng theo sao mới: 3 sao lần đầu = 3 Vàng, chơi lại chỉ tính sao tăng, trần 35/ngày', () => {
+  const s = M.newSave();
+  assert.strictEqual(M.claimLevel(s, 'L1', 2, 'd1').gold, 2);
+  assert.strictEqual(M.claimLevel(s, 'L1', 1, 'd1').gold, 0);
+  assert.strictEqual(M.claimLevel(s, 'L1', 3, 'd1').gold, 1);
+  s.goldToday = 34;
+  assert.strictEqual(M.claimLevel(s, 'L2', 3, 'd1').gold, 1);
+  assert.strictEqual(s.levels.L2, 3);
+  assert.strictEqual(M.claimLevel(s, 'L3', 3, 'd2').gold, 3);
+});
+test('normalizeSave lọc dữ liệu hỏng; màn mở khóa theo thứ tự', () => {
+  const s = M.normalizeSave({levels: {L1: 9, L2: 2, L3: 'x'}, goldToday: 999, day: 5});
+  assert.deepStrictEqual(s.levels, {L2: 2}); assert.strictEqual(s.goldToday, 35); assert.strictEqual(s.day, '');
+  assert.ok(M.unlocked(s, LEVELS, 0)); assert.ok(!M.unlocked(s, LEVELS, 1)); assert.ok(M.unlocked(s, LEVELS, 2));
+});
+
+console.log((process.exitCode ? 'BONBON: CÓ LỖI' : 'BONBON: ĐẠT') + ' — ' + passed + ' ca');
