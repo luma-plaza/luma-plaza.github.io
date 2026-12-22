@@ -2,7 +2,7 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 22/12/2026 — `lpz-v233`)
+## Hiện tại (cập nhật 22/12/2026 — `lpz-v239`)
 
 - **Git & deploy**: `master` đã push đến `lpz-v210`; commit `lpz-v211` (nhạc thích ứng + tài liệu) push cùng bản bàn giao này. Web live https://luma-plaza.github.io. Server deploy lại 22/12 (Worker version `a85ef12e-2e02-4a91-847e-8c550befdc9d`, chỉ thêm khóa thống kê `bs bu bd by`). Cache: `sw.js` `BAN='lpz-v211'`, `poker/sw.js` `lp-v70`; Blocks: `blocks.js?v=114`, `tetris.js?v=7`, `bot.js?v=1`, `blocks.css?v=108`.
 - **Vừa xong** (`npm test` ĐẠT hết: Plaza 10, Reef 15, Blocks 38, Swim 28, Poker 151, Server 61 + 35; kế hoạch ở `docs/KE-HOACH-BLOCKS.md` §11):
@@ -13,6 +13,7 @@
   - v210: **bảng điểm bạn bè** trong tab Bạn bè của Plaza (Marathon / Hôm nay / Sprint / Ultra, có cả mình), dữ liệu qua thống kê công khai `bs bu bd by`.
   - v211: nhạc thích ứng (bàn sắp đầy: nhạc nhỏ 40%, nhanh +5%).
   - v212: nút Back của điện thoại trong Reef/Blocks/Swim/Poker hỏi "Về sảnh Plaza?" (`kit/confirm.js`, mục lịch sử đệm `lpGuard`); đã bỏ `bake_*.png`, `room.blend` khỏi Git (còn trên máy, vào `.gitignore`); commit lớp `aaa.css` "ĐỘ ĐỌC" (`?v=159`).
+  - v239: **Swim B3 + E**: chướng ngại động (sau 450 m, chỉ ở hàng thưa, +0,5 giây giãn cách): **cá mập lao ngang** sang làn trống trong 0,6 giây, **đá lăn** nhanh thêm 7 m/s; cả hai báo trước ≥1,15 giây (vệt đỏ nhấp nháy trên sàn, tiếng); luôn còn làn thứ ba. Giảm lệnh vẽ Swim: gộp đàn cá nền (28→4), ngọc trai xa chỉ vẽ lõi, cắt vật thể xa hơn 52 m (sương đã che); đo máy dev 65–152 lệnh (trước 128–186), 60 FPS, ~14–32k tam giác — vẫn chưa đạt 80 ở đoạn nhiều cua/cầu. Hồ sơ: nút **+** đầu tiên trong hộp chọn avatar để thêm ảnh từ máy (cắt vuông 192px, lưu `lpPhoto`, chỉ ở máy này; Poker đọc chung). Swim selftest 36.
   - v233: Hồ sơ người chơi: bấm vào ảnh đại diện (có biểu tượng bút) hiện hộp nổi chọn avatar, chọn là đổi luôn; bỏ mục "Chọn ảnh đại diện chung" ở cuối bảng. Worker deploy lại cho khóa `sd sy` (version `dbee5ac5`).
   - v232: **Swim Đợt D (D1–D3)**: **Thử thách ngày** (`R.dailyGame(day)`: hạt giống theo ngày, 2 bộ ngẫu nhiên riêng cho hàng và cấu trúc cua/cầu để không lệch theo khung hình; cá mặc định; một lượt/ngày `save.daily`; Vàng theo mốc thường trong trần 35), **Tập luyện** (tự do / khúc cua dày / cầu tầng 2 dày; không tim, không Vàng, không kỷ lục), hàng nút Thử thách ngày / Tập luyện / Hướng dẫn ở màn chờ; **bảng điểm bạn bè** thêm tab Swim và Swim hôm nay (khóa công khai `sd sy`, `sb` có sẵn; Worker deploy lại). D4 (nhạc dòng xiết) chưa làm. Swim selftest 34, server friends 42.
   - v231: **Swim Đợt B (B1, B2, B4, B5; B3 chưa làm)**: vật phẩm nhặt trong ván (khiên bong bóng chặn 1 lần va, nam châm hút ngọc cả 3 làn 6 giây, sao biển +10 ngọc; xuất hiện ~13%/hàng sau 100 m, không mua); thư viện mẫu hàng (`nextRow` trong `swim/core/swim.js`: giữ làn, bậc thang, zig-zag, nhịp nhảy–lặn có giãn cách ≥1 giây, luôn có hàng thở; 200 m đầu chỉ giữ/bậc thang nhẹ); `TURN_GRACE` 1,5→2. Test mới: mẫu hàng 40 hạt giống × 700 hàng, vật phẩm. Swim selftest 33.

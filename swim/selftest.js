@@ -327,4 +327,35 @@ test('Thử thách ngày: cùng ngày cùng đường (kể cả khi khung hình
   eq(R.normalizeSave(JSON.parse(JSON.stringify(sv))).daily.score, 321);
 });
 
+test('cá mập lao ngang và đá lăn: báo trước ≥1 giây, né được nếu phản ứng 0,3 giây, mà không né thì trúng', () => {
+  for (const speedK of [1, 1]) for (const dist0 of [0, 3000, 9000]) {
+    // cá mập: ở làn trái, lao sang làn giữa nơi người chơi đứng
+    let g = R.newGame(seeded(1)); clear(g); g.noTurns = true; g.noDecks = true; g.dist = dist0; g.obs.push({z: g.dist + 120, lane: -1, type: 'shark', dyn: 'shark', to: 0, row: 99, hit: false});
+    let tGo = null, moved = false; for (let t = 0; t < 12 && !g.over; t += 1 / 60) { R.step(g, 1 / 60); for (const e of R.drain(g)) if (e.e === 'shark') tGo = g.t; if (tGo !== null && !moved && g.t - tGo > .3) { R.laneMove(g, 1); moved = true; } }
+    assert(tGo !== null && g.hearts === 3, 'né được cá mập khi dist=' + dist0);
+    g = R.newGame(seeded(2)); clear(g); g.noTurns = true; g.noDecks = true; g.dist = dist0; g.obs.push({z: g.dist + 120, lane: -1, type: 'shark', dyn: 'shark', to: 0, row: 99, hit: false}); run(g, 12); assert(g.hearts < 3, 'đứng yên thì bị cá mập đớp');
+    // đá lăn ở làn giữa
+    g = R.newGame(seeded(3)); clear(g); g.noTurns = true; g.noDecks = true; g.dist = dist0; g.obs.push({z: g.dist + 120, lane: 0, type: 'rock', dyn: 'roll', row: 99, hit: false});
+    tGo = null; moved = false; for (let t = 0; t < 12 && !g.over; t += 1 / 60) { R.step(g, 1 / 60); for (const e of R.drain(g)) if (e.e === 'rumble') tGo = g.t; if (tGo !== null && !moved && g.t - tGo > .3) { R.laneMove(g, 1); moved = true; } }
+    assert(tGo !== null && g.hearts === 3, 'né được đá lăn khi dist=' + dist0);
+    g = R.newGame(seeded(4)); clear(g); g.noTurns = true; g.noDecks = true; g.dist = dist0; g.obs.push({z: g.dist + 120, lane: 0, type: 'rock', dyn: 'roll', row: 99, hit: false}); run(g, 12); assert(g.hearts < 3, 'đứng yên thì bị đá lăn trúng');
+  }
+  // thời gian báo trước tính từ lúc xuất hiện (62 m) đến lúc va ≥ 1 giây ở tốc độ trần
+  assert(R.WARN_T >= 1.1 && R.SHARK_T <= .7);
+});
+
+const TYPE_BLOCK = t => ['coral', 'net', 'rock', 'jelly', 'shark'].includes(t);
+test('hàng động xuất hiện sau 450 m, chỉ ở hàng thưa, luôn còn làn thứ ba trống', () => {
+  let seenS = 0, seenR = 0;
+  for (let seed = 1; seed <= 30; seed++) {
+    const g = R.newGame(seeded(seed * 13)); g.noTurns = true; g.noDecks = true; g.dist = 460;
+    for (let i = 0; i < 500; i++) { g.dist += 9; R.gen(g); }
+    for (const o of g.obs) if (o.dyn) {
+      if (o.dyn === 'shark') { seenS++; assert(o.to !== o.lane && Math.abs(o.to) <= 1); const same = g.obs.filter(x => x.row === o.row && x !== o && TYPE_BLOCK(x.type)); assert.strictEqual(same.length, 0, 'hàng cá mập chỉ có một vật cản'); }
+      else seenR++;
+    }
+  }
+  assert(seenS > 5 && seenR > 5, seenS + '/' + seenR);
+});
+
 console.log(passed + ' đạt' + (process.exitCode ? ', CÓ LỖI' : ', 0 lỗi'));

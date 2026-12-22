@@ -190,16 +190,23 @@ const ARCH_STEP = 32, ARCH_L = arches.length * ARCH_STEP;
 const kelps = [];
 const KELP_STEP = 7.5, KELP_L = 12 * KELP_STEP;
 
+/* gộp nhiều khối cùng vật liệu thành một hình để giảm lệnh vẽ: parts = [[geometry, x, y, z], ...] */
+function mergeParts(parts) {
+  const pos = [], nor = [];
+  for (const [geo, x, y, z] of parts) {
+    const ng = geo.index ? geo.toNonIndexed() : geo, p = ng.attributes.position, n = ng.attributes.normal;
+    for (let i = 0; i < p.count; i++) { pos.push(p.getX(i) + x, p.getY(i) + y, p.getZ(i) + z); nor.push(n.getX(i), n.getY(i), n.getZ(i)); }
+  }
+  const m = new THREE.BufferGeometry(); m.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); m.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); return m;
+}
 // 2 đàn cá nhỏ bơi ngang phía xa cho đại dương sống động
 const ambSchools = [];
 for (let s = 0; s < 4; s++) {
   const g = new THREE.Group();
   const col = [0xffd07a, 0x7ce6ff, 0xff8fb8, 0xb6ff8a][s];
   const fm = new THREE.MeshBasicMaterial({color: col, transparent: true, opacity: .68});
-  for (let j = 0; j < 7; j++) {
-    const f = mesh(new THREE.ConeGeometry(.12, .45, 5).rotateZ(Math.PI / 2), fm, (j % 4) * .55 - .8, Math.floor(j / 4) * .38, (j % 3) * .35 - .35);
-    g.add(f);
-  }
+  const parts = []; for (let j = 0; j < 7; j++) parts.push([new THREE.ConeGeometry(.12, .45, 5).rotateZ(Math.PI / 2), (j % 4) * .55 - .8, Math.floor(j / 4) * .38, (j % 3) * .35 - .35]);
+  g.add(new THREE.Mesh(mergeParts(parts), fm));            // cả đàn gộp thành một mesh (1 lệnh vẽ thay vì 7)
   g.userData = {s, y: 2.4 + (s % 2) * 1.7 + s * .25, z: -16 - s * 13, spd: 2 + s * .6, dir: s % 2 ? -1 : 1};
   ambSchools.push(g); scene.add(g);
 }
@@ -331,12 +338,22 @@ function makeItem(kind) {
   else { const s = new THREE.Mesh(new THREE.OctahedronGeometry(.55, 0), itemMats.star); s.position.y = y; s.scale.set(1, 1, .5); g.add(s); }
   g.userData.item = true; world.add(g); return g;
 }
+const sharkMat = {body: new THREE.MeshStandardMaterial({color: 0x6f8ea6, roughness: .5}), belly: new THREE.MeshStandardMaterial({color: 0xe3edf5, roughness: .6}), eye: new THREE.MeshBasicMaterial({color: 0x111111})};
+const warnMat = new THREE.MeshBasicMaterial({color: 0xff3b3b, transparent: true, opacity: .4, depthWrite: false, side: THREE.DoubleSide});
 function build(o) {
   if (o.type === 'shield' || o.type === 'magnet' || o.type === 'star') return makeItem(o.type);
   if (o.type === 'pearl') return makePearl();
   if (o.type === 'ring') return makeRing();
   if (o.type === 'chest') return makeChest();
   const g = new THREE.Group();
+  if (o.type === 'shark') {
+    const body = mesh(new THREE.SphereGeometry(.5, 14, 10), sharkMat.body, 0, 1.0, 0); body.scale.set(.75, .7, 2.1); g.add(body);
+    const belly = mesh(new THREE.SphereGeometry(.45, 12, 8), sharkMat.belly, 0, .88, .05); belly.scale.set(.72, .5, 1.9); g.add(belly);
+    const fin = mesh(new THREE.ConeGeometry(.32, .7, 4), sharkMat.body, 0, 1.55, .1); fin.scale.x = .35; g.add(fin);
+    const tl = mesh(new THREE.ConeGeometry(.3, .8, 4).rotateX(Math.PI / 2), sharkMat.body, 0, 1.05, -1.2); tl.scale.x = .3; g.add(tl);
+    for (const sx of [-1, 1]) g.add(mesh(new THREE.SphereGeometry(.07, 6, 6), sharkMat.eye, sx * .26, 1.12, .7));
+    g.userData.spin = null; world.add(g); return g;
+  }
   if (tpl) return buildModel(o);
   if (o.type === 'coral') { for (let k = 0; k < 3; k++) g.add(mesh(geo.cone, mat.coral[k % 2], (k - 1) * .42, .52 + (k === 1 ? .25 : 0), (k % 2) * .18).translateY(0)); g.children[1].scale.y = 1.35; }
   else if (o.type === 'net') {
@@ -1207,6 +1224,8 @@ function handleEvents() {
     else if (ev.e === 'rampDown') { Snd('rampDown'); }
     else if (ev.e === 'item') { Snd(ev.kind === 'star' ? 'chest' : 'ring'); buzz(16); spawnSpark(g ? g.x : 0, fish.position.y + .4); toast(ev.kind === 'shield' ? 'Khiên bong bóng: chặn 1 lần va!' : ev.kind === 'magnet' ? 'Nam châm: hút ngọc trai 6 giây!' : 'Sao biển! +10 ngọc trai'); if (ev.kind === 'star') { combo = 0; } }
     else if (ev.e === 'shieldBreak') { Snd('hit'); buzz([30, 20, 30]); shake = Math.max(shake, .25); spawnSpark(g ? g.x : 0, fish.position.y + .6); toast('Khiên vỡ!'); }
+    else if (ev.e === 'shark') { Snd('shark'); buzz(8); }
+    else if (ev.e === 'rumble') { Snd('rumble'); buzz([6, 20, 6]); }
     else if (ev.e === 'near') { Snd('near'); buzz(12); nearPop(); }
     else if (ev.e === 'jump') { Snd('jump'); buzz(5); }
     else if (ev.e === 'dive') { Snd('dive'); buzz(5); }
@@ -1373,16 +1392,24 @@ function frame(now) {
   if (g) {
     const seen = new Set();
     for (const o of g.obs) {
-      const dz = o.z - dist; if (dz > 62 || dz < -7) continue;
+      const dz = o.z - dist; if (dz > 52 || dz < -7) continue;
       let v = views.get(o); if (!v) { v = build(o); views.set(o, v); }
       seen.add(o); v.visible = !o.hit || o.type !== 'pearl';
-      const q = R.pathPos(gg, o.z, R.laneX(o.lane)), oy = o.tier ? R.elevAt(o.z, 1, gg) : 0;
+      const q = R.pathPos(gg, o.z, R.obsX(o)), oy = o.tier ? R.elevAt(o.z, 1, gg) : 0;
+      if (o.dyn) {                                         // báo trước: vệt đỏ trên sàn làn sẽ bị lao vào / làn đá đang lăn tới
+        let w = v.userData.warn;
+        if (!w) { w = new THREE.Mesh(new THREE.PlaneGeometry(LW * .85, 7).rotateX(-Math.PI / 2), warnMat.clone()); w.position.y = .06; v.add(w); v.userData.warn = w; }
+        w.position.x = o.dyn === 'shark' ? R.laneX(o.to) - R.obsX(o) : 0; w.position.z = o.dyn === 'shark' ? 0 : 3.5;
+        w.visible = !o.hit && dz > 0 && (o.dyn === 'roll' || !(o.mt >= R.SHARK_T)); w.material.opacity = .22 + (Math.sin(tt * (o.go ? 18 : 7)) * .5 + .5) * .35;
+        if (o.dyn === 'roll' && o.go && v.children[0]) v.children[0].rotation.x = -tt * 7;
+        if (o.dyn === 'shark') v.rotation.z = 0;
+      }
       const isItem = o.type === 'pearl' || o.type === 'ring' || o.type === 'chest';
       v.visible = !o.hit || !isItem;
       v.position.set(q.x, oy + (o.type === 'pearl' ? Math.sin(tt * 3 + o.z) * .08 : o.type === 'chest' ? Math.sin(tt * 2.2 + o.z) * .06 : 0), q.z);
       v.rotation.y = o.type === 'pearl' ? tt * 2 : o.type === 'ring' ? -q.h : o.type === 'chest' ? Math.sin(tt * 1.4 + o.z) * .25 : -q.h;
       if (o.type === 'jelly') v.position.y = oy + Math.sin(tt * 2 + o.z) * .15;
-      if (o.type === 'pearl' && v.visible) { const pf = v.userData.pf; pf.ring.rotation.y = tt * 1.4 + o.z; pf.star.material.rotation = tt * 1.4 + o.z; pf.star.scale.setScalar(.34 + (Math.sin(tt * 5 + o.z * 2) * .5 + .5) * .12); }
+      if (o.type === 'pearl' && v.visible) { const pf = v.userData.pf; pf.ring.visible = dz < 16; pf.star.visible = dz < 30; pf.ring.rotation.y = tt * 1.4 + o.z; pf.star.material.rotation = tt * 1.4 + o.z; pf.star.scale.setScalar(.34 + (Math.sin(tt * 5 + o.z * 2) * .5 + .5) * .12); }
       if (v.userData.item && v.visible) { v.rotation.y = tt * 2.2; v.position.y = Math.sin(tt * 3 + o.z) * .12; }
       if (o.type === 'ring' && v.visible) { v.userData.rf.inner.rotation.z = tt * 3.5; v.userData.rf.outer.rotation.z = -tt * .8; }
       if (o.type === 'chest' && v.visible) { v.userData.cf.top.rotation.x = -.62 + Math.sin(tt * 2.5) * .12; }

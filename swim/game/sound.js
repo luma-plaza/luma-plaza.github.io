@@ -77,6 +77,8 @@
     turn()   { noise({f: 500, to: 2400, q: 1.2, dur: .2, vol: .05, atk: .04}); tone({f: 440, to: 660, dur: .14, vol: .04, type: 'triangle', rev: .4}); },
     rampUp() { [0, 2, 4].forEach((s, i) => tone({f: note(4 + s), dur: .25, vol: .06, type: 'triangle', at: i * .06, rev: .7})); },
     rampDown(){ tone({f: 440, to: 300, dur: .16, vol: .04, type: 'sine', rev: .4}); },
+    shark()  { noise({f: 400, to: 2200, q: 1.1, dur: .45, vol: .06, atk: .12, rev: .5}); tone({f: 140, to: 260, dur: .4, vol: .05, type: 'sawtooth', lp: 600}); },
+    rumble() { tone({f: 70, to: 48, dur: .6, vol: .16, type: 'sine'}); noise({f: 200, q: .7, dur: .6, vol: .08, atk: .05}); },
     zone()   { tone({f: 196, to: 392, dur: .7, vol: .05, type: 'sine', rev: 1, atk: .08}); noise({f: 300, to: 1800, q: .8, dur: .7, vol: .04, atk: .15, rev: .8}); },
     gold()   { tone({f: 1320, dur: .12, vol: .07, type: 'sine', rev: .5}); tone({f: 1760, dur: .26, vol: .07, type: 'sine', at: .09, rev: .8}); tone({f: 2640, dur: .2, vol: .03, type: 'sine', at: .12, rev: 1}); },
     heart()  { tone({f: 62, to: 52, dur: .16, vol: .15, type: 'sine'}); tone({f: 62, to: 52, dur: .16, vol: .1, type: 'sine', at: .2}); },

@@ -53,7 +53,9 @@
   const PEARL_TIERS = [{pearls: 15, gold: 1}, {pearls: 35, gold: 2}, {pearls: 60, gold: 3}, {pearls: 100, gold: 4}];
   const DAILY_GOLD_CAP = 35;
   // Loại chướng ngại: low = nhảy qua được, high = lặn qua được, block = phải đổi làn.
-  const TYPES = {coral: 'low', net: 'high', rock: 'block', jelly: 'block'};
+  const TYPES = {coral: 'low', net: 'high', rock: 'block', jelly: 'block', shark: 'block'};
+  const SHARK_T = .6, ROLL_V = 7, WARN_T = 1.15;       // cá mập lao ngang trong 0,6 giây; đá lăn thêm 7 m/s; báo trước ≥ 1,15 giây
+  const obsX = o => o.mx !== undefined ? o.mx : o.lane * LANE_W;
 
   const speedAt = dist => Math.min(V_MAX, V0 + dist / V_RAMP);
   const rowGap = dist => Math.max(12.2, 20 - dist / 240);   // luôn đủ chỗ đổi 2 làn (2 × 0,12 giây × 26 m/s ≈ 6,24 m)
@@ -202,6 +204,7 @@
       else if (kind === 'stairs') { let f = f0, dir = r() < .5 ? -1 : 1; for (let i = 0; i < 4; i++) { pat.push({free: f, heavy: r() < d}); [f, dir] = step(f, dir); } }
       else if (kind === 'zig') { let f = f0; for (let i = 0; i < 4; i++) { pat.push({free: f, heavy: true}); f = f === 0 ? (r() < .5 ? -1 : 1) : -f; } }
       else { const first = r() < .5 ? 'coral' : 'net'; pat.push({free: f0, heavy: false, wide: true}); for (let i = 0; i < 3; i++) pat.push({free: f0, all: i % 2 ? (first === 'coral' ? 'net' : 'coral') : first}); }
+      if (dist > 450 && kind !== 'rhythm' && r() < .45) { const i = Math.floor(r() * pat.length); if (!pat[i].heavy) pat[i].dyn = r() < .55 ? 'shark' : 'roll'; }
       pat.push({free: pat[pat.length - 1].free, heavy: false});    // hàng thở
       g.pat = pat;
     }
@@ -222,6 +225,10 @@
       const easy = g.dist < 150;                              // đoạn đầu chỉ có san hô và lưới
       const kinds = sp.all ? [sp.all] : easy ? ['coral', 'net'] : ['coral', 'net', 'coral', 'net', 'rock', 'jelly'];
       for (const l of use) g.obs.push({z, lane: l, type: pick(r, kinds), row, hit: false});
+      if (sp.dyn && use.length === 1 && !sp.all) {          // biến chướng ngại duy nhất của hàng thưa thành cá mập lao ngang / đá lăn
+        const o = g.obs[g.obs.length - 1];
+        if (sp.dyn === 'shark') { o.type = 'shark'; o.dyn = 'shark'; o.to = free; } else { o.type = 'rock'; o.dyn = 'roll'; }
+      }
       (g.rows = g.rows || []).push({z, free, all: !!sp.all}); if (g.rows.length > 600) g.rows.shift();
       for (const l of [-1, 0, 1]) if (!use.includes(l) && l !== free && r() < .5 && !inZone(g, z)) g.obs.push({z, lane: l, type: 'pearl', row, hit: false});
       if (r() < .7) for (let k = 1; k <= 3; k++) if (!inZone(g, z - 2.2 * k - 1)) g.obs.push({z: z - 2.2 * k - 1, lane: free, type: 'pearl', row: -row, hit: false});   // vệt ngọc dẫn qua làn trống
@@ -230,7 +237,7 @@
         const q = r(), kind = q < .45 ? 'shield' : q < .9 ? 'magnet' : 'star';
         if (!(kind === 'shield' && g.shield)) g.obs.push({z: z + 5.5, lane: free, type: kind, row: -row, hit: false});
       }
-      g.nextZ += Math.max(rowGap(g.dist) + r() * 5, (sp.all || sp.wide) ? speedAt(z + 30) * 1.05 : 0);
+      g.nextZ += Math.max(rowGap(g.dist) + r() * 5, (sp.all || sp.wide) ? speedAt(z + 30) * 1.05 : 0) + (sp.dyn ? speedAt(z + 30) * .5 : 0);
     }
   }
 
@@ -284,17 +291,22 @@
     for (const o of g.obs) {
       if (o.hit) continue;
       if ((o.tier || 0) !== g.tier) continue;
+      if (o.dyn) {                                          // chướng ngại động: luôn có báo trước (cảnh báo hiện từ xa) rồi mới lao vào
+        const sp = speedAt(g.dist) * speedMult(g.dist, g) * (g.speedK || 1), d0 = o.z - g.dist;
+        if (o.dyn === 'shark') { if (!o.go && d0 < sp * WARN_T + 3) { o.go = true; o.mt = 0; g.events.push({e: 'shark'}); } if (o.go && o.mt < SHARK_T) { o.mt = Math.min(SHARK_T, o.mt + dt); o.mx = laneX(o.lane) + (laneX(o.to) - laneX(o.lane)) * (o.mt / SHARK_T); } }
+        else if (o.dyn === 'roll') { if (!o.go && d0 < sp * WARN_T + 3) { o.go = true; g.events.push({e: 'rumble'}); } if (o.go) o.z -= ROLL_V * dt; }
+      }
       const dz = o.z - g.dist;                              // >0: còn ở phía trước
       if (dz <= 0 && !o.passed && TYPES[o.type]) {          // vừa lướt qua một chướng ngại mà không va: "sát nút" nếu né rất gần
         o.passed = true;
-        const dx = Math.abs(g.x - laneX(o.lane)), k = TYPES[o.type];
+        const dx = Math.abs(g.x - obsX(o)), k = TYPES[o.type];
         const closeUp = dx <= LANE_W * .45 && ((k === 'low' && air(g) < 1.15) || (k === 'high' && deep(g) < .8));
         const sideStep = dx > LANE_W * .45 && dx < LANE_W * 1.2 && (g.moveT < 1 || g.t - (g.laneT == null ? -9 : g.laneT) < .3);
         if (closeUp || sideStep) { g.near = (g.near || 0) + 1; g.events.push({e: 'near', type: o.type}); }
       }
       if (o.type === 'pearl' && g.magnetT > 0 && dz < 5 && dz > -.55) { o.hit = true; g.pearls++; g.bonus += Math.round(PEARL_BONUS * ((g.perk && g.perk.pearl) || 1)); g.events.push({e: 'pearl', mag: true}); continue; }
       if (dz > .55 || dz < -.55) continue;
-      if (Math.abs(g.x - laneX(o.lane)) > LANE_W * .45) continue;
+      if (Math.abs(g.x - obsX(o)) > LANE_W * .45) continue;
       if (o.type === 'shield') { o.hit = true; g.shield = true; g.events.push({e: 'item', kind: 'shield'}); continue; }
       if (o.type === 'magnet') { o.hit = true; g.magnetT = MAGNET_T; g.events.push({e: 'item', kind: 'magnet'}); continue; }
       if (o.type === 'star') { o.hit = true; g.pearls += 10; g.bonus += Math.round(PEARL_BONUS * 10 * ((g.perk && g.perk.pearl) || 1)); g.events.push({e: 'item', kind: 'star'}); continue; }
@@ -388,7 +400,7 @@
   }
 
   return {
-    BUF_T, MAGNET_T, dailyGame, dailyAvailable, dailyStart, daySeed, mulberry, PERKS, perkOf, perkLines, perkStats, VARIANT_POWER, LANES, LANE_W, HEARTS, INVUL, JUMP_T, JUMP_H, DIVE_T, REWARD_TIERS, PEARL_TIERS, DAILY_GOLD_CAP, TYPES, PEARL_BONUS,
+    BUF_T, MAGNET_T, SHARK_T, ROLL_V, WARN_T, obsX, dailyGame, dailyAvailable, dailyStart, daySeed, mulberry, PERKS, perkOf, perkLines, perkStats, VARIANT_POWER, LANES, LANE_W, HEARTS, INVUL, JUMP_T, JUMP_H, DIVE_T, REWARD_TIERS, PEARL_TIERS, DAILY_GOLD_CAP, TYPES, PEARL_BONUS,
     TURN_TILE, TURN_ZONE, TURN_GRACE, turnWindow, turnAhead, turnTry, segAt, pathPos, ELEV_H, RAMP_L, DECK_L, DROP_L, deckY, deckPitch, deckAt, elevAt, slopeAt, zoneAt, speedMult, newGame, step, laneMove, jump, dive, air, deep, dodges, drain, score, speedAt, rowGap, laneX, gen,
     SHOP_CATS, SHOP, itemById, isOwned, buy, equip, equipped, tierGold, nextTier, pearlGold, nextPearlTier, newSave, normalizeSave, rollDay, claim, endGame
   };
