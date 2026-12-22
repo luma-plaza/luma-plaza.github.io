@@ -1170,7 +1170,7 @@
   }
   $('bailB').onclick = () => { const e = ECO.bailout(W, today(), Date.now()); if (e) LP.toast(e); else { saveW(); S('coin'); LP.toast('Nhận ' + fmt(ECO.BAIL.amount) + ' chip cứu trợ.'); } paintLobby(); };
   $('lSet').onclick = () => LP.openSettings(); $('lFb').onclick = () => LP.openFeedback();
-  G.openQuests = async () => { if (window.LumaConfirm && !(await LumaConfirm.leave())) return; location.href = '../index.html?open=quests'; };   // Nhiệm vụ chung mọi game nằm ở Plaza
+  G.openQuests = async () => { if (window.LumaConfirm && !(await LumaConfirm.leave())) return; LumaScene.go('../index.html?open=quests'); };   // Nhiệm vụ chung mọi game nằm ở Plaza
 
   // ---------- khởi động ----------
   function fit() { const bh = window.PWA ? PWA.barH() : 0; document.documentElement.style.setProperty('--barH', bh + 'px'); const w = innerWidth, h = innerHeight - bh; let k = w / 450, H = h / k; if (H < 900) { k = h / 900; H = 900; } if (H > 1060) H = 1060;   // khung điện thoại dọc: rộng 450, cao 900–1060 theo màn

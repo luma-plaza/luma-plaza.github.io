@@ -314,7 +314,7 @@
     if (scene.panel(tab,decor,body)) return;
     if (tab === 'tank') {
       if (list.length === 0) {
-        body.innerHTML = `<div class="card"><div class="cardMain"><b>Chọn cá giống</b><small>Cá săn mồi khi đói có thể ăn cá nhỏ cùng bể.</small></div><button class="miniBtn" data-go="shop">Mở Cửa hàng</button></div>`;
+        body.innerHTML = `<div class="card"><div class="cardMain"><b>Chọn cá giống</b><small>Cá săn mồi khi đói có thể ăn cá nhỏ cùng bể.</small></div><button class="btnGold" data-go="shop">Mở Cửa hàng</button></div>`;
         return;
       }
       body.innerHTML = list.map(f => {
@@ -870,9 +870,9 @@
       const r = A.deliverToOrder(st, btn.dataset.deliver, Number(btn.dataset.fid), Date.now());
       if (!r.ok) return toast(r.err);
       let pay = {paid: 0};
-      if (r.goldReward > 0) { pay = A.reefPay(st, r.goldReward, todayIso()); writeWallet(readWallet().gold + pay.paid); if (window.LumaGold && pay.paid > 0) LumaGold.gain(pay.paid, { to: readWallet().gold, big: !!r.allCompleted }); }
+      if (r.goldReward > 0) { pay = A.reefPay(st, r.goldReward, todayIso()); writeWallet(readWallet().gold + pay.paid); if (window.LumaGold && pay.paid > 0) { if (r.allCompleted) LumaReward.show({ title: 'Đủ cả 3 đơn hàng', gold: pay.paid, to: readWallet().gold, tier: 4 }); else LumaGold.gain(pay.paid, { to: readWallet().gold }); } }
       save();
-      toast(r.allCompleted ? `Hoàn tất cả 3 đơn! +${pay.paid} Vàng!` : r.orderCompleted ? `Xong đơn hàng +${pay.paid} Vàng!` : 'Đã giao 1 con cá vào đơn!');
+      if (!r.allCompleted || !pay.paid) toast(r.allCompleted ? 'Hoàn tất cả 3 đơn!' : r.orderCompleted ? `Xong đơn hàng +${pay.paid} Vàng!` : 'Đã giao 1 con cá vào đơn!');
       renderAll();
       return;
     }
@@ -880,9 +880,8 @@
       const r = A.claimBookReward(st, btn.dataset.book);
       if (!r.ok) return toast(r.err);
       writeWallet(readWallet().gold + r.reward);
-      if (window.LumaGold) LumaGold.gain(r.reward, { to: readWallet().gold, big: true });
+      if (window.LumaGold) LumaReward.show({ title: 'Sách cá hoàn tất', gold: r.reward, to: readWallet().gold, tier: 5 });
       save();
-      toast(`Sách cá hoàn tất +${r.reward} Vàng!`);
       renderAll();
     }
   });

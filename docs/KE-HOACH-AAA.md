@@ -58,6 +58,8 @@ Xong khi: từng lỗi có ảnh trước/sau, `audit-ui` sạch ba cỡ, web th
 
 ### Đợt 1 — LUMA Look: một ngôn ngữ cho cả Plaza (nền cho mọi đợt sau)
 
+**Xong 22/12/2026** (`lpz-v308`). Còn lại: cỡ chữ của Card, làm cùng Đợt 4.
+
 Hiện có 44 cỡ chữ khác nhau và 545 chỗ `!important` trong CSS: sửa một nơi dễ vỡ nơi khác.
 
 | Việc | Hiện nay | Sau nâng cấp |

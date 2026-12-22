@@ -8,6 +8,9 @@
     if (!(r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && !e.closest('[hidden]'))) return false;
     // bảng đang đóng kiểu "mờ hẳn + không bấm được" (opacity 0 ở chính nó hoặc tổ tiên) thì coi như ẩn
     if (s.pointerEvents === 'none' && (r.bottom <= 0 || r.top >= vh || r.right <= 0 || r.left >= vw)) return false; // bảng đóng trượt ra ngoài màn
+    // cảnh đang lùi mờ sau bảng nổi (kit/look.css) hoặc sau hộp hỏi lại: không bấm được, không tính
+    if (document.documentElement.classList.contains('lk-behind') && s.pointerEvents === 'none' && !e.disabled) return false;
+    if (document.querySelector('.cfm:not(.out)') && !e.closest('.cfm')) return false;
     if (s.pointerEvents === 'none') for (let p = e; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).opacity === '0') return false;
     // nằm trong vùng cuộn nhưng đang cuộn khuất hẳn → chưa thấy, không tính
     for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) {
@@ -40,7 +43,7 @@
     if (b.tagName === 'BUTTON' && (r.width < 40 * k - 1 || r.height < 40 * k - 1) && !b.closest('[aria-hidden=true]'))
       out.push('NÚT NHỎ (' + real(r.width / k) + 'x' + real(r.height / k) + ' đơn vị khung, cần ≥44): ' + label(b));
     const svg = b.querySelector(':scope > svg, :scope > img');
-    if (svg && !b.textContent.trim()) {
+    if (svg && !b.textContent.trim() && !b.querySelector('input[type=range]')) {
       const q = svg.getBoundingClientRect(), dx = (q.x + q.width / 2) - (r.x + r.width / 2), dy = (q.y + q.height / 2) - (r.y + r.height / 2);
       if (Math.abs(dx) > 1 || Math.abs(dy) > 1) out.push('BIỂU TƯỢNG LỆCH TÂM (' + real(dx) + ',' + real(dy) + '): ' + label(b));
     }

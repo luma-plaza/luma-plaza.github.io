@@ -30,7 +30,7 @@ svg{width:26px;height:26px;display:block}
   box-shadow:0 2px 0 rgba(var(--gold-2-rgb),.48),0 6px 16px rgba(0,0,0,.55)}
 .rnBack,.rnGold{display:flex;align-items:center;min-height:44px;height:44px;border:1.5px solid transparent;border-radius:14px;
   color:var(--gold-0);font-weight:800;text-decoration:none;background:var(--lux-bg) padding-box,var(--lux-rim) border-box;box-shadow:var(--lux-sh)}
-.rnBack{padding:0 14px;font:800 13.5px/1 var(--display);letter-spacing:.02em;white-space:nowrap}
+.rnBack{padding:0 14px;font:800 13px/1 var(--display);letter-spacing:.02em;white-space:nowrap}
 .rnBack:active,.rnGold:active{transform:scale(.96)}
 .rnGold{gap:6px;padding:0 13px 0 8px;font:800 15px/1 var(--display);font-variant-numeric:tabular-nums}
 .goldDot{width:24px;height:24px;background:url(../../img/gold.webp) center/contain no-repeat;filter:drop-shadow(0 2px 3px #000a)}
@@ -48,7 +48,7 @@ svg{width:26px;height:26px;display:block}
   background:var(--lux-bg) padding-box,var(--lux-rim) border-box;box-shadow:var(--lux-sh)}
 .rnMeters b{display:block;font:900 42px/1 var(--display);color:#fff;font-variant-numeric:tabular-nums;
   text-shadow:0 2px 0 rgba(var(--blue-10-rgb),.95),0 0 14px rgba(var(--blue-3-rgb),.35)}
-.rnMeters small{display:block;margin-top:1px;font:700 10.5px/1.1 var(--font);letter-spacing:.2em;color:var(--gold-1)}
+.rnMeters small{display:block;margin-top:1px;font:700 11px/1.1 var(--font);letter-spacing:.2em;color:var(--gold-1)}
 .rnHearts{display:flex;gap:3px;align-items:center;padding:6px 9px;border-radius:14px;width:fit-content;
   border:1.5px solid transparent;background:var(--lux-bg) padding-box,var(--lux-rim) border-box;box-shadow:var(--lux-sh)}
 .rnHearts svg{width:24px;height:24px;color:var(--red-4);filter:drop-shadow(0 2px 5px rgba(var(--red-5-rgb),.45))}
@@ -67,7 +67,7 @@ svg{width:26px;height:26px;display:block}
 .bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--gold-4),var(--gold-0) 65%,var(--gold-2));box-shadow:0 0 10px rgba(var(--gold-2-rgb),.65);transition:width .3s}
 .rnHint{margin-top:auto;padding:9px 16px;border-radius:14px;border:1px solid rgba(var(--gold-2-rgb),.32);
   background:rgba(var(--blue-10-rgb),.82);box-shadow:0 6px 18px rgba(0,0,0,.45);backdrop-filter:blur(6px);
-  font:600 12px/1.2 var(--font);color:#e4f4ff;transition:opacity .6s}
+  font:600 11px/1.2 var(--font);color:#e4f4ff;transition:opacity .6s}
 .rnHint.off{opacity:0}
 /* bảng phủ VIP có khung vàng đôi đồng bộ Plaza, chừa vùng .rnTop ở trên */
 #overlay{position:absolute;inset:0;z-index:5;display:grid;place-items:center;
@@ -89,7 +89,7 @@ svg{width:26px;height:26px;display:block}
 #overlay h2{margin:0 0 6px;text-align:center;font:900 29px/1.1 var(--display);letter-spacing:.05em;
   background:linear-gradient(180deg,var(--gold-0),var(--gold-1) 55%,var(--gold-2));-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 2px 10px rgba(var(--gold-2-rgb),.35))}
-#overlay p{margin:0 0 8px;font-size:12.5px;color:var(--dim);text-align:center}
+#overlay p{margin:0 0 8px;font-size:13px;color:var(--dim);text-align:center}
 #overlay .big{text-align:center;font:900 52px/1.05 var(--display);color:#fff;margin:4px 0;text-shadow:0 3px 14px rgba(0,0,0,.6)}
 .tiers{margin:8px 0;padding:4px 10px;border-radius:14px;background:rgba(0,0,0,.38);box-shadow:inset 0 0 0 1px rgba(var(--gold-2-rgb),.22)}
 .tiers div,.sets label{display:flex;justify-content:space-between;align-items:center;min-height:42px;padding:0 4px;border-bottom:1px solid #ffffff12;font-size:13px}
@@ -101,14 +101,14 @@ svg{width:26px;height:26px;display:block}
 .sets input:checked::after{transform:translateX(18px)}
 /* nút chính & phụ 14px chuẩn LUMA Plaza */
 .btnGold,.btnGhost{position:relative;overflow:hidden;width:100%;min-height:48px;margin-top:9px;padding:10px 14px;border-radius:14px;
-  font:900 16px/1 var(--display);letter-spacing:.04em;text-align:center;text-decoration:none;display:grid;place-items:center}
+  font:900 15px/1 var(--display);letter-spacing:.04em;text-align:center;text-decoration:none;display:grid;place-items:center}
 .btnGold{border:0;color:var(--gold-9);text-shadow:0 1px 0 rgba(var(--gold-0-rgb),.7);
   background:linear-gradient(180deg,var(--gold-0) 0%,var(--gold-2) 45%,var(--gold-4) 72%,var(--gold-2) 100%);
   box-shadow:inset 0 2px 0 var(--gray-0),inset 0 -2px 0 rgba(var(--orange-7-rgb),.3),0 4px 0 var(--orange-6),0 6px 14px rgba(0,0,0,.48)}
 .btnGold::after{content:'';position:absolute;top:0;bottom:0;width:36%;left:-60%;transform:skewX(-18deg);
   background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);animation:kitSheen 5.5s ease-in-out 1s infinite;pointer-events:none}
 .btnGold:active{transform:translateY(2px);box-shadow:inset 0 2px 0 var(--gray-0),0 2px 0 var(--orange-6)}
-.btnGhost{font-weight:800;font-size:14.5px;color:var(--gold-0);border:1.5px solid transparent;
+.btnGhost{font-weight:800;font-size:15px;color:var(--gold-0);border:1.5px solid transparent;
   background:var(--lux-bg) padding-box,var(--lux-rim) border-box;box-shadow:var(--lux-sh)}
 .btnGhost:active{transform:scale(.97)}
 .rnToast{position:absolute;left:50%;top:calc(126px + env(safe-area-inset-top,0px)/var(--k,1));transform:translateX(-50%);z-index:12;
@@ -123,13 +123,13 @@ svg{width:26px;height:26px;display:block}
 .pick button{min-height:44px;min-width:64px;padding:0 12px;border-radius:14px;color:#fff;font-weight:800;font-size:13px;
   border:1.5px solid transparent;background:var(--lux-bg) padding-box,var(--lux-rim) border-box;box-shadow:var(--lux-sh)}
 .pick button.on{background:color-mix(in oklab,var(--c) 40%,var(--blue-10));box-shadow:inset 0 0 0 2px var(--c),0 0 12px color-mix(in oklab,var(--c) 40%,transparent)}
-.perk{font-size:12px;margin:4px 0}
+.perk{font-size:11px;margin:4px 0}
 .shop{margin:6px 0 4px}
 .shop .item{display:flex;align-items:center;gap:10px;min-height:50px;padding:4px 8px;margin-bottom:5px;border-radius:14px;
   background:rgba(0,0,0,.38);box-shadow:inset 0 0 0 1px rgba(var(--gold-2-rgb),.22);font-size:13px}
 .shop .item i{flex:none;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 -3px 5px #0006,0 0 0 2px rgba(var(--gold-2-rgb),.45)}
 .shop .item span:not(.tag){flex:1}
-.shop .tag{font-size:12px;color:var(--gold-1);font-weight:800}
+.shop .tag{font-size:11px;color:var(--gold-1);font-weight:800}
 .shop .sm{min-height:44px;min-width:84px;padding:0 12px;border:0;border-radius:14px;font-weight:800;font-size:13px;color:var(--gold-9);
   background:linear-gradient(180deg,var(--gold-0),var(--gold-2));box-shadow:0 3px 0 var(--orange-6)}
 .shop .sm.buy.no{color:#fff;background:#ffffff1f;box-shadow:none;opacity:.7}
@@ -148,25 +148,25 @@ svg{width:26px;height:26px;display:block}
   border:1.5px solid rgba(242,187,72,.52)!important;
   box-shadow:0 18px 44px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,244,210,.28)!important;
 }
-.menuSub{margin:4px 0 6px;font-size:12.5px;color:#d6efff}
+.menuSub{margin:4px 0 6px;font-size:13px;color:#d6efff}
 .tierSec{text-align:left;font:800 11px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;
   color:var(--gold-1);margin:10px 0 5px;padding-left:2px;text-shadow:0 1px 4px #000b}
 .tierGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .tierPill{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:12px;
   background:rgba(6,22,48,.52);border:1px solid rgba(160,220,255,.18);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
-.tierPill span{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:#eaf6ff}
-.tierPill b{display:inline-flex;align-items:center;gap:4px;font:800 13.5px/1 var(--display);color:var(--gold-0)}
+.tierPill span{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:#eaf6ff}
+.tierPill b{display:inline-flex;align-items:center;gap:4px;font:800 13px/1 var(--display);color:var(--gold-0)}
 .gCoin{display:inline-block;width:14px;height:14px;background:url(../../img/gold.webp) center/contain no-repeat;flex:none}
 .pCoin{display:inline-block;width:15px;height:15px;flex:none}
-.menuMeta{margin:10px 0 2px;font-size:12px;color:#c9e4f5}
+.menuMeta{margin:10px 0 2px;font-size:11px;color:#c9e4f5}
 .menuMeta b{color:var(--gold-1)}
 .menuHint{margin:8px 0 0;font-size:11px;color:#9fc2da}
 
 /* gợi ý khúc cua: chữ nổi + mũi tên, không hộp */
 #turnCue{position:absolute;left:0;right:0;top:26%;display:flex;justify-content:center;align-items:center;gap:10px;pointer-events:none;opacity:0;transition:opacity .15s;color:#ffe9a8;text-shadow:0 0 14px #f2bb48,0 2px 4px #000;z-index:6}
 #turnCue.on{opacity:.8}#turnCue.hot{opacity:1;animation:tcPulse .38s ease-in-out infinite alternate}
-#turnCue b{font-size:54px;line-height:1;letter-spacing:-6px}#turnCue span{font-size:19px;font-weight:800;letter-spacing:1px}
+#turnCue b{font-size:54px;line-height:1;letter-spacing:-6px}#turnCue span{font-size:18px;font-weight:800;letter-spacing:1px}
 @keyframes tcPulse{to{transform:scale(1.12)}}
 
 /* ===== chữ và HUD đẹp hơn: chữ vàng–trắng có viền tối + quầng sáng, không hộp ===== */
@@ -179,9 +179,9 @@ html body .rnPearls.pop b{animation:pPulse .38s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pPulse{0%{transform:scale(1)}40%{transform:scale(1.4)}100%{transform:scale(1)}}
 html body .rnHearts svg{width:30px;height:30px;color:inherit;filter:drop-shadow(0 2px 3px rgba(60,0,15,.7)) drop-shadow(0 0 7px rgba(255,70,100,.5))}
 html body .rnHearts svg.lost{filter:grayscale(1) brightness(.55) drop-shadow(0 1px 2px rgba(0,0,0,.6));opacity:.55}
-html body .rnTier span{font:800 11.5px/1.1 var(--font);color:#e8f6ff;text-shadow:0 1px 3px #021a2c,0 0 8px rgba(0,40,70,.8)}
+html body .rnTier span{font:800 11px/1.1 var(--font);color:#e8f6ff;text-shadow:0 1px 3px #021a2c,0 0 8px rgba(0,40,70,.8)}
 html body .rnTier span:last-child{color:#ffe9a8}
-html body .rnHint{font:700 12.5px/1.25 var(--font);color:#f2fbff;text-shadow:0 1px 3px #021a2c,0 0 10px rgba(0,50,80,.9);letter-spacing:.01em}
+html body .rnHint{font:700 13px/1.25 var(--font);color:#f2fbff;text-shadow:0 1px 3px #021a2c,0 0 10px rgba(0,50,80,.9);letter-spacing:.01em}
 /* gợi ý khúc cua */
 html body #turnCue{top:24%;gap:6px}
 html body #turnCue span{font:900 26px/1 var(--display);letter-spacing:.08em;background:linear-gradient(180deg,#fff,#ffe9a8 55%,#f2bb48);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1.2px rgba(70,30,0,.85);paint-order:stroke fill;filter:drop-shadow(0 3px 0 rgba(60,30,0,.75)) drop-shadow(0 0 14px rgba(255,190,70,.9));text-shadow:none}
@@ -190,7 +190,7 @@ html body #turnCue.hot span{font-size:31px}
 @keyframes tcSlide{from{transform:translateX(-6px)}to{transform:translateX(6px)}}
 /* ăn ngọc trai: chữ bay lên + ngọc bay vào bộ đếm */
 .pPop{position:absolute;z-index:7;pointer-events:none;transform:translate(-50%,-50%);font:900 30px/1 var(--display);text-align:center;color:#fff;-webkit-text-stroke:1.2px rgba(6,40,66,.9);paint-order:stroke fill;text-shadow:0 0 14px #9fe9ff,0 0 26px #5fd0ff;animation:pPopUp .9s cubic-bezier(.2,.8,.3,1) forwards;white-space:nowrap}
-.pPop small{display:block;margin-top:3px;font:900 12px/1 var(--font);letter-spacing:.18em;color:#ffe9a8;-webkit-text-stroke:0;text-shadow:0 1px 3px #021a2c,0 0 10px rgba(255,200,90,.9)}
+.pPop small{display:block;margin-top:3px;font:900 11px/1 var(--font);letter-spacing:.18em;color:#ffe9a8;-webkit-text-stroke:0;text-shadow:0 1px 3px #021a2c,0 0 10px rgba(255,200,90,.9)}
 .pPop.big{font-size:40px;color:#fff6c8;text-shadow:0 0 16px #ffd36a,0 0 32px #ffae2e}
 @keyframes pPopUp{0%{opacity:0;transform:translate(-50%,-30%) scale(.4)}18%{opacity:1;transform:translate(-50%,-60%) scale(1.25)}100%{opacity:0;transform:translate(-50%,-190%) scale(1)}}
 .pFly{position:absolute;z-index:7;pointer-events:none;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff 0,#f1ecff 35%,#bcd8f5 70%,#7fa6d8);box-shadow:0 0 12px 3px rgba(190,235,255,.85),0 0 24px 6px rgba(150,210,255,.5)}
@@ -206,11 +206,11 @@ html body .rnMeters b{font:700 50px/1 var(--serif);letter-spacing:.03em;
   -webkit-background-clip:text;background-clip:text;color:transparent;
   -webkit-text-stroke:0;text-shadow:none!important;
   filter:drop-shadow(0 2px 3px rgba(2,12,28,.95)) drop-shadow(0 0 14px rgba(255,214,120,.38))}
-html body .rnMeters small{font:700 10.5px/1.1 var(--font);letter-spacing:.45em;padding-left:.45em;
+html body .rnMeters small{font:700 11px/1.1 var(--font);letter-spacing:.45em;padding-left:.45em;
   color:#fff2cc;text-shadow:0 1px 3px rgba(2,10,24,.95),0 0 10px rgba(242,187,72,.45)!important}
-html body .rnPearls b{font:700 25px/1 var(--serif);letter-spacing:.03em;color:#fff8e0;
+html body .rnPearls b{font:700 24px/1 var(--serif);letter-spacing:.03em;color:#fff8e0;
   text-shadow:0 1px 2px rgba(2,10,24,.95),0 2px 6px rgba(2,10,24,.9),0 0 10px rgba(255,214,120,.45)!important}
-html body .rnTier span{font:700 11.5px/1.1 var(--font);letter-spacing:.04em;color:#eef6ff;
+html body .rnTier span{font:700 11px/1.1 var(--font);letter-spacing:.04em;color:#eef6ff;
   text-shadow:0 1px 3px rgba(2,10,24,.95),0 0 8px rgba(0,18,38,.8)!important}
 html body .rnTier span:last-child{color:#ffe59e}
 /* tiêu đề & điểm lớn trong bảng phủ (#overlay): hết bị tối đen, nổi bật kiểu Genshin */
@@ -230,14 +230,14 @@ html body #overlay .big{text-align:center;font:700 58px/1.05 var(--serif);letter
 html body #overlay p,html body .menuSub,html body .menuMeta{color:#eef6ff;letter-spacing:.03em;
   text-shadow:0 1px 3px rgba(0,8,20,.95),0 0 10px rgba(0,12,28,.75)}
 html body #overlay p b,html body .menuMeta b{color:#ffe59e}
-html body #overlay .btnGold,html body #overlay #goBtn{font:700 17px/1 var(--serif);letter-spacing:.14em;text-transform:uppercase}
+html body #overlay .btnGold,html body #overlay #goBtn{font:700 18px/1 var(--serif);letter-spacing:.14em;text-transform:uppercase}
 /* gợi ý khúc cua & chữ bay ăn ngọc trai */
 html body #turnCue span{font:700 26px/1 var(--serif);letter-spacing:.12em;text-transform:uppercase;
   background:linear-gradient(180deg,#fffef8,#ffe8a8 55%,#e2a438);-webkit-background-clip:text;background-clip:text;color:transparent;
   -webkit-text-stroke:0;text-shadow:none!important;filter:drop-shadow(0 2px 3px rgba(2,10,24,.95)) drop-shadow(0 0 14px rgba(242,187,72,.75))}
 html body .pPop{font:700 32px/1 var(--serif);letter-spacing:.05em;color:#fffdf6;-webkit-text-stroke:0;
   text-shadow:0 2px 4px rgba(2,12,28,.95),0 0 14px rgba(159,233,255,.9),0 0 26px rgba(95,208,255,.65)}
-html body .pPop small{font:700 11.5px/1 var(--font);letter-spacing:.22em;color:#ffe59e}
+html body .pPop small{font:700 11px/1 var(--font);letter-spacing:.22em;color:#ffe59e}
 html body .pPop.big{font-size:42px;color:#fff4c2;text-shadow:0 2px 4px rgba(2,12,28,.95),0 0 16px rgba(255,211,106,.95),0 0 32px rgba(255,174,46,.7)}
 /* banner vùng / Tầng 2 kiểu Genshin (không hộp) + nháy đỏ viền khi mất tim */
 #zoneBanner{position:absolute;left:0;right:0;top:35%;text-align:center;pointer-events:none;z-index:8;opacity:0;transform:translateY(8px);transition:opacity .35s,transform .4s}
@@ -269,58 +269,58 @@ html body #overlay button,html body .pick button,html body .btnGold,html body .b
 .sets input[type=range]::after{content:none}
 
 /* Đợt C: mục tiêu trong ván, tổng kết, thống kê */
-.rnGoals{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom)/var(--k,1) + 62px);display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;z-index:5;font:700 12px/1.25 var(--sans,system-ui);color:#e8f4ff;text-shadow:0 1px 4px #000,0 0 8px #000a}
+.rnGoals{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom)/var(--k,1) + 62px);display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;z-index:5;font:700 11px/1.25 var(--sans,system-ui);color:#e8f4ff;text-shadow:0 1px 4px #000,0 0 8px #000a}
 .rnGoals i{font-style:normal;color:#ffe9a8;font-variant-numeric:tabular-nums}
 .rnGoals .ok{color:#9dffc4}
 .sumGrid{display:grid;gap:0;margin:6px 0}
 .sumRow{display:flex;justify-content:space-between;align-items:baseline;padding:7px 4px;border-bottom:1px solid #ffffff14;font-size:13px}
 .sumRow b{color:#ffe9a8;font-variant-numeric:tabular-nums}
 .sumBest{text-align:center;color:#cfe3f5;font-size:13px;margin:0}
-.sumTip{text-align:center;color:#bfe9ff;font-size:12.5px;line-height:1.4;margin:6px 8px}
-.menuStat{text-align:center;color:#9fc3dc;font-size:11.5px;margin:2px 0 6px}
+.sumTip{text-align:center;color:#bfe9ff;font-size:13px;line-height:1.4;margin:6px 8px}
+.menuStat{text-align:center;color:#9fc3dc;font-size:11px;margin:2px 0 6px}
 
 /* hướng dẫn nhanh */
 .rnTut{position:absolute;left:0;right:0;top:27%;display:flex;flex-direction:column;align-items:center;gap:3px;z-index:9;text-align:center;pointer-events:none;color:#f2fbff;text-shadow:0 2px 6px #000,0 0 14px #000a}
 .rnTut[hidden]{display:none}
 .rnTut small{font:700 11px/1 var(--sans,system-ui);letter-spacing:.14em;color:#ffe9a8}
 .rnTut b{font:800 24px/1.1 var(--serif,serif);letter-spacing:.14em}
-.rnTut span{font:700 14px/1.35 var(--sans,system-ui);max-width:300px}
-.rnTut button{pointer-events:auto;margin-top:8px;min-height:44px;padding:0 18px;background:none;border:0;color:#cfe3f5;font:700 12.5px/1 var(--sans,system-ui);text-decoration:underline;text-shadow:0 1px 4px #000}
+.rnTut span{font:700 13px/1.35 var(--sans,system-ui);max-width:300px}
+.rnTut button{pointer-events:auto;margin-top:8px;min-height:44px;padding:0 18px;background:none;border:0;color:#cfe3f5;font:700 13px/1 var(--sans,system-ui);text-decoration:underline;text-shadow:0 1px 4px #000}
 html body #tutBar #tutSkip{min-height:44px!important;height:44px!important;padding:0 18px!important}
 
-.rnBuffs{position:absolute;left:0;right:0;top:24%;text-align:center;pointer-events:none;z-index:6;font:800 12px/1 var(--sans,system-ui);letter-spacing:.14em;color:#ff9aa6;text-shadow:0 1px 4px #000,0 0 10px #000}
+.rnBuffs{position:absolute;left:0;right:0;top:24%;text-align:center;pointer-events:none;z-index:6;font:800 11px/1 var(--sans,system-ui);letter-spacing:.14em;color:#ff9aa6;text-shadow:0 1px 4px #000,0 0 10px #000}
 
 .modeRow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:2px 0}
-.modeRow .btnGhost{flex:1 1 0;min-width:0;padding:0 6px!important;font-size:12.5px!important}
+.modeRow .btnGhost{flex:1 1 0;min-width:0;padding:0 6px!important;font-size:13px!important}
 html body #overlay .modeRow button{min-height:44px!important}
 
 /* ===== Màn chờ: phân cấp thị giác ===== 1 tiêu đề · 2 chọn cá · 3 Vàng hôm nay · 4 nút BẮT ĐẦU (duy nhất nổi) · 5 lối phụ (chữ nhạt) · 6 thống kê (mờ nhất) */
 #stage.menuOn .rnHud,#stage.menuOn .rnTier,#stage.menuOn .rnHint{opacity:0!important;visibility:hidden}
-html body #overlay .rdyTag{margin:0 0 6px;font:500 12px/1.3 var(--font);color:#8fb4cc;letter-spacing:.04em}
+html body #overlay .rdyTag{margin:0 0 6px;font:500 11px/1.3 var(--font);color:#8fb4cc;letter-spacing:.04em}
 html body #overlay .pick{gap:2px;margin:4px 0 2px}
-html body #overlay .pick button{min-width:0;padding:0 14px;color:#8fb4cc!important;font:600 14px/1 var(--font);background:none!important;position:relative}
+html body #overlay .pick button{min-width:0;padding:0 14px;color:#8fb4cc!important;font:600 13px/1 var(--font);background:none!important;position:relative}
 html body #overlay .pick button.on{color:var(--gold-0)!important;font-weight:800}
 html body #overlay .pick button.on::after{content:'';position:absolute;left:14px;right:14px;bottom:5px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--c,#ffd36a),transparent)}
-html body #overlay .perk{margin:0 0 4px;font:500 12px/1.35 var(--font);color:#9dc3dc}
+html body #overlay .perk{margin:0 0 4px;font:500 11px/1.35 var(--font);color:#9dc3dc}
 html body #overlay .perk b{color:#cfe8f8;font-weight:600}
 html body #overlay .rdyDay{margin:14px 0 14px}
 html body #overlay .rdyDayRow{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
-html body #overlay .rdyDayRow span{font:600 12.5px/1 var(--font);color:#9dc3dc;letter-spacing:.06em}
+html body #overlay .rdyDayRow span{font:600 13px/1 var(--font);color:#9dc3dc;letter-spacing:.06em}
 html body #overlay .rdyDayRow b{font:800 24px/1 var(--display);color:var(--gold-0);font-variant-numeric:tabular-nums}
 html body #overlay .rdyDayRow small{font:600 13px/1 var(--font);color:#7ea3bc}
 .rdyBar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
 .rdyBar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--gold-2),var(--gold-0));box-shadow:0 0 10px rgba(255,214,120,.5)}
-html body #overlay .rdyLink{display:block;margin:2px auto 0;min-height:44px;padding:0 16px;font:500 12px/1 var(--font);color:#7ea3bc!important;text-decoration:underline;text-underline-offset:3px;background:none!important}
-.rdyTiers{display:grid;gap:8px;margin:0 0 4px;font:500 12px/1.5 var(--font);color:#b7d3e6;text-align:center}
+html body #overlay .rdyLink{display:block;margin:2px auto 0;min-height:44px;padding:0 16px;font:500 11px/1 var(--font);color:#7ea3bc!important;text-decoration:underline;text-underline-offset:3px;background:none!important}
+.rdyTiers{display:grid;gap:8px;margin:0 0 4px;font:500 11px/1.5 var(--font);color:#b7d3e6;text-align:center}
 .rdyTiers[hidden]{display:none}
-.rdyTl em{display:block;font:700 10.5px/1.6 var(--font);font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:#7ea3bc}
+.rdyTl em{display:block;font:700 11px/1.6 var(--font);font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:#7ea3bc}
 .rdyTl span{white-space:nowrap}.rdyTl b{color:var(--gold-1);font-weight:800}.rdyTl i{font-style:normal;color:#51748c;margin:0 6px}
-html body #overlay #goBtn{min-height:60px;font-size:19px;letter-spacing:.24em}
+html body #overlay #goBtn{min-height:60px;font-size:18px;letter-spacing:.24em}
 html body #overlay .rdyMore{display:flex;justify-content:center;margin-top:6px}
 html body #overlay .rdyMore button{flex:1 1 0;min-height:48px;font:600 13px/1 var(--font);color:#b7d3e6!important;background:none!important;letter-spacing:.02em}
 html body #overlay .rdyMore button+button{border-left:1px solid rgba(255,255,255,.14)!important}
 html body #overlay .rdyStat{margin:2px 0 0;font:500 11px/1.3 var(--font);color:#6a8ea6;text-align:center}
-html body #overlay .rdyMore button{white-space:nowrap;font-size:12.5px;padding:0 4px}
+html body #overlay .rdyMore button{white-space:nowrap;font-size:13px;padding:0 4px}
 
 /* logo ảnh (Codex 22/12) thay chữ LUMA SWIM ở thanh trên */
 html body .rnLogoI{background:none;filter:none;line-height:0}

@@ -47,7 +47,7 @@
 
   // ---------- vẽ ----------
   const cv = $('board'), ctx = cv.getContext('2d');
-  const dpr = Math.min(2, devicePixelRatio || 1);
+  const dpr = LumaGfx.dpr(2);
   cv.width = 260 * dpr; cv.height = 520 * dpr;
   ctx.scale(dpr, dpr);
   // nền + lưới vẽ một lần vào canvas ẩn; các dải màu dùng lại (không tạo gradient mỗi khung hình)
@@ -725,7 +725,7 @@
         (m === 'versus' ? it('recv', st.received, 'Nhận') : it('tetris', st.clears[4], 'Tetris')) + it('spin', st.spins, 'T-spin') + it('bolt', st.maxCombo > 0 ? '×' + st.maxCombo : '—', 'Combo') + '</div>' +
       '<div class="endGold">' + LpIc('coin') + goldTxt + '</div>' + again.replace('<button class="btnGhost" id="modeBtn">Đổi chế độ</button>', '') +
       '<div class="rdyMore">' + (m === 'daily' ? '' : '<button type="button" id="modeBtn">Đổi chế độ</button>') + '<button type="button" id="homeBtn">' + LpIc('home') + ' Về Plaza</button></div>');
-    $('homeBtn').onclick = () => { location.href = '../index.html'; };
+    $('homeBtn').onclick = () => LumaScene.go('../index.html');
     $('goBtn').onclick = m === 'daily' ? showReady : start;
     if ($('modeBtn')) $('modeBtn').onclick = showReady;
     if (!bigStatic) countUp($('endScore'), g.score);

@@ -386,12 +386,13 @@ function buildModel(o) {
 }
 const ROAD_L = 12, ROAD_N = 8, roadTiles = []; let roadInst = null, roadGfx = null;
 const gfxSaved = () => lsJ('lpSwimGfxAuto');
-function gfxTier() {                                   // 0 tự động, 1 nhẹ, 2 đẹp
-  const p = (+prefs().gfx) | 0; if (p === 1) return 'sd'; if (p === 2) return 'hd';
-  if (gfxSaved() === 'sd') return 'sd';
-  return (navigator.deviceMemory || 4) >= 4 && (navigator.hardwareConcurrency || 4) >= 6 ? 'hd' : 'sd';
+function gfxTier() {                                   // mức chung ở kit/gfx.js: 0 tự động, 1 nhẹ, 2 đẹp, 3 vừa; Swim chỉ có hai bộ ảnh đường
+  const p = (+prefs().gfx) | 0; if (p === 0 && gfxSaved() === 'sd') return 'sd';
+  return LumaGfx.tier() === 'dep' ? 'hd' : 'sd';
 }
+const GFX_POS = [0, 1, 3, 2], GFX_NAME = ['Tự động', 'Nhẹ', 'Vừa', 'Đẹp'];           // vị trí thanh kéo → lpPrefs.gfx
 let gfx = gfxTier();
+LumaGfx.on(() => applyGfx());
 function applyGfx() { const t = gfxTier(); if (t !== gfx) { gfx = t; if (roadGfx) roadGfx.swap(t); } }
 function applyModels() {
 
@@ -1024,13 +1025,13 @@ function overlay(html) {
   const gl = $('goals'); if (gl) gl.style.visibility = html ? 'hidden' : 'visible';
   stage.classList.toggle('menuOn', !!html && (mode === 'ready' || mode === 'over'));       // đang ở menu: ẩn thanh tim/mét/mốc phía sau cho đỡ rối
   const o = $('overlay'); o.hidden = !html; o.innerHTML = html ? '<div>' + html + '</div>' : '';
-  o.querySelectorAll('.sets input[type=range]').forEach(i => { i.oninput = () => { setPref(i.dataset.k, +i.value); if (i.dataset.k === 'gfx') { if (!+i.value) lsSet('lpSwimGfxAuto', null); applyGfx(); } const em = o.querySelector('em[data-v="' + i.dataset.k + '"]'); if (em) { const v = +i.value; em.textContent = i.dataset.k === 'gfx' ? ['Tự động', 'Nhẹ', 'Đẹp'][v | 0] : i.dataset.k === 'svol' ? Math.round(v * 100) + '%' : v < .95 ? 'Chậm' : v > 1.05 ? 'Nhạy ×' + String(v).replace('.', ',') : 'Vừa'; } }; });
+  o.querySelectorAll('.sets input[type=range]').forEach(i => { i.oninput = () => { setPref(i.dataset.k, i.dataset.k === 'gfx' ? GFX_POS[+i.value] : +i.value); if (i.dataset.k === 'gfx') { if (!+i.value) lsSet('lpSwimGfxAuto', null); LumaGfx.refresh(); applyGfx(); } const em = o.querySelector('em[data-v="' + i.dataset.k + '"]'); if (em) { const v = +i.value; em.textContent = i.dataset.k === 'gfx' ? GFX_NAME[v | 0] : i.dataset.k === 'svol' ? Math.round(v * 100) + '%' : v < .95 ? 'Chậm' : v > 1.05 ? 'Nhạy ×' + String(v).replace('.', ',') : 'Vừa'; } }; });
   o.querySelectorAll('.sets input[type=checkbox]').forEach(i => { i.onchange = () => { setPref(i.dataset.k, i.checked); unlock(); if (i.dataset.k === 'music') musicSet(mode === 'play' || mode === 'paused', mode !== 'play'); }; });
 }
 const settingsHtml = () => {
   const p = prefs(), row = (k, label) => '<label>' + label + '<input type="checkbox" data-k="' + k + '"' + (p[k] !== false ? ' checked' : '') + '></label>';
-  const rng = (k, label, min, max, step, fmtv) => '<label class="rng"><span>' + label + '<em data-v="' + k + '">' + fmtv(p[k]) + '</em></span><input type="range" data-k="' + k + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + p[k] + '"></label>';
-  return '<div class="sets">' + row('music', 'Nhạc nền') + row('sfx', 'Âm thanh') + rng('svol', 'Âm lượng hiệu ứng', 0, 1, .05, v => Math.round(v * 100) + '%') + row('hap', 'Rung') + rng('gfx', 'Đồ họa', 0, 2, 1, v => ['Tự động', 'Nhẹ', 'Đẹp'][v | 0]) + rng('swipe', 'Độ nhạy vuốt', .6, 1.6, .1, v => v < .95 ? 'Chậm' : v > 1.05 ? 'Nhạy ×' + String(v).replace('.', ',') : 'Vừa') + '<label>Giảm chuyển động<input type="checkbox" data-k="calm"' + (calm() ? ' checked' : '') + '></label></div>';
+  const rng = (k, label, min, max, step, fmtv, val = p[k]) => '<label class="rng"><span>' + label + '<em data-v="' + k + '">' + fmtv(val) + '</em></span><input type="range" data-k="' + k + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '"></label>';
+  return '<div class="sets">' + row('music', 'Nhạc nền') + row('sfx', 'Âm thanh') + rng('svol', 'Âm lượng hiệu ứng', 0, 1, .05, v => Math.round(v * 100) + '%') + row('hap', 'Rung') + rng('gfx', 'Đồ họa', 0, 3, 1, v => GFX_NAME[v | 0], GFX_POS.indexOf(p.gfx | 0)) + rng('swipe', 'Độ nhạy vuốt', .6, 1.6, .1, v => v < .95 ? 'Chậm' : v > 1.05 ? 'Nhạy ×' + String(v).replace('.', ',') : 'Vừa') + '<label>Giảm chuyển động<input type="checkbox" data-k="calm"' + (calm() ? ' checked' : '') + '></label></div>';
 };
 /* chọn cá từ Hồ Cá (lpFishState): mỗi loài một kỹ năng nhỏ, màu thân theo loài */
 const FISH_COL = {guppy: '#ff8a5b', goldfish: '#ff9f1c', neon: '#38bdf8', betta: '#a855f7', angel: '#e2e8f0', koi: '#ef4444', discus: '#14b8a6', arowana: '#f59e0b'};
@@ -1145,7 +1146,7 @@ function showOver() {
     '<p class="endCause">' + LpIc('skull') + dt[0] + '</p>' + (dt[1] ? '<p class="endTip">' + LpIc('bulb') + '<span>' + dt[1] + '</span></p>' : '<div style="height:8px"></div>') +
     '<div class="endGold">' + LpIc('coin') + '<span>Hôm nay <b>' + got + '</b> / ' + cap + '</span></div>' +
     '<button class="btnGold" id="goBtn">CHƠI LẠI</button><div class="rdyMore"><button type="button" id="homeBtn">' + LpIc('home') + ' Về Plaza</button></div>');
-  $('homeBtn').onclick = () => { location.href = '../index.html'; };
+  $('homeBtn').onclick = () => LumaScene.go('../index.html');
   $('goBtn').onclick = () => start();
   if (g.daily) $('goBtn').textContent = 'VỀ MÀN CHỜ', $('goBtn').onclick = showReady;
 }

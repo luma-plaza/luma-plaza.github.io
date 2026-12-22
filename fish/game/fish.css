@@ -42,7 +42,7 @@ button:enabled:hover{filter:brightness(1.16)}
 @keyframes rise{to{transform:translate(24px,-900px);opacity:0}}
 .tankCanvas{inset:0;container-type:size}
 .tankEmpty{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;text-align:center;font-size:13px;gap:6px;text-shadow:0 2px 4px #000;background:radial-gradient(ellipse,#001729bb,transparent 70%)}
-.tankEmpty b{font-size:19px;color:#fff2cc}
+.tankEmpty b{font-size:18px;color:#fff2cc}
 .swimFish{position:absolute;pointer-events:auto;cursor:pointer;display:grid;justify-items:center;will-change:transform;left:0;top:0}
 .swimFish{filter:brightness(var(--tone,1)) saturate(calc(.75 + .25*var(--tone,1)))}
 .swimFish .body{display:block;position:relative;width:var(--fish-size);filter:drop-shadow(0 6px 5px #00122788)}
@@ -54,13 +54,13 @@ button:enabled:hover{filter:brightness(1.16)}
 .swimFish.sheeted .strip{display:block}
 .swimFish.sheeted .body img{visibility:hidden}
 @keyframes swim{from{translate:-4cqw 0}50%{translate:3cqw 2cqh}to{translate:7cqw -2cqh}}
-.fTag{position:absolute;top:83%;white-space:nowrap;font-size:10px;background:#001823b8;border-radius:20px;padding:2px 9px}
+.fTag{position:absolute;top:83%;white-space:nowrap;font-size:11px;background:#001823b8;border-radius:20px;padding:2px 9px}
 .isHungry .fTag{background:#952e2a;color:#fff1da}
 .isMature .fTag{background:var(--amber);color:#432400}
 .careTitle,.sectionTitle{justify-content:space-between}
-.careTitle span,.sectionTitle small{font-size:12px;color:var(--mint)}
+.careTitle span,.sectionTitle small{font-size:11px;color:var(--mint)}
 .foodBar{margin:9px 0 13px}
-.fdChip{flex:1;text-align:center;padding:9px;background:#0d2838;border:1px solid var(--line);border-radius:15px;font-size:12px}
+.fdChip{flex:1;text-align:center;padding:9px;background:#0d2838;border:1px solid var(--line);border-radius:15px;font-size:11px}
 .fdChip b{color:var(--mint)}
 
 
@@ -70,7 +70,7 @@ button:enabled:hover{filter:brightness(1.16)}
 .rActions button{flex:1;min-height:46px}
 .rActions .btnGold{flex:1.6}
 .rTabs{grid-area:nav;position:relative}
-.rTabs button{position:relative;font-size:12px}
+.rTabs button{position:relative;font-size:11px}
 .rTabs svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
 .dot{position:absolute;right:20%;top:6px;background:#ff8666;width:8px;height:8px;border-radius:50%}
 .desk{grid-area:desk;display:flex;flex-direction:column;min-height:0;overflow:hidden;background:#071f2ee0;border:1px solid var(--line);border-radius:21px}
@@ -81,32 +81,32 @@ button:enabled:hover{filter:brightness(1.16)}
 .card{padding:16px 0;border-bottom:1px solid var(--line)}
 .cardMain{flex:1;min-width:0}
 .cardMain b{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.cardMain small{display:block;color:var(--dim);font-size:12px;margin-top:6px}
+.cardMain small{display:block;color:var(--dim);font-size:11px;margin-top:6px}
 .cardMain img{width:56px}
-.tagPred,.tagPrey,.tagTank{font-size:10px;font-weight:600;padding:3px 6px;border-radius:7px;color:#92e6da;background:#15414a}
+.tagPred,.tagPrey,.tagTank{font-size:11px;font-weight:600;padding:3px 6px;border-radius:7px;color:#92e6da;background:#15414a}
 .tagPred{background:#502933;color:#ffbc9c}
 .tagTank{color:#afc8f5;background:#173455}
 .prog{margin-top:10px}
-.miniBtn{min-width:74px;font-size:12px;min-height:40px}
+.miniBtn{min-width:74px;font-size:11px;min-height:40px}
 .summary{color:var(--amber)}
 .bookDots{margin-top:10px;gap:4px;flex-wrap:wrap}
-.bDot{flex:1;text-align:center;font-size:10px;border-radius:10px;background:#041725;padding:5px 0;color:var(--dim)}
+.bDot{flex:1;text-align:center;font-size:11px;border-radius:10px;background:#041725;padding:5px 0;color:var(--dim)}
 .bDot img{display:block;width:100%;max-width:78px;margin:auto}
 .bDot:not(.on) img{filter:saturate(.52);opacity:.7}
 .bDot.on{background:#15444a;color:var(--mint);box-shadow:inset 0 0 0 1px #77f9d044}
 .rToast{position:fixed;bottom:15%;left:50%;transform:translateX(-50%);background:#031623f5;border:1px solid #daa969;padding:12px 20px;border-radius:18px;color:#ffe5ae;text-align:center;width:max-content;max-width:410px;z-index:10;pointer-events:none}
   .reef{grid-template-columns:100%;grid-template-areas:"top" "sea" "desk" "nav";grid-template-rows:auto auto minmax(0,1fr) auto;gap:9px;padding:9px 12px}
   .rTop{gap:4px 12px;padding:0;border:0;display:grid;grid-template-columns:1fr auto 1fr}
-  .rTitle{gap:6px}.rTitle b{font-size:20px;letter-spacing:1px}.rTitle small{font-size:10px}
+  .rTitle{gap:6px}.rTitle b{font-size:20px;letter-spacing:1px}.rTitle small{font-size:11px}
   .rGold{order:0;padding:5px 9px;gap:4px}.goldDot{width:17px;height:17px}
-  .rXpRow{grid-column:1/-1;font-size:10px}.rXpBar{flex:1;height:4px}
+  .rXpRow{grid-column:1/-1;font-size:11px}.rXpBar{flex:1;height:4px}
   .habitat{gap:8px}.tankWrap{flex:none;height:302px;border-radius:18px}
   .reef:not([data-view=tank]):not(.editing) .tankWrap,.reef:not([data-view=tank]) .care{display:none}
-  .foodBar{gap:5px;margin:5px 0 8px}.fdChip{padding:5px;font-size:11px}.fdBuy{min-height:32px;margin-top:4px;font-size:12px}
+  .foodBar{gap:5px;margin:5px 0 8px}.fdChip{padding:5px;font-size:11px}.fdBuy{min-height:32px;margin-top:4px;font-size:11px}
   .sectionTitle{padding:9px 12px}.sectionTitle h2{font-size:15px}
   .card{padding:10px 0;gap:6px}.rPanel{padding:0 10px 10px}.cardMain b{font-size:13px}
-  .rTabs button{font-size:11px}.careTitle{font-size:12px}
-  .tkBtn{font-size:12px;padding:4px 0}
+  .rTabs button{font-size:11px}.careTitle{font-size:11px}
+  .tkBtn{font-size:11px;padding:4px 0}
 
 /* Tương tác trong bể */
 .tankWrap{container-type:size;cursor:default}
@@ -139,7 +139,7 @@ button:enabled:hover{filter:brightness(1.16)}
 .pellet.held{position:fixed;z-index:60;transform:translate(-50%,-50%) scale(1.7)}
 .pct:disabled{opacity:1;color:var(--mint);background:none;border:none;font-variant-numeric:tabular-nums}
 #shopMode:not([hidden]),#tools:not([hidden]){display:flex;align-items:center;gap:5px;padding:6px 10px}
-#shopMode button,#tools button{flex:1;min-height:36px;padding:5px;font-size:12px}
+#shopMode button,#tools button{flex:1;min-height:36px;padding:5px;font-size:11px}
 #tools button[data-tool=layer]{flex:2;white-space:nowrap}
 #tools button{padding-inline:2px;font-size:11px}
 #shopMode .on{color:var(--mint);border-color:#68e7cd77;background:#14454c}
@@ -155,7 +155,7 @@ button:enabled:hover{filter:brightness(1.16)}
 .swimFish:not(.isHungry):not(.isMature) .fTag{display:none}
   .fdChip{padding:3px 5px 5px}.fdBuy{margin-top:2px}
   .reef:not([data-view=tank]):not(.editing) .habitat{gap:0}
-  .editing .decorCard{padding:6px;font-size:12px}
+  .editing .decorCard{padding:6px;font-size:11px}
   .editing .rPanel{padding-bottom:10px}
   .editing .decorCard img{height:62px}
 
@@ -180,7 +180,7 @@ body{--dim:#c0d6e6;--line:#9dccea42;--mint:#99f5eb}
   background:linear-gradient(155deg,#18617e,#0e385e 60%,#0b2640);
   box-shadow:inset 0 1px 3px #9cffff66,0 2px 6px #0004}
 .tkBtn{font-size:13px}
-.rTabs button{font-size:12px;padding:7px 1px;gap:4px}
+.rTabs button{font-size:11px;padding:7px 1px;gap:4px}
 .rTabs svg{width:23px;height:23px}
 .rTabs circle{fill:#12314b}
 .tankWrap{border:2px solid #ddba75;box-shadow:0 0 0 2px #492a15,0 0 0 3px #fee5a26e,0 7px 20px #02091999}
@@ -188,12 +188,12 @@ body{--dim:#c0d6e6;--line:#9dccea42;--mint:#99f5eb}
 .careTitle{font-size:13px;text-shadow:0 2px 3px #000,0 0 5px #001;font-weight:700}
 .careTitle span{color:#fff3ce}
 .foodBar{gap:8px;margin:6px 0 10px}
-.fdChip{font-size:12px;background:linear-gradient(135deg,#102d4be8,#05162dd9)}
+.fdChip{font-size:11px;background:linear-gradient(135deg,#102d4be8,#05162dd9)}
 .fdBuy{background:#071931b3;border-color:#e7c07863;color:#ffe09b;font-weight:700}
 .portion:disabled,.miniBtn:disabled,.fdBuy:disabled,#btnExpand:disabled{opacity:1;color:#b7cad9}
 #btnExpand{background:linear-gradient(#113859,#061b36);border-color:#dfbd8177}
-.sectionTitle h2{color:#ffdea3;font-size:16px}
-.cardMain b{font-size:14px}
+.sectionTitle h2{color:#ffdea3;font-size:15px}
+.cardMain b{font-size:13px}
 .cardMain small{color:#d0e1eb}
 .desk{background:linear-gradient(140deg,#071e3adc,#031429bd);text-shadow:0 1px 3px #0008}
 .desk button{text-shadow:none}
@@ -306,7 +306,7 @@ button:active:not(:disabled){transform:scale(.97)}
 .fArt img{width:auto;max-width:100%;max-height:78px;filter:drop-shadow(0 6px 6px #0009)}
 .fName{font:800 15px/1.1 var(--display);color:#fff}
 .fTags{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;min-height:18px}
-.fcard small{font-size:10px;line-height:1.35;color:#a9c4cc;margin:0}
+.fcard small{font-size:11px;line-height:1.35;color:#a9c4cc;margin:0}
 .fcard .buy{margin-top:auto;width:100%;min-height:42px}
 .fcard.locked .fArt img{filter:grayscale(.9) brightness(.5)}
 .fcard.locked{opacity:.85}
@@ -355,7 +355,7 @@ button:active:not(:disabled){transform:scale(.97)}
 /* === Đồng bộ hệ nút sơn mài viền vàng 14px toàn LUMA Plaza (kit/kit.css) === */
 .rBack,.rGold{border:1.5px solid transparent!important;border-radius:14px!important;color:var(--gold-0)!important;
   background:var(--lux-bg) padding-box,var(--lux-rim) border-box!important;box-shadow:var(--lux-sh)!important;min-height:44px;height:44px}
-.rBack{display:inline-flex;align-items:center;padding:0 14px!important;font:800 13.5px/1 var(--display)!important;white-space:nowrap}
+.rBack{display:inline-flex;align-items:center;padding:0 14px!important;font:800 13px/1 var(--display)!important;white-space:nowrap}
 .rGold{padding:0 13px 0 8px!important;font:800 15px/1 var(--display)!important;gap:6px}
 .rGold .goldDot{width:24px;height:24px;filter:drop-shadow(0 2px 3px #000a)}
 
@@ -407,13 +407,13 @@ button:active:not(:disabled){transform:scale(.97)}
 .rvTx{position:absolute;left:0;right:0;top:calc(44% + min(34vw,140px));text-align:center;display:grid;gap:3px;opacity:0}
 .rvl.cracked .rvTx{animation:rvTxIn .6s ease-out .5s both}
 @keyframes rvTxIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-.rvTx small{font:700 12px/1 var(--font,system-ui,sans-serif);letter-spacing:.3em;color:#cfe6ff;text-shadow:0 1px 3px #000}
+.rvTx small{font:700 11px/1 var(--font,system-ui,sans-serif);letter-spacing:.3em;color:#cfe6ff;text-shadow:0 1px 3px #000}
 .rvTx b{font:800 38px/1.05 var(--display,var(--font,system-ui,sans-serif));letter-spacing:.06em;color:var(--rc);text-shadow:0 2px 3px #000,0 0 22px var(--rc)}
 .rvl.t0 .rvTx b{font-size:28px}.rvl.t4 .rvTx b{font-size:44px;background:linear-gradient(90deg,#ff7a9c,#ffd24a,#6dffb6,#6ab4ff,#d48aff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 14px rgba(255,200,255,.8))}
-.rvTx em{font:700 14px/1.3 var(--font,system-ui,sans-serif);font-style:normal;color:#fff4d2;text-shadow:0 1px 3px #000}
+.rvTx em{font:700 13px/1.3 var(--font,system-ui,sans-serif);font-style:normal;color:#fff4d2;text-shadow:0 1px 3px #000}
 .rvGo{position:absolute;left:0;right:0;margin:0 auto;bottom:calc(9vh + env(safe-area-inset-bottom));width:min(78vw,300px);min-height:50px;transform:none!important;opacity:0;pointer-events:none;font-size:15px;letter-spacing:.08em}
 .rvl.ready .rvGo{opacity:1;pointer-events:auto;transition:opacity .4s}
-.rvHint{position:absolute;left:0;right:0;bottom:calc(3.5vh + env(safe-area-inset-bottom));text-align:center;font:600 12px/1 var(--font,system-ui,sans-serif);color:#9fb6d0;text-shadow:0 1px 3px #000}
+.rvHint{position:absolute;left:0;right:0;bottom:calc(3.5vh + env(safe-area-inset-bottom));text-align:center;font:600 11px/1 var(--font,system-ui,sans-serif);color:#9fb6d0;text-shadow:0 1px 3px #000}
 .rvl.cracked .rvHint{display:none}
 .rvSp{position:absolute;left:50%;top:44%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#fff;box-shadow:0 0 12px var(--rc),0 0 4px #fff;pointer-events:none}
 .rvl.cracked.t3::after,.rvl.cracked.t4::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 44%,rgba(255,240,190,.75),transparent 60%);animation:rvFlash .8s ease-out both;pointer-events:none}
@@ -426,12 +426,12 @@ body.calm .rvl .rvRays,body.calm .rvl.shaking .rvEgg{animation:none}
 .rvInfo{position:absolute;left:0;right:0;top:calc(44% + min(34vw,140px) + 92px);display:grid;gap:10px;justify-items:center;padding:0 22px;text-align:center;opacity:0;pointer-events:none}
 .rvl.cracked .rvInfo{animation:rvTxIn .6s ease-out .9s both}
 .rvSk{display:grid;gap:3px}
-.rvSk small,.rvSt small{font:700 10.5px/1 var(--font,system-ui,sans-serif);letter-spacing:.2em;color:#9fd8ff;text-shadow:0 1px 3px #000}
-.rvSk b{font:800 17px/1.25 var(--display,var(--font,system-ui,sans-serif));color:#ffe9a3;text-shadow:0 1px 3px #000,0 0 14px rgba(242,187,72,.8)}
+.rvSk small,.rvSt small{font:700 11px/1 var(--font,system-ui,sans-serif);letter-spacing:.2em;color:#9fd8ff;text-shadow:0 1px 3px #000}
+.rvSk b{font:800 18px/1.25 var(--display,var(--font,system-ui,sans-serif));color:#ffe9a3;text-shadow:0 1px 3px #000,0 0 14px rgba(242,187,72,.8)}
 .rvSk span{font:600 13px/1.3 var(--font,system-ui,sans-serif);color:#fff4d2;text-shadow:0 1px 3px #000}
 .rvSt{display:grid;grid-template-columns:repeat(4,auto);gap:4px 18px;justify-content:center}
-.rvSt div{display:grid;gap:4px}.rvSt b{font:800 14px/1.1 var(--font,system-ui,sans-serif);color:#fff;text-shadow:0 1px 3px #000}.rvSt .gI{width:14px;height:14px;vertical-align:-2px;margin-left:2px}
-.rvRole{font:600 12.5px/1.2 var(--font,system-ui,sans-serif);color:#b9cde6;text-shadow:0 1px 3px #000}
+.rvSt div{display:grid;gap:4px}.rvSt b{font:800 13px/1.1 var(--font,system-ui,sans-serif);color:#fff;text-shadow:0 1px 3px #000}.rvSt .gI{width:14px;height:14px;vertical-align:-2px;margin-left:2px}
+.rvRole{font:600 13px/1.2 var(--font,system-ui,sans-serif);color:#b9cde6;text-shadow:0 1px 3px #000}
 @media (max-height:700px){.rvFish{top:34%}.rvTx{top:calc(34% + min(30vw,120px))}.rvInfo{top:calc(34% + min(30vw,120px) + 82px);gap:6px}.rvEgg{margin-top:-14vh}.rvRays,.rvSp{top:34%}}
 @media (max-height:700px){.rvGo{bottom:calc(2.5vh + env(safe-area-inset-bottom));min-height:46px}.rvTx b{font-size:32px}.rvl.t4 .rvTx b{font-size:36px}.rvFish{width:min(50vw,200px)}.rvTx{top:calc(34% + min(26vw,100px))}.rvInfo{top:calc(34% + min(26vw,100px) + 78px)}}
 
@@ -449,7 +449,7 @@ body.calm .rvl .rvRays,body.calm .rvl.shaking .rvEgg{animation:none}
 .rvGo{bottom:calc(3.5vh + env(safe-area-inset-bottom))}
 .rvHint{display:none}
 @media (max-height:700px){.rvStack{bottom:calc(70px + env(safe-area-inset-bottom))}.rvTx b{font-size:30px}.rvSt{gap:2px 14px}.rvSk b{font-size:15px}}
-.rvSk span em{font-style:normal;font-weight:800;color:#ffe9a3}.rvSk span i{font-style:normal;color:#9fb6d0;font-size:12px}
+.rvSk span em{font-style:normal;font-weight:800;color:#ffe9a3}.rvSk span i{font-style:normal;color:#9fb6d0;font-size:11px}
 
 /* ===== Bố cục Bể cá (tab Bể cá) gọn hơn: bể cao hơn, thức ăn một hàng thấp, danh sách cá thành dải ngang ===== */
 .reef[data-view=tank]:not(.editing){grid-template-rows:auto minmax(0,1fr) auto auto;gap:6px}
@@ -458,10 +458,10 @@ body.calm .rvl .rvRays,body.calm .rvl.shaking .rvEgg{animation:none}
 .reef[data-view=tank]:not(.editing) .tankBar{gap:4px}
 .reef[data-view=tank]:not(.editing) .tkBtn{padding:2px 0;min-height:40px}
 .reef[data-view=tank]:not(.editing) .care{display:grid;gap:2px;flex:none}
-.reef[data-view=tank]:not(.editing) .careTitle{min-height:20px;font-size:12px}
+.reef[data-view=tank]:not(.editing) .careTitle{min-height:20px;font-size:11px}
 .reef[data-view=tank]:not(.editing) .foodBar{margin:0;gap:6px}
 .reef[data-view=tank]:not(.editing) .fdChip{padding:3px 4px;display:flex;flex-direction:column;align-items:stretch;gap:2px;text-align:center;min-width:0}
-.reef[data-view=tank]:not(.editing) .portion{min-height:40px;font-size:11.5px;padding:0;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+.reef[data-view=tank]:not(.editing) .portion{min-height:40px;font-size:11px;padding:0;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
 .reef[data-view=tank]:not(.editing) .portion i{flex:none;transform:scale(.75)}
 .reef[data-view=tank]:not(.editing) .fdBuy{width:100%;margin:0;min-height:44px;padding:0 4px;font-size:11px}
 .reef[data-view=tank]:not(.editing) .rActions{gap:8px}
@@ -472,7 +472,7 @@ body.calm .rvl .rvRays,body.calm .rvl.shaking .rvEgg{animation:none}
 .reef[data-view=tank]:not(.editing) #panelBody{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:2px 10px 8px;scrollbar-width:none}
 .reef[data-view=tank]:not(.editing) #panelBody::-webkit-scrollbar{display:none}
 .reef[data-view=tank]:not(.editing) #panelBody .card{flex:0 0 150px;display:grid;grid-template-columns:1fr;gap:2px;padding:4px 0;border:0}
-.reef[data-view=tank]:not(.editing) #panelBody .cardMain b{display:flex;align-items:center;gap:4px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reef[data-view=tank]:not(.editing) #panelBody .cardMain b{display:flex;align-items:center;gap:4px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .reef[data-view=tank]:not(.editing) #panelBody .cardMain b img{width:30px;height:auto;flex:none}
 .reef[data-view=tank]:not(.editing) #panelBody .cardMain .tagPred,.reef[data-view=tank]:not(.editing) #panelBody .cardMain .tagPrey{display:none}
 .reef[data-view=tank]:not(.editing) #panelBody .cardMain small{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -535,7 +535,7 @@ body.calm .rvl .rvRays,body.calm .rvl.shaking .rvEgg{animation:none}
   filter:drop-shadow(0 2px 4px rgba(0,0,0,.95))}
 #shopGuide h3::after{content:'';position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:120px;height:1.5px;
   background:linear-gradient(90deg,transparent,rgba(255,232,168,.85) 50%,transparent)}
-#shopGuide .sgLead{margin:0 0 10px;font-size:12px;color:#cce2f5;line-height:1.4}
+#shopGuide .sgLead{margin:0 0 10px;font-size:11px;color:#cce2f5;line-height:1.4}
 #shopGuide .sgList,#shopGuide .sgTips{display:grid;gap:8px;text-align:left;margin-bottom:14px}
 #shopGuide .sgRow{display:flex;align-items:center;gap:10px;padding:6px 4px;border-bottom:1px solid rgba(242,187,72,.2)}
 #shopGuide .sgRow.best b{color:#ffdf88}
@@ -546,16 +546,16 @@ body.calm .rvl .rvRays,body.calm .rvl.shaking .rvEgg{animation:none}
 .sgPrev.v-gold{filter:sepia(.32) saturate(1.5) brightness(1.14) drop-shadow(0 0 8px #ffd24a)}
 .sgPrev.v-rainbow{animation:rainbowFish 3.8s linear infinite}
 #shopGuide .sgInfo{flex:1;display:grid;gap:2px}
-#shopGuide .sgInfo b{font-size:13.5px;color:#fff6dc;display:flex;justify-content:space-between;align-items:center}
-#shopGuide .sgInfo em{font-style:normal;font-size:10px;letter-spacing:.06em;color:#ffd977}
-#shopGuide .sgInfo small{font-size:11.5px;color:#b8d3ea;line-height:1.3}
+#shopGuide .sgInfo b{font-size:13px;color:#fff6dc;display:flex;justify-content:space-between;align-items:center}
+#shopGuide .sgInfo em{font-style:normal;font-size:11px;letter-spacing:.06em;color:#ffd977}
+#shopGuide .sgInfo small{font-size:11px;color:#b8d3ea;line-height:1.3}
 #shopGuide .sgInfo .sgMeta{color:#ffe59e;font-weight:700}
 #shopGuide .sgTips div{padding:8px 4px;border-bottom:1px solid rgba(242,187,72,.2);display:grid;gap:3px}
-#shopGuide .sgTips b{color:#ffe59e;font-size:13.5px}
-#shopGuide .sgTips small{color:#cce2f5;font-size:12px;line-height:1.35}
+#shopGuide .sgTips b{color:#ffe59e;font-size:13px}
+#shopGuide .sgTips small{color:#cce2f5;font-size:11px;line-height:1.35}
 #shopGuide .sgNav{display:flex;align-items:center;justify-content:space-between;gap:8px}
-#shopGuide .sgNav span{font-size:11.5px;color:#b8d3ea}
-#shopGuide .sgNav button{min-height:42px;padding:0 14px;font-weight:800;font-size:12.5px}
+#shopGuide .sgNav span{font-size:11px;color:#b8d3ea}
+#shopGuide .sgNav button{min-height:42px;padding:0 14px;font-weight:800;font-size:13px}
 /* Bảng chi tiết cá (bấm giữ): xếp lớp giống con cá trong bể. Khung .fdHero mang bộ lọc của .swimFish.v-* .body, ảnh mang bộ lọc .tn-* (luật #fishDetail .fdHero img cũ đã đè mất cả hai) */
 #fishDetail .fdHero.v-silver{filter:saturate(.22) brightness(1.26) contrast(1.12) drop-shadow(0 0 8px rgba(215,235,255,.88))}
 #fishDetail .fdHero.v-crystal{filter:hue-rotate(155deg) saturate(1.45) brightness(1.22) drop-shadow(0 0 10px rgba(105,245,255,.95))}
@@ -565,16 +565,16 @@ body.calm .rvl .rvRays,body.calm .rvl.shaking .rvEgg{animation:none}
 #fishDetail .fdHero.v-crystal img{filter:hue-rotate(150deg) saturate(1.5) brightness(1.2) drop-shadow(0 0 7px #7fe9ff)}
 /* Danh sách cá trong bể (màn Bể cá) cuộn ngang: .rPanel chỉ cho vuốt dọc nên cá thứ 3, 4 không với tới được */
 .reef[data-view=tank]:not(.editing) #panelBody{touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
-.sectionTitle small .miniBtn{min-height:44px;padding:0 12px;font:800 12px/1 var(--font,system-ui,sans-serif);white-space:nowrap}
+.sectionTitle small .miniBtn{min-height:44px;padding:0 12px;font:800 11px/1 var(--font,system-ui,sans-serif);white-space:nowrap}
 /* Bảng liệt kê cá trong bể */
 #fishDetail .fdList{display:grid;gap:6px;margin:6px 0 14px;max-height:46vh;overflow-y:auto;text-align:left;touch-action:pan-y}
 #fishDetail .fdRow{display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 6px;text-align:left}
 #fishDetail .fdThumb{flex:none;width:54px;height:44px;display:grid;place-items:center}
 #fishDetail .fdThumb img{width:50px;height:42px;object-fit:contain}
 #fishDetail .fdTx{flex:1;min-width:0;display:grid;gap:2px}
-#fishDetail .fdTx b{font-size:14px;color:#fff6dc}
-#fishDetail .fdTx small{font-size:11.5px;color:#b8d3ea;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#fishDetail .fdSub small{display:block;margin-top:4px;font-size:12px;color:#cce2f5}
+#fishDetail .fdTx b{font-size:13px;color:#fff6dc}
+#fishDetail .fdTx small{font-size:11px;color:#b8d3ea;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fishDetail .fdSub small{display:block;margin-top:4px;font-size:11px;color:#cce2f5}
 #fishDetail .fdThumb.v-silver{filter:saturate(.22) brightness(1.26) contrast(1.12) drop-shadow(0 0 6px rgba(215,235,255,.88))}
 #fishDetail .fdThumb.v-crystal{filter:hue-rotate(155deg) saturate(1.45) brightness(1.22) drop-shadow(0 0 8px rgba(105,245,255,.95))}
 #fishDetail .fdThumb.v-gold{filter:sepia(.32) saturate(1.5) brightness(1.14) drop-shadow(0 0 8px #ffd24a)}
@@ -590,7 +590,7 @@ body.calm .rvl .rvRays,body.calm .rvl.shaking .rvEgg{animation:none}
 .rvOdds{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 16px);transform:translateX(-50%);width:min(94vw,430px);display:grid;grid-template-columns:repeat(5,1fr);gap:4px;pointer-events:none}
 .rvOd{display:grid;gap:2px;justify-items:center;padding:6px 2px 5px;border-radius:12px;background:rgba(6,16,34,.72);box-shadow:inset 0 0 0 1px rgba(160,200,255,.22);opacity:.55;transition:opacity .08s,transform .08s,box-shadow .08s,background .08s}
 .rvOd small{font:700 9px/1 var(--font,system-ui,sans-serif);letter-spacing:.04em;color:var(--oc);white-space:nowrap;text-shadow:0 1px 2px #000}
-.rvOd b{font:800 14px/1 var(--font,system-ui,sans-serif);color:#fff;text-shadow:0 1px 3px #000}
+.rvOd b{font:800 13px/1 var(--font,system-ui,sans-serif);color:#fff;text-shadow:0 1px 3px #000}
 .rvOd.cur{opacity:1;transform:translateY(-2px) scale(1.07);background:color-mix(in oklab,var(--oc) 26%,rgba(6,16,34,.85));box-shadow:inset 0 0 0 2px var(--oc),0 0 16px color-mix(in oklab,var(--oc) 70%,transparent)}
 .rvOd.lock{opacity:1;transform:translateY(-2px) scale(1.1);background:color-mix(in oklab,var(--oc) 34%,rgba(6,16,34,.85));box-shadow:inset 0 0 0 2px var(--oc),0 0 22px var(--oc)}
 .rvl.cracked .rvOd:not(.win){opacity:.28;transform:none;box-shadow:inset 0 0 0 1px rgba(160,200,255,.12)}
@@ -619,12 +619,12 @@ body.calm .rvl.quake{animation:none}
 
 /* ===== Màn bể: chữ → biểu tượng, một nhịp nhìn (docs/THIET-KE-UI.md) ===== */
 .ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
-.careTitle span{display:inline-flex;align-items:center;gap:4px;font:800 14px/1 var(--display);color:#9dc3dc}
+.careTitle span{display:inline-flex;align-items:center;gap:4px;font:800 13px/1 var(--display);color:#9dc3dc}
 .careTitle span.hot{color:#ff8f86}
-.careTitle b{font:600 12.5px/1 var(--font);color:#b7d3e6;letter-spacing:.04em}
+.careTitle b{font:600 13px/1 var(--font);color:#b7d3e6;letter-spacing:.04em}
 .fTag .ic{width:15px;height:15px;vertical-align:-3px}
 html body .reef .rActions{justify-content:center;gap:0}
-html body .reef .rActions button{flex:1;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:none!important;border:0!important;box-shadow:none!important;color:#cfe3f2!important;font:700 14px/1 var(--display)}
+html body .reef .rActions button{flex:1;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:none!important;border:0!important;box-shadow:none!important;color:#cfe3f2!important;font:700 13px/1 var(--display)}
 html body .reef .rActions button+button{border-left:1px solid rgba(255,255,255,.16)!important}
 html body .reef .rActions button .ic{width:22px;height:22px}
 html body .reef .rActions button:disabled{opacity:.55}
@@ -633,7 +633,7 @@ html body .reef .rActions button:disabled{opacity:.55}
 .card small .ic{width:16px;height:16px;vertical-align:-3px;margin-right:3px}
 
 /* ===== Cửa hàng + Đơn hàng: icon thay chữ ===== */
-.fInfo{display:flex;align-items:center;justify-content:center;gap:6px;font:700 12px/1 var(--font);color:#b7d3e6}
+.fInfo{display:flex;align-items:center;justify-content:center;gap:6px;font:700 11px/1 var(--font);color:#b7d3e6}
 .fInfo .fdI{width:18px;height:18px}.fInfo .ic{width:15px;height:15px}
 .fInfo .fSell{display:inline-flex;align-items:center;gap:2px;margin-left:6px;color:var(--amber)}
 .fcard .miniBtn.buy{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;font:800 15px/1 var(--display)}
@@ -643,8 +643,8 @@ html body .reef .rActions button:disabled{opacity:.55}
 .ordSum{justify-content:space-between}
 .ordDots{display:inline-flex;gap:8px}.ordDots i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 2px #6e8ca3}.ordDots i.on{background:var(--amber);box-shadow:none}
 .ordSum b{display:inline-flex;align-items:center;gap:3px;font:800 15px/1 var(--display);color:var(--amber)}
-.ordN{font:900 17px/1 var(--display);margin:0 6px}.ordMut{color:var(--amber);margin-right:6px}.ordP{font-style:normal;font:700 13px/1 var(--font);color:#9dc3dc}
-.ordR{display:inline-flex;align-items:center;gap:3px;color:var(--amber);font:800 14px/1 var(--display)}
+.ordN{font:900 18px/1 var(--display);margin:0 6px}.ordMut{color:var(--amber);margin-right:6px}.ordP{font-style:normal;font:700 13px/1 var(--font);color:#9dc3dc}
+.ordR{display:inline-flex;align-items:center;gap:3px;color:var(--amber);font:800 13px/1 var(--display)}
 .card .miniBtn[data-deliver]{min-width:48px;min-height:44px;display:inline-grid;place-items:center}
 .card .miniBtn .ic{width:22px;height:22px}
 .bDot{font-size:0}.bDot img{margin:0}

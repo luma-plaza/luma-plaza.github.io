@@ -72,7 +72,7 @@
     addEventListener('popstate', () => {
       if (busy || open) { if (!busy) history.pushState({ lpGuard: 1 }, ''); return; }
       busy = true;
-      leave().then(ok => { busy = false; if (ok) location.replace(home); else history.pushState({ lpGuard: 1 }, ''); });
+      leave().then(ok => { busy = false; if (ok) { if (window.LumaScene) LumaScene.go(home, { replace: true }); else location.replace(home); } else history.pushState({ lpGuard: 1 }, ''); });
     });
   }
   const gm = location.pathname.match(/^(.*\/)(?:fish|blocks|swim)\//);
@@ -82,6 +82,6 @@
     let u; try { u = new URL(a.getAttribute('href'), location.href); } catch (x) { return; }
     if (u.origin !== location.origin || (u.pathname !== gm[1] && u.pathname !== gm[1] + 'index.html')) return;
     e.preventDefault(); e.stopPropagation();
-    leave().then(ok => { if (ok) location.href = u.href; });
+    leave().then(ok => { if (ok) { if (window.LumaScene) LumaScene.go(u.href); else location.href = u.href; } });
   }, true);
 })();

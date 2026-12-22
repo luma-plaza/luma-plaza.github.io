@@ -345,4 +345,5 @@ LpLang.add({
   "Biểu cảm": "Emote",
   "Chạm để gửi cho cả bàn xem.": "Tap to send it to the whole table.",
   "Tip cho dealer": "Tip the dealer",
+  "Chạm để nhận": "Tap to collect",
 });

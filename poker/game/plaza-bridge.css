@@ -152,53 +152,6 @@
 .rlC.red{color:var(--red-5)}
 .rlC i{font-style:normal;font-size:10px;line-height:1;margin-top:1px}
 
-/* 3. Màn chuyển cảnh bước vào / bước ra LUMA Plaza (không nháy trắng, cảm giác bước qua cửa) */
-#portal{
-  position:fixed;inset:0;z-index:999;display:none;place-items:center;overflow:hidden;
-  background:radial-gradient(85% 55% at 50% 35%,rgba(var(--gold-3-rgb),.22),rgba(13,9,17,.98) 72%),#0d0911;
-  opacity:0;pointer-events:none;transition:opacity .36s cubic-bezier(.22,.8,.28,1),transform .42s cubic-bezier(.22,.8,.28,1);
-}
-#portal::before{
-  content:'';position:absolute;inset:-20px;background:var(--pbg,url(../img/bg-lobby.webp)) center/cover no-repeat;
-  filter:blur(18px) brightness(.36) saturate(1.15);transform:scale(1.08);
-}
-#portal .pIn{
-  position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:24px;
-  transform:scale(.94);transition:transform .38s cubic-bezier(.2,.85,.25,1);
-}
-#portal .pLogo{width:220px;max-width:66vw;height:auto;filter:drop-shadow(0 10px 26px rgba(0,0,0,.85)) drop-shadow(0 0 24px rgba(var(--gold-2-rgb),.38))}
-#portal .pEmb{
-  width:68px;height:68px;border-radius:20px;display:grid;place-items:center;
-  font:900 28px/1 var(--display);color:var(--gold-9);letter-spacing:.04em;
-  background:linear-gradient(155deg,var(--gold-0),var(--gold-2) 48%,var(--gold-4));
-  box-shadow:inset 0 2px 0 #fff,0 0 34px rgba(var(--gold-2-rgb),.5),0 10px 24px rgba(0,0,0,.7);
-}
-#portal .pTitle{
-  margin:0;font:900 28px/1 var(--display);letter-spacing:.14em;
-  background:linear-gradient(180deg,var(--gold-0),var(--gold-2) 55%,var(--gold-4));
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 3px 10px rgba(0,0,0,.85));
-}
-#portal small{
-  font:600 12px/1.3 var(--font);letter-spacing:.18em;text-transform:uppercase;color:var(--gold-1);opacity:.9;
-}
-#portal .pBar{
-  width:150px;height:4px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.14);
-  box-shadow:inset 0 0 0 1px rgba(var(--gold-2-rgb),.3);
-}
-#portal .pBar i{
-  display:block;height:100%;width:45%;border-radius:999px;
-  background:linear-gradient(90deg,var(--gold-4),var(--gold-0),var(--gold-2));
-  animation:pSlide .9s ease-in-out infinite;
-}
-@keyframes pSlide{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
-
-html.from-plaza #portal,#portal.on{display:grid;opacity:1;pointer-events:auto}
-html.from-plaza #portal .pIn,#portal.on .pIn{transform:scale(1)}
-#portal.out{display:grid;opacity:0;transform:scale(1.06);pointer-events:none}
-#stage.enter-from-plaza{animation:stageArrive .48s cubic-bezier(.18,.84,.26,1)}
-#stage.leave-to-plaza{transition:transform .3s ease-in,filter .3s ease-in;transform:translate(-50%,-50%) scale(calc(var(--k,1) * .94))!important;filter:brightness(.45) blur(3px)}
-@keyframes stageArrive{0%{transform:translate(-50%,-50%) scale(calc(var(--k,1) * 1.06));filter:brightness(.55)}100%{transform:translate(-50%,-50%) scale(var(--k,1));filter:none}}
 
 /* === Đồng bộ chuẩn AAA toàn Plaza (DESIGN.md): chữ nổi halo thay hộp, kính mờ, nút sơn mài 14px === */
 :root{

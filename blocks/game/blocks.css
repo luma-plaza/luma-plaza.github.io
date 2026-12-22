@@ -20,21 +20,21 @@ svg{width:26px;height:26px;display:block}
 .goldDot{width:20px;height:20px;background:url(../../img/gold.webp) center/contain no-repeat}
 .bxStats{width:432px;display:grid;grid-template-columns:1.7fr 1fr 1.3fr;gap:6px}
 .bxStats div{background:linear-gradient(#1c0f38d9,#12082aef);border:1px solid var(--line);border-radius:12px;padding:5px 4px;text-align:center}
-.bxStats small{display:block;font-size:10px;letter-spacing:1px;color:var(--dim)}
+.bxStats small{display:block;font-size:11px;letter-spacing:1px;color:var(--dim)}
 .bxStats b{font:800 20px/1.15 "Be Vietnam Pro",sans-serif;color:#fff;font-variant-numeric:tabular-nums}
 .bxStats .wide b{font-size:24px;color:var(--amber);text-shadow:0 0 12px #fbc54355}
 .bxPlay{margin:auto 0;display:grid;grid-template-columns:72px 286px 72px;gap:4px;align-items:start}
 .bxSide{display:flex;flex-direction:column;gap:8px}
 .bxBox{background:linear-gradient(#1c0f38d9,#12082aef);border:1px solid var(--line);border-radius:12px;padding:6px 4px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
-.bxBox small{font-size:10px;letter-spacing:1px;color:var(--dim)}
-.bxBox small b{color:#fff;font-size:12px}
+.bxBox small{font-size:11px;letter-spacing:1px;color:var(--dim)}
+.bxBox small b{color:#fff;font-size:11px}
 .bxBox canvas{display:block}
-.bxBox span{font-size:10px;color:var(--dim);line-height:1.2}
+.bxBox span{font-size:11px;color:var(--dim);line-height:1.2}
 .bar{width:90%;height:7px;border-radius:5px;background:#05020d;border:1px solid #ffffff14;overflow:hidden}
 .bar i{display:block;height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,#7bd43a,#3fd7e8);transition:width .35s}
 .bar.gold i{background:linear-gradient(90deg,#c8822e,#fff0aa)}
 .bxGoldBox{border-color:#fbc54355}
-.bxGoldBox b{font:800 16px/1 "Be Vietnam Pro",sans-serif;color:var(--gold)}
+.bxGoldBox b{font:800 15px/1 "Be Vietnam Pro",sans-serif;color:var(--gold)}
 .bxBtns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .bxMini{min-height:44px;border-radius:12px;border:1px solid var(--line);background:#1d0f3a;display:grid;place-items:center;padding:0}
 .bxMini svg{width:22px;height:22px}
@@ -42,7 +42,7 @@ svg{width:26px;height:26px;display:block}
 .bxMini[aria-pressed=false]{opacity:.5;text-decoration:line-through}
 .bxBadge{border-radius:12px;padding:8px 4px;text-align:center;font:900 13px/1.2 "Be Vietnam Pro",sans-serif;color:#2b1405;
   background:linear-gradient(#fff0aa,#eeb454 77%,#c8822e);border:1px solid #ffdf84;box-shadow:0 0 16px #fbc54399;animation:pulse .9s ease-in-out infinite}
-.bxBadge small{display:block;font-size:10px;font-weight:700;color:#5b3510}
+.bxBadge small{display:block;font-size:11px;font-weight:700;color:#5b3510}
 .bxBadge[hidden]{display:none}
 @keyframes pulse{50%{transform:scale(1.07)}}
 .bxBoard{--glow:0;position:relative;width:286px;height:562px;border-radius:12px;border:3px solid transparent;
@@ -201,7 +201,7 @@ button{transition:transform .12s,background .15s,filter .15s}
 .bxTop{gap:8px}
 .bxSide{gap:18px}
 .bxBox canvas{filter:drop-shadow(0 3px 6px #0009)}
-#overlay p{margin:0 0 6px;font-size:12px;color:#b9a6dc;text-align:center}
+#overlay p{margin:0 0 6px;font-size:11px;color:#b9a6dc;text-align:center}
 .bxTop{width:420px}
 .bxLogo{height:38px}
 .bxBack{padding:0 12px 0 8px}
@@ -215,7 +215,7 @@ button{transition:transform .12s,background .15s,filter .15s}
 /* === Đồng bộ hệ nút sơn mài viền vàng 14px toàn LUMA Plaza (kit/kit.css) === */
 .bxBack,.bxGold,.bxGear{border:1.5px solid transparent!important;border-radius:14px!important;color:var(--gold-0)!important;
   background:var(--lux-bg) padding-box,var(--lux-rim) border-box!important;box-shadow:var(--lux-sh)!important}
-.bxBack{font:800 13.5px/1 var(--display)!important;padding:0 14px!important;min-height:44px;height:44px;white-space:nowrap}
+.bxBack{font:800 13px/1 var(--display)!important;padding:0 14px!important;min-height:44px;height:44px;white-space:nowrap}
 .bxGold{font:800 15px/1 var(--display)!important;padding:0 13px 0 8px!important;min-height:44px;height:44px}
 .bxGold .goldDot{width:24px;height:24px;filter:drop-shadow(0 2px 3px #000a)}
 .bxGear{width:44px;height:44px;min-width:44px;min-height:44px;padding:0!important;display:grid;place-items:center}
@@ -232,7 +232,7 @@ button{transition:transform .12s,background .15s,filter .15s}
   display:grid!important;grid-template-columns:repeat(3,1fr)!important;grid-template-rows:1fr 1fr!important;gap:8px!important}
 .bxPad button{min-height:52px!important;padding:0 10px!important;border-radius:14px!important;border:1.5px solid transparent!important;
   display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:6px!important;
-  color:var(--gold-0)!important;font:800 13.5px/1 var(--display)!important;
+  color:var(--gold-0)!important;font:800 13px/1 var(--display)!important;
   background:var(--lux-bg) padding-box,var(--lux-rim) border-box!important;box-shadow:var(--lux-sh)!important}
 .bxPad button svg{width:22px!important;height:22px!important;flex:none}
 .bxPad button span{font-size:13px!important;font-weight:800!important;color:var(--gold-0)!important}
@@ -261,17 +261,17 @@ button{transition:transform .12s,background .15s,filter .15s}
   background:linear-gradient(180deg,rgba(5,12,28,0) 35%,rgba(6,20,44,.92) 100%)}
 .bxHeroLogo{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);height:44px;width:auto;z-index:1;
   filter:drop-shadow(0 3px 8px #000d)}
-.menuSub{margin:4px 0 6px;font-size:12.5px;color:#d6efff}
+.menuSub{margin:4px 0 6px;font-size:13px;color:#d6efff}
 .tierSec{text-align:left;font:800 11px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;
   color:var(--gold-1);margin:8px 0 6px;padding-left:2px;text-shadow:0 1px 4px #000b}
 .tierGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .tierPill{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:12px;
   background:rgba(6,22,48,.52);border:1px solid rgba(160,220,255,.18);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
-.tierPill span{font-size:12.5px;font-weight:700;color:#eaf6ff}
-.tierPill b{display:inline-flex;align-items:center;gap:4px;font:800 13.5px/1 var(--display);color:var(--gold-0)}
+.tierPill span{font-size:13px;font-weight:700;color:#eaf6ff}
+.tierPill b{display:inline-flex;align-items:center;gap:4px;font:800 13px/1 var(--display);color:var(--gold-0)}
 .gCoin{display:inline-block;width:14px;height:14px;background:url(../../img/gold.webp) center/contain no-repeat;flex:none}
-.menuMeta{margin:10px 0 2px;font-size:12px;color:#c9e4f5}
+.menuMeta{margin:10px 0 2px;font-size:11px;color:#c9e4f5}
 .menuMeta b{color:var(--gold-1)}
 
 /* ===== Nâng cấp kiểu chữ Genshin / AAA & hiệu ứng thả khối cho LUMA BLOCKS ===== */
@@ -295,11 +295,11 @@ html body .pop{font:700 28px/1 var(--serif);letter-spacing:.06em;text-shadow:0 2
 @keyframes bxDropBounce{0%{transform:translateY(0)}45%{transform:translateY(4px)}100%{transform:translateY(0)}}
 
 /* ===== Đợt A: tổng kết ván, đếm ngược, thanh chỉnh, nhịp bàn ===== */
-#overlay .rec{color:#ffe9a8!important;font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:12px!important}
+#overlay .rec{color:#ffe9a8!important;font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:11px!important}
 #overlay .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 8px;margin:8px 0 6px}
 #overlay .sum div{display:grid;gap:3px;padding:7px 2px;border-radius:10px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(242,187,72,.2)}
 #overlay .sum small{font:700 9.5px/1 "Be Vietnam Pro",sans-serif;letter-spacing:.12em;color:#b9a6dc}
-#overlay .sum b{font:800 17px/1.1 "Be Vietnam Pro",sans-serif;color:#fff2c4;font-variant-numeric:tabular-nums}
+#overlay .sum b{font:800 18px/1.1 "Be Vietnam Pro",sans-serif;color:#fff2c4;font-variant-numeric:tabular-nums}
 .cd{position:absolute;inset:0;display:grid;place-items:center;z-index:6;pointer-events:none;font:900 88px/1 "Be Vietnam Pro",sans-serif;color:#fff2c4;text-shadow:0 0 28px rgba(242,187,72,.9),0 4px 8px #000;animation:cdPop .65s ease-out both}
 @keyframes cdPop{0%{transform:scale(1.9);opacity:0}25%{transform:scale(1);opacity:1}100%{transform:scale(.86);opacity:.2}}
 .bxBoard.pulse{animation:bxPulse .34s cubic-bezier(.2,1.2,.4,1)}
@@ -325,16 +325,16 @@ html body.swipeOnly .bxPad button[data-act="hold"]{width:180px;flex:none}
 
 /* ===== Đợt B: chọn chế độ (chữ nổi, không hộp — theo luật UI chung) ===== */
 #overlay .modes{display:flex;flex-wrap:nowrap;gap:2px;justify-content:space-between;margin:0 -4px 6px}
-html body #overlay#overlay#overlay .modes .mChip{flex:1 1 auto;min-width:44px;min-height:44px!important;height:44px!important;padding:0 2px!important;font:700 12.5px/1 "Be Vietnam Pro",sans-serif!important;white-space:nowrap;letter-spacing:0;color:#a996cc!important;text-decoration:none!important;background:none!important;box-shadow:none!important;border:0!important;text-shadow:none!important}
+html body #overlay#overlay#overlay .modes .mChip{flex:1 1 auto;min-width:44px;min-height:44px!important;height:44px!important;padding:0 2px!important;font:700 13px/1 "Be Vietnam Pro",sans-serif!important;white-space:nowrap;letter-spacing:0;color:#a996cc!important;text-decoration:none!important;background:none!important;box-shadow:none!important;border:0!important;text-shadow:none!important}
 html body #overlay#overlay#overlay .modes .mChip.on{color:#ffe9a3!important;font-weight:900!important;text-decoration:underline!important;text-decoration-thickness:3px!important;text-decoration-color:#f2bb48!important;text-underline-offset:7px!important;text-shadow:0 0 14px rgba(242,187,72,.7)!important}
 #overlay .menuSub b,#overlay .menuMeta b{color:var(--gold-1,#ffd978)}
-#overlay .dim{color:#b9a6dc!important;font-size:12.5px}
+#overlay .dim{color:#b9a6dc!important;font-size:13px}
 #overlay .bxHero{height:92px}
 
 /* ===== Đợt C: thanh hướng dẫn trên bàn (chữ nổi, không hộp) ===== */
 #lessonBar{position:absolute;left:6px;right:6px;top:4px;z-index:5;pointer-events:none;text-align:center;display:grid;gap:2px;text-shadow:0 1px 3px #000,0 0 10px #000}
-#lessonBar small{font:800 10px/1.1 "Be Vietnam Pro",sans-serif;letter-spacing:.14em;color:#ffd978}
-#lessonBar span{font:600 12px/1.25 "Be Vietnam Pro",sans-serif;color:#fff}
+#lessonBar small{font:800 11px/1.1 "Be Vietnam Pro",sans-serif;letter-spacing:.14em;color:#ffd978}
+#lessonBar span{font:600 11px/1.25 "Be Vietnam Pro",sans-serif;color:#fff}
 #lessonBar b{font:800 11px/1.1 "Be Vietnam Pro",sans-serif;color:#9be7ff}
 
 /* ===== Đợt D: Đấu bot ===== */
@@ -361,7 +361,7 @@ body.menuOn .bxSide{opacity:0;pointer-events:none}
 /* HUD: nhãn chữ → biểu tượng */
 .bxStats small,.bxBox small{display:flex;align-items:center;justify-content:center;gap:4px}
 .bxStats .lpic,.bxBox .lpic{width:18px;height:18px;color:#b9a6dc}
-.bxBox small b{font:800 16px/1 "Be Vietnam Pro",sans-serif;color:#fff}
+.bxBox small b{font:800 15px/1 "Be Vietnam Pro",sans-serif;color:#fff}
 .bxGoldBox .goldDot{width:18px;height:18px}
 #nextTier{display:inline-flex;align-items:center;justify-content:center;gap:2px;font-weight:700}#nextTier .goldDot{width:12px;height:12px}
 .bxPad button span{display:none}

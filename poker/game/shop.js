@@ -161,7 +161,11 @@
   }
   function closeDet() { const d = $('shDet'); d.classList.remove('in'); d.hidden = true; document.body.classList.remove('shDetOn'); detC = null; S('tap'); }
   function refresh() { $('shGems').textContent = fmt(W().gold || 0); paintHero(); paint(); if (detC) openDet(detC); }
-  function done(msg) { save(); S('gem'); LP.toast(msg); A.paintLobby(); if (G.reskin) G.reskin(); refresh(); }
+  function done(msg, c) {
+    save(); S('gem');
+    LumaReward.show({ title: msg, name: c.name, art: art(c, true), tier: c.tier, quiet: true, ready: paintAv });
+    A.paintLobby(); if (G.reskin) G.reskin(); refresh();
+  }
   function fail(e) { if (/vàng/.test(e || '') && G.needGold) { closeDet(); G.needGold(e); } else LP.toast(e); }
   const oldSrv = e => /Không có món này|Không có bộ này|thao tác lạ/.test(e || '');
   async function buy(c) {
@@ -170,20 +174,20 @@
     if (c.slot === 'bundle') {
       if (srv) {
         const r = await G.srvWallet.op('bundle', { id: c.id, owned: c.items.filter(k => ECO.owns(W(), k)) });
-        if (!r.offline && r.ok) { c.items.forEach(k => { W().owned[k] = 1; ECO.equip(W(), k); }); A.saveW(true); done('Đã mua cả bộ'); return; }
+        if (!r.offline && r.ok) { c.items.forEach(k => { W().owned[k] = 1; ECO.equip(W(), k); }); A.saveW(true); done('Đã mua cả bộ', c); return; }
         if (!r.offline && !oldSrv(r.err)) { if (b) b.disabled = false; fail(r.err); return; }
       }
       const e = ECO.buyBundle(W(), c.id); if (e) { if (b) b.disabled = false; fail(e); return; }
-      c.items.forEach(k => ECO.equip(W(), k)); done('Đã mua cả bộ'); return;
+      c.items.forEach(k => ECO.equip(W(), k)); done('Đã mua cả bộ', c); return;
     }
     const p = ECO.price(c.id, day());
     if (srv && p.cur === 'gold') {
       const r = await G.srvWallet.op('buy', { id: c.id });
-      if (!r.offline && r.ok) { W().owned[c.id] = 1; ECO.equip(W(), c.id); A.saveW(true); done('Đã mua và dùng'); return; }
+      if (!r.offline && r.ok) { W().owned[c.id] = 1; ECO.equip(W(), c.id); A.saveW(true); done('Đã mua và dùng', c); return; }
       if (!r.offline && !oldSrv(r.err)) { if (b) b.disabled = false; fail(r.err); return; }
     }
     const e = ECO.buy(W(), c.id, day()); if (e) { if (b) b.disabled = false; fail(e); return; }
-    ECO.equip(W(), c.id); done('Đã mua và dùng');
+    ECO.equip(W(), c.id); done('Đã mua và dùng', c);
   }
   $('shDet').addEventListener('click', e => { if (e.target === $('shDet')) closeDet(); });
   { const im = new Image(); im.onload = () => document.documentElement.style.setProperty('--shopHero', `url(${im.src})`); im.src = 'img/shop-hero.webp'; }

@@ -40,7 +40,7 @@
   /* ---------- hình viên kẹo (vẽ sẵn vào canvas nhỏ, dùng lại mỗi khung hình) ---------- */
   const COL = ['#e2394f', '#f2b843', '#35c48a', '#9b5cf0', '#f08a3c', '#5fb0ff'];
   const cv = $('board'), ctx = cv.getContext('2d');
-  const dpr = Math.min(2, devicePixelRatio || 1);
+  const dpr = LumaGfx.dpr(2);
   let CELL = 54, sprites = {};
 
   function shade(hex, t) {          // t>0 sáng hơn, t<0 tối hơn
@@ -505,7 +505,7 @@
       if (win) {
         Snd('win'); buzz([30, 60, 30]);
         for (let n = 1; n <= g.stars; n++) setTimeout(() => Snd('star', {n}), (calm() ? 100 : 420) + (n - 1) * 150);
-        if (gold) setTimeout(() => Snd('gold'), 950);
+        if (gold) setTimeout(() => { Snd('gold'); LumaGold.gain(gold, {from: document.querySelector('.res .goldDot') || {x: innerWidth / 2, y: innerHeight / 2}, to: readWallet().gold}); }, 950);
       } else Snd('lose');
       const hasNext = win && !daily && lvIndex + 1 < LEVELS.length;
       o.innerHTML =

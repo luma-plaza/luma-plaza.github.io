@@ -486,7 +486,7 @@ function enter(s) {
   curBx = 0; curBy = 0; idleMix = 0; camPos.copy(P0);
   const E = endPose(s), F = finalPose(s);
   const C1 = P0.clone().lerp(E.pos, .5).add(v3(0, -.5, 0)), fov0 = camera.fov;
-  const dur = s.fx === 'up' ? 2600 : 2400;
+  const dur = s.fx === 'up' ? 2600 : 2400, hop = (s.live || s.go) && !STAY; let hopped = false;
   run(dur, u => {                                        // 1 đường cong Bezier bậc 3 liên tục — không khựng giữa chừng
     const t = easeIO(u), a = 1 - t, a2 = a * a, t2 = t * t;
     camPos.set(0, 0, 0)
@@ -497,10 +497,10 @@ function enter(s) {
     const tl = s.fx === 'up' ? Math.pow(t, 1.35) : easeOut(u);
     camLook.copy(L0).lerp(E.look, Math.min(1, tl * 1.4)).lerp(F.look, tl);
     camera.fov = fov0 + (F.fov - fov0) * t; camera.updateProjectionMatrix();
-    if (u > .74) fadeTo(s.fade, easeOut(Math.min(1, (u - .74) / .26)), 0);
+    if (u > .78) { if (hop) { if (!hopped) { hopped = true; try { if (s.live) sessionStorage.setItem('lpEnter', s.id); } catch (_) {} LumaScene.go(s.url); } } else fadeTo(s.fade, easeOut(Math.min(1, (u - .78) / .22)), 0); }   // màn chất liệu của game phủ lên lúc camera còn đang lao tới
   }, () => {
+    if (hop) return;
     fade.style.opacity = 1;
-    if ((s.live || s.go) && !STAY) { try { if (s.live) sessionStorage.setItem('lpEnter', s.id); } catch (_) {} location.href = s.url; return; }
     toast(s.live ? 'Đã vào ' + s.name + ' (chế độ thử, không chuyển trang)' : (s.note || s.name));
     setTimeout(() => leave(s, F.pos, F.look), 900);
   });
@@ -603,7 +603,7 @@ addEventListener('message', e => {
   else if (m.closed) closePanel();
   else if (m.tour) { closePanel(); setTimeout(startTour3d, 350); }
   else if (typeof m.guide === 'number') paintGuideGem();
-  else if (m.nav) { try { sessionStorage.setItem('lpEnter', ''); } catch (_) {} location.href = m.nav; }
+  else if (m.nav) { try { sessionStorage.setItem('lpEnter', ''); } catch (_) {} LumaScene.go(m.nav); }
   else if (m.hud) {
     const h = m.hud, k = JSON.stringify(h); if (k === hudKey) return;
     const old = hudKey ? JSON.parse(hudKey) : null; hudKey = k;

@@ -99,20 +99,9 @@
     if (window.LumaConfirm && !(await LumaConfirm.leave())) return; // rời game về Plaza: luôn hỏi lại
     A.saveW(true);
     S('open'); LP.buzz('light'); LP.ls.set('lpPlazaSeen', '1');
-    const pt = $('portal'), stg = $('stage');
-    try { sessionStorage.setItem('lpPortal', JSON.stringify({ from: 'poker', to: 'plaza', t: Date.now() })); } catch (e) {}
-    if (pt) {
-      pt.style.setProperty('--pbg', 'url(../img/bg-plaza.webp)');
-      pt.innerHTML = '<div class="pIn"><div class="pEmb">LP</div><h3 class="pTitle">LUMA PLAZA</h3><small>Đang quay về Quảng trường LUMA Plaza…</small><div class="pBar"><i></i></div></div>';
-      pt.classList.remove('out');
-      void pt.offsetWidth;
-      pt.classList.add('on');
-    }
-    if (stg) stg.classList.add('leave-to-plaza');
     // đã đăng nhập: đẩy chênh lệch ví lên VAULT trước khi rời (tối đa 2,5 giây), nếu không Plaza kéo ví cũ về và mất phần vừa thắng
     const sent = on() ? Promise.race([push().catch(() => {}), new Promise(r => setTimeout(r, 2500))]) : null;
-    await Promise.all([sent, new Promise(r => setTimeout(r, 300))]);
-    location.href = plazaUrl(openTab);
+    LumaScene.go(plazaUrl(openTab), { wait: sent });     // màn lá bài phủ trong lúc chờ (kit/scene.js)
   }
   G.goPlaza = goPlaza;
   if ($('backPlaza')) $('backPlaza').onclick = () => goPlaza();
@@ -167,16 +156,6 @@
     if ($('rlTut')) $('rlTut').onclick = () => { S('tap'); LP.close('rulesModal'); G.startTut && G.startTut(0); };
     $('rlX').onclick = $('rlClose').onclick = () => { S('tap'); LP.close('rulesModal'); };
     $('rulesModal').addEventListener('click', e => { if (e.target.id === 'rulesModal') LP.close('rulesModal'); });
-  }
-  // Vén màn mượt nếu vừa bước từ LUMA Plaza vào
-  if (document.documentElement.classList.contains('from-plaza')) {
-    try { sessionStorage.removeItem('lpPortal'); } catch (e) {}
-    const stg = $('stage'), pt = $('portal');
-    setTimeout(() => {
-      if (stg) stg.classList.add('enter-from-plaza');
-      if (pt) { pt.classList.add('out'); document.documentElement.classList.remove('from-plaza'); }
-      setTimeout(() => { if (pt) pt.classList.remove('out'); if (stg) stg.classList.remove('enter-from-plaza'); }, 480);
-    }, 140);
   }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') push(); });
   setTimeout(() => { if (on()) pull(); }, 1500);

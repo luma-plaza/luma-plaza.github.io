@@ -280,4 +280,7 @@ LpLang.add({
   "Cá Bảy Màu, Cá Vàng, Cá Đĩa": "Guppy, Goldfish, Discus",
   "Cá Neon, Betta, Thiên Thần, Koi": "Neon Tetra, Betta, Angelfish, Koi",
   "Cá Rồng (cá săn mồi lớn)": "Arowana (big predator)",
+  "Đủ cả 3 đơn hàng": "All 3 orders filled",
+  "Hoàn tất cả 3 đơn!": "All 3 orders complete!",
+  "Sách cá hoàn tất": "Fish Book entry complete",
 });

@@ -11,7 +11,7 @@
   if (!EMBED && window.LumaSound) LumaSound.music('audio/bgm-plaza.m4a');   // nhạc sảnh (2D); Sảnh 3D tự phát nhạc ở trang của nó
   if (EMBED) document.documentElement.classList.add('embed');
   const toParent = m => { try { parent.postMessage(Object.assign({ lp: 1 }, m), location.origin); } catch (e) {} };
-  const go = url => { if (EMBED) toParent({ nav: new URL(url, location.href).href }); else location.href = url; };
+  const go = url => { if (EMBED) toParent({ nav: new URL(url, location.href).href }); else if (window.LumaScene) LumaScene.go(url); else location.href = url; };
   const K_STATE = 'lpPlazaState', K_ACCT = 'lpPlazaAcct', K_PREFS = 'lpPrefs', K_ME = 'lpMe', K_SW = 'lpSharedWallet';
 
   // Thu phóng khung 450×900 vừa màn hình (y hệt LUMA POKER)
@@ -512,15 +512,7 @@
     let url = C.resolveUrl(poker, isLocal);
     if (!url) return;
     if (joinCode) url += '?join=' + encodeURIComponent(joinCode);
-    const pt = $('portal'), stg = $('stage');
-    try { sessionStorage.setItem('lpPortal', JSON.stringify({ from: 'plaza', to: 'poker', t: Date.now() })); } catch (e) {}
-    if (pt) {
-      pt.style.setProperty('--pbg', 'url(../img/bg-lobby.webp)');
-      pt.innerHTML = '<div class="pIn"><img src="img/logo.webp" alt="LUMA POKER" class="pLogo"><small>Đang bước vào LUMA POKER…</small><div class="pBar"><i></i></div></div>';
-      pt.classList.remove('out'); void pt.offsetWidth; pt.classList.add('on');
-    }
-    if (stg) stg.classList.add('launch-game');
-    setTimeout(() => { go(url); }, 320);
+    go(url);
   }
 
   // ---------- dựng giao diện ----------
@@ -742,6 +734,7 @@
     $('oHap').checked = !!prefs.hap;
     $('oCalm').checked = !!prefs.calm;
     if ($('oGuide') && window.LumaGuide) $('oGuide').checked = LumaGuide.enabled();
+    document.querySelectorAll('[data-gset]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.gset === (prefs.gfx | 0)));
     $('oMvol').value = Math.round((prefs.mvol == null ? .8 : prefs.mvol) * 100);
     $('oSvol').value = Math.round((prefs.svol == null ? .9 : prefs.svol) * 100);
   }
@@ -789,12 +782,13 @@
     } catch (e) {}
   }
 
+  // quà lớn: nghi thức chung (kit/look.js); việc nhỏ từng món thì Vàng bay thẳng về ví
+  const reward = o => window.LumaReward ? LumaReward.show(o) : (window.LumaGold && o.gold && LumaGold.gain(o.gold));
   async function doCheckin() {
     const g = C.checkin(st, today());
     if (!g) { toast('Hôm nay bạn đã điểm danh rồi.'); return; }
-    saveSt(); paint(); if (window.LumaGold) LumaGold.gain(g.gold);
+    saveSt(); paint(); reward({ title: 'Điểm danh', name: `Ngày ${g.day}`, gold: g.gold, tier: 2 });
     await syncGoldDelta(g.gold);
-    toast(`Điểm danh ngày ${g.day}: +${g.gold} vàng! (${g.totalDays}/${g.daysInMonth} ngày)`);
   }
 
   async function doMakeup(day) {
@@ -809,9 +803,8 @@
   async function doClaimMilestone(need) {
     const r = C.claimMilestone(st, today(), need);
     if (!r.ok) { toast(r.err); return; }
-    saveSt(); paint(); if (window.LumaGold) LumaGold.gain(r.gold, { big: true });
+    saveSt(); paint(); reward({ title: 'Mốc điểm danh', name: `${r.need} ngày`, gold: r.gold, tier: 4 });
     await syncGoldDelta(r.gold);
-    toast(`Mốc ${r.need} ngày: +${r.gold} vàng!`);
   }
 
   async function exchange(id, btn) {
@@ -918,6 +911,7 @@
     { label: '+2 Vàng', gold: 2 },
     { label: '+8K Chip', chip: 8000 }
   ];
+  const prizeTier = p => p.w ? (p.w <= 3 ? 5 : p.w <= 7 ? 4 : p.w <= 20 ? 3 : 2) : p.gold === 1 ? 2 : 3;   // càng hiếm ánh sáng càng rực
   let evSpinning = false;
   function evPickWeighted() {
     const sum = EV_SPIN_PRIZES.reduce((a, p) => a + p.w, 0);
@@ -930,14 +924,15 @@
   }
   const luckyLeft = () => (ls.get('lpEvSpinDay') === today() ? 0 : 1) + (ls.get('lpEvChestDay') === today() ? 0 : 1);
   function paintLuckyDot() { const n = luckyLeft(), b = $('lkBan'); if (b) { b.classList.toggle('glow', n > 0); $('lkBanSub').innerHTML = n ? `<span class="tdN">${n}</span>` : '<svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'; b.setAttribute('aria-label', n ? `Vòng quay và Rương, còn ${n} lượt hôm nay` : 'Vòng quay và Rương, đã dùng hết'); } }
-  function evGrant(prize, src) {
+  function evGrant(prize, src, show) {
     syncSharedWallet();
     if (prize.gold) st.gold = (st.gold || 0) + prize.gold;
     if (prize.chip) st.chips = (st.chips || 0) + prize.chip;
     ls.set(K_STATE, JSON.stringify(st));
     writeSW(src);
     paint();
-    if (prize.gold) if (window.LumaGold) LumaGold.gain(prize.gold);
+    if (show) reward(Object.assign({ gold: prize.gold, chips: prize.chip }, show));
+    else if (prize.gold && window.LumaGold) LumaGold.gain(prize.gold);
   }
   // ---------- Vòng quay & Rương: bảng riêng ----------
   const CHEST_SVG = c => `<svg viewBox="0 0 96 84" class="lkSvg" aria-hidden="true"><defs><linearGradient id="cb${c[0]}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></linearGradient><linearGradient id="cg${c[0]}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset="1" stop-color="#d9a53a"/></linearGradient></defs>
@@ -1005,9 +1000,7 @@
       // phần thưởng bật lên khỏi rương + tia lấp lánh
       const pop = document.createElement('span'); pop.className = 'lkPop'; pop.innerHTML = `<i class="${prize.gold ? 'gI' : 'chipSm'}"></i>${esc(prize.label)}`; btn.appendChild(pop);
       for (let k = 0; k < 14; k++) { const sp = document.createElement('span'); sp.className = 'lkSp'; btn.appendChild(sp); const a = -Math.PI / 2 + (Math.random() - .5) * 2.4, r = 40 + Math.random() * 50; sp.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r}px) scale(0)`, opacity: 0 }], { duration: 700 + Math.random() * 500, easing: 'cubic-bezier(.2,.8,.3,1)', delay: Math.random() * 120 }).onfinish = () => sp.remove(); }
-      evGrant(prize, 'ev-chest');
-      if (window.LumaSound) LumaSound.claim();
-      toast('Mở rương ' + EV_CHEST_NAMES[pick] + ': nhận ' + prize.label + '!');
+      evGrant(prize, 'ev-chest', { title: 'Rương may mắn', name: EV_CHEST_NAMES[pick], tier: prizeTier(prize) });
       setTimeout(() => { $('lkChests').querySelectorAll('.lkCh').forEach((x, i) => { if (x !== btn) { x.classList.remove('away'); x.classList.add('open'); x.querySelector('small').textContent = items[i].label; } }); setTimeout(() => { pop.remove(); }, 400); }, 1300);
     }, 700);
   }
@@ -1033,8 +1026,7 @@
       if (u < 1) return requestAnimationFrame(step);
       lkSet(((target % 360) + 360) % 360); evSpinning = false; document.querySelector('.lkStage').classList.remove('spin');
       const prize = EV_SPIN_PRIZES[win]; ls.set('lpEvSpinDay', today()); ls.set('lpEvSpinPrize', prize.label);
-      evGrant(prize, 'ev-spin'); if (window.LumaSound) LumaSound.claim();
-      toast('Chúc mừng! Vòng quay trúng ' + prize.label + '!'); lkRender();
+      evGrant(prize, 'ev-spin', { title: 'Vòng quay may mắn', name: prize.w <= 3 ? 'JACKPOT' : '', tier: prizeTier(prize) }); lkRender();
       document.querySelector('.lkStage').classList.add('won');
     };
     requestAnimationFrame(step);
@@ -1165,11 +1157,10 @@
       }
     }
     if (!n) return;
-    if (window.LumaSound) LumaSound.claim();
-    evGrant({ gold, chip: chips }, 'quest');
+    evGrant({ gold, chip: chips }, 'quest', { title: 'Phần thưởng nhiệm vụ', name: `${n} phần thưởng` });
     await syncGoldDelta(gold);
     if (LQ) LQ.markSeen(localStorage, today(), group === 'ach' ? 'ach' : 'quest', group === 'ach' ? undefined : journeyIds());
-    toast(`Đã nhận ${n} phần thưởng: +${gold} Vàng` + (chips ? ` · +${C.fmt(chips)} Chip` : '') + '!'); paintGuide(); paintGuideBanner();
+    paintGuide(); paintGuideBanner();
   }
   function paintClaimAll() {
     [['qAllQ', 'quest'], ['qAllA', 'ach']].forEach(([id, grp]) => {
@@ -1193,10 +1184,10 @@
     toast(`Xong nhiệm vụ: +${g} Vàng!`); paintGuide(); paintGuideBanner();
   }
   async function guideClaimBonus() {
-    const g = GD.claimBonus(); if (!g) return; if (window.LumaSound) LumaSound.claim();
-    syncSharedWallet(); st.gold = (st.gold || 0) + g; ls.set(K_STATE, JSON.stringify(st)); writeSW('guide'); paint(); if (window.LumaGold) LumaGold.gain(g, { big: true });
+    const g = GD.claimBonus(); if (!g) return;
+    syncSharedWallet(); st.gold = (st.gold || 0) + g; ls.set(K_STATE, JSON.stringify(st)); writeSW('guide'); paint(); reward({ title: 'Hoàn tất hành trình tân thủ', gold: g, tier: 5 });
     await syncGoldDelta(g);
-    toast(`Hoàn tất hành trình tân thủ: +${g} Vàng!`); paintGuide(); paintGuideBanner();
+    paintGuide(); paintGuideBanner();
   }
   function paintQuestDot() {
     const open = !$('guideOvl').hidden, q = qUnseen(), ac = aUnseen();
@@ -1331,6 +1322,7 @@
   [['oSfx', 'sfx'], ['oMusic', 'music'], ['oHap', 'hap'], ['oCalm', 'calm']].forEach(([id, k]) => {
     $(id).onchange = () => { prefs[k] = $(id).checked; savePrefs(); };
   });
+  document.querySelectorAll('[data-gset]').forEach(b => { b.onclick = () => { prefs.gfx = +b.dataset.gset; if (!prefs.gfx) localStorage.removeItem('lpGfxAuto'); savePrefs(); if (window.LumaGfx) LumaGfx.refresh(); paintPrefsUI(); }; });
   $('oMvol').oninput = () => { prefs.mvol = +$('oMvol').value / 100; savePrefs(); };
   $('oSvol').oninput = () => { prefs.svol = +$('oSvol').value / 100; savePrefs(); };
 
@@ -1429,15 +1421,4 @@
   else if (openQ === 'friends') openOvl('friendsOvl', 'friends');
   else if (openQ === 'quests') openOvl('guideOvl', 'events');
   { const chatQ = new URLSearchParams(location.search).get('chat'); if (chatQ && /^[A-Z0-9]{8}$/.test(chatQ)) frPoll(true).then(() => openFriendChat(chatQ)); }
-
-  // Vén màn mượt nếu vừa từ game con quay về Đại lộ LUMA Plaza
-  if (document.documentElement.classList.contains('from-game')) {
-    try { sessionStorage.removeItem('lpPortal'); } catch (e) {}
-    const stg = $('stage'), pt = $('portal');
-    setTimeout(() => {
-      if (stg) stg.classList.add('enter-from-game');
-      if (pt) { pt.classList.add('out'); document.documentElement.classList.remove('from-game'); }
-      setTimeout(() => { if (pt) pt.classList.remove('out'); if (stg) stg.classList.remove('enter-from-game'); }, 480);
-    }, 140);
-  }
 })();
