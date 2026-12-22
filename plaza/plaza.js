@@ -720,14 +720,12 @@
     toast(`Đã đổi ${pack.gold} vàng → +${C.fmt(pack.chips)} chip`);
   }
 
-  let pickAv = heroArt();
-  function paintProfileModal() {
-    const prog = plazaProgress();
-    pickAv = heroArt();
-    $('pfAv').style.backgroundImage = `url(${avatarUrl(pickAv)})`;
-    $('pfNameIn').value = heroName();
-    $('pfSub').textContent = `Cấp Plaza ${prog.lv} · còn ${prog.left} điểm · dùng chung mọi game`;
-    $('pfAvGrid').innerHTML = AVATARS.map(id => `<button class="avPick${id === pickAv ? ' on' : ''}" data-av="${id}" style="--av:url(../img/av-${id}.webp)" aria-label="Ảnh ${id}"></button>`).join('');
+  function paintAvGrid() {
+    const photo = ls.get('lpPhoto'), cur = heroArt();
+    $('pfAvGrid').innerHTML = '<button class="avPick avAdd" id="avAdd" type="button" aria-label="Thêm ảnh từ máy"><svg class="li"><use href="#li-plus"/></svg></button>' +
+      (photo ? `<button class="avPick${cur === 'photo' ? ' on' : ''}" data-av="photo" style="--av:url(${photo})" aria-label="Ảnh của bạn"></button>` : '') +
+      AVATARS.map(id => `<button class="avPick${id === cur ? ' on' : ''}" data-av="${id}" style="--av:url(../img/av-${id}.webp)" aria-label="Ảnh ${id}"></button>`).join('');
+    $('avAdd').onclick = () => $('avFile').click();
     $('pfAvGrid').querySelectorAll('[data-av]').forEach(b => {
       b.onclick = () => {                                   // chọn là đổi luôn, đóng hộp nổi
         pickAv = b.dataset.av; ls.set('lpAvatar', pickAv);
@@ -735,7 +733,15 @@
         $('avPop').hidden = true; paint(); frPoll(false); toast('Đã đổi ảnh đại diện.');
       };
     });
-    $('avPop').hidden = true;
+  }
+  let pickAv = heroArt();
+  function paintProfileModal() {
+    const prog = plazaProgress();
+    pickAv = heroArt();
+    $('pfAv').style.backgroundImage = `url(${avatarUrl(pickAv)})`;
+    $('pfNameIn').value = heroName();
+    $('pfSub').textContent = `Cấp Plaza ${prog.lv} · còn ${prog.left} điểm · dùng chung mọi game`;
+    paintAvGrid(); $('avPop').hidden = true;
     $('pfXp').style.width = prog.pct + '%';
     if (LQ) {
       const P = LQ.profile(localStorage, today()), c = P.cur, g = k => P.per[k] || { done: 0, all: 0 }, f = C.fmt;
@@ -1153,7 +1159,21 @@
   }
   if ($('pfNameSave')) $('pfNameSave').onclick = saveNameNow;
   if ($('pfNameIn')) $('pfNameIn').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); saveNameNow(); } };
-  const openAvPop = () => { $('avPop').hidden = false; $('pfAvGrid').querySelectorAll('[data-av]').forEach(x => x.classList.toggle('on', x.dataset.av === heroArt())); };
+  $('avFile').onchange = e => {                                // ảnh từ máy → vuông 192 px, cắt giữa, JPEG; chỉ lưu trên máy này
+    const file = e.target.files && e.target.files[0]; e.target.value = '';
+    if (!file || !/^image\//.test(file.type)) { if (file) toast('Hãy chọn một tệp ảnh'); return; }
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const n = 192, c = document.createElement('canvas'); c.width = c.height = n;
+      const k = Math.min(im.naturalWidth, im.naturalHeight), sx = (im.naturalWidth - k) / 2, sy = (im.naturalHeight - k) / 2.6;
+      c.getContext('2d').drawImage(im, sx, Math.max(0, sy), k, k, 0, 0, n, n); URL.revokeObjectURL(url);
+      try { ls.set('lpPhoto', c.toDataURL('image/jpeg', .86)); ls.set('lpAvatar', 'photo'); } catch (err) { toast('Máy hết chỗ lưu ảnh'); return; }
+      pickAv = 'photo'; $('pfAv').style.backgroundImage = `url(${avatarUrl('photo')})`; $('avPop').hidden = true; paint(); toast('Đã đặt ảnh của bạn làm avatar.');
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); toast('Không đọc được ảnh này'); };
+    im.src = url;
+  };
+  const openAvPop = () => { paintAvGrid(); $('avPop').hidden = false; };
   $('pfAv').onclick = openAvPop; $('pfAv').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAvPop(); } };
   $('avPopX').onclick = () => { $('avPop').hidden = true; };
   $('avPop').onclick = e => { if (e.target === $('avPop')) $('avPop').hidden = true; };
