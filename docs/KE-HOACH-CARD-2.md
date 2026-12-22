@@ -4,6 +4,16 @@ Soạn 22/12/2026. **Sếp đã duyệt Đợt 0 và 1 (23/12); các đợt sau 
 
 **Mục tiêu một câu:** bấm không nhầm, nhìn một giây là hiểu, và ván lớn thì nhớ lâu.
 
+## Trạng thái (23/12/2026)
+
+**Đợt 0 đến 6 đã xong mã và lên web** (`lpz-v357`, `lp-v152`, commit `8e09e1b`). Nút Ván sau bỏ theo ý Sếp vì làm lộ bot.
+
+- **Chờ deploy máy chủ** (`server/src/room.js`, `table-do.js`): thêm giờ ở bàn online, nối lại giữa lượt được 8 giây, vừa rớt mạng thì chờ 12 giây, ván sau chờ cảnh all-in diễn xong. Máy khách tự nhận ra máy chủ cũ và ẩn nút thêm giờ.
+- **Chưa thử**: điện thoại thật, hai máy thật chơi 30 phút, Google thật.
+- **Số đo**: bot mới thắng bot cũ 108 ± 37 BB/100 ván (20.006 ván, `tools/mo-phong-bot.js`); ép máy chậm 4 lần vẫn 59,8 FPS (bản cũ 59,9).
+- **Bài thử**: `node tools/thu-card-2.js <thư-mục-ảnh> 360|390|412`, `thu-ban-card.js`, `thu-card-online.js` (hai người, máy chủ thử riêng; `CU=1 SERVER=<thư mục>` để thử với máy chủ cũ).
+- **Bài học**: đừng dùng `:has()` ở `#table`, `#stage`; làm việc tính kiểu tăng gấp bốn. Dùng lớp `oTo, oKet, oGio, oSng, oBang, oModal, oXL` do `poker/game/bao.js` gắn.
+
 ## 1. Card đang ở đâu
 
 Nguồn: ảnh chụp game thật ở 3 cỡ máy, đọc mã, và mô phỏng bằng chính bot của game. Chưa thử trên điện thoại thật.
