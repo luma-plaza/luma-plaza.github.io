@@ -6,8 +6,9 @@ import { MH, VL, Dan } from 'swim/mo-hinh';
 import { geoC, world, LW, camera, AY } from 'swim/canh';
 
 /* ---------- chướng ngại: mỗi loại một lệnh vẽ. Thấp và ấm = nhảy qua; treo từ trên = lặn qua; tối, chắn kín = phải tránh ---------- */
-const VAT = {coral: [new Dan(world, 'san_ho', VL.vat, 24)], net: [new Dan(world, 'luoi_khung', VL.vat, 24), new Dan(world, 'luoi', VL.luoi, 24)], rock: [new Dan(world, 'da', VL.da, 24)], jelly: [new Dan(world, 'sua', VL.sua, 20, {ro: 4})], shark: [new Dan(world, 'ca_map', VL.map, 6)]};
-const vatDau = () => { for (const k in VAT) VAT[k].forEach(d => d.xoa()); }, vatXong = () => { for (const k in VAT) VAT[k].forEach(d => d.xong()); };
+const VAT = {coral: [new Dan(world, 'san_ho', VL.vat, 24)], net: [new Dan(world, 'luoi_khung', VL.vat, 24), new Dan(world, 'luoi', VL.luoi, 24)], rock: [new Dan(world, 'da', VL.da, 24)], jelly: [new Dan(world, 'sua', VL.sua, 20, {ro: 4})], shark: [new Dan(world, 'ca_map', VL.map, 6)], anchor: [new Dan(world, 'mo_neo', VL.neo, 8)], lantern: [new Dan(world, 'den_long', VL.den, 8)]};
+const _cd = new THREE.Color();
+const vatDau = () => { for (const ds of DS_VAT) for (const d of ds) d.xoa(); }, vatXong = () => { for (const ds of DS_VAT) for (const d of ds) d.xong(); }, DS_VAT = Object.values(VAT);
 const _v = new THREE.Vector3(), _q2 = new THREE.Quaternion(), _m2 = new THREE.Matrix4(), _e2 = new THREE.Euler();
 /* đặt một chướng ngại; vo = giây từ lúc bị va (vật vỡ, rung hoặc bật ra để cá không xuyên qua) */
 function vatDat(o, q, y, tt, vo) {
@@ -15,17 +16,21 @@ function vatDat(o, q, y, tt, vo) {
   if (o.type === 'coral' || o.type === 'rock') yaw += (o.type === 'rock' ? h * .5 : h * Math.PI);
   if (o.type === 'jelly') y += Math.sin(tt * 2 + o.z) * .15;
   if (o.type === 'shark') { const d = Math.sign(R.laneX(o.to) - R.obsX(o)) || o.huong || 1; o.huong = d; yaw -= d * (Math.PI / 2 + .35); rz = 0; y += Math.sin(tt * 3 + o.z) * .06; }
+  if (o.type === 'anchor') { rz = Math.asin(Math.max(-1, Math.min(1, (R.obsX(o) - (R.laneX(o.lane) + R.laneX(o.to)) / 2) / 7))); y += 7 * (1 - Math.cos(rz)); }      // treo ở độ cao 7 m
+  if (o.type === 'lantern') { yaw += Math.PI; y += Math.sin(tt * 2.4 + o.z) * .08; const cho = o.go && o.mt <= R.DEN_CHO, lao = o.go && o.mt > R.DEN_CHO; rx = cho ? -.22 : lao ? .12 : 0; _cd.setScalar(vo >= 0 ? 1 : cho ? (Math.sin(tt * 40) > 0 ? 2.1 : .9) : lao ? 1.7 : .8); ds[0].im.setColorAt(ds[0].n, _cd); ds[0].im.instanceColor.needsUpdate = true; }
   if (vo >= 0) {
     if (o.type === 'net') { rx = -Math.sin(Math.min(1, vo / .9) * Math.PI) * 1.15; }
     else if (o.type === 'jelly') { s = 1 + Math.sin(Math.min(1, vo / .3) * Math.PI) * .35; y += vo * 5; if (vo > .8) return; }
-    else if (o.type === 'shark') { y += vo * 2.5; if (vo > 1) return; }
+    else if (o.type === 'anchor') { rx = -Math.sin(Math.min(1, vo / .8) * Math.PI) * .5; }
+    else if (o.type === 'shark' || o.type === 'lantern') { y += vo * 2.5; if (vo > 1) return; }
     else { const k = Math.min(1, vo / .26); if (k >= 1) return; sy = 1 - k * k; s = 1 + k * .22; rz = Math.sin(vo * 70) * .09 * (1 - k); }
   } else if (o.type === 'coral') { rz = Math.sin(tt * 1.3 + o.z) * .02; }
   _e2.set(rx, yaw, rz, 'YXZ'); _q2.setFromEuler(_e2); _m2.compose(_v.set(x, y, z), _q2, _s2.set(s, s * sy, s));
   if (o.dyn === 'roll' && o.go && !(vo >= 0)) { _m3.makeTranslation(0, 1.1, 0).multiply(_m4.makeRotationX(-tt * 7)).multiply(_m5.makeTranslation(0, -1.1, 0)); _m2.multiply(_m3); }
   if (o.type === 'net' && rx) { _m2.compose(_v.set(x, y, z), _q2.setFromEuler(_e2.set(0, yaw, 0)), _s2.set(1, 1, 1)); _m3.makeTranslation(0, 3.3, 0).multiply(_m4.makeRotationX(rx)).multiply(_m5.makeTranslation(0, -3.3, 0)); _m2.multiply(_m3); }
-  ds.forEach(d => d.dat(_m2));
+  for (const d of ds) d.dat(_m2);
 }
+VAT.lantern[0].im.setColorAt(0, _cd.setScalar(1));          // có bảng màu ngay từ đầu để mã vẽ không phải dịch lại giữa ván
 const _s2 = new THREE.Vector3(), _m3 = new THREE.Matrix4(), _m4 = new THREE.Matrix4(), _m5 = new THREE.Matrix4();
 const itemMats = {
   bub: new THREE.MeshStandardMaterial({color: 0x9fe8ff, emissive: 0x1a6a8c, emissiveIntensity: .8, transparent: true, opacity: .55, roughness: .1}),
@@ -119,7 +124,7 @@ const shadowTex = (() => { const c = document.createElement('canvas'); c.width =
 const SHADOW_MAX = 40;
 const iShadow = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({map: shadowTex, transparent: true, depthWrite: false, opacity: .8, polygonOffset: true, polygonOffsetFactor: -2}), SHADOW_MAX);
 iShadow.frustumCulled = false; iShadow.count = 0; iShadow.instanceMatrix.setUsage(THREE.DynamicDrawUsage); iShadow.renderOrder = 1; world.add(iShadow);
-const SHADOW_SZ = {coral: [2.4, 2.0], rock: [2.7, 2.3], net: [LW * 1.0, 1.1], jelly: [1.5, 1.5], shark: [1.8, 3.4]};
+const SHADOW_SZ = {coral: [2.4, 2.0], rock: [2.7, 2.3], net: [LW * 1.0, 1.1], jelly: [1.5, 1.5], shark: [1.8, 3.4], anchor: [2.0, 1.2], lantern: [2.0, 2.2]};
 S.sn = 0;
 function shadowAdd(x, z, h, o, dz) {
   const sz = SHADOW_SZ[o.type]; if (!sz || S.sn >= SHADOW_MAX) return;
@@ -127,4 +132,9 @@ function shadowAdd(x, z, h, o, dz) {
   _p.set(x, .075, z); _q.setFromAxisAngle(AY, -h); _s.set(sz[0] * f, 1, sz[1] * f); _m.compose(_p, _q, _s); iShadow.setMatrixAt(S.sn++, _m);
 }
 
-export { pearlCoreMat, pearlPic, vatDau, vatDat, vatXong, views, shadowTex, _p, _q, _m, _one, _s, pearlBegin, pearlAdd, build, warnMat, shadowAdd, pearlEnd, iShadow };
+/* một bản của mỗi vật phẩm và vệt báo, để máy vẽ dịch sẵn; giữ sống suốt phiên */
+function mauVat() {
+  const g = new THREE.Group(); for (const t of ['shield', 'magnet', 'star', 'ring', 'chest']) g.add(build({type: t}));
+  g.add(new THREE.Mesh(geoC('bao', () => new THREE.PlaneGeometry(LW * .85, 7).rotateX(-Math.PI / 2)), warnMat)); return g;
+}
+export { mauVat, pearlCoreMat, pearlPic, vatDau, vatDat, vatXong, views, shadowTex, _p, _q, _m, _one, _s, pearlBegin, pearlAdd, build, warnMat, shadowAdd, pearlEnd, iShadow };

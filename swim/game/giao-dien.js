@@ -9,16 +9,18 @@ const hearts = $('hearts');
 function paintHearts() {
   const n = S.g ? S.g.hearts : R.HEARTS; let h = '';
   for (let i = 0; i < R.HEARTS; i++) h += '<svg class="' + (i < n ? '' : 'lost') + '"><use href="#i-heart"/></svg>';
-  hearts.innerHTML = h;
+  if (h !== timCu) hearts.innerHTML = timCu = h;
 }
+let timCu = '', scCu = -1, vangCu = '';
+const chuCu = {}, ghi = (id, v) => { if (chuCu[id] !== v) { chuCu[id] = v; $(id).textContent = v; } };      // chỉ ghi lên trang khi chữ đổi
 function updateHud() {
-  const sc = S.g ? R.score(S.g) : 0, nt = R.nextTier(sc), prev = R.REWARD_TIERS.filter(t => t.score <= sc).pop();
-  $('meters').textContent = fmt(sc); $('pearls').textContent = S.g ? S.g.pearls : 0;
+  const sc = S.g ? R.score(S.g) : 0; ghi('pearls', S.g ? S.g.pearls : 0); const vk = save.goldToday + '|' + (S.mode === 'play' ? '' : readWallet().gold); if (sc === scCu && vk === vangCu) return; scCu = sc; vangCu = vk; const nt = R.nextTier(sc), prev = R.REWARD_TIERS.filter(t => t.score <= sc).pop();
+  ghi('meters', fmt(sc));
   const from = prev ? prev.score : 0;
-  $('tierBar').style.width = nt ? Math.min(100, (sc - from) / (nt.score - from) * 100) + '%' : '100%';
-  $('tierNote').textContent = nt ? 'Mốc ' + fmt(nt.score) + ' m → ' + nt.gold + ' Vàng' : 'Đã đạt mốc cao nhất';
-  $('goldToday').textContent = 'Vàng ngày ' + save.goldToday + '/' + R.DAILY_GOLD_CAP;
-  $('goldNum').textContent = fmt(readWallet().gold);
+  { const w = nt ? Math.min(100, (sc - from) / (nt.score - from) * 100 | 0) + '%' : '100%'; if (chuCu.w !== w) $('tierBar').style.width = chuCu.w = w; }
+  ghi('tierNote', nt ? 'Mốc ' + fmt(nt.score) + ' m → ' + nt.gold + ' Vàng' : 'Đã đạt mốc cao nhất');
+  ghi('goldToday', 'Vàng ngày ' + save.goldToday + '/' + R.DAILY_GOLD_CAP);
+  if (S.mode !== 'play') $('goldNum').textContent = fmt(readWallet().gold);
 }
 /* lúc chơi chỉ còn tim, mét, ngọc, nút dừng; mốc Vàng và mục tiêu chỉ hiện một lát khi vừa thay đổi */
 const henTat = {};
@@ -64,11 +66,11 @@ function showReady() {
     '<button type="button" class="rdyLink" id="tierTog" aria-expanded="false">Xem mốc thưởng</button>' +
     '<div class="rdyTiers" id="rdyTiers" hidden><div class="rdyTl"><em>Quãng đường</em>' + dist + '</div><div class="rdyTl"><em>Ngọc trai</em>' + pearl + '</div></div></div>' +
     '<button class="btnGold" id="goBtn">BẮT ĐẦU</button>' +
-    '<div class="rdyMore"><button type="button" id="dayBtn">' + (R.dailyAvailable(save, todayIso()) ? 'Thử thách ngày' : 'Hôm nay ' + fmt(save.daily.score) + ' m') + '</button><button type="button" id="prBtn">Tập luyện</button><button type="button" id="tutBtn">Hướng dẫn</button></div>' +
+    '<div class="rdyMore"><button type="button" id="dayBtn">' + (R.dailyAvailable(save, todayIso()) ? 'Thử thách ngày' : 'Hôm nay ' + fmt(save.daily.score) + ' m') + '</button><button type="button" id="prBtn">Tập luyện</button><button type="button" id="tutBtn">Hướng dẫn</button><button type="button" id="soBtn">Sổ hành trình</button></div>' +
     '<p class="rdyStat">' + (save.games ? 'Kỷ lục ' + fmt(save.best) + ' m · ' + fmt(save.games) + ' ván' : 'Kỷ lục ' + fmt(save.best) + ' m') + '</p>');
   $('goBtn').onclick = () => { if (!save.tutor && !save.games) tutStart(); else S.start(); };
   $('tutBtn').onclick = tutStart;
-  $('prBtn').onclick = showPractice;
+  $('prBtn').onclick = showPractice; $('soBtn').onclick = () => showSo(showReady);
   $('dayBtn').onclick = () => { if (R.dailyAvailable(save, todayIso())) showDailyIntro(); else toast('Hôm nay bạn đã bơi thử thách rồi: ' + fmt(save.daily.score) + ' m. Mai có đường mới!'); };
   $('tierTog').onclick = () => { const t = $('rdyTiers'), open = t.hidden; t.hidden = !open; $('tierTog').setAttribute('aria-expanded', open); $('tierTog').textContent = open ? 'Ẩn mốc thưởng' : 'Xem mốc thưởng'; };
   noiCa();
@@ -86,6 +88,8 @@ const DEATH_TIP = {
   rock: ['Đá', 'Đá chắn cả làn: không nhảy được, hãy đổi làn sớm.'],
   jelly: ['Sứa', 'Sứa trôi ngang: nhìn trước làn và đổi làn sớm một nhịp.'],
   shark: ['Cá mập', 'Cá mập lao ngang: thấy vệt đỏ trên làn nào thì rời làn đó ngay.'],
+  anchor: ['Mỏ neo', 'Mỏ neo quét qua hai làn: sang làn trống thứ ba, hoặc lướt qua lúc nó dạt sang bên kia.'],
+  lantern: ['Cá đèn lồng', 'Đèn nháy là cá sắp lao tới: rời làn đó ngay.'],
   wall: ['Tường khúc cua', 'Khúc cua: vuốt đúng hướng mũi tên khi vạch sáng tới gần.']
 };
 function practiceGame(kind) {
@@ -112,33 +116,40 @@ function showDailyIntro() {
 function showOver() {
   S.mode = 'over'; musicSet(true, true); stage.classList.remove('chet');
   const sc = R.score(S.g), record = sc > save.best, prevBest = save.best;
+  if (coSo()) { for (let r; (r = R.soXong(save, S.g));) soGhi(r); R.soHetVan(save, S.g); }
   R.endGame(save, S.g, {combo: run.combo, fish: pickId()}); persist(); updateHud();
-  const dt = DEATH_TIP[S.g.lastHit] || ['—', ''], goalsDone = run.goals.filter(o => o.done).length;
-  const it = (ic, v, t, ok) => '<div' + (ok ? ' class="ok"' : '') + ' title="' + t + '" aria-label="' + t + ': ' + v + '">' + LpIc(ic) + '<b>' + v + '</b></div>';
+  const dt = DEATH_TIP[S.g.lastHit] || ['—', ''], sn = R.soNay(save, null);
+  const it = (ic, v, t, ok) => '<div' + (ok ? ' class="ok"' : '') + ' title="' + t + '" aria-label="' + t + ': ' + v + '">' + (ic === 'pearl' ? '<i class="pearlI"></i>' : LpIc(ic)) + '<b>' + v + '</b></div>';
   const cap = R.DAILY_GOLD_CAP, got = Math.min(cap, save.goldToday);
   // thanh quãng đường: các mốc Vàng, kỷ lục cũ và chỗ vừa kết thúc
   const nt = R.nextTier(sc), dai = Math.max(sc, prevBest, nt ? nt.score : 0) * 1.03 || 1, pc = v => (v / dai * 100).toFixed(1) + '%';
   const thanh = '<div class="endBar" role="img" aria-label="Quãng đường ván này so với kỷ lục và mốc Vàng"><i style="--w:' + pc(sc) + '"></i>' + R.REWARD_TIERS.filter(t => t.score <= dai).map(t => '<u class="' + (sc >= t.score ? 'ok' : '') + '" style="left:' + pc(t.score) + '"></u>').join('') +
     (prevBest && !record ? '<em style="left:' + pc(prevBest) + '">' + LpIc('trophy') + '</em>' : '') + '<b style="--w:' + pc(sc) + '">' + LpIc('skull') + '</b></div>';
+  const veKetQua = () => {
   overlay('<p class="endTag' + (record && sc > 0 ? ' rec' : '') + '">' + (record && sc > 0 ? 'Kỷ lục mới' : S.g.daily ? 'Thử thách ngày' : 'Hết ván') + '</p>' +
     '<div class="endBig"><span id="endSo">' + fmt(calm() ? sc : 0) + '</span><small>m</small></div>' + thanh +
     '<p class="endSub">' + (!record && prevBest ? 'Còn thiếu <b>' + fmt(prevBest - sc) + ' m</b> để phá kỷ lục' : record && prevBest ? 'Cũ ' + fmt(prevBest) + ' m' : '&nbsp;') + '</p>' +
-    '<div class="endIcons">' + it('pearl', S.g.pearls, 'Ngọc trai') + it('bolt', '×' + run.combo, 'Ngọc liên tiếp tối đa') + it('near', S.g.near || 0, 'Né sát nút') + it('goal', goalsDone + '/3', 'Mục tiêu', goalsDone === 3) + '</div>' +
+    '<div class="endIcons">' + it('pearl', S.g.pearls, 'Ngọc trai') + it('next', '×' + run.combo, 'Ngọc liên tiếp tối đa') + it('near', S.g.near || 0, 'Né sát nút') + it('bolt', S.g.nLuot || 0, 'Số lần lướt') + '</div>' +
+    '<button type="button" class="endSo" id="soBtn">' + (run.trang ? LpIc(run.trang.ic) + '<b>Huy hiệu mới</b><span>' + run.trang.ten + '</span>' : LpIc('goal') + (run.so.length ? '<b>✓ ' + run.so.length + '</b>' : '') + '<span>' + (sn ? sn.m.t : 'Đủ sáu huy hiệu') + '</span>' + (sn && sn.m.tong ? '<i>' + soTien(sn) + '</i>' : '')) + '</button>' +
     '<p class="endCause">' + LpIc('skull') + dt[0] + '</p>' + (dt[1] ? '<p class="endTip">' + LpIc('bulb') + '<span>' + dt[1] + '</span></p>' : '<div style="height:8px"></div>') +
     '<div class="endGold">' + LpIc('coin') + '<span>Hôm nay <b>' + got + '</b> / ' + cap + '</span></div>' +
     '<button class="btnGold" id="goBtn">CHƠI LẠI</button><div class="rdyMore"><button type="button" id="homeBtn">' + LpIc('home') + ' Về Plaza</button></div>');
+  $('soBtn').onclick = () => showSo(() => { overlay(''); veKetQua(); });
   $('homeBtn').onclick = () => LumaScene.go('../index.html');
   $('goBtn').onclick = () => S.start();
+  if (S.g.daily) $('goBtn').textContent = 'VỀ MÀN CHỜ', $('goBtn').onclick = showReady;
+  };
+  veKetQua(); if (S.bangDo) S.bangDo();
   if (!calm()) { const t0 = performance.now(), el = $('endSo'), chay = n => { if (!el.isConnected) return; const k = Math.min(1, (n - t0) / 900); el.textContent = fmt(Math.round(sc * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(chay); }; requestAnimationFrame(chay); }
   if (record && prevBest && sc >= 500 && window.LumaReward) setTimeout(() => { if (S.mode === 'over') LumaReward.show({title: 'Kỷ lục mới', name: fmt(sc) + ' m', tier: 3, art: '<span class="kyLuc">' + LpIc('trophy') + '</span>', ready: d => { d.querySelector('.lkRwH').textContent = 'Chạm để tiếp tục'; }}); }, calm() ? 200 : 1000);
-  if (S.g.daily) $('goBtn').textContent = 'VỀ MÀN CHỜ', $('goBtn').onclick = showReady;
+  else if (run.trang && window.LumaReward) { const t = run.trang; setTimeout(() => { if (S.mode === 'over') LumaReward.show({title: 'Huy hiệu mới', name: t.ten, tier: 2, art: '<span class="kyLuc">' + LpIc(t.ic) + '</span>', ready: d => { d.querySelector('.lkRwH').textContent = 'Chạm để tiếp tục'; }}); }, calm() ? 200 : 1000); }
 }
 
 // banner vùng & hiệu ứng nháy đỏ viền khi mất tim
 const zoneBanner = document.createElement('div'); zoneBanner.id = 'zoneBanner'; stage.appendChild(zoneBanner);
 const hitVig = document.createElement('div'); hitVig.id = 'hitVignette'; stage.appendChild(hitVig);
 S.lastZone = 'reef', S.bienCho = null; let zbTimer = 0;
-const ganCua = () => !!S.g && S.mode === 'play' && S.g.turns.some(t => t.s > S.g.dist - 3 && t.s - S.g.dist < 90);      // mũi tên và tường khúc cua đang ở giữa màn
+const ganCua = () => { if (!S.g || S.mode !== 'play') return false; for (const t of S.g.turns) if (t.s > S.g.dist - 3 && t.s - S.g.dist < 90) return true; return false; };      // mũi tên và tường khúc cua đang ở giữa màn
 function bienTick() { if (S.bienCho && !ganCua()) { const b = S.bienCho; S.bienCho = null; if (performance.now() - b.t < 7500) showZoneBanner(b.title, b.sub); } }
 function showZoneBanner(title, sub) {
   if (!$('tutBar').hidden) return;                                                       // đang học chơi: nhường chỗ cho lời hướng dẫn
@@ -147,30 +158,34 @@ function showZoneBanner(title, sub) {
   zoneBanner.classList.remove('on'); void zoneBanner.offsetWidth; zoneBanner.classList.add('on');
   clearTimeout(zbTimer); zbTimer = setTimeout(() => zoneBanner.classList.remove('on'), 1900);
 }
-/* Mục tiêu nhỏ mỗi ván (chỉ để vui, không có Vàng) + số liệu ván cho màn tổng kết */
-const run = {combo: 0, rings: 0, turns: 0, chests: 0, goals: []};
-const GOAL_POOL = [
-  {k: 'pearls', v: [15, 25, 40], t: n => 'Nhặt ' + n + ' ngọc trai', p: () => S.g ? S.g.pearls : 0},
-  {k: 'near', v: [2, 4, 6], t: n => 'Né sát nút ' + n + ' lần', p: () => S.g ? S.g.near || 0 : 0},
-  {k: 'combo', v: [5, 8, 12], t: n => 'Ngọc liên tiếp ×' + n, p: () => run.combo},
-  {k: 'dist', v: [500, 800, 1200], t: n => 'Bơi ' + fmt(n) + ' m', p: () => S.g ? Math.floor(S.g.dist) : 0},
-  {k: 'rings', v: [1, 2, 3], t: n => 'Lấy ' + n + ' vòng tăng tốc', p: () => run.rings},
-  {k: 'turns', v: [2, 3, 5], t: n => 'Qua ' + n + ' khúc cua', p: () => run.turns}
-];
-function newGoals() {
-  const pool = GOAL_POOL.slice().sort(() => Math.random() - .5).slice(0, 3);
-  run.goals = pool.map((d, i) => ({d, n: d.v[Math.min(2, i)] , done: false}));
-  run.goals.sort((a, b) => a.d.k === 'dist' ? 1 : b.d.k === 'dist' ? -1 : 0);
+/* Sổ hành trình: một mục tiêu đang làm, nối tiếp qua các ván (luật ở core: SO). Trong ván chỉ hiện một dòng một lát khi vừa vào hoặc vừa xong. */
+const run = {combo: 0, so: [], trang: null}; let soLuc = 0, soChu = '';
+const coSo = () => !!S.g && !S.g.practice && !S.g.tut && !S.xem;
+function newGoals() { run.so = []; run.trang = null; soLuc = 0; if (S.g) S.g.so0 = 0; paintGoals(); }
+function paintGoals() {
+  const el = $('goals'); if (!el) return; const c = coSo() ? R.soNay(save, S.g) : null, t = c ? c.m.t + '|' + soTien(c) : ''; if (t === soChu) return; soChu = t;
+  el.innerHTML = c ? '<span>' + c.m.t + ' <i>' + soTien(c) + '</i></span>' : '';
+}
+const soTien = c => c.m.tr ? Math.floor(c.co / c.n * 100) + '%' : fmt(c.co) + '/' + fmt(c.n);      // chặng đường thì hiện phần trăm: số mét trên bảng gồm cả điểm ngọc
+function soGhi(r) { run.so.push(r); if (r.trang) run.trang = r.trang; }
+function soTick(now) {                                        // gọi 6 lần mỗi giây; mỗi mục xong cách nhau ít nhất 2,6 giây để đọc kịp
+  if (!coSo()) return;
+  if (now - soLuc > 2600) { const r = R.soXong(save, S.g); if (r) { soLuc = now; soGhi(r); persist(); Snd('gold'); buzz([12, 30, 12]); if (r.trang) showZoneBanner('HUY HIỆU MỚI', r.trang.ten); else toast('✓ ' + LpTr(r.m.t)); setTimeout(() => hien('#goals', 3200), 900); } }
   paintGoals();
 }
-function paintGoals() {
-  const el = $('goals'); if (!el) return;
-  el.innerHTML = run.goals.map(o => '<span class="' + (o.done ? 'ok' : '') + '">' + (o.done ? '✓ ' : '') + o.d.t(o.n) + (o.done ? '' : ' <i>' + Math.min(o.n, o.d.p()) + '/' + o.n + '</i>') + '</span>').join('');
+const LpTr = t => window.LpT ? LpT(t) : t;
+function huyHieu(i, so) { const b = R.SO_TRANG[i], co = so >= (i + 1) * 4; return '<div class="hh' + (co ? ' co' : i === Math.floor(so / 4) ? ' nay' : '') + '">' + LpIc(b.ic) + '<b>' + b.ten + '</b></div>'; }
+function showSo(ve) {
+  const so = save.so, tr = Math.min(R.SO_TRANG.length - 1, Math.floor(so / 4)), c = R.soNay(save, null);
+  overlay('<h2>Sổ hành trình</h2><div class="hhs">' + R.SO_TRANG.map((b, i) => huyHieu(i, so)).join('') + '</div>' +
+    (c ? '<p class="soTr">' + R.SO_TRANG[tr].ten + '</p><ol class="soDs">' + R.SO.slice(tr * 4, tr * 4 + 4).map((m, j) => { const i = tr * 4 + j; return '<li class="' + (i < so ? 'ok' : i === so ? 'nay' : '') + '"><span>' + m.t + '</span>' + (i < so ? '<i>✓</i>' : i === so && m.tong ? '<i>' + soTien(c) + '</i>' : '') + '</li>'; }).join('') + '</ol>' : '<p class="soTr">Đủ sáu huy hiệu, biển sâu này là của bạn</p>') +
+    '<button class="btnGhost" id="backBtn">Quay lại</button>');
+  $('backBtn').onclick = ve;
 }
-function checkGoals() {
-  let ch = false;
-  for (const o of run.goals) { const p = o.d.p(); if (!o.done && p >= o.n) { o.done = true; ch = true; hien('#goals', 3000); Snd('gold'); buzz([12, 30, 12]); toast('Mục tiêu: ' + o.d.t(o.n)); } }
-  if (ch || (S.g && S.mode === 'play' && ((S.g.pearls + (S.g.near || 0) + run.combo + run.rings + run.turns) !== checkGoals.sig || (checkGoals.d | 0) !== (S.g.dist / 25 | 0)))) { if (S.g) { checkGoals.sig = S.g.pearls + (S.g.near || 0) + run.combo + run.rings + run.turns; checkGoals.d = S.g.dist / 25 | 0; } paintGoals(); }
+/* Đà bơi: vạch mảnh dưới số mét; chỉ ghi lên trang khi đổi */
+let daCu = -1, daLop = null;
+function veDa(g) {
+  const k = g && !g.practice || g && g.da ? Math.round((g.da || 0) * 100) / 100 : 0, lop = g && g.luot > 0 ? 'luot' : k >= .66 ? 'cao' : ''; if (k !== daCu) { daCu = k; $('daBar').style.transform = 'scaleX(' + k + ')'; } if (lop !== daLop) { daLop = lop; $('daBar').parentNode.className = 'daBar ' + lop; }
 }
 /* Hướng dẫn nhanh: cảnh thật, chạy chậm, không mất tim; làm đúng mới qua bài */
 let tut = null;
@@ -243,4 +258,4 @@ function turnCue(dist) {
 }
 
 export { hien, showPause, stopTut, practiceGame, overlay, run, newGoals, paintGoals, paintHearts, updateHud, showReady, tut, tutEvent, showZoneBanner,
-  hitVig, toast, showOver, tutTick, turnCue, bienTick, checkGoals };
+  hitVig, toast, showOver, tutTick, turnCue, bienTick, soTick, veDa };

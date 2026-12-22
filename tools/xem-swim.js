@@ -3,17 +3,18 @@
    Chạy: node tools/xem-swim.js <thư-mục-ảnh> [--cu=<thư-mục-swim-bản-cũ>] [menu canh phim ngoc ca nhip may]   (không ghi phần nào = làm hết)
    menu: màn chờ, đang chơi, tạm dừng, hết ván ở 3 cỡ máy + audit-ui · canh: 8 cảnh trong ván kèm số lệnh vẽ · phim: từng khung hình nhảy, đổi làn, va, chết, qua cua
    ngoc: viên ngọc trên đường, lúc ăn, lúc bay và ở bảng điểm phải cùng một màu, với đủ 5 màu ngọc
+   muot: bơi 16 giây ở CPU thường, chậm 4 và 6 lần: khung trễ, chỗ khựng (ms khung, ms mã, mét, mã vẽ mới dịch, bề rộng vẽ), rác bộ nhớ, bậc tốc độ và tốc độ xoay máy quay lớn nhất
    nhip: khung/giây khi CPU chậm 1 và 4 lần, số khối hình giữ trong bộ nhớ khi bơi xa · may: 1.200 ván người chơi giả (quãng đường, lý do thua, Vàng) */
 const { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
 const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(fs.existsSync);
-const TS = process.argv.slice(2), CU = (TS.find(a => a.startsWith('--cu=')) || '').slice(5), CAC = ['menu', 'doi', 'tieng', 'canh', 'phim', 'ngoc', 'ca', 'may', 'nhip'];
+const TS = process.argv.slice(2), CU = (TS.find(a => a.startsWith('--cu=')) || '').slice(5), CAC = ['menu', 'doi', 'tieng', 'canh', 'phim', 'ngoc', 'ca', 'may', 'nhip', 'muot'];
 const GOC = path.join(__dirname, '..'), OUT = path.resolve(TS.find(a => !a.startsWith('--')) || '.'), PHAN = process.env.XEM_SWIM_PHAN;
 const nghi = ms => new Promise(r => setTimeout(r, ms));
 const BOT = `window.__bot=function(g,R){const T=R.TYPES;
- const t=g.turns.find(t=>!t.done); if(t&&g.dist>=t.s-R.turnWindow(g)*.6)R.turnTry(g,t.fork?1:t.dir);
- const v=R.speedAt(g.dist)*R.speedMult(g.dist,g)*(g.boostT>0?1.28:1);
+ const t=g.turns.find(t=>!t.done); if(t&&g.dist>=t.s-R.turnWindow(g)*.6)R.turnTry(g,t.fork?(window.__re||1):t.dir);
+ const v=R.speedAt(g.dist)*(g.nhan||R.speedMult(g.dist,g)*(g.boostT>0?1.28:1));
  const ob=g.obs.filter(o=>!o.hit&&(o.tier||0)===g.tier&&T[o.type]&&o.z>g.dist-.6&&o.z-g.dist<v*.75);
- if(ob.length){const z=Math.min(...ob.map(o=>o.z)),row=ob.filter(o=>o.z<z+1),bl=new Set(row.map(o=>o.dyn==='shark'?o.to:o.lane));
+ if(ob.length){const z=Math.min(...ob.map(o=>o.z)),row=ob.filter(o=>o.z<z+1),bl=new Set(row.flatMap(o=>o.dyn==='shark'?[o.to]:o.dyn==='neo'?[o.lane,o.to]:[o.lane]));
   if(!bl.has(g.lane)){}else{const free=[-1,0,1].filter(l=>!bl.has(l)).sort((a,b)=>Math.abs(a-g.lane)-Math.abs(b-g.lane))[0];
    if(free!==undefined){if(g.moveT>=1)R.laneMove(g,Math.sign(free-g.lane))}
    else{const o=row.find(o=>o.lane===g.lane);if(o&&(z-g.dist)<v*.28)(T[o.type]==='low'?R.jump:R.dive)(g)}}}};
@@ -22,7 +23,7 @@ const BOT = `window.__bot=function(g,R){const T=R.TYPES;
 const chay = p => new Promise(r => spawn(process.execPath, [__filename, ...TS], { stdio: 'inherit', env: { ...process.env, XEM_SWIM_PHAN: p } }).on('exit', r));
 if (!PHAN) (async () => {                                     // nhịp đo riêng sau cùng để không bị các phần kia làm chậm
   fs.mkdirSync(OUT, { recursive: true }); const chon = CAC.filter(p => TS.includes(p)), lam = chon.length ? chon : CAC;
-  const ma = await Promise.all(lam.filter(p => p !== 'nhip').map(chay)); if (lam.includes('nhip')) ma.push(await chay('nhip'));
+  const ma = await Promise.all(lam.filter(p => p !== 'nhip' && p !== 'muot').map(chay)); if (lam.includes('muot')) ma.push(await chay('muot')); if (lam.includes('nhip')) ma.push(await chay('nhip'));
   process.exit(ma.some(Boolean) ? 1 : 0);
 })();
 else if (PHAN === 'may') may();
@@ -31,7 +32,7 @@ else (async () => {
   const K = { html:'text/html', js:'text/javascript', css:'text/css', json:'application/json', webp:'image/webp', png:'image/png', m4a:'audio/mp4', woff2:'font/woff2', svg:'image/svg+xml', glb:'model/gltf-binary' };
   const sv = require('http').createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]), p = CU && u.startsWith('/swim/') ? path.join(CU, u.slice(5)) : path.join(GOC, u); if (!fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, {'content-type': K[p.split('.').pop()] || 'application/octet-stream','cache-control':'no-store'}); fs.createReadStream(p).pipe(r); }).listen(0, '127.0.0.1'); await new Promise(r => sv.once('listening', r));
   const B = 'http://127.0.0.1:' + sv.address().port + '/';
-  const ch = spawn(CHROME, ['--headless=new','--remote-debugging-port=0','--user-data-dir='+dir,'--no-first-run','--touch-events=enabled','--mute-audio','--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist','about:blank'], {stdio:'ignore'});
+  const ch = spawn(CHROME, ['--headless=new','--remote-debugging-port=0','--user-data-dir='+dir,'--no-first-run','--touch-events=enabled','--mute-audio','--enable-precise-memory-info','--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist','about:blank'], {stdio:'ignore'});
   const chan = setTimeout(() => { console.log(PHAN, 'QUÁ GIỜ'); ch.kill(); process.exit(1); }, 100000);
   try {
     let tg; for (let i=0;i<100&&!tg;i++){ await nghi(200); try { const cong=fs.readFileSync(path.join(dir,'DevToolsActivePort'),'utf8').split('\n')[0]; tg=(await (await fetch('http://127.0.0.1:'+cong+'/json')).json()).find(t=>t.type==='page'); } catch(e){} }
@@ -64,8 +65,10 @@ else (async () => {
       await js('SwimSound.duc(0);SwimSound.nhac(false)'); await nghi(1500); console.log('tắt nhạc',JSON.stringify(await js('__do(500)'))); }
     if (PHAN==='canh') { await mo(); console.log(await js(`(()=>{const c=document.createElement('canvas').getContext('webgl');const e=c.getExtension('WEBGL_debug_renderer_info');return c.getParameter(e.UNMASKED_RENDERER_WEBGL)})()`));
       await js('SWIM.start()');
-      const c=[['c1-dau',30],['c2-hang',250,`g=>SWIM.R.zoneAt(g.dist,g)==='cave'&&SWIM.R.zoneAt(g.dist+30,g)==='cave'&&g.tier===0&&!g.turns.some(t=>Math.abs(t.s-g.dist-20)<30)`],['c3-cua',400,`g=>{const t=g.turns.find(t=>!t.done);return t&&t.s-g.dist<24&&t.s-g.dist>18}`],['c4-cau',500,`g=>g.tier===1&&g.elev>3.5`],['c5-hailuu',600,`g=>SWIM.R.zoneAt(g.dist,g)==='current'&&g.tier===0`],['c6-camap',900,`g=>g.obs.some(o=>o.dyn==='shark'&&o.z-g.dist<20&&o.z-g.dist>12)`],['c7-sau',1500],['c8-3000',3000]];
-      for (const [n,d,q] of c) { await js(`(()=>{const g=SWIM.g;g.over=false;g.hearts=3;__toi(${d},${q||'null'})})()`); await js('SWIM.g.invul=0'); await nghi(120); await js('window.__k=SWIM.g.speedK;SWIM.g.speedK=.001'); await nghi(700); await anh(n); console.log(n,await js('JSON.stringify([SWIM.g.dist|0,SWIM.R.zoneAt(SWIM.g.dist,SWIM.g),SWIM.info().calls,SWIM.info().triangles])')); await js('SWIM.g.speedK=1'); }
+      await js('window.__re=-1');
+      const vung=(v,ex='')=>`g=>SWIM.R.zoneAt(g.dist,g)==='${v}'&&g.tier===0&&!g.turns.some(t=>Math.abs(t.s-g.dist-20)<30)${ex}`;
+      const c=[['c1-dau',30],['c3-cua',150,`g=>{const t=g.turns.find(t=>!t.done);return t&&t.s-g.dist<24&&t.s-g.dist>18}`],['c4-cau',500,`g=>g.tier===1&&g.elev>3.5`],['c2-hang',700,vung('cave')],['c9-voi',1118],['c9-voi2',1150],['c10-tau',1260,vung('wreck')],['c11-neo',1400,vung('wreck','&&g.obs.some(o=>o.type==="anchor"&&o.z-g.dist<16&&o.z-g.dist>9)')],['c6-camap',1500,`g=>g.obs.some(o=>o.dyn==='shark'&&o.z-g.dist<20&&o.z-g.dist>12)`],['c12-tau2',1800,vung('wreck')],['c13-vuc',2260,vung('abyss')],['c14-den',2400,vung('abyss','&&g.obs.some(o=>o.type==="lantern"&&o.go&&o.z-g.dist<18&&o.z-g.dist>8)')],['c15-vuc2',2900,vung('abyss')],['c5-hailuu',3780,vung('current')]];
+      for (const [n,d,q] of c) { await js(`(()=>{const g=SWIM.g;g.over=false;g.hearts=3;__toi(${d},${q||'null'})})()`); await js('SWIM.g.invul=0'); await nghi(120); await js('window.__k=SWIM.g.speedK;SWIM.g.speedK=.001'); await nghi(700); await anh(n); console.log(n,await js('JSON.stringify([SWIM.g.dist|0,SWIM.R.zoneAt(SWIM.g.dist,SWIM.g),SWIM.info().calls,SWIM.info().triangles])')); if (await js('SWIM.info().calls')>100) { loi++; console.log('QUÁ 100 LỆNH VẼ'); } await js('SWIM.g.speedK=1'); }
       }
     if (PHAN==='phim') { await mo(390,844,1); const phim=async(ten,setup,lenh,n=15,buoc=48)=>{ await js('SWIM.start();__buoc(100)'); await js(setup); await js('__buoc(64)'); await js(lenh); const d=path.join(OUT,'_'+ten); fs.mkdirSync(d,{recursive:true}); for(let i=0;i<n;i++){ await js(`__buoc(${buoc})`); await anh('_'+ten+'/'+String(i).padStart(2,'0'),{x:0,y:250,width:390,height:560,scale:.75}); } require('child_process').spawnSync('ffmpeg',['-y','-v','error','-i',path.join(d,'%02d.jpg'),'-vf','tile=5x3:padding=4','-frames:v','1',path.join(OUT,'phim-'+ten+'.jpg')]); };
       const sach='const g=SWIM.g;g.obs.length=0;g.nextZ=1e9;g.noTurns=g.noDecks=true;g.turns.length=0;g.segs.length=1;g.decks.length=0;';
@@ -87,6 +90,15 @@ else (async () => {
         const cam=new T.PerspectiveCamera(36,1000/560,.1,80);cam.position.set(0,4.2,7.2);cam.lookAt(0,1.45,0);const v0=s.renderer.render.bind(s.renderer);s.renderer.setPixelRatio(1.6);s.renderer.setSize(1000,560,false);window.__chup=()=>{s.renderer.setPixelRatio(1.6);s.renderer.setSize(1000,560,false);v0(s.scene,cam)};s.renderer.render=()=>__chup();})()`);
       const L=`['guppy','goldfish','neon','betta','angel','koi','discus','arowana']`;
       for (const [n,e] of [['ca-sau',`__xep(${L}.map(l=>[l,'normal']),4)`],['ca-ngang',`__xep(${L}.map(l=>[l,'normal']),4,1.1)`],['ca-bien',`__xep(['guppy','koi'].flatMap(l=>['normal','silver','gold','crystal','rainbow'].map(b=>[l,b])),5)`]]) { await js(e); await nghi(900); await anh(n); } }
+    if (PHAN==='muot') {
+      await cmd('Page.addScriptToEvaluateOnNewDocument',{source:`(()=>{const q=window.requestAnimationFrame.bind(window);window.__js=0;window.requestAnimationFrame=f=>q(t=>{const a=performance.now();f(t);window.__js+=performance.now()-a});window.__q=q})()`});
+      for (const cpu of [1,4,6]) { await mo(390,844,3); await cmd('Emulation.setCPUThrottlingRate',{rate:cpu}); await js('window.__stop=0');
+        const r=await js(`(async()=>{SWIM.start();__auto();const R=SWIM.R,L=[],X=[];let last=0,h0=performance.memory.usedJSHeapSize,cap=0,gc=0,p0=__swim.renderer.info.programs.length;const px=[document.getElementById('cv').width,document.getElementById('cv').height];
+          await new Promise(res=>{const t0=performance.now();const f=t=>{const j=__js;__js=0;const h=performance.memory.usedJSHeapSize;if(h>h0)cap+=h-h0;else if(h<h0-2e5)gc++;h0=h;const pr=__swim.renderer.info.programs.length;
+            {const w=__swim.scene.children.find(o=>o.type==='Group'&&o.children.length>20);if(w&&SWIM.g)X.push([w.rotation.y,t-last,SWIM.g.nhan?R.speedNow(SWIM.g):0])}if(last)L.push([t-last,j,SWIM.g?SWIM.g.dist|0:0,pr-p0,document.getElementById('cv').width]);p0=pr;last=t;t-t0<16000?__q(f):res()};__q(f)});
+          window.__stop=1;const d=L.map(x=>x[0]).sort((a,b)=>a-b),j=L.map(x=>x[1]).sort((a,b)=>a-b),p=(a,k)=>+a[Math.floor(a.length*k)].toFixed(1);
+          let xoay=0,bac=0;for(let i=1;i<X.length;i++){const q=X[i][1];if(q>0&&q<60)xoay=Math.max(xoay,Math.abs(X[i][0]-X[i-1][0])*57.3/q*1000);bac=Math.max(bac,Math.abs(X[i][2]-X[i-1][2])/Math.max(1,q/16.7))}const sau=L.slice(60);return JSON.stringify({px,nang34:sau.filter(x=>x[0]>34).length,xoay:Math.round(xoay),bac:+bac.toFixed(2),khung:L.length,p50:p(d,.5),p95:p(d,.95),p99:p(d,.99),max:p(d,.9999),tre:L.filter(x=>x[0]>25).length,js50:p(j,.5),js95:p(j,.95),js99:p(j,.99),jsmax:p(j,.9999),KBkhung:Math.round(cap/L.length/1024),gc,nang:L.filter(x=>x[0]>25||x[1]>14).slice(0,14).map(x=>x.map(v=>Math.round(v)))})})()`);
+        console.log('CPU/'+cpu,r); } }
     if (PHAN==='nhip') { for (const cpu of [1,4]) { await mo(390,844,2); await cmd('Emulation.setCPUThrottlingRate',{rate:cpu}); await js('SWIM.start();__toi(300);__auto()'); const m0=await js('JSON.stringify(__swim.scene&&performance.memory&&performance.memory.usedJSHeapSize)'); await nghi(7000); console.log('CPU chậm',cpu,'lần', await js('JSON.stringify(LUMA_SWIM.perf())'), 'dist', await js('SWIM.g.dist|0')); }
       await cmd('Emulation.setCPUThrottlingRate',{rate:1});
       console.log('bơi 0→4.800 m, mỗi 800 m [vật trong cảnh, khối hình trong bộ nhớ]:', await js(`(async()=>{const o=[];const c=()=>{let n=0;__swim.scene.traverse(()=>n++);return [n,LUMA_SWIM.perf().geos]};window.__stop=1;SWIM.start();o.push(c());for(let k=1;k<=6;k++){for(let j=0;j<10;j++){__toi(k*800-800+j*80);await new Promise(r=>requestAnimationFrame(r))}o.push(c())}return JSON.stringify(o)})()`)); }

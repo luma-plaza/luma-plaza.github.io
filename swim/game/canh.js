@@ -117,6 +117,17 @@ const strGeo = new THREE.BufferGeometry(); strGeo.setAttribute('position', new T
 const streams = new THREE.LineSegments(strGeo, new THREE.LineBasicMaterial({color: 0x9ef8ff, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false}));
 streams.visible = false; scene.add(streams);
 
-export { N, vomU, nuocStep, VL, M, geoC, world, mesh, LW, camera, AY, FLOOR_W, bo, floor, catMat, matRieng, dotTex, scene, bubbleTex, renderer, stage, spawnSpark, G0,
+/* cá voi lướt ngang trên đầu ở quãng R.WHALE_S (đường ở đó luôn thẳng): bơi nhanh hơn mình, từ sau lưng vượt lên rồi tan vào xa; bóng nó phủ xuống đường */
+const voi = new THREE.Mesh(MH.ca_voi, VL.voi); khiCo(() => { voi.geometry = MH.ca_voi; }); voi.visible = false; voi.frustumCulled = false; world.add(voi);
+const voiBong = new THREE.Mesh(new THREE.PlaneGeometry(11, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({map: (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 4, 32, 32, 31); g.addColorStop(0, 'rgba(0,18,36,.8)'); g.addColorStop(.6, 'rgba(0,18,36,.55)'); g.addColorStop(1, 'rgba(0,18,36,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })(), transparent: true, depthWrite: false, opacity: .8, polygonOffset: true, polygonOffsetFactor: -3})); voiBong.renderOrder = 1; voiBong.visible = false; world.add(voiBong);
+const _vp = {};
+function voiStep(gg, dist, tt) {                             // trả 0..1: đang bị bóng che bao nhiêu
+  const k = gg.duongCu || gg.practice || gg === G0 ? -1 : (dist - R.WHALE_S) / (R.WHALE_L - 26), co = k > 0 && k < 1; voi.visible = voiBong.visible = co; if (!co) return 0;
+  const xa = -22 + 88 * (k * .55 + k * k * .45), q = R.pathPos(gg, R.WHALE_S + 1, 0, _vp), d = dist - R.WHALE_S - 1 + xa, ngang = Math.sin(k * 2.6 - .5) * 2.2, x = q.x + Math.sin(q.h) * d + Math.cos(q.h) * ngang, z = q.z - Math.cos(q.h) * d + Math.sin(q.h) * ngang;
+  voi.position.set(x, 8.6 + Math.sin(tt * .8) * .35, z); voi.rotation.set(-.05 + Math.sin(tt * .8) * .04, -q.h - .06, Math.sin(tt * .55) * .1, 'YXZ'); voiBong.position.set(x, .085, z); voiBong.rotation.y = -q.h;
+  return Math.max(0, 1 - Math.abs(xa - 1) / 13);
+}
+
+export { voi, voiBong, voiStep, N, vomU, nuocStep, VL, M, geoC, world, mesh, LW, camera, AY, FLOOR_W, bo, floor, catMat, matRieng, dotTex, scene, bubbleTex, renderer, stage, spawnSpark, G0,
   danStep, dan, sunbeams, rayMat, SPK_N, spkPos, spkVel, spkGeo, spk, fogCol, FOG_NEAR, FOG_MID, sun, SUN_NEAR, SUN_MID, FOG_DEEP, SUN_DEEP, bubbles, BUB, bubPos, bubSpd,
   bubGeo, manta, streams, STR_N, strPos, strGeo };

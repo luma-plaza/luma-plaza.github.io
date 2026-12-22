@@ -1,7 +1,7 @@
 /* LUMA SWIM — mặt đường, góc cua, cầu tầng 2, vòng vùng, mức đồ họa. Luật ở core/swim.js; sơ đồ các tệp ở đầu swim.js. */
 import * as THREE from 'three';
 import { GLTFLoader } from '../../vendor/addons/loaders/GLTFLoader.js';
-import { lsJ, prefs, R } from 'swim/chung';
+import { S, lsJ, prefs, R } from 'swim/chung';
 import { nuoc, them, N } from 'swim/nuoc';
 import { Dan, VL } from 'swim/mo-hinh';
 import { FLOOR_W, geoC, LW, world, bo, floor, matRieng } from 'swim/canh';
@@ -18,22 +18,27 @@ LumaGfx.on(() => applyGfx());
 function applyGfx() { const t = gfxTier(); if (t !== gfx) { gfx = t; if (roadGfx) roadGfx.swap(t); } }
 /* ---------- hai bờ và cổng mốc theo vùng: mỗi vùng hai mẫu đoạn 12 m, xoay 180° thành bốn; mỗi mẫu một lệnh vẽ ---------- */
 const BO = {}, MOC = {};
-for (const [v, t, m] of [['reef', 'ran', VL.ran], ['cave', 'hang', VL.hang], ['current', 'luu', VL.luu]]) { BO[v] = ['_a', '_b'].map(k => new Dan(world, t + k, m, 8, {dai: true})); MOC[v] = new Dan(world, 'moc_' + t, v === 'cave' ? VL.mocHang : VL.moc, 4); }
-const _bm = new THREE.Matrix4(), _bq = new THREE.Quaternion(), _bp = new THREE.Vector3(), _bs = new THREE.Vector3(), AY = new THREE.Vector3(0, 1, 0), MOC_STEP = 36;
+for (const [v, t, m, c] of [['reef', 'ran', VL.ran, VL.moc], ['cave', 'hang', VL.hang, VL.mocHang], ['current', 'luu', VL.luu, VL.moc], ['wreck', 'tau', VL.tau, VL.mocTau], ['abyss', 'vuc', VL.vuc, VL.mocHang]]) { BO[v] = ['_a', '_b'].map(k => new Dan(world, t + k, m, 8, {dai: true})); MOC[v] = new Dan(world, 'moc_' + t, c, 4); }
+const kyLuc = new Dan(world, 'moc_ran', VL.vang, 1);        // cổng san hô vàng ở chỗ kỷ lục của mình
+const _bm = new THREE.Matrix4(), _bq = new THREE.Quaternion(), _bp = new THREE.Vector3(), _bs = new THREE.Vector3(), AY = new THREE.Vector3(0, 1, 0), MOC_STEP = 36, _w = {}, _w2 = {}, _dai = [0, 0, 0], DS_VUNG = Object.keys(BO);
+const canCau = (gg, s) => { if (gg.decks) for (const d of gg.decks) if (s >= d.s0 - 8 && s <= d.sDropEnd + 8) return true; return false; };
+const ganGoc = (gg, s, r) => { for (const t of gg.turns) if (Math.abs(t.s - s) < r) return true; return false; };
 function boStep(gg, dist) {
-  for (const v in BO) { BO[v].forEach(d => d.xoa()); MOC[v].xoa(); }
-  const k0 = Math.floor(dist / ROAD_L) - 1, xa = gfx === 'hd' ? ROAD_N - 1 : ROAD_N - 2, canCau = s => (gg.decks || []).some(d => s >= d.s0 - 8 && s <= d.sDropEnd + 8);
+  for (const v of DS_VUNG) { BO[v][0].xoa(); BO[v][1].xoa(); MOC[v].xoa(); } kyLuc.xoa();
+  const k0 = Math.floor(dist / ROAD_L) - 1, xa = gfx === 'hd' ? ROAD_N - 1 : ROAD_N - 2;
   for (let k = k0; k < k0 + xa; k++) {
-    const s0 = k * ROAD_L, q = R.pathPos(gg, s0 + ROAD_L / 2, 0), v = R.zoneAt(s0 + ROAD_L / 2, gg), h = Math.abs(Math.imul(k, 2654435761 | 0) >> 7) % 4, cau = canCau(s0 + ROAD_L / 2);
-    let dai = null; for (const t of gg.turns) if (t.s === s0 || t.s === s0 + ROAD_L) { const g = R.pathPos(gg, t.s - 1e-4, 0), hk = R.pathPos(gg, t.s + (t.s === s0 ? -1e-4 : 1e-4), 0).h, nx = Math.cos(hk), nz = Math.sin(hk); dai = [nx, nz, -(nx * g.x + nz * g.z)]; }   // phần nằm trên con đường kia thì bỏ
+    const s0 = k * ROAD_L, q = R.pathPos(gg, s0 + ROAD_L / 2, 0, _w), v = R.zoneAt(s0 + ROAD_L / 2, gg), h = Math.abs(Math.imul(k, 2654435761 | 0) >> 7) % 4, cau = canCau(gg, s0 + ROAD_L / 2);
+    let dai = null; for (const t of gg.turns) if (t.s === s0 || t.s === s0 + ROAD_L) { const hk = R.pathPos(gg, t.s + (t.s === s0 ? -1e-4 : 1e-4), 0, _w2).h, g = R.pathPos(gg, t.s - 1e-4, 0, _w2), nx = Math.cos(hk), nz = Math.sin(hk); dai = _dai; dai[0] = nx; dai[1] = nz; dai[2] = -(nx * g.x + nz * g.z); }   // phần nằm trên con đường kia thì bỏ
     _bq.setFromAxisAngle(AY, -q.h + (v !== 'current' && h & 2 ? Math.PI : 0)); _bm.compose(_bp.set(q.x, 0, q.z), _bq, _bs.set(1, cau && v === 'cave' ? 1.75 : 1, 1)); (BO[v] || BO.reef)[h & 1].dat(_bm, dai);
   }
   for (let k = Math.floor(dist / MOC_STEP) - 1; k <= Math.floor(dist / MOC_STEP) + 2; k++) {
-    const s = k * MOC_STEP + 18; if (s < 12 || s > dist + 78 || canCau(s) || gg.turns.some(t => Math.abs(t.s - s) < 13)) continue;
-    const q = R.pathPos(gg, s, 0), v = R.zoneAt(s, gg); _bq.setFromAxisAngle(AY, -q.h); _bm.compose(_bp.set(q.x, 0, q.z), _bq, _bs.set(1, 1, 1)); (MOC[v] || MOC.reef).dat(_bm);
+    const s = k * MOC_STEP + 18; if (s < 12 || s > dist + 78 || canCau(gg, s) || ganGoc(gg, s, 13) || S.kl && Math.abs(S.kl.s - s) < 12) continue;
+    const v = R.zoneAt(s, gg); datCong(MOC[v] || MOC.reef, gg, s, 1);
   }
-  for (const v in BO) { BO[v].forEach(d => d.xong()); MOC[v].xong(); }
+  if (S.kl && S.kl.s > dist - 14 && S.kl.s < dist + 78) datCong(kyLuc, gg, S.kl.s, canCau(gg, S.kl.s) ? 1.45 : 1);
+  for (const v of DS_VUNG) { BO[v][0].xong(); BO[v][1].xong(); MOC[v].xong(); } kyLuc.xong();
 }
+function datCong(d, gg, s, cao) { const q = R.pathPos(gg, s, 0, _w); _bq.setFromAxisAngle(AY, -q.h); _bm.compose(_bp.set(q.x, 0, q.z), _bq, _bs.set(1, cao, 1)); d.dat(_bm); }
 /* làn bơi: hai dải sáng mềm ở mép và vệt nước trôi giữa các làn, thay vạch trắng */
 const ribbonTex = (() => {
   const W = 256, H = 512, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), im = x.createImageData(W, H), g = (d, s) => Math.exp(-d * d / s);
@@ -70,10 +75,9 @@ function buildDeck(d) {
   world.add(grp); return grp;
 }
 function syncDecks(gg, dist) {
-  const active = new Set(); lanCan.xoa();
+  lanCan.xoa();
   for (const d of (gg.decks || [])) {
     if (d.s0 > dist + 100 || d.sDropEnd < dist - 20) continue;
-    active.add(d);
     let grp = deckProps.get(d);
     if (!grp) {
       grp = buildDeck(d);
@@ -81,10 +85,10 @@ function syncDecks(gg, dist) {
       grp.position.set(q.x, 0, q.z); grp.rotation.y = -q.h;
       deckProps.set(d, grp);
     }
-    for (let i = 0; i < 9; i++) for (const sx of [-1, 1]) { const s = d.s0 + R.RAMP_L + 3.6 + i * 6.05; if (s < dist - 12 || s > dist + 74) continue; const q = R.pathPos(gg, s, sx * (FLOOR_W / 2 + .3)); _bq.setFromAxisAngle(AY, -q.h + (sx < 0 ? Math.PI : 0)); _bm.compose(_bp.set(q.x, R.ELEV_H + .12, q.z), _bq, _bs.set(1, 1, 1)); lanCan.dat(_bm); }
+    for (let i = 0; i < 9; i++) for (const sx of [-1, 1]) { const s = d.s0 + R.RAMP_L + 3.6 + i * 6.05; if (s < dist - 12 || s > dist + 74) continue; const q = R.pathPos(gg, s, sx * (FLOOR_W / 2 + .3), _w); _bq.setFromAxisAngle(AY, -q.h + (sx < 0 ? Math.PI : 0)); _bm.compose(_bp.set(q.x, R.ELEV_H + .12, q.z), _bq, _bs.set(1, 1, 1)); lanCan.dat(_bm); }
   }
   lanCan.xong();
-  for (const [d, grp] of deckProps) if (!active.has(d)) { bo(grp); deckProps.delete(d); }
+  for (const [d, grp] of deckProps) if (d.s0 > dist + 100 || d.sDropEnd < dist - 20 || !(gg.decks || []).includes(d)) { bo(grp); deckProps.delete(d); }
 }
 const catDuong = new THREE.MeshBasicMaterial({toneMapped: false, color: 0xd4d4d4});
 /* đường cát nướng sáng bằng Blender (models/road.glb + img/road_bake.webp): 8 đoạn lát nối đuôi, trôi về phía cá; ẩn sàn vẽ tạm khi nạp xong, lỗi thì giữ sàn tạm */
@@ -136,18 +140,23 @@ function hinhDong(d) {
 const vach = new Dan(world, 'vach', VL.vat, 6), tProps = new Map();
 function turnProps(gg, dist, tt) {
   vach.xoa();
-  gg.turns.forEach((t, idx) => {
-    const gan = Math.abs(t.s - dist) < 84; let pr = tProps.get(idx);
-    if (!gan) { if (pr) { bo(pr.g); tProps.delete(idx); } return; }
-    const q = R.pathPos(gg, t.s - 1e-4, 0);                                    // hướng TRƯỚC góc cua
+  const ro0 = .8 + Math.sin(tt * 7) * .2;
+  for (let idx = 0; idx < gg.turns.length; idx++) {
+    const t = gg.turns[idx], gan = Math.abs(t.s - dist) < 84; let pr = tProps.get(idx);
+    if (!gan) { if (pr) { bo(pr.g); tProps.delete(idx); } continue; }
+    const q = R.pathPos(gg, t.s - 1e-4, 0, _w);                                // hướng TRƯỚC góc cua
     if (!pr) {
       const gr = new THREE.Group(); gr.position.set(q.x, 0, q.z); gr.rotation.y = -q.h; const ds = (t.fork ? [-1, 1] : [t.dir]).map(d => { const o = new THREE.Mesh(geoC('dong' + d, () => hinhDong(d)), matRieng(dongMat)); o.renderOrder = 5; o.userData.d = d; if (t.fork) o.material.color.set(d < 0 ? 0xd08aff : 0x6ff4ff); gr.add(o); return o; });
       world.add(gr); pr = {g: gr, ds}; tProps.set(idx, pr);
     }
-    const f = [Math.sin(q.h), -Math.cos(q.h)], xa = FLOOR_W / 2 + 1.5; _bq.setFromAxisAngle(AY, -q.h); _bm.compose(_bp.set(q.x + f[0] * xa, 0, q.z + f[1] * xa), _bq, _bs.set(1, 1, 1)); vach.dat(_bm);
-    const ro = Math.max(0, Math.min(1, (70 - (t.s - dist)) / 26)), nhap = .8 + Math.sin(tt * 7) * .2; for (const o of pr.ds) o.material.opacity = t.done ? (t.fork && t.dir !== o.userData.d ? 0 : Math.max(0, .35 - (dist - t.s) * .05)) : ro * nhap * (t.fork ? .5 : .62);
-  });
+    const xa = FLOOR_W / 2 + 1.5; _bq.setFromAxisAngle(AY, -q.h); _bm.compose(_bp.set(q.x + Math.sin(q.h) * xa, 0, q.z - Math.cos(q.h) * xa), _bq, _bs.set(1, 1, 1)); vach.dat(_bm);
+    const ro = Math.max(0, Math.min(1, (70 - (t.s - dist)) / 26)), nhap = ro0; for (const o of pr.ds) o.material.opacity = t.done ? (t.fork && t.dir !== o.userData.d ? 0 : Math.max(0, .35 - (dist - t.s) * .05)) : ro * nhap * (t.fork ? .5 : .62);
+  }
   vach.xong();
 }
 
-export { GFX_POS, applyGfx, GFX_NAME, tProps, deckProps, ROAD_L, roadInst, ROAD_MAX, ROAD_N, roadTiles, syncDecks, boStep, ribbonMat, catDuong, turnProps, gfx };
+/* mẫu của những thứ chỉ hiện giữa chừng (cầu, dòng nước ở góc): cho máy vẽ dịch sẵn trước khi bơi, và giữ sống để không phải dịch lại */
+function mauDuong() {
+  const g = buildDeck({s0: 0, rampLane: 0}); for (const d of [-1, 1]) g.add(new THREE.Mesh(geoC('dong' + d, () => hinhDong(d)), dongMat)); return g;
+}
+export { mauDuong, GFX_POS, applyGfx, GFX_NAME, tProps, deckProps, ROAD_L, roadInst, ROAD_MAX, ROAD_N, roadTiles, syncDecks, boStep, ribbonMat, catDuong, turnProps, gfx };

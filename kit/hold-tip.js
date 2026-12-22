@@ -69,6 +69,7 @@
     ['#btnUndo', 'Nước cứu', 'Hoàn tác nước vừa đi. Số bên cạnh là số lần còn lại.'],
     // ----- Swim -----
     ['#hearts', 'Tim', 'Va vật cản mất một tim, hết tim là hết ván.'],
+    ['.rnMeters', 'Đà bơi', 'Vạch dưới số mét đầy lên khi né sát nút, ăn ngọc liên tiếp, cua sát góc. Đầy thì lướt: nhanh hơn, hút ngọc, phá san hô và đá. Va là mất đà.'],
     ['.rnPearls', 'Ngọc trai', 'Nhặt đủ mốc ngọc trai trong ván thì được thêm Vàng.'],
     ['.endGold .lpic', 'Vàng hôm nay', 'Vàng kiếm được từ game này trong ngày, có giới hạn.'],
     ['.endCause .lpic', 'Lý do kết thúc ván', ''],

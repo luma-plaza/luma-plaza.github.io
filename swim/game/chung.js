@@ -9,9 +9,13 @@ const lsJ = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); }
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const todayIso = () => new Date().toLocaleDateString('sv-SE');
 const fmt = n => Number(n).toLocaleString('vi-VN');
-const prefs = () => Object.assign({sfx: true, music: true, hap: true, calm: false, svol: .9, mvol: .8, swipe: 1, gfx: 0}, lsJ(K_PREFS) || {});
-const setPref = (k, v) => lsSet(K_PREFS, Object.assign(lsJ(K_PREFS) || {}, {[k]: v}));
-const calm = () => { const c = prefs().calm; return c === undefined || c === null ? matchMedia('(prefers-reduced-motion: reduce)').matches && !Q.has('motion') : !!c; };   // chưa chọn thì theo hệ điều hành; đã chọn trong Cài đặt thì theo lựa chọn
+let prefNho = null, prefT = -1e9;                              // cài đặt được hỏi nhiều lần mỗi khung: nhớ lại nửa giây, đổi thì quên ngay
+const prefs = () => { const t = performance.now(); if (!prefNho || t - prefT > 500) { prefT = t; prefNho = prefDoc(); } return prefNho; };
+addEventListener('storage', () => { prefNho = null; });
+const prefDoc = () => Object.assign({sfx: true, music: true, hap: true, calm: false, svol: .9, mvol: .8, swipe: 1, gfx: 0}, lsJ(K_PREFS) || {});
+const setPref = (k, v) => { lsSet(K_PREFS, Object.assign(lsJ(K_PREFS) || {}, {[k]: v})); prefNho = null; };
+const itDong = matchMedia('(prefers-reduced-motion: reduce)');
+const calm = () => { const c = prefs().calm; return c === undefined || c === null ? itDong.matches && !Q.has('motion') : !!c; };   // chưa chọn thì theo hệ điều hành; đã chọn trong Cài đặt thì theo lựa chọn
 
 /* ---------- ví chung (cùng khóa với Plaza, Poker, Reef, Blocks) ---------- */
 function readWallet() {

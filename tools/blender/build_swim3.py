@@ -9,6 +9,10 @@ _cuoi = _cuoi.replace("'vp': (", "'tau': (2.3, (.9, 1, .82), (.26, .5, .5), .95)
 exec(_dau); exec(_than)
 GO0, GO1, GO2 = H(0x2b1f18), H(0x6e5038), H(0xa98a5e); REU = H(0x4d7a4a); SAT0, SAT1 = H(0x33261f), H(0x9a5a34); DEN = (H(0xffb040), H(0xfff0b0))
 
+_rong = Vat.rong
+def _rong_tat(s, *a, **k):                          # ở biển sâu kênh A là phần phát sáng, nên rong không được mang độ đung đưa vào đó
+    n = len(s.rA); _rong(s, *a, **k); s.rA[n:] = [0] * (len(s.rA) - n)
+Vat.rong = _rong_tat
 def van(v, a, b, rong_, day, c0, c1, huong=(0, 0, 1)):
     """tấm ván: hộp dài từ a tới b, bản rộng theo 'huong', hai đầu gãy lởm chởm"""
     a, b = Vector(a), Vector(b); d = (b - a).normalized(); w = Vector(huong); w = (w - d * w.dot(d)).normalized(); n = d.cross(w); vs, fs, cs = [], [], []; m = 5

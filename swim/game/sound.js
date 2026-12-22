@@ -16,7 +16,7 @@
       ac = new (window.AudioContext || window.webkitAudioContext)();
       const comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4; comp.attack.value = .004; comp.release.value = .18;
       master = ac.createGain(); master.gain.value = 1; loc = ac.createBiquadFilter(); loc.type = 'lowpass'; loc.frequency.value = 19000; loc.Q.value = .5; master.connect(comp).connect(loc).connect(ac.destination);
-      conv = ac.createConvolver(); wet = ac.createGain(); wet.gain.value = .22; conv.connect(wet).connect(master); wet.conv = conv; vung('reef');
+      conv = ac.createConvolver(); wet = ac.createGain(); wet.gain.value = .22; conv.connect(wet).connect(master); wet.conv = conv; vung('reef'); impSan(['cave', 'current', 'wreck', 'abyss']);
       noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
       const n = noiseBuf.getChannelData(0); for (let i = 0; i < n.length; i++) n[i] = Math.random() * 2 - 1;
       tai('tieng.m4a?v=1').then(b => { bank = b; }).catch(() => {});
@@ -25,11 +25,18 @@
   }
   const tai = f => fetch(url(f)).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => { const p = ac.decodeAudioData(b, ok, no); if (p && p.catch) p.catch(() => {}); }));
   /* không gian vang: rạn thoáng, hang vang dài và tối, hải lưu ngắn và khô */
-  const VANG = {reef: [.8, 2.6, .22, 1], cave: [2.6, 2.1, .5, .35], current: [.5, 3, .14, 1]};
+  const VANG = {reef: [.8, 2.6, .22, 1], cave: [2.6, 2.1, .5, .35], current: [.5, 3, .14, 1], wreck: [1.5, 2.3, .34, .5], abyss: [3, 1.9, .46, .25]}, imps = {};
+  // tính sẵn từng vùng lúc rảnh: hang vang 2,6 giây là hơn 200.000 mẫu, tính lúc qua vùng thì khựng
+  function imp(v) {
+    if (imps[v]) return imps[v]; const [giay, mu, , sang] = VANG[v], len = Math.floor(ac.sampleRate * giay), b = ac.createBuffer(2, len, ac.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let y = 0; for (let i = 0; i < len; i++) { y += ((Math.random() * 2 - 1) - y) * sang; d[i] = y * Math.pow(1 - i / len, mu); } }
+    return imps[v] = b;
+  }
+  const ranh = f => window.requestIdleCallback ? requestIdleCallback(f, {timeout: 1500}) : setTimeout(f, 60);
+  function impSan(ds) { if (ds.length) ranh(() => { imp(ds[0]); impSan(ds.slice(1)); }); }
   function vung(v) {
-    if (!ac || v === vungNay || !VANG[v]) return; vungNay = v; const [giay, mu, to, sang] = VANG[v], len = Math.floor(ac.sampleRate * giay), imp = ac.createBuffer(2, len, ac.sampleRate);
-    for (let c = 0; c < 2; c++) { const d = imp.getChannelData(c); let y = 0; for (let i = 0; i < len; i++) { y += ((Math.random() * 2 - 1) - y) * sang; d[i] = y * Math.pow(1 - i / len, mu); } }
-    conv.buffer = imp; wet.gain.setTargetAtTime(to, ac.currentTime, .3);
+    if (!ac || v === vungNay || !VANG[v]) return; vungNay = v; const to = VANG[v][2];
+    conv.buffer = imp(v); wet.gain.setTargetAtTime(to, ac.currentTime, .3);
   }
   let ducNay = 0;
   function duc(k) { if (!ac || Math.abs(k - ducNay) < .04 && !(k === 0 && ducNay)) return; ducNay = k; loc.frequency.setTargetAtTime(19000 * Math.pow(.035, k), ac.currentTime, .035); }
@@ -104,7 +111,7 @@
     dive()   { if (that('lan', {vol: .34, rev: .2})) return; noise({f: 2800, to: 400, q: 1, dur: .22, vol: .05, atk: .02}); tone({f: 520, to: 200, dur: .2, vol: .05, type: 'sine', rev: .4}); },
     land()   { noise({f: 600, q: .8, dur: .09, vol: .045}); tone({f: 140, to: 70, dur: .1, vol: .1, type: 'sine'}); },
     near()   { noise({f: 3600, to: 900, q: 2, dur: .16, vol: .07, atk: .01}); tone({f: 880, to: 1320, dur: .12, vol: .04, type: 'triangle', rev: .5}); },
-    hit(a)   { const t = {coral: 'sanho', net: 'luoi', rock: 'da', wall: 'da', jelly: 'sua', shark: 'da'}[a && a.type] || 'da';      // va vào gì nghe ra thứ ấy, cộng một cú trầm chung
+    hit(a)   { const t = {coral: 'sanho', net: 'luoi', rock: 'da', wall: 'da', jelly: 'sua', shark: 'da', anchor: 'da', lantern: 'sua'}[a && a.type] || 'da';      // va vào gì nghe ra thứ ấy, cộng một cú trầm chung
                if (that(t, {vol: .75, rev: .35})) { tone({f: 110, to: 42, dur: .28, vol: .2, type: 'sine'}); that('bot', {vol: .2, at: .08}); return; }
                tone({f: 120, to: 44, dur: .3, vol: .26, type: 'sine'}); noise({f: 1400, to: 140, q: .7, dur: .26, vol: .1, rev: .4});
                tone({f: 240, to: 90, dur: .16, vol: .06, type: 'sawtooth', lp: 800}); },
@@ -116,6 +123,10 @@
     rampUp() { [0, 2, 4].forEach((s, i) => tone({f: note(4 + s), dur: .25, vol: .06, type: 'triangle', at: i * .06, rev: .7})); },
     rampDown(){ tone({f: 440, to: 300, dur: .16, vol: .04, type: 'sine', rev: .4}); },
     shark()  { if (that('map', {vol: .55, rev: .4})) return; noise({f: 400, to: 2200, q: 1.1, dur: .45, vol: .06, atk: .12, rev: .5}); tone({f: 140, to: 260, dur: .4, vol: .05, type: 'sawtooth', lp: 600}); },
+    mep()    { noise({f: 420, to: 260, q: 1.4, dur: .07, vol: .05, atk: .006}); tone({f: 170, to: 120, dur: .08, vol: .05, type: 'sine'}); },
+    luot()   { that('vong', {vol: .4, cao: .8, rev: .5}); [0, 2, 4, 6, 8].forEach((s, i) => tone({f: note(3 + s), dur: .34, vol: .07, type: 'triangle', at: i * .045, rev: .8})); noise({f: 300, to: 4200, q: .9, dur: .7, vol: .09, atk: .1, rev: .5}); },
+    denLong(){ tone({f: 1180, dur: .07, vol: .06, type: 'square', lp: 2600}); tone({f: 1180, dur: .07, vol: .06, type: 'square', lp: 2600, at: .12}); tone({f: 90, to: 210, dur: .5, vol: .1, type: 'sawtooth', lp: 500, at: .3, atk: .08, rev: .5}); },
+    caVoi()  { tone({f: 190, to: 128, dur: 1.6, vol: .1, type: 'sine', atk: .3, rev: 1}); tone({f: 285, to: 420, dur: 1.2, vol: .05, type: 'sine', atk: .25, at: 1.5, rev: 1}); tone({f: 96, to: 70, dur: 2.2, vol: .1, type: 'sine', atk: .5, at: .2, rev: .8}); },
     rumble() { if (that('lanDa', {vol: .55})) return; tone({f: 70, to: 48, dur: .6, vol: .16, type: 'sine'}); noise({f: 200, q: .7, dur: .6, vol: .08, atk: .05}); },
     zone()   { tone({f: 196, to: 392, dur: .7, vol: .05, type: 'sine', rev: 1, atk: .08}); noise({f: 300, to: 1800, q: .8, dur: .7, vol: .04, atk: .15, rev: .8}); },
     gold()   { tone({f: 1320, dur: .12, vol: .07, type: 'sine', rev: .5}); tone({f: 1760, dur: .26, vol: .07, type: 'sine', at: .09, rev: .8}); tone({f: 2640, dur: .2, vol: .03, type: 'sine', at: .12, rev: 1}); },

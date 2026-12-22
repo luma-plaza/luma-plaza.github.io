@@ -13,7 +13,7 @@ function snap(full) {
   const d = {st: S.mode === 'play' ? 'play' : S.mode === 'over' || g.over ? 'over' : 'paused', sc: R.score(g), n};
   const key = [g.obs.length, g.nextZ, g.turns.length, g.obs.reduce((a, o) => a + (o.hit ? 1 : 0), 0)].join();
   if (full || key !== ghe) { ghe = key; d.obs = g.obs.map(gon); d.turns = g.turns; d.segs = g.segs; d.decks = g.decks; }
-  else { const dyn = g.obs.filter(o => o.dyn && o.go).map(gon); if (dyn.length) d.dyn = dyn; }
+  else { const dyn = g.obs.filter(o => o.dyn && o.dyn !== 'neo' && o.go).map(gon); if (dyn.length) d.dyn = dyn; }
   return d;
 }
 let dich = null, lanCuoi = 0, v = 0;
@@ -23,7 +23,7 @@ function gop(ds) {                                             // giữ nguyên 
 }
 function apply(d) {
   if (d.st === 'ready') { if (S.g) { S.g = null; dich = null; } return; }
-  if (!S.g || d.n.dist < S.g.dist - 30) { if (!d.obs) return; S.g = R.newGame(); S.g.obs = []; Object.assign(S.g, d.n); run.goals = []; paintGoals(); overlay(''); }
+  if (!S.g || d.n.dist < S.g.dist - 30) { if (!d.obs) return; S.g = R.newGame(); S.g.obs = []; Object.assign(S.g, d.n); paintGoals(); overlay(''); }
   const g = S.g, now = performance.now(), x = g.x, dist = g.dist;
   if (dich && now > lanCuoi) v += ((d.n.dist - dich.dist) / Math.max(.03, (now - lanCuoi) / 1000) - v) * (v ? .25 : 1);
   dich = d.n; lanCuoi = now; Object.assign(g, d.n);
@@ -38,8 +38,8 @@ function troi(dt, suKien) {
   const g = S.g; if (!g || !dich || S.mode !== 'play') return;
   const tre = Math.min(.4, (performance.now() - lanCuoi) / 1000), e = 1 - Math.exp(-dt * 8);
   g.dist += v * dt; g.dist += (dich.dist + v * tre - g.dist) * e; g.x += (dich.x - g.x) * (1 - Math.exp(-dt * 16));
-  g.jumpT = Math.max(0, g.jumpT - dt); g.diveT = Math.max(0, g.diveT - dt); g.invul = Math.max(0, g.invul - dt); g.boostT = Math.max(0, g.boostT - dt);
-  for (const o of g.obs) if (o.dyn === 'roll' && o.go) o.z -= (R.ROLL_V || 0) * dt;
+  g.t += dt; g.luot = Math.max(0, g.luot - dt); g.jumpT = Math.max(0, g.jumpT - dt); g.diveT = Math.max(0, g.diveT - dt); g.invul = Math.max(0, g.invul - dt); g.boostT = Math.max(0, g.boostT - dt);
+  for (const o of g.obs) if (o.dyn === 'roll' && o.go) o.z -= (R.ROLL_V || 0) * dt; else if (o.dyn === 'neo') o.mx = R.neoX(o, g.t);
   suKien();
 }
 if (LV) {

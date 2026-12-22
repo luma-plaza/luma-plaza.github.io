@@ -6,12 +6,12 @@ import { pearlCoreMat, pearlPic, shadowTex } from 'swim/vat';
 import { dungCa, LOAI } from 'swim/ca-loai';
 
 /* ---------- trang trí đã mua: vệt nước sau cá, khung số mét, màu ngọc trai ---------- */
-const TRAIL_N = 48, trPos = new Float32Array(TRAIL_N * 3), trCol = new Float32Array(TRAIL_N * 3), trLife = new Float32Array(TRAIL_N);
+const TRAIL_N = 96, trPos = new Float32Array(TRAIL_N * 3), trCol = new Float32Array(TRAIL_N * 3), trLife = new Float32Array(TRAIL_N);
 const trGeo = new THREE.BufferGeometry();
 trGeo.setAttribute('position', new THREE.BufferAttribute(trPos, 3)); trGeo.setAttribute('color', new THREE.BufferAttribute(trCol, 3));
 const trail = new THREE.Points(trGeo, new THREE.PointsMaterial({size: .17, map: dotTex, vertexColors: true, transparent: true, opacity: .95, depthWrite: false}));
 trail.frustumCulled = false; trail.visible = false; scene.add(trail);
-let trailId = 'trail:none', trI = 0, trAcc = 0;
+let trailId = 'trail:none', trI = 0, trAcc = 0, trSong = 0; const trVang = new THREE.Color(0xffd45a);
 const tmpC = new THREE.Color();
 function applyCosmetics() {
   trailId = R.equipped(save, 'trail').id;
@@ -22,16 +22,17 @@ function applyCosmetics() {
   $('stage').style.setProperty('--ngoc', 'url(' + pearlPic() + ')');   // bảng điểm, viên đang bay, bảng kết quả dùng cùng viên này
 }
 function trailStep(dt, x, y, speed, tt) {
-  trail.visible = trailId !== 'trail:none' && !calm() && S.mode === 'play';
+  const da = S.g ? (S.g.luot > 0 ? 1.6 : S.g.da || 0) : 0, ten = trailId === 'trail:none' && da < .2;      // đà càng cao vệt càng dài; chưa mua vệt nào thì từ 20% đà mới hiện
+  trail.visible = !calm() && S.mode === 'play' && (!ten || trSong > 0);
   if (!trail.visible) return;
-  trAcc += dt;
-  while (trAcc > .025) {
-    trAcc -= .025; const i = trI++ % TRAIL_N;
+  trAcc += ten ? 0 : dt; trSong = ten ? trSong - dt : 1.6; const tat = 1.7 / (1 + da * 1.1);
+  while (trAcc > .02) {
+    trAcc -= .02; const i = trI++ % TRAIL_N;
     trPos[i * 3] = x + (Math.random() - .5) * .3; trPos[i * 3 + 1] = y + .1 + Math.random() * .3; trPos[i * 3 + 2] = 1.3; trLife[i] = 1;
-    if (trailId === 'trail:rainbow') tmpC.setHSL((tt * .6 + i * .07) % 1, .9, .62); else tmpC.set(R.itemById(trailId).color);
+    if (trailId === 'trail:rainbow') tmpC.setHSL((tt * .6 + i * .07) % 1, .9, .62); else tmpC.set(R.itemById(trailId).color); if (S.g && S.g.luot > 0) tmpC.lerp(trVang, .75);
     trCol[i * 3] = tmpC.r; trCol[i * 3 + 1] = tmpC.g; trCol[i * 3 + 2] = tmpC.b;
   }
-  for (let i = 0; i < TRAIL_N; i++) { if (trLife[i] > 0) { trLife[i] -= dt * 1.4; trPos[i * 3 + 2] += speed * dt; trPos[i * 3 + 1] += dt * .4; } else trPos[i * 3 + 1] = -99; }
+  for (let i = 0; i < TRAIL_N; i++) { if (trLife[i] > 0) { trLife[i] -= dt * tat; trPos[i * 3 + 2] += speed * dt; trPos[i * 3 + 1] += dt * .4; } else trPos[i * 3 + 1] = -99; }
   trGeo.attributes.position.needsUpdate = true; trGeo.attributes.color.needsUpdate = true;
 }
 

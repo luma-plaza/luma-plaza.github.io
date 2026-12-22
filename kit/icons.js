@@ -23,6 +23,10 @@
     trophy: '<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8.5 20h7"/>',
     hold: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
     next: '<path d="M7 6l6 6-6 6M13 6l6 6-6 6"/>',
+    compass: '<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+    anchor: '<circle cx="12" cy="5" r="2"/><path d="M12 7v13M8 10.5h8M4.5 13.5c.5 4 3.5 6.5 7.5 6.5s7-2.5 7.5-6.5"/>',
+    moon: '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>',
+    crown: '<path d="M4 18h16M4.5 15L3.5 7l5 3.5L12 5l3.5 5.5 5-3.5-1 8z"/>',
     home: '<path d="M4 11l8-7 8 7M6 10v10h4v-6h4v6h4V10"/>'
   };
   window.LpIc = function (n, cls) {
