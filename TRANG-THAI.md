@@ -2,7 +2,35 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 22/12/2026 — `lpz-v281`)
+## Hiện tại (cập nhật 22/12/2026, bởi Claude — `lpz-v292`, commit `51d1759`, đã push; working tree sạch)
+
+- **Mục tiêu đang theo**: làm mọi màn của Plaza và các game con **tinh tế, ít chữ, thay chữ bằng icon, phone-first**, rồi thêm tính năng xã hội cho bạn bè (online, nhắn tin, chat bàn, gọi thoại qua Messenger/Zalo). Sếp (gọi "Sếp", trả lời tiếng Việt dễ hiểu) duyệt commit + push sau mỗi mốc xong.
+- **Vừa xong (v248 → v292, đã kiểm)**: chi tiết từng bước nằm trong mục "Hiện tại cũ" dưới LICH-SU (các dòng v248…v292). Tóm tắt:
+  - Phân cấp thị giác + icon thay chữ: sảnh 2D, thẻ game, màn chờ/kết thúc Swim + Blocks, Reef (bể, Cửa hàng, Đơn hàng, Sách cá), mọi bảng nổi Plaza (Kho Vàng, Bạn bè, Cài đặt, Hồ sơ, Nhiệm vụ, Điểm danh, Vòng quay + Rương, hộp thông tin game, hướng dẫn lần đầu), HUD Blocks, sảnh LUMA CARD. Bộ icon chung `kit/icons.js` (`LpIc(tên)`), CSS chung `kit/ready.css`.
+  - Thanh trên to hơn ở sảnh 2D, Sảnh 3D và sảnh Poker (cao 78, tên 18, ví 17–19).
+  - **Bạn bè**: thẻ bạn gọn (online lần cuối, Chip/Vàng, mode đã chơi, hoạt động gần đây; mục bấm để mở), banner thả từ trên xuống khi bạn lên/xuống mạng hoặc có tin (`plaza/plaza.js` `frBanner`, và `kit/friends-live.js` cho Blocks/Swim/Reef/Poker), **nhắn tin 1-1** (tab Bạn bè, 300 ký tự, giữ 80 tin), **chat trong bàn Poker** (lưu 60 tin, nối vào khung chat có sẵn `#chatP`, bong bóng cạnh ghế), **gọi thoại = mở Messenger/Zalo của bạn** (Hồ sơ nhập `m.me/…`/số Zalo, khóa `ct`, chỉ bạn bè thấy; Sếp quyết **không tự làm voice/TURN**).
+  - Kiểm: `npm test` ĐẠT (Plaza 10, Reef 15, Blocks 38, Swim 36, Poker 182, Server 68 + 55), `audit-ui` sạch ở 360×640 / 390×844 / 412×915 cho các màn đã sửa. Máy chủ **đã deploy 22/12** (Worker version `722aca6d-222d-448b-9e81-b3e4e44d7502`).
+- **Chưa kiểm / dở (nói thẳng)**: chưa thử trên **điện thoại thật** (âm thanh, rung, FPS Android); chat bàn / nhắn tin / banner / Vàng trên thẻ bạn / liên hệ gọi thoại **chưa thử với 2 tài khoản thật** (chỉ thử bằng máy chủ giả trong trình duyệt + test Node); chưa quét chữ **trong bàn Poker** (nút FOLD/CALL, `#tbar`, `#actions`) và các tab Shop / Hạng / Mini của Poker; Sảnh 3D còn nhãn tên khu bằng chữ (cố ý giữ); thông báo bạn bè mới thăm dò mỗi 30 giây (chưa có đẩy thật); tab Thành tựu dùng chung dòng Nhiệm vụ nên chưa chỉnh riêng.
+- **Chờ Sếp**: chơi thử trên điện thoại thật; thử nhắn tin/chat bàn với một người bạn thật; chốt có muốn bỏ chữ tên khu ở Sảnh 3D không.
+- **Việc tiếp theo (theo thứ tự)**: 1. Quét icon/chữ trong bàn Poker + Shop/Hạng/Mini (chú ý `poker/game/skin.js` **không sửa**, tăng `BAN` ở `poker/sw.js` + `?v=` khi sửa mã Poker). 2. Thử hai tài khoản: nhắn tin, banner online/offline, chat bàn, nút Messenger/Zalo, thẻ bạn có Vàng. 3. Đo hiệu năng Android (Swim `?fps`, Sảnh 3D). 4. Phần còn lại của `docs/KE-HOACH-NANG-CAP.md` và `docs/KE-HOACH-CARD.md`; `docs/KE-HOACH-CHAT.md` (thông báo ngoài Plaza đã làm; chat bàn đã làm; voice đã đổi thành link Messenger/Zalo).
+- **Lệnh chạy và kiểm**: chạy thử `python -m http.server 8741 --bind 127.0.0.1` ở thư mục dự án (Plaza 2D: `/index.html?lobby=2d`, Poker `/poker/index.html`). Test tất cả (~8 giây): `PYTHONIOENCODING=utf-8 python D:\DUY.LUMA\LUMALab\KHO-TRI-THUC\cong-cu\gon.py -- npm test`. Tăng phiên bản sau mỗi sửa: `PYTHONIOENCODING=utf-8 python tools/bump.py --build [--poker] <tệp…>` rồi `node tools/kiem-tham-chieu.js` (kiểm tham chiếu, `?v=`, `#lpVer` == `BAN` trong `sw.js`). Kiểm giao diện: nạp `tools/audit-ui.js` bằng `eval(await (await fetch('/tools/audit-ui.js',{cache:'reload'})).text())` trong trang, ở 3 cỡ điện thoại. Deploy máy chủ: `cd server; npx wrangler deploy` (**cần Sếp cho phép từng lần** — hệ thống chặn lệnh deploy nếu chưa được cho phép rõ).
+- **Đừng vấp**: (1) Luật Sếp: dùng **icon có sẵn** của Plaza (Vàng `img/gold.webp`/`.goldI`, Chip `img/chip.webp`/`.chipI`), không tự vẽ icon cho cùng thứ; chỉ giữ chữ khi không thể rút gọn/thay bằng icon; chi tiết phụ giấu sau nút ⓘ hoặc chú thích khi chạm giữ; UI không đóng khung (chữ nổi, gạch chân). (2) `kit/aaa.css` có luật nút rất mạnh → dùng `html body …` chuỗi id hoặc `!important`. (3) Trình duyệt giữ cache sau sửa: xóa service worker + cache rồi `fetch(url,{cache:'reload'})` đúng URL có `?v=`; thử trong iframe cỡ điện thoại. (4) Không commit `server/BI-MAT.local.txt`, `.env`; không dùng tiền thật/chuyển tiền giữa người chơi (vì vậy tin nhắn **không đính kèm quà/tiền**). (5) `audit-ui` có báo giả đã biết: `.bxPad`, "ĐÈ NHAU/TRÀN RA NGOÀI MÀN" ở thẻ game dưới thanh nav, "XONG", `.rTop`, `.fBar.hungry`, `.vrow`. (6) Khi nhiều phiên cùng sửa một repo, chỉ `git add` tệp của mình. (7) Cuối mỗi mốc: cập nhật phần này, commit + push (Sếp luôn duyệt).
+- **Đọc thêm khi cần**: `CLAUDE.md` (luật dự án), `docs/THIET-KE-UI.md` (6 luật phân cấp thị giác + kiểm kê màn), `docs/KE-HOACH-CHAT.md`, `docs/KE-HOACH-CARD.md`, `docs/KE-HOACH-NANG-CAP.md`, `server/src/friends.js` (bạn bè, tin nhắn, `ct`, hoạt động `diffAct`), `server/src/room.js` (`chat`), `kit/friends-live.js`, `poker/game/chat.js`.
+- **Bộ nhớ Claude của dự án** (`C:\Users\Admin\.claude\projects\C--LUMALab-games-LUMA-PLAZA\memory\`) đã có: phone-first, luật Vàng Blocks, kiểm UI trước khi báo, UI không đóng khung, icon thay chữ, icon có sẵn.
+
+
+## Quyết định còn hiệu lực
+
+- 22/12: voice chat **không tự làm** (tốn TURN); dùng nút mở Messenger/Zalo của bạn bè. Chat bàn Poker **có lưu lịch sử** (60 tin).
+- 22/12: luật giao diện — icon có sẵn của Plaza, ít chữ nhất có thể, chi tiết phụ chạm mới hiện, phone-first (bộ nhớ `icon-thay-chu`, `icon-co-san`).
+
+- 21/12: điện thoại dọc là nền tảng chính; Vàng Blocks/Swim trần 35/ngày; 1 Vàng = 3000 chip một chiều; Swim thay ô Đấu trường.
+- 21/12: Sảnh 3D là mặc định, chốt phòng `7.8m`, bỏ `#dock`, đủ 9 khu tương tác trực tiếp; mục Poker đổi thành **LUMA CARD**.
+- 21/12: tắt tự động fullscreen (chỉ bật thủ công trong Cài đặt); giữ nguyên kiểu thẻ phòng cũ và ảnh nền gốc ở sảnh Poker.
+
+<!-- LICH-SU -->
+
+## Hiện tại cũ (đến `lpz-v292`, dời xuống lịch sử 22/12/2026 khi bàn giao)
 
 - **Git & deploy**: `master` đã push đến `lpz-v210`; commit `lpz-v211` (nhạc thích ứng + tài liệu) push cùng bản bàn giao này. Web live https://luma-plaza.github.io. Server deploy lại 22/12 (Worker version `a85ef12e-2e02-4a91-847e-8c550befdc9d`, chỉ thêm khóa thống kê `bs bu bd by`). Cache: `sw.js` `BAN='lpz-v211'`, `poker/sw.js` `lp-v70`; Blocks: `blocks.js?v=114`, `tetris.js?v=7`, `bot.js?v=1`, `blocks.css?v=108`.
 - **Vừa xong** (`npm test` ĐẠT hết: Plaza 10, Reef 15, Blocks 38, Swim 28, Poker 151, Server 61 + 35; kế hoạch ở `docs/KE-HOACH-BLOCKS.md` §11):
@@ -51,13 +79,7 @@
 - **Lệnh**: chạy thử `python -m http.server 8741 --bind 127.0.0.1` (Plaza 2D: `/index.html?lobby=2d`); test `python D:\DUY.LUMA\LUMALab\KHO-TRI-THUC\cong-cu\gon.py -- npm test`; tăng phiên bản `python tools/bump.py --build [--poker] <tệp…>` rồi `node tools/kiem-tham-chieu.js`; deploy server `cd server; npx wrangler deploy`.
 - **Đừng vấp**: `aaa.css` có luật nút rất mạnh (dùng nhiều id hoặc `!important`); trình duyệt giữ cache cũ sau sửa (xóa service worker + `fetch(url,{cache:'reload'})`); trình duyệt kiểm thử bật "giảm chuyển động" nên game tắt hiệu ứng/nguy hiểm (ghi đè `matchMedia`); mô phỏng vuốt cần stub `Element.prototype.setPointerCapture`. Không sửa `poker/game/skin.js`; không commit bí mật.
 
-## Quyết định còn hiệu lực
 
-- 21/12: điện thoại dọc là nền tảng chính; Vàng Blocks/Swim trần 35/ngày; 1 Vàng = 3000 chip một chiều; Swim thay ô Đấu trường.
-- 21/12: Sảnh 3D là mặc định, chốt phòng `7.8m`, bỏ `#dock`, đủ 9 khu tương tác trực tiếp; mục Poker đổi thành **LUMA CARD**.
-- 21/12: tắt tự động fullscreen (chỉ bật thủ công trong Cài đặt); giữ nguyên kiểu thẻ phòng cũ và ảnh nền gốc ở sảnh Poker.
-
-<!-- LICH-SU -->
 
 ## Hiện tại cũ (đến `lpz-v196`, dời xuống lịch sử 22/12/2026)
 
