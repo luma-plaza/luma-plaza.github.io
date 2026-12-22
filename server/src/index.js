@@ -1,7 +1,7 @@
 /* Máy chủ LUMA POKER (Cloudflare Worker + Durable Object).
  * Lấy khung từ Bí Trận Kỳ (server/src/index.js): đăng nhập Google + lưu tiến trình (vault.js), hộp góp ý (inbox.js).
  * Bàn chơi online (M4): Durable Object "TableRoom" (table-do.js + room.js) giữ bộ bài và chip của bàn, khác Bí Trận Kỳ.
- *   POST /room {mode: 'cash'|'sng', room: 'c1'…'s4', bots: [{seat,id,name,stack}]} → {code}  bàn 9 ghế, mời bạn bằng mã
+ *   POST /room {mode: 'cash'|'sng', room: 'c1'…'s4', bots: [{seat,id,name,stack,art,rk,ng:{lang,chat}}]} → {code}  bàn 9 ghế, mời bạn bằng mã
  *   GET  /room/<MÃ>                    → thông tin phòng
  *   GET  /room/<MÃ>/ws?k=…&n=…         → WebSocket vào bàn
  *   POST /p {c, k, a, …}               → bạn bè (friends.js): mã bạn, kết bạn, lời mời vào bàn
@@ -18,6 +18,14 @@ export { Vault, Inbox, TableRoom, PlayerBox, RankBook };
 
 import { cors, originOk } from './cors.js';
 
+// người máy mang từ bàn offline sang: chỉ nhận tiếng nói và độ nói (room.js botSit), giá trị lạ thì bỏ
+function botNg(g) {
+  const o = {};
+  if (g && (g.lang === 'vi' || g.lang === 'en')) o.lang = g.lang;
+  if (g && [0, 1, 2].includes(g.chat)) o.chat = g.chat;
+  return o.lang || 'chat' in o ? o : null;
+}
+
 async function handleRoom(req, env, url) {
   const h = cors(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: h });
@@ -26,7 +34,7 @@ async function handleRoom(req, env, url) {
   if (!m[1]) {
     if (req.method !== 'POST') return new Response('Không hỗ trợ', { status: 405, headers: h });
     let o = {}; try { o = await req.json(); } catch (e) {}
-    const bots = Array.isArray(o.bots) ? o.bots.slice(0, 8).map(b => ({ seat: b.seat | 0, id: String(b.id || '').slice(0, 20), name: String(b.name || '').slice(0, 18), stack: Math.floor(Number(b.stack)) || 0, art: String(b.art || '').slice(0, 12), rk: Math.max(0, Math.min(20, b.rk | 0)) })) : [];
+    const bots = Array.isArray(o.bots) ? o.bots.slice(0, 8).map(b => ({ seat: b.seat | 0, id: String(b.id || '').slice(0, 20), name: String(b.name || '').slice(0, 18), stack: Math.floor(Number(b.stack)) || 0, art: String(b.art || '').slice(0, 12), rk: Math.max(0, Math.min(20, b.rk | 0)), ng: botNg(b.ng) })) : [];
     const cfg = { mode: o.mode === 'sng' ? 'sng' : 'cash', room: String(o.room || '').slice(0, 4), bots };
     for (let t = 0; t < 5; t++) { // mã trùng thì thử mã khác
       const code = newCode(() => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296);
