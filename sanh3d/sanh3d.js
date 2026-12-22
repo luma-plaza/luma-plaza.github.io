@@ -9,6 +9,8 @@ const wrap = $('wrap'), cv = $('cv'), fade = $('fade'), toastEl = $('toast');
 const Q = new URLSearchParams(location.search);
 const STAY = Q.has('stay');                       // ?stay: không chuyển trang, bay xong thì lùi ra (để thử)
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches && !Q.has('motion');
+const MAU = Q.get('mau') === 'ban';                // ?mau=ban: góc mẫu Đợt 3 (bàn bài + sàn soi bóng) chờ Sếp duyệt, xem goc-mau.js
+let gocMau = null, soiLan = 0;
 const SLOW = Number(Q.get('slow')) || 1;           // ?slow=6: làm chậm để quay/chụp kiểm
 
 /* ---------- bố cục phòng (mét, Y-lên; camera nhìn về -z) ---------- */
@@ -317,9 +319,9 @@ function applyHL(dt, tt) {
     const pulse = .75 + .25 * Math.sin(tt * 6);
     const bm = bakedBy[s.id]; if (bm) bm.material.color.setScalar(1 + n * .9 * pulse);
     if (s.id === 'lucky') luckyMats.forEach(r => r.m.color.copy(r.c).multiplyScalar(1 + n * .6 * pulse));
-    (hlMeshes.get(s.id) || []).forEach(r => { r.m.emissive.copy(r.e).lerp(GLOW, n * .85 * pulse); r.m.emissiveIntensity = Math.max(r.i, .6) + n * 1.2; });
+    (hlMeshes.get(s.id) || []).forEach(r => { r.m.emissive.copy(r.e).lerp(GLOW, n * .85 * pulse * (r.k || 1)); r.m.emissiveIntensity = Math.max(r.i, .6) + n * 1.2 * (r.k || 1); });
   }
-  glowRings.forEach(r => { const a = hlAmt[r.userData.id] || 0; r.material.opacity = a * .9 + (1 - a) * (.1 + .08 * Math.sin(tt * 2 + r.position.x)); r.scale.setScalar(1 + a * .15 + .03 * Math.sin(tt * 3)); });
+  glowRings.forEach(r => { const a = hlAmt[r.userData.id] || 0; r.material.opacity = a * .9 + (gocMau ? 0 : 1 - a) * (.1 + .08 * Math.sin(tt * 2 + r.position.x)); r.scale.setScalar(1 + a * .15 + .03 * Math.sin(tt * 3)); });
 }
 
 /* ---------- màn tải VIP: tiến độ thật, nạp đủ texture trước khi hiện, biên dịch shader sẵn, mẹo xoay vòng, nạp nền sảnh 2D ---------- */
@@ -372,7 +374,7 @@ const bakedBy = {};
   updateLoader('Đang tải mô hình phòng 3D…');
   new GLTFLoader().load('./room/room.glb?v=91', gltf => {
     ldState.glb = 1; updateLoader('Đang tải texture ánh sáng…');
-    Promise.all([loadTex('./room/bake_shell.webp?v=91', 'tS'), loadTex('./room/bake_props.webp?v=91', 'tP')]).then(([tS, tP]) => {
+    Promise.all([loadTex('./room/bake_shell.webp?v=91', 'tS'), loadTex('./room/bake_props.webp?v=91', 'tP'), MAU ? import('./goc-mau.js?v=1') : null]).then(([tS, tP, mau]) => {
       gltf.scene.traverse(o => {
         if (!o.isMesh) return;
         const nm = o.name.replace(/\.?\d+$/, '');       // Blender thêm đuôi .001
@@ -385,6 +387,7 @@ const bakedBy = {};
         if (o.isMesh && !o.userData.dyn && !o.material.transparent && !o.material.isMeshBasicMaterial) o.visible = false;
       });
       chand.visible = false; scene.add(gltf.scene);
+      if (mau) { gocMau = mau.dungGocMau({renderer, scene, camera, STATIONS, room: gltf.scene, bakedBy, motes, giauGuong: [motes, bonbonChand, luckyWheel, gearSpin, ...fishes, ...glowRings].filter(Boolean), hlList: hlMeshes.get('poker'), RW, Z_BACK, Z_FRONT}); document.body.classList.add('mau'); TAGS.poker[1] = .5; TAGS.poker[2] = 1.95; tagSig = ''; }
       document.body.classList.add('baked');
       updateLoader('Đang tối ưu đồ họa GPU…');
       try { renderer.compile(scene, camera); renderer.render(scene, camera); } catch (_) {}
@@ -578,6 +581,7 @@ function frame(now) {
   curBx = (Math.sin(tt * .7) * .07 + tiltX) * idleMix;
   curBy = (Math.cos(tt * .5) * .05 - tiltY) * idleMix;
   camera.position.set(camPos.x + curBx, camPos.y + curBy, camPos.z); camera.lookAt(camLook);
+  if (gocMau) soiLan = gocMau.veGuong(lite);
   renderer.render(scene, camera);
   placeTags();
   frames++; const dtm = now - (frame.p || now); acc += dtm; worst = Math.max(worst, dtm); frame.p = now;
@@ -587,7 +591,7 @@ function frame(now) {
       if (avg < 13 && scale < MAXDPR) { if (++fast >= 4) { scale = Math.min(MAXDPR, scale + .15); resize(); fast = 0; } } else fast = 0; }
     if (!settled && !lite && scale <= .75 && avg > 26) { if (++liteN >= 3) { lite = true; if (showFps) console.info('Sảnh 3D: chế độ nhẹ tự bật'); } } else if (!lite) liteN = 0;
     motes.visible = scale > .8 && !reduced && !lite;
-    if (showFps) { const i = renderer.info.render; fpsEl.textContent = fps.toFixed(0) + ' fps  ' + avg.toFixed(1) + ' ms (tệ nhất ' + worst.toFixed(0) + ')\n' + i.calls + ' lệnh vẽ  ' + (i.triangles / 1000).toFixed(1) + 'k tam giác\nđộ nét ' + scale.toFixed(2) + 'x' + (settled ? '  [đứng yên 30]' : '') + (lite ? '  [nhẹ]' : ''); }
+    if (showFps) { const i = renderer.info.render, lv = i.calls + soiLan; fpsEl.textContent = fps.toFixed(0) + ' fps  ' + avg.toFixed(1) + ' ms (tệ nhất ' + worst.toFixed(0) + ')\n' + lv + ' lệnh vẽ  ' + (i.triangles / 1000).toFixed(1) + 'k tam giác\nđộ nét ' + scale.toFixed(2) + 'x' + (settled ? '  [đứng yên 30]' : '') + (lite ? '  [nhẹ]' : ''); }
     frames = 0; acc = 0; worst = 0;
   }
 }
@@ -660,7 +664,7 @@ let tagSig = '';
 refreshTags();
 function placeTags() {
   const r = cv.getBoundingClientRect(); const sig = camPos.x + ',' + camPos.y + ',' + camPos.z + ',' + camera.fov + ',' + r.width + ',' + hl; if (sig === tagSig) return; tagSig = sig;
-  for (const s of STATIONS) { tmp.set(s.x, TAGS[s.id][1], s.z).project(camera); const el = tagEls[s.id];
+  for (const s of STATIONS) { tmp.set(s.x, TAGS[s.id][1], s.z + (TAGS[s.id][2] || 0)).project(camera); const el = tagEls[s.id];
     const hw = el.offsetWidth / 2 + 8, px = Math.max(hw, Math.min(r.width - hw, (tmp.x + 1) / 2 * r.width));
     el.style.transform = 'translate(' + px.toFixed(1) + 'px,' + ((1 - tmp.y) / 2 * r.height).toFixed(1) + 'px) translate(-50%,-50%)'; el.classList.toggle('on', s.id === hl); }
 }

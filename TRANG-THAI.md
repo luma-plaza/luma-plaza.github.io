@@ -2,14 +2,14 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 22/12/2026, bởi Claude; web `lpz-v321`, Card `lp-v131`)
+## Hiện tại (cập nhật 22/12/2026, bởi Claude; web `lpz-v322`, Card `lp-v131`)
 
 - **Mục tiêu đang theo**: nâng cấp **chiều dọc** toàn Plaza lên tầm AAA (`docs/KE-HOACH-AAA.md`, Đợt 0–7); mở rộng nội dung để sau.
-- **Vừa xong, đã lên web 22/12** (bản web hiện tại: commit `b706840`, `lpz-v321`):
+- **Vừa xong, đã lên web 22/12** (bản trước góc mẫu: commit `b706840`, `lpz-v321`):
   - **Đợt B: bảng mở tại chỗ, về đúng sảnh** (`lpz-v321`): `kit/bang.js` mở Nhiệm vụ, Cài đặt, Bạn bè, tin nhắn ngay trên game; `sessionStorage.lpSanh` nhớ sảnh 2D/3D. Kèm vá `syncWallet` (`plaza/plaza.js`): số máy chủ từng đè mất Vàng kiếm ở game con khi đã đăng nhập Google, nay gửi phần chênh so với `lpSrvW`. `npm test` và 25 kịch bản `tools/thu-back.js` đạt; 18 tệp trên web khớp commit.
   - **LUMA SWIM 2** (Đợt 0–6 và phần máy tính của Đợt 7), **LUMA REEF Đợt 0–7**, **xem bạn chơi** ở cả 5 game. Bộ kiểm đạt, số đo ở `docs/KE-HOACH-SWIM-2.md`, `docs/KE-HOACH-REEF.md`.
-- **Đang dở**: không có mã dở. `.gitignore` còn một dòng trống thừa chưa commit, vô hại.
-- **Git**: `master` trên máy đã nhập đủ bản web, chỉ hơn web commit bàn giao. Bản kế tiếp là `lpz-v322`; `git fetch` trước khi đẩy.
+- **Chờ duyệt, đã đẩy lên web 22/12 (`lpz-v322`)**: **góc mẫu Đợt 3 Sảnh 3D** (bàn bài VIP, sàn đá đen soi bóng, ánh đêm, nhãn chỉ hiện chữ khi chạm), chỉ bật bằng `/sanh3d/index.html?mau=ban`; sảnh thường không đổi hình. Tệp: `sanh3d/goc-mau.js` (mới), `sanh3d/sanh3d.js`, `sanh3d/index.html`, `tools/xem-sanh.js` (mới), `index.html`, `sw.js`. Mọi phần của `npm test` và `tools/thu-back.js` đạt. Lệnh vẽ 119 → 162; chưa đo điện thoại. `.gitignore` còn một dòng trống thừa chưa commit, vô hại.
+- **Git**: `master` trên máy đã nhập đủ bản web, chỉ hơn web commit bàn giao. Bản kế tiếp là `lpz-v323`; `git fetch` trước khi đẩy.
 - **Chưa kiểm**:
   - Chưa game nào đo trên điện thoại thật; iPhone, mạng 4G, vuốt mép Back cũng chưa thử. Swim chưa bơi liên tục 10 phút.
   - Tiếng và nhạc của Swim, Reef, Bonbon chưa ai nghe bằng tai.
@@ -26,10 +26,11 @@
   4. Chơi Reef trên điện thoại: https://luma-plaza.github.io/fish/index.html ; xem nhanh cá lớn thêm `?mau=1` (bể thử, không đụng Vàng thật), xem ban đêm thêm `?gio=21`.
   5. Thử Đợt B trên điện thoại: vào Card từ sảnh 3D, mở Nhiệm vụ, đóng, bấm về Plaza (phải về đúng khu Card). Đã đăng nhập Google thì kiếm vài Vàng ở Blocks rồi về Plaza, Vàng phải còn.
   6. Duyệt hay không Đợt C: lần đầu vào mỗi khu giữ cảnh bay đầy đủ, các lần sau khoảng 1,2 giây; hết ván có gợi ý sang game còn Vàng hôm nay.
-- **Việc tiếp theo**: 1. Sửa Swim và Reef theo số đo và góp ý của Sếp, đóng Đợt 7 của cả hai. 2. Đợt C khi Sếp duyệt. 3. Đợt kế trong `docs/KE-HOACH-AAA.md`; cao trào Bonbon sau khi Sếp chơi thử.
+  7. Duyệt góc mẫu Đợt 3 trên điện thoại, https://luma-plaza.github.io/sanh3d/index.html?mau=ban&fps : đúng hướng thì em làm cả phòng, chưa đúng thì chỉnh góc này trước.
+- **Việc tiếp theo**: 0. Sếp duyệt góc mẫu thì làm cả Sảnh 3D (dựng lại bể cá, máy xếp hình, cổng bơi, đèn kẹo, két, ghế sofa, vòng quay cùng kiểu; rồi bỏ cờ `?mau`). 1. Sửa Swim và Reef theo số đo và góp ý của Sếp, đóng Đợt 7 của cả hai. 2. Đợt C khi Sếp duyệt. 3. Đợt kế trong `docs/KE-HOACH-AAA.md`; cao trào Bonbon sau khi Sếp chơi thử.
 - **Lệnh** (từ `C:\LUMALab\games\LUMA-PLAZA`):
   - Chạy thử: `python -m http.server 8741 --bind 127.0.0.1`. Kiểm: `npm test`.
-  - Xem và đo: `node tools/xem-swim.js|xem-reef.js|xem-bonbon.js|xem-look.js <thư-mục-ảnh>`; nút Back và bảng: `node tools/thu-back.js [kịch-bản] [lệch-cổng]`.
+  - Xem và đo: `node tools/xem-swim.js|xem-reef.js|xem-bonbon.js|xem-look.js <thư-mục-ảnh>`; Sảnh 3D: `node tools/xem-sanh.js <thư-mục-ảnh> [mau=ban]` (17 giây); nút Back và bảng: `node tools/thu-back.js [kịch-bản] [lệch-cổng]`.
   - Làm lại hình và tiếng Swim: xem `docs/KE-HOACH-SWIM-2.md`, công cụ ở `tools/blender/build_swim2.py`, `swim/tools/`.
   - Tăng phiên bản: `python tools/bump.py <tệp…> --build` (Poker: `--poker`), rồi `node tools/kiem-tham-chieu.js`.
   - Máy chủ: `cd server; npx wrangler deploy` (**xin Sếp từng lần**).
