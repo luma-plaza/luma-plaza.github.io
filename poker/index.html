@@ -15,7 +15,7 @@
 <title>LUMA POKER</title>
 <link rel="preload" href="fonts/baloo2-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="kit/kit.css">
-<link rel="stylesheet" href="game/game.css?v=16">
+<link rel="stylesheet" href="game/game.css?v=20">
 <link rel="stylesheet" href="game/plaza-bridge.css">
 <link rel="stylesheet" href="../kit/aaa.css?v=164">
 <script src="../kit/fullscreen.js?v=1"></script>
@@ -88,8 +88,8 @@
   <div class="lpage sub" id="pgRank" hidden><div class="ptop"><div class="pill p4"><i class="pi" data-ic="crown">🏆</i>XẾP HẠNG POKER</div><span class="pbal ptime" id="rkTime"></span></div><div id="rankBox"></div></div>
   <div class="lpage sub" id="pgMini" hidden><div class="ptop"><div class="pill p2"><i class="pi" data-ic="mini">🎰</i>MINI-GAME POKER</div></div><div id="miniList"></div></div>
   <nav id="ltabs">
-    <button data-pg="Shop"><i>🛍</i>Shop Poker</button><button data-pg="Quest"><i>🎯</i>Nhiệm vụ</button><button data-pg="Home" class="mid"><i>♠</i>Sảnh Poker</button>
-    <button data-pg="Rank"><i>🏆</i>Hạng Poker</button><button data-pg="Mini"><i>🎰</i>Mini Poker</button>
+    <button data-pg="Shop"><i>🛍</i>Shop</button><button data-pg="Quest"><i>🎯</i>Nhiệm vụ</button><button data-pg="Home" class="mid"><i>♠</i>Sảnh</button>
+    <button data-pg="Rank"><i>🏆</i>Hạng</button><button data-pg="Mini"><i>🎰</i>Mini</button>
   </nav>
 </section>
 
@@ -106,7 +106,7 @@
   <div id="cards"></div>
   <div id="heroCards"></div>
   <div id="meter"></div>
-  <div id="dSay"></div><button id="dTip">Tip cho dealer</button>
+  <div id="dSay"></div><button id="dTip" aria-label="Tip cho dealer"><i class="chipI"></i>Tip</button>
   <div id="tSide"><div id="tFan"><button id="tChat" aria-label="Cảm xúc và trò chuyện"><svg class="li"><use href="#li-chat"/></svg><small>Trò chuyện</small></button><button id="tHands" aria-label="Thứ hạng bài"><svg class="li"><use href="#li-cards"/></svg><small>Thứ hạng bài</small></button><button id="tCoach" aria-label="AI Tool"><svg class="li"><use href="#li-ai"/></svg><small>AI Tool</small></button><button id="tSlot" aria-label="Mini-game"><svg class="li"><use href="#li-dice"/></svg><small>Mini-game</small></button></div>
     <button id="tMore" aria-label="Thêm"><svg class="li"><use href="#li-more"/></svg></button></div>
   <div id="handsP"><button class="px" id="handsX" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button><h4>Thứ hạng bài</h4><div id="handsL"></div></div>
@@ -114,7 +114,7 @@
   
   <button id="coach" hidden></button>
   <div id="coachP"><div class="ctabs"><button data-k="now" class="on">Lượt này</button><button data-k="rev">Ván vừa rồi</button><button data-k="opp">Đối thủ</button><button data-k="learn">Bài học</button><button data-k="vip" class="vipT">VIP</button><button class="px" id="coachX" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button></div><div id="coachL"></div><div id="coachTerm"></div><div class="cFoot"><label class="cOn"><input type="checkbox" id="coachOn">Bật AI Tool trong ván</label><span id="coachQ"></span></div></div>
-  <div id="tbar"><button id="tLeave">‹ Rời bàn</button><button id="tSet">⚙</button><div class="info" id="tInfo"></div></div>
+  <div id="tbar"><button id="tLeave" aria-label="Rời bàn"><svg class="li"><use href="#li-back"/></svg></button><button id="tSet" aria-label="Cài đặt">⚙</button><div class="info" id="tInfo"></div></div>
   <div id="tHint" hidden></div><button id="sngGo" hidden></button><div id="seatMenu" hidden></div><div id="onNet" hidden>Mất kết nối · đang nối lại…</div><div id="onWait" hidden>Bàn đủ người · bạn đang chờ ghế, vào từ ván sau</div>
   <div id="preAct" hidden><label><input type="checkbox" id="preCF">Xem / Bỏ</label><label><input type="checkbox" id="preCA">Theo mọi mức</label></div>
   <div id="raisePanel"><div id="rTip"></div><div id="rQuick"></div><div id="rTrack"><div id="rFill"></div><div id="rVal"></div><button id="rOk">OK</button></div></div>
@@ -274,14 +274,14 @@
 <script src="game/fx.js?v=3"></script>
 <script src="game/depth.js?v=7"></script>
 <script src="game/pwa.js"></script>
-<script src="game/app.js?v=26"></script>
-<script src="game/extra.js?v=2"></script>
-<script src="game/extra2.js?v=4"></script>
+<script src="game/app.js?v=27"></script>
+<script src="game/extra.js?v=3"></script>
+<script src="game/extra2.js?v=5"></script>
 <script src="game/skin.js"></script>
 <script src="game/touch.js?v=2"></script>
 <script src="game/hoso.js"></script>
 <script src="game/nem.js?v=3"></script>
-<script src="game/vang.js?v=3"></script><script src="game/thay.js?v=3"></script>
+<script src="game/vang.js?v=3"></script><script src="game/thay.js?v=4"></script>
 <script src="game/online.js?v=4"></script>
 <script src="game/friends.js"></script>
 <script src="game/tinhhuong.js?v=1"></script>

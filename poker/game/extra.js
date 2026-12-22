@@ -142,7 +142,7 @@
       ECO.equip(W(), id); save(); S('gem'); LP.toast('Đã mua và dùng'); paintShop(); A.paintLobby();
     });
     $('shopList').querySelectorAll('[data-eq]').forEach(b => b.onclick = () => { ECO.equip(W(), b.dataset.eq); save(); S('tap'); paintShop(); });
-    $('shNote').textContent = shopCat === 'throw' ? 'Ném vào người chơi khác trong bàn. Mỗi lần ném trả chip theo mức cược của bàn (BB = big blind).' : 'Mua bằng vàng. Bấm vào số vàng ở sảnh để xem cách kiếm thêm.';
+    $('shNote').textContent = shopCat === 'throw' ? 'Ném vào người khác trong bàn · giá theo BB của bàn' : '';
   }
 
   // ---------- xếp hạng tuần: huy hiệu hạng, bục 3 người đầu, danh sách ----------
@@ -165,7 +165,7 @@
     $('rankBox').innerHTML = `<div class="rcard"><div class="tier t${b.tier}"><span>${L.tiers[b.tier]}</span></div><div class="rci"><small>Hạng của bạn</small><b>${b.rank}<i>/${L.size}</i></b><em>${goal}</em></div>
         <div class="rcg"><small>Thưởng</small><b><i class="chipI"></i>${fmt(me.score > 0 ? L.reward(b.rank) : 0)}</b></div></div>
       <div class="podium">${pod}</div>
-      <div class="rlegend"><span class="up">▲ Top ${L.up} lên hạng</span><span>Tính theo chip lãi trong tuần</span><span class="down">${L.down} cuối xuống ▼</span></div>
+      <div class="rlegend"><span class="up">▲ Top ${L.up}</span><span>Chip lãi trong tuần</span><span class="down">${L.down} cuối ▼</span></div>
       <div class="rlist glass">${rs.slice(3).map(row).join('')}</div>${b.rank > 3 ? row(me).replace('rrow ', 'rrow pin ') : ''}`;
     $('rankBox').querySelectorAll('.rav').forEach(el => A.avatarStyle(el, { art: el.dataset.art, name: '?', ci: 1 }));
   }

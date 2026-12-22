@@ -5,7 +5,11 @@
 (function () {
   const out = [], vw = innerWidth, vh = innerHeight;
   const vis = e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e);
-    return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && !e.closest('[hidden]'); };
+    if (!(r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && !e.closest('[hidden]'))) return false;
+    // bảng đang đóng kiểu "mờ hẳn + không bấm được" (opacity 0 ở chính nó hoặc tổ tiên) thì coi như ẩn
+    if (s.pointerEvents === 'none' && (r.bottom <= 0 || r.top >= vh || r.right <= 0 || r.left >= vw)) return false; // bảng đóng trượt ra ngoài màn
+    if (s.pointerEvents === 'none') for (let p = e; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).opacity === '0') return false;
+    return true; };
   const name = e => (e.id ? '#' + e.id : '') + (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/).join('.') : '') || e.tagName;
   const label = e => name(e) + ' "' + (e.getAttribute('aria-label') || e.textContent || '').trim().slice(0, 18) + '"';
   const btns = [...document.querySelectorAll('button,a[href],[role=button],input,label')].filter(e => vis(e) && !e.closest('.sr'));

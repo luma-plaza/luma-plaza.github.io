@@ -65,14 +65,14 @@
   G.onTell = (i, p, t) => { tells.push({ seat: i, key: keyOf(i), text: t.text }); };
   G.onHeroTurn = L => {
     if (!on()) return;
-    if (!allowed()) { showChip(`<i>AI TOOL</i><b>HẾT LƯỢT</b><small>Hết ${AI.FREE_PER_DAY} ván miễn phí hôm nay · Mua VIP ›</small>`, 'lock'); return; }
+    if (!allowed()) { showChip(`<i aria-label="AI Tool"><svg class="li"><use href="#li-ai"/></svg></i><b>HẾT LƯỢT</b><small>Hết ${AI.FREE_PER_DAY} ván miễn phí hôm nay · Mua VIP ›</small>`, 'lock'); return; }
     // tính sau một nhịp để nút bấm hiện ra trước
     setTimeout(() => {
       if (G.L !== L || $('actions').classList.contains('off')) return;
       adv = ask(L); if (!adv) return;
       if (!usedHere()) { if (!AI.use(ai, Date.now(), handId)) { adv = null; return; } saveAi(); }
       const b = adv.best;
-      showChip(`<i>AI TOOL</i><b>NÊN ${VERB[b]}</b><small>${adv.street === 'preflop' ? 'Bài ' + adv.chen + '/20 · ' + adv.pos.name : 'Thắng ' + Math.round(adv.eqA * 100) + '%' + (adv.toCall ? ' · cần ' + Math.round(adv.need * 100) + '%' : '')}</small>`, 'b-' + b);
+      showChip(`<i aria-label="AI Tool"><svg class="li"><use href="#li-ai"/></svg></i><b>NÊN ${VERB[b]}</b><small>${adv.street === 'preflop' ? 'Bài ' + adv.chen + '/20 · ' + adv.pos.name : 'Thắng ' + Math.round(adv.eqA * 100) + '%' + (adv.toCall ? ' · cần ' + Math.round(adv.need * 100) + '%' : '')}</small>`, 'b-' + b);
       $(BTN[b]).classList.add('coachHint');
       if (b === 'raise' && adv.to) G.coachTo = adv.to;
       if ($('coachP').classList.contains('on')) paint();

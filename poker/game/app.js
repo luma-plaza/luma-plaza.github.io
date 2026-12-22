@@ -200,7 +200,7 @@
   }
   function paintSeat(i) {
     const s = $('seat' + i), p = G.people[i], t = G.T.seats[i];
-    if (!p || !t) { s.className = 'seat empty'; s.querySelector('.nm').textContent = ''; s.querySelector('.stk').textContent = 'Mời'; const av = s.querySelector('.av'); av.style.backgroundImage = ''; av.innerHTML = '<span class="plus">+</span>'; s.querySelector('.lv').hidden = true; return; }
+    if (!p || !t) { s.className = 'seat empty'; s.querySelector('.nm').textContent = ''; s.querySelector('.stk').textContent = ''; const av = s.querySelector('.av'); av.style.backgroundImage = ''; av.innerHTML = '<span class="plus">+</span>'; s.querySelector('.lv').hidden = true; return; }
     avatarStyle(s.querySelector('.av'), p);
     s.querySelector('.nm').textContent = i === HERO && !G.spectate ? heroName() : p.name;
     const lv = s.querySelector('.lv'); lv.textContent = p.lv || ''; lv.hidden = !p.lv; lv.className = 'lv' + (p.lv >= 30 ? ' star' : p.lv >= 15 ? '' : ' blue');
@@ -945,10 +945,10 @@
     $('tInfo').innerHTML = G.mode === 'online' ? (G.onlineInfo ? G.onlineInfo() : '')
       : G.mode === 'sng' && !G.sng.started ? `${G.room.name}<br>Chờ bắt đầu · phí <b>${fmt(G.sng.fee)}</b>`
       : G.mode === 'sng' && G.sng.greed
-      ? `Hũ Tham Lam · ${G.room.name}<br>Còn <b>${G.sng.alive}/${G.sng.size}</b> · Top ${G.sng.top} có thưởng · Blind <b>${fmt(T.sb)}/${fmt(T.bb)}</b>`
+      ? `Hũ Tham Lam · ${G.room.name}<br>Còn <b>${G.sng.alive}/${G.sng.size}</b> · Top ${G.sng.top} · <i class="chipI"></i><b>${fmt(T.sb)}/${fmt(T.bb)}</b>`
       : G.mode === 'sng'
-      ? `Sit & Go · cấp <b>${G.sng.lvl + 1}</b><br>Blind <b>${fmt(T.sb)}/${fmt(T.bb)}</b>${T.ante ? ' · ante ' + T.ante : ''} · còn ${T.seats.filter(s => s && s.stack > 0).length}/${G.sng.size}`
-      : `${G.room.name}<br>Blind <b>${fmt(T.sb)}/${fmt(T.bb)}</b> · ván ${T.handNo}`;
+      ? `Sit & Go · cấp <b>${G.sng.lvl + 1}</b><br><i class="chipI"></i><b>${fmt(T.sb)}/${fmt(T.bb)}</b>${T.ante ? ' · ante ' + T.ante : ''} · còn ${T.seats.filter(s => s && s.stack > 0).length}/${G.sng.size}`
+      : `<small>${G.room.name}</small><i class="chipI"></i><b>${fmt(T.sb)}/${fmt(T.bb)}</b> <em>#${T.handNo}</em>`;
   }
   const animateInfo = updateInfo;
 

@@ -205,7 +205,7 @@
   const HR = [['Thùng phá sảnh', [48, 44, 40, 36, 32]], ['Tứ quý', [48, 49, 50, 51, 44]], ['Cù lũ', [44, 45, 46, 40, 41]], ['Thùng', [49, 37, 25, 21, 9]], ['Sảnh', [36, 33, 30, 27, 24]],
     ['Sám cô', [32, 33, 34, 48, 21]], ['Thú (hai đôi)', [44, 45, 28, 29, 50]], ['Đôi', [40, 41, 51, 26, 13]], ['Mậu thầu', [48, 41, 34, 19, 8]]];
   $('handsL').innerHTML = HR.map(([n, cs], k) => `<div><b>${9 - k}. ${n}</b><span>${cs.map(c => mini(c)).join('')}</span></div>`).join('');
-  $('tHands').onclick = e => { e.stopPropagation(); $('chatP').classList.remove('on'); $('handsP').classList.toggle('on'); S('tap'); };
+  $('tHands').onclick = e => { e.stopPropagation(); $('tSide').classList.remove('open'); $('chatP').classList.remove('on'); $('handsP').classList.toggle('on'); S('tap'); };
   const EMO = ['😀', '😂', '😎', '🤔', '😱', '😤', '😭', '🥳', '😴', '🤑', '😇', '🙄', '😡', '🤯', '😏', '👍', '👏', '🙏', '🔥', '💰', '🍀', '💪', '🫡', '🤝'];
   const TXT = ['Xin chào!', 'Bài đẹp!', 'Cảm ơn!', 'Chơi hay!', 'Quá may!', 'Nhanh tay lên!', 'Bluff à?', 'Cố lên!', 'Ối!', 'Tuyệt vời!', 'Bỏ bài hay đấy', 'Sát nút!', 'Rất tiếc!', 'Haha', 'Chúc may mắn!', 'Tạm biệt!'];
   let ctab = 'emo';
@@ -228,7 +228,7 @@
     $('chatL').querySelectorAll('button').forEach(b => b.onclick = () => { $('chatP').classList.remove('on'); if (G.mode === 'online' && G.sendChat) { G.sendChat(b.textContent); return; } say(A.HERO, b.textContent, ctab === 'emo'); botReply(b.textContent); });
   }
   document.querySelectorAll('#chatP .ctabs button').forEach(b => b.onclick = e => { e.stopPropagation(); ctab = b.dataset.c; paintChat(); });
-  $('tChat').onclick = e => { e.stopPropagation(); $('handsP').classList.remove('on'); $('chatP').classList.toggle('on'); paintChat(); S('tap'); };
+  $('tChat').onclick = e => { e.stopPropagation(); $('tSide').classList.remove('open'); $('handsP').classList.remove('on'); $('chatP').classList.toggle('on'); paintChat(); S('tap'); };
   $('table').addEventListener('click', e => { if (!e.target.closest('#chatP,#handsP,#tSide')) { $('chatP').classList.remove('on'); $('handsP').classList.remove('on'); } });
   G.seatSay = (i, t, e) => say(i, t, e);
   function say(i, text, emo) {
