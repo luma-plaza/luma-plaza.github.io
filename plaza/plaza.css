@@ -525,3 +525,41 @@ html body #stage .avPopIn .avPick.avAdd{outline:2px solid #e8b84a!important;outl
 /* hai biểu ngữ đầu trang: nhỏ, nhạt hơn thẻ game (việc phụ) */
 #pgHome .gdBan,#pgHome .evBan{min-height:44px}
 #pgHome .gdBan small,#pgHome .evBan em{opacity:.75}
+
+/* ===== bảng nổi: biểu tượng thay chữ, giải thích ẩn sau nút ⓘ ===== */
+.infoBtn{display:inline-grid;place-items:center;width:32px;height:32px;margin-left:4px;padding:0;vertical-align:middle;background:none!important;border:0!important;box-shadow:none!important;color:var(--gray-2)}
+.infoBtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.infoBtn[aria-expanded=true]{color:var(--gold-0)}
+.balBox{text-align:center}.balBox b{justify-content:center;font-size:24px}
+#stage .gx{min-height:48px}
+
+.ib{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.frMe{justify-content:space-between;gap:4px}
+.frMe b{text-align:center;font-size:21px}
+#stage .frMe button,#stage .frAdd button{display:inline-grid;place-items:center;width:46px;min-width:46px;padding:0;background:none!important;border:0!important;box-shadow:none!important;color:var(--gray-1)}
+#stage .frAdd button.gold{color:var(--gold-0)}
+html body .infoBtn{background:none!important;border:0!important;box-shadow:none!important;border-radius:50%!important}
+
+/* ===== Cài đặt: công tắc là biểu tượng (chạm bật/tắt, sáng vàng khi bật) ===== */
+.tgls{display:flex;justify-content:space-between;gap:6px;margin:6px 0 4px}
+.tgl{position:relative;flex:1;display:grid;place-items:center;min-height:52px;border-radius:14px;color:#7f93aa;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tgl input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.tgl .ib{width:26px;height:26px;transition:color .15s,filter .15s}
+.tgl:has(input:checked){color:var(--gold-0)}
+.tgl:has(input:checked) .ib{filter:drop-shadow(0 0 8px rgba(255,214,120,.6))}
+.tgl:has(input:checked)::after{content:'';position:absolute;left:30%;right:30%;bottom:5px;height:2px;border-radius:2px;background:var(--gold-0)}
+.tgl:has(input:focus-visible){outline:2px solid var(--gold-1);outline-offset:-2px}
+.vols{display:grid;gap:2px;margin:4px 0 8px}
+.vrow{display:flex;align-items:center;gap:12px;min-height:44px;color:#9dc3dc}
+.vrow .ib{width:22px;height:22px;flex:none}
+.vrow .vol{flex:1}
+.acts{display:flex;margin-top:8px;border-top:1px solid rgba(255,255,255,.1)}
+#stage .acts button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:60px;padding:8px 2px;background:none!important;border:0!important;box-shadow:none!important;color:#b7d3e6!important;font:600 11px/1 var(--font);letter-spacing:.02em}
+#stage .acts button+button{border-left:1px solid rgba(255,255,255,.1)!important}
+#stage .acts .ib{width:24px;height:24px}
+#pfAch{display:flex;align-items:center;justify-content:center;gap:8px}#pfAch .ib{width:20px;height:20px}
+#pfNameSave{color:var(--gold-0)!important;background:none!important;border:0!important;box-shadow:none!important}
+html body .infoBtn{width:44px;height:44px;margin:-6px 0 -6px 2px}
+html body .ovl .px{width:44px;height:44px;min-width:44px;min-height:44px}
+html body .ovl .px{width:44px!important;height:44px!important;min-height:44px!important}
+html body #stage #btnFullscreen{background:none!important}

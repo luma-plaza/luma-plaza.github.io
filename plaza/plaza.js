@@ -374,7 +374,7 @@
     h += `<div class="dsec"><span>Bạn bè Plaza</span><small>${friends.length} người</small></div>`;
     h += friends.length
       ? friends.map(f => row(Object.assign({ st: status(f) }, f), (f.room ? `<button class="gold" data-a="go" data-r="${esc(f.room.code)}">Vào cùng</button>` : '') + '<button class="frX" data-a="rm" aria-label="Hủy kết bạn">×</button>')).join('')
-      : '<p class="frEmpty">Chưa có bạn nào. Gửi mã 8 chữ của bạn cho bạn bè, hoặc nhập mã của họ ở trên (dùng chung cho cả LUMA POKER).</p>';
+      : '<p class="frEmpty">Chưa có bạn nào. Gửi mã của bạn, hoặc nhập mã của họ ở trên.</p>';
     if ((frData.reqOut || []).length) h += `<p class="frEmpty">Đang chờ ${frData.reqOut.length} người đồng ý.</p>`;
     L.innerHTML = h;
     L.querySelectorAll('.frRow').forEach(r => r.onclick = e => { // chạm vào hàng (không phải nút) → thẻ chi tiết của bạn
@@ -599,11 +599,12 @@
     $('mGold').textContent = C.fmt(st.gold);
     $('mChips').textContent = C.fmt(st.chips);
     $('exList').innerHTML = C.EXCHANGE.map(x => `<button class="gx${st.gold >= x.gold ? '' : ' poor'}" data-ex="${x.id}">
-      <span><i class="goldI"></i>${x.gold} vàng</span><em>→</em><b><i class="chipI"></i>${C.fmt(x.chips)} chip</b>
+      <span><i class="goldI"></i>${x.gold}</span><em>→</em><b><i class="chipI"></i>${C.fmt(x.chips)}</b>
     </button>`).join('');
     $('exList').querySelectorAll('[data-ex]').forEach(b => {
       b.onclick = () => exchange(b.dataset.ex, b);
     });
+    $('vInfo').onclick = () => { const s = $('vSub'); s.hidden = !s.hidden; $('vInfo').setAttribute('aria-expanded', !s.hidden); };
     const cap = $('capBox');
     if (loggedIn() && st.cap) {
       cap.hidden = false;
@@ -732,7 +733,7 @@
     pickAv = heroArt();
     $('pfAv').style.backgroundImage = `url(${avatarUrl(pickAv)})`;
     $('pfNameIn').value = heroName();
-    $('pfSub').textContent = `Cấp Plaza ${prog.lv} · còn ${prog.left} điểm · dùng chung mọi game`;
+    $('pfSub').textContent = `Cấp ${prog.lv} · còn ${prog.left} điểm`;
     paintAvGrid(); $('avPop').hidden = true;
     $('pfXp').style.width = prog.pct + '%';
     if (LQ) {
@@ -1108,7 +1109,7 @@
     if ($('oGuide')) $('oGuide').onchange = () => { GD.setEnabled($('oGuide').checked); paintGuideBanner(); toParent({ guide: GD.enabled() ? 1 : 0 }); toast(GD.enabled() ? 'Đã bật hướng dẫn gợi ý.' : 'Đã tắt hướng dẫn. Bật lại bất cứ lúc nào trong Cài đặt.'); };
     if ($('btnFullscreen')) {
       const fsDoc = () => { try { return (window.top && window.top.document) || document; } catch (e) { return document; } };
-      const syncFs = () => { const d = fsDoc(); $('btnFullscreen').textContent = (d.fullscreenElement || d.webkitFullscreenElement) ? 'Thoát toàn màn hình' : 'Toàn màn hình'; };
+      const syncFs = () => { const d = fsDoc(); const on = !!(d.fullscreenElement || d.webkitFullscreenElement), sp = $('btnFullscreen').querySelector('span'); if (sp) sp.textContent = on ? 'Thu nhỏ' : 'Toàn màn hình'; $('btnFullscreen').setAttribute('aria-label', on ? 'Thoát toàn màn hình' : 'Toàn màn hình'); };
       $('btnFullscreen').onclick = () => {
         const d = fsDoc(), root = d.documentElement;
         if (d.fullscreenElement || d.webkitFullscreenElement) {

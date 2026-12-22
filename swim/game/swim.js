@@ -1042,8 +1042,10 @@ const pickId = () => { const p = lsJ(K_PICK); return p && owned().includes(p) ? 
 function paintFish() { applySprite(); if (typeof MV === 'undefined' || !MV.body) return; const id = pickId(); MV.body.color.set(FISH_COL[id] || '#ffffff').lerp(new THREE.Color('#ffffff'), id === 'none' ? 1 : .3); }
 function pickerHtml() {
   const ids = ['none'].concat(owned()), cur = pickId(), p = R.PERKS[cur], pw = powerOf(cur), ln = cur === 'none' ? [] : R.perkLines(cur, pw);
-  return '<div class="pick">' + ids.map(id => '<button data-f="' + id + '" class="' + (id === cur ? 'on' : '') + '" style="--c:' + (FISH_COL[id] || '#fff') + '">' + (id === 'none' ? 'Mặc định' : R.PERKS[id].name.replace('Cá ', '')) + '</button>').join('') + '</div>' +
-    '<p class="perk">' + (cur === 'none' ? (ids.length === 1 ? 'Nuôi cá trong LUMA Hồ Cá để mở kỹ năng' : 'Chọn cá để dùng kỹ năng riêng') : '<b>' + p.text + '</b>' + (pw > 1 ? ' · cá hiếm' : '') + (ln.length ? ' · ' + ln.join(' · ') : '')) + '</p>';
+  const sheet = v => (v === 'silver' || v === 'crystal' ? 'normal' : (v || 'normal'));
+  const face = id => id === 'none' ? LpIc('fish') : '<img src="../fish/sprites/' + id + '-' + sheet(bestVar[id]) + '.webp" alt="" draggable="false">';
+  return '<div class="fishPick" role="group" aria-label="Chọn cá">' + ids.map(id => '<button type="button" data-f="' + id + '" class="' + (id === cur ? 'on' : '') + '" aria-pressed="' + (id === cur) + '" aria-label="' + (id === 'none' ? 'Cá mặc định' : R.PERKS[id].name) + '" style="--c:' + (FISH_COL[id] || '#cfe3f2') + '">' + face(id) + '</button>').join('') + '</div>' +
+    '<p class="perk"><b>' + (cur === 'none' ? 'Cá mặc định' : p.name) + '</b>' + (cur === 'none' ? (ids.length === 1 ? ' · nuôi cá ở Reef để mở kỹ năng' : '') : ' · ' + p.text + (pw > 1 ? ' · hiếm' : '') + (ln.length ? ' · ' + ln.join(' · ') : '')) + '</p>';
 }
 function statsHtml() {
   if (!save.games) return '';
@@ -1056,7 +1058,7 @@ function showReady() {
   const dist = row(R.REWARD_TIERS, t => '<span>' + fmt(t.score) + ' m <b>+' + t.gold + '</b></span>'), pearl = row(R.PEARL_TIERS, t => '<span>' + t.pearls + ' ngọc <b>+' + t.gold + '</b></span>');
   const cap = R.DAILY_GOLD_CAP, got = Math.min(cap, save.goldToday), pct = Math.round(got / cap * 100);
   overlay('<div class="menuHero"><h2>LUMA SWIM</h2></div>' +
-    '<p class="rdyTag">Bơi dưới nước, né chướng ngại, ăn ngọc trai</p>' + pickerHtml() +
+    '<p class="rdyTag">Chọn cá để nhận kỹ năng thưởng</p>' + pickerHtml() +
     '<div class="rdyDay"><div class="rdyDayRow"><span>Vàng hôm nay</span><b>' + got + '<small> / ' + cap + '</small></b></div><div class="rdyBar"><i style="width:' + pct + '%"></i></div>' +
     '<button type="button" class="rdyLink" id="tierTog" aria-expanded="false">Xem mốc thưởng</button>' +
     '<div class="rdyTiers" id="rdyTiers" hidden><div class="rdyTl"><em>Quãng đường</em>' + dist + '</div><div class="rdyTl"><em>Ngọc trai</em>' + pearl + '</div></div></div>' +
@@ -1068,7 +1070,7 @@ function showReady() {
   $('prBtn').onclick = showPractice;
   $('dayBtn').onclick = () => { if (R.dailyAvailable(save, todayIso())) showDailyIntro(); else toast('Hôm nay bạn đã bơi thử thách rồi: ' + fmt(save.daily.score) + ' m. Mai có đường mới!'); };
   $('tierTog').onclick = () => { const t = $('rdyTiers'), open = t.hidden; t.hidden = !open; $('tierTog').setAttribute('aria-expanded', open); $('tierTog').textContent = open ? 'Ẩn mốc thưởng' : 'Xem mốc thưởng'; };
-  document.querySelectorAll('.pick:not(.tabs) button').forEach(b => b.onclick = () => { lsSet(K_PICK, b.dataset.f); paintFish(); showReady(); });
+  document.querySelectorAll('.fishPick button').forEach(b => b.onclick = () => { lsSet(K_PICK, b.dataset.f); paintFish(); showReady(); });
 }
 let shopCat = 'trail', confirmId = null, confirmT = 0;
 function showShop() {

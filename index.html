@@ -15,7 +15,7 @@
 <title>LUMA PLAZA</title>
 <link rel="preload" href="fonts/baloo2-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="kit/kit.css?v=97">
-<link rel="stylesheet" href="plaza/plaza.css?v=111">
+<link rel="stylesheet" href="plaza/plaza.css?v=117">
 <link rel="stylesheet" href="kit/aaa.css?v=159">
 <script src="kit/fullscreen.js?v=1"></script>
 <script src="kit/dragscroll.js?v=1"></script>
@@ -90,7 +90,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
       </div>
     </div>
 
-    <div id="lpVer" style="text-align:center;padding:4px 0 6px;font:600 10.5px/1 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:.05em;color:rgba(255,244,210,.52);text-shadow:0 1px 3px #000">v0.3.0 · build lpz-v256</div>
+    <div id="lpVer" style="text-align:center;padding:4px 0 6px;font:600 10.5px/1 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:.05em;color:rgba(255,244,210,.52);text-shadow:0 1px 3px #000">v0.3.0 · build lpz-v265</div>
     <!-- Thanh 5 thẻ đáy ghi rõ Plaza -->
     <nav id="ltabs" aria-label="Điều hướng LUMA Plaza">
       <button data-tab="vault"><span class="ti" style="background-image:url(img/i6-chest.webp)"></span>Kho Vàng</button>
@@ -142,13 +142,12 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
   <div class="ovl" id="vaultOvl" hidden>
     <div class="panel goldP">
       <button class="px" data-close="vaultOvl" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>
-      <h2>Kho Vàng Plaza</h2>
+      <h2>Kho Vàng <button type="button" class="infoBtn" id="vInfo" aria-label="Giải thích Kho Vàng" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button></h2>
       <div class="balRow">
-        <div class="balBox"><small>Vàng chung Plaza</small><b><i class="goldI"></i><span id="mGold">0</span></b></div>
-        <div class="balBox"><small>Chip Poker</small><b><i class="chipI"></i><span id="mChips">0</span></b></div>
+        <div class="balBox" aria-label="Vàng chung Plaza"><b><i class="goldI"></i><span id="mGold">0</span></b></div>
+        <div class="balBox" aria-label="Chip Poker"><b><i class="chipI"></i><span id="mChips">0</span></b></div>
       </div>
-      <p class="gsub">Vàng dùng mua đồ trang trí, AI Tool VIP hoặc đổi một chiều sang Chip Poker. Chip không đổi ngược thành Vàng.</p>
-      <h3>Đổi Vàng → Chip Poker</h3>
+      <p class="gsub" id="vSub" hidden>Vàng chung toàn Plaza: mua đồ trang trí, AI Tool VIP hoặc đổi một chiều sang Chip Poker. Chip không đổi ngược thành Vàng.</p>
       <div class="gxs" id="exList"></div>
       <div class="capBox" id="capBox" hidden></div>
     </div>
@@ -159,8 +158,8 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
     <div class="panel frP">
       <button class="px" data-close="friendsOvl" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>
       <h2>Bạn bè Plaza</h2>
-      <div class="frMe"><small>Mã bạn của bạn</small><b id="frMyCode">…</b><button id="frCopy">Chép</button><button class="gold" id="frShare">Chia sẻ</button></div>
-      <div class="frAdd"><input id="frIn" class="onIn" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Nhập mã 8 chữ"><button class="gold" id="frAddB">Kết bạn</button></div>
+      <div class="frMe"><b id="frMyCode" aria-label="Mã bạn của bạn">…</b><button id="frCopy" aria-label="Chép mã bạn"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button><button id="frShare" aria-label="Chia sẻ mã bạn"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/></svg></button></div>
+      <div class="frAdd"><input id="frIn" class="onIn" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Mã bạn bè" aria-label="Nhập mã 8 chữ của bạn bè"><button class="gold" id="frAddB" aria-label="Kết bạn"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/></svg></button></div>
       <div id="frList" class="frList"><p class="frEmpty">Đang tải danh sách bạn bè…</p></div>
     </div>
   </div>
@@ -172,7 +171,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
       <h2>Cài đặt Plaza</h2>
       <div class="acct">
         <div id="acctOut">
-          <p class="acctP"><b>Đăng nhập Google</b><small>Dùng chung một tài khoản và ví Vàng + Chip trên máy chủ cho mọi game trong LUMA Plaza.</small></p>
+          <p class="acctP"><b>Một tài khoản · mọi game</b></p>
           <div id="gBtn"></div>
         </div>
         <div id="acctOn" hidden>
@@ -184,18 +183,12 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
           <button class="linkbtn warn" id="acctDel">Xóa dữ liệu đã lưu trên máy chủ</button>
         </div>
       </div>
-      <div class="dsec"><span>Cài đặt chung toàn Plaza</span><small>Áp dụng cho mọi game</small></div>
-      <label class="orow"><span>Hướng dẫn gợi ý<small>Hành trình tân thủ và mẹo khi vào game lần đầu</small></span><input type="checkbox" class="sw" id="oGuide"></label>
-      <label class="orow"><span>Âm thanh hiệu ứng</span><input type="checkbox" class="sw" id="oSfx"></label>
-      <label class="orow"><span>Nhạc nền</span><input type="checkbox" class="sw" id="oMusic"></label>
-      <label class="orow"><span>Âm lượng nhạc</span><input type="range" class="vol" id="oMvol" min="0" max="100" step="5" aria-label="Âm lượng nhạc"></label>
-      <label class="orow"><span>Âm lượng hiệu ứng</span><input type="range" class="vol" id="oSvol" min="0" max="100" step="5" aria-label="Âm lượng hiệu ứng"></label>
-      <label class="orow"><span>Rung phản hồi</span><input type="checkbox" class="sw" id="oHap"></label>
-      <label class="orow"><span>Giảm chuyển động<small>Hiệu ứng nhẹ hơn trên mọi game</small></span><input type="checkbox" class="sw" id="oCalm"></label>
-      <div class="btns" style="margin-top:12px"><button id="btnFullscreen">Toàn màn hình</button></div>
-      <div class="btns" style="margin-top:14px">
-        <button id="btnOpenFb">Góp ý tác giả</button>
-        <button id="btnOpenCred">Ghi công</button>
+      <div class="tgls"><label class="tgl" title="Hướng dẫn gợi ý"><input type="checkbox" id="oGuide" aria-label="Hướng dẫn gợi ý"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></label><label class="tgl" title="Âm thanh hiệu ứng"><input type="checkbox" id="oSfx" aria-label="Âm thanh hiệu ứng"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></label><label class="tgl" title="Nhạc nền"><input type="checkbox" id="oMusic" aria-label="Nhạc nền"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></label><label class="tgl" title="Rung phản hồi"><input type="checkbox" id="oHap" aria-label="Rung phản hồi"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 8v8M20 8v8M2 11v2M22 11v2"/></svg></label><label class="tgl" title="Giảm chuyển động"><input type="checkbox" id="oCalm" aria-label="Giảm chuyển động"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9c3-3 6 3 9 0s6 3 9 0M3 15c3-3 6 3 9 0s6 3 9 0"/></svg></label></div>
+      <div class="vols"><label class="vrow" title="Âm lượng nhạc"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><input type="range" class="vol" id="oMvol" min="0" max="100" step="5" aria-label="Âm lượng nhạc"></label><label class="vrow" title="Âm lượng hiệu ứng"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><input type="range" class="vol" id="oSvol" min="0" max="100" step="5" aria-label="Âm lượng hiệu ứng"></label></div>
+      <div class="acts">
+        <button id="btnFullscreen" aria-label="Toàn màn hình"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Toàn màn hình</span></button>
+        <button id="btnOpenFb" aria-label="Góp ý tác giả"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg><span>Góp ý</span></button>
+        <button id="btnOpenCred" aria-label="Ghi công"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/></svg><span>Ghi công</span></button>
       </div>
       <p class="ver">LUMA PLAZA · v0.4 · đồng bộ VAULT &amp; Bạn bè · <a href="privacy.html" target="_blank" rel="noopener">Quyền riêng tư</a></p>
     </div>
@@ -241,7 +234,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
         <div class="pfInfo">
           <div class="pfNameRow" style="display:flex;align-items:center;gap:8px">
             <input id="pfNameIn" class="din" maxlength="18" placeholder="Tên của bạn" style="flex:1;min-width:0">
-            <button id="pfNameSave" type="button" style="flex:none;min-height:44px;padding:0 14px;font-weight:800">Lưu</button>
+            <button id="pfNameSave" type="button" aria-label="Lưu tên" style="flex:none;min-height:44px;min-width:48px;padding:0"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
           </div>
           <small id="pfSub">Cấp Plaza 1 · Dùng chung mọi game</small>
         </div>
@@ -249,9 +242,8 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
       <div class="pfLv"><div class="pfBar"><i id="pfXp" style="width:0%"></i></div></div>
       <div class="dsec"><span>Tổng tiến trình</span><small id="pfAchTxt"></small></div>
       <div class="pfTot"><b id="pfPct">0%</b><div class="pfBar big"><i id="pfPctBar" style="width:0%"></i></div></div>
-      <div class="dsec"><span>Từng game</span></div>
-      <div class="pfGames" id="pfGames"></div>
-      <div class="btns" style="margin-top:12px"><button id="pfAch">Thành tựu<i class="qdt" id="pfAchDot" hidden></i></button></div>
+            <div class="pfGames" id="pfGames"></div>
+      <div class="btns" style="margin-top:12px"><button id="pfAch" aria-label="Thành tựu"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8.5 20h7"/></svg><span>Thành tựu</span><i class="qdt" id="pfAchDot" hidden></i></button></div>
       <div class="btns" style="margin-top:12px">
         <button class="gold" id="pfSave">Lưu hồ sơ</button>
       </div>
@@ -259,7 +251,6 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
     <div class="avPop" id="avPop" hidden>
       <div class="avPopIn">
         <h3>Chọn ảnh đại diện</h3>
-        <small>Dùng chung cho Poker và các game khác</small>
         <div class="avGrid" id="pfAvGrid"></div>
         <input type="file" id="avFile" accept="image/*" hidden>
         <button class="avPopX" id="avPopX" type="button">Đóng</button>
@@ -310,6 +301,6 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
 <script src="core/plaza.js"></script>
 <script src="plaza/webbar.js"></script>
 <script src="kit/quests.js?v=6"></script>
-<script src="plaza/plaza.js?v=127"></script>
+<script src="plaza/plaza.js?v=131"></script>
 </body>
 </html>

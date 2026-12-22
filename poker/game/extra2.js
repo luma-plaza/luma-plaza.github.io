@@ -238,11 +238,23 @@
     setTimeout(() => { if (lumi() && Math.random() < .6) { const l = LR[t] || [2, 3, 5, 12]; say(i, 'L:' + l[Math.floor(Math.random() * l.length)], true); return; }
       const x = pool[Math.floor(Math.random() * pool.length)]; say(i, x, [...x].length <= 2); }, 700 + Math.random() * 900);
   }
-  // bot tự thả cảm xúc khi thắng / thua pot lớn (gọi từ app qua G.botEmote)
-  G.botEmote = function (i, good) {
-    if (i === A.HERO || Math.random() > .3) return;
-    const pool = good ? ['😎', '🤑', '🥳', '💪', 'Haha', 'Bài đẹp!'] : ['😭', '😤', '🙄', 'Ối!', 'Rất tiếc!'];
-    if (lumi()) { const l = good ? [4, 10, 11, 20, 21, 2] : [7, 8, 16, 22, 6]; setTimeout(() => say(i, 'L:' + l[Math.floor(Math.random() * l.length)], true), 600); return; }
-    const x = pool[Math.floor(Math.random() * pool.length)]; setTimeout(() => say(i, x, [...x].length <= 2), 600);
+  // A4: bot phản ứng cảm xúc, KHÔNG dùng lời (chỉ hình/biểu tượng), hiếm, mỗi bot nghỉ 12 giây giữa hai lần. Gọi từ app qua G.botReact.
+  // l = số hình Lumi (1-24), e = biểu tượng thay thế khi chưa có bộ hình. Tắt khi "Giảm chuyển động" và ở bàn online.
+  const RX = {
+    shock: { p: .45, l: [6, 16, 22], e: ['😱', '😮', '🤯'] },      // bạn all-in / lên bài rất mạnh
+    sweat: { p: .4, l: [16, 5, 12], e: ['😰', '🤔', '🙏'] },       // đang phải quyết trước cú all-in của bạn
+    smug: { p: .3, l: [14, 4, 17], e: ['😏', '😎', '😜'] },        // bạn bỏ bài trước cú tố của bot
+    win: { p: .3, l: [4, 10, 11, 20, 21], e: ['😎', '🤑', '🥳', '💪'] },
+    lose: { p: .35, l: [7, 8, 22, 18], e: ['😭', '😤', '🤯', '😡'] },
+    bluffed: { p: .3, l: [14, 8, 5], e: ['🙄', '😤', '🤔'] },       // bạn thắng pot lớn mà không ai thấy bài
+    praise: { p: .35, l: [2, 23, 11], e: ['👏', '👍', '🙌'] }
   };
+  const rxLast = {};
+  G.botReact = function (kind, i) {
+    const c = RX[kind]; if (!c || i === A.HERO || G.mode === 'online' || (window.LP && LP.P && LP.P.calm) || Math.random() > c.p) return;
+    const now = Date.now(); if (now - (rxLast[i] || 0) < 12000) return; rxLast[i] = now;
+    const k = Math.floor(Math.random() * c.l.length);
+    setTimeout(() => { if (!G.T || !$('seat' + i)) return; if (lumi()) say(i, 'L:' + c.l[k], true); else say(i, c.e[k], true); }, 500 + Math.random() * 900);
+  };
+  G.botEmote = (i, good) => G.botReact(good ? 'win' : 'lose', i);
 })();

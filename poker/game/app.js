@@ -285,13 +285,14 @@
       }
     },
     async act(e) {
-      const i = e.seat; G.disp.lastAct = e;
+      const i = e.seat, prev = G.disp.lastAct; G.disp.lastAct = e;
       if (e.kind === 'fold') {
         bubble(i, 'fold'); S('fold');
         $('seat' + i).classList.add('fold');
         const cs = document.querySelectorAll(`#cards .card[data-seat="${i}"]`);
         cs.forEach(c => { const m = c.style.transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px/); if (m) FX.fly(c, +m[1], +m[2], DEALER[0] - 15, DEALER[1] + 30, { dur: 320, arc: -30, s1: .6 }).then(() => c.remove()); });
         if (i === HERO) $('meter').classList.remove('on');
+        if (i === HERO && prev && prev.seat !== HERO && ['raise', 'bet', 'allin'].includes(prev.kind)) react('smug', prev.seat);
         return wait(250);
       }
       if (e.kind === 'check') { bubble(i, 'check'); S('check'); return wait(260); }
@@ -300,14 +301,15 @@
       if (e.kind === 'allin') {
         const p = G.pos[i]; FX.spot(p[0], p[1], true); $('stage').classList.add('focus'); setTimeout(() => $('stage').classList.remove('focus'), 1700); S('allin'); LP.buzz('heavy'); LP.music.duck(2200);
         if (G.say && Math.random() < .5) G.say('allin');
+        if (i === HERO) { const lb = liveBots(); lb.forEach(j => react('sweat', j)); if (lb.length) react('shock', lb[Math.floor(Math.random() * lb.length)]); }
         FX.stamp('ALL-IN', p[0] < 225 ? p[0] + 80 : p[0] - 80, p[1] - 10); FX.shake();
         await putChips(i, add); FX.burst(p[0], p[1], { n: 26, colors: ['#f99447', '#fbc543', '#f8f2ff'] });
         await wait(650); FX.spot(null, null, false);
         if (G.mood !== 'tense') { G.mood = 'tense'; LP.music.set('tense'); }
         return;
       }
-      S(add > G.T.bb * 4 ? 'chips-stack' : 'chip');
-      await putChips(i, add); return wait(120);
+      S(add > G.T.bb * 4 ? 'chips-stack' : 'chip'); if (i === HERO) LP.buzz(add > G.T.bb * 4 ? 'mid' : 'light');
+      await putChips(i, add); tension(); return wait(120);
     },
     async street(e) {
       clearBubbles(true); await collectBets(); await wait(200);
@@ -366,13 +368,14 @@
         const g = each + (k < e.amt - each * e.seats.length ? 1 : 0), p = G.pos[w], el = $('seat' + w).querySelector('.stk'), from = G.disp.stack[w];
         G.disp.stack[w] += g; FX.count(el, from, G.disp.stack[w], 700, fmt); gain(w, g);
         if (w === HERO || big) FX.coins(p[0], p[1], big ? 40 : 22);
-        if (big && G.botEmote) G.botEmote(w, true);
+        if (big) react('win', w);
       });
+      if (big) { liveBots().filter(j => !e.seats.includes(j)).forEach(j => react('lose', j)); if (!sd && heroWon) { const fb = foldedBots(); if (fb.length) react('bluffed', fb[Math.floor(Math.random() * fb.length)]); } }
       if (heroWon) {
         LP.buzz('mid');
         const cat = sd && sd.hands[HERO] ? K.category(sd.hands[HERO].score) : -1;
         if (G.say) G.say(big ? 'bigwin' : 'win');
-        if (cat >= 6) { S('rare'); LP.music.duck(3000); FX.rare(K.CAT[cat].toUpperCase() + '!', '+' + fmt(e.amt) + ' chip'); LP.buzz('heavy'); }
+        if (cat >= 6) { const lb = liveBots(); lb.forEach(j => react('shock', j)); if (lb.length) react('praise', lb[Math.floor(Math.random() * lb.length)]); S('rare'); LP.music.duck(3000); FX.rare(K.CAT[cat].toUpperCase() + '!', '+' + fmt(e.amt) + ' chip'); LP.buzz('heavy'); }
         else if (big || sd) FX.confetti(big ? 60 : 26);
       }
       await wait(e.main === false ? 900 : 1650);
@@ -446,6 +449,18 @@
     });
   }
 
+  // ---------- phản ứng cảm xúc của bot (A4) ----------
+  const botsWhere = f => (G.T && G.T.hand && G.T.hand.p ? G.T.seats.map((x, j) => j).filter(j => j !== HERO && G.T.seats[j] && G.T.hand.p[j] && f(G.T.hand.p[j])) : []);
+  const liveBots = () => botsWhere(p => !p.folded), foldedBots = () => botsWhere(p => p.folded);
+  const react = (kind, i) => { if (G.botReact) G.botReact(kind, i); };
+  // ---------- độ căng ----------
+  // Pot phình to so với chồng chip của mình (khi mình còn trong ván) thì nhạc chuyển sang 'tense'; hết ván tự về 'table' (xem end()).
+  function tension() {
+    if (G.mood === 'tense' || !G.T || !G.T.hand || !G.disp.bet) return;
+    const hp = G.T.hand.p && G.T.hand.p[HERO]; if (!hp || hp.folded) return;
+    const live = (G.disp.pot || 0) + G.disp.bet.reduce((a, b) => a + b, 0);
+    if (live >= Math.max(40 * G.T.bb, .35 * ((G.disp.stack[HERO] || 0) + live))) { G.mood = 'tense'; LP.music.set('tense'); }
+  }
   // ---------- lượt người chơi ----------
   let heroResolve = null, turnTimer = 0;
   // Đồng hồ lượt và bot đứng yên khi có hộp nổi che bàn (offline). Online giữ đồng hồ máy chủ nên không dừng được.
@@ -466,6 +481,7 @@
       $('aRaise').innerHTML = !L.canRaise ? 'RAISE' : L.minTo >= L.maxTo ? `ALL-IN<small>${fmt(L.maxTo)}</small>` : L.highBet ? 'RAISE' : 'BET';
       G.L = L; $('actions').classList.remove('off'); $('seat0').classList.add('turn'); bubble(HERO, 'turn'); LP.buzz('light');
       paintQuick(L); if (G.onHeroTurn) G.onHeroTurn(L);
+      if (L.toCall > 0 && L.toCall >= .5 * L.stack) { S('heartbeat'); LP.buzz('mid'); } // quyết định lớn: tim đập + rung
       const online = G.mode === 'online'; let t0 = Date.now() - (ms != null ? TURN_MS - Math.max(0, Math.min(TURN_MS, ms)) : 0), warned = false, lastSec = 99, hkHero = false;
       turnTimer = setInterval(() => {
         if (!online && G.paused()) { t0 += 100; return; } // có hộp nổi (Thầy chỉ bài, xác nhận, cài đặt…): dừng đồng hồ
@@ -473,7 +489,7 @@
         const A = $('heroArc'); A.classList.add('on'); A.style.setProperty('--t', Math.max(0, 1 - k)); A.style.setProperty('--ac', col);
         if (k > .7 && !warned) { warned = true; S('timeout'); }
         const sec = Math.ceil(left / 1000);
-        if (left > 0 && left <= 5000 && sec < lastSec) { lastSec = sec; if (LP.P.hap !== false) LP.buzz('mid'); }
+        if (left > 0 && left <= 5000 && sec < lastSec) { lastSec = sec; if (LP.P.hap !== false) LP.buzz('mid'); if (left <= 3000) S('tick'); }
         if (!online && !hkHero && (Date.now() - t0) > BOT.HECKLE_MS + 1500) { hkHero = true; heckle(HERO); }
         if (k >= 1) heroResolve(online ? null : { type: L.canCheck ? 'check' : 'fold' }); // online: máy chủ tự xem/bỏ
       }, 100);

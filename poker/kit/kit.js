@@ -121,6 +121,7 @@
   // ---------- rung ----------
   LP.buzz = function (kind) {
     if (!P.hap) return;
+    if (P.calm && kind === 'heavy') kind = 'mid'; // chế độ giảm chuyển động: bớt rung mạnh
     try {
       const H = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Haptics;
       if (H) { H.impact({ style: kind === 'heavy' ? 'HEAVY' : kind === 'mid' ? 'MEDIUM' : 'LIGHT' }); return; }
