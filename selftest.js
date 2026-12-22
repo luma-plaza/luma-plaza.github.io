@@ -11,8 +11,8 @@ function test(name, fn) {
 }
 function eq(a, b, msg) { if (a !== b) throw new Error((msg || '') + ' got=' + JSON.stringify(a) + ' want=' + JSON.stringify(b)); }
 
-test('danh mục có 4 game chung Sảnh Game, Poker & Hồ Cá đang mở, game nào cũng kiếm được Vàng', () => {
-  eq(C.GAMES.length, 4);
+test('danh mục có 5 game chung Sảnh Game, Poker & Hồ Cá đang mở, game nào cũng kiếm được Vàng', () => {
+  eq(C.GAMES.length, 5);
   eq(C.gameById('poker').status, 'live');
   eq(C.gameById('fish').status, 'live');
   C.GAMES.forEach(g => eq(g.earnGold, true, g.id));

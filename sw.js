@@ -1,5 +1,5 @@
 /* LUMA PLAZA — service worker cơ bản (mạng trước cho mã, bộ nhớ đệm trước cho ảnh/phông). */
-const BAN = 'lpz-v302';
+const BAN = 'lpz-v303';
 const CORE = ['./', 'index.html', 'sanh3d/index.html', 'sanh3d/sanh3d.js', 'vendor/three.module.min.js', 'vendor/three.core.min.js', 'vendor/addons/loaders/GLTFLoader.js', 'vendor/addons/utils/BufferGeometryUtils.js', 'sanh3d/room/room.glb', 'swim/index.html', 'swim/core/swim.js', 'swim/game/swim.js', 'swim/game/sound.js', 'swim/game/swim.css', 'swim/img/bg-menu.webp', 'swim/img/menu-hero.webp', 'swim/models/swim.glb', 'swim/models/road.glb', 'swim/img/road_bake.webp', 'swim/img/road_bake_sd.webp', 'swim/img/road_detail.webp', 'swim/img/road_normal.webp', 'sanh3d/room/bake_shell.webp', 'sanh3d/room/bake_props.webp', 'manifest.webmanifest', 'privacy.html', 'cai-dat.html', 'icons/icon-512.png', 'icons/favicon-32.png', 'icons/icon.svg', 'kit/i18n.js', 'kit/lang/en-chung.js', 'kit/lang/en-plaza.js', 'blocks/lang/en.js', 'swim/lang/en.js', 'fish/lang/en.js', 'kit/kit.css', 'kit/aaa.css', 'kit/ready.css', 'kit/icons.js', 'kit/friends-live.js', 'kit/confirm.js', 'kit/fullscreen.js', 'kit/guide.js', 'kit/quests.js', 'kit/sound.js', 'kit/goldfx.js', 'kit/dragscroll.js', 'plaza/plaza.css', 'core/plaza.js', 'plaza/plaza.js',
   'img/reef-hall-portrait.webp', 'img/reef-hall-wide.webp',
   'img/reef-depth.webp', 'fish/core/shoal.js', 'fish/game/scene.js', 'fish/game/water.js',
@@ -42,8 +42,9 @@ const CORE = ['./', 'index.html', 'sanh3d/index.html', 'sanh3d/sanh3d.js', 'vend
   'img/av-p1.webp', 'img/av-p2.webp', 'img/av-p3.webp', 'img/av-p4.webp',
   'img/av-linh.webp', 'img/av-mai.webp', 'img/av-tuan.webp', 'img/av-khang.webp',
   'img/av-vy.webp', 'img/av-long.webp', 'img/av-hung.webp', 'img/av-ba.webp',
-  'img/zone-blocks.webp', 'img/zone-swim.webp', 'img/zone-adventure.webp',
-  'img/i6-chest.webp', 'img/i6-calendar.webp', 'img/i6-gift.webp', 'img/i6-gear.webp', 'img/i6-profile.webp', 'img/i6-lobby.webp'];
+  'img/zone-blocks.webp', 'img/zone-swim.webp', 'img/zone-adventure.webp', 'img/zone-bonbon.webp',
+  'bonbon/index.html', 'bonbon/core/match3.js', 'bonbon/core/levels.js', 'bonbon/game/bonbon.js', 'bonbon/game/sound.js', 'bonbon/game/bonbon.css', 'bonbon/lang/en.js', 'bonbon/img/bonbons.webp', 'bonbon/img/bg.webp', 'bonbon/img/things.webp', 'bonbon/img/logo.webp', 'bonbon/img/menu-hero.webp',
+  'img/i6-chest.webp', 'img/i6-vault.webp', 'img/i6-friends.webp', 'swim/img/logo.webp', 'img/i6-calendar.webp', 'img/i6-gift.webp', 'img/i6-gear.webp', 'img/i6-profile.webp', 'img/i6-lobby.webp'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(BAN).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== BAN).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

@@ -558,8 +558,12 @@
     const m = myStats(), f = n => Number(n).toLocaleString('vi-VN');
     return {
       blocks: m.bb ? 'Kỷ lục ' + f(m.bb) + ' điểm' : 'Xếp khối, ăn hàng, săn mốc điểm',
-      swim: m.sb ? 'Kỷ lục ' + f(m.sb) + ' m' : 'Bơi dưới biển, né lưới, ăn ngọc trai'
+      swim: m.sb ? 'Kỷ lục ' + f(m.sb) + ' m' : 'Bơi dưới biển, né lưới, ăn ngọc trai',
+      bonbon: bonbonStars() ? 'Đã có {0} sao'.replace('{0}', bonbonStars()) : 'Ghép kẹo sô-cô-la, 40 màn'
     };
+  }
+  function bonbonStars() {
+    try { const v = JSON.parse(localStorage.getItem('lpBonbonState') || 'null'); return v && v.levels ? Object.values(v.levels).reduce((n, x) => n + (+x || 0), 0) : 0; } catch (e) { return 0; }
   }
   function paintGames() {
     const L = gameLines();
@@ -586,6 +590,12 @@
       <div class="phTitle">LUMA SWIM</div>
       <p class="phSub">${esc(L.swim)}</p>
       <div class="phFoot"><button class="go phGo" id="btnPlaySwim">VÀO CHƠI</button></div>
+    </div>
+    <div class="pHero bonbonHero" id="bonbonCard">
+      <div class="phArt"></div><div class="phShade"></div>
+      <div class="phTitle">LUMA BONBON</div>
+      <p class="phSub">${esc(L.bonbon)}</p>
+      <div class="phFoot"><button class="go phGo" id="btnPlayBonbon">VÀO CHƠI</button></div>
     </div>`;
     paintReefLine();
     $('btnPlayPoker').onclick = e => { e.stopPropagation(); launchPoker(); };
@@ -599,8 +609,11 @@
     const launchSwim = () => { writeSW('plaza'); go('swim/index.html'); };
     $('btnPlaySwim').onclick = e => { e.stopPropagation(); launchSwim(); };
     $('swimCard').onclick = launchSwim;
+    const launchBonbon = () => { writeSW('plaza'); go('bonbon/index.html'); };
+    $('btnPlayBonbon').onclick = e => { e.stopPropagation(); launchBonbon(); };
+    $('bonbonCard').onclick = launchBonbon;
 
-    const others = C.GAMES.filter(g => !['poker', 'fish', 'blocks', 'swim'].includes(g.id));
+    const others = C.GAMES.filter(g => !['poker', 'fish', 'blocks', 'swim', 'bonbon'].includes(g.id));
     $('zones').hidden = !others.length;
     $('zones').innerHTML = others.map(g => `<button class="zCard" data-gid="${g.id}">
       <div class="zArt" style="--art:url(${ART[g.id] || '../img/zone-adventure.webp'})"></div>

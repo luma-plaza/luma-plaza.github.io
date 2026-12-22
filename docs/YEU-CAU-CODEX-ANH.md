@@ -64,7 +64,7 @@ Claude đã rà ảnh đang dùng: phần lớn đã đẹp, giữ nguyên. Ch�
 
 | Tệp | Cỡ | Vì sao cần | Nội dung |
 |---|---|---|---|
-| `zone-reef.png` | 840×360, RGB | Thẻ **LUMA REEF** ở sảnh 2D đang mượn tranh rương báu (`img/zone-adventure.webp`), sai chủ đề nuôi cá | Bể cá cảnh VIP trong sảnh khách sạn: cá betta / cá vàng quý màu đỏ vàng bơi giữa san hô và rong, ánh nước xanh lam, khung bể viền vàng. Nửa trái tối hơn để đặt chữ. Cùng chất `img/zone-swim.webp`. |
+| `zone-reef.png` | 840×360, RGB | ~~Thẻ LUMA REEF đang mượn tranh rương báu~~ — **Claude ghi nhầm** (22/12): thẻ Reef thật dùng `img/hero-reef.jpg` đúng chủ đề; tranh rương chỉ là ảnh dự phòng trong mã. Codex đã vẽ, chưa dùng | Bể cá cảnh VIP trong sảnh khách sạn: cá betta / cá vàng quý màu đỏ vàng bơi giữa san hô và rong, ánh nước xanh lam, khung bể viền vàng. Nửa trái tối hơn để đặt chữ. Cùng chất `img/zone-swim.webp`. |
 | `logo-swim.png` | 640×180, alpha | **LUMA SWIM** chưa có logo ảnh (đang là chữ thường) | Chữ **LUMA SWIM** cùng phong cách 3 logo hiện có, điểm nhấn là vây cá / bọt nước thay vương miện. |
 | `i6-friends.png` | 256×256, alpha | Bộ biểu tượng i6 chưa có mục Bạn bè | Hai huy hiệu tròn vàng lồng nhau, trong là bóng bán thân men đen (không mặt). Cùng chất `img/i6-profile.webp`. |
 | `i6-wheel.png` | 256×256, alpha | Chưa có biểu tượng Vòng quay | Vòng quay may mắn vàng, các ô men đen xen ruby, kim chỉ vàng trên đỉnh. |
@@ -79,3 +79,9 @@ Claude đã rà ảnh đang dùng: phần lớn đã đẹp, giữ nguyên. Ch�
 - Khi có ảnh xé/nổ thật thì bỏ lớp sọc và vòng vàng vẽ bằng canvas trong `paintAtlas`.
 - Nhóm B: thay `fish: '../img/zone-adventure.webp'` trong `plaza/plaza.js` bằng `zone-reef`; thêm logo Swim vào `swim/index.html` (`.rnLogo`). Nhớ tăng `?v=` và `BAN` trong `sw.js`.
 - `img/zone-arena.webp`, `img/zone-farm.webp` không còn trang nào dùng: hỏi Sếp trước khi xóa.
+
+
+## Kết quả (22/12, Claude)
+
+- Codex giao đủ 37 tệp. Đã dùng: toàn bộ nhóm A trừ `chandelier.png`; nhóm B: `i6-vault` (Kho Vàng ở thanh dưới Plaza), `i6-friends` (Bạn bè), `logo-swim` (thanh trên LUMA SWIM).
+- Chưa dùng: `chandelier.png`, `zone-reef.png` (không cần), `i6-wheel.png` (ô Vòng quay dùng biểu tượng nét mảnh cùng kiểu ô Điểm danh), `i6-bonbon.png` (chưa có chỗ đặt).

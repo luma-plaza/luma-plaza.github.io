@@ -24,7 +24,8 @@ const STATIONS = [
   {id: 'friends',  name: 'BẠN BÈ',             tag: 'Mời bạn, kết bạn',               live: false, panel: 'friends',        fx: 'near',  fade: '#c05a7a', x: -2.45, z: 2.4,  to: [1.5, 9], note: 'Mở Bạn bè (trong Plaza)'},
   {id: 'events',   name: 'NHIỆM VỤ',           tag: 'Kiếm Vàng từ mọi game',           live: false, panel: 'events',         fx: 'near',  fade: '#e85d75', x: -2.85, z: -1.4, to: [2.5, 4.0], note: 'Mở Sự kiện (trong Plaza)'},
   {id: 'lucky',    name: 'VÒNG QUAY',          tag: 'Vòng quay & Rương may mắn',      live: false, panel: 'lucky',          fx: 'near',  fade: '#f2bb48', x: -1.55, z: 5.3,  to: [.6, 12], note: 'Mở Vòng quay & Rương (trong Plaza)'},
-  {id: 'settings', name: 'CÀI ĐẶT',            tag: 'Âm thanh, tài khoản, góp ý',     live: false, panel: 'settings',       fx: 'near',  fade: '#f2bb48', x: 2.25,  z: 4.8,  to: [-.8, 11], note: 'Mở Cài đặt (trong Plaza)'}
+  {id: 'settings', name: 'CÀI ĐẶT',            tag: 'Âm thanh, tài khoản, góp ý',     live: false, panel: 'settings',       fx: 'near',  fade: '#f2bb48', x: 2.25,  z: 4.8,  to: [-.8, 11], note: 'Mở Cài đặt (trong Plaza)'},
+  {id: 'bonbon',   name: 'LUMA BONBON',        tag: 'Ghép kẹo sô-cô-la · 40 màn',      live: true,  url: '../bonbon/index.html', fx: 'rise',  fade: '#5a1a2a', x: 0,     z: -8.55, to: [0, 9], y: 4.75}   // đèn chùm treo trên cổng BƠI; y = độ cao tâm vật
 ];
 const N = STATIONS.length;
 STATIONS.forEach(s => {
@@ -81,12 +82,13 @@ chand.add(gem(new THREE.TorusGeometry(.5, .05, 8, 32).rotateX(Math.PI / 2), gold
 for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; chand.add(gem(new THREE.SphereGeometry(.07, 8, 8), M(0xfff1c8, {emissive: 0xffd88a, emissiveIntensity: 2}), Math.cos(a) * .9, -.05, Math.sin(a) * .9)); }
 chand.add(gem(new THREE.CylinderGeometry(.025, .025, .8, 6), gold, 0, .4, 0));
 chand.position.set(STATIONS[0].x, 3.9, STATIONS[0].z); scene.add(chand);
-STATIONS.slice(1).forEach(s => { const l = new THREE.PointLight(0xffc98a, 10, 7, 1.5); l.position.set(s.x, 2.8, s.z).addScaledVector(s.face, 1.2); scene.add(l); });
+STATIONS.slice(1).filter(s => !s.y).forEach(s => { const l = new THREE.PointLight(0xffc98a, 10, 7, 1.5); l.position.set(s.x, 2.8, s.z).addScaledVector(s.face, 1.2); scene.add(l); });
 
 /* ---------- các vật thể từng khu (khối đơn giản; mặt trước = +z cục bộ) ---------- */
 const stationObjs = [], fishes = [], glowRings = [];
 function place(g, s) {
   g.position.copy(s.pos); g.rotation.y = s.rotY; g.userData.id = s.id; scene.add(g); stationObjs.push(g);
+  if (s.y) return g;
   const ring = gem(new THREE.RingGeometry(1.5, 1.62, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({color: 0xffd27a, transparent: true, opacity: .0, depthWrite: false, blending: THREE.AdditiveBlending}), s.x, .02, s.z);
   ring.userData = {id: s.id}; scene.add(ring); glowRings.push(ring); return g;
 }
@@ -168,6 +170,31 @@ let portalTex, swimHalo;
   swimHalo = gem(new THREE.RingGeometry(1.32, 1.58, 48), new THREE.MeshBasicMaterial({color: 0x38d0ff, transparent: true, opacity: .45, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide}), 0, 1.5, .04);
   swimHalo.userData.dyn = true; g.add(swimHalo);
   g.add(gem(new THREE.BoxGeometry(.5, .3, .5), M(0x3a1a28), -1.5, .15, 0)); g.add(gem(new THREE.BoxGeometry(.5, .3, .5), M(0x3a1a28), 1.5, .15, 0));
+  place(g, s);
+})();
+let bonbonChand;
+(function bonbon() {           // đèn chùm bonbon: vòng vàng treo xích, bonbon thủy tinh 6 màu rủ xuống, xoay chậm
+  const s = STATIONS.find(k => k.id === 'bonbon'), g = new THREE.Group(), c = new THREE.Group(), Y = s.y;
+  c.add(gem(new THREE.TorusGeometry(.62, .045, 8, 40).rotateX(Math.PI / 2), gold, 0, Y + .3, 0));
+  c.add(gem(new THREE.TorusGeometry(.34, .035, 8, 32).rotateX(Math.PI / 2), gold, 0, Y + .05, 0));
+  c.add(gem(new THREE.SphereGeometry(.11, 12, 10), gold, 0, Y - .12, 0));
+  for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2, arm = gem(new THREE.CylinderGeometry(.012, .012, .66, 5), gold, Math.cos(a) * .3, Y + .62, Math.sin(a) * .3); arm.rotation.set(Math.sin(a) * .45, 0, -Math.cos(a) * .45); c.add(arm); }
+  g.add(gem(new THREE.CylinderGeometry(.025, .025, CH - Y - 1.3, 6), gold, 0, (CH + Y + 1.3) / 2, 0));     // xích lên trần
+  const COL = [0xc8102e, 0xf2b843, 0x2fc9b5, 0x7b3fc0, 0xe8812a, 0x4ea8e8];
+  const GEO = [new THREE.SphereGeometry(.1, 14, 10), new THREE.BoxGeometry(.15, .15, .15), new THREE.OctahedronGeometry(.12),
+    new THREE.DodecahedronGeometry(.1), new THREE.CylinderGeometry(.1, .1, .12, 6), new THREE.ConeGeometry(.09, .2, 12).rotateX(Math.PI)];
+  const mats = COL.map(col => M(col, {roughness: .12, metalness: .05, emissive: col, emissiveIntensity: .55}));
+  const strand = M(0xf2d79a, {roughness: .4, metalness: .5});
+  const hang = (r, n, y0, len0, off) => { for (let i = 0; i < n; i++) {
+    const a = (i + off) / n * Math.PI * 2, k = (i + (off ? 3 : 0)) % 6, len = len0 + (i % 2) * .16, x = Math.cos(a) * r, z = Math.sin(a) * r;
+    c.add(gem(new THREE.CylinderGeometry(.006, .006, len, 3), strand, x, y0 - len / 2, z));
+    const b = gem(GEO[k], mats[k], x, y0 - len - .09, z); b.rotation.y = a; c.add(b);
+  } };
+  hang(.62, 12, Y + .3, .34, 0); hang(.34, 6, Y + .05, .28, .5);
+  const glow = gem(new THREE.SphereGeometry(.5, 16, 12), new THREE.MeshBasicMaterial({color: 0xffc070, transparent: true, opacity: .12, blending: THREE.AdditiveBlending, depthWrite: false}), 0, Y, 0);
+  glow.userData.dyn = true; c.add(glow);
+  c.scale.setScalar(1.5); c.position.y = Y * (1 - 1.5);     // phóng to quanh tâm treo để nhìn rõ từ xa
+  bonbonChand = c; g.add(c); g.traverse(o => { o.userData.dyn = true; });   // không có trong phòng nướng sáng → giữ hiện sau khi room.glb nạp
   place(g, s);
 })();
 let vaultHalo;
@@ -314,7 +341,7 @@ function updateLoader(msg) {
   if (msg && ldTxt) ldTxt.textContent = msg;
 }
 function warm2DAssets() {
-  const go = () => ['../img/zone-blocks.webp?v=2', '../img/zone-swim.webp?v=2', '../img/hero-reef.jpg'].forEach(u => { const im = new Image(); im.src = u; });
+  const go = () => ['../img/zone-blocks.webp?v=2', '../img/zone-swim.webp?v=2', '../img/zone-bonbon.webp?v=2', '../img/hero-reef.jpg'].forEach(u => { const im = new Image(); im.src = u; });
   if (window.requestIdleCallback) requestIdleCallback(go, {timeout: 2000}); else setTimeout(go, 900);
 }
 function hideLoader() {
@@ -388,7 +415,7 @@ function pick(x, y) {
   const hit = ray.intersectObjects(stationObjs, true)[0];
   if (hit) { let o = hit.object; while (o && !o.userData.id) o = o.parent; if (o) return o.userData.id; }
   let best = null, bd = 52;                                    // không trúng khối: lấy khu có tâm gần nhất trong ~52px (món nhỏ vẫn dễ chỉ)
-  for (const s of STATIONS) { tmp.set(s.x, 1.0, s.z).project(camera); const px = (tmp.x + 1) / 2 * r.width + r.left, py = (1 - tmp.y) / 2 * r.height + r.top; const d = Math.hypot(px - x, py - y); if (d < bd) { bd = d; best = s.id; } }
+  for (const s of STATIONS) { tmp.set(s.x, s.y || 1.0, s.z).project(camera); const px = (tmp.x + 1) / 2 * r.width + r.left, py = (1 - tmp.y) / 2 * r.height + r.top; const d = Math.hypot(px - x, py - y); if (d < bd) { bd = d; best = s.id; } }
   return best;
 }
 let pt = null, hideT;
@@ -437,6 +464,7 @@ function endPose(s) {             // điểm đến + điểm nhìn trung gian t
     case 'glass':  return {pos: base.clone().addScaledVector(d, -2.4).setY(1.7), look: base.clone().setY(1.65), fov: 42};
     case 'screen': return {pos: base.clone().addScaledVector(d, -2.4).setY(1.55), look: base.clone().setY(1.55), fov: 40};
     case 'dive':   return {pos: base.clone().addScaledVector(d, -2.5).setY(1.7), look: base.clone().setY(1.5), fov: 46};
+    case 'rise':   return {pos: base.clone().addScaledVector(d, -3.4).setY(2.6), look: base.clone().setY(s.y), fov: 44};
     default:       return {pos: base.clone().addScaledVector(d, -3.0).setY(1.6), look: base.clone().setY(1.5), fov: 46};
   }
 }
@@ -446,6 +474,7 @@ function finalPose(s) {           // điểm sát cuối cùng của cú lao cam
   if (fx === 'glass')  return {pos: base.clone().addScaledVector(d, -.85).setY(1.7), look: base.clone().setY(1.65), fov: 34};
   if (fx === 'screen') return {pos: base.clone().addScaledVector(d, -.78).setY(1.55), look: base.clone().setY(1.55), fov: 22};
   if (fx === 'dive')   return {pos: base.clone().setY(2.6), look: base.clone().setY(-1), fov: 46};
+  if (fx === 'rise')   return {pos: base.clone().addScaledVector(d, -.9).setY(s.y - .15), look: base.clone().setY(s.y + .05), fov: 30};
   return {pos: base.clone().addScaledVector(d, -1.8).setY(1.5), look: base.clone().setY(1.5), fov: 46};
 }
 function enter(s) {
@@ -525,6 +554,7 @@ function frame(now) {
   fishes.forEach(f => { const d = f.userData, a = tt * d.sp + d.ph; f.position.set(Math.cos(a) * d.r, d.y + Math.sin(tt + d.ph) * .08, Math.sin(a) * d.r); f.rotation.y = -a; });
   if (portalTex) { portalTex.center.set(.5, .5); portalTex.rotation = -tt * .7; }
   if (swimHalo) { const sH = 1 + .05 * Math.sin(tt * 2.4); swimHalo.scale.setScalar(sH); swimHalo.material.opacity = .28 + .22 * (Math.sin(tt * 2.4) * .5 + .5); }
+  if (bonbonChand) bonbonChand.rotation.y = tt * .22;
   if (vaultHalo) { vaultHalo.rotation.z = tt * .4; vaultHalo.material.opacity = .22 + .2 * (Math.sin(tt * 1.9) * .5 + .5); }
   if (eventsStar) { eventsStar.rotation.y = tt * 1.1; eventsStar.position.y = 2.38 + Math.sin(tt * 2.2) * .08; }
   if (gearSpin) { gearSpin.rotation.z = -tt * .45; }
@@ -594,7 +624,7 @@ document.querySelectorAll('#dock [data-p]').forEach(b => { b.onclick = () => ope
 addEventListener('keydown', e => { if (e.key === 'Escape' && mode === 'panel') panel.contentWindow.postMessage({lp: 1, close: 1}, location.origin); });
 
 /* nhãn nổi trên từng khu: chạm nhãn = chạm khu */
-const TAGS = {poker: ['ĐÁNH BÀI', .9], reef: ['NUÔI CÁ', 1.5], blocks: ['XẾP HÌNH', 1.5], runner: ['BƠI', 2.0], vault: ['KHO VÀNG', 1.0], daily: ['ĐIỂM DANH', 1.5], friends: ['BẠN BÈ', .7], lucky: ['VÒNG QUAY', 1.5], events: ['NHIỆM VỤ', 1.0], settings: ['CÀI ĐẶT', 1.0]};  // độ cao đặt TÂM nhãn nằm ngay trên thân vật thể: chạm nhãn = chạm vật thể
+const TAGS = {poker: ['ĐÁNH BÀI', .9], reef: ['NUÔI CÁ', 1.5], blocks: ['XẾP HÌNH', 1.5], runner: ['BƠI', 2.0], vault: ['KHO VÀNG', 1.0], daily: ['ĐIỂM DANH', 1.5], friends: ['BẠN BÈ', .7], lucky: ['VÒNG QUAY', 1.5], events: ['NHIỆM VỤ', 1.0], settings: ['CÀI ĐẶT', 1.0], bonbon: ['KẸO', 5.1]};  // độ cao đặt TÂM nhãn nằm ngay trên thân vật thể: chạm nhãn = chạm vật thể
 const GLYPH = {
   poker: 'M12 3c3 4 7 6 7 10a4 4 0 0 1-7 2.5A4 4 0 0 1 5 13c0-4 4-6 7-10zM12 15v5M9 20h6',
   reef: 'M3 12c3-5 9-6 13-2l5-3v10l-5-3c-4 4-10 3-13-2zM8 11h.01',
@@ -605,7 +635,8 @@ const GLYPH = {
   friends: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19c0-3 3-5 6-5s6 2 6 5M17 10a2.5 2.5 0 1 0 0-5M16 14c3 0 5 2 5 5',
   events: 'M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 9h6M9 13h6M9 17h3',
   lucky: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4',
-  settings: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2'
+  settings: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',
+  bonbon: 'M8 12a4 4 0 1 0 8 0 4 4 0 0 0-8 0zM8 12L3 9v6zM16 12l5-3v6z'
 };
 const tagDot = {}, tagEls = {};
 const tagsBox = $('tags');
@@ -623,7 +654,7 @@ $('back').addEventListener('click', () => { try { localStorage.setItem('lpLobby'
 setHL(null);
 requestAnimationFrame(frame);
 window.SANH3D = {STATIONS, get mode() { return mode; }, get hl() { return hl; }, hover: id => setHL(id), enter: id => enter(STATIONS.find(s => s.id === id)), info: () => renderer.info.render,
-  screen: id => { const s = STATIONS.find(k => k.id === id); tmp.set(s.x, 1.0, s.z).project(camera); const r = cv.getBoundingClientRect(); return [(tmp.x + 1) / 2 * r.width + r.left, (1 - tmp.y) / 2 * r.height + r.top]; }};
+  screen: id => { const s = STATIONS.find(k => k.id === id); tmp.set(s.x, s.y || 1.0, s.z).project(camera); const r = cv.getBoundingClientRect(); return [(tmp.x + 1) / 2 * r.width + r.left, (1 - tmp.y) / 2 * r.height + r.top]; }};
 
 
 /* ---------- hướng dẫn người mới (kit/guide.js): nút NHIỆM VỤ + tour tự chạy lần đầu ---------- */

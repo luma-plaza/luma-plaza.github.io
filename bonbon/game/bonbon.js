@@ -56,26 +56,18 @@
     else { p.moveTo(0, -r * .96); p.bezierCurveTo(r * .55, -r * .36, r * .82, -r * .02, r * .82, r * .24); p.arc(0, r * .24, r * .82, 0, Math.PI, false); p.bezierCurveTo(-r * .82, -r * .02, -r * .55, -r * .36, 0, -r * .96); }
     return p;
   }
-  // Ảnh thật (bonbon/img/bonbons.webp: 6 màu + Cầu vồng, mỗi ô 128 px). Chưa tải xong / lỗi thì vẽ hình khối.
-  const ATLAS = new Image();
-  let atlasOk = false;
+  // Ảnh thật do Codex vẽ: bonbons.webp (hàng 1: 6 màu + Cầu vồng, hàng 2: viên xé ngang, hàng 3: viên nổ; ô 128 px)
+  // và things.webp (băng 1, băng 2, hộp 1, hộp 2, sô-cô-la, hạt cacao, kem). Chưa tải xong / lỗi thì vẽ hình khối.
+  const ATLAS = new Image(), THINGS = new Image();
+  let atlasOk = false, thingsOk = false;
   ATLAS.onload = () => { atlasOk = true; sprites = {}; if (g) buildGoals(), hud(); };
-  ATLAS.src = 'img/bonbons.webp?v=1';
+  THINGS.onload = () => { thingsOk = true; sprites = {}; if (g) buildGoals(), hud(); };
+  ATLAS.src = 'img/bonbons.webp?v=2'; THINGS.src = 'img/things.webp?v=1';
+  const THING_IX = {ice1: 0, ice2: 1, box1: 2, box2: 3, choc: 4, drop: 5, cream: 6};
   function paintAtlas(c2, idx, s, r) {
-    const k = s === 'b' ? .82 : 1, d = r * 2.12 * k;
-    c2.drawImage(ATLAS, idx * 128, 0, 128, 128, -d / 2, -d / 2, d, d);
-    if (s === 'h' || s === 'v') {    // sọc trắng chỉ phủ lên chỗ có viên (source-atop)
-      c2.save(); c2.globalCompositeOperation = 'source-atop'; c2.fillStyle = 'rgba(255,255,255,.62)';
-      for (const q of [-.42, 0, .42]) s === 'h' ? c2.fillRect(-r, q * r - r * .075, r * 2, r * .15) : c2.fillRect(q * r - r * .075, -r, r * .15, r * 2);
-      c2.restore();
-      c2.fillStyle = '#ffe08a';
-      for (const sg of [-1, 1]) { c2.save(); if (s === 'v') c2.rotate(Math.PI / 2); c2.translate(sg * r * .95, 0); c2.scale(sg, 1);
-        c2.beginPath(); c2.moveTo(r * .14, 0); c2.lineTo(-r * .06, -r * .15); c2.lineTo(-r * .06, r * .15); c2.closePath(); c2.fill(); c2.restore(); }
-    }
-    if (s === 'b') {
-      c2.lineWidth = r * .13; c2.strokeStyle = '#ffd66b'; c2.beginPath(); c2.arc(0, 0, r * .95, 0, Math.PI * 2); c2.stroke();
-      c2.lineWidth = r * .04; c2.strokeStyle = '#7a4a10'; c2.stroke();
-    }
+    const row = s === 'h' || s === 'v' ? 1 : s === 'b' ? 2 : 0, d = r * 2.14;
+    if (s === 'v') c2.rotate(Math.PI / 2);          // viên xé dọc = viên xé ngang xoay 90°
+    c2.drawImage(ATLAS, idx * 128, row * 128, 128, 128, -d / 2, -d / 2, d, d);
   }
   function paintPiece(c2, color, s, r) {
     if (atlasOk) return paintAtlas(c2, s === 'r' ? 6 : color, s, r);
@@ -114,6 +106,7 @@
     }
   }
   function paintThing(c2, k, r) {
+    if (thingsOk && k in THING_IX) { const d = r * 2.14; c2.drawImage(THINGS, THING_IX[k] * 128, 0, 128, 128, -d / 2, -d / 2, d, d); return; }
     if (k === 'box1' || k === 'box2') {
       const two = k === 'box2';
       const gr = c2.createLinearGradient(0, -r, 0, r);
@@ -262,8 +255,11 @@
       ctx.beginPath(); ctx.roundRect(x * C + 1, y * C + 1, C - 2, C - 2, 7); ctx.fill();
       const cr = cream ? cream[y][x] : 0;
       if (cr) {
-        ctx.fillStyle = cr > 1 ? 'rgba(246,223,194,.62)' : 'rgba(246,223,194,.34)';
-        ctx.beginPath(); ctx.roundRect(x * C + 3, y * C + 3, C - 6, C - 6, 8); ctx.fill();
+        if (thingsOk) { ctx.globalAlpha = cr > 1 ? .9 : .45; ctx.drawImage(thingSprite('cream', C), x * C, y * C, C, C); ctx.globalAlpha = 1; }
+        else {
+          ctx.fillStyle = cr > 1 ? 'rgba(246,223,194,.62)' : 'rgba(246,223,194,.34)';
+          ctx.beginPath(); ctx.roundRect(x * C + 3, y * C + 3, C - 6, C - 6, 8); ctx.fill();
+        }
       }
     }
     const p = anim ? Math.max(0, Math.min(1, (now - anim.t0) / anim.dur)) : 1;
@@ -527,7 +523,7 @@
         `<span class="ss" data-noi18n>${'★'.repeat(st)}<i>${'★'.repeat(3 - st)}</i></span></button>`;
     });
     o.classList.add('lvMode');
-    o.innerHTML = `<h2>LUMA BONBON</h2><div class="sub"><span data-noi18n>★ ${total}/${LEVELS.length * 3}</span></div>` +
+    o.innerHTML = `<div class="lvHero"><img src="img/logo.webp?v=1" alt="LUMA BONBON" width="640" height="180"></div><div class="sub"><span data-noi18n>★ ${total}/${LEVELS.length * 3}</span></div>` +
       `<div class="lvScroll">${html}</div></div>` + (g ? `<div class="acts"><button class="btnGhost" data-go="close">Quay lại bàn</button></div>` : '');
     o.hidden = false;
     const tgt = o.querySelector(`[data-lv="${g ? lvIndex : cur}"]`);

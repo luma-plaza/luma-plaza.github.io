@@ -81,6 +81,19 @@
       earnGold: true,
       localPath: 'fish/index.html',
       liveUrl: 'fish/index.html'
+    },
+    {
+      id: 'bonbon',
+      name: 'LUMA Bonbon',
+      sub: 'Ghép kẹo · 40 màn · Đổi Vàng',
+      desc: 'Đổi chỗ hai viên bonbon để ghép ba viên cùng màu, tạo viên xé, viên nổ và Cầu vồng, phá băng, hộp quà, sô-cô-la. Mỗi sao mới là một Vàng chung (tối đa 35 Vàng mỗi ngày).',
+      status: 'live',
+      badge: 'Đang mở',
+      accent: 'gold',
+      currency: 'Vàng',
+      earnGold: true,
+      localPath: 'bonbon/index.html',
+      liveUrl: 'bonbon/index.html'
     }
   ];
 

@@ -7,7 +7,7 @@ body{--gold:#fbc543;--amber:#ffe3a0;--dim:#d9b9a8;--tsh:0 1px 2px #000,0 2px 8px
   color:#fff4ea;font:14px/1.4 "Be Vietnam Pro",system-ui,sans-serif;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 #stage{position:absolute;width:450px;height:var(--sh,900px);transform:scale(var(--k,1));transform-origin:center;overflow:hidden;
-  background:url(../img/bg.webp?v=1) center/cover,radial-gradient(120% 70% at 50% 38%,#5a1a2a 0%,#2c0a14 55%,#12040a 100%);box-shadow:0 0 65px #000c}
+  background:linear-gradient(rgba(12,2,6,.72),rgba(12,2,6,.28) 22%,rgba(12,2,6,.1) 45%,rgba(12,2,6,.3) 78%,rgba(12,2,6,.78)),url(../img/bg.webp?v=2) center/cover,radial-gradient(120% 70% at 50% 38%,#5a1a2a 0%,#2c0a14 55%,#12040a 100%);box-shadow:0 0 65px #000c}
 #stage::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.25;
   background:repeating-linear-gradient(135deg,transparent 0 26px,rgba(251,197,67,.035) 26px 27px)}
 .bb{position:relative;height:100%;padding:calc(8px + env(safe-area-inset-top,0px)/var(--k,1)) 0 calc(8px + env(safe-area-inset-bottom,0px)/var(--k,1));
@@ -77,6 +77,10 @@ svg{display:block}
 .bbOvl .acts .btnGhost{min-height:44px;padding:0 16px}
 .bbOvl.lvMode{background:radial-gradient(90% 60% at 50% 40%,rgba(42,10,20,.97),rgba(8,2,5,.99));justify-content:flex-start;padding:calc(58px + env(safe-area-inset-top)/var(--k,1)) 0 calc(14px + env(safe-area-inset-bottom)/var(--k,1))}
 .bbOvl.lvMode h2{display:none}
+#stage:has(.bbOvl.lvMode:not([hidden])) .bbTitle{visibility:hidden}
+.lvHero{width:100%;height:118px;flex:none;display:grid;place-items:center;margin-top:-8px;
+  background:url(../img/menu-hero.webp?v=1) center/cover;-webkit-mask:linear-gradient(transparent,#000 22%,#000 70%,transparent);mask:linear-gradient(transparent,#000 22%,#000 70%,transparent)}
+.lvHero img{width:300px;height:auto;filter:drop-shadow(0 4px 10px #000)}
 #stage:has(.bbOvl.lvMode:not([hidden])) .bbBar{visibility:hidden}
 .lvScroll{flex:1;min-height:0;width:100%;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:center;
   -webkit-mask:linear-gradient(transparent,#000 18px,#000 calc(100% - 18px),transparent);mask:linear-gradient(transparent,#000 18px,#000 calc(100% - 18px),transparent);padding:10px 0 18px}
@@ -101,3 +105,5 @@ svg{display:block}
 .conf{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:-1}
 .conf i{position:absolute;top:-20px;width:8px;height:14px;border-radius:2px;opacity:.9;animation:conf 2s ease-in forwards}
 @keyframes conf{to{transform:translate(0,var(--sh,900px)) rotate(var(--r));opacity:.2}}
+
+.bbTitle{line-height:0}.bbTitle img{height:48px;margin:-4px 0;width:auto;display:block;filter:drop-shadow(0 2px 4px #000c)}
