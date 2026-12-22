@@ -1501,3 +1501,25 @@ html body #table #quickBet button{flex:1;max-width:96px;min-height:46px;padding:
   color:#f2bb48!important;font:900 16px/1.05 var(--display);letter-spacing:.02em;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.9)!important;text-decoration:underline;text-decoration-color:rgba(242,187,72,.55);text-underline-offset:5px;text-decoration-thickness:2px}
 html body #table #quickBet button small{display:block;margin-top:3px;font:800 11px/1 var(--display);color:#fff3cf;opacity:.95;text-decoration:none}
 html body #table #quickBet button.last{color:#fff3b0!important;text-decoration-color:#f2bb48;text-shadow:0 0 12px rgba(242,187,72,.9),0 1px 3px #000!important}
+
+/* A5 — Thẻ kết ván ở vùng ngón cái: chữ nổi có bóng, không khung; chỉ nút VÁN TIẾP là khối vàng */
+#handEnd{position:absolute;left:12px;right:12px;bottom:14px;z-index:8;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;opacity:0;transform:translateY(24px);transition:opacity .3s,transform .3s;pointer-events:none;
+  padding-top:70px;background:radial-gradient(closest-side ellipse at 50% 58%,rgba(3,5,16,.8) 0%,rgba(3,5,16,.5) 60%,transparent 100%)}
+#handEnd[hidden]{display:none}
+#handEnd.on{opacity:1;transform:none}
+#handEnd.on>*{pointer-events:auto}
+#handEnd .heT{font:900 30px/1.05 var(--display);letter-spacing:.01em;color:#fff;text-shadow:0 2px 6px #000,0 0 18px rgba(0,0,0,.9)}
+#handEnd.win .heT{color:#ffe08a;text-shadow:0 0 18px rgba(242,187,72,.85),0 2px 6px #000}
+#handEnd.lose .heT{color:#ff8a8a}
+#handEnd.fold .heT,#handEnd.draw .heT{color:#d9e2f2}
+#handEnd .heS{font:700 14px/1.25 var(--font);color:#fff3cf;text-shadow:0 1px 4px #000,0 0 10px #000;max-width:340px}
+#handEnd .heP{font:700 12px/1.2 var(--font);color:#c9d3e6;text-shadow:0 1px 4px #000}
+#handEnd .heC{font:600 12px/1.3 var(--font);color:#e8eefc;text-shadow:0 1px 4px #000,0 0 8px #000;max-width:340px;margin-top:2px}
+#handEnd .heC i{font-style:normal;font-size:10px;letter-spacing:.14em;color:#f2bb48;margin-right:4px}
+#handEnd .heC b{color:#f2bb48}#handEnd .heC em{color:#6b7488;font-style:normal}
+#handEnd .heC span{display:block;color:#ffb3b3}
+html body #table #handEnd .heGo{position:relative;overflow:hidden;width:100%;min-height:52px;margin-top:8px;border:0!important;border-radius:0!important;box-shadow:none!important;color:#fff8de!important;font:900 20px/1 var(--display);letter-spacing:.04em;text-shadow:0 1px 3px rgba(0,8,20,.95)!important;
+  background:linear-gradient(90deg,transparent 0%,rgba(242,187,72,.3) 16%,rgba(255,222,130,.5) 50%,rgba(242,187,72,.3) 84%,transparent 100%)!important}
+#handEnd .heGo s{position:absolute;left:10%;bottom:0;height:3px;width:80%;background:#f2bb48;transform-origin:left;animation:heBar linear forwards}
+@keyframes heBar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+#handEnd .heI{display:flex;flex-direction:column;align-items:center;gap:3px;margin-bottom:84px}

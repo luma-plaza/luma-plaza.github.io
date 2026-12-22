@@ -15,7 +15,7 @@
 <title>LUMA PLAZA</title>
 <link rel="preload" href="fonts/baloo2-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="kit/kit.css?v=97">
-<link rel="stylesheet" href="plaza/plaza.css?v=117">
+<link rel="stylesheet" href="plaza/plaza.css?v=122">
 <link rel="stylesheet" href="kit/aaa.css?v=159">
 <script src="kit/fullscreen.js?v=1"></script>
 <script src="kit/dragscroll.js?v=1"></script>
@@ -90,7 +90,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
       </div>
     </div>
 
-    <div id="lpVer" style="text-align:center;padding:4px 0 6px;font:600 10.5px/1 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:.05em;color:rgba(255,244,210,.52);text-shadow:0 1px 3px #000">v0.3.0 · build lpz-v265</div>
+    <div id="lpVer" style="text-align:center;padding:4px 0 6px;font:600 10.5px/1 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:.05em;color:rgba(255,244,210,.52);text-shadow:0 1px 3px #000">v0.3.0 · build lpz-v270</div>
     <!-- Thanh 5 thẻ đáy ghi rõ Plaza -->
     <nav id="ltabs" aria-label="Điều hướng LUMA Plaza">
       <button data-tab="vault"><span class="ti" style="background-image:url(img/i6-chest.webp)"></span>Kho Vàng</button>
@@ -123,7 +123,6 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
       <h2>Nhiệm vụ</h2>
       <div class="qTabs" role="tablist"><button type="button" class="on" data-qt="quest" role="tab">Nhiệm vụ<i class="qdt" id="qtDotQ" hidden></i></button><button type="button" data-qt="ach" role="tab">Thành tựu<i class="qdt" id="qtDotA" hidden></i></button></div>
       <div id="qtQuest">
-      <p class="gsub">Nhiệm vụ chung của mọi game trong Plaza — làm xong nhận Vàng ngay ở đây.</p>
       <button type="button" class="gold qAll" id="qAllQ" hidden></button>
       <h3>Hôm nay <small id="qdLeft"></small></h3>
       <div class="gdList" id="qdList"></div>
@@ -134,7 +133,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
       <div class="achSum"><b id="achPct">0%</b><span id="achTxt"></span><div class="pfBar"><i id="achBar" style="width:0%"></i></div></div>
       <div class="gdList" id="qaList"></div>
       </div>
-      <div class="btns"><button id="gdReplay">Xem lại hướng dẫn</button></div>
+      <div class="btns"><button id="gdReplay" class="replayBtn" aria-label="Xem lại hướng dẫn"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17v.01"/></svg><span>Hướng dẫn</span></button></div>
     </div>
   </div>
 
@@ -301,6 +300,6 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
 <script src="core/plaza.js"></script>
 <script src="plaza/webbar.js"></script>
 <script src="kit/quests.js?v=6"></script>
-<script src="plaza/plaza.js?v=131"></script>
+<script src="plaza/plaza.js?v=133"></script>
 </body>
 </html>

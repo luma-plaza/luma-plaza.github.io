@@ -537,15 +537,17 @@
       : hasReadyMile ? 'Có mốc thưởng!' : (nextMakeupDay && quota.left > 0 ? `Còn ${quota.left} lượt bù` : 'Hôm nay đã nhận');
 
     $('ciMonth').textContent = `Điểm danh tháng ${info.m}/${info.y}`;
-    $('ciMeta').innerHTML = `<span class="calPill">Đã nhận <b>${c.days.length}/${info.daysInMonth}</b> ngày</span>
-      <span class="calPill">Điểm danh bù <b>còn ${quota.left}/${quota.total}</b></span>`;
+    $('ciMeta').innerHTML = `<span class="calPill" title="Số ngày đã điểm danh" aria-label="Đã điểm danh ${c.days.length}/${info.daysInMonth} ngày"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b>${c.days.length}/${info.daysInMonth}</b></span>
+      <span class="calPill" title="Lượt điểm danh bù còn lại" aria-label="Còn ${quota.left}/${quota.total} lượt điểm danh bù"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/></svg><b>${quota.left}/${quota.total}</b></span>
+      <button type="button" class="infoBtn" id="ciInfo" aria-label="Cách điểm danh bù" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>`;
+    $('ciInfo').onclick = () => { const h = $('ciHint'); h.hidden = !h.hidden; $('ciInfo').setAttribute('aria-expanded', !h.hidden); };
 
     $('ciMiles').innerHTML = miles.map(m => {
       const claimed = c.milestones.includes(m.need);
       const ready = !claimed && c.days.length >= m.need;
       return `<button class="calM${claimed ? ' claimed' : ''}${ready ? ' ready' : ''}" data-mile="${m.need}" ${ready ? '' : 'disabled'}>
         <small>${m.need === info.daysInMonth ? 'Đủ tháng' : m.need + ' ngày'}</small>
-        <b>${claimed ? '✓ Đã nhận' : `<i class="goldI"></i>+${m.gold}`}</b>
+        <b>${claimed ? '✓' : `<i class="goldI"></i>+${m.gold}`}</b>
       </button>`;
     }).join('');
     $('ciMiles').querySelectorAll('[data-mile]').forEach(b => {
@@ -568,9 +570,9 @@
       } else if (isToday) {
         cells += `<button class="calCell today" data-today="1" title="Điểm danh hôm nay (+${rw} Vàng)"><span class="cD">${d}</span><span class="cR"><i class="goldI"></i>+${rw}</span></button>`;
       } else if (isMissed) {
-        cells += `<button class="calCell missed${isSpec ? ' special' : ''}" data-makeup="${d}" title="Điểm danh bù ngày ${d} (+${rw} Vàng)"><span class="cD">${d}</span><span class="cTag">BÙ +${rw}</span></button>`;
+        cells += `<button class="calCell missed${isSpec ? ' special' : ''}" data-makeup="${d}" title="Điểm danh bù ngày ${d} (+${rw} Vàng)"><span class="cD">${d}</span><span class="cTag" aria-hidden="true">↺</span></button>`;
       } else {
-        cells += `<div class="calCell future${isSpec ? ' special' : ''}" title="Ngày ${d}: +${rw} Vàng"><span class="cD">${d}</span><span class="cR"><i class="goldI"></i>+${rw}</span></div>`;
+        cells += `<div class="calCell future${isSpec ? ' special' : ''}" title="Ngày ${d}: +${rw} Vàng"><span class="cD">${d}</span>${isSpec ? `<span class="cR"><i class="goldI"></i>+${rw}</span>` : ''}</div>`;
       }
     }
     $('ciList').innerHTML = cells;
@@ -581,18 +583,18 @@
     if (!doneToday) {
       go.disabled = false;
       go.dataset.mode = 'today';
-      go.textContent = `Điểm danh hôm nay (+${todayGold} Vàng)`;
+      go.innerHTML = `Điểm danh <b>+${todayGold}</b><i class="goldI"></i>`;
     } else if (nextMakeupDay && quota.left > 0) {
       const mrw = C.dayReward(nextMakeupDay, info.daysInMonth);
       go.disabled = false;
       go.dataset.mode = 'makeup';
-      go.textContent = `Điểm danh bù ngày ${nextMakeupDay} (+${mrw} Vàng)`;
+      go.innerHTML = `Bù ngày ${nextMakeupDay} <b>+${mrw}</b><i class="goldI"></i>`;
     } else {
       go.disabled = true;
       go.dataset.mode = 'done';
-      go.textContent = nextMakeupDay ? 'Hết lượt bù tháng này' : 'Hôm nay đã điểm danh';
+      go.textContent = nextMakeupDay ? 'Hết lượt bù' : 'Đã điểm danh hôm nay';
     }
-    $('ciHint').textContent = `Chạm ô ngày có chữ "BÙ" để điểm danh bù · Miễn phí ${C.MAKEUP_FREE} lượt/tháng, chơi mỗi ${C.MAKEUP_HANDS_PER} ván Poker +1 lượt (tối đa ${C.MAKEUP_MAX}).`;
+    $('ciHint').hidden = true; $('ciHint').textContent = `Chạm ô ngày có biểu tượng ↺ để điểm danh bù · Miễn phí ${C.MAKEUP_FREE} lượt/tháng, chơi mỗi ${C.MAKEUP_HANDS_PER} ván Poker +1 lượt (tối đa ${C.MAKEUP_MAX}).`;
   }
 
   function paintVaultModal() {
@@ -947,12 +949,14 @@
   function qRow(o) {
     const row = document.createElement('div'); row.className = 'gdRow' + (o.done ? ' done' : '') + (o.claimed ? ' claimed' : '');
     const pr = o.n > 1 && !o.done ? ` <em class="gdPr">${o.prog}/${o.n}</em>` : '';
-    row.innerHTML = `<span class="gdNo"><i>${o.claimed ? '✓' : o.no}</i></span><span class="gdT"><b>${esc(o.title)}${pr}</b><small>${esc(o.sub)}</small></span>`;
+    const bar = o.n > 1 && !o.claimed ? `<i class="gdBar"><u style="width:${Math.min(100, Math.round(o.prog / o.n * 100))}%"></u></i>` : '';
+    const lead = o.g ? `<span class="gdG g-${o.g}" role="img" aria-label="${esc(o.sub)}" title="${esc(o.sub)}">${o.g === 'poker' ? '♠' : ''}</span>` : `<span class="gdNo"><i>${o.claimed ? '✓' : o.no}</i></span>`;
+    row.innerHTML = `${lead}<span class="gdT"><b>${esc(o.title)}${pr}</b>${bar}${o.g ? '' : `<small>${esc(o.sub)}</small>`}</span>`;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'gdBtn';
     const rw = `+${o.gold}<i class="gI"></i>` + (o.chips ? ` +${C.fmt(o.chips)}<i class="chipSm"></i>` : '');
-    if (o.claimed) b.textContent = 'Đã nhận';
-    else if (o.done) { b.className += ' claim'; b.innerHTML = `Nhận ${rw}`; b.onclick = o.onClaim; }
-    else if (o.onGo) { b.innerHTML = `Đi ›<small style="display:block;font-weight:600;margin-top:3px">${rw}</small>`; b.onclick = o.onGo; }
+    if (o.claimed) { b.innerHTML = '<svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'; b.setAttribute('aria-label', 'Đã nhận'); }
+    else if (o.done) { b.className += ' claim'; b.innerHTML = rw; b.setAttribute('aria-label', 'Nhận thưởng'); b.onclick = o.onClaim; }
+    else if (o.onGo) { b.innerHTML = `${rw}<span class="gdGo" aria-hidden="true">›</span>`; b.setAttribute('aria-label', 'Đi làm nhiệm vụ'); b.onclick = o.onGo; }
     else { b.innerHTML = `<small style="font-weight:600">${rw}</small>`; b.disabled = true; }
     row.appendChild(b); return row;
   }
@@ -976,10 +980,10 @@
     if (!LQ) return;
     const v = LQ.view(localStorage, today());
     const dl = $('qdList'); dl.innerHTML = '';
-    v.daily.forEach((q, i) => dl.appendChild(qRow({ no: i + 1, title: q.t, sub: q.game, n: q.n, prog: q.prog, gold: q.gold, chips: q.chips, done: q.done, claimed: q.claimed, onClaim: () => questClaim('daily', q.id), onGo: () => go(GAME_GO[q.g]) })));
+    v.daily.forEach((q, i) => dl.appendChild(qRow({ no: i + 1, title: q.t, sub: q.game, n: q.n, prog: q.prog, g: q.g, gold: q.gold, chips: q.chips, done: q.done, claimed: q.claimed, onClaim: () => questClaim('daily', q.id), onGo: () => go(GAME_GO[q.g]) })));
     const ob = $('qdBonus'); if (ob) ob.remove();
     const left = v.daily.filter(q => !q.claimed).length;
-    $('qdLeft').textContent = v.bonus.claimed ? '· đã xong cả 4' : `· còn ${left}/4 việc`;
+    $('qdLeft').textContent = v.bonus.claimed ? '4/4 ✓' : `${4 - left}/4`;
     if (v.bonus.ready || v.bonus.claimed) {
       const d = document.createElement('div'); d.id = 'qdBonus'; d.className = 'gdBonus';
       d.innerHTML = v.bonus.claimed ? 'Đã nhận quà làm đủ 4 việc hôm nay ✓' : `Làm đủ cả 4 việc hôm nay: <button type="button" class="gdBtn claim" style="margin-left:8px">Nhận +${v.bonus.gold}<i class="gI"></i></button>`;
@@ -990,7 +994,7 @@
     { const P = LQ.profile(localStorage, today()); $('achPct').textContent = P.pct + '%'; $('achBar').style.width = P.pct + '%'; $('achTxt').textContent = `${P.ach.done}/${P.ach.all} thành tựu · đã nhận ${P.ach.gold}/${P.ach.goldAll} Vàng`; }
     const al = $('qaList'); al.innerHTML = '';
     const order = v.ach.slice().sort((a, b) => (a.claimed - b.claimed) || (b.done - a.done) || ((b.prog / b.n) - (a.prog / a.n)));
-    order.forEach((a, i) => al.appendChild(qRow({ no: i + 1, title: a.t, sub: a.game, n: a.n, prog: a.prog, gold: a.gold, done: a.done, claimed: a.claimed, onClaim: () => questClaim('ach', a.id), onGo: GAME_GO[a.g] ? () => go(GAME_GO[a.g]) : null })));
+    order.forEach((a, i) => al.appendChild(qRow({ no: i + 1, title: a.t, sub: a.game, n: a.n, prog: a.prog, g: a.g, gold: a.gold, done: a.done, claimed: a.claimed, onClaim: () => questClaim('ach', a.id), onGo: GAME_GO[a.g] ? () => go(GAME_GO[a.g]) : null })));
   }
   // ---- chấm đỏ "có gì mới": hiện khi có việc đã xong mà chưa từng thấy trong bảng; mở bảng là tắt ----
   let qTab = 'quest';

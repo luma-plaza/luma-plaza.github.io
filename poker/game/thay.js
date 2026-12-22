@@ -109,6 +109,7 @@
     } catch (e) {}
   }
   G.onHandEnd = () => {
+    G.lastReview = null;
     if (G.T.hand && G.T.hand.p[HERO]) learn();
     if (!on() || !steps.length || !usedHere()) return; // chỉ chấm ván đã dùng AI
     const H = G.T.hand, me = H.p[HERO], net = (H.result.won[HERO] || 0) - me.total;
@@ -119,6 +120,7 @@
     }
     last = CO.review(steps, { net, folded: me.folded, winnerName: wn, winnerHand: wh });
     last.hole = H.hole[HERO].slice(); last.board = H.board.slice(); last.net = net;
+    G.lastReview = last;
     saveScore(last);
     const st = '★★★'.slice(0, last.stars) + '<em>' + '★★★'.slice(last.stars) + '</em>';
     showChip(`<i>AI CHẤM</i><b class="stars">${st}</b><small>${last.worst && last.worst.level === 'sai' ? 'Có 1 lỗi lớn · xem lại ›' : 'Xem lại ván ›'}</small>`, 'rev' + (last.worst && last.worst.level === 'sai' ? ' bad' : ''));

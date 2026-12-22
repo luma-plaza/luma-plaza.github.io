@@ -716,6 +716,34 @@
     if (ECO.spendChips(W, G.sng.fee)) { LP.toast('Cần ' + fmt(G.sng.fee) + ' chip phí vào giải.'); return; }
     saveW(); S('coin'); G.sng.started = true; G.sng.size = n; G.sng.prizes = MD.prizes(n, G.sng.fee); $('sngGo').hidden = true; updateInfo();
   };
+  // A5: thẻ kết ván ở vùng ngón cái: thắng/thua bao nhiêu, bằng tay gì, pot, lỗi lớn nhất (nếu có dùng AI Tool). Chạm VÁN TIẾP hoặc tự qua sau vài giây.
+  async function handResult() {
+    const H = G.T && G.T.hand, me = H && H.p && H.p[HERO], box = $('handEnd');
+    if (!me || !H.result || !box) return;
+    const won = H.result.won[HERO] || 0, net = won - me.total, pot = Object.values(H.result.won).reduce((a, b) => a + b, 0);
+    const sd = !!H.result.showdown; let kind, title, sub = '';
+    if (net > 0) { kind = 'win'; title = 'THẮNG +' + fmt(net); } else if (net === 0 && !me.folded) { kind = 'draw'; title = 'HÒA VỐN'; } else { kind = me.folded ? 'fold' : 'lose'; title = (me.folded ? 'BỎ BÀI −' : 'THUA −') + fmt(Math.abs(net)); }
+    const mine = !me.folded && H.board.length >= 3 ? K.best5(H.hole[HERO].concat(H.board)).name : '';
+    if (net > 0) sub = sd && mine ? 'Bằng ' + mine : 'Mọi người bỏ bài';
+    else if (me.folded) sub = 'Bạn đã bỏ bài';
+    else if (sd) {
+      let best = -1, who = -1; Object.keys(H.hole).forEach(i => { if (H.p[i] && !H.p[i].folded) { const sc = K.evaluate(H.hole[i].concat(H.board)); if (sc > best) { best = sc; who = +i; } } });
+      sub = who >= 0 && who !== HERO && G.T.seats[who] ? (mine ? mine + ' thua ' : 'Thua ') + K.describe(best) + ' của ' + G.T.seats[who].name : mine;
+    }
+    const r = G.lastReview, err = r && r.worst && r.worst.level === 'sai' ? r.worst.text : '', ms = err ? 7000 : 4500;
+    const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    box.className = kind;
+    box.innerHTML = `<div class="heI"><div class="heT">${title}</div>${sub ? `<div class="heS">${esc(sub)}</div>` : ''}<div class="heP">Pot ${fmt(pot)}</div>`
+      + (r ? `<div class="heC"><i>AI CHẤM</i> <b>${'★'.repeat(r.stars)}<em>${'★'.repeat(3 - r.stars)}</em></b>${err ? `<span>${esc(err)}</span>` : ''}</div>` : '')
+      + `</div><button type="button" class="heGo">VÁN TIẾP ›<s style="animation-duration:${ms}ms"></s></button>`;
+    box.hidden = false; void box.offsetWidth; box.classList.add('on');
+    await new Promise(res => {
+      let done = false; const fin = () => { if (done) return; done = true; clearTimeout(tm); clearInterval(iv); res(); };
+      const tm = setTimeout(fin, ms), iv = setInterval(() => { if (G.quit) fin(); }, 200);
+      box.querySelector('.heGo').onclick = () => { S('tap'); fin(); };
+    });
+    box.classList.remove('on'); box.hidden = true;
+  }
   async function loop() {
     G.busy = true;
     while (!G.quit) {
@@ -726,6 +754,7 @@
       }
       await playHand(); if (G.quit) break;
       if (G.goOnline) continue; // ready() chuyển bàn lên máy chủ
+      await handResult(); if (G.quit) break;
       if (G.mode === 'cash') {
         LP.ls.set('lpSeat', JSON.stringify({ chips: G.T.seats[HERO].stack }));
         // bot được mời ra thì rời; bot hết chip rời bàn, bot mới ngồi vào

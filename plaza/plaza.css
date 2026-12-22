@@ -563,3 +563,35 @@ html body .infoBtn{width:44px;height:44px;margin:-6px 0 -6px 2px}
 html body .ovl .px{width:44px;height:44px;min-width:44px;min-height:44px}
 html body .ovl .px{width:44px!important;height:44px!important;min-height:44px!important}
 html body #stage #btnFullscreen{background:none!important}
+
+/* ===== Nhiệm vụ: thumbnail game thay chữ tên game; thưởng + hành động gộp một nút ===== */
+.gdRow .gdG{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:900 20px/1 var(--display);color:#ffe9a3;background:#2a1448 center/cover no-repeat;box-shadow:inset 0 0 0 1.5px rgba(242,187,72,.55)}
+.gdRow .gdG.g-blocks{background-image:url(../img/zone-blocks.webp?v=2)}
+.gdRow .gdG.g-swim{background-image:url(../img/zone-swim.webp?v=2)}
+.gdRow .gdG.g-reef,.gdRow .gdG.g-fish{background-image:url(../img/hero-reef.jpg)}
+.gdRow.claimed .gdG{filter:grayscale(.8) brightness(.7)}
+.gdRow .gdT b{font-size:14px;white-space:normal}
+.gdBar{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:5px}
+.gdBar u{display:block;height:100%;background:linear-gradient(90deg,var(--gold-2),var(--gold-0));border-radius:2px}
+html body .gdRow .gdBtn{min-width:72px;display:inline-flex;align-items:center;justify-content:flex-end;gap:2px;padding:0 4px;font:800 14px/1 var(--display)}
+.gdRow .gdBtn .gdGo{font-size:20px;margin-left:6px;color:#9dc3dc;line-height:1}
+.gdRow .gdBtn .ib{width:22px;height:22px;color:var(--gold-0)}
+html body .gdRow .gdBtn.claim{border-radius:18px!important;padding:0 14px;min-width:64px}
+.qTabs+#qtQuest h3 small,#qtQuest h3 small{font:800 13px/1 var(--display);color:var(--gold-0);margin-left:6px}
+.replayBtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;color:#8fa6bd!important;background:none!important;border:0!important;box-shadow:none!important;font:600 12px/1 var(--font)}
+.replayBtn .ib{width:18px;height:18px}
+.gdRow .gdG.g-plaza::before{content:'★'}
+html body .gdRow .gdT{text-align:left}
+html body .guideP #gdReplay.replayBtn{background:none!important;min-height:44px}
+html body .gdRow .gdBtn:not(.claim){background:none!important}
+
+/* ===== Điểm danh: ô bỏ lỡ chỉ có ↺, ô tương lai chỉ có số, ghi chú giấu sau ⓘ ===== */
+.calMeta{display:flex;justify-content:center;align-items:center;gap:6px}
+.calPill{display:inline-flex;align-items:center;gap:6px;font:800 14px/1 var(--display)}
+.calPill .ib{width:18px;height:18px;color:var(--gold-0)}
+.calCell.missed .cTag{font-size:15px;color:#9dc3dc}
+.calCell.future:not(.special){opacity:.7}
+#ciGo b{margin:0 3px 0 6px}
+.calHint[hidden]{display:none}
+html body .gdList .gdRow button.gdBtn:not(.claim){background:none!important;box-shadow:none!important}
+html body .ovl .ox{width:44px!important;height:44px!important;min-height:44px!important}
