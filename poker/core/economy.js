@@ -29,20 +29,56 @@
     { id: 'rose', name: 'Hoa hồng', bb: 1 }, { id: 'tomato', name: 'Cà chua', bb: 1 }, { id: 'egg', name: 'Trứng thối', bb: 2 },
     { id: 'kiss', name: 'Nụ hôn gió', bb: 2 }, { id: 'beer', name: 'Ly bia', bb: 3 }, { id: 'champagne', name: 'Sâm panh', bb: 5 },
     { id: 'bomb', name: 'Bom pháo giấy', bb: 8 }, { id: 'cake', name: 'Bánh kem', bb: 10 }];
-  var COSMETIC = [ // slot: lung bài, bàn, khung ảnh, chip
-    { id: 'back-classic', slot: 'back', name: 'Lưng bài Cổ điển', gold: 0 },
-    { id: 'back-royal', slot: 'back', name: 'Lưng bài Hoàng gia', gold: 60 },
-    { id: 'back-neon', slot: 'back', name: 'Lưng bài Neon', gold: 100 },
-    { id: 'felt-stone', slot: 'felt', name: 'Bàn Đá nâu', gold: 0 },
-    { id: 'felt-velvet', slot: 'felt', name: 'Bàn Nhung tím', gold: 0 },
-    { id: 'felt-emerald', slot: 'felt', name: 'Bàn Ngọc lục bảo', gold: 120 },
-    { id: 'felt-onyx', slot: 'felt', name: 'Bàn Mã não đen', gold: 200 },
-    { id: 'frame-none', slot: 'frame', name: 'Không khung', gold: 0 },
-    { id: 'frame-gold', slot: 'frame', name: 'Khung Vàng', gold: 80 },
-    { id: 'frame-quads', slot: 'frame', name: 'Khung Tứ Quý', gold: -1, unlock: 'win-quads' },   // chỉ mở bằng thành tích
-    { id: 'chip-classic', slot: 'chip', name: 'Chip Cổ điển', gold: 0 },
-    { id: 'chip-crystal', slot: 'chip', name: 'Chip Pha lê', gold: 150 }];
+  // ---- CỬA HÀNG (Shop mới 22/12): 5 tầng độ hiếm, giá theo tầng, bằng Vàng (gold) hoặc Chip (chips) ----
+  // tier: 1 Thường · 2 Hiếm · 3 Sử thi · 4 Huyền thoại · 5 Thần thoại. gold 0 = có sẵn, gold -1 = chỉ mở bằng thành tích.
+  // Món có `chips` thì trả bằng Chip (không có gold). Giá là giá TẠM, chờ Sếp chốt.
+  // look: dữ liệu hiển thị trong bàn (felt: c = 3 màu nỉ, rim = viền vàng, op = độ đậm vân; chip: den = 5 cặp màu mệnh giá lớn → nhỏ).
+  var TIERS = [null, { k: 'r1', name: 'Thường' }, { k: 'r2', name: 'Hiếm' }, { k: 'r3', name: 'Sử thi' }, { k: 'r4', name: 'Huyền thoại' }, { k: 'r5', name: 'Thần thoại' }];
+  var COSMETIC = [
+    { id: 'felt-stone', slot: 'felt', tier: 1, name: 'Bàn Đá nâu', gold: 0, desc: 'Mặt đá nâu ấm, mộc mạc và dễ nhìn.', look: { c: ['#6d625a', '#51473f', '#2c2622'] } },
+    { id: 'felt-velvet', slot: 'felt', tier: 1, name: 'Bàn Nhung tím', gold: 0, desc: 'Nhung tím mận êm, sắc màu của LUMA.', look: { c: ['#5e3c68', '#3c2645', '#1d1222'] } },
+    { id: 'felt-leather', slot: 'felt', tier: 1, name: 'Bàn Da bò', gold: 40, desc: 'Da bò thuộc màu nâu bò, thớ da mịn.', look: { c: ['#7a5a3e', '#56402c', '#241a11'], op: .4 } },
+    { id: 'felt-moss', slot: 'felt', tier: 1, name: 'Bàn Nỉ rêu', chips: 40000, desc: 'Nỉ len xanh rêu xám, trầm và dịu mắt.', look: { c: ['#4f6648', '#334530', '#141d12'] } },
+    { id: 'felt-mahogany', slot: 'felt', tier: 2, name: 'Bàn Gỗ gụ', gold: 120, desc: 'Gỗ gụ đỏ nâu đánh vecni, vân gỗ dài.', look: { c: ['#7a3f26', '#552917', '#220e06'], op: .45 } },
+    { id: 'felt-sapphire', slot: 'felt', tier: 2, name: 'Bàn Lam ngọc', chips: 150000, desc: 'Nỉ nhung xanh lam ngọc, mát và sang.', look: { c: ['#2f5e8c', '#1d3f63', '#0a1a2c'] } },
+    { id: 'felt-emerald', slot: 'felt', tier: 3, name: 'Bàn Ngọc lục bảo', gold: 280, desc: 'Nỉ xanh ngọc lục bảo của sòng bài cổ điển.', look: { c: ['#2e6e57', '#1b4838', '#0b231a'] } },
+    { id: 'felt-midnight', slot: 'felt', tier: 3, name: 'Bàn Nhung đêm', gold: 320, desc: 'Nhung xanh đêm thẫm rải sao chỉ bạc.', look: { c: ['#24305e', '#151d40', '#070a1c'], op: .4 } },
+    { id: 'felt-onyx', slot: 'felt', tier: 4, name: 'Bàn Mã não viền vàng', gold: 650, desc: 'Mã não đen tuyền, viền bàn khâu chỉ vàng.', look: { c: ['#46464c', '#2a2a2f', '#101012'], rim: 1 } },
+    { id: 'felt-marble', slot: 'felt', tier: 4, name: 'Bàn Cẩm thạch gân vàng', gold: 720, desc: 'Cẩm thạch đen có gân vàng kim chạy mảnh.', look: { c: ['#3c3a3e', '#232125', '#0b0a0c'], op: .55, rim: 1 } },
+    { id: 'felt-ruby', slot: 'felt', tier: 5, name: 'Bàn Hồng ngọc Hoàng cung', gold: 1800, desc: 'Nhung đỏ hồng ngọc dệt gấm chìm, viền vàng ròng.', look: { c: ['#8a1c3c', '#5c0f27', '#24040f'], op: .45, rim: 1, glow: '#ff4f7a' } },
+    { id: 'felt-nebula', slot: 'felt', tier: 5, name: 'Bàn Tinh vân', gold: 1900, desc: 'Bầu trời đêm tím than với tinh vân và bụi sao vàng.', look: { c: ['#3b2660', '#22143e', '#0b0618'], op: .6, rim: 1, glow: '#b06cff' } },
+
+    { id: 'back-classic', slot: 'back', tier: 1, name: 'Lưng bài Cổ điển', gold: 0, desc: 'Đỏ đô hoa văn vàng, kiểu sòng bài xưa.' },
+    { id: 'back-silk', slot: 'back', tier: 1, name: 'Lưng bài Lụa ngà', gold: 40, desc: 'Lụa màu ngà, hoa văn thoi chìm nhẹ nhàng.' },
+    { id: 'back-neon', slot: 'back', tier: 2, name: 'Lưng bài Neon', gold: 120, desc: 'Tím đen viền neon hồng xanh, chất đêm phố.' },
+    { id: 'back-jade', slot: 'back', tier: 2, name: 'Lưng bài Ngọc bích', chips: 120000, desc: 'Men ngọc bích xanh, viền vân mây vàng.' },
+    { id: 'back-royal', slot: 'back', tier: 3, name: 'Lưng bài Hoàng gia', gold: 280, desc: 'Xanh hoàng gia, hoa văn vàng chạm cầu kỳ.' },
+    { id: 'back-peacock', slot: 'back', tier: 3, name: 'Lưng bài Lông công', gold: 320, desc: 'Lông công lam ngọc khảm vàng đối xứng.' },
+    { id: 'back-ruby', slot: 'back', tier: 4, name: 'Lưng bài Ren hồng ngọc', gold: 680, desc: 'Men onyx, ren vàng chạm lộng, ruby giữa tâm.' },
+    { id: 'back-celestial', slot: 'back', tier: 5, name: 'Lưng bài Thiên văn', gold: 1600, desc: 'La bàn thiên văn vàng giữa trời đêm tím than.' },
+
+    { id: 'frame-none', slot: 'frame', tier: 1, name: 'Không khung', gold: 0, desc: 'Ảnh đại diện để trơn.' },
+    { id: 'frame-silver', slot: 'frame', tier: 1, name: 'Khung Bạc', chips: 50000, desc: 'Vòng bạc đánh bóng, gọn và sáng.' },
+    { id: 'frame-rose', slot: 'frame', tier: 2, name: 'Khung Vàng hồng', gold: 110, desc: 'Vàng hồng khắc dây lá mảnh.' },
+    { id: 'frame-gold', slot: 'frame', tier: 2, name: 'Khung Vàng', gold: 120, desc: 'Vàng 18K viền vát, bốn viên đá nhỏ.' },
+    { id: 'frame-laurel', slot: 'frame', tier: 3, name: 'Khung Nguyệt quế', gold: 300, desc: 'Vòng nguyệt quế vàng buộc nơ tím.' },
+    { id: 'frame-quads', slot: 'frame', tier: 4, name: 'Khung Tứ Quý', gold: -1, unlock: 'win-quads', desc: 'Bốn chất bài vàng đính ruby. Chỉ mở khi thắng bằng Tứ quý.' },
+    { id: 'frame-crown', slot: 'frame', tier: 4, name: 'Khung Vương miện', gold: 750, desc: 'Vàng chạm trổ, vương miện ruby trên đỉnh.' },
+    { id: 'frame-phoenix', slot: 'frame', tier: 5, name: 'Khung Phượng lửa', gold: 1800, desc: 'Đôi cánh lửa hồng ngọc ôm quanh ảnh.' },
+
+    { id: 'chip-classic', slot: 'chip', tier: 1, name: 'Chip Cổ điển', gold: 0, desc: 'Bộ chip màu quen thuộc.' },
+    { id: 'chip-ivory', slot: 'chip', tier: 1, name: 'Chip Ngà', gold: 40, desc: 'Ngà trắng sọc nâu gỗ, nhã nhặn.', look: { den: [['#5a3a22', '#a47a52'], ['#6e4a2c', '#c49a6c'], ['#8a6a48', '#dcc2a0'], ['#b8a488', '#f1e8d8'], ['#d8ccb6', '#fffaf0']] } },
+    { id: 'chip-jade', slot: 'chip', tier: 2, name: 'Chip Ngọc bích', chips: 120000, desc: 'Ngọc bích xanh chạm mây vàng.', look: { den: [['#0f3d2e', '#2f7a5c'], ['#1b5a42', '#4fa07c'], ['#2e7a5a', '#7ccaa4'], ['#4f9a78', '#a8e6c6'], ['#c9a040', '#fde1a8']] } },
+    { id: 'chip-crystal', slot: 'chip', tier: 3, name: 'Chip Pha lê', gold: 300, desc: 'Pha lê xanh băng, cạnh giác lấp lánh.', look: { den: [['#2a4a7a', '#7ab6f4'], ['#3a6aa8', '#a8d4ff'], ['#5a8ac8', '#cfe8ff'], ['#8ab8e8', '#eef8ff'], ['#c8e4ff', '#ffffff']] } },
+    { id: 'chip-obsidian', slot: 'chip', tier: 4, name: 'Chip Obsidian', gold: 620, desc: 'Đá obsidian đen bóng khảm vàng.', look: { den: [['#0a0a0c', '#c9a040'], ['#18181c', '#dba92c'], ['#26262c', '#fbc543'], ['#34343c', '#fde1a8'], ['#44444c', '#fef4e0']] } },
+    { id: 'chip-sun', slot: 'chip', tier: 5, name: 'Chip Mặt trời', gold: 1500, desc: 'Vàng ròng chạm mặt trời, viền hồng ngọc.', look: { den: [['#8a1c3c', '#fbc543'], ['#b98e24', '#fef4e0'], ['#dba92c', '#fff6dc'], ['#fbc543', '#ffffff'], ['#fde1a8', '#ffffff']] } }];
   var DEFAULT = { back: 'back-classic', felt: 'felt-stone', frame: 'frame-none', chip: 'chip-classic' };
+  // bộ trọn gói: mua cả bộ rẻ hơn BUNDLE_OFF (chỉ tính món chưa có)
+  var BUNDLES = [
+    { id: 'b-night', tier: 4, name: 'Bộ Hoàng kim Đêm', items: ['felt-onyx', 'back-ruby', 'frame-crown', 'chip-obsidian'] },
+    { id: 'b-garden', tier: 3, name: 'Bộ Vườn ngọc', items: ['felt-emerald', 'back-peacock', 'frame-laurel', 'chip-crystal'] },
+    { id: 'b-cosmos', tier: 5, name: 'Bộ Thiên hà', items: ['felt-nebula', 'back-celestial', 'frame-phoenix', 'chip-sun'] }];
+  var BUNDLE_OFF = .2, FEAT_OFF = .2, FEAT_N = 3;
 
   // ---- nhiệm vụ ----
   // Sự kiện ghi nhận: hand (chơi xong 1 ván), win (thắng pot), sd (thắng khi lật bài), allin (thắng ván có all-in),
@@ -112,12 +148,38 @@
     record(s, null, { throw: 1 }); return null;
   }
   function item(id) { return COSMETIC.filter(function (x) { return x.id === id; })[0]; }
-  function owns(s, id) { var it = item(id); return !!it && (it.gold === 0 || !!s.owned[id]); }
-  function buy(s, id) {
+  function owns(s, id) { var it = item(id); return !!it && ((!it.chips && it.gold === 0) || !!s.owned[id]); }
+  // món nổi bật hôm nay: FEAT_N món tầng ≥3 trả bằng Vàng, xoay theo ngày UTC (cùng ngày ra cùng bộ, máy chủ tính giống)
+  function featured(day) {
+    var pool = COSMETIC.filter(function (c) { return c.tier >= 3 && c.gold > 0; }), d = dayNum(day), out = [], i = 0;
+    while (out.length < FEAT_N && i < 50) { var c = pool[(d * 5 + i * 7) % pool.length]; if (out.indexOf(c.id) < 0) out.push(c.id); i++; }
+    return out;
+  }
+  // giá một món: {cur:'gold'|'chips', n, was} (was = giá gốc khi đang giảm). day = ngày UTC 'YYYY-MM-DD' (để tính món nổi bật)
+  function price(id, day) {
+    var it = item(id); if (!it) return null;
+    if (it.chips) return { cur: 'chips', n: it.chips, was: 0 };
+    if (!(it.gold > 0)) return { cur: 'gold', n: it.gold, was: 0 };
+    if (day && featured(day).indexOf(id) >= 0) return { cur: 'gold', n: Math.round(it.gold * (1 - FEAT_OFF)), was: it.gold };
+    return { cur: 'gold', n: it.gold, was: 0 };
+  }
+  function buy(s, id, day) {
     var it = item(id); if (!it) return 'Không có món này'; if (owns(s, id)) return 'Đã có';
-    if (it.gold < 0) return 'Chỉ mở được bằng thành tích';
-    var e = spendGold(s, it.gold); if (e) return e;
+    if (!it.chips && it.gold < 0) return 'Chỉ mở được bằng thành tích';
+    var p = price(id, day), e = p.cur === 'chips' ? spendChips(s, p.n) : spendGold(s, p.n); if (e) return e;
     s.owned[id] = 1; return null;
+  }
+  function bundle(id) { return BUNDLES.filter(function (b) { return b.id === id; })[0]; }
+  // giá bộ: tổng giá Vàng gốc các món chưa có, giảm BUNDLE_OFF. {n, was, left: số món chưa có}
+  function bundlePrice(s, id) {
+    var b = bundle(id); if (!b) return null; var sum = 0, left = 0;
+    b.items.forEach(function (k) { if (!owns(s, k)) { sum += item(k).gold; left++; } });
+    return { n: Math.round(sum * (1 - BUNDLE_OFF)), was: sum, left: left };
+  }
+  function buyBundle(s, id) {
+    var p = bundlePrice(s, id); if (!p) return 'Không có bộ này'; if (!p.left) return 'Đã có cả bộ';
+    var e = spendGold(s, p.n); if (e) return e;
+    bundle(id).items.forEach(function (k) { s.owned[k] = 1; }); return null;
   }
   function equip(s, id) { var it = item(id); if (!it) return 'Không có món này'; if (!owns(s, id)) return 'Chưa sở hữu'; s.eq[it.slot] = id; return null; }
 
@@ -261,7 +323,7 @@
       return s;
     } catch (e) { return fresh(); }
   }
-  return { fresh: fresh, login: login, bailout: bailout, spendChips: spendChips, addChips: addChips, addGold: addGold, spendGold: spendGold, exchange: exchange, EXCHANGE: EXCHANGE, GEM_CHIPS: GEM_CHIPS, migrate: migrate, throwItem: throwItem, throwCost: throwCost, buy: buy, equip: equip, owns: owns,
+  return { fresh: fresh, login: login, bailout: bailout, spendChips: spendChips, addChips: addChips, addGold: addGold, spendGold: spendGold, exchange: exchange, EXCHANGE: EXCHANGE, GEM_CHIPS: GEM_CHIPS, migrate: migrate, throwItem: throwItem, throwCost: throwCost, buy: buy, equip: equip, owns: owns, item: item, price: price, featured: featured, bundle: bundle, bundlePrice: bundlePrice, buyBundle: buyBundle, TIERS: TIERS, BUNDLES: BUNDLES, FEAT_OFF: FEAT_OFF, BUNDLE_OFF: BUNDLE_OFF,
     record: record, quests: quests, chestLeft: chestLeft, openChest: openChest, spin: spin, slotEval: slotEval, slotFree: slotFree,
     emotes: emotes, EMO: EMO, guess: guess, guessFree: guessFree, GUESS: GUESS, league: league, leagueRoll: leagueRoll, leagueAdd: leagueAdd, weekId: weekId, seeded: seeded, CHEST: CHEST, SLOT: SLOT, LEAGUE: LEAGUE,
      claim: claim, pack: pack, unpack: unpack,

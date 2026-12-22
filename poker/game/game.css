@@ -1723,3 +1723,122 @@ html[data-num=dot] .numRow [data-num=dot],html[data-num=comma] .numRow [data-num
 /* số trong ví: màu đặc (xem kit/aaa.css) */
 html body .purse b{background:none!important;color:#ffe39a!important;-webkit-text-fill-color:#ffe39a!important;filter:none!important;text-shadow:0 1px 1px #000,0 0 6px rgba(0,0,0,.9)!important}
 html body .ltop .purse span:last-child b{color:#9ff2bf!important;-webkit-text-fill-color:#9ff2bf!important}
+
+/* ===================== CỬA HÀNG MỚI (22/12): 5 tầng độ hiếm, quầng sáng + sao, không đóng khung ===================== */
+#pgShop{--t:#b8c0ca}
+#pgShop .t1,#shDet.t1{--t:#c3cad3;--tg:rgba(195,202,211,.32)}
+#pgShop .t2,#shDet.t2{--t:#63adff;--tg:rgba(99,173,255,.42)}
+#pgShop .t3,#shDet.t3{--t:#bd84ff;--tg:rgba(189,132,255,.48)}
+#pgShop .t4,#shDet.t4{--t:#ffb43a;--tg:rgba(255,180,58,.55)}
+#pgShop .t5,#shDet.t5{--t:#ff5a85;--tg:rgba(255,90,133,.6)}
+html body #stage #pgShop{gap:6px}
+#pgShop .shbal{gap:5px}#pgShop .shbal b+i{margin-left:8px}
+#pgShop .shbal .chipI{width:20px;height:20px;background:var(--chipimg,url(../../img/chip.webp)) center/contain no-repeat;box-shadow:none}
+#pgShop .st{color:var(--t);letter-spacing:1px;font:900 11px/1 var(--font);text-shadow:0 0 6px var(--tg),0 1px 2px #000}
+/* -- tủ kính -- */
+.shhero{position:relative;flex:none;height:178px;margin:0 -16px}
+#shHero{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+#shHero::-webkit-scrollbar{display:none}
+html body #stage #shHero .shs{flex:0 0 100%;height:100%;scroll-snap-align:center;position:relative;display:block;padding:0;text-align:left;overflow:hidden;
+  background:var(--shopHero,radial-gradient(70% 90% at 75% 60%,#3a2416,#120a18 70%)) center/cover no-repeat!important}
+#shHero .shs::before{content:'';position:absolute;right:4%;top:6%;width:58%;height:100%;background:radial-gradient(closest-side,var(--tg),transparent);pointer-events:none}
+#shHero .shs::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,4,16,.85) 0%,rgba(10,4,16,.4) 44%,transparent 62%),linear-gradient(0deg,rgba(10,4,16,.6),transparent 30%);pointer-events:none}
+#shHero .stage{position:absolute;right:3%;top:2%;width:46%;height:56%;display:grid;place-items:center;z-index:1}
+#shHero .tx{position:absolute;left:18px;top:18px;width:54%;z-index:2;display:flex;flex-direction:column;gap:4px}
+#shHero .tx b{font:900 21px/1.05 var(--display);color:#fff4dc;text-shadow:0 2px 3px #000,0 0 14px var(--tg)}
+#shHero .tx small{font:700 11.5px/1.3 var(--font);color:#f0dcb0;text-shadow:0 1px 2px #000}
+#shHero .pr{position:absolute;left:18px;bottom:18px;z-index:2}
+.shtime{position:absolute;right:14px;bottom:12px;z-index:3;display:flex;align-items:center;gap:4px;font:800 11.5px/1 var(--font);color:#f6e6c4;text-shadow:0 1px 3px #000;pointer-events:none}
+.shtime svg{width:13px;height:13px;fill:none;stroke:#f6e6c4;stroke-width:2}
+.shdots{position:absolute;left:0;right:0;top:8px;z-index:3;display:flex;justify-content:center;gap:5px;pointer-events:none}
+.shdots i{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.35);transition:width .25s}
+.shdots i.on{width:16px;background:var(--gold-2)}
+/* -- giá -- */
+#pgShop .pr,#shDet .shbuy{display:flex;align-items:center;justify-content:center;gap:4px;font:900 15px/1 var(--display);color:#ffe9a3;text-shadow:0 1px 3px #000}
+#pgShop .pr .goldI,#pgShop .pr .chipI,#shDet .goldI,#shDet .chipI{width:17px;height:17px;flex:none;background:var(--goldimg,url(../../img/gold.webp)) center/contain no-repeat;box-shadow:none;transform:none}
+#pgShop .pr .chipI,#shDet .chipI{background-image:var(--chipimg,url(../../img/chip.webp))}
+#pgShop .pr s,#shDet s{font:700 11px/1 var(--font);color:#cbbba0;opacity:.8;margin-right:2px}
+#shHero .pr{font-size:19px}#shHero .pr .goldI{width:21px;height:21px}#shHero .pr s{font-size:13px}
+#pgShop .pr em,#shDet li em{font:900 11px/1 var(--font);font-style:normal;letter-spacing:.06em}
+#pgShop em.ok{font-size:17px;color:#8dff9a}#pgShop em.own,#shDet em.own{color:#d6ccb8}#pgShop em.lock{font-size:15px}
+/* -- tab: biểu tượng nét vàng + gạch chân -- */
+html body #stage .shtabs{flex:none;display:flex;justify-content:space-between;padding:2px 0 0;margin:0 -6px}
+html body #stage .shtabs button{flex:1;min-height:50px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative;
+  font:800 10.5px/1 var(--font)!important;color:#d7cbe8!important}
+.shtabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 1px 2px #000)}
+html body #stage .shtabs button.on{color:#ffe9a3!important}
+.shtabs button.on::after{content:'';position:absolute;left:22%;right:22%;bottom:1px;height:2px;border-radius:1px;background:linear-gradient(90deg,transparent,var(--gold-2),transparent);box-shadow:0 0 8px var(--gold-2)}
+/* -- lưới món: quầng sáng theo tầng, vạch màu dưới chân -- */
+#shopList.shg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 6px}
+#shopList.shg.wide{grid-template-columns:1fr}
+html body #stage #shopList .shi{position:relative;min-height:150px;padding:6px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
+#shopList .shi::before{content:'';position:absolute;left:8%;right:8%;top:14px;height:96px;border-radius:50%;background:radial-gradient(closest-side,var(--tg),transparent);pointer-events:none}
+#shopList .shi::after{content:'';position:absolute;left:24%;right:24%;bottom:2px;height:2px;border-radius:1px;background:linear-gradient(90deg,transparent,var(--t),transparent)}
+#shopList .shi .stage{position:relative;width:100%;height:84px;display:grid;place-items:center}
+#shopList .shi>b{min-height:28px;display:flex;align-items:center;font:800 11.5px/1.15 var(--font);color:#fff;text-shadow:0 1px 3px #000,0 0 8px #000}
+#shopList .shi.on .stage{filter:drop-shadow(0 0 8px rgba(141,255,154,.55))}
+#shopList.wide .shi{min-height:132px;flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:10px}
+#shopList.wide .shi .stage{height:86px}#shopList.wide .shi::before{top:6px;height:100px;left:10%;right:10%}
+#shopList.wide .shi>b{font-size:14px;min-height:0}
+#shopList .t4 .stage,#shopList .t5 .stage,#shHero .t4 .stage,#shHero .t5 .stage{animation:shFloat 3.6s ease-in-out infinite}
+@keyframes shFloat{50%{transform:translateY(-4px)}}
+body.calm #pgShop .stage{animation:none}
+#shopList .t5::before,#shHero .t5::before{animation:shGlow 2.4s ease-in-out infinite}
+@keyframes shGlow{50%{opacity:.6}}
+/* -- hình món -- */
+.sa{display:block;position:relative;flex:none}
+.sa.felt{width:86px;height:56px;border-radius:50%;box-shadow:inset 0 -6px 12px rgba(0,0,0,.65),0 0 0 4px #2d2832,0 6px 10px rgba(0,0,0,.6)}
+.sa.felt.rim{box-shadow:inset 0 -6px 12px rgba(0,0,0,.65),0 0 0 3px #2d2832,0 0 0 5px #d9a93c,0 0 14px var(--gl,rgba(251,197,67,.45)),0 6px 10px rgba(0,0,0,.6)}
+.sa.back{width:74px;height:72px}
+.sa.back b{position:absolute;top:4px;width:44px;height:62px;border-radius:5px;background:var(--u,repeating-linear-gradient(45deg,#8a1c2c 0 6px,#a8243a 6px 12px)) center/100% 100%;box-shadow:0 0 0 1.5px #f4ead8,0 4px 8px rgba(0,0,0,.7)}
+.sa.back b:first-child{left:4px;transform:rotate(-11deg)}.sa.back b:last-child{right:4px;transform:rotate(9deg)}
+.sa.frame{width:76px;height:76px}
+.sa.frame b{position:absolute;left:14.4%;top:14.4%;width:71.2%;height:71.2%;border-radius:50%;background:#222 center/cover;overflow:hidden}
+.sa.frame s{position:absolute;inset:-7.4%;background:center/contain no-repeat;text-decoration:none}
+.sa.frame.frame-none b{left:8%;top:8%;width:84%;height:84%}
+.sa.chip{width:58px;height:58px;border-radius:50%;background:radial-gradient(circle,#fff 0 22%,var(--c1) 23% 54%,#fff 55% 62%,var(--c2) 63%);box-shadow:0 5px 8px rgba(0,0,0,.6)}
+.sa.chip.img{border-radius:0;background:var(--u) center/contain no-repeat;box-shadow:none;filter:drop-shadow(0 5px 6px rgba(0,0,0,.6))}
+.sa.thr{width:62px;height:62px;background:var(--u) center/contain no-repeat;filter:drop-shadow(0 5px 6px rgba(0,0,0,.6))}
+.sa.bun{display:flex;align-items:center;justify-content:center;width:auto}
+.sa.bun>.sa{margin:0 -7px;transform:scale(.72)}
+.sa.bun>.sa.felt{order:2;z-index:0}.sa.bun>.sa.back{order:1;z-index:1}.sa.bun>.sa.frame{order:3;z-index:1}.sa.bun>.sa.chip{order:4;z-index:2}
+#shHero .sa{transform:scale(1.45)}#shHero .sa.bun{transform:scale(.8)}#shHero .shs .stage:has(.bun){right:1%;width:52%}
+/* -- bảng chi tiết: phủ tối toàn màn, món lớn nổi giữa quầng sáng, chữ nổi (không hộp) -- */
+#shDet{position:absolute;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;padding:calc(64px + env(safe-area-inset-top,0px)/var(--k,1)) 26px 30px;text-align:center;
+  background:radial-gradient(90% 46% at 50% 30%,var(--tg),transparent 70%),linear-gradient(180deg,rgba(8,3,14,.97),#08030e 60%);opacity:0;transition:opacity .2s}
+#shDet[hidden]{display:none}#shDet.in{opacity:1}
+html body #stage #shDet .shx{padding:0!important;position:absolute;right:10px;top:calc(12px + env(safe-area-inset-top,0px)/var(--k,1));width:48px;height:48px;display:grid;place-items:center}
+#shDet .shx .li{display:block;width:22px;height:22px;margin:0}
+#shDet .big{height:250px;width:100%;display:grid;place-items:center;flex:none}
+#shDet .big>.sa{transform:scale(2.6)}#shDet .big>.sa.bun{transform:scale(1.5)}#shDet .big>.sa.felt{transform:scale(2.9,2.6)}
+#shDet .rl{display:flex;align-items:center;gap:8px;text-transform:uppercase;font:900 12px/1 var(--font);letter-spacing:.14em;color:var(--t);text-shadow:0 0 8px var(--tg),0 1px 2px #000}
+#shDet .rl .st{font-size:15px}
+#shDet h2{margin:8px 0 6px;font:900 27px/1.08 var(--display);color:#fff4dc;text-shadow:0 2px 4px #000,0 0 18px var(--tg)}
+#shDet p{margin:0 0 12px;max-width:330px;font:500 14px/1.45 var(--font);color:#e2d6f0;text-shadow:0 1px 2px #000}
+#shDet ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px;font:600 12.5px/1.3 var(--font);color:#cfc2e4}
+#shDet ul li::before{content:'✦ ';color:var(--t)}
+#shDet ul li.t1,#shDet ul li.t2,#shDet ul li.t3,#shDet ul li.t4,#shDet ul li.t5{color:#fff}
+#shDet ul li[class^="t"]::before{content:''}
+#shDet ul li .st{margin-right:6px}
+#shDet .act{width:100%;max-width:300px;margin-top:26px}
+html body #stage #shDet .shbuy{width:100%;min-height:54px;font-size:19px}
+#shDet .shbuy .goldI,#shDet .shbuy .chipI{width:22px;height:22px}#shDet .shbuy s{font-size:13px;color:#3e2e06;opacity:.85;text-shadow:none}
+html body #stage #shDet .shbuy.used{color:#8dff9a!important;opacity:1}
+/* khung ảnh của mình: ghế trong bàn + ảnh ở sảnh */
+.seat .avf{display:none}
+body.hasFrame .seat.me .avf{display:block;position:absolute;left:-47px;top:-47px;width:94px;height:94px;background:var(--myframe) center/contain no-repeat;pointer-events:none;z-index:2}
+body.hasFrame #lMe::after{content:'';position:absolute;left:50%;top:50%;width:161%;height:161%;transform:translate(-50%,-50%);background:var(--myframe) center/contain no-repeat;pointer-events:none;z-index:2}
+/* nền riêng của Shop: nhung tối, ánh đèn rọi từ trên (che ảnh sảnh sáng để món và chữ nổi rõ) */
+body.onShop #lobby::before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(80% 30% at 50% 0%,rgba(120,60,170,.35),transparent 70%),radial-gradient(70% 40% at 50% 62%,rgba(90,40,120,.25),transparent 70%),linear-gradient(180deg,rgba(14,6,22,.82),rgba(8,3,14,.96) 30%,#07030c)}
+/* Shop: chừa chỗ cho thanh dưới (biểu tượng nhô cao), mờ dần ở mép dưới khi cuộn */
+html body #stage #lobby>#pgShop{bottom:88px;-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 18px),transparent);padding-bottom:22px}
+body.shDetOn #lobby>:is(#ltabs,.ltop,.levents){visibility:hidden}
+/* số cấp ở ghế (Sếp 22/12): huy hiệu lục giác viền vàng, giữa đáy ảnh (đáy y=22, ngay trên ô chip y=23), không còn ở góc trên-trái */
+html body #table .seat .lv{left:-14px;top:7px;width:28px;height:15px;padding:0;border-radius:0;box-shadow:none;clip-path:polygon(0 50%,22% 0,78% 0,100% 50%,78% 100%,22% 100%);
+  background:linear-gradient(180deg,#fff1c4,#e2ad3c 45%,#8a6418)!important;display:grid;place-items:center;font:900 10px/1 var(--display);color:#fff4d6;text-shadow:0 1px 1px #000;z-index:3;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}
+html body #table .seat .lv::before{content:'';position:absolute;inset:1.5px 2px;clip-path:polygon(0 50%,22% 0,78% 0,100% 50%,78% 100%,22% 100%);background:linear-gradient(180deg,#5d238d,#25093b);z-index:-1}
+html body #table .seat .lv.blue::before{background:linear-gradient(180deg,#2b5fa8,#0e2448)}
+html body #table .seat .lv.star::before{background:linear-gradient(180deg,#b0203a,#4a0614)}
+html body #table .seat .lv.star{color:#ffe9a3;width:32px;left:-16px}
+html body #table .seat .lv{isolation:isolate}

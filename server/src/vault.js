@@ -5,10 +5,10 @@
  *  PUT    /save    Bearer <token> {blob}   → {t}
  *  DELETE /save    Bearer <token>          → {ok:true}       (xóa sạch dữ liệu của tài khoản)
  *  GET    /wallet  Bearer <token>          → {chips, gold, cap, holds, seeded, t}
- *  POST   /wallet  Bearer <token> {op, …}  → op: 'sync' | 'exchange' | 'buy' | 'vip'
+ *  POST   /wallet  Bearer <token> {op, …}  → op: 'sync' | 'exchange' | 'buy' | 'bundle' | 'vip'
  * Nội bộ DO (chỉ TableRoom gọi, không mở ra ngoài): POST /hold, POST /release
  */
-import { freshWallet, normWallet, walletView, syncDelta, exchangeGold, buyCosmetic, buyVip, holdChips, releaseChips } from './wallet.js';
+import { freshWallet, normWallet, walletView, syncDelta, exchangeGold, buyCosmetic, buyBundle, buyVip, holdChips, releaseChips } from './wallet.js';
 
 const SESSION_DAYS = 180, MAX_BLOB = 64 * 1024;
 import { cors as corsH } from './cors.js';
@@ -30,6 +30,7 @@ export class Vault {
         if (body.op === 'sync') res = syncDelta(w, body, now);
         else if (body.op === 'exchange') res = exchangeGold(w, body.id, now);
         else if (body.op === 'buy') res = buyCosmetic(w, body.id, now);
+        else if (body.op === 'bundle') res = buyBundle(w, body.id, body.owned, now);
         else if (body.op === 'vip') res = buyVip(w, body.id, now);
         else return Response.json({ ok: false, err: 'thao tác lạ' }, { status: 400 });
         if (res.ok) await this.ctx.storage.put('w', w);

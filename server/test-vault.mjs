@@ -1,5 +1,5 @@
 import { verifyGoogle, handleVault, Vault, readSessionToken } from './src/vault.js';
-import { freshWallet, syncDelta, exchangeGold, buyCosmetic, buyVip, holdChips, releaseChips, DAILY_CAP_CHIPS, DAILY_CAP_GOLD, SEED_MAX_CHIPS, SEED_MAX_GOLD } from './src/wallet.js';
+import { freshWallet, syncDelta, exchangeGold, buyCosmetic, buyBundle, buyVip, holdChips, releaseChips, DAILY_CAP_CHIPS, DAILY_CAP_GOLD, SEED_MAX_CHIPS, SEED_MAX_GOLD } from './src/wallet.js';
 import { Room } from './src/room.js';
 
 const { publicKey, privateKey } = await crypto.subtle.generateKey({ name:'RSASSA-PKCS1-v1_5', modulusLength:2048, publicExponent:new Uint8Array([1,0,1]), hash:'SHA-256' }, true, ['sign','verify']);
@@ -64,12 +64,24 @@ await t('đổi vàng → chip, mua trang trí, mua VIP đi qua máy chủ (khô
   const before = await (await R('GET','/wallet',null,sessionTok)).json();
   const ex = await (await R('POST','/wallet',{op:'exchange',id:'x5'},sessionTok)).json();
   if (!ex.ok || ex.gold !== before.gold - 5 || ex.chips !== before.chips + 16000) throw new Error('exchange');
-  const buy = await (await R('POST','/wallet',{op:'buy',id:'back-royal'},sessionTok)).json();
-  if (!buy.ok || buy.gold !== ex.gold - 60) throw new Error('buy');
+  const buy = await (await R('POST','/wallet',{op:'buy',id:'back-silk'},sessionTok)).json();
+  if (!buy.ok || buy.gold !== ex.gold - 40) throw new Error('buy');
   const vip = await (await R('POST','/wallet',{op:'vip',id:'d1'},sessionTok)).json();
   if (!vip.ok || vip.gold !== buy.gold - 40) throw new Error('vip');
   const bad = await R('POST','/wallet',{op:'buy',id:'frame-quads'},sessionTok);
   if (bad.status !== 400) throw new Error('quads should fail');
+});
+await t('shop: mua món giá Chip trừ chip, món nổi bật giảm giá, mua bộ trừ đúng', async()=>{
+  const ECO = (await import('../poker/core/economy.js')).default, T = Date.UTC(2026, 11, 22, 12);
+  const w = freshWallet(T); w.chips = 100000; w.gold = 5000;
+  const r1 = buyCosmetic(w, 'felt-moss', T); if (!r1.ok || w.chips !== 60000 || w.gold !== 5000) throw new Error('chip item');
+  const f = ECO.featured('2026-12-22')[0], g0 = w.gold, r2 = buyCosmetic(w, f, T);
+  if (!r2.ok || g0 - w.gold !== Math.round(ECO.item(f).gold * .8)) throw new Error('featured');
+  const p = ECO.bundlePrice({ owned: {} }, 'b-night'), g1 = w.gold, r3 = buyBundle(w, 'b-night', [], T);
+  if (!r3.ok || g1 - w.gold !== p.n) throw new Error('bundle');
+  const g2 = w.gold, r4 = buyBundle(w, 'b-night', ['felt-onyx', 'back-ruby', 'frame-crown', 'chip-obsidian'], T);
+  if (r4.ok || w.gold !== g2) throw new Error('bundle owned');
+  w.chips = 10; const r5 = buyCosmetic(w, 'back-jade', T); if (r5.ok || w.chips !== 10) throw new Error('chip short');
 });
 await t('hold / release không gọi được từ ngoài (404)', async()=>{
   const r1 = await R('POST','/hold',{code:'ABC123',amt:1000},sessionTok);

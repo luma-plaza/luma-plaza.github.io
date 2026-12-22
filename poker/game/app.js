@@ -100,7 +100,11 @@
     }
     return false;
   }
+  // đồ đã sở hữu chỉ có thêm, không mất: tab khác (mở game 2 nơi) có thể ghi ví cũ đè lên → gộp lại trước khi lưu (bản có kiểm mã)
+  const keepOwned = () => { const o = ECO.unpack(LP.ls.get('lpWallet') || 'null').owned || {}; Object.keys(o).forEach(k => { if (o[k]) W.owned[k] = 1; }); };
+  addEventListener('storage', e => { if (e.key === 'lpWallet') keepOwned(); });
   const saveW = (noSync, skipSW) => {
+    keepOwned();
     if (!skipSW) writeSW('poker');
     LP.ls.set('lpWallet', ECO.pack(W));
     if (!noSync && G.srvWallet && G.srvWallet.on()) G.srvWallet.schedule();
@@ -150,7 +154,7 @@
     G.pos.forEach((p, i) => {
       const s = document.createElement('div'); s.className = 'seat'; s.id = 'seat' + i; s.style.left = p[0] + 'px'; s.style.top = p[1] + 'px';
       const side = i === HERO ? 'T' : p[0] <= 225 ? 'L' : 'R';
-      s.innerHTML = `<div class="ring"></div><div class="av"></div><div class="lv"></div><div class="nm"></div><div class="stk"></div>
+      s.innerHTML = `<div class="ring"></div><div class="av"></div><i class="avf"></i><div class="lv"></div><div class="nm"></div><div class="stk"></div>
         <div class="bub ${side}" data-side="${side}"></div><div class="handname"></div><div class="tell"></div>`;
       st.appendChild(s);
       s.onclick = () => { const q = G.people[i]; if (!G.T) return; if (!q || !G.T.seats[i]) { if (i !== HERO && G.seatMenu && !G.tut) G.seatMenu(i); return; } if (i !== HERO && G.openThrow) { G.openThrow(i); return; } LP.toast(i === HERO ? 'Bạn · cấp ' + q.lv : q.name + ' · cấp ' + q.lv); };
@@ -162,10 +166,7 @@
     $('board').innerHTML = '<div class="slot"></div>'.repeat(5);
     $('cards').innerHTML = ''; $('heroCards').innerHTML = '';
     drawTable();
-    const stg = document.getElementById('stage'), bk = ART[W.eq.back];
-    stg.classList.toggle('img-back', !!bk); if (bk) stg.style.setProperty('--back', `url(${bk}) center/100% 100%`);
-    document.getElementById('stage').classList.toggle('back-royal', W.eq.back === 'back-royal');
-    document.getElementById('stage').classList.toggle('back-neon', W.eq.back === 'back-neon');
+    buildTableBacks(); reskin();
   }
   // bàn dài nhìn phối cảnh (SVG): viền da tối, mặt bàn theo đồ trang trí, đường viền hoa văn, logo mờ
   const FELT = { 'felt-stone': ['#6d625a', '#51473f', '#2c2622'], 'felt-velvet': ['#5e3c68', '#3c2645', '#1d1222'],
@@ -174,7 +175,8 @@
   const IN1 = 'M -18 930 L 14 640 C 36 440, 58 344, 90 280 C 120 222, 172 204, 225 204 C 278 204, 330 222, 360 280 C 392 344, 414 440, 436 640 L 468 930 Z';
   const IN2 = 'M 4 930 L 34 640 C 55 450, 75 358, 104 298 C 131 246, 178 226, 225 226 C 272 226, 319 246, 346 298 C 375 358, 395 450, 416 640 L 446 930';
   function drawTable() {
-    const c = FELT[W.eq.felt] || FELT['felt-stone'], tex = ART[W.eq.felt], logo = ART.logo;
+    const it = ECO.item(W.eq.felt) || ECO.item('felt-stone'), lk = it.look || {}, c = lk.c || FELT['felt-stone'], tex = ART[it.id], logo = ART.logo;
+    const rimS = lk.rim ? 'rgba(251,197,67,.85)' : 'rgba(255,230,200,.18)', rimW = lk.rim ? 3 : 1.5, mzS = lk.rim ? 'rgba(251,197,67,.5)' : 'rgba(255,240,220,.22)', op = lk.op || .28;
     $('felt').innerHTML = `<svg viewBox="0 0 450 900"><defs>
       <linearGradient id="rimG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4550"/><stop offset=".25" stop-color="#322e38"/><stop offset="1" stop-color="#0d0911"/></linearGradient>
       <radialGradient id="feltG" cx=".5" cy=".28" r=".75"><stop offset="0" stop-color="${c[0]}"/><stop offset=".55" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></radialGradient>
@@ -182,11 +184,11 @@
       <filter id="tsh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="-4" stdDeviation="10" flood-color="#000" flood-opacity=".7"/></filter>
       <radialGradient id="poolG"><stop offset="0" stop-color="#fde1a8" stop-opacity=".22"/><stop offset="1" stop-color="#fde1a8" stop-opacity="0"/></radialGradient>
       <linearGradient id="sweepG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#f8f2ff" stop-opacity=".13"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-      <pattern id="meander" patternUnits="userSpaceOnUse" width="12" height="12"><path d="M0 10 H10 V2 H4 V6 H7" fill="none" stroke="rgba(255,240,220,.22)" stroke-width="1.2"/></pattern></defs>
+      <pattern id="meander" patternUnits="userSpaceOnUse" width="12" height="12"><path d="M0 10 H10 V2 H4 V6 H7" fill="none" stroke="${mzS}" stroke-width="1.2"/></pattern></defs>
       <path d="${RIM}" fill="url(#rimG)" filter="url(#tsh)"/>
-      <path d="${RIM}" fill="none" stroke="rgba(255,230,200,.18)" stroke-width="1.5"/>
+      <path d="${RIM}" fill="none" stroke="${rimS}" stroke-width="${rimW}"${lk.glow ? ` style="filter:drop-shadow(0 0 6px ${lk.glow})"` : ''}/>
       <path d="${IN1}" fill="url(#feltG)"/>
-      ${tex ? `<path d="${IN1}" fill="url(#feltP)" opacity=".28" style="mix-blend-mode:soft-light"/>` : ''}
+      ${tex ? `<path d="${IN1}" fill="url(#feltP)" opacity="${op}" style="mix-blend-mode:soft-light"/>` : ''}
       <path d="${IN1}" fill="none" stroke="rgba(0,0,0,.55)" stroke-width="3"/>
       <path d="${IN2}" fill="none" stroke="url(#meander)" stroke-width="11"/>
       <path d="${IN2}" fill="none" stroke="rgba(255,240,220,.14)" stroke-width="1" transform="translate(0,-6)"/>
@@ -198,6 +200,19 @@
       ${logo ? `<image href="${logo}" x="140" y="232" width="170" height="85" opacity=".09" style="mix-blend-mode:screen"/>` : ''}
     </svg>`;
   }
+  // đồ trang trí của mình ngoài mặt bàn/lưng bài: khung ảnh (ghế mình + ảnh ở sảnh), màu chồng chip cược (mọi ghế)
+  function reskin() {
+    const fr = W.eq.frame, fu = fr && fr !== 'frame-none' ? ART[fr] : '';
+    document.documentElement.style.setProperty('--myframe', fu ? `url(${fu})` : 'none');
+    document.body.classList.toggle('hasFrame', !!fu);
+    const ck = ECO.item(W.eq.chip); if (window.DEPTH && DEPTH.skin) DEPTH.skin(ck && ck.look && ck.look.den);
+  }
+  G.reskin = () => { reskin(); if (G.T && !$('table').hidden) { drawTable(); buildTableBacks(); } };
+  function buildTableBacks() {
+    const stg = document.getElementById('stage'), bk = ART[W.eq.back];
+    stg.classList.toggle('img-back', !!bk); if (bk) stg.style.setProperty('--back', `url(${bk}) center/100% 100%`);
+    stg.classList.toggle('back-royal', W.eq.back === 'back-royal'); stg.classList.toggle('back-neon', W.eq.back === 'back-neon');
+  }
   function paintSeat(i) {
     const s = $('seat' + i), p = G.people[i], t = G.T.seats[i];
     if (!p || !t) { s.className = 'seat empty'; s.querySelector('.nm').textContent = ''; s.querySelector('.stk').textContent = ''; const av = s.querySelector('.av'); av.style.backgroundImage = ''; av.innerHTML = '<span class="plus">+</span>'; s.querySelector('.lv').hidden = true; return; }
@@ -206,7 +221,7 @@
     const lv = s.querySelector('.lv'); lv.textContent = p.lv || ''; lv.hidden = !p.lv; lv.className = 'lv' + (p.lv >= 30 ? ' star' : p.lv >= 15 ? '' : ' blue');
     s.querySelector('.stk').textContent = fmt(G.disp ? G.disp.stack[i] : t.stack);
     s.classList.toggle('out', t.stack <= 0 && !(G.T.hand && G.T.hand.p[i] && !G.T.hand.done));
-    s.classList.remove('empty');
+    s.classList.remove('empty'); s.classList.toggle('me', i === HERO && !G.spectate);
   }
   const paintAll = () => G.pos.forEach((_, i) => paintSeat(i));
   function setStack(i) { const el = $('seat' + i) && $('seat' + i).querySelector('.stk'); if (el) el.textContent = fmt(Math.max(0, G.disp.stack[i])); }
@@ -1186,8 +1201,8 @@
     if (await probe('gem', 'img/gem.webp')) document.documentElement.style.setProperty('--gemimg', `url(${ART.gem})`);
     await Promise.all(BOT.PERSONAS.map(p => probe('av-' + p.id, `img/av-${p.id}.webp`)).concat(['p1', 'p2', 'p3', 'p4'].map(p => probe('av-' + p, `img/av-${p}.webp`))));
     if (!$('lobby').hidden) paintLobby();
-    await Promise.all(['back-classic', 'back-royal', 'back-neon', 'felt-velvet', 'felt-emerald', 'felt-onyx'].map(n => probe(n, `img/${n}.webp`)));
-    if (G.T) paintAll();
+    await Promise.all(ECO.COSMETIC.filter(c => !['felt-stone', 'frame-none', 'chip-classic'].includes(c.id)).map(c => probe(c.id, `img/${c.id}.webp`)));
+    reskin(); if (G.T) { buildTable(); paintAll(); }
   };
   G.files = () => { const f = {}; SFX_NAMES.concat(NEM_SFX).forEach(n => f[n] = [0, 1, 2].map(k => `audio/sfx-${n}-${k}.mp3`)); return f; };
   // tiếng ném đồ (Stable Audio 3, tools/am-thanh/dot-nem.json); thiếu tệp thì nem.js dùng âm tổng hợp

@@ -95,13 +95,32 @@ export function exchangeGold(w, id, now = Date.now()) {
 
 export function buyCosmetic(w, id, now = Date.now()) {
   normWallet(w, now); w.seeded = true;
-  const item = ECO.COSMETIC.find(x => x.id === id);
+  const item = ECO.item(id);
   if (!item) return { ok: false, err: 'Không có món này', ...walletView(w, now) };
-  if (item.gold < 0) return { ok: false, err: 'Chỉ mở được bằng thành tích', ...walletView(w, now) };
-  if (item.gold === 0) return { ok: true, item, ...walletView(w, now) };
-  if (w.gold < item.gold) return { ok: false, err: 'Thiếu ' + (item.gold - w.gold) + ' vàng', ...walletView(w, now) };
-  w.gold -= item.gold; w.t = now;
-  return { ok: true, item, ...walletView(w, now) };
+  if (!item.chips && item.gold < 0) return { ok: false, err: 'Chỉ mở được bằng thành tích', ...walletView(w, now) };
+  const p = ECO.price(id, utcDay(now));            // giá theo tầng, món nổi bật hôm nay (ngày UTC) được giảm
+  if (!(p.n > 0)) return { ok: true, item, ...walletView(w, now) };
+  if (p.cur === 'chips') {
+    if (w.chips < p.n) return { ok: false, err: 'Thiếu ' + (p.n - w.chips) + ' chip', ...walletView(w, now) };
+    w.chips -= p.n;
+  } else {
+    if (w.gold < p.n) return { ok: false, err: 'Thiếu ' + (p.n - w.gold) + ' vàng', ...walletView(w, now) };
+    w.gold -= p.n;
+  }
+  w.t = now;
+  return { ok: true, item, paid: p, ...walletView(w, now) };
+}
+
+// bộ trọn gói: máy khách gửi kèm danh sách món đã có (owned) để không tính lại; máy chủ tự tính giá từ lõi chung
+export function buyBundle(w, id, owned, now = Date.now()) {
+  normWallet(w, now); w.seeded = true;
+  const b = ECO.bundle(id); if (!b) return { ok: false, err: 'Không có bộ này', ...walletView(w, now) };
+  const have = {}; (Array.isArray(owned) ? owned : []).forEach(k => { if (b.items.includes(k)) have[k] = 1; });
+  const p = ECO.bundlePrice({ owned: have }, id);
+  if (!p.left) return { ok: false, err: 'Đã có cả bộ', ...walletView(w, now) };
+  if (w.gold < p.n) return { ok: false, err: 'Thiếu ' + (p.n - w.gold) + ' vàng', ...walletView(w, now) };
+  w.gold -= p.n; w.t = now;
+  return { ok: true, bundle: b, paid: p, ...walletView(w, now) };
 }
 
 export function buyVip(w, id, now = Date.now()) {

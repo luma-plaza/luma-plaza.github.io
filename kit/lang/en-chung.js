@@ -224,4 +224,7 @@ LpLang.add({
   // plaza/webbar.js (tiếp)
   "Bản {0} đang làm. Tạm thời bấm \"Cài vào máy\" để có biểu tượng như app.": "The {0} version is in the works. For now, tap \"Install\" to get an app icon.",
   "{0} + D để lưu trang này": "{0} + D to bookmark this page",
+  "Thiếu {0} chip": "Short {0} chips",
+  "Không có bộ này": "No such set",
+  "Đã có cả bộ": "You own the whole set",
 });

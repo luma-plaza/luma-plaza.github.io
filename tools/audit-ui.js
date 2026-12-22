@@ -45,7 +45,8 @@
       if (Math.abs(dx) > 1 || Math.abs(dy) > 1) out.push('BIỂU TƯỢNG LỆCH TÂM (' + real(dx) + ',' + real(dy) + '): ' + label(b));
     }
     if (b.scrollWidth > b.clientWidth + 2 && s.overflow !== 'visible') out.push('CHỮ BỊ CẮT NGANG: ' + label(b));
-    if (r.right > vw + 1 || r.left < -1 || r.bottom > vh + 1) out.push('TRÀN RA NGOÀI MÀN: ' + label(b) + ' [' + real(r.left) + ',' + real(r.top) + ',' + real(r.right) + ',' + real(r.bottom) + ']');
+    const rc = clip(b); // phần bị vùng cuộn che thì không tính là tràn
+    if (rc.bottom > rc.top && (rc.right > vw + 1 || rc.left < -1 || rc.bottom > vh + 1)) out.push('TRÀN RA NGOÀI MÀN: ' + label(b) + ' [' + real(r.left) + ',' + real(r.top) + ',' + real(r.right) + ',' + real(r.bottom) + ']');
   });
   for (let i = 0; i < btns.length; i++) for (let j = i + 1; j < btns.length; j++) {
     const a = btns[i], b = btns[j]; if (a.contains(b) || b.contains(a)) continue;

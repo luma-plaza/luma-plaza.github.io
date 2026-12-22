@@ -16,7 +16,7 @@
 <title>LUMA POKER</title>
 <link rel="preload" href="fonts/baloo2-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="kit/kit.css">
-<link rel="stylesheet" href="game/game.css?v=29">
+<link rel="stylesheet" href="game/game.css?v=32">
 <link rel="stylesheet" href="game/plaza-bridge.css">
 <link rel="stylesheet" href="../kit/aaa.css?v=166">
 <script src="../kit/fullscreen.js?v=1"></script>
@@ -84,10 +84,12 @@
     <button class="gold" id="bailB" hidden>Nhận chip cứu trợ</button>
     <div class="tipbox"><b>Mẹo poker</b><span id="lTip"></span></div>
   </div>
-  <div class="lpage sub" id="pgShop" hidden><div class="ptop"><div class="pill p3"><i class="pi" data-ic="shop">🛍</i>CỬA HÀNG POKER</div><span class="pbal"><i class="goldI"></i><b id="shGems">0</b></span></div>
-    <div class="tabs shtabs" id="shTabs"></div><div id="shopList"></div><p class="pnote" id="shNote"></p></div>
+  <div class="lpage sub" id="pgShop" hidden><div class="ptop"><div class="pill p3"><i class="pi" data-ic="shop">🛍</i>CỬA HÀNG</div><span class="pbal shbal"><i class="goldI"></i><b id="shGems">0</b><i class="chipI"></i><b id="shChips">0</b></span></div>
+    <div class="shhero"><div id="shHero"></div><span class="shtime"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><b id="shTime"></b></span><span class="shdots" id="shDots"></span></div>
+    <div class="shtabs" id="shTabs"></div><div id="shopList"></div><p class="pnote" id="shNote"></p></div>
   <div class="lpage sub" id="pgRank" hidden><div class="ptop"><div class="pill p4"><i class="pi" data-ic="crown">🏆</i>XẾP HẠNG POKER</div><span class="pbal ptime" id="rkTime"></span></div><div id="rankBox"></div></div>
   <div class="lpage sub" id="pgMini" hidden><div class="ptop"><div class="pill p2"><i class="pi" data-ic="mini">🎰</i>MINI-GAME POKER</div></div><div id="miniList"></div></div>
+  <div id="shDet" hidden></div>
   <nav id="ltabs">
     <button data-pg="Shop"><i>🛍</i>Shop</button><button data-pg="Quest"><i>🎯</i>Nhiệm vụ</button><button data-pg="Home" class="mid" data-en="Lobby"><i>♠</i>Sảnh</button>
     <button data-pg="Rank"><i>🏆</i>Hạng</button><button data-pg="Mini"><i>🎰</i>Mini</button>
@@ -272,18 +274,19 @@
 <script src="core/tinhhuong.js"></script>
 <script src="core/names.js"></script>
 <script src="core/nguoi.js?v=1"></script>
-<script src="core/economy.js"></script>
+<script src="core/economy.js?v=1"></script>
 <script src="kit/sync.js"></script>
 <script src="kit/kit.js?v=2"></script>
 <script src="kit/account.js?v=2"></script>
 <script src="game/fx.js?v=3"></script>
-<script src="game/depth.js?v=7"></script>
+<script src="game/depth.js?v=8"></script>
 <script src="game/pwa.js?v=2"></script>
-<script src="game/app.js?v=31"></script>
-<script src="game/extra.js?v=4"></script>
+<script src="game/app.js?v=33"></script>
+<script src="game/extra.js?v=5"></script>
+<script src="game/shop.js?v=3"></script>
 <script src="game/extra2.js?v=8"></script>
 <script src="game/skin.js"></script>
-<script src="game/touch.js?v=2"></script>
+<script src="game/touch.js?v=3"></script>
 <script src="game/hoso.js"></script>
 <script src="game/nem.js?v=3"></script>
 <script src="game/vang.js?v=4"></script><script src="game/thay.js?v=5"></script>

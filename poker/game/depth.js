@@ -39,6 +39,9 @@
   // ---------- chồng chip pot ----------
   // mệnh giá theo BB: đen 50, tím 10, xanh 5, đỏ 1, xanh dương 0.5
   const DEN = [[50, '#322e38', '#635e69'], [10, '#7c31ba', '#c39cf0'], [5, '#4f8d21', '#88ec3d'], [1, '#dc2936', '#f88f89'], [.5, '#2b7ec9', '#7ab6f4']];
+  const DEN0 = DEN.map(d => [d[1], d[2]]);
+  // bộ chip người chơi chọn trong Shop: 5 cặp màu (mệnh giá lớn → nhỏ); không có thì về màu gốc
+  D.skin = den => DEN.forEach((d, i) => { const c = den && den[i] || DEN0[i]; d[1] = c[0]; d[2] = c[1]; });
   let shown = {};
   // tách số chip thành các chồng theo mệnh giá (tính theo BB)
   D.split = function (amt, bb, maxStacks, maxPer) {

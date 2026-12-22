@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   // vùng cuộn được: dải thẻ ngang + các trang/bảng cuộn dọc
-  const SEL = '#rooms,#roomsS,#roomsG,.lpage,#pfBody,#ciList,#qList,#handsL,#chatL,#shopList,#rankBox,.scroll';
+  const SEL = '#rooms,#roomsS,#roomsG,.lpage,#pfBody,#ciList,#qList,#handsL,#chatL,#shopList,#shHero,#rankBox,.scroll';
   let cur = null;
 
   function axisOf(el) {

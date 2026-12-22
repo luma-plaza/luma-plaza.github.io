@@ -14,7 +14,7 @@
   let page = 'Home';
   function go(pg) {
     if (pg === 'Quest') { G.openQuests(); return; }
-    page = pg; ['Home', 'Shop', 'Rank', 'Mini'].forEach(p => { $('pg' + p).hidden = p !== pg; });
+    page = pg; ['Home', 'Shop', 'Rank', 'Mini'].forEach(p => { $('pg' + p).hidden = p !== pg; }); document.body.classList.toggle('onShop', pg === 'Shop');
     document.querySelectorAll('#ltabs button').forEach(b => b.classList.toggle('on', b.dataset.pg === pg));
     if (pg === 'Shop') paintShop(); if (pg === 'Rank') paintRank(); if (pg === 'Mini') paintMini();
     S('tap');
@@ -98,52 +98,8 @@
   setInterval(() => { if (!$('lobby').hidden) { G.onLobby(); } }, 1000);
   setInterval(nextTip, 6000);
 
-  // ---------- cửa hàng (trang trí: Vàng; đồ ném: chip theo mức cược bàn): thẻ theo nhóm, có ảnh xem trước to ----------
-  const SLOTN = { felt: 'Mặt bàn', back: 'Lưng bài', frame: 'Khung ảnh', chip: 'Chip', throw: 'Đồ ném' };
-  let shopCat = LP.ls.get('lpShopCat') || 'felt';
-  const rar = g => g < 0 ? 'r3' : g === 0 ? 'r0' : g <= 200 ? 'r1' : 'r2';
-  function preview(c) {
-    const img = A.ART[c.id], bg = img ? ` style="--pv:url(${img})"` : '';
-    if (c.slot === 'felt') return `<div class="pv felt ${c.id}"${bg}><i></i></div>`;
-    if (c.slot === 'back') return `<div class="pv back ${c.id}"${bg}><i></i><i></i></div>`;
-    if (c.slot === 'frame') return `<div class="pv frame ${c.id}"><i data-art="${A.heroArt()}"></i></div>`;
-    return `<div class="pv chip ${c.id}"><i></i><i></i><i></i></div>`;
-  }
-  function paintShop() {
-    const w = W();
-    $('shGems').textContent = fmt(w.gold || 0);
-    $('shTabs').innerHTML = Object.keys(SLOTN).map(k => `<button data-c="${k}" class="${k === shopCat ? 'on' : ''}">${SLOTN[k]}</button>`).join('');
-    $('shTabs').querySelectorAll('button').forEach(b => b.onclick = () => { shopCat = b.dataset.c; LP.ls.set('lpShopCat', shopCat); S('tap'); paintShop(); });
-    let html;
-    if (shopCat === 'throw') {
-      html = ECO.THROW.map(t => `<div class="shc ${rar(t.bb * 10)}"><div class="pv thr" style="--pv:url(img/throw-${t.id}.webp)"></div><b>${t.name}</b><div class="shp"><i class="chipI"></i>${t.bb} BB<small>/ lần ném</small></div></div>`).join('');
-    } else {
-      html = ECO.COSMETIC.filter(c => c.slot === shopCat).map(c => {
-        const own = ECO.owns(w, c.id), on = w.eq[c.slot] === c.id;
-        const btn = on ? '<button class="shb used" disabled>✓ Đang dùng</button>' : own ? `<button class="shb go" data-eq="${c.id}">DÙNG</button>`
-          : c.gold < 0 ? '<button class="shb" disabled>🏅 Thành tích</button>' : `<button class="shb gold" data-buy="${c.id}"><i class="goldI"></i>${c.gold}</button>`;
-        return `<div class="shc ${rar(c.gold * 2)}${on ? ' on' : ''}">${own && !on ? '<span class="shtag">ĐÃ CÓ</span>' : ''}${preview(c)}<b>${c.name}</b>${btn}</div>`;
-      }).join('');
-    }
-    $('shopList').innerHTML = html;
-    $('shopList').querySelectorAll('.pv.frame i').forEach(el => A.avatarStyle(el, { art: el.dataset.art, name: 'Bạn', ci: 0 }));
-    $('shopList').querySelectorAll('[data-buy]').forEach(b => b.onclick = async () => {
-      const id = b.dataset.buy, it = ECO.COSMETIC.find(x => x.id === id);
-      if (it && it.gold > 0 && G.srvWallet && G.srvWallet.on()) {
-        b.disabled = true;
-        const r = await G.srvWallet.op('buy', { id });
-        if (!r.offline) {
-          if (!r.ok) { b.disabled = false; if (/vàng/.test(r.err || '') && G.needGold) G.needGold(r.err); else LP.toast(r.err); return; }
-          W().owned[id] = 1; ECO.equip(W(), id); A.saveW(true); S('gem'); LP.toast('Đã mua và dùng'); paintShop(); A.paintLobby(); return;
-        }
-        b.disabled = false;
-      }
-      const e = ECO.buy(W(), id); if (e) { if (/vàng/.test(e) && G.needGold) G.needGold(e); else LP.toast(e); return; }
-      ECO.equip(W(), id); save(); S('gem'); LP.toast('Đã mua và dùng'); paintShop(); A.paintLobby();
-    });
-    $('shopList').querySelectorAll('[data-eq]').forEach(b => b.onclick = () => { ECO.equip(W(), b.dataset.eq); save(); S('tap'); paintShop(); });
-    $('shNote').textContent = shopCat === 'throw' ? 'Ném vào người khác trong bàn · giá theo BB của bàn' : '';
-  }
+  // ---------- cửa hàng: xem game/shop.js (G.paintShop) ----------
+  const paintShop = () => G.paintShop && G.paintShop();
 
   // ---------- xếp hạng tuần: huy hiệu hạng, bục 3 người đầu, danh sách ----------
   function paintRank() {

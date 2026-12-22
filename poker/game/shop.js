@@ -1,0 +1,191 @@
+/* LUMA POKER — Cửa hàng mới (22/12/2026): tủ kính món nổi bật xoay vòng, tab danh mục, món theo 5 tầng độ hiếm
+ * (quầng sáng + sao, không đóng khung), bảng chi tiết khi chạm. Luật giá/mua nằm trong core/economy.js (đã test);
+ * file này chỉ vẽ và gọi. Mua bằng Vàng khi đăng nhập Google đi qua máy chủ (op 'buy' / 'bundle'); máy chủ cũ chưa
+ * biết món mới thì mua trong máy rồi đồng bộ như mọi khoản chi khác. */
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const ECO = LP_ECO, A = G.api, W = () => A.W(), fmt = A.fmt, esc = A.esc;
+  const S = (n, o) => A.S(n, o);
+  const save = () => A.saveW();
+  const day = () => new Date().toISOString().slice(0, 10);   // ngày UTC: món nổi bật đổi lúc 0 giờ UTC (7 giờ sáng VN)
+  const TN = ['', 'Thường', 'Hiếm', 'Sử thi', 'Huyền thoại', 'Thần thoại'];
+  const SLOTN = { felt: 'Mặt bàn', back: 'Lưng bài', frame: 'Khung ảnh', chip: 'Chip', throw: 'Đồ ném', bundle: 'Trọn bộ' };
+  const TABS = [['felt', 'Bàn'], ['back', 'Lưng bài'], ['frame', 'Khung'], ['chip', 'Chip'], ['throw', 'Đồ ném'], ['bundle', 'Trọn bộ']];
+  const IC = { // biểu tượng tab vẽ nét vàng
+    felt: '<ellipse cx="12" cy="13" rx="10" ry="6.5"/><ellipse cx="12" cy="13" rx="6.5" ry="3.6"/>',
+    back: '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 8l3-2.5L15 8l-3 2.5zM9 16l3-2.5 3 2.5-3 2.5z"/>',
+    frame: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><path d="M9 3.5l3-2 3 2"/>',
+    chip: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
+    throw: '<path d="M12 21c-4-3-7-6-7-9.5A3.8 3.8 0 0 1 12 9a3.8 3.8 0 0 1 7 2.5C19 15 16 18 12 21z"/><path d="M12 9V4M10 5.5l2-2 2 2"/>',
+    bundle: '<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-4-6-1.5S10 9 12 9zm0 0c2-4 6-4 6-1.5S14 9 12 9z"/>'
+  };
+  const THR_TIER = bb => bb >= 8 ? 4 : bb >= 5 ? 3 : bb >= 2 ? 2 : 1;
+  const stars = t => '★'.repeat(t);
+  let cat = LP.ls.get('lpShopCat') || 'felt'; if (!SLOTN[cat]) cat = 'felt';
+  let heroT = 0, tickT = 0;
+
+  // ---------- hình xem trước (ảnh Codex nếu có, không có thì vẽ bằng CSS) ----------
+  function feltBg(c) {
+    const l = c.look || {}, col = l.c || ['#555', '#333', '#111'], tex = A.ART[c.id];
+    return `${tex ? `url(${tex}) center/120px,` : ''}radial-gradient(ellipse at 50% 35%,${col[0]},${col[1]} 55%,${col[2]})`;
+  }
+  function art(c, big) {
+    if (c.slot === 'felt') {
+      const l = c.look || {}, rim = l.rim ? ' rim' : '';
+      return `<i class="sa felt${rim}" style="background:${feltBg(c)};${l.glow ? `--gl:${l.glow}` : ''}"></i>`;
+    }
+    if (c.slot === 'back') { const u = A.ART[c.id]; return `<i class="sa back ${c.id}"${u ? ` style="--u:url(${u})"` : ''}><b></b><b></b></i>`; }
+    if (c.slot === 'frame') { const u = A.ART[c.id]; return `<i class="sa frame ${c.id}"><b data-art="${A.heroArt()}"></b>${u ? `<s style="background-image:url(${u})"></s>` : ''}</i>`; }
+    if (c.slot === 'chip') {
+      const u = A.ART[c.id] || (c.id === 'chip-classic' ? A.ART.chip : '');
+      if (u) return `<i class="sa chip img" style="--u:url(${u})"></i>`;
+      const d = (c.look && c.look.den) || [['#dc2936', '#f88f89']];
+      return `<i class="sa chip" style="--c1:${d[1] ? d[1][0] : d[0][0]};--c2:${d[1] ? d[1][1] : d[0][1]}"></i>`;
+    }
+    if (c.slot === 'throw') return `<i class="sa thr" style="--u:url(${new URL(`img/throw-${c.id}.webp`, location.href).href})"></i>`;
+    if (c.slot === 'bundle') return `<i class="sa bun">${c.items.map(k => art(ECO.item(k))).join('')}</i>`;
+    return '';
+  }
+  const paintAv = root => root.querySelectorAll('.sa.frame b[data-art]').forEach(el => A.avatarStyle(el, { art: el.dataset.art, name: 'Bạn', ci: 0 }));
+  const curI = cur => cur === 'chips' ? '<i class="chipI"></i>' : '<i class="goldI"></i>';
+
+  // ---------- trạng thái một món ----------
+  function state(c) {
+    const w = W();
+    if (c.slot === 'throw') return { k: 'thr', tier: THR_TIER(c.bb) };
+    if (c.slot === 'bundle') { const p = ECO.bundlePrice(w, c.id); return { k: p.left ? 'buy' : 'own', tier: c.tier, p: { cur: 'gold', n: p.n, was: p.was }, left: p.left }; }
+    const own = ECO.owns(w, c.id), on = w.eq[c.slot] === c.id, p = ECO.price(c.id, day());
+    return { k: on ? 'on' : own ? 'own' : (!c.chips && c.gold < 0) ? 'lock' : 'buy', tier: c.tier, p };
+  }
+  function priceHtml(st, c) {
+    if (st.k === 'thr') return `<i class="chipI"></i>${c.bb} BB`;
+    if (st.k === 'on') return '<em class="ok">✓</em>';
+    if (st.k === 'own') return '<em class="own">ĐÃ CÓ</em>';
+    if (st.k === 'lock') return '<em class="lock">🏅</em>';
+    return `${st.p.was ? `<s>${st.p.was.toLocaleString()}</s>` : ''}${curI(st.p.cur)}${st.p.cur === 'chips' ? fmt(st.p.n) : st.p.n.toLocaleString()}`;
+  }
+  function list() {
+    if (cat === 'throw') return ECO.THROW.slice().sort((a, b) => b.bb - a.bb).map(t => Object.assign({ slot: 'throw' }, t));
+    if (cat === 'bundle') return ECO.BUNDLES.map(b => Object.assign({ slot: 'bundle' }, b));
+    return ECO.COSMETIC.filter(c => c.slot === cat).slice().sort((a, b) => b.tier - a.tier || ((b.gold || 0) - (a.gold || 0)));
+  }
+
+  // ---------- tủ kính: món nổi bật hôm nay + các bộ ----------
+  function heroSlides() {
+    return ECO.featured(day()).map(id => ECO.item(id)).concat(ECO.BUNDLES.slice().sort((a, b) => b.tier - a.tier).map(b => Object.assign({ slot: 'bundle' }, b)));
+  }
+  function paintHero() {
+    const sl = heroSlides();
+    $('shHero').innerHTML = sl.map((c, i) => {
+      const st = state(c), sub = c.slot === 'bundle' ? `<span>Trọn bộ ${c.items.length} món</span> · <span>−${Math.round(ECO.BUNDLE_OFF * 100)}%</span>` : `<span>${SLOTN[c.slot]}</span> · <span>−${Math.round(ECO.FEAT_OFF * 100)}% hôm nay</span>`;
+      return `<button class="shs t${st.tier}" data-i="${i}" data-id="${c.id}" data-k="${c.slot === 'bundle' ? 'bundle' : 'item'}">
+        <span class="stage">${art(c, true)}</span>
+        <span class="tx"><span class="st">${stars(st.tier)}</span><b>${esc(c.name)}</b><small>${sub}</small></span>
+        <span class="pr">${priceHtml(st, c)}</span></button>`;
+    }).join('');
+    $('shDots').innerHTML = sl.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('');
+    paintAv($('shHero'));
+    $('shHero').querySelectorAll('.shs').forEach(b => b.onclick = () => openDet(b.dataset.k === 'bundle' ? Object.assign({ slot: 'bundle' }, ECO.bundle(b.dataset.id)) : ECO.item(b.dataset.id)));
+    $('shHero').onscroll = () => { const i = Math.round($('shHero').scrollLeft / $('shHero').clientWidth); $('shDots').querySelectorAll('i').forEach((d, k) => d.classList.toggle('on', k === i)); };
+  }
+  function autoHero() {
+    clearInterval(heroT);
+    heroT = setInterval(() => {
+      const h = $('shHero'); if (!h || $('pgShop').hidden || !$('shDet').hidden || h.matches(':hover') || (LP.prefs && LP.prefs().calm)) return;
+      const n = h.children.length, i = (Math.round(h.scrollLeft / h.clientWidth) + 1) % n;
+      h.scrollTo({ left: i * h.clientWidth, behavior: 'smooth' });
+    }, 5000);
+  }
+  function tick() {
+    const t = new Date(), end = Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate() + 1), s = Math.max(0, Math.floor((end - t) / 1000));
+    if ($('shTime')) $('shTime').textContent = `${Math.floor(s / 3600)}:${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  }
+
+  // ---------- trang Shop ----------
+  function paint() {
+    const w = W();
+    $('shGems').textContent = fmt(w.gold || 0); $('shChips').textContent = fmt(w.chips || 0);
+    $('shTabs').innerHTML = TABS.map(([k, n]) => `<button data-c="${k}" class="${k === cat ? 'on' : ''}"><svg viewBox="0 0 24 24">${IC[k]}</svg><span>${n}</span></button>`).join('');
+    $('shTabs').querySelectorAll('button').forEach(b => b.onclick = () => { cat = b.dataset.c; LP.ls.set('lpShopCat', cat); S('tap'); paint(); });
+    const L = list();
+    $('shopList').className = 'shg' + (cat === 'bundle' ? ' wide' : '');
+    $('shopList').innerHTML = L.map(c => {
+      const st = state(c);
+      return `<button class="shi t${st.tier}${st.k === 'on' ? ' on' : ''}" data-id="${c.id}"><span class="st">${stars(st.tier)}</span>
+        <span class="stage">${art(c)}</span><b>${esc(c.name)}</b><span class="pr">${priceHtml(st, c)}</span></button>`;
+    }).join('');
+    paintAv($('shopList'));
+    $('shopList').querySelectorAll('.shi').forEach(b => b.onclick = () => { const c = L.find(x => x.id === b.dataset.id); S('tap'); openDet(c); });
+    $('shNote').textContent = cat === 'throw' ? 'Ném vào người khác trong bàn · giá theo BB của bàn' : '';
+    tick();
+  }
+  function open() {
+    paintHero(); paint(); autoHero();
+    clearInterval(tickT); tickT = setInterval(() => { if ($('pgShop').hidden) return; tick(); }, 1000);
+  }
+
+  // ---------- bảng chi tiết ----------
+  let detC = null;
+  function openDet(c) {
+    if (!c) return; detC = c;
+    const st = state(c), d = $('shDet');
+    const lines = [];
+    if (c.slot === 'bundle') c.items.forEach(k => { const it = ECO.item(k); lines.push(`<li class="t${it.tier}"><span class="st">${stars(it.tier)}</span>${esc(it.name)}${ECO.owns(W(), k) ? ' <em class="own">ĐÃ CÓ</em>' : ''}</li>`); });
+    else if (c.slot === 'throw') lines.push('<li>Chạm ghế người chơi trong bàn để ném</li>', `<li>Giá mỗi lần ném = ${c.bb} × big blind của bàn</li>`);
+    else {
+      lines.push('<li>Dùng ở mọi bàn bạn ngồi</li>');
+      if (c.slot === 'felt' && c.look && c.look.rim) lines.push('<li>Viền bàn chỉ vàng</li>');
+      if (c.slot === 'chip') lines.push('<li>Đổi màu mọi chồng chip cược trên bàn</li>');
+      if (c.slot === 'frame') lines.push('<li>Khung quanh ảnh của bạn ở ghế và sảnh</li>');
+      if (c.unlock) lines.push('<li>Mở khi thắng một ván bằng Tứ quý</li>');
+      if (st.k === 'buy') lines.push(st.p.cur === 'chips' ? '<li>Trả bằng Chip · sở hữu vĩnh viễn</li>' : '<li>Trả bằng Vàng · sở hữu vĩnh viễn</li>');
+    }
+    let btn;
+    if (st.k === 'buy') btn = `<button class="shbuy gold" id="shBuy">${st.p.was ? `<s>${st.p.was.toLocaleString()}</s>` : ''}${curI(st.p.cur)}${st.p.cur === 'chips' ? fmt(st.p.n) : st.p.n.toLocaleString()}</button>`;
+    else if (st.k === 'own' && c.slot !== 'bundle') btn = '<button class="shbuy gold" id="shEq">DÙNG</button>';
+    else if (st.k === 'on') btn = '<button class="shbuy used" disabled>✓ Đang dùng</button>';
+    else if (st.k === 'own') btn = '<button class="shbuy used" disabled>✓ Đã có cả bộ</button>';
+    else btn = '';
+    d.className = 't' + st.tier;
+    d.innerHTML = `<button class="shx" id="shX" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>
+      <div class="big">${art(c, true)}</div>
+      <div class="rl"><span class="st">${stars(st.tier)}</span><span>${TN[st.tier]}</span><span>·</span><span>${SLOTN[c.slot]}</span></div>
+      <h2>${esc(c.name)}</h2>${c.desc ? `<p>${esc(c.desc)}</p>` : ''}
+      <ul>${lines.join('')}</ul><div class="act">${btn}</div>`;
+    paintAv(d);
+    d.hidden = false; document.body.classList.add('shDetOn'); requestAnimationFrame(() => d.classList.add('in')); S('open');
+    $('shX').onclick = closeDet;
+    if ($('shBuy')) $('shBuy').onclick = () => buy(c);
+    if ($('shEq')) $('shEq').onclick = () => { ECO.equip(W(), c.id); save(); S('tap'); A.paintLobby(); refresh(); };
+  }
+  function closeDet() { const d = $('shDet'); d.classList.remove('in'); d.hidden = true; document.body.classList.remove('shDetOn'); detC = null; S('tap'); }
+  function refresh() { $('shGems').textContent = fmt(W().gold || 0); paintHero(); paint(); if (detC) openDet(detC); }
+  function done(msg) { save(); S('gem'); LP.toast(msg); A.paintLobby(); if (G.reskin) G.reskin(); refresh(); }
+  function fail(e) { if (/vàng/.test(e || '') && G.needGold) { closeDet(); G.needGold(e); } else LP.toast(e); }
+  const oldSrv = e => /Không có món này|Không có bộ này|thao tác lạ/.test(e || '');
+  async function buy(c) {
+    const b = $('shBuy'); if (b) b.disabled = true;
+    const srv = G.srvWallet && G.srvWallet.on();
+    if (c.slot === 'bundle') {
+      if (srv) {
+        const r = await G.srvWallet.op('bundle', { id: c.id, owned: c.items.filter(k => ECO.owns(W(), k)) });
+        if (!r.offline && r.ok) { c.items.forEach(k => { W().owned[k] = 1; ECO.equip(W(), k); }); A.saveW(true); done('Đã mua cả bộ'); return; }
+        if (!r.offline && !oldSrv(r.err)) { if (b) b.disabled = false; fail(r.err); return; }
+      }
+      const e = ECO.buyBundle(W(), c.id); if (e) { if (b) b.disabled = false; fail(e); return; }
+      c.items.forEach(k => ECO.equip(W(), k)); done('Đã mua cả bộ'); return;
+    }
+    const p = ECO.price(c.id, day());
+    if (srv && p.cur === 'gold') {
+      const r = await G.srvWallet.op('buy', { id: c.id });
+      if (!r.offline && r.ok) { W().owned[c.id] = 1; ECO.equip(W(), c.id); A.saveW(true); done('Đã mua và dùng'); return; }
+      if (!r.offline && !oldSrv(r.err)) { if (b) b.disabled = false; fail(r.err); return; }
+    }
+    const e = ECO.buy(W(), c.id, day()); if (e) { if (b) b.disabled = false; fail(e); return; }
+    ECO.equip(W(), c.id); done('Đã mua và dùng');
+  }
+  $('shDet').addEventListener('click', e => { if (e.target === $('shDet')) closeDet(); });
+  { const im = new Image(); im.onload = () => document.documentElement.style.setProperty('--shopHero', `url(${im.src})`); im.src = 'img/shop-hero.webp'; }
+  G.paintShop = open;
+})();
