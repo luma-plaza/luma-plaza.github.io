@@ -318,4 +318,13 @@ test('đường 8000 m có vật phẩm xuất hiện, và không bao giờ có 
   assert(seen.shield && seen.magnet && seen.star, JSON.stringify(seen));
 });
 
+test('Thử thách ngày: cùng ngày cùng đường (kể cả khi khung hình khác nhau), khác ngày khác đường, một lượt mỗi ngày', () => {
+  const sig = (day, dt) => { const g = R.dailyGame(day); run(g, 30, dt); g.invul = 99; run(g, 60, dt); return g.obs.filter(o => o.z < 400).map(o => o.type + o.lane + '@' + o.z.toFixed(1)).join(','); };
+  const a = sig('2026-12-22', 1 / 60), b = sig('2026-12-22', 1 / 37), c = sig('2026-12-23', 1 / 60);
+  assert(a.length > 50); eq(a.slice(0, 600), b.slice(0, 600), 'cùng ngày phải cùng đường'); assert(a !== c, 'khác ngày phải khác');
+  const sv = R.newSave(); eq(R.dailyAvailable(sv, '2026-12-22'), true); eq(R.dailyStart(sv, '2026-12-22'), true); eq(R.dailyStart(sv, '2026-12-22'), false); eq(R.dailyAvailable(sv, '2026-12-23'), true);
+  const g = R.dailyGame('2026-12-23'); R.dailyStart(sv, '2026-12-23'); g.dist = 321; R.endGame(sv, g, {}); eq(sv.daily.done, true); eq(sv.daily.score, 321);
+  eq(R.normalizeSave(JSON.parse(JSON.stringify(sv))).daily.score, 321);
+});
+
 console.log(passed + ' đạt' + (process.exitCode ? ', CÓ LỖI' : ', 0 lỗi'));

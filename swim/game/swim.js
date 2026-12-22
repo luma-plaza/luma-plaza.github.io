@@ -996,10 +996,12 @@ function showReady() {
     '<div class="tierSec">Mốc quãng đường</div><div class="tierGrid">' + distGrid + '</div>' +
     '<div class="tierSec">Thưởng Ngọc Trai</div><div class="tierGrid">' + pearlGrid + '</div>' +
     '<p class="menuMeta">Tối đa <b>' + R.DAILY_GOLD_CAP + ' Vàng/ngày</b> · Kỷ lục: <b>' + fmt(save.best) + ' m</b></p>' + statsHtml() +
-    '<button class="btnGold" id="goBtn">BẮT ĐẦU</button>' + '<button class="btnGhost slim" id="tutBtn">' + (save.tutor === 1 ? 'Làm lại hướng dẫn nhanh' : 'Hướng dẫn nhanh (1 phút)') + '</button>' +
+    '<button class="btnGold" id="goBtn">BẮT ĐẦU</button>' + '<div class="modeRow"><button class="btnGhost slim" id="dayBtn">' + (R.dailyAvailable(save, todayIso()) ? 'Thử thách ngày' : 'Hôm nay: ' + fmt(save.daily.score) + ' m') + '</button><button class="btnGhost slim" id="prBtn">Tập luyện</button><button class="btnGhost slim" id="tutBtn">Hướng dẫn</button></div>' +
     '<p class="menuHint"><span class="onTouch">Vuốt trái/phải đổi làn · lên nhảy · xuống lặn</span><span class="onKeys">← → đổi làn · ↑ nhảy · ↓ lặn</span></p>');
   $('goBtn').onclick = () => { if (!save.tutor && !save.games) tutStart(); else start(); };
   $('tutBtn').onclick = tutStart;
+  $('prBtn').onclick = showPractice;
+  $('dayBtn').onclick = () => { if (R.dailyAvailable(save, todayIso())) showDailyIntro(); else toast('Hôm nay bạn đã bơi thử thách rồi: ' + fmt(save.daily.score) + ' m. Mai có đường mới!'); };
   document.querySelectorAll('.pick:not(.tabs) button').forEach(b => b.onclick = () => { lsSet(K_PICK, b.dataset.f); paintFish(); showReady(); });
 }
 let shopCat = 'trail', confirmId = null, confirmT = 0;
@@ -1028,9 +1030,10 @@ function showShop() {
 }
 function showPause() {
   mode = 'paused'; musicSet(true, true);
-  overlay('<h2>Tạm dừng</h2>' + settingsHtml() + '<button class="btnGold" id="goBtn">TIẾP TỤC</button><button class="btnGhost" id="reBtn">Chơi lại từ đầu</button><a class="btnGhost" href="../index.html">Về Plaza</a>');
+  overlay('<h2>Tạm dừng</h2>' + settingsHtml() + '<button class="btnGold" id="goBtn">TIẾP TỤC</button>' + (g && g.daily ? '' : g && g.practice ? '<button class="btnGhost" id="endPr">Kết thúc tập luyện</button>' : '<button class="btnGhost" id="reBtn">Chơi lại từ đầu</button>') + '<a class="btnGhost" href="../index.html">Về Plaza</a>');
   $('goBtn').onclick = () => { overlay(''); mode = 'play'; last = 0; unlock(); musicSet(true); };
-  $('reBtn').onclick = start;
+  if ($('reBtn')) $('reBtn').onclick = start;
+  if ($('endPr')) $('endPr').onclick = () => { g = null; mode = 'ready'; showReady(); };
 }
 const DEATH_TIP = {
   coral: ['San hô', 'San hô thấp: vuốt lên để NHẢY qua, hoặc đổi làn.'],
@@ -1039,25 +1042,50 @@ const DEATH_TIP = {
   jelly: ['Sứa', 'Sứa trôi ngang: nhìn trước làn và đổi làn sớm một nhịp.'],
   wall: ['Tường khúc cua', 'Khúc cua: vuốt đúng hướng mũi tên khi vạch sáng tới gần.']
 };
+function practiceGame(kind) {
+  const g = R.newGame(null, pickId(), powerOf(pickId()));
+  g.practice = kind; g.hearts = 99;
+  g.turns.length = 0; g.segs = [{s0: 0, x: 0, z: 0, h: 0}]; g.obs.length = 0; g.nextZ = 22; g.decks = []; g.rows = [];
+  g.pTurn = kind === 'turn'; g.pDeck = kind === 'deck';
+  g.noTurns = kind === 'deck'; g.noDecks = kind === 'turn';
+  g.nextTurnS = 50; g.nextDeckS = 40; R.gen(g); return g;
+}
+function showPractice() {
+  mode = 'ready';
+  overlay('<h2>Tập luyện</h2><p class="menuSub">Không mất tim, không Vàng, không tính kỷ lục. Tập thoải mái.</p>' +
+    '<button class="btnGold" data-p="free">Bơi tự do</button><button class="btnGold" data-p="turn">Tập khúc cua</button><button class="btnGold" data-p="deck">Tập cầu tầng 2</button><button class="btnGhost" id="backBtn">Quay lại</button>');
+  document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => start({practice: b.dataset.p}));
+  $('backBtn').onclick = showReady;
+}
+function showDailyIntro() {
+  mode = 'ready';
+  overlay('<h2>Thử thách ngày</h2><p class="menuSub">Hôm nay mọi người bơi <b>cùng một đường</b>. Chỉ một lượt, dùng cá mặc định để công bằng. Vàng tính theo mốc quãng đường như ván thường (trong trần ' + R.DAILY_GOLD_CAP + '/ngày). Điểm của bạn hiện ở bảng điểm bạn bè.</p>' +
+    '<button class="btnGold" id="goBtn">BƠI LUÔN</button><button class="btnGhost" id="backBtn">Quay lại</button>');
+  $('goBtn').onclick = () => start('daily'); $('backBtn').onclick = showReady;
+}
 function showOver() {
   mode = 'over'; musicSet(true, true);
   const sc = R.score(g), record = sc > save.best, prevBest = save.best;
   R.endGame(save, g, {combo: run.combo, fish: pickId()}); persist(); updateHud();
   const dt = DEATH_TIP[g.lastHit] || ['—', ''], goalsDone = run.goals.filter(o => o.done).length;
   const row = (k, v) => '<div class="sumRow"><span>' + k + '</span><b>' + v + '</b></div>';
-  overlay('<h2>Hết ván</h2>' + (record && sc > 0 ? '<p style="color:#ffe9a8;font-weight:700">Kỷ lục mới!</p>' : '') + '<div class="big">' + fmt(sc) + ' m</div>' +
+  overlay('<h2>' + (g.daily ? 'Thử thách ngày' : 'Hết ván') + '</h2>' + (record && sc > 0 ? '<p style="color:#ffe9a8;font-weight:700">Kỷ lục mới!</p>' : '') + '<div class="big">' + fmt(sc) + ' m</div>' +
     (!record && prevBest ? '<p class="sumBest">Kỷ lục ' + fmt(prevBest) + ' m · còn thiếu ' + fmt(prevBest - sc) + ' m</p>' : '') +
     '<div class="sumGrid">' + row('Ngọc trai', g.pearls) + row('Ngọc liên tiếp tối đa', '×' + run.combo) + row('Né sát nút', g.near || 0) + row('Mục tiêu', goalsDone + '/3') + row('Thua vì', dt[0]) + '</div>' +
     (dt[1] ? '<p class="sumTip">Mẹo: ' + dt[1] + '</p>' : '') +
     '<p>Vàng hôm nay: <b style="color:#ffe69a">' + save.goldToday + '/' + R.DAILY_GOLD_CAP + '</b></p><button class="btnGold" id="goBtn">CHƠI LẠI</button><a data-noconfirm="1" class="btnGhost" href="../index.html">Về Plaza</a>');
-  $('goBtn').onclick = start;
+  $('goBtn').onclick = () => start();
+  if (g.daily) $('goBtn').textContent = 'VỀ MÀN CHỜ', $('goBtn').onclick = showReady;
 }
-function start() {
-  stopTut(); paintFish(); g = R.newGame(null, pickId(), powerOf(pickId())); R.rollDay(save, todayIso()); mode = 'play'; last = 0; shake = 0; blink = 0; overlay('');
+function start(kind) {
+  stopTut(); paintFish(); R.rollDay(save, todayIso());
+  if (kind === 'daily' && R.dailyStart(save, todayIso())) { g = R.dailyGame(todayIso()); persist(); }
+  else if (kind && typeof kind.practice === 'string') g = practiceGame(kind.practice);
+  else g = R.newGame(null, pickId(), powerOf(pickId())); mode = 'play'; last = 0; shake = 0; blink = 0; overlay('');
   for (const v of views.values()) v.removeFromParent(); views.clear();
   for (const pr of tProps.values()) pr.g.removeFromParent(); tProps.clear();
   for (const grp of deckProps.values()) grp.removeFromParent(); deckProps.clear();
-  lastZone = 'reef'; hs = 0; run.combo = run.rings = run.turns = run.chests = 0; combo = 0; newGoals();
+  lastZone = 'reef'; hs = 0; run.combo = run.rings = run.turns = run.chests = 0; combo = 0; newGoals(); if (g.practice) { run.goals = []; paintGoals(); }
   paintHearts(); updateHud(); musicSet(true); try { bgm.currentTime = 0; } catch (e) {} unlock(); $('hint').classList.remove('off'); setTimeout(() => $('hint').classList.add('off'), 4500);
 }
 $('pauseBtn').onclick = () => { if (mode === 'play') showPause(); else if (mode === 'paused') { overlay(''); mode = 'play'; last = 0; } };
@@ -1151,6 +1179,7 @@ function tutTick() {
   if (tut.cur && !tut.cur.hit && tut.cur.z < g.dist - .5) { const o = tut.cur; tut.cur = null; tutEvent({e: 'passed'}); }
   if (g && g.hearts < 9) { g.hearts = 9; paintHearts(); }
 }
+
 function tutDone() {
   save.tutor = 1; persist(); stopTut(); g = null; mode = 'ready'; Snd('level'); buzz([20, 40, 20]);
   toast('Hoàn thành hướng dẫn! Giỏi lắm'); showReady();
@@ -1288,7 +1317,7 @@ function frame(now) {
     const effDt = hitSlow > 0 ? dt * .35 : dt;
     hitSlow = Math.max(0, hitSlow - dt);
     let left = effDt; while (left > 0) { const s = Math.min(left, 1 / 60); R.step(g, s); left -= s; }
-    const c = g.tut ? {granted: 0} : R.claim(save, g, todayIso());
+    const c = g.tut || g.practice ? {granted: 0} : R.claim(save, g, todayIso());
     if (c.granted > 0) { addGold(c.granted); if (window.LumaGold) LumaGold.gain(c.granted, { from: { x: innerWidth / 2, y: innerHeight * .4 } }); persist(); toast(c.fromPearl > 0 ? 'Thưởng ngọc trai +' + c.granted + ' Vàng!' : '+' + c.granted + ' Vàng'); beep(1040, .1, 'sine', .08); beep(1560, .16, 'sine', .07, .08); }
     handleEvents(); tutTick(); if (g) updateHud();
   }
@@ -1432,7 +1461,7 @@ function frame(now) {
   }
   trailStep(dt, x, fish.position.y, g && mode === 'play' ? R.speedAt(dist) : 0, tt);
   shieldMesh.visible = !!(g && g.shield && mode !== 'ready'); if (shieldMesh.visible) { shieldMesh.rotation.y = tt; shieldMesh.scale.setScalar(1 + Math.sin(tt * 5) * .03); }
-  { const b = $('buffs'), txt = g && mode === 'play' && g.magnetT > 0 ? 'NAM CHÂM ' + Math.ceil(g.magnetT) + 's' : ''; if (b.textContent !== txt) b.textContent = txt; }
+  { const b = $('buffs'), txt = g && mode === 'play' && g.magnetT > 0 ? 'NAM CHÂM ' + Math.ceil(g.magnetT) + 's' : g && mode === 'play' && g.practice ? 'TẬP LUYỆN' : g && mode === 'play' && g.daily ? 'THỬ THÁCH NGÀY' : ''; if (b.textContent !== txt) b.textContent = txt; }
   const r0 = performance.now(); renderer.render(scene, camera); renderMs = renderMs * .9 + (performance.now() - r0) * .1;
   if (g && mode === 'play') checkGoals();
   if (g && mode === 'play') {                                  // hiệu ứng theo tốc độ + tim đập khi còn 1 tim

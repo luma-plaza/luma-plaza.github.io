@@ -84,10 +84,10 @@
   }
   const speedMult = (s, g) => zoneAt(s, g) === 'current' ? 1.18 : 1;
 
-  function newGame(rng, perkId, power) {
+  function newGame(rng, perkId, power, rngS) {
     rng = rng || Math.random;
     const g = {
-      rng, t: 0, dist: 0, bonus: 0, pearls: 0, hearts: HEARTS, invul: 0, over: false,
+      rng, rngS: rngS || rng, t: 0, dist: 0, bonus: 0, pearls: 0, hearts: HEARTS, invul: 0, over: false,
       lane: 0, x: 0, fromX: 0, moveT: 1,                     // x: vị trí ngang hiện tại (mét), moveT 0..1 trong lúc đổi làn
       jumpT: 0, diveT: 0, claimed: 0, pearlClaimed: 0, perk: perkOf(perkId, power),
       obs: [], nextZ: 22, events: [], rowId: 0,
@@ -99,6 +99,12 @@
     return g;
   }
   const score = g => Math.floor(g.dist) + g.bonus;
+  /* Thử thách ngày: cùng hạt giống cho mọi người (hai bộ ngẫu nhiên riêng: hàng chướng ngại và cấu trúc cua/cầu, để không lệch theo nhịp khung hình) */
+  function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  const daySeed = day => { let h = 2166136261; for (const ch of String(day)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+  function dailyGame(day) { const s = daySeed(day), g = newGame(mulberry(s), 'none', 1, mulberry(s ^ 0x9E3779B9)); g.daily = true; return g; }
+  const dailyAvailable = (save, day) => !save.daily || save.daily.day !== day || !save.daily.started;
+  function dailyStart(save, day) { if (!dailyAvailable(save, day)) return false; save.daily = {day, started: true, score: 0, done: false}; return true; }
   const laneX = l => l * LANE_W;
   const pick = (rng, arr) => arr[Math.floor(rng() * arr.length) % arr.length];
 
@@ -107,7 +113,7 @@
   function genTurns(g) {
     if (g.noTurns) return;
     while (g.nextTurnS < g.dist + SPAWN_AHEAD + 60) {
-      const r = g.rng, n = g.turns.length; let dir = r() < .5 ? -1 : 1;
+      const r = g.rngS, n = g.turns.length; let dir = r() < .5 ? -1 : 1;
       if (n >= 2 && g.turns[n - 1].dir === dir && g.turns[n - 2].dir === dir) dir = -dir;      // tối đa 2 lần liền một hướng
       let s = g.nextTurnS;
       for (let k = 0; k < 6; k++) {
@@ -119,7 +125,7 @@
       const isFork = n % 2 === 1;
       g.turns.push(isFork ? {s, dir, done: false, ok: false, fork: true, leftZone: 'cave', rightZone: 'current'} : {s, dir, done: false, ok: false});
       g.segs.push({s0: s, x: c.x, z: c.z, h: sg.h + dir * Math.PI / 2});
-      g.nextTurnS = s + TURN_TILE * (10 + Math.floor(r() * 7));                      // cách nhau 120–192 m
+      g.nextTurnS = s + TURN_TILE * (g.pTurn ? 5 + Math.floor(r() * 3) : 10 + Math.floor(r() * 7));                      // cách nhau 120–192 m
     }
   }
   /* đoạn thẳng chứa quãng s, và toạ độ thế giới (x,z) của điểm (s, ngang x): chiều tiến f=(sin h,-cos h), phải r=(cos h,sin h) */
@@ -165,20 +171,20 @@
         if (!ht) break;
         s0 = ht.s + TURN_ZONE + 12;
       }
-      const rampLane = pick(g.rng, [-1, 0, 1]);
+      const rampLane = pick(g.rngS, [-1, 0, 1]);
       const d = {s0, sRampEnd: s0 + RAMP_L, sEnd: s0 + RAMP_L + DECK_L, sDropEnd: s0 + total, rampLane};
       g.decks.push(d);
-      g.nextDeckS = d.sDropEnd + 84 + Math.floor(g.rng() * 48);
+      g.nextDeckS = d.sDropEnd + (g.pDeck ? 24 : 84) + Math.floor(g.rngS() * (g.pDeck ? 12 : 48));
       // chuỗi ngọc trai dẫn hướng trên dốc riêng & dọc cầu Tầng 2
       for (let s = d.s0 + 3; s < d.sRampEnd - 1; s += 3.5) g.obs.push({z: s, lane: rampLane, type: 'pearl', tier: 1, row: -99, hit: false});
-      const deckLane = pick(g.rng, [-1, 0, 1]);
+      const deckLane = pick(g.rngS, [-1, 0, 1]);
       for (let s = d.sRampEnd + 6; s < d.sEnd - 4; s += 4.2) g.obs.push({z: s, lane: deckLane, type: 'pearl', tier: 1, row: -99, hit: false});
       // 1–2 chướng ngại nhẹ trên Tầng 2 (luôn chừa >= 2 làn trống) + rương ngọc trai kho báu
-      const blockLane = pick(g.rng, [-1, 0, 1].filter(l => l !== deckLane));
+      const blockLane = pick(g.rngS, [-1, 0, 1].filter(l => l !== deckLane));
       g.obs.push({z: d.sRampEnd + DECK_L * .38, lane: blockLane, type: 'coral', tier: 1, row: ++g.rowId, hit: false});
       g.obs.push({z: d.sRampEnd + DECK_L * .52, lane: deckLane, type: 'chest', tier: 1, row: -98, hit: false});
-      if (g.rng() < .7) {
-        const bl2 = pick(g.rng, [-1, 0, 1].filter(l => l !== deckLane));
+      if (g.rngS() < .7) {
+        const bl2 = pick(g.rngS, [-1, 0, 1].filter(l => l !== deckLane));
         g.obs.push({z: d.sRampEnd + DECK_L * .72, lane: bl2, type: 'net', tier: 1, row: ++g.rowId, hit: false});
       }
     }
@@ -348,10 +354,11 @@
   }
   function equip(save, id) { const it = itemById(id); if (!it || !isOwned(save, id)) return false; save.equip[it.cat] = id; return true; }
   const equipped = (save, cat) => { const id = save.equip[cat]; return itemById(id) && itemById(id).cat === cat && isOwned(save, id) ? itemById(id) : itemById(cat + ':none'); };
-  const newSave = () => ({v: 2, best: 0, day: '', goldToday: 0, games: 0, pearls: 0, gold: 0, dist: 0, near: 0, combo: 0, clean: 0, fishUse: {}, tutor: 0, owned: [], equip: {trail: 'trail:none', frame: 'frame:none', pearl: 'pearl:none'}});
+  const newSave = () => ({v: 2, daily: {day: '', started: false, score: 0, done: false}, best: 0, day: '', goldToday: 0, games: 0, pearls: 0, gold: 0, dist: 0, near: 0, combo: 0, clean: 0, fishUse: {}, tutor: 0, owned: [], equip: {trail: 'trail:none', frame: 'frame:none', pearl: 'pearl:none'}});
   function normalizeSave(o) {
     const s = newSave(), n = v => Math.max(0, Math.floor(Number(v) || 0));
-    if (o && typeof o === 'object') { s.best = n(o.best); s.goldToday = n(o.goldToday); s.games = n(o.games); s.pearls = n(o.pearls); s.gold = n(o.gold); s.dist = n(o.dist); s.near = n(o.near); s.combo = n(o.combo); s.clean = n(o.clean); s.tutor = n(o.tutor);
+    if (o && typeof o === 'object') { s.best = n(o.best); s.goldToday = n(o.goldToday); s.games = n(o.games); s.pearls = n(o.pearls); s.gold = n(o.gold); if (o.daily && typeof o.daily === 'object') s.daily = {day: String(o.daily.day || ''), started: !!o.daily.started, score: n(o.daily.score), done: !!o.daily.done};
+      s.dist = n(o.dist); s.near = n(o.near); s.combo = n(o.combo); s.clean = n(o.clean); s.tutor = n(o.tutor);
       if (o.fishUse && typeof o.fishUse === 'object') for (const k of Object.keys(o.fishUse)) if (PERKS[k]) s.fishUse[k] = n(o.fishUse[k]);
       if (Array.isArray(o.owned)) s.owned = [...new Set(o.owned.filter(id => itemById(id) && itemById(id).price > 0))];
       if (o.equip && typeof o.equip === 'object') for (const c of SHOP_CATS) { const it = itemById(o.equip[c.id]); if (it && it.cat === c.id && (it.price === 0 || s.owned.includes(it.id))) s.equip[c.id] = it.id; }
@@ -374,13 +381,14 @@
   }
   function endGame(save, g, extra) {
     save.best = Math.max(save.best, score(g)); save.games++; save.pearls += g.pearls; save.dist += Math.floor(g.dist); save.near += g.near || 0;
+    if (g.daily && save.daily && save.daily.started) { save.daily.done = true; save.daily.score = Math.max(save.daily.score, score(g)); }
     const x = extra || {}; save.combo = Math.max(save.combo || 0, x.combo | 0); if (g.dist >= 1000 && !g.hits) save.clean = (save.clean || 0) + 1;
     if (x.fish && PERKS[x.fish]) { save.fishUse = save.fishUse || {}; save.fishUse[x.fish] = (save.fishUse[x.fish] || 0) + 1; }
     return save;
   }
 
   return {
-    BUF_T, MAGNET_T, PERKS, perkOf, perkLines, perkStats, VARIANT_POWER, LANES, LANE_W, HEARTS, INVUL, JUMP_T, JUMP_H, DIVE_T, REWARD_TIERS, PEARL_TIERS, DAILY_GOLD_CAP, TYPES, PEARL_BONUS,
+    BUF_T, MAGNET_T, dailyGame, dailyAvailable, dailyStart, daySeed, mulberry, PERKS, perkOf, perkLines, perkStats, VARIANT_POWER, LANES, LANE_W, HEARTS, INVUL, JUMP_T, JUMP_H, DIVE_T, REWARD_TIERS, PEARL_TIERS, DAILY_GOLD_CAP, TYPES, PEARL_BONUS,
     TURN_TILE, TURN_ZONE, TURN_GRACE, turnWindow, turnAhead, turnTry, segAt, pathPos, ELEV_H, RAMP_L, DECK_L, DROP_L, deckY, deckPitch, deckAt, elevAt, slopeAt, zoneAt, speedMult, newGame, step, laneMove, jump, dive, air, deep, dodges, drain, score, speedAt, rowGap, laneX, gen,
     SHOP_CATS, SHOP, itemById, isOwned, buy, equip, equipped, tierGold, nextTier, pearlGold, nextPearlTier, newSave, normalizeSave, rollDay, claim, endGame
   };

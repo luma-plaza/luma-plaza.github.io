@@ -482,8 +482,8 @@ html.embed #stage{background:transparent!important;box-shadow:none!important}
 .frList.det{max-height:min(560px,calc(var(--sh,800px) - 250px))}
 
 /* bảng điểm Blocks trong tab Bạn bè (chữ nổi, không hộp) */
-.lbTabs{display:flex;gap:4px;margin:2px 0 4px}
-#stage .lbTabs .lbTab{flex:1;min-height:44px;height:44px;padding:0 4px;font-size:12px;background:none;box-shadow:none;border:0;border-radius:0;color:var(--gray-4);border-bottom:2px solid transparent}
+.lbTabs{display:flex;flex-wrap:wrap;gap:0 4px;margin:2px 0 4px}
+#stage .lbTabs .lbTab{flex:1 1 30%;min-height:44px;height:44px;padding:0 4px;font-size:12px;background:none;box-shadow:none;border:0;border-radius:0;color:var(--gray-4);border-bottom:2px solid transparent}
 #stage .lbTabs .lbTab.on{color:var(--gold-2);border-bottom-color:var(--gold-2)}
 .lbRow{display:flex;align-items:center;gap:10px;padding:6px 2px;border-bottom:1px solid rgba(var(--gold-3-rgb),.16)}
 .lbRow i{flex:none;width:20px;font:700 12px/1 var(--font);font-style:normal;color:var(--gold-3);text-align:center}

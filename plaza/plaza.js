@@ -253,23 +253,24 @@
   function blocksBoardStats() {
     try {
       const r = (JSON.parse(localStorage.getItem('lpBlocksState') || '{}').records) || {}, d = r.daily || {};
-      return { bs: r.sprint | 0, bu: r.ultra | 0, bd: d.done ? d.score | 0 : 0, by: d.done ? parseInt(String(d.day).replace(/-/g, ''), 10) || 0 : 0 };
+      const sw = JSON.parse(localStorage.getItem('lpSwimState') || '{}').daily || {};
+      return { bs: r.sprint | 0, bu: r.ultra | 0, bd: d.done ? d.score | 0 : 0, by: d.done ? parseInt(String(d.day).replace(/-/g, ''), 10) || 0 : 0, sd: sw.done ? sw.score | 0 : 0, sy: sw.done ? parseInt(String(sw.day).replace(/-/g, ''), 10) || 0 : 0 };
     } catch (e) { return {}; }
   }
   const dayInt = () => parseInt(today().replace(/-/g, ''), 10);
   let frBoard = 'bb';
-  const BOARDS = [['bb', 'Marathon'], ['bd', 'Hôm nay'], ['bs', 'Sprint'], ['bu', 'Ultra']];
+  const BOARDS = [['bb', 'Blocks'], ['bd', 'Blocks hôm nay'], ['bs', 'Sprint'], ['bu', 'Ultra'], ['sb', 'Swim'], ['sd', 'Swim hôm nay']];
   // bảng điểm: bạn bè + mình, xếp theo chỉ số đang chọn (Sprint: thời gian ngắn hơn là hạng cao hơn)
   function boardHtml(friends) {
     const me = Object.assign({ name: heroName() === 'Bạn' ? 'Bạn' : heroName() + ' (bạn)', me: 1 }, myStats()), day = dayInt();
-    const val = p => { const s = p.me ? p : (p.s || {}); return frBoard === 'bd' && s.by !== day ? 0 : (s[frBoard] | 0); };
+    const val = p => { const s = p.me ? p : (p.s || {}); return frBoard === 'bd' && s.by !== day ? 0 : frBoard === 'sd' && s.sy !== day ? 0 : (s[frBoard] | 0); };
     const rows = [me].concat(friends).map(p => ({ name: p.me ? p.name : p.name, me: p.me, v: val(p) })).filter(r => r.v > 0);
     rows.sort((a, b) => frBoard === 'bs' ? a.v - b.v : b.v - a.v);
     const fmt = v => frBoard === 'bs' ? Math.floor(v / 6000) + ':' + String(Math.floor(v / 100) % 60).padStart(2, '0') + '.' + String(v % 100).padStart(2, '0') : C.fmt(v);
     const tabs = BOARDS.map(([k, n]) => `<button class="lbTab${k === frBoard ? ' on' : ''}" data-lb="${k}">${n}</button>`).join('');
     const body = rows.length ? rows.slice(0, 10).map((r, i) => `<div class="lbRow${r.me ? ' me' : ''}"><i>${i + 1}</i><b>${esc(r.name)}</b><span>${fmt(r.v)}</span></div>`).join('')
       : '<p class="frEmpty">Chưa ai có kết quả ở mục này.</p>';
-    return `<div class="dsec"><span>Bảng điểm LUMA BLOCKS</span></div><div class="lbTabs">${tabs}</div>${body}`;
+    return `<div class="dsec"><span>Bảng điểm</span></div><div class="lbTabs">${tabs}</div>${body}`;
   }
   function myStats() {
     try {
