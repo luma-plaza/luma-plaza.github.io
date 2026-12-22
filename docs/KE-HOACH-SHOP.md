@@ -1,6 +1,6 @@
 # Kế hoạch nâng cấp Shop Plaza
 
-Lập 22/12/2026. **Sếp đã duyệt 22/12/2026. Đợt 1 đã xong mã và hình (tiến độ ở `TRANG-THAI.md`); đợt 2 và 3 chưa làm.** Giá trong bảng là giá đề xuất. Mức Vàng mỗi ngày lấy từ `node tools/mo-phong-vang.js`.
+Lập 22/12/2026. **Sếp đã duyệt 22/12/2026. Đợt 1 đã xong mã và hình (tiến độ ở `TRANG-THAI.md`); đợt 2 mới làm thử một bộ nội thất Ngọc lục, chờ đo trên điện thoại thật; đợt 3 chưa làm.** Giá trong bảng là giá đề xuất. Mức Vàng mỗi ngày lấy từ `node tools/mo-phong-vang.js`.
 
 ## 1. Vấn đề của shop hiện tại
 

@@ -4,29 +4,27 @@
 
 ## Hiện tại (cập nhật 23/12/2026, bởi Claude; web đang chạy `lpz-v356`, Card `lp-v151`; máy chủ `d2608539`, bản liền trước `fada6222`)
 
-- **Mục tiêu đang theo**: đưa bản `lpz-v357` lên web. Mục tiêu lớn: `docs/KE-HOACH-AAA.md`. Sếp muốn phiên Opus điều hành, việc model nhỏ làm tốt thì giao phiên phụ Sonnet.
-- **Vừa xong, đã commit ở `master`, CHƯA đẩy web, CHƯA deploy máy chủ** (`lpz-v357`, `lp-v152`):
-  - Shop Plaza đợt 1 đủ 18 hình thật (`img/card-*.webp`, `img/av-s1..s6.webp`), ngày lên kệ `ra: '2026-12-23'` trong `poker/core/economy.js`: lên muộn hơn thì đổi ngày để đủ 14 ngày giảm giá.
-  - Thẻ người chơi ở bàn Card online (chung commit với Shop vì chung tệp).
-  - Card: vào bàn khi hình chưa tải xong không còn mất lá bài ván đầu (`G.init`, `poker/game/app.js`; bài `tools/thu-mat-bai.js`, `CU=1` dựng lại lỗi cũ).
-  - Bonbon: mốc sao dễ hơn. Máy chủ: người máy giữ ngôn ngữ và độ nói khi bàn lên online (`server/src/index.js`).
-  - Đã chạy và đạt: mọi phần `npm test`, `thu-shop`, `thu-nguoi-ban`, `thu-back`, `thu-offline`, `thu-bonbon`, `thu-nhan-giu`, `thu-mat-bai`, các màn `shopplaza*` của `dem-nut-vang` ở 3 cỡ máy.
-  - Chưa thử: điện thoại thật, Google thật, máy chủ thật; `thu-xem poker` chưa chạy lại trên bản này.
-- **Đang dở**: phiên phụ Sonnet gộp thử Swim đợt 1 (nhánh `swim4`) vào nhánh `claude/gop-swim-*`, cắt từ `master` bản `lpz-v357`. Chưa vào `master`. Xem báo cáo của phiên đó và `git log --oneline master..<nhánh>`.
+- **Mục tiêu đang theo**: đưa bản `lpz-v359` lên web. Mục tiêu lớn: `docs/KE-HOACH-AAA.md`. Sếp muốn phiên Opus điều hành, việc model nhỏ làm tốt thì giao phiên phụ Sonnet. 23/12 Sếp bảo "còn việc hay kế hoạch gì làm hết đi".
+- **Xong, đã commit ở `master`, CHƯA đẩy web, CHƯA deploy máy chủ** (`lpz-v359`, `lp-v153`):
+  - **Bonbon, Tiệm đông khách**: luật `bonbon/core/tiem.js`, cân bằng `tools/mo-phong-tiem.js` (ván 4–5 phút; mới, vừa, giỏi thường được khoảng 9, 12, 14 khách). Kỷ lục tuần ở bảng điểm bạn bè (khóa `ht`, `hw`, **cần máy chủ mới**).
+  - **Bonbon, Khay câu đố**: luật `cau-do.js`, 60 câu sinh bằng `tools/tao-cau-do.js` (đừng sửa tay `cau-do-data.js`), giải 8 câu mở khay kế, mỗi câu 1 Vàng một lần. Cả hai mở sau màn 5, xem bạn chơi được. Kế hoạch: `docs/KE-HOACH-BONBON-3.md`.
+  - **Shop đợt 2, làm thử**: nội thất Ngọc lục 320 Vàng cho Sảnh 3D (**cần máy chủ mới** thì người đăng nhập mới mua được).
+  - **Swim đợt 1**: Đua cá, Nước rút (`docs/KE-HOACH-SWIM-4.md`).
+  - Từ bản `lpz-v357`: Shop đợt 1 đủ hình thật, thẻ người chơi ở bàn Card online, sửa mất lá bài ván đầu, mốc sao Bonbon dễ hơn, người máy giữ ngôn ngữ. Ngày lên kệ `ra: '2026-12-23'` trong `poker/core/economy.js`: lên muộn hơn thì đổi.
+  - Chưa thử: điện thoại thật, Google thật, máy chủ thật.
+- **Đang dở**: không có. Card vòng 2 (`docs/KE-HOACH-CARD-2.md`, nhánh `card2`) là phiên riêng của Sếp.
 - **Chờ Sếp**:
-  - Cho deploy máy chủ rồi đẩy web bản `lpz-v357` không?
-  - Swim đợt 1: cho lên web không? Đợt 2, 3 quyết sau khi chơi thử.
-  - Bonbon chế độ mới: chọn ở `docs/KE-HOACH-BONBON-3.md` mục 8 (em khuyên Tiệm đông khách, rồi Khay câu đố).
+  - Deploy máy chủ rồi đẩy web `lpz-v359`.
+  - Chơi thử hai chế độ Bonbon và Swim đợt 1 trên điện thoại: có vui không, khay 3 có quá khó không (`k3-03`, `k3-06`).
+  - Đo Sảnh 3D trên điện thoại (`sanh3d/index.html?fps`) với bộ Ngọc lục; đạt mới làm Đêm lam, Hoàng kim, vẹt, mèo. Shop đợt 3 chỉ làm nếu người chơi nhắn tin nhiều. Swim đợt 2, 3 quyết sau khi chơi đợt 1.
   - Reef: quầng vàng vừa mắt chưa (`?gio=21` xem đêm). iPhone không rung: chờ làm app iOS hay không.
-  - Thử điện thoại thật và Google thật: Rank, Shop, bàn Card, Bonbon. Gửi FPS và tên máy: https://luma-plaza.github.io/swim/index.html?do=1, https://luma-plaza.github.io/sanh3d/index.html?fps, https://luma-plaza.github.io/bonbon/index.html?fps=1
+  - Gửi FPS và tên máy: https://luma-plaza.github.io/swim/index.html?do=1, https://luma-plaza.github.io/sanh3d/index.html?fps, https://luma-plaza.github.io/bonbon/index.html?fps=1
   - Cho xóa hay không 4 tệp Swim cũ (1,5 MB): `swim/audio/bgm-swim.m4a`, `swim/models/swim.glb`, `swim/img/bg-menu.webp`, `swim/img/menu-hero.webp`.
 - **Việc tiếp theo**:
-  1. Sếp đồng ý: `git fetch`, `cd server; npx wrangler deploy` (**máy chủ trước**), kiểm máy chủ, rồi `git push origin master`, xem web thật ra `lpz-v357`.
-  2. Swim: Sếp đồng ý thì đưa nhánh gộp vào `master`, chạy lại bài thử, đẩy web (không cần deploy máy chủ).
-  3. Bonbon: theo lựa chọn của Sếp, bắt đầu từ mục 6 của kế hoạch.
-  4. 28/12/2026 mùa rank đầu bắt đầu; 4/1/2027 xem lần chốt bảng và trả thưởng đầu tiên.
-  5. Shop đợt 2, 3 chưa được giao.
-- **Lệnh** (từ gốc dự án): web thử cổng 8741; `cd server; npx wrangler dev --port 8787`, mở `poker/index.html?srv=dev`. `npm test`. `PHAN=1 node tools/thu-shop.js <thư-mục-ảnh>` và `PHAN=2` chạy cùng lúc được. `CHI=shopplaza LECH=300 node tools/dem-nut-vang.js <thư-mục-ảnh-có-sẵn> [360]`. Đẩy web và deploy phải **xin Sếp từng lần**.
+  1. `git fetch`, `cd server; npx wrangler deploy` (**máy chủ trước**), kiểm máy chủ, rồi `git push origin master`, xem web thật ra `lpz-v359`.
+  2. Swim, nhìn lại khi chơi thật: chữ "VƯỢT!" có mờ quá không, chấm đối thủ trên thanh đua có dễ thấy không.
+  3. 28/12/2026 mùa rank đầu bắt đầu; 4/1/2027 xem lần chốt bảng và trả thưởng đầu tiên.
+- **Lệnh** (từ gốc dự án): web thử cổng 8741; `cd server; npx wrangler dev --port 8787`, mở `poker/index.html?srv=dev`. `npm test`. `LECH=300 node tools/thu-bonbon.js <thư-mục-ảnh hoặc ""> tiem,caudo,anh-tiem,anh-cd`. `node tools/thu-xem.js <thư-mục-ảnh> tiem` (hoặc `caudo`). `PHAN=1 node tools/thu-shop.js <thư-mục-ảnh>` và `PHAN=2`. `CHI=shopplaza LECH=300 node tools/dem-nut-vang.js <thư-mục-ảnh-có-sẵn> [360]`. Đẩy web và deploy phải **xin Sếp từng lần**.
 - **Đừng vấp**:
   1. Nhiều phiên cùng repo: chỉ `git add` phần của mình. Dòng trống thêm trong `.gitignore` không rõ của ai, để nguyên. Lên web khi thư mục còn việc dở: đẩy từ `git worktree` sạch.
   2. Máy bận thì bài thử trình duyệt hỏng giả (`webSocketDebuggerUrl`, `reading 'click'`): chạy riêng lại, ví dụ `node tools/thu-back.js <tên-phần> <số>`. `thu-nhan-giu` dùng cổng cố định, hai phiên chạy cùng lúc là hỏng giả.
