@@ -74,7 +74,7 @@
       adv = ask(L); if (!adv) return;
       if (!usedHere()) { if (!AI.use(ai, Date.now(), handId)) { adv = null; return; } saveAi(); }
       const b = adv.best;
-      showChip(`<i aria-label="AI Tool"><svg class="li"><use href="#li-ai"/></svg></i><b>NÊN ${VERB[b]}</b><small>${adv.street === 'preflop' ? 'Bài ' + adv.chen + '/20 · ' + adv.pos.name : 'Thắng ' + Math.round(adv.eqA * 100) + '%' + (adv.toCall ? ' · cần ' + Math.round(adv.need * 100) + '%' : '')}</small>`, 'b-' + b);
+      showChip(`<i aria-label="AI Tool"><svg class="li"><use href="#li-ai"/></svg></i><b>NÊN ${VERB[b]}</b><small>${adv.street === 'preflop' ? 'Bài ' + Math.max(0, adv.chen) + '/20 · ' + adv.pos.name : 'Thắng ' + Math.round(adv.eqA * 100) + '%' + (adv.toCall ? ' · cần ' + Math.round(adv.need * 100) + '%' : '')}</small>`, 'b-' + b);
       $(BTN[b]).classList.add('coachHint');
       if (b === 'raise' && adv.to) G.coachTo = adv.to;
       if ($('coachP').classList.contains('on')) paint();
@@ -106,7 +106,7 @@
     try {
       const h = JSON.parse(LP.ls.get('lpHist') || '[]');
       if (!h[0] || Date.now() - h[0].t > 5000) return;
-      h[0].coach = { s: r.stars, e: r.worst && r.worst.level === 'sai' ? r.worst.text : '' };
+      h[0].coach = { s: r.stars, e: r.worst && r.worst.level === 'sai' ? r.worst.text : '', c: r.items.map(x => [x.level, x.text, x.tip]) };
       LP.ls.set('lpHist', JSON.stringify(h));
     } catch (e) {}
   }
@@ -137,7 +137,7 @@
     } catch (e) {}
     saveScore(last);
     const st = '★★★'.slice(0, last.stars) + '<em>' + '★★★'.slice(last.stars) + '</em>';
-    showChip(`<i>AI CHẤM</i><b class="stars">${st}</b><small>${last.worst && last.worst.level === 'sai' ? 'Có 1 lỗi lớn · xem lại ›' : 'Xem lại ván ›'}</small>`, 'rev' + (last.worst && last.worst.level === 'sai' ? ' bad' : ''));
+    showChip(`<i>AI CHẤM</i><b class="stars">${st}</b><small>${last.worst && last.worst.level === 'sai' ? 'Có lỗi lớn ›' : 'Xem lại ván ›'}</small>`, 'rev' + (last.worst && last.worst.level === 'sai' ? ' bad' : ''));
     if ($('coachP').classList.contains('on')) { tab = 'rev'; paint(); }
   };
 
@@ -149,7 +149,7 @@
     let h = `<div class="cHead b-${a.best}"><span>AI khuyên</span><b>${VERB[a.best]}${a.best === 'raise' && a.to ? ' <small>tới ' + fmt(a.to) + '</small>' : ''}</b></div>`;
     h += '<div class="cStats">' + stat('Tỉ lệ thắng', Math.round(a.eqA * 100) + '%', a.toCall && Math.abs(a.eq - a.eqA) > .02 ? 'bài ngẫu nhiên: ' + Math.round(a.eq * 100) + '%' : 'trước ' + a.opp + ' người')
       + (a.toCall ? stat('Cần để theo', Math.round(a.need * 100) + '%', fmt(a.toCall) + ' / ' + fmt(a.pot + a.toCall)) : stat('Theo', 'Miễn phí', 'được xem'))
-      + (pre ? stat('Điểm bài', a.chen + '/20', a.pos.name) : stat('Lá ăn', a.outs.n || '–', a.outs.n ? '≈ ' + Math.min(99, a.outs.n * 2) + '% lá kế' : 'chưa có')) + '</div>';
+      + (pre ? stat('Điểm bài', Math.max(0, a.chen) + '/20', a.pos.name) : stat('Lá ăn', a.outs.n || '–', a.outs.n ? '≈ ' + Math.min(99, a.outs.n * 2) + '% lá kế' : 'chưa có')) + '</div>';
     if (!pre && a.toCall) {
       const w = Math.round(a.eqA * 100), n = Math.round(a.need * 100);
       h += `<div class="cBar"><i style="width:${w}%"></i><s style="left:${n}%"></s></div><p class="cBarT">Vạch trắng là mức cần. Thanh vàng vượt vạch thì theo có lời.</p>`;
@@ -204,6 +204,7 @@
     $('chatP').classList.remove('on'); $('handsP').classList.remove('on'); $('tSide').classList.remove('open');
     paint(); $('coachP').classList.add('on'); G.holdTurn = true; S('open');
   }
+  G.openCoach = open;
   function close() { $('coachP').classList.remove('on'); G.holdTurn = false; }
   $('coach').onclick = e => { e.stopPropagation(); const c = $('coach').classList; $('coachP').classList.contains('on') ? close() : open(c.contains('lock') ? 'vip' : c.contains('rev') ? 'rev' : 'now'); S('tap'); };
   $('tCoach').onclick = e => { e.stopPropagation(); $('coachP').classList.contains('on') ? close() : open(); };

@@ -49,7 +49,44 @@
       return { cat: cat, name: K.CAT[cat], cards: cs, outs: cs.length, ranks: ranks };
     });
   }
+  // Như equity nhưng đọc bài: ks[o] = độ mạnh phỏng đoán của đối thủ o (1 = bài bất kỳ; 3 = bài tốt nhất trong 3 tay rút ngẫu nhiên).
+  // Vẫn chỉ rút từ những lá CHƯA THẤY, không biết bài thật của ai.
+  function suc(a, b) { var r = a >> 2, q = b >> 2, hi = Math.max(r, q), lo = Math.min(r, q); return hi === lo ? 30 + hi * 2 : hi * 1.6 + lo * .9 + ((a & 3) === (b & 3) ? 3 : 0) - Math.min(5, hi - lo) * .6; }   // sức hai lá trước flop, chỉ để so với nhau
+  function equityRead(hole, board, ks, iters, rng) {
+    rng = rng || Math.random; var used = {}, i, rest = []; hole.concat(board).forEach(function (c) { used[c] = 1; }); for (i = 0; i < 52; i++) if (!used[i]) rest.push(i);
+    var need = 5 - board.length, R = rest.length, eqs = 0;
+    for (var it = 0; it < iters; it++) {
+      var at = 0, rut = function () { var j = at + Math.floor(rng() * (R - at)), t = rest[at]; rest[at] = rest[j]; rest[j] = t; return rest[at++]; }, tay = [];
+      for (var o = 0; o < ks.length; o++) {
+        var n = Math.floor(ks[o]) + (rng() < ks[o] % 1 ? 1 : 0), bs = -1, b0 = 0, b1 = 0;
+        for (var q = 0; q < n; q++) { var x = rut(), y = rut(), s = board.length ? K.evaluate([x, y].concat(board)) : suc(x, y); if (s > bs) { bs = s; b0 = x; b1 = y; } }
+        tay.push([b0, b1]);
+      }
+      var full = board.slice(); for (i = 0; i < need; i++) full.push(rut());
+      var me = K.evaluate(hole.concat(full)), best = -1, nb = 0;
+      tay.forEach(function (h) { var z = K.evaluate(h.concat(full)); if (z > best) { best = z; nb = 1; } else if (z === best) nb++; });
+      if (me > best) eqs += 1; else if (me === best) eqs += 1 / (nb + 1);
+    }
+    return eqs / iters;
+  }
+  // Đã lật hết bài: hands {ghế: [2 lá]}, tỉ lệ thắng của từng người (hòa thì chia). Từ flop trở đi tính đủ mọi cách ra lá, trước flop thì thử ngẫu nhiên.
+  function known(hands, board, iters, rng) {
+    rng = rng || Math.random; var ks = Object.keys(hands), used = {}, rest = [], i, out = {}, n = 0;
+    board.forEach(function (c) { used[c] = 1; }); ks.forEach(function (k) { out[k] = 0; hands[k].forEach(function (c) { used[c] = 1; }); });
+    for (i = 0; i < 52; i++) if (!used[i]) rest.push(i);
+    var tinh = function (them) {
+      var full = board.concat(them), best = -1, w = [];
+      ks.forEach(function (k) { var s = K.evaluate(hands[k].concat(full)); if (s > best) { best = s; w = [k]; } else if (s === best) w.push(k); });
+      w.forEach(function (k) { out[k] += 1 / w.length; }); n++;
+    };
+    var need = 5 - board.length, a, b;
+    if (need <= 0) tinh([]);
+    else if (need === 1) rest.forEach(function (c) { tinh([c]); });
+    else if (need === 2) { for (a = 0; a < rest.length; a++) for (b = a + 1; b < rest.length; b++) tinh([rest[a], rest[b]]); }
+    else for (var t = 0; t < (iters || 1500); t++) { for (i = 0; i < need; i++) { var j = i + Math.floor(rng() * (rest.length - i)), x = rest[i]; rest[i] = rest[j]; rest[j] = x; } tinh(rest.slice(0, need)); }
+    ks.forEach(function (k) { out[k] /= n; }); return out;
+  }
   // Sức mạnh 0–100 để vẽ thanh (như ảnh mẫu): tỉ lệ thắng trước 1 đối thủ ngẫu nhiên, giãn cho dễ đọc.
   function meter(hole, board, iters, rng) { var e = equity(hole, board, 1, iters || 400, rng).eq; return Math.round(Math.max(0, Math.min(1, (e - .2) / .75)) * 100); }
-  return { equity: equity, draws: draws, meter: meter };
+  return { equity: equity, known: known, equityRead: equityRead, draws: draws, meter: meter };
 });

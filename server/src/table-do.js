@@ -98,6 +98,7 @@ export class TableRoom {
     if (m.t === 'me' || m.t === 'who' || m.t === 'friend') return this.theNguoi(ws, key, m);
     const wallets = {};
     if (m.t === 'act') { const e = this.room.act(key, m.a || {}, now); if (e) ws.send(JSON.stringify({ t: 'err', msg: e })); }
+    else if (m.t === 'time') { const e = this.room.time(key, now); if (e) ws.send(JSON.stringify({ t: 'err', msg: e })); }
     else if (m.t === 'leave') this.room.leave(key, now);
     else if (m.t === 'rebuy') {
       const chk = this.room.canRebuy(key, m.amt);

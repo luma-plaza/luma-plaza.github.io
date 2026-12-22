@@ -5,7 +5,7 @@
  * máy chủ (server/src/room.js trong Durable Object) giữ bộ bài, gửi về view ghế mình + sự kiện công khai.
  * Ghế mình luôn vẽ ở vị trí 0 (dưới cùng): xoay số ghế máy chủ quanh ghế mình.
  * Chip: bàn thường mua vào từ ví (lpOnSeat giữ số chip đang ở bàn, rời bàn trả về ví); Sit & Go trừ phí khi giải bắt đầu, thưởng theo hạng vào ví (lpOnSng).
- * Không ghi lpHist (lịch sử ván offline).
+ * Hết ván: ghi lịch sử, thống kê, nhiệm vụ và hiện thẻ kết ván như bàn offline (ketOnline). Điểm rank do máy chủ ghi.
  */
 (function () {
   'use strict';
@@ -39,7 +39,7 @@
   function rotObj(o) { if (!o) return o; const r = {}; Object.keys(o).forEach(k => { r[rot(+k)] = o[k]; }); return r; }
   function rotEv(e) {
     const c = Object.assign({}, e);
-    if (c.seat != null) c.seat = rot(c.seat); if (c.to != null && c.t !== 'act') c.to = rot(c.to); if (c.seats) c.seats = c.seats.map(rot); if (c.button != null) c.button = rot(c.button);
+    if (c.seat != null) c.seat = rot(c.seat); if (c.to != null && c.t !== 'act') c.to = rot(c.to); if (c.seats) c.seats = c.seats.map(rot); if (c.mucked) c.mucked = c.mucked.map(rot); if (c.button != null) c.button = rot(c.button);
     if (c.hands) c.hands = rotObj(c.hands); if (c.reveal) c.reveal = rotObj(c.reveal); if (c.won) c.won = rotObj(c.won);
     return c;
   }
@@ -53,12 +53,12 @@
     const T = { seats: v.players.map(p => p ? { id: p.id, name: p.name, stack: p.stack, out: p.out } : null),
       sb: v.sb, bb: v.bb, ante: v.ante, button: v.button, handNo: v.handNo, hand: null };
     if (v.handNo > 0 && v.street) {
-      const hole = {}, won = {}; let sd = false;
+      const hole = {}, won = {}, mucked = {}, shown = {}; let sd = false;
       v.players.forEach((p, i) => { if (p && p.cards) hole[i] = p.cards.slice(); });
-      handEv.forEach(e => { if (e.t === 'end') Object.assign(won, e.won); if (e.t === 'showdown') sd = true; });
+      handEv.forEach(e => { if (e.t === 'end') Object.assign(won, e.won); if (e.t === 'showdown') { sd = true; (e.mucked || []).forEach(i => { mucked[i] = true; }); } if (e.t === 'show') shown[e.seat] = true; });
       T.hand = { n: v.handNo, p: v.players.map(p => p && p.inHand ? { in: true, folded: p.folded, allin: p.allin, bet: p.bet, total: p.total } : null),
         hole, board: v.board.slice(), street: STREET.indexOf(v.street), highBet: v.highBet, toAct: v.toAct, done: v.done,
-        result: v.done ? { won, showdown: sd, board: v.board.slice() } : null, events: handEv,
+        result: v.done ? { won, showdown: sd, board: v.board.slice() } : null, events: handEv, mucked, shown,
         revealed: !v.done && v.players.some((p, i) => p && i !== HERO && p.cards && !p.folded) };
     }
     return T;
@@ -96,6 +96,8 @@
     } catch (e) { console.error(e); needSnap = true; }
     running = false; afterState();
   }
+  const sauDien = [];   // bảng hết chip, bảng hạng giải: chờ lật bài, chia pot xong mới bật (không lộ kết quả trước)
+  const xongDien = () => { sauDien.splice(0).forEach(f => setTimeout(() => { if (want) f(); }, 700)); };
   async function absorb(m) {
     const s = m.s;
     if (s.me !== me || s.cfg.seats !== n) needSnap = true;
@@ -105,11 +107,14 @@
     lastQ = Math.max(lastQ, s.q || 0);
     evs.forEach(e => { if (e.t === 'hand') handEv = []; if (e.t !== 'room' && e.t !== 'tell') handEv.push(e); });
     V = rotView(s.v); G.T = shadow(V); G.people = people(V);
+    // chip đầu ván của từng ghế, để ghi lịch sử. Vào giữa ván (chưa thấy lúc chia) thì không ghi ván đó
+    if (evs.some(e => e.t === 'hand')) { G.seDau = V.done ? null : {}; if (G.seDau) V.players.forEach((p, i) => { if (p && p.inHand) G.seDau[i] = [p.name, i === HERO && me >= 0 ? A.heroArt() : p.art || 'p1', p.stack + p.total]; }); }
+    G.onlineGio = s.tg != null ? () => send({ t: 'time' }) : null; if (s.tg != null) G.themGio = s.tg;   // máy chủ bản cũ không báo tg: không hiện nút thêm giờ
     G.room = Object.assign({ code: s.code }, s.cfg);
     wallet(s, evs);
     // tab đang ẩn: trình duyệt dừng hoạt ảnh, vẽ thẳng trạng thái (hiện lại thì vẽ lại cả bàn)
     if (document.hidden) needSnap = true;
-    if (needSnap) { needSnap = document.hidden; snapshot(V); evs.forEach(e => { if (e.t === 'room') roomEvent(e, true); }); return; }
+    if (needSnap) { needSnap = document.hidden; snapshot(V); evs.forEach(e => { if (e.t === 'room') roomEvent(e, true); }); xongDien(); return; }
     for (const e of evs) {
       if (!want) return;
       if (e.t === 'room') { roomEvent(e); continue; }
@@ -118,8 +123,14 @@
       await Promise.race([I.animate([e]), A.wait(6000)]); // hoạt ảnh treo không được chặn bàn
       if (!want || !G.T) return; // vừa rời bàn giữa lúc hoạt ảnh
       if (e.t === 'end' && G.onHandEnd && G.T.hand && G.T.hand.p[HERO] && me >= 0) G.onHandEnd();
+      if (e.t === 'end') ketOnline();
     }
-    if (want && G.T) { I.paintAll(); paintAway(); }
+    if (want && G.T) { I.paintAll(); paintAway(); xongDien(); }
+  }
+  // hết ván: ghi và hiện thẻ kết ván, không chờ (máy chủ đã đếm giờ ván sau; ván mới tới thì thẻ tự ẩn)
+  function ketOnline() {
+    if (code === 'XEM' || !G.seDau || me < 0 || !G.T.hand || !G.T.hand.p[HERO] || !G.T.hand.hole[HERO]) return;
+    G.recordHand(); G.handResult().catch(e => console.error(e));
   }
   function roomEvent(e, quiet) {
     const p = e.seat != null && e.seat >= 0 && G.people[e.seat], nm = String(e.name || (p && p.name) || ''); // LP.toast dùng textContent: không esc (esc sẽ hiện &amp;...)
@@ -195,11 +206,19 @@
       turnOpen = false; if (!a || !want) return;
       if (G.onHeroAct) G.onHeroAct(a, L);
       if (a.type === 'raise' && a.to < L.minTo && a.to < L.maxTo) a.to = L.minTo;
-      acted = { q }; send({ t: 'act', a: a.type === 'raise' ? { type: 'raise', to: a.to } : { type: a.type } });
+      acted = { q, at: Date.now() }; send({ t: 'act', a: a.type === 'raise' ? { type: 'raise', to: a.to } : { type: a.type } });
     });
   }
   // vòng sáng ghế người khác đang nói (người: theo hạn máy chủ; bot: nhịp nghĩ)
+  // đường truyền chết mà trình duyệt chưa báo: đang đóng dở quá 1,2 giây, hoặc đã gửi nước đi mà 4 giây không nghe gì → bỏ, nối lại ngay
+  let dongLuc = 0;
+  function soiMang() {
+    if (!want || !ws) return; const nay = Date.now(); if (ws.readyState !== 2) dongLuc = 0; else if (!dongLuc) dongLuc = nay;
+    if (!(ws.readyState === 3 || (dongLuc && nay - dongLuc > 1200) || (ws.readyState === 1 && acted && acted.at && nay - acted.at > 4000 && lastMsg < acted.at))) return;
+    const w = ws; dongLuc = 0; acted = null; w.onclose({ code: 1006 }); try { w.close(); } catch (e) {}
+  }
   function tick() {
+    soiMang();
     if (!V || running || $('table').hidden) return;
     const i = V.done ? -1 : V.toAct;
     document.querySelectorAll('#seats .seat.turn').forEach(s => { if (s.id !== 'seat' + i && s.id !== 'seat' + HERO) { s.classList.remove('turn'); I.ring(+s.id.slice(4), 0); } });
@@ -260,7 +279,7 @@
     if (s.mode === 'cash') {
       const o = lsJ('lpOnSeat');
       if (o && o.code === s.code && s.me >= 0 && s.v.players[s.me]) { o.chips = s.v.players[s.me].stack; o.t = Date.now(); LP.ls.set('lpOnSeat', JSON.stringify(o)); }
-      if (evs.some(e => e.t === 'room' && e.kind === 'bust' && e.seat === HERO)) setTimeout(bust, 900);
+      if (evs.some(e => e.t === 'room' && e.kind === 'bust' && e.seat === HERO)) sauDien.push(bust);
       return;
     }
     const o = lsJ('lpOnSng'); if (!o || o.code !== s.code) return;
@@ -279,29 +298,33 @@
       const { place, prize } = s.mine, c = { sng: 1 };
       if (prize) { if (!srvW()) credit(prize, true); c.sngTop = 1; } if (place === 1) c.sngWin = 1;
       ECO.record(W(), A.today(), c); A.saveW(srvW());
-      setTimeout(() => result(place, prize, s.sng.n0), 600);
+      sauDien.push(() => result(place, prize, s.sng.n0));
     }
   }
   function bust() {
     if (!want || document.getElementById('bustP')) return;
-    const r = G.room, w = W().chips, can = w >= r.buyMin;
-    S('lose');
-    const p = A.panel(`<h2>Hết chip trên bàn</h2><p>${can ? 'Mua thêm từ ví để chơi tiếp, hoặc rời bàn.' : 'Ví không đủ ' + fmt(r.buyMin) + ' chip để mua thêm.'}</p>
-      <div class="btns"><button id="bLeave">Rời bàn</button>${can ? `<button class="gold" id="bBuy">Mua ${fmt(Math.min(w, r.buyMax))}</button>` : ''}</div>`);
-    p.id = 'bustP';
-    p.querySelector('#bLeave').onclick = () => { p.remove(); leaveNow(); };
-    if (can) p.querySelector('#bBuy').onclick = () => {
-      const b = Math.min(W().chips, r.buyMax);
-      if (!srvW()) { if (ECO.spendChips(W(), b)) return; A.saveW(); }
-      LP.ls.set('lpOnSeat', JSON.stringify({ code, chips: b, t: Date.now() })); send({ t: 'rebuy', amt: b }); S('coin'); p.remove();
+    const r = G.room, can = W().chips >= r.buyMin, muc = () => Math.min(W().chips, G.phien && G.phien.muc || r.buyMax, r.buyMax);
+    const mua = () => {
+      const b = muc(); if (!ws || ws.readyState !== 1) { LP.toast('Đang mất kết nối, chưa gửi được.'); return false; }
+      if (!srvW()) { if (ECO.spendChips(W(), b)) return false; A.saveW(); }
+      LP.ls.set('lpOnSeat', JSON.stringify({ code, chips: b, t: Date.now() })); send({ t: 'rebuy', amt: b }); if (G.phien) G.phien.mua += b; S('coin'); return b;
     };
+    if (can && G.auto && G.auto.rebuy) { const b = mua(); if (b) { LP.toast('Tự động mua thêm ' + fmt(b) + ' chip'); return; } }
+    S('lose');
+    G.nang(() => {
+      const p = A.panel(`<h2>Hết chip trên bàn</h2><p>Ví còn <b data-noi18n>${fmt(W().chips)}</b> chip</p>
+        <div class="btns">${can ? `<button class="gold" id="bBuy">Mua lại ${fmt(muc())}</button>` : ''}<button id="bLeave"${can ? '' : ' class="gold"'}>Về sảnh</button></div>`);
+      p.id = 'bustP'; p.querySelector('#bLeave').onclick = () => { p.remove(); leaveNow(); };
+      if (can) p.querySelector('#bBuy').onclick = () => { if (mua()) p.remove(); };
+      return p;
+    });
   }
   function result(place, prize, n0) {
     if (place === 1) { S('bigwin'); FX.rare('VÔ ĐỊCH!', '+' + fmt(prize) + ' chip'); } else if (prize) S('win'); else S('lose');
-    const p = A.panel(`<h2>${place === 1 ? 'Vô địch!' : 'Hạng ' + place + '/' + n0}</h2><p>${prize ? 'Nhận <b>' + fmt(prize) + ' chip</b> vào ví.' : 'Chưa vào top nhận thưởng.'}</p>
+    G.nang(() => { const p = A.panel(`<h2>${place === 1 ? 'Vô địch!' : 'Hạng ' + place + '/' + n0}</h2><p>${prize ? 'Nhận <b>' + fmt(prize) + ' chip</b> vào ví.' : 'Chưa vào top nhận thưởng.'}</p>
       <div class="btns"><button id="rStay">Xem tiếp</button><button class="gold" id="rHome">Về sảnh</button></div>`);
     p.querySelector('#rStay').onclick = () => p.remove();
-    p.querySelector('#rHome').onclick = () => { p.remove(); leaveNow(); };
+    p.querySelector('#rHome').onclick = () => { p.remove(); leaveNow(); }; return p; });
   }
   // tắt app giữa bàn thường online quá 3 phút (máy chủ đã nhả ghế sau 2 phút): trả chip về ví
   // đã đăng nhập thì máy chủ VAULT tự trả chip giữ trên bàn: chỉ cần kéo ví về, không cộng tay (tránh cộng 2 lần)
@@ -313,11 +336,13 @@
     code = c; LP.ls.set('lpOnLast', c);
     if (info.mode === 'sng') { const o = lsJ('lpOnSng'); if (!o || o.code !== c) LP.ls.set('lpOnSng', JSON.stringify({ code: c, paid: false })); }
     else if (buy != null) LP.ls.set('lpOnSeat', JSON.stringify({ code: c, chips: buy, t: Date.now() }));
+    // tổng kết phiên: bàn offline chuyển lên thì tính tiếp phiên đang chơi
+    G.phien = info.mode === 'sng' || buy == null ? null : info.phien || { n: 0, mua: buy, rk: 0, hay: null, muc: buy }; G.seDau = null; G.onlineGio = null; G.themGio = 0;
     if (G.closeThrow) G.closeThrow();
     document.querySelectorAll('.panel').forEach(p => p.remove());
     G.mode = 'online'; G.quit = false; G.T = null; G.disp = null; G.people = []; G.spectate = false;
     G.room = Object.assign({ code: c }, info.cfg); n = 9; G.size = n;
-    me = -1; R = 0; V = null; S0 = null; Q = []; lastQ = 0; handEv = []; needSnap = true; acted = null; turnOpen = false; tries = 0;
+    sauDien.length = 0; me = -1; R = 0; V = null; S0 = null; Q = []; lastQ = 0; handEv = []; needSnap = true; acted = null; turnOpen = false; tries = 0;
     G.heroView = () => V; want = true;
     I.show('table'); I.buildTable(); $('tInfo').innerHTML = `<span>${esc(info.cfg.name || '')}</span><span>đang nối…</span>`;
     G.mood = 'table'; LP.music.set('table');
@@ -330,20 +355,21 @@
     if (ws) { const w = ws; ws = null; try { w.close(1000, 'bye'); } catch (e) {} }
     net(false); ['onWait', 'tHint', 'sngGo', 'seatMenu'].forEach(id => { $(id).hidden = true; }); $('preAct').hidden = true; G.pre = null;
     document.querySelectorAll('#seats .seat.away').forEach(s => s.classList.remove('away'));
-    G.mode = null; G.T = null; G.disp = null;
+    G.mode = null; G.T = null; G.disp = null; G.seDau = null; G.onlineGio = null;
   }
   G.onlineClose = close;
   // rời bàn: bàn thường trả chip đang có trên bàn về ví (chip đã cược vào pot thì mất, như offline; đã đăng nhập thì máy chủ VAULT trả)
   function leaveNow() {
     send({ t: 'leave' }); want = false;
+    const f = G.phien; G.phien = null; if (f) f.ra = held();
     const o = lsJ('lpOnSeat'); if (o && o.code === code) { if (!srvW()) credit(o.chips); LP.ls.del('lpOnSeat'); }
     const q = lsJ('lpOnSng'); if (q && q.code === code) LP.ls.del('lpOnSng');
     if (srvW()) setTimeout(() => G.srvWallet.pull(), 600);
-    setTimeout(() => I.toLobby(), 150);
+    setTimeout(() => { I.toLobby(); if (f && !G.imPhien && G.tongPhien) G.tongPhien(f); }, 150);
   }
   function gone(msg) {
-    const p = A.panel(`<h2>Rời bàn</h2><p>${esc(msg)}</p><div class="btns"><button class="gold" id="onBack">Về sảnh</button></div>`);
-    p.querySelector('#onBack').onclick = () => { p.remove(); I.toLobby(); };
+    G.nang(() => { const p = A.panel(`<h2>Rời bàn</h2><p>${esc(msg)}</p><div class="btns"><button class="gold" id="onBack">Về sảnh</button></div>`);
+    p.querySelector('#onBack').onclick = () => { p.remove(); I.toLobby(); }; return p; });
   }
   G.onlineLeave = leaveNow;
   G.onlineRisk = () => {
@@ -404,6 +430,7 @@
         if (ECO.spendChips(W(), buy)) { A.saveW(); LP.toast('Không đủ chip để mua vào bàn online này.'); I.toLobby(); return; } // trả về chuỗi lỗi khi thiếu chip
         A.saveW();
       }
+      if (G.phien) info.phien = Object.assign(G.phien, { mua: G.phien.mua - st + buy, muc: buy });
     } else if (srvW()) {
       await G.srvWallet.push();
     }

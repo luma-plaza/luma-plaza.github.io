@@ -183,7 +183,7 @@
     $('biRebuy').checked = auto.rebuy; $('biTop').checked = auto.top;
     upd(); $('buyin').hidden = false; S('open');
   };
-  function upd() { const rg = $('biRange'), v = +rg.value; $('biVal').textContent = fmt(v); rg.style.setProperty('--p', ((v - rg.min) / Math.max(1, rg.max - rg.min) * 100) + '%'); }
+  function upd() { const rg = $('biRange'), v = +rg.value; $('biVal').innerHTML = `${fmt(v)}<small>${Math.round(v / room.bb)} BB</small>`; rg.style.setProperty('--p', ((v - rg.min) / Math.max(1, rg.max - rg.min) * 100) + '%'); }
   $('biRange').oninput = upd;
   $('biMinus').onclick = () => { const rg = $('biRange'); rg.value = Math.max(+rg.min, +rg.value - +rg.step); upd(); S('tap'); };
   $('biPlus').onclick = () => { const rg = $('biRange'); rg.value = Math.min(+rg.max, +rg.value + +rg.step); upd(); S('tap'); };
