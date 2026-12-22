@@ -108,3 +108,8 @@ Giữ nguyên nguyên tắc: Vàng là tiền quý chung cả Plaza, chỉ Marat
 3. **Giá** các skin ngọc/khung (hiện một khung giá 25 Vàng).
 4. **Đấu bot** làm sớm (đợt D) hay để sau chế độ khác?
 5. Bắt đầu từ **Đợt A** ngay (đề nghị: có, vì thay đổi cảm giác nhiều nhất, rủi ro luật thấp nhất)?
+
+## 11. Tiến độ (22/12/2026)
+- **Đợt A xong** (`lpz-v201`–`v203`): FPS đo được 60, âm synth, hoạt cảnh xóa hàng, cài đặt DAS/ARR/vuốt, đếm ngược, tổng kết, rung, chế độ vuốt.
+- **Đợt B xong** (`lpz-v204`): T-spin 3 góc (có Mini) + back-to-back cho T-spin và Tetris; gravity phẳng ở 20 hàng/giây từ cấp 11, khóa trễ 0,5→0,3s và số lần dời 15→10; bốn chế độ Sprint 40 hàng, Ultra 2 phút, Zen, Thử thách ngày (hạt giống theo ngày, một lượt/ngày). `save.v` = 2 (có `records`).
+- **Quyết định tạm khi làm** (chờ Sếp xác nhận hoặc đổi): T-spin **có** tính điểm; Thử thách ngày **không** thưởng Vàng (chỉ Marathon cho Vàng); chưa làm bảng điểm bạn bè (Đợt C).

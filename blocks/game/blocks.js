@@ -30,6 +30,10 @@
   // ---------- trạng thái ----------
   let save = B.normalizeSave(lsJ(K_SAVE));
   B.rollDay(save, todayIso());
+  const K_MODE = 'lpBlocksMode';
+  let curMode = lsJ(K_MODE);                                   // chế độ đang chọn ở màn chờ
+  if (!B.MODES[curMode]) curMode = 'marathon';
+  const MODE_TAG = {marathon: 'Marathon', sprint: 'Sprint', ultra: 'Ultra', zen: 'Zen', daily: 'Ngày'};
   let g = null, mode = 'ready', soft = false, last = 0, glow = 0, shown = 0;
   const particles = [], flashes = [], dropTrails = [], shards = [], ripples = [];
   let fall = null, flashAll = 0, isDanger = false, dangerT = 0, gameGold = 0, countTimer = 0;
@@ -115,7 +119,7 @@
       for (const [cx, cy] of B.SHAPES[p.kind][p.rot]) {
         if (gy !== p.y && gy + cy >= B.HIDDEN) ghostCell(ctx, (p.x + cx) * CELL, (gy + cy - B.HIDDEN) * CELL, CELL, id);
       }
-      const warm = Math.min(1, g.lockT / B.LOCK_DELAY);
+      const warm = Math.min(1, g.lockT / B.lockDelay(g.level));
       for (const [cx, cy] of B.SHAPES[p.kind][p.rot]) {
         if (p.y + cy >= B.HIDDEN) cell(ctx, (p.x + cx) * CELL, (p.y + cy - B.HIDDEN) * CELL, CELL, id, 1 - warm * .3);
       }
@@ -193,25 +197,41 @@
     for (const [x, y] of cells) cell(k, ox + x * size, oy + y * size, size, idOf(kind));
   }
 
+  const fmtT = sec => Math.floor(sec / 60) + ':' + (sec % 60).toFixed(2).padStart(5, '0');
+  const fmtT1 = sec => Math.floor(sec / 60) + ':' + (sec % 60).toFixed(1).padStart(4, '0');
+  const clock = sec => Math.floor(sec / 60) + ':' + String(Math.floor(sec % 60)).padStart(2, '0');
   function updateHud() {
-    const score = g ? g.score : 0;
-    $('lines').textContent = g ? g.lines : 0;
+    const score = g ? g.score : 0, m = g ? g.mode : curMode, goldMode = !!B.MODES[m].gold, rec = save.records;
+    $('lines').textContent = g ? (m === 'sprint' ? g.lines + '/' + B.SPRINT_LINES : g.lines) : 0;
     $('level').textContent = g ? g.level : 1;
-    $('best').textContent = fmt(Math.max(save.best, score));
-    const into = g ? g.lines % 10 : 0;
-    $('lvBar').style.width = into * 10 + '%';
-    $('lvNote').textContent = (10 - into) + ' dòng nữa';
+    let lbl = 'KỶ LỤC', val;
+    if (g && m === 'sprint') { lbl = 'THỜI GIAN'; val = fmtT1(g.stats.time); }
+    else if (g && m === 'ultra') { lbl = 'CÒN LẠI'; val = clock(Math.max(0, Math.ceil(g.timeLimit - g.stats.time))); }
+    else if (g && m === 'zen') { lbl = 'THỜI GIAN'; val = clock(g.stats.time); }
+    else if (m === 'sprint') val = rec.sprint ? fmtT(rec.sprint / 100) : '—';
+    else if (m === 'ultra') val = fmt(Math.max(rec.ultra, score));
+    else if (m === 'zen') val = '—';
+    else val = fmt(Math.max(save.best, score));
+    $('bestLbl').textContent = lbl; $('best').textContent = val;
+    let bar, note;
+    if (m === 'sprint') { const l = g ? g.lines : 0; bar = l / B.SPRINT_LINES; note = Math.max(0, B.SPRINT_LINES - l) + ' hàng nữa'; }
+    else if (m === 'ultra') { bar = g ? g.stats.time / g.timeLimit : 0; note = 'Hết giờ là dừng'; }
+    else if (m === 'zen') { bar = 0; note = 'Không áp lực'; }
+    else { const into = g ? g.lines % 10 : 0; bar = into / 10; note = (10 - into) + ' dòng nữa'; }
+    $('lvBar').style.width = Math.min(1, bar) * 100 + '%';
+    $('lvNote').textContent = note;
     $('goldToday').textContent = save.goldToday + '/' + B.DAILY_GOLD_CAP;
     const nt = B.nextTier(score), claimed = g ? g.claimed : 0;
     const prev = nt ? (B.REWARD_TIERS[B.REWARD_TIERS.indexOf(nt) - 1] || {score: 0}).score : 1;
-    $('tierBar').style.width = (nt ? Math.max(0, Math.min(1, (score - prev) / (nt.score - prev))) : 1) * 100 + '%';
-    $('nextTier').textContent = save.goldToday >= B.DAILY_GOLD_CAP ? 'Đủ Vàng hôm nay' : nt ? 'Mốc ' + fmt(nt.score) + ' → +' + (nt.gold - claimed) : 'Mốc cao nhất';
+    $('tierBar').style.width = (goldMode ? (nt ? Math.max(0, Math.min(1, (score - prev) / (nt.score - prev))) : 1) : 0) * 100 + '%';
+    $('nextTier').textContent = !goldMode ? 'Chế độ này không có Vàng' : save.goldToday >= B.DAILY_GOLD_CAP ? 'Đủ Vàng hôm nay' : nt ? 'Mốc ' + fmt(nt.score) + ' → +' + (nt.gold - claimed) : 'Mốc cao nhất';
     preview('holdCv', g && g.hold, 14);
     for (let i = 0; i < 3; i++) preview('next' + i, g && g.queue[i], 12);
     const badge = $('comboBadge');
     const lines = [];
     if (g && g.combo >= 1) lines.push('COMBO ×' + g.combo);
     if (g && g.b2b) lines.push('LIÊN TIẾP');
+    if (g && g.mode !== 'marathon') lines.push(MODE_TAG[g.mode].toUpperCase());
     badge.hidden = !lines.length;
     badge.innerHTML = lines.map((l, i) => i ? '<small>' + l + '</small>' : l).join('');
   }
@@ -329,6 +349,7 @@
 
   // ---------- luồng ván chơi ----------
   const NAMES = ['', 'MỘT DÒNG', 'HAI DÒNG', 'BA DÒNG', 'TETRIS!'];
+  const SPIN_NAMES = ['', 'ĐƠN', 'ĐÔI', 'BA', 'BỐN'];
   function handle(events) {
     let locked = false;
     const hadDrop = events.some(e => e.type === 'drop');
@@ -367,12 +388,18 @@
         Snd('clear', {lines: e.rows.length});
         if (e.rows.length >= 3) pulse('pulse');
       }
+      if (e.type === 'spin') {
+        pop(e.spin === 'mini' ? 'T-SPIN MINI' : 'T-SPIN', '+' + fmt(e.points)); Snd('combo', {combo: 3}); buzz(18); glow = .6;
+      }
+      if (e.type === 'rescue') { pop('DỌN BÀN', 'Nửa dưới đã sạch', 140); Snd('level'); flashAll = .5; }
       if (e.type === 'clear') {
         fall = {t: 0, off: fallOffsets(e.rows)};
         glow = Math.min(1, .45 + e.lines * .2);
         flashAll = e.perfect || e.lines === 4 ? 1 : e.lines === 3 ? .5 : 0;
         const sub = [e.b2b ? 'Liên tiếp ×1,5' : '', e.combo > 0 ? 'Combo ' + e.combo : '', e.perfect ? 'SẠCH BÀN +1.500' : ''].filter(Boolean).join(' · ');
-        pop(NAMES[e.lines], (sub ? sub + ' · ' : '') + '+' + fmt(e.points));
+        const head = e.spin ? (e.spin === 'mini' ? 'T-SPIN MINI' : 'T-SPIN') + (e.lines ? ' · ' + SPIN_NAMES[e.lines] : '') : NAMES[e.lines];
+        pop(head, (sub ? sub + ' · ' : '') + '+' + fmt(e.points));
+        if (e.spin) { pulse('pulse'); flashAll = Math.max(flashAll, .6); }
         if (e.combo > 0) Snd('combo', {combo: e.combo});
         if (e.perfect) { Snd('perfect'); pulse('pulse'); }
       }
@@ -453,43 +480,65 @@
     });
     $('backBtn').onclick = back;
   }
+  function modeInfo(m) {
+    const rec = save.records, day = todayIso(), d = rec.daily;
+    if (m === 'marathon') {
+      const tierGrid = B.REWARD_TIERS.map(t => '<div class="tierPill"><span>' + fmt(t.score) + ' đ</span><b><i class="gCoin"></i>+' + t.gold + '</b></div>').join('');
+      return '<p class="menuSub">Chơi tới khi đầy bàn. Đạt mốc điểm là nhận Vàng.</p><div class="tierGrid">' + tierGrid + '</div>' +
+        '<p class="menuMeta">Tối đa <b>' + B.DAILY_GOLD_CAP + ' Vàng/ngày</b></p>';
+    }
+    if (m === 'sprint') return '<p class="menuSub">Xóa <b>40 hàng</b> nhanh nhất có thể. Không có Vàng.</p><p class="menuMeta">Kỷ lục: <b>' + (rec.sprint ? fmtT(rec.sprint / 100) : 'chưa có') + '</b></p>';
+    if (m === 'ultra') return '<p class="menuSub">Ghi nhiều điểm nhất trong <b>2 phút</b>. Không có Vàng.</p><p class="menuMeta">Kỷ lục: <b>' + (rec.ultra ? fmt(rec.ultra) + ' điểm' : 'chưa có') + '</b></p>';
+    if (m === 'zen') return '<p class="menuSub">Không thua, không áp lực. Bàn đầy thì tự dọn nửa dưới, nhịp rơi chậm. Không có Vàng.</p>';
+    const used = d.day === day && (d.done || d.started);
+    return '<p class="menuSub">Hôm nay <b>mọi người chơi cùng một dãy khối</b>. Mỗi ngày một ván, bỏ giữa chừng là mất lượt. Không có Vàng.</p><p class="menuMeta">' +
+      (d.day === day && d.done ? 'Hôm nay bạn ghi: <b>' + fmt(d.score) + ' điểm</b> · ' + d.lines + ' hàng' : used ? 'Lượt hôm nay đã dùng.' : 'Còn <b>1 lượt</b> hôm nay.') + '</p>';
+  }
   function showReady() {
-    mode = 'ready'; setMusic('menu');
-    const tierGrid = B.REWARD_TIERS.map(t => '<div class="tierPill"><span>' + fmt(t.score) + ' đ</span><b><i class="gCoin"></i>+' + t.gold + '</b></div>').join('');
+    mode = 'ready'; setMusic('menu'); updateHud();
+    const chips = Object.keys(B.MODES).map(k => '<button class="mChip' + (k === curMode ? ' on' : '') + '" data-m="' + k + '">' + MODE_TAG[k] + '</button>').join('');
     overlay('<div class="bxHero"><img class="bxHeroBg" src="img/menu-hero.webp?v=93" alt=""><img class="bxHeroLogo" src="img/logo.webp" alt="LUMA BLOCKS"></div>' +
-      '<p class="menuSub">Xếp khối, xóa dòng, ăn điểm đổi Vàng.</p>' +
-      '<div class="tierSec">Mốc thưởng Vàng</div><div class="tierGrid">' + tierGrid + '</div>' +
-      '<p class="menuMeta">Tối đa <b>' + B.DAILY_GOLD_CAP + ' Vàng/ngày</b></p>' +
+      '<div class="modes" role="group" aria-label="Chế độ chơi">' + chips + '</div><div id="modeInfo">' + modeInfo(curMode) + '</div>' +
       '<button class="btnGold" id="goBtn">BẮT ĐẦU</button><button class="btnGhost" id="decoBtn">Trang trí bàn</button><button class="btnGhost" id="setBtn">Cài đặt điều khiển &amp; âm thanh</button>' +
       '<p class="hint"><span class="onTouch">Vuốt trái/phải để dời · vuốt xuống để thả · vuốt lên (hoặc chạm) để xoay</span><span class="onKeys">←→ dời · ↑/X xoay · Z xoay ngược · ↓ nhanh · Space thả · C giữ · P dừng</span></p>');
     $('goBtn').onclick = start;
     $('decoBtn').onclick = () => showDeco(showReady);
     $('setBtn').onclick = () => showSettings(showReady);
+    $('overlay').querySelectorAll('.mChip').forEach(b => b.onclick = () => {
+      curMode = b.dataset.m; lsSet(K_MODE, curMode); Snd('hold');
+      $('overlay').querySelectorAll('.mChip').forEach(x => x.classList.toggle('on', x === b));
+      $('modeInfo').innerHTML = modeInfo(curMode); updateHud();
+    });
   }
   function showPause() {
     mode = 'paused'; setMusic('menu');
     overlay('<h2>Tạm dừng</h2>' + settingsHtml() + '<button class="btnGold" id="goBtn">TIẾP TỤC</button>' +
-      '<button class="btnGhost" id="setBtn">Điều khiển &amp; âm lượng</button><button class="btnGhost" id="decoBtn">Trang trí bàn</button><button class="btnGhost" id="reBtn">Chơi lại từ đầu</button><a class="btnGhost" href="../index.html">Về Plaza</a>');
-    $('goBtn').onclick = resume; $('reBtn').onclick = start;
+      '<button class="btnGhost" id="setBtn">Điều khiển &amp; âm lượng</button><button class="btnGhost" id="decoBtn">Trang trí bàn</button>' +
+      (g && (g.mode === 'zen' || g.mode === 'daily') ? '<button class="btnGhost" id="reBtn">Kết thúc ván</button>' : '<button class="btnGhost" id="reBtn">Chơi lại từ đầu</button>') +
+      '<a class="btnGhost" href="../index.html">Về Plaza</a>');
+    $('goBtn').onclick = resume;
+    $('reBtn').onclick = () => { if (g && (g.mode === 'zen' || g.mode === 'daily')) { g.over = true; endGame(); } else start(); };
     $('decoBtn').onclick = () => showDeco(showPause);
     $('setBtn').onclick = () => showSettings(showPause);
   }
-  const clock = sec => Math.floor(sec / 60) + ':' + String(Math.floor(sec % 60)).padStart(2, '0');
   function endGame() {
     mode = 'over'; setMusic('menu'); clearTimeout(countTimer);
-    const record = g.score > save.best, st = g.stats;
-    B.endGame(save, g);
+    const st = g.stats, m = g.mode, res = B.endGame(save, g), record = res.record;
     persist();
-    Snd('over');
+    Snd(g.won ? 'level' : 'over');
     const cell = (k, v) => '<div><small>' + k + '</small><b>' + v + '</b></div>';
-    overlay('<h2>Hết ván</h2>' + (record && g.score > 0 ? '<p class="rec">Kỷ lục mới!</p>' : '') +
-      '<div class="big" id="endScore">0</div>' +
-      '<div class="sum">' + cell('THỜI GIAN', clock(st.time)) + cell('DÒNG', g.lines) + cell('CẤP', g.level) +
-        cell('TETRIS', st.clears[4]) + cell('COMBO', st.maxCombo > 0 ? '×' + st.maxCombo : '—') + cell('KHỐI', st.pieces) + '</div>' +
-      '<p>Vàng ván này: <b style="color:#fbc543">+' + gameGold + '</b> · hôm nay ' + save.goldToday + '/' + B.DAILY_GOLD_CAP + '</p>' +
-      '<button class="btnGold" id="goBtn">CHƠI LẠI</button><a class="btnGhost" data-noconfirm="1" href="../index.html">Về Plaza</a>');
-    $('goBtn').onclick = start;
-    countUp($('endScore'), g.score);
+    const title = m === 'sprint' ? (g.won ? 'Xong 40 hàng!' : 'Hết ván') : m === 'ultra' ? (g.won ? 'Hết giờ!' : 'Hết ván') : m === 'daily' ? 'Thử thách ngày' : m === 'zen' ? 'Kết thúc thư giãn' : 'Hết ván';
+    const bigStatic = m === 'sprint' && g.won ? fmtT(st.time) : m === 'zen' ? clock(st.time) : null;
+    const goldLine = B.MODES[m].gold ? '<p>Vàng ván này: <b style="color:#fbc543">+' + gameGold + '</b> · hôm nay ' + save.goldToday + '/' + B.DAILY_GOLD_CAP + '</p>' : '<p class="dim">Chế độ ' + MODE_TAG[m] + ' không tính Vàng.</p>';
+    const again = m === 'daily' ? '<button class="btnGold" id="goBtn">ĐỔI CHẾ ĐỘ</button>' : '<button class="btnGold" id="goBtn">CHƠI LẠI</button><button class="btnGhost" id="modeBtn">Đổi chế độ</button>';
+    overlay('<h2>' + title + '</h2>' + (record && (g.score > 0 || m === 'sprint') ? '<p class="rec">Kỷ lục mới!</p>' : '') +
+      '<div class="big" id="endScore">' + (bigStatic || '0') + '</div>' + (bigStatic && m === 'sprint' ? '<p class="dim">' + fmt(g.score) + ' điểm</p>' : '') +
+      '<div class="sum">' + cell('THỜI GIAN', clock(st.time)) + cell('DÒNG', g.lines) + cell(m === 'sprint' || m === 'zen' ? 'KHỐI' : 'CẤP', m === 'sprint' || m === 'zen' ? st.pieces : g.level) +
+        cell('TETRIS', st.clears[4]) + cell('T-SPIN', st.spins) + cell('COMBO', st.maxCombo > 0 ? '×' + st.maxCombo : '—') + '</div>' +
+      goldLine + again + '<a class="btnGhost" data-noconfirm="1" href="../index.html">Về Plaza</a>');
+    $('goBtn').onclick = m === 'daily' ? showReady : start;
+    if ($('modeBtn')) $('modeBtn').onclick = showReady;
+    if (!bigStatic) countUp($('endScore'), g.score);
     updateHud();
   }
   function countUp(el, to) {          // số điểm đếm lên trong ~0,8 giây
@@ -501,8 +550,11 @@
     })(t0);
   }
   function start() {
-    g = B.newGame();
-    soft = false; particles.length = 0; flashes.length = 0; shards.length = 0; ripples.length = 0; dropTrails.length = 0; fall = null; flashAll = 0; gameGold = 0; shown = 0; clearTimeout(countTimer);
+    const m = curMode, day = todayIso();
+    if (m === 'daily' && !B.dailyStart(save, day)) { toast('Hôm nay bạn đã dùng lượt Thử thách ngày. Mai quay lại nhé!', 3200); showReady(); return; }
+    if (m === 'daily') persist();
+    g = B.newGame(null, {mode: m, seed: day});
+    soft = false; particles.length = 0; flashes.length = 0; shards.length = 0; ripples.length = 0; dropTrails.length = 0; fall = null; flashAll = 0; gameGold = 0; shown = 0; lastLeft = 99; clearTimeout(countTimer);
     B.rollDay(save, todayIso());
     mode = 'play'; overlay(''); setMusic('play');
     music.play.currentTime = 0;
@@ -627,7 +679,7 @@
   applyScheme();
 
   // ---------- vòng lặp ----------
-  let hudKey = '';
+  let hudKey = '', lastLeft = 99;
   const guideOn = () => !!((window.LumaGuide && LumaGuide.running()) || (window.LumaConfirm && LumaConfirm.isOpen()));
   function frame(now) {
     requestAnimationFrame(frame);
@@ -638,6 +690,10 @@
     if (mode === 'play' && g && !guideOn()) { // hướng dẫn gợi ý đang hiện: ván đứng yên
       B.tick(g, dt, soft);
       handle(B.drain(g));
+      if (g.timeLimit && !g.over) {                       // Ultra: 10 giây cuối tích tắc mỗi giây
+        const left = Math.ceil(g.timeLimit - g.stats.time);
+        if (left <= 10 && left !== lastLeft) { lastLeft = left; Snd('tick'); }
+      }
     }
     for (let i = particles.length - 1; i >= 0; i--) {
       const q = particles[i];
@@ -661,7 +717,7 @@
     drawBg(dt);
     drawBoard(dt);
     drawRing[perfN % 300] = performance.now() - d0; perfN++;
-    const key = g ? [g.lines, g.level, g.hold, g.queue.slice(0, 3).join(), save.goldToday, g.claimed, g.score >> 3, save.best, g.combo, g.b2b].join() : 'x';
+    const key = g ? [g.lines, g.level, g.hold, g.queue.slice(0, 3).join(), save.goldToday, g.claimed, g.score >> 3, save.best, g.combo, g.b2b, g.mode === 'sprint' ? Math.floor(g.stats.time * 10) : Math.floor(g.stats.time)].join() : 'x';
     if (key !== hudKey) { hudKey = key; updateHud(); }
   }
   $('goldNum').textContent = fmt(readWallet().gold);

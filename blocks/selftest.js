@@ -277,4 +277,131 @@ test('sự kiện clearStart báo trước khi xóa, thống kê cuối ván, nh
   assert(g.stats.time >= 0);
 });
 
+/* ---------- Đợt B: T-spin, gravity cảm ứng, chế độ chơi ---------- */
+const BOT = B.TOTAL - 1;
+// T hướng xuống (rot 2) tại x=3: nhô vào cột 4 ở hàng đáy, thân T nằm ở hàng sát đáy cột 3..5
+function tSetup(g, {topCorner = true, doubleRows = true} = {}) {
+  empty(g);
+  if (doubleRows) { fillRow(g, BOT, 4); for (let x = 0; x < B.COLS; x++) g.board[BOT - 1][x] = x >= 3 && x <= 5 ? 0 : 1; }
+  else { g.board[BOT][3] = 1; g.board[BOT][5] = 1; }
+  if (topCorner) g.board[BOT - 2][3] = 1;
+  put(g, 'T', 2, 3, BOT - 2);
+}
+test('T-spin đôi: đủ 3 góc + thao tác cuối là xoay → 1200 điểm (thay vì 300), có nhãn spin', () => {
+  const g = B.newGame(seeded(3)); tSetup(g); g.spin = {kick: 0};
+  B.hardDrop(g); B.drain(g); B.tick(g, B.CLEAR_TIME + .01, false);
+  const c = B.drain(g).find(e => e.type === 'clear');
+  assert.strictEqual(c.lines, 2); assert.strictEqual(c.spin, 'tspin'); assert.strictEqual(c.points, 1200); assert.strictEqual(g.stats.spins, 1);
+});
+test('cùng hình dạng nhưng KHÔNG xoay vào (dời/rơi vào) thì chỉ là xóa đôi thường 300', () => {
+  const g = B.newGame(seeded(3)); tSetup(g); g.spin = {kick: 0}; B.moveH(g, 0); // dời 0 ô không đổi gì
+  g.spin = null;
+  B.hardDrop(g); B.drain(g); B.tick(g, B.CLEAR_TIME + .01, false);
+  const c = B.drain(g).find(e => e.type === 'clear');
+  assert.strictEqual(c.spin, null); assert.strictEqual(c.points, 300);
+  const h = B.newGame(seeded(3)); empty(h); put(h, 'T', 0, 3, 5); h.spin = {kick: 0};
+  assert.strictEqual(B.moveH(h, 1), true);
+  assert.strictEqual(h.spin, null, 'dời ngang sau khi xoay thì không còn là T-spin');
+  assert.strictEqual(B.rotate(h, 1), true); assert(h.spin && h.spin.kick === 0, 'xoay đặt dấu xoay');
+  B.stepDown(h, false); assert.strictEqual(h.spin, null, 'rơi một hàng cũng xóa dấu xoay');
+});
+test('T-spin hai lần liền: back-to-back ×1,5; xóa hàng thường làm đứt chuỗi', () => {
+  const g = B.newGame(seeded(3));
+  tSetup(g); g.spin = {kick: 0}; B.hardDrop(g); B.drain(g); B.tick(g, B.CLEAR_TIME + .01, false); B.drain(g);
+  tSetup(g); g.spin = {kick: 0}; B.hardDrop(g); B.drain(g); B.tick(g, B.CLEAR_TIME + .01, false);
+  const c = B.drain(g).find(e => e.type === 'clear');
+  assert.strictEqual(c.b2b, true); assert.strictEqual(c.points, Math.floor(1200 * 1.5) + 50);   // + combo 1 × 50
+  empty(g); fillRow(g, BOT, 0); put(g, 'I', 1, -2, 5); B.hardDrop(g); B.drain(g); B.tick(g, B.CLEAR_TIME + .01, false);
+  assert.strictEqual(g.b2b, false, 'xóa 1 hàng thường đứt back-to-back');
+});
+test('T-spin không ăn hàng có điểm (400) và không đứt back-to-back; Mini nhận 100', () => {
+  const g = B.newGame(seeded(3)); tSetup(g, {doubleRows: false}); g.spin = {kick: 0}; g.b2b = true;
+  const s0 = g.score; B.hardDrop(g); B.drain(g);
+  assert.strictEqual(g.score - s0, 400, 'điểm T-spin 0 hàng (thả sát: không có ô rơi thêm)');
+  assert.strictEqual(g.b2b, true);
+  // Mini: chỉ một góc phía mũi T bị chặn (góc trái-dưới), hai góc sau bị chặn
+  const m = B.newGame(seeded(3)); empty(m); m.board[BOT][3] = 1; m.board[BOT - 2][3] = 1; m.board[BOT - 2][5] = 1;
+  put(m, 'T', 2, 3, BOT - 2); m.spin = {kick: 0}; const m0 = m.score; B.hardDrop(m); const ev = B.drain(m).find(e => e.type === 'spin');
+  assert(ev && ev.spin === 'mini' && ev.points === 100, 'Mini 100 điểm');
+  assert.strictEqual(m.score - m0 >= 100, true);
+});
+test('khối khác T hoặc chưa đủ 3 góc không phải T-spin', () => {
+  const g = B.newGame(seeded(3)); empty(g); g.board[BOT][3] = 1; g.board[BOT][5] = 1;   // chỉ 2 góc
+  put(g, 'T', 2, 3, BOT - 2); g.spin = {kick: 0}; B.hardDrop(g);
+  assert(!B.drain(g).some(e => e.type === 'spin'));
+  const j = B.newGame(seeded(3)); tSetup(j); j.piece.kind = 'J'; j.spin = {kick: 0}; B.hardDrop(j);
+  assert(!B.drain(j).some(e => e.type === 'spin'));
+});
+
+test('rơi nhanh dần tới cấp 10 rồi phẳng ở 20 hàng/giây; khóa trễ và số lần dời giảm dần từ cấp 11', () => {
+  let prev = Infinity;
+  for (let l = 1; l <= 25; l++) { const v = B.gravity(l); assert(v <= prev + 1e-12, 'đơn điệu ở cấp ' + l); assert(v >= .05 - 1e-12, 'không nhanh hơn 20 hàng/giây'); prev = v; }
+  assert(Math.abs(B.gravity(15) - .05) < 1e-9 && Math.abs(B.gravity(20) - .05) < 1e-9);
+  assert.strictEqual(B.lockDelay(10), B.LOCK_DELAY); assert(Math.abs(B.lockDelay(20) - .3) < 1e-9);
+  let pd = Infinity, pr = Infinity;
+  for (let l = 1; l <= 25; l++) { assert(B.lockDelay(l) <= pd + 1e-12); assert(B.lockResets(l) <= pr); pd = B.lockDelay(l); pr = B.lockResets(l); }
+  assert.strictEqual(B.lockResets(10), 15); assert.strictEqual(B.lockResets(20), 10);
+  const g = B.newGame(seeded(4)); g.level = 20; g.piece.y = 5;      // khóa trễ ngắn ở cấp 20: 0,3s là khóa
+  while (B.stepDown(g, false)); B.tick(g, .31, false);
+  assert(!g.piece || g.piece.y <= 1 || g.events.some(e => e.type === 'lock'), 'khóa sau 0,3s ở cấp 20');
+});
+
+test('Sprint: đủ 40 hàng là thắng, kỷ lục thời gian chỉ nhận khi thắng và nhanh hơn', () => {
+  const g = B.newGame(seeded(5), {mode: 'sprint'}); empty(g);
+  assert.strictEqual(g.goal, 40); g.lines = 39; g.stats.time = 31.25;
+  fillRow(g, BOT, 0); put(g, 'I', 1, -2, 5); B.hardDrop(g); B.drain(g); B.tick(g, B.CLEAR_TIME + .01, false);
+  assert.strictEqual(g.over, true); assert.strictEqual(g.won, true); assert.strictEqual(g.level, 1, 'Sprint giữ cấp 1');
+  const save = B.newSave(), r = B.endGame(save, g);
+  assert.strictEqual(r.record, true); assert(save.records.sprint >= 3125 && save.records.sprint <= 3160);
+  assert.strictEqual(save.best, 0, 'Sprint không đụng kỷ lục Marathon');
+  const slow = B.newGame(seeded(5), {mode: 'sprint'}); slow.won = true; slow.stats.time = 90;
+  assert.strictEqual(B.endGame(save, slow).record, false);
+  const lost = B.newGame(seeded(5), {mode: 'sprint'}); lost.stats.time = 5; lost.over = true;
+  assert.strictEqual(B.endGame(save, lost).record, false, 'thua giữa chừng không có kỷ lục');
+});
+test('Ultra: hết 120 giây thì dừng và tính là hoàn thành; kỷ lục là điểm', () => {
+  const g = B.newGame(seeded(6), {mode: 'ultra'});
+  assert.strictEqual(g.timeLimit, 120); g.score = 777; g.stats.time = 119.98;
+  B.tick(g, .05, false);
+  assert.strictEqual(g.over, true); assert.strictEqual(g.won, true); assert.strictEqual(g.stats.time, 120);
+  assert(B.drain(g).some(e => e.type === 'over' && e.win));
+  const save = B.newSave(); assert.strictEqual(B.endGame(save, g).record, true); assert.strictEqual(save.records.ultra, 777); assert.strictEqual(save.best, 0);
+});
+test('Thư giãn: bàn đầy không thua, tự bỏ nửa dưới, cấp luôn là 1', () => {
+  const z = B.newGame(seeded(7), {mode: 'zen'});
+  for (let y = 0; y < B.TOTAL; y++) fillRow(z, y, 0);
+  B.spawn(z);
+  assert.strictEqual(z.over, false);
+  for (let y = 0; y < 10; y++) assert(z.board[y].every(c => !c), 'mười hàng trên trống');
+  assert(z.board[B.TOTAL - 1].some(Boolean), 'phần trên cũ trượt xuống đáy');
+  assert(B.drain(z).some(e => e.type === 'rescue'));
+  z.lines = 95; z.level = 1; assert.strictEqual(B.gravity(z.level), B.gravity(1));
+  const m = B.newGame(seeded(7)); for (let y = 0; y < B.TOTAL; y++) fillRow(m, y, 0); B.spawn(m);
+  assert.strictEqual(m.over, true, 'Marathon vẫn thua khi đầy');
+});
+test('Thử thách ngày: cùng ngày cùng dãy khối (kể cả khi rng khác), khác ngày khác dãy; mỗi ngày một lượt', () => {
+  const seq = (day, rng) => { const g = B.newGame(rng, {mode: 'daily', seed: day}); const a = []; for (let i = 0; i < 30; i++) { a.push(g.piece.kind); B.spawn(g); } return a.join(''); };
+  assert.strictEqual(seq('2026-12-22', Math.random), seq('2026-12-22', seeded(99)));
+  assert.notStrictEqual(seq('2026-12-22', Math.random), seq('2026-12-23', Math.random));
+  const a = B.seededRng('x'), b = B.seededRng('x'); for (let i = 0; i < 5; i++) assert.strictEqual(a(), b());
+  const save = B.newSave();
+  assert.strictEqual(B.dailyAvailable(save, '2026-12-22'), true);
+  assert.strictEqual(B.dailyStart(save, '2026-12-22'), true);
+  assert.strictEqual(B.dailyStart(save, '2026-12-22'), false, 'đã dùng lượt (kể cả bỏ giữa chừng)');
+  assert.strictEqual(B.dailyAvailable(save, '2026-12-22'), false);
+  assert.strictEqual(B.dailyStart(save, '2026-12-23'), true, 'ngày mới có lượt mới');
+  const g = B.newGame(seeded(1), {mode: 'daily', seed: 'd'}); g.score = 4321; g.lines = 12; B.endGame(save, g);
+  assert.strictEqual(save.records.daily.score, 4321); assert.strictEqual(save.records.daily.done, true);
+});
+test('chỉ Marathon cho Vàng; chế độ khác điểm cao mấy cũng 0 Vàng; save cũ (v1) vẫn đọc được', () => {
+  for (const mode of ['sprint', 'ultra', 'zen', 'daily']) {
+    const g = B.newGame(seeded(8), {mode}); g.score = 99999; const save = B.newSave();
+    assert.strictEqual(B.claim(save, g, '2026-12-22').granted, 0, mode); assert.strictEqual(save.gold, 0);
+  }
+  const m = B.newGame(seeded(8)); m.score = 1500; assert.strictEqual(B.claim(B.newSave(), m, '2026-12-22').granted, 1);
+  const old = B.normalizeSave({v: 1, best: 4200, games: 3, frames: ['amethyst'], frame: 'amethyst'});
+  assert.strictEqual(old.best, 4200); assert.strictEqual(old.frame, 'amethyst'); assert.strictEqual(old.v, 2);
+  assert.strictEqual(old.records.sprint, 0); assert.strictEqual(old.records.daily.done, false);
+});
+
 console.log(`ĐẠT: ${passed} đạt, 0 lỗi`);

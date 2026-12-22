@@ -41,7 +41,30 @@
 
   const LOCK_DELAY = 0.5, LOCK_RESETS = 15, CLEAR_TIME = .3, QUEUE = 5;
   const LINE_POINTS = [0, 100, 300, 500, 800];
+  const SPIN_POINTS = [400, 800, 1200, 1600];       // T-spin 0/1/2/3 hàng (nhân cấp)
+  const MINI_POINTS = [100, 200, 400, 400];         // T-spin Mini
   const PERFECT_CLEAR = 1500;
+  /* Chế độ chơi. Chỉ Marathon cho Vàng (Vàng là tiền quý chung cả Plaza). */
+  const SPRINT_LINES = 40, ULTRA_TIME = 120, ZEN_RESCUE_ROWS = 10;
+  const MODES = {
+    marathon: {name: 'Marathon', gold: true},
+    sprint: {name: 'Sprint 40 hàng', goal: SPRINT_LINES, fixedLevel: true},
+    ultra: {name: 'Ultra 2 phút', time: ULTRA_TIME},
+    zen: {name: 'Thư giãn', fixedLevel: true, noLose: true},
+    daily: {name: 'Thử thách ngày'}
+  };
+  /* Bộ sinh số ngẫu nhiên theo hạt giống (chỉ dùng số nguyên: hai máy cho cùng một dãy khối). */
+  function seededRng(seed) {
+    let h = 1779033703 ^ String(seed).length;
+    for (const ch of String(seed)) { h = Math.imul(h ^ ch.charCodeAt(0), 3432918353); h = (h << 13) | (h >>> 19); }
+    let a = (h ^ (h >>> 16)) >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
 
   // Vàng: mốc điểm tính trong MỘT ván, giá trị là tổng Vàng của ván khi đạt mốc đó.
   const REWARD_TIERS = [
@@ -62,10 +85,15 @@
   }
   const hits = (g, dx, dy, rot) => collides(g.board, g.piece.kind, rot === undefined ? g.piece.rot : rot, g.piece.x + dx, g.piece.y + dy);
 
+  /* Giây cho mỗi hàng rơi. Công thức chuẩn cho cấp 1–10; từ cấp 11 làm phẳng ở 20 hàng/giây
+   * (trên cảm ứng nhanh hơn thế gần như không chơi nổi) và bù bằng khóa trễ ngắn dần (lockDelay). */
+  const MAX_FALL = .05;
   function gravity(level) {
     const l = Math.min(Math.max(1, level), 20);
-    return Math.pow(.8 - (l - 1) * .007, l - 1);   // giây cho mỗi hàng rơi
+    return Math.max(MAX_FALL, Math.pow(.8 - (l - 1) * .007, l - 1));
   }
+  const lockDelay = level => level <= 10 ? LOCK_DELAY : Math.max(.3, LOCK_DELAY - (Math.min(level, 20) - 10) * .02);
+  const lockResets = level => level <= 10 ? LOCK_RESETS : Math.max(10, LOCK_RESETS - Math.floor((Math.min(level, 20) - 10) / 2));
 
   function drawKind(g) {
     if (!g.bag.length) {
@@ -78,14 +106,17 @@
     return g.bag.pop();
   }
 
-  function newGame(rng) {
+  function newGame(rng, opts) {
+    const mode = opts && MODES[opts.mode] ? opts.mode : 'marathon', cfg = MODES[mode];
+    if (mode === 'daily') rng = seededRng('luma-blocks-' + ((opts && opts.seed) || ''));
     const g = {
+      mode, goal: cfg.goal || 0, timeLimit: cfg.time || 0, fixedLevel: !!cfg.fixedLevel, noLose: !!cfg.noLose, won: false, spin: null,
       rng: rng || Math.random,
       board: Array.from({length: TOTAL}, () => new Array(COLS).fill(0)),
       bag: [], queue: [], hold: null, canHold: true, piece: null,
       score: 0, lines: 0, level: 1, combo: -1, b2b: false, over: false,
       gravT: 0, lockT: 0, lockResets: 0, lowest: 0, clearing: null, claimed: 0,
-      events: [], stats: {pieces: 0, tetris: 0, clears: [0, 0, 0, 0, 0], maxCombo: 0, b2b: 0, perfect: 0, time: 0}
+      events: [], stats: {pieces: 0, tetris: 0, spins: 0, clears: [0, 0, 0, 0, 0], maxCombo: 0, b2b: 0, perfect: 0, time: 0}
     };
     spawn(g);
     return g;
@@ -96,23 +127,30 @@
     if (!kind) { kind = g.queue.shift(); g.queue.push(drawKind(g)); }
     g.piece = {kind, rot: 0, x: Math.floor((COLS - BOX[kind]) / 2), y: 1};
     g.gravT = 0; g.lockT = 0; g.lockResets = 0; g.lowest = g.piece.y;
-    g.stats.pieces++;
-    if (hits(g, 0, 0)) finish(g);
+    g.stats.pieces++; g.spin = null;
+    if (hits(g, 0, 0)) { if (g.noLose) rescue(g); else finish(g); }
   }
-  function finish(g) {
+  function finish(g, win) {
     g.over = true;
-    g.events.push({type: 'over'});
+    if (win) g.won = true;
+    g.events.push({type: 'over', win: !!win, mode: g.mode});
+  }
+  /* Thư giãn: bàn đầy thì bỏ nửa dưới thay vì thua. */
+  function rescue(g) {
+    g.board.splice(TOTAL - ZEN_RESCUE_ROWS, ZEN_RESCUE_ROWS);
+    for (let i = 0; i < ZEN_RESCUE_ROWS; i++) g.board.unshift(new Array(COLS).fill(0));
+    g.events.push({type: 'rescue'});
   }
 
   const grounded = g => hits(g, 0, 1);
   function touched(g) {                 // vừa dời/xoay thành công: nếu đang chạm đáy thì cho thêm thời gian
-    if (grounded(g) && g.lockResets < LOCK_RESETS) { g.lockT = 0; g.lockResets++; }
+    if (grounded(g) && g.lockResets < lockResets(g.level)) { g.lockT = 0; g.lockResets++; }
   }
   const live = g => !g.over && !g.clearing && g.piece;
 
   function moveH(g, dx) {
     if (!live(g) || hits(g, dx, 0)) return false;
-    g.piece.x += dx; touched(g);
+    g.piece.x += dx; g.spin = null; touched(g);
     return true;
   }
   function rotate(g, dir) {
@@ -120,9 +158,10 @@
     const p = g.piece, to = (p.rot + (dir < 0 ? 3 : 1)) % 4;
     if (p.kind === 'O') return false;
     const kicks = (p.kind === 'I' ? KICK_I : KICK_JLSTZ)['' + p.rot + to];
-    for (const [dx, dy] of kicks) {
+    for (let ki = 0; ki < kicks.length; ki++) {
+      const [dx, dy] = kicks[ki];
       if (hits(g, dx, -dy, to)) continue;
-      p.rot = to; p.x += dx; p.y -= dy;
+      p.rot = to; p.x += dx; p.y -= dy; g.spin = {kick: ki};
       if (p.y > g.lowest) { g.lowest = p.y; g.lockResets = 0; }
       touched(g);
       return true;
@@ -131,7 +170,7 @@
   }
   function stepDown(g, soft) {
     if (!live(g) || hits(g, 0, 1)) return false;
-    g.piece.y++;
+    g.piece.y++; g.spin = null;
     if (soft) g.score += 1;
     if (g.piece.y > g.lowest) { g.lowest = g.piece.y; g.lockResets = 0; g.lockT = 0; }
     return true;
@@ -162,8 +201,23 @@
     return true;
   }
 
+  /* T-spin theo luật 3 góc: khối T, thao tác cuối là xoay, ít nhất 3 trong 4 góc quanh tâm bị chặn.
+   * Mini: chỉ một góc phía mũi T bị chặn và không phải cú đẩy tường thứ 5. Gọi TRƯỚC khi ghi khối lên bàn. */
+  const FRONT = [[0, 1], [1, 3], [2, 3], [0, 2]];    // chỉ số góc (0 TL,1 TR,2 BL,3 BR) phía mũi T theo hướng xoay 0..3
+  function tspinKind(g) {
+    const p = g.piece;
+    if (p.kind !== 'T' || !g.spin) return null;
+    const corners = [[0, 0], [2, 0], [0, 2], [2, 2]].map(([cx, cy]) => {
+      const x = p.x + cx, y = p.y + cy;
+      return x < 0 || x >= COLS || y >= TOTAL || (y >= 0 && !!g.board[y][x]);
+    });
+    if (corners.filter(Boolean).length < 3) return null;
+    const front = FRONT[p.rot].filter(i => corners[i]).length;
+    return front === 2 || g.spin.kick === 4 ? 'tspin' : 'mini';
+  }
+
   function lock(g) {
-    const p = g.piece, id = KINDS.indexOf(p.kind) + 1;
+    const p = g.piece, id = KINDS.indexOf(p.kind) + 1, spin = tspinKind(g);
     let above = true;
     for (const [cx, cy] of SHAPES[p.kind][p.rot]) {
       g.board[p.y + cy][p.x + cx] = id;
@@ -171,15 +225,20 @@
     }
     g.piece = null;
     g.events.push({type: 'lock', kind: p.kind, cells: SHAPES[p.kind][p.rot].map(([cx, cy]) => [p.x + cx, p.y + cy])});
-    if (above) return finish(g);
+    if (above) { if (!g.noLose) return finish(g); rescue(g); }
     const rows = [];
     for (let y = 0; y < TOTAL; y++) if (g.board[y].every(Boolean)) rows.push(y);
     if (!rows.length) {
       g.combo = -1;
       g.canHold = true;
+      if (spin) {                                   // T-spin không ăn hàng: có điểm, không đứt back-to-back
+        const points = (spin === 'mini' ? MINI_POINTS[0] : SPIN_POINTS[0]) * g.level;
+        g.score += points; g.stats.spins++;
+        g.events.push({type: 'spin', spin, lines: 0, points});
+      }
       return spawn(g);
     }
-    g.clearing = {rows, t: 0};
+    g.clearing = {rows, t: 0, spin};
     g.events.push({type: 'clearStart', rows: rows.slice()});   // giao diện cho ngọc vỡ ngay lúc bắt đầu xóa (ô còn nguyên trên bàn)
   }
 
@@ -187,10 +246,12 @@
     const rows = g.clearing.rows, n = rows.length;
     g.board = g.board.filter((_, y) => !rows.includes(y));
     while (g.board.length < TOTAL) g.board.unshift(new Array(COLS).fill(0));
+    const spin = g.clearing.spin;
     g.clearing = null;
-    let points = LINE_POINTS[n] * g.level, b2bHit = false;
-    if (n === 4) {
-      g.stats.tetris++;
+    let points = (spin ? (spin === 'mini' ? MINI_POINTS : SPIN_POINTS)[Math.min(n, 3)] : LINE_POINTS[n]) * g.level, b2bHit = false;
+    if (spin) g.stats.spins++;
+    if (n === 4 || spin) {                     // "khó": Tetris hoặc T-spin ăn hàng — liên tiếp thì ×1,5
+      if (n === 4) g.stats.tetris++;
       if (g.b2b) { points = Math.floor(points * 1.5); b2bHit = true; }
       g.b2b = true;
     } else g.b2b = false;
@@ -201,9 +262,10 @@
     if (perfect) { points += PERFECT_CLEAR * g.level; g.stats.perfect++; }
     g.score += points;
     g.lines += n;
-    const level = 1 + Math.floor(g.lines / 10);
-    g.events.push({type: 'clear', lines: n, rows, combo: g.combo, b2b: b2bHit, perfect, points});
+    const level = g.fixedLevel ? 1 : 1 + Math.floor(g.lines / 10);
+    g.events.push({type: 'clear', lines: n, rows, combo: g.combo, b2b: b2bHit, perfect, points, spin});
     if (level > g.level) { g.level = level; g.events.push({type: 'level', level}); }
+    if (g.goal && g.lines >= g.goal) return finish(g, true);     // Sprint: đủ số hàng là thắng
     g.canHold = true;
     spawn(g);
   }
@@ -218,6 +280,7 @@
       return;
     }
     if (!g.piece) return;
+    if (g.timeLimit && g.stats.time >= g.timeLimit) { g.stats.time = g.timeLimit; return finish(g, true); }   // Ultra: hết giờ
     const interval = soft ? Math.min(gravity(g.level), .05) : gravity(g.level);
     g.gravT += dt;
     while (g.gravT >= interval) {
@@ -226,7 +289,7 @@
     }
     if (grounded(g)) {
       g.lockT += dt;
-      if (g.lockT >= LOCK_DELAY) lock(g);
+      if (g.lockT >= lockDelay(g.level)) lock(g);
     } else g.lockT = 0;
   }
 
@@ -237,7 +300,7 @@
   const nextTier = score => REWARD_TIERS.find(t => score < t.score) || null;
   /* Khung bàn: đồ trang trí mua một lần bằng Vàng (giá tạm, chờ Sếp chốt). active = '' là bàn gọn mặc định. */
   const FRAMES = [{id: 'amethyst', name: 'Khung Thạch Anh Tím', cost: 25}];
-  const newSave = () => ({v: 1, best: 0, day: '', goldToday: 0, games: 0, lines: 0, gold: 0, frames: [], frame: ''});
+  const newSave = () => ({v: 2, records: {sprint: 0, ultra: 0, daily: {day: '', score: 0, lines: 0, done: false, started: false}}, best: 0, day: '', goldToday: 0, games: 0, lines: 0, gold: 0, frames: [], frame: ''});
   function normalizeSave(o) {
     const s = newSave(), n = v => Math.max(0, Math.floor(Number(v) || 0));
     if (o && typeof o === 'object') {
@@ -245,6 +308,9 @@
       s.day = typeof o.day === 'string' ? o.day : '';
       s.frames = FRAMES.map(f => f.id).filter(id => Array.isArray(o.frames) && o.frames.includes(id));
       s.frame = s.frames.includes(o.frame) ? o.frame : '';
+      const r = o.records || {}, d = r.daily || {};
+      s.records.sprint = n(r.sprint); s.records.ultra = n(r.ultra);
+      s.records.daily = {day: typeof d.day === 'string' ? d.day : '', score: n(d.score), lines: n(d.lines), done: !!d.done, started: !!(d.started || d.done)};
     }
     return s;
   }
@@ -267,6 +333,7 @@
   /* Gọi sau mỗi lần khối khóa: trả số Vàng được cộng thêm ngay (có thể 0). */
   function claim(save, g, day) {
     rollDay(save, day);
+    if (!MODES[g.mode].gold) return {granted: 0, wanted: 0, left: Math.max(0, DAILY_GOLD_CAP - save.goldToday)};
     const want = tierGold(g.score) - g.claimed;
     if (want <= 0) return {granted: 0, wanted: 0, left: Math.max(0, DAILY_GOLD_CAP - save.goldToday)};
     g.claimed += want;
@@ -274,15 +341,35 @@
     save.goldToday += granted; save.gold += granted;
     return {granted, wanted: want, left: DAILY_GOLD_CAP - save.goldToday};
   }
+  /* Cập nhật kỷ lục theo chế độ; trả {record} cho giao diện báo "Kỷ lục mới". */
   function endGame(save, g) {
-    save.best = Math.max(save.best, g.score);
+    let record = false;
+    if (g.mode === 'marathon') { record = g.score > save.best; save.best = Math.max(save.best, g.score); }
+    else if (g.mode === 'ultra') { record = g.score > save.records.ultra; save.records.ultra = Math.max(save.records.ultra, g.score); }
+    else if (g.mode === 'sprint' && g.won) {
+      const t = Math.round(g.stats.time * 100);                       // phần trăm giây, số nguyên
+      record = !save.records.sprint || t < save.records.sprint;
+      if (record) save.records.sprint = t;
+    } else if (g.mode === 'daily') {
+      const d = save.records.daily; d.score = g.score; d.lines = g.lines; d.done = true;
+    }
     save.games++; save.lines += g.lines;
-    return save;
+    return {save, record};
+  }
+  /* Thử thách ngày: mỗi ngày một ván. Gọi khi BẮT ĐẦU (đánh dấu đã dùng lượt, bỏ giữa chừng là mất lượt). */
+  function dailyAvailable(save, day) { const d = save.records.daily; return d.day !== day || !d.done && !d.started; }
+  function dailyStart(save, day) {
+    const d = save.records.daily;
+    if (d.day !== day) { d.day = day; d.score = 0; d.lines = 0; d.done = false; d.started = false; }
+    if (d.started || d.done) return false;
+    d.started = true;
+    return true;
   }
 
   return {
     COLS, ROWS, HIDDEN, TOTAL, KINDS, SHAPES, LOCK_DELAY, LOCK_RESETS, CLEAR_TIME, REWARD_TIERS, DAILY_GOLD_CAP,
     newGame, spawn, moveH, rotate, stepDown, hardDrop, holdPiece, tick, ghostY, gravity, drain, collides,
+    MODES, SPRINT_LINES, ULTRA_TIME, seededRng, lockDelay, lockResets, dailyAvailable, dailyStart,
     tierGold, nextTier, newSave, normalizeSave, rollDay, claim, endGame, FRAMES, buyFrame, setFrame
   };
 });
