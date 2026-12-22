@@ -1,7 +1,7 @@
 /* LUMA POKER — service worker: chơi được khi không có mạng.
  * Mã (html/js/css/json): lấy mạng trước, mất mạng thì dùng bản đã lưu (sửa code không bị kẹt bản cũ).
  * Ảnh, tiếng, phông: lấy bản đã lưu trước (nặng, ít đổi). Đổi BAN khi muốn xóa sạch bộ nhớ cũ. */
-const BAN = 'lp-v151';
+const BAN = 'lp-v152';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'kit/kit.css', 'game/game.css', 'game/rank.css', 'game/plaza-bridge.css',
   'core/cards.js', 'core/table.js', 'core/equity.js', 'core/bot.js', 'core/coach.js', 'core/aitool.js', 'core/modes.js', 'core/hd.js', 'core/tinhhuong.js', 'core/names.js', 'core/rank.js', 'core/nguoi.js', 'core/economy.js',
   'lang/en-ui.js', 'lang/en-dai.js', 'kit/sync.js', 'kit/kit.js', 'kit/account.js', 'game/fx.js', 'game/depth.js', 'game/rank.js', 'game/nguoi-ban.js', 'game/extra.js', 'game/shop.js', 'game/extra2.js', 'game/mini.js', 'game/mini.css', 'game/skin.js', 'game/touch.js', 'game/hoso.js', 'game/nem.js', 'game/vang.js', 'game/thay.js', 'game/online.js', 'game/friends.js', 'game/chat.js', 'game/tinhhuong.js', 'game/pwa.js', 'game/app.js',
