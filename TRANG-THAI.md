@@ -14,10 +14,14 @@
   - Codex đang giao hình vào `nguon/codex-shop-20261222/` (không nằm trong git): lúc 23:40 có 5/18, là `the-lua-man, the-vinh-san-ho, the-cung-dien, nguoi-1, nguoi-6`; đã xem, đạt. Đơn: `docs/YEU-CAU-CODEX-SHOP.md`.
   - 12 thẻ, 6 ảnh, 2 bộ và quà đầu đang ẩn bằng cờ `cho:1` trong `economy.js`.
   - Phiên BLOCKS đang sửa thẻ người chơi bàn online (`poker/game/nguoi-ban.js`, `tools/thu-nguoi-ban.js`), chung tệp với Shop: `poker/game/{app,online,nem,friends}.js`, `game.css`, `poker/index.html`, `poker/core/nguoi.js`, `server/src/{room,table-do,friends}.js`. Họ chờ phần Shop commit trước. `i18n` thiếu câu "Khách {0}{1}" (`room.js`) là phần của họ, đã nhắn.
+  - **LUMA SWIM đợt 1 xong mã, đã commit ở nhánh `swim4` (`65b522d`), CHƯA gộp, CHƯA lên web**: màn chờ bốn thẻ chế độ (Bơi xa, Đua cá, Nước rút 1.000 m, Thử thách ngày), 3 cá đối thủ, bóng mờ lần nhanh nhất. Luật: `swim/core/dua.js`, `DUA` trong `swim/core/swim.js`; hình: `swim/game/dua.js`. Số đo và cách làm: `git show swim4:docs/KE-HOACH-SWIM-4.md`.
+    - Đã đạt trên nhánh: mọi bài trong `npm test` (swim 60 bài; phần máy chủ chạy ở thư mục chính), 240 ván mẫu Bơi xa và Thử thách ngày trùng bản cũ, soi giao diện, `thu-back` (swim, swim-van, swim-ngay), `dem-nut-vang` các màn swim.
+    - Chưa thử: điện thoại thật, `thu-xem.js swim` (bạn xem ván đua sẽ chưa thấy cá đối thủ), và toàn bộ sau khi gộp với bản 356.
+    - Khung hình trên máy tính: khung giữa 16,7 ms ở cả Bơi xa và Đua cá. Có vài lần khựng 100–1.500 ms ở cả hai chế độ, nghi do máy bận, chưa chứng minh được.
   - Lỗi nhỏ cũ: `server/src/index.js` bỏ mất `ng` khi chuyển bàn lên online, người máy có thể đổi ngôn ngữ.
 - **Chờ Sếp**:
   - Shop mới: chờ đủ 18 hình rồi lên (em khuyên), hay lên trước với khung, danh hiệu, nhạc?
-  - Duyệt `docs/KE-HOACH-SWIM-4.md` (Swim thêm 4 chế độ).
+  - Swim đợt 1: cho gộp và đưa lên web không? Đợt 2 (Hành trình 30 màn) và đợt 3 (Săn ngọc, bảng bạn bè) chờ Sếp chơi thử đợt 1 rồi quyết.
   - Reef: quầng vàng vừa mắt chưa (`?gio=21` xem đêm). iPhone không rung: chờ làm app iOS hay không.
   - Thử điện thoại thật và Google thật: Rank, Shop, bàn Card, Bonbon. Gửi FPS và tên máy: https://luma-plaza.github.io/swim/index.html?do=1, https://luma-plaza.github.io/sanh3d/index.html?fps, https://luma-plaza.github.io/bonbon/index.html?fps=1
   - Cho xóa hay không 4 tệp Swim cũ (1,5 MB): `swim/audio/bgm-swim.m4a`, `swim/models/swim.glb`, `swim/img/bg-menu.webp`, `swim/img/menu-hero.webp`.
@@ -26,15 +30,18 @@
   2. Tăng phiên bản: `python tools/bump.py <tệp đã sửa…> --build --poker`, rồi `node tools/kiem-tham-chieu.js`. Chạy lại đủ bài thử.
   3. Commit riêng phần Shop (`git add -p` ở tệp chung), nhắn phiên BLOCKS. Xin Sếp rồi đưa lên: **máy chủ trước, web sau**. `wrangler deploy` lấy cả phần dở của phiên khác trong thư mục, nên báo họ trước.
   4. 28/12/2026 mùa rank đầu bắt đầu; 4/1/2027 xem lần chốt bảng và trả thưởng đầu tiên.
-  5. Shop đợt 2, 3 trong kế hoạch chưa làm, chưa được giao.
+  5. Swim, khi Sếp đồng ý và phần Shop đã commit (`sw.js` ở thư mục chính đang có sửa dở của Shop): `git merge swim4`. Đã thử gộp khô: chỉ xung đột `sw.js` (giữ số bản mới, thêm 2 tệp `dua.js` và 4 ảnh `swim/img/cd-*.webp` vào `CORE`) và `TRANG-THAI.md` (giữ bản master). Rồi tăng bản như bước 2, chạy lại đủ bài thử và `node tools/thu-xem.js <thư-mục-ảnh> swim`. Swim không cần deploy máy chủ.
+  6. Shop đợt 2, 3 trong kế hoạch chưa làm, chưa được giao.
 - **Lệnh** (từ gốc dự án): web thử cổng 8741; `cd server; npx wrangler dev --port 8787`, mở `poker/index.html?srv=dev`. `npm test`. `PHAN=1 node tools/thu-shop.js <thư-mục-ảnh>` và `PHAN=2` chạy cùng lúc được (khoảng 1 phút). `CHI=shopplaza LECH=300 node tools/dem-nut-vang.js <thư-mục-ảnh>`. Đẩy web và deploy phải **xin Sếp từng lần**; `git fetch` trước khi đẩy.
+- **Lệnh Swim** (trên nhánh `swim4`): `node tools/xem-swim.js <thư-mục-ảnh> dua` soi và chụp phần đua, `… cd` chụp lại ảnh thẻ, `… nhipdua` đo khung hình. Nếu thư mục làm việc tạm của nhánh mất: `git worktree prune`, rồi `git worktree add <thư-mục> swim4` và đặt `NODE_PATH` tới `node_modules` của dự án.
 - **Đừng vấp**:
   1. Nhiều phiên cùng repo: chỉ `git add` phần của mình. Dòng sửa trong `.gitignore` và `bonbon/tools/tao-man.js` không thuộc Shop.
   2. Máy bận thì `thu-back` hỏng giả: chạy riêng `node tools/thu-back.js <tên-phần> <số>`.
   3. Nút trong `.panel` bị `kit/aaa.css` tô vàng; đừng dùng `data-fr`, `data-sk` cho việc khác vì `kit/look.css` xóa nền.
   4. Đừng quay lại máy chủ trước `18541225` (hỏng nút xóa hồ sơ, bản cũ hơn nữa mất tin nhắn).
   5. Không sửa `poker/game/skin.js`; `bonbon/core/levels.js`, `fish/game/ca-hinh.js` sinh tự động.
-  6. Giới hạn đã biết: hồ sơ bạn bè không gắn Google nên người sửa máy vẫn khoe được đồ chưa mua; đồ mua trước 22/12 không có trong sổ máy chủ.
+  6. Đo khung hình khi máy đang chạy việc khác ra số sai: chờ CPU dưới 20% rồi đo riêng.
+  7. Giới hạn đã biết: hồ sơ bạn bè không gắn Google nên người sửa máy vẫn khoe được đồ chưa mua; đồ mua trước 22/12 không có trong sổ máy chủ.
 - **Đọc thêm khi cần**: `docs/KE-HOACH-SHOP.md`; Rank, Bonbon, Reef, nợ cũ: đầu `docs/LICH-SU-TRANG-THAI.md`.
 
 ## Quyết định còn hiệu lực (luật giao diện, nút, hộp hỏi ở `CLAUDE.md`)
