@@ -87,7 +87,7 @@
     var dots = ''; for (var i = 0; i < steps.length; i++) dots += '<b' + (i === idx ? ' class="on"' : '') + '></b>';
     root.innerHTML = '<div class="lgDim"></div><div class="lgGl"></div><div class="lgPt"><i></i></div><div class="lgTx"><div class="lgK">' + (st.kicker || ('BƯỚC ' + (idx + 1) + '/' + steps.length)) + '</div>' +
       '<div class="lgH">' + st.title + '</div><p class="lgB">' + st.text + '</p><div class="lgRow">' +
-      (last ? '' : '<button class="lgSk" type="button">Bỏ qua</button>') +
+      (last ? '' : '<button class="lgSk" type="button">Bỏ qua tất cả</button>') +
       '<button class="lgGo" type="button">' + (last ? (st.cta || 'Đã hiểu') : 'Tiếp ›') + '</button>' +
       (last && opts && opts.laterText ? '<button class="lgSk lgLater" type="button">' + opts.laterText + '</button>' : '') + '</div>' +
       (steps.length > 1 ? '<div class="lgDots">' + dots + '</div>' : '') + '</div>';

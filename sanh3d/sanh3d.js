@@ -638,12 +638,9 @@ function paintGuideGem() {
 const TOUR_3D = [
   {sel: '.tag[data-st="settings"]', title: 'Đăng nhập Google trước khi chơi', text: 'Mở Cài đặt và đăng nhập tài khoản Google để bảo vệ toàn bộ dữ liệu game (Vàng, Chip, cá, kỷ lục) không bị mất khi đổi máy hay xóa trình duyệt.'},
   {title: 'Chào mừng đến LUMA Plaza', text: 'Mỗi vật thể trong phòng là một khu. Chạm vào vật thể (hoặc tên của nó) để vào. Mình chỉ nhanh cho bạn, chạm “Tiếp” nhé.'},
-  {sel: '#btnGold', title: 'Vàng — tiền quý', text: 'Chơi game, điểm danh, làm nhiệm vụ đều có Vàng. Vàng dùng mua đồ đẹp, mở bể cá, đổi sang Chip hoặc mở AI Tool VIP.'},
-  {sel: '#btnChip', title: 'Chip — tiền chơi bài', text: 'Chip chỉ dùng ở bàn bài LUMA CARD. Hết Chip thì đổi từ Vàng ở Kho Vàng (đổi một chiều).'},
+  {sel: '#btnGold', title: 'Vàng và Chip', text: 'Chơi game, điểm danh, làm nhiệm vụ đều có Vàng: dùng mua đồ đẹp, mở bể cá hoặc đổi sang Chip (một chiều). Chip chỉ dùng ở bàn bài LUMA CARD.'},
   {sel: '.tag[data-st="daily"]', title: 'Điểm danh mỗi ngày', text: 'Vào đều mỗi ngày là có Vàng, đủ 7 ngày thưởng lớn. Chấm đỏ nghĩa là hôm nay bạn chưa nhận.'},
-  {sel: '.tag[data-st="blocks"]', title: 'Các game kiếm Vàng', text: 'Máy xếp hình, hồ cá, vòng bơi… đều thưởng Vàng khi chơi. Thoát game là quay lại đúng phòng này.'},
-  {sel: '.tag[data-st="poker"]', title: 'Bàn bài LUMA CARD', text: 'Chơi Poker bằng Chip, có bàn cho người mới và bạn bè.'},
-  {sel: '.tag[data-st="vault"]', title: 'Kho Vàng', text: 'Xem ví Vàng, Chip và đổi Vàng sang Chip. Mọi lần trả Vàng/Chip đều có hỏi xác nhận trước.'},
+  {sel: '.tag[data-st="blocks"]', title: 'Game kiếm Vàng', text: 'Máy xếp hình, hồ cá, vòng bơi đều thưởng Vàng; bàn bài và Kho Vàng nằm ở các vật thể khác trong phòng. Thoát game là quay lại đúng phòng này.'},
 ];
 function startTour3d(auto) {
   if (!GD || mode !== 'idle') return;

@@ -1040,11 +1040,9 @@
   const TOUR_2D = [
     { sel: '#ltabs button[data-tab="settings"]', title: 'Đăng nhập Google trước khi chơi', text: 'Mở Cài đặt và đăng nhập tài khoản Google để bảo vệ toàn bộ dữ liệu game (Vàng, Chip, cá, kỷ lục) không bị mất khi đổi máy hay xóa trình duyệt.' },
     { title: 'Chào mừng đến LUMA Plaza', text: 'Đây là sảnh chung của nhiều game. Mình chỉ nhanh cho bạn trong một phút, chạm “Tiếp” nhé.' },
-    { sel: '#btnGold', title: 'Vàng — tiền quý', text: 'Chơi game, điểm danh, làm nhiệm vụ đều có Vàng. Vàng dùng để mua đồ đẹp, mở bể cá, đổi sang Chip hoặc mở AI Tool VIP.' },
-    { sel: '#btnChip', title: 'Chip — tiền chơi bài', text: 'Chip chỉ dùng ở LUMA CARD (Poker). Hết Chip thì đổi từ Vàng ở Kho Vàng (đổi một chiều).' },
+    { sel: '#btnGold', title: 'Vàng và Chip', text: 'Chơi game, điểm danh, làm nhiệm vụ đều có Vàng: dùng mua đồ đẹp, mở bể cá hoặc đổi sang Chip (một chiều). Chip chỉ dùng ở LUMA CARD (Poker).' },
     { sel: '#evBan', title: 'Quà mỗi ngày', text: 'Chạm vào đây để điểm danh. Vào đều mỗi ngày là có Vàng, đủ 7 ngày thưởng lớn.' },
-    { sel: '#pokerCard', title: 'Chọn game để chơi', text: 'Mỗi thẻ là một game, bấm VÀO CHƠI. Reef, Blocks, Swim nhẹ nhàng và kiếm Vàng đều; Card để đánh bài.' },
-    { sel: '#ltabs', title: 'Thanh dưới cùng', text: 'Kho Vàng (ví và đổi Chip), Nhiệm vụ (kiếm Vàng từ mọi game), Bạn bè và Cài đặt — nơi bật/tắt hướng dẫn này.' },
+    { sel: '#pokerCard', title: 'Chọn game để chơi', text: 'Mỗi thẻ là một game, bấm VÀO CHƠI. Thanh dưới cùng có Kho Vàng, Nhiệm vụ, Bạn bè và Cài đặt (nơi bật/tắt hướng dẫn này).' },
     { title: 'Xong rồi! Nhận thêm Vàng nhé', text: 'Làm “Hành trình tân thủ” là nhận tổng cộng 10 Vàng khi đi hết các việc nhỏ. Bấm vào banner Hành trình bất cứ lúc nào.', cta: 'Xem hành trình' }
   ];
   function startTour2d() {

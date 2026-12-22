@@ -2,7 +2,7 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 22/12/2026 — `lpz-v213`)
+## Hiện tại (cập nhật 22/12/2026 — `lpz-v214`)
 
 - **Git & deploy**: `master` đã push đến `lpz-v210`; commit `lpz-v211` (nhạc thích ứng + tài liệu) push cùng bản bàn giao này. Web live https://luma-plaza.github.io. Server deploy lại 22/12 (Worker version `a85ef12e-2e02-4a91-847e-8c550befdc9d`, chỉ thêm khóa thống kê `bs bu bd by`). Cache: `sw.js` `BAN='lpz-v211'`, `poker/sw.js` `lp-v70`; Blocks: `blocks.js?v=114`, `tetris.js?v=7`, `bot.js?v=1`, `blocks.css?v=108`.
 - **Vừa xong** (`npm test` ĐẠT hết: Plaza 10, Reef 15, Blocks 38, Swim 28, Poker 151, Server 61 + 35; kế hoạch ở `docs/KE-HOACH-BLOCKS.md` §11):
@@ -13,6 +13,7 @@
   - v210: **bảng điểm bạn bè** trong tab Bạn bè của Plaza (Marathon / Hôm nay / Sprint / Ultra, có cả mình), dữ liệu qua thống kê công khai `bs bu bd by`.
   - v211: nhạc thích ứng (bàn sắp đầy: nhạc nhỏ 40%, nhanh +5%).
   - v212: nút Back của điện thoại trong Reef/Blocks/Swim/Poker hỏi "Về sảnh Plaza?" (`kit/confirm.js`, mục lịch sử đệm `lpGuard`); đã bỏ `bake_*.png`, `room.blend` khỏi Git (còn trên máy, vào `.gitignore`); commit lớp `aaa.css` "ĐỘ ĐỌC" (`?v=159`).
+  - v214: hướng dẫn lần đầu gọn hơn: Sảnh 3D 8→5 bước, Plaza 2D 8→6 bước (gộp Vàng+Chip, gộp thanh dưới vào bước chọn game); nút "Bỏ qua" thành "Bỏ qua tất cả", có ngay từ bước 1.
   - v213: Sảnh 3D có thêm chế độ nhẹ tự bật (độ nét đã xuống đáy mà vẫn >26ms/khung: vẽ 30 khung/giây, tắt màn hình động); máy dev đo 73 lệnh vẽ, 45k tam giác, đứng yên 30 FPS (chưa đo Android thật); nút Chép/Chia sẻ/Kết bạn/× và tab bảng điểm ở Plaza đủ 44px.
   - Đã chạy `audit-ui` sạch ở 360×640, 390×844, 412×915 cho Blocks (màn chờ, chơi, tạm dừng, kết quả); bảng điểm bạn bè thử bằng dữ liệu bạn giả trong trình duyệt.
 - **Chưa kiểm**: điện thoại thật cho v185…v211 (âm thanh synth chưa nghe, rung, vuốt, độ khó bot Khó, tốc độ vẽ); bảng điểm bạn bè chưa thử với bạn thật (cần 2 tài khoản, bạn phải mở Plaza bản mới một lần để có `bs bu bd by`); CI GitHub chưa xem; audit-ui ở Plaza hiện vài cảnh báo cũ ("NÚT NHỎ" Chép/Chia sẻ/×, "ĐÈ NHAU" do lớp nổi phủ sảnh) — không do đợt này.
