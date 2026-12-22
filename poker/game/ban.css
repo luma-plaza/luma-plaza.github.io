@@ -1,0 +1,108 @@
+/* LUMA CARD — bàn chơi, bố cục 2 (docs/KE-HOACH-CARD-2.md). Nạp sau game.css, rank.css.
+   --k = tỉ lệ khung. Cỡ tối thiểu tính theo điểm ảnh THẬT của máy: calc(11px / var(--k)). Máy thấp: --d = phần thiếu so với 900. */
+#stage{--k:1;--d:max(0px,calc(900px - var(--sh,900px)));--c11:calc(11px / var(--k));--c13:calc(13px / var(--k));--n44:calc(44px / var(--k));--n48:max(52px,calc(48px / var(--k)))}
+
+/* ---------- chỗ đặt khi khung thấp ---------- */
+#felt svg{height:100%!important}
+#dealer{top:calc(52px - .22 * var(--d))}
+html body #stage #dTip:not(#_){top:calc(151px - .3 * var(--d))!important}
+#tipPick{top:calc(228px - .3 * var(--d))}
+#heroArc{top:calc(704px - var(--d))}
+#meter{top:calc(766px - var(--d))}
+#stage #coach{top:calc(684px - var(--d))}
+html body #table #quickBet:not(#_){bottom:calc(246px - .22 * var(--d))}
+#tHint{top:calc(566px - .72 * var(--d))}
+#stage #sngGo{top:calc(616px - .76 * var(--d))}
+#tutBox{top:calc(424px - .56 * var(--d))}
+
+/* ---------- bài chung to hơn, mắt nhìn vào giữa ---------- */
+html body #table #board:not(#_){top:var(--by,474px)!important}
+html body #table #board .slot:not(#_),html body #table #cards .card.board:not(#_){width:55px!important;height:79px!important}
+#table #cards .card.board .r{font-size:29px;left:4px;top:4px}
+#table #cards .card.board .s1{font-size:15px;top:33px;left:5px}
+#table #cards .card.board .s2{font-size:40px}
+#possible{width:55px;height:79px}
+
+/* ---------- ba mức sáng của ghế ---------- */
+.seat.fold :is(.av,.avf,.lv,.stk,.nm){opacity:.42;filter:grayscale(1) brightness(.7);transition:opacity .4s,filter .4s}
+.seat.turn:not(.fold) .av{box-shadow:0 0 0 3px #fff7dc,0 0 26px 9px rgba(242,187,72,.75)}
+/* hai ghế ngang hàng bài chung: nhãn dài lùi ra phía mép bàn, không chui dưới lá bài */
+html body #table .seat.ngang .bub.L:not(#_){transform:translateX(min(-50%,20px - 100%))!important}
+html body #table .seat.ngang .bub.R:not(#_){transform:translateX(max(-50%,-20px))!important}
+
+/* ---------- cỡ chữ tối thiểu ở mọi máy ---------- */
+html body #table .seat .nm{font-size:max(11px,var(--c11));width:112px;left:-56px}
+html body #table .seat .stk{font-size:max(14px,var(--c13));width:86px;left:-43px}
+html body #table .seat .bub:not(#_){font-size:max(11px,var(--c11))!important;height:max(19px,calc(17px / var(--k)))!important}
+html body #table .seat .bub small:not(#_){font-size:max(10.5px,var(--c11))!important}
+html body #table .seat .handname{font-size:max(12px,var(--c11))}
+.bet .bAmt{font-size:max(14px,var(--c13))}
+#pot small{font-size:max(10.5px,var(--c11))}
+#pot b{font-size:27px}
+#tbar .info{font-size:max(12px,var(--c11))}#tbar .info :is(small,em){font-size:max(11px,var(--c11))!important}
+.dbtn{font-size:max(11px,var(--c11))}
+#stage #coach :is(i,small){font-size:max(11px,var(--c11))}
+html body #stage #dTip:not(#_){font-size:max(12px,var(--c11))!important}
+#meter{width:150px}
+#meter b{margin-bottom:4px}#meter b u{width:17px;height:17px;font-size:var(--c11)}
+#meter em{display:block;margin:-1px 0 4px;font:600 max(11px,var(--c11))/1.1 var(--font);color:#fff3cf;text-shadow:0 1px 3px #000}
+#meter small{font:700 max(11.5px,var(--c11))/1.4 var(--font);color:#fff3cf;opacity:.9;text-align:left;text-shadow:0 1px 3px #000}
+#possible i{font-size:var(--c11)}#possible .mini small{display:none}
+
+/* ---------- hàng nút ---------- */
+html body #table #actions button{min-height:var(--n48);touch-action:manipulation;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;position:relative}
+#actions button small{font-size:max(13px,var(--c13))}
+html body #table #quickBet button small:not(#_){font-size:max(12px,var(--c13))}
+html body #table #quickBet button{min-height:max(46px,var(--n44));font-size:18px}
+/* ô đặt trước nằm đúng trên nút cùng nghĩa: Xem/Bỏ trên BỎ, Theo trên THEO, chỗ TỐ để trống */
+#preAct{bottom:14px;display:grid;grid-template-columns:repeat(3,1fr)}
+html body #table #preAct label{min-height:var(--n48);border:0;border-radius:0;box-shadow:none;background:none;color:#fff3cf;font:800 15px/1.1 var(--font);text-shadow:0 1px 3px #000,0 0 10px #000;white-space:nowrap}
+#preAct[hidden],#preAct label[hidden]{display:none}
+#preAct input{appearance:none;width:20px;height:20px;flex:none;border-radius:50%;border:2px solid #f2bb48;background:rgba(3,5,16,.6)}
+#preAct input:checked{background:radial-gradient(circle,#ffe08a 0 45%,rgba(3,5,16,.6) 52%)}
+#preAct label:has(input:checked){color:#ffe08a}
+/* nhấn giữ để ALL-IN: vạch chạy đầy trong 0,5 giây */
+:is(#actions button,#rOk,#rAll)::after{content:'';position:absolute;left:8%;right:8%;bottom:0;height:4px;background:#ffe08a;box-shadow:0 0 10px #f2bb48;transform:scaleX(0);transform-origin:left;pointer-events:none}
+:is(#actions button,#rOk,#rAll).dang::after{transform:scaleX(1);transition:transform .5s linear}
+#rOk::after{background:#b0122e;box-shadow:none}
+
+/* ---------- khay tố: thay chỗ hàng nút, không che ghế nào ---------- */
+#raisePanel{position:absolute;left:12px;right:12px;bottom:14px;z-index:8;display:flex;flex-direction:column;gap:7px;opacity:0;visibility:hidden;transform:translateY(20px);transition:opacity .16s,transform .16s,visibility 0s .16s;pointer-events:none}
+#raisePanel.on{opacity:1;visibility:visible;transform:none;transition-delay:0s;pointer-events:auto}
+#raisePanel.on~#actions{opacity:0;pointer-events:none;visibility:hidden}
+#table:has(#raisePanel.on) :is(#seat0,#meter,#tSide,#coach,#bet0,#quickBet){opacity:0!important;visibility:hidden;pointer-events:none}
+#table #cards .card[data-seat="0"],#heroArc{transition:top .2s,opacity .25s}
+#table:has(#raisePanel.on) #cards .card[data-seat="0"]{top:calc(-116px - max(0px,var(--n48) - 52px) - 2 * max(0px,var(--n44) - 46px))}
+#table:has(#raisePanel.on) #heroArc{top:calc(588px - var(--d) - max(0px,var(--n48) - 52px) - 2 * max(0px,var(--n44) - 46px))}
+#rQuick,.rKeo,.rCuoi{display:flex;align-items:stretch}
+#rQuick{gap:4px}.rKeo{gap:10px;align-items:center}.rCuoi{gap:8px}
+html body #table #raisePanel button:not(#_){min-height:max(46px,var(--n44));padding:2px;border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;color:#fff3cf!important;font:900 18px/1.05 var(--display);text-shadow:0 1px 3px #000,0 0 9px #000!important;position:relative;touch-action:manipulation;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+html body #table #raisePanel button:not(#_) small{display:block;margin-top:3px;font:800 max(12px,var(--c13))/1 var(--display);opacity:.95}
+html body #table #rQuick button:not(#_){flex:1}
+html body #table #rQuick button.chon:not(#_){color:#ffd45a!important}
+html body #table #rQuick button.chon:not(#_)::before{content:'';position:absolute;left:22%;right:22%;bottom:0;height:2px;background:#f2bb48}
+html body #table #rQuick #rAll:not(#_){flex:1.2;color:#ff9a8a!important}
+html body #table #rAll small:not(#_){font-size:max(11px,var(--c11))!important}
+html body #table .rKeo button:not(#_){width:max(46px,var(--n44));flex:none;font-size:30px}
+#rTrack{position:relative;flex:1;height:max(46px,var(--n44));touch-action:none;cursor:ew-resize;outline:0}
+#rTrack::before,#rFill{content:'';position:absolute;left:0;top:50%;height:8px;margin-top:-4px;border-radius:4px}
+#rTrack::before{right:0;background:rgba(3,5,16,.72);box-shadow:inset 0 0 0 1px rgba(255,236,190,.28)}
+#rFill{background:linear-gradient(90deg,#c98a1e,#ffe08a);pointer-events:none}
+#rNum{position:absolute;top:50%;width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:50%;background:var(--chipimg,radial-gradient(circle at 35% 30%,#ffe9a3,#b0122e)) center/contain no-repeat;box-shadow:0 2px 8px #000;pointer-events:none}
+#rTrack:focus-visible #rNum{box-shadow:0 0 0 3px #ffe08a}
+html body #table #rDong:not(#_){flex:0 0 92px;min-height:var(--n48);font:700 15px/1.1 var(--font);color:#f2bb48!important}
+html body #table #rSo:not(#_){flex:1;min-height:var(--n48);display:flex;flex-direction:column;align-items:center;justify-content:center}
+#rAmt{font:900 28px/1 var(--display);color:#fff7dc;letter-spacing:-.3px;border-bottom:2px dotted rgba(242,187,72,.7);padding:0 6px 1px}
+html body #table #raisePanel #rOk:not(#_):not(#__){flex:0 0 150px;min-height:var(--n48);border-radius:14px!important;font-size:20px;color:#2a1602!important;text-shadow:0 1px 0 rgba(255,255,255,.45)!important;overflow:hidden;
+  background:linear-gradient(180deg,#fff0b8,#ffd45a 45%,#e59f1f)!important;box-shadow:0 3px 0 #8a5608,0 8px 18px rgba(0,0,0,.55)!important}
+html body #table #raisePanel #rOk.max:not(#_):not(#__){background:linear-gradient(180deg,#ffd9a8,#ff8f5a 45%,#d9432f)!important;box-shadow:0 3px 0 #7a1a10,0 8px 18px rgba(0,0,0,.55)!important}
+#rPhim{position:absolute;left:30px;right:30px;bottom:calc(var(--n48) + 8px);z-index:3;display:grid;grid-template-columns:repeat(3,1fr);background:linear-gradient(90deg,transparent,rgba(3,5,16,.95) 12% 88%,transparent)}
+#rPhim[hidden]{display:none}
+html body #table #rPhim button:not(#_){font-size:26px;min-height:max(48px,var(--n44))}
+
+/* ---------- vùng chạm thật 44px cho nút nhỏ ở bàn ---------- */
+html body #stage #dTip:not(#_){min-height:var(--n44)}
+html body #stage #tbar :is(#tLeave,#tSet):not(#_){min-width:var(--n44)!important;min-height:var(--n44)!important}
+html body #table #tMore:not(#_){width:max(48px,var(--n44))!important;height:max(48px,var(--n44))!important}
+#tbar .info b{font-size:max(15px,var(--c13))}
+#dSay{font-size:max(12px,var(--c11))}

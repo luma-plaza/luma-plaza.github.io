@@ -8,7 +8,7 @@
 #stage *{box-sizing:border-box}
 .screen{position:absolute;inset:0}
 /* Bàn: cảnh thiết kế 450×900 đặt giữa khung cao hơn (màn dài); nền bgLayer phủ kín cả khung */
-#table.screen{inset:auto;left:0;width:100%;top:calc((var(--sh,900px) - 900px) / 2);height:900px}
+#table.screen{inset:auto;left:0;width:100%;top:max(0px,calc((var(--sh,900px) - 900px) / 2));height:min(900px,var(--sh,900px))}
 
 /* ---------- người chia bài + bàn (theo bố cục ảnh mẫu: bàn dài phối cảnh, viền da tối) ---------- */
 #dealer{position:absolute;left:50%;top:52px;width:200px;height:244px;transform:translateX(-50%);background:var(--dealer,none) center top/contain no-repeat;
@@ -131,27 +131,6 @@
   box-shadow:inset 0 0 0 1.5px rgba(var(--plum-5-rgb),.5);font:800 12.5px/1 var(--font);color:var(--gray-1);cursor:pointer}
 #preAct input{accent-color:var(--plum-5);width:16px;height:16px;margin:0}
 
-/* thanh tố dọc (giống ảnh mẫu: thanh tím, viên giá trị cam, nhãn "Raise to", POT / 1/2 bên trái) */
-#raisePanel{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .2s;z-index:7}
-#raisePanel.on{opacity:1}
-#raisePanel.on>*{pointer-events:auto}
-#rTrack{position:absolute;left:338px;top:388px;width:60px;height:345px;border-radius:30px;touch-action:none;cursor:ns-resize;
-  background:linear-gradient(180deg,var(--plum-4),var(--plum-6) 45%,var(--plum-7));box-shadow:inset 0 0 0 2px rgba(var(--plum-2-rgb),.65),inset 0 0 18px rgba(var(--plum-9-rgb),.5),0 8px 24px rgba(0,0,0,.6)}
-#rFill{position:absolute;left:0;right:0;bottom:0;border-radius:30px;background:linear-gradient(0deg,rgba(var(--gold-2-rgb),0),rgba(var(--orange-3-rgb),.35));pointer-events:none}
-#rOk{position:absolute;left:4px;right:4px;bottom:6px;height:38px;min-height:0;padding:0;border:0;border-radius:19px;background:none;box-shadow:none;
-  font:900 17px/1 var(--display);color:var(--plum-1);text-shadow:0 1px 2px rgba(0,0,0,.4)}
-#rVal{position:absolute;left:-9px;top:0;width:78px;height:36px;border-radius:18px;display:grid;place-items:center;pointer-events:none;
-  font:900 17px/1 var(--display);letter-spacing:-.3px;color:var(--orange-4);background:linear-gradient(180deg,var(--gray-0),var(--gold-2));box-shadow:0 0 0 3px var(--orange-3),0 0 16px rgba(var(--orange-3-rgb),.75)}
-#rVal.max{color:var(--orange-4)}
-#rQuick{position:absolute;left:260px;top:618px;display:flex;flex-direction:column;gap:7px}
-#rQuick button{width:74px;min-height:48px;padding:3px;border-radius:10px;font:900 16px/1.05 var(--display);color:#fff;border:2px solid var(--plum-5);
-  background:linear-gradient(180deg,var(--plum-7),var(--plum-8));box-shadow:0 3px 8px rgba(0,0,0,.5)}
-#rQuick small{display:block;font:900 12.5px/1 var(--display);opacity:.92;margin-top:2px}
-#rTip{position:absolute;left:236px;top:340px;width:104px;padding:6px 4px 7px;border-radius:10px;background:#fff;text-align:center;
-  font:700 11.5px/1.1 var(--font);color:var(--plum-6);box-shadow:0 0 0 3px var(--plum-5),0 0 20px rgba(var(--plum-4-rgb),.6)}
-#rTip b{display:block;font:900 21px/1 var(--display);color:var(--plum-7);letter-spacing:-.4px;margin-top:2px}
-#rTip::after{content:'';position:absolute;right:-9px;bottom:6px;border:7px solid transparent;border-left-color:var(--plum-5)}
-
 /* ---------- thanh trên ---------- */
 #tbar{position:absolute;left:8px;right:8px;top:8px;display:flex;align-items:center;gap:6px;z-index:5}
 #tbar button{min-height:34px;padding:4px 10px;font-size:12px;border-radius:10px}
@@ -159,7 +138,7 @@
 #tbar .info b{color:var(--gold-1)}
 
 /* ---------- hiệu ứng ---------- */
-#fx{position:absolute;left:0;width:100%;top:calc((var(--sh,900px) - 900px) / 2);height:900px;pointer-events:none;z-index:20}   /* cùng vùng 450×900 với bàn */
+#fx{position:absolute;left:0;width:100%;top:max(0px,calc((var(--sh,900px) - 900px) / 2));height:900px;pointer-events:none;z-index:20}   /* cùng vùng 450×900 với bàn */
 #spot{position:absolute;inset:0;pointer-events:none;z-index:15;opacity:0;transition:opacity .35s;
   background:radial-gradient(circle at var(--sx,50%) var(--sy,50%),transparent 0 70px,rgba(0,0,0,.78) 150px)}
 #spot.on{opacity:1}
@@ -1522,13 +1501,6 @@ html body #table #handEnd .heGo{position:relative;overflow:hidden;width:100%;min
 /* E2 — vùng chạm đủ 44px cho "Tip cho dealer" và nút cài đặt ở bàn (chữ giữ nguyên chỗ) */
 html body #stage #dTip{padding:15px 14px!important;top:151px!important}
 html body #stage #tSet.img{width:44px!important}
-/* E2 — mức tố nhanh trong thanh tố: hàng ngang chữ nổi, 4 mức (trước là cột dài đè nút CALL/RAISE và tràn đáy màn); thanh trượt lo phần mịn */
-html body #table #rQuick:not(#_){left:116px;right:122px;top:auto;bottom:246px;flex-direction:row-reverse;justify-content:center;gap:2px}
-html body #table #rQuick button:nth-child(n+5):not(#_){display:none}
-html body #table #rQuick button:not(#_):not(#__){flex:1;width:auto;min-width:44px;max-width:60px;min-height:46px;padding:2px 0 5px;border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;
-  color:#f2bb48!important;font:900 14px/1.05 var(--display);text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.9)!important;text-decoration:underline;text-decoration-color:rgba(242,187,72,.55);text-underline-offset:5px;text-decoration-thickness:2px}
-html body #table #rQuick button small:not(#_){margin-top:3px;font:800 10.5px/1 var(--display);color:#fff3cf;opacity:.95;text-decoration:none}
-html body #table #rOk:not(#_){height:44px!important}
 /* khi mở thanh tố, ô AI Tool lùi đi để không chui dưới nút OK */
 #table:has(#raisePanel.on) #coach{opacity:0;pointer-events:none}
 
@@ -1919,20 +1891,3 @@ html body #stage #thrCard .whoN:not(#_):disabled{color:#c9bde2;opacity:1}.whoN s
 html body #stage #thrCard .px:not(#_){width:44px;height:44px;min-width:44px;min-height:44px;right:2px;top:2px}
 html body #stage #thrCard .thrOut:not(#_){min-height:44px;margin-top:2px}
 #thrCard{animation-name:theVao}@keyframes theVao{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-
-/* KE-HOACH-CARD-2, Đợt 0 và 1 */
-/* ô đặt trước nằm đúng trên nút cùng nghĩa: Xem/Bỏ trên FOLD, Theo trên CALL, chỗ RAISE để trống. Chữ nổi, không khung */
-#preAct{bottom:14px;display:grid;grid-template-columns:repeat(3,1fr)}
-html body #table #preAct label{min-height:52px;border:0;border-radius:0;box-shadow:none;background:none;color:#fff3cf;font:800 15px/1.1 var(--font);text-shadow:0 1px 3px #000,0 0 10px #000;white-space:nowrap}
-#preAct label[hidden]{display:none}
-#preAct input{appearance:none;width:20px;height:20px;flex:none;border-radius:50%;border:2px solid #f2bb48;background:rgba(3,5,16,.6)}
-#preAct input:checked{background:radial-gradient(circle,#ffe08a 0 45%,rgba(3,5,16,.6) 52%)}
-#preAct label:has(input:checked){color:#ffe08a}
-/* nhấn giữ để ALL-IN: vạch vàng chạy đầy trong 0,5 giây */
-#actions button,#rOk{touch-action:manipulation;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
-#actions button{position:relative}
-#actions button::after,#rOk::after{content:'';position:absolute;left:8%;right:8%;bottom:0;height:4px;background:#ffe08a;box-shadow:0 0 10px #f2bb48;transform:scaleX(0);transform-origin:left;pointer-events:none}
-#actions button.dang::after,#rOk.dang::after{transform:scaleX(1);transition:transform .5s linear}
-/* đóng thanh tố */
-html body #table #raisePanel #rDong:not(#_){position:absolute;left:346px;top:338px;width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;background:radial-gradient(closest-side,rgba(3,5,16,.75) 40%,transparent)!important;color:#ffe08a!important}
-#rDong svg{width:22px;height:22px}

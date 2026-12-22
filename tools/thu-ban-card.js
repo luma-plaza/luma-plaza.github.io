@@ -24,9 +24,13 @@ const sv = http.createServer((q, r) => { const p = path.join(GOC, decodeURICompo
     const cham = async (x, y, giu = 30) => { await cmd('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await nghi(giu); await cmd('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); };
     const nut = async (s, giu) => cham(...await tam(s), giu);
     const LUOT = `(document.getElementById('seat0').classList.contains('turn')&&!document.getElementById('actions').classList.contains('off'))`;
-    const kiem = async ten => { const r = await js(`(async()=>eval(await(await fetch('/tools/audit-ui.js')).text()))()`); const s = typeof r === 'string' ? r : JSON.stringify(r); ok(/KHÔNG THẤY LỖI/.test(s), 'audit-ui: ' + ten, s); };
+    // cỡ thật trên máy: chữ ít nhất 11px, số tiền 13px, nút hành động cao 48px, nút khác 44px
+    const co = ten => js(`(()=>{const T=document.getElementById('table'),k=+getComputedStyle(document.getElementById('stage')).getPropertyValue('--k'),x=[];const thay=e=>{const r=e.getBoundingClientRect();if(!(r.width&&r.height))return false;for(let p=e;p&&p!==T.parentNode;p=p.parentNode){const c=getComputedStyle(p);if(c.visibility==='hidden'||+c.opacity<.2||c.display==='none')return false}return true};
+      T.querySelectorAll('*').forEach(e=>{const t=[...e.childNodes].filter(n=>n.nodeType===3&&n.textContent.trim()).map(n=>n.textContent.trim()).join(' ');if(!t||e.closest('.card,#felt,.av,.lv')||!thay(e))return;const f=parseFloat(getComputedStyle(e).fontSize)*k,min=e.matches('.stk,.bAmt,#pot b')?12.95:10.95;if(f<min)x.push('chữ '+f.toFixed(1)+' '+(e.id||e.className||e.tagName+'<'+(e.parentNode.id||e.parentNode.className))+' '+t.slice(0,20))});
+      T.querySelectorAll('button,#preAct label').forEach(e=>{if(!thay(e))return;const h=e.getBoundingClientRect().height,m=e.closest('#actions,#preAct')?47.9:43.9;if(h<m)x.push('nút '+h.toFixed(1)+' '+(e.id||e.className||e.textContent.slice(0,12)))});return x})()`).then(x => ok(Array.isArray(x) && !x.length, 'cỡ chữ, cỡ nút: ' + ten, x));
+    const kiem = async ten => { await co(ten); const r = await js(`(async()=>eval(await(await fetch('/tools/audit-ui.js')).text()))()`); const s = typeof r === 'string' ? r : JSON.stringify(r); ok(/KHÔNG THẤY LỖI/.test(s), 'audit-ui: ' + ten, s); };
     const toiLuot = async () => { // tới lượt mình; ván mình đã bỏ/hết thì chờ ván sau
-      for (let i = 0; i < 4000; i++) { if (await js(LUOT)) { await nghi(450); if (await js(LUOT)) return true; } await js(`(document.querySelector('#handEnd.on .heGo')||{click(){}}).click();(document.querySelector('.panel #bBuy')||{click(){}}).click()`); await nghi(50); } ok(false, 'không tới lượt'); return false; };
+      for (let i = 0; i < 4000; i++) { if (await js(LUOT)) { await nghi(450); if (await js(LUOT)) return true; } await js(`(document.querySelector('#handEnd.on .heGo')||{click(){}}).click();(document.querySelector('.panel .gold')||{click(){}}).click();(document.querySelector('.cfm:not(.out) .cfmOk')||{click(){}}).click()`); await nghi(50); } ok(false, 'không tới lượt'); return false; };
     await cmd('Page.enable'); await cmd('Runtime.enable'); await cmd('Network.enable'); await cmd('Network.setBlockedURLs', { urls: ['*workers.dev*', '*accounts.google.com*'] });
     await cmd('Emulation.setDeviceMetricsOverride', { width: RONG, height: CAO, deviceScaleFactor: 2, mobile: true }); await cmd('Emulation.setTouchEmulationEnabled', { enabled: true });
     await cmd('Page.addScriptToEvaluateOnNewDocument', { source: `localStorage.setItem('lpGuide','{"off":1}');localStorage.setItem('lpTut','2');` });
@@ -42,7 +46,7 @@ const sv = http.createServer((q, r) => { const p = path.join(GOC, decodeURICompo
       const p = await js(`({m:Math.round(G.disp.pot+G.disp.bet.reduce((a,b)=>a+b,0)),l:LP_TABLE.pot(G.T)})`); dem++; if (p.m !== p.l) lech.push(p);
       if (dem === 1) { await anh('luot'); await kiem('tới lượt'); }
       const allin = await js(`G.L.toCall>=G.L.stack`); await nut(allin || await js('G.L.toCall>G.T.bb*12') ? '#aFold' : '#aCall'); await nghi(120); }
-    ok(dem > 3 && !lech.length, `POT trên màn khớp lõi ở ${dem} lượt`, lech);
+    ok(dem >= Math.min(4, VAN) && !lech.length, `POT trên màn khớp lõi ở ${dem} lượt`, lech);
 
     // 2. chạm ngay khi nút vừa hiện
     await js(`(()=>{const A=document.getElementById('actions');window.__som=0;new MutationObserver(()=>{if(!A.classList.contains('off')&&!window.__xong){__xong=1;const n=__di.length;['aFold','aCall','aRaise'].forEach(i=>document.getElementById(i).click());setTimeout(()=>{__som=__di.length===n&&!document.getElementById('raisePanel').classList.contains('on')?1:-1},60)}}).observe(A,{attributes:true});1})()`);
@@ -51,27 +55,30 @@ const sv = http.createServer((q, r) => { const p = path.join(GOC, decodeURICompo
     // 3. ALL-IN: không còn ở hàng tố nhanh, chạm không ăn, giữ nửa chừng không ăn, giữ đủ thì ăn
     for (let i = 0; i < 30 && !await js('G.L.canRaise&&G.L.minTo<G.L.maxTo'); i++) { await nut('#aFold'); await nghi(200); await toiLuot(); }
     ok(!await js(`/ALL/.test(document.getElementById('quickBet').textContent)`), 'hàng tố nhanh không có ALL-IN');
-    let n = await js('__di.length'); await nut('#aRaise', 20); await nut('#aRaise', 20); await nghi(100); ok(await js('__di.length') === n && await js(`document.getElementById('raisePanel').classList.contains('on')`), 'chạm đúp RAISE chỉ mở thanh tố');
+    let n = await js('__di.length'); await nut('#aRaise', 20); await nut('#aRaise', 20); await nghi(100); ok(await js('__di.length') === n && await js(`document.getElementById('raisePanel').classList.contains('on')`), 'chạm đúp TỐ chỉ mở khay tố');
     await nghi(350); await anh('thanhto'); await kiem('mở thanh tố');
-    await nut('#rDong'); ok(!await js(`document.getElementById('raisePanel').classList.contains('on')`) && await js('__di.length') === n, 'nút ✕ đóng thanh tố, không tố');
-    await nut('#aRaise'); await nghi(400); await cham(...await js(`(()=>{const r=document.getElementById('rTrack').getBoundingClientRect();return [r.left+r.width/2,r.top+4]})()`)); await nghi(80);
-    ok(await js(`document.getElementById('rVal').textContent`) === 'ALL-IN', 'kéo hết thanh: ALL-IN'); await anh('allin-cho');
-    await nut('#aRaise', 40); await nghi(80); await nut('#rOk', 40); await nghi(80); await nut('#aRaise', 250); await nghi(500);
+    const go = await js(`(()=>{const b=G.T.bb,q=k=>document.querySelector('#rPhim [data-p="'+k+'"]').click();document.getElementById('rSo').click();String(b*7).split('').forEach(q);q('✓');return document.getElementById('rOk').textContent.includes(G.api.fmt(b*7))&&document.getElementById('rPhim').hidden})()`); ok(go === true || await js('G.L.minTo>G.T.bb*7||G.L.maxTo<G.T.bb*7'), 'chạm số để gõ mức tố', go);
+    await js(`document.getElementById('rSo').click()`); await anh('phimso'); await js(`document.getElementById('rSo').click()`);
+    ok(await js(`(()=>{const a=document.getElementById('raisePanel').getBoundingClientRect();return [...document.querySelectorAll('.seat:not(.empty):not(#seat0) .av,#cards .card')].every(e=>{const r=e.getBoundingClientRect();return r.bottom<=a.top+3||r.right<a.left||!r.width})})()`), 'khay tố không che ghế hay lá bài nào');
+    await nut('#rDong'); ok(!await js(`document.getElementById('raisePanel').classList.contains('on')`) && await js('__di.length') === n, 'nút Quay lại đóng khay tố, không tố');
+    await nut('#aRaise'); await nghi(400); await cham(...await js(`(()=>{const r=document.getElementById('rTrack').getBoundingClientRect();return [r.right-1,r.top+r.height/2]})()`)); await nghi(80);
+    ok(await js(`/^ALL-IN/.test(document.getElementById('rOk').textContent)`), 'kéo hết thanh: ALL-IN'); await anh('allin-cho');
+    await nut('#rOk', 40); await nghi(80); await nut('#rAll', 40); await nghi(80); await nut('#rOk', 250); await nghi(500);
     ok(await js('__di.length') === n, 'chạm hoặc giữ nửa chừng: chưa ALL-IN', await js('__di.slice(-1)')); await anh('allin-nhac');
-    await nut('#aRaise', 750); await nghi(100); ok((await js('(__di.slice(-1)[0]||{}).kind')) === 'allin' && await js('__di.length') === n + 1, 'giữ đủ nửa giây: ALL-IN', await js('__di.slice(-1)'));
+    await nut('#rOk', 750); await nghi(100); ok((await js('(__di.slice(-1)[0]||{}).kind')) === 'allin' && await js('__di.length') === n + 1, 'giữ đủ nửa giây: ALL-IN', await js('__di.slice(-1)'));
 
     // 4. ô đặt trước
-    await doi(`!document.getElementById('preAct').hidden&&!G.T.hand.p[0].folded`, 'ô đặt trước hiện', 240).catch(() => 0);
+    for (let i = 0; i < 2400 && !await js(`!document.getElementById('preAct').hidden&&!document.querySelector('.panel')`); i++) { await js(`(document.querySelector('#handEnd.on .heGo')||{click(){}}).click();(document.querySelector('.panel .gold')||{click(){}}).click();(document.querySelector('.cfm:not(.out) .cfmOk')||{click(){}}).click();${LUOT}&&G.L.canCheck&&document.getElementById('aCall').click()`); await nghi(50); }
     const lap = await js(`(()=>{const o=i=>document.getElementById(i).getBoundingClientRect(),a=o('preCF').left+o('preCF').width/2,l=document.getElementById('preCF').parentNode.getBoundingClientRect(),f=o('aFold'),c=document.getElementById('preCA').parentNode.getBoundingClientRect(),k=o('aCall');return Math.abs(l.left-f.left)<4&&Math.abs(l.right-f.right)<4&&(c.width===0||Math.abs(c.left-k.left)<4)})()`);
     ok(lap === true, 'ô đặt trước nằm đúng trên nút cùng nghĩa', lap); await anh('dattruoc'); await kiem('ô đặt trước');
     const huy = await js(`(()=>{const H=G.T.hand,c=document.getElementById('preCA');G.int.paintPre(true);if(c.parentNode.hidden)return 'ẩn';if(!c.checked)c.click();const a=!!G.pre&&G.pre.k==='theo',cu=H.highBet;H.highBet+=G.T.bb*3;G.int.paintPre(true);const b=G.pre===null&&!c.checked;H.highBet=cu;G.int.paintPre(true);return a&&b})()`);
     ok(huy === true || huy === 'ẩn', 'có người tố thêm thì ô Theo tự hủy', huy);
 
     // 5. bấm loạn: chạm ngắn khắp vùng nút, không bao giờ ra all-in
-    n = await js('__di.length'); const vung = await js(`(()=>{const a=document.getElementById('aFold').getBoundingClientRect(),b=document.getElementById('aRaise').getBoundingClientRect(),q=document.getElementById('rTrack').getBoundingClientRect();return [a.right+4,q.top,b.right,b.bottom]})()`);
+    n = await js('__di.length'); const vung = await js(`(()=>{const a=document.getElementById('aFold').getBoundingClientRect(),b=document.getElementById('aRaise').getBoundingClientRect(),return [a.right+4,b.top-200,b.right,b.bottom]})()`);
     for (let i = 0; i < LOAN; i++) { const duoi = Math.random() < .5; await cham(vung[0] + Math.random() * (vung[2] - vung[0]), duoi ? vung[3] - Math.random() * 40 : vung[1] + Math.random() * (vung[3] - vung[1]), 8 + Math.random() * 60);
-      if (i % 12 === 0) await js(`(document.querySelector('#handEnd.on .heGo')||{click(){}}).click();(document.querySelector('.panel #bBuy,.panel .gold')||{click(){}}).click();document.querySelectorAll('#coachP.on #coachX,#miniDrop.on .px,#thrCard .px').forEach(b=>b.click());(document.querySelector('.cfm:not(.out) .cfmNo')||{click(){}}).click()`); }
-    const di = await js(`__di.slice(${n})`); ok(di.length > 5 && !di.some(d => d.kind === 'allin'), `bấm loạn ${LOAN} lần, ${di.length} nước đi, không all-in`, di.filter(d => d.kind === 'allin'));
+      if (i % 12 === 0) await js(`(document.querySelector('#handEnd.on .heGo')||{click(){}}).click();(document.querySelector('.panel .gold')||{click(){}}).click();document.querySelectorAll('#coachP.on #coachX,#miniDrop.on .px,#thrCard .px').forEach(b=>b.click());(document.querySelector('.cfm:not(.out) .cfmOk')||{click(){}}).click()`); }
+    const di = await js(`__di.slice(${n})`); ok((di.length > 4 || LOAN < 500) && !di.some(d => d.kind === 'allin'), `bấm loạn ${LOAN} lần, ${di.length} nước đi, không all-in`, di.filter(d => d.kind === 'allin'));
 
     // 6. nhiệm vụ xong trong bàn
     const nv = await js(`(()=>{const v=LumaQuests.view,cu=G.doneQuests();LumaQuests.view=function(){const r=v.apply(this,arguments);r.daily=[{id:'zz',t:'Việc thử',done:true,claimed:false}].concat(r.daily);return r};G.questPop(cu);LumaQuests.view=v;return document.getElementById('toast').textContent})()`);

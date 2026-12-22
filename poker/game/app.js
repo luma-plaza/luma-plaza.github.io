@@ -9,6 +9,8 @@
   const HERO = 0, TURN_MS = 20000;
   const SUIT = ['♠', '♥', '♦', '♣'], RK = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
   const trim = x => x.replace(/\.?0+$/, ''), fmt = n => n >= 1e9 ? trim((n / 1e9).toFixed(2)) + 'B' : n >= 1e6 ? trim((n / 1e6).toFixed(2)) + 'M' : n >= 1e3 ? trim((n / 1e3).toFixed(2)) + 'K' : String(n);
+  // số chip ở bàn: hiện theo chip, hoặc theo số big blind (Cài đặt)
+  const tien = n => G.theoBB && G.T && G.T.bb ? (Math.round(n / G.T.bb * 10) / 10).toLocaleString() + 'BB' : fmt(n);
   const today = () => new Date().toLocaleDateString('sv-SE');
   const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   // Khoảng chờ của HOẠT ẢNH đi qua đây: "Hoạt ảnh nhanh" (Cài đặt) thì rút ngắn, chạm bàn lúc lật bài thì qua luôn (voi).
@@ -20,22 +22,28 @@
   // ---------- vị trí ghế (khung 450×900). Ghế 0 luôn là người chơi ----------
   const SEATS = {
     // bố cục theo ảnh mẫu: người chơi góc dưới trái, bài người chơi giữa đáy, 2 ghế sau lưng người chia bài
-    9: [[128, 754], [78, 598], [80, 416], [100, 290], [126, 160], [324, 160], [350, 290], [370, 416], [370, 598]],
+    9: [[128, 754], [78, 612], [80, 408], [100, 285], [126, 160], [324, 160], [350, 285], [370, 408], [372, 612]],
     6: [[128, 754], [80, 400], [126, 160], [324, 160], [370, 400], [370, 576]]
   };
-  const CENTER = [225, 420], DEALER = [225, 200], POT = [225, 314], PILE = [225, 390];
+  const CENTER = [225, 420], DEALER = [225, 200], PILE = [225, 390];
+  // máy thấp (khung cao 800–900): dồn các hàng ghế lại, giữ nguyên cỡ mọi thứ. fy đổi tung độ thiết kế 900 sang khung thật.
+  let thap = 0;   // số đơn vị bị thiếu so với 900
+  const CO = [[0, 0], [160, .2], [285, .34], [408, .54], [474, .62], [612, .74], [754, 1], [900, 1]];
+  const fy = y => { if (!thap) return y; let k = 1; while (k < CO.length - 1 && y > CO[k][0]) k++; const a = CO[k - 1], b = CO[k]; return Math.round(y - thap * (a[1] + (b[1] - a[1]) * Math.max(0, Math.min(1, (y - a[0]) / (b[0] - a[0]))))); };
   const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
   // chip cược nằm cạnh ghế, không đè avatar/nhãn tên: ghế hàng trên đặt chip phía dưới-trong, hàng giữa đặt sát bên, hàng 416 đặt xa hơn để tránh đống chip giữa bàn
-  const betPos = i => { if (i === HERO) return [205, 689]; const p = G.pos[i], s = p[0] > 225 ? -1 : 1; if (p[1] > 560) return [p[0] - s * 8, p[1] - 100]; // hàng ghế dưới: chip đặt phía trên đầu (nhãn hành động nằm giữa), tránh hàng nút tố nhanh ở giữa
+  const betPos = i => { const b = betRaw(i); return [b[0], fy(b[1])]; };
+  const betRaw = i => { if (i === HERO) return [205, 689]; const p = SEATS[G.size][i], s = p[0] > 225 ? -1 : 1; if (p[1] > 560) return [p[0] + s * 60, p[1] - 38]; // hàng ghế dưới: chip nằm dưới bài chung, trên hàng tố nhanh
     return p[1] < 200 ? [p[0] + s * 70, p[1] + 95] : p[1] > 400 && p[1] < 430 ? [p[0] + s * 62, p[1]] : [p[0] + s * 66, p[1]]; };
-  const holePos = i => i === HERO ? [225, 776] : [G.pos[i][0], G.pos[i][1] + 6];
-  const boardX = k => 225 - (5 * 46 + 4 * 4) / 2 + k * 50;
+  const holePos = i => i === HERO ? [225, fy(776)] : [G.pos[i][0], G.pos[i][1] + 6];
+  const BW = 55, boardX = k => 225 - (5 * BW + 4 * 4) / 2 + k * (BW + 4);   // bài chung 55×79 (trước 46×66)
   // Vị trí đống chip giữa bàn, nhãn POT và 5 lá chung tính từ khoảng trống giữa các hàng ghế (không đè ghế nào):
   // 9 ghế: hàng ghế 416 kết thúc y≈478, hàng 598 bắt đầu y≈561 → bài chung (cao 66) nằm giữa hai hàng, đống chip + nhãn POT ngay phía trên.
   // (mỗi ghế cao ~99: từ pos-37 đến pos+62; tọa độ này là khung thiết kế 450×900)
-  let BOARD_Y = 487;
+  let BOARD_Y = 474;
   function layout() {
-    const nine = G.size >= 9; BOARD_Y = nine ? 487 : 472; PILE[1] = nine ? 398 : 330;
+    const nine = G.size >= 9; BOARD_Y = fy(nine ? 474 : 466); PILE[1] = fy(nine ? 392 : 330); CENTER[1] = fy(420); DEALER[1] = fy(200);
+    $('table').style.setProperty('--by', BOARD_Y + 'px');
     const pp = $('potPile'); if (pp) pp.style.top = PILE[1] + 'px'; const pt = $('pot'); if (pt) pt.style.top = (PILE[1] + 32) + 'px';
     DEPTH.py = PILE[1]; const ps = $('possible'); if (ps) ps.style.top = BOARD_Y + 'px';
   }
@@ -163,15 +171,15 @@
 
   function buildTable() {
     const st = $('seats'); st.innerHTML = '';
-    G.pos = SEATS[G.size]; layout();
+    G.pos = SEATS[G.size].map(p => [p[0], fy(p[1])]); layout();
     G.pos.forEach((p, i) => {
-      const s = document.createElement('div'); s.className = 'seat'; s.id = 'seat' + i; s.style.left = p[0] + 'px'; s.style.top = p[1] + 'px';
+      const s = document.createElement('div'); s.className = 'seat' + (p[1] > fy(560) && i !== HERO ? ' ngang' : ''); s.id = 'seat' + i; s.style.left = p[0] + 'px'; s.style.top = p[1] + 'px';
       const side = i === HERO ? 'T' : p[0] <= 225 ? 'L' : 'R';
       s.innerHTML = `<div class="ring"></div><div class="av"></div><i class="avf"></i><div class="lv"></div><div class="nm"></div><div class="stk"></div>
         <div class="bub ${side}" data-side="${side}"></div><div class="handname"></div><div class="tell"></div>`;
       st.appendChild(s);
       s.onclick = () => { const q = G.people[i]; if (!G.T) return; if (!q || !G.T.seats[i]) { if (i !== HERO && G.seatMenu && !G.tut) G.seatMenu(i); return; } if (i !== HERO && G.openThrow) { G.openThrow(i); return; } LP.toast(i === HERO ? 'Bạn · rank ' + (q.rk || heroRk()) : q.rk ? q.name + ' · rank ' + q.rk : q.name); };
-      const b = document.createElement('div'); b.className = 'bet'; b.id = 'bet' + i; b.innerHTML = '<div class="bStk"></div><span class="bAmt"></span>'; const bp = betPos(i); if (i !== HERO && bp[1] > 380 && bp[1] < 445) b.dataset.up = 1; b.style.left = bp[0] + 'px'; b.style.top = bp[1] + 'px'; b.style.opacity = 0;
+      const b = document.createElement('div'); b.className = 'bet'; b.id = 'bet' + i; b.innerHTML = '<div class="bStk"></div><span class="bAmt"></span>'; const bp = betPos(i); if (i !== HERO && betRaw(i)[1] > 380 && betRaw(i)[1] < 445) b.dataset.up = 1; b.style.left = bp[0] + 'px'; b.style.top = bp[1] + 'px'; b.style.opacity = 0;
       st.appendChild(b);
     });
     const db = document.createElement('div'); db.className = 'dbtn'; db.id = 'dbtn'; db.textContent = 'D'; db.style.left = '-80px'; st.appendChild(db); // chưa có ván: giấu nút D
@@ -180,6 +188,16 @@
     $('cards').innerHTML = ''; $('heroCards').innerHTML = '';
     drawTable();
     buildTableBacks(); reskin();
+  }
+  // đổi cỡ màn khi đang ở bàn (xoay, thanh địa chỉ ẩn hiện): đặt lại chỗ, không dựng lại bàn
+  function xepLai() {
+    if (!G.pos || !G.T || $('table').hidden) return; G.pos = SEATS[G.size].map(p => [p[0], fy(p[1])]); layout();
+    G.pos.forEach((p, i) => { const s = $('seat' + i), b = $('bet' + i); if (!s) return; s.style.left = p[0] + 'px'; s.style.top = p[1] + 'px'; const q = betPos(i); b.style.left = q[0] + 'px'; b.style.top = q[1] + 'px'; });
+    document.querySelectorAll('#cards .card').forEach(c => {
+      if (c.dataset.b != null) return place(c, boardX(+c.dataset.b), BOARD_Y);
+      const i = c.dataset.seat, r = +c.dataset.r; if (i == null) return; const hp = holePos(+i);
+      if (+i === HERO) place(c, hp[0] - 61 + r * 48, hp[1] - 50 + (r ? 3 : 0), r ? 7 : -7); else place(c, hp[0] - 18 + r * 13, hp[1] + 2, r ? 9 : -9);
+    });
   }
   // bàn dài nhìn phối cảnh (SVG): viền da tối, mặt bàn theo đồ trang trí, đường viền hoa văn, logo mờ
   const FELT = { 'felt-stone': ['#6d625a', '#51473f', '#2c2622'], 'felt-velvet': ['#5e3c68', '#3c2645', '#1d1222'],
@@ -190,7 +208,7 @@
   function drawTable() {
     const it = ECO.item(W.eq.felt) || ECO.item('felt-stone'), lk = it.look || {}, c = lk.c || FELT['felt-stone'], tex = ART[it.id], logo = ART.logo;
     const rimS = lk.rim ? 'rgba(251,197,67,.85)' : 'rgba(255,230,200,.18)', rimW = lk.rim ? 3 : 1.5, mzS = lk.rim ? 'rgba(251,197,67,.5)' : 'rgba(255,240,220,.22)', op = lk.op || .28;
-    $('felt').innerHTML = `<svg viewBox="0 0 450 900"><defs>
+    $('felt').innerHTML = `<svg viewBox="0 0 450 900" preserveAspectRatio="none"><defs>
       <linearGradient id="rimG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4550"/><stop offset=".25" stop-color="#322e38"/><stop offset="1" stop-color="#0d0911"/></linearGradient>
       <radialGradient id="feltG" cx=".5" cy=".28" r=".75"><stop offset="0" stop-color="${c[0]}"/><stop offset=".55" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></radialGradient>
       ${tex ? `<pattern id="feltP" patternUnits="userSpaceOnUse" width="200" height="200"><image href="${tex}" width="200" height="200"/></pattern>` : ''}
@@ -235,16 +253,16 @@
     s.querySelector('.nm').textContent = i === HERO && !G.spectate ? heroName() : p.name;
     const lv = s.querySelector('.lv'); lv.hidden = !p.rk; if (p.rk && +lv.dataset.r !== p.rk) { lv.dataset.r = p.rk; lv.innerHTML = G.rank.huy(p.rk, 'nho'); }
     { const k = p.rk ? LumaDeo.khung(G.deo(i).fr, i === HERO && !G.spectate && G.rank ? G.rank.r() : p.rk) : '', f = s.querySelector('.avf'); if (f.dataset.k !== k) { f.dataset.k = k; f.style.backgroundImage = k ? `url(${k})` : ''; } s.classList.toggle('coKhung', !!k); }
-    s.querySelector('.stk').textContent = fmt(G.disp ? G.disp.stack[i] : t.stack);
+    s.querySelector('.stk').textContent = tien(G.disp ? G.disp.stack[i] : t.stack);
     s.classList.toggle('out', t.stack <= 0 && !(G.T.hand && G.T.hand.p[i] && !G.T.hand.done));
     s.classList.remove('empty'); s.classList.toggle('me', i === HERO && !G.spectate);
   }
   const paintAll = () => G.pos.forEach((_, i) => paintSeat(i));
-  function setStack(i) { const el = $('seat' + i) && $('seat' + i).querySelector('.stk'); if (el) el.textContent = fmt(Math.max(0, G.disp.stack[i])); }
+  function setStack(i) { const el = $('seat' + i) && $('seat' + i).querySelector('.stk'); if (el) el.textContent = tien(Math.max(0, G.disp.stack[i])); }
   function setBet(i) {
     const b = $('bet' + i), v = G.disp.bet[i];
     if (!v) { b.style.opacity = 0; DEPTH.bet(b, 0); b.querySelector('.bAmt').textContent = ''; return; }
-    DEPTH.bet(b, v, G.T.bb); b.querySelector('.bAmt').textContent = fmt(v); b.classList.toggle('big', v >= G.T.bb * 10); b.style.opacity = 1;
+    DEPTH.bet(b, v, G.T.bb); b.querySelector('.bAmt').textContent = tien(v); b.classList.toggle('big', v >= G.T.bb * 10); b.style.opacity = 1;
   }
   const chipColor = v => { const bb = G.T.bb; return v >= bb * 20 ? '#1c1921' : v >= bb * 5 ? '#9c43e5' : v >= bb * 2 ? '#62ac2a' : v >= bb ? '#dc2936' : '#2b7ec9'; };
   function setPot() {
@@ -254,16 +272,16 @@
     else {
       if (!p.firstChild) p.innerHTML = '<small>POT</small><b></b>';
       const b = p.querySelector('b'), from = G._ps || 0; G._ps = live;
-      if (from && from !== live && !LP.P.calm && window.FX) FX.count(b, from, live, 320, fmt); else b.textContent = fmt(live);
+      if (from && from !== live && !LP.P.calm && window.FX) FX.count(b, from, live, 320, tien); else b.textContent = tien(live);
       p.style.opacity = 1;
     }
     DEPTH.pile(live, G.T.bb);
   }
   function bubble(i, kind, amt) {
     const b = $('seat' + i).querySelector('.bub');
-    const label = { fold: 'FOLD', check: 'CHECK', call: 'CALL', raise: 'RAISE', bet: 'BET', allin: 'ALL-IN', sb: 'SB', bb: 'BB', turn: 'ĐẾN LƯỢT' }[kind] || kind;
+    const label = { fold: 'BỎ', check: 'XEM', call: 'THEO', raise: 'TỐ', bet: 'CƯỢC', allin: 'ALL-IN', sb: 'SB', bb: 'BB', turn: 'ĐẾN LƯỢT' }[kind] || kind;
     b.className = 'bub ' + b.dataset.side + ' ' + kind;
-    b.innerHTML = amt ? `<small>${label}</small>${fmt(amt)}` : label;
+    b.innerHTML = amt ? `<small>${label}</small>${tien(amt)}` : label;
     void b.offsetWidth; b.classList.add('on');
   }
   function clearBubbles(keepFold) { document.querySelectorAll('.seat .bub').forEach((b, i) => { if (!(keepFold && b.classList.contains('fold'))) b.classList.remove('on'); }); }
@@ -347,7 +365,7 @@
     async act(e) {
       const i = e.seat, prev = G.disp.lastAct; G.disp.lastAct = e;
       if (e.kind === 'fold') {
-        bubble(i, 'fold'); S('fold');
+        bubble(i, 'fold'); S('fold'); { const n = G.T.handNo, bb = $('seat' + i).querySelector('.bub'); setTimeout(() => { if (G.T && G.T.handNo === n && bb.classList.contains('fold')) bb.classList.remove('on'); }, 1100); }   // người đã bỏ: mờ cả ghế, không để nhãn che bàn
         $('seat' + i).classList.add('fold');
         const cs = document.querySelectorAll(`#cards .card[data-seat="${i}"]`);
         cs.forEach(c => { const m = c.style.transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px/); if (m) FX.fly(c, +m[1], +m[2], DEALER[0] - 15, DEALER[1] + 30, { dur: 320, arc: -30, s1: .6 }).then(() => c.remove()); });
@@ -415,7 +433,7 @@
         const w = e.seats[0], hand = sd.hands[w], all = hand.cards.concat(G.T.hand.board), best = K.best5(all).cards;
         document.querySelectorAll('#cards .card').forEach(c => {
           const code = +c.dataset.c, isMine = c.dataset.seat == w || c.dataset.b != null || c.dataset.sd == w;
-          c.classList.toggle('glow', c.dataset.c !== '' && isMine && best.includes(code)); c.classList.toggle('dim', c.dataset.c !== '' && !(isMine && best.includes(code)));
+          c.classList.toggle('glow', c.dataset.c !== '' && isMine && best.includes(code)); c.classList.toggle('dim', c.dataset.c !== '' && +c.dataset.seat !== HERO && !(isMine && best.includes(code)));   // bài của mình không bao giờ bị tối
         });
       }
       const each = Math.floor(e.amt / e.seats.length), ps = [], potEnd = G.disp.pot - e.amt;
@@ -433,11 +451,11 @@
       if (e.seats.length) {
         const w0 = e.seats[0], wn = w0 === HERO ? 'BẠN' : ((G.people[w0] && G.people[w0].name) || 'ĐỐI THỦ').toUpperCase();
         const hName = sd && sd.hands[w0] ? ' · ' + sd.hands[w0].name.toUpperCase() : '';
-        FX.stamp(`${wn} THẮNG${hName} +${fmt(e.amt)}`, 225, 420, heroWon ? '#ffe9a3' : '#e8f0ff');
+        FX.stamp(`${wn} THẮNG${hName} +${tien(e.amt)}`, 225, fy(410), heroWon ? '#ffe9a3' : '#e8f0ff');
       }
       e.seats.forEach((w, k) => {
         const g = each + (k < e.amt - each * e.seats.length ? 1 : 0), p = G.pos[w], el = $('seat' + w).querySelector('.stk'), from = G.disp.stack[w];
-        G.disp.stack[w] += g; FX.count(el, from, G.disp.stack[w], 700, fmt); gain(w, g);
+        G.disp.stack[w] += g; FX.count(el, from, G.disp.stack[w], 700, tien); gain(w, g);
         if (w === HERO || big) FX.coins(p[0], p[1], big ? 40 : 22);
         if (big) react('win', w);
       });
@@ -458,7 +476,7 @@
     }
   };
   function gain(i, g) {
-    const s = $('seat' + i); if (!s) return; const d = document.createElement('div'); d.className = 'gain'; d.textContent = '+' + fmt(g); s.appendChild(d); setTimeout(() => d.remove(), 2600);
+    const s = $('seat' + i); if (!s) return; const d = document.createElement('div'); d.className = 'gain'; d.textContent = '+' + tien(g); s.appendChild(d); setTimeout(() => d.remove(), 2600);
   }
   async function revealAll(hands, quick) {
     for (const [i, cards] of Object.entries(hands)) {
@@ -480,8 +498,10 @@
     const h = G.T.hand, mine = h && h.hole[HERO];
     if (!mine || h.p[HERO].folded) { $('meter').classList.remove('on'); return; }
     const all = mine.concat(G.disp.board), sc = K.evaluate(all), cat = K.category(sc);
-    const v = EQ.meter(mine, G.disp.board, 300);
-    $('meter').innerHTML = `<b>${K.CAT[cat].toUpperCase()}<u>i</u></b><div class="bar"><i style="width:${v}%"></i></div><small>${v}</small>`;
+    // không ghi con số (dễ trái với % của AI Tool): chỉ tên tay và mức. Đôi, sám nằm sẵn trên bàn thì nói rõ, vì ai cũng có
+    const v = EQ.meter(mine, G.disp.board, 300), B = G.disp.board, chung = B.length >= 3 && cat > 0 && K.category(K.evaluate(B)) === cat && (cat === 1 || cat === 3 || B.length === 5 && K.evaluate(B) === sc);
+    const [muc, en] = v < 40 ? ['Yếu', 'Weak'] : v < 70 ? ['Vừa', 'Fair'] : ['Mạnh', 'Strong'];
+    $('meter').innerHTML = `<b>${K.CAT[cat].toUpperCase()}<u>i</u></b>${chung ? '<em>Trên bàn, ai cũng có</em>' : ''}<div class="bar"><i style="width:${v}%"></i></div><small data-en="${en}">${muc}</small>`;
     $('meter').classList.add('on');
   }
   function hidePossible() { $('possible').style.opacity = 0; }
@@ -551,9 +571,9 @@
       $('preAct').hidden = true;
       $('aFold').disabled = false;
       const allinCall = L.canCall && L.toCall >= L.stack;
-      $('aCall').innerHTML = L.canCheck ? 'CHECK' : allinCall ? `ALL-IN<small>${fmt(L.toCall)} · nhấn giữ</small>` : `CALL<small>${fmt(L.toCall)}</small>`;
+      $('aCall').innerHTML = L.canCheck ? 'XEM' : allinCall ? `ALL-IN<small>${tien(L.toCall)} · nhấn giữ</small>` : `THEO<small>${tien(L.toCall)}</small>`;
       $('aRaise').disabled = !L.canRaise;
-      $('aRaise').innerHTML = !L.canRaise ? 'RAISE' : L.minTo >= L.maxTo ? `ALL-IN<small>${fmt(L.maxTo)} · nhấn giữ</small>` : L.highBet ? 'RAISE' : 'BET';
+      $('aRaise').innerHTML = !L.canRaise ? 'TỐ' : L.minTo >= L.maxTo ? `ALL-IN<small>${tien(L.maxTo)} · nhấn giữ</small>` : L.highBet ? 'TỐ' : 'CƯỢC';
       G.L = L; $('actions').classList.remove('off'); $('seat0').classList.add('turn'); bubble(HERO, 'turn'); LP.buzz('light');
       paintQuick(L); if (G.onHeroTurn && !G.tut) G.onHeroTurn(L); if (G.tut) tutGate(L);
       if (L.toCall > 0 && L.toCall >= .5 * L.stack) { S('heartbeat'); LP.buzz('mid'); } // quyết định lớn: tim đập + rung
@@ -601,22 +621,21 @@
     if (tre() && preThay && G.L.toCall !== preThay.can) return;   // chạm trễ vào "Theo 100" mà giá vừa đổi: bỏ qua
     heroResolve({ type: G.L.canCheck ? 'check' : 'call' });
   });
-  nutAllin($('aRaise'), () => G.L.canRaise && (G.L.minTo >= G.L.maxTo || $('raisePanel').classList.contains('on') && rTo >= G.L.maxTo), () => heroResolve({ type: 'raise', to: G.L.maxTo }),
-    () => { if ($('raisePanel').classList.contains('on')) toTien(); else openRaise(); });
-  // thanh tố: kéo dọc, thang bậc hai (mịn ở mức nhỏ)
-  let rTo = 0;
+  nutAllin($('aRaise'), () => G.L.canRaise && G.L.minTo >= G.L.maxTo, () => heroResolve({ type: 'raise', to: G.L.maxTo }), () => openRaise());
+  // khay tố thay chỗ hàng nút: mức có sẵn, thanh kéo ngang (thang bậc hai, mịn ở mức nhỏ), − + nửa BB, chạm số để gõ
+  let rTo = 0, go = null;   // go: chuỗi đang gõ ở bàn phím số
+  const mucTo = L => { // mức hợp vòng bài: trước flop theo BB (hoặc gấp mấy lần mức đang tố), sau flop theo pot
+    const pot = L.pot + L.toCall, bb = G.T.bb, x = n => n.toLocaleString();
+    if (!G.T.hand.board.length) { const lan = L.highBet > bb, g = lan ? L.highBet : bb; return [2.5, 3, 4].map(n => [x(n) + (lan ? '×' : 'BB'), n * g]).concat([['POT', L.highBet + L.toCall + pot]]); }
+    return [['⅓', 1 / 3], ['½', .5], ['⅔', 2 / 3], ['POT', 1]].map(([n, f]) => [n, L.highBet + L.toCall + pot * f]);
+  };
   function openRaise() {
-    const L = G.L, pot = L.pot + L.toCall, q = $('rQuick'), bb = G.T.bb; moTo = Date.now();
-    const raw = [['ALL IN', L.maxTo], ['POT', L.highBet + L.toCall + pot], ['1/2', L.highBet + L.toCall + Math.round(pot / 2)], ['4BB', 4 * bb], ['3BB', 3 * bb], ['2BB', 2 * bb], ['1BB', bb], ['MIN', L.minTo]];
-    const seen = new Set(), opts = [];
-    for (const o of raw) {
-      if (o[1] < L.minTo || o[1] > L.maxTo || seen.has(o[1])) continue;
-      seen.add(o[1]); opts.push(o);
-      if (opts.length >= 6) break;
-    }
-    q.innerHTML = opts.map(o => `<button data-to="${o[1]}">${o[0]}<small>${fmt(o[1])}</small></button>`).join('');
-    q.querySelectorAll('button').forEach(b => b.onclick = () => setRaise(+b.dataset.to));
-    setRaise(G.coachTo && G.coachTo >= L.minTo ? G.coachTo : L.minTo); $('raisePanel').classList.add('on'); S('slide');
+    const L = G.L, q = $('rQuick'), seen = new Set(); moTo = Date.now(); go = null; $('rPhim').hidden = true;
+    q.innerHTML = mucTo(L).map(([n, v]) => [n, tron(v)]).filter(([, v]) => v > L.minTo - 1 && v < L.maxTo && !seen.has(v) && seen.add(v)).map(([n, v]) => `<button type="button" data-to="${v}">${n}<small>${tien(v)}</small></button>`).join('')
+      + (G.tut ? '' : `<button type="button" id="rAll" data-notip>ALL-IN<small>nhấn giữ</small></button>`);
+    q.querySelectorAll('[data-to]').forEach(b => b.onclick = () => { S('chip', { gain: .4 }); setRaise(+b.dataset.to); });
+    if ($('rAll')) nutAllin($('rAll'), () => true, () => heroResolve({ type: 'raise', to: G.L.maxTo }));
+    $('raisePanel').classList.add('on'); setRaise(G.coachTo && G.coachTo >= L.minTo ? G.coachTo : L.minTo); S('slide');
   }
   // Tố nhanh một chạm: ½ pot, ⅔ pot, pot (all-in chỉ ở thanh tố, phải nhấn giữ). Chạm là tố luôn; nhớ mức dùng gần nhất (tô vàng).
   function quickTo(L, f) {
@@ -629,30 +648,39 @@
     const raw = [['½', .5], ['⅔', 2 / 3], ['POT', 1]], seen = new Set(), opts = [];
     for (const [n, f] of raw) { const to = quickTo(L, f); if (to >= L.maxTo || seen.has(to)) continue; seen.add(to); opts.push([n, to, n]); }
     let last = ''; try { last = localStorage.getItem('lpQuickBet') || ''; } catch (e) {}
-    q.innerHTML = opts.map(o => `<button type="button" data-to="${o[1]}" data-k="${o[2]}"${o[2] === last ? ' class="last"' : ''}>${o[0]}<small>${fmt(o[1])}</small></button>`).join('');
+    q.innerHTML = opts.map(o => `<button type="button" data-to="${o[1]}" data-k="${o[2]}"${o[2] === last ? ' class="last"' : ''}>${o[0]}<small>${tien(o[1])}</small></button>`).join('');
     q.querySelectorAll('button').forEach(b => b.onclick = () => { if (khoa()) return; try { localStorage.setItem('lpQuickBet', b.dataset.k); } catch (e) {} S('chip'); heroResolve({ type: 'raise', to: +b.dataset.to }); });
     q.classList.remove('off');
   }
   function closeRaise() { $('raisePanel').classList.remove('on'); }
+  const tron = to => { const L = G.L, h = G.T.bb / 2; to = Math.max(L.minTo, Math.min(L.maxTo, Math.round(to))); return to < L.maxTo ? Math.min(L.maxTo, Math.max(L.minTo, Math.round(to / h) * h)) : to; };
   function setRaise(to) {
-    const L = G.L; rTo = Math.max(L.minTo, Math.min(L.maxTo, Math.round(to))); if (rTo < L.maxTo) rTo = Math.max(L.minTo, Math.round(rTo / (G.T.bb / 2)) * (G.T.bb / 2));
+    const L = G.L; rTo = tron(to);
     const k = Math.sqrt((rTo - L.minTo) / Math.max(1, L.maxTo - L.minTo)), max = rTo >= L.maxTo;
-    $('rFill').style.height = (k * 100) + '%';
-    $('rVal').textContent = max ? 'ALL-IN' : fmt(rTo); $('rVal').classList.toggle('max', max); $('rOk').textContent = max ? 'GIỮ' : 'OK';
-    const vt = 6 + (1 - k) * 255; $('rVal').style.top = vt + 'px'; $('rTip').style.top = Math.min(548, 388 + vt - 24) + 'px';
-    $('rTip').innerHTML = `${L.highBet ? 'Raise to' : 'Bet'}<b>${max ? 'ALL-IN' : fmt(rTo)}</b>`;
-    if ($('raisePanel').classList.contains('on')) $('aRaise').innerHTML = max ? 'ALL-IN<small>nhấn giữ</small>' : `${L.highBet ? 'RAISE' : 'BET'}<small>${fmt(rTo)}</small>`;
+    $('rFill').style.width = $('rNum').style.left = k * 100 + '%';
+    $('rTrack').setAttribute('aria-valuenow', rTo); $('rTrack').setAttribute('aria-valuemin', L.minTo); $('rTrack').setAttribute('aria-valuemax', L.maxTo);
+    $('rAmt').textContent = go != null ? go || '0' : tien(rTo); $('rBB').textContent = G.theoBB ? fmt(rTo) : (Math.round(rTo / G.T.bb * 10) / 10).toLocaleString() + ' BB';
+    $('rOk').innerHTML = max ? 'ALL-IN<small>nhấn giữ</small>' : `${L.highBet ? 'TỐ' : 'CƯỢC'}<small>${tien(rTo)}</small>`; $('rOk').classList.toggle('max', max);
+    document.querySelectorAll('#rQuick [data-to]').forEach(b => b.classList.toggle('chon', +b.dataset.to === rTo));
   }
   (function () {
     const tr = $('rTrack'); let on = false, lastStep = 0;
-    const at = e => { const r = tr.getBoundingClientRect(), k = 1 - Math.max(0, Math.min(1, (e.clientY - r.top - 30) / (r.height - 90))), L = G.L;
-      setRaise(L.minTo + k * k * (L.maxTo - L.minTo)); const st = Math.round(k * 20); if (st !== lastStep) { lastStep = st; S('chip', { gain: .35, rate: .8 + k * .6 }); } };
-    tr.onpointerdown = e => { if (e.target.id === 'rOk') return; on = true; tr.setPointerCapture(e.pointerId); at(e); };
+    const at = e => { const r = tr.getBoundingClientRect(), k = Math.max(0, Math.min(1, (e.clientX - r.left - 8) / (r.width - 16))), L = G.L; if (!L) return;
+      setRaise(L.minTo + k * k * (L.maxTo - L.minTo)); const st = Math.round(k * 20); if (st !== lastStep) { lastStep = st; S('chip', { gain: .35, rate: .8 + k * .6 }); LP.buzz('light'); } };
+    tr.onpointerdown = e => { on = true; try { tr.setPointerCapture(e.pointerId); } catch (x) {} at(e); };
     tr.onpointermove = e => { if (on) at(e); };
-    tr.onpointerup = () => { on = false; };
-    nutAllin($('rOk'), () => rTo >= G.L.maxTo, () => heroResolve({ type: 'raise', to: G.L.maxTo }), toTien);
-    // đóng thanh tố mà không tố: nút ✕ hoặc chạm mặt bàn
-    const dong = () => { if (!$('raisePanel').classList.contains('on')) return; closeRaise(); S('tap'); const L = G.L; $('aRaise').innerHTML = L.highBet ? 'RAISE' : 'BET'; };
+    tr.onpointerup = tr.onpointercancel = () => { on = false; };
+    const buoc = d => { S('tap'); setRaise(rTo + d * G.T.bb / 2); };
+    tr.onkeydown = e => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (d) { e.preventDefault(); buoc(d); } };
+    $('rTru').onclick = () => buoc(rTo >= G.L.maxTo && G.L.maxTo % (G.T.bb / 2) ? -.5 : -1); $('rCong').onclick = () => buoc(1);
+    // bàn phím số của game (bàn phím máy che mất bàn và làm co khung)
+    const P = $('rPhim'); P.innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, '⌫', 0, '✓'].map(k => `<button type="button" data-p="${k}"${k === '⌫' ? ' aria-label="Xóa"' : k === '✓' ? ' aria-label="Xong"' : ''}>${k}</button>`).join('');
+    const xongGo = () => { if (go == null) return; const v = +go; go = null; P.hidden = true; setRaise(v || rTo); };
+    $('rSo').onclick = () => { if (go != null) return xongGo(); S('tap'); go = ''; P.hidden = false; $('rAmt').textContent = '0'; };
+    P.onclick = e => { const k = e.target.dataset.p; if (!k) return; S('tap'); if (k === '✓') return xongGo(); go = k === '⌫' ? go.slice(0, -1) : (go + k).slice(0, 12).replace(/^0+/, ''); const g = go; if (+g >= G.L.minTo) setRaise(+g); $('rAmt').textContent = g ? (+g).toLocaleString() : '0'; };
+    nutAllin($('rOk'), () => go == null && rTo >= G.L.maxTo, () => heroResolve({ type: 'raise', to: G.L.maxTo }), () => { if (go != null) return xongGo(); toTien(); });
+    // đóng khay mà không tố: nút Quay lại hoặc chạm mặt bàn
+    const dong = () => { if (!$('raisePanel').classList.contains('on')) return; closeRaise(); S('tap'); };
     $('rDong').onclick = dong;
     $('table').addEventListener('click', e => {
       if (e.target.closest('button,.seat,input,label,a,#raisePanel>*,#coachP,#chatP,#handsP,#miniDrop,#thrCard,#seatMenu,#tipPick,#chPan')) return;
@@ -672,7 +700,7 @@
     if (G.pre && (G.pre.no !== G.T.handNo || G.pre.k === 'theo' && !preOk(G.pre))) G.pre = null;
     const can = Math.max(0, H.highBet - p.bet); preThay = { hb: H.highBet, st: H.street, can };
     $('preCA').parentNode.hidden = can > 0 && can >= s.stack;   // theo là hết chip: phải tự nhấn giữ ở lượt mình
-    $('preCAt').textContent = can ? 'Theo ' + fmt(can) : 'Xem'; syncPre(); $('preAct').hidden = false;
+    $('preCAt').innerHTML = can ? 'Theo ' + tien(can) : '<span data-en="Check">Xem</span>'; syncPre(); $('preAct').hidden = false;
   }
   $('preCF').onchange = e => { G.pre = e.target.checked ? { k: 'cf', no: G.T.handNo } : null; syncPre(); };
   $('preCA').onchange = e => { G.pre = e.target.checked && preThay ? { k: 'theo', no: G.T.handNo, hb: preThay.hb, st: preThay.st } : null; syncPre(); };
@@ -1253,8 +1281,8 @@
   G.openQuests = () => G.goPlaza('quests');   // Nhiệm vụ chung mọi game nằm ở Plaza
 
   // ---------- khởi động ----------
-  function fit() { const bh = window.PWA ? PWA.barH() : 0; document.documentElement.style.setProperty('--barH', bh + 'px'); const w = innerWidth, h = innerHeight - bh; let k = w / 450, H = h / k; if (H < 900) { k = h / 900; H = 900; } if (H > 1060) H = 1060;   // khung điện thoại dọc: rộng 450, cao 900–1060 theo màn
-    const st = $('stage').style; st.setProperty('--k', k); st.setProperty('--sh', H.toFixed(1) + 'px'); }
+  function fit() { const bh = window.PWA ? PWA.barH() : 0; document.documentElement.style.setProperty('--barH', bh + 'px'); const w = innerWidth, h = innerHeight - bh; let k = w / 450, H = h / k; if (H < 800) { k = h / 800; H = 800; } if (H > 1060) H = 1060;   // khung điện thoại dọc: rộng 450, cao 800–1060 theo màn; dưới 900 thì bàn dồn các hàng ghế (fy)
+    const st = $('stage').style; st.setProperty('--k', k); st.setProperty('--sh', H.toFixed(1) + 'px'); thap = Math.max(0, 900 - Math.floor(H)); xepLai(); }
   addEventListener('resize', fit);
   addEventListener('storage', e => { if (e.key === K_SW && pullSW() && !$('lobby').hidden) paintLobby(); });
   addEventListener('pageshow', () => { if (pullSW() && !$('lobby').hidden) paintLobby(); });
@@ -1288,7 +1316,7 @@
   G.files = () => { const f = {}; SFX_NAMES.concat(NEM_SFX).forEach(n => f[n] = [0, 1, 2].map(k => `audio/sfx-${n}-${k}.mp3`)); return f; };
   // tiếng ném đồ (Stable Audio 3, tools/am-thanh/dot-nem.json); thiếu tệp thì nem.js dùng âm tổng hợp
   const NEM_SFX = ['bay', 'rose', 'kiss', 'tomato', 'egg', 'beer', 'champagne', 'bomb', 'cake'].map(n => 'nem-' + n);
-  G.api = { heroName, tenGui, heroArt, esc, K, ECO, makeCard, setFace, W: () => W, saveW, fmt, S, today, panel, paintLobby, startSession, ART, avatarStyle, HERO, wait: FX.wait };
+  G.api = { heroName, tenGui, heroArt, esc, K, ECO, makeCard, setFace, W: () => W, saveW, fmt, tien, fy, S, today, panel, paintLobby, startSession, ART, avatarStyle, HERO, wait: FX.wait };
   // cho bàn online (game/online.js): dùng lại bàn này, chỉ thay nguồn sự kiện
   G.int = { loop, addBot, removeBot, seatedN, paintSeat, buildTable, paintAll, animate, heroTurn, cancelHero: () => { if (heroResolve) heroResolve(null); }, show, toLobby, makeCard, setFace, place, holePos, boardX, get BOARD_Y() { return BOARD_Y; }, betPos, setBet, setPot, setStack, ring, clearBubbles, updateMeter, updatePossible, hidePossible, updateInfo, revealAll, syncPre, paintPre, SEATS, CENTER, lerp, TURN_MS };
   window.__lp = { G, TB, W: () => W, startSession, toLobby, MD };

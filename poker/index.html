@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="kit/kit.css">
 <link rel="stylesheet" href="game/game.css?v=43">
 <link rel="stylesheet" href="game/rank.css?v=2">
+<link rel="stylesheet" href="game/ban.css?v=1">
 <link rel="stylesheet" href="game/plaza-bridge.css?v=2">
 <link rel="stylesheet" href="../kit/aaa.css?v=171">
 <link rel="stylesheet" href="../kit/look.css?v=3">
@@ -123,8 +124,10 @@
   <div id="tbar"><button id="tLeave" aria-label="Rời bàn"><svg class="li"><use href="#li-back"/></svg></button><button id="tSet" aria-label="Cài đặt">⚙</button><div class="info" id="tInfo"></div></div>
   <div id="tHint" hidden></div><button id="sngGo" hidden></button><div id="seatMenu" hidden></div><div id="onNet" hidden>Mất kết nối · đang nối lại…</div><div id="onWait" hidden>Bàn đủ người · bạn đang chờ ghế, vào từ ván sau</div>
   <div id="preAct" hidden><label><input type="checkbox" id="preCF">Xem / Bỏ</label><label><input type="checkbox" id="preCA"><span id="preCAt">Xem</span></label></div>
-  <div id="raisePanel"><div id="rTip"></div><div id="rQuick"></div><div id="rTrack"><div id="rFill"></div><div id="rVal"></div><button id="rOk" data-notip>OK</button></div><button type="button" id="rDong" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button></div>
-  <div id="actions" class="off"><button id="aFold">FOLD</button><button id="aCall" data-notip>CHECK</button><button id="aRaise" data-notip>RAISE</button></div>
+  <div id="raisePanel"><div id="rPhim" hidden></div><div id="rQuick" role="group" aria-label="Mức tố"></div>
+    <div class="rKeo"><button type="button" id="rTru" aria-label="Bớt nửa BB">−</button><div id="rTrack" role="slider" tabindex="0" aria-label="Số chip tố"><div id="rFill"></div><i id="rNum"></i></div><button type="button" id="rCong" aria-label="Thêm nửa BB">+</button></div>
+    <div class="rCuoi"><button type="button" id="rDong">Quay lại</button><button type="button" id="rSo" aria-label="Gõ số chip"><b id="rAmt"></b><small id="rBB"></small></button><button type="button" id="rOk" data-notip></button></div></div>
+  <div id="actions" class="off"><button id="aFold">BỎ</button><button id="aCall" data-notip>XEM</button><button id="aRaise" data-notip>TỐ</button></div>
   <div id="quickBet" class="off" role="group" aria-label="Tố nhanh"></div>
   <div id="handEnd" hidden></div>
   <div id="tutBox" hidden></div>
