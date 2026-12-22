@@ -241,16 +241,40 @@ svg{display:block}
 .khach.vao .mon,.khach.vao .them{animation:fadeIn .3s .12s backwards}
 @keyframes khachVui{40%{transform:translateY(-9px) scale(1.05)}}
 @keyframes khachVao{from{transform:translateX(46px) scale(.86);opacity:0}}
-/* hai lối vào mỗi ngày luôn nằm trên bản đồ, không cuộn mất; phần thưởng đính ở góc hình */
-.lvMoi{flex:none;width:432px;display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:2px}
-.lvMoi .dailyBtn{position:relative;width:auto;margin:0;padding:4px 2px 4px 6px;gap:8px;border:0}
-.lvMoi .dailyBtn .banh,.lvMoi .dailyBtn .ng{width:66px;height:66px;margin:-2px 0}
-.lvMoi .dailyBtn small{font-size:12px}
-.lvMoi .dailyBtn .dRw{position:absolute;left:28px;bottom:2px;font-size:15px;gap:2px}
+/* ba lối vào khác luôn nằm trên bản đồ, không cuộn mất; phần thưởng đính ở góc hình */
+.lvMoi{flex:none;width:432px;display:grid;grid-template-columns:repeat(3,1fr);margin-top:2px}
+.lvMoi .dailyBtn{position:relative;width:auto;min-height:96px;margin:0;padding:0;gap:2px;border:0;flex-direction:column;justify-content:flex-end}
+.lvMoi .dailyBtn .banh,.lvMoi .dailyBtn .ng{width:60px;height:60px;margin:0}
+.lvMoi .dailyBtn .dTx{flex:none;align-items:center;gap:2px;text-align:center}
+.lvMoi .dailyBtn b{font-size:14px;letter-spacing:0;white-space:nowrap}
+.lvMoi .dailyBtn small{font-size:12px;white-space:nowrap}
+.lvMoi .dailyBtn .dRw{position:absolute;left:50%;margin-left:12px;top:36px;font-size:15px;gap:2px}
 .lvMoi .dailyBtn .goldDot{width:18px;height:18px}
-.lvMoi .dailyBtn b{white-space:nowrap}
+.khayBtn .kh{width:84px;height:36px;margin-bottom:10px;background:url(../img/menu-hero.webp?v=1) -47px -5px/133px auto no-repeat;filter:drop-shadow(0 4px 6px #000);
+  clip-path:polygon(9px 0,76px 0,80px 3px,84px 30px,83px 34px,79px 35px,4px 35px,1px 34px,0 30px,5px 3px)}
+/* chọn câu */
+.kDau{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;text-shadow:var(--tsh)}
+.kDau b{font:900 20px/1.1 "Be Vietnam Pro",sans-serif;color:#ffeac0}
+.kDau small{font:600 13px/1.2 "Be Vietnam Pro",sans-serif;color:var(--dim)}
+.kSec{flex:none;width:420px;display:flex;flex-direction:column;align-items:center;padding-bottom:10px}
+.kLuoi{display:grid;grid-template-columns:repeat(6,66px);gap:6px 4px;margin-top:8px}
+.kLuoi button{position:relative;display:flex;flex-direction:column;align-items:center;min-height:78px}
+.kLuoi button:disabled{opacity:.55}
+.kLuoi .vien{background-position:100% 0}.kLuoi button:disabled .vien{background-position:0 0}
+.kLuoi b{position:relative;margin-top:-11px;font:900 17px/1 "Be Vietnam Pro",sans-serif;color:#fff6e2;text-shadow:0 0 3px #000,0 1px 3px #000,0 2px 8px #000}
+.kLuoi .won b{color:#9ef08a}
+.kLuoi .dang::before{content:'';position:absolute;left:-9px;top:-10px;width:84px;height:84px;border-radius:50%;background:radial-gradient(circle,rgba(255,222,130,.7),rgba(255,190,80,.22) 55%,transparent 70%);z-index:-1}
+.kLuoi button{z-index:0}
+/* lúc giải: hình màu nhỏ lại cho đủ năm màu một hàng */
+.cd .bbStars{display:none}.cd .bbScore{flex-direction:row}
+.cd .bbScore b{font-size:20px}
+.cd .bbHud{--ic:clamp(48px,calc(var(--sh,900px)*.1 - 32px),62px)}
+.bbBar .goi{opacity:1;animation:goiHoan 1s ease-in-out infinite}
+@keyframes goiHoan{50%{transform:scale(1.22);filter:drop-shadow(0 0 10px #ffd66b)}}
+@media (prefers-reduced-motion:reduce){.bbBar .goi{animation:none}}
 .tiemBtn .ng{flex:none;background:center/cover no-repeat;-webkit-mask:radial-gradient(50% 58% at 50% 54%,#000 62%,transparent);mask:radial-gradient(50% 58% at 50% 54%,#000 62%,transparent)}
 .tiemKq{display:flex;align-items:center;gap:12px}
 .tiemKq svg{width:58px;height:58px;fill:var(--amber);filter:drop-shadow(0 3px 6px #000)}
 .tiemKq b{font:900 84px/1 "Be Vietnam Pro",sans-serif;color:var(--amber);text-shadow:0 3px #6b2a14,0 0 26px rgba(251,197,67,.5);font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){.khach *{animation:none!important;transition:none!important}}
+#undoN:empty{display:none}

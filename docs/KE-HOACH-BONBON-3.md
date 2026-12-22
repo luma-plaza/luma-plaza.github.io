@@ -1,6 +1,6 @@
 # LUMA BONBON: thêm chế độ chơi (bản 3)
 
-Lập 23/12/2026, trên bản `lpz-v357`. **Đang chờ Sếp chọn, chưa viết mã.** Nối tiếp `KE-HOACH-BONBON-2.md`.
+Lập 23/12/2026, trên bản `lpz-v357`. **Sếp bảo làm hết (23/12/2026). Đã làm A và B, chưa lên web; Sếp chưa chơi thử trên điện thoại.** Khác kế hoạch: khách dùng chân dung nhân vật Plaza sẵn có nên không đặt hình mới; lượt thưởng +3/+4 (máy tự chơi cho thấy +3/+6 làm ván dài nửa tiếng); mở cả hai sau màn 5; Khay câu đố giải 8 câu thì mở khay kế. Nối tiếp `KE-HOACH-BONBON-2.md`.
 
 ## 1. Vì sao cần
 
