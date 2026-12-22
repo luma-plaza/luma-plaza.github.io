@@ -113,6 +113,8 @@ LpLang.add({
   "Đá chắn cả làn: không nhảy được, hãy đổi làn sớm.": "Rocks block the whole lane: you can't jump them, change lanes early.",
   "Sứa": "Jellyfish",
   "Sứa trôi ngang: nhìn trước làn và đổi làn sớm một nhịp.": "Jellyfish drift sideways: watch the lane ahead and switch a beat early.",
+  "Cá mập": "Shark",
+  "Cá mập lao ngang: thấy vệt đỏ trên làn nào thì rời làn đó ngay.": "Sharks dash across: leave any lane with a red streak right away.",
   "Tường khúc cua": "Turn wall",
   "Khúc cua: vuốt đúng hướng mũi tên khi vạch sáng tới gần.": "Turns: swipe the arrow's way as the glowing line nears.",
 
@@ -210,7 +212,7 @@ LpLang.add({
   "MÉT": "METERS",
   "Mốc 500 m": "Goal 500 m",
   "Vàng ngày 0/35": "Daily Gold 0/35",
-  "Vuốt trái/phải đổi làn và cua ở khúc quanh · lên nhảy · xuống lặn": "Swipe left/right to change lanes and turn · up to jump · down to dive",
+  "Vuốt ngang đổi làn, lên nhảy, xuống lặn": "Swipe sideways to switch, up to jump, down to dive",
   "Bỏ qua hướng dẫn": "Skip tutorial",
   "LUMA SWIM — Bơi Dưới Nước": "LUMA SWIM — Underwater Run"
 });

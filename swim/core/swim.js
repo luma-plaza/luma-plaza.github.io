@@ -19,10 +19,10 @@
     guppy:    {name: 'Cá Bảy Màu',    text: 'Đổi làn nhanh hơn',            lane: .11},
     goldfish: {name: 'Cá Vàng',       text: 'Ngọc trai đáng giá gấp rưỡi',  pearl: 1.5},
     neon:     {name: 'Cá Neon',       text: 'Bất tử lâu hơn sau va chạm',   invul: 2.3},
-    betta:    {name: 'Cá Betta',      text: 'Bất tử lâu hơn, đổi làn nhanh', invul: 1.9, lane: .13},
+    betta:    {name: 'Cá Betta',      text: 'Bất tử lâu hơn, đổi làn nhanh', invul: 1.9, lane: .105},
     angel:    {name: 'Cá Thiên Thần', text: 'Nhảy cao hơn',                 jh: 2.1},
     koi:      {name: 'Cá Koi',        text: 'Nhảy cao, ngọc trai gấp rưỡi', jh: 2.0, pearl: 1.5},
-    discus:   {name: 'Cá Đĩa',        text: 'Đổi làn nhanh, bất tử lâu',    lane: .12, invul: 1.9},
+    discus:   {name: 'Cá Đĩa',        text: 'Đổi làn nhanh, bất tử lâu',    lane: .10, invul: 1.9},
     arowana:  {name: 'Cá Rồng',       text: 'Ngọc trai gấp đôi',            pearl: 2}
   };
   /* Màu biến dị của cá làm kỹ năng mạnh hơn (Mở hộp ở Hồ Cá): hệ số nhân phần chênh so với mặc định */
@@ -41,7 +41,7 @@
   /* Số liệu kỹ năng: mỗi dòng "nhãn: giá trị của cá này" kèm giá trị của cá thường cùng loài để so sánh */
   function perkStats(id, power) {
     const p = perkOf(id, power), b = perkOf(id, 1), o = [];
-    if (p.lane) o.push({label: 'Đổi làn', val: _n(p.lane) + ' giây', base: _n(b.lane) + ' giây'});
+    if (p.lane) o.push({label: 'Đổi làn', val: _n(p.lane, 3) + ' giây', base: _n(b.lane, 3) + ' giây'});
     if (p.invul) o.push({label: 'Bất tử sau va chạm', val: _n(p.invul, 1) + ' giây', base: _n(b.invul, 1) + ' giây'});
     if (p.jh) o.push({label: 'Nhảy cao', val: _n(p.jh, 1) + ' m', base: _n(b.jh, 1) + ' m'});
     if (p.pearl) o.push({label: 'Ngọc trai', val: '×' + _n(p.pearl), base: '×' + _n(b.pearl)});
@@ -86,7 +86,13 @@
   }
   const speedMult = (s, g) => zoneAt(s, g) === 'current' ? 1.18 : 1;
 
-  function newGame(rng, perkId, power, rngS) {
+  /* Ngọc trai theo vùng: hang nhiều hơn hẳn (đúng lời hứa ở ngã rẽ), nơi khác ít đi, tổng cả ván gần như cũ. trail = vệt n viên dẫn qua làn trống, side = viên lẻ làn bên.
+     Chỉ đổi NGƯỠNG so với số ngẫu nhiên, không đổi số lần gọi rng: đường và chướng ngại giữ nguyên. */
+  const PEARL_FLAT = {trail: .7, side: .5, n: 3}, PEARL_ZONE = {cave: {trail: .97, side: .7, n: 4}, reef: {trail: .42, side: .2, n: 3}, current: {trail: .42, side: .2, n: 3}};
+  const DAILY_ZONE_FROM = '2026-12-24';                      // thử thách ngày dùng luật ngọc mới từ ngày này, để không đổi đường giữa ngày
+  const pearlRate = (g, z) => g.flatPearl ? PEARL_FLAT : PEARL_ZONE[zoneAt(z, g)];
+
+  function newGame(rng, perkId, power, rngS, opt) {
     rng = rng || Math.random;
     const g = {
       rng, rngS: rngS || rng, t: 0, dist: 0, bonus: 0, pearls: 0, hearts: HEARTS, invul: 0, over: false,
@@ -95,7 +101,7 @@
       obs: [], nextZ: 22, events: [], rowId: 0,
       turns: [], segs: [{s0: 0, x: 0, z: 0, h: 0}], nextTurnS: TURN_FIRST, noTurns: false,
       tier: 0, elev: 0, pitch: 0, decks: [], nextDeckS: 96, boostT: 0,
-      chosenZone: null, zoneUntil: 0
+      chosenZone: null, zoneUntil: 0, flatPearl: !!(opt && opt.flatPearl)
     };
     gen(g);
     return g;
@@ -104,7 +110,7 @@
   /* Thử thách ngày: cùng hạt giống cho mọi người (hai bộ ngẫu nhiên riêng: hàng chướng ngại và cấu trúc cua/cầu, để không lệch theo nhịp khung hình) */
   function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   const daySeed = day => { let h = 2166136261; for (const ch of String(day)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
-  function dailyGame(day) { const s = daySeed(day), g = newGame(mulberry(s), 'none', 1, mulberry(s ^ 0x9E3779B9)); g.daily = true; return g; }
+  function dailyGame(day) { const s = daySeed(day), g = newGame(mulberry(s), 'none', 1, mulberry(s ^ 0x9E3779B9), {flatPearl: String(day) < DAILY_ZONE_FROM}); g.daily = true; return g; }
   const dailyAvailable = (save, day) => !save.daily || save.daily.day !== day || !save.daily.started;
   function dailyStart(save, day) { if (!dailyAvailable(save, day)) return false; save.daily = {day, started: true, score: 0, done: false}; return true; }
   const laneX = l => l * LANE_W;
@@ -160,7 +166,11 @@
         }
       }
     }
-    if (t.fork) { g.chosenZone = dir < 0 ? t.leftZone : t.rightZone; g.zoneUntil = t.s + 140; }
+    if (t.fork) {
+      g.chosenZone = dir < 0 ? t.leftZone : t.rightZone; g.zoneUntil = t.s + 140;
+      if (g.chosenZone === 'cave' && !g.flatPearl) for (const w of g.rows || [])      // hàng sau ngã rẽ đã sinh trước khi chọn: bù vệt ngọc cho hang
+        if (w.z > t.s && !g.obs.some(o => o.type === 'pearl' && o.row === -w.row)) trailPearls(g, w.z, w.free, w.row, PEARL_ZONE.cave.n);
+    }
     t.done = t.ok = true; g.bonus += 10; g.events.push({e: 'turn', dir, fork: !!t.fork, zone: t.fork ? g.chosenZone : null}); return true;
   }
   function genDecks(g) {
@@ -191,6 +201,7 @@
       }
     }
   }
+  const trailPearls = (g, z, lane, row, n) => { const d = n > 3 ? 1.7 : 2.2; for (let k = 1; k <= n; k++) if (!inZone(g, z - d * k - 1)) g.obs.push({z: z - d * k - 1, lane, type: 'pearl', row: -row, hit: false}); };
   const ITEM_P = .13;
   /* Thư viện mẫu hàng chướng ngại: mỗi mẫu là một dãy "làn trống" đi liền kề nhau để luôn có đường; sau mỗi mẫu có một hàng thở (thưa). */
   function nextRow(g) {
@@ -229,9 +240,10 @@
         const o = g.obs[g.obs.length - 1];
         if (sp.dyn === 'shark') { o.type = 'shark'; o.dyn = 'shark'; o.to = free; } else { o.type = 'rock'; o.dyn = 'roll'; }
       }
-      (g.rows = g.rows || []).push({z, free, all: !!sp.all}); if (g.rows.length > 600) g.rows.shift();
-      for (const l of [-1, 0, 1]) if (!use.includes(l) && l !== free && r() < .5 && !inZone(g, z)) g.obs.push({z, lane: l, type: 'pearl', row, hit: false});
-      if (r() < .7) for (let k = 1; k <= 3; k++) if (!inZone(g, z - 2.2 * k - 1)) g.obs.push({z: z - 2.2 * k - 1, lane: free, type: 'pearl', row: -row, hit: false});   // vệt ngọc dẫn qua làn trống
+      (g.rows = g.rows || []).push({z, free, row, all: !!sp.all}); if (g.rows.length > 600) g.rows.shift();
+      const pr = pearlRate(g, z);
+      for (const l of [-1, 0, 1]) if (!use.includes(l) && l !== free && r() < pr.side && !inZone(g, z)) g.obs.push({z, lane: l, type: 'pearl', row, hit: false});
+      if (r() < pr.trail) trailPearls(g, z, free, row, pr.n);   // vệt ngọc dẫn qua làn trống
       if (g.dist > 40 && r() < .14 && !inZone(g, z)) g.obs.push({z, lane: free, type: 'ring', row: -row, hit: false});   // vòng tăng tốc hoàng kim ở làn trống
       if (g.dist > 100 && !inZone(g, z + 5.5) && r() < ITEM_P) {   // vật phẩm hỗ trợ trong ván (nhặt được, không mua)
         const q = r(), kind = q < .45 ? 'shield' : q < .9 ? 'magnet' : 'star';
