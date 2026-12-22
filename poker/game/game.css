@@ -1703,6 +1703,12 @@ html body #stage .mgx .li{width:26px;height:26px;stroke-width:2.6;filter:drop-sh
 .sled small .chipI{width:13px;height:13px;vertical-align:-2px;background:var(--chipimg,url(../../img/chip.webp)) center/contain no-repeat;box-shadow:none}
 html body #stage #pfClose,html body #stage #biClose,html body #stage #ciClose{width:44px!important;height:44px!important;min-height:44px}
 
+/* chọn ngôn ngữ (kit/i18n.js xử lý bấm) */
+.langRow{display:flex;align-items:center;gap:8px;margin:8px 0 6px}
+.langRow .ib{width:22px;height:22px;flex:none;color:var(--gold-2,#e7c46a);fill:none;stroke:currentColor;stroke-width:1.6}
+.langRow button{flex:1;min-height:44px;border-radius:12px;font:700 14px/1 var(--font,system-ui);opacity:.6}
+html[lang=vi] .langRow [data-lang=vi],html[lang=en] .langRow [data-lang=en]{opacity:1;box-shadow:inset 0 0 0 2px var(--gold-2,#e7c46a)}
+
 /* Bot giống người (22/12): bài úp lúc so bài, ghế đang chờ người nhận lời, nút khoe bài sau ván (chữ nổi, không hộp) */
 #cards .card.mucked{opacity:.32;filter:grayscale(.7);transition:opacity .4s,filter .4s}
 .seat.inviting .av .plus.dots{display:grid;place-items:center;height:100%;font:800 22px/1 var(--display);letter-spacing:.08em;color:var(--gold-1);animation:invDot 1.1s ease-in-out infinite}
@@ -1711,3 +1717,8 @@ html body #table #handEnd .heShow{display:inline-flex;align-items:center;justify
   color:#ffe9a3!important;font:800 15px/1 var(--display);letter-spacing:.08em;text-shadow:0 1px 3px #000,0 0 12px rgba(242,187,72,.6)!important;border-bottom:2px solid rgba(242,187,72,.65)!important}
 html body #table #handEnd .heShow svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 html body #table #handEnd .heShow.done{opacity:.45}
+.numRow b.ib{display:grid;place-items:center;font:800 18px/1 var(--font,system-ui);color:var(--gold-2,#e7c46a)}
+html[data-num=dot] .numRow [data-num=dot],html[data-num=comma] .numRow [data-num=comma]{opacity:1;box-shadow:inset 0 0 0 2px var(--gold-2,#e7c46a)}
+/* số trong ví: màu đặc (xem kit/aaa.css) */
+html body .purse b{background:none!important;color:#ffe39a!important;-webkit-text-fill-color:#ffe39a!important;filter:none!important;text-shadow:0 1px 1px #000,0 0 6px rgba(0,0,0,.9)!important}
+html body .ltop .purse span:last-child b{color:#9ff2bf!important;-webkit-text-fill-color:#9ff2bf!important}

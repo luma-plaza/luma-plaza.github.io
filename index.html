@@ -2,6 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<script src="kit/i18n.js?v=5"></script><script src="kit/lang/en-chung.js?v=3"></script><script src="kit/lang/en-plaza.js?v=3"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0d0911">
 <meta name="description" content="LUMA Plaza — siêu game nhiều thế giới dùng chung ví Vàng, bạn bè và tài khoản Google.">
@@ -16,8 +17,8 @@
 <title>LUMA PLAZA</title>
 <link rel="preload" href="fonts/baloo2-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="kit/kit.css?v=97">
-<link rel="stylesheet" href="plaza/plaza.css?v=137">
-<link rel="stylesheet" href="kit/aaa.css?v=164">
+<link rel="stylesheet" href="plaza/plaza.css?v=139">
+<link rel="stylesheet" href="kit/aaa.css?v=166">
 <script src="kit/fullscreen.js?v=1"></script>
 <script src="kit/dragscroll.js?v=1"></script>
 <script src="kit/goldfx.js?v=1"></script>
@@ -83,7 +84,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
 <span id="vaultInfo" hidden></span><span id="syncTag" hidden></span>
     </div>
 
-    <div id="lpVer" style="text-align:center;padding:4px 0 6px;font:600 10.5px/1 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:.05em;color:rgba(255,244,210,.52);text-shadow:0 1px 3px #000">v0.3.0 · build lpz-v295</div>
+    <div id="lpVer" style="text-align:center;padding:4px 0 6px;font:600 10.5px/1 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:.05em;color:rgba(255,244,210,.52);text-shadow:0 1px 3px #000">v0.3.0 · build lpz-v301</div>
     <!-- Thanh 5 thẻ đáy ghi rõ Plaza -->
     <nav id="ltabs" aria-label="Điều hướng LUMA Plaza">
       <button data-tab="vault"><span class="ti" style="background-image:url(img/i6-chest.webp)"></span>Kho Vàng</button>
@@ -176,6 +177,8 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
         </div>
       </div>
       <div class="tgls"><label class="tgl" title="Hướng dẫn gợi ý"><input type="checkbox" id="oGuide" aria-label="Hướng dẫn gợi ý"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></label><label class="tgl" title="Âm thanh hiệu ứng"><input type="checkbox" id="oSfx" aria-label="Âm thanh hiệu ứng"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></label><label class="tgl" title="Nhạc nền"><input type="checkbox" id="oMusic" aria-label="Nhạc nền"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></label><label class="tgl" title="Rung phản hồi"><input type="checkbox" id="oHap" aria-label="Rung phản hồi"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 8v8M20 8v8M2 11v2M22 11v2"/></svg></label><label class="tgl" title="Giảm chuyển động"><input type="checkbox" id="oCalm" aria-label="Giảm chuyển động"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9c3-3 6 3 9 0s6 3 9 0M3 15c3-3 6 3 9 0s6 3 9 0"/></svg></label></div>
+      <div class="langRow" role="group" aria-label="Ngôn ngữ · Language" data-noi18n><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><button type="button" data-lang="vi">Tiếng Việt</button><button type="button" data-lang="en">English</button></div>
+      <div class="langRow numRow" role="group" aria-label="Cách viết số · Number format" data-noi18n><b class="ib" aria-hidden="true">#</b><button type="button" data-num="dot">19.000</button><button type="button" data-num="comma">19,000</button></div>
       <div class="vols"><label class="vrow" title="Âm lượng nhạc"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><input type="range" class="vol" id="oMvol" min="0" max="100" step="5" aria-label="Âm lượng nhạc"></label><label class="vrow" title="Âm lượng hiệu ứng"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><input type="range" class="vol" id="oSvol" min="0" max="100" step="5" aria-label="Âm lượng hiệu ứng"></label></div>
       <div class="acts">
         <button id="btnFullscreen" aria-label="Toàn màn hình"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Toàn màn hình</span></button>
@@ -300,6 +303,6 @@ if(!two){if(enter)s.setItem('lpExit',enter);location.replace('sanh3d/index.html'
 <script src="plaza/webbar.js"></script>
 <script src="kit/quests.js?v=7"></script>
 <script src="kit/icons.js?v=4"></script>
-<script src="plaza/plaza.js?v=149"></script>
+<script src="plaza/plaza.js?v=151"></script>
 </body>
 </html>

@@ -476,7 +476,7 @@
   function rvInfo(sp, variant) {
     const S = window.SWIM_CORE, pw = S && S.VARIANT_POWER ? (S.VARIANT_POWER[variant] || 1) : 1;
     const perk = S && S.PERKS[sp.id], stats = S ? S.perkStats(sp.id, pw) : [];
-    const price = +(sp.sell * A.VARIANTS[variant].mult).toFixed(2), fmtN = x => String(x).replace('.', ',');
+    const price = +(sp.sell * A.VARIANTS[variant].mult).toFixed(2), fmtN = x => String(x).replace('.', window.LpLang ? LpLang.dec : ',');
     const food = A.foodById(sp.food), role = sp.predator ? 'Săn cá nhỏ khi đói' : sp.prey ? 'Cá mồi (dễ bị ăn)' : 'Hiền, ở yên';
     const skill = perk ? `<div class="rvSk"><small>KỸ NĂNG KHI BƠI Ở SWIM</small><b>${esc(perk.text)}</b>${stats.map(x => `<span>${esc(x.label)}: <em>${esc(x.val)}</em>${pw > 1 ? ' <i>(cá thường ' + esc(x.base) + ')</i>' : ''}</span>`).join('')}</div>` : '';
     const st = [['Giá bán', fmtN(price) + '<i class="gI"></i>'], ['Lớn sau', fmtTime(sp.growSec)], ['Thức ăn', esc(food.short)], ['Mở khóa', 'cấp ' + sp.lv]]

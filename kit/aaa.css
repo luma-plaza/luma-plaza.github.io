@@ -468,7 +468,8 @@ html body .bxStats small{color:#f1e6c8!important;text-shadow:var(--aaa-sh)!impor
 
 /* (a) Sảnh 3D: số Chip/Vàng và dòng gợi ý nổi trên nền sáng */
 html body #top2 .cur:not(#_):not(#__){background:var(--aaa-scrim-rt)!important;padding-right:6px!important}
-html body .cur span{text-shadow:none!important;filter:drop-shadow(0 1px 1px #000) drop-shadow(0 0 5px rgba(0,0,0,.95));font-weight:800!important}
+/* số trong ví: màu đặc + bóng chữ thường. Không dùng dải màu cắt theo chữ (background-clip:text) kèm filter: một số máy Android vẽ ra màu vàng đục tối (Sếp báo 22/12) */
+html body .cur span,html body .ltop .purse b{background:none!important;color:#ffe39a!important;-webkit-text-fill-color:#ffe39a!important;filter:none!important;text-shadow:0 1px 1px #000,0 0 6px rgba(0,0,0,.9)!important;font-weight:800!important}
 html body #name small{text-shadow:var(--aaa-sh)!important;color:#fff4d2!important;background:var(--aaa-scrim-r);padding:6px 18px}
 
 /* (b) Nhóm nút chọn 1 trong nhiều (tab bể cá, nhân vật Swim, chế độ Blocks, mức bot...): mục chọn rõ, mục kia mờ hơn */
@@ -502,3 +503,16 @@ html body .bxBoard #overlay:not(#_):not(#__):not(#___){background:linear-gradien
 
 /* Reef: nút thức ăn và "Xem tất cả" đủ vùng chạm 44px */
 html body :is(.fdBuy,.miniBtn){min-height:44px}
+
+/* NÚT VỀ PLAZA — một kiểu cho mọi game (Blocks, Swim, Reef, Poker). Sếp 22/12: trước đây bé và mỗi game một kiểu.
+   Chữ nổi + mũi tên vẽ, không hộp; vùng chạm 44px. */
+html body :is(a.bxBack,a.rnBack,a.rBack,#backPlaza):not(#_):not(#__){display:inline-flex!important;align-items:center!important;gap:2px!important;
+  min-width:44px!important;height:44px!important;min-height:44px!important;padding:0 10px 0 2px!important;box-sizing:border-box!important;
+  background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;backdrop-filter:none!important;
+  font:800 15px/1 var(--display,inherit)!important;letter-spacing:.1em!important;text-transform:uppercase!important;white-space:nowrap!important;
+  color:#ffe9a3!important;-webkit-text-fill-color:#ffe9a3!important;text-decoration:none!important;text-shadow:0 1px 2px #000,0 0 8px rgba(0,0,0,.85)!important;filter:none!important}
+html body :is(a.bxBack,a.rnBack,a.rBack,#backPlaza):not(#_):not(#__)::before,html body :is(a.bxBack,a.rnBack,a.rBack,#backPlaza):not(#_):not(#__)::after{display:none!important}
+html body :is(a.bxBack,a.rnBack,a.rBack,#backPlaza) .pzI{width:26px!important;height:26px!important;flex:none;fill:none!important;stroke:currentColor!important;stroke-width:2.6!important;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px rgba(0,0,0,.9))!important}
+html body :is(a.bxBack,a.rnBack,a.rBack,#backPlaza) span{background:none!important;color:inherit!important;-webkit-text-fill-color:currentColor!important;font:inherit!important;letter-spacing:inherit!important;filter:none!important;padding:0!important}
+html body :is(a.bxBack,a.rnBack,a.rBack,#backPlaza) span::before{display:none!important}
+html body :is(a.bxBack,a.rnBack,a.rBack,#backPlaza):active{transform:scale(.94)}

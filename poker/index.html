@@ -2,6 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<script src="../kit/i18n.js?v=5"></script><script src="../kit/lang/en-chung.js?v=3"></script><script src="lang/en-ui.js?v=5"></script><script src="lang/en-dai.js?v=4"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07060a">
 <meta name="description" content="Poker Texas Hold'em màn dọc, chơi ngay trên trình duyệt, offline với bot. Chip ảo, không nạp tiền.">
@@ -15,9 +16,9 @@
 <title>LUMA POKER</title>
 <link rel="preload" href="fonts/baloo2-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="kit/kit.css">
-<link rel="stylesheet" href="game/game.css?v=26">
+<link rel="stylesheet" href="game/game.css?v=27">
 <link rel="stylesheet" href="game/plaza-bridge.css">
-<link rel="stylesheet" href="../kit/aaa.css?v=164">
+<link rel="stylesheet" href="../kit/aaa.css?v=166">
 <script src="../kit/fullscreen.js?v=1"></script>
 <script src="../kit/quests.js?v=7"></script>
 <script src="../kit/dragscroll.js?v=1"></script>
@@ -59,7 +60,7 @@
     <div id="lMenuBox" hidden><button id="lProf" hidden>Hồ sơ của bạn</button><button id="lEdit" hidden>Đổi tên và ảnh</button><button id="lTop" hidden>Tay chơi hàng đầu</button><button id="lCheck" hidden>Điểm danh 7 ngày</button><button id="lGoPlaza">Về sảnh LUMA Plaza</button><button id="lFb" hidden>Góp ý</button><button data-credits hidden>Ghi công</button><button data-install="menu">Cài app vào máy</button></div>
   </div>
   <div id="plazaBar">
-    <button id="backPlaza" aria-label="Về sảnh LUMA Plaza"><svg class="li"><use href="#li-back"/></svg><span>Plaza</span></button>
+    <button id="backPlaza" aria-label="Về sảnh LUMA Plaza"><svg class="pzI" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg><span>Plaza</span></button>
     <div class="pkTag"><img src="img/logo.webp" alt="LUMA POKER"><span>Phòng Casino</span></div>
   </div>
   <div class="levents">
@@ -88,7 +89,7 @@
   <div class="lpage sub" id="pgRank" hidden><div class="ptop"><div class="pill p4"><i class="pi" data-ic="crown">🏆</i>XẾP HẠNG POKER</div><span class="pbal ptime" id="rkTime"></span></div><div id="rankBox"></div></div>
   <div class="lpage sub" id="pgMini" hidden><div class="ptop"><div class="pill p2"><i class="pi" data-ic="mini">🎰</i>MINI-GAME POKER</div></div><div id="miniList"></div></div>
   <nav id="ltabs">
-    <button data-pg="Shop"><i>🛍</i>Shop</button><button data-pg="Quest"><i>🎯</i>Nhiệm vụ</button><button data-pg="Home" class="mid"><i>♠</i>Sảnh</button>
+    <button data-pg="Shop"><i>🛍</i>Shop</button><button data-pg="Quest"><i>🎯</i>Nhiệm vụ</button><button data-pg="Home" class="mid" data-en="Lobby"><i>♠</i>Sảnh</button>
     <button data-pg="Rank"><i>🏆</i>Hạng</button><button data-pg="Mini"><i>🎰</i>Mini</button>
   </nav>
 </section>
@@ -187,6 +188,8 @@
   <label class="orow"><span>Rung phản hồi</span><input type="checkbox" class="sw" id="oHap"></label>
   <label class="orow"><span>Giảm chuyển động<small>Bỏ rung màn hình, hiệu ứng nhẹ hơn</small></span><input type="checkbox" class="sw" id="oCalm"></label>
   <label class="orow"><span>Tự úp bài thua<small>Lúc so bài, thua thì úp, không lật cho cả bàn xem</small></span><input type="checkbox" class="sw" id="oMuck"></label>
+  <div class="langRow" role="group" aria-label="Ngôn ngữ · Language" data-noi18n><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><button type="button" data-lang="vi">Tiếng Việt</button><button type="button" data-lang="en">English</button></div>
+  <div class="langRow numRow" role="group" aria-label="Cách viết số · Number format" data-noi18n><b class="ib" aria-hidden="true">#</b><button type="button" data-num="dot">19.000</button><button type="button" data-num="comma">19,000</button></div>
   <div class="acct" id="acct" hidden style="margin-top:12px">
     <div id="acctOut"><p class="acctP"><b>Tài khoản dùng chung LUMA Plaza</b><small>Đăng nhập Google, điểm danh, góp ý và ghi công nằm tập trung tại LUMA Plaza.</small></p>
       <div class="btns"><button class="gold" id="acctPlaza">Mở Cài đặt LUMA Plaza</button></div>
@@ -257,7 +260,7 @@
 <div id="toast" role="status"></div>
 
 <script src="../kit/confirm.js?v=3"></script>
-<script src="../kit/friends-live.js?v=1"></script>
+<script src="../kit/friends-live.js?v=2"></script>
 <script src="core/cards.js"></script>
 <script src="core/table.js?v=3"></script>
 <script src="core/equity.js"></script>
@@ -272,10 +275,10 @@
 <script src="core/economy.js"></script>
 <script src="kit/sync.js"></script>
 <script src="kit/kit.js?v=2"></script>
-<script src="kit/account.js"></script>
+<script src="kit/account.js?v=2"></script>
 <script src="game/fx.js?v=3"></script>
 <script src="game/depth.js?v=7"></script>
-<script src="game/pwa.js"></script>
+<script src="game/pwa.js?v=2"></script>
 <script src="game/app.js?v=29"></script>
 <script src="game/extra.js?v=4"></script>
 <script src="game/extra2.js?v=8"></script>

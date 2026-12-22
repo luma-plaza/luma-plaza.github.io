@@ -2,7 +2,10 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 22/12/2026, bởi Claude — `lpz-v295`, Poker `lp-v105`)
+## Hiện tại (cập nhật 22/12/2026, bởi Claude — `lpz-v301`, Poker `lp-v111`)
+
+- **Mới nhất (v296 → v301, chưa commit lúc viết)**: **song ngữ Việt/Anh** toàn Plaza + mọi game con (Cài đặt → Tiếng Việt / English), **chọn cách viết số** 19.000 / 19,000 (mặc định dấu chấm). Lõi `kit/i18n.js`, từ điển ở `kit/lang/`, `poker/lang/`, `<game>/lang/`; công cụ `tools/i18n-quet.js` quét 2.286 câu (100%), đã nằm trong `npm test`. Đã thử bằng trình duyệt tiếng Anh: Sảnh 2D + 6 bảng nổi, Poker (sảnh, 4 tab, Hồ sơ, bàn chơi, AI Tool), Blocks, Swim, Reef → `LpLang.missing()` rỗng sau khi bổ sung. Nút Google đổi ngôn ngữ theo game. **Số Chip/Vàng ở thanh trên** (Sảnh 3D, 2D, Poker) đổi sang màu đặc sáng (trước dùng dải màu cắt theo chữ → một số Android vẽ tối, Sếp báo). **Nút về Plaza** một kiểu chung cho Blocks/Swim/Reef/Poker (mũi tên vẽ + PLAZA, 44px, luật ở cuối `kit/aaa.css`). Blocks: "Hướng dẫn 0/4" → icon bóng đèn + 0/4 (trước bị cắt chữ).
+  - Chưa kiểm: tiếng Anh ở Sảnh 3D (nhãn khu), trang `cai-dat.html`/`privacy.html`, các kịch bản Luyện tập + luật chơi Poker từng trang, chữ dài tràn ở vài bảng hiếm mở; số rút gọn "19.8K" vẫn dùng dấu chấm thập phân ở mọi chế độ (chưa hỏi Sếp). `server/test-room.mjs` "bot có lúc treo máy" thỉnh thoảng lỗi (test ngẫu nhiên của phần bot giống người, phiên khác).
 
 - **Mục tiêu đang theo**: làm mọi màn của Plaza và các game con **tinh tế, ít chữ, thay chữ bằng icon, phone-first**, rồi thêm tính năng xã hội cho bạn bè (online, nhắn tin, chat bàn, gọi thoại qua Messenger/Zalo). Sếp (gọi "Sếp", trả lời tiếng Việt dễ hiểu) duyệt commit + push sau mỗi mốc xong.
 - **Vừa xong (v248 → v292, đã kiểm)**: chi tiết từng bước nằm trong mục "Hiện tại cũ" dưới LICH-SU (các dòng v248…v292). Tóm tắt:

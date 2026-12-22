@@ -27,7 +27,7 @@
     css();
     if (!el) { el = document.createElement('div'); el.id = 'flBanner'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
     el.className = kind;
-    el.innerHTML = '<div class="av" style="background-image:url(' + esc(avatar(f.av)) + ')"></div><p><b>' + esc(f.name) + '</b><small>' + esc(text) + '</small></p>' +
+    el.innerHTML = '<div class="av" style="background-image:url(' + esc(avatar(f.av)) + ')"></div><p><b>' + esc(f.name) + '</b><small' + (kind === 'msg' && f.lm ? ' data-noi18n' : '') + '>' + esc(text) + '</small></p>' +
       '<button data-a="chat" aria-label="Nhắn tin"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></button><button data-a="x" aria-label="Đóng">×</button>';
     el.hidden = false; requestAnimationFrame(function () { el.classList.add('show'); });
     el.querySelector('[data-a=x]').onclick = hide;

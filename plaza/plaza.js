@@ -216,7 +216,7 @@
       });
     }
     box.innerHTML = '';
-    google.accounts.id.renderButton(box, { theme: 'filled_black', size: 'large', shape: 'pill', text: 'signin_with', locale: 'vi', width: 260 });
+    google.accounts.id.renderButton(box, { theme: 'filled_black', size: 'large', shape: 'pill', text: 'signin_with', locale: (window.LpLang && LpLang.isEn) ? 'en' : 'vi', width: 260 });
   }
 
   // ---------- Bạn bè chung LUMA Plaza (POST /p, dùng chung lpMe với LUMA POKER) ----------
@@ -361,7 +361,7 @@
   function paintChatBody() {
     const box = $('chLog'); if (!box) return;
     const near = box.scrollHeight - box.scrollTop - box.clientHeight < 60 || !box.children.length;
-    box.innerHTML = frMsgs.length ? frMsgs.map(m => `<div class="chM ${m.o ? 'me' : ''}"><span>${esc(m.x)}</span><small>${new Date(m.t).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}</small></div>`).join('') : '<p class="frEmpty">Chưa có tin nhắn. Gửi lời chào nhé.</p>';
+    box.innerHTML = frMsgs.length ? frMsgs.map(m => `<div class="chM ${m.o ? 'me' : ''}"><span data-noi18n>${esc(m.x)}</span><small>${new Date(m.t).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}</small></div>`).join('') : '<p class="frEmpty">Chưa có tin nhắn. Gửi lời chào nhé.</p>';
     if (near) box.scrollTop = box.scrollHeight;
   }
   function paintChat(code) {

@@ -53,7 +53,7 @@
         callback: resp => login(resp.credential).catch(() => LP.toast('Đăng nhập chưa thành công, thử lại nhé.')) });
     }
     $('gBtn').innerHTML = '';
-    google.accounts.id.renderButton($('gBtn'), { theme: 'filled_black', size: 'large', shape: 'pill', text: 'signin_with', locale: 'vi', width: Math.min(300, Math.max(200, $('gBtn').clientWidth || 260)) });
+    google.accounts.id.renderButton($('gBtn'), { theme: 'filled_black', size: 'large', shape: 'pill', text: 'signin_with', locale: (window.LpLang && LpLang.isEn) ? 'en' : 'vi', width: Math.min(300, Math.max(200, $('gBtn').clientWidth || 260)) });
   }
   async function nativeLogin() {
     const SL = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.SocialLogin;

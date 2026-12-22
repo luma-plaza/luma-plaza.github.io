@@ -22,3 +22,4 @@ tools/nhac-plaza/goc/
 # nguồn dựng ảnh bake/Blender (nặng, không dùng khi chạy; chỉ còn trên máy)
 sanh3d/room/bake_*.png
 tools/blender/*.blend
+tools/i18n-out/

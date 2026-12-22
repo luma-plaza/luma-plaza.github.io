@@ -365,3 +365,7 @@ body.menuOn .bxSide{opacity:0;pointer-events:none}
 .bxGoldBox .goldDot{width:18px;height:18px}
 #nextTier{display:inline-flex;align-items:center;justify-content:center;gap:2px;font-weight:700}#nextTier .goldDot{width:12px;height:12px}
 .bxPad button span{display:none}
+
+/* Hướng dẫn = icon bóng đèn + tiến độ (chữ cũ "Hướng dẫn 0/4" bị cắt ở máy nhỏ) */
+html body #learnBtn{display:inline-flex;align-items:center;justify-content:center;gap:4px}
+html body #learnBtn svg{width:18px;height:18px;flex:none}

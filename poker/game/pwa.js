@@ -31,8 +31,8 @@
     if ($('wbMark')) $('wbMark').onclick = () => LP.toast((/Mac/.test(navigator.platform) ? '⌘' : 'Ctrl') + ' + D để lưu trang này');
     if ($('isClose')) $('isClose').onclick = () => LP.close('installSheet');
     if ($('isSteps')) $('isSteps').innerHTML = isIOS
-      ? '<li>Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên lên) ở thanh dưới Safari.</li><li>Chọn <b>Thêm vào MH chính</b>.</li><li>Bấm <b>Thêm</b>. Biểu tượng LUMA POKER hiện trên màn hình chính.</li>'
-      : '<li>Mở menu <b>⋮</b> của trình duyệt (góc trên phải).</li><li>Chọn <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào màn hình chính</b>.</li><li>Bấm <b>Cài đặt</b>.</li>';
+      ? '<li>Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên lên) ở thanh dưới Safari.</li><li>Chọn <b>Thêm vào MH chính</b>.</li><li>Bấm <b data-en="Add">Thêm</b>. Biểu tượng LUMA POKER hiện trên màn hình chính.</li>'
+      : '<li>Mở menu <b>⋮</b> của trình duyệt (góc trên phải).</li><li>Chọn <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào màn hình chính</b>.</li><li>Bấm <b data-en="Install">Cài đặt</b>.</li>';
     refresh();
   });
 })();

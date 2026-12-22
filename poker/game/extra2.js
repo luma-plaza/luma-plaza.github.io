@@ -7,7 +7,7 @@
   const A = G.api, ECO = A.ECO, K = A.K, W = () => A.W(), fmt = A.fmt, S = (n, o) => A.S(n, o), save = () => A.saveW();
   const SUIT = ['♠', '♥', '♦', '♣'], RK = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
   const mini = (c, cls) => c == null ? `<i class="mc back${cls ? ' ' + cls : ''}"></i>` : `<i class="mc${(c & 3) === 1 || (c & 3) === 2 ? ' red' : ''}${cls ? ' ' + cls : ''}">${RK[c >> 2]}<em>${SUIT[c & 3]}</em></i>`;
-  const pct = (a, b) => b ? (a / b * 100).toFixed(1).replace('.', ',') + '%' : '–';
+  const pct = (a, b) => b ? (a / b * 100).toFixed(1).replace('.', LpLang.dec) + '%' : '–';
 
   // ================= HỒ SƠ =================
   let ptab = 'me';
@@ -85,7 +85,7 @@
       ECO.EMO.tracks.map(t => { const v = es[t.from - 1].have; return `<div class="etrack"><h4>${t.name} <span>${t.key === 'won' ? fmt(v) : v}</span></h4><div class="egrid">${es.slice(t.from - 1, t.from + 5).map(cell).join('')}</div></div>`; }).join('');
   }
   // điểm Thầy trung bình các ván có chấm
-  function avgCoach(h) { const c = h.filter(x => x.coach && x.coach.s); if (c.length < 3) return ''; const m = c.reduce((a, x) => a + x.coach.s, 0) / c.length; return ' · AI ★ ' + m.toFixed(1).replace('.', ',') + '/3'; }
+  function avgCoach(h) { const c = h.filter(x => x.coach && x.coach.s); if (c.length < 3) return ''; const m = c.reduce((a, x) => a + x.coach.s, 0) / c.length; return ' · AI ★ ' + m.toFixed(1).replace('.', LpLang.dec) + '/3'; }
   function profHist() {
     const h = JSON.parse(LP.ls.get('lpHist') || '[]');
     if (!h.length) return `<h3 class="psec">Xem lại bài</h3><p class="pempty">Chưa có ván nào. Chơi vài ván rồi quay lại xem nhé.</p>`;
@@ -231,9 +231,9 @@
   $('tChat').onclick = e => { e.stopPropagation(); $('tSide').classList.remove('open'); $('handsP').classList.remove('on'); $('chatP').classList.toggle('on'); paintChat(); S('tap'); };
   $('table').addEventListener('click', e => { if (!e.target.closest('#chatP,#handsP,#tSide')) { $('chatP').classList.remove('on'); $('handsP').classList.remove('on'); } });
   G.seatSay = (i, t, e) => say(i, t, e);
-  function say(i, text, emo) {
+  function say(i, text, emo, raw) {
     const s = $('seat' + i); if (!s) return; const old = s.querySelector('.chat'); if (old) old.remove();
-    const d = document.createElement('div'); d.className = 'chat' + (emo ? ' emo' : '') + (G.pos[i][0] > 225 ? ' r' : '');
+    const d = document.createElement('div'); if (raw) d.setAttribute('data-noi18n', ''); d.className = 'chat' + (emo ? ' emo' : '') + (G.pos[i][0] > 225 ? ' r' : '');
     if (/^L:\d+$/.test(text)) { d.classList.add('lumi'); d.innerHTML = `<img src="${A.ART['emo-' + text.slice(2).padStart(2, '0')]}" alt="">`; } else d.textContent = text;
     s.appendChild(d);
     S(emo ? 'tap' : 'tap'); setTimeout(() => d.remove(), 2800);

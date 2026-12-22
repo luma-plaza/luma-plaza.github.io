@@ -16,6 +16,8 @@ Siêu game **LUMA Plaza** màn hình dọc, phong cách người lớn 16+ sang 
   - Nút chạm tối thiểu ~44px, không phụ thuộc hover, không bắt buộc bàn phím; gợi ý phím chỉ hiện khi `(hover:hover) and (pointer:fine)`. Thử ở 360×640, 390×844, 412×915 trước khi báo xong.
   - Nhạc/âm thanh theo `lpPrefs` (music, sfx, hap, calm); nhạc chỉ bắt đầu sau lần chạm đầu tiên.
 
+- **Song ngữ Việt/Anh** (Sếp chốt 22/12): mặc định tiếng Việt, đổi trong Cài đặt (`lpPrefs.lang`). Viết chữ tiếng Việt như cũ; `kit/i18n.js` dịch lúc chạy theo từ điển `kit/lang/en-chung.js`, `kit/lang/en-plaza.js`, `poker/lang/en-ui.js`, `poker/lang/en-dai.js`, `<game>/lang/en.js` (thuật ngữ: `kit/lang/TU-VUNG.md`). **Thêm chữ giao diện mới thì thêm bản dịch**: `npm test` chạy `node tools/i18n-quet.js --kiem` và báo câu thiếu. Câu ghép số dùng mẫu `{0}`; chữ người chơi gõ (chat, tin nhắn) đặt `data-noi18n`; từ đa nghĩa dùng `data-en="..."`. Kiểm lúc chạy: `?lang=en&i18n=debug` rồi `LpLang.missing()`. Tên bot giữ tiếng Việt.
+- **Cách viết số** do người chơi chọn trong Cài đặt (`lpPrefs.num`: `dot` mặc định 19.000, hoặc `comma` 19,000), độc lập với ngôn ngữ. Dùng `toLocaleString()` (đã được `kit/i18n.js` chỉnh) hoặc `LpLang.sep`/`LpLang.dec`, không viết cứng dấu.
 - Web thuần, không framework. Lõi `core/` và `poker/core/` là thuần logic (chạy được trong Node/Worker): không chạm DOM.
 - Đồng bộ hệ thống màu OKLCH (`kit/kit.css`) và hệ nút sơn mài viền vàng dát 16+ trên toàn Plaza và các game con.
 - **Tiền tệ chung**:

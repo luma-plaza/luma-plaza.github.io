@@ -40,7 +40,7 @@
   const dot = () => { const i = btn.querySelector('i'); i.hidden = !unread; i.textContent = unread > 9 ? '9+' : unread; };
   function paint() {
     const lg = $('chLg'); const near = lg.scrollHeight - lg.scrollTop - lg.clientHeight < 50;
-    lg.innerHTML = log.length ? log.map(m => `<div><b>${esc(m.name)}</b>${/^L:\d+$/.test(m.text) ? '😀' : esc(m.text)}</div>`).join('') : '<div style="opacity:.6">Chưa có tin. Gửi lời chào nhé.</div>';
+    lg.innerHTML = log.length ? log.map(m => `<div><b>${esc(m.name)}</b>${/^L:\d+$/.test(m.text) ? '😀' : '<span data-noi18n>' + esc(m.text) + '</span>'}</div>`).join('') : '<div style="opacity:.6">Chưa có tin. Gửi lời chào nhé.</div>';
     if (near || open) lg.scrollTop = lg.scrollHeight;
   }
   function add(m, live) {
@@ -54,7 +54,7 @@
     add({ seat: e.seat, name: e.name, text: e.text, at: e.at }, !quiet);
     if (quiet || !G.sayAt || !G.rotSeat) return;
     const i = G.rotSeat(e.seat); if (i == null || i < 0) return; // bong bóng cạnh ghế người nói
-    G.sayAt(i, e.text, /^L:\d+$/.test(e.text) || /^\p{Extended_Pictographic}/u.test(e.text));
+    G.sayAt(i, e.text, /^L:\d+$/.test(e.text) || /^\p{Extended_Pictographic}/u.test(e.text), true);
   };
   G.onChatLog = msgs => { msgs.forEach(m => add(m, false)); paint(); };
   function show(on) {

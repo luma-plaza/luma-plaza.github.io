@@ -494,7 +494,7 @@
         glow = Math.min(1, .45 + e.lines * .2);
         flashAll = e.perfect || e.lines === 4 ? 1 : e.lines === 3 ? .5 : 0;
         const sub = [e.b2b ? 'Liên tiếp ×1,5' : '', e.combo > 0 ? 'Combo ' + e.combo : '', e.perfect ? 'SẠCH BÀN +1.500' : ''].filter(Boolean).join(' · ');
-        const head = e.spin ? (e.spin === 'mini' ? 'T-SPIN MINI' : 'T-SPIN') + (e.lines ? ' · ' + SPIN_NAMES[e.lines] : '') : NAMES[e.lines];
+        const head = e.spin ? (e.spin === 'mini' ? 'T-SPIN MINI' : 'T-SPIN') + (e.lines ? ' · ' + (window.LpT ? LpT(SPIN_NAMES[e.lines]) : SPIN_NAMES[e.lines]) : '') : NAMES[e.lines];
         pop(head, (sub ? sub + ' · ' : '') + '+' + fmt(e.points));
         if (e.spin) { pulse('pulse'); flashAll = Math.max(flashAll, .6); }
         if (e.combo > 0) Snd('combo', {combo: e.combo});
@@ -638,7 +638,7 @@
     overlay('<div class="bxHero"><img class="bxHeroBg" src="img/menu-hero.webp?v=93" alt=""><img class="bxHeroLogo" src="img/logo.webp" alt="LUMA BLOCKS"></div>' +
       '<div class="modes" role="group" aria-label="Chế độ chơi">' + chips + '</div><div id="modeInfo">' + modeInfo(curMode) + '</div>' +
       '<button class="btnGold" id="goBtn">BẮT ĐẦU</button>' +
-      '<div class="rdyMore"><button type="button" id="learnBtn">Hướng dẫn ' + save.learned + '/' + B.LESSONS.length + (save.learned >= B.LESSONS.length ? ' ✓' : '') + '</button><button type="button" id="decoBtn">Trang trí</button><button type="button" id="setBtn">Cài đặt</button></div>' +
+      '<div class="rdyMore"><button type="button" id="learnBtn" aria-label="Hướng dẫn" title="Hướng dẫn">' + LpIc('bulb') + save.learned + '/' + B.LESSONS.length + (save.learned >= B.LESSONS.length ? ' ✓' : '') + '</button><button type="button" id="decoBtn">Trang trí</button><button type="button" id="setBtn">Cài đặt</button></div>' +
       '<p class="hint"><span class="onTouch">Vuốt: trái/phải dời · xuống thả · lên xoay</span><span class="onKeys">←→ dời · ↑ xoay · ↓ nhanh · Space thả · C giữ</span></p>');
     $('goBtn').onclick = start;
     $('learnBtn').onclick = () => startLesson(save.learned >= B.LESSONS.length ? 0 : save.learned);

@@ -186,7 +186,7 @@ function drawDailyBoard(pulse) {
   if (!dailyCtx) return;
   const c = dailyCtx, w = 256, h = 192;
   c.fillStyle = '#0c1730'; c.fillRect(0, 0, w, h);
-  c.fillStyle = '#f2bb48'; c.font = '800 22px sans-serif'; c.textAlign = 'center'; c.fillText('ĐIỂM DANH', w / 2, 34);
+  c.fillStyle = '#f2bb48'; c.font = '800 22px sans-serif'; c.textAlign = 'center'; c.fillText(window.LpT ? window.LpT('ĐIỂM DANH') : 'ĐIỂM DANH', w / 2, 34);
   for (let i = 0; i < 7; i++) {
     const isAct = i === 3;
     const rad = isAct ? 14 + pulse * 3 : 13;
