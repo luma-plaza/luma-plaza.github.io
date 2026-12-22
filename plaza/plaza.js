@@ -13,6 +13,8 @@
   if (/[?&]game=1/.test(location.search)) document.documentElement.classList.add('trongGame');   // bảng mở trên game (kit/bang.js)
   const toParent = m => { try { parent.postMessage(Object.assign({ lp: 1 }, m), location.origin); } catch (e) {} };
   const go = url => { if (EMBED) toParent({ nav: new URL(url, location.href).href }); else if (window.LumaScene) LumaScene.go(url); else location.href = url; };
+  // ngón tay vừa chạm thẻ game: vẽ sẵn lớp phủ chuyển cảnh, nhả tay là chạy ngay (kit/scene.js)
+  if (!EMBED) document.addEventListener('pointerdown', e => { const t = e.target.closest && e.target.closest('.pHero,.phGo'), b = t && (t.matches('.phGo') ? t : t.querySelector('.phGo')), g = b && { btnPlayPoker: 'poker', btnPlayReef: 'fish', btnPlayBlocks: 'blocks', btnPlaySwim: 'swim', btnPlayBonbon: 'bonbon' }[b.id]; if (g && window.LumaScene) LumaScene.prep(g + '/index.html'); }, true);
   const K_STATE = 'lpPlazaState', K_ACCT = 'lpPlazaAcct', K_PREFS = 'lpPrefs', K_ME = 'lpMe', K_SW = 'lpSharedWallet';
 
   // Thu phóng khung 450×900 vừa màn hình (y hệt LUMA POKER)

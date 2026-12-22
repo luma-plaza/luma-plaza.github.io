@@ -288,6 +288,8 @@ function frame(now) {
 }
 if (Q.has('fps')) window.__swim = {get g() { return S.g; }, R, dungCa, LOAI, renderer, fishSpr, THREE, scene, camera, get spr() { return [sprKey, !!m3d, m3d && m3d.visible, pickId()]; }};      // chỉ để kiểm thử (?fps)
 applyCosmetics(); paintHearts(); updateHud(); paintFish(); showReady();
+// từ sảnh vào: màn nước (kit/scene.js) chờ mọi hình nạp xong và vẽ được vài khung (shader biên dịch xong) mới mở
+if (window.LumaScene && LumaScene.wait) LumaScene.wait(new Promise(r => { const m = THREE.DefaultLoadingManager, cu = m.onLoad; m.onLoad = () => { if (cu) cu(); let n = 0; requestAnimationFrame(function f() { ++n < 4 ? requestAnimationFrame(f) : r(); }); }; }));
 requestAnimationFrame(frame);
 /* đo hiệu năng thật: LUMA_SWIM.perf() sau vài giây chơi → fps, khung chậm nhất, thời gian vẽ, độ nét */
 window.LUMA_SWIM = {perf() {
