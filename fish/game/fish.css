@@ -454,10 +454,10 @@ body.calm .rvl .rvRays,body.calm .rvl.shaking .rvEgg{animation:none}
 /* ===== Bố cục Bể cá (tab Bể cá) gọn hơn: bể cao hơn, thức ăn một hàng thấp, danh sách cá thành dải ngang ===== */
 .reef[data-view=tank]:not(.editing){grid-template-rows:auto minmax(0,1fr) auto auto;gap:6px}
 .reef[data-view=tank]:not(.editing) .habitat{gap:6px}
-.reef[data-view=tank]:not(.editing) .tankWrap{flex:1 1 auto;height:auto;min-height:330px}
+.reef[data-view=tank]:not(.editing) .tankWrap{flex:1 1 0;height:auto;min-height:190px}
 .reef[data-view=tank]:not(.editing) .tankBar{gap:4px}
 .reef[data-view=tank]:not(.editing) .tkBtn{padding:2px 0;min-height:40px}
-.reef[data-view=tank]:not(.editing) .care{display:grid;gap:2px}
+.reef[data-view=tank]:not(.editing) .care{display:grid;gap:2px;flex:none}
 .reef[data-view=tank]:not(.editing) .careTitle{min-height:20px;font-size:12px}
 .reef[data-view=tank]:not(.editing) .foodBar{margin:0;gap:6px}
 .reef[data-view=tank]:not(.editing) .fdChip{padding:3px 4px;display:flex;flex-direction:column;align-items:stretch;gap:2px;text-align:center;min-width:0}
@@ -465,7 +465,7 @@ body.calm .rvl .rvRays,body.calm .rvl.shaking .rvEgg{animation:none}
 .reef[data-view=tank]:not(.editing) .portion i{flex:none;transform:scale(.75)}
 .reef[data-view=tank]:not(.editing) .fdBuy{width:100%;margin:0;min-height:44px;padding:0 4px;font-size:11px}
 .reef[data-view=tank]:not(.editing) .rActions{gap:8px}
-.reef[data-view=tank]:not(.editing) .rActions button{min-height:42px;font-size:13px}
+.reef[data-view=tank]:not(.editing) .rActions button{min-height:44px;font-size:13px}
 .reef[data-view=tank]:not(.editing) .desk{max-height:118px}
 .reef[data-view=tank]:not(.editing) .sectionTitle{padding:4px 12px 0}
 .reef[data-view=tank]:not(.editing) .sectionTitle h2{font-size:13px}

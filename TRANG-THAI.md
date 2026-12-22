@@ -2,7 +2,7 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 22/12/2026 — `lpz-v219`)
+## Hiện tại (cập nhật 22/12/2026 — `lpz-v220`)
 
 - **Git & deploy**: `master` đã push đến `lpz-v210`; commit `lpz-v211` (nhạc thích ứng + tài liệu) push cùng bản bàn giao này. Web live https://luma-plaza.github.io. Server deploy lại 22/12 (Worker version `a85ef12e-2e02-4a91-847e-8c550befdc9d`, chỉ thêm khóa thống kê `bs bu bd by`). Cache: `sw.js` `BAN='lpz-v211'`, `poker/sw.js` `lp-v70`; Blocks: `blocks.js?v=114`, `tetris.js?v=7`, `bot.js?v=1`, `blocks.css?v=108`.
 - **Vừa xong** (`npm test` ĐẠT hết: Plaza 10, Reef 15, Blocks 38, Swim 28, Poker 151, Server 61 + 35; kế hoạch ở `docs/KE-HOACH-BLOCKS.md` §11):
@@ -13,6 +13,7 @@
   - v210: **bảng điểm bạn bè** trong tab Bạn bè của Plaza (Marathon / Hôm nay / Sprint / Ultra, có cả mình), dữ liệu qua thống kê công khai `bs bu bd by`.
   - v211: nhạc thích ứng (bàn sắp đầy: nhạc nhỏ 40%, nhanh +5%).
   - v212: nút Back của điện thoại trong Reef/Blocks/Swim/Poker hỏi "Về sảnh Plaza?" (`kit/confirm.js`, mục lịch sử đệm `lpGuard`); đã bỏ `bake_*.png`, `room.blend` khỏi Git (còn trên máy, vào `.gitignore`); commit lớp `aaa.css` "ĐỘ ĐỌC" (`?v=159`).
+  - v220: sửa Reef bị cắt mất hàng nút "Trang trí bể / +1 ô" ở máy màn thấp/rộng (412×720, 430×740): bể cá giờ co theo chỗ còn lại (`min-height:190px`, trước là cứng 330px) nên nút +10 cao 44px không đẩy tràn. Kế hoạch Swim: `docs/KE-HOACH-SWIM.md` (Sếp duyệt làm Đợt A).
   - v219: Reef nút "+10" mua thức ăn và "Xem tất cả" nâng lên 44px thật (trước chỉ 29–36px, vùng chạm phụ bị che). `audit-ui` Reef còn cảnh báo "HÀNG LỆCH TÂM DỌC" ở `.rTop` (logo cao hơn hai nút bên, theo thiết kế) và `.fBar.hungry` (thanh đói nhấp nháy) — chưa coi là lỗi.
   - v218: Blocks menu Tạm dừng có nút **Đổi chế độ** (hỏi xác nhận; Thử thách ngày cảnh báo mất lượt); v217: ẩn thanh cuộn kiểu PC ở mọi game (`kit/kit.css`, Sảnh 3D).
   - v216: Blocks bỏ thanh cuộn kiểu máy tính trong bảng nổi (cuộn bằng ngón tay), đổi nhãn "Chờ lặp/Tốc độ lặp" thành "Giữ nút: chờ rồi lặp / tốc độ lặp".
