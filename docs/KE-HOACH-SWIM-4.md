@@ -120,6 +120,7 @@ Luật: `DUA` trong `swim/core/swim.js`; đường đua, cá máy, bóng mờ, t
 | Tay giỏi | 100% | 73% | 37% |
 
 - **Bơi xa và Thử thách ngày không đổi:** 240 ván mẫu trùng từng số với bản đang trên web; `swim/selftest.js` giữ dấu vân tay của các ván mẫu.
+- **Khung hình (máy tính, Chrome ẩn):** khung giữa 16,7 ms (60 khung/giây) ở cả Bơi xa và Đua cá, thời gian tính mỗi khung 1,4 so với 1,6 ms. Có vài lần khựng ở cả hai chế độ vì lúc đo máy đang chạy việc khác; soi thì mã game chỉ tốn vài ms ở những lần đó. Chưa đo trên điện thoại thật.
 - Một trận đua dài khoảng 46–56 giây, ngắn hơn mức 60 giây dự tính.
 - Xem lại: `node tools/xem-swim.js <thư-mục> dua`; chụp lại ảnh thẻ: `… cd`; đo khung hình khi đua: `… nhipdua`.
 - **Chưa làm:** bạn bè xem ván đua thì chưa thấy cá đối thủ (Đợt 3).
