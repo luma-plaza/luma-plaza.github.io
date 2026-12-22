@@ -11,7 +11,7 @@
   const fmt = n => Number(n).toLocaleString();
   const prefs = () => Object.assign({hap: true, calm: false}, lsJ(K_PREFS) || {});
   const calm = () => prefs().calm || matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const buzz = ms => { try { if (prefs().hap && navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+  const buzz = ms => { try { if (prefs().hap && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(ms); } catch (e) {} };
 
   /* ---------- ví chung (cùng khóa với Plaza, Blocks, Reef) ---------- */
   function readWallet() {
@@ -32,6 +32,7 @@
   let queue = [], anim = null, lastAct = performance.now(), hintMove = null, endStep = null;
   const parts = [], fx = [];
   const Snd = (n, a) => { if (window.BonbonSound) BonbonSound.play(n, a); };
+  const Mus = (n, v) => { if (window.BonbonSound) BonbonSound.music(n, v); };
   let shakeT0 = 0, shakeAmp = 0;
   const shake = amp => { if (calm()) return; shakeT0 = performance.now(); shakeAmp = Math.max(amp, shakeAmp * .5); };
   const addFx = o => { o.t0 = performance.now(); fx.push(o); if (fx.length > 60) fx.shift(); };
@@ -464,7 +465,7 @@
     disp = M.snap(g); cream = g.cream.map(r => r.slice());
     queue = []; anim = null; busy = false; sel = null; endStep = null; hintMove = null; lastAct = performance.now();
     $('lvName').textContent = name;
-    $('ovl').hidden = true;
+    $('ovl').hidden = true; Mus('play');
     layout(); buildGoals(); hud();
   }
   function start(i) {
@@ -497,7 +498,7 @@
     const s = endStep; endStep = null;
     setTimeout(() => {
       const o = $('ovl'), win = s.t === 'win';
-      o.classList.remove('lvMode');
+      o.classList.remove('lvMode'); Mus('play', .45);
       let gold = 0, daily = null;
       if (g.lv.daily) { daily = M.claimDaily(save, g.lv.daily, g.score, win); persist(); gold = daily.gold; addGold(gold); }
       else if (win) { const r = M.claimLevel(save, g.lv.id, g.stars, todayIso()); persist(); gold = r.gold; addGold(gold); }
@@ -560,7 +561,7 @@
         `<div class="lvGrid lvMap" style="height:${h}px"><svg class="mapLine" viewBox="0 0 ${MAP_W} ${h}" aria-hidden="true">` +
         `<path class="todo" d="${mapCurve(pts)}"/>${lastDone >= 0 ? `<path class="done" d="${mapCurve(pts.slice(0, doneTo + 1))}"/>` : ''}</svg>${nodes}</div>`;
     }
-    o.classList.add('lvMode');
+    o.classList.add('lvMode'); Mus('map');
     o.innerHTML = `<div class="lvHero"><img src="img/logo.webp?v=1" alt="LUMA BONBON" width="640" height="180"></div><div class="sub"><span data-noi18n>★ ${total}/${LEVELS.length * 3}</span></div>` +
       `<div class="lvScroll">${html}</div>` + (g ? `<div class="acts"><button class="btnGhost" data-go="close">Quay lại bàn</button></div>` : '');
     o.hidden = false;
@@ -576,7 +577,7 @@
     else if (go === 'again') restart();
     else if (go === 'daily') startDaily();
     else if (go === 'levels') showLevels();
-    else if (go === 'close') { if (g && g.over) showLevels(); else $('ovl').hidden = true; }
+    else if (go === 'close') { if (g && g.over) showLevels(); else { $('ovl').hidden = true; Mus('play'); } }
   });
   $('btnLevels').addEventListener('click', showLevels);
   $('btnRestart').addEventListener('click', () => { if (!busy) restart(); });

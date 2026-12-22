@@ -466,7 +466,7 @@ body.calm .rvl .rvRays,body.calm .rvl.shaking .rvEgg{animation:none}
 .reef[data-view=tank]:not(.editing) .fdBuy{width:100%;margin:0;min-height:44px;padding:0 4px;font-size:11px}
 .reef[data-view=tank]:not(.editing) .rActions{gap:8px}
 .reef[data-view=tank]:not(.editing) .rActions button{min-height:44px;font-size:13px}
-.reef[data-view=tank]:not(.editing) .desk{max-height:118px}
+.reef[data-view=tank]:not(.editing) .desk{max-height:176px}
 .reef[data-view=tank]:not(.editing) .sectionTitle{padding:4px 12px 0}
 .reef[data-view=tank]:not(.editing) .sectionTitle h2{font-size:13px}
 .reef[data-view=tank]:not(.editing) #panelBody{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:2px 10px 8px;scrollbar-width:none}
@@ -477,11 +477,12 @@ body.calm .rvl .rvRays,body.calm .rvl.shaking .rvEgg{animation:none}
 .reef[data-view=tank]:not(.editing) #panelBody .cardMain .tagPred,.reef[data-view=tank]:not(.editing) #panelBody .cardMain .tagPrey{display:none}
 .reef[data-view=tank]:not(.editing) #panelBody .cardMain small{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .reef[data-view=tank]:not(.editing) #panelBody .pct{display:none}
+.reef[data-view=tank]:not(.editing) #panelBody .card:has([data-go]){flex:1 1 100%}   /* bể trống: câu gợi ý hiện trọn */
 .reef[data-view=tank]:not(.editing) #panelBody .miniBtn{min-height:40px;width:100%}
 .reef[data-view=tank]:not(.editing) #panelBody .card:has(.cardMain>.prog) .cardMain .prog{margin-top:2px}
 .reef[data-view=tank]:not(.editing) .habitat{min-height:0;overflow:hidden}
 .reef[data-view=tank]:not(.editing) .desk{flex:none;min-height:96px}
-@media (max-height:700px){.reef[data-view=tank]:not(.editing) .tankWrap{min-height:200px}.reef[data-view=tank]:not(.editing) .desk{max-height:100px;min-height:84px}}
+@media (max-height:700px){.reef[data-view=tank]:not(.editing) .tankWrap{min-height:200px}.reef[data-view=tank]:not(.editing) .desk{max-height:150px;min-height:84px}}
 /* thẻ cá trong bể: mọi thẻ cùng khung, tên/biểu tượng/dòng trạng thái/thanh tiến độ luôn thẳng hàng */
 .reef[data-view=tank]:not(.editing) #panelBody{align-items:flex-start}
 .reef[data-view=tank]:not(.editing) #panelBody .card{flex:0 0 156px;height:64px;box-sizing:border-box;padding:0;grid-template-rows:30px 16px 6px;align-content:start;gap:3px}

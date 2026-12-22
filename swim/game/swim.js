@@ -716,7 +716,7 @@ const blob = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.6).rotateX(-Math.PI /
 const sprTint = {silver: 0xe6eeff, crystal: 0xb8f2ff};
 /* Cá 3D dựng NGAY LÚC CHẠY bằng hình học tròn kín (watertight loft) + vây/đuôi liền mạch,
    chỉ lấy màu & hoa văn từ chính ảnh cá đang nuôi. Mũi ở -z, đuôi ở +z, vẫy hai bên bằng shader thống nhất. */
-let m3d = null;
+let m3d = null, sprFail = false;   // sprFail: ảnh cá không tải được → mới hiện hình khối tạm
 const fishU = {uT: {value: 0}, uAmp: {value: .24}, uSpd: {value: 8}};
 function applySwimShader(mat) {
   mat.onBeforeCompile = sh => {
@@ -926,8 +926,8 @@ function applySprite() {
     if (sprKey !== key) return;
     tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
     if (m3d) { fishSpr.remove(m3d); m3d.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); }
-    m3d = makeFish3D(tex, isDef ? undefined : sprTint[vr]); fishSpr.add(m3d);
-  });
+    m3d = makeFish3D(tex, isDef ? undefined : sprTint[vr]); fishSpr.add(m3d); sprFail = false;
+  }, undefined, () => { if (sprKey === key) { sprFail = true; sprKey = ''; } });
 }
 
 /* bọt khí quanh cá: nhỏ, trong, viền sáng mảnh, chấm phản quang, nhiều kích cỡ, bay lên chậm và thưa */
@@ -1038,14 +1038,14 @@ const K_PICK = 'lpSwimFish';
 const bestVar = {}, bestPower = {};   // loài → hệ số kỹ năng cao nhất trong số cá đang có (màu biến dị mạnh hơn)
 const owned = () => { const st = lsJ('lpFishState'), set = new Set(); for (const k in bestPower) { delete bestPower[k]; delete bestVar[k]; } for (const f of (st && Array.isArray(st.fish) ? st.fish : [])) if (f && R.PERKS[f.speciesId]) { set.add(f.speciesId); const pw = R.VARIANT_POWER[f.variant] || 1; if (pw >= (bestPower[f.speciesId] || 1)) { bestPower[f.speciesId] = pw; bestVar[f.speciesId] = f.variant || 'normal'; } } return Object.keys(R.PERKS).filter(k => set.has(k)); };
 const powerOf = id => (owned(), bestPower[id] || 1);
-const pickId = () => { const p = lsJ(K_PICK); return p && owned().includes(p) ? p : 'none'; };
+const pickId = () => { const p = lsJ(K_PICK); const o = owned(); return p && o.includes(p) ? p : o.includes('guppy') ? 'guppy' : 'none'; };   // mặc định = Cá Bảy Màu; đã nuôi thật thì có luôn kỹ năng
 function paintFish() { applySprite(); if (typeof MV === 'undefined' || !MV.body) return; const id = pickId(); MV.body.color.set(FISH_COL[id] || '#ffffff').lerp(new THREE.Color('#ffffff'), id === 'none' ? 1 : .3); }
 function pickerHtml() {
-  const ids = ['none'].concat(owned()), cur = pickId(), p = R.PERKS[cur], pw = powerOf(cur), ln = cur === 'none' ? [] : R.perkLines(cur, pw);
+  const own = owned(), ids = own.includes('guppy') ? own : ['none'].concat(own), cur = pickId(), p = R.PERKS[cur], pw = powerOf(cur), ln = cur === 'none' ? [] : R.perkLines(cur, pw);
   const sheet = v => (v === 'silver' || v === 'crystal' ? 'normal' : (v || 'normal'));
-  const face = id => id === 'none' ? LpIc('fish') : '<img src="../fish/sprites/' + id + '-' + sheet(bestVar[id]) + '.webp" alt="" draggable="false">';
-  return '<div class="fishPick" role="group" aria-label="Chọn cá">' + ids.map(id => '<button type="button" data-f="' + id + '" class="' + (id === cur ? 'on' : '') + '" aria-pressed="' + (id === cur) + '" aria-label="' + (id === 'none' ? 'Cá mặc định' : R.PERKS[id].name) + '" style="--c:' + (FISH_COL[id] || '#cfe3f2') + '">' + face(id) + '</button>').join('') + '</div>' +
-    '<p class="perk"><b>' + (cur === 'none' ? 'Cá mặc định' : p.name) + '</b>' + (cur === 'none' ? (ids.length === 1 ? ' · nuôi cá ở Reef để mở kỹ năng' : '') : ' · ' + p.text + (pw > 1 ? ' · hiếm' : '') + (ln.length ? ' · ' + ln.join(' · ') : '')) + '</p>';
+  const face = id => '<img src="../fish/sprites/' + (id === 'none' ? 'guppy' : id) + '-' + sheet(bestVar[id]) + '.webp" alt="" draggable="false">';
+  return '<div class="fishPick" role="group" aria-label="Chọn cá">' + ids.map(id => '<button type="button" data-f="' + id + '" class="' + (id === cur ? 'on' : '') + '" aria-pressed="' + (id === cur) + '" aria-label="' + (id === 'none' ? R.PERKS.guppy.name : R.PERKS[id].name) + '" style="--c:' + (FISH_COL[id] || '#cfe3f2') + '">' + face(id) + '</button>').join('') + '</div>' +
+    '<p class="perk"><b>' + (cur === 'none' ? R.PERKS.guppy.name : p.name) + '</b>' + (cur === 'none' ? (ids.length === 1 ? ' · nuôi cá ở Reef để mở kỹ năng' : '') : ' · ' + p.text + (pw > 1 ? ' · hiếm' : '') + (ln.length ? ' · ' + ln.join(' · ') : '')) + '</p>';
 }
 function statsHtml() {
   if (!save.games) return '';
@@ -1485,7 +1485,7 @@ function frame(now) {
   if (bgmOn && g && mode === 'play') bgm.playbackRate = 1 + Math.max(0, (R.speedAt(dist) - 14)) / 12 * .14;
   tail.rotation.y = Math.sin(tt * (g && mode === 'play' ? 16 : 6)) * .38;
   const isOver = mode === 'over' || (g && g.over);
-  fish.visible = !isOver;
+  fish.visible = !isOver && (sprFail || !!(m3d && m3d.visible));   // đang chờ tải thì ẩn, không lộ cá tạm
   blob.visible = !isOver;
   blob.position.set(x, baseY + .05, 0); blob.scale.setScalar(Math.max(.5, 1 - air * .35)); blob.material.opacity = Math.max(.35, 1 - air * .4);
   if (hitAnim > 0) hitAnim = Math.max(0, hitAnim - dt);
@@ -1567,7 +1567,7 @@ function frame(now) {
   }
 }
 if (Q.has('fps')) window.__swim = {get g() { return g; }, R, fishU, scene, camera, get spr() { return [sprKey, !!m3d, m3d && m3d.visible, pickId()]; }};      // chỉ để kiểm thử (?fps)
-applyCosmetics(); paintHearts(); updateHud(); showReady();
+applyCosmetics(); paintHearts(); updateHud(); paintFish(); showReady();
 requestAnimationFrame(frame);
 /* đo hiệu năng thật: LUMA_SWIM.perf() sau vài giây chơi → fps, khung chậm nhất, thời gian vẽ, độ nét */
 window.LUMA_SWIM = {perf() {

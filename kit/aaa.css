@@ -345,6 +345,7 @@ html body button:not(.gold):not(.btnGold):not(#goBtn):not(.phGo):not(.pri):not(.
 html body :is(.sectionTitle h2,.sectionTitle h3,.dlg h2,.dlg h3,.box h2,.box h3,.cbox h2,.calHead h2,.calHead h3,.calT,#overlay h2){
   background:linear-gradient(180deg,#fffef8 0%,#ffe8a8 52%,#e2a438 100%)!important;
   -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;
+  padding-block:.24em!important;margin-block:-.24em!important;   /* nền cắt theo chữ: nới khung để dấu tiếng Việt (ể, ạ…) không bị cụt */
   text-shadow:none!important;filter:drop-shadow(0 2px 3px rgba(2,10,24,.95)) drop-shadow(0 0 12px rgba(242,187,72,.42))!important}
 html body .bxPad .bxDrop span{color:#fff8de!important;text-shadow:0 1px 3px rgba(0,8,20,.95)!important}
 /* Bàn Poker (#table): nền mờ loang mềm hai đầu (feather), không viền, không bo góc cho nút hành động */
@@ -449,7 +450,7 @@ html body #btnChip.cur::after,html body #btnGold.cur::after{content:'';position:
   --aaa-scrim-rt:radial-gradient(ellipse 100% 100% at 100% 50%,rgba(3,5,16,.78) 0%,rgba(3,5,16,.5) 55%,transparent 100%);
 }
 /* (a) Poker — sảnh: tiêu đề mục, ghi chú, nút sự kiện, mã mời, mẹo; bàn: thanh trên */
-html body #stage #pgHome .sec:not(#_):not(#__){background:var(--aaa-scrim-l)!important;padding-block:6px!important;margin-inline:-4px!important;padding-inline:8px!important}
+html body #stage #pgHome .sec:not(#_):not(#__){background:none!important;padding-block:6px!important;margin-inline:-4px!important;padding-inline:8px!important}
 html body #stage #pgHome .sec .secN:not(#_){color:#f3ecff!important;text-shadow:var(--aaa-sh)!important}
 html body #stage .levents .ev:not(#_):not(#__){background:var(--aaa-scrim-r)!important}
 html body #stage .levents .ev b{text-shadow:var(--aaa-sh)!important}

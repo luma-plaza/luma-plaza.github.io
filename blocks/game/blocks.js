@@ -316,7 +316,7 @@
 
   // ---------- âm thanh, nhạc, rung ----------
   const Snd = (n, a) => { if (window.BlocksSound) BlocksSound.play(n, a); };
-  const buzz = ms => { const p = prefs(); if (p.hap && !p.calm && navigator.vibrate) navigator.vibrate(ms); };
+  const buzz = ms => { const p = prefs(); if (p.hap && !p.calm && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(ms); };
 
   // Nhạc nền: hai bài lặp (sảnh nhẹ, chơi dồn dập), chuyển mềm bằng hạ/nâng âm lượng, chơi càng cao cấp nhạc càng nhanh.
   const music = {play: new Audio('audio/bgm-choi.m4a'), menu: new Audio('audio/bgm-sanh.m4a')};

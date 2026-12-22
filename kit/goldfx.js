@@ -26,7 +26,7 @@
     tone(1046.5, .55, 'sine', .11); tone(1568, .55, 'sine', .08, .0); tone(2093, .7, 'sine', .05, .03); tone(3136, .5, 'sine', .025, .06);
     if (tier === 2) { [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568].forEach(function (f, i) { tone(f, .5, 'triangle', .09, i * .07); tone(f * 2, .4, 'sine', .035, i * .07 + .01); }); tone(180, .5, 'sine', .14, 0, 70); }
   }
-  function buzz(p) { try { if (prefs().hap !== false && !prefs().calm && navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+  function buzz(p) { try { if (prefs().hap !== false && !prefs().calm && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p); } catch (e) {} }
 
   var css = '.lgf{position:fixed;inset:0;z-index:99999;pointer-events:none;overflow:hidden}' +
     '.lgf .c{position:absolute;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;background:url(' + BASE + ') center/contain no-repeat;filter:drop-shadow(0 2px 4px rgba(0,0,0,.55)) drop-shadow(0 0 8px rgba(255,214,102,.8));will-change:transform}' +

@@ -1,4 +1,4 @@
-/* LUMA BONBON — hiệu ứng âm thanh tổng hợp bằng WebAudio (không cần tệp), nhiều lớp + vang nhẹ.
+/* LUMA BONBON — hiệu ứng âm thanh tổng hợp bằng WebAudio (không cần tệp), nhiều lớp + vang nhẹ; nhạc nền ở cuối tệp.
  * Dùng: BonbonSound.play('match', {chain: 2}). Bật/tắt và âm lượng theo lpPrefs (sfx, svol). Chỉ phát sau lần chạm đầu (unlock).
  * Chất liệu âm: chuông thủy tinh + tiếng giấy gói kẹo + tiếng "bụp" mềm — hợp chủ đề tiệm sô-cô-la sang. */
 (function () {
@@ -91,8 +91,43 @@
     last[name] = now;
     try { if (LIB[name]) LIB[name](arg); } catch (e) {}
   }
-  function unlock() { unlocked = true; if (ctx() && ac.state === 'suspended') ac.resume(); }
-  document.addEventListener('pointerdown', unlock, {once: true, capture: true});
-  document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
-  window.BonbonSound = {play, unlock};
+
+  /* ---------- nhạc nền: hai bài lặp ('map' bản đồ màn, 'play' bàn chơi), chuyển mềm ----------
+   * Chạy qua GainNode vì iPhone không cho đổi audio.volume. Theo lpPrefs.music, mvol. Tệp sinh bằng bonbon/tools/lam_nhac.py. */
+  const FADE = .9, tracks = {map: {src: 'audio/bgm-ban-do.m4a'}, play: {src: 'audio/bgm-choi.m4a'}};
+  let want = 'map', duck = 1;
+  const musicVol = () => { const p = prefs(); return p.music === false ? 0 : Math.max(0, Math.min(1, p.mvol === undefined ? .8 : p.mvol)) * .5; };
+  function applyMusic() {
+    if (!unlocked || !ctx()) return;
+    for (const [name, t] of Object.entries(tracks)) {
+      const goal = name === want && !document.hidden ? musicVol() * duck : 0;
+      if (!t.el) {
+        if (!goal) continue;                                  // bài chưa cần thì chưa tải
+        t.el = new Audio(t.src); t.el.loop = true;
+        t.gain = ac.createGain(); t.gain.gain.value = 0;
+        ac.createMediaElementSource(t.el).connect(t.gain).connect(ac.destination);
+      }
+      clearTimeout(t.stop);
+      const now = ac.currentTime, p = t.gain.gain, v = p.value;
+      p.cancelScheduledValues(now); p.setValueAtTime(v, now); p.linearRampToValueAtTime(goal, now + FADE);
+      if (goal) { if (t.el.paused) { const r = t.el.play(); if (r && r.catch) r.catch(() => {}); } }
+      else if (document.hidden) t.el.pause();
+      else t.stop = setTimeout(() => t.el.pause(), FADE * 1000 + 60);
+    }
+  }
+  // music('map' | 'play', mức): mức < 1 để nhạc lùi xuống (màn kết quả)
+  function music(name, level) { want = name; duck = level === undefined ? 1 : level; applyMusic(); }
+
+  function unlock() {
+    unlocked = true; if (!ctx()) return;
+    if (ac.state !== 'running') ac.resume();
+    if (Object.values(tracks).every(t => !t.el || t.el.paused)) applyMusic();
+  }
+  // iPhone chỉ mở tiếng ở pointerup/click, Android ở pointerdown: nghe cả ba, đã chạy rồi thì không làm gì thêm
+  ['pointerdown', 'pointerup', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, unlock, {capture: true, passive: true}));
+  document.addEventListener('visibilitychange', () => { if (!ac) return; if (!document.hidden) ac.resume(); applyMusic(); if (document.hidden) ac.suspend(); });
+  addEventListener('pagehide', () => { for (const t of Object.values(tracks)) if (t.el) t.el.pause(); });
+  addEventListener('pageshow', e => { if (e.persisted) applyMusic(); });
+  addEventListener('storage', e => { if (e.key === 'lpPrefs') applyMusic(); });
+  window.BonbonSound = {play, unlock, music, tracks};
 })();

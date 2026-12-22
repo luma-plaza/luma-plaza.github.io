@@ -17,6 +17,7 @@ __pycache__/
 .claude/settings.local.json
 blocks/tools/goc/
 swim/tools/goc/
+bonbon/tools/goc/
 tools/nhac-plaza/goc/
 
 # nguồn dựng ảnh bake/Blender (nặng, không dùng khi chạy; chỉ còn trên máy)
