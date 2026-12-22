@@ -377,7 +377,7 @@ const bakedBy = {};
     t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   });
   updateLoader();
-  const choTai = Promise.all([loadTex('./room/bake_shell.webp?v=91', 'tS'), CU ? null : import('./phong.js?v=2').catch(e => { console.warn('Không nạp được phong.js, dùng phòng cũ', e); return null; })]);      // tải song song với mô hình
+  const choTai = Promise.all([loadTex('./room/bake_shell.webp?v=91', 'tS'), CU ? null : import('./phong.js?v=3').catch(e => { console.warn('Không nạp được phong.js, dùng phòng cũ', e); return null; })]);      // tải song song với mô hình
   new GLTFLoader().load('./room/room.glb?v=91', gltf => {
     performance.mark('s3-glb'); ldState.glb = 1; updateLoader();
     choTai.then(async ([tS, mau]) => {
@@ -399,6 +399,7 @@ const bakedBy = {};
       boDi.forEach(o => { o.removeFromParent(); o.geometry.dispose(); });
       if (mau) {
         const t0 = performance.now(); phong = await mau.dungPhong({renderer, scene, camera, STATIONS, room: gltf.scene, stationObjs, giuLai: [blocksScr, dailyScr], dong: {fishes, bonbonChand, gearSpin, luckyWheel, eventsStar}, motes, RW, Z_BACK, Z_FRONT}); if (Q.has('fps')) console.info('dung phong ' + Math.round(performance.now() - t0) + ' ms: ' + phong.moc.join(' · '));
+        phong.noiThat(boNoiThat());
         document.body.classList.add('dem'); Object.assign(TAGS, TAGS_DEM); refreshTags(); drawBlocksScreen(0);
       }
       document.body.classList.add('baked');
@@ -620,6 +621,10 @@ function frame(now) {
     frames = 0; acc = 0; worst = 0;
   }
 }
+/* ---------- bộ nội thất đang dùng: Shop ghi lpPhongSanh ('jade'; không có là bộ gốc), kể cả từ bảng nhúng bên dưới ---------- */
+function boNoiThat() { try { return localStorage.getItem('lpPhongSanh') || 'none'; } catch (e) { return 'none'; } }
+addEventListener('storage', e => { if ((e.key === 'lpPhongSanh' || e.key === null) && phong) phong.noiThat(boNoiThat()); });
+
 /* ---------- HUD, lối tắt, bảng Plaza nhúng (iframe ../index.html?embed=1: dùng đúng giao diện + luật của sảnh 2D, không rời phòng 3D) ---------- */
 const panel = $('panel'); let panelReady = false, panelQ = null;
 const fmt = n => window.PLAZA_CORE ? PLAZA_CORE.fmt(n) : String(n);

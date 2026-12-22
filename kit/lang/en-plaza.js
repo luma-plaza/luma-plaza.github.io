@@ -721,4 +721,10 @@ LpLang.add({
   "Món này không nằm trong quà": "This item is not part of the gift",
   "Bộ này chưa bán": "This set is not for sale yet",
   "Vua Sit & Go": "Sit & Go King",
+  "Nội thất": "Furniture",
+  "Nội thất gốc": "Original furniture",
+  "Sofa đỏ rượu, ghế mận và gỗ nâu quen thuộc.": "The familiar wine-red sofa, plum chairs and brown wood.",
+  "Nội thất Ngọc lục": "Emerald furniture",
+  "Nhung xanh ngọc lục, đồng cổ và mặt gỗ khảm ngọc cho Sảnh 3D.": "Emerald velvet, antique brass and jade-inlaid wood for the 3D lobby.",
+  "Nội thất mới": "New furniture",
 });

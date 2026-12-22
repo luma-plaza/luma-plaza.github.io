@@ -3,7 +3,7 @@
  * Không dùng bóng đổ thời gian thực: bóng vẽ sẵn vào ảnh. Lượt vẽ gương cho sàn tự tắt khi máy yếu. */
 import * as THREE from 'three';
 import { mergeGeometries } from '../vendor/addons/utils/BufferGeometryUtils.js';
-import { TAU, rng, anhVe, quang, tien, vong, taoKho, DUNG, DONG, cay } from './do-vat.js?v=2';
+import { TAU, rng, anhVe, quang, tien, vong, taoKho, DUNG, DONG, cay, hai, vangCo, VANG } from './do-vat.js?v=3';
 
 const GHE = [32, 148, 180, 212, 328].map(d => d * Math.PI / 180);   // chừa hai bên (sát hộp quà, bảng điểm danh) và chính diện (đỡ che bàn)
 const R_GHE = 2.12;
@@ -112,19 +112,21 @@ export async function dungPhong({renderer, scene, camera, STATIONS, room, statio
   await nhip('san');
   /* ---- 3. thảm tròn mận đen, viền art-deco, bóng bàn và ghế vẽ sẵn ---- */
   const RT = 2.95;
-  const tham = anhVe(1024, 1024, (x, W) => {
+  const veTham = (rd, k) => anhVe(1024, 1024, (x, W) => {
     const c = W / 2, m = c / RT; x.translate(c, c);
-    x.fillStyle = '#2b0d1b'; x.beginPath(); x.arc(0, 0, c, 0, TAU); x.fill();
+    x.fillStyle = k.nen; x.beginPath(); x.arc(0, 0, c, 0, TAU); x.fill();
+    if (k.long) { x.fillStyle = k.long; x.beginPath(); x.arc(0, 0, 2.36 * m, 0, TAU); x.fill(); }      // lòng thảm khác màu vành ngoài
     const v = (r, w, k) => { x.strokeStyle = k; x.lineWidth = w; x.beginPath(); x.arc(0, 0, r * m, 0, TAU); x.stroke(); };
-    v(2.9, 14, '#a87c38'); v(2.79, 3, '#a87c38'); v(2.36, 3, '#8a6530');
-    for (let i = 0; i < 48; i++) { x.save(); x.rotate(i / 48 * TAU); x.strokeStyle = 'rgba(190,144,72,.6)'; x.lineWidth = 2; for (const k of [.16, .1, .045]) { x.beginPath(); x.arc(0, -2.4 * m, k * m * 1.9, Math.PI, TAU); x.stroke(); } x.restore(); }
-    for (let i = 0; i < 12000; i++) { const a = rd() * TAU, r = Math.sqrt(rd()) * c; x.fillStyle = rd() < .5 ? 'rgba(0,0,0,.13)' : 'rgba(255,190,210,.045)'; x.fillRect(Math.cos(a) * r, Math.sin(a) * r, 2, 2); }
+    v(2.9, 14, k.vien); v(2.79, 3, k.vien); v(2.36, 3, k.vien2);
+    for (let i = 0; i < 48; i++) { x.save(); x.rotate(i / 48 * TAU); x.strokeStyle = k.quat; x.lineWidth = 2; for (const q of [.16, .1, .045]) { x.beginPath(); x.arc(0, -2.4 * m, q * m * 1.9, Math.PI, TAU); x.stroke(); } x.restore(); }
+    for (let i = 0; i < 12000; i++) { const a = rd() * TAU, r = Math.sqrt(rd()) * c; x.fillStyle = rd() < .5 ? 'rgba(0,0,0,.13)' : k.soi; x.fillRect(Math.cos(a) * r, Math.sin(a) * r, 2, 2); }
     x.save(); x.beginPath(); x.arc(0, 0, c, 0, TAU); x.clip();
-    x.globalCompositeOperation = 'lighter'; quang(x, 0, 0, c * 1.05, '150,84,62', .34); x.globalCompositeOperation = 'source-over';
+    x.globalCompositeOperation = 'lighter'; quang(x, 0, 0, c * 1.05, k.am, k.dam); x.globalCompositeOperation = 'source-over';
     quang(x, 0, 0, 2.1 * m, '5,0,6', 1); quang(x, 0, 0, 1.5 * m, '5,0,6', .8);
     for (const a of GHE) quang(x, Math.sin(a) * R_GHE * m, Math.cos(a) * R_GHE * m, .62 * m, '3,0,4', 1);
     x.restore();
   });
+  const tham = veTham(rd, {nen: '#2b0d1b', vien: '#a87c38', vien2: '#8a6530', quat: 'rgba(190,144,72,.6)', soi: 'rgba(255,190,210,.045)', am: '150,84,62', dam: .34});
   const tM = them(new THREE.CircleGeometry(RT, 72).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({map: tham, toneMapped: false})); tM.position.y = .012;
 
   await nhip('tham');
@@ -144,7 +146,7 @@ export async function dungPhong({renderer, scene, camera, STATIONS, room, statio
     den: new THREE.MeshBasicMaterial({vertexColors: true, toneMapped: false})
   };
   vat.go = VL(0xffffff, {map: go, roughness: .24, metalness: 0, envMapIntensity: .8});
-  vat.vang = VL(0xf3bf66, {roughness: .23, metalness: 1, envMapIntensity: 1.3});
+  vat.vang = VL(VANG, {vertexColors: true, roughness: .23, metalness: 1, envMapIntensity: 1.3});   // màu đỉnh trắng; đồ nội thất Ngọc lục hạ xuống đồng cổ
 
   Object.values(vat).forEach(m => { if (m.isMeshStandardMaterial) choSang(m); });
   const ban = (vl, g, m) => kho.them(vl, g, so('poker'), m, viTri(P.x, 0, P.z));
@@ -172,7 +174,7 @@ export async function dungPhong({renderer, scene, camera, STATIONS, room, statio
   const mNi = VL(0xffffff, {map: ni, roughness: 1, metalness: 0, envMapIntensity: .25});
   them(new THREE.CircleGeometry(RN, 72).rotateX(-Math.PI / 2).translate(0, .985, 0), mNi);
   const goBan = [tien([[1.35, .98], [1.37, 1.0], [1.5, 1.008], [1.52, .99]]), tien([[1.6, .9], [1.56, .78], [1.3, .7], [.5, .66], [.3, .6], [.24, .46], [.3, .3], [.52, .16], [.74, .1], [.78, .03]].reverse())]; goBan.forEach(g => ban('go', g));
-  ban('da', tien([[1.5, .96], [1.5, 1.02], [1.53, 1.065], [1.6, 1.085], [1.68, 1.065], [1.72, 1.01], [1.715, .95], [1.66, .905], [1.58, .895]].reverse()), 0x4a1220);
+  ban('da', tien([[1.5, .96], [1.5, 1.02], [1.53, 1.065], [1.6, 1.085], [1.68, 1.065], [1.72, 1.01], [1.715, .95], [1.66, .905], [1.58, .895]].reverse()), hai(0x4a1220, 0x062a21));
   const vang = [vong(1.365, .011, 1.0), vong(1.505, .011, 1.012), vong(1.585, .02, .85), vong(.79, .028, .045, 56), vong(.27, .022, .47, 40)];
   for (let i = 0; i < 10; i++) { const a = (i + .5) / 10 * TAU; vang.push(new THREE.TorusGeometry(.05, .011, 8, 20).rotateX(Math.PI / 2).translate(Math.sin(a) * 1.435, 1.012, Math.cos(a) * 1.435)); }
 
@@ -188,7 +190,7 @@ export async function dungPhong({renderer, scene, camera, STATIONS, room, statio
     lung.computeVertexNormals(); const l2 = lung; l2.setIndex([...Array(p.count).keys()]); dem.push(dat(l2));
     vang.push(dat(new THREE.CylinderGeometry(.035, .045, .36, 14).translate(0, .22, 0)), dat(tien([[0, .055], [.1, .05], [.25, .03], [.27, .012]].reverse(), 32)), dat(new THREE.TorusGeometry(.345, .012, 6, 36).rotateX(Math.PI / 2).translate(0, .41, 0)));
   });
-  dem.forEach(g => ban('da', g, 0x54162a)); vang.forEach(g => ban('vang', g));
+  dem.forEach(g => ban('da', g, hai(0x54162a, 0x0a3f31))); vang.forEach(g => ban('vang', g, vangCo));
 
   await nhip('ghe');
   /* ---- 6. bài và chip: mỗi thứ một lệnh vẽ ---- */
@@ -285,6 +287,25 @@ export async function dungPhong({renderer, scene, camera, STATIONS, room, statio
     const hien = giauGuong.map(o => o.visible); giauGuong.forEach(o => { o.visible = false; }); san.visible = tM.visible = false; const cu = renderer.getRenderTarget(); renderer.setRenderTarget(guong); renderer.clear(); renderer.render(scene, cam2); soiLan = renderer.info.render.calls; renderer.setRenderTarget(cu); giauGuong.forEach((o, i) => { o.visible = hien[i]; }); san.visible = tM.visible = true;
     return soiLan;
   }
+  /* ---- bộ nội thất: màu đỉnh, vân mặt gỗ bàn, ảnh thảm, độ bóng vải da. Ảnh của bộ Ngọc lục chỉ vẽ khi đeo lần đầu. ---- */
+  const goc = {go, tham, nham: vat.da.roughness, soi: vat.da.envMapIntensity};
+  let ngoc = null, dangDeo = 'none';
+  function veNgoc() {
+    const r = rng(311), g = anhVe(1024, 128, (x, W, H) => {        // mặt bàn khảm ngọc khổng tước: dải vân lượn, vài chỉ đồng
+      x.fillStyle = '#0d4a38'; x.fillRect(0, 0, W, H);
+      for (let i = 0; i < 90; i++) { const y = r() * H, k = 4 + r() * 9, f = r() * 6, n = 1 + Math.floor(r() * 3); x.strokeStyle = i % 23 === 7 ? 'rgba(196,158,88,.5)' : r() < .5 ? `rgba(2,26,20,${.25 + r() * .4})` : `rgba(72,168,128,${.12 + r() * .25})`; x.lineWidth = i % 23 === 7 ? 1.2 : 1 + r() * 4; x.beginPath(); for (let j = 0; j <= W; j += 8) x.lineTo(j, y + Math.sin(j / W * TAU * n + f) * k + Math.sin(j / W * TAU * 7 + f * 3) * 2); x.stroke(); }
+    });
+    g.wrapS = g.wrapT = THREE.RepeatWrapping; g.repeat.set(3, 1);
+    return {go: g, tham: veTham(r, {nen: '#2e0c24', long: '#06241c', vien: '#a9854a', vien2: '#8a6c3a', quat: 'rgba(186,148,86,.6)', soi: 'rgba(200,255,225,.04)', am: '120,96,70', dam: .26})};
+  }
+  function noiThat(ten) {
+    ten = ten === 'jade' ? 'jade' : 'none'; if (ten === dangDeo) return; dangDeo = ten; const bat = ten === 'jade';
+    if (bat && !ngoc) ngoc = veNgoc();
+    kho.doiMau(bat);
+    vat.go.map = bat ? ngoc.go : goc.go; tM.material.map = bat ? ngoc.tham : goc.tham;
+    vat.da.roughness = bat ? .37 : goc.nham; vat.da.envMapIntensity = bat ? .85 : goc.soi;
+  }
+
   await nhip('nuoc, den');
-  return {moc, veGuong, guong, sang(amt, nhip) { STATIONS.forEach((s, i) => { uHL.value[i] = (amt[s.id] || 0) * nhip * .8; }); }, buoc(tt, dt, vaoBan) { uT.value = tt; denBan.rotation.y = tt * .06; const d = denBan.position; d.y += ((vaoBan ? 4.3 : 9) - d.y) * Math.min(1, dt * 2.6); denBan.visible = d.y < 8.4; }};
+  return {moc, veGuong, guong, noiThat, sang(amt, nhip) { STATIONS.forEach((s, i) => { uHL.value[i] = (amt[s.id] || 0) * nhip * .8; }); }, buoc(tt, dt, vaoBan) { uT.value = tt; denBan.rotation.y = tt * .06; const d = denBan.position; d.y += ((vaoBan ? 4.3 : 9) - d.y) * Math.min(1, dt * 2.6); denBan.visible = d.y < 8.4; }};
 }
