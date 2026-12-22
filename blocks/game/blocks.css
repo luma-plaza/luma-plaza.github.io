@@ -317,3 +317,8 @@ html body #overlay .sets label.rng{display:grid!important;grid-template-columns:
 html body #overlay .sets label.rng>span{display:flex!important;justify-content:space-between;align-items:baseline;width:100%;gap:12px}
 html body #overlay .sets label.rng>span em{margin-left:auto;white-space:nowrap}
 html body #overlay .sets input[type=range]{width:100%!important;height:26px!important;margin:0;background:none!important;flex:none}
+
+/* chế độ chơi bằng vuốt: ẩn các nút, chỉ giữ nút Giữ khối */
+html body.swipeOnly .bxPad button:not([data-act="hold"]){display:none!important}
+html body.swipeOnly .bxPad{display:flex!important;justify-content:center;height:auto!important;min-height:0!important;max-height:none!important;width:430px!important;padding:2px 0 6px}
+html body.swipeOnly .bxPad button[data-act="hold"]{width:180px;flex:none}

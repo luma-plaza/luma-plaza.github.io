@@ -11,7 +11,7 @@
   const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const todayIso = () => new Date().toLocaleDateString('sv-SE');
   const fmt = n => Number(n).toLocaleString('vi-VN');
-  const prefs = () => Object.assign({sfx: true, music: true, hap: true, calm: false, mvol: .8, svol: .9, das: 170, arr: 55, swipe: 1}, lsJ(K_PREFS) || {});
+  const prefs = () => Object.assign({sfx: true, music: true, hap: true, calm: false, mvol: .8, svol: .9, das: 170, arr: 55, swipe: 1, swipeOnly: false}, lsJ(K_PREFS) || {});
   const setPref = (k, v) => lsSet(K_PREFS, Object.assign(lsJ(K_PREFS) || {}, {[k]: v}));
   const calm = () => prefs().calm || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -398,7 +398,7 @@
     o.hidden = !html;
     o.innerHTML = html ? '<div style="width:100%">' + html + '</div>' : '';
     o.querySelectorAll('.sets input[type=checkbox]').forEach(i => {
-      i.onchange = () => { setPref(i.dataset.k, i.checked); paintMusicBtn(); unlock(); };
+      i.onchange = () => { setPref(i.dataset.k, i.checked); paintMusicBtn(); applyScheme(); unlock(); };
     });
     o.querySelectorAll('.sets input[type=range]').forEach(i => {        // thanh chỉnh điều khiển / âm lượng
       const show = () => { const v = o.querySelector('[data-v="' + i.dataset.k + '"]'); if (v) v.textContent = RANGES[i.dataset.k].fmt(+i.value); };
@@ -409,6 +409,7 @@
     const rs = o.querySelector('#resetCtl');
     if (rs) rs.onclick = () => ['das', 'arr', 'swipe'].forEach(k => { setPref(k, DEFAULTS[k]); const i = o.querySelector('input[data-k="' + k + '"]'); if (i) { i.value = DEFAULTS[k]; i.oninput(); } });
   }
+  const applyScheme = () => document.body.classList.toggle('swipeOnly', !!prefs().swipeOnly);
   const DEFAULTS = {das: 170, arr: 55, swipe: 1};
   const RANGES = {
     das: {min: 80, max: 300, step: 10, fmt: v => v + ' ms'},        // chờ bao lâu thì bắt đầu lặp khi giữ nút
@@ -420,8 +421,9 @@
     const p = prefs(), row = (k, label) => '<label>' + label + '<input type="checkbox" data-k="' + k + '"' + (p[k] !== false ? ' checked' : '') + '></label>';
     const rng = (k, label) => '<label class="rng"><span>' + label + '<em data-v="' + k + '"></em></span><input type="range" data-k="' + k + '" min="' + RANGES[k].min + '" max="' + RANGES[k].max + '" step="' + RANGES[k].step + '" value="' + p[k] + '"></label>';
     if (!full) return '<div class="sets">' + row('music', 'Nhạc nền') + row('sfx', 'Âm thanh') + row('hap', 'Rung') + '</div>';
+    const sw = '<label>Chơi bằng vuốt (ẩn nút)<input type="checkbox" data-k="swipeOnly"' + (p.swipeOnly ? ' checked' : '') + '></label>';
     return '<div class="sets">' + row('music', 'Nhạc nền') + row('sfx', 'Âm thanh') + rng('svol', 'Âm lượng hiệu ứng') + row('hap', 'Rung') +
-      '<div class="setSec">Điều khiển</div>' + rng('das', 'Chờ lặp khi giữ nút') + rng('arr', 'Tốc độ lặp') + rng('swipe', 'Độ nhạy vuốt') +
+      '<div class="setSec">Điều khiển</div>' + sw + rng('das', 'Chờ lặp khi giữ nút') + rng('arr', 'Tốc độ lặp') + rng('swipe', 'Độ nhạy vuốt') +
       '<button class="btnGhost slim" id="resetCtl">Về mặc định</button></div>';
   };
   function showSettings(back) {
@@ -459,7 +461,7 @@
       '<div class="tierSec">Mốc thưởng Vàng</div><div class="tierGrid">' + tierGrid + '</div>' +
       '<p class="menuMeta">Tối đa <b>' + B.DAILY_GOLD_CAP + ' Vàng/ngày</b></p>' +
       '<button class="btnGold" id="goBtn">BẮT ĐẦU</button><button class="btnGhost" id="decoBtn">Trang trí bàn</button><button class="btnGhost" id="setBtn">Cài đặt điều khiển &amp; âm thanh</button>' +
-      '<p class="hint"><span class="onTouch">Chạm bàn để xoay · kéo ngang để dời · vuốt nhanh xuống để thả</span><span class="onKeys">←→ dời · ↑/X xoay · Z xoay ngược · ↓ nhanh · Space thả · C giữ · P dừng</span></p>');
+      '<p class="hint"><span class="onTouch">Vuốt trái/phải để dời · vuốt xuống để thả · vuốt lên (hoặc chạm) để xoay</span><span class="onKeys">←→ dời · ↑/X xoay · Z xoay ngược · ↓ nhanh · Space thả · C giữ · P dừng</span></p>');
     $('goBtn').onclick = start;
     $('decoBtn').onclick = () => showDeco(showReady);
     $('setBtn').onclick = () => showSettings(showReady);
@@ -616,10 +618,13 @@
     swipe = null; soft = false;
     if (e.type !== 'pointerup' || !playing()) return;
     if (dy > 90 * scale && dt < 260 && Math.abs(e.clientX - s.x) < 60 * scale) act.drop();
+    else if (dy < -70 * scale && dt < 320 && Math.abs(e.clientX - s.x) < 60 * scale) { act.rotate(); buzz(10); }   // vuốt nhanh lên = xoay
     else if (!s.moved && dt < 300) { act.rotate(); buzz(10); }
   };
   wrap.addEventListener('pointerup', endSwipe);
   wrap.addEventListener('pointercancel', endSwipe);
+
+  applyScheme();
 
   // ---------- vòng lặp ----------
   let hudKey = '';
