@@ -353,8 +353,7 @@ html body #table #board .slot,html body #table #cards .card.board{width:46px!imp
 html body #table #pot{z-index:7!important}
 /* nhãn hành động: viên nhỏ nằm NGAY TRÊN avatar (không che mặt người chơi) */
 html body #table .seat .bub{top:-60px!important;bottom:auto!important;height:19px!important;min-width:0!important;padding:0 9px!important;border-radius:10px!important;font-size:10.5px!important;gap:3px!important;box-shadow:0 2px 6px rgba(0,0,0,.55)!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;white-space:nowrap!important;z-index:9!important}
-html body #table .seat .bub.L{margin-left:-10px!important}
-html body #table .seat .bub.R{margin-left:10px!important}
+html body #table .seat .bub:is(.L,.R,.T){margin-left:0!important} /* cân giữa trên đầu ảnh (Sếp 22/12) */
 html body #table .seat .bub small{font-size:9.5px!important;margin:0!important}
 html body #table .seat .bub.turn{background:rgba(242,187,72,.94)!important;color:#241302!important;font-weight:800!important;box-shadow:0 0 12px rgba(242,187,72,.8)!important}
 html body #table #actions button,html body #table #raisePanel button{
