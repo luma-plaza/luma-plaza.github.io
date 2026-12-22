@@ -384,7 +384,7 @@ function buildModel(o) {
   else if (o.type === 'pearl') { const p = part('pearl', MV.pearl); p.position.y = 1.0; g.add(p); }
   world.add(g); return g;
 }
-const ROAD_L = 12, ROAD_N = 8, roadTiles = [];
+const ROAD_L = 12, ROAD_N = 8, roadTiles = []; let roadInst = null;
 function applyModels() {
 
   fish.clear(); fish.add(part('fish_body', MV.body)); tail = part('fish_tail', MV.body); fish.add(tail); fish.scale.setScalar(1.3);
@@ -557,11 +557,10 @@ new GLTFLoader().load('models/road.glb', gl => {
   const gMat = new THREE.MeshBasicMaterial({map: tex, toneMapped: false, color: 0xd4d4d4});
   let ground = null, peb = null; gl.scene.traverse(o => { if (o.isMesh) { if (o.name.startsWith('road_ground')) ground = o; else if (o.name.startsWith('road_pebbles')) peb = o; } });
   if (!ground) return;
-  for (let i = 0; i < ROAD_N; i++) {
-    const t = new THREE.Group(); const gm = ground.clone(); gm.material = gMat; gm.position.set(0, 0, 0); gm.rotation.set(0, 0, 0); gm.scale.set(1, 1, 1); t.add(gm);
-    if (peb) { const pm = peb.clone(); pm.material = MV.solid; pm.position.set(0, 0, 0); pm.rotation.set(0, 0, 0); pm.scale.set(1, 1, 1); t.add(pm); }
-    t.userData.i = i; attachStrips(t, i); roadTiles.push(t); world.add(t);
-  }
+  /* 8 đoạn lát đường vẽ bằng InstancedMesh: mặt đường, sỏi, dải lụa, 2 kiểu dải trang trí = 5 lệnh vẽ (trước là 32) */
+  const mk = (geo, mat, n) => { const im = new THREE.InstancedMesh(geo, mat, n); im.frustumCulled = false; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); world.add(im); return im; };
+  roadInst = {ground: mk(ground.geometry, gMat, ROAD_N), peb: peb ? mk(peb.geometry, MV.solid, ROAD_N) : null, rib: mk(ribbonGeo, ribbonMat, ROAD_N), strip: [0, 1].map(j => mk(stripGeo(1000 + j * 977), stripMat, ROAD_N / 2))};
+  for (let i = 0; i < ROAD_N; i++) roadTiles.push({userData: {i}});
   floor.visible = false;
 }, undefined, e => console.warn('Không nạp được đường nướng sáng, dùng sàn tạm', e));
 new GLTFLoader().load('models/swim.glb', gl => {
@@ -1365,9 +1364,12 @@ function frame(now) {
   for (const m of roadTiles) {
     const k = baseK + (((m.userData.i - baseK) % ROAD_N) + ROAD_N) % ROAD_N, sMid = k * ROAD_L + ROAD_L / 2;
     const q = R.pathPos(gg, sMid, 0);
-    m.position.set(q.x, 0, q.z); m.rotation.set(0, -q.h, 0);
-    m.userData.strip.visible = !gg.turns.some(t => t.s === (k + 1) * ROAD_L || t.s === k * ROAD_L);
+    const i = m.userData.i, showStrip = !gg.turns.some(t => t.s === (k + 1) * ROAD_L || t.s === k * ROAD_L);
+    _p.set(q.x, 0, q.z); _q.setFromAxisAngle(AY, -q.h); _m.compose(_p, _q, _one); roadInst.ground.setMatrixAt(i, _m); if (roadInst.peb) roadInst.peb.setMatrixAt(i, _m);
+    _p.y = .07; _m.compose(_p, _q, _one); roadInst.rib.setMatrixAt(i, _m);
+    _p.y = 0; const sc = showStrip ? 1 : 0; _s.set(sc, sc, sc); _m.compose(_p, _q, _s); roadInst.strip[i % 2].setMatrixAt(i >> 1, _m);
   }
+  if (roadInst) { roadInst.ground.instanceMatrix.needsUpdate = true; if (roadInst.peb) roadInst.peb.instanceMatrix.needsUpdate = true; roadInst.rib.instanceMatrix.needsUpdate = true; for (const s of roadInst.strip) s.instanceMatrix.needsUpdate = true; }
   syncDecks(gg, dist);
   const nearTurn = s => { for (const t of gg.turns) if (Math.abs(s - t.s) < R.TURN_ZONE) return true; return false; };
   const nearDeck = s => (gg.decks || []).some(d => s >= d.s0 - 12 && s <= d.sDropEnd + 12);
