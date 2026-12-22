@@ -667,3 +667,22 @@ html body .ltop .purse span::before{content:'';position:absolute;inset:-5px -8px
 .actRow b{flex:1;min-width:0;font:700 14px/1.2 var(--font);color:#fff3d6}
 .actRow small{flex:none;font:600 12px/1 var(--font);color:#b9c7da}
 .frModes svg,.mdRow svg,.actRow svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* thẻ bạn bè gọn: số dư + mục bấm để mở */
+.frBack{width:44px;height:44px;font-size:26px;padding:0;align-self:flex-start}
+.liveDot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#6e7d93;margin-right:6px;vertical-align:1px}.liveDot.on{background:#4fe08a;box-shadow:0 0 8px #4fe08a}
+.lsAt{color:var(--gray-4)}
+.frBal{display:flex;justify-content:center;gap:22px;padding:8px 0 4px}
+.frBal span{display:inline-flex;align-items:center;gap:6px}.frBal b{font:800 17px/1 var(--display);color:#fff3d6}
+.frBal .chipI,.frBal .goldI{width:26px;height:26px}.frBal svg{width:22px;height:22px;fill:none;stroke:var(--gold-0);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.frAcc{border-top:1px solid rgba(var(--gold-2-rgb),.22);padding:2px 0}
+.frAcc summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer;color:var(--gold-0)}
+.frAcc summary::-webkit-details-marker{display:none}
+.frAcc summary::after{content:'›';margin-left:auto;font-size:22px;transition:transform .2s}.frAcc[open] summary::after{transform:rotate(90deg)}
+.frAcc summary svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.frAcc summary b{font:800 15px/1 var(--font)}
+.stRow{display:flex;align-items:center;gap:10px;min-height:42px;border-bottom:1px solid rgba(var(--gold-2-rgb),.12)}
+.stRow i{width:22px;height:22px;color:var(--gold-0);flex:none}.stRow i svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.stRow b{font:700 14px/1.2 var(--font);color:#fff3d6;flex:1}.stRow span{font:800 14px/1 var(--display);color:var(--gold-0)}.stRow small{font:600 12px/1 var(--font);color:#b9c7da;margin-left:6px}
+.frDet .dsec{display:none}
+html body .frDet .frBack{min-width:44px;min-height:44px;width:44px;height:44px;font-size:30px;line-height:1;display:grid;place-items:center;padding:0;border-radius:50%;text-transform:none}

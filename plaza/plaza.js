@@ -256,7 +256,8 @@
       const sw = JSON.parse(localStorage.getItem('lpSwimState') || '{}').daily || {};
       const bsv = JSON.parse(localStorage.getItem('lpBlocksState') || '{}'), vsN = ((bsv.vs && bsv.vs.w) || []).concat((bsv.vs && bsv.vs.l) || []).reduce((a, b) => a + (b | 0), 0);
       const bm = ((bsv.best | 0) > 0 ? 1 : 0) | (r.sprint ? 2 : 0) | (r.ultra ? 4 : 0) | (d.started || d.done ? 8 : 0) | (vsN ? 16 : 0), sm = ((JSON.parse(localStorage.getItem('lpSwimState') || '{}').best | 0) > 0 ? 1 : 0) | (sw.started || sw.done ? 2 : 0);
-      return { bm, sm, bs: r.sprint | 0, bu: r.ultra | 0, bd: d.done ? d.score | 0 : 0, by: d.done ? parseInt(String(d.day).replace(/-/g, ''), 10) || 0 : 0, sd: sw.done ? sw.score | 0 : 0, sy: sw.done ? parseInt(String(sw.day).replace(/-/g, ''), 10) || 0 : 0 };
+      const sw0 = readSW();
+      return { gd: sw0 ? Math.floor(sw0.gold) : 0, bm, sm, bs: r.sprint | 0, bu: r.ultra | 0, bd: d.done ? d.score | 0 : 0, by: d.done ? parseInt(String(d.day).replace(/-/g, ''), 10) || 0 : 0, sd: sw.done ? sw.score | 0 : 0, sy: sw.done ? parseInt(String(sw.day).replace(/-/g, ''), 10) || 0 : 0 };
     } catch (e) { return {}; }
   }
   const dayInt = () => parseInt(today().replace(/-/g, ''), 10);
@@ -277,7 +278,7 @@
   function myStats() {
     try {
       const p = plazaProgress(), P = LQ && LQ.profile(localStorage, today()), c = P ? P.cur : {};
-      return { ph: c['poker.hand'] || 0, pw: c['poker.win'] || 0, pc: (p.pk && p.pk.chips) || 0, bb: c['blocks.best'] || 0, bl: c['blocks.lines'] || 0, sb: c['swim.best'] || 0, sp: c['swim.pearls'] || 0,
+      return { ph: c['poker.hand'] || 0, pw: c['poker.win'] || 0, pc: (readSW() ? Math.floor(readSW().chips) : (p.pk && p.pk.chips) || 0), bb: c['blocks.best'] || 0, bl: c['blocks.lines'] || 0, sb: c['swim.best'] || 0, sp: c['swim.pearls'] || 0,
         rl: c['reef.level'] || 0, rs: c['reef.sold'] || 0, ad: P ? P.ach.done : 0, aa: P ? P.ach.all : 0, ...blocksBoardStats() };
     } catch (e) { return {}; }
   }
@@ -350,22 +351,34 @@
     if (!f) { frView = ''; return paintFriendsList(); }
     L.classList.add('det');
     const s = f.s, n = k => C.fmt((s && s[k]) || 0), since = f.since ? new Date(f.since).toLocaleDateString('vi-VN') : '';
-    const live = f.room ? `Đang chơi Poker · ${esc(f.room.rn || 'bàn')}` : f.on ? 'Đang online' : f.seen ? 'Online ' + ago(f.seen) : 'Ngoại tuyến';
+    const live = f.room ? `Đang chơi Poker · ${esc(f.room.rn || 'bàn')}` : f.on ? 'Đang online' : f.seen ? 'Online lần cuối ' + ago(f.seen) : 'Ngoại tuyến';
     const g = (name, txt) => `<div class="pfG"><div class="pfGh"><b>${name}</b></div><small>${txt}</small></div>`;
+    const dot = f.room || f.on ? 'on' : '', ic = nm => (window.LpIc ? LpIc(nm) : '');
+    const lastSeen = f.on || f.room ? '' : f.seen ? (d => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' ' + d.getDate() + '/' + (d.getMonth() + 1))(new Date(f.seen)) : '';
+    const hasS = !!s;
+    const stat = (icn, name, val, sub) => `<div class="stRow"><i>${ic(icn)}</i><b>${name}</b><span>${val}</span>${sub ? `<small>${sub}</small>` : ''}</div>`;
     L.innerHTML = `<div class="frDet">
-      <button class="frBack" data-a="back">‹ Danh sách bạn</button>
+      <button class="frBack" data-a="back" aria-label="Về danh sách bạn">‹</button>
       <div class="frBig"><div class="av" style="background-image:url(${esc(avatarUrl(f.av === 'photo' ? 'p1' : f.av))})"></div>
-        <b>${esc(f.name)}</b><small>Cấp ${f.lv | 0}</small><em class="${f.on || f.room ? 'frOn' : ''}">${live}</em></div>
-      <div class="frAct">${f.room ? `<button class="gold" data-a="go" data-r="${esc(f.room.code)}">Vào cùng</button>` : ''}<button data-a="rm">Hủy kết bạn</button></div>
-      <div class="frPing"><small>Mời chơi nhanh</small>${GAME_PING.map(([k, n]) => `<button data-a="ping" data-g="${k}">${n}</button>`).join('')}</div>
-      <p class="frMeta">Mã bạn: <b>${esc(fmtCode(f.code))}</b>${since ? ' · Bạn từ ' + since : ''}</p>
-      ${frActHtml(f)}
-      ${s ? `<div class="pfGames">
-        ${g('LUMA CARD', `${n('ph')} ván · thắng ${n('pw')} pot · ${n('pc')} chip`)}
-        ${g('LUMA BLOCKS', `kỷ lục ${n('bb')} điểm · xóa ${n('bl')} dòng`)}
-        ${g('LUMA SWIM', `kỷ lục ${n('sb')} · ${n('sp')} ngọc trai`)}
-        ${g('LUMA REEF', `Cấp ${n('rl')} · bán ${n('rs')} cá`)}
-        ${g('Thành tựu', `${n('ad')}/${n('aa')} thành tựu`)}</div>` : '<p class="frEmpty">Chưa có thống kê chi tiết: bạn này cần mở Plaza bản mới nhất một lần.</p>'}</div>`;
+        <b>${esc(f.name)}</b><small>Cấp ${f.lv | 0}</small>
+        <em class="${dot ? 'frOn' : ''}"><i class="liveDot ${dot}"></i>${live}${lastSeen ? `<span class="lsAt"> · ${lastSeen}</span>` : ''}</em></div>
+      <div class="frBal">
+        <span title="Chip"><i class="chipI"></i><b>${hasS ? n('pc') : '—'}</b></span>
+        <span title="Vàng"><i class="goldI"></i><b>${hasS ? n('gd') : '—'}</b></span>
+        <span title="Thành tựu">${ic('trophy')}<b>${hasS ? n('ad') + '/' + n('aa') : '—'}</b></span>
+      </div>
+      <div class="frAct">${f.room ? `<button class="gold" data-a="go" data-r="${esc(f.room.code)}">Vào cùng</button>` : ''}</div>
+      <div class="frPing"><small>Mời</small>${GAME_PING.map(([k, n]) => `<button data-a="ping" data-g="${k}">${n}</button>`).join('')}</div>
+      <details class="frAcc" open><summary>${ic('clock')}<b>Hoạt động</b></summary>${frActHtml(f)}</details>
+      ${hasS ? `<details class="frAcc"><summary>${ic('tetris')}<b>Thông số từng game</b></summary>
+        ${stat('spin', 'LUMA CARD', n('ph') + ' ván', 'thắng ' + n('pw') + ' pot')}
+        ${stat('tetris', 'LUMA BLOCKS', C.fmt(s.bb | 0), 'xóa ' + n('bl') + ' dòng')}
+        ${stat('fish', 'LUMA SWIM', C.fmt(s.sb | 0), n('sp') + ' ngọc trai')}
+        ${stat('cube', 'LUMA REEF', 'Cấp ' + n('rl'), 'bán ' + n('rs') + ' cá')}</details>` : '<p class="frEmpty">Bạn này cần mở Plaza bản mới nhất một lần để có thông số.</p>'}
+      <details class="frAcc"><summary>${ic('home')}<b>Tài khoản</b></summary>
+        <div class="stRow"><b>Mã bạn</b><span>${esc(fmtCode(f.code))}</span></div>
+        ${since ? `<div class="stRow"><b>Bạn từ</b><span>${since}</span></div>` : ''}
+        <div class="frAct"><button data-a="rm">Hủy kết bạn</button></div></details></div>`;
     L.querySelectorAll('button').forEach(b => b.onclick = async () => {
       const a = b.dataset.a;
       if (a === 'back') { frView = ''; paintFriendsList(); }
