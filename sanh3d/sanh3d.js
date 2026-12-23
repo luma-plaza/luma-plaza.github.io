@@ -631,7 +631,7 @@ function frame(now) {
   curBx = (Math.sin(tt * .7) * .07 + tiltX) * idleMix;
   curBy = (Math.cos(tt * .5) * .05 - tiltY) * idleMix;
   camera.position.set(camPos.x + curBx, camPos.y + curBy, camPos.z); camera.lookAt(camLook);
-  if (phong) { phong.buoc(tt, dt, mode === 'fly' && bayVao === 'poker'); phong.sang(hlAmt, .75 + .25 * Math.sin(tt * 6)); if (thu) thu.buoc(dt, calm || reduced); if (bien) bien.buoc(tt, calm || reduced || lite); soiLan = phong.veGuong(lite); }
+  if (phong) { phong.buoc(tt, dt, mode === 'fly' && bayVao === 'poker'); phong.sang(hlAmt, .75 + .25 * Math.sin(tt * 6)); if (thu) thu.buoc(dt, calm || reduced); if (bien) bien.buoc(tt, dt, calm || reduced || lite, mode === 'panel'); soiLan = phong.veGuong(lite); }
   renderer.render(scene, camera);
   placeTags();
   frames++; const dtm = now - (frame.p || now); acc += dtm; worst = Math.max(worst, dtm); frame.p = now;

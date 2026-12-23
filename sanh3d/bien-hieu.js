@@ -31,11 +31,12 @@ export function dungBien({scene, env, giau, Z_BACK}) {
     const s = di(new THREE.Shape(), CHU[c][1]); if (CHU[c][2]) s.holes.push(di(new THREE.Path(), CHU[c][2]));
     return new THREE.ExtrudeGeometry(s, {depth: .1, bevelEnabled: true, bevelSize: .024, bevelThickness: .035, bevelSegments: 2, curveSegments: 10}).scale(co, CAO, 1).translate(x, 0, 0);
   }));
-  const uLuot = {value: -9};
+  const uLuot = {value: -9}, uTo = {value: 1};      // uTo: 1 = sáng, 0 = tắt (đang mở bảng)
   const vang = new THREE.MeshStandardMaterial({color: 0xe9a53c, envMap: env, roughness: .3, metalness: 1, envMapIntensity: .55});
-  vang.onBeforeCompile = sh => { sh.uniforms.uLuot = uLuot;      // mặt chữ bốn nấc vàng như logo (chân đồng, thân vàng, dải sáng, đỉnh vàng đậm), thêm vệt sáng lướt ngang
+  vang.onBeforeCompile = sh => { sh.uniforms.uLuot = uLuot; sh.uniforms.uTo = uTo;      // mặt chữ bốn nấc vàng như logo (chân đồng, thân vàng, dải sáng, đỉnh vàng đậm), thêm vệt sáng lướt ngang
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vChu; varying float vMat;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvChu = position; vMat = step(.9, normal.z);');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vChu; varying float vMat; uniform float uLuot;')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vChu; varying float vMat; uniform float uLuot, uTo;')
+      .replace('#include <opaque_fragment>', 'outgoingLight *= uTo;\n#include <opaque_fragment>')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       { float h = clamp(vChu.y / ${CAO.toFixed(2)}, 0., 1.);
         vec3 v = mix(vec3(.34, .085, .004), vec3(.95, .38, .03), smoothstep(0., .42, h)); v = mix(v, vec3(1.5, .80, .16), smoothstep(.40, .60, h)); v = mix(v, vec3(1.0, .40, .03), smoothstep(.62, 1., h));
@@ -53,5 +54,8 @@ export function dungBien({scene, env, giau, Z_BACK}) {
       }
     })}));
   sang.position.z = -.1; chu.userData.dyn = sang.userData.dyn = true; nhom.add(sang, chu); giau(sang); giau(chu);
-  return {nhom, cao: CAO, y0: 5.13, buoc(tt, yen) { uLuot.value = yen ? -9 : -5 + (tt % 9) * 4.2; }};
+  return {nhom, cao: CAO, y0: 5.13, buoc(tt, dt, yen, tat) {      // tat: bảng đang phủ lên phòng thì chữ tắt dần, khỏi lẫn với tiêu đề bảng
+    uLuot.value = yen ? -9 : -5 + (tt % 9) * 4.2; uTo.value += ((tat ? 0 : 1) - uTo.value) * Math.min(1, dt * 9);
+    sang.material.color.setScalar(uTo.value); nhom.visible = uTo.value > .03;
+  }};
 }
