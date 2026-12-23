@@ -6,7 +6,7 @@
  * Máy khách gửi (POST /p, JSON {c, k, a, ...}):
  *   hello {name, lv, rk, av, room}  → (lv cấp Plaza, chỉ Plaza gửi; rk rank Card, chỉ Card gửi) đăng ký (lần đầu) / cập nhật hồ sơ; trả me
  *         fr, cd, tt: mã khung, thẻ tên, danh hiệu đang đeo; mã lạ bị bỏ (ECO.cleanLook)
- *   me {full, room}             → lời mời, lời kết bạn, danh sách bạn (full: kèm trạng thái online/đang chơi)
+ *   me {full, room, s?}         → lời mời, lời kết bạn, danh sách bạn (full: kèm trạng thái online/đang chơi)
  *   add {to} · accept {from} · decline {from} · remove {who}
  *   invite {to, room:{code, mode, rn}} · dismiss {from}
  *   ping {to, game, dc?}        → mời chơi nhanh một game (blocks|reef|swim|poker), không cần phòng; bạn nhận thấy trong lời mời
@@ -48,15 +48,17 @@ export const STAT_KEYS = ['ph', 'pw', 'pc', 'bb', 'bl', 'sb', 'sp', 'rl', 'rs', 
 // nr: Nước rút Swim nhanh nhất (phần trăm giây) · sn: điểm Săn ngọc cao nhất · sh: số sao Hành trình Swim
 // Bonbon: gv điểm Giờ vàng cao nhất · hs mét Hầm sô-cô-la sâu nhất · dt số trận thắng Đấu đầu bếp
 // bm: Blocks đã chơi chế độ nào (bit 1 Marathon, 2 Sprint, 4 Ultra, 8 Thử thách ngày, 16 Đấu bot); sm: Swim (1 thường, 2 Thử thách ngày)
-// Hoạt động gần đây: máy chủ so thống kê cũ/mới khi hello, giữ tối đa 6 mục {k, v, t}; cùng loại trong 30 phút thì gộp
-const ACT_KEYS = { bb: 'Blocks kỷ lục', bs: 'Sprint kỷ lục', bu: 'Ultra kỷ lục', sb: 'Swim kỷ lục', rl: 'Reef lên cấp', ad: 'Thành tựu', ph: 'Poker' };
-export const ACT_MS = 30 * 60000, ACT_MAX = 6;
+// Hoạt động gần đây, tối đa 8 mục, mới nhất đứng đầu:
+//   {k, v, t}         kỷ lục, lên cấp, thành tựu: so thống kê cũ/mới (hello, hoặc nhịp me kèm s); cùng loại trong 30 phút thì gộp
+//   {k:'g', g, v, t}  chơi game g được v ms: cộng từ nhịp báo online của game (playAct); dưới 1 phút thì chưa cho bạn bè thấy
+const ACT_KEYS = { bb: 'Blocks kỷ lục', bs: 'Sprint kỷ lục', bu: 'Ultra kỷ lục', sb: 'Swim kỷ lục', rl: 'Reef lên cấp', ad: 'Thành tựu' };
+export const ACT_MS = 30 * 60000, ACT_MAX = 8, PLAY_GAP = 10 * 60000, PLAY_MIN = 60000;   // rời game dưới 10 phút rồi chơi tiếp: vẫn là một lượt
 export function diffAct(old, nu, act, t) {
   if (!old || !nu) return act;
   const out = (act || []).slice();
   for (const k of Object.keys(ACT_KEYS)) {
     const a = old[k] | 0, b = nu[k] | 0;
-    const better = k === 'bs' ? (b > 0 && (a === 0 || b < a)) : b > a;
+    const better = k === 'bs' ? (b > 0 && (a === 0 || b < a)) : b > a && !(k === 'rl' && b < 2);      // Reef cấp 1 là lúc mới vào, chưa phải lên cấp
     if (!better) continue;
     const i = out.findIndex(x => x.k === k && t - x.t < ACT_MS);
     const e = { k, v: b, t };
@@ -64,6 +66,13 @@ export function diffAct(old, nu, act, t) {
     out.unshift(e);
   }
   return out.sort((x, y) => y.t - x.t).slice(0, ACT_MAX);
+}
+export function playAct(act, g, t) {
+  if (!GAMES.includes(g)) return act;
+  const out = (act || []).filter(x => x.k !== 'g' || x.v >= PLAY_MIN || t - x.t < PLAY_GAP), i = out.findIndex(x => x.k === 'g' && x.g === g && t - x.t < PLAY_GAP);
+  const cu = i >= 0 ? out.splice(i, 1)[0] : { v: 0, t };
+  out.unshift({ k: 'g', g, v: cu.v + Math.max(0, Math.min(ON_MS, t - cu.t)), t });
+  return out.slice(0, ACT_MAX);
 }
 const statsOf = o => { if (!o || typeof o !== 'object') return null; const r = {}; for (const k of STAT_KEYS) { const v = Number(o[k]); if (Number.isFinite(v)) r[k] = Math.max(0, Math.min(1e12, Math.floor(v))); } return Object.keys(r).length ? r : null; };
 const prof = o => { const p = { name: str(o.name, 18) || 'Người chơi', lv: Math.max(1, Math.min(999, o.lv | 0 || 1)), av: str(o.av, 24) }; if (o.rk >= 1 && o.rk <= 20) p.rk = o.rk | 0; const s = statsOf(o.s); if (s) p.s = s; return Object.assign(p, ECO.cleanLook(o)); };
@@ -112,7 +121,7 @@ export class Box {
   async markRead(f) { const v = (this.s.cv || {})[f]; if (!v || !v.u) return; v.u = 0; this.push({ t: 'mr', c: f }); await this.save(); await this.call(f, 'in_rd'); }
   async typing(f) { const s = await this.load(); if (!s || !s.friends[f] || this.slow('ty' + f, 1, TY_GAP)) return; await this.call(f, 'in_ty'); }
   async save() { await this.kho.put('s', this.s); }
-  pubOf() { const s = this.s; const on = this.now() - (s.seen || 0) < ON_MS; return { name: s.name, lv: s.lv, rk: s.rk || 0, av: s.av, ...deo(s), s: s.s || null, on, seen: s.seen || 0, act: s.act || [], room: on && s.room ? s.room : null, g: on && s.g ? s.g : null, w: this.canWatch() ? 1 : 0 }; }
+  pubOf() { const s = this.s; const on = this.now() - (s.seen || 0) < ON_MS; return { name: s.name, lv: s.lv, rk: s.rk || 0, av: s.av, ...deo(s), s: s.s || null, on, seen: s.seen || 0, act: (s.act || []).filter(x => x.k !== 'g' || x.v >= PLAY_MIN), room: on && s.room ? s.room : null, g: on && s.g ? s.g : null, w: this.canWatch() ? 1 : 0 }; }
   canWatch() { return !!(this.live && !this.s.nw && this.live.place()); }
   // vé dùng một lần vào phòng xem của hộp này
   ticket(who) {
@@ -141,6 +150,8 @@ export class Box {
     if ('room' in b) me.room = roomOf(b.room);
     if ('g' in b) me.g = placeOf(b.g, b.gs);
     const a = b.a;
+    if (a !== 'bye' && me.g && 'g' in b) me.act = playAct(me.act, me.g.g, this.now());
+    if (a === 'me' && b.s) { const cu = me.s, s = statsOf(b.s); if (s) { me.s = s; me.act = diffAct(cu, s, me.act, this.now()); } }
     if (a === 'hello') { const old = me.s, p = prof(b); if ('s' in b) delete me.s; if (!('lv' in b)) p.lv = me.lv || 1; if ('fr' in b) thayDeo(me, b); Object.assign(me, p); me.act = diffAct(old, me.s, me.act, this.now()); }   // Card báo hồ sơ không kèm thống kê: giữ số cũ
     else if (a === 'bye') return this.bye();
     else if (a === 'add') { const r = await this.add(str(b.to, 8).toUpperCase()); if (r) { await this.save(); return r; } }

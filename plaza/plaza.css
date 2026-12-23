@@ -869,3 +869,6 @@ html body #stage :is(#luckyOvl,#checkinOvl,#friendsOvl .frTrong) img:not(#_):not
 .kHieu img{width:78px;height:78px;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.55))}.spMe .kHieu img{width:150px;height:150px}
 :is(.kDia.nhac-card,.kDia.nhac-blocks,.kDia.nhac-bonbon)::before{content:'';position:absolute;inset:29%;border-radius:50%;background:center/cover no-repeat}
 .kDia.nhac-card::before{background-image:url(../img/dia-card.webp)}.kDia.nhac-blocks::before{background-image:url(../img/dia-blocks.webp)}.kDia.nhac-bonbon::before{background-image:url(../img/dia-bonbon.webp)}
+/* thẻ chi tiết bạn: nút là chữ/icon vàng nổi, không nền; icon đúng tâm ô chạm */
+html body #stage .frDet :is(.frBack,.frPing button,.frAct button:not(.gold)):not(#_#_#_#_#_#_){background:none!important;border:0!important;box-shadow:none!important;color:#ffe08c!important;-webkit-text-fill-color:currentColor!important}
+html body #stage .frDet .frAct button:is([data-a=chat],.frEye):not(#_#_#_#_#_#_){width:48px;min-width:48px;height:44px;padding:0!important;display:inline-grid!important;place-items:center!important}

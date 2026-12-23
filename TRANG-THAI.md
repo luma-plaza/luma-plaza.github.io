@@ -5,6 +5,9 @@
 ## Hiện tại (cập nhật 23/12/2026, bởi Claude; web `lpz-v370`, Card `lp-v163`; máy chủ `6302a6be`, bản liền trước `9d17fa21`)
 
 - **Mục tiêu đang theo**: nghe Sếp chơi thử bản `lpz-v361` rồi chỉnh. Mục tiêu lớn: `docs/KE-HOACH-AAA.md`. Phiên Opus điều hành, việc model nhỏ làm tốt thì giao phiên phụ Sonnet.
+- **Xong trên nhánh `reef-cuu-ho`, CHƯA lên web, `lpz-v371`, `lp-v164`** (CÓ sửa máy chủ `server/src/friends.js`: deploy máy chủ trước):
+  - **Hoạt động của bạn bè**: trước đây chỉ cập nhật khi bạn đó về sảnh 2D và phá kỷ lục. Giờ máy chủ tự ghi "Chơi Bonbon · 12 phút" từ nhịp báo online của mọi game (`playAct`), và game gửi kèm thống kê (`stats()` ở `kit/friends-live.js`) nên kỷ lục, Chip, Vàng, Bảng điểm cũng mới ngay. Giữ 8 mục.
+  - Thẻ bạn bè: nút không còn nền vàng nhòe, tự làm mới thì giữ chỗ đang đọc. Kiểm: `node tools/thu-hoat-dong.js <ảnh> [390x844] [lệch-cổng] [vi|en]` (cần wrangler dev).
 - **Lên web 23/12, `lpz-v370`** (Card `lp-v163`; máy chủ giữ nguyên):
   - **Kho ngoại tuyến** (phiên Bonbon): lên bản mới thì kho cũ được dọn sạch, không sót kho rỗng.
   - **Cửa vào Reef**: mở game ra màn chia đôi, nửa trên Nuôi cá, nửa dưới Giữ Rạn (`#cua` trong `fish/index.html`, `moCua`/`vaoBe`/`veCua` ở `fish.js`). Back trong bể hoặc ở chọn màn Giữ Rạn thì về cửa, Back ở cửa về sảnh. `?vao=be` vào thẳng bể (bài thử dùng). Ảnh cá `fish/sprites/cua/`.

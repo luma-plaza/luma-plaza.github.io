@@ -223,8 +223,21 @@ ok((await boxOf(A).inner('in_inv', { from: 'ZZZZZZZZ', room: { code: 'K7Q2MX' } 
   ok(a.some(x => x.k === 'bs'), 'hoạt động: Sprint lần đầu có thời gian được ghi');
   a = diffAct({ bs: 9000 }, { bs: 9500 }, a, t0 + 180000);
   ok(a.find(x => x.k === 'bs').v === 9000, 'hoạt động: Sprint chậm hơn không tính');
+  ok(diffAct({ rl: 0 }, { rl: 1 }, [], t0).length === 0, 'hoạt động: Reef cấp 1 chưa tính là lên cấp');
   let big = []; for (let i = 0; i < 9; i++) big = diffAct({ rl: i }, { rl: i + 1 }, big, t0 + i * 3600000);
-  ok(big.length <= 6 && big[0].v === 9, 'hoạt động: giữ tối đa 6 mục, mới nhất đứng đầu');
+  ok(big.length === 8 && big[0].v === 9, 'hoạt động: giữ tối đa 8 mục, mới nhất đứng đầu');
+}
+{ // chơi game nào, bao lâu: ghi từ nhịp báo online của game, không cần phá kỷ lục hay quay về sảnh
+  const X = newFriendCode(rnd), kx = 'x'.repeat(20), act = () => boxOf(X).pubOf().act, nhip = async (g, n, them) => { for (let i = 0; i < n; i++) { await call(X, Object.assign({ a: 'me', k: kx, g, gs: '' }, them)); T += 30000; } };
+  await call(X, { a: 'hello', k: kx, name: 'Xuân', g: 'plaza', s: { sb: 100, ph: 3, ad: 1 } }); await nhip('plaza', 5); ok(act().length === 0, 'ngồi ở sảnh thì không ghi là chơi');
+  await nhip('bonbon', 2); ok(act().length === 0, 'mới mở game dưới 1 phút: chưa hiện');
+  await nhip('bonbon', 9); let a = act(); ok(a.length === 1 && a[0].k === 'g' && a[0].g === 'bonbon' && a[0].v === 300000 && a[0].t === T - 30000, 'chơi 5 phút: một dòng, đủ phút, giờ mới nhất', JSON.stringify(a));
+  T += 5 * 60000; await nhip('bonbon', 3); a = act(); ok(a.length === 1 && a[0].v === 300000 + 90000 + 60000, 'nghỉ 5 phút rồi chơi tiếp: gộp một dòng, lúc nghỉ không tính là chơi', a[0].v);
+  await nhip('swim', 4); a = act(); ok(a.map(x => x.g).join() === 'swim,bonbon', 'đổi game: thêm dòng, mới nhất đứng đầu');
+  T += 3600000; await nhip('swim', 4); a = act(); ok(a.length === 3 && a[0].g === 'swim' && a[0].v === 90000, 'cách một tiếng: lượt chơi mới');
+  await nhip('swim', 1, { s: { sb: 900, ph: 3, ad: 1 } }); a = act(); ok(a.some(x => x.k === 'sb' && x.v === 900) && boxOf(X).pubOf().s.sb === 900, 'phá kỷ lục khi còn trong game: bạn bè thấy ngay');
+  ok(boxOf(X).pubOf().name === 'Xuân', 'nhịp báo có thống kê không đụng tới tên'); await nhip('swim', 1); ok(boxOf(X).pubOf().s.sb === 900, 'nhịp báo không kèm thống kê thì giữ số cũ');
+  T += 3600000; await call(X, { a: 'me', k: kx, g: 'reef', gs: '' }); T += 3600000; await nhip('blocks', 4); ok(!boxOf(X).s.act.some(x => x.g === 'reef') && act()[0].g === 'blocks', 'mở lướt qua thì không giữ chỗ');
 }
 { // kết bạn từ bàn chơi (table-do.js gọi tuBan sau khi đã kiểm khóa)
   const X = newFriendCode(rnd), Y = newFriendCode(rnd); await call(X, { a: 'hello', k: 'x'.repeat(20), name: 'Xuân' }); await call(Y, { a: 'hello', k: 'y'.repeat(20), name: 'Yên' });

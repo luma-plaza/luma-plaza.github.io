@@ -232,6 +232,8 @@ LpLang.add({
   "Reef lên cấp {0}": "Reef level {0}",
   "Đạt {0} thành tựu": "{0} achievements earned",
   "Chơi Poker · {0} ván": "Played Poker · {0} hands",
+  "Chơi {0} · {1} phút": "Played {0} · {1} min",
+  "Chơi {0} · {1} giờ {2} phút": "Played {0} · {1} hr {2} min",
   "Hoạt động": "Activity",
   "Chưa chơi mode nào": "No modes played yet",
   "Chưa có hoạt động gần đây.": "No recent activity.",

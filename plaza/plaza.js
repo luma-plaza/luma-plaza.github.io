@@ -267,18 +267,6 @@
     const pct = Math.max(0, Math.min(100, Math.round(100 * (pts - a) / Math.max(1, b - a))));
     return { lv, pts, left: Math.max(1, b - pts), pct, pk };
   }
-  // thống kê công khai gửi kèm hồ sơ để bạn bè xem ở thẻ chi tiết (khớp STAT_KEYS ở server/src/friends.js)
-  // số liệu Blocks cho bảng điểm bạn bè: Sprint/Ultra tốt nhất và điểm Thử thách ngày (kèm ngày, để bạn bè biết còn mới không)
-  function blocksBoardStats() {
-    try {
-      const r = (JSON.parse(localStorage.getItem('lpBlocksState') || '{}').records) || {}, d = r.daily || {};
-      const sw = JSON.parse(localStorage.getItem('lpSwimState') || '{}').daily || {}, bn = JSON.parse(localStorage.getItem('lpBonbonState') || '{}').daily || {}, bs0 = JSON.parse(localStorage.getItem('lpBonbonState') || '{}'), bt = bs0.tiem || {};
-      const bsv = JSON.parse(localStorage.getItem('lpBlocksState') || '{}'), vsN = ((bsv.vs && bsv.vs.w) || []).concat((bsv.vs && bsv.vs.l) || []).reduce((a, b) => a + (b | 0), 0);
-      const bm = ((bsv.best | 0) > 0 ? 1 : 0) | (r.sprint ? 2 : 0) | (r.ultra ? 4 : 0) | (d.started || d.done ? 8 : 0) | (vsN ? 16 : 0), sm = ((JSON.parse(localStorage.getItem('lpSwimState') || '{}').best | 0) > 0 ? 1 : 0) | (sw.started || sw.done ? 2 : 0);
-      const sw0 = readSW();
-      return { gd: sw0 ? Math.floor(sw0.gold) : 0, bm, sm, bs: r.sprint | 0, bu: r.ultra | 0, bd: d.done ? d.score | 0 : 0, by: d.done ? parseInt(String(d.day).replace(/-/g, ''), 10) || 0 : 0, sd: sw.done ? sw.score | 0 : 0, sy: sw.done ? parseInt(String(sw.day).replace(/-/g, ''), 10) || 0 : 0, gv: (bs0.gio || {}).best | 0, hs: (bs0.ham || {}).best | 0, dt: ((bs0.dau || {}).w || []).reduce((a, b) => a + (b | 0), 0), hd: bn.best | 0, hy: bn.best ? parseInt(String(bn.day).replace(/-/g, ''), 10) || 0 : 0, ht: bt.wbest | 0, hw: bt.wbest ? parseInt(String(bt.wk).replace(/-/g, ''), 10) || 0 : 0 };
-    } catch (e) { return {}; }
-  }
   const dayInt = () => parseInt(today().replace(/-/g, ''), 10);
   const tuanInt = () => { const d = new Date(today() + 'T00:00:00Z'); return parseInt(new Date(d - (d.getUTCDay() + 6) % 7 * 864e5).toISOString().slice(0, 10).replace(/-/g, ''), 10); };      // thứ Hai của tuần này
   let frBoard = 'bb';
@@ -299,13 +287,8 @@
     if ($('lbMoi')) $('lbMoi').onclick = () => openOvl('friendsOvl', 'friends');
     $('boardOvl').querySelectorAll('.lbTab').forEach(b => b.onclick = () => { frBoard = b.dataset.lb || BOARDS[b.dataset.lg][1][0][0]; paintBoard(); $('lbList').scrollTop = 0; });
   }
-  function myStats() {
-    try {
-      const p = plazaProgress(), P = LQ && LQ.profile(localStorage, today()), c = P ? P.cur : {};
-      return { ph: c['poker.hand'] || 0, pw: c['poker.win'] || 0, pc: (readSW() ? Math.floor(readSW().chips) : (p.pk && p.pk.chips) || 0), bb: c['blocks.best'] || 0, bl: c['blocks.lines'] || 0, sb: c['swim.best'] || 0, sp: c['swim.pearls'] || 0, nr: Math.floor((c['swim.nr'] || 0) / 10), sn: c['swim.san'] || 0, sh: c['swim.sao'] || 0,
-        rl: c['reef.level'] || 0, rs: c['reef.sold'] || 0, ad: P ? P.ach.done : 0, aa: P ? P.ach.all : 0, ...blocksBoardStats() };
-    } catch (e) { return {}; }
-  }
+  // thống kê công khai gửi kèm hồ sơ: tính ở kit/friends-live.js để mọi game gửi được, không đợi về sảnh
+  const myStats = () => { const s = window.LumaFriendsLive ? LumaFriendsLive.stats() : {}; if (!readSW()) s.pc = pokerStats().chips || 0; return s; };
   function myProf() { const p = plazaProgress(), art = heroArt(); return Object.assign({ name: heroName() === 'Bạn' ? 'Khách ' + (ls.get('lpKhach') || (k => (ls.set('lpKhach', k), k))(String(1000 + Math.floor(Math.random() * 9000)))) : heroName(), lv: p.lv, av: AVATARS.includes(art) || LumaDeo.anh(art) ? art : 'p1', s: myStats() }, DEO0, LumaDeo.cua()); }
   const DEO0 = { fr: '', cd: '', tt: '' };                     // gửi đủ ba mã để máy chủ biết món nào vừa tháo
 
@@ -388,6 +371,8 @@
   }
   const MODE_LIST = [['b', 1, 'Marathon'], ['b', 2, 'Sprint'], ['b', 4, 'Ultra'], ['b', 8, 'Ngày'], ['b', 16, 'Bot'], ['s', 1, 'Thường'], ['s', 2, 'Ngày']];
   const ACT_TXT = { bb: v => 'Kỷ lục Blocks ' + C.fmt(v), bs: v => 'Sprint kỷ lục ' + Math.floor(v / 6000) + ':' + String(Math.floor(v / 100) % 60).padStart(2, '0'), bu: v => 'Ultra kỷ lục ' + C.fmt(v), sb: v => 'Kỷ lục Swim ' + C.fmt(v), rl: v => 'Reef lên cấp ' + v, ad: v => 'Đạt ' + v + ' thành tựu', ph: v => 'Chơi Poker · ' + v + ' ván' };
+  const GAME_ACT = { blocks: ['Blocks', 'tetris'], reef: ['Reef', 'fish'], swim: ['Swim', 'fish'], bonbon: ['Bonbon', 'cube'], poker: ['Card', 'spin'] };
+  const choi = (n, m) => m < 60 ? `Chơi ${n} · ${m} phút` : `Chơi ${n} · ${Math.floor(m / 60)} giờ ${m % 60} phút`;
   const ACT_IC = { bb: 'tetris', bs: 'clock', bu: 'bolt', sb: 'fish', rl: 'fish', ad: 'trophy', ph: 'spin' };
   function frActHtml(f) {
     const s = f.s || {}, ic = n => (window.LpIc ? LpIc(n) : '');
@@ -398,7 +383,7 @@
     const modes = grp('b', 'tetris', 'LUMA BLOCKS') + grp('s', 'fish', 'LUMA SWIM') +
       ((s.ph | 0) > 0 ? `<div class="mdRow" title="LUMA CARD"><i aria-label="LUMA CARD">${ic('spin')}</i><em>${C.fmt(s.ph)} ván</em></div>` : '') +
       ((s.rl | 0) > 0 ? `<div class="mdRow" title="LUMA REEF"><i aria-label="LUMA REEF">${ic('cube')}</i><em>Cấp ${s.rl}</em></div>` : '');
-    const acts = (f.act || []).filter(a => ACT_TXT[a.k]).map(a => `<div class="actRow"><i>${ic(ACT_IC[a.k] || 'star')}</i><b>${esc(ACT_TXT[a.k](a.v))}</b><small>${ago(a.t)}</small></div>`).join('');
+    const acts = (f.act || []).filter(a => a.k === 'g' ? GAME_ACT[a.g] : ACT_TXT[a.k]).map(a => `<div class="actRow"><i>${ic(a.k === 'g' ? GAME_ACT[a.g][1] : ACT_IC[a.k] || 'star')}</i><b>${esc(a.k === 'g' ? choi(GAME_ACT[a.g][0], Math.floor(a.v / 60000)) : ACT_TXT[a.k](a.v))}</b><small>${ago(a.t)}</small></div>`).join('');
     return `<div class="dsec"><span>Hoạt động</span></div>
       <div class="frModes">${modes || '<small>Chưa chơi mode nào</small>'}</div>
       ${acts ? `<div class="frActs">${acts}</div>` : '<p class="frEmpty">Chưa có hoạt động gần đây.</p>'}`;
@@ -414,7 +399,8 @@
     const lastSeen = f.on || f.room ? '' : f.seen ? (d => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' ' + d.getDate() + '/' + (d.getMonth() + 1))(new Date(f.seen)) : '';
     const hasS = !!s;
     const stat = (icn, name, val, sub) => `<div class="stRow"><i>${ic(icn)}</i><b>${name}</b><span>${val}</span>${sub ? `<small>${sub}</small>` : ''}</div>`;
-    L.innerHTML = `<div class="frDet">
+    const cu = L.querySelector('.frDet'), giu = cu && cu.dataset.c === code ? { y: L.scrollTop, mo: [...cu.querySelectorAll('details')].map(d => d.open) } : null;   // tự làm mới thì giữ chỗ đang đọc
+    L.innerHTML = `<div class="frDet" data-c="${esc(code)}">
       <button class="frBack" data-a="back" aria-label="Về danh sách bạn">‹</button>
       <div class="frBig${LumaDeo.nen(f.cd).lop}"${LumaDeo.nen(f.cd).kieu}><div class="av" style="background-image:url(${esc(avatarUrl(f.av === 'photo' ? 'p1' : f.av))})">${LumaDeo.vong(f.fr, f.rk)}${f.rk ? LumaHuy.html(f.rk) : ''}</div>
         <b>${esc(f.name)}</b>${LumaDeo.hieu(f.tt)}<small>Cấp ${f.lv | 0}</small>
@@ -445,7 +431,8 @@
       else if (a === 'ping') { b.disabled = true; const r = await frCall('ping', { to: f.code, game: b.dataset.g }); toast(r && r.err ? r.err : `Đã mời ${f.name} chơi ${b.textContent}.`); setTimeout(() => { b.disabled = false; }, 2500); }
       else if (a === 'rm') { if (!await askUnfriend(f.name)) return; await frCall('remove', { who: code }); frView = ''; toast('Đã hủy kết bạn.'); }
     });
-    L.scrollTop = 0;
+    if (giu) L.querySelectorAll('details').forEach((d, i) => { if (i in giu.mo) d.open = giu.mo[i]; });
+    L.scrollTop = giu ? giu.y : 0;
   }
   function paintFriendsList() {
     const L = $('frList'); if (!L) return;

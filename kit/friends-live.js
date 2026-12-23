@@ -86,11 +86,31 @@
     }
   }
   function feed(list, dangMo) { if (!prev) hello(list); else notify(list, dangMo); prev = list; if (list && list.length) sock(); }       // dangMo: cuộc trò chuyện đang mở thì khỏi báo tin
+  function J(k) { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } }
+  // thống kê công khai cho bạn bè xem và Bảng điểm (khóa khớp STAT_KEYS ở server/src/friends.js)
+  function stats() {
+    try {
+      var P = window.LumaQuests ? LumaQuests.profile(localStorage, LumaQuests.localDay()) : null, c = P ? P.cur : {}, V = J('lpSharedWallet'), B = J('lpBlocksState'), S = J('lpSwimState'), N = J('lpBonbonState');
+      var r = B.records || {}, d = r.daily || {}, sw = S.daily || {}, bn = N.daily || {}, bt = N.tiem || {}, vs = B.vs || {};
+      var ngay = function (x) { return parseInt(String(x).replace(/-/g, ''), 10) || 0; }, tong = function (a) { return (a || []).reduce(function (x, y) { return x + (y | 0); }, 0); };
+      return { ph: c['poker.hand'] || 0, pw: c['poker.win'] || 0, pc: Math.floor(V.chips) || 0, gd: Math.floor(V.gold) || 0, bb: c['blocks.best'] || 0, bl: c['blocks.lines'] || 0, sb: c['swim.best'] || 0, sp: c['swim.pearls'] || 0,
+        nr: Math.floor((c['swim.nr'] || 0) / 10), sn: c['swim.san'] || 0, sh: c['swim.sao'] || 0, rl: c['reef.level'] || 0, rs: c['reef.sold'] || 0, ad: P ? P.ach.done : 0, aa: P ? P.ach.all : 0,
+        bm: ((B.best | 0) > 0 ? 1 : 0) | (r.sprint ? 2 : 0) | (r.ultra ? 4 : 0) | (d.started || d.done ? 8 : 0) | (tong(vs.w) + tong(vs.l) ? 16 : 0), sm: ((S.best | 0) > 0 ? 1 : 0) | (sw.started || sw.done ? 2 : 0),
+        bs: r.sprint | 0, bu: r.ultra | 0, bd: d.done ? d.score | 0 : 0, by: d.done ? ngay(d.day) : 0, sd: sw.done ? sw.score | 0 : 0, sy: sw.done ? ngay(sw.day) : 0,
+        gv: (N.gio || {}).best | 0, hs: (N.ham || {}).best | 0, dt: tong((N.dau || {}).w), hd: bn.best | 0, hy: bn.best ? ngay(bn.day) : 0, ht: bt.wbest | 0, hw: bt.wbest ? ngay(bt.wk) : 0 };
+    } catch (e) { return {}; }
+  }
+  var daGui = '';
+  // số liệu vừa đổi thì gửi kèm nhịp báo online: bạn bè thấy kỷ lục mới ngay, không đợi người chơi về sảnh
+  function kemSo(b) { var s = stats(), k = JSON.stringify(s); if (s.aa && k !== daGui) { b.s = s; b.sig = k; } return b; }
+  function goi(b, them) { var k = b.sig; delete b.sig; return fetch(API + '/p', Object.assign({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }, them || {})).then(function (r) { return r.json(); }).then(function (r) { if (k && r && r.code) daGui = k; return r; }); }
+  function nhipBao(m, full) { return kemSo(Object.assign({ a: 'me', c: m.c, k: m.k, full: full, g: PG, gs: window.LumaLive ? LumaLive.label() : '' }, PG === 'poker' ? {} : { room: null })); }
+  // rời game ngay sau khi phá kỷ lục: gửi nốt lúc trang ẩn đi
+  if (!window.LP_PLAZA_FR) document.addEventListener('visibilitychange', function () { var m = document.hidden && me(), b = m && nhipBao(m, 0); if (b && b.s) goi(b, { keepalive: true }).catch(function () {}); });
   function poll() {
     var m = me(); if (!m || document.hidden || busy) return;
     busy = true;
-    fetch(API + '/p', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ a: 'me', c: m.c, k: m.k, full: 1, g: PG, gs: window.LumaLive ? LumaLive.label() : '' }, PG === 'poker' ? {} : { room: null })) })
-      .then(function (r) { return r.json(); })
+    goi(nhipBao(m, 1))
       .then(function (r) { if (r && r.friends) feed(r.friends); })
       .catch(function () {}).then(function () { busy = false; });
   }
@@ -140,6 +160,6 @@
       localStorage.setItem('lpFrOff', '1'); localStorage.removeItem('lpMe'); prev = null; clearTimeout(hen); if (ws) { var w = ws; ws = null; clearInterval(nhip); try { w.close(1000); } catch (e) {} } return true;
     }).catch(function () { return false; });
   }
-  window.LumaFriendsLive = { forget: forget, on: function (fn) { subs.push(fn); }, off: function (fn) { subs = subs.filter(function (x) { return x !== fn; }); }, send: function (o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }, live: function () { return !!ws && ws.readyState === 1; }, preview: preview, hide: hide, list: function () { return prev || []; }, avatar: avatar, poll: poll, doing: doing, watch: watch, feed: feed, api: API_P };
+  window.LumaFriendsLive = { stats: stats, forget: forget, on: function (fn) { subs.push(fn); }, off: function (fn) { subs = subs.filter(function (x) { return x !== fn; }); }, send: function (o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }, live: function () { return !!ws && ws.readyState === 1; }, preview: preview, hide: hide, list: function () { return prev || []; }, avatar: avatar, poll: poll, doing: doing, watch: watch, feed: feed, api: API_P };
   if (!window.LP_PLAZA_FR) setTimeout(function () { poll(); timer = setInterval(poll, 30000); }, 1500);
 })();
