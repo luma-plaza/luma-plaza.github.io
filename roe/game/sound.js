@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const K_PREFS = 'lpPrefs';
-  const prefs = () => { try { return Object.assign({sfx: true, svol: .9}, JSON.parse(localStorage.getItem(K_PREFS) || 'null') || {}); } catch (e) { return {sfx: true, svol: .9}; } };
+  let pn = null, pt = -1e9; const prefs = () => { const t = performance.now(); if (pn && t - pt < 400) return pn; pt = t; try { pn = Object.assign({sfx: true, svol: .9}, JSON.parse(localStorage.getItem(K_PREFS) || 'null') || {}); } catch (e) { pn = {sfx: true, svol: .9}; } return pn; };
   let ac = null, master = null, wet = null, noiseBuf = null;
   // thang ngũ cung (C D E G A) trải hai quãng tám: combo càng cao nốt càng cao, nghe thành giai điệu
   const PENTA = [261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25, 784, 880, 1046.5, 1174.7, 1318.5, 1568, 1760];
@@ -56,6 +56,18 @@
   const jit = (x, k) => x * (1 + (Math.random() - .5) * 2 * (k || .04));   // biến thiên nhỏ để khỏi lặp nhàm
   const note = i => PENTA[Math.max(0, Math.min(PENTA.length - 1, i))];
 
+  const GIONG = {neon: 1500, guppy: 1150, angel: 980, goldfish: 820, betta: 640, koi: 520, discus: 440, arowana: 250};
+  const KN = {                                                                                                     // tiếng riêng khi cá dùng kỹ năng
+    goldfish() { for (let i = 0; i < 12; i++) tone({f: jit(1900 + (i % 4) * 330, .05), dur: .16, vol: .035, type: 'sine', at: .15 + i * .075, rev: .9}); },
+    koi()      { [196, 293.7, 392].forEach((f, i) => tone({f, dur: 2, vol: .08 - i * .02, type: 'sine', at: .2, rev: 1})); noise({f: 900, to: 240, q: .5, dur: 1.4, vol: .06, atk: .3, rev: .8}); },
+    angel()    { [261.6, 329.6, 392, 523.3].forEach((f, i) => tone({f: f * .94, to: f * 1.19, dur: 1, vol: .045, type: 'triangle', atk: .22, at: .2 + i * .02, rev: 1})); noise({f: 260, to: 2400, q: .7, dur: .6, vol: .12, atk: .15, at: .3}); },
+    arowana()  { tone({f: 120, to: 62, dur: .8, vol: .2, type: 'sawtooth', lp: 640, atk: .05, rev: .6}); tone({f: 60, to: 34, dur: .9, vol: .24, type: 'sine'}); noise({f: 340, to: 3200, q: .5, dur: .6, vol: .2, atk: .2, at: .08, rev: .5}); },
+    betta()    { noise({f: 500, to: 3000, q: .9, dur: .3, vol: .13, atk: .08}); tone({f: 300, to: 90, dur: .4, vol: .12, type: 'sawtooth', lp: 900, at: .12, rev: .5}); },
+    neon()     { for (let i = 0; i < 7; i++) tone({f: 900 * Math.pow(1.19, i), dur: .07, vol: .03, type: 'square', lp: 3800, at: i * .035, rev: .7}); },
+    guppy()    { [0, 2, 4, 5, 7, 9, 11].forEach((k, i) => tone({f: note(3 + k), dur: .26, vol: .045, type: 'sine', at: i * .05, rev: .9})); },
+    discus()   { tone({f: 380, to: 2100, dur: .45, vol: .06, type: 'sawtooth', lp: 2600, rev: .8}); tone({f: 383, to: 2120, dur: .45, vol: .04, type: 'sine', rev: .8}); }
+  };
+
   const LIB = {
     keo()    { tone({f: 190, to: 260, dur: .06, vol: .03, type: 'triangle'}); },                                    // kéo dây ná
     ban(a)   { tone({f: 520, to: 190, dur: .13, vol: .09, type: 'triangle'}); noise({f: 900, to: 3200, q: 1.1, dur: .14, vol: .06});
@@ -64,7 +76,16 @@
     dap()    { tone({f: jit(300, .06), to: 150, dur: .09, vol: .11, type: 'sine'}); noise({f: 1100, q: 1.4, dur: .04, vol: .03}); },
     no(a)    { const x = Math.min(9, (a && a.combo) | 0), n = Math.min(8, (a && a.n) || 3);                          // bọt nở: mỗi quả một nốt, chuỗi càng dài nốt càng cao
                for (let i = 0; i < n; i++) { const f = note(3 + Math.floor(x * .8) + i); tone({f: f * .97, to: f * 1.12, dur: .16, vol: .06, type: 'sine', at: i * .045, rev: .7}); noise({f: 2200 + i * 260, q: 3, dur: .035, vol: .03, at: i * .045}); } },
-    rung(a)  { const n = Math.min(9, (a && a.n) || 1); for (let i = 0; i < n; i++) tone({f: note(9 - i), dur: .3, vol: .045, type: 'triangle', at: .12 + i * .05, rev: .9}); tone({f: 120, to: 46, dur: .3, vol: .12, type: 'sine', at: .1}); },
+    rung(a)  { const m = (a && a.n) || 1, n = Math.min(12, m); for (let i = 0; i < n; i++) { tone({f: note(11 - i), dur: .34, vol: .045, type: 'triangle', at: .1 + i * .042, rev: .9}); if (m > 5) tone({f: note(11 - i) * 2.01, dur: .16, vol: .014, type: 'sine', at: .1 + i * .042, rev: 1}); }
+               tone({f: 120, to: 46, dur: .3, vol: .1 + Math.min(.1, m * .008), type: 'sine', at: .1}); if (m >= 8) { tone({f: 82, to: 27, dur: .9, vol: .26, type: 'sine', at: .06}); noise({f: 260, to: 2600, q: .6, dur: .7, vol: .1, atk: .2, at: .1, rev: .8}); [0, 4, 7, 9].forEach((k, i) => tone({f: note(5 + k), dur: .9, vol: .035, type: 'triangle', at: .5 + i * .03, rev: 1})); } },
+    nuoc()   { tone({f: jit(420, .25), to: jit(860, .2), dur: .07, vol: .035, type: 'sine', rev: .5}); },
+    nap(a)   { tone({f: 700 + 900 * ((a && a.k) || 0), to: 900 + 1100 * ((a && a.k) || 0), dur: .07, vol: .022, type: 'sine', rev: .6}); },                 // hạt sáng vào cá: càng đầy càng cao
+    tim(a)   { const k = (a && a.k) || 0, v = .1 + .17 * k; tone({f: 66, to: 40, dur: .16, vol: v, type: 'sine'}); tone({f: 58, to: 36, dur: .18, vol: v * .7, type: 'sine', at: .17 - .05 * k}); if (k > .5) { noise({f: 5200, q: 2, dur: .03, vol: .018 * k, at: 0}); noise({f: 5200, q: 2, dur: .03, vol: .014 * k, at: .28 - .06 * k}); } if (k > .8) tone({f: a.n % 2 ? 98 : 92.5, dur: .3, vol: .045, type: 'sawtooth', lp: 380}); },
+    vung()   { [0, 3, 5, 8].forEach((k, i) => tone({f: note(k) / 2, dur: 1.6, vol: .05, type: 'triangle', atk: .2, at: i * .12, rev: 1})); noise({f: 200, to: 1400, q: .5, dur: 1.4, vol: .07, atk: .5, rev: .8}); },
+    dem(a)   { tone({f: 520 + 46 * ((a && a.k) | 0), dur: .05, vol: .035, type: 'triangle'}); },
+    kyluc()  { [0, 2, 4, 7, 9, 12].forEach((k, i) => { tone({f: note(2 + k), dur: .7, vol: .06, type: 'triangle', at: i * .07, rev: 1}); tone({f: note(2 + k) * 1.005, dur: .7, vol: .03, type: 'sawtooth', lp: 1800, at: i * .07, rev: 1}); }); tone({f: 98, to: 65, dur: .8, vol: .16, type: 'sine', at: .35}); },
+    ca(a)    { const id = a.id, f = GIONG[id] || 900, b = (x, y, at, d, v) => tone({f: f * x, to: f * y, dur: d || .09, vol: v || .05, type: f < 500 ? 'triangle' : 'sine', at: at || 0, rev: .7});      // mỗi loài một giọng
+               if (a.k === 'chao') { b(1, 1.35); b(1.2, 1.7, .1); } else if (a.k === 'vui') { b(1, 1.5); b(1.25, 1.9, .08); b(1.5, 2.3, .16, .13); } else if (KN[id]) KN[id](); },
     nhum()   { tone({f: 130, to: 34, dur: .5, vol: .3, type: 'sine'}); noise({f: 900, to: 110, q: .6, dur: .45, vol: .17, rev: .5}); },
     doi()    { tone({f: 440, to: 600, dur: .06, vol: .05, type: 'triangle'}); tone({f: 600, to: 430, dur: .07, vol: .04, type: 'triangle', at: .05}); },
     day()    { [0, 2, 4].forEach((k, i) => tone({f: note(6 + k), dur: .3, vol: .06, type: 'sine', at: i * .07, rev: .9})); },
@@ -84,6 +105,6 @@
     cham()   { tone({f: 700, to: 860, dur: .05, vol: .04, type: 'triangle'}); }
   };
   function play(name, arg) { try { if (LIB[name]) LIB[name](arg); } catch (e) {} }
-  function unlock() { if (ctx() && ac.state === 'suspended') ac.resume(); }
+  function unlock() { if (ctx() && ac.state !== 'running') ac.resume(); }
   window.RoeSound = {play, unlock};
 })();

@@ -13,14 +13,14 @@
   /* ---------- kỹ năng theo cá nuôi ở Reef: bấm để dùng; need = số trứng phải nở để đầy ---------- */
   const PERKS = {
     none:     {name: 'Cá mặc định',   text: 'Không có kỹ năng'},
-    guppy:    {name: 'Cá Bảy Màu',    text: 'Viên kế tiếp hợp mọi màu', need: 45},
-    goldfish: {name: 'Cá Vàng',       text: '12 giây điểm gấp đôi', need: 70},
-    neon:     {name: 'Cá Neon',       text: 'Viên kế tiếp nhuộm các trứng quanh nó cùng màu', need: 40},
+    guppy:    {name: 'Cá Bảy Màu',    text: 'Viên kế tiếp hợp mọi màu', need: 38},
+    goldfish: {name: 'Cá Vàng',       text: '10 giây điểm gấp đôi', need: 100},
+    neon:     {name: 'Cá Neon',       text: 'Viên kế tiếp nhuộm các trứng quanh nó cùng màu', need: 24},
     betta:    {name: 'Cá Betta',      text: 'Viên kế tiếp nổ một vùng rộng', need: 55},
-    angel:    {name: 'Cá Thiên Thần', text: 'Đẩy cả đàn trứng lên 3 hàng', need: 60},
-    koi:      {name: 'Cá Koi',        text: 'Đàn trứng đứng yên 9 giây', need: 60},
+    angel:    {name: 'Cá Thiên Thần', text: 'Đẩy đàn trứng lên 4 hàng, trứng đá vỡ hết', need: 75},
+    koi:      {name: 'Cá Koi',        text: 'Đàn trứng đứng yên 9 giây, chuỗi không đứt', need: 45},
     discus:   {name: 'Cá Đĩa',        text: 'Viên kế tiếp xuyên qua, nở mọi trứng trên đường', need: 50},
-    arowana:  {name: 'Cá Rồng',       text: 'Quét nở 3 hàng trứng thấp nhất', need: 70}
+    arowana:  {name: 'Cá Rồng',       text: 'Quét nở 4 hàng trứng thấp nhất', need: 36}
   };
   const VARIANT_POWER = {normal: 1, silver: 1.15, crystal: 1.3, gold: 1.6, rainbow: 2.2};      // khớp swim/core/swim.js
   const needOf = (id, pw) => { const p = PERKS[id]; return p && p.need ? Math.max(8, Math.round(p.need / (1 + ((pw || 1) - 1) * .6))) : 0; };
@@ -156,7 +156,7 @@
     const o = oTrong(g, b.x, b.y); g.ball = null; if (!o) { truot(g); return; }
     while (g.rows.length <= o[0]) g.rows.push(rong());
     const [i, j] = o; g.rows[i][j] = b.c; let n = 0; g.kn = b.sp ? 1 : 0;      // viên phép không tự nạp lại kỹ năng
-    g.ev.push({t: 'dap', x: cx(g, i, j), y: cy(g, i), tx: b.x, ty: b.y, i, j, c: b.c, sp: b.sp});
+    g.ev.push({t: 'dap', x: cx(g, i, j), y: cy(g, i), tx: b.x, ty: b.y, vx: b.vx, vy: b.vy, i, j, c: b.c, sp: b.sp});
     if (b.sp === 'no') {
       const x = cx(g, i, j), y = cy(g, i), ds = []; g.rows.forEach((r, a) => r.forEach((c, k) => { if (c !== null && Math.hypot(cx(g, a, k) - x, cy(g, a) - y) < D * 2.2) ds.push([a, k]); })); n = no(g, ds, true);
     } else if (b.sp === 'cau') {
@@ -167,7 +167,7 @@
     }
     g.kn = 0; if (!n) truot(g); xong(g);
   }
-  function truot(g) { if (g.combo) g.ev.push({t: 'dut', combo: g.combo}); g.combo = 0; }
+  function truot(g) { if (g.giu > 0) return; if (g.combo) g.ev.push({t: 'dut', combo: g.combo}); g.combo = 0; }
   function xong(g) {                                                             // sau mỗi lượt: xét thắng thua của Giải đố, sửa màu đang cầm
     if (g.mode === 'gd') {
       if (!dem(g)) { g.over = g.won = true; const da = g.max - g.left; g.stars = da <= g.sao[0] ? 3 : da <= g.sao[1] ? 2 : 1; g.score += g.left * 50; g.ev.push({t: 'het', won: true}); return; }
@@ -182,10 +182,10 @@
     if (!skillReady(g)) return false; const id = g.ca, VIEN = {guppy: 'cau', neon: 'nhuom', betta: 'no', discus: 'xuyen'};
     if (VIEN[id]) { if (!g.cur || g.cur.sp) return false; g.cur = {c: g.cur.c, sp: VIEN[id]}; }
     g.nap = 0; g.dungKn++; g.ev.push({t: 'kn', id});
-    if (id === 'goldfish') g.doi = 12;
-    if (id === 'koi') g.dung = Math.max(g.dung, 9);
-    if (id === 'angel') { g.day = 0; g.len = (g.len || 0) + 3 * RH; }
-    if (id === 'arowana') { const c = thap(g), ds = []; for (let i = c; i > c - 3 && i >= 0; i--) for (let j = 0; j < COLS; j++) if (at(g, i, j) !== null) ds.push([i, j]); g.kn = 1; no(g, ds, false); g.kn = 0; sua(g); }
+    if (id === 'goldfish') g.doi = 10;
+    if (id === 'koi') { g.dung = Math.max(g.dung, 9); g.giu = 9; }
+    if (id === 'angel') { g.day = 0; g.len = (g.len || 0) + 4 * RH; const ds = []; for (let i = 0; i < g.rows.length; i++) if (cy(g, i) > -R) for (let j = 0; j < COLS; j++) if (at(g, i, j) === DA) ds.push([i, j]); g.kn = 1; no(g, ds, false); g.kn = 0; sua(g); }
+    if (id === 'arowana') { const c = thap(g), ds = []; for (let i = c; i > c - 4 && i >= 0; i--) for (let j = 0; j < COLS; j++) if (at(g, i, j) !== null) ds.push([i, j]); g.kn = 1; no(g, ds, true); g.kn = 0; sua(g); }
     return true;
   }
   const push = (g, hang) => { g.day += hang * RH; };                             // đối thủ đẩy đàn trứng xuống
@@ -194,7 +194,7 @@
   const tocDo = g => g.mode === 'dau' ? 4.5 + g.t * .055 : Math.min(18, 4.2 + g.t * .036 + g.lv * .12);
   function step(g, dt) { g.acc += Math.min(.1, dt); while (g.acc >= DT && !g.over) { g.acc -= DT; buoc(g); } }
   function buoc(g) {
-    g.t += DT; if (g.doi > 0) g.doi = Math.max(0, g.doi - DT);
+    g.t += DT; if (g.doi > 0) g.doi = Math.max(0, g.doi - DT); if (g.giu > 0) g.giu -= DT;
     if (g.ball) bay(g);
     if (g.mode === 'gd' || g.over) return;
     /* đàn trứng hạ xuống; bàn thưa thì hạ nhanh cho khỏi phải chờ */
@@ -241,7 +241,7 @@
     s = s && typeof s === 'object' ? s : {}; const n = s.ngay || {}, d = s.dau || {}, m = {};
     for (const k in (s.man || {})) { const x = Math.min(3, so(s.man[k])); if (x) m[k] = x; }
     return {v: 1, best: so(s.best), games: so(s.games), no: so(s.no), muc: so(s.muc), kn: so(s.kn), combo: so(s.combo), wins: so(s.wins), day: s.day || '', goldToday: so(s.goldToday), man: m, cheDo: ['vt', 'gd', 'ngay', 'dau'].includes(s.cheDo) ? s.cheDo : 'vt',
-      ngay: {day: n.day || '', score: so(n.score), done: !!n.done, best: so(n.best)}, dau: {w: [0, 1, 2].map(i => so((d.w || [])[i])), l: [0, 1, 2].map(i => so((d.l || [])[i])), muc: Math.min(2, so(d.muc)), day: d.day || '', n: so(d.n)}, hoc: s.hoc ? 1 : 0};
+      ngay: {day: n.day || '', score: so(n.score), done: !!n.done, best: so(n.best)}, dau: {w: [0, 1, 2].map(i => so((d.w || [])[i])), l: [0, 1, 2].map(i => so((d.l || [])[i])), muc: Math.min(2, so(d.muc)), day: d.day || '', n: so(d.n)}, hoc: s.hoc ? 1 : 0, xemCa: s.xemCa ? 1 : 0};
   }
   function rollDay(s, iso) { if (s.day !== iso) { s.day = iso; s.goldToday = 0; } if (s.dau.day !== iso) { s.dau.day = iso; s.dau.n = 0; } }
   const goldOf = d => MOC.reduce((a, m) => d >= m.score ? m.gold : a, 0);

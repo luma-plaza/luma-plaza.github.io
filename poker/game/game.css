@@ -384,7 +384,7 @@ body.hasBar #webBar{display:flex;position:fixed;left:0;right:0;top:0;height:58px
 .bbox .x{position:absolute;right:-10px;top:-10px;width:40px;height:40px;min-height:0;padding:0;border-radius:50%;background:linear-gradient(180deg,var(--red-4),var(--red-6));color:#fff;font-size:var(--t4);box-shadow:0 0 0 3px #fff}
 .bbox h3{margin:0;font:900 var(--t5)/1.1 var(--display);color:#fff}
 .bbox>p{margin:4px 0 10px;color:var(--orange-1);font-size:var(--t2)}
-.bsel{display:flex;align-items:center;justify-content:center;gap:14px;padding:10px;border-radius:14px;background:rgba(0,0,0,.35)}
+.bsel{display:flex;align-items:center;justify-content:center;gap:14px;padding:10px;border-radius:14px}
 .bsel button{width:46px;height:46px;min-height:0;padding:0;border-radius:50%;font:900 var(--t5)/1 var(--display);background:linear-gradient(180deg,var(--plum-5),var(--plum-6));color:#fff}
 .bsel b{min-width:130px;font:900 var(--t6)/1 var(--display);color:var(--gold-2);text-shadow:0 2px 0 var(--orange-7)}
 .bbal{margin:8px 0 6px;font-size:var(--t2);color:var(--orange-1)}
@@ -396,7 +396,7 @@ body.hasBar #webBar{display:flex;position:fixed;left:0;right:0;top:0;height:58px
 #biGo{width:100%;margin-top:10px;min-height:52px;font:900 var(--t4)/1 var(--display);background:linear-gradient(180deg,var(--green-1),var(--green-3));color:var(--green-8)}
 
 /* trong bàn: dealer nói, boa, nút bên trái, bảng xong nhiệm vụ, số tiền thắng */
-#dSay{position:absolute;left:50%;top:40px;transform:translate(-50%,6px);padding:6px 12px;border-radius:12px;background:#fff;color:var(--gray-9);font:800 var(--t2)/1.2 var(--font);white-space:nowrap;opacity:0;transition:.25s;z-index:4;pointer-events:none;box-shadow:0 3px 8px rgba(0,0,0,.5)}
+#dSay{position:absolute;left:50%;top:40px;transform:translate(-50%,6px);padding:6px 12px;border-radius:12px;background:#fff;color:var(--gray-9);font:800 var(--t2)/1.2 var(--font);width:max-content;max-width:150px;text-align:center;text-wrap:balance;opacity:0;transition:.25s;z-index:4;pointer-events:none;box-shadow:0 3px 8px rgba(0,0,0,.5)}
 #dSay::after{content:'';position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
 #dSay.on{opacity:1;transform:translate(-50%,0)}
 #dTip{position:absolute;left:50%;top:166px;transform:translateX(-50%);min-height:0;padding:3px 10px;border-radius:999px;font:800 var(--t1)/1.2 var(--font);background:rgba(0,0,0,.6);color:var(--gray-1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);z-index:4}
@@ -428,28 +428,27 @@ body.hasBar #webBar{display:flex;position:fixed;left:0;right:0;top:0;height:58px
 .obody{flex:1;overflow-y:auto;padding:4px 16px 24px;scrollbar-width:none}
 .psec{margin:16px 0 8px;text-align:center;font:900 var(--t4)/1 var(--display);color:#fff;letter-spacing:.04em;text-shadow:0 2px 0 var(--plum-8)}
 .pnote{text-align:center;margin:-4px 0 8px;font-size:var(--t1);color:var(--plum-2)}.pempty{text-align:center;color:var(--plum-2);font-size:var(--t2);margin-top:30px}
-.phead{display:flex;gap:14px;align-items:center;padding:12px;border-radius:16px;background:rgba(0,0,0,.3);margin-top:6px}
+.phead{display:flex;gap:14px;align-items:center;padding:12px 4px;margin-top:6px}
 .pav{width:78px;height:78px;border-radius:50%;background-size:cover;background-position:center;box-shadow:0 0 0 3px var(--gold-2),0 4px 10px #000;flex:none}
 .pinfo{flex:1}.pinfo>b{font:900 var(--t4)/1 var(--display);color:#fff}
 .badges{display:flex;gap:6px;margin:6px 0}
-.badges span{position:relative;flex:1;padding:4px 4px 7px;border-radius:10px;background:linear-gradient(180deg,var(--plum-6),var(--plum-8));text-align:center;font:900 var(--t3)/1.1 var(--display);color:#fff;overflow:hidden}
+.badges span{position:relative;flex:1;padding:4px 4px 8px;text-align:center;font:900 var(--t3)/1.1 var(--display);color:#fff;overflow:hidden}
 .badges small{display:block;font:800 var(--t1)/1 var(--font);color:var(--plum-1);margin-bottom:2px}
-.badges i{position:absolute;left:0;bottom:0;height:3px;background:var(--blue-3)}
-.pchips{display:flex;gap:6px;align-items:center;padding:5px 12px;border-radius:999px;background:#0006;font:900 var(--t4)/1 var(--display);color:var(--gold-2)}
+.badges span::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:2px;background:rgba(255,255,255,.14)}
+.badges i{position:absolute;z-index:1;left:0;bottom:0;height:3px;border-radius:2px;background:var(--gold-2)}
+.pchips{display:flex;gap:6px;align-items:center;padding:5px 0;font:900 var(--t4)/1 var(--display);color:var(--gold-2)}
 .gauge{position:relative;width:220px;margin:0 auto}
 .gauge svg{width:220px;height:121px}
 .gauge b{position:absolute;left:0;right:0;bottom:6px;text-align:center;font:900 var(--t3)/1 var(--display);color:var(--pink-3)}
-.pstat,.prec,.ptab{border-radius:14px;background:linear-gradient(180deg,var(--blue-8),var(--blue-8));box-shadow:inset 0 0 0 1px rgba(var(--blue-2-rgb),.3);overflow:hidden}
-.prec{background:linear-gradient(180deg,var(--plum-7),var(--plum-8))}
+/* số liệu là chữ trên nền, dòng cách nhau bằng vạch mảnh, không đóng khung */
 .pstat>div,.prec>div{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;font-size:var(--t2);color:var(--gray-1)}
-.prec>div:nth-child(odd){background:rgba(255,255,255,.04)}
+.pstat>div+div,.prec>div+div,.ptab tr+tr{border-top:1px solid rgba(255,255,255,.1)}
 .pstat b,.prec b{font:900 var(--t4)/1 var(--display);color:#fff}
 .fsplit{justify-content:space-around!important}
 .fsplit span{text-align:center;font-size:var(--t1);color:var(--blue-2)}.fsplit span b{display:block;font-size:var(--t3);color:var(--blue-1)}
 .bestc{display:flex;gap:2px;align-items:center}.bestc small{margin-left:6px;font:700 var(--t1)/1 var(--font);color:var(--plum-1)}
-.ptab{width:100%;border-collapse:collapse;font-size:var(--t2);color:var(--gray-1);background:linear-gradient(180deg,var(--plum-7),var(--plum-8))}
+.ptab{width:100%;border-collapse:collapse;font-size:var(--t2);color:var(--gray-1)}
 .ptab th{padding:8px 4px;font-size:var(--t1);color:var(--plum-2);font-weight:800}.ptab td{padding:7px 4px;text-align:center}.ptab td:first-child{text-align:left;padding-left:12px;font-weight:800}
-.ptab tr:nth-child(even){background:rgba(255,255,255,.04)}
 .mc{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:22px;height:30px;border-radius:3px;background:#fff;color:var(--gray-10);font:900 var(--t1)/1 var(--display);font-style:normal;box-shadow:0 1px 2px #000;vertical-align:middle}
 .mc em{font-style:normal;font-size:var(--t1)}.mc.red{color:var(--red-5)}.mc.back{background:repeating-linear-gradient(45deg,var(--red-6) 0 3px,var(--red-5) 3px 6px);box-shadow:inset 0 0 0 2px #fff,0 1px 2px #000}
 .mc.hl{box-shadow:0 0 0 2px var(--plum-3),0 0 8px var(--plum-3)}.mc.jk{color:var(--plum-4);font-size:var(--t3)}
@@ -937,7 +936,7 @@ body.v16.hasLounge #miniDrop::before{display:none}
 #stage .otabs button{background:rgba(var(--plum-10-rgb),.6)!important;box-shadow:inset 0 0 0 1px rgba(var(--gold-3-rgb),.35)!important;border-radius:14px!important;color:var(--gray-2)!important}
 #stage .otabs button.on{background:linear-gradient(180deg,rgba(var(--gold-5-rgb),.45),rgba(var(--gold-7-rgb),.35))!important;box-shadow:inset 0 0 0 1.5px var(--gold-2),0 0 12px rgba(var(--gold-3-rgb),.3)!important;color:var(--gold-0)!important}
 #stage .otabs button.ox{width:38px!important;height:38px!important;border-radius:50%!important;font:400 var(--t3)/1 var(--font)!important;color:var(--gold-1)!important;box-shadow:inset 0 0 0 1px rgba(var(--gold-3-rgb),.6)!important;background:rgba(var(--plum-10-rgb),.75)!important}
-.phead{background:rgba(var(--plum-10-rgb),.45)!important;box-shadow:inset 0 0 0 1px rgba(var(--gold-3-rgb),.25)}
+.phead{background:none!important;box-shadow:none}
 /* vùng chạm 44, hình tròn vẽ 28; lề âm để chiếm đúng chỗ cũ, tên không xê */
 #stage .pedit{position:relative;display:inline-grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;margin:-8px -8px -8px -2px;vertical-align:middle;border-radius:50%;color:var(--gold-1);
   background:none!important;border:0!important;box-shadow:none!important}
@@ -1095,7 +1094,7 @@ body.atTable .mgm{pointer-events:auto;width:440px;padding:8px 10px 10px;border-r
 body.atTable #stage .mgx{width:30px;height:30px;top:6px;right:8px}
 body.atTable #stage .mgx svg.li{width:14px;height:14px}
 body.atTable .stop{width:auto;height:26px;margin:0 0 6px;align-items:flex-start;padding-left:4px;flex-direction:row;justify-content:flex-start;align-items:baseline;gap:8px;background:none}
-body.atTable .stop::before{display:none}
+body.atTable .stop.stop.stop::before{display:none}
 body.atTable .stop b{font-size:var(--t3);line-height:1.4;padding-top:0}
 body.atTable .stop small{font-size:var(--t1);letter-spacing:.2em}
 body.atTable .mpay,body.atTable .guessm .snote,body.atTable .mbet>small{display:none}
@@ -1441,19 +1440,19 @@ body.calm #table:not([hidden]),body.calm #lobby:not([hidden]){animation:fadeOnly
 .goldP .gbal b{font:900 var(--t6)/1 var(--display);color:var(--gold-1)}
 .goldP .gbal small{opacity:.7}
 .goldP .gsub{margin:6px 0;font-size:var(--t2);line-height:1.45;opacity:.85;text-align:center}
-.goldP .gxs{display:grid;gap:8px}
-#stage .goldP .gx{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:10px 14px;border-radius:12px;font:800 var(--t3)/1 var(--display);
-  background:linear-gradient(180deg,rgba(var(--gold-6-rgb),.35),rgba(var(--gray-10-rgb),.6))!important;box-shadow:inset 0 0 0 1px rgba(var(--gold-3-rgb),.55)!important;color:var(--gray-0)}
+.goldP .gxs{display:grid;gap:0}
+#stage .goldP .gx{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px;padding:10px 6px;border-radius:0;font:800 var(--t3)/1 var(--display);
+  background:none!important;box-shadow:0 1px 0 rgba(255,255,255,.12)!important;color:var(--gray-0)}
 .goldP .gx span,.goldP .gx b{display:flex;align-items:center;gap:6px;flex:1}
 .goldP .gx b{justify-content:flex-end}
 .goldP .gx em{font-style:normal;opacity:.6}
 .goldP .gx.poor{opacity:.45}
 .goldP .gx .goldI,.goldP .gx .chipI,.goldP .gway .goldI{width:20px;height:20px}
-#stage .goldP .gway{display:flex;align-items:center;gap:12px;width:100%;min-height:0;margin:0 0 8px;padding:10px 12px;border-radius:12px;text-align:left;
-  background:rgba(var(--gray-10-rgb),.55)!important;box-shadow:inset 0 0 0 1px rgba(var(--gray-0-rgb),.12)!important;color:var(--gray-0)}
+#stage .goldP .gway{display:flex;align-items:center;gap:12px;width:100%;min-height:0;margin:0;padding:12px 6px;border-radius:0;text-align:left;
+  background:none!important;box-shadow:0 1px 0 rgba(255,255,255,.12)!important;color:var(--gray-0)}
 .goldP .gway b{display:block;font:700 var(--t3)/1.2 var(--font)}
 .goldP .gway small{display:block;margin-top:3px;font-size:var(--t1);opacity:.7}
-#stage .goldP .gway.plaza{box-shadow:inset 0 0 0 1px rgba(var(--gold-2-rgb),.8),0 0 14px rgba(var(--gold-3-rgb),.35)!important;cursor:pointer}
+#stage .goldP .gway.plaza{box-shadow:0 1px 0 rgba(var(--gold-2-rgb),.6)!important;cursor:pointer}
 .goldP .plz{flex:none;width:26px;height:26px;border-radius:8px;background:conic-gradient(from 0deg,var(--gold-1),var(--plum-4),var(--gold-4),var(--plum-6),var(--gold-1))}
 .goldI.big{width:24px;height:24px;vertical-align:-4px}
 .goldP .plzHead{text-align:center;margin:6px 0 4px}
@@ -1878,3 +1877,11 @@ html body #stage #thrCard .thrOut:not(#_){min-height:44px;margin-top:2px}
 #biKho{margin:2px 0 0;font:600 var(--t2)/1.3 var(--font);color:#cdd6e8;text-align:center;text-shadow:0 1px 3px #000}
 /* Tình huống: nút phụ dưới nút vàng */
 html body #scen .scPhu{min-width:120px;min-height:48px;background:none;border:0;box-shadow:none;font:800 var(--t3)/1 var(--font);color:#ffd98a}
+
+/* chữ trong nút vàng: nút là việc chính của bảng nên chữ phải to rõ */
+html body :is(.modal .box .btns button.gold,#stage .panel .btns button.gold,#meEdit .btns button.gold):not(#_#_#_#_#_){font-size:var(--t3)!important;min-height:50px!important}
+html body #stage :is(#ciGo,#biGo):not(#_#_#_#_#_){font-size:var(--t4)!important;min-height:54px!important}
+/* hàng chọn, hàng đổi tiền là chữ trên nền, không quầng nâu */
+html body #stage .goldP :is(.gx,.gway):not(#_#_#_#_#_#_),html body .rulesB .rlTabs button:not(#_#_#_#_#_#_){background:none!important;background-image:none!important}
+html body #rlTut:not(#_#_#_#_#_#_){white-space:nowrap;letter-spacing:.02em!important;font-size:var(--t2)!important;padding:0 4px!important}
+#biRange::-webkit-slider-thumb{background:radial-gradient(circle at 40% 32%,var(--gold-0),var(--gold-2) 55%,var(--gold-4));box-shadow:0 2px 6px #000}

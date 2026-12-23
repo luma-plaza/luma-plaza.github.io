@@ -12,7 +12,7 @@ LpLang.add({
   "Mời người chơi": "Invite a player",
   "Nhiệm vụ": "Quests",
   "Hạng": "Ranks",
-  "Cài đặt Poker": "Poker settings",
+  "Cài đặt Card": "Card settings",
   "Cần thêm {0} chip lãi để lên hạng {1}": "{0} more profit chips to reach rank {1}",
 
   // poker/core/cards.js
@@ -661,7 +661,7 @@ LpLang.add({
   "Luật chơi Poker": "Poker rules",
   "Cách chơi": "How to play",
   "Chế độ & Mẹo": "Modes & Tips",
-  "Học chơi trên bàn thật (4 bài)": "Learn on a real table (4 lessons)",
+  "Học trên bàn thật": "Learn at a real table",
   "Đã hiểu": "Got it",
   "Sự kiện Poker": "Poker events",
   "Gom chữ LUMA": "Collect LUMA letters",

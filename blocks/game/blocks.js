@@ -324,7 +324,7 @@
 
   // Nhạc nền: hai bài lặp (sảnh nhẹ, chơi dồn dập), chuyển mềm bằng hạ/nâng âm lượng, chơi càng cao cấp nhạc càng nhanh.
   const music = {play: new Audio('audio/bgm-choi.m4a'), menu: new Audio('audio/bgm-sanh.m4a')};
-  for (const a of Object.values(music)) { a.loop = true; a.preload = 'none'; a.volume = 0; }
+  for (const a of Object.values(music)) { a.loop = true; a.preload = 'none'; if (!LumaVol.khoa) a.volume = 0; }
   let want = 'menu', unlocked = false;
   const targetVol = () => { const p = prefs(); return p.music === false ? 0 : Math.min(1, p.mvol === undefined ? .8 : p.mvol) * .5; };
   function musicStep() {
@@ -332,9 +332,9 @@
     for (const [name, a] of Object.entries(music)) {
       const goal = unlocked && name === want && !document.hidden ? tv * (name === 'play' && isDanger && !calm() ? .6 : 1) : 0;
       if (goal > 0 && a.paused) { const r = a.play(); if (r && r.catch) r.catch(() => {}); }
-      const d = goal - a.volume;
-      a.volume = Math.abs(d) < .02 ? goal : Math.max(0, Math.min(1, a.volume + Math.sign(d) * .03));
-      if (goal === 0 && a.volume === 0 && !a.paused) a.pause();
+      const v = LumaVol.get(a), d = goal - v, m = Math.abs(d) < .02 ? goal : v + Math.sign(d) * .03;
+      if (m !== v) LumaVol.set(a, m);
+      if (goal === 0 && m <= 0 && !a.paused) a.pause();
     }
     if (g && want === 'play') {                              // nhạc thích ứng: cấp cao thì nhanh dần, bàn sắp đầy thì nhạc lùi xuống để nghe tim đập và nhanh thêm một chút
       const goalRate = 1 + Math.min(.12, (g.level - 1) * .012) + (isDanger && !calm() ? .05 : 0);

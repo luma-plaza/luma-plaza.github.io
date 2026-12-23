@@ -24,3 +24,12 @@ Mỗi hình 1024×1024, alpha, **tròn đều, đúng giữa, đường kính đ
 - `muc.png` 1024×1024, alpha: mực con phát quang hồng tím, tinh nghịch mà sang, bơi ngang quay mặt sang phải.
 - `na.png` 1024×1024, alpha: ná san hô chữ Y nhìn chính diện, san hô trắng ngà viền vàng, hai đỉnh chĩa lên cách nhau 60% khung, chân ở giữa cạnh dưới, **không vẽ dây**.
 - `mam.png` ngang 2:1, alpha: vỏ sò mở viền vàng, trống, nhìn hơi từ trên, để đựng quả chờ.
+
+# Đợt 2 (23/12/2026): cảnh biển đổi theo cấp
+
+Giao vào `nguon/codex-roe-2/canh/`. **Không sửa tệp nào ngoài thư mục đó.** Viết sau cùng `GIAO-canh2.md`: tệp, cỡ thật, điều chưa đạt. Xem `roe/img/bg.webp` trước: đó là cảnh số 2, ba cảnh mới phải cùng bố cục và nét vẽ (sang trọng, người lớn, tranh số có chiều sâu, không hoạt hình).
+
+Cả ba: PNG dọc 9:16, không alpha, không chữ, không người, không sinh vật ở giữa. Chi tiết dồn vào hai mép (mỗi bên tối đa 14% bề ngang) và đáy (12% chiều cao). Dải giữa trống, tối vừa, chuyển màu mịn để trứng sáng màu nổi lên. Mép trên tối dần.
+1. `bg1.png` **Rạn nông đêm trăng**: nước xanh ngọc lam sáng hơn cảnh số 2 rõ rệt, tia trăng chéo xuyên nước, san hô hồng và cam nhạt hai mép, đáy cát gợn sóng.
+2. `bg3.png` **Cung điện chìm**: tông tím chàm, cột đá cẩm thạch gãy viền vàng và rèm rong hai mép, sứa phát sáng nhỏ xa mờ sát mép, đáy là bậc thềm cung điện phủ san hô.
+3. `bg4.png` **Vực lửa**: đáy vực sâu nhất, đá bazan đen, khe nứt rực cam đỏ và tinh thể vàng hai mép và đáy, hơi nóng mờ, dải giữa đỏ sẫm gần đen.

@@ -445,7 +445,7 @@
         <span title="Thành tựu">${ic('trophy')}<b>${hasS ? n('ad') + '/' + n('aa') : '—'}</b></span>
       </div>
       <div class="frAct">${f.room ? `<button class="gold" data-a="go" data-r="${esc(f.room.code)}">Vào cùng</button>` : ''}${watchBtn(f)}<button data-a="chat" aria-label="Nhắn tin">${ic('chat')}${f.u ? `<i class="frBadge">${f.u}</i>` : ''}</button></div>
-      <div class="frPing"><small>Mời</small>${GAME_PING.map(([k, n]) => `<button data-a="ping" data-g="${k}">${n}</button>`).join('')}</div>
+      <div class="frPing"><small>Mời</small>${GAME_PING.map(([k, n]) => `<button data-a="ping" data-g="${k}" data-n="${n}" data-tip="${n}" aria-label="${n}"><img src="img/game-${k === 'poker' ? 'card' : k}.webp" alt=""></button>`).join('')}</div>
       <details class="frAcc" open><summary>${ic('clock')}<b>Hoạt động</b></summary>${frActHtml(f)}</details>
       ${hasS ? `<details class="frAcc"><summary>${ic('tetris')}<b>Thông số từng game</b></summary>
         ${stat('spin', 'LUMA CARD' + (f.rk ? ' · Rank ' + (f.rk | 0) : ''), n('ph') + ' ván', 'thắng ' + n('pw') + ' pot')}
@@ -464,7 +464,7 @@
       else if (a === 'chat') openFriendChat(code);
       else if (a === 'watch') FL.watch(f);
       else if (a === 'go') launchPoker(b.dataset.r);
-      else if (a === 'ping') { b.disabled = true; const r = await frCall('ping', { to: f.code, game: b.dataset.g }); toast(r && r.err ? r.err : `Đã mời ${f.name} chơi ${b.textContent}.`); setTimeout(() => { b.disabled = false; }, 2500); }
+      else if (a === 'ping') { b.disabled = true; const r = await frCall('ping', { to: f.code, game: b.dataset.g }); toast(r && r.err ? r.err : `Đã mời ${f.name} chơi ${b.dataset.n}.`); setTimeout(() => { b.disabled = false; }, 2500); }
       else if (a === 'rm') { if (!await askUnfriend(f.name)) return; await frCall('remove', { who: code }); lui(); toast('Đã hủy kết bạn.'); }
     });
     if (giu) L.querySelectorAll('details').forEach((d, i) => { if (i in giu.mo) d.open = giu.mo[i]; });

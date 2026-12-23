@@ -111,34 +111,32 @@
 html body .rulesB .px:not(#_){position:absolute;right:6px;top:6px;z-index:3;display:grid;place-items:center;width:44px!important;height:44px!important;min-height:44px!important;padding:0!important}
 .rlTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 12px}
 .modal .box.rulesB .rlTabs button{
-  min-height:44px;padding:0 6px;border-radius:9px!important;font:700 var(--t1)/1 var(--font);color:var(--gray-2);
-  background:rgba(var(--plum-10-rgb),.65)!important;border:1px solid rgba(var(--gold-3-rgb),.32)!important;box-shadow:none!important;
+  position:relative;min-height:44px;padding:0 4px;border-radius:0!important;font:700 var(--t2)/1.1 var(--font);color:var(--gray-2);
+  background:none!important;border:0!important;box-shadow:none!important;
 }
 .modal .box.rulesB .rlTabs button.on{
-  color:var(--gold-9)!important;border-color:var(--gold-1)!important;
-  background:linear-gradient(180deg,var(--gold-0),var(--gold-2) 55%,var(--gold-4))!important;
+  color:var(--gold-1)!important;
 }
-.rlBody{max-height:54dvh;overflow-y:auto;padding-right:2px;display:flex;flex-direction:column;gap:8px;scrollbar-width:none}
+.modal .box.rulesB .rlTabs button.on::after{content:"";position:absolute;left:18%;right:18%;bottom:4px;height:2px;border-radius:2px;background:var(--gold-2)}
+.rlBody{max-height:54dvh;overflow-y:auto;padding-right:2px;display:flex;flex-direction:column;scrollbar-width:none}
 .rlBody::-webkit-scrollbar{display:none}
-.rlCard{padding:10px 12px;border-radius:12px;background:rgba(var(--plum-10-rgb),.62);box-shadow:inset 0 0 0 1px rgba(var(--gold-3-rgb),.26)}
-.rlCard b{display:block;font:700 var(--t2)/1.25 var(--font);color:var(--gold-1);margin-bottom:4px}
+.rlCard{padding:12px 4px}
+.rlCard+.rlCard,.rlHand+.rlHand{border-top:1px solid rgba(var(--gold-3-rgb),.24)}
+.rlCard b{color:var(--gold-1)}
+.rlCard>b{display:block;font:700 var(--t3)/1.25 var(--font);color:var(--gold-1);margin-bottom:4px}
 .rlCard p{margin:0;font:500 var(--t2)/1.5 var(--font)!important;color:var(--gray-1)!important}
 .rlSteps{display:grid;gap:6px;margin-top:6px}
 .rlSteps div{display:flex;gap:8px;align-items:flex-start;font:500 var(--t2)/1.4 var(--font);color:var(--gray-1)}
-.rlSteps em{flex:none;min-width:60px;padding:3px 6px;border-radius:6px;font:700 var(--t1)/1 var(--font);font-style:normal;text-align:center;
-  color:var(--gold-0);background:rgba(var(--plum-7-rgb),.8);box-shadow:inset 0 0 0 1px rgba(var(--gold-2-rgb),.4)}
-.rlActs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
-.rlActs div{padding:7px 9px;border-radius:9px;background:rgba(var(--plum-9-rgb),.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.rlSteps em{flex:none;width:68px;font:700 var(--t2)/1.4 var(--font);font-style:normal;color:var(--gold-1)}
+.rlActs{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin-top:8px}
 .rlActs strong{display:block;font:800 var(--t1)/1.2 var(--font);margin-bottom:2px}
 .rlActs small{display:block;font:500 var(--t1)/1.35 var(--font);color:var(--gray-2)}
 .rlActs .aFold{color:var(--gray-3)}.rlActs .aCheck{color:var(--blue-2)}.rlActs .aCall{color:var(--green-1)}.rlActs .aRaise{color:var(--gold-1)}
-.rlHand{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:11px;
-  background:rgba(var(--plum-10-rgb),.64);box-shadow:inset 0 0 0 1px rgba(var(--gold-3-rgb),.24)}
+.rlHand{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 2px}
 .rlHand .rhL{min-width:0;flex:1}
 .rlHand .rhL b{display:block;font:700 var(--t2)/1.2 var(--font);color:var(--gold-0)}
 .rlHand .rhL small{display:block;font:500 var(--t1)/1.3 var(--font);color:var(--gray-3);margin-top:2px}
-.rlHand .rhN{flex:none;width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font:800 var(--t1)/1 var(--display);
-  color:var(--gold-9);background:linear-gradient(180deg,var(--gold-0),var(--gold-3))}
+.rlHand .rhN{flex:none;width:22px;text-align:center;font:800 var(--t3)/1 var(--display);color:var(--gold-2)}
 .rlCards{display:flex;gap:2px;flex:none}
 .rlC{width:24px;height:32px;border-radius:4px;background:#fffaf2;color:var(--gray-10);display:flex;flex-direction:column;align-items:center;justify-content:center;
   font:900 var(--t1)/1 var(--font);box-shadow:0 2px 4px rgba(0,0,0,.5),inset 0 0 0 1px rgba(0,0,0,.15)}

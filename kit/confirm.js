@@ -18,7 +18,7 @@
     if (p.sfx === false) return;
     try {
       ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-      if (ac.state === 'suspended') ac.resume();
+      if (ac.state !== 'running') ac.resume();
       const t = ac.currentTime, v = p.svol === undefined ? .9 : p.svol;
       [880, 1320].forEach((f, i) => {
         const o = ac.createOscillator(), g = ac.createGain();

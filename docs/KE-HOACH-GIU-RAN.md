@@ -61,3 +61,10 @@ Sếp yêu cầu nâng "theo chiều dọc": giữ nguyên luật, màn, giá, V
 - **Mở tiếng**: lần chạm nào cũng thử mở lại, nên máy cắt tiếng (cuộc gọi, đổi ứng dụng) thì chạm là có lại.
 - **Cảm giác**: khựng vài phần trăm giây khi trúng đòn hiểm, vệt nước theo ngón tay, giáo bay thật, vòng sóng và tia va chạm, rung mượt cả khung cảnh, số Ngọc chạy, màn kết quả hiện từng phần. Chế độ Dịu mắt tắt rung, khựng, chớp.
 - **Kiểm**: `node tools/xem-ran.js <ảnh> tieng` (đo tiếng thật phát ra), `fx` (chụp hiệu ứng), `nhip` (khung hình, hãm CPU 6 lần).
+
+## 7. Ngọc và hiệu ứng (23/12/2026)
+Sếp yêu cầu nâng phần nhìn, nhất là ngọc trắng và ngọc vàng khó thấy. Luật, giá, vùng nhặt giữ nguyên.
+- **Ngọc**: `fish/ran/ngoc-dong.webp`, 4 loại, 24 khung xoay, dựng bằng `python fish/tools/lam_ngoc.py [ảnh-xem-thử.png]`. Viên trắng có ánh xà cừ, viên vàng có đai lăn; viên nào cũng có viền tối và quầng màu nên nổi trên cả nền cẩm thạch lẫn cát. To hơn trước khoảng 15 đến 35%.
+- **Chuyển động**: ngọc bung ra khi cá nhả, có bóng trên đáy, nảy khi chạm đáy, bay về ô Ngọc theo vòng cung kèm đuôi sáng rồi tóe.
+- **Hiệu ứng**: hạt sáng, sao lóe (`loeO`), tia vẽ kiểu cộng sáng; bọt có vành và đốm sáng; vòng ngắm bốn cung xoay (`ngam`) báo chỗ cần bắn; bóng mềm sau thú dữ; mưa ngọc khi thắng. Dịu mắt và máy nhẹ thì giảm bớt.
+- **Tiếng**: `RanTieng.chuong(1..5, tần số)`, chuông dựng bằng mã, mỗi loại ngọc một giọng, cao dần theo chuỗi nhặt; thêm tiếng chạm đáy, về ô, cá lớn, thắng.

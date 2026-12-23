@@ -164,7 +164,6 @@ LpLang.add({
   "Tiếng Việt": "Tiếng Việt",
   "Cài app": "Install app",
   "Góp ý": "Feedback",
-  "LUMA PLAZA · v0.4 · đồng bộ VAULT & Bạn bè ·": "LUMA PLAZA · v0.4 · VAULT & Friends sync ·",
   "Quyền riêng tư": "Privacy",
   "Góp ý LUMA Plaza": "LUMA Plaza Feedback",
   "Gặp lỗi, thấy khó hiểu, hay muốn thêm tính năng ở Plaza hoặc game con nào? Viết vài dòng, tác giả đọc hết.": "Found a bug, something confusing, or want a feature in the Plaza or any game? Write a few lines; the author reads them all.",

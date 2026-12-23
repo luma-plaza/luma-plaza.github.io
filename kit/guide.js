@@ -111,7 +111,8 @@
   /* khởi động tự động lần đầu (chỉ khi bật hướng dẫn và chưa xem bộ này) */
   G.autoTour = function (list, key, o, delay) {
     if (!G.enabled() || G.tourSeen(key)) return;
-    setTimeout(function () { if (G.enabled() && !G.tourSeen(key) && !G.running()) G.tour(list, key, o); }, delay || 1500);
+    setTimeout(function chay() { if (window.LumaNgoai && LumaNgoai.mo) return void setTimeout(chay, 600);      // đang hỏi mở bằng Chrome/Safari (kit/ngoai.js): đợi xong
+      if (G.enabled() && !G.tourSeen(key) && !G.running()) G.tour(list, key, o); }, delay || 1500);
   };
 
   /* ---------- trang game con: đánh dấu đã ghé + mẹo lần đầu ---------- */

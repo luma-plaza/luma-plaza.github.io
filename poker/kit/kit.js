@@ -42,7 +42,7 @@
   const sfxRaw = {}, sfxBuf = {};
   LP.ac = function () {
     if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); setTimeout(decode, 0); } catch (e) {} }
-    if (actx && actx.state === 'suspended' && !document.hidden) actx.resume();
+    if (actx && actx.state !== 'running' && !document.hidden) actx.resume();
     if (actx && P.music && !music.on) music.start();
     return actx;
   };
@@ -101,8 +101,8 @@
       return e;
     },
     fade(el, to, ms, done) {
-      const from = el.volume, t0 = performance.now(); clearInterval(el._f);
-      el._f = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / ms); el.volume = Math.max(0, Math.min(1, from + (to - from) * k)); if (k >= 1) { clearInterval(el._f); done && done(); } }, 30);
+      const from = LumaVol.get(el), t0 = performance.now(); clearInterval(el._f);
+      el._f = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / ms); LumaVol.set(el, from + (to - from) * k); if (k >= 1) { clearInterval(el._f); done && done(); } }, 30);
     },
     swap() {
       const url = this.url(this.mood); if (!url) return;
@@ -110,7 +110,7 @@
       if (next === this.el) { this.fade(next, this.vol(), 900); return; }   // sảnh và bàn dùng chung bài: chỉ đổi độ to, nhạc không ngắt
       const old = this.el; this.el = next;
       if (old) this.fade(old, 0, 900, () => old.pause());
-      next.volume = 0; next.play().then(() => this.fade(next, this.vol(), 1200)).catch(e => { if (e && e.name === 'NotAllowedError' && this.el === next) { this.el = null; this.on = false; } });   // chưa chạm màn hình: lần chạm sau thử lại
+      LumaVol.set(next, 0); next.play().then(() => this.fade(next, this.vol(), 1200)).catch(e => { if (e && e.name === 'NotAllowedError' && this.el === next) { this.el = null; this.on = false; } });   // chưa chạm màn hình: lần chạm sau thử lại
     },
     set(m) { if (m === this.mood) return; if (C.moods[m] && C.moods[m].length > 1) this.idx[m] = (this.idx[m] || 0) + 1; this.mood = m; if (this.on) this.swap(); },
     start() { if (this.on || !P.music || !this.url(this.mood)) return;   // tiếng nút gọi sớm khi chưa có danh sách bài: đừng bật cờ, không thì sảnh im mãi

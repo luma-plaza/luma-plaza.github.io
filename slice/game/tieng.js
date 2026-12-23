@@ -8,7 +8,7 @@ export function mo() {
   try {
     if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)({latencyHint: 'interactive'}); const c = ac.createDynamicsCompressor(); c.threshold.value = -14; c.ratio.value = 5; ra = ac.createGain(); ra.connect(c).connect(ac.destination);
       on = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = on.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; tai('tieng.m4a?v=1').then(b => { bank = b; }).catch(() => {}); }
-    if (ac.state === 'suspended') ac.resume().then(() => nhac(bai, nho)); else if (!nhac.co) { nhac.co = true; nhac(bai, nho); }
+    if (ac.state !== 'running') ac.resume().then(() => nhac(bai, nho)); else if (!nhac.co) { nhac.co = true; nhac(bai, nho); }
   } catch (e) { ac = null; }
 }
 function duoc() { if (!ac || ac.state !== 'running') return false; const t = performance.now(); if (t - tV > 500) { tV = t; const p = pf(); vol = p.sfx ? p.svol ?? .9 : 0; } return vol > 0; }
@@ -21,7 +21,7 @@ function that(ten, v = .8, cao = 1, tre = 0) {
 /* nhạc: hai bài, đổi bài thì hòa dần; nhỏ lại khi tạm dừng hoặc chọn phép */
 let bai = '', nho = false; const kenh = {};
 export function nhac(b, be = false) {
-  bai = b; nho = be; if (!ac || ac.state !== 'running') return; const p = Object.assign({music: true, mvol: .8}, pf()), muc = p.music === false ? 0 : Math.max(0, Math.min(1, p.mvol ?? .8)) * (be ? .3 : .75);
+  bai = b; nho = be; if (!ac || ac.state !== 'running') return; const p = Object.assign({music: true, mvol: .8}, pf()), muc = p.music === false ? 0 : Math.max(0, Math.min(1, p.mvol ?? .8)) * (be ? .24 : .55);
   for (const k of ['cho', 'choi']) {
     const K = kenh[k] || (kenh[k] = {}); if (k === b && muc && !K.tai) { K.tai = true; tai('bgm-' + k + '.m4a?v=1').then(d => { K.buf = d; nhac(bai, nho); }).catch(() => { K.tai = false; }); }
     if (k === b && muc && K.buf && !K.src) { K.g = ac.createGain(); K.g.gain.value = 0; K.src = ac.createBufferSource(); K.src.buffer = K.buf; K.src.loop = true; K.src.loopStart = .06; K.src.loopEnd = K.buf.duration - .06; K.src.connect(K.g).connect(ac.destination); K.src.start(0, .06); }
@@ -38,6 +38,7 @@ const T = {
   vut: () => that('vut', .4, 1.1) || xi(900 + Math.random() * 300, 3200, .12, .16, .9),
   cat: o => { const [ten, v, cao] = CAT[o.loai] || CAT.cam; if (that(ten, v * (o.nhe ? .7 : 1), cao)) { xi(6200, 2600, .045, .2, .8, 0, 'highpass'); am(190 - 90 * o.cung, 58, .08, .26); return; }
     const c = o.cung, r = .94 + Math.random() * .12; xi(5200 * r, 1500, .07, .5, .8, 0, 'highpass'); xi((900 - 380 * c) * r, 320 - 120 * c, .11 + .07 * c, .75, 1.6); am((230 - 120 * c) * r, 62, .09 + .06 * c, .5); },
+  suc: o => { if (o.lv < 2) return; const k = Math.min(1, o.lv / 20); am(130, 44, .1 + .08 * k, .12 + .3 * k); if (o.lv >= 8) xi(8000, 3000, .09, .1 + .15 * k, 1, 0, 'highpass'); },
   dep: o => { const n = NOT[Math.min(NOT.length - 1, o.bac)]; am(n, n, .34, .15, 'triangle'); am(n * 2, n * 2, .22, .07); },
   combo: o => { for (let i = 0; i < Math.min(6, o.n); i++) am(NOT[i + 1], NOT[i + 1], .26, .16, 'triangle', i * .045); },
   gai: () => { if (that('gai', 1)) { am(190, 48, .4, .5, 'sawtooth'); return; } am(190, 48, .4, .7, 'sawtooth'); xi(3800, 700, .3, .6, 3); am(1370, 1290, .5, .16, 'square'); },

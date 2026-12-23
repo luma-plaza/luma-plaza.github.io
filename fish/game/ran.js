@@ -95,7 +95,7 @@
     ve.su(e, g); hoc(e); const x = e.x === undefined ? undefined : e.x / R.W;
     switch (e.e) {
       case 'tha': tieng('rac', e.x, .8); break; case 'dayMoi': not(230, .08, 'triangle', .04); break; case 'hetTien': thieuTien(); break;
-      case 'nhat': { const c = Math.max(0, e.c - 1), f = GAM[Math.min(9, c + (e.k > 2 ? 2 : 0))]; Am.play('ngoc', {x, dung: 1, cao: Math.pow(2, Math.min(9, c) / 18) * (e.k > 2 ? 1.12 : 1), to: e.k > 2 ? 1.5 : 1}); not(f, .2, 'sine', .055, 0, 0, x); not(f * 2, .12, 'sine', .018, 0, .01, x); if (e.c === 6 || e.c === 12) { buzz(10); [0, 2, 4].forEach((k, i) => not(GAM[5 + k], .22, 'triangle', .05, 0, .06 + i * .06, x)); } break; }
+      case 'nhat': { const c = Math.max(0, e.c - 1), f = GAM[Math.min(9, c + (e.k > 2 ? 2 : 0))]; Am.play('ngoc', {x, dung: 1, cao: Math.pow(2, Math.min(9, c) / 18) * (e.k > 2 ? 1.12 : 1), to: e.k > 2 ? 1 : .6}); Am.chuong(e.k, f, {x}); if (e.c === 6 || e.c === 12) { buzz(10); [0, 2, 4].forEach((k, i) => Am.chuong(e.c === 12 ? 4 : 2, GAM[5 + k], {x, to: .8, tre: .06 + i * .07})); } break; }
       case 'mua': if (R.LOAI[e.k]) tieng('tom', undefined, .9); else { tieng('mua'); if (e.k !== 'manh') tieng('lon', undefined, .7); } break;
       case 'song': tieng('song', undefined, 1.1); Am.nhun(.55, 1.4); not(70, 1.1, 'sine', .2, 150); buzz([20, 30, 40, 30, 60]); veDich(); break;
       case 'bao': Am.play('coi', {x: e.ben < 0 ? 0 : 1, dung: 1, cao: e.k === 'vuc' ? .8 : 1}); Am.nhun(.45, 1.2); buzz([30, 60, 30]); break;
@@ -103,17 +103,19 @@
       case 'haMieng': Am.play('ha', {x, cao: e.k === 'vuc' ? .72 : 1}); break; case 'nham': Am.play('nham', {x}); break; case 'lao': Am.play('lao', {x}); break;
       case 'trung': if (e.chi) { Am.play('chi', {x}); buzz(14); khung0(.035); } else Am.play('trung', {x, cao: e.k === 'vuc' ? .8 : e.k === 'nhong' || e.k === 'muc' ? 1.12 : 1}); break;
       case 'cat': Am.play('chi', {x, cao: .85, to: 1.1}); not(990, .3, 'triangle', .07, 330, 0, x); buzz(24); khung0(.08); break; case 'tatDen': Am.play('vo', {x}); buzz(24); khung0(.08); break;
-      case 'ha': if (XEM) LumaLive.hay(3); Am.play('guc', {x, cao: e.k === 'vuc' ? .7 : e.k === 'map' ? .9 : 1.12, to: e.k === 'vuc' ? 1.4 : 1}); [523, 659, 784].forEach((f, i) => not(f, .26, 'triangle', .05, 0, .08 + i * .07, x)); buzz(e.k === 'vuc' ? [40, 30, 90] : [15, 25, 30]); khung0(e.k === 'vuc' ? .22 : .09); break;
+      case 'ha': if (XEM) LumaLive.hay(3); Am.play('guc', {x, cao: e.k === 'vuc' ? .7 : e.k === 'map' ? .9 : 1.12, to: e.k === 'vuc' ? 1.4 : 1}); [523, 659, 784].forEach((f, i) => Am.chuong(2, f, {x, to: .7, tre: .1 + i * .08})); buzz(e.k === 'vuc' ? [40, 30, 90] : [15, 25, 30]); khung0(e.k === 'vuc' ? .22 : .09); break;
       case 'mat': if (e.vi === 'an') { Am.duc(700, .3); Am.nhun(.5, .5); buzz(60); khung0(.07); chopDo(); } else if (e.vi === 'moi') tieng('dop', e.x, 1.6); else { tieng('roi', e.x); not(300, .6, 'sine', .07, 130, 0, x); } break; case 'dop': Am.play('can', {x, cao: e.k === 'vuc' ? .75 : e.k === 'nhong' ? 1.15 : 1}); break;
-      case 'an': tieng('dop', e.x); break; case 'lon': tieng('lon', e.x, e.co === 2 ? 1.1 : .8); break; case 'giat': Am.play('dien', {x}); buzz(50); break; case 'giatCa': Am.play('dien', {x, to: .6}); break; case 'sang': Am.play('dien', {x, to: .3, cao: 1.3}); break;
+      case 'an': tieng('dop', e.x); break; case 'lon': tieng('lon', e.x, e.co === 2 ? 1.1 : .8); (e.co === 2 ? [659, 880, 1319] : [659, 880]).forEach((f, i) => Am.chuong(1, f, {x, to: .6, tre: .04 + i * .07})); break; case 'giat': Am.play('dien', {x}); buzz(50); break; case 'giatCa': Am.play('dien', {x, to: .6}); break; case 'sang': Am.play('dien', {x, to: .3, cao: 1.3}); break;
       case 'can': Am.play('trung', {x, to: .5, cao: 1.35}); break; case 'trom': Am.play('muc', {x, to: .7}); break; case 'che': tieng('lon', e.x, 1); break; case 'la': not(330, .3, 'sine', .07, 220, 0, x); not(330, .3, 'sine', .07, 220, .34, x); break;
       case 'pha': not(1200, .12, 'sine', .03, 700, 0, x); break; case 'nha': case 'so': case 'sanHo': tieng('giot', e.x); break; case 'chim': not(196, .16, 'sine', .035, 140, 0, x); break;
-      case 'thang': case 'thua': het(); break;
+      case 'thang': [0, 2, 4, 5, 7, 9].forEach((k, i) => Am.chuong(4, GAM[k], {to: .6, tre: .3 + i * .09, x: i / 5})); het(); break; case 'thua': het(); break;
     }
   }
   const nhayLai = (e, k, ms) => { e.classList.remove(k); void e.offsetWidth; e.classList.add(k); if (ms) setTimeout(() => e.classList.remove(k), ms); };
   const thieuTien = () => nhayLai($('tien'), 'thieu', 700), chopDo = () => nhayLai($('nguy'), 'dau', 500);
-  ve.toi(() => nhayLai($('tien'), 'nay'));
+  /* ngọc về tới ô thì ô nảy lên kèm tiếng khẽ, ngọc chạm đáy có tiếng gõ nhỏ: thưa lại khi quá dày */
+  let toiT = 0, roiT = 0; ve.toi(k => { nhayLai($('tien'), 'nay'); const n = performance.now(); if (n - toiT > 70) { toiT = n; Am.chuong(1, 1568 + k * 130, {x: .1, to: .28}); } });
+  ve.roi((x, k) => { const n = performance.now(); if (n - roiT > 90) { roiT = n; Am.chuong(5, 480 + k * 60 + Math.random() * 90, {x: x / R.W}); } });
   /* cảnh âm thanh và viền đỏ đi theo ván: có thú dữ trong nước hay sắp vào thì nhạc dồn */
   let yen = 0;
   function canhAm(dt) {
@@ -122,7 +124,7 @@
   }
   function het() {
     if (XEM) return; const v = g, r = kq = R.ghi(luu, v, homNay()); luu.tut = 1; ghiLuu();
-    nhac(''); setTimeout(() => { if (g !== v) return; dat('het'); veHet(v, r); if (v.st === 'thang') { tieng('lon', undefined, 1.6); [523, 659, 784, 1047, 1319].forEach((f, i) => { not(f, .5, 'triangle', .08, 0, i * .1); not(f / 2, .5, 'sine', .06, 0, i * .1); }); [1, 2, 4].filter(b => r.sao & b).forEach((b, i) => Am.play('ngoc', {to: 2.6, dung: 1, cao: 1 + i * .18, tre: .62 + i * .22})); buzz([20, 60, 20, 60, 40]); } else { not(220, .9, 'sine', .09, 110); not(165, 1.1, 'sine', .07, 82, .18); } congVang(r.vang); }, v.st === 'thang' ? 1300 : 900);
+    nhac(''); setTimeout(() => { if (g !== v) return; dat('het'); veHet(v, r); if (v.st === 'thang') { tieng('lon', undefined, 1.6); [523, 659, 784, 1047, 1319].forEach((f, i) => { Am.chuong(i === 4 ? 4 : 2, f, {to: 1.3, tre: i * .1}); not(f / 2, .5, 'sine', .06, 0, i * .1); }); [1, 2, 4].filter(b => r.sao & b).forEach((b, i) => Am.play('ngoc', {to: 2.6, dung: 1, cao: 1 + i * .18, tre: .62 + i * .22})); buzz([20, 60, 20, 60, 40]); } else { not(220, .9, 'sine', .09, 110); not(165, 1.1, 'sine', .07, 82, .18); } congVang(r.vang); }, v.st === 'thang' ? 1300 : 900);
   }
   const dongVang = (r, dem) => r.vang ? '<div class="thuong"><i class="xu"></i><b data-noi18n>+' + r.vang + '</b></div>' : '<div class="thuong"><small>' + (r.tran ? 'Hôm nay đã đủ trần Vàng của Giữ Rạn' : dem ? 'Giữ được 50 giây thì có Vàng' : 'Giữ được trên 90 giây thì có Vàng') + '</small></div>';
   function veHet(v, r) {
