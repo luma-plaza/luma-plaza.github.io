@@ -167,6 +167,23 @@ test('Nhiệm vụ tuần, thưởng dồn khi quên nhận, nâng từ bản l�
   eq(Q.view(store, '2026-12-28').ach.find(a => a.id === 'a-p100').claimed, false); w.side.claimed['a-hands100'] = 1; set('lpWallet', { d: JSON.stringify(w) }); eq(Q.view(store, '2026-12-28').ach.find(a => a.id === 'a-p100').claimed, true);
 });
 
+test('Kho ngoại tuyến: bản cũ trả lời sau khi kho đã bị dọn thì không tạo lại kho; chỉ dọn kho cũ hơn', () => {
+  const vm = require('vm'), fs = require('fs'), path = require('path');
+  for (const [f, me, kia] of [['sw.js', 'lpz-v', 'lp-v'], ['poker/sw.js', 'lp-v', 'lpz-v']]) {
+    let tre; const kho = new Map(), nghe = {}, P = v => { const q = { then: g => { const r = g ? g(v) : v; return r && r.then ? r : P(r); }, catch: () => q }; return q; };      // lời hứa chạy ngay, để kiểm không cần chờ
+    const mo = k => { if (!kho.has(k)) kho.set(k, new Map()); const m = kho.get(k); return { put: (r, v) => P(m.set(r.url, v)), match: r => P(m.get(r.url)), addAll: () => P() }; };
+    const caches = { open: k => P(mo(k)), has: k => P(kho.has(k)), delete: k => P(kho.delete(k)), keys: () => P([...kho.keys()]), match: (r, o) => P(o && o.cacheName ? (kho.get(o.cacheName) || new Map()).get(r.url) : [...kho.values()].map(m => m.get(r.url)).find(Boolean)) };
+    const PA = { all: () => P() }, res = { ok: true, type: 'basic', clone: () => 'bản sao' };
+    const self = { addEventListener: (k, g) => { nghe[k] = g; }, skipWaiting: () => {}, clients: { claim: () => {} } };
+    const BAN = vm.runInNewContext(fs.readFileSync(path.join(__dirname, f), 'utf8') + ';BAN', { self, caches, Promise: PA, URL, setTimeout: g => { tre = g; }, location: { origin: 'https://a.b' }, fetch: () => P(res), Response: { error: () => 'lỗi' } });
+    const xin = (u, mode) => { let ra; nghe.fetch({ request: { url: 'https://a.b/' + u, method: 'GET', mode, headers: { has: () => false } }, respondWith: p => { p.then(v => { ra = v; }); }, waitUntil: () => {} }); return ra; };
+    eq(xin('x/a.js'), res); eq(xin('x/a.webp'), res); eq([...kho.keys()].join(), '', f + ': kho đã bị dọn mà tạo lại');
+    mo(BAN); xin('x/a.webp'); eq(kho.get(BAN).get('https://a.b/x/a.webp'), 'bản sao', f + ': còn kho thì vẫn lưu'); eq(xin('x/a.webp'), 'bản sao', f + ': đọc từ kho');
+    mo(me + '1'); mo(me + '99999'); mo(kia + '1'); xin('index.html', 'navigate'); eq([...kho.keys()].sort().join(), [BAN, me + '99999', kia + '1'].sort().join(), f + ': dọn');
+    nghe.activate({ waitUntil: () => {} }); mo(me + '1'); tre(); eq(kho.has(me + '1'), false, f + ': kho bị mở lại lúc lên bản phải được dọn sau vài giây');
+  }
+});
+
 test('Thành tựu mới: BONBON, rank Card, sách cá, sổ Swim, bạn bè tính từ dữ liệu đã lưu', () => {
   const Q = require('./kit/quests.js'), mem = {}, store = { getItem: k => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); } }, set = (k, o) => store.setItem(k, JSON.stringify(o)), day = '2026-12-22';
   const xong = d => Q.view(store, d || day).ach.filter(a => a.done).map(a => a.id).sort().join();

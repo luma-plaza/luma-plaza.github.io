@@ -46,7 +46,7 @@
   8. Tệp nạp bằng `import`/chuỗi trong mã (`sanh3d/thu.js`, `phong.js`, `do-vat.js`, `poker/game/chat.js`) thì `bump.py` không tăng hộ, sửa `?v=` bằng tay.
   9. `game.css` có nhiều `@keyframes` trùng tên, cái sau đè cái trước (`tipIn` từng làm thẻ người chơi lệch trái): đặt tên riêng.
   10. Nút mang id `lSet` bị `poker/game/skin.js` xóa ruột: đừng dùng lại id đó. Nút vẽ lại đúng lúc đang chạm thì mất cú chạm: chỉ thay `innerHTML` khi nội dung đổi.
-  11. `thu-offline` đôi khi báo hỏng 2 mục "dọn bản cũ" vì `sw.js` cũ mở lại tên kho cũ và để sót một kho rỗng (0 tệp). Không ảnh hưởng người chơi, chưa sửa.
+  11. `sw.js`, `poker/sw.js`: ngoài lúc cài, đừng gọi `caches.open(BAN)` khi chưa hỏi `caches.has`, vì nó tự tạo lại kho đã dọn. Đã sửa ở nhánh `bonbon-4` (chờ lên web, bản `lpz-v370`, `lp-v163`). Thử từ bản cũ lên bản mới: `TU=origin/master node tools/thu-offline.js`.
   12. `thu-xem`: chạy riêng từng mục Bonbon, mục sau sẽ nối ván dở của mục trước.
 - **Đọc thêm khi cần**: `docs/KE-HOACH-SHOP.md`; Rank, Bonbon, Reef, nợ cũ: đầu `docs/LICH-SU-TRANG-THAI.md`.
 
