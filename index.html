@@ -160,9 +160,9 @@ if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace('sanh
   <div class="ovl" id="shopOvl" hidden>
     <div class="panel spP">
       <button class="px" data-close="shopOvl" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>
-      <h2>Shop Plaza</h2>
+      <h2 id="spTua">Shop Plaza</h2>
       <div class="spVi" aria-label="Vàng của bạn"><i class="goldI"></i><b id="spGold">0</b></div>
-      <div id="spMe" class="spMe"></div>
+      <div class="spSan"><div id="spMe" class="spMe"></div></div>
       <div id="spXem"></div>
       <div id="spTab" role="group" aria-label="Loại món"></div>
       <div id="spList"></div>
@@ -273,10 +273,11 @@ if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace('sanh
       </div>
       <div class="pfLv"><div class="pfBar"><i id="pfXp" style="width:0%"></i></div></div>
       <div class="pfRank" id="pfRank"></div>
+      <button class="pfKh" id="pfKh" type="button" aria-label="Khung theo rank, mở Tủ đồ"></button>
+      <div class="btns" style="margin:0 0 6px"><button id="pfAch" aria-label="Thành tựu"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8.5 20h7"/></svg><span>Thành tựu</span><i class="qdt" id="pfAchDot" hidden></i></button><button id="pfTu" aria-label="Tủ đồ"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.500V7.500a2 2 0 1 0-2-2M12 8.500L3 15.500c-.8.7-.4 2 .7 2h16.600c1.100 0 1.500-1.300.7-2z"/></svg><span>Tủ đồ</span></button></div>
       <div class="dsec"><span>Tổng tiến trình</span><small id="pfAchTxt"></small></div>
       <div class="pfTot"><b id="pfPct">0%</b><div class="pfBar big"><i id="pfPctBar" style="width:0%"></i></div></div>
             <div class="pfGames" id="pfGames"></div>
-      <div class="btns" style="margin-top:12px"><button id="pfAch" aria-label="Thành tựu"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8.5 20h7"/></svg><span>Thành tựu</span><i class="qdt" id="pfAchDot" hidden></i></button></div>
       <div class="btns" style="margin-top:12px">
         <button class="gold" id="pfSave">Lưu hồ sơ</button>
       </div>
@@ -337,7 +338,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace('sanh
 <script src="kit/huy.js?v=2"></script>
 <script>window.LP_PLAZA_FR=1</script><script src="kit/friends-live.js?v=13"></script>
 <script src="plaza/nhan-tin.js?v=3"></script>
-<script src="poker/core/economy.js?v=11"></script><script src="kit/deo.js?v=2"></script><script src="plaza/shop.js?v=4"></script>
+<script src="poker/core/economy.js?v=11"></script><script src="kit/deo.js?v=2"></script><script src="plaza/shop.js?v=5"></script>
 <script src="plaza/plaza.js?v=174"></script>
 </body>
 </html>

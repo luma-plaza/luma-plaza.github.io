@@ -198,7 +198,7 @@
     } finally { syncing = false; }
   }
 
-  LumaShop.init({ ls, st: () => st, saveSt, paint: () => paint(), loggedIn, api, applyServerVault, syncWallet, toast, esc, fmt: C.fmt, anh: () => avatarUrl(heroArt()), ten: () => heroName(), today: () => today(), embed: EMBED, hoSo: () => frPoll(false) });
+  LumaShop.init({ ls, st: () => st, saveSt, paint: () => paint(), loggedIn, api, applyServerVault, syncWallet, toast, esc, fmt: C.fmt, anh: () => avatarUrl(heroArt()), ten: () => heroName(), today: () => today(), embed: EMBED, hoSo: () => frPoll(false), mo: () => openOvl('shopOvl', 'hub') });
   async function doLogin(idToken) {
     const r = await api('POST', '/auth', { idToken });
     if (!r.ok || !r.data.token) throw new Error('auth');
@@ -889,6 +889,7 @@
     { const k = LumaHuy.tin(), bac = ['Đồng', 'Bạc', 'Vàng', 'Bạch kim', 'Kim cương'][k.bac];   // rank LUMA CARD
       $('pfRank').innerHTML = `${LumaHuy.html(k.r)}<div><small>LUMA CARD</small><b><span>Rank ${k.r}</span><i>${bac}</i></b>${k.best < k.r ? `<small>Cao nhất: rank ${k.best}</small>` : ''}</div>
         <div class="pfRs"><b data-noi18n>${k.pos ? `#${k.pos}<i>/${k.N}</i>` : k.p.toLocaleString()}</b><small>${k.pos ? `${k.p.toLocaleString()} điểm tuần này` : 'điểm tuần này'}</small>${k.n < 30 ? `<small>Còn ${30 - k.n} ván để vào bảng</small>` : ''}</div>`; }
+    $('pfKh').innerHTML = LumaShop.bac();
     if (LQ) {
       const P = LQ.profile(localStorage, today()), c = P.cur, g = k => P.per[k] || { done: 0, all: 0 }, f = C.fmt;
       $('pfPct').textContent = P.pct + '%'; $('pfPctBar').style.width = P.pct + '%';
@@ -1431,6 +1432,8 @@
   };
 
   document.querySelectorAll('[data-close]').forEach(b => { b.onclick = closeAll; });
+  document.querySelector('#shopOvl [data-close]').onclick = () => { if (LumaShop.laTu()) openOvl('profileOvl', 'hub'); else closeAll(); };      // Tủ đồ mở từ Hồ sơ thì đóng là về Hồ sơ
+  $('pfTu').onclick = $('pfKh').onclick = () => LumaShop.tuDo('frame');
   if (EMBED) { document.addEventListener('click', e => { if (e.target === document.documentElement || e.target === document.body || e.target === $('stageWrap')) closeAll(); }); }
   $('lbBan').onclick = () => openOvl('boardOvl', 'hub');
   document.querySelectorAll('.ovl').forEach(o => { o.onclick = e => { if (e.target === o) closeAll(); }; });

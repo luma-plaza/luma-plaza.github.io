@@ -8,6 +8,7 @@
 - **Nhánh `len-v364` (đã gộp v363), chờ Sếp cho lên** (`lpz-v364`, Card `lp-v158`):
   - **Blocks đấu bạn 1-1 online**: ô Đấu bot, chọn Bạn bè, Mở phòng đấu; mời bạn đang online hoặc gửi link `?dau=MÃ`; tự nối lại, đấu lại, không có Vàng. Mã `blocks/game/dau.js`, `server/src/duel.js` (Durable Object `DuelRoom`, migration `v5`), luật ở cuối `docs/KE-HOACH-BLOCKS.md`.
   - **Bảng điểm** có lối vào riêng: nút ở sảnh 2D, cúp vàng ở Sảnh 3D (`#boardOvl`). **Bảng Bạn bè** cao hết khung. Bảng Bạn bè đang mở thì thông báo bạn bè không hiện đè lên (`bang()` trong `kit/friends-live.js`).
+  - **Shop Plaza làm lại**: hết màn, tủ kính đèn rọi (`img/shop-san.webp`), kệ hàng, chỉ bày món bán. **Tủ đồ** mở từ Hồ sơ (`LumaShop.tuDo()`): khung theo rank, danh hiệu, thẻ thành tựu, đồ đã có. Hàng khung rank nằm ngay trong Hồ sơ. Kiểm: `thu-shop` hai phần, soi 360, 390, 412.
   - **Card**: Cài đặt nằm ở thanh dưới (`#tabSet`), Mini game lên hàng sự kiện (`#evMini`), icon Chip thật cạnh mức cược.
   - Đã kiểm: đủ các phần của `npm test`, `test-rank-dev`, `thu-dau` 360, 390 (vi), 412 (en), `thu-back` plaza, poker, blocks, `thu-chat` 360, `thu-xem blocks`, `thu-offline`, `thu-nhan-giu`, `xem-mini`, `dem-nut-vang` 360. Chưa thử: điện thoại thật, hai máy ở hai mạng khác nhau.
 - **Đang chạy thật** (`lpz-v363`, 23/12): đổi Chip ra Vàng phí 10%, trần 100 Vàng/ngày; Swim Hành trình 30 màn và Săn ngọc, Card Tip online, Shop nội thất, thú, nhãn dán, Reef cá sau cầu. Chi tiết: đầu `docs/LICH-SU-TRANG-THAI.md`.
@@ -39,6 +40,7 @@
 
 ## Quyết định còn hiệu lực (luật giao diện, nút, hộp hỏi ở `CLAUDE.md`)
 
+- 23/12: khung theo rank thuộc Hồ sơ, không nằm trong Shop. Shop Plaza chỉ bày món mua bằng Vàng; món mở bằng rank hoặc thành tựu ở Tủ đồ.
 - 23/12: cho đổi Chip ngược ra Vàng, phí 10%, trần 100 Vàng/ngày; mọi gói Vàng ra Chip một giá 1 Vàng = 3.000 Chip.
 - 22/12: bàn Card online: nhắn riêng chỉ với bạn bè, người lạ thì không; chạm người khác phải thấy Chip, Vàng của họ và có nút kết bạn.
 - 22/12: từ ván Card 151 trong ngày, thắng thua đều không tính điểm rank. Mức chặn 1.000 Vàng/ngày giữ nguyên.

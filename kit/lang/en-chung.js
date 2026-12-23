@@ -328,6 +328,7 @@ LpLang.add({
   "Đang online": "Online",
   "Ngoại tuyến": "Offline",
   "Tin nhắn chưa đọc": "Unread messages",
+  "Khung theo rank, thẻ tên, danh hiệu và đồ đã có: chọn để đeo.": "Rank frames, name cards, titles and items you own: pick what to wear.",
   "So điểm với bạn bè ở Blocks, Swim và Bonbon.": "Compare scores with friends in Blocks, Swim and Bonbon.",
   "Xem số Vàng, Chip và đổi Vàng sang Chip.": "See your Gold and Chips, and swap Gold for Chips.",
   "Làm nhiệm vụ mỗi ngày và nhận thưởng thành tựu.": "Do daily quests and claim achievement rewards.",
