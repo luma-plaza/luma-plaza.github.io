@@ -87,7 +87,7 @@ test("Đầy bậc thì st='loai', ván đứng yên; loài lạ bị từ chố
     T.strictEqual(V.chonLoai(g, chon[b - 1]), true); T.deepStrictEqual([g.st, g.bac, g.loai, g.no, g.tim], ['play', b + 1, chon[b - 1], 0, 3]); T(g.me.mien >= 2);
   }
   T.deepStrictEqual(g.qua, ['guppy', ...chon]); for (const k of g.qua) T(V.co(g, k)); T(!V.co(g, 'betta'));
-  g.tim = 1; g.no = V.canCua(g); buoc(g); T.deepStrictEqual([g.st, g.bac, g.vua, g.loai, g.tim], ['play', 6, 1, 'map', 3]); T.strictEqual(e(g, 'vua'), 1); T(g.me.mien >= 3);
+  g.tim = 1; g.no = V.canCua(g); buoc(g); T.deepStrictEqual([g.st, g.bac, g.vua, g.loai, g.tim], ['play', 6, 1, 'map', 4]); T.strictEqual(e(g, 'vua'), 1); T(g.me.mien >= 3);
   const b = g.ca.find(f => f.k === 'vuc'); T(b && b.mau === 3, 'phải có Chúa vực'); T(!V.anDuoc(g, b)); T(V.anDuoc(g, {k: 'map', L: 300}), 'cá mập thường lúc này là mồi');
 });
 test('Đủ mồi tính theo canCua(g); thân lớn dần theo g.no', () => {
@@ -194,12 +194,21 @@ test('Chúa vực: chỉ cắn được đuôi lúc nó mệt; cắn lúc khác 
   can(g, b); T.strictEqual(b.mau, 2, 'đang giật thì không cắn tiếp');
 });
 test('Chúa vực: cắn trúng hồi một tim, không quá số tim tối đa', () => {
-  for (const [tim, sau] of [[1, 2], [2, 3], [3, 3]]) { const {g, b} = deVua(); g.tim = tim; Object.assign(b, {m: 'met', mt: 9}); can(g, b); T.strictEqual(g.tim, sau, 'đang ' + tim + ' tim'); T.strictEqual(e(g, 'hoiTim'), sau - tim); }
+  for (const [tim, sau] of [[1, 2], [3, 4], [4, 4]]) { const {g, b} = deVua(); g.tim = tim; Object.assign(b, {m: 'met', mt: 9}); can(g, b); T.strictEqual(g.tim, sau, 'đang ' + tim + ' tim'); T.strictEqual(e(g, 'hoiTim'), sau - tim); }
   const {g, b} = deVua(); g.luat = 'mot'; g.tim = 1; Object.assign(b, {m: 'met', mt: 9}); can(g, b); T.strictEqual(g.tim, 1);
 });
 test("Chúa vực: cắn đuôi ba lần thì g.st='thang'", () => {
   const {g, b} = deVua(); for (let i = 0; i < 3; i++) { Object.assign(b, {m: 'met', mt: 9}); can(g, b); T.strictEqual(b.mau, 2 - i); T.strictEqual(g.st, i < 2 ? 'play' : 'thang'); }
   T.strictEqual(e(g, 'thang'), 1); T.strictEqual(e(g, 'canVuc'), 3); const a = JSON.stringify(g); V.step(g, DT, {x: 1, y: 0}); T.strictEqual(JSON.stringify(g), a);
+});
+test('Cỡ cá trên màn: bậc sau luôn to hơn bậc trước, Vua là lúc to nhất', () => {
+  const vao = V.BAC.slice(1).map(b => b.L0 * b.z / 450), day = V.BAC.slice(1).map(b => b.L1 * b.z / 450);
+  for (let i = 1; i < 6; i++) { T(vao[i] > vao[i - 1], 'vào bậc ' + (i + 1)); T(day[i] > day[i - 1], 'đầy bậc ' + (i + 1)); }
+  T(day[5] > .3 && day[5] < .36);
+});
+test('Công bằng: miệng ở ngoài màn thì không lao; vừa lộ ra thì phải thấy 0,4 giây rồi mới lao', () => {
+  const {g, b} = deVua(); Object.assign(b, {x: g.cam.x + 225 / g.z + 500, m: 'ha', mt: .05, ax: -1, ay: 0, dir: -1, lao: 1}); g.ev = []; for (let i = 0; i < 12; i++) V.step(g, DT, {x: 0, y: 0}); T.strictEqual(e(g, 'lao'), 0); T.notStrictEqual(b.m, 'lao');
+  const q = deVua(); Object.assign(q.b, {x: q.g.me.x + 480, m: 'ha', mt: .02, ax: -1, ay: 0, dir: -1, lao: 1, thay: 0}); const t0 = q.g.t; q.g.ev = []; for (let i = 0; i < 90 && !e(q.g, 'lao'); i++) V.step(q.g, DT, {x: 0, y: 0}); T(e(q.g, 'lao') === 1 && q.g.t - t0 >= .39, 'lao sau ' + (q.g.t - t0).toFixed(2));
 });
 test('Chúa vực: đèn mồi 1,25 giây rồi há, lao một nhát (từ sau lần cắn đầu là hai), sau đó mệt', () => {
   for (const [mau, nhat] of [[3, 1], [2, 2], [1, 2]]) {
@@ -207,7 +216,7 @@ test('Chúa vực: đèn mồi 1,25 giây rồi há, lao một nhát (từ sau l
     const moc = {}; let ha = 0, lao = 0, tHa = 0, xong1 = false;
     chay(g, 9, g => {
       if (e(g, 'den') && moc.den === undefined) moc.den = g.t; if (!xong1 && e(g, 'haMieng')) { ha++; tHa = g.t; if (moc.ha === undefined) moc.ha = g.t; } if (!xong1 && e(g, 'lao')) { lao++; T(g.t - tHa >= .45 - 1e-9, 'há có ' + (g.t - tHa).toFixed(3)); } if (e(g, 'met') && moc.met === undefined) { moc.met = g.t; xong1 = true; } g.ev = [];
-      if (b.m === 'lao' && moc.met === undefined) { g.me.x = b.x - (b.ax || 0) * 900; g.me.y = b.y - (b.ay || 0) * 900; g.me.vx = g.me.vy = 0; }     // né ra sau lưng nó
+      if (b.m === 'lao' && moc.met === undefined) { g.me.x = b.x - (b.ax || 0) * 200; g.me.y = b.y - (b.ay || 0) * 200; g.me.vx = g.me.vy = 0; }     // né ra sau lưng nó
     });
     T(moc.den !== undefined, 'mau ' + mau + ': không bật đèn mồi'); T(Math.abs(moc.ha - moc.den - 1.25) < .1, 'đèn mồi ' + (moc.ha - moc.den).toFixed(2) + ' giây');
     T.strictEqual(ha, nhat, 'mau ' + mau + ': số lần há'); T.strictEqual(lao, nhat); T(moc.met !== undefined, 'mau ' + mau + ': không mệt'); T.strictEqual(g.tim, V.TIM);
@@ -358,8 +367,8 @@ test('Trạng thái chép qua JSON rồi chạy tiếp vẫn y hệt', () => {
 });
 test('Chép JSON giữa lúc đánh Chúa vực (từng pha) vẫn y hệt', () => {
   for (const pha of ['den', 'ha', 'lao', 'met', 'giat']) {
-    const {g, b} = deVua(pha === 'giat' ? 2 : 1); g.khoa = 0; g.thaT = 0; Object.assign(g.me, {x: 800, y: 4600}); datCam(g, V.BAC[6].z); Object.assign(b, {x: 1300, cho: 0});
-    for (let i = 0; i < 15 / DT && b.m !== (pha === 'giat' ? 'met' : pha); i++) { g.tim = 3; V.step(g, DT); if (b.m === 'lao') Object.assign(g.me, {x: b.x - (b.ax || 0) * 900, y: b.y - (b.ay || 0) * 900, vx: 0, vy: 0}); }     // né ra sau lưng thì nó mới tới lúc mệt
+    const {g, b} = deVua(pha === 'giat' ? 2 : 1); g.khoa = 0; g.thaT = 0; Object.assign(g.me, {x: 1200, y: 4600}); datCam(g, V.BAC[6].z); Object.assign(b, {x: 1700, cho: 0});
+    for (let i = 0; i < 15 / DT && b.m !== (pha === 'giat' ? 'met' : pha); i++) { g.tim = 3; V.step(g, DT); if (b.m === 'lao') Object.assign(g.me, {x: b.x - (b.ax || 0) * 60, y: 4250, vx: 0, vy: 0}); }     // né ra sau lưng thì nó mới tới lúc mệt
     if (pha === 'giat') can(g, b); T.strictEqual(b.m, pha, 'không tới được pha ' + pha);
     songSong(g, 7, 8, 'pha ' + pha);
   }
