@@ -10,7 +10,7 @@
   'use strict';
   var N = 12, H = window.history, EMBED = window.top !== window, extra = [], depth = 0, skip = null, leaving = false, armed = 0, up = 0;
   var $ = function (id) { return document.getElementById(id); };
-  var game = (location.pathname.match(/\/(fish|blocks|swim|poker|bonbon|sanh3d|xem(?=\.html))(\/|\.html)/) || [])[1] || 'plaza';
+  var game = (location.pathname.match(/\/(fish|blocks|swim|poker|bonbon|slice|sanh3d|xem(?=\.html))(\/|\.html)/) || [])[1] || 'plaza';
 
   function vis(el) {
     if (!el || !el.isConnected || el.closest('[hidden]')) return false;
@@ -77,6 +77,7 @@
       ['#pgMini', function () { return tap('#ltabs [data-pg=' + (window.G && G.miniTu || 'Home') + ']'); }],
       ['#pgShop,#pgRank', '#ltabs [data-pg=Home]']
     ],
+    slice: [],
     sanh3d: [],
     xem: []
   };
@@ -89,8 +90,8 @@
     return layers(PAGE[game]);
   }
   /* ---------- đường đã đi ---------- */
-  var TEN = { fish: 'Reef', ran: 'Giữ Rạn', blocks: 'Blocks', swim: 'Swim', bonbon: 'Bonbon', poker: 'Card' };
-  function cho(u) { var m = u.pathname.match(/\/(fish|blocks|swim|poker|bonbon)\/(ran\.html)?/); return m ? (m[2] ? 'ran' : m[1]) : /\/xem\.html/.test(u.pathname) ? 'xem' : /\/cai-dat\.html/.test(u.pathname) ? 'cai' : 'sanh'; }
+  var TEN = { fish: 'Reef', ran: 'Giữ Rạn', blocks: 'Blocks', swim: 'Swim', bonbon: 'Bonbon', slice: 'Slice', poker: 'Card' };
+  function cho(u) { var m = u.pathname.match(/\/(fish|blocks|swim|poker|bonbon|slice)\/(ran\.html)?/); return m ? (m[2] ? 'ran' : m[1]) : /\/xem\.html/.test(u.pathname) ? 'xem' : /\/cai-dat\.html/.test(u.pathname) ? 'cai' : 'sanh'; }
   var K = cho(location), GOC = new URL(K === 'sanh' ? (game === 'sanh3d' ? '../' : './') : K === 'xem' ? './' : '../', location.href).href;
   function docD() { try { var d = JSON.parse(ss('lpDuong') || '[]'); return Array.isArray(d) ? d : []; } catch (e) { return []; } }
   function ghiD(d) { ss('lpDuong', d.length ? JSON.stringify(d.slice(-8)) : null); }

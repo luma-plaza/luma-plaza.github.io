@@ -57,6 +57,7 @@ Trần 100 Vàng/ngày chung cho cả game. Mốc điểm chốt bằng máy t�
 - Vệt chém vàng sáng, thuôn hai đầu. Tiếng cắt đổi theo độ cứng của quả, cao dần theo chuỗi. Rung theo `lpPrefs.hap`.
 - `lpPrefs.calm`: bỏ rung màn hình, chớp sáng và khựng hình.
 - Nền: quầy đá tối, ánh đèn vàng; không hoa văn nằm sau nút. Giao diện theo luật Plaza: chữ nổi, không hộp, một nút vàng khối mỗi màn, song ngữ, nhấn giữ icon ra tên.
+- **Codex vẽ** (Sếp cho dùng 23/12): nền quầy đá, logo, biểu tượng phép, ảnh thẻ game. Quả vẫn dựng 3D bằng mã để cắt đúng đường vuốt. Bản chơi thử tạm dùng hình vẽ bằng mã.
 - Trong ván chỉ có điểm, hệ số chuỗi, tim và nút ‹.
 
 ## 6. Cách dựng

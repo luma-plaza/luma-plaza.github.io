@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="color-scheme" content="dark">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a0e10"><meta name="robots" content="noindex">
+<title>LUMA SLICE</title>
+<script src="../kit/i18n.js?v=7"></script><script src="../kit/lang/en-chung.js?v=33"></script>
+<link rel="stylesheet" href="../kit/kit.css?v=98">
+<link rel="stylesheet" href="game/slice.css?v=1">
+<link rel="stylesheet" href="../kit/look.css?v=3">
+<script src="../kit/gfx.js?v=1"></script><script src="../kit/scene.js?v=4"></script><script src="../kit/look.js?v=1"></script><script src="../kit/back.js?v=9"></script>
+<script type="importmap">{"imports":{"three":"../vendor/three.module.min.js","slice/cat":"./game/cat.js?v=1","slice/qua":"./game/qua.js?v=1","slice/canh":"./game/canh.js?v=1","slice/tieng":"./game/tieng.js?v=1"}}</script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv" aria-label="Sân chém quả"></canvas>
+  <i class="slKhung t"></i><i class="slKhung p"></i>
+  <div id="fx"></div>
+  <header class="slTop">
+    <button id="dung" class="slDung" type="button" aria-label="Tạm dừng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500 8 12l6.500 6.500" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="slGiua"><div id="diem">0</div><div id="he"></div></div>
+    <div class="slTim" id="tim"></div>
+  </header>
+  <div id="trumB" hidden><div><i id="trumM"></i></div><div><i id="trumG"></i></div></div>
+  <div id="bang" role="status"></div>
+  <div class="slPhep" id="phepCo"></div>
+  <div id="chop"></div>
+  <div id="overlay" hidden></div>
+  <div id="fps"></div>
+</div>
+<script src="../kit/phone.js"></script><script src="../kit/confirm.js?v=9"></script>
+<script src="core/slice.js?v=1"></script>
+<script type="module" src="game/slice.js?v=1"></script>
+</body>
+</html>
