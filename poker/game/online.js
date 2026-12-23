@@ -469,7 +469,7 @@
     });
   }
   G.seatMenu = seatMenu;
-  { const sc = document.createElement('script'); sc.src = 'game/chat.js?v=2'; document.head.appendChild(sc); } // chat trong bàn (tải riêng để không đụng index.html)
+  { const sc = document.createElement('script'); sc.src = 'game/chat.js?v=3'; document.head.appendChild(sc); } // chat trong bàn (tải riêng để không đụng index.html)
   G.rotSeat = rot;
   G.sendChat = text => G.mode === 'online' && send({ t: 'chat', text });
   G.onlineShow = () => G.mode === 'online' && send({ t: 'show' }); // lật bài khoe sau ván
