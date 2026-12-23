@@ -213,8 +213,9 @@
   let tipT = 0;
   const tipClose = () => { tipBox.hidden = true; clearTimeout(tipT); };
   function tipOk(m) {
-    if (!G.T || G.mode !== 'cash') { LP.toast('Chỉ tip được ở bàn thường.'); return false; }
-    const st = G.T.seats[A.HERO].stack - (G.tipQ || 0);
+    const on = G.mode === 'online';
+    if (!G.T || !(G.mode === 'cash' || (on && G.onlineTip && G.T.seats[A.HERO]))) { LP.toast('Chỉ tip được ở bàn thường.'); return false; }
+    const st = G.T.seats[A.HERO].stack - ((on ? G.tipCho : G.tipQ) || 0);
     if (st < G.T.bb * (m + 2)) { LP.toast('Còn ít chip quá, giữ lại chơi nhé.'); return false; }
     return true;
   }
@@ -229,16 +230,22 @@
   tipBox.onclick = e => {
     e.stopPropagation(); const b = e.target.closest('button[data-m]'); if (!b) return;
     const m = +b.dataset.m; tipClose(); if (!tipOk(m)) return;
-    const amt = G.T.bb * m, x = TIPX[m], hp = G.pos[A.HERO] || [128, 754], dx = 225, dy = 205;
-    G.tipQ = (G.tipQ || 0) + amt; S('coin');
+    const amt = G.T.bb * m;
+    if (G.mode === 'online') { G.onlineTip(m); return; }   // máy chủ kiểm và trừ chip, rồi báo cả bàn (kể cả mình) để diễn cảnh
+    G.tipQ = (G.tipQ || 0) + amt; G.tipShow(A.HERO, m, amt, '');
+    // cả bàn phản ứng (chỉ bàn offline: online không được nói thay người khác)
+    const bots = G.T.seats.map((p, i) => p && i !== A.HERO && !p.out ? i : -1).filter(i => i >= 0).sort(() => Math.random() - .5);
+    bots.slice(0, m === 3 ? 2 : Math.random() < m * .3 ? 1 : 0).forEach((i, k) => setTimeout(() => { if (G.T && G.sayAt) G.sayAt(i, REACT[Math.floor(Math.random() * REACT.length)], false); }, 900 + k * 700));
+  };
+  // cảnh Tip: chip bay từ ghế người tip tới người chia bài, cô ấy cảm ơn. ten = tên người khác ở bàn online
+  G.tipShow = (i, m, amt, ten) => {
+    const x = TIPX[m], hp = G.pos && G.pos[i], dx = 225, dy = 205; if (!x || !hp) return;
+    S('coin');
     // dealer báo cho cả bàn: lời cảm ơn + mức tip trong bong bóng của cô ấy
-    G.say(x.line, `<b>Tip ${m}BB</b><i class="chipI"></i>${fmt(amt)}`, 3000 + m * 500);
+    G.say(x.line, `${ten ? `<span data-noi18n>${A.esc(ten)}</span> ` : ''}<b>Tip ${m}BB</b><i class="chipI"></i>${fmt(amt)}`, 3000 + m * 500);
     FX.chips(hp[0], hp[1], dx, dy, x.n, '#fbc543', { max: x.n, gap: 70, onLand: (k, n) => { if (k === n - 1) { if (x.coin) FX.coins(dx, dy, x.coin); if (m === 3) { FX.burst(dx, dy, { n: 40, min: 80, max: 260 }); FX.confetti(70); S('win'); } } } });
     for (let k = 0; k < m * 3; k++) setTimeout(() => FX.twinkle(dx + (Math.random() - .5) * 90, dy - 40 + (Math.random() - .5) * 60), 400 + k * 90);
     $('dealer').classList.remove('tipGlow', 'g1', 'g2', 'g3'); void $('dealer').offsetWidth; $('dealer').classList.add('tipGlow', 'g' + m);
-    // cả bàn phản ứng
-    const bots = G.T.seats.map((p, i) => p && i !== A.HERO && !p.out ? i : -1).filter(i => i >= 0).sort(() => Math.random() - .5);
-    bots.slice(0, m === 3 ? 2 : Math.random() < m * .3 ? 1 : 0).forEach((i, k) => setTimeout(() => { if (G.T && G.sayAt) G.sayAt(i, REACT[Math.floor(Math.random() * REACT.length)], false); }, 900 + k * 700));
   };
   document.addEventListener('click', e => { if (!tipBox.hidden && !e.target.closest('#tipPick,#dTip')) tipClose(); });
 

@@ -6,6 +6,7 @@
 #felt svg{height:100%!important}
 #dealer{top:calc(52px - .22 * var(--d))}
 html body #stage #dTip:not(#_){top:calc(151px - .3 * var(--d))!important}
+html body #stage #dTip[hidden]:not(#_){display:none!important}   /* online: máy chủ cũ, giải, người xem */
 #tipPick{top:calc(228px - .3 * var(--d))}
 #heroArc{top:calc(704px - var(--d))}
 #meter{top:calc(766px - var(--d))}

@@ -254,6 +254,9 @@ LpLang.add({
   "Không được tố lúc này.": "You can't raise now.",
   "Mức tố không hợp lệ.": "Invalid raise amount.",
   "Hành động lạ.": "Unknown action.",
+  "Chỉ tip được ở bàn thường.": "Tips are for cash tables only.",
+  "Còn ít chip quá, giữ lại chơi nhé.": "You're low on chips, keep them for play.",
+  "Chờ một chút rồi Tip tiếp nhé.": "Wait a moment before tipping again.",
   // server/src/table-do.js
   "Lỗi ví máy chủ.": "Server wallet error.",
   "Không có phòng": "No such room",

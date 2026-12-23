@@ -110,6 +110,8 @@
     // chip đầu ván của từng ghế, để ghi lịch sử. Vào giữa ván (chưa thấy lúc chia) thì không ghi ván đó
     if (evs.some(e => e.t === 'hand')) { G.seDau = V.done ? null : {}; if (G.seDau) V.players.forEach((p, i) => { if (p && p.inHand) G.seDau[i] = [p.name, i === HERO && me >= 0 ? A.heroArt() : p.art || 'p1', p.stack + p.total]; }); }
     G.onlineGio = s.tg != null ? () => send({ t: 'time' }) : null; if (s.tg != null) G.themGio = s.tg;   // máy chủ bản cũ không báo tg: không hiện nút thêm giờ
+    // Tip: máy chủ bản cũ (và giải, người xem) không báo tq thì ẩn nút. tq = Tip đã bấm nhưng ván xong mới trừ
+    G.onlineTip = s.tq != null ? m => send({ t: 'tip', m }) : null; G.tipCho = s.tq || 0; anTip(!G.onlineTip);
     G.room = Object.assign({ code: s.code }, s.cfg);
     wallet(s, evs);
     // tab đang ẩn: trình duyệt dừng hoạt ảnh, vẽ thẳng trạng thái (hiện lại thì vẽ lại cả bàn)
@@ -132,11 +134,14 @@
     if (code === 'XEM' || !G.seDau || me < 0 || !G.T.hand || !G.T.hand.p[HERO] || !G.T.hand.hole[HERO]) return;
     G.recordHand(); G.handResult().catch(e => console.error(e));
   }
+  function anTip(an) { $('dTip').hidden = an; if (an && $('tipPick')) $('tipPick').hidden = true; }
   function roomEvent(e, quiet) {
     const p = e.seat != null && e.seat >= 0 && G.people[e.seat], nm = String(e.name || (p && p.name) || ''); // LP.toast dùng textContent: không esc (esc sẽ hiện &amp;...)
     if (e.kind === 'timeout' && e.seat === HERO) { LP.toast('Hết giờ: bàn tự xem/bỏ giúp bạn.'); return; }
     if (e.kind === 'chat') { if (G.onChat) G.onChat(e, !!quiet); return; }
     if (quiet) return;
+    if (e.kind === 'tip') { if (G.tipShow) G.tipShow(e.seat, e.bb, e.amt, e.seat === HERO && me >= 0 ? '' : nm); return; }
+    if (e.kind === 'tipra') { if (G.disp && G.T) { G.disp.stack[e.seat] -= e.amt; I.paintSeat(e.seat); } return; }
     if (e.kind === 'throw') { if (e.seat !== HERO && G.heckle) G.heckle(e.seat, e.to, '', e.item); return; } // của mình đã bay sẵn ở máy mình
     if (e.kind === 'heckle') { if (G.heckle) G.heckle(e.seat, e.to, e.text, e.item); return; }
     if (e.kind === 'place' && e.seat !== HERO) { LP.toast(nm + (e.place === 1 ? ' vô địch!' : ' về hạng ' + e.place + (e.prize ? ' · ' + fmt(e.prize) + ' chip' : ''))); return; }
@@ -278,7 +283,7 @@
   function wallet(s, evs) {
     if (s.mode === 'cash') {
       const o = lsJ('lpOnSeat');
-      if (o && o.code === s.code && s.me >= 0 && s.v.players[s.me]) { o.chips = s.v.players[s.me].stack; o.t = Date.now(); LP.ls.set('lpOnSeat', JSON.stringify(o)); }
+      if (o && o.code === s.code && s.me >= 0 && s.v.players[s.me]) { o.chips = Math.max(0, s.v.players[s.me].stack - (s.tq || 0)); o.t = Date.now(); LP.ls.set('lpOnSeat', JSON.stringify(o)); }
       if (evs.some(e => e.t === 'room' && e.kind === 'bust' && e.seat === HERO)) sauDien.push(bust);
       return;
     }
@@ -337,7 +342,7 @@
     if (info.mode === 'sng') { const o = lsJ('lpOnSng'); if (!o || o.code !== c) LP.ls.set('lpOnSng', JSON.stringify({ code: c, paid: false })); }
     else if (buy != null) LP.ls.set('lpOnSeat', JSON.stringify({ code: c, chips: buy, t: Date.now() }));
     // tổng kết phiên: bàn offline chuyển lên thì tính tiếp phiên đang chơi
-    G.phien = info.mode === 'sng' || buy == null ? null : info.phien || { n: 0, mua: buy, rk: 0, hay: null, muc: buy }; G.seDau = null; G.onlineGio = null; G.themGio = 0;
+    G.phien = info.mode === 'sng' || buy == null ? null : info.phien || { n: 0, mua: buy, rk: 0, hay: null, muc: buy }; G.seDau = null; G.onlineGio = null; G.themGio = 0; G.onlineTip = null; G.tipCho = 0; anTip(true);
     if (G.closeThrow) G.closeThrow();
     document.querySelectorAll('.panel').forEach(p => p.remove());
     G.mode = 'online'; G.quit = false; G.T = null; G.disp = null; G.people = []; G.spectate = false;
@@ -355,7 +360,7 @@
     if (ws) { const w = ws; ws = null; try { w.close(1000, 'bye'); } catch (e) {} }
     net(false); ['onWait', 'tHint', 'sngGo', 'seatMenu'].forEach(id => { $(id).hidden = true; }); $('preAct').hidden = true; G.pre = null;
     document.querySelectorAll('#seats .seat.away').forEach(s => s.classList.remove('away'));
-    G.mode = null; G.T = null; G.disp = null; G.seDau = null; G.onlineGio = null;
+    G.mode = null; G.T = null; G.disp = null; G.seDau = null; G.onlineGio = null; G.onlineTip = null; anTip(false);
   }
   G.onlineClose = close;
   // rời bàn: bàn thường trả chip đang có trên bàn về ví (chip đã cược vào pot thì mất, như offline; đã đăng nhập thì máy chủ VAULT trả)

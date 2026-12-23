@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /* Card online, Đợt 6 (docs/KE-HOACH-CARD-2.md): hai Chrome cùng bàn, máy chủ wrangler riêng (cổng ngẫu nhiên, dữ liệu tạm).
-   Kiểm: thẻ kết ván, lịch sử và xem lại, thống kê, thêm giờ, rớt mạng giữa lượt rồi nối lại, hết chip mua lại, tổng kết phiên, ví khớp.
+   Kiểm: thẻ kết ván, lịch sử và xem lại, thống kê, thêm giờ, Tip dealer, rớt mạng giữa lượt rồi nối lại, hết chip mua lại, tổng kết phiên, ví khớp.
    Chạy: node tools/thu-card-online.js [thư-mục-ảnh]   (khoảng 1 phút)
-   Thử với máy chủ khác: SERVER=<thư mục server> WRANGLER=<wrangler.js>; CU=1 khi máy chủ đó chưa có thêm giờ (nút phải không hiện). */
+   Thử với máy chủ khác: SERVER=<thư mục server> WRANGLER=<wrangler.js>; CU=1 khi máy chủ đó chưa có thêm giờ và Tip (hai nút phải không hiện); CU_TIP=1 khi chỉ chưa có Tip. */
 const { spawn, execSync } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path'), http = require('http');
 const GOC = path.join(__dirname, '..'), ANH = process.argv[2] || '', nghi = ms => new Promise(r => setTimeout(r, ms)), CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'].find(fs.existsSync);
-const MAY_CHU = process.env.SERVER || path.join(GOC, 'server'), WR = process.env.WRANGLER || path.join(MAY_CHU, 'node_modules/wrangler/bin/wrangler.js'), CU = !!process.env.CU;
+const MAY_CHU = process.env.SERVER || path.join(GOC, 'server'), WR = process.env.WRANGLER || path.join(MAY_CHU, 'node_modules/wrangler/bin/wrangler.js'), CU = !!process.env.CU, CU_TIP = CU || !!process.env.CU_TIP;
 const P = 12500 + Math.floor(Math.random() * 100) * 4, SV = P + 3, API = 'http://127.0.0.1:' + SV, KHO = fs.mkdtempSync(path.join(os.tmpdir(), 'lpban-')), KIEU = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', webp: 'image/webp', wasm: 'application/wasm' };
 let hong = 0, log = ''; const ok = (t, c, x) => { if (!c) hong++; console.log((c ? 'đạt   ' : 'HỎNG  ') + t + (x === undefined ? '' : '  ' + JSON.stringify(x))); };
 const web = http.createServer((q, r) => { const p = path.join(GOC, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': KIEU[p.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); }).listen(P + 2, '127.0.0.1');
@@ -50,6 +50,21 @@ const di = (m, id) => m.js(`(()=>{if(!(${LUOT}))return 0;const b=document.getEle
     else { ok('sắp hết giờ: hiện nút thêm giờ', await m.doi(`!document.getElementById('themGio').hidden`, 14000), han); await m.anh('on-them-gio'); await m.js(`document.getElementById('themGio').click()`); ok('thêm giờ: máy chủ trừ một lần, hạn dài ra', await m.doi(`G.themGio===2&&document.getElementById('themGio').hidden`, 3000)); await nghi(9500); ok('quá 20 giây vẫn còn lượt', await m.js(LUOT) === true); }
     // 3. rớt mạng giữa lượt, nối lại, đánh tiếp
     await m.js(`__ws.filter(w=>/room/.test(w.url)).pop().close()`); ok('mất kết nối: báo và khóa nút', await m.doi(`!document.getElementById('onNet').hidden&&!(${LUOT})`, 3000)); ok('nối lại: lượt mở lại ngay', await m.doi(LUOT, 8000)); await nghi(450); ok('đánh tiếp được', await di(m, 'aCall') === 1); await nghi(700); ok('máy chủ nhận nước đi sau khi nối lại', await m.js(`!(${LUOT})`));
+    // 3b. Tip dealer: người đang trong ván tip thì ván xong mới trừ, cả bàn thấy cảnh, ví khớp
+    m = await choLuot(20000); const k2 = m === A ? B : A, ten = m === A ? 'Sep Duy' : 'Hoa'; await nghi(450);
+    if (CU_TIP) ok('máy chủ bản cũ: ẩn nút Tip', await m.js(`getComputedStyle(document.getElementById('dTip')).display==='none'`));
+    else {
+      const t0 = await m.js(`[G.T.seats[0].stack,G.T.bb]`), con = t0[0] - t0[1];
+      ok('bàn thường online: có nút Tip, mở ba mức', await m.js(`(()=>{const b=document.getElementById('dTip');if(getComputedStyle(b).display==='none')return false;b.click();return document.querySelectorAll('#tipPick:not([hidden]) button').length===3})()`)); await nghi(250); await m.anh('on-tip-muc'); await m.soi('mức Tip');
+      await m.js(`document.querySelector('#tipPick [data-m="1"]').click()`);
+      const canh = `(()=>{const d=document.getElementById('dSay');return d.classList.contains('on')&&/Tip 1BB/.test(d.textContent)&&d.textContent})()`;
+      ok('người tip thấy cảnh Tip', !!await m.doi(canh, 3000)); const c2 = await k2.doi(canh, 3000); ok('người kia cũng thấy, có tên người tip', String(c2).includes(ten), c2); await nghi(500); await m.anh('on-tip'); await k2.anh('on-tip-kia');
+      ok('đang trong ván: chip trên bàn chưa đổi, ví tạm đã trừ', await m.doi(`G.tipCho===${t0[1]}&&G.T.seats[0].stack===${t0[0]}&&JSON.parse(localStorage.lpOnSeat).chips===${con}`, 3000), await m.js(`[G.tipCho,G.T.seats[0].stack,localStorage.lpOnSeat]`));
+      await m.js(`document.getElementById('aFold').click()`);
+      const ghe = `G.online.state().V.players.findIndex(p=>p&&p.name===${JSON.stringify(ten)})`;
+      ok('ván xong: trừ đúng 1 BB, số trên ghế khớp', await m.doi(`G.tipCho===0&&G.T.seats[0].stack===${con}&&G.disp.stack[0]===${con}&&JSON.parse(localStorage.lpOnSeat).chips===${con}`, 3000), await m.js(`[G.tipCho,G.T.seats[0].stack,G.disp.stack[0]]`));
+      ok('máy người kia cũng hạ số chip', await k2.doi(`(()=>{const i=${ghe};return G.disp.stack[i]===${con}&&document.querySelector('#seat'+i+' .stk').textContent===G.api.tien(${con})})()`, 3000), await k2.js(`G.disp.stack[${ghe}]`));
+    }
     // 4. đánh vài ván nhanh rồi cùng all-in tới khi có người hết chip
     for (let v = 0; v < 6; v++) { m = await choLuot(20000); await nghi(420); await m.js(`document.getElementById(G.L.canCheck?'aCall':'aFold').click()`); await nghi(250); }
     let het = null; for (let t = Date.now(); Date.now() - t < 45000 && !het;) { for (const x of AB) { if (await x.js(`!!document.getElementById('bustP')`)) het = x;
