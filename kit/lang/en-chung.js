@@ -643,4 +643,15 @@ LpLang.add({
   "Nạp đầy sau": "Charged after",
   "{0} trứng nở": "{0} eggs hatched",
   "(cá thường {0} trứng nở)": "(normal fish {0} eggs hatched)",
+  // nhắc mở bằng Chrome/Safari (kit/ngoai.js)
+  "Mở bằng Safari nhé?": "Open in Safari?",
+  "Mở bằng Chrome nhé?": "Open in Chrome?",
+  "Bạn đang ở trong {0}. Chơi ở đây thì tiến độ chỉ nằm trong {0} và thường không đăng nhập Google được.": "You're inside {0}. If you play here, your progress stays in {0} and Google sign-in usually won't work.",
+  "Bấm ⋯ hoặc ⋮ ở góc màn hình, chọn Mở bằng trình duyệt.": "Tap ⋯ or ⋮ in the corner, then choose Open in browser.",
+  "CHÉP LINK": "COPY LINK",
+  "MỞ CHROME": "OPEN CHROME",
+  "Chơi ở đây": "Play here",
+  "Đã chép link. Mở Safari rồi dán vào.": "Link copied. Open Safari and paste it.",
+  "Đã chép link. Mở Chrome rồi dán vào.": "Link copied. Open Chrome and paste it.",
+  "Chép đường dẫn này:": "Copy this link:",
 });

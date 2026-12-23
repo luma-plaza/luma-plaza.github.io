@@ -175,9 +175,12 @@
   }
 
   /* ---------- nhạc ---------- */
-  let bgm = null, cham = false;
-  function nhac() { const p = prefs(), on = cham && p.music !== false && !document.hidden && !window.LumaXem; if (!on) { if (bgm) bgm.pause(); return; } if (!bgm) { bgm = new Audio('audio/bgm-roe.m4a?v=1'); bgm.loop = true; bgm.onerror = () => { bgm = null; cham = false; }; } bgm.volume = Math.min(1, (p.mvol == null ? .8 : p.mvol) * (mode === 'choi' ? .55 : .35)); const r = bgm.play(); if (r && r.catch) r.catch(() => {}); }
-  addEventListener('pointerdown', () => { if (!cham) { cham = true; RoeSound.unlock(); nhac(); } }, true);
+  let bgm = null, cham = false, keoNhac = 0;
+  const toNhac = () => { const p = prefs(); return Math.min(1, (p.mvol == null ? .8 : p.mvol) * (mode === 'choi' ? .55 : .35)); };
+  // đổi giữa màn chờ và ván: độ to đi dần, không nhảy bậc
+  function dan() { if (!bgm) { clearInterval(keoNhac); keoNhac = 0; return; } const v = LumaVol.get(bgm), d = toNhac() - v; if (Math.abs(d) <= .015) { LumaVol.set(bgm, toNhac()); clearInterval(keoNhac); keoNhac = 0; } else LumaVol.set(bgm, v + Math.sign(d) * .015); }
+  function nhac() { const p = prefs(), on = cham && p.music !== false && !document.hidden && !window.LumaXem; if (!on) { if (bgm) bgm.pause(); return; } if (!bgm) { bgm = new Audio('audio/bgm-roe.m4a?v=1'); bgm.loop = true; LumaVol.set(bgm, 0); bgm.onerror = () => { bgm = null; cham = false; }; } if (!keoNhac) keoNhac = setInterval(dan, 50); const r = bgm.play(); if (r && r.catch) r.catch(() => {}); }
+  addEventListener('pointerdown', () => { RoeSound.unlock(); if (!cham) { cham = true; nhac(); } }, true);
   document.addEventListener('visibilitychange', () => { if (document.hidden) dung(); nhac(); });
   addEventListener('storage', () => { pn = null; nhac(); showGold(); });
   addEventListener('lumabang', e => { bangMo = !!e.detail; pn = null; if (e.detail) dung(); else { showGold(); nhac(); if (mode === 'cho' && ov.classList.contains('men')) showReady(); } });

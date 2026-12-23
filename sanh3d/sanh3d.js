@@ -794,6 +794,7 @@ if (GD) {
   if (GD.enabled() && !GD.tourSeen('lobby3d')) {
     let tries = 0; const wait = setInterval(() => {      // chờ phòng 3D dựng xong (hết màn tải) rồi mới chạy
       const ld = $('loader');
+      if (window.LumaNgoai && LumaNgoai.mo) return;      // đang hỏi mở bằng Chrome/Safari (kit/ngoai.js)
       if ((!ld || ld.classList.contains('off') || ld.hidden || getComputedStyle(ld).display === 'none' || getComputedStyle(ld).opacity === '0') && mode === 'idle') { clearInterval(wait); setTimeout(() => { if (!GD.tourSeen('lobby3d') && GD.enabled() && mode === 'idle') startTour3d(true); }, 900); }
       else if (++tries > 80) clearInterval(wait);
     }, 500);

@@ -8,7 +8,7 @@ export function mo() {
   try {
     if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)({latencyHint: 'interactive'}); const c = ac.createDynamicsCompressor(); c.threshold.value = -14; c.ratio.value = 5; ra = ac.createGain(); ra.connect(c).connect(ac.destination);
       on = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = on.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; tai('tieng.m4a?v=1').then(b => { bank = b; }).catch(() => {}); }
-    if (ac.state === 'suspended') ac.resume().then(() => nhac(bai, nho)); else if (!nhac.co) { nhac.co = true; nhac(bai, nho); }
+    if (ac.state !== 'running') ac.resume().then(() => nhac(bai, nho)); else if (!nhac.co) { nhac.co = true; nhac(bai, nho); }
   } catch (e) { ac = null; }
 }
 function duoc() { if (!ac || ac.state !== 'running') return false; const t = performance.now(); if (t - tV > 500) { tV = t; const p = pf(); vol = p.sfx ? p.svol ?? .9 : 0; } return vol > 0; }
@@ -21,7 +21,7 @@ function that(ten, v = .8, cao = 1, tre = 0) {
 /* nhạc: hai bài, đổi bài thì hòa dần; nhỏ lại khi tạm dừng hoặc chọn phép */
 let bai = '', nho = false; const kenh = {};
 export function nhac(b, be = false) {
-  bai = b; nho = be; if (!ac || ac.state !== 'running') return; const p = Object.assign({music: true, mvol: .8}, pf()), muc = p.music === false ? 0 : Math.max(0, Math.min(1, p.mvol ?? .8)) * (be ? .3 : .75);
+  bai = b; nho = be; if (!ac || ac.state !== 'running') return; const p = Object.assign({music: true, mvol: .8}, pf()), muc = p.music === false ? 0 : Math.max(0, Math.min(1, p.mvol ?? .8)) * (be ? .24 : .55);
   for (const k of ['cho', 'choi']) {
     const K = kenh[k] || (kenh[k] = {}); if (k === b && muc && !K.tai) { K.tai = true; tai('bgm-' + k + '.m4a?v=1').then(d => { K.buf = d; nhac(bai, nho); }).catch(() => { K.tai = false; }); }
     if (k === b && muc && K.buf && !K.src) { K.g = ac.createGain(); K.g.gain.value = 0; K.src = ac.createBufferSource(); K.src.buffer = K.buf; K.src.loop = true; K.src.loopStart = .06; K.src.loopEnd = K.buf.duration - .06; K.src.connect(K.g).connect(ac.destination); K.src.start(0, .06); }

@@ -42,7 +42,7 @@ html body button.gold.qAll:not(#_#_#_#_#_){font-size:15px!important;min-height:4
 html body button.gold.qAll :is(.goldI,.chipI){vertical-align:-5px;margin-left:4px}
 /* nút chính đang khóa: đồng tối, vẫn đọc được */
 html body :is(button.gold,.btnGold,#goBtn,.cfmOk,.cfm.giu .cfmNo,#ciGo,.lkGo):not(#_#_#_#_#_):disabled{
-  border:0!important;border-radius:14px!important;background:linear-gradient(180deg,#4b4238,#332b24)!important;color:#cdbf9f!important;-webkit-text-fill-color:currentColor!important;text-shadow:0 1px 1px #0009!important;
+  border:0!important;border-radius:14px!important;background:linear-gradient(180deg,#4b4238,#332b24)!important;color:#cdbf9f!important;font-family:var(--display,var(--font,system-ui,sans-serif))!important;font-weight:800!important;letter-spacing:.06em!important;-webkit-text-fill-color:currentColor!important;text-shadow:0 1px 1px #0009!important;
   box-shadow:inset 0 1px 0 rgba(255,240,200,.18),0 2px 0 #1b1510!important;opacity:1!important;filter:none!important}
 html body :is(button.gold,.btnGold,#goBtn,.cfmOk,.cfm.giu .cfmNo,#ciGo,.lkGo):not(#_#_#_#_#_):disabled::after{display:none!important}
 /* cỡ nút */

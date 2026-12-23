@@ -32,7 +32,7 @@ html body .bxBoard:not(#_) #overlay :is(#heroCv,.mChip canvas){background:none;b
 @keyframes choVao{0%{transform:scale(.8);opacity:0}100%{transform:none;opacity:1}}
 html body #overlay .choTen{margin:2px 0 0!important;font:800 30px/1.15 var(--display)!important;letter-spacing:.02em;color:#ffe9a3!important;text-align:center;text-shadow:0 2px 4px #000,0 0 18px rgba(242,187,72,.45)!important}
 html body #overlay #modeInfo{width:100%;max-width:360px;margin:0 auto;height:154px;display:flex;flex-direction:column;justify-content:center;flex:none}
-html body #overlay #modeInfo .rdySub{font-size:15px;color:#e3dcf4;margin:2px 0 6px}
+html body #overlay #modeInfo .rdySub{font-size:15px;color:#e3dcf4;margin:8px 0 6px}
 html body #overlay #modeInfo .rdyMeta{font-size:15px;margin:4px 0}
 html body #overlay #modeInfo .rdyDay{margin:4px 0 0}
 html body #overlay .mocs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin-top:8px}

@@ -7,7 +7,7 @@ window.ReefSound = (() => {
   const NEN = {freshwater: 'nen-ngot', tropical: 'nen-thuysinh', royal: 'nen-hoanggia'}, TO = {rac: .5, dop: .55, quay: .4, kinh: .7, nut: .8, tom: .85, roi: .7, lon: .6, giot: .4};
   let ac, buf, lech = 0, be = '', ngam = false, bat = false; const cuoi = {};
   function ctx() {
-    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; } catch (e) { return null; }
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); return ac; } catch (e) { return null; }
   }
   const nhac = () => { const p = prefs(); return p.music === false ? 0 : p.mvol === undefined ? .8 : p.mvol; };
   const tieng = () => { const p = prefs(); return p.sfx === false ? 0 : p.svol === undefined ? .9 : p.svol; };
