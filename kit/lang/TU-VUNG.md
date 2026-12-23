@@ -96,3 +96,19 @@ Giữ nguyên: số, `{0}` `{1}`…, emoji, ký hiệu (› ‹ · ✓ ★ ▲ �
 | Đơn hàng | Orders |
 | Sách cá | Fish Book |
 | Đói | Hungry |
+
+## LUMA ROE (bắn trứng cá)
+| Việt | Anh |
+|---|---|
+| Trứng (quả bắn) | Egg |
+| Trứng nở / nở | hatched / hatch |
+| Trứng rụng (cả chùm) | fall (in a bunch) |
+| Trứng chờ | spare egg |
+| Ná | slingshot |
+| Cá mẹ | mother fish |
+| Mực con | baby squid |
+| Nhum (nổ) | sea urchin (bomb) |
+| Vạch đỏ | red line |
+| Chuỗi | combo |
+| Màn (giải đố) | level |
+| Vô tận / Giải đố | Endless / Puzzle |
