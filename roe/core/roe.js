@@ -13,14 +13,14 @@
   /* ---------- kỹ năng theo cá nuôi ở Reef: bấm để dùng; need = số trứng phải nở để đầy ---------- */
   const PERKS = {
     none:     {name: 'Cá mặc định',   text: 'Không có kỹ năng'},
-    guppy:    {name: 'Cá Bảy Màu',    text: 'Viên kế tiếp hợp mọi màu', need: 24},
-    goldfish: {name: 'Cá Vàng',       text: '12 giây điểm gấp đôi', need: 34},
-    neon:     {name: 'Cá Neon',       text: 'Viên kế tiếp nhuộm các trứng quanh nó cùng màu', need: 26},
-    betta:    {name: 'Cá Betta',      text: 'Viên kế tiếp nổ một vùng rộng', need: 30},
-    angel:    {name: 'Cá Thiên Thần', text: 'Đẩy cả đàn trứng lên 3 hàng', need: 34},
-    koi:      {name: 'Cá Koi',        text: 'Đàn trứng đứng yên 9 giây', need: 32},
-    discus:   {name: 'Cá Đĩa',        text: 'Viên kế tiếp xuyên qua, nở mọi trứng trên đường', need: 28},
-    arowana:  {name: 'Cá Rồng',       text: 'Quét nở 2 hàng trứng thấp nhất', need: 40}
+    guppy:    {name: 'Cá Bảy Màu',    text: 'Viên kế tiếp hợp mọi màu', need: 45},
+    goldfish: {name: 'Cá Vàng',       text: '12 giây điểm gấp đôi', need: 70},
+    neon:     {name: 'Cá Neon',       text: 'Viên kế tiếp nhuộm các trứng quanh nó cùng màu', need: 40},
+    betta:    {name: 'Cá Betta',      text: 'Viên kế tiếp nổ một vùng rộng', need: 55},
+    angel:    {name: 'Cá Thiên Thần', text: 'Đẩy cả đàn trứng lên 3 hàng', need: 60},
+    koi:      {name: 'Cá Koi',        text: 'Đàn trứng đứng yên 9 giây', need: 60},
+    discus:   {name: 'Cá Đĩa',        text: 'Viên kế tiếp xuyên qua, nở mọi trứng trên đường', need: 50},
+    arowana:  {name: 'Cá Rồng',       text: 'Quét nở 3 hàng trứng thấp nhất', need: 70}
   };
   const VARIANT_POWER = {normal: 1, silver: 1.15, crystal: 1.3, gold: 1.6, rainbow: 2.2};      // khớp swim/core/swim.js
   const needOf = (id, pw) => { const p = PERKS[id]; return p && p.need ? Math.max(8, Math.round(p.need / (1 + ((pw || 1) - 1) * .6))) : 0; };
@@ -155,7 +155,8 @@
   function dap(g, b) {
     const o = oTrong(g, b.x, b.y); g.ball = null; if (!o) { truot(g); return; }
     while (g.rows.length <= o[0]) g.rows.push(rong());
-    const [i, j] = o; g.rows[i][j] = b.c; let n = 0; g.ev.push({t: 'dap', x: cx(g, i, j), y: cy(g, i), tx: b.x, ty: b.y, i, j, c: b.c, sp: b.sp});
+    const [i, j] = o; g.rows[i][j] = b.c; let n = 0; g.kn = b.sp ? 1 : 0;      // viên phép không tự nạp lại kỹ năng
+    g.ev.push({t: 'dap', x: cx(g, i, j), y: cy(g, i), tx: b.x, ty: b.y, i, j, c: b.c, sp: b.sp});
     if (b.sp === 'no') {
       const x = cx(g, i, j), y = cy(g, i), ds = []; g.rows.forEach((r, a) => r.forEach((c, k) => { if (c !== null && Math.hypot(cx(g, a, k) - x, cy(g, a) - y) < D * 2.2) ds.push([a, k]); })); n = no(g, ds, true);
     } else if (b.sp === 'cau') {
@@ -164,7 +165,7 @@
       if (b.sp === 'nhuom') for (const q of ke(g, i, j)) if (at(g, q[0], q[1]) !== null) g.rows[q[0]][q[1]] = b.c;
       const s = cum(g, i, j); if (s.length >= 3) n = no(g, s, true);
     }
-    if (!n) truot(g); xong(g);
+    g.kn = 0; if (!n) truot(g); xong(g);
   }
   function truot(g) { if (g.combo) g.ev.push({t: 'dut', combo: g.combo}); g.combo = 0; }
   function xong(g) {                                                             // sau mỗi lượt: xét thắng thua của Giải đố, sửa màu đang cầm
@@ -184,7 +185,7 @@
     if (id === 'goldfish') g.doi = 12;
     if (id === 'koi') g.dung = Math.max(g.dung, 9);
     if (id === 'angel') { g.day = 0; g.len = (g.len || 0) + 3 * RH; }
-    if (id === 'arowana') { const c = thap(g), ds = []; for (let i = c; i > c - 2 && i >= 0; i--) for (let j = 0; j < COLS; j++) if (at(g, i, j) !== null) ds.push([i, j]); g.kn = 1; no(g, ds, false); g.kn = 0; sua(g); }
+    if (id === 'arowana') { const c = thap(g), ds = []; for (let i = c; i > c - 3 && i >= 0; i--) for (let j = 0; j < COLS; j++) if (at(g, i, j) !== null) ds.push([i, j]); g.kn = 1; no(g, ds, false); g.kn = 0; sua(g); }
     return true;
   }
   const push = (g, hang) => { g.day += hang * RH; };                             // đối thủ đẩy đàn trứng xuống
@@ -213,7 +214,7 @@
     const o = cham(g, b.x, b.y);
     if (b.sp === 'xuyen') {
       if (o) { b.an.push(goi(g, [o])[0]); nhat(g, [o]); g.ev.push({t: 'xuyen', x: b.x, y: b.y, c: b.an[b.an.length - 1].c}); }
-      if (b.an.length >= 9 || b.y < -R || b.y <= g.y) { g.ball = null; const a = b.an, r = lung(g), z = goi(g, r); nhat(g, r); if (a.length) ketQua(g, a, z, true); else truot(g); xong(g); }
+      if (b.an.length >= 9 || b.y < -R || b.y <= g.y) { g.ball = null; const a = b.an, r = lung(g), z = goi(g, r); nhat(g, r); g.kn = 1; if (a.length) ketQua(g, a, z, true); else truot(g); g.kn = 0; xong(g); }
       return;
     }
     if (o || b.y <= g.y) dap(g, b);
