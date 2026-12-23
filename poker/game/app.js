@@ -1353,7 +1353,7 @@
   G.openQuests = () => G.goPlaza('quests');   // Nhiệm vụ chung mọi game nằm ở Plaza
 
   // ---------- khởi động ----------
-  function fit() { const bh = window.PWA ? PWA.barH() : 0; document.documentElement.style.setProperty('--barH', bh + 'px'); const w = innerWidth, h = innerHeight - bh; let k = w / 450, H = h / k; if (H < 800) { k = h / 800; H = 800; } if (H > 1060) H = 1060;   // khung điện thoại dọc: rộng 450, cao 800–1060 theo màn; dưới 900 thì bàn dồn các hàng ghế (fy)
+  function fit() { const bh = window.PWA ? PWA.barH() : 0; document.documentElement.style.setProperty('--barH', bh + 'px'); const w = innerWidth, h = (window.LumaCao ? LumaCao() : innerHeight) - bh; let k = w / 450, H = h / k; if (H < 800) { k = h / 800; H = 800; } if (H > 1060) H = 1060;   // khung điện thoại dọc: rộng 450, cao 800–1060 theo màn; dưới 900 thì bàn dồn các hàng ghế (fy)
     const st = $('stage').style; st.setProperty('--k', k); st.setProperty('--sh', H.toFixed(1) + 'px'); thap = Math.max(0, 900 - Math.floor(H)); xepLai(); }
   addEventListener('resize', fit);
   addEventListener('storage', e => { if (e.key === K_SW && pullSW() && !$('lobby').hidden) paintLobby(); });

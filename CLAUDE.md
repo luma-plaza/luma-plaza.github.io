@@ -45,6 +45,7 @@ Sếp đã nhiều lần bắt lỗi cơ bản (nút méo, biểu tượng lệc
 1. Mở trang ở 360x640, 390x844, 412x915; ở mỗi cỡ chạy `tools/audit-ui.js` (`eval(await (await fetch('/tools/audit-ui.js',{cache:'reload'})).text())` trong javascript_tool), ở cả màn chờ lẫn lúc đang chơi/mở bảng. Phải ra "KHÔNG THẤY LỖI CƠ BẢN".
 2. Zoom từng cụm (đầu trang, cột bên, hàng nút, bảng nổi) bằng ảnh chụp phóng to, không chỉ nhìn cả màn hình.
 3. Nền mới: nhìn kỹ có viền/hoa văn nào sẽ nằm sau nút không.
+4. Tai thỏ iPhone: chạy `node tools/thu-tai-tho.js <thư-mục-ảnh> [tên,tên]`, rồi thêm `thieu`; màn hoặc trang mới thì khai vào `TRANG` trong tệp đó, trang mới phải nạp `kit/cao.js`.
 
 ## Lệnh kiểm tra & chạy
 

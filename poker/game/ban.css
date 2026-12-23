@@ -202,3 +202,11 @@ html.lk-cfm #stage>#xemLai:not(#_#_#_#_){filter:none!important}
 .seat.me .pct{left:calc(50% + 200px);top:-36px}/* cạnh bài của mình, không đè tên người ngồi ngay trên */
 .seat .pct.trai{left:82px;top:-14px}.seat .pct.phai{left:-82px;top:-14px}
 #table.oSng #tHint{display:none}
+
+/* Tai thỏ và vạch vuốt iPhone: viền trong suốt đẩy mọi thứ trong lớp vào vùng an toàn, nền vẫn phủ kín tới mép.
+   Lớp mới phủ kín màn thì thêm tên vào đây. Kiểm: node tools/thu-tai-tho.js */
+#stage{--an:calc(env(safe-area-inset-top,0px)/var(--k,1));--day:calc(env(safe-area-inset-bottom,0px)/var(--k,1))}
+html body #stage>#lobby,html body #stage .ov>.obox:not(#_#_#_){border:0 solid transparent!important;border-width:var(--an) 0 calc(var(--day)*.6)!important;background-origin:border-box!important}
+html body #stage>#lobby::before{top:calc(-1*var(--an));bottom:calc(-.6*var(--day))}
+html body #stage #tbar:not(#_){top:calc(8px + max(0px,var(--an) - max(0px,(var(--sh,900px) - 900px)/2)))}
+html body #stage>#lobby>#ltabs:not(#_){box-sizing:content-box;bottom:calc(-.6*var(--day));padding-bottom:calc(.6*var(--day))}   /* nền hàng tab kéo tới đáy */
