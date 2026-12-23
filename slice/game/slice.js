@@ -6,6 +6,7 @@ import { cat, traNua, kho0 } from 'slice/cat';
 import { dungQua, dungGai } from 'slice/qua';
 import { rd, canh, cam, tam, khop, Dai, vet, phun, loang, vong, chayHat, donSan } from 'slice/canh';
 import { mo as moTieng, keu } from 'slice/tieng';
+import { taoGiaoDien } from 'slice/giao-dien';
 
 const R = window.SLICE_CORE, $ = i => document.getElementById(i), Q = new URLSearchParams(location.search), stage = $('stage');
 const lsJ = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }, lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -13,7 +14,7 @@ const prefs = () => lsJ('lpPrefs') || {}; let pf = prefs(); addEventListener('st
 const it = matchMedia('(prefers-reduced-motion: reduce)'), calm = () => pf.calm === undefined || pf.calm === null ? it.matches : !!pf.calm;
 const rung = ms => { if (pf.hap !== false && navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate(ms); };
 const so = n => Number(n).toLocaleString();
-const save = Object.assign({v: 1, cao: 0, dot: 0, van: 0}, lsJ('lpSliceState') || {});
+const save = R.normalizeSave(lsJ('lpSliceState')), hom = () => new Date().toLocaleDateString('sv-SE'); let cheDo = 'votan';
 
 const KIEU = dungQua(R.QUA); kho0(16);
 let g = null, mode = 'cho', bu = 0, last = 0, khung = 0, lac = 0, trumM = null, diemHien = 0;
@@ -83,14 +84,15 @@ let heCu = 1; function he() { const h = R.he(g), e = $('he'); e.textContent = h 
 
 /* ---------- màn phủ ---------- */
 const ovl = $('overlay'); function phu(html, lop = '') { document.body.classList.toggle('cho-man', lop === 'cho'); ovl.innerHTML = html; ovl.className = lop; ovl.hidden = !html; document.body.classList.toggle('coPhu', !!html); }
-function manCho() { mode = 'cho'; g = null; donSan(); for (const [id, m] of vat) { vat.delete(id); traVat(m); } phu('<h1 class="slLogo">LUMA<b>SLICE</b></h1><p class="slP">Vuốt để chém quả. Tránh cầu gai viền đỏ.</p>' + (save.cao ? '<p class="slCao"><small>Kỷ lục</small><b>' + so(save.cao) + '</b></p>' : '') + '<button class="btnGold" id="goBtn">BẮT ĐẦU</button>', 'cho'); $('goBtn').onclick = vao; }
+function manCho() { mode = 'cho'; g = null; donSan(); for (const [id, m] of vat) { vat.delete(id); traVat(m); } while (nua.length) boNua(0); GD.cho({save, day: hom(), mode: cheDo, onMode: m => { cheDo = m; }, onStart: vao, onHoc: () => { mode = 'hoc'; GD.hoc({onXong: () => { save.hoc = true; lsSet('lpSliceState', save); manCho(); }}); }}); }
 function vao() {
   moTieng(); phu(''); donSan(); while (nua.length) boNua(0); if (trumM) { canh.remove(trumM); trumM = null; } duong = []; anBao();
-  g = R.newGame(Q.has('seed') ? {seed: +Q.get('seed')} : {}); if (Q.get('dot')) g.w = Math.max(1, +Q.get('dot') | 0); (Q.get('phep') || '').split(',').forEach(p => { if (R.PHEP[p]) g.phep[p] = Math.min(3, (g.phep[p] || 0) + 1); });
+  g = R.newGame({mode: cheDo, seed: Q.has('seed') ? +Q.get('seed') : cheDo === 'ngay' ? R.hatNgay(hom()) : undefined}); if (Q.get('dot')) g.w = Math.max(1, +Q.get('dot') | 0); (Q.get('phep') || '').split(',').forEach(p => { if (R.PHEP[p]) g.phep[p] = Math.min(3, (g.phep[p] || 0) + 1); });
   heCu = 1; diemHien = 0; bu = 0; khung = 0; mode = 'choi'; hud(); he(); $('diem').textContent = '0'; last = 0;
 }
 function tamDung() { if (mode !== 'choi') return; mode = 'dung'; ngatVuot(); phu('<h2>Tạm dừng</h2><button class="btnGold" id="goBtn">TIẾP TỤC</button><button class="btnGhost" id="reBtn">Chơi lại từ đầu</button><a class="btnGhost" href="../index.html">Về Plaza</a>', 'dung'); $('goBtn').onclick = tiep; $('reBtn').onclick = async () => { if (!window.LumaConfirm || await LumaConfirm.lose({title: 'Bỏ ván này?', okText: 'CHƠI LẠI'})) vao(); }; }
 function tiep() { moTieng(); phu(''); mode = 'choi'; last = 0; if (g.pha === 'chon') manChon(g.chon.map(p => ({id: p, bac: R.bac(g, p) + 1}))); }
+const GD = taoGiaoDien({R, phu, so});
 let chonLuc = 0;
 function manChon(ds) {
   mode = 'choi'; ngatVuot(); chonLuc = performance.now();
@@ -99,9 +101,11 @@ function manChon(ds) {
 }
 function manHet() {
   for (const [id, m] of vat) { vat.delete(id); traVat(m); } g.qua.length = g.cho.length = 0; while (nua.length) boNua(0); anBao();
-  mode = 'het'; const moi = g.diem > save.cao; save.van++; save.cao = Math.max(save.cao, g.diem); save.dot = Math.max(save.dot, g.w); lsSet('lpSliceState', save);
-  phu('<h2>' + (moi ? 'Kỷ lục mới' : 'Hết ván') + '</h2><p class="slDiem">' + so(g.diem) + '</p><div class="slKe"><span><b>' + g.w + '</b><small>Đợt</small></span><span><b>' + g.cat + '</b><small>Quả</small></span><span><b>' + g.dep + '</b><small>Nhát đẹp</small></span><span><b>' + g.caoChuoi + '</b><small>Chuỗi dài nhất</small></span></div>' + (moi ? '' : '<p class="slP">Kỷ lục ' + so(save.cao) + '</p>') + '<button class="btnGold" id="goBtn">CHƠI LẠI</button><a class="btnGhost" href="../index.html">Về Plaza</a>', 'het'); $('goBtn').onclick = vao;
+  mode = 'het'; const kq = R.chot(save, g, hom()); lsSet('lpSliceState', save); if (kq.vang) congVang(kq.vang);
+  GD.het({g, kq, save, day: hom(), onLai: vao, onCho: manCho});
 }
+/* ví chung toàn Plaza */
+function congVang(n) { const w = lsJ('lpSharedWallet'), co = w && typeof w.gold === 'number', c = co ? w : {chips: 20000, gold: 5}; lsSet('lpSharedWallet', {chips: Math.max(0, Math.floor(c.chips || 0)), gold: Math.max(0, Math.floor(c.gold)) + n, updatedAt: Date.now(), source: 'slice'}); if (window.LumaGold) LumaGold.gain(n, {from: {x: innerWidth / 2, y: innerHeight * .5}}); }
 
 /* ---------- báo cầu gai sắp lên ---------- */
 const baoKho = [...Array(5)].map(() => { const e = document.createElement('i'); e.className = 'slBao'; e.innerHTML = S('<path d="M12 3 22 20H2z" fill="currentColor"/><path d="M12 9v5.500M12 17.200v.3" stroke="#2a0503" stroke-width="2.200" stroke-linecap="round"/>'); $('fx').appendChild(e); return {e, id: 0}; });

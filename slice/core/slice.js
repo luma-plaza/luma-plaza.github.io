@@ -10,20 +10,36 @@
   const GAI = {r: 30, bao: .6};                      // cầu gai: bán kính, số giây báo trước khi bay lên
   const MIEN = .8;                                   // vừa mất tim vì rớt quả thì trong MIEN giây rớt thêm không mất nữa
 
+  /* tu: đợt đầu tiên xuất hiện · hp: số nhát mới đứt · diem: điểm gốc (mặc định 10) · nhe: rớt không mất tim */
   const QUA = {
-    cam:  {ten: 'Cam',     r: 35, tile: 5},
-    chanh:{ten: 'Chanh',   r: 30, tile: 4},
-    kiwi: {ten: 'Kiwi',    r: 30, tile: 4},
-    dua:  {ten: 'Dưa hấu', r: 47, tile: 3}
+    cam:   {ten: 'Cam',        r: 35, tile: 5, tu: 1},
+    chanh: {ten: 'Chanh',      r: 30, tile: 4, tu: 1},
+    kiwi:  {ten: 'Kiwi',       r: 30, tile: 4, tu: 1},
+    dua:   {ten: 'Dưa hấu',    r: 47, tile: 3, tu: 1},
+    tao:   {ten: 'Táo',        r: 34, tile: 4, tu: 2},
+    dau:   {ten: 'Dâu',        r: 29, tile: 4, tu: 2},
+    xoai:  {ten: 'Xoài',       r: 38, tile: 3, tu: 3},
+    long:  {ten: 'Thanh long', r: 40, tile: 3, tu: 4},
+    xiem:  {ten: 'Dừa',        r: 42, tile: 2, tu: 5, hp: 2, diem: 20},
+    phale: {ten: 'Pha lê',     r: 32, tile: .45, tu: 2, diem: 50, nhe: true}
   };
+  const TRUM = ['dua', 'xoai', 'long', 'cam'];       // trùm lần lượt là quả nào
   const PHEP = {
     rong: {ten: 'Lưỡi rộng', max: 3, mo: ['Chém sượt cạnh quả vẫn đứt', 'Lưỡi rộng hơn nữa', 'Lưỡi rất rộng']},
     song: {ten: 'Song kiếm', max: 3, mo: ['Thêm một nhát chạy song song', 'Thêm nhát ở cả hai bên', 'Hai nhát phụ vươn xa hơn']},
+    hut:  {ten: 'Nam châm',  max: 3, mo: ['Quả ở gần bị hút vào lưỡi dao', 'Hút từ xa hơn', 'Hút rất xa']},
     bang: {ten: 'Băng',      max: 3, mo: ['Cứ 10 quả liên tiếp, chậm lại 1,5 giây', 'Chậm lại 2 giây', 'Chậm lại 2,5 giây']},
     lua:  {ten: 'Lửa',       max: 3, mo: ['Nhát đẹp nổ, cắt quả ở gần', 'Nổ rộng hơn', 'Nổ rất rộng']},
     set:  {ten: 'Sét',       max: 3, mo: ['Nhát 3 quả đánh lan 1 quả', 'Đánh lan 2 quả', 'Đánh lan 3 quả']},
-    khien:{ten: 'Khiên',     max: 3, mo: ['Mỗi đợt đỡ 1 lần trúng gai', 'Mỗi đợt đỡ 2 lần', 'Mỗi đợt đỡ 3 lần']}
+    khien:{ten: 'Khiên',     max: 3, mo: ['Mỗi đợt đỡ 1 lần trúng gai', 'Mỗi đợt đỡ 2 lần', 'Mỗi đợt đỡ 3 lần']},
+    luoi: {ten: 'Lưới đỡ',   max: 2, mo: ['Mỗi đợt 1 quả rớt được nảy lên lại', 'Mỗi đợt 2 quả rớt được nảy lên lại']},
+    mua:  {ten: 'Mưa quả',   max: 3, mo: ['Đầu đợt có thêm 5 quả, rớt không sao', 'Đầu đợt có thêm 8 quả', 'Đầu đợt có thêm 11 quả']},
+    phale:{ten: 'Pha lê',    max: 3, mo: ['Mỗi đợt thêm 1 quả pha lê 50 điểm', 'Mỗi đợt thêm 2 quả pha lê', 'Mỗi đợt thêm 3 quả pha lê']},
+    trum: {ten: 'Phá trùm',  max: 2, mo: ['Mỗi nhát vào trùm mạnh gấp rưỡi', 'Mỗi nhát vào trùm mạnh gấp đôi']},
+    lieu: {ten: 'Liều',      max: 2, mo: ['Còn 1 tim thì điểm gấp đôi', 'Còn 1 tim thì điểm gấp ba']}
   };
+  /* votan: 3 tim, có phép, có trùm · ngay: như votan, cả Plaza chung loạt quả · gio: 60 giây, không tim, không phép */
+  const CHE_DO = {votan: {ten: 'Vô tận'}, gio: {ten: '60 giây'}, ngay: {ten: 'Thử thách ngày'}}, GIO = 60, GAI_TRU = 5;
 
   function rng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   const kep = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -42,13 +58,21 @@
 
   function newGame(o = {}) {
     const seed = o.seed === undefined ? Math.floor(Math.random() * 2 ** 32) : o.seed;
-    const g = {seed, rnd: rng(seed), rndP: rng(seed ^ 0x5bd1e995), t: 0, pha: 'dot', w: 0, tw: 0, next: 0, tim: TIM, diem: 0, chuoi: 0, caoChuoi: 0, cat: 0, dep: 0, hut: 0, trumHa: 0,
-      qua: [], cho: [], echo: [], ev: [], id: 0, phep: {}, chon: null, trum: null, khien: 0, cham: 0, mien: 0, st: null, over: false};
+    const g = {seed, rnd: rng(seed), rndP: rng(seed ^ 0x5bd1e995), rndX: rng(seed ^ 0x2f6e2b1), mode: CHE_DO[o.mode] ? o.mode : 'votan', con: GIO, t: 0, pha: 'dot', w: 0, tw: 0, next: 0, tim: TIM, diem: 0, chuoi: 0, caoChuoi: 0, cat: 0, dep: 0, hut: 0, trumHa: 0,
+      qua: [], cho: [], echo: [], ev: [], id: 0, phep: {}, chon: null, trum: null, khien: 0, luoi: 0, bong: [], cham: 0, mien: 0, st: null, over: false};
     vaoDot(g); return g;
   }
   const bac = (g, p) => g.phep[p] || 0;
   const he = g => 1 + Math.min(4, Math.floor(g.chuoi / 12));      // hệ số ×1 đến ×5
-  function vaoDot(g) { g.w++; g.pha = 'dot'; g.tw = 0; g.next = .5; g.khien = bac(g, 'khien'); g.ev.push({t: 'dot', w: g.w}); }
+  const lieu = g => g.tim === 1 && g.mode !== 'gio' ? 1 + bac(g, 'lieu') : 1;
+  /* mỗi đợt một bộ số ngẫu nhiên riêng, nên loạt quả của đợt không phụ thuộc người chơi đã làm gì ở đợt trước (Thử thách ngày cần vậy) */
+  function vaoDot(g) {
+    g.w++; g.pha = 'dot'; g.tw = 0; g.next = .5; g.khien = bac(g, 'khien'); g.luoi = bac(g, 'luoi'); g.bong.length = 0; g.rnd = rng(g.seed + g.w * 0x9E3779B1); g.ev.push({t: 'dot', w: g.w});
+    const m = bac(g, 'mua'), p = bac(g, 'phale');
+    if (m) for (let i = 0; i < 2 + 3 * m; i++) them(g, loaiNgau(g, g.rndX), .3 + i * .09);
+    for (let i = 0; i < p; i++) them(g, 'phale', 3 + (i + g.rndX()) * 14 / p);
+  }
+  const them = (g, loai, cho) => { const q = nem(g, loai, cho, [], null, g.rndX); q.free = true; g.cho.push(q); };      // quả tặng: rớt không mất tim
 
   /* ---------- ném quả ---------- */
   const luc = (q, t) => [q.x + q.vx * t, q.y + q.vy * t - G * t * t / 2];
@@ -62,25 +86,27 @@
   }
   const bay = (q, t) => { q.x += q.vx * t; q.y += q.vy * t - G * t * t / 2; q.vy -= G * t; };
   /* thử vài đường bay, lấy đường thoáng nhất. Số lần gọi rnd cố định để cùng hạt giống ra cùng loạt quả */
-  function nem(g, loai, cho, ne, tu) {
+  function nem(g, loai, cho, ne, tu, rnd = g.rnd) {
     const r = loai === 'gai' ? GAI.r : QUA[loai].r, lo = LE + r, hi = W - LE - r; let hay = null, hm = -1e9;
     for (let i = 0; i < 12; i++) {
-      const xs = lo + g.rnd() * (hi - lo), xe = kep(xs + (g.rnd() - .5) * 300, lo, hi), h = 430 + g.rnd() * 210 + r, vy = Math.sqrt(2 * G * h);
+      const xs = lo + rnd() * (hi - lo), xe = kep(xs + (rnd() - .5) * 300, lo, hi), h = 430 + rnd() * 210 + r, vy = Math.sqrt(2 * G * h);
       const q = {loai, r, x: xs, y: -r, vx: 0, vy, cho}; q.vx = (xe - xs) / roi(q);
-      if (tu) { q.x = tu.x; q.y = tu.y; q.vy = 260 + g.rnd() * 260; q.vx = (xe - tu.x) / roi(q); }
+      if (tu) { q.x = tu.x; q.y = tu.y; q.vy = 260 + rnd() * 260; q.vx = (xe - tu.x) / roi(q); }
       const m = ne.length ? Math.min(...ne.map(b => ho(q, b))) : 0; if (m > hm) { hm = m; hay = q; }
     }
-    hay.vr = (g.rnd() - .5) * 5; hay.id = ++g.id; hay.ho = hm; return hay;
+    hay.vr = (rnd() - .5) * 5; hay.id = ++g.id; hay.ho = hm; return hay;
   }
-  function loaiNgau(g) { let s = 0; for (const k in QUA) s += QUA[k].tile; let x = g.rnd() * s; for (const k in QUA) if ((x -= QUA[k].tile) < 0) return k; return 'cam'; }
+  function loaiNgau(g, rnd = g.rnd) { const w = g.mode === 'gio' ? 9 : g.w, ds = Object.keys(QUA).filter(k => QUA[k].tu <= w); let x = rnd() * ds.reduce((a, k) => a + QUA[k].tile, 0); for (const k of ds) if ((x -= QUA[k].tile) < 0) return k; return 'cam'; }
+  /* ném một loạt ở giờ đã hẹn (g.next). bong: đường bay của mọi vật đã ném trong đợt, kể cả vật đã bị chém, để việc né nhau không phụ thuộc người chơi */
   function raLoat(g) {
-    const d = doKho(g.w), n = d.it + Math.floor(g.rnd() * (d.nhieu - d.it + 1)), sole = g.rnd() < .35 ? .22 : .07;      // loạt so le hoặc tung cùng lúc (dễ chém một nhát nhiều quả)
-    const gai = g.cho.concat(g.qua).filter(q => q.loai === 'gai');
-    for (let i = 0; i < n; i++) { const q = nem(g, loaiNgau(g), i * sole, gai); if (!gai.length || q.ho > 6) g.cho.push(q); }      // quả nào cũng đè đường gai thì bớt quả đó
+    const d = doKho(g.w), n = d.it + Math.floor(g.rnd() * (d.nhieu - d.it + 1)), sole = g.rnd() < .35 ? .22 : .07, tre = g.tw - g.next;      // loạt so le hoặc tung cùng lúc (dễ chém một nhát nhiều quả)
+    g.bong = g.bong.filter(b => b.tb + roi(b) > g.next); const gan = b => Object.assign({}, b, {cho: b.tb - g.next});
+    const ne = g.bong.map(gan), gai = ne.filter(b => b.gai);
+    const tung = q => { const b = {x: q.x, y: q.y, vx: q.vx, vy: q.vy, r: q.r, gai: q.loai === 'gai', tb: g.next + q.cho}; g.bong.push(b); ne.push(gan(b)); q.cho -= tre; g.cho.push(q); };
+    for (let i = 0; i < n; i++) { const q = nem(g, loaiNgau(g), i * sole, gai); if (!gai.length || q.ho > 6) tung(q); }      // quả nào cũng đè đường gai thì bớt quả đó
     for (const p of [d.gai, d.gai2]) {
-      if (g.rnd() >= p) continue;
-      const s = nem(g, 'gai', (GAI.bao + .02 + g.rnd() * .3) * d.nhanh, g.cho.concat(g.qua));
-      if (s.ho > 10) { g.cho.push(s); g.ev.push({t: 'bao', x: s.x, trong: s.cho / d.nhanh}); }      // không có đường bay thoáng thì thôi, không bao giờ để gai che quả
+      const co = g.rnd() < p, s = nem(g, 'gai', (GAI.bao + .02 + g.rnd() * .3) * d.nhanh, ne);
+      if (co && s.ho > 10) { tung(s); g.ev.push({t: 'bao', x: s.x, trong: s.cho / d.nhanh}); }      // không có đường bay thoáng thì thôi, không bao giờ để gai che quả
     }
   }
 
@@ -89,6 +115,7 @@
     if (g.over || g.pha === 'chon') return;
     const d = doKho(g.w); let ds = dt * d.nhanh;
     if (g.cham > 0) { g.cham -= dt; ds *= .38; if (g.cham <= 0) g.ev.push({t: 'hetCham'}); }
+    if (g.mode === 'gio') { g.con -= dt; g.w = 3 + Math.floor((GIO - g.con) / 9); if (g.con <= 0) return hetGio(g); }
     g.t += dt; g.mien = Math.max(0, g.mien - dt);
     if (g.st && g.st.n && g.t - g.st.tc > VMOI) dongCombo(g, g.st);
     for (let i = g.echo.length - 1; i >= 0; i--) { const e = g.echo[i]; if ((e.cho -= dt) <= 0) { g.echo.splice(i, 1); g.ev.push({t: 'echo', x0: e.x0, y0: e.y0, x1: e.x1, y1: e.y1}); quet(g, e.x0, e.y0, e.x1, e.y1, null); } }
@@ -96,11 +123,11 @@
       g.ev.push({t: 'ra', id: q.id, loai: q.loai, x}); } }
     for (let i = g.qua.length - 1; i >= 0; i--) {
       const q = g.qua[i]; bay(q, ds);
-      if (q.y < -q.r - 6 && q.vy < 0) { g.qua.splice(i, 1); if (q.loai !== 'gai') rot(g, q); if (g.over) return; }
+      if (q.y < -q.r - 6 && q.vy < 0) { g.qua.splice(i, 1); if (q.loai !== 'gai' && !doLuoi(g, q)) rot(g, q); if (g.over) return; }
     }
     if (g.pha === 'dot') {
       g.tw += ds;
-      if (g.tw < d.dai) { if ((g.next -= ds) <= 0) { raLoat(g); g.next = d.gap; } }
+      if (g.tw < d.dai || g.mode === 'gio') { if (g.tw >= g.next) { raLoat(g); g.next += d.gap; } }
       else if (!g.qua.length && !g.cho.length) g.w % 3 === 0 ? vaoTrum(g) : vaoChon(g);
     } else if (g.pha === 'trum') {
       const b = g.trum; b.vao = Math.min(1, b.vao + dt * 2.2);
@@ -108,24 +135,29 @@
       if (b.hp <= 0 && !g.qua.length && !g.cho.length && (b.nghi += dt) > .7) { g.trum = null; vaoChon(g); }
     }
   }
+  function hetGio(g) { g.con = 0; if (g.st) dongCombo(g, g.st); g.over = true; g.ev.push({t: 'het', gio: true}); }
+  function doLuoi(g, q) { if (q.free || QUA[q.loai].nhe || !g.luoi) return false; g.luoi--; q.y = -q.r; q.vy = 820; q.vx = (W / 2 - q.x) * .25; q.nay = true; g.qua.push(q); g.ev.push({t: 'luoi', x: q.x}); return true; }
   function rot(g, q) {
-    if (q.free) { g.ev.push({t: 'rotFree', x: q.x}); return; }
-    g.hut++; g.chuoi = 0; const mat = g.mien <= 0; g.ev.push({t: 'miss', x: q.x, mat});
+    if (q.free || QUA[q.loai].nhe) { g.ev.push({t: 'rotFree', x: q.x}); return; }
+    g.hut++; g.chuoi = 0; const mat = g.mien <= 0 && g.mode !== 'gio'; g.ev.push({t: 'miss', x: q.x, mat});
     if (mat) { g.mien = MIEN; matTim(g, 'rot'); }
   }
-  function matTim(g, vi) { g.tim--; g.ev.push({t: 'tim', tim: g.tim, vi}); if (g.tim <= 0) { if (g.st) dongCombo(g, g.st); g.over = true; g.ev.push({t: 'het'}); } }
+  function matTim(g, vi) {
+    if (g.mode === 'gio') { g.con = Math.max(.01, g.con - GAI_TRU); g.ev.push({t: 'truGio', giay: GAI_TRU}); return; }
+    g.tim--; g.ev.push({t: 'tim', tim: g.tim, vi}); if (g.tim <= 0) { if (g.st) dongCombo(g, g.st); g.over = true; g.ev.push({t: 'het'}); } }
 
   /* ---------- trùm ---------- */
-  function vaoTrum(g) { const k = g.w / 3, hp = 12 + 3 * k; g.pha = 'trum'; g.trum = {x: W / 2, y: 430, r: 92, hp, max: hp, con: 5, vao: 0, nghi: 0, di: 0}; g.ev.push({t: 'trum', k}); }
+  function vaoTrum(g) { const k = g.w / 3, hp = 12 + 3 * k; g.pha = 'trum'; g.trum = {loai: TRUM[(k - 1) % TRUM.length], k, x: W / 2, y: 430, r: 92, hp, max: hp, con: 5, vao: 0, nghi: 0, di: 0}; g.ev.push({t: 'trum', k, loai: g.trum.loai}); }
   function danhTrum(g, x0, y0, x1, y1) {
     const b = g.trum; if (!b || b.hp <= 0 || b.vao < 1) return;
     if (cach(b.x, b.y, x0, y0, x1, y1) > b.r) return;
     b.di += Math.hypot(x1 - x0, y1 - y0); let n = 0;
-    while (b.di >= 105 && b.hp > 0) { b.di -= 105; b.hp--; n++; g.diem += 10; g.ev.push({t: 'trumTrung', x: (x0 + x1) / 2, y: (y0 + y1) / 2, goc: Math.atan2(y1 - y0, x1 - x0), hp: b.hp / b.max}); }
+    while (b.di >= 105 && b.hp > 0) { b.di -= 105; b.hp = Math.max(0, b.hp - 1 - .5 * bac(g, 'trum')); n++; g.diem += 10 * lieu(g); g.ev.push({t: 'trumTrung', x: (x0 + x1) / 2, y: (y0 + y1) / 2, goc: Math.atan2(y1 - y0, x1 - x0), hp: b.hp / b.max}); }
     if (n && b.hp <= 0) {
-      g.trumHa++; g.diem += 100 * he(g); const hoi = g.tim < TIM; if (hoi) g.tim++;
+      g.trumHa++; g.diem += 100 * he(g); const hoi = g.tim < TIM && b.k % 2 === 1; if (hoi) g.tim++;      // hạ trùm thứ 1, 3, 5… mới hồi tim, để tay giỏi không chơi mãi
+     
       g.ev.push({t: 'trumVo', x: b.x, y: b.y, hoi, tim: g.tim});
-      for (let i = 0; i < 9; i++) { const q = nem(g, loaiNgau(g), .05 + i * .03, [], b); q.free = true; g.cho.push(q); }
+      for (let i = 0; i < 9; i++) { const q = nem(g, loaiNgau(g, g.rndX), .05 + i * .03, [], b, g.rndX); q.free = true; g.cho.push(q); }
     }
   }
 
@@ -151,13 +183,15 @@
     s.dx = s.dx * .5 + (x1 - x0); s.dy = s.dy * .5 + (y1 - y0);      // hướng chém: làm mượt theo vài đoạn gần nhất
     if (s.v < VMIN) return;
     if (Math.max(x0, x1) < KHUNG || Math.min(x0, x1) > W - KHUNG) return;
+    const kh = bac(g, 'hut');
+    if (kh) for (const q of g.qua) { if (q.loai === 'gai') continue; const c = cach(q.x, q.y, x0, y0, x1, y1), tam = q.r + 26 + 26 * kh; if (c < tam && c > q.r * .5) { const k = Math.min(1, dt * (9 + 4 * kh)); q.x = kep(q.x + (x1 - q.x) * k, LE + q.r, W - LE - q.r); q.y += (y1 - q.y) * k; } }
     danhTrum(g, x0, y0, x1, y1);
     quet(g, x0, y0, x1, y1, s);
     const k = bac(g, 'song');
     if (k && g.pha !== 'chon') { const xa = k > 2 ? 66 : 46, m = Math.hypot(s.dx, s.dy) || 1, nx = -s.dy / m * xa, ny = s.dx / m * xa; for (const h of k > 1 ? [1, -1] : [1]) g.echo.push({cho: .11, x0: x0 + nx * h, y0: y0 + ny * h, x1: x1 + nx * h, y1: y1 + ny * h}); }
   }
   function quet(g, x0, y0, x1, y1, s) {
-    const them = 9 * bac(g, 'rong');
+    const noi = 9 * bac(g, 'rong');
     for (let i = g.qua.length - 1; i >= 0; i--) {
       const q = g.qua[i]; if (!q) continue;
       if (q.loai === 'gai') {
@@ -166,24 +200,46 @@
         if (g.khien > 0) { g.khien--; continue; }
         g.chuoi = 0; matTim(g, 'gai'); if (g.over) return; continue;
       }
-      if (cach(q.x, q.y, x0, y0, x1, y1) > q.r * .92 + them) continue;
+      if (cach(q.x, q.y, x0, y0, x1, y1) > q.r * .92 + noi) continue;
       const dx = s ? s.dx : x1 - x0, dy = s ? s.dy : y1 - y0, l = Math.hypot(dx, dy) || 1, lech = ((q.x - x1) * dy - (q.y - y1) * dx) / l;      // tâm quả lệch đường chém bao nhiêu
       cat(g, q, Math.atan2(dy, dx), lech, s, s ? 'tay' : 'phu');
     }
   }
   function cat(g, q, goc, lech, s, boi) {
-    const i = g.qua.indexOf(q); if (i < 0) return; g.qua.splice(i, 1);
+    const i = g.qua.indexOf(q), Q = QUA[q.loai]; if (i < 0) return;
+    if (Q.hp > 1 && !q.nut) { q.nut = g.t; g.ev.push({t: 'nut', id: q.id, loai: q.loai, x: q.x, y: q.y, goc, lech}); return; }      // dừa: nhát đầu chỉ nứt
+    if (q.nut && g.t - q.nut < .13) return;
+    g.qua.splice(i, 1);
     const dep = boi === 'tay' && Math.abs(lech) < q.r * .24; g.cat++; g.chuoi++; g.caoChuoi = Math.max(g.caoChuoi, g.chuoi);
-    let d = 10; if (dep) { d += 5; g.dep++; } d *= he(g); g.diem += d;
+    let d = Q.diem || 10; if (dep) { d += 5; g.dep++; } d *= he(g) * lieu(g); g.diem += d;
     g.ev.push({t: 'cut', id: q.id, loai: q.loai, x: q.x, y: q.y, vx: q.vx, vy: q.vy, r: q.r, goc, lech, dep, boi, diem: d, chuoi: g.chuoi, he: he(g)});
     if (s) { if (s.n && g.t - s.tc > VMOI) dongCombo(g, s); s.n++; s.tc = g.t; s.x = q.x; s.y = q.y; }
     const b = bac(g, 'bang'), l = bac(g, 'lua'), z = bac(g, 'set');
     if (b && g.chuoi % 10 === 0) { g.cham = 1 + .5 * b; g.ev.push({t: 'cham', giay: g.cham}); }
-    if (l && dep) { const R = 85 + 35 * l; g.ev.push({t: 'no', x: q.x, y: q.y, r: R}); for (const o of g.qua.slice()) if (o.loai !== 'gai' && Math.hypot(o.x - q.x, o.y - q.y) < R + o.r * .5) cat(g, o, Math.atan2(o.y - q.y, o.x - q.x) + Math.PI / 2, 0, null, 'lua'), s && s.n++; }
-    if (z && s && s.n >= 3 && !s.zap) { s.zap = true; const gan = g.qua.filter(o => o.loai !== 'gai').sort((a, c) => Math.hypot(a.x - q.x, a.y - q.y) - Math.hypot(c.x - q.x, c.y - q.y)).slice(0, z); for (const o of gan) { g.ev.push({t: 'set', x0: q.x, y0: q.y, x1: o.x, y1: o.y}); cat(g, o, 1.2, 0, null, 'set'); s.n++; } }
+    if (l && dep) { const R = 85 + 35 * l; g.ev.push({t: 'no', x: q.x, y: q.y, r: R}); for (const o of g.qua.slice()) if (o.loai !== 'gai' && Math.hypot(o.x - q.x, o.y - q.y) < R + o.r * .5 && cat(g, o, Math.atan2(o.y - q.y, o.x - q.x) + Math.PI / 2, 0, null, 'lua') && s) s.n++; }
+    if (z && s && s.n >= 3 && !s.zap) { s.zap = true; const gan = g.qua.filter(o => o.loai !== 'gai').sort((a, c) => Math.hypot(a.x - q.x, a.y - q.y) - Math.hypot(c.x - q.x, c.y - q.y)).slice(0, z); for (const o of gan) { g.ev.push({t: 'set', x0: q.x, y0: q.y, x1: o.x, y1: o.y}); if (cat(g, o, 1.2, 0, null, 'set')) s.n++; } }
+    return true;
   }
-  function dongCombo(g, s) { if (s.n >= 3) { const d = 10 * s.n * he(g); g.diem += d; g.ev.push({t: 'combo', n: s.n, diem: d, x: s.x, y: s.y}); } s.n = 0; s.zap = false; }
+  /* ---------- sổ lưu và Vàng ---------- */
+  const TRAN = 100;
+  /* mốc điểm cho 1, 2, 3… Vàng; Thử thách ngày trả gấp đôi Vô tận, một lần mỗi ngày, tối đa 6 */
+  const MOC = {votan: [600, 2500, 7000, 18000, 45000, 100000], gio: [600, 1500, 3000, 5500]};
+  const hatNgay = day => { let h = 2166136261; for (const c of 'slice' + day) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+  const so0 = v => Math.max(0, Math.floor(Number(v) || 0));
+  function normalizeSave(o) { o = o && typeof o === 'object' ? o : {}; const n = o.ngay || {}, v = o.vang || {}; return {v: 2, cao: so0(o.cao), gio: so0(o.gio), dot: so0(o.dot), van: so0(o.van), qua: so0(o.qua), trum: so0(o.trum), hoc: !!o.hoc, ngay: {d: String(n.d || ''), diem: so0(n.diem)}, vang: {d: String(v.d || ''), n: so0(v.n)}, tong: so0(o.tong)}; }
+  const conNgay = (sv, day) => sv.ngay.d !== day;                 // hôm nay còn lượt Thử thách ngày không
+  const vangHomNay = (sv, day) => sv.vang.d === day ? sv.vang.n : 0;
+  function vangCua(mode, diem) { const n = (MOC[mode] || MOC.votan).filter(m => diem >= m).length; return mode === 'ngay' ? Math.min(6, n * 2) : n; }
+  /* chốt ván vào sổ. Trả {vang, tran: đã chạm trần ngày, moi: kỷ lục mới, tiep: điểm của mốc Vàng kế tiếp hoặc 0} */
+  function chot(sv, g, day) {
+    const m = g.mode, k = m === 'gio' ? 'gio' : 'cao', moi = m !== 'ngay' && g.diem > sv[k]; sv.van++; sv.qua += g.cat; sv.trum += g.trumHa; if (m !== 'gio') sv.dot = Math.max(sv.dot, g.w);
+    if (m !== 'ngay') sv[k] = Math.max(sv[k], g.diem);
+    let n = vangCua(m, g.diem); if (m === 'ngay') { if (!conNgay(sv, day)) n = 0; else sv.ngay = {d: day, diem: g.diem}; }
+    if (sv.vang.d !== day) sv.vang = {d: day, n: 0}; const tra = Math.min(n, TRAN - sv.vang.n); sv.vang.n += tra; sv.tong += tra;
+    return {vang: tra, tran: sv.vang.n >= TRAN, moi, tiep: (MOC[m] || MOC.votan).find(x => g.diem < x) || 0};
+  }
+  function dongCombo(g, s) { if (s.n >= 3) { const d = 10 * s.n * he(g) * lieu(g); g.diem += d; g.ev.push({t: 'combo', n: s.n, diem: d, x: s.x, y: s.y}); } s.n = 0; s.zap = false; }
   function endStroke(g) { if (g.st) dongCombo(g, g.st); g.st = null; }
 
-  return {W, DT, G, LE, KHUNG, TIM, GAI, QUA, PHEP, doKho, newGame, step, slash, endStroke, pick, he, bac, cach};
+  return {W, DT, G, LE, KHUNG, TIM, GAI, QUA, PHEP, TRUM, CHE_DO, GIO, MOC, TRAN, hatNgay, normalizeSave, conNgay, vangHomNay, vangCua, chot, lieu, doKho, newGame, step, slash, endStroke, pick, he, bac, cach};
 });
