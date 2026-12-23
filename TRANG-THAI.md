@@ -2,10 +2,10 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 23/12/2026, bởi Claude; web `lpz-v372`, Card `lp-v165`; máy chủ `21262ffc`, bản liền trước `6302a6be`)
+## Hiện tại (cập nhật 23/12/2026, bởi Claude; web `lpz-v373`, Card `lp-v166`; máy chủ `21262ffc`, bản liền trước `6302a6be`)
 
 - **Mục tiêu đang theo**: nghe Sếp chơi thử rồi chỉnh. Mục tiêu lớn: `docs/KE-HOACH-AAA.md`. Phiên Opus điều hành, việc model nhỏ làm tốt thì giao phiên phụ Sonnet.
-- **Đã commit ở `master`, chờ Sếp cho lên web: `lpz-v373`** (Card `lp-v166`; máy chủ không đổi): **Bảng điểm mới**, chỉ so với bạn bè: đủ 5 game, bục top 3, khung và huy hiệu rank, chạm bạn mở thẻ, hàng của mình ghim ở đáy kèm hơn kém và nút vào game. Mã `paintBoard` ở `plaza/plaza.js`, thiết kế `docs/superpowers/specs/2026-12-23-bang-diem-design.md`. Kiểm: `node tools/thu-bang-diem.js <ảnh> [390x844] [vi|en] [lệch-cổng]` ba cỡ, `npm test`, `thu-back` plaza và bang-3d, `thu-chat` 360, `thu-nhan-giu`, `thu-offline`, `dem-nut-vang` bangdiem: đạt. Chưa thử điện thoại thật.
+- **Lên web 23/12, `lpz-v373`** (Card `lp-v166`; máy chủ giữ nguyên): **Bảng điểm mới**, chỉ so với bạn bè: đủ 5 game, bục top 3, khung và huy hiệu rank, chạm bạn mở thẻ, hàng của mình ghim ở đáy kèm hơn kém và nút vào game. Mã `paintBoard` ở `plaza/plaza.js`, thiết kế `docs/superpowers/specs/2026-12-23-bang-diem-design.md`. Kiểm: `node tools/thu-bang-diem.js <ảnh> [390x844] [vi|en] [lệch-cổng]` ba cỡ, `npm test`, `thu-back` plaza và bang-3d, `thu-chat` 360, `thu-nhan-giu`, `thu-offline`, `dem-nut-vang` bangdiem: đạt. Chưa thử điện thoại thật.
 - **Lên web và máy chủ 23/12, `lpz-v372`** (Card `lp-v165`; Sếp duyệt "đưa hết lên"):
   - **Đường vào ra**: Back, ‹, X lùi đúng một bước về chỗ vừa đứng, kể cả game trước và bảng đang mở. Luật: `docs/KE-HOACH-DUONG-LUI.md`.
   - **Mở game vào Sảnh 3D**, đổi 2D trong Cài đặt. Phiên Sonnet đã thử, soi 360, 390, 412 (vi, en).
@@ -21,7 +21,7 @@
   - Làm hai bài nhạc sảnh mới bằng Suno (gắn vào `ITEMS` ở `poker/core/economy.js`).
   - Reef: quầng vàng vừa mắt chưa (`?gio=21` xem đêm). iPhone không rung: chờ làm app iOS hay không.
   - Cho xóa hay không: 4 tệp Swim cũ (1,5 MB) `swim/audio/bgm-swim.m4a`, `swim/models/swim.glb`, `swim/img/bg-menu.webp`, `swim/img/menu-hero.webp`; bản nháp `docs/KE-HOACH-CARD-2.nhap-22-12.md`.
-- **Việc tiếp theo** (làm ở thư mục chính, nhánh `master`; hơn `origin/master` vài commit tài liệu và bài thử, chưa đẩy):
+- **Việc tiếp theo** (làm ở thư mục chính, nhánh `master`):
   1. Sửa theo những gì Sếp thấy khi chơi thử.
   2. Viết bài thử xem bạn đang đấu Blocks 1-1 (nếu cần).
   3. 28/12/2026 mùa rank đầu bắt đầu; 4/1/2027 xem lần chốt bảng và trả thưởng đầu tiên.

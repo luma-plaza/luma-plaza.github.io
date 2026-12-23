@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Thử Bảng điểm ở Plaza bằng một Chrome ẩn với bạn bè giả (không cần máy chủ).
-   Chạy: node tools/thu-bang-diem.js <thư-mục-ảnh> [rộngxcao] [vi|en] [lệch-cổng]  (~15 giây)
+   Chạy: node tools/thu-bang-diem.js <thư-mục-ảnh> [rộngxcao] [vi|en] [lệch-cổng]  (~25 giây); WEB=https://luma-plaza.github.io thử trên trang thật
    Kiểm: đủ 5 game, bục, hạng, hơn kém, chạm bạn rồi Back, nhớ mục, không bạn, mục trống, tự làm mới không vẽ lại, soi bố cục. */
 const { spawn } = require('child_process'), fs = require('fs'), path = require('path'), http = require('http'), cs = require('./cua-so.js');
 const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'].find(fs.existsSync);
@@ -25,7 +25,7 @@ const BAN = TEN.map((n, i) => ({ code: 'AAAA11' + (10 + i), name: n, lv: 5 + i, 
   await cmd('Page.enable'); await cmd('Runtime.enable'); await cmd('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 2, mobile: true });
   let gan; const mo = async (ban, them) => { if (gan) await cmd('Page.removeScriptToEvaluateOnNewDocument', { identifier: gan });
     gan = (await cmd('Page.addScriptToEvaluateOnNewDocument', { source: `(S=>{window.setInterval=(f,ms,...a)=>S(f,ms===30000?1200:ms,...a)})(setInterval);window._hoi=0;localStorage.lpGuide='{"off":1}';localStorage.lpName='Duy';localStorage.lpPrefs='{"lang":"${NG}"}';localStorage.lpMe='{"c":"BBBB2222","k":"${'a'.repeat(48)}"}';${them};(F=>{window.fetch=(u,o)=>String(u).endsWith('/p')?(window._hoi++,0)||Promise.resolve(new Response(${JSON.stringify(JSON.stringify({ code: 'BBBB2222', friends: ban, reqIn: [], reqOut: [], inv: [] }))},{headers:{'Content-Type':'application/json'}})):/workers\\.dev/.test(u)?Promise.reject(0):F(u,o)})(fetch)` })).identifier;
-    await cmd('Page.navigate', { url: `http://127.0.0.1:${P + 5}/index.html?lobby=2d&open=board` }); ok('bảng mở', await doi(`!!document.querySelector('#boardOvl:not([hidden]) .lbPod')&&document.readyState==='complete'`, 15000)); await nghi(1500); await doi(`![...document.querySelectorAll('.toast,#toast')].some(e=>+getComputedStyle(e).opacity>0&&e.textContent)`, 6000); };
+    await cmd('Page.navigate', { url: `${process.env.WEB || 'http://127.0.0.1:' + (P + 5)}/index.html?lobby=2d&open=board` }); ok('bảng mở', await doi(`!!document.querySelector('#boardOvl:not([hidden]) .lbPod')&&document.readyState==='complete'`, 15000)); await nghi(1500); await doi(`![...document.querySelectorAll('.toast,#toast')].some(e=>+getComputedStyle(e).opacity>0&&e.textContent)`, 6000); };
   const me = () => js(`document.querySelector('#lbMe').innerText.replace(/\\s+/g,' ').trim()`);
   await mo(BAN, `localStorage.lpBlocksState='{"best":21000}'`);
   ok('đủ 5 game', await js(`document.querySelectorAll('.lbG .lbTab').length`) === 5); ok('lần đầu mở ở Rank của Card', await js(`document.querySelector('#lbMuc .on').dataset.lb`) === 'rk');
