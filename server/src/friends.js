@@ -9,7 +9,8 @@
  *   me {full, room}             → lời mời, lời kết bạn, danh sách bạn (full: kèm trạng thái online/đang chơi)
  *   add {to} · accept {from} · decline {from} · remove {who}
  *   invite {to, room:{code, mode, rn}} · dismiss {from}
- *   ping {to, game}             → mời chơi nhanh một game (blocks|reef|swim|poker), không cần phòng; bạn nhận thấy trong lời mời
+ *   ping {to, game, dc?}        → mời chơi nhanh một game (blocks|reef|swim|poker), không cần phòng; bạn nhận thấy trong lời mời
+ *         dc: mã phòng đấu Blocks 1-1 (duel.js); lời mời được báo ngay {t:'inv', c, name, av, game, dc}
  *   live                        → vé cho chính mình mở phòng xem · watch {who} → vé vào xem một người bạn đang chơi (live.js)
  *   watchset {on}               → bật/tắt cho bạn bè xem mình chơi
  *   msg {to, text|game, i, q}   → nhắn tin (i mã tin do máy khách đặt, gửi lại không trùng; q mã tin được trả lời)
@@ -67,6 +68,7 @@ const statsOf = o => { if (!o || typeof o !== 'object') return null; const r = {
 const prof = o => { const p = { name: str(o.name, 18) || 'Người chơi', lv: Math.max(1, Math.min(999, o.lv | 0 || 1)), av: str(o.av, 24) }; if (o.rk >= 1 && o.rk <= 20) p.rk = o.rk | 0; const s = statsOf(o.s); if (s) p.s = s; return Object.assign(p, ECO.cleanLook(o)); };
 const deo = o => ECO.cleanLook(o || {});                         // {fr, cd, tt} chỉ gồm mã đang có
 const thayDeo = (o, r) => { delete o.fr; delete o.cd; delete o.tt; return Object.assign(o, deo(r)); };
+const dauOf = (c, g) => g === 'blocks' && typeof c === 'string' && /^[A-Z0-9]{6}$/.test(c) ? c : '';
 const roomOf = r => r && /^[A-Z0-9]{6}$/.test(r.code) ? { code: r.code, mode: r.mode === 'sng' ? 'sng' : 'cash', rn: str(r.rn, 24) } : null;
 
 async function sha(s) {
@@ -157,7 +159,7 @@ export class Box {
       if (!game) { await this.save(); return { err: 'Game không hợp lệ.' }; }
       me.pinged = me.pinged || {};
       if (this.now() - (me.pinged[f] || 0) < PING_MS) { await this.save(); return { err: 'Vừa mời xong, đợi một chút nhé.' }; }
-      const r = await this.call(f, 'in_inv', { game });
+      const r = await this.call(f, 'in_inv', { game, dc: dauOf(b.dc, game) });
       if (!r || r.err) { await this.save(); return { err: (r && r.err) || 'Không gửi được lời mời.' }; }
       me.pinged[f] = this.now();
     }
@@ -265,7 +267,7 @@ export class Box {
       code: me.code, name: me.name, nw: !!me.nw, friends: fr,
       reqIn: Object.entries(me.reqIn).map(([code, p]) => ({ code, name: p.name, lv: p.lv, rk: p.rk || 0, av: p.av, ...deo(p) })),
       reqOut: Object.keys(me.reqOut),
-      inv: me.inv.map(i => Object.assign({ from: i.from, name: (me.friends[i.from] || {}).name || i.name, room: i.room || null, t: i.t }, i.game ? { game: i.game } : {}))
+      inv: me.inv.map(i => Object.assign({ from: i.from, name: (me.friends[i.from] || {}).name || i.name, room: i.room || null, t: i.t }, i.game ? { game: i.game } : {}, i.dc ? { dc: i.dc } : {}))
     };
   }
 
@@ -323,9 +325,10 @@ export class Box {
     }
     else if (act === 'in_inv') {
       if (!me.friends[f]) return { err: 'Người này chưa kết bạn với bạn.' };
-      const room = roomOf(b.room), game = GAMES.includes(b.game) ? b.game : '';
+      const room = roomOf(b.room), game = GAMES.includes(b.game) ? b.game : '', dc = dauOf(b.dc, game);
       if (!room && !game) return { err: 'Bàn không hợp lệ.' };
-      me.inv = me.inv.filter(i => i.from !== f).concat(room ? { from: f, name: p.name, room, t: this.now() } : { from: f, name: p.name, game, t: this.now() }).slice(-MAX_INV);
+      me.inv = me.inv.filter(i => i.from !== f).concat(room ? { from: f, name: p.name, room, t: this.now() } : Object.assign({ from: f, name: p.name, game, t: this.now() }, dc ? { dc } : {})).slice(-MAX_INV);
+      if (dc) this.push({ t: 'inv', c: f, name: p.name, av: p.av, game, dc });
     } else return { err: 'Không hiểu.' };
     await this.save();
     return out;

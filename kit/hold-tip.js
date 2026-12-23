@@ -8,7 +8,7 @@
   if (window.LpTip) return;
   var GIU = 420, LECH = 10;   // ms giữ; px được phép rung tay
   var V = 'Tiền chung của cả Plaza. Kiếm từ điểm danh, nhiệm vụ và mọi game; dùng mua trang trí hoặc đổi sang Chip.';
-  var C = 'Dùng để vào bàn, cược và ném đồ trong Poker. Chip ảo, không đổi ngược ra Vàng hay tiền thật.';
+  var C = 'Dùng để vào bàn, cược và ném đồ trong Poker. Đổi về Vàng mất phí 10%. Chip ảo, không đổi ra tiền thật.';
   // [bộ chọn CSS, tên ('' = lấy nhãn sẵn có của phần tử), giải thích]. Dòng trên ưu tiên hơn dòng dưới.
   var MO_TA = [
     // ----- Sảnh Plaza -----
@@ -43,12 +43,14 @@
     ['#ltabs [data-tab=events]', '=', 'Làm nhiệm vụ mỗi ngày và nhận thưởng thành tựu.'],
     ['#ltabs [data-tab=hub]', '=', 'Màn chính, chọn game để chơi.'],
     ['#ltabs [data-tab=friends]', '=', 'Kết bạn, nhắn tin và mời chơi cùng.'],
+    ['#lbBan', '=', 'So điểm với bạn bè ở Blocks, Swim và Bonbon.'],
     ['#ltabs [data-tab=settings]', '=', 'Tài khoản, âm thanh, ngôn ngữ và góp ý.'],
     ['#ltabs [data-pg=Shop]', '=', 'Mua bàn, lưng bài và chip trang trí.'],
     ['#ltabs [data-pg=Quest]', '=', 'Làm nhiệm vụ mỗi ngày và nhận thưởng thành tựu.'],
     ['#ltabs [data-pg=Home]', '=', 'Chọn phòng và vào bàn.'],
     ['#ltabs [data-pg=Rank]', '=', 'Bảng điểm tuần của 20 rank.'],
-    ['#ltabs [data-pg=Mini]', '=', 'Máy xèng và đoán lá.'],
+    ['#ltabs [data-pg=Set]', '=', 'Tài khoản, âm thanh, ngôn ngữ và góp ý.'],
+    ['#evMini', '=', 'Máy xèng và đoán lá.'],
     ['.rTabs [data-tab=orders]', '=', 'Giao cá đúng yêu cầu để nhận Vàng.'],
     ['.rTabs [data-tab=shop]', '=', 'Mua cá giống và đồ trang trí.'],
     ['.rTabs [data-tab=tank]', '=', 'Chăm và bán cá đang nuôi.'],

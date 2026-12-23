@@ -18,11 +18,11 @@ const donVi = document.querySelector('.rnMeters small'), ghiDv = t => { if (chuC
 function updateHud() {
   const m = S.g && S.g.man; ghiDv(m ? m.san ? 'ĐIỂM' : 'MÉT NỮA' : 'MÉT');
   if (m) { ghi('pearls', S.g.pearls); ghi('meters', fmt(m.san ? S.g.bonus : Math.max(0, Math.ceil(m.L - S.g.dist)))); if (m.san) paintHearts(); scCu = -1; if (S.mode !== 'play') $('goldNum').textContent = fmt(readWallet().gold); return; }
-  const sc = S.g ? R.score(S.g) : 0; ghi('pearls', S.g ? S.g.pearls : 0); const vk = save.goldToday + '|' + (S.mode === 'play' ? '' : readWallet().gold); if (sc === scCu && vk === vangCu) return; scCu = sc; vangCu = vk; const nt = R.nextTier(sc), prev = R.REWARD_TIERS.filter(t => t.score <= sc).pop();
+  const sc = S.g ? R.score(S.g) : 0; ghi('pearls', S.g ? S.g.pearls : 0); const vk = save.goldToday + '|' + (S.mode === 'play' ? '' : readWallet().gold); if (sc === scCu && vk === vangCu) return; scCu = sc; vangCu = vk; const nt = R.nextTier(sc), prev = R.prevTier(sc);
   ghi('meters', fmt(sc));
   const from = prev ? prev.score : 0;
-  { const w = nt ? Math.min(100, (sc - from) / (nt.score - from) * 100 | 0) + '%' : '100%'; if (chuCu.w !== w) $('tierBar').style.width = chuCu.w = w; }
-  ghi('tierNote', nt ? 'Mốc ' + fmt(nt.score) + ' m → ' + nt.gold + ' Vàng' : 'Đã đạt mốc cao nhất');
+  { const w = Math.min(100, (sc - from) / (nt.score - from) * 100 | 0) + '%'; if (chuCu.w !== w) $('tierBar').style.width = chuCu.w = w; }
+  ghi('tierNote', 'Mốc ' + fmt(nt.score) + ' m → ' + nt.gold + ' Vàng');
   ghi('goldToday', 'Vàng ngày ' + save.goldToday + '/' + R.DAILY_GOLD_CAP);
   if (S.mode !== 'play') $('goldNum').textContent = fmt(readWallet().gold);
 }
@@ -61,15 +61,15 @@ function pickerHtml() {
   o.addEventListener('pointerdown', e => { v = stage.classList.contains('cho') ? {x: e.clientX, y: e.clientY} : null; });
   o.addEventListener('pointerup', e => { if (!v) return; const dx = e.clientX - v.x, dy = e.clientY - v.y; v = null; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.4) doiCa(dx < 0 ? 1 : -1); }); }
 /* thẻ chế độ: mỗi thẻ một cảnh chụp từ chính game (img/cd-*.webp); chọn thẻ thì phần giới thiệu đổi theo, nút vàng bắt đầu chế độ đó */
-const MN = window.SWIM_MAN, CD = [['xa', 'Bơi xa', 1], ['man', 'Hành trình', 1], ['dua', 'Đua cá', 1], ['nr', 'Nước rút'], ['san', 'Săn ngọc'], ['ngay', 'Thử thách ngày', 1]], MUC = ['Dễ', 'Vừa', 'Khó'];
+const MN = window.SWIM_MAN, CD = [['xa', 'Bơi xa', 1], ['man', 'Hành trình', 1], ['dua', 'Đua cá', 1], ['nr', 'Nước rút', 1], ['san', 'Săn ngọc', 1], ['ngay', 'Thử thách ngày', 1]], MUC = ['Dễ', 'Vừa', 'Khó'];
 function cdInfo() {
   const row = arr => arr.join('<i>·</i>'), DU = window.SWIM_DUA;
-  if (save.cheDo === 'dua') { const con = DU.conThuong(save, todayIso()), cap = save.dua.cap; return '<div class="duaMuc" role="group" aria-label="Mức đối thủ">' + MUC.map((m, i) => '<button type="button" data-cap="' + i + '" class="' + (i === cap ? 'on' : '') + '" aria-pressed="' + (i === cap) + '">' + m + '<i class="cdV">' + DU.GOLD[i] + '</i></button>').join('') + '</div><p>Đua ' + fmt(DU.DUA_L) + ' m, bơi sát đuôi để được hút theo</p><p class="mo">' + (con ? 'Về nhất có Vàng, hôm nay còn ' + con + ' trận' : 'Hôm nay đã nhận đủ 3 trận có thưởng') + '</p>'; }
-  if (save.cheDo === 'man') { const m = MN.MAN[S.manNay() - 1]; return '<p class="to"><span>Màn ' + m.id + '</span> · <span>' + m.ten + '</span></p><p><span>' + MN.CHANG[m.chang].ten + '</span> · <span>' + MN.chuMt(m) + '</span></p><button type="button" class="cdMap" id="mapBtn">Bản đồ · ' + MN.tongSao(save) + '/90 sao</button>'; }
-  if (save.cheDo === 'san') return '<p class="to">' + (save.san ? 'Kỷ lục ' + fmt(save.san) + ' điểm' : 'Chưa có kỷ lục') + '</p><p>60 giây nhặt ngọc, liền mạch thì nhân tới ×4</p><p class="mo">Va không mất tim nhưng mất chuỗi</p>';
-  if (save.cheDo === 'nr') return '<p class="to">' + (save.nr ? 'Kỷ lục ' + S.giay(save.nr / 1000) + ' giây' : 'Chưa có kỷ lục') + '</p><p>Bơi ' + fmt(DU.NR_L) + ' m thật nhanh, đường luôn như cũ</p><p class="mo">' + (save.nr ? 'Bóng mờ là lần nhanh nhất của bạn' : 'Bơi xong một lần sẽ có bóng mờ để đua') + '</p>';
+  if (save.cheDo === 'dua') { const cap = save.dua.cap; return '<div class="duaMuc" role="group" aria-label="Mức đối thủ">' + MUC.map((m, i) => '<button type="button" data-cap="' + i + '" class="' + (i === cap ? 'on' : '') + '" aria-pressed="' + (i === cap) + '">' + m + '<i class="cdV">' + DU.GOLD[i][0] + '</i></button>').join('') + '</div><p>Đua ' + fmt(DU.DUA_L) + ' m, bơi sát đuôi để được hút theo</p><p class="moc">' + row(DU.GOLD[cap].map((v, i) => '<span>' + ['Nhất', 'Nhì', 'Ba', 'Tư'][i] + ' <b>+' + v + '</b></span>')) + '</p>'; }
+  if (save.cheDo === 'man') { const m = MN.MAN[S.manNay() - 1]; return '<p class="to"><span>Màn ' + m.id + '</span> · <span>' + m.ten + '</span> <i class="cdV">+' + MN.vangVe(m) + '</i></p><p><span>' + MN.CHANG[m.chang].ten + '</span> · <span>' + MN.chuMt(m) + '</span></p><button type="button" class="cdMap" id="mapBtn">Bản đồ · ' + MN.tongSao(save) + '/90 sao</button>'; }
+  if (save.cheDo === 'san') return '<p class="to">' + (save.san ? 'Kỷ lục ' + fmt(save.san) + ' điểm' : 'Chưa có kỷ lục') + '</p><p>60 giây nhặt ngọc, liền mạch thì nhân tới ×4</p><p class="moc">' + row(MN.SAN_MOC.map(t => '<span>' + fmt(t.diem) + ' <b>+' + t.gold + '</b></span>')) + '</p>';
+  if (save.cheDo === 'nr') return '<p class="to">' + (save.nr ? 'Kỷ lục ' + S.giay(save.nr / 1000) + ' giây' : 'Chưa có kỷ lục') + '</p><p>Bơi ' + fmt(DU.NR_L) + ' m thật nhanh, đường luôn như cũ</p><p class="moc">' + row(DU.NR_MOC.map(t => '<span>≤ ' + t.giay + ' giây <b>+' + t.gold + '</b></span>')) + '</p>';
   if (save.cheDo === 'ngay') return '<p class="to">' + (R.dailyAvailable(save, todayIso()) ? 'Hôm nay chưa bơi' : 'Hôm nay ' + fmt(save.daily.score) + ' m') + '</p><p>Mọi người cùng một đường, mỗi ngày một lượt</p><p class="mo">Vàng tính theo quãng đường như Bơi xa</p>';
-  return '<p class="to">Kỷ lục ' + fmt(save.best) + ' m</p><p class="moc">' + row(R.REWARD_TIERS.map(t => '<span>' + fmt(t.score) + ' m <b>+' + t.gold + '</b></span>')) + '</p><p class="moc">' + row(R.PEARL_TIERS.map(t => '<span>' + t.pearls + ' ngọc <b>+' + t.gold + '</b></span>')) + '</p>';
+  return '<p class="to">Kỷ lục ' + fmt(save.best) + ' m</p><p class="moc">' + row(R.REWARD_TIERS.map(t => '<span>' + fmt(t.score) + ' m <b>+' + t.gold + '</b></span>')) + '</p><p class="moc">' + row(R.PEARL_TIERS.map(t => '<span>' + t.pearls + ' ngọc <b>+' + t.gold + '</b></span>')) + '</p><p class="mo">Qua mốc cuối, cứ ' + fmt(R.REWARD_THEM) + ' m thêm 1 Vàng</p>';
 }
 function chonCd(id) {
   save.cheDo = id; persist(); document.querySelectorAll('[data-cd]').forEach(b => { const on = b.dataset.cd === id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
@@ -137,7 +137,7 @@ function showOver() {
   const it = (ic, v, t, ok) => '<div' + (ok ? ' class="ok"' : '') + ' title="' + t + '" aria-label="' + t + ': ' + v + '">' + (ic === 'pearl' ? '<i class="pearlI"></i>' : LpIc(ic)) + '<b>' + v + '</b></div>';
   const cap = R.DAILY_GOLD_CAP, got = Math.min(cap, save.goldToday);
   // thanh quãng đường: các mốc Vàng, kỷ lục cũ và chỗ vừa kết thúc
-  const nt = R.nextTier(sc), dai = Math.max(sc, prevBest, nt ? nt.score : 0) * 1.03 || 1, pc = v => (v / dai * 100).toFixed(1) + '%';
+  const nt = R.nextTier(sc), dai = Math.max(sc, prevBest, nt.score) * 1.03, pc = v => (v / dai * 100).toFixed(1) + '%';
   const thanh = '<div class="endBar" role="img" aria-label="Quãng đường ván này so với kỷ lục và mốc Vàng"><i style="--w:' + pc(sc) + '"></i>' + R.REWARD_TIERS.filter(t => t.score <= dai).map(t => '<u class="' + (sc >= t.score ? 'ok' : '') + '" style="left:' + pc(t.score) + '"></u>').join('') +
     (prevBest && !record ? '<em style="left:' + pc(prevBest) + '">' + LpIc('trophy') + '</em>' : '') + '<b style="--w:' + pc(sc) + '">' + LpIc('skull') + '</b></div>';
   const ke = S.banKe ? S.banKe(sc, record ? 0 : prevBest) : null;

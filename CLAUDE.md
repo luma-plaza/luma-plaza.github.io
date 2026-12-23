@@ -6,7 +6,7 @@ Siêu game **LUMA Plaza** màn hình dọc, phong cách người lớn 16+ sang 
 
 - **Gốc (`/`)**: sảnh trung tâm **LUMA Plaza** (`index.html`, `core/plaza.js`, `plaza/`, `kit/`, `img/`, `fonts/`, `privacy.html`). Tập trung tài khoản Google, điểm danh 7 ngày, Kho Vàng, Bạn bè, Cài đặt chung, Góp ý, Ghi công.
 - **`poker/`**: game con #1 **LUMA POKER** (`poker/index.html`, `poker/core/`, `poker/game/`). Nối về Plaza qua `../index.html`; Plaza mở Poker qua `poker/index.html`.
-- **`blocks/`**: game con **LUMA BLOCKS** (xếp hình kiểu Tetris, thay ô Nông trại). Lõi `blocks/core/tetris.js`, Vàng theo mốc điểm (trần 35 Vàng/ngày), nhạc `blocks/audio/*.m4a` làm bằng `blocks/tools/lam_nhac.py`.
+- **`blocks/`**: game con **LUMA BLOCKS** (xếp hình kiểu Tetris, thay ô Nông trại). Lõi `blocks/core/tetris.js`, mọi chế độ đều có Vàng (bảng ở `docs/KINH-TE-VANG.md`, trần 100 Vàng/ngày), nhạc `blocks/audio/*.m4a` làm bằng `blocks/tools/lam_nhac.py`.
 - **`server/`**: **1 máy chủ Cloudflare Worker duy nhất** (`https://luma-poker.haiduy2405.workers.dev`) giữ ví `VAULT`, bàn online `TableRoom`, bạn bè `PlayerBox`, góp ý `Inbox`. Dùng chung lõi luật từ `../poker/core/`.
 
 ## Luật chung
@@ -24,8 +24,8 @@ Siêu game **LUMA Plaza** màn hình dọc, phong cách người lớn 16+ sang 
 - **Nút (Sếp chốt 22/12, thay kiểu "sơn mài viền vàng" cũ)**: mỗi màn hoặc bảng **tối đa MỘT nút vàng khối**, chỉ cho việc chính (Bắt đầu, Nhận tất cả, Điểm danh, Mua). Mọi nút còn lại (nút theo dòng, trên thẻ game/thẻ phòng, Đóng, nút phụ) là chữ vàng nổi: không nền, không viền. Hộp hỏi làm mất ván hoặc khó lấy lại thì nút vàng là **Ở lại**, việc kia là chữ nổi: gọi `LumaConfirm.ask({..., giu:true})`. **Hỏi theo mức mất mát (Sếp duyệt 22/12, thay luật "về Plaza luôn hỏi lại")**: không mất gì thì đi thẳng; mất ván/lượt thì `LumaConfirm.leave()` (rời game) hoặc `lose()` (chơi lại, đổi màn); tốn Vàng/Chip thì hộp giá `ask({cost,gold})`; không lấy lại được thì `ask({giu:true})`, xóa dữ liệu thêm `hold:true` (nhấn giữ). Mỗi game khai "đang có gì để mất" bằng `LumaConfirm.risk(fn)`; mọi đường rời game phải đi qua `leave()`. Kiểm: `node tools/thu-back.js`. Danh sách nút ở `kit/look.css` mục 1 và 1b; kiểm bằng `node tools/dem-nut-vang.js`.
 - **Bảng Plaza mở tại chỗ, về đúng sảnh** (Đợt B, 22/12): trong game, Nhiệm vụ/Cài đặt/Bạn bè/tin nhắn mở bằng `LumaBang.open('events'|'settings'|'friends'|'chat:MÃ'…)` (`kit/bang.js`), không chuyển trang; game thời gian thực nghe sự kiện `lumabang` để tự tạm dừng. Sảnh đang dùng nhớ ở `sessionStorage.lpSanh` (2d/3d), `index.html` đọc để về đúng sảnh; liên kết `?open=`/`?chat=` chạy ở cả hai sảnh. Ví khi đăng nhập: gửi phần chênh so với `lpSrvW`, không lấy số máy chủ đè lên ví máy.
 - **Tiền tệ chung**:
-  - **Vàng**: chung toàn Plaza (kiếm từ điểm danh và mọi game con kể cả Poker; mua trang trí, AI Tool VIP, hoặc đổi ra Chip một chiều).
-  - **Chip**: chỉ dùng trong Poker, **không đổi ngược về Vàng**.
+  - **Vàng**: chung toàn Plaza (kiếm từ điểm danh và mọi game con kể cả Poker; mua trang trí, AI Tool VIP, hoặc đổi ra Chip).
+  - **Chip**: chỉ dùng trong Poker. Đổi ngược về Vàng được, **phí 10% (3.300 Chip = 1 Vàng; mua vào 1 Vàng = 3.000 Chip, mọi gói một giá), trần 100 Vàng/ngày** (Sếp chốt 23/12, thay luật cũ "không đổi ngược"): `SELL`, `SELL_DAY` ở `poker/core/economy.js` và `core/plaza.js`, máy chủ `op:'sell'`.
   - Không nạp tiền thật, không đổi thưởng, không chuyển/tặng tiền giữa người chơi.
   - Ví cục bộ đồng bộ 2 chiều qua khóa chung `lpSharedWallet`; khi đăng nhập Google thì đồng bộ qua `VAULT` (trần offline tạm: **100M chip/ngày**, **1.000 vàng/ngày**).
 - **Luật riêng trong `poker/`**:

@@ -40,5 +40,13 @@ class_name = "RankBook"
 tag = "v4"
 new_sqlite_classes = ["RankBook"]
 
+[[durable_objects.bindings]]
+name = "DUEL"
+class_name = "DuelRoom"
+
+[[migrations]]
+tag = "v5"
+new_sqlite_classes = ["DuelRoom"]
+
 [vars]
 GOOGLE_CLIENT_IDS = "965413648749-pacces0qq6btdtvhh2ji5jjd4t4iu9bu.apps.googleusercontent.com"

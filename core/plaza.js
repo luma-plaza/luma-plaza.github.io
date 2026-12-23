@@ -1,6 +1,6 @@
 /* LUMA PLAZA — lõi danh mục game con & ví chung (thuần logic, chạy được trong Node để test).
  * - Quản lý danh sách game con (Poker đang mở; Đấu trường, Phiêu lưu sắp mở).
- * - Quản lý quy đổi Vàng → Chip (một chiều, khớp core/economy.js của LUMA POKER).
+ * - Quản lý quy đổi Vàng ↔ Chip (Chip → Vàng mất 10%, có trần ngày; khớp core/economy.js của LUMA POKER).
  * - Quà điểm danh Plaza (vàng) & đồng bộ số dư từ máy chủ VAULT.
  */
 (function (root, factory) {
@@ -15,12 +15,20 @@
   };
   var GOOGLE_CLIENT_ID = '965413648749-pacces0qq6btdtvhh2ji5jjd4t4iu9bu.apps.googleusercontent.com';
 
-  // Gói đổi Vàng → Chip Poker (một chiều — Vàng quý hiếm: 1 Vàng = 3.000 Chip)
+  // Gói đổi Vàng → Chip Poker (Vàng quý hiếm: 1 Vàng = 3.000 Chip)
   var EXCHANGE = [
     { id: 'x1', gold: 1, chips: 3000 },
-    { id: 'x5', gold: 5, chips: 16000 },
-    { id: 'x20', gold: 20, chips: 70000 }
+    { id: 'x5', gold: 5, chips: 15000 },
+    { id: 'x20', gold: 20, chips: 60000 }
   ];
+  // đổi ngược Chip ra Vàng (Sếp chốt 23/12/2026): trả thêm phí 10%: 1 Vàng = 3.300 Chip, trong khi mua vào mọi gói đều 1 Vàng = 3.000 Chip.
+  // Đổi giá EXCHANGE thì phải xem lại SELL (bài kiểm chặn vòng có lời). Trần SELL_DAY Vàng mỗi ngày (ngày UTC).
+  var SELL = [
+    { id: 's10', chips: 33000, gold: 10 },
+    { id: 's50', chips: 165000, gold: 50 },
+    { id: 's100', chips: 330000, gold: 100 }
+  ];
+  var SELL_DAY = 100;
 
   // Điểm danh theo lịch tháng + điểm danh bù + mốc tích lũy tháng (giữ Vàng quý giá)
   var CHECKIN_GOLD = [1, 1, 1, 2, 2, 3, 5]; // giữ tương thích cũ
@@ -47,7 +55,7 @@
       id: 'blocks',
       name: 'LUMA Blocks',
       sub: 'Xếp hình · Xóa dòng · Đổi Vàng',
-      desc: 'Xếp khối rơi, xóa dòng liên tiếp, đạt mốc điểm là nhận ngay Vàng chung toàn Plaza (tối đa 35 Vàng mỗi ngày).',
+      desc: 'Xếp khối rơi, xóa dòng liên tiếp, đạt mốc điểm là nhận ngay Vàng chung toàn Plaza (tối đa 100 Vàng mỗi ngày).',
       status: 'live',
       badge: 'Đang mở',
       accent: 'green',
@@ -60,7 +68,7 @@
       id: 'swim',
       name: 'LUMA Swim',
       sub: 'Bơi vô tận · Né lưới · Đổi Vàng',
-      desc: 'Điều khiển cá lao đi dưới đại dương, vuốt đổi làn, nhảy qua san hô, lặn dưới lưới. Cá nuôi trong Hồ Cá có kỹ năng riêng. Đạt mốc quãng đường là nhận Vàng chung (tối đa 35 Vàng mỗi ngày).',
+      desc: 'Điều khiển cá lao đi dưới đại dương, vuốt đổi làn, nhảy qua san hô, lặn dưới lưới. Cá nuôi trong Hồ Cá có kỹ năng riêng. Chế độ nào cũng có Vàng chung (tối đa 100 Vàng mỗi ngày).',
       status: 'live',
       badge: 'Đang mở',
       accent: 'blue',
@@ -86,7 +94,7 @@
       id: 'bonbon',
       name: 'LUMA Bonbon',
       sub: 'Ghép kẹo · 40 màn · Đổi Vàng',
-      desc: 'Đổi chỗ hai viên bonbon để ghép ba viên cùng màu, tạo viên xé, viên nổ và Cầu vồng, phá băng, hộp quà, sô-cô-la. Mỗi sao mới là một Vàng chung (tối đa 35 Vàng mỗi ngày).',
+      desc: 'Đổi chỗ hai viên bonbon để ghép ba viên cùng màu, tạo viên xé, viên nổ và Cầu vồng, phá băng, hộp quà, sô-cô-la. Mỗi sao mới là một Vàng chung (tối đa 100 Vàng mỗi ngày).',
       status: 'live',
       badge: 'Đang mở',
       accent: 'gold',
@@ -238,6 +246,17 @@
     return { ok: true, pack: p };
   }
 
+  // used = số Vàng đã đổi từ Chip trong hôm nay
+  function sellLocal(st, packId, used) {
+    var p = SELL.filter(function (x) { return x.id === packId; })[0];
+    if (!p) return { ok: false, err: 'Không có gói này' };
+    if ((used || 0) + p.gold > SELL_DAY) return { ok: false, err: 'Hôm nay chỉ còn đổi được ' + Math.max(0, SELL_DAY - (used || 0)) + ' vàng' };
+    if ((st.chips || 0) < p.chips) return { ok: false, err: 'Thiếu ' + (p.chips - (st.chips || 0)) + ' chip' };
+    st.chips -= p.chips;
+    st.gold = (st.gold || 0) + p.gold;
+    return { ok: true, pack: p };
+  }
+
   function gameById(id) {
     return GAMES.filter(function (g) { return g.id === id; })[0] || null;
   }
@@ -260,6 +279,8 @@
     API: API,
     GOOGLE_CLIENT_ID: GOOGLE_CLIENT_ID,
     EXCHANGE: EXCHANGE,
+    SELL: SELL,
+    SELL_DAY: SELL_DAY,
     CHECKIN_GOLD: CHECKIN_GOLD,
     MAKEUP_FREE: MAKEUP_FREE,
     MAKEUP_MAX: MAKEUP_MAX,
@@ -276,6 +297,7 @@
     claimMilestone: claimMilestone,
     applyVault: applyVault,
     exchangeLocal: exchangeLocal,
+    sellLocal: sellLocal,
     gameById: gameById,
     resolveUrl: resolveUrl,
     fmt: fmt

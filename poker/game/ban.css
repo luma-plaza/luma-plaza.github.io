@@ -148,7 +148,7 @@ html body #stage>.panel #tpX:not(#_#_#_#_#_#_){min-height:44px;padding:0 8px;bor
 /* sảnh: một nút vàng Chơi ngay */
 html body #stage #choiNgay:not(#_){flex:none;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:12px;width:calc(100% - 24px);min-height:58px;margin:4px 12px 2px;border-radius:16px;font:900 var(--t5)/1 var(--display)}
 #choiNgay[hidden]{display:none!important}
-#choiNgay small{display:inline-flex;align-items:center;gap:4px;font:800 var(--t3)/1 var(--font)}#choiNgay .chipI{width:17px;height:17px}
+#choiNgay small{display:inline-flex;align-items:center;gap:4px;font:800 var(--t3)/1 var(--font)}#choiNgay .chipI{width:22px;height:22px;filter:drop-shadow(0 1px 2px rgba(60,30,0,.55))}
 #ltabs button.cham{position:relative}#ltabs button.cham::before{content:'';position:absolute;right:22%;top:8px;width:10px;height:10px;border-radius:50%;background:#ff4b4b;box-shadow:0 0 0 2px #140a1c;z-index:2}
 #biVal small{display:block;margin-top:3px;font:700 var(--t3)/1 var(--font);color:var(--gray-2)}
 #stage #sngGo small{color:#2a1602;font-size:max(var(--t2),var(--c11))}

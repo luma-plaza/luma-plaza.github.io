@@ -23,12 +23,12 @@ Vào sảnh → nhận quà, xem nhiệm vụ → chọn **Texas Hold'em** (bàn
 - ✔ Tiền tệ (Sếp 21/12 tối, thay cho "Chip + Ngọc"):
   - **Vàng**: chung cả Plaza. Có từ đăng nhập hằng ngày và chơi các game khác. Dùng để **đổi ra chip** và **mua đồ trang trí** (lưng bài, mặt bàn, khung, chip…; sau này đồ chung cả Plaza).
   - **Chip**: chỉ trong poker. Chơi bài, **ném đồ** (giá theo mức cược bàn: hoa hồng 1 BB … bánh kem 10 BB). Nhiệm vụ, thành tích, điểm danh của poker thưởng chip.
-  - **Vàng → chip được, chip KHÔNG đổi ngược về vàng** (thắng poker chỉ ra chip).
+  - **Vàng → chip được; chip → vàng mất 10%, trần 100 vàng/ngày** (Sếp chốt 23/12/2026).
   - **Bỏ Ngọc.** Ngọc người chơi đang có đổi một lần sang chip.
   - Hết chip: vẫn có chip cứu trợ nhỏ + đổi vàng ra chip; hết vàng thì có đường dẫn sang game khác kiếm vàng (làm sau).
   - **Máy chủ giữ vàng và chip** (một ví chip chung cho offline lẫn online). Vàng/chip do máy người chơi báo lên (game offline, poker với bot) có **trần mỗi ngày** trên máy chủ.
 - ✔ Âm thanh làm bằng **Stable Audio 3** trên máy.
-- ✔ Chỉ dùng chip ảo: không nạp tiền, không đổi thưởng, không chuyển/tặng chip cho người khác (thắng thua chip của nhau trong ván bài, kể cả bàn online, thì được — Sếp 21/12). Vàng đổi ra chip được, chip không đổi ngược.
+- ✔ Chỉ dùng chip ảo: không nạp tiền, không đổi thưởng, không chuyển/tặng chip cho người khác (thắng thua chip của nhau trong ván bài, kể cả bàn online, thì được — Sếp 21/12). Vàng đổi ra chip được, chip đổi về vàng mất 10%.
 
 ## Luật (đã có trong `core/`, đã test)
 - No-Limit Hold'em: blind, ante (Sit & Go từ cấp 5), đấu tay đôi đúng luật, mức tố tối thiểu, all-in thiếu mức không mở lại quyền tố, pot phụ nhiều tầng, trả lại cược không ai theo, chia pot hòa.

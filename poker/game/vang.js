@@ -1,7 +1,7 @@
 /* LUMA POKER — Vàng (tiền chung của siêu game LUMA Plaza, Sếp chốt 21/12 tối) + đồng bộ ví máy chủ (VAULT).
  * - G.gold = { have(), spend(n, lýDo) }: chỗ nối cho AI Tool VIP (game/thay.js) và các chỗ khác cần trừ vàng.
  * - G.srvWallet: khi đăng nhập Google, ví {chips, gold} được giữ trên máy chủ (Durable Object VAULT).
- *   + Đổi vàng→chip, mua trang trí, mua VIP đi thẳng qua POST /wallet (máy chủ xác minh).
+ *   + Đổi vàng→chip, chip→vàng, mua trang trí, mua VIP đi thẳng qua POST /wallet (máy chủ xác minh).
  *   + Thu nhập chơi offline (bàn bot, nhiệm vụ, két chip, mini-game, điểm danh) báo lên POST /wallet {op:'sync'} có trần mỗi ngày.
  *   + Bàn online (game/online.js) dùng chung VAULT qua TableRoom DO.
  * - Bấm số vàng ở sảnh (#lGold) hoặc thiếu vàng (G.needGold) → bảng Vàng. LUMA Plaza là ĐIỀU BẤT NGỜ: chỉ hé lộ trong bảng này.
@@ -19,11 +19,16 @@
   const offlineStack = () => (G.mode === 'cash' && G.T && G.T.seats && G.T.seats[A.HERO]) ? Math.max(0, G.T.seats[A.HERO].stack | 0) : 0;
   function getBase() { try { const o = JSON.parse(LP.ls.get(BASE_K) || 'null'); return o && typeof o.chips === 'number' && typeof o.gold === 'number' ? o : null; } catch (e) { return null; } }
   function setBase(chips, gold) { LP.ls.set(BASE_K, JSON.stringify({ chips: Math.max(0, Math.floor(chips)), gold: Math.max(0, Math.floor(gold)) })); }
+  // Vàng đã đổi từ Chip hôm nay (ngày UTC như máy chủ), dùng chung khóa với bảng Kho Vàng ở Plaza (plaza/plaza.js)
+  const SOLD_K = 'lpDoiChip', utc = () => new Date().toISOString().slice(0, 10);
+  function sold() { try { const o = JSON.parse(LP.ls.get(SOLD_K) || 'null'); return o && o.day === utc() ? Math.max(0, o.n | 0) : 0; } catch (e) { return 0; } }
+  function soldSet(n, day) { if (!day || day === utc()) LP.ls.set(SOLD_K, JSON.stringify({ day: utc(), n: Math.max(sold(), n) })); }
   function apply(res) {
     if (!res || typeof res.chips !== 'number' || typeof res.gold !== 'number') return;
     const ot = offlineStack(), c = Math.max(0, Math.floor(res.chips)), g = Math.max(0, Math.floor(res.gold));
     W().chips = Math.max(0, c - ot); W().gold = g;
     setBase(c, g);
+    if (res.cap && typeof res.cap.sellLeft === 'number') soldSet(ECO.SELL_DAY - res.cap.sellLeft, res.cap.day);
     A.saveW(true); // lưu không gọi ngược lại schedule()
     A.paintLobby();
   }
@@ -175,12 +180,15 @@
     if ($('goldP')) $('goldP').remove();
     const w = W();
     const packs = ECO.EXCHANGE.map(x => `<button class="gx${w.gold >= x.gold ? '' : ' poor'}" data-x="${x.id}"><span><i class="goldI"></i>${x.gold}</span><em>→</em><b><i class="chipI"></i>${fmt(x.chips)}</b></button>`).join('');
+    const left = Math.max(0, ECO.SELL_DAY - sold());
+    const sells = ECO.SELL.map(x => `<button class="gx${w.chips >= x.chips && left >= x.gold ? '' : ' poor'}" data-sell="${x.id}"><span><i class="chipI"></i>${fmt(x.chips)}</span><em>→</em><b><i class="goldI"></i>${x.gold}</b></button>`).join('');
     const p = A.panel(`<button class="px" id="gpX" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>
       <h2><i class="goldI big"></i> Vàng</h2>
       ${reason ? `<p class="gwhy">${A.esc(reason)}</p>` : ''}
       <div class="gbal"><i class="goldI"></i><b>${fmt(w.gold || 0)}</b><small>vàng</small></div>
-      <p class="gsub">Vàng dùng mua đồ trang trí, AI Tool VIP, hoặc đổi ra chip. Chip không đổi ngược lại thành vàng.</p>
+      <p class="gsub">Vàng dùng mua đồ trang trí, AI Tool VIP, hoặc đổi ra chip.</p>
       <h3>Đổi vàng ra chip</h3><div class="gxs">${packs}</div>
+      <h3>Đổi chip ra vàng</h3><p class="gsub">Phí 10%, hôm nay còn đổi được ${left} vàng</p><div class="gxs">${sells}</div>
       <h3>Kiếm thêm vàng</h3>
       <div class="gway"><i class="goldI"></i><div><b>Nhiệm vụ &amp; Thành tích Poker</b><small>Chơi ván, thắng pot và vào top Sit &amp; Go để nhận thêm vàng ngay trong Poker</small></div></div>
       <button class="gway plaza" id="gpPlaza"><i class="plz"></i><div><b>Ra sảnh LUMA Plaza</b><small>Điểm danh 7 ngày, đăng nhập Google &amp; khám phá các game khác</small></div></button>`);
@@ -202,6 +210,24 @@
       if (e) { LP.toast(e); return; }
       A.saveW(); S('coin'); LP.buzz('mid'); if (window.FX && FX.coins) FX.coins(225, 450, 20);
       LP.toast(`Đã đổi ${x.gold} vàng → ${fmt(x.chips)} chip`); A.paintLobby(); open();
+    });
+    p.querySelectorAll('[data-sell]').forEach(b => b.onclick = async () => {
+      const x = ECO.SELL.find(e => e.id === b.dataset.sell), thu = ECO.sellChips({ chips: W().chips, gold: 0 }, x.id, sold());
+      if (thu) { LP.toast(thu); return; }                                    // thiếu chip (không tính chip trên bàn) hoặc hết lượt hôm nay
+      if (!await LumaConfirm.ask({ kicker: 'ĐỔI CHIP → VÀNG', title: `+${x.gold} Vàng`, lines: ['Đã gồm phí 10%.'], cost: x.chips, gold: W().chips, currency: 'chip', okText: 'ĐỔI NGAY' })) return;
+      b.disabled = true;
+      if (on()) {                                                            // đã đăng nhập: chỉ máy chủ được đổi, mất mạng thì thôi. Đẩy phần vừa thắng lên trước kẻo bị số máy chủ đè
+        const r = await push() ? await op('sell', { id: x.id }) : { offline: true };
+        b.disabled = false;
+        if (!r.ok) { LP.toast(r.offline ? 'Chưa nối được máy chủ.' : r.err); if (!r.offline && p.isConnected) open(); return; }
+      } else {
+        const e = ECO.sellChips(W(), x.id, sold());
+        b.disabled = false;
+        if (e) { LP.toast(e); return; }
+        soldSet(sold() + x.gold); A.saveW(); A.paintLobby();
+      }
+      S('coin'); LP.buzz('mid'); if (window.FX && FX.coins) FX.coins(225, 450, 20);
+      LP.toast(`Đã đổi ${fmt(x.chips)} chip → ${x.gold} vàng`); if (p.isConnected) open();
     });
     $('gpPlaza').onclick = goPlaza;
   }

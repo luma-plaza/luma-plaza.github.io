@@ -2,7 +2,7 @@
  * Theo Sếp chốt 21/12/2026 tối (LUMA POKER là game con của siêu game LUMA Plaza; Plaza là bất ngờ, hé lộ khi cần vàng):
  *  - VÀNG: chung cả Plaza. Có từ quà đăng nhập (sau này: các game khác). Dùng mua đồ trang trí, AI Tool VIP, đổi ra chip.
  *  - CHIP: chỉ trong poker. Chơi bài, ném đồ (giá theo mức cược bàn: món × BB). Nhiệm vụ/thành tích/xếp hạng thưởng chip.
- *  - Vàng → chip được (EXCHANGE), chip KHÔNG đổi ngược. Không nạp tiền thật, không đổi thưởng, không chuyển/tặng cho người khác.
+ *  - Vàng → chip được (EXCHANGE); chip → vàng mất 10%, có trần mỗi ngày (SELL, SELL_DAY). Không nạp tiền thật, không đổi thưởng, không chuyển/tặng cho người khác.
  *  - Đã bỏ NGỌC: ví cũ còn ngọc thì đổi một lần sang chip (GEM_CHIPS chip / ngọc) khi mở ví.
  *  Giá vàng (LOGIN, COSMETIC, AI Tool VIP ở core/aitool.js) đang là giá TẠM, chờ Sếp chốt.
  * Lưu trong máy (cách đóng gói + kiểm tổng lấy từ ví Bí Trận Kỳ). Online (M4) thì máy chủ giữ chip.
@@ -16,12 +16,20 @@
   var LOGIN = [ // quà đăng nhập liên tục ngày 1→7 rồi lặp
     { chips: 5000, gold: 2 }, { chips: 6000, gold: 2 }, { chips: 8000, gold: 3 }, { chips: 10000, gold: 3 },
     { chips: 12000, gold: 4 }, { chips: 15000, gold: 5 }, { chips: 30000, gold: 8 }];
-  // đổi vàng ra chip (một chiều). Gói lớn lời hơn chút.
+  // đổi vàng ra chip: mọi gói một giá, 1 Vàng = 3.000 Chip (Sếp chốt 23/12/2026, bỏ ưu đãi gói lớn).
   var EXCHANGE = [
     { id: 'x1', gold: 1, chips: 3000 },
-    { id: 'x5', gold: 5, chips: 16000 },
-    { id: 'x20', gold: 20, chips: 70000 }
+    { id: 'x5', gold: 5, chips: 15000 },
+    { id: 'x20', gold: 20, chips: 60000 }
   ];
+  // đổi ngược Chip ra Vàng (Sếp chốt 23/12/2026): trả thêm phí 10%: 1 Vàng = 3.300 Chip, trong khi mua vào mọi gói đều 1 Vàng = 3.000 Chip.
+  // Đổi giá EXCHANGE thì phải xem lại SELL (bài kiểm chặn vòng có lời). Trần SELL_DAY Vàng mỗi ngày (ngày UTC).
+  var SELL = [
+    { id: 's10', chips: 33000, gold: 10 },
+    { id: 's50', chips: 165000, gold: 50 },
+    { id: 's100', chips: 330000, gold: 100 }
+  ];
+  var SELL_DAY = 100;
   var BAIL = { below: 2000, amount: 10000, perDay: 3, gapMs: 3 * 3600e3 }; // cứu trợ khi gần hết chip
 
   // ---- đồ ném nhau (trả chip mỗi lần ném: bb = số lần big blind của bàn) và đồ trang trí (mua bằng vàng, một lần) ----
@@ -197,6 +205,13 @@
   // vàng: trả lỗi (chuỗi) nếu không đủ
   function spendGold(s, n) { n = Math.floor(n); if (!(n >= 0)) return 'Số vàng không hợp lệ'; if (n > (s.gold || 0)) return 'Thiếu ' + (n - (s.gold || 0)) + ' vàng'; s.gold -= n; return null; }
   function exchange(s, id) { var x = EXCHANGE.filter(function (e) { return e.id === id; })[0]; if (!x) return 'Không có gói này'; var e = spendGold(s, x.gold); if (e) return e; addChips(s, x.chips); return null; }
+  // used = số Vàng đã đổi từ Chip trong hôm nay. Trả lỗi (chuỗi) hoặc null. Không tính vào earnedGold: đây là đổi tiền, không phải kiếm được.
+  function sellChips(s, id, used) {
+    var x = SELL.filter(function (e) { return e.id === id; })[0]; if (!x) return 'Không có gói này';
+    if ((used || 0) + x.gold > SELL_DAY) return 'Hôm nay chỉ còn đổi được ' + Math.max(0, SELL_DAY - (used || 0)) + ' vàng';
+    if ((s.chips || 0) < x.chips) return 'Thiếu ' + (x.chips - (s.chips || 0)) + ' chip';
+    s.chips -= x.chips; s.gold = (s.gold || 0) + x.gold; return null;
+  }
   function addChips(s, n) { s.chips += n; if (n > 0) s.earnedChips += n; }
 
   function login(s, today) {
@@ -432,7 +447,7 @@
       return s;
     } catch (e) { return fresh(); }
   }
-  return { STICKER: STICKER, sticker: sticker, bubble: bubble, fresh: fresh, login: login, bailout: bailout, spendChips: spendChips, addChips: addChips, addGold: addGold, spendGold: spendGold, exchange: exchange, EXCHANGE: EXCHANGE, GEM_CHIPS: GEM_CHIPS, migrate: migrate, throwItem: throwItem, throwCost: throwCost, buy: buy, equip: equip, unequip: unequip, frameOf: frameOf, look: look, cleanLook: cleanLook, frameSee: frameSee, botLook: botLook, weekly: weekly, isNew: isNew, isPlaza: isPlaza, gift: gift, giftable: giftable, bundleReady: bundleReady, PBUNDLES: PBUNDLES, PLAZA: PLAZA, owns: owns, item: item, price: price, featured: featured, bundle: bundle, bundlePrice: bundlePrice, buyBundle: buyBundle, TIERS: TIERS, BUNDLES: BUNDLES, FEAT_OFF: FEAT_OFF, BUNDLE_OFF: BUNDLE_OFF,
+  return { STICKER: STICKER, sticker: sticker, bubble: bubble, fresh: fresh, login: login, bailout: bailout, spendChips: spendChips, addChips: addChips, addGold: addGold, spendGold: spendGold, exchange: exchange, EXCHANGE: EXCHANGE, sellChips: sellChips, SELL: SELL, SELL_DAY: SELL_DAY, GEM_CHIPS: GEM_CHIPS, migrate: migrate, throwItem: throwItem, throwCost: throwCost, buy: buy, equip: equip, unequip: unequip, frameOf: frameOf, look: look, cleanLook: cleanLook, frameSee: frameSee, botLook: botLook, weekly: weekly, isNew: isNew, isPlaza: isPlaza, gift: gift, giftable: giftable, bundleReady: bundleReady, PBUNDLES: PBUNDLES, PLAZA: PLAZA, owns: owns, item: item, price: price, featured: featured, bundle: bundle, bundlePrice: bundlePrice, buyBundle: buyBundle, TIERS: TIERS, BUNDLES: BUNDLES, FEAT_OFF: FEAT_OFF, BUNDLE_OFF: BUNDLE_OFF,
     record: record, quests: quests, chestLeft: chestLeft, openChest: openChest, spin: spin, slotEval: slotEval, slotFree: slotFree,
     emotes: emotes, EMO: EMO, guess: guess, guessFree: guessFree, GUESS: GUESS, weekId: weekId, seeded: seeded, CHEST: CHEST, SLOT: SLOT,
      claim: claim, pack: pack, unpack: unpack,

@@ -65,16 +65,24 @@ test('điểm danh theo lịch tháng, điểm danh bù, mốc tháng và sang t
 test('Poker và Plaza cùng gói đổi Vàng, 1 Vàng = 3.000 Chip', () => {
   const poker = require('./poker/core/economy.js');
   eq(JSON.stringify(poker.EXCHANGE), JSON.stringify(C.EXCHANGE));
+  eq(JSON.stringify(poker.SELL), JSON.stringify(C.SELL)); eq(poker.SELL_DAY, C.SELL_DAY);
   const pack = C.EXCHANGE.find(p => p.id === 'x1');
   eq(pack.gold, 1); eq(pack.chips, 3000);
 });
 
-test('đổi Vàng → Chip một chiều đúng tỉ giá và chặn khi thiếu Vàng', () => {
+test('đổi Vàng → Chip đúng tỉ giá và chặn khi thiếu Vàng', () => {
   const st = C.freshState(); st.gold = 10;
   const ok = C.exchangeLocal(st, 'x5');
-  eq(ok.ok, true); eq(st.gold, 5); eq(st.chips, 36000);
+  eq(ok.ok, true); eq(st.gold, 5); eq(st.chips, 35000);
   const bad = C.exchangeLocal(st, 'x20');
-  eq(bad.ok, false); eq(st.gold, 5); eq(st.chips, 36000);
+  eq(bad.ok, false); eq(st.gold, 5); eq(st.chips, 35000);
+});
+
+test('đổi Chip → Vàng mất 10%, chặn khi thiếu Chip hoặc quá trần ngày', () => {
+  const st = C.freshState(); st.gold = 0; st.chips = 400000;
+  eq(C.sellLocal(st, 's50', 60).ok, false); eq(st.chips, 400000);
+  eq(C.sellLocal(st, 's100', 0).ok, true); eq(st.gold, 100); eq(st.chips, 70000); st.chips = 10000;
+  eq(C.sellLocal(st, 's10', 0).ok, false); eq(st.gold, 100); eq(st.chips, 10000);
 });
 
 test('applyVault nhận số dư và hạn mức từ máy chủ VAULT', () => {

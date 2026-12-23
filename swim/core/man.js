@@ -148,14 +148,20 @@
   const saoMan = (save, id) => dem(save.man[id] || 0), tongSao = save => Object.values(save.man).reduce((a, b) => a + dem(b), 0);
   const moKhoa = (save, id) => id === 1 || !!((save.man[id - 1] || 0) & 1);      // về đích màn trước là mở, không khóa bằng sao
   const manKe = save => { for (const m of MAN) if (!(save.man[m.id] & 1)) return m.id; const c = MAN.find(m => saoMan(save, m.id) < 3); return c ? c.id : MAN.length; };
-  /* gọi một lần khi hết màn (về đích hoặc hết tim). Vàng: mỗi sao mới 1 Vàng, một lần trong đời; hôm nay chạm trần thì phần thiếu trả ở lần sau */
+  /* Vàng Hành trình: lần nào về đích cũng có công bơi theo độ dài màn, cộng 1 Vàng mỗi sao mới (một lần trong đời; hôm nay chạm trần thì phần sao còn thiếu trả ở lần sau).
+     Hết tim khi đã qua nửa đường vẫn được 1, trừ ba màn tập đầu. Săn ngọc theo mốc điểm; buông tay chỉ được khoảng 340 điểm. */
+  const vangVe = m => m.L < 700 ? 1 : m.L < 1500 ? 2 : 3, vangThua = (m, dist) => vangVe(m) > 1 && dist >= m.L / 2 ? 1 : 0;
+  const SAN_MOC = [{diem: 400, gold: 1}, {diem: 700, gold: 2}, {diem: 1000, gold: 3}, {diem: 1300, gold: 4}];
+  const sanVang = d => SAN_MOC.reduce((a, m) => d >= m.diem ? m.gold : a, 0);
+  /* gọi một lần khi hết màn (về đích hoặc hết tim) */
   function ketMan(save, g, day) {
-    const m = g.man, r = {ve: !!g.xong && !g.over, sao: 0, moi: 0, vang: 0, no: 0, mt: doMt(g, m.mt[0]), dat: false}; if (g.daTinh) return r; g.daTinh = true;
+    const m = g.man, r = {ve: !!g.xong && !g.over, sao: 0, moi: 0, vang: 0, no: 0, tran: false, mt: doMt(g, m.mt[0]), dat: false}; if (g.daTinh) return r; g.daTinh = true;
     R.rollDay(save, day); save.games++; save.pearls += g.pearls; save.dist += Math.floor(Math.min(g.dist, m.L)); save.near += g.near || 0; r.dat = r.mt >= m.mt[1];
     if (r.ve) { save.ve++; const b = SAO.dich | (r.dat ? SAO.mt : 0) | (g.hits ? 0 : SAO.sach), cu = save.man[m.id] || 0; r.sao = b; r.moi = b & ~cu; save.man[m.id] = cu | b; r.dau = !cu; }
-    const no = tongSao(save) - save.manTra; if (r.ve && no > 0) { r.vang = Math.max(0, Math.min(no, R.DAILY_GOLD_CAP - save.goldToday)); save.manTra += r.vang; save.goldToday += r.vang; save.gold += r.vang; r.no = no - r.vang; }
+    const cong = r.ve ? vangVe(m) : vangThua(m, g.dist); r.vang = R.traVang(save, cong, day); r.tran = r.vang < cong;
+    const no = tongSao(save) - save.manTra; if (r.ve && no > 0) { const v = R.traVang(save, no, day); save.manTra += v; r.vang += v; r.no = no - v; }
     return r;
   }
-  function ketSan(save, g) { const r = {diem: g.bonus, cu: save.san, moi: false}; if (g.daTinh) return r; g.daTinh = true; save.games++; save.pearls += g.pearls; save.dist += Math.floor(g.dist); save.near += g.near || 0; if (g.bonus > save.san) { save.san = g.bonus; r.moi = true; } return r; }
-  return {CHANG, MAN, CHU, chuMt, doMt, dungDuong, moVan, moSan, SAN_T, lai, SAO, dem, saoMan, tongSao, moKhoa, manKe, ketMan, ketSan};
+  function ketSan(save, g, day) { const r = {diem: g.bonus, cu: save.san, moi: false, vang: 0, tran: false}; if (g.daTinh) return r; g.daTinh = true; save.games++; save.pearls += g.pearls; save.dist += Math.floor(g.dist); save.near += g.near || 0; if (g.bonus > save.san) { save.san = g.bonus; r.moi = true; } const muon = sanVang(g.bonus); r.vang = R.traVang(save, muon, day); r.tran = r.vang < muon; return r; }
+  return {CHANG, MAN, CHU, chuMt, doMt, dungDuong, moVan, moSan, SAN_T, lai, SAO, dem, saoMan, tongSao, moKhoa, manKe, vangVe, vangThua, SAN_MOC, sanVang, ketMan, ketSan};
 });

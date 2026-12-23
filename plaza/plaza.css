@@ -363,9 +363,11 @@ body.calm .pHero::after,body.calm .zCard::after{animation:none;display:none}
 .gsub{margin:0 0 12px;font-size:13px;line-height:1.45;color:var(--gray-2);text-align:center}
 .goldP h3{margin:10px 0 8px;font:700 11px/1 var(--font);letter-spacing:.16em;text-transform:uppercase;color:var(--gold-2)}
 .gxs{display:grid;gap:8px}
+#sellSub{margin:14px 0 8px}
 #stage .gx{display:flex;align-items:center;justify-content:space-between;min-height:46px;padding:0 14px;border-radius:12px;font:800 15px/1 var(--display);
   background:linear-gradient(180deg,rgba(var(--gold-6-rgb),.4),rgba(var(--plum-10-rgb),.7))!important;box-shadow:inset 0 0 0 1px rgba(var(--gold-3-rgb),.6)!important;color:var(--gray-0)}
-.gx span,.gx b{display:flex;align-items:center;gap:6px}
+.gx span,.gx b{display:flex;align-items:center;gap:6px;flex:1}
+.gx b{justify-content:flex-end}
 .gx em{font-style:normal;opacity:.65}
 .gx.poor{opacity:.46}
 .capBox{margin-top:12px;padding:10px 12px;border-radius:12px;font-size:11px;line-height:1.45;color:var(--gold-0);text-align:left;
@@ -455,15 +457,29 @@ html.embed #stage{background:transparent!important;box-shadow:none!important}
 .frAct button{min-height:44px;padding:0 18px;font:800 13px/1 var(--font)}
 .frList.det{max-height:min(560px,calc(var(--sh,800px) - 250px))}
 
-/* bảng điểm Blocks trong tab Bạn bè (chữ nổi, không hộp) */
-.lbTabs{display:flex;flex-wrap:wrap;gap:0 4px;margin:2px 0 4px}
-#stage .lbTabs .lbTab{flex:1 1 30%;min-height:44px;height:44px;padding:0 4px;font-size:11px;background:none;box-shadow:none;border:0;border-radius:0;color:var(--gray-4);border-bottom:2px solid transparent}
+/* bảng Bạn bè và Bảng điểm: cao hết khung, phần đầu đứng yên, danh sách cuộn bên dưới */
+:is(#friendsOvl,#boardOvl){padding-top:calc(12px + env(safe-area-inset-top,0px) / var(--k,1));padding-bottom:calc(8px + env(safe-area-inset-bottom,0px) / var(--k,1))}
+#stage :is(#friendsOvl,#boardOvl)>.panel{align-self:stretch;max-height:none;display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
+#stage :is(#friendsOvl,#boardOvl)>.panel>*{flex:none}
+#stage :is(#friendsOvl .frList,#boardOvl .lbList){flex:1 1 0;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;padding-bottom:28px;-webkit-mask-image:linear-gradient(0deg,transparent,#000 28px);mask-image:linear-gradient(0deg,transparent,#000 28px)}
+/* bảng điểm (chữ nổi, không hộp) */
+.lbP{text-align:left!important}
+.lbBan{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 6px;border:0;background:none;color:var(--gold-0);cursor:pointer}
+.lbBan .ib{width:24px;height:24px}.lbBan b{font:900 18px/1 var(--display)}
+.lbTabs{display:flex;gap:0 2px;margin:0 0 2px}
+#stage .lbTabs .lbTab{flex:1 1 auto;min-width:44px;min-height:44px;height:44px;padding:0 3px;font:700 13px/1 var(--font);letter-spacing:0;text-transform:none;white-space:nowrap;background:none;box-shadow:none;border:0;border-radius:0;color:var(--gray-4);border-bottom:2px solid transparent}
+#stage .lbTabs.lbG .lbTab{flex:1 1 0;font:800 18px/1 var(--display)}
 #stage .lbTabs .lbTab.on{color:var(--gold-2);border-bottom-color:var(--gold-2)}
-.lbRow{display:flex;align-items:center;gap:10px;padding:6px 2px;border-bottom:1px solid rgba(var(--gold-3-rgb),.16)}
-.lbRow i{flex:none;width:20px;font:700 11px/1 var(--font);font-style:normal;color:var(--gold-3);text-align:center}
-.lbRow b{flex:1;min-width:0;font:700 13px/1.2 var(--font);color:var(--gray-0);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lbRow span{flex:none;font:700 13px/1 var(--font);color:var(--gold-2)}
-.lbRow.me b{color:var(--gold-2)}
+.lbList{margin-top:8px}
+.lbRow{display:flex;align-items:center;gap:10px;min-height:56px;padding:0 4px;border-bottom:1px solid rgba(var(--gold-3-rgb),.16)}
+.lbRow i{flex:none;width:28px;font:800 18px/1 var(--display);font-style:normal;color:var(--gray-3);text-align:center}
+.lbRow.h1 i{color:#ffd45e;font-size:24px}.lbRow.h2 i{color:#dfe7f2;font-size:22px}.lbRow.h3 i{color:#e39a5f;font-size:22px}
+.lbRow .av{flex:none;width:40px;height:40px;border-radius:50%;background:center/cover;box-shadow:0 0 0 1.5px rgba(var(--gold-2-rgb),.55)}
+.lbRow b{min-width:0;font:700 15px/1.3 var(--font);color:var(--gray-0);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbRow small{flex:none;font:600 13px/1 var(--font);color:var(--gold-3)}
+.lbRow em{flex:none;margin-left:auto;font:800 17px/1 var(--display);font-style:normal;color:var(--gold-1);font-variant-numeric:tabular-nums}
+.lbRow.me b,.lbRow.me em{color:var(--gold-2)}
+html body #stage #lbMoi:not(#_#_#_#_#_){display:block;min-height:44px;margin:4px auto 0;padding:0 16px;background:none!important;border:0!important;box-shadow:none!important;color:var(--gold-1)!important;font:800 15px/1 var(--font)}
 
 #stage .qAll{display:block;width:100%;min-height:44px;margin:6px 0 4px;font-size:13px}
 #stage .qAll[hidden]{display:none}

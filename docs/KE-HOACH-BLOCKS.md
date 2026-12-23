@@ -118,6 +118,7 @@ Giữ nguyên nguyên tắc: Vàng là tiền quý chung cả Plaza, chỉ Marat
 - **Đợt D xong** (`lpz-v208`): chế độ **Đấu bot** — hàng rác (Tetris gửi 4, T-spin đôi 4, +1 liên tiếp, +combo, sạch bàn 10; xóa hàng thì trừ rác đang chờ trước; trồi lên khi khối khóa không ăn hàng, tối đa 8 hàng/lần, một lỗ hổng); bot 3 mức (`blocks/core/bot.js`, chỉ nhìn bàn của chính nó); bàn bot thu nhỏ ở cột phải, thanh rác đỏ bên trái bàn. Đo trên 20 ván mô phỏng mỗi cặp: Khó thắng Dễ 19/20, Vừa thắng Dễ 17/20, Khó thắng Vừa 15/20. **Không có Vàng** (đề nghị tạm, chờ Sếp chốt); có 2 thành tích: thắng bot Vừa/Khó +3, thắng bot Khó +6.
 - **Quyết định của Sếp 22/12**: Thử thách ngày và Đấu bot CÓ Vàng (đã sửa). Thử thách ngày theo mốc điểm như Marathon; Đấu bot thắng Dễ/Vừa/Khó +1/+2/+3, tối đa 3 trận thưởng/ngày; tất cả nằm trong trần chung 35 Vàng/ngày. Giá bộ ngọc: Neon 30, Kim loại 40 (em chốt).
 - **Đợt C còn lại xong** (`lpz-v209`): bộ ngọc Neon/Kim loại vẽ bằng canvas, mua ở Trang trí bàn.
+- **Quyết định của Sếp 23/12** (thay mức Vàng 22/12): mọi chế độ đều có Vàng, trần Blocks 100/ngày. Bảng thưởng ở `docs/KINH-TE-VANG.md`.
 - **Bảng điểm bạn bè xong** (`lpz-v210`): tab Bạn bè của Plaza có bảng Marathon / Hôm nay / Sprint / Ultra gồm cả mình; server lọc thêm khóa `bs bu bd by` (đã deploy, Worker `a85ef12e`). Không cần cột server riêng, dùng thống kê công khai sẵn có.
 - **Đợt E (một phần)** (`lpz-v211`): nhạc thích ứng — bàn sắp đầy thì nhạc nền nhỏ đi 40% và nhanh thêm 5%, cấp cao nhạc nhanh dần. Chưa làm: đấu 1v1 online (cần phòng mới ở server, để sau nếu Sếp muốn).
 
@@ -128,3 +129,8 @@ Giữ nguyên nguyên tắc: Vàng là tiền quý chung cả Plaza, chỉ Marat
 3. **Mốc Vàng hiện sẵn** (bốn mốc), bỏ nút "Xem mốc thưởng".
 4. **Bàn chơi to theo máy**: `vuaBan()` đặt `--bs` từ 1 tới 1,18 theo chiều cao trống (có khung mua: 0,9 tới 1, vì khung chiếm chỗ cột bên).
 5. Không đổi luật chơi, luật Vàng, cách vuốt.
+
+- **Đấu bạn 1-1 online (23/12/2026)**: ô Đấu bot → **Bạn bè** → Mở phòng đấu; mời bạn đang online hoặc gửi link `?dau=MÃ`. Luật chơi ở máy từng người, máy chủ (`server/src/duel.js`, DO `DuelRoom`) giữ phòng, dãy khối chung, tổng rác và kết quả. Phía máy chơi: `blocks/game/dau.js`.
+  - Hai người cùng dãy khối, cứ 20 giây lên một cấp, không tạm dừng, **không có Vàng** (máy chủ không kiểm được từng nước đi). Rớt mạng được chờ tổng 20 giây mỗi ván, quá thì xử thua.
+  - Rác gửi theo tổng nên nối lại không mất, không cộng trùng. Máy chơi hỏi máy chủ 5 giây một lần, 11 giây không trả lời thì tự nối lại; 12 giây không thấy bàn đối thủ thì nhờ máy chủ xem họ còn nối không (`im`).
+  - Kiểm: `node server/test-duel.mjs`; `node tools/thu-dau.js <thư-mục-ảnh> [rộngxcao] [lệch-cổng] [vi|en]` (hai Chrome, máy chủ thử riêng).
