@@ -27,3 +27,11 @@ Opus: cửa, camera, vẽ, cân số, duyệt và gộp. Sonnet (phiên phụ): 
 
 ## 5. Giới hạn
 Không đổi máy chủ. Khung xem bạn chơi vẫn chạy. Lưu cũ `lpVuaState` đọc được. Lên web xin Sếp từng lần.
+
+## 6. Đợt 2 đã làm, số đo (400 ván mỗi mức tay, so với bản `lpz-v387`)
+- Cá mình trên màn: 14,7% lúc vào bậc 1, 29,3% lúc đầy bậc 5, Vua 33% (bản cũ 14,7%, 23,5%, 21,9%).
+- Thắng: người mới 8% (cũ 10%), vừa tay 75% (cũ 78%), giỏi 100% (cũ 100%). Vàng mỗi ván 3,09 / 6,13 / 6,99 (cũ 3,16 / 6,24 / 7,00).
+- Để cân lại: Vua bơi nhanh hơn 22% và có bốn tim; Chúa vực lao ngắn hơn, báo trước nhát thứ hai lâu hơn; cá dữ há miệng lâu hơn một chút; bậc 4, 5 bớt cá dữ.
+- **Luật công bằng:** miệng cá dữ ở ngoài màn thì không lao; vừa lộ ra thì người chơi phải thấy ít nhất 0,4 giây rồi nó mới lao.
+- Phim ngắn (`canh` ở `vua.js`, `phim` ở `vua-ve.js`): hóa Vua 3,5 giây, hạ Chúa vực 3,4 giây, bị nuốt 1 giây; chạm để bỏ qua; giảm chuyển động và khung xem bạn chơi thì không chiếu.
+- Điểm vừa ăn gom thành một số trên đầu cá, không rải khắp màn.

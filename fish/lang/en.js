@@ -509,6 +509,8 @@ LpLang.add({
   "Vua Rạn": "Reef King",
   "VUA RẠN": "REEF KING",
   "CUỒNG ĂN": "FRENZY",
+  "Cuồng ăn": "Frenzy",
+  "CHÚA VỰC": "ABYSS LORD",
   "Ba con nhỏ bơi theo, tự đi ăn giúp bạn.": "Three little ones follow and hunt for you.",
   "Hút mồi nhỏ ở trước miệng.": "Sucks in small prey ahead.",
   "Lướt là cắn được cá to bằng mình, húc cá dữ thì nó choáng.": "Dash to bite fish your size and stun predators.",

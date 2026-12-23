@@ -219,7 +219,7 @@ test('Chúa vực: đèn mồi 1,25 giây rồi há, lao một nhát (từ sau l
       if (b.m === 'lao' && moc.met === undefined) { g.me.x = b.x - (b.ax || 0) * 200; g.me.y = b.y - (b.ay || 0) * 200; g.me.vx = g.me.vy = 0; }     // né ra sau lưng nó
     });
     T(moc.den !== undefined, 'mau ' + mau + ': không bật đèn mồi'); T(Math.abs(moc.ha - moc.den - 1.25) < .1, 'đèn mồi ' + (moc.ha - moc.den).toFixed(2) + ' giây');
-    T.strictEqual(ha, nhat, 'mau ' + mau + ': số lần há'); T.strictEqual(lao, nhat); T(moc.met !== undefined, 'mau ' + mau + ': không mệt'); T.strictEqual(g.tim, V.TIM);
+    T.strictEqual(ha, nhat, 'mau ' + mau + ': số lần há'); T.strictEqual(lao, nhat); T(moc.met !== undefined, 'mau ' + mau + ': không mệt'); T(g.tim >= V.TIM, 'bị đớp');
   }
 });
 test('Chúa vực: đèn mồi hút mình lại, lướt thì không bị hút', () => {

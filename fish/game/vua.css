@@ -20,12 +20,16 @@ html body.vuaB #stage #hud button{width:46px;height:46px;padding:0;display:grid;
 .vuaB .xu{display:inline-block;width:26px;height:26px;background:url(../../img/gold.webp) center/contain no-repeat}
 .vuaB #tim.nay{animation:vuaLac .4s}
 .vuaB #diem{grid-column:3;grid-row:1;font:800 30px/1 var(--display);text-shadow:var(--bong);font-variant-numeric:tabular-nums}
-.vuaB #lon{grid-column:1/6;grid-row:2;margin:0 12px;height:6px;border-radius:3px;background:#02121ea8;position:relative;overflow:hidden}
-.vuaB #lon i,.vuaB #lon u{position:absolute;inset:0;border-radius:3px;transform-origin:left;transform:scaleX(0)}
-.vuaB #lon i{background:linear-gradient(#fff0b0,#f0b53c)}
-.vuaB #lon u{top:auto;height:2px;background:#ff7a3c}
-.vuaB #lon.vuc i{background:linear-gradient(#d9a6ff,#7c3fd0)}
-.vuaB #lon.cuong u{height:6px;background:linear-gradient(#ffd08a,#ff6a2a)}
+.vuaB #lon{grid-column:1/6;grid-row:2;margin:0 12px;height:14px;display:flex;align-items:center;gap:5px}
+.vuaB #lon span{position:relative;height:8px;border-radius:4px;background:#02121eb0;overflow:hidden;box-shadow:0 1px 3px #0008}
+.vuaB #lon .thLon{flex:1}.vuaB #lon .thCuong{width:92px}
+.vuaB #lon svg{width:17px;height:17px;margin-left:5px;fill:#ff9a4d;filter:drop-shadow(0 1px 1px #000)}
+.vuaB #lon i{position:absolute;inset:0;border-radius:4px;transform-origin:left;transform:scaleX(0);background:linear-gradient(#fff0b0,#f0b53c)}
+.vuaB #lon .thCuong i{background:linear-gradient(#ffb980,#f0622a)}
+.vuaB #lon.cuong svg{fill:#ffe08a;animation:vuaLua .3s ease-in-out infinite alternate}.vuaB #lon.cuong .thCuong i{background:linear-gradient(#fff0b0,#ff8a2a)}
+/* đánh Chúa vực: cả thanh là sức của nó, chia ba nấc */
+.vuaB #lon.vuc :is(svg,.thCuong){display:none}.vuaB #lon.vuc i{background:linear-gradient(#d9a6ff,#7c3fd0)}
+.vuaB #lon.vuc .thLon::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0000 33%,#02121e 33% 33.8%,#0000 33.8% 66.3%,#02121e 66.3% 67.1%,#0000 67.1%)}
 .vuaB #stage:not([data-man=choi]):not([data-man=dung]):not([data-man=loai]) :is(#tim,#diem,#dung,#lon){display:none}
 .vuaB #stage[data-man=choi] #lui,.vuaB #stage:is([data-man=dung],[data-man=loai]) :is(#lui,#dung){visibility:hidden}
 .vuaB #stage[data-man=choi] #tim{grid-column:1/3}
@@ -34,7 +38,10 @@ html body.vuaB #stage #hud button{width:46px;height:46px;padding:0;display:grid;
 .vuaB #man{position:absolute;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(64px + var(--sat)) 22px calc(22px + var(--sab));text-align:center;text-shadow:var(--bong);background:#020d18d0}
 .vuaB #stage:not([data-man=choi]) #man{display:flex;animation:vuaMo .25s}
 .vuaB #stage[data-man=chon] #man{justify-content:flex-end;gap:8px;background:linear-gradient(#02081800 48%,#02081878 66%,#020818b8),url(../vua/hero.webp) 20% center/cover #020818}
-.vuaB #stage:is([data-man=loai],[data-man=het]) #man{background:#020d18e8}
+.vuaB #stage[data-man=het] #man{background:#020d18e0}
+/* chọn loài: cá mình vẫn ở giữa biển, tỏa sáng; chữ ở trên, hai loài ở dưới */
+.vuaB #stage[data-man=loai] #man{justify-content:space-between;padding-top:calc(92px + var(--sat));background:linear-gradient(#020d18b0,#020d1800 30%,#020d1800 52%,#020d18c0 72%)}
+.vuaB .dauLoai{display:grid;justify-items:center;gap:6px}
 .vuaB h1{margin:0;font:800 42px/1.05 var(--display);color:#ffeeb8}
 .vuaB h2{margin:0;font:800 23px/1.15 var(--display);color:#ffeeb8}
 .vuaB #man p{margin:0;max-width:380px;font-size:16px;line-height:1.42;color:#e4f2f8}
@@ -64,6 +71,7 @@ html body.vuaB #stage #man .loai:active{transform:scale(.95)}
 .vuaB .loai b{font:800 23px/1.1 var(--display);color:#ffeeb8}
 .vuaB .loai span{font:600 15px/1.35 var(--font);color:#e4f2f8}
 @keyframes vuaDau{0%{opacity:1}100%{opacity:0}}
+@keyframes vuaLua{to{transform:scale(1.2)}}
 @keyframes vuaLac{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 @keyframes vuaHien{from{opacity:0;transform:translateY(-6px)}}
 @keyframes vuaMo{from{opacity:0}}
