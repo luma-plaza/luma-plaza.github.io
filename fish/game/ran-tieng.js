@@ -1,7 +1,7 @@
 /* LUMA REEF — Giữ Rạn: âm thanh. Tiếng: audio/tieng-ran.m4a (tools/lam_tieng_ran.py) cộng vài tiếng chung của Reef (audio/tieng.m4a).
    Nhạc hai bài: thong thả (ran-choi) và lúc có thú dữ (ran-nguy), chuyển qua lại theo ván. Mọi thứ chạy trong WebAudio nên iPhone không chặn từng thẻ audio;
    mỗi lần chạm đều thử mở lại nếu máy đã tắt tiếng (nghe điện thoại, đổi ứng dụng).
-   RanTieng.play(tên, {x: 0..1, to, cao, tre, vang}) · .not(...) · .canh('chon'|'choi'|'nguy'|'dung'|'het') · .be(id) · .nhun(độ, giây) · .tinh() cho bài thử. */
+   RanTieng.play(tên, {x: 0..1, to, cao, tre, vang}) · .not(...) · .chuong(1..5, tần số, {x, to, tre}) chuông ngọc · .canh('chon'|'choi'|'nguy'|'dung'|'het') · .be(id) · .nhun(độ, giây) · .tinh() cho bài thử. */
 window.RanTieng = (() => {
   'use strict';
   const XEM = !!window.LumaXem, kep = (x, a, b) => x < a ? a : x > b ? b : x;
@@ -74,5 +74,20 @@ window.RanTieng = (() => {
   }
   /* một nốt ngắn: chồng lên tiếng thật để ngọc nghe thành giai điệu */
   function not(f, d, kieu, v, truot, tre, x) { const to = vTieng(); if (!to || !ac || ac.state !== 'running' || document.hidden) return; const t0 = ac.currentTime + (tre || 0), o = ac.createOscillator(), g = ngo(x, 1); o.type = kieu || 'sine'; o.frequency.setValueAtTime(f, t0); if (truot) o.frequency.exponentialRampToValueAtTime(truot, t0 + d); g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime((v || .06) * to, t0 + .006); g.gain.exponentialRampToValueAtTime(.0001, t0 + d); o.connect(g); o.start(t0); o.stop(t0 + d + .02); }
-  return {play, not, canh, be, nhun, duc, mo, tinh: () => ({ac: ac ? ac.state : '', canh: canhNay, vong: Object.keys(vong), kho: Object.keys(kho), lech: Object.keys(lech)}), get ac() { return ac; }, get ra() { return tong; }};
+  /* chuông ngọc: dựng sẵn một lần cho mỗi loại rồi đổi cao độ khi phát. Mỗi thành phần: [bội âm, độ to, thời gian tắt, trễ].
+     1 trắng: thủy tinh trong, ngắn · 2 vàng: chuông ấm, dày, có tiếng leng keng theo sau · 3 hồng ngọc: hai nốt óng · 4 kim cương: chùm hạt li ti rải lên · 5 hạt chạm đáy cát */
+  const GOC = 523.25, CH = {}, KIEU = [null,
+    [[1, 1, .16], [2, .35, .1], [2.76, .5, .07], [5.4, .22, .035], [8.9, .1, .015]],
+    [[1, 1, .3], [1.004, .5, .34], [2, .55, .2], [3.01, .4, .14], [4.2, .25, .08], [5.43, .2, .05], [1.5, .55, .26, .07], [3, .32, .15, .07], [4.52, .2, .06, .07]],
+    [[1, 1, .3], [2, .5, .22], [2.76, .3, .1], [1.25, .7, .32, .06], [2.5, .4, .2, .06], [1.5, .7, .4, .12], [3, .4, .22, .12], [6.1, .14, .05, .12]],
+    [[1, .9, .34], [2, .5, .26], [1.5, .6, .3, .05], [2, .6, .32, .1], [3, .5, .3, .15], [4, .42, .3, .2], [6, .26, .22, .25], [8, .16, .16, .3], [5.4, .2, .06]],
+    [[.5, 1, .03], [1.37, .5, .02], [2.9, .3, .012]]];
+  function dungChuong(k) {
+    if (CH[k]) return CH[k]; const sr = ac.sampleRate, ds = KIEU[k], n = Math.ceil(sr * Math.min(1.5, Math.max(...ds.map(q => q[2] * 5 + (q[3] || 0))))), b = ac.createBuffer(1, n, sr), d = b.getChannelData(0); let to = 0;
+    for (const [boi, v, tat, tre] of ds) { const w = 2 * Math.PI * GOC * boi / sr, i0 = Math.round((tre || 0) * sr); for (let i = i0; i < n; i++) { const s = (i - i0) / sr; d[i] += Math.sin(w * (i - i0)) * v * Math.min(1, s / .0025) * Math.exp(-s / tat); } }
+    for (let i = 0; i < n; i++) to = Math.max(to, Math.abs(d[i])); const ria = Math.min(n, sr * .03 | 0); for (let i = 0; i < n; i++) d[i] *= (i > n - ria ? (n - i) / ria : 1) / to; return CH[k] = b;
+  }
+  const TO_CH = [0, .15, .19, .21, .21, .07];
+  function chuong(k, f, o) { o = o || {}; const v = vTieng(); if (!v || !ac || ac.state !== 'running' || document.hidden) return false; const s = ac.createBufferSource(); s.buffer = dungChuong(k); s.playbackRate.value = f / GOC; s.connect(ngo(o.x, v * TO_CH[k] * (o.to || 1))); s.start(ac.currentTime + (o.tre || 0)); return true; }
+  return {play, not, chuong, canh, be, nhun, duc, mo, tinh: () => ({ac: ac ? ac.state : '', canh: canhNay, vong: Object.keys(vong), kho: Object.keys(kho), lech: Object.keys(lech)}), get ac() { return ac; }, get ra() { return tong; }};
 })();
