@@ -1,4 +1,4 @@
-# LUMA SLICE: thiết kế (23/12/2026, CHỜ SẾP DUYỆT)
+# LUMA SLICE: thiết kế (23/12/2026, SẾP DUYỆT 23/12 kèm hai chỉnh sửa: khung vùng chém, đường vào tự do)
 
 ## 1. Vì sao và mục tiêu
 Sếp muốn mượn ý tưởng game chém hoa quả làm game con thứ 6 của Plaza: giữ cái hay, nâng cấp, bỏ cái dở.
@@ -63,11 +63,11 @@ Trần 100 Vàng/ngày chung cho cả game. Mốc điểm chốt bằng máy t�
 - `slice/core/slice.js`: luật thuần, có hạt giống, bước cố định 1/60 giây, tọa độ 2D rộng 450. Không chạm DOM nên máy tự chơi và bài thử chạy được trong Node.
 - `slice/game/`: đầu vào, dựng hình 3D, cắt khối, nước quả, tiếng, giao diện. 3D chỉ vẽ lại trạng thái của lõi.
 - Vuốt lấy đủ điểm trung gian (`getCoalescedEvents`), xét cả đoạn thẳng giữa hai điểm để vuốt nhanh không lọt quả.
-- **Vuốt sát mép:** điện thoại coi vuốt từ mép là Back, dễ dừng ván oan. Quả chỉ bay ở vùng giữa, cách mỗi mép ít nhất 36px; Back trong ván vẫn là tạm dừng.
+- **Vuốt sát mép:** điện thoại coi vuốt từ mép là Back, dễ dừng ván oan. Quả chỉ bay ở vùng giữa, cách mỗi mép ít nhất 36px. Vùng chém có khung nhìn thấy được (hai vạch sáng mảnh hai bên) để người chơi biết đừng vuốt ra ngoài (ý Sếp); phần vuốt ngoài khung không cắt. Back trong ván vẫn là tạm dừng.
 - Mức đồ họa theo `kit/gfx.js`. Mục tiêu 60 khung hình/giây; khối quả, giọt nước dùng lại từ kho sẵn thay vì tạo mới mỗi nhát.
 
 ## 7. Nối vào Plaza
-- **Sảnh 3D:** quầy bar có đĩa quả và con dao vàng. Phòng đã đông (12 khu) nên vị trí chốt bằng ảnh chụp thử ba cỡ. Chạm vào: camera lao tới, một nhát chém xẻ màn hình để vào game.
+- **Sảnh 3D:** Sếp cho tự chọn: quầy bar hoặc vật khác, được đổi hình dáng, diện tích các khu đang có, hoặc làm đường vào kiểu khác. Phòng đã đông (12 khu) nên chụp thử vài cách ở ba cỡ rồi chốt. Chạm vào: camera lao tới, một nhát chém xẻ màn hình để vào game.
 - **Sảnh 2D:** thêm một thẻ game.
 - Vàng chung, Bảng điểm (điểm Vô tận, điểm 60 giây, đợt xa nhất), hoạt động bạn bè, xem bạn chơi, đường lui, gợi ý, hướng dẫn, chạy offline.
 - **Nhiệm vụ ngày:** giữ 5 việc, mỗi ngày chọn 5 trong 6 game, để tổng Vàng nhiệm vụ không tăng.
@@ -79,7 +79,7 @@ Trần 100 Vàng/ngày chung cho cả game. Mốc điểm chốt bằng máy t�
 | **1. Bản chơi thử:** Vô tận, 4 quả, cầu gai, 4 phép, 1 trùm; chưa có ở sảnh | Lõi luật, cảm giác chém, cắt khối 3D | Bài thử lõi, máy tự chơi |
 | *Dừng: Sếp chém thử trên điện thoại* | Chỉnh theo lời Sếp | |
 | **2. Đủ game:** đủ quả, 12 phép, 3 chế độ, Vàng, tiếng, nhạc | Phép, trùm, cân độ khó và Vàng | Màn chọn chế độ, màn kết quả, hướng dẫn, bản dịch Anh |
-| **3. Vào Plaza** | Quầy bar 3D, cảnh chuyển, duyệt cuối | Thẻ 2D, nhiệm vụ, bảng điểm, bạn bè, xem bạn chơi, offline |
+| **3. Vào Plaza** | Đường vào ở Sảnh 3D, cảnh chuyển, duyệt cuối | Thẻ 2D, nhiệm vụ, bảng điểm, bạn bè, xem bạn chơi, offline |
 
 Làm ở nhánh và thư mục riêng, vì thư mục chính đang có việc dở của phiên khác. Mọi phần phiên phụ làm đều được Opus xem lại và chạy thử trước khi gộp.
 
