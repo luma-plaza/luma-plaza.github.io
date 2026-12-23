@@ -277,14 +277,14 @@
   const dayInt = () => parseInt(today().replace(/-/g, ''), 10);
   const tuanInt = () => { const d = new Date(today() + 'T00:00:00Z'); return parseInt(new Date(d - (d.getUTCDay() + 6) % 7 * 864e5).toISOString().slice(0, 10).replace(/-/g, ''), 10); };      // thứ Hai của tuần này
   let frBoard = 'bb';
-  const BOARDS = [['bb', 'Blocks'], ['bd', 'Blocks hôm nay'], ['bs', 'Sprint'], ['bu', 'Ultra'], ['sb', 'Swim'], ['sd', 'Swim hôm nay'], ['hd', 'Bonbon hôm nay'], ['ht', 'Tiệm Bonbon tuần này']], NGAY = { bd: 'by', sd: 'sy', hd: 'hy', ht: 'hw' };   // bảng theo ngày: khóa giữ ngày của điểm đó
+  const BOARDS = [['bb', 'Blocks'], ['bd', 'Blocks hôm nay'], ['bs', 'Sprint'], ['bu', 'Ultra'], ['sb', 'Swim'], ['sd', 'Swim hôm nay'], ['nr', 'Nước rút'], ['sn', 'Săn ngọc'], ['sh', 'Sao Hành trình'], ['hd', 'Bonbon hôm nay'], ['ht', 'Tiệm Bonbon tuần này']], NGAY = { bd: 'by', sd: 'sy', hd: 'hy', ht: 'hw' };   // bảng theo ngày: khóa giữ ngày của điểm đó
   // bảng điểm: bạn bè + mình, xếp theo chỉ số đang chọn (Sprint: thời gian ngắn hơn là hạng cao hơn)
   function boardHtml(friends) {
     const me = Object.assign({ name: heroName() === 'Bạn' ? 'Bạn' : heroName() + ' (bạn)', me: 1 }, myStats()), day = dayInt();
     const val = p => { const s = p.me ? p : (p.s || {}); return NGAY[frBoard] && s[NGAY[frBoard]] !== (frBoard === 'ht' ? tuanInt() : day) ? 0 : (s[frBoard] | 0); };
     const rows = [me].concat(friends).map(p => ({ name: p.me ? p.name : p.name, me: p.me, v: val(p) })).filter(r => r.v > 0);
-    rows.sort((a, b) => frBoard === 'bs' ? a.v - b.v : b.v - a.v);
-    const fmt = v => frBoard === 'bs' ? Math.floor(v / 6000) + ':' + String(Math.floor(v / 100) % 60).padStart(2, '0') + '.' + String(v % 100).padStart(2, '0') : C.fmt(v);
+    rows.sort((a, b) => frBoard === 'bs' || frBoard === 'nr' ? a.v - b.v : b.v - a.v);
+    const fmt = v => frBoard === 'bs' || frBoard === 'nr' ? Math.floor(v / 6000) + ':' + String(Math.floor(v / 100) % 60).padStart(2, '0') + '.' + String(v % 100).padStart(2, '0') : C.fmt(v);
     const tabs = BOARDS.map(([k, n]) => `<button class="lbTab${k === frBoard ? ' on' : ''}" data-lb="${k}">${n}</button>`).join('');
     const body = rows.length ? rows.slice(0, 10).map((r, i) => `<div class="lbRow${r.me ? ' me' : ''}"><i>${i + 1}</i><b>${esc(r.name)}</b><span>${fmt(r.v)}</span></div>`).join('')
       : '<p class="frEmpty">Chưa ai có kết quả ở mục này.</p>';
@@ -293,7 +293,7 @@
   function myStats() {
     try {
       const p = plazaProgress(), P = LQ && LQ.profile(localStorage, today()), c = P ? P.cur : {};
-      return { ph: c['poker.hand'] || 0, pw: c['poker.win'] || 0, pc: (readSW() ? Math.floor(readSW().chips) : (p.pk && p.pk.chips) || 0), bb: c['blocks.best'] || 0, bl: c['blocks.lines'] || 0, sb: c['swim.best'] || 0, sp: c['swim.pearls'] || 0,
+      return { ph: c['poker.hand'] || 0, pw: c['poker.win'] || 0, pc: (readSW() ? Math.floor(readSW().chips) : (p.pk && p.pk.chips) || 0), bb: c['blocks.best'] || 0, bl: c['blocks.lines'] || 0, sb: c['swim.best'] || 0, sp: c['swim.pearls'] || 0, nr: Math.floor((c['swim.nr'] || 0) / 10), sn: c['swim.san'] || 0, sh: c['swim.sao'] || 0,
         rl: c['reef.level'] || 0, rs: c['reef.sold'] || 0, ad: P ? P.ach.done : 0, aa: P ? P.ach.all : 0, ...blocksBoardStats() };
     } catch (e) { return {}; }
   }

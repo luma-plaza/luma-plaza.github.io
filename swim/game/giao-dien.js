@@ -7,13 +7,17 @@ import { owned, pickId, powerOf, FISH_COL, K_PICK, paintFish } from 'swim/ca';
 
 const hearts = $('hearts');
 function paintHearts() {
+  if (S.g && S.g.man && S.g.man.san) { const h = '<b class="sanT">' + LpIc('clock') + Math.max(0, Math.ceil(S.g.man.san - S.g.t)) + '</b>'; if (h !== timCu) hearts.innerHTML = timCu = h; return; }
   const n = S.g ? S.g.hearts : R.HEARTS; let h = '';
   for (let i = 0; i < R.HEARTS; i++) h += '<svg class="' + (i < n ? '' : 'lost') + '"><use href="#i-heart"/></svg>';
   if (h !== timCu) hearts.innerHTML = timCu = h;
 }
 let timCu = '', scCu = -1, vangCu = '';
 const chuCu = {}, ghi = (id, v) => { if (chuCu[id] !== v) { chuCu[id] = v; $(id).textContent = v; } };      // chỉ ghi lên trang khi chữ đổi
+const donVi = document.querySelector('.rnMeters small'), ghiDv = t => { if (chuCu.dv !== t) donVi.textContent = chuCu.dv = t; };
 function updateHud() {
+  const m = S.g && S.g.man; ghiDv(m ? m.san ? 'ĐIỂM' : 'MÉT NỮA' : 'MÉT');
+  if (m) { ghi('pearls', S.g.pearls); ghi('meters', fmt(m.san ? S.g.bonus : Math.max(0, Math.ceil(m.L - S.g.dist)))); if (m.san) paintHearts(); scCu = -1; if (S.mode !== 'play') $('goldNum').textContent = fmt(readWallet().gold); return; }
   const sc = S.g ? R.score(S.g) : 0; ghi('pearls', S.g ? S.g.pearls : 0); const vk = save.goldToday + '|' + (S.mode === 'play' ? '' : readWallet().gold); if (sc === scCu && vk === vangCu) return; scCu = sc; vangCu = vk; const nt = R.nextTier(sc), prev = R.REWARD_TIERS.filter(t => t.score <= sc).pop();
   ghi('meters', fmt(sc));
   const from = prev ? prev.score : 0;
@@ -57,24 +61,26 @@ function pickerHtml() {
   o.addEventListener('pointerdown', e => { v = stage.classList.contains('cho') ? {x: e.clientX, y: e.clientY} : null; });
   o.addEventListener('pointerup', e => { if (!v) return; const dx = e.clientX - v.x, dy = e.clientY - v.y; v = null; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.4) doiCa(dx < 0 ? 1 : -1); }); }
 /* thẻ chế độ: mỗi thẻ một cảnh chụp từ chính game (img/cd-*.webp); chọn thẻ thì phần giới thiệu đổi theo, nút vàng bắt đầu chế độ đó */
-const CD = [['xa', 'Bơi xa', 1], ['dua', 'Đua cá', 1], ['nr', 'Nước rút'], ['ngay', 'Thử thách ngày', 1]], MUC = ['Dễ', 'Vừa', 'Khó'];
+const MN = window.SWIM_MAN, CD = [['xa', 'Bơi xa', 1], ['man', 'Hành trình', 1], ['dua', 'Đua cá', 1], ['nr', 'Nước rút'], ['san', 'Săn ngọc'], ['ngay', 'Thử thách ngày', 1]], MUC = ['Dễ', 'Vừa', 'Khó'];
 function cdInfo() {
   const row = arr => arr.join('<i>·</i>'), DU = window.SWIM_DUA;
   if (save.cheDo === 'dua') { const con = DU.conThuong(save, todayIso()), cap = save.dua.cap; return '<div class="duaMuc" role="group" aria-label="Mức đối thủ">' + MUC.map((m, i) => '<button type="button" data-cap="' + i + '" class="' + (i === cap ? 'on' : '') + '" aria-pressed="' + (i === cap) + '">' + m + '<i class="cdV">' + DU.GOLD[i] + '</i></button>').join('') + '</div><p>Đua ' + fmt(DU.DUA_L) + ' m, bơi sát đuôi để được hút theo</p><p class="mo">' + (con ? 'Về nhất có Vàng, hôm nay còn ' + con + ' trận' : 'Hôm nay đã nhận đủ 3 trận có thưởng') + '</p>'; }
+  if (save.cheDo === 'man') { const m = MN.MAN[S.manNay() - 1]; return '<p class="to"><span>Màn ' + m.id + '</span> · <span>' + m.ten + '</span></p><p><span>' + MN.CHANG[m.chang].ten + '</span> · <span>' + MN.chuMt(m) + '</span></p><button type="button" class="cdMap" id="mapBtn">Bản đồ · ' + MN.tongSao(save) + '/90 sao</button>'; }
+  if (save.cheDo === 'san') return '<p class="to">' + (save.san ? 'Kỷ lục ' + fmt(save.san) + ' điểm' : 'Chưa có kỷ lục') + '</p><p>60 giây nhặt ngọc, liền mạch thì nhân tới ×4</p><p class="mo">Va không mất tim nhưng mất chuỗi</p>';
   if (save.cheDo === 'nr') return '<p class="to">' + (save.nr ? 'Kỷ lục ' + S.giay(save.nr / 1000) + ' giây' : 'Chưa có kỷ lục') + '</p><p>Bơi ' + fmt(DU.NR_L) + ' m thật nhanh, đường luôn như cũ</p><p class="mo">' + (save.nr ? 'Bóng mờ là lần nhanh nhất của bạn' : 'Bơi xong một lần sẽ có bóng mờ để đua') + '</p>';
   if (save.cheDo === 'ngay') return '<p class="to">' + (R.dailyAvailable(save, todayIso()) ? 'Hôm nay chưa bơi' : 'Hôm nay ' + fmt(save.daily.score) + ' m') + '</p><p>Mọi người cùng một đường, mỗi ngày một lượt</p><p class="mo">Vàng tính theo quãng đường như Bơi xa</p>';
   return '<p class="to">Kỷ lục ' + fmt(save.best) + ' m</p><p class="moc">' + row(R.REWARD_TIERS.map(t => '<span>' + fmt(t.score) + ' m <b>+' + t.gold + '</b></span>')) + '</p><p class="moc">' + row(R.PEARL_TIERS.map(t => '<span>' + t.pearls + ' ngọc <b>+' + t.gold + '</b></span>')) + '</p>';
 }
 function chonCd(id) {
   save.cheDo = id; persist(); document.querySelectorAll('[data-cd]').forEach(b => { const on = b.dataset.cd === id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-  $('cdInfo').innerHTML = cdInfo(); $('caChon').innerHTML = pickerHtml(); noiCa(); if (id === 'dua') S.napCaDua();
+  $('cdInfo').innerHTML = cdInfo(); $('caChon').innerHTML = pickerHtml(); noiCa(); if (id === 'dua') S.napCaDua(); if ($('mapBtn')) $('mapBtn').onclick = () => S.banDo();
   document.querySelectorAll('[data-cap]').forEach(b => b.onclick = () => { save.dua.cap = +b.dataset.cap; Snd('lane'); buzz(6); chonCd('dua'); });
 }
 function showReady() {
-  if (S.duaDon) S.duaDon(); S.mode = 'ready'; musicSet(false); S.chet = 0; stage.classList.remove('chet'); R.rollDay(save, todayIso());
+  if (S.duaDon) S.duaDon(); S.manId = 0; S.mode = 'ready'; musicSet(false); S.chet = 0; stage.classList.remove('chet'); R.rollDay(save, todayIso());
   const cap = R.DAILY_GOLD_CAP, got = Math.min(cap, save.goldToday), xongNgay = !R.dailyAvailable(save, todayIso());
   overlay('<div class="rdySwim"></div><div id="caChon">' + pickerHtml() + '</div>' +
-    '<div class="cds" role="group" aria-label="Chế độ chơi">' + CD.map(([id, ten, v]) => '<button type="button" data-cd="' + id + '"><img src="img/cd-' + id + '.webp?v=1" alt="" width="200" height="180" draggable="false"><span>' + ten + (id === 'ngay' && xongNgay ? ' <em>✓</em>' : '') + '</span>' + (v ? '<i class="cdV" aria-hidden="true"></i>' : '') + '</button>').join('') + '</div>' +
+    '<div class="cds" role="group" aria-label="Chế độ chơi">' + CD.map(([id, ten, v]) => '<button type="button" data-cd="' + id + '"><img src="img/cd-' + id + '.webp?v=2" alt="" width="200" height="180" draggable="false"><span>' + ten + (id === 'ngay' && xongNgay ? ' <em>✓</em>' : '') + '</span>' + (v ? '<i class="cdV" aria-hidden="true"></i>' : '') + '</button>').join('') + '</div>' +
     '<div id="cdInfo"></div><button class="btnGold" id="goBtn">BẮT ĐẦU</button>' +
     '<div class="rdyMore"><button type="button" id="prBtn">Tập luyện</button><button type="button" id="tutBtn">Hướng dẫn</button><button type="button" id="soBtn">Sổ hành trình</button></div>' +
     '<p class="rdyStat">Vàng hôm nay ' + got + ' / ' + cap + '</p>');
@@ -83,7 +89,7 @@ function showReady() {
   document.querySelectorAll('[data-cd]').forEach(b => b.onclick = () => { Snd('lane'); buzz(6); chonCd(b.dataset.cd); }); chonCd(save.cheDo);
 }
 function showPause() {
-  if (S.dua && S.dua.g.xong) return S.duaKetQua();             // đã qua vạch đích: hiện luôn kết quả
+  if (S.dua && S.dua.g.xong) return S.duaKetQua(); if (S.g && S.g.man && S.g.xong) return S.manKetQua();             // đã qua vạch đích: hiện luôn kết quả
   S.mode = 'paused'; musicSet(true, true);
   overlay('<h2>Tạm dừng</h2>' + settingsHtml() + '<button class="btnGold" id="goBtn">TIẾP TỤC</button>' + (S.g && S.g.daily ? '' : S.g && S.g.practice ? '<button class="btnGhost" id="endPr">Kết thúc tập luyện</button>' : '<button class="btnGhost" id="reBtn">Chơi lại từ đầu</button>') + '<a class="btnGhost" href="../index.html">Về Plaza</a>');
   $('goBtn').onclick = () => { overlay(''); S.mode = 'play'; S.last = 0; unlock(); musicSet(true); };
@@ -122,7 +128,7 @@ function showDailyIntro() {
   $('goBtn').onclick = () => S.start('daily'); $('backBtn').onclick = showReady;
 }
 function showOver() {
-  if (S.dua) return S.duaKetQua();
+  if (S.dua) return S.duaKetQua(); if (S.g.man) return S.manKetQua();
   S.mode = 'over'; musicSet(true, true); stage.classList.remove('chet');
   const sc = R.score(S.g), record = sc > save.best, prevBest = save.best;
   if (coSo()) { for (let r; (r = R.soXong(save, S.g));) soGhi(r); R.soHetVan(save, S.g); }
@@ -170,15 +176,18 @@ function showZoneBanner(title, sub) {
 }
 /* Sổ hành trình: một mục tiêu đang làm, nối tiếp qua các ván (luật ở core: SO). Trong ván chỉ hiện một dòng một lát khi vừa vào hoặc vừa xong. */
 const run = {combo: 0, so: [], trang: null}; let soLuc = 0, soChu = '';
-const coSo = () => !!S.g && !S.dua && !S.g.practice && !S.g.tut && !S.xem;
+const coSo = () => !!S.g && !S.dua && !S.g.man && !S.g.practice && !S.g.tut && !S.xem;
 function newGoals() { run.so = []; run.trang = null; soLuc = 0; if (S.g) S.g.so0 = 0; paintGoals(); }
 function paintGoals() {
-  const el = $('goals'); if (!el) return; const c = coSo() ? R.soNay(save, S.g) : null, t = c ? c.m.t + '|' + soTien(c) : ''; if (t === soChu) return; soChu = t;
+  const el = $('goals'); if (!el) return; const gm = S.g && S.g.man;
+  if (gm) { const t = gm.san ? '×' + S.g.nhanNgoc + '|' + S.g.lien : MN.doMt(S.g, gm.mt[0]) + ''; if (t === soChu) return; soChu = t; const co = MN.doMt(S.g, gm.mt[0]), n = gm.mt[1]; el.innerHTML = gm.san ? '<b class="sanN n' + S.g.nhanNgoc + '">×' + S.g.nhanNgoc + '</b><span>Chuỗi <i>' + S.g.lien + '</i></span>' : '<span' + (co >= n ? ' class="ok"' : '') + '><em>' + MN.chuMt(gm) + '</em> <i>' + (co >= n ? '✓' : fmt(co) + '/' + fmt(n)) + '</i></span>'; return; }
+  const c = coSo() ? R.soNay(save, S.g) : null, t = c ? c.m.t + '|' + soTien(c) : ''; if (t === soChu) return; soChu = t;
   el.innerHTML = c ? '<span>' + c.m.t + ' <i>' + soTien(c) + '</i></span>' : '';
 }
 const soTien = c => c.m.tr ? Math.floor(c.co / c.n * 100) + '%' : fmt(c.co) + '/' + fmt(c.n);      // chặng đường thì hiện phần trăm: số mét trên bảng gồm cả điểm ngọc
 function soGhi(r) { run.so.push(r); if (r.trang) run.trang = r.trang; }
 function soTick(now) {                                        // gọi 6 lần mỗi giây; mỗi mục xong cách nhau ít nhất 2,6 giây để đọc kịp
+  if (S.g && S.g.man) return paintGoals();
   if (!coSo()) return;
   if (now - soLuc > 2600) { const r = R.soXong(save, S.g); if (r) { soLuc = now; soGhi(r); persist(); Snd('gold'); buzz([12, 30, 12]); if (r.trang) showZoneBanner('HUY HIỆU MỚI', r.trang.ten); else toast('✓ ' + LpTr(r.m.t)); setTimeout(() => hien('#goals', 3200), 900); } }
   paintGoals();
@@ -269,5 +278,5 @@ function turnCue(dist) {
   if (on) cue.classList.toggle('nga', !!t.fork), cue.innerHTML = t.fork ? muiTen('t') + '<span>HANG NGỌC · HẢI LƯU</span>' + muiTen('p') : (t.dir < 0 ? muiTen('t') + '<span>VUỐT TRÁI</span>' : '<span>VUỐT PHẢI</span>' + muiTen('p'));
 }
 
-export { hien, showPause, stopTut, practiceGame, overlay, run, newGoals, paintGoals, paintHearts, updateHud, showReady, tut, tutEvent, showZoneBanner,
+export { DEATH_TIP, hien, showPause, stopTut, practiceGame, overlay, run, newGoals, paintGoals, paintHearts, updateHud, showReady, tut, tutEvent, showZoneBanner,
   hitVig, toast, showOver, tutTick, turnCue, bienTick, soTick, veDa };

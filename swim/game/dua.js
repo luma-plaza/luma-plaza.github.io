@@ -59,7 +59,8 @@ const chu = s => { const e = hud.querySelector(s), t = document.createTextNode('
 const demEl = document.createElement('div'); demEl.id = 'duaDem'; demEl.setAttribute('aria-hidden', 'true'); stage.appendChild(demEl);
 let C = null, cham = [], nhip = 0, soDem = '';
 
-function don() {                                              // rời chế độ đua: cất hình, trả bảng điểm thường
+function don() {
+  if (S.manDon) S.manDon();                                              // rời chế độ đua: cất hình, trả bảng điểm thường
   if (C) for (const c of C.ca) boCa(c); C = null; S.dua = null; cong.visible = vach.visible = false; stage.classList.remove('dua', 'nr'); demEl.textContent = soDem = '';
 }
 function vao(che) {
@@ -120,4 +121,9 @@ function ketQua() {
 }
 const napCaDua = () => napTruoc(['goldfish', 'neon', 'betta', 'angel', 'koi', 'discus', 'arowana', 'guppy'].map(l => [l, 'normal']));
 Object.assign(S, {duaKetQua: ketQua, duaDon: don, giay, napCaDua});
-export { vao, buoc, veDua, suKien };
+/* xem bạn đua (xem.js): cá đối thủ nhận từ máy người chơi, trôi tiếp giữa hai lần nhận */
+let X = null; const guiCa = () => { const d = S.dua; return d ? {L: d.L, che: d.che, ca: d.ban.map(b => [b.loai, +b.g.dist.toFixed(2), +b.g.x.toFixed(2), +D.cao(b.g).toFixed(2), +R.speedNow(b.g).toFixed(1)])} : null; };
+function xemCa(d) { if (X && (!d || X.ds.length !== d.ca.length)) { X.ds.forEach(c => boCa(c.h)); X = null; cong.visible = false; } if (!d) return; if (!X) { X = {L: d.L, ds: d.ca.map(c => ({h: moCa(c[0], 'normal'), s: c[1], x: c[2]}))}; datO(cong, S.g, d.L); } d.ca.forEach((c, i) => Object.assign(X.ds[i], {n: c, t: performance.now()})); }
+function veXemCa(dt, tt) { if (!X || !S.g) return; const g = S.g; X.ds.forEach((c, i) => { const n = c.n, e = 1 - Math.exp(-dt * 9), toi = n[1] + n[4] * Math.min(.4, (performance.now() - c.t) / 1000); c.s += n[4] * dt; if (Math.abs(toi - c.s) > 12) c.s = toi; c.s += (toi - c.s) * e; c.x += (n[2] - c.x) * e; datCa(c.h, g, c.s, c.x, n[3] + Math.sin(tt * 4 + i * 2) * .03, n[4], dt, g.dist, g.x); }); cong.visible = X.L - g.dist < 75 && g.dist - X.L < 8; }
+S.soCaXem = () => X ? X.ds.map(c => Math.round(c.s)) : [];
+export { vao, buoc, veDua, suKien, cong, vach, datO, guiCa, xemCa, veXemCa };

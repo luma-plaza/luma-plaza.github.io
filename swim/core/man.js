@@ -46,9 +46,9 @@
     {ten: 'Đáy vực', L: 1800, v: [21.5, 25.5], nhip: 1.04, mau: ['nl', 'zic', 'sua', 'map'], vat: DU, nang: .6, cua: 216, cau: 260, dyn: ['den', .3], ngoc: .6, mt: ['near', 10]},
     {ten: 'Chúa tể vực đêm', L: 2000, v: [22.5, 27], nhip: 1.02, mau: ['zic', 'bac', 'nl', 'giu'], vat: DU, nang: .6, cua: 192, dyn: ['den', .2], vong: .08, ngoc: .6, ruot: 1, mt: ['luot', 3]}
   ];
-  const CHU = {pearls: 'Nhặt {n} ngọc', near: 'Né sát nút {n} lần', chuoi: 'Ăn ngọc liền ×{n}', dep: 'Cua sát góc {n} lần', cau: 'Lên cầu {n} lần', luot: 'Lướt {n} lần', vong: 'Lấy {n} vòng tăng tốc'};
+  const CHU = {pearls: 'Nhặt {0} ngọc', near: 'Né sát nút {0} lần', chuoi: 'Ăn ngọc liền ×{0}', dep: 'Cua sát góc {0} lần', cau: 'Lên cầu {0} lần', luot: 'Lướt {0} lần', vong: 'Lấy {0} vòng tăng tốc'};
   const MAN = M.map((m, i) => Object.assign({cua: 0, cau: 0, vong: .06, dyn: null, ruot: 0}, m, {id: i + 1, chang: i / 6 | 0, vung: CHANG[i / 6 | 0].id, giong: 7919 * (i + 1) + 20261223}));
-  const chuMt = m => CHU[m.mt[0]].replace('{n}', m.mt[1]);
+  const chuMt = m => CHU[m.mt[0]].replace('{0}', m.mt[1]);
   const doMt = (g, k) => k === 'pearls' ? g.pearls : k === 'near' ? g.near || 0 : k === 'chuoi' ? g.maxChuoi : k === 'dep' ? g.nDep : k === 'cau' ? g.nCau : k === 'luot' ? g.nLuot : g.nVong;
 
   /* ---------- dựng đường ---------- */
@@ -152,7 +152,7 @@
   function ketMan(save, g, day) {
     const m = g.man, r = {ve: !!g.xong && !g.over, sao: 0, moi: 0, vang: 0, no: 0, mt: doMt(g, m.mt[0]), dat: false}; if (g.daTinh) return r; g.daTinh = true;
     R.rollDay(save, day); save.games++; save.pearls += g.pearls; save.dist += Math.floor(Math.min(g.dist, m.L)); save.near += g.near || 0; r.dat = r.mt >= m.mt[1];
-    if (r.ve) { const b = SAO.dich | (r.dat ? SAO.mt : 0) | (g.hits ? 0 : SAO.sach), cu = save.man[m.id] || 0; r.sao = b; r.moi = b & ~cu; save.man[m.id] = cu | b; r.dau = !cu; }
+    if (r.ve) { save.ve++; const b = SAO.dich | (r.dat ? SAO.mt : 0) | (g.hits ? 0 : SAO.sach), cu = save.man[m.id] || 0; r.sao = b; r.moi = b & ~cu; save.man[m.id] = cu | b; r.dau = !cu; }
     const no = tongSao(save) - save.manTra; if (r.ve && no > 0) { r.vang = Math.max(0, Math.min(no, R.DAILY_GOLD_CAP - save.goldToday)); save.manTra += r.vang; save.goldToday += r.vang; save.gold += r.vang; r.no = no - r.vang; }
     return r;
   }

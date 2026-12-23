@@ -28,7 +28,7 @@ const v3p = new THREE.Vector3();
 function nearPop(chu, lop) {
   if (calm()) return;
   const el = document.createElement('div'); el.className = 'nearPop' + (lop ? ' ' + lop : ''); el.textContent = chu || 'SÁT NÚT!'; stage.appendChild(el);
-  setTimeout(() => el.remove(), 700);
+  setTimeout(() => el.remove(), 950);
 }
 
 export { pearlFx, nearPop, speedFx, frameRing };

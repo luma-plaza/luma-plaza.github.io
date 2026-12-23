@@ -487,7 +487,7 @@
   }
   function soHetVan(save, g) { const m = SO[save.so]; if (m && m.tong) save.soN = Math.min(m.n, save.soN + Math.max(0, soDo(g, m.k) - (g.so0 || 0))); g.so0 = m ? soDo(g, m.k) : 0; }
 
-  const newSave = () => ({v: 2, so: 0, soN: 0, dl: 0, daily: {day: '', started: false, score: 0, done: false}, best: 0, day: '', goldToday: 0, games: 0, pearls: 0, gold: 0, dist: 0, near: 0, combo: 0, clean: 0, fishUse: {}, tutor: 0, owned: [], equip: {trail: 'trail:none', frame: 'frame:none', pearl: 'pearl:none'}, dua: {day: '', an: 0, cap: 0, thang: [0, 0, 0], tran: 0}, nr: 0, man: {}, manTra: 0, san: 0, cheDo: 'xa'});
+  const newSave = () => ({v: 2, so: 0, soN: 0, dl: 0, daily: {day: '', started: false, score: 0, done: false}, best: 0, day: '', goldToday: 0, games: 0, pearls: 0, gold: 0, dist: 0, near: 0, combo: 0, clean: 0, fishUse: {}, tutor: 0, owned: [], equip: {trail: 'trail:none', frame: 'frame:none', pearl: 'pearl:none'}, dua: {day: '', an: 0, cap: 0, thang: [0, 0, 0], tran: 0}, nr: 0, man: {}, manTra: 0, ve: 0, san: 0, cheDo: 'xa'});
   function normalizeSave(o) {
     const s = newSave(), n = v => Math.max(0, Math.floor(Number(v) || 0));
     if (o && typeof o === 'object') { s.best = n(o.best); s.goldToday = n(o.goldToday); s.games = n(o.games); s.pearls = n(o.pearls); s.gold = n(o.gold); if (o.daily && typeof o.daily === 'object') s.daily = {day: String(o.daily.day || ''), started: !!o.daily.started, score: n(o.daily.score), done: !!o.daily.done};
@@ -496,7 +496,7 @@
       if (Array.isArray(o.owned)) s.owned = [...new Set(o.owned.filter(id => itemById(id) && itemById(id).price > 0))];
       if (o.equip && typeof o.equip === 'object') for (const c of SHOP_CATS) { const it = itemById(o.equip[c.id]); if (it && it.cat === c.id && (it.price === 0 || s.owned.includes(it.id))) s.equip[c.id] = it.id; }
       if (o.dua && typeof o.dua === 'object') s.dua = {day: String(o.dua.day || ''), an: n(o.dua.an), cap: Math.min(2, n(o.dua.cap)), thang: [0, 1, 2].map(i => n(Array.isArray(o.dua.thang) && o.dua.thang[i])), tran: n(o.dua.tran)};
-      s.nr = n(o.nr); s.san = n(o.san); s.manTra = n(o.manTra); if (o.man && typeof o.man === 'object') for (const k of Object.keys(o.man)) if (/^([1-9]|[12]\d|30)$/.test(k) && n(o.man[k]) & 7) s.man[k] = n(o.man[k]) & 7; s.cheDo = ['xa', 'man', 'dua', 'nr', 'san', 'ngay'].includes(o.cheDo) ? o.cheDo : 'xa';
+      s.nr = n(o.nr); s.san = n(o.san); s.manTra = n(o.manTra); s.ve = n(o.ve); if (o.man && typeof o.man === 'object') for (const k of Object.keys(o.man)) if (/^([1-9]|[12]\d|30)$/.test(k) && n(o.man[k]) & 7) s.man[k] = n(o.man[k]) & 7; s.cheDo = ['xa', 'man', 'dua', 'nr', 'san', 'ngay'].includes(o.cheDo) ? o.cheDo : 'xa';
        s.day = typeof o.day === 'string' ? o.day : ''; }
     return s;
   }
