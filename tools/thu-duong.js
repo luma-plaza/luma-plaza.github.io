@@ -9,7 +9,7 @@ const BO = 'Xóa|Đăng xuất|Mua|Đổi mã|Tải ảnh|Ảnh của|đồng b�
 const MUC = {
   'plaza-ho-so': ['index.html?lobby=2d', 4, '', '', 'lMe|lWho'], 'plaza-bang': ['index.html?lobby=2d', 3, '', '', 'gdBan|evBan|lkBan|evCheck|evEvent'], 'plaza-vi': ['index.html?lobby=2d', 3, '', '', 'lbBan|btnGold|btnChip|vShop|evVault'], 'plaza-ban': ['index.html?lobby=2d', 4, '', '', 'data-tab=friends'],
   'plaza-the': ['index.html?lobby=2d', 4, '', '', 'data-tab=(settings|events|checkin)'], 'plaza-game': ['index.html?lobby=2d', 1, '', '', 'zCard|Card|btnPlay|play'],
-  blocks: ['blocks/index.html', 3], swim: ['swim/index.html', 3], bonbon: ['bonbon/index.html', 3], slice: ['slice/index.html', 3], reef: ['fish/index.html', 2], be: ['fish/index.html?vao=be', 3], ran: ['fish/ran.html', 3],
+  blocks: ['blocks/index.html', 3], swim: ['swim/index.html', 3], bonbon: ['bonbon/index.html', 3], slice: ['slice/index.html', 3], reef: ['fish/index.html', 2], be: ['fish/index.html?vao=be', 3], ran: ['fish/ran.html', 3], vua: ['fish/vua.html', 3],
   'card-ho-so': ['poker/index.html', 3, '', '', 'lMe|lWho|lGold|lChip'], 'card-su-kien': ['poker/index.html', 3, '', '', '#ev|onJoin|tabSet'], 'card-ban': ['poker/index.html', 3, 'Vào bàn|biGo|Ngồi', '', 'room|data-pg'], 'sanh3d': ['sanh3d/index.html', 2, 'mute|nhạc'], xem: ['xem.html?c=AAAAAAAA', 1]
 };
 const NHO = `try{if(!sessionStorage._n){sessionStorage._n=1;localStorage.setItem('lpGuide','{"off":1}');localStorage.setItem('lpName','An');localStorage.setItem('lpSwimState',JSON.stringify({tutor:1,best:3000}));

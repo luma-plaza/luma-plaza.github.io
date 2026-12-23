@@ -24,7 +24,7 @@
     nhong: {L: [185, 198], toc: 130, v: 42, du: 1, ha: .8, tam: 1.4, mat: 560, nghi: 2.4}, map: {L: [285, 300], toc: 135, v: 80, du: 1, ha: .74, tam: .85, mat: 760, nghi: 1.8},
     vuc:  {L: [600, 600], toc: 210, v: 0, du: 1, ha: .85, tam: .9, mat: 2000, nghi: 2.5}
   };
-  /* số đàn hay số con muốn có quanh người chơi, theo bậc. SAU: tầng hợp với từng bậc; xuống sâu hơn thì thêm cá dữ, nhưng mồi cũng đáng hơn (daySau) */
+  /* số đàn hay số con muốn có quanh người chơi, theo bậc. SAU: tầng hợp với từng bậc; ở nông hơn thì mồi thưa đi một nửa, xuống sâu hơn thì thêm cá dữ, và càng sâu mồi càng đáng (daySau) */
   const DAN = [null, {tep: 4, neon: 3, bay: 4, vang: 2}, {neon: 4, bay: 8, vang: 3, chinh: 1}, {bay: 7, vang: 7, dia: 4, chinh: 2}, {vang: 6, dia: 7, chinh: 5, nhong: 2}, {dia: 5, ngu: 3, chinh: 6, nhong: 3, map: 1}, {dia: 4, ngu: 3, chinh: 5, nhong: 3, map: 1}];
   const SAU = [0, 1, 1, 2, 3, 3, 4], DU_BAC = ['', 'vang', 'chinh', 'nhong', 'map', 'map', ''], MOI_BAC = ['', 'tep', 'neon', 'bay', 'dia', 'ngu', 'ngu'];
   const GIAO = {vang: 1, chinh: 1, nhong: 1, map: 1};
@@ -63,8 +63,8 @@
   function them(g, k, x, y, d, ox, oy) { const C = CA[k], f = {id: g.id++, k, x: kep(x, 30, W - 30), y: kep(y, 55, D - 55), vx: 0, vy: 0, dir: rnd(g) < .5 ? -1 : 1, n: 0, L: Math.round(giua(g, C.L[0], C.L[1])), h: giua(g, 0, TAU), ht: giua(g, 0, 2), m: 'di', mt: 0, d: d || 0, ox: ox || 0, oy: oy || 0}; if (k === 'vuc') { f.mau = 3; f.lao = 0; f.cho = 1.5; } g.ca.push(f); return f; }
   function thaDan(g, k, x, y, n, cuon) { const d = {id: g.id++, k, x, y, h: giua(g, 0, TAU), ht: 3, cuon: cuon ? 1 : 0}; g.dan.push(d); const r = CA[k].L[1] * (cuon ? 2.4 : 1.5); for (let i = 0; i < n; i++) { const a = giua(g, 0, TAU), q = r * Math.sqrt(giua(g, .08, 1)); them(g, k, x + Math.cos(a) * q, y + Math.sin(a) * q * .7, d.id, Math.cos(a) * q, Math.sin(a) * q * .7); } }
   function dan(g, trong) {
-    const muon = DAN[g.bac], them1 = (tang(g) > SAU[g.bac] ? 1 : 0) + (g.luat === 'doi' ? 1 : 0), co = {}; for (const f of g.ca) if (!f.d) co[f.k] = (co[f.k] || 0) + 1; for (const d of g.dan) if (!d.cuon) co[d.k] = (co[d.k] || 0) + 1;
-    const thieu = []; for (const k in muon) { let m = muon[k]; if (GIAO[k] && doaCo(g, k)) { if (k === DU_BAC[g.bac] || k === DU_BAC[g.bac - 1]) m += them1; if (g.t < 5 && !trong || trong) m = 0; else if (g.bac === 1 && g.t < 25) m = Math.min(1, m); } if ((co[k] || 0) < m) thieu.push([k, (co[k] || 0) / m]); }
+    const muon = DAN[g.bac], them1 = (tang(g) > SAU[g.bac] ? 1 : 0) + (g.luat === 'doi' ? 1 : 0), nong = tang(g) < SAU[g.bac], co = {}; for (const f of g.ca) if (!f.d) co[f.k] = (co[f.k] || 0) + 1; for (const d of g.dan) if (!d.cuon) co[d.k] = (co[d.k] || 0) + 1;
+    const thieu = []; for (const k in muon) { let m = muon[k]; if (nong && !GIAO[k]) m = Math.ceil(m * .5); if (GIAO[k] && doaCo(g, k)) { if (k === DU_BAC[g.bac] || k === DU_BAC[g.bac - 1]) m += them1; if (g.t < 5 && !trong || trong) m = 0; else if (g.bac === 1 && g.t < 25) m = Math.min(1, m); } if ((co[k] || 0) < m) thieu.push([k, (co[k] || 0) / m]); }
     if (!thieu.length || g.ca.length > 84) return; thieu.sort((a, b) => a[1] - b[1]); const k = thieu[0][0], C = CA[k], p = choTha(g, trong); if (!p) return; if (!trong && !khuat(g, p.x, p.y, C.L[1] * (C.dan ? 3 : 1))) return;
     if (C.dan) thaDan(g, k, p.x, p.y, C.dan + (rnd(g) * 3 | 0)); else { them(g, k, p.x, p.y); if (k === 'map' && !g.vua) g.ev.push({e: 'map'}); }
   }
@@ -210,5 +210,5 @@
     else { v = thang ? VANG_THANG : VANG_BAC[g.bac]; kyLuc = g.diem > luu.best; if (kyLuc) luu.best = g.diem; best = luu.best; if (thang && (!luu.nhanh || g.t < luu.nhanh)) luu.nhanh = Math.floor(g.t); }
     if (thang) luu.thang++; const tra = Math.max(0, Math.min(v, TRAN - luu.goldToday)); luu.goldToday += tra; luu.gold += tra; return {kyLuc, best, vang: tra, muc: v, tran: tra < v};
   }
-  return {W, D, TANG, BAC, CHON, CA, TIM, CUONG_T, LUOT_HOI, GIO_CUONG, LUAT, TRAN, MOC_CUONG, VANG_BAC, VANG_THANG, VANG_NGAY, ngayCua, tang, co, canCua, timMax, luotHoi, duoi, mocNgay, moVan, step, luot, chonLoai, anDuoc, doa, mieng, nap, docLuu, ghi};
+  return {W, D, TANG, BAC, CHON, SAU, CA, TIM, CUONG_T, LUOT_HOI, GIO_CUONG, LUAT, TRAN, MOC_CUONG, VANG_BAC, VANG_THANG, VANG_NGAY, ngayCua, tang, co, canCua, timMax, luotHoi, duoi, mocNgay, moVan, step, luot, chonLoai, anDuoc, doa, mieng, nap, docLuu, ghi};
 });

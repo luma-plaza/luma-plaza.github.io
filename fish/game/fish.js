@@ -173,10 +173,12 @@
     dat($('cuaNuoiTin'), `<span>Cấp ${st.level}</span><span>${soCa}</span>` + (don ? '<img class="tkBao" src="img/nav-orders.webp" alt="" draggable="false">' : '') + (lon ? '<i class="gI tkBao"></i>' : ''));
     const sao = (lsJ('lpRanState') || {}).sao || {}, qua = Object.keys(sao).filter(k => sao[k] & 1).length, tong = Object.values(sao).reduce((n, b) => n + (b & 1) + (b >> 1 & 1) + (b >> 2 & 1), 0);
     dat($('cuaRanTin'), `<span>Màn ${Math.min(15, qua + 1)}/15</span><span class="cuaSao"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.5.9-4.7 4.6 1.1 6.5L12 17.5l-5.8 3.1 1.1-6.5L2.6 9.5l6.5-.9z"/></svg>${tong}/45</span>`);
+    const vua = lsJ('lpVuaState') || {}; dat($('cuaVuaTin'), vua.best > 0 ? `<span>Kỷ lục: ${Number(vua.best).toLocaleString('vi-VN')}</span>` : '');
     const loai = [...new Set(st.fish.map(f => f.speciesId))].slice(0, 3); for (const id of ['koi', 'goldfish', 'guppy']) if (loai.length < 3 && !loai.includes(id)) loai.push(id);
     dat($('cuaCa'), loai.map(id => `<img class="${id}" src="sprites/cua/${id}.webp" alt="" draggable="false">`).join(''));
     const t_ = window.LpLang ? LpLang.t : s => s, viec = [doi && t_(`${doi} cá đang đói`), don && t_('Có cá giao được đơn hàng'), lon && t_('Có cá lớn bán được')].filter(Boolean);
     $('cuaNuoi').setAttribute('data-tip', '<b>' + t_('Nuôi cá') + '</b> ' + (viec.length ? viec.join(' · ') : t_('Chưa có việc cần làm.')));
+    $('cuaVua').setAttribute('data-tip', '<b>' + t_('Vua Rạn') + '</b> ' + t_('Ăn con nhỏ hơn để lớn lên, hạ Chúa vực là lên ngôi.'));
     $('cuaRan').setAttribute('data-tip', '<b>' + t_('Giữ Rạn') + '</b> ' + t_('Chế độ chơi nhanh: cho cá ăn, nhặt ngọc, bắn thú dữ.'));
   }
 
@@ -922,6 +924,7 @@
     cua.className = 'vao'; setTimeout(xong, 560);
   }
   $('cuaNuoi').onclick = () => { if (cua.className) return; tieng('quay'); vaoBe(); };
+  $('cuaVua').onclick = () => { if (!cua.className) LumaScene.go('vua.html'); };
   $('cuaRan').onclick = () => { if (!cua.className) LumaScene.go('ran.html'); };
   $('veCua').onclick = e => { e.preventDefault(); if (!window.LumaXem) moCua(); };
   if (window.LumaBack) LumaBack.the = luiThe;
@@ -933,7 +936,7 @@
   // cho bạn bè ngắm bể (kit/live.js): gửi cả bể khi có thay đổi; máy người xem tự cho cá bơi
   if (window.LumaLive) LumaLive.game({id: 'reef', rate: 1, label: () => A.tankById(st.activeTank).name,
     snap: () => ({st: 'play', s: st}),
-    apply: d => { if (d.ran) { location.replace('ran.html?xem=1'); return; } const cu = JSON.stringify(st.fish.map(f => f.id)) + st.activeTank; for (const k in st) if (!(k in d.s)) delete st[k]; Object.assign(st, d.s); if (cu !== JSON.stringify(st.fish.map(f => f.id)) + st.activeTank || d.full) renderAll(); else { renderHeader(); renderTank(); scene.sync(); } }});
+    apply: d => { if (d.ran || d.vua) { location.replace((d.ran ? 'ran' : 'vua') + '.html?xem=1'); return; } const cu = JSON.stringify(st.fish.map(f => f.id)) + st.activeTank; for (const k in st) if (!(k in d.s)) delete st[k]; Object.assign(st, d.s); if (cu !== JSON.stringify(st.fish.map(f => f.id)) + st.activeTank || d.full) renderAll(); else { renderHeader(); renderTank(); scene.sync(); } }});
   if (!window.LumaXem) setInterval(doTick, 1000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !window.LumaXem) doTick(); });   // trở lại: tính ngay phần vắng mặt
 })();

@@ -91,8 +91,8 @@
     return layers(PAGE[game]);
   }
   /* ---------- đường đã đi ---------- */
-  var TEN = { fish: 'Reef', ran: 'Giữ Rạn', blocks: 'Blocks', swim: 'Swim', bonbon: 'Bonbon', slice: 'Slice', roe: 'Roe', poker: 'Card' };
-  function cho(u) { var m = u.pathname.match(/\/(fish|blocks|swim|poker|bonbon|slice|roe)\/(ran\.html)?/); return m ? (m[2] ? 'ran' : m[1]) : /\/xem\.html/.test(u.pathname) ? 'xem' : /\/cai-dat\.html/.test(u.pathname) ? 'cai' : 'sanh'; }
+  var TEN = { fish: 'Reef', ran: 'Giữ Rạn', vua: 'Vua Rạn', blocks: 'Blocks', swim: 'Swim', bonbon: 'Bonbon', slice: 'Slice', roe: 'Roe', poker: 'Card' };
+  function cho(u) { var m = u.pathname.match(/\/(fish|blocks|swim|poker|bonbon|slice|roe)\/(?:(ran|vua)\.html)?/); return m ? (m[2] || m[1]) : /\/xem\.html/.test(u.pathname) ? 'xem' : /\/cai-dat\.html/.test(u.pathname) ? 'cai' : 'sanh'; }
   var K = cho(location), GOC = new URL(K === 'sanh' ? (game === 'sanh3d' ? '../' : './') : K === 'xem' ? './' : '../', location.href).href;
   function docD() { try { var d = JSON.parse(ss('lpDuong') || '[]'); return Array.isArray(d) ? d : []; } catch (e) { return []; } }
   function ghiD(d) { ss('lpDuong', d.length ? JSON.stringify(d.slice(-8)) : null); }
@@ -104,7 +104,7 @@
   function truoc() {                                                                                      // nơi Back sẽ về khi đã hết lớp trong trang
     var d = docD(), t = d[d.length - 1];
     if (t && t.k !== 'sanh') return { k: t.k, url: new URL(t.u, location.href).href, hoi: { title: 'Về game trước?', okText: 'VỀ GAME TRƯỚC' } };
-    if (!t && K === 'ran') return { k: 'fish', url: GOC + 'fish/index.html' };                            // mở thẳng Giữ Rạn: cửa Reef là nhà của nó
+    if (!t && (K === 'ran' || K === 'vua')) return { k: 'fish', url: GOC + 'fish/index.html' };                            // mở thẳng Giữ Rạn, Vua Rạn: cửa Reef là nhà của nó
     return { k: 'sanh', url: GOC + 'index.html' };
   }
   function home() {

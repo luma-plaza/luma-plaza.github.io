@@ -5,8 +5,9 @@ window.VuaVe = function (cvN, cvCa, cv) {
   'use strict';
   const V = window.VUA_CORE, W = 450, n = cvN.getContext('2d', {alpha: false}), c = cv.getContext('2d'), TAU = Math.PI * 2, kep = (x, a, b) => x < a ? a : x > b ? b : x;
   /* hình từng loài trong biển; can: hình há miệng */
-  const LOAI = {tep: {u: 'vua/tep.webp'}, neon: {u: 'vua/trich.webp'}, bay: {u: 'vua/he.webp'}, vang: {u: 'vua/mu.webp', can: 'vua/mu-can.webp'}, dia: {u: 'vua/thia.webp'}, koi: {u: 'sprites/arowana-normal.webp'}, nhong: {u: 'ran/nhong.webp', can: 'vua/nhong-can.webp'}, map: {u: 'ran/map.webp', can: 'ran/map-can.webp'}, con: {u: 'sprites/neon-normal.webp'}};
-  const NEN = {nen1: 'vua/nen-1.webp', nen2: 'vua/nen-2.webp', tao: 'vua/tao.webp'}, F = 10, HINH = {}, KHO = {}, nap = (k, u) => { const i = HINH[k] = new Image(); i.decoding = 'async'; i.src = u; return i; }, co = i => i && i.complete && i.naturalWidth > 0;
+  const LOAI = {tep: {u: 'vua/tep.webp'}, neon: {u: 'vua/trich.webp'}, bay: {u: 'vua/he.webp'}, vang: {u: 'vua/mu.webp', can: 'vua/mu-can.webp'}, dia: {u: 'vua/thia.webp'}, ngu: {u: 'vua/ngu.webp'}, chinh: {u: 'vua/chinh.webp', can: 'vua/chinh-can.webp'}, nhong: {u: 'ran/nhong.webp', can: 'vua/nhong-can.webp'}, map: {u: 'ran/map.webp', can: 'ran/map-can.webp'}, vuc: {u: 'ran/vuc.webp', can: 'ran/vuc-can.webp'}, con: {u: 'sprites/neon-normal.webp'},
+    'toi-nhong': {u: 'vua/toi-nhong.webp', can: 'vua/toi-nhong-can.webp', L: 240}, 'toi-map': {u: 'vua/toi-map.webp', can: 'vua/toi-map-can.webp', L: 290}};      // hai loài của mình không có bản 3D
+  const NEN = {nen1: 'vua/nen-1.webp', nen2: 'vua/nen-2.webp', nen3: 'vua/nen-3.webp', nen4: 'vua/nen-4.webp', tao: 'vua/tao.webp'}, F = 10, HINH = {}, KHO = {}, nap = (k, u) => { const i = HINH[k] = new Image(); i.decoding = 'async'; i.src = u; return i; }, co = i => i && i.complete && i.naturalWidth > 0;
   for (const k in LOAI) { nap(k, LOAI[k].u); if (LOAI[k].can) nap(k + '-can', LOAI[k].can); } for (const k in NEN) nap(k, NEN[k]);
   ['coral', 'shell', 'chest', 'crystal'].forEach(k => nap('d-' + k, 'decor/' + k + '.webp'));
   const R3 = window.ReefFish ? ReefFish(cvCa) : null, than = new Map();
@@ -17,7 +18,7 @@ window.VuaVe = function (cvN, cvCa, cv) {
 
   /* nướng một loài: cắt khoảng trống quanh tranh, uốn thân thành F khung; bản thứ hai có viền đỏ cho cá dữ */
   function nuong(k) {
-    if (KHO[k]) return KHO[k]; const im = HINH[k]; if (!co(im)) return null; const goc = k.replace('-can', ''), C = V.CA[goc] || {L: [34, 34]}, w0 = im.naturalWidth, h0 = im.naturalHeight, t0 = document.createElement('canvas'); t0.width = w0; t0.height = h0; const x0 = t0.getContext('2d', {willReadFrequently: true}); x0.drawImage(im, 0, 0);
+    if (KHO[k]) return KHO[k]; const im = HINH[k]; if (!co(im)) return null; const goc = k.replace('-can', ''), rieng = LOAI[goc].L || 34, C = V.CA[goc] || {L: [rieng, rieng]}, w0 = im.naturalWidth, h0 = im.naturalHeight, t0 = document.createElement('canvas'); t0.width = w0; t0.height = h0; const x0 = t0.getContext('2d', {willReadFrequently: true}); x0.drawImage(im, 0, 0);
     let a = w0, b = 0, u = h0, d = 0; const px = x0.getImageData(0, 0, w0, h0).data; for (let y = 0; y < h0; y += 2) for (let x = 0; x < w0; x += 2) if (px[(y * w0 + x) * 4 + 3] > 40) { if (x < a) a = x; if (x > b) b = x; if (y < u) u = y; if (y > d) d = y; }
     const sw = b - a + 2, sh = d - u + 2, L = Math.round(Math.min(440, w0, C.L[1] * (C.L[1] < 60 ? 1.65 : 1.2) * tile * 1.05)), le = Math.ceil(L * .09), cao = Math.ceil(L * sh / sw) + le * 2, rong = L + le * 2, lat = L > 120 ? 26 : 14;
     const ve1 = (x, i) => { for (let j = 0; j < lat; j++) { const q = j / (lat - 1), xa = Math.pow(1 - q, 1.7), dy = Math.sin(i / F * TAU + q * 4.4) * L * .055 * xa; x.drawImage(t0, a + sw * j / lat, u, sw / lat + .8, sh, i * rong + le + L * j / lat, le + dy, L / lat + .8, cao - le * 2); } };
@@ -41,9 +42,11 @@ window.VuaVe = function (cvN, cvCa, cv) {
       case 'luot': batDauLuot = t; bong(e.x, e.y, 6, 2.6 * u); break;
       case 'manh': bui(e.x, e.y, '#ffd873', 6, 110 * u, 2.6 * u); break;
       case 'cuong': vong.push({t: 0, mau: '#ffb347', d: .7}); noi(g.me.x, g.me.y - g.me.L * .7, LpT('CUỒNG ĂN'), '#ffc15c', 34, 1.4); rung = em ? 0 : .2; break;
-      case 'hoa': case 'vua': vong.push({t: 0, mau: '#fff0b8', d: .9}, {t: -.18, mau: '#6fe3ff', d: .9}); bui(g.me.x, g.me.y, '#ffe9a8', 30, 380 * u, 4.5 * u); if (e.e === 'vua') noi(g.me.x, g.me.y - g.me.L * .8, LpT('VUA RẠN'), '#ffe28a', 40, 2); rung = em ? 0 : .25; break;
+      case 'hoa': case 'vua': vong.push({t: 0, mau: '#fff0b8', d: .9}, {t: -.18, mau: '#6fe3ff', d: .9}); bui(g.me.x, g.me.y, '#ffe9a8', 30, 380 * u, 4.5 * u); if (e.e === 'vua') noi(g.me.x, g.me.y - g.me.L * .8, LpT('VUA RẠN'), '#ffe28a', 40, 2.4); rung = em ? 0 : .25; break;
       case 'choang': bui(e.x, e.y, '#d79bff', 12, 200 * u, 3 * u); break;
-      case 'canMap': rung = em ? 0 : .3; bui(e.x, e.y, '#ffd873', 22, 420 * u, 5 * u); bong(e.x, e.y, 12, 5 * u); noi(e.x, e.y - 60 * u, '+500', '#ffe28a', 26, 1); break;
+      case 'canVuc': rung = em ? 0 : .45; bui(e.x, e.y, '#ffd873', 26, 520 * u, 5.5 * u); bui(e.x, e.y, '#7ff4ff', 14, 380 * u, 4 * u); bong(e.x, e.y, 12, 5 * u); vong.push({t: 0, mau: '#ffe28a', d: .6}); noi(e.x, e.y - 60 * u, '+1500', '#ffe28a', 30, 1.2); break;
+      case 'met': bong(e.x, e.y, 10, 5 * u); break;
+      case 'hoiTim': vong.push({t: 0, mau: '#ff8a8f', d: .7}); noi(e.x, e.y - g.me.L * .7, '+♥', '#ff9da2', 28, 1.2); break;
       case 'thang': rung = em ? 0 : .5; bui(e.x, e.y, '#ffe9a8', 40, 700 * u, 6 * u); vong.push({t: 0, mau: '#ffe28a', d: 1}); break;
     }
   }
@@ -52,55 +55,70 @@ window.VuaVe = function (cvN, cvCa, cv) {
   const MAU = [[0, [38, 170, 186]], [.22, [14, 116, 148]], [.5, [8, 74, 104]], [.78, [6, 50, 66]], [1, [3, 24, 42]]];
   function mauO(q) { q = kep(q, 0, 1); let i = 1; while (i < MAU.length - 1 && MAU[i][0] < q) i++; const a = MAU[i - 1], b = MAU[i], k = (q - a[0]) / (b[0] - a[0]); return 'rgb(' + a[1].map((v, j) => Math.round(v + (b[1][j] - v) * k)).join() + ')'; }
   function nuoc(g) {
-    const vh = H / 2 / g.z, q0 = (g.cam.y - vh) / V.D, q1 = (g.cam.y + vh) / V.D, px = (g.cam.x / V.W - .5), py = g.cam.y / V.D;
+    const vh = H / 2 / g.z, q0 = (g.cam.y - vh) / V.D, sau = kep((g.cam.y - vh) / Math.max(1, V.D - vh * 2), 0, 1), q1 = (g.cam.y + vh) / V.D, px = (g.cam.x / V.W - .5);
     const G = n.createLinearGradient(0, 0, 0, H); G.addColorStop(0, mauO(q0)); G.addColorStop(.5, mauO((q0 + q1) / 2)); G.addColorStop(1, mauO(q1)); n.fillStyle = G; n.fillRect(0, 0, W, H);
-    // hai tranh nền nối nhau theo chiều sâu, trôi chậm hơn cá để thấy xa
-    if (co(HINH.nen1) && co(HINH.nen2)) { const rw = W * (1.28 + .16 * g.z), rh = rw * HINH.nen1.naturalHeight / HINH.nen1.naturalWidth, chong = rh * .16, tong = rh * 2 - chong, x = -(rw - W) / 2 - px * (rw - W), y = -py * (tong - H); n.drawImage(HINH.nen1, x, y, rw, rh); if (y + rh - chong < H) { const p = nen2Mo(); n.drawImage(p, x, y + rh - chong, rw, rh); } }
+    // bốn tranh nền nối nhau theo chiều sâu, trôi chậm hơn cá để thấy xa
+    const i1 = HINH.nen1; if (co(i1)) { const rw = W * (1.28 + .16 * g.z), rh = rw * i1.naturalHeight / i1.naturalWidth, chong = rh * .16, x = -(rw - W) / 2 - px * (rw - W), so = 4, tong = rh * so - chong * (so - 1), y0 = -sau * (tong - H); for (let i = 0; i < so; i++) { const y = y0 + i * (rh - chong), k = 'nen' + (i + 1); if (y > H || y + rh < 0 || !co(HINH[k])) continue; n.drawImage(i ? nenMo(k) : i1, x, y, rw, rh); } }
     // tia nắng: chỉ ở gần mặt nước
     const sang = kep(1 - (g.cam.y - vh) / 900, 0, 1); if (sang > .02 && !nhe()) { n.save(); n.globalCompositeOperation = 'lighter'; for (let i = 0; i < 5; i++) { const x = ((i * 118 - px * 260 + Math.sin(t * .13 + i) * 34) % 620 + 620) % 620 - 80, w = 34 + 20 * Math.sin(t * .3 + i * 2), a = sang * (.07 + .04 * Math.sin(t * .5 + i * 1.7)); const s = n.createLinearGradient(0, 0, 0, H * .8); s.addColorStop(0, 'rgba(190,255,240,' + a + ')'); s.addColorStop(1, 'rgba(190,255,240,0)'); n.fillStyle = s; n.beginPath(); n.moveTo(x, -10); n.lineTo(x + w, -10); n.lineTo(x + w * 2.4 + 90, H * .8); n.lineTo(x + 60, H * .8); n.fill(); } n.restore(); }
     n.fillStyle = 'rgba(214,248,255,.5)'; for (const s of soi) { const z = .5 + s[3] * .5, x = ((s[0] * 520 - g.cam.x * g.z * z + Math.sin(t * .4 + s[1] * 9) * 8) % 520 + 520) % 520 - 35, y = ((s[1] * (H + 60) - g.cam.y * g.z * z - t * 5 * s[3]) % (H + 60) + H + 60) % (H + 60) - 30; n.globalAlpha = .16 + .3 * s[3]; n.fillRect(x, y, s[2] * 1.5, s[2] * 1.5); } n.globalAlpha = 1;
   }
-  let n2 = null; function nen2Mo() { if (n2) return n2; const im = HINH.nen2; n2 = document.createElement('canvas'); n2.width = im.naturalWidth; n2.height = im.naturalHeight; const x = n2.getContext('2d'); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'destination-in'; const q = x.createLinearGradient(0, 0, 0, n2.height * .16); q.addColorStop(0, 'rgba(0,0,0,0)'); q.addColorStop(1, '#000'); x.fillStyle = q; x.fillRect(0, 0, n2.width, n2.height); return n2; }
+  /* mép trên mỗi tranh tan dần để nối liền với tranh trên nó */
+  const MO = {}; function nenMo(k) { if (MO[k]) return MO[k]; const im = HINH[k], a = MO[k] = document.createElement('canvas'); a.width = im.naturalWidth; a.height = im.naturalHeight; const x = a.getContext('2d'); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'destination-in'; const q = x.createLinearGradient(0, 0, 0, a.height * .16); q.addColorStop(0, 'rgba(0,0,0,0)'); q.addColorStop(1, '#000'); x.fillStyle = q; x.fillRect(0, 0, a.width, a.height); return a; }
   /* rong: ngả màu nước, gốc tan dần để không thành cái cây lơ lửng */
   let tao = null; function taoMo() { if (tao) return tao; const im = HINH.tao; tao = document.createElement('canvas'); tao.width = im.naturalWidth; tao.height = im.naturalHeight; const x = tao.getContext('2d'); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(6,78,84,.62)'; x.fillRect(0, 0, tao.width, tao.height); x.globalCompositeOperation = 'destination-in'; const q = x.createLinearGradient(0, 0, 0, tao.height); q.addColorStop(0, 'rgba(0,0,0,.9)'); q.addColorStop(.6, 'rgba(0,0,0,.85)'); q.addColorStop(.94, 'rgba(0,0,0,0)'); x.fillStyle = q; x.fillRect(0, 0, tao.width, tao.height); return tao; }
   function may(x, g, em1) { x.setTransform(cv.width / W * g.z, 0, 0, cv.height / H * g.z, cv.width / 2 - g.cam.x * g.z * cv.width / W + em1[0], cv.height / 2 - g.cam.y * g.z * cv.height / H + em1[1]); }
   function rongVe(g) {
     const vw = W / 2 / g.z, vh = H / 2 / g.z;
     for (const r of g.rong) { if (Math.abs(r.x - g.cam.x) > vw + r.r * 1.3 || Math.abs(r.y - g.cam.y) > vh + r.r * 1.5) continue;
-      if (co(HINH.tao)) { const i = taoMo(), h = r.r * 2.7, w = h * i.width / i.height; n.save(); n.translate(r.x, r.y + r.r * 1.25); n.transform(1, 0, Math.sin(t * .8 + r.x) * .07, 1, 0, 0); if (r.x % 2 > .9) n.scale(-1, 1); n.drawImage(i, -w * .86, -h * .8, w * .8, h * .8); n.drawImage(i, -w * .5, -h, w, h); n.drawImage(i, -w * .02, -h * .68, w * .68, h * .68); n.restore(); continue; }
+      if (co(HINH.tao)) { const i = taoMo(), h = r.r * 2.7, w = h * i.width / i.height; n.save(); if (g.vua) n.globalAlpha = .4; n.translate(r.x, r.y + r.r * 1.25); n.transform(1, 0, Math.sin(t * .8 + r.x) * .07, 1, 0, 0); if (r.x % 2 > .9) n.scale(-1, 1); n.drawImage(i, -w * .86, -h * .8, w * .8, h * .8); n.drawImage(i, -w * .5, -h, w, h); n.drawImage(i, -w * .02, -h * .68, w * .68, h * .68); n.restore(); continue; }
       for (let i = 0; i < 9; i++) { const x = r.x + (i - 4) * r.r * .2, h = r.r * (1.5 + .55 * Math.sin(i * 2.3 + r.x)), y = r.y + r.r * .95, lac = Math.sin(t * .9 + i * .8 + r.x) * r.r * .16; n.strokeStyle = i % 2 ? '#1f7a5a' : '#2f9a68'; n.lineWidth = r.r * .11; n.lineCap = 'round'; n.beginPath(); n.moveTo(x, y); n.bezierCurveTo(x - lac, y - h * .35, x + lac * 1.4, y - h * .7, x + lac * 2, y - h); n.stroke(); } }
     // đáy biển
-    if (g.cam.y + vh > V.D - 90) { const y = V.D - 26; ['coral', 'crystal', 'shell', 'chest', 'coral', 'shell', 'crystal', 'coral'].forEach((k, i) => { const im = HINH['d-' + k]; if (co(im)) { const w = 120 + i % 3 * 34; n.drawImage(im, 60 + i * 196 - w / 2, y - w * .82, w, w * im.naturalHeight / im.naturalWidth); } }); }
+    if (g.cam.y + vh > V.D - 90) { const y = V.D - 26; ['coral', 'crystal', 'shell', 'chest', 'coral', 'shell', 'crystal', 'coral', 'chest', 'crystal', 'shell'].forEach((k, i) => { const im = HINH['d-' + k]; if (co(im)) { const w = 120 + i % 3 * 34; n.drawImage(im, 75 + i * 205 - w / 2, y - w * .82, w, w * im.naturalHeight / im.naturalWidth); } }); }
   }
 
   function veCaBien(g, f, dt) {
-    let s = than.get(f.id); if (!s) than.set(f.id, s = {q: f.dir, ph: f.id * 1.7 % 6}); s.con = 1; s.q += (f.dir - s.q) * Math.min(1, dt * 11); const v = Math.hypot(f.vx, f.vy); s.ph += dt * (f.m === 'choang' ? 0 : 5 + Math.min(16, v / f.L * 5)); if (Math.abs(f.x - g.cam.x) > W / 2 / g.z + f.L * .7 || Math.abs(f.y - g.cam.y) > H / 2 / g.z + f.L * .6) return;
-    const doa = V.doa(g, f), ha = f.m === 'ha' || f.m === 'lao', K = nuong(ha && LOAI[f.k].can ? f.k + '-can' : f.k); if (!K) return; const i = (Math.floor(s.ph / TAU * F) % F + F) % F, k = f.L / K.L, l = Math.abs(s.q) < .16 ? .16 * (s.q < 0 ? -1 : 1) : s.q, phong = ha && f.m === 'ha' ? 1 + .05 * Math.sin(t * 40) : 1;
-    n.save(); n.translate(f.x, f.y); n.scale(l, 1); n.rotate(f.n + (f.m === 'choang' ? Math.sin(t * 9) * .25 : 0)); if (f.k === 'map' && g.vua && f.mt > .75) n.globalAlpha = .6; n.drawImage(doa && K.B ? K.B : K.A, i * K.rong, 0, K.rong, K.cao, -K.rong / 2 * k * phong, -K.cao / 2 * k * phong, K.rong * k * phong, K.cao * k * phong); n.restore();
+    let s = than.get(f.id); if (!s) than.set(f.id, s = {q: f.dir, ph: f.id * 1.7 % 6}); s.con = 1; s.q += (f.dir - s.q) * Math.min(1, dt * 11); const v = Math.hypot(f.vx, f.vy); s.ph += dt * (f.m === 'choang' ? 0 : f.k === 'vuc' ? 2.4 + v / f.L * 4 : 5 + Math.min(16, v / f.L * 5)); if (Math.abs(f.x - g.cam.x) > W / 2 / g.z + f.L * .7 || Math.abs(f.y - g.cam.y) > H / 2 / g.z + f.L * .6) return;
+    const vuc = f.k === 'vuc', doa = V.doa(g, f) && (!vuc || f.m === 'ha' || f.m === 'lao'), ha = f.m === 'ha' || f.m === 'lao', K = nuong(ha && LOAI[f.k].can ? f.k + '-can' : f.k); if (!K) return; const i = (Math.floor(s.ph / TAU * F) % F + F) % F, k = f.L / K.L, l = Math.abs(s.q) < .16 ? .16 * (s.q < 0 ? -1 : 1) : s.q, phong = ha && f.m === 'ha' ? 1 + .05 * Math.sin(t * 40) : 1;
+    n.save(); n.translate(f.x, f.y); n.scale(l, 1); n.rotate(f.n + (f.m === 'choang' ? Math.sin(t * 9) * .25 : 0)); if (f.m === 'giat') n.globalAlpha = .55 + .4 * Math.sin(t * 40); n.drawImage(doa && K.B ? K.B : K.A, i * K.rong, 0, K.rong, K.cao, -K.rong / 2 * k * phong, -K.cao / 2 * k * phong, K.rong * k * phong, K.cao * k * phong); n.restore();
   }
   /* báo đòn: miệng rực và vệt đỏ chỉ đúng đường sắp lao */
   function baoDon(g) {
     for (const f of g.ca) {
-      if (f.m === 'ha' && V.doa(g, f)) { const C = V.CA[f.k], q = 1 - f.mt / C.ha, a = Math.atan2(f.ay, f.ax), p = V.mieng(f), dai = f.L * C.tam * 1.25; c.save(); c.translate(p.x, p.y); c.rotate(a); const s = c.createLinearGradient(0, 0, dai, 0); s.addColorStop(0, 'rgba(255,70,40,' + (.2 + .4 * q) + ')'); s.addColorStop(1, 'rgba(255,70,40,0)'); c.fillStyle = s; const b = f.L * .14; c.beginPath(); c.moveTo(0, -b * .6); c.lineTo(dai, -b); c.lineTo(dai, b); c.lineTo(0, b * .6); c.fill(); c.strokeStyle = '#ffd24d'; c.lineWidth = 3 / g.z; c.beginPath(); c.arc(0, 0, f.L * (.3 - .18 * q), 0, TAU); c.stroke(); c.restore(); }
+      if (f.k === 'vuc') denDuoi(g, f);
+      if (f.m === 'ha' && V.doa(g, f)) { const C = V.CA[f.k], q = 1 - f.mt / (f.haT || C.ha), a = Math.atan2(f.ay, f.ax), p = V.mieng(f), dai = f.L * C.tam * 1.25; c.save(); c.translate(p.x, p.y); c.rotate(a); const s = c.createLinearGradient(0, 0, dai, 0); s.addColorStop(0, 'rgba(255,70,40,' + (.2 + .4 * q) + ')'); s.addColorStop(1, 'rgba(255,70,40,0)'); c.fillStyle = s; const b = f.L * .14; c.beginPath(); c.moveTo(0, -b * .6); c.lineTo(dai, -b); c.lineTo(dai, b); c.lineTo(0, b * .6); c.fill(); c.strokeStyle = '#ffd24d'; c.lineWidth = 3 / g.z; c.beginPath(); c.arc(0, 0, f.L * (.3 - .18 * q), 0, TAU); c.stroke(); c.restore(); }
       if (f.m === 'choang') for (let i = 0; i < 3; i++) { const a = t * 6 + i * TAU / 3; c.fillStyle = '#ffe28a'; c.beginPath(); c.arc(f.x + f.dir * f.L * .3 + Math.cos(a) * f.L * .16, f.y - f.L * .22 + Math.sin(a) * f.L * .05, 3.4 / g.z, 0, TAU); c.fill(); }
     }
   }
-  /* mũi tên ở mép: cá dữ đang săn mình từ ngoài màn, hoặc cá mập lúc mình đi săn nó */
+  /* Chúa vực: đèn mồi sáng dần rồi hút mình lại; lúc nó mệt thì đuôi rực vàng, vòng thu lại là hết giờ cắn */
+  function denDuoi(g, f) {
+    const cs = Math.cos(f.n), sn = Math.sin(f.n), o = (a, b) => ({x: f.x + (a * cs - b * sn) * f.dir * f.L, y: f.y + (a * sn + b * cs) * f.L}), sang = (p, r, mau, a) => { const s = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, r); s.addColorStop(0, mau + a + ')'); s.addColorStop(1, mau + '0)'); c.fillStyle = s; c.beginPath(); c.arc(p.x, p.y, r, 0, TAU); c.fill(); };
+    const d = o(.47, -.1), hut = f.m === 'den'; sang(d, f.L * (hut ? .3 + .1 * Math.sin(t * 16) : .13), 'rgba(255,205,90,', hut ? .85 : .6);
+    if (hut) { const m = g.me, p = V.mieng(f); c.strokeStyle = 'rgba(255,214,120,.5)'; c.lineWidth = 3 / g.z; for (let i = 0; i < 4; i++) { const q = 1 - (t * 1.5 + i / 4) % 1; c.globalAlpha = Math.sin(q * Math.PI) * .8; c.beginPath(); c.arc(p.x + (m.x - p.x) * q, p.y + (m.y - p.y) * q, f.L * (.05 + .12 * q), 0, TAU); c.stroke(); } c.globalAlpha = 1; }
+    if (f.m === 'met') { const p = V.duoi(f), nh = .5 + .5 * Math.sin(t * 9); sang(p, f.L * (.2 + .04 * nh), 'rgba(255,214,90,', .75); c.strokeStyle = '#ffe28a'; c.lineWidth = 4 / g.z; c.beginPath(); c.arc(p.x, p.y, f.L * .17, -TAU / 4, -TAU / 4 + TAU * kep(f.mt / 3.2, 0, 1)); c.stroke(); }
+  }
+  /* mũi tên ở mép: cá dữ đang săn mình từ ngoài màn, hoặc Chúa vực lúc mình đi tìm nó */
   function mep(g) {
-    const vw = W / 2 / g.z, vh = H / 2 / g.z; for (const f of g.ca) { const san = (f.m === 'san' || f.m === 'ha') && V.doa(g, f), moi = g.vua && f.k === 'map'; if (!san && !moi) continue; const dx = f.x - g.cam.x, dy = f.y - g.cam.y; if (Math.abs(dx) < vw + f.L * .3 && Math.abs(dy) < vh + f.L * .2) continue;
+    const vw = W / 2 / g.z, vh = H / 2 / g.z; for (const f of g.ca) { const san = (f.m === 'san' || f.m === 'ha') && V.doa(g, f), moi = f.k === 'vuc'; if (!san && !moi) continue; const dx = f.x - g.cam.x, dy = f.y - g.cam.y; if (Math.abs(dx) < vw + f.L * .3 && Math.abs(dy) < vh + f.L * .2) continue;
       const k = Math.min((W / 2 - 24) / Math.abs(dx || 1), (H / 2 - 96) / Math.abs(dy || 1)), x = W / 2 + dx * k, y = H / 2 + dy * k, nh = .65 + .35 * Math.sin(t * 9); c.save(); c.translate(x, y); c.rotate(Math.atan2(dy, dx)); c.globalAlpha = nh; c.strokeStyle = moi ? '#ffe28a' : '#ff5a44'; c.lineWidth = 6; c.lineCap = c.lineJoin = 'round'; c.shadowColor = '#000'; c.shadowBlur = 6; c.beginPath(); c.moveTo(-8, -13); c.lineTo(6, 0); c.lineTo(-8, 13); c.stroke(); c.restore(); }
   }
 
   function veMe(g, dt) {
-    const m = g.me, k = g.loai + (g.vua ? '!' : ''), kieu = g.vua ? 'gold' : 'normal'; if (!me || meK !== k) { const cu = me; me = window.ReefFish ? ReefFish.newFish({sp: g.loai, v: kieu}) : {}; if (cu) { me.yaw = cu.yaw; me.goal = cu.goal; me.flash = 0; me.joy = 1; } meK = k; }
+    const m = g.me, k = g.loai, kieu = mauCua[k] || 'normal', rieng = LOAI['toi-' + k]; if (!me || meK !== k) { const cu = me; me = window.ReefFish && !rieng ? ReefFish.newFish({sp: g.loai, v: kieu}) : {q: m.dir, ph: 0, bite: 9}; if (cu && !rieng) { if (cu.yaw !== undefined) { me.yaw = cu.yaw; me.goal = cu.goal; } me.flash = 0; me.joy = 1; } meK = k; }
     lon += (1 - lon) * Math.min(1, dt * 5); const x = (m.x - g.cam.x) * g.z + W / 2, y = (m.y - g.cam.y) * g.z + H / 2, px = m.L * g.z * 1.12, v = Math.hypot(m.vx, m.vy) * g.z, mien = m.mien > 0 && g.st === 'play' && (g.soDop > 0 || g.t > 2) && Math.sin(t * 22) < -.1, gan = g.ca.some(f => V.anDuoc(g, f) && Math.hypot(f.x - m.x - m.dir * m.L * .5, f.y - m.y) < m.L * .8);
+    if (rieng) {      // Cá Nhồng, Cá Mập của mình: tranh nướng sẵn, vẽ cùng lớp với cá khác nhưng nằm trên
+      if (R3 && me.sach !== 1) { R3.draw([], W, H, {time: t, light: 1, rich: 0}); me.sach = 1; } me.bite = (me.bite || 0) + dt; me.q += (m.dir - me.q) * Math.min(1, dt * 14); me.ph += dt * (5 + Math.min(17, v / px * 5)); const ha = gan || g.cuongT > 0 || m.luot > 0 || me.bite < .12, K = nuong('toi-' + k + (ha ? '-can' : '')) || nuong('toi-' + k); if (!K) return;
+      const i = (Math.floor(me.ph / TAU * F) % F + F) % F, l = Math.abs(me.q) < .16 ? .16 * (me.q < 0 ? -1 : 1) : me.q, q = px / K.L; n.save(); n.setTransform(cvN.width / W, 0, 0, cvN.height / H, 0, 0); n.translate(x, y);
+      if (g.vua || g.cuongT > 0) { const s = n.createRadialGradient(0, 0, 0, 0, 0, px * .75); s.addColorStop(0, 'rgba(255,214,120,' + (.3 + .08 * Math.sin(t * 4)) + ')'); s.addColorStop(1, 'rgba(255,214,120,0)'); n.fillStyle = s; n.fillRect(-px, -px, px * 2, px * 2); }
+      n.scale(l, 1); n.rotate(m.n); n.globalAlpha = mien ? .45 : V.nap(g) ? .74 : 1; n.drawImage(K.A, i * K.rong, 0, K.rong, K.cao, -K.rong / 2 * q, -K.cao / 2 * q, K.rong * q, K.cao * q); n.restore(); return;
+    }
     if (R3 && R3.ok() && R3.has(g.loai)) {
       ReefFish.pose(me, Math.min(.05, dt), {want: m.dir, speed: v * (m.luot > 0 ? 1.6 : .55), size: px, tilt: m.n * 57, pct: 1, open: g.cuongT > 0 ? .7 : gan ? .55 : 0, calm: em}); if (Math.abs(me.rate) < 8 && dt) me.yaw += me.rate * dt * .8;      // quay đầu nhanh hơn cá nuôi trong bể
-      me.x = x; me.y = y; me.px = px; me.z = 1; me.alpha = mien ? .45 : V.nap(g) ? .74 : 1; me.sand = 0; me.glow = g.cuongT > 0 || g.vua ? 1 : 0; const san = R3.ready(g.loai, kieu); R3.draw(san ? [me] : [], W, H, {time: t, light: 1, rich: nhe() ? 0 : 1}); if (san) return;
+      me.x = x; me.y = y; me.px = px; me.z = 1; me.alpha = mien ? .45 : V.nap(g) ? .74 : 1; me.sand = 0; me.glow = g.cuongT > 0 ? 1 : 0; const san = R3.ready(g.loai, kieu); R3.draw(san ? [me] : [], W, H, {time: t, light: 1, rich: nhe() ? 0 : 1}); if (san) return;
     }
     const i = tranh(g.loai); if (co(i)) { c.save(); c.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); c.translate(x, y); c.scale(m.dir, 1); c.rotate(m.n); const h = px * i.naturalHeight / i.naturalWidth; c.drawImage(i, -px / 2, -h / 2, px, h); c.restore(); }
   }
-  const tranh = k => HINH['s-' + k] || nap('s-' + k, 'sprites/' + k + '-normal.webp');
+  let mauCua = {}; const tranh = k => HINH['s-' + k] || nap('s-' + k, 'sprites/' + k + '-normal.webp');
   function chuNet(s, x, y, to, mau) { c.font = '800 ' + to + 'px "Baloo 2",sans-serif'; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = to * .2; c.strokeStyle = 'rgba(2,14,26,.8)'; c.strokeText(s, x, y); c.fillStyle = mau; c.fillText(s, x, y); }
 
   function khung(g, dt, can) {
@@ -116,12 +134,12 @@ window.VuaVe = function (cvN, cvCa, cv) {
     for (const q of vong) { q.t += dt / q.d; if (q.t < 0) continue; c.globalAlpha = Math.max(0, 1 - q.t); c.strokeStyle = q.mau; c.lineWidth = 9 * u * (1 - q.t) + 1; c.beginPath(); c.arc(m.x, m.y, m.L * .5 + q.t * 240 * u, 0, TAU); c.stroke(); } vong = vong.filter(q => q.t < 1);
     for (const q of hat) { q.t += dt; q.x += q.vx * dt; q.y += q.vy * dt; if (!q.bong) { q.vx *= 1 - dt * 3; q.vy *= 1 - dt * 3; } const a = 1 - q.t / q.d; if (a <= 0) continue; c.globalAlpha = Math.min(1, a * 1.6); c.beginPath(); c.arc(q.x, q.y, q.r * (q.bong ? 1 : a), 0, TAU); if (q.bong) { c.strokeStyle = 'rgba(214,248,255,.85)'; c.lineWidth = 1.3 * u; c.stroke(); } else { c.fillStyle = q.mau; c.fill(); } } hat = hat.filter(q => q.t < q.d); c.globalAlpha = 1;
     // vòng nhỏ dưới thân: lướt đang hồi
-    if (m.hoi > 0 && g.st === 'play') { c.strokeStyle = 'rgba(200,246,255,.7)'; c.lineWidth = 3 * u; c.lineCap = 'round'; c.beginPath(); c.arc(m.x, m.y + m.L * .1 + 30 * u, 7 * u, -TAU / 4, -TAU / 4 + TAU * (1 - m.hoi / V.LUOT_HOI)); c.stroke(); }
+    if (m.hoi > 0 && g.st === 'play') { c.strokeStyle = 'rgba(200,246,255,.7)'; c.lineWidth = 3 * u; c.lineCap = 'round'; c.beginPath(); c.arc(m.x, m.y + m.L * .1 + 30 * u, 7 * u, -TAU / 4, -TAU / 4 + TAU * (1 - m.hoi / V.luotHoi(g))); c.stroke(); }
     c.setTransform(s, 0, 0, s, 0, 0); mep(g);
-    for (const q of chu) { q.t += dt / q.d; const a = Math.min(1, (1 - q.t) * 3); const x0 = (q.x - g.cam.x) * g.z + W / 2; if (a > 0 && x0 > -10 && x0 < W + 10) { c.globalAlpha = a; const le = q.to > 30 ? 120 : 34, x = kep(x0, le, W - le), y = Math.max(124, (q.y - g.cam.y) * g.z + H / 2 - q.t * 36); chuNet(q.s, x, y, q.to * (1 + .25 * Math.max(0, 1 - q.t * 7)), q.mau); } } chu = chu.filter(q => q.t < 1); c.globalAlpha = 1;
+    for (const q of chu) { q.t += dt / q.d; const a = Math.min(1, (1 - q.t) * 3); const x0 = (q.x - g.cam.x) * g.z + W / 2; const y0 = (q.y - g.cam.y) * g.z + H / 2 - q.t * 36; if (a > 0 && x0 > -10 && x0 < W + 10 && (y0 > 70 || q.to > 25)) { c.globalAlpha = a; const le = Math.max(34, q.s.length * q.to * .3), x = kep(x0, le, W - le), y = Math.max(124, y0); chuNet(q.s, x, y, q.to * (1 + .25 * Math.max(0, 1 - q.t * 7)), q.mau); } } chu = chu.filter(q => q.t < 1); c.globalAlpha = 1;
     if (can) { c.lineWidth = 2; c.strokeStyle = 'rgba(255,255,255,.26)'; c.beginPath(); c.arc(can.x0, can.y0, 46, 0, TAU); c.stroke(); c.fillStyle = 'rgba(255,255,255,.3)'; c.beginPath(); c.arc(can.x0 + can.x * 46, can.y0 + can.y * 46, 15, 0, TAU); c.fill(); }
   }
   function veBan(b, dt) { const K = nuong('con'); if (!K) return; b.ph = (b.ph || 0) + dt * 14; const i = Math.floor(b.ph / TAU * F) % F, k = b.L / K.L; n.save(); n.translate(b.x, b.y); n.scale(b.dir, 1); n.rotate(b.n); n.drawImage(K.A, i * K.rong, 0, K.rong, K.cao, -K.rong / 2 * k, -K.cao / 2 * k, K.rong * k, K.cao * k); n.restore(); }
   return {khung, su, co(h, k) { H = h; tile = k * (window.LumaGfx ? LumaGfx.dpr(2) : Math.min(2, devicePixelRatio || 1)); for (const x of [cvN, cvCa, cv]) { x.width = Math.round(W * tile); x.height = Math.round(H * tile); } for (const q in KHO) delete KHO[q]; },
-    moi() { than.clear(); hat = []; chu = []; nuot = []; vong = []; vet = []; rung = 0; me = null; meK = ''; }, san() { for (const k in HINH) if (LOAI[k.replace('-can', '')]) nuong(k); ['guppy', 'neon', 'goldfish', 'betta', 'angel'].forEach(k => R3 && R3.ready(k, 'normal')); ['betta', 'angel'].forEach(k => R3 && R3.ready(k, 'gold')); }, hinh: HINH};
+    moi() { than.clear(); hat = []; chu = []; nuot = []; vong = []; vet = []; rung = 0; me = null; meK = ''; }, san() { for (const k in HINH) if (LOAI[k.replace('-can', '')]) nuong(k); ['guppy', ...V.CHON[2], ...V.CHON[3], ...V.CHON[4], ...V.CHON[5]].forEach(k => R3 && R3.has(k) && R3.ready(k, mauCua[k] || 'normal')); }, datMau(o) { mauCua = o || {}; }, hinh: HINH};
 };

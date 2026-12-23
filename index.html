@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8"><meta name="color-scheme" content="dark">
-<script src="kit/i18n.js?v=7"></script><script src="kit/hold-tip.js?v=15"></script><script src="kit/lang/en-chung.js?v=39"></script><script src="kit/lang/en-plaza.js?v=38"></script>
+<script src="kit/i18n.js?v=7"></script><script src="kit/hold-tip.js?v=15"></script><script src="kit/lang/en-chung.js?v=40"></script><script src="kit/lang/en-plaza.js?v=38"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0d0911">
 <meta name="description" content="LUMA Plaza — siêu game nhiều thế giới dùng chung ví Vàng, bạn bè và tài khoản Google.">
@@ -42,7 +42,7 @@ var tam=/[?&]tam=1/.test(q),chon=!tam&&/[?&](lobby=2d|srv=)/.test(q);if(tam)hist
 var two=tam||chon||(o?o==='2d':localStorage.getItem('lpSanh2d')==='1');
 if(!two){var c=document.createElement('canvas');two=!c.getContext('webgl2');}
 if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace('sanh3d/index.html'+(/[?&](open|chat)=/.test(q)?q:''));}else if(chon)s.setItem('lpSanh','2d');}catch(e){}})();</script>
-<script src="kit/back.js?v=12"></script>
+<script src="kit/back.js?v=13"></script>
 </head>
 <body class="v16">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -347,7 +347,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace('sanh
 <script src="fish/core/aquarium.js?v=3"></script>
 <script src="core/plaza.js?v=7"></script>
 <script src="plaza/webbar.js"></script>
-<script src="kit/quests.js?v=16"></script>
+<script src="kit/quests.js?v=17"></script>
 <script src="kit/icons.js?v=7"></script>
 <script src="kit/huy.js?v=2"></script>
 <script>window.LP_PLAZA_FR=1</script><script src="kit/friends-live.js?v=18"></script>

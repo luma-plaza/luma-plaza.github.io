@@ -112,7 +112,7 @@ test('Nhiệm vụ chung: tiến độ ngày = số liệu hiện tại − ản
   setPoker({ hand: 40, win: 10 }, { main: { i: 2, prog: 0 }, side: { claimed: { 'a-hands100': 1 } } });
   store.setItem('lpBlocksState', JSON.stringify({ games: 10, lines: 200 }));
   store.setItem('lpSwimState', JSON.stringify({ games: 3, pearls: 50 }));
-  store.setItem('lpFishState', JSON.stringify({ soldTotal: 5, ordersDone: 1 })); store.setItem('lpRanState', JSON.stringify({ wins: 2, sao: {} })); store.setItem('lpBonbonState', JSON.stringify({ levels: {}, wins: 7 }));
+  store.setItem('lpFishState', JSON.stringify({ soldTotal: 5, ordersDone: 1 })); store.setItem('lpRanState', JSON.stringify({ wins: 2, sao: {} })); store.setItem('lpVuaState', JSON.stringify({ van: 3 })); store.setItem('lpBonbonState', JSON.stringify({ levels: {}, wins: 7 }));
   store.setItem('lpSliceState', JSON.stringify({ v: 2, van: 0, qua: 90 }));
   store.setItem('lpRoeState', JSON.stringify({ games: 0, no: 0, muc: 0, wins: 0, man: {} }));
   const day = '2026-12-21', v0 = Q.view(store, day);
@@ -120,9 +120,9 @@ test('Nhiệm vụ chung: tiến độ ngày = số liệu hiện tại − ản
   eq(Q.ready(store, day), 0);
   // chơi thêm: mỗi việc ngày đạt đủ
   const need = {}; v0.daily.forEach(q => { need[q.k] = 0; });
-  const d = Q.dailyOf(day); d.forEach(q => { const [g, k] = q.k.split('.'); const src = q.k === 'reef.ran' ? 'lpRanState' : { poker: 'lpWallet', blocks: 'lpBlocksState', swim: 'lpSwimState', reef: 'lpFishState', bonbon: 'lpBonbonState', slice: 'lpSliceState', roe: 'lpRoeState' }[g];
+  const d = Q.dailyOf(day); d.forEach(q => { const [g, k] = q.k.split('.'); const src = q.k === 'reef.ran' ? 'lpRanState' : q.k === 'reef.vua' ? 'lpVuaState' : { poker: 'lpWallet', blocks: 'lpBlocksState', swim: 'lpSwimState', reef: 'lpFishState', bonbon: 'lpBonbonState', slice: 'lpSliceState', roe: 'lpRoeState' }[g];
     if (g === 'poker') { const w = JSON.parse(JSON.parse(store.getItem('lpWallet')).d); w.stats[k] = (w.stats[k] || 0) + q.n; store.setItem('lpWallet', JSON.stringify({ d: JSON.stringify(w) })); }
-    else { const o = JSON.parse(store.getItem(src)); const key = { 'blocks.games': 'games', 'blocks.lines': 'lines', 'swim.games': 'games', 'swim.pearls': 'pearls', 'swim.ve': 've', 'reef.sold': 'soldTotal', 'reef.orders': 'ordersDone', 'reef.ran': 'wins', 'bonbon.wins': 'wins', 'slice.games': 'van', 'slice.qua': 'qua', 'roe.games': 'games', 'roe.no': 'no', 'roe.muc': 'muc' }[q.k]; o[key] = (o[key] || 0) + q.n; store.setItem(src, JSON.stringify(o)); } });
+    else { const o = JSON.parse(store.getItem(src)); const key = { 'blocks.games': 'games', 'blocks.lines': 'lines', 'swim.games': 'games', 'swim.pearls': 'pearls', 'swim.ve': 've', 'reef.sold': 'soldTotal', 'reef.orders': 'ordersDone', 'reef.ran': 'wins', 'reef.vua': 'van', 'bonbon.wins': 'wins', 'slice.games': 'van', 'slice.qua': 'qua', 'roe.games': 'games', 'roe.no': 'no', 'roe.muc': 'muc' }[q.k]; o[key] = (o[key] || 0) + q.n; store.setItem(src, JSON.stringify(o)); } });
   const v1 = Q.view(store, day); v1.daily.forEach(q => { eq(q.done, true, q.id); });
   let gold = 0; v1.daily.forEach(q => { const r = Q.claim(store, day, 'daily', q.id); gold += r.gold; eq(Q.claim(store, day, 'daily', q.id), null, 'không nhận hai lần'); });
   if (gold < 10 || gold > 15) throw new Error('tổng Vàng ngày bất thường ' + gold);
