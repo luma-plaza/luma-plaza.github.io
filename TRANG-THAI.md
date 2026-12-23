@@ -2,9 +2,11 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 23/12/2026, bởi Claude; web `lpz-v365`, Card `lp-v159`; máy chủ `9d17fa21`, bản liền trước `553dc51d`)
+## Hiện tại (cập nhật 23/12/2026, bởi Claude; web `lpz-v366`, Card `lp-v160`; máy chủ `9d17fa21`, bản liền trước `553dc51d`)
 
 - **Mục tiêu đang theo**: nghe Sếp chơi thử bản `lpz-v361` rồi chỉnh. Mục tiêu lớn: `docs/KE-HOACH-AAA.md`. Phiên Opus điều hành, việc model nhỏ làm tốt thì giao phiên phụ Sonnet.
+- **Lên web 23/12, `lpz-v366`** (Card `lp-v160`; máy chủ giữ nguyên):
+  - **Shop Plaza làm lại**: hết màn, tủ kính đèn rọi (`img/shop-san.webp`), kệ hàng, chỉ bày món bán. **Tủ đồ** mở từ Hồ sơ (`LumaShop.tuDo()`): khung theo rank, danh hiệu, thẻ thành tựu, đồ đã có. Hàng khung rank nằm ngay trong Hồ sơ. Kiểm: `thu-shop` hai phần, soi 360, 390, 412.
 - **Lên web và máy chủ 23/12, `lpz-v365`** (Card `lp-v159`):
   - **Vàng**: mọi chế độ của Blocks và Swim đều có Vàng, trần Blocks, Swim, Bonbon 100/ngày mỗi game (`docs/KINH-TE-VANG.md`). Đấu bạn thắng 3, thua 1, tối đa 3 trận/ngày. Thử: `node tools/thu-vang-blocks.js <thư-mục-ảnh> [390x844] [vi|en]`.
   - **Blocks đấu bạn 1-1 online**: ô Đấu bot, chọn Bạn bè, Mở phòng đấu; mời bạn đang online hoặc gửi link `?dau=MÃ`; tự nối lại, đấu lại. Mã `blocks/game/dau.js`, `server/src/duel.js` (Durable Object `DuelRoom`, migration `v5`), luật ở cuối `docs/KE-HOACH-BLOCKS.md`.
@@ -12,7 +14,7 @@
   - **Card**: Cài đặt nằm ở thanh dưới (`#tabSet`), Mini game lên hàng sự kiện (`#evMini`), icon Chip thật cạnh mức cược.
   - Đã kiểm: đủ các phần của `npm test`, `test-rank-dev`, `thu-dau` 360, 390 (vi), 412 (en), `thu-back` plaza, poker, blocks, `thu-chat` 360, `thu-xem blocks`, `thu-offline`, `thu-nhan-giu`, `xem-mini`, `dem-nut-vang` 360. Chưa thử: điện thoại thật, hai máy ở hai mạng khác nhau.
 - **Đã lên trước đó** (`lpz-v361` đến `v364`, 23/12): đổi Chip ra Vàng phí 10%, trần 100 Vàng/ngày; Swim Hành trình 30 màn và Săn ngọc, Card Tip online, Shop nội thất, thú, nhãn dán, Reef cá sau cầu. Chi tiết: đầu `docs/LICH-SU-TRANG-THAI.md`.
-- **Đang dở, của phiên khác**: Shop Plaza và khung theo rank (phiên "Đọc bàn giao và tiếp tục công việc"), chế độ chơi Bonbon (nhánh `bonbon-4`).
+- **Đang dở, của phiên khác**: chế độ chơi Bonbon (nhánh `bonbon-4`).
 - **Chờ Sếp**:
   - Chơi thử trên điện thoại: Swim (Hành trình, cá mập, Săn ngọc, Đua cá), Card (khay tố, thẻ kết ván, all-in, Tip online), Bonbon (Tiệm đông khách, Khay câu đố; khay 3 có quá khó không: `k3-03`, `k3-06`), nhãn dán khi nhắn tin.
   - Gửi FPS và tên máy: https://luma-plaza.github.io/swim/index.html?do=1, https://luma-plaza.github.io/sanh3d/index.html?fps (đeo bộ nội thất mới, nuôi cả vẹt lẫn mèo), https://luma-plaza.github.io/bonbon/index.html?fps=1
@@ -39,6 +41,7 @@
 
 ## Quyết định còn hiệu lực (luật giao diện, nút, hộp hỏi ở `CLAUDE.md`)
 
+- 23/12: khung theo rank thuộc Hồ sơ, không nằm trong Shop. Shop Plaza chỉ bày món mua bằng Vàng; món mở bằng rank hoặc thành tựu ở Tủ đồ.
 - 23/12: cho đổi Chip ngược ra Vàng, phí 10%, trần 100 Vàng/ngày; mọi gói Vàng ra Chip một giá 1 Vàng = 3.000 Chip.
 - 23/12: Swim: chế độ nào cũng có Vàng xứng công sức và thời gian; mức ở mục 5 `docs/KE-HOACH-SWIM-4.md`, trần ngày 100 (Sếp chốt ở phiên Blocks, chung cho Blocks, Swim, Bonbon)..
 - 22/12: bàn Card online: nhắn riêng chỉ với bạn bè, người lạ thì không; chạm người khác phải thấy Chip, Vàng của họ và có nút kết bạn.

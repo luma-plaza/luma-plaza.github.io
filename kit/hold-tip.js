@@ -22,6 +22,7 @@
     ['.zReward', '', 'Chơi game này được cộng Vàng chung của Plaza.'],
     ['#lMe .lv,.badges .huy,#btnMe #meLv', 'Rank LUMA CARD của bạn', '1 là cao nhất, 20 là thấp nhất. Mỗi thứ Hai chốt bảng một lần.'],
     ['#lMe,#btnMe', 'Hồ sơ', 'Chạm để đổi tên, ảnh đại diện và xem tiến trình.'],
+    ['#pfTu', '=', 'Khung theo rank, thẻ tên, danh hiệu và đồ đã có: chọn để đeo.'],
     ['body:has(#pgRank) .ltop .xp', 'Hạng trong bảng rank', 'Thanh càng đầy thì bạn càng gần đầu bảng.'],
     ['.xp', 'Kinh nghiệm', 'Đầy thanh thì lên cấp.'],
     ['#frCopy', '', 'Gửi mã này cho bạn để kết bạn.'],

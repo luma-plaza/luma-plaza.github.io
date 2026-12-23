@@ -2,6 +2,8 @@
 
 Lập 22/12/2026. **Sếp đã duyệt 22/12/2026. Đợt 1 đã xong mã và hình (tiến độ ở `TRANG-THAI.md`); đợt 2 và 3 lên web 23/12/2026 (`lpz-v361`), còn thiếu hai bài nhạc sảnh mới, chờ Sếp làm bằng Suno.** Giá trong bảng là giá đề xuất. Mức Vàng mỗi ngày lấy từ `node tools/mo-phong-vang.js`.
 
+> **23/12/2026, Sếp chốt**: khung theo rank là của Hồ sơ, không bày trong Shop. `plaza/shop.js` có hai chế độ dùng chung một bảng: Shop (chỉ món có giá Vàng) và Tủ đồ (món đã có, món mặc định, món mở bằng rank hoặc thành tựu).
+
 ## 1. Vấn đề của shop hiện tại
 
 1. **Mua về chỉ mình thấy.** Hồ sơ gửi cho bạn bè có tên, ảnh và rank, chưa có khung (`prof()` trong `server/src/friends.js`); ghế ở bàn Card online cũng vậy (`room.js`). Khung Phượng lửa 1.800 Vàng mà không ai thấy thì khó đáng mua. Đây là việc phải sửa trước khi thêm món.
