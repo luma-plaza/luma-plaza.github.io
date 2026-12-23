@@ -68,7 +68,7 @@
       chum: w < 4 ? 0 : Math.min(.45, .07 * (w - 2)),    // xác suất loạt là chùm quanh gai
       sat: w < 3 ? 0 : Math.max(16, 70 - 8 * w),        // cầu gai bay sát quả chừng nào (px)
       don: Math.min(9, 3 + Math.floor(w / 2)),          // số quả của loạt chót
-      nhanh: Math.min(5, .88 + .045 * (w - 1) + .1 * Math.max(0, w - 11))       // nhịp thời gian của cả sân
+      nhanh: Math.min(5, .88 + .045 * (w - 1) + .1 * Math.max(0, w - 10))       // nhịp thời gian của cả sân
     };
   }
 
@@ -219,11 +219,11 @@
     if (b.loai === 'xoai') b.x = W / 2 + Math.sin(b.tt * 2.1) * 92;
     else if (b.loai === 'long') { const x = b.tt % XOE.ky > XOE.ky - XOE.dai; if (x && !b.xoe) g.ev.push({t: 'trumXoe', x: b.x, y: b.y}); b.xoe = x; }
     else if (b.loai === 'cam') {
-      const lop = b.hp > b.max * 2 / 3 ? 0 : b.hp > b.max / 3 ? 1 : 2; if (lop > b.lop) { b.lop = lop; b.tl = 0; g.ev.push({t: 'trumBoc', lop, x: b.x, y: b.y}); }
+      const lop = b.hp > b.max * 2 / 3 ? 0 : b.hp > b.max / 3 ? 1 : 2; if (lop > b.lop) { b.lop = lop; b.tl = 0; g.ev.push({t: 'trumBoc', loai: b.loai, lop, x: b.x, y: b.y}); }
       const L = LOP[b.lop]; b.r += (L.r - b.r) * Math.min(1, dt * 12); b.tl = (b.tl || 0) + dt; b.x += (W / 2 + Math.sin(b.tl * L.v) * L.bien - b.x) * Math.min(1, dt * 10);
     }
   }
-  function vaoTrum(g) { const k = g.w / 3, hp = 12 + 3 * k, loai = TRUM[(k - 1) % TRUM.length]; g.pha = 'trum'; g.trum = {loai, k, x: W / 2, y: 430, r: 92, hp, max: hp, con: NET[loai], tt: 0, lop: 0, xoe: false, vao: 0, nghi: 0, di: 0}; g.ev.push({t: 'trum', k, loai: g.trum.loai}); }
+  function vaoTrum(g) { const k = g.w / 3, hp = 12 + 3 * k, loai = TRUM[(k - 1) % TRUM.length]; g.pha = 'trum'; g.trum = {loai, k, x: W / 2, y: 430, r: 92, hp, max: hp, con: NET[loai], con0: NET[loai], tt: 0, lop: 0, xoe: false, vao: 0, nghi: 0, di: 0}; g.ev.push({t: 'trum', k, loai: g.trum.loai}); }
   function danhTrum(g, x0, y0, x1, y1) {
     const b = g.trum; if (!b || b.hp <= 0 || b.vao < 1) return;
     if (cach(b.x, b.y, x0, y0, x1, y1) > b.r) return;
