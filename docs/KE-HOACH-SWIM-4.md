@@ -123,20 +123,20 @@ Luật: `DUA` trong `swim/core/swim.js`; đường đua, cá máy, bóng mờ, t
 - **Khung hình (máy tính, Chrome ẩn):** khung giữa 16,7 ms (60 khung/giây) ở cả Bơi xa và Đua cá, thời gian tính mỗi khung 1,4 so với 1,6 ms. Có vài lần khựng ở cả hai chế độ vì lúc đo máy đang chạy việc khác; soi thì mã game chỉ tốn vài ms ở những lần đó. Chưa đo trên điện thoại thật.
 - Một trận đua dài khoảng 46–56 giây, ngắn hơn mức 60 giây dự tính.
 - Xem lại: `node tools/xem-swim.js <thư-mục> dua`; chụp lại ảnh thẻ: `… cd`; đo khung hình khi đua: `… nhipdua`.
-- **Chưa làm:** bạn bè xem ván đua thì chưa thấy cá đối thủ (Đợt 3).
+### Đợt 2 và 3: đã làm gì, đo được gì (23/12/2026)
 
-### Đưa đợt 1 lên web (viết 22/12, chưa làm, phải xin Sếp)
+Luật: `swim/core/man.js` (30 màn, đường dựng sẵn từ hạt giống, sao, Vàng, Săn ngọc, máy tự chơi), móc `g.man` trong `swim/core/swim.js`. Hình, bản đồ, kết quả: `swim/game/man.js`. Xem trực tiếp: `swim/game/xem.js`.
 
-**Đã đạt trên nhánh:** mọi bài trong `npm test` (swim 60 bài; phần máy chủ chạy ở thư mục chính), 240 ván mẫu trùng bản cũ, soi giao diện, `thu-back` (swim, swim-van, swim-ngay), `dem-nut-vang` các màn swim.
-
-**Chưa thử:** điện thoại thật, `thu-xem.js swim`, và toàn bộ sau khi gộp với bản `lpz-v356`. Vài lần khựng 100–1.500 ms khi đo khung hình có ở cả Bơi xa lẫn Đua cá, nghi do máy bận, chưa chứng minh được. Đo lại khi CPU dưới 20% và không chạy việc khác.
-
-1. Chờ phần Shop commit xong, vì `sw.js` ở thư mục chính đang có sửa dở của Shop.
-2. `git merge swim4`. Đã thử gộp khô: chỉ xung đột `sw.js` (giữ số bản mới, thêm `swim/core/dua.js`, `swim/game/dua.js` và 4 ảnh `swim/img/cd-*.webp` vào `CORE`) và `TRANG-THAI.md` (giữ bản master).
-3. `python tools/bump.py <tệp swim đã sửa…> --build --poker`, `node tools/kiem-tham-chieu.js`, chạy lại đủ bài thử và `node tools/thu-xem.js <thư-mục-ảnh> swim`.
-4. Xin Sếp rồi mới đẩy web. Swim không cần deploy máy chủ.
-
-Lệnh soi: `node tools/xem-swim.js <thư-mục-ảnh> dua` (thêm `cd` để chụp lại ảnh thẻ, `nhipdua` để đo khung hình). Nếu thư mục làm việc của nhánh mất: `git worktree prune`, `git worktree add <thư-mục> swim4`, đặt `NODE_PATH` tới `node_modules` của dự án.
+- **Cân 30 màn** (`node tools/mo-phong-man.js 60 0/6`, 60 ván mỗi tay mỗi màn). Tay mới qua 6 màn đầu 93–100%. Tay vừa về đích mọi màn, màn khó nhất 78–93%. Tay giỏi cố né sát đạt mọi mục tiêu riêng.
+- **Chỗ khó dồn vào** màn 27, 29, 30 với tay mới (32–50%): đúng ý, vì màn mở bằng cách về đích và chơi lại không mất gì.
+- **Cá mập rượt** (màn 6, 12, 18, 24, 30): còn 3 tim thì khuất, mỗi lần va lại áp sát hơn, hết tim là bị bắt.
+- **Sao** cộng dồn qua các lần chơi. Mỗi sao mới 1 Vàng; hôm nào chạm trần 35 thì phần thiếu trả ở lần về đích sau.
+- **Săn ngọc:** nhặt liền 12, 30, 60 viên thì nhân 2, 3, 4. Sót một viên tụt một bậc, va thì về không. Điểm giữa của tay mới, vừa, giỏi: 736, 1.024, 1.226; giỏi hơn mới 67%.
+- **Bạn bè:** thêm bảng Nước rút, Săn ngọc, Sao Hành trình (khóa `nr`, `sn`, `sh`, cần deploy máy chủ). Xem bạn chơi thấy cả cá đối thủ, đường màn và chuỗi ngọc.
+- **Nhiệm vụ:** một việc ngày (về đích 2 lần) và bốn thành tích (10 màn, 30 màn, 60 sao, 800 điểm Săn ngọc), tổng 30 Vàng một lần.
+- **Bơi xa và Thử thách ngày không đổi:** dấu vân tay trong `swim/selftest.js` vẫn khớp.
+- **Lệnh soi:** `node tools/xem-swim.js <thư-mục> man` (3 cỡ máy và tiếng Anh); `node tools/thu-xem.js <thư-mục> swman,swsan,swdua`.
+- **Chưa thử:** điện thoại thật; màn nào vui, màn nào chán thì phải người chơi thử.
 
 ## 8. Cố ý không làm
 
