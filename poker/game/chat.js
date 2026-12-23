@@ -10,19 +10,19 @@
   const css = document.createElement('style');
   css.textContent = `#chHistB{position:relative;width:40px;height:40px;border:0;background:none;color:#ffe28a;place-items:center;padding:0}
 #chHistB svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#chHistB i{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;border-radius:9px;background:#e8344f;color:#fff;font:800 11px/18px sans-serif;text-align:center;font-style:normal;padding:0 4px}
-#chStrip{position:absolute;left:58px;right:12px;bottom:246px;z-index:60;padding:8px 12px;border-radius:14px;background:rgba(8,22,48,.9);border:1px solid rgba(242,187,72,.5);color:#fff3d6;font:600 13px/1.3 sans-serif;pointer-events:none;opacity:0;transition:opacity .25s;max-height:44px;overflow:hidden}
+#chHistB i{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;border-radius:9px;background:#e8344f;color:#fff;font:800 var(--t1)/18px sans-serif;text-align:center;font-style:normal;padding:0 4px}
+#chStrip{position:absolute;left:58px;right:12px;bottom:246px;z-index:60;padding:8px 12px;border-radius:14px;background:rgba(8,22,48,.9);border:1px solid rgba(242,187,72,.5);color:#fff3d6;font:600 var(--t2)/1.3 sans-serif;pointer-events:none;opacity:0;transition:opacity .25s;max-height:44px;overflow:hidden}
 #chStrip.on{opacity:1}#chStrip b{color:#ffe28a}
 #chPan{position:absolute;left:0;right:0;bottom:0;z-index:70;display:none;flex-direction:column;gap:8px;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px));border-radius:20px 20px 0 0;background:linear-gradient(180deg,rgba(14,34,74,.98),rgba(6,16,36,.99));border-top:1.5px solid rgba(242,187,72,.7);max-height:62%}
 #chPan.on{display:flex}
-#chPan .hd{display:flex;align-items:center;gap:8px}#chPan .hd b{flex:1;font:800 15px sans-serif;color:#ffe28a}
-#chPan .hd button{width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#ffe28a;font-size:22px;padding:0;display:grid;place-items:center}
+#chPan .hd{display:flex;align-items:center;gap:8px}#chPan .hd b{flex:1;font:800 var(--t3) sans-serif;color:#ffe28a}
+#chPan .hd button{width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#ffe28a;font-size:var(--t5);padding:0;display:grid;place-items:center}
 #chPan .hd svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #chLg{flex:1;min-height:120px;max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
-#chLg div{font:600 14px/1.35 sans-serif;color:#e8f0ff;word-break:break-word}#chLg div b{color:#ffe28a;margin-right:6px}#chLg div.me b{color:#8fe6a8}
-#chQ{display:flex;gap:6px;overflow-x:auto}#chQ button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid rgba(242,187,72,.5);background:rgba(255,255,255,.06);color:#fff3d6;font:700 14px sans-serif}
-#chF{display:flex;gap:8px}#chF input{flex:1;min-width:0;min-height:46px;padding:0 14px;border-radius:23px;border:1.5px solid rgba(242,187,72,.5);background:rgba(0,0,0,.4);color:#fff;font:600 16px sans-serif}
-#chF button{width:46px;height:46px;border-radius:50%;border:0;background:linear-gradient(180deg,#f2c25a,#c98c24);color:#2a1604;font-size:20px;padding:0}
+#chLg div{font:600 var(--t3)/1.35 sans-serif;color:#e8f0ff;word-break:break-word}#chLg div b{color:#ffe28a;margin-right:6px}#chLg div.me b{color:#8fe6a8}
+#chQ{display:flex;gap:6px;overflow-x:auto}#chQ button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid rgba(242,187,72,.5);background:rgba(255,255,255,.06);color:#fff3d6;font:700 var(--t3) sans-serif}
+#chF{display:flex;gap:8px}#chF input{flex:1;min-width:0;min-height:46px;padding:0 14px;border-radius:23px;border:1.5px solid rgba(242,187,72,.5);background:rgba(0,0,0,.4);color:#fff;font:600 var(--t3) sans-serif}
+#chF button{width:46px;height:46px;border-radius:50%;border:0;background:linear-gradient(180deg,#f2c25a,#c98c24);color:#2a1604;font-size:var(--t4);padding:0}
 `;
   document.head.appendChild(css);
   const IC = '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>';
