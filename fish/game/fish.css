@@ -123,7 +123,7 @@ button:enabled:hover{filter:brightness(1.16)}
 .prop[data-prop=crystal] img{filter:hue-rotate(var(--hue)) drop-shadow(0 0 8px #ce9eff)}
 .editing .prop{cursor:grab;touch-action:none}
 .editing .swimFish{pointer-events:none}
-.prop.front{z-index:1}
+.prop.front,.prop.che{z-index:1}
 #effects{z-index:3}
 .editing .prop.picked{z-index:2}
 .prop.picked{outline:1px dashed #fff9c7;z-index:1;background:#ffffff14}

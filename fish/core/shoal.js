@@ -49,7 +49,8 @@
     const speed = clamp(width * .12, 42, 120);
     school.forEach((p, i) => {
       const s = p.size || size, marginX = Math.min(.45, s * .5 / width), marginY = Math.min(.45, s * .42 / height);
-      if (time >= p.next && !playing) {
+      if (p.via && (p.needs || time > p.via.until)) p.via = null;
+      if (time >= p.next && !playing && !p.via) {
         const net = NET[p.kind];
         p.next = time + (2.6 + random() * 4) * (net ? net.nghi : 1);
         if (net) {
@@ -68,6 +69,11 @@
       const radius = Math.min(size * .58, height * .24);
       let x = p.buddy ? p.buddy.x : p.tx, y = p.buddy ? p.buddy.y : p.ty;
       if (p.lead) { if (school.includes(p.lead) && !p.lead.needs) { x = p.lead.x + p.ox * (p.lead.want || p.lead.dir); y = p.lead.y + p.oy; } else p.lead = null; }
+      // bơi vòng sau cầu: tới mép này rồi băng sang mép kia
+      if (p.via) {
+        const v = p.via.pts[p.via.leg]; x = v.x; y = v.y;
+        if (Math.hypot((clamp(x,marginX,1-marginX)-p.x)*width,(clamp(y,marginY,1-marginY)-p.y)*height) < s*.3 && ++p.via.leg >= p.via.pts.length) { p.via = null; p.next = 0; }
+      }
       if (playing) {
         x = lure.x + Math.cos(angle) * radius / width;
         y = lure.y + Math.sin(angle) * radius * .75 / height;
@@ -111,5 +117,7 @@
     });
     return school;
   }
-  return {spots: list => { spots = list; }, sync, call, step};
+  // cho một con đi qua các điểm pts lần lượt
+  function send(id, pts, seconds = 14) { const p = school.find(q => q.id === id); if (p) { p.via = {pts, leg:0, until:time+seconds}; p.buddy = p.lead = null; } return !!p; }
+  return {send, spots: list => { spots = list; }, sync, call, step};
 });

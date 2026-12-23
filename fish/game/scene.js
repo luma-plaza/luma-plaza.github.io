@@ -306,6 +306,7 @@ function createReefScene({st,options, save, toast, renderAll, updateFood, readWa
     options.lamp = lamp;
     const three = [], still3 = reduced.matches || options.calm, byId = new Map(fish().map(f => [f.id,f]));
     swimmers = school.step(dt*options.pace,width,height,size,options.calm,targets);
+    quaCau(dt);
     for (let i=0;i<swimmers.length;i++) {
       const p = swimmers[i];
       const el = water.children[i];
@@ -449,6 +450,24 @@ function createReefScene({st,options, save, toast, renderAll, updateFood, readWa
   function style(el,d) {
     el.style.cssText = 'left:'+d.x+'%;top:'+d.y+'%;width:min('+d.size+'cqw,'+d.size*1.3+'cqh);--flip:'+(d.flip?-1:1)+';--hue:'+d.mode*85+'deg';
   }
+  // Cá bơi vòng sau cầu, thấy qua lòng vòm. Cầu là ảnh phẳng nên chỉ đổi lớp trước/sau khi không con nào đang chạm vùng cầu.
+  let che = false, cauDoi = 6, cauCon = null;
+  function quaCau(dt) {
+    const d = layout().bridge;
+    if (!d || d.front || editing) { if (che) datChe(false); return; }
+    const w = Math.min(d.size/100*width,d.size*1.3/100*height), cx = d.x/100*width, cy = d.y/100*height-w/2;
+    const cham = p => { const r = (p.size||size)*.55; return Math.abs(p.x*width-cx) < w/2+r && Math.abs(p.y*height-cy) < w/2+r; };
+    if (che) { const p = swimmers.find(q => q.id === cauCon); if ((!p || !p.via) && !swimmers.some(cham)) datChe(false); return; }
+    if ((cauDoi -= dt*options.pace) > 0) return;
+    cauDoi = 1;
+    if (swimmers.some(cham)) return;
+    const y = (d.y/100*height-w*.27)/height;
+    const ds = swimmers.filter(p => { const r = (p.size||size)*.62, l = cx-w/2-r, h = cx+w/2+r; return !p.needs && !p.via && !targets.has(p.id) && !cho.has(p.id) && p.kind !== 'arowana' && l > r*.8 && h < width-r*.8; });
+    if (!ds.length) return;
+    const p = ds[Math.floor(Math.random()*ds.length)], r = (p.size||size)*.62, a = {x:(cx-w/2-r)/width,y}, b = {x:(cx+w/2+r)/width,y};
+    school.send(p.id,p.x*width < cx ? [a,b] : [b,a]); cauCon = p.id; datChe(true); cauDoi = 16+Math.random()*16;
+  }
+  function datChe(on) { che = on; const el = props.querySelector('[data-prop=bridge]'); if (el) el.classList.toggle('che',on); }
   function draw() {
     props.replaceChildren();
     for (const item of A.DECOR) {
@@ -461,6 +480,7 @@ function createReefScene({st,options, save, toast, renderAll, updateFood, readWa
       el.setAttribute('aria-label',el.title);
       el.innerHTML = art(item.id);
       el.classList.toggle('front', d.front);
+      el.classList.toggle('che',che && item.id === 'bridge');
       el.classList.toggle('lit',item.id === 'lamp' && !!d.mode);
       style(el,d);
       props.append(el);
