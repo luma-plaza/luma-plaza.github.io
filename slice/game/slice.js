@@ -241,4 +241,4 @@ khop(); manCho();
 /* làm nóng: dựng sẵn mọi vật liệu để nhát chém đầu tiên không khựng */
 { const m = Object.keys(KIEU).map(k => { const o = new THREE.Mesh(KIEU[k].geo, KIEU[k].vl[0]), p = new THREE.Mesh(KIEU[k].geo, KIEU[k].vl[1]); o.position.set(-900, 0, 0); p.position.set(-900, 0, 0); o.frustumCulled = p.frustumCulled = false; if (KIEU[k].laGoc) { const l = KIEU[k].laGoc.clone(); l.traverse(x => { x.frustumCulled = false; }); o.add(l); } if (k === 'xiem') { const n = vetNut(40); n.frustumCulled = false; o.add(n); } canh.add(o, p); return [o, p]; }).flat().concat(new THREE.Mesh(nutGeo[0], nutVl)), s = layVat('gai'); { const n = m[m.length - 1]; n.position.set(-900, 0, 0); n.frustumCulled = false; canh.add(n); } s.position.set(-900, 0, 0); rd.render(canh, cam); m.forEach(o => canh.remove(o)); traVat(s); }
 requestAnimationFrame(ve);
-window.SLICE = {get g() { return g; }, get mode() { return mode; }, R, vao, tamDung, rd, nua, _su: su, may: null};
+window.SLICE = {canh, get g() { return g; }, get mode() { return mode; }, R, vao, tamDung, rd, nua, _su: su, may: null};

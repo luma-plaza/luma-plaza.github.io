@@ -44,6 +44,8 @@ async function qua(i) {                                       // bảng quả: n
   const xep = `(()=>{const g=SLICE.g;g.next=1e9;g.cho.length=0;g.qua.length=0;Object.keys(SLICE.R.QUA).forEach((k,i)=>g.qua.push({id:++g.id+7000,loai:k,r:SLICE.R.QUA[k].r,x:90+(i%3)*135,y:300+Math.floor(i/3)*135,vx:0,vy:50,vr:.2,nut:k==='xiem'?-9:0}))})()`;
   await T.js(xep); await nghi(50); await T.anh('qua-1'); await T.js(xep); await nghi(400); await T.js(xep); await nghi(30); await T.anh('qua-2');
   await T.js(xep); await T.js(`(()=>{const R=SLICE.R,g=SLICE.g;for(const q of g.qua.slice()){R.slash(g,q.x-60,q.y-18,q.x+60,q.y+18,.02);R.endStroke(g)}})()`); await nghi(110); await T.anh('qua-3'); await nghi(60); await T.anh('qua-4');
+  const vl = await T.js(`SLICE.canh.children.filter(m=>m.visible&&m.renderOrder===-5&&m.position.z===Math.round(m.position.z)&&m.position.z<=-1900).map(m=>[m.position.x,m.position.y,m.scale.x].map(Math.round))`);
+  dat(vl.length >= 10 && vl.every(v => v[0] > 40 && v[1] > 150 && v[2] > 100), 'vệt nước hiện đúng chỗ quả bị cắt, đủ to (' + vl.length + ' vệt)');
   dat(!T.log.length, 'bảng quả không lỗi console ' + T.log.slice(0, 3).join(' | ')); T.tat();
 }
 async function chedo(i) {                                     // đường đi thật: hướng dẫn lần đầu, 60 giây, Thử thách ngày một lượt, Vàng vào ví, tiếng tải được
