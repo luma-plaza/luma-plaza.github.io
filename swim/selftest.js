@@ -526,4 +526,39 @@ test('Bản lưu cũ chưa có chế độ mới vẫn đọc được; dữ li�
   const c = R.normalizeSave(JSON.parse(JSON.stringify(Object.assign(R.newSave(), {cheDo: 'nr', nr: 41234, dua: {day: 'a', an: 2, cap: 1, thang: [3, 2, 1], tran: 9}})))); eq(c.nr, 41234); eq(c.dua.thang.join(), '3,2,1'); eq(c.dua.an, 2);
 });
 
+/* ---------- Hành trình 30 màn và Săn ngọc (core/man.js) ---------- */
+const MA = require('./core/man.js'), TAY_MAN = {moi: {rt: .45, miss: .12}, vua: {rt: .35, miss: .05}, gioi: {rt: .28, miss: .015}, khon: {rt: .28, miss: .02, khon: 1}};
+const chayMan = (g, tay, hat) => { const b = {...TAY_MAN[tay]}, r = R.mulberry(hat); while (!g.xong && !g.over && g.t < 200) { MA.lai(g, b, r); R.step(g, 1 / 60); g.events.length = 0; } return g; };
+test('Hành trình: 30 màn, chơi lại đúng đường cũ, hàng nào cũng có lối qua, không chướng ngại ở góc cua và chỗ vừa xuống cầu', () => {
+  eq(MA.MAN.length, 30); eq(MA.MAN.filter(m => m.ruot).map(m => m.id).join(), '6,12,18,24,30'); eq(new Set(MA.MAN.map(m => m.ten)).size, 30);
+  for (const m of MA.MAN) {
+    const D = MA.dungDuong(m); eq(JSON.stringify(D), JSON.stringify(MA.dungDuong(m))); const h = new Map(), T = R.TYPES;
+    for (const o of D.obs) { assert(o.z < m.L + 2 && Math.abs(o.lane) <= 1, m.id + ' vật lạc chỗ'); if (!T[o.type]) continue; if (!h.has(o.row)) h.set(o.row, []); h.get(o.row).push(o); }
+    for (const r of h.values()) { const chan = new Set(r.filter(o => T[o.type] === 'block').flatMap(o => o.dyn === 'shark' ? [o.to] : o.dyn === 'neo' ? [o.lane, o.to] : [o.lane])); assert(chan.size < 3, 'màn ' + m.id + ' bít cả ba làn'); if (new Set(r.map(o => o.lane)).size === 3 && !r.some(o => o.dyn)) assert(r.every(o => T[o.type] === 'low') || r.every(o => T[o.type] === 'high'), 'màn ' + m.id + ' hàng bít trộn hai kiểu né'); }
+    for (const t of D.turns) { assert(t.s % 12 === 0 && t.s < m.L - 40); assert(!D.obs.some(o => T[o.type] && !o.tier && o.z > t.s - R.TURN_ZONE && o.z < t.s + 26)); assert(!D.decks.some(d => t.s > d.s0 - 10 && t.s < d.sDropEnd + 10)); }
+    for (const d of D.decks) assert(!D.obs.some(o => T[o.type] && !o.tier && o.z > d.sDropEnd - 4 && o.z < d.sDropEnd + 15), 'màn ' + m.id + ' vật ở chỗ vừa xuống cầu');
+  }
+});
+test('Hành trình: tay vừa về đích mọi màn, tay mới qua 6 màn đầu ít nhất 7/10 lần (đo dài: 8/10), mục tiêu màn nào cũng với tới được', () => {
+  for (const m of MA.MAN) {
+    const ti = (k, n, f) => Array.from({length: n}, (_, i) => chayMan(MA.moVan(m, 'none', 1), k, i * 13 + 7)).filter(f).length / n;
+    assert(ti('vua', 6, g => g.xong) >= .5, 'màn ' + m.id + ' quá khó'); if (m.id <= 6) assert(ti('moi', 20, g => g.xong) >= .7, 'màn ' + m.id + ' quá khó cho người mới');
+    assert(ti('khon', 3, g => g.xong && MA.doMt(g, m.mt[0]) >= m.mt[1]) > 0, 'màn ' + m.id + ' mục tiêu không với tới');
+  }
+});
+test('Hành trình: sao cộng dồn qua các lần, mỗi sao mới 1 Vàng một lần, chạm trần thì trả bù hôm sau, thua không được gì', () => {
+  const s = R.newSave(), van = (id, xong, hits, them) => { const g = MA.moVan(MA.MAN[id - 1], 'none', 1); Object.assign(g, {xong, over: !xong, hits, dist: 500}, them); return g; };
+  assert(MA.moKhoa(s, 1) && !MA.moKhoa(s, 2)); let r = MA.ketMan(s, van(1, false, 3), 'a'); eq(r.vang, 0); assert(!MA.moKhoa(s, 2)); eq(MA.manKe(s), 1);
+  const g = van(1, true, 1); r = MA.ketMan(s, g, 'a'); eq(r.vang, 1); eq(MA.saoMan(s, 1), 1); assert(MA.moKhoa(s, 2)); eq(MA.ketMan(s, g, 'a').vang, 0, 'gọi hai lần không trả hai lần'); eq(MA.manKe(s), 2);
+  r = MA.ketMan(s, van(1, true, 0), 'a'); eq(r.vang, 1); r = MA.ketMan(s, van(1, true, 2, {pearls: 500}), 'a'); eq(r.vang, 1); eq(MA.saoMan(s, 1), 3); eq(MA.ketMan(s, van(1, true, 0, {pearls: 500}), 'a').vang, 0);
+  s.goldToday = 34; r = MA.ketMan(s, van(2, true, 0, {nLuot: 9}), 'a'); eq(r.vang, 1); eq(r.no, 2); r = MA.ketMan(s, van(2, true, 0), 'b'); eq(r.vang, 2); eq(s.manTra, MA.tongSao(s)); eq(s.best, 0, 'không tính vào kỷ lục Bơi xa');
+  const c = R.normalizeSave(JSON.parse(JSON.stringify(s))); eq(MA.tongSao(c), 6); eq(c.manTra, 6); const d = R.normalizeSave({man: {0: 7, 31: 7, 5: 99, x: 7, 6: 0}, cheDo: 'man'}); eq(JSON.stringify(d.man), '{"5":3}'); eq(d.cheDo, 'man');
+});
+test('Săn ngọc: đúng 60 giây, nhặt liền thì nhân, sót thì tụt một bậc, va thì mất chuỗi mà không mất tim; tay giỏi hơn tay mới ít nhất 30%', () => {
+  const g = MA.moSan(5); g.obs = []; for (let i = 0; i < 40; i++) g.obs.push({z: 4 + i * 2, lane: 0, type: 'pearl', row: -1, hit: false, lien: true}); run(g, 6); eq(g.lien, 40); eq(g.bonus, 11 + 18 * 2 + 11 * 3); eq(R.nhanSan(g.lien), 3);
+  g.obs.push({z: g.dist + 2, lane: 1, type: 'pearl', row: -1, hit: false, lien: true}); run(g, .5); eq(g.lien, 12); eq(g.nhanNgoc, 2); g.obs.push({z: g.dist + 2, lane: 0, type: 'rock', row: 5, hit: false}); run(g, .5); eq(g.lien, 0); eq(g.hearts, 3); run(g, 60); assert(g.xong && Math.abs(g.tDich - 60) < .1 && !g.over);
+  const giuaD = k => giua(Array.from({length: 15}, (_, i) => chayMan(MA.moSan(i * 77 + 5), k, i * 13 + 7).bonus)), a = giuaD('moi'), b = giuaD('gioi'); assert(b / a >= 1.3, a + ' → ' + b);
+  const s = R.newSave(), k = chayMan(MA.moSan(5), 'gioi', 3), r = MA.ketSan(s, k); assert(r.moi && s.san === k.bonus); assert(!MA.ketSan(s, k).moi); eq(s.gold, 0); for (let i = 1; i < 40; i++) { const h = MA.moSan(i); assert(h.obs.filter(o => o.type === 'pearl').length > 250); assert(h.obs.every(o => o.type !== 'ring' && o.type !== 'shield' && o.type !== 'magnet')); }
+});
+
 console.log(passed + ' đạt' + (process.exitCode ? ', CÓ LỖI' : ', 0 lỗi'));
