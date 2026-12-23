@@ -1374,13 +1374,11 @@
     if (inst) $('btnInstall').hidden = true;
     $('btnInstall').onclick = () => { const u = new URL('cai-dat.html', location.href).href; if (document.documentElement.classList.contains('trongGame')) return go(u); try { (window.top || window).location.href = u; } catch (e) { location.href = u; } };
   }
-  if ($('btnLobby3d')) $('btnLobby3d').onclick = () => { try { localStorage.removeItem('lpLobby'); } catch (e) {} go('sanh3d/index.html'); };
-  if ($('btnGo3d')) $('btnGo3d').onclick = () => { try { localStorage.removeItem('lpLobby'); } catch (e) {} go('sanh3d/index.html'); };
+  // Kiểu sảnh: mặc định 3D. Ở Sảnh 3D chỉ đổi sang 2D được tại đây (Cài đặt, ngay dưới mức đồ họa); Sảnh 2D có thêm nút 3D ở ngoài. Mở từ trong game thì ẩn hàng này.
+  const doiSanh = k => { if (k === (EMBED ? '3d' : '2d')) return; if (k === '2d') ls.set('lpSanh2d', '1'); else ls.del('lpSanh2d'); go(k === '2d' ? 'index.html?lobby=2d' : 'sanh3d/index.html'); };
+  document.querySelectorAll('[data-sanh]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.sanh === (EMBED ? '3d' : '2d')); b.onclick = () => doiSanh(b.dataset.sanh); });
+  $('btnGo3d').onclick = () => doiSanh('3d');
   if (EMBED) {     // trong sảnh 3D: giữ listener postMessage mở/đóng bảng
-    if ($('btnLobby3d')) {
-      $('btnLobby3d').textContent = 'Chuyển sang sảnh 2D';
-      $('btnLobby3d').onclick = () => { try { localStorage.setItem('lpLobby', '2d'); } catch (e) {} go('index.html?lobby=2d'); };
-    }
     addEventListener('message', e => {
       if (e.origin !== location.origin || !e.data || !e.data.lp) return;
       const m = { vault: ['vaultOvl', 'vault'], shop: ['shopOvl', 'hub'], checkin: ['checkinOvl', 'checkin'], friends: ['friendsOvl', 'friends'], board: ['boardOvl', 'hub'], settings: ['settingsOvl', 'settings'], profile: ['profileOvl', 'hub'],

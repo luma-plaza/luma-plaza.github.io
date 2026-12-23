@@ -308,7 +308,6 @@ LpLang.add({
   "Mỗi ngày quay miễn phí một lượt và mở một rương.": "One free spin and one chest every day.",
   "Các bước làm quen với Plaza, xong bước nào nhận quà bước đó.": "Get to know Plaza step by step, with a reward for each step.",
   "Đi lại trong sảnh dạng phòng 3D.": "Walk around the lobby as a 3D room.",
-  "Sảnh dạng thẻ, nhẹ máy hơn.": "Card-style lobby, lighter on your phone.",
   "Chơi game này được cộng Vàng chung của Plaza.": "Playing this game earns shared Plaza Gold.",
   "Cấp của bạn": "Your level",
   "Càng chơi nhiều càng lên cấp.": "The more you play, the higher it goes.",

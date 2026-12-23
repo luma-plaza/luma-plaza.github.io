@@ -5,6 +5,11 @@
 ## Hiện tại (cập nhật 23/12/2026, bởi Claude; web `lpz-v370`, Card `lp-v163`; máy chủ `6302a6be`, bản liền trước `9d17fa21`)
 
 - **Mục tiêu đang theo**: nghe Sếp chơi thử bản `lpz-v361` rồi chỉnh. Mục tiêu lớn: `docs/KE-HOACH-AAA.md`. Phiên Opus điều hành, việc model nhỏ làm tốt thì giao phiên phụ Sonnet.
+- **ĐANG DỞ (23/12, Sếp cho dừng để bàn giao): mở game luôn vào Sảnh 3D.** Nhánh `sanh-3d-mac-dinh`, tách từ `61fc246` (`lpz-v370`). Mã đã viết xong và commit ở máy, mới chỉ qua `node --check`; **CHƯA chạy thử, chưa soi giao diện, chưa tăng số bản, chưa lên web**.
+  - Lời Sếp: mặc định 3D; ở 3D không có nút sang 2D bên ngoài, muốn đổi phải vào Cài đặt, mục đồ họa; ở 2D giữ nút 3D như cũ; hướng dẫn không nhắc cách đổi sang 2D.
+  - Đã sửa: bỏ nút `#back` ở `sanh3d/index.html`; thêm hàng `#sanhRow` (Sảnh 3D, Sảnh 2D) ngay dưới mức đồ họa trong Cài đặt, hàm `doiSanh` ở `plaza/plaza.js`; mở Cài đặt từ trong game thì ẩn hàng này. Lựa chọn 2D nhớ ở `localStorage.lpSanh2d`; dấu cũ `lpLobby` bị xóa, nên ai từng bấm nút 2D cũ cũng về 3D. Máy bật tiết kiệm dữ liệu giờ cũng vào 3D; chỉ máy không có WebGL2 hoặc 3D tải kẹt mới tạm sang 2D.
+  - Hướng dẫn `TOUR_3D`, `TOUR_2D` vốn không nhắc đổi sảnh nên không phải sửa; đã bỏ mô tả nút 2D ở `kit/hold-tip.js` và bản dịch thừa.
+  - Còn làm: (1) `node tools/i18n-quet.js --kiem`, `npm test`; (2) `node tools/thu-back.js ve-2d-tu-chon`, rồi `dau-cu-3d`, `ve-3d-sau-tam`, `so-3d`, `bang-3d`, `plaza` (hai bài đầu vừa sửa hoặc viết mới, chưa chạy lần nào); (3) soi Sảnh 3D và Cài đặt ở 360x640, 390x844, 412x915 (vi, en) kèm `tools/audit-ui.js`, xem góc phải trên của Sảnh 3D sau khi mất nút; (4) `python tools/bump.py --build --poker kit/aaa.css kit/hold-tip.js kit/lang/en-chung.js kit/lang/en-plaza.js plaza/plaza.css plaza/plaza.js sanh3d/sanh3d.js`, `node tools/kiem-tham-chieu.js`; (5) hỏi Sếp rồi mới đẩy web. Máy chủ không đổi.
 - **Lên web 23/12, `lpz-v370`** (Card `lp-v163`; máy chủ giữ nguyên):
   - **Kho ngoại tuyến** (phiên Bonbon): lên bản mới thì kho cũ được dọn sạch, không sót kho rỗng.
   - **Cửa vào Reef**: mở game ra màn chia đôi, nửa trên Nuôi cá, nửa dưới Giữ Rạn (`#cua` trong `fish/index.html`, `moCua`/`vaoBe`/`veCua` ở `fish.js`). Back trong bể hoặc ở chọn màn Giữ Rạn thì về cửa, Back ở cửa về sảnh. `?vao=be` vào thẳng bể (bài thử dùng). Ảnh cá `fish/sprites/cua/`.
@@ -57,6 +62,7 @@
 
 ## Quyết định còn hiệu lực (luật giao diện, nút, hộp hỏi ở `CLAUDE.md`)
 
+- 23/12: mở game luôn vào Sảnh 3D; ở 3D chỉ đổi sang 2D được trong Cài đặt, mục đồ họa; ở 2D giữ nút 3D; hướng dẫn không nhắc cách đổi sang 2D.
 - 23/12: khung theo rank thuộc Hồ sơ, không nằm trong Shop. Shop Plaza chỉ bày món mua bằng Vàng; món mở bằng rank hoặc thành tựu ở Tủ đồ.
 - 23/12: cho đổi Chip ngược ra Vàng, phí 10%, trần 100 Vàng/ngày; mọi gói Vàng ra Chip một giá 1 Vàng = 3.000 Chip.
 - 23/12: Swim: chế độ nào cũng có Vàng xứng công sức và thời gian; mức ở mục 5 `docs/KE-HOACH-SWIM-4.md`, trần ngày 100 (Sếp chốt ở phiên Blocks, chung cho Blocks, Swim, Bonbon)..
