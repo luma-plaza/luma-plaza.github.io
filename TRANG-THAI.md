@@ -2,18 +2,19 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 23/12/2026, bởi Claude; web `lpz-v363`, Card `lp-v157`; máy chủ `553dc51d`, bản liền trước `9eab316d`; **nhánh `len-v364` là `lpz-v364`, `lp-v158`, CHƯA lên web, máy chủ của nó chưa deploy**)
+## Hiện tại (cập nhật 23/12/2026, bởi Claude; web `lpz-v364`, Card `lp-v158`; máy chủ `553dc51d`, bản liền trước `9eab316d`; **nhánh `gop-v365` là `lpz-v365`, `lp-v159`, CHƯA lên web, máy chủ của nó chưa deploy**)
 
 - **Mục tiêu đang theo**: nghe Sếp chơi thử bản `lpz-v361` rồi chỉnh. Mục tiêu lớn: `docs/KE-HOACH-AAA.md`. Phiên Opus điều hành, việc model nhỏ làm tốt thì giao phiên phụ Sonnet.
-- **Nhánh `len-v364` (đã gộp v363), chờ Sếp cho lên** (`lpz-v364`, Card `lp-v158`):
-  - **Blocks đấu bạn 1-1 online**: ô Đấu bot, chọn Bạn bè, Mở phòng đấu; mời bạn đang online hoặc gửi link `?dau=MÃ`; tự nối lại, đấu lại, không có Vàng. Mã `blocks/game/dau.js`, `server/src/duel.js` (Durable Object `DuelRoom`, migration `v5`), luật ở cuối `docs/KE-HOACH-BLOCKS.md`.
+- **Nhánh `gop-v365` (gồm hết v364 đang trên web, cộng Đấu bạn và Bảng điểm; thay cho `len-v364`), chờ Sếp cho lên** (`lpz-v365`, Card `lp-v159`):
+  - **Vàng**: mọi chế độ của Blocks và Swim đều có Vàng, trần Blocks, Swim, Bonbon 100/ngày mỗi game (`docs/KINH-TE-VANG.md`). Đấu bạn thắng 3, thua 1, tối đa 3 trận/ngày. Thử: `node tools/thu-vang-blocks.js <thư-mục-ảnh> [390x844] [vi|en]`.
+  - **Blocks đấu bạn 1-1 online**: ô Đấu bot, chọn Bạn bè, Mở phòng đấu; mời bạn đang online hoặc gửi link `?dau=MÃ`; tự nối lại, đấu lại. Mã `blocks/game/dau.js`, `server/src/duel.js` (Durable Object `DuelRoom`, migration `v5`), luật ở cuối `docs/KE-HOACH-BLOCKS.md`.
   - **Bảng điểm** có lối vào riêng: nút ở sảnh 2D, cúp vàng ở Sảnh 3D (`#boardOvl`). **Bảng Bạn bè** cao hết khung. Bảng Bạn bè đang mở thì thông báo bạn bè không hiện đè lên (`bang()` trong `kit/friends-live.js`).
   - **Card**: Cài đặt nằm ở thanh dưới (`#tabSet`), Mini game lên hàng sự kiện (`#evMini`), icon Chip thật cạnh mức cược.
   - Đã kiểm: đủ các phần của `npm test`, `test-rank-dev`, `thu-dau` 360, 390 (vi), 412 (en), `thu-back` plaza, poker, blocks, `thu-chat` 360, `thu-xem blocks`, `thu-offline`, `thu-nhan-giu`, `xem-mini`, `dem-nut-vang` 360. Chưa thử: điện thoại thật, hai máy ở hai mạng khác nhau.
-- **Đang chạy thật** (`lpz-v363`, 23/12): đổi Chip ra Vàng phí 10%, trần 100 Vàng/ngày; Swim Hành trình 30 màn và Săn ngọc, Card Tip online, Shop nội thất, thú, nhãn dán, Reef cá sau cầu. Chi tiết: đầu `docs/LICH-SU-TRANG-THAI.md`.
-- **Đang dở, của phiên khác** (sáng 23/12, chưa commit trong thư mục chính, đừng gộp nhầm): Vàng cho mọi chế độ Swim (phiên "SWIM chế độ thưởng vàng"). Nhánh `blocks-vang` (Vàng cho mọi chế độ Blocks) và `bonbon-4` chưa gộp vào `master`.
+- **Đang chạy thật** (`lpz-v364`, 23/12): Vàng cho mọi chế độ Swim và Blocks (chưa có Đấu bạn); đổi Chip ra Vàng phí 10%, trần 100 Vàng/ngày; Swim Hành trình 30 màn và Săn ngọc, Card Tip online, Shop nội thất, thú, nhãn dán, Reef cá sau cầu. Chi tiết: đầu `docs/LICH-SU-TRANG-THAI.md`.
+- **Đang dở, của phiên khác**: Shop Plaza và khung theo rank (phiên "Đọc bàn giao và tiếp tục công việc"), chế độ chơi Bonbon (nhánh `bonbon-4`).
 - **Chờ Sếp**:
-  - Cho deploy máy chủ rồi đẩy web `lpz-v364` (từ nhánh `len-v364`). Máy chủ phải lên trước, nếu không đấu bạn không mở được phòng.
+  - Cho deploy máy chủ rồi đẩy web `lpz-v365` (từ nhánh `gop-v365`). Máy chủ phải lên trước, nếu không đấu bạn không mở được phòng.
   - Chơi thử trên điện thoại: Swim (Hành trình, cá mập, Săn ngọc, Đua cá), Card (khay tố, thẻ kết ván, all-in, Tip online), Bonbon (Tiệm đông khách, Khay câu đố; khay 3 có quá khó không: `k3-03`, `k3-06`), nhãn dán khi nhắn tin.
   - Gửi FPS và tên máy: https://luma-plaza.github.io/swim/index.html?do=1, https://luma-plaza.github.io/sanh3d/index.html?fps (đeo bộ nội thất mới, nuôi cả vẹt lẫn mèo), https://luma-plaza.github.io/bonbon/index.html?fps=1
   - Hai bài nhạc sảnh mới (dự kiến 280 Vàng mỗi bài): cần Sếp làm bằng Suno, có tệp thì gắn vào `ITEMS` ở `poker/core/economy.js`.
@@ -22,7 +23,7 @@
 - **Việc tiếp theo**:
   1. Sửa theo những gì Sếp thấy khi chơi thử trên điện thoại.
   2. 28/12/2026 mùa rank đầu bắt đầu; 4/1/2027 xem lần chốt bảng và trả thưởng đầu tiên.
-  3. Gộp phần của các phiên ở mục Đang dở khi họ xong; đụng tệp của `lpz-v364` nữa thì tăng số bản nếu v364 đã lên web.
+  3. Gộp phần của các phiên ở mục Đang dở khi họ xong; đụng tệp của `lpz-v365` nữa thì tăng số bản nếu v365 đã lên web.
 - **Lệnh** (từ gốc dự án): web thử cổng 8741; `cd server; npx wrangler dev --port 8787`, mở `poker/index.html?srv=dev`. `npm test`. `node tools/xem-swim.js <thư-mục-ảnh> man` (hoặc `dua`, `menu`; `CHE=xa,man` với `nhipdua` để đo khung hình). `node tools/mo-phong-man.js 60 0/6` cân màn. `node tools/thu-card-online.js <thư-mục-ảnh>`. `PHAN=1 node tools/thu-shop.js <thư-mục-ảnh>` và `PHAN=2`. `node tools/thu-chat.js <thư-mục-ảnh> 360x640` (cần wrangler dev). `node tools/xem-reef.js <thư-mục-ảnh> cau`. `node tools/thu-dau.js <thư-mục-ảnh> [390x844] [lệch-cổng] [vi|en]` (tự bật máy chủ thử). Lên bản: `python tools/bump.py --build --poker <tệp…>` rồi `node tools/kiem-tham-chieu.js`; deploy máy chủ trước, đẩy web sau, **xin Sếp từng lần**.
 - **Đừng vấp**:
   1. Nhiều phiên cùng repo: chỉ `git add` phần của mình. Dòng trống thêm trong `.gitignore` không rõ của ai, để nguyên. Lên web khi thư mục còn việc dở: đẩy từ `git worktree` sạch.
