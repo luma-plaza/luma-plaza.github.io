@@ -29,11 +29,11 @@ window.xong = 1;
 const NHAM = { mat: { s: [1, .13, 1] } }, MO = { mat: { s: [1.35, 1.35, 1.2] } };
 const CANH = (t, p) => ({ canhT: { r: [0, 0, -t] }, canhP: { r: [0, 0, p] } });
 const DS = {
-  'meo-chao': { cat: { dau: { r: [-.05, -.1, .28] }, d2: { r: [0, .2, .2] }, d3: { r: [0, .3, .7] } }, them: ['tia'] },
+  'meo-chao': { cat: { dau: { r: [-.05, -.1, .28] }, d2: { r: [0, .12, .05] }, d3: { r: [0, .2, .22] } }, them: ['tia'] },
   'meo-thuong': { cat: { ...NHAM, dau: { r: [0, 0, -.25] } }, them: ['tim'] },
   'meo-ngu': { quay: -.3, cat: { ...NHAM, dau: { r: [.45, 0, .12] } }, them: ['z'] },
   'meo-ua': { cat: { ...MO, dau: { r: [-.15, .1, -.18] }, taiT: { r: [0, 0, .12] }, taiP: { r: [0, 0, -.12] } }, them: ['hoi'] },
-  'meo-gg': { cat: { dau: { r: [-.22, -.15, .05] }, d3: { r: [0, .2, .9] }, d2: { r: [0, .1, .25] } }, them: ['sao'] },
+  'meo-gg': { cat: { dau: { r: [-.22, -.15, .05] }, d3: { r: [0, .15, .28] }, d2: { r: [0, .08, .06] } }, them: ['sao'] },
   'meo-buon': { cat: { dau: { r: [.32, -.05, -.22] }, taiT: { r: [0, 0, .75] }, taiP: { r: [0, 0, -.75] }, mat: { s: [1, .5, 1] } }, them: ['le'] },
   'vet-vao': { parrot: { ...CANH(1.25, 1.25), dau: { r: [-.1, 0, .1] } }, them: ['tia'] },
   'vet-hay': { parrot: { ...CANH(.75, .75), dau: { r: [-.15, .1, -.15] } }, them: ['hoa'] },
@@ -41,7 +41,7 @@ const DS = {
   'vet-haha': { parrot: { ...NHAM, ...CANH(.35, .35), dau: { r: [-.25, 0, .28] } }, them: ['tia'] },
   'vet-dinh': { parrot: { dau: { r: [-.08, -.2, 0] }, ...CANH(.2, .2) }, them: ['mien'] },
   'vet-bye': { parrot: { canhP: { r: [0, 0, 2.1] }, dau: { r: [0, -.15, -.16] } }, them: [] },
-  'doi-choi': { parrot: { ...CANH(.9, .9), dau: { r: [0, .2, -.15] } }, cat: { dau: { r: [-.1, -.1, .2] }, d3: { r: [0, .2, .8] } }, them: ['sao'] },
+  'doi-choi': { parrot: { ...CANH(.9, .9), dau: { r: [0, .2, -.15] } }, cat: { dau: { r: [-.1, -.1, .2] }, d3: { r: [0, .15, .25] } }, them: ['sao'] },
   'doi-on': { parrot: { ...NHAM, dau: { r: [.1, .35, -.2] } }, cat: { ...NHAM, dau: { r: [0, -.2, .28] } }, them: ['tim'] }
 };
 // phụ kiện và viền nhãn dán vẽ bằng canvas

@@ -636,7 +636,7 @@ const boThu = () => { try { return (localStorage.getItem('lpThuSanh') || '').spl
 const docCalm = () => { try { calm = !!(JSON.parse(localStorage.getItem('lpPrefs') || '{}') || {}).calm; } catch (e) {} };
 function datThu() {
   if (!phong) return; docCalm(); if (thu) return thu.dat(boThu()); if (!boThu().length || thuNap) return;
-  thuNap = import('./thu.js?v=1').then(m => { thu = m.dungThu({scene, env: phong.env, STATIONS, giau: phong.giau}); thu.dat(boThu()); window.SANH3D.thu = thu; }).catch(e => { thuNap = null; console.warn('Không nạp được thu.js', e); });
+  thuNap = import('./thu.js?v=2').then(m => { thu = m.dungThu({scene, env: phong.env, STATIONS, giau: phong.giau}); thu.dat(boThu()); window.SANH3D.thu = thu; }).catch(e => { thuNap = null; console.warn('Không nạp được thu.js', e); });
 }
 addEventListener('storage', e => { if (e.key === 'lpThuSanh' || e.key === 'lpPrefs' || e.key === null) datThu(); });
 
