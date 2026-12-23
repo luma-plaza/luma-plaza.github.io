@@ -718,3 +718,16 @@ html body .rvl:not(.ready) .rvGo:not(#_#_#_#_#_#_){opacity:0!important;visibilit
 @keyframes vaoRan{50%{transform:translateX(5px) rotate(-3deg)}}
 .reef-calm #vaoRan img{animation:none}
 .watching #vaoRan,.editing #vaoRan{display:none}
+
+/* nhãn bể: số đỏ báo cá đói, icon báo việc (đơn giao được, cá bán được) */
+.tkTen{position:relative}
+.tkDoi{position:absolute;left:calc(100% + 3px);top:-6px;min-width:19px;height:19px;padding:1.5px 5px 0;box-sizing:border-box;border-radius:10px;background:#e0212f;color:#fff;font:800 12.5px/17.5px var(--display);text-align:center;text-shadow:none;box-shadow:0 0 0 1.5px #03101a,0 2px 5px #0009}
+.tkDoi[hidden]{display:none}
+.tkBtn small{display:inline-flex;align-items:center}
+.tkBtn small .tkBao{width:17px;height:17px;margin:-2px 0 -2px 5px;object-fit:contain;vertical-align:0}
+/* nhãn không chọn: chỉ chữ mờ, số đỏ và icon báo giữ nguyên độ rõ */
+html body #tankBar>.tkBtn:not(#_#_#_#_){opacity:1}
+.tkBtn:not(.on) :is(.tkTen,small){color:color-mix(in srgb,currentColor 72%,transparent)}
+.tkBtn:not(.on) .tkTen .tkDoi{color:#fff}
+/* nút rắc mồi xuống hàng dưới, khỏi đè lối vào Giữ Rạn khi cần nhiều loại mồi hoặc tên dài */
+html body #feedAll:not(#_#_#_#_#_){top:56px}

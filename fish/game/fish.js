@@ -143,16 +143,22 @@
     $('ordDot').hidden = !canOrd;
   }
 
+  // Nhãn bể: số đỏ = cá đang đói; icon đơn hàng = có cá giao được đơn; icon Vàng = có cá lớn bán được (có đơn thì chỉ hiện đơn).
+  // Chạy mỗi giây nên chỉ sửa phần đổi, không dựng lại nút (dựng lại đúng lúc đang chạm là mất cú chạm).
   function renderTankBar() {
-    $('tankBar').innerHTML = A.TANKS.map(t => {
-      const owned = st.tanks[t.id] && st.tanks[t.id].owned;
-      const on = st.activeTank === t.id;
-      const count = owned ? A.fishInTank(st, t.id).length : 0;
-      const sub = owned ? `${count}/${st.tanks[t.id].slots} cá` : `Mở ${t.cost}<i class="gI"></i>`;
-      return `<button class="tkBtn ${on ? 'on' : ''} ${owned ? '' : 'locked'}" aria-pressed="${on}" data-tank="${t.id}">
-        <span>${t.short}</span><small>${sub}</small>
-      </button>`;
-    }).join('');
+    const bar = $('tankBar'), t_ = window.LpLang ? LpLang.t : s => s, giao = {};
+    st.orders.forEach(o => { const p = !o.claimed && A.orderPick(st, o); if (p) giao[p.fish.tankId || 'freshwater'] = 1; });
+    if (bar.children.length !== A.TANKS.length) bar.innerHTML = A.TANKS.map(t => `<button class="tkBtn" data-tank="${t.id}"><span class="tkTen">${t.short}<b class="tkDoi" hidden></b></span><small></small></button>`).join('');
+    A.TANKS.forEach((t, i) => {
+      const btn = bar.children[i], owned = !!(st.tanks[t.id] && st.tanks[t.id].owned), on = st.activeTank === t.id;
+      const ca = owned ? A.fishInTank(st, t.id) : [], gd = ca.map(f => A.fishStage(f)), doi = gd.filter(g => g.hungry).length, lon = gd.filter(g => g.mature).length, don = owned && giao[t.id];
+      btn.classList.toggle('on', on); btn.classList.toggle('locked', !owned); btn.setAttribute('aria-pressed', on);
+      const so = btn.querySelector('.tkDoi'); so.hidden = !doi; dat(so, doi ? String(doi) : '');
+      dat(btn.querySelector('small'), owned ? `${ca.length}/${st.tanks[t.id].slots} cá` + (don ? '<img class="tkBao" src="img/nav-orders.webp" alt="" draggable="false">' : lon ? '<i class="gI tkBao"></i>' : '') : `Mở ${t.cost}<i class="gI"></i>`);
+      const viec = [doi && t_(`${doi} cá đang đói`), don && t_('Có cá giao được đơn hàng'), lon && t_(`${lon} cá đã lớn, bán được`)].filter(Boolean);
+      const tip = '<b>' + t_(t.name) + '</b> ' + (viec.length ? viec.join(' · ') : t_(owned ? 'Chưa có việc cần làm.' : 'Chạm để mở bể này.'));
+      if (btn._tip !== tip) { btn._tip = tip; btn.setAttribute('data-tip', tip); }
+    });
   }
 
   // Mỗi loại thức ăn đang có mấy con đói cần
@@ -359,6 +365,7 @@
     if (res.autoFed || previousDay !== st.ordersDay || res.predations.length || res.newlyMature.length || !$('tankBar').children.length) renderAll();
     else {
       renderHeader();
+      renderTankBar();
       renderTank();
     }
   }

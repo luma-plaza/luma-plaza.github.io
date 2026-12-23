@@ -491,4 +491,8 @@ LpLang.add({
   "Thời gian": "Time",
   "Thắng trước mốc giờ thì được thêm một sao.": "Win before the target time for an extra star.",
   "LUMA Reef — Giữ Rạn": "LUMA Reef — Reef Guard",
+  "Có cá giao được đơn hàng": "Has a fish for an order",
+  "{0} cá đã lớn, bán được": "{0} grown, ready to sell",
+  "Chưa có việc cần làm.": "Nothing to do right now.",
+  "Chạm để mở bể này.": "Tap to unlock this tank.",
 });
