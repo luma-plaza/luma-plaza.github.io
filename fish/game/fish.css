@@ -712,13 +712,6 @@ html body .rvl:not(.ready) .rvGo:not(#_#_#_#_#_#_){opacity:0!important;visibilit
 .fcard .fArt{cursor:pointer}
 #fishDetail .fdHai{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 
-/* lối vào chế độ Giữ Rạn: chữ nổi trên mặt nước, góc trái bể */
-#vaoRan{position:absolute;z-index:7;left:10px;top:6px;min-height:48px;display:flex;align-items:center;gap:6px;color:#ffeeb8;text-decoration:none;font:800 19px/1 var(--display);text-shadow:0 1px 2px #000,0 0 10px #000c}
-#vaoRan img{width:74px;filter:drop-shadow(0 2px 3px #000a);animation:vaoRan 3.6s ease-in-out infinite}
-@keyframes vaoRan{50%{transform:translateX(5px) rotate(-3deg)}}
-.reef-calm #vaoRan img{animation:none}
-.watching #vaoRan,.editing #vaoRan{display:none}
-
 /* nhãn bể: số đỏ báo cá đói, icon báo việc (đơn giao được, cá bán được) */
 .tkTen{position:relative}
 .tkDoi{position:absolute;left:calc(100% + 3px);top:-6px;min-width:19px;height:19px;padding:1.5px 5px 0;box-sizing:border-box;border-radius:10px;background:#e0212f;color:#fff;font:800 12.5px/17.5px var(--display);text-align:center;text-shadow:none;box-shadow:0 0 0 1.5px #03101a,0 2px 5px #0009}
@@ -729,5 +722,42 @@ html body .rvl:not(.ready) .rvGo:not(#_#_#_#_#_#_){opacity:0!important;visibilit
 html body #tankBar>.tkBtn:not(#_#_#_#_){opacity:1}
 .tkBtn:not(.on) :is(.tkTen,small){color:color-mix(in srgb,currentColor 72%,transparent)}
 .tkBtn:not(.on) .tkTen .tkDoi{color:#fff}
-/* nút rắc mồi xuống hàng dưới, khỏi đè lối vào Giữ Rạn khi cần nhiều loại mồi hoặc tên dài */
-html body #feedAll:not(#_#_#_#_#_){top:56px}
+/* ===== Cửa vào: hai chế độ ngang hàng, nửa trên Nuôi cá, nửa dưới Giữ Rạn, chia nhau bằng một gợn sóng ===== */
+#cua{--giua:calc((var(--sh,900px) + 60px)/2);position:absolute;inset:0;z-index:30;overflow:hidden;background:#020d18}
+#cua[hidden]{display:none}
+.dangCua .reef{visibility:hidden}.dangCua .reef :is(button,a){transition:none!important}
+html body #cua .cuaO:not(#_#_#_#_){position:absolute;left:0;right:0;width:100%;margin:0;padding:0;background:none!important;border:0!important;box-shadow:none!important;border-radius:0;display:block;text-align:center;color:#fff;transform:none;opacity:1;overflow:visible}
+/* hai nút xếp khít, không đè nhau; chỉ phần tranh (.cuaNen) lấn qua để tạo gợn sóng và luồn dưới đầu trang */
+html body #cua .cuaNuoi:not(#_#_#_#_){--dau:calc(66px + env(safe-area-inset-top,0px)/var(--k,1));top:var(--dau);height:calc(var(--giua) - var(--dau));transition:height .5s cubic-bezier(.65,0,.35,1)}
+html body #cua .cuaRan:not(#_#_#_#_){top:var(--giua);bottom:0;transition:transform .5s cubic-bezier(.65,0,.35,1)}
+.cuaNen{position:absolute;inset:-16px 0 0;transition:filter .2s}
+.cuaNuoi .cuaNen{inset:calc(var(--dau)*-1) 0 -14px;background:linear-gradient(#021a2c8c,#021a2c00 20%,#021a2c00 58%,#021a2cad 84%,#021a2cc4),url(../img/be-ngot.webp) center 38%/cover;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 450 28' preserveAspectRatio='none'%3E%3Cpath d='M0 0H450V14C400 30 340 26 280 13S130 -2 70 14 20 24 0 18Z'/%3E%3C/svg%3E") bottom/100% 28px no-repeat,linear-gradient(#000 0 0) top/100% calc(100% - 27.5px) no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 450 28' preserveAspectRatio='none'%3E%3Cpath d='M0 0H450V14C400 30 340 26 280 13S130 -2 70 14 20 24 0 18Z'/%3E%3C/svg%3E") bottom/100% 28px no-repeat,linear-gradient(#000 0 0) top/100% calc(100% - 27.5px) no-repeat}
+.cuaRan .cuaNen{background:linear-gradient(#020d1800 40%,#020d18b8 74%,#020d18f2),url(../ran/ran-hero.webp) center 64%/cover}
+.cuaO:active .cuaNen{filter:brightness(1.12)}
+.cuaChu{position:absolute;left:0;right:0;bottom:calc(30px + var(--duoi,0px));display:grid;justify-items:center;gap:7px;text-shadow:0 1px 2px #000,0 0 12px #000d;pointer-events:none}
+.cuaRan .cuaChu{--duoi:calc(env(safe-area-inset-bottom,0px)/var(--k,1))}
+.cuaChu b{position:relative;font:800 40px/1.05 var(--display);color:#ffeeb8}
+.cuaChu small{font:600 16px/1.3 var(--font);color:#f2f8fb}
+.cuaChu em{display:flex;align-items:center;justify-content:center;gap:14px;min-height:24px;font:800 16px/1 var(--display);font-style:normal;color:#ffe3a1}
+.cuaChu em .tkBao{width:22px;height:22px;margin:0;object-fit:contain}
+.cuaChu .cuaSao{display:inline-flex;align-items:center;gap:4px}.cuaSao svg{width:18px;height:18px;fill:#ffd15c;filter:drop-shadow(0 1px 1px #000)}
+.cuaChu .tkDoi{left:calc(100% + 5px);top:-4px;min-width:26px;height:26px;padding:2px 7px 0;border-radius:13px;font:800 16px/24px var(--display);font-style:normal}
+.cuaCa{position:absolute;inset:0 0 170px;pointer-events:none}
+.cuaCa img{position:absolute;width:148px;filter:drop-shadow(0 8px 8px #0116);animation:cuaBoi 7s ease-in-out infinite alternate}
+.cuaCa :is(.angel,.discus){width:104px}
+.cuaCa img:nth-child(1){left:31%;top:44%}
+.cuaCa img:nth-child(2){left:11%;top:8%;scale:.76;animation-duration:9s;animation-delay:-4s}
+.cuaCa img:nth-child(3){left:59%;top:3%;scale:.7;animation-duration:8s;animation-delay:-2s}
+@keyframes cuaBoi{from{transform:translate(-14px,5px) rotate(-2deg)}to{transform:translate(16px,-6px) rotate(2deg)}}
+.reef-calm .cuaCa img{animation:none}
+.cuaDau{position:absolute;left:0;right:0;top:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)/var(--k,1)) 14px 0;pointer-events:none}
+.cuaDau>*{pointer-events:auto}.cuaDau .rBack{justify-self:start}.cuaDau .rGold{justify-self:end;margin:0;order:0;min-height:44px}
+.cuaLogo{width:176px;pointer-events:none!important}
+/* vào bể: nửa trên lớn phủ hết màn, nửa dưới chìm xuống, rồi tan ra bể thật */
+#cua.vao{pointer-events:none;animation:cuaTan .56s both}
+html body #cua.vao .cuaNuoi:not(#_#_#_#_){height:calc(var(--sh,900px) - 30px)}
+html body #cua.vao .cuaRan:not(#_#_#_#_){transform:translateY(100%)}
+#cua.vao :is(.cuaChu,.cuaDau){opacity:0;transition:opacity .18s}
+@keyframes cuaTan{0%,55%{opacity:1}to{opacity:0}}
+/* nút lùi trong bể chỉ còn mũi tên: đặt giữa ô chạm */
+html body #veCua:not(#_#_#_#_#_){width:44px;padding:0!important;justify-content:center!important}

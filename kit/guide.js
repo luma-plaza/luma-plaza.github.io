@@ -126,7 +126,8 @@
     var gid = { fish: 'reef', blocks: 'blocks', swim: 'swim', poker: 'card' }[m[1]], tip = TIPS[gid];
     function mark() { G.mark(tip[0]); }
     setTimeout(function () { if (!document.hidden) mark(); }, 12000);
-    G.autoTour([{ title: tip[1], text: tip[2], cta: 'Chơi thôi', kicker: 'MẸO NHANH' }], 'tip-' + gid, null, 1800);
+    G.meo = function (ms) { G.autoTour([{ title: tip[1], text: tip[2], cta: 'Chơi thôi', kicker: 'MẸO NHANH' }], 'tip-' + gid, null, ms || 500); };
+    if (gid !== 'reef') G.meo(1800);   // Reef mở ở màn chọn chế độ: vào bể nuôi mới hiện mẹo (fish/game/fish.js gọi)
   }
   try { if (window.LumaQuests) LumaQuests.snap(localStorage, LumaQuests.localDay()); } catch (e) {}   // chụp số liệu đầu ngày cho Nhiệm vụ chung
   window.LumaGuide = G;

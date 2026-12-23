@@ -41,7 +41,8 @@
       ['#fishDetail', function (el) { return tap('[data-fd-back]', el) || tap('[data-fd-close]', el); }],   // chi tiết mở từ danh sách → về danh sách
       ['#shopGuide', function (el) { return tap('[data-sg-close]', el); }],
       ['.watching', '#watch'],
-      ['.reef:not([data-view=tank])', '.rTabs [data-tab=tank]']
+      ['.reef:not([data-view=tank])', '.rTabs [data-tab=tank]'],
+      ['body:not(.dangCua) .reef', '#veCua']                                                            // bể → màn chọn chế độ; ở màn chọn thì về sảnh
     ],
     blocks: [
       ['#overlay #backBtn', '#backBtn'],                                                                  // cài đặt, trang trí

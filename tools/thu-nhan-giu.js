@@ -51,7 +51,7 @@ else (async () => {
     await mo('blocks/index.html', 390, 844); await js(`document.getElementById('goBtn').click()`); await nghi(4200);
     await giu('.bxPad [data-act=left]', 650); ok(!(await tip()), 'Blocks đang chơi: giữ nút trái không hiện thông tin'); await nha();
     await giu('.bxStats .wide', 650); ok(/^Điểm/.test(await tip()), 'Blocks đang chơi: giữ biểu tượng Điểm'); await nha();
-    await mo('fish/index.html', 390, 844); await giu('#foodBar [data-drag]', 650); ok(!!(await tip()), 'Reef giữ thức ăn: ' + await tip()); await anh('reef'); await nha();
+    await mo('fish/index.html?vao=be', 390, 844); await giu('#foodBar [data-drag]', 650); ok(!!(await tip()), 'Reef giữ thức ăn: ' + await tip()); await anh('reef'); await nha();
     }
     ws.close();
   } catch (e) { console.log('LỖI', e); loi++; } finally { sv.close(); ch.kill(); await nghi(500); try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); } catch (e) {} }

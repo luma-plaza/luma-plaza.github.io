@@ -495,4 +495,13 @@ LpLang.add({
   "{0} cá đã lớn, bán được": "{0} grown, ready to sell",
   "Chưa có việc cần làm.": "Nothing to do right now.",
   "Chạm để mở bể này.": "Tap to unlock this tank.",
+  "{0} cá": "{0} fish",
+  "Cấp {0}": "Level {0}",
+  "Chọn chế độ": "Choose a mode",
+  "Về màn chọn chế độ": "Back to mode select",
+  "Nuôi cá": "Raise Fish",
+  "Nhặt ngọc, bắn thú dữ": "Collect pearls, fight predators",
+  "Cho ăn, cá lớn thì bán lấy Vàng": "Feed them, sell them grown for Gold",
+  "Có cá lớn bán được": "Has grown fish to sell",
+  "Màn {0}/15": "Level {0}/15",
 });

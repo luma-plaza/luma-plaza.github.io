@@ -5,7 +5,10 @@
 ## Hiện tại (cập nhật 23/12/2026, bởi Claude; web `lpz-v369`, Card `lp-v162`; máy chủ `6302a6be`, bản liền trước `9d17fa21`)
 
 - **Mục tiêu đang theo**: nghe Sếp chơi thử bản `lpz-v361` rồi chỉnh. Mục tiêu lớn: `docs/KE-HOACH-AAA.md`. Phiên Opus điều hành, việc model nhỏ làm tốt thì giao phiên phụ Sonnet.
-- **Xong trên nhánh `reef-cuu-ho`, CHƯA lên web, `lpz-v370`** (máy chủ không đổi): nhãn bể Reef có số đỏ báo cá đói, icon đơn hàng khi có cá giao được, icon Vàng khi có cá bán được; nút rắc mồi xuống hàng dưới để khỏi đè chữ Giữ Rạn. Kiểm: `node tools/xem-reef.js <ảnh> bao 360|390|412 [en]`.
+- **Xong trên nhánh `reef-cuu-ho`, CHƯA lên web, `lpz-v370`** (máy chủ không đổi):
+  - **Cửa vào Reef**: mở game ra màn chia đôi, nửa trên Nuôi cá, nửa dưới Giữ Rạn (`#cua` trong `fish/index.html`, `moCua`/`vaoBe`/`veCua` ở `fish.js`). Back trong bể hoặc ở chọn màn Giữ Rạn thì về cửa, Back ở cửa về sảnh. `?vao=be` vào thẳng bể (bài thử dùng). Ảnh cá `fish/sprites/cua/`.
+  - **Nhãn bể**: số đỏ báo cá đói, icon đơn giao được, icon Vàng khi có cá bán được.
+  - Kiểm: `node tools/xem-reef.js <ảnh> cua|bao 360|390|412 [en|trong]`, `thu-back` fish, fish-cua, fish-ran, `thu-xem` fish và ran. `thu-nhan-giu` đang hỏng ở phần Bonbon (bài thử chưa theo màn chọn chế độ mới của Bonbon), không liên quan Reef.
 - **Lên web và máy chủ 23/12, `lpz-v369`** (Card `lp-v162`): Bonbon ba đợt, chi tiết và số đo ở `docs/KE-HOACH-BONBON-4.md`.
   - **Hành trình 80 màn** (thêm hũ mứt, bánh quy), là chế độ dễ. **Ba chế độ mới**: Đấu đầu bếp, Giờ vàng, Hầm sô-cô-la. Màn chọn chế độ mới, Vàng các chế độ cũ cân lại, trần 100/ngày.
   - Bảng điểm bạn bè có Giờ vàng, Hầm, Đấu bếp (máy chủ thêm khóa `gv`, `hs`, `dt`). Thành tựu thêm 80 màn (20 Vàng), 240 sao (40 Vàng).

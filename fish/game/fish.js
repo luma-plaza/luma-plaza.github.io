@@ -161,6 +161,23 @@
       const tip = '<b>' + t_(t.name) + '</b> ' + (viec.length ? viec.join(' · ') : t_(owned ? 'Chưa có việc cần làm.' : 'Chạm để mở bể này.'));
       if (btn._tip !== tip) { btn._tip = tip; btn.setAttribute('data-tip', tip); }
     });
+    veCua();
+  }
+
+  // Tin trên cửa vào: tổng cá đói mọi bể, cấp, việc cần làm; bên Giữ Rạn là màn đang tới và số sao
+  function veCua() {
+    if ($('cua').hidden) return;
+    const gd = st.fish.map(f => A.fishStage(f)), doi = gd.filter(g => g.hungry).length, don = st.orders.some(o => !o.claimed && A.orderPick(st, o)), lon = gd.some(g => g.mature);
+    $('cuaDoi').hidden = !doi; dat($('cuaDoi'), doi ? String(doi) : ''); dat($('cuaVang'), readWallet().gold.toLocaleString('vi-VN'));
+    const soCa = `${st.fish.length} cá`;
+    dat($('cuaNuoiTin'), `<span>Cấp ${st.level}</span><span>${soCa}</span>` + (don ? '<img class="tkBao" src="img/nav-orders.webp" alt="" draggable="false">' : '') + (lon ? '<i class="gI tkBao"></i>' : ''));
+    const sao = (lsJ('lpRanState') || {}).sao || {}, qua = Object.keys(sao).filter(k => sao[k] & 1).length, tong = Object.values(sao).reduce((n, b) => n + (b & 1) + (b >> 1 & 1) + (b >> 2 & 1), 0);
+    dat($('cuaRanTin'), `<span>Màn ${Math.min(15, qua + 1)}/15</span><span class="cuaSao"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.5.9-4.7 4.6 1.1 6.5L12 17.5l-5.8 3.1 1.1-6.5L2.6 9.5l6.5-.9z"/></svg>${tong}/45</span>`);
+    const loai = [...new Set(st.fish.map(f => f.speciesId))].slice(0, 3); for (const id of ['koi', 'goldfish', 'guppy']) if (loai.length < 3 && !loai.includes(id)) loai.push(id);
+    dat($('cuaCa'), loai.map(id => `<img class="${id}" src="sprites/cua/${id}.webp" alt="" draggable="false">`).join(''));
+    const t_ = window.LpLang ? LpLang.t : s => s, viec = [doi && t_(`${doi} cá đang đói`), don && t_('Có cá giao được đơn hàng'), lon && t_('Có cá lớn bán được')].filter(Boolean);
+    $('cuaNuoi').setAttribute('data-tip', '<b>' + t_('Nuôi cá') + '</b> ' + (viec.length ? viec.join(' · ') : t_('Chưa có việc cần làm.')));
+    $('cuaRan').setAttribute('data-tip', '<b>' + t_('Giữ Rạn') + '</b> ' + t_('Chế độ chơi nhanh: cho cá ăn, nhặt ngọc, bắn thú dữ.'));
   }
 
   // Mỗi loại thức ăn đang có mấy con đói cần
@@ -879,8 +896,19 @@
     }
   });
 
-  $('vaoRan').setAttribute('data-tip', (t => '<b>' + t('Giữ Rạn') + '</b> ' + t('Chế độ chơi nhanh: cho cá ăn, nhặt ngọc, bắn thú dữ.'))(window.LpLang ? LpLang.t : s => s));
-  $('vaoRan').onclick = e => { e.preventDefault(); if (!window.LumaXem) LumaScene.go('ran.html'); };
+  // ---------- CỬA VÀO: Nuôi cá và Giữ Rạn ngang hàng. Vào thẳng bể: ?vao=be. Khung xem bạn chơi và bản thử ?mau=1 bỏ qua cửa ----------
+  const cua = $('cua');
+  function moCua() { document.body.classList.add('dangCua'); cua.hidden = false; cua.className = ''; veCua(); }
+  function vaoBe(nhanh) {
+    const xong = () => { cua.hidden = true; cua.className = ''; if (window.LumaGuide && LumaGuide.meo) LumaGuide.meo(); };
+    document.body.classList.remove('dangCua');
+    if (nhanh || options.calm || matchMedia('(prefers-reduced-motion: reduce)').matches) return xong();
+    cua.className = 'vao'; setTimeout(xong, 560);
+  }
+  $('cuaNuoi').onclick = () => { if (cua.className) return; tieng('quay'); vaoBe(); };
+  $('cuaRan').onclick = () => { if (!cua.className) LumaScene.go('ran.html'); };
+  $('veCua').onclick = e => { e.preventDefault(); if (!window.LumaXem) moCua(); };
+  if (window.LumaXem || MAU || /[?&]vao=be/.test(location.search)) vaoBe(true); else moCua();
   ensureDetailEl().hidden = true;   // tạo sẵn để kit/look.js theo dõi được và làm mờ cảnh phía sau khi bảng mở
   doTick();
   if (MAU) { document.querySelector('[data-tab=shop]').click(); toast('Bản thử: mua Cá Koi, lớn trong 36 giây. Không đụng bể và ví thật.', 6000); }
