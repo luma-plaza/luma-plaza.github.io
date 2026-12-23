@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Thử xem bạn chơi bằng hai Chrome ẩn (A chơi, B xem) với máy chủ thử trên máy.
-   Trước đó: cd server; npx wrangler dev --port 8787. Chạy: node tools/thu-xem.js <thư-mục-ảnh> [blocks|bonbon|fish|swim|poker|doi|chat…] [rộngxcao]
+   Trước đó: cd server; npx wrangler dev --port 8787. Chạy: node tools/thu-xem.js <thư-mục-ảnh> [tên mục, cách nhau dấu phẩy: ds (danh sách bạn) hoặc blocks,bonbon,fish,swim,poker… (các khóa của GAME)] [rộngxcao]
    Kiểm: B thấy đúng ván của A, trò chuyện, riêng, mời ra, tắt cho xem, theo A sang game khác, dữ liệu của B không đổi, bài úp không lọt ra. */
 const { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path'), http = require('http');
 const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'].find(fs.existsSync);
@@ -87,6 +87,8 @@ const GAME = {
     ok('A chơi tới lúc lật bài', lat); await nghi(1200); await Promise.all([a.anh('poker-lat-A'), b.anh('poker-lat-B')]);
     const c = `[...document.querySelectorAll('#seats .seat:not(.empty) .stk')].map(e=>e.textContent).join('|')`, x = await a.js(c), y = await b.js(F(`w=>w.eval(${JSON.stringify(c)})`)); console.log('       A', x, '\n       B', y); } }
 };
+// tên lạ thì dừng ngay: trước đây mục không có thật vẫn chạy phần cuối và báo hỏng giả
+const LA = MUC.filter(m => m !== 'ds' && !GAME[m]); if (LA.length) { console.log('Không có mục: ' + LA.join(', ') + '. Có: ds, ' + Object.keys(GAME).join(', ')); process.exit(2); }
 setTimeout(() => { console.log('HỎNG quá 110 giây'); process.exit(1); }, 110000).unref();
 (async () => {
   const tao = async n => { const k = Array.from({ length: 32 }, () => 'abcdefghjkmnpqrstuvwxyz23456789'[Math.random() * 31 | 0]).join(''), r = await api(null, 'hello', { k, name: n, lv: 7, av: n === 'An' ? 'p2' : 'p3' }); return { c: r.code, k }; };
