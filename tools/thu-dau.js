@@ -61,8 +61,9 @@ const TETRIS = `(()=>{const g=${G};g.board.forEach(r=>r.fill(0));for(let y=18;y<
     const r0 = await B.js(`${G}.garbage+${G}.stats.received`);
     await A.js(`window.__cat=1;__dau.slice(-1)[0].close();1`); await nghi(500); await A.js(TETRIS); await nghi(700); await A.js(`window.__cat=0;1`);
     ok('nối lại: rác gửi bù đúng', await B.doi(`${G}.garbage+${G}.stats.received>${r0}`, 8000) && (await nghi(600), await A.js(`${G}.stats.sent`)) === await B.js(`${G}.garbage+${G}.stats.received`), [r0, await A.js(`${G}.stats.sent`), await B.js(`${G}.garbage+${G}.stats.received`)]);
+    await ca(m => m.js(`${G}.lines=12`));                                  // đủ 10 hàng nên cả hai có Vàng
     await A.js(THUA); ok('A đầy bàn: A thua, B thắng', await A.doi(`document.querySelector('#dauKq .endTag')&&!document.querySelector('#dauKq .endTag.rec')`) && await B.doi(`!!document.querySelector('#dauKq .endTag.rec')`)); await ca(m => m.soi('7-ket-qua-' + (m === A ? 'thua' : 'thang')));
-    ok('ghi thắng thua, không thêm Vàng', JSON.stringify(await ca(m => m.js(`(s=>[s.duel.w,s.duel.l,s.goldToday])(JSON.parse(localStorage.lpBlocksState)).join()`))) === '["0,1,0","1,0,0"]');
+    ok('ghi thắng thua, thắng 3 Vàng, thua 1 Vàng', JSON.stringify(await ca(m => m.js(`(s=>[s.duel.w,s.duel.l,s.goldToday])(JSON.parse(localStorage.lpBlocksState)).join()`))) === '["0,1,1","1,0,3"]');
     await ca(m => m.bam('#dauGo')); ok('đấu lại vào ván hai', (await ca(m => m.doi(CHOI))).every(x => x === true));
     await A.js(`window.__cat=1;__dau.slice(-1)[0].close();1`); ok('đối thủ rớt mạng: có báo', await B.doi(`!document.querySelector('#toast').hidden`)); const t0 = Date.now();
     ok('vắng quá 20 giây: xử thua', await B.doi(`!!document.querySelector('#dauKq .endTag.rec')`, 26000) && Date.now() - t0 > 14000, Date.now() - t0); await A.js(`window.__cat=0;1`); ok('nối lại thì biết mình thua', await A.doi(`!!document.querySelector('#dauKq')`, 8000));
