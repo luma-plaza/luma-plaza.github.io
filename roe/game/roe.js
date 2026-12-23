@@ -58,7 +58,7 @@
   }
   const quaN = {}, quaUrl = t => V.A.bo ? quaN[t] = quaN[t] || V.anhQua(t, 108) : V.anhQua(t, 108);
   function huongDan() {
-    man_('<h2>Cách chơi</h2><p>Chạm lên bàn để ngắm, thả tay để bắn. Hoặc kéo ná lùi lại như ná thật.</p><p>Ba trứng cùng màu chạm nhau thì <b>nở</b>. Trứng mất chỗ bám <b>rụng cả chùm</b>, điểm gấp đôi.</p><p>Chạm trứng chờ bên phải để đổi viên đang cầm.</p><p>Nở liền tay thì điểm nhân tới <b>×5</b>.</p><p>Trứng chạm vạch đỏ, <b>cá mẹ</b> trồi lên: còn 2 giây để gỡ.</p><p>Bắn trúng <b>mực con</b> để lấy quà, để nó thoát thì nó phun mực đổi màu trứng.</p><p>Cá nuôi ở Reef bơi cạnh ná. Trứng nở làm đầy vòng sáng, đầy thì chạm vào cá để dùng kỹ năng.</p><button type="button" class="btnGold" data-go="cho">ĐÃ HIỂU</button>', 'hd');
+    man_('<h2>Cách chơi</h2><p>Chạm lên bàn để ngắm, thả tay để bắn. Hoặc kéo ná lùi lại như ná thật.</p><p>Ba trứng cùng màu chạm nhau thì <b>nở</b>. Trứng mất chỗ bám <b>rụng cả chùm</b>, điểm gấp đôi.</p><p>Chạm trứng chờ bên phải để đổi viên đang cầm.</p><p>Nở liền tay thì điểm nhân tới <b>×5</b>.</p><p>Trứng chạm vạch đỏ, <b>cá mẹ</b> trồi lên: còn 2 giây để gỡ.</p><p><b>Trứng đá</b> không nở, chỉ rụng khi mất chỗ bám.</p><p>Bắn trúng <b>mực con</b> để lấy quà, để nó thoát thì nó phun mực đổi màu trứng.</p><p>Cá nuôi ở Reef bơi cạnh ná. Trứng nở làm đầy vòng sáng, đầy thì chạm vào cá để dùng kỹ năng.</p><p><b>Đấu bot</b>: bàn nhỏ phía trên là của bot. Nở nhiều một lúc thì đàn trứng của bot tụt xuống.</p><button type="button" class="btnGold" data-go="cho">ĐÃ HIỂU</button>', 'hd');
   }
 
   /* ---------- bắt đầu, kết thúc ---------- */
@@ -147,7 +147,7 @@
       else if (e.t === 'kn') { Snd('kn'); V.vongTo(100, C.SY + 22, '#ffd36a', 110); if (e.id === 'arowana') V.quetNgang(C.cy(g, Math.max(0, C.thap(g)))); mach(C.PERKS[e.id].text); buzz([12, 24, 30]); }
       else if (e.t === 'nguy') { Snd('nguy'); buzz([40, 60, 40]); mach('Cá mẹ đang tới, gỡ trứng ở vạch đỏ!', 2); }
       else if (e.t === 'thoat') { Snd('cap'); mach('Thoát rồi!', 1.2); }
-      else if (e.t === 'day' && g2 && mode === 'choi') { C.push(g2, e.n); if (e.n > .25 && giay - dayT > 1.5) { dayT = giay; V.chu('Đẩy bot xuống!', 225, 60, 22, '#ffd36a', .1); } }
+      else if (e.t === 'day' && g2 && mode === 'choi') { C.push(g2, e.n); if (e.n > .25 && giay - dayT > 1.5) { dayT = giay; V.chu('Đẩy bot xuống!', 225, 478, 22, '#ffd36a', .1); } }
       else if (e.t === 'het') { if (mode === 'choi') xongVan(!!e.won); else if (mode === 'xem' && !e.won && g.mode !== 'gd') { V.quet(g); Snd('me'); } }
     }
   }
@@ -156,9 +156,9 @@
   let hudK = '', caK = '';
   function hud() {
     const c = g && mode !== 'cho' && mode !== 'map'; $('hud').hidden = !c; $('btnDoi').hidden = !c || !g.next; $('btnCa').hidden = !c || !g.need; $('ban2').hidden = !(c && g2); if (!c) { hudK = ''; caK = ''; return; }
-    const x = C.heSo(g.combo), k = [g.score, x, g.lv, Math.ceil(g.dung), Math.ceil(g.doi), g.mode, muc].join(); if (k !== hudK) { hudK = k;
-      $('diem').textContent = g.mode === 'gd' ? 'Màn ' + g.man : g.mode === 'dau' ? MUC[muc] : fmt(g.score); $('phu').innerHTML = (g.mode === 'gd' || g.mode === 'dau' ? '' : 'Cấp ' + g.lv) + (x > 1 ? ' <em>×' + x + '</em>' : '') + (g.doi > 0 ? ' <em>Gấp đôi ' + Math.ceil(g.doi) + '</em>' : '') + (g.dung > 0 ? ' <em>Đứng yên ' + Math.ceil(g.dung) + '</em>' : ''); }
-    if (g.need) { const b = $('btnCa'), k2 = g.ca + (g.anh || ''); if (k2 !== caK) { caK = k2; const a = g.anh || [anhCa(g.ca, 'normal'), 'normal']; b.innerHTML = '<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="43"/><circle class="v" cx="48" cy="48" r="43" stroke-dasharray="270.2"/></svg><img class="v-' + a[1] + '" src="' + a[0] + '" alt="">'; } const s = (270.2 * (1 - g.nap / g.need)).toFixed(1), v = b.querySelector('.v'); if (v.style.strokeDashoffset !== s) v.style.strokeDashoffset = s; b.classList.toggle('day', C.skillReady(g)); }
+    const x = C.heSo(g.combo), k = [g.score, x, g.lv, g.left, Math.ceil(g.dung), Math.ceil(g.doi), g.mode, muc].join(); if (k !== hudK) { hudK = k;
+      $('diem').textContent = g.mode === 'gd' ? 'Màn ' + g.man : g.mode === 'dau' ? 'Bot' : fmt(g.score); $('phu').innerHTML = (g.mode === 'gd' ? '<i>Còn ' + g.left + ' trứng</i>' : g.mode === 'dau' ? '<i>' + MUC[muc] + '</i>' : '<i>Cấp ' + g.lv + '</i>') + (x > 1 ? ' <em>×' + x + '</em>' : '') + (g.doi > 0 ? ' <em>Gấp đôi ' + Math.ceil(g.doi) + '</em>' : '') + (g.dung > 0 ? ' <em>Đứng yên ' + Math.ceil(g.dung) + '</em>' : ''); }
+    if (g.need) { const b = $('btnCa'), k2 = g.ca + (g.anh || ''); if (k2 !== caK) { caK = k2; const a = g.anh || [anhCa(g.ca, 'normal'), 'normal']; b.innerHTML = '<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="43"/><circle class="v" cx="48" cy="48" r="43" stroke-dasharray="270.2"/></svg><img class="v-' + a[1] + '" src="' + a[0] + '" alt=""><b></b>'; } const s = (270.2 * (1 - g.nap / g.need)).toFixed(1), v = b.querySelector('.v'); if (v.style.strokeDashoffset !== s) v.style.strokeDashoffset = s; const n = C.skillReady(g) ? '' : String(g.need - g.nap), o = b.lastChild; if (o.textContent !== n) o.textContent = n; b.classList.toggle('day', C.skillReady(g)); }
   }
   let cu = 0, giay = 0, dayT = -9; const doF = Q.has('fps') ? [] : null;
   function khung(now) {

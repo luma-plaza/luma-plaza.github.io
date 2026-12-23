@@ -96,7 +96,6 @@
     if (g.cur && !quet) { const m = g.cur.sp ? '#ffe08c' : MAU[g.cur.c]; hao(m, qx, qy, 40, .5 + .12 * Math.sin(t * 3)); veQua(tenCua(g.cur.c, g.cur.sp), qx, qy, 1.04); if (g.cur.sp === 'xuyen' || g.cur.sp === 'nhuom') vienPhep(qx, qy, g.cur.sp, t); }
     const kx = C.SX + 108, ky = C.SY + 28; if (A.mam) x.drawImage(A.mam, kx - 38, ky - 12, 76, 38); else { x.fillStyle = 'rgba(255,224,160,.35)'; x.beginPath(); x.ellipse(kx, ky + 14, 32, 10, 0, 0, TAU); x.fill(); }
     if (g.next && !quet) veQua(tenCua(g.next.c, g.next.sp), kx, ky - 6, .82);
-    if (g.mode === 'gd') { x.font = '800 24px "Baloo 2","Be Vietnam Pro",sans-serif'; x.textAlign = 'center'; x.fillStyle = g.left <= 2 ? '#ff9a8c' : '#ffe9a8'; x.shadowColor = '#000'; x.shadowBlur = 8; x.fillText('×' + g.left, sx, sy + 74); x.shadowBlur = 0; }
   }
   function hieuUng(dt, t) {
     for (const v of vong) { v.t += dt; if (v.t < 0) { veQua('t' + (MAU.indexOf(v.m) < 0 ? 0 : MAU.indexOf(v.m)), v.x, v.y, 1, v.r ? 0 : 1); continue; } const u = v.t / .38, r = (v.r || 34) * (.45 + u * .75); if (u >= 1) continue; hao(v.m, v.x, v.y, r * 1.5, (1 - u) * .8); x.globalAlpha = 1 - u; x.strokeStyle = '#fff'; x.lineWidth = 3 * (1 - u) + .5; x.beginPath(); x.arc(v.x, v.y, r, 0, TAU); x.stroke(); x.globalAlpha = 1; }
