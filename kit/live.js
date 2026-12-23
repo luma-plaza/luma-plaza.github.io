@@ -116,6 +116,7 @@
   }
   function dot(on) { if (chip) chip.querySelector('i').hidden = !on; }
   // lời nhắn lướt qua phía trên, không nhận chạm nên không cản tay đang chơi
+  L.say = say;
   function say(name, x, sys, rieng) {
     css(); var b = document.getElementById('lvSay'); if (!b) { b = document.createElement('div'); b.id = 'lvSay'; document.body.appendChild(b); }
     var p = document.createElement('p'); p.innerHTML = '<b data-noi18n>' + esc(name) + '</b>' + (rieng ? '<em>riêng</em>' : '') + '<span' + (sys ? '' : ' data-noi18n') + '>' + esc(x) + '</span>';

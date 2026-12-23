@@ -33,6 +33,7 @@ body.xm{margin:0;height:100dvh;overflow:hidden;background:#050b18;color:#fff3d6;
 .xmLive{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:#7c8798}.xmLive.on{background:#ff4a5f;box-shadow:0 0 8px #ff4a5f}
 .xmN{display:flex;align-items:center;gap:4px;font:800 14px/1 "Be Vietnam Pro",sans-serif;color:#ffe39a}
 .xmTop button{width:44px;height:44px;flex:none;border:0;background:none;color:#fff3d6;font-size:26px;line-height:1;cursor:pointer}
+.xmTop .xmChoi{width:auto;padding:0 6px;font:800 15px/1 "Be Vietnam Pro",sans-serif;color:#ffe39a;white-space:nowrap;text-shadow:0 1px 3px #000}.xmTop .xmChoi[hidden]{display:none}.xmTop .xmChoi:disabled{opacity:.6}
 .xmView{position:relative;flex:1;min-height:0;overflow:hidden}.xmView iframe{pointer-events:none;position:absolute;left:0;top:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .35s}.xmView iframe.on{opacity:1}
 .xmCap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0 28px;text-align:center;pointer-events:none;background:radial-gradient(closest-side,rgba(3,8,20,.82),rgba(3,8,20,.5) 60%,transparent)}
 .xmCap[hidden]{display:none}.xmCap b{font:800 24px/1.25 "Baloo 2","Be Vietnam Pro",sans-serif;color:#ffe39a;text-shadow:0 2px 6px #000}.xmCap span{font:600 15px/1.45 "Be Vietnam Pro",sans-serif;color:#eef3fa;text-shadow:0 1px 3px #000}

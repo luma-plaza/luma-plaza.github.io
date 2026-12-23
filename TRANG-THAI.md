@@ -14,7 +14,7 @@
   - Sửa kèm: Đấu đầu bếp có nút Chơi tiếp khi trận còn dở; hộp Nhập mã mời ở Card đóng khi chạm ra ngoài; thiếu Vàng khi mua ở Shop Card thì Back về đúng món đang xem.
   - Đã kiểm: `npm test`, `thu-back` (49 mục), `thu-shop`, `thu-offline`, `thu-chat` 360, `thu-hoat-dong` 390, `thu-nhan-giu`, `thu-xem` fish và bonbon, audit-ui ba cỡ. Sau khi gộp chữ 3D chạy lại `npm test`, 9 mục `thu-back` của sảnh, `thu-offline` từ bản v370, soi Sảnh 3D ba cỡ: đạt. Trên web thật: vào Sảnh 3D, sang Blocks, Back về sảnh, không lỗi.
   - `thu-xem doi` hỏng 4 dòng là lỗi giả: bài thử chưa từng có mục `doi`, đã sửa cho dừng khi gõ tên lạ (nhánh `xem-doi`). `thu-xem` ds và blocks,bonbon đạt. Còn hở: chưa có bài thử nào cho xem bạn đang **đấu** Blocks 1-1; `thu-duong` chưa đi hết mọi ngả ở Plaza và Card; chưa thử điện thoại thật.
-- **Đang dở**: không có.
+- **Đang dở**: xem bạn chơi bản 2 và nút vào chơi cùng (Vào bàn, Xin vào bàn, Đấu 1-1) xong ở nhánh `xem-da-mat`, đã qua `thu-xem` ba cỡ và `npm test`, CHƯA gộp vào `master`, chưa lên web, chưa tăng `lpz`/`lp`; không cần deploy máy chủ. Thiết kế: `docs/KE-HOACH-XEM-BAN-2.md`. Bài thử mới: `thu-xem` mục `doi`, `cung`. Việc khác: không có.
 - **Chờ Sếp**:
   - Chơi thử trên điện thoại https://luma-plaza.github.io (góc dưới sảnh phải ghi `lpz-v372`): Sảnh 3D có mượt không, chữ LUMA PLAZA vừa mắt chưa, có chỗ nào Back về sai không; rồi Reef Giữ Rạn, Swim, Card (khay tố, all-in, Tip online), Bonbon (màn 41 trở đi, các chế độ mới, khay `k3-03`, `k3-06`), nhãn dán khi nhắn tin.
   - Gửi FPS và tên máy: https://luma-plaza.github.io/swim/index.html?do=1, https://luma-plaza.github.io/sanh3d/index.html?fps (đeo bộ nội thất mới, nuôi cả vẹt lẫn mèo), https://luma-plaza.github.io/bonbon/index.html?fps=1

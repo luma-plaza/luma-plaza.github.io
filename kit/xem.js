@@ -58,11 +58,27 @@
       b.querySelectorAll('button').forEach(function (x) { x.onclick = function () { stop = true; if (ws) ws.close(1000); LumaBack.go('xem.html?c=' + encodeURIComponent(x.dataset.c) + (/[?&]srv=dev/.test(location.search) ? '&srv=dev' : '')); }; });
     });
   }
+  // vào chơi cùng: Card thì ngồi vào đúng bàn online của bạn (bàn chưa mở online thì nhắn xin, bạn mời ai là bàn thành online và nút đổi thành Vào bàn), Blocks thì mở phòng đấu 1-1 rồi mời bạn. Game chơi một mình không có nút
+  var ban = '', cho = '', choiT = 0, xin = 0, dev = /[?&]srv=dev/.test(location.search);
+  function di(u) { stop = true; if (ws) ws.close(1000); LumaBack.go(u + (dev ? '&srv=dev' : '')); }
+  function choi(ng, s) { cho = ng === 'blocks' && s !== 'Đấu bạn' ? 'dau' : ng === 'poker' && s && s !== 'Sảnh Card' ? 'ban' : ''; ban = ''; clearInterval(choiT); veChoi(); if (cho === 'ban') { hoiBan(); choiT = setInterval(hoiBan, 8000); } }
+  function veChoi() { var b = $('choi'); b.hidden = !cho; b.disabled = cho === 'ban' && !ban && Date.now() < xin; b.textContent = cho === 'dau' ? 'Đấu 1-1' : ban ? 'Vào bàn' : b.disabled ? 'Đã xin' : 'Xin vào bàn'; }
+  function hoiBan() { if (document.hidden) return; L.call('me', { full: 1 }).then(function (r) { if (cho !== 'ban' || !r || !r.friends) return; var f = r.friends.filter(function (x) { return x.code === who; })[0]; ban = f && f.room ? f.room.code : ''; veChoi(); }); }
+  function loiChoi(x) { veChoi(); L.say('', x, true); }
+  $('choi').onclick = function () {
+    if (cho === 'ban' && !ban) { send({ t: 'say', x: t('Cho mình vào bàn với, chạm ghế trống để mời mình nhé!') }); xin = Date.now() + 30000; return loiChoi('Đã nhắn xin vào bàn. Bạn ấy mời là nút Vào bàn hiện ngay.'); }
+    if (cho === 'ban') return di('poker/index.html?join=' + encodeURIComponent(ban));
+    $('choi').disabled = true;
+    fetch(L.API + '/duel', { method: 'POST' }).then(function (r) { return r.json(); }).then(function (r) {
+      if (!r || !r.code) throw 0;
+      return L.call('ping', { to: who, game: 'blocks', dc: r.code }).then(function (q) { if (!q || q.err) return loiChoi(q && q.err || 'Không gửi được lời mời.'); di('blocks/index.html?dau=' + r.code); });
+    }).catch(function () { loiChoi('Chưa nối được máy chủ, thử lại nhé.'); });
+  };
   $('x').onclick = $('c3').onclick = leave;
   function people(n) { $('nw').innerHTML = L.EYE + '<b data-noi18n>' + n + '</b>'; }
   function place(ng, s) {
-    $('dot').classList.toggle('on', !!ng); $('gm').textContent = ng ? NAME[ng] + (s ? ' · ' + t(s) : '') : t('Đang chờ');
-    if (!ng || ng === g) return;
+    $('dot').classList.toggle('on', !!ng); $('gm').textContent = ng ? NAME[ng].slice(5) + (s ? ' · ' + t(s) : '') : t('Đang chờ');
+    choi(ng, s); if (!ng || ng === g) return;
     g = ng; ready = false; got = 0; if (fr) fr.remove();
     $('bg').style.backgroundImage = 'url(img/' + BG[g] + '.webp)'; cap('Đang vào xem…', NAME[g]);
     fr = document.createElement('iframe'); fr.title = NAME[g]; fr.tabIndex = -1; fr.setAttribute('allow', 'autoplay'); fr.src = DIR[g] + '/index.html?xem=1'; $('view').insertBefore(fr, $('cap')); co();

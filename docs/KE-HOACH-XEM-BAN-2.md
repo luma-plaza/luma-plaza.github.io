@@ -14,6 +14,8 @@
 5. **Bạn rời game**: liệt kê bạn khác đang chơi, chạm là xem tiếp.
 6. **Blocks 1-1**: bài thử `doi` trong `tools/thu-xem.js`.
 
+7. **Vào chơi cùng** (Sếp hỏi thêm 23/12): nút ở đầu trang xem. Card: `Vào bàn` khi bạn đang ở bàn online, `Xin vào bàn` (nhắn trong phòng xem) khi bàn chưa mở online. Blocks: `Đấu 1-1` mở phòng và gửi lời mời; ẩn khi bạn đang đấu người khác. Game chơi một mình không có nút.
+
 ## Không làm
 Quay màn hình, xem lại, người lạ xem, gửi bài úp (Card), thêm việc cho người đang chơi.
 

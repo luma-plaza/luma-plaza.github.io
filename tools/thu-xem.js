@@ -97,7 +97,7 @@ const GAME = {
     const c = `[...document.querySelectorAll('#seats .seat:not(.empty) .stk')].map(e=>e.textContent).join('|')`, x = await a.js(c), y = await b.js(F(`w=>w.eval(${JSON.stringify(c)})`)); console.log('       A', x, '\n       B', y); } }
 };
 // tên lạ thì dừng ngay: trước đây mục không có thật vẫn chạy phần cuối và báo hỏng giả
-const LA = MUC.filter(m => m !== 'ds' && !GAME[m]); if (LA.length) { console.log('Không có mục: ' + LA.join(', ') + '. Có: ds, ' + Object.keys(GAME).join(', ')); process.exit(2); }
+const LA = MUC.filter(m => m !== 'ds' && m !== 'cung' && !GAME[m]); if (LA.length) { console.log('Không có mục: ' + LA.join(', ') + '. Có: ds, cung, ' + Object.keys(GAME).join(', ')); process.exit(2); }
 setTimeout(() => { console.log('HỎNG quá 110 giây'); process.exit(1); }, 110000).unref();
 (async () => {
   const tao = async n => { const k = Array.from({ length: 32 }, () => 'abcdefghjkmnpqrstuvwxyz23456789'[Math.random() * 31 | 0]).join(''), r = await api(null, 'hello', { k, name: n, lv: 7, av: n === 'An' ? 'p2' : 'p3' }); return { c: r.code, k }; };
@@ -114,6 +114,18 @@ setTimeout(() => { console.log('HỎNG quá 110 giây'); process.exit(1); }, 110
       const r = await api(mA, 'watchset', { on: false }), w = await api(mB, 'watch', { who: mA.c }); ok('A tắt cho xem thì B không vào được', r.nw && !w.tk, w); await api(mA, 'watchset', { on: true });
       await A.di('blocks/index.html'); await nghi(4000); await B.di('xem.html?c=' + mA.c); ok('bật lại thì xem được', await B.doi(`document.querySelector('#view iframe')&&1`));
       await api(mA, 'remove', { who: mB.c }); ok('hủy kết bạn thì phòng xem đóng ngay', await B.doi(`document.querySelector('#cap').innerText.includes('không còn là bạn')`, 5000));
+      A.tat(); B.tat(); sv.close(); console.log(hong ? 'HỎNG ' + hong : 'ĐẠT'); setTimeout(() => process.exit(hong ? 1 : 0), 900); return;
+    }
+    if (MUC.includes('cung')) {        // vào chơi cùng từ trang xem: Blocks mở phòng đấu và mời, Card xin rồi ngồi vào bàn online của bạn
+      console.log('--- chơi cùng'); await A.di('blocks/index.html'); await nghi(3500); await A.nut('#goBtn'); await B.di('xem.html?c=' + mA.c); await B.doi(`document.querySelector('#view iframe.on')&&1`);
+      ok('Blocks: có nút Đấu 1-1', await B.doi(`!document.querySelector('#choi').hidden&&document.querySelector('#choi').innerText==='Đấu 1-1'`, 5000)); await B.anh('cung-blocks'); await B.nut('#choi');
+      ok('B vào phòng đấu', await B.doi(`location.pathname.includes('/blocks/')&&!!document.querySelector('#dauPh')`, 12000)); ok('A thấy lời mời, ván đang chơi không bị cắt', await A.doi(`(e=>e&&e.classList.contains('show')&&e.innerText.includes('mời đấu'))(document.querySelector('#flBanner'))`, 8000) && await A.js(`LUMA_BLOCKS.mode()`) === 'play'); await A.anh('cung-moi');
+      await A.di('poker/index.html'); await nghi(4000); await GAME.poker.vao(A); await nghi(2500); await B.di('xem.html?c=' + mA.c); await B.doi(`document.querySelector('#view iframe.on')&&1`);
+      ok('Card, bàn chưa mở online: Xin vào bàn', await B.doi(`document.querySelector('#choi').innerText==='Xin vào bàn'`, 5000)); await B.anh('cung-xin'); await B.nut('#choi'); ok('A thấy lời xin', await A.doi(`(e=>e&&e.innerText.includes('Cho mình vào bàn'))(document.querySelector('#lvSay'))`, 5000)); await nghi(400); await B.anh('cung-da-xin'); await A.anh('cung-A-xin');
+      const bo = setInterval(() => A.js(`(()=>{const x=[...document.querySelectorAll('button')].find(e=>e.getClientRects().length&&/^(BỎ|CHECK|XEM)/.test(e.innerText.trim()));if(x)x.click()})()`), 900);
+      await A.js(`G.seatMenu([...document.querySelectorAll('#seats .seat.empty')].map(e=>+e.id.slice(4))[0])`); await nghi(500); await A.anh('cung-A-ghe'); await A.js(`document.querySelector('#seatMenu [data-a=friend]').click()`);
+      ok('A mở bàn online', await A.doi(`G.mode==='online'&&G.online.state().connected`, 40000)); ok('nút tự đổi thành Vào bàn', await B.doi(`document.querySelector('#choi').innerText==='Vào bàn'`, 30000)); clearInterval(bo); await B.anh('cung-vao'); await B.nut('#choi'); ok('B: hỏi mức mua vào trước khi ngồi', await B.doi(`[...document.querySelectorAll('button')].some(b=>/MUA VÀO/.test(b.innerText)&&b.getClientRects().length)`, 15000)); await nghi(600); await B.anh('cung-mua'); await B.js(`[...document.querySelectorAll('button')].find(b=>/MUA VÀO/.test(b.innerText)&&b.getClientRects().length).click()`);
+      const ma = await A.js(`G.online.state().code`); ok('B vào đúng bàn của A', await B.doi(`!!(window.G&&G.online&&G.online.state().code===${JSON.stringify(ma)}&&G.online.state().connected)`, 15000), [ma, await B.js(`location.href`)]); await nghi(1500); await B.anh('cung-ban');
       A.tat(); B.tat(); sv.close(); console.log(hong ? 'HỎNG ' + hong : 'ĐẠT'); setTimeout(() => process.exit(hong ? 1 : 0), 900); return;
     }
     for (const m of MUC) {
