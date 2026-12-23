@@ -2,30 +2,28 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 23/12/2026, bởi Claude; web đang chạy `lpz-v360`, Card `lp-v154`; máy chủ `ea4cd87a`, bản liền trước `d7094ebf`)
+## Hiện tại (cập nhật 23/12/2026, bởi Claude; web `lpz-v361`, Card `lp-v155`; máy chủ `9eab316d`, bản liền trước `ea4cd87a`)
 
-- **Card vòng 2 (đợt 0 đến 6)** đã gộp vào `master` và lên web cùng máy chủ 23/12 (`docs/KE-HOACH-CARD-2.md`). `docs/KE-HOACH-CARD-2.nhap-22-12.md` là bản nháp cũ chưa theo dõi, Sếp không cần thì xóa.
-- **Mục tiêu đang theo**: nghe Sếp chơi thử bản `lpz-v360` rồi chỉnh. Mục tiêu lớn: `docs/KE-HOACH-AAA.md`. Sếp muốn phiên Opus điều hành, việc model nhỏ làm tốt thì giao phiên phụ Sonnet. 23/12 Sếp bảo "còn việc hay kế hoạch gì làm hết đi".
-- **Đã lên web và máy chủ 23/12** (`lpz-v360`, `lp-v154`):
-  - **Bonbon, Tiệm đông khách**: luật `bonbon/core/tiem.js`, cân bằng `tools/mo-phong-tiem.js` (ván 4–5 phút; mới, vừa, giỏi thường được khoảng 9, 12, 14 khách). Kỷ lục tuần ở bảng điểm bạn bè (khóa `ht`, `hw`).
-  - **Bonbon, Khay câu đố**: luật `cau-do.js`, 60 câu sinh bằng `tools/tao-cau-do.js` (đừng sửa tay `cau-do-data.js`), giải 8 câu mở khay kế, mỗi câu 1 Vàng một lần. Cả hai mở sau màn 5, xem bạn chơi được. Kế hoạch: `docs/KE-HOACH-BONBON-3.md`.
-  - **Shop đợt 2, làm thử**: nội thất Ngọc lục 320 Vàng cho Sảnh 3D.
-  - **Swim đợt 1**: Đua cá, Nước rút (`docs/KE-HOACH-SWIM-4.md`).
-  - Từ bản `lpz-v357`: Shop đợt 1 đủ hình thật, thẻ người chơi ở bàn Card online, sửa mất lá bài ván đầu, mốc sao Bonbon dễ hơn, người máy giữ ngôn ngữ. Ngày lên kệ `ra: '2026-12-23'` trong `poker/core/economy.js`: lên muộn hơn thì đổi.
+- **Mục tiêu đang theo**: nghe Sếp chơi thử bản `lpz-v361` rồi chỉnh. Mục tiêu lớn: `docs/KE-HOACH-AAA.md`. Phiên Opus điều hành, việc model nhỏ làm tốt thì giao phiên phụ Sonnet.
+- **Đã lên web và máy chủ 23/12** (`lpz-v361`):
+  - **Swim đợt 2, 3**: Hành trình 30 màn (5 vùng, 3 sao mỗi màn, cá mập rượt ở màn 6, 12, 18, 24, 30), Săn ngọc 60 giây, ba bảng bạn bè mới (`nr`, `sn`, `sh`), nhiệm vụ, xem bạn chơi. Luật `swim/core/man.js`, hình `swim/game/man.js`, số đo ở `docs/KE-HOACH-SWIM-4.md`.
+  - **Card**: Tip người chia bài ở bàn online (người còn trong ván thì ván xong mới trừ), cỡ chữ về thang chung `--t1` đến `--t6`, sửa nút nhỏ, nút đè nhau, Tip bị sót khi chuyển bàn offline lên online.
+  - **Shop đợt 2, 3**: nội thất Đêm lam 720, Hoàng kim 1.800, vẹt 320, mèo 650 Vàng (`sanh3d/thu.js`); nhãn dán 110 và 280, bong bóng chat 40, 110, 120 (`img/stk/`, vẽ bằng `tools/ve-nhan-dan.js`).
+  - **Reef**: cá bơi vòng sau cầu, thấy qua lòng vòm (`quaCau` trong `fish/game/scene.js`). **Bạn bè**: nút xem hết ô nền, thông báo bạn online không chồng lên bảng đang mở.
+  - Đã kiểm: đủ các bài trong `npm test`, `thu-card-online`, `thu-shop`, `thu-chat`, `thu-xem`, `thu-back`, `thu-offline`, `dem-nut-vang` ở 360.
   - Chưa thử: điện thoại thật, đăng nhập Google thật.
-- **Đang dở (23/12, chưa lên web)**: trên `master` đã có Swim đợt 2, 3 (Hành trình 30 màn, Săn ngọc; cần deploy máy chủ vì khóa `nr`, `sn`, `sh`), Tip dealer ở bàn online, nội thất Đêm lam, Hoàng kim, vẹt, mèo, cá Reef bơi sau cầu. Còn chờ gộp hai nhánh phiên phụ: `claude/card-no-cu-e7b23b` (gom cỡ chữ Card) và `claude/noi-that-76b1fe` (nhãn dán, bong bóng chat, vẽ lại mèo). Gộp xong: `bump`, chạy đủ bài kiểm, rồi xin Sếp deploy và đẩy web. Món nợ khựng khi vào Card: đo lại thì chỉ còn lúc màn đang che, coi như xong. Hai bài nhạc sảnh mới cần Sếp làm bằng Suno.
+- **Đang dở**: không có. Mọi nhánh phiên phụ đã gộp; các phiên và thư mục `.claude/worktrees/` có thể lưu trữ khi Sếp đồng ý.
 - **Chờ Sếp**:
-  - Chơi thử Card mới trên điện thoại: khay tố, thẻ kết ván, cảnh all-in, mặt bàn.
-  - Chơi thử hai chế độ Bonbon và Swim đợt 1 trên điện thoại: có vui không, khay 3 có quá khó không (`k3-03`, `k3-06`).
-  - Đo Sảnh 3D trên điện thoại (`sanh3d/index.html?fps`) với bộ Ngọc lục; đạt mới làm Đêm lam, Hoàng kim, vẹt, mèo. Shop đợt 3 chỉ làm nếu người chơi nhắn tin nhiều. Swim đợt 2, 3 quyết sau khi chơi đợt 1.
+  - Chơi thử trên điện thoại: Swim (Hành trình, cá mập, Săn ngọc, Đua cá), Card (khay tố, thẻ kết ván, all-in, Tip online), Bonbon (Tiệm đông khách, Khay câu đố; khay 3 có quá khó không: `k3-03`, `k3-06`), nhãn dán khi nhắn tin.
+  - Gửi FPS và tên máy: https://luma-plaza.github.io/swim/index.html?do=1, https://luma-plaza.github.io/sanh3d/index.html?fps (đeo bộ nội thất mới, nuôi cả vẹt lẫn mèo), https://luma-plaza.github.io/bonbon/index.html?fps=1
+  - Hai bài nhạc sảnh mới (dự kiến 280 Vàng mỗi bài): cần Sếp làm bằng Suno, có tệp thì gắn vào `ITEMS` ở `poker/core/economy.js`.
   - Reef: quầng vàng vừa mắt chưa (`?gio=21` xem đêm). iPhone không rung: chờ làm app iOS hay không.
-  - Gửi FPS và tên máy: https://luma-plaza.github.io/swim/index.html?do=1, https://luma-plaza.github.io/sanh3d/index.html?fps, https://luma-plaza.github.io/bonbon/index.html?fps=1
-  - Cho xóa hay không 4 tệp Swim cũ (1,5 MB): `swim/audio/bgm-swim.m4a`, `swim/models/swim.glb`, `swim/img/bg-menu.webp`, `swim/img/menu-hero.webp`.
+  - Cho xóa hay không: 4 tệp Swim cũ (1,5 MB) `swim/audio/bgm-swim.m4a`, `swim/models/swim.glb`, `swim/img/bg-menu.webp`, `swim/img/menu-hero.webp`; bản nháp `docs/KE-HOACH-CARD-2.nhap-22-12.md`.
 - **Việc tiếp theo**:
   1. Sửa theo những gì Sếp thấy khi chơi thử trên điện thoại.
-  2. Swim, nhìn lại khi chơi thật: chữ "VƯỢT!" có mờ quá không, chấm đối thủ trên thanh đua có dễ thấy không.
-  3. 28/12/2026 mùa rank đầu bắt đầu; 4/1/2027 xem lần chốt bảng và trả thưởng đầu tiên.
-- **Lệnh** (từ gốc dự án): web thử cổng 8741; `cd server; npx wrangler dev --port 8787`, mở `poker/index.html?srv=dev`. `npm test`. `LECH=300 node tools/thu-bonbon.js <thư-mục-ảnh hoặc ""> tiem,caudo,anh-tiem,anh-cd`. `node tools/thu-xem.js <thư-mục-ảnh> tiem` (hoặc `caudo`). `PHAN=1 node tools/thu-shop.js <thư-mục-ảnh>` và `PHAN=2`. `CHI=shopplaza LECH=300 node tools/dem-nut-vang.js <thư-mục-ảnh-có-sẵn> [360]`. Đẩy web và deploy phải **xin Sếp từng lần**.
+  2. 28/12/2026 mùa rank đầu bắt đầu; 4/1/2027 xem lần chốt bảng và trả thưởng đầu tiên.
+  3. Nếu Sếp muốn: Blocks 1 đấu 1 online (chưa có kế hoạch).
+- **Lệnh** (từ gốc dự án): web thử cổng 8741; `cd server; npx wrangler dev --port 8787`, mở `poker/index.html?srv=dev`. `npm test`. `node tools/xem-swim.js <thư-mục-ảnh> man` (hoặc `dua`, `menu`; `CHE=xa,man` với `nhipdua` để đo khung hình). `node tools/mo-phong-man.js 60 0/6` cân màn. `node tools/thu-card-online.js <thư-mục-ảnh>`. `PHAN=1 node tools/thu-shop.js <thư-mục-ảnh>` và `PHAN=2`. `node tools/thu-chat.js <thư-mục-ảnh> 360x640` (cần wrangler dev). `node tools/xem-reef.js <thư-mục-ảnh> cau`. Lên bản: `python tools/bump.py --build --poker <tệp…>` rồi `node tools/kiem-tham-chieu.js`; deploy máy chủ trước, đẩy web sau, **xin Sếp từng lần**.
 - **Đừng vấp**:
   1. Nhiều phiên cùng repo: chỉ `git add` phần của mình. Dòng trống thêm trong `.gitignore` không rõ của ai, để nguyên. Lên web khi thư mục còn việc dở: đẩy từ `git worktree` sạch.
   2. Máy bận thì bài thử trình duyệt hỏng giả (`webSocketDebuggerUrl`, `reading 'click'`): chạy riêng lại, ví dụ `node tools/thu-back.js <tên-phần> <số>`. `thu-nhan-giu` dùng cổng cố định, hai phiên chạy cùng lúc là hỏng giả.
@@ -33,7 +31,9 @@
   4. Đừng quay lại máy chủ trước `18541225` (hỏng nút xóa hồ sơ, bản cũ hơn nữa mất tin nhắn).
   5. Không sửa `poker/game/skin.js`; `bonbon/core/levels.js`, `fish/game/ca-hinh.js` sinh tự động.
   6. Giới hạn đã biết: hồ sơ bạn bè không gắn Google nên người sửa máy vẫn khoe được đồ chưa mua; đồ mua trước 22/12 không có trong sổ máy chủ.
-  7. `game.css` có nhiều `@keyframes` trùng tên, cái sau đè cái trước (`tipIn` từng làm thẻ người chơi lệch trái): đặt tên riêng.
+  7. `tools/thu-card-online.js` chạy 1 đến 3 phút: thua all-in có khi còn dư chip, phải hai ván mới hết. Đừng hạ mốc chờ rồi tưởng game hỏng.
+  8. Tệp nạp bằng `import`/chuỗi trong mã (`sanh3d/thu.js`, `phong.js`, `do-vat.js`, `poker/game/chat.js`) thì `bump.py` không tăng hộ, sửa `?v=` bằng tay.
+  9. `game.css` có nhiều `@keyframes` trùng tên, cái sau đè cái trước (`tipIn` từng làm thẻ người chơi lệch trái): đặt tên riêng.
 - **Đọc thêm khi cần**: `docs/KE-HOACH-SHOP.md`; Rank, Bonbon, Reef, nợ cũ: đầu `docs/LICH-SU-TRANG-THAI.md`.
 
 ## Quyết định còn hiệu lực (luật giao diện, nút, hộp hỏi ở `CLAUDE.md`)

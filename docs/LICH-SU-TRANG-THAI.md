@@ -2,6 +2,31 @@
 
 <!-- Mục mới nối vào ĐẦU tệp. -->
 
+## Trạng thái lúc `lpz-v360` (23/12, sáng)
+
+- **Card vòng 2 (đợt 0 đến 6)** đã gộp vào `master` và lên web cùng máy chủ 23/12 (`docs/KE-HOACH-CARD-2.md`). `docs/KE-HOACH-CARD-2.nhap-22-12.md` là bản nháp cũ chưa theo dõi, Sếp không cần thì xóa.
+- **Mục tiêu đang theo**: nghe Sếp chơi thử bản `lpz-v360` rồi chỉnh. Mục tiêu lớn: `docs/KE-HOACH-AAA.md`. Sếp muốn phiên Opus điều hành, việc model nhỏ làm tốt thì giao phiên phụ Sonnet. 23/12 Sếp bảo "còn việc hay kế hoạch gì làm hết đi".
+- **Đã lên web và máy chủ 23/12** (`lpz-v360`, `lp-v154`):
+  - **Bonbon, Tiệm đông khách**: luật `bonbon/core/tiem.js`, cân bằng `tools/mo-phong-tiem.js` (ván 4–5 phút; mới, vừa, giỏi thường được khoảng 9, 12, 14 khách). Kỷ lục tuần ở bảng điểm bạn bè (khóa `ht`, `hw`).
+  - **Bonbon, Khay câu đố**: luật `cau-do.js`, 60 câu sinh bằng `tools/tao-cau-do.js` (đừng sửa tay `cau-do-data.js`), giải 8 câu mở khay kế, mỗi câu 1 Vàng một lần. Cả hai mở sau màn 5, xem bạn chơi được. Kế hoạch: `docs/KE-HOACH-BONBON-3.md`.
+  - **Shop đợt 2, làm thử**: nội thất Ngọc lục 320 Vàng cho Sảnh 3D.
+  - **Swim đợt 1**: Đua cá, Nước rút (`docs/KE-HOACH-SWIM-4.md`).
+  - Từ bản `lpz-v357`: Shop đợt 1 đủ hình thật, thẻ người chơi ở bàn Card online, sửa mất lá bài ván đầu, mốc sao Bonbon dễ hơn, người máy giữ ngôn ngữ. Ngày lên kệ `ra: '2026-12-23'` trong `poker/core/economy.js`: lên muộn hơn thì đổi.
+  - Chưa thử: điện thoại thật, đăng nhập Google thật.
+- **Đang dở (23/12, chưa lên web)**: trên `master` đã có Swim đợt 2, 3 (Hành trình 30 màn, Săn ngọc; cần deploy máy chủ vì khóa `nr`, `sn`, `sh`), Tip dealer ở bàn online, nội thất Đêm lam, Hoàng kim, vẹt, mèo, cá Reef bơi sau cầu. Còn chờ gộp hai nhánh phiên phụ: `claude/card-no-cu-e7b23b` (gom cỡ chữ Card) và `claude/noi-that-76b1fe` (nhãn dán, bong bóng chat, vẽ lại mèo). Gộp xong: `bump`, chạy đủ bài kiểm, rồi xin Sếp deploy và đẩy web. Món nợ khựng khi vào Card: đo lại thì chỉ còn lúc màn đang che, coi như xong. Hai bài nhạc sảnh mới cần Sếp làm bằng Suno.
+- **Chờ Sếp**:
+  - Chơi thử Card mới trên điện thoại: khay tố, thẻ kết ván, cảnh all-in, mặt bàn.
+  - Chơi thử hai chế độ Bonbon và Swim đợt 1 trên điện thoại: có vui không, khay 3 có quá khó không (`k3-03`, `k3-06`).
+  - Đo Sảnh 3D trên điện thoại (`sanh3d/index.html?fps`) với bộ Ngọc lục; đạt mới làm Đêm lam, Hoàng kim, vẹt, mèo. Shop đợt 3 chỉ làm nếu người chơi nhắn tin nhiều. Swim đợt 2, 3 quyết sau khi chơi đợt 1.
+  - Reef: quầng vàng vừa mắt chưa (`?gio=21` xem đêm). iPhone không rung: chờ làm app iOS hay không.
+  - Gửi FPS và tên máy: https://luma-plaza.github.io/swim/index.html?do=1, https://luma-plaza.github.io/sanh3d/index.html?fps, https://luma-plaza.github.io/bonbon/index.html?fps=1
+  - Cho xóa hay không 4 tệp Swim cũ (1,5 MB): `swim/audio/bgm-swim.m4a`, `swim/models/swim.glb`, `swim/img/bg-menu.webp`, `swim/img/menu-hero.webp`.
+- **Việc tiếp theo**:
+  1. Sửa theo những gì Sếp thấy khi chơi thử trên điện thoại.
+  2. Swim, nhìn lại khi chơi thật: chữ "VƯỢT!" có mờ quá không, chấm đối thủ trên thanh đua có dễ thấy không.
+  3. 28/12/2026 mùa rank đầu bắt đầu; 4/1/2027 xem lần chốt bảng và trả thưởng đầu tiên.
+- **Lệnh** (từ gốc dự án): web thử cổng 8741; `cd server; npx wrangler dev --port 8787`, mở `poker/index.html?srv=dev`. `npm test`. `LECH=300 node tools/thu-bonbon.js <thư-mục-ảnh hoặc ""> tiem,caudo,anh-tiem,anh-cd`. `node tools/thu-xem.js <thư-mục-ảnh> tiem` (hoặc `caudo`). `PHAN=1 node tools/thu-shop.js <thư-mục-ảnh>` và `PHAN=2`. `CHI=shopplaza LECH=300 node tools/dem-nut-vang.js <thư-mục-ảnh-có-sẵn> [360]`. Đẩy web và deploy phải **xin Sếp từng lần**.
+
 ## Bonbon: đường về, bản đồ, đúng sảnh (22/12, `lpz-v356`, `59cd9b7`, `996a4d6`)
 
 - Trong ván, nút góc trái là "‹ Bản đồ" (`#btnMap`, `raBanDo` trong `bonbon/game/bonbon.js`); bản đồ có "‹ Plaza", số Vàng và một nút vàng Chơi tiếp / Chơi màn N. Chạm màn đang chơi dở là chơi tiếp. Bảng thắng báo số điểm còn thiếu tới sao kế khi đã đạt 65% mốc đó. Ngón thứ hai chạm nhầm không cướp cú vuốt.
