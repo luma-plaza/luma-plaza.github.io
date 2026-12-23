@@ -19,7 +19,7 @@
   - Thẻ bạn bè: hàng Mời dùng biểu tượng game. Thanh âm lượng dài hết hàng. Chữ nút vàng ở Card to hơn.
   - Kiểm: `npm test`; `thu-nhac` thường và `ios`; `thu-back`, `thu-xem` sáu game, `thu-offline`, `thu-card-2` 360, `thu-card-3` 360 en, `thu-ban-card` 412, `thu-card-online`, `thu-rank`, `thu-shop`, `thu-chat`, `thu-hoat-dong`, `thu-bang-diem` 360 en, `thu-bonbon`, `thu-dau`, `thu-nhan-giu`, `thu-dung-sanh`, `dem-nut-vang`: đạt (vài mục hỏng khi chạy chung vì máy bận hoặc trùng cổng, chạy riêng đạt). Soi mắt các bảng đã sửa ở 360 và 390, vi và en. Sửa ba bài thử cũ: `thu-xem` (Reef, Card), `thu-bonbon` anh-bang
   - Chưa kiểm: iPhone thật (mới giả lập bằng `node tools/thu-nhac.js ios`), chưa ai nghe tiếng mới.
-- **Thư mục chính** (`master` 8ba22b1) cũ hơn web và còn bản sửa dở của phần chia sẻ link. Phần đó đã nằm đủ trong `soat-toan-bo`; khi lên web xong thì hỏi Sếp cho bỏ bản dở rồi kéo `origin/master` về.
+- **Thư mục chính** (`master`) đã dọn và kéo về bản web `lpz-v383` ngày 23/12. Bản sửa dở cũ lưu ở nhánh `luu-truoc-don-23-12`, không cần gộp lại.
 - **Đã lên web 23/12, `lpz-v372` đến `lpz-v381`** (LUMA SLICE, LUMA ROE, Card vòng 3, Bảng điểm, Đường lui, Giữ Rạn, xem bạn 2, đĩa nhạc, Shop): chi tiết ở đầu `docs/LICH-SU-TRANG-THAI.md`. Hình Slice là bản tạm, chờ Codex (`docs/YEU-CAU-CODEX-SLICE.md`).
 - **Chờ Sếp**:
   - Chơi thử trên điện thoại https://luma-plaza.github.io (góc dưới sảnh phải ghi `lpz-v383`): Sảnh 3D có mượt không, chữ LUMA PLAZA vừa mắt chưa, có chỗ nào Back về sai không; rồi Reef Giữ Rạn, Swim, Card (khay tố, all-in, Tip online), Bonbon (màn 41 trở đi, các chế độ mới, khay `k3-03`, `k3-06`), nhãn dán khi nhắn tin.
