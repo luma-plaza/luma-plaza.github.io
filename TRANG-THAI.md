@@ -8,6 +8,11 @@
 - **Xong trên nhánh `reef-cuu-ho`, CHƯA lên web, `lpz-v371`, `lp-v164`** (CÓ sửa máy chủ `server/src/friends.js`: deploy máy chủ trước):
   - **Hoạt động của bạn bè**: trước đây chỉ cập nhật khi bạn đó về sảnh 2D và phá kỷ lục. Giờ máy chủ tự ghi "Chơi Bonbon · 12 phút" từ nhịp báo online của mọi game (`playAct`), và game gửi kèm thống kê (`stats()` ở `kit/friends-live.js`) nên kỷ lục, Chip, Vàng, Bảng điểm cũng mới ngay. Giữ 8 mục.
   - Thẻ bạn bè: nút không còn nền vàng nhòe, tự làm mới thì giữ chỗ đang đọc. Đã kiểm: `thu-hoat-dong` 390, 412 (vi), 360 (en), đủ phần `npm test`, `thu-chat` 360, `thu-back plaza`, `thu-offline`, `dem-nut-vang` 390. Chưa thử điện thoại thật. Lệnh: `node tools/thu-hoat-dong.js <ảnh> [390x844] [lệch-cổng] [vi|en]` (cần wrangler dev).
+- **ĐANG DỞ (23/12, Sếp cho dừng để bàn giao): mở game luôn vào Sảnh 3D.** Nhánh `sanh-3d-mac-dinh`, tách từ `61fc246` (`lpz-v370`). Mã đã viết xong và commit ở máy, mới chỉ qua `node --check`; **CHƯA chạy thử, chưa soi giao diện, chưa tăng số bản, chưa lên web**.
+  - Lời Sếp: mặc định 3D; ở 3D không có nút sang 2D bên ngoài, muốn đổi phải vào Cài đặt, mục đồ họa; ở 2D giữ nút 3D như cũ; hướng dẫn không nhắc cách đổi sang 2D.
+  - Đã sửa: bỏ nút `#back` ở `sanh3d/index.html`; thêm hàng `#sanhRow` (Sảnh 3D, Sảnh 2D) ngay dưới mức đồ họa trong Cài đặt, hàm `doiSanh` ở `plaza/plaza.js`; mở Cài đặt từ trong game thì ẩn hàng này. Lựa chọn 2D nhớ ở `localStorage.lpSanh2d`; dấu cũ `lpLobby` bị xóa, nên ai từng bấm nút 2D cũ cũng về 3D. Máy bật tiết kiệm dữ liệu giờ cũng vào 3D; chỉ máy không có WebGL2 hoặc 3D tải kẹt mới tạm sang 2D.
+  - Hướng dẫn `TOUR_3D`, `TOUR_2D` vốn không nhắc đổi sảnh nên không phải sửa; đã bỏ mô tả nút 2D ở `kit/hold-tip.js` và bản dịch thừa.
+  - Còn làm: (1) `node tools/i18n-quet.js --kiem`, `npm test`; (2) `node tools/thu-back.js ve-2d-tu-chon`, rồi `dau-cu-3d`, `ve-3d-sau-tam`, `so-3d`, `bang-3d`, `plaza` (hai bài đầu vừa sửa hoặc viết mới, chưa chạy lần nào); (3) soi Sảnh 3D và Cài đặt ở 360x640, 390x844, 412x915 (vi, en) kèm `tools/audit-ui.js`, xem góc phải trên của Sảnh 3D sau khi mất nút; (4) `python tools/bump.py --build --poker kit/aaa.css kit/hold-tip.js kit/lang/en-chung.js kit/lang/en-plaza.js plaza/plaza.css plaza/plaza.js sanh3d/sanh3d.js`, `node tools/kiem-tham-chieu.js`; (5) hỏi Sếp rồi mới đẩy web. Máy chủ không đổi.
 - **Lên web 23/12, `lpz-v370`** (Card `lp-v163`; máy chủ giữ nguyên):
   - Cửa vào Reef chia đôi Nuôi cá / Giữ Rạn (`#cua` trong `fish/index.html`; `?vao=be` vào thẳng bể), số đỏ cá đói trên nhãn bể, dọn kho ngoại tuyến cũ. `thu-nhan-giu` đang hỏng ở phần Bonbon vì bài thử chưa theo màn chọn chế độ mới.
 - **Đã lên trước đó, 23/12** (`lpz-v361` đến `v369`): Bonbon 80 màn và ba chế độ mới, Reef Giữ Rạn, ảnh Codex, Shop Plaza, Blocks đấu bạn, đổi Chip ra Vàng. Chi tiết: đầu `docs/LICH-SU-TRANG-THAI.md`.
@@ -37,6 +42,7 @@
 
 ## Quyết định còn hiệu lực (luật giao diện, nút, hộp hỏi ở `CLAUDE.md`)
 
+- 23/12: mở game luôn vào Sảnh 3D; ở 3D chỉ đổi sang 2D được trong Cài đặt, mục đồ họa; ở 2D giữ nút 3D; hướng dẫn không nhắc cách đổi sang 2D.
 - 23/12: khung theo rank thuộc Hồ sơ, không nằm trong Shop. Shop Plaza chỉ bày món mua bằng Vàng; món mở bằng rank hoặc thành tựu ở Tủ đồ.
 - 23/12: cho đổi Chip ngược ra Vàng, phí 10%, trần 100 Vàng/ngày; mọi gói Vàng ra Chip một giá 1 Vàng = 3.000 Chip.
 - 23/12: Swim: chế độ nào cũng có Vàng xứng công sức và thời gian; mức ở mục 5 `docs/KE-HOACH-SWIM-4.md`, trần ngày 100 (Sếp chốt ở phiên Blocks, chung cho Blocks, Swim, Bonbon)..

@@ -731,7 +731,6 @@ function placeTags() {
     const hw = el.offsetWidth / 2 + 8, px = Math.max(hw, Math.min(r.width - hw, (tmp.x + 1) / 2 * r.width));
     el.style.transform = 'translate(' + px.toFixed(1) + 'px,' + ((1 - tmp.y) / 2 * r.height).toFixed(1) + 'px) translate(-50%,-50%)'; el.classList.toggle('on', s.id === hl); }
 }
-$('back').addEventListener('click', () => { try { localStorage.setItem('lpLobby', '2d'); } catch (_) {} });   // chọn Chế độ nhẹ thì nhớ lần sau
 setHL(null);
 requestAnimationFrame(frame);
 window.SANH3D = {STATIONS, get mode() { return mode; }, get hl() { return hl; }, hover: id => setHL(id), enter: id => enter(STATIONS.find(s => s.id === id)), info: () => renderer.info.render,

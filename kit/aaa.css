@@ -197,10 +197,6 @@ html body .cfm .cfmOk:active{filter:brightness(.92);transform:scale(.98)}
 html body .cfm .cfmNo{min-height:44px;background:none!important;border:0!important;box-shadow:none!important;color:#cdb98a!important;font-weight:700;font-size:13px;text-decoration:underline;text-decoration-color:rgba(242,187,72,.4);text-underline-offset:5px}
 @media (prefers-reduced-motion:reduce){.cfm,.cfmIn{animation:none}}
 
-/* 25. Nút chuyển sảnh: "✦ Sảnh 2D" (Sảnh 3D) giống y hệt "✦ Sảnh 3D" (Plaza 2D), cùng bên phải */
-#top2 .go3dBtn{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;margin-left:auto;min-height:44px;padding:0 16px;box-sizing:border-box;
-  font:900 13px/1 var(--display,var(--font,system-ui,sans-serif));letter-spacing:.03em;white-space:nowrap;text-decoration:none}
-
 /* 26. Reef: thanh thời gian trên đầu cá khi chạm (không hộp, chỉ chữ nổi + thanh sáng), tự mờ dần */
 .swimFish .fBar{position:absolute;left:50%;bottom:86%;width:132px;display:grid;justify-items:center;gap:4px;transform:translate(-50%,6px) scale(.92);opacity:0;pointer-events:none;transition:opacity .5s ease,transform .35s cubic-bezier(.2,.8,.2,1);z-index:5}
 .swimFish.showBar .fBar{opacity:1;transform:translate(-50%,0) scale(1);transition-duration:.18s,.3s}

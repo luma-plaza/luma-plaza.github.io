@@ -402,7 +402,7 @@ body.hasBar #webBar{display:flex;position:fixed;left:0;right:0;top:0;height:58px
 /* chế độ nhúng trong sảnh 3D: chỉ còn các bảng, nền trong suốt */
 html.embed,html.embed body{background:transparent!important;--veil:rgba(10,4,14,.48)}
 html.embed #webBar,html.embed #lobby{display:none!important}
-html.trongGame #gdReplay,html.trongGame #btnLobby3d{display:none!important}   /* hai nút này chỉ có nghĩa khi đang ở sảnh */
+html.trongGame #gdReplay,html.trongGame #sanhRow{display:none!important}   /* hai nút này chỉ có nghĩa khi đang ở sảnh */
 html.embed #stageWrap{background:transparent;inset:0}
 html.embed #stageWrap::before{display:none}
 html.embed #stage{background:transparent!important;box-shadow:none!important}

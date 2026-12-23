@@ -42,7 +42,7 @@ else (async () => {
       }
       await giu('#oCalm', 60); await nha(); ok(await den(`document.getElementById('oCalm').checked`), c + 'chạm nhanh vẫn bật được Giảm chuyển động');
       await mo('index.html?lobby=2d', w, h); await giu('#btnGold', 600, 40); ok(!(await tip()), c + 'kéo tay thì không hiện'); await nha();
-      await mo('bonbon/index.html', w, h); await js(`[...document.querySelectorAll('#ovl button')].find(b=>/Màn 1$/.test(b.getAttribute('aria-label')||'')).click()`); await nghi(900);
+      await mo('bonbon/index.html', w, h); await js(`document.querySelector('#ovl [data-go=map]').click()`); await nghi(500); await js(`[...document.querySelectorAll('#ovl button')].find(b=>/Màn 1$/.test(b.getAttribute('aria-label')||'')).click()`); await nghi(900);
       ok(await js(`document.getElementById('btnUndo').disabled!==undefined`), c + 'Bonbon btnUndo disabled=' + await js(`document.getElementById('btnUndo').disabled`));
       await giu('#btnUndo', 650); t = await tip(); ok(/^Nước cứu/.test(t), c + 'Bonbon giữ Nước cứu: ' + t); await anh('bonbon-' + w); await nha();
       await giu('#btnRestart', 650); t = await tip(); await nha(); ok(/Chơi lại/.test(t), c + 'Bonbon giữ Chơi lại: ' + t);
