@@ -25,8 +25,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 .slT.gio{color:#ff6a5a}
 .slTim.nay{animation:lac .35s}
 .slPhep{position:absolute;left:0;right:0;bottom:calc(8px + env(safe-area-inset-bottom,0px)/var(--k,1));display:flex;justify-content:center;flex-wrap:wrap;gap:8px 12px;padding:0 12px;pointer-events:none;opacity:.92}
-.slPhep i{display:grid;justify-items:center;gap:3px;width:34px;font-style:normal;filter:drop-shadow(0 1px 2px #000)}.slPhep svg{width:32px;height:32px;display:block}
+.slPhep i{pointer-events:auto;display:grid;justify-items:center;gap:3px;width:34px;font-style:normal;filter:drop-shadow(0 1px 2px #000)}.slPhep svg{width:32px;height:32px;display:block}
 .slPhep s{display:flex;gap:3px;text-decoration:none}.slPhep u{width:6px;height:6px;border-radius:50%;background:currentColor;text-decoration:none}
+.slPhep i.gh{display:flex;justify-content:center;width:46px;gap:0;filter:drop-shadow(0 0 9px #ffc64d)}.slPhep i.gh span{display:block;width:28px;height:28px}.slPhep i.gh span+span{margin-left:-9px}.slPhep i.gh svg{width:28px;height:28px}
+#nhiet{position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen;transition:opacity 1s;background:radial-gradient(120% 55% at 50% 104%,#ff7a1fcc,#8a2a0855 45%,transparent 75%),radial-gradient(70% 30% at 50% -4%,#ffb03055,transparent 70%)}
+#chuoi{width:96px;height:6px;margin-top:4px;border-radius:6px;background:#fff3cf26;overflow:hidden}#chuoi i{display:block;height:100%;transform-origin:left;transition:transform .18s;background:linear-gradient(90deg,#ff9a2a,#ffe08a)}#chuoi.day i{background:linear-gradient(90deg,#ff4a2a,#ffd23a,#fff3cf)}
+#dotT{position:absolute;left:18px;top:calc(66px + env(safe-area-inset-top,0px)/var(--k,1));display:flex;align-items:center;gap:6px;pointer-events:none;z-index:3}#dotT i{width:8px;height:8px;transform:rotate(45deg);background:#fff3cf33}#dotT i.co{background:#ffd35e;box-shadow:0 0 7px #ffb020}#dotT b{width:18px;height:18px;color:#7a6a62}#dotT b.co{color:#ff5a66;filter:drop-shadow(0 0 6px #ff2a30)}#dotT svg{display:block;width:18px;height:18px}
+.slBay{position:absolute;z-index:8;width:66px;height:66px;pointer-events:none;filter:drop-shadow(0 0 16px currentColor)}.slBay svg{display:block;width:66px;height:66px}
+.slChon .tx em{display:block;margin-top:2px;font:600 14px/1.3 var(--display);font-style:normal;color:#b9ab8e}.slChon .tx em b,.slChon .tx em span{display:inline;font:inherit;color:inherit}.slChon .tx em.ra{font:800 17px/1.3 var(--display);color:#ffd35e;text-shadow:0 0 10px #ffb000}
+.coPhu #dotT,.cho-man #dotT,.cho-man #nhiet{visibility:hidden}
 .coPhu .slPhep,.coPhu #bang,.coPhu #stage::after{opacity:0!important}
 .cho-man .slTop,.cho-man .slPhep{visibility:hidden}
 #fx{position:absolute;inset:0;pointer-events:none;z-index:2}

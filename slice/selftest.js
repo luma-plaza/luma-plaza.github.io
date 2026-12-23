@@ -357,6 +357,18 @@ test('combo từ 6 quả làm vỡ quả gần đó, không đụng gai; 5 quả
   for (const n of [5, 6]) { const g = san(); for (let i = 0; i < n; i++) dat(g, 60 + i * 62, 400, 'chanh'); const gan = dat(g, 215, 500), gai = dat(g, 150, 500, 'gai'); vuot(g, 30, 388, 420, 388, .3); R.endStroke(g); eq(g.qua.includes(gan), n < 6, n + ' quả'); assert(g.qua.includes(gai)); eq(g.tim, 3); }
 });
 
+console.log('— Ghép đôi');
+test('6 cặp ghép đều dùng phép có thật; chọn đủ hai phép thì báo ghép đúng một lần', () => {
+  eq(Object.keys(R.GHEP).length, 6); for (const k in R.GHEP) for (const p of R.GHEP[k].can) assert(PHEP[p], k);
+  const g = san({ lua: 1 }); g.pha = 'chon'; g.chon = ['set']; R.pick(g, 0); eq(loc(g, 'ghep').map(e => e.id).join(), 'hoaloi'); g.ev.length = 0; g.pha = 'chon'; g.chon = ['set']; R.pick(g, 0); eq(loc(g, 'ghep').length, 0);
+});
+test('Hỏa lôi: quả bị sét lan thì nổ cắt quả bên cạnh', () => { for (const [phep, con] of [[{ set: 1 }, 1], [{ set: 1, lua: 1 }, 0]]) { const g = san(phep); for (let i = 0; i < 3; i++) dat(g, 80 + i * 70, 300, 'chanh'); dat(g, 250, 460); dat(g, 320, 460); vuot(g, 40, 312, 260, 312, .15); R.endStroke(g); eq(g.qua.length, con, JSON.stringify(phep)); } });
+test('Thập tự trảm: nhát đẹp chém thêm đường bắt chéo trúng quả phía trên', () => { const g = san({ song: 1, rong: 1 }); dat(g, 225, 300); dat(g, 225, 400); chem(g, g.qua[0]); chay(g, .3); eq(g.qua.length, 0); });
+test('Hố băng: lúc chậm giờ quả gom vào giữa', () => { const g = san({ bang: 1, hut: 1 }); const q = dat(g, 80, 300, 'cam', { vy: 100 }); g.cham = 1.5; chay(g, .5); assert(q.x > 130, 'x=' + q.x); });
+test('Mưa pha lê: thêm 2 quả pha lê đầu đợt', () => { const g = san({ mua: 1, phale: 1 }); g.pha = 'chon'; g.chon = ['lieu']; R.pick(g, 0); eq(g.cho.filter(q => q.loai === 'phale').length, 3); });
+test('Gai hóa vàng: khiên đỡ gai thì quả gần đó bị cắt', () => { const g = san({ khien: 1, luoi: 1 }); dat(g, 225, 400); const s = dat(g, 225, 300, 'gai'); chem(g, s); eq(g.qua.length, 0); eq(g.tim, 3); });
+test('Lôi trảm: trùm mất máu nhanh hơn', () => { const hp = p => { const g = vaoTrum(3, 3, p); for (let i = 0; i < 2; i++) vuot(g, i % 2 ? 90 : 360, g.trum.y, i % 2 ? 360 : 90, g.trum.y, .08); return g.trum.hp; }; assert(hp({ trum: 1, set: 1 }) < hp({ trum: 1 })); });
+
 console.log('— Ván dài');
 test('20 phút không lỗi, không NaN, không dồn rác', () => {
   const soKhongHop = o => { for (const k in o) { const v = o[k]; if (typeof v === 'number') assert(Number.isFinite(v), k + ' = ' + v); else if (v && typeof v === 'object') soKhongHop(v); } };

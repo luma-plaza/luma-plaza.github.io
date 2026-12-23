@@ -96,3 +96,10 @@ Không chép hình, tên, logo, âm thanh của game khác.
 - **Phạt ngang dứt điểm:** nhát đẹp và vuốt rất nhanh (từ 2400 px/giây) thì quả vỡ luôn 4 miếng.
 - **Bậc combo:** 3 "3 quả" · 4 "Liên hoàn" · 5 "Bão dao" (nước bắn rộng, khựng hình) · 6 trở lên "Tuyệt đỉnh" (chớp vàng, quả cách tâm dưới 170 vỡ theo, không trúng gai).
 - **Vàng:** điểm ván tăng nên cân lại `MOC` bằng máy tự chơi.
+
+## 12. Lưỡi dao mạnh dần và ghép đôi phép (Sếp duyệt 23/12)
+- **Sức mạnh** = tổng số bậc đã chọn. Càng cao: vệt chém to hơn, tiếng chém dày hơn, sân ấm dần.
+- **Mỗi phép thêm một lớp lên lưỡi dao** (lửa cháy, băng lấp lánh, sét giật, song kiếm hai lưỡi…); bậc 3 "thức tỉnh", lớp đó to hẳn.
+- **Chọn phép:** thẻ ghi rõ ghép được với gì; chọn xong biểu tượng bay xuống thanh phép.
+- **HUD:** thanh chuỗi tới hệ số kế, ba chấm đợt tới trùm, ô ghép đôi.
+- **Ghép đôi** (đủ hai phép là tự có): Hỏa lôi (Lửa + Sét), Thập tự trảm (Song kiếm + Lưỡi rộng), Hố băng (Băng + Nam châm), Mưa pha lê (Mưa quả + Pha lê), Gai hóa vàng (Khiên + Lưới đỡ), Lôi trảm (Phá trùm + Sét).
