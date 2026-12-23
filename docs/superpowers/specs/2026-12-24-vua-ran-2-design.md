@@ -1,0 +1,29 @@
+# Vua Rạn nâng cấp và cửa vào Reef: thiết kế (24/12/2026, SẾP DUYỆT "Làm theo plan")
+
+## 1. Vì sao, thế nào là đạt
+Luật Vua Rạn chạy tốt nhưng cảm giác và hình yếu; cửa Reef là ba tấm ảnh cắt ngang, mỗi tấm một ánh sáng.
+Đạt: nhìn cửa là một vùng biển; bậc sau thấy mình to hơn bậc trước; hóa Vua là lúc to nhất; bốn tầng nhìn ảnh nhỏ cũng phân biệt được; thắng rồi vẫn có cớ chơi tiếp.
+Hỏng: giật hình hơn bản cũ; cá che kín màn nên không né kịp; người mới thắng ít hơn bản cũ; quá trần 60 Vàng/ngày.
+
+## 2. Phương án cửa vào
+| | Được | Mất |
+|---|---|---|
+| **A. Một vùng biển liền (chọn)** | Thấy cả ba, chạm một lần là vào | Cần tranh mới |
+| B. Vuốt ngang từng game | Hình to | Thêm thao tác, che hai game kia |
+| C. Giữ ba dải, chỉnh màu | Nhanh | Vẫn ba mảnh ghép |
+
+## 3. Bốn đợt
+**Đợt 1: cửa và màn chờ.** Một tranh biển dọc `fish/cua/bien.webp`: trên nắng (Nuôi cá), giữa nước mở (Vua Rạn), dưới rạn tối (Giữ Rạn). Nhân vật là lớp riêng, bơi được. Ba vùng chạm giữ nguyên id `cuaNuoi`, `cuaVua`, `cuaRan`, số liệu và `data-tip`. Chạm thì tranh phóng về phía vùng đó rồi mới sang game; "giảm chuyển động" thì vào thẳng. Màn chờ Vua Rạn: cảnh phủ kín màn, hết nửa đen. Gửi ảnh Sếp duyệt trước khi sang đợt sau.
+**Đợt 2: cảm giác chơi.**
+- Cá mình trên màn (khoảng 15–23% bề ngang ở bản cũ) lớn dần theo bậc, từ khoảng 15% lên khoảng 30%; Vua to nhất. Chỉ đổi `z` (camera), giữ tỉ lệ cá so với nhau; đo lại độ khó bằng máy tự chơi.
+- Cú cắn: khựng, lực đẩy, mảnh, tiếng theo cỡ mồi. Số điểm nhỏ gộp lại, chỉ hiện số đáng xem.
+- Biến hình ngay giữa biển rồi mới tới hai loài để chọn. Hóa Vua và hạ Chúa vực có cảnh riêng ngắn, chạm để bỏ qua.
+- Hai thanh Lớn và Cuồng ăn tách riêng.
+**Đợt 3: biển sống.** Mỗi tầng có vách hai bên, đáy, tiền cảnh, màu và hạt riêng; rong mọc từ đá.
+**Đợt 4: Ngôi 2, Ngôi 3.** Thắng thì mở bậc khó hơn; danh hiệu và kỷ lục riêng; Vàng mỗi ván giữ nguyên, trần 60/ngày.
+
+## 4. Phân việc
+Opus: cửa, camera, vẽ, cân số, duyệt và gộp. Sonnet (phiên phụ): bài thử, máy tự chơi, bản Anh, tài liệu, nhiệm vụ. Haiku (phiên phụ): chạy kiểm ba cỡ máy, chụp, đo khung hình, chỉ báo lỗi. Codex: tranh. Mỗi phiên giữ tệp riêng.
+
+## 5. Giới hạn
+Không đổi máy chủ. Khung xem bạn chơi vẫn chạy. Lưu cũ `lpVuaState` đọc được. Lên web xin Sếp từng lần.
