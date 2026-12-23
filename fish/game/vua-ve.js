@@ -43,7 +43,7 @@ window.VuaVe = function (cvN, cvCa, cv) {
       case 'luot': batDauLuot = t; bong(e.x, e.y, 6, 2.6 * u); break;
       case 'manh': bui(e.x, e.y, '#ffd873', 6, 110 * u, 2.6 * u); break;
       case 'cuong': vong.push({t: 0, mau: '#ffb347', d: .7}); noi(g.me.x, g.me.y - g.me.L * .7, LpT('CUỒNG ĂN'), '#ffc15c', 34, 1.4, 1); rung = em ? 0 : .2; break;
-      case 'hoa': lon = em ? 1 : .5; /* con mới nở ra từ cỡ nhỏ */ case 'vua': vong.push({t: 0, mau: '#fff0b8', d: .9}, {t: -.18, mau: '#6fe3ff', d: .9}); bui(g.me.x, g.me.y, '#ffe9a8', 30, 380 * u, 4.5 * u); rung = em ? 0 : .25; break;
+      case 'hoa': lon = em ? 1 : .5; /* con mới nở ra từ cỡ nhỏ */ case 'vua': if (e.e === 'vua' && !em) lon = .4; vong.push({t: 0, mau: '#fff0b8', d: .9}, {t: -.18, mau: '#6fe3ff', d: .9}); bui(g.me.x, g.me.y, '#ffe9a8', 30, 380 * u, 4.5 * u); rung = em ? 0 : .25; break;
       case 'choang': bui(e.x, e.y, '#d79bff', 12, 200 * u, 3 * u); break;
       case 'canVuc': rung = em ? 0 : .45; bui(e.x, e.y, '#ffd873', 26, 520 * u, 5.5 * u); bui(e.x, e.y, '#7ff4ff', 14, 380 * u, 4 * u); bong(e.x, e.y, 12, 5 * u); vong.push({t: 0, mau: '#ffe28a', d: .6}); noi(e.x, e.y - 60 * u, '+1500', '#ffe28a', 30, 1.2); break;
       case 'met': bong(e.x, e.y, 10, 5 * u); break;

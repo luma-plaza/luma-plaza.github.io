@@ -181,7 +181,7 @@
   /* ---------- lên bậc ---------- */
   function lenBac(g) {
     if (g.che === 'cuong' && g.bac === 5) { g.no = canCua(g); return; } g.manh = []; if (CHON[g.bac + 1]) { g.st = 'loai'; g.chon = CHON[g.bac + 1].slice(); g.ev.push({e: 'lenBac', bac: g.bac + 1}); return; }
-    g.bac = 6; g.loai = 'map'; g.qua.push('map'); g.vua = 1; g.no = 0; g.cuongT = 0; g.cuong = 0; g.tim = timMax(g); g.me.mien = 3; g.me.luot = 0; for (const f of g.ca) { if (f.m !== 'choang') f.m = 'di'; f.mt = 0; }
+    g.bac = 6; g.loai = 'map'; g.qua.push('map'); g.vua = 1; g.me.L = BAC[6].L0; g.no = 0; g.cuongT = 0; g.cuong = 0; g.tim = timMax(g); g.me.mien = 3; g.me.luot = 0; for (const f of g.ca) { if (f.m !== 'choang') f.m = 'di'; f.mt = 0; }
     // Chúa vực hiện ra ngoài khung nhìn của độ phóng mới, ưu tiên dưới đáy
     const L = CA.vuc.L[0], vw = 225 / BAC[6].z + L * .65, vh = g.cao / 2 / BAC[6].z + L * .45, cx = kep(g.me.x, 225 / BAC[6].z, W - 225 / BAC[6].z), cy = kep(g.me.y, g.cao / 2 / BAC[6].z, D - g.cao / 2 / BAC[6].z); let cho = [[W / 2, D - 600], [360, D - 600], [W - 360, D - 600], [W / 2, cy + (cy < D / 2 ? 1 : -1) * (vh * 1.3)]].find(q => Math.abs(q[0] - cx) > vw * 1.3 || Math.abs(q[1] - cy) > vh * 1.25);
     if (!cho) cho = [W / 2, kep(cy - vh * 1.3, 300, D - 300)]; them(g, 'vuc', cho[0], cho[1]); g.ev.push({e: 'vua'});
