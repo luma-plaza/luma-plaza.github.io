@@ -20,11 +20,11 @@
   - Làm hai bài nhạc sảnh mới bằng Suno (gắn vào `ITEMS` ở `poker/core/economy.js`).
   - Reef: quầng vàng vừa mắt chưa (`?gio=21` xem đêm). iPhone không rung: chờ làm app iOS hay không.
   - Cho xóa hay không: 4 tệp Swim cũ (1,5 MB) `swim/audio/bgm-swim.m4a`, `swim/models/swim.glb`, `swim/img/bg-menu.webp`, `swim/img/menu-hero.webp`; bản nháp `docs/KE-HOACH-CARD-2.nhap-22-12.md`.
-- **Việc tiếp theo** (worktree `.claude/worktrees/xem-doi`, nhánh `xem-doi`, hơn `origin/master` vài commit tài liệu và bài thử, chưa đẩy):
+- **Việc tiếp theo** (làm ở thư mục chính, nhánh `master`; hơn `origin/master` vài commit tài liệu và bài thử, chưa đẩy):
   1. Sửa theo những gì Sếp thấy khi chơi thử.
   2. Viết bài thử xem bạn đang đấu Blocks 1-1 (nếu cần).
   3. 28/12/2026 mùa rank đầu bắt đầu; 4/1/2027 xem lần chốt bảng và trả thưởng đầu tiên.
-  4. `master` ở máy Sếp còn ở `d98fad9`, thư mục gốc còn bản sửa chưa commit: đã đối chiếu từng dòng 23/12, mọi dòng mã đều có trên `origin/master`; chờ Sếp cho bỏ rồi kéo `master` lên. Bản nháp `docs/KE-HOACH-CARD-2.nhap-22-12.md` không có trên web, giữ lại. Bản sau từ `lpz-v373`, `lp-v166`. Các nhánh `bonbon-4`, `chu-sanh-3d`, `sanh-3d-mac-dinh`, `claude/sanh-3d-kiem-27a8a3`, `claude/card-no-cu-e7b23b`, `len-vang` là nhánh cũ, phần cần dùng đã lên web: đừng gộp lại.
+  4. Thư mục chính đã sạch và lên bản mới nhất (23/12). Bản nháp `docs/KE-HOACH-CARD-2.nhap-22-12.md` chưa commit, chờ Sếp cho xóa hay giữ. Bản sau từ `lpz-v373`, `lp-v166`. Các nhánh `bonbon-4`, `chu-sanh-3d`, `sanh-3d-mac-dinh`, `claude/sanh-3d-kiem-27a8a3`, `claude/card-no-cu-e7b23b`, `len-vang` là nhánh cũ, phần cần dùng đã lên web: đừng gộp lại.
 - **Lệnh**: `npm test`; web thử cổng 8741; máy chủ thử `cd server; npx wrangler dev --port 8787`. Lên bản: `python tools/bump.py --build --poker <tệp…>` rồi `node tools/kiem-tham-chieu.js`; deploy máy chủ trước, đẩy web sau, **xin Sếp từng lần**. Lệnh từng bài thử: đầu `docs/LICH-SU-TRANG-THAI.md`.
 - **Đừng vấp**:
   1. Nhiều phiên cùng repo: chỉ `git add` phần của mình. Dòng trống thêm trong `.gitignore` không rõ của ai, để nguyên. Lên web khi thư mục còn việc dở: đẩy từ `git worktree` sạch.
