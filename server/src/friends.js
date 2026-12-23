@@ -9,14 +9,14 @@
  *   me {full, room, s?}         → lời mời, lời kết bạn, danh sách bạn (full: kèm trạng thái online/đang chơi)
  *   add {to} · accept {from} · decline {from} · remove {who}
  *   invite {to, room:{code, mode, rn}} · dismiss {from}
- *   ping {to, game, dc?}        → mời chơi nhanh một game (blocks|reef|swim|poker), không cần phòng; bạn nhận thấy trong lời mời
+ *   ping {to, game, dc?}        → mời chơi nhanh một game (blocks|reef|swim|poker|bonbon|slice), không cần phòng; bạn nhận thấy trong lời mời
  *         dc: mã phòng đấu Blocks 1-1 (duel.js); lời mời được báo ngay {t:'inv', c, name, av, game, dc}
  *   live                        → vé cho chính mình mở phòng xem · watch {who} → vé vào xem một người bạn đang chơi (live.js)
  *   watchset {on}               → bật/tắt cho bạn bè xem mình chơi
  *   msg {to, text|game, i, q}   → nhắn tin (i mã tin do máy khách đặt, gửi lại không trùng; q mã tin được trả lời)
  *   chat {with} · read {with} · react {with, i, e} · unsend {with, i} · inbox → vé mở đường báo tin (docs/KE-HOACH-CHAT.md)
  *   bye                         → xóa hẳn hộp này: hồ sơ, danh sách bạn, tin nhắn (cả ở phía bạn bè)
- *   mọi lệnh có thể kèm g, gs   → đang ở đâu (blocks|reef|swim|poker|bonbon|plaza) và chế độ, để bạn bè biết đang làm gì
+ *   mọi lệnh có thể kèm g, gs   → đang ở đâu (blocks|reef|swim|poker|bonbon|slice|plaza) và chế độ, để bạn bè biết đang làm gì
  * Hộp gọi nhau (không ra ngoài): in_req, in_ok, in_no, in_rm, in_inv, in_pub, in_msg, in_rd, in_ty, in_re, in_un, in_watch, in_bye
  */
 import { forgetRank } from './rank.js';
@@ -27,7 +27,7 @@ export const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const ON_MS = 90000;        // thấy trong 90 giây gần đây = đang online
 export const INV_MS = 10 * 60000;  // lời mời giữ 10 phút
 export const PING_MS = 30000;      // mời chơi nhanh: một người gửi cho cùng một bạn tối đa 1 lần / 30 giây
-export const GAMES = ['blocks', 'reef', 'swim', 'poker', 'bonbon'];
+export const GAMES = ['blocks', 'reef', 'swim', 'poker', 'bonbon', 'slice'];
 export const MSG_MAX = 500, CHAT_KEEP = 200, MSG_BURST = 5, MSG_WIN = 5000;   // tối đa 5 tin / 5 giây cho mỗi bạn
 export const EMO = 6, UNDO_MS = 24 * 3600000, INBOX_MAX = 4, TY_GAP = 2000;     // 6 cảm xúc; thu hồi trong 24 giờ; 4 máy cùng mở; báo "đang soạn" 2 giây một lần
 const MAX_FRIENDS = 100, MAX_REQ = 50, MAX_INV = 10;
@@ -38,11 +38,12 @@ const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '
 // nội dung tin: giữ xuống dòng, bỏ ký tự điều khiển và dấu < >, không cắt đôi biểu tượng cảm xúc
 const msgStr = v => String(v == null ? '' : v).replace(/\r\n?/g, '\n').replace(/<3/g, '❤️').replace(/[\u0000-\u0009\u000b-\u001f<>]/g, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, MSG_MAX).replace(/[\ud800-\udbff]$/, '');
 const midOf = v => typeof v === 'string' && /^[a-z0-9]{8,16}$/.test(v) ? v : [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(16).padStart(2, '0')).join('');
-const GAME_VI = { blocks: 'LUMA BLOCKS', reef: 'LUMA REEF', swim: 'LUMA SWIM', poker: 'LUMA CARD', bonbon: 'LUMA BONBON' };
+const GAME_VI = { blocks: 'LUMA BLOCKS', reef: 'LUMA REEF', swim: 'LUMA SWIM', poker: 'LUMA CARD', bonbon: 'LUMA BONBON', slice: 'LUMA SLICE' };
 const peek = m => m.x.replace(/\n/g, ' ').slice(0, 60).replace(/[\ud800-\udbff]$/, '');
 // thống kê công khai cho thẻ chi tiết bạn bè: chỉ số nguyên, đúng các khóa này (ph/pw ván và pot thắng Poker, pc chip, bb/bl Blocks, sb/sp Swim, rl/rs Reef, ad/aa thành tựu)
 // Blocks cho bảng điểm bạn bè: bs Sprint (phần trăm giây, 0 = chưa có), bu Ultra, bd điểm Thử thách ngày, by ngày của bd (yyyymmdd)
-export const STAT_KEYS = ['ph', 'pw', 'pc', 'bb', 'bl', 'sb', 'sp', 'rl', 'rs', 'ad', 'aa', 'bs', 'bu', 'bd', 'by', 'sd', 'sy', 'bm', 'sm', 'gd', 'ck', 'hd', 'hy', 'ht', 'hw', 'nr', 'sn', 'sh', 'gv', 'hs', 'dt'];
+export const STAT_KEYS = ['ph', 'pw', 'pc', 'bb', 'bl', 'sb', 'sp', 'rl', 'rs', 'ad', 'aa', 'bs', 'bu', 'bd', 'by', 'sd', 'sy', 'bm', 'sm', 'gd', 'ck', 'hd', 'hy', 'ht', 'hw', 'nr', 'sn', 'sh', 'gv', 'hs', 'dt', 'lb', 'lg', 'lw', 'ld', 'ly'];
+// Slice: lb kỷ lục Vô tận · lg kỷ lục 60 giây · lw đợt xa nhất · ld điểm Thử thách ngày, ly ngày của ld (yyyymmdd)
 // gd: Vàng hiện có (chip hiện có = pc); ck: số ngày điểm danh trong tháng
 // hd: điểm Thử thách ngày Bonbon, hy: ngày của hd (yyyymmdd) · ht: số khách Tiệm Bonbon cao nhất tuần, hw: thứ Hai của tuần đó
 // nr: Nước rút Swim nhanh nhất (phần trăm giây) · sn: điểm Săn ngọc cao nhất · sh: số sao Hành trình Swim
@@ -51,7 +52,7 @@ export const STAT_KEYS = ['ph', 'pw', 'pc', 'bb', 'bl', 'sb', 'sp', 'rl', 'rs', 
 // Hoạt động gần đây, tối đa 8 mục, mới nhất đứng đầu:
 //   {k, v, t}         kỷ lục, lên cấp, thành tựu: so thống kê cũ/mới (hello, hoặc nhịp me kèm s); cùng loại trong 30 phút thì gộp
 //   {k:'g', g, v, t}  chơi game g được v ms: cộng từ nhịp báo online của game (playAct); dưới 1 phút thì chưa cho bạn bè thấy
-const ACT_KEYS = { bb: 'Blocks kỷ lục', bs: 'Sprint kỷ lục', bu: 'Ultra kỷ lục', sb: 'Swim kỷ lục', rl: 'Reef lên cấp', ad: 'Thành tựu' };
+const ACT_KEYS = { bb: 'Blocks kỷ lục', bs: 'Sprint kỷ lục', bu: 'Ultra kỷ lục', sb: 'Swim kỷ lục', lb: 'Slice kỷ lục', rl: 'Reef lên cấp', ad: 'Thành tựu' };
 export const ACT_MS = 30 * 60000, ACT_MAX = 8, PLAY_GAP = 10 * 60000, PLAY_MIN = 60000;   // rời game dưới 10 phút rồi chơi tiếp: vẫn là một lượt
 export function diffAct(old, nu, act, t) {
   if (!old || !nu) return act;

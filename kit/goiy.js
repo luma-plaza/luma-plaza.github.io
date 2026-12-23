@@ -1,17 +1,18 @@
 /* LUMA PLAZA — hết ván: một dòng gợi ý sang game còn Vàng để kiếm hôm nay (Đợt C).
    LumaGoiY.html('blocks') → chuỗi HTML một nút chữ nổi (logo game · số Vàng còn lại), rỗng nếu không còn game nào. Chèn vào màn hết ván là đủ, bấm được xử lý ở đây.
-   Đọc thẳng bản lưu của từng game; ngày tính như trong game (giờ máy). Chỉ ba game chơi theo ván, có trần Vàng ngày. */
+   Đọc thẳng bản lưu của từng game; ngày tính như trong game (giờ máy). Chỉ các game chơi theo ván, có trần Vàng ngày. */
 (function () {
   'use strict';
-  var TRAN = 100, VONG = ['blocks', 'swim', 'bonbon'], TEN = { blocks: 'LUMA BLOCKS', swim: 'LUMA SWIM', bonbon: 'LUMA BONBON' }, KHOA = { blocks: 'lpBlocksState', swim: 'lpSwimState', bonbon: 'lpBonbonState' };
+  var TRAN = 100, VONG = ['blocks', 'swim', 'bonbon', 'slice'], TEN = { blocks: 'LUMA BLOCKS', swim: 'LUMA SWIM', bonbon: 'LUMA BONBON', slice: 'LUMA SLICE' }, KHOA = { blocks: 'lpBlocksState', swim: 'lpSwimState', bonbon: 'lpBonbonState', slice: 'lpSliceState' };
   var BASE = document.currentScript.src.replace(/kit\/goiy\.js.*$/, '');
   function doc(k) { try { return JSON.parse(localStorage.getItem(k) || 'null') || {}; } catch (e) { return {}; } }
   function con(g) {                                                                       // Vàng còn kiếm được hôm nay ở game g
-    var s = doc(KHOA[g]), nay = new Date().toLocaleDateString('sv-SE'), n = TRAN - (s.day === nay ? Math.max(0, Math.floor(+s.goldToday || 0)) : 0);
+    var s = doc(KHOA[g]); if (g === 'slice') { var vg = s.vang || {}; s = { day: vg.d, goldToday: vg.n }; }
+    var nay = new Date().toLocaleDateString('sv-SE'), n = TRAN - (s.day === nay ? Math.max(0, Math.floor(+s.goldToday || 0)) : 0);
     if (g === 'bonbon') { var sao = 0, l = s.levels || {}; for (var k in l) sao += Math.min(3, +l[k] || 0); n = Math.min(n, 240 - sao); }      // Bonbon trả Vàng theo sao mới: 80 màn × 3 sao
     return Math.max(0, n);
   }
-  function chon(day) {                                                                    // còn nhiều Vàng nhất; bằng nhau thì game kế tiếp trong vòng, để đi hết cả ba
+  function chon(day) {                                                                    // còn nhiều Vàng nhất; bằng nhau thì game kế tiếp trong vòng, để đi hết cả vòng
     var i = VONG.indexOf(day), best = null;
     for (var k = 1; k <= VONG.length; k++) { var g = VONG[(i + k) % VONG.length]; if (g === day) continue; var n = con(g); if (n > 0 && (!best || n > best.con)) best = { id: g, con: n }; }
     return best;

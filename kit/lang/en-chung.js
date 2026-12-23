@@ -2,6 +2,19 @@
    Khóa = câu tiếng Việt đúng như trong mã (khoảng trắng gộp); {0},{1}… = phần thay đổi (số, tên), bản dịch giữ đủ các {n}.
    Danh sách câu còn thiếu: node tools/i18n-quet.js → tools/i18n-out/thieu-<khu>.json */
 LpLang.add({
+  "Chơi 2 ván LUMA SLICE": "Play 2 runs of LUMA SLICE",
+  "Chém 80 quả ở LUMA SLICE": "Slice 80 fruit in LUMA SLICE",
+  "Chơi 4 ván LUMA SLICE": "Play 4 runs of LUMA SLICE",
+  "Chém 200 quả ở LUMA SLICE": "Slice 200 fruit in LUMA SLICE",
+  "Chơi 50 ván LUMA SLICE": "Play 50 runs of LUMA SLICE",
+  "Chém 1.000 quả ở LUMA SLICE": "Slice 1,000 fruit in LUMA SLICE",
+  "Chém 5.000 quả ở LUMA SLICE": "Slice 5,000 fruit in LUMA SLICE",
+  "Hạ trùm quả đầu tiên ở LUMA SLICE": "Beat your first boss fruit in LUMA SLICE",
+  "Hạ 20 trùm quả ở LUMA SLICE": "Beat 20 boss fruit in LUMA SLICE",
+  "Tới đợt 10 ở LUMA SLICE": "Reach wave 10 in LUMA SLICE",
+  "Đạt 12.000 điểm Vô tận ở LUMA SLICE": "Score 12,000 in Endless in LUMA SLICE",
+  "Đạt 5.000 điểm 60 giây ở LUMA SLICE": "Score 5,000 in 60 seconds in LUMA SLICE",
+  "Chơi thử 5 game của Plaza": "Try 5 Plaza games",
   // kit/confirm.js
   "Nhấn Back lần nữa để thoát LUMA Plaza": "Press Back again to exit LUMA Plaza",
   "Xác nhận": "Confirm",
@@ -197,6 +210,7 @@ LpLang.add({
   "Sprint kỷ lục": "Sprint best",
   "Ultra kỷ lục": "Ultra best",
   "Swim kỷ lục": "Swim best",
+  "Slice kỷ lục": "Slice record",
   "Reef lên cấp": "Reef level up",
   "Thành tựu": "Achievements",
   "Người chơi": "Player",

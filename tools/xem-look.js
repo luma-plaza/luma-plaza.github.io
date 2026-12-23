@@ -23,11 +23,11 @@ else (async () => {
     const kiem = async t => { const r = await js(`(async()=>{const s=await (await fetch('/tools/audit-ui.js')).text();const v=await (0,eval)(s);return typeof v==='string'?v:JSON.stringify(v)})()`); console.log('[' + t + '] ' + String(r).replace(/\n/g, ' | ').slice(0, 500)); };
     if (PHAN === '0') {                                     // chất liệu + nối trang
       await mo('index.html?lobby=2d');
-      for (const k of ['water', 'cards', 'blocks', 'candy', 'doors']) { for (const [a, b] of [[.35, 0], [.65, 0], [1, 0], [1, .35], [1, .65]]) { await js(`LumaScene._paint('${k}',${a},${b})`); await anh(`canh-${k}-${a}-${b}`); } console.log(k, 'ms/khung', await js(`(()=>{const t=performance.now();for(let i=0;i<30;i++)LumaScene._paint('${k}',.6,0);return ((performance.now()-t)/30).toFixed(1)})()`)); }
+      for (const k of ['water', 'cards', 'blocks', 'candy', 'chem', 'doors']) { for (const [a, b] of [[.35, 0], [.65, 0], [1, 0], [1, .35], [1, .65]]) { await js(`LumaScene._paint('${k}',${a},${b})`); await anh(`canh-${k}-${a}-${b}`); } console.log(k, 'ms/khung', await js(`(()=>{const t=performance.now();for(let i=0;i<30;i++)LumaScene._paint('${k}',.6,0);return ((performance.now()-t)/30).toFixed(1)})()`)); }
       await js('LumaScene._off()');
     }
     if (PHAN === '5') {
-      for (const [n, nut] of [['swim', 'btnPlaySwim'], ['poker', 'btnPlayPoker'], ['bonbon', 'btnPlayBonbon'], ['blocks', 'btnPlayBlocks'], ['fish', 'btnPlayReef']]) {
+      for (const [n, nut] of [['swim', 'btnPlaySwim'], ['poker', 'btnPlayPoker'], ['bonbon', 'btnPlayBonbon'], ['slice', 'btnPlaySlice'], ['blocks', 'btnPlayBlocks'], ['fish', 'btnPlayReef']]) {
         await mo('index.html?lobby=2d'); await js(`document.getElementById('${nut}').click()`); let che = 0; for (let i = 0; i < 40; i++) { await nghi(100); const o = await js(`[document.body?location.pathname:'',!!document.getElementById('lpSceneCv')]`).catch(() => null); if (o && o[0].includes('/' + n + '/')) { if (o[1]) che++; else { console.log('vào', n, 'sau', (i + 1) * 100, 'ms, lớp phủ nối trang:', che > 0); break; } } if (i === 39) { console.log('HỎNG vào', n); loi++; } }
       }
       await js(`document.querySelector('.bxBack,[href="../index.html"]').click()`); await nghi(600); await js(`(document.querySelector('.cfmOk')||{click(){}}).click()`); await nghi(3500); console.log('về từ Reef:', await js('location.pathname+" phủ="+!!document.getElementById("lpSceneCv")'));

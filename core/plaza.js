@@ -78,6 +78,19 @@
       liveUrl: 'swim/index.html'
     },
     {
+      id: 'slice',
+      name: 'LUMA Slice',
+      sub: 'Chém quả · Né gai · Đổi Vàng',
+      desc: 'Vuốt chém quả bay, né cầu gai, chọn phép cho lưỡi dao sau mỗi đợt. Ba chế độ đều có Vàng chung (tối đa 100 Vàng mỗi ngày).',
+      status: 'live',
+      badge: 'Đang mở',
+      accent: 'gold',
+      currency: 'Vàng',
+      earnGold: true,
+      localPath: 'slice/index.html',
+      liveUrl: 'slice/index.html'
+    },
+    {
       id: 'fish',
       name: 'LUMA Hồ Cá',
       sub: 'LUMA Reef · Nuôi cá · Săn biến dị',

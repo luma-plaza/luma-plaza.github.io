@@ -136,19 +136,19 @@
     skip = end; H.go(-depth); setTimeout(end, 600);
   }
   function ss(k, v) { try { if (v === undefined) { v = sessionStorage.getItem(k); return v; } if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} return null; }
-  function isLobby(u) { return !/\/(fish|blocks|swim|poker|bonbon)\/|\/(xem|cai-dat)\.html/.test(u.pathname); }
+  function isLobby(u) { return !/\/(fish|blocks|swim|poker|bonbon|slice)\/|\/(xem|cai-dat)\.html/.test(u.pathname); }
   function toLobby() {                                                                                    // lùi về trang sảnh phía sau
     var e = ss('lpEnter'); if (e) { ss('lpExit', e); ss('lpEnter', null); }                               // Sảnh 3D lướt ra từ đúng khu vừa chơi
     H.go(-(depth + 1));
   }
-  var KHU = { poker: 'poker', fish: 'reef', blocks: 'blocks', swim: 'runner', bonbon: 'bonbon' };         // tên khu trong Sảnh 3D (STATIONS)
+  var KHU = { poker: 'poker', fish: 'reef', blocks: 'blocks', swim: 'runner', bonbon: 'bonbon', slice: 'slice' };         // tên khu trong Sảnh 3D (STATIONS)
   function go(href) {
     var u = new URL(href, location.href), lobby = lobbyPage(), T = cho(u), d;
     if (api.lui) api.lui = false;                                                                         // đang lùi: mục cuối của đường chính là nơi sắp tới, trang đó tự gỡ mình ra
     else if (T === 'sanh') ghiD([]);                                                                      // "Về Plaza": sảnh trơn, bắt đầu lại
     else if (T !== K) { dayNay(); d = docD(); for (var i = 0; i < d.length; i++) if (d[i].k === T) { ghiD(d.slice(0, i)); break; } }
     leaving = true; setTimeout(function () { leaving = false; }, 9500);
-    var vao = KHU[(u.pathname.match(/\/(fish|blocks|swim|poker|bonbon)\//) || [])[1]]; if (vao && ss('lpSanh') === '3d') ss('lpEnter', vao);   // lúc về lướt ra từ đúng khu, kể cả khi vào từ bảng hay từ game khác
+    var vao = KHU[(u.pathname.match(/\/(fish|blocks|swim|poker|bonbon|slice)\//) || [])[1]]; if (vao && ss('lpSanh') === '3d') ss('lpEnter', vao);   // lúc về lướt ra từ đúng khu, kể cả khi vào từ bảng hay từ game khác
     if (lobby && !isLobby(u)) { ss('lpUp', '1'); location.href = u.href; return; }                        // sảnh → game: giữ sảnh phía sau
     if (T === 'cai') { location.href = u.href; return; }                                                  // trang cài app không có back.js: để trang này ngay phía sau trong lịch sử
     if (!lobby && up && isLobby(u) && !u.search) { toLobby(); setTimeout(function () { location.replace(u.href); }, 2500); return; }

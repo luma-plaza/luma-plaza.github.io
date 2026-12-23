@@ -3,7 +3,7 @@
  * Không dùng bóng đổ thời gian thực: bóng vẽ sẵn vào ảnh. Lượt vẽ gương cho sàn tự tắt khi máy yếu. */
 import * as THREE from 'three';
 import { mergeGeometries } from '../vendor/addons/utils/BufferGeometryUtils.js';
-import { TAU, rng, anhVe, quang, tien, vong, taoKho, DUNG, DONG, cay, doi, vangCo, VANG } from './do-vat.js?v=5';
+import { TAU, rng, anhVe, quang, tien, vong, taoKho, DUNG, DONG, cay, doi, vangCo, VANG } from './do-vat.js?v=6';
 
 const GHE = [32, 148, 180, 212, 328].map(d => d * Math.PI / 180);   // chừa hai bên (sát hộp quà, bảng điểm danh) và chính diện (đỡ che bàn)
 const R_GHE = 2.12;
@@ -266,7 +266,7 @@ export async function dungPhong({renderer, scene, camera, STATIONS, room, statio
     }`}))); kinh.position.y = 1.63; kinh.renderOrder = 3; giauGuong.push(kinh);
 
   /* quầng sáng mềm quanh món phát sáng: một lưới, một lệnh vẽ */
-  const hao = (() => { const ds = [['runner', 1.5, .1, 2.5, 0x2fa8d8, .2], ['reef', 1.9, .1, 1.8, 0x3fb8d8, .13], ['blocks', 1.7, .1, 1.5, 0x7a3fe0, .16], ['settings', 1.5, .1, .8, 0x3a9ae0, .2], ['events', 2.45, .1, .7, 0xffb84a, .3], ['bonbon', 4.75, .2, 1.6, 0xffa050, .2], ['shop', 1.95, .1, 1.0, 0xffb84a, .16], ['board', 1.75, .1, .8, 0xffb84a, .2]];
+  const hao = (() => { const ds = [['runner', 1.5, .1, 2.5, 0x2fa8d8, .2], ['reef', 1.9, .1, 1.8, 0x3fb8d8, .13], ['blocks', 1.7, .1, 1.5, 0x7a3fe0, .16], ['settings', 1.5, .1, .8, 0x3a9ae0, .2], ['events', 2.45, .1, .7, 0xffb84a, .3], ['bonbon', 4.75, .2, 1.6, 0xffa050, .2], ['shop', 1.95, .1, 1.0, 0xffb84a, .16], ['board', 1.75, .1, .8, 0xffb84a, .2], ['slice', 1.15, .15, .95, 0xff9a4a, .2]];
     const gs = ds.map(([id, y, z, r, c, a]) => { const s = STATIONS[so(id)], g = new THREE.PlaneGeometry(r * 2, r * 2), m = new THREE.Color(c).multiplyScalar(a), n = new Float32Array(12); for (let i = 0; i < 4; i++) n.set([m.r, m.g, m.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(n, 3)); return g.rotateX(-.55).translate(s.x + s.face.x * z, y, s.z + s.face.z * z); });
     const m = new THREE.Mesh(mergeGeometries(gs), new THREE.MeshBasicMaterial({map: anhVe(128, 128, x => { x.fillStyle = '#000'; x.fillRect(0, 0, 128, 128); quang(x, 64, 64, 64, '255,255,255', 1); }), vertexColors: true, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, toneMapped: false})); m.userData.dyn = true; m.renderOrder = 4; scene.add(m); giauGuong.push(m); return m; })();
 

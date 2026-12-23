@@ -50,7 +50,7 @@ export function taoGiaoDien({R, phu, so}) {
       '<div class="slKe' + (m === 'gio' ? ' ba' : '') + '">' + (m === 'gio' ? '' : o4(g.w, 'Đợt')) + o4(g.cat, 'Quả') + o4(g.dep, 'Nhát đẹp') + o4(g.caoChuoi, 'Chuỗi dài nhất') + '</div>' +
       '<button type="button" class="btnGold" id="goBtn">' + (ngay ? 'VỀ CHẾ ĐỘ' : 'CHƠI LẠI') + '</button>' +
       (ngay ? '' : '<button type="button" class="btnGhost" id="modeBtn">Chế độ</button>') +
-      '<a class="btnGhost slPlaza" href="../index.html">Về Plaza</a>', 'het');
+      '<a class="btnGhost slPlaza" href="../index.html">Về Plaza</a>' + (window.LumaGoiY ? LumaGoiY.html('slice') : ''), 'het');
     /* điểm đếm từ 0 lên trong chưa đầy 1 giây */
     const oD = document.querySelector('#overlay .slDiem'), t0 = performance.now(), dem = t => { if (!oD.isConnected) return; const k = Math.max(0, Math.min(1, (t - t0) / 900)); oD.textContent = so(Math.round(g.diem * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(dem); else oD.classList.add('xong'); };
     if (!tinh() && g.diem > 0) requestAnimationFrame(dem); else oD.textContent = so(g.diem);

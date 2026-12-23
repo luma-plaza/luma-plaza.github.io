@@ -3,8 +3,9 @@
      poker  → lpWallet.d.stats (hand, win, sd, allin, sng, sngTop, sngWin, throw, coach, cat5..cat8, bluff)
      blocks → lpBlocksState (games, lines)        swim → lpSwimState (games, pearls)
      reef   → lpFishState (soldTotal, ordersDone, book, tanks), lpRanState (wins, sao)   bonbon → lpBonbonState (levels: màn → số sao)
+     slice  → lpSliceState (van, qua, trum, cao, gio, dot)
      rank   → lpRank.st.best (rank cao nhất, 1 là nhất)     bạn bè → lpQuests.fr (Plaza ghi số bạn nhiều nhất từng có)
-   Nhiệm vụ NGÀY: mỗi game một việc, tiến độ = số liệu hiện tại − ảnh chụp đầu ngày (snap). Mọi trang đều chụp khi mở (kit/guide.js gọi snap).
+   Nhiệm vụ NGÀY: mỗi ngày 5 trong 6 game, mỗi game một việc (một game nghỉ xoay vòng, tổng Vàng ngày không tăng khi thêm game), tiến độ = số liệu hiện tại − ảnh chụp đầu ngày (snap). Mọi trang đều chụp khi mở (kit/guide.js gọi snap).
      Xong 3 việc và 5 việc có rương thêm (MOC), nên không bắt buộc chơi đủ mọi game.
    Nhiệm vụ TUẦN: 4 việc lớn, thứ Hai đổi (cùng nhịp với bảng Rank), tính như trên với ảnh chụp đầu tuần.
    Sang ngày hay tuần mới mà còn thưởng đã xong chưa nhận thì dồn vào `late`, không mất. Mức thưởng: docs/KINH-TE-VANG.md
@@ -35,11 +36,12 @@
     out['bonbon.wins'] = n((pj(store.getItem('lpBonbonState')) || {}).wins); out['bonbon.lv'] = ids.length; out['bonbon.stars'] = ids.reduce(function (a, k) { return a + Math.min(3, n(lv[k])); }, 0);
     var rk = (pj(store.getItem('lpRank')) || {}).st || {}, best = n(rk.best) || n(rk.r); out['poker.rankup'] = best >= 1 && best <= 20 ? 20 - best : 0;   // số bậc đã leo từ rank 20
     out['plaza.friends'] = n(mine.fr); out['plaza.ciM'] = Math.max(out['plaza.checkin'], n(mine.ciM));   // tháng điểm danh nhiều nhất, sang tháng không mất
-    out['plaza.games'] = [out['poker.hand'], out['blocks.games'], out['swim.games'], out['reef.sold'] + kinds.length, ids.length].filter(function (x) { return x > 0; }).length;
+    var sl = pj(store.getItem('lpSliceState')) || {}; out['slice.games'] = n(sl.van); out['slice.qua'] = n(sl.qua); out['slice.trum'] = n(sl.trum); out['slice.best'] = n(sl.cao); out['slice.gio'] = n(sl.gio); out['slice.dot'] = n(sl.dot);
+    out['plaza.games'] = [out['poker.hand'], out['blocks.games'], out['swim.games'], out['reef.sold'] + kinds.length, ids.length, out['slice.games']].filter(function (x) { return x > 0; }).length;
     return out;
   }
 
-  /* mỗi ngày chọn 1 việc cho từng game (5 việc). Việc nhẹ 2 Vàng, việc dài hoặc khó 3 Vàng */
+  /* mỗi ngày 5 việc, mỗi game một việc, một game nghỉ. Việc nhẹ 2 Vàng, việc dài hoặc khó 3 Vàng */
   var DAILY = {
     poker: [
       { id: 'p-hand', k: 'poker.hand', n: 15, t: 'Chơi 15 ván Poker', gold: 2, chips: 5000 },
@@ -71,10 +73,15 @@
     bonbon: [
       { id: 'n-w1', k: 'bonbon.wins', n: 1, t: 'Thắng 1 màn ở LUMA BONBON', gold: 2 },
       { id: 'n-w3', k: 'bonbon.wins', n: 3, t: 'Thắng 3 màn ở LUMA BONBON', gold: 3 },
-      { id: 'n-w2', k: 'bonbon.wins', n: 2, t: 'Thắng 2 màn ở LUMA BONBON', gold: 2 }]
+      { id: 'n-w2', k: 'bonbon.wins', n: 2, t: 'Thắng 2 màn ở LUMA BONBON', gold: 2 }],
+    slice: [
+      { id: 'l-g2', k: 'slice.games', n: 2, t: 'Chơi 2 ván LUMA SLICE', gold: 2 },
+      { id: 'l-q80', k: 'slice.qua', n: 80, t: 'Chém 80 quả ở LUMA SLICE', gold: 2 },
+      { id: 'l-g4', k: 'slice.games', n: 4, t: 'Chơi 4 ván LUMA SLICE', gold: 3 },
+      { id: 'l-q200', k: 'slice.qua', n: 200, t: 'Chém 200 quả ở LUMA SLICE', gold: 3 }]
   };
-  var GAMES = ['poker', 'blocks', 'swim', 'reef', 'bonbon'];
-  var GAME_NAME = { poker: 'LUMA CARD', blocks: 'LUMA BLOCKS', swim: 'LUMA SWIM', reef: 'LUMA REEF', bonbon: 'LUMA BONBON', plaza: 'LUMA PLAZA' };
+  var GAMES = ['poker', 'blocks', 'swim', 'reef', 'bonbon', 'slice'];
+  var GAME_NAME = { poker: 'LUMA CARD', blocks: 'LUMA BLOCKS', swim: 'LUMA SWIM', reef: 'LUMA REEF', bonbon: 'LUMA BONBON', slice: 'LUMA SLICE', plaza: 'LUMA PLAZA' };
   var MOC = [{ id: 'm3', need: 3, gold: 2 }, { id: 'm5', need: 5, gold: 3 }];      // rương khi xong 3 và 5 việc trong ngày
   /* mỗi tuần 4 việc: việc chung + mỗi nhóm một việc */
   var WEEKLY = [
@@ -159,7 +166,15 @@
     { id: 'a-rvar', g: 'reef', k: 'reef.rare', n: 1, t: 'Có một con cá biến dị ở LUMA REEF', gold: 5 },
     { id: 'a-rtank', g: 'reef', k: 'reef.tanks', n: 3, t: 'Mở đủ 3 bể ở LUMA REEF', gold: 10 },
     { id: 'a-rlv10', g: 'reef', k: 'reef.level', n: 10, t: 'Đạt cấp 10 ở LUMA REEF', gold: 20 },
-    { id: 'a-all5', g: 'plaza', k: 'plaza.games', n: 5, t: 'Chơi thử đủ 5 game của Plaza', gold: 5 },
+    { id: 'a-l50', g: 'slice', k: 'slice.games', n: 50, t: 'Chơi 50 ván LUMA SLICE', gold: 10 },
+    { id: 'a-lq1000', g: 'slice', k: 'slice.qua', n: 1000, t: 'Chém 1.000 quả ở LUMA SLICE', gold: 5 },
+    { id: 'a-lq5000', g: 'slice', k: 'slice.qua', n: 5000, t: 'Chém 5.000 quả ở LUMA SLICE', gold: 10 },
+    { id: 'a-lt1', g: 'slice', k: 'slice.trum', n: 1, t: 'Hạ trùm quả đầu tiên ở LUMA SLICE', gold: 5 },
+    { id: 'a-lt20', g: 'slice', k: 'slice.trum', n: 20, t: 'Hạ 20 trùm quả ở LUMA SLICE', gold: 10 },
+    { id: 'a-ld10', g: 'slice', k: 'slice.dot', n: 10, t: 'Tới đợt 10 ở LUMA SLICE', gold: 5 },
+    { id: 'a-lb12', g: 'slice', k: 'slice.best', n: 12000, t: 'Đạt 12.000 điểm Vô tận ở LUMA SLICE', gold: 5 },
+    { id: 'a-lg5', g: 'slice', k: 'slice.gio', n: 5000, t: 'Đạt 5.000 điểm 60 giây ở LUMA SLICE', gold: 5 },
+    { id: 'a-all5', g: 'plaza', k: 'plaza.games', n: 5, t: 'Chơi thử 5 game của Plaza', gold: 5 },
     { id: 'a-fr1', g: 'plaza', k: 'plaza.friends', n: 1, t: 'Kết bạn với một người ở Plaza', gold: 2 },
     { id: 'a-fr5', g: 'plaza', k: 'plaza.friends', n: 5, t: 'Có 5 người bạn ở Plaza', gold: 10 }
   ];
@@ -167,7 +182,7 @@
   function dayNum(day) { var p = String(day).split('-'); return Math.floor(Date.UTC(+p[0], (+p[1] || 1) - 1, +p[2] || 1) / 864e5); }
   function dailyOf(day) {
     var d = dayNum(day);
-    return GAMES.map(function (g, gi) { var pool = DAILY[g]; var q = pool[(d * 3 + gi * 5) % pool.length]; return Object.assign({ g: g }, q); });
+    return GAMES.map(function (g, gi) { var pool = DAILY[g]; var q = pool[(d * 3 + gi * 5) % pool.length]; return Object.assign({ g: g }, q); }).filter(function (q, gi) { return gi !== d % GAMES.length; });
   }
   function load(store) { var o = pj(store.getItem(KEY)); return o && typeof o === 'object' ? o : {}; }
   function save(store, o) { try { store.setItem(KEY, JSON.stringify(o)); } catch (e) {} }

@@ -149,10 +149,6 @@ export const DUNG = {
     for (let r = 0; r < 2; r++) for (let i = 0; i < 8 - r; i++) A('vang', cau(.02, -.91 + i * .26 + r * .13, .92 - r * .17, -.295, 8), CO);
     for (const x of [-1.05, 1.05]) for (const z of [-.4, .4]) A('vang', tru(.05, .03, .15, x, .075, z, 12), CO);
     for (const [x, r, c] of [[-.72, .3, doi(0xc79a45, 0xa57c3e, 0x8892b0, 0x1a1411)], [.74, -.3, doi(0xc79a45, 0xa57c3e, 0x8892b0, 0x1a1411)], [.42, -.12, doi(0x1f3f78, 0x641a3c, 0x33165e, 0x5a1020)]]) A('da', hop(.4, .38, .15, .07, 0, 0, 0, 3).rotateZ(r * .8).rotateX(-.28).translate(x, .8, -.17), c);
-    const b = g => g.translate(1.85, 0, .5);                          // bàn nước, chai sâm-panh, hai ly
-    A('vang', b(tien([[0, 0], [.24, 0], [.24, .02], [.05, .06], [.035, .1], [.035, .5], [.1, .54]], 28)), CO); A('bong', b(tien([[0, .54], [.4, .54], [.42, .56], [.4, .585], [0, .585]], 40)), doi(0x18141f, 0x082f24, 0x0a1440, 0x0c0a09)); A('vang', b(vong(.415, .014, .56, 40)), CO);
-    A('vang', b(tien([[0, .59], [.1, .59], [.14, .76], [.15, .8]], 24).translate(-.08, 0, -.06))); A('bong', b(tien([[0, .64], [.055, .64], [.055, .84], [.022, .94], [.02, 1.02], [0, 1.02]], 16).translate(-.08, 0, -.06)), 0x0d4a2c); A('vang', b(tien([[.026, .94], [.024, 1.03], [0, 1.035]], 14).translate(-.08, 0, -.06)));
-    for (const [x, z] of [[.18, .02], [.06, .2]]) { A('vang', b(tru(.045, .045, .008, x, .592, z, 14))); A('ngoc', b(tien([[.006, .59], [.006, .68], [.035, .72], [.035, .82]], 12).translate(x, 0, z)), 0xffe2a0); }
   },
   events(A) {
     be(A, .56, 1.02, .44);
@@ -174,6 +170,27 @@ export const DUNG = {
     for (const s of [-1, 1]) { A('vang', ong([V(s * .37, 1.9, 0), V(s * .54, 1.95, 0), V(s * .62, 1.8, 0), V(s * .53, 1.6, 0), V(s * .37, 1.5, 0), V(s * .25, 1.5, 0)], .03, 28)); A('vang', cau(.045, s * .62, 1.8, 0, 12)); }
     A('bong', dun(ngoiSao(.155, .068), .03, .012).rotateX(-.16).translate(0, 1.72, .335), 0xc01f3c); A('ngoc', cau(.032, 0, 1.725, .39, 10), 0xffe9b8);
     for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; A('ngoc', cau(.022, Math.sin(a) * .405, 2.0, Math.cos(a) * .405, 8), i % 2 ? 0xe0355c : 0xf4ecff); }
+  },
+  slice(A, rd) {                                                    // dưa hấu bổ đôi trên thớt đá, lưỡi vàng cắm chéo giữa hai nửa, cam và chanh cắt lát quanh chân
+    A('bong', tien([[0, 0], [.74, 0], [.74, .07], [.66, .1], [.55, .17], [.52, .34], [.62, .52], [.7, .56], [.7, .63], [0, .63]], 48), 0x14101c);
+    A('vang', vong(.74, .018, .075, 56)); A('vang', vong(.705, .024, .6, 56)); A('vang', vong(.535, .014, .3, 48));
+    const nua = (R, dat, vo, vo2, vien, ruot, hat) => {              // nửa quả úp vỏ xuống, mặt cắt nằm ở y=0 rồi mới xoay
+      const h = new THREE.SphereGeometry(R, 40, 14, 0, TAU, Math.PI / 2, Math.PI / 2), p = h.attributes.position, c = new Float32Array(p.count * 3), m1 = new THREE.Color(vo), m2 = new THREE.Color(vo2);
+      for (let i = 0; i < p.count; i++) { const an = Math.atan2(p.getZ(i), p.getX(i)), k = vo === vo2 ? 0 : Math.max(0, Math.min(1, Math.sin(an * 9 + Math.sin(p.getY(i) * 17) * .7) * 2.2 + .5)); c.set([m1.r + (m2.r - m1.r) * k, m1.g + (m2.g - m1.g) * k, m1.b + (m2.b - m1.b) * k], i * 3); }
+      h.setAttribute('color', new THREE.BufferAttribute(c, 3)); A('bong', dat(h));
+      A('bong', dat(new THREE.CircleGeometry(R * .995, 40).rotateX(-Math.PI / 2)), vien); A('bong', dat(new THREE.CircleGeometry(R * .9, 40).rotateX(-Math.PI / 2).translate(0, .006, 0)), ruot);
+      for (let i = 0; i < hat; i++) { const a = i / hat * TAU + (i % 2) * .16, r = R * (i % 2 ? .62 : .42); A('bong', dat(new THREE.SphereGeometry(.022, 7, 5).scale(.75, .5, 1.3).rotateY(-a + Math.PI / 2).translate(Math.cos(a) * r, .014, Math.sin(a) * r)), 0x1c0a08); }
+    };
+    for (const x of [-1, 1]) nua(.42, g => g.rotateX(.62).rotateZ(-x * .42).translate(x * .37, .97 + (x > 0 ? .02 : 0), x > 0 ? -.04 : .02), 0x14481c, 0x4fa23a, 0xdff0b4, 0xd81f32, 16);
+    const lat = (R, x, y, z, ry, vo, trang, ruot) => {               // nửa quả cam, chanh: mặt cắt có múi
+      const dat = g => g.rotateX(1.0).rotateY(ry).translate(x, y, z); nua(R, dat, vo, vo, trang, trang, 0);
+      for (let i = 0; i < 9; i++) A('bong', dat(new THREE.CircleGeometry(R * .8, 5, i / 9 * TAU + .05, TAU / 9 - .1).rotateX(-Math.PI / 2).translate(0, .012, 0)), ruot);
+    };
+    lat(.17, -.42, .8, .52, -.35, 0xe8780e, 0xffe2ae, 0xff8f1c); lat(.14, .5, .77, .5, .4, 0x6f9c1a, 0xf2f8cc, 0xb4d840);
+    const s = new THREE.Shape(); s.moveTo(-.05, 0); s.quadraticCurveTo(-.02, .62, .1, 1.18); s.lineTo(.2, 1.15); s.quadraticCurveTo(.1, .6, 0, -.1); s.closePath();      // lưỡi cong
+    const k = g => g.rotateZ(-.5).translate(-.16, .72, .2); A('vang', k(dun(s, .018, .008, 16)));
+    A('vang', k(hop(.3, .045, .1, .018, .155, 1.19, .01).rotateZ(-.04))); A('da', k(tru(.036, .04, .34, .185, 1.38, .01, 14)), 0x5b1022); for (const y of [1.28, 1.36, 1.44]) A('vang', k(vong(.041, .008, y, 14).translate(.185, 0, .01))); A('vang', k(cau(.056, .19, 1.58, .01, 14))); A('ngoc', k(cau(.026, .19, 1.58, .055, 10)), 0xe0213f);
+    for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + rd() * .5, r = .5 + rd() * .13; A('ngoc', new THREE.SphereGeometry(.018 + rd() * .02, 8, 6).scale(1, .45, 1).translate(Math.cos(a) * r, .634, Math.sin(a) * r), i % 3 ? 0xff5a62 : 0xffa53a); }      // giọt nước quả
   },
   settings(A) { be(A, .54, .98, .42); A('vang', tien([[0, .98], [.2, .98], [.16, 1.03], [.06, 1.08], [.05, 1.16], [0, 1.16]], 24)); }
 };

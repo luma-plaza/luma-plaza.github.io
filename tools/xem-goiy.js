@@ -36,9 +36,10 @@ const KIEU = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 
       const HET = {
         blocks: async () => { await js(`document.getElementById('goBtn').click()`); await nghi(4000); for (let i = 0; i < 90 && await js(`document.getElementById('overlay').hidden`); i++) { await js(`dispatchEvent(new KeyboardEvent('keydown',{code:'Space',key:' '}));dispatchEvent(new KeyboardEvent('keyup',{code:'Space',key:' '}))`); await nghi(70); } },
         swim: async () => { await js(`document.getElementById('goBtn').click()`); await nghi(1200); await js('LUMA_SWIM.over()'); },
-        bonbon: async () => { await js(`BONBON_DEBUG.start(0)`); await nghi(900); await js(`(()=>{const D=BONBON_DEBUG,h=D.M.hint(D.g);D.g.moves=1;D.g.left=1;D.tryMove(h.a,h.b)})()`); }
+        bonbon: async () => { await js(`BONBON_DEBUG.start(0)`); await nghi(900); await js(`(()=>{const D=BONBON_DEBUG,h=D.M.hint(D.g);D.g.moves=1;D.g.left=1;D.g.undoLeft=0;D.tryMove(h.a,h.b)})()`); },
+        slice: async () => { await js(`SLICE.vao();SLICE.g.tim=1;SLICE.g.diem=1234;0`); await doi(`SLICE.mode==='het'`, 14000); }
       };
-      for (const [g, sang] of [['blocks', 'swim'], ['swim', 'bonbon'], ['bonbon', 'blocks']]) {
+      for (const [g, sang] of [['blocks', 'swim'], ['swim', 'bonbon'], ['bonbon', 'slice'], ['slice', 'blocks']]) {
         await mo(g + '/index.html'); await HET[g](); const co = await doi(`(e=>!!e&&e.getClientRects().length>0)(document.querySelector('.goiY'))`, 9000); await nghi(1800);
         const d = await js(`(b=>{if(!b)return null;const r=b.getBoundingClientRect(),p=b.closest('#overlay,#ovl'),i=b.querySelector('img');return{den:b.dataset.goiy,cao:Math.round(r.height),rong:Math.round(r.width),trong:r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth,cuon:p.scrollHeight-p.clientHeight,anh:i.naturalWidth>0,nhan:b.getAttribute('aria-label'),tip:!!(window.LpTip&&LpTip.tim(b))}})(document.querySelector('.goiY'))`);
         bao(co && d && d.den === sang && d.cao >= 44 && d.trong && d.anh, w, g, JSON.stringify(d));
@@ -47,8 +48,8 @@ const KIEU = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 
         console.log('   audit:', String(await js(`(async()=>{const v=await (0,eval)(await (await fetch('/tools/audit-ui.js')).text());return typeof v==='string'?v:JSON.stringify(v)})()`)).slice(0, 300));
         await js(`document.querySelector('.goiY').click()`); bao(await doi(`/\\/${sang}\\//.test(location.pathname)&&!!window.LumaScene&&!LumaScene.busy`, 9000), w, g, '→', sang, 'đi thẳng, không hỏi');
       }
-      await luu({ lpBlocksState: 35, lpSwimState: 35, lpBonbonState: 10 }); await mo('swim/index.html');
-      const c = await js(`JSON.stringify([LumaGoiY.chon('blocks'),LumaGoiY.chon('swim'),LumaGoiY.chon('bonbon'),LumaGoiY.html('bonbon')])`); bao(c === '[{"id":"bonbon","con":25},{"id":"bonbon","con":25},null,""]', 'chọn game còn Vàng', c);
+      await luu({ lpBlocksState: 100, lpSwimState: 100, lpBonbonState: 10 }); await js(`localStorage.setItem('lpSliceState',JSON.stringify({v:2,hoc:1,vang:{d:new Date().toLocaleDateString('sv-SE'),n:100}}))`); await mo('swim/index.html');
+      const c = await js(`JSON.stringify([LumaGoiY.chon('blocks'),LumaGoiY.chon('swim'),LumaGoiY.chon('bonbon'),LumaGoiY.html('bonbon')])`); bao(c === '[{"id":"bonbon","con":90},{"id":"bonbon","con":90},null,""]', 'chọn game còn Vàng', c);
     }
     ws.close();
   } catch (e) { bao(false, e.stack); } finally { sv.close(); ch.kill(); await nghi(400); try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); } catch (e) {} }

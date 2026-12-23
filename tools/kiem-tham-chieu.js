@@ -10,7 +10,7 @@ const htmls = [];
 const errs = [], vers = {};
 for (const h of htmls) {
   const s = fs.readFileSync(h, 'utf8'), base = path.dirname(h);
-  for (const m of s.matchAll(/(?:(?:src|href)=|"swim\/[a-z-]+":)"([^"#?:]+)(?:\?v=(\d+))?"/g)) {
+  for (const m of s.matchAll(/(?:(?:src|href)=|"(?:swim|slice)\/[a-z-]+":)"([^"#?:]+)(?:\?v=(\d+))?"/g)) {
     const u = m[1]; if (/^(https?:|\/\/|data:|mailto)/.test(u) || !/\.(js|css|png|jpg|webp|m4a|mp3|svg|json|woff2?)$/.test(u)) continue;
     const p = path.normalize(path.join(base, u));
     if (!fs.existsSync(p)) errs.push('TỆP KHÔNG TỒN TẠI: ' + path.relative(root, h) + ' → ' + u);

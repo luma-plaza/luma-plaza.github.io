@@ -3,7 +3,7 @@
    LumaScene.prep(url)             dựng sẵn lớp phủ (gọi trước go vài trăm ms để lúc phủ không phải vẽ gì).
    LumaScene.wait(promise)         trang mới gọi lúc nạp mã: khoan mở màn, chờ việc này xong (hình 3D, shader…).
    LumaScene.opened(fn)            chạy fn đúng lúc bắt đầu mở màn (không có lớp phủ thì chạy ngay): dành cho cảnh mở đầu của trang.
-   Nước (Swim, Reef) · lá bài (Card) · khối đá quý (Blocks) · sô-cô-la (Bonbon) · cửa vàng (hai sảnh).
+   Nước (Swim, Reef) · lá bài (Card) · khối đá quý (Blocks) · sô-cô-la (Bonbon) · nhát chém xẻ đôi mặt đá (Slice) · cửa vàng (hai sảnh).
 
    LUẬT ĐỂ KHÔNG GIẬT: trang mới nạp mã và biên dịch shader làm luồng chính nghẽn 0,3–0,9 giây, nên KHÔNG vẽ lớp phủ bằng requestAnimationFrame.
    Mỗi mảnh vẽ đúng một lần ra canvas, sau đó chỉ chạy transform/opacity bằng element.animate (bộ ghép hình lo, luồng chính nghẽn vẫn mượt).
@@ -14,12 +14,12 @@
   if (window.top !== window) { window.LumaScene = { go: function (u) { location.href = u; }, prep: function () {}, wait: function () {}, opened: function (f) { f(); } }; return; }   // bảng Plaza nhúng trong Sảnh 3D
   var KEY = 'lpScene', COVER = 520, OPEN = 720, root = document.documentElement, W = 0, H = 0, D = 1, cur = null, ready = null, busy = false, seq = 0, phong = 0;
   var BASE = (function () { try { return new URL('../', document.currentScript.src).href; } catch (e) { return '../'; } })();
-  var LOGO = { swim: 'swim/img/logo.webp', fish: 'fish/img/logo.webp', poker: 'poker/img/logo.webp', blocks: 'blocks/img/logo.webp', bonbon: 'bonbon/img/logo.webp', plaza: 'img/logo-plaza.webp' };
-  var MAT = { swim: 'water', fish: 'water', poker: 'cards', blocks: 'blocks', bonbon: 'candy', plaza: 'doors' };
-  var NEN = { water: '#0a4a70', cards: '#1c0a28', blocks: '#1b1440', candy: '#3a180e', doors: '#120e28' };
+  var LOGO = { swim: 'swim/img/logo.webp', fish: 'fish/img/logo.webp', poker: 'poker/img/logo.webp', blocks: 'blocks/img/logo.webp', bonbon: 'bonbon/img/logo.webp', slice: 'slice/img/logo.webp', plaza: 'img/logo-plaza.webp' };
+  var MAT = { swim: 'water', fish: 'water', poker: 'cards', blocks: 'blocks', bonbon: 'candy', slice: 'chem', plaza: 'doors' };
+  var NEN = { water: '#0a4a70', cards: '#1c0a28', blocks: '#1b1440', candy: '#3a180e', chem: '#160d08', doors: '#120e28' };
   var IO = 'cubic-bezier(.65,0,.35,1)', RA = 'cubic-bezier(.22,1,.36,1)', VAO = 'cubic-bezier(.5,0,.75,.4)';
   function calm() { try { return !!(JSON.parse(localStorage.getItem('lpPrefs') || '{}') || {}).calm || matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
-  function where(p) { var m = String(p).match(/\/(swim|fish|poker|blocks|bonbon)\//); return m ? m[1] : 'plaza'; }
+  function where(p) { var m = String(p).match(/\/(swim|fish|poker|blocks|bonbon|slice)\//); return m ? m[1] : 'plaza'; }
   function rnd(i) { var x = Math.sin(i * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); }     // cố định theo số thứ tự: hai trang vẽ giống hệt nhau
   function mark(n) { try { performance.mark(n); } catch (e) {} }
 
@@ -36,7 +36,7 @@
   function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
   function gold(c, h) { var g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#fff0bd'); g.addColorStop(.5, '#f0b949'); g.addColorStop(1, '#a8701a'); return g; }
 
-  /* ---- 5 chất liệu. add(el, từ, tới, {i: [trễ, dài] lúc phủ, o: [trễ, dài] lúc mở (phần 0→1), ei, eo}); loop(el, khung, ms, đi-về) ---- */
+  /* ---- 6 chất liệu. add(el, từ, tới, {i: [trễ, dài] lúc phủ, o: [trễ, dài] lúc mở (phần 0→1), ei, eo}); loop(el, khung, ms, đi-về) ---- */
   var DRAW = {
     water: function (b, add, loop) {
       var amp = Math.round(H * .028), m = amp * 3, L = Math.round(W * .9), full = H + m * 2, g = box(W, full, 0, -m), i;
@@ -116,6 +116,28 @@
       })(i);
       var up = { transform: 'translateY(' + -(H + d1 * 2) + 'px)' }, dn = { transform: 'translateY(' + (H + d1 * 2) + 'px)' };
       b.appendChild(sau); b.appendChild(g); add(sau, up, dn, { i: [0, .88], o: [.12, .88], ei: IO, eo: IO }); add(g, up, dn, { i: [.12, .88], o: [0, .88], ei: IO, eo: IO });
+    },
+    chem: function (b, add) {                                  // hai nửa mặt đá khép lại theo đường chéo, lưỡi vàng rạch dọc mép; lúc mở thì bị xẻ đôi, trượt ra hai phía
+      var y0 = H * .62, y1 = H * .38, dai = Math.hypot(W, y0 - y1), goc = Math.atan2(y1 - y0, W), di = y0 + 24, MAU = ['#ff9a2a', '#e8344a', '#ffd35e', '#a8d84a'], i;
+      function nua(tren) {
+        return piece(W, H, 0, 0, Math.min(D, 1.25), function (c) {
+          c.beginPath(); if (tren) { c.moveTo(0, 0); c.lineTo(W, 0); c.lineTo(W, y1 + 1); c.lineTo(0, y0 + 1); } else { c.moveTo(0, y0); c.lineTo(W, y1); c.lineTo(W, H); c.lineTo(0, H); } c.closePath(); c.clip();
+          var g = c.createRadialGradient(W * .5, H * .5, 0, W * .5, H * .5, H * .62); g.addColorStop(0, '#4a2a12'); g.addColorStop(.45, '#24140b'); g.addColorStop(1, '#0c0705'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+          c.strokeStyle = 'rgba(214,160,80,.16)'; c.lineWidth = 1; for (var v = 0; v < 7; v++) { var x = W * rnd(v + 2), y = H * rnd(v + 22); c.beginPath(); c.moveTo(x, y); for (var k = 0; k < 14; k++) { x += (rnd(v * 20 + k) - .35) * W * .13; y += (rnd(v * 31 + k + 7) - .45) * W * .13; c.lineTo(x, y); } c.stroke(); }
+          for (i = 0; i < 54; i++) {                          // nước quả bắn dọc hai bên đường chém
+            var u = rnd(i + 3), xa = Math.pow(rnd(i + 60), 2.2) * W * .5 * (tren ? -1 : 1), px = u * W, py = y0 + (y1 - y0) * u + xa, r = W * (.004 + .02 * Math.pow(rnd(i + 90), 3)); c.globalAlpha = .85; c.fillStyle = MAU[i % 4];
+            c.beginPath(); c.ellipse(px, py, r, r * (1 + rnd(i) * .8), goc, 0, 6.29); c.fill(); c.globalAlpha = .5; c.fillStyle = '#fff'; c.beginPath(); c.arc(px - r * .3, py - r * .35, r * .24, 0, 6.29); c.fill();
+          }
+          c.globalAlpha = 1; c.beginPath(); c.moveTo(0, y0); c.lineTo(W, y1); c.lineWidth = 7; c.strokeStyle = '#d99a35'; c.stroke(); c.lineWidth = 2.5; c.strokeStyle = '#fff0bd'; c.stroke();
+        });
+      }
+      var tr = nua(true), du = nua(false), xa1 = { transform: 'translate(' + -W * .16 + 'px,' + -di + 'px)' }, xa2 = { transform: 'translate(' + W * .16 + 'px,' + di + 'px)' };
+      b.appendChild(tr); b.appendChild(du); add(tr, xa1, xa1, { i: [0, .82], o: [.14, .86], ei: IO, eo: IO }); add(du, xa2, xa2, { i: [0, .82], o: [.14, .86], ei: IO, eo: IO });
+      var truc = box(dai, 60, W / 2 - dai / 2, H / 2 - 30), luoi = piece(dai, 60, 0, 0, 1, function (c, w, h) {
+        var g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(255,190,80,0)'); g.addColorStop(.5, 'rgba(255,226,150,.85)'); g.addColorStop(1, 'rgba(255,190,80,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(0, h / 2); c.quadraticCurveTo(w / 2, -h * .25, w, h / 2); c.quadraticCurveTo(w / 2, h * 1.25, 0, h / 2); c.fill();
+        c.fillStyle = '#fffbe8'; c.beginPath(); c.moveTo(0, h / 2); c.quadraticCurveTo(w / 2, h * .4, w, h / 2); c.quadraticCurveTo(w / 2, h * .6, 0, h / 2); c.fill();
+      }); luoi.style.transformOrigin = '0 50%'; truc.style.transform = 'rotate(' + goc + 'rad)'; truc.appendChild(luoi); b.appendChild(truc);
+      add(luoi, { transform: 'scaleX(0)' }, { opacity: 0, transform: 'scaleX(1.02) scaleY(2.4)' }, { i: [.62, .38], o: [0, .4], ei: RA, eo: RA });
     },
     doors: function (b, add) {
       var half = Math.ceil(W / 2), leaf = piece(half + 1, H, 0, 0, D, function (d, w, h) {
@@ -200,6 +222,6 @@
   window.LumaScene = {
     go: go, prep: function (u) { try { prep(u); } catch (e) {} }, wait: function (p) { waits.push(p); }, opened: function (fn) { if (subs) subs.push(fn); else fn(); },
     get busy() { return busy; }, get covering() { return !!subs; },
-    _paint: function (k, a, b) { var S = build(k, { water: 'swim', cards: 'poker', blocks: 'blocks', candy: 'bonbon', doors: 'plaza' }[k]); mount(S); play(S, b > 0); S.anims.forEach(function (x) { x.pause(); x.currentTime = b > 0 ? b * OPEN : a * COVER; }); }, _off: unmount
+    _paint: function (k, a, b) { var S = build(k, { water: 'swim', cards: 'poker', blocks: 'blocks', candy: 'bonbon', chem: 'slice', doors: 'plaza' }[k]); mount(S); play(S, b > 0); S.anims.forEach(function (x) { x.pause(); x.currentTime = b > 0 ? b * OPEN : a * COVER; }); }, _off: unmount
   };
 })();

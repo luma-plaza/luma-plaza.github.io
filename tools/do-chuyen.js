@@ -2,15 +2,15 @@
 /* Đo độ mượt lúc ra vào sảnh và game: đếm khung THẬT SỰ ra màn hình (vết của bộ ghép hình Chrome), có hãm CPU.
    Chạy: node tools/do-chuyen.js [đường,đường…] [hãm CPU, mặc định 4] [thư-mục-ảnh: chụp dải khung thay vì chỉ đo]
    Biến O=10000: ở lại game 10 giây rồi mới về (giống người chơi thật, trang sảnh nằm trong bộ nhớ lùi của trình duyệt).
-   Đường: 3d-poker, 3d-fish, 3d-swim, 3d-blocks, 3d-bonbon (vào rồi về Sảnh 3D), 2d-poker… (vào rồi về Sảnh 2D). Bỏ trống = tất cả.
+   Đường: 3d-poker, 3d-fish, 3d-swim, 3d-blocks, 3d-bonbon, 3d-slice (vào rồi về Sảnh 3D), 2d-poker… (vào rồi về Sảnh 2D). Bỏ trống = tất cả.
    In mỗi chặng theo ba pha: PHỦ vào, giữ kín, MỞ ra; "trễ đầu" là từ lúc bấm tới khung đầu tiên (hình chưa chuyển động).
    Lần đầu vào một game GPU phải biên dịch shader nên lặp một đường hai lần (2d-fish,2d-fish) để xem lần sau. "khựng" là khe dài nhất giữa hai khung (ms); PHỦ/MỞ trên 70 ms thì báo GIẬT.
    "sau khi mở" ở Sảnh 2D luôn thấp vì trang đứng yên không cần vẽ khung mới. */
 const { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
 const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(fs.existsSync);
-const G5 = ['poker', 'fish', 'swim', 'blocks', 'bonbon'], TAT = [...G5.map(g => '3d-' + g), ...G5.map(g => '2d-' + g)];
+const G5 = ['poker', 'fish', 'swim', 'blocks', 'bonbon', 'slice'], TAT = [...G5.map(g => '3d-' + g), ...G5.map(g => '2d-' + g)];
 const DS = (process.argv[2] && process.argv[2] !== 'tat-ca' ? process.argv[2].split(',') : TAT), HAM = +(process.argv[3] || 4), ANH = process.argv[4], CONG = 9700 + (+process.env.SO || 0), B = 'http://127.0.0.1:' + (CONG + 100) + '/', nghi = ms => new Promise(r => setTimeout(r, ms));
-const KHU = { poker: 'poker', fish: 'reef', swim: 'runner', blocks: 'blocks', bonbon: 'bonbon' };
+const KHU = { poker: 'poker', fish: 'reef', swim: 'runner', blocks: 'blocks', bonbon: 'bonbon', slice: 'slice' };
 const TIEM = `try{localStorage.setItem('lpGuide',JSON.stringify({off:1}))}catch(e){}
 if(window.top===window){let on=0;const m=()=>{const c=!!document.getElementById('lpSceneCv');if(c!==!!on){on=c?1:0;performance.mark(c?'lpOn':'lpOff')}};new MutationObserver(m).observe(document,{childList:true,subtree:true});performance.mark('lpTrang')}`;
 (async () => {

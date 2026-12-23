@@ -18,7 +18,7 @@ def htmls():
 def bump_files(names):
     for name in names:
         base = os.path.basename(name)
-        pat = re.compile(r'((?:(?:src|href)=|"swim/[a-z-]+":)"[^"#?]*' + re.escape(base) + r')\?v=(\d+)"')
+        pat = re.compile(r'((?:(?:src|href)=|"(?:swim|slice)/[a-z-]+":)"[^"#?]*' + re.escape(base) + r')\?v=(\d+)"')
         pages = {h: rd(h) for h in htmls()}
         # chỉ khớp đúng đường dẫn (cùng thư mục cuối) để không nhầm tệp trùng tên
         hits = []
