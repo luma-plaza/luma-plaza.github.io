@@ -83,6 +83,24 @@ const gai = [2, 6, 10, 15, 25].map(w => Object.assign({ w }, doGai(w)));
 for (const k of gai) test('đợt ' + k.w + ': gai được báo ít nhất 0,6 giây giờ thật trước khi xuất hiện', () => { assert(k.so > 30, 'ít gai quá: ' + k.so); assert(k.baoIt >= GAI.bao - 1e-6, 'ngắn nhất ' + k.baoIt.toFixed(3) + ' giây (nhịp ×' + R.doKho(k.w).nhanh.toFixed(3) + ', ' + k.so + ' gai)'); });
 for (const k of gai) test('đợt ' + k.w + ': đường bay của gai không đè lên quả nào, kể cả loạt ra sau', () => eq(k.cap, 0, k.cap + ' cặp gai/quả chồng nhau (' + k.sau + ' cặp là quả ra sau gai) trên ' + k.so + ' gai, chồng sâu nhất ' + (k.de * 100).toFixed(0) + '%'));
 
+const gioGai = (() => {
+  let so = 0, baoIt = 1e9, ghi = '';
+  for (let seed = 1; seed <= 600; seed++) {
+    const g = R.newGame({ seed, mode: 'gio' }), cho = new Map();
+    for (let i = 0; i < 60 * 61 && !g.over; i++) { R.step(g); for (const e of g.ev.splice(0)) { if (e.t === 'bao') cho.set(e.x, g.t); if (e.t === 'ra' && e.loai === 'gai') { const d = g.t - cho.get(e.x); so++; if (d < baoIt) { baoIt = d; ghi = 'hạt ' + seed + ' lúc còn ' + g.con.toFixed(1) + ' giây'; } } } }
+  }
+  return { so, baoIt, ghi };
+})();
+test('chế độ 60 giây (nhịp đổi giữa chừng): gai vẫn được báo ít nhất 0,6 giây giờ thật', () => { assert(gioGai.so > 1000); assert(gioGai.baoIt >= GAI.bao - 1e-6, 'ngắn nhất ' + gioGai.baoIt.toFixed(3) + ' giây, ' + gioGai.ghi); });
+test('gai cũng không đè lên quả tặng của Mưa quả và Pha lê', () => {
+  let so = 0; const cap = new Set();
+  for (let seed = 1; seed <= 150; seed++) for (const w of [3, 8]) {
+    const g = R.newGame({ seed }); g.phep = { mua: 3, phale: 3 }; g.w = w - 1; g.tw = 1e9; R.step(g); R.pick(g, 0); g.phep = { mua: 3, phale: 3 };
+    for (let i = 0; i < 2400 && g.pha === 'dot'; i++) { R.step(g); g.tim = 3; for (const e of g.ev.splice(0)) if (e.t === 'bao') so++; for (const k of g.qua) if (k.loai === 'gai') for (const q of g.qua) if (q.free && k.y + k.r > 0 && q.y + q.r > 0 && Math.hypot(k.x - q.x, k.y - q.y) < k.r + q.r) cap.add(seed + ':' + w + ':' + k.id + ':' + q.id); }
+  }
+  eq(cap.size, 0, cap.size + ' cặp gai/quả tặng chồng nhau trên ' + so + ' gai');
+});
+
 console.log('— Vuốt');
 test('vuốt chậm qua quả không cắt', () => { const g = san(); dat(g, 225, 300); for (let x = 150; x < 300; x += 3) vuot(g, x, 300, x + 3, 300, DT); eq(g.cat, 0); eq(g.qua.length, 1); });
 test('chạm đứng yên không cắt', () => { const g = san(); dat(g, 225, 300); for (let i = 0; i < 60; i++) vuot(g, 225, 300, 225, 300, DT); R.endStroke(g); eq(g.cat, 0); });
@@ -121,7 +139,7 @@ test('Song kiếm: nhát phụ không trúng gai', () => { const g = san({ song:
 test('Băng: cứ 10 quả liên tiếp chậm 1,5 / 2 / 2,5 giây, hết giờ thì thôi', () => {
   for (const [b, s] of [[1, 1.5], [2, 2], [3, 2.5]]) {
     const g = san({ bang: b }); g.chuoi = 9; chem(g, dat(g, 200, 300), 20); eq(g.cham, s); eq(loc(g, 'cham')[0].giay, s);
-    const q = dat(g, 100, 300, 'cam', { vx: 60 }); R.step(g); assert(Math.abs(q.x - 100 - 60 * DT * .38) < 1e-9, 'phải chậm còn 38%'); g.qua.length = 0;
+    const q = dat(g, 100, 300, 'cam', { vx: 60 }); R.step(g); assert(Math.abs(q.x - 100 - 60 * DT * .38 * R.doKho(g.w).nhanh) < 1e-9, 'phải chậm còn 38%'); g.qua.length = 0;
     chay(g, s); eq(loc(g, 'hetCham').length, 1); assert(g.cham <= 0);
   }
   const g = san({ bang: 1 }); g.chuoi = 8; chem(g, dat(g, 200, 300)); eq(g.cham, 0);
@@ -152,10 +170,10 @@ test('cứ 3 đợt có một trùm, đợt 1 và 2 không có', () => {
   const pha = []; const g = R.newGame({ seed: 4 }); for (let w = 1; w <= 6; w++) { g.qua.length = 0; g.cho.length = 0; g.tw = 1e9; R.step(g); pha.push(g.pha); if (g.pha === 'trum') { g.trum.hp = 0; chay(g, 2); } R.pick(g, 0); }
   eq(pha.join(), 'chon,chon,trum,chon,chon,trum');
 });
-test('hạ trùm hồi 1 tim, tối đa 3, vỡ ra 9 quả free', () => {
-  for (const [tim, sau] of [[1, 2], [2, 3], [3, 3]]) {
-    const g = vaoTrum(3, 6); g.tim = tim; haTrum(g); eq(g.tim, sau); const v = loc(g, 'trumVo')[0]; eq(v.hoi, tim < 3); eq(g.trumHa, 1); eq(g.cho.filter(q => q.free).length, 9);
-    chay(g, 6); eq(g.tim, sau, 'mưa quả rớt không mất tim'); eq(g.pha, 'chon');
+test('trùm lẻ (1, 3, 5) hạ được thì hồi 1 tim tối đa 3; trùm chẵn không hồi; đều vỡ ra 9 quả free', () => {
+  for (const k of [1, 2, 3, 4, 5]) for (const tim of [1, 2, 3]) {
+    const g = vaoTrum(3, 3 * k), sau = k % 2 && tim < 3 ? tim + 1 : tim; g.tim = tim; haTrum(g); eq(g.tim, sau, 'trùm ' + k + ', ' + tim + ' tim'); const v = loc(g, 'trumVo')[0]; eq(v.hoi, sau > tim); eq(g.trumHa, 1); eq(g.cho.filter(q => q.free).length, 9);
+    chay(g, 6); eq(loc(g, 'tim').length, 0, 'mưa quả rớt không mất tim'); eq(g.pha, 'chon');
   }
 });
 test('không hạ được trùm thì không phạt, sang chọn phép', () => { const g = vaoTrum(3, 6); g.tim = 2; g.chuoi = 15; chay(g, 8); eq(loc(g, 'trumThoat').length, 1); eq(loc(g, 'trumVo').length, 0); eq(g.tim, 2); eq(g.chuoi, 15); eq(g.pha, 'chon'); });
@@ -175,6 +193,148 @@ test('không ra trùng, không vượt bậc tối đa, hết phép thì vẫn c
     }
     eq(chon, tong); eq(g.w, tong + 9);
   }
+});
+
+console.log('— Dừa và pha lê');
+const buoc = g => R.step(g);
+test('dừa: nhát đầu chỉ nứt, nhát sau mới đứt, được 20 điểm', () => {
+  const g = san(); buoc(g); const q = dat(g, 200, 300, 'xiem'); chem(g, q, 20); eq(g.cat, 0); eq(g.qua.length, 1); eq(loc(g, 'nut').length, 1); eq(g.diem, 0); eq(g.chuoi, 0);
+  chay(g, .2); chem(g, q, 20); eq(g.cat, 1); eq(g.qua.length, 0); eq(g.diem, 20);
+});
+test('dừa: một nhát vuốt liền (400px/giây) chỉ làm nứt, không đứt luôn', () => {
+  const g = san(); buoc(g); const q = dat(g, 225, 300, 'xiem'); let x = 150;
+  while (x < 310) { vuot(g, x, q.y + 3, x + 400 * DT, q.y + 3, DT); x += 400 * DT; buoc(g); } R.endStroke(g); eq(g.cat, 0, 'một nhát đã đứt dừa vì ngón còn trên quả quá 0,13 giây');
+});
+test('dừa nứt rồi mà rớt vẫn mất tim', () => { const g = san(); buoc(g); const q = dat(g, 200, -62, 'xiem', { vy: -100, nut: 1 }); buoc(g); eq(g.tim, 2); });
+test('pha lê: 50 điểm; rớt không mất tim, không mất chuỗi, không tốn Lưới đỡ', () => {
+  const g = san({ luoi: 1 }); g.luoi = 1; chem(g, dat(g, 200, 300, 'phale'), 20); eq(g.diem, 50);
+  g.chuoi = 20; dat(g, 200, -60, 'phale', { vy: -100 }); buoc(g); eq(g.tim, 3); eq(g.chuoi, 20); eq(g.luoi, 1); eq(g.qua.length, 0);
+});
+
+console.log('— Phép mới');
+test('Nam châm: hút quả ở gần vào lưỡi, càng cao bậc càng xa; không hút gai', () => {
+  for (let b = 1; b <= 3; b++) {
+    const tam = QUA.cam.r + 26 + 26 * b;
+    for (const [d, hut] of [[tam - 2, true], [tam + 2, false]]) { const g = san({ hut: b }); const q = dat(g, 225, 300 + d); vuot(g, 100, 300, 350, 300, .05); eq(q.y < 300 + d, hut, 'bậc ' + b + ' cách ' + d); }
+    const g = san({ hut: b }); const k = dat(g, 225, 360, 'gai'); vuot(g, 100, 300, 350, 300, .05); eq(k.y, 360); eq(k.x, 225);
+  }
+});
+test('Nam châm: quả bị hút vẫn cách mép ít nhất LE, ngay lúc hút', () => {
+  for (const x of [LE + QUA.cam.r + 1, W - LE - QUA.cam.r - 1]) { const g = san({ hut: 3 }); const q = dat(g, x, 380); vuot(g, x < 225 ? 150 : 300, 300, x < 225 ? 27 : 423, 300, .05); assert(q.x - q.r >= LE - 1e-6 && q.x + q.r <= W - LE + 1e-6, 'x=' + q.x); }
+});
+test('Nam châm: quả bị hút bay tiếp vẫn không ra ngoài LE', () => {
+  let man = 1e9, so = 0, ghi = '';
+  for (let seed = 1; seed <= 200; seed++) {
+    const g = R.newGame({ seed }); g.phep = { hut: 3 }; let i = 0;
+    for (; i < 900 && g.pha === 'dot'; i++) {
+      R.step(g); g.tim = 3; g.ev.length = 0;
+      for (const q of g.qua) if (q.y + q.r > 0) { const m = Math.min(q.x - q.r, W - q.x - q.r); if (m < man) { man = m; ghi = 'hạt ' + seed + ' ' + q.loai + ' x=' + q.x.toFixed(1) + ' y=' + q.y.toFixed(1); } }
+      const q = g.qua.find(q => q.loai !== 'gai' && q.y > 150 && !q.daHut); if (q && i % 5 === 0) { const h = q.x < 225 ? -1 : 1, x1 = q.x + h * 70; R.endStroke(g); const truoc = q.x; vuot(g, x1 - h * 20, q.y - 90, x1, q.y - 90, .02); q.daHut = true; if (q.x !== truoc) so++; R.endStroke(g); }
+    }
+  }
+  assert(so > 500); assert(man >= LE - 1e-6, 'còn ' + man.toFixed(1) + 'px: ' + ghi);
+});
+test('Lưới đỡ: mỗi đợt đỡ đúng 1 / 2 quả, nảy lên trong khoảng an toàn, sang đợt mới đầy lại', () => {
+  for (const b of [1, 2]) {
+    const g = san({ luoi: b }); g.luoi = b;
+    for (let i = 0; i < b; i++) { dat(g, 70 + i * 250, -62, 'cam', { vy: -100 }); buoc(g); eq(g.tim, 3); eq(g.qua.length, i + 1); assert(g.qua[i].vy > 0, 'phải nảy lên'); }
+    eq(loc(g, 'luoi').length, b); dat(g, 200, -62, 'cam', { vy: -100 }); buoc(g); eq(g.tim, 2);
+    for (let i = 0; i < 300; i++) { buoc(g); for (const q of g.qua) assert(q.x - q.r >= LE - 1 && q.x + q.r <= W - LE + 1, 'x=' + q.x); if (!g.qua.length) break; }
+    g.tw = 1e9; g.qua.length = 0; buoc(g); R.pick(g, 0); eq(g.luoi, g.phep.luoi); assert(g.luoi >= b);
+  }
+});
+const dotVoi = (phep, w = 1) => { const g = R.newGame({ seed: 9 }); g.phep = phep; g.w = w; g.tw = 1e9; R.step(g); R.pick(g, 0); g.ev.length = 0; return g; };
+test('Mưa quả: đầu đợt thêm 5 / 8 / 11 quả free, rớt không mất tim', () => {
+  for (const b of [1, 2, 3]) { const g = san({ mua: b }); g.tw = 1e9; buoc(g); g.chon = ['rong']; R.pick(g, 0); eq(g.cho.filter(q => q.free).length, 2 + 3 * b, 'bậc ' + b); g.next = 1e9; chay(g, 8); eq(g.tim, 3); eq(g.qua.length + g.cho.length, 0); eq(loc(g, 'rotFree').length, 2 + 3 * b); }
+});
+test('phép Pha lê: mỗi đợt thêm đúng 1 / 2 / 3 quả pha lê, ra trong giờ của đợt', () => {
+  for (const b of [1, 2, 3]) { const g = san({ phale: b }); g.tw = 1e9; buoc(g); g.chon = ['rong']; R.pick(g, 0); const them = g.cho.filter(q => q.loai === 'phale'); eq(them.length, b); for (const q of them) assert(q.free && q.cho >= 3 && q.cho < R.doKho(g.w).dai, 'giờ ' + q.cho); }
+});
+test('Phá trùm: trùm đầu cần 15 nhát, bậc 1 còn 10, bậc 2 còn 8', () => {
+  for (const [b, n] of [[0, 15], [1, 10], [2, 8]]) { const g = vaoTrum(3, 3, b ? { trum: b } : {}); haTrum(g); eq(loc(g, 'trumTrung').length, n, 'bậc ' + b); eq(g.trumHa, 1); }
+});
+test('Liều: còn 1 tim thì quả, combo và nhát vào trùm gấp đôi / gấp ba; còn 2 tim thì không', () => {
+  for (const b of [1, 2]) for (const tim of [1, 2]) {
+    const m = tim === 1 ? 1 + b : 1, g = san({ lieu: b }); g.tim = tim; chem(g, dat(g, 200, 300), 20); eq(g.diem, 10 * m, 'quả');
+    g.diem = 0; for (const x of [80, 200, 320]) dat(g, x, 300, 'kiwi'); vuot(g, 20, 312, 430, 312, .05); R.endStroke(g); eq(g.diem, 60 * m, 'combo');
+    const t = vaoTrum(3, 3, { lieu: b }); t.tim = tim; t.diem = 0; vuot(t, 90, 430, 350, 430, .05); eq(t.diem, loc(t, 'trumTrung').length * 10 * m, 'trùm'); assert(t.diem > 0);
+  }
+});
+
+console.log('— Quả đúng đợt');
+test('quả không ra trước đợt tu; mỗi loại đều ra ngay từ đợt tu', () => {
+  for (let w = 1; w <= 6; w++) {
+    const thay = new Set();
+    for (let seed = 1; seed <= 200; seed++) { const g = R.newGame({ seed }); if (w > 1) { g.w = w - 1; g.tw = 1e9; R.step(g); if (g.pha === 'trum') { g.trum.hp = 0; chay(g, 2); } R.pick(g, 0); g.phep = {}; g.qua.length = 0; g.cho.length = 0; } for (let i = 0; i < 1500 && g.pha === 'dot'; i++) { R.step(g); g.tim = 3; for (const e of g.ev.splice(0)) if (e.t === 'ra' && e.loai !== 'gai') thay.add(e.loai); } }
+    assert.deepStrictEqual([...thay].sort(), Object.keys(QUA).filter(k => QUA[k].tu <= w).sort(), 'đợt ' + w);
+  }
+});
+
+console.log('— Chế độ 60 giây');
+const gio = () => { const g = R.newGame({ seed: 3, mode: 'gio' }); g.next = 1e9; g.ev.length = 0; return g; };
+test('hết 60 giây thật là hết ván, sau đó không làm gì nữa', () => {
+  const g = R.newGame({ seed: 3, mode: 'gio' }); let n = 0; while (!g.over && n < 5000) { R.step(g); n++; } assert(Math.abs(n * DT - 60) < .05, 'hết sau ' + (n * DT).toFixed(2)); eq(g.con, 0); eq(loc(g, 'het')[0].gio, true); const d = g.diem; chem(g, dat(g, 200, 300)); eq(g.diem, d);
+});
+test('trúng gai trừ 5 giây, mất chuỗi, không mất tim; gai lúc còn dưới 5 giây thì hết ván', () => {
+  const g = gio(); buoc(g); g.chuoi = 30; const c = g.con; chem(g, dat(g, 200, 300, 'gai')); eq(g.con, c - 5); eq(g.tim, 3); eq(g.chuoi, 0); eq(loc(g, 'truGio').length, 1); assert(!g.over);
+  g.con = 3; chem(g, dat(g, 200, 300, 'gai')); buoc(g); assert(g.over); eq(g.con, 0);
+});
+test('rớt quả chỉ mất chuỗi, không mất tim', () => { const g = gio(); g.chuoi = 30; for (let i = 0; i < 6; i++) { dat(g, 200, -60, 'cam', { vy: -100 }); buoc(g); chay(g, 1); } eq(g.tim, 3); eq(g.chuoi, 0); eq(g.hut, 6); assert(!g.over); });
+test('không phép, không trùm, không cuối đợt', () => {
+  for (let seed = 1; seed <= 30; seed++) { const g = R.newGame({ seed, mode: 'gio' }); for (let i = 0; i < 60 * 61 && !g.over; i++) { may(g, i); for (const e of g.ev.splice(0)) assert(e.t !== 'chon' && e.t !== 'trum', e.t); eq(g.pha, 'dot'); } assert(g.over); eq(Object.keys(g.phep).length, 0); }
+});
+
+console.log('— Thử thách ngày');
+/* chơi 'so' đợt, chép lại loạt quả thường và gai (giờ hẹn, loại, đường bay) của từng đợt */
+function lich(hat, kieu, so = 12) {
+  const g = R.newGame({ seed: hat, mode: 'ngay' }), ra = [], moi = new WeakSet();
+  for (let i = 0; i < 60 * 900 && ra.length <= so; i++) {
+    if (g.pha === 'chon') { R.pick(g, kieu ? g.chon.length - 1 : 0); continue; }
+    if (kieu) { if (i % 400 === 0) g.cham = 2.5; if (g.pha === 'trum' && g.trum && g.trum.hp > 0 && i % 6 === 0) vuot(g, i % 12 ? 90 : 360, g.trum.y, i % 12 ? 360 : 90, g.trum.y, .08); if (i % 11 === 0) { const q = g.qua.find(q => q.y > 80 && q.loai !== 'gai'); if (q) chem(g, q, 5); } }
+    R.step(g); g.tim = 3; g.ev.length = 0;
+    if (g.pha === 'dot') for (const q of g.cho) if (!q.free && !moi.has(q)) { moi.add(q); (ra[g.w] = ra[g.w] || []).push([(g.tw + q.cho).toFixed(4), q.loai, q.x.toFixed(4), q.vx.toFixed(4), q.vy.toFixed(4)].join(' ')); }
+  }
+  return ra.slice(1, so + 1);
+}
+test('cùng ngày: loạt quả thường và gai y hệt dù chém khác, chọn phép khác, hạ trùm hay không, có chậm giờ (Băng)', () => {
+  const lech = [];
+  for (let d = 1; d <= 6; d++) { const h = R.hatNgay('2027-01-0' + d), a = lich(h, 0), b = lich(h, 1); eq(a.length, 12); eq(b.length, 12); for (let w = 0; w < 12; w++) if (a[w].join('|') !== b[w].join('|')) lech.push('ngày ' + d + ' đợt ' + (w + 1) + ' (' + a[w].length + ' so ' + b[w].length + ' vật)'); }
+  eq(lech.length, 0, lech.length + ' đợt lệch: ' + lech.slice(0, 5).join('; '));
+});
+test('khác ngày thì loạt khác; cùng ngày cùng hạt', () => { eq(R.hatNgay('2027-01-01'), R.hatNgay('2027-01-01')); assert(R.hatNgay('2027-01-01') !== R.hatNgay('2027-01-02')); assert(lich(R.hatNgay('2027-01-01'), 0, 2).join() !== lich(R.hatNgay('2027-01-02'), 0, 2).join()); });
+test('cùng ngày: hai lần chọn phép đầu ra cùng bộ ba dù chọn khác nhau', () => {
+  const bo = k => { const g = R.newGame({ seed: R.hatNgay('2027-02-02'), mode: 'ngay' }), ds = []; for (let v = 0; v < 2; v++) { g.qua.length = 0; g.cho.length = 0; g.tw = 1e9; R.step(g); ds.push(g.chon.join()); R.pick(g, k); } return ds.join('|'); };
+  eq(bo(0), bo(2));
+});
+
+console.log('— Sổ lưu và Vàng');
+const van = (mode, diem, them = {}) => Object.assign({ mode, diem, cat: 5, trumHa: 1, w: 4 }, them);
+const sachSe = sv => { for (const v of [sv.cao, sv.gio, sv.dot, sv.van, sv.qua, sv.trum, sv.tong, sv.vang.n, sv.ngay.diem]) assert(Number.isFinite(v) && v >= 0 && v === Math.floor(v), 'số hỏng: ' + v); eq(typeof sv.vang.d, 'string'); eq(typeof sv.ngay.d, 'string'); };
+test('sổ lưu hỏng (rỗng, sai kiểu, số âm, chữ) đọc ra số sạch và chốt ván được', () => {
+  for (const o of [undefined, null, 0, 'abc', [], {}, { cao: 'x', gio: -5, van: NaN, tong: {} }, { ngay: 5, vang: 'x' }, { vang: { d: 7, n: '12.7' }, ngay: { d: null, diem: -1 } }]) { const sv = R.normalizeSave(o); sachSe(sv); R.chot(sv, van('votan', 1000), 'a'); sachSe(sv); }
+});
+test('sổ lưu có số vô cực (1e999) cũng được làm sạch', () => sachSe(R.normalizeSave(JSON.parse('{"cao":1e999,"vang":{"d":"a","n":1e999}}'))));
+test('đọc lại sổ đã lưu không mất gì', () => { const sv = R.normalizeSave(); R.chot(sv, van('votan', 3000), 'a'); R.chot(sv, van('ngay', 700), 'a'); assert.deepStrictEqual(R.normalizeSave(JSON.parse(JSON.stringify(sv))), sv); });
+test('mỗi mốc điểm thêm 1 Vàng; Thử thách ngày gấp đôi, tối đa 6', () => {
+  for (const mode of ['votan', 'gio']) { R.MOC[mode].forEach((m, i) => { eq(R.vangCua(mode, m - 1), i); eq(R.vangCua(mode, m), i + 1); }); eq(R.vangCua(mode, 1e12), R.MOC[mode].length); }
+  eq(R.MOC.votan.length, 6); eq(R.MOC.gio.length, 4); eq(R.vangCua('ngay', R.MOC.votan[0]), 2); eq(R.vangCua('ngay', 1e12), 6);
+});
+test('trần 100 Vàng/ngày chung mọi chế độ; sang ngày thì tính lại', () => {
+  const sv = R.normalizeSave(); let tong = 0; for (let i = 0; i < 40; i++) tong += R.chot(sv, van(i % 2 ? 'gio' : 'votan', 1e9), 'a').vang; eq(tong, 100); eq(R.vangHomNay(sv, 'a'), 100); assert(R.chot(sv, van('votan', 1e9), 'a').tran); eq(R.chot(sv, van('ngay', 1e9), 'a').vang, 0);
+  eq(R.vangHomNay(sv, 'b'), 0); eq(R.chot(sv, van('votan', 1e9), 'b').vang, 6); eq(sv.vang.n, 6); eq(sv.tong, 106);
+});
+test('sổ ghi quá trần (ghép dữ liệu, sửa tay) thì trả 0, không trả Vàng âm', () => { const sv = R.normalizeSave({ vang: { d: 'a', n: 150 }, tong: 150 }); const r = R.chot(sv, van('votan', 1e9), 'a'); eq(r.vang, 0); eq(sv.tong, 150); });
+test('Thử thách ngày: mỗi ngày một lượt tính Vàng và điểm', () => {
+  const sv = R.normalizeSave(); assert(R.conNgay(sv, 'a')); eq(R.chot(sv, van('ngay', R.MOC.votan[1]), 'a').vang, 4); assert(!R.conNgay(sv, 'a')); eq(R.chot(sv, van('ngay', 1e9), 'a').vang, 0); eq(sv.ngay.diem, R.MOC.votan[1]); assert(R.conNgay(sv, 'b')); eq(R.chot(sv, van('ngay', 1e9), 'b').vang, 6);
+});
+test('Thử thách ngày: vào ván là mất lượt, chốt ván đó vẫn được trả Vàng một lần', () => {
+  const sv = R.normalizeSave(); assert(R.moNgay(sv, 'a')); assert(!R.conNgay(sv, 'a')); assert(!R.moNgay(sv, 'a'));
+  const sv2 = R.normalizeSave(JSON.parse(JSON.stringify(sv))); assert(!R.moNgay(sv2, 'a'), 'bỏ dở rồi tải lại trang vẫn hết lượt');
+  assert(R.chot(sv, van('ngay', 1e9), 'a').vang > 0); eq(R.chot(sv, van('ngay', 1e9), 'a').vang, 0); assert(R.moNgay(sv, 'b'));
+});
+test('kỷ lục riêng từng chế độ; điểm mốc kế tiếp đúng', () => {
+  const sv = R.normalizeSave(); let r = R.chot(sv, van('votan', 500), 'a'); assert(r.moi); eq(r.tiep, R.MOC.votan.find(m => m > 500)); r = R.chot(sv, van('gio', 900, { w: 9 }), 'a'); assert(r.moi); eq(sv.cao, 500); eq(sv.gio, 900); eq(sv.dot, 4, '60 giây không tính đợt xa nhất');
+  assert(!R.chot(sv, van('votan', 400), 'a').moi); eq(sv.cao, 500); r = R.chot(sv, van('ngay', 9000), 'a'); assert(!r.moi); eq(sv.cao, 500); eq(sv.gio, 900); eq(sv.ngay.diem, 9000); eq(sv.van, 4); eq(sv.qua, 20); eq(sv.trum, 4); eq(R.chot(sv, van('votan', 1e9), 'a').tiep, 0);
 });
 
 console.log('— Ván dài');

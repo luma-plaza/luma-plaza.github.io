@@ -17,6 +17,7 @@ __pycache__/
 .claude/settings.local.json
 blocks/tools/goc/
 swim/tools/goc/
+slice/tools/goc/
 bonbon/tools/goc/
 tools/nhac-plaza/goc/
 

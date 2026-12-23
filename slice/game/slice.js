@@ -3,9 +3,9 @@
  * Tham số thử: ?seed=5 cố định loạt quả · ?dot=6 vào thẳng đợt 6 · ?phep=song,lua,set có sẵn phép · ?fps=1 hiện khung hình · ?tay=1 máy tự vuốt (chỉ để chụp và đo). */
 import * as THREE from 'three';
 import { cat, traNua, kho0 } from 'slice/cat';
-import { dungQua, dungGai } from 'slice/qua';
+import { dungQua, dungGai, vetNut } from 'slice/qua';
 import { rd, canh, cam, tam, khop, Dai, vet, phun, loang, vong, chayHat, donSan } from 'slice/canh';
-import { mo as moTieng, keu } from 'slice/tieng';
+import { mo as moTieng, keu, nhac } from 'slice/tieng';
 import { taoGiaoDien } from 'slice/giao-dien';
 
 const R = window.SLICE_CORE, $ = i => document.getElementById(i), Q = new URLSearchParams(location.search), stage = $('stage');
@@ -17,12 +17,12 @@ const so = n => Number(n).toLocaleString();
 const save = R.normalizeSave(lsJ('lpSliceState')), hom = () => new Date().toLocaleDateString('sv-SE'); let cheDo = 'votan';
 
 const KIEU = dungQua(R.QUA); kho0(16);
-let g = null, mode = 'cho', bu = 0, last = 0, khung = 0, lac = 0, trumM = null, diemHien = 0;
+let trumK = KIEU.dua, trumR = 47, g = null, mode = 'cho', bu = 0, last = 0, khung = 0, lac = 0, trumM = null, diemHien = 0;
 
 /* ---------- vật trong sân ---------- */
 const khoQ = {}, vat = new Map(), nua = [], v3 = new THREE.Vector3(), qI = new THREE.Quaternion(), qX = new THREE.Quaternion(), TR = new THREE.Vector3(0, 0, 1);
-function layVat(loai) { const k = khoQ[loai] || (khoQ[loai] = []); let m = k.pop(); if (!m) { m = loai === 'gai' ? dungGai(R.GAI.r) : new THREE.Mesh(KIEU[loai].geo, KIEU[loai].vl[0]); m.loai = loai; canh.add(m); } m.visible = true; return m; }
-function traVat(m) { m.visible = false; khoQ[m.loai].push(m); }
+function layVat(loai) { const k = khoQ[loai] || (khoQ[loai] = []); let m = k.pop(); if (!m) { m = loai === 'gai' ? dungGai(R.GAI.r) : new THREE.Mesh(KIEU[loai].geo, KIEU[loai].vl[0]); if (loai !== 'gai' && KIEU[loai].laGoc) m.add(KIEU[loai].laGoc.clone()); m.loai = loai; canh.add(m); } m.visible = true; return m; }
+function traVat(m) { m.visible = false; if (m.nut) { m.remove(m.nut); m.nut = null; } khoQ[m.loai].push(m); }
 function capVat(dt) {
   const con = new Set();
   for (const q of g.qua) {
@@ -73,33 +73,43 @@ const IC = {
   lua: S('<path d="M12.500 2c.8 3.600 5.900 6 5.900 11.900A6.400 6.400 0 0 1 12 21.500a6.400 6.400 0 0 1-6.400-6.700c0-3.300 2.100-4.900 2.700-7.500 1.500.8 2.200 2 2.300 3.400C12.300 8.600 13 5.500 12.500 2z" fill="currentColor"/><path d="M12.200 12.500c.3 1.800 2.500 2.600 2.500 5a2.700 2.700 0 0 1-5.400 0c0-2 1.900-2.900 2.900-5z" fill="#241205" opacity=".55"/>'),
   set: S('<path d="M13.800 1.800 4.500 13.600h6l-1.500 8.600L19.500 9.800h-6.300z" fill="currentColor"/>'),
   khien: S('<path d="M12 2 20 5v6.300c0 5-3.300 8.700-8 10.700-4.700-2-8-5.700-8-10.700V5z" fill="currentColor"/><path d="M12 5v13.800c3-1.600 5.200-4 5.200-7.600V6.900z" fill="#241205" opacity=".35"/>'),
+  hut: S('<path d="M5 3h4.500v9a2.500 2.500 0 0 0 5 0V3H19v9a7 7 0 0 1-14 0z" fill="currentColor"/><path d="M5 3h4.500v3.500H5zM14.500 3H19v3.500h-4.500z" fill="#fff" opacity=".85"/>'),
+  luoi: S('<path d="M2.500 13c5 6 14 6 19 0M4.500 16.500c4.500 4.500 10.500 4.500 15 0M8 15.200l-1.500 5M12 16.500v5M16 15.200l1.500 5" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round"/><path d="M12 2 7.500 7H10.500v4.500h3V7h3z" fill="currentColor"/>'),
+  mua: S('<path d="M7 1.500v5M17 3v5M12 9.500v3" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" opacity=".6"/><circle cx="7" cy="11.500" r="3.700" fill="currentColor"/><circle cx="17" cy="13" r="3.700" fill="currentColor"/><circle cx="12" cy="18.300" r="3.900" fill="currentColor"/>'),
+  phale: S('<path d="M7 3h10l5 6.500L12 22 2 9.500z" fill="currentColor"/><path d="M7 3l5 6.500L17 3M2 9.500h20M12 9.500V22" fill="none" stroke="#2a0f3a" stroke-width="1.100" opacity=".5"/>'),
+  trum: S('<circle cx="12" cy="12" r="9.500" fill="currentColor"/><path d="M13.500 2.500 9 9l5 3-4.500 9.500" fill="none" stroke="#1b0508" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"/>'),
+  lieu: S('<path d="M12 21S3.400 15.500 3.400 9.200C3.400 6 5.800 3.800 8.600 3.800c1.500 0 2.800.8 3.400 2 .6-1.200 1.900-2 3.400-2 2.800 0 5.200 2.200 5.200 5.400C20.600 15.500 12 21 12 21z" fill="currentColor"/><path d="M3 21 21 3" stroke="#fff3cf" stroke-width="2.600" stroke-linecap="round"/>'),
   tim: S('<path d="M12 21S3.400 15.500 3.400 9.200C3.400 6 5.800 3.800 8.600 3.800c1.500 0 2.800.8 3.400 2 .6-1.200 1.900-2 3.400-2 2.800 0 5.200 2.200 5.200 5.400C20.600 15.500 12 21 12 21z" fill="currentColor"/>')
 };
-const MAU = {rong: '#ffe3a0', song: '#ffd05a', bang: '#8fe4ff', lua: '#ff9a4a', set: '#d9c2ff', khien: '#9ff0b8'};
+const MAU = {rong: '#ffe3a0', song: '#ffd05a', bang: '#8fe4ff', lua: '#ff9a4a', set: '#d9c2ff', khien: '#9ff0b8', hut: '#ff8f8f', luoi: '#c4f08a', mua: '#ffcf6b', phale: '#eeb0ff', trum: '#ff7a80', lieu: '#ff5a6e'};
 
 /* ---------- thanh trên ---------- */
-function hud() { $('tim').innerHTML = [0, 1, 2].map(i => '<i class="' + (i < g.tim ? '' : 'mat') + '">' + IC.tim + '</i>').join(''); $('tim').setAttribute('aria-label', g.tim + ' tim');
+function hud() { if (g.mode === 'gio') { $('tim').innerHTML = '<b id="gio"></b>'; $('phepCo').innerHTML = ''; return; } $('tim').innerHTML = [0, 1, 2].map(i => '<i class="' + (i < g.tim ? '' : 'mat') + '">' + IC.tim + '</i>').join(''); $('tim').setAttribute('aria-label', g.tim + ' trái tim');
   $('phepCo').innerHTML = Object.keys(g.phep).map(p => '<i style="color:' + MAU[p] + '" title="' + R.PHEP[p].ten + '">' + IC[p] + (g.phep[p] > 1 ? '<b>' + g.phep[p] + '</b>' : '') + '</i>').join(''); }
 let heCu = 1; function he() { const h = R.he(g), e = $('he'); e.textContent = h > 1 ? '×' + h : ''; if (h > heCu) { e.classList.remove('nay'); void e.offsetWidth; e.classList.add('nay'); } heCu = h; }
 
 /* ---------- màn phủ ---------- */
 const ovl = $('overlay'); function phu(html, lop = '') { document.body.classList.toggle('cho-man', lop === 'cho'); ovl.innerHTML = html; ovl.className = lop; ovl.hidden = !html; document.body.classList.toggle('coPhu', !!html); }
-function manCho() { mode = 'cho'; g = null; donSan(); for (const [id, m] of vat) { vat.delete(id); traVat(m); } while (nua.length) boNua(0); GD.cho({save, day: hom(), mode: cheDo, onMode: m => { cheDo = m; }, onStart: vao, onHoc: () => { mode = 'hoc'; GD.hoc({onXong: () => { save.hoc = true; lsSet('lpSliceState', save); manCho(); }}); }}); }
+function manCho() { mode = 'cho'; nhac('cho'); g = null; donSan(); for (const [id, m] of vat) { vat.delete(id); traVat(m); } while (nua.length) boNua(0); GD.cho({save, day: hom(), mode: cheDo, onMode: m => { cheDo = m; }, onStart: () => save.hoc || Q.has('seed') ? vao() : huongDan(vao), onHoc: () => huongDan(manCho)}); }
+/* người mới bấm Bắt đầu thì xem hướng dẫn một lần rồi vào ván luôn */
+function huongDan(xong) { mode = 'hoc'; GD.hoc({onXong: () => { save.hoc = true; lsSet('lpSliceState', save); xong(); }}); }
 function vao() {
-  moTieng(); phu(''); donSan(); while (nua.length) boNua(0); if (trumM) { canh.remove(trumM); trumM = null; } duong = []; anBao();
+  if (cheDo === 'ngay') { if (!R.moNgay(save, hom())) return manCho(); lsSet('lpSliceState', save); }      // vào là mất lượt hôm nay
+  moTieng(); nhac('choi'); phu(''); donSan(); while (nua.length) boNua(0); if (trumM) { canh.remove(trumM); trumM = null; } duong = []; anBao();
   g = R.newGame({mode: cheDo, seed: Q.has('seed') ? +Q.get('seed') : cheDo === 'ngay' ? R.hatNgay(hom()) : undefined}); if (Q.get('dot')) g.w = Math.max(1, +Q.get('dot') | 0); (Q.get('phep') || '').split(',').forEach(p => { if (R.PHEP[p]) g.phep[p] = Math.min(3, (g.phep[p] || 0) + 1); });
   heCu = 1; diemHien = 0; bu = 0; khung = 0; mode = 'choi'; hud(); he(); $('diem').textContent = '0'; last = 0;
 }
-function tamDung() { if (mode !== 'choi') return; mode = 'dung'; ngatVuot(); phu('<h2>Tạm dừng</h2><button class="btnGold" id="goBtn">TIẾP TỤC</button><button class="btnGhost" id="reBtn">Chơi lại từ đầu</button><a class="btnGhost" href="../index.html">Về Plaza</a>', 'dung'); $('goBtn').onclick = tiep; $('reBtn').onclick = async () => { if (!window.LumaConfirm || await LumaConfirm.lose({title: 'Bỏ ván này?', okText: 'CHƠI LẠI'})) vao(); }; }
-function tiep() { moTieng(); phu(''); mode = 'choi'; last = 0; if (g.pha === 'chon') manChon(g.chon.map(p => ({id: p, bac: R.bac(g, p) + 1}))); }
+function tamDung() { if (mode !== 'choi') return; mode = 'dung'; ngatVuot(); nhac('choi', true); phu('<h2>Tạm dừng</h2><button class="btnGold" id="goBtn">TIẾP TỤC</button>' + (cheDo === 'ngay' ? '' : '<button class="btnGhost" id="reBtn">Chơi lại từ đầu</button>') + '<a class="btnGhost" href="../index.html">Về Plaza</a>', 'dung'); $('goBtn').onclick = tiep; if ($('reBtn')) $('reBtn').onclick = async () => { if (!window.LumaConfirm || await LumaConfirm.lose({title: 'Bỏ ván này?', okText: 'CHƠI LẠI'})) vao(); }; }
+function tiep() { moTieng(); nhac('choi'); phu(''); mode = 'choi'; last = 0; if (g.pha === 'chon') manChon(g.chon.map(p => ({id: p, bac: R.bac(g, p) + 1}))); }
 const GD = taoGiaoDien({R, phu, so});
 let chonLuc = 0;
 function manChon(ds) {
-  mode = 'choi'; ngatVuot(); chonLuc = performance.now();
-  phu('<h2>Đợt ' + (g.w + 1) + '</h2><p class="slP">Chọn một phép cho lưỡi dao</p><div class="slChon">' + ds.map((d, i) => '<button type="button" data-i="' + i + '" style="--m:' + MAU[d.id] + ';--d:' + i + '"><span class="ic">' + IC[d.id] + '</span><span class="tx"><b>' + R.PHEP[d.id].ten + '</b><small>' + R.PHEP[d.id].mo[d.bac - 1] + '</small></span><span class="bc" aria-label="Bậc ' + d.bac + '">' + [1, 2, 3].map(k => '<i class="' + (k <= d.bac ? 'co' : '') + '"></i>').join('') + '</span></button>').join('') + '</div>', 'chon');
-  ovl.querySelectorAll('[data-i]').forEach(b => { b.onclick = () => { if (performance.now() - chonLuc < 350) return; if (R.pick(g, +b.dataset.i)) { keu('chon'); rung(12); phu(''); hud(); last = 0; } }; });
+  mode = 'choi'; ngatVuot(); nhac('choi', true); chonLuc = performance.now();
+  phu('<h2>Đợt ' + (g.w + 1) + '</h2><p class="slP">Chọn một phép cho lưỡi dao</p><div class="slChon">' + ds.map((d, i) => '<button type="button" data-i="' + i + '" style="--m:' + MAU[d.id] + ';--d:' + i + '"><span class="ic">' + IC[d.id] + '</span><span class="tx"><b>' + R.PHEP[d.id].ten + '</b><small>' + R.PHEP[d.id].mo[d.bac - 1] + '</small></span><span class="bc" aria-label="Bậc ' + d.bac + '">' + Array.from({length: R.PHEP[d.id].max}, (_, k) => k + 1).map(k => '<i class="' + (k <= d.bac ? 'co' : '') + '"></i>').join('') + '</span></button>').join('') + '</div>', 'chon');
+  ovl.querySelectorAll('[data-i]').forEach(b => { b.onclick = () => { if (performance.now() - chonLuc < 350) return; if (R.pick(g, +b.dataset.i)) { keu('chon'); nhac('choi'); rung(12); phu(''); hud(); last = 0; } }; });
 }
 function manHet() {
+  nhac('cho');
   for (const [id, m] of vat) { vat.delete(id); traVat(m); } g.qua.length = g.cho.length = 0; while (nua.length) boNua(0); anBao();
   mode = 'het'; const kq = R.chot(save, g, hom()); lsSet('lpSliceState', save); if (kq.vang) congVang(kq.vang);
   GD.het({g, kq, save, day: hom(), onLai: vao, onCho: manCho});
@@ -119,13 +129,17 @@ function su(e) {
   if (e.t === 'cut') {
     const m = vat.get(e.id) || (() => { const n = layVat(e.loai); n.position.set(e.x, e.y, 0); return n; })(); vat.delete(e.id); m.position.x = e.x; m.position.y = e.y; xe(m, K.geo, K.vl, e.x, e.y, e.r, e.goc, e.lech, e.vx, e.vy); traVat(m);
     phun(e.x, e.y, K.c, 16 + e.r * .35, e.goc, 330, 1.3); loang(e.x + (Math.random() - .5) * 20, e.y + (Math.random() - .5) * 20, K.c, e.r, e.goc);
-    const now = performance.now(); if (now - tCat > 45) soCat = 0; tCat = now; if (soCat++ < 3) keu('cat', {cung: K.cung}); rung(e.dep ? 14 : 8);
+    const now = performance.now(); if (now - tCat > 45) soCat = 0; tCat = now; if (soCat++ < 3) keu('cat', {cung: K.cung, loai: e.loai}); rung(e.dep ? 14 : 8);
     if (e.dep) { chu('+' + e.diem, e.x, e.y + 34, 'dep'); keu('dep', {bac: Math.floor(e.chuoi / 6)}); vet([[e.x - Math.cos(e.goc) * e.r * 2.1, e.y - Math.sin(e.goc) * e.r * 2.1], [e.x + Math.cos(e.goc) * e.r * 2.1, e.y + Math.sin(e.goc) * e.r * 2.1]], '#fff0c0', 6, .2); if (!calm()) khung = Math.max(khung, .034); }
     else chu('+' + e.diem, e.x, e.y + 30); he();
   } else if (e.t === 'combo') { chu('<b>' + e.n + ' quả</b>+' + e.diem, e.x, e.y + 74, 'to'); keu('combo', e); rung(22); if (!calm()) { khung = Math.max(khung, .05); lac = Math.max(lac, 3); } }
   else if (e.t === 'gai') { const m = vat.get(e.id); vat.delete(e.id); if (m) traVat(m); if (e.do) { keu('do'); vong(e.x, e.y, 80, '#9ff0b8', .4); chu(IC.khien, e.x, e.y + 30, 'do'); } else { keu('gai'); rung([40, 30, 60]); vong(e.x, e.y, 120, '#ff4326', .45); phun(e.x, e.y, new THREE.Color('#ff5a36'), 24, 0, 420, 3.2); if (!calm()) { lac = 11; khung = .07; chop('do'); } } he(); }
   else if (e.t === 'miss') { he(); if (e.mat) keu('rot'); chu(IC.tim, e.x, 70, e.mat ? 'rot' : 'rot mo'); }
   else if (e.t === 'tim') { hud(); $('tim').classList.remove('nay'); void $('tim').offsetWidth; $('tim').classList.add('nay'); if (e.vi === 'rot') rung(35); }
+  else if (e.t === 'nut') { const m = vat.get(e.id); keu('cat', {cung: 1, loai: 'xiem', nhe: true}); rung(18); phun(e.x, e.y, K.c, 9, e.goc, 260, .8); vet([[e.x - Math.cos(e.goc) * 80, e.y - Math.sin(e.goc) * 80], [e.x + Math.cos(e.goc) * 80, e.y + Math.sin(e.goc) * 80]], '#fff0c0', 6, .18);
+    if (m && !m.nut) { m.nut = vetNut(R.QUA.xiem.r); v3.set(-Math.sin(e.goc), Math.cos(e.goc), 0).applyQuaternion(qI.copy(m.quaternion).invert()); m.nut.quaternion.setFromUnitVectors(TR, v3); m.add(m.nut); } }
+  else if (e.t === 'luoi') { keu('do'); vong(e.x, 26, 80, '#b8f0a0', .4); chu(IC.luoi, e.x, 90, 'do'); }
+  else if (e.t === 'truGio') { chu('−' + e.giay + ' giây', 225, 520, 'to gio'); }
   else if (e.t === 'hoi') { hud(); $('tim').classList.remove('nay'); void $('tim').offsetWidth; $('tim').classList.add('nay'); }
   else if (e.t === 'bao') keu('rit');
   else if (e.t === 'echo') vet([[e.x0, e.y0], [e.x1, e.y1]], '#ffb347', 6, .14);
@@ -133,10 +147,10 @@ function su(e) {
   else if (e.t === 'hetCham') document.body.classList.remove('cham');
   else if (e.t === 'no') { keu('no'); vong(e.x, e.y, e.r, '#ff8a2a', .42); if (!calm()) lac = Math.max(lac, 4); }
   else if (e.t === 'set') { keu('set'); const p = []; for (let i = 0; i <= 8; i++) { const k = i / 8, j = i && i < 8 ? (Math.random() - .5) * 34 : 0; p.push([e.x0 + (e.x1 - e.x0) * k + j, e.y0 + (e.y1 - e.y0) * k + j, 1]); } vet(p, '#b48cff', 7, .24); }
-  else if (e.t === 'dot') { if (e.w > 1) keu('dot'); hud(); bang('Đợt ' + e.w); }
-  else if (e.t === 'trum') { keu('trum'); bang('Trùm quả', 'Chém thật nhiều nhát'); trumM = new THREE.Mesh(KIEU.dua.geo, KIEU.dua.vl[0]); trumM.scale.setScalar(.01); trumM.nay = 0; canh.add(trumM); $('trumB').hidden = false; }
-  else if (e.t === 'trumTrung') { keu('trumTrung', e); rung(12); trumM.nay = 1; phun(e.x, e.y, KIEU.dua.c, 14, e.goc, 420, .9, 1.2); vet([[e.x - Math.cos(e.goc) * 95, e.y - Math.sin(e.goc) * 95], [e.x + Math.cos(e.goc) * 95, e.y + Math.sin(e.goc) * 95]], '#ff6a70', 7, .22); if (!calm()) lac = Math.max(lac, 3.5); }
-  else if (e.t === 'trumVo') { const ti = g.trum.r / R.QUA.dua.r; keu('trumVo'); rung([30, 20, 70]); xe(trumM, KIEU.dua.geo, KIEU.dua.vl, e.x, e.y, g.trum.r, Math.random() * 3, 0, 0, 160, ti); canh.remove(trumM); trumM = null; $('trumB').hidden = true; phun(e.x, e.y, KIEU.dua.c, 90, 1.57, 620, 3.2, 1.6); vong(e.x, e.y, 230, '#ff6a70', .6); loang(e.x, e.y, KIEU.dua.c, 90, 1); chu('<b>Vỡ trùm</b>' + (e.hoi ? '+1 ' + IC.tim : ''), e.x, e.y + 60, 'to'); hud(); if (!calm()) { khung = .1; lac = 12; chop(); } }
+  else if (e.t === 'dot') { if (e.w > 1) keu('dot'); hud(); if (g.mode === 'gio') { if (e.w === 1) bang('60 giây'); } else bang('Đợt ' + e.w); }
+  else if (e.t === 'trum') { keu('trum'); bang('Trùm quả', 'Chém thật nhiều nhát'); trumK = KIEU[e.loai]; trumR = R.QUA[e.loai].r; trumM = new THREE.Mesh(trumK.geo, trumK.vl[0]); if (trumK.laGoc) trumM.add(trumK.laGoc.clone()); trumM.scale.setScalar(.01); trumM.nay = 0; canh.add(trumM); $('trumB').hidden = false; }
+  else if (e.t === 'trumTrung') { keu('trumTrung', e); rung(12); trumM.nay = 1; phun(e.x, e.y, trumK.c, 14, e.goc, 420, .9, 1.2); vet([[e.x - Math.cos(e.goc) * 95, e.y - Math.sin(e.goc) * 95], [e.x + Math.cos(e.goc) * 95, e.y + Math.sin(e.goc) * 95]], '#ff6a70', 7, .22); if (!calm()) lac = Math.max(lac, 3.5); }
+  else if (e.t === 'trumVo') { const ti = g.trum.r / trumR; keu('trumVo'); rung([30, 20, 70]); xe(trumM, trumK.geo, trumK.vl, e.x, e.y, g.trum.r, Math.random() * 3, 0, 0, 160, ti); canh.remove(trumM); trumM = null; $('trumB').hidden = true; phun(e.x, e.y, trumK.c, 90, 1.57, 620, 3.2, 1.6); vong(e.x, e.y, 230, '#ff6a70', .6); loang(e.x, e.y, trumK.c, 90, 1); chu('<b>Vỡ trùm</b>' + (e.hoi ? '+1 ' + IC.tim : ''), e.x, e.y + 60, 'to'); hud(); if (!calm()) { khung = .1; lac = 12; chop(); } }
   else if (e.t === 'trumThoat') { if (trumM) trumM.di = 1; $('trumB').hidden = true; }
   else if (e.t === 'chon') manChon(e.ds);
   else if (e.t === 'het') { keu('het'); rung([60, 40, 90]); ngatVuot(); document.body.classList.remove('cham'); mode = 'tat'; $('trumB').hidden = true; setTimeout(() => { if (mode === 'tat') manHet(); }, 900); }
@@ -159,7 +173,7 @@ stage.addEventListener('pointermove', e => { if (!tay || tay.id !== e.pointerId 
 for (const k of ['pointerup', 'pointercancel']) stage.addEventListener(k, e => { if (tay && tay.id === e.pointerId) ngatVuot(); });
 stage.addEventListener('touchmove', e => e.preventDefault(), {passive: false});
 addEventListener('keydown', e => { if (e.key === 'Escape' || e.key === 'p') mode === 'choi' ? tamDung() : mode === 'dung' && tiep(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) tamDung(); }); addEventListener('lumabang', tamDung);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { tamDung(); nhac(''); } else nhac(mode === 'dung' ? 'choi' : 'cho', mode === 'dung'); }); addEventListener('pointerdown', moTieng, true); addEventListener('lumabang', tamDung);
 $('dung').onclick = tamDung;
 if (window.LumaBack) LumaBack.add(() => { if (mode === 'choi') { tamDung(); return true; } if (mode === 'dung') { tiep(); return true; } if (mode === 'tat') return true; return false; });
 if (window.LumaConfirm) LumaConfirm.risk(() => g && !g.over && (mode === 'choi' || mode === 'dung') && g.diem > 0 ? {lines: ['Ván đang chơi sẽ mất: <b>' + so(g.diem) + ' điểm</b>.']} : null);
@@ -177,7 +191,8 @@ function ve(now) {
   if (g && (mode === 'choi' || mode === 'tat')) {
     if (mode === 'choi') { may(now); bu += dg; while (bu >= R.DT) { bu -= R.DT; R.step(g); } }
     const cham = g.cham > 0 ? .4 : 1, dv = dg * cham; if (g.pha !== 'chon') capVat(dv); let e; const ds = g.ev.splice(0); for (e of ds) su(e); capBao();
-    if (trumM && g.trum) { const b = g.trum; trumM.nay *= Math.exp(-14 * dt); const s = b.r / R.QUA.dua.r * (1 - Math.pow(1 - b.vao, 3)) * (1 - .1 * trumM.nay); trumM.scale.setScalar(Math.max(.01, s)); if (trumM.di) trumM.di += dt * 900; trumM.position.set(b.x + (Math.random() - .5) * 7 * trumM.nay, b.y + (trumM.di || 0), -1300); trumM.rotation.y += dt * 1.6; trumM.rotation.z = Math.sin(now / 500) * .12; $('trumM').style.transform = 'scaleX(' + Math.max(0, b.hp / b.max) + ')'; $('trumG').style.transform = 'scaleX(' + Math.max(0, b.con / 5) + ')'; }
+    if (g.mode === 'gio') { const c = Math.ceil(g.con), el = $('gio'); if (el && el.t !== c) { el.t = c; el.textContent = c; el.classList.toggle('gap', c <= 10); if (c <= 5 && c > 0) keu('tich'); } }
+    if (trumM && g.trum) { const b = g.trum; trumM.nay *= Math.exp(-14 * dt); const s = b.r / trumR * (1 - Math.pow(1 - b.vao, 3)) * (1 - .1 * trumM.nay); trumM.scale.setScalar(Math.max(.01, s)); if (trumM.di) trumM.di += dt * 900; trumM.position.set(b.x + (Math.random() - .5) * 7 * trumM.nay, b.y + (trumM.di || 0), -1300); trumM.rotation.y += dt * 1.6; trumM.rotation.z = Math.sin(now / 500) * .12; $('trumM').style.transform = 'scaleX(' + Math.max(0, b.hp / b.max) + ')'; $('trumG').style.transform = 'scaleX(' + Math.max(0, b.con / 5) + ')'; }
     if (trumM && !g.trum) { canh.remove(trumM); trumM = null; }
     chayNua(dv); chayHat(dv, dt);
     if (diemHien !== g.diem) { diemHien += Math.max(1, Math.ceil((g.diem - diemHien) * .22)); if (diemHien > g.diem) diemHien = g.diem; $('diem').textContent = so(diemHien); }
@@ -189,6 +204,6 @@ function ve(now) {
 }
 khop(); manCho();
 /* làm nóng: dựng sẵn mọi vật liệu để nhát chém đầu tiên không khựng */
-{ const m = Object.keys(KIEU).map(k => { const o = new THREE.Mesh(KIEU[k].geo, KIEU[k].vl[0]), p = new THREE.Mesh(KIEU[k].geo, KIEU[k].vl[1]); o.position.set(-900, 0, 0); p.position.set(-900, 0, 0); o.frustumCulled = p.frustumCulled = false; canh.add(o, p); return [o, p]; }).flat(), s = layVat('gai'); s.position.set(-900, 0, 0); rd.render(canh, cam); m.forEach(o => canh.remove(o)); traVat(s); }
+{ const m = Object.keys(KIEU).map(k => { const o = new THREE.Mesh(KIEU[k].geo, KIEU[k].vl[0]), p = new THREE.Mesh(KIEU[k].geo, KIEU[k].vl[1]); o.position.set(-900, 0, 0); p.position.set(-900, 0, 0); o.frustumCulled = p.frustumCulled = false; if (KIEU[k].laGoc) { const l = KIEU[k].laGoc.clone(); l.traverse(x => { x.frustumCulled = false; }); o.add(l); } if (k === 'xiem') { const n = vetNut(40); n.frustumCulled = false; o.add(n); } canh.add(o, p); return [o, p]; }).flat(), s = layVat('gai'); s.position.set(-900, 0, 0); rd.render(canh, cam); m.forEach(o => canh.remove(o)); traVat(s); }
 requestAnimationFrame(ve);
 window.SLICE = {get g() { return g; }, get mode() { return mode; }, R, vao, tamDung, rd, nua, _su: su, may: null};

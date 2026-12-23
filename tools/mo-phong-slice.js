@@ -1,5 +1,6 @@
 /* Máy tự chơi LUMA SLICE ở ba mức tay (mới, vừa, giỏi) để cân độ khó — đây là giả lập, không phải người thật.
-   Chạy: node tools/mo-phong-slice.js [số ván mỗi mức = 40] */
+   Chạy: node tools/mo-phong-slice.js [số ván mỗi mức = 40] [chế độ: votan | gio | ngay, bỏ trống = cả ba]
+   Máy chọn phép ngẫu nhiên. Bảng Vàng so MOC đang có trong lõi với MOC đề xuất (DE_XUAT, chỉ để tham khảo). */
 'use strict';
 const R = require(process.env.LOI || '../slice/core/slice.js');
 const { W, DT, G } = R;
@@ -14,16 +15,16 @@ const TAY = {
 const DAI = 190, VUOT = .12, TAYDI = 1400, TRAN = 15 * 60;      // một nhát dài 190px trong 0,12 giây · ngón đưa sang chỗ mới 1400px/s · cắt ván ở 15 phút
 const HS = +process.env.HS || 1;      // nhân mọi sai số và phản xạ, để thử độ nhạy (HS=0.7 khéo hơn, HS=1.4 vụng hơn)
 
-function choi(tay, seed) {
+function choi(tay, seed, mode) {
   const T = Object.assign({}, TAY[tay]); T.phanXa *= HS; T.lech *= HS; T.treGio *= HS;
-  const g = R.newGame({ seed }); let k = (seed * 7919 + tay.length) % 2147483646 + 1;
+  const g = R.newGame({ seed, mode }); let k = (seed * 7919 + tay.length) % 2147483646 + 1;
   const rd = () => (k = k * 16807 % 2147483647) / 2147483647, chuan = () => Math.sqrt(-2 * Math.log(rd())) * Math.cos(2 * Math.PI * rd());
-  const thay = new Map(), kq = { rot: 0, gai: 0, trum: 0, ha: 0 };
+  const thay = new Map(), kq = { rot: 0, gai: 0, trum: 0, ha: 0, tru: 0 };
   let cho = 0, nhat = null, xoa = null, ngon = [W / 2, 200];
   while (!g.over && g.t < TRAN) {
     if (g.pha === 'chon') { R.endStroke(g); nhat = xoa = null; R.pick(g, Math.floor(rd() * g.chon.length)); continue; }
     R.step(g);
-    for (const e of g.ev.splice(0)) { if (e.t === 'ra') thay.set(e.id, g.t); else if (e.t === 'tim') kq[e.vi]++; else if (e.t === 'trum') kq.trum++; else if (e.t === 'trumVo') kq.ha++; }
+    for (const e of g.ev.splice(0)) { if (e.t === 'ra') thay.set(e.id, g.t); else if (e.t === 'tim') kq[e.vi]++; else if (e.t === 'truGio') kq.tru++; else if (e.t === 'trum') kq.trum++; else if (e.t === 'trumVo') kq.ha++; }
     if (g.over || g.pha === 'chon') continue;
     cho -= DT;
 
@@ -80,27 +81,39 @@ function choi(tay, seed) {
 }
 
 const N = Math.max(1, +process.argv[2] || 40), bd = Date.now();
+const CHON = process.argv[3], CHE_DO = CHON ? [CHON] : ['votan', 'gio', 'ngay'];
+if (CHE_DO.some(m => !R.CHE_DO[m])) { console.error('Chế độ phải là votan, gio hoặc ngay'); process.exit(1); }
+/* đề xuất: chưa có trong lõi */
+const DE_XUAT = { votan: [150, 1500, 5000, 12000, 30000, 70000], gio: [450, 1600, 5000, 9000] };
 const pv = (a, p) => { const s = a.slice().sort((x, y) => x - y), i = (s.length - 1) * p; return s[Math.floor(i)] + (s[Math.ceil(i)] - s[Math.floor(i)]) * (i % 1); };
 const phut = s => Math.floor(Math.round(s) / 60) + ':' + String(Math.round(s) % 60).padStart(2, '0');
 const tong = (a, k) => a.reduce((s, v) => s + v[k], 0), pt = (a, b) => b ? Math.round(100 * a / b) + '%' : '-';
-const hang = Object.keys(TAY).map(tay => {
-  const v = []; for (let i = 0; i < N; i++) v.push(choi(tay, i * 977 + 13));
-  const c = k => v.map(x => x[k]), mat = tong(v, 'rot') + tong(v, 'gai');
-  return {
-    'Tay': TAY[tay].ten,
-    'Thời gian (trung vị)': phut(pv(c('t'), .5)),
-    'Thời gian 10-90%': phut(pv(c('t'), .1)) + ' - ' + phut(pv(c('t'), .9)),
-    'Đợt đạt (tv, 10-90%)': pv(c('w'), .5) + ' (' + Math.round(pv(c('w'), .1)) + '-' + Math.round(pv(c('w'), .9)) + ')',
-    'Điểm tv': Math.round(pv(c('diem'), .5)), 'Điểm 10%': Math.round(pv(c('diem'), .1)), 'Điểm 90%': Math.round(pv(c('diem'), .9)),
-    'Mất tim rớt/gai': pt(tong(v, 'rot'), mat) + ' / ' + pt(tong(v, 'gai'), mat),
-    'Hạ trùm': tong(v, 'trum') ? pt(tong(v, 'ha'), tong(v, 'trum')) + ' của ' + tong(v, 'trum') : 'chưa gặp',
-    'Nhát đẹp': pt(tong(v, 'dep'), tong(v, 'cat')),
-    'Quả rớt': pt(tong(v, 'hut'), tong(v, 'hut') + tong(v, 'cat')),
-    'Chạm trần 15 phút': v.filter(x => x.tran).length
-  };
-});
-console.log('GIẢ LẬP bằng máy tự chơi, KHÔNG phải người thật. ' + N + ' ván mỗi mức.' + (HS === 1 ? '' : ' Sai số ×' + HS + '.'));
-/* bảng dọc (mỗi mức một cột) cho dễ đọc */
-const ten = Object.keys(hang[0]), rong = Math.max(...ten.map(t => t.length)) + 2;
-for (const t of ten) console.log(t.padEnd(rong) + hang.map(h => String(h[t]).padEnd(18)).join(''));
+const inBang = hang => { const ten = Object.keys(hang[0]), rong = Math.max(...ten.map(t => t.length)) + 2; for (const t of ten) console.log(t.padEnd(rong) + hang.map(h => String(h[t]).padEnd(18)).join('')); };
+/* Vàng của một ván theo bộ mốc cho trước, đúng cách tính R.vangCua */
+const vang = (moc, mode, diem) => { const n = (moc[mode === 'gio' ? 'gio' : 'votan']).filter(m => diem >= m).length; return mode === 'ngay' ? Math.min(6, n * 2) : n; };
+function bangVang(mode, moc, ten, van) {
+  console.log('\n  Vàng, ' + ten + ': ' + moc[mode === 'gio' ? 'gio' : 'votan'].join(', ') + (mode === 'ngay' ? ' (×2, tối đa 6)' : ''));
+  inBang(Object.keys(TAY).map(tay => {
+    const v = van[tay], g = v.map(x => vang(moc, mode, x.diem)), s = g.reduce((a, b) => a + b, 0);
+    return { 'Tay': TAY[tay].ten, 'Vàng mỗi ván (tb)': (s / g.length).toFixed(1), 'Vàng tv (10-90%)': pv(g, .5) + ' (' + Math.round(pv(g, .1)) + '-' + Math.round(pv(g, .9)) + ')', 'Ván được ≥1 Vàng': pt(g.filter(x => x).length, g.length), 'Vàng mỗi phút': (s / (tong(v, 't') / 60)).toFixed(2) };
+  }));
+}
+console.log('GIẢ LẬP bằng máy tự chơi, KHÔNG phải người thật. ' + N + ' ván mỗi mức.' + (HS === 1 ? '' : ' Sai số ×' + HS + '.') + ' Phút tính theo giờ chơi, không tính lúc chọn phép.');
+for (const mode of CHE_DO) {
+  const van = {};
+  for (const tay in TAY) { van[tay] = []; for (let i = 0; i < N; i++) van[tay].push(choi(tay, mode === 'ngay' ? R.hatNgay('ngay ' + i) : i * 977 + 13, mode)); }
+  console.log('\n=== ' + R.CHE_DO[mode].ten + ' ===');
+  inBang(Object.keys(TAY).map(tay => {
+    const v = van[tay], c = k => v.map(x => x[k]), mat = tong(v, 'rot') + tong(v, 'gai');
+    const h = { 'Tay': TAY[tay].ten, 'Thời gian (trung vị)': phut(pv(c('t'), .5)), 'Thời gian 10-90%': phut(pv(c('t'), .1)) + ' - ' + phut(pv(c('t'), .9)),
+      'Điểm tv': Math.round(pv(c('diem'), .5)), 'Điểm 10%': Math.round(pv(c('diem'), .1)), 'Điểm 90%': Math.round(pv(c('diem'), .9)),
+      'Nhát đẹp': pt(tong(v, 'dep'), tong(v, 'cat')), 'Quả rớt': pt(tong(v, 'hut'), tong(v, 'hut') + tong(v, 'cat')) };
+    if (mode === 'gio') h['Trúng gai mỗi ván'] = (tong(v, 'tru') / v.length).toFixed(1);
+    else Object.assign(h, { 'Đợt đạt (tv, 10-90%)': pv(c('w'), .5) + ' (' + Math.round(pv(c('w'), .1)) + '-' + Math.round(pv(c('w'), .9)) + ')', 'Mất tim rớt/gai': pt(tong(v, 'rot'), mat) + ' / ' + pt(tong(v, 'gai'), mat),
+      'Hạ trùm': tong(v, 'trum') ? pt(tong(v, 'ha'), tong(v, 'trum')) + ' của ' + tong(v, 'trum') : 'chưa gặp', 'Chạm trần 15 phút': v.filter(x => x.tran).length });
+    return h;
+  }));
+  bangVang(mode, R.MOC, 'mốc đang có', van);
+  if (DE_XUAT) bangVang(mode, DE_XUAT, 'mốc ĐỀ XUẤT', van);
+}
 console.log('(chạy ' + ((Date.now() - bd) / 1000).toFixed(1) + ' giây)');

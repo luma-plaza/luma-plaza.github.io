@@ -1,0 +1,93 @@
+[
+ {
+  "ten": "xoet",
+  "loai": "sfx",
+  "giay": 1.0,
+  "so_ban": 8,
+  "loi": "single fast knife slash through a juicy orange, crisp wet slice, short, close up, dry foley"
+ },
+ {
+  "ten": "gion",
+  "loai": "sfx",
+  "giay": 1.0,
+  "so_ban": 8,
+  "loi": "knife chopping a crisp apple in half, one short crunchy snap with juice, close up, dry foley"
+ },
+ {
+  "ten": "dua",
+  "loai": "sfx",
+  "giay": 1.2,
+  "so_ban": 8,
+  "loi": "large watermelon split open with a knife, one deep hollow wet crack, close up, dry foley"
+ },
+ {
+  "ten": "xiem",
+  "loai": "sfx",
+  "giay": 1.0,
+  "so_ban": 6,
+  "loi": "machete cracking a hard coconut shell, one sharp woody crack, close up, dry foley"
+ },
+ {
+  "ten": "mem",
+  "loai": "sfx",
+  "giay": 1.0,
+  "so_ban": 6,
+  "loi": "soft ripe fruit squished by a blade, one short wet squelch, close up, dry foley"
+ },
+ {
+  "ten": "vut",
+  "loai": "sfx",
+  "giay": 1.0,
+  "so_ban": 8,
+  "loi": "one quick sword swing whoosh through air, thin and fast, clean game sound effect"
+ },
+ {
+  "ten": "gai",
+  "loai": "sfx",
+  "giay": 1.2,
+  "so_ban": 6,
+  "loi": "metal blade clashing hard against a spiked iron ball, one sharp metallic clang, dry"
+ },
+ {
+  "ten": "phale",
+  "loai": "sfx",
+  "giay": 1.2,
+  "so_ban": 6,
+  "loi": "small crystal glass shattering with bright sparkling shards, one short burst, clean game sound effect"
+ },
+ {
+  "ten": "trum",
+  "loai": "sfx",
+  "giay": 2.0,
+  "so_ban": 6,
+  "loi": "giant watermelon exploding, massive wet burst with chunks and juice splattering, punchy bass, clean game sound effect"
+ },
+ {
+  "ten": "lua",
+  "loai": "sfx",
+  "giay": 1.5,
+  "so_ban": 6,
+  "loi": "short fire burst explosion whoosh, warm punchy, clean game sound effect"
+ },
+ {
+  "ten": "set",
+  "loai": "sfx",
+  "giay": 1.0,
+  "so_ban": 6,
+  "loi": "short electric lightning zap crackle, clean game sound effect"
+ },
+ {
+  "ten": "bang",
+  "loai": "sfx",
+  "giay": 1.5,
+  "so_ban": 6,
+  "loi": "quick magical ice freezing crackle with airy shimmer, clean game sound effect"
+ },
+ {
+  "ten": "rot",
+  "loai": "sfx",
+  "giay": 1.0,
+  "so_ban": 6,
+  "loi": "fruit falling and thudding on a wooden floor, one dull soft thump, close up, dry foley"
+ }
+]

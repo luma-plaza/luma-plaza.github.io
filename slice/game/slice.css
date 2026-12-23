@@ -21,6 +21,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 #he.nay{animation:nay .4s cubic-bezier(.2,1.6,.4,1)}
 .slTim{display:flex;justify-content:flex-end;gap:3px;height:48px;align-items:center}
 .slTim i{width:27px;height:27px;color:#ff4a62;filter:drop-shadow(0 1px 2px #000c)}.slTim i.mat{color:#59504a;opacity:.75}.slTim svg{width:27px;height:27px;display:block}
+#gio{font:800 38px/48px var(--display);color:#fff3cf;font-variant-numeric:tabular-nums}#gio.gap{color:#ff6a5a}
+.slT.gio{color:#ff6a5a}
 .slTim.nay{animation:lac .35s}
 .slPhep{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px)/var(--k,1));display:flex;justify-content:center;gap:16px;pointer-events:none;opacity:.85}
 .slPhep i{position:relative;width:24px;height:24px;font-style:normal;filter:drop-shadow(0 1px 2px #000)}.slPhep svg{width:24px;height:24px;display:block}
@@ -38,7 +40,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #bang{position:absolute;left:0;right:0;top:31%;text-align:center;opacity:0;pointer-events:none;z-index:2}
 #bang b{display:block;font:800 50px/1.05 var(--display);color:#ffdf8e}#bang small{font:700 18px/1.4 var(--display);color:#fff3cf}#bang.on{animation:bang 1.3s ease both}
 #trumB{position:absolute;left:90px;right:90px;top:calc(124px + env(safe-area-inset-top,0px)/var(--k,1));pointer-events:none}
-#trumB div{height:9px;border-radius:9px;background:#0009;overflow:hidden}#trumB div+div{height:4px;margin-top:5px}
+#trumB div{height:9px;border-radius:9px;background:#0009}#trumB div+div{height:4px;margin-top:5px}
 #trumB i{display:block;height:100%;border-radius:9px;transform-origin:left;background:linear-gradient(90deg,#ff3d48,#ff9a6a)}#trumB div+div i{background:#ffe3a0}
 #chop{position:absolute;inset:0;pointer-events:none;opacity:0;background:#fff7e0}#chop.do{background:#ff2a18}#chop.on{animation:chop .22s ease-out}
 #stage::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(circle at 50% 50%,transparent 45%,#5cc8ff66)}.cham #stage::after{opacity:1}

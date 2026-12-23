@@ -65,6 +65,17 @@ Trần chung 100 Vàng/ngày. Chi tiết và số đo: `docs/KE-HOACH-BONBON-4.m
 
 Giờ vàng và Hầm trả khoảng 1 Vàng/phút với người chơi vừa, nên chơi nhiều vẫn tới được trần. `mo-phong-vang.js` chưa tính các chế độ này.
 
+## LUMA SLICE (23/12, bản thử, chưa nối vào Plaza)
+Trần 100 Vàng/ngày chung ba chế độ. Mỗi mốc điểm thêm 1 Vàng (`MOC` ở `slice/core/slice.js`):
+
+| Chế độ | Mốc điểm | Máy tự chơi, Vàng mỗi phút (mới / vừa / giỏi) |
+|---|---|---|
+| Vô tận | 150, 1.500, 5.000, 12.000, 30.000, 70.000 | 1,0 / 1,4 / 0,9 |
+| 60 giây | 450, 1.600, 5.000, 9.000 | khoảng 1,0 / 1,7 / 3,0 (đo trước lần chỉnh độ khó cuối) |
+| Thử thách ngày | như Vô tận, trả gấp đôi, tối đa 6, một lượt mỗi ngày | không tính theo phút |
+
+Đo bằng `node tools/mo-phong-slice.js`: giả lập, chưa phải người thật.
+
 ## Giữ nguyên
 Trần từng game, giá Shop, đổi Vàng ra Chip, điểm danh, vòng quay.
 

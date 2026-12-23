@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-/* Xem và đo LUMA SLICE bằng Chrome ẩn: node tools/xem-slice.js <thư-mục-ảnh> [man phim vuot nhip] [--co=390x844]
+/* Xem và đo LUMA SLICE bằng Chrome ẩn: node tools/xem-slice.js <thư-mục-ảnh> [man qua phim vuot nhip] [--co=390x844]
    man: chờ, đang chơi, chọn phép, tạm dừng, hết ván ở ba cỡ máy + audit-ui · phim: từng khung một nhát cắt, combo, trùm
    vuot: vuốt thật bằng sự kiện cảm ứng (cắt, ngoài khung, Back tạm dừng) · nhip: ms mỗi khung khi máy tự vuốt ở đợt đông, CPU chậm 1 và 4 lần */
 const { spawn } = require('child_process'), fs = require('fs'), http = require('http'), path = require('path'), cuaSo = require('./cua-so.js');
 const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(fs.existsSync);
-const TS = process.argv.slice(2), OUT = path.resolve(TS.find(a => !a.startsWith('--')) || '.'), CAC = ['man', 'phim', 'vuot', 'nhip'], chon = CAC.filter(c => TS.includes(c)), lam = chon.length ? chon : CAC, GOC = path.join(__dirname, '..');
+const TS = process.argv.slice(2), OUT = path.resolve(TS.find(a => !a.startsWith('--')) || '.'), CAC = ['man', 'chedo', 'qua', 'phim', 'vuot', 'nhip'], chon = CAC.filter(c => TS.includes(c)), lam = chon.length ? chon : CAC, GOC = path.join(__dirname, '..');
 const CO = (TS.find(a => a.startsWith('--co=')) || '').slice(5), CS = CO ? [CO] : ['360x640', '390x844', '412x915'], nghi = ms => new Promise(r => setTimeout(r, ms));
 const LOAI = { js: 'text/javascript', css: 'text/css', html: 'text/html', webp: 'image/webp', woff2: 'font/woff2', json: 'application/json', m4a: 'audio/mp4' }; let loi = 0; const dat = (ok, t) => { console.log((ok ? '  ok   ' : '  LỖI  ') + t); if (!ok) { loi++; process.exitCode = 1; } };
 const may = http.createServer((q, r) => { const f = path.join(GOC, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': LOAI[path.extname(f).slice(1)] || 'application/octet-stream', 'cache-control': 'no-store' }); r.end(e ? '' : d); }); });
@@ -39,6 +39,27 @@ async function phim(i) {
   await T.js(`(()=>{const g=SLICE.g;g.qua.length=0;g.cho.length=0;g.tw=99;g.w=3})()`); await nghi(900); await T.anh('trum-1'); for (let k = 0; k < 9; k++) { await T.js(`(()=>{const g=SLICE.g,a=${k}*.7;SLICE.R.slash(g,225-Math.cos(a)*90,430-Math.sin(a)*90,225+Math.cos(a)*90,430+Math.sin(a)*90,.05)})()`); if (k === 3) await T.anh('trum-2'); await nghi(50); } for (let k = 3; k < 6; k++) { await T.anh('trum-' + k); await nghi(80); }
   dat(!T.log.length, 'phim không lỗi console ' + T.log.slice(0, 3).join(' | ')); T.tat();
 }
+async function qua(i) {                                       // bảng quả: nguyên quả rồi hai nửa vừa cắt
+  const T = await trang(i); await T.mo('390x844', '?seed=9'); await T.js(`document.getElementById('goBtn').click()`); await nghi(200);
+  const xep = `(()=>{const g=SLICE.g;g.next=1e9;g.cho.length=0;g.qua.length=0;Object.keys(SLICE.R.QUA).forEach((k,i)=>g.qua.push({id:++g.id+7000,loai:k,r:SLICE.R.QUA[k].r,x:90+(i%3)*135,y:300+Math.floor(i/3)*135,vx:0,vy:50,vr:.2,nut:k==='xiem'?-9:0}))})()`;
+  await T.js(xep); await nghi(50); await T.anh('qua-1'); await T.js(xep); await nghi(400); await T.js(xep); await nghi(30); await T.anh('qua-2');
+  await T.js(xep); await T.js(`(()=>{const R=SLICE.R,g=SLICE.g;for(const q of g.qua.slice()){R.slash(g,q.x-60,q.y-18,q.x+60,q.y+18,.02);R.endStroke(g)}})()`); await nghi(110); await T.anh('qua-3'); await nghi(60); await T.anh('qua-4');
+  dat(!T.log.length, 'bảng quả không lỗi console ' + T.log.slice(0, 3).join(' | ')); T.tat();
+}
+async function chedo(i) {                                     // đường đi thật: hướng dẫn lần đầu, 60 giây, Thử thách ngày một lượt, Vàng vào ví, tiếng tải được
+  const T = await trang(i); await T.mo('390x844', ''); const bam = t => T.js(`(()=>{const b=[...document.querySelectorAll('#overlay button')].find(b=>b.offsetParent&&b.textContent.trim().toUpperCase()===${JSON.stringify(t.toUpperCase())});if(!b)return false;b.click();return true})()`);
+  await T.js(`localStorage.removeItem('lpSliceState')`); await T.mo('390x844', '');
+  dat(await bam('Bắt đầu'), 'có nút Bắt đầu'); await nghi(300); dat(await T.js(`!SLICE.g`), 'lần đầu mở hướng dẫn trước');
+  for (const t of ['Tiếp', 'Tiếp', 'Xong']) { dat(await bam(t), 'hướng dẫn: ' + t); await nghi(420); }
+  dat(await T.js(`!!SLICE.g && SLICE.g.mode==='votan'`), 'xong hướng dẫn thì vào ván');
+  const chon = k => T.js(`(()=>{const b=[...document.querySelectorAll('#overlay button')].find(b=>b.textContent.includes(${JSON.stringify(k)}));if(b)b.click();return !!b})()`);
+  await T.mo('390x844', ''); dat(await chon('60 giây'), 'chọn 60 giây'); await nghi(200); await bam('Bắt đầu'); await nghi(1500); dat(await T.js(`SLICE.g.mode==='gio' && +document.getElementById('gio').textContent>=57`), '60 giây có đồng hồ'); await T.anh('gio');
+  const vi = `(JSON.parse(localStorage.lpSharedWallet||'{}').gold||0)`; const v0 = await T.js(vi) || 5; await T.js(`SLICE.g.diem=2000;SLICE.g.con=.05`); await nghi(1800); await T.anh('gio-het'); dat(await T.js(vi) === v0 + 2, '60 giây 2.000 điểm được 2 Vàng vào ví (' + v0 + ' → ' + await T.js(vi) + ')');
+  await T.mo('390x844', ''); await chon('Thử thách ngày'); await nghi(200); await bam('Bắt đầu'); await nghi(500); dat(await T.js(`SLICE.g&&SLICE.g.mode==='ngay'`), 'vào Thử thách ngày');
+  await T.mo('390x844', ''); await chon('Thử thách ngày'); await nghi(200); dat(await T.js(`document.getElementById('goBtn').disabled||!/BẮT ĐẦU/i.test(document.getElementById('goBtn').textContent)`), 'bỏ dở Thử thách ngày rồi quay lại: hết lượt');
+  dat(await T.js(`fetch('audio/tieng.m4a').then(r=>r.arrayBuffer()).then(b=>new OfflineAudioContext(1,44100,44100).decodeAudioData(b)).then(b=>Object.values(SLICE_TIENG.v).flat().every(v=>v[0]+v[1]<=b.duration+.1))`), 'tiếng giải mã được, đủ độ dài');
+  dat(!T.log.length, 'chế độ không lỗi console ' + T.log.slice(0, 3).join(' | ')); T.tat();
+}
 async function vuot(i) {
   const T = await trang(i), k = 390 / 450; await T.mo('390x844', '?seed=9&vet=900'); const H = await T.js(`parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sh'))`), px = (x, y) => ({ x: x * k, y: 844 / 2 + (H / 2 - y) * k });
   const keo = async (x0, y0, x1, y1, n = 6) => { await T.goi('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [px(x0, y0)] }); for (let j = 1; j <= n; j++) await T.goi('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [px(x0 + (x1 - x0) * j / n, y0 + (y1 - y0) * j / n)] }); await T.goi('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); };
@@ -53,10 +74,10 @@ async function vuot(i) {
 }
 async function nhip(i) {
   const T = await trang(i); for (const cham of [1, 4]) { await T.goi('Emulation.setCPUThrottlingRate', { rate: 1 }); await T.mo('390x844', '?seed=5&dot=12&phep=song,song,lua,lua,set,set,rong&tay=1&fps=1'); await T.goi('Emulation.setCPUThrottlingRate', { rate: cham }); await T.js(`document.getElementById('goBtn').click()`); await nghi(1500);
-    const r = await T.js(`new Promise(ok=>{const a=[];let l=performance.now(),b=l;const f=t=>{SLICE.g.tim=3;a.push(t-l);l=t;t-b<12000?requestAnimationFrame(f):ok(a.slice(2))};requestAnimationFrame(f)})`); const s = r.slice().sort((x, y) => x - y); console.log(`  nhịp CPU chậm ${cham} lần: ${(1000 * r.length / r.reduce((x, y) => x + y, 0)).toFixed(0)} khung/giây, 99% khung dưới ${s[s.length * .99 | 0].toFixed(1)} ms, dài nhất ${s[s.length - 1].toFixed(0)} ms, ${await T.js('SLICE.rd.info.render.calls')} lệnh vẽ, ${await T.js('SLICE.rd.info.memory.geometries')} khối; card ${await T.js(`(()=>{const g=SLICE.rd.getContext(),e=g.getExtension('WEBGL_debug_renderer_info');return e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'?'})()`)}`); }
+    const r = await T.js(`new Promise(ok=>{const a=[];let l=performance.now(),b=l;const f=t=>{SLICE.g.tim=3;a.push(t-l);l=t;t-b<12000?requestAnimationFrame(f):ok(a.slice(2))};requestAnimationFrame(f)})`); const s = r.slice().sort((x, y) => x - y); console.log(`  nhịp CPU chậm ${cham} lần: ${(1000 * r.length / r.reduce((x, y) => x + y, 0)).toFixed(0)} khung/giây, 99% khung dưới ${s[s.length * .99 | 0].toFixed(1)} ms, dài nhất ${s[s.length - 1].toFixed(0)} ms (ở khung ${r.indexOf(s[s.length - 1])}/${r.length}), ${r.filter(x => x > 30).length} khung trên 30 ms, ${await T.js('SLICE.rd.info.render.calls')} lệnh vẽ, ${await T.js('SLICE.rd.info.memory.geometries')} khối; card ${await T.js(`(()=>{const g=SLICE.rd.getContext(),e=g.getExtension('WEBGL_debug_renderer_info');return e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'?'})()`)}`); }
   dat(!T.log.length, 'nhịp không lỗi console ' + T.log.slice(0, 3).join(' | ')); T.tat();
 }
 may.listen(0, '127.0.0.1', async () => {
-  fs.mkdirSync(OUT, { recursive: true }); const v = []; let i = 0; if (lam.includes('man')) for (const c of CS) v.push(man(i++, c)); if (lam.includes('phim')) v.push(phim(i++)); if (lam.includes('vuot')) v.push(vuot(i++));
+  fs.mkdirSync(OUT, { recursive: true }); const v = []; let i = 0; if (lam.includes('man')) for (const c of CS) v.push(man(i++, c)); if (lam.includes('chedo')) v.push(chedo(i++)); if (lam.includes('qua')) v.push(qua(i++)); if (lam.includes('phim')) v.push(phim(i++)); if (lam.includes('vuot')) v.push(vuot(i++));
   for (const r of await Promise.allSettled(v)) if (r.status === 'rejected') dat(false, r.reason.stack); if (lam.includes('nhip')) await nhip(9).catch(e => dat(false, e.stack)); console.log(loi ? loi + ' mục hỏng' : 'Đạt hết'); process.exit(loi ? 1 : 0);
 });
