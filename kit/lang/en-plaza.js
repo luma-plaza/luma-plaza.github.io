@@ -75,7 +75,7 @@ LpLang.add({
   "Xếp hình · Xóa dòng · Đổi Vàng": "Stack · Clear lines · Earn Gold",
   "Xếp khối rơi, xóa dòng liên tiếp, đạt mốc điểm là nhận ngay Vàng chung toàn Plaza (tối đa 100 Vàng mỗi ngày).": "Stack falling blocks, chain line clears, and hit score milestones for instant Plaza Gold (up to 100 Gold a day).",
   "Bơi vô tận · Né lưới · Đổi Vàng": "Endless swim · Dodge nets · Earn Gold",
-  "Điều khiển cá lao đi dưới đại dương, vuốt đổi làn, nhảy qua san hô, lặn dưới lưới. Cá nuôi trong Hồ Cá có kỹ năng riêng. Đạt mốc quãng đường là nhận Vàng chung (tối đa 100 Vàng mỗi ngày).": "Steer a fish racing through the ocean: swipe to change lanes, leap over coral, dive under nets. Fish raised in the Reef have their own skills. Hit distance milestones for Plaza Gold (up to 100 Gold a day).",
+  "Điều khiển cá lao đi dưới đại dương, vuốt đổi làn, nhảy qua san hô, lặn dưới lưới. Cá nuôi trong Hồ Cá có kỹ năng riêng. Chế độ nào cũng có Vàng chung (tối đa 100 Vàng mỗi ngày).": "Steer a fish racing through the ocean: swipe to change lanes, leap over coral, dive under nets. Fish raised in the Reef have their own skills. Every mode earns shared Gold (up to 100 Gold a day).",
   "LUMA Hồ Cá": "LUMA Reef",
   "LUMA Reef · Nuôi cá · Săn biến dị": "LUMA Reef · Raise fish · Hunt mutations",
   "Ghép kẹo · 40 màn · Đổi Vàng": "Match-3 · 40 levels · Earn Gold",

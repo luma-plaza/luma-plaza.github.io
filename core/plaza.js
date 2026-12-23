@@ -60,7 +60,7 @@
       id: 'swim',
       name: 'LUMA Swim',
       sub: 'Bơi vô tận · Né lưới · Đổi Vàng',
-      desc: 'Điều khiển cá lao đi dưới đại dương, vuốt đổi làn, nhảy qua san hô, lặn dưới lưới. Cá nuôi trong Hồ Cá có kỹ năng riêng. Đạt mốc quãng đường là nhận Vàng chung (tối đa 100 Vàng mỗi ngày).',
+      desc: 'Điều khiển cá lao đi dưới đại dương, vuốt đổi làn, nhảy qua san hô, lặn dưới lưới. Cá nuôi trong Hồ Cá có kỹ năng riêng. Chế độ nào cũng có Vàng chung (tối đa 100 Vàng mỗi ngày).',
       status: 'live',
       badge: 'Đang mở',
       accent: 'blue',
