@@ -693,8 +693,10 @@ html body .rvl:not(.ready) .rvGo:not(#_#_#_#_#_#_){opacity:0!important;visibilit
 /* ===== Cá đói thèm món gì, ăn no (22/12/2026) ===== */
 #feedAll>span{display:inline-flex;align-items:center;gap:2px}#feedAll>span+span{margin-left:8px}
 #feedAll .fdI{width:34px;height:34px;filter:drop-shadow(0 2px 3px #000b)}#feedAll .thieu b{color:#ff9d90}
-.swimFish.isHungry .fTag{left:50%;translate:-50% 0;bottom:-20px;filter:none}
-.swimFish.isHungry .fTag .fdI{display:block;width:30px;height:30px;filter:drop-shadow(0 0 5px #fff6cf) drop-shadow(0 2px 3px #000a);animation:them 1.5s ease-in-out infinite}
+.swimFish.isHungry .fTag{left:50%;translate:-50% 0;bottom:-13px;filter:none}
+/* món cá thèm: nhỏ, hơi trong, không quầng sáng, để khỏi lẫn với mồi thật đang rơi (28px, có quầng vàng) */
+.swimFish.isHungry .fTag .fdI{display:block;width:17px;height:17px;opacity:.82;filter:saturate(.75) drop-shadow(0 1px 2px #000b);animation:them 1.5s ease-in-out infinite}
+#tankWrap{touch-action:pan-y}   /* vuốt ngang trong bể để đổi bể */
 @keyframes them{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.12)}}
 .fBar .fdI{width:20px;height:20px;margin:0 3px}
 .fdChip.can .portion i{animation:them 1.5s ease-in-out infinite;filter:drop-shadow(0 0 7px #ffe28a) drop-shadow(0 2px 3px #0008)}

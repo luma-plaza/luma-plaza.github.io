@@ -361,6 +361,7 @@ LpLang.add({
   "Pha lê · Đổi màu tinh thể": "Crystal · Shifting crystal colors",
   "Pha lê · Kéo để di chuyển": "Crystal · Drag to move",
   // mua, mở cá, cá thèm ăn
+  "{0} chưa mở.": "{0} is still locked.",
   "MUA CÁ": "BUY FISH",
   "Bán {0}": "Sells {0}",
   "Có thể ra màu hiếm, bán tới ×8": "May hatch a rare color worth up to ×8",
