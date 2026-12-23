@@ -132,11 +132,18 @@
     { id: 'parrot-none', slot: 'parrot', tier: 1, name: 'Không nuôi vẹt', gold: 0, desc: 'Cọc đậu cạnh quầy để trống.' },
     { id: 'pet-parrot', slot: 'parrot', tier: 3, name: 'Vẹt lam vàng', gold: 320, ra: '2026-12-23', desc: 'Đậu cạnh quầy Shop trong Sảnh 3D, chạm vào thì vỗ cánh.' },
     { id: 'cat-none', slot: 'cat', tier: 1, name: 'Không nuôi mèo', gold: 0, desc: 'Sofa chỉ có gối.' },
-    { id: 'pet-cat', slot: 'cat', tier: 4, name: 'Mèo đen', gold: 650, ra: '2026-12-23', desc: 'Nằm trên sofa trong Sảnh 3D, chạm vào thì ngẩng đầu vẫy đuôi.' }
+    { id: 'pet-cat', slot: 'cat', tier: 4, name: 'Mèo đen', gold: 650, ra: '2026-12-23', desc: 'Nằm trên sofa trong Sảnh 3D, chạm vào thì ngẩng đầu vẫy đuôi.' },
+    // nhắn tin bạn bè (plaza/nhan-tin.js, máy chủ server/src/friends.js): kiểu bong bóng đeo một, gói nhãn dán mua là có
+    { id: 'bubble-none', slot: 'bubble', tier: 1, name: 'Chữ nổi', gold: 0, desc: 'Tin nhắn hiện như bình thường.' },
+    { id: 'bubble-night', slot: 'bubble', tier: 1, name: 'Bong bóng Đêm', gold: 40, ra: '2026-12-23', desc: 'Nền lam đêm viền sáng, người nhận cũng thấy.' },
+    { id: 'bubble-velvet', slot: 'bubble', tier: 2, name: 'Bong bóng Nhung đỏ', gold: 110, ra: '2026-12-23', desc: 'Nhung rượu vang viền chỉ vàng, người nhận cũng thấy.' },
+    { id: 'bubble-pearl', slot: 'bubble', tier: 2, name: 'Bong bóng Ngọc trai', gold: 120, ra: '2026-12-23', desc: 'Ngọc trai sáng ánh hồng xanh, người nhận cũng thấy.' },
+    { id: 'stk-cat', slot: 'sticker', tier: 2, name: 'Nhãn dán Mèo đen', gold: 110, ra: '2026-12-23', desc: 'Sáu nhãn dán mèo đen để gửi bạn bè.' },
+    { id: 'stk-parrot', slot: 'sticker', tier: 3, name: 'Nhãn dán Vẹt và Mèo', gold: 280, ra: '2026-12-23', desc: 'Tám nhãn dán vẹt lam vàng, có cả mèo đen, để gửi bạn bè.' }
   ].forEach(function (c) { COSMETIC.push(c); });
-  var PLAZA = ['frame', 'card', 'avatar', 'title', 'music', 'room', 'parrot', 'cat'];     // các loại món thuộc Shop Plaza
+  var PLAZA = ['frame', 'card', 'avatar', 'title', 'music', 'room', 'parrot', 'cat', 'bubble', 'sticker'];     // các loại món thuộc Shop Plaza
   var isPlaza = function (c) { return !!c && PLAZA.indexOf(c.slot) >= 0; };
-  var DEFAULT = { back: 'back-classic', felt: 'felt-stone', frame: 'frame-rank', chip: 'chip-classic', card: 'card-none', title: 'title-none', music: 'nhac-plaza', room: 'room-none', parrot: 'parrot-none', cat: 'cat-none' };   // ảnh đại diện nằm ở lpAvatar, không ở đây
+  var DEFAULT = { back: 'back-classic', felt: 'felt-stone', frame: 'frame-rank', chip: 'chip-classic', card: 'card-none', title: 'title-none', music: 'nhac-plaza', room: 'room-none', parrot: 'parrot-none', cat: 'cat-none', bubble: 'bubble-none' };   // ảnh đại diện nằm ở lpAvatar, không ở đây
   // bộ trọn gói: mua cả bộ rẻ hơn BUNDLE_OFF (chỉ tính món chưa có)
   var BUNDLES = [
     { id: 'b-night', tier: 4, name: 'Bộ Hoàng kim Đêm', items: ['felt-onyx', 'back-ruby', 'chip-obsidian'] },
@@ -245,6 +252,13 @@
     if (day && featured(day).indexOf(id) >= 0) return { cur: 'gold', n: Math.round(it.gold * (1 - FEAT_OFF)), was: it.gold };
     return { cur: 'gold', n: it.gold, was: 0 };
   }
+  // nhãn dán: mã → gói và chữ đi kèm (chữ này cũng là tin thay thế cho máy khách cũ). Hình: img/stk/<mã>.webp (tools/ve-nhan-dan.js)
+  var STICKER = {};
+  [['stk-cat', [['meo-chao', 'Chào bạn'], ['meo-thuong', 'Thương ghê'], ['meo-ngu', 'Ngủ ngon'], ['meo-ua', 'Ủa?'], ['meo-gg', 'GG'], ['meo-buon', 'Buồn ghê']]],
+    ['stk-parrot', [['vet-vao', 'Vào chơi!'], ['vet-hay', 'Hay quá!'], ['vet-doi', 'Đợi xíu'], ['vet-haha', 'Haha'], ['vet-dinh', 'Đỉnh quá'], ['vet-bye', 'Tạm biệt'], ['doi-choi', 'Chơi tiếp!'], ['doi-on', 'Cảm ơn nhé']]]]
+    .forEach(function (g) { g[1].forEach(function (x) { STICKER[x[0]] = { pack: g[0], name: x[1] }; }); });
+  function sticker(k) { return typeof k === 'string' && Object.prototype.hasOwnProperty.call(STICKER, k) ? STICKER[k] : null; }
+  function bubble(k) { var it = typeof k === 'string' && item(k); return it && it.slot === 'bubble' && k !== DEFAULT.bubble ? k : ''; }
   function buy(s, id, day) {
     var it = item(id); if (!it) return 'Không có món này'; if (owns(s, id)) return 'Đã có';
     if (it.cho) return 'Món này chưa bán';
@@ -418,7 +432,7 @@
       return s;
     } catch (e) { return fresh(); }
   }
-  return { fresh: fresh, login: login, bailout: bailout, spendChips: spendChips, addChips: addChips, addGold: addGold, spendGold: spendGold, exchange: exchange, EXCHANGE: EXCHANGE, GEM_CHIPS: GEM_CHIPS, migrate: migrate, throwItem: throwItem, throwCost: throwCost, buy: buy, equip: equip, unequip: unequip, frameOf: frameOf, look: look, cleanLook: cleanLook, frameSee: frameSee, botLook: botLook, weekly: weekly, isNew: isNew, isPlaza: isPlaza, gift: gift, giftable: giftable, bundleReady: bundleReady, PBUNDLES: PBUNDLES, PLAZA: PLAZA, owns: owns, item: item, price: price, featured: featured, bundle: bundle, bundlePrice: bundlePrice, buyBundle: buyBundle, TIERS: TIERS, BUNDLES: BUNDLES, FEAT_OFF: FEAT_OFF, BUNDLE_OFF: BUNDLE_OFF,
+  return { STICKER: STICKER, sticker: sticker, bubble: bubble, fresh: fresh, login: login, bailout: bailout, spendChips: spendChips, addChips: addChips, addGold: addGold, spendGold: spendGold, exchange: exchange, EXCHANGE: EXCHANGE, GEM_CHIPS: GEM_CHIPS, migrate: migrate, throwItem: throwItem, throwCost: throwCost, buy: buy, equip: equip, unequip: unequip, frameOf: frameOf, look: look, cleanLook: cleanLook, frameSee: frameSee, botLook: botLook, weekly: weekly, isNew: isNew, isPlaza: isPlaza, gift: gift, giftable: giftable, bundleReady: bundleReady, PBUNDLES: PBUNDLES, PLAZA: PLAZA, owns: owns, item: item, price: price, featured: featured, bundle: bundle, bundlePrice: bundlePrice, buyBundle: buyBundle, TIERS: TIERS, BUNDLES: BUNDLES, FEAT_OFF: FEAT_OFF, BUNDLE_OFF: BUNDLE_OFF,
     record: record, quests: quests, chestLeft: chestLeft, openChest: openChest, spin: spin, slotEval: slotEval, slotFree: slotFree,
     emotes: emotes, EMO: EMO, guess: guess, guessFree: guessFree, GUESS: GUESS, weekId: weekId, seeded: seeded, CHEST: CHEST, SLOT: SLOT,
      claim: claim, pack: pack, unpack: unpack,

@@ -13,7 +13,12 @@
     room: '<path d="M6 11V8a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v3M3 13a2 2 0 0 1 4 0v1.500h10V13a2 2 0 0 1 4 0v5H3zM5.500 18v2M18.500 18v2"/>',
     phat: '<path d="M8 5l11 7-11 7z"/>', dung: '<path d="M8 5v14M16 5v14"/>' };
   const ic = n => `<svg class="lpic" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
-  const TAB = [['sao', 'Nổi bật'], ['frame', 'Khung'], ['card', 'Thẻ tên'], ['avatar', 'Ảnh đại diện'], ['title', 'Danh hiệu'], ['music', 'Nhạc sảnh'], ['room', 'Nội thất'], ['bo', 'Trọn bộ']];
+  const TAB = [['sao', 'Nổi bật'], ['frame', 'Khung'], ['card', 'Thẻ tên'], ['avatar', 'Ảnh đại diện'], ['title', 'Danh hiệu'], ['room', 'Sảnh'], ['chat', 'Nhắn tin'], ['bo', 'Trọn bộ']];
+  // hai tab gộp nhiều loại, mỗi loại một đoạn có tên: Sảnh (nhạc, nội thất, thú nuôi), Nhắn tin (nhãn dán, bong bóng)
+  const NHOM = { room: [['Nhạc sảnh', ['music']], ['Nội thất', ['room']], ['Thú nuôi', ['parrot', 'cat']]], chat: [['Nhãn dán', ['sticker']], ['Bong bóng', ['bubble']]] };
+  const tabCua = slot => Object.keys(NHOM).find(t => NHOM[t].some(n => n[1].includes(slot))) || slot;
+  const nhanCua = goi => Object.keys(ECO.STICKER).filter(k => ECO.STICKER[k].pack === goi), anhNhan = k => `<img src="${ANH}stk/${k}.webp" alt="${ECO.STICKER[k].name}" draggable="false">`;
+  const bongMau = (id, chu) => `<i class="kBong ${id === 'bubble-none' ? '' : id}">${chu}</i>`;
   let X = null, chon = '', tab = 'sao', ban = false, nghe = '';
 
   const docVi = () => ECO.unpack(X.ls.get('lpWallet') || 'null'), ghiVi = w => X.ls.set('lpWallet', ECO.pack(w));
@@ -24,7 +29,8 @@
   const dang = (w, slot) => slot === 'avatar' ? 'av-' + (X.ls.get('lpAvatar') || 'p1') : slot === 'frame' && ECO.item(w.eq.frame).unlock === 'rank' ? 'frame-rank' : w.eq[slot];
   const bay = c => !c.cho && c.unlock !== 'rank';
   const THU = ['parrot', 'cat'], laThu = slot => THU.includes(slot), phongAnh = slot => slot === 'room' || laThu(slot);      // thú nuôi nằm chung tab Nội thất, mỗi con một ô bật/cất riêng
-  const LIST = slot => { if (slot === 'room') return rieng('room').concat(THU.flatMap(rieng).filter(c => !/-none$/.test(c.id))); return rieng(slot); };
+  const trongDoan = s => laThu(s) ? rieng(s).filter(c => !/-none$/.test(c.id)) : rieng(s);
+  const LIST = slot => NHOM[slot] ? NHOM[slot].flatMap(n => n[1].flatMap(trongDoan)) : rieng(slot);
   const rieng = slot => { const w = docVi(), hang = c => c.id === ECO.DEFAULT[slot] ? -2 : /-none$/.test(c.id) ? -1 : ECO.owns(w, c.id) ? c.gold < 0 ? 0 : c.gold / 1e4 : c.gold < 0 ? 1e6 + c.tier : c.gold; return ECO.COSMETIC.filter(c => c.slot === slot && bay(c)).sort((a, b) => hang(a) - hang(b)); };
   const BO = () => ECO.PBUNDLES.filter(ECO.bundleReady), coTab = k => k === 'sao' || (k === 'bo' ? BO().length : LIST(k).length > 1);
   const gia = id => { if (laBo(id)) { const p = ECO.bundlePrice(docVi(), id); return p.left ? { n: p.n, was: p.was } : { n: 0, was: 0 }; } return ECO.price(id, ngay()); };
@@ -42,6 +48,8 @@
     if (c.slot === 'avatar') return nguoi(LumaDeo.anh(art(id)), '', 'tron');
     if (c.slot === 'card') return `<i class="kThe${id === 'card-none' ? ' khong' : ''}"${id === 'card-none' ? '' : ` style="background-image:url(${LumaDeo.the(id)})"`}></i>`;
     if (phongAnh(c.slot)) return `<i class="kPhong" style="background-image:url(${anhPhong(id)})"></i>`;
+    if (c.slot === 'sticker') return `<i class="kNhan">${nhanCua(id).slice(0, 4).map(anhNhan).join('')}</i>`;
+    if (c.slot === 'bubble') return `<span class="kBongO">${bongMau(id, 'Chào bạn')}</span>`;
     if (c.slot === 'music') return `<i class="kDia${nghe === id ? ' quay' : ''} ${id}"></i>`;
     return `<i class="kHieu${id === 'title-none' ? ' khong' : ''}">${LpIc({ regular: 'home', host: 'chat', diver: 'anchor', tank: 'fish', stack: 'cube', candy: 'star', bluff: 'moon', sprint: 'bolt', champ: 'trophy' }[id.slice(6)] || 'crown')}</i>`;
   }
@@ -57,6 +65,9 @@
   // ---------- hồ sơ mặc thử ở đầu bảng ----------
   function veToi(w) {
     if (!laBo(chon) && phongAnh(ECO.item(chon).slot)) { $('spMe').className = 'spMe phong'; $('spMe').innerHTML = `<img src="${anhPhong(chon)}" alt="" draggable="false">`; return; }       // nội thất, thú nuôi: xem ảnh chụp thay cho hồ sơ mặc thử
+    const mot = !laBo(chon) && ECO.item(chon).slot;
+    if (mot === 'sticker') { $('spMe').className = 'spMe nhan'; $('spMe').innerHTML = nhanCua(chon).map(anhNhan).join(''); return; }
+    if (mot === 'bubble') { $('spMe').className = 'spMe bong'; $('spMe').innerHTML = bongMau(chon, 'Tối nay vào chơi không?') + bongMau(chon, 'Vào liền, đợi mình chút!'); return; }
     const thu = {}; (laBo(chon) ? ECO.bundle(chon).items : [chon]).forEach(k => { const c = ECO.item(k); if (c) thu[c.slot] = k; });
     const the = LumaDeo.the(thu.card || w.eq.card), hieu = LumaDeo.hieu(thu.title || w.eq.title), anh = thu.avatar && LumaDeo.anh(art(thu.avatar)) || X.anh();
     $('spMe').className = 'spMe' + (the ? ' co' : ''); $('spMe').style.setProperty('--the', the ? `url(${the})` : 'none');
@@ -87,7 +98,7 @@
     const c = mon(chon), daCo = co(w, chon), deo = !laBo(chon) && chon === dang(w, c.slot), phong = phongAnh(c.slot), p = daCo ? null : gia(chon), tt = !daCo && !laBo(chon) ? thanhTuu(c) : null, nhac = c.slot === 'music', qua = quaDuoc(w, chon);
     $('spGold').textContent = X.fmt(X.st().gold); veToi(w);
     const cat = deo && laThu(c.slot);       // thú nuôi đang dùng thì nút là cất đi (chữ nổi, không phải nút vàng)
-    const nut = cat ? '<button type="button" class="spCat" id="spGo">CẤT ĐI</button>' : deo ? `<p class="spDeo">✓ ${nhac ? 'Đang phát' : phong ? 'Đang dùng' : 'Đang đeo'}</p>` : laBo(chon) && daCo ? '<p class="spDeo">✓ Đã có cả bộ</p>' : daCo ? `<button class="gold" id="spGo">${nhac || phong ? 'DÙNG' : 'ĐEO'}</button>`
+    const nut = cat ? '<button type="button" class="spCat" id="spGo">CẤT ĐI</button>' : daCo && c.slot === 'sticker' ? '<p class="spDeo">✓ Đã có, dùng trong nhắn tin</p>' : deo ? `<p class="spDeo">✓ ${nhac ? 'Đang phát' : phong ? 'Đang dùng' : 'Đang đeo'}</p>` : laBo(chon) && daCo ? '<p class="spDeo">✓ Đã có cả bộ</p>' : daCo ? `<button class="gold" id="spGo">${nhac || phong ? 'DÙNG' : 'ĐEO'}</button>`
       : qua ? '<button class="gold" id="spGo">NHẬN QUÀ</button>' : p.n > 0 ? `<button class="gold" id="spGo"><i class="goldI"></i>${so(p.n)}${p.was > p.n ? `<s>${so(p.was)}</s>` : ''} · MUA</button>` : '';
     const phu = (nhac ? `<button type="button" class="spN" id="spNghe" aria-label="Nghe thử" aria-pressed="${nghe === chon}">${ic(nghe === chon ? 'dung' : 'phat')}</button>` : '') + (p && p.n > 0 && !qua ? `<button type="button" class="spN${mt === chon ? ' on' : ''}" id="spMuon" aria-label="Món muốn có" aria-pressed="${mt === chon}">${ic('sao')}</button>` : '');
     $('spXem').className = 't' + c.tier;
@@ -102,7 +113,8 @@
       const het = 7 - (Math.floor(Date.now() / 864e5) + 3) % 7, dich = ECO.COSMETIC.filter(x => x.ach && bay(x) && !ECO.owns(w, x.id)).map(x => ({ x, a: thanhTuu(x) })).filter(z => z.a).sort((a, b) => b.a.prog / b.a.n - a.a.prog / a.a.n).slice(0, 5).map(z => z.x.id);
       L.innerHTML = (mt ? `<div class="dsec"><span>Món muốn có</span></div><button type="button" class="spMt" data-k="${mt}">${hinh(mt)}<p><b>${X.esc(mon(mt).name)}</b><i style="--p:${Math.min(100, Math.floor(100 * (X.st().gold || 0) / gia(mt).n))}%"></i><small>${conThieu(mt) || '<span>Đủ Vàng rồi, mua được ngay.</span>'}</small></p></button>` : '')
         + ke('Giảm giá tuần này', `còn ${het} ngày`, tuan) + ke('Mới lên kệ', 'giảm 20%', moi) + ke('Trọn bộ', 'rẻ hơn 20%', BO().map(b => b.id).filter(k => !co(w, k))) + ke('Sắp mở được', 'không bán', dich);
-    } else L.innerHTML = (tab === 'bo' ? BO().map(b => b.id) : LIST(tab).map(x => x.id)).map(k => o(w, k)).join('') + (tab === 'avatar' ? '<p class="spGhi">Ảnh miễn phí nằm ở Hồ sơ.</p>' : '');
+    } else if (NHOM[tab]) L.innerHTML = NHOM[tab].map(n => `<div class="dsec"><span>${n[0]}</span></div>` + n[1].flatMap(trongDoan).map(x => o(w, x.id)).join('')).join('');
+    else L.innerHTML = (tab === 'bo' ? BO().map(b => b.id) : LIST(tab).map(x => x.id)).map(k => o(w, k)).join('') + (tab === 'avatar' ? '<p class="spGhi">Ảnh miễn phí nằm ở Hồ sơ.</p>' : '');
     L.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { chon = b.dataset.k; if (nghe && nghe !== chon) ngheThu(''); veLai(); });
     $('spTab').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; if (nghe) ngheThu(''); if (tab !== 'sao') chon = tab === 'bo' ? BO()[0].id : LIST(tab).some(x => x.id === dang(w, tab)) ? dang(w, tab) : LIST(tab)[0].id; paint(); L.scrollTop = 0; });
     if ($('spGo')) $('spGo').onclick = () => { if (ban) return; if (cat) deoVao([c.slot + '-none']); else if (daCo) deoVao([chon]); else if (qua) giaoDich('gift', chon); else mua(chon); };
@@ -127,7 +139,7 @@
 
   // ---------- đeo, mua ----------
   function xong() { X.paint(); veLai(); X.hoSo(); luuMay(); }
-  function mac(w, ds) { let e = null; ds.forEach(k => { const c = ECO.item(k); if (c.slot === 'avatar') X.ls.set('lpAvatar', art(k)); else e = ECO.equip(w, k) || e; }); return e; }
+  function mac(w, ds) { let e = null; ds.forEach(k => { const c = ECO.item(k); if (c.slot === 'avatar') X.ls.set('lpAvatar', art(k)); else if (c.slot !== 'sticker') e = ECO.equip(w, k) || e; }); return e; }
   function deoVao(ds) { const w = docVi(), e = mac(w, ds); if (e) return X.toast(e); ghiVi(w); if (nghe) ngheThu(''); datSanh(); xong(); }
   async function mua(id) {
     const c = mon(id), p = gia(id), v = X.st().gold || 0; if (v < p.n) { X.toast(`Thiếu ${X.fmt(p.n - v)} Vàng.`); return; }
@@ -149,7 +161,7 @@
       }
       mac(w, ds); ghiVi(w); X.saveSt();                                // ghi sau ví Card: số Vàng ở đây là số mới nhất
       if (nghe) ngheThu(''); datSanh(); if (X.ls.get('lpShopMuon') === id) X.ls.del('lpShopMuon');
-      LumaReward.show({ title: { frame: 'Khung ảnh mới', card: 'Thẻ tên mới', avatar: 'Ảnh đại diện mới', music: 'Đĩa nhạc mới', room: 'Nội thất mới', parrot: 'Thú nuôi mới', cat: 'Thú nuôi mới' }[c.slot] || 'Trọn bộ mới', name: c.name, tier: c.tier, art: c.slot === 'frame' ? `<img alt="" src="${src(id)}">` : `<span class="spQua">${hinh(id)}</span>` });
+      LumaReward.show({ title: { frame: 'Khung ảnh mới', card: 'Thẻ tên mới', avatar: 'Ảnh đại diện mới', music: 'Đĩa nhạc mới', room: 'Nội thất mới', parrot: 'Thú nuôi mới', cat: 'Thú nuôi mới', sticker: 'Nhãn dán mới', bubble: 'Bong bóng mới' }[c.slot] || 'Trọn bộ mới', name: c.name, tier: c.tier, art: c.slot === 'frame' ? `<img alt="" src="${src(id)}">` : `<span class="spQua">${hinh(id)}</span>` });
       xong();
     } catch (e) { if (e.message !== '401') X.toast('Chưa nối được máy chủ.'); }
     finally { ban = false; }

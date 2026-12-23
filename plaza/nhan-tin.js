@@ -6,11 +6,17 @@
   'use strict';
   const EM = ['❤️', '👏', '😂', '🔥', '😮', '👍'], QUICK = ['Chào bạn 👋', 'Vào chơi không?', 'Đợi mình chút', 'Hay quá!', 'GG', '👍'];
   const GAMES = [['blocks', 'LUMA BLOCKS'], ['bonbon', 'LUMA BONBON'], ['swim', 'LUMA SWIM'], ['reef', 'LUMA REEF'], ['poker', 'LUMA CARD']], GN = Object.fromEntries(GAMES);
-  const GAP = 5 * 60000, KEY = 'lpDm';
+  const GAP = 5 * 60000, KEY = 'lpDm', STK = new URL('../img/stk/', document.currentScript.src).href;
+  // nhãn dán và bong bóng mua ở Shop Plaza (danh mục: poker/core/economy.js). Mã lạ thì coi như tin thường
+  const stkOf = m => window.LP_ECO && LP_ECO.sticker(m.stk), bbOf = m => window.LP_ECO && !m.d && !m.g && !stkOf(m) && LP_ECO.bubble(m.bb) || '';
+  const viToi = () => window.LP_ECO ? LP_ECO.unpack(localStorage.getItem('lpWallet') || 'null') : null;
+  const nhanCo = () => { const w = viToi(); return w ? Object.keys(LP_ECO.STICKER).filter(k => LP_ECO.owns(w, LP_ECO.STICKER[k].pack)) : []; };
+  const imgStk = (k, ten) => `<img src="${STK}${k}.webp" alt="${ten}" draggable="false">`;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), T = x => (window.LpT ? LpT(x) : x);
   const svg = p => '<svg class="lpic" viewBox="0 0 24 24" aria-hidden="true">' + p + '</svg>';
   const IC = {
     send: svg('<path d="M12 20V5M6 11l6-6 6 6"/>'), down: svg('<path d="M12 4v15M6 13l6 6 6-6"/>'), x: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
+    stk: svg('<path d="M20 12a8 8 0 1 1-8-8c0 4.500 3.500 8 8 8z"/><path d="M12 4c4.500.500 7.500 3.500 8 8M8.500 14.500c1.800 1.800 4.700 1.800 6.500 0M8.800 10h.01"/>'),
     game: svg('<path d="M8 7h8a5 5 0 0 1 5 5.2c0 3-1 5.3-2.8 5.3-1.7 0-2.2-2.5-4-2.5H9.8c-1.8 0-2.3 2.5-4 2.5C4 17.5 3 15.2 3 12.2A5 5 0 0 1 8 7z"/><path d="M8.5 9.8v3.400M6.8 11.5h3.400M15.5 10.5h.01M17.5 12.8h.01"/>'),
     eye: svg('<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
     rep: svg('<path d="M10 6L4 12l6 6M4 12h9a7 7 0 0 1 7 7"/>'), copy: svg('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>'), undo: svg('<path d="M5 7h14M9.5 7V4.5h5V7M7 7l1 13h8l1-13"/>')
@@ -35,7 +41,7 @@
       <div class="dmMenu" hidden></div>
       <div class="dmRep" hidden><i>${IC.rep}</i><span data-noi18n></span><button type="button" data-a="norep" aria-label="Bỏ trả lời">${IC.x}</button></div>
       <div class="dmRow"></div>
-      <form class="dmForm"><button type="button" data-a="game" aria-label="Rủ chơi game">${IC.game}</button><textarea rows="1" maxlength="500" autocomplete="off" enterkeyhint="send"></textarea><button type="submit" data-a="send" aria-label="Gửi">${IC.send}</button></form>`;
+      <form class="dmForm"><button type="button" data-a="game" aria-label="Rủ chơi game">${IC.game}</button><button type="button" data-a="stks" aria-label="Nhãn dán" hidden>${IC.stk}</button><textarea rows="1" maxlength="500" autocomplete="off" enterkeyhint="send"></textarea><button type="submit" data-a="send" aria-label="Gửi">${IC.send}</button></form>`;
     D.host.appendChild(el);
     const inp = $('textarea'), log = $('.dmLog'); inp.placeholder = T('Nhắn tin…'); inp.setAttribute('aria-label', T('Nhắn tin'));
     inp.oninput = () => { grow(); S.d[cur] = inp.value; if (!inp.value) delete S.d[cur]; keep(); row(); if (inp.value && Date.now() - tySent > 2500) { tySent = Date.now(); D.live && D.live.send({ t: 'ty', c: cur }); } };
@@ -48,7 +54,8 @@
       const b = e.target.closest('[data-a]'), a = b && b.dataset.a;
       if (!b) { if (e.target.closest('a')) return; const m = e.target.closest('.dmM'); if (e.target.closest('.dmWho')) return D.profile(cur); if (m && e.target.closest('.dmB')) { const x = find(m.dataset.i); if (x && x.st === 2) return retry(x); return menu(x && x.i && !x.d && !('st' in x) && (!pick || pick.i !== x.i) ? x : null); } return menu(null); }
       if (a === 'back') lui(); else if (a === 'watch') D.watch(F); else if (a === 'down') bottom(true); else if (a === 'norep') { reply = null; rep(); }
-      else if (a === 'game') { tab = tab ? '' : 'game'; row(); } else if (a === 'invite') { tab = ''; push({ g: b.dataset.g, x: 'Rủ bạn chơi ' + GN[b.dataset.g] }); row(); }
+      else if (a === 'game' || a === 'stks') { const k = a === 'game' ? 'game' : 'stk', o = near(); tab = tab === k ? '' : k; row(); if (o) bottom(); }     // mở khay mà đang ở cuối thì vẫn thấy tin mới nhất
+      else if (a === 'stk') { const s = LP_ECO.sticker(b.dataset.k); tab = ''; if (s) push({ stk: b.dataset.k, x: 'Nhãn dán: ' + s.name }); row(); } else if (a === 'invite') { tab = ''; push({ g: b.dataset.g, x: 'Rủ bạn chơi ' + GN[b.dataset.g] }); row(); }
       else if (a === 'q') push({ x: b.textContent }); else if (a === 'play') D.play(b.dataset.g); else if (a === 'em') react(+b.dataset.e);
       else if (a === 'rep') { reply = pick; menu(null); rep(); inp.focus(); } else if (a === 'copy') copy(pick); else if (a === 'undo') undo(pick);
     };
@@ -80,6 +87,7 @@
     if (m.d) return '<em class="dmDel">Tin đã thu hồi</em>';
     const q = m.q ? `<q><b>${m.q.o ? 'Bạn' : `<span data-noi18n>${esc(F.name)}</span>`}</b><span data-noi18n>${esc(m.q.x)}</span></q>` : '';
     if (m.g && GN[m.g]) return `<span class="dmGame">${IC.game}<span>${m.o ? 'Bạn rủ chơi' : 'Rủ bạn chơi'} <b>${GN[m.g]}</b></span></span>`;
+    const s = stkOf(m); if (s) return q + `<span class="dmStk">${imgStk(m.stk, s.name)}<b>${s.name}</b></span>`;
     return q + `<span class="dmX${!q && bigEmoji(m.x) ? ' to' : ''}" data-noi18n>${link(m.x)}</span>`;
   }
   function paint(mode) {
@@ -90,21 +98,23 @@
       const first = day || line || !p || p.o !== m.o || m.t - p.t > GAP, last = !n || n.o !== m.o || n.t - m.t > GAP || dayN(n.t) !== dayN(m.t) || (unAt && n.i === unAt);
       if (day) h += `<div class="dmDay">${dayName(m.t)}</div>`; if (line) h += '<div class="dmNew"><span>Tin mới</span></div>';
       const e = [m.rt, m.rm].filter(x => x >= 0 && x < EM.length), st = 'st' in m ? (m.st === 2 ? '<small class="dmSt loi">Chưa gửi được. Chạm để gửi lại</small>' : '<small class="dmSt">Đang gửi…</small>') : i === lastMe ? `<small class="dmSt">${m.t <= rd ? 'Đã xem' : 'Đã gửi'}</small>` : '';
-      h += `<div class="dmM ${m.o ? 'me' : 'ban'}${first ? ' dau' : ''}${last ? ' cuoi' : ''}${fresh.has(m.i) ? ' vao' : ''}${pick && pick.i === m.i ? ' chon' : ''}${m.st === 0 ? ' cho' : ''}" data-i="${esc(m.i || '')}">${m.o ? '' : `<i class="dmAv"${last ? ` style="background-image:url(&quot;${esc(D.avatar(F.av))}&quot;)"` : ''}></i>`}<div class="dmB">${body(m)}${e.length ? `<span class="dmE" data-noi18n>${[...new Set(e)].map(x => EM[x]).join('')}</span>` : ''}</div>${m.g && !m.o && !m.d ? `<button type="button" data-a="play" data-g="${esc(m.g)}">Chơi</button>` : ''}${last ? `<time data-noi18n>${hour(m.t)}</time>` : ''}${st}</div>`;
+      h += `<div class="dmM ${m.o ? 'me' : 'ban'}${first ? ' dau' : ''}${last ? ' cuoi' : ''}${fresh.has(m.i) ? ' vao' : ''}${pick && pick.i === m.i ? ' chon' : ''}${m.st === 0 ? ' cho' : ''}" data-i="${esc(m.i || '')}">${m.o ? '' : `<i class="dmAv"${last ? ` style="background-image:url(&quot;${esc(D.avatar(F.av))}&quot;)"` : ''}></i>`}<div class="dmB${bbOf(m) ? ' ' + bbOf(m) : ''}">${body(m)}${e.length ? `<span class="dmE" data-noi18n>${[...new Set(e)].map(x => EM[x]).join('')}</span>` : ''}</div>${m.g && !m.o && !m.d ? `<button type="button" data-a="play" data-g="${esc(m.g)}">Chơi</button>` : ''}${last ? `<time data-noi18n>${hour(m.t)}</time>` : ''}${st}</div>`;
     });
     L.innerHTML = A.length ? h : `<p class="dmNo">${loaded ? 'Chưa có tin nhắn. Gửi lời chào nhé.' : 'Đang tải…'}</p>`; fresh.clear();
     if (mode === 'open' && unAt && $('.dmNew')) { L.scrollTop = $('.dmNew').offsetTop - 50; down(); } else if (stick || mode === 'end') bottom(); else down();
   }
   function row() {
     const r = $('.dmRow'), typing = !!$('textarea').value;
-    r.hidden = tab ? false : typing || !!reply || !!pick; r.className = 'dmRow' + (tab ? ' g' : ''); $('[data-a=game]').setAttribute('aria-pressed', !!tab); $('[data-a=send]').classList.toggle('co', typing);
+    const co = nhanCo(); $('[data-a=stks]').hidden = !co.length; $('[data-a=stks]').setAttribute('aria-pressed', tab === 'stk');
+    r.hidden = tab ? false : typing || !!reply || !!pick; r.className = 'dmRow' + (tab === 'game' ? ' g' : tab === 'stk' ? ' stk' : ''); $('[data-a=game]').setAttribute('aria-pressed', tab === 'game'); $('[data-a=send]').classList.toggle('co', typing);
+    if (tab === 'stk') { r.innerHTML = co.map(k => `<button type="button" data-a="stk" data-k="${k}" aria-label="${LP_ECO.STICKER[k].name}">${imgStk(k, '')}</button>`).join(''); return; }
     r.innerHTML = tab ? GAMES.map(g => `<button type="button" data-a="invite" data-g="${g[0]}" aria-label="Rủ chơi ${g[1]}">${g[1].slice(5)}</button>`).join('') : QUICK.map(q => `<button type="button" data-a="q">${q}</button>`).join('');
   }
   function rep() { $('.dmRep').hidden = !reply; if (reply) $('.dmRep span').textContent = reply.g ? T(reply.x) : reply.x; row(); }
   function menu(m) {
     if (!m && !pick) return; pick = m; const b = $('.dmMenu'); b.hidden = !m; el.querySelectorAll('.dmM').forEach(x => x.classList.toggle('chon', !!m && x.dataset.i === m.i)); row(); if (!m) return;
     b.innerHTML = '<div class="dmEm" data-noi18n>' + EM.map((e, i) => `<button type="button" data-a="em" data-e="${i}" aria-pressed="${m.rm === i}">${e}</button>`).join('') + '</div><div class="dmAc">' +
-      `<button type="button" data-a="rep">${IC.rep}<b>Trả lời</b></button><button type="button" data-a="copy">${IC.copy}<b>Sao chép</b></button>` + (m.o && Date.now() - m.t < 864e5 ? `<button type="button" data-a="undo">${IC.undo}<b>Thu hồi</b></button>` : '') + '</div>';
+      `<button type="button" data-a="rep">${IC.rep}<b>Trả lời</b></button>` + (m.stk ? '' : `<button type="button" data-a="copy">${IC.copy}<b>Sao chép</b></button>`) + (m.o && Date.now() - m.t < 864e5 ? `<button type="button" data-a="undo">${IC.undo}<b>Thu hồi</b></button>` : '') + '</div>';
     const x = el.querySelector('.dmM.chon'), l = $('.dmLog'); if (x && x.offsetTop + x.offsetHeight > l.scrollTop + l.clientHeight) l.scrollTop = x.offsetTop + x.offsetHeight - l.clientHeight + 10;
   }
   function lui() { if (pick) return menu(null); if (tab) { tab = ''; return row(); } if (reply) { reply = null; return rep(); } D.back(); }
@@ -112,7 +122,7 @@
   // ----- gửi -----
   function submit() { const i = $('textarea'), x = i.value.trim(); if (!x) return; i.value = ''; delete S.d[cur]; grow(); push({ x }); }
   function push(o) {
-    const m = Object.assign({ c: cur, o: 1, i: newId(), t: Date.now(), st: 0, n: 0 }, o); if (reply && !m.g) { m.qi = reply.i; m.q = { o: reply.o, x: reply.x.slice(0, 60) }; }
+    const m = Object.assign({ c: cur, o: 1, i: newId(), t: Date.now(), st: 0, n: 0 }, o); if (!m.g && !m.stk) { const w = viToi(), bb = w && LP_ECO.bubble(w.eq.bubble); if (bb && LP_ECO.owns(w, bb)) m.bb = bb; } if (reply && !m.g) { m.qi = reply.i; m.q = { o: reply.o, x: reply.x.slice(0, 60) }; }
     reply = null; unAt = ''; S.out.push(m); keep(); fresh.add(m.i); rep(); paint('end'); pump();
   }
   function retry(m) { m.st = 0; m.n = 0; paint(); pump(); }
@@ -121,8 +131,8 @@
     if (busy) return; busy = true;
     try {
       for (let m; (m = S.out.find(x => x.st === 0));) {
-        const r = await D.call('msg', Object.assign({ to: m.c, i: m.i }, m.g ? { game: m.g } : { text: m.x }, m.qi ? { q: m.qi } : {}));
-        if (r && !r.err) { S.out = S.out.filter(x => x !== m); keep(); const done = { o: 1, i: m.i, t: r.at || m.t, x: m.x }; if (m.g) done.g = m.g; if (m.q) done.q = m.q; put(m.c, done); if (m.c === cur) paint(); continue; }
+        const r = await D.call('msg', Object.assign({ to: m.c, i: m.i }, m.g ? { game: m.g } : { text: m.x }, m.stk ? { stk: m.stk } : {}, m.bb ? { bb: m.bb } : {}, m.qi ? { q: m.qi } : {}));
+        if (r && !r.err) { S.out = S.out.filter(x => x !== m); keep(); const done = { o: 1, i: m.i, t: r.at || m.t, x: m.x }; if (m.g) done.g = m.g; if (m.stk) done.stk = m.stk; if (m.bb) done.bb = m.bb; if (m.q) done.q = m.q; put(m.c, done); if (m.c === cur) paint(); continue; }
         if (r && !r.slow) { m.st = 2; m.net = 0; if (m.c === cur) { paint(); D.toast(r.err); } keep(); continue; }
         if (!r && ++m.n > 3) { m.st = 2; m.net = 1; keep(); if (m.c === cur) paint(); continue; }      // mất mạng: để lại, có mạng thì tự gửi tiếp
         await new Promise(z => setTimeout(z, r ? 1300 : 900 * m.n));
@@ -139,7 +149,7 @@
     menu(null); const c = cur; if (!await LumaConfirm.ask({ kicker: 'NHẮN TIN', title: 'Thu hồi tin này?', lines: ['Tin sẽ mất ở cả hai máy.'], okText: 'THU HỒI', cancelText: 'GIỮ LẠI', giu: true })) return;
     const r = await D.call('unsend', { with: c, i: m.i }); if (!r || r.err) return D.toast(r && r.err || 'Chưa nối được máy chủ, thử lại nhé.'); gone(m); if (c === cur) paint();
   }
-  const gone = m => { m.x = ''; m.d = 1; ['g', 'q', 'rm', 'rt'].forEach(k => delete m[k]); };
+  const gone = m => { m.x = ''; m.d = 1; ['g', 'q', 'rm', 'rt', 'stk', 'bb'].forEach(k => delete m[k]); };
 
   // ----- nhận -----
   async function load(mode) {

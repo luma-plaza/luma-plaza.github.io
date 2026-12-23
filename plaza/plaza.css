@@ -702,10 +702,28 @@ html body #stage #dm .dmTop [data-a=back]:not(#_#_#_#_#_#_#_){font-size:32px;lin
 .dmB q{quotes:none;display:block;max-width:100%;margin:0 0 3px;padding:0 8px;border-left:2px solid #f2bb48;font-size:13px;line-height:1.35;color:#b9c7da;text-align:left}.dmM.me .dmB q{border-left:0;border-right:2px solid #f2bb48;text-align:right}.dmB q>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dmB q b{display:block;color:#ffe08c;font-weight:700}
 .dmGame{display:inline-flex;align-items:center;gap:8px;text-align:left}.dmGame b{color:#ffe08c;white-space:nowrap}
 .dmE{display:block;font-size:17px;line-height:1.2;letter-spacing:2px}
+/* nhãn dán và bong bóng mua ở Shop Plaza */
+.dmStk{display:inline-flex;flex-direction:column;align-items:center;gap:0}.dmStk img{width:132px;height:132px}.dmStk b{font:800 13px/1.2 var(--font);color:#fff3d6}
+.dmB.bubble-night,.dmB.bubble-velvet,.dmB.bubble-pearl{padding:8px 13px;border-radius:19px}.dmM.cuoi.me .dmB:is(.bubble-night,.bubble-velvet,.bubble-pearl){border-bottom-right-radius:6px}.dmM.cuoi.ban .dmB:is(.bubble-night,.bubble-velvet,.bubble-pearl){border-bottom-left-radius:6px}
+.dmM .dmB.bubble-night,.kBong.bubble-night{background:linear-gradient(160deg,#27408f,#141d4f 70%);box-shadow:inset 0 0 0 1px rgba(160,190,255,.55),0 3px 12px rgba(20,40,120,.55);color:#eef3ff}
+.dmM .dmB.bubble-velvet,.kBong.bubble-velvet{background:radial-gradient(120% 140% at 20% 0%,#96203f,#4c0b22 75%);box-shadow:inset 0 0 0 1px #d9ac5c,inset 0 0 0 3px rgba(76,11,34,.9),inset 0 0 0 4px rgba(217,172,92,.4),0 3px 12px rgba(0,0,0,.5);color:#ffeccb}
+.dmM .dmB.bubble-pearl,.kBong.bubble-pearl{background:linear-gradient(125deg,#fffaf2,#f6e3ea 38%,#dfeaf6 68%,#fdf4e3);box-shadow:inset 0 1px 0 #fff,inset 0 -2px 6px rgba(150,130,170,.35),0 3px 14px rgba(255,235,240,.28);color:#3a2344;text-shadow:none}
+html body #stage .bubble-pearl,html body #stage .bubble-pearl *{text-shadow:none!important}
+.dmB.bubble-pearl q{color:#6b5876;border-color:#a4487a}.dmB.bubble-pearl q b{color:#8a2f62}.dmB.bubble-night q,.dmB.bubble-velvet q{color:#d8def0}
+#dm .dmRow.stk{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;max-height:196px;overflow-y:auto;touch-action:pan-y;border-top:1px solid rgba(242,187,72,.28)}
+html body #stage #dm .dmRow.stk button:not(#_#_#_#_#_#_#_){padding:0;height:96px;min-width:0}.dmRow.stk img{width:92px;height:92px}
+#dm [data-a=stks][aria-pressed=true]{filter:drop-shadow(0 0 8px #f2bb48)}
+.kBong{display:inline-block;padding:8px 13px;border-radius:19px;font:600 14px/1.4 var(--font);font-style:normal;color:#ffe3a0;text-shadow:0 1px 2px #000;white-space:nowrap}.kBong.bubble-pearl{color:#3a2344;text-shadow:none}
+.kBongO{display:grid;place-items:center;min-height:64px;margin:auto 0 4px}
+.kNhan{display:grid;grid-template-columns:repeat(2,52px);margin:auto auto 4px}.kNhan img{width:52px;height:52px}
+#stage .spMe.nhan,#stage .spMe.bong{display:grid;justify-content:center;align-content:center;min-height:190px}.spMe.nhan{grid-template-columns:repeat(4,86px);gap:2px}.spMe.nhan img{width:86px;height:86px}.spMe.bong{grid-template-columns:auto;justify-items:center;gap:12px}.spMe.nhan::before,.spMe.bong::before{display:none}
+.spQua .kNhan{grid-template-columns:repeat(2,96px)}.spQua .kNhan img{width:96px;height:96px}.spQua .kBongO .kBong{font-size:20px}.spMt .kNhan{grid-template-columns:repeat(2,40px);margin:0}.spMt .kNhan img{width:40px;height:40px}
+#spList .dsec{grid-column:1/-1;margin:8px 0 2px}
 .dmM time,.dmSt{font:600 11px/1.3 var(--font);color:#93a1b5;grid-column:2/-1}.dmM.me time,.dmM.me .dmSt{grid-column:1}.dmSt.loi{color:#ff9d8a;font-size:13px}
 .dmM.chon .dmB{text-shadow:0 1px 2px #000,0 0 16px rgba(255,214,102,.95)}
 .dmM.vao{animation:dmVao .24s var(--e-out,ease-out)}@keyframes dmVao{from{opacity:0;transform:translateY(10px)}}html.lk-calm .dmM.vao{animation:none}
 html body #stage #dm .dmDown:not(#_#_#_#_#_#_#_){position:absolute;right:8px;bottom:4px;display:flex;align-items:center;justify-content:center;gap:4px;filter:drop-shadow(0 0 8px #000)}
+.dmDown b:empty{display:none}
 .dmMenu,.dmRep,.dmRow,.dmForm{flex:none}
 .dmMenu{border-top:1px solid rgba(242,187,72,.28);padding:2px 8px}.dmEm,.dmAc{display:flex;justify-content:space-around}
 html body #stage #dm .dmEm button:not(#_#_#_#_#_#_#_){flex:1;font-size:27px;height:50px}#dm .dmEm button[aria-pressed=true]{transform:scale(1.25)}
@@ -777,7 +795,7 @@ html body #stage #spXem #spGo.spCat:not(#_){background:none!important;box-shadow
 html body #stage #spTab button:not(#_):not(#__){position:relative;flex:1 1 0;min-width:0;height:46px;padding:0;display:flex;align-items:center;justify-content:center;background:none!important;box-shadow:none!important;border:0!important;color:var(--gray-3);font:800 13px/1 var(--display);letter-spacing:0;text-transform:none;white-space:nowrap}
 html body #stage #spTab button[aria-pressed=true]:not(#_):not(#__){color:var(--gold-0)}
 #spList{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 4px;align-content:start;overflow-y:auto;min-height:0;flex:1 1 0;padding-top:4px;touch-action:pan-y}
-#spList.l-card,#spList.l-bo,#spList.l-room{grid-template-columns:repeat(2,1fr);grid-auto-rows:max-content;gap:4px 12px}#spList.l-sao{display:block}
+#spList.l-card,#spList.l-bo,#spList.l-room,#spList.l-chat{grid-template-columns:repeat(2,1fr);grid-auto-rows:max-content;gap:4px 12px}#spList.l-sao{display:block}
 .spKe{display:flex;gap:6px;overflow-x:auto;margin:0 -6px;padding:0 6px;scrollbar-width:none;touch-action:pan-x pan-y}.spKe::-webkit-scrollbar{display:none}.spKe .spI{flex:0 0 124px}
 html body #stage #spList .spI:not(#_):not(#__){display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;min-height:122px;padding:2px 2px 8px;border:0;background:none!important;box-shadow:none!important;color:#fff;letter-spacing:0;text-transform:none}
 #spList .spI>b{font:800 12px/1.2 var(--font)}#spList .spI>span{display:flex;align-items:center;gap:4px;min-height:18px;font:900 14px/1 var(--display);color:var(--gold-1)}#spList .spI s{font-size:11px;color:var(--gray-3)}#spList .goldI{width:16px;height:16px}
