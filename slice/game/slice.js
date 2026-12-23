@@ -114,7 +114,7 @@ function vao() {
 }
 function tamDung() { if (mode !== 'choi') return; mode = 'dung'; ngatVuot(); nhac('choi', true); phu('<h2>Tạm dừng</h2><button class="btnGold" id="goBtn">TIẾP TỤC</button>' + (cheDo === 'ngay' ? '' : '<button class="btnGhost" id="reBtn">Chơi lại từ đầu</button>') + '<a class="btnGhost" href="../index.html">Về Plaza</a>', 'dung'); $('goBtn').onclick = tiep; if ($('reBtn')) $('reBtn').onclick = async () => { if (!window.LumaConfirm || await LumaConfirm.lose({title: 'Bỏ ván này?', okText: 'CHƠI LẠI'})) vao(); }; }
 function tiep() { moTieng(); nhac('choi'); phu(''); mode = 'choi'; last = 0; if (g.pha === 'chon') manChon(g.chon.map(p => ({id: p, bac: R.bac(g, p) + 1}))); }
-const GD = taoGiaoDien({R, phu, so});
+const GD = taoGiaoDien({R, phu, so, IC, MAU});
 let chonLuc = 0, kqXem = null;
 /* dòng ghép đôi trên thẻ: chọn là ra ghép, hoặc còn cần phép nào */
 function goiGhep(p) { for (const k in R.GHEP) { const c = R.GHEP[k].can; if (!c.includes(p) || R.coGhep(g, k)) continue; const kia = c.find(x => x !== p); if (R.bac(g, kia)) return '<em class="ra"><b>Ghép ra</b> <span>' + R.GHEP[k].ten + '</span></em>'; } const k = Object.keys(R.GHEP).find(k => R.GHEP[k].can.includes(p) && !R.coGhep(g, k)); return k ? '<em><b>Ghép với</b> <span>' + R.PHEP[R.GHEP[k].can.find(x => x !== p)].ten + '</span></em>' : ''; }
