@@ -43,7 +43,7 @@ const MAY = `window.mayVao=g=>{const V=VUA_CORE,m=g.me,c=g.ca.find(f=>f.k==='vuc
       await js(`LumaBack.back()`); await ng(400); await anh('tay-hoi'); await audit('hỏi bỏ ván'); dung(await js('LumaConfirm.isOpen()'), 'Back lần nữa: hỏi trước khi bỏ ván');
     }
     if (P === 'nhip') {
-      await mo({van: 1}, '?choi=1'); await js(`Object.assign(VUA.g,{bac:4,loai:'koi',qua:['guppy','neon','betta','koi'],tim:99,cuonT:0});VUA.g.me.L=140;VUA.g.me.y=2100;for(let i=0;i<120;i++)VUA.buoc(1/60,{x:0,y:0})`); await js(`setInterval(()=>{if(VUA.g){VUA.g.no=0;VUA.g.me.mien=9;VUA.g.cuong=.5}},50)`); await ng(800); console.log('  cá', await js('VUA.g.ca.length'), 'khung hình', JSON.stringify(await nhip())); console.log('  mỗi khung tốn (ms CPU)', await js(`(()=>{const t=performance.now();for(let i=0;i<90;i++){VUA.buoc(.016,{x:1,y:0});VUA.ve.khung(VUA.g,.016,null)}return ((performance.now()-t)/90).toFixed(2)})()`)); await anh('nhip');
+      await mo({van: 1}, '?choi=1'); await js(`Object.assign(VUA.g,{bac:4,loai:'koi',qua:['guppy','neon','betta','koi'],tim:99,cuonT:0});VUA.g.me.L=140;VUA.g.me.y=3600;for(let i=0;i<120;i++)VUA.buoc(1/60,{x:0,y:0})`); await js(`setInterval(()=>{if(VUA.g){VUA.g.no=0;VUA.g.me.mien=9;VUA.g.cuong=.5}},50)`); await ng(800); console.log('  cá', await js('VUA.g.ca.length'), 'khung hình', JSON.stringify(await nhip())); console.log('  mỗi khung tốn (ms CPU)', await js(`(()=>{const t=performance.now();for(let i=0;i<90;i++){VUA.buoc(.016,{x:1,y:0});VUA.ve.khung(VUA.g,.016,null)}return ((performance.now()-t)/90).toFixed(2)})()`)); await anh('nhip');
       await cmd('Emulation.setCPUThrottlingRate', {rate: 6}); await ng(500); console.log('  hãm CPU 6 lần', JSON.stringify(await nhip()));
     }
     ws.close();

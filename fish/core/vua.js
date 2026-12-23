@@ -11,21 +11,21 @@
   const W = 2200, TANG = 1400, D = TANG * 4, TAU = Math.PI * 2, kep = (x, a, b) => x < a ? a : x > b ? b : x, xa = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), tron = (a, b, k) => a + (b - a) * k;
   const AN = .86, DU = 1.25, AN_CUONG = 2.2, TOC_MAN = 330, CUONG_T = 6, CHUOI_T = 1.6, LUOT_T = .24, LUOT_HOI = 1.05, MIEN_DOP = 1.8, TIM = 3, GIO_CUONG = 90, PHAT_GIO = 5;
   /* L0, L1: chiều dài lúc vào bậc và lúc đầy bậc · can: lượng mồi để đầy · z: độ phóng của camera. Bậc 6 là Vua Rạn: không lớn nữa, đi đánh Chúa vực */
-  const BAC = [null, {L0: 40, L1: 57, can: 85, z: 1.65}, {L0: 61, L1: 85, can: 230, z: 1.18}, {L0: 90, L1: 122, can: 480, z: .84}, {L0: 128, L1: 172, can: 900, z: .6}, {L0: 180, L1: 240, can: 1500, z: .44}, {L0: 290, L1: 290, can: 1e9, z: .34}];
+  const BAC = [null, {L0: 40, L1: 57, can: 85, z: 1.65}, {L0: 61, L1: 85, can: 230, z: 1.18}, {L0: 90, L1: 122, can: 480, z: .84}, {L0: 128, L1: 172, can: 1100, z: .6}, {L0: 180, L1: 240, can: 2000, z: .44}, {L0: 290, L1: 290, can: 1e9, z: .34}];
   const CHON = {2: ['neon', 'goldfish'], 3: ['betta', 'angel'], 4: ['koi', 'discus'], 5: ['arowana', 'nhong']};
   /* Thử thách ngày: mỗi ngày một hạt giống và một luật, ai cũng như nhau */
   const LUAT = ['mot', 'doi', 'nhanh', 'lau'];
-  function ngayCua(day) { let h = 7; for (const c of String(day)) h = Math.imul(h, 31) + c.charCodeAt(0) | 0; const so = Math.floor(Date.parse(day + 'T00:00:00Z') / 864e5) || 0; return {seed: (h >>> 1) + 1, luat: LUAT[(so % 4 + 4) % 4]}; }
+  function ngayCua(day) { let h = 7; for (const c of String(day)) h = Math.imul(h, 31) + c.charCodeAt(0) | 0; const so = Math.floor(Date.parse(day + 'T00:00:00Z') / 864e5) || 0; h = Math.imul(h ^ h >>> 15, 0x2C1B3C6D); h = Math.imul(h ^ h >>> 12, 0x297A2D39); h ^= h >>> 15; return {seed: (h & 0x7fffffff) || 1, luat: LUAT[(so % 4 + 4) % 4]}; }
   /* cá trong biển. L: chiều dài [nhỏ, lớn] · toc · v: giá trị mồi · dan: số con một đàn · du: loài dữ, há (giây há miệng báo trước), tam (tầm lao, lần chiều dài), mat (tầm nhìn), nghi (nghỉ sau cú đớp) */
   const CA = {
     tep:  {L: [15, 19], toc: 46, v: 1, dan: 9}, neon: {L: [27, 32], toc: 62, v: 3, dan: 5}, bay: {L: [47, 53], toc: 66, v: 6},
     vang: {L: [79, 88], toc: 70, v: 10, du: 1, ha: .6, tam: .8, mat: 250, nghi: 1.8}, dia: {L: [94, 103], toc: 66, v: 13}, ngu: {L: [112, 124], toc: 105, v: 16, dan: 5},
     chinh: {L: [132, 145], toc: 92, v: 22, du: 1, ha: .62, tam: .8, mat: 380, nghi: 1.7},
     nhong: {L: [185, 198], toc: 130, v: 42, du: 1, ha: .8, tam: 1.4, mat: 560, nghi: 2.4}, map: {L: [285, 300], toc: 135, v: 80, du: 1, ha: .74, tam: .85, mat: 760, nghi: 1.8},
-    vuc:  {L: [600, 600], toc: 210, v: 0, du: 1, ha: .85, tam: .9, mat: 2000, nghi: 2.5}
+    vuc:  {L: [600, 600], toc: 210, v: 0, du: 1, ha: 1, tam: .9, mat: 2000, nghi: 2.5}
   };
   /* số đàn hay số con muốn có quanh người chơi, theo bậc. SAU: tầng hợp với từng bậc; ở nông hơn thì mồi thưa đi một nửa, xuống sâu hơn thì thêm cá dữ, và càng sâu mồi càng đáng (daySau) */
-  const DAN = [null, {tep: 4, neon: 3, bay: 4, vang: 2}, {neon: 4, bay: 8, vang: 3, chinh: 1}, {bay: 7, vang: 7, dia: 4, chinh: 2}, {vang: 6, dia: 7, chinh: 5, nhong: 2}, {dia: 5, ngu: 3, chinh: 6, nhong: 3, map: 1}, {dia: 4, ngu: 3, chinh: 5, nhong: 3, map: 1}];
+  const DAN = [null, {tep: 4, neon: 3, bay: 4, vang: 2}, {neon: 4, bay: 8, vang: 3, chinh: 1}, {bay: 7, vang: 7, dia: 4, chinh: 2}, {bay: 6, vang: 7, dia: 9, ngu: 1, chinh: 5, nhong: 2}, {vang: 5, dia: 9, ngu: 4, chinh: 6, nhong: 3, map: 1}, {dia: 7, ngu: 4, chinh: 6, nhong: 4, map: 1}];
   const SAU = [0, 1, 1, 2, 3, 3, 4], DU_BAC = ['', 'vang', 'chinh', 'nhong', 'map', 'map', ''], MOI_BAC = ['', 'tep', 'neon', 'bay', 'dia', 'ngu', 'ngu'];
   const GIAO = {vang: 1, chinh: 1, nhong: 1, map: 1};
 
@@ -123,22 +123,23 @@
   }
 
   /* ---------- Chúa vực ----------
-     rình → bật đèn mồi hút mình lại (den) → há miệng → lao một, hai rồi ba nhát → mệt (met): đuôi sáng lên, lúc này cắn đuôi mới ăn. Ba lần là thắng */
+     rình → bật đèn mồi hút mình lại (den) → há miệng → lao một nhát (từ lần sau hai nhát) → mệt (met): đuôi sáng lên, lúc này cắn đuôi mới ăn. Ba lần là thắng */
   function buocVuc(g, f, dt) {
     const m = g.me, kc = xa(f, m) || 1; if (f.m === 'choang' || f.m === 'ha' || f.m === 'lao') { if (f.m === 'choang') f.m = 'di'; else return false; }
     f.cho = Math.max(0, f.cho - dt);
     if (f.m === 'den') { lai(f, 0, 0, 4, dt); f.dir = m.x < f.x ? -1 : 1; f.n += (kep(Math.atan2(m.y - f.y, Math.abs(m.x - f.x)), -.6, .6) - f.n) * Math.min(1, dt * 5); const p = mieng(f), q = Math.hypot(p.x - m.x, p.y - m.y) || 1; if (q < f.L * 2.4 && q > 60 && m.luot <= 0) { m.x += (p.x - m.x) / q * 430 * dt; m.y += (p.y - m.y) / q * 430 * dt; }
-      if (f.mt <= 0) { f.lao = 4 - f.mau; haVuc(g, f, CA.vuc.ha); } di(f, dt); return true; }
+      if (f.mt <= 0) { f.lao = Math.min(2, 4 - f.mau); haVuc(g, f, CA.vuc.ha); } di(f, dt); return true; }
     if (f.m === 'met') { lai(f, 0, 0, 5, dt); f.n += (0 - f.n) * Math.min(1, dt * 4); di(f, dt); if (f.mt <= 0) { f.m = 'di'; f.cho = 1; } return true; }
     if (f.m === 'giat') { const v = 900; lai(f, f.ax * v, f.ay * v, 4, dt); dau(f, dt, 6); di(f, dt); if (f.mt <= 0) { f.m = 'di'; f.cho = 1.2; } return true; }
-    f.m = 'di'; const thay = kc < CA.vuc.mat && m.y > TANG * 1.6; let tx = W / 2 + Math.cos(g.t * .3) * 600, ty = D - 700; if (thay) { tx = m.x - (m.x > f.x ? 1 : -1) * f.L * 1.15; ty = m.y; }
+    f.m = 'di'; const thay = kc < CA.vuc.mat && m.y > TANG * 1.6; let tx = W / 2 + Math.cos(g.t * .3) * 600, ty = D - 700; if (thay) { const vw = 225 / g.z - f.L * .35; tx = m.x - (m.x > f.x ? 1 : -1) * f.L * .8; if (Math.abs(tx - g.cam.x) > vw) tx = m.x + (m.x > f.x ? 1 : -1) * f.L * .8; tx = kep(tx, g.cam.x - vw, g.cam.x + vw); ty = kep(m.y, g.cam.y - g.cao / 2 / g.z + 200, D - 260); }      // luôn đứng trong khung nhìn của mình rồi mới đánh
     const dx = tx - f.x, dy = ty - f.y, q = Math.hypot(dx, dy) || 1, v = Math.min(CA.vuc.toc * (thay ? 1.5 + (3 - f.mau) * .3 : 1), q * 1.5); lai(f, dx / q * v, dy / q * v, 2, dt); dau(f, dt, 4); if (thay && Math.abs(m.x - f.x) > 60) f.dir = m.x < f.x ? -1 : 1; di(f, dt);
     if (thay && f.cho <= 0 && m.mien <= .4 && kc < f.L * 1.7 && !khuat(g, f.x, f.y, -f.L * .3)) { f.m = 'den'; f.mt = 1.25; g.ev.push({e: 'den', x: f.x, y: f.y}); } return true;
   }
   function haVuc(g, f, t) { const a = Math.atan2(g.me.y - f.y, g.me.x - f.x); f.m = 'ha'; f.mt = f.haT = t; f.ax = Math.cos(a); f.ay = Math.sin(a); g.ev.push({e: 'haMieng', k: 'vuc', id: f.id, x: f.x, y: f.y}); }
-  function sauLao(g, f) { if (--f.lao > 0 && g.me.mien <= 0) return haVuc(g, f, .6); f.m = 'met'; f.mt = 3.2 - (3 - f.mau) * .35; f.vx *= .2; f.vy *= .2; g.ev.push({e: 'met', x: f.x, y: f.y}); }
+  function sauLao(g, f) { if (--f.lao > 0 && g.me.mien <= 0) return haVuc(g, f, .7); f.m = 'met'; f.mt = 3.4 - (3 - f.mau) * .3; f.vx *= .2; f.vy *= .2; g.ev.push({e: 'met', x: f.x, y: f.y}); }
   function canDuoi(g, f) {
     const m = g.me, a = Math.atan2(f.y - m.y, f.x - m.x); f.mau--; g.diem += 1500; g.ev.push({e: 'canVuc', x: duoi(f).x, y: duoi(f).y, mau: f.mau}); if (f.mau <= 0) { f.chet = 1; g.diem += 6000 + g.tim * 1500; g.st = 'thang'; g.ev.push({e: 'thang', x: f.x, y: f.y}); return; }
+    if (g.tim < timMax(g)) { g.tim++; g.ev.push({e: 'hoiTim', x: m.x, y: m.y}); }      // cắn trúng thì hồi một tim
     f.m = 'giat'; f.mt = .9; f.ax = Math.cos(a); f.ay = Math.sin(a) * .6; m.mien = Math.max(m.mien, 1.2);
   }
 
@@ -179,7 +180,7 @@
     if (g.che === 'cuong' && g.bac === 5) { g.no = canCua(g); return; } g.manh = []; if (CHON[g.bac + 1]) { g.st = 'loai'; g.chon = CHON[g.bac + 1].slice(); g.ev.push({e: 'lenBac', bac: g.bac + 1}); return; }
     g.bac = 6; g.loai = 'map'; g.qua.push('map'); g.vua = 1; g.no = 0; g.cuongT = 0; g.cuong = 0; g.tim = timMax(g); g.me.mien = 3; g.me.luot = 0; for (const f of g.ca) { if (f.m !== 'choang') f.m = 'di'; f.mt = 0; }
     // Chúa vực hiện ra ngoài khung nhìn của độ phóng mới, ưu tiên dưới đáy
-    const L = CA.vuc.L[0], vw = 225 / BAC[6].z + L * .65, vh = g.cao / 2 / BAC[6].z + L * .45, cx = g.me.x, cy = g.me.y; let cho = [[W / 2, D - 600], [360, D - 600], [W - 360, D - 600], [W / 2, cy + (cy < D / 2 ? 1 : -1) * (vh * 1.3)]].find(q => Math.abs(q[0] - cx) > vw * 1.3 || Math.abs(q[1] - cy) > vh * 1.25);
+    const L = CA.vuc.L[0], vw = 225 / BAC[6].z + L * .65, vh = g.cao / 2 / BAC[6].z + L * .45, cx = kep(g.me.x, 225 / BAC[6].z, W - 225 / BAC[6].z), cy = kep(g.me.y, g.cao / 2 / BAC[6].z, D - g.cao / 2 / BAC[6].z); let cho = [[W / 2, D - 600], [360, D - 600], [W - 360, D - 600], [W / 2, cy + (cy < D / 2 ? 1 : -1) * (vh * 1.3)]].find(q => Math.abs(q[0] - cx) > vw * 1.3 || Math.abs(q[1] - cy) > vh * 1.25);
     if (!cho) cho = [W / 2, kep(cy - vh * 1.3, 300, D - 300)]; them(g, 'vuc', cho[0], cho[1]); g.ev.push({e: 'vua'});
   }
   function chonLoai(g, k) {
@@ -199,7 +200,7 @@
     g.thaT -= dt; if (g.thaT <= 0) { g.thaT = .14; dan(g); } moiToi(g, dt); cuon(g, dt); if (!g.vua && g.no >= canCua(g)) lenBac(g);
   }
   /* ---------- lưu và Vàng (trần riêng 60 mỗi ngày) ---------- */
-  const TRAN = 60, VANG_BAC = [0, 0, 0, 1, 2, 3, 4], VANG_THANG = 7, MOC_CUONG = [15000, 40000, 80000], VANG_NGAY = [3, 4, 5], n0 = v => { v = Math.floor(Number(v) || 0); return v > 0 ? v : 0; };
+  const TRAN = 60, VANG_BAC = [0, 0, 0, 1, 2, 3, 4], VANG_THANG = 7, MOC_CUONG = [60000, 140000, 240000], VANG_NGAY = [3, 4, 5], n0 = v => { v = Math.floor(Number(v) || 0); return v > 0 && v < 1e12 ? v : 0; };
   function docLuu(s) { s = s && typeof s === 'object' ? s : {}; const q = s.ngay && typeof s.ngay === 'object' ? s.ngay : {}; return {best: n0(s.best), bestC: n0(s.bestC), thang: n0(s.thang), van: n0(s.van), nhanh: n0(s.nhanh), day: typeof s.day === 'string' ? s.day : '', goldToday: n0(s.goldToday), gold: n0(s.gold), ngay: {d: typeof q.d === 'string' ? q.d : '', best: n0(q.best), moc: n0(q.moc) & 7}}; }
   /* mốc Thử thách ngày: 1 tới bậc 3 · 2 tới bậc 5 · 4 hạ Chúa vực */
   const mocNgay = g => (g.bac >= 3 ? 1 : 0) | (g.bac >= 5 ? 2 : 0) | (g.st === 'thang' ? 4 : 0);

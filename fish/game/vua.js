@@ -112,9 +112,9 @@
   /* ---------- nhịp ---------- */
   function xuLy() { const ds = g.ev; g.ev = []; for (const e of ds) { su(e); if (!g) return; } }
   function buoc(dt, v) { V.step(g, dt, v || vao()); xuLy(); }
-  let yen = 0, vaoXem = {x: 0, y: 0};
+  let yen = 0, dungT = 0, vaoXem = {x: 0, y: 0};
   function khung(now) {
-    requestAnimationFrame(khung); const dt = last ? Math.min(.1, (now - last) / 1000) : 0; last = now; if (document.hidden) return; const m = manNay();
+    requestAnimationFrame(khung); const dt = last ? Math.min(.1, (now - last) / 1000) : 0; last = now; if (document.hidden) return; const m = manNay(); if (now - dungT > (m === 'choi' ? 260 : 70)) { dungT = now; ve.dungDan(); }
     if (m === 'chon') { Am.canh('chon'); if (nen) { nen.me.L = 40; nen.no = 0; V.step(nen, dt / 2, {x: Math.cos(now / 2600), y: Math.sin(now / 1900) * .5}); nen.ev = []; nen.st = 'play'; ve.khung(nen, dt, null); } return; }
     if (!g) return; const chay = m === 'choi' && !(window.LumaConfirm && LumaConfirm.isOpen()); let dv = 0;
     if (chay) { const cham1 = khua > 0 ? .08 : 1; khua = Math.max(0, khua - dt); dv = dt * cham1; const n = Math.max(1, Math.ceil(dv / .02)); for (let i = 0; i < n && g; i++) buoc(dv / n); if (!g) return; hud(dt); if (day < 6 && (dayT += dt) > 9 && day === 1) dayT = 0; }

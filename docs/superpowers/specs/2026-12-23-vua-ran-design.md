@@ -41,3 +41,11 @@ Lên ngôi (chính), Cuồng ăn 90 giây, Thử thách ngày. Trần riêng 60 
 
 ## 6. Kỹ thuật
 `fish/vua.html`; luật thuần `fish/core/vua.js` (Node, có hạt giống, trạng thái chỉ gồm số/chuỗi/mảng để gửi cho người xem); `fish/game/vua-ve.js` vẽ; `fish/game/vua.js` màn và tay; `fish/game/vua.css`. Tiếng dùng `ran-tieng.js`. Lưu `lpVuaState`. Cá người chơi vẽ 3D (`ca3d.js`), cá khác là tranh nướng sẵn thành khung vẫy đuôi để nhẹ máy.
+
+## 7. Bản đã làm (Đợt 2, 3), khác thiết kế ở đâu
+- **Khả năng cộng dồn:** lên bậc vẫn giữ khả năng loài cũ, nên 16 đường tiến hóa ra 16 con cá khác nhau.
+- **Càng sâu càng đáng:** mỗi tầng sâu thêm 15% điểm và sức lớn; ở tầng quá nông so với bậc thì mồi thưa một nửa, sâu quá thì thêm cá dữ.
+- **Chúa vực** (dùng hình của Giữ Rạn): đèn mồi hút lại, há miệng 1 giây, lao một nhát (sau lần cắn đầu là hai nhát), mệt khoảng 3 giây thì đuôi sáng. Cắn đuôi ba lần là thắng, mỗi lần cắn hồi một tim.
+- **Cuồng ăn 90 giây:** vào thẳng bậc 2, bị đớp mất 5 giây thay cho tim. Kỷ lục riêng.
+- **Thử thách ngày:** cả ngày một biển, một trong bốn luật: một tim điểm gấp đôi, biển đói, lướt nhanh lớn chậm, Cuồng ăn 10 giây. Ba mốc: bậc 3, bậc 5, hạ Chúa vực.
+- **Vàng:** Lên ngôi 1, 2, 3, 4 theo bậc 3–6, thắng 7. Cuồng ăn 1, 2, 3 ở 60.000, 140.000, 240.000 điểm. Thử thách ngày 3, 4, 5 cho ba mốc, mỗi mốc một lần trong ngày. Trần 60/ngày.

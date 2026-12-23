@@ -14,7 +14,7 @@ Số ván mỗi ngày là giả định; mức thưởng, trần và giá đọc
 | Chăm, khoảng 2 giờ | 82 | 85 | 3% | 4 ngày | 22 ngày |
 | Cày hết trần | 147 | 160 | 9% | 2 ngày | 12 ngày |
 
-Phần lớn Vàng đến từ chơi game (trần 100 Vàng/ngày ở mỗi game Blocks, Swim, Bonbon, Slice, ROE, Sếp nâng từ 35 ngày 23/12; 40 Vàng lời ở phần nuôi cá của Reef, 60 ở Giữ Rạn). Nhiệm vụ, điểm danh, vòng quay và rank là phần thêm.
+Phần lớn Vàng đến từ chơi game (trần 100 Vàng/ngày ở mỗi game Blocks, Swim, Bonbon, Slice, ROE, Sếp nâng từ 35 ngày 23/12; 40 Vàng lời ở phần nuôi cá của Reef, 60 ở Giữ Rạn, 60 ở Vua Rạn). Nhiệm vụ, điểm danh, vòng quay và rank là phần thêm.
 
 ## Nhiệm vụ
 - **Ngày:** 5 việc, mỗi game một việc; có 7 game nên mỗi ngày lần lượt nghỉ hai game. Việc nhẹ 2 Vàng, việc dài hoặc khó 3 Vàng; việc Card có thêm Chip. Xong 3 việc mở rương +2, xong 5 việc mở rương +3.
@@ -22,7 +22,7 @@ Phần lớn Vàng đến từ chơi game (trần 100 Vàng/ngày ở mỗi game
 - Thưởng đã xong mà quên nhận được giữ lại, không mất khi sang ngày.
 
 ## Thành tựu
-78 mục, tổng 893 Vàng, nhận một lần. Bằng khoảng 4% giá trị Shop Card. Mức theo công sức: làm quen 2, quen tay 5, chăm 10, giỏi 20, rất khó 30–40, rank 1 là 60.
+88 mục, tổng 963 Vàng, nhận một lần. Bằng khoảng 4% giá trị Shop Card. Mức theo công sức: làm quen 2, quen tay 5, chăm 10, giỏi 20, rất khó 30–40, rank 1 là 60.
 Trang Thành tích trong Card chỉ trả Chip, Vàng nhận ở Plaza. Trước đó 7 mục trả Vàng hai lần nếu nhận ở Plaza trước.
 
 ## Blocks: mọi chế độ đều có Vàng (Sếp duyệt 23/12)
