@@ -90,3 +90,28 @@ html body.ranB #stage #man .nut{min-height:46px;padding:4px 16px;background:none
 @keyframes ranHien{from{opacity:0;transform:translateY(-6px)}}
 html.lk-calm .ranB *{animation:none!important}
 html.xem .ranB #cham{pointer-events:none}
+/* cảm giác: viền đỏ khi có nguy, giáo giật khi bắn, món mua nảy lên, màn phủ hiện êm. Chỉ dùng transform và opacity cho nhẹ máy. */
+.ranB :is(#be,#ca,#ve,#baoVat){will-change:transform}
+.ranB #nguy{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .5s;background:radial-gradient(ellipse 78% 66% at 50% 48%,#0000 70%,#ff2a1a3d 100%)}
+.ranB #nguy.co{opacity:.62}
+.ranB #nguy.dau{animation:ranDau .5s ease-out}
+.ranB #stage:not([data-man=choi]) #nguy{opacity:0;animation:none}
+.ranB #hang .giat img{animation:ranGiat .16s ease-out}
+.ranB #hang .mua img{animation:ranMua .38s cubic-bezier(.3,1.6,.5,1)}
+.ranB #stage[data-man=choi] #hang{animation:ranLen .38s cubic-bezier(.2,.9,.3,1) both}
+.ranB #stage[data-man=choi] #hud{animation:ranXuong .38s cubic-bezier(.2,.9,.3,1) both}
+.ranB #stage:is([data-man=dung],[data-man=het],[data-man=chon]) #man{animation:ranMo .26s ease-out}
+.ranB #stage[data-man=het] #man>*{animation:ranVao .42s cubic-bezier(.2,1.2,.4,1) backwards}
+.ranB #stage[data-man=het] #man>:nth-child(2){animation-delay:.08s}.ranB #stage[data-man=het] #man>:nth-child(3){animation-delay:.16s}.ranB #stage[data-man=het] #man>:nth-child(n+4){animation-delay:.3s}
+.ranB #stage[data-man=het] .saoKQ .co svg{animation:ranSao .5s cubic-bezier(.2,1.4,.4,1) .6s both}
+.ranB #stage[data-man=het] .saoKQ .co:nth-child(2) svg{animation-delay:.82s}.ranB #stage[data-man=het] .saoKQ .co:nth-child(3) svg{animation-delay:1.04s}
+html body.ranB #stage #man button{transition:transform .1s}
+html body.ranB #stage #man button:active{transform:scale(.95)}
+@keyframes ranDau{0%{opacity:1}100%{opacity:0}}
+@keyframes ranGiat{30%{transform:translateY(7px) scale(.92)}}
+@keyframes ranMua{35%{transform:scale(1.32) translateY(-6px)}}
+@keyframes ranLen{from{transform:translateY(70px);opacity:0}}
+@keyframes ranXuong{from{transform:translateY(-50px);opacity:0}}
+@keyframes ranMo{from{opacity:0}}
+@keyframes ranVao{from{transform:translateY(18px);opacity:0}}
+@keyframes ranSao{from{transform:scale(2.1) rotate(-35deg);opacity:0}}
