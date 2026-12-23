@@ -4,6 +4,7 @@
 
 ## Hiện tại (cập nhật 23/12/2026, bởi Claude; trên web `lpz-v383`, Card `lp-v176`; máy chủ `89f9b6e6`, bản liền trước `752b7444`)
 
+- **Chờ duyệt lên web: LUMA SLICE, màn tạm dừng hiện phép đang có** (nhánh `slice`, `lpz-v384`, Card `lp-v177`, không đổi máy chủ): đòn ghép, từng phép kèm bậc, tác dụng ở bậc đang có, phép ghép được; dài thì vuốt cuộn. Mã `boPhep()` ở `slice/game/slice.js`; kiểm: `node tools/xem-slice.js <ảnh> dung`. Đã qua `npm test`, `xem-slice` man, dung, vuot, `thu-back` slice, slice-van, slice-3d, `thu-offline`. Chưa thử điện thoại thật.
 - **Mục tiêu đang theo**: nghe Sếp chơi thử rồi chỉnh. Mục tiêu lớn: `docs/KE-HOACH-AAA.md`.
 - **Lên web 23/12, `lpz-v383`** (Card `lp-v176`; máy chủ giữ nguyên; Sếp duyệt "đưa lên web cả"): gộp bốn việc đã xong ở nhánh `ran-ngoc` (`soat-toan-bo`, `roe`, `slice`, Giữ Rạn). Kiểm bản gộp: `npm test`, `thu-offline`, `thu-back`, `thu-nhac` thường và `ios`, `thu-ngoai`, `thu-card-2`, `thu-xem` ran, slice, roe, `xem-ran`, `xem-roe`, `xem-slice`: đạt. Chưa thử điện thoại thật, chưa ai nghe tiếng mới.
   - **Giữ Rạn**: ngọc vẽ lại, hiệu ứng, chuông từng loại ngọc; mục 7 `docs/KE-HOACH-GIU-RAN.md`.

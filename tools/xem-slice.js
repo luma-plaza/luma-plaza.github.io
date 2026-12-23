@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-/* Xem và đo LUMA SLICE bằng Chrome ẩn: node tools/xem-slice.js <thư-mục-ảnh> [man qua phim vuot nhip] [--co=390x844]
+/* Xem và đo LUMA SLICE bằng Chrome ẩn: node tools/xem-slice.js <thư-mục-ảnh> [man dung qua phim vuot nhip] [--co=390x844]
    man: chờ, đang chơi, chọn phép, tạm dừng, hết ván ở ba cỡ máy + audit-ui · phim: từng khung một nhát cắt, combo, trùm
+   dung: màn tạm dừng với 0, 4, 12 phép, tiếng Việt và Anh
    vuot: vuốt thật bằng sự kiện cảm ứng (cắt, ngoài khung, Back tạm dừng) · nhip: ms mỗi khung khi máy tự vuốt ở đợt đông, CPU chậm 1 và 4 lần */
 const { spawn } = require('child_process'), fs = require('fs'), http = require('http'), path = require('path'), cuaSo = require('./cua-so.js');
 const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(fs.existsSync);
-const TS = process.argv.slice(2), OUT = path.resolve(TS.find(a => !a.startsWith('--')) || '.'), CAC = ['man', 'chedo', 'qua', 'manh', 'suc', 'phim', 'vuot', 'nhip'], chon = CAC.filter(c => TS.includes(c)), lam = chon.length ? chon : CAC, GOC = path.join(__dirname, '..');
+const TS = process.argv.slice(2), OUT = path.resolve(TS.find(a => !a.startsWith('--')) || '.'), CAC = ['man', 'dung', 'chedo', 'qua', 'manh', 'suc', 'phim', 'vuot', 'nhip'], chon = CAC.filter(c => TS.includes(c)), lam = chon.length ? chon : CAC, GOC = path.join(__dirname, '..');
 const CO = (TS.find(a => a.startsWith('--co=')) || '').slice(5), CS = CO ? [CO] : ['360x640', '390x844', '412x915'], nghi = ms => new Promise(r => setTimeout(r, ms));
 const LOAI = { js: 'text/javascript', css: 'text/css', html: 'text/html', webp: 'image/webp', woff2: 'font/woff2', json: 'application/json', m4a: 'audio/mp4' }; let loi = 0; const dat = (ok, t) => { console.log((ok ? '  ok   ' : '  LỖI  ') + t); if (!ok) { loi++; process.exitCode = 1; } };
 const may = http.createServer((q, r) => { const f = path.join(GOC, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': LOAI[path.extname(f).slice(1)] || 'application/octet-stream', 'cache-control': 'no-store' }); r.end(e ? '' : d); }); });
@@ -19,6 +20,18 @@ async function trang(i) {
   T.anh = async ten => fs.writeFileSync(path.join(OUT, ten + '.png'), Buffer.from((await T.goi('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
   T.audit = async ten => { const r = await T.js(fs.readFileSync(path.join(__dirname, 'audit-ui.js'), 'utf8')), s = Array.isArray(r) ? r.join('\n') : String(r); dat(/KHÔNG THẤY|^$/.test(s), 'audit ' + ten + (/KHÔNG THẤY|^$/.test(s) ? '' : ': ' + s)); };
   T.tat = () => { ws.close(); p.kill(); }; await T.goi('Runtime.enable'); await T.goi('Page.enable'); return T;
+}
+async function dung(i, co) {                                 // màn tạm dừng: phép đang có, cuộn bằng ngón, Back
+  const HET = 'rong,song,hut,bang,lua,set,khien,luoi,mua,phale,trum,lieu', T = await trang(i);
+  for (const nn of ['vi', 'en']) for (const [t, q, n] of [['0', '', 0], ['4', '&phep=lua,lua,set,bang,bang,bang,khien', 5], ['12', '&phep=' + [HET, HET, HET].join(','), 18]]) {
+    const ten = co + '-' + nn + '-dung' + t; await T.mo(co, '?seed=5&i18n=debug&lang=' + nn + q); await T.js(`document.getElementById('goBtn').click()`); await nghi(300); await T.js('LumaBack.back()'); await nghi(350);
+    dat(await T.js(`SLICE.mode==='dung'&&document.querySelectorAll('.slCo>div').length===${n}&&!/undefined/.test(document.getElementById('overlay').textContent)`), ten + ' đủ ' + n + ' dòng'); await T.anh(ten); await T.audit(ten);
+    dat(await T.js(`(()=>{const s=document.getElementById('stage').getBoundingClientRect();return [...document.querySelectorAll('#overlay>*')].every(e=>{const r=e.getBoundingClientRect();return r.top>=s.top&&r.bottom<=s.bottom+1})&&[...document.querySelectorAll('.slCo *')].every(e=>e.closest('svg')||e.scrollWidth<=e.clientWidth+1||getComputedStyle(e).display==='inline')})()`), ten + ' không tràn'); const th = await T.js('LpLang.missing()'); dat(nn === 'vi' || !th.length, ten + ' đủ bản dịch ' + th.join(' | '));
+    if (n === 18) { const [w, h] = co.split('x').map(Number); for (let l = 0; l < 7; l++) { await T.goi('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: w / 2, y: h * .62 }] }); for (let k = 1; k <= 8; k++) { await T.goi('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: w / 2, y: h * (.62 - k * .045) }] }); await nghi(16); } await T.goi('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await nghi(120); } await nghi(400); dat(await T.js(`(e=>e.scrollTop>0&&e.scrollTop+e.clientHeight>=e.scrollHeight-2)(document.querySelector('.slCo'))&&SLICE.mode==='dung'`), ten + ' vuốt cuộn tới cuối ' + await T.js(`(e=>[e.scrollTop,e.clientHeight,e.scrollHeight].join('/'))(document.querySelector('.slCo'))`)); await T.anh(ten + '-cuoi'); }
+  }
+  await T.js('LumaBack.back()'); await nghi(200); dat(await T.js(`SLICE.mode==='choi'`), co + ' Back lần nữa thì chơi tiếp');
+  await T.mo(co, '?seed=5'); await T.js(`document.querySelector('[data-cd=gio]').click();document.getElementById('goBtn').click()`); await nghi(300); await T.js('SLICE.tamDung()'); dat(await T.js(`!document.querySelector('.slCo')&&SLICE.mode==='dung'`), co + ' 60 giây không có mục phép');
+  dat(!T.log.length, co + ' tạm dừng không lỗi console ' + T.log.slice(0, 3).join(' | ')); T.tat();
 }
 const DUNG = `window.__buoc=(n)=>{for(let i=0;i<n;i++)SLICE.R.step(SLICE.g)}`;
 async function man(i, co) {
@@ -106,6 +119,6 @@ async function nhip(i) {
   dat(!T.log.length, 'nhịp không lỗi console ' + T.log.slice(0, 3).join(' | ')); T.tat();
 }
 may.listen(0, '127.0.0.1', async () => {
-  fs.mkdirSync(OUT, { recursive: true }); const v = []; let i = 0; if (lam.includes('man')) for (const c of CS) v.push(man(i++, c)); if (lam.includes('chedo')) v.push(chedo(i++)); if (lam.includes('qua')) v.push(qua(i++)); if (lam.includes('manh')) for (const c of CS) v.push(manh(i++, c)); if (lam.includes('suc')) for (const c of CS) v.push(suc(i++, c)); if (lam.includes('phim')) v.push(phim(i++)); if (lam.includes('vuot')) v.push(vuot(i++));
+  fs.mkdirSync(OUT, { recursive: true }); const v = []; let i = 0; if (lam.includes('man')) for (const c of CS) v.push(man(i++, c)); if (lam.includes('dung')) for (const c of CS) v.push(dung(i++, c)); if (lam.includes('chedo')) v.push(chedo(i++)); if (lam.includes('qua')) v.push(qua(i++)); if (lam.includes('manh')) for (const c of CS) v.push(manh(i++, c)); if (lam.includes('suc')) for (const c of CS) v.push(suc(i++, c)); if (lam.includes('phim')) v.push(phim(i++)); if (lam.includes('vuot')) v.push(vuot(i++));
   for (const r of await Promise.allSettled(v)) if (r.status === 'rejected') dat(false, r.reason.stack); if (lam.includes('nhip')) await nhip(9).catch(e => dat(false, e.stack)); console.log(loi ? loi + ' mục hỏng' : 'Đạt hết'); process.exit(loi ? 1 : 0);
 });
