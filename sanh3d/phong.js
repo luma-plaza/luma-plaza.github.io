@@ -3,7 +3,7 @@
  * Không dùng bóng đổ thời gian thực: bóng vẽ sẵn vào ảnh. Lượt vẽ gương cho sàn tự tắt khi máy yếu. */
 import * as THREE from 'three';
 import { mergeGeometries } from '../vendor/addons/utils/BufferGeometryUtils.js';
-import { TAU, rng, anhVe, quang, tien, vong, taoKho, DUNG, DONG, cay, hai, vangCo, VANG } from './do-vat.js?v=3';
+import { TAU, rng, anhVe, quang, tien, vong, taoKho, DUNG, DONG, cay, doi, vangCo, VANG } from './do-vat.js?v=4';
 
 const GHE = [32, 148, 180, 212, 328].map(d => d * Math.PI / 180);   // chừa hai bên (sát hộp quà, bảng điểm danh) và chính diện (đỡ che bàn)
 const R_GHE = 2.12;
@@ -118,6 +118,8 @@ export async function dungPhong({renderer, scene, camera, STATIONS, room, statio
     if (k.long) { x.fillStyle = k.long; x.beginPath(); x.arc(0, 0, 2.36 * m, 0, TAU); x.fill(); }      // lòng thảm khác màu vành ngoài
     const v = (r, w, k) => { x.strokeStyle = k; x.lineWidth = w; x.beginPath(); x.arc(0, 0, r * m, 0, TAU); x.stroke(); };
     v(2.9, 14, k.vien); v(2.79, 3, k.vien); v(2.36, 3, k.vien2);
+    if (k.tia) for (let i = 0; i < 32; i++) { const a = i / 32 * TAU, d = TAU / 180; x.fillStyle = k.tia; x.beginPath(); x.arc(0, 0, 2.3 * m, a - d * (i % 2 ? 1 : 2), a + d * (i % 2 ? 1 : 2)); x.lineTo(0, 0); x.fill(); }      // tia mặt trời toả từ chân bàn
+    for (let i = 0; i < (k.sao || 0); i++) { const a = rd() * TAU, r = (1.75 + rd() * .58) * m, q = i % 11 ? 1.2 + rd() * 2.4 : 7, px = Math.cos(a) * r, py = Math.sin(a) * r; x.fillStyle = `rgba(206,220,255,${.45 + rd() * .5})`; x.beginPath(); for (let j = 0; j < 8; j++) { const t = j / 8 * TAU, l = j % 2 ? q * .34 : q; x.lineTo(px + Math.cos(t) * l, py + Math.sin(t) * l); } x.fill(); }      // sao bốn cánh trên lòng thảm
     for (let i = 0; i < 48; i++) { x.save(); x.rotate(i / 48 * TAU); x.strokeStyle = k.quat; x.lineWidth = 2; for (const q of [.16, .1, .045]) { x.beginPath(); x.arc(0, -2.4 * m, q * m * 1.9, Math.PI, TAU); x.stroke(); } x.restore(); }
     for (let i = 0; i < 12000; i++) { const a = rd() * TAU, r = Math.sqrt(rd()) * c; x.fillStyle = rd() < .5 ? 'rgba(0,0,0,.13)' : k.soi; x.fillRect(Math.cos(a) * r, Math.sin(a) * r, 2, 2); }
     x.save(); x.beginPath(); x.arc(0, 0, c, 0, TAU); x.clip();
@@ -146,7 +148,7 @@ export async function dungPhong({renderer, scene, camera, STATIONS, room, statio
     den: new THREE.MeshBasicMaterial({vertexColors: true, toneMapped: false})
   };
   vat.go = VL(0xffffff, {map: go, roughness: .24, metalness: 0, envMapIntensity: .8});
-  vat.vang = VL(VANG, {vertexColors: true, roughness: .23, metalness: 1, envMapIntensity: 1.3});   // màu đỉnh trắng; đồ nội thất Ngọc lục hạ xuống đồng cổ
+  vat.vang = VL(VANG, {vertexColors: true, roughness: .23, metalness: 1, envMapIntensity: 1.3});   // màu đỉnh trắng; ba bộ nội thất đổi phụ kiện sang đồng cổ, bạch kim, vàng đậm
 
   Object.values(vat).forEach(m => { if (m.isMeshStandardMaterial) choSang(m); });
   const ban = (vl, g, m) => kho.them(vl, g, so('poker'), m, viTri(P.x, 0, P.z));
@@ -174,7 +176,7 @@ export async function dungPhong({renderer, scene, camera, STATIONS, room, statio
   const mNi = VL(0xffffff, {map: ni, roughness: 1, metalness: 0, envMapIntensity: .25});
   them(new THREE.CircleGeometry(RN, 72).rotateX(-Math.PI / 2).translate(0, .985, 0), mNi);
   const goBan = [tien([[1.35, .98], [1.37, 1.0], [1.5, 1.008], [1.52, .99]]), tien([[1.6, .9], [1.56, .78], [1.3, .7], [.5, .66], [.3, .6], [.24, .46], [.3, .3], [.52, .16], [.74, .1], [.78, .03]].reverse())]; goBan.forEach(g => ban('go', g));
-  ban('da', tien([[1.5, .96], [1.5, 1.02], [1.53, 1.065], [1.6, 1.085], [1.68, 1.065], [1.72, 1.01], [1.715, .95], [1.66, .905], [1.58, .895]].reverse()), hai(0x4a1220, 0x062a21));
+  ban('da', tien([[1.5, .96], [1.5, 1.02], [1.53, 1.065], [1.6, 1.085], [1.68, 1.065], [1.72, 1.01], [1.715, .95], [1.66, .905], [1.58, .895]].reverse()), doi(0x4a1220, 0x062a21, 0x061848, 0x14100d));
   const vang = [vong(1.365, .011, 1.0), vong(1.505, .011, 1.012), vong(1.585, .02, .85), vong(.79, .028, .045, 56), vong(.27, .022, .47, 40)];
   for (let i = 0; i < 10; i++) { const a = (i + .5) / 10 * TAU; vang.push(new THREE.TorusGeometry(.05, .011, 8, 20).rotateX(Math.PI / 2).translate(Math.sin(a) * 1.435, 1.012, Math.cos(a) * 1.435)); }
 
@@ -190,7 +192,7 @@ export async function dungPhong({renderer, scene, camera, STATIONS, room, statio
     lung.computeVertexNormals(); const l2 = lung; l2.setIndex([...Array(p.count).keys()]); dem.push(dat(l2));
     vang.push(dat(new THREE.CylinderGeometry(.035, .045, .36, 14).translate(0, .22, 0)), dat(tien([[0, .055], [.1, .05], [.25, .03], [.27, .012]].reverse(), 32)), dat(new THREE.TorusGeometry(.345, .012, 6, 36).rotateX(Math.PI / 2).translate(0, .41, 0)));
   });
-  dem.forEach(g => ban('da', g, hai(0x54162a, 0x0a3f31))); vang.forEach(g => ban('vang', g, vangCo));
+  dem.forEach(g => ban('da', g, doi(0x54162a, 0x0a3f31, 0x082e88, 0x9d9a92))); vang.forEach(g => ban('vang', g, vangCo));
 
   await nhip('ghe');
   /* ---- 6. bài và chip: mỗi thứ một lệnh vẽ ---- */
@@ -287,25 +289,41 @@ export async function dungPhong({renderer, scene, camera, STATIONS, room, statio
     const hien = giauGuong.map(o => o.visible); giauGuong.forEach(o => { o.visible = false; }); san.visible = tM.visible = false; const cu = renderer.getRenderTarget(); renderer.setRenderTarget(guong); renderer.clear(); renderer.render(scene, cam2); soiLan = renderer.info.render.calls; renderer.setRenderTarget(cu); giauGuong.forEach((o, i) => { o.visible = hien[i]; }); san.visible = tM.visible = true;
     return soiLan;
   }
-  /* ---- bộ nội thất: màu đỉnh, vân mặt gỗ bàn, ảnh thảm, độ bóng vải da. Ảnh của bộ Ngọc lục chỉ vẽ khi đeo lần đầu. ---- */
+  /* ---- bộ nội thất: màu đỉnh, vân mặt gỗ bàn, ảnh thảm, độ bóng vải da. Ảnh của mỗi bộ chỉ vẽ khi đeo lần đầu. ---- */
   const goc = {go, tham, nham: vat.da.roughness, soi: vat.da.envMapIntensity};
-  let ngoc = null, dangDeo = 'none';
-  function veNgoc() {
-    const r = rng(311), g = anhVe(1024, 128, (x, W, H) => {        // mặt bàn khảm ngọc khổng tước: dải vân lượn, vài chỉ đồng
-      x.fillStyle = '#0d4a38'; x.fillRect(0, 0, W, H);
-      for (let i = 0; i < 90; i++) { const y = r() * H, k = 4 + r() * 9, f = r() * 6, n = 1 + Math.floor(r() * 3); x.strokeStyle = i % 23 === 7 ? 'rgba(196,158,88,.5)' : r() < .5 ? `rgba(2,26,20,${.25 + r() * .4})` : `rgba(72,168,128,${.12 + r() * .25})`; x.lineWidth = i % 23 === 7 ? 1.2 : 1 + r() * 4; x.beginPath(); for (let j = 0; j <= W; j += 8) x.lineTo(j, y + Math.sin(j / W * TAU * n + f) * k + Math.sin(j / W * TAU * 7 + f * 3) * 2); x.stroke(); }
-    });
-    g.wrapS = g.wrapT = THREE.RepeatWrapping; g.repeat.set(3, 1);
-    return {go: g, tham: veTham(r, {nen: '#2e0c24', long: '#06241c', vien: '#a9854a', vien2: '#8a6c3a', quat: 'rgba(186,148,86,.6)', soi: 'rgba(200,255,225,.04)', am: '120,96,70', dam: .26})};
-  }
+  const daVe = {}; let dangDeo = 'none';
+  const vanGo = (ve) => { const g = anhVe(1024, 128, ve); g.wrapS = g.wrapT = THREE.RepeatWrapping; g.repeat.set(3, 1); return g; };
+  const luon = (x, W, y, n, k, f, buoc = 8) => { x.beginPath(); for (let j = 0; j <= W; j += buoc) x.lineTo(j, y + Math.sin(j / W * TAU * n + f) * k + Math.sin(j / W * TAU * 7 + f * 3) * 2); x.stroke(); };
+  const BO = {
+    jade: {nham: .37, soi: .85, hat: 311,
+      go: r => vanGo((x, W, H) => {                                  // mặt bàn khảm ngọc khổng tước: dải vân lượn, vài chỉ đồng
+        x.fillStyle = '#0d4a38'; x.fillRect(0, 0, W, H);
+        for (let i = 0; i < 90; i++) { const y = r() * H, k = 4 + r() * 9, f = r() * 6, n = 1 + Math.floor(r() * 3); x.strokeStyle = i % 23 === 7 ? 'rgba(196,158,88,.5)' : r() < .5 ? `rgba(2,26,20,${.25 + r() * .4})` : `rgba(72,168,128,${.12 + r() * .25})`; x.lineWidth = i % 23 === 7 ? 1.2 : 1 + r() * 4; luon(x, W, y, n, k, f); }
+      }),
+      tham: {nen: '#2e0c24', long: '#06241c', vien: '#a9854a', vien2: '#8a6c3a', quat: 'rgba(186,148,86,.6)', soi: 'rgba(200,255,225,.04)', am: '120,96,70', dam: .26}},
+    night: {nham: .36, soi: .9, hat: 523,
+      go: r => vanGo((x, W, H) => {                                  // mặt bàn đá thanh kim: mảng lam đậm nhạt và bụi bạc li ti
+        x.fillStyle = '#0d1b55'; x.fillRect(0, 0, W, H);
+        for (let i = 0; i < 70; i++) quang(x, r() * W, r() * H, 14 + r() * 46, r() < .5 ? '3,7,28' : '48,82,170', .55);
+        for (let i = 0; i < 420; i++) { x.fillStyle = `rgba(214,226,255,${.25 + r() * .7})`; const q = i % 29 ? 1 + r() * 1.2 : 3.2; x.fillRect(r() * W, r() * H, q, q); }
+      }),
+      tham: {nen: '#04071a', long: '#0a1440', vien: '#aebbdc', vien2: '#6f7ca6', quat: 'rgba(160,178,225,.55)', soi: 'rgba(190,210,255,.05)', am: '70,92,160', dam: .3, sao: 210}},
+    gold: {nham: .4, soi: .8, hat: 877,
+      go: r => vanGo((x, W, H) => {                                  // mặt bàn đá đen vân vàng
+        x.fillStyle = '#0d0a08'; x.fillRect(0, 0, W, H);
+        for (let i = 0; i < 34; i++) { let px = r() * W, py = r() * H, a = (r() - .5) * 1.2; x.strokeStyle = `rgba(${r() < .3 ? '255,226,160' : '214,164,74'},${.45 + r() * .5})`; x.lineWidth = i % 6 ? .8 + r() * 1.4 : 3; x.beginPath(); x.moveTo(px, py); for (let j = 0; j < 14; j++) { a += (r() - .5) * .9; px += Math.cos(a) * 13; py += Math.sin(a) * 7; x.lineTo(px, py); } x.stroke(); }
+      }),
+      tham: {nen: '#0e0a07', long: '#4a361c', vien: '#e0b862', vien2: '#b8904a', quat: 'rgba(230,190,104,.8)', soi: 'rgba(255,230,180,.06)', am: '150,110,60', dam: .2, tia: 'rgba(226,184,100,.22)'}}
+  };
   function noiThat(ten) {
-    ten = ten === 'jade' ? 'jade' : 'none'; if (ten === dangDeo) return; dangDeo = ten; const bat = ten === 'jade';
-    if (bat && !ngoc) ngoc = veNgoc();
-    kho.doiMau(bat);
-    vat.go.map = bat ? ngoc.go : goc.go; tM.material.map = bat ? ngoc.tham : goc.tham;
-    vat.da.roughness = bat ? .37 : goc.nham; vat.da.envMapIntensity = bat ? .85 : goc.soi;
+    ten = BO[ten] ? ten : 'none'; if (ten === dangDeo) return; dangDeo = ten;
+    const b = BO[ten];
+    if (b && !daVe[ten]) { const r = rng(b.hat); daVe[ten] = {go: b.go(r), tham: veTham(r, b.tham)}; }
+    kho.doiMau(ten);
+    vat.go.map = b ? daVe[ten].go : goc.go; tM.material.map = b ? daVe[ten].tham : goc.tham;
+    vat.da.roughness = b ? b.nham : goc.nham; vat.da.envMapIntensity = b ? b.soi : goc.soi;
   }
 
   await nhip('nuoc, den');
-  return {moc, veGuong, guong, noiThat, sang(amt, nhip) { STATIONS.forEach((s, i) => { uHL.value[i] = (amt[s.id] || 0) * nhip * .8; }); }, buoc(tt, dt, vaoBan) { uT.value = tt; denBan.rotation.y = tt * .06; const d = denBan.position; d.y += ((vaoBan ? 4.3 : 9) - d.y) * Math.min(1, dt * 2.6); denBan.visible = d.y < 8.4; }};
+  return {moc, veGuong, guong, noiThat, env, giau: o => giauGuong.push(o), sang(amt, nhip) { STATIONS.forEach((s, i) => { uHL.value[i] = (amt[s.id] || 0) * nhip * .8; }); }, buoc(tt, dt, vaoBan) { uT.value = tt; denBan.rotation.y = tt * .06; const d = denBan.position; d.y += ((vaoBan ? 4.3 : 9) - d.y) * Math.min(1, dt * 2.6); denBan.visible = d.y < 8.4; }};
 }

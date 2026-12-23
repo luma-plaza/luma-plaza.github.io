@@ -94,6 +94,12 @@ Chỉ tính món chưa có, như bộ của Card. Không cộng dồn với gi�
 
 Tổng 3.810 Vàng. Bộ nội thất đổi màu và chất liệu sofa, ghế, bàn, thảm, mái quầy; tường và sàn giữ nguyên vì ánh sáng đã nướng sẵn vào ảnh. Làm thử một bộ trước, đạt tốc độ trên điện thoại thật rồi mới làm tiếp.
 
+Đã làm đủ 5 món (23/12; Sếp bảo làm hết, không chờ đo điện thoại nữa):
+- Nội thất: `sanh3d/do-vat.js` (`doi(gốc, ngọc, lam, kim)` ở từng khối) và `sanh3d/phong.js` (bảng `BO`: vân mặt bàn, ảnh thảm, độ bóng). Không thêm khối, không thêm lượt vẽ.
+- Thú nuôi: `sanh3d/thu.js`, chỉ nạp khi đang dùng. Cách chọn: mỗi con một ô riêng (`parrot`, `cat`), nằm chung tab **Nội thất** của Shop; mua là nuôi ngay, chạm món đang nuôi thì nút là chữ nổi **Cất đi**. Nuôi một hay cả hai tùy ý, không thêm tab, không có hộp chọn tổ hợp.
+- Sảnh 3D đọc `lpPhongSanh` và `lpThuSanh` (Shop ghi). Chạm thú thì nó phản ứng, không mở khu nằm dưới; "Chế độ dịu" hoặc giảm chuyển động thì đứng yên, chạm chỉ chớp mắt.
+- Chưa đo trên điện thoại thật.
+
 ## 6. Đợt 3: nhắn tin
 Hai gói nhãn dán (110, 280), ba kiểu bong bóng (40, 110, 120), hai bài nhạc sảnh mới (280 mỗi bài). Tổng 1.220 Vàng. Chỉ làm nếu người chơi thật sự nhắn tin nhiều.
 

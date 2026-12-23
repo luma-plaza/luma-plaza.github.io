@@ -377,7 +377,7 @@ const bakedBy = {};
     t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   });
   updateLoader();
-  const choTai = Promise.all([loadTex('./room/bake_shell.webp?v=91', 'tS'), CU ? null : import('./phong.js?v=3').catch(e => { console.warn('Không nạp được phong.js, dùng phòng cũ', e); return null; })]);      // tải song song với mô hình
+  const choTai = Promise.all([loadTex('./room/bake_shell.webp?v=91', 'tS'), CU ? null : import('./phong.js?v=4').catch(e => { console.warn('Không nạp được phong.js, dùng phòng cũ', e); return null; })]);      // tải song song với mô hình
   new GLTFLoader().load('./room/room.glb?v=91', gltf => {
     performance.mark('s3-glb'); ldState.glb = 1; updateLoader();
     choTai.then(async ([tS, mau]) => {
@@ -399,7 +399,7 @@ const bakedBy = {};
       boDi.forEach(o => { o.removeFromParent(); o.geometry.dispose(); });
       if (mau) {
         const t0 = performance.now(); phong = await mau.dungPhong({renderer, scene, camera, STATIONS, room: gltf.scene, stationObjs, giuLai: [blocksScr, dailyScr], dong: {fishes, bonbonChand, gearSpin, luckyWheel, eventsStar}, motes, RW, Z_BACK, Z_FRONT}); if (Q.has('fps')) console.info('dung phong ' + Math.round(performance.now() - t0) + ' ms: ' + phong.moc.join(' · '));
-        phong.noiThat(boNoiThat());
+        phong.noiThat(boNoiThat()); datThu();
         document.body.classList.add('dem'); Object.assign(TAGS, TAGS_DEM); refreshTags(); drawBlocksScreen(0);
       }
       document.body.classList.add('baked');
@@ -430,12 +430,16 @@ const motes = (() => {
 
 /* ---------- chọn bằng ngón tay / chuột ---------- */
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), tmp = v3();
-function pick(x, y) {
-  const r = cv.getBoundingClientRect(); ndc.set((x - r.left) / r.width * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
+function trenNhan(x, y) {
   let gan = null, gd = 1e9;                                    // đang chạm lên nhãn = đúng khu đó (nhãn nằm trên vật thể, chỗ sát mép màn hình bị kẹp vẫn trúng); hai nhãn sát nhau thì lấy cái gần ngón tay hơn
   for (const k of STATIONS) { const e = tagEls[k.id], t = (phong ? e.firstChild : e).getBoundingClientRect(), le = phong ? Math.max(0, 22 - t.width / 2) : 0;   // phòng đêm giấu chữ nên chỉ tính biểu tượng, nới cho đủ 44px
     if (x >= t.left - le && x <= t.right + le && y >= t.top - le && y <= t.bottom + le) { const d = Math.hypot(x - (t.left + t.right) / 2, y - (t.top + t.bottom) / 2); if (d < gd) { gd = d; gan = k.id; } } }
-  if (gan) return gan;
+  return gan;
+}
+function pick(x, y) {
+  const r = cv.getBoundingClientRect(); ndc.set((x - r.left) / r.width * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
+  const nhan = trenNhan(x, y);
+  if (nhan) return nhan;
   ray.setFromCamera(ndc, camera);
   const hit = ray.intersectObjects(stationObjs, true)[0];
   if (hit) { let o = hit.object; while (o && !o.userData.id) o = o.parent; if (o) return o.userData.id; }
@@ -446,7 +450,8 @@ function pick(x, y) {
 let pt = null, hideT;
 cv.addEventListener('pointerdown', e => {
   if (mode !== 'idle') return; cv.setPointerCapture(e.pointerId); clearTimeout(hideT);
-  pt = {id: e.pointerId, x: e.clientX, y: e.clientY, moved: false}; setHL(pick(e.clientX, e.clientY)); hideHint();
+  const vat = thu && !trenNhan(e.clientX, e.clientY) ? thu.trung(e.clientX, e.clientY, camera, cv.getBoundingClientRect()) : null;       // chạm thú nuôi: nó phản ứng, không mở khu bên dưới
+  pt = {id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, vat}; setHL(vat ? null : pick(e.clientX, e.clientY)); hideHint();
 });
 let tiltTX = 0, tiltTY = 0, tiltX = 0, tiltY = 0;
 cv.addEventListener('pointermove', e => {
@@ -454,13 +459,14 @@ cv.addEventListener('pointermove', e => {
   const r = cv.getBoundingClientRect();
   tiltTX = ((e.clientX - r.left) / r.width - .5) * .45;
   tiltTY = ((e.clientY - r.top) / r.height - .5) * .22;
-  if (pt && pt.id === e.pointerId) { if (Math.hypot(e.clientX - pt.x, e.clientY - pt.y) > 10) pt.moved = true; setHL(pick(e.clientX, e.clientY)); }
+  if (pt && pt.id === e.pointerId) { if (Math.hypot(e.clientX - pt.x, e.clientY - pt.y) > 10) pt.moved = true; setHL(pt.vat && !pt.moved ? null : pick(e.clientX, e.clientY)); }
   else if (e.pointerType === 'mouse') setHL(pick(e.clientX, e.clientY));      // di chuột trên máy tính: sáng theo con trỏ
 });
 cv.addEventListener('pointerleave', e => { tiltTX = 0; tiltTY = 0; if (e.pointerType === 'mouse' && !pt) setHL(null); });
 const up = e => {
   if (!pt || pt.id !== e.pointerId) return;
   const p = pt; pt = null;
+  if (p.vat && !p.moved) { if (e.type === 'pointerup' && mode === 'idle') { thu.vui(p.vat); docCalm(); if (window.LumaSound) LumaSound.hover(); } return setHL(null); }
   if (e.type === 'pointerup' && !p.moved && hl && mode === 'idle') { const s = STATIONS.find(k => k.id === hl); enter(s); }
   else if (e.pointerType !== 'mouse') hideT = setTimeout(() => setHL(null), 500);        // kéo rồi nhả: không vào, chỉ tắt sáng
 };
@@ -607,7 +613,7 @@ function frame(now) {
   curBx = (Math.sin(tt * .7) * .07 + tiltX) * idleMix;
   curBy = (Math.cos(tt * .5) * .05 - tiltY) * idleMix;
   camera.position.set(camPos.x + curBx, camPos.y + curBy, camPos.z); camera.lookAt(camLook);
-  if (phong) { phong.buoc(tt, dt, mode === 'fly' && bayVao === 'poker'); phong.sang(hlAmt, .75 + .25 * Math.sin(tt * 6)); soiLan = phong.veGuong(lite); }
+  if (phong) { phong.buoc(tt, dt, mode === 'fly' && bayVao === 'poker'); phong.sang(hlAmt, .75 + .25 * Math.sin(tt * 6)); if (thu) thu.buoc(dt, calm || reduced); soiLan = phong.veGuong(lite); }
   renderer.render(scene, camera);
   placeTags();
   frames++; const dtm = now - (frame.p || now); acc += dtm; worst = Math.max(worst, dtm); frame.p = now;
@@ -624,6 +630,15 @@ function frame(now) {
 /* ---------- bộ nội thất đang dùng: Shop ghi lpPhongSanh ('jade'; không có là bộ gốc), kể cả từ bảng nhúng bên dưới ---------- */
 function boNoiThat() { try { return localStorage.getItem('lpPhongSanh') || 'none'; } catch (e) { return 'none'; } }
 addEventListener('storage', e => { if ((e.key === 'lpPhongSanh' || e.key === null) && phong) phong.noiThat(boNoiThat()); });
+/* ---------- thú nuôi đang dùng: Shop ghi lpThuSanh ('parrot', 'cat' hoặc 'parrot,cat'). Chưa dùng con nào thì không nạp thu.js ---------- */
+let thu = null, thuNap = null, calm = false;
+const boThu = () => { try { return (localStorage.getItem('lpThuSanh') || '').split(',').filter(Boolean); } catch (e) { return []; } };
+const docCalm = () => { try { calm = !!(JSON.parse(localStorage.getItem('lpPrefs') || '{}') || {}).calm; } catch (e) {} };
+function datThu() {
+  if (!phong) return; docCalm(); if (thu) return thu.dat(boThu()); if (!boThu().length || thuNap) return;
+  thuNap = import('./thu.js?v=1').then(m => { thu = m.dungThu({scene, env: phong.env, STATIONS, giau: phong.giau}); thu.dat(boThu()); window.SANH3D.thu = thu; }).catch(e => { thuNap = null; console.warn('Không nạp được thu.js', e); });
+}
+addEventListener('storage', e => { if (e.key === 'lpThuSanh' || e.key === 'lpPrefs' || e.key === null) datThu(); });
 
 /* ---------- HUD, lối tắt, bảng Plaza nhúng (iframe ../index.html?embed=1: dùng đúng giao diện + luật của sảnh 2D, không rời phòng 3D) ---------- */
 const panel = $('panel'); let panelReady = false, panelQ = null;
