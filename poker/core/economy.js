@@ -286,14 +286,15 @@
   function gift(s, id) { if (s.gift) return 'Đã nhận quà rồi'; if (!giftable(id)) return 'Món này không nằm trong quà'; if (owns(s, id)) return 'Đã có'; s.gift = 1; s.owned[id] = 1; return null; }
   function bundleReady(b) { return b.items.every(function (k) { return !item(k).cho; }); }
   function bundle(id) { return BUNDLES.concat(PBUNDLES).filter(function (b) { return b.id === id; })[0]; }
-  // giá bộ: tổng giá Vàng gốc các món chưa có, giảm BUNDLE_OFF. {n, was, left: số món chưa có}
-  function bundlePrice(s, id) {
-    var b = bundle(id); if (!b) return null; var sum = 0, left = 0;
-    b.items.forEach(function (k) { if (!owns(s, k)) { sum += item(k).gold; left++; } });
-    return { n: Math.round(sum * (1 - BUNDLE_OFF)), was: sum, left: left };
+  // giá bộ: tổng giá Vàng các món chưa có, giảm BUNDLE_OFF. {n, was: tổng giá gốc, left: số món chưa có}
+  // Bộ của Shop Plaza giảm trên giá lẻ của ngày đó (day), để lúc nào cũng rẻ hơn mua từng món
+  function bundlePrice(s, id, day) {
+    var b = bundle(id); if (!b) return null; var sum = 0, le = 0, left = 0;
+    b.items.forEach(function (k) { if (!owns(s, k)) { var it = item(k); sum += it.gold; le += isPlaza(it) ? price(k, day).n : it.gold; left++; } });
+    return { n: Math.round(le * (1 - BUNDLE_OFF)), was: sum, left: left };
   }
-  function buyBundle(s, id) {
-    var p = bundlePrice(s, id); if (!p) return 'Không có bộ này'; if (!bundleReady(bundle(id))) return 'Bộ này chưa bán'; if (!p.left) return 'Đã có cả bộ';
+  function buyBundle(s, id, day) {
+    var p = bundlePrice(s, id, day); if (!p) return 'Không có bộ này'; if (!bundleReady(bundle(id))) return 'Bộ này chưa bán'; if (!p.left) return 'Đã có cả bộ';
     var e = spendGold(s, p.n); if (e) return e;
     bundle(id).items.forEach(function (k) { s.owned[k] = 1; }); return null;
   }

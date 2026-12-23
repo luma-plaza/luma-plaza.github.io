@@ -563,6 +563,7 @@ section('Ví và nhiệm vụ');
     ok(!ECO.bundleReady(ECO.bundle('pb-garden')) && ECO.buyBundle(s, 'pb-garden') !== null && s.gold === 9999, 'Shop Plaza: bộ chưa đủ hình thì chưa bán');
     giu.forEach(c => { delete c.cho; }); { const fs = require('fs'), goc = require('path').join(__dirname, '..'); ok(P.filter(c => !c.cho && (c.slot === 'avatar' || (c.slot === 'card' && c.id !== 'card-none'))).every(c => fs.existsSync(goc + '/img/' + c.id + '.webp')), 'Shop Plaza: thẻ và ảnh đang bán đều có tệp hình'); }
     ok(ECO.bundlePrice(s, 'pb-garden').n === 424 && ECO.bundlePrice(s, 'pb-palace').n === 2400, 'Shop Plaza: giá trọn bộ 424 và 2.400');
+    ok(Array.from({ length: 60 }, (_, i) => ECO.PBUNDLES.map(b => { const f = ECO.fresh(), d = ngay(i), le = b.items.reduce((a, k) => a + ECO.price(k, d).n, 0); return ECO.bundlePrice(f, b.id, d).n === Math.round(le * .8); })).flat().every(Boolean), 'Shop Plaza: ngày nào trọn bộ cũng rẻ hơn mua lẻ 20%');
     ok(ECO.gift(s, 'card-palace') !== null && ECO.gift(s, 'card-silk') === null && s.gold === 9999 && ECO.owns(s, 'card-silk') && ECO.gift(s, 'card-slate') !== null, 'Shop Plaza: quà đầu là một thẻ tầng Thường, chỉ một lần');
     ECO.equip(s, 'card-silk'); const lk = ECO.look(s, 7); ok(lk.fr === 'frame-rank' && lk.cd === 'card-silk' && !lk.tt, 'đồ đang đeo gửi đi: khung, thẻ, danh hiệu', lk);
     ok(JSON.stringify(ECO.cleanLook({ fr: 'card-silk', cd: '<b>', tt: 'title-champ', x: 1 })) === '{"tt":"title-champ"}', 'mã lạ hoặc sai loại bị bỏ');
