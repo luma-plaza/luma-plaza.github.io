@@ -49,9 +49,9 @@
   }
   const perkLines = (id, power) => perkStats(id, power).map(x => x.label + ' ' + x.val + (power && power > 1 ? ' (cá thường ' + x.base + ')' : ''));
   const PEARL_BONUS = 5;                                     // mỗi ngọc trai cộng 5 điểm quãng đường
-  const REWARD_TIERS = [{score: 500, gold: 1}, {score: 1200, gold: 2}, {score: 2500, gold: 3}, {score: 4500, gold: 4}];
+  const REWARD_TIERS = [{score: 500, gold: 1}, {score: 1200, gold: 2}, {score: 2500, gold: 3}, {score: 4500, gold: 4}], REWARD_THEM = 2000;      // quá mốc cuối: cứ thêm 2.000 điểm được thêm 1 Vàng, bơi càng lâu càng có thưởng
   const PEARL_TIERS = [{pearls: 80, gold: 1}, {pearls: 200, gold: 2}, {pearls: 400, gold: 3}];   // nâng 22/12 (cũ 15/35/60/100): người mới bơi một ván đã có hơn 90 viên. Đo: tools/mo-phong-van.js
-  const DAILY_GOLD_CAP = 35;
+  const DAILY_GOLD_CAP = 100;
   // Loại chướng ngại: low = nhảy qua được, high = lặn qua được, block = phải đổi làn.
   const TYPES = {coral: 'low', net: 'high', rock: 'block', jelly: 'block', shark: 'block', anchor: 'block', lantern: 'block'};
   const SHARK_T = .6, ROLL_V = 7, WARN_T = 1.15;       // cá mập lao ngang trong 0,6 giây; đá lăn thêm 7 m/s; báo trước ≥ 1,15 giây
@@ -429,8 +429,10 @@
   const drain = g => g.events.splice(0);
 
   /* ---------- Vàng ---------- */
-  const tierGold = s => REWARD_TIERS.reduce((best, t) => s >= t.score ? t.gold : best, 0);
-  const nextTier = s => REWARD_TIERS.find(t => s < t.score) || null;
+  const MOC_CUOI = REWARD_TIERS[REWARD_TIERS.length - 1], themMoc = s => Math.max(0, Math.floor((s - MOC_CUOI.score) / REWARD_THEM));
+  const tierGold = s => REWARD_TIERS.reduce((best, t) => s >= t.score ? t.gold : best, 0) + themMoc(s);
+  const nextTier = s => REWARD_TIERS.find(t => s < t.score) || {score: MOC_CUOI.score + (themMoc(s) + 1) * REWARD_THEM, gold: MOC_CUOI.gold + themMoc(s) + 1};
+  const prevTier = s => themMoc(s) ? {score: MOC_CUOI.score + themMoc(s) * REWARD_THEM, gold: tierGold(s)} : REWARD_TIERS.filter(t => t.score <= s).pop() || null;
   const pearlGold = p => PEARL_TIERS.reduce((best, t) => p >= t.pearls ? t.gold : best, 0);
   const nextPearlTier = p => PEARL_TIERS.find(t => p < t.pearls) || null;
   /* ---------- cửa hàng trang trí: chỉ đổi vẻ ngoài, không món nào làm chơi dễ hơn ---------- */
@@ -487,7 +489,7 @@
   }
   function soHetVan(save, g) { const m = SO[save.so]; if (m && m.tong) save.soN = Math.min(m.n, save.soN + Math.max(0, soDo(g, m.k) - (g.so0 || 0))); g.so0 = m ? soDo(g, m.k) : 0; }
 
-  const newSave = () => ({v: 2, so: 0, soN: 0, dl: 0, daily: {day: '', started: false, score: 0, done: false}, best: 0, day: '', goldToday: 0, games: 0, pearls: 0, gold: 0, dist: 0, near: 0, combo: 0, clean: 0, fishUse: {}, tutor: 0, owned: [], equip: {trail: 'trail:none', frame: 'frame:none', pearl: 'pearl:none'}, dua: {day: '', an: 0, cap: 0, thang: [0, 0, 0], tran: 0}, nr: 0, man: {}, manTra: 0, ve: 0, san: 0, cheDo: 'xa'});
+  const newSave = () => ({v: 2, so: 0, soN: 0, dl: 0, daily: {day: '', started: false, score: 0, done: false}, best: 0, day: '', goldToday: 0, games: 0, pearls: 0, gold: 0, dist: 0, near: 0, combo: 0, clean: 0, fishUse: {}, tutor: 0, owned: [], equip: {trail: 'trail:none', frame: 'frame:none', pearl: 'pearl:none'}, dua: {cap: 0, thang: [0, 0, 0], tran: 0}, nr: 0, man: {}, manTra: 0, ve: 0, san: 0, cheDo: 'xa'});
   function normalizeSave(o) {
     const s = newSave(), n = v => Math.max(0, Math.floor(Number(v) || 0));
     if (o && typeof o === 'object') { s.best = n(o.best); s.goldToday = n(o.goldToday); s.games = n(o.games); s.pearls = n(o.pearls); s.gold = n(o.gold); if (o.daily && typeof o.daily === 'object') s.daily = {day: String(o.daily.day || ''), started: !!o.daily.started, score: n(o.daily.score), done: !!o.daily.done};
@@ -495,12 +497,16 @@
       if (o.fishUse && typeof o.fishUse === 'object') for (const k of Object.keys(o.fishUse)) if (PERKS[k]) s.fishUse[k] = n(o.fishUse[k]);
       if (Array.isArray(o.owned)) s.owned = [...new Set(o.owned.filter(id => itemById(id) && itemById(id).price > 0))];
       if (o.equip && typeof o.equip === 'object') for (const c of SHOP_CATS) { const it = itemById(o.equip[c.id]); if (it && it.cat === c.id && (it.price === 0 || s.owned.includes(it.id))) s.equip[c.id] = it.id; }
-      if (o.dua && typeof o.dua === 'object') s.dua = {day: String(o.dua.day || ''), an: n(o.dua.an), cap: Math.min(2, n(o.dua.cap)), thang: [0, 1, 2].map(i => n(Array.isArray(o.dua.thang) && o.dua.thang[i])), tran: n(o.dua.tran)};
+      if (o.dua && typeof o.dua === 'object') s.dua = {cap: Math.min(2, n(o.dua.cap)), thang: [0, 1, 2].map(i => n(Array.isArray(o.dua.thang) && o.dua.thang[i])), tran: n(o.dua.tran)};
       s.nr = n(o.nr); s.san = n(o.san); s.manTra = n(o.manTra); s.ve = n(o.ve); if (o.man && typeof o.man === 'object') for (const k of Object.keys(o.man)) if (/^([1-9]|[12]\d|30)$/.test(k) && n(o.man[k]) & 7) s.man[k] = n(o.man[k]) & 7; s.cheDo = ['xa', 'man', 'dua', 'nr', 'san', 'ngay'].includes(o.cheDo) ? o.cheDo : 'xa';
        s.day = typeof o.day === 'string' ? o.day : ''; }
     return s;
   }
   function rollDay(save, day) { if (save.day !== day) { save.day = day; save.goldToday = 0; } return save; }
+  /* Đường trả Vàng chung của mọi chế độ: cộng trong trần ngày, trả số Vàng thật sự nhận. Mức từng chế độ cân quanh 2 Vàng/phút, đo bằng tools/mo-phong-van.js. */
+  function traVang(save, muon, day) {
+    rollDay(save, day); const v = Math.max(0, Math.min(muon, DAILY_GOLD_CAP - save.goldToday)); save.goldToday += v; save.gold += v; return v;
+  }
   /* Gọi mỗi khung: trả số Vàng được cộng thêm ngay (có thể 0). */
   function claim(save, g, day) {
     rollDay(save, day);
@@ -510,8 +516,7 @@
     if (want <= 0) return {granted: 0, wanted: 0, left: Math.max(0, DAILY_GOLD_CAP - save.goldToday), fromPearl: 0};
     g.claimed += wantDist;
     g.pearlClaimed = (g.pearlClaimed || 0) + wantPearl;
-    const granted = Math.max(0, Math.min(want, DAILY_GOLD_CAP - save.goldToday));
-    save.goldToday += granted; save.gold += granted;
+    const granted = traVang(save, want, day);
     return {granted, wanted: want, left: DAILY_GOLD_CAP - save.goldToday, fromPearl: wantPearl};
   }
   function endGame(save, g, extra) {
@@ -523,8 +528,8 @@
   }
 
   return {
-    SAN_BAC, nhanSan, DUA, themDa, CHANG, WHALE_S, WHALE_L, LUOT_T, DEN_CHO, neoX, speedNow, heDa, mocBan, SO, SO_TRANG, soNay, soXong, soHetVan, CHAM_T, NHIP_FROM, NHIP_L, nhipAt, BUF_T, MAGNET_T, SHARK_T, ROLL_V, WARN_T, obsX, dailyGame, dailyAvailable, dailyStart, daySeed, mulberry, PERKS, perkOf, perkLines, perkStats, VARIANT_POWER, LANES, LANE_W, HEARTS, INVUL, JUMP_T, JUMP_H, DIVE_T, REWARD_TIERS, PEARL_TIERS, DAILY_GOLD_CAP, TYPES, PEARL_BONUS,
+    SAN_BAC, nhanSan, DUA, themDa, CHANG, WHALE_S, WHALE_L, LUOT_T, DEN_CHO, neoX, speedNow, heDa, mocBan, SO, SO_TRANG, soNay, soXong, soHetVan, CHAM_T, NHIP_FROM, NHIP_L, nhipAt, BUF_T, MAGNET_T, SHARK_T, ROLL_V, WARN_T, obsX, dailyGame, dailyAvailable, dailyStart, daySeed, mulberry, PERKS, perkOf, perkLines, perkStats, VARIANT_POWER, LANES, LANE_W, HEARTS, INVUL, JUMP_T, JUMP_H, DIVE_T, REWARD_TIERS, REWARD_THEM, PEARL_TIERS, DAILY_GOLD_CAP, TYPES, PEARL_BONUS,
     TURN_TILE, TURN_ZONE, TURN_GRACE, turnWindow, turnAhead, turnTry, segAt, pathPos, ELEV_H, RAMP_L, DECK_L, DROP_L, deckY, deckPitch, deckAt, elevAt, slopeAt, zoneAt, speedMult, newGame, step, laneMove, jump, dive, air, deep, dodges, drain, score, speedAt, rowGap, laneX, gen,
-    SHOP_CATS, SHOP, itemById, isOwned, buy, equip, equipped, tierGold, nextTier, pearlGold, nextPearlTier, newSave, normalizeSave, rollDay, claim, endGame
+    SHOP_CATS, SHOP, itemById, isOwned, buy, equip, equipped, tierGold, nextTier, prevTier, traVang, pearlGold, nextPearlTier, newSave, normalizeSave, rollDay, claim, endGame
   };
 });

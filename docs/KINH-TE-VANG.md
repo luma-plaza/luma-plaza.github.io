@@ -14,7 +14,7 @@ Số ván mỗi ngày là giả định; mức thưởng, trần và giá đọc
 | Chăm, khoảng 2 giờ | 82 | 85 | 3% | 4 ngày | 22 ngày |
 | Cày hết trần | 147 | 160 | 9% | 2 ngày | 12 ngày |
 
-Phần lớn Vàng đến từ chơi game (trần 35 Vàng/ngày ở Blocks, Swim, Bonbon; 40 Vàng lời ở Reef). Nhiệm vụ, điểm danh, vòng quay và rank là phần thêm.
+Phần lớn Vàng đến từ chơi game (trần 100 Vàng/ngày ở mỗi game Blocks, Swim, Bonbon, Sếp nâng từ 35 ngày 23/12; 40 Vàng lời ở Reef). Nhiệm vụ, điểm danh, vòng quay và rank là phần thêm.
 
 ## Nhiệm vụ
 - **Ngày:** 5 việc, mỗi game một việc. Việc nhẹ 2 Vàng, việc dài hoặc khó 3 Vàng; việc Card có thêm Chip. Xong 3 việc mở rương +2, xong 5 việc mở rương +3.
@@ -25,14 +25,27 @@ Phần lớn Vàng đến từ chơi game (trần 35 Vàng/ngày ở Blocks, Swi
 64 mục, tổng 711 Vàng (trước 406), nhận một lần. Bằng khoảng 5% giá trị Shop Card. Mức theo công sức: làm quen 2, quen tay 5, chăm 10, giỏi 20, rất khó 30–40, rank 1 là 60.
 Trang Thành tích trong Card chỉ trả Chip, Vàng nhận ở Plaza. Trước đó 7 mục trả Vàng hai lần nếu nhận ở Plaza trước.
 
+## Blocks: mọi chế độ đều có Vàng (Sếp duyệt 23/12)
+Nằm chung trong trần 100/ngày của Blocks. Hằng số ở đầu `blocks/core/tetris.js`.
+
+| Chế độ | Vàng cả ván |
+|---|---|
+| Marathon | 1.500 / 4.000 / 8.000 / 15.000 / 30.000 / 60.000 điểm: 1 / 2 / 3 / 4 / 5 / 6 |
+| Thử thách ngày | gấp đôi Marathon, tối đa 12, một lượt mỗi ngày |
+| Sprint | 20 hàng: 1; xong 40 hàng: 2, dưới 2:30 là 3, dưới 1:30 là 4 |
+| Ultra | 3.000 / 8.000 / 20.000 / 40.000 điểm: 1 / 2 / 3 / 4 |
+| Thư giãn | mỗi 25 hàng 1, tối đa 10 mỗi ngày |
+| Đấu bot | thắng Dễ / Vừa / Khó 2 / 3 / 5, thua 1, tối đa 5 trận mỗi ngày |
+| Đấu bạn | thắng 3, thua 1, tối đa 3 trận mỗi ngày |
+
+Trận đấu chỉ có Vàng khi tự xóa ít nhất 10 hàng. Máy tự chơi (24 ván mỗi chế độ) cho khoảng 0,4–0,9 Vàng mỗi phút với tay yếu, 0,9–1,7 với tay vừa; chưa đo với người thật. Kiểm trên trang: `node tools/thu-vang-blocks.js <thư-mục-ảnh> 390x844`.
+
 ## Swim (cân lại 22/12)
 Mốc ngọc trai cũ 15/35/60/100 quá dễ, người mới nhặt hơn 90 viên một ván, nên Swim trả 2,6–3,6 Vàng mỗi phút trong khi Blocks trả 0,7–0,9. Mốc mới 80/200/400 ngọc, mỗi mốc thêm 1 Vàng; mốc quãng đường và trần 35 giữ nguyên. Đo bằng máy tự chơi (`node tools/mo-phong-van.js`): 2,9 / 4,2 / 5,5 Vàng một ván cho tay mới / vừa / giỏi, khoảng 2 Vàng mỗi phút.
 Cùng ngày, tốc độ bơi được cho tăng tiếp sau 1.680 m: cứ 700 m thêm 1 m/giây, trần 32 (trước đứng ở 26). Ván của tay giỏi ngắn lại khoảng 12%.
 Bảng ở trên đã tính cả mốc mới này; cột Trước là mức trước mọi thay đổi ngày 22/12.
 
-**Đua cá (Đợt 1 của `KE-HOACH-SWIM-4.md`):** về nhất mức Dễ/Vừa/Khó được 1/2/3 Vàng, tối đa 3 trận có thưởng mỗi ngày, nằm trong trần 35 của Swim. Nhiều nhất 9 Vàng/ngày, trần chung không đổi. Nước rút không trả Vàng. `mo-phong-vang.js` chưa tính phần này.
-
-**Hành trình và Săn ngọc (Đợt 2, 3):** mỗi sao mới 1 Vàng, một lần, cả đời 90 Vàng, nằm trong trần 35/ngày. Mấy ngày đầu người chơi nhiều màn sẽ chạm trần sớm hơn, sau đó hết phần này. Săn ngọc không trả Vàng. Bốn thành tích mới tổng 30 Vàng, một lần.
+**Mọi chế độ đều trả Vàng (Sếp yêu cầu 23/12), trần ngày của Swim từ 35 lên 100.** Mức cân quanh 2 Vàng mỗi phút, bằng Bơi xa; bảng mức và số đo ở mục 5 `KE-HOACH-SWIM-4.md`, chạy lại bằng `node tools/mo-phong-van.js 24 che`. Tóm tắt: Đua cá 1 đến 5 theo hạng, bỏ giới hạn 3 trận; Nước rút 1 đến 3; Săn ngọc 1 đến 4; Hành trình 1 đến 3 mỗi lần về đích, thêm 1 mỗi sao mới (cả đời 90); Bơi xa quá 4.500 m thì cứ 2.000 m thêm 1. Chơi liên tục khoảng 45 phút mới chạm trần (trước khoảng 17 phút).
 
 ## Đổi Chip ra Vàng (23/12)
 Sếp chốt: phí 10%, trần 100 Vàng/ngày. 33.000 Chip = 10 Vàng, 165.000 = 50, 330.000 = 100. Cùng lúc bỏ ưu đãi gói lớn: mọi gói 1 Vàng = 3.000 Chip (gói 5 từ 16.000 còn 15.000, gói 20 từ 70.000 còn 60.000). Bảng ở trên và `mo-phong-vang.js` chưa tính phần này.

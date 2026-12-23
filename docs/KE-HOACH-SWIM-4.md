@@ -9,7 +9,7 @@ Swim đi từ 1 chế độ chính lên **6 thẻ chơi** như Blocks: Bơi xa, 
 1. **Hành trình** là phần quan trọng nhất: 30 màn ngắn có vạch đích, cho người chơi mục tiêu lâu dài.
 2. **Đua cá** tạo khác biệt lớn nhất: lần đầu có đối thủ bơi cạnh mình.
 3. **Không chép nguyên Sprint và Ultra của Blocks.** Swim tự bơi nên tay nào cũng về đích gần bằng nhau. Phải có luật riêng để người giỏi nhanh hơn (mục 3).
-4. **Vàng:** giữ trần 35/ngày. Người chăm chỉ thêm khoảng 6 Vàng mỗi ngày (mục 5).
+4. **Vàng:** (đã thay, xem mục 5) giữ trần 35/ngày. Người chăm chỉ thêm khoảng 6 Vàng mỗi ngày (mục 5).
 
 ## 2. Học gì, tránh gì
 
@@ -50,10 +50,10 @@ Máy tự chơi, 150 ván mỗi tay, trên luật hiện tại. Máy này không
 | Thẻ | Luật | Một ván | Vàng |
 |---|---|---|---|
 | **Bơi xa** | Như hiện nay | 70–160 giây | Theo mốc, như hiện nay |
-| **Hành trình** (mới) | 30 màn, có vạch đích, 3 sao | 40–100 giây | 1 Vàng mỗi sao mới, một lần |
-| **Đua cá** (mới) | Đua 1.200 m với 3 con cá máy | khoảng 60 giây | Thắng Dễ/Vừa/Khó: 1/2/3, tối đa 3 trận mỗi ngày |
-| **Nước rút 1.000 m** (mới) | Đua với bóng của chính mình | khoảng 50 giây | Không, có bảng bạn bè |
-| **Săn ngọc 60 giây** (mới) | Nhặt nhiều ngọc nhất | 60 giây | Không, có bảng bạn bè |
+| **Hành trình** (mới) | 30 màn, có vạch đích, 3 sao | 40–100 giây | Về đích 1/2/3 theo độ dài màn, thêm 1 mỗi sao mới |
+| **Đua cá** (mới) | Đua 1.200 m với 3 con cá máy | khoảng 60 giây | Theo hạng và mức đối thủ, 1 đến 5 |
+| **Nước rút 1.000 m** (mới) | Đua với bóng của chính mình | khoảng 50 giây | Theo giây, 1 đến 3 |
+| **Săn ngọc 60 giây** (mới) | Nhặt nhiều ngọc nhất | 60 giây | Theo điểm, 1 đến 4 |
 | **Thử thách ngày** | Như hiện nay | | Theo mốc, như hiện nay |
 
 Tập luyện và Hướng dẫn thành hai nút chữ nhỏ bên dưới.
@@ -78,6 +78,21 @@ Tập luyện và Hướng dẫn thành hai nút chữ nhỏ bên dưới.
 - Nhặt liền không sót thì nhân ×2, ×3, ×4. Va là mất chuỗi, không chết.
 
 ## 5. Tính Vàng
+
+**Luật hiện hành (Sếp yêu cầu 23/12/2026: chế độ nào cũng có Vàng xứng với công sức và thời gian).** Trần chung mọi chế độ Swim là 100/ngày (Sếp nâng từ 35 cùng ngày). Mức cân quanh 2 Vàng/phút, bằng Bơi xa.
+
+| Chế độ | Vàng |
+|---|---|
+| Bơi xa, Thử thách ngày | Mốc cũ giữ nguyên; quá 4.500 m thì cứ thêm 2.000 m được thêm 1 |
+| Hành trình | Về đích lần nào cũng có: màn dưới 700 m 1, dưới 1.500 m 2, còn lại 3. Thêm 1 mỗi sao mới. Hết tim khi đã qua nửa đường: 1 (trừ màn 1–3) |
+| Đua cá, hạng 1/2/3/4 | Dễ 2/1/1/1, Vừa 3/2/1/1, Khó 5/3/2/1; bỏ giới hạn 3 trận/ngày; quá 90 giây thì không có |
+| Nước rút | 75 giây 1, 50 giây 2, 38 giây 3 |
+| Săn ngọc | 400/700/1.000/1.300 điểm: 1/2/3/4 |
+| Tập luyện | Không, vì không thể thua |
+
+Đo bằng `node tools/mo-phong-van.js 24 che` (24 ván mỗi dòng, tính cả 15 giây nghỉ, không tính sao mới), Vàng/phút của tay mới / vừa / giỏi: Bơi xa 2,0 / 2,3 / 2,3; Đua cá Vừa 1,2 / 2,3 / 2,5; Nước rút 1,9 / 2,2 / 3,1; Săn ngọc 1,3 / 1,9 / 2,4; Hành trình màn 25–30 1,7 / 2,1 / 2,1. Buông tay không có Vàng ở Đua cá, Nước rút, Săn ngọc.
+
+**Dự tính ban đầu, đã thay:**
 
 - **Trần 35 Vàng/ngày giữ nguyên**, dùng chung cho mọi chế độ của Swim.
 - **Đua cá** nhiều nhất 6 Vàng một ngày ở mức Vừa, 9 ở mức Khó.
@@ -130,7 +145,7 @@ Luật: `swim/core/man.js` (30 màn, đường dựng sẵn từ hạt giống, 
 - **Cân 30 màn** (`node tools/mo-phong-man.js 60 0/6`, 60 ván mỗi tay mỗi màn). Tay mới qua 6 màn đầu 93–100%. Tay vừa về đích mọi màn, màn khó nhất 78–93%. Tay giỏi cố né sát đạt mọi mục tiêu riêng.
 - **Chỗ khó dồn vào** màn 27, 29, 30 với tay mới (32–50%): đúng ý, vì màn mở bằng cách về đích và chơi lại không mất gì.
 - **Cá mập rượt** (màn 6, 12, 18, 24, 30): còn 3 tim thì khuất, mỗi lần va lại áp sát hơn, hết tim là bị bắt.
-- **Sao** cộng dồn qua các lần chơi. Mỗi sao mới 1 Vàng; hôm nào chạm trần 35 thì phần thiếu trả ở lần về đích sau.
+- **Sao** cộng dồn qua các lần chơi. Mỗi sao mới 1 Vàng; hôm nào chạm trần thì phần thiếu trả ở lần về đích sau.
 - **Săn ngọc:** nhặt liền 12, 30, 60 viên thì nhân 2, 3, 4. Sót một viên tụt một bậc, va thì về không. Điểm giữa của tay mới, vừa, giỏi: 736, 1.024, 1.226; giỏi hơn mới 67%.
 - **Bạn bè:** thêm bảng Nước rút, Săn ngọc, Sao Hành trình (khóa `nr`, `sn`, `sh`, cần deploy máy chủ). Xem bạn chơi thấy cả cá đối thủ, đường màn và chuỗi ngọc.
 - **Nhiệm vụ:** một việc ngày (về đích 2 lần) và bốn thành tích (10 màn, 30 màn, 60 sao, 800 điểm Săn ngọc), tổng 30 Vàng một lần.

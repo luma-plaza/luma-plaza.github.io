@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8"><meta name="color-scheme" content="dark">
-<script src="kit/i18n.js?v=7"></script><script src="kit/hold-tip.js?v=10"></script><script src="kit/lang/en-chung.js?v=26"></script><script src="kit/lang/en-plaza.js?v=25"></script>
+<script src="kit/i18n.js?v=7"></script><script src="kit/hold-tip.js?v=11"></script><script src="kit/lang/en-chung.js?v=28"></script><script src="kit/lang/en-plaza.js?v=27"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0d0911">
 <meta name="description" content="LUMA Plaza — siêu game nhiều thế giới dùng chung ví Vàng, bạn bè và tài khoản Google.">
@@ -17,7 +17,7 @@
 <title>LUMA PLAZA</title>
 <link rel="preload" href="fonts/baloo2-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="kit/kit.css?v=98">
-<link rel="stylesheet" href="plaza/plaza.css?v=158">
+<link rel="stylesheet" href="plaza/plaza.css?v=159">
 <link rel="stylesheet" href="kit/aaa.css?v=171">
 <link rel="stylesheet" href="kit/look.css?v=3">
 <script src="kit/gfx.js?v=1"></script><script src="kit/scene.js?v=4"></script><script src="kit/look.js?v=1"></script>
@@ -25,7 +25,7 @@
 <script src="kit/dragscroll.js?v=1"></script>
 <script src="kit/goldfx.js?v=2"></script>
 <script src="kit/sound.js?v=3"></script>
-<script src="kit/guide.js?v=10"></script>
+<script src="kit/guide.js?v=11"></script>
 <script>/* Sảnh mặc định là phòng 3D (sanh3d/). Phiên này đang ở sảnh nào thì về đúng sảnh đó (sessionStorage lpSanh: 2d | 3d). Chỉ ghi 2d khi người chơi TỰ chọn; ?tam=1 là sảnh 3D kẹt nên ghé tạm 2D, lần về sau vẫn thử lại 3D. Chưa có thì ở lại 2D khi: ?lobby=2d, Sếp chọn "Chế độ nhẹ", máy tiết kiệm dữ liệu hoặc không có WebGL. ?open= và ?chat= đi theo sang Sảnh 3D. Bảng nhúng (?embed=1) không đụng gì tới các dấu này. Từ game về thì chạy hiệu ứng lùi ra khỏi đúng khu. */
 (function(){try{var q=location.search;if(/[?&]embed=1/.test(q))return;var s=sessionStorage,o=s.getItem('lpSanh'),enter=s.getItem('lpEnter');s.removeItem('lpEnter');
 var tam=/[?&]tam=1/.test(q),chon=!tam&&/[?&](lobby=2d|srv=)/.test(q);if(tam)history.replaceState(history.state,'',location.pathname);
@@ -85,7 +85,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace('sanh
       <div id="zones"></div>
 
 <span id="vaultInfo" hidden></span><span id="syncTag" hidden></span>
-      <div id="lpVer" style="text-align:center;padding:4px 0 6px;font:600 10.5px/1 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:.05em;color:rgba(255,244,210,.52);text-shadow:0 1px 3px #000">v0.3.64 · build lpz-v364</div>
+      <div id="lpVer" style="text-align:center;padding:4px 0 6px;font:600 10.5px/1 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:.05em;color:rgba(255,244,210,.52);text-shadow:0 1px 3px #000">v0.3.66 · build lpz-v366</div>
     </div>
 
     <!-- Thanh 5 thẻ đáy ghi rõ Plaza -->
@@ -331,14 +331,14 @@ if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace('sanh
 <script src="kit/phone.js?v=2"></script>
 <script src="kit/confirm.js?v=8"></script>
 <script src="fish/core/aquarium.js?v=3"></script>
-<script src="core/plaza.js?v=1"></script>
+<script src="core/plaza.js?v=2"></script>
 <script src="plaza/webbar.js"></script>
 <script src="kit/quests.js?v=10"></script>
 <script src="kit/icons.js?v=5"></script>
 <script src="kit/huy.js?v=2"></script>
 <script>window.LP_PLAZA_FR=1</script><script src="kit/friends-live.js?v=13"></script>
 <script src="plaza/nhan-tin.js?v=3"></script>
-<script src="poker/core/economy.js?v=11"></script><script src="kit/deo.js?v=2"></script><script src="plaza/shop.js?v=5"></script>
-<script src="plaza/plaza.js?v=174"></script>
+<script src="poker/core/economy.js?v=11"></script><script src="kit/deo.js?v=2"></script><script src="plaza/shop.js?v=6"></script>
+<script src="plaza/plaza.js?v=175"></script>
 </body>
 </html>

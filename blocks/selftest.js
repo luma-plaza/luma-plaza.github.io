@@ -194,41 +194,45 @@ test('thua khi chồng lên đỉnh; sau khi thua không nhận lệnh nữa', (
   assert.strictEqual(g.score, s);
 });
 
-test('Vàng: mốc điểm 1.500/4.000/8.000/15.000 cho 1/2/3/4 Vàng mỗi ván, chỉ nhận phần mới', () => {
-  assert.strictEqual(B.tierGold(0), 0);
-  assert.strictEqual(B.tierGold(1499), 0);
-  assert.strictEqual(B.tierGold(1500), 1);
-  assert.strictEqual(B.tierGold(4000), 2);
-  assert.strictEqual(B.tierGold(8000), 3);
-  assert.strictEqual(B.tierGold(1e6), 4);
-  assert.strictEqual(B.nextTier(1600).score, 4000);
-  assert.strictEqual(B.nextTier(15000), null);
-  const save = B.newSave(), g = B.newGame(seeded());
-  g.score = 1600;
-  assert.strictEqual(B.claim(save, g, '2026-12-21').granted, 1);
-  assert.strictEqual(B.claim(save, g, '2026-12-21').granted, 0, 'không nhận hai lần');
-  g.score = 4100;
-  assert.strictEqual(B.claim(save, g, '2026-12-21').granted, 1, 'chỉ phần chênh');
-  g.score = 20000;
-  assert.strictEqual(B.claim(save, g, '2026-12-21').granted, 2);
-  assert.strictEqual(save.goldToday, 4);
-  assert.strictEqual(save.gold, 4);
+const van = (mode, o) => Object.assign(B.newGame(seeded(4), {mode, seed: 'x'}), o), NG = '2026-12-23';
+test('Vàng Marathon: sáu mốc điểm cho tổng 1 tới 6 Vàng mỗi ván, chỉ nhận phần mới', () => {
+  for (const [d, v] of [[0, 0], [1499, 0], [1500, 1], [4000, 2], [8000, 3], [15000, 4], [30000, 5], [60000, 6], [1e6, 6]]) assert.strictEqual(B.goldOf(van('marathon', {score: d})), v, String(d));
+  assert.deepStrictEqual(B.nextGoal(van('marathon', {score: 1600})), {at: 4000, prev: 1500, now: 1600, unit: 'score', add: 1});
+  assert.strictEqual(B.nextGoal(van('marathon', {score: 60000})), null);
+  const save = B.newSave(), g = van('marathon', {score: 1600});
+  assert.strictEqual(B.claim(save, g, NG).granted, 1);
+  assert.strictEqual(B.claim(save, g, NG).granted, 0, 'không nhận hai lần');
+  g.score = 20000; assert.strictEqual(B.claim(save, g, NG).granted, 3, 'chỉ phần chênh');
+  assert.strictEqual(save.goldToday, 4); assert.strictEqual(save.gold, 4);
+});
+test('Vàng Thử thách ngày gấp đôi Marathon; Ultra theo mốc điểm riêng', () => {
+  assert.strictEqual(B.goldOf(van('daily', {score: 4000})), 4); assert.strictEqual(B.goldOf(van('daily', {score: 60000})), 12);
+  for (const [d, v] of [[2999, 0], [3000, 1], [8000, 2], [20000, 3], [40000, 4]]) assert.strictEqual(B.goldOf(van('ultra', {score: d})), v, String(d));
+});
+test('Vàng Sprint: 20 hàng 1, xong 40 hàng tổng 2, dưới 2:30 là 3, dưới 1:30 là 4; đầy bàn giữa chừng vẫn giữ phần đã đạt', () => {
+  const s = (lines, time, won) => { const g = van('sprint', {lines, won}); g.stats.time = time; return g; };
+  for (const [l, t, w, v] of [[19, 30, false, 0], [20, 30, false, 1], [39, 300, false, 1], [40, 150, true, 2], [40, 149, true, 3], [40, 90, true, 3], [40, 89, true, 4]]) assert.strictEqual(B.goldOf(s(l, t, w)), v, l + '@' + t);
+  assert.strictEqual(B.nextGoal(s(0, 0, false)).at, 20); assert.strictEqual(B.nextGoal(s(25, 60, false)).add, 3); assert.strictEqual(B.nextGoal(s(25, 200, false)).add, 1);
+  const save = B.newSave(), g = s(20, 60, false); assert.strictEqual(B.claim(save, g, NG).granted, 1); g.lines = 40; g.won = true; g.stats.time = 100; assert.strictEqual(B.claim(save, g, NG).granted, 2); assert.strictEqual(save.gold, 3);
+});
+test('Vàng Thư giãn: 25 hàng 1 Vàng, tối đa 10 mỗi ngày; hết phần này chế độ khác vẫn có Vàng', () => {
+  const save = B.newSave(), g = van('zen', {lines: 24}); assert.strictEqual(B.claim(save, g, NG).granted, 0);
+  g.lines = 50; assert.strictEqual(B.claim(save, g, NG).granted, 2);
+  g.lines = 1000; const r = B.claim(save, g, NG); assert.strictEqual(r.granted, 8); assert.strictEqual(r.zenFull, true);
+  g.lines = 1025; assert.strictEqual(B.claim(save, g, NG).granted, 0); assert.strictEqual(save.zenToday, 10);
+  assert.strictEqual(B.claim(save, van('marathon', {score: 1500}), NG).granted, 1);
+  assert.strictEqual(B.claim(save, van('zen', {lines: 25}), '2026-12-24').granted, 1, 'ngày mới tính lại');
 });
 
-test('Vàng: trần 35 Vàng mỗi ngày, sang ngày mới được tính lại, phần vượt trần không nợ lại', () => {
-  const save = B.newSave();
-  assert.strictEqual(B.DAILY_GOLD_CAP, 35);
-  for (let i = 0; i < 20; i++) { const g = B.newGame(seeded(i + 1)); g.score = 20000; B.claim(save, g, '2026-12-21'); }
-  assert.strictEqual(save.goldToday, B.DAILY_GOLD_CAP);
-  const g = B.newGame(seeded(9)); g.score = 20000;
-  const r = B.claim(save, g, '2026-12-21');
-  assert.strictEqual(r.granted, 0);
-  assert.strictEqual(r.wanted, 4);
-  assert.strictEqual(B.claim(save, g, '2026-12-21').wanted, 0, 'phần vượt trần mất, không dồn lại');
-  const g2 = B.newGame(seeded(5)); g2.score = 1500;
-  assert.strictEqual(B.claim(save, g2, '2026-12-22').granted, 1);
-  assert.strictEqual(save.goldToday, 1);
-  assert.strictEqual(save.gold, 36);
+test('Vàng: trần 100 mỗi ngày cho cả game, sang ngày mới được tính lại, phần vượt trần không nợ lại', () => {
+  const save = B.newSave(); assert.strictEqual(B.DAILY_GOLD_CAP, 100);
+  for (let i = 0; i < 20; i++) B.claim(save, van('marathon', {score: 60000}), NG);
+  assert.strictEqual(save.goldToday, 100);
+  const g = van('marathon', {score: 20000}), r = B.claim(save, g, NG);
+  assert.strictEqual(r.granted, 0); assert.strictEqual(r.wanted, 4); assert.strictEqual(r.left, 0);
+  assert.strictEqual(B.claim(save, g, NG).wanted, 0, 'phần vượt trần mất, không dồn lại');
+  assert.strictEqual(B.claim(save, van('marathon', {score: 1500}), '2026-12-24').granted, 1);
+  assert.strictEqual(save.goldToday, 1); assert.strictEqual(save.gold, 101);
 });
 
 test('hồ sơ lưu: chuẩn hóa dữ liệu hỏng, kỷ lục và thống kê cập nhật khi hết ván', () => {
@@ -393,16 +397,10 @@ test('Thử thách ngày: cùng ngày cùng dãy khối (kể cả khi rng khác
   const g = B.newGame(seeded(1), {mode: 'daily', seed: 'd'}); g.score = 4321; g.lines = 12; B.endGame(save, g);
   assert.strictEqual(save.records.daily.score, 4321); assert.strictEqual(save.records.daily.done, true);
 });
-test('Vàng: Marathon và Thử thách ngày theo mốc điểm; Sprint/Ultra/Zen điểm cao mấy cũng 0 Vàng; save cũ (v1) vẫn đọc được', () => {
-  const dg = B.newGame(seeded(8), {mode: 'daily', seed: 'x'}); dg.score = 4000; assert.strictEqual(B.claim(B.newSave(), dg, '2026-12-22').granted, 2, 'Thử thách ngày có Vàng theo mốc');
-  for (const mode of ['sprint', 'ultra', 'zen']) {
-    const g = B.newGame(seeded(8), {mode}); g.score = 99999; const save = B.newSave();
-    assert.strictEqual(B.claim(save, g, '2026-12-22').granted, 0, mode); assert.strictEqual(save.gold, 0);
-  }
-  const m = B.newGame(seeded(8)); m.score = 1500; assert.strictEqual(B.claim(B.newSave(), m, '2026-12-22').granted, 1);
-  const old = B.normalizeSave({v: 1, best: 4200, games: 3, frames: ['amethyst'], frame: 'amethyst'});
-  assert.strictEqual(old.best, 4200); assert.strictEqual(old.frame, 'amethyst'); assert.strictEqual(old.v, 2);
-  assert.strictEqual(old.records.sprint, 0); assert.strictEqual(old.records.daily.done, false);
+test('Bài Hướng dẫn không có Vàng; save cũ (v1) vẫn đọc được, số trận thưởng bản cũ được giữ', () => {
+  assert.strictEqual(B.claim(B.newSave(), van('learn', {score: 99999, lines: 99}), NG).granted, 0);
+  const old = B.normalizeSave({v: 1, best: 4200, games: 3, vsWinsToday: 2, frames: ['amethyst'], frame: 'amethyst'});
+  assert.strictEqual(old.best, 4200); assert.strictEqual(old.frame, 'amethyst'); assert.strictEqual(old.v, 2); assert.strictEqual(old.vsToday, 2);
 });
 
 test('hướng dẫn: 4 bài, mỗi bài làm đúng thì "done", làm sai (khóa khối mà không xóa) thì "fail"', () => {
@@ -528,18 +526,21 @@ test('thống kê đấu bot lưu theo mức, đọc lại được; mức bot c
   assert.deepStrictEqual(B.normalizeSave({vs: {w: [-5, 'x', 2]}}).vs.w, [0, 0, 2]);
 });
 
-test('Đấu bot có Vàng: thắng Dễ/Vừa/Khó +1/+2/+3, thua 0, tối đa 3 trận thưởng/ngày, nằm trong trần 35', () => {
-  const win = lv => { const g = B.newGame(seeded(4), {mode: 'versus', botLevel: lv}); g.won = true; return g; };
-  const save = B.newSave(), day = '2026-12-22';
-  assert.strictEqual(B.claimVersus(save, win(0), day).granted, 1);
-  assert.strictEqual(B.claimVersus(save, win(1), day).granted, 2);
-  assert.strictEqual(B.claimVersus(save, win(2), day).granted, 3);
-  const r4 = B.claimVersus(save, win(2), day); assert.strictEqual(r4.granted, 0); assert.strictEqual(r4.full, true, 'trận thứ 4 không thưởng');
-  assert.strictEqual(save.gold, 6); assert.strictEqual(save.goldToday, 6);
-  assert.strictEqual(B.claimVersus(save, win(2), '2026-12-23').granted, 3, 'sang ngày mới thưởng lại');
-  const lost = B.newGame(seeded(4), {mode: 'versus', botLevel: 2}); assert.strictEqual(B.claimVersus(B.newSave(), lost, day).granted, 0);
-  const full = B.newSave(); full.day = day; full.goldToday = B.DAILY_GOLD_CAP - 1; assert.strictEqual(B.claimVersus(full, win(2), day).granted, 1, 'chỉ còn 1 Vàng trong trần');
-  assert.strictEqual(B.claimVersus(B.newSave(), B.newGame(seeded(4), {mode: 'sprint'}), day).granted, 0);
+test('Đấu bot: thắng Dễ/Vừa/Khó 2/3/5, thua 1, tối đa 5 trận mỗi ngày, phải tự xóa 10 hàng', () => {
+  const tran = (botLevel, won, lines) => van('versus', {botLevel, won, lines: lines === undefined ? 10 : lines}), save = B.newSave();
+  assert.deepStrictEqual([0, 1, 2].map(i => B.claimMatch(save, tran(i, true), NG).granted), [2, 3, 5]);
+  const it = B.claimMatch(save, tran(2, false, 9), NG); assert.strictEqual(it.granted, 0); assert(it.few); assert.strictEqual(B.matchLeft(save, 'versus'), 2, 'trận chưa đủ hàng không tốn lượt');
+  assert.strictEqual(B.claimMatch(save, tran(2, false), NG).granted, 1); assert.strictEqual(B.claimMatch(save, tran(0, true), NG).granted, 2);
+  const het = B.claimMatch(save, tran(2, true), NG); assert.strictEqual(het.granted, 0); assert(het.full); assert.strictEqual(save.gold, 13);
+  assert.strictEqual(B.claimMatch(save, tran(2, true), '2026-12-24').granted, 5, 'sang ngày mới thưởng lại');
+  const gan = B.newSave(); gan.day = NG; gan.goldToday = 99; assert.strictEqual(B.claimMatch(gan, tran(2, true), NG).granted, 1, 'chỉ còn 1 Vàng trong trần');
+  assert.strictEqual(B.claimMatch(B.newSave(), van('sprint', {won: true, lines: 40}), NG).granted, 0);
+});
+test('Đấu bạn: thắng 3, thua 1, tối đa 3 trận mỗi ngày, tính riêng với Đấu bot', () => {
+  const save = B.newSave(), tran = won => van('duel', {won, lines: 12});
+  assert.deepStrictEqual([true, false, true, true].map(w => B.claimMatch(save, tran(w), NG).granted), [3, 1, 3, 0]);
+  assert.strictEqual(B.matchLeft(save, 'duel'), 0); assert.strictEqual(B.matchLeft(save, 'versus'), 5);
+  assert.deepStrictEqual([B.normalizeSave(save).duelToday, B.normalizeSave(save).vsToday], [3, 0]);
 });
 
 test('bộ ngọc: mua một lần bằng Vàng (neon 30, kim loại 40), thiếu Vàng thì không mua, dùng/gỡ, dữ liệu hỏng bị loại', () => {
@@ -555,7 +556,7 @@ test('bộ ngọc: mua một lần bằng Vàng (neon 30, kim loại 40), thiế
   assert.strictEqual(B.normalizeSave(JSON.parse(JSON.stringify(s))).skin, 'neon');
 });
 
-test('đấu bạn: hai máy cùng dãy khối dù rác khác nhau, nhanh dần theo giờ, không có Vàng, ghi thắng thua riêng', () => {
+test('đấu bạn: hai máy cùng dãy khối dù rác khác nhau, nhanh dần theo giờ, Vàng không trả theo điểm, ghi thắng thua riêng', () => {
   const a = B.newGame(null, {mode: 'duel', seed: 's1'}), b = B.newGame(null, {mode: 'duel', seed: 's1'}), day = [[], []];
   B.addGarbage(a, 3);                                        // chỉ một bên dính rác
   [a, b].forEach((g, i) => { for (let n = 0; n < 30; n++) { day[i].push(g.piece.kind); g.board.forEach(r => r.fill(0)); B.hardDrop(g); } });

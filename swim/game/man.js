@@ -1,6 +1,6 @@
 /* LUMA SWIM — Hành trình (30 màn, bản đồ, cá mập rượt) và Săn ngọc 60 giây: vào ván, vẽ thêm, bản đồ, kết quả. Luật ở core/man.js; sơ đồ các tệp ở đầu swim.js. */
 import * as THREE from 'three';
-import { S, R, $, save, persist, addGold, fmt, calm, todayIso, Snd, buzz, musicSet } from 'swim/chung';
+import { S, R, $, save, persist, nhanVang, dongVang, fmt, calm, todayIso, Snd, buzz, musicSet } from 'swim/chung';
 import { world, stage } from 'swim/canh';
 import { VAT } from 'swim/vat';
 import { pickId, powerOf } from 'swim/ca';
@@ -48,16 +48,16 @@ const nut = (vang, chu) => '<button class="btnGold" id="goBtn">' + vang + '</but
 function ketQua() {
   const g = S.g, m = g.man; if (S.mode === 'over') return; S.mode = 'over'; musicSet(true, true); stage.classList.remove('chet');
   if (m.san) {
-    const r = M.ketSan(save, g); persist();
+    const r = M.ketSan(save, g, todayIso()); persist(); nhanVang(r.vang);
     overlay('<p class="endTag' + (r.moi ? ' rec' : '') + '">' + (r.moi ? 'Kỷ lục mới' : 'Săn ngọc') + '</p><div class="endBig"><span>' + fmt(r.diem) + '</span><small>điểm</small></div><p class="endSub">' +
-      (!r.cu ? 'Nhặt liền không sót để nhân điểm tới ×4' : r.moi ? 'Cũ ' + fmt(r.cu) + ' điểm' : 'Còn thiếu <b>' + fmt(r.cu - r.diem + 1) + '</b> điểm để phá kỷ lục') + '</p><div class="endIcons">' + it('pearl', g.pearls, 'Ngọc trai') + it('next', '×' + g.maxChuoi, 'Ngọc liên tiếp tối đa') + it('skull', g.hits || 0, 'Số lần va') + '</div>' + nut('BƠI LẠI', [['choBtn', 'Đổi chế độ'], ['homeBtn', LpIc('home') + ' Về Plaza']]));
+      (!r.cu ? 'Nhặt liền không sót để nhân điểm tới ×4' : r.moi ? 'Cũ ' + fmt(r.cu) + ' điểm' : 'Còn thiếu <b>' + fmt(r.cu - r.diem + 1) + '</b> điểm để phá kỷ lục') + '</p>' + dongVang(r, 'Đạt ' + fmt(M.SAN_MOC[0].diem) + ' điểm để có Vàng') + '<div class="endIcons">' + it('pearl', g.pearls, 'Ngọc trai') + it('next', '×' + g.maxChuoi, 'Ngọc liên tiếp tối đa') + it('skull', g.hits || 0, 'Số lần va') + '</div>' + nut('BƠI LẠI', [['choBtn', 'Đổi chế độ'], ['homeBtn', LpIc('home') + ' Về Plaza']]));
     $('goBtn').onclick = () => S.start();
   } else {
-    const r = M.ketMan(save, g, todayIso()); persist(); if (r.vang > 0) { addGold(r.vang); Snd('gold'); if (window.LumaGold) LumaGold.gain(r.vang, {from: {x: innerWidth / 2, y: innerHeight * .5}}); }
+    const r = M.ketMan(save, g, todayIso()); persist(); nhanVang(r.vang);
     const co = save.man[m.id] || 0, [ten, mach] = DEATH_TIP[g.lastHit] || ['', ''], ke = r.ve && m.id < 30, hang = (b, t, v) => '<li class="' + (co & b ? 'co' : '') + (r.moi & b ? ' moi' : '') + '">' + SAO + '<span>' + t + '</span>' + (v ? '<b>' + v + '</b>' : '') + '</li>';
     const g3 = S.g; overlay('<p class="endTag' + (r.ve ? ' rec' : '') + '">' + (r.ve ? 'Về đích' : m.ruot ? 'Cá mập bắt kịp' : 'Hết tim') + '</p><p class="manTen"><small>Màn ' + m.id + '</small><b>' + m.ten + '</b></p>' + (r.ve ? '' : '<p class="endSub">Còn <b>' + fmt(Math.ceil(m.L - g3.dist)) + ' m</b> nữa là tới đích</p>') +
       '<ul class="manSao">' + hang(1, 'Về đích') + hang(2, M.chuMt(m), co & 2 && r.mt < m.mt[1] ? '' : Math.min(r.mt, m.mt[1]) + '/' + m.mt[1]) + hang(4, 'Không va lần nào', r.ve && g.hits ? 'va ' + g.hits : '') + '</ul>' +
-      '<p class="endSub">' + (r.vang ? '<b class="duaV">+' + r.vang + '<i class="cdV"></i></b>' : r.no ? 'Hôm nay đã đủ trần Vàng, phần còn lại nhận lần sau' : r.ve ? (M.dem(co) < 3 ? 'Mỗi sao mới được 1 Vàng' : 'Đủ ba sao') : mach || '&nbsp;') + '</p>' +
+      (r.ve || r.vang ? dongVang(r) : '') + (r.ve ? '' : '<p class="endSub">' + (mach || '&nbsp;') + '</p>') +
       nut(ke ? 'MÀN TIẾP' : r.ve ? 'XEM BẢN ĐỒ' : 'BƠI LẠI', [...(r.ve ? [['laiBtn', 'Bơi lại']] : []), ...(r.ve && !ke ? [] : [['mapBtn', 'Bản đồ']]), ['homeBtn', LpIc('home') + ' Về Plaza']]));
     const lai = () => S.start({man: m.id}); $('goBtn').onclick = ke ? () => S.start({man: m.id + 1}) : r.ve ? banDo : lai; if ($('laiBtn')) $('laiBtn').onclick = lai; if ($('mapBtn')) $('mapBtn').onclick = banDo;
   }

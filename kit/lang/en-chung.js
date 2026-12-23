@@ -73,7 +73,7 @@ LpLang.add({
   "Tiếp ›": "Next ›",
   "Hướng dẫn": "Guide",
   "Xếp khối nhận Vàng": "Stack blocks, earn Gold",
-  "Chạm để xoay, kéo ngang để dời, vuốt nhanh xuống để thả. Đạt mốc điểm trong một ván là nhận Vàng ngay (tối đa 35 Vàng mỗi ngày).": "Tap to rotate, drag sideways to move, flick down to drop. Hit a score milestone in one game for instant Gold (up to 35 Gold a day).",
+  "Chạm để xoay, kéo ngang để dời, vuốt nhanh xuống để thả. Đạt mốc điểm trong một ván là nhận Vàng ngay (tối đa 100 Vàng mỗi ngày).": "Tap to rotate, drag sideways to move, flick down to drop. Hit a score milestone in one game for instant Gold (up to 100 Gold a day).",
   "Nuôi cá kiếm Vàng": "Raise fish, earn Gold",
   "Vào Cửa hàng mua cá và thức ăn, cho cá ăn cho lớn, rồi bán hoặc giao Đơn hàng lấy Vàng. Chạm vào con cá để xem nó còn bao lâu nữa lớn.": "Buy fish and food in the Shop, feed them until grown, then sell them or fill Orders for Gold. Tap a fish to see how long until it's grown.",
   "Bơi né lưới": "Swim past the nets",

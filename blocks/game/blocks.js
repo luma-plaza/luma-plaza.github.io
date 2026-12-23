@@ -299,12 +299,11 @@
     else { const into = g ? g.lines % 10 : 0; bar = into / 10; note = (10 - into) + ' dòng nữa'; }
     $('lvBar').style.width = Math.min(1, bar) * 100 + '%';
     $('lvNote').textContent = ''; $('lvNote').parentNode.title = note;
-    $('goldToday').textContent = save.goldToday + '/' + B.DAILY_GOLD_CAP;
-    $('goldToday').parentNode.style.visibility = m === 'duel' || (!g && m === 'versus' && voiBan) ? 'hidden' : '';      // đấu bạn không có Vàng
-    const nt = B.nextTier(score), claimed = g ? g.claimed : 0;
-    const prev = nt ? (B.REWARD_TIERS[B.REWARD_TIERS.indexOf(nt) - 1] || {score: 0}).score : 1;
-    $('tierBar').style.width = (goldMode ? (nt ? Math.max(0, Math.min(1, (score - prev) / (nt.score - prev))) : 1) : 0) * 100 + '%';
-    $('nextTier').innerHTML = m === 'versus' ? '+' + B.VS_GOLD[g ? g.botLevel : curBot] + '<i class="goldDot"></i>' : !goldMode ? '—' : save.goldToday >= B.DAILY_GOLD_CAP ? '✓' : nt ? '<span>' + fmt(nt.score) + '</span><span>+' + (nt.gold - claimed) + '<i class="goldDot"></i></span>' : '★';
+    $('goldToday').textContent = save.goldToday + '/' + B.DAILY_GOLD_CAP; $('goldToday').style.fontSize = save.goldToday > 9 ? '15px' : '';      // cột hẹp: từ hai chữ số trở lên thì thu chữ
+    const tran = m === 'versus' && !g && voiBan ? 'duel' : m, dau = tran === 'versus' || tran === 'duel';
+    const nt = goldMode ? B.nextGoal(g || {mode: m, score: 0, lines: 0, stats: {time: 0}}) : null, het = save.goldToday >= B.DAILY_GOLD_CAP || (m === 'zen' && save.zenToday >= B.ZEN_GOLD_PER_DAY) || (dau && !B.matchLeft(save, tran));
+    $('tierBar').style.width = (nt ? Math.max(0, Math.min(1, (nt.now - nt.prev) / (nt.at - nt.prev))) : goldMode ? 1 : 0) * 100 + '%';
+    $('nextTier').innerHTML = !goldMode && !dau ? '—' : het ? '✓' : dau ? '+' + B.matchWin(tran, g ? g.botLevel : curBot) + '<i class="goldDot"></i>' : nt ? '<span>' + (nt.unit === 'lines' ? nt.at + ' hàng' : fmt(nt.at)) + '</span><span>+' + nt.add + '<i class="goldDot"></i></span>' : '★';
     $('botBox').hidden = !(g && g.vs);
     $('botName').toggleAttribute('data-noi18n', m === 'duel');
     if (g && g.duel) $('botName').textContent = g.doi; else if (g && g.vs) $('botName').textContent = 'BOT ' + BLOCKS_BOT.LEVELS[g.botLevel].name.toUpperCase();
@@ -520,10 +519,11 @@
     if (r.granted > 0) {
       addGold(r.granted);
       if (window.LumaGold) LumaGold.gain(r.granted, { from: { x: innerWidth / 2, y: innerHeight * .4 } });
-      toast('+' + r.granted + ' Vàng · mốc ' + fmt(g.score) + ' điểm!'); gameGold += r.granted;
+      toast(g.mode === 'sprint' || g.mode === 'zen' ? '+' + r.granted + ' Vàng · ' + g.lines + ' hàng!' : '+' + r.granted + ' Vàng · mốc ' + fmt(g.score) + ' điểm!'); gameGold += r.granted;
       Snd('gold');
       glow = 1; buzz(30);
-    } else if (r.wanted > 0) toast('Hôm nay đã đủ ' + B.DAILY_GOLD_CAP + ' Vàng, mai chơi tiếp nhé!', 2800);
+    } else if (r.wanted > 0 && r.left > 0) toast('Hôm nay Thư giãn đã đủ ' + B.ZEN_GOLD_PER_DAY + ' Vàng, chế độ khác vẫn còn nhé!', 2800);
+    else if (r.wanted > 0) toast('Hôm nay đã đủ ' + B.DAILY_GOLD_CAP + ' Vàng, mai chơi tiếp nhé!', 2800);
   }
 
   // Bàn to theo máy: lấy hết chiều cao còn trống giữa chỉ số và hàng nút, không nhỏ hơn 260×520; có khung mua thì giữ cỡ cũ (khung chiếm chỗ cột bên), máy ngắn co lại cho lọt
@@ -623,33 +623,35 @@
     });
     $('backBtn').onclick = back;
   }
+  // hàng mốc thưởng ở màn chờ: [[Vàng cả ván khi tới mốc, tên mốc], …]
+  const mocs = a => '<div class="mocs" role="group" aria-label="Mốc nhận Vàng">' + a.map(([v, t]) => '<div><b>+' + v + '<i></i></b><span>' + t + '</span></div>').join('') + '</div>';
   function modeInfo(m) {
     const rec = save.records, day = todayIso(), d = rec.daily;
     const sub = t => '<p class="rdySub">' + t + '</p>', meta = t => '<p class="rdyMeta">' + t + '</p>';
     if (m === 'marathon') {
       const cap = B.DAILY_GOLD_CAP, got = Math.min(cap, save.goldToday);
-      const tiers = B.REWARD_TIERS.map(t => '<div><b>+' + t.gold + '<i></i></b><span>' + fmt(t.score) + '</span></div>').join('');
       return sub('Chơi tới khi đầy bàn, đạt mốc điểm là nhận Vàng') +
         '<div class="rdyDay"><div class="rdyDayRow"><span>Vàng hôm nay</span><b>' + got + '<small> / ' + cap + '</small></b></div><div class="rdyBar"><i style="width:' + Math.round(got / cap * 100) + '%"></i></div>' +
-        '<div class="mocs" role="group" aria-label="Mốc điểm nhận Vàng">' + tiers + '</div></div>';
+        mocs(B.REWARD_TIERS.map(t => [t.gold, fmt(t.score)])) + '</div>';
     }
-    if (m === 'sprint') return sub('Xóa <b>40 hàng</b> nhanh nhất · không có Vàng') + meta('Kỷ lục <b>' + (rec.sprint ? fmtT(rec.sprint / 100) : 'chưa có') + '</b>');
-    if (m === 'ultra') return sub('Ghi nhiều điểm nhất trong <b>2 phút</b> · không có Vàng') + meta('Kỷ lục <b>' + (rec.ultra ? fmt(rec.ultra) + ' điểm' : 'chưa có') + '</b>');
-    if (m === 'zen') return sub('Không thua, không áp lực · không có Vàng');
+    if (m === 'sprint') return sub('Xóa <b>40 hàng</b>, càng nhanh càng nhiều Vàng') + mocs([[B.SPRINT_HALF_GOLD, B.SPRINT_HALF + ' hàng'], [B.SPRINT_DONE, B.SPRINT_LINES + ' hàng']].concat(B.SPRINT_FAST.map(t => [t.gold, 'dưới ' + clock(t.under)]))) + meta('Kỷ lục <b>' + (rec.sprint ? fmtT(rec.sprint / 100) : 'chưa có') + '</b>');
+    if (m === 'ultra') return sub('Ghi nhiều điểm nhất trong <b>2 phút</b>') + mocs(B.ULTRA_TIERS.map(t => [t.gold, fmt(t.score)])) + meta('Kỷ lục <b>' + (rec.ultra ? fmt(rec.ultra) + ' điểm' : 'chưa có') + '</b>');
+    if (m === 'zen') return sub('Không thua, chơi bao lâu cũng được') + mocs([[1, 'mỗi ' + B.ZEN_LINES + ' hàng']]) + meta('Vàng Thư giãn hôm nay <b>' + save.zenToday + ' / ' + B.ZEN_GOLD_PER_DAY + '</b>');
     if (m === 'versus') {
       const lv = BLOCKS_BOT.LEVELS, v = save.vs;
       return sub(voiBan ? 'Xóa hàng để <b>gửi rác</b> sang bạn, ai đầy bàn trước là thua' : 'Xóa hàng để <b>gửi rác</b> sang bot, ai đầy bàn trước là thua') +
         '<div class="botLvs" role="group" aria-label="Mức bot">' + lv.map((l, i) => '<button class="botLv' + (i === curBot && !voiBan ? ' on' : '') + '" data-l="' + i + '">' + l.name + '</button>').join('') + (DAU ? '<button class="botLv' + (voiBan ? ' on' : '') + '" data-l="ban">Bạn bè</button>' : '') + '</div>' +
-        (voiBan ? meta('Đấu trực tiếp 1-1, không có Vàng · thắng <b>' + save.duel.w + '</b> thua <b>' + save.duel.l + '</b>') : meta('Thắng nhận Vàng +1 / +2 / +3 · đã thắng ' + lv.map((l, i) => v.w[i]).join(' · ')));
+        mocs([[B.matchWin(voiBan ? 'duel' : 'versus', curBot), 'thắng'], [B.LOSE_GOLD, 'thua']]) +
+        meta('Còn <b>' + B.matchLeft(save, voiBan ? 'duel' : 'versus') + '</b> trận có Vàng hôm nay · đã thắng <b>' + (voiBan ? save.duel.w : v.w[curBot]) + '</b>');
     }
     const used = d.day === day && (d.done || d.started);
-    return sub('Cả thế giới chơi <b>cùng một dãy khối</b> · mỗi ngày một ván') +
+    return sub('Cả thế giới chơi <b>cùng một dãy khối</b> · mỗi ngày một ván, Vàng <b>gấp đôi</b>') + mocs(B.DAILY_TIERS.map(t => [t.gold, fmt(t.score)])) +
       meta(d.day === day && d.done ? 'Hôm nay bạn ghi <b>' + fmt(d.score) + ' điểm</b> · ' + d.lines + ' hàng' : used ? 'Lượt hôm nay đã dùng' : 'Còn <b>1 lượt</b> hôm nay');
   }
   function bindBotLv() {
     document.querySelectorAll('#overlay .botLv').forEach(b => b.onclick = () => {
       voiBan = b.dataset.l === 'ban'; if (!voiBan) { curBot = +b.dataset.l; lsSet(K_BOT, curBot); } Snd('hold');
-      $('modeInfo').innerHTML = modeInfo(curMode); bindBotLv(); nutDi();
+      $('modeInfo').innerHTML = modeInfo(curMode); bindBotLv(); nutDi(); updateHud();
     });
   }
   const nutDi = () => { $('goBtn').textContent = curMode === 'versus' && voiBan ? 'MỞ PHÒNG ĐẤU' : 'BẮT ĐẦU'; };
@@ -730,32 +732,34 @@
     if ($('decoBtn')) $('decoBtn').onclick = () => showDeco(showPause);
     $('setBtn').onclick = () => showSettings(showPause);
   }
+  // đấu bot, đấu bạn: trả Vàng một lần khi xong ván, trả về lời giải thích nếu không có Vàng
+  function payMatch() {
+    const r = B.claimMatch(save, g, todayIso()); gameGold = r.granted;
+    if (r.granted > 0) { addGold(r.granted); if (window.LumaGold) LumaGold.gain(r.granted, {from: {x: innerWidth / 2, y: innerHeight * .4}}); }
+    return r.full ? ' · hết trận thưởng hôm nay' : r.few ? ' · cần tự xóa ' + B.MATCH_MIN_LINES + ' hàng' : '';
+  }
+  const goldTxt = note => '<div class="endGold">' + LpIc('coin') + '<span>+<b>' + gameGold + '</b> ván này · hôm nay <b>' + save.goldToday + '</b> / ' + B.DAILY_GOLD_CAP + note + '</span></div>';
   function endGame() {
     if (window.LumaXem) return;
     if (g.duel) { releaseAll(); DAU.thua(); return; }                        // mình đầy bàn: chờ máy chủ chốt kết quả
+    if (B.MODES[g.mode].gold) payGold();                                     // mốc đạt đúng lúc hết ván phải trả trước khi vẽ bảng kết quả
     mode = 'over'; setMusic('menu'); clearTimeout(countTimer);
     const st = g.stats, m = g.mode, res = B.endGame(save, g), record = res.record;
-    let vsFull = false;
-    if (m === 'versus' && g.won) {                       // thắng bot: thưởng Vàng theo mức (trong trần ngày chung)
-      const r = B.claimVersus(save, g, todayIso()); vsFull = !!r.full; gameGold = r.granted;
-      if (r.granted > 0) { addGold(r.granted); if (window.LumaGold) LumaGold.gain(r.granted, {from: {x: innerWidth / 2, y: innerHeight * .4}}); }
-    }
+    const vsNote = m === 'versus' ? payMatch() : '';
     persist();
     Snd(g.won ? 'level' : 'over'); vsBot = null; botAI = null;
     const cell = (k, v) => '<div><small>' + k + '</small><b>' + v + '</b></div>';
     const title = m === 'versus' ? (g.won ? 'Thắng bot!' : 'Thua bot') : m === 'sprint' ? (g.won ? 'Xong 40 hàng!' : 'Hết ván') : m === 'ultra' ? (g.won ? 'Hết giờ!' : 'Hết ván') : m === 'daily' ? 'Thử thách ngày' : m === 'zen' ? 'Kết thúc thư giãn' : 'Hết ván';
     const bigStatic = m === 'sprint' && g.won ? fmtT(st.time) : m === 'zen' ? clock(st.time) : m === 'versus' ? 'vs ' + BLOCKS_BOT.LEVELS[g.botLevel].name : null;
-    const goldLine = B.MODES[m].gold || m === 'versus' ? '<p>Vàng ván này: <b style="color:#fbc543">+' + gameGold + '</b> · hôm nay ' + save.goldToday + '/' + B.DAILY_GOLD_CAP + (vsFull ? ' · đã hết 3 trận thưởng hôm nay' : '') + '</p>' : '<p class="dim">Chế độ ' + MODE_TAG[m] + ' không tính Vàng.</p>';
     const again = m === 'daily' ? '<button class="btnGold" id="goBtn">ĐỔI CHẾ ĐỘ</button>' : '<button class="btnGold" id="goBtn">' + (m === 'versus' ? 'ĐẤU LẠI' : 'CHƠI LẠI') + '</button><button class="btnGhost" id="modeBtn">Đổi chế độ</button>';
     const isRec = record && (g.score > 0 || m === 'sprint');
     const it = (ic, v, t) => '<div title="' + t + '" aria-label="' + t + ': ' + v + '">' + LpIc(ic) + '<b>' + v + '</b></div>';
     const sprintZen = m === 'sprint' || m === 'zen';
-    const goldTxt = B.MODES[m].gold || m === 'versus' ? '<span>+<b>' + gameGold + '</b> ván này · hôm nay <b>' + save.goldToday + '</b> / ' + B.DAILY_GOLD_CAP + (vsFull ? ' · hết 3 trận thưởng' : '') + '</span>' : '<span>Chế độ ' + MODE_TAG[m] + ' không tính Vàng</span>';
     overlay('<p class="endTag' + (isRec ? ' rec' : '') + '">' + (isRec ? 'Kỷ lục mới' : title) + '</p>' +
       '<div class="endBig" id="endScore">' + (bigStatic || '0') + '</div>' + '<p class="endSub">' + (bigStatic && m === 'sprint' ? fmt(g.score) + ' điểm' : isRec ? title : '&nbsp;') + '</p>' +
       '<div class="endIcons g3">' + it('clock', clock(st.time), 'Thời gian') + it('rows', g.lines, 'Dòng') + (m === 'versus' ? it('send', st.sent, 'Đã gửi') : sprintZen ? it('cube', st.pieces, 'Khối') : it('level', g.level, 'Cấp')) +
         (m === 'versus' ? it('recv', st.received, 'Nhận') : it('tetris', st.clears[4], 'Tetris')) + it('spin', st.spins, 'T-spin') + it('bolt', st.maxCombo > 0 ? '×' + st.maxCombo : '—', 'Combo') + '</div>' +
-      '<div class="endGold">' + LpIc('coin') + goldTxt + '</div>' + again.replace('<button class="btnGhost" id="modeBtn">Đổi chế độ</button>', '') +
+      goldTxt(vsNote) + again.replace('<button class="btnGhost" id="modeBtn">Đổi chế độ</button>', '') +
       '<div class="rdyMore">' + (m === 'daily' ? '' : '<button type="button" id="modeBtn">Đổi chế độ</button>') + '<button type="button" id="homeBtn">' + LpIc('home') + ' Về Plaza</button></div>' + (window.LumaGoiY ? LumaGoiY.html('blocks') : ''));
     $('homeBtn').onclick = () => LumaScene.go('../index.html');
     $('goBtn').onclick = m === 'daily' ? showReady : start;
@@ -801,9 +805,9 @@
   }
   function dauHet(thang) {
     g.over = true; g.won = thang; mode = 'over'; setMusic('menu'); clearTimeout(countTimer); releaseAll(); document.querySelectorAll('.cd').forEach(e => e.remove());
-    B.endGame(save, g); persist(); Snd(thang ? 'level' : 'over'); updateHud();
+    B.endGame(save, g); const note = payMatch(); persist(); Snd(thang ? 'level' : 'over'); updateHud();
     const st = g.stats, it = (ic, v, t) => '<div title="' + t + '" aria-label="' + t + ': ' + v + '">' + LpIc(ic) + '<b>' + v + '</b></div>';
-    return '<div class="endIcons g3">' + it('clock', clock(st.time), 'Thời gian') + it('rows', g.lines, 'Dòng') + it('level', g.level, 'Cấp') + it('send', st.sent, 'Đã gửi') + it('recv', st.received, 'Nhận') + it('bolt', st.maxCombo > 0 ? '×' + st.maxCombo : '—', 'Combo') + '</div>';
+    return '<div class="endIcons g3">' + it('clock', clock(st.time), 'Thời gian') + it('rows', g.lines, 'Dòng') + it('level', g.level, 'Cấp') + it('send', st.sent, 'Đã gửi') + it('recv', st.received, 'Nhận') + it('bolt', st.maxCombo > 0 ? '×' + st.maxCombo : '—', 'Combo') + '</div>' + goldTxt(note);
   }
   const dauVe = () => { g = null; vsBot = null; clearTimeout(countTimer); document.querySelectorAll('.cd').forEach(e => e.remove()); resetFx(); showReady(); };
   async function dauBo() { if (await LumaConfirm.lose({title: 'Bỏ ván đấu?', lines: ['Bỏ bây giờ là tính thua ván này.'], okText: 'BỎ VÁN'}) && DAU.trong()) DAU.roi(); }
@@ -987,7 +991,7 @@
     drawBoard(dt);
     if (g && g.vs) drawBot();
     drawRing[perfN % 300] = performance.now() - d0; perfN++;
-    const key = g ? [g.lines, g.level, g.hold, g.queue.slice(0, 3).join(), save.goldToday, g.claimed, g.score >> 3, save.best, g.combo, g.b2b, g.garbage, g.mode === 'sprint' ? Math.floor(g.stats.time * 10) : Math.floor(g.stats.time)].join() : 'x';
+    const key = g ? [g.lines, g.level, g.hold, g.queue.slice(0, 3).join(), save.goldToday, save.zenToday, g.claimed, g.score >> 3, save.best, g.combo, g.b2b, g.garbage, g.mode === 'sprint' ? Math.floor(g.stats.time * 10) : Math.floor(g.stats.time)].join() : 'x';
     if (key !== hudKey) { hudKey = key; updateHud(); }
   }
   $('goldNum').textContent = fmt(readWallet().gold);
