@@ -44,13 +44,16 @@ export function taoGiaoDien({R, phu, so}) {
     const thuong = (kq.vang ? '<p class="slThuong">' + vang + '<b>+' + so(kq.vang) + '</b></p>' : '') +
       (kq.tran ? '<p class="slNho">Đã đủ Vàng hôm nay</p>' : !ngay && kq.tiep ? '<p class="slNho">Còn ' + so(kq.tiep - g.diem) + ' điểm tới mốc Vàng kế</p>' : '');
     phu('<h2>' + (ngay ? 'Thử thách ngày' : m === 'gio' ? 'Hết giờ' : 'Hết ván') + '</h2>' +
-      '<div class="slTong"><p class="slDiem">' + so(g.diem) + '</p>' +
+      '<div class="slTong"><p class="slDiem">' + so(tinh() ? g.diem : 0) + '</p>' +
       (kq.moi && g.diem > 0 ? '<p class="slMoi">Kỷ lục mới</p>' : !ngay && cao ? '<p class="slCu"><span>Kỷ lục</span> <b>' + so(cao) + '</b></p>' : '') + '</div>' +
       (thuong ? '<div class="slQua">' + thuong + '</div>' : '') +
       '<div class="slKe' + (m === 'gio' ? ' ba' : '') + '">' + (m === 'gio' ? '' : o4(g.w, 'Đợt')) + o4(g.cat, 'Quả') + o4(g.dep, 'Nhát đẹp') + o4(g.caoChuoi, 'Chuỗi dài nhất') + '</div>' +
       '<button type="button" class="btnGold" id="goBtn">' + (ngay ? 'VỀ CHẾ ĐỘ' : 'CHƠI LẠI') + '</button>' +
       (ngay ? '' : '<button type="button" class="btnGhost" id="modeBtn">Chế độ</button>') +
       '<a class="btnGhost slPlaza" href="../index.html">Về Plaza</a>', 'het');
+    /* điểm đếm từ 0 lên trong chưa đầy 1 giây */
+    const oD = document.querySelector('#overlay .slDiem'), t0 = performance.now(), dem = t => { if (!oD.isConnected) return; const k = Math.max(0, Math.min(1, (t - t0) / 900)); oD.textContent = so(Math.round(g.diem * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(dem); else oD.classList.add('xong'); };
+    if (!tinh() && g.diem > 0) requestAnimationFrame(dem); else oD.textContent = so(g.diem);
     /* ngón còn đang vuốt dở lúc hết ván: chờ một nhịp rồi mới nhận chạm */
     const luc = performance.now(), cham = f => () => { if (performance.now() - luc > 350) f(); };
     $('goBtn').onclick = cham(ngay ? o.onCho : o.onLai); if (!ngay) $('modeBtn').onclick = cham(o.onCho);

@@ -29,6 +29,8 @@
 #overlay.het{gap:12px;padding:calc(40px + env(safe-area-inset-top,0px)/var(--k,1)) 32px calc(36px + env(safe-area-inset-bottom,0px)/var(--k,1))}
 .slTong{display:grid;justify-items:center}.slTong p{margin:0}
 .slMoi{font:800 24px/1.3 var(--display);color:#ffc64d}
+.slDiem.xong{animation:nay .45s cubic-bezier(.2,1.6,.4,1)}.slThuong{animation:vaoP .45s cubic-bezier(.2,1.5,.4,1) .7s both}
+@media (prefers-reduced-motion:reduce){.slDiem.xong,.slThuong{animation:none}}
 .slCu{font-size:15px;color:#d9c9a4}.slCu b{font:800 20px/1.3 var(--display);color:#fff3cf}
 .slQua{display:grid;justify-items:center;gap:2px}.slQua p{margin:0}
 .slThuong{display:flex;align-items:center;gap:8px}.slThuong .slV{width:40px;height:40px}.slThuong b{font:800 40px/46px var(--display);color:#ffe9a3}

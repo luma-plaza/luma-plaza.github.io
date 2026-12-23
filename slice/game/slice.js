@@ -62,7 +62,8 @@ function veKiem(now) { duong = duong.filter(p => now - p.t < SONG); const n = du
 
 /* ---------- chữ nổi ---------- */
 const chuKho = [...Array(14)].map(() => { const e = document.createElement('div'); e.className = 'slT'; $('fx').appendChild(e); return e; }); let ci = 0;
-function chu(t, x, y, kieu = '') { const e = chuKho[ci++ % chuKho.length]; e.className = 'slT ' + kieu; e.innerHTML = t; const h = kieu.includes('to') ? 105 : 60; e.style.left = Math.max(h, Math.min(450 - h, x)) + 'px'; e.style.top = Math.max(150, Math.min(tam.H - 60, tam.H - y)) + 'px'; void e.offsetWidth; e.classList.add('on'); }
+function chu(t, x, y, kieu = '') { const e = chuKho[ci++ % chuKho.length]; e.className = 'slT ' + kieu; e.innerHTML = t; const h = kieu.includes('to') ? 105 : 60; e.style.left = Math.max(h, Math.min(450 - h, x)) + 'px'; e.style.top = Math.max(150, Math.min(tam.H - 60, tam.H - y)) + 'px'; void e.offsetWidth; e.classList.add('on'); return e; }
+const le = [];      // chữ điểm lẻ vừa hiện, để nhường chỗ khi nhát đó thành combo
 
 /* ---------- biểu tượng ---------- */
 const S = p => '<svg viewBox="0 0 24 24" aria-hidden="true">' + p + '</svg>';
@@ -85,17 +86,17 @@ const MAU = {rong: '#ffe3a0', song: '#ffd05a', bang: '#8fe4ff', lua: '#ff9a4a', 
 
 /* ---------- thanh trên ---------- */
 function hud() { if (g.mode === 'gio') { $('tim').innerHTML = '<b id="gio"></b>'; $('phepCo').innerHTML = ''; return; } $('tim').innerHTML = [0, 1, 2].map(i => '<i class="' + (i < g.tim ? '' : 'mat') + '">' + IC.tim + '</i>').join(''); $('tim').setAttribute('aria-label', g.tim + ' trái tim');
-  $('phepCo').innerHTML = Object.keys(g.phep).map(p => '<i style="color:' + MAU[p] + '" title="' + R.PHEP[p].ten + '">' + IC[p] + (g.phep[p] > 1 ? '<b>' + g.phep[p] + '</b>' : '') + '</i>').join(''); }
+  $('phepCo').innerHTML = Object.keys(g.phep).map(p => '<i style="color:' + MAU[p] + '" title="' + R.PHEP[p].ten + '">' + IC[p] + '<s>' + Array.from({length: g.phep[p]}, () => '<u></u>').join('') + '</s></i>').join(''); }
 let heCu = 1; function he() { const h = R.he(g), e = $('he'); e.textContent = h > 1 ? '×' + h : ''; if (h > heCu) { e.classList.remove('nay'); void e.offsetWidth; e.classList.add('nay'); } heCu = h; }
 
 /* ---------- màn phủ ---------- */
 const ovl = $('overlay'); function phu(html, lop = '') { document.body.classList.toggle('cho-man', lop === 'cho'); ovl.innerHTML = html; ovl.className = lop; ovl.hidden = !html; document.body.classList.toggle('coPhu', !!html); }
-function manCho() { mode = 'cho'; nhac('cho'); g = null; donSan(); for (const [id, m] of vat) { vat.delete(id); traVat(m); } while (nua.length) boNua(0); GD.cho({save, day: hom(), mode: cheDo, onMode: m => { cheDo = m; }, onStart: () => save.hoc || Q.has('seed') ? vao() : huongDan(vao), onHoc: () => huongDan(manCho)}); }
+function manCho() { mode = 'cho'; nhac('cho'); g = null; tay = null; donTreo(); donSan(); for (const [id, m] of vat) { vat.delete(id); traVat(m); } while (nua.length) boNua(0); GD.cho({save, day: hom(), mode: cheDo, onMode: m => { cheDo = m; }, onStart: () => save.hoc || Q.has('seed') ? vao() : huongDan(vao), onHoc: () => huongDan(manCho)}); }
 /* người mới bấm Bắt đầu thì xem hướng dẫn một lần rồi vào ván luôn */
-function huongDan(xong) { mode = 'hoc'; GD.hoc({onXong: () => { save.hoc = true; lsSet('lpSliceState', save); xong(); }}); }
+function huongDan(xong) { mode = 'hoc'; donTreo(); donSan(); while (nua.length) boNua(0); GD.hoc({onXong: () => { save.hoc = true; lsSet('lpSliceState', save); xong(); }}); }
 function vao() {
   if (cheDo === 'ngay') { if (!R.moNgay(save, hom())) return manCho(); lsSet('lpSliceState', save); }      // vào là mất lượt hôm nay
-  moTieng(); nhac('choi'); phu(''); donSan(); while (nua.length) boNua(0); if (trumM) { canh.remove(trumM); trumM = null; } duong = []; anBao();
+  moTieng(); nhac('choi'); phu(''); tay = null; donTreo(); donSan(); while (nua.length) boNua(0); if (trumM) { canh.remove(trumM); trumM = null; } duong = []; anBao();
   g = R.newGame({mode: cheDo, seed: Q.has('seed') ? +Q.get('seed') : cheDo === 'ngay' ? R.hatNgay(hom()) : undefined}); if (Q.get('dot')) g.w = Math.max(1, +Q.get('dot') | 0); (Q.get('phep') || '').split(',').forEach(p => { if (R.PHEP[p]) g.phep[p] = Math.min(3, (g.phep[p] || 0) + 1); });
   heCu = 1; diemHien = 0; bu = 0; khung = 0; mode = 'choi'; hud(); he(); $('diem').textContent = '0'; last = 0;
 }
@@ -122,6 +123,16 @@ const baoKho = [...Array(5)].map(() => { const e = document.createElement('i'); 
 function anBao() { baoKho.forEach(b => { b.e.classList.remove('on'); b.id = 0; }); }
 function capBao() { const ds = g.cho.filter(q => q.loai === 'gai'); baoKho.forEach((b, i) => { const q = ds[i]; b.e.classList.toggle('on', !!q); if (q) b.e.style.left = q.x + 'px'; }); }
 
+/* ---------- vết nứt trên trùm: bốn đường dựng sẵn trên mặt cầu bán kính 1, mỗi nhát trúng dán thêm một đường vào mặt đang quay về người chơi ---------- */
+const nutGeo = [0, 1, 2, 3].map(() => { const ds = []; let lech = 0; for (let i = 0; i <= 9; i++) { const a = -.6 + i * .133; lech += (Math.random() - .5) * .16; ds.push(new THREE.Vector3(Math.sin(a), Math.sin(lech) * Math.cos(a), Math.cos(a) * Math.cos(lech)).normalize().multiplyScalar(1.012)); } return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ds, false, 'catmullrom', 0), 36, .017, 4); });
+const nutVl = new THREE.MeshBasicMaterial({color: '#fff1d6'}), qN = new THREE.Quaternion(); let soNut = 0;
+function nutTrum(goc) {
+  if (!trumM || soNut >= 26) return; let n = trumM.getObjectByName('nut'); if (!n) { n = new THREE.Group(); n.name = 'nut'; n.scale.set(...trumK.dang).multiplyScalar(trumR); trumM.add(n); }
+  const m = new THREE.Mesh(nutGeo[soNut++ % 4], nutVl);
+  v3.set((Math.random() - .5) * 1.1, (Math.random() - .5) * 1.1, 1).normalize(); qN.setFromUnitVectors(new THREE.Vector3(0, 0, 1), v3).multiply(qX.setFromAxisAngle(TR, goc + (Math.random() - .5) * .9));
+  m.quaternion.copy(trumM.quaternion).invert().multiply(qN); n.add(m);
+}
+
 /* ---------- sự kiện từ lõi ---------- */
 let tCat = 0, soCat = 0;
 function su(e) {
@@ -130,9 +141,10 @@ function su(e) {
     const m = vat.get(e.id) || (() => { const n = layVat(e.loai); n.position.set(e.x, e.y, 0); return n; })(); vat.delete(e.id); m.position.x = e.x; m.position.y = e.y; xe(m, K.geo, K.vl, e.x, e.y, e.r, e.goc, e.lech, e.vx, e.vy); traVat(m);
     phun(e.x, e.y, K.c, 16 + e.r * .35, e.goc, 330, 1.3); loang(e.x + (Math.random() - .5) * 20, e.y + (Math.random() - .5) * 20, K.c, e.r, e.goc);
     const now = performance.now(); if (now - tCat > 45) soCat = 0; tCat = now; if (soCat++ < 3) keu('cat', {cung: K.cung, loai: e.loai}); rung(e.dep ? 14 : 8);
-    if (e.dep) { chu('+' + e.diem, e.x, e.y + 34, 'dep'); keu('dep', {bac: Math.floor(e.chuoi / 6)}); vet([[e.x - Math.cos(e.goc) * e.r * 2.1, e.y - Math.sin(e.goc) * e.r * 2.1], [e.x + Math.cos(e.goc) * e.r * 2.1, e.y + Math.sin(e.goc) * e.r * 2.1]], '#fff0c0', 6, .2); if (!calm()) khung = Math.max(khung, .034); }
-    else chu('+' + e.diem, e.x, e.y + 30); he();
-  } else if (e.t === 'combo') { chu('<b>' + e.n + ' quả</b>+' + e.diem, e.x, e.y + 74, 'to'); keu('combo', e); rung(22); if (!calm()) { khung = Math.max(khung, .05); lac = Math.max(lac, 3); } }
+    le.push({el: chu('+' + e.diem, e.x, e.y + (e.dep ? 34 : 30), e.dep ? 'dep' : ''), t: now, chu: '+' + e.diem}); if (le.length > 12) le.shift();
+    if (e.dep) { keu('dep', {bac: Math.floor(e.chuoi / 6)}); vet([[e.x - Math.cos(e.goc) * e.r * 2.1, e.y - Math.sin(e.goc) * e.r * 2.1], [e.x + Math.cos(e.goc) * e.r * 2.1, e.y + Math.sin(e.goc) * e.r * 2.1]], '#fff0c0', 6, .2); if (!calm()) khung = Math.max(khung, .034); }
+    he();
+  } else if (e.t === 'combo') { const gio = performance.now(); le.splice(-e.n).forEach(o => { if (gio - o.t < 700 && o.el.innerHTML === o.chu) o.el.classList.remove('on'); }); chu('<b>' + e.n + ' quả</b>+' + e.diem, e.x, e.y + 74, 'to'); keu('combo', e); rung(22); if (!calm()) { khung = Math.max(khung, .05); lac = Math.max(lac, 3); } }
   else if (e.t === 'gai') { const m = vat.get(e.id); vat.delete(e.id); if (m) traVat(m); if (e.do) { keu('do'); vong(e.x, e.y, 80, '#9ff0b8', .4); chu(IC.khien, e.x, e.y + 30, 'do'); } else { keu('gai'); rung([40, 30, 60]); vong(e.x, e.y, 120, '#ff4326', .45); phun(e.x, e.y, new THREE.Color('#ff5a36'), 24, 0, 420, 3.2); if (!calm()) { lac = 11; khung = .07; chop('do'); } } he(); }
   else if (e.t === 'miss') { he(); if (e.mat) keu('rot'); chu(IC.tim, e.x, 70, e.mat ? 'rot' : 'rot mo'); }
   else if (e.t === 'tim') { hud(); $('tim').classList.remove('nay'); void $('tim').offsetWidth; $('tim').classList.add('nay'); if (e.vi === 'rot') rung(35); }
@@ -148,8 +160,8 @@ function su(e) {
   else if (e.t === 'no') { keu('no'); vong(e.x, e.y, e.r, '#ff8a2a', .42); if (!calm()) lac = Math.max(lac, 4); }
   else if (e.t === 'set') { keu('set'); const p = []; for (let i = 0; i <= 8; i++) { const k = i / 8, j = i && i < 8 ? (Math.random() - .5) * 34 : 0; p.push([e.x0 + (e.x1 - e.x0) * k + j, e.y0 + (e.y1 - e.y0) * k + j, 1]); } vet(p, '#b48cff', 7, .24); }
   else if (e.t === 'dot') { if (e.w > 1) keu('dot'); hud(); if (g.mode === 'gio') { if (e.w === 1) bang('60 giây'); } else bang('Đợt ' + e.w); }
-  else if (e.t === 'trum') { keu('trum'); bang('Trùm quả', 'Chém thật nhiều nhát'); trumK = KIEU[e.loai]; trumR = R.QUA[e.loai].r; trumM = new THREE.Mesh(trumK.geo, trumK.vl[0]); if (trumK.laGoc) trumM.add(trumK.laGoc.clone()); trumM.scale.setScalar(.01); trumM.nay = 0; canh.add(trumM); $('trumB').hidden = false; }
-  else if (e.t === 'trumTrung') { keu('trumTrung', e); rung(12); trumM.nay = 1; phun(e.x, e.y, trumK.c, 14, e.goc, 420, .9, 1.2); vet([[e.x - Math.cos(e.goc) * 95, e.y - Math.sin(e.goc) * 95], [e.x + Math.cos(e.goc) * 95, e.y + Math.sin(e.goc) * 95]], '#ff6a70', 7, .22); if (!calm()) lac = Math.max(lac, 3.5); }
+  else if (e.t === 'trum') { keu('trum'); bang('Trùm quả', 'Chém thật nhiều nhát'); trumK = KIEU[e.loai]; trumR = R.QUA[e.loai].r; trumM = new THREE.Mesh(trumK.geo, trumK.vl[0]); if (trumK.laGoc) trumM.add(trumK.laGoc.clone()); trumM.scale.setScalar(.01); trumM.nay = 0; soNut = 0; canh.add(trumM); $('trumB').hidden = false; }
+  else if (e.t === 'trumTrung') { keu('trumTrung', e); rung(12); trumM.nay = 1; nutTrum(e.goc); phun(e.x, e.y, trumK.c, 14, e.goc, 420, .9, 1.2); vet([[e.x - Math.cos(e.goc) * 95, e.y - Math.sin(e.goc) * 95], [e.x + Math.cos(e.goc) * 95, e.y + Math.sin(e.goc) * 95]], '#ff6a70', 7, .22); if (!calm()) lac = Math.max(lac, 3.5); }
   else if (e.t === 'trumVo') { const ti = g.trum.r / trumR; keu('trumVo'); rung([30, 20, 70]); xe(trumM, trumK.geo, trumK.vl, e.x, e.y, g.trum.r, Math.random() * 3, 0, 0, 160, ti); canh.remove(trumM); trumM = null; $('trumB').hidden = true; phun(e.x, e.y, trumK.c, 90, 1.57, 620, 3.2, 1.6); vong(e.x, e.y, 230, '#ff6a70', .6); loang(e.x, e.y, trumK.c, 90, 1); chu('<b>Vỡ trùm</b>' + (e.hoi ? '+1 ' + IC.tim : ''), e.x, e.y + 60, 'to'); hud(); if (!calm()) { khung = .1; lac = 12; chop(); } }
   else if (e.t === 'trumThoat') { if (trumM) trumM.di = 1; $('trumB').hidden = true; }
   else if (e.t === 'chon') manChon(e.ds);
@@ -158,18 +170,40 @@ function su(e) {
 function chop(k = '') { const e = $('chop'); e.className = k; void e.offsetWidth; e.classList.add('on'); }
 function bang(a, b = '') { const e = $('bang'); e.innerHTML = '<b>' + a + '</b>' + (b ? '<small>' + b + '</small>' : ''); e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); }
 
+/* ---------- màn chờ: vài quả lơ lửng giữa logo và ba chế độ, vuốt thử được (không tính điểm, không đụng lõi) ---------- */
+const treo = []; let dai = null, TO = 1;      // TO: quả ở màn chờ to hơn trong ván, khe hẹp thì giữ cỡ thường
+function donTreo() { for (const o of treo) if (o.m) { o.m.scale.setScalar(1); traVat(o.m); } treo.length = 0; dai = null; }
+function chayTreo(dt, now) {
+  if (!dai) { const a = stage.querySelector('.slLogo'), b = stage.querySelector('.slModes'); if (!a || !b) return; const s = stage.getBoundingClientRect(), y = v => (v - s.top) / s.height * tam.H, tren = y(a.getBoundingClientRect().bottom), duoi = y(b.getBoundingClientRect().top); if (duoi - tren < 130) return; TO = duoi - tren > 230 ? 1.35 : 1.05; dai = {y: tam.H - (tren + duoi) / 2, cao: Math.min(70, (duoi - tren) / 2 - 60)};
+    [[120, .7], [232, -.8], [340, .25]].forEach(([x, k], i) => treo.push({x, k, m: null, cho: i * .18, loai: ''})); }
+  const ds = Object.keys(KIEU).filter(k => k !== 'phale' && k !== 'xiem');
+  treo.forEach((o, i) => {
+    if (!o.m) { if ((o.cho -= dt) > 0) return; do o.loai = ds[Math.random() * ds.length | 0]; while (treo.some(t => t !== o && t.m && t.loai === o.loai)); o.m = layVat(o.loai); o.m.quaternion.setFromEuler(new THREE.Euler(Math.random() - .5, Math.random() * 6, Math.random() - .5)); o.lon = .01; }
+    o.lon += (1 - o.lon) * Math.min(1, dt * 7); o.m.scale.setScalar(o.lon * TO); o.y = dai.y + o.k * dai.cao + (calm() ? 0 : Math.sin(now / 900 + i * 2) * 9); o.m.position.set(o.x, o.y, 0); if (!calm()) o.m.rotation.y += dt * (.5 + i * .12);
+  });
+}
+function chemTreo(x0, y0, x1, y1, l) {
+  const dx = x1 - x0, dy = y1 - y0, goc = Math.atan2(dy, dx);
+  for (const o of treo) {
+    if (!o.m || o.lon < .8) continue; const r = R.QUA[o.loai].r * TO, k = Math.max(0, Math.min(1, ((o.x - x0) * dx + (o.y - y0) * dy) / (l * l))); if (Math.hypot(o.x - x0 - dx * k, o.y - y0 - dy * k) > r) continue;
+    const K = KIEU[o.loai], lech = ((o.x - x1) * dy - (o.y - y1) * dx) / l; xe(o.m, K.geo, K.vl, o.x, o.y, r, goc, lech, 0, 60, TO); o.m.scale.setScalar(1); traVat(o.m); o.m = null; o.cho = 1.4;
+    phun(o.x, o.y, K.c, 16 + r * .35, goc, 330, 1.3); loang(o.x, o.y, K.c, r, goc); keu('cat', {cung: K.cung, loai: o.loai}); rung(10);
+  }
+}
+
 /* ---------- vuốt: một ngón, lấy đủ điểm trung gian, bỏ phần ngoài khung ---------- */
 let tay = null, hop = null;
 const toa = e => [(e.clientX - hop.left) / hop.width * 450, tam.H - (e.clientY - hop.top) / hop.height * tam.H];
 function ngatVuot() { if (tay && g) R.endStroke(g); tay = null; }
 function diem(x, y, t) {
   const p = tay; if (!p) return; const l = Math.hypot(x - p.x, y - p.y); if (l < 2) return;
+  if (mode === 'cho') { chemTreo(p.x, p.y, x, y, l); p.x = x; p.y = y; p.t = t; duong.push({x, y, t: performance.now()}); return; }
   R.slash(g, p.x, p.y, x, y, Math.max(.001, (t - p.t) / 1000)); if (!tay) return;
   if (g.st && g.st.v > 1500 && t - (p.vut || 0) > 260) { p.vut = t; keu('vut'); }
   p.x = x; p.y = y; p.t = t; duong.push({x, y, t: performance.now()});
 }
-stage.addEventListener('pointerdown', e => { moTieng(); if (tay || mode !== 'choi' || e.target.closest('button,a,#overlay')) return; hop = stage.getBoundingClientRect(); const [x, y] = toa(e); tay = {id: e.pointerId, x, y, t: e.timeStamp}; duong = [{x, y, t: performance.now()}]; try { stage.setPointerCapture(e.pointerId); } catch (x) {} });
-stage.addEventListener('pointermove', e => { if (!tay || tay.id !== e.pointerId || mode !== 'choi') return; const ds = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const c of ds.length ? ds : [e]) { const [x, y] = toa(c); diem(x, y, c.timeStamp); } });
+stage.addEventListener('pointerdown', e => { moTieng(); if (tay || (mode !== 'choi' && mode !== 'cho') || e.target.closest(mode === 'cho' ? 'button,a' : 'button,a,#overlay')) return; hop = stage.getBoundingClientRect(); const [x, y] = toa(e); tay = {id: e.pointerId, x, y, t: e.timeStamp}; duong = [{x, y, t: performance.now()}]; try { stage.setPointerCapture(e.pointerId); } catch (x) {} });
+stage.addEventListener('pointermove', e => { if (!tay || tay.id !== e.pointerId || (mode !== 'choi' && mode !== 'cho')) return; const ds = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const c of ds.length ? ds : [e]) { const [x, y] = toa(c); diem(x, y, c.timeStamp); } });
 for (const k of ['pointerup', 'pointercancel']) stage.addEventListener(k, e => { if (tay && tay.id === e.pointerId) ngatVuot(); });
 stage.addEventListener('touchmove', e => e.preventDefault(), {passive: false});
 addEventListener('keydown', e => { if (e.key === 'Escape' || e.key === 'p') mode === 'choi' ? tamDung() : mode === 'dung' && tiep(); });
@@ -192,11 +226,12 @@ function ve(now) {
     if (mode === 'choi') { may(now); bu += dg; while (bu >= R.DT) { bu -= R.DT; R.step(g); } }
     const cham = g.cham > 0 ? .4 : 1, dv = dg * cham; if (g.pha !== 'chon') capVat(dv); let e; const ds = g.ev.splice(0); for (e of ds) su(e); capBao();
     if (g.mode === 'gio') { const c = Math.ceil(g.con), el = $('gio'); if (el && el.t !== c) { el.t = c; el.textContent = c; el.classList.toggle('gap', c <= 10); if (c <= 5 && c > 0) keu('tich'); } }
-    if (trumM && g.trum) { const b = g.trum; trumM.nay *= Math.exp(-14 * dt); const s = b.r / trumR * (1 - Math.pow(1 - b.vao, 3)) * (1 - .1 * trumM.nay); trumM.scale.setScalar(Math.max(.01, s)); if (trumM.di) trumM.di += dt * 900; trumM.position.set(b.x + (Math.random() - .5) * 7 * trumM.nay, b.y + (trumM.di || 0), -1300); trumM.rotation.y += dt * 1.6; trumM.rotation.z = Math.sin(now / 500) * .12; $('trumM').style.transform = 'scaleX(' + Math.max(0, b.hp / b.max) + ')'; $('trumG').style.transform = 'scaleX(' + Math.max(0, b.con / 5) + ')'; }
+    if (trumM && g.trum) { const b = g.trum; trumM.nay *= Math.exp(-14 * dt); const yeu = 1 - Math.max(0, b.hp / b.max), tho = calm() ? 0 : Math.sin(now / (110 - 60 * yeu)) * .035 * yeu; const s = b.r / trumR * (1 - Math.pow(1 - b.vao, 3)) * (1 - .1 * trumM.nay + tho); trumM.scale.setScalar(Math.max(.01, s)); if (trumM.di) trumM.di += dt * 900; trumM.position.set(b.x + (Math.random() - .5) * (7 * trumM.nay + (calm() ? 0 : 4 * yeu)), b.y + (trumM.di || 0), -1300); trumM.rotation.y += dt * 1.6; trumM.rotation.z = Math.sin(now / 500) * .12; $('trumM').style.transform = 'scaleX(' + Math.max(0, b.hp / b.max) + ')'; $('trumG').style.transform = 'scaleX(' + Math.max(0, b.con / 5) + ')'; }
     if (trumM && !g.trum) { canh.remove(trumM); trumM = null; }
     chayNua(dv); chayHat(dv, dt);
     if (diemHien !== g.diem) { diemHien += Math.max(1, Math.ceil((g.diem - diemHien) * .22)); if (diemHien > g.diem) diemHien = g.diem; $('diem').textContent = so(diemHien); }
   }
+  else if (mode === 'cho') { chayTreo(dt, now); chayNua(dt); chayHat(dt, dt); }
   veKiem(performance.now());
   if (lac > .2) { cam.position.x = (Math.random() - .5) * lac * 2; cam.position.y = (Math.random() - .5) * lac * 2; lac *= Math.exp(-9 * dt); } else cam.position.x = cam.position.y = 0;
   if (mode !== 'dung') rd.render(canh, cam);
@@ -204,6 +239,6 @@ function ve(now) {
 }
 khop(); manCho();
 /* làm nóng: dựng sẵn mọi vật liệu để nhát chém đầu tiên không khựng */
-{ const m = Object.keys(KIEU).map(k => { const o = new THREE.Mesh(KIEU[k].geo, KIEU[k].vl[0]), p = new THREE.Mesh(KIEU[k].geo, KIEU[k].vl[1]); o.position.set(-900, 0, 0); p.position.set(-900, 0, 0); o.frustumCulled = p.frustumCulled = false; if (KIEU[k].laGoc) { const l = KIEU[k].laGoc.clone(); l.traverse(x => { x.frustumCulled = false; }); o.add(l); } if (k === 'xiem') { const n = vetNut(40); n.frustumCulled = false; o.add(n); } canh.add(o, p); return [o, p]; }).flat(), s = layVat('gai'); s.position.set(-900, 0, 0); rd.render(canh, cam); m.forEach(o => canh.remove(o)); traVat(s); }
+{ const m = Object.keys(KIEU).map(k => { const o = new THREE.Mesh(KIEU[k].geo, KIEU[k].vl[0]), p = new THREE.Mesh(KIEU[k].geo, KIEU[k].vl[1]); o.position.set(-900, 0, 0); p.position.set(-900, 0, 0); o.frustumCulled = p.frustumCulled = false; if (KIEU[k].laGoc) { const l = KIEU[k].laGoc.clone(); l.traverse(x => { x.frustumCulled = false; }); o.add(l); } if (k === 'xiem') { const n = vetNut(40); n.frustumCulled = false; o.add(n); } canh.add(o, p); return [o, p]; }).flat().concat(new THREE.Mesh(nutGeo[0], nutVl)), s = layVat('gai'); { const n = m[m.length - 1]; n.position.set(-900, 0, 0); n.frustumCulled = false; canh.add(n); } s.position.set(-900, 0, 0); rd.render(canh, cam); m.forEach(o => canh.remove(o)); traVat(s); }
 requestAnimationFrame(ve);
 window.SLICE = {get g() { return g; }, get mode() { return mode; }, R, vao, tamDung, rd, nua, _su: su, may: null};

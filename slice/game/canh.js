@@ -68,12 +68,15 @@ export function phun(x, y, c, n, goc, luc, toa = 1.1, to = 1) {
 }
 
 /* ---------- vết loang trên nền ---------- */
-const tranhLoang = [0, 1, 2, 3].map(j => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); let h = 31 + j * 77; const r = () => (h = h * 16807 % 2147483647) / 2147483647; x.fillStyle = '#fff';
+const tranhLoang = [0, 1, 2, 3].map(j => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); let h = 31 + j * 77; const r = () => (h = h * 16807 % 2147483647) / 2147483647; x.fillStyle = '#fff'; x.shadowColor = '#fff'; x.shadowBlur = 9;
   x.beginPath(); for (let i = 0; i <= 40; i++) { const a = i / 40 * 6.2832, d = 46 + Math.sin(a * 3 + j) * 9 + Math.sin(a * 7 + j * 2) * 7; x.lineTo(128 + Math.cos(a) * d, 128 + Math.sin(a) * d); } x.fill();
+  x.shadowBlur = 0; for (let i = 0; i < 16; i++) { const a = r() * 6.2832, d = r() * 40, s = 7 + r() * 17, X = 128 + Math.cos(a) * d, Y = 128 + Math.sin(a) * d, g = x.createRadialGradient(X, Y, 0, X, Y, s); g.addColorStop(0, 'rgba(0,0,0,.34)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.beginPath(); x.arc(X, Y, s, 0, 7); x.fill(); } x.fillStyle = '#fff'; x.shadowBlur = 5;
   for (let i = 0; i < 26; i++) { const a = r() * 6.2832, d = 50 + r() * 66, s = 2 + r() * 9 * (1 - (d - 50) / 90); x.beginPath(); x.ellipse(128 + Math.cos(a) * d, 128 + Math.sin(a) * d, s * 1.7, s, a, 0, 7); x.fill(); if (r() < .35) { x.lineWidth = s; x.strokeStyle = '#fff'; x.beginPath(); x.moveTo(128 + Math.cos(a) * 40, 128 + Math.sin(a) * 40); x.lineTo(128 + Math.cos(a) * d, 128 + Math.sin(a) * d); x.stroke(); } }
   return new THREE.CanvasTexture(c); });
-const mat1 = new THREE.PlaneGeometry(1, 1), loangKho = [...Array(18)].map((_, i) => { const m = new THREE.Mesh(mat1, new THREE.MeshBasicMaterial({transparent: true, depthWrite: false, alphaMap: tranhLoang[i % 4], opacity: 0})); m.position.z = -2000 + i; m.renderOrder = -5; m.visible = false; canh.add(m); return {m, t: 0}; }); let li = 0;
-export function loang(x, y, c, r, goc) { const o = loangKho[li++ % loangKho.length]; o.t = 3.6; o.m.visible = true; o.m.material.color.copy(c).multiplyScalar(.62); o.m.position.x = x; o.m.position.y = y; o.m.rotation.z = goc; o.r = r; o.m.scale.set(r * 4.6, r * 3.4, 1); }
+const tranhChay = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = x.strokeStyle = '#fff'; x.lineCap = 'round'; for (const [X, dai, to] of [[38, 74, 5], [66, 112, 6.5], [92, 52, 4]]) { x.lineWidth = to; x.beginPath(); x.moveTo(X, 4); x.lineTo(X + 2, dai); x.stroke(); x.beginPath(); x.ellipse(X + 2, dai, to * .85, to * 1.15, 0, 0, 7); x.fill(); } return new THREE.CanvasTexture(c); })();
+const mat1 = new THREE.PlaneGeometry(1, 1), loangKho = [...Array(18)].map((_, i) => { const m = new THREE.Mesh(mat1, new THREE.MeshBasicMaterial({transparent: true, depthWrite: false, alphaMap: tranhLoang[i % 4], opacity: 0})); m.position.z = -2000 + i; m.renderOrder = -5; m.visible = false; canh.add(m); const d = new THREE.Mesh(mat1, new THREE.MeshBasicMaterial({transparent: true, depthWrite: false, alphaMap: tranhChay, opacity: 0})); d.position.z = -2000 + i - .5; d.renderOrder = -5; d.visible = false; canh.add(d); return {m, d, t: 0}; }); let li = 0;
+export function loang(x, y, c, r, goc) { const o = loangKho[li++ % loangKho.length]; o.t = 3.6; o.m.visible = true; o.m.material.color.copy(c).multiplyScalar(c.r + c.g + c.b > 2 ? .38 : .62);      // nước trắng (dừa) thì dịu đi, khỏi thành mảng xám o.m.position.x = x; o.m.position.y = y; o.m.rotation.z = goc; o.r = r; o.m.scale.set(r * 4.6, r * 3.4, 1);
+  o.d.visible = r >= 33; o.d.material.color.copy(o.m.material.color); o.d.position.x = x + (Math.random() - .5) * r; o.dai = r * (1.6 + Math.random()); o.d.scale.set(r * 1.7 * (Math.random() < .5 ? -1 : 1), 1, 1); o.d.position.y = y; o.tuoi = 0; }
 
 /* ---------- vòng nổ, chớp ---------- */
 const vongKho = [...Array(6)].map(() => { const m = new THREE.Mesh(mat1, new THREE.ShaderMaterial({transparent: true, depthTest: false, depthWrite: false, uniforms: {t: {value: 0}, c: {value: new THREE.Color()}}, vertexShader: 'varying vec2 v;void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -83,9 +86,9 @@ export function vong(x, y, r, mau, T = .4) { const o = vongKho[oi++ % 6]; o.t = 
 export function chayHat(dt, dtThat) {
   for (let i = 0; i < NG; i++) { if (gt[i] <= 0) { gs[i] = 0; continue; } gt[i] -= dt; gv[i * 2 + 1] -= 900 * dt; gp[i * 3] += gv[i * 2] * dt; gp[i * 3 + 1] += gv[i * 2 + 1] * dt; gs[i] = gt[i] > 0 ? g0[i] * Math.min(1, gt[i] / gT[i] * 2.2) : 0; }
   gg.attributes.position.needsUpdate = gg.attributes.s.needsUpdate = gg.attributes.color.needsUpdate = true; gm.uniforms.k.value = rd.getPixelRatio();
-  for (const o of loangKho) if (o.t > 0) { o.t -= dt; o.m.material.opacity = Math.max(0, Math.min(.62, o.t / 2.4 * .62)); o.m.position.y -= dt * 5; if (o.t <= 0) o.m.visible = false; }
+  for (const o of loangKho) if (o.t > 0) { o.t -= dt; o.m.material.opacity = Math.max(0, Math.min(.62, o.t / 2.4 * .62)); o.m.position.y -= dt * 5; if (o.d.visible) { o.tuoi += dt; const h = Math.max(1, o.dai * (1 - Math.exp(-1.6 * o.tuoi))); o.d.scale.y = h; o.d.position.y = o.m.position.y - h / 2; o.d.material.opacity = o.m.material.opacity * .6; } if (o.t <= 0) o.m.visible = o.d.visible = false; }
   for (const o of vongKho) if (o.m.visible) { o.t += dtThat; o.m.material.uniforms.t.value = Math.min(1, o.t / o.T); if (o.t >= o.T) o.m.visible = false; }
   for (const v of vetKho) { if (v.t <= 0) { v.d.an(); continue; } v.t -= dtThat; v.d.ve(v.p, v.w, Math.max(0, v.t / v.T)); }
 }
-export function donSan() { gt.fill(0); for (const o of loangKho) { o.t = 0; o.m.visible = false; } for (const v of vetKho) v.t = 0; }
+export function donSan() { gt.fill(0); for (const o of loangKho) { o.t = 0; o.m.visible = o.d.visible = false; } for (const v of vetKho) v.t = 0; }
 khop(); addEventListener('resize', () => setTimeout(khop, 30)); if (Gfx) Gfx.on(khop);

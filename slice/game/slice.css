@@ -24,9 +24,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 #gio{font:800 38px/48px var(--display);color:#fff3cf;font-variant-numeric:tabular-nums}#gio.gap{color:#ff6a5a}
 .slT.gio{color:#ff6a5a}
 .slTim.nay{animation:lac .35s}
-.slPhep{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px)/var(--k,1));display:flex;justify-content:center;gap:16px;pointer-events:none;opacity:.85}
-.slPhep i{position:relative;width:24px;height:24px;font-style:normal;filter:drop-shadow(0 1px 2px #000)}.slPhep svg{width:24px;height:24px;display:block}
-.slPhep b{position:absolute;right:-9px;bottom:-5px;font:800 13px/1 var(--display);color:#fff}
+.slPhep{position:absolute;left:0;right:0;bottom:calc(8px + env(safe-area-inset-bottom,0px)/var(--k,1));display:flex;justify-content:center;flex-wrap:wrap;gap:8px 12px;padding:0 12px;pointer-events:none;opacity:.92}
+.slPhep i{display:grid;justify-items:center;gap:3px;width:34px;font-style:normal;filter:drop-shadow(0 1px 2px #000)}.slPhep svg{width:32px;height:32px;display:block}
+.slPhep s{display:flex;gap:3px;text-decoration:none}.slPhep u{width:6px;height:6px;border-radius:50%;background:currentColor;text-decoration:none}
 .coPhu .slPhep,.coPhu #bang,.coPhu #stage::after{opacity:0!important}
 .cho-man .slTop,.cho-man .slPhep{visibility:hidden}
 #fx{position:absolute;inset:0;pointer-events:none;z-index:2}
