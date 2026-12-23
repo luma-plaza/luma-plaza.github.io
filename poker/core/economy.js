@@ -118,6 +118,8 @@
     { id: 'nhac-card', slot: 'music', tier: 1, name: 'Đĩa LUMA CARD', gold: 40, ra: '2026-12-22', desc: 'Nhạc bàn bài, nghe ngay ở sảnh.', file: 'poker/audio/bgm-card.m4a' },
     { id: 'nhac-blocks', slot: 'music', tier: 1, name: 'Đĩa LUMA BLOCKS', gold: 40, ra: '2026-12-22', desc: 'Nhạc chờ của LUMA BLOCKS.', file: 'blocks/audio/bgm-sanh.m4a' },
     { id: 'nhac-bonbon', slot: 'music', tier: 1, name: 'Đĩa LUMA BONBON', gold: 40, ra: '2026-12-22', desc: 'Nhạc bản đồ của LUMA BONBON.', file: 'bonbon/audio/bgm-ban-do.m4a' },
+    { id: 'nhac-trang', slot: 'music', tier: 3, name: 'Đĩa Vườn trăng', gold: 280, ra: '2026-12-23', desc: 'Đàn tranh, sáo trúc và piano trong vườn đêm.', file: 'audio/bgm-trang.m4a' },
+    { id: 'nhac-davu', slot: 'music', tier: 3, name: 'Đĩa Dạ vũ', gold: 280, ra: '2026-12-23', desc: 'Điệu valse đàn dây giữa cung điện đèn vàng.', file: 'audio/bgm-davu.m4a' },
 
     // danh hiệu: chỉ có bằng thành tựu, không bán (Sếp duyệt 22/12)
     { id: 'title-none', slot: 'title', tier: 1, name: 'Không danh hiệu', gold: 0, desc: 'Chỉ hiện tên.' },

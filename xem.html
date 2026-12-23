@@ -1,17 +1,18 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="color-scheme" content="dark">
-<script src="kit/i18n.js?v=7"></script><script src="kit/lang/en-chung.js?v=34"></script>
+<script src="kit/i18n.js?v=7"></script><script src="kit/lang/en-chung.js?v=36"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Xem bạn chơi · LUMA Plaza</title>
 <meta name="theme-color" content="#050b18"><meta name="robots" content="noindex">
-<link rel="icon" href="icons/favicon-32.png"><link rel="stylesheet" href="kit/kit.css"><link rel="stylesheet" href="kit/look.css?v=3"><link rel="stylesheet" href="kit/live.css?v=1">
-<script src="kit/scene.js?v=4"></script><script src="kit/back.js?v=9"></script><script src="kit/live.js?v=1"></script>
+<link rel="icon" href="icons/favicon-32.png"><link rel="stylesheet" href="kit/kit.css"><link rel="stylesheet" href="kit/look.css?v=3"><link rel="stylesheet" href="kit/live.css?v=3">
+<script src="kit/scene.js?v=4"></script><script src="kit/back.js?v=9"></script><script src="kit/live.js?v=3"></script>
 </head><body class="xm">
 <div class="xmBg" id="bg"></div>
 <main class="xmAll">
-  <header class="xmTop"><i id="av"></i><p><b id="nm" data-noi18n>…</b><small><span class="xmLive" id="dot"></span><span id="gm">Đang nối…</span></small></p><span class="xmN" id="nw" role="img" aria-label="Số người đang xem"></span><button id="x" type="button" aria-label="Thôi xem">×</button></header>
-  <section class="xmView" id="view"><div class="xmCap" id="cap"><b id="c1">Đang vào xem…</b><span id="c2"></span><button id="c3" type="button" hidden>QUAY LẠI</button></div></section>
-  <footer class="xmBot" id="bot"><div class="xmEm" id="em"></div></footer>
+  <header class="xmTop"><i id="av"></i><p><b id="nm" data-noi18n>…</b><small><span class="xmLive" id="dot"></span><span id="gm">Đang nối…</span></small></p><button id="choi" class="xmChoi" type="button" hidden></button><span class="xmN" id="nw" role="img" aria-label="Số người đang xem"></span><button id="x" type="button" aria-label="Thôi xem">×</button></header>
+  <section class="xmView" id="view"><div class="xmCap" id="cap"><b id="c1">Đang vào xem…</b><i class="xmSao" id="sao" role="img" hidden></i><em id="rec" hidden>Kỷ lục mới!</em><span id="c2"></span><div class="xmKhac" id="khac" hidden></div><button id="c3" type="button" hidden>QUAY LẠI</button></div></section>
+  <div class="xmFl" id="fl" aria-live="polite"></div>
+  <footer class="xmBot" id="bot"><div class="xmEm" id="em"><button id="mo" type="button" aria-label="Trò chuyện" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg><i hidden></i></button></div></footer>
 </main>
-<script src="kit/confirm.js?v=9"></script><script src="kit/xem.js?v=3"></script>
+<script src="kit/confirm.js?v=9"></script><script src="kit/xem.js?v=5"></script>
 </body></html>

@@ -385,7 +385,7 @@
         const p = G.pos[i]; FX.spot(p[0], p[1], true); $('stage').classList.add('focus'); setTimeout(() => $('stage').classList.remove('focus'), 1700); S('allin'); LP.buzz('heavy'); LP.music.duck(2200);
         if (G.say && Math.random() < .5) G.say('allin');
         if (i === HERO) { const lb = liveBots(); lb.forEach(j => react('sweat', j)); if (lb.length) react('shock', lb[Math.floor(Math.random() * lb.length)]); }
-        FX.stamp('ALL-IN', p[0] < 225 ? p[0] + 80 : p[0] - 80, p[1] - 10); FX.shake();
+        if (window.LumaXem) LumaLive.hay(4); FX.stamp('ALL-IN', p[0] < 225 ? p[0] + 80 : p[0] - 80, p[1] - 10); FX.shake();
         await putChips(i, add); FX.burst(p[0], p[1], { n: 26, colors: ['#f99447', '#fbc543', '#f8f2ff'] });
         await wait(650); FX.spot(null, null, false);
         if (G.mood !== 'tense') { G.mood = 'tense'; LP.music.set('tense'); }
@@ -457,6 +457,7 @@
           onGo: (k, m) => { G.disp.pot -= e.amt / e.seats.length / m; setPot(); },
           onLand: k => S('coin', { gain: .28 + Math.random() * .15, rate: .9 + Math.random() * .3 }) }));
       });
+      if (window.LumaXem && (big || heroWon && bac)) LumaLive.hay(big ? 3 : 1);
       S(heroWon ? (big ? 'bigwin' : 'win') : 'chips-pot');
       await Promise.all(ps); G.disp.pot = potEnd; setPot();
       // mình thắng thì thẻ kết ván nói (handResult); người khác thắng thì dấu giữa bàn nói tên và bài, số tiền hiện ở ghế
@@ -498,8 +499,9 @@
   }
   async function revealAll(hands, quick) {
     for (const [i, cards] of Object.entries(hands)) {
-      if (+i === HERO) continue;
+      if (+i === HERO && !G.spectate) continue;                    // bài mình đã ngửa sẵn; người xem thì ghế này cũng phải lật
       const hc = document.querySelectorAll(`#cards .card[data-seat="${i}"]`);
+      if (+i === HERO && hc.length === 2) { hc.forEach((c, k) => { setFace(c, cards[k]); c.classList.add('up'); }); S('flip'); await wait(quick ? 140 : 380); continue; }      // lật tại chỗ, không che ảnh
       hc.forEach(c => c.remove());
       const p = G.pos[i];
       cards.forEach((code, k) => {
