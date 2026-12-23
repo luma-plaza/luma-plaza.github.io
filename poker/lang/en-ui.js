@@ -244,7 +244,7 @@ LpLang.add({
   "Ở Plaza": "At Plaza",
   "Cấp {0} · còn {1} ván": "Lv {0} · {1} hands to go",
   "Mặt bàn": "Tables",
-  "Lưng bài": "Card backs",
+  "Lưng bài": "Backs",
   "Khung ảnh": "Frames",
   "Đồ ném": "Throwables",
   "/ lần ném": "/ throw",
