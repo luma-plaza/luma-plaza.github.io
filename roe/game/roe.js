@@ -27,7 +27,7 @@
   let g = null, g2 = null, bot = null, mode = 'cho', muc = 0, man = null, kq = null, dem = null, choBan = null, choT = 0, bangMo = false, botR = 1, ket = 0;      // mode: cho | choi | dung | xong | xem
   const ov = $('roOv');
   function man_(html, lop) { ov.className = 'roOv' + (lop ? ' ' + lop : ''); ov.innerHTML = html; ov.hidden = !html; ov.scrollTop = 0; document.body.classList.toggle('ov', !!html); }
-  let machT = 0; function mach(t, s) { const m = $('mach'); m.textContent = t; m.hidden = !t; m.style.animation = 'none'; void m.offsetWidth; m.style.animation = ''; clearTimeout(machT); if (t) machT = setTimeout(() => { m.hidden = true; }, (s || 2.2) * 1000); }
+  let machT = 0; function mach(t, s, cao) { const m = $('mach'); m.textContent = t; m.classList.toggle('cao', !!cao); m.hidden = !t; m.style.animation = 'none'; void m.offsetWidth; m.style.animation = ''; clearTimeout(machT); if (t) machT = setTimeout(() => { m.hidden = true; }, (s || 2.2) * 1000); }
   const VG = n => '<span class="vg"><i class="goldDot"></i>' + n + '</span>', SAO = '<path d="M12 2.6l2.9 6 6.600.900-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.900z"/>';
 
   /* ---------- màn chờ ---------- */
@@ -42,8 +42,18 @@
   function caHtml() {
     const o = caCo(), id = caNay(o), p = C.PERKS[id], c = o[id] || {pw: 1, v: 'normal'}, nhieu = dsCa(o).length > 1, nut = (d, t, s) => nhieu ? '<button type="button" data-ca="' + d + '" aria-label="' + t + '">' + s + '</button>' : '';
     const st = id === 'none' ? null : C.perkStats(id, c.pw)[0];
-    return '<div class="caAnh">' + nut(-1, 'Cá trước', '‹') + '<img class="v-' + c.v + '" src="' + anhCa(id, c.v) + '" alt="">' + nut(1, 'Cá sau', '›') + '</div><b>' + (id === 'none' ? C.PERKS.guppy.name : p.name) + '</b><p>' +
+    return '<div class="caAnh">' + nut(-1, 'Cá trước', '‹') + '<button type="button" class="caXem" data-go="the" data-notip aria-label="Xem kỹ năng cá"><img class="v-' + c.v + '" src="' + anhCa(id, c.v) + '" alt=""></button>' + nut(1, 'Cá sau', '›') + '</div><b>' + (id === 'none' ? C.PERKS.guppy.name : p.name) + '</b><p>' +
       (save.cheDo !== 'vt' ? 'Chế độ này không dùng kỹ năng cá' : id === 'none' ? 'Nuôi cá ở Reef để mở kỹ năng' : p.text + '<small>' + st.label + ' ' + st.val + '</small>') + '</p>';
+  }
+  /* thẻ chi tiết cá: mở từ màn chờ hoặc giữa ván (ván tạm dừng) */
+  const MEO = {guppy: 'Để dành cho cụm lớn đang thiếu đúng một màu.', goldfish: 'Dùng khi chuỗi đang dài, điểm nhân chồng lên nhau.', neon: 'Bắn vào chỗ lẫn nhiều màu, cả cụm quanh đó cùng nở.', betta: 'Bắn sâu vào giữa đàn để phần dưới rụng cả chùm.', angel: 'Để dành lúc trứng sắp chạm vạch đỏ.', koi: 'Dùng khi chuỗi đang dài hoặc cần thở một nhịp.', discus: 'Bắn xuyên lên gốc chùm, cả chùm phía dưới sẽ rụng.', arowana: 'Để dành lúc trứng sắp chạm vạch đỏ.'};
+  function theCa() {
+    const van = mode === 'choi', o = caCo(), id = van ? g.cid : caNay(o), c = o[id] || {pw: 1, v: 'normal'}, p = C.PERKS[id], st = id === 'none' ? null : C.perkStats(id, c.pw)[0], co = van && g.need > 0, day = co && C.skillReady(g);
+    if (van) { mode = 'dung'; V.ngam = null; dem = null; V.keo = 0; nhac(); } Snd('ca', {id: id === 'none' ? 'guppy' : id, k: 'chao'}); buzz(8);
+    man_('<img class="theAnh v-' + c.v + '" src="' + anhCa(id, c.v) + '" alt=""><h2>' + (id === 'none' ? C.PERKS.guppy.name : p.name) + '</h2>' + (id === 'none' ? '<p class="theKn">Đang bơi cổ vũ cho bạn</p><p>Nuôi cá ở Reef để mở kỹ năng</p>' :
+      '<p class="theKn">' + p.text + '</p><p>' + MEO[id] + '</p><p class="theNap">' + st.label + ' <b>' + st.val + '</b></p>' + (st.val !== st.base ? '<p class="theNho">Màu hiếm nạp nhanh hơn, cá thường cần ' + st.base + '</p>' : '')) +
+      (co ? '<div class="theVach" role="img" aria-label="Đã nạp ' + g.nap + '/' + g.need + '"><i style="width:' + (g.nap / g.need * 100).toFixed(1) + '%"></i></div><p>' + (day ? 'Đã đầy, dùng được rồi' : 'Đã nạp ' + g.nap + '/' + g.need) + (g.dungKn ? ' · Đã dùng ' + g.dungKn + ' lần' : '') + '</p>' : id !== 'none' && (van || save.cheDo !== 'vt') ? '<p>Chế độ này không dùng kỹ năng cá</p>' : '') +
+      '<button type="button" class="btnGold" data-go="' + (day ? 'dungkn' : van ? 'tiep' : 'cho') + '">' + (day ? 'DÙNG NGAY' : van ? 'CHƠI TIẾP' : 'ĐÃ HIỂU') + '</button>' + (day ? '<button type="button" data-go="tiep">Chơi tiếp</button>' : ''), 'the');
   }
   const nutBd = () => save.cheDo === 'gd' ? 'CHỌN MÀN' : save.cheDo === 'ngay' && !C.dailyLeft(save, todayIso()) ? 'MAI CHƠI TIẾP' : 'BẮT ĐẦU';
   function showReady() {
@@ -53,12 +63,12 @@
   function chonCd(id) { save.cheDo = id; persist(); ov.querySelectorAll('[data-cd]').forEach(b => { const on = b.dataset.cd === id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); $('cdInfo').innerHTML = cdInfo(); $('caChon').innerHTML = caHtml(); $('goBtn').textContent = nutBd(); $('goBtn').disabled = id === 'ngay' && !C.dailyLeft(save, todayIso()); }
   const mo = i => i <= 1 || !!save.man[i - 1];
   function showMap() {
-    g = null; mode = 'cho'; hud(); document.body.className = 'cho'; const nay = MAN.findIndex(m => !save.man[m.id]) + 1;
-    man_('<h2>Giải đố</h2><p>Đã có <b>' + C.tongSao(save) + '</b>/90 sao</p><div class="mans">' + MAN.map(m => { const s = save.man[m.id] || 0; return '<button type="button" data-man="' + m.id + '" class="' + (m.id === nay ? 'nay' : '') + '"' + (mo(m.id) ? '' : ' disabled') + ' aria-label="Màn ' + m.id + ', ' + s + ' sao"><i style="background-image:url(' + quaUrl('t' + (m.id - 1) % 6) + ')">' + m.id + '</i><small>' + '★'.repeat(s) + '</small></button>'; }).join('') + '</div><button type="button" data-go="cho">Đổi chế độ</button>', 'ban'); document.body.classList.remove('cho'); mode = 'map';
+    g = null; mode = 'cho'; hud(); document.body.className = 'cho'; const nay = MAN.findIndex(m => !save.man[m.id]) + 1, co = caCo(), cid = caNay(co), cv0 = (co[cid] || {v: 'normal'}).v, caMap = '<img class="caMap v-' + cv0 + '" src="' + anhCa(cid, cv0) + '" alt="">';
+    man_('<h2>Giải đố</h2><p>Đã có <b>' + C.tongSao(save) + '</b>/90 sao</p><div class="mans">' + MAN.map(m => { const s = save.man[m.id] || 0; return '<button type="button" data-man="' + m.id + '" class="' + (m.id === nay ? 'nay' : '') + '"' + (mo(m.id) ? '' : ' disabled') + ' aria-label="Màn ' + m.id + ', ' + s + ' sao"><i style="background-image:url(' + quaUrl('t' + (m.id - 1) % 6) + ')">' + m.id + '</i>' + (m.id === nay ? caMap : '') + '<small>' + '★'.repeat(s) + '</small></button>'; }).join('') + '</div><button type="button" data-go="cho">Đổi chế độ</button>', 'ban'); document.body.classList.remove('cho'); mode = 'map';
   }
   const quaN = {}, quaUrl = t => V.A.bo ? quaN[t] = quaN[t] || V.anhQua(t, 108) : V.anhQua(t, 108);
   function huongDan() {
-    man_('<h2>Cách chơi</h2><p>Chạm lên bàn để ngắm, thả tay để bắn. Hoặc kéo ná lùi lại như ná thật.</p><p>Ba trứng cùng màu chạm nhau thì <b>nở</b>. Trứng mất chỗ bám <b>rụng cả chùm</b>, điểm gấp đôi.</p><p>Chạm trứng chờ bên phải để đổi viên đang cầm.</p><p>Nở liền tay thì điểm nhân tới <b>×5</b>.</p><p>Trứng chạm vạch đỏ, <b>cá mẹ</b> trồi lên: còn 2 giây để gỡ.</p><p><b>Trứng đá</b> không nở, chỉ rụng khi mất chỗ bám.</p><p>Bắn trúng <b>mực con</b> để lấy quà, để nó thoát thì nó phun mực đổi màu trứng.</p><p>Cá nuôi ở Reef bơi cạnh ná. Trứng nở làm đầy vòng sáng, đầy thì chạm vào cá để dùng kỹ năng.</p><p><b>Đấu bot</b>: bàn nhỏ phía trên là của bot. Nở nhiều một lúc thì đàn trứng của bot tụt xuống.</p><button type="button" class="btnGold" data-go="cho">ĐÃ HIỂU</button>', 'hd');
+    man_('<h2>Cách chơi</h2><p>Chạm lên bàn để ngắm, thả tay để bắn. Hoặc kéo ná lùi lại như ná thật.</p><p>Ba trứng cùng màu chạm nhau thì <b>nở</b>. Trứng mất chỗ bám <b>rụng cả chùm</b>, điểm gấp đôi.</p><p>Chạm trứng chờ bên phải để đổi viên đang cầm.</p><p>Nở liền tay thì điểm nhân tới <b>×5</b>.</p><p>Trứng chạm vạch đỏ, <b>cá mẹ</b> trồi lên: còn 2 giây để gỡ.</p><p><b>Trứng đá</b> không nở, chỉ rụng khi mất chỗ bám.</p><p>Bắn trúng <b>mực con</b> để lấy quà, để nó thoát thì nó phun mực đổi màu trứng.</p><p>Cá nuôi ở Reef bơi cạnh ná, trứng nở làm đầy vòng sáng quanh cá. <b>Chạm vào cá</b> để xem kỹ năng, vòng đầy thì chạm để dùng.</p><p><b>Đấu bot</b>: bàn nhỏ phía trên là của bot. Nở nhiều một lúc thì đàn trứng của bot tụt xuống.</p><button type="button" class="btnGold" data-go="cho">ĐÃ HIỂU</button>', 'hd');
   }
 
   /* ---------- bắt đầu, kết thúc ---------- */
@@ -67,28 +77,40 @@
     const m = (o && o.mode) || save.cheDo, moi = Date.now() + '-' + Math.random();
     if (m === 'gd') { man = MAN[(o.man || 1) - 1]; g = C.make({mode: 'gd', man, seed: man.id}); }
     else if (m === 'ngay') { if (!C.dailyLeft(save, todayIso())) return showReady(); g = C.make({mode: 'ngay', seed: todayIso()}); g.ngay = todayIso(); }
-    else if (m === 'dau') { muc = save.dau.muc; g = C.make({mode: 'dau', seed: moi}); g2 = C.make({mode: 'dau', seed: moi}); botR = C.hash(moi); bot = B.nguoi(g2, muc, () => { botR = (Math.imul(botR, 1103515245) + 12345) & 0x7fffffff; return botR / 0x7fffffff; }); }
+    else if (m === 'dau') { muc = save.dau.muc; g = C.make({mode: 'dau', seed: moi}); g2 = C.make({mode: 'dau', seed: moi}); botR = C.hash(moi); bot = B.nguoi(g2, B.DAU[muc], () => { botR = (Math.imul(botR, 1103515245) + 12345) & 0x7fffffff; return botR / 0x7fffffff; }); }
     else g = C.make({mode: 'vt', seed: Q.get('hat') || moi, ca: id, pw: co[id] ? co[id].pw : 1});
-    if (g.need) { const c = co[id]; g.anh = [anhCa(id, c.v), c.v]; }
+    { const c = co[id] || {v: 'normal'}; g.cid = id; g.anh = [anhCa(id, c.v), c.v, id]; V.datCa(...g.anh); } vungBien(true);
     mode = 'choi'; man_(''); document.body.className = m === 'dau' ? 'dau' : ''; V.goc = undefined; dat(); hudK = ''; hud(); nhac(); Snd('cham'); if (LV && LV.full) LV.full();
+    soSang = -9; if (save.hoc && !save.xemCa && g.need && !window.LumaXem) mach('Chạm vào cá để xem kỹ năng', 4);
     if (!save.hoc) { mach('Chạm lên bàn để ngắm, thả tay để bắn', 5); } else if (m === 'gd') mach('Dọn sạch bàn với ' + g.left + ' trứng');
+  }
+  /* vùng biển theo cấp: hai lớp nền thay nhau hiện */
+  const VUNG = [['bg1', 'Rạn nông'], ['bg', 'Khe vực'], ['bg3', 'Cung điện chìm'], ['bg4', 'Vực lửa']]; let vungNay = -1, lopNen = 0;
+  const vungCua = () => g.mode === 'gd' ? Math.min(3, Math.floor((g.man - 1) / 8)) : g.mode === 'dau' ? [0, 2, 3][muc] : g.lv >= 13 ? 3 : g.lv >= 8 ? 2 : g.lv >= 4 ? 1 : 0;
+  function vungBien(im) {
+    const v = vungCua(), url = k => 'img/' + VUNG[k][0] + '.webp?v=1'; if (v === vungNay) return; vungNay = v; V.vung = v; const n = document.querySelectorAll('.roNen'); lopNen ^= 1; n[lopNen].style.backgroundImage = 'url(' + url(v) + ')'; n[lopNen].classList.add('on'); n[lopNen ^ 1].classList.remove('on');
+    if (!im) { V.chu(VUNG[v][1], 225, 330, 34, '#ffe9a8', .35); Snd('vung'); } if (v < 3 && g.mode !== 'gd' && g.mode !== 'dau') { const a = new Image(); a.src = url(v + 1); }
   }
   function dat() { const sh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sh')) || 900; V.oy = g && g.mode === 'gd' ? 126 + (sh - 800) * .5 : sh - 670; $('stage').style.setProperty('--oy', V.oy + 'px'); }
   addEventListener('resize', () => setTimeout(dat, 0));
   function xongVan(thang) {                                                         // ghi kết quả ngay, rồi mới diễn
     if (mode !== 'choi') return; mode = 'xong'; V.ngam = null; dem = null; V.keo = 0; choBan = null;
     if (!window.LumaXem) { kq = C.nhan(save, g, g.ngay || todayIso(), {thang, muc}); kq.thang = thang; save.hoc = 1; persist(); addGold(kq.gold); }
-    if (thang) { Snd('thang'); buzz([30, 60, 30]); ket = 1.3; } else if (g.mode === 'gd') { Snd('thua'); ket = 1; } else { V.quet(g); Snd('me'); buzz([60, 40, 120]); V.lac = 1; ket = 1.7; }
+    V.caSo(0); if (thang) { Snd('thang'); buzz([30, 60, 30]); ket = 1.3; if (g.mode === 'dau') { V.noHet(g); ket = 1.7; } setTimeout(() => V.caVui(), 250); } else if (g.mode === 'gd') { Snd('thua'); ket = 1; } else { V.quet(g); Snd('me'); buzz([60, 40, 120]); V.lac = 1; ket = 1.7; }
   }
   function showEnd() {
     if (window.LumaXem) return; ket = 0; const m = g.mode, gd = m === 'gd', so = [], sao = gd && g.won ? '<div class="saos" aria-label="' + g.stars + ' sao">' + [1, 2, 3].map(i => '<svg viewBox="0 0 24 24" class="' + (i <= g.stars ? 'on' : '') + '" style="animation-delay:' + (i * .22) + 's">' + SAO + '</svg>').join('') + '</div>' : '';
     const tua = gd ? (g.won ? 'Sạch bàn!' : 'Hết trứng rồi') : m === 'dau' ? (kq.thang ? 'Thắng rồi!' : 'Bot thắng ván này') : kq.kyLuc ? 'Kỷ lục mới!' : 'Cá mẹ đã về';
     so.push([g.no, 'trứng nở'], ['×' + C.heSo(g.maxCombo), 'chuỗi cao nhất'], [g.rung, 'trứng rụng']); const sau = gd && g.won && man.id < MAN.length;
-    man_('<h2>' + tua + '</h2>' + sao + (gd ? (g.won ? '' : '<p>Còn ' + C.dem(g) + ' trứng trên bàn</p>') : m === 'dau' ? '' : '<div class="kqDiem">' + fmt(g.score) + '</div>') + (!gd && m !== 'dau' && !kq.kyLuc && kq.cu ? '<p>Kỷ lục ' + fmt(Math.max(kq.cu, g.score)) + '</p>' : '') +
-      '<div class="kqSo">' + so.map(x => '<div><b>' + x[0] + '</b>' + x[1] + '</div>').join('') + '</div>' + (kq.gold ? '<div class="kqVang"><i class="goldDot"></i>+' + kq.gold + '</div>' : '') + '<p>Hôm nay ' + save.goldToday + '/' + C.DAILY_GOLD_CAP + '</p>' +
-      '<button type="button" class="btnGold" data-go="' + (sau ? 'sau' : m === 'ngay' ? 'cho' : 'lai') + '">' + (sau ? 'MÀN SAU' : m === 'ngay' ? 'XONG' : 'CHƠI LẠI') + '</button><div class="roHang">' + (sau && g.stars < 3 ? '<button type="button" data-go="lai">Chơi lại lấy 3 sao</button>' : '') + (gd ? '<button type="button" data-go="map">Chọn màn</button>' : m === 'ngay' ? '' : '<button type="button" data-go="cho">Đổi chế độ</button>') + '</div>' + (window.LumaGoiY ? LumaGoiY.html('roe') : ''), 'kq');
+    man_('<h2>' + tua + '</h2>' + sao + (gd ? (g.won ? '' : '<p>Còn ' + C.dem(g) + ' trứng trên bàn</p>') : m === 'dau' ? '' : '<div class="kqDiem' + (kq.kyLuc ? ' kl' : '') + '" id="kqDiem">' + fmt(g.score) + '</div>') + (!gd && m !== 'dau' && !kq.kyLuc && kq.cu ? '<p>Kỷ lục ' + fmt(Math.max(kq.cu, g.score)) + '</p>' : '') +
+      (g.dungKn ? '<p>' + C.PERKS[g.ca].name + ' đã giúp ' + g.dungKn + ' lần</p>' : '') + '<div class="kqSo">' + so.map(x => '<div><b>' + x[0] + '</b>' + x[1] + '</div>').join('') + '</div>' + (kq.gold ? '<div class="kqVang"><i class="goldDot"></i>+' + kq.gold + '</div>' : '') + '<p>Hôm nay ' + save.goldToday + '/' + C.DAILY_GOLD_CAP + '</p>' +
+      '<button type="button" class="btnGold" data-go="' + (sau ? 'sau' : m === 'ngay' ? 'cho' : 'lai') + '">' + (sau ? 'MÀN SAU' : m === 'ngay' ? 'XONG' : 'CHƠI LẠI') + '</button><div class="roHang">' + (sau && g.stars < 3 ? '<button type="button" data-go="lai">Chơi lại lấy 3 sao</button>' : '') + (gd ? '<button type="button" data-go="map">Chọn màn</button>' : m === 'ngay' ? '' : '<button type="button" data-go="cho">Đổi chế độ</button>') + '</div>' + (window.LumaGoiY ? LumaGoiY.html('roe') : ''), 'kq'); V.dieuHanh(g.no); Snd('ca', {id: g.cid === 'none' ? 'guppy' : g.cid, k: 'vui'}); demDiem();
     if (gd && g.won) for (let i = 0; i < g.stars; i++) setTimeout(() => Snd('sao', {i}), 220 + i * 220);
     if (kq.gold) { const v = kq.gold; setTimeout(() => { if (ov.hidden) return; Snd('vang'); showGold(); if (window.LumaGold) LumaGold.gain(v, {from: ov.querySelector('.kqVang .goldDot') || {x: innerWidth / 2, y: innerHeight / 2}, to: readWallet().gold}); }, 700); }
+  }
+  function demDiem() {                                                              // điểm chạy lên trong một giây
+    const d = $('kqDiem'), n = g.score; if (!d || n < 50) return; const xong = () => { d.textContent = fmt(n); if (kq.kyLuc) { d.classList.add('no'); Snd('kyluc'); buzz([20, 40, 20, 40, 60]); } }; if (calm()) return xong();
+    const t0 = performance.now(); let nac = -1; (function chay() { if (!d.isConnected) return; const u = Math.min(1, (performance.now() - t0) / 950), e = 1 - Math.pow(1 - u, 3); d.textContent = fmt(Math.round(n * e)); const k = Math.floor(e * 11); if (k !== nac) { nac = k; Snd('dem', {k}); } if (u < 1) requestAnimationFrame(chay); else xong(); })();
   }
   function dung() {
     if (mode !== 'choi') return; mode = 'dung'; V.ngam = null; dem = null; V.keo = 0; nhac();
@@ -105,7 +127,7 @@
     if (d.ca) return doiCa(+d.ca);
     if (d.man) return start({mode: 'gd', man: +d.man});
     const go = d.go; if (!go) return;
-    if (go === 'hd') huongDan(); else if (go === 'cho') showReady(); else if (go === 'map') showMap(); else if (go === 'tiep') tiep(); else if (go === 'sau') start({mode: 'gd', man: man.id + 1});
+    if (go === 'the') theCa(); else if (go === 'dungkn') { tiep(); dungKn(); } else if (go === 'hd') huongDan(); else if (go === 'cho') showReady(); else if (go === 'map') showMap(); else if (go === 'tiep') tiep(); else if (go === 'sau') start({mode: 'gd', man: man.id + 1});
     else if (go === 'lai') start({mode: g.mode, man: man && man.id}); else if (go === 'set') LumaBang.open('settings');
     else if (go === 'bo-lai') LumaConfirm.lose({title: 'Chơi lại từ đầu?', okText: 'CHƠI LẠI'}).then(ok => { if (ok) start({mode: g.mode, man: man && man.id}); });
     else if (go === 'bo') { if (g.mode === 'ngay') LumaConfirm.lose({title: 'Kết thúc lượt hôm nay?', okText: 'KẾT THÚC'}).then(ok => { if (ok) { mode = 'choi'; g.over = true; man_(''); xongVan(false); } }); else LumaConfirm.lose({title: g.mode === 'gd' ? 'Chọn màn khác?' : 'Đổi chế độ?', okText: g.mode === 'gd' ? 'CHỌN MÀN' : 'ĐỔI CHẾ ĐỘ'}).then(ok => { if (ok) { if (g.mode === 'gd') showMap(); else showReady(); } }); }
@@ -126,27 +148,35 @@
   cv.addEventListener('pointerup', e => nha(e)); cv.addEventListener('pointercancel', e => nha(e, true));
   function ban(a) { if (!C.shoot(g, a)) return false; V.bat(); buzz(8); if (!save.hoc && g.shots === 2) mach('Chạm trứng chờ bên phải để đổi màu', 4); return true; }
   $('btnDoi').addEventListener('click', () => { if (mode === 'choi' && C.swap(g)) buzz(6); });
-  $('btnCa').addEventListener('click', () => { if (mode !== 'choi') return; if (C.skillReady(g)) { if (!C.useSkill(g)) mach('Bắn viên phép đang cầm trước đã'); } else mach(C.PERKS[g.ca].text + ': còn ' + (g.need - g.nap) + ' trứng nở', 2.4); });
+  function dungKn() { if (mode === 'choi' && !C.useSkill(g)) mach('Bắn viên phép đang cầm trước đã'); }
+  { let t = 0, giu = false; const b = $('btnCa');                                   // chạm: đầy thì dùng, chưa đầy thì xem thẻ; nhấn giữ: luôn xem thẻ
+    b.addEventListener('pointerdown', () => { giu = false; clearTimeout(t); t = setTimeout(() => { if (mode === 'choi') { giu = true; xemThe(); } }, 420); });
+    for (const e of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(e, () => clearTimeout(t));
+    b.addEventListener('click', () => { clearTimeout(t); if (giu) { giu = false; return; } if (mode !== 'choi') return; if (C.skillReady(g)) dungKn(); else xemThe(); }); }
+  function xemThe() { if (!save.xemCa) { save.xemCa = 1; persist(); } theCa(); }
   addEventListener('keydown', e => { if (mode === 'choi' && e.code === 'Space') { e.preventDefault(); C.swap(g); } });
 
   /* ---------- sự kiện của luật → hình và tiếng ---------- */
   const TANG = {cau: 'Trứng bảy màu!', no: 'Nhum nổ!', dung: 'Đàn trứng đứng lại!'};
+  let quetCa = false, soSang = -9, tiengT = -9, napT = -9, roiT = -9;
+  V.khiNap = () => { if (giay - napT > .07) { napT = giay; Snd('nap', {k: g && g.need ? g.nap / g.need : 0}); } }; V.khiRoi = () => { if (giay - roiT > .045) { roiT = giay; Snd('nuoc'); } };
   function dien(ev) {
     const c = calm();
-    for (const e of ev) {
+    for (let i = 0; i < ev.length; i++) { const e = ev[i];
       if (LV && LV.on && e.t !== 'tuong') LV.ev(e);
       if (e.t === 'ban') Snd('ban', e); else if (e.t === 'tuong') { Snd('tuong'); }
-      else if (e.t === 'dap') { Snd('dap'); if (!c) V.dam(e.x, e.y, 5); if (e.sp === 'no') { Snd('nhum'); V.vongTo(e.x, e.y, '#ff7a3c', 120); V.lac = .8; buzz(30); } }
-      else if (e.t === 'no') { V.no(e); Snd('no', {n: e.a.length, combo: e.combo}); if (e.b.length) Snd('rung', {n: e.b.length}); buzz(e.b.length > 5 ? [14, 30, 20] : 14); if (window.LumaXem && LV.hay && e.b.length > 7) LV.hay(3); if (e.b.length > 7) V.lac = Math.max(V.lac, .5); if (e.b.length >= 10) V.chu('Rụng ' + e.b.length + ' trứng!', 225, 300, 34, '#fff', .15); }
+      else if (e.t === 'dap') { Snd('dap'); if (!c) V.dam(e.x, e.y, 7, e.x - e.tx + (e.vx || 0), e.y - e.ty + (e.vy || 0)); if (e.sp === 'no') { Snd('nhum'); V.vongTo(e.x, e.y, '#ff7a3c', 120); V.lac = .8; buzz(30); } }
+      else if (e.t === 'no') { const nn = e.a.length + e.b.length; V.no(e, quetCa); quetCa = false; Snd('no', {n: e.a.length, combo: e.combo}); if (e.b.length) Snd('rung', {n: e.b.length}); if (g.need) V.caHut(e.a.concat(e.b));
+        if (nn >= 8 || (e.x > soSang && e.x > 1)) { V.caVui(); if (giay - tiengT > 2.5) { tiengT = giay; Snd('ca', {id: g.cid === 'none' ? 'guppy' : g.cid, k: 'vui'}); } } soSang = e.x; if (e.b.length >= 8 && !c) V.chamT = .22; buzz(e.b.length > 5 ? [14, 30, 20] : 14); if (window.LumaXem && LV.hay && e.b.length > 7) LV.hay(3); if (e.b.length > 7) V.lac = Math.max(V.lac, .5); if (e.b.length >= 10) V.chu('Rụng ' + e.b.length + ' trứng!', 225, 300, 34, '#fff', .15); }
       else if (e.t === 'xuyen') { V.vongTo(e.x, e.y, '#7ff6ff', 30); Snd('dap'); }
       else if (e.t === 'doi') Snd('doi'); else if (e.t === 'dut') { if (e.combo > 2) Snd('dut'); }
-      else if (e.t === 'cap') { Snd('cap'); V.chu('Cấp ' + e.lv, 225, 260, 30, '#8ff0ff', .2); }
+      else if (e.t === 'cap') { Snd('cap'); vungBien(); V.chu('Cấp ' + e.lv, 225, 260, 30, '#8ff0ff', .2); }
       else if (e.t === 'muc') { Snd('muc'); if (save.muc < 2 && !g.muc) mach('Bắn trúng mực con để lấy quà'); }
       else if (e.t === 'bat') { Snd('bat'); V.vongTo(e.x, e.y, '#ff7ad9', 60); V.chu('+' + e.d, e.x, e.y, 26, '#ffd0f2'); mach(TANG[e.q]); buzz([10, 30, 10]); }
       else if (e.t === 'phun') { Snd('phun'); e.a.forEach(q => V.vongTo(q.x, q.y, '#5a2a8c', 36)); mach('Mực phun, trứng đổi màu'); }
-      else if (e.t === 'kn') { Snd('kn'); V.vongTo(100, C.SY + 22, '#ffd36a', 110); if (e.id === 'arowana') V.quetNgang(C.cy(g, Math.max(0, C.thap(g)))); mach(C.PERKS[e.id].text); buzz([12, 24, 30]); }
-      else if (e.t === 'nguy') { Snd('nguy'); buzz([40, 60, 40]); mach('Cá mẹ đang tới, gỡ trứng ở vạch đỏ!', 2); }
-      else if (e.t === 'thoat') { Snd('cap'); mach('Thoát rồi!', 1.2); }
+      else if (e.t === 'kn') { Snd('kn'); Snd('ca', {id: e.id, k: 'kn'}); const kt = ev[i + 1], th = C.thap(g); quetCa = e.id === 'arowana'; V.caDien(e.id, quetCa && kt && kt.t === 'no' && kt.a.length ? kt.a.reduce((n, q) => n + q.y, 0) / kt.a.length : th < 0 ? 200 : C.cy(g, th)); mach(C.PERKS[e.id].text, 2.2, th < 0 || C.cy(g, th) < 380); buzz([12, 24, 30]); }
+      else if (e.t === 'nguy') { V.caSo(1); Snd('nguy'); buzz([40, 60, 40]); mach('Cá mẹ đang tới, gỡ trứng ở vạch đỏ!', 2); }
+      else if (e.t === 'thoat') { V.caSo(0); V.caVui(); Snd('cap'); mach('Thoát rồi!', 1.2); }
       else if (e.t === 'day' && g2 && mode === 'choi') { C.push(g2, e.n); if (e.n > .25 && giay - dayT > 1.5) { dayT = giay; V.chu('Đẩy bot xuống!', 225, 478, 22, '#ffd36a', .1); } }
       else if (e.t === 'het') { if (mode === 'choi') xongVan(!!e.won); else if (mode === 'xem' && !e.won && g.mode !== 'gd') { V.quet(g); Snd('me'); } }
     }
@@ -155,14 +185,16 @@
   /* ---------- vòng lặp ---------- */
   let hudK = '', caK = '';
   function hud() {
-    const c = g && mode !== 'cho' && mode !== 'map'; $('hud').hidden = !c; $('btnDoi').hidden = !c || !g.next; $('btnCa').hidden = !c || !g.need; $('ban2').hidden = !(c && g2); if (!c) { hudK = ''; caK = ''; return; }
+    const c = g && mode !== 'cho' && mode !== 'map'; $('hud').hidden = !c; $('btnDoi').hidden = !c || !g.next; $('btnCa').hidden = !c; $('ban2').hidden = !(c && g2); if (!c) { hudK = ''; caK = ''; return; }
     const x = C.heSo(g.combo), k = [g.score, x, g.lv, g.left, Math.ceil(g.dung), Math.ceil(g.doi), g.mode, muc].join(); if (k !== hudK) { hudK = k;
       $('diem').textContent = g.mode === 'gd' ? 'Màn ' + g.man : g.mode === 'dau' ? 'Bot' : fmt(g.score); $('phu').innerHTML = (g.mode === 'gd' ? '<i>Còn ' + g.left + ' trứng</i>' : g.mode === 'dau' ? '<i>' + MUC[muc] + '</i>' : '<i>Cấp ' + g.lv + '</i>') + (x > 1 ? ' <em>×' + x + '</em>' : '') + (g.doi > 0 ? ' <em>Gấp đôi ' + Math.ceil(g.doi) + '</em>' : '') + (g.dung > 0 ? ' <em>Đứng yên ' + Math.ceil(g.dung) + '</em>' : ''); }
-    if (g.need) { const b = $('btnCa'), k2 = g.ca + (g.anh || ''); if (k2 !== caK) { caK = k2; const a = g.anh || [anhCa(g.ca, 'normal'), 'normal']; b.innerHTML = '<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="43"/><circle class="v" cx="48" cy="48" r="43" stroke-dasharray="270.2"/></svg><img class="v-' + a[1] + '" src="' + a[0] + '" alt=""><b></b>'; } const s = (270.2 * (1 - g.nap / g.need)).toFixed(1), v = b.querySelector('.v'); if (v.style.strokeDashoffset !== s) v.style.strokeDashoffset = s; const n = C.skillReady(g) ? '' : String(g.need - g.nap), o = b.lastChild; if (o.textContent !== n) o.textContent = n; b.classList.toggle('day', C.skillReady(g)); }
+    { const k2 = C.skillReady(g) ? 1 : 0; if (k2 !== caK) { if (k2 && caK === 0) { Snd('day'); buzz([10, 30, 16]); } caK = k2; $('btnCa').setAttribute('aria-label', k2 ? 'Dùng kỹ năng cá' : 'Xem kỹ năng cá'); } }
   }
+  /* trứng càng gần vạch đỏ thì tim đập càng nhanh, nhạc nền nhỏ lại */
+  let timT = 0, timN = 0, nhoNhac = 0; function nhip(dt) { const k = mode === 'choi' && g && !g.over && !bangMo ? (g.dg > 0 ? 1 : V.gan) : 0; if (Math.abs(k - nhoNhac) > .12 || (!k && nhoNhac)) { nhoNhac = k; if (bgm && !bgm.paused) bgm.volume = amNhac(); } if (k < .22) { timT = 0; return; } if ((timT -= dt) <= 0) { timT = 1.05 - .6 * k; Snd('tim', {k, n: timN++}); } }
   let cu = 0, giay = 0, dayT = -9; const doF = Q.has('fps') ? [] : null;
   function khung(now) {
-    requestAnimationFrame(khung); const dt = Math.min(.05, (now - cu) / 1000 || 0); cu = now; giay += dt;
+    requestAnimationFrame(khung); let dt = Math.min(.05, (now - cu) / 1000 || 0); cu = now; giay += dt; if (V.chamT > 0) { V.chamT -= dt; dt *= .3; } nhip(dt);
     if ((mode === 'choi' || mode === 'xem') && g && !g.over && !bangMo) {
       if (mode === 'choi') {
         if (bot && !g2.over) { bot.buoc(dt); C.step(g2, dt); for (const e of C.drain(g2)) if (e.t === 'day') { C.push(g, e.n); mach('Bot đẩy đàn trứng xuống!', 1.2); Snd('xo'); V.lac = Math.max(V.lac, .3); } if (g2.over) { g.over = true; xongVan(true); } }
@@ -175,8 +207,8 @@
   }
 
   /* ---------- nhạc ---------- */
-  let bgm = null, cham = false;
-  function nhac() { const p = prefs(), on = cham && p.music !== false && !document.hidden && !window.LumaXem; if (!on) { if (bgm) bgm.pause(); return; } if (!bgm) { bgm = new Audio('audio/bgm-roe.m4a?v=1'); bgm.loop = true; bgm.onerror = () => { bgm = null; cham = false; }; } bgm.volume = Math.min(1, (p.mvol == null ? .8 : p.mvol) * (mode === 'choi' ? .55 : .35)); const r = bgm.play(); if (r && r.catch) r.catch(() => {}); }
+  let bgm = null, cham = false; const amNhac = () => Math.min(1, (prefs().mvol == null ? .8 : prefs().mvol) * (mode === 'choi' ? .55 * (1 - .5 * nhoNhac) : .35));
+  function nhac() { const p = prefs(), on = cham && p.music !== false && !document.hidden && !window.LumaXem; if (!on) { if (bgm) bgm.pause(); return; } if (!bgm) { bgm = new Audio('audio/bgm-roe.m4a?v=1'); bgm.loop = true; bgm.onerror = () => { bgm = null; cham = false; }; } bgm.volume = amNhac(); const r = bgm.play(); if (r && r.catch) r.catch(() => {}); }
   addEventListener('pointerdown', () => { if (!cham) { cham = true; RoeSound.unlock(); nhac(); } }, true);
   document.addEventListener('visibilitychange', () => { if (document.hidden) dung(); nhac(); });
   addEventListener('storage', () => { pn = null; nhac(); showGold(); });
@@ -187,12 +219,12 @@
   LumaBack.add(() => {                                                              // ‹ và Back của máy: lùi đúng một bước
     if (mode === 'choi') { dung(); return true; } if (mode === 'dung') { tiep(); return true; }
     if (mode === 'xong') { if (ket > 0) return true; if (g.mode === 'gd') showMap(); else showReady(); return true; }
-    if (mode === 'map' || ov.classList.contains('hd')) { showReady(); return true; } return false;
+    if (mode === 'map' || ov.classList.contains('hd') || ov.classList.contains('the')) { showReady(); return true; } return false;
   });
   const kqXem = () => g.mode === 'dau' ? {k: kq.thang ? 'thang' : 'thua', w: +!!kq.thang} : g.mode === 'gd' ? (g.won ? {k: 'man', w: 1, sao: g.stars} : {k: 'luot'}) : {k: 'luot', n: g.score, u: 'd', rec: kq.kyLuc ? 1 : 0};      // mã kết quả cho người xem: docs/KE-HOACH-XEM-BAN-2.md
   if (LV) LV.game({id: 'roe', rate: 5, label: () => g && mode !== 'cho' && mode !== 'map' ? CD.find(c => c[0] === g.mode)[1] : 'Màn chờ',
     snap: () => !g || mode === 'cho' || mode === 'map' ? {st: 'ready'} : {st: mode === 'dung' ? 'paused' : g.over ? 'over' : 'play', sc: g.score, kq: g.over && kq ? kqXem() : undefined, g: Object.assign({}, g, {ev: []}), b: g2 ? Object.assign({}, g2, {ev: []}) : null, m: muc, a: dem ? dem.a : null},
-    apply: d => { if (!d.g) { g = g2 = null; mode = 'cho'; document.body.className = 'cho'; man_('<img class="roLogo" src="img/logo.webp?v=1" alt="LUMA ROE">', 'men'); return; } const moi = mode !== 'xem'; mode = 'xem'; if (moi) { man_(''); V.xoa(); } g = d.g; g.ev = []; g2 = d.b; muc = d.m | 0; document.body.className = g.mode === 'dau' ? 'dau' : ''; dat(); if (d.st === 'paused') g.over = true; V.ngam = d.a !== null && d.a !== undefined && g.cur && !g.ball ? C.trace(g, d.a) : null; V.goc = d.a === null ? undefined : d.a; V.keo = V.ngam ? .8 : 0; hud(); if (d.ev) dien(d.ev); }});
-  window.ROE_DEBUG = {C, B, V, MAN, start, get g() { return g; }, get g2() { return g2; }, get mode() { return mode; }, get save() { return save; }, ban, showEnd, showMap, dung};
+    apply: d => { if (!d.g) { g = g2 = null; mode = 'cho'; document.body.className = 'cho'; man_('<img class="roLogo" src="img/logo.webp?v=1" alt="LUMA ROE">', 'men'); return; } const moi = mode !== 'xem'; mode = 'xem'; if (moi) { man_(''); V.xoa(); } g = d.g; g.ev = []; g2 = d.b; muc = d.m | 0; document.body.className = g.mode === 'dau' ? 'dau' : ''; dat(); if (g.anh) V.datCa(...g.anh); vungBien(moi); V.caSo(g.dg > 0); if (d.st === 'paused') g.over = true; V.ngam = d.a !== null && d.a !== undefined && g.cur && !g.ball ? C.trace(g, d.a) : null; V.goc = d.a === null ? undefined : d.a; V.keo = V.ngam ? .8 : 0; hud(); if (d.ev) dien(d.ev); }});
+  window.ROE_DEBUG = {C, B, V, MAN, start, showReady, get g() { return g; }, get g2() { return g2; }, get mode() { return mode; }, get save() { return save; }, ban, showEnd, showMap, dung, theCa, vungBien};
   showGold(); showReady(); requestAnimationFrame(khung);
 })();

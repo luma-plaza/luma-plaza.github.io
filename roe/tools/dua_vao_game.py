@@ -20,3 +20,6 @@ for t in ('vt', 'gd', 'ngay', 'dau'): im = mo(f'canh/cd-{t}.png').convert('RGB')
 for t, w in (('ca-me', 860), ('duoi', 900), ('mam', 180)): ghi(rong(cat(mo(f'vat/{t}.png')) if t == 'mam' else mo(f'vat/{t}.png'), w), G / f'{t}.webp', 86)
 ghi(vuong(mo('vat/muc.png'), 160), G / 'muc.webp'); ghi(vuong(mo('vat/na.png'), 300), G / 'na.webp')
 z = mo('canh/zone.png').convert('RGB'); ghi(rong(z, 900), 'img/zone-roe.webp', 82); ghi(vuong(mo('canh/icon.png'), 132), 'img/game-roe.webp')
+N = Path('nguon/codex-roe-2')                             # đợt 2: cảnh biển đổi theo cấp
+for t in ('bg1', 'bg3', 'bg4'):
+    if (N / f'canh/{t}.png').exists(): ghi(rong(mo(f'canh/{t}.png').convert('RGB'), 900), G / f'{t}.webp', 82)
