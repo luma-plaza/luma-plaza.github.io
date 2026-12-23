@@ -56,7 +56,7 @@
 #stage #backPlaza{
   min-height:32px;height:32px;padding:0 13px 0 9px;
   display:inline-flex;align-items:center;gap:7px;
-  font:800 11.5px/1 var(--font);letter-spacing:.12em;text-transform:uppercase;
+  font:800 var(--t1)/1 var(--font);letter-spacing:.12em;text-transform:uppercase;
 }
 #stage #backPlaza svg.li{
   width:14px;height:14px;stroke-width:2.5;color:var(--gold-1);
@@ -73,10 +73,10 @@
 /* Nút Bạn bè & Nhập mã mời trên sảnh: cùng đẳng cấp sơn mài viền vàng dát */
 #stage .codeB{
   min-height:31px;height:31px;padding:0 12px;
-  font:700 11.5px/1 var(--font);letter-spacing:.05em;
+  font:700 var(--t1)/1 var(--font);letter-spacing:.05em;
 }
 #stage .onLast{
-  min-height:38px;padding:0 14px;font:700 12.5px/1 var(--font);letter-spacing:.03em;
+  min-height:38px;padding:0 14px;font:700 var(--t2)/1 var(--font);letter-spacing:.03em;
 }
 
 /* Huy hiệu LUMA POKER · PHÒNG CASINO: chữ khắc vàng kim tinh tế không đóng khung thô (không nhầm với nút bấm) */
@@ -84,10 +84,10 @@
 .pkTag img{height:30px;width:auto;filter:drop-shadow(0 2px 8px rgba(0,0,0,.9))}
 .pkTag span{
   position:relative;padding:3px 2px 2px 12px;border:0;box-shadow:none;
-  font:700 10.5px/1.45 var(--font);letter-spacing:.16em;text-transform:uppercase;
+  font:700 var(--t1)/1.45 var(--font);letter-spacing:.16em;text-transform:uppercase;
   color:#ffe39a;text-shadow:0 1px 2px rgba(2,10,24,.95),0 2px 5px rgba(2,10,24,.8),0 0 12px rgba(242,187,72,.35);}
 .pkTag span::before{
-  content:'◆';position:absolute;left:0;top:50%;transform:translateY(-52%);font-size:7px;color:var(--gold-2);
+  content:'◆';position:absolute;left:0;top:50%;transform:translateY(-52%);font-size:var(--t1);color:var(--gold-2);
   -webkit-text-fill-color:var(--gold-2);opacity:.85;
 }
 
@@ -95,8 +95,8 @@
 #stage #lobby>.levents{top:110px;height:80px}
 #stage #lobby>.lpage{top:192px}
 /* Nhãn thanh 5 nút đáy rõ "Poker" mà không rớt dòng */
-#stage #ltabs button{font-size:9.8px!important;white-space:nowrap;letter-spacing:-.01em}
-#stage #ltabs button.mid{font-size:10.5px!important}
+#stage #ltabs button{font-size:var(--t1)!important;white-space:nowrap;letter-spacing:-.01em}
+#stage #ltabs button.mid{font-size:var(--t1)!important}
 .linkInline{all:unset;cursor:pointer;color:var(--gold-2);text-decoration:underline;text-underline-offset:2px;font-weight:600}
 
 /* Nút phụ trong hộp thoại Poker đồng bộ sơn mài viền vàng dát */
@@ -111,7 +111,7 @@
 .rulesB .px{position:absolute;right:12px;top:12px;z-index:3}
 .rlTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 12px}
 .modal .box.rulesB .rlTabs button{
-  min-height:34px;padding:0 6px;border-radius:9px!important;font:700 11.5px/1 var(--font);color:var(--gray-2);
+  min-height:34px;padding:0 6px;border-radius:9px!important;font:700 var(--t1)/1 var(--font);color:var(--gray-2);
   background:rgba(var(--plum-10-rgb),.65)!important;border:1px solid rgba(var(--gold-3-rgb),.32)!important;box-shadow:none!important;
 }
 .modal .box.rulesB .rlTabs button.on{
@@ -121,29 +121,29 @@
 .rlBody{max-height:54dvh;overflow-y:auto;padding-right:2px;display:flex;flex-direction:column;gap:8px;scrollbar-width:none}
 .rlBody::-webkit-scrollbar{display:none}
 .rlCard{padding:10px 12px;border-radius:12px;background:rgba(var(--plum-10-rgb),.62);box-shadow:inset 0 0 0 1px rgba(var(--gold-3-rgb),.26)}
-.rlCard b{display:block;font:700 13px/1.25 var(--font);color:var(--gold-1);margin-bottom:4px}
-.rlCard p{margin:0;font:500 12px/1.5 var(--font)!important;color:var(--gray-1)!important}
+.rlCard b{display:block;font:700 var(--t2)/1.25 var(--font);color:var(--gold-1);margin-bottom:4px}
+.rlCard p{margin:0;font:500 var(--t2)/1.5 var(--font)!important;color:var(--gray-1)!important}
 .rlSteps{display:grid;gap:6px;margin-top:6px}
-.rlSteps div{display:flex;gap:8px;align-items:flex-start;font:500 12px/1.4 var(--font);color:var(--gray-1)}
-.rlSteps em{flex:none;min-width:60px;padding:3px 6px;border-radius:6px;font:700 10.5px/1 var(--font);font-style:normal;text-align:center;
+.rlSteps div{display:flex;gap:8px;align-items:flex-start;font:500 var(--t2)/1.4 var(--font);color:var(--gray-1)}
+.rlSteps em{flex:none;min-width:60px;padding:3px 6px;border-radius:6px;font:700 var(--t1)/1 var(--font);font-style:normal;text-align:center;
   color:var(--gold-0);background:rgba(var(--plum-7-rgb),.8);box-shadow:inset 0 0 0 1px rgba(var(--gold-2-rgb),.4)}
 .rlActs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
 .rlActs div{padding:7px 9px;border-radius:9px;background:rgba(var(--plum-9-rgb),.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
-.rlActs strong{display:block;font:800 11.5px/1.2 var(--font);margin-bottom:2px}
-.rlActs small{display:block;font:500 11px/1.35 var(--font);color:var(--gray-2)}
+.rlActs strong{display:block;font:800 var(--t1)/1.2 var(--font);margin-bottom:2px}
+.rlActs small{display:block;font:500 var(--t1)/1.35 var(--font);color:var(--gray-2)}
 .rlActs .aFold{color:var(--gray-3)}.rlActs .aCheck{color:var(--blue-2)}.rlActs .aCall{color:var(--green-1)}.rlActs .aRaise{color:var(--gold-1)}
 .rlHand{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:11px;
   background:rgba(var(--plum-10-rgb),.64);box-shadow:inset 0 0 0 1px rgba(var(--gold-3-rgb),.24)}
 .rlHand .rhL{min-width:0;flex:1}
-.rlHand .rhL b{display:block;font:700 12.5px/1.2 var(--font);color:var(--gold-0)}
-.rlHand .rhL small{display:block;font:500 10.5px/1.3 var(--font);color:var(--gray-3);margin-top:2px}
-.rlHand .rhN{flex:none;width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font:800 11px/1 var(--display);
+.rlHand .rhL b{display:block;font:700 var(--t2)/1.2 var(--font);color:var(--gold-0)}
+.rlHand .rhL small{display:block;font:500 var(--t1)/1.3 var(--font);color:var(--gray-3);margin-top:2px}
+.rlHand .rhN{flex:none;width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font:800 var(--t1)/1 var(--display);
   color:var(--gold-9);background:linear-gradient(180deg,var(--gold-0),var(--gold-3))}
 .rlCards{display:flex;gap:2px;flex:none}
 .rlC{width:24px;height:32px;border-radius:4px;background:#fffaf2;color:var(--gray-10);display:flex;flex-direction:column;align-items:center;justify-content:center;
-  font:900 10.5px/1 var(--font);box-shadow:0 2px 4px rgba(0,0,0,.5),inset 0 0 0 1px rgba(0,0,0,.15)}
+  font:900 var(--t1)/1 var(--font);box-shadow:0 2px 4px rgba(0,0,0,.5),inset 0 0 0 1px rgba(0,0,0,.15)}
 .rlC.red{color:var(--red-5)}
-.rlC i{font-style:normal;font-size:10px;line-height:1;margin-top:1px}
+.rlC i{font-style:normal;font-size:var(--t1);line-height:1;margin-top:1px}
 
 
 /* === Đồng bộ chuẩn AAA toàn Plaza (DESIGN.md): chữ nổi halo thay hộp, kính mờ, nút sơn mài 14px === */
