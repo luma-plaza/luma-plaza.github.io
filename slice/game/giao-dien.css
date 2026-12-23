@@ -4,7 +4,9 @@
 
 /* ---- màn chờ ---- */
 #overlay.cho{gap:14px;padding:0 24px calc(52px + env(safe-area-inset-bottom,0px)/var(--k,1))}
-#overlay.cho .slLogo{padding-top:calc(72px + env(safe-area-inset-top,0px)/var(--k,1))}
+/* logo ảnh nằm dưới nút lùi; khoảng trống giữa logo và hàng chế độ là của quả 3D bay phía sau */
+#overlay.cho .slLogo{width:100%;margin:0 0 auto;padding-top:calc(68px + env(safe-area-inset-top,0px)/var(--k,1))}
+.slLogo img{display:block;width:100%;max-width:402px;height:auto;margin:0 auto;filter:drop-shadow(0 4px 10px #000a)}
 #stage #overlay .slVe:not(#_#_#_#_#_#_#_){position:absolute;left:12px;top:calc(10px + env(safe-area-inset-top,0px)/var(--k,1));width:48px;height:48px;min-height:48px;padding:0;display:grid;place-items:center;background:none;border:0;box-shadow:none;color:#ffe3a0}
 .slVe svg{width:30px;height:30px;display:block;filter:drop-shadow(0 1px 2px #000c)}
 .slModes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:100%}
@@ -35,9 +37,19 @@
 .slQua{display:grid;justify-items:center;gap:2px}.slQua p{margin:0}
 .slThuong{display:flex;align-items:center;gap:8px}.slThuong .slV{width:40px;height:40px}.slThuong b{font:800 40px/46px var(--display);color:#ffe9a3}
 .slNho{font-size:15px;color:#f3e6c8;text-wrap:balance}
-#overlay .slKe{margin:8px 0 10px}
+/* bốn ô số: rộng theo chữ, nhãn luôn một dòng */
+#overlay .slKe{grid-template-columns:repeat(4,auto);justify-content:space-between;width:100%;margin:8px 0 4px}
 #overlay .slKe.ba{grid-template-columns:repeat(3,1fr)}
-.slKe span{justify-items:center;min-width:0}
+.slKe span{justify-items:center;min-width:0}.slKe small{white-space:nowrap}
+/* bộ phép của ván: cặp ghép to và có quầng vàng, phép lẻ nhỏ hơn kèm chấm bậc; không khung, không nền */
+.slBo{display:grid;justify-items:center;gap:8px;width:100%;margin-bottom:4px}.slBo i{font-style:normal}.slBo span,.slBo svg{display:block}
+.slCap,.slDs{display:flex;flex-wrap:wrap;justify-content:center;max-width:100%}
+.slCap{gap:4px 6px}.slCap i{display:flex;justify-content:center;width:58px;height:40px;align-items:center;filter:drop-shadow(0 0 9px #ffc64d) drop-shadow(0 1px 2px #000)}
+.slCap span,.slCap svg{width:34px;height:34px}.slCap span+span{margin-left:-10px}
+.slDs{gap:6px 4px}.slDs i{display:grid;justify-items:center;align-content:start;gap:3px;width:46px;min-height:44px;filter:drop-shadow(0 1px 2px #000)}.slDs span,.slDs svg{width:30px;height:30px}
+/* từ 8 phép: chia hai hàng cho đều, không để một hai biểu tượng rớt lẻ */
+.slDs.nhieu{display:grid;grid-template-columns:repeat(var(--cot),46px)}
+.slDs s{display:flex;gap:3px;text-decoration:none}.slDs u{width:6px;height:6px;border-radius:50%;background:currentColor;text-decoration:none}
 
 /* ---- hướng dẫn ---- */
 #overlay.hoc{gap:16px;padding-inline:32px;background:rgba(7,10,12,.8)}

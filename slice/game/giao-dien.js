@@ -1,5 +1,5 @@
 /* LUMA SLICE — các màn phụ: màn chờ có ba chế độ, kết quả, hướng dẫn. Chỉ dựng HTML vào #overlay qua phu(); không đụng ván chơi. */
-export function taoGiaoDien({R, phu, so}) {
+export function taoGiaoDien({R, phu, so, IC, MAU}) {
   const $ = i => document.getElementById(i);
   /* lặng: theo lpPrefs.calm, chưa chọn thì theo cài đặt giảm chuyển động của máy (y như slice.js) */
   const lang = matchMedia('(prefers-reduced-motion: reduce)');
@@ -17,7 +17,7 @@ export function taoGiaoDien({R, phu, so}) {
   function cho(o) {
     const sv = o.save;
     phu('<button type="button" class="slVe" id="veBtn" aria-label="Về Plaza">' + svg('<path d="M29 11 16 24l13 13" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>') + '</button>' +
-      '<h1 class="slLogo">LUMA<b>SLICE</b></h1>' +
+      '<h1 class="slLogo"><img src="img/logo.webp" alt="LUMA SLICE" width="640" height="180" draggable="false"></h1>' +
       '<div class="slModes" role="group" aria-label="Chế độ chơi">' + Object.keys(R.CHE_DO).map(id => '<button type="button" data-cd="' + id + '">' + BT[id] + '<span>' + R.CHE_DO[id].ten + '</span></button>').join('') + '</div>' +
       '<div class="slTin" id="slTin" aria-live="polite"></div>' +
       '<p class="slHomNay"><span>Vàng hôm nay</span>' + vang + '<b>' + so(R.vangHomNay(sv, o.day)) + '/' + so(R.TRAN) + '</b></p>' +
@@ -37,6 +37,20 @@ export function taoGiaoDien({R, phu, so}) {
     $('veBtn').onclick = () => { if (window.LumaBack) LumaBack.back(); else location.href = '../index.html'; };
   }
 
+  /* bộ phép của ván: cặp ghép đứng trước, rồi từng phép kèm chấm bậc; nhấn giữ (kit/hold-tip.js) ra tên và tác dụng.
+     data-tip ghép hai câu đã dịch sẵn bằng LpT, vì i18n chỉ dịch được nguyên câu */
+  const T = s => window.LpT ? LpT(s) : s;
+  const tip = (ten, mo) => ' data-tip="<b>' + T(ten) + '</b> ' + T(mo) + '" role="img" aria-label="' + T(ten) + '"';
+  const bieu = p => '<span style="color:' + MAU[p] + '">' + IC[p] + '</span>';
+  function boPhep(g) {
+    const ds = Object.keys(g.phep || {}).filter(p => g.phep[p] > 0);
+    if (g.mode === 'gio' || !ds.length) return '';
+    const cap = Object.keys(R.GHEP).filter(k => R.coGhep(g, k));
+    return '<div class="slBo">' +
+      (cap.length ? '<div class="slCap">' + cap.map(k => '<i' + tip(R.GHEP[k].ten, R.GHEP[k].mo) + '>' + R.GHEP[k].can.map(bieu).join('') + '</i>').join('') + '</div>' : '') +
+      '<div class="slDs' + (ds.length > 7 ? ' nhieu" style="--cot:' + Math.ceil(ds.length / 2) : '') + '">' + ds.map(p => '<i' + tip(R.PHEP[p].ten, R.PHEP[p].mo[g.phep[p] - 1]) + '>' + bieu(p) + '<s style="color:' + MAU[p] + '">' + '<u></u>'.repeat(g.phep[p]) + '</s></i>').join('') + '</div></div>';
+  }
+
   /* o: {g, kq: kết quả của R.chot, save, day, onLai(), onCho()} */
   function het(o) {
     const g = o.g, kq = o.kq, m = g.mode, ngay = m === 'ngay', cao = m === 'gio' ? o.save.gio : o.save.cao;
@@ -48,6 +62,7 @@ export function taoGiaoDien({R, phu, so}) {
       (kq.moi && g.diem > 0 ? '<p class="slMoi">Kỷ lục mới</p>' : !ngay && cao ? '<p class="slCu"><span>Kỷ lục</span> <b>' + so(cao) + '</b></p>' : '') + '</div>' +
       (thuong ? '<div class="slQua">' + thuong + '</div>' : '') +
       '<div class="slKe' + (m === 'gio' ? ' ba' : '') + '">' + (m === 'gio' ? '' : o4(g.w, 'Đợt')) + o4(g.cat, 'Quả') + o4(g.dep, 'Nhát đẹp') + o4(g.caoChuoi, 'Chuỗi dài nhất') + '</div>' +
+      boPhep(g) +
       '<button type="button" class="btnGold" id="goBtn">' + (ngay ? 'VỀ CHẾ ĐỘ' : 'CHƠI LẠI') + '</button>' +
       (ngay ? '' : '<button type="button" class="btnGhost" id="modeBtn">Chế độ</button>') +
       '<a class="btnGhost slPlaza" href="../index.html">Về Plaza</a>' + (window.LumaGoiY ? LumaGoiY.html('slice') : ''), 'het');
