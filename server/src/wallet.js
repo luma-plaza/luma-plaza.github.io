@@ -132,7 +132,7 @@ export function buyBundle(w, id, owned, now = Date.now()) {
   const b = ECO.bundle(id); if (!b) return { ok: false, err: 'Không có bộ này', ...walletView(w, now) };
   if (!ECO.bundleReady(b)) return { ok: false, err: 'Bộ này chưa bán', ...walletView(w, now) };
   const have = {}; b.items.forEach(k => { if (w.own[k]) have[k] = 1; }); (Array.isArray(owned) ? owned : []).forEach(k => { if (b.items.includes(k)) have[k] = 1; });
-  const p = ECO.bundlePrice({ owned: have }, id);
+  const p = ECO.bundlePrice({ owned: have }, id, utcDay(now));
   if (!p.left) return { ok: false, err: 'Đã có cả bộ', ...walletView(w, now) };
   if (w.gold < p.n) return { ok: false, err: 'Thiếu ' + (p.n - w.gold) + ' vàng', ...walletView(w, now) };
   w.gold -= p.n; b.items.forEach(k => { w.own[k] = 1; }); w.t = now;

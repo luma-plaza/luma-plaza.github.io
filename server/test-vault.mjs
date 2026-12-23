@@ -101,8 +101,8 @@ await t('sổ đồ đã mua: mua lại không trừ lần hai, máy khác nhậ
   try { if (buyCosmetic(w, 'card-silk', T).ok || takeGift(w, 'card-silk', T).ok || buyBundle(w, 'pb-garden', [], T).ok || w.gold !== 968) throw new Error('món chưa bán'); } finally { giu.forEach(c => { delete c.cho; }); }
   if (buyCosmetic(w, 'title-champ', T).ok) throw new Error('danh hiệu không bán');
   const g = takeGift(w, 'card-silk', T); if (!g.ok || !g.gift || w.gold !== 968 || !g.own.includes('card-silk') || takeGift(w, 'card-slate', T).ok) throw new Error('quà');
-  buyCosmetic(w, 'av-s3', T); const v = w.gold, p = ECO.bundlePrice({ owned: { 'av-s3': 1 } }, 'pb-garden'), r = buyBundle(w, 'pb-garden', [], T);   // máy khách khai thiếu: sổ máy chủ vẫn biết đã có ảnh
-  if (!r.ok || v - w.gold !== p.n || !r.own.includes('frame-laurel')) throw new Error('bộ');
+  buyCosmetic(w, 'av-s3', T); const v = w.gold, ng = new Date(T).toISOString().slice(0, 10), p = ECO.bundlePrice({ owned: { 'av-s3': 1 } }, 'pb-garden', ng), r = buyBundle(w, 'pb-garden', [], T);   // máy khách khai thiếu: sổ máy chủ vẫn biết đã có ảnh
+  if (!r.ok || v - w.gold !== p.n || !r.own.includes('frame-laurel') || p.n >= ECO.price('frame-laurel', ng).n + ECO.price('card-garden', ng).n) throw new Error('bộ');
 });
 await t('hold / release không gọi được từ ngoài (404)', async()=>{
   const r1 = await R('POST','/hold',{code:'ABC123',amt:1000},sessionTok);

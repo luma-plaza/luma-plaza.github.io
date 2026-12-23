@@ -36,10 +36,12 @@
   const LIST = slot => NHOM[slot] ? NHOM[slot].flatMap(n => n[1].flatMap(trongDoan)) : rieng(slot);
   const rieng = slot => { const w = docVi(), hang = c => c.id === ECO.DEFAULT[slot] ? -2 : /-none$/.test(c.id) ? -1 : ECO.owns(w, c.id) ? !tu ? 1e6 + c.gold : c.gold < 0 ? 0 : c.gold / 1e4 : c.gold < 0 ? 1e6 + c.tier : c.gold; return ECO.COSMETIC.filter(c => c.slot === slot && bay(c) && bayO(c)).sort((a, b) => hang(a) - hang(b)); };
   const BO = () => ECO.PBUNDLES.filter(ECO.bundleReady), coTab = k => k === 'sao' || k === 'bo' ? !tu && (k === 'sao' || BO().length > 0) : !(tu && k === 'avatar') && LIST(k).length > (tu ? 1 : 0);      // ảnh đại diện đã mua chọn ngay ở Hồ sơ
-  const gia = id => { if (laBo(id)) { const p = ECO.bundlePrice(docVi(), id); return p.left ? { n: p.n, was: p.was } : { n: 0, was: 0 }; } return ECO.price(id, ngay()); };
+  const gia = id => { if (laBo(id)) { const p = ECO.bundlePrice(docVi(), id, ngay()); return p.left ? { n: p.n, was: p.was } : { n: 0, was: 0 }; } return ECO.price(id, ngay()); };
   const co = (w, id) => laBo(id) ? !ECO.bundlePrice(w, id).left : ECO.owns(w, id);
   const thanhTuu = c => c.ach && LQ ? LQ.view(localStorage, X.today()).ach.find(a => a.id === c.ach) : null;
   const quaDuoc = (w, id) => !laBo(id) && !w.gift && ECO.giftable(id) && !ECO.owns(w, id);
+
+  const quaDau = w => w.gift ? [] : ECO.COSMETIC.filter(c => bay(c) && quaDuoc(w, c.id)).map(c => c.id);       // quà ghé lần đầu: các thẻ được chọn
 
   // ---------- hình một món ----------
   const vongKhung = id => { const w = docVi(), f = id === 'frame-rank' ? ECO.frameOf(Object.assign(w, { eq: { frame: id } }), LumaHuy.cua()) : id === 'frame-none' ? '' : id; return f ? `<img src="${src(f)}" alt="" draggable="false">` : ''; };
@@ -63,7 +65,7 @@
     if (quaDuoc(w, id)) return '<em class="on">Quà</em>';
     const p = gia(id); return `<i class="goldI"></i>${so(p.n)}${p.was > p.n ? `<s>${so(p.was)}</s>` : ''}`;
   }
-  const giam = (w, id) => { if (tu || co(w, id) || quaDuoc(w, id)) return ''; const p = gia(id); return p.was > p.n ? `<u class="spGiam" data-noi18n>-${Math.round(100 - 100 * p.n / p.was)}%</u>` : ''; };
+  const giam = (w, id) => { if (tu || co(w, id) || quaDuoc(w, id)) return ''; const p = gia(id); if (!laBo(id) && ECO.isNew(ECO.item(id), ngay())) return '<u class="spGiam moi">Mới</u>'; return p.was > p.n ? `<u class="spGiam" data-noi18n>-${Math.round(100 - 100 * p.n / p.was)}%</u>` : ''; };
   const o = (w, id) => { const c = mon(id); return `<button type="button" class="spI t${c.tier}${id === chon ? ' chon' : ''}" data-k="${id}" aria-pressed="${id === chon}"><span class="spO">${hinh(id)}${giam(w, id)}</span><b>${X.esc(c.name)}</b><span class="spG">${nhanGia(w, id)}</span></button>`; };
   // trọn bộ ở Nổi bật: một tấm ngang hết bề rộng
   const tam = (w, id) => { const b = ECO.bundle(id), l = s => b.items.find(k => ECO.item(k).slot === s); return `<button type="button" class="spTam t${b.tier}${id === chon ? ' chon' : ''}" data-k="${id}" aria-pressed="${id === chon}"><i class="spTamN" style="background-image:url(${LumaDeo.the(l('card'))})"></i>${nguoi(LumaDeo.anh(art(l('avatar'))), vongKhung(l('frame')), 'vua')}<span class="spTamC"><b>${X.esc(b.name)}</b><span class="spG">${nhanGia(w, id)}</span></span></button>`; };
@@ -101,7 +103,7 @@
   // ---------- vẽ ----------
   function paint() {
     const w = docVi(), td = ngay(); if (!coTab(tab)) tab = tu ? 'frame' : 'sao';
-    const tuan = ECO.weekly(td).filter(k => !co(w, k)), moi = ECO.COSMETIC.filter(c => ECO.isPlaza(c) && bay(c) && c.gold > 0 && ECO.isNew(c, td)).map(c => c.id).filter(k => !tuan.includes(k) && !co(w, k)), mt = muon();
+    const tuan = ECO.weekly(td).filter(k => !co(w, k)), moi = ECO.COSMETIC.filter(c => ECO.isPlaza(c) && bay(c) && c.gold > 0 && ECO.isNew(c, td)).map(c => c.id).filter(k => !tuan.includes(k) && !co(w, k) && !quaDuoc(w, k)), qua1 = quaDau(w), mt = muon();
     if (!chon || !mon(chon) || !laBo(chon) && !bay(mon(chon)) && ECO.item(chon).slot !== 'avatar') chon = tu ? 'frame-rank' : BO()[0].id;
     const c = mon(chon), daCo = co(w, chon), deo = !laBo(chon) && chon === dang(w, c.slot), phong = phongAnh(c.slot), p = daCo ? null : gia(chon), tt = !daCo && !laBo(chon) ? thanhTuu(c) : null, nhac = c.slot === 'music', qua = quaDuoc(w, chon);
     $('spGold').textContent = X.fmt(X.st().gold); $('spTua').textContent = tu ? 'Tủ đồ' : 'Shop Plaza'; $('shopOvl').classList.toggle('tu', tu); $('spMe').parentNode.className = 'spSan t' + c.tier; veToi(w);
@@ -121,7 +123,8 @@
       const het = 7 - (Math.floor(Date.now() / 864e5) + 3) % 7;
       const boMoi = BO().map(b => b.id).filter(k => !co(w, k));
       L.innerHTML = (mt ? `<div class="dsec"><span>Món muốn có</span></div><button type="button" class="spMt" data-k="${mt}">${hinh(mt)}<p><b>${X.esc(mon(mt).name)}</b><i style="--p:${Math.min(100, Math.floor(100 * (X.st().gold || 0) / gia(mt).n))}%"></i><small>${conThieu(mt) || '<span>Đủ Vàng rồi, mua được ngay.</span>'}</small></p></button>` : '')
-        + ke('Giảm giá tuần này', `còn ${het} ngày`, tuan, ' doi') + (boMoi.length ? `<div class="dsec"><span>Trọn bộ</span><small>rẻ hơn 20%</small></div>${boMoi.map(k => tam(w, k)).join('')}` : '') + ke('Mới lên kệ', 'giảm 20%', moi);
+        + ke('Quà chào mừng', 'chọn một, miễn phí', qua1, ' doi')
+        + ke('Giảm giá tuần này', `còn ${het} ngày`, tuan, ' doi') + (boMoi.length ? `<div class="dsec"><span>Trọn bộ</span><small>rẻ hơn mua lẻ 20%</small></div>${boMoi.map(k => tam(w, k)).join('')}` : '') + ke('Mới lên kệ', 'giảm 20%', moi);
     } else if (NHOM[tab]) L.innerHTML = NHOM[tab].filter(n => n[1].some(k => trongDoan(k).length > (tu && !laThu(k) ? 1 : 0))).map(n => `<div class="dsec"><span>${n[0]}</span></div>` + n[1].flatMap(trongDoan).map(x => o(w, x.id)).join('')).join('');
     else L.innerHTML = (tab === 'bo' ? BO().map(b => b.id) : LIST(tab).map(x => x.id)).map(k => o(w, k)).join('') + '';
     if (tu) { L.insertAdjacentHTML('beforeend', '<button type="button" class="spThem" id="spThem">Thêm ở Shop Plaza ›</button>'); $('spThem').onclick = () => X.mo(); }
@@ -166,7 +169,7 @@
         if (!r.ok) { nhanSo(r.data); X.saveSt(); X.paint(); veLai(); X.toast(r.data && r.data.err || 'Không mua được.'); return; }
         w = docVi(); ds.forEach(k => { w.owned[k] = 1; }); if (op === 'gift') w.gift = 1; w.gold = X.st().gold;
       } else {
-        w = docVi(); w.gold = X.st().gold; const e = op === 'gift' ? ECO.gift(w, id) : op === 'bundle' ? ECO.buyBundle(w, id) : ECO.buy(w, id, ngay()); if (e) { X.toast(e); return; }
+        w = docVi(); w.gold = X.st().gold; const e = op === 'gift' ? ECO.gift(w, id) : op === 'bundle' ? ECO.buyBundle(w, id, ngay()) : ECO.buy(w, id, ngay()); if (e) { X.toast(e); return; }
         X.st().gold = w.gold;
       }
       mac(w, ds); ghiVi(w); X.saveSt();                                // ghi sau ví Card: số Vàng ở đây là số mới nhất
@@ -208,6 +211,6 @@
   // ảnh đại diện đã mua, cho bảng chọn ảnh ở Hồ sơ
   const anhCo = () => { const w = docVi(); return ECO.COSMETIC.filter(c => c.slot === 'avatar' && bay(c) && ECO.owns(w, c.id)).map(c => art(c.id)); };
   let moTu = '';
-  window.LumaShop = { init: ctx => { X = ctx; setTimeout(() => { moThuong(); datPhong(); datThu(); }, 1500); }, paint: () => { moThuong(); if (!moTu) { tu = false; chon = muon() || ECO.weekly(ngay()).filter(k => !co(docVi(), k)).sort((a, b) => ECO.item(b).gold - ECO.item(a).gold)[0] || BO()[0].id; tab = 'sao'; } else { tu = true; tab = moTu; chon = dang(docVi(), tab); } moTu = ''; paint(); $('spList').scrollTop = 0; },
+  window.LumaShop = { init: ctx => { X = ctx; setTimeout(() => { moThuong(); datPhong(); datThu(); }, 1500); }, paint: () => { moThuong(); if (!moTu) { tu = false; chon = muon() || quaDau(docVi())[0] || ECO.weekly(ngay()).filter(k => !co(docVi(), k)).sort((a, b) => ECO.item(b).gold - ECO.item(a).gold)[0] || BO()[0].id; tab = 'sao'; } else { tu = true; tab = moTu; chon = dang(docVi(), tab); } moTu = ''; paint(); $('spList').scrollTop = 0; },
     tuDo: t => { moTu = t || 'frame'; X.mo(); }, laTu: () => tu, bac: () => veBac(docVi()), dong: () => { if (nghe) ngheThu(''); }, khung, luuMay, nhanSo, ghiVang, anhCo };
 })();

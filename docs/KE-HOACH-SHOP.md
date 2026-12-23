@@ -82,7 +82,7 @@ Khung, thẻ tên và danh hiệu hiện ở: danh sách bạn, hồ sơ bạn, 
 | Vườn đêm | Khung Nguyệt quế, thẻ Vườn trăng, ảnh 120 | 530 | 424 |
 | Cung điện | Khung Vương miện, thẻ Cung điện, ảnh 650 | 3.000 | 2.400 |
 
-Chỉ tính món chưa có, như bộ của Card. Không cộng dồn với giảm giá tuần hay giá ra mắt.
+Chỉ tính món chưa có, như bộ của Card. **Sửa 23/12 (Sếp duyệt)**: giảm 20% trên giá mua lẻ của ngày đó, nên bộ luôn rẻ hơn mua từng món (trong thời gian giá ra mắt: Vườn đêm 339, Cung điện 2.040). Hàng mới chỉ gắn nhãn "Mới", nhãn -20% dành cho món giảm giá tuần; quà lần đầu nằm trên cùng tab Nổi bật.
 
 ## 5. Đợt 2: sảnh 3D của riêng mình
 
