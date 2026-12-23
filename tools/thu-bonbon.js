@@ -44,9 +44,9 @@ const MUC = {
   },
 };
 // số trên quầy đi theo từng bước nổ nhưng lúc bàn yên phải khớp luật; Giảm chuyển động và Nước cứu cũng vậy
-const QUAY = (man, nuoc) => async (b, sai) => {
-  const KHOP = `(()=>{const D=BONBON_DEBUG,h=D.ht,g=D.g,m=D.M.goals(g).map(o=>o.k==='cream'||o.k==='choc'?o.have:Math.max(0,o.need-o.have)),chu=[...document.querySelectorAll('#goals .goal')].map(e=>e.classList.contains('done')?0:+e.lastChild.textContent.replace(/\\D/g,''));const cho=D.M.goals(g).map((o,i)=>o.k==='score'?Math.max(0,o.need-g.score):m[i]);return h.v===g.score&&h.bay.every(x=>!x)&&JSON.stringify(h.left)===JSON.stringify(m)&&JSON.stringify(chu)===JSON.stringify(cho)&&+document.getElementById('score').textContent.replace(/\\D/g,'')===g.score?'':JSON.stringify([h,g.score,m,chu,cho])})()`;
-  await b.js(DEMAN(39)); await b.mo(); let so = 0, giua = 0;
+const QUAY = (man, nuoc, qua = 39) => async (b, sai) => {
+  const KHOP = `(()=>{const D=BONBON_DEBUG,h=D.ht,g=D.g,m=D.M.goals(g).map(o=>['cream','choc','hu','quy'].includes(o.k)?o.have:Math.max(0,o.need-o.have)),chu=[...document.querySelectorAll('#goals .goal')].map(e=>e.classList.contains('done')?0:+e.lastChild.textContent.replace(/\\D/g,''));const cho=D.M.goals(g).map((o,i)=>o.k==='score'?Math.max(0,o.need-g.score):m[i]);return h.v===g.score&&h.bay.every(x=>!x)&&JSON.stringify(h.left)===JSON.stringify(m)&&JSON.stringify(chu)===JSON.stringify(cho)&&+document.getElementById('score').textContent.replace(/\\D/g,'')===g.score?'':JSON.stringify([h,g.score,m,chu,cho])})()`;
+  await b.js(DEMAN(qua)); await b.mo(); let so = 0, giua = 0;
   for (const calm of [0, 1]) for (const i of man) {
     await b.js(`localStorage.setItem('lpPrefs',JSON.stringify({calm:!!${calm}}));history.replaceState(0,'','?x=1')`); await b.js(`BONBON_DEBUG.start(${i})`);
     for (let n = 0; n < (calm ? 2 : nuoc) && !await b.js('BONBON_DEBUG.g.over'); n++) {
@@ -84,7 +84,7 @@ Object.assign(MUC, {
     await b.js('localStorage.clear()'); await b.mo(); if (await b.js(HIEN)) sai('dạy khi bản đồ còn mở'); await b.js(`document.querySelector('[data-lv="0"]').click()`);
     if (!await cho(b, HIEN, 4000) || await b.js('BONBON_DEBUG.bai.k') !== 'vuot') return sai('màn 1 không dạy vuốt'); await b.js('(q=>BONBON_DEBUG.tryMove(q.a,q.b))(BONBON_DEBUG.bai)');
     if (await b.js(HIEN)) sai('làm theo mà chưa tắt'); if (await b.js('JSON.parse(localStorage.lpBonbonDay).vuot') !== 9) sai('chưa ghi là đã biết vuốt'); ra.push('vuốt');
-    for (const [i, k] of [[3, 'kem'], [7, 'cacao'], [10, 'bang'], [16, 'hop'], [20, 'choc']]) {
+    for (const [i, k] of [[3, 'kem'], [7, 'cacao'], [10, 'bang'], [16, 'hop'], [20, 'choc'], [40, 'hu'], [50, 'quy']]) {
       await b.js(`localStorage.setItem('lpBonbonDay',JSON.stringify({vuot:9,db:9${k === 'bang' ? ',kem:9' : ''}}))`); await b.mo(); let ok = false;
       for (let l = 0; l < 6 && !ok; l++) { await b.js(`BONBON_DEBUG.start(${i});document.getElementById('ovl').hidden=true`); ok = await cho(b, HIEN, 1500); for (let m = 0; k === 'cacao' && m < 9 && !ok; m++) { await b.js('(h=>BONBON_DEBUG.tryMove(h.a,h.b))(BONBON_DEBUG.M.hint(BONBON_DEBUG.g))'); await cho(b, '!BONBON_DEBUG.busy'); ok = await cho(b, HIEN, 1000); } }
       if (!ok) { sai(`màn ${i + 1} không dạy ${k}`); continue; } const c = await b.js('BONBON_DEBUG.bai.k'); if (c !== k) sai(`màn ${i + 1} dạy ${c}, cần ${k}`);
@@ -105,7 +105,7 @@ Object.assign(MUC, {
     }
     return ra.join(' · ');
   },
-  'quay-thu': QUAY([1, 33, 21], 6), 'quay-kem': QUAY([3, 10, 31], 6), 'quay-khac': QUAY([0, 7, 20, 27], 5) });
+  'quay-thu': QUAY([1, 33, 21], 6), 'quay-kem': QUAY([3, 10, 31], 6), 'quay-khac': QUAY([0, 7, 20, 27], 5), 'quay-hu': QUAY([40, 44, 61], 6, 79), 'quay-quy': QUAY([51, 53, 79], 6, 79) });
 // Tiệm đông khách: số trên đơn, số lượt, số khách khớp luật sau từng nước; chạm chọn khách; mở lại ván dở; hết lượt thì cứu, đóng cửa thì trả Vàng một lần
 const TIEM_KHOP = `(()=>{const D=BONBON_DEBUG,g=D.g,t=g.tiem,sai=[];t.don.forEach((d,i)=>d.mon.forEach((m,j)=>{const e=document.querySelector('#goals [data-m="'+(i*2+j)+'"]'),v=e?(e.classList.contains('done')?0:+e.lastChild.textContent):-1;if(v!==m.n-m.d)sai.push([i,j,v,m.n-m.d])}));if(+document.getElementById('moves').textContent!==g.moves)sai.push('lượt '+document.getElementById('moves').textContent+'/'+g.moves);if(+document.getElementById('score').textContent!==t.so)sai.push('khách');if(document.querySelectorAll('#goals [data-m]').length!==t.don[0].mon.length+t.don[1].mon.length)sai.push('số món');if(document.querySelector('.khach.chon').dataset.k!=t.chon)sai.push('chọn');if(D.ht.bay.some(x=>x))sai.push('bay '+D.ht.bay);return sai.length?JSON.stringify(sai):''})()`;
 const TIEM_DI = `(async()=>{const D=BONBON_DEBUG,h=D.M.hint(D.g);D.tryMove(h.a,h.b);const t0=performance.now();while((D.busy||D.ht.bay.some(x=>x))&&performance.now()-t0<15000)await new Promise(r=>setTimeout(r,16));return D.g.over})()`;
@@ -247,6 +247,16 @@ if (ANH) for (const [w, h] of [[360, 640], [390, 844], [412, 915]]) MUC['anh-moi
   await b.js('BONBON_DEBUG.startGio()'); await nghi(4300); await C('1-gio-cho'); await SOI('chờ chạm'); await b.js(CHAM); await b.js(DI_DAU); await cho(b, '!BONBON_DEBUG.busy'); await b.js('BONBON_DEBUG.g.score=20400;BONBON_DEBUG.g.gio.con=8900;BONBON_DEBUG.datLai()'); await nghi(500); await C('2-gio-choi'); await SOI('Giờ vàng'); await cho(b, KIN, 25000); await nghi(1500); await C('3-gio-het'); await SOI('hết giờ');
   await b.js('BONBON_DEBUG.startHam()'); await nghi(4300); await C('4-ham'); await SOI('Hầm'); for (let i = 0; i < 40 && !await b.js('BONBON_DEBUG.g.ham.sau>4||BONBON_DEBUG.g.over'); i++) { await b.js(DAO); await cho(b, '!BONBON_DEBUG.busy', 9000); } await nghi(300); await C('5-ham-sau'); if (!await b.js(KIN)) await SOI('Hầm sâu');
   await b.js(`(()=>{const D=BONBON_DEBUG;for(let k=0;k<60;k++){D.startHam();const g=D.g;g.ham.sau=9;g.moves=1;const h=D.M.hint(g),c=D.M.clone(g);D.H.swap(c,h.a,h.b);if(c.over&&c.ham.sau===9){D.datLai();D.tryMove(h.a,h.b);return true}}})()`); await cho(b, KIN, 12000); await nghi(1500); await C('6-ham-het'); await SOI('hết lượt');
+};
+// Màn 41–80: bản đồ 8 chương, bàn có hũ mứt và bánh quy, bảng hết lượt
+if (ANH) for (const [w, h] of [[360, 640], [390, 844], [412, 915]]) MUC['anh-man-' + w] = async (b, sai) => {
+  const C = t => b.anh(path.join(ANH, 'man-' + w + '-' + t + '.jpg')), SOI = async t => { const r = await b.js(`(async()=>JSON.stringify(eval(await (await fetch('/tools/audit-ui.js',{cache:'reload'})).text())))()`); if (!/KHÔNG THẤY LỖI/.test(r)) sai(t + ' ' + r.slice(0, 700)); };
+  await b.co(w, h, 2); await b.js(DEMAN(55)); await b.js(`localStorage.setItem('lpPrefs',JSON.stringify({lang:'${process.env.NGU || 'vi'}'}))`); await b.mo();
+  await b.js(`document.querySelector('[data-go=map]').click()`); await nghi(900); await C('0-ban-do'); await SOI('bản đồ');
+  if (await b.js(`document.querySelectorAll('.gian').length`) !== 8) sai('không đủ 8 chương');
+  await b.js(DEMAN(79)); await b.mo();
+  for (const [i, t] of [[44, '1-hu'], [53, '2-quy'], [79, '3-du']]) { await b.js(`BONBON_DEBUG.start(${i});document.getElementById('ovl').hidden=true`); await nghi(900); await C(t); await SOI(t); }
+  await b.js('BONBON_DEBUG.g.moves=1;BONBON_DEBUG.datLai();(h=>BONBON_DEBUG.tryMove(h.a,h.b))(BONBON_DEBUG.M.hint(BONBON_DEBUG.g))'); if (!await cho(b, `!document.getElementById('ovl').hidden`)) sai('không ra bảng hết lượt'); await nghi(900); await C('4-het'); await SOI('hết lượt');
 };
 // Bảng điểm ở Plaza đọc đúng kỷ lục ba chế độ mới
 if (ANH) for (const [w, h] of [[360, 640], [390, 844], [412, 915]]) MUC['anh-bang-' + w] = async (b, sai) => {

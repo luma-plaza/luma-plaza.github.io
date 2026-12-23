@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-/* Sinh 40 màn LUMA BONBON và tự chỉnh độ khó bằng bot (bonbon/core/bot.js).
+/* Sinh 80 màn LUMA BONBON và tự chỉnh độ khó bằng bot (bonbon/core/bot.js).
  * Chạy: node bonbon/tools/tao-man.js        → ghi bonbon/core/levels.js + in bảng tỉ lệ thắng
  *       node bonbon/tools/tao-man.js --xem  → chỉ in, không ghi
+ *       MAN=47,50 node bonbon/tools/tao-man.js → chỉ tính lại các màn đó, màn khác giữ nguyên
  * Mỗi màn có tỉ lệ thắng mục tiêu (đường răng cưa: khó dần, cứ 5 màn có 1 màn khó, sau màn khó là màn dễ thở).
  * Màn có mục tiêu khác điểm: tìm SỐ LƯỢT ít nhất để bot thắng ≥ mục tiêu. Màn chỉ có điểm: giữ số lượt, đặt điểm cần đạt theo phân bố điểm của bot.
- * Mốc sao: 1 sao = thắng; 2 sao / 3 sao = phân vị 5% / 20% điểm các ván bot thắng: khoảng 4 trong 5 ván thắng được 3 sao (Sếp chốt 23/12/2026: 40 màn là chế độ DỄ, thử thách để cho chế độ khác; trước là 20% / 50%). */
+ * Mốc sao: 1 sao = thắng; 2 sao / 3 sao = phân vị 5% / 20% điểm các ván bot thắng: khoảng 4 trong 5 ván thắng được 3 sao (Sếp chốt 23/12/2026: Hành trình là chế độ DỄ, thử thách để cho chế độ khác; trước là 20% / 50%). */
 'use strict';
 const fs = require('fs'), path = require('path');
 const M = require('../core/match3.js');
@@ -31,7 +32,7 @@ const SH = {
   big: full(9, 9)
 };
 
-/* ---------- 40 màn ---------- */
+/* ---------- 80 màn ---------- */
 // t: tỉ lệ thắng mục tiêu (bot), sẽ được tính tự động nếu không ghi.
 const S = [];
 const add = o => S.push(o);
@@ -80,10 +81,56 @@ add({colors: 6, map: merge(full(), ['iiiiiiii', 'iiiiiiii', '........', '.......
 add({colors: 6, map: merge(SH.twin, ['...  ...', '...  ...', '..bbbb..', '........', '........', '..bbbb..', '...  ...', '...  ...'].map(r => r.replace(/ /g, '.'))), floor: floorRect(8, 8, 0, 2, 7, 5), goals: {cream: true}, note: 'Bàn đôi, hộp giữa'});
 add({colors: 6, map: merge(SH.big, ['.........', '.........', '..xxxxx..', '..x...x..', '..x.B.x..', '..x...x..', '..xxxxx..', '.........', '.........']), floor: floorRect(9, 9, 1, 1, 7, 7), goals: {cream: true, choc: true}, hard: true, note: 'KHÓ: thành sô-cô-la, kem cả bàn'});
 
+// Chương 5: hũ mứt (41–50). Chữ mnopst = hũ màu 0–5, chỉ mở khi ghép đúng màu ngay cạnh
+const O = '........';
+add({colors: 5, map: [O, O, O, '..m..m..', O, O, O, O], goals: {hu: true}, note: 'Hũ mứt đầu tiên'});
+add({colors: 5, map: [O, O, '.n....n.', O, O, '.o....o.', O, O], goals: {hu: true}, note: 'Hũ hai màu'});
+add({colors: 5, map: SH.bevel.map((r, y) => y === 3 ? '...mp...' : y === 4 ? '...pm...' : r), floor: floorRect(8, 8, 2, 2, 5, 5), goals: {cream: true}, note: 'Kem quanh cụm hũ'});
+add({colors: 5, map: [O, O, O, O, '.n.n.n..', O, O, O], goals: {hu: true, collect: {1: 20}}, note: 'Hũ vàng, thu vàng'});
+add({colors: 5, map: [O, '.m.n.o..', O, O, O, '..p.s.m.', O, O], goals: {hu: true}, hard: true, note: 'KHÓ: sáu hũ năm màu'});
+add({colors: 5, map: SH.wide, floor: floorRect(9, 8, 2, 2, 6, 5), goals: {cream: true}, note: 'Bàn rộng, kem giữa'});
+add({colors: 5, map: [O, O, O, '.o....o.', O, '.m....m.', O, O], goals: {hu: true, drops: 1}, dropsOnBoard: 1, note: 'Bốn hũ, cacao'});
+add({colors: 5, map: [O, O, '..i..i..', '..ommo..', '..i..i..', O, O, O], goals: {hu: true}, note: 'Hũ kẹp băng'});
+add({colors: 5, map: SH.cross.map((r, y) => y === 3 ? '..n..n..' : y === 4 ? '..p..p..' : r), floor: floorRect(8, 8, 2, 2, 5, 5), goals: {cream: true, hu: true}, note: 'Chữ thập, hũ và kem'});
+add({colors: 5, map: [O, '.mm..oo.', O, O, O, O, '.nn..pp.', O], goals: {hu: true}, hard: true, note: 'KHÓ: tám hũ bốn góc'});
+// Chương 6: bánh quy (51–60). q/Q = bánh 1/2 lớp, rơi theo kẹo
+add({colors: 5, map: [O, O, '..q..q..', O, O, O, O, O], goals: {quy: true}, note: 'Bánh quy đầu tiên'});
+add({colors: 5, map: [O, '.qq..qq.', O, O, O, '.qq..qq.', O, O], goals: {quy: true}, note: 'Tám chiếc bánh'});
+add({colors: 5, map: ['q......q', O, 'q......q', O, 'q......q', O, O, O], goals: {quy: true, collect: {2: 20}}, note: 'Bánh sát mép'});
+add({colors: 5, map: [O, O, '..Q..Q..', O, '..Q..Q..', O, O, O], goals: {quy: true}, note: 'Bánh phủ sô-cô-la'});
+add({colors: 5, map: ['qqqqqqqq', O, O, O, O, O, O, O], floor: floorRect(8, 8, 0, 5, 7, 7), goals: {cream: true, quy: true}, hard: true, note: 'KHÓ: hàng bánh rơi xuống kem'});
+add({colors: 5, map: SH.twin.map((r, y) => y === 1 ? '.q.  .q.' : r), goals: {quy: true, collect: {0: 20}}, note: 'Bàn đôi, bánh'});
+add({colors: 5, map: [O, '..qqqq..', O, O, O, O, O, O], goals: {drops: 2}, dropsOnBoard: 1, note: 'Cacao kẹt bánh'});
+add({colors: 5, map: SH.diamond.map((r, y) => y === 3 ? '..Q..Q..' : r), floor: floorRect(8, 8, 1, 2, 6, 5), goals: {cream: true}, note: 'Kim cương, bánh và kem'});
+add({colors: 5, map: SH.tall.map((r, y) => y === 2 ? '.q.q.q.' : r), goals: {quy: true, collect: {3: 25}}, note: 'Bàn cao, ba bánh'});
+add({colors: 5, map: [O, '.QQQQQQ.', O, O, O, O, O, O], goals: {quy: true}, hard: true, note: 'KHÓ: sáu bánh phủ'});
+// Chương 7: tiệc trà (61–70): hũ và bánh cùng vật cản cũ
+add({colors: 5, map: [O, O, '.q....q.', O, '..m..n..', O, O, O], goals: {hu: true, quy: true}, note: 'Hũ và bánh'});
+add({colors: 5, map: [O, O, O, '.o.xx.o.', O, O, O, O], goals: {hu: true, choc: true}, note: 'Hũ và sô-cô-la'});
+add({colors: 5, map: SH.hour.map((r, y) => y === 1 ? ' q....q ' : r), floor: floorRect(8, 8, 2, 5, 5, 7), goals: {cream: true}, note: 'Đồng hồ cát, kem đáy'});
+add({colors: 5, map: [O, O, '..bqqb..', O, O, O, O, O], goals: {quy: true, collect: {4: 25}}, note: 'Bánh kẹp hộp quà'});
+add({colors: 5, map: [O, '.m....p.', O, '..iiii..', '..iiii..', O, '.n....o.', O], floor: floorRect(8, 8, 2, 3, 5, 4), goals: {cream: true, hu: true}, hard: true, note: 'KHÓ: băng giữa bốn hũ'});
+add({colors: 4, map: full(), goals: {score: 1}, moves: 15, note: 'Bốn màu, nghỉ tay'});
+add({colors: 5, map: SH.ring.map((r, y) => y === 0 ? '.q....q.' : y === 1 ? '..m..m..' : r), goals: {hu: true, quy: true}, note: 'Bàn vòng'});
+add({colors: 5, map: SH.wide.map((r, y) => y === 6 ? '.n.....n.' : r), goals: {hu: true, drops: 2}, dropsOnBoard: 1, note: 'Bàn rộng, cacao và hũ'});
+add({colors: 5, map: [O, O, 'Q......Q', O, O, 'x......x', O, O], goals: {quy: true, choc: true}, note: 'Bánh và sô-cô-la hai bên'});
+add({colors: 5, map: SH.big.map((r, y) => y === 2 ? '..m...n..' : y === 6 ? '..o...p..' : r), floor: floorRect(9, 9, 3, 3, 5, 5, '2'), goals: {cream: true, hu: true}, hard: true, note: 'KHÓ: bàn 9×9, lõi kem 2 lớp'});
+// Chương 8: đêm hội (71–80)
+add({colors: 5, map: ['..q..q..', O, O, O, O, '..q..q..', O, O], goals: {quy: true, collect: {1: 20, 5: 0}}, note: 'Mở hội'});
+add({colors: 5, map: SH.bevel.map((r, y) => y === 3 ? '.m.oo.m.' : r), goals: {hu: true}, note: 'Bốn hũ một hàng'});
+add({colors: 5, map: [O, O, O, 'ii.qq.ii', O, O, O, O], floor: floorRect(8, 8, 0, 3, 7, 3), goals: {cream: true, quy: true}, note: 'Hàng băng và bánh'});
+add({colors: 5, map: SH.twin.map((r, y) => y === 3 ? '.n....n.' : r), floor: floorRect(8, 8, 2, 2, 5, 5), goals: {cream: true, hu: true}, note: 'Bàn đôi, hũ và kem'});
+add({colors: 5, map: ['.q.q.q.q', O, O, '..bbbb..', O, O, O, O], goals: {quy: true, drops: 2}, dropsOnBoard: 1, hard: true, note: 'KHÓ: bánh trên hộp, cacao'});
+add({colors: 6, map: full(), goals: {collect: {0: 18, 5: 18}}, note: 'Sáu màu, thu hai màu'});
+add({colors: 5, map: SH.cross.map((r, y) => y === 3 ? '.s....s.' : y === 1 ? '  q..q  ' : r), goals: {hu: true, quy: true}, note: 'Chữ thập đủ món'});
+add({colors: 5, map: SH.tall.map((r, y) => y === 4 ? '.o...o.' : r), floor: floorRect(7, 9, 2, 3, 4, 5), goals: {cream: true, hu: true}, note: 'Bàn cao, kem và hũ'});
+add({colors: 5, map: [O, '.q....q.', O, '...xx...', '...xx...', O, '.p....p.', O], goals: {hu: true, choc: true}, note: 'Sô-cô-la giữa tiệc'});
+add({colors: 5, map: SH.big.map((r, y) => y === 1 ? '.q..Q..q.' : y === 4 ? '.m..b..n.' : y === 7 ? '.o.....p.' : r), floor: floorRect(9, 9, 3, 3, 5, 5), goals: {cream: true, hu: true, quy: true}, hard: true, note: 'KHÓ: tiệc lớn đủ món'});
+
 /* ---------- đường độ khó ---------- */
 function target(i, lv) {
   if (i < 5) return .97;
-  let t = .97 - (i / 39) * .12;                  // .97 → .85
+  let t = i < 40 ? .97 - (i / 39) * .12 : .92 - ((i - 40) / 39) * .07;   // .97 → .85, chương 5 dễ thở lại: .92 → .85
   if (lv.hard) t -= .07;                          // màn khó (màn 10, 15, 20…)
   else if (S[i - 1] && S[i - 1].hard) t += .04;   // màn sau màn khó: dễ thở
   return Math.round(Math.max(.75, Math.min(.97, t)) * 100) / 100;
@@ -112,7 +159,7 @@ function run(lv) {
 const pct = (arr, p) => arr.length ? arr[Math.min(arr.length - 1, Math.floor(arr.length * p))] : 0;
 const round = (v, step) => Math.max(step, Math.round(v / step) * step);
 
-const out = [], rows = [];
+const out = [], rows = [], CHI = process.env.MAN ? process.env.MAN.split(',').map(n => n - 1) : null;
 function lam(spec, i) {
   const t = target(i, spec);
   let lv, res;
@@ -132,21 +179,24 @@ function lam(spec, i) {
     res = run(lv);
   }
   const s1 = lv.goals.score || round(pct(res.wins, .02), 500);
-  const s2 = Math.max(s1 + 500, round(pct(res.wins, .05), 500));
+  let s2 = Math.max(s1 + 500, round(pct(res.wins, .05), 500));
   const s3 = Math.max(s2 + 500, Math.floor(pct(res.wins, .2) / 500) * 500);
+  if (i >= 40) s2 = Math.max(s2, Math.floor((s1 + s3) / 1000) * 500);      // mốc 1 và 2 sát nhau thì hai ngôi sao trên thanh điểm đè lên nhau
   lv.stars = [s1, s2, s3];
   lv.t = t;
   return {lv, dong: `${String(i + 1).padStart(2)}  lượt ${String(lv.moves).padStart(2)}  mục tiêu ${Math.round(t * 100)}%  bot thắng ${Math.round(res.rate * 100)}%  sao ${lv.stars.join('/')}  ${spec.note}`};
 }
 // mỗi tiến trình con làm các màn i % LUONG rồi in JSON, tiến trình chính gom lại
-if (process.env.PHAN !== undefined) { S.forEach((s, i) => { if (i % LUONG === +process.env.PHAN) console.log(JSON.stringify([i, lam(s, i)])); }); process.exit(0); }
+if (process.env.PHAN !== undefined) { S.forEach((s, i) => { if (CHI ? CHI.indexOf(i) % LUONG === +process.env.PHAN : i % LUONG === +process.env.PHAN) console.log(JSON.stringify([i, lam(s, i)])); }); process.exit(0); }
 Promise.all(Array.from({length: LUONG}, (_, k) => new Promise((ok, hong) => require('child_process').execFile(process.execPath, [__filename], {env: Object.assign({}, process.env, {PHAN: k}), maxBuffer: 1e8}, (e, r) => e ? hong(e) : ok(r))))).then(rs => {
-rs.join('').split('\n').filter(Boolean).map(l => JSON.parse(l)).sort((a, b) => a[0] - b[0]).forEach(([, r]) => { out.push(r.lv); rows.push(r.dong); console.log(r.dong); });
+const cu = [];
+if (CHI) { const t = fs.readFileSync(path.join(__dirname, '..', 'core', 'levels.js'), 'utf8').match(/^ \* +\d+  lượt .*$/gm).map(l => l.replace(/^ \*   /, '').trimEnd()); require('../core/levels.js').forEach((lv, i) => { if (!CHI.includes(i)) cu.push([i, {lv, dong: t[i]}]); }); }
+rs.join('').split('\n').filter(Boolean).map(l => JSON.parse(l)).concat(cu).sort((a, b) => a[0] - b[0]).forEach(([, r]) => { out.push(r.lv); rows.push(r.dong); console.log(r.dong); });
 
 
 if (!process.argv.includes('--xem')) {
   const body = out.map(lv => '    ' + JSON.stringify(lv)).join(',\n');
-  const src = `/* LUMA BONBON — 40 màn. TỆP SINH TỰ ĐỘNG bởi bonbon/tools/tao-man.js (sửa thiết kế ở đó rồi chạy lại, đừng sửa tay).
+  const src = `/* LUMA BONBON — 80 màn. TỆP SINH TỰ ĐỘNG bởi bonbon/tools/tao-man.js (sửa thiết kế ở đó rồi chạy lại, đừng sửa tay).
  * Ký hiệu map/floor: xem đầu bonbon/core/match3.js. stars = mốc điểm 1/2/3 sao. t = tỉ lệ thắng mục tiêu của bot (skill ${SKILL}).
  * Bảng chỉnh độ khó lần chạy gần nhất:
 ${rows.map(r => ' *   ' + r).join('\n')}

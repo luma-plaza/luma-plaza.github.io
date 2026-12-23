@@ -3,6 +3,7 @@
  * (hoặc khi đổi 2 viên đặc biệt / viên Cầu vồng). Viên đặc biệt: 'h' xé hàng ngang, 'v' xé cột, 'b' nổ 3×3, 'r' Cầu vồng.
  * Ghép 4 → xé (vuông góc với hàng ghép), chữ L/T → nổ, 5 thẳng → Cầu vồng. Kết hợp 2 viên đặc biệt → hiệu ứng lớn.
  * Chướng ngại: băng khóa viên (i), hộp nhiều lớp (box), sô-cô-la lan (choc); lớp kem dưới nền (cream); hạt cacao đưa xuống đáy (drop).
+ * Hũ mứt (hu, có màu c): đứng yên, chỉ mở khi ghép đúng màu ngay cạnh hoặc bị viên đặc biệt đánh. Bánh quy (quy, 1–2 lớp): rơi như kẹo, không đổi chỗ được, ghép ngay cạnh thì vỡ.
  * Mọi ngẫu nhiên đi qua hạt giống của ván (g.rs) → cùng màn + cùng hạt giống thì cùng diễn biến (so điểm công bằng, xem lại ván).
  * Mỗi nước đi trả về danh sách bước (steps) kèm ảnh chụp bàn sau từng bước để phần vẽ diễn hoạt.
  * Bước 'fall': moves theo đúng thứ tự xảy ra; viên mới thả vào là {spawn:true, tx, ty} (pop = hiện tại chỗ vì ô bị vây kín).
@@ -16,7 +17,7 @@
   const DAILY_GOLD_CAP = 100;
   const LAI_NGAY = 10;                            // thắng lại màn cũ mà không thêm sao: 1 Vàng, tối đa từng này lần mỗi ngày
   const DAILY_REWARD = 6, DAILY_UNLOCK = 5;      // thử thách ngày: thắng lần đầu trong ngày = 6 Vàng; mở sau khi qua màn 5
-  const PTS = {piece: 20, blast: 30, line: 100, bomb: 200, rainbow: 400, ice: 20, box: 50, choc: 50, cream: 100, drop: 1000, bonus: 500};
+  const PTS = {piece: 20, blast: 30, line: 100, bomb: 200, rainbow: 400, ice: 20, box: 50, choc: 50, hu: 80, quy: 50, cream: 100, drop: 1000, bonus: 500};
 
   /* ---------- ngẫu nhiên có hạt giống (mulberry32) ---------- */
   function rnd(g) {
@@ -31,19 +32,20 @@
   const piece = (c, s = '', i = 0) => ({k: 'p', c, s, i});
   const isPiece = c => !!c && c.k === 'p';
   const movable = c => !!c && ((c.k === 'p' && !c.i) || c.k === 'd');   // đổi chỗ được
-  const falls = c => !!c && (c.k === 'p' || c.k === 'd');                  // rơi được (viên bị băng vẫn rơi, chỉ không đổi được)
+  const falls = c => !!c && (c.k === 'p' || c.k === 'd' || c.k === 'quy');                  // rơi được (viên bị băng vẫn rơi, chỉ không đổi được)
   const colorAt = (g, x, y) => {
     if (x < 0 || y < 0 || x >= g.W || y >= g.H) return -1;
     const c = g.cells[y][x];
     return isPiece(c) && c.s !== 'r' ? c.c : -1;
   };
+  const HU = 'mnopst';                                                     // ký hiệu hũ mứt trên bản đồ, theo thứ tự màu
   const inside = (g, x, y) => x >= 0 && y >= 0 && x < g.W && y < g.H && g.mask[y][x];
   const clone = o => JSON.parse(JSON.stringify(o));
   const snap = g => g.cells.map(r => r.map(c => (c ? Object.assign({}, c) : null)));
 
   /* ---------- tạo ván ----------
    * level.map: mỗi dòng một chuỗi. ' ' ô không thuộc bàn · '.' bonbon ngẫu nhiên · '0'–'5' bonbon màu cố định
-   * 'i'/'I' bonbon bị băng 1/2 lớp · 'b'/'B' hộp 1/2 lớp · 'x' sô-cô-la · 'd' hạt cacao.
+   * 'i'/'I' bonbon bị băng 1/2 lớp · 'b'/'B' hộp 1/2 lớp · 'x' sô-cô-la · 'd' hạt cacao · 'mnopst' hũ mứt màu 0–5 · 'q'/'Q' bánh quy 1/2 lớp.
    * level.floor (tùy chọn): '1'/'2' lớp kem dưới ô. */
   function newGame(level, seed) {
     const H = level.map.length, W = Math.max(...level.map.map(r => r.length));
@@ -67,6 +69,8 @@
         else if (/[0-5]/.test(ch)) cell = piece(+ch);
         else if (ch === 'b' || ch === 'B') cell = {k: 'box', hp: ch === 'b' ? 1 : 2};
         else if (ch === 'x') cell = {k: 'choc'};
+        else if (HU.includes(ch)) cell = {k: 'hu', c: HU.indexOf(ch)};
+        else if (ch === 'q' || ch === 'Q') cell = {k: 'quy', hp: ch === 'q' ? 1 : 2};
         else if (ch === 'd') { cell = {k: 'd'}; g.dropsSpawned++; }
         g.cells[y].push(cell);
       }
@@ -167,6 +171,11 @@
       if (c.hp <= 0) removeAt(g, x, y, ctx);
     } else if (c.k === 'choc') {
       removeAt(g, x, y, ctx); g.chocHit = true; ctx.score += PTS.choc; ctx.hits.push({x, y, k: 'choc'});
+    } else if (c.k === 'hu') {
+      ctx.score += PTS.hu; ctx.hits.push({x, y, k: 'hu', c: c.c}); removeAt(g, x, y, ctx);
+    } else if (c.k === 'quy') {
+      c.hp--; ctx.score += PTS.quy; ctx.hits.push({x, y, k: 'quy', con: c.hp});
+      if (c.hp <= 0) removeAt(g, x, y, ctx);
     }
   }
 
@@ -413,16 +422,16 @@
       for (const gr of groups) {
         const sp = classify(g, gr, chain === 1 ? prefer : null);
         if (sp) born.push(sp);
-        gr.cells.forEach(p => { q.push(p); near.push(p); });
+        gr.cells.forEach(p => { q.push(p); near.push([p[0], p[1], gr.color]); });
       }
       blast(g, q, ctx, PTS.piece * mult);
       // chướng ngại cạnh hàng ghép bị đánh một lần
       const touched = new Set();
-      for (const [x, y] of near) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      for (const [x, y, mau] of near) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const i = x + dx, j = y + dy, k = j * g.W + i;
         if (!inside(g, i, j) || touched.has(k)) continue;
         const c = g.cells[j][i];
-        if (c && (c.k === 'box' || c.k === 'choc')) { touched.add(k); hit(g, i, j, ctx, [], 0); }
+        if (c && (c.k === 'box' || c.k === 'choc' || c.k === 'quy' || (c.k === 'hu' && c.c === mau))) { touched.add(k); hit(g, i, j, ctx, [], 0); }
       }
       for (const sp of born) {
         let at = [sp.x, sp.y];
@@ -481,7 +490,8 @@
 
   /* ---------- mục tiêu ---------- */
   function creamLeft(g) { let n = 0; eachCell(g, (c, x, y) => { n += g.cream[y][x]; }); return n; }
-  function chocLeft(g) { let n = 0; eachCell(g, c => { if (c && c.k === 'choc') n++; }); return n; }
+  const conVat = (g, k) => { let n = 0; eachCell(g, c => { if (c && c.k === k) n++; }); return n; };
+  const chocLeft = g => conVat(g, 'choc');
 
   // Tiến độ từng mục tiêu: [{k, need, have, done}]
   function goals(g) {
@@ -491,6 +501,7 @@
     if (G.collect) for (const c in G.collect) { const have = g.collected[c] || 0; out.push({k: 'collect', c: +c, need: G.collect[c], have: Math.min(have, G.collect[c]), done: have >= G.collect[c]}); }
     if (G.drops) out.push({k: 'drops', need: G.drops, have: Math.min(g.dropsDone, G.drops), done: g.dropsDone >= G.drops});
     if (G.choc) { const left = chocLeft(g); out.push({k: 'choc', need: 0, have: left, done: left === 0}); }
+    for (const k of ['hu', 'quy']) if (G[k]) { const left = conVat(g, k); out.push({k, need: 0, have: left, done: left === 0}); }
     return out;
   }
 
@@ -606,7 +617,8 @@
    * Chọn trong các màn sau phần làm quen (từ màn DAILY_UNLOCK+1) mà bot thắng ≥68%, thêm 3 lượt cho dễ thở. */
   function hashStr(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
   function dailyLevel(levels, day) {
-    const h = hashStr('bonbon-daily-' + day), pool = levels.slice(DAILY_UNLOCK).filter(l => !(l.t < .68));   // bỏ màn KHÓ: thử thách ngày phải vừa sức
+    const h = hashStr('bonbon-daily-' + day), pool = levels.slice(DAILY_UNLOCK, day < '2027-01-01' ? 40 : undefined)      // màn 41 trở đi vào thử thách ngày từ năm mới: đổi giữa chừng thì bạn bè dùng bản cũ và bản mới chơi hai màn khác nhau
+      .filter(l => !(l.t < .68));   // bỏ màn KHÓ: thử thách ngày phải vừa sức
     const base = pool[h % pool.length];
     const lv = JSON.parse(JSON.stringify(base));
     lv.id = 'D-' + day; lv.daily = day; lv.baseId = base.id; lv.moves = base.moves + 3;
@@ -638,7 +650,7 @@
   function cellOk(g, c) {
     if (!c || typeof c !== 'object') return false;
     if (c.k === 'p') return ['', 'h', 'v', 'b', 'r'].includes(c.s) && int(c.i, 0, 2) && int(c.c, c.s === 'r' ? -1 : 0, MAX_COLORS - 1);
-    return c.k === 'box' ? int(c.hp, 1, 2) : c.k === 'choc' || c.k === 'd';
+    return c.k === 'box' || c.k === 'quy' ? int(c.hp, 1, 2) : c.k === 'hu' ? int(c.c, 0, MAX_COLORS - 1) : c.k === 'choc' || c.k === 'd';
   }
   function stateOk(g, o, min) {
     const grid = a => Array.isArray(a) && a.length === g.H && a.every(r => Array.isArray(r) && r.length === g.W);

@@ -40,7 +40,8 @@
         if (c && c.i) v += 4;
         for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
           const o = g.cells[y + dy] && g.cells[y + dy][x + dx];
-          if (o && (o.k === 'box' || o.k === 'choc')) v += 4;
+          if (o && (o.k === 'box' || o.k === 'choc' || o.k === 'quy')) v += 4;
+          if (o && o.k === 'hu' && o.c === gr.color) v += 9;
         }
         if (G.drops) for (let j = y - 1; j >= 0; j--) { const o = g.cells[j][x]; if (o && o.k === 'd') { v += 5 + (g.H - j); break; } }
       }

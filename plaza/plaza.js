@@ -556,7 +556,7 @@
     return {
       blocks: m.bb ? 'Kỷ lục ' + f(m.bb) + ' điểm' : 'Xếp khối, ăn hàng, săn mốc điểm',
       swim: m.sb ? 'Kỷ lục ' + f(m.sb) + ' m' : 'Bơi dưới biển, né lưới, ăn ngọc trai',
-      bonbon: bonbonStars() ? 'Đã có {0} sao'.replace('{0}', bonbonStars()) : 'Ghép kẹo sô-cô-la, 40 màn'
+      bonbon: bonbonStars() ? 'Đã có {0} sao'.replace('{0}', bonbonStars()) : 'Ghép kẹo sô-cô-la, 80 màn'
     };
   }
   function bonbonStars() {

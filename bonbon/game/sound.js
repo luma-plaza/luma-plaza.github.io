@@ -95,6 +95,8 @@
     ice()    { smp('vo', {vol: .2, rate: 1.7}); noise({f: 6000, q: 3, dur: .05, vol: .06}); tone({f: jit(2400, .05), dur: .06, vol: .03, type: 'square', lp: 5000}); },
     box()    { tone({f: jit(210, .05), to: 150, dur: .07, vol: .12, type: 'triangle'}); noise({f: 1400, q: 2, dur: .05, vol: .05}); },
     choc()   { if (smp('vo', {vol: .45, rate: .8})) { smp('vun', {vol: .22, at: .03}); return; } noise({f: 1800, q: 1.5, dur: .09, vol: .07}); noise({f: 900, q: 2, dur: .07, vol: .05, at: .04}); },
+    hu()     { smp('vo', {vol: .3, rate: 1.45}); tone({f: jit(520, .05), to: 940, dur: .07, vol: .09, type: 'sine'}); bell(note(9), .05, .05, .5); },      // nắp hũ bật, thủy tinh ngân
+    quy()    { if (smp('vun', {vol: .4, rate: 1.25})) return; noise({f: 3200, q: 1.6, dur: .05, vol: .07}); noise({f: 2100, q: 1.6, dur: .06, vol: .05, at: .04}); },
     cream()  { if (smp('nhan', {vol: .35})) return; noise({f: 500, to: 220, q: 1.4, dur: .12, vol: .05}); tone({f: 300, to: 180, dur: .1, vol: .04, type: 'sine'}); },
     // kẹo chạm quầy: tiếng gõ nhỏ, càng nhiều viên liền nhau nốt càng lên; hộp quà đóng nắp
     vao(a)   { const f = note(6 + Math.min(9, (a && a.n) || 0)); tone({f, dur: .13, vol: .05, type: 'triangle', rev: .5}); tone({f: f * 2, dur: .07, vol: .018}); },

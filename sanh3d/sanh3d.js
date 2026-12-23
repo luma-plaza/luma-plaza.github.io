@@ -27,7 +27,7 @@ const STATIONS = [
   {id: 'events',   name: 'NHIỆM VỤ',           tag: 'Kiếm Vàng từ mọi game',           live: false, panel: 'events',         fx: 'near',  fade: '#e85d75', x: -2.85, z: -1.4, to: [2.5, 4.0], note: 'Mở Sự kiện (trong Plaza)'},
   {id: 'lucky',    name: 'VÒNG QUAY',          tag: 'Vòng quay & Rương may mắn',      live: false, panel: 'lucky',          fx: 'near',  fade: '#f2bb48', x: -1.55, z: 5.3,  to: [.6, 12], note: 'Mở Vòng quay & Rương (trong Plaza)'},
   {id: 'settings', name: 'CÀI ĐẶT',            tag: 'Âm thanh, tài khoản, góp ý',     live: false, panel: 'settings',       fx: 'near',  fade: '#f2bb48', x: 2.25,  z: 4.8,  to: [-.8, 11], note: 'Mở Cài đặt (trong Plaza)'},
-  {id: 'bonbon',   name: 'LUMA BONBON',        tag: 'Ghép kẹo sô-cô-la · 40 màn',      live: true,  url: '../bonbon/index.html', fx: 'rise',  fade: '#5a1a2a', x: 0,     z: -8.55, to: [0, 9], y: 4.75},   // đèn chùm treo trên cổng BƠI; y = độ cao tâm vật
+  {id: 'bonbon',   name: 'LUMA BONBON',        tag: 'Ghép kẹo sô-cô-la · 80 màn',      live: true,  url: '../bonbon/index.html', fx: 'rise',  fade: '#5a1a2a', x: 0,     z: -8.55, to: [0, 9], y: 4.75},   // đèn chùm treo trên cổng BƠI; y = độ cao tâm vật
   {id: 'board',    name: 'BẢNG ĐIỂM',          tag: 'So điểm với bạn bè',              live: false, panel: 'board',          fx: 'near',  fade: '#f2bb48', x: .42,   z: 4.9,  to: [.1, 12], note: 'Mở Bảng điểm (trong Plaza)'}
 ];
 const N = STATIONS.length;

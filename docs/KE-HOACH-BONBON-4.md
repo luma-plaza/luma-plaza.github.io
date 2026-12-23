@@ -15,7 +15,7 @@ Khi đã hết 40 màn và 60 câu đố, mỗi ngày chỉ còn 9 Vàng dễ l�
 ## Các đợt
 1. **Đợt 1, đã làm:** hạ độ khó 40 màn, Đấu đầu bếp, màn chọn chế độ.
 2. **Đợt 2, đã làm (23/12):** Giờ vàng, Hầm sô-cô-la, cân lại Vàng, kỷ lục bạn bè. Chi tiết ở mục Đợt 2.
-3. **Đợt 3:** màn 41–80 với 2 vật cản mới, 120 Vàng theo sao; dùng lại hình 4 gian, hình mới đặt Codex sau.
+3. **Đợt 3, đã làm (23/12):** màn 41–80, hũ mứt và bánh quy, thêm 120 Vàng theo sao. Chi tiết ở mục Đợt 3.
 
 Không làm: tim, chờ hồi, bán lượt. Đấu bạn online để sau khi bản của Blocks chạy ổn.
 
@@ -54,4 +54,27 @@ Không làm: tim, chờ hồi, bán lượt. Đấu bạn online để sau khi b
 
 **Kiểm:** `node bonbon/selftest-che-do.js`; `node tools/thu-bonbon.js <thư-mục-ảnh> gio,ham,anh-moi,anh-bang`; `node tools/thu-xem.js <thư-mục-ảnh> gio,ham,bep` (cần wrangler dev); `node tools/thu-back.js bonbon-gio`, `bonbon-ham`. Chưa thử điện thoại thật.
 
-**Khi lên web:** đã gộp `origin/master` tới `483c91b` (lpz-v365). Chưa tăng phiên bản: `tools/bump.py` cho các tệp `bonbon/*`, `kit/hold-tip.js`, `kit/lang/en-*.js`, `plaza/plaza.js`; bản kế từ `lpz-v366`. Deploy máy chủ trước (`server/src/friends.js`).
+## Đợt 3
+
+**Hũ mứt** (`hu`): đứng yên, chỉ mở khi ghép đúng màu ngay cạnh, hoặc bị viên đặc biệt đánh trúng. Trong hũ có viên kẹo cùng màu nên nhìn hình cũng biết. **Bánh quy** (`quy`): rơi theo kẹo, không đổi chỗ được, ghép ngay cạnh thì vỡ; bánh phủ sô-cô-la phải ghép hai lần. Hình ở `img/vat-moi.webp`, vẽ bằng `python bonbon/tools/ve-vat-moi.py`.
+
+**Bốn chương mới:** Mứt nhà làm (41–50), Bánh quy (51–60), Tiệc trà (61–70), Đêm hội (71–80), dùng lại ảnh 4 gian. Thêm 40 màn không đổi số nào của 40 màn đầu.
+
+**Độ khó** (máy tự chơi 200 ván mỗi màn, trung bình):
+
+| | Tay mới thắng | 3 sao | Tay vừa thắng | 3 sao |
+|---|---|---|---|---|
+| Màn 1–40 | 81% | 58% | 91% | 74% |
+| Màn 41–80 | 82% | 60% | 89% | 73% |
+
+Khó nhất là màn 80: tay mới thắng khoảng 70%. Tính lại vài màn: `MAN=47,50 node bonbon/tools/tao-man.js`. Màn mới có mốc 2 sao ít nhất ở giữa mốc 1 và 3, để sao trên thanh điểm không đè nhau.
+
+**Thử thách ngày** chỉ lấy màn 41–80 từ 1/1/2027, để hôm lên bản mới bạn bè không chơi hai màn khác nhau. Lên web sau ngày đó thì dời mốc trong `dailyLevel`.
+
+**Chưa làm:** thành tựu ở Plaza vẫn dừng ở 40 màn và 120 sao.
+
+**Kiểm:** `node bonbon/selftest.js`; `node tools/thu-bonbon.js <thư-mục-ảnh> day,quay-hu,quay-quy,anh-man`; `node tools/thu-xem.js <thư-mục-ảnh> vat` (chạy riêng từng mục Bonbon, mục sau sẽ nối ván dở của mục trước). Chưa thử điện thoại thật.
+
+## Khi lên web
+
+Nhánh đã gộp `origin/master` tới `2c38032` (lpz-v366, lp-v160), chưa tăng phiên bản: bản kế từ `lpz-v367`. Chạy `tools/bump.py` cho các tệp `bonbon/*`, `kit/hold-tip.js`, `kit/goiy.js`, `kit/lang/en-*.js`, `plaza/plaza.js`, `core/plaza.js`, `sanh3d/sanh3d.js`. Deploy máy chủ trước (`server/src/friends.js`: ba khóa `gv`, `hs`, `dt`).

@@ -85,12 +85,14 @@
   }
   // Ảnh thật do Codex vẽ: bonbons.webp (hàng 1: 6 màu + Cầu vồng, hàng 2: viên xé ngang, hàng 3: viên nổ; ô 128 px)
   // và things.webp (băng 1, băng 2, hộp 1, hộp 2, sô-cô-la, hạt cacao, kem). Chưa tải xong / lỗi thì vẽ hình khối.
-  const ATLAS = new Image(), THINGS = new Image();
-  let atlasOk = false, thingsOk = false;
+  // vat-moi.webp (tools/ve-vat-moi.py): hũ mứt 6 màu, hũ chung cho ô mục tiêu, bánh quy, bánh quy phủ sô-cô-la
+  const ATLAS = new Image(), THINGS = new Image(), VAT = new Image();
+  let atlasOk = false, thingsOk = false, vatOk = false;
+  VAT.onload = () => { vatOk = true; sprites = {}; J.flushArt(); if (g) buildGoals(), hud(); }; VAT.src = 'img/vat-moi.webp?v=1';
   ATLAS.onload = () => { atlasOk = true; sprites = {}; J.flushArt(); warm(); if (g) buildGoals(), hud(); };
   THINGS.onload = () => { thingsOk = true; sprites = {}; J.flushArt(); warm(); if (g) buildGoals(), hud(); };
   ATLAS.src = 'img/bonbons.webp?v=2'; THINGS.src = 'img/things.webp?v=1';
-  const THING_IX = {ice1: 0, ice2: 1, box1: 2, box2: 3, choc: 4, drop: 5, cream: 6};
+  const THING_IX = {ice1: 0, ice2: 1, box1: 2, box2: 3, choc: 4, drop: 5, cream: 6}, VAT_IX = {hu0: 0, hu1: 1, hu2: 2, hu3: 3, hu4: 4, hu5: 5, hu: 6, quy: 7, quy1: 7, quy2: 8};
   function paintAtlas(c2, idx, s, r) {
     const row = s === 'h' || s === 'v' ? 1 : s === 'b' ? 2 : 0, d = r * 2.14;
     if (s === 'v') c2.rotate(Math.PI / 2);          // viên xé dọc = viên xé ngang xoay 90°
@@ -134,7 +136,11 @@
   }
   function paintThing(c2, k, r) {
     if (thingsOk && k in THING_IX) { const d = r * 2.14; c2.drawImage(THINGS, THING_IX[k] * 128, 0, 128, 128, -d / 2, -d / 2, d, d); return; }
-    if (k === 'box1' || k === 'box2') {
+    if (k in VAT_IX) {
+      const d = r * 2.14, i = VAT_IX[k]; if (vatOk) { c2.drawImage(VAT, i * 128, 0, 128, 128, -d / 2, -d / 2, d, d); return; }
+      c2.fillStyle = i < 6 ? COL[i] : i === 8 ? '#4a200a' : '#e0b070'; c2.beginPath(); c2.roundRect(-r * .8, -r * .8, r * 1.6, r * 1.6, r * (i < 7 ? .4 : .12)); c2.fill();
+      if (i < 7) { c2.fillStyle = '#d69a34'; c2.fillRect(-r * .7, -r * .95, r * 1.4, r * .4); }
+    } else if (k === 'box1' || k === 'box2') {
       const two = k === 'box2';
       const gr = c2.createLinearGradient(0, -r, 0, r);
       gr.addColorStop(0, two ? '#b23046' : '#f7d27a'); gr.addColorStop(1, two ? '#5a0e1c' : '#a8701e');
@@ -188,7 +194,7 @@
   const spriteOf = (cell, size) => {
     if (!cell) return null;
     if (cell.k === 'p') return sprite('p' + cell.c + cell.s, size, (c2, r) => paintPiece(c2, cell.c, cell.s, r));
-    const k = cell.k === 'box' ? 'box' + Math.max(1, Math.min(2, cell.hp)) : cell.k === 'd' ? 'drop' : cell.k;
+    const k = cell.k === 'box' ? 'box' + Math.max(1, Math.min(2, cell.hp)) : cell.k === 'd' ? 'drop' : cell.k === 'hu' ? 'hu' + cell.c : cell.k === 'quy' ? 'quy' + Math.max(1, Math.min(2, cell.hp)) : cell.k;
     return sprite(k, size, (c2, r) => paintThing(c2, k, r));
   };
   const thingSprite = (k, size) => sprite(k, size, (c2, r) => paintThing(c2, k, r));
@@ -206,7 +212,7 @@
   function art(c, hit) {
     const cell = hit ? (c.k === 'ice' ? null : disp[c.y][c.x]) : disp[c.y][c.x] && disp[c.y][c.x].k !== 'p' ? disp[c.y][c.x] : c.c >= 0 || c.s === 'r' ? {k: 'p', c: c.c, s: c.s === 'r' ? 'r' : c.s === 'b' ? 'b' : ''} : null;
     if (hit && c.k === 'ice') return {spr: thingSprite('ice1', CELL), id: 'ice1', con: disp[c.y][c.x] && disp[c.y][c.x].i > 1};      // con: còn lớp nữa
-    return cell ? {spr: spriteOf(cell, CELL), id: artId(cell), con: cell.k === 'box' && cell.hp > 1} : null;
+    return cell ? {spr: spriteOf(cell, CELL), id: artId(cell), con: (cell.k === 'box' || cell.k === 'quy') && cell.hp > 1} : null;
   }
 
   /* ---------- diễn hoạt các bước luật trả về ---------- */
@@ -301,6 +307,7 @@
   /* ---------- cao trào: cú quyết định, Mưa Bonbon ---------- */
   const tamVo = ds => ds.length ? [ds.reduce((a, c) => a + c.x, 0) / ds.length, ds.reduce((a, c) => a + c.y, 0) / ds.length] : [(g.W - 1) / 2, (g.H - 1) / 2];
   // tìm bước làm xong mục tiêu cuối cùng của ván thắng, tính trước khi diễn
+  const DEM_CON = {cream: 1, choc: 1, hu: 1, quy: 1};             // mục tiêu đếm số còn lại trên bàn
   function danhDau(steps) {
     if (!g.won || !ht) return;
     if (g.cd) { const c = steps.filter(s => s.t === 'clear').pop(); if (c) c.chot = true; return; }
@@ -313,6 +320,7 @@
       G.forEach((o, i) => {
         if (o.k === 'collect' && s.t === 'clear') left[i] -= s.cleared.filter((c, j) => c.c === o.c && !(s.combo && j < 2)).length;
         else if (o.k === 'choc') left[i] += s.t === 'choc' ? 1 : s.t === 'clear' ? -s.hits.filter(h => h.k === 'choc').length : 0;
+        else if (o.k === 'hu' || o.k === 'quy') left[i] -= s.t === 'clear' ? s.hits.filter(h => h.k === o.k && !h.con).length : 0;
         else if (o.k === 'cream' && s.cream) left[i] = s.cream.reduce((n, r) => n + r.reduce((a, b) => a + b, 0), 0);
         else if (o.k === 'drops' && s.outs) left[i] -= s.outs.length;
       });
@@ -361,7 +369,7 @@
   /* ---------- năm lượt cuối ---------- */
   const CANG = 5; let timN = 0, timT = 0;
   function thaCang() { Sac(1, 300, 1); $('toi').style.opacity = 0; $('moves').parentNode.classList.remove('low'); document.querySelectorAll('.goal.gan').forEach(e => e.classList.remove('gan')); }
-  const ganXong = (o, i) => { const left = o.k === 'score' ? o.need - g.score : ht.left[i]; return left > 0 && left <= (o.k === 'cream' || o.k === 'choc' ? 3 : Math.max(1, o.need * .15)); };
+  const ganXong = (o, i) => { const left = o.k === 'score' ? o.need - g.score : ht.left[i]; return left > 0 && left <= (DEM_CON[o.k] ? 3 : Math.max(1, o.need * .15)); };
   function veCang() {                                 // đang diễn nước quyết định thì giữ nguyên, không lộ kết quả
     if (busy && g.over) return; if (g.won || g.cd) return thaCang();
     if (g.gio) { $('toi').style.opacity = 0; return; }
@@ -546,19 +554,21 @@
     hop: ['Ghép ngay cạnh hộp quà để mở', s => s.hits.some(h => h.k === 'box')],
     dat: ['Ghép cạnh sô-cô-la để đào xuống', s => s.hits.some(h => h.k === 'choc')],
     choc: ['Ghép cạnh sô-cô-la kẻo nó lan', s => s.hits.some(h => h.k === 'choc')],
+    hu: ['Ghép kẹo cùng màu ngay cạnh hũ để mở', s => s.hits.some(h => h.k === 'hu')],
+    quy: ['Ghép ngay cạnh bánh quy để bẻ vỡ', s => s.hits.some(h => h.k === 'quy')],
     cacao: ['Phá kẹo bên dưới cho cacao rơi', (s, c) => s.cleared.some(q => { for (let j = q.y - 1; j >= 0; j--) { const o = c.cells[j][q.x]; if (o && o.k === 'd') return true; } return false; })]
   };
-  const coGi = b => { const r = new Set(['vuot']); for (const h of b) for (const c of h) { if (!c) continue; if (c.k === 'p') { if (c.s) r.add('db'); if (c.i) r.add('bang'); } else r.add(c.k === 'box' ? 'hop' : c.k === 'd' ? 'cacao' : g.ham ? 'dat' : 'choc'); } return r; };
+  const coGi = b => { const r = new Set(['vuot']); for (const h of b) for (const c of h) { if (!c) continue; if (c.k === 'p') { if (c.s) r.add('db'); if (c.i) r.add('bang'); } else r.add(c.k === 'box' ? 'hop' : c.k === 'd' ? 'cacao' : c.k === 'hu' || c.k === 'quy' ? c.k : g.ham ? 'dat' : 'choc'); } return r; };
   let hoc = lsJ(K_DAY), bai = null, tayA = null;
   if (!hoc || typeof hoc !== 'object') {              // người đã chơi từ trước: thứ gì có trong màn đã thắng thì coi như biết rồi
     hoc = {}; const da = LEVELS.filter(l => save.levels[l.id]); if (da.length > 1) hoc.vuot = 9; if (da.length > 4) hoc.db = 9;
-    for (const l of da) { const m = l.map.join(''); if (l.goals.cream) hoc.kem = 9; if (/[iI]/.test(m)) hoc.bang = 9; if (/[bB]/.test(m)) hoc.hop = 9; if (/x/.test(m)) hoc.choc = 9; if (l.goals.drops) hoc.cacao = 9; }
+    for (const l of da) { const m = l.map.join(''); if (l.goals.cream) hoc.kem = 9; if (/[iI]/.test(m)) hoc.bang = 9; if (/[bB]/.test(m)) hoc.hop = 9; if (/x/.test(m)) hoc.choc = 9; if (/[mnopst]/.test(m)) hoc.hu = 9; if (/q/i.test(m)) hoc.quy = 9; if (l.goals.drops) hoc.cacao = 9; }
   }
   const thuNuoc = (a, b) => { const c = M.clone(g), r = M.swap(c, a, b); return r.ok ? r.steps.find(s => s.t === 'clear') : null; };
   function dayGi() {
     if (window.LumaXem || !g || g.over || busy || bai || g.lv.trial || g.cd || g.dau || !$('ovl').hidden || document.querySelector('.cfm:not(.out)')) return;
     const co = coGi(disp); if (cream && cream.some(r => r.some(v => v))) co.add('kem');
-    for (const k of ['vuot', 'kem', 'bang', 'hop', 'choc', 'cacao', 'db']) {
+    for (const k of ['vuot', 'kem', 'bang', 'hop', 'choc', 'hu', 'quy', 'cacao', 'db']) {
       if (!co.has(k) || (hoc[k] || 0) >= 3) continue;
       let best = null, n = 1e9;
       for (let y = 0; y < g.H; y++) for (let x = 0; x < g.W; x++) for (const b of [[x + 1, y], [x, y + 1]]) {
@@ -635,7 +645,7 @@
     const hk = new Set(s.hits.map(h => h.k));
     for (const k of hk) Snd(k);
     if (!calm()) for (const h of s.hits) {
-      const c = h.k === 'ice' ? '#e8f8ff' : h.k === 'box' ? '#f2c55a' : '#6e3a1e';
+      const c = h.k === 'ice' ? '#e8f8ff' : h.k === 'box' ? '#f2c55a' : h.k === 'hu' ? COL[h.c] : h.k === 'quy' ? '#e8bd7c' : '#6e3a1e';
       for (let i = 0; i < 7; i++) parts.push({x: (h.x + .5) * CELL, y: (h.y + .5) * CELL, vx: (Math.random() - .5) * 5, vy: -Math.random() * 4 - 1, r: 1.5 + Math.random() * 2.5, life: .5 + Math.random() * .3, c});
     }
   }
@@ -705,7 +715,7 @@
     x.drawImage(spr, 0, 0, n, n);
     return c;
   }
-  const GOAL_LABEL = {score: 'Điểm cần đạt', cream: 'Phá hết lớp kem', collect: 'Thu thập', drops: 'Đưa hạt cacao xuống đáy', choc: 'Phá hết sô-cô-la'};
+  const GOAL_LABEL = {score: 'Điểm cần đạt', cream: 'Phá hết lớp kem', collect: 'Thu thập', drops: 'Đưa hạt cacao xuống đáy', choc: 'Phá hết sô-cô-la', hu: 'Mở hết hũ mứt', quy: 'Bẻ hết bánh quy'};
   function buildGoals() {
     const box = $('goals'); box.innerHTML = ''; document.querySelector('.bb').classList.toggle('tiem', !!g.tiem); document.querySelector('.bb').classList.toggle('cd', !!g.cd); document.querySelector('.bb').classList.toggle('dau', !!g.dau); document.querySelector('.bb').classList.toggle('gio', !!g.gio); document.querySelector('.bb').classList.toggle('ham', !!g.ham); if (g.dau) return dungDau(); if (g.gio || g.ham) return dungMoc(); if (g.tiem) { dungKhach(); if (ht) { ht.cu = []; veSo(); } return; }
     mt().forEach(o => {
@@ -950,7 +960,7 @@
    *   left[i]   mục tiêu i còn thiếu sau các bước đã diễn; bay[i] số đang bay chưa tới quầy → số trên quầy = left + bay
    * Bàn yên thì hud() chốt lại theo g. */
   let ht = null;
-  const conLai = () => mt().map(o => o.k === 'cream' || o.k === 'choc' ? o.have : Math.max(0, o.need - o.have));
+  const conLai = () => mt().map(o => DEM_CON[o.k] ? o.have : Math.max(0, o.need - o.have));
   const dich = (k, c) => ht ? mt().findIndex(o => o.k === k && (c === undefined || o.c === c)) : -1;
   function datSo() { if (g.tiem) dungKhach(); const left = conLai(); ht = {tong: g.score, d: g.score, v: g.score, left, bay: left.map(() => 0), xong: [], cu: [], sao: -1, cho: 0, moc: -1, mua: 0, luot: 0, n: 0, nT: 0, t: 0, tl: g.moves, doi: [], so: g.tiem ? g.tiem.so : g.ham ? g.ham.sau : 0}; veSo(); }
   function congDiem(n, tre) {
@@ -1004,7 +1014,7 @@
       if (o.k === 'collect') {
         const o1 = s.cleared.filter((c, j) => c.c === o.c && !(s.combo && j < 2)).slice(0, ht.left[i]); if (!o1.length) return;
         nhom.push({i, o, n: o1.length, ds: o1.slice(0, toiDa())}); nhom[nhom.length - 1].ds.forEach(c => nguyen.add(key(c.x, c.y)));
-      } else if (o.k === 'choc') { const h = s.hits.filter(h => h.k === 'choc'); if (h.length) nhom.push({i, o, n: h.length, ds: h.slice(0, toiDa()), hit: true}); }
+      } else if (o.k === 'choc' || o.k === 'hu' || o.k === 'quy') { const h = s.hits.filter(h => h.k === o.k && !h.con); if (h.length) nhom.push({i, o, n: h.length, ds: h.slice(0, toiDa()), hit: true}); }
     });
     return {nguyen, nhom};
   }
@@ -1065,7 +1075,7 @@
   let gianNay = -1;
   function veGian(level) {
     const i = LEVELS.findIndex(l => l.id === (level.baseId || level.id)), j = level.id === 'HAM' ? 2 : level.id === 'GIO' ? 3 : i < 0 ? 0 : Math.floor(i / 10); if (j === gianNay) return; gianNay = j;
-    const im = new Image(); im.onload = () => { if (gianNay !== j) return; const st = $('stage'); st.style.setProperty('--gian', `url(${im.src})`); st.dataset.gian = j; }; im.src = GIAN(j);
+    const im = new Image(); im.onload = () => { if (gianNay !== j) return; const st = $('stage'); st.style.setProperty('--gian', `url(${im.src})`); st.dataset.gian = j % 4; }; im.src = GIAN(j);
   }
   // bàn thử (?mau=1): đủ viên đặc biệt đặt cạnh nhau; không tính sao, không cộng Vàng
   function startTrial() {
@@ -1129,7 +1139,7 @@
     const q = k => { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 21 : 47; return (Math.cos(a) * r).toFixed(1) + ',' + (Math.sin(a) * r).toFixed(1); };
     return `<path class="f${i % 2}" d="M0,0L${q(i)} ${q(i + 1)}Z"/>`; }).join('') + '</svg>';
   // còn thiếu gì: hình mục tiêu kèm số; chỉ thiếu một thứ thì nói thẳng thành câu
-  const cauThieu = (o, n) => o.k === 'score' ? `Còn thiếu ${fmt(n)} điểm` : o.k === 'cream' ? `Còn ${n} lớp kem` : o.k === 'choc' ? `Còn ${n} miếng sô-cô-la` : o.k === 'drops' ? `Còn ${n} hạt cacao` : `Còn thiếu ${n} viên`;
+  const cauThieu = (o, n) => o.k === 'score' ? `Còn thiếu ${fmt(n)} điểm` : o.k === 'cream' ? `Còn ${n} lớp kem` : o.k === 'choc' ? `Còn ${n} miếng sô-cô-la` : o.k === 'hu' ? `Còn ${n} hũ mứt` : o.k === 'quy' ? `Còn ${n} bánh quy` : o.k === 'drops' ? `Còn ${n} hạt cacao` : `Còn thiếu ${n} viên`;
   function bangThua(daily, cuu) {
     const left = conLai(), G = mt().map((o, i) => ({o, n: left[i]})).filter(q => q.n > 0), sat = G.length === 1 && mt().some((o, i) => left[i] > 0 && ganXong(o, i));
     return `<h2>${sat ? 'SÁT NÚT RỒI' : 'HẾT LƯỢT'}</h2><div class="thieu">${G.map(q => `<span><img alt="" src="${goalSprite(q.o, 80).toDataURL()}">${G.length > 1 ? `<b data-noi18n>${fmt(q.n)}</b>` : ''}</span>`).join('')}</div>` +
@@ -1169,10 +1179,10 @@
     }, calm() ? 200 : nhanh ? 380 : Math.max(500, J.flyEnd(gio()) + (g.won && !ht.mua ? 900 : 250)));      // chờ hình cuối cùng tới quầy và hộp đóng nắp
   }
 
-  const CHAPS = ['Khai trương', 'Băng đường', 'Sô-cô-la đen', 'Tuyển chọn'];
+  const CHAPS = ['Khai trương', 'Băng đường', 'Sô-cô-la đen', 'Tuyển chọn', 'Mứt nhà làm', 'Bánh quy', 'Tiệc trà', 'Đêm hội'];
   // Bản đồ màn: mỗi chương 10 màn nằm trên một đường uốn lượn; đoạn đã qua tô vàng, đoạn chưa tới là chấm mờ.
-  // Mỗi chương là một gian của tiệm (ảnh gian-1..4.webp, chỉ tải khi cuộn tới); viên đã qua có màu nằm trong cốc giấy, chưa tới thì còn gói
-  const GIAN = j => `img/gian-${j + 1}.webp?v=1`;
+  // Mỗi chương là một gian của tiệm (ảnh gian-1..4.webp, chương 5–8 dùng lại theo thứ tự, chỉ tải khi cuộn tới); viên đã qua có màu nằm trong cốc giấy, chưa tới thì còn gói
+  const GIAN = j => `img/gian-${j % 4 + 1}.webp?v=1`;
   let chuongMoi = -1;                                 // chương vừa xong ở ván này: bản đồ đóng nắp hộp rồi bật đèn gian kế
   const MAP_W = 380, MAP_STEP = 91, MAP_TOP = 46;
   const mapPt = (k, j) => [MAP_W / 2 + Math.sin(k * .95 + j * 1.7) * 118, MAP_TOP + k * MAP_STEP];
@@ -1273,7 +1283,7 @@
     const x = Math.floor((e.clientX - r.left) / r.width * g.W), y = Math.floor((e.clientY - r.top) / r.height * g.H);
     return x >= 0 && y >= 0 && x < g.W && y < g.H && g.mask[y][x] ? [x, y] : null;
   }
-  const diDuoc = p => { const c = disp[p[1]][p[0]]; return !!c && c.k !== 'box' && c.k !== 'choc' && !c.i; };
+  const diDuoc = p => { const c = disp[p[1]][p[0]]; return !!c && (c.k === 'p' || c.k === 'd') && !c.i; };
   cv.addEventListener('pointerdown', e => {
     if (!g || g.over || down || dung || toiMay()) return;                             // đang vuốt bằng một ngón: ngón thứ hai chạm nhầm thì bỏ qua
     const p = cellAt(e); if (!p) return;

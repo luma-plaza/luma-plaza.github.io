@@ -55,7 +55,7 @@ Trần chung 100 Vàng/ngày. Chi tiết và số đo: `docs/KE-HOACH-BONBON-4.m
 
 | Chế độ | Vàng |
 |---|---|
-| Hành trình | 1 mỗi sao mới (cả đời 120); thắng lại không thêm sao 1, tối đa 10 lần/ngày |
+| Hành trình | 1 mỗi sao mới (80 màn, cả đời 240); thắng lại không thêm sao 1, tối đa 10 lần/ngày |
 | Thử thách ngày | 6, một lần/ngày |
 | Đấu đầu bếp | thắng 2/3/5, thua 1, 5 trận/ngày |
 | Giờ vàng | 1–4 mỗi ván theo điểm |

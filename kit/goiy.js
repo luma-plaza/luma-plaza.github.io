@@ -8,7 +8,7 @@
   function doc(k) { try { return JSON.parse(localStorage.getItem(k) || 'null') || {}; } catch (e) { return {}; } }
   function con(g) {                                                                       // Vàng còn kiếm được hôm nay ở game g
     var s = doc(KHOA[g]), nay = new Date().toLocaleDateString('sv-SE'), n = TRAN - (s.day === nay ? Math.max(0, Math.floor(+s.goldToday || 0)) : 0);
-    if (g === 'bonbon') { var sao = 0, l = s.levels || {}; for (var k in l) sao += Math.min(3, +l[k] || 0); n = Math.min(n, 120 - sao); }      // Bonbon trả Vàng theo sao mới: 40 màn × 3 sao
+    if (g === 'bonbon') { var sao = 0, l = s.levels || {}; for (var k in l) sao += Math.min(3, +l[k] || 0); n = Math.min(n, 240 - sao); }      // Bonbon trả Vàng theo sao mới: 80 màn × 3 sao
     return Math.max(0, n);
   }
   function chon(day) {                                                                    // còn nhiều Vàng nhất; bằng nhau thì game kế tiếp trong vòng, để đi hết cả ba

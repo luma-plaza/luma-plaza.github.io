@@ -199,7 +199,8 @@
       at(t, () => {
         if (h.k === 'ice') { nut(h.x, h.y); if (a) shatter(h.x, h.y, a.spr, a.id, {c: 5, power: a.con ? .4 : .8, size: a.con ? .45 : .8}); }
         else if (h.k === 'box' && a) { moHop(h.x, h.y, a.spr, a.con); if (!a.con) dust(h.x, h.y, 10, 220); }
-        else if (a) shatter(h.x, h.y, a.spr, a.id, {c: -1, power: .75, size: .8});
+        else if (h.k === 'hu') { nut(h.x, h.y); if (a) shatter(h.x, h.y, a.spr, a.id, {c: h.c, power: 1.2, size: .9}); add({k: 'spark', x: h.x, y: h.y, dur: 220, rgb: RGB[h.c] || GOLD, al: .9}); }
+        else if (a) shatter(h.x, h.y, a.spr, a.id, {c: -1, power: a.con ? .4 : .75, size: a.con ? .45 : .8});
         Snd(h.k);
       });
     }

@@ -287,6 +287,36 @@ test('xáo bàn: sau khi xáo không có hàng sẵn và có nước đi, giữ 
   assert.deepStrictEqual(count(), before);
 });
 
+/* ---------- hũ mứt, bánh quy (màn 41 trở đi) ---------- */
+// bàn 5 cột không có hàng sẵn; ghép ba viên màu 0 ở hàng dưới cùng bằng cách đổi (2,3) ↔ (2,4)
+const banVat = (o, them) => { const g = M.newGame({id: 't', colors: 6, moves: 9, stars: [1, 2, 3], goals: them || {hu: true}, map: Array(5).fill('.....')}, 5);
+  ['12345', '34512', '51234', '23045', '00100'].forEach((r, y) => r.split('').forEach((c, x) => { g.cells[y][x] = M._internal.piece(+c); })); o(g); return g; };
+test('hũ mứt: ghép khác màu ở cạnh thì không mở, đúng màu thì mở; viên đặc biệt mở mọi màu', () => {
+  const chay = c => { const g = banVat(g => { g.cells[3][1] = {k: 'hu', c}; }), r = M.swap(g, [2, 3], [2, 4]); assert.ok(r.ok); return r.steps.find(s => s.t === 'clear').hits; };
+  assert.deepStrictEqual(chay(0), [{x: 1, y: 3, k: 'hu', c: 0}]); assert.deepStrictEqual(chay(3), []);
+  const g = banVat(g => { g.cells[4][4] = {k: 'hu', c: 5}; g.cells[4][3] = M._internal.piece(4); g.cells[4][0] = M._internal.piece(1, 'h'); g.cells[4][1] = M._internal.piece(2, 'h'); });
+  const r = M.swap(g, [0, 4], [1, 4]); assert.ok(r.steps[1].hits.some(h => h.k === 'hu' && h.c === 5));
+});
+test('hũ mứt đứng yên, không đổi chỗ được; mở hết hũ là xong mục tiêu', () => {
+  const g = banVat(g => { g.cells[3][1] = {k: 'hu', c: 0}; });
+  assert.strictEqual(M.goals(g)[0].have, 1); assert.strictEqual(M.swap(g, [1, 3], [1, 4]).ok, false); M.swap(g, [2, 3], [2, 4]); assert.ok(g.won);
+});
+test('bánh quy: ghép cạnh thì vỡ một lớp, rơi theo kẹo, không đổi chỗ được', () => {
+  const g = banVat(g => { g.cells[3][0] = {k: 'quy', hp: 2}; }, {quy: true}); assert.strictEqual(M.swap(g, [0, 3], [0, 4]).ok, false);
+  const r = M.swap(g, [2, 3], [2, 4]), h = r.steps.find(s => s.t === 'clear').hits; assert.deepStrictEqual(h, [{x: 0, y: 3, k: 'quy', con: 1}]);
+  const roi = r.steps.find(s => s.t === 'fall').board; assert.deepStrictEqual(roi[4][0], {k: 'quy', hp: 1}, 'rơi xuống đáy');
+});
+test('ván dở có hũ và bánh mở lại đúng; hũ sai màu hay bánh sai lớp thì bỏ', () => {
+  const lv = LEVELS.find(l => l.goals.hu && l.goals.quy), g = M.newGame(lv, 9), m = M.hint(g); M.swap(g, m.a, m.b);
+  const o = M.packGame(g), l = M.loadGame(JSON.parse(JSON.stringify(o)), LEVELS, ''); assert.ok(l); assert.deepStrictEqual(l.cells, g.cells);
+  for (const [k, f] of [['hu', c => { c.c = 9; }], ['quy', c => { c.hp = 3; }]]) { const x = JSON.parse(JSON.stringify(o)), c = x.cells.flat().find(c => c && c.k === k); if (c) { f(c); assert.strictEqual(M.loadGame(x, LEVELS, ''), null); } }
+});
+test('màn mới: hũ đúng màu có trong bàn; thử thách ngày năm 2026 vẫn lấy trong 40 màn đầu', () => {
+  LEVELS.slice(40).forEach(l => l.map.join('').split('').forEach(c => { const i = 'mnopst'.indexOf(c); if (i >= 0) assert.ok(i < l.colors, l.id); }));
+  const so = d => +M.dailyLevel(LEVELS, d).level.baseId.slice(1); for (let i = 23; i < 32; i++) assert.ok(so('2026-12-' + i) <= 40);
+  let qua = 0; for (let i = 10; i < 29; i++) if (so('2027-01-' + i) > 40) qua++; assert.ok(qua > 3);
+});
+
 /* ---------- chơi thử hàng loạt ---------- */
 test('bot chơi mọi màn × 30 hạt giống: không lỗi, bàn luôn đầy, không còn hàng sẵn, chưa hết thì còn nước', () => {
   let wins = 0, games = 0;
@@ -308,10 +338,10 @@ test('bot chơi mọi màn × 30 hạt giống: không lỗi, bàn luôn đầy,
 });
 
 /* ---------- lưu + Vàng ---------- */
-test('40 màn: đủ số, mã không trùng, mốc sao tăng dần, độ khó vừa sức bot (bonbon/core/bot.js)', () => {
+test('80 màn: đủ số, mã không trùng, mốc sao tăng dần, độ khó vừa sức bot (bonbon/core/bot.js)', () => {
   const B = require('./core/bot.js');
-  assert.strictEqual(LEVELS.length, 40);
-  assert.strictEqual(new Set(LEVELS.map(l => l.id)).size, 40);
+  assert.strictEqual(LEVELS.length, 80);
+  assert.strictEqual(new Set(LEVELS.map(l => l.id)).size, 80);
   for (const lv of LEVELS) {
     assert.ok(lv.stars[0] < lv.stars[1] && lv.stars[1] < lv.stars[2], lv.id + ' mốc sao');
     assert.ok(lv.moves >= 12 && lv.moves <= 45, lv.id + ' số lượt');
