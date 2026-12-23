@@ -2,7 +2,7 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 23/12/2026, bởi Claude; web `lpz-v361`, Card `lp-v155`; máy chủ `9eab316d`, bản liền trước `ea4cd87a`)
+## Hiện tại (cập nhật 23/12/2026, bởi Claude; web `lpz-v363`, Card `lp-v157`; máy chủ `553dc51d`, bản liền trước `9eab316d`)
 
 - **Mục tiêu đang theo**: nghe Sếp chơi thử bản `lpz-v361` rồi chỉnh. Mục tiêu lớn: `docs/KE-HOACH-AAA.md`. Phiên Opus điều hành, việc model nhỏ làm tốt thì giao phiên phụ Sonnet.
 - **Đã lên web và máy chủ 23/12** (`lpz-v361`):
@@ -12,6 +12,7 @@
   - **Reef**: cá bơi vòng sau cầu, thấy qua lòng vòm (`quaCau` trong `fish/game/scene.js`). **Bạn bè**: nút xem hết ô nền, thông báo bạn online không chồng lên bảng đang mở.
   - Đã kiểm: đủ các bài trong `npm test`, `thu-card-online`, `thu-shop`, `thu-chat`, `thu-xem`, `thu-back`, `thu-offline`, `dem-nut-vang` ở 360.
   - Chưa thử: điện thoại thật, đăng nhập Google thật.
+- **Đổi Chip ra Vàng, đã lên web và máy chủ 23/12** (`lpz-v363`, bỏ qua số 362 vì phiên khác đang giữ): 33.000 Chip = 10 Vàng, 165.000 = 50, 330.000 = 100 (phí 10%), trần 100 Vàng/ngày, Card và Plaza tính chung (`lpDoiChip` ở máy, `w.sold` ở máy chủ). Gói Vàng ra Chip về một giá 3.000. Kiểm: `node tools/thu-doi-chip.js <thư-mục-ảnh>`. Chưa thử: điện thoại thật, Google thật.
 - **Đang dở**: không có. Mọi nhánh phiên phụ đã gộp; các phiên và thư mục `.claude/worktrees/` có thể lưu trữ khi Sếp đồng ý.
 - **Chờ Sếp**:
   - Chơi thử trên điện thoại: Swim (Hành trình, cá mập, Săn ngọc, Đua cá), Card (khay tố, thẻ kết ván, all-in, Tip online), Bonbon (Tiệm đông khách, Khay câu đố; khay 3 có quá khó không: `k3-03`, `k3-06`), nhãn dán khi nhắn tin.
@@ -38,6 +39,7 @@
 
 ## Quyết định còn hiệu lực (luật giao diện, nút, hộp hỏi ở `CLAUDE.md`)
 
+- 23/12: cho đổi Chip ngược ra Vàng, phí 10%, trần 100 Vàng/ngày; mọi gói Vàng ra Chip một giá 1 Vàng = 3.000 Chip.
 - 22/12: bàn Card online: nhắn riêng chỉ với bạn bè, người lạ thì không; chạm người khác phải thấy Chip, Vàng của họ và có nút kết bạn.
 - 22/12: từ ván Card 151 trong ngày, thắng thua đều không tính điểm rank. Mức chặn 1.000 Vàng/ngày giữ nguyên.
 - 22/12: Bonbon: khoảng một nửa số ván thắng được 3 sao; mỗi sao mới 1 Vàng, cả đời 120 Vàng.
