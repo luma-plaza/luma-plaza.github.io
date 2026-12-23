@@ -13,6 +13,7 @@ Trạng thái: mới đọc mã và dò lỗi, **chưa sửa gì trong game**. H
 - Card: đang học chơi trên bàn (mở từ Luật chơi) mà Back thì ra thẳng sảnh Plaza; đóng Luật chơi bằng "Đã hiểu" rồi Back cũng ra Plaza (chỗ này đúng luật hiện tại, cần xem có phải báo nhầm).
 - Bonbon: từ bàn chơi mở Chọn màn, Back ra màn chọn chế độ, không về bàn.
 - Swim: Tập luyện rồi chọn một bài tập, Back ra màn chờ, không về bảng Tập luyện.
+- Reef, bể nuôi: Cửa hàng mở Trang trí, hoặc Đơn hàng mở Cửa hàng, Back về thẳng bể, không về bảng trước. (Các báo sai khi đổi thẻ dưới đáy như Bể cá, Sách cá thì chưa chắc là lỗi: cần chốt đổi thẻ có tính là một bước hay không.)
 - Blocks (lượt quét đầu, chưa bấm lại): vào ván hoặc bài hướng dẫn, Back là tạm dừng. Đúng luật mục 5 dưới đây, không tính là lỗi.
 
 Thấy khi đọc mã, chưa bấm thử:
