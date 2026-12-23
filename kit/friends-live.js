@@ -41,6 +41,7 @@
   // đầu phiên: đang có bạn nào online, họ đang làm gì (một lần mỗi phiên, kể cả khi đi qua nhiều game)
   function hello(list) {
     if (API_P.open) return false;                                 // đang mở chat: đừng che đầu trang
+    var bb = document.getElementById('friendsOvl'); if (bb && !bb.hidden) return false;   // bảng Bạn bè đang mở: đã thấy ai online rồi
     try { if (sessionStorage.getItem('lpFrHello')) return false; sessionStorage.setItem('lpFrHello', '1'); } catch (e) { return false; }
     var on = (list || []).filter(function (f) { return f.on || f.room; }); if (!on.length) return false;
     on.sort(function (a, b) { return (b.w | 0) - (a.w | 0) || (GN[b.g && b.g.g] ? 1 : 0) - (GN[a.g && a.g.g] ? 1 : 0); });
