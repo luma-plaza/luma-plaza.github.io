@@ -3,7 +3,7 @@
 Lập 23/12/2026. **Sếp duyệt cả gói, thêm một ý: hạ độ khó để dễ đạt 3 sao, 40 màn là chế độ DỄ của game; thử thách để cho các chế độ khác.** Làm trên nhánh `bonbon-4`.
 
 ## Vì sao
-Khi đã hết 40 màn và 60 câu đố, mỗi ngày chỉ còn 9 Vàng dễ lấy, sau đó 1 Vàng mỗi ván Tiệm 4–5 phút. Trần đã lên 100 (hằng số `DAILY_GOLD_CAP` do phiên Blocks đổi, nhánh `blocks-vang`; nhánh này không đụng tới).
+Khi đã hết 40 màn và 60 câu đố, mỗi ngày chỉ còn 9 Vàng dễ lấy, sau đó 1 Vàng mỗi ván Tiệm 4–5 phút. Trần đã lên 100 (hằng số `DAILY_GOLD_CAP` đã là 100 ở nhánh này, giống `d7d7b41` của nhánh `blocks-vang`; câu mô tả ở `core/plaza.js` và `TRAN` trong `kit/goiy.js` đổi bên đó).
 
 ## Cách làm đã cân nhắc
 | Hướng | Được, mất |
@@ -34,4 +34,4 @@ Không làm: tim, chờ hồi, bán lượt. Đấu bạn online để sau khi b
 
 **Kiểm:** `node bonbon/selftest-dau.js`; `node tools/thu-bonbon.js <thư-mục-ảnh> dau,anh-dau` (`NGU=en` cho tiếng Anh); `node tools/thu-xem.js <thư-mục-ảnh> bep` (cần wrangler dev). Chưa thử điện thoại thật.
 
-**Khi gộp:** chưa tăng phiên bản (`tools/bump.py` cho `bonbon/*`, `sw.js`).
+**Khi gộp:** nhánh tách từ `bf8dd36`; phải gộp `origin/master` (từ `8cf42fa`, đổi Chip ra Vàng) và `blocks-vang` vào trước, nếu không sẽ gỡ mất phần đó. Bản web kế từ `lpz-v364`, `lp-v158`; `?v=` tệp chung phải lớn hơn bản trên origin. Chưa tăng phiên bản (`tools/bump.py` cho `bonbon/*`, `sw.js`).
