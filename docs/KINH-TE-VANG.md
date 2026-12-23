@@ -45,9 +45,7 @@ Mốc ngọc trai cũ 15/35/60/100 quá dễ, người mới nhặt hơn 90 viê
 Cùng ngày, tốc độ bơi được cho tăng tiếp sau 1.680 m: cứ 700 m thêm 1 m/giây, trần 32 (trước đứng ở 26). Ván của tay giỏi ngắn lại khoảng 12%.
 Bảng ở trên đã tính cả mốc mới này; cột Trước là mức trước mọi thay đổi ngày 22/12.
 
-**Đua cá (Đợt 1 của `KE-HOACH-SWIM-4.md`):** về nhất mức Dễ/Vừa/Khó được 1/2/3 Vàng, tối đa 3 trận có thưởng mỗi ngày, nằm trong trần 35 của Swim. Nhiều nhất 9 Vàng/ngày, trần chung không đổi. Nước rút không trả Vàng. `mo-phong-vang.js` chưa tính phần này.
-
-**Hành trình và Săn ngọc (Đợt 2, 3):** mỗi sao mới 1 Vàng, một lần, cả đời 90 Vàng, nằm trong trần 35/ngày. Mấy ngày đầu người chơi nhiều màn sẽ chạm trần sớm hơn, sau đó hết phần này. Săn ngọc không trả Vàng. Bốn thành tích mới tổng 30 Vàng, một lần.
+**Mọi chế độ đều trả Vàng (Sếp yêu cầu 23/12), trần ngày của Swim từ 35 lên 100.** Mức cân quanh 2 Vàng mỗi phút, bằng Bơi xa; bảng mức và số đo ở mục 5 `KE-HOACH-SWIM-4.md`, chạy lại bằng `node tools/mo-phong-van.js 24 che`. Tóm tắt: Đua cá 1 đến 5 theo hạng, bỏ giới hạn 3 trận; Nước rút 1 đến 3; Săn ngọc 1 đến 4; Hành trình 1 đến 3 mỗi lần về đích, thêm 1 mỗi sao mới (cả đời 90); Bơi xa quá 4.500 m thì cứ 2.000 m thêm 1. Chơi liên tục khoảng 45 phút mới chạm trần (trước khoảng 17 phút).
 
 ## Đổi Chip ra Vàng (23/12)
 Sếp chốt: phí 10%, trần 100 Vàng/ngày. 33.000 Chip = 10 Vàng, 165.000 = 50, 330.000 = 100. Cùng lúc bỏ ưu đãi gói lớn: mọi gói 1 Vàng = 3.000 Chip (gói 5 từ 16.000 còn 15.000, gói 20 từ 70.000 còn 60.000). Bảng ở trên và `mo-phong-vang.js` chưa tính phần này.

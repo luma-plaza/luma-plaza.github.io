@@ -5,7 +5,10 @@
   else root.SWIM_DUA = factory(root.SWIM_CORE);
 })(this, function (R) {
   'use strict';
-  const DUA_L = 1200, NR_L = 1000, GOLD = [1, 2, 3], TRAN_THUONG = 3, NR_GIONG = 20261222, BONG_V = 1, BONG_NHIP = .1;
+  const DUA_L = 1200, NR_L = 1000, NR_GIONG = 20261222, BONG_V = 1, BONG_NHIP = .1;
+  /* Vàng: Đua cá theo hạng ở từng mức đối thủ, Nước rút theo giây. Bơi quá DUA_CHAM giây thì không có thưởng (buông tay cũng trôi tới đích sau khoảng 107 giây). */
+  const GOLD = [[2, 1, 1, 1], [3, 2, 1, 1], [5, 3, 2, 1]], DUA_CHAM = 90, NR_MOC = [{giay: 75, gold: 1}, {giay: 50, gold: 2}, {giay: 38, gold: 3}];
+  const nrVang = ms => NR_MOC.reduce((a, m) => ms <= m.giay * 1000 ? m.gold : a, 0);
   const VUNG = [['reef', 'cave', 'current', 'reef'], ['reef', 'current', 'wreck', 'cave'], ['current', 'reef', 'abyss', 'wreck'], ['cave', 'wreck', 'current', 'reef'], ['reef', 'abyss', 'cave', 'current']];
   /* tay bơi của cá máy: rt giây thấy và phản ứng, miss tỉ lệ bỏ sót, khon 0..1 biết dùng luật đua (cua sát góc, đổi làn sát nút, núp sau đuôi). Không con nào được chỉnh tốc độ giữa cuộc. */
   const TAY = [
@@ -100,19 +103,15 @@
   function bongDoc(o) { return o && o.v === BONG_V && o.ms > 0 && Array.isArray(o.d) && o.d.length > 30 && o.d.length % 3 === 0 && o.d.every(Number.isFinite) ? o : null; }
 
   /* ---------- kết quả: cộng thống kê, trao Vàng ---------- */
-  function conThuong(save, day) { return save.dua.day === day ? Math.max(0, TRAN_THUONG - save.dua.an) : TRAN_THUONG; }
   function ketThuc(save, d, day) {                              // gọi một lần khi người chơi đã về đích
-    const g = d.g, r = {hang: 1, vang: 0, ms: Math.round(g.tDich * 1000), cu: save.nr, moi: false, het: false, tran: false};
+    const g = d.g, r = {hang: 1, vang: 0, ms: Math.round(g.tDich * 1000), cu: save.nr, moi: false, tran: false};
+    const thuong = muon => { r.vang = R.traVang(save, muon, day); r.tran = r.vang < muon; return r; };
     if (d.xongSo) return r; d.xongSo = true; R.rollDay(save, day);
     save.games++; save.pearls += g.pearls; save.dist += Math.floor(d.L); save.near += g.near || 0;
-    if (d.che === 'nr') { if (!save.nr || r.ms < save.nr) { save.nr = r.ms; r.moi = true; r.bong = {v: BONG_V, ms: r.ms, d: d.ghi.slice()}; } return r; }
+    if (d.che === 'nr') { if (!save.nr || r.ms < save.nr) { save.nr = r.ms; r.moi = true; r.bong = {v: BONG_V, ms: r.ms, d: d.ghi.slice()}; } return thuong(nrVang(r.ms)); }
     r.bang = bang(d); r.hang = r.bang.findIndex(x => x.toi) + 1; save.dua.tran++;
-    if (r.hang !== 1) return r; save.dua.thang[d.cap]++;
-    if (save.dua.day !== day) { save.dua.day = day; save.dua.an = 0; }
-    if (save.dua.an >= TRAN_THUONG) { r.het = true; return r; }
-    r.vang = Math.max(0, Math.min(GOLD[d.cap], R.DAILY_GOLD_CAP - save.goldToday)); r.tran = r.vang < GOLD[d.cap];
-    if (r.vang > 0) { save.dua.an++; save.goldToday += r.vang; save.gold += r.vang; }
-    return r;
+    if (r.hang === 1) save.dua.thang[d.cap]++;
+    return thuong(g.tDich <= DUA_CHAM ? GOLD[d.cap][r.hang - 1] : 0);
   }
-  return {DUA_L, NR_L, GOLD, TRAN_THUONG, TAY, duong, caBoi, lai, hutDuoi, tao, buoc, bang, cao, bongLuc, bongQua, bongDoc, conThuong, ketThuc};
+  return {DUA_L, NR_L, GOLD, DUA_CHAM, NR_MOC, nrVang, TAY, duong, caBoi, lai, hutDuoi, tao, buoc, bang, cao, bongLuc, bongQua, bongDoc, ketThuc};
 });

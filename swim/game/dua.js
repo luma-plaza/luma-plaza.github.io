@@ -1,6 +1,6 @@
 /* LUMA SWIM — Đua cá và Nước rút: cá đối thủ, bóng mờ, vạch đích, bảng hạng trong ván, bảng kết quả. Luật ở core/dua.js; sơ đồ các tệp ở đầu swim.js. */
 import * as THREE from 'three';
-import { S, R, $, save, persist, addGold, fmt, lsJ, lsSet, calm, todayIso, Snd, buzz, musicSet, beep } from 'swim/chung';
+import { S, R, $, save, persist, nhanVang, dongVang, fmt, lsJ, lsSet, calm, todayIso, Snd, buzz, musicSet, beep } from 'swim/chung';
 import { world, renderer, stage } from 'swim/canh';
 import { shadowTex } from 'swim/vat';
 import { dungCa, napTruoc } from 'swim/ca-loai';
@@ -102,7 +102,7 @@ function suKien(ev) {
   return false;
 }
 function ketQua() {
-  const d = S.dua, g = d.g; if (S.mode === 'over') return; S.mode = 'over'; musicSet(true, true); const r = D.ketThuc(save, d, todayIso()); if (r.bong) lsSet(K_BONG, r.bong); persist(); if (r.vang > 0) { addGold(r.vang); Snd('gold'); if (window.LumaGold) LumaGold.gain(r.vang, {from: {x: innerWidth / 2, y: innerHeight * .5}}); }
+  const d = S.dua, g = d.g; if (S.mode === 'over') return; S.mode = 'over'; musicSet(true, true); const r = D.ketThuc(save, d, todayIso()); if (r.bong) lsSet(K_BONG, r.bong); persist(); nhanVang(r.vang);
   const it = (ic, v, t) => '<div title="' + t + '" aria-label="' + t + ': ' + v + '">' + LpIc(ic) + '<b>' + v + '</b></div>';
   const icon = '<div class="endIcons">' + it('near', g.near || 0, 'Né sát nút') + it('bolt', g.nLuot || 0, 'Số lần lướt') + (d.che === 'nr' ? '' : it('fish', giay(g.nHut || 0, 1), 'Số giây hút đuôi')) + it('skull', g.hits || 0, 'Số lần va') + '</div>';
   const nut = '<button class="btnGold" id="goBtn">' + (d.che === 'nr' ? 'BƠI LẠI' : 'ĐUA TIẾP') + '</button><div class="rdyMore"><button type="button" id="choBtn">Đổi chế độ</button><button type="button" id="homeBtn">' + LpIc('home') + ' Về Plaza</button></div>';
@@ -110,11 +110,11 @@ function ketQua() {
   if (d.che === 'nr') {
     const c = r.cu ? (r.ms - r.cu) / 1000 : 0;
     html = '<p class="endTag' + (r.moi ? ' rec' : '') + '">' + (r.moi ? 'Kỷ lục mới' : 'Nước rút') + '</p><div class="endBig"><span>' + giay(r.ms / 1000) + '</span><small>giây</small></div><p class="endSub">' +
-      (!r.cu ? 'Lần sau bóng mờ của bạn sẽ bơi cùng' : r.moi ? 'Nhanh hơn <b>' + giay(-c) + '</b> giây' : 'Còn chậm <b>' + giay(c) + '</b> giây so với kỷ lục') + '</p>' + icon;
+      (!r.cu ? 'Lần sau bóng mờ của bạn sẽ bơi cùng' : r.moi ? 'Nhanh hơn <b>' + giay(-c) + '</b> giây' : 'Còn chậm <b>' + giay(c) + '</b> giây so với kỷ lục') + '</p>' + dongVang(r, 'Bơi dưới ' + D.NR_MOC[0].giay + ' giây để có Vàng') + icon;
   } else {
-    const t0 = r.bang[0].t, con = D.conThuong(save, todayIso());
+    const t0 = r.bang[0].t;
     html = '<p class="endTag' + (r.hang === 1 ? ' rec' : '') + '">' + (r.hang === 1 ? 'Về nhất' : 'Về thứ ' + r.hang) + '</p><ol class="duaBang">' + r.bang.map((x, i) => '<li class="' + (x.toi ? 'toi' : '') + '"><i>' + (i + 1) + '</i><u style="--c:' + MAU[x.toi ? pickId() : x.loai] + '"></u><span' + (x.toi ? '>Bạn' : ' data-noi18n>' + x.ten) + '</span><b>' + (i ? '+' + giay(x.t - t0) : giay(x.t)) + '</b></li>').join('') + '</ol>' +
-      '<p class="endSub">' + (r.vang ? '<b class="duaV">+' + r.vang + '<i class="cdV"></i></b>' : r.het ? 'Hôm nay đã nhận đủ 3 trận có thưởng' : r.tran ? 'Hôm nay đã đủ trần Vàng của Swim' : con ? 'Về nhất để nhận ' + D.GOLD[d.cap] + ' Vàng' : 'Hôm nay đã nhận đủ 3 trận có thưởng') + '</p>' + icon;
+      dongVang(r, 'Về đích dưới ' + D.DUA_CHAM + ' giây để có Vàng') + icon;
   }
   overlay(html + nut + (window.LumaGoiY ? LumaGoiY.html('swim') : '')); updateHud();
   $('goBtn').onclick = () => S.start(); $('choBtn').onclick = () => S.veCho(); $('homeBtn').onclick = () => LumaScene.go('../index.html'); if (S.bangDo) S.bangDo();

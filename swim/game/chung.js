@@ -49,4 +49,7 @@ const buzz = ms => { if (prefs().hap && navigator.vibrate && (!navigator.userAct
 /* ---------- vòng chơi ---------- */
 S.g = null, S.mode = 'ready', S.last = 0, S.shake = 0, S.blink = 0;
 
-export { $, R, calm, lsJ, prefs, save, beep, fmt, readWallet, setPref, lsSet, unlock, musicSet, todayIso, persist, Snd, buzz, addGold, bgmOn, Q };
+/* Vàng cuối ván của Đua cá, Nước rút, Hành trình, Săn ngọc: cộng ví kèm hiệu ứng; và dòng thưởng trên màn kết quả (nhac: câu nhắc khi không có Vàng) */
+function nhanVang(n) { if (n > 0) { addGold(n); Snd('gold'); if (window.LumaGold) LumaGold.gain(n, {from: {x: innerWidth / 2, y: innerHeight * .5}}); } }
+const dongVang = (r, nhac) => '<p class="endSub">' + (r.vang ? '<b class="duaV">+' + r.vang + '<i class="cdV"></i></b>' : r.no ? 'Hôm nay đã đủ trần Vàng, phần còn lại nhận lần sau' : r.tran ? 'Hôm nay đã đủ trần Vàng của Swim' : nhac || '&nbsp;') + '</p>';
+export { nhanVang, dongVang, $, R, calm, lsJ, prefs, save, beep, fmt, readWallet, setPref, lsSet, unlock, musicSet, todayIso, persist, Snd, buzz, addGold, bgmOn, Q };

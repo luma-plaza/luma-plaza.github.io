@@ -379,7 +379,7 @@ html body #overlay #cdInfo p.mo{color:#a9c8dc}
 .duaMuc{display:flex;justify-content:center;gap:4px}
 html body #overlay#overlay#overlay#overlay .duaMuc button:not(#_#_#_#_#_){display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:88px;min-height:44px;margin:0;padding:0 8px!important;background:none!important;box-shadow:none!important;opacity:1!important;font:700 16px/1 var(--font)!important;color:#a9c8dc!important;text-decoration:none!important;text-shadow:0 1px 3px #000}
 html body #overlay#overlay#overlay#overlay .duaMuc button.on:not(#_#_#_#_#_){color:#ffe9a3!important;font-weight:800!important;text-shadow:0 1px 3px #000,0 0 14px rgba(242,187,72,.8)}
-.duaMuc .cdV{display:inline-flex;align-items:center;font:800 14px/1 var(--display);font-style:normal;color:#ffe9a3}.duaMuc .cdV::after{content:'';width:15px;height:15px;margin-left:2px;background:url(../../img/gold.webp) center/contain no-repeat}
+.duaMuc .cdV,#cdInfo .to .cdV{display:inline-flex;align-items:center;font:800 14px/1 var(--display);font-style:normal;color:#ffe9a3}.duaMuc .cdV::after,#cdInfo .to .cdV::after{content:'';width:15px;height:15px;margin-left:2px;background:url(../../img/gold.webp) center/contain no-repeat}
 .duaMuc button:not(.on) .cdV{opacity:.6}
 
 /* ---------- bản 4: trong ván đua ---------- */
