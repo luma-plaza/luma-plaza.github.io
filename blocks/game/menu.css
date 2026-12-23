@@ -35,7 +35,7 @@ html body #overlay #modeInfo{width:100%;max-width:360px;margin:0 auto;height:154
 html body #overlay #modeInfo .rdySub{font-size:15px;color:#e3dcf4;margin:2px 0 6px}
 html body #overlay #modeInfo .rdyMeta{font-size:15px;margin:4px 0}
 html body #overlay #modeInfo .rdyDay{margin:4px 0 0}
-html body #overlay .mocs{display:grid;grid-template-columns:repeat(4,1fr);margin-top:8px}
+html body #overlay .mocs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin-top:8px}
 html body #overlay .mocs div{display:grid;justify-items:center;gap:3px}
 html body #overlay .mocs b{display:flex;align-items:center;gap:3px;font:800 15px/1 var(--display);color:#ffe9a3}
 html body #overlay .mocs i{width:16px;height:16px;background:url(../../img/gold.webp) center/contain no-repeat}

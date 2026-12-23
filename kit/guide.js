@@ -116,7 +116,7 @@
 
   /* ---------- trang game con: đánh dấu đã ghé + mẹo lần đầu ---------- */
   var TIPS = {
-    blocks: ['blocks', 'Xếp khối nhận Vàng', 'Chạm để xoay, kéo ngang để dời, vuốt nhanh xuống để thả. Đạt mốc điểm trong một ván là nhận Vàng ngay (tối đa 35 Vàng mỗi ngày).'],
+    blocks: ['blocks', 'Xếp khối nhận Vàng', 'Chạm để xoay, kéo ngang để dời, vuốt nhanh xuống để thả. Đạt mốc điểm trong một ván là nhận Vàng ngay (tối đa 100 Vàng mỗi ngày).'],
     reef: ['reef', 'Nuôi cá kiếm Vàng', 'Vào Cửa hàng mua cá và thức ăn, cho cá ăn cho lớn, rồi bán hoặc giao Đơn hàng lấy Vàng. Chạm vào con cá để xem nó còn bao lâu nữa lớn.'],
     swim: ['swim', 'Bơi né lưới', 'Vuốt trái/phải để đổi làn, vuốt lên để nhảy qua san hô, vuốt xuống để lặn dưới lưới. Càng bơi xa càng nhiều Vàng.'],
     card: ['card', 'Chơi bài Poker', 'Chọn bàn, ngồi vào ghế trống rồi bấm BỎ, XEM, THEO hay TỐ. Chip dùng ở đây; hết Chip thì chạm số Vàng ở sảnh Card để đổi.']

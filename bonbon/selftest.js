@@ -348,19 +348,19 @@ test('thử thách ngày: thắng lần đầu +3 Vàng, chơi lại chỉ giữ
   assert.strictEqual(M.normalizeSave({daily: 'rác'}).daily, undefined);
 });
 
-test('Vàng theo sao mới: 3 sao lần đầu = 3 Vàng, chơi lại chỉ tính sao tăng, trần 35/ngày', () => {
+test('Vàng theo sao mới: 3 sao lần đầu = 3 Vàng, chơi lại chỉ tính sao tăng, trần 100/ngày', () => {
   const s = M.newSave();
   assert.strictEqual(M.claimLevel(s, 'L1', 2, 'd1').gold, 2);
   assert.strictEqual(M.claimLevel(s, 'L1', 1, 'd1').gold, 0);
   assert.strictEqual(M.claimLevel(s, 'L1', 3, 'd1').gold, 1);
-  s.goldToday = 34;
+  s.goldToday = 99;
   assert.strictEqual(M.claimLevel(s, 'L2', 3, 'd1').gold, 1);
   assert.strictEqual(s.levels.L2, 3);
   assert.strictEqual(M.claimLevel(s, 'L3', 3, 'd2').gold, 3);
 });
 test('normalizeSave lọc dữ liệu hỏng; màn mở khóa theo thứ tự', () => {
   const s = M.normalizeSave({levels: {L1: 9, L2: 2, L3: 'x'}, goldToday: 999, day: 5});
-  assert.deepStrictEqual(s.levels, {L2: 2}); assert.strictEqual(s.goldToday, 35); assert.strictEqual(s.day, '');
+  assert.deepStrictEqual(s.levels, {L2: 2}); assert.strictEqual(s.goldToday, 100); assert.strictEqual(s.day, '');
   assert.ok(M.unlocked(s, LEVELS, 0)); assert.ok(!M.unlocked(s, LEVELS, 1)); assert.ok(M.unlocked(s, LEVELS, 2));
 });
 

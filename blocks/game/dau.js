@@ -72,7 +72,7 @@
   function phong() {
     const b = foe(), a = S && S.p[S.me], ds = b || !FL() ? [] : FL().list().slice().sort((x, y) => (y.on ? 1 : 0) - (x.on ? 1 : 0)).slice(0, 20);
     const cuon = $('dauDs') ? $('dauDs').scrollTop : 0;
-    const than = (b ? '<p class="rdySub">Hai người nhận <b>cùng một dãy khối</b>, càng lâu rơi càng nhanh</p><p class="rdyMeta">Xóa hàng để gửi rác, ai đầy bàn trước là thua · không có Vàng</p>'
+    const than = (b ? '<p class="rdySub">Hai người nhận <b>cùng một dãy khối</b>, càng lâu rơi càng nhanh</p><p class="rdyMeta">Xóa hàng để gửi rác, ai đầy bàn trước là thua · thắng +3, thua +1 Vàng</p>'
         : ds.length ? '<div class="dauDs" id="dauDs">' + ds.map(f => '<div class="dauR"><i class="dauAv" style="background-image:url(' + esc(avt(f.av)) + ')"></i><p><b data-noi18n>' + esc(f.name) + '</b><small' + (f.on ? ' class="on"' : '') + ' data-noi18n>' + esc(f.on ? FL().doing(f) : T('Ngoại tuyến')) + '</small></p><button type="button" data-c="' + esc(f.code) + '"' + (moi.has(f.code) || !S ? ' disabled' : '') + '>' + (moi.has(f.code) ? 'Đã mời' : 'Mời') + '</button></div>').join('') + '</div>'
           : '<p class="rdySub">Gửi link cho bạn, chạm vào là đấu ngay, không cần kết bạn trước</p>') +
       (!b ? '<button class="btnGold" id="dauLink"' + (S ? '' : ' disabled') + '>GỬI LINK MỜI</button>' : a.rd ? '<p class="dauCho">Đang chờ đối thủ sẵn sàng…</p>' : '<button class="btnGold" id="dauGo">SẴN SÀNG</button>') +

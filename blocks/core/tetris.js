@@ -44,19 +44,20 @@
   const SPIN_POINTS = [400, 800, 1200, 1600];       // T-spin 0/1/2/3 hàng (nhân cấp)
   const MINI_POINTS = [100, 200, 400, 400];         // T-spin Mini
   const PERFECT_CLEAR = 1500;
-  /* Chế độ chơi. Chỉ Marathon cho Vàng (Vàng là tiền quý chung cả Plaza). */
+  /* Chế độ chơi. gold: trả Vàng ngay khi đạt mốc trong ván (goldOf). Đấu bot, đấu bạn trả khi xong ván (claimMatch). Hướng dẫn không có Vàng. */
   const SPRINT_LINES = 40, ULTRA_TIME = 120, ZEN_RESCUE_ROWS = 10;
   const MODES = {
     marathon: {name: 'Marathon', gold: true},
-    sprint: {name: 'Sprint 40 hàng', goal: SPRINT_LINES, fixedLevel: true},
-    ultra: {name: 'Ultra 2 phút', time: ULTRA_TIME},
-    zen: {name: 'Thư giãn', fixedLevel: true, noLose: true},
+    sprint: {name: 'Sprint 40 hàng', goal: SPRINT_LINES, fixedLevel: true, gold: true},
+    ultra: {name: 'Ultra 2 phút', time: ULTRA_TIME, gold: true},
+    zen: {name: 'Thư giãn', fixedLevel: true, noLose: true, gold: true},
     daily: {name: 'Thử thách ngày', gold: true},
     learn: {name: 'Hướng dẫn', fixedLevel: true},
     versus: {name: 'Đấu bot'},
-    duel: {name: 'Đấu bạn'}                              // hai người online, không có Vàng (game/dau.js)
+    duel: {name: 'Đấu bạn'}                              // hai người online (game/dau.js)
   };
-  const VS_GOLD = [1, 2, 3], VS_WINS_PER_DAY = 3;      // thắng bot Dễ/Vừa/Khó → Vàng; tối đa 3 trận có thưởng mỗi ngày
+  /* Vàng trận đấu (Sếp duyệt 23/12/2026): thắng bot Dễ/Vừa/Khó, thắng bạn; thua vẫn có an ủi. Trần trận mỗi ngày và số hàng tối thiểu để không cày bằng cách vào rồi thua. */
+  const VS_GOLD = [2, 3, 5], VS_PER_DAY = 5, DUEL_GOLD = 3, DUEL_PER_DAY = 3, LOSE_GOLD = 1, MATCH_MIN_LINES = 10;
   const DUEL_LEVEL_SEC = 20;                           // đấu bạn: cứ 20 giây lên ít nhất một cấp, để ván không kéo dài mãi
   const GARBAGE_ID = 8, GARBAGE_MAX_PER_LOCK = 8;
   /* Bộ sinh số ngẫu nhiên theo hạt giống (chỉ dùng số nguyên: hai máy cho cùng một dãy khối). */
@@ -77,9 +78,15 @@
     {score: 1500, gold: 1},
     {score: 4000, gold: 2},
     {score: 8000, gold: 3},
-    {score: 15000, gold: 4}
+    {score: 15000, gold: 4},
+    {score: 30000, gold: 5},
+    {score: 60000, gold: 6}
   ];
-  const DAILY_GOLD_CAP = 35;
+  const DAILY_TIERS = REWARD_TIERS.map(t => ({score: t.score, gold: t.gold * 2}));      // Thử thách ngày: một lượt mỗi ngày nên gấp đôi
+  const ULTRA_TIERS = [{score: 3000, gold: 1}, {score: 8000, gold: 2}, {score: 20000, gold: 3}, {score: 40000, gold: 4}];
+  const SPRINT_HALF = 20, SPRINT_HALF_GOLD = 1, SPRINT_DONE = 2, SPRINT_FAST = [{under: 150, gold: 3}, {under: 90, gold: 4}];      // giây
+  const ZEN_LINES = 25, ZEN_GOLD_PER_DAY = 10;       // Thư giãn không thua được nên trả chậm và có trần riêng
+  const DAILY_GOLD_CAP = 100;                        // Sếp nâng từ 35 ngày 23/12/2026
 
   function collides(board, kind, rot, x, y) {
     for (const [cx, cy] of SHAPES[kind][rot]) {
@@ -376,17 +383,15 @@
   function lessonStart(g, n) { g.lesson = n; LESSONS[n].setup(g); g.noGravity = true; return g; }
 
   /* ---------- Vàng ---------- */
-  const tierGold = score => REWARD_TIERS.reduce((best, t) => score >= t.score ? t.gold : best, 0);
-  const nextTier = score => REWARD_TIERS.find(t => score < t.score) || null;
   /* Khung bàn: đồ trang trí mua một lần bằng Vàng (giá tạm, chờ Sếp chốt). active = '' là bàn gọn mặc định. */
   const FRAMES = [{id: 'amethyst', name: 'Khung Thạch Anh Tím', cost: 25}];
   /* Bộ ngọc: đồ trang trí mua một lần bằng Vàng; skin '' là ngọc mặc định miễn phí. */
   const SKINS = [{id: 'neon', name: 'Ngọc Neon', cost: 30}, {id: 'metal', name: 'Ngọc Kim Loại', cost: 40}];
-  const newSave = () => ({v: 2, skins: [], skin: '', learned: 0, tetris: 0, spins: 0, vs: {w: [0, 0, 0], l: [0, 0, 0]}, duel: {w: 0, l: 0}, records: {sprint: 0, ultra: 0, daily: {day: '', score: 0, lines: 0, done: false, started: false}}, best: 0, day: '', goldToday: 0, vsWinsToday: 0, games: 0, lines: 0, gold: 0, frames: [], frame: ''});
+  const newSave = () => ({v: 2, skins: [], skin: '', learned: 0, tetris: 0, spins: 0, vs: {w: [0, 0, 0], l: [0, 0, 0]}, duel: {w: 0, l: 0}, records: {sprint: 0, ultra: 0, daily: {day: '', score: 0, lines: 0, done: false, started: false}}, best: 0, day: '', goldToday: 0, vsToday: 0, duelToday: 0, zenToday: 0, games: 0, lines: 0, gold: 0, frames: [], frame: ''});
   function normalizeSave(o) {
     const s = newSave(), n = v => Math.max(0, Math.floor(Number(v) || 0));
     if (o && typeof o === 'object') {
-      s.best = n(o.best); s.goldToday = n(o.goldToday); s.vsWinsToday = n(o.vsWinsToday); s.games = n(o.games); s.lines = n(o.lines); s.gold = n(o.gold);
+      s.best = n(o.best); s.goldToday = n(o.goldToday); s.vsToday = n(o.vsToday === undefined ? o.vsWinsToday : o.vsToday); s.duelToday = n(o.duelToday); s.zenToday = n(o.zenToday); s.games = n(o.games); s.lines = n(o.lines); s.gold = n(o.gold);
       s.day = typeof o.day === 'string' ? o.day : '';
       s.frames = FRAMES.map(f => f.id).filter(id => Array.isArray(o.frames) && o.frames.includes(id));
       s.frame = s.frames.includes(o.frame) ? o.frame : '';
@@ -425,31 +430,64 @@
     return true;
   }
   function rollDay(save, day) {
-    if (save.day !== day) { save.day = day; save.goldToday = 0; save.vsWinsToday = 0; }
+    if (save.day !== day) { save.day = day; save.goldToday = 0; save.vsToday = 0; save.duelToday = 0; save.zenToday = 0; }
     return save;
   }
-  /* Gọi sau mỗi lần khối khóa: trả số Vàng được cộng thêm ngay (có thể 0). */
+  const tierOf = (tiers, v) => tiers.reduce((best, t) => v >= t.score ? t.gold : best, 0);
+  const tiersOf = mode => mode === 'marathon' ? REWARD_TIERS : mode === 'daily' ? DAILY_TIERS : mode === 'ultra' ? ULTRA_TIERS : null;
+  const sprintGold = time => SPRINT_FAST.reduce((best, t) => time < t.under ? Math.max(best, t.gold) : best, SPRINT_DONE);
+  /* Tổng Vàng ván này đã đạt (chưa xét trần ngày). Đấu bot, đấu bạn trả một lần khi xong ván: claimMatch. */
+  function goldOf(g) {
+    const tiers = tiersOf(g.mode);
+    if (tiers) return tierOf(tiers, g.score);
+    if (g.mode === 'sprint') return g.won ? sprintGold(g.stats.time) : g.lines >= SPRINT_HALF ? SPRINT_HALF_GOLD : 0;
+    if (g.mode === 'zen') return Math.floor(g.lines / ZEN_LINES);
+    return 0;
+  }
+  /* Mốc kế tiếp cho giao diện: {at, prev, now, unit, add} hoặc null (hết mốc, hoặc chế độ trả một lần). */
+  function nextGoal(g) {
+    const tiers = tiersOf(g.mode), have = goldOf(g);
+    if (tiers) {
+      const k = tiers.findIndex(t => g.score < t.score);
+      return k < 0 ? null : {at: tiers[k].score, prev: k ? tiers[k - 1].score : 0, now: g.score, unit: 'score', add: tiers[k].gold - have};
+    }
+    if (g.mode === 'sprint') {
+      if (g.won) return null;
+      return g.lines < SPRINT_HALF ? {at: SPRINT_HALF, prev: 0, now: g.lines, unit: 'lines', add: SPRINT_HALF_GOLD}
+        : {at: SPRINT_LINES, prev: SPRINT_HALF, now: g.lines, unit: 'lines', add: sprintGold(g.stats.time) - SPRINT_HALF_GOLD};
+    }
+    if (g.mode === 'zen') return {at: (have + 1) * ZEN_LINES, prev: have * ZEN_LINES, now: g.lines, unit: 'lines', add: 1};
+    return null;
+  }
+  const capLeft = save => Math.max(0, DAILY_GOLD_CAP - save.goldToday);
+  function pay(save, want, room) {
+    const granted = Math.max(0, Math.min(want, room));
+    save.goldToday += granted; save.gold += granted;
+    return granted;
+  }
+  /* Gọi sau mỗi lần khối khóa và lúc hết ván: trả số Vàng được cộng thêm ngay (có thể 0). */
   function claim(save, g, day) {
     rollDay(save, day);
-    if (!MODES[g.mode].gold) return {granted: 0, wanted: 0, left: Math.max(0, DAILY_GOLD_CAP - save.goldToday)};
-    const want = tierGold(g.score) - g.claimed;
-    if (want <= 0) return {granted: 0, wanted: 0, left: Math.max(0, DAILY_GOLD_CAP - save.goldToday)};
+    const want = MODES[g.mode].gold ? goldOf(g) - g.claimed : 0;
+    if (want <= 0) return {granted: 0, wanted: 0, left: capLeft(save)};
     g.claimed += want;
-    const granted = Math.max(0, Math.min(want, DAILY_GOLD_CAP - save.goldToday));
-    save.goldToday += granted; save.gold += granted;
-    return {granted, wanted: want, left: DAILY_GOLD_CAP - save.goldToday};
+    const zen = g.mode === 'zen', granted = pay(save, want, zen ? Math.min(capLeft(save), ZEN_GOLD_PER_DAY - save.zenToday) : capLeft(save));
+    if (zen) save.zenToday += granted;
+    return {granted, wanted: want, left: capLeft(save), zenFull: zen && save.zenToday >= ZEN_GOLD_PER_DAY};
   }
-  /* Đấu bot: thắng thì nhận Vàng theo mức bot, tối đa 3 trận có thưởng/ngày, nằm trong trần Vàng ngày chung. Gọi một lần khi ván kết thúc. */
-  function claimVersus(save, g, day) {
+  /* Đấu bot, đấu bạn: gọi MỘT lần khi ván kết thúc. Thắng theo mức, thua được an ủi; phải tự xóa đủ MATCH_MIN_LINES hàng (few) và còn trận thưởng trong ngày (full). */
+  const matchKind = mode => mode === 'versus' ? {key: 'vsToday', max: VS_PER_DAY} : mode === 'duel' ? {key: 'duelToday', max: DUEL_PER_DAY} : null;
+  const matchLeft = (save, mode) => { const k = matchKind(mode); return k ? Math.max(0, k.max - save[k.key]) : 0; };
+  const matchWin = (mode, botLevel) => mode === 'duel' ? DUEL_GOLD : VS_GOLD[Math.max(0, Math.min(2, botLevel | 0))];
+  function claimMatch(save, g, day) {
     rollDay(save, day);
-    const left0 = Math.max(0, DAILY_GOLD_CAP - save.goldToday);
-    if (g.mode !== 'versus' || !g.won) return {granted: 0, wanted: 0, left: left0};
-    if (save.vsWinsToday >= VS_WINS_PER_DAY) return {granted: 0, wanted: 0, left: left0, full: true};
-    const want = VS_GOLD[Math.max(0, Math.min(2, g.botLevel | 0))];
-    save.vsWinsToday++;
-    const granted = Math.min(want, left0);
-    save.goldToday += granted; save.gold += granted;
-    return {granted, wanted: want, left: DAILY_GOLD_CAP - save.goldToday};
+    const k = matchKind(g.mode), none = {granted: 0, wanted: 0, left: capLeft(save)};
+    if (!k) return none;
+    if (!matchLeft(save, g.mode)) return Object.assign(none, {full: true});
+    if (g.lines < MATCH_MIN_LINES) return Object.assign(none, {few: true});
+    const want = g.won ? matchWin(g.mode, g.botLevel) : LOSE_GOLD;
+    save[k.key]++;
+    return {granted: pay(save, want, capLeft(save)), wanted: want, left: capLeft(save)};
   }
   /* Cập nhật kỷ lục theo chế độ; trả {record} cho giao diện báo "Kỷ lục mới". */
   function endGame(save, g) {
@@ -482,7 +520,7 @@
   return {
     COLS, ROWS, HIDDEN, TOTAL, KINDS, SHAPES, LOCK_DELAY, LOCK_RESETS, CLEAR_TIME, REWARD_TIERS, DAILY_GOLD_CAP,
     newGame, spawn, moveH, rotate, stepDown, hardDrop, holdPiece, tick, ghostY, gravity, drain, collides,
-    GARBAGE_ID, addGarbage, attackOf, VS_GOLD, VS_WINS_PER_DAY, claimVersus, LESSONS, lessonStart, MODES, SPRINT_LINES, ULTRA_TIME, seededRng, lockDelay, lockResets, dailyAvailable, dailyStart,
-    tierGold, nextTier, newSave, normalizeSave, rollDay, claim, endGame, FRAMES, buyFrame, setFrame, SKINS, buySkin, setSkin
+    GARBAGE_ID, addGarbage, attackOf, VS_GOLD, VS_PER_DAY, DUEL_GOLD, DUEL_PER_DAY, LOSE_GOLD, MATCH_MIN_LINES, matchLeft, matchWin, claimMatch, LESSONS, lessonStart, MODES, SPRINT_LINES, ULTRA_TIME, seededRng, lockDelay, lockResets, dailyAvailable, dailyStart,
+    DAILY_TIERS, ULTRA_TIERS, SPRINT_HALF, SPRINT_HALF_GOLD, SPRINT_DONE, SPRINT_FAST, ZEN_LINES, ZEN_GOLD_PER_DAY, tiersOf, goldOf, nextGoal, newSave, normalizeSave, rollDay, claim, endGame, FRAMES, buyFrame, setFrame, SKINS, buySkin, setSkin
   };
 });
