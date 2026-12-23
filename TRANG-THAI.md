@@ -2,7 +2,7 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 23/12/2026, bởi Claude; web `lpz-v374`, Card `lp-v167`; máy chủ `c4cd1360`, bản liền trước `21262ffc`)
+## Hiện tại (cập nhật 23/12/2026, bởi Claude; web `lpz-v375`, Card `lp-v168`; máy chủ `c4cd1360`, bản liền trước `21262ffc`)
 
 - **Mục tiêu đang theo**: nghe Sếp chơi thử rồi chỉnh. Mục tiêu lớn: `docs/KE-HOACH-AAA.md`. Phiên Opus điều hành, việc model nhỏ làm tốt thì giao phiên phụ Sonnet.
 - **Lên web 23/12, `lpz-v373`** (Card `lp-v166`; máy chủ giữ nguyên): **Bảng điểm mới**, chỉ so với bạn bè: đủ 5 game, bục top 3, khung và huy hiệu rank, chạm bạn mở thẻ, hàng của mình ghim ở đáy kèm hơn kém và nút vào game. Mã `paintBoard` ở `plaza/plaza.js`, thiết kế `docs/superpowers/specs/2026-12-23-bang-diem-design.md`. Kiểm: `node tools/thu-bang-diem.js <ảnh> [390x844] [vi|en] [lệch-cổng]` ba cỡ, `npm test`, `thu-back` plaza và bang-3d, `thu-chat` 360, `thu-nhan-giu`, `thu-offline`, `dem-nut-vang` bangdiem: đạt. Chưa thử điện thoại thật.
@@ -14,6 +14,7 @@
   - Sửa kèm: Đấu đầu bếp có nút Chơi tiếp khi trận còn dở; hộp Nhập mã mời ở Card đóng khi chạm ra ngoài; thiếu Vàng khi mua ở Shop Card thì Back về đúng món đang xem.
   - Đã kiểm: `npm test`, `thu-back` (49 mục), `thu-shop`, `thu-offline`, `thu-chat` 360, `thu-hoat-dong` 390, `thu-nhan-giu`, `thu-xem` fish và bonbon, audit-ui ba cỡ. Sau khi gộp chữ 3D chạy lại `npm test`, 9 mục `thu-back` của sảnh, `thu-offline` từ bản v370, soi Sảnh 3D ba cỡ: đạt. Trên web thật: vào Sảnh 3D, sang Blocks, Back về sảnh, không lỗi.
   - `thu-xem doi` hỏng 4 dòng là lỗi giả: bài thử chưa từng có mục `doi`, đã sửa cho dừng khi gõ tên lạ (nhánh `xem-doi`). `thu-xem` ds và blocks,bonbon đạt. Còn hở: chưa có bài thử nào cho xem bạn đang **đấu** Blocks 1-1; `thu-duong` chưa đi hết mọi ngả ở Plaza và Card; chưa thử điện thoại thật.
+- **Lên web 23/12, `lpz-v375`** (Card `lp-v168`, nhánh `xem-da-mat`, không đổi máy chủ): xem bạn chơi bản 2: game gần kín màn, chat chữ nổi, kết ván theo từng game, cổ vũ có tên, chuyển sang bạn khác, nút vào chơi cùng (Vào bàn, Xin vào bàn, Đấu 1-1). Thiết kế: `docs/KE-HOACH-XEM-BAN-2.md`. Đã qua `npm test`, `thu-offline`, `thu-xem` (mục mới `doi`, `cung`); chưa thử điện thoại thật. **Phiên đang sửa dở ở thư mục chính: `origin/master` đã có `lpz-v375`, gộp nó trước rồi mới tăng số bản (từ `lpz-v376`, `lp-v169`).**
 - **Đang dở**: không có.
 - **Lên web và máy chủ 23/12, `lpz-v374`** (Card `lp-v167`): Shop Plaza: giá trọn bộ giảm 20% trên giá mua lẻ của ngày đó (`bundlePrice(s, id, day)`; Vườn đêm 339, Cung điện 2.040 trong thời gian giá ra mắt); hàng mới gắn nhãn "Mới", -20% chỉ ở món giảm giá tuần; quà chào mừng lên đầu tab Nổi bật; nhãn không đè ảnh nội thất và thú nuôi. Kiểm: đủ `npm test`, `thu-shop` hai phần, `thu-back` poker-shop, `thu-offline`, `dem-nut-vang` shopplaza, audit-ui ba cỡ: đạt; đã mở lại Shop trên trang thật, chưa mua thử bằng tài khoản thật.
 - **Chờ Sếp**:
