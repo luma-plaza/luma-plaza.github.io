@@ -79,7 +79,7 @@ button.pri{color:var(--gray-0);font-weight:700;text-shadow:0 1px 1px rgba(var(--
   box-shadow:inset 0 1px 0 rgba(var(--orange-2-rgb),.35),inset 0 -3px 0 rgba(var(--red-9-rgb),.35),0 4px 14px rgba(var(--red-6-rgb),.35)}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
 .btns>button{flex:1}
-.linkbtn{all:unset;cursor:pointer;display:block;margin:10px auto 0;font-size:12px;color:var(--mut);text-decoration:underline;text-underline-offset:2px}
+.linkbtn{all:unset;cursor:pointer;display:block;margin:10px auto 0;font-size:var(--t2);color:var(--mut);text-decoration:underline;text-underline-offset:2px}
 .linkbtn.warn{color:var(--red-3)}
 
 /* ---------- bảng (modal) ---------- */
@@ -93,66 +93,66 @@ button.pri{color:var(--gray-0);font-weight:700;text-shadow:0 1px 1px rgba(var(--
 
 /* ---------- dòng cài đặt, công tắc, thanh âm lượng ---------- */
 .orow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.07);cursor:pointer}
-.orow span{font-size:14.5px}.orow small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.orow span{font-size:var(--t3)}.orow small{display:block;color:var(--mut);font-size:var(--t2);margin-top:2px}
 .sw{appearance:none;-webkit-appearance:none;flex:none;width:46px;height:27px;border-radius:14px;position:relative;cursor:pointer;transition:.2s;margin:0;
   background:rgba(0,0,0,.5);box-shadow:inset 0 0 0 1px rgba(var(--gold-3-rgb),.35)}
 .sw::after{content:'';position:absolute;left:3px;top:3px;width:21px;height:21px;border-radius:50%;transition:.2s;background:radial-gradient(circle at 40% 35%,var(--gray-0),var(--gold-2))}
 .sw:checked{background:linear-gradient(90deg,var(--goldD),var(--gold))}.sw:checked::after{left:22px}
 .vol{flex:1;max-width:170px;accent-color:var(--gold)}
-.ver{margin:12px 0 0;text-align:center;font-size:11.5px;color:var(--mut)}
+.ver{margin:12px 0 0;text-align:center;font-size:var(--t1);color:var(--mut)}
 .ver a{color:var(--gold)}
 
 /* ---------- toast ---------- */
 #toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;max-width:92vw;
-  padding:9px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;
+  padding:9px 16px;border-radius:12px;font-size:var(--t3);opacity:0;pointer-events:none;transition:opacity .2s;
   background:linear-gradient(180deg,var(--gray-8),var(--gray-10));border:1px solid var(--gold)}
 #toast.on{opacity:1}
 
 /* ---------- tài khoản Google ---------- */
 .acct{margin:4px 0 12px;padding:12px;border-radius:14px;background:rgba(var(--gold-3-rgb),.07);border:1px solid rgba(var(--gold-3-rgb),.35)}
-.acctP{margin:0 0 10px;font-size:13px;line-height:1.45}
-.acctP b{display:block;font-size:14.5px;color:var(--goldL)}
+.acctP{margin:0 0 10px;font-size:var(--t2);line-height:1.45}
+.acctP b{display:block;font-size:var(--t3);color:var(--goldL)}
 .acctP small{display:block;opacity:.8}
 #gBtn{min-height:44px;display:flex;justify-content:center}
 #acctIn{width:100%}
 
 /* ---------- góp ý ---------- */
 #fbSheet .box{text-align:left}
-#fbMsg,#fbWho{width:100%;margin:0 0 8px;padding:10px 12px;border-radius:12px;border:1px solid rgba(var(--gold-3-rgb),.4);background:#0006;color:var(--gray-0);font:14px/1.45 var(--font);resize:vertical}
+#fbMsg,#fbWho{width:100%;margin:0 0 8px;padding:10px 12px;border-radius:12px;border:1px solid rgba(var(--gold-3-rgb),.4);background:#0006;color:var(--gray-0);font:var(--t3)/1.45 var(--font);resize:vertical}
 #fbMsg:focus,#fbWho:focus{outline:2px solid var(--gold-2);outline-offset:1px}
-.fbNote{margin:0 0 6px;font-size:11.5px;color:var(--mut);line-height:1.4}
+.fbNote{margin:0 0 6px;font-size:var(--t1);color:var(--mut);line-height:1.4}
 
 /* ---------- ghi công ---------- */
 .box.cred{text-align:center;max-width:380px}
-.cseal{width:54px;height:54px;margin:2px auto 8px;display:grid;place-items:center;border-radius:12px;font:900 24px/1 var(--display);color:var(--gold-8);
+.cseal{width:54px;height:54px;margin:2px auto 8px;display:grid;place-items:center;border-radius:12px;font:900 var(--t5)/1 var(--display);color:var(--gold-8);
   background:linear-gradient(180deg,var(--gold-1),var(--gold-4));box-shadow:inset 0 0 0 2px var(--gold-0),0 6px 16px rgba(0,0,0,.5);transform:rotate(-4deg)}
-.cred h2{margin:0;font-size:24px;letter-spacing:2px}
-.cred .cv{margin:2px 0 12px;font-size:11px;letter-spacing:.1em;color:var(--mut)}
+.cred h2{margin:0;font-size:var(--t5);letter-spacing:2px}
+.cred .cv{margin:2px 0 12px;font-size:var(--t1);letter-spacing:.1em;color:var(--mut)}
 .cred dl{margin:0;padding:12px 0;border-top:1px solid rgba(var(--gold-3-rgb),.22);border-bottom:1px solid rgba(var(--gold-3-rgb),.22)}
-.cred dt{margin-top:11px;font-size:10.5px;letter-spacing:.12em;color:var(--gold);text-transform:uppercase}
+.cred dt{margin-top:11px;font-size:var(--t1);letter-spacing:.12em;color:var(--gold);text-transform:uppercase}
 .cred dt:first-child{margin-top:0}
-.cred dd{margin:3px 0 0;font-size:13px;color:var(--gray-1);line-height:1.4}
-.cred dd.big{font-size:20px;font-weight:700;color:#fff}
-.cred dd small{display:block;font-size:10.5px;color:var(--mut)}
-.cthanks{margin:12px 0 2px;font-size:15px;color:var(--goldL)}
-.ccopy{margin:2px 0 14px;font-size:12px}
+.cred dd{margin:3px 0 0;font-size:var(--t2);color:var(--gray-1);line-height:1.4}
+.cred dd.big{font-size:var(--t4);font-weight:700;color:#fff}
+.cred dd small{display:block;font-size:var(--t1);color:var(--mut)}
+.cthanks{margin:12px 0 2px;font-size:var(--t3);color:var(--goldL)}
+.ccopy{margin:2px 0 14px;font-size:var(--t2)}
 .ccopy a{color:var(--gold-2);text-decoration:none;border-bottom:1px solid rgba(var(--gold-2-rgb),.35)}
 
 /* ---------- bảng tải APK ---------- */
 #apkSheet .box{text-align:left}
-.apkweb{display:flex;align-items:center;gap:10px;margin:10px 0 12px;padding:10px 12px;border-radius:12px;background:rgba(var(--green-3-rgb),.08);border:1px solid rgba(var(--green-3-rgb),.35);font-size:13px;line-height:1.4}
+.apkweb{display:flex;align-items:center;gap:10px;margin:10px 0 12px;padding:10px 12px;border-radius:12px;background:rgba(var(--green-3-rgb),.08);border:1px solid rgba(var(--green-3-rgb),.35);font-size:var(--t2);line-height:1.4}
 .apkweb button{flex:none;min-height:38px;padding:6px 12px}
 .apkfacts{list-style:none;margin:0;padding:0;display:grid;gap:9px}
-.apkfacts li{display:flex;gap:10px;font-size:13px;line-height:1.45}
-.apkfacts li::before{content:"✓";flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font-weight:800;font-size:12px;color:var(--green-8);background:var(--green-2)}
+.apkfacts li{display:flex;gap:10px;font-size:var(--t2);line-height:1.45}
+.apkfacts li::before{content:"✓";flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font-weight:800;font-size:var(--t2);color:var(--green-8);background:var(--green-2)}
 .apkfacts b{color:var(--goldL)}
 .apkfacts a{color:var(--green-2)}
-.apkIab{margin:10px 0 4px;padding:9px 11px;border-radius:10px;background:rgba(var(--red-3-rgb),.12);border:1px solid rgba(var(--red-3-rgb),.4);font-size:12.5px;line-height:1.45}
-.apkmore{margin-top:10px;font-size:12px;color:var(--mut)}
-.apkmore code{display:block;margin:3px 0 7px;padding:6px 8px;border-radius:8px;background:#0006;font:11px/1.4 ui-monospace,Consolas,monospace;word-break:break-all;user-select:all;-webkit-user-select:all}
+.apkIab{margin:10px 0 4px;padding:9px 11px;border-radius:10px;background:rgba(var(--red-3-rgb),.12);border:1px solid rgba(var(--red-3-rgb),.4);font-size:var(--t2);line-height:1.45}
+.apkmore{margin-top:10px;font-size:var(--t2);color:var(--mut)}
+.apkmore code{display:block;margin:3px 0 7px;padding:6px 8px;border-radius:8px;background:#0006;font:var(--t1)/1.4 ui-monospace,Consolas,monospace;word-break:break-all;user-select:all;-webkit-user-select:all}
 
 /* ---------- xoay ngang trên điện thoại: nhắc xoay dọc ---------- */
 #rotate{display:none}
 @media (orientation:landscape) and (max-height:500px){
-  #rotate{display:grid;position:fixed;inset:0;z-index:99;place-items:center;text-align:center;padding:20px;background:var(--bg0);color:var(--goldL);font-size:16px}
+  #rotate{display:grid;position:fixed;inset:0;z-index:99;place-items:center;text-align:center;padding:20px;background:var(--bg0);color:var(--goldL);font-size:var(--t3)}
 }

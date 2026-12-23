@@ -32,6 +32,8 @@ Bảng ở trên đã tính cả mốc mới này; cột Trước là mức trư
 
 **Đua cá (Đợt 1 của `KE-HOACH-SWIM-4.md`):** về nhất mức Dễ/Vừa/Khó được 1/2/3 Vàng, tối đa 3 trận có thưởng mỗi ngày, nằm trong trần 35 của Swim. Nhiều nhất 9 Vàng/ngày, trần chung không đổi. Nước rút không trả Vàng. `mo-phong-vang.js` chưa tính phần này.
 
+**Hành trình và Săn ngọc (Đợt 2, 3):** mỗi sao mới 1 Vàng, một lần, cả đời 90 Vàng, nằm trong trần 35/ngày. Mấy ngày đầu người chơi nhiều màn sẽ chạm trần sớm hơn, sau đó hết phần này. Săn ngọc không trả Vàng. Bốn thành tích mới tổng 30 Vàng, một lần.
+
 ## Giữ nguyên
 Trần từng game, giá Shop, đổi Vàng ra Chip, điểm danh, vòng quay.
 

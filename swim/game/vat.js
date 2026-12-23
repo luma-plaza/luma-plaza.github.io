@@ -137,4 +137,4 @@ function mauVat() {
   const g = new THREE.Group(); for (const t of ['shield', 'magnet', 'star', 'ring', 'chest']) g.add(build({type: t}));
   g.add(new THREE.Mesh(geoC('bao', () => new THREE.PlaneGeometry(LW * .85, 7).rotateX(-Math.PI / 2)), warnMat)); return g;
 }
-export { mauVat, pearlCoreMat, pearlPic, vatDau, vatDat, vatXong, views, shadowTex, _p, _q, _m, _one, _s, pearlBegin, pearlAdd, build, warnMat, shadowAdd, pearlEnd, iShadow };
+export { VAT, mauVat, pearlCoreMat, pearlPic, vatDau, vatDat, vatXong, views, shadowTex, _p, _q, _m, _one, _s, pearlBegin, pearlAdd, build, warnMat, shadowAdd, pearlEnd, iShadow };

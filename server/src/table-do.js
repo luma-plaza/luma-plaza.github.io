@@ -2,7 +2,7 @@
  * Máy khách nối: GET /room/<MÃ>/ws?k=<khóa bí mật máy khách>&n=<tên>&buy=<chip mang vào>&t=<sessionToken (nếu đăng nhập Google)>
  * Khi người chơi đã đăng nhập Google (header nội bộ X-Luma-Sub từ index.js): mua vào, mua thêm, trả chip bàn thường,
  * phí và thưởng Sit & Go đi qua Durable Object VAULT của tài khoản đó.
- * Gửi lên:  {t:'act', a:{type, to}} · {t:'leave'} · {t:'ping'} · {t:'bot'|'unbot', seat} · {t:'rebuy', amt} · {t:'start'} (Sit & Go)
+ * Gửi lên:  {t:'act', a:{type, to}} · {t:'tip', m} (Tip m BB) · {t:'leave'} · {t:'ping'} · {t:'bot'|'unbot', seat} · {t:'rebuy', amt} · {t:'start'} (Sit & Go)
  *           {t:'me', c, k, w:[chip, vàng]} (giới thiệu mình) · {t:'who', seat} (xem thẻ một người) · {t:'friend', seat} (kết bạn)
  *           {t:'muck', on} (tự úp bài thua) · {t:'show'} (hết ván lật bài khoe)
  * Nhận về:  {t:'state', ev:[sự kiện công khai], s: viewFor(mình), now: giờ máy chủ, w?: {chips, gold}} · {t:'err', msg}
@@ -99,6 +99,7 @@ export class TableRoom {
     const wallets = {};
     if (m.t === 'act') { const e = this.room.act(key, m.a || {}, now); if (e) ws.send(JSON.stringify({ t: 'err', msg: e })); }
     else if (m.t === 'time') { const e = this.room.time(key, now); if (e) ws.send(JSON.stringify({ t: 'err', msg: e })); }
+    else if (m.t === 'tip') { const e = this.room.tip(key, m.m, now); if (e) ws.send(JSON.stringify({ t: 'err', msg: e })); }
     else if (m.t === 'leave') this.room.leave(key, now);
     else if (m.t === 'rebuy') {
       const chk = this.room.canRebuy(key, m.amt);

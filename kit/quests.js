@@ -26,7 +26,8 @@
     var vw = (b.vs && b.vs.w) || []; out['blocks.vswin1'] = n(vw[1]) + n(vw[2]) > 0 ? 1 : 0; out['blocks.vswin2'] = n(vw[2]) > 0 ? 1 : 0; out['swim.best'] = n(w2.best); out['reef.level'] = n(f.level) || 1;
     var ps = pj(store.getItem('lpPlazaState')) || {}, ck = ps.checkin || {}, pts = out['poker.hand'] + n(ck.streak) * 5;
     out['plaza.checkin'] = Array.isArray(ck.days) ? ck.days.length : 0; out['plaza.lv'] = Math.max(1, Math.floor(Math.sqrt(pts / 5)) + 1);
-    out['swim.so'] = n(w2.so);
+    out['swim.so'] = n(w2.so); out['swim.ve'] = n(w2.ve); out['swim.san'] = n(w2.san); out['swim.nr'] = n(w2.nr);
+    var mn = w2.man || {}, mk = Object.keys(mn); out['swim.man'] = mk.filter(function (k) { return mn[k] & 1; }).length; out['swim.sao'] = mk.reduce(function (a, k) { var b = mn[k] | 0; return a + (b & 1) + (b >> 1 & 1) + (b >> 2 & 1); }, 0);
     var bk = f.book || {}, kinds = Object.keys(bk).filter(function (k) { var e = bk[k] || {}; return e.normal || e.gold || e.rainbow; });
     out['reef.kinds'] = kinds.length; out['reef.rare'] = kinds.some(function (k) { return bk[k].gold || bk[k].rainbow; }) ? 1 : 0;
     out['reef.tanks'] = Object.keys(f.tanks || {}).filter(function (k) { return f.tanks[k] && f.tanks[k].owned; }).length;
@@ -59,7 +60,8 @@
       { id: 's-g2', k: 'swim.games', n: 2, t: 'Bơi 2 lượt ở LUMA SWIM', gold: 2 },
       { id: 's-p30', k: 'swim.pearls', n: 30, t: 'Nhặt 30 ngọc trai ở LUMA SWIM', gold: 2 },
       { id: 's-g4', k: 'swim.games', n: 4, t: 'Bơi 4 lượt ở LUMA SWIM', gold: 3 },
-      { id: 's-p80', k: 'swim.pearls', n: 80, t: 'Nhặt 80 ngọc trai ở LUMA SWIM', gold: 3 }],
+      { id: 's-p80', k: 'swim.pearls', n: 80, t: 'Nhặt 80 ngọc trai ở LUMA SWIM', gold: 3 },
+      { id: 's-v2', k: 'swim.ve', n: 2, t: 'Về đích 2 lần ở Hành trình LUMA SWIM', gold: 2 }],
     reef: [
       { id: 'r-s1', k: 'reef.sold', n: 1, t: 'Bán 1 con cá ở LUMA REEF', gold: 2 },
       { id: 'r-o1', k: 'reef.orders', n: 1, t: 'Hoàn thành 1 đơn hàng ở LUMA REEF', gold: 3 },
@@ -112,6 +114,10 @@
     { id: 'a-bvs2', g: 'blocks', k: 'blocks.vswin2', n: 1, t: 'Thắng bot mức Khó ở LUMA BLOCKS', gold: 10 },
     { id: 'a-s50', g: 'swim', k: 'swim.games', n: 50, t: 'Bơi 50 lượt ở LUMA SWIM', gold: 10 },
     { id: 'a-s1000', g: 'swim', k: 'swim.pearls', n: 1000, t: 'Nhặt 1.000 ngọc trai ở LUMA SWIM', gold: 10 },
+    { id: 'a-sm10', g: 'swim', k: 'swim.man', n: 10, t: 'Qua 10 màn Hành trình ở LUMA SWIM', gold: 5 },
+    { id: 'a-sm30', g: 'swim', k: 'swim.man', n: 30, t: 'Qua đủ 30 màn Hành trình ở LUMA SWIM', gold: 10 },
+    { id: 'a-ss60', g: 'swim', k: 'swim.sao', n: 60, t: 'Đủ 60 sao Hành trình ở LUMA SWIM', gold: 10 },
+    { id: 'a-ssan', g: 'swim', k: 'swim.san', n: 800, t: 'Đạt 800 điểm Săn ngọc ở LUMA SWIM', gold: 5 },
     { id: 'a-r20', g: 'reef', k: 'reef.sold', n: 20, t: 'Bán 20 con cá ở LUMA REEF', gold: 5 },
     { id: 'a-r100', g: 'reef', k: 'reef.sold', n: 100, t: 'Bán 100 con cá ở LUMA REEF', gold: 20 },
     { id: 'a-ro25', g: 'reef', k: 'reef.orders', n: 25, t: 'Hoàn thành 25 đơn hàng ở LUMA REEF', gold: 10 },

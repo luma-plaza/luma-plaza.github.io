@@ -7,6 +7,7 @@
  *   r.join(key, name, now, buy)  → ghế. Bàn thường: buy = chip người đó mang từ ví vào (máy khách trừ ví). Sit & Go: phí trả ở máy khách.
  *   r.leave(key, now) / r.drop(key, now)   rời hẳn / rớt mạng (giữ ghế, tới lượt thì tự xem/bỏ)
  *   r.act(key, {type, to}, now)           → null nếu được, chuỗi lỗi nếu không
+ *   r.tip(key, m, now)                    → Tip người chia bài m BB (1..3), chỉ bàn thường
  *   r.bot(key, seat, now) / r.unbot(key, seat, now) / r.rebuy(key, amt, now) / r.start(key, now)
  *   r.step(now)  r.wake()  r.drain()  r.viewFor(key)  r.toJSON() / Room.from(obj)
  *
@@ -23,7 +24,7 @@ import MD from '../../poker/core/modes.js';
 import ECO from '../../poker/core/economy.js';
 const THROW_IDS = ['rose', 'tomato', 'egg', 'kiss', 'beer', 'champagne', 'bomb', 'cake']; // khớp ECO.THROW
 
-export const TURN_MS = 20000, DROP_MS = 6000, DROP_MOI_MS = 12000, MOI_MS = 30000, VE_MS = 8000, THEM_MS = 15000, THEM_LAN = 3, BETWEEN_MS = 4000, GONE_MS = 120000, SEATS = MD.SEATS;
+export const TURN_MS = 20000, DROP_MS = 6000, DROP_MOI_MS = 12000, MOI_MS = 30000, VE_MS = 8000, THEM_MS = 15000, THEM_LAN = 3, TIP_MS = 3000, BETWEEN_MS = 4000, GONE_MS = 120000, SEATS = MD.SEATS;
 // Giả người (Sếp 21/12): máy khách không bao giờ biết ghế nào là bot. Không gửi cờ bot / mã nhân vật; ai cũng có id ngẫu nhiên,
 // cấp, ảnh, đồng hồ lượt như nhau; tin vào/rời bàn giống người; bot nghĩ lâu nhanh như người (BOT.thinkMs).
 const tok = () => { const A = 'abcdefghijkmnpqrstuvwxyz23456789'; let t = ''; for (let i = 0; i < 8; i++) t += A[Math.floor(Math.random() * A.length)]; return t; };
@@ -158,6 +159,7 @@ export class Room {
     if (s.mode !== 'cash') return;
     Object.keys(s.people).forEach(k => {
       const p = s.people[k], i = p.seat;
+      this.tipRa(i, p);
       if (p.sub && i >= 0 && s.T.seats[i]) {
         s.vops.push({ op: 'release', sub: p.sub, key: k, amt: Math.max(0, s.T.seats[i].stack | 0), mode: 'cash', rid: tok() + tok() });
         s.T.seats[i].stack = 0;
@@ -186,6 +188,7 @@ export class Room {
   }
   free(key, now) { // người rời hẳn: bàn thường để ghế trống (hoặc người chờ ngồi); giải đang chơi thì bot ngồi thay giữ chip
     const s = this.s, p = s.people[key], i = p.seat;
+    this.tipRa(i, p);
     if (s.mode === 'cash' && p.sub && i >= 0 && s.T.seats[i]) {
       s.vops.push({ op: 'release', sub: p.sub, key, amt: Math.max(0, s.T.seats[i].stack | 0), mode: 'cash', rid: tok() + tok() });
     }
@@ -315,6 +318,28 @@ export class Room {
     if ((p.them || 0) >= THEM_LAN) return 'Bạn đã dùng hết lượt thêm giờ.';
     p.them = (p.them || 0) + 1; p.seen = now; s.deadline += THEM_MS; return null;
   }
+  // Tip người chia bài: chip rời khỏi bàn, không vào pot, không sang ai.
+  // Người còn trong ván (chưa bỏ bài) thì chip còn dùng để theo, tố, all-in: trừ ngay sẽ đổi luật cược giữa ván (mức all-in, side pot).
+  // Vì vậy chỉ ghi nợ, trừ lúc ván xong (bàn offline cũng đợi qua ván). Đã bỏ bài hoặc đang giữa hai ván thì trừ ngay.
+  tip(key, m, now) {
+    const s = this.s, p = s.people[key], i = this.seatOf(key); if (i < 0 || p.leave) return 'Bạn chưa có ghế.';
+    if (s.mode !== 'cash') return 'Chỉ tip được ở bàn thường.';
+    if (m !== 1 && m !== 2 && m !== 3) return 'Hành động lạ.';
+    const x = s.T.seats[i], bb = s.T.bb, amt = bb * m;
+    if (x.stack - (p.tipQ || 0) < bb * (m + 2)) return 'Còn ít chip quá, giữ lại chơi nhé.';   // như bàn offline: tip xong còn ít nhất 2 BB
+    if (p.tipAt != null && now - p.tipAt < TIP_MS) return 'Chờ một chút rồi Tip tiếp nhé.';
+    p.tipAt = now; p.seen = now; p.tipQ = (p.tipQ || 0) + amt;
+    this.emit({ t: 'room', kind: 'tip', seat: i, name: x.name, bb: m, amt });
+    const H = s.T.hand; if (!H || H.done || !H.p[i] || H.p[i].folded) this.tipRa(i, p);
+    return null;
+  }
+  // trừ phần Tip còn nợ vào chip trên bàn. 'tipra' báo máy khách hạ số chip đang vẽ; điểm Rank không tính Tip là thua bài
+  tipRa(i, p) {
+    const s = this.s, x = i >= 0 ? s.T.seats[i] : null, t = x && p.tipQ ? Math.min(x.stack, p.tipQ) : 0;
+    p.tipQ = 0; if (!t) return;
+    x.stack -= t; const H = s.T.hand; if (H && !H.done && s.stk0 && s.stk0[i] != null) s.stk0[i] -= t;
+    this.emit({ t: 'room', kind: 'tipra', seat: i, amt: t });
+  }
   apply(i, a, now) {
     const evs = TB.act(this.s.T, i, a);
     evs.forEach(e => this.emit(e));
@@ -358,6 +383,7 @@ export class Room {
     const ev = T.hand.events || [], lat = ev.findIndex(e => e.t === 'street' && e.reveal); if (lat >= 0) s.nextAt += 1500 + 1300 * ev.slice(lat).filter(e => e.t === 'street').length;
     this.now = now;
     if (s.mode === 'cash' && s.stk0) T.seats.forEach((x, i) => { if (x && !x.bot && T.hand.p[i] && s.stk0[i] != null) { const p = this.personAt(i); this.rankOp(i, { m: 'o', b: (x.stack - s.stk0[i]) / T.bb, x: p && !p.on ? 1 : 0 }); } });
+    Object.values(s.people).forEach(p => { if (p.seat >= 0) this.tipRa(p.seat, p); });   // Tip ghi nợ trong ván: trừ sau khi tính Rank, trước khi trả ghế
     if (s.mode === 'sng') this.places(now);
     // người đã rời: trả ghế; người rớt mạng quá lâu: coi như rời
     Object.keys(s.people).forEach(k => { const p = s.people[k]; if (p.seat >= 0 && (p.leave || (!p.on && now - p.seen > GONE_MS))) this.free(k, now); });
@@ -493,7 +519,7 @@ export class Room {
     const s = this.s, seat = this.seatOf(key), v = TB.view(s.T, seat), me = s.people[key];
     v.players.forEach((p, i) => { if (p) { const x = s.T.seats[i]; p.id = x.pub; p.art = x.art || 'p1'; p.rk = x.rk || 20; DEO.forEach(k => { if (x[k]) p[k] = x[k]; }); const h = this.personAt(i); p.on = h ? h.on : true; if (x.place) p.place = x.place; } });
     const kick = Object.keys(s.botBy).filter(i => s.botBy[i] === key && s.T.seats[i] && !s.T.seats[i].leave).map(Number);
-    return { code: s.code, mode: s.mode, cfg: s.cfg, me: seat, waiting: s.wait.indexOf(key) >= 0, deadline: s.deadline, q: s.seq, v, kick, tg: seat >= 0 ? Math.max(0, THEM_LAN - (me.them || 0)) : 0,
+    return { code: s.code, mode: s.mode, cfg: s.cfg, me: seat, waiting: s.wait.indexOf(key) >= 0, deadline: s.deadline, q: s.seq, v, kick, tq: s.mode === 'cash' && seat >= 0 ? me.tipQ || 0 : undefined, tg: seat >= 0 ? Math.max(0, THEM_LAN - (me.them || 0)) : 0,
       sng: s.sng ? { started: s.sng.started, over: s.sng.over, n0: s.sng.n0, prizes: s.sng.prizes, lvl: s.lvl || 0, at: s.sng.at } : null,
       mine: me && me.place ? { place: me.place, prize: me.prize } : null };
   }

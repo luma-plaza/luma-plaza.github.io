@@ -69,7 +69,7 @@
 
   const V_DU = (V_MAX - V0) * V_RAMP;
   // g chỉ cần khi có ván: thử thách ngày kiểu cũ (nhipCu) giữ trần 26 để ai bơi trước hay sau bản này cũng cùng một đường
-  const speedAt = (dist, g) => g && g.dua ? DUA.v0 + (DUA.v1 - DUA.v0) * Math.min(1, dist / DUA.len) : dist < V_DU ? V0 + dist / V_RAMP : g && g.nhipCu ? V_MAX : Math.min(V_XA, V_MAX + (dist - V_DU) / V_XA_L);
+  const speedAt = (dist, g) => g && g.man ? g.man.v[0] + (g.man.v[1] - g.man.v[0]) * Math.min(1, dist / g.man.L) : g && g.dua ? DUA.v0 + (DUA.v1 - DUA.v0) * Math.min(1, dist / DUA.len) : dist < V_DU ? V0 + dist / V_RAMP : g && g.nhipCu ? V_MAX : Math.min(V_XA, V_MAX + (dist - V_DU) / V_XA_L);
   const rowGap = dist => Math.max(12.2, 20 - dist / 240);   // luôn đủ chỗ đổi 2 làn (2 × 0,12 giây × 32 m/s ≈ 7,7 m, lúc lướt nhanh nhất ≈ 11,5 m)
   /* Hệ thống cầu nước Tầng 2: dốc riêng Ở 1 TRONG 3 LÀN dẫn lên cầu kính xanh ngọc phía trên, Tầng 1 vẫn chạy bình thường bên dưới */
   const ELEV_H = 3.8, RAMP_L = 18, DECK_L = 56, DROP_L = 14;
@@ -94,6 +94,7 @@
   const CHANG = [600, 1200, 2196, 3504], TRON = ['wreck', 'current', 'abyss', 'cave', 'reef'], TRON_L = 264;
   const WHALE_S = 1080, WHALE_L = 156;                       // cá voi lướt trên đầu ở quãng này: đoạn đường được giữ thẳng
   function zoneAt(s, g) {
+    if (g && g.man) return g.man.vung;
     if (g && g.dua) return g.dua.vung[Math.max(0, Math.min(g.dua.vung.length - 1, Math.floor(s / g.dua.L * g.dua.vung.length)))];
     if (g && g.duongCu) {                                    // thử thách ngày của ngày cũ: giữ vòng 120 m như trước
       if (g.chosenZone && s < g.zoneUntil) return g.chosenZone;
@@ -104,7 +105,7 @@
     if (g && g.chosenZone && s < g.zoneUntil && s >= (g.zoneFrom || 0)) return g.chosenZone;
     return s < CHANG[0] ? 'reef' : s < CHANG[1] ? (g && g.vungChon) || 'cave' : s < CHANG[2] ? 'wreck' : s < CHANG[3] ? 'abyss' : TRON[Math.floor((s - CHANG[3]) / TRON_L) % TRON.length];
   }
-  const speedMult = (s, g) => zoneAt(s, g) === 'current' ? 1.18 : 1;
+  const speedMult = (s, g) => g && g.man ? 1 : zoneAt(s, g) === 'current' ? 1.18 : 1;
 
   /* Ngọc trai theo vùng: hang nhiều hơn hẳn (đúng lời hứa ở ngã rẽ), nơi khác ít đi, tổng cả ván gần như cũ. trail = vệt n viên dẫn qua làn trống, side = viên lẻ làn bên.
      Chỉ đổi NGƯỠNG so với số ngẫu nhiên, không đổi số lần gọi rng: đường và chướng ngại giữ nguyên. */
@@ -113,7 +114,7 @@
   const DAILY_ZONE_FROM = '2026-12-24';                      // thử thách ngày dùng luật ngọc và nhịp đường mới từ ngày này, để không đổi đường giữa ngày
   const HANH_TRINH_FROM = '2026-12-25';                      // và dùng hành trình mới (bản 3), Đà bơi từ ngày này
   const pearlRate = (g, z) => { if (g.flatPearl) return PEARL_FLAT; const v = zoneAt(z, g); return g.duongCu && v !== 'cave' ? PEARL_THUA : PEARL_ZONE[v]; };
-  const nhipAt = (s, g) => { if (s < NHIP_FROM || (g && g.dua) || (g && g.nhipCu)) return ''; const k = (s - NHIP_FROM) % NHIP_L; return k < 210 ? 'cang' : k < 260 ? 'tho' : 'don'; };
+  const nhipAt = (s, g) => { if (s < NHIP_FROM || (g && (g.dua || g.man)) || (g && g.nhipCu)) return ''; const k = (s - NHIP_FROM) % NHIP_L; return k < 210 ? 'cang' : k < 260 ? 'tho' : 'don'; };
 
   function newGame(rng, perkId, power, rngS, opt) {
     rng = rng || Math.random;
@@ -126,7 +127,8 @@
       tier: 0, elev: 0, pitch: 0, decks: [], nextDeckS: 96, boostT: 0,
       chosenZone: null, zoneUntil: 0, flatPearl: !!(opt && opt.flatPearl), nhipCu: !!(opt && opt.nhipCu), roi: 0, lan: 0, vx: 0, v0: 0, chamT: 0,
       duongCu: !!(opt && opt.duongCu), vungChon: '', zoneFrom: 0, nhan: 1,      // nhan: hệ số tốc độ đang chạy, trôi dần tới mức cần chứ không nhảy bậc
-      dua: (opt && opt.dua) || null, da: 0, luot: 0, chuoi: 0, tNgoc: -9, near: 0, nLuot: 0, nPha: 0, nCua: 0, nVong: 0, maxChuoi: 0
+      dua: (opt && opt.dua) || null, man: (opt && opt.man) || null, nDep: 0, nCau: 0, da: 0,      // man: màn Hành trình hoặc Săn ngọc, đường dựng sẵn ở core/man.js
+      luot: 0, chuoi: 0, tNgoc: -9, near: 0, nLuot: 0, nPha: 0, nCua: 0, nVong: 0, maxChuoi: 0
     };
     gen(g);
     return g;
@@ -204,7 +206,7 @@
         if (w.z > t.s && !g.obs.some(o => o.type === 'pearl' && o.row === -w.row)) trailPearls(g, w.z, w.free, w.row, PEARL_ZONE.cave.n);
     }
     const dep = !g.duongCu && t.s - g.dist < turnWindow(g) * .5;                          // vuốt sát góc: cua đẹp, thêm nhiều đà
-    t.done = t.ok = true; t.luc = g.dist; g.nCua++; g.bonus += 10; g.events.push({e: 'turn', dir, fork: !!t.fork, zone: t.fork ? g.chosenZone : null, dep}); themDa(g, dep ? DA.cuaDep : DA.cua); return true;
+    t.done = t.ok = true; t.luc = g.dist; g.nCua++; if (dep) g.nDep++; g.bonus += 10; g.events.push({e: 'turn', dir, fork: !!t.fork, zone: t.fork ? g.chosenZone : null, dep}); themDa(g, dep ? DA.cuaDep : DA.cua); return true;
   }
   function genDecks(g) {
     if (g.noDecks) return;
@@ -259,6 +261,7 @@
     const sp = g.pat.shift(); g.lastFree = sp.free; return sp;
   }
   function gen(g) {
+    if (g.man) return;
     genTurns(g);
     genDecks(g);
     while (g.nextZ < g.dist + SPAWN_AHEAD) {
@@ -314,19 +317,25 @@
   const speedNow = g => speedAt(g.dist, g) * g.nhan;             // tốc độ thật đang chạy (chưa tính lúc khựng vì va)
   const heDa = g => g.luot > 0 ? 2 : g.da >= .66 ? 1.5 : g.da >= .33 ? 1.25 : 1;      // đà cao thì ngọc đáng điểm hơn
   function themDa(g, k) {
-    if (g.duongCu || g.tut || g.luot > 0 || g.over) return;
+    if (g.duongCu || g.tut || g.luot > 0 || g.over || (g.man && g.man.san)) return;
     g.da = Math.min(1, g.da + (g.dua ? k : k / (1 + g.nLuot * DA_KHO)));      // lần lướt sau cần nhiều đà hơn lần trước
     if (g.da >= 1) { g.luot = LUOT_T; g.nLuot++; g.events.push({e: 'luot'}); }
   }
   const matDa = g => { g.da = 0; g.luot = 0; };
   function anNgoc(g, n) {
+    if (g.man && g.man.san) { g.lien++; g.maxChuoi = Math.max(g.maxChuoi, g.lien); g.nhanNgoc = nhanSan(g.lien); g.pearls += n; g.pts = n * g.nhanNgoc; g.bonus += g.pts; g.chuoi = g.lien; return; }
     g.pearls += n; g.pts = Math.round(PEARL_BONUS * n * ((g.perk && g.perk.pearl) || 1) * heDa(g)); g.bonus += g.pts;
     g.chuoi = g.t - g.tNgoc < CHUOI_T ? g.chuoi + 1 : 1; g.tNgoc = g.t; g.maxChuoi = Math.max(g.maxChuoi, g.chuoi); if (g.chuoi >= 3) themDa(g, DA.pearl);
   }
 
+  const SAN_BAC = [12, 30, 60], nhanSan = n => n >= SAN_BAC[2] ? 4 : n >= SAN_BAC[1] ? 3 : n >= SAN_BAC[0] ? 2 : 1;      // nhặt liền đủ bậc thì nhân 2, 3, 4
+  /* bỏ sót một viên: tụt về đầu bậc dưới, không mất hết */
+  function sotNgoc(g) { const b = nhanSan(g.lien); g.lien = b > 2 ? SAN_BAC[b - 3] : 0; g.nhanNgoc = nhanSan(g.lien); if (b > 1) g.events.push({e: 'sot', nhan: g.nhanNgoc}); }
+
   function vaCham(g, type) {                                   // va: mất tim (Bơi xa) hoặc mất đà và khựng lại (đua)
     g.hits = (g.hits || 0) + 1; g.lastHit = type; matDa(g);
     if (g.dua) { g.boostT = 0; g.nhan = Math.min(g.nhan, 1); g.chamT = DUA.cham; g.invul = Math.max(DUA.invul, (g.perk && g.perk.invul) || 0); g.events.push({e: 'hit', type}); return; }
+    if (g.man && g.man.san) { g.lien = 0; g.chamT = 1; g.invul = 1.4; g.events.push({e: 'hit', type}); return; }      // Săn ngọc: không tim, mất chuỗi và chậm lại một giây
     g.hearts--; g.chamT = CHAM_T; g.invul = (g.perk && g.perk.invul) || INVUL; g.events.push({e: 'hit', type});
     if (g.hearts <= 0) { g.over = true; g.events.push({e: 'over'}); }
   }
@@ -352,6 +361,7 @@
     if (g.roi > 0) g.roi = Math.max(0, g.roi - ROI_V * dt); if (g.lan > 0) g.lan = Math.max(0, g.lan - NOI_V * dt);
     const d0 = g.dist; g.dist += speedAt(g.dist, g) * g.nhan * boostMult * (g.speedK || 1) * dt;
     if (g.dua && !g.xong && g.dist >= g.dua.L) { g.xong = true; g.tDich = g.t - dt * (g.dist - g.dua.L) / Math.max(1e-6, g.dist - d0); g.events.push({e: 'dich'}); }
+    if (g.man && !g.xong && (g.man.san ? g.t >= g.man.san : g.dist >= g.man.L)) { g.xong = true; g.tDich = g.t; g.invul = 99; g.events.push({e: 'dich'}); }
     { const x0 = g.x;
       if (g.moveT < 1) { const T = (g.perk && g.perk.lane) || LANE_TIME; g.moveT = Math.min(1, g.moveT + dt / T); const m = g.moveT, k = m * m * (3 - 2 * m); g.x = g.fromX + (laneX(g.lane) - g.fromX) * k + (g.v0 || 0) * T * m * (1 - m) * (1 - m); }
       else g.x = laneX(g.lane);
@@ -362,7 +372,7 @@
     // dốc riêng 1 làn -> cầu nước Tầng 2
     const activeDeck = deckAt(g, g.dist);
     if (activeDeck && g.tier === 0 && g.dist >= activeDeck.s0 && g.dist <= activeDeck.sRampEnd && g.lane === activeDeck.rampLane) {
-      g.tier = 1; g.events.push({e: 'rampUp', lane: activeDeck.rampLane});
+      g.tier = 1; g.nCau++; g.events.push({e: 'rampUp', lane: activeDeck.rampLane});
     }
     let tgtY = 0, tgtPitch = 0;
     if (g.tier === 1 && activeDeck) {
@@ -391,6 +401,7 @@
         const sideStep = dx > LANE_W * .45 && dx < LANE_W * 1.2 && (g.moveT < 1 || g.t - (g.laneT == null ? -9 : g.laneT) < .3);
         if (closeUp || sideStep) { g.near = (g.near || 0) + 1; g.events.push({e: 'near', type: o.type}); themDa(g, DA.near); }
       }
+      if (o.lien && dz < -.55 && !o.sot) { o.sot = true; if (!g.xong) sotNgoc(g); }      // Săn ngọc: bỏ sót một viên trên đường ngọc
       if (o.type === 'pearl' && (g.magnetT > 0 || g.luot > 0) && dz < 5 && dz > -.55) { o.hit = true; anNgoc(g, 1); g.events.push({e: 'pearl', mag: true, pts: g.pts}); continue; }
       if (dz > .55 || dz < -.55) continue;
       if (Math.abs(g.x - obsX(o)) > LANE_W * .45) continue;
@@ -476,7 +487,7 @@
   }
   function soHetVan(save, g) { const m = SO[save.so]; if (m && m.tong) save.soN = Math.min(m.n, save.soN + Math.max(0, soDo(g, m.k) - (g.so0 || 0))); g.so0 = m ? soDo(g, m.k) : 0; }
 
-  const newSave = () => ({v: 2, so: 0, soN: 0, dl: 0, daily: {day: '', started: false, score: 0, done: false}, best: 0, day: '', goldToday: 0, games: 0, pearls: 0, gold: 0, dist: 0, near: 0, combo: 0, clean: 0, fishUse: {}, tutor: 0, owned: [], equip: {trail: 'trail:none', frame: 'frame:none', pearl: 'pearl:none'}, dua: {day: '', an: 0, cap: 0, thang: [0, 0, 0], tran: 0}, nr: 0, cheDo: 'xa'});
+  const newSave = () => ({v: 2, so: 0, soN: 0, dl: 0, daily: {day: '', started: false, score: 0, done: false}, best: 0, day: '', goldToday: 0, games: 0, pearls: 0, gold: 0, dist: 0, near: 0, combo: 0, clean: 0, fishUse: {}, tutor: 0, owned: [], equip: {trail: 'trail:none', frame: 'frame:none', pearl: 'pearl:none'}, dua: {day: '', an: 0, cap: 0, thang: [0, 0, 0], tran: 0}, nr: 0, man: {}, manTra: 0, ve: 0, san: 0, cheDo: 'xa'});
   function normalizeSave(o) {
     const s = newSave(), n = v => Math.max(0, Math.floor(Number(v) || 0));
     if (o && typeof o === 'object') { s.best = n(o.best); s.goldToday = n(o.goldToday); s.games = n(o.games); s.pearls = n(o.pearls); s.gold = n(o.gold); if (o.daily && typeof o.daily === 'object') s.daily = {day: String(o.daily.day || ''), started: !!o.daily.started, score: n(o.daily.score), done: !!o.daily.done};
@@ -485,7 +496,7 @@
       if (Array.isArray(o.owned)) s.owned = [...new Set(o.owned.filter(id => itemById(id) && itemById(id).price > 0))];
       if (o.equip && typeof o.equip === 'object') for (const c of SHOP_CATS) { const it = itemById(o.equip[c.id]); if (it && it.cat === c.id && (it.price === 0 || s.owned.includes(it.id))) s.equip[c.id] = it.id; }
       if (o.dua && typeof o.dua === 'object') s.dua = {day: String(o.dua.day || ''), an: n(o.dua.an), cap: Math.min(2, n(o.dua.cap)), thang: [0, 1, 2].map(i => n(Array.isArray(o.dua.thang) && o.dua.thang[i])), tran: n(o.dua.tran)};
-      s.nr = n(o.nr); s.cheDo = ['xa', 'dua', 'nr', 'ngay'].includes(o.cheDo) ? o.cheDo : 'xa';
+      s.nr = n(o.nr); s.san = n(o.san); s.manTra = n(o.manTra); s.ve = n(o.ve); if (o.man && typeof o.man === 'object') for (const k of Object.keys(o.man)) if (/^([1-9]|[12]\d|30)$/.test(k) && n(o.man[k]) & 7) s.man[k] = n(o.man[k]) & 7; s.cheDo = ['xa', 'man', 'dua', 'nr', 'san', 'ngay'].includes(o.cheDo) ? o.cheDo : 'xa';
        s.day = typeof o.day === 'string' ? o.day : ''; }
     return s;
   }
@@ -512,7 +523,7 @@
   }
 
   return {
-    DUA, themDa, CHANG, WHALE_S, WHALE_L, LUOT_T, DEN_CHO, neoX, speedNow, heDa, mocBan, SO, SO_TRANG, soNay, soXong, soHetVan, CHAM_T, NHIP_FROM, NHIP_L, nhipAt, BUF_T, MAGNET_T, SHARK_T, ROLL_V, WARN_T, obsX, dailyGame, dailyAvailable, dailyStart, daySeed, mulberry, PERKS, perkOf, perkLines, perkStats, VARIANT_POWER, LANES, LANE_W, HEARTS, INVUL, JUMP_T, JUMP_H, DIVE_T, REWARD_TIERS, PEARL_TIERS, DAILY_GOLD_CAP, TYPES, PEARL_BONUS,
+    SAN_BAC, nhanSan, DUA, themDa, CHANG, WHALE_S, WHALE_L, LUOT_T, DEN_CHO, neoX, speedNow, heDa, mocBan, SO, SO_TRANG, soNay, soXong, soHetVan, CHAM_T, NHIP_FROM, NHIP_L, nhipAt, BUF_T, MAGNET_T, SHARK_T, ROLL_V, WARN_T, obsX, dailyGame, dailyAvailable, dailyStart, daySeed, mulberry, PERKS, perkOf, perkLines, perkStats, VARIANT_POWER, LANES, LANE_W, HEARTS, INVUL, JUMP_T, JUMP_H, DIVE_T, REWARD_TIERS, PEARL_TIERS, DAILY_GOLD_CAP, TYPES, PEARL_BONUS,
     TURN_TILE, TURN_ZONE, TURN_GRACE, turnWindow, turnAhead, turnTry, segAt, pathPos, ELEV_H, RAMP_L, DECK_L, DROP_L, deckY, deckPitch, deckAt, elevAt, slopeAt, zoneAt, speedMult, newGame, step, laneMove, jump, dive, air, deep, dodges, drain, score, speedAt, rowGap, laneX, gen,
     SHOP_CATS, SHOP, itemById, isOwned, buy, equip, equipped, tierGold, nextTier, pearlGold, nextPearlTier, newSave, normalizeSave, rollDay, claim, endGame
   };

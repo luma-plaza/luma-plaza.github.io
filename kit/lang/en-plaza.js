@@ -3,6 +3,9 @@
    Danh sách câu còn thiếu: node tools/i18n-quet.js → tools/i18n-out/thieu-<khu>.json */
 LpLang.add({
   // cai-dat.html
+  "Nước rút": "Swim sprint",
+  "Săn ngọc": "Pearl hunt",
+  "Sao Hành trình": "Voyage stars",
   "Biểu tượng LUMA Plaza": "LUMA Plaza icon",
   "Về Plaza": "Back to Plaza",
   "Cài LUMA Plaza": "Install LUMA Plaza",

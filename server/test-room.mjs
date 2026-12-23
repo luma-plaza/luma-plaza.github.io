@@ -308,5 +308,52 @@ let seed = 7; const rng = () => (seed = (seed * 16807) % 2147483647) / 214748364
     r.drop(A, clock.t); clock.t = r.s.deadline + 60; r.step(clock.t); thay++; if (so.p[i].folded) sai++; r.join(A, 'An', clock.t, 5000); }
   ok(thay >= 5 && !sai, 'rớt mạng lúc xem được miễn phí: không bao giờ bị bỏ bài', thay + ' lần, sai ' + sai);
 }
+// Tip người chia bài: không vào pot, không đổi luật cược giữa ván, ví khớp khi rời
+{
+  const A = 'khoa-a-1234567890', B = 'khoa-b-1234567890', C = 'khoa-c-1234567890';
+  const ban = (code, ai, look) => { const r = Room.create({ code, mode: 'cash', room: 'c1', bots: [] }, 0); ai.forEach((k, n) => r.join(k, 'N' + n, 0, 5000, look && look(k))); r.step(2000); r.drain(); return r; };
+  const tong = r => r.s.T.seats.reduce((a, x) => a + (x ? x.stack : 0), 0);
+  const ai = (r, ds) => ds.find(k => r.seatOf(k) === r.s.T.hand.toAct);
+  const het = (r, ds, t) => { for (let n = 0; n < 40 && !r.s.T.hand.done; n++) { const k = ai(r, ds); r.act(k, { type: 'fold' }, t + n); } };
+  const ev = r => r.drain().filter(e => e.t === 'room' && /^tip/.test(e.kind));
+  {
+    const r = ban('TIP001', [A, B], () => ({ rid: 'x' })), bb = r.s.T.bb, k = ai(r, [A, B]), i = r.seatOf(k);
+    const st = r.s.T.seats[i].stack, L = JSON.stringify(r.viewFor(k).v.legal);
+    ok(r.viewFor(k).tq === 0 && r.tip(k, 2, 3000) === null, 'bàn thường: Tip được, máy chủ báo tq');
+    ok(r.s.T.seats[i].stack === st && JSON.stringify(r.viewFor(k).v.legal) === L && r.viewFor(k).tq === 2 * bb, 'đang trong ván: chỉ ghi nợ, mức theo và tố không đổi', r.viewFor(k).tq);
+    const e1 = ev(r); ok(e1.length === 1 && e1[0].kind === 'tip' && e1[0].seat === i && e1[0].amt === 2 * bb && e1[0].bb === 2, 'cả bàn nhận tin Tip', JSON.stringify(e1));
+    ok(r.tip(k, 1, 4000) === 'Chờ một chút rồi Tip tiếp nhé.' && r.viewFor(k).tq === 2 * bb, 'bấm dồn: từ chối, không trừ thêm');
+    r.drainRank(); het(r, [A, B], 5000); const e2 = ev(r), o = r.drainRank();
+    ok(r.s.T.hand.done && r.viewFor(k).tq === 0 && tong(r) === 10000 - 2 * bb && e2.some(e => e.kind === 'tipra' && e.seat === i && e.amt === 2 * bb), 'ván xong: trừ đúng một lần, chip mất khỏi bàn', tong(r));
+    ok(o.length === 2 && Math.abs(o[0].e.b + o[1].e.b) < 1e-9, 'điểm Rank không tính Tip là thua bài', JSON.stringify(o.map(x => x.e.b)));
+    const t0 = tong(r), s0 = r.s.T.seats[i].stack; ok(r.tip(k, 1, 9000) === null && r.s.T.seats[i].stack === s0 - bb && tong(r) === t0 - bb, 'giữa hai ván: trừ ngay');
+  }
+  {
+    const r = ban('TIP002', [A, B, C], () => ({ rid: 'x' })), bb = r.s.T.bb, k = ai(r, [A, B, C]), i = r.seatOf(k), st = r.s.T.seats[i].stack;
+    r.act(k, { type: 'fold' }, 2500); r.tip(k, 3, 3000); r.drainRank();
+    ok(!r.s.T.hand.done && r.s.T.seats[i].stack === st - 3 * bb && r.viewFor(k).tq === 0, 'đã bỏ bài: trừ ngay giữa ván');
+    het(r, [A, B, C], 4000); const o = r.drainRank().map(x => x.e.b);
+    ok(tong(r) === 15000 - 3 * bb && Math.abs(o.reduce((a, b) => a + b, 0)) < 1e-9, 'đã bỏ bài rồi Tip: tổng chip và Rank vẫn khớp', JSON.stringify(o));
+  }
+  {
+    const r = ban('TIP003', [A, B], k => ({ sub: k.slice(0, 6), held: true })), bb = r.s.T.bb, k = ai(r, [A, B]), o = k === A ? B : A, i = r.seatOf(o);
+    const st = r.s.T.seats[i].stack; r.tip(o, 1, 3000); r.drainVault(); r.leave(o, 3100); het(r, [A, B], 4000);
+    const v = r.drainVault().find(x => x.key === o);
+    ok(v && r.seatOf(o) === -1 && v.amt >= 0 && v.amt + r.s.T.seats[r.seatOf(k)].stack === 10000 - bb, 'bấm Tip rồi rời giữa ván: ví máy chủ nhận lại đã trừ Tip', v && [v.amt, st, i]);
+  }
+  {
+    const r = ban('TIP004', [A, B]), bb = r.s.T.bb, k = ai(r, [A, B]), o = k === A ? B : A, i = r.seatOf(k);
+    r.tip(k, 1, 3000); r.act(k, { type: 'raise', to: r.viewFor(k).v.legal.maxTo }, 3100); r.act(o, { type: 'call' }, 3200);
+    for (let t = 0; t < 10 && !r.s.T.hand.done; t++) r.step(4000 + t);
+    const x = r.s.T.seats[i].stack; ok(r.s.T.hand.done && x >= 0 && (tong(r) === 10000 - bb || x === 0), 'Tip rồi all-in: thắng thì trừ, thua sạch thì thôi, không âm', [x, tong(r)]);
+  }
+  {
+    const r = ban('TIP005', [A, B]);
+    ok(r.tip('khoa-la-1234567890', 1, 3000) && r.tip(A, 0, 3000) && r.tip(A, 4, 3000) && r.tip(A, '1', 3000) && !ev(r).length, 'người lạ, mức lạ: từ chối');
+    r.s.T.seats[r.seatOf(A)].stack = r.s.T.bb * 3 - 1; ok(r.tip(A, 1, 3000) === 'Còn ít chip quá, giữ lại chơi nhé.', 'ít chip: từ chối');
+    const g = Room.create({ code: 'TIP006', mode: 'sng', room: 's1', bots: [] }, 0); g.join(A, 'An', 0); g.join(B, 'Bình', 0);
+    ok(g.tip(A, 1, 1000) === 'Chỉ tip được ở bàn thường.' && g.viewFor(A).tq === undefined, 'giải: không có Tip, không báo tq');
+  }
+}
 console.log(res.join('\n')); console.log(bad ? `\n${bad} LỖI (SEED=${SEED})` : `\nĐẠT ${res.length}/${res.length}`);
 if (bad) process.exit(1);
