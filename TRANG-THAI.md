@@ -2,9 +2,10 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 23/12/2026, bởi Claude; web `lpz-v363`, Card `lp-v157`; máy chủ `553dc51d`, bản liền trước `9eab316d`)
+## Hiện tại (cập nhật 23/12/2026, bởi Claude; web `lpz-v364`, Card `lp-v158`; máy chủ `553dc51d`, bản liền trước `9eab316d`)
 
 - **Mục tiêu đang theo**: nghe Sếp chơi thử bản `lpz-v361` rồi chỉnh. Mục tiêu lớn: `docs/KE-HOACH-AAA.md`. Phiên Opus điều hành, việc model nhỏ làm tốt thì giao phiên phụ Sonnet.
+- **Lên web 23/12, `lpz-v364`**: mọi chế độ của Swim và Blocks đều có Vàng; trần ngày của Swim, Blocks, Bonbon là 100 mỗi game (`docs/KINH-TE-VANG.md`). Máy chủ không đổi. Mã lõi Blocks đã có chế độ `duel` nhưng chưa bật: `blocks/index.html` chưa nạp `dau.js`. Đấu bạn (`8d304ef` ở `master` máy Sếp) gộp vào bản này rồi mới lên; cách ghép Vàng với Đấu bạn xem nhánh `len-vang`.
 - **Đã lên web và máy chủ 23/12** (`lpz-v361`):
   - **Swim đợt 2, 3**: Hành trình 30 màn (5 vùng, 3 sao mỗi màn, cá mập rượt ở màn 6, 12, 18, 24, 30), Săn ngọc 60 giây, ba bảng bạn bè mới (`nr`, `sn`, `sh`), nhiệm vụ, xem bạn chơi. Luật `swim/core/man.js`, hình `swim/game/man.js`, số đo ở `docs/KE-HOACH-SWIM-4.md`.
   - **Card**: Tip người chia bài ở bàn online (người còn trong ván thì ván xong mới trừ), cỡ chữ về thang chung `--t1` đến `--t6`, sửa nút nhỏ, nút đè nhau, Tip bị sót khi chuyển bàn offline lên online.
