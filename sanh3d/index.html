@@ -261,7 +261,7 @@
       function goi(rel, href, as) { var l = document.createElement('link'); l.rel = rel; l.href = href; if (as) { l.as = as; l.crossOrigin = 'anonymous'; l.fetchPriority = 'low'; } l.onload = l.onerror = function () { if (!as && !--con) phongTai(); }; document.head.appendChild(l); }
       function phongTai() { goi('preload', 'room/room.glb?v=91', 'fetch'); goi('preload', 'room/bake_shell.webp?v=91', 'fetch'); }      // mã xong mới tới phòng: tải lẫn vào nhau thì phần trăm đứng im 3 giây
       var con = 6;
-      ['../vendor/three.module.min.js', '../vendor/three.core.min.js', '../vendor/addons/loaders/GLTFLoader.js', '../vendor/addons/utils/BufferGeometryUtils.js', 'phong.js?v=5', 'do-vat.js?v=5'].forEach(function (u) { goi('modulepreload', u); });
+      ['../vendor/three.module.min.js', '../vendor/three.core.min.js', '../vendor/addons/loaders/GLTFLoader.js', '../vendor/addons/utils/BufferGeometryUtils.js', 'phong.js?v=6', 'do-vat.js?v=6'].forEach(function (u) { goi('modulepreload', u); });
     }, 0); });
     window.LpCho = {toi: toi, xong: function (nhanh) {          // trả về số ms tới lúc màn chờ khuất hẳn
       het = true; clearInterval(hen); hien = 1; ve(); var mo = nhanh || !coAnh; if (mo) el.classList.add('mo'); el.classList.add('off'); return mo ? 440 : 1290; }};

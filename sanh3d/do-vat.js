@@ -175,6 +175,13 @@ export const DUNG = {
     A('bong', dun(ngoiSao(.155, .068), .03, .012).rotateX(-.16).translate(0, 1.72, .335), 0xc01f3c); A('ngoc', cau(.032, 0, 1.725, .39, 10), 0xffe9b8);
     for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; A('ngoc', cau(.022, Math.sin(a) * .405, 2.0, Math.cos(a) * .405, 8), i % 2 ? 0xe0355c : 0xf4ecff); }
   },
+  roe(A, rd) {                                                      // tổ trứng cá: chân bệ, vỏ sò vàng xòe, san hô quanh miệng, trứng sáu màu phát sáng
+    be(A, .46, .66, .3); A('vang', tien([[0, .66], [.16, .66], [.12, .72], [.2, .78], [.4, .84], [.58, .96], [.66, 1.08], [.62, 1.08], [.5, .98], [0, .92]], 48));
+    for (let i = 0; i < 18; i++) { const a = i / 18 * TAU; A('vang', ong([V(Math.sin(a) * .16, .77, Math.cos(a) * .16), V(Math.sin(a) * .42, .84, Math.cos(a) * .42), V(Math.sin(a) * .6, .96, Math.cos(a) * .6), V(Math.sin(a) * .69, 1.1, Math.cos(a) * .69)], .018, 10)); A(i % 2 ? 'ngoc' : 'vang', cau(i % 2 ? .034 : .028, Math.sin(a) * .69, 1.11, Math.cos(a) * .69, 8), i % 2 ? 0xf4ecff : 0xffffff); }
+    for (let i = 0; i < 5; i++) { const a = 1.95 + i * .58; sanHo(A, Math.sin(a + .25) * .6, .98, Math.cos(a + .25) * .6, .5 + rd() * .25, i % 2 ? 0x0e6a66 : 0xb8571c, i % 2 ? 0x7ff5df : 0xffc98a, rd); }
+    const T = [[0x7a0810, 0xe8382c], [0x8a4a04, 0xf0a020], [0x044a2c, 0x18b070], [0x062a78, 0x2a86ea], [0x380e84, 0x8a48e0], [0x6a62a0, 0xd8d0f4]]; let n = 0;
+    for (const [q, r, y] of [[11, .47, 1.03], [7, .28, 1.12], [1, 0, 1.2], [4, .13, 1.2]]) for (let i = 0; i < q; i++) { const a = i / q * TAU + r * 3, m = T[n++ * 5 % 6], b = .118 + rd() * .016, x = Math.sin(a) * r, z = Math.cos(a) * r; A('ngoc', cau(b, x, y, z, 11), m[0], m[1]); A('den', cau(b * .2, x - b * .3, y + b * .74, z + b * .5, 6), 0xfff4e0); }
+  },
   settings(A) { be(A, .54, .98, .42); A('vang', tien([[0, .98], [.2, .98], [.16, 1.03], [.06, 1.08], [.05, 1.16], [0, 1.16]], 24)); }
 };
 
