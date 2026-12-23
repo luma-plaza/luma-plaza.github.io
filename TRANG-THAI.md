@@ -2,7 +2,7 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 23/12/2026, bởi Claude; web `lpz-v379`, Card `lp-v172`; máy chủ `2ca70dc6`, bản liền trước `1b6ea77d`)
+## Hiện tại (cập nhật 23/12/2026, bởi Claude; web `lpz-v380`, Card `lp-v173`; máy chủ `752b7444`, bản liền trước `2ca70dc6`)
 
 - **Mục tiêu đang theo**: nghe Sếp chơi thử rồi chỉnh. Mục tiêu lớn: `docs/KE-HOACH-AAA.md`. Phiên Opus điều hành, việc model nhỏ làm tốt thì giao phiên phụ Sonnet.
 - **Lên web 23/12, `lpz-v378`** (Card `lp-v171`, nhánh `ran-chat`, không đổi máy chủ; Sếp duyệt "Đưa lên web"): **Reef Giữ Rạn nâng chất**, luật giữ nguyên: nhạc hai trạng thái, 17 loại tiếng riêng, mở tiếng lại ở mọi lần chạm, hiệu ứng và cảm giác chạm. Chi tiết, lệnh đổi bài nhạc: mục 6 `docs/KE-HOACH-GIU-RAN.md`. Kiểm: `npm test`, `xem-ran` man, tay, tieng, fx, `thu-back` fish-ran, `thu-xem` ran, `thu-offline`: đạt. Chưa thử điện thoại thật; tiếng và nhạc chờ Sếp nghe (mẫu gốc ở `fish/tools/goc/ran` thư mục chính).
@@ -22,16 +22,16 @@
 - **Lên web 23/12, `lpz-v375`** (Card `lp-v168`, nhánh `xem-da-mat`, không đổi máy chủ): xem bạn chơi bản 2: game gần kín màn, chat chữ nổi, kết ván theo từng game, cổ vũ có tên, chuyển sang bạn khác, nút vào chơi cùng (Vào bàn, Xin vào bàn, Đấu 1-1). Thiết kế: `docs/KE-HOACH-XEM-BAN-2.md`. Đã qua `npm test`, `thu-offline`, `thu-xem` (mục mới `doi`, `cung`); chưa thử điện thoại thật. **Phiên đang sửa dở ở thư mục chính: `origin/master` đã có `lpz-v375`, gộp nó trước rồi mới tăng số bản (nay từ `lpz-v377`, `lp-v170`).**
 - **Lên web và máy chủ 23/12, `lpz-v376`** (Card `lp-v169`): hai đĩa nhạc sảnh Suno ở Shop Plaza, Vườn trăng (`nhac-trang`), Dạ vũ (`nhac-davu`), 280 Vàng mỗi đĩa; nguồn và cách làm lại ở `poker/docs/TAI-NGUYEN.md`. Đã qua `npm test`, `thu-nhac`, `thu-shop`, `thu-offline`, audit-ui ba cỡ, nghe thử chạy trên trang thật. Chưa mua thử bằng tài khoản thật.
 - **Lên web 23/12, `lpz-v379`** (Card `lp-v172`, gộp cả Reef Giữ Rạn `lpz-v378` của phiên khác; không đổi máy chủ): vạch vàng ở tab Shop Card nằm dưới chữ; bản Anh "Backs". Đã kiểm ba cỡ máy.
-- **CHƯA LÊN WEB, chờ Sếp duyệt: LUMA ROE** (game con thứ 6, bắn trứng cá; nhánh `roe`, `lpz-v380`, Card `lp-v173`, đã gộp bản web `lpz-v379`). Có đổi máy chủ (`server/src/friends.js`, `live.js`): deploy máy chủ TRƯỚC, web sau.
+- **Lên web và máy chủ 23/12, `lpz-v380`: LUMA ROE** (game con thứ 6, bắn trứng cá; nhánh `roe`, Card `lp-v173`; Sếp duyệt "Đưa lên luôn"). Trên trang thật: vào ván, bắn được, Sảnh 3D có tổ trứng, kho ngoại tuyến lưu đủ 325 tệp.
   - 4 chế độ: Vô tận, Giải đố 30 màn, Thử thách ngày, Đấu bot 3 mức; 8 kỹ năng theo cá Reef (chỉ Vô tận). Đường vào Sảnh 3D: tổ san hô trước bàn bài (Vòng quay, Cúp, Cài đặt lùi về phía trước). Thiết kế: `docs/superpowers/specs/2026-12-23-luma-roe-design.md`.
   - Nhiệm vụ ngày vẫn 5 việc, 6 game thay nhau nghỉ; sửa lỗi cũ việc ngày của Bonbon và Card không xoay hết.
   - Lệnh: `node roe/selftest.js`, `node roe/tools/mo-phong.js` (cân bằng), `node tools/xem-roe.js <ảnh> [cảnh] [cỡ] [vi|en]`. Đổi luật bắn thì sinh lại màn bằng `node roe/tools/tao-man.js`. Đóng gói hình: `roe/tools/dua_vao_game.py`.
   - Đã qua trên bản gộp: `npm test`, `thu-back` 50 mục, `thu-offline` từ bản web, `thu-xem roe`, `thu-nhan-giu`, `thu-bang-diem` 390 en, `dem-nut-vang` 390, `xem-roe` ba cỡ. Chưa thử điện thoại thật; nhạc do máy soạn, chưa ai nghe duyệt.
-  - Khi gộp LUMA SLICE: cùng sửa `kit/back.js` và các danh sách game, cẩn thận.
+  - **Nhánh `slice` trùng 3 chỗ, phải gộp `origin/master` trước khi lên**: máy chủ chưa có phần ROE (deploy thẳng là hỏng điểm ROE), trùng số `lpz-v380`, và chỗ đứng trong Sảnh 3D đè lên tổ trứng. Đã báo phiên SLICE.
 - **Đang dở**: phiên khác làm chia sẻ link (`kit/ngoai.js`, `img/chia-se.jpg`), sửa chưa commit ở thư mục chính.
 - **Lên web và máy chủ 23/12, `lpz-v374`** (Card `lp-v167`): Shop Plaza: giá trọn bộ giảm 20% trên giá mua lẻ của ngày đó (`bundlePrice(s, id, day)`; Vườn đêm 339, Cung điện 2.040 trong thời gian giá ra mắt); hàng mới gắn nhãn "Mới", -20% chỉ ở món giảm giá tuần; quà chào mừng lên đầu tab Nổi bật; nhãn không đè ảnh nội thất và thú nuôi. Kiểm: đủ `npm test`, `thu-shop` hai phần, `thu-back` poker-shop, `thu-offline`, `dem-nut-vang` shopplaza, audit-ui ba cỡ: đạt; đã mở lại Shop trên trang thật, chưa mua thử bằng tài khoản thật.
 - **Chờ Sếp**:
-  - Chơi thử trên điện thoại https://luma-plaza.github.io (góc dưới sảnh phải ghi `lpz-v379`): Sảnh 3D có mượt không, chữ LUMA PLAZA vừa mắt chưa, có chỗ nào Back về sai không; rồi Reef Giữ Rạn, Swim, Card (khay tố, all-in, Tip online), Bonbon (màn 41 trở đi, các chế độ mới, khay `k3-03`, `k3-06`), nhãn dán khi nhắn tin.
+  - Chơi thử trên điện thoại https://luma-plaza.github.io (góc dưới sảnh phải ghi `lpz-v380`): Sảnh 3D có mượt không, chữ LUMA PLAZA vừa mắt chưa, có chỗ nào Back về sai không; rồi Reef Giữ Rạn, Swim, Card (khay tố, all-in, Tip online), Bonbon (màn 41 trở đi, các chế độ mới, khay `k3-03`, `k3-06`), nhãn dán khi nhắn tin.
   - Gửi FPS và tên máy: https://luma-plaza.github.io/swim/index.html?do=1, https://luma-plaza.github.io/sanh3d/index.html?fps (đeo bộ nội thất mới, nuôi cả vẹt lẫn mèo), https://luma-plaza.github.io/bonbon/index.html?fps=1
   - Reef: quầng vàng vừa mắt chưa (`?gio=21` xem đêm). iPhone không rung: chờ làm app iOS hay không.
   - Cho xóa hay không: 4 tệp Swim cũ (1,5 MB) `swim/audio/bgm-swim.m4a`, `swim/models/swim.glb`, `swim/img/bg-menu.webp`, `swim/img/menu-hero.webp`; bản nháp `docs/KE-HOACH-CARD-2.nhap-22-12.md`.
