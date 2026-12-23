@@ -661,7 +661,7 @@ LpLang.add({
   "Luật chơi Poker": "Poker rules",
   "Cách chơi": "How to play",
   "Chế độ & Mẹo": "Modes & Tips",
-  "Học trên bàn thật": "Learn on a real table (4 lessons)",
+  "Học trên bàn thật": "Learn at a real table",
   "Đã hiểu": "Got it",
   "Sự kiện Poker": "Poker events",
   "Gom chữ LUMA": "Collect LUMA letters",

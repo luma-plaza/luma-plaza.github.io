@@ -413,6 +413,8 @@ LpLang.add({
   "Lật lá chung thứ 5, cược vòng cuối rồi lật bài so tay (Showdown).": "The 5th board card is turned; final betting round, then showdown.",
   "4 hành động chính": "4 main actions",
   "BỎ BÀI (Fold)": "FOLD",
+  "XEM (Check)": "CHECK",
+  "THEO (Call)": "CALL",
   "Rút khỏi ván, mất phần chip đã cược vào pot.": "Leave the hand and lose the chips you've put in the pot.",
   "Chuyển lượt không thêm chip khi chưa ai tố.": "Pass without adding chips when no one has bet.",
   "Bỏ thêm chip bằng mức cược cao nhất hiện tại.": "Put in chips to match the current highest bet.",
