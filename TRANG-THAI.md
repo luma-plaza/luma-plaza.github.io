@@ -2,9 +2,13 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 23/12/2026, bởi Claude; web `lpz-v368`, Card `lp-v161`; máy chủ `9d17fa21`, bản liền trước `553dc51d`)
+## Hiện tại (cập nhật 23/12/2026, bởi Claude; web `lpz-v369`, Card `lp-v162`; máy chủ `6302a6be`, bản liền trước `9d17fa21`)
 
 - **Mục tiêu đang theo**: nghe Sếp chơi thử bản `lpz-v361` rồi chỉnh. Mục tiêu lớn: `docs/KE-HOACH-AAA.md`. Phiên Opus điều hành, việc model nhỏ làm tốt thì giao phiên phụ Sonnet.
+- **Lên web và máy chủ 23/12, `lpz-v369`** (Card `lp-v162`): Bonbon ba đợt, chi tiết và số đo ở `docs/KE-HOACH-BONBON-4.md`.
+  - **Hành trình 80 màn** (thêm hũ mứt, bánh quy), là chế độ dễ. **Ba chế độ mới**: Đấu đầu bếp, Giờ vàng, Hầm sô-cô-la. Màn chọn chế độ mới, Vàng các chế độ cũ cân lại, trần 100/ngày.
+  - Bảng điểm bạn bè có Giờ vàng, Hầm, Đấu bếp (máy chủ thêm khóa `gv`, `hs`, `dt`). Thành tựu thêm 80 màn (20 Vàng), 240 sao (40 Vàng).
+  - Đã kiểm: đủ phần của `npm test`, `thu-bonbon` mọi mục, `thu-back` plaza, bonbon*, fish-ran, `thu-xem` vat, ham, gio, bep, `dem-nut-vang` 360, soi 360, 390, 412 (vi), 360 (en). Chưa thử điện thoại thật.
 - **Lên web 23/12, `lpz-v368`** (Card `lp-v161`; máy chủ giữ nguyên):
   - **Reef: chế độ Giữ Rạn** (`fish/ran.html`): rắc mồi, vuốt nhặt ngọc, bắn thú dữ, mua đủ 3 mảnh Ngọc Triều là thắng. 15 màn, 8 loài cá, 5 thú dữ, 6 bảo vật, Biển đêm chơi mãi sau màn 5; trần 60 Vàng/ngày; nhiệm vụ ngày và 2 thành tựu; bạn bè xem được. Thiết kế: `docs/KE-HOACH-GIU-RAN.md`.
   - **Reef: bể nuôi**: icon món cá thèm nhỏ lại, vuốt ngang để đổi bể.
@@ -19,9 +23,9 @@
   - **Card**: Cài đặt nằm ở thanh dưới (`#tabSet`), Mini game lên hàng sự kiện (`#evMini`), icon Chip thật cạnh mức cược.
   - Đã kiểm: đủ các phần của `npm test`, `test-rank-dev`, `thu-dau` 360, 390 (vi), 412 (en), `thu-back` plaza, poker, blocks, `thu-chat` 360, `thu-xem blocks`, `thu-offline`, `thu-nhan-giu`, `xem-mini`, `dem-nut-vang` 360. Chưa thử: điện thoại thật, hai máy ở hai mạng khác nhau.
 - **Đã lên trước đó** (`lpz-v361` đến `v364`, 23/12): đổi Chip ra Vàng phí 10%, trần 100 Vàng/ngày; Swim Hành trình 30 màn và Săn ngọc, Card Tip online, Shop nội thất, thú, nhãn dán, Reef cá sau cầu. Chi tiết: đầu `docs/LICH-SU-TRANG-THAI.md`.
-- **Đang dở, của phiên khác**: chế độ chơi Bonbon (nhánh `bonbon-4`).
+- **Đang dở, của phiên khác**: không có.
 - **Chờ Sếp**:
-  - Chơi thử trên điện thoại: Reef Giữ Rạn (bắn có dễ trúng không, máy có mượt không, độ khó), Swim (Hành trình, cá mập, Săn ngọc, Đua cá), Card (khay tố, thẻ kết ván, all-in, Tip online), Bonbon (Tiệm đông khách, Khay câu đố; khay 3 có quá khó không: `k3-03`, `k3-06`), nhãn dán khi nhắn tin.
+  - Chơi thử trên điện thoại: Reef Giữ Rạn (bắn có dễ trúng không, máy có mượt không, độ khó), Swim (Hành trình, cá mập, Săn ngọc, Đua cá), Card (khay tố, thẻ kết ván, all-in, Tip online), Bonbon (màn 41 trở đi, Giờ vàng 60 giây có gấp quá không, Hầm có cuốn không, Đấu đầu bếp, Khay câu đố; khay 3 có quá khó không: `k3-03`, `k3-06`), nhãn dán khi nhắn tin.
   - Gửi FPS và tên máy: https://luma-plaza.github.io/swim/index.html?do=1, https://luma-plaza.github.io/sanh3d/index.html?fps (đeo bộ nội thất mới, nuôi cả vẹt lẫn mèo), https://luma-plaza.github.io/bonbon/index.html?fps=1
   - Hai bài nhạc sảnh mới (dự kiến 280 Vàng mỗi bài): cần Sếp làm bằng Suno, có tệp thì gắn vào `ITEMS` ở `poker/core/economy.js`.
   - Reef: quầng vàng vừa mắt chưa (`?gio=21` xem đêm). iPhone không rung: chờ làm app iOS hay không.
@@ -29,7 +33,7 @@
 - **Việc tiếp theo**:
   1. Sửa theo những gì Sếp thấy khi chơi thử trên điện thoại.
   2. 28/12/2026 mùa rank đầu bắt đầu; 4/1/2027 xem lần chốt bảng và trả thưởng đầu tiên.
-  3. Gộp phần của các phiên ở mục Đang dở khi họ xong; nhánh `master` ở máy Sếp còn ở `d98fad9`, thư mục gốc còn bản sửa chưa commit của các phiên: phần nào đã có trên `origin/master` thì bỏ, đừng commit lại. Bản sau từ `lpz-v368`, `lp-v161`.
+  3. Gộp phần của các phiên ở mục Đang dở khi họ xong; nhánh `master` ở máy Sếp còn ở `d98fad9`, thư mục gốc còn bản sửa chưa commit của các phiên: phần nào đã có trên `origin/master` thì bỏ, đừng commit lại. Bản sau từ `lpz-v370`, `lp-v163`.
 - **Lệnh** (từ gốc dự án): web thử cổng 8741; `cd server; npx wrangler dev --port 8787`, mở `poker/index.html?srv=dev`. `npm test`. `node tools/xem-swim.js <thư-mục-ảnh> man` (hoặc `dua`, `menu`; `CHE=xa,man` với `nhipdua` để đo khung hình). `node tools/mo-phong-man.js 60 0/6` cân màn. `node tools/thu-card-online.js <thư-mục-ảnh>`. `PHAN=1 node tools/thu-shop.js <thư-mục-ảnh>` và `PHAN=2`. `node tools/thu-chat.js <thư-mục-ảnh> 360x640` (cần wrangler dev). `node tools/xem-reef.js <thư-mục-ảnh> cau`. `node tools/thu-dau.js <thư-mục-ảnh> [390x844] [lệch-cổng] [vi|en]` (tự bật máy chủ thử). Lên bản: `python tools/bump.py --build --poker <tệp…>` rồi `node tools/kiem-tham-chieu.js`; deploy máy chủ trước, đẩy web sau, **xin Sếp từng lần**.
 - **Đừng vấp**:
   1. Nhiều phiên cùng repo: chỉ `git add` phần của mình. Dòng trống thêm trong `.gitignore` không rõ của ai, để nguyên. Lên web khi thư mục còn việc dở: đẩy từ `git worktree` sạch.
@@ -42,6 +46,8 @@
   8. Tệp nạp bằng `import`/chuỗi trong mã (`sanh3d/thu.js`, `phong.js`, `do-vat.js`, `poker/game/chat.js`) thì `bump.py` không tăng hộ, sửa `?v=` bằng tay.
   9. `game.css` có nhiều `@keyframes` trùng tên, cái sau đè cái trước (`tipIn` từng làm thẻ người chơi lệch trái): đặt tên riêng.
   10. Nút mang id `lSet` bị `poker/game/skin.js` xóa ruột: đừng dùng lại id đó. Nút vẽ lại đúng lúc đang chạm thì mất cú chạm: chỉ thay `innerHTML` khi nội dung đổi.
+  11. `thu-offline` đôi khi báo hỏng 2 mục "dọn bản cũ" vì `sw.js` cũ mở lại tên kho cũ và để sót một kho rỗng (0 tệp). Không ảnh hưởng người chơi, chưa sửa.
+  12. `thu-xem`: chạy riêng từng mục Bonbon, mục sau sẽ nối ván dở của mục trước.
 - **Đọc thêm khi cần**: `docs/KE-HOACH-SHOP.md`; Rank, Bonbon, Reef, nợ cũ: đầu `docs/LICH-SU-TRANG-THAI.md`.
 
 ## Quyết định còn hiệu lực (luật giao diện, nút, hộp hỏi ở `CLAUDE.md`)
@@ -51,7 +57,7 @@
 - 23/12: Swim: chế độ nào cũng có Vàng xứng công sức và thời gian; mức ở mục 5 `docs/KE-HOACH-SWIM-4.md`, trần ngày 100 (Sếp chốt ở phiên Blocks, chung cho Blocks, Swim, Bonbon)..
 - 22/12: bàn Card online: nhắn riêng chỉ với bạn bè, người lạ thì không; chạm người khác phải thấy Chip, Vàng của họ và có nút kết bạn.
 - 22/12: từ ván Card 151 trong ngày, thắng thua đều không tính điểm rank. Mức chặn 1.000 Vàng/ngày giữ nguyên.
-- 22/12: Bonbon: khoảng một nửa số ván thắng được 3 sao; mỗi sao mới 1 Vàng, cả đời 120 Vàng.
+- 23/12: Bonbon: Hành trình là chế độ dễ, phần lớn ván thắng đạt 3 sao, thử thách để cho chế độ khác; mỗi sao mới 1 Vàng, cả đời 240 Vàng (80 màn).
 - 22/12: rời game luôn về đúng sảnh 2D/3D người chơi đã chọn; máy tự chuyển tạm (`?tam=1`) không được ghi thành lựa chọn.
 - 22/12: Shop Plaza bán đồ dùng chung bằng Vàng; danh hiệu không bán, chỉ mở bằng thành tựu; khung mặc định theo rank, khung mua đeo thay được. Đổi Vàng ra Chip làm trong Card.
 - Quyết định cũ hơn (Back, Swim, shop Card, Bonbon, trần Vàng, Sảnh 3D): vẫn hiệu lực, xem đầu `docs/LICH-SU-TRANG-THAI.md`.
