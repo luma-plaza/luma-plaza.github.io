@@ -8,6 +8,7 @@
 - **Xong trên nhánh `reef-cuu-ho`, CHƯA lên web: `lpz-v372`, `lp-v165`** (deploy máy chủ trước vì có sửa `server/src/friends.js`):
   - **Đường vào ra**: Back, ‹, X lùi đúng một bước về chỗ vừa đứng, kể cả game trước và bảng đang mở. Luật: `docs/KE-HOACH-DUONG-LUI.md`.
   - **Mở game vào Sảnh 3D**, đổi 2D trong Cài đặt. Phiên Sonnet đã thử, soi 360, 390, 412 (vi, en).
+  - **Chữ LUMA PLAZA trong Sảnh 3D** (`sanh3d/bien-hieu.js`, gộp từ `chu-sanh-3d`): vàng khối trên tường cuối, tắt dần khi mở bảng; `datBien()` ở `sanh3d.js` đẩy cảnh xuống khi thanh trên che chữ.
   - **Hoạt động của bạn bè** ghi mọi lượt chơi (`playAct`, `stats()`).
   - Sửa kèm: Đấu đầu bếp có nút Chơi tiếp khi trận còn dở; hộp Nhập mã mời ở Card đóng khi chạm ra ngoài.
   - Đã kiểm: `npm test`, `thu-back` (49 mục), `thu-shop`, `thu-offline`, `thu-chat` 360, `thu-hoat-dong` 390, `thu-nhan-giu`, `thu-xem` fish và bonbon, audit-ui ba cỡ.
