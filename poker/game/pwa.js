@@ -13,7 +13,7 @@
 
   if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); P.prompt = e; refresh(); });
-  addEventListener('appinstalled', () => { P.prompt = null; refresh(); LP.toast('Đã cài LUMA POKER. Mở từ màn hình chính nhé!'); });
+  addEventListener('appinstalled', () => { P.prompt = null; refresh(); LP.toast('Đã cài LUMA CARD. Mở từ màn hình chính nhé!'); });
 
   P.install = async function () {
     if (P.prompt) { P.prompt.prompt(); const r = await P.prompt.userChoice.catch(() => null); if (r && r.outcome === 'accepted') P.prompt = null; refresh(); return; }
@@ -31,7 +31,7 @@
     if ($('wbMark')) $('wbMark').onclick = () => LP.toast((/Mac/.test(navigator.platform) ? '⌘' : 'Ctrl') + ' + D để lưu trang này');
     if ($('isClose')) $('isClose').onclick = () => LP.close('installSheet');
     if ($('isSteps')) $('isSteps').innerHTML = isIOS
-      ? '<li>Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên lên) ở thanh dưới Safari.</li><li>Chọn <b>Thêm vào MH chính</b>.</li><li>Bấm <b data-en="Add">Thêm</b>. Biểu tượng LUMA POKER hiện trên màn hình chính.</li>'
+      ? '<li>Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên lên) ở thanh dưới Safari.</li><li>Chọn <b>Thêm vào MH chính</b>.</li><li>Bấm <b data-en="Add">Thêm</b>. Biểu tượng LUMA CARD hiện trên màn hình chính.</li>'
       : '<li>Mở menu <b>⋮</b> của trình duyệt (góc trên phải).</li><li>Chọn <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào màn hình chính</b>.</li><li>Bấm <b data-en="Install">Cài đặt</b>.</li>';
     refresh();
   });

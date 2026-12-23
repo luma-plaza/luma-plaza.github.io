@@ -40,7 +40,7 @@ html body #table .seat .stk{font-size:max(var(--t3),var(--c13));width:86px;left:
 html body #table .seat .bub:not(#_){font-size:max(var(--t1),var(--c11))!important;height:max(19px,calc(17px / var(--k)))!important}
 html body #table .seat .bub small:not(#_){font-size:max(var(--t1),var(--c11))!important}
 html body #table .seat .handname{font-size:max(var(--t2),var(--c11))}
-.bet .bAmt{font-size:max(var(--t3),var(--c13))}
+.bet .bAmt,.bet.big .bAmt{font-size:max(var(--t3),var(--c13))}
 #pot small{font-size:max(var(--t1),var(--c11))}
 #pot b{font-size:var(--t5)}
 #tbar .info{font-size:max(var(--t2),var(--c11))}#tbar .info :is(small,em){font-size:max(var(--t1),var(--c11))!important}

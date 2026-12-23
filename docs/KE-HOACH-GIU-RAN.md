@@ -53,3 +53,11 @@ Thắng 3 / 4 / 5 Vàng theo bể, mỗi sao mới thêm 1 (cả đời 45). Thu
 - Xem bạn chơi: chung chỗ `reef`; khung xem tự đổi giữa `index.html` và `ran.html`, máy chủ không phải sửa.
 - Kiểm luật: `node fish/selftest-ran.js`. Cân màn: `node tools/mo-phong-ran.js`. Chơi thử: `node tools/xem-ran.js`.
 - Ảnh: phiếu `YEU-CAU-CODEX-RAN.md`.
+
+## 6. Nâng chất (23/12/2026)
+Sếp yêu cầu nâng "theo chiều dọc": giữ nguyên luật, màn, giá, Vàng; chỉ làm hay hơn thứ đang có.
+- **Tiếng**: `fish/game/ran-tieng.js` thay `sound.js` ở trang này. 17 loại tiếng riêng (`audio/tieng-ran.m4a`): còi báo, giáo bắn, trúng, chí mạng, cá mập gầm, há miệng, đớp, cá nhồng nhắm và lao, mực, điện, Chúa vực, gục, sóng, ngọc, mua, vỡ đèn. Tiếng trầm được sinh thêm họa âm để loa điện thoại nghe ra.
+- **Nhạc**: `ran-choi` lúc thường, `ran-nguy` từ lúc còi báo tới khi hết thú dữ; tạm dừng thì nhạc đục và lùi xa. Đổi bài: `python fish/tools/lam_tieng_ran.py <nguồn> ranchoi=1 ranngay=2`.
+- **Mở tiếng**: lần chạm nào cũng thử mở lại, nên máy cắt tiếng (cuộc gọi, đổi ứng dụng) thì chạm là có lại.
+- **Cảm giác**: khựng vài phần trăm giây khi trúng đòn hiểm, vệt nước theo ngón tay, giáo bay thật, vòng sóng và tia va chạm, rung mượt cả khung cảnh, số Ngọc chạy, màn kết quả hiện từng phần. Chế độ Dịu mắt tắt rung, khựng, chớp.
+- **Kiểm**: `node tools/xem-ran.js <ảnh> tieng` (đo tiếng thật phát ra), `fx` (chụp hiệu ứng), `nhip` (khung hình, hãm CPU 6 lần).

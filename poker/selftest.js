@@ -542,10 +542,10 @@ section('Ví và nhiệm vụ');
     const ach = Q.view({ getItem: () => null, setItem() {} }, '2026-12-22').ach.map(a => a.id);
     ok(P.filter(c => c.ach).length === 14 && P.filter(c => c.ach).every(c => c.gold === -1 && ach.includes(c.ach)), 'Shop Plaza: món thưởng gắn với thành tựu có thật, không bán');
     ok(P.filter(c => c.slot === 'title' && c.id !== 'title-none').every(c => c.gold === -1), 'Shop Plaza: danh hiệu không bán');
-    ok(P.filter(c => c.gold > 0 && !['frame', 'room', 'parrot', 'cat', 'bubble', 'sticker'].includes(c.slot)).reduce((a, c) => a + c.gold, 0) === 4900, 'Shop Plaza: 17 món mới đúng 4.900 Vàng');
+    ok(P.filter(c => c.gold > 0 && !['frame', 'room', 'parrot', 'cat', 'bubble', 'sticker'].includes(c.slot)).reduce((a, c) => a + c.gold, 0) === 5460, 'Shop Plaza: 19 món mới đúng 5.460 Vàng');
     { const r = ECO.fresh(), cu = JSON.parse(ECO.pack(r)); ok(ECO.item('room-jade').gold === 320 && ECO.item('room-jade').ra === '2026-12-23' && ECO.isPlaza(ECO.item('room-jade')) && ECO.owns(r, 'room-none') && r.eq.room === 'room-none', 'Shop Plaza: nội thất Ngọc lục 320 Vàng, bộ gốc miễn phí và mặc định');
       const d = JSON.parse(cu.d); delete d.eq.room; const s2 = ECO.unpack(ECO.pack(d)); ok(s2.eq.room === 'room-none', 'Shop Plaza: ví cũ chưa có eq.room tự về nội thất gốc');
-      r.gold = 320; ok(ECO.buy(r, 'room-jade', '2027-03-01') === null && r.gold === 0 && ECO.equip(r, 'room-jade') === null && !('room' in ECO.look(r, 7)) && !JSON.stringify(ECO.look(r, 7)).includes('room'), 'Shop Plaza: mua, đeo nội thất; đồ này không gửi cho người khác'); }
+      r.gold = ECO.price('room-jade', '2027-03-01').n; ok(ECO.buy(r, 'room-jade', '2027-03-01') === null && r.gold === 0 && ECO.equip(r, 'room-jade') === null && !('room' in ECO.look(r, 7)) && !JSON.stringify(ECO.look(r, 7)).includes('room'), 'Shop Plaza: mua, đeo nội thất; đồ này không gửi cho người khác'); }
     { ok(ECO.item('room-night').gold === 720 && ECO.item('room-gold').gold === 1800 && ECO.item('pet-parrot').gold === 320 && ECO.item('pet-cat').gold === 650 && ['room-night', 'room-gold', 'pet-parrot', 'pet-cat'].every(k => ECO.isPlaza(ECO.item(k)) && ECO.item(k).ra === '2026-12-23'), 'Shop Plaza: giá bộ Đêm lam, Hoàng kim, vẹt, mèo');
       const r = ECO.fresh(), d = JSON.parse(JSON.parse(ECO.pack(r)).d); delete d.eq.parrot; delete d.eq.cat; const cu = ECO.unpack(ECO.pack(d)); ok(cu.eq.parrot === 'parrot-none' && cu.eq.cat === 'cat-none', 'Shop Plaza: ví cũ chưa có ô thú nuôi tự về đang cất');
       r.gold = 2770; ok(ECO.equip(r, 'pet-cat') === 'Chưa sở hữu' && ['pet-parrot', 'pet-cat', 'room-gold'].every(k => ECO.buy(r, k, '2027-03-01') === null) && r.gold === 0 && ECO.buy(r, 'room-night', '2027-03-01') !== null, 'Shop Plaza: mua thú nuôi và bộ Hoàng kim, thiếu Vàng thì không mua được');
@@ -655,6 +655,33 @@ section('Hướng dẫn tương tác (4 bài)');
   }
 }
 
+section('Giải đông người, trình độ phòng, cỡ cược, luyện lỗi (23/12)');
+{
+  const HU = require('./core/hu.js'), LY = require('./core/luyen.js'), CO = require('./core/coach.js'), rng = K.seeded(41);
+  { // chip cả giải không đổi, cuối cùng còn một người, bỏ bài suốt thì hết chip trước khi vào top của giải lớn
+    const f = HU.create(100, 4000, 9), tong = () => f.kho.reduce((a, b) => a + b, 0); let dung = f.kho.length === 91, con50 = 0;
+    for (let h = 0; h < 400 && f.kho.length > 1; h++) { const n0 = f.kho.length, rot = HU.van(f, MD.level(h).bb, rng); if (tong() !== 91 * 4000 || n0 - rot !== f.kho.length || f.kho.some(x => !(x > 0))) dung = false; if (h === 45) con50 = f.kho.length; }
+    ok(dung && f.kho.length === 1, 'bàn khác: tổng chip không đổi, cuối cùng còn một người'); ok(con50 > 20, 'ván 45 của giải 100 người vẫn còn hơn 20 người', con50);
+    const g = { kho: [1, 2, 3, 4] }; ok(HU.them(g, 5) === 4 && HU.them({ kho: new Array(14).fill(1) }, 7) === 0 && HU.them({ kho: new Array(20).fill(1) }, 4) === 4, 'dồn bàn: còn 9 người về một bàn, bàn vơi mới dồn thêm');
+    const x = HU.lay(g, rng); ok(g.kho.length === 3 && g.kho.indexOf(x) < 0, 'lấy một người ra khỏi bàn khác');
+  }
+  { let khon = [0, 0], mo = [0, 0]; for (let i = 0; i < 4000; i++) [0, 4].forEach((b, k) => { if (BOT.mindNew(rng, b).sm) khon[k]++; if (['bin', 'phu'].includes(BOT.chon(rng, b).id)) mo[k]++; });
+    ok(khon[1] > khon[0] * 5 && mo[0] > mo[1] * 5 && mo[1] > 0, 'phòng cao nhiều người khôn, phòng thấp nhiều tay mơ, không phòng nào thuần một kiểu', khon + ' ' + mo);
+    ok(BOT.chon(rng, 2, id => id !== 'mai').id === 'mai', 'chọn lối chơi bỏ qua người đã ngồi'); }
+  { const doc = f => { const m = BOT.mindNew(rng); [{ t: 'hand' }, { t: 'blind', seat: 0, amt: 50 }, { t: 'blind', seat: 1, amt: 100 }, { t: 'act', seat: 0, kind: 'call', to: 100 }, { t: 'street' }, { t: 'act', seat: 0, kind: 'bet', to: 200 * f }].forEach(e => BOT.mindSee(m, e, ['a', 'b'], 1)); return m.cur.ap[0]; };
+    ok(doc(.33) < doc(.66) && doc(.66) < doc(1) && doc(1) < doc(2), 'cược càng to so với pot thì đoán càng mạnh');
+    const m = BOT.mindNew(rng), van = thang => [{ t: 'hand' }, { t: 'blind', seat: 0, amt: 50 }, { t: 'blind', seat: 1, amt: 100 }, { t: 'act', seat: 0, kind: 'call', to: 100 }, { t: 'street' }, { t: 'act', seat: 0, kind: 'bet', to: 200 }, { t: 'showdown', hands: { 0: { score: thang ? 9 : 1 }, 1: { score: 5 } }, mucked: [] }].forEach(e => BOT.mindSee(m, e, ['a', 'b'], 1));
+    van(1); van(0); van(0); ok(m.opp.a.toN === 3 && m.opp.a.toA === 1, 'nhớ cược to là bài thật hay hù, chỉ từ bài đã lật'); }
+  { const adv = i => ({ street: 'flop', hole: [i, i + 1], board: [20, 30, 40], opp: 1, pot: 1000, toCall: 500, bb: 100, best: 'fold', ok: ['fold'], why: ['a [[b]]'] }); let ds = [];
+    for (let i = 0; i < 25; i++) ds = LY.them(ds, LY.tuBuoc(adv(i), { type: 'call' }, { loss: 100 * (i + 1) }, 1e12 + i));
+    ok(ds.length === LY.MAX && Math.min(...ds.map(x => x.loss)) === 6 && ds[0].board.length === 3 && ds[0].why === 'a b' && ds[0].pot === 10, 'sổ lỗi giữ lỗi đắt nhất, số tính theo BB');
+    const a = LY.chon(ds, 'd1', 2); ok(a.length === 2 && a[0].loss === 25, 'mỗi ngày 2 câu, lỗi đắt trước'); ok(LY.cham(a[0], 'fold') === 2 && LY.cham(a[0], 'call') === 0, 'chấm câu luyện lỗi');
+    const id = a[0].id; ds = LY.xong(ds, id, 2, 'd1'); ds = LY.xong(ds, a[1].id, 0, 'd1'); ok(LY.chon(ds, 'd1', 2).length === 0 && LY.chon(ds, 'd2', 2)[0].id === id, 'hết lượt trong ngày, mai hỏi lại');
+    ds = LY.xong(ds, id, 2, 'd2'); ds = LY.xong(ds, a[1].id, 0, 'd3'); ok(!ds.some(x => x.id === id), 'đúng hai ngày thì bỏ khỏi sổ'); }
+  { let t = null; for (let i = 0; i < 24; i++) t = LY.ghi(t, { wk: 'w1', net: i % 2 ? -10 : 4, pos: i % 2 ? 'sb' : 'btn', vong: [1, 0, 9, 0] }); const r = LY.baoCao(t, 'w1');
+    ok(r.du && r.tot === 'btn' && r.xau === 'sb' && r.vong === 2 && Math.round(r.tram) === -300, 'báo cáo tuần: vị trí, vòng mất chip, lãi mỗi 100 ván'); t = LY.ghi(t, { wk: 'w2', net: 1, pos: 'bb', vong: [1, 0, 0, 0] }); ok(t.nay.n === 1 && t.truoc.n === 24 && !LY.baoCao(t, 'w2').du && LY.baoCao(t, 'w3').n === 0, 'sang tuần mới giữ tuần trước để so'); }
+  { const t = T.create({ seats: [0, 1, 2].map(i => ({ id: 'p' + i, name: 'p', stack: 10000 })), sb: 50, bb: 100, button: 0 }); T.startHand(t, rng); const a = CO.advise(T.view(t, t.hand.toAct), { iters: 200, rng }); ok(Array.isArray(a.board) && a.board.length === 0, 'lời khuyên mang theo bài chung để ghi sổ lỗi'); }
+}
 section('Thử thách ngày "Tình huống"');
 {
   const SC = require('./core/tinhhuong.js');

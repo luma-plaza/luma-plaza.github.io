@@ -102,7 +102,7 @@ function suKien(ev) {
   return false;
 }
 function ketQua() {
-  const d = S.dua, g = d.g; if (S.mode === 'over') return; S.mode = 'over'; musicSet(true, true); const r = D.ketThuc(save, d, todayIso()); if (r.bong) lsSet(K_BONG, r.bong); persist(); nhanVang(r.vang);
+  const d = S.dua, g = d.g; if (S.mode === 'over') return; S.mode = 'over'; musicSet(true, true); const r = D.ketThuc(save, d, todayIso()); if (r.bong) lsSet(K_BONG, r.bong); g.kqXem = d.che === 'nr' ? {k: 'dich', w: 1, n: r.ms / 1000, u: 's', rec: r.moi ? 1 : 0} : {k: 'hang', h: r.hang, w: r.hang === 1 ? 1 : 0}; persist(); nhanVang(r.vang);
   const it = (ic, v, t) => '<div title="' + t + '" aria-label="' + t + ': ' + v + '">' + LpIc(ic) + '<b>' + v + '</b></div>';
   const icon = '<div class="endIcons">' + it('near', g.near || 0, 'Né sát nút') + it('bolt', g.nLuot || 0, 'Số lần lướt') + (d.che === 'nr' ? '' : it('fish', giay(g.nHut || 0, 1), 'Số giây hút đuôi')) + it('skull', g.hits || 0, 'Số lần va') + '</div>';
   const nut = '<button class="btnGold" id="goBtn">' + (d.che === 'nr' ? 'BƠI LẠI' : 'ĐUA TIẾP') + '</button><div class="rdyMore"><button type="button" id="choBtn">Đổi chế độ</button><button type="button" id="homeBtn">' + LpIc('home') + ' Về Plaza</button></div>';

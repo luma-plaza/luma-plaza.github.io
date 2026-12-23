@@ -475,4 +475,9 @@ LpLang.add({
   // vang.js (câu mới)
   "Vào phòng là được xếp vào một bàn đang chơi. Chạm vào bất kỳ ghế trống nào để mời thêm người chơi hoặc lấy mã 6 chữ / mời thẳng từ danh sách": "Entering a room seats you at a table already in play. Tap any empty seat to invite more players, or get a 6-character code / invite straight from your",
   "Có lỗi lớn ›": "Big mistake ›",
+  // luyện lỗi
+  "LUYỆN LỖI CỦA BẠN": "TRAIN YOUR MISTAKES",
+  "Luyện lỗi của bạn": "Train your mistakes",
+  "Ván của bạn ngày {0}/{1}": "Your hand on {0}/{1}",
+  "Lần trước bạn chọn": "Last time you chose",
 });

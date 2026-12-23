@@ -1,6 +1,6 @@
 # Kế hoạch nâng cấp Shop Plaza
 
-Lập 22/12/2026. **Sếp đã duyệt 22/12/2026. Đợt 1 đã xong mã và hình (tiến độ ở `TRANG-THAI.md`); đợt 2 và 3 lên web 23/12/2026 (`lpz-v361`), còn thiếu hai bài nhạc sảnh mới, chờ Sếp làm bằng Suno.** Giá trong bảng là giá đề xuất. Mức Vàng mỗi ngày lấy từ `node tools/mo-phong-vang.js`.
+Lập 22/12/2026. **Sếp đã duyệt 22/12/2026. Đợt 1 đã xong mã và hình (tiến độ ở `TRANG-THAI.md`); đợt 2 và 3 lên web 23/12/2026 (`lpz-v361`).** Hai bài nhạc sảnh (Vườn trăng, Dạ vũ, 280 Vàng mỗi đĩa) làm xong 23/12. Giá trong bảng là giá đề xuất. Mức Vàng mỗi ngày lấy từ `node tools/mo-phong-vang.js`.
 
 > **23/12/2026, Sếp chốt**: khung theo rank là của Hồ sơ, không bày trong Shop. `plaza/shop.js` có hai chế độ dùng chung một bảng: Shop (chỉ món có giá Vàng) và Tủ đồ (món đã có, món mặc định, món mở bằng rank hoặc thành tựu).
 
@@ -111,7 +111,7 @@ Hai gói nhãn dán (110, 280), ba kiểu bong bóng (40, 110, 120), hai bài nh
 - Shop: để khỏi thành 9 tab, "Nhạc sảnh" và "Nội thất" gộp thành tab **Sảnh**, thêm tab **Nhắn tin**.
 - Máy chủ chỉ nhận mã có trong danh mục. Tin nhãn dán mang chữ "Nhãn dán: …" để máy khách cũ đọc được.
 - Giới hạn: máy chủ bạn bè không biết ví, người sửa máy vẫn gửi được nhãn chưa mua.
-- **Còn thiếu**: hai bài nhạc sảnh mới (chưa làm).
+- Hai bài nhạc sảnh mới: xong 23/12 (`nhac-trang`, `nhac-davu`).
 
 ## 7. Kinh tế sau khi thêm
 

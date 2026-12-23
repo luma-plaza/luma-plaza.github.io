@@ -19,26 +19,23 @@
   const allowed = () => AI.canUse(ai, Date.now(), handId);
   const quota = () => AI.isVip(ai, Date.now()) ? `<b class="vip">VIP</b> còn ${AI.vipLeftText(ai, Date.now())}` : `Miễn phí hôm nay: <b>${AI.freeLeft(ai, Date.now())}/${AI.FREE_PER_DAY}</b> ván`;
   // Vàng do phần ví làm: G.gold = { have(): số vàng, spend(n, lý do): true nếu trừ được }. Chưa có thì báo sắp có.
+  // Trừ Vàng và cộng hạn VIP; dùng chung cho bảng AI Tool và Shop Card. Trả về null nếu xong, chuỗi lỗi nếu chưa mua được.
+  async function muaVip(p) {
+    const srv = G.srvWallet && G.srvWallet.on() ? await G.srvWallet.op('vip', { id: p.id }) : null;
+    if (srv && !srv.offline) { if (!srv.ok) return srv.err || ('Cần ' + p.gold + ' vàng cho VIP ' + p.label); }
+    else if (!G.gold || typeof G.gold.spend !== 'function') return 'Vàng sắp có: chưa mua VIP được.';
+    else if (!G.gold.spend(p.gold, 'AI Tool VIP ' + p.label)) return 'Cần ' + p.gold + ' vàng cho VIP ' + p.label;
+    AI.buy(ai, Date.now(), p.id); saveAi(); paint(); if (G.L && !$('actions').classList.contains('off')) G.onHeroTurn(G.L);
+    return null;
+  }
+  G.aiTool = { mua: muaVip, con: () => AI.vipLeftText(ai, Date.now()) };
   async function buyVip(id) {
     const p = AI.PLANS.find(x => x.id === id); if (!p) return;
     const have = G.gold && G.gold.have ? G.gold.have() : 0;
     if (have >= p.gold && !await LumaConfirm.ask({ kicker: 'AI TOOL VIP', title: 'VIP ' + p.label, lines: ['Dùng AI Tool không giới hạn số ván.'], cost: p.gold, gold: have, okText: 'MUA' })) return;   // thiếu Vàng thì đi tiếp để báo thiếu
-    if (G.srvWallet && G.srvWallet.on()) {
-      const r = await G.srvWallet.op('vip', { id });
-      if (!r.offline) {
-        if (!r.ok) { if (G.needGold) G.needGold(r.err || ('Cần ' + p.gold + ' vàng cho VIP ' + p.label)); else LP.toast(r.err || 'Không đủ vàng.'); return; }
-        AI.buy(ai, Date.now(), id); saveAi(); S('coin');
-        LP.toast('Đã mở VIP AI Tool ' + p.label + '.');
-        tab = 'now'; paint(); if (G.L && !$('actions').classList.contains('off')) G.onHeroTurn(G.L);
-        return;
-      }
-    }
-    const W = G.gold;
-    if (!W || typeof W.spend !== 'function') { LP.toast('Vàng sắp có: chưa mua VIP được.'); return; }
-    if (!W.spend(p.gold, 'AI Tool VIP ' + p.label)) { if (G.needGold) G.needGold('Cần ' + p.gold + ' vàng cho VIP ' + p.label); else LP.toast('Không đủ vàng.'); return; }
-    AI.buy(ai, Date.now(), id); saveAi(); S('coin');
-    LP.toast('Đã mở VIP AI Tool ' + p.label + '.');
-    tab = 'now'; paint(); if (G.L && !$('actions').classList.contains('off')) G.onHeroTurn(G.L);
+    const e = await muaVip(p);
+    if (e) { if (G.needGold) G.needGold(e); else LP.toast(e); return; }
+    S('coin'); LP.toast('Đã mở VIP AI Tool ' + p.label + '.'); tab = 'now'; paint();
   }
   let adv = null, steps = [], tells = [], last = null, tab = 'now';
   let book = {}; try { book = JSON.parse(LP.ls.get('lpBook') || '{}') || {}; } catch (e) {}
@@ -54,14 +51,14 @@
   function showChip(html, cls) { const c = $('coach'); c.className = cls || ''; c.innerHTML = html; c.hidden = false; }
   function hideChip() { $('coach').hidden = true; }
 
-  function ask(L) {
+  function ask(L, it) {
     const v = hv(); if (!v.legal) return null;
     // cử chỉ ván này của người còn trong bài, đọc theo những gì Thầy đã học
     const tl = tells.filter(t => v.players[t.seat] && !v.players[t.seat].folded).slice(-2).map(t => CO.readTell(book, t.key, t.text));
     // lối chơi của người đang tố (người có cược cao nhất)
     const notes = [];
     if (L.toCall > 0) v.players.forEach((p, i) => { if (p && i !== HERO && !p.folded && p.bet === v.highBet && notes.length < 1) { const n = CO.styleNote(CO.style(book, p.id)); if (n) notes.push(n); } });
-    return CO.advise(v, { iters: 900, tells: tl, notes });
+    return CO.advise(v, { iters: it || 900, tells: tl, notes });
   }
   G.onHandStart = () => { handId = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); steps = []; tells = []; adv = null; clearHint(); if (!$('coach').classList.contains('rev')) hideChip(); }; // thẻ chấm điểm ván trước giữ tới lượt kế của mình
   G.onTell = (i, p, t) => { tells.push({ seat: i, key: keyOf(i), text: t.text }); };
@@ -83,7 +80,7 @@
   G.onHeroAct = (a, L) => {
     clearHint();
     if (tab === 'now') close(); else G.holdTurn = false;
-    if (!on()) return;
+    if (!on()) { const ng = ask(L, 400); adv = null; if (ng) steps.push({ adv: ng, action: { type: a.type, to: a.to } }); return; }   // AI tắt: chỉ âm thầm nhớ chỗ sai cho mục Luyện lỗi, không hiện gì
     const ad = adv && adv.toCall === L.toCall && adv.pot === L.pot ? adv : ask(L); // hành động đặt trước: tính lúc này
     adv = null;
     if (ad) steps.push({ adv: ad, action: { type: a.type, to: a.to } });
@@ -100,6 +97,14 @@
     const ks = Object.keys(book); if (ks.length > 40) ks.sort((a, b) => (book[a].at || 0) - (book[b].at || 0)).slice(0, ks.length - 40).forEach(k => delete book[k]);
     try { LP.ls.set('lpBook', JSON.stringify(book)); } catch (e) {}
   }
+  // quyết định sai của ván này vào sổ Luyện lỗi (core/luyen.js), hỏi lại ở Tình huống
+  function luuLoi() {
+    try {
+      const LY = window.LP_LUYEN; let ds = JSON.parse(LP.ls.get('lpLoi') || '[]'); const n0 = ds.length;
+      steps.forEach(st => { const g = CO.grade(st.adv, st.action); if (g.level === 'sai') ds = LY.them(ds, LY.tuBuoc(st.adv, st.action, g, Date.now())); });
+      if (ds.length !== n0 || steps.length) LP.ls.set('lpLoi', JSON.stringify(ds));
+    } catch (e) {}
+  }
   // điểm Thầy vào lịch sử ván (lpHist do app.js ghi ngay trước)
   function saveScore(r) {
     if (G.mode === 'online') return; // bàn online không ghi lpHist
@@ -113,6 +118,7 @@
   G.onHandEnd = () => {
     G.lastReview = null;
     if (G.T.hand && G.T.hand.p[HERO]) learn();
+    luuLoi();
     if (!on() || !steps.length || !usedHere()) return; // chỉ chấm ván đã dùng AI
     const H = G.T.hand, me = H.p[HERO], net = (H.result.won[HERO] || 0) - me.total;
     let wn = '', wh = '';

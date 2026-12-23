@@ -3,6 +3,7 @@
  * Mỗi bot có lối chơi riêng (chặt/lỏng, hiền/hung, hay bluff, lì đòn) và một dấu hiệu lộ bài (tell) để người chơi học đọc.
  * Dấu hiệu là thứ người chơi online thật cũng có (Sếp 22/12, bỏ chữ cử chỉ kiểu "vuốt cằm"): nghĩ rất lâu (slow), bấm ngay (fast), gửi emoji (emo).
  * Đọc bài: mind.cur.ap[ghế] cộng dồn hành động công khai trong ván (tố, theo, xem) thành độ mạnh phỏng đoán, tính tỉ lệ thắng trước dải bài đó (EQ.equityRead).
+ *   Cỡ cược tính vào độ mạnh (coCuoc), và nhớ từng người cược to là bài thật hay hù qua các lần lật bài (opp.toN, toA).
  *   Ai cũng đọc được phần nào, bot khôn đọc kỹ hơn. Không có mind thì quyết theo tỉ lệ thắng trước bài bất kỳ.
  * Giả người (Sếp 21/12): đa số bot giữ một lối chơi rõ (chơi vài ván là đoán được); vài bot "khôn" (smart) nhớ lối chơi từng đối thủ
  * qua các hành động công khai (mind) và đổi cách chơi theo; bot nào cũng có lúc cay cú sau khi thua pot lớn (tilt).
@@ -28,10 +29,23 @@
   ];
   function persona(id) { for (var i = 0; i < PERSONAS.length; i++) if (PERSONAS[i].id === id) return PERSONAS[i]; return PERSONAS[7]; }
   var LEVEL = { easy: { iters: 150, err: .18 }, normal: { iters: 350, err: .07 }, hard: { iters: 700, err: 0 } };
+  // Trình độ theo bậc phòng, 0 = Đồng … 4 = Hoàng Gia (23/12). err: tính nhầm, sm: tỉ lệ người khôn, kl: kéo lối chơi về chuẩn mực, mo: tay mơ (vào nhiều, khó bỏ).
+  // Chỉ là xu hướng: phòng nào cũng còn đủ kiểu người, không phòng nào đoán chắc được.
+  var BAC = [{ iters: 200, err: .15, sm: .04, kl: 0, mo: .16 }, { iters: 280, err: .1, sm: .1, kl: 0, mo: .07 }, { iters: 350, err: .07, sm: .18, kl: .12, mo: 0 }, { iters: 450, err: .045, sm: .35, kl: .3, mo: 0 }, { iters: 550, err: .025, sm: .55, kl: .5, mo: 0 }];
+  var CHUAN = { tight: .6, aggr: .65, bluff: .2, sticky: .3 };
+  var HAY = { phu: [3, 2, 1, .6, .3], bin: [3.5, 2, 1, .4, .15], vy: [2, 1.6, 1, .7, .5], ba: [1.2, 1.2, 1, .8, .6], hung: [1, 1, 1, 1, .9], mai: [.6, .9, 1, 1.3, 1.5], long: [.7, .9, 1, 1.2, 1.2], tuan: [.6, .9, 1, 1.3, 1.5], linh: [.4, .7, 1, 1.6, 2], khang: [.3, .6, 1, 1.8, 2.4] };
+  function bac(b) { return b == null || !isFinite(b) ? null : Math.max(0, Math.min(4, Math.floor(b))); }
+  // chọn một lối chơi hợp bậc phòng; tru(id) = true thì bỏ qua (đã có người ngồi)
+  function chon(rng, b, tru) {
+    rng = rng || Math.random; b = bac(b); if (b == null) b = 2;
+    var ds = PERSONAS.filter(function (p) { return !(tru && tru(p.id)); }); if (!ds.length) ds = PERSONAS;
+    var tong = 0; ds.forEach(function (p) { tong += HAY[p.id][b]; }); var x = rng() * tong;
+    for (var i = 0; i < ds.length; i++) { x -= HAY[ds[i].id][b]; if (x < 0) return ds[i]; } return ds[ds.length - 1];
+  }
 
   // v: Table.view(T, seat) của chính bot. Trả về {type, to?, tell?, eq}
   function decide(v, p, rng, level, mind) {
-    rng = rng || Math.random; p = p || PERSONAS[7]; var lv = LEVEL[level] || LEVEL.normal;
+    rng = rng || Math.random; p = p || PERSONAS[7]; var lv = (mind && BAC[mind.bac]) || LEVEL[level] || LEVEL.normal;
     var L = v.legal; if (!L) return null;
     p = adapt(p, v, mind, rng);
     var me = v.players[v.seat], opp = v.players.filter(function (x, i) { return x && i !== v.seat && x.inHand && !x.folded; }).length;
@@ -43,7 +57,9 @@
     var pot = L.pot, toCall = L.toCall, bb = v.bb, stackBB = (L.stack + L.bet) / bb;
     var odds = toCall / (pot + toCall || 1), pre = v.street === 'preflop';
     var bully = p.bully && me.stack > 1.5 * avgStack(v) ? .15 : 0;
-    var res = function (type, to, kind) { return { type: type, to: to, eq: e, tell: tellFor(p, kind, rng) }; };
+    // đánh giải: hết chip là hết giải. Chưa có bài thật mạnh thì không đẩy quá 1/3 chồng chip, không theo hết chip khi chỉ hơn một chút (23/12: trước đó bot tự loại nhau quá sớm, ai ngồi bỏ bài cũng có thưởng)
+    var giu = mind && mind.giai && stackBB > 10 ? 1 : 0;
+    var res = function (type, to, kind) { if (giu && type === 'raise' && to - L.bet > .33 * (L.stack + L.bet) && (pre ? rel < 1.75 : rel < 2.1 && e < .84)) { type = toCall === 0 ? 'check' : e > odds + .14 ? 'call' : 'fold'; to = 0; } return { type: type, to: to, eq: e, tell: tellFor(p, kind, rng) }; };
     var raiseTo = function (frac) {
       var t = Math.round(L.highBet + Math.max(L.minTo - L.highBet, (pot + toCall) * frac));
       t = Math.max(L.minTo, Math.min(L.maxTo, roundTo(t, bb / 2)));
@@ -68,6 +84,7 @@
       var play = .78 + p.tight * .55 - p.sticky * .15 - bully + Math.min(.6, Math.max(0, toCall / bb - 1) * .06);
       if (L.canRaise && rel > play + .45 && rng() < .3 + p.aggr * .6) return res('raise', raiseTo(.7 + p.aggr * .4), 'strong');
       if (L.canRaise && rel < play && toCall <= bb && rng() < p.bluff * .1) return res('raise', raiseTo(.8), 'bluff');
+      if (giu) play += toCall > .25 * (L.stack + L.bet) ? .4 : .1;
       if (rel >= play) return res('call', 0, rel > play + .4 ? 'strong' : null);
       return res('fold');
     }
@@ -78,6 +95,7 @@
     if (doc) callNeed = odds * (1 + p.tight * .22 - p.sticky * .35);   // đã trừ hao theo dải bài thì không cần đòi dư nhiều
     if (L.canRaise && rel > 1.55 + p.tight * .35 - bully && rng() < .25 + p.aggr * .7) return res('raise', raiseTo(.6 + p.aggr * .5), 'strong');
     if (L.canRaise && !big && rel < .8 && rng() < p.bluff * .12) return res('raise', raiseTo(.7), 'bluff');
+    if (giu && big) callNeed = Math.max(callNeed, odds + .14);
     if (e >= callNeed) return res('call', 0, rel > 1.4 ? 'strong' : null);
     return res('fold');
   }
@@ -86,7 +104,8 @@
     if (!m || !m.cur || !m.cur.ap) return null; var ks = [], co = false;
     v.players.forEach(function (x, i) {
       if (!x || i === v.seat || !x.inHand || x.folded) return;
-      var d = m.cur.ap[i] || 0, a = profile(m, x.id); if (d > 0 && a) d *= a.aggr > .45 || a.pfr > .3 ? .6 : a.aggr < .18 || a.pfr < .08 ? 1.35 : 1;   // người hay tố: tin ít hơn
+      var d = m.cur.ap[i] || 0, a = profile(m, x.id), o = m.opp[x.id], ro = o && o.toN >= 2 && m.cur.to && m.cur.to[i]; if (d > 0 && a && !(ro && o.toA * 2 > o.toN)) d *= a.aggr > .45 || a.pfr > .3 ? .6 : a.aggr < .18 || a.pfr < .08 ? 1.35 : 1;   // người hay tố: tin ít hơn
+      if (d > 0 && ro) d *= .45 + .75 * (o.toA + 1) / (o.toN + 2) * (1 + .1 * Math.min(4, o.toN));   // đã thấy người này cược to rồi lật bài: hay hù thì bắt, toàn bài thật thì sợ
       d = Math.max(0, Math.min(3.5, d)); if (d > .2) co = true; ks.push(1 + d);
     });
     return co ? { ks: ks, w: Math.min(.95, (p.noise ? .3 : .55) + .4 * Math.max(p.smart || 0, m.sm || 0)) } : null;
@@ -95,26 +114,37 @@
   // mind: {opp: {id: {h, vp, pf, ag, ca, fo, fb, fbN}}, tilt, me, cur:{…}} — chỉ ghi hành động công khai (sự kiện bàn), không có bài úp.
   // Mỗi bot ngồi vào bàn là "một người" riêng: lệch nhẹ quanh lối chơi gốc, có người dễ cay có người không, đôi khi khôn hơn lối gốc.
   // Không có luật nào đúng 100% (Sếp 21/12): kể cả người làm game cũng không đoán chắc được.
-  function mindNew(rng) {
-    rng = rng || Math.random;
+  // b: bậc phòng (0–4), giai: đang đánh giải. Không có b thì như trước
+  function mindNew(rng, b, giai) {
+    rng = rng || Math.random; b = bac(b); var B = BAC[b] || { sm: .12, kl: 0, mo: 0 };
     var j = function () { return (rng() - .5) * .2; };
-    return { opp: {}, tilt: 0, cur: null,
+    return { opp: {}, tilt: 0, cur: null, bac: b, giai: giai ? 1 : 0, kl: B.kl, mo: giai ? B.mo * .4 : B.mo,   // đánh giải thì tay mơ cũng dè hơn
+     
       j: { tight: j(), aggr: j(), bluff: j() * .6, sticky: j() },   // lệch ±0,1 so với lối chơi gốc
       tp: .1 + rng() * .75,                                        // khả năng cay khi thua đau (10–85%)
       ti: .5 + rng() * .8,                                         // cay mạnh hay nhẹ
-      sm: rng() < .12 ? .35 + rng() * .4 : 0,                      // thỉnh thoảng bot thường cũng khôn
+      sm: rng() < B.sm ? .35 + rng() * .4 : 0,                      // thỉnh thoảng bot thường cũng khôn
       pace: .8 + rng() * .45 };                                    // nhanh chậm riêng
   }
   function stat(m, id) { return m.opp[id] || (m.opp[id] = { h: 0, vp: 0, pf: 0, ag: 0, ca: 0, fo: 0, fb: 0, fbN: 0 }); }
   // e: sự kiện của core/table.js; ids: mảng id theo ghế (players[i].id); meSeat: ghế của bot
   function mindSee(m, e, ids, meSeat) {
     if (!m || !e) return m;
-    if (e.t === 'hand') { m.cur = { ap: {}, pre: true, vp: {}, pf: {}, facing: false, stack0: null }; ids.forEach(function (id, i) { if (id && i !== meSeat) stat(m, id).h++; }); if (m.tilt > 0 && Math.random() < .8) m.tilt = Math.max(0, m.tilt - 1); if (m.hurry) m.hurry = Math.max(0, m.hurry - .2); return m; } // nguôi dần, có ván chưa nguôi
+    if (e.t === 'hand') { m.cur = { ap: {}, bet: {}, to: {}, pot: 0, high: 0, pre: true, vp: {}, pf: {}, facing: false, stack0: null }; ids.forEach(function (id, i) { if (id && i !== meSeat) stat(m, id).h++; }); if (m.tilt > 0 && Math.random() < .8) m.tilt = Math.max(0, m.tilt - 1); if (m.hurry) m.hurry = Math.max(0, m.hurry - .2); return m; } // nguôi dần, có ván chưa nguôi
     var c = m.cur; if (!c) return m;
-    if (e.t === 'street') { c.pre = false; c.facing = false; return m; }
+    if (e.t === 'blind' || e.t === 'ante') { c.pot = (c.pot || 0) + e.amt; if (e.t === 'blind') { c.bet[e.seat] = e.amt; c.high = Math.max(c.high, e.amt); } return m; }
+    if (e.t === 'street') { c.pre = false; c.facing = false; c.bet = {}; c.high = 0; return m; }
+    var co = coCuoc(c, e);                                             // tính cả nước của chính mình để biết pot
+    if (e.t === 'showdown') {                                         // ai vừa cược to (gần bằng pot trở lên, sau flop) mà lật bài: thắng là bài thật, thua là hù hoặc quá tay
+      var hs = e.hands || {}, top = -1; Object.keys(hs).forEach(function (i) { if (hs[i].score > top) top = hs[i].score; });
+      Object.keys(c.to || {}).forEach(function (i) { var h = hs[i], mk = (e.mucked || []).indexOf(+i) >= 0; if (+i === meSeat || !ids[i] || !(h || mk)) return; var o = stat(m, ids[i]); o.toN = (o.toN || 0) + 1; o.toA = (o.toA || 0) + (h && h.score === top ? 1 : 0); });
+      return m;
+    }
+    if (co && !c.pre && co >= 1.05 && c.to) c.to[e.seat] = 1;
     if (e.t === 'act' && e.seat !== meSeat && ids[e.seat]) {
       var o = stat(m, ids[e.seat]), k = e.kind, ap = c.ap || (c.ap = {});
-      ap[e.seat] = Math.max(-.3, (ap[e.seat] || 0) + (k === 'allin' ? 1.5 : k === 'raise' ? 1.1 : k === 'bet' ? .8 : k === 'call' ? (c.pre ? .3 : .45) : k === 'check' ? -.25 : 0));
+      var tatTay = k === 'allin'; if (tatTay && co === 0) k = 'call';   // all-in chỉ để theo thì không phải là tố
+      ap[e.seat] = Math.max(-.3, (ap[e.seat] || 0) + (k === 'allin' ? (co == null ? 1.5 : 1.5 * Math.min(1.2, Math.max(.8, co))) : k === 'raise' ? 1.1 * (co || 1) : k === 'bet' ? .8 * (co || 1) : k === 'call' ? (tatTay ? 1 : c.pre ? .3 : .45) : k === 'check' ? -.25 : 0));
       if (c.facing) { o.fbN++; if (k === 'fold') o.fb++; }
       if (k === 'raise' || k === 'bet' || k === 'allin') { o.ag++; c.facing = true; if (c.pre && !c.pf[e.seat]) { c.pf[e.seat] = 1; o.pf++; } if (c.pre && !c.vp[e.seat]) { c.vp[e.seat] = 1; o.vp++; } }
       else if (k === 'call') { o.ca++; if (c.pre && !c.vp[e.seat]) { c.vp[e.seat] = 1; o.vp++; } }
@@ -123,6 +153,13 @@
     }
     if (e.t === 'act' && e.seat === meSeat && (e.kind === 'raise' || e.kind === 'bet' || e.kind === 'allin')) c.facing = true;
     return m;
+  }
+  // Cỡ cược nói lên bao nhiêu (23/12): tố thêm x lần pot → hệ số. ⅓ pot khoảng 0,9; ⅔ pot là 1; bằng pot 1,1; gấp đôi pot 1,5. null = không biết pot, 0 = không tố thêm.
+  function coCuoc(c, e) {
+    if (!c.pot || e.t !== 'act' || e.to == null) return null;
+    var cu = (c.bet && c.bet[e.seat]) || 0, theo = Math.max(0, Math.min(c.high, e.to) - cu), them = e.to - c.high, r = them / (c.pot + theo);
+    c.pot += Math.max(0, e.to - cu); c.bet[e.seat] = Math.max(cu, e.to); c.high = Math.max(c.high, e.to);
+    return them <= 0 ? 0 : Math.max(.8, Math.min(1.6, .76 + .36 * r));
   }
   // sau ván: bot thua một pot lớn (so với chồng chip) thì cay vài ván
   function mindHandEnd(m, lostBB, rng) {
@@ -140,7 +177,8 @@
   function adapt(p, v, m, rng) {
     if (!m) return p;
     var q = null, set = function (k, x) { if (!q) q = Object.assign({}, p); q[k] = Math.max(0, Math.min(1, x)); };
-    if (m.j) { set('tight', p.tight + m.j.tight); set('aggr', p.aggr + m.j.aggr); set('bluff', p.bluff + m.j.bluff); set('sticky', p.sticky + m.j.sticky); }
+    if (m.j) { var kl = m.kl || 0, mo = m.mo || 0, g = function (k) { return p[k] + (CHUAN[k] - p[k]) * kl + m.j[k]; };
+      set('tight', g('tight') - mo * .8); set('aggr', g('aggr')); set('bluff', g('bluff')); set('sticky', g('sticky') + mo); }
     if (m.tilt > 0) { var t = m.tilt / 6 * (m.ti || 1), b = q || p; set('tight', b.tight - .35 * t); set('aggr', b.aggr + .3 * t); set('bluff', b.bluff + .2 * t); set('sticky', b.sticky + .2 * t); }
     var sm = Math.max(p.smart || 0, m.sm || 0);
     if (!sm) return q || p;
@@ -196,5 +234,5 @@
     if (t.when !== 'any' && t.when !== kind) return null;
     return rng() < t.rate ? { kind: t.kind, text: t.text, emo: t.emo || null } : null;
   }
-  return { PERSONAS: PERSONAS, persona: persona, decide: decide, LEVEL: LEVEL, thinkMs: thinkMs, HECKLE_MS: HECKLE_MS, mindHeckled: mindHeckled, heckleText: heckleText, mindNew: mindNew, mindSee: mindSee, mindHandEnd: mindHandEnd, profile: profile };
+  return { PERSONAS: PERSONAS, persona: persona, chon: chon, BAC: BAC, decide: decide, LEVEL: LEVEL, thinkMs: thinkMs, HECKLE_MS: HECKLE_MS, mindHeckled: mindHeckled, heckleText: heckleText, mindNew: mindNew, mindSee: mindSee, mindHandEnd: mindHandEnd, profile: profile };
 });

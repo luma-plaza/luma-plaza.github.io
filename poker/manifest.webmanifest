@@ -1,6 +1,6 @@
 {
-  "name": "LUMA POKER",
-  "short_name": "LUMA POKER",
+  "name": "LUMA CARD",
+  "short_name": "LUMA CARD",
   "description": "Poker Texas Hold'em màn dọc, chơi offline với bot. Chip ảo, không nạp tiền.",
   "lang": "vi",
   "start_url": "./?src=app",

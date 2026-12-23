@@ -137,7 +137,7 @@
       if (LV && LV.on && e.t !== 'tuong') LV.ev(e);
       if (e.t === 'ban') Snd('ban', e); else if (e.t === 'tuong') { Snd('tuong'); }
       else if (e.t === 'dap') { Snd('dap'); if (!c) V.dam(e.x, e.y, 5); if (e.sp === 'no') { Snd('nhum'); V.vongTo(e.x, e.y, '#ff7a3c', 120); V.lac = .8; buzz(30); } }
-      else if (e.t === 'no') { V.no(e); Snd('no', {n: e.a.length, combo: e.combo}); if (e.b.length) Snd('rung', {n: e.b.length}); buzz(e.b.length > 5 ? [14, 30, 20] : 14); if (e.b.length > 7) V.lac = Math.max(V.lac, .5); if (e.b.length >= 10) V.chu('Rụng ' + e.b.length + ' trứng!', 225, 300, 34, '#fff', .15); }
+      else if (e.t === 'no') { V.no(e); Snd('no', {n: e.a.length, combo: e.combo}); if (e.b.length) Snd('rung', {n: e.b.length}); buzz(e.b.length > 5 ? [14, 30, 20] : 14); if (window.LumaXem && LV.hay && e.b.length > 7) LV.hay(3); if (e.b.length > 7) V.lac = Math.max(V.lac, .5); if (e.b.length >= 10) V.chu('Rụng ' + e.b.length + ' trứng!', 225, 300, 34, '#fff', .15); }
       else if (e.t === 'xuyen') { V.vongTo(e.x, e.y, '#7ff6ff', 30); Snd('dap'); }
       else if (e.t === 'doi') Snd('doi'); else if (e.t === 'dut') { if (e.combo > 2) Snd('dut'); }
       else if (e.t === 'cap') { Snd('cap'); V.chu('Cấp ' + e.lv, 225, 260, 30, '#8ff0ff', .2); }
@@ -189,8 +189,9 @@
     if (mode === 'xong') { if (ket > 0) return true; if (g.mode === 'gd') showMap(); else showReady(); return true; }
     if (mode === 'map' || ov.classList.contains('hd')) { showReady(); return true; } return false;
   });
+  const kqXem = () => g.mode === 'dau' ? {k: kq.thang ? 'thang' : 'thua', w: +!!kq.thang} : g.mode === 'gd' ? (g.won ? {k: 'man', w: 1, sao: g.stars} : {k: 'luot'}) : {k: 'luot', n: g.score, u: 'd', rec: kq.kyLuc ? 1 : 0};      // mã kết quả cho người xem: docs/KE-HOACH-XEM-BAN-2.md
   if (LV) LV.game({id: 'roe', rate: 5, label: () => g && mode !== 'cho' && mode !== 'map' ? CD.find(c => c[0] === g.mode)[1] : 'Màn chờ',
-    snap: () => !g || mode === 'cho' || mode === 'map' ? {st: 'ready'} : {st: mode === 'dung' ? 'paused' : g.over ? 'over' : 'play', sc: g.score, g: Object.assign({}, g, {ev: []}), b: g2 ? Object.assign({}, g2, {ev: []}) : null, m: muc, a: dem ? dem.a : null},
+    snap: () => !g || mode === 'cho' || mode === 'map' ? {st: 'ready'} : {st: mode === 'dung' ? 'paused' : g.over ? 'over' : 'play', sc: g.score, kq: g.over && kq ? kqXem() : undefined, g: Object.assign({}, g, {ev: []}), b: g2 ? Object.assign({}, g2, {ev: []}) : null, m: muc, a: dem ? dem.a : null},
     apply: d => { if (!d.g) { g = g2 = null; mode = 'cho'; document.body.className = 'cho'; man_('<img class="roLogo" src="img/logo.webp?v=1" alt="LUMA ROE">', 'men'); return; } const moi = mode !== 'xem'; mode = 'xem'; if (moi) { man_(''); V.xoa(); } g = d.g; g.ev = []; g2 = d.b; muc = d.m | 0; document.body.className = g.mode === 'dau' ? 'dau' : ''; dat(); if (d.st === 'paused') g.over = true; V.ngam = d.a !== null && d.a !== undefined && g.cur && !g.ball ? C.trace(g, d.a) : null; V.goc = d.a === null ? undefined : d.a; V.keo = V.ngam ? .8 : 0; hud(); if (d.ev) dien(d.ev); }});
   window.ROE_DEBUG = {C, B, V, MAN, start, get g() { return g; }, get g2() { return g2; }, get mode() { return mode; }, get save() { return save; }, ban, showEnd, showMap, dung};
   showGold(); showReady(); requestAnimationFrame(khung);

@@ -10,9 +10,12 @@
   const save = () => A.saveW();
   const day = () => new Date().toISOString().slice(0, 10);   // ngày UTC: món nổi bật đổi lúc 0 giờ UTC (7 giờ sáng VN)
   const TN = ['', 'Thường', 'Hiếm', 'Sử thi', 'Huyền thoại', 'Thần thoại'];
-  const SLOTN = { felt: 'Mặt bàn', back: 'Lưng bài', chip: 'Chip', throw: 'Đồ ném', bundle: 'Trọn bộ' };
-  const TABS = [['felt', 'Bàn'], ['back', 'Lưng bài'], ['chip', 'Chip'], ['throw', 'Đồ ném'], ['bundle', 'Trọn bộ']];
+  const SLOTN = { felt: 'Mặt bàn', back: 'Lưng bài', chip: 'Chip', throw: 'Đồ ném', bundle: 'Trọn bộ', ai: 'AI Tool' };
+  // AI Tool VIP: hạn dùng cộng dồn nên mua lại được mãi. Giá ở core/aitool.js; gói dài so với mua lẻ từng ngày.
+  const AIP = LP_AITOOL.PLANS, AIM = AIP.map((p, i) => ({ slot: 'ai', id: 'ai-' + p.id, plan: p, name: 'AI Tool ' + p.label, tier: i + 2, desc: 'Gợi ý mỗi lượt và chấm điểm sau ván, không giới hạn số ván.' }));
+  const TABS = [['ai', 'AI Tool'], ['felt', 'Bàn'], ['back', 'Lưng bài'], ['chip', 'Chip'], ['throw', 'Đồ ném'], ['bundle', 'Trọn bộ']];
   const IC = { // biểu tượng tab vẽ nét vàng
+    ai: '<circle cx="12" cy="10" r="7"/><path d="M7 20h10M9 16.5L8 20M15 16.5l1 3.5"/><path d="M12 6l1.2 2.8L16 10l-2.8 1.2L12 14l-1.2-2.8L8 10l2.8-1.2z"/>',
     felt: '<ellipse cx="12" cy="13" rx="10" ry="6.5"/><ellipse cx="12" cy="13" rx="6.5" ry="3.6"/>',
     back: '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 8l3-2.5L15 8l-3 2.5zM9 16l3-2.5 3 2.5-3 2.5z"/>',
     chip: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
@@ -42,6 +45,7 @@
       return `<i class="sa chip" style="--c1:${d[1] ? d[1][0] : d[0][0]};--c2:${d[1] ? d[1][1] : d[0][1]}"></i>`;
     }
     if (c.slot === 'throw') return `<i class="sa thr" style="--u:url(${new URL(`img/throw-${c.id}.webp`, location.href).href})"></i>`;
+    if (c.slot === 'ai') return '<i class="sa ait"></i>';
     if (c.slot === 'bundle') return `<i class="sa bun">${c.items.map(k => art(ECO.item(k))).join('')}</i>`;
     return '';
   }
@@ -51,6 +55,7 @@
   function state(c) {
     const w = W();
     if (c.slot === 'throw') return { k: 'thr', tier: THR_TIER(c.bb) };
+    if (c.slot === 'ai') { const le = AIP[0].gold * c.plan.days; return { k: 'buy', tier: c.tier, p: { cur: 'gold', n: c.plan.gold, was: le > c.plan.gold ? le : 0 } }; }
     if (c.slot === 'bundle') { const p = ECO.bundlePrice(w, c.id); return { k: p.left ? 'buy' : 'own', tier: c.tier, p: { cur: 'gold', n: p.n, was: p.was }, left: p.left }; }
     const own = ECO.owns(w, c.id), on = w.eq[c.slot] === c.id, p = ECO.price(c.id, day());
     return { k: on ? 'on' : own ? 'own' : (!c.chips && c.gold < 0) ? 'lock' : 'buy', tier: c.tier, p };
@@ -63,6 +68,7 @@
     return `${st.p.was ? `<s>${st.p.was.toLocaleString()}</s>` : ''}${curI(st.p.cur)}${st.p.cur === 'chips' ? fmt(st.p.n) : st.p.n.toLocaleString()}`;
   }
   function list() {
+    if (cat === 'ai') return AIM;
     if (cat === 'throw') return ECO.THROW.slice().sort((a, b) => b.bb - a.bb).map(t => Object.assign({ slot: 'throw' }, t));
     if (cat === 'bundle') return ECO.BUNDLES.map(b => Object.assign({ slot: 'bundle' }, b));
     return ECO.COSMETIC.filter(c => c.slot === cat).slice().sort((a, b) => b.tier - a.tier || ((b.gold || 0) - (a.gold || 0)));
@@ -108,11 +114,12 @@
     $('shopList').className = 'shg' + (cat === 'bundle' ? ' wide' : '');
     $('shopList').innerHTML = L.map(c => {
       const st = state(c);
-      return `<button class="shi t${st.tier}${st.k === 'on' ? ' on' : ''}" data-id="${c.id}"><span class="st">${stars(st.tier)}</span>
+      return `<button class="shi t${st.tier}${st.k === 'on' ? ' on' : ''}" data-id="${c.id}"><span class="st">${c.slot === 'ai' ? '' : stars(st.tier)}</span>
         <span class="stage">${art(c)}</span><b>${esc(c.name)}</b><span class="pr">${priceHtml(st, c)}</span></button>`;
     }).join('');
     $('shopList').querySelectorAll('.shi').forEach(b => b.onclick = () => { const c = L.find(x => x.id === b.dataset.id); S('tap'); openDet(c); });
     $('shNote').innerHTML = `<button type="button" class="shPlz">Khung ảnh đại diện: Shop Plaza ›</button>`; $('shNote').firstChild.onclick = () => G.goPlaza('shop');
+    if (cat === 'ai') { const con = G.aiTool && G.aiTool.con(); $('shNote').textContent = con ? 'VIP còn ' + con : `Mỗi ngày dùng miễn phí ${LP_AITOOL.FREE_PER_DAY} ván.`; }
     if (cat === 'throw') $('shNote').textContent = 'Ném vào người khác trong bàn · giá theo BB của bàn';
     tick();
   }
@@ -128,6 +135,7 @@
     const st = state(c), d = $('shDet');
     const lines = [];
     if (c.slot === 'bundle') c.items.forEach(k => { const it = ECO.item(k); lines.push(`<li class="t${it.tier}"><span class="st">${stars(it.tier)}</span>${esc(it.name)}${ECO.owns(W(), k) ? ' <em class="own">ĐÃ CÓ</em>' : ''}</li>`); });
+    else if (c.slot === 'ai') { const con = G.aiTool && G.aiTool.con(); lines.push('<li>Tỉ lệ thắng và mức cần để theo</li>', '<li>Sổ tay lối chơi từng đối thủ</li>', con ? `<li>VIP còn ${con}, mua thêm thì cộng dồn</li>` : '<li>Tính giờ ngay khi mua</li>'); }
     else if (c.slot === 'throw') lines.push('<li>Chạm ghế người chơi trong bàn để ném</li>', `<li>Giá mỗi lần ném = ${c.bb} × big blind của bàn</li>`);
     else {
       lines.push('<li>Dùng ở mọi bàn bạn ngồi</li>');
@@ -144,7 +152,7 @@
     d.className = 't' + st.tier;
     d.innerHTML = `<button class="shx" id="shX" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>
       <div class="big">${art(c, true)}</div>
-      <div class="rl"><span class="st">${stars(st.tier)}</span><span>${TN[st.tier]}</span><span>·</span><span>${SLOTN[c.slot]}</span></div>
+      <div class="rl">${c.slot === 'ai' ? '<span>VIP</span>' : `<span class="st">${stars(st.tier)}</span><span>${TN[st.tier]}</span><span>·</span><span>${SLOTN[c.slot]}</span>`}</div>
       <h2>${esc(c.name)}</h2>${c.desc ? `<p>${esc(c.desc)}</p>` : ''}
       <ul>${lines.join('')}</ul><div class="act">${btn}</div>`;
     d.hidden = false; document.body.classList.add('shDetOn'); requestAnimationFrame(() => d.classList.add('in')); S('open');
@@ -164,6 +172,7 @@
   const oldSrv = e => /Không có món này|Không có bộ này|thao tác lạ/.test(e || '');
   async function buy(c) {
     const b = $('shBuy'); if (b) b.disabled = true;
+    if (c.slot === 'ai') { const e = await G.aiTool.mua(c.plan); if (e) { if (b) b.disabled = false; fail(e); return; } done('Đã mở VIP', c); return; }
     const srv = G.srvWallet && G.srvWallet.on();
     if (c.slot === 'bundle') {
       if (srv) {

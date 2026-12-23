@@ -3,7 +3,7 @@
 import { S, R, $, fmt } from 'swim/chung';
 import { guiCa, xemCa } from 'swim/dua';
 import { overlay, updateHud, paintHearts, paintGoals, run } from 'swim/giao-dien';
-const LV = window.LumaLive, BO = {rng: 1, rngS: 1, events: 1, obs: 1, turns: 1, segs: 1, decks: 1, buf: 1};
+const LV = window.LumaLive, BO = {rng: 1, rngS: 1, events: 1, obs: 1, turns: 1, segs: 1, decks: 1, buf: 1, kqXem: 1};
 let ghe = '', evs = [];
 export const phatSuKien = ev => { if (LV && LV.on) LV.ev(ev); };
 const gon = o => { const r = {}; for (const k in o) { const v = o[k]; if (typeof v === 'number') r[k] = Math.round(v * 1000) / 1000; else if (typeof v !== 'function') r[k] = v; } return r; };
@@ -12,7 +12,7 @@ function snap(full) {
   const g = S.g; if (!g || S.mode === 'ready') return {st: 'ready'};
   const n = {}; for (const k in g) if (!BO[k] && typeof g[k] !== 'function') n[k] = typeof g[k] === 'number' ? Math.round(g[k] * 1000) / 1000 : g[k];
   if (g.man) { const m = g.man; n.man = {id: m.id, san: m.san, L: m.L, v: m.v, vung: m.vung, mt: m.mt, ruot: m.ruot}; }
-  const d = {st: S.mode === 'play' ? 'play' : S.mode === 'over' || g.over ? 'over' : 'paused', sc: R.score(g), n};
+  const d = {st: S.mode === 'play' ? 'play' : S.mode === 'over' || g.over ? 'over' : 'paused', sc: R.score(g), kq: S.mode === 'over' && g.kqXem || undefined, n};
   const dc = guiCa(); if (dc) d.ca = dc;
   const san = g.man || g.dua, ob = san ? g.obs.filter(o => o.z > g.dist - 9 && o.z < g.dist + 115 && !o.sot && !(o.hit && o.type === 'pearl')) : g.obs;      // đường dựng sẵn cả màn: chỉ gửi đoạn đang thấy
   const key = [san ? Math.floor(g.dist / 40) : g.obs.length, g.nextZ, g.turns.length, san ? ob.reduce((a, o) => a + (o.type === 'pearl' ? 0 : o.hit ? 1 : 0), 0) : g.obs.reduce((a, o) => a + (o.hit ? 1 : 0), 0)].join();

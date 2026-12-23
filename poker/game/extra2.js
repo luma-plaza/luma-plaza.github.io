@@ -57,6 +57,7 @@
         <g transform="rotate(${ang} 100 100)"><path d="M100 28 L94 44 L106 44 Z" fill="#fff"/></g></svg><b>${style}</b></div>
       <div class="pstat"><div><span>Tần suất tố</span><b>${pct(P.raises, P.acts)}</b></div><div><span>Tần suất bỏ bài</span><b>${pct(fTot, P.hands)}</b></div>
         <div class="fsplit">${['Trước flop', 'Flop', 'Turn', 'River'].map((n, k) => `<span><b>${pct(P.folds[k], fTot)}</b>${n}</span>`).join('')}</div></div>
+      <h3 class="psec">Báo cáo tuần</h3>${baoCao()}
       <h3 class="psec">Bảng ghi</h3>
       <div class="prec"><div><span>Tổng số ván</span><b>${P.hands}</b></div><div><span>Lãi mỗi ván</span><b>${P.hands ? fmt(Math.round((P.won - P.lost) / P.hands)) : 0}</b></div>
         <div><span>Tỉ lệ thắng</span><b>${pct(P.wins, P.hands)}</b></div><div><span>Pot lớn nhất đã thắng</span><b>${fmt(P.bigPot)}</b></div>
@@ -67,6 +68,16 @@
         <div><span>AI chấm đúng</span><b>${C.n >= 5 ? pct(C.good, C.n) : '–'}</b></div><div><span>Số lần AI chấm</span><b>${C.n}</b></div></div>
       <h3 class="psec">Lỗi hay mắc</h3>${errs}
       <h3 class="psec">Sit &amp; Go</h3><table class="ptab"><tr><th></th><th>Số giải</th><th>Vào top</th><th>Vô địch</th></tr>${sRows}</table>`;
+  }
+  // báo cáo tuần (core/luyen.js, ghi ở recordHand trong app.js)
+  function baoCao() {
+    let t = null; try { t = JSON.parse(LP.ls.get('lpTuan') || 'null'); } catch (e) {} const r = LP_LUYEN.baoCao(t, LP_RANK.week(Date.now()));
+    if (!r.du) return `<p class="pnote">Chơi đủ ${LP_LUYEN.TOI_THIEU} ván trong tuần để có báo cáo. Tuần này: ${r.n} ván.</p>`;
+    const V = ['Trước flop', 'Flop', 'Turn', 'River'], P = { early: 'Sớm', mid: 'Giữa', late: 'Muộn', btn: 'Nút (D)', sb: 'Blind nhỏ', bb: 'Blind lớn' }, so = x => `<b data-noi18n>${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(Math.round(x)).toLocaleString()} BB</b>`;
+    const KHUYEN = ['Vào ít bài hơn, nhất là khi ngồi sớm. Theo rẻ nhiều lần cộng lại thành khoản lớn.', 'Không trúng gì ở flop thì bỏ sớm, đừng theo để xem thêm một lá.', 'Tới turn cược thường gấp đôi. Chỉ đi tiếp khi bài mạnh hoặc đủ lá ăn.', 'Bị cược to ở river thường là gặp bài thật. Một đôi thì nên bỏ.'];
+    return `<div class="prec"><div><span>Mỗi 100 ván</span>${so(r.tram)}</div><div><span>Tuần trước</span>${r.truoc == null ? '<b>–</b>' : so(r.truoc)}</div>
+      ${r.tot ? `<div><span>Lời nhất khi ngồi</span><b>${P[r.tot]}</b></div>` : ''}${r.xau ? `<div><span>Lỗ nhất khi ngồi</span><b>${P[r.xau]}</b></div>` : ''}
+      <div><span>Mất chip nhiều nhất ở</span><b>${V[r.vong]}</b></div><div><span>Số ván</span><b>${r.n}</b></div></div><p class="pnote">${KHUYEN[r.vong]}</p>`;
   }
   const ACH_ICON = { 'a-hands100': '🎴', 'a-hands1000': '🃏', 'a-fh': '🏠', 'win-quads': '4️⃣', 'a-sf': '🌈', 'a-bluff': '🎭', 'a-sng10': '🏆' };
   function profAch() {

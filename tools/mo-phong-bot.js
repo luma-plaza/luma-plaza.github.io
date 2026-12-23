@@ -9,7 +9,7 @@ if (process.send) {
   for (const b of ['m', 'c']) net[b] = {}; let dem = 0, minds = {}, ps = [];
   const van = (deck, ben, nut, hat) => {
     const r = K.seeded(hat), ids = ps.map(p => p.id), t = T.create({ seats: ids.map((id, i) => ({ id: id + i, name: id, stack: 10000 })), sb: 50, bb: 100, button: nut }), md = minds[ben], idx = ids.map((id, i) => id + i);
-    const bot = i => (i % 2 === ben ? M : C), nghe = ev => ev.forEach(e => { if (e.t === 'hand' || e.t === 'act' || e.t === 'street') md.forEach((m, k) => bot(k).mindSee(m, e, idx, k)); });
+    const bot = i => (i % 2 === ben ? M : C), nghe = ev => ev.forEach(e => { if (/^(hand|act|street|blind|ante|showdown)$/.test(e.t)) md.forEach((m, k) => bot(k).mindSee(m, e, idx, k)); });
     nghe(T.startHand(t, r, deck.slice())); let pre = true; const vp = {};
     while (!t.hand.done) { const L = T.legal(t), i = L.seat, d = bot(i).decide(T.view(t, i), ps[i], r, 'normal', md[i]); const s = net[i % 2 === ben ? 'm' : 'c'][ps[i].id] || (net[i % 2 === ben ? 'm' : 'c'][ps[i].id] = { h: 0, vp: 0, ag: 0, ca: 0, fo: 0, net: 0 });
       if (t.hand.street === 0 && (d.type === 'call' || d.type === 'raise') && !vp[i]) { vp[i] = 1; s.vp++; } if (d.type === 'raise') s.ag++; else if (d.type === 'call') s.ca++; else if (d.type === 'fold') s.fo++; nghe(T.act(t, i, d)); }
