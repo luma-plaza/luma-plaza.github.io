@@ -2,13 +2,14 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 23/12/2026, bởi Claude; web `lpz-v366`, Card `lp-v160`; máy chủ `9d17fa21`, bản liền trước `553dc51d`)
+## Hiện tại (cập nhật 23/12/2026, bởi Claude; web `lpz-v368`, Card `lp-v161`; máy chủ `9d17fa21`, bản liền trước `553dc51d`)
 
 - **Mục tiêu đang theo**: nghe Sếp chơi thử bản `lpz-v361` rồi chỉnh. Mục tiêu lớn: `docs/KE-HOACH-AAA.md`. Phiên Opus điều hành, việc model nhỏ làm tốt thì giao phiên phụ Sonnet.
-- **Xong trên nhánh `reef-cuu-ho`, CHƯA lên web** (cắt từ `lpz-v366`, chỗ làm `.claude/worktrees/reef-moi`; máy chủ không đổi):
+- **Lên web 23/12, `lpz-v368`** (Card `lp-v161`; máy chủ giữ nguyên):
   - **Reef: chế độ Giữ Rạn** (`fish/ran.html`): rắc mồi, vuốt nhặt ngọc, bắn thú dữ, mua đủ 3 mảnh Ngọc Triều là thắng. 15 màn, 8 loài cá, 5 thú dữ, 6 bảo vật, Biển đêm chơi mãi sau màn 5; trần 60 Vàng/ngày; nhiệm vụ ngày và 2 thành tựu; bạn bè xem được. Thiết kế: `docs/KE-HOACH-GIU-RAN.md`.
   - **Reef: bể nuôi**: icon món cá thèm nhỏ lại, vuốt ngang để đổi bể.
-  - Đã kiểm: đủ phần của `npm test`, `xem-ran` man (360, 390 vi, 412 en), canh, tay, phim, nhip, `thu-back fish-ran`, `thu-xem ran` hai máy, `dem-nut-vang` 390, `xem-reef` kiem, an, vuot. Chưa thử điện thoại thật. Lên web: tăng `--build` lúc gộp.
+  - Đã kiểm: đủ phần của `npm test`, `xem-ran` man (360, 390 vi, 412 en), canh, tay, phim, nhip, `thu-back fish-ran`, `thu-xem ran` hai máy, `dem-nut-vang` 390, `xem-reef` kiem, an, vuot. Chưa thử điện thoại thật.
+- **Lên web 23/12, `lpz-v367`** (Card `lp-v161`; máy chủ giữ nguyên): 35 ảnh Codex vẽ cho Plaza: vòng quay, rương, huy hiệu game trong Nhiệm vụ, danh hiệu, quà mốc điểm danh, nhãn đĩa nhạc, tranh Kho Vàng, thẻ Reef, bảng Bạn bè trống. Đề bài `docs/YEU-CAU-CODEX-PLAZA.md`, ảnh gốc `nguon/codex-plaza-20261223/`, chuyển vào game bằng `tools/lam_anh_plaza.py`.
 - **Lên web 23/12, `lpz-v366`** (Card `lp-v160`; máy chủ giữ nguyên):
   - **Shop Plaza làm lại**: hết màn, tủ kính đèn rọi (`img/shop-san.webp`), kệ hàng, chỉ bày món bán. **Tủ đồ** mở từ Hồ sơ (`LumaShop.tuDo()`): khung theo rank, danh hiệu, thẻ thành tựu, đồ đã có. Hàng khung rank nằm ngay trong Hồ sơ. Kiểm: `thu-shop` hai phần, soi 360, 390, 412.
 - **Lên web và máy chủ 23/12, `lpz-v365`** (Card `lp-v159`):
@@ -20,16 +21,15 @@
 - **Đã lên trước đó** (`lpz-v361` đến `v364`, 23/12): đổi Chip ra Vàng phí 10%, trần 100 Vàng/ngày; Swim Hành trình 30 màn và Săn ngọc, Card Tip online, Shop nội thất, thú, nhãn dán, Reef cá sau cầu. Chi tiết: đầu `docs/LICH-SU-TRANG-THAI.md`.
 - **Đang dở, của phiên khác**: chế độ chơi Bonbon (nhánh `bonbon-4`).
 - **Chờ Sếp**:
-  - Chơi thử trên điện thoại: Swim (Hành trình, cá mập, Săn ngọc, Đua cá), Card (khay tố, thẻ kết ván, all-in, Tip online), Bonbon (Tiệm đông khách, Khay câu đố; khay 3 có quá khó không: `k3-03`, `k3-06`), nhãn dán khi nhắn tin.
+  - Chơi thử trên điện thoại: Reef Giữ Rạn (bắn có dễ trúng không, máy có mượt không, độ khó), Swim (Hành trình, cá mập, Săn ngọc, Đua cá), Card (khay tố, thẻ kết ván, all-in, Tip online), Bonbon (Tiệm đông khách, Khay câu đố; khay 3 có quá khó không: `k3-03`, `k3-06`), nhãn dán khi nhắn tin.
   - Gửi FPS và tên máy: https://luma-plaza.github.io/swim/index.html?do=1, https://luma-plaza.github.io/sanh3d/index.html?fps (đeo bộ nội thất mới, nuôi cả vẹt lẫn mèo), https://luma-plaza.github.io/bonbon/index.html?fps=1
   - Hai bài nhạc sảnh mới (dự kiến 280 Vàng mỗi bài): cần Sếp làm bằng Suno, có tệp thì gắn vào `ITEMS` ở `poker/core/economy.js`.
   - Reef: quầng vàng vừa mắt chưa (`?gio=21` xem đêm). iPhone không rung: chờ làm app iOS hay không.
   - Cho xóa hay không: 4 tệp Swim cũ (1,5 MB) `swim/audio/bgm-swim.m4a`, `swim/models/swim.glb`, `swim/img/bg-menu.webp`, `swim/img/menu-hero.webp`; bản nháp `docs/KE-HOACH-CARD-2.nhap-22-12.md`.
 - **Việc tiếp theo**:
-  0. Sếp duyệt Giữ Rạn thì gộp `reef-cuu-ho` vào `master`, tăng bản, lên web (chỉ web).
   1. Sửa theo những gì Sếp thấy khi chơi thử trên điện thoại.
   2. 28/12/2026 mùa rank đầu bắt đầu; 4/1/2027 xem lần chốt bảng và trả thưởng đầu tiên.
-  3. Gộp phần của các phiên ở mục Đang dở khi họ xong; nhánh `master` ở máy Sếp còn ở `d98fad9`, thư mục gốc còn bản sửa chưa commit của các phiên: phần nào đã có trên `origin/master` thì bỏ, đừng commit lại. Bản sau từ `lpz-v366`, `lp-v160`.
+  3. Gộp phần của các phiên ở mục Đang dở khi họ xong; nhánh `master` ở máy Sếp còn ở `d98fad9`, thư mục gốc còn bản sửa chưa commit của các phiên: phần nào đã có trên `origin/master` thì bỏ, đừng commit lại. Bản sau từ `lpz-v368`, `lp-v161`.
 - **Lệnh** (từ gốc dự án): web thử cổng 8741; `cd server; npx wrangler dev --port 8787`, mở `poker/index.html?srv=dev`. `npm test`. `node tools/xem-swim.js <thư-mục-ảnh> man` (hoặc `dua`, `menu`; `CHE=xa,man` với `nhipdua` để đo khung hình). `node tools/mo-phong-man.js 60 0/6` cân màn. `node tools/thu-card-online.js <thư-mục-ảnh>`. `PHAN=1 node tools/thu-shop.js <thư-mục-ảnh>` và `PHAN=2`. `node tools/thu-chat.js <thư-mục-ảnh> 360x640` (cần wrangler dev). `node tools/xem-reef.js <thư-mục-ảnh> cau`. `node tools/thu-dau.js <thư-mục-ảnh> [390x844] [lệch-cổng] [vi|en]` (tự bật máy chủ thử). Lên bản: `python tools/bump.py --build --poker <tệp…>` rồi `node tools/kiem-tham-chieu.js`; deploy máy chủ trước, đẩy web sau, **xin Sếp từng lần**.
 - **Đừng vấp**:
   1. Nhiều phiên cùng repo: chỉ `git add` phần của mình. Dòng trống thêm trong `.gitignore` không rõ của ai, để nguyên. Lên web khi thư mục còn việc dở: đẩy từ `git worktree` sạch.
