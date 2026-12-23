@@ -41,6 +41,7 @@
     const p = e.a.length ? e.a[0] : e.b[0]; if (p && e.d) V.chu('+' + e.d.toLocaleString(), p.x, p.y, e.x > 1 || e.b.length > 4 ? 30 : 22, '#ffe9a8'); if (e.x > 1 && p) V.chu('×' + e.x, p.x, p.y - 30, 26, '#8ff0ff', .1);
   };
   V.chu = (t, px, py, s, m, tre) => { chu.push({t: window.LpT ? LpT(t) : t, x: Math.max(46, Math.min(404, px)), y: Math.max(-V.oy + 140, py), s, m, u: -(tre || 0)}); };
+  V.xoaChu = () => { chu = []; };
   V.dam = (px, py, m, vx, vy) => { const L = Math.hypot(vx || 0, vy || 0) || 1; dam.push({x: px, y: py, t: 0, m: m || 5, ux: (vx || 0) / L, uy: (vy || 0) / L}); moi = {x: px, y: py, t: 0}; };      // đàn trứng dạt theo hướng bắn
   V.noHet = g => { const a = []; g.rows.forEach((r, i) => r.forEach((c, j) => { const y = C.cy(g, i); if (c !== null && y > -V.oy) a.push({x: C.cx(g, i, j), y, c}); })); an = true; a.forEach(q => noQua(q, Math.hypot(q.x - 225, q.y - C.LINE) * .0012)); };      // thắng: cả bàn cùng nở
   V.vongTo = (px, py, m, r) => { vong.push({x: px, y: py, t: 0, m, r}); };
@@ -74,13 +75,13 @@
   }
   function tran(g) { const y = g.y - R - 5, q = x.createLinearGradient(0, 0, 450, 0); q.addColorStop(0, 'rgba(255,215,130,0)'); q.addColorStop(.5, 'rgba(255,215,130,.75)'); q.addColorStop(1, 'rgba(255,215,130,0)'); x.fillStyle = q; x.fillRect(0, y, 450, 2.5); }
   /* nước: tia sáng nghiêng và sinh vật phù du, màu theo vùng biển */
-  const TIA = ['120,235,240', '80,190,220', '170,130,255', '255,130,70'], PD = ['#bff8ff', '#8fe9ff', '#dcc4ff', '#ffc07a'], du = Array.from({length: 34}, () => ({x: Math.random() * 450, y: Math.random(), v: ngau(5, 16), p: Math.random() * 7, r: ngau(.8, 2.2)}));
+  const TIA = ['120,235,240', '80,190,220', '170,130,255', '255,130,70'], PD = ['#bff8ff', '#8fe9ff', '#dcc4ff', '#ffc07a'], du = Array.from({length: 24}, () => ({x: Math.random() * 450, y: Math.random(), v: ngau(5, 16), p: Math.random() * 7, r: ngau(.8, 2.2)}));
   const tiaC = []; function tiaAnh(v) {                                              // một tia sáng mềm: mờ dần hai bên và xuống dưới
     if (tiaC[v]) return tiaC[v]; const c = tiaC[v] = document.createElement('canvas'); c.width = 64; c.height = 128; const q = c.getContext('2d'); let g = q.createLinearGradient(0, 0, 64, 0); g.addColorStop(0, `rgba(${TIA[v]},0)`); g.addColorStop(.5, `rgba(${TIA[v]},1)`); g.addColorStop(1, `rgba(${TIA[v]},0)`); q.fillStyle = g; q.fillRect(0, 0, 64, 128);
     q.globalCompositeOperation = 'destination-in'; g = q.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = g; q.fillRect(0, 0, 64, 128); return c;
   }
   function nuoc(dt, t, tinh) {
-    const k = gk(), v = V.vung; if (k > .4 && v !== 3) { x.globalCompositeOperation = 'lighter'; for (let i = 0; i < 3; i++) { x.save(); x.globalAlpha = (.12 + .06 * Math.sin(t * .5 + i * 2.1)) * (v === 0 ? 1.5 : 1); x.translate(110 + i * 160 + Math.sin(t * .17 + i) * 34, -V.oy); x.transform(1, 0, -.22, 1, 0, 0); x.drawImage(tiaAnh(v), -60, 0, 120, V.sh * .85); x.restore(); } x.globalCompositeOperation = 'source-over'; }
+    const k = gk(), v = V.vung; if (k > .7 && v !== 3) { x.globalCompositeOperation = 'lighter'; for (let i = 0; i < 3; i++) { x.save(); x.globalAlpha = (.12 + .06 * Math.sin(t * .5 + i * 2.1)) * (v === 0 ? 1.5 : 1); x.translate(110 + i * 160 + Math.sin(t * .17 + i) * 34, -V.oy); x.transform(1, 0, -.22, 1, 0, 0); x.drawImage(tiaAnh(v), -60, 0, 120, V.sh * .85); x.restore(); } x.globalCompositeOperation = 'source-over'; }
     x.fillStyle = PD[v]; for (let i = 0, n = Math.round(du.length * k); i < n; i++) { const d = du[i]; if (!tinh) d.y -= d.v * dt / V.sh; if (d.y < 0) { d.y = 1; d.x = Math.random() * 450; } x.globalAlpha = .22 + .22 * Math.sin(t * 1.6 + d.p); x.beginPath(); x.arc(d.x + Math.sin(t * .6 + d.p) * 9, d.y * V.sh - V.oy, d.r, 0, TAU); x.fill(); } x.globalAlpha = 1;
   }
   let choi_ = 0; function chuoi(h, dt) {                                             // chuỗi dài thì hai mép biển sáng lên
@@ -130,11 +131,11 @@
       if (f.vui > 0) { f.vui = Math.max(0, f.vui - dt / .75); const u = 1 - f.vui; gy -= Math.sin(u * Math.PI) * 46; quay = -u * TAU; nhanh = 2.4; } f.x += (gx - f.x) * Math.min(1, dt * 14); f.y += (gy - f.y) * Math.min(1, dt * 14); f.goc += (gm - f.goc) * Math.min(1, dt * 8); if (day) nhanh = Math.max(nhanh, 1.8); if (f.so > .3) nhanh = 3; }
     f.pha = (f.pha || 0) + dt * 5.2 * nhanh; const w = 124 * s * (1 + f.an * .1 + (day && !f.dien && !tinh ? .05 * Math.sin(t * 5) : 0)) * (1 - f.so * .1), h = w * 156 / 216;
     if (day && !f.dien) hao('#ffcf5a', f.x, f.y, 66, .42 + .14 * Math.sin(t * 5)); if (f.an > 0) hao('#9ff4ff', f.x, f.y, 54, f.an * .5);
-    if (!f.im) return; x.save(); x.translate(f.x, f.y); x.scale(f.h, 1); x.rotate(f.goc + quay); uon(f.im, w, h, tinh ? 0 : f.pha, 6 * s, 12); x.restore();
+    if (!f.im) return; x.save(); x.translate(f.x, f.y); x.scale(f.h, 1); x.rotate(f.goc + quay); uon(f.im, w, h, tinh ? 0 : f.pha, 6 * s, gk() > .7 ? 11 : 7); x.restore();
   }
   function vongNap(k, day, con, t, tinh) {
     x.lineCap = 'round'; x.lineWidth = 4.5; x.strokeStyle = 'rgba(160,220,255,.16)'; x.beginPath(); x.arc(NX, NY, VT, 0, TAU); x.stroke();
-    if (k > .01) { x.strokeStyle = day ? '#ffd36a' : '#6fe4ff'; x.shadowColor = day ? '#ffb52e' : '#37c9ff'; x.shadowBlur = 10; x.beginPath(); x.arc(NX, NY, VT, -Math.PI / 2, -Math.PI / 2 + TAU * k); x.stroke(); x.shadowBlur = 0; }
+    if (k > .01) { x.beginPath(); x.arc(NX, NY, VT, -Math.PI / 2, -Math.PI / 2 + TAU * k); x.strokeStyle = day ? 'rgba(255,181,46,.28)' : 'rgba(55,201,255,.26)'; x.lineWidth = 11; x.stroke(); x.strokeStyle = day ? '#ffd36a' : '#6fe4ff'; x.lineWidth = 4.5; x.stroke(); }
     if (day) { if (!tinh) { const u = t % 1.3 / 1.3; x.globalAlpha = (1 - u) * .7; x.strokeStyle = '#ffe39a'; x.lineWidth = 2.5; x.beginPath(); x.arc(NX, NY, VT + u * 16, 0, TAU); x.stroke(); x.globalAlpha = 1; } }
     else { x.textAlign = 'center'; x.font = '800 15px "Be Vietnam Pro",sans-serif'; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = 'rgba(1,10,22,.9)'; x.strokeText(con, NX, NY + VT - 5); x.fillStyle = '#d6f6ff'; x.fillText(con, NX, NY + VT - 5); }
   }
@@ -151,7 +152,7 @@
   /* cá mẹ trồi lên từ đáy khi trứng chạm vạch */
   function bong(g, dt, t) {
     const m = g.over && !g.won && g.mode !== 'gd' ? 1 : g.dg > 0 ? g.dg / C.CHO : 0; V.cuop += (m - V.cuop) * Math.min(1, dt * 6); if (V.cuop < .01) return; const w = 430, h = w * .667, y = V.sh - V.oy + 40 - V.cuop * 250;
-    x.globalAlpha = Math.min(1, V.cuop * 1.5) * .9; if (A.me) { x.save(); x.translate(225, y + h / 2); uon(A.me, w, h, t * 2.2, 9, 18); x.restore(); } else { x.fillStyle = '#06243a'; x.beginPath(); x.ellipse(225, y + h / 2, w * .42, h * .3, 0, 0, TAU); x.fill(); x.fillStyle = '#ffd36a'; x.beginPath(); x.arc(350, y + h * .43, 8, 0, TAU); x.fill(); } x.globalAlpha = 1;
+    x.globalAlpha = Math.min(1, V.cuop * 1.5) * .9; if (A.me) { x.save(); x.translate(225, y + h / 2); uon(A.me, w, h, t * 2.2, 9, 12); x.restore(); } else { x.fillStyle = '#06243a'; x.beginPath(); x.ellipse(225, y + h / 2, w * .42, h * .3, 0, 0, TAU); x.fill(); x.fillStyle = '#ffd36a'; x.beginPath(); x.arc(350, y + h * .43, 8, 0, TAU); x.fill(); } x.globalAlpha = 1;
   }
   function mucCon(s, t) { const w = 62, hh = Math.sin(t * 7) * .08; hao('#ff7ad9', s.x, s.y, 46, .45); x.save(); x.translate(s.x, s.y); x.scale(s.h * (1 + hh), 1 - hh); if (A.muc) x.drawImage(A.muc, -w / 2, -w / 2, w, w); else { x.fillStyle = '#ff7ad9'; x.beginPath(); x.ellipse(6, 0, 20, 13, 0, 0, TAU); x.fill(); for (let i = -1; i < 2; i++) x.fillRect(-28, i * 7 - 2, 20, 4); x.fillStyle = '#fff'; x.beginPath(); x.arc(14, -2, 4, 0, TAU); x.fill(); } x.restore(); }
   function vienPhep(px, py, sp, t) { x.save(); x.translate(px, py); x.rotate(t * 4); x.strokeStyle = sp === 'xuyen' ? '#7ff6ff' : '#ffd8ff'; x.lineWidth = 2.5; x.setLineDash([9, 7]); x.beginPath(); x.arc(0, 0, R + 3, 0, TAU); x.stroke(); x.setLineDash([]); x.restore(); }
@@ -165,7 +166,7 @@
   let bat = 0; V.bat = () => { bat = 1; };
   function na(g, t) {
     const sx = C.SX, sy = C.SY, k = V.keo, a = V.goc === undefined ? -Math.PI / 2 : V.goc, qx = sx - Math.cos(a) * k * 24, qy = sy - Math.sin(a) * k * 24, w = 118, y0 = sy - 22; bat = Math.max(0, bat - .09); const nay = Math.sin(bat * 9) * bat * 7;
-    const day = (dx) => { x.strokeStyle = '#7ff0e0'; x.lineWidth = 3.6; x.lineCap = 'round'; x.shadowColor = '#3fe6d0'; x.shadowBlur = 8; x.beginPath(); x.moveTo(sx + dx, sy - 8); x.quadraticCurveTo(sx + dx * .5, sy + 10 + nay + (k ? 0 : 5), g.cur || k ? qx + dx * .36 : sx, g.cur || k ? qy + 13 : sy + 14 + nay); x.stroke(); x.shadowBlur = 0; };
+    const day = (dx) => { x.lineCap = 'round'; x.beginPath(); x.moveTo(sx + dx, sy - 8); x.quadraticCurveTo(sx + dx * .5, sy + 10 + nay + (k ? 0 : 5), g.cur || k ? qx + dx * .36 : sx, g.cur || k ? qy + 13 : sy + 14 + nay); x.strokeStyle = 'rgba(63,230,208,.25)'; x.lineWidth = 9; x.stroke(); x.strokeStyle = '#7ff0e0'; x.lineWidth = 3.6; x.stroke(); };
     if (A.na) { const e = bat * bat; x.drawImage(A.na, sx - w / 2 * (1 + e * .05), y0 + e * 7, w * (1 + e * .05), w * (1 - e * .06)); } else { x.strokeStyle = '#f1e2c4'; x.lineWidth = 9; x.lineCap = 'round'; x.beginPath(); x.moveTo(sx, sy + 70); x.lineTo(sx, sy + 34); x.moveTo(sx - 36, sy - 8); x.quadraticCurveTo(sx - 32, sy + 32, sx, sy + 36); x.quadraticCurveTo(sx + 32, sy + 32, sx + 36, sy - 8); x.stroke(); }
     day(-36); day(36);
     if (g.cur && !quet) { const m = g.cur.sp ? '#ffe08c' : MAU[g.cur.c]; hao(m, qx, qy, 40, .5 + .12 * Math.sin(t * 3)); veQua(tenCua(g.cur.c, g.cur.sp), qx, qy, 1.04); if (g.cur.sp === 'xuyen' || g.cur.sp === 'nhuom') vienPhep(qx, qy, g.cur.sp, t); }
