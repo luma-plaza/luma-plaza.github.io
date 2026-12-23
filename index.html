@@ -17,8 +17,8 @@
 <title>LUMA PLAZA</title>
 <link rel="preload" href="fonts/baloo2-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="kit/kit.css?v=98">
-<link rel="stylesheet" href="plaza/plaza.css?v=159">
-<link rel="stylesheet" href="kit/aaa.css?v=171">
+<link rel="stylesheet" href="plaza/plaza.css?v=160">
+<link rel="stylesheet" href="kit/aaa.css?v=172">
 <link rel="stylesheet" href="kit/look.css?v=3">
 <script src="kit/gfx.js?v=1"></script><script src="kit/scene.js?v=4"></script><script src="kit/look.js?v=1"></script>
 <script src="kit/fullscreen.js?v=1"></script>
@@ -85,7 +85,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace('sanh
       <div id="zones"></div>
 
 <span id="vaultInfo" hidden></span><span id="syncTag" hidden></span>
-      <div id="lpVer" style="text-align:center;padding:4px 0 6px;font:600 10.5px/1 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:.05em;color:rgba(255,244,210,.52);text-shadow:0 1px 3px #000">v0.3.66 · build lpz-v366</div>
+      <div id="lpVer" style="text-align:center;padding:4px 0 6px;font:600 10.5px/1 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:.05em;color:rgba(255,244,210,.52);text-shadow:0 1px 3px #000">v0.3.67 · build lpz-v367</div>
     </div>
 
     <!-- Thanh 5 thẻ đáy ghi rõ Plaza -->
@@ -140,7 +140,8 @@ if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace('sanh
 
   <!-- Bảng Kho Vàng Plaza -->
   <div class="ovl" id="vaultOvl" hidden>
-    <div class="panel goldP">
+    <div class="panel goldP khoP">
+      <div class="khoAnh" aria-hidden="true"></div>
       <button class="px" data-close="vaultOvl" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>
       <h2>Kho Vàng <button type="button" class="infoBtn" id="vInfo" aria-label="Giải thích Kho Vàng" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button></h2>
       <div class="balRow">
@@ -302,7 +303,8 @@ if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace('sanh
       <div class="lkStage">
         <div class="lkPtr" aria-hidden="true"></div>
         <div class="lkWheel" id="lkWheel"><canvas id="lkCv" width="620" height="620"></canvas></div>
-        <div class="lkHub" aria-hidden="true"><i></i></div>
+        <img class="lkVien" src="img/vong-vien.webp" alt="" draggable="false">
+        <div class="lkHub" aria-hidden="true"></div>
       </div>
       <div class="lkHint" id="lkHint" aria-label="Chạm giữ vòng quay rồi kéo và thả tay"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10M12 10V8.5a1.5 1.5 0 0 1 3 0V11M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L4 14.5a1.5 1.5 0 0 1 2.5-1.6L9 15.5V11"/></svg><span>Kéo vòng để quay</span></div>
       <div class="lkRes" id="lkRes" aria-live="polite"></div>
@@ -338,7 +340,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace('sanh
 <script src="kit/huy.js?v=2"></script>
 <script>window.LP_PLAZA_FR=1</script><script src="kit/friends-live.js?v=13"></script>
 <script src="plaza/nhan-tin.js?v=3"></script>
-<script src="poker/core/economy.js?v=11"></script><script src="kit/deo.js?v=2"></script><script src="plaza/shop.js?v=6"></script>
-<script src="plaza/plaza.js?v=175"></script>
+<script src="poker/core/economy.js?v=11"></script><script src="kit/deo.js?v=2"></script><script src="plaza/shop.js?v=7"></script>
+<script src="plaza/plaza.js?v=176"></script>
 </body>
 </html>

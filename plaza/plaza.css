@@ -138,9 +138,9 @@ svg.li{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;str
   box-shadow:inset 0 0 0 2px var(--gold-2),0 0 0 2px #071832,0 10px 22px rgba(0,0,0,.62)}
 .pHero .phArt{position:absolute;inset:0;background:var(--nulounge) 20% 18%/cover no-repeat;transform:scaleX(-1);
   -webkit-mask-image:linear-gradient(270deg,rgba(0,0,0,.18) 0%,#000 48%);mask-image:linear-gradient(270deg,rgba(0,0,0,.18) 0%,#000 48%)}
-.pHero.reefHero .phArt{background:url(../img/hero-reef.jpg) center/cover no-repeat;transform:none;
+.pHero.reefHero .phArt{background:url(../img/zone-reef.webp) center/cover no-repeat;transform:none;
   -webkit-mask-image:none;mask-image:none}
-.pHero.reefHero .phShade{background:linear-gradient(90deg,rgba(4,13,31,.92) 0%,rgba(4,13,31,.65) 48%,rgba(4,13,31,.15) 85%),
+.pHero.reefHero .phShade{background:linear-gradient(90deg,rgba(4,13,31,.8) 0%,rgba(4,13,31,.4) 48%,rgba(4,13,31,0) 80%),
   linear-gradient(180deg,transparent 56%,rgba(4,13,31,.86) 100%)}
 .pHero.blocksHero{background:linear-gradient(120deg,#2a104a,#180930 55%,#0e051d);
   box-shadow:inset 0 0 0 2px var(--gold-2),0 0 0 2px #180930,0 10px 22px rgba(0,0,0,.62)}
@@ -563,15 +563,16 @@ html body .ovl .px{width:44px!important;height:44px!important;min-height:44px!im
 html body #stage #btnFullscreen{background:none!important}
 
 /* ===== Nhiệm vụ: thumbnail game thay chữ tên game; thưởng + hành động gộp một nút ===== */
-:is(.gdRow,.achLoc) .gdG{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:900 20px/1 var(--display);color:#ffe9a3;background:#2a1448 center/cover no-repeat;box-shadow:inset 0 0 0 1.5px rgba(242,187,72,.55)}
-:is(.gdRow,.achLoc) .gdG.g-blocks{background-image:url(../img/zone-blocks.webp?v=2)}
-:is(.gdRow,.achLoc) .gdG.g-swim{background-image:url(../img/zone-swim.webp?v=2)}
-:is(.gdRow,.achLoc) :is(.gdG.g-reef,.gdG.g-fish){background-image:url(../img/hero-reef.jpg)}
-:is(.gdRow,.achLoc) .gdG.g-bonbon{background-image:url(../img/zone-bonbon.webp?v=2)}
+:is(.gdRow,.achLoc) .gdG{flex:none;width:40px;height:40px;background:center/contain no-repeat;filter:drop-shadow(0 3px 5px rgba(0,0,0,.5))}
+:is(.gdRow,.achLoc) .gdG.g-blocks{background-image:url(../img/game-blocks.webp)}
+:is(.gdRow,.achLoc) .gdG.g-swim{background-image:url(../img/game-swim.webp)}
+:is(.gdRow,.achLoc) :is(.gdG.g-reef,.gdG.g-fish){background-image:url(../img/game-reef.webp)}
+:is(.gdRow,.achLoc) .gdG.g-poker{background-image:url(../img/game-card.webp)}
+:is(.gdRow,.achLoc) .gdG.g-bonbon{background-image:url(../img/game-bonbon.webp)}
 .achLoc{display:flex;justify-content:space-between;margin:2px 0 6px}
 html body #stage .achLoc button:not(#_):not(#__){flex:1;min-width:44px;min-height:62px;padding:4px 0;display:grid;justify-items:center;align-content:center;gap:4px;border:0!important;background:none!important;box-shadow:none!important;color:#d9cba6;opacity:.8}
 html body #stage .achLoc button.on:not(#_):not(#__){opacity:1;color:#ffe9a3}
-.achLoc small{font:700 12px/1 var(--font);text-shadow:var(--aaa-sh,0 1px 3px #000)}.achLoc .on .gdG{box-shadow:0 0 0 2px #f2bb48,0 0 12px rgba(242,187,72,.6)}
+.achLoc small{font:700 12px/1 var(--font);text-shadow:var(--aaa-sh,0 1px 3px #000)}.achLoc .on .gdG{filter:drop-shadow(0 0 7px rgba(242,187,72,.95));transform:scale(1.12)}
 .gdRow.claimed .gdG{filter:grayscale(.8) brightness(.7)}
 .gdRow .gdT b{font-size:13px;white-space:normal}
 .gdBar{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:5px}
@@ -583,7 +584,7 @@ html body .gdRow .gdBtn.claim{border-radius:18px!important;padding:0 14px;min-wi
 .qTabs+#qtQuest h3 small,#qtQuest h3 small{font:800 13px/1 var(--display);color:var(--gold-0);margin-left:6px}
 .replayBtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;color:#8fa6bd!important;background:none!important;border:0!important;box-shadow:none!important;font:600 11px/1 var(--font)}
 .replayBtn .ib{width:18px;height:18px}
-:is(.gdRow,.achLoc) .gdG.g-plaza::before{content:'★'}
+:is(.gdRow,.achLoc) .gdG.g-plaza{background-image:url(../img/game-plaza.webp)}
 html body .gdRow .gdT{text-align:left}
 html body .guideP #gdReplay.replayBtn{background:none!important;min-height:44px}
 html body .gdRow .gdBtn:not(.claim){background:none!important}
@@ -858,3 +859,13 @@ html body #stage :is(.spP,#pfKh) img:not(#_):not(#__){-webkit-mask-image:none;ma
 .tu .spSan{height:calc(var(--sh) * .27)}.tu .spMe.phong img{height:calc(var(--sh) * .27 - 74px)}.tu .spVi{display:none}.tu .kAv.to{width:92px;height:92px;margin:28px 28px 34px}
 .spQua .kPhong{width:270px}
 .kDia.nhac-card{background:radial-gradient(circle,#0c0910 0 7%,#b3203c 8% 30%,#1a141f 31%,transparent 32%),repeating-radial-gradient(circle,#17121c 0 2px,#2a2232 3px 4px)}.kDia.nhac-blocks{background:radial-gradient(circle,#0c0910 0 7%,#2f8fe0 8% 30%,#1a141f 31%,transparent 32%),repeating-radial-gradient(circle,#17121c 0 2px,#2a2232 3px 4px)}.kDia.nhac-bonbon{background:radial-gradient(circle,#0c0910 0 7%,#f06aa8 8% 30%,#1a141f 31%,transparent 32%),repeating-radial-gradient(circle,#17121c 0 2px,#2a2232 3px 4px)}
+
+/* Ảnh Codex 23/12 (docs/YEU-CAU-CODEX-PLAZA.md, tools/lam_anh_plaza.py). aaa.css làm mờ chân mọi ảnh trong bảng: các ảnh vật này phải rõ */
+html body #stage :is(#luckyOvl,#checkinOvl,#friendsOvl .frTrong) img:not(#_):not(#__),html body #stage img.frTrong:not(#_):not(#__){-webkit-mask-image:none;mask-image:none}
+.calM img{width:48px;height:48px;object-fit:contain;filter:drop-shadow(0 4px 5px rgba(0,0,0,.55))}.calM.claimed img{filter:grayscale(.7) brightness(.7)}
+.frTrong{display:block;width:230px;height:auto;margin:34px auto 6px}
+.khoP{position:relative}.khoAnh{height:calc(var(--sh,900px)*.17);aspect-ratio:2;margin:-14px auto -8px;background:url(../img/kho-vang.webp) center/cover no-repeat;-webkit-mask-image:linear-gradient(180deg,transparent,#000 12%,#000 86%,transparent),linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(180deg,transparent,#000 12%,#000 86%,transparent),linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-composite:intersect}
+.khoP>:not(.khoAnh){position:relative;z-index:1}.khoP>.px{position:absolute}
+.kHieu img{width:78px;height:78px;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.55))}.spMe .kHieu img{width:150px;height:150px}
+:is(.kDia.nhac-card,.kDia.nhac-blocks,.kDia.nhac-bonbon)::before{content:'';position:absolute;inset:29%;border-radius:50%;background:center/cover no-repeat}
+.kDia.nhac-card::before{background-image:url(../img/dia-card.webp)}.kDia.nhac-blocks::before{background-image:url(../img/dia-blocks.webp)}.kDia.nhac-bonbon::before{background-image:url(../img/dia-bonbon.webp)}
