@@ -2,14 +2,14 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 23/12/2026, bởi Claude; trên web `lpz-v383`, Card `lp-v176`; máy chủ `89f9b6e6`, bản liền trước `752b7444`)
+## Hiện tại (cập nhật 23/12/2026, bởi Claude; trên web `lpz-v384`, Card `lp-v176`; máy chủ `89f9b6e6`, bản liền trước `752b7444`)
 
 - **Mục tiêu đang theo**: nghe Sếp chơi thử rồi chỉnh. Mục tiêu lớn: `docs/KE-HOACH-AAA.md`.
 - **Lên web 23/12, `lpz-v383`** (Card `lp-v176`; máy chủ giữ nguyên; Sếp duyệt "đưa lên web cả"): gộp bốn việc đã xong ở nhánh `ran-ngoc` (`soat-toan-bo`, `roe`, `slice`, Giữ Rạn). Kiểm bản gộp: `npm test`, `thu-offline`, `thu-back`, `thu-nhac` thường và `ios`, `thu-ngoai`, `thu-card-2`, `thu-xem` ran, slice, roe, `xem-ran`, `xem-roe`, `xem-slice`: đạt. Chưa thử điện thoại thật, chưa ai nghe tiếng mới.
   - **Giữ Rạn**: ngọc vẽ lại, hiệu ứng, chuông từng loại ngọc; mục 7 `docs/KE-HOACH-GIU-RAN.md`.
   - **LUMA ROE nâng chất**: cá đồng hành và thẻ cá, 4 vùng biển, cú bắn, tiếng tim đập, màn kết thúc, cân kỹ năng cá; `docs/superpowers/specs/2026-12-23-roe-nang-chat-design.md`. Nhạc ROE đi qua `LumaVol` và nhỏ lại khi tim đập (ghép tay lúc gộp).
   - **LUMA SLICE**: chém mảnh, ghép đôi 6 cặp phép, lưỡi dao mạnh dần theo phép, thẻ chọn và HUD mới; `docs/superpowers/specs/2026-12-23-luma-slice-design.md`. Người chơi giỏi sống lâu hơn (khoảng 1/3 ván giả lập chạm trần 15 phút): nghe Sếp chơi rồi siết đợt cuối.
-- **Xong ở nhánh `vua-ran`, chờ Sếp cho lên web** (bản `lpz-v384`, Card giữ `lp-v176`, máy chủ không đổi; worktree `.claude/worktrees/vua-ran`): **Vua Rạn**, chế độ thứ ba của Reef. 4 tầng, 6 bậc, khả năng cộng dồn, Chúa vực, ba chế độ, 60 Vàng/ngày; cửa Reef thành ba dải; đường Back, nhiệm vụ, chơi khi mất mạng, xem bạn chơi đã nối. Thiết kế và số liệu: `docs/superpowers/specs/2026-12-23-vua-ran-design.md` mục 7. Máy tự chơi (80 ván mỗi mức): thắng 11% / 73% / 100%, ván thắng khoảng 3 phút. Chưa thử điện thoại thật, chưa ai nghe tiếng. Kiểm: `node fish/selftest-vua.js`, `node tools/mo-phong-vua.js 40 [ngoi|cuong|ngay]`, `node tools/xem-vua.js <ảnh> man|phim|tay|nhip [cỡ] [vi|en]`, `thu-back fish-vua`, `thu-xem vua`, `xem-reef cua`.
+- **Lên web 23/12, `lpz-v384`** (`da58eef`, Sếp duyệt; Card giữ `lp-v176`, máy chủ không đổi; 49 tệp trên web khớp, đã mở thử một ván trên trang thật): **Vua Rạn**, chế độ thứ ba của Reef. 4 tầng, 6 bậc, khả năng cộng dồn, Chúa vực, ba chế độ, 60 Vàng/ngày; cửa Reef thành ba dải; đường Back, nhiệm vụ, chơi khi mất mạng, xem bạn chơi đã nối. Thiết kế và số liệu: `docs/superpowers/specs/2026-12-23-vua-ran-design.md` mục 7. Máy tự chơi (80 ván mỗi mức): thắng 11% / 73% / 100%, ván thắng khoảng 3 phút. Chưa thử điện thoại thật, chưa ai nghe tiếng. Kiểm: `node fish/selftest-vua.js`, `node tools/mo-phong-vua.js 40 [ngoi|cuong|ngay]`, `node tools/xem-vua.js <ảnh> man|phim|tay|nhip [cỡ] [vi|en]`, `thu-back fish-vua`, `thu-xem vua`, `xem-reef cua`.
 - **Soát toàn bộ Plaza** (nhánh `soat-toan-bo`, cũng nằm trong `lpz-v383`):
   - Gửi link có ảnh bảy game, nhắc mở bằng Chrome/Safari khi vào từ Zalo, Facebook (làm nốt việc của phiên chia sẻ link).
   - Nhạc trên iPhone: trước đây không nhỏ dần được và tắt nhạc rồi vẫn kêu ở sảnh, Card, Blocks, ROE. Nay qua `kit/vol.js` (`LumaVol`). Có cuộc gọi xong thì lần chạm sau mở lại tiếng ở mọi game.
@@ -22,7 +22,7 @@
 - **Thư mục chính** (`master` 8ba22b1) cũ hơn web và còn bản sửa dở của phần chia sẻ link. Phần đó đã nằm đủ trong `soat-toan-bo`; khi lên web xong thì hỏi Sếp cho bỏ bản dở rồi kéo `origin/master` về.
 - **Đã lên web 23/12, `lpz-v372` đến `lpz-v381`** (LUMA SLICE, LUMA ROE, Card vòng 3, Bảng điểm, Đường lui, Giữ Rạn, xem bạn 2, đĩa nhạc, Shop): chi tiết ở đầu `docs/LICH-SU-TRANG-THAI.md`. Hình Slice là bản tạm, chờ Codex (`docs/YEU-CAU-CODEX-SLICE.md`).
 - **Chờ Sếp**:
-  - Chơi thử trên điện thoại https://luma-plaza.github.io (góc dưới sảnh phải ghi `lpz-v383`): Sảnh 3D có mượt không, chữ LUMA PLAZA vừa mắt chưa, có chỗ nào Back về sai không; rồi Reef Giữ Rạn, Swim, Card (khay tố, all-in, Tip online), Bonbon (màn 41 trở đi, các chế độ mới, khay `k3-03`, `k3-06`), nhãn dán khi nhắn tin.
+  - Chơi thử trên điện thoại https://luma-plaza.github.io (góc dưới sảnh phải ghi `lpz-v384`): Sảnh 3D có mượt không, chữ LUMA PLAZA vừa mắt chưa, có chỗ nào Back về sai không; rồi Reef Giữ Rạn, Swim, Card (khay tố, all-in, Tip online), Bonbon (màn 41 trở đi, các chế độ mới, khay `k3-03`, `k3-06`), nhãn dán khi nhắn tin.
   - Gửi FPS và tên máy: https://luma-plaza.github.io/swim/index.html?do=1, https://luma-plaza.github.io/sanh3d/index.html?fps (đeo bộ nội thất mới, nuôi cả vẹt lẫn mèo), https://luma-plaza.github.io/bonbon/index.html?fps=1
   - Reef: quầng vàng vừa mắt chưa (`?gio=21` xem đêm). iPhone không rung: chờ làm app iOS hay không.
   - Cho xóa hay không: 4 tệp Swim cũ (1,5 MB) `swim/audio/bgm-swim.m4a`, `swim/models/swim.glb`, `swim/img/bg-menu.webp`, `swim/img/menu-hero.webp`; bản nháp `docs/KE-HOACH-CARD-2.nhap-22-12.md`.
@@ -30,7 +30,7 @@
   1. Sửa theo những gì Sếp thấy khi chơi thử.
   2. Viết bài thử xem bạn đang đấu Blocks 1-1 (nếu cần).
   3. 28/12/2026 mùa rank đầu bắt đầu; 4/1/2027 xem lần chốt bảng và trả thưởng đầu tiên.
-  4. Bản nháp `docs/KE-HOACH-CARD-2.nhap-22-12.md` chưa commit, chờ Sếp cho xóa hay giữ. Bản sau từ `lpz-v384`, `lp-v177`. Các nhánh `bonbon-4`, `chu-sanh-3d`, `sanh-3d-mac-dinh`, `claude/sanh-3d-kiem-27a8a3`, `claude/card-no-cu-e7b23b`, `len-vang` là nhánh cũ, phần cần dùng đã lên web: đừng gộp lại.
+  4. Bản nháp `docs/KE-HOACH-CARD-2.nhap-22-12.md` chưa commit, chờ Sếp cho xóa hay giữ. Bản sau từ `lpz-v385`, `lp-v177`. Bản tai thỏ iPhone ở `master` trên máy (`0b918db`) cũng tự ghi `lpz-v384` nhưng CHƯA lên web: khi gộp phải đổi thành `lpz-v385` (vướng ở `poker/index.html`, `sanh3d/index.html`, `sw.js`, `xem.html`). Các nhánh `bonbon-4`, `chu-sanh-3d`, `sanh-3d-mac-dinh`, `claude/sanh-3d-kiem-27a8a3`, `claude/card-no-cu-e7b23b`, `len-vang` là nhánh cũ, phần cần dùng đã lên web: đừng gộp lại.
 - **Lệnh**: `npm test`; web thử cổng 8741; máy chủ thử `cd server; npx wrangler dev --port 8787`. Lên bản: `python tools/bump.py --build --poker <tệp…>` rồi `node tools/kiem-tham-chieu.js`; deploy máy chủ trước, đẩy web sau, **xin Sếp từng lần**. Lệnh từng bài thử: đầu `docs/LICH-SU-TRANG-THAI.md`.
 - **Đừng vấp**:
   1. Nhiều phiên cùng repo: chỉ `git add` phần của mình. Dòng trống thêm trong `.gitignore` không rõ của ai, để nguyên. Lên web khi thư mục còn việc dở: đẩy từ `git worktree` sạch.
