@@ -237,7 +237,7 @@
 
   // ---------- kết nối ----------
   let muckSent = false;
-  function send(o) { if (ws && ws.readyState === 1) { ws.send(JSON.stringify(o)); return true; } LP.toast('Đang mất kết nối, chưa gửi được.'); return false; }
+  function send(o) { if (code === 'XEM') return false; if (ws && ws.readyState === 1) { ws.send(JSON.stringify(o)); return true; } LP.toast('Đang mất kết nối, chưa gửi được.'); return false; }
   function net(bad) { $('onNet').hidden = !bad; }
   function connect() {
     clearTimeout(retryT); if (!want) return;

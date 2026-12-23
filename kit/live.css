@@ -7,6 +7,7 @@
 #lvSay p.out{opacity:0}#lvSay b{color:#ffe39a;margin-right:6px}#lvSay em{font-style:normal;color:#9fe0ff;margin-right:6px}
 @keyframes lvIn{from{opacity:0;transform:translateY(-8px)}}
 .lvFly{position:fixed;bottom:calc(120px + env(safe-area-inset-bottom,0px));z-index:2147482001;pointer-events:none;font-size:30px;line-height:1;animation:lvFly 2.5s cubic-bezier(.2,.7,.4,1) forwards}
+.lvFly small{display:block;margin-top:2px;font:700 12px/1.1 "Be Vietnam Pro",sans-serif;color:#ffe39a;text-shadow:0 1px 2px #000,0 0 6px #000;white-space:nowrap}
 @keyframes lvFly{0%{opacity:0;transform:scale(.4)}12%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:translate(var(--dx),-240px) scale(1)}}
 #lvSheet{position:fixed;inset:0;z-index:2147482500;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(180deg,rgba(3,8,20,.55),rgba(3,8,20,.95) 45%)}
 #lvSheet .lvIn{width:min(450px,100%);box-sizing:border-box;padding:0 16px calc(12px + env(safe-area-inset-bottom,0px))}
@@ -25,19 +26,32 @@
 body.xm button,#lvSheet button,#lvChip{background:none!important;box-shadow:none!important;border:0!important;text-transform:none}
 body.xm{margin:0;height:100dvh;overflow:hidden;background:#050b18;color:#fff3d6;font-family:"Be Vietnam Pro",system-ui,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
 .xmBg{position:fixed;inset:-30px;background:center/cover;filter:blur(18px) brightness(.38) saturate(1.1)}
-.xmAll{position:relative;max-width:520px;height:100%;margin:0 auto;display:flex;flex-direction:column}
+.xmAll{position:relative;--day:calc(52px + env(safe-area-inset-bottom,0px));max-width:520px;height:100%;margin:0 auto;display:flex;flex-direction:column}
 .xmTop{flex:none;display:flex;align-items:center;gap:10px;padding:calc(6px + env(safe-area-inset-top,0px)) 4px 6px 12px}
 .xmTop>i{width:40px;height:40px;flex:none;border-radius:50%;background:center/cover;box-shadow:0 0 0 2px #f2bb48}
 .xmTop p{flex:1;min-width:0;margin:0;display:grid;gap:3px}.xmTop p b,.xmTop p small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.xmTop p b{font:800 16px/1.2 "Baloo 2","Be Vietnam Pro",sans-serif;color:#ffe39a}.xmTop p small{font:600 13px/1.2 "Be Vietnam Pro",sans-serif;color:#d5deea}
 .xmLive{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:#7c8798}.xmLive.on{background:#ff4a5f;box-shadow:0 0 8px #ff4a5f}
 .xmN{display:flex;align-items:center;gap:4px;font:800 14px/1 "Be Vietnam Pro",sans-serif;color:#ffe39a}
 .xmTop button{width:44px;height:44px;flex:none;border:0;background:none;color:#fff3d6;font-size:26px;line-height:1;cursor:pointer}
-.xmView{position:relative;flex:1;min-height:0;overflow:hidden}.xmView iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .35s}.xmView iframe.on{opacity:1}
+.xmTop .xmChoi{width:auto;padding:0 6px;font:800 15px/1 "Be Vietnam Pro",sans-serif;color:#ffe39a;white-space:nowrap;text-shadow:0 1px 3px #000}.xmTop .xmChoi[hidden]{display:none}.xmTop .xmChoi:disabled{opacity:.6}
+.xmView{position:relative;flex:1;min-height:0;overflow:hidden}.xmView iframe{pointer-events:none;position:absolute;left:0;top:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .35s}.xmView iframe.on{opacity:1}
 .xmCap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0 28px;text-align:center;pointer-events:none;background:radial-gradient(closest-side,rgba(3,8,20,.82),rgba(3,8,20,.5) 60%,transparent)}
 .xmCap[hidden]{display:none}.xmCap b{font:800 24px/1.25 "Baloo 2","Be Vietnam Pro",sans-serif;color:#ffe39a;text-shadow:0 2px 6px #000}.xmCap span{font:600 15px/1.45 "Be Vietnam Pro",sans-serif;color:#eef3fa;text-shadow:0 1px 3px #000}
 .xmCap button{pointer-events:auto;min-height:48px;margin-top:8px;padding:0 18px;border:0;background:none;color:#ffe39a;font:800 16px/1 "Be Vietnam Pro",sans-serif;cursor:pointer}
-.xmBot{flex:none;padding:0 12px calc(4px + env(safe-area-inset-bottom,0px))}
-.xmEm{display:flex;justify-content:space-between}.xmEm button{flex:1 1 0;min-width:0!important;padding:0!important;height:44px;border:0;background:none;font-size:23px;line-height:1;cursor:pointer;transition:transform .12s}.xmEm button:active{transform:scale(1.3)}
-.xmBot .lvLog{height:clamp(58px,11vh,104px)}
-@media (max-height:700px){.xmBot .lvLog{height:46px}.xmTop{padding-top:calc(2px + env(safe-area-inset-top,0px));padding-bottom:2px}}
-@media (prefers-reduced-motion:reduce){.lvFly{animation-duration:1.4s}#lvSay p{animation:none}}
+.xmSao{display:flex;gap:4px;font:400 30px/1 system-ui,sans-serif;color:rgba(255,255,255,.28);text-shadow:0 1px 3px #000}.xmSao u{text-decoration:none}.xmSao u.co{color:#ffcf55}.xmCap em{font:800 16px/1.2 "Be Vietnam Pro",sans-serif;color:#7dffb0;text-shadow:0 1px 3px #000}.xmSao[hidden],.xmCap em[hidden]{display:none}
+/* bạn khác đang chơi: chạm là sang xem */
+.xmKhac{width:min(330px,100%);margin-top:10px;pointer-events:auto}.xmKhac[hidden]{display:none}.xmKhac h4{margin:0 0 2px;font:700 14px/1.3 "Be Vietnam Pro",sans-serif;color:#c9d3e2}
+.xmCap .xmKhac button{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;margin:0;padding:4px;text-align:left}.xmKhac button>i{width:40px;height:40px;flex:none;border-radius:50%;background:center/cover;box-shadow:0 0 0 2px #f2bb48}
+.xmKhac p{flex:1;min-width:0;margin:0;display:grid;gap:3px}.xmKhac p b,.xmKhac p small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.xmKhac p b{font-size:16px}.xmKhac p small{font:600 13px/1.25 "Be Vietnam Pro",sans-serif;color:#4fe08a}.xmKhac svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9}
+/* đáy: một hàng cảm xúc và nút chat; tin mới là chữ nổi ngay trên hàng đó, mở chat thì trượt lên trên nền tối dần */
+.xmFl{position:absolute;left:12px;right:12px;bottom:var(--fl,var(--day));z-index:2;pointer-events:none;display:grid;gap:3px;justify-items:start}
+.xmFl p{margin:0;max-width:100%;font:600 14.5px/1.35 "Be Vietnam Pro",sans-serif;color:#fff;overflow-wrap:anywhere;text-shadow:0 1px 2px #000,0 0 6px #000,0 0 12px #000;animation:lvIn .28s ease-out;transition:opacity .4s}.xmFl p.out{opacity:0}.xmFl b{color:#ffe39a;margin-right:6px}.xmFl em{font-style:normal;color:#9fe0ff;margin-right:6px}
+.xmBot{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:0 8px calc(4px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,transparent,rgba(3,8,20,.72) 60%)}
+.xmBot .lvChat{display:none;padding:0 6px}.xm.chat .xmBot .lvChat{display:flex}.xm.chat .xmBot{padding-top:44px;background:linear-gradient(180deg,transparent,rgba(3,8,20,.86) 52px,rgba(3,8,20,.96))}.xm.chat .xmFl{display:none}
+.xmBot .lvLog{height:clamp(84px,26dvh,230px)}
+.xmEm{display:flex;justify-content:space-between}.xmEm button{position:relative;flex:1 1 0;min-width:0!important;padding:0!important;height:48px;border:0;background:none;color:#ffe39a;font-size:23px;line-height:1;cursor:pointer;transition:transform .12s,filter .3s}.xmEm button:active{transform:scale(1.3)}
+.xmEm svg{width:25px;height:25px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px #000)}.xmEm i{position:absolute;right:calc(50% - 17px);top:9px;width:9px;height:9px;border-radius:50%;background:#ff5a6a}.xmEm i[hidden]{display:none}
+.xmEm.hay button:not(#mo){filter:drop-shadow(0 0 7px rgba(255,207,85,.75))}.xmEm.hay button.goi{animation:xmGoi .7s ease-in-out infinite}
+@keyframes xmGoi{50%{transform:translateY(-5px) scale(1.4)}}
+@media (max-height:700px){.xmTop{padding-top:calc(2px + env(safe-area-inset-top,0px));padding-bottom:2px}}
+@media (prefers-reduced-motion:reduce){.lvFly{animation-duration:1.4s}#lvSay p,.xmFl p,.xmEm.hay button.goi{animation:none}}
