@@ -11,6 +11,7 @@ const may = http.createServer((q, r) => {
 }).listen(P);
 const TRANG = [
   ['Sảnh 2D', 'index.html?lobby=2d', '', 'audio/bgm-plaza.m4a'], ['Sảnh 3D', 'sanh3d/index.html', '', 'audio/bgm-plaza.m4a'],
+  ['Đĩa Vườn trăng', 'index.html?lobby=2d', "LumaSound.thu('audio/bgm-trang.m4a')", 'audio/bgm-trang.m4a'], ['Đĩa Dạ vũ', 'index.html?lobby=2d', "LumaSound.thu('audio/bgm-davu.m4a')", 'audio/bgm-davu.m4a'],
   ['Card sảnh', 'poker/index.html', '', 'poker/audio/bgm-card.m4a'], ['Card bàn', 'poker/index.html', "setTimeout(()=>LP.music.set('table'),500)", 'poker/audio/bgm-card.m4a'],
   ['Blocks chơi', 'blocks/index.html', "document.querySelector('#goBtn').click()", 'blocks/audio/bgm-choi.m4a'], ['Bonbon chơi', 'bonbon/index.html', "BonbonSound.unlock&&BonbonSound.unlock();BonbonSound.music('play')", 'bonbon/audio/bgm-choi.m4a']];
 (async () => {
