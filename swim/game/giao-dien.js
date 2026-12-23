@@ -132,6 +132,7 @@ function showOver() {
   S.mode = 'over'; musicSet(true, true); stage.classList.remove('chet');
   const sc = R.score(S.g), record = sc > save.best, prevBest = save.best;
   if (coSo()) { for (let r; (r = R.soXong(save, S.g));) soGhi(r); R.soHetVan(save, S.g); }
+  S.g.kqXem = {n: sc, u: 'm', rec: record && sc > 0 ? 1 : 0};
   R.endGame(save, S.g, {combo: run.combo, fish: pickId()}); persist(); updateHud();
   const dt = DEATH_TIP[S.g.lastHit] || ['—', ''], sn = R.soNay(save, null);
   const it = (ic, v, t, ok) => '<div' + (ok ? ' class="ok"' : '') + ' title="' + t + '" aria-label="' + t + ': ' + v + '">' + (ic === 'pearl' ? '<i class="pearlI"></i>' : LpIc(ic)) + '<b>' + v + '</b></div>';

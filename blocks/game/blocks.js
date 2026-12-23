@@ -496,6 +496,7 @@
       if (e.type === 'garbage') { shake(); pulse('pulse'); Snd('danger'); buzz(28); pop('RÁC +' + e.lines, 'Hàng rác trồi lên', 110); }
       if (e.type === 'rescue') { pop('DỌN BÀN', 'Nửa dưới đã sạch', 140); Snd('level'); flashAll = .5; }
       if (e.type === 'clear') {
+        if (window.LumaXem && (e.perfect || e.spin || e.lines === 4)) LumaLive.hay(3);
         fall = {t: 0, off: fallOffsets(e.rows)};
         glow = Math.min(1, .45 + e.lines * .2);
         flashAll = e.perfect || e.lines === 4 ? 1 : e.lines === 3 ? .5 : 0;
@@ -739,12 +740,14 @@
     return r.full ? ' · hết trận thưởng hôm nay' : r.few ? ' · cần tự xóa ' + B.MATCH_MIN_LINES + ' hàng' : '';
   }
   const goldTxt = note => '<div class="endGold">' + LpIc('coin') + '<span>+<b>' + gameGold + '</b> ván này · hôm nay <b>' + save.goldToday + '</b> / ' + B.DAILY_GOLD_CAP + note + '</span></div>';
+  let kqXem = null;                          // kết quả ván gửi cho người xem: mã ở docs/KE-HOACH-XEM-BAN-2.md
   function endGame() {
     if (window.LumaXem) return;
     if (g.duel) { releaseAll(); DAU.thua(); return; }                        // mình đầy bàn: chờ máy chủ chốt kết quả
     if (B.MODES[g.mode].gold) payGold();                                     // mốc đạt đúng lúc hết ván phải trả trước khi vẽ bảng kết quả
     mode = 'over'; setMusic('menu'); clearTimeout(countTimer);
     const st = g.stats, m = g.mode, res = B.endGame(save, g), record = res.record;
+    kqXem = {rec: record && (g.score > 0 || m === 'sprint') ? 1 : 0, ...(m === 'versus' ? {k: g.won ? 'thang' : 'thua', w: +g.won, n: g.score, u: 'd'} : m === 'sprint' && g.won ? {k: 'dich', w: 1, n: Math.round(st.time * 100) / 100, u: 's'} : {w: m === 'ultra' && g.won ? 1 : 0, n: g.score, u: 'd'})};
     const vsNote = m === 'versus' ? payMatch() : '';
     persist();
     Snd(g.won ? 'level' : 'over'); vsBot = null; botAI = null;
@@ -804,7 +807,7 @@
     dem();
   }
   function dauHet(thang) {
-    g.over = true; g.won = thang; mode = 'over'; setMusic('menu'); clearTimeout(countTimer); releaseAll(); document.querySelectorAll('.cd').forEach(e => e.remove());
+    g.over = true; g.won = thang; kqXem = {k: thang ? 'thang' : 'thua', w: +thang, n: g.score, u: 'd'}; mode = 'over'; setMusic('menu'); clearTimeout(countTimer); releaseAll(); document.querySelectorAll('.cd').forEach(e => e.remove());
     B.endGame(save, g); const note = payMatch(); persist(); Snd(thang ? 'level' : 'over'); updateHud();
     const st = g.stats, it = (ic, v, t) => '<div title="' + t + '" aria-label="' + t + ': ' + v + '">' + LpIc(ic) + '<b>' + v + '</b></div>';
     return '<div class="endIcons g3">' + it('clock', clock(st.time), 'Thời gian') + it('rows', g.lines, 'Dòng') + it('level', g.level, 'Cấp') + it('send', st.sent, 'Đã gửi') + it('recv', st.received, 'Nhận') + it('bolt', st.maxCombo > 0 ? '×' + st.maxCombo : '—', 'Combo') + '</div>' + goldTxt(note);
@@ -1009,7 +1012,7 @@
   if (LV) {
     const goi = o => { const r = {}; for (const k in o) if (k !== 'events' && k !== 'bag' && typeof o[k] !== 'function') r[k] = o[k]; return r; }, mo = o => Object.assign(o, {events: [], bag: [], rng: Math.random});
     LV.game({id: 'blocks', rate: 10, label: () => g && mode !== 'ready' ? MODE_TAG[g.mode] || B.MODES[g.mode].name || '' : 'Màn chờ',
-      snap: () => !g || mode === 'ready' ? {st: 'ready'} : {st: g.over || mode === 'over' ? 'over' : mode === 'paused' ? 'paused' : 'play', sc: g.score, g: goi(g), b: vsBot ? goi(vsBot) : null, sk: save.skin || '', fr: save.frame || '', be: save.best, gt: save.goldToday},
+      snap: () => !g || mode === 'ready' ? {st: 'ready'} : {st: mode === 'over' || g.over && !g.duel ? 'over' : mode === 'paused' ? 'paused' : 'play', kq: mode === 'over' && kqXem || undefined, sc: g.score, g: goi(g), b: vsBot ? goi(vsBot) : null, sk: save.skin || '', fr: save.frame || '', be: save.best, gt: save.goldToday},
       apply: d => {
         mode = 'xem'; if (!d.g) { if (g) { g = null; resetFx(); } return; }
         overlay(''); g = mo(d.g); vsBot = d.b ? mo(d.b) : null; skinNow = d.sk; save.best = d.be; save.goldToday = d.gt; if (save.frame !== d.fr) { save.frame = d.fr; applyFrame(); }

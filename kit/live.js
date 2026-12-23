@@ -6,6 +6,8 @@
        apply(d)    → vẽ trạng thái nhận được (chỉ chạy ở máy người xem)
      eye: vị trí dọc của con mắt (mặc định giữa màn), chọn chỗ không che bàn chơi
      LumaLive.ev(e)  sự kiện cần gửi ngay (khóa khối, nổ kẹo, chia bài); tới apply trong d.ev
+       d.kq: kết quả khi d.st = 'over', là mã (docs/KE-HOACH-XEM-BAN-2.md) để máy người xem tự viết bằng ngôn ngữ của họ
+     LumaLive.hay(k) có pha hay: hàng cảm xúc ở máy người xem sáng lên, mời thả cảm xúc số k (chỉ có tác dụng trong khung xem)
      LumaLive.full() ván đổi hẳn (ván mới, hoàn tác): gửi lại trạng thái đầy đủ
    Trong trang xem, game chạy ở khung ?xem=1: LumaXem = true, mọi ghi nhớ nằm trong bộ nhớ tạm, không gọi máy chủ, không nhận chạm.
    Nạp trong <head>, trước mã của game. */
@@ -27,7 +29,7 @@
     window.WebSocket = function () { throw new Error('xem'); };
     document.documentElement.classList.add('xem');
     var st = document.createElement('style');
-    st.textContent = 'html.xem body *{pointer-events:none!important}html.xem :is(.bxBack,.rnBack,.rBack,#gdBan,#onWait,#lpVer,.lpFs,#wbar,.bxTopR,.rnTopR,.bxPad,#goldToday,#tLeave,#tSet,#tSide,#dTip,#coach,#meter,#heroArc,.seat.empty,.rnHint){visibility:hidden!important}html.xem :is(.bxPlay #goldToday){visibility:visible!important}html.xem *:has(>#goldNum){visibility:hidden!important}';
+    st.textContent = 'html.xem body *{pointer-events:none!important}html.xem :is(.bxBack,.rnBack,.rBack,#gdBan,#onWait,#lpVer,.lpFs,#wbar,.bxTopR,.rnTopR,.bxPad,#goldToday,#tLeave,#tSet,#tSide,#dTip,#coach,#meter,#heroArc,.seat.empty,.rnHint,.rTabs,#watch,#hang,#dung,.bbBar){visibility:hidden!important}html.xem .rnGoals{transform:translateY(-62px)}html.xem :is(.bxPlay #goldToday){visibility:visible!important}html.xem *:has(>#goldNum){visibility:hidden!important}';
     document.head.appendChild(st);
     var wait = [], up = function (o) { window.parent.postMessage(Object.assign({ lx: 1 }, o), location.origin); };
     var run = function (d) { try { A.apply(d, !!d.full); } catch (e) { console.error(e); } };
@@ -37,7 +39,7 @@
       if (e.data.lx === 'tap') dispatchEvent(new PointerEvent('pointerdown'));                                  // người xem đã chạm trang: nhạc và tiếng được phép chạy
     });
     L.game = function (a) { A = a; setTimeout(function () { up({ ready: a.id }); wait.forEach(run); wait = []; }, 0); };
-    L.ev = L.full = function () {};
+    L.ev = L.full = function () {}; L.hay = function (k) { up({ hay: k | 0 }); };
     return;
   }
 
@@ -57,7 +59,7 @@
 
   L.game = function (a) { A = a; setTimeout(connect, 2500); setInterval(function () { beat(false); }, 1000 / (a.rate || 4)); };
   L.ev = function (e) { if (!L.on) return; evs.push(e); if (evs.length === 1) setTimeout(function () { beat(true); }, 0); };
-  L.full = function () { needFull = true; };
+  L.full = function () { needFull = true; }; L.hay = function () {};
   function beat(now) {
     if (!A || !ws || ws.readyState !== 1) return;
     var g = L.label(); if (g !== lastG) { lastG = g; send({ t: 'g', g: A.id, s: g }); }
@@ -90,7 +92,7 @@
     if (m.t === 'w') setList(m.list || []);
     else if (m.t === 'join') { needFull = true; say(m.name, 'đang xem bạn chơi', true); }
     else if (m.t === 'need') needFull = true;
-    else if (m.t === 'em') float(L.EM[m.k]);
+    else if (m.t === 'em') float(L.EM[m.k], null, (list.filter(function (v) { return v.c === m.c; })[0] || {}).name);
     else if (m.t === 'say') { chatOf().add('', { o: m.c ? 0 : 1, n: m.name, x: m.x }); if (m.c && !sheet) { say(m.name, m.x); dot(1); } }
     else if (m.t === 'pm') { chatOf().add(m.c, { o: 0, n: m.name, x: m.x }); L.call('chat', { with: m.c }); if (!sheet) { say(m.name, m.x, false, true); dot(1); } }
   }
@@ -102,7 +104,7 @@
     if (chat) chat.tabs(tabs()); if (sheet) who();
   }
   var tabs = function () { return [{ c: '', n: 'Cả phòng' }].concat(list.map(function (v) { return { c: v.c, n: v.name, raw: 1 }; })); };
-  function css() { if (document.getElementById('lvCss')) return; var l = document.createElement('link'); l.id = 'lvCss'; l.rel = 'stylesheet'; l.href = BASE + 'kit/live.css?v=1'; document.head.appendChild(l); }
+  function css() { if (document.getElementById('lvCss')) return; var l = document.createElement('link'); l.id = 'lvCss'; l.rel = 'stylesheet'; l.href = BASE + 'kit/live.css?v=2'; document.head.appendChild(l); }
   var BASE = L.BASE = document.currentScript.src.replace(/kit\/live\.js.*$/, '');
   L.css = css;
   var EYE = L.EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
@@ -119,8 +121,9 @@
     var p = document.createElement('p'); p.innerHTML = '<b data-noi18n>' + esc(name) + '</b>' + (rieng ? '<em>riêng</em>' : '') + '<span' + (sys ? '' : ' data-noi18n') + '>' + esc(x) + '</span>';
     b.appendChild(p); while (b.children.length > 2) b.firstChild.remove(); setTimeout(function () { p.classList.add('out'); setTimeout(function () { p.remove(); }, 400); }, 4500);
   }
-  var float = L.float = function (ch, box) {
+  var float = L.float = function (ch, box, ten) {
     css(); if (!ch) return; var s = document.createElement('span'); s.className = 'lvFly'; s.textContent = ch; s.style.left = 8 + Math.random() * 22 + '%'; s.style.setProperty('--dx', (Math.random() * 60 - 20) + 'px');
+    if (ten) { var b = document.createElement('small'); b.setAttribute('data-noi18n', ''); b.textContent = ten; s.appendChild(b); }
     (box || document.body).appendChild(s); setTimeout(function () { s.remove(); }, 2600);
   };
   function chatOf() { return chat || (chat = L.chat({ tabs: tabs(), say: function (x) { send({ t: 'say', x: x }); } })); }

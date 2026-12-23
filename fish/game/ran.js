@@ -97,7 +97,7 @@
       case 'bao': not(196, .32, 'sawtooth', .045); not(185, .42, 'sawtooth', .045, 0, .36); buzz(30); break; case 'vao': tieng('quay', e.ben < 0 ? 0 : R.W, 1.3); break;
       case 'haMieng': case 'nham': not(660, .09, 'square', .03); break; case 'lao': tieng('quay', e.x, 1.2); break;
       case 'trung': not(e.chi ? 880 : 420, .07, 'triangle', e.chi ? .09 : .05, e.chi ? 1320 : 260); if (e.chi) buzz(14); break; case 'cat': case 'tatDen': not(990, .22, 'triangle', .09, 330); buzz(24); break;
-      case 'ha': tieng('lon', e.x); not(330, .3, 'triangle', .08, 880); buzz([15, 25, 30]); break; case 'mat': if (e.vi === 'an') { tieng('dop', e.x, 1.7); not(150, .4, 'sawtooth', .06, 70); buzz(60); } else if (e.vi === 'moi') tieng('dop', e.x); else { tieng('roi', e.x); not(260, .5, 'sine', .07, 130); } break;
+      case 'ha': if (XEM) LumaLive.hay(3); tieng('lon', e.x); not(330, .3, 'triangle', .08, 880); buzz([15, 25, 30]); break; case 'mat': if (e.vi === 'an') { tieng('dop', e.x, 1.7); not(150, .4, 'sawtooth', .06, 70); buzz(60); } else if (e.vi === 'moi') tieng('dop', e.x); else { tieng('roi', e.x); not(260, .5, 'sine', .07, 130); } break;
       case 'an': tieng('dop', e.x, .6); break; case 'lon': tieng('lon', e.x, .8); break; case 'giat': not(90, .3, 'sawtooth', .09, 50); buzz(50); break; case 'la': not(300, .25, 'sine', .06, 200); break; case 'pha': not(1200, .12, 'sine', .03, 700); break; case 'nha': tieng('giot', e.x, .5); break;
       case 'thang': case 'thua': het(); break;
     }
@@ -151,7 +151,7 @@
   /* cho bạn bè xem (kit/live.js): gửi cả ván, máy người xem tự chạy tiếp cùng luật giữa hai lần nhận */
   const gon = (k, v) => typeof v === 'number' && !Number.isInteger(v) ? Math.round(v * 100) / 100 : k === 'ev' ? [] : v;
   if (window.LumaLive) LumaLive.game({id: 'reef', rate: 3, label: () => 'Giữ Rạn',
-    snap: () => g ? {ran: 1, st: g.st !== 'play' ? 'over' : manNay() === 'dung' ? 'paused' : 'play', sc: g.diem, g: JSON.parse(JSON.stringify(g, gon))} : {ran: 1, st: 'ready'},
+    snap: () => g ? {ran: 1, st: g.st !== 'play' ? 'over' : manNay() === 'dung' ? 'paused' : 'play', sc: g.diem, kq: g.st !== 'play' && kq ? R.manOf(g.man).dem ? {n: g.diem, u: 'd', rec: kq.kyLuc ? 1 : 0} : g.st === 'thang' ? {k: 'man', w: 1, sao: R.dem(kq.sao)} : {k: 'thua', w: 0} : undefined, g: JSON.parse(JSON.stringify(g, gon))} : {ran: 1, st: 'ready'},
     apply: d => { if (!d.ran) { location.replace('index.html?xem=1'); return; } if (!d.g) { g = null; dat('chon'); return; } const moi = !g || g.man !== d.g.man || g.t > d.g.t + 5; g = d.g; g.ev = []; if (moi) { dat('choi'); dungHang(R.manOf(g.man)); doKhung(); ve.moi(); doiBe(R.manOf(g.man).be); if (R.manOf(g.man).dem) gioBe = TOI; veDich(); datBao(); } dat(d.st === 'paused' ? 'dung' : 'choi'); if (d.st === 'paused') man.innerHTML = ''; veDich(); hud(true); (d.ev || []).forEach(e => { if (e.b) ve.giao(e.b[0], e.b[1], e.b[2]); }); }});
 
   window.RAN = {get g() { return g; }, get luu() { return luu; }, batDau, moChon, tamDung, tiepTuc, buoc, ve};
