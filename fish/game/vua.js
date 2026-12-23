@@ -10,7 +10,7 @@
   let calm = !!prefs().calm, g = null, cao = 900, last = 0, khua = 0, kq = null, day = 0, dayT = 0, anDau = 0;
   const manNay = () => st.dataset.man, dat = m => { st.dataset.man = m; };
   const LOAI = {guppy: ['Cá Bảy Màu', ''], neon: ['Cá Neon', 'Ba con nhỏ bơi theo, tự đi ăn giúp bạn.'], goldfish: ['Cá Vàng', 'Hút mồi nhỏ ở trước miệng.'], betta: ['Cá Betta', 'Lướt là cắn được cá to bằng mình, húc cá dữ thì nó choáng.'], angel: ['Cá Thiên Thần', 'Nấp trong rong thì cá dữ không thấy.']};
-  const TEN = {vang: 'Cá dữ nhỏ', koi: 'Cá dữ lớn', nhong: 'Cá nhồng', map: 'Cá mập'};
+  const TEN = {vang: 'Cá mú', koi: 'Cá rồng', nhong: 'Cá nhồng', map: 'Cá mập'};
 
   function doKhung() { const cs = getComputedStyle(document.documentElement); cao = parseFloat(cs.getPropertyValue('--sh')) || 900; ve.co(cao, parseFloat(cs.getPropertyValue('--k')) || 1); if (g && !XEM) g.cao = cao; if (nen) nen.cao = cao; }
   addEventListener('resize', () => requestAnimationFrame(doKhung)); if (window.LumaGfx) LumaGfx.on(doKhung); new ResizeObserver(doKhung).observe(st);

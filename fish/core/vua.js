@@ -31,7 +31,7 @@
   function moVan(o) {
     o = o || {}; const g = {st: 'play', s: (o.seed || 1) | 0, cao: o.cao || 900, t: 0, id: 1, bac: 1, loai: 'guppy', qua: ['guppy'], vua: 0, no: 0, tim: TIM, diem: 0, chuoi: 0, chuoiT: 0, daiNhat: 0, cuong: 0, cuongT: 0, soAn: 0, soDop: 0, chon: [],
       me: {x: W / 2, y: 420, vx: 0, vy: 0, dir: 1, n: 0, L: BAC[1].L0, luot: 0, hoi: 0, lx: 1, ly: 0, mien: 1.5}, z: BAC[1].z, cam: {x: W / 2, y: 420}, ca: [], dan: [], manh: [], ban: [], rong: [], cuonT: 16, ev: []};
-    for (let i = 0; i < 14; i++) { const y = i < 5 ? giua(g, 260, TANG - 100) : giua(g, TANG, D - 150); g.rong.push({x: Math.round(giua(g, 90, W - 90)), y: Math.round(y), r: Math.round(giua(g, 85, 135))}); }
+    for (let i = 0; i < 10; i++) { const y = i < 3 ? giua(g, 260, TANG - 100) : giua(g, TANG, D - 150); g.rong.push({x: Math.round(giua(g, 90, W - 90)), y: Math.round(y), r: Math.round(giua(g, 85, 135))}); }
     datCam(g, 9); for (let i = 0; i < 40; i++) dan(g, i < 24); return g;
   }
   const bac = g => BAC[g.bac], tang = g => g.me.y < TANG ? 1 : 2, tocMe = g => TOC_MAN / (g.vua ? VUA.z : bac(g).z);
