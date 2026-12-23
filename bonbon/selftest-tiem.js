@@ -63,9 +63,9 @@ test('Nước cứu trả lại cả bàn, đơn và số khách; hết lượt 
   assert.strictEqual(thu, 30);
 });
 test('Vàng: ba mốc mỗi ngày một lần, sau đó 1 Vàng từ 10 khách, trong trần chung', () => {
-  const s = M.newSave(); assert.strictEqual(T.nhan(s, 4, D).gold, 0); assert.strictEqual(T.nhan(s, 10, D).gold, 3); assert.strictEqual(T.nhan(s, 9, D).gold, 0); assert.strictEqual(T.nhan(s, 12, D).gold, 1);
-  assert.strictEqual(T.nhan(s, 16, D).gold, 3); assert.strictEqual(T.nhan(s, 40, D).gold, 1); assert.strictEqual(s.goldToday, 8);
-  s.goldToday = M.DAILY_GOLD_CAP; assert.strictEqual(T.nhan(s, 40, D).gold, 0); assert.strictEqual(T.nhan(s, 5, '2026-12-24').gold, 1); assert.strictEqual(s.tiem.best, 40);
+  const s = M.newSave(); assert.strictEqual(T.nhan(s, 4, D).gold, 0); assert.strictEqual(T.nhan(s, 10, D).gold, 5); assert.strictEqual(T.nhan(s, 9, D).gold, 1); assert.strictEqual(T.nhan(s, 12, D).gold, 2);
+  assert.strictEqual(T.nhan(s, 16, D).gold, 5); assert.strictEqual(T.nhan(s, 40, D).gold, 3); assert.strictEqual(s.goldToday, 16);
+  s.goldToday = M.DAILY_GOLD_CAP; assert.strictEqual(T.nhan(s, 40, D).gold, 0); assert.strictEqual(T.nhan(s, 5, '2026-12-24').gold, 2); assert.strictEqual(s.tiem.best, 40);
   const n = M.normalizeSave(J(s)); assert.deepStrictEqual(T.chuan(n.tiem), s.tiem); assert.strictEqual(T.nhan(n, 3, '2026-12-28').best, 40); assert.strictEqual(n.tiem.wbest, 3);
   assert.strictEqual(T.chuan({best: 'x', moc: 9}).best, 0); assert.ok(!T.open(M.newSave(), LEVELS));
 });

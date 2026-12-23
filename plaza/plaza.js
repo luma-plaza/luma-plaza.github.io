@@ -272,17 +272,17 @@
   function blocksBoardStats() {
     try {
       const r = (JSON.parse(localStorage.getItem('lpBlocksState') || '{}').records) || {}, d = r.daily || {};
-      const sw = JSON.parse(localStorage.getItem('lpSwimState') || '{}').daily || {}, bn = JSON.parse(localStorage.getItem('lpBonbonState') || '{}').daily || {}, bt = JSON.parse(localStorage.getItem('lpBonbonState') || '{}').tiem || {};
+      const sw = JSON.parse(localStorage.getItem('lpSwimState') || '{}').daily || {}, bn = JSON.parse(localStorage.getItem('lpBonbonState') || '{}').daily || {}, bs0 = JSON.parse(localStorage.getItem('lpBonbonState') || '{}'), bt = bs0.tiem || {};
       const bsv = JSON.parse(localStorage.getItem('lpBlocksState') || '{}'), vsN = ((bsv.vs && bsv.vs.w) || []).concat((bsv.vs && bsv.vs.l) || []).reduce((a, b) => a + (b | 0), 0);
       const bm = ((bsv.best | 0) > 0 ? 1 : 0) | (r.sprint ? 2 : 0) | (r.ultra ? 4 : 0) | (d.started || d.done ? 8 : 0) | (vsN ? 16 : 0), sm = ((JSON.parse(localStorage.getItem('lpSwimState') || '{}').best | 0) > 0 ? 1 : 0) | (sw.started || sw.done ? 2 : 0);
       const sw0 = readSW();
-      return { gd: sw0 ? Math.floor(sw0.gold) : 0, bm, sm, bs: r.sprint | 0, bu: r.ultra | 0, bd: d.done ? d.score | 0 : 0, by: d.done ? parseInt(String(d.day).replace(/-/g, ''), 10) || 0 : 0, sd: sw.done ? sw.score | 0 : 0, sy: sw.done ? parseInt(String(sw.day).replace(/-/g, ''), 10) || 0 : 0, hd: bn.best | 0, hy: bn.best ? parseInt(String(bn.day).replace(/-/g, ''), 10) || 0 : 0, ht: bt.wbest | 0, hw: bt.wbest ? parseInt(String(bt.wk).replace(/-/g, ''), 10) || 0 : 0 };
+      return { gd: sw0 ? Math.floor(sw0.gold) : 0, bm, sm, bs: r.sprint | 0, bu: r.ultra | 0, bd: d.done ? d.score | 0 : 0, by: d.done ? parseInt(String(d.day).replace(/-/g, ''), 10) || 0 : 0, sd: sw.done ? sw.score | 0 : 0, sy: sw.done ? parseInt(String(sw.day).replace(/-/g, ''), 10) || 0 : 0, gv: (bs0.gio || {}).best | 0, hs: (bs0.ham || {}).best | 0, dt: ((bs0.dau || {}).w || []).reduce((a, b) => a + (b | 0), 0), hd: bn.best | 0, hy: bn.best ? parseInt(String(bn.day).replace(/-/g, ''), 10) || 0 : 0, ht: bt.wbest | 0, hw: bt.wbest ? parseInt(String(bt.wk).replace(/-/g, ''), 10) || 0 : 0 };
     } catch (e) { return {}; }
   }
   const dayInt = () => parseInt(today().replace(/-/g, ''), 10);
   const tuanInt = () => { const d = new Date(today() + 'T00:00:00Z'); return parseInt(new Date(d - (d.getUTCDay() + 6) % 7 * 864e5).toISOString().slice(0, 10).replace(/-/g, ''), 10); };      // thứ Hai của tuần này
   let frBoard = 'bb';
-  const BOARDS = { blocks: ['Blocks', [['bb', 'Kỷ lục'], ['bd', 'Hôm nay'], ['bs', 'Sprint'], ['bu', 'Ultra']]], swim: ['Swim', [['sb', 'Kỷ lục'], ['sd', 'Hôm nay'], ['nr', 'Nước rút'], ['sn', 'Săn ngọc'], ['sh', 'Hành trình']]], bonbon: ['Bonbon', [['hd', 'Hôm nay'], ['ht', 'Tiệm tuần này']]] },
+  const BOARDS = { blocks: ['Blocks', [['bb', 'Kỷ lục'], ['bd', 'Hôm nay'], ['bs', 'Sprint'], ['bu', 'Ultra']]], swim: ['Swim', [['sb', 'Kỷ lục'], ['sd', 'Hôm nay'], ['nr', 'Nước rút'], ['sn', 'Săn ngọc'], ['sh', 'Hành trình']]], bonbon: ['Bonbon', [['hd', 'Hôm nay'], ['ht', 'Tiệm tuần'], ['gv', 'Giờ vàng'], ['hs', 'Hầm'], ['dt', 'Đấu bếp']]] },
     NGAY = { bd: 'by', sd: 'sy', hd: 'hy', ht: 'hw' };   // bảng theo ngày: khóa giữ ngày của điểm đó
   // bảng điểm (#boardOvl, lối vào riêng ở sảnh): bạn bè + mình, xếp theo chỉ số đang chọn (Sprint, Nước rút: thời gian ngắn hơn là hạng cao hơn)
   function paintBoard() {

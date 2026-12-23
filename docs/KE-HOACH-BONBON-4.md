@@ -14,7 +14,7 @@ Khi đã hết 40 màn và 60 câu đố, mỗi ngày chỉ còn 9 Vàng dễ l�
 
 ## Các đợt
 1. **Đợt 1, đã làm:** hạ độ khó 40 màn, Đấu đầu bếp, màn chọn chế độ.
-2. **Đợt 2:** Giờ vàng (60 giây, đồng hồ dừng khi kẹo đang nổ, viên đặc biệt cộng giây, 1–4 Vàng theo điểm); Hầm sô-cô-la (đào xuống mãi, 1–6 Vàng theo độ sâu); cân lại Vàng: Thử thách ngày 3 → 6, Tiệm 1/2/3 → 2/3/5, thắng lại màn cũ 1 Vàng tối đa 10 lần mỗi ngày; kỷ lục bạn bè cho ba chế độ mới. Nhắm 1–1,5 Vàng mỗi phút, chạy lại `tools/mo-phong-vang.js`.
+2. **Đợt 2, đã làm (23/12):** Giờ vàng, Hầm sô-cô-la, cân lại Vàng, kỷ lục bạn bè. Chi tiết ở mục Đợt 2.
 3. **Đợt 3:** màn 41–80 với 2 vật cản mới, 120 Vàng theo sao; dùng lại hình 4 gian, hình mới đặt Codex sau.
 
 Không làm: tim, chờ hồi, bán lượt. Đấu bạn online để sau khi bản của Blocks chạy ổn.
@@ -34,4 +34,24 @@ Không làm: tim, chờ hồi, bán lượt. Đấu bạn online để sau khi b
 
 **Kiểm:** `node bonbon/selftest-dau.js`; `node tools/thu-bonbon.js <thư-mục-ảnh> dau,anh-dau` (`NGU=en` cho tiếng Anh); `node tools/thu-xem.js <thư-mục-ảnh> bep` (cần wrangler dev). Chưa thử điện thoại thật.
 
-**Khi gộp:** nhánh tách từ `bf8dd36`; phải gộp `origin/master` (từ `8cf42fa`, đổi Chip ra Vàng) và `blocks-vang` vào trước, nếu không sẽ gỡ mất phần đó. Bản web kế từ `lpz-v364`, `lp-v158`; `?v=` tệp chung phải lớn hơn bản trên origin. Chưa tăng phiên bản (`tools/bump.py` cho `bonbon/*`, `sw.js`).
+## Đợt 2
+
+**Giờ vàng** (`core/gio.js`): 60 giây, đồng hồ chỉ chạy lúc bàn yên. Viên xé +2 giây, viên nổ +3, Cầu vồng +5, cả ván cộng nhiều nhất 30 giây. Hết giờ thì viên đặc biệt còn lại tự nổ. Mốc 10k/20k/30k/45k, mỗi mốc 1 Vàng, ván nào cũng trả. Vừa vào ván, mở bảng hay rời trang thì dừng giờ và che bàn, chạm mới chạy tiếp. Không có nút gợi ý.
+
+**Hầm sô-cô-la** (`core/ham.js`): bốn hàng dưới là đất (sô-cô-la không lan, hộp quà). Dọn xong hàng đất trên cùng thì hầm sụt một hàng, tính 1 mét và thêm 1 lượt; mở hộp quà thêm 2 lượt. Vào hầm có 24 lượt. Từ 12 m có hộp hai lớp và kẹo đóng băng. Mốc 3/6/9/13/18/25 m, mỗi mốc 1 Vàng, ván nào cũng trả. Bản đầu bắt dọn hai hàng mới sụt: 10–15 nước chưa thấy gì, có ván dừng ở 0 m, nên đã đổi.
+
+**Cân** (`node tools/mo-phong-che-do.js 400`, máy tự chơi; kẹo nổ 1,4 giây mỗi nước là số đo trên trình duyệt, thời gian nghĩ là giả định):
+
+| | Giờ vàng: phút, Vàng mỗi ván | Hầm: phút, mét (giữa), Vàng mỗi ván |
+|---|---|---|
+| Tay mới | 2,3 phút, 1,5 | 4,3 phút, 13 m, 3,5 |
+| Tay vừa | 2,7 phút, 2,7 | 4,1 phút, 15 m, 4,1 |
+| Tay giỏi | 3,2 phút, 3,8 | 3,8 phút, 17 m, 4,3 |
+
+**Vàng chế độ cũ:** Thử thách ngày 3 → 6. Tiệm ba mốc 1/2/3 → 2/3/5; ván không có mốc mới thì trả 1/2/3 theo 5/10/16 khách (trước là 1 từ 10 khách). Thắng lại màn cũ không thêm sao: 1 Vàng, tối đa 10 lần mỗi ngày.
+
+**Bảng điểm bạn bè:** thêm Giờ vàng (`gv`), Hầm (`hs`), Đấu bếp (`dt`, số trận thắng). Máy chủ phải deploy mới nhận ba khóa này; chưa deploy thì chỉ thấy kỷ lục của mình.
+
+**Kiểm:** `node bonbon/selftest-che-do.js`; `node tools/thu-bonbon.js <thư-mục-ảnh> gio,ham,anh-moi,anh-bang`; `node tools/thu-xem.js <thư-mục-ảnh> gio,ham,bep` (cần wrangler dev); `node tools/thu-back.js bonbon-gio`, `bonbon-ham`. Chưa thử điện thoại thật.
+
+**Khi lên web:** đã gộp `origin/master` tới `483c91b` (lpz-v365). Chưa tăng phiên bản: `tools/bump.py` cho các tệp `bonbon/*`, `kit/hold-tip.js`, `kit/lang/en-*.js`, `plaza/plaza.js`; bản kế từ `lpz-v366`. Deploy máy chủ trước (`server/src/friends.js`).

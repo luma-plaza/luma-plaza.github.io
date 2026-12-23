@@ -11,7 +11,7 @@
 })(this, function (M) {
   'use strict';
   const I = M._internal, clone = M.clone;
-  const LUOT = 20, MAU = 5, MOC = [5, 10, 16], THEM_VAN = 10, KHACH = 6;   // MOC: mốc khách trả 1, 2, 3 Vàng, mỗi mốc một lần mỗi ngày; sau đó mỗi ván từ THEM_VAN khách trả 1
+  const LUOT = 20, MAU = 5, MOC = [5, 10, 16], TRA = [2, 3, 5], KHACH = 6;   // MOC: mốc khách trả TRA Vàng, mỗi mốc một lần mỗi ngày; ván không có mốc mới thì mỗi mốc đạt được trả 1
   const CO = {mot: 14, hai: 9, lon: 1.2, l1: 3, l2: 4};               // cỡ đơn một món, hai món, mỗi khách sau đơn lớn thêm bao nhiêu, lượt thưởng; cân bằng tools/mo-phong-tiem.js
   const MO = 5;                                                       // mở sau khi qua màn 5
 
@@ -134,13 +134,13 @@
   function nhan(save, so, day) {
     if (save.day !== day) { save.day = day; save.goldToday = 0; }
     const t = save.tiem = chuan(save.tiem), wk = tuan(day); if (t.day !== day) { t.day = day; t.moc = 0; } if (t.wk !== wk) { t.wk = wk; t.wbest = 0; }
-    const cu = t.moc; let v = 0; while (t.moc < MOC.length && so >= MOC[t.moc]) v += ++t.moc;
-    if (t.moc === cu && so >= THEM_VAN) v = 1;                       // hôm nay không còn mốc mới ở ván này
+    const cu = t.moc; let v = 0; while (t.moc < MOC.length && so >= MOC[t.moc]) v += TRA[t.moc++];
+    if (t.moc === cu) v = MOC.filter(m => so >= m).length;                       // hôm nay không còn mốc mới ở ván này
     const gold = Math.max(0, Math.min(v, M.DAILY_GOLD_CAP - save.goldToday)), kyLuc = so > t.best;
     save.goldToday += gold; t.best = Math.max(t.best, so); t.wbest = Math.max(t.wbest, so); t.n++; if (so >= MOC[0]) save.wins = (save.wins || 0) + 1;
     return {gold, so, best: t.best, kyLuc, moc: t.moc};
   }
   const open = (save, levels) => !!save.levels[levels[MO - 1].id];
 
-  return {CO, LUOT, MOC, THEM_VAN, MO, KHACH, khach, level, newGame, chon, swap, undo, canRescue, pack, load, chuan, tuan, nhan, open, xong};
+  return {CO, LUOT, MOC, TRA, MO, KHACH, khach, level, newGame, chon, swap, undo, canRescue, pack, load, chuan, tuan, nhan, open, xong};
 });

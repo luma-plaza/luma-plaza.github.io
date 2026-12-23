@@ -348,10 +348,10 @@ test('thử thách ngày: thắng lần đầu +3 Vàng, chơi lại chỉ giữ
   assert.strictEqual(M.normalizeSave({daily: 'rác'}).daily, undefined);
 });
 
-test('Vàng theo sao mới: 3 sao lần đầu = 3 Vàng, chơi lại chỉ tính sao tăng, trần 100/ngày', () => {
+test('Vàng theo sao mới: 3 sao lần đầu = 3 Vàng, chơi lại tính sao tăng hoặc 1 Vàng, trần 100/ngày', () => {
   const s = M.newSave();
   assert.strictEqual(M.claimLevel(s, 'L1', 2, 'd1').gold, 2);
-  assert.strictEqual(M.claimLevel(s, 'L1', 1, 'd1').gold, 0);
+  assert.strictEqual(M.claimLevel(s, 'L1', 1, 'd1').gold, 1);         // không thêm sao: 1 Vàng thắng lại
   assert.strictEqual(M.claimLevel(s, 'L1', 3, 'd1').gold, 1);
   s.goldToday = 99;
   assert.strictEqual(M.claimLevel(s, 'L2', 3, 'd1').gold, 1);

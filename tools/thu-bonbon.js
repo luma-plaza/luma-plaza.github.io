@@ -126,7 +126,7 @@ MUC['tiem'] = async (b, sai) => {
   const HET = `(async()=>{const D=BONBON_DEBUG;for(let k=0;k<40;k++){D.startTiem();const g=D.g;g.moves=1;g.tiem.so=11;const h=D.M.hint(g),c=D.M.clone(g);D.T.swap(c,h.a,h.b);if(c.over){D.datLai();D.tryMove(h.a,h.b);return true}}return false})()`;
   const HIEN = `!document.getElementById('ovl').hidden`; const v0 = await b.js(VI); if (!await b.js(HET)) return sai('không dựng được ván hết lượt'); if (!await cho(b, HIEN)) return sai('không hiện bảng');
   if (!await b.js(`!!document.querySelector('[data-go=cuu]')`) || await b.js(VI) !== v0) sai('chưa mời Nước cứu hoặc đã trả Vàng sớm');
-  await b.js(`document.querySelector('[data-go=levels],[data-go=modes]').click()`); const v1 = await b.js(VI), s = JSON.parse(await b.js('JSON.stringify(JSON.parse(localStorage.lpBonbonState).tiem)')); if (v1 - v0 !== 3 || s.best !== 11 || s.moc !== 2 || s.n !== 1) sai(`Vàng ${v0} → ${v1}, ${JSON.stringify(s)}`);
+  await b.js(`document.querySelector('[data-go=levels],[data-go=modes]').click()`); const v1 = await b.js(VI), s = JSON.parse(await b.js('JSON.stringify(JSON.parse(localStorage.lpBonbonState).tiem)')); if (v1 - v0 !== 5 || s.best !== 11 || s.moc !== 2 || s.n !== 1) sai(`Vàng ${v0} → ${v1}, ${JSON.stringify(s)}`);
   await b.mo(); if (await b.js(VI) !== v1 || await b.js('localStorage.lpBonbonVan')) sai('mở lại trả Vàng lần nữa hoặc còn ván'); return `${nuoc} nước khớp, ${khach} khách, Vàng +${v1 - v0}`;
 };
 // Khay câu đố: giải bằng lời giải lưu sẵn, số màu còn lại khớp khay; hết nước thì hoàn tác được; mỗi câu trả Vàng đúng một lần
@@ -213,6 +213,47 @@ if (ANH) for (const [w, h] of [[360, 640], [390, 844], [412, 915]]) MUC['anh-dau
   await b.js('BONBON_DEBUG.showDau()'); await nghi(400); await C('2-chon-bep'); await SOI('chọn bếp'); await b.js('BONBON_DEBUG.startDau(2)'); await nghi(4200); await C('3-vao'); await SOI('vào ván'); await b.js(DI_DAU); await cho(b, '!BONBON_DEBUG.busy'); await nghi(600); await C('4-may-nghi'); await SOI('lượt máy');
   await cho(b, DEN_TOI, 20000); await b.js(`(()=>{const D=BONBON_DEBUG,g=D.g;g.moves=2;g.movesUsed=22;g.score=123456;g.dau.diem=[99999,23457];D.datLai()})()`); await nghi(1300); await C('5-nuoc-cuoi'); await SOI('nước cuối'); await b.js(DI_DAU);
   await cho(b, `BONBON_DEBUG.g.over&&!document.getElementById('ovl').hidden`, 25000); await nghi(1800); await C('6-ket-qua'); await SOI('kết quả');
+};
+// Giờ vàng: đồng hồ chỉ chạy lúc bàn yên, mở bảng là dừng, mở lại đúng giờ, hết giờ trả Vàng một lần. In ra số giây kẹo nổ mỗi nước để cân Vàng (tools/mo-phong-che-do.js, biến NO)
+const GIO = 'BONBON_DEBUG.g.gio.con', CHAM = `document.getElementById('nutGio').click()`, KIN = `!document.getElementById('ovl').hidden`, VAN = `JSON.stringify([BONBON_DEBUG.g.cells,BONBON_DEBUG.g.score,BONBON_DEBUG.g.moves])`;
+MUC['gio'] = async (b, sai) => {
+  await b.js(DEMAN(4)); await b.mo(); if (!await b.js(`document.querySelector('[data-go=gio]').disabled&&document.querySelector('[data-go=ham]').disabled`)) sai('chưa qua màn 5 mà đã mở');
+  await b.js(DEMAN(5)); await b.mo(); await b.js(`document.querySelector('[data-go=gio]').click()`); await nghi(500);
+  const g0 = await b.js(GIO); await nghi(700); if (g0 !== 60000 || await b.js(GIO) !== 60000) sai('chưa chạm đã chạy giờ ' + g0); await b.js(DI_DAU); if (await b.js('BONBON_DEBUG.g.movesUsed')) sai('đang dừng mà đi được');
+  await b.js(CHAM); await nghi(1500); const g1 = await b.js(GIO); if (g1 > 58900 || g1 < 57800) sai('sau 1,5 giây còn ' + g1);
+  let no = 0, n = 0; for (; n < 12; n++) { const r = await b.js(`(async()=>{const D=BONBON_DEBUG,h=D.M.hint(D.g),t=performance.now();D.tryMove(h.a,h.b);const c=${GIO};while(D.busy)await new Promise(r=>setTimeout(r,20));return [performance.now()-t,c-${GIO}]})()`); no += r[0]; if (r[1] > 130) sai('đồng hồ chạy lúc kẹo nổ: ' + r[1]); }
+  await b.js(`document.getElementById('btnMap').click()`); await nghi(400); const g2 = await b.js(GIO); await nghi(600); if (await b.js(GIO) !== g2 || !await b.js('BONBON_DEBUG.dung')) sai('mở bảng mà giờ vẫn chạy'); await b.js(`document.querySelector('[data-go=close]').click()`);
+  const x = await b.js(VAN); await b.mo(); if (await b.js(VAN) !== x) sai('mở lại khác ván cũ'); const g3 = await b.js(GIO); if (Math.abs(g3 - g2) > 50 || !await b.js('BONBON_DEBUG.dung')) sai(`mở lại còn ${g3}, trước đó ${g2}`);
+  const v0 = await b.js(VI); await b.js(`BONBON_DEBUG.g.score=BONBON_DEBUG.X.MOC[1]+5;BONBON_DEBUG.g.gio.con=600;BONBON_DEBUG.datLai();${CHAM}`); if (!await cho(b, 'BONBON_DEBUG.g.over&&' + KIN, 12000)) return sai('hết giờ không hiện bảng');
+  const v = await b.js('BONBON_DEBUG.X.vang(BONBON_DEBUG.g.score)'), v1 = await b.js(VI); if (v < 2 || v1 - v0 !== v) sai(`Vàng ${v0} → ${v1}, đáng ra +${v}`); await b.mo(); if (await b.js(VI) !== v1 || await b.js('localStorage.lpBonbonVan')) sai('mở lại trả Vàng lần nữa hoặc còn ván');
+  return `giờ dừng đúng, Vàng +${v}, kẹo nổ ${(no / n / 1000).toFixed(2)} giây mỗi nước`;
+};
+const DAO = `(h=>BONBON_DEBUG.tryMove(h.a,h.b))(BONBON_BOT.choose(BONBON_DEBUG.g,1,()=>0))`;      // nước đào nhiều đất nhất
+MUC['ham'] = async (b, sai) => {
+  const KHOP = `(()=>{const g=BONBON_DEBUG.g;return document.getElementById('score').textContent===g.ham.sau+' m'&&+document.getElementById('moves').textContent===g.moves&&document.querySelectorAll('.mocO.on').length===BONBON_DEBUG.H.vang(g.ham.sau)?'':[document.getElementById('score').textContent,g.ham.sau,document.getElementById('moves').textContent,g.moves].join()})()`;
+  let nuoc = 0, sau = 0; for (const calm of [0, 1]) {
+    await b.js(DEMAN(5)); await b.js(`localStorage.setItem('lpPrefs',JSON.stringify({calm:!!${calm}}))`); await b.mo(); await b.js(`document.querySelector('[data-go=ham]').click()`); await nghi(400); if (!await b.js('!!BONBON_DEBUG.g.ham&&document.getElementById("ovl").hidden')) return sai('không vào được hầm');
+    for (let n = 0; n < 16; n++) { await b.js(DAO); await cho(b, '!BONBON_DEBUG.busy&&BONBON_DEBUG.ht.v===BONBON_DEBUG.ht.d', 15000); nuoc++; const e = await b.js(KHOP); if (e) sai('nước ' + n + ' ' + e); if (await b.js('BONBON_DEBUG.g.over')) break; } sau += await b.js('BONBON_DEBUG.g.ham.sau');
+  }
+  if (!await b.js('BONBON_DEBUG.g.over')) { const x = await b.js(VAN); await b.mo(); if (await b.js(VAN) !== x) sai('mở lại khác ván cũ'); const e = await b.js(KHOP); if (e) sai('mở lại ' + e); }
+  const v0 = await b.js(VI); if (!await b.js(`(()=>{const D=BONBON_DEBUG;for(let k=0;k<60;k++){D.startHam();const g=D.g;g.ham.sau=9;g.moves=1;const h=D.M.hint(g),c=D.M.clone(g);D.H.swap(c,h.a,h.b);if(c.over&&c.ham.sau===9){D.datLai();D.tryMove(h.a,h.b);return true}}return false})()`)) return sai('không dựng được ván hết lượt');
+  if (!await cho(b, KIN, 12000)) return sai('không hiện bảng'); const v1 = await b.js(VI); if (v1 - v0 !== 3) sai(`Vàng ${v0} → ${v1}`); await b.mo(); if (await b.js(VI) !== v1 || await b.js('localStorage.lpBonbonVan')) sai('mở lại trả Vàng lần nữa hoặc còn ván');
+  if (sau < 3) sai('đào ' + nuoc + ' nước mà chỉ sâu ' + sau + ' m: chưa kiểm được phần sụt');
+  return `${nuoc} nước khớp, sâu ${sau} m, Vàng +${v1 - v0}`;
+};
+if (ANH) for (const [w, h] of [[360, 640], [390, 844], [412, 915]]) MUC['anh-moi-' + w] = async (b, sai) => {
+  const SOI = async t => { const r = await b.js(`(async()=>JSON.stringify(eval(await (await fetch('/tools/audit-ui.js',{cache:'reload'})).text())))()`); if (!/KHÔNG THẤY LỖI/.test(r)) sai(t + ' ' + r.slice(0, 700)); }, C = t => b.anh(path.join(ANH, 'moi-' + w + '-' + t + '.jpg'));
+  await b.co(w, h, 2); await b.js(DEMAN(17)); await b.js(`(s=>{s.gio={best:123450,n:3};s.ham={best:27,n:2};localStorage.setItem('lpBonbonState',JSON.stringify(s))})(JSON.parse(localStorage.lpBonbonState));localStorage.setItem('lpPrefs',JSON.stringify({lang:'${process.env.NGU || 'vi'}'}))`); await b.mo(); await C('0-che-do'); await SOI('chọn chế độ');
+  await b.js('BONBON_DEBUG.startGio()'); await nghi(4300); await C('1-gio-cho'); await SOI('chờ chạm'); await b.js(CHAM); await b.js(DI_DAU); await cho(b, '!BONBON_DEBUG.busy'); await b.js('BONBON_DEBUG.g.score=20400;BONBON_DEBUG.g.gio.con=8900;BONBON_DEBUG.datLai()'); await nghi(500); await C('2-gio-choi'); await SOI('Giờ vàng'); await cho(b, KIN, 25000); await nghi(1500); await C('3-gio-het'); await SOI('hết giờ');
+  await b.js('BONBON_DEBUG.startHam()'); await nghi(4300); await C('4-ham'); await SOI('Hầm'); for (let i = 0; i < 40 && !await b.js('BONBON_DEBUG.g.ham.sau>4||BONBON_DEBUG.g.over'); i++) { await b.js(DAO); await cho(b, '!BONBON_DEBUG.busy', 9000); } await nghi(300); await C('5-ham-sau'); if (!await b.js(KIN)) await SOI('Hầm sâu');
+  await b.js(`(()=>{const D=BONBON_DEBUG;for(let k=0;k<60;k++){D.startHam();const g=D.g;g.ham.sau=9;g.moves=1;const h=D.M.hint(g),c=D.M.clone(g);D.H.swap(c,h.a,h.b);if(c.over&&c.ham.sau===9){D.datLai();D.tryMove(h.a,h.b);return true}}})()`); await cho(b, KIN, 12000); await nghi(1500); await C('6-ham-het'); await SOI('hết lượt');
+};
+// Bảng điểm ở Plaza đọc đúng kỷ lục ba chế độ mới
+if (ANH) for (const [w, h] of [[360, 640], [390, 844], [412, 915]]) MUC['anh-bang-' + w] = async (b, sai) => {
+  await b.co(w, h, 2); await b.js(DEMAN(9)); await b.js(`(s=>{s.gio={best:41200,n:3};s.ham={best:27,n:2};s.dau={w:[2,1,0],l:[0,0,4]};localStorage.setItem('lpBonbonState',JSON.stringify(s))})(JSON.parse(localStorage.lpBonbonState));localStorage.setItem('lpFrOff','1');localStorage.setItem('lpPrefs',JSON.stringify({lang:'${process.env.NGU || 'vi'}'}));location.href='/index.html?tam=1'`);
+  await nghi(4500); await b.js(`document.querySelectorAll('.panel [data-close],#checkinOvl .x').forEach(e=>e.click());document.getElementById('lbBan').click()`); await nghi(700); await b.js(`document.querySelector('[data-lg=bonbon]').click()`);
+  for (const [k, v] of [['gv', '41.200'], ['hs', '27'], ['dt', '3']]) { await b.js(`document.querySelector('[data-lb=${k}]').click()`); await nghi(200); const t = await b.js(`document.querySelector('#lbList .me em').textContent`); if (t !== v) sai(k + ' ra ' + t); }
+  await b.anh(path.join(ANH, 'bang-' + w + '-0.jpg')); const r = await b.js(`(async()=>JSON.stringify(eval(await (await fetch('/tools/audit-ui.js',{cache:'reload'})).text())))()`); if (!/KHÔNG THẤY LỖI/.test(r)) sai(r.slice(0, 600));
 };
 async function chay(ten, fn, i) {
   const CONG = 18810 + (+process.env.LECH || 0) + i, dir = require('./cua-so.js').dir('bbt-'); let loi = 0; const sai = t => { loi++; console.log('HỎNG', ten + ':', t); };

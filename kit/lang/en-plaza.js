@@ -791,7 +791,10 @@ LpLang.add({
   "So điểm với bạn bè": "Compare with friends",
   "Kết bạn để so điểm với nhau.": "Add friends to compare scores.",
   "Mở Bạn bè": "Open Friends",
-  "Tiệm tuần này": "Shop this week",
+  "Tiệm tuần": "Shop week",
+  "Hầm": "Mine",
+  "Giờ vàng": "Golden Minute",
+  "Đấu bếp": "Chef wins",
   "Chọn game": "Choose a game",
   "Chọn mục": "Choose a board",
 });

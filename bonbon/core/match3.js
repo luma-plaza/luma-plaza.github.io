@@ -14,7 +14,8 @@
   'use strict';
   const MAX_COLORS = 6;
   const DAILY_GOLD_CAP = 100;
-  const DAILY_REWARD = 3, DAILY_UNLOCK = 5;      // thử thách ngày: thắng lần đầu trong ngày = 3 Vàng; mở sau khi qua màn 5
+  const LAI_NGAY = 10;                            // thắng lại màn cũ mà không thêm sao: 1 Vàng, tối đa từng này lần mỗi ngày
+  const DAILY_REWARD = 6, DAILY_UNLOCK = 5;      // thử thách ngày: thắng lần đầu trong ngày = 6 Vàng; mở sau khi qua màn 5
   const PTS = {piece: 20, blast: 30, line: 100, bomb: 200, rainbow: 400, ice: 20, box: 50, choc: 50, cream: 100, drop: 1000, bonus: 500};
 
   /* ---------- ngẫu nhiên có hạt giống (mulberry32) ---------- */
@@ -442,7 +443,7 @@
 
   // Sô-cô-la lan: hết một nước mà không phá được miếng nào thì một viên thường cạnh nó hóa sô-cô-la.
   function spreadChoc(g, steps) {
-    if (g.chocHit) return;
+    if (g.chocHit || g.lv.yen) return;           // yen: chế độ Hầm, sô-cô-la nằm yên
     const opts = [];
     eachCell(g, (c, x, y) => {
       if (!c || c.k !== 'choc') return;
@@ -567,7 +568,7 @@
   }
 
   /* ---------- lưu tiến độ + Vàng ----------
-   * Vàng theo SAO MỚI: lần đầu đạt mỗi sao của một màn được 1 Vàng (chơi lại chỉ tính sao tăng thêm), trần DAILY_GOLD_CAP/ngày. */
+   * Vàng theo SAO MỚI: lần đầu đạt mỗi sao của một màn được 1 Vàng. Thắng lại mà không thêm sao: 1 Vàng, tối đa LAI_NGAY lần/ngày. Trần DAILY_GOLD_CAP/ngày. */
   function newSave() { return {v: 1, levels: {}, day: '', goldToday: 0, wins: 0}; }   // wins: tổng số màn đã thắng, kể cả chơi lại (nhiệm vụ Plaza đọc)
 
   function normalizeSave(s) {
@@ -579,6 +580,9 @@
     n.wins = Math.max(0, Math.floor(+s.wins || 0));
     if (s.tiem && typeof s.tiem === 'object') n.tiem = clone(s.tiem);          // Tiệm đông khách: tiem.js tự kiểm từng số
     if (s.dau && typeof s.dau === 'object') n.dau = clone(s.dau);              // Đấu đầu bếp: dau.js tự kiểm từng số
+    if (s.gio && typeof s.gio === 'object') n.gio = clone(s.gio);              // Giờ vàng, Hầm sô-cô-la: gio.js, ham.js tự kiểm từng số
+    if (s.ham && typeof s.ham === 'object') n.ham = clone(s.ham);
+    if (s.lai && typeof s.lai.day === 'string') n.lai = {day: s.lai.day, n: Math.max(0, Math.min(LAI_NGAY, Math.floor(+s.lai.n || 0)))};
     if (s.cd && typeof s.cd === 'object') { n.cd = {}; for (const k in s.cd) if (/^k[1-9]-\d\d$/.test(k) && (s.cd[k] === 1 || s.cd[k] === 2)) n.cd[k] = s.cd[k]; }      // Khay câu đố: 1 đã trả Vàng, 2 giải rồi nhưng hôm đó hết trần
     const d = s.daily;
     if (d && typeof d === 'object' && typeof d.day === 'string')
@@ -591,7 +595,8 @@
     save.wins = (save.wins || 0) + 1;
     const before = save.levels[id] || 0, after = Math.max(before, Math.min(3, stars | 0));
     save.levels[id] = after;
-    const want = after - before, gold = Math.max(0, Math.min(want, DAILY_GOLD_CAP - save.goldToday));
+    const want = after - before, lai = save.lai && save.lai.day === day ? save.lai.n : 0, tra = want || (lai < LAI_NGAY ? 1 : 0), gold = Math.max(0, Math.min(tra, DAILY_GOLD_CAP - save.goldToday));
+    if (!want && gold) save.lai = {day, n: lai + 1};
     save.goldToday += gold;
     return {gold, newStars: want, best: after};
   }
@@ -668,7 +673,7 @@
     MAX_COLORS, DAILY_GOLD_CAP, PTS,
     newGame, swap, undo, canRescue, hint, findMove, findGroups, classify, shuffle, goals, starsOf, snap, clone,
     newSave, normalizeSave, claimLevel, unlocked, creamLeft, chocLeft,
-    packGame, loadGame, DAILY_REWARD, DAILY_UNLOCK, dailyLevel, dailyOpen, dailyState, claimDaily,
-    _internal: {piece, settle, cascade, trySwapValid, isCombo, rnd, stateOk, PLAY, swapCells, combo, blast, newCtx}
+    packGame, loadGame, LAI_NGAY, DAILY_REWARD, DAILY_UNLOCK, dailyLevel, dailyOpen, dailyState, claimDaily,
+    _internal: {piece, settle, cascade, trySwapValid, isCombo, rnd, stateOk, PLAY, swapCells, combo, blast, newCtx, bonusRain}
   };
 });

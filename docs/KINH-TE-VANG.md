@@ -50,8 +50,20 @@ Bảng ở trên đã tính cả mốc mới này; cột Trước là mức trư
 ## Đổi Chip ra Vàng (23/12)
 Sếp chốt: phí 10%, trần 100 Vàng/ngày. 33.000 Chip = 10 Vàng, 165.000 = 50, 330.000 = 100. Cùng lúc bỏ ưu đãi gói lớn: mọi gói 1 Vàng = 3.000 Chip (gói 5 từ 16.000 còn 15.000, gói 20 từ 70.000 còn 60.000). Bảng ở trên và `mo-phong-vang.js` chưa tính phần này.
 
-## Bonbon: Đấu đầu bếp (23/12)
-Thắng Dễ/Vừa/Khó 2/3/5 Vàng, thua 1, tối đa 5 trận có thưởng mỗi ngày, trong trần chung của Bonbon. Nhiều nhất 25 Vàng/ngày. 40 màn dễ đạt 3 sao hơn nên 120 Vàng theo sao tới sớm hơn, tổng không đổi. `mo-phong-vang.js` chưa tính phần này.
+## Bonbon: các chế độ (23/12)
+Trần chung 100 Vàng/ngày. Chi tiết và số đo: `docs/KE-HOACH-BONBON-4.md`.
+
+| Chế độ | Vàng |
+|---|---|
+| Hành trình | 1 mỗi sao mới (cả đời 120); thắng lại không thêm sao 1, tối đa 10 lần/ngày |
+| Thử thách ngày | 6, một lần/ngày |
+| Đấu đầu bếp | thắng 2/3/5, thua 1, 5 trận/ngày |
+| Giờ vàng | 1–4 mỗi ván theo điểm |
+| Hầm sô-cô-la | 1–6 mỗi ván theo mét |
+| Tiệm đông khách | mốc ngày 2/3/5; ván sau 1–3 theo số khách |
+| Khay câu đố | 1 mỗi câu, một lần |
+
+Giờ vàng và Hầm trả khoảng 1 Vàng/phút với người chơi vừa, nên chơi nhiều vẫn tới được trần. `mo-phong-vang.js` chưa tính các chế độ này.
 
 ## Giữ nguyên
 Trần từng game, giá Shop, đổi Vàng ra Chip, điểm danh, vòng quay.

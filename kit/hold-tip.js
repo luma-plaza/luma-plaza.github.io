@@ -69,6 +69,9 @@
     ['.bxPad [data-act=down]', '', 'Giữ nút để khối rơi nhanh hơn.'],
     ['.bxPad [data-act=drop]', '', 'Khối rơi thẳng xuống đáy và nằm luôn.'],
     // ----- Bonbon -----
+    ['.gio .bbMoves', 'Giây còn lại', 'Đồng hồ dừng khi kẹo đang nổ. Ghép 4, 5 viên được thêm giây.'],
+    ['.ham .bbMoves', 'Lượt còn lại', 'Hết lượt là dừng đào. Mở hộp quà hoặc đào sâu thêm thì được thêm lượt.'],
+    ['.mocO', 'Mốc Vàng', 'Mỗi mốc đạt được trong ván này được 1 Vàng.'],
     ['.bbMoves', 'Lượt còn lại', 'Hết lượt mà chưa đủ mục tiêu là thua màn.'],
     ['.bbStars', 'Sao', 'Điểm càng cao càng nhiều sao, tối đa 3 sao.'],
     ['#btnUndo', 'Nước cứu', 'Hoàn tác nước vừa đi. Số bên cạnh là số lần còn lại.'],

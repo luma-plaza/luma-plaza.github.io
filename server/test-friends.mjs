@@ -189,8 +189,8 @@ ok(!/[<>]/.test(nc) && nc.length <= 18, 'tên có thẻ HTML / quá dài bị l�
 ok((await boxOf(A).inner('in_inv', { from: 'ZZZZZZZZ', room: { code: 'K7Q2MX' } })).err, 'lời mời giả từ người lạ bị bỏ');
 
 { // Card báo hồ sơ không kèm thống kê: kỷ lục cho bảng điểm phải còn
-  await call(C, { a: 'hello', k: kC, name: 'Chi', lv: 1, s: { bb: 777, hd: 5200, hy: 20261222 } }); await call(C, { a: 'hello', k: kC, name: 'Chi', lv: 2 });
-  const s = boxOf(C).pubOf().s; ok(s && s.bb === 777 && s.hd === 5200 && s.hy === 20261222, 'hồ sơ gửi từ Card không xóa kỷ lục; điểm Bonbon ngày đi qua', JSON.stringify(s));
+  await call(C, { a: 'hello', k: kC, name: 'Chi', lv: 1, s: { bb: 777, hd: 5200, hy: 20261222, gv: 41200, hs: 17, dt: 3, la: 9 } }); await call(C, { a: 'hello', k: kC, name: 'Chi', lv: 2 });
+  const s = boxOf(C).pubOf().s; ok(s && s.bb === 777 && s.hd === 5200 && s.hy === 20261222 && s.gv === 41200 && s.hs === 17 && s.dt === 3 && !('la' in s), 'hồ sơ gửi từ Card không xóa kỷ lục; điểm Bonbon ngày đi qua', JSON.stringify(s));
 }
 { // xóa hẳn hồ sơ
   const kD = 'd'.repeat(20), kE = 'e'.repeat(20), D = newFriendCode(rnd), E = newFriendCode(rnd);
