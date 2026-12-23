@@ -276,8 +276,9 @@
     swim: ['Swim', 'swim', [['sb', 'Kỷ lục'], ['sd', 'Hôm nay'], ['nr', 'Nước rút'], ['sn', 'Săn ngọc'], ['sh', 'Hành trình']]],
     bonbon: ['Bonbon', 'bonbon', [['hd', 'Hôm nay'], ['ht', 'Tiệm tuần'], ['gv', 'Giờ vàng'], ['hs', 'Hầm'], ['dt', 'Đấu bếp']]],
     slice: ['Slice', 'slice', [['lb', 'Kỷ lục'], ['ld', 'Hôm nay'], ['lg', '60 giây'], ['lw', 'Đợt xa nhất']]],
+    roe: ['Roe', 'roe', [['rb', 'Kỷ lục'], ['rd', 'Hôm nay'], ['ro', 'Giải đố']]],
     reef: ['Reef', 'reef', [['rl', 'Cấp bể'], ['rs', 'Cá đã bán']]]
-  }, NGAY = { bd: 'by', sd: 'sy', hd: 'hy', ht: 'hw', ld: 'ly' },        // bảng theo ngày: khóa giữ ngày của điểm đó
+  }, NGAY = { bd: 'by', sd: 'sy', hd: 'hy', ht: 'hw', rd: 'ry', ld: 'ly' },        // bảng theo ngày: khóa giữ ngày của điểm đó
     GIO = ['bs', 'nr'], NGUOC = ['bs', 'nr', 'rk'];             // tính bằng thời gian; số nhỏ hơn là hạng cao hơn
   const gameCua = k => Object.keys(BOARDS).find(g => BOARDS[g][2].some(m => m[0] === k));
   let frBoard = ls.get('lpBangDiem'), lbHtml = {}; if (!gameCua(frBoard)) frBoard = 'rk';
@@ -393,8 +394,8 @@
     const el = $('frN');
     if (el) { el.hidden = !n; el.textContent = n; }
   }
-  const GAME_PING = [['blocks', 'Blocks'], ['reef', 'Reef'], ['swim', 'Swim'], ['bonbon', 'Bonbon'], ['slice', 'Slice'], ['poker', 'Card']];
-  const GAME_NAME2 = { blocks: 'LUMA BLOCKS', reef: 'LUMA REEF', swim: 'LUMA SWIM', bonbon: 'LUMA BONBON', slice: 'LUMA SLICE', poker: 'LUMA CARD' };
+  const GAME_PING = [['blocks', 'Blocks'], ['reef', 'Reef'], ['swim', 'Swim'], ['bonbon', 'Bonbon'], ['slice', 'Slice'], ['roe', 'Roe'], ['poker', 'Card']];
+  const GAME_NAME2 = { blocks: 'LUMA BLOCKS', reef: 'LUMA REEF', swim: 'LUMA SWIM', bonbon: 'LUMA BONBON', slice: 'LUMA SLICE', roe: 'LUMA ROE', poker: 'LUMA CARD' };
   // thời gian trôi qua: "vừa xong", "5 phút trước", "3 giờ trước", "2 ngày trước"
   const askUnfriend = name => LumaConfirm.ask({ kicker: 'BẠN BÈ', title: 'Hủy kết bạn với ' + name + '?', lines: ['Hai bên sẽ không còn thấy nhau trong danh sách.'], okText: 'HỦY KẾT BẠN', cancelText: 'GIỮ LẠI', giu: true });
   function ago(t) {
@@ -402,10 +403,10 @@
     return m < 1 ? 'vừa xong' : m < 60 ? m + ' phút trước' : m < 1440 ? Math.floor(m / 60) + ' giờ trước' : Math.floor(m / 1440) + ' ngày trước';
   }
   const MODE_LIST = [['b', 1, 'Marathon'], ['b', 2, 'Sprint'], ['b', 4, 'Ultra'], ['b', 8, 'Ngày'], ['b', 16, 'Bot'], ['s', 1, 'Thường'], ['s', 2, 'Ngày']];
-  const ACT_TXT = { bb: v => 'Kỷ lục Blocks ' + C.fmt(v), bs: v => 'Sprint kỷ lục ' + Math.floor(v / 6000) + ':' + String(Math.floor(v / 100) % 60).padStart(2, '0'), bu: v => 'Ultra kỷ lục ' + C.fmt(v), sb: v => 'Kỷ lục Swim ' + C.fmt(v), lb: v => 'Kỷ lục Slice ' + C.fmt(v), rl: v => 'Reef lên cấp ' + v, ad: v => 'Đạt ' + v + ' thành tựu', ph: v => 'Chơi Poker · ' + v + ' ván' };
-  const GAME_ACT = { blocks: ['Blocks', 'tetris'], reef: ['Reef', 'fish'], swim: ['Swim', 'fish'], bonbon: ['Bonbon', 'cube'], slice: ['Slice', 'slice'], poker: ['Card', 'spin'] };
+  const ACT_TXT = { bb: v => 'Kỷ lục Blocks ' + C.fmt(v), bs: v => 'Sprint kỷ lục ' + Math.floor(v / 6000) + ':' + String(Math.floor(v / 100) % 60).padStart(2, '0'), bu: v => 'Ultra kỷ lục ' + C.fmt(v), sb: v => 'Kỷ lục Swim ' + C.fmt(v), lb: v => 'Kỷ lục Slice ' + C.fmt(v), rl: v => 'Reef lên cấp ' + v, ad: v => 'Đạt ' + v + ' thành tựu', rb: v => 'Kỷ lục ROE ' + C.fmt(v), ph: v => 'Chơi Poker · ' + v + ' ván' };
+  const GAME_ACT = { blocks: ['Blocks', 'tetris'], reef: ['Reef', 'fish'], swim: ['Swim', 'fish'], bonbon: ['Bonbon', 'cube'], slice: ['Slice', 'slice'], roe: ['Roe', 'fish'], poker: ['Card', 'spin'] };
   const choi = (n, m) => m < 60 ? `Chơi ${n} · ${m} phút` : `Chơi ${n} · ${Math.floor(m / 60)} giờ ${m % 60} phút`;
-  const ACT_IC = { bb: 'tetris', bs: 'clock', bu: 'bolt', sb: 'fish', lb: 'slice', rl: 'fish', ad: 'trophy', ph: 'spin' };
+  const ACT_IC = { bb: 'tetris', bs: 'clock', bu: 'bolt', sb: 'fish', rb: 'fish', lb: 'slice', rl: 'fish', ad: 'trophy', ph: 'spin' };
   function frActHtml(f) {
     const s = f.s || {}, ic = n => (window.LpIc ? LpIc(n) : '');
     const grp = (g, icn, title, extra) => {
@@ -450,8 +451,9 @@
         ${stat('spin', 'LUMA CARD' + (f.rk ? ' · Rank ' + (f.rk | 0) : ''), n('ph') + ' ván', 'thắng ' + n('pw') + ' pot')}
         ${stat('tetris', 'LUMA BLOCKS', C.fmt(s.bb | 0), 'xóa ' + n('bl') + ' dòng')}
         ${stat('fish', 'LUMA SWIM', C.fmt(s.sb | 0), n('sp') + ' ngọc trai')}
+        ${stat('cube', 'LUMA REEF', 'Cấp ' + n('rl'), 'bán ' + n('rs') + ' cá')}
         ${stat('slice', 'LUMA SLICE', C.fmt(s.lb | 0), 'xa nhất đợt ' + n('lw'))}
-        ${stat('cube', 'LUMA REEF', 'Cấp ' + n('rl'), 'bán ' + n('rs') + ' cá')}</details>` : '<p class="frEmpty">Bạn này cần mở Plaza bản mới nhất một lần để có thông số.</p>'}
+        ${stat('fish', 'LUMA ROE', C.fmt(s.rb | 0), n('ro') + ' sao Giải đố')}</details>` : '<p class="frEmpty">Bạn này cần mở Plaza bản mới nhất một lần để có thông số.</p>'}
       <details class="frAcc"><summary>${ic('home')}<b>Tài khoản</b></summary>
         <div class="stRow"><b>Mã bạn</b><span>${esc(fmtCode(f.code))}</span></div>
         ${since ? `<div class="stRow"><b>Bạn từ</b><span>${since}</span></div>` : ''}
@@ -579,8 +581,13 @@
       blocks: m.bb ? 'Kỷ lục ' + f(m.bb) + ' điểm' : 'Xếp khối, ăn hàng, săn mốc điểm',
       swim: m.sb ? 'Kỷ lục ' + f(m.sb) + ' m' : 'Bơi dưới biển, né lưới, ăn ngọc trai',
       bonbon: bonbonStars() ? 'Đã có {0} sao'.replace('{0}', bonbonStars()) : 'Ghép kẹo sô-cô-la, 80 màn',
-      slice: m.lb ? 'Kỷ lục ' + f(m.lb) + ' điểm' : 'Vuốt chém quả, né gai, chọn phép'
+      slice: m.lb ? 'Kỷ lục ' + f(m.lb) + ' điểm' : 'Vuốt chém quả, né gai, chọn phép',
+      roe: roeLine(f)
     };
+  }
+  function roeLine(f) {
+    const v = lsJ('lpRoeState') || {}, sao = Object.values(v.man || {}).reduce((n, x) => n + (+x || 0), 0);
+    return v.best ? 'Kỷ lục ' + f(v.best) + ' điểm' : sao ? 'Đã có {0} sao'.replace('{0}', sao) : 'Bắn trứng cá dưới biển sâu';
   }
   function bonbonStars() {
     try { const v = JSON.parse(localStorage.getItem('lpBonbonState') || 'null'); return v && v.levels ? Object.values(v.levels).reduce((n, x) => n + (+x || 0), 0) : 0; } catch (e) { return 0; }
@@ -622,6 +629,12 @@
       <div class="phTitle">LUMA SLICE</div>
       <p class="phSub">${esc(L.slice)}</p>
       <div class="phFoot"><button class="go phGo" id="btnPlaySlice">VÀO CHƠI</button></div>
+    </div>
+    <div class="pHero roeHero" id="roeCard">
+      <div class="phArt"></div><div class="phShade"></div>
+      <div class="phTitle">LUMA ROE</div>
+      <p class="phSub">${esc(L.roe)}</p>
+      <div class="phFoot"><button class="go phGo" id="btnPlayRoe">VÀO CHƠI</button></div>
     </div>`;
     paintReefLine();
     $('btnPlayPoker').onclick = e => { e.stopPropagation(); launchPoker(); };
@@ -641,8 +654,11 @@
     const launchSlice = () => { writeSW('plaza'); go('slice/index.html'); };
     $('btnPlaySlice').onclick = e => { e.stopPropagation(); launchSlice(); };
     $('sliceCard').onclick = launchSlice;
+    const launchRoe = () => { writeSW('plaza'); go('roe/index.html'); };
+    $('btnPlayRoe').onclick = e => { e.stopPropagation(); launchRoe(); };
+    $('roeCard').onclick = launchRoe;
 
-    const others = C.GAMES.filter(g => !['poker', 'fish', 'blocks', 'swim', 'bonbon', 'slice'].includes(g.id));
+    const others = C.GAMES.filter(g => !['poker', 'fish', 'blocks', 'swim', 'bonbon', 'slice', 'roe'].includes(g.id));
     $('zones').hidden = !others.length;
     $('zones').innerHTML = others.map(g => `<button class="zCard" data-gid="${g.id}">
       <div class="zArt" style="--art:url(${ART[g.id] || '../img/zone-adventure.webp'})"></div>
@@ -935,7 +951,8 @@
         row('LUMA SWIM', `${f(c['swim.games'])} lượt · kỷ lục ${f(c['swim.best'])} · ${f(c['swim.pearls'])} ngọc trai`, 'swim') +
         row('LUMA REEF', `Cấp ${c['reef.level']} · bán ${f(c['reef.sold'])} cá · ${f(c['reef.orders'])} đơn hàng`, 'reef') +
         row('LUMA BONBON', `Qua ${c['bonbon.lv']} màn · ${c['bonbon.stars']} sao`, 'bonbon') +
-        row('LUMA SLICE', `${f(c['slice.games'])} ván · chém ${f(c['slice.qua'])} quả · kỷ lục ${f(c['slice.best'])} điểm`, 'slice');
+        row('LUMA SLICE', `${f(c['slice.games'])} ván · chém ${f(c['slice.qua'])} quả · kỷ lục ${f(c['slice.best'])} điểm`, 'slice') +
+        row('LUMA ROE', `${f(c['roe.games'])} ván · kỷ lục ${f(c['roe.best'])} điểm · ${c['roe.sao']} sao`, 'roe');
       const d = $('pfAchDot'); if (d) d.hidden = !LQ.unseen(localStorage, today(), 'ach');
     }
   }
@@ -1179,7 +1196,7 @@
     else { b.innerHTML = `<small style="font-weight:600">${rw}</small>`; b.disabled = true; }
     row.appendChild(b); return row;
   }
-  const GAME_GO = { poker: 'poker/index.html', blocks: 'blocks/index.html', swim: 'swim/index.html', reef: 'fish/index.html', bonbon: 'bonbon/index.html', slice: 'slice/index.html' };
+  const GAME_GO = { poker: 'poker/index.html', blocks: 'blocks/index.html', swim: 'swim/index.html', reef: 'fish/index.html', bonbon: 'bonbon/index.html', slice: 'slice/index.html', roe: 'roe/index.html' };
   let achG = '';
   function paintGuide() {
     const list = $('gdList'); if (!list) return;
@@ -1212,7 +1229,7 @@
     { const P = LQ.profile(localStorage, today()); $('achPct').textContent = P.pct + '%'; $('achBar').style.width = P.pct + '%'; $('achTxt').innerHTML = `<svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8.5 20h7"/></svg>${P.ach.done}/${P.ach.all} <i class="goldI"></i>${P.ach.gold}/${P.ach.goldAll}`; }
     // hàng biểu tượng lọc theo game: chạm để chỉ xem một game, chạm lại để xem hết
     const P = LQ.profile(localStorage, today()).per, loc = $('achLoc');
-    loc.innerHTML = ['poker', 'blocks', 'swim', 'reef', 'bonbon', 'slice', 'plaza'].map(g => `<button type="button" data-g="${g}" class="${g === achG ? 'on' : ''}" aria-pressed="${g === achG}" aria-label="${LQ.GAME_NAME[g]}"><span class="gdG g-${g}"></span><small data-noi18n>${P[g].done}/${P[g].all}</small></button>`).join('');
+    loc.innerHTML = ['poker', 'blocks', 'swim', 'reef', 'bonbon', 'slice', 'roe', 'plaza'].map(g => `<button type="button" data-g="${g}" class="${g === achG ? 'on' : ''}" aria-pressed="${g === achG}" aria-label="${LQ.GAME_NAME[g]}"><span class="gdG g-${g}"></span><small data-noi18n>${P[g].done}/${P[g].all}</small></button>`).join('');
     loc.querySelectorAll('button').forEach(b => { b.onclick = () => { if (window.LumaSound) LumaSound.tap(); achG = achG === b.dataset.g ? '' : b.dataset.g; paintGuide(); }; });
     const al = $('qaList'); al.innerHTML = '';
     const order = v.ach.filter(a => !achG || a.g === achG).sort((a, b) => (a.claimed - b.claimed) || (b.done - a.done) || ((b.prog / b.n) - (a.prog / a.n)));

@@ -6,7 +6,7 @@
  *   Chủ nhận:     {t:'w', list} · {t:'join', c, name} · {t:'need'} · say · em · pm
  *   Người xem nhận: {t:'hi', name, av, on, g, s, log} · {t:'w', list} · {t:'on', g, s} · {t:'off'} · s · say · em · pm · {t:'bye', why}
  */
-export const MAX_VIEW = 8, STATE_MAX = 262144, SAY_MAX = 200, SAY_GAP = 700, EMOTES = 6, LOG_KEEP = 30, KICK_MS = 10 * 60000, PLACES = ['plaza', 'blocks', 'reef', 'swim', 'poker', 'bonbon', 'slice'];
+export const MAX_VIEW = 8, STATE_MAX = 262144, SAY_MAX = 200, SAY_GAP = 700, EMOTES = 6, LOG_KEEP = 30, KICK_MS = 10 * 60000, PLACES = ['plaza', 'blocks', 'reef', 'swim', 'poker', 'bonbon', 'slice', 'roe'];
 const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
 export const placeOf = (g, s) => PLACES.includes(g) ? { g, s: str(s, 28) } : null;
 

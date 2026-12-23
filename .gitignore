@@ -19,6 +19,7 @@ blocks/tools/goc/
 swim/tools/goc/
 slice/tools/goc/
 bonbon/tools/goc/
+roe/tools/goc/
 tools/nhac-plaza/goc/
 
 # nguồn dựng ảnh bake/Blender (nặng, không dùng khi chạy; chỉ còn trên máy)

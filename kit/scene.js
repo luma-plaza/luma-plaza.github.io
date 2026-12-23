@@ -3,7 +3,7 @@
    LumaScene.prep(url)             dựng sẵn lớp phủ (gọi trước go vài trăm ms để lúc phủ không phải vẽ gì).
    LumaScene.wait(promise)         trang mới gọi lúc nạp mã: khoan mở màn, chờ việc này xong (hình 3D, shader…).
    LumaScene.opened(fn)            chạy fn đúng lúc bắt đầu mở màn (không có lớp phủ thì chạy ngay): dành cho cảnh mở đầu của trang.
-   Nước (Swim, Reef) · lá bài (Card) · khối đá quý (Blocks) · sô-cô-la (Bonbon) · nhát chém xẻ đôi mặt đá (Slice) · cửa vàng (hai sảnh).
+   Nước (Swim, Reef) · lá bài (Card) · khối đá quý (Blocks) · sô-cô-la (Bonbon) · nhát chém xẻ đôi mặt đá (Slice) · nước (ROE) · cửa vàng (hai sảnh).
 
    LUẬT ĐỂ KHÔNG GIẬT: trang mới nạp mã và biên dịch shader làm luồng chính nghẽn 0,3–0,9 giây, nên KHÔNG vẽ lớp phủ bằng requestAnimationFrame.
    Mỗi mảnh vẽ đúng một lần ra canvas, sau đó chỉ chạy transform/opacity bằng element.animate (bộ ghép hình lo, luồng chính nghẽn vẫn mượt).
@@ -14,12 +14,12 @@
   if (window.top !== window) { window.LumaScene = { go: function (u) { location.href = u; }, prep: function () {}, wait: function () {}, opened: function (f) { f(); } }; return; }   // bảng Plaza nhúng trong Sảnh 3D
   var KEY = 'lpScene', COVER = 520, OPEN = 720, root = document.documentElement, W = 0, H = 0, D = 1, cur = null, ready = null, busy = false, seq = 0, phong = 0;
   var BASE = (function () { try { return new URL('../', document.currentScript.src).href; } catch (e) { return '../'; } })();
-  var LOGO = { swim: 'swim/img/logo.webp', fish: 'fish/img/logo.webp', poker: 'poker/img/logo.webp', blocks: 'blocks/img/logo.webp', bonbon: 'bonbon/img/logo.webp', slice: 'slice/img/logo.webp', plaza: 'img/logo-plaza.webp' };
-  var MAT = { swim: 'water', fish: 'water', poker: 'cards', blocks: 'blocks', bonbon: 'candy', slice: 'chem', plaza: 'doors' };
+  var LOGO = { swim: 'swim/img/logo.webp', fish: 'fish/img/logo.webp', poker: 'poker/img/logo.webp', blocks: 'blocks/img/logo.webp', bonbon: 'bonbon/img/logo.webp', slice: 'slice/img/logo.webp', roe: 'roe/img/logo.webp', plaza: 'img/logo-plaza.webp' };
+  var MAT = { swim: 'water', fish: 'water', poker: 'cards', blocks: 'blocks', bonbon: 'candy', slice: 'chem', roe: 'water', plaza: 'doors' };
   var NEN = { water: '#0a4a70', cards: '#1c0a28', blocks: '#1b1440', candy: '#3a180e', chem: '#160d08', doors: '#120e28' };
   var IO = 'cubic-bezier(.65,0,.35,1)', RA = 'cubic-bezier(.22,1,.36,1)', VAO = 'cubic-bezier(.5,0,.75,.4)';
   function calm() { try { return !!(JSON.parse(localStorage.getItem('lpPrefs') || '{}') || {}).calm || matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
-  function where(p) { var m = String(p).match(/\/(swim|fish|poker|blocks|bonbon|slice)\//); return m ? m[1] : 'plaza'; }
+  function where(p) { var m = String(p).match(/\/(swim|fish|poker|blocks|bonbon|slice|roe)\//); return m ? m[1] : 'plaza'; }
   function rnd(i) { var x = Math.sin(i * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); }     // cố định theo số thứ tự: hai trang vẽ giống hệt nhau
   function mark(n) { try { performance.mark(n); } catch (e) {} }
 

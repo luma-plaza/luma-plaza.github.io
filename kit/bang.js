@@ -7,7 +7,7 @@
   'use strict';
   if (window.top !== window || window.LumaXem) return;
   var BASE = document.currentScript.src.replace(/kit\/bang\.js.*$/, ''), el = null, fr = null, want = '', t0 = null;
-  var dir = function (u) { return (String(u).match(/\/(fish|blocks|swim|poker|bonbon|slice)\//) || [])[1] || ''; };
+  var dir = function (u) { return (String(u).match(/\/(fish|blocks|swim|poker|bonbon|slice|roe)\//) || [])[1] || ''; };
   // những thứ game chỉ đọc lúc nạp trang: đổi trong bảng thì phải nạp lại game mới thấy
   function dau() { var p = {}; try { p = JSON.parse(localStorage.getItem('lpPrefs') || '{}') || {}; } catch (e) {} return [p.lang || 'vi', p.num || 'dot', localStorage.getItem('lpAcct') ? 1 : 0].join(); }
   function css() {

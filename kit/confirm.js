@@ -84,7 +84,7 @@
   window.LumaConfirm = { ask, esc, risk: fn => { riskFn = fn; }, risky: () => !!(riskFn && riskFn(true)), leave, lose, isOpen: () => !!open };
   // Trang game con (Reef, Blocks, Swim): mọi liên kết về Plaza (nút Plaza, logo, menu tạm dừng) đều đi qua leave().
   // Nút Back của điện thoại: kit/back.js.
-  const gm = location.pathname.match(/^(.*\/)(?:fish|blocks|swim|bonbon|slice)\//);
+  const gm = location.pathname.match(/^(.*\/)(?:fish|blocks|swim|bonbon|slice|roe)\//);
   if (gm) document.addEventListener('click', e => {
     const a = e.target.closest && e.target.closest('a[href]');
     if (!a || e.defaultPrevented || a.target === '_blank') return;

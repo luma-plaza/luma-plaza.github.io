@@ -3,7 +3,7 @@
    Đọc thẳng bản lưu của từng game; ngày tính như trong game (giờ máy). Chỉ các game chơi theo ván, có trần Vàng ngày. */
 (function () {
   'use strict';
-  var TRAN = 100, VONG = ['blocks', 'swim', 'bonbon', 'slice'], TEN = { blocks: 'LUMA BLOCKS', swim: 'LUMA SWIM', bonbon: 'LUMA BONBON', slice: 'LUMA SLICE' }, KHOA = { blocks: 'lpBlocksState', swim: 'lpSwimState', bonbon: 'lpBonbonState', slice: 'lpSliceState' };
+  var TRAN = 100, VONG = ['blocks', 'swim', 'bonbon', 'slice', 'roe'], TEN = { blocks: 'LUMA BLOCKS', swim: 'LUMA SWIM', bonbon: 'LUMA BONBON', slice: 'LUMA SLICE', roe: 'LUMA ROE' }, KHOA = { blocks: 'lpBlocksState', swim: 'lpSwimState', bonbon: 'lpBonbonState', slice: 'lpSliceState', roe: 'lpRoeState' };
   var BASE = document.currentScript.src.replace(/kit\/goiy\.js.*$/, '');
   function doc(k) { try { return JSON.parse(localStorage.getItem(k) || 'null') || {}; } catch (e) { return {}; } }
   function con(g) {                                                                       // Vàng còn kiếm được hôm nay ở game g

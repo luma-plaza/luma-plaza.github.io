@@ -81,6 +81,8 @@ const KB = {
   swim: ['swim/index.html', [[c('#goBtn'), hien('#overlay')], ['', hoi('Về màn chờ')], [OK, hien('#caChon')], ...VE], 3500],
   'swim-van': ['swim/index.html', [['~' + c('#goBtn'), an('#overlay')], [NUT, hien('#reBtn')], [VPL, hoi('Ván đang chơi sẽ bị bỏ')], [NO, HETHOI], ['~' + c('#reBtn'), hoi('Chơi lại từ đầu')], [OK, an('#overlay')], [NUT, hien('#reBtn')], [VPL, HOI], [OK, PLAZA, 3500]], 3500],
   'swim-ngay': ['swim/index.html', [['~' + c('[data-cd=ngay]') + ';' + c('#goBtn'), hien('#backBtn')], ['~' + c('#goBtn'), an('#overlay')], [NUT, hien('#backBtn,#goBtn')], [VPL, hoi('mất lượt hôm nay')], [OK, PLAZA, 3500]], 3500],
+  // ROE: chơi → tạm dừng → chơi tiếp; bản đồ màn → màn chờ → sảnh
+  roe: ['roe/index.html', [[`~ROE_DEBUG.start({mode:'vt'})`, an('#roOv')], ['', hien('#roOv.dg')], ['', an('#roOv')], [NUT, hien('#roOv.dg')], ['', an('#roOv')], [`~ROE_DEBUG.showMap()`, hien('.mans')], ['', hien('#goBtn')], ...VE]],
   xem: ['xem.html?c=AAAAAAAA', VE],
   slice: ['slice/index.html', [...VE]],
   'slice-van': ['slice/index.html', [[`~localStorage.setItem('lpSliceState',JSON.stringify({v:2,hoc:1}));location.reload()`, `!!window.SLICE&&document.readyState==='complete'&&!!document.querySelector('#goBtn')`, 6000], ['~' + c('#goBtn'), an('#overlay')], ['~SLICE.g.diem=500;0', `SLICE.g.diem>=500`], ['', `SLICE.mode==='dung'&&` + hien('#overlay')], [VPL, hoi('Ván đang chơi')], [NO, HETHOI + `&&SLICE.mode==='dung'`], ['~' + c('#goBtn'), an('#overlay') + `&&SLICE.mode==='choi'`], ['', `SLICE.mode==='dung'`], [VPL, HOI], [OK, PLAZA, 3500]], 3500],

@@ -3,10 +3,10 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); }, L = LumaLive, who = (new URLSearchParams(location.search).get('c') || '').toUpperCase();
-  var DIR = { blocks: 'blocks', reef: 'fish', swim: 'swim', poker: 'poker', bonbon: 'bonbon', slice: 'slice' }, NAME = { blocks: 'LUMA BLOCKS', reef: 'LUMA REEF', swim: 'LUMA SWIM', poker: 'LUMA CARD', bonbon: 'LUMA BONBON', slice: 'LUMA SLICE' };
-  var BG = { blocks: 'zone-blocks', reef: 'zone-adventure', swim: 'zone-swim', bonbon: 'zone-bonbon', poker: 'nu-lounge', slice: 'zone-slice' };
+  var DIR = { blocks: 'blocks', reef: 'fish', swim: 'swim', poker: 'poker', bonbon: 'bonbon', slice: 'slice', roe: 'roe' }, NAME = { blocks: 'LUMA BLOCKS', reef: 'LUMA REEF', swim: 'LUMA SWIM', poker: 'LUMA CARD', bonbon: 'LUMA BONBON', slice: 'LUMA SLICE', roe: 'LUMA ROE' };
+  var BG = { blocks: 'zone-blocks', reef: 'zone-adventure', swim: 'zone-swim', bonbon: 'zone-bonbon', slice: 'zone-slice', roe: 'zone-roe', poker: 'nu-lounge' };
   // phần trên cùng của game đáng xem (bỏ hàng nút dưới đáy): phần này nằm trọn phía trên hàng cảm xúc (HANG), khung kéo dài quá đáy cho game rộng hết màn
-  var CAT = { blocks: .82, bonbon: .92, reef: .8, swim: .86, poker: .94, slice: .94 };
+  var CAT = { blocks: .82, bonbon: .92, reef: .8, swim: .86, slice: .94, roe: .97, poker: .94 };
   var HANG = 52;
   function co() {
     if (!fr) return; var v = $('view'), h = v.clientHeight, H = Math.round(Math.max(h, Math.min((h - HANG) / CAT[g], v.clientWidth * 1.95))); fr.style.height = H + 'px';

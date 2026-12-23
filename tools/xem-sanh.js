@@ -25,7 +25,7 @@ const OUT = process.argv[2] || '.', THEM = process.argv[3] ? '&' + process.argv[
     if (process.argv[3] === 'nuong') {                      // tính sẵn ảnh phản chiếu môi trường → sanh3d/room/env.png (rồi nén webp không mất dữ liệu)
       await cmd('Page.navigate', { url: B + 'sanh3d/index.html?phong=cu' }); await nghi(2500);
       const u = await js(`(async()=>{const T=await import('three'),m=await import('/sanh3d/phong.js?nuong');return m.xuatMoiTruong(new T.WebGLRenderer())})()`); fs.writeFileSync(path.join(GOC, 'sanh3d/room/env.png'), Buffer.from(u.split(',')[1], 'base64')); console.log('đã tính env.png');
-    } else for (const [w, h] of [[390, 844], [360, 640], [412, 915]]) {
+    } else for (const [w, h] of (process.env.CO ? process.env.CO.split(',').map(c => c.split('x').map(Number)) : [[390, 844], [360, 640], [412, 915]])) {
       await cmd('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 2, mobile: true });
       await cmd('Page.navigate', { url: B + 'sanh3d/index.html?stay&fps' + THEM }); for (let i = 0; i < 80 && !await js(`document.body.classList.contains('baked')&&document.getElementById('loader').style.display==='none'`).catch(() => 0); i++) await nghi(150); await nghi(2300);
       await anh('sanh-' + w); console.log('[' + w + '×' + h + ']', (await js(`document.getElementById('fps').textContent`)).replace(/\n/g, ' | '));

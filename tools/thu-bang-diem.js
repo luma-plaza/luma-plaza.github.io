@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Thử Bảng điểm ở Plaza bằng một Chrome ẩn với bạn bè giả (không cần máy chủ).
    Chạy: node tools/thu-bang-diem.js <thư-mục-ảnh> [rộngxcao] [vi|en] [lệch-cổng]  (~25 giây); WEB=https://luma-plaza.github.io thử trên trang thật
-   Kiểm: đủ 6 game, bục, hạng, hơn kém, chạm bạn rồi Back, nhớ mục, không bạn, mục trống, tự làm mới không vẽ lại, soi bố cục. */
+   Kiểm: đủ 7 game, bục, hạng, hơn kém, chạm bạn rồi Back, nhớ mục, không bạn, mục trống, tự làm mới không vẽ lại, soi bố cục. */
 const { spawn } = require('child_process'), fs = require('fs'), path = require('path'), http = require('http'), cs = require('./cua-so.js');
 const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'].find(fs.existsSync);
 const ANH = process.argv[2] || '.', CO = process.argv[3] || '390x844', [W, H] = CO.split('x').map(Number), NG = process.argv[4] || 'vi', P = 11300 + (+process.argv[5] || 0) * 10, GOC = path.join(__dirname, '..'), nghi = ms => new Promise(r => setTimeout(r, ms)); fs.mkdirSync(ANH, { recursive: true });
@@ -10,7 +10,7 @@ const sv = http.createServer((q, r) => { let p = path.join(GOC, decodeURICompone
 let hong = 0; const ok = (t, b, x) => { if (!b) hong++; console.log((b ? 'đạt   ' : 'HỎNG  ') + t + (b || x === undefined ? '' : ' → ' + JSON.stringify(x).slice(0, 500))); };
 const d = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4), ng = +d.toISOString().slice(0, 10).replace(/-/g, '');
 const TEN = ['Minh Khôi', 'Thảo Vy', 'Hoàng Long', 'Bảo Ngọc Phương', 'Tuấn Kiệt', 'Nguyễn Phương Anh', 'Gia Huy', 'Thanh Tùng Sky 18', 'Mai', 'Đức Anh', 'Khánh Linh'], AV = ['p2', 'vy', 'long', 'linh', 'tuan', 'mai', 'khang', 'p3', 'p4', 'ba', 'hung'], FR = ['frame-rank', '', 'frame-crown'];
-const BAN = TEN.map((n, i) => ({ code: 'AAAA11' + (10 + i), name: n, lv: 5 + i, av: AV[i], fr: FR[i % 3], rk: i < 8 ? 20 - i * 2 : 0, on: i % 3 === 0, seen: Date.now() - 36e5, act: [], s: { bb: 9000 + i * 2300, bl: 90, bd: i % 2 ? 3000 + i * 500 : 0, by: ng, bs: i < 4 ? 6000 + i * 700 : 0, bu: 0, sb: 800 + i * 310, pc: 15e5 * (i + 1) ** 3, ph: 40 * i, pw: 9 * i, rl: 2 + i, rs: 12 * i, hd: i === 4 ? 5000 : 0, hy: 20200101, ad: 3, aa: 80 } }));
+const BAN = TEN.map((n, i) => ({ code: 'AAAA11' + (10 + i), name: n, lv: 5 + i, av: AV[i], fr: FR[i % 3], rk: i < 8 ? 20 - i * 2 : 0, on: i % 3 === 0, seen: Date.now() - 36e5, act: [], s: { bb: 9000 + i * 2300, bl: 90, bd: i % 2 ? 3000 + i * 500 : 0, by: ng, bs: i < 4 ? 6000 + i * 700 : 0, bu: 0, sb: 800 + i * 310, pc: 15e5 * (i + 1) ** 3, ph: 40 * i, pw: 9 * i, rl: 2 + i, rs: 12 * i, hd: i === 4 ? 5000 : 0, hy: 20200101, rb: 3000 + i * 900, rd: i % 2 ? 2000 + i * 300 : 0, ry: ng, ro: 4 * i, ad: 3, aa: 80 } }));
 (async () => {
   const dir = cs.dir('lpbd-'), ch = spawn(CHROME, [...cs(), '--remote-debugging-port=' + P, '--user-data-dir=' + dir, '--no-first-run', '--enable-unsafe-swiftshader', 'about:blank'], { stdio: 'ignore' });
   let tg; for (let i = 0; i < 100 && !tg; i++) { await nghi(200); try { tg = (await (await fetch('http://127.0.0.1:' + P + '/json')).json()).find(t => t.type === 'page'); } catch (e) {} }
@@ -28,7 +28,7 @@ const BAN = TEN.map((n, i) => ({ code: 'AAAA11' + (10 + i), name: n, lv: 5 + i, 
     await cmd('Page.navigate', { url: `${process.env.WEB || 'http://127.0.0.1:' + (P + 5)}/index.html?lobby=2d&open=board` }); ok('bảng mở', await doi(`!!document.querySelector('#boardOvl:not([hidden]) .lbPod')&&document.readyState==='complete'`, 15000)); await nghi(1500); await doi(`![...document.querySelectorAll('.toast,#toast')].some(e=>+getComputedStyle(e).opacity>0&&e.textContent)`, 6000); };
   const me = () => js(`document.querySelector('#lbMe').innerText.replace(/\\s+/g,' ').trim()`);
   await mo(BAN, `localStorage.lpBlocksState='{"best":21000}'`);
-  ok('đủ 6 game', await js(`document.querySelectorAll('.lbG .lbTab').length`) === 6); ok('lần đầu mở ở Rank của Card', await js(`document.querySelector('#lbMuc .on').dataset.lb`) === 'rk');
+  ok('đủ 7 game', await js(`document.querySelectorAll('.lbG .lbTab').length`) === 7); ok('lần đầu mở ở Rank của Card', await js(`document.querySelector('#lbMuc .on').dataset.lb`) === 'rk');
   ok('Rank: số nhỏ đứng trên', /Rank 6/.test(await js(`document.querySelector('.lbPod.p1').innerText`)), await js(`document.querySelector('.lbPod.p1').innerText`)); await anh('rank'); await soi('Rank');
   await cham('[data-lb=pc]'); await anh('chip'); await soi('Chip');
   await cham('[data-lg=blocks]'); const m1 = await me(); ok('Blocks: hạng của mình và kém người trên', /^6 Duy/.test(m1) && /1[.,]800 (so với|behind) Gia Huy/.test(m1) && /21[.,]000/.test(m1), m1);
@@ -39,7 +39,7 @@ const BAN = TEN.map((n, i) => ({ code: 'AAAA11' + (10 + i), name: n, lv: 5 + i, 
   await js('history.back()'); ok('Back về đúng mục, đúng chỗ cuộn', await doi(`!document.getElementById('boardOvl').hidden&&document.querySelector('#lbMuc .on').dataset.lb==='bb'&&document.getElementById('lbList').scrollTop===${y0}`, 3000));
   await cham('[data-lb=bu]'); ok('Ultra trống: có nút Chơi, ẩn hàng đáy', await js(`!!document.getElementById('lbGo')&&document.getElementById('lbMe').hidden`)); await anh('trong'); await soi('mục trống');
   await cham('[data-lb=bs]'); ok('Sprint: thời gian ngắn đứng đầu, mình chưa có kết quả', /1:00\.00/.test(await js(`document.querySelector('.lbPod.p1').innerText`)) && /^–/.test(await me()), await me()); await anh('sprint'); await soi('Sprint');
-  for (const g of ['swim', 'bonbon', 'slice', 'reef']) { await cham(`[data-lg=${g}]`); await anh(g); await soi(g); }
+  for (const g of ['swim', 'bonbon', 'slice', 'roe', 'reef']) { await cham(`[data-lg=${g}]`); await anh(g); await soi(g); }
   await js('location.reload()'); await nghi(500); await doi(`!!document.querySelector('#boardOvl:not([hidden]) .lbPod')`); ok('nhớ mục xem lần trước', await js(`document.querySelector('#lbMuc .on').dataset.lb`) === 'rl');
   await mo(BAN.slice(0, 2), `localStorage.lpBlocksState='{"best":21000}';localStorage.lpBangDiem='bb'`); ok('hạng 1: hơn người thứ hai', /^1 Duy 21[.,]000 .*9[.,]700 (so với|ahead of) Thảo Vy/.test(await me()), await me()); await cham('.lbVao'); ok('▶ vào Blocks', await doi(`/\\/blocks\\//.test(location.pathname)`, 9000));
   await mo([], `localStorage.lpBlocksState='{"best":21000}';localStorage.lpBangDiem='bb'`); ok('chưa có bạn: có lối mở Bạn bè', await js(`!!document.getElementById('lbMoi')`)); await anh('mot-minh'); await soi('một mình');

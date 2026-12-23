@@ -25,11 +25,12 @@ const STATIONS = [
   {id: 'daily',    name: 'ĐIỂM DANH',          tag: 'Điểm danh tháng nhận Vàng',      live: false, panel: 'checkin',        fx: 'near',  fade: '#f2bb48', x: 3.3,   z: -2.1, to: [-2.2, 3.4], note: 'Mở Điểm danh (trong Plaza)'},
   {id: 'friends',  name: 'BẠN BÈ',             tag: 'Mời bạn, kết bạn',               live: false, panel: 'friends',        fx: 'near',  fade: '#c05a7a', x: -2.45, z: 2.4,  to: [1.5, 9], note: 'Mở Bạn bè (trong Plaza)'},
   {id: 'events',   name: 'NHIỆM VỤ',           tag: 'Kiếm Vàng từ mọi game',           live: false, panel: 'events',         fx: 'near',  fade: '#e85d75', x: -2.85, z: -1.4, to: [2.5, 4.0], note: 'Mở Sự kiện (trong Plaza)'},
-  {id: 'lucky',    name: 'VÒNG QUAY',          tag: 'Vòng quay & Rương may mắn',      live: false, panel: 'lucky',          fx: 'near',  fade: '#f2bb48', x: -1.55, z: 5.3,  to: [.6, 12], note: 'Mở Vòng quay & Rương (trong Plaza)'},
-  {id: 'settings', name: 'CÀI ĐẶT',            tag: 'Âm thanh, tài khoản, góp ý',     live: false, panel: 'settings',       fx: 'near',  fade: '#f2bb48', x: 2.25,  z: 4.8,  to: [-.8, 11], note: 'Mở Cài đặt (trong Plaza)'},
+  {id: 'lucky',    name: 'VÒNG QUAY',          tag: 'Vòng quay & Rương may mắn',      live: false, panel: 'lucky',          fx: 'near',  fade: '#f2bb48', x: -1.55, z: 5.7,  to: [.6, 12], note: 'Mở Vòng quay & Rương (trong Plaza)'},
+  {id: 'settings', name: 'CÀI ĐẶT',            tag: 'Âm thanh, tài khoản, góp ý',     live: false, panel: 'settings',       fx: 'near',  fade: '#f2bb48', x: 2.1,   z: 5.35,  to: [-.8, 11], note: 'Mở Cài đặt (trong Plaza)'},
   {id: 'bonbon',   name: 'LUMA BONBON',        tag: 'Ghép kẹo sô-cô-la · 80 màn',      live: true,  url: '../bonbon/index.html', fx: 'rise',  fade: '#5a1a2a', x: 0,     z: -8.55, to: [0, 9], y: 4.75},   // đèn chùm treo trên cổng BƠI; y = độ cao tâm vật
-  {id: 'board',    name: 'BẢNG ĐIỂM',          tag: 'So điểm với bạn bè',              live: false, panel: 'board',          fx: 'near',  fade: '#f2bb48', x: .42,   z: 4.9,  to: [.1, 12], note: 'Mở Bảng điểm (trong Plaza)'},
-  {id: 'slice',    name: 'LUMA SLICE',         tag: 'Chém quả · Vô tận, 60 giây',      live: true,  url: '../slice/index.html',  fx: 'chem',  fade: '#2a1408', x: -.05,  z: 2.75, to: [0, 12]}
+  {id: 'board',    name: 'BẢNG ĐIỂM',          tag: 'So điểm với bạn bè',              live: false, panel: 'board',          fx: 'near',  fade: '#f2bb48', x: .42,   z: 5.5,  to: [.1, 12], note: 'Mở Bảng điểm (trong Plaza)'},
+  {id: 'slice',    name: 'LUMA SLICE',         tag: 'Chém quả · Vô tận, 60 giây',      live: true,  url: '../slice/index.html',  fx: 'chem',  fade: '#2a1408', x: -.72,  z: 3.0, to: [-.1, 12]},
+  {id: 'roe',      name: 'LUMA ROE',           tag: 'Bắn trứng cá · biển sâu',        live: true,  url: '../roe/index.html',    fx: 'dive',  fade: '#0a4a5c', x: .68,   z: 2.45,  to: [.2, 9]}   // tổ san hô đầy trứng phát sáng, trước bàn bài
 ];
 const N = STATIONS.length;
 STATIONS.forEach(s => {
@@ -256,6 +257,11 @@ function drawDailyBoard(pulse) {
   const g = new THREE.Group(), s = STATIONS.find(k => k.id === 'slice'), B = (geo, c, x, y, z = 0) => { const o = gem(geo, new THREE.MeshBasicMaterial({color: c, toneMapped: false}), x, y, z); o.userData.dyn = true; g.add(o); return o; };
   B(new THREE.CylinderGeometry(.66, .74, .62, 28), 0x1a1210, 0, .31); B(new THREE.CylinderGeometry(.72, .72, .05, 28), 0xd9a53a, 0, .64);
   for (const x of [-1, 1]) B(new THREE.SphereGeometry(.42, 20, 14), 0x2f7a34, x * .36, .95); B(new THREE.BoxGeometry(.07, 1.5, .03), 0xf2bb48, .1, 1.25, .1).rotation.z = -.6;
+  g.scale.setScalar(.78); place(g, s);
+})();
+(function roe() {              // tổ trứng; phòng đêm dựng lại ở do-vat.js, khối này làm vùng chạm
+  const g = new THREE.Group(), s = STATIONS.find(k => k.id === 'roe'), B = (geo, c, y) => { const o = gem(geo, new THREE.MeshBasicMaterial({color: c, toneMapped: false}), 0, y, 0); o.userData.dyn = true; g.add(o); };
+  B(new THREE.CylinderGeometry(.2, .46, .7, 20), 0x1a2d5c, .35); B(new THREE.CylinderGeometry(.66, .3, .34, 24), 0xd9a53a, .84); B(new THREE.SphereGeometry(.52, 18, 12).scale(1, .5, 1), 0x4fe0d0, 1.02);
   place(g, s);
 })();
 let eventsStar, gearSpin;
@@ -353,7 +359,7 @@ if (ldTip) ldTipT = setInterval(() => { if (ldDone) return; ldTipIdx = (ldTipIdx
 const ldState = {glb: 0, tS: 0, tP: 0, compiled: 0, panel: 0};
 function updateLoader() { LpCho.toi('room.glb', ldState.glb); LpCho.toi('bake_shell.webp', ldState.tS); LpCho.toi('dung', ldState.compiled); LpCho.toi('bang', ldState.panel); }
 function warm2DAssets() {
-  const go = () => ['../img/zone-blocks.webp?v=2', '../img/zone-swim.webp?v=2', '../img/zone-bonbon.webp?v=2', '../img/zone-slice.webp?v=1', '../img/hero-reef.jpg'].forEach(u => { const im = new Image(); im.src = u; });
+  const go = () => ['../img/zone-blocks.webp?v=2', '../img/zone-swim.webp?v=2', '../img/zone-bonbon.webp?v=2', '../img/zone-slice.webp?v=1', '../img/zone-roe.webp', '../img/hero-reef.jpg'].forEach(u => { const im = new Image(); im.src = u; });
   if (window.requestIdleCallback) requestIdleCallback(go, {timeout: 2000}); else setTimeout(go, 900);
 }
 // phòng đã sẵn sàng để nhìn: màn chuyển cảnh (kit/scene.js) chờ hứa này rồi mới mở; cảnh bay chỉ bắt đầu khi người chơi thật sự thấy phòng
@@ -391,7 +397,7 @@ const bakedBy = {};
     t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   });
   updateLoader();
-  const choTai = Promise.all([loadTex('./room/bake_shell.webp?v=91', 'tS'), CU ? null : import('./phong.js?v=6').catch(e => { console.warn('Không nạp được phong.js, dùng phòng cũ', e); return null; })]);      // tải song song với mô hình
+  const choTai = Promise.all([loadTex('./room/bake_shell.webp?v=91', 'tS'), CU ? null : import('./phong.js?v=8').catch(e => { console.warn('Không nạp được phong.js, dùng phòng cũ', e); return null; })]);      // tải song song với mô hình
   new GLTFLoader().load('./room/room.glb?v=91', gltf => {
     performance.mark('s3-glb'); ldState.glb = 1; updateLoader();
     choTai.then(async ([tS, mau]) => {
@@ -725,8 +731,8 @@ LumaBack.add(() => {
 });
 
 /* nhãn nổi trên từng khu: chạm nhãn = chạm khu */
-const TAGS = {poker: ['ĐÁNH BÀI', .9], reef: ['NUÔI CÁ', 1.5], blocks: ['XẾP HÌNH', 1.5], runner: ['BƠI', 2.0], shop: ['SHOP', 1.0], daily: ['ĐIỂM DANH', 1.5], friends: ['BẠN BÈ', .7], lucky: ['VÒNG QUAY', 1.5], events: ['NHIỆM VỤ', 1.0], settings: ['CÀI ĐẶT', 1.0], bonbon: ['KẸO', 5.1], board: ['BẢNG ĐIỂM', 1.0], slice: ['CHÉM QUẢ', 1.1]};  // độ cao đặt TÂM nhãn nằm ngay trên thân vật thể: chạm nhãn = chạm vật thể
-const TAGS_DEM = {poker: ['ĐÁNH BÀI', .5, 1.95], reef: ['NUÔI CÁ', .3, 1.15], blocks: ['XẾP HÌNH', .42, .75], runner: ['BƠI', .3, 1.7], shop: ['SHOP', .42, .75, -.55], daily: ['ĐIỂM DANH', 1.0, .2], friends: ['BẠN BÈ', .45, .7, -.25], lucky: ['VÒNG QUAY', .3, .75], events: ['NHIỆM VỤ', .5, .6], settings: ['CÀI ĐẶT', .5, .6], bonbon: ['KẸO', 3.6], board: ['BẢNG ĐIỂM', .5, .62], slice: ['CHÉM QUẢ', .3, .8]};   // phòng đêm: nhãn nằm ở chân món đồ, không che món đồ; số thứ ba = lùi về phía người xem
+const TAGS = {poker: ['ĐÁNH BÀI', .9], reef: ['NUÔI CÁ', 1.5], blocks: ['XẾP HÌNH', 1.5], runner: ['BƠI', 2.0], shop: ['SHOP', 1.0], daily: ['ĐIỂM DANH', 1.5], friends: ['BẠN BÈ', .7], lucky: ['VÒNG QUAY', 1.5], events: ['NHIỆM VỤ', 1.0], settings: ['CÀI ĐẶT', 1.0], bonbon: ['KẸO', 5.1], board: ['BẢNG ĐIỂM', 1.0], slice: ['CHÉM QUẢ', .85], roe: ['BẮN TRỨNG', 1.0]};  // độ cao đặt TÂM nhãn nằm ngay trên thân vật thể: chạm nhãn = chạm vật thể
+const TAGS_DEM = {poker: ['ĐÁNH BÀI', .5, 1.95], reef: ['NUÔI CÁ', .3, 1.15], blocks: ['XẾP HÌNH', .42, .75], runner: ['BƠI', .3, 1.7], shop: ['SHOP', .42, .75, -.55], daily: ['ĐIỂM DANH', 1.0, .2], friends: ['BẠN BÈ', .45, .7, -.25], lucky: ['VÒNG QUAY', .3, .75], events: ['NHIỆM VỤ', .5, .6], settings: ['CÀI ĐẶT', .5, .6], bonbon: ['KẸO', 3.6], board: ['BẢNG ĐIỂM', .5, .62], slice: ['CHÉM QUẢ', .24, .6], roe: ['BẮN TRỨNG', .32, .6]};   // phòng đêm: nhãn nằm ở chân món đồ, không che món đồ; số thứ ba = lùi về phía người xem
 const GLYPH = {
   poker: 'M12 3c3 4 7 6 7 10a4 4 0 0 1-7 2.5A4 4 0 0 1 5 13c0-4 4-6 7-10zM12 15v5M9 20h6',
   reef: 'M3 12c3-5 9-6 13-2l5-3v10l-5-3c-4 4-10 3-13-2zM8 11h.01',
@@ -739,8 +745,9 @@ const GLYPH = {
   lucky: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4',
   settings: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',
   bonbon: 'M8 12a4 4 0 1 0 8 0 4 4 0 0 0-8 0zM8 12L3 9v6zM16 12l5-3v6z',
+  board: 'M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v3M8.5 20h7M10 17h4v3h-4z',
   slice: 'M6.2 17.8A8.2 8.2 0 0 1 17.8 6.2M18.9 8.3A8.2 8.2 0 0 1 8.3 18.9M3 21L21 3',
-  board: 'M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v3M8.5 20h7M10 17h4v3h-4z'
+  roe: 'M8 14a3.5 3.5 0 1 0 0 .01zM16 14a3.5 3.5 0 1 0 0 .01zM12 7.500a3.500 3.500 0 1 0 0 .01z'
 };
 const tagDot = {}, tagEls = {};
 const tagsBox = $('tags');
