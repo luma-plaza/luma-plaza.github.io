@@ -54,7 +54,7 @@
     if (c.slot === 'sticker') return `<i class="kNhan">${nhanCua(id).slice(0, 4).map(anhNhan).join('')}</i>`;
     if (c.slot === 'bubble') return `<span class="kBongO">${bongMau(id, 'Chào bạn')}</span>`;
     if (c.slot === 'music') return `<i class="kDia${nghe === id ? ' quay' : ''} ${id}"></i>`;
-    return `<i class="kHieu${id === 'title-none' ? ' khong' : ''}">${LpIc({ regular: 'home', host: 'chat', diver: 'anchor', tank: 'fish', stack: 'cube', candy: 'star', bluff: 'moon', sprint: 'bolt', champ: 'trophy' }[id.slice(6)] || 'crown')}</i>`;
+    return `<i class="kHieu${id === 'title-none' ? ' khong' : ''}">${id === 'title-none' ? LpIc('crown') : `<img src="img/hieu-${id.slice(6)}.webp" alt="">`}</i>`;
   }
   function nhanGia(w, id) {
     if (!laBo(id) && id === dang(w, ECO.item(id).slot)) return '<em class="on" aria-label="Đang dùng">✓</em>';

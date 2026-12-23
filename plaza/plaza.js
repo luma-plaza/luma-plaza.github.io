@@ -480,7 +480,7 @@
     h += `<div class="dsec"><span>Bạn bè Plaza</span><small>${friends.length} người</small></div>`;
     h += friends.length
       ? friends.map(f => row(Object.assign({ st: status(f) }, f), (f.room ? `<button class="gold" data-a="go" data-r="${esc(f.room.code)}">Vào cùng</button>` : '') + watchBtn(f) + chatBtn(f))).join('')
-      : '<p class="frEmpty">Chưa có bạn nào. Gửi mã của bạn, hoặc nhập mã của họ ở trên.</p>';
+      : '<img class="frTrong" src="img/ban-be.webp" alt=""><p class="frEmpty">Chưa có bạn nào. Gửi mã của bạn, hoặc nhập mã của họ ở trên.</p>';
     if ((frData.reqOut || []).length) h += `<p class="frEmpty">Đang chờ ${frData.reqOut.length} người đồng ý.</p>`;
     if (friends.length) h += `<button class="frSee" data-a="nw" aria-pressed="${!frData.nw}">${eye}<span>${frData.nw ? 'Bạn bè không xem được bạn chơi' : 'Bạn bè xem được bạn chơi'}</span><b>${frData.nw ? 'Bật' : 'Tắt'}</b></button>`;
     h += '<button class="frSee" data-a="bye"><span>Hồ sơ bạn bè trên máy chủ</span><b>Xóa</b></button>';
@@ -661,10 +661,11 @@
       <button type="button" class="infoBtn" id="ciInfo" aria-label="Cách điểm danh bù" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>`;
     $('ciInfo').onclick = () => { const h = $('ciHint'); h.hidden = !h.hidden; $('ciInfo').setAttribute('aria-expanded', !h.hidden); };
 
-    $('ciMiles').innerHTML = miles.map(m => {
+    $('ciMiles').innerHTML = miles.map((m, i) => {
       const claimed = c.milestones.includes(m.need);
       const ready = !claimed && c.days.length >= m.need;
       return `<button class="calM${claimed ? ' claimed' : ''}${ready ? ' ready' : ''}" data-mile="${m.need}" ${ready ? '' : 'disabled'}>
+        <img src="img/qua-${Math.min(4, i + 1)}.webp" alt="">
         <small>${m.need === info.daysInMonth ? 'Đủ tháng' : m.need + ' ngày'}</small>
         <b>${claimed ? '✓' : `<i class="goldI"></i>+${m.gold}`}</b>
       </button>`;
@@ -978,10 +979,7 @@
     else if (prize.gold && window.LumaGold) LumaGold.gain(prize.gold);
   }
   // ---------- Vòng quay & Rương: bảng riêng ----------
-  const CHEST_SVG = c => `<svg viewBox="0 0 96 84" class="lkSvg" aria-hidden="true"><defs><linearGradient id="cb${c[0]}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></linearGradient><linearGradient id="cg${c[0]}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset="1" stop-color="#d9a53a"/></linearGradient></defs>
-    <g class="lkBody"><rect x="10" y="40" width="76" height="38" rx="5" fill="url(#cb${c[0]})"/><rect x="10" y="40" width="76" height="8" fill="url(#cg${c[0]})"/><rect x="10" y="70" width="76" height="8" rx="3" fill="url(#cg${c[0]})"/><rect x="44" y="40" width="8" height="38" fill="url(#cg${c[0]})"/><rect x="42" y="50" width="12" height="14" rx="3" fill="#fff0b0" stroke="#a87a1a" stroke-width="1.5"/></g>
-    <g class="lkLid"><path d="M10 40 V30 Q10 12 48 12 Q86 12 86 30 V40 Z" fill="url(#cb${c[0]})"/><path d="M10 40 V34 H86 V40 Z" fill="url(#cg${c[0]})"/><rect x="44" y="13" width="8" height="27" fill="url(#cg${c[0]})"/></g></svg>`;
-  const CHEST_COL = [['s', '#3f6fe0', '#1b2f86'], ['h', '#e0407a', '#7d1440'], ['k', '#e8a92c', '#8a5a0e']];
+  const CHEST_IMG = m => `<span class="lkSvg"><img class="rg0" src="img/ruong-${m}-dong.webp" alt="" draggable="false"><img class="rg1" src="img/ruong-${m}-mo.webp" alt="" draggable="false"></span>`, CHEST_MAU = ['lam', 'hong', 'vang'];
   const SEG_COL = ['#7a1236', '#1c2f78', '#5a2a9a', '#8a5a0e', '#0f5f74', '#a3182f'];
   let lkDrawn = false, lkAngle = 0;
   // biểu tượng trên vòng quay: dùng đúng ảnh Vàng / Chip có sẵn của Plaza (img/gold.webp, img/chip.webp)
@@ -1007,10 +1005,7 @@
       c.shadowBlur = 0; lkIcon(c, p.gold ? 'gold' : 'chip', 0, -R * .43, i === 5 ? 38 : 32);
       c.restore();
     }
-    // vành vàng + bóng đèn
-    c.lineWidth = 26; const rg = c.createLinearGradient(-R, -R, R, R); rg.addColorStop(0, '#fff0b0'); rg.addColorStop(.5, '#d9a53a'); rg.addColorStop(1, '#fff0b0');
-    c.strokeStyle = rg; c.beginPath(); c.arc(0, 0, R * .93, 0, 7); c.stroke();
-    for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; c.fillStyle = i % 2 ? '#fffbe0' : '#ffc94a'; c.shadowColor = '#ffd35e'; c.shadowBlur = 14; c.beginPath(); c.arc(Math.cos(a) * R * .93, Math.sin(a) * R * .93, 7, 0, 7); c.fill(); }
+    // vành vàng, núm, kim: ảnh img/vong-*.webp đặt đè lên (kit/aaa.css)
     c.restore(); lkDrawn = true;
   }
   function lkRender() {
@@ -1023,7 +1018,7 @@
     $('lkChSub').hidden = true;
     $('lkChests').innerHTML = EV_CHEST_NAMES.map((nm, i) => {
       const open = chestToday && res, pk = open && res.pick === i, pz = open ? res.items[i] : null;
-      return `<button type="button" class="lkCh${open ? ' open' : ''}${pk ? ' picked' : ''}" data-chest="${i}"${open ? ' disabled' : ''} aria-label="Rương ${nm}">${CHEST_SVG(CHEST_COL[i])}<span class="lkRays"></span><span class="lkGlow"></span><small>${pz ? esc(pz.label) : ''}</small>${pk ? '<em class="lkBadge">VỪA MỞ</em>' : ''}</button>`;
+      return `<button type="button" class="lkCh${open ? ' open' : ''}${pk ? ' picked' : ''}" data-chest="${i}"${open ? ' disabled' : ''} aria-label="Rương ${nm}">${CHEST_IMG(CHEST_MAU[i])}<span class="lkRays"></span><span class="lkGlow"></span><small>${pz ? esc(pz.label) : ''}</small>${pk ? '<em class="lkBadge">VỪA MỞ</em>' : ''}</button>`;
     }).join('');
     $('lkChests').querySelectorAll('[data-chest]').forEach(b => { b.onclick = () => lkChest(+b.dataset.chest, b); });
     if (!lkDrawn) lkDraw();
@@ -1112,7 +1107,7 @@
     const row = document.createElement('div'); row.className = 'gdRow' + (o.done ? ' done' : '') + (o.claimed ? ' claimed' : '');
     const pr = o.n > 1 && !o.done ? ` <em class="gdPr">${o.prog.toLocaleString()}/${o.n.toLocaleString()}</em>` : '';
     const bar = o.n > 1 && !o.claimed ? `<i class="gdBar"><u style="width:${Math.min(100, Math.round(o.prog / o.n * 100))}%"></u></i>` : '';
-    const lead = o.g ? `<span class="gdG g-${o.g}" role="img" aria-label="${esc(o.sub)}" title="${esc(o.sub)}">${o.g === 'poker' ? '♠' : ''}</span>` : `<span class="gdNo"><i>${o.claimed ? '✓' : o.no}</i></span>`;
+    const lead = o.g ? `<span class="gdG g-${o.g}" role="img" aria-label="${esc(o.sub)}" title="${esc(o.sub)}"></span>` : `<span class="gdNo"><i>${o.claimed ? '✓' : o.no}</i></span>`;
     row.innerHTML = `${lead}<span class="gdT"><b>${esc(o.title)}${pr}</b>${bar}${o.g ? '' : `<small>${esc(o.sub)}</small>`}</span>`;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'gdBtn';
     const rw = `+${o.gold}<i class="gI"></i>` + (o.chips ? ` +${C.fmt(o.chips)}<i class="chipSm"></i>` : '');
@@ -1155,7 +1150,7 @@
     { const P = LQ.profile(localStorage, today()); $('achPct').textContent = P.pct + '%'; $('achBar').style.width = P.pct + '%'; $('achTxt').innerHTML = `<svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8.5 20h7"/></svg>${P.ach.done}/${P.ach.all} <i class="goldI"></i>${P.ach.gold}/${P.ach.goldAll}`; }
     // hàng biểu tượng lọc theo game: chạm để chỉ xem một game, chạm lại để xem hết
     const P = LQ.profile(localStorage, today()).per, loc = $('achLoc');
-    loc.innerHTML = ['poker', 'blocks', 'swim', 'reef', 'bonbon', 'plaza'].map(g => `<button type="button" data-g="${g}" class="${g === achG ? 'on' : ''}" aria-pressed="${g === achG}" aria-label="${LQ.GAME_NAME[g]}"><span class="gdG g-${g}">${g === 'poker' ? '♠' : ''}</span><small data-noi18n>${P[g].done}/${P[g].all}</small></button>`).join('');
+    loc.innerHTML = ['poker', 'blocks', 'swim', 'reef', 'bonbon', 'plaza'].map(g => `<button type="button" data-g="${g}" class="${g === achG ? 'on' : ''}" aria-pressed="${g === achG}" aria-label="${LQ.GAME_NAME[g]}"><span class="gdG g-${g}"></span><small data-noi18n>${P[g].done}/${P[g].all}</small></button>`).join('');
     loc.querySelectorAll('button').forEach(b => { b.onclick = () => { if (window.LumaSound) LumaSound.tap(); achG = achG === b.dataset.g ? '' : b.dataset.g; paintGuide(); }; });
     const al = $('qaList'); al.innerHTML = '';
     const order = v.ach.filter(a => !achG || a.g === achG).sort((a, b) => (a.claimed - b.claimed) || (b.done - a.done) || ((b.prog / b.n) - (a.prog / a.n)));

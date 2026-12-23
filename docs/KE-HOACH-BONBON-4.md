@@ -71,7 +71,7 @@ Khó nhất là màn 80: tay mới thắng khoảng 70%. Tính lại vài màn: 
 
 **Thử thách ngày** chỉ lấy màn 41–80 từ 1/1/2027, để hôm lên bản mới bạn bè không chơi hai màn khác nhau. Lên web sau ngày đó thì dời mốc trong `dailyLevel`.
 
-**Chưa làm:** thành tựu ở Plaza vẫn dừng ở 40 màn và 120 sao.
+**Thành tựu Plaza:** thêm qua 80 màn (20 Vàng) và 240 sao (40 Vàng), cùng mức với mốc 40 màn và 120 sao.
 
 **Kiểm:** `node bonbon/selftest.js`; `node tools/thu-bonbon.js <thư-mục-ảnh> day,quay-hu,quay-quy,anh-man`; `node tools/thu-xem.js <thư-mục-ảnh> vat` (chạy riêng từng mục Bonbon, mục sau sẽ nối ván dở của mục trước). Chưa thử điện thoại thật.
 
