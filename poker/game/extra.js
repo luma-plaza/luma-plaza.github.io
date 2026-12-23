@@ -181,6 +181,7 @@
     const step = r.bb * 10, rg = $('biRange');
     rg.min = r.buyMin; rg.max = max; rg.step = step; rg.value = Math.min(max, +LP.ls.get('lpBuy_' + r.id) || max);
     $('biName').textContent = r.name; $('biBlind').innerHTML = '<i class="chipI"></i>' + fmt(r.sb) + '/' + fmt(r.bb);
+    $('biKho').textContent = ['Nhiều người mới tập', 'Người chơi vui là chính', 'Người chơi đều tay', 'Nhiều tay cứng', 'Toàn tay lão luyện'][Math.max(0, LP_MODES.CASH.indexOf(r))];
     $('biMin').textContent = fmt(r.buyMin); $('biMax').textContent = fmt(max); $('biBal').textContent = fmt(w.chips);
     $('biRebuy').checked = auto.rebuy; $('biTop').checked = auto.top;
     upd(); $('buyin').hidden = false; S('open');

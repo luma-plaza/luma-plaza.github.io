@@ -16,11 +16,12 @@
   ];
   // Sit & Go: phí vào cố định, ai cũng bắt đầu cùng số chip giải (không phải chip ví), blind tăng theo cấp.
   // Offline tăng cấp theo số ván (bot đánh nhanh), online tăng theo phút.
+  // bac: người máy khôn cỡ phòng nào (0 = Đồng … 4 = Hoàng Gia)
   var GREED = [
-    { id: 'g1', name: 'Pot 20', players: 20, fee: 5000, stack: 2000, top: 3, pcts: [50, 30, 20] },
-    { id: 'g2', name: 'Pot 30', players: 30, fee: 10000, stack: 2500, top: 3, pcts: [50, 30, 20] },
-    { id: 'g3', name: 'Pot 50', players: 50, fee: 20000, stack: 3000, top: 5, pcts: [36, 24, 17, 13, 10] },
-    { id: 'g4', name: 'Pot 100', players: 100, fee: 50000, stack: 4000, top: 10, pcts: [28, 18, 13, 10, 8, 6, 5, 4.5, 4, 3.5] }
+    { id: 'g1', bac: 0, name: 'Pot 20', players: 20, fee: 5000, stack: 2000, top: 3, pcts: [50, 30, 20] },
+    { id: 'g2', bac: 1, name: 'Pot 30', players: 30, fee: 10000, stack: 2500, top: 3, pcts: [50, 30, 20] },
+    { id: 'g3', bac: 1, name: 'Pot 50', players: 50, fee: 20000, stack: 3000, top: 5, pcts: [36, 24, 17, 13, 10] },
+    { id: 'g4', bac: 2, name: 'Pot 100', players: 100, fee: 50000, stack: 4000, top: 10, pcts: [28, 18, 13, 10, 8, 6, 5, 4.5, 4, 3.5] }
   ];
   function greedPrizes(room) {
     var pool = room.players * room.fee;
@@ -28,7 +29,8 @@
   }
   var SNG_BLINDS = [ // [sb, bb, ante]
     [10, 20, 0], [15, 30, 0], [25, 50, 0], [40, 80, 0], [50, 100, 10], [75, 150, 15], [100, 200, 25],
-    [150, 300, 30], [200, 400, 50], [300, 600, 75], [400, 800, 100], [600, 1200, 150], [800, 1600, 200], [1000, 2000, 250]
+    [150, 300, 30], [200, 400, 50], [300, 600, 75], [400, 800, 100], [600, 1200, 150], [800, 1600, 200], [1000, 2000, 250],
+    [1500, 3000, 400], [2000, 4000, 500], [3000, 6000, 750], [5000, 10000, 1250], [8000, 16000, 2000]
   ];
   var SNG = [
     { id: 's1', name: 'Sit & Go Đồng', fee: 2000, stack: 1500 },
@@ -36,7 +38,8 @@
     { id: 's3', name: 'Sit & Go Vàng', fee: 50000, stack: 1500 },
     { id: 's4', name: 'Sit & Go Kim Cương', fee: 250000, stack: 1500 }
   ];
-  var HANDS_PER_LEVEL = 8, MINUTES_PER_LEVEL = 4;
+  var HANDS_PER_LEVEL = 5, MINUTES_PER_LEVEL = 4;
+  // 23/12: 8 → 5 ván một mức. Mức cũ cho ngồi bỏ bài hết mà vẫn có thưởng (Sit & Go 9 người: 80% số giải); đo bằng tools/mo-phong-hu.js
   // Thưởng theo thứ hạng, phần trăm tổng phí (nhà cái không giữ lại gì: đây là chip ảo)
   // theo số người lúc bắt đầu (2–9): 2–3 người nhất ăn hết, 4–6 người 65/35, 7–9 người 50/30/20
   var PAYOUT = { 3: [100], 6: [65, 35], 9: [50, 30, 20] };

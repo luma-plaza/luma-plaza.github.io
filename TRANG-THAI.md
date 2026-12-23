@@ -14,7 +14,12 @@
   - Sửa kèm: Đấu đầu bếp có nút Chơi tiếp khi trận còn dở; hộp Nhập mã mời ở Card đóng khi chạm ra ngoài; thiếu Vàng khi mua ở Shop Card thì Back về đúng món đang xem.
   - Đã kiểm: `npm test`, `thu-back` (49 mục), `thu-shop`, `thu-offline`, `thu-chat` 360, `thu-hoat-dong` 390, `thu-nhan-giu`, `thu-xem` fish và bonbon, audit-ui ba cỡ. Sau khi gộp chữ 3D chạy lại `npm test`, 9 mục `thu-back` của sảnh, `thu-offline` từ bản v370, soi Sảnh 3D ba cỡ: đạt. Trên web thật: vào Sảnh 3D, sang Blocks, Back về sảnh, không lỗi.
   - `thu-xem doi` hỏng 4 dòng là lỗi giả: bài thử chưa từng có mục `doi`, đã sửa cho dừng khi gõ tên lạ (nhánh `xem-doi`). `thu-xem` ds và blocks,bonbon đạt. Còn hở: chưa có bài thử nào cho xem bạn đang **đấu** Blocks 1-1; `thu-duong` chưa đi hết mọi ngả ở Plaza và Card; chưa thử điện thoại thật.
-- **Đang dở**: không có.
+- **Xong 23/12 trên nhánh `card-sau` (`lpz-v375`, `lp-v168`), CHƯA lên web, CHƯA deploy máy chủ, chờ Sếp cho phép**:
+  - Card vòng 3, thiết kế và số đo ở `docs/KE-HOACH-CARD-3.md`: giải Hũ tham lam và Sit & Go đánh thật, có bàn chung kết và mốc sắp thưởng; mỗi phòng một trình độ; bot nhớ ai cược to là thật hay hù; Tình huống hỏi lại lỗi của mình, báo cáo tuần ở Hồ sơ.
+  - Shop Card có tab AI Tool (giá ở `poker/core/aitool.js`, máy chủ đang chạy đã có lệnh `vip`). Logo và chữ LUMA POKER đổi thành LUMA CARD ở mọi nơi người chơi thấy.
+  - Kiểm: `npm test`, `thu-card-3` 360, 390, 412 và bản Anh, `thu-card-2`, `thu-ban-card`, `thu-card-online`, `thu-shop`, `thu-offline`, `thu-back` poker-shop, `dem-nut-vang`, `xem-vao-card`: đạt. Chưa thử điện thoại thật.
+  - Khi gộp: phiên khác đang sửa dở ở thư mục chính (`kit/ngoai.js`, `sw.js`, các `index.html`), phải so số bản trước; `server/src/room.js` đổi nên cần deploy máy chủ trước.
+- **Đang dở**: việc của phiên khác ở thư mục chính như trên.
 - **Lên web và máy chủ 23/12, `lpz-v374`** (Card `lp-v167`): Shop Plaza: giá trọn bộ giảm 20% trên giá mua lẻ của ngày đó (`bundlePrice(s, id, day)`; Vườn đêm 339, Cung điện 2.040 trong thời gian giá ra mắt); hàng mới gắn nhãn "Mới", -20% chỉ ở món giảm giá tuần; quà chào mừng lên đầu tab Nổi bật; nhãn không đè ảnh nội thất và thú nuôi. Kiểm: đủ `npm test`, `thu-shop` hai phần, `thu-back` poker-shop, `thu-offline`, `dem-nut-vang` shopplaza, audit-ui ba cỡ: đạt; đã mở lại Shop trên trang thật, chưa mua thử bằng tài khoản thật.
 - **Chờ Sếp**:
   - Chơi thử trên điện thoại https://luma-plaza.github.io (góc dưới sảnh phải ghi `lpz-v374`): Sảnh 3D có mượt không, chữ LUMA PLAZA vừa mắt chưa, có chỗ nào Back về sai không; rồi Reef Giữ Rạn, Swim, Card (khay tố, all-in, Tip online), Bonbon (màn 41 trở đi, các chế độ mới, khay `k3-03`, `k3-06`), nhãn dán khi nhắn tin.

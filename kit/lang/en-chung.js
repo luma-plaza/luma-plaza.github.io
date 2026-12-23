@@ -233,12 +233,12 @@ LpLang.add({
   "sai dữ liệu": "invalid data",
   "trống": "empty",
   "Không có quyền": "Not allowed",
-  "Góp ý · LUMA POKER": "Feedback · LUMA POKER",
-  "Góp ý LUMA POKER ({0})": "LUMA POKER feedback ({0})",
+  "Góp ý · LUMA CARD": "Feedback · LUMA CARD",
+  "Góp ý LUMA CARD ({0})": "LUMA CARD feedback ({0})",
   "Chưa có góp ý nào.": "No feedback yet.",
   // server/src/index.js
   "Origin không được phép": "Origin not allowed",
-  "LUMA POKER · máy chủ": "LUMA POKER · server",
+  "LUMA CARD · máy chủ": "LUMA CARD · server",
   // server/src/room.js
   "gõ ngón tay": "taps a finger",
   "nhìn chồng chip": "eyes the chip stack",

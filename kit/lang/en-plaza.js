@@ -275,7 +275,7 @@ LpLang.add({
   "Chưa có bạn nào. Gửi mã của bạn, hoặc nhập mã của họ ở trên.": "No friends yet. Share your code, or enter theirs above.",
   "Đang chờ {0} người đồng ý.": "Waiting for {0} to accept.",
   "Đã thành bạn bè Plaza.": "You're now Plaza friends.",
-  "Đang bước vào LUMA POKER…": "Entering LUMA POKER…",
+  "Đang bước vào LUMA CARD…": "Entering LUMA CARD…",
   "Bể trống — chọn cá giống đầu tiên": "Empty tank — pick your first fish",
   "🐟 {0} · còn {1}": "🐟 {0} · {1} left",
   "{0} cá đang đói": "{0} fish hungry",

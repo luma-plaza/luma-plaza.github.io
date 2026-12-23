@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
-  const K = LP_CARDS, TB = LP_TABLE, EQ = LP_EQUITY, BOT = LP_BOT, MD = LP_MODES, ECO = LP_ECO, NG = LP_NGUOI;
+  const K = LP_CARDS, TB = LP_TABLE, EQ = LP_EQUITY, BOT = LP_BOT, MD = LP_MODES, ECO = LP_ECO, NG = LP_NGUOI, HU = LP_HU, LY = LP_LUYEN;
   const HERO = 0, TURN_MS = 20000;
   const SUIT = ['♠', '♥', '♦', '♣'], RK = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
   const trim = x => x.replace(/\.?0+$/, ''), fmt = n => n >= 1e9 ? trim((n / 1e9).toFixed(2)) + 'B' : n >= 1e6 ? trim((n / 1e6).toFixed(2)) + 'M' : n >= 1e3 ? trim((n / 1e3).toFixed(2)) + 'K' : String(n);
@@ -297,7 +297,7 @@
   function feedMinds(evs) {
     if (G.mode === 'online' || !G.minds || !G.T) return;
     const ids = G.T.seats.map(x => x && x.id);
-    evs.forEach(e => { if (e.t === 'hand' || e.t === 'act' || e.t === 'street') Object.keys(G.minds).forEach(k => BOT.mindSee(G.minds[k], e, ids, +k)); });
+    evs.forEach(e => { if (/^(hand|act|street|blind|ante|showdown)$/.test(e.t)) Object.keys(G.minds).forEach(k => BOT.mindSee(G.minds[k], e, ids, +k)); });
   }
   async function animate(evs) {
     feedMinds(evs); if (window.LumaLive && LumaLive.on && G.liveEv) G.liveEv(evs);
@@ -824,6 +824,10 @@
       hist.unshift(van);
       LP.ls.set('lpHist', JSON.stringify(hist.slice(0, 20)));
     } catch (e) {}
+    try {   // báo cáo tuần: lãi lỗ theo vị trí, chip mất ở vòng nào (core/luyen.js)
+      const tien = [0, 0, 0, 0]; let vg = 0; H.events.forEach(e => { if (e.t === 'street') vg++; if (e.t === 'act' && e.seat === HERO && e.to != null && vg < 4) tien[vg] = Math.max(tien[vg], e.to); }); tien[0] = Math.max(0, me.total - tien[1] - tien[2] - tien[3]);
+      LP.ls.set('lpTuan', JSON.stringify(LY.ghi(JSON.parse(LP.ls.get('lpTuan') || 'null'), { wk: LP_RANK.week(Date.now()), net: net / G.T.bb, pos: LP_COACH.position(TB.view(G.T, HERO)).key, vong: tien.map(x => x / G.T.bb) })));
+    } catch (e) {}
     const before = G.doneQuests ? G.doneQuests() : null;
     ECO.record(W, today(), c); saveW(); G.rankGain = null;
     if (G.mode === 'cash') { G.rank.note({ m: 'h', b: (won - put) / G.T.bb, c: Math.max(0, MD.CASH.findIndex(r => r.id === G.room.id)), x: G.heroTO ? 1 : 0 }); G.rankGain = G.rank.gain; }
@@ -839,17 +843,21 @@
   const REGS = () => { if (!G._regs) { try { G._regs = JSON.parse(LP.ls.get('lpRegs') || '{"list":[]}'); } catch (e) { G._regs = { list: [] }; } } return G._regs; };
   const saveRegs = () => { try { LP.ls.set('lpRegs', JSON.stringify(REGS())); } catch (e) {} };
   const heroMuck = () => LP.ls.get('lpMuck') !== '0';
+  // bậc phòng 0–4 (Đồng → Hoàng Gia): phòng cao gặp người khôn hơn (core/bot.js BAC). Không báo gì trên màn hình về việc này ngoài bảng mua vào
+  const bacPhong = () => G.room && G.room.bac != null ? G.room.bac : Math.max(0, (G.mode === 'cash' ? MD.CASH : MD.SNG).findIndex(r => G.room && r.id === G.room.id));
+  const triNho = () => BOT.mindNew(Math.random, bacPhong(), G.mode === 'sng');
   function newBot(ci) {
     // giả người (core/nguoi.js): danh tính riêng (tên Việt/quốc tế, độ nói, kiểu gõ, thời gian ngồi); có lúc là người quen gặp lại
     const now = Date.now(), seated = (G.people || []).filter(Boolean);
     let reg = NG.regPick(REGS(), now, Math.random, seated.map(q => q.uid));
     if (reg && (reg.art === heroArt() || seated.some(q => q.art === reg.art))) reg = null;
+    if (reg && reg.bac != null && Math.abs(reg.bac - bacPhong()) > 1) reg = null;   // người quen chỉ quanh quẩn phòng cũ hoặc phòng kế bên
     let p = reg && reg.persona && !NAMES_USED.has(reg.persona) ? BOT.persona(reg.persona) : null;
-    if (!p) { const pool = BOT.PERSONAS.filter(x => !NAMES_USED.has(x.id)); p = pool[Math.floor(Math.random() * pool.length)] || BOT.PERSONAS[Math.floor(Math.random() * BOT.PERSONAS.length)]; }
+    if (!p) p = BOT.chon(Math.random, bacPhong(), id => NAMES_USED.has(id));
     NAMES_USED.add(p.id);
     const arts = ALL_ARTS.filter(a => a !== heroArt() && !seated.some(q => q.art === a)), art = reg ? reg.art : arts[Math.floor(Math.random() * arts.length)] || 'p1';
     const ng = reg ? JSON.parse(JSON.stringify(reg)) : NG.make(Math.random, { art, persona: p.id, now, noChatty: seated.some(q => q.ng && q.ng.chat === 2) });
-    ng.persona = p.id;
+    ng.persona = p.id; ng.bac = bacPhong();
     return { name: ng.name, persona: p.id, art, ci: ci, rk: G.rank.near(ng.uid), uid: ng.uid, ng, reg: reg ? reg : null, sat: now, hh: 0, beef: 0, st0: 0 };
   }
   // người máy nói một câu (theo độ nói của họ), gõ xong mới hiện
@@ -862,7 +870,7 @@
   G.botSay = botSay;
   function sitBot(i, b, st) {
     b.st0 = st; G.people[i] = b; G.T.seats[i] = { id: b.uid, name: b.name, stack: st, bot: true, out: false };
-    G.minds = G.minds || {}; G.minds[i] = BOT.mindNew();
+    G.minds = G.minds || {}; G.minds[i] = triNho();
     if (b.reg && b.reg.beef >= 30) G.minds[i].tilt = 2 + Math.floor(Math.random() * 2); // người quen từng thua mình đậm: vào là muốn gỡ, đánh hăng hơn
     if (G.disp) { G.disp.stack[i] = st; G.disp.bet[i] = 0; }
     paintSeat(i); S('tap'); updateInfo();
@@ -960,7 +968,7 @@
       b.sat = now - Math.random() * Math.min(b.ng.sess, 40) * 60e3;  // đã ngồi được một lúc
       b.st0 = Math.round(40 + Math.random() * 110) * bb;               // lời lỗ từ lúc họ ngồi (chip giờ khác chip mang vào)
       G.people[i] = b; G.T.seats[i] = { id: b.uid, name: b.name, stack: st, bot: true, out: false };
-      G.minds[i] = BOT.mindNew(); if (b.reg && b.reg.beef >= 30) G.minds[i].tilt = 2;
+      G.minds[i] = triNho(); if (b.reg && b.reg.beef >= 30) G.minds[i].tilt = 2;
     });
     if (took.length) G.T.button = took[Math.floor(Math.random() * took.length)]; // bàn đang chạy: nút chia ở chỗ bất kỳ
     paintAll(); updateInfo();
@@ -1174,27 +1182,27 @@
         G.sng.hands++;
         const tableAlive = G.T.seats.filter(s => s && s.stack > 0).length;
         if (G.sng.greed) {
-          let otherAlive = Math.max(0, G.sng.alive - tableAlive);
-          if (otherAlive > 0) {
-            const drop = Math.min(otherAlive, 1 + Math.floor(Math.random() * (G.sng.size >= 50 ? 3 : 2)));
-            otherAlive -= drop;
-          }
-          // ghép thêm bot từ bàn khác nếu bàn mình ít hơn 5 người và giải vẫn còn người
-          if (tableAlive < 5 && otherAlive > 0) {
-            for (let i = 1; i < G.size && otherAlive > 0 && G.T.seats.filter(s => s && s.stack > 0).length < 5; i++) {
+          // các bàn khác đánh song song, chip của họ có thật (core/hu.js; cân bằng tools/mo-phong-hu.js). Hết chip cùng ván thì mình đứng trên những người đó
+          const f = G.sng.hu, truoc = G.sng.alive;
+          if (G.T.seats[HERO].stack <= 0) { G.sng.alive = tableAlive + f.kho.length; updateInfo(); await endSng(G.sng.alive + 1); break; }
+          HU.van(f, G.T.bb);
+          // bàn mình vơi thì dồn người từ bàn khác sang; còn 9 người thì về hết một bàn
+          let them = HU.them(f, tableAlive);
+          if (them > 0) {
+            for (let i = 1; i < G.size && them > 0; i++) {
               if (!G.T.seats[i] || G.T.seats[i].stack <= 0) {
-                const b = newBot(i), st = Math.max(G.room.stack, G.T.bb * (15 + Math.floor(Math.random() * 20)));
+                if (G.people[i]) NAMES_USED.delete(G.people[i].persona);
+                const b = newBot(i), st = HU.lay(f); them--;
                 G.people[i] = b; G.T.seats[i] = { id: b.uid, name: b.name, stack: st, bot: true, out: false };
-                G.minds = G.minds || {}; G.minds[i] = BOT.mindNew();
+                G.minds = G.minds || {}; G.minds[i] = triNho();
                 if (G.disp) { G.disp.stack[i] = st; G.disp.bet[i] = 0; }
-                otherAlive--;
               }
             }
           }
-          G.sng.alive = G.T.seats.filter(s => s && s.stack > 0).length + otherAlive;
-          updateInfo();
-          if (G.T.seats[HERO].stack <= 0) { await endSng(G.sng.alive + 1); break; }
+          G.sng.alive = G.T.seats.filter(s => s && s.stack > 0).length + f.kho.length;
+          paintAll(); updateInfo();
           if (G.sng.alive <= 1) { await endSng(1); break; }
+          await mocGiai(truoc, G.sng.alive); if (het()) break;
         } else {
           if (G.T.seats[HERO].stack <= 0) { await endSng(tableAlive + 1); break; }
           if (tableAlive === 1) { await endSng(1); break; }
@@ -1202,6 +1210,13 @@
       }
     }
     if (G.T === T0) G.busy = false;
+  }
+  // các mốc của giải đông người: sắp có thưởng, đã có thưởng, bàn chung kết. Mỗi mốc báo một lần
+  async function mocGiai(truoc, nay) {
+    const s = G.sng, dau = (k, dk) => dk && !s.moc[k] && (s.moc[k] = 1);
+    if (dau('co', nay <= s.top)) { s.moc.gan = 1; S('win'); LP.buzz('mid'); FX.stamp('CÓ THƯỞNG!', 225, fy(330), '#ffd977'); LP.toast('Ít nhất ' + fmt(s.prizes[nay - 1]) + ' chip'); await wait(1300); }
+    else if (nay < truoc && dau('gan', nay - s.top <= Math.max(1, Math.round(s.top / 3)))) { S('levelup'); LP.buzz('light'); FX.stamp('CÒN ' + (nay - s.top) + ' NGƯỜI NỮA', 225, fy(330), '#fff'); LP.toast('Còn ' + (nay - s.top) + ' người nữa là có thưởng'); await wait(1300); }
+    if (dau('ck', nay <= G.size)) { S('levelup'); LP.buzz('mid'); FX.stamp('BÀN CHUNG KẾT', 225, fy(330), '#ffd977'); await wait(1300); }
   }
   function panel(html) { const p = document.createElement('div'); p.className = 'panel'; p.innerHTML = html; $('stage').appendChild(p); return p; }
   function bustCash() {
@@ -1232,7 +1247,7 @@
         const p = panel(`<h2>${place === 1 ? 'Vô địch!' : 'Hạng ' + place + '/' + G.sng.size}</h2><p>${prize ? 'Nhận <b style="color:#ffd977">' + fmt(prize) + ' chip</b>.' : 'Chưa vào top nhận thưởng. Thử lại nhé!'}<br><small>Phí vào ${fmt(G.sng.fee)} · ${G.sng.hands} ván</small></p>${rankLine()}
           <div class="btns"><button id="pHome">Về sảnh</button><button class="gold" id="pAgain">Chơi lại</button></div>`);
         p.querySelector('#pHome').onclick = () => { p.remove(); toLobby(); res(); };
-        p.querySelector('#pAgain').onclick = () => { p.remove(); const r = G.room; toLobby(); startSession('sng', r); res(); };
+        p.querySelector('#pAgain').onclick = () => { p.remove(); const r = G.room, hu = G.sng.greed; toLobby(); if (hu) muaVe(r); else startSession('sng', r); res(); };
       }, place === 1 ? 2400 : 600);
     });
   }
@@ -1288,15 +1303,15 @@
   // ---------- sảnh ----------
   let tab = 'cash';
   async function startGreed(room) {
-    G.quit = false; G.mode = 'sng'; G.room = room; G.size = 9; G.pos = SEATS[9]; NAMES_USED.clear(); G.minds = {};
+    G.quit = false; G.mode = 'sng'; G.room = room; G.size = 9; G.pos = SEATS[9]; NAMES_USED.clear(); G.minds = {}; G.people = []; G.sng = { greed: true };
     const people = [], seats = [];
     for (let i = 0; i < 9; i++) {
       if (i === HERO) { people.push({ name: heroName(), art: heroArt(), ci: 0, rk: heroRk() }); seats.push({ id: 'me', name: heroName(), stack: room.stack }); continue; }
-      const b = newBot(i); people.push(b); seats.push({ id: b.uid, name: b.name, stack: room.stack, bot: true }); G.minds[i] = BOT.mindNew();
+      const b = newBot(i); people.push(b); seats.push({ id: b.uid, name: b.name, stack: room.stack, bot: true }); G.minds[i] = triNho();
     }
     const L0 = MD.level(0);
     G.T = TB.create({ seats, sb: L0.sb, bb: L0.bb, ante: L0.ante, button: 0 });
-    G.sng = { hands: 0, lvl: 0, size: room.players, alive: room.players, greed: true, top: room.top, fee: room.fee, prizes: MD.greedPrizes(room), started: true };
+    G.sng = { hands: 0, lvl: 0, size: room.players, alive: room.players, greed: true, top: room.top, fee: room.fee, prizes: MD.greedPrizes(room), started: true, moc: {}, hu: HU.create(room.players, room.stack, 9) };
     G.people = people;
     show('table'); buildTable(); paintAll(); updateInfo(); G.mood = 'table'; LP.music.set('table');
     await wait(400);
@@ -1318,17 +1333,18 @@
     $('rooms').innerHTML = tile('cash', MD.CASH); $('roomsS').innerHTML = tile('sng', MD.SNG);
     if ($('roomsG') && MD.GREED) $('roomsG').innerHTML = tile('greed', MD.GREED);
     document.querySelectorAll('#rooms .room,#roomsS .room').forEach(b => b.onclick = () => { LP.ac(); const t = b.dataset.t, r = (t === 'cash' ? MD.CASH : MD.SNG)[+b.dataset.k]; if (t === 'cash' && G.buyIn) G.buyIn(r); else startSession(t, r); });
-    document.querySelectorAll('#roomsG .room').forEach(b => b.onclick = async () => {
-      LP.ac(); const r = MD.GREED[+b.dataset.k];
+    document.querySelectorAll('#roomsG .room').forEach(b => b.onclick = () => muaVe(MD.GREED[+b.dataset.k]));
+    $('bailB').hidden = W.chips >= ECO.BAIL.below;
+    const ready = window.LumaQuests ? LumaQuests.ready(localStorage, LumaQuests.localDay()) > 0 : false;   // nhiệm vụ nay nằm ở Plaza chung
+    G.questReady = ready; if (G.onLobby) G.onLobby();
+  }
+  async function muaVe(r) {
+      LP.ac();
       if (W.chips < r.fee) { LP.toast('Cần ' + fmt(r.fee) + ' chip để mua vé ' + r.name + '.'); return; }
       const pz = MD.greedPrizes(r), pool = r.players * r.fee;
       if (!await LumaConfirm.ask({ currency: 'chip', kicker: 'HŨ THAM LAM', title: r.name + ' · ' + r.players + ' người', lines: ['Tổng hũ: ' + fmt(pool) + ' chip · Top ' + r.top + ' chia thưởng', 'Giải nhất: ' + fmt(pz[0]) + ' chip · Top ' + r.top + ': ' + fmt(pz[pz.length - 1]) + ' chip'], cost: r.fee, gold: W.chips, okText: 'MUA VÉ & CHƠI' })) return;
       if (ECO.spendChips(W, r.fee)) { LP.toast('Cần ' + fmt(r.fee) + ' chip để mua vé.'); return; }
       saveW(); S('coin'); startGreed(r);
-    });
-    $('bailB').hidden = W.chips >= ECO.BAIL.below;
-    const ready = window.LumaQuests ? LumaQuests.ready(localStorage, LumaQuests.localDay()) > 0 : false;   // nhiệm vụ nay nằm ở Plaza chung
-    G.questReady = ready; if (G.onLobby) G.onLobby();
   }
   $('bailB').onclick = () => { const e = ECO.bailout(W, today(), Date.now()); if (e) LP.toast(e); else { saveW(); S('coin'); LP.toast('Nhận ' + fmt(ECO.BAIL.amount) + ' chip cứu trợ.'); } paintLobby(); };
   $('lFb').onclick = () => LP.openFeedback();
@@ -1364,7 +1380,7 @@
     DEPTH.init();
     if (await probe('dealer', 'img/dealer.webp') || await probe('dealer', 'img/dealer.png')) $('dealer').style.setProperty('--dealer', `url(${ART.dealer})`);
     else $('dealer').hidden = true;
-    if (await probe('logo', 'img/logo.webp')) { const h = document.querySelector('.brand h1'); if (h) h.outerHTML = `<img class="logo" src="${ART.logo}" alt="LUMA POKER">`; }
+    if (await probe('logo', 'img/logo.webp')) { const h = document.querySelector('.brand h1'); if (h) h.outerHTML = `<img class="logo" src="${ART.logo}" alt="LUMA CARD">`; }
     if (await probe('chip', 'img/chip.webp')) document.documentElement.style.setProperty('--chipimg', `url(${ART.chip})`);
     if (await probe('gem', 'img/gem.webp')) document.documentElement.style.setProperty('--gemimg', `url(${ART.gem})`);
     await Promise.all(BOT.PERSONAS.map(p => probe('av-' + p.id, `img/av-${p.id}.webp`)).concat(['p1', 'p2', 'p3', 'p4'].map(p => probe('av-' + p, `img/av-${p}.webp`))));

@@ -58,20 +58,23 @@ export class Room {
     return r;
   }
   static from(obj) { const r = new Room(); r.s = obj; obj.botBy = obj.botBy || {}; obj.minds = obj.minds || {}; obj.vops = obj.vops || []; obj.ng = obj.ng || {}; obj.say = obj.say || [];
-    obj.T.seats.forEach((x, i) => { if (x && x.bot && !obj.ng[i]) obj.ng[i] = NG.make(Math.random, { art: x.art }); }); obj.T.seats.forEach((x, i) => { if (x && !x.pub) x.pub = tok(); if (x && x.bot && !obj.minds[i]) obj.minds[i] = BOT.mindNew(); }); return r; }
+    obj.T.seats.forEach((x, i) => { if (x && x.bot && !obj.ng[i]) obj.ng[i] = NG.make(Math.random, { art: x.art }); }); obj.T.seats.forEach((x, i) => { if (x && !x.pub) x.pub = tok(); if (x && x.bot && !obj.minds[i]) obj.minds[i] = r.triNho(); }); return r; }
   toJSON() { return this.s; }
 
   // ---------- ghế ----------
+  // bậc phòng 0–4: phòng cao gặp người máy khôn hơn (poker/core/bot.js BAC), giống bàn offline
+  bac() { const s = this.s; return Math.max(0, (s.mode === 'sng' ? MD.SNG : MD.CASH).findIndex(x => x.id === s.cfg.room)); }
+  triNho() { return BOT.mindNew(Math.random, this.bac(), this.s.mode === 'sng'); }
   botStack() { const c = this.s.cfg; return this.s.mode === 'sng' ? c.stack : Math.round(40 + Math.random() * 60) * c.bb; }
   botSit(i, id, name, stack, art, hint) {
     const used = new Set(Object.values(this.s.bots));
     let p = id && BOT.PERSONAS.find(x => x.id === id && !used.has(x.id));
-    if (!p) { const free = BOT.PERSONAS.filter(x => !used.has(x.id)); p = free[Math.floor(Math.random() * free.length)] || BOT.PERSONAS[i % BOT.PERSONAS.length]; name = null; }
+    if (!p) { p = BOT.chon(Math.random, this.bac(), x => used.has(x)); name = null; }
     const c = this.s.cfg, st = this.s.mode === 'sng' ? c.stack : Math.max(c.bb * 20, Math.min(c.bb * 250, Math.floor(Number(stack)) || this.botStack()));
     // ảnh và tên bốc riêng, không gắn với lối chơi (Sếp 21/12: không luật nào đoán chắc được bot)
     const all = ARTS.concat(BOT.PERSONAS.map(x => x.id)), taken = new Set(this.s.T.seats.map(x => x && x.art));
     if (!all.includes(art) || taken.has(art)) { const free = all.filter(a => !taken.has(a)); art = free[Math.floor(Math.random() * free.length)] || 'p1'; name = null; }
-    this.s.bots[i] = p.id; this.s.minds[i] = BOT.mindNew();
+    this.s.bots[i] = p.id; this.s.minds[i] = this.triNho();
     this.s.ng = this.s.ng || {};
     const ng = this.s.ng[i] = NG.make(Math.random, { art, persona: p.id, noChatty: Object.values(this.s.ng).some(q => q && q.chat === 2) });
     if (name) { ng.name = clean(name); ng.lang = hint && hint.lang === 'en' ? 'en' : 'vi'; if (hint && [0, 1, 2].includes(hint.chat)) ng.chat = hint.chat; } // người mang sang từ bàn offline: giữ tiếng nói và độ nói
@@ -506,7 +509,7 @@ export class Room {
   // ---------- gửi ----------
   emit(e) {
     if (!PUBLIC[e.t] && e.t !== 'room' && e.t !== 'tell') return;
-    if (e.t === 'hand' || e.t === 'act' || e.t === 'street') { // bot nhớ hành động công khai của đối thủ
+    if (/^(hand|act|street|blind|ante|showdown)$/.test(e.t)) { // bot nhớ hành động công khai của đối thủ
       const ids = this.s.T.seats.map(x => x ? x.pub : null);
       Object.keys(this.s.minds || {}).forEach(i => BOT.mindSee(this.s.minds[i], e, ids, +i));
     }

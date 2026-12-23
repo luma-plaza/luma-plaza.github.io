@@ -407,12 +407,12 @@
     try { await navigator.clipboard.writeText(t); LP.toast('Đã chép mã ' + t); } catch (e) { prompt('Chép mã bàn:', t); }
   }
   function share(c) {
-    const text = `Vào bàn poker với mình trên LUMA POKER: ở sảnh bấm "Nhập mã mời" rồi nhập ${c}`;
-    if (navigator.share) navigator.share({ title: 'LUMA POKER', text }).catch(() => {}); else copy(c);
+    const text = `Vào bàn poker với mình trên LUMA CARD: ở sảnh bấm "Nhập mã mời" rồi nhập ${c}`;
+    if (navigator.share) navigator.share({ title: 'LUMA CARD', text }).catch(() => {}); else copy(c);
   }
   const offline = () => LP.toast('Chưa nối được máy chủ. Kiểm tra mạng rồi thử lại nhé.');
   function showCode(c) {
-    const p = A.panel(`<h2>Mời bạn</h2><div class="onCode">${c}</div><p>Gửi mã này cho bạn. Bạn mở LUMA POKER, ở sảnh bấm <b>Nhập mã mời</b>. Bạn vào thì ngồi ghế trống.</p>
+    const p = A.panel(`<h2>Mời bạn</h2><div class="onCode">${c}</div><p>Gửi mã này cho bạn. Bạn mở LUMA CARD, ở sảnh bấm <b>Nhập mã mời</b>. Bạn vào thì ngồi ghế trống.</p>
       <div class="btns"><button id="onCopy">Chép mã</button><button class="gold" id="onShare">Chia sẻ</button></div><div class="btns"><button id="onOk">Xong</button></div>`);
     p.querySelector('#onCopy').onclick = () => copy(c);
     p.querySelector('#onShare').onclick = () => share(c);
