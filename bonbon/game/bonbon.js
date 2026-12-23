@@ -609,6 +609,7 @@
     $('pop').appendChild(el); setTimeout(() => el.remove(), 950);
   }
   function cheer(chain) {
+    if (window.LumaXem) LumaLive.hay(chain >= 5 ? 3 : 1);
     const words = ['', '', '', 'Ngon!', 'Tuyệt hảo!', 'Thượng hạng!'], n = Math.min(5, chain), el = $('loi');
     toast(words[n], 'k' + n, 900 + n * 100); Snd('khen', {n});
     if (calm()) return;
@@ -1330,8 +1331,17 @@
   if (LV) {
     let xemId = '';
     const nhan = (x, ten) => { begin(x.lv, 1, ten); g = x; disp = M.snap(g); cream = g.cream.map(r => r.slice()); buildGoals(); layout(); datSo(); hud(); };
+    const kqXem = () => {                                          // mã kết quả cho người xem: docs/KE-HOACH-XEM-BAN-2.md
+      const q = kq || {}, r = q.tiem || q.che || {}, n = {n: g.score, u: 'd'};
+      if (g.dau) { const w = D.thang(g); return {k: w ? 'thang' : 'thua', w: +!!w, n: g.dau.diem[0], u: 'd'}; }
+      if (g.tiem) return {k: 'luot', n: g.tiem.so, u: 'k', rec: r.kyLuc && g.tiem.so ? 1 : 0};
+      if (g.gio) return {k: 'gio', ...n, rec: r.kyLuc && g.score ? 1 : 0};
+      if (g.ham) return {k: 'luot', n: g.ham.sau, u: 'm', rec: r.kyLuc && g.ham.sau ? 1 : 0};
+      if (g.cd) return g.won ? {k: 'man', w: 1} : {k: 'luot'};
+      return g.won ? {k: 'man', w: 1, ...n, sao: g.stars, rec: q.daily && q.daily.newBest && q.daily.best ? 1 : 0} : {k: 'luot', ...n};
+    };
     LV.game({id: 'bonbon', rate: 2, eye: '17%', label: () => $('ovl').hidden || !$('ovl').classList.contains('lvMode') ? $('lvName').textContent : 'Chọn màn',
-      snap: full => { const o = !$('ovl').hidden, d = {st: g && g.over && !busy ? 'over' : o && $('ovl').classList.contains('lvMode') ? 'ready' : 'play', sc: g ? g.score : 0, con: g && g.gio ? Math.round(g.gio.con / 500) * 500 : undefined, ten: $('lvName').textContent}; if (g && full) d.g = goi(); return d; },
+      snap: full => { const o = !$('ovl').hidden, d = {st: g && g.over && !busy ? 'over' : o && $('ovl').classList.contains('lvMode') ? 'ready' : 'play', sc: g ? g.score : 0, kq: g && g.over && !busy ? kqXem() : undefined, con: g && g.gio ? Math.round(g.gio.con / 500) * 500 : undefined, ten: $('lvName').textContent}; if (g && full) d.g = goi(); return d; },
       apply: d => {
         const k = x => [x.lv.id, x.movesUsed, x.moves, x.undoLeft].join();
         $('ovl').hidden = true;

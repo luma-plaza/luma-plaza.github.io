@@ -61,6 +61,7 @@ function handleEvents() {
     else if (ev.e === 'ring') { Snd('ring'); buzz(18); S.fovKick = 6; spawnSpark(S.g ? S.g.x : 0, fish.position.y + .4); if (!S.dua) showZoneBanner('TĂNG TỐC HOÀNG KIM', '+25 m · Bất tử 2 giây'); }
     else if (ev.e === 'chest') { Snd('chest'); buzz([14, 24, 18]); spawnSpark(S.g ? S.g.x : 0, fish.position.y + .3); if (!S.dua) { pearlFx(S.combo + 2, ev.pts || R.PEARL_BONUS * 5); showZoneBanner('KHO BÁU ĐẠI DƯƠNG', '+5 Ngọc Trai'); } }
     else if (ev.e === 'hit') {
+      if (window.LumaXem) LumaLive.hay(4);
       Snd('hit', {type: ev.type}); buzz(ev.type === 'wall' ? [60, 30, 60] : 90); if (S.g && S.g.hearts === 1) heartT = .6; if (S.dua) nearPop('MẤT ĐÀ', 'matDa');
       S.shake = calm() ? 0 : .5; S.hitAnim = calm() ? 0 : .55; S.hitSlow = calm() ? 0 : .11; for (let i = 0; i < 14; i++) spawnBub(fish.position.x, fish.position.y + .5, -.6, 1.6);
       spawnSpark(S.g ? S.g.x : 0, fish.position.y + .3);

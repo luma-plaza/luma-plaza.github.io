@@ -13,7 +13,7 @@
   const $ = id => document.getElementById(id);
   const LP = window.LP = { $ };
   const C = LP.cfg = {
-    key: 'lp', name: 'LUMA POKER', version: '0.0.0', build: '', author: 'Nguyễn Hải Duy (duy.luma)',
+    key: 'lp', name: 'LUMA CARD', version: '0.0.0', build: '', author: 'Nguyễn Hải Duy (duy.luma)',
     api: '', site: '', sfxFiles: {}, sfxGain: {}, sfxVary: {}, synth: {}, moods: {}, moodVol: {}, apk: null
   };
   LP.IS_APP = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());

@@ -95,7 +95,7 @@
     g.tien -= q.gia;
     if (k === 'an') g.an++; else if (k === 'giao') g.giao++;
     else if (k === 'manh') { g.manh++; song(g); if (!manOf(g.man).dem && g.manh >= 3) { g.st = 'thang'; ev(g, 'thang'); } }
-    else { const n = LOAI[k].dan || 1; for (let i = 0; i < n; i++) themCa(g, k, 90 + rnd(g) * 270, g.top + 12); }
+    else { const n = LOAI[k].dan || 1; for (let i = 0; i < n; i++) { const c = themCa(g, k, 90 + rnd(g) * 270, g.top + 12); ev(g, 'vaoCa', {x: c.x, y: c.y}); } }
     ev(g, 'mua', {k}); return {ok: true};
   }
   /* Sóng Triều: mọi thú dữ trúng đòn và bị đẩy ra, cả đàn no, cá lả tỉnh lại */
@@ -108,7 +108,7 @@
   /* ---------- tay người chơi ---------- */
   function tha(g, x, y, free) {
     if (g.st !== 'play') return false; if (!free) { if (g.moi.filter(f => !f.fr).length >= AN[g.an].n) { ev(g, 'dayMoi'); return false; } if (g.tien < GIA_MOI) { ev(g, 'hetTien'); return false; } g.tien -= GIA_MOI; }
-    g.moi.push({id: g.nid++, x: kep(x, 14, W - 14), y: kep(y, g.top + 4, g.bot - 30), k: g.an, fr: free ? 1 : 0}); ev(g, 'tha', {x}); return true;
+    g.moi.push({id: g.nid++, x: kep(x, 14, W - 14), y: kep(y, g.top + 4, g.bot - 30), k: g.an, fr: free ? 1 : 0}); ev(g, 'tha', {x, y: g.moi[g.moi.length - 1].y}); return true;
   }
   function doan(px, py, x0, y0, x1, y1) { const dx = x1 - x0, dy = y1 - y0, l = dx * dx + dy * dy, k = l ? kep(((px - x0) * dx + (py - y0) * dy) / l, 0, 1) : 0; return Math.hypot(px - x0 - dx * k, py - y0 - dy * k); }
   function nhat(g, n, he) {
@@ -131,7 +131,7 @@
     trung(g, b, d, false, x, y, chi); return chi ? 'chi' : 'trung';
   }
   function trung(g, b, d, im, x, y, chi) {
-    if (b.di === 2) return; b.mau -= d; b.dau = .22; if (!im) { const l = b.k === 'vuc' ? 1.5 : b.k === 'map' ? 5 : 9; b.x -= b.dir * l; ev(g, 'trung', {x, y, d, chi: chi ? 1 : 0}); }
+    if (b.di === 2) return; b.mau -= d; b.dau = .22; if (!im) { const l = b.k === 'vuc' ? 1.5 : b.k === 'map' ? 5 : 9; b.x -= b.dir * l; ev(g, 'trung', {x, y, d, chi: chi ? 1 : 0, id: b.id, k: b.k}); }
     if (b.mau <= 0) ha(g, b);
   }
   function ha(g, b) {
@@ -156,7 +156,7 @@
     return [0, k, k === 'vuc' ? 1 : Math.min(4, 1 + Math.floor((n + rnd(g) * 2) / 4)), k === 'vuc' ? he * .75 : he];
   }
   function dotThu(g, m, dt) {
-    if (g.sap) { if ((g.sap.t -= dt) <= 0) { const s = g.sap; g.sap = null; g.che = 0; for (let i = 0; i < s.n; i++) themThu(g, s.k, i % 2 ? -s.ben : s.ben, s.ys[i], s.he); ev(g, 'vao', {k: s.k}); } return; }
+    if (g.sap) { if ((g.sap.t -= dt) <= 0) { const s = g.sap; g.sap = null; g.che = 0; for (let i = 0; i < s.n; i++) themThu(g, s.k, i % 2 ? -s.ben : s.ben, s.ys[i], s.he); ev(g, 'vao', {k: s.k, ben: s.ben}); } return; }
     if (g.t < g.ke - BAO_T) return;
     let d; if (m.dem) { d = dotDem(g); g.ke += Math.max(15, 34 - g.dot * 1.6); }
     else { const n = m.dot.length, i = g.dot < n ? g.dot : m.lap[0] + (g.dot - n) % (n - m.lap[0]), vong = g.dot < n ? 0 : 1 + Math.floor((g.dot - n) / (n - m.lap[0])); d = m.dot[i].slice(); d[3] *= 1 + vong * .3; g.ke = g.dot + 1 < n ? m.dot[g.dot + 1][0] : g.ke + m.lap[1]; }
@@ -212,7 +212,7 @@
 
   function dop(g, b, c) {
     if (g.bao.includes('bridge') && !g.che) { g.che = 1; c.te = 0; c.x = kep(c.x - b.dir * 90, 20, W - 20); ev(g, 'che', {x: c.x, y: c.y}); b.choang = 1; return; }
-    matCa(g, c, 'an'); b.nhai = b.k === 'vuc' ? 3.4 : 3; ev(g, 'dop', {x: b.x, y: b.y});
+    matCa(g, c, 'an'); b.nhai = b.k === 'vuc' ? 3.4 : 3; ev(g, 'dop', {x: b.x, y: b.y, id: b.id, k: b.k});
   }
   function nhipThu(g, b, dt) {
     const T = THU[b.k], cham = (g.bao.includes('lamp') ? .75 : 1), R = W + T.co; b.t += dt; b.dau = Math.max(0, b.dau - dt); b.choang = Math.max(0, b.choang - dt); b.nhai = Math.max(0, b.nhai - dt); b.tat = Math.max(0, b.tat - dt);
@@ -227,11 +227,11 @@
       if (!c) { lai(b, W / 2 + Math.sin(b.t * .6) * 150, (g.top + g.bot) / 2 + Math.cos(b.t * .8) * 80, v * .6, dt, 2); b.ha = 0; }
       else { const mx = b.x + b.dir * T.co * .36, l = Math.hypot(c.x - mx, c.y - b.y);
         if (b.ha > 0) { lai(b, c.x - b.dir * T.co * .36, c.y, v * 1.7, dt, 5); if ((b.ha -= dt) <= 0) { b.ha = 0; b.cat = 0; if (l < 50) dop(g, b, c); else b.choang = .5; } }
-        else { lai(b, c.x, c.y, v * 1.15, dt, 2.2); if (l < 74) { b.ha = .85; b.cat = 0; ev(g, 'haMieng', {x: b.x}); } } }
+        else { lai(b, c.x, c.y, v * 1.15, dt, 2.2); if (l < 74) { b.ha = .85; b.cat = 0; ev(g, 'haMieng', {x: b.x, k: 'map'}); } } }
     } else if (b.k === 'nhong') {
       if (b.lao > 0) { b.lao -= dt; b.x += b.vx * dt; b.y += b.vy * dt; const c = gan(g.ca, {x: b.x + b.dir * T.co * .4, y: b.y}, song); if (c && Math.hypot(c.x - b.x - b.dir * T.co * .4, c.y - b.y) < 30) { b.lao = 0; dop(g, b, c); b.vx *= .3; b.vy = 0; } else if (b.lao <= 0 || b.x < 10 || b.x > W - 10) { b.lao = 0; b.nhai = 1.4; b.vx *= .2; b.vy = 0; } b.x = kep(b.x, 0, W); b.y = kep(b.y, g.top + 24, g.bot - 24); return; }
       const c = b.nhai > 0 ? null : gan(g.ca, b, song);
-      if (b.nham > 0) { b.vx *= 1 - dt * 5; b.vy *= 1 - dt * 5; if ((b.nham -= dt) <= 0) { b.nham = 0; const q = g.ca.find(q => q.id === b.dich) || c; if (q) { const a = Math.atan2(q.y - b.y, q.x - b.x); b.vx = Math.cos(a) * 460 * cham; b.vy = Math.sin(a) * 460 * cham; b.dir = b.vx > 0 ? 1 : -1; b.lao = .75; ev(g, 'lao', {x: b.x}); } } else { const q = g.ca.find(q => q.id === b.dich); if (q) b.dir = q.x > b.x ? 1 : -1; b.x += b.vx * dt; b.y += b.vy * dt; } return; }
+      if (b.nham > 0) { b.vx *= 1 - dt * 5; b.vy *= 1 - dt * 5; if ((b.nham -= dt) <= 0) { b.nham = 0; const q = g.ca.find(q => q.id === b.dich) || c; if (q) { const a = Math.atan2(q.y - b.y, q.x - b.x); b.vx = Math.cos(a) * 460 * cham; b.vy = Math.sin(a) * 460 * cham; b.dir = b.vx > 0 ? 1 : -1; b.lao = .75; ev(g, 'lao', {x: b.x, y: b.y, id: b.id}); } } else { const q = g.ca.find(q => q.id === b.dich); if (q) b.dir = q.x > b.x ? 1 : -1; b.x += b.vx * dt; b.y += b.vy * dt; } return; }
       if (c) { const l = lai(b, c.x - (c.x > b.x ? 1 : -1) * 150, c.y, v, dt, 3); if ((l < 40 || xa(b, c) < 170) && b.t > 1.4 && b.x > 30 && b.x < W - 30) { b.nham = 1.05; b.dich = c.id; ev(g, 'nham', {x: b.x}); } }
       else lai(b, W / 2 + Math.sin(b.t) * 160, (g.top + g.bot) / 2, v * .7, dt, 2);
     } else if (b.k === 'muc') {
@@ -244,7 +244,7 @@
       const c = b.nhai > 0 ? null : gan(g.ca, b, song), mx = b.x + b.dir * T.co * .34;
       if (b.ha > 0) { if ((b.ha -= dt) <= 0) { b.ha = 0; const q = gan(g.ca, {x: mx, y: b.y}, song); if (q && Math.hypot(q.x - mx, q.y - b.y) < 82) dop(g, b, q); else b.nhai = 1.2; } b.vx *= 1 - dt * 3; b.vy *= 1 - dt * 3; }
       else if (b.tat > 0) lai(b, W / 2, (g.top + g.bot) / 2, v * .6, dt, 1);
-      else if (c) { lai(b, W / 2 - b.dir * 60, kep(c.y, g.top + 120, g.bot - 90), v, dt, 1.5); if (Math.hypot(c.x - mx, c.y - b.y) < 78) { b.ha = 1.5; ev(g, 'haMieng', {x: b.x}); } else if (xa(b, c) < 130) lai(b, c.x - b.dir * T.co * .3, c.y, v * 1.2, dt, 2); }
+      else if (c) { lai(b, W / 2 - b.dir * 60, kep(c.y, g.top + 120, g.bot - 90), v, dt, 1.5); if (Math.hypot(c.x - mx, c.y - b.y) < 78) { b.ha = 1.5; ev(g, 'haMieng', {x: b.x, k: 'vuc'}); } else if (xa(b, c) < 130) lai(b, c.x - b.dir * T.co * .3, c.y, v * 1.2, dt, 2); }
       else lai(b, W / 2, (g.top + g.bot) / 2, v * .5, dt, 1);
     }
     b.x += b.vx * dt; b.y = kep(b.y + b.vy * dt, g.top + 30, g.bot - 34); if (Math.abs(b.vx) > 9 && !b.ha) b.dir = b.vx > 0 ? 1 : -1;

@@ -94,7 +94,7 @@ export default {
     if (url.pathname.startsWith('/live/')) return handleLive(req, env, url);
     if (url.pathname === '/rank') return handleRank(req, env, cors(req));
     if (url.pathname === '/p') return handleFriends(req, env, cors(req));
-    if (url.pathname === '/') return new Response('LUMA POKER · máy chủ', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
+    if (url.pathname === '/') return new Response('LUMA CARD · máy chủ', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
     return new Response('Không có', { status: 404 });
   }
 };

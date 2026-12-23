@@ -40,7 +40,7 @@
   var GAMES = [
     {
       id: 'poker',
-      name: 'LUMA POKER',
+      name: 'LUMA CARD',
       sub: "Texas Hold'em & Sit & Go",
       desc: 'Đấu trí trên bàn casino 9 ghế cùng bạn bè và đối thủ AI. Chơi bài, làm nhiệm vụ & thành tích để nhận cả Chip lẫn Vàng.',
       status: 'live',

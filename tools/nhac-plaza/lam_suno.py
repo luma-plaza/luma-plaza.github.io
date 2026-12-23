@@ -7,7 +7,8 @@ from scipy.signal import stft, correlate
 sys.stdout.reconfigure(encoding='utf-8')
 SR, HOP, X = 44100, 1024, .35                       # X: giây hòa ở chỗ nối
 BAI = {'plaza': ('luma-1-plaza.mp3', 'audio/bgm-plaza.m4a', -21), 'card': ('luma-2-card.mp3', 'poker/audio/bgm-card.m4a', -18),
-       'blocks': ('luma-3-blocks.mp3', 'blocks/audio/bgm-choi.m4a', -20), 'bonbon': ('luma-4-bonbon.mp3', 'bonbon/audio/bgm-choi.m4a', -20)}
+       'blocks': ('luma-3-blocks.mp3', 'blocks/audio/bgm-choi.m4a', -20), 'bonbon': ('luma-4-bonbon.mp3', 'bonbon/audio/bgm-choi.m4a', -20),
+       'trang': ('luma-5-vuon-trang.mp3', 'audio/bgm-trang.m4a', -21, .6, 118.2), 'davu': ('luma-6-da-vu.mp3', 'audio/bgm-davu.m4a', -21, 14.0, 109.4)}      # hai đĩa bán ở Shop Plaza, gốc ở nguon/suno-nhac-20261223; hai số cuối: chỗ nối (giây) đã dò tay, bài đàn dây nhịp mềm nên tự tìm chưa tốt
 def doc(p): return np.frombuffer(subprocess.check_output(['ffmpeg', '-v', 'error', '-i', str(p), '-map', '0:a', '-ar', str(SR), '-ac', '2', '-f', 'f32le', '-']), np.float32).reshape(-1, 2).astype(np.float64)
 def lufs(p):
     t = subprocess.run(['ffmpeg', '-hide_banner', '-i', str(p), '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True, encoding='utf-8', errors='replace').stderr.split('Summary:')[1]
@@ -19,10 +20,11 @@ def dac_trung(m):
     B = np.stack([A[(f >= a) & (f < b)].sum(0) for a, b in ((30, 150), (150, 600), (600, 2500), (2500, 10000))])
     C /= np.linalg.norm(C, axis=0) + 1e-9; L = np.log1p(B); L = (L - L.mean(1, keepdims=True)) / (L.std(1, keepdims=True) + 1e-9)
     return np.vstack([C * 2, L * .5])
-def tim(a):
+def tim(a, co=None):
     """(đầu, cuối) tính bằng mẫu: đoạn sau 'cuối' giống đoạn sau 'đầu' nhất, vòng dài ít nhất 60% bài."""
     m = a.mean(1); F = dac_trung(m); n = F.shape[1]; fps = SR / HOP; w = int(6 * fps); D = len(m) / SR; tot = (9e9, 0, 0)
-    for e in range(int(max(D * .7, D - 45) * fps), n - w - int(2 * fps)):        # chừa đoạn kết nhỏ dần
+    if co: s, e = (int(round(c * fps)) for c in co); tot = (np.mean((F[:, s:s + w:4] - F[:, e:e + w:4]) ** 2), s, e)
+    for e in [] if co else range(int(max(D * .7, D - 45) * fps), n - w - int(2 * fps)):        # chừa đoạn kết nhỏ dần
         for s in range(int(.5 * fps), int(min(30, D * .25) * fps), 2):
             if (e - s) / fps < D * .6: continue
             d = np.mean((F[:, s:s + w:4] - F[:, e:e + w:4]) ** 2)
@@ -35,7 +37,7 @@ def go(m):
     """độ mạnh cú gõ nhịp, bước 64 mẫu (1,5 ms)"""
     _, _, Z = stft(m, SR, nperseg=1024, noverlap=1024 - 64); A = np.log1p(100 * np.abs(Z)); o = np.maximum(0, A[:, 6:] - A[:, :-6]).sum(0); return np.convolve(o, np.hanning(9) / 4, 'same')
 def lam(ten, goc):
-    vao, ra, muc = BAI[ten]; a = doc(goc / vao); s, e, d, r = tim(a); x = int(X * SR); t = np.linspace(0, 1, x)[:, None]
+    vao, ra, muc, *co = BAI[ten]; a = doc(goc / vao); s, e, d, r = tim(a, co); x = int(X * SR); t = np.linspace(0, 1, x)[:, None]
     o = a[s:e].copy(); o[:x] = a[s:s + x] * np.sin(t * np.pi / 2) + a[e:e + x] * np.cos(t * np.pi / 2)   # đầu vòng = đoạn sau 'cuối' tan vào đoạn sau 'đầu'
     ra = Path(ra); tam = ra.with_suffix('.tam.wav')
     def ghi(y): subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-c:a', 'pcm_f32le', str(tam)], input=y.astype(np.float32).tobytes(), check=True)

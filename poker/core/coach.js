@@ -132,7 +132,7 @@
     var outs = board.length >= 3 && board.length <= 4 ? outsOf(hole, board) : { n: 0, list: [] };
     var pos = position(v), stack = L.stack + L.bet, rel = eqA * (opp + 1);
     var res = { street: v.street, eq: eq, eqA: eqA, need: need, toCall: toCall, pot: pot, bb: bb, opp: opp, pos: pos,
-      hand: cur, cat: curCat, outs: outs, stack: stack, highBet: L.highBet, hole: hole.slice(), why: [], ok: [] };
+      hand: cur, cat: curCat, outs: outs, stack: stack, highBet: L.highBet, hole: hole.slice(), board: board.slice(), why: [], ok: [] };
     var why = res.why;
     var sizeTo = function (k) { // tố khoảng k × pot (pot sau khi theo)
       var t = Math.round(L.highBet + toCall + (pot + toCall) * k); var step = Math.max(1, Math.round(bb / 2));

@@ -135,7 +135,7 @@
     panel.querySelector('#frAddB').onclick = add; inp.onkeydown = e => { if (e.key === 'Enter') add(); };
     panel.querySelector('#frCopy').onclick = () => D && G.online.copy(D.code);
     panel.querySelector('#frShare').onclick = () => {
-      if (!D) return; const text = `Kết bạn với mình trên LUMA Plaza / LUMA POKER: vào Bạn bè, nhập mã ${D.code}`;
+      if (!D) return; const text = `Kết bạn với mình trên LUMA Plaza / LUMA CARD: vào Bạn bè, nhập mã ${D.code}`;
       if (navigator.share) navigator.share({ title: 'LUMA Plaza', text }).catch(() => {}); else G.online.copy(D.code);
     };
     panel.querySelector('#frClose').onclick = () => { close(); S('tap'); };

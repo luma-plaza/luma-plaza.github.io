@@ -71,14 +71,36 @@
     tile(); summary(st);
   }
   function summary(st) {
-    const tot = SC.total(scoreOf(st)), p = $('scen').querySelector('.scMain');
+    const tot = SC.total(scoreOf(st)), p = $('scen').querySelector('.scMain'), loi = denHan();
     p.innerHTML = head(st, -1) + `<div class="scBody"><div class="scScore"><b>${tot}</b><span>/${SC.MAX}</span></div>
       <div class="scGold">${st.gold > 0 ? `+${st.gold} <i class="goldI"></i>` : 'Chưa đủ 5 điểm để nhận Vàng'}</div>
       <div class="scList">${set.items.map((it, i) => { const a = st.ans[i], g = SC.grade(it, a);
         return `<div class="r s${g.score}"><i>${g.score === 2 ? '✓' : g.score === 1 ? '≈' : '✗'}</i><span>${ST[it.street]}</span><em>${NAME[a]}${g.score < 2 ? ' → nên ' + NAME[it.best] : ''}</em><b>${Math.round(it.eq * 100)}%</b></div>`; }).join('')}</div>
       <p class="scHint">Mai có 5 tình huống mới. Mốc Vàng: 5 điểm +1 · 7 điểm +2 · 9 điểm +3.</p>
-      <button class="gold scNext" id="scNext">XONG</button></div>`;
-    wire(); $('scNext').onclick = close;
+      ${loi.length ? `<button class="gold scNext" id="scLuyen">LUYỆN LỖI CỦA BẠN</button><button class="scPhu" id="scNext">XONG</button>` : '<button class="gold scNext" id="scNext">XONG</button>'}</div>`;
+    wire(); $('scNext').onclick = close; if (loi.length) $('scLuyen').onclick = () => { S('tap'); luyen(loi, 0); };
+  }
+  // ----- luyện lỗi của mình: tối đa 2 câu mỗi ngày từ ván đã đánh sai, không thưởng Vàng (core/luyen.js) -----
+  const LY = window.LP_LUYEN, soLoi = () => { try { return JSON.parse(LP.ls.get('lpLoi') || '[]'); } catch (e) { return []; } }, NAME0 = a => a === 'check' ? 'XEM' : NAME[a];
+  const denHan = () => LY.chon(soLoi(), A.today(), 2);
+  function luyen(ds, i) {
+    const it = ds[i], p = $('scen').querySelector('.scMain'), d = new Date(it.t), bb = x => (Math.round(x * 10) / 10).toLocaleString();
+    const dau = `<div class="scHead"><h2>Luyện lỗi của bạn</h2><div class="scDots">${ds.map((x, k) => `<i class="${k === i ? 'now ' : ''}${x.kq != null ? 'g' + x.kq : ''}"></i>`).join('')}</div><button class="ox" id="scX" aria-label="Đóng">✕</button></div>`;
+    p.innerHTML = dau + `<div class="scBody">
+      <div class="scMeta"><b>${ST[it.street]}</b><span>${it.opp} đối thủ</span></div>
+      <p class="scHint">Ván của bạn ngày ${d.getDate()}/${d.getMonth() + 1}</p>
+      ${cardsHTML(it)}
+      <div class="scNums"><div><b>${bb(it.pot)}</b><small>POT (BB)</small></div><div><b>${bb(it.toCall)}</b><small>CẦN THEO (BB)</small></div></div>
+      <div class="scAns">${it.toCall > 0 ? '<button data-a="fold" class="f">BỎ BÀI</button><button data-a="call" class="c">THEO</button>' : '<button data-a="check" class="c">XEM</button>'}<button data-a="raise" class="r">TỐ</button></div></div>`;
+    wire(); p.querySelectorAll('.scAns button').forEach(b => b.onclick = () => {
+      const a = b.dataset.a, sc = LY.cham(it, a); it.kq = sc; LP.ls.set('lpLoi', JSON.stringify(LY.xong(soLoi(), it.id, sc, A.today()))); S(sc === 2 ? 'win' : sc === 1 ? 'chip' : 'fold');
+      p.innerHTML = dau + `<div class="scBody"><div class="scRes s${sc}"><i>${sc === 2 ? '✓' : sc === 1 ? '≈' : '✗'}</i><b>${sc === 2 ? 'Chuẩn!' : sc === 1 ? 'Chấp nhận được' : 'Chưa đúng'}</b></div>
+        <p class="scBest">Nên: <b>${NAME0(it.best)}</b></p><p class="scBest">Lần trước bạn chọn <b>${NAME0(it.did)}</b></p>
+        <p class="scWhy">${esc(it.why)}</p>
+        <div class="scBoard">${it.board.map(c => A.makeCard(c, 'md', true).outerHTML).join('')}</div><div class="scHole">${it.hole.map(c => A.makeCard(c, 'lg', true).outerHTML).join('')}</div>
+        <button class="gold scNext" id="scNext">${i + 1 < ds.length ? 'CÂU TIẾP ›' : 'XONG'}</button></div>`;
+      wire(); $('scNext').onclick = () => { S('tap'); i + 1 < ds.length ? luyen(ds, i + 1) : summary(load()); };
+    });
   }
   function wire() { const x = $('scX'); if (x) x.onclick = () => { S('tap'); close(); }; }
   function close() { $('scen').hidden = true; A.paintLobby(); }
