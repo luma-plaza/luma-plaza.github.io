@@ -11,7 +11,7 @@ let hong = 0, log = ''; const ok = (t, c, x) => { if (!c) hong++; console.log((c
 const web = http.createServer((q, r) => { const p = path.join(GOC, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': KIEU[p.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); }).listen(P + 2, '127.0.0.1');
 const wr = spawn(process.execPath, [WR, 'dev', '--port', String(SV), '--inspector-port', String(P + 1000), '--persist-to', KHO], { cwd: MAY_CHU, stdio: ['ignore', 'pipe', 'pipe'] }); wr.stdout.on('data', d => log += d); wr.stderr.on('data', d => log += d);
 const may = []; const don = () => { may.forEach(m => m.ch.kill()); try { process.platform === 'win32' ? execSync('taskkill /PID ' + wr.pid + ' /T /F', { stdio: 'ignore' }) : wr.kill(); } catch (e) {} web.close(); };
-setTimeout(() => { console.log('HỎNG  quá 150 giây'); don(); process.exit(1); }, 150000).unref();
+setTimeout(() => { console.log('HỎNG  quá 280 giây'); don(); process.exit(1); }, 280000).unref();
 async function mo(i, ls, w, h) {
   const cong = P + i, ch = spawn(CHROME, [...require('./cua-so.js')(i), '--mute-audio', `--host-resolver-rules=MAP 127.0.0.1:8787 127.0.0.1:${SV}`, '--remote-debugging-port=' + cong, '--user-data-dir=' + require('./cua-so.js').dir('lpban-'), '--no-first-run', 'about:blank'], { stdio: 'ignore' }), o = { ch }; may.push(o);
   let t; for (let k = 0; k < 80 && !t; k++) { await nghi(200); try { t = (await (await fetch('http://127.0.0.1:' + cong + '/json')).json()).find(x => x.type === 'page'); } catch (e) {} }
@@ -62,12 +62,13 @@ const di = (m, id) => m.js(`(()=>{if(!(${LUOT}))return 0;const b=document.getEle
       ok('đang trong ván: chip trên bàn chưa đổi, ví tạm đã trừ', await m.doi(`G.tipCho===${t0[1]}&&G.T.seats[0].stack===${t0[0]}&&JSON.parse(localStorage.lpOnSeat).chips===${con}`, 3000), await m.js(`[G.tipCho,G.T.seats[0].stack,localStorage.lpOnSeat]`));
       await m.js(`document.getElementById('aFold').click()`);
       const ghe = `G.online.state().V.players.findIndex(p=>p&&p.name===${JSON.stringify(ten)})`;
-      ok('ván xong: trừ đúng 1 BB, số trên ghế khớp', await m.doi(`G.tipCho===0&&G.T.seats[0].stack===${con}&&G.disp.stack[0]===${con}&&JSON.parse(localStorage.lpOnSeat).chips===${con}`, 3000), await m.js(`[G.tipCho,G.T.seats[0].stack,G.disp.stack[0]]`));
-      ok('máy người kia cũng hạ số chip', await k2.doi(`(()=>{const i=${ghe};return G.disp.stack[i]===${con}&&document.querySelector('#seat'+i+' .stk').textContent===G.api.tien(${con})})()`, 3000), await k2.js(`G.disp.stack[${ghe}]`));
+      for (let t = Date.now(); Date.now() - t < 60000 && await m.js('G.tipCho'); await nghi(300)) if (await k2.js(LUOT) === true) { await nghi(450); await di(k2, 'aFold'); }   // có người thứ ba thì người kia phải đánh nốt ván
+      ok('ván xong: trừ đúng 1 BB, số trên ghế khớp', await m.doi(`G.tipCho===0&&G.T.seats[0].stack===${con}&&G.disp.stack[0]===${con}&&JSON.parse(localStorage.lpOnSeat).chips===${con}`, 30000), await m.js(`[G.tipCho,G.T.seats[0].stack,G.disp.stack[0]]`));
+      ok('máy người kia cũng hạ số chip', await k2.doi(`(()=>{const i=${ghe};return G.disp.stack[i]===${con}&&document.querySelector('#seat'+i+' .stk').textContent===G.api.tien(${con})})()`, 10000), await k2.js(`G.disp.stack[${ghe}]`));
     }
     // 4. đánh vài ván nhanh rồi cùng all-in tới khi có người hết chip
     for (let v = 0; v < 6; v++) { m = await choLuot(20000); await nghi(420); await m.js(`document.getElementById(G.L.canCheck?'aCall':'aFold').click()`); await nghi(250); }
-    let het = null; for (let t = Date.now(); Date.now() - t < 45000 && !het;) { for (const x of AB) { if (await x.js(`!!document.getElementById('bustP')`)) het = x;
+    let het = null; for (let t = Date.now(); Date.now() - t < 100000 && !het;) { for (const x of AB) { if (await x.js(`!!document.getElementById('bustP')`)) het = x;
       await x.js(`(()=>{if(!(${LUOT}))return;__ws.filter(w=>/room/.test(w.url)).pop().send(JSON.stringify({t:'act',a:G.L.canRaise?{type:'raise',to:G.L.maxTo}:{type:G.L.canCheck?'check':'call'}}));G.int.cancelHero()})()`); } await nghi(350); }
     ok('hết chip: bảng Mua lại', !!het); if (!het) throw new Error('không ai hết chip'); ok('bảng hết chip chỉ bật sau khi lật đủ bài', await het.js(`!(G.disp.board.length>0&&G.disp.board.length<5)`)); await nghi(400); await het.anh('on-het-chip'); const w0 = await het.js('G.api.W().chips'); ok('một nút vàng, không bảng thứ hai', await het.js(`document.querySelectorAll('#stage>.panel').length===1&&document.querySelectorAll('#bustP .gold').length===1`));
     await het.js(`document.getElementById('bBuy').click()`); ok('mua lại: có chip, ví trừ đúng', await het.doi(`G.T&&G.T.seats[0].stack>0&&G.phien.mua===${mau * 2}&&G.api.W().chips===${w0 - mau}`, 12000), await het.js(`[${mau},${w0},G.phien.mua,G.phien.muc,G.api.W().chips,G.T.seats[0]&&G.T.seats[0].stack,G.online.state().connected,document.getElementById('bNhe').textContent]`));
@@ -76,6 +77,17 @@ const di = (m, id) => m.js(`(()=>{if(!(${LUOT}))return 0;const b=document.getEle
     for (const x of AB) { const r = await x.js(`(()=>{const h=JSON.parse(localStorage.lpHist||'[]');return {n:h.length,phien:G.phien.n,tk:G.api.W().prof.hands,lech:h.filter(v=>!v.r||Math.abs(G.tuaVan(v,v.r.e.length).st[0]-v.r.se[0][2]-v.net)>2).map(v=>[v.net,v.r&&v.r.se[0],v.r&&G.tuaVan(v,v.r.e.length).st]),lo:h.filter(v=>v.r&&!v.sd&&Object.keys(v.r.h).length>1).length}})()`); ok('lịch sử, thống kê đủ ván; xem lại khớp lãi lỗ', r && r.n > 1 && r.phien === r.tk && r.n === r.tk && !r.lech.length, r); }
     // 6. rời bàn: tổng kết phiên, ví khớp
     await A.js(`G.onlineLeave()`); ok('rời bàn: Tổng kết phiên', await A.doi(`!!document.querySelector('.tpP')`, 4000)); await nghi(400); await A.anh('on-tong-ket'); ok('ví sau phiên = 50.000 cộng lãi lỗ', await A.js(`(()=>{const t=document.querySelector('.tpS').textContent,l=G.api.W().chips-50000;return t===(l>0?'+':l<0?'−':'±')+G.api.fmt(Math.abs(l))})()`), await A.js(`[document.querySelector('.tpS').textContent,G.api.W().chips]`));
+    // 7. bàn offline: bấm Tip rồi mời bạn giữa ván, bàn chuyển lên online: Tip vẫn phải bị trừ
+    await A.js(`(()=>{document.querySelectorAll('.panel').forEach(p=>p.remove());G.api.startSession('cash',LP_MODES.CASH[0],5000)})()`);
+    const TOI = `!!(G.mode==='cash'&&document.getElementById('seat0').classList.contains('turn')&&!document.getElementById('actions').classList.contains('off'))`;
+    ok('bàn offline: tới lượt', await A.doi(TOI, 40000)); await nghi(450);
+    const t7 = await A.js(`[G.api.W().chips,G.T.seats[0].stack,G.T.bb]`);
+    await A.js(`(()=>{document.getElementById('dTip').click();document.querySelector('#tipPick [data-m="1"]').click()})()`);
+    ok('mời bạn giữa ván', await A.js(`(()=>{const i=G.T.seats.findIndex((x,k)=>k&&!x);if(i<0)return false;G.seatMenu(i);const b=document.querySelector('#seatMenu [data-a=friend]');if(!b)return false;b.click();return true})()`));
+    await A.js(`document.getElementById('aFold').click()`);
+    ok('bàn chuyển lên online', await A.doi(`G.mode==='online'&&G.online.state().me>=0&&!!localStorage.lpOnSeat`, 90000), await A.js(`JSON.stringify([G.mode,G.T&&G.T.hand&&G.T.hand.done,!!G.goOnline,G.quit,G.online.state().me,localStorage.lpOnSeat||null])`));
+    const s7 = await A.js(`[G.api.W().chips,JSON.parse(localStorage.lpOnSeat).chips]`);
+    ok('chuyển bàn: ví cộng chip trên bàn hụt đúng một lần Tip', s7[0] + s7[1] === t7[0] + t7[1] - t7[2], { truoc: t7, sau: s7 });
   } catch (e) { ok('hỏng giữa chừng', false, e.message); }
   don(); await nghi(700); try { fs.rmSync(KHO, { recursive: true, force: true, maxRetries: 5 }); } catch (e) {} console.log(hong ? hong + ' HỎNG' : 'TẤT CẢ ĐẠT'); process.exit(hong ? 1 : 0);
 })();

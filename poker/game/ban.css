@@ -8,6 +8,9 @@
 html body #stage #dTip:not(#_){top:calc(151px - .3 * var(--d))!important}
 html body #stage #dTip[hidden]:not(#_){display:none!important}   /* online: máy chủ cũ, giải, người xem */
 #tipPick{top:calc(228px - .3 * var(--d))}
+/* quạt nút bên trái hoặc bảng trò chuyện mở ra đè hàng tố nhanh: trong lúc đó cất hàng này (bài và ba nút chính vẫn nguyên) */
+#table:has(#tSide.open,#chatP.on) #quickBet{visibility:hidden}
+html body #table:has(#chatP.on) #coach{visibility:hidden}
 #heroArc{top:calc(704px - var(--d))}
 #meter{top:calc(766px - var(--d))}
 #stage #coach{top:calc(684px - var(--d))}

@@ -426,6 +426,8 @@
     let r = null; try { r = await api('/room', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode, room: room.id, bots }) }); } catch (e) {}
     if (!r || !r.code) { offline(); G.quit = false; I.loop(); return; }
     const info = { mode, cfg: Object.assign({ name: room.name, fee: room.fee, buyMin: room.buyMin, buyMax: room.buyMax }, room) };
+    // Tip bấm giữa ván ở bàn offline còn chờ trừ (app.js trừ sau ván, nhưng chuyển bàn thì bỏ qua bước đó): trừ ở đây
+    if (mode === 'cash' && G.tipQ) { T.seats[HERO].stack -= Math.min(T.seats[HERO].stack, G.tipQ); G.tipQ = 0; }
     let buy = null;
     if (mode === 'cash') { // chip đang ở bàn offline mang sang bàn online (máy chủ giới hạn trong mức mua vào; phần dư về ví)
       const st = T.seats[HERO].stack; T.seats[HERO].stack = 0; credit(st); LP.ls.del('lpSeat');

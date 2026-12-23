@@ -102,7 +102,7 @@ html body #stage #dlLai:disabled:not(#_#_#_#_){opacity:.35}
 
 /* ---------- trang Mini ở sảnh: hai tấm mời, hình nổi thẳng trên cảnh, không khung ---------- */
 #miniList{gap:8px!important}
-html body #stage .mnMoi:not(#_#_#_#_){position:relative;display:block;flex:none;width:100%;height:calc((var(--sh) - 372px)/2);min-height:240px;max-height:330px;padding:0;background:none!important;border:0!important;box-shadow:none!important;text-align:left;overflow:visible}
+html body #stage .mnMoi:not(#_#_#_#_){position:relative;display:block;flex:none;width:100%;height:calc((var(--sh) - 372px)/2);min-height:200px;max-height:330px;padding:0;background:none!important;border:0!important;box-shadow:none!important;text-align:left;overflow:visible}
 .mnMoi::before{content:'';position:absolute;inset:6% -30px 0;background:radial-gradient(50% 50% at 36% 52%,rgba(18,4,30,.82),rgba(18,4,30,.5) 55%,transparent);pointer-events:none}
 .mGuess .mnChu{width:186px}.mGuess .mnChu small{text-wrap:balance}.mGuess .mnHinh{transform:translateX(-4px) scale(.8);transform-origin:100% 50%}
 .mnHinh{position:absolute;right:2px;top:50%;width:225px;height:240px;margin-top:-120px}
