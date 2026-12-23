@@ -136,7 +136,57 @@ test('Cuồng ăn: đầy thanh thì 6 giây nuốt được con lớn hơn, tr�
   chay(g, V.CUONG_T - .2); T(g.cuongT > 0); chay(g, .4); T.strictEqual(g.cuongT, 0); T.strictEqual(e(g, 'hetCuong'), 1); T(!V.anDuoc(g, {k: 'dia', L: 94})); T(g.me.mien > 0);
 });
 
+/* ---------- mảnh mồi, điểm, cách cá dữ săn ---------- */
+/* cú lao trúng miệng từ bên trái; chạy tới đúng bước trúng thì dừng */
+const bjDop = (g, k = 'chinh') => { tha(g, k, g.me.x - V.CA[k].L[0] * .4 - g.me.L * .42 - 30, g.me.y, {m: 'lao', mt: .26, ax: 1, ay: 0}); for (let i = 0; i < 12 && !e(g, 'dop'); i++) buoc(g); T.strictEqual(e(g, 'dop'), 1, 'không trúng'); };
+test('Bị đớp: rơi 20% lượng mồi của bậc (không quá số đang có) thành 5 mảnh, mất chuỗi, thanh Cuồng ăn còn nửa', () => {
+  for (const [no, mat] of [[200, V.BAC[2].can * .2], [10, 10]]) {
+    const g = sach(2); Object.assign(g, {no, chuoi: 7, chuoiT: 9, cuong: .6}); bjDop(g);
+    T(Math.abs(g.no - (no - mat)) < 1e-9, 'còn ' + g.no); T.deepStrictEqual([g.chuoi, g.cuong], [0, .3]); T.strictEqual(g.manh.length, 5); for (const q of g.manh) T(Math.abs(q.v - mat * .16) < 1e-9, 'mảnh đáng ' + q.v);
+  }
+});
+test('Mảnh mồi: 0,6 giây đầu chưa nhặt được, sau đó nhặt lại được; quá 5,5 giây thì tan', () => {
+  const manh = (g, dx) => g.manh.push({x: g.me.x + dx, y: g.me.y, vx: 0, vy: 0, t: 5.5, v: 7});
+  const g = sach(2); manh(g, 0); chay(g, .5); T.deepStrictEqual([g.no, g.manh.length], [0, 1]); chay(g, .2); T.deepStrictEqual([g.no, g.manh.length, e(g, 'manh')], [7, 0, 1]);
+  const h = sach(2); manh(h, 500); chay(h, 5.3); T.strictEqual(h.manh.length, 1); chay(h, .4); T.deepStrictEqual([h.no, h.manh.length], [0, 0]);
+});
+test('Điểm một miếng: chuỗi thêm 10% mỗi nấc (kịch ở 21), Cuồng ăn gấp đôi, tầng sâu đáng hơn', () => {
+  const diem = (chuoi, o, y = 900) => { const g = sach(2); Object.assign(g, {chuoi, chuoiT: 1}, o); g.me.y = y; datCam(g, g.z); oMieng(g, 'tep'); buoc(g, .001); return g.diem; };
+  T.deepStrictEqual([diem(0), diem(10), diem(20), diem(50), diem(10, {cuongT: 5})], [10, 20, 30, 30, 40]);
+  T.deepStrictEqual([diem(0, {}, 2000), diem(0, {}, 3400), diem(0, {}, 4800)], [12, 13, 15]);      // tầng 2, 3, 4 (làm tròn từ 11,5 · 13 · 14,5)
+});
+test('Mồi ngắn dưới 0,2 lần mình chỉ tính 40% vào thanh Lớn', () => {
+  const no = b => { const g = sach(b); oMieng(g, 'tep'); buoc(g, .001); return g.no; };
+  T.strictEqual(no(1), V.CA.tep.v); T(Math.abs(no(3) - V.CA.tep.v * .4) < 1e-9, 'bậc 3 được ' + no(3));
+});
+test('Cá dữ đuổi quá 7 giây không tới được thì bỏ cuộc, nghỉ', () => {
+  const g = sach(1), f = tha(g, 'vang', g.me.x - 200, g.me.y), giu = () => Object.assign(f, {x: g.me.x - 200, y: g.me.y});
+  chay(g, 6.5, giu); T.strictEqual(f.m, 'san'); chay(g, 1, giu); T.strictEqual(f.m, 'nghi'); T.strictEqual(e(g, 'haMieng'), 0); T.strictEqual(e(g, 'lao'), 0);
+});
+test('Nhiều nhất hai con săn cùng lúc, hai con gần nhất', () => {
+  const g = sach(3), ds = [[-400, 0], [420, 0], [0, -450], [0, 480]].map(([dx, dy]) => tha(g, 'nhong', g.me.x + dx, g.me.y + dy)); buoc(g);
+  T.deepStrictEqual(ds.map(f => f.m === 'san'), [true, true, false, false]);
+});
+test('Đang còn miễn đòn hơn 1 giây thì cá dữ chưa săn', () => {
+  const g = sach(3), f = tha(g, 'nhong', g.me.x - 400, g.me.y); g.me.mien = 2; chay(g, .9); T.strictEqual(f.m, 'di'); chay(g, .3); T.strictEqual(f.m, 'san');
+});
+test('Cuồng ăn vừa bùng lên: cá dữ thành mồi thôi há miệng ngay, cá mập thì không thôi', () => {
+  const g = sach(2); g.cuong = .999; const a = tha(g, 'vang', g.me.x + 300, g.me.y, {m: 'ha', mt: .5, ax: -1, ay: 0}), b = tha(g, 'map', g.me.x - 500, g.me.y, {m: 'ha', mt: .5, ax: 1, ay: 0}); oMieng(g, 'tep');
+  buoc(g, .001); T.strictEqual(e(g, 'cuong'), 1); T.deepStrictEqual([a.m, b.m], ['di', 'ha']);
+});
+test('Lướt không kéo tay thì phóng theo hướng mũi', () => {
+  for (const dir of [1, -1]) { const g = sach(2), x = g.me.x; g.me.dir = dir; T(V.luot(g, 0, 0)); chay(g, .2); T((g.me.x - x) * dir > 30, 'hướng ' + dir + ' đi được ' + (g.me.x - x).toFixed(0)); }
+});
+test('Hóa Vua: cá mập thành mồi, ăn không tính vào thanh Lớn hay Cuồng ăn', () => {
+  const {g} = deVua(); oMieng(g, 'map'); buoc(g, .001); T.deepStrictEqual([g.soAn, g.no, g.cuong], [1, 0, 0]); T(g.diem > 0);
+});
+
 /* ---------- Chúa vực ---------- */
+test('Chúa vực: điểm 1500 mỗi lần cắn, hạ được thêm 6000 và 1500 mỗi tim còn lại', () => {
+  const {g, b} = deVua(); g.tim = 1; const d = [];
+  for (let i = 0; i < 3; i++) { const truoc = g.diem; Object.assign(b, {m: 'met', mt: 9}); can(g, b); d.push(g.diem - truoc); }
+  T.deepStrictEqual(d, [1500, 1500, 1500 + 6000 + g.tim * 1500]); T.strictEqual(g.tim, 3);
+});
 test('Chúa vực: chỉ cắn được đuôi lúc nó mệt; cắn lúc khác hay cắn vào thân thì không', () => {
   for (const m of ['di', 'den', 'ha', 'lao', 'giat']) { const {g, b} = deVua(); Object.assign(b, {m, mt: 9, ax: -1, ay: 0}); can(g, b); T.strictEqual(b.mau, 3, 'cắn đuôi lúc ' + m); }
   for (const lech of [0, .2, .4, -.1]) { const {g, b} = deVua(); Object.assign(b, {m: 'met', mt: 9}); miengToi(g, {x: b.x + b.L * lech, y: b.y}); buoc(g, .001); T.strictEqual(b.mau, 3, 'cắn thân ở ' + lech); T.strictEqual(g.tim, V.TIM); }
@@ -198,6 +248,13 @@ test("Cuồng ăn 90 giây: hết giờ là st='thang'; không lên bậc 6; tha
   const g = van({che: 'cuong'}); let t = 0; while (g.st !== 'thang' && t < 100) { if (g.st === 'loai') V.chonLoai(g, g.chon[0]); g.me.mien = 9; V.step(g, DT); t += DT; } T(Math.abs(g.t - 90) < .1, 't=' + g.t); T.strictEqual(g.han, 0); T.strictEqual(e(g, 'hetGio'), 1); const a = JSON.stringify(g); V.step(g, DT); T.strictEqual(JSON.stringify(g), a);
   const h = sach(5, 'nhong', {che: 'cuong'}); h.no = V.canCua(h) * 3; chay(h, 1); T.deepStrictEqual([h.st, h.bac, h.vua], ['play', 5, 0]); T(!h.ca.some(f => f.k === 'vuc')); T(Math.abs(h.no - V.canCua(h)) < 1e-9);
   const thanh = o => { const q = sach(2, 'guppy', o); oMieng(q, 'tep'); buoc(q, .001); return q.cuong; }; T(Math.abs(thanh({che: 'cuong'}) / thanh() - 2.2) < 1e-9);
+});
+test('Cuồng ăn 90 giây: bị đớp lúc còn dưới 5 giây thì đồng hồ không âm, ván xong ở bước sau', () => {
+  const g = sach(2, 'guppy', {che: 'cuong'}); g.han = 3; bjDop(g); T.strictEqual(g.han, .01); buoc(g); T.deepStrictEqual([g.st, g.han, g.tim, e(g, 'hetGio')], ['thang', 0, 3, 1]);
+});
+test('Thử thách ngày: kỷ lục tính riêng từng ngày', () => {
+  const s = V.docLuu(), ghi = (diem, d) => { const r = V.ghi(s, {che: 'ngay', st: 'thua', bac: 1, diem, t: 60}, d); return [r.kyLuc, r.best]; };
+  T.deepStrictEqual([ghi(500, 'a'), ghi(300, 'a'), ghi(100, 'b')], [[true, 500], [false, 500], [true, 100]]); T.strictEqual(s.best, 0);
 });
 test('Thử thách ngày: ngayCua trả {seed, luat}, cùng ngày thì như nhau, bốn ngày liền đủ bốn luật', () => {
   const a = V.ngayCua('2026-12-23'); T.deepStrictEqual(a, V.ngayCua('2026-12-23')); T(Number.isInteger(a.seed) && a.seed > 0 && V.LUAT.includes(a.luat));
