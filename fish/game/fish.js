@@ -914,7 +914,7 @@
     }
   });
 
-  // ---------- CỬA VÀO: Nuôi cá và Giữ Rạn ngang hàng. Vào thẳng bể: ?vao=be. Khung xem bạn chơi và bản thử ?mau=1 bỏ qua cửa ----------
+  // ---------- CỬA VÀO: Nuôi cá, Vua Rạn, Giữ Rạn ngang hàng. Vào thẳng bể: ?vao=be. Khung xem bạn chơi và bản thử ?mau=1 bỏ qua cửa ----------
   const cua = $('cua');
   function moCua() { document.body.classList.add('dangCua'); cua.hidden = false; cua.className = ''; veCua(); }
   function vaoBe(nhanh) {
@@ -924,8 +924,10 @@
     cua.className = 'vao'; setTimeout(xong, 560);
   }
   $('cuaNuoi').onclick = () => { if (cua.className) return; tieng('quay'); vaoBe(); };
-  $('cuaVua').onclick = () => { if (!cua.className) LumaScene.go('vua.html'); };
-  $('cuaRan').onclick = () => { if (!cua.className) LumaScene.go('ran.html'); };
+  const lan = (lop, url) => { if (cua.className) return; if (!options.calm && !matchMedia('(prefers-reduced-motion: reduce)').matches) { cua.className = lop; LumaScene.prep(url); } tieng('quay'); setTimeout(() => LumaScene.go(url), cua.className ? 260 : 0); };      // cảnh lặn tới chỗ vừa chạm một nhịp rồi nước mới phủ lên
+  $('cuaVua').onclick = () => lan('lanVua', 'vua.html');
+  $('cuaRan').onclick = () => lan('lanRan', 'ran.html');
+  addEventListener('pageshow', e => { if (e.persisted) cua.className = ''; });
   $('veCua').onclick = e => { e.preventDefault(); if (!window.LumaXem) moCua(); };
   if (window.LumaBack) LumaBack.the = luiThe;
   if (window.LumaBack) LumaBack.dung = () => document.body.classList.contains('dangCua') ? '' : 'be';      // sang game khác rồi lùi về thì đứng lại đúng trong bể

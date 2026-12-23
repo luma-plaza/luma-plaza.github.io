@@ -79,11 +79,12 @@
         <button id="openOptions"><img class="ni" src="img/nav-gear.webp" alt="">Cài đặt</button>
       </nav>
     </main>
-    <!-- Cửa vào: hai chế độ ngang hàng, chạm nửa nào vào chế độ đó -->
+    <!-- Cửa vào: một vùng biển liền. Cảnh (.cuaBien) nằm dưới, ba nút trong suốt chia nhau mặt nước; chạm đâu thì cảnh lặn tới đó -->
     <section id="cua" aria-label="Chọn chế độ">
-      <button class="cuaO cuaRan" id="cuaRan"><span class="cuaNen"></span><span class="cuaChu"><b>Giữ Rạn</b><small>Nhặt ngọc, bắn thú dữ</small><em id="cuaRanTin"></em></span></button>
-      <button class="cuaO cuaVua" id="cuaVua"><span class="cuaNen"></span><span class="cuaChu"><b>Vua Rạn</b><small>Cá lớn nuốt cá bé</small><em id="cuaVuaTin"></em></span></button>
-      <button class="cuaO cuaNuoi" id="cuaNuoi"><span class="cuaNen"></span><span class="cuaCa" id="cuaCa" aria-hidden="true"></span><span class="cuaChu"><b>Nuôi cá<i class="tkDoi" id="cuaDoi" hidden></i></b><small>Cho ăn, cá lớn thì bán lấy Vàng</small><em id="cuaNuoiTin"></em></span></button>
+      <div class="cuaBien" aria-hidden="true"><i class="cuaNang"></i><span class="cuaCa" id="cuaCa"></span><img class="cuaDan" src="cua/dan.webp" alt="" draggable="false"><img class="cuaTo" src="cua/vua-ca.webp" alt="" draggable="false"><img class="cuaMap" src="ran/map.webp" alt="" draggable="false"><i class="cuaBot"></i><i class="cuaToi"></i></div>
+      <button class="cuaO cuaNuoi" id="cuaNuoi"><span class="cuaChu"><b>Nuôi cá<i class="tkDoi" id="cuaDoi" hidden></i></b><small>Cho ăn, cá lớn thì bán lấy Vàng</small><em id="cuaNuoiTin"></em></span></button>
+      <button class="cuaO cuaVua" id="cuaVua"><span class="cuaChu"><b>Vua Rạn</b><small>Cá lớn nuốt cá bé</small><em id="cuaVuaTin"></em></span></button>
+      <button class="cuaO cuaRan" id="cuaRan"><span class="cuaChu"><b>Giữ Rạn</b><small>Nhặt ngọc, bắn thú dữ</small><em id="cuaRanTin"></em></span></button>
       <header class="cuaDau">
         <a class="rBack" href="../index.html" aria-label="Về LUMA Plaza"><svg class="pzI" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg><span>Plaza</span></a>
         <img class="cuaLogo" src="img/logo.webp" alt="LUMA REEF">

@@ -33,7 +33,7 @@ html body.vuaB #stage #hud button{width:46px;height:46px;padding:0;display:grid;
 /* màn phủ */
 .vuaB #man{position:absolute;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(64px + var(--sat)) 22px calc(22px + var(--sab));text-align:center;text-shadow:var(--bong);background:#020d18d0}
 .vuaB #stage:not([data-man=choi]) #man{display:flex;animation:vuaMo .25s}
-.vuaB #stage[data-man=chon] #man{justify-content:flex-end;gap:8px;background:linear-gradient(#02081800 40%,#020818b0 58%,#020818 74%),url(../vua/hero.webp) center top/100% auto no-repeat #020818}
+.vuaB #stage[data-man=chon] #man{justify-content:flex-end;gap:8px;background:linear-gradient(#02081800 48%,#02081878 66%,#020818b8),url(../vua/hero.webp) 20% center/cover #020818}
 .vuaB #stage:is([data-man=loai],[data-man=het]) #man{background:#020d18e8}
 .vuaB h1{margin:0;font:800 42px/1.05 var(--display);color:#ffeeb8}
 .vuaB h2{margin:0;font:800 23px/1.15 var(--display);color:#ffeeb8}
