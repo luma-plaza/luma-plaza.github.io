@@ -2,10 +2,11 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 23/12/2026, bởi Claude; web `lpz-v369`, Card `lp-v162`; máy chủ `6302a6be`, bản liền trước `9d17fa21`)
+## Hiện tại (cập nhật 23/12/2026, bởi Claude; web `lpz-v370`, Card `lp-v163`; máy chủ `6302a6be`, bản liền trước `9d17fa21`)
 
 - **Mục tiêu đang theo**: nghe Sếp chơi thử bản `lpz-v361` rồi chỉnh. Mục tiêu lớn: `docs/KE-HOACH-AAA.md`. Phiên Opus điều hành, việc model nhỏ làm tốt thì giao phiên phụ Sonnet.
-- **Xong trên nhánh `reef-cuu-ho`, CHƯA lên web, `lpz-v370`** (máy chủ không đổi):
+- **Lên web 23/12, `lpz-v370`** (Card `lp-v163`; máy chủ giữ nguyên):
+  - **Kho ngoại tuyến** (phiên Bonbon): lên bản mới thì kho cũ được dọn sạch, không sót kho rỗng.
   - **Cửa vào Reef**: mở game ra màn chia đôi, nửa trên Nuôi cá, nửa dưới Giữ Rạn (`#cua` trong `fish/index.html`, `moCua`/`vaoBe`/`veCua` ở `fish.js`). Back trong bể hoặc ở chọn màn Giữ Rạn thì về cửa, Back ở cửa về sảnh. `?vao=be` vào thẳng bể (bài thử dùng). Ảnh cá `fish/sprites/cua/`.
   - **Nhãn bể**: số đỏ báo cá đói, icon đơn giao được, icon Vàng khi có cá bán được.
   - Kiểm: `node tools/xem-reef.js <ảnh> cua|bao 360|390|412 [en|trong]`, `thu-back` fish, fish-cua, fish-ran, `thu-xem` fish và ran. `thu-nhan-giu` đang hỏng ở phần Bonbon (bài thử chưa theo màn chọn chế độ mới của Bonbon), không liên quan Reef.
@@ -50,7 +51,7 @@
   8. Tệp nạp bằng `import`/chuỗi trong mã (`sanh3d/thu.js`, `phong.js`, `do-vat.js`, `poker/game/chat.js`) thì `bump.py` không tăng hộ, sửa `?v=` bằng tay.
   9. `game.css` có nhiều `@keyframes` trùng tên, cái sau đè cái trước (`tipIn` từng làm thẻ người chơi lệch trái): đặt tên riêng.
   10. Nút mang id `lSet` bị `poker/game/skin.js` xóa ruột: đừng dùng lại id đó. Nút vẽ lại đúng lúc đang chạm thì mất cú chạm: chỉ thay `innerHTML` khi nội dung đổi.
-  11. `thu-offline` đôi khi báo hỏng 2 mục "dọn bản cũ" vì `sw.js` cũ mở lại tên kho cũ và để sót một kho rỗng (0 tệp). Không ảnh hưởng người chơi, chưa sửa.
+  11. `sw.js`, `poker/sw.js`: ngoài lúc cài, đừng gọi `caches.open(BAN)` khi chưa hỏi `caches.has`, vì nó tự tạo lại kho đã dọn. Đã sửa từ bản `lpz-v370`, `lp-v163`. Thử từ bản cũ lên bản mới: `TU=origin/master node tools/thu-offline.js`.
   12. `thu-xem`: chạy riêng từng mục Bonbon, mục sau sẽ nối ván dở của mục trước.
 - **Đọc thêm khi cần**: `docs/KE-HOACH-SHOP.md`; Rank, Bonbon, Reef, nợ cũ: đầu `docs/LICH-SU-TRANG-THAI.md`.
 

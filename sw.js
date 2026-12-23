@@ -48,13 +48,17 @@ const CORE = ['./', 'index.html', 'sanh3d/index.html', 'sanh3d/sanh3d.js', 'sanh
   'img/i6-chest.webp', 'img/i6-vault.webp', 'img/i6-friends.webp', 'swim/img/logo.webp', 'img/i6-calendar.webp', 'img/i6-gift.webp', 'img/i6-gear.webp', 'img/i6-profile.webp', 'img/i6-lobby.webp'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(BAN).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 // Plaza (lpz-v…) và Card (lp-v…) chung một địa chỉ web nên chung chỗ lưu: chỉ dọn bản cũ của mình; đọc kho của mình trước, mất mạng mới mượn kho bên kia (Card dùng chung kit/)
-const tim = (r, o) => caches.open(BAN).then(c => c.match(r, o)), muon = r => tim(r, { ignoreSearch: true }).then(h => h || caches.match(r, { ignoreSearch: true })).then(h => h || Response.error());
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== BAN && !k.startsWith('lp-v')).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+// Chỉ lúc cài mới được tạo kho. caches.open tự tạo kho nếu thiếu: bản cũ còn trả lời vài yêu cầu sau khi bản mới đã dọn thì sẽ sót lại một kho rỗng
+const tim = (r, o) => caches.match(r, Object.assign({ cacheName: BAN }, o)), muon = r => tim(r, { ignoreSearch: true }).then(h => h || caches.match(r, { ignoreSearch: true })).then(h => h || Response.error());
+// mở trang thì dọn kho của các bản CŨ HƠN; kho số lớn hơn là bản mới đang cài, không được đụng
+const so = k => +((/^lpz-v(\d+)$/.exec(k) || [])[1] || NaN), don = () => caches.keys().then(ks => Promise.all(ks.filter(k => so(k) < so(BAN)).map(k => caches.delete(k)))).catch(() => {});
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== BAN && !k.startsWith('lp-v')).map(k => caches.delete(k)))).then(() => self.clients.claim())); setTimeout(don, 4000); });      // dọn thêm một lượt: bản cũ có thể vừa kịp mở lại kho đúng lúc bị xóa
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== location.origin || r.headers.has('range')) return;   // nhạc/video xin từng đoạn (Range): để trình duyệt tự lấy
   const code = /\.(html|js|css|json|webmanifest)$/.test(u.pathname) || u.pathname.endsWith('/');
-  const put = res => { if (res && res.ok && res.type === 'basic') { const c = res.clone(); caches.open(BAN).then(x => x.put(r, c)); } return res; };
+  const put = res => { if (res && res.ok && res.type === 'basic') { const c = res.clone(); caches.has(BAN).then(y => y && caches.open(BAN).then(x => x.put(r, c))).catch(() => {}); } return res; };
+  if (r.mode === 'navigate') e.waitUntil(don());
   if (code) e.respondWith(fetch(r).then(put).catch(() => muon(r)));
   else e.respondWith(tim(r).then(hit => hit || fetch(r).then(put).catch(() => muon(r))));
 });
