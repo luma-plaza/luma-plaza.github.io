@@ -2,6 +2,16 @@
 
 <!-- Mục mới nối vào ĐẦU tệp. -->
 
+## Đợt `lpz-v361` (23/12, dời từ TRANG-THAI)
+
+- **Đã lên web và máy chủ 23/12** (`lpz-v361`):
+  - **Swim đợt 2, 3**: Hành trình 30 màn (5 vùng, 3 sao mỗi màn, cá mập rượt ở màn 6, 12, 18, 24, 30), Săn ngọc 60 giây, ba bảng bạn bè mới (`nr`, `sn`, `sh`), nhiệm vụ, xem bạn chơi. Luật `swim/core/man.js`, hình `swim/game/man.js`, số đo ở `docs/KE-HOACH-SWIM-4.md`.
+  - **Card**: Tip người chia bài ở bàn online (người còn trong ván thì ván xong mới trừ), cỡ chữ về thang chung `--t1` đến `--t6`, sửa nút nhỏ, nút đè nhau, Tip bị sót khi chuyển bàn offline lên online.
+  - **Shop đợt 2, 3**: nội thất Đêm lam 720, Hoàng kim 1.800, vẹt 320, mèo 650 Vàng (`sanh3d/thu.js`); nhãn dán 110 và 280, bong bóng chat 40, 110, 120 (`img/stk/`, vẽ bằng `tools/ve-nhan-dan.js`).
+  - **Reef**: cá bơi vòng sau cầu, thấy qua lòng vòm (`quaCau` trong `fish/game/scene.js`). **Bạn bè**: nút xem hết ô nền, thông báo bạn online không chồng lên bảng đang mở.
+  - Đã kiểm: đủ các bài trong `npm test`, `thu-card-online`, `thu-shop`, `thu-chat`, `thu-xem`, `thu-back`, `thu-offline`, `dem-nut-vang` ở 360.
+  - Chưa thử: điện thoại thật, đăng nhập Google thật.
+
 ## Trạng thái lúc `lpz-v360` (23/12, sáng)
 
 - **Card vòng 2 (đợt 0 đến 6)** đã gộp vào `master` và lên web cùng máy chủ 23/12 (`docs/KE-HOACH-CARD-2.md`). `docs/KE-HOACH-CARD-2.nhap-22-12.md` là bản nháp cũ chưa theo dõi, Sếp không cần thì xóa.
