@@ -25,7 +25,7 @@
       '#flBanner button.go{width:auto;min-width:56px;padding:0 8px;font:800 17px/1 "Be Vietnam Pro",sans-serif}#flBanner.inv small{color:#4fe08a}#flBanner svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}';
     document.head.appendChild(s);
   }
-  var GN = { blocks: 'LUMA BLOCKS', reef: 'LUMA REEF', swim: 'LUMA SWIM', poker: 'LUMA CARD', bonbon: 'LUMA BONBON' }, PG = (location.pathname.match(/\/(fish|blocks|swim|poker|bonbon)\//) || [])[1] || 'plaza';
+  var GN = { blocks: 'LUMA BLOCKS', reef: 'LUMA REEF', swim: 'LUMA SWIM', poker: 'LUMA CARD', bonbon: 'LUMA BONBON', roe: 'LUMA ROE' }, PG = (location.pathname.match(/\/(fish|blocks|swim|poker|bonbon|roe)\//) || [])[1] || 'plaza';
   if (PG === 'fish') PG = 'reef';
   function T(x) { return window.LpT ? LpT(x) : x; }
   function doing(f) {
@@ -90,14 +90,15 @@
   // thống kê công khai cho bạn bè xem và Bảng điểm (khóa khớp STAT_KEYS ở server/src/friends.js)
   function stats() {
     try {
-      var P = window.LumaQuests ? LumaQuests.profile(localStorage, LumaQuests.localDay()) : null, c = P ? P.cur : {}, V = J('lpSharedWallet'), B = J('lpBlocksState'), S = J('lpSwimState'), N = J('lpBonbonState');
+      var P = window.LumaQuests ? LumaQuests.profile(localStorage, LumaQuests.localDay()) : null, c = P ? P.cur : {}, V = J('lpSharedWallet'), B = J('lpBlocksState'), S = J('lpSwimState'), N = J('lpBonbonState'), O = J('lpRoeState'), on = O.ngay || {};
       var r = B.records || {}, d = r.daily || {}, sw = S.daily || {}, bn = N.daily || {}, bt = N.tiem || {}, vs = B.vs || {};
       var ngay = function (x) { return parseInt(String(x).replace(/-/g, ''), 10) || 0; }, tong = function (a) { return (a || []).reduce(function (x, y) { return x + (y | 0); }, 0); };
       return { ph: c['poker.hand'] || 0, pw: c['poker.win'] || 0, pc: Math.floor(V.chips) || 0, gd: Math.floor(V.gold) || 0, bb: c['blocks.best'] || 0, bl: c['blocks.lines'] || 0, sb: c['swim.best'] || 0, sp: c['swim.pearls'] || 0,
         nr: Math.floor((c['swim.nr'] || 0) / 10), sn: c['swim.san'] || 0, sh: c['swim.sao'] || 0, rl: c['reef.level'] || 0, rs: c['reef.sold'] || 0, ad: P ? P.ach.done : 0, aa: P ? P.ach.all : 0,
         bm: ((B.best | 0) > 0 ? 1 : 0) | (r.sprint ? 2 : 0) | (r.ultra ? 4 : 0) | (d.started || d.done ? 8 : 0) | (tong(vs.w) + tong(vs.l) ? 16 : 0), sm: ((S.best | 0) > 0 ? 1 : 0) | (sw.started || sw.done ? 2 : 0),
         bs: r.sprint | 0, bu: r.ultra | 0, bd: d.done ? d.score | 0 : 0, by: d.done ? ngay(d.day) : 0, sd: sw.done ? sw.score | 0 : 0, sy: sw.done ? ngay(sw.day) : 0,
-        gv: (N.gio || {}).best | 0, hs: (N.ham || {}).best | 0, dt: tong((N.dau || {}).w), hd: bn.best | 0, hy: bn.best ? ngay(bn.day) : 0, ht: bt.wbest | 0, hw: bt.wbest ? ngay(bt.wk) : 0 };
+        gv: (N.gio || {}).best | 0, hs: (N.ham || {}).best | 0, dt: tong((N.dau || {}).w), hd: bn.best | 0, hy: bn.best ? ngay(bn.day) : 0, ht: bt.wbest | 0, hw: bt.wbest ? ngay(bt.wk) : 0,
+        rb: c['roe.best'] || 0, ro: c['roe.sao'] || 0, rd: on.done ? on.score | 0 : 0, ry: on.done ? ngay(on.day) : 0 };
     } catch (e) { return {}; }
   }
   var daGui = '';

@@ -14,15 +14,15 @@ Số ván mỗi ngày là giả định; mức thưởng, trần và giá đọc
 | Chăm, khoảng 2 giờ | 82 | 85 | 3% | 4 ngày | 22 ngày |
 | Cày hết trần | 147 | 160 | 9% | 2 ngày | 12 ngày |
 
-Phần lớn Vàng đến từ chơi game (trần 100 Vàng/ngày ở mỗi game Blocks, Swim, Bonbon, Sếp nâng từ 35 ngày 23/12; 40 Vàng lời ở phần nuôi cá của Reef, 60 ở Giữ Rạn). Nhiệm vụ, điểm danh, vòng quay và rank là phần thêm.
+Phần lớn Vàng đến từ chơi game (trần 100 Vàng/ngày ở mỗi game Blocks, Swim, Bonbon, ROE, Sếp nâng từ 35 ngày 23/12; 40 Vàng lời ở phần nuôi cá của Reef, 60 ở Giữ Rạn). Nhiệm vụ, điểm danh, vòng quay và rank là phần thêm.
 
 ## Nhiệm vụ
-- **Ngày:** 5 việc, mỗi game một việc. Việc nhẹ 2 Vàng, việc dài hoặc khó 3 Vàng; việc Card có thêm Chip. Xong 3 việc mở rương +2, xong 5 việc mở rương +3.
-- **Tuần:** 4 việc, thứ Hai đổi, tổng 24 Vàng: xong 12 việc ngày (8), Card (6 và 30.000 Chip), Blocks hoặc Swim (5), Reef hoặc Bonbon (5).
+- **Ngày:** 5 việc, mỗi game một việc; có 6 game nên mỗi ngày lần lượt nghỉ một game. Việc nhẹ 2 Vàng, việc dài hoặc khó 3 Vàng; việc Card có thêm Chip. Xong 3 việc mở rương +2, xong 5 việc mở rương +3.
+- **Tuần:** 4 việc, thứ Hai đổi, tổng 24 Vàng: xong 12 việc ngày (8), Card (6 và 30.000 Chip), Blocks hoặc Swim (5), Reef, Bonbon hoặc ROE (5).
 - Thưởng đã xong mà quên nhận được giữ lại, không mất khi sang ngày.
 
 ## Thành tựu
-64 mục, tổng 711 Vàng (trước 406), nhận một lần. Bằng khoảng 5% giá trị Shop Card. Mức theo công sức: làm quen 2, quen tay 5, chăm 10, giỏi 20, rất khó 30–40, rank 1 là 60.
+78 mục, tổng 893 Vàng, nhận một lần. Bằng khoảng 4% giá trị Shop Card. Mức theo công sức: làm quen 2, quen tay 5, chăm 10, giỏi 20, rất khó 30–40, rank 1 là 60.
 Trang Thành tích trong Card chỉ trả Chip, Vàng nhận ở Plaza. Trước đó 7 mục trả Vàng hai lần nếu nhận ở Plaza trước.
 
 ## Blocks: mọi chế độ đều có Vàng (Sếp duyệt 23/12)
@@ -64,6 +64,19 @@ Trần chung 100 Vàng/ngày. Chi tiết và số đo: `docs/KE-HOACH-BONBON-4.m
 | Khay câu đố | 1 mỗi câu, một lần |
 
 Giờ vàng và Hầm trả khoảng 1 Vàng/phút với người chơi vừa, nên chơi nhiều vẫn tới được trần. `mo-phong-vang.js` chưa tính các chế độ này.
+
+## LUMA ROE (23/12)
+Trần chung 100 Vàng/ngày. Mốc và thưởng đọc từ `roe/core/roe.js`.
+
+| Chế độ | Vàng |
+|---|---|
+| Vô tận | 4.000 / 10.000 / 18.000 / 28.000 / 40.000 / 60.000 điểm: 1 / 2 / 3 / 4 / 5 / 6 mỗi ván |
+| Thử thách ngày | gấp đôi Vô tận, tối đa 12, một lượt mỗi ngày |
+| Giải đố | 1 mỗi sao mới (30 màn, cả đời 90) |
+| Đấu bot | thắng Dễ / Vừa / Khó 2 / 3 / 5, thua 1, tối đa 5 trận mỗi ngày (phải tự làm nở từ 20 trứng) |
+
+Máy tự chơi Vô tận (`node roe/tools/mo-phong.js`, chưa đo với người thật): tay yếu khoảng 14.000 điểm, 2,1 Vàng một ván, 0,9 Vàng mỗi phút; tay vừa 38.700 điểm, 4,3 Vàng, 1,4 mỗi phút; tay giỏi 50.800 điểm, 5,1 Vàng, 1,5 mỗi phút. Có kỹ năng cá thì tay vừa được 0,9–1,8 Vàng mỗi phút (cao nhất Cá Vàng). Đấu bot tay vừa: thắng Dễ 21/24, Vừa 10/24, Khó 5/24 ván, mỗi ván khoảng 1–2 phút.
+Thành tựu 6 mục, 77 Vàng. `mo-phong-vang.js` mới cộng ROE vào trần lý thuyết, chưa tính vào bốn kiểu người chơi.
 
 ## Giữ nguyên
 Trần từng game, giá Shop, đổi Vàng ra Chip, điểm danh, vòng quay.

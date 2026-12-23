@@ -4,7 +4,7 @@
    Kiểm: B thấy đúng ván của A, trò chuyện, riêng, mời ra, tắt cho xem, theo A sang game khác, dữ liệu của B không đổi, bài úp không lọt ra. */
 const { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path'), http = require('http');
 const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'].find(fs.existsSync);
-const ANH = process.argv[2] || os.tmpdir(), MUC = (process.argv[3] || 'blocks,bonbon,fish,swim,poker').split(','), [W, H] = (process.argv[4] || '390x844').split('x').map(Number), API = 'http://127.0.0.1:8787';
+const ANH = process.argv[2] || os.tmpdir(), MUC = (process.argv[3] || 'blocks,bonbon,roe,fish,swim,poker').split(','), [W, H] = (process.argv[4] || '390x844').split('x').map(Number), API = 'http://127.0.0.1:8787';
 const nghi = ms => new Promise(r => setTimeout(r, ms)), GOC = path.join(__dirname, '..'), KIEU = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', wasm: 'application/wasm' };
 const P = 9900 + Math.floor(Math.random() * 60), CW = P + 100, U = 'http://127.0.0.1:' + CW + '/';
 const sv = http.createServer((q, r) => { let p = path.join(GOC, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith(path.sep)) p += 'index.html'; if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': KIEU[p.split('.').pop()] || 'application/octet-stream', 'Cache-Control': 'no-store' }); fs.createReadStream(p).pipe(r); }).listen(CW, '127.0.0.1');
@@ -39,6 +39,10 @@ const GAME = {
     for (let i = 0; i < 4; i++) { await a.doi(`!BONBON_DEBUG.busy`, 8000); await a.js(`(()=>{const D=BONBON_DEBUG,h=D.M.findMove(D.g);if(h)D.tryMove(h.a,h.b)})()`); await nghi(350); if (i === 1) await Promise.all([a.anh('bonbon-no-A'), b.anh('bonbon-no-B')]); }
     await a.doi(`!BONBON_DEBUG.busy`, 9000); await b.doi(F(`w=>!w.BONBON_DEBUG.busy`), 9000); await nghi(700);
     const k = `JSON.stringify([BONBON_DEBUG.g.cells,BONBON_DEBUG.g.score,BONBON_DEBUG.g.moves])`, x = await a.js(k), y = await b.js(F(`w=>w.eval(${JSON.stringify(k)})`)); ok('bàn kẹo hai máy giống nhau từng ô sau 4 nước', x === y && await a.js('BONBON_DEBUG.g.movesUsed') === 4, [await a.js('BONBON_DEBUG.g.movesUsed'), String(x).slice(0, 80), String(y).slice(0, 80)]); } },
+  roe: { url: 'roe/index.html', vao: b => b.js(`ROE_DEBUG.start({mode:'vt'})`), choi: async (a, b) => {
+    for (let i = 0; i < 4; i++) { await a.js(`ROE_DEBUG.ban(${-Math.PI / 2 + (i - 1.5) * .3})`); await nghi(900); if (i === 1) await Promise.all([a.anh('roe-ban-A'), b.anh('roe-ban-B')]); }
+    const k = `JSON.stringify([ROE_DEBUG.g.rows,ROE_DEBUG.g.score,ROE_DEBUG.g.shots])`; let x, y; for (let i = 0; i < 40; i++) { x = await a.js(k); y = await b.js(F(`w=>w.ROE_DEBUG&&w.ROE_DEBUG.g?w.eval(${JSON.stringify(k)}):null`)); if (x === y) break; await nghi(250); }
+    ok('bàn trứng, điểm và số lần bắn hai máy giống nhau', x === y && x[0] === '[' && await a.js('ROE_DEBUG.g.shots') === 4, [String(x).slice(-120), String(y).slice(-120)]); } },
   // hai chế độ mới của Bonbon: người xem thấy đúng đơn của khách, đúng bàn câu đố, cả sau khi hoàn tác
   tiem: { url: 'bonbon/index.html', vao: async a => { await a.js(`localStorage.setItem('lpBonbonState',JSON.stringify({v:1,levels:Object.fromEntries(BONBON_LEVELS.slice(0,9).map(l=>[l.id,1])),day:'',goldToday:0}));location.reload()`); await nghi(2500); await a.js(`BONBON_DEBUG.startTiem()`); }, choi: async (a, b) => {
     for (let i = 0; i < 4; i++) { await a.doi(`!BONBON_DEBUG.busy`, 9000); await a.js(`(()=>{const D=BONBON_DEBUG,h=D.M.hint(D.g);D.tryMove(h.a,h.b)})()`); await nghi(350); }

@@ -420,7 +420,7 @@ LpLang.add({
   "LUMA Plaza — Chính sách quyền riêng tư": "LUMA Plaza — Privacy Policy",
   "Cập nhật 22/12/2026 · LUMA Lab": "Updated 22 December 2026 · LUMA Lab",
   "Vàng": "Gold",
-  "LUMA Plaza gồm hai sảnh và năm game: LUMA CARD, LUMA REEF, LUMA BLOCKS, LUMA SWIM, LUMA BONBON. Trang này nói rõ game lưu gì, lưu ở đâu, ai xem được và cách xóa.": "LUMA Plaza has two lobbies and five games: LUMA CARD, LUMA REEF, LUMA BLOCKS, LUMA SWIM and LUMA BONBON. This page explains what the games store, where, who can see it and how to delete it.",
+  "LUMA Plaza gồm hai sảnh và sáu game: LUMA CARD, LUMA REEF, LUMA BLOCKS, LUMA SWIM, LUMA BONBON, LUMA ROE. Trang này nói rõ game lưu gì, lưu ở đâu, ai xem được và cách xóa.": "LUMA Plaza has two lobbies and six games: LUMA CARD, LUMA REEF, LUMA BLOCKS, LUMA SWIM, LUMA BONBON and LUMA ROE. This page explains what the games store, where, who can see it and how to delete it.",
   "Tóm tắt": "In short",
   "Không có tiền thật: không nạp tiền, không đổi thưởng, không chuyển Vàng hay Chip giữa người chơi.": "There is no real money: no top-ups, no cashing out, no transferring Gold or chips between players.",
   "Không quảng cáo, không công cụ theo dõi, không bán dữ liệu.": "No ads, no tracking tools, no selling of data.",
@@ -818,4 +818,12 @@ LpLang.add({
   "Bằng {0}": "Tied with {0}",
   "Kém {0} so với {1}": "{0} behind {1}",
   "Hơn {0} so với {1}": "{0} ahead of {1}",
+  // LUMA ROE
+  "Bắn trứng cá · Biển sâu": "Egg shooter · Deep sea",
+  "Bắn trứng cá dưới biển sâu: ghép ba trứng cùng màu cho nở, cắt chỗ bám cho rụng cả chùm. Vô tận, 30 màn giải đố, thử thách ngày và đấu bot (tối đa 100 Vàng mỗi ngày).": "Shoot fish eggs in the deep sea: match three of a color to hatch them, cut their hold to drop whole clusters. Endless, 30 puzzle levels, a daily challenge and bot duels (up to 100 Gold a day).",
+  "Giải đố": "Puzzle",
+  "Kỷ lục ROE {0}": "ROE best {0}",
+  "{0} sao Giải đố": "{0} Puzzle stars",
+  "Bắn trứng cá dưới biển sâu": "Shoot fish eggs in the deep sea",
+  "{0} ván · kỷ lục {1} điểm · {2} sao": "{0} games · best {1} points · {2} stars",
 });
