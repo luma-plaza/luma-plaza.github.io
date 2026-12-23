@@ -10,7 +10,7 @@ const Q = new URLSearchParams(location.search);
 const STAY = Q.has('stay');                       // ?stay: không chuyển trang, bay xong thì lùi ra (để thử)
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches && !Q.has('motion');
 const CU = Q.get('phong') === 'cu';                // ?phong=cu: xem lại phòng nướng sáng trước Đợt 3 (cũng là bản dự phòng khi phong.js không nạp được)
-let bayVao = '', phong = null, soiLan = 0;
+let bayVao = '', phong = null, bien = null, soiLan = 0;
 const SLOW = Number(Q.get('slow')) || 1;           // ?slow=6: làm chậm để quay/chụp kiểm
 
 /* ---------- bố cục phòng (mét, Y-lên; camera nhìn về -z) ---------- */
@@ -407,6 +407,7 @@ const bakedBy = {};
       if (mau) {
         const t0 = performance.now(); phong = await mau.dungPhong({renderer, scene, camera, STATIONS, room: gltf.scene, stationObjs, giuLai: [blocksScr, dailyScr], dong: {fishes, bonbonChand, gearSpin, luckyWheel, eventsStar}, motes, RW, Z_BACK, Z_FRONT}); if (Q.has('fps')) console.info('dung phong ' + Math.round(performance.now() - t0) + ' ms: ' + phong.moc.join(' · '));
         phong.noiThat(boNoiThat()); datThu();
+        try { bien = (await import('./bien-hieu.js?v=1')).dungBien({scene, env: phong.env, giau: phong.giau, Z_BACK}); datBien(); } catch (e) { console.warn('Không nạp được bien-hieu.js', e); }
         document.body.classList.add('dem'); Object.assign(TAGS, TAGS_DEM); refreshTags(); drawBlocksScreen(0);
       }
       document.body.classList.add('baked');
@@ -485,7 +486,7 @@ const hint = $('hint'); let hintGone = false; const hideHint = () => { if (!hint
 setTimeout(hideHint, 5000);
 
 /* ---------- camera ---------- */
-let mode = 'idle', anim = null, idleMix = 1, curBx = 0, curBy = 0;                 // idle | fly | out
+let tagSig = '', mode = 'idle', anim = null, idleMix = 1, curBx = 0, curBy = 0;                 // idle | fly | out
 const camPos = CAM_POS.clone(), camLook = CAM_LOOK.clone();
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const ease5 = t => t < .5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2;
@@ -584,6 +585,16 @@ const MAXDPR = Math.min(devicePixelRatio || 1, 2); let scale = Math.min(MAXDPR, 
 function resize() {
   const w = wrap.clientWidth, h = wrap.clientHeight; renderer.setPixelRatio(scale); renderer.setSize(w, h, false);
   camera.aspect = w / h; camera.updateProjectionMatrix();
+  datBien();
+}
+/* chữ LUMA PLAZA nằm giữa hai đường phào. Thanh trên che mất (màn thấp 360×640, máy có tai thỏ) thì đẩy cả cảnh xuống vừa đủ hở, tối đa 5,5% chiều cao vì đáy phòng còn trống; vẫn thiếu mới hạ chữ */
+function datBien() {
+  if (!bien) return; const w = wrap.clientWidth, h = wrap.clientHeight, che = $('top').getBoundingClientRect().bottom - wrap.getBoundingClientRect().top + 9, c = new THREE.PerspectiveCamera(BASE_FOV, w / h, .1, 80), q = v3();
+  c.position.copy(CAM_POS); c.lookAt(CAM_LOOK); c.updateMatrixWorld();
+  const dinh = y => (1 - q.set(0, y + bien.cao, bien.nhom.position.z).project(c).y) / 2 * h; let y = bien.y0;
+  const day = Math.round(Math.max(0, Math.min(h * .055, che - dinh(y))));
+  while (y > 4 && dinh(y) + day < che) y -= .04;
+  bien.nhom.position.y = y; if (day) camera.setViewOffset(w, h, 0, -day, w, h); else camera.clearViewOffset(); tagSig = '';
 }
 new ResizeObserver(resize).observe(wrap); resize();
 const fpsEl = $('fps'), showFps = Q.has('fps');
@@ -620,7 +631,7 @@ function frame(now) {
   curBx = (Math.sin(tt * .7) * .07 + tiltX) * idleMix;
   curBy = (Math.cos(tt * .5) * .05 - tiltY) * idleMix;
   camera.position.set(camPos.x + curBx, camPos.y + curBy, camPos.z); camera.lookAt(camLook);
-  if (phong) { phong.buoc(tt, dt, mode === 'fly' && bayVao === 'poker'); phong.sang(hlAmt, .75 + .25 * Math.sin(tt * 6)); if (thu) thu.buoc(dt, calm || reduced); soiLan = phong.veGuong(lite); }
+  if (phong) { phong.buoc(tt, dt, mode === 'fly' && bayVao === 'poker'); phong.sang(hlAmt, .75 + .25 * Math.sin(tt * 6)); if (thu) thu.buoc(dt, calm || reduced); if (bien) bien.buoc(tt, calm || reduced || lite); soiLan = phong.veGuong(lite); }
   renderer.render(scene, camera);
   placeTags();
   frames++; const dtm = now - (frame.p || now); acc += dtm; worst = Math.max(worst, dtm); frame.p = now;
@@ -723,7 +734,7 @@ const tagDot = {}, tagEls = {};
 const tagsBox = $('tags');
 for (const s of STATIONS) { const el = document.createElement('div'); el.className = 'tag'; el.dataset.st = s.id; tagsBox.appendChild(el); tagEls[s.id] = el; }
 function refreshTags() { for (const s of STATIONS) { const el = tagEls[s.id]; el.innerHTML = '<span class="gem"><svg viewBox="0 0 24 24"><path d="' + GLYPH[s.id] + '"/></svg>' + (tagDot[s.id] ? '<i class="dot">!</i>' : '') + '</span><b>' + TAGS[s.id][0] + '</b>'; } tagSig = ''; }
-let tagSig = '';
+
 refreshTags();
 function placeTags() {
   const r = cv.getBoundingClientRect(); const sig = camPos.x + ',' + camPos.y + ',' + camPos.z + ',' + camera.fov + ',' + r.width + ',' + hl; if (sig === tagSig) return; tagSig = sig;
