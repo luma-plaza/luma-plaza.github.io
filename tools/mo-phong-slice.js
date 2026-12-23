@@ -8,9 +8,9 @@ const { W, DT, G } = R;
    treGio: sai số canh giờ (giây, quả đang bay nên lệch giờ thành lệch chỗ)
    ne: xác suất để ý thấy gai trên đường chém và tránh · sot: xác suất lơ đãng một nhịp · gom: xác suất biết chọn hướng chém được nhiều quả · xoa: tốc độ xoa khi đánh trùm (px/giây) */
 const TAY = {
-  moi:  { ten: 'Mới',  phanXa: .55, lech: 30, nhip: 1.5, treGio: .07, ne: .55, sot: .12, gom: .1,  xoa: 500 },
-  vua:  { ten: 'Vừa',  phanXa: .38, lech: 19, nhip: 2.3, treGio: .045, ne: .82, sot: .05, gom: .45, xoa: 850 },
-  gioi: { ten: 'Giỏi', phanXa: .26, lech: 11, nhip: 3.2, treGio: .025, ne: .96, sot: .02, gom: .85, xoa: 1300 }
+  moi:  { ten: 'Mới',  phanXa: .55, lech: 30, nhip: 1.5, treGio: .07, ne: .55, sot: .12, gom: .1,  xoa: 500,  manh: .1,  nhanh: 0 },
+  vua:  { ten: 'Vừa',  phanXa: .38, lech: 19, nhip: 2.3, treGio: .045, ne: .82, sot: .05, gom: .45, xoa: 850,  manh: .4,  nhanh: .15 },
+  gioi: { ten: 'Giỏi', phanXa: .26, lech: 11, nhip: 3.2, treGio: .025, ne: .96, sot: .02, gom: .85, xoa: 1300, manh: .75, nhanh: .35 }
 };
 const DAI = 190, VUOT = .12, TAYDI = 1400, TRAN = 15 * 60;      // một nhát dài 190px trong 0,12 giây · ngón đưa sang chỗ mới 1400px/s · cắt ván ở 15 phút
 const HS = +process.env.HS || 1;      // nhân mọi sai số và phản xạ, để thử độ nhạy (HS=0.7 khéo hơn, HS=1.4 vụng hơn)
@@ -19,7 +19,7 @@ function choi(tay, seed, mode) {
   const T = Object.assign({}, TAY[tay]); T.phanXa *= HS; T.lech *= HS; T.treGio *= HS;
   const g = R.newGame({ seed, mode }); let k = (seed * 7919 + tay.length) % 2147483646 + 1;
   const rd = () => (k = k * 16807 % 2147483647) / 2147483647, chuan = () => Math.sqrt(-2 * Math.log(rd())) * Math.cos(2 * Math.PI * rd());
-  const thay = new Map(), kq = { rot: 0, gai: 0, trum: 0, ha: 0, tru: 0 };
+  const thay = new Map(), xet = new Set(), kq = { rot: 0, gai: 0, trum: 0, ha: 0, tru: 0 };
   let cho = 0, nhat = null, xoa = null, ngon = [W / 2, 200];
   while (!g.over && g.t < TRAN) {
     if (g.pha === 'chon') { R.endStroke(g); nhat = xoa = null; R.pick(g, Math.floor(rd() * g.chon.length)); continue; }
@@ -41,7 +41,7 @@ function choi(tay, seed, mode) {
 
     if (nhat) {                                          // đang đưa ngón tới hoặc đang vuốt
       if ((nhat.cho -= DT) > 0) continue;
-      const a = nhat.p, b = Math.min(1, a + DT / VUOT);
+      const a = nhat.p, b = Math.min(1, a + DT / (nhat.lau || VUOT));
       R.slash(g, nhat.x0 + nhat.dx * a, nhat.y0 + nhat.dy * a, nhat.x0 + nhat.dx * b, nhat.y0 + nhat.dy * b, DT); nhat.p = b;
       if (b >= 1) { R.endStroke(g); nhat = null; }
       continue;
@@ -52,11 +52,15 @@ function choi(tay, seed, mode) {
     const nua = VUOT / 2;
     const thayDuoc = g.qua.filter(q => g.t - (thay.get(q.id) ?? g.t) >= T.phanXa && q.y > 0);
     const qua = thayDuoc.filter(q => q.loai !== 'gai'), gai = g.qua.filter(q => q.loai === 'gai' && q.y > -q.r).map(q => sau(q, nua));
-    if (!qua.length) continue;
     /* đợi quả lên gần đỉnh cho dễ chém; quả sắp rớt thì chém ngay */
     const gap = q => q.vy < 0 ? q.y : 2000 - q.y;
     const chon = qua.filter(q => q.vy < 220).sort((a, b) => gap(a) - gap(b))[0];
-    if (!chon) continue;
+    if (!chon) {                                         // rảnh tay (không quả nào chờ chém): chém tiếp mảnh đang bay, tránh gai
+      const m = (g.manh || []).find(m => !xet.has(m.id) && g.t - m.t >= .12 && m.ho.so < m.ho.max && m.y > 120);
+      if (m) { xet.add(m.id); const a = rd() * Math.PI, x = m.x + m.vx * .06 + chuan() * T.lech, y = m.y + m.vy * .06 + chuan() * T.lech, dx = Math.cos(a) * 110, dy = Math.sin(a) * 110;
+        if (rd() < T.manh && !gai.some(s => Math.hypot(s.x - x, s.y - y) < s.r + 70)) { nhat = { x0: x - dx / 2, y0: y - dy / 2, dx, dy, p: 0, cho: 0, lau: .08 }; ngon = [x + dx / 2, y + dy / 2]; } }
+      continue;
+    }
     cho = 1 / T.nhip * (.75 + rd() * .5);
     if (rd() < T.sot) continue;
 
@@ -74,7 +78,7 @@ function choi(tay, seed, mode) {
     if (coNe && nguy(a)) { a = uu.concat(du).find(h => !nguy(h)); if (a === undefined) { cho = .1; continue; } }
     if (rd() < .5) a += Math.PI;
     const tre = chuan() * T.treGio, x = dich.x + chuan() * T.lech + chon.vx * tre, y = dich.y + chuan() * T.lech + chon.vy * tre, dx = Math.cos(a) * DAI, dy = Math.sin(a) * DAI;
-    nhat = { x0: x - dx / 2, y0: y - dy / 2, dx, dy, p: 0, cho: toi };
+    nhat = { x0: x - dx / 2, y0: y - dy / 2, dx, dy, p: 0, cho: toi, lau: rd() < T.nhanh ? .07 : VUOT };
     ngon = [x + dx / 2, y + dy / 2];
   }
   return Object.assign(kq, { t: g.t, w: g.w, diem: g.diem, cat: g.cat, dep: g.dep, hut: g.hut, tran: !g.over });
@@ -84,7 +88,7 @@ const N = Math.max(1, +process.argv[2] || 40), bd = Date.now();
 const CHON = process.argv[3], CHE_DO = CHON ? [CHON] : ['votan', 'gio', 'ngay'];
 if (CHE_DO.some(m => !R.CHE_DO[m])) { console.error('Chế độ phải là votan, gio hoặc ngay'); process.exit(1); }
 /* đề xuất: chưa có trong lõi */
-const DE_XUAT = { votan: [150, 1500, 5000, 12000, 30000, 70000], gio: [450, 1600, 5000, 9000] };
+const DE_XUAT = { votan: [150, 1800, 6500, 16000, 45000, 110000], gio: [500, 2000, 6500, 12000] };
 const pv = (a, p) => { const s = a.slice().sort((x, y) => x - y), i = (s.length - 1) * p; return s[Math.floor(i)] + (s[Math.ceil(i)] - s[Math.floor(i)]) * (i % 1); };
 const phut = s => Math.floor(Math.round(s) / 60) + ':' + String(Math.round(s) % 60).padStart(2, '0');
 const tong = (a, k) => a.reduce((s, v) => s + v[k], 0), pt = (a, b) => b ? Math.round(100 * a / b) + '%' : '-';

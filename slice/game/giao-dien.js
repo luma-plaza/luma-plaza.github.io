@@ -65,7 +65,7 @@ export function taoGiaoDien({R, phu, so}) {
   const tim = (x, c) => '<path class="' + c + '" transform="translate(' + x + ' 14) scale(1.700)" d="M12 21S3.400 15.500 3.400 9.200C3.400 6 5.800 3.800 8.600 3.800c1.500 0 2.800.8 3.400 2 .6-1.200 1.900-2 3.400-2 2.800 0 5.200 2.200 5.200 5.400C20.600 15.500 12 21 12 21z"/>';
   const phep = (x, c, d, i) => '<g transform="translate(' + x + ' 180) scale(2.200)"><path class="hPhep" style="--d:' + i + '" d="' + d + '" fill="' + c + '"/></g>';
   const BUOC = [
-    ['Vuốt qua quả để chém, sát tâm và nhiều quả một nhát thì thêm điểm.',
+    ['Vuốt qua quả để chém. Chém tiếp nửa đang bay, hoặc nhiều quả một nhát, thì thêm điểm.',
       qua(70, 168, 34, '#ff9a1f', '#ffd27a') + qua(150, 136, 34, '#e8d423', '#fff6a8') + qua(230, 105, 34, '#e8384a', '#ffc3c0') +
       '<path class="hNhat" pathLength="100" d="M14 190 286 82"/><text class="hDiem" x="150" y="58">+30</text>'],
     ['Tránh cầu gai viền đỏ, chỗ sắp có gai được báo trước ở đáy.',

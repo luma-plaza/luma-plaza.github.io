@@ -10,6 +10,9 @@
   const GAI = {r: 30, bao: .6};                      // cầu gai: bán kính, số giây báo trước khi bay lên
   const MIEN = .8;                                   // vừa mất tim vì rớt quả thì trong MIEN giây rớt thêm không mất nữa
 
+  const VNHANH = 2400;                               // vuốt nhanh từ chừng này và sát tâm thì quả vỡ luôn 4 miếng
+  const G_MANH = G * .8, TUOI = .12, MANH_DIEM = 5, BAO = 170;      // mảnh rơi chậm hơn quả nguyên · mảnh mới chưa chém được ngay · bán kính vỡ lan của combo từ 6 quả
+
   /* tu: đợt đầu tiên xuất hiện · hp: số nhát mới đứt · diem: điểm gốc (mặc định 10) · nhe: rớt không mất tim */
   const QUA = {
     cam:   {ten: 'Cam',        r: 35, tile: 5, tu: 1},
@@ -38,6 +41,15 @@
     trum: {ten: 'Phá trùm',  max: 2, mo: ['Mỗi nhát vào trùm mạnh gấp rưỡi', 'Mỗi nhát vào trùm mạnh gấp đôi']},
     lieu: {ten: 'Liều',      max: 2, mo: ['Còn 1 tim thì điểm gấp đôi', 'Còn 1 tim thì điểm gấp ba']}
   };
+  /* ghép đôi: có đủ hai phép (bậc nào cũng được) là tự có thêm đòn */
+  const GHEP = {
+    hoaloi:   {ten: 'Hỏa lôi',       can: ['lua', 'set'],    mo: 'Sét đánh tới đâu nổ tới đó'},
+    thaptu:   {ten: 'Thập tự trảm',  can: ['song', 'rong'],  mo: 'Nhát đẹp chém thêm một đường bắt chéo'},
+    hobang:   {ten: 'Hố băng',       can: ['bang', 'hut'],   mo: 'Lúc thời gian chậm, quả bị gom vào giữa'},
+    muaphale: {ten: 'Mưa pha lê',    can: ['mua', 'phale'],  mo: 'Đầu đợt có thêm 2 quả pha lê'},
+    thanhdong:{ten: 'Gai hóa vàng',  can: ['khien', 'luoi'], mo: 'Khiên đỡ gai thì gai nổ, cắt quả ở gần'},
+    loitram:  {ten: 'Lôi trảm',      can: ['trum', 'set'],   mo: 'Cứ 3 nhát vào trùm, sét giáng thêm một đòn'}
+  };
   /* votan: 3 tim, có phép, có trùm · ngay: như votan, cả Plaza chung loạt quả · gio: 60 giây, không tim, không phép */
   const CHE_DO = {votan: {ten: 'Vô tận'}, gio: {ten: '60 giây'}, ngay: {ten: 'Thử thách ngày'}}, GIO = 60, GAI_TRU = 5;
 
@@ -59,10 +71,11 @@
   function newGame(o = {}) {
     const seed = o.seed === undefined ? Math.floor(Math.random() * 2 ** 32) : o.seed;
     const g = {seed, rnd: rng(seed), rndP: rng(seed ^ 0x5bd1e995), rndX: rng(seed ^ 0x2f6e2b1), mode: CHE_DO[o.mode] ? o.mode : 'votan', con: GIO, t: 0, pha: 'dot', w: 0, tw: 0, next: 0, tim: TIM, diem: 0, chuoi: 0, caoChuoi: 0, cat: 0, dep: 0, hut: 0, trumHa: 0,
-      qua: [], cho: [], echo: [], ev: [], id: 0, phep: {}, chon: null, trum: null, khien: 0, luoi: 0, bong: [], cham: 0, mien: 0, st: null, over: false};
+      qua: [], manh: [], cho: [], echo: [], ev: [], id: 0, phep: {}, chon: null, trum: null, khien: 0, luoi: 0, bong: [], cham: 0, mien: 0, st: null, over: false};
     vaoDot(g); return g;
   }
   const bac = (g, p) => g.phep[p] || 0;
+  const coGhep = (g, k) => GHEP[k].can.every(p => bac(g, p) > 0);
   const he = g => 1 + Math.min(4, Math.floor(g.chuoi / 12));      // hệ số ×1 đến ×5
   const lieu = g => g.tim === 1 && g.mode !== 'gio' ? 1 + bac(g, 'lieu') : 1;
   function vaoDot(g) {
@@ -71,6 +84,7 @@
     lapLich(g); const m = bac(g, 'mua'), p = bac(g, 'phale');
     if (m) for (let i = 0; i < 2 + 3 * m; i++) them(g, loaiNgau(g, g.rndX), .3 + i * .09);
     for (let i = 0; i < p; i++) them(g, 'phale', 3 + (i + g.rndX()) * 14 / p);
+    if (coGhep(g, 'muaphale')) for (let i = 0; i < 2; i++) them(g, 'phale', .7 + i * .35);
   }
   /* quả tặng: rớt không mất tim, né mọi đường gai của đợt; vướng thì ra muộn hơn chút */
   function them(g, loai, cho) {
@@ -141,14 +155,16 @@
       const q = g.qua[i]; bay(q, ds);
       if (q.y < -q.r - 6 && q.vy < 0) { g.qua.splice(i, 1); if (q.loai !== 'gai' && !doLuoi(g, q)) rot(g, q); if (g.over) return; }
     }
+    bayManh(g, g.cham > 0 ? dt * .4 : dt);
+    if (g.cham > 0 && coGhep(g, 'hobang')) for (const q of g.qua) if (q.loai !== 'gai' && q.y > 0) { const k = Math.min(1, dt * 2.6); q.x += (W / 2 - q.x) * k; q.y += (430 - q.y) * k * .6; q.vy *= 1 - k; giuTrong(q); }
     if (g.pha === 'dot') {
       g.tw += ds;
       if (g.tw < d.dai + .1 || g.mode === 'gio') { if (g.tw >= g.next) raLoat(g); }
-      else if (!g.qua.length && !g.cho.length) g.w % 3 === 0 ? vaoTrum(g) : vaoChon(g);
+      else if (!g.qua.length && !g.cho.length && !g.manh.length) g.w % 3 === 0 ? vaoTrum(g) : vaoChon(g);
     } else if (g.pha === 'trum') {
       const b = g.trum; b.vao = Math.min(1, b.vao + dt * 2.2);
       if (b.vao >= 1 && b.hp > 0 && (b.con -= dt) <= 0) { b.hp = -1; g.ev.push({t: 'trumThoat'}); }
-      if (b.hp <= 0 && !g.qua.length && !g.cho.length && (b.nghi += dt) > .7) { g.trum = null; vaoChon(g); }
+      if (b.hp <= 0 && !g.qua.length && !g.cho.length && !g.manh.length && (b.nghi += dt) > .7) { g.trum = null; vaoChon(g); }
     }
   }
   function hetGio(g) { g.con = 0; if (g.st) dongCombo(g, g.st); g.over = true; g.ev.push({t: 'het', gio: true}); }
@@ -168,7 +184,8 @@
     const b = g.trum; if (!b || b.hp <= 0 || b.vao < 1) return;
     if (cach(b.x, b.y, x0, y0, x1, y1) > b.r) return;
     b.di += Math.hypot(x1 - x0, y1 - y0); let n = 0;
-    while (b.di >= 105 && b.hp > 0) { b.di -= 105; b.hp = Math.max(0, b.hp - 1 - .5 * bac(g, 'trum')); n++; g.diem += 10 * lieu(g); g.ev.push({t: 'trumTrung', x: (x0 + x1) / 2, y: (y0 + y1) / 2, goc: Math.atan2(y1 - y0, x1 - x0), hp: b.hp / b.max}); }
+    while (b.di >= 105 && b.hp > 0) { b.di -= 105; b.hp = Math.max(0, b.hp - 1 - .5 * bac(g, 'trum')); n++; g.diem += 10 * lieu(g); g.ev.push({t: 'trumTrung', x: (x0 + x1) / 2, y: (y0 + y1) / 2, goc: Math.atan2(y1 - y0, x1 - x0), hp: b.hp / b.max});
+      b.nhat = (b.nhat || 0) + 1; if (b.nhat % 3 === 0 && b.hp > 0 && coGhep(g, 'loitram')) { b.hp = Math.max(0, b.hp - 1); g.diem += 10 * lieu(g); g.ev.push({t: 'set', x0: b.x + 40, y0: b.y + 300, x1: b.x, y1: b.y}); } }
     if (n && b.hp <= 0) {
       g.trumHa++; g.diem += 100 * he(g); const hoi = g.tim < TIM && b.k % 2 === 1; if (hoi) g.tim++;      // hạ trùm thứ 1, 3, 5… mới hồi tim, để tay giỏi không chơi mãi
      
@@ -182,11 +199,12 @@
     if (g.w <= 3 && g.tim < TIM) { g.tim++; g.ev.push({t: 'hoi', tim: g.tim}); }      // ba đợt đầu nương tay: qua đợt được hồi 1 tim
     const co = Object.keys(PHEP).filter(p => bac(g, p) < PHEP[p].max), ra = [];
     while (ra.length < 3 && co.length) ra.push(co.splice(Math.floor(g.rndP() * co.length), 1)[0]);
-    g.echo.length = 0; if (g.st) dongCombo(g, g.st); if (g.cham > 0) { g.cham = 0; g.ev.push({t: 'hetCham'}); }
+    g.echo.length = 0; if (g.st) dongCombo(g, g.st); g.manh.length = 0; if (g.cham > 0) { g.cham = 0; g.ev.push({t: 'hetCham'}); }
     if (!ra.length) return vaoDot(g);
-    g.pha = 'chon'; g.chon = ra; g.ev.push({t: 'chon', ds: ra.map(p => ({id: p, bac: bac(g, p) + 1}))});
+    g.pha = 'chon'; g.chon = ra; g.ev.push({t: 'chon', ds: ra.map(p => ({id: p, bac: bac(g, p) + 1}))});      // ghép đôi: giao diện tự tra GHEP
   }
-  function pick(g, i) { if (g.pha !== 'chon' || !g.chon[i]) return false; const p = g.chon[i]; g.phep[p] = bac(g, p) + 1; g.chon = null; g.st = null; vaoDot(g); return true; }
+  function pick(g, i) { if (g.pha !== 'chon' || !g.chon[i]) return false; const p = g.chon[i], truoc = Object.keys(GHEP).filter(k => coGhep(g, k)); g.phep[p] = bac(g, p) + 1; g.chon = null; g.st = null; vaoDot(g);
+    for (const k in GHEP) if (coGhep(g, k) && !truoc.includes(k)) g.ev.push({t: 'ghep', id: k}); return true; }
 
   /* ---------- chém ---------- */
   function cach(px, py, x0, y0, x1, y1) { const dx = x1 - x0, dy = y1 - y0, l = dx * dx + dy * dy, t = l ? kep(((px - x0) * dx + (py - y0) * dy) / l, 0, 1) : 0; return Math.hypot(px - x0 - dx * t, py - y0 - dy * t); }
@@ -202,6 +220,7 @@
     const kh = bac(g, 'hut');
     if (kh) for (const q of g.qua) { if (q.loai === 'gai') continue; const c = cach(q.x, q.y, x0, y0, x1, y1), tam = q.r + 26 + 26 * kh; if (c < tam && c > q.r * .5) { const k = Math.min(1, dt * (9 + 4 * kh)); q.x = kep(q.x + (x1 - q.x) * k, LE + q.r, W - LE - q.r); q.y += (y1 - q.y) * k; giuTrong(q); } }
     danhTrum(g, x0, y0, x1, y1);
+    chemManh(g, x0, y0, x1, y1, s);      // trước quét: mảnh vừa sinh ra ở đoạn này chưa bị chém luôn
     quet(g, x0, y0, x1, y1, s);
     const k = bac(g, 'song');
     if (k && g.pha !== 'chon') { const xa = k > 2 ? 66 : 46, m = Math.hypot(s.dx, s.dy) || 1, nx = -s.dy / m * xa, ny = s.dx / m * xa; for (const h of k > 1 ? [1, -1] : [1]) g.echo.push({cho: .11, x0: x0 + nx * h, y0: y0 + ny * h, x1: x1 + nx * h, y1: y1 + ny * h}); }
@@ -215,7 +234,7 @@
       if (q.loai === 'gai') {
         if (!s || q.da || cach(q.x, q.y, x0, y0, x1, y1) > q.r * .72) continue;      // vùng trúng gai nhỏ hơn hình; nhát phụ không trúng gai
         q.da = true; g.qua.splice(i, 1); g.ev.push({t: 'gai', x: q.x, y: q.y, id: q.id, do: g.khien > 0});
-        if (g.khien > 0) { g.khien--; continue; }
+        if (g.khien > 0) { g.khien--; if (coGhep(g, 'thanhdong')) { noLan(g, q.x, q.y, 150, s); i = Math.min(i, g.qua.length); } continue; }
         g.chuoi = 0; matTim(g, 'gai'); if (g.over) return; continue;
       }
       if (cach(q.x, q.y, x0, y0, x1, y1) > q.r * .92 + noi) { if (s && q.ke === s) q.ke = null; continue; }
@@ -231,18 +250,40 @@
     g.qua.splice(i, 1);
     const dep = boi === 'tay' && Math.abs(lech) < q.r * .24; g.cat++; g.chuoi++; g.caoChuoi = Math.max(g.caoChuoi, g.chuoi);
     let d = Q.diem || 10; if (dep) { d += 5; g.dep++; } d *= he(g) * lieu(g); g.diem += d;
-    g.ev.push({t: 'cut', id: q.id, loai: q.loai, x: q.x, y: q.y, vx: q.vx, vy: q.vy, r: q.r, goc, lech, dep, boi, diem: d, chuoi: g.chuoi, he: he(g)});
-    if (s) { if (s.n && g.t - s.tc > VMOI) dongCombo(g, s); s.n++; s.tc = g.t; s.x = q.x; s.y = q.y; }
+    const vo = !!(s && boi === 'tay' && dep && s.v >= VNHANH), ho = {so: vo ? 4 : 2, max: q.loai === 'dua' || q.loai === 'long' ? 6 : 4};
+    const nua = [1, -1].map(d => manhMoi(g, q, q.loai, q.r * .62, goc, d, ho, s)), ra = vo ? nua.flatMap(m => [1, -1].map(d => manhMoi(g, m, q.loai, q.r * .5, goc + Math.PI / 2, d, ho, s))) : nua;
+    g.manh.push(...ra); if (vo) g.diem += 2 * MANH_DIEM * he(g) * lieu(g);
+    g.ev.push({t: 'cut', manh: ra.map(m => m.id), vo, id: q.id, loai: q.loai, x: q.x, y: q.y, vx: q.vx, vy: q.vy, r: q.r, goc, lech, dep, boi, diem: d, chuoi: g.chuoi, he: he(g)});
+    if (s) { if (s.n && g.t - s.tc > VMOI) dongCombo(g, s); if (!s.n) s.sx = s.sy = s.m = 0; s.n++; s.m++; s.sx += q.x; s.sy += q.y; s.tc = g.t; s.x = q.x; s.y = q.y; }
     const b = bac(g, 'bang'), l = bac(g, 'lua'), z = bac(g, 'set');
     if (b && g.chuoi % 10 === 0) { g.cham = 1 + .5 * b; g.ev.push({t: 'cham', giay: g.cham}); }
-    if (l && dep) { const R = 85 + 35 * l; g.ev.push({t: 'no', x: q.x, y: q.y, r: R}); for (const o of g.qua.slice()) if (o.loai !== 'gai' && Math.hypot(o.x - q.x, o.y - q.y) < R + o.r * .5 && cat(g, o, Math.atan2(o.y - q.y, o.x - q.x) + Math.PI / 2, 0, null, 'lua') && s) s.n++; }
-    if (z && s && s.n >= 3 && !s.zap) { s.zap = true; const gan = g.qua.filter(o => o.loai !== 'gai').sort((a, c) => Math.hypot(a.x - q.x, a.y - q.y) - Math.hypot(c.x - q.x, c.y - q.y)).slice(0, z); for (const o of gan) { g.ev.push({t: 'set', x0: q.x, y0: q.y, x1: o.x, y1: o.y}); if (cat(g, o, 1.2, 0, null, 'set')) s.n++; } }
+    if (l && dep) noLan(g, q.x, q.y, 85 + 35 * l, s);
+    if (dep && coGhep(g, 'thaptu')) { const nx = -Math.sin(goc) * 110, ny = Math.cos(goc) * 110; g.echo.push({cho: .08, x0: q.x - nx, y0: q.y - ny, x1: q.x + nx, y1: q.y + ny}); }
+    if (z && s && s.n >= 3 && !s.zap) { s.zap = true; const gan = g.qua.filter(o => o.loai !== 'gai').sort((a, c) => Math.hypot(a.x - q.x, a.y - q.y) - Math.hypot(c.x - q.x, c.y - q.y)).slice(0, z); for (const o of gan) { g.ev.push({t: 'set', x0: q.x, y0: q.y, x1: o.x, y1: o.y}); if (cat(g, o, 1.2, 0, null, 'set')) { s.n++; if (coGhep(g, 'hoaloi')) noLan(g, o.x, o.y, 80, s); } } }
     return true;
+  }
+  function noLan(g, x, y, R, s) { g.ev.push({t: 'no', x, y, r: R}); for (const o of g.qua.slice()) if (o.loai !== 'gai' && Math.hypot(o.x - x, o.y - y) < R + o.r * .5 && cat(g, o, Math.atan2(o.y - y, o.x - x) + Math.PI / 2, 0, null, 'lua') && s) s.n++; }
+  /* ---------- mảnh quả đang bay: ngón tay chém tiếp được ---------- */
+  function manhMoi(g, q, loai, r, goc, d, ho, s) {
+    const nx = -Math.sin(goc) * d, ny = Math.cos(goc) * d;
+    return {id: ++g.id, loai, r, ho, ke: s, t: g.t, x: q.x + nx * r * .7, y: q.y + ny * r * .7, vx: kep((q.vx || 0) * .4 + nx * 85 + Math.cos(goc) * 50, -120, 120), vy: Math.max((q.vy || 0) * .3, -60) + ny * 85 + Math.sin(goc) * 50 + 110};
+  }
+  function bayManh(g, dt) { for (let i = g.manh.length - 1; i >= 0; i--) { const m = g.manh[i]; m.x += m.vx * dt; m.y += m.vy * dt - G_MANH * dt * dt / 2; m.vy -= G_MANH * dt; if (m.y < -m.r && m.vy < 0) g.manh.splice(i, 1); } }
+  function chemManh(g, x0, y0, x1, y1, s) {
+    for (let i = g.manh.length - 1; i >= 0; i--) {
+      const m = g.manh[i];
+      if (cach(m.x, m.y, x0, y0, x1, y1) > m.r + 9 * bac(g, 'rong')) { if (m.ke === s) m.ke = null; continue; }
+      if (m.ke === s || g.t - m.t < TUOI || m.ho.so >= m.ho.max) continue;      // ngón phải rời mảnh rồi mới tính nhát mới
+      const l = Math.hypot(s.dx, s.dy) || 1, lech = ((m.x - x1) * s.dy - (m.y - y1) * s.dx) / l, goc = Math.atan2(s.dy, s.dx);
+      const hai = [1, -1].map(d => manhMoi(g, m, m.loai, m.r * .78, goc, d, m.ho, s)); g.manh.splice(i, 1, ...hai); m.ho.so++;
+      const diem = MANH_DIEM * he(g) * lieu(g); g.diem += diem;
+      g.ev.push({t: 'manh', id: m.id, manh: hai.map(h => h.id), loai: m.loai, x: m.x, y: m.y, r: m.r, goc, lech, so: m.ho.so, diem});
+    }
   }
   /* ---------- sổ lưu và Vàng ---------- */
   const TRAN = 100;
   /* mốc điểm cho 1, 2, 3… Vàng; Thử thách ngày trả gấp đôi Vô tận, một lần mỗi ngày, tối đa 6 */
-  const MOC = {votan: [150, 1500, 5000, 12000, 30000, 70000], gio: [450, 1600, 5000, 9000]};
+  const MOC = {votan: [150, 1800, 6500, 16000, 45000, 110000], gio: [500, 2000, 6500, 12000]};
   const hatNgay = day => { let h = 2166136261; for (const c of 'slice' + day) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
   const so0 = v => { v = Math.floor(Number(v)); return v > 0 && v < 1e15 ? v : 0; };
   function normalizeSave(o) { o = o && typeof o === 'object' ? o : {}; const n = o.ngay || {}, v = o.vang || {}; return {v: 2, cao: so0(o.cao), gio: so0(o.gio), dot: so0(o.dot), van: so0(o.van), qua: so0(o.qua), trum: so0(o.trum), hoc: !!o.hoc, ngay: {d: String(n.d || ''), diem: so0(n.diem), mo: !!n.mo}, vang: {d: String(v.d || ''), n: so0(v.n)}, tong: so0(o.tong)}; }
@@ -258,8 +299,13 @@
     if (sv.vang.d !== day) sv.vang = {d: day, n: 0}; const tra = Math.max(0, Math.min(n, TRAN - sv.vang.n)); sv.vang.n += tra; sv.tong += tra;
     return {vang: tra, tran: sv.vang.n >= TRAN, moi, tiep: (MOC[m] || MOC.votan).find(x => g.diem < x) || 0};
   }
-  function dongCombo(g, s) { if (s.n >= 3) { const d = 10 * s.n * he(g) * lieu(g); g.diem += d; g.ev.push({t: 'combo', n: s.n, diem: d, x: s.x, y: s.y}); } s.n = 0; s.zap = false; }
+  function dongCombo(g, s) {
+    const n = s.n; s.n = 0; s.zap = false; if (n < 3) return;
+    const cx = s.sx / s.m, cy = s.sy / s.m;      // vỡ lan quanh giữa nhóm quả vừa chém, không phải quả cuối
+    const d = 10 * n * he(g) * lieu(g); g.diem += d; g.ev.push({t: 'combo', n, diem: d, x: s.x, y: s.y});
+    if (n >= 6 && (g.mode === 'gio' ? g.con > 0 : g.tim > 0)) for (const o of g.qua.slice()) if (o.loai !== 'gai' && Math.hypot(o.x - cx, o.y - cy) < BAO) cat(g, o, Math.atan2(o.y - cy, o.x - cx) + Math.PI / 2, 0, null, 'bao');
+  }
   function endStroke(g) { if (g.st) dongCombo(g, g.st); g.st = null; }
 
-  return {W, DT, G, LE, KHUNG, TIM, GAI, QUA, PHEP, TRUM, CHE_DO, GIO, MOC, TRAN, hatNgay, normalizeSave, conNgay, moNgay, vangHomNay, vangCua, chot, lieu, doKho, newGame, step, slash, endStroke, pick, he, bac, cach};
+  return {W, DT, G, LE, KHUNG, TIM, GAI, QUA, PHEP, GHEP, coGhep, TRUM, CHE_DO, GIO, MOC, TRAN, hatNgay, normalizeSave, conNgay, moNgay, vangHomNay, vangCua, chot, lieu, doKho, newGame, step, slash, endStroke, pick, he, bac, cach};
 });

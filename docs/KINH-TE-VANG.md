@@ -69,8 +69,8 @@ Giờ vàng và Hầm trả khoảng 1 Vàng/phút với người chơi vừa, n
 Trần 100 Vàng/ngày chung ba chế độ. Mỗi mốc điểm thêm 1 Vàng (`MOC` ở `slice/core/slice.js`):
 | Chế độ | Mốc điểm | Máy tự chơi, Vàng mỗi phút (mới / vừa / giỏi) |
 |---|---|---|
-| Vô tận | 150, 1.500, 5.000, 12.000, 30.000, 70.000 | 1,0 / 1,4 / 0,9 |
-| 60 giây | 450, 1.600, 5.000, 9.000 | khoảng 1,0 / 1,7 / 3,0 (đo trước lần chỉnh độ khó cuối) |
+| Vô tận | 150, 1.800, 6.500, 16.000, 45.000, 110.000 | 1,0 / 1,3 / 0,8 |
+| 60 giây | 500, 2.000, 6.500, 12.000 | 1,0 / 1,8 / 3,3 (đo sau khi có chém mảnh) |
 | Thử thách ngày | như Vô tận, trả gấp đôi, tối đa 6, một lượt mỗi ngày | không tính theo phút |
 Đo bằng `node tools/mo-phong-slice.js`: giả lập, chưa phải người thật.
 

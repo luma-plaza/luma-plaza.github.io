@@ -38,6 +38,7 @@ const T = {
   vut: () => that('vut', .4, 1.1) || xi(900 + Math.random() * 300, 3200, .12, .16, .9),
   cat: o => { const [ten, v, cao] = CAT[o.loai] || CAT.cam; if (that(ten, v * (o.nhe ? .7 : 1), cao)) { xi(6200, 2600, .045, .2, .8, 0, 'highpass'); am(190 - 90 * o.cung, 58, .08, .26); return; }
     const c = o.cung, r = .94 + Math.random() * .12; xi(5200 * r, 1500, .07, .5, .8, 0, 'highpass'); xi((900 - 380 * c) * r, 320 - 120 * c, .11 + .07 * c, .75, 1.6); am((230 - 120 * c) * r, 62, .09 + .06 * c, .5); },
+  suc: o => { if (o.lv < 2) return; const k = Math.min(1, o.lv / 20); am(130, 44, .1 + .08 * k, .12 + .3 * k); if (o.lv >= 8) xi(8000, 3000, .09, .1 + .15 * k, 1, 0, 'highpass'); },
   dep: o => { const n = NOT[Math.min(NOT.length - 1, o.bac)]; am(n, n, .34, .15, 'triangle'); am(n * 2, n * 2, .22, .07); },
   combo: o => { for (let i = 0; i < Math.min(6, o.n); i++) am(NOT[i + 1], NOT[i + 1], .26, .16, 'triangle', i * .045); },
   gai: () => { if (that('gai', 1)) { am(190, 48, .4, .5, 'sawtooth'); return; } am(190, 48, .4, .7, 'sawtooth'); xi(3800, 700, .3, .6, 3); am(1370, 1290, .5, .16, 'square'); },

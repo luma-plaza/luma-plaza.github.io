@@ -88,7 +88,15 @@ LpLang.add({
   "Chế độ": "Modes",
 
   // hướng dẫn
-  "Vuốt qua quả để chém, sát tâm và nhiều quả một nhát thì thêm điểm.": "Swipe to slice. Cut dead center or several at once for extra points.",
+  "Vuốt qua quả để chém. Chém tiếp nửa đang bay, hoặc nhiều quả một nhát, thì thêm điểm.": "Swipe to slice. Cut a flying half again, or several fruit at once, for extra points.",
+  "Liên hoàn": "Chain",
+  "Tiến độ tới trùm": "Progress to the boss", "Ghép ra": "Fuses into", "Ghép với": "Fuses with",
+  "Hỏa lôi": "Firestorm", "Sét đánh tới đâu nổ tới đó": "Every zapped fruit explodes",
+  "Thập tự trảm": "Cross slash", "Nhát đẹp chém thêm một đường bắt chéo": "Perfect cuts add a crossing slash",
+  "Hố băng": "Frost vortex", "Lúc thời gian chậm, quả bị gom vào giữa": "While time is slow, fruit gathers in the middle",
+  "Mưa pha lê": "Crystal rain", "Đầu đợt có thêm 2 quả pha lê": "2 extra crystals each wave",
+  "Gai hóa vàng": "Thorns to gold", "Khiên đỡ gai thì gai nổ, cắt quả ở gần": "Shielded thorns burst and cut nearby fruit",
+  "Lôi trảm": "Thunder strike", "Cứ 3 nhát vào trùm, sét giáng thêm một đòn": "Every 3rd boss hit calls lightning", "Bão dao": "Blade storm", "Tuyệt đỉnh": "Supreme",
   "Tránh cầu gai viền đỏ, chỗ sắp có gai được báo trước ở đáy.": "Dodge red-rimmed spike balls; a warning at the bottom shows where.",
   "Rớt quả mất tim, hết đợt được chọn phép.": "Drop fruit, lose a heart. Clear a wave, pick a power.",
   "Bước {0}/{1}": "Step {0} of {1}",
