@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8"><meta name="color-scheme" content="dark">
-<script src="../kit/quests.js?v=16"></script><script>try{LumaQuests.snap(localStorage,LumaQuests.localDay())}catch(e){}</script><script src="../kit/live.js?v=3"></script><script src="../kit/i18n.js?v=7"></script><script src="../kit/hold-tip.js?v=15"></script><script src="../kit/lang/en-chung.js?v=39"></script><script src="lang/en.js?v=4"></script>
+<script src="../kit/quests.js?v=16"></script><script>try{LumaQuests.snap(localStorage,LumaQuests.localDay())}catch(e){}</script><script src="../kit/live.js?v=3"></script><script src="../kit/i18n.js?v=7"></script><script src="../kit/hold-tip.js?v=15"></script><script src="../kit/lang/en-chung.js?v=39"></script><script src="lang/en.js?v=5"></script>
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <meta name="theme-color" content="#020a16">
 <meta property="og:type" content="website">
@@ -18,12 +18,12 @@
   <link rel="stylesheet" href="../kit/kit.css?v=98">
   <link rel="stylesheet" href="../kit/aaa.css?v=174">
 <link rel="stylesheet" href="../kit/look.css?v=4">
-  <link rel="stylesheet" href="game/roe.css?v=3">
+  <link rel="stylesheet" href="game/roe.css?v=4">
 <script src="../kit/gfx.js?v=1"></script><script src="../kit/scene.js?v=7"></script><script src="../kit/look.js?v=1"></script><script src="../kit/back.js?v=12"></script>
 </head>
 <body>
   <div id="stage">
-    <i class="roNen" aria-hidden="true"></i><i class="roNenM" aria-hidden="true"></i>
+    <i class="roNen on" aria-hidden="true"></i><i class="roNen" aria-hidden="true"></i><i class="roNenM" aria-hidden="true"></i>
     <canvas id="cv" aria-label="Bàn trứng cá"></canvas>
     <header class="roTop">
       <a class="bxBack" href="../index.html" aria-label="Về LUMA Plaza"><svg class="pzI" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg><span>Plaza</span></a>
@@ -33,7 +33,7 @@
       <canvas id="ban2" width="200" height="190" hidden aria-label="Bàn của bot"></canvas>
       <div class="roVang" title="Vàng chung toàn Plaza"><i class="goldDot"></i><span id="goldNum">0</span></div>
     </header>
-    <button type="button" id="btnCa" class="roCa" hidden aria-label="Kỹ năng cá"></button>
+    <button type="button" id="btnCa" class="roCa" data-notip hidden aria-label="Xem kỹ năng cá"></button>
     <button type="button" id="btnDoi" class="roDoi" hidden aria-label="Đổi trứng đang cầm với trứng chờ"></button>
     <div role="status" id="mach" class="roMach" hidden></div>
     <div id="roOv" class="roOv" hidden></div>
@@ -44,9 +44,9 @@
   <script src="../kit/confirm.js?v=13"></script><script src="../kit/goiy.js?v=7"></script>
   <script src="../kit/friends-live.js?v=18"></script><script src="../kit/bang.js?v=12"></script>
   <script src="../plaza/webbar.js?v=79"></script>
-  <script src="core/roe.js?v=3"></script><script src="core/bot.js?v=3"></script><script src="core/man.js?v=3"></script>
-  <script src="../kit/vol.js?v=1"></script><script src="game/sound.js?v=4"></script>
-  <script src="game/ve.js?v=4"></script>
-  <script src="game/roe.js?v=4"></script>
+  <script src="core/roe.js?v=4"></script><script src="core/bot.js?v=4"></script><script src="core/man.js?v=3"></script>
+  <script src="../kit/vol.js?v=1"></script><script src="game/sound.js?v=5"></script>
+  <script src="game/ve.js?v=5"></script>
+  <script src="game/roe.js?v=5"></script>
 </body>
 </html>
