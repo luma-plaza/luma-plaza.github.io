@@ -7,6 +7,7 @@ Siêu game **LUMA Plaza** màn hình dọc, phong cách người lớn 16+ sang 
 - **Gốc (`/`)**: sảnh trung tâm **LUMA Plaza** (`index.html`, `core/plaza.js`, `plaza/`, `kit/`, `img/`, `fonts/`, `privacy.html`). Tập trung tài khoản Google, điểm danh 7 ngày, Kho Vàng, Bạn bè, Cài đặt chung, Góp ý, Ghi công.
 - **`poker/`**: game con #1 **LUMA POKER** (`poker/index.html`, `poker/core/`, `poker/game/`). Nối về Plaza qua `../index.html`; Plaza mở Poker qua `poker/index.html`.
 - **`blocks/`**: game con **LUMA BLOCKS** (xếp hình kiểu Tetris, thay ô Nông trại). Lõi `blocks/core/tetris.js`, mọi chế độ đều có Vàng (bảng ở `docs/KINH-TE-VANG.md`, trần 100 Vàng/ngày), nhạc `blocks/audio/*.m4a` làm bằng `blocks/tools/lam_nhac.py`.
+- **`fish/`**: game con **LUMA REEF** (nuôi cá). Trong đó **Giữ Rạn** (`fish/ran.html`, chế độ chơi nhanh, mở từ góc trái bể): luật thuần `fish/core/ran.js`, màn `fish/game/ran.js`, vẽ `ran-ve.js`, lưu `lpRanState`, trần 60 Vàng/ngày; thiết kế `docs/KE-HOACH-GIU-RAN.md`. Đổi số liệu thì chạy `node tools/mo-phong-ran.js 10` (máy tự chơi 3 mức tay) và `node tools/xem-ran.js <thư-mục-ảnh> man|canh|tay|phim|nhip`.
 - **`server/`**: **1 máy chủ Cloudflare Worker duy nhất** (`https://luma-poker.haiduy2405.workers.dev`) giữ ví `VAULT`, bàn online `TableRoom`, bạn bè `PlayerBox`, góp ý `Inbox`. Dùng chung lõi luật từ `../poker/core/`.
 
 ## Luật chung

@@ -14,7 +14,7 @@ Số ván mỗi ngày là giả định; mức thưởng, trần và giá đọc
 | Chăm, khoảng 2 giờ | 82 | 85 | 3% | 4 ngày | 22 ngày |
 | Cày hết trần | 147 | 160 | 9% | 2 ngày | 12 ngày |
 
-Phần lớn Vàng đến từ chơi game (trần 100 Vàng/ngày ở mỗi game Blocks, Swim, Bonbon, Sếp nâng từ 35 ngày 23/12; 40 Vàng lời ở Reef). Nhiệm vụ, điểm danh, vòng quay và rank là phần thêm.
+Phần lớn Vàng đến từ chơi game (trần 100 Vàng/ngày ở mỗi game Blocks, Swim, Bonbon, Sếp nâng từ 35 ngày 23/12; 40 Vàng lời ở phần nuôi cá của Reef, 60 ở Giữ Rạn). Nhiệm vụ, điểm danh, vòng quay và rank là phần thêm.
 
 ## Nhiệm vụ
 - **Ngày:** 5 việc, mỗi game một việc. Việc nhẹ 2 Vàng, việc dài hoặc khó 3 Vàng; việc Card có thêm Chip. Xong 3 việc mở rương +2, xong 5 việc mở rương +3.
