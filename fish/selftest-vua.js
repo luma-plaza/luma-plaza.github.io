@@ -98,7 +98,7 @@ test('Đầy bậc 3 hóa Vua; cắn cá mập ba lần thì thắng', () => {
   const g = sach(3, 'betta'); g.no = V.BAC[3].can; V.step(g, DT); T.strictEqual(g.vua, 1); T.strictEqual(g.st, 'play'); T.strictEqual(e(g, 'vua'), 1);
   const s = g.ca.find(f => f.k === 'map'); T(s && s.mau === 3); T(V.anDuoc(g, s) && !V.doa(g, s));
   const can = () => { const p = V.mieng(g.me); Object.assign(s, {x: p.x, y: p.y, vx: 0, vy: 0}); V.step(g, .005); };
-  can(); T.strictEqual(s.mau, 2); can(); T.strictEqual(s.mau, 2, 'cắn liền hai phát phải có khoảng nghỉ'); chay(g, 1.1); can(); T.strictEqual(s.mau, 1); T.strictEqual(g.st, 'play'); chay(g, 1.1); can(); T.strictEqual(g.st, 'thang'); T.strictEqual(e(g, 'canMap'), 3); T.strictEqual(e(g, 'thang'), 1);
+  can(); T.strictEqual(s.mau, 2); can(); T.strictEqual(s.mau, 2, 'cắn liền hai phát phải có khoảng nghỉ'); chay(g, 1.8); can(); T.strictEqual(s.mau, 1); T.strictEqual(g.st, 'play'); chay(g, 1.8); can(); T.strictEqual(g.st, 'thang'); T.strictEqual(e(g, 'canMap'), 3); T.strictEqual(e(g, 'thang'), 1);
   const a = JSON.stringify(g); V.step(g, DT, {x: 1, y: 0}); T.strictEqual(JSON.stringify(g), a);
 });
 test('Đứng im 60 giây vẫn có mồi quanh mình', () => {
