@@ -90,6 +90,12 @@ LpLang.add({
   // hướng dẫn
   "Vuốt qua quả để chém. Chém tiếp nửa đang bay, hoặc nhiều quả một nhát, thì thêm điểm.": "Swipe to slice. Cut a flying half again, or several fruit at once, for extra points.",
   "Liên hoàn": "Chain",
+  "Phép đang có": "Your powers", "Chưa có phép nào, xong đợt sẽ được chọn": "No powers yet. Clear a wave to pick one",
+  "Chém sượt xa hơn vẫn đứt": "Wider near misses still cut", "Chém sượt rất xa vẫn đứt": "Very wide misses still cut", "Hai nhát phụ hai bên, vươn xa": "Extra cuts on both sides, longer reach",
+  "Quả ở xa hơn cũng bị hút vào dao": "Pulls fruit to the blade from farther away", "Quả ở rất xa cũng bị hút vào dao": "Pulls fruit to the blade from very far away",
+  "Cứ 10 quả liên tiếp, chậm lại 2 giây": "Every 10 in a row slows time for 2 s", "Cứ 10 quả liên tiếp, chậm lại 2,5 giây": "Every 10 in a row slows time for 2.5 s",
+  "Nhát đẹp nổ rộng, cắt quả ở gần": "Perfect cuts make a big blast that cuts nearby fruit", "Nhát đẹp nổ rất rộng, cắt quả quanh đó": "Perfect cuts make a huge blast that cuts fruit around it",
+  "Nhát 3 quả đánh lan 2 quả": "3-fruit cuts zap 2 more", "Nhát 3 quả đánh lan 3 quả": "3-fruit cuts zap 3 more",
   "Tiến độ tới trùm": "Progress to the boss", "Ghép ra": "Fuses into", "Ghép với": "Fuses with",
   "Hỏa lôi": "Firestorm", "Sét đánh tới đâu nổ tới đó": "Every zapped fruit explodes",
   "Thập tự trảm": "Cross slash", "Nhát đẹp chém thêm một đường bắt chéo": "Perfect cuts add a crossing slash",

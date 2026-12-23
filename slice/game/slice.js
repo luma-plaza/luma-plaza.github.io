@@ -109,10 +109,21 @@ function huongDan(xong) { mode = 'hoc'; donTreo(); donSan(); while (nua.length) 
 function vao() {
   if (cheDo === 'ngay') { if (!R.moNgay(save, hom())) return manCho(); lsSet('lpSliceState', save); }      // vào là mất lượt hôm nay
   moTieng(); nhac('choi'); phu(''); tay = null; donTreo(); donSan(); while (nua.length) boNua(0); if (trumM) { canh.remove(trumM); trumM = null; } duong = []; anBao();
-  g = R.newGame({mode: cheDo, seed: Q.has('seed') ? +Q.get('seed') : cheDo === 'ngay' ? R.hatNgay(hom()) : undefined}); if (Q.get('dot')) g.w = Math.max(1, +Q.get('dot') | 0); (Q.get('phep') || '').split(',').forEach(p => { if (R.PHEP[p]) g.phep[p] = Math.min(3, (g.phep[p] || 0) + 1); });
+  g = R.newGame({mode: cheDo, seed: Q.has('seed') ? +Q.get('seed') : cheDo === 'ngay' ? R.hatNgay(hom()) : undefined}); if (Q.get('dot')) g.w = Math.max(1, +Q.get('dot') | 0); (Q.get('phep') || '').split(',').forEach(p => { if (R.PHEP[p]) g.phep[p] = Math.min(R.PHEP[p].max, (g.phep[p] || 0) + 1); });
   heCu = 1; diemHien = 0; bu = 0; khung = 0; kqXem = null; mode = 'choi'; hud(); he(); $('diem').textContent = '0'; last = 0; if (window.LumaLive) LumaLive.full();
 }
-function tamDung() { if (mode !== 'choi') return; mode = 'dung'; ngatVuot(); nhac('choi', true); phu('<h2>Tạm dừng</h2><button class="btnGold" id="goBtn">TIẾP TỤC</button>' + (cheDo === 'ngay' ? '' : '<button class="btnGhost" id="reBtn">Chơi lại từ đầu</button>') + '<a class="btnGhost" href="../index.html">Về Plaza</a>', 'dung'); $('goBtn').onclick = tiep; if ($('reBtn')) $('reBtn').onclick = async () => { if (!window.LumaConfirm || await LumaConfirm.lose({title: 'Bỏ ván này?', okText: 'CHƠI LẠI'})) vao(); }; }
+/* mô tả đủ nghĩa khi đứng một mình: thẻ chọn viết bậc 2, 3 theo kiểu "hơn nữa", ở màn tạm dừng thì phải nói rõ cả tác dụng */
+const TA = {rong: ['', 'Chém sượt xa hơn vẫn đứt', 'Chém sượt rất xa vẫn đứt'], song: ['', '', 'Hai nhát phụ hai bên, vươn xa'], hut: ['', 'Quả ở xa hơn cũng bị hút vào dao', 'Quả ở rất xa cũng bị hút vào dao'], bang: ['', 'Cứ 10 quả liên tiếp, chậm lại 2 giây', 'Cứ 10 quả liên tiếp, chậm lại 2,5 giây'],
+  lua: ['', 'Nhát đẹp nổ rộng, cắt quả ở gần', 'Nhát đẹp nổ rất rộng, cắt quả quanh đó'], set: ['', 'Nhát 3 quả đánh lan 2 quả', 'Nhát 3 quả đánh lan 3 quả']};
+/* phép đang có, cho màn tạm dừng: đòn ghép trước, rồi từng phép kèm bậc và phép ghép được */
+function boPhep() {
+  if (g.mode === 'gio') return '';
+  const co = Object.keys(g.phep).filter(p => g.phep[p]), gh = Object.keys(R.GHEP).filter(k => R.coGhep(g, k));
+  if (!co.length) return '<p class="slP">Chưa có phép nào, xong đợt sẽ được chọn</p>';
+  return '<div class="slCo" tabindex="0" role="group" aria-label="Phép đang có">' + gh.map(k => '<div class="gh"><span class="ic">' + icGhep(k) + '</span><span class="tx"><b>' + R.GHEP[k].ten + '</b><small>' + R.GHEP[k].mo + '</small></span></div>').join('') +
+    co.map(p => { const b = g.phep[p], m = R.PHEP[p].max; return '<div style="--m:' + MAU[p] + '"><span class="ic">' + IC[p] + '</span><span class="tx"><b>' + R.PHEP[p].ten + '</b><small>' + ((TA[p] || [])[b - 1] || R.PHEP[p].mo[b - 1]) + '</small>' + (gh.some(k => R.GHEP[k].can.includes(p)) ? '' : goiGhep(p)) + '</span><span class="bc" role="img" aria-label="Bậc ' + b + '">' + Array.from({length: m}, (_, k) => '<i class="' + (k < b ? 'co' : '') + '"></i>').join('') + '</span></div>'; }).join('') + '</div>';
+}
+function tamDung() { if (mode !== 'choi') return; mode = 'dung'; ngatVuot(); nhac('choi', true); phu('<h2>Tạm dừng</h2>' + boPhep() + '<button class="btnGold" id="goBtn">TIẾP TỤC</button>' + (cheDo === 'ngay' ? '' : '<button class="btnGhost" id="reBtn">Chơi lại từ đầu</button>') + '<a class="btnGhost" href="../index.html">Về Plaza</a>', 'dung'); $('goBtn').onclick = tiep; if ($('reBtn')) $('reBtn').onclick = async () => { if (!window.LumaConfirm || await LumaConfirm.lose({title: 'Bỏ ván này?', okText: 'CHƠI LẠI'})) vao(); }; }
 function tiep() { moTieng(); nhac('choi'); phu(''); mode = 'choi'; last = 0; if (g.pha === 'chon') manChon(g.chon.map(p => ({id: p, bac: R.bac(g, p) + 1}))); }
 const GD = taoGiaoDien({R, phu, so});
 let chonLuc = 0, kqXem = null;
@@ -233,7 +244,7 @@ function diem(x, y, t) {
 stage.addEventListener('pointerdown', e => { moTieng(); if (tay || (mode !== 'choi' && mode !== 'cho') || e.target.closest(mode === 'cho' ? 'button,a' : 'button,a,#overlay')) return; hop = stage.getBoundingClientRect(); const [x, y] = toa(e); tay = {id: e.pointerId, x, y, t: e.timeStamp}; duong = [{x, y, t: performance.now()}]; try { stage.setPointerCapture(e.pointerId); } catch (x) {} });
 stage.addEventListener('pointermove', e => { if (!tay || tay.id !== e.pointerId || (mode !== 'choi' && mode !== 'cho')) return; const ds = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const c of ds.length ? ds : [e]) { const [x, y] = toa(c); diem(x, y, c.timeStamp); } });
 for (const k of ['pointerup', 'pointercancel']) stage.addEventListener(k, e => { if (tay && tay.id === e.pointerId) ngatVuot(); });
-stage.addEventListener('touchmove', e => e.preventDefault(), {passive: false});
+stage.addEventListener('touchmove', e => { if (!e.target.closest('.slCo')) e.preventDefault(); }, {passive: false});
 addEventListener('keydown', e => { if (e.key === 'Escape' || e.key === 'p') mode === 'choi' ? tamDung() : mode === 'dung' && tiep(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { tamDung(); nhac(''); } else nhac(mode === 'dung' ? 'choi' : 'cho', mode === 'dung'); }); addEventListener('pointerdown', () => { moTieng(); if (XEM) nhac(mode === 'choi' ? 'choi' : 'cho'); }, true); addEventListener('lumabang', tamDung);
 $('dung').onclick = tamDung;
