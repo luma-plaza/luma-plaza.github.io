@@ -22,7 +22,7 @@
       '#flBanner p{flex:1;min-width:0;margin:0;display:flex;flex-direction:column;gap:3px}#flBanner b{font:800 15px/1.2 "Be Vietnam Pro",sans-serif;color:#fff3d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
       '#flBanner small{font:700 13px/1.25 "Be Vietnam Pro",sans-serif;color:#b9c7da;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#flBanner.on small,#flBanner.hello small{color:#4fe08a}#flBanner.hello{display:block;padding-top:calc(4px + env(safe-area-inset-top,0px))}#flBanner.hello[hidden]{display:none}#flBanner .hd,#flBanner .rw{display:flex;align-items:center;gap:10px}#flBanner .hd b{flex:1;color:#ffe39a}#flBanner .rw{min-height:52px}#flBanner button{background:none!important;box-shadow:none!important}#flBanner .more{display:block;width:auto;height:44px;margin:0 auto;padding:0 14px;border-radius:0;background:none;font:700 14px/1 "Be Vietnam Pro",sans-serif}' +
       '#flBanner button{width:44px;height:44px;flex:none;display:grid;place-items:center;border:0;background:none;color:#ffe28a;font-size:22px;padding:0;cursor:pointer}' +
-      '#flBanner svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}';
+      '#flBanner button.go{width:auto;min-width:56px;padding:0 8px;font:800 17px/1 "Be Vietnam Pro",sans-serif}#flBanner.inv small{color:#4fe08a}#flBanner svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}';
     document.head.appendChild(s);
   }
   var GN = { blocks: 'LUMA BLOCKS', reef: 'LUMA REEF', swim: 'LUMA SWIM', poker: 'LUMA CARD', bonbon: 'LUMA BONBON' }, PG = (location.pathname.match(/\/(fish|blocks|swim|poker|bonbon)\//) || [])[1] || 'plaza';
@@ -38,10 +38,16 @@
     if (window.LumaConfirm) LumaConfirm.leave(o).then(function (ok) { if (ok) go(); }); else go();
   }
   function watch(f) { leaveTo(PLAZA + 'xem.html?c=' + encodeURIComponent(f.code) + (/[?&]srv=dev/.test(location.search) ? '&srv=dev' : ''), { kicker: 'XEM BẠN CHƠI', title: 'Vào xem ' + f.name + '?', okText: 'VÀO XEM' }); }
+  // bảng đang mở (ở trang này, hoặc trong khung nhúng của Sảnh 3D và game): 'ds' = danh sách bạn, 'khac' = chat hoặc Bảng điểm, '' = không
+  function bang() {
+    if (API_P.open) return 'khac'; var ds = [document], r = '';
+    document.querySelectorAll('#panel.on,#lpBang iframe').forEach(function (f) { try { ds.push(f.contentDocument); } catch (e) {} });
+    ds.forEach(function (d) { var a = d && d.getElementById('friendsOvl'), b = d && d.getElementById('boardOvl'); if (a && !a.hidden) r = 'ds'; else if (b && !b.hidden && !r) r = 'khac'; });
+    return r;
+  }
   // đầu phiên: đang có bạn nào online, họ đang làm gì (một lần mỗi phiên, kể cả khi đi qua nhiều game)
   function hello(list) {
-    if (API_P.open) return false;                                 // đang mở chat: đừng che đầu trang
-    var bb = document.getElementById('friendsOvl'); if (bb && !bb.hidden) return false;   // bảng Bạn bè đang mở: đã thấy ai online rồi
+    if (bang()) return false;                                     // đang mở chat, Bạn bè hoặc Bảng điểm: đừng che đầu trang
     try { if (sessionStorage.getItem('lpFrHello')) return false; sessionStorage.setItem('lpFrHello', '1'); } catch (e) { return false; }
     var on = (list || []).filter(function (f) { return f.on || f.room; }); if (!on.length) return false;
     on.sort(function (a, b) { return (b.w | 0) - (a.w | 0) || (GN[b.g && b.g.g] ? 1 : 0) - (GN[a.g && a.g.g] ? 1 : 0); });
@@ -70,12 +76,13 @@
     show(6000);
   }
   function notify(cur, dangMo) {
+    var bg = bang(), im = calm() || bg; if (bg === 'ds') return;      // danh sách bạn đang mở: tin mới và ai online đều thấy ngay trong đó, đừng che nút đóng
     var pf = {}; prev.forEach(function (f) { pf[f.code] = f; });
     for (var i = 0; i < cur.length; i++) {
       var f = cur[i], p = pf[f.code]; if (!p) continue;
       if ((f.u | 0) > (p.u | 0) && f.code !== dangMo && f.code !== API_P.open) return banner(f, preview(f.lm), 'msg');
-      if (!calm() && !p.w && f.w) return banner(f, doing(f), 'on');          // vừa mở game: vào xem được
-      if (!calm() && !!p.on !== !!f.on) return banner(f, f.on ? doing(f) : 'Vừa offline', f.on ? 'on' : 'off');
+      if (!im && !p.w && f.w) return banner(f, doing(f), 'on');          // vừa mở game: vào xem được
+      if (!im && !!p.on !== !!f.on) return banner(f, f.on ? doing(f) : 'Vừa offline', f.on ? 'on' : 'off');
     }
   }
   function feed(list, dangMo) { if (!prev) hello(list); else notify(list, dangMo); prev = list; if (list && list.length) sock(); }       // dangMo: cuộc trò chuyện đang mở thì khỏi báo tin
@@ -103,9 +110,21 @@
     }).catch(function () { noi = false; lai(); });
   }
   function lai() { clearTimeout(hen); hen = setTimeout(sock, Math.min(60000, 2000 * Math.pow(1.8, tries++)) * (.8 + Math.random() * .4)); }
+  // bạn mời đấu Blocks 1-1: chạm Vào là tới thẳng phòng
+  function moiDau(m) {
+    if (API_P.dnd && API_P.dnd()) return; css(); mkEl(); el.className = 'inv';
+    el.innerHTML = '<div class="av" style="background-image:url(' + esc(avatar(m.av)) + ')"></div><p><b data-noi18n>' + esc(m.name) + '</b><small>mời đấu Blocks 1-1</small></p><button class="go" data-a="go">Vào</button><button data-a="x" aria-label="Đóng">×</button>';
+    el.querySelector('[data-a=x]').onclick = hide;
+    el.querySelector('[data-a=go]').onclick = function () {
+      hide(); var c = me(); if (c) fetch(API + '/p', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ a: 'dismiss', c: c.c, k: c.k, from: m.c }) }).catch(function () {});
+      leaveTo(PLAZA + 'blocks/index.html?dau=' + encodeURIComponent(m.dc) + (/[?&]srv=dev/.test(location.search) ? '&srv=dev' : ''), { kicker: 'ĐẤU BẠN', title: 'Vào phòng đấu?', okText: 'VÀO ĐẤU' });
+    };
+    show(15000);
+  }
   function tin(m) {
+    if (m.t === 'inv' && /^[A-Z0-9]{6}$/.test(m.dc || '')) return moiDau(m);
     if (m.t !== 'dm' || m.m.o) return; var f = (prev || []).filter(function (x) { return x.code === m.c; })[0]; if (f) { f.u = m.u; f.lm = m.m.x; }
-    if (!m.w && API_P.open !== m.c) banner(f || { code: m.c, name: m.name, av: m.av }, preview(m.m.x), 'msg');
+    if (!m.w && API_P.open !== m.c && bang() !== 'ds') banner(f || { code: m.c, name: m.name, av: m.av }, preview(m.m.x), 'msg');
   }
   document.addEventListener('visibilitychange', function () {                                  // điện thoại ngủ dậy: đường cũ có thể đã chết mà chưa báo
     if (document.hidden) return; if (!ws) { if (prev && prev.length) { tries = 0; sock(); } return; }

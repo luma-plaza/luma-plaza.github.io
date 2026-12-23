@@ -103,6 +103,14 @@ T += 31000;
 ok(!(await call(A, { a: 'ping', k: kA, to: B, game: 'reef' })).err, 'qua 30 giây mời lại được');
 ok((await call(B, { a: 'me', k: kB })).inv.length === 1, 'mời nhanh lại: thay lời cũ, không nhân đôi');
 T += 31000;
+T_DAU: {
+  const cu = boxOf(B).push, bao = []; boxOf(B).push = m => bao.push(m); T += 31000;
+  await call(A, { a: 'ping', k: kA, to: B, game: 'blocks', dc: 'ABC234' });
+  ok(bao.some(m => m.t === 'inv' && m.dc === 'ABC234' && m.c === A), 'mời đấu Blocks: báo ngay kèm mã phòng');
+  ok((await call(B, { a: 'me', k: kB })).inv.some(i => i.dc === 'ABC234' && i.game === 'blocks'), 'lời mời đấu nằm trong danh sách');
+  T += 31000; await call(A, { a: 'ping', k: kA, to: B, game: 'blocks', dc: '<x>' });
+  ok((await call(B, { a: 'me', k: kB })).inv.every(i => !i.dc), 'mã phòng sai khuôn: bỏ mã, vẫn là lời mời chơi thường'); boxOf(B).push = cu; T += 31000;
+}
 ok((await call(A, { a: 'ping', k: kA, to: B, game: 'hack' })).err, 'game lạ bị từ chối');
 ok((await call(B, { a: 'ping', k: kB, to: C, game: 'blocks' })).err, 'không mời nhanh được người chưa là bạn');
 await call(B, { a: 'dismiss', k: kB, from: A });

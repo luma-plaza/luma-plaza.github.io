@@ -277,18 +277,22 @@
   const dayInt = () => parseInt(today().replace(/-/g, ''), 10);
   const tuanInt = () => { const d = new Date(today() + 'T00:00:00Z'); return parseInt(new Date(d - (d.getUTCDay() + 6) % 7 * 864e5).toISOString().slice(0, 10).replace(/-/g, ''), 10); };      // thứ Hai của tuần này
   let frBoard = 'bb';
-  const BOARDS = [['bb', 'Blocks'], ['bd', 'Blocks hôm nay'], ['bs', 'Sprint'], ['bu', 'Ultra'], ['sb', 'Swim'], ['sd', 'Swim hôm nay'], ['nr', 'Nước rút'], ['sn', 'Săn ngọc'], ['sh', 'Sao Hành trình'], ['hd', 'Bonbon hôm nay'], ['ht', 'Tiệm Bonbon tuần này']], NGAY = { bd: 'by', sd: 'sy', hd: 'hy', ht: 'hw' };   // bảng theo ngày: khóa giữ ngày của điểm đó
-  // bảng điểm: bạn bè + mình, xếp theo chỉ số đang chọn (Sprint: thời gian ngắn hơn là hạng cao hơn)
-  function boardHtml(friends) {
-    const me = Object.assign({ name: heroName() === 'Bạn' ? 'Bạn' : heroName() + ' (bạn)', me: 1 }, myStats()), day = dayInt();
-    const val = p => { const s = p.me ? p : (p.s || {}); return NGAY[frBoard] && s[NGAY[frBoard]] !== (frBoard === 'ht' ? tuanInt() : day) ? 0 : (s[frBoard] | 0); };
-    const rows = [me].concat(friends).map(p => ({ name: p.me ? p.name : p.name, me: p.me, v: val(p) })).filter(r => r.v > 0);
-    rows.sort((a, b) => frBoard === 'bs' || frBoard === 'nr' ? a.v - b.v : b.v - a.v);
-    const fmt = v => frBoard === 'bs' || frBoard === 'nr' ? Math.floor(v / 6000) + ':' + String(Math.floor(v / 100) % 60).padStart(2, '0') + '.' + String(v % 100).padStart(2, '0') : C.fmt(v);
-    const tabs = BOARDS.map(([k, n]) => `<button class="lbTab${k === frBoard ? ' on' : ''}" data-lb="${k}">${n}</button>`).join('');
-    const body = rows.length ? rows.slice(0, 10).map((r, i) => `<div class="lbRow${r.me ? ' me' : ''}"><i>${i + 1}</i><b>${esc(r.name)}</b><span>${fmt(r.v)}</span></div>`).join('')
-      : '<p class="frEmpty">Chưa ai có kết quả ở mục này.</p>';
-    return `<div class="dsec"><span>Bảng điểm</span></div><div class="lbTabs">${tabs}</div>${body}`;
+  const BOARDS = { blocks: ['Blocks', [['bb', 'Kỷ lục'], ['bd', 'Hôm nay'], ['bs', 'Sprint'], ['bu', 'Ultra']]], swim: ['Swim', [['sb', 'Kỷ lục'], ['sd', 'Hôm nay'], ['nr', 'Nước rút'], ['sn', 'Săn ngọc'], ['sh', 'Hành trình']]], bonbon: ['Bonbon', [['hd', 'Hôm nay'], ['ht', 'Tiệm tuần này']]] },
+    NGAY = { bd: 'by', sd: 'sy', hd: 'hy', ht: 'hw' };   // bảng theo ngày: khóa giữ ngày của điểm đó
+  // bảng điểm (#boardOvl, lối vào riêng ở sảnh): bạn bè + mình, xếp theo chỉ số đang chọn (Sprint, Nước rút: thời gian ngắn hơn là hạng cao hơn)
+  function paintBoard() {
+    const friends = (!frOff() && frData && frData.friends) || [], game = Object.keys(BOARDS).find(g => BOARDS[g][1].some(m => m[0] === frBoard)), nhanh = frBoard === 'bs' || frBoard === 'nr', art = heroArt();
+    const me = { name: heroName(), me: 1, av: AVATARS.includes(art) || LumaDeo.anh(art) ? art : 'p1', s: myStats() }, ngay = frBoard === 'ht' ? tuanInt() : dayInt();
+    const val = p => { const s = p.s || {}; return NGAY[frBoard] && s[NGAY[frBoard]] !== ngay ? 0 : (s[frBoard] | 0); };
+    const rows = [me].concat(friends).map(p => ({ p, v: val(p) })).filter(r => r.v > 0).sort((a, b) => nhanh ? a.v - b.v : b.v - a.v);
+    const fmt = v => nhanh ? Math.floor(v / 6000) + ':' + String(Math.floor(v / 100) % 60).padStart(2, '0') + '.' + String(v % 100).padStart(2, '0') : v.toLocaleString();
+    const tab = (k, n, on, d) => `<button class="lbTab${on ? ' on' : ''}" role="tab" aria-selected="${on}" data-${d}="${k}">${n}</button>`;
+    $('lbGame').innerHTML = Object.keys(BOARDS).map(g => tab(g, BOARDS[g][0], g === game, 'lg')).join('');
+    $('lbMuc').innerHTML = BOARDS[game][1].map(([k, n]) => tab(k, n, k === frBoard, 'lb')).join('');
+    $('lbList').innerHTML = (rows.length ? rows.map((r, i) => `<div class="lbRow${r.p.me ? ' me' : ''}${i < 3 ? ' h' + (i + 1) : ''}"><i data-noi18n>${i + 1}</i><span class="av" style="background-image:url(${esc(avatarUrl(r.p.av === 'photo' && !r.p.me ? 'p1' : r.p.av))})"></span><b data-noi18n>${esc(r.p.name)}</b>${r.p.me ? '<small>Bạn</small>' : ''}<em data-noi18n>${fmt(r.v)}</em></div>`).join('') : '<p class="frEmpty">Chưa ai có kết quả ở mục này.</p>')
+      + (friends.length ? '' : '<p class="frEmpty">Kết bạn để so điểm với nhau.</p><button class="lbMoi" id="lbMoi">Mở Bạn bè</button>');
+    if ($('lbMoi')) $('lbMoi').onclick = () => openOvl('friendsOvl', 'friends');
+    $('boardOvl').querySelectorAll('.lbTab').forEach(b => b.onclick = () => { frBoard = b.dataset.lb || BOARDS[b.dataset.lg][1][0][0]; paintBoard(); $('lbList').scrollTop = 0; });
   }
   function myStats() {
     try {
@@ -319,6 +323,7 @@
         if (frMe.c !== r.code) { frMe.c = r.code; ls.set(K_ME, JSON.stringify(frMe)); }
         frData = r; if (LQ && Array.isArray(r.friends)) LQ.friends(localStorage, r.friends.length); paintFriendsBadge();
         if (!$('friendsOvl').hidden) paintFriendsList();
+        if (!$('boardOvl').hidden) paintBoard();
       }
       return r;
     };
@@ -459,15 +464,14 @@
     if ((frData.inv || []).length) {
       h += '<div class="dsec"><span>Lời mời chơi</span></div>' + frData.inv.map(i => {
         const fr = (frData.friends || []).find(x => x.code === i.from);
-        return row({ code: i.from, name: i.name, lv: (fr && fr.lv) || 1, rk: fr && fr.rk, fr: fr && fr.fr, cd: fr && fr.cd, tt: fr && fr.tt, av: i.av || (fr && fr.av), st: `<em class="frOn">${i.game ? 'mời chơi ' + GAME_NAME2[i.game] : 'mời vào ' + esc(i.room && i.room.rn || 'bàn')}</em>` },
-          (i.game ? `<button class="gold" data-a="gogame" data-g="${esc(i.game)}">Chơi</button>` : `<button class="gold" data-a="go" data-r="${esc(i.room && i.room.code || '')}">Vào</button>`) + `<button class="frX" data-a="dis" aria-label="Bỏ qua">×</button>`);
+        return row({ code: i.from, name: i.name, lv: (fr && fr.lv) || 1, rk: fr && fr.rk, fr: fr && fr.fr, cd: fr && fr.cd, tt: fr && fr.tt, av: i.av || (fr && fr.av), st: `<em class="frOn">${i.dc ? 'mời đấu Blocks 1-1' : i.game ? 'mời chơi ' + GAME_NAME2[i.game] : 'mời vào ' + esc(i.room && i.room.rn || 'bàn')}</em>` },
+          (i.game ? `<button class="gold" data-a="gogame" data-g="${esc(i.game)}" data-dc="${esc(i.dc || '')}">${i.dc ? 'Vào' : 'Chơi'}</button>` : `<button class="gold" data-a="go" data-r="${esc(i.room && i.room.code || '')}">Vào</button>`) + `<button class="frX" data-a="dis" aria-label="Bỏ qua">×</button>`);
       }).join('');
     }
     if ((frData.reqIn || []).length) {
       h += '<div class="dsec"><span>Lời kết bạn</span></div>' + frData.reqIn.map(r => row(r, `<button class="gold" data-a="ok">Đồng ý</button><button class="frX" data-a="no" aria-label="Từ chối">×</button>`)).join('');
     }
     const friends = (frData.friends || []).slice().sort((a, b) => (b.u ? 1 : 0) - (a.u ? 1 : 0));   // có tin chưa đọc lên đầu
-    if (friends.length) h += boardHtml(friends);
     h += `<div class="dsec"><span>Bạn bè Plaza</span><small>${friends.length} người</small></div>`;
     h += friends.length
       ? friends.map(f => row(Object.assign({ st: status(f) }, f), (f.room ? `<button class="gold" data-a="go" data-r="${esc(f.room.code)}">Vào cùng</button>` : '') + watchBtn(f) + chatBtn(f))).join('')
@@ -481,7 +485,6 @@
       frView = r.dataset.c; paintFriendDetail(frView);
     });
     L.querySelectorAll('button').forEach(b => b.onclick = async () => {
-      if (b.classList.contains('lbTab')) { frBoard = b.dataset.lb; paintFriendsList(); return; }
       if (b.dataset.a === 'nw') { const r = await frCall('watchset', { on: !!frData.nw }); if (r && r.ok) { frData.nw = r.nw; paintFriendsList(); } else toast('Chưa nối được máy chủ, thử lại nhé.'); return; }
       if (b.dataset.a === 'bye') {
         if (!await LumaConfirm.ask({ kicker: 'BẠN BÈ', title: 'Xóa hồ sơ bạn bè?', lines: ['Mã bạn, danh sách bạn và mọi tin nhắn bị xóa vĩnh viễn, cả ở phía bạn bè.', 'Ví và tiến trình chơi vẫn giữ.'], okText: 'NHẤN GIỮ ĐỂ XÓA', cancelText: 'GIỮ LẠI', giu: true, hold: true })) return;
@@ -496,7 +499,7 @@
         }
         launchPoker(b.dataset.r);
       }
-      else if (a === 'gogame') { await Promise.race([frCall('dismiss', { from: c }), new Promise(r => setTimeout(r, 800))]); go(GAME_GO[b.dataset.g]); }
+      else if (a === 'gogame') { await Promise.race([frCall('dismiss', { from: c }), new Promise(r => setTimeout(r, 800))]); go(GAME_GO[b.dataset.g] + (b.dataset.dc ? '?dau=' + encodeURIComponent(b.dataset.dc) : '')); }
       else if (a === 'dis') await frCall('dismiss', { from: c });
       else if (a === 'ok') { b.disabled = true; const r = await frCall('accept', { from: c }); if (r && r.err) toast(r.err); else { toast('Đã thành bạn bè Plaza.'); frPoll(true); } }
       else if (a === 'no') await frCall('decline', { from: c });
@@ -871,7 +874,7 @@
   let opening = false, qWant = 'quest';
   function closeAll() {
     LumaShop.dong();
-    ['checkinOvl', 'vaultOvl', 'shopOvl', 'friendsOvl', 'settingsOvl', 'fbOvl', 'credOvl', 'gameOvl', 'profileOvl', 'guideOvl', 'luckyOvl'].forEach(id => { $(id).hidden = true; });
+    ['checkinOvl', 'vaultOvl', 'shopOvl', 'friendsOvl', 'boardOvl', 'settingsOvl', 'fbOvl', 'credOvl', 'gameOvl', 'profileOvl', 'guideOvl', 'luckyOvl'].forEach(id => { $(id).hidden = true; });
     document.querySelectorAll('#ltabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'hub'));
     frChat = ''; LumaDM.close();
     if (EMBED && !opening) toParent({ closed: 1 });
@@ -886,7 +889,9 @@
     if (id === 'guideOvl') { paintGuide(); setQTab(qWant); qWant = 'quest'; }
     if (id === 'checkinOvl') { ls.set('lpCiSeen', today()); paint(); }
     if (id === 'checkinOvl') paintCheckin();
+    if (TOPFL && (id === 'friendsOvl' || id === 'boardOvl')) TOPFL.hide();      // thông báo đang hiện thì cất, khỏi che nút đóng
     if (id === 'friendsOvl') { if (!frChat) frView = ''; paintFriendsList(); frPoll(true); }
+    if (id === 'boardOvl') { paintBoard(); if (!frOff()) frPoll(true); }
     if (id === 'settingsOvl') { paintPrefsUI(); if (!loggedIn()) renderGisBtn(); }
     if (id === 'profileOvl') paintProfileModal();
   }
@@ -1348,7 +1353,7 @@
     }
     addEventListener('message', e => {
       if (e.origin !== location.origin || !e.data || !e.data.lp) return;
-      const m = { vault: ['vaultOvl', 'vault'], shop: ['shopOvl', 'hub'], checkin: ['checkinOvl', 'checkin'], friends: ['friendsOvl', 'friends'], settings: ['settingsOvl', 'settings'], profile: ['profileOvl', 'hub'],
+      const m = { vault: ['vaultOvl', 'vault'], shop: ['shopOvl', 'hub'], checkin: ['checkinOvl', 'checkin'], friends: ['friendsOvl', 'friends'], board: ['boardOvl', 'hub'], settings: ['settingsOvl', 'settings'], profile: ['profileOvl', 'hub'],
         feedback: ['fbOvl', 'settings'], credits: ['credOvl', 'settings'], guide: ['guideOvl', 'hub'] }[e.data.open];
       if (/^chat:/.test(e.data.open)) openFriendChat(e.data.open.slice(5)); else if (e.data.open === 'events') openOvl('guideOvl', 'events'); else if (e.data.open === 'lucky') openEvents(); else if (m) openOvl(m[0], m[1]); else if (e.data.close) closeAll();
     });
@@ -1393,6 +1398,7 @@
 
   document.querySelectorAll('[data-close]').forEach(b => { b.onclick = closeAll; });
   if (EMBED) { document.addEventListener('click', e => { if (e.target === document.documentElement || e.target === document.body || e.target === $('stageWrap')) closeAll(); }); }
+  $('lbBan').onclick = () => openOvl('boardOvl', 'hub');
   document.querySelectorAll('.ovl').forEach(o => { o.onclick = e => { if (e.target === o) closeAll(); }; });
   document.querySelectorAll('#ltabs button').forEach(b => {
     b.onclick = () => {
@@ -1415,7 +1421,7 @@
   dragScroll($('zones'), 'x');
   dragScroll($('pgHome'), 'y');
   if (loggedIn()) syncWallet(false).then(() => LumaShop.luuMay());
-  setTimeout(() => { frPoll(false); setInterval(() => frPoll(!$('friendsOvl').hidden), 30000); }, 1600);
+  setTimeout(() => { frPoll(false); setInterval(() => frPoll(!$('friendsOvl').hidden || !$('boardOvl').hidden), 30000); }, 1600);
 
   // Hỗ trợ mở thẳng bảng từ link của game con (?open=settings|feedback|credits|friends)
   const thamSo = new URLSearchParams(location.search), openQ = thamSo.get('open') || (() => { try { const m = EMBED ? null : sessionStorage.getItem('lpMo'); if (m) sessionStorage.removeItem('lpMo'); return m; } catch (e) { return null; } })();
@@ -1423,6 +1429,7 @@
   else if (openQ === 'feedback') openOvl('fbOvl', 'settings');
   else if (openQ === 'credits') openOvl('credOvl', 'settings');
   else if (openQ === 'friends') openOvl('friendsOvl', 'friends');
+  else if (openQ === 'board') openOvl('boardOvl', 'hub');
   else if (openQ === 'quests') openOvl('guideOvl', 'events');
   if (!EMBED && !window.lpDi && (openQ || thamSo.get('chat'))) { const u = new URL(location.href); u.searchParams.delete('open'); u.searchParams.delete('chat'); history.replaceState(history.state, '', u.href); }   // tải lại trang không mở bảng lần nữa
   { const chatQ = thamSo.get('chat'); if (chatQ && /^[A-Z0-9]{8}$/.test(chatQ)) openFriendChat(chatQ); }

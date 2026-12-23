@@ -14,12 +14,14 @@
   let page = 'Home';
   function go(pg) {
     if (pg === 'Quest') { G.openQuests(); return; }
+    if (pg === 'Set') { LP.openSettings(); return; }
     page = pg; ['Home', 'Shop', 'Rank', 'Mini'].forEach(p => { $('pg' + p).hidden = p !== pg; }); document.body.classList.toggle('onShop', pg === 'Shop'); document.body.classList.toggle('onRank', pg === 'Rank');
     document.querySelectorAll('#ltabs button').forEach(b => b.classList.toggle('on', b.dataset.pg === pg));
     if (pg === 'Shop') paintShop(); if (pg === 'Rank') { G.rank.open(); G.rank.soon(200); } if (pg === 'Mini') paintMini();
     S('tap');
   }
   document.querySelectorAll('#ltabs button').forEach(b => b.onclick = () => go(b.dataset.pg));
+  $('evMini').onclick = () => document.querySelector('#ltabs [data-pg=Mini]').click();      // thẻ Mini ở thanh dưới đã nhường chỗ cho Cài đặt, giữ ẩn vì skin.js và extra2.js còn gắn việc vào nó
   $('lMenu').onclick = e => { e.stopPropagation(); $('lMenuBox').hidden = !$('lMenuBox').hidden; };
   document.addEventListener('click', () => { if ($('lMenuBox')) $('lMenuBox').hidden = true; });
 

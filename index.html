@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8"><meta name="color-scheme" content="dark">
-<script src="kit/i18n.js?v=7"></script><script src="kit/hold-tip.js?v=7"></script><script src="kit/lang/en-chung.js?v=23"></script><script src="kit/lang/en-plaza.js?v=22"></script>
+<script src="kit/i18n.js?v=7"></script><script src="kit/hold-tip.js?v=8"></script><script src="kit/lang/en-chung.js?v=24"></script><script src="kit/lang/en-plaza.js?v=23"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0d0911">
 <meta name="description" content="LUMA Plaza — siêu game nhiều thế giới dùng chung ví Vàng, bạn bè và tài khoản Google.">
@@ -17,7 +17,7 @@
 <title>LUMA PLAZA</title>
 <link rel="preload" href="fonts/baloo2-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="kit/kit.css?v=98">
-<link rel="stylesheet" href="plaza/plaza.css?v=155">
+<link rel="stylesheet" href="plaza/plaza.css?v=156">
 <link rel="stylesheet" href="kit/aaa.css?v=171">
 <link rel="stylesheet" href="kit/look.css?v=3">
 <script src="kit/gfx.js?v=1"></script><script src="kit/scene.js?v=4"></script><script src="kit/look.js?v=1"></script>
@@ -78,13 +78,14 @@ if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace('sanh
       </div>
 
       <div class="sec">
+        <button class="lbBan" id="lbBan" type="button"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v3M8.5 20h7M10 17h4v3h-4z"/></svg><b>Bảng điểm</b></button>
         <button class="go3dBtn" id="btnGo3d" type="button" aria-label="Vào Sảnh 3D"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg><b>3D</b></button>
       </div>
       <div id="featured"></div>
       <div id="zones"></div>
 
 <span id="vaultInfo" hidden></span><span id="syncTag" hidden></span>
-      <div id="lpVer" style="text-align:center;padding:4px 0 6px;font:600 10.5px/1 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:.05em;color:rgba(255,244,210,.52);text-shadow:0 1px 3px #000">v0.3.61 · build lpz-v361</div>
+      <div id="lpVer" style="text-align:center;padding:4px 0 6px;font:600 10.5px/1 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:.05em;color:rgba(255,244,210,.52);text-shadow:0 1px 3px #000">v0.3.62 · build lpz-v362</div>
     </div>
 
     <!-- Thanh 5 thẻ đáy ghi rõ Plaza -->
@@ -174,6 +175,17 @@ if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace('sanh
       <div class="frMe"><b id="frMyCode" aria-label="Mã bạn của bạn">…</b><button id="frCopy" aria-label="Chép mã bạn"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button><button id="frShare" aria-label="Chia sẻ mã bạn"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/></svg></button></div>
       <div class="frAdd"><input id="frIn" class="onIn" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Mã bạn bè" aria-label="Nhập mã 8 chữ của bạn bè"><button class="gold" id="frAddB" aria-label="Kết bạn"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/></svg></button></div>
       <div id="frList" class="frList"><p class="frEmpty">Đang tải danh sách bạn bè…</p></div>
+    </div>
+  </div>
+
+  <!-- Bảng điểm: so với bạn bè, chọn game rồi chọn mục -->
+  <div class="ovl" id="boardOvl" hidden>
+    <div class="panel lbP">
+      <button class="px" data-close="boardOvl" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>
+      <h2>Bảng điểm</h2>
+      <div id="lbGame" class="lbTabs lbG" role="tablist" aria-label="Chọn game"></div>
+      <div id="lbMuc" class="lbTabs" role="tablist" aria-label="Chọn mục"></div>
+      <div id="lbList" class="lbList"></div>
     </div>
   </div>
 
@@ -321,9 +333,9 @@ if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace('sanh
 <script src="kit/quests.js?v=10"></script>
 <script src="kit/icons.js?v=5"></script>
 <script src="kit/huy.js?v=2"></script>
-<script>window.LP_PLAZA_FR=1</script><script src="kit/friends-live.js?v=11"></script>
+<script>window.LP_PLAZA_FR=1</script><script src="kit/friends-live.js?v=12"></script>
 <script src="plaza/nhan-tin.js?v=3"></script>
 <script src="poker/core/economy.js?v=9"></script><script src="kit/deo.js?v=2"></script><script src="plaza/shop.js?v=4"></script>
-<script src="plaza/plaza.js?v=171"></script>
+<script src="plaza/plaza.js?v=172"></script>
 </body>
 </html>

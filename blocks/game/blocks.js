@@ -33,11 +33,12 @@
   let hudKey = '';
   const K_MODE = 'lpBlocksMode';
   let curMode = lsJ(K_MODE);                                   // chế độ đang chọn ở màn chờ
-  if (!B.MODES[curMode]) curMode = 'marathon';
-  const MODE_TAG = {marathon: 'Marathon', sprint: 'Sprint', ultra: 'Ultra', zen: 'Zen', daily: 'Ngày', learn: 'Học', versus: 'Đấu bot'};
+  if (!B.MODES[curMode] || curMode === 'duel') curMode = 'marathon';
+  const MODE_TAG = {marathon: 'Marathon', sprint: 'Sprint', ultra: 'Ultra', zen: 'Zen', daily: 'Ngày', learn: 'Học', versus: 'Đấu bot', duel: 'Đấu bạn'};
   const K_BOT = 'lpBlocksBot';
   let curBot = lsJ(K_BOT); if (typeof curBot !== 'number' || !(curBot >= 0 && curBot <= 2)) curBot = 1;     // mức bot đã chọn: 0 Dễ, 1 Vừa, 2 Khó
   let vsBot = null, botAI = null;
+  const DAU = window.BlocksDau; let voiBan = false;                      // ô Đấu bot đang chọn "Bạn bè" (đấu 1-1 online, game/dau.js)
   let g = null, mode = 'ready', soft = false, last = 0, glow = 0, shown = 0;
   const particles = [], flashes = [], dropTrails = [], shards = [], ripples = [];
   let fall = null, flashAll = 0, isDanger = false, dangerT = 0, gameGold = 0, countTimer = 0;
@@ -282,28 +283,31 @@
     if (g && m === 'sprint') { lbl = 'THỜI GIAN'; val = fmtT1(g.stats.time); }
     else if (g && m === 'ultra') { lbl = 'CÒN LẠI'; val = clock(Math.max(0, Math.ceil(g.timeLimit - g.stats.time))); }
     else if (g && m === 'zen') { lbl = 'THỜI GIAN'; val = clock(g.stats.time); }
-    else if (m === 'versus') { lbl = 'ĐỐI THỦ'; val = 'Bot ' + BLOCKS_BOT.LEVELS[g ? g.botLevel : curBot].name; }
+    else if (m === 'duel') { lbl = 'ĐỐI THỦ'; val = g.doi; }
+    else if (m === 'versus') { lbl = 'ĐỐI THỦ'; val = !g && voiBan ? 'Bạn bè' : 'Bot ' + BLOCKS_BOT.LEVELS[g ? g.botLevel : curBot].name; }
     else if (g && m === 'learn') { lbl = 'BÀI'; val = (g.lesson + 1) + '/' + B.LESSONS.length; }
     else if (m === 'sprint') val = rec.sprint ? fmtT(rec.sprint / 100) : '—';
     else if (m === 'ultra') val = fmt(Math.max(rec.ultra, score));
     else if (m === 'zen') val = '—';
     else val = fmt(Math.max(save.best, score));
-    const LI = {'KỶ LỤC': 'trophy', 'THỜI GIAN': 'clock', 'CÒN LẠI': 'clock', 'ĐỐI THỦ': 'bolt', 'BÀI': 'goal'}; $('bestLbl').innerHTML = LpIc(LI[lbl] || 'trophy'); $('bestLbl').title = lbl[0] + lbl.slice(1).toLowerCase(); $('best').textContent = val;
+    const LI = {'KỶ LỤC': 'trophy', 'THỜI GIAN': 'clock', 'CÒN LẠI': 'clock', 'ĐỐI THỦ': 'bolt', 'BÀI': 'goal'}; $('bestLbl').innerHTML = LpIc(LI[lbl] || 'trophy'); $('bestLbl').title = lbl[0] + lbl.slice(1).toLowerCase(); $('best').toggleAttribute('data-noi18n', m === 'duel'); $('best').classList.toggle('ten', m === 'duel'); $('best').textContent = val;
     let bar, note;
     if (m === 'sprint') { const l = g ? g.lines : 0; bar = l / B.SPRINT_LINES; note = Math.max(0, B.SPRINT_LINES - l) + ' hàng nữa'; }
     else if (m === 'ultra') { bar = g ? g.stats.time / g.timeLimit : 0; note = 'Hết giờ là dừng'; }
     else if (m === 'zen') { bar = 0; note = 'Không áp lực'; }
-    else if (m === 'versus') { bar = g ? Math.min(1, g.garbage / 8) : 0; note = g ? 'Rác chờ: ' + g.garbage : 'Đấu bot'; }
+    else if (m === 'versus' || m === 'duel') { bar = g ? Math.min(1, g.garbage / 8) : 0; note = g ? 'Rác chờ: ' + g.garbage : 'Đấu bot'; }
     else { const into = g ? g.lines % 10 : 0; bar = into / 10; note = (10 - into) + ' dòng nữa'; }
     $('lvBar').style.width = Math.min(1, bar) * 100 + '%';
     $('lvNote').textContent = ''; $('lvNote').parentNode.title = note;
     $('goldToday').textContent = save.goldToday + '/' + B.DAILY_GOLD_CAP;
+    $('goldToday').parentNode.style.visibility = m === 'duel' || (!g && m === 'versus' && voiBan) ? 'hidden' : '';      // đấu bạn không có Vàng
     const nt = B.nextTier(score), claimed = g ? g.claimed : 0;
     const prev = nt ? (B.REWARD_TIERS[B.REWARD_TIERS.indexOf(nt) - 1] || {score: 0}).score : 1;
     $('tierBar').style.width = (goldMode ? (nt ? Math.max(0, Math.min(1, (score - prev) / (nt.score - prev))) : 1) : 0) * 100 + '%';
     $('nextTier').innerHTML = m === 'versus' ? '+' + B.VS_GOLD[g ? g.botLevel : curBot] + '<i class="goldDot"></i>' : !goldMode ? '—' : save.goldToday >= B.DAILY_GOLD_CAP ? '✓' : nt ? '<span>' + fmt(nt.score) + '</span><span>+' + (nt.gold - claimed) + '<i class="goldDot"></i></span>' : '★';
     $('botBox').hidden = !(g && g.vs);
-    if (g && g.vs) $('botName').textContent = 'BOT ' + BLOCKS_BOT.LEVELS[g.botLevel].name.toUpperCase();
+    $('botName').toggleAttribute('data-noi18n', m === 'duel');
+    if (g && g.duel) $('botName').textContent = g.doi; else if (g && g.vs) $('botName').textContent = 'BOT ' + BLOCKS_BOT.LEVELS[g.botLevel].name.toUpperCase();
     preview('holdCv', g && g.hold, 14);
     for (let i = 0; i < 3; i++) preview('next' + i, g && g.queue[i], 12);
     const badge = $('comboBadge');
@@ -488,7 +492,7 @@
       if (e.type === 'spin') {
         pop(e.spin === 'mini' ? 'T-SPIN MINI' : 'T-SPIN', '+' + fmt(e.points)); Snd('combo', {combo: 3}); buzz(18); glow = .6;
       }
-      if (e.type === 'attack' && e.lines > 0 && vsBot) { B.addGarbage(vsBot, e.lines); pop('ATTACK +' + e.lines, 'Gửi sang bot', 110); Snd('combo', {combo: 3 + Math.min(4, e.lines)}); }
+      if (e.type === 'attack' && e.lines > 0 && vsBot) { if (!g.duel) B.addGarbage(vsBot, e.lines); else if (DAU) DAU.danh(e.lines); pop('ATTACK +' + e.lines, g.duel ? 'Gửi sang đối thủ' : 'Gửi sang bot', 110); Snd('combo', {combo: 3 + Math.min(4, e.lines)}); }
       if (e.type === 'attack' && e.canceled > 0) toast('Chặn ' + e.canceled + ' hàng rác!', 1200);
       if (e.type === 'garbage') { shake(); pulse('pulse'); Snd('danger'); buzz(28); pop('RÁC +' + e.lines, 'Hàng rác trồi lên', 110); }
       if (e.type === 'rescue') { pop('DỌN BÀN', 'Nửa dưới đã sạch', 140); Snd('level'); flashAll = .5; }
@@ -634,9 +638,9 @@
     if (m === 'zen') return sub('Không thua, không áp lực · không có Vàng');
     if (m === 'versus') {
       const lv = BLOCKS_BOT.LEVELS, v = save.vs;
-      return sub('Xóa hàng để <b>gửi rác</b> sang bot, ai đầy bàn trước là thua') +
-        '<div class="botLvs" role="group" aria-label="Mức bot">' + lv.map((l, i) => '<button class="botLv' + (i === curBot ? ' on' : '') + '" data-l="' + i + '">' + l.name + '</button>').join('') + '</div>' +
-        meta('Thắng nhận Vàng +1 / +2 / +3 · đã thắng ' + lv.map((l, i) => v.w[i]).join(' · '));
+      return sub(voiBan ? 'Xóa hàng để <b>gửi rác</b> sang bạn, ai đầy bàn trước là thua' : 'Xóa hàng để <b>gửi rác</b> sang bot, ai đầy bàn trước là thua') +
+        '<div class="botLvs" role="group" aria-label="Mức bot">' + lv.map((l, i) => '<button class="botLv' + (i === curBot && !voiBan ? ' on' : '') + '" data-l="' + i + '">' + l.name + '</button>').join('') + (DAU ? '<button class="botLv' + (voiBan ? ' on' : '') + '" data-l="ban">Bạn bè</button>' : '') + '</div>' +
+        (voiBan ? meta('Đấu trực tiếp 1-1, không có Vàng · thắng <b>' + save.duel.w + '</b> thua <b>' + save.duel.l + '</b>') : meta('Thắng nhận Vàng +1 / +2 / +3 · đã thắng ' + lv.map((l, i) => v.w[i]).join(' · ')));
     }
     const used = d.day === day && (d.done || d.started);
     return sub('Cả thế giới chơi <b>cùng một dãy khối</b> · mỗi ngày một ván') +
@@ -644,14 +648,15 @@
   }
   function bindBotLv() {
     document.querySelectorAll('#overlay .botLv').forEach(b => b.onclick = () => {
-      curBot = +b.dataset.l; lsSet(K_BOT, curBot); Snd('hold');
-      document.querySelectorAll('#overlay .botLv').forEach(x => x.classList.toggle('on', x === b));
+      voiBan = b.dataset.l === 'ban'; if (!voiBan) { curBot = +b.dataset.l; lsSet(K_BOT, curBot); } Snd('hold');
+      $('modeInfo').innerHTML = modeInfo(curMode); bindBotLv(); nutDi();
     });
   }
+  const nutDi = () => { $('goBtn').textContent = curMode === 'versus' && voiBan ? 'MỞ PHÒNG ĐẤU' : 'BẮT ĐẦU'; };
   function showReady() {
     mode = 'ready'; setMusic('menu'); updateHud();
     const d = save.records.daily, hetLuot = d.day === todayIso() && (d.done || d.started);
-    const chips = Object.keys(B.MODES).filter(k => k !== 'learn').map(k => '<button class="mChip' + (k === curMode ? ' on' : '') + '" data-m="' + k + '" aria-pressed="' + (k === curMode) + '"><canvas aria-hidden="true"></canvas><span class="mTen"><span>' + MODE_TAG[k] + '</span>' +
+    const chips = Object.keys(B.MODES).filter(k => k !== 'learn' && k !== 'duel').map(k => '<button class="mChip' + (k === curMode ? ' on' : '') + '" data-m="' + k + '" aria-pressed="' + (k === curMode) + '"><canvas aria-hidden="true"></canvas><span class="mTen"><span>' + MODE_TAG[k] + '</span>' +
       (k === 'daily' && hetLuot ? '<span class="mXong" aria-hidden="true">✓</span>' : B.MODES[k].gold || k === 'versus' ? '<i title="Có Vàng"></i>' : '') + '</span></button>').join('');
     const ten = k => k === 'marathon' ? MODE_TAG[k] : B.MODES[k].name;
     overlay('<div class="bxCho"><canvas id="heroCv" aria-hidden="true"></canvas><p class="choTen" id="choTen">' + ten(curMode) + '</p><div id="modeInfo">' + modeInfo(curMode) + '</div></div>' +
@@ -666,10 +671,10 @@
     $('overlay').querySelectorAll('.mChip').forEach(b => b.onclick = () => {
       curMode = b.dataset.m; lsSet(K_MODE, curMode); Snd('hold');
       $('overlay').querySelectorAll('.mChip').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
-      $('choTen').textContent = ten(curMode); $('modeInfo').innerHTML = modeInfo(curMode); bindBotLv(); updateHud(); veTranh(true);
+      $('choTen').textContent = ten(curMode); $('modeInfo').innerHTML = modeInfo(curMode); bindBotLv(); nutDi(); updateHud(); veTranh(true);
       const cho = document.querySelector('.bxCho'); cho.classList.remove('doi'); void cho.offsetWidth; cho.classList.add('doi');
     });
-    bindBotLv(); veTranh();
+    bindBotLv(); nutDi(); veTranh();
     if (document.fonts && document.fonts.load) document.fonts.load('800 38px "Baloo 2"').then(() => veTranh());      // số ngày trên tờ lịch dùng phông này
   }
   // ---------- hướng dẫn tương tác (4 bài) ----------
@@ -727,6 +732,7 @@
   }
   function endGame() {
     if (window.LumaXem) return;
+    if (g.duel) { releaseAll(); DAU.thua(); return; }                        // mình đầy bàn: chờ máy chủ chốt kết quả
     mode = 'over'; setMusic('menu'); clearTimeout(countTimer);
     const st = g.stats, m = g.mode, res = B.endGame(save, g), record = res.record;
     let vsFull = false;
@@ -766,6 +772,7 @@
     })(t0);
   }
   function start() {
+    if (curMode === 'versus' && voiBan) { if (DAU.trong()) return; return DAU.tao(); }
     const m = curMode, day = todayIso();
     if (m === 'daily' && !B.dailyStart(save, day)) { toast('Hôm nay bạn đã dùng lượt Thử thách ngày. Mai quay lại nhé!', 3200); showReady(); return; }
     if (m === 'daily') persist();
@@ -778,6 +785,29 @@
     updateHud();
     Snd('start');
   }
+  // ---------- đấu bạn online: phòng và mạng ở game/dau.js, ở đây chỉ dựng ván ----------
+  function dauBat(seed, ms, ten) {
+    g = B.newGame(null, {mode: 'duel', seed}); g.doi = ten; vsBot = {board: g.board.map(r => r.map(() => 0)), piece: null, over: false, garbage: 0}; botAI = null;
+    soft = false; resetFx(); gameGold = 0; shown = 0; clearTimeout(countTimer); document.querySelectorAll('.cd').forEach(e => e.remove());
+    mode = 'count'; overlay(''); setMusic('play'); music.play.currentTime = 0; updateHud();
+    const cd = document.createElement('div'), het = performance.now() + ms; let cuoi = 9; cd.className = 'cd'; $('boardWrap').appendChild(cd);
+    const dem = () => {
+      const n = Math.ceil((het - performance.now()) / 1000);
+      if (n <= 0) { cd.textContent = 'ĐẤU!'; Snd('tick', {go: 1}); mode = 'play'; last = performance.now(); countTimer = setTimeout(() => cd.remove(), 450); return; }
+      if (n !== cuoi) { cuoi = n; cd.textContent = Math.min(3, n); cd.style.animation = 'none'; void cd.offsetWidth; cd.style.animation = ''; Snd('tick'); }
+      countTimer = setTimeout(dem, 60);
+    };
+    dem();
+  }
+  function dauHet(thang) {
+    g.over = true; g.won = thang; mode = 'over'; setMusic('menu'); clearTimeout(countTimer); releaseAll(); document.querySelectorAll('.cd').forEach(e => e.remove());
+    B.endGame(save, g); persist(); Snd(thang ? 'level' : 'over'); updateHud();
+    const st = g.stats, it = (ic, v, t) => '<div title="' + t + '" aria-label="' + t + ': ' + v + '">' + LpIc(ic) + '<b>' + v + '</b></div>';
+    return '<div class="endIcons g3">' + it('clock', clock(st.time), 'Thời gian') + it('rows', g.lines, 'Dòng') + it('level', g.level, 'Cấp') + it('send', st.sent, 'Đã gửi') + it('recv', st.received, 'Nhận') + it('bolt', st.maxCombo > 0 ? '×' + st.maxCombo : '—', 'Combo') + '</div>';
+  }
+  const dauVe = () => { g = null; vsBot = null; clearTimeout(countTimer); document.querySelectorAll('.cd').forEach(e => e.remove()); resetFx(); showReady(); };
+  async function dauBo() { if (await LumaConfirm.lose({title: 'Bỏ ván đấu?', lines: ['Bỏ bây giờ là tính thua ván này.'], okText: 'BỎ VÁN'}) && DAU.trong()) DAU.roi(); }
+
   function resume() {
     if (mode !== 'paused') return;
     overlay(''); setMusic('play'); mode = 'count';
@@ -790,6 +820,7 @@
     tick();
   }
   function pause() {
+    if (g && g.duel) return;                                 // đấu bạn: không dừng được
     if (mode === 'count') { clearTimeout(countTimer); document.querySelectorAll('.cd').forEach(e => e.remove()); mode = 'play'; }
     if (mode === 'play') showPause();
   }
@@ -862,10 +893,10 @@
   addEventListener('lumabang', e => { if (e.detail) { releaseAll(); pause(); } });      // mở bảng Plaza trên game: tạm dừng, đóng bảng thì tự bấm chơi tiếp
   document.addEventListener('visibilitychange', () => { if (document.hidden) { releaseAll(); pause(); } else last = performance.now(); });
   addEventListener('pagehide', () => { for (const a of Object.values(music)) a.pause(); });
-  $('pauseBtn').onclick = () => { mode === 'paused' ? resume() : pause(); };
+  $('pauseBtn').onclick = () => { if (g && g.duel && (mode === 'play' || mode === 'count')) return dauBo(); if (mode === 'dau' || g && g.duel) return; mode === 'paused' ? resume() : pause(); };
   // đang có gì để mất (kit/confirm.js): ván đang chơi hoặc tạm dừng; màn chờ, hết ván, bài học thì không
-  LumaConfirm.risk(() => !g || g.over || g.mode === 'learn' || !['play', 'count', 'paused'].includes(mode) ? null : {lines: [g.mode === 'daily' ? 'Thử thách ngày chỉ chơi một lần mỗi ngày: thoát bây giờ là mất lượt hôm nay.' : 'Ván đang chơi sẽ bị bỏ.', 'Vàng đã nhận vẫn giữ.']});
-  LumaBack.add(() => { if (mode !== 'play' && mode !== 'count') return false; pause(); return true; });      // nút Back của điện thoại: đang chơi → tạm dừng
+  LumaConfirm.risk(() => !g || g.over || g.mode === 'learn' || !['play', 'count', 'paused'].includes(mode) ? null : {lines: g.duel ? ['Rời bây giờ là tính thua ván này.'] : [g.mode === 'daily' ? 'Thử thách ngày chỉ chơi một lần mỗi ngày: thoát bây giờ là mất lượt hôm nay.' : 'Ván đang chơi sẽ bị bỏ.', 'Vàng đã nhận vẫn giữ.']});
+  LumaBack.add(() => { if (DAU && DAU.trong()) { if (g && g.duel && (mode === 'play' || mode === 'count')) dauBo(); else DAU.roi(); return true; } if (mode !== 'play' && mode !== 'count') return false; pause(); return true; });      // nút Back của điện thoại: đang chơi → tạm dừng
 
   // Vuốt ở bất cứ đâu trên màn chơi (trừ nút): kéo ngang = dời từng cột, vuốt nhanh xuống = thả, lên = xoay. Chạm = xoay chỉ tính trên bàn.
   // Vùng này phải có touch-action:none (blocks.css, .bx), không thì trình duyệt coi cú kéo là cuộn trang và hủy (pointercancel) sau ~10px. Kiểm: node tools/thu-vuot.js
@@ -917,10 +948,11 @@
     lastRaf = now;
     const dt = Math.min(.05, (now - last) / 1000 || 0);
     last = now;
-    if (mode === 'play' && g && !guideOn()) { // hướng dẫn gợi ý đang hiện: ván đứng yên
+    if (mode === 'play' && g && (g.duel || !guideOn())) { // hướng dẫn gợi ý đang hiện: ván đứng yên
       B.tick(g, dt, soft);
       handle(B.drain(g));
-      if (g.vs && vsBot && !g.over) {                     // bot chơi bàn của chính nó; chỉ rác tấn công đi qua lại
+      if (g.duel && !g.over) DAU.nhip(g, now);
+      if (g.vs && vsBot && !g.over && !g.duel) {                     // bot chơi bàn của chính nó; chỉ rác tấn công đi qua lại
         B.tick(vsBot, dt, false); botAI.update(vsBot, dt);
         for (const e of B.drain(vsBot)) {
           if (e.type === 'attack' && e.lines > 0) B.addGarbage(g, e.lines);
@@ -983,5 +1015,12 @@
   applyFrame();
   updateHud();
   showReady();
+  if (DAU) {
+    if (window.LumaFriendsLive) LumaFriendsLive.api.dnd = () => !!(g && g.duel && !g.over);
+    DAU.noi({overlay, toast, bat: dauBat, het: dauHet, ve: dauVe, dangCho: () => mode === 'dau',
+      vao: () => { g = null; vsBot = null; mode = 'dau'; curMode = 'versus'; voiBan = true; setMusic('menu'); updateHud(); },
+      rac: n => { if (g && g.duel && !g.over) { B.addGarbage(g, n); hudKey = ''; } },
+      ban: m => { if (!vsBot) return; for (let y = 0; y < B.TOTAL; y++) for (let x = 0; x < B.COLS; x++) vsBot.board[y][x] = +m.b[y * B.COLS + x]; vsBot.piece = m.p ? {kind: B.KINDS[m.p[0]], rot: m.p[1], x: m.p[2], y: m.p[3]} : null; vsBot.garbage = m.g; }});
+  }
   requestAnimationFrame(frame);
 })();

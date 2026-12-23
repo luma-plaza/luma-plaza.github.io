@@ -1330,7 +1330,7 @@
     G.questReady = ready; if (G.onLobby) G.onLobby();
   }
   $('bailB').onclick = () => { const e = ECO.bailout(W, today(), Date.now()); if (e) LP.toast(e); else { saveW(); S('coin'); LP.toast('Nhận ' + fmt(ECO.BAIL.amount) + ' chip cứu trợ.'); } paintLobby(); };
-  $('lSet').onclick = () => LP.openSettings(); $('lFb').onclick = () => LP.openFeedback();
+  $('lFb').onclick = () => LP.openFeedback();
   G.openQuests = () => G.goPlaza('quests');   // Nhiệm vụ chung mọi game nằm ở Plaza
 
   // ---------- khởi động ----------

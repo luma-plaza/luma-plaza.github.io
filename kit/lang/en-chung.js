@@ -328,6 +328,7 @@ LpLang.add({
   "Đang online": "Online",
   "Ngoại tuyến": "Offline",
   "Tin nhắn chưa đọc": "Unread messages",
+  "So điểm với bạn bè ở Blocks, Swim và Bonbon.": "Compare scores with friends in Blocks, Swim and Bonbon.",
   "Xem số Vàng, Chip và đổi Vàng sang Chip.": "See your Gold and Chips, and swap Gold for Chips.",
   "Làm nhiệm vụ mỗi ngày và nhận thưởng thành tựu.": "Do daily quests and claim achievement rewards.",
   "Màn chính, chọn game để chơi.": "Main screen, pick a game to play.",
@@ -559,4 +560,9 @@ LpLang.add({
   "Hồ sơ bạn bè chưa sẵn sàng. Thử lại sau vài giây nhé.": "Your friend profile isn't ready yet. Try again in a few seconds.",
   "Bạn đã dùng hết lượt thêm giờ.": "You have used all your extra time.",
   "Nhãn dán: {0}": "Sticker: {0}",
+  "mời đấu Blocks 1-1": "invites you to a LUMA BLOCKS 1v1",
+  "Vào": "Join",
+  "ĐẤU BẠN": "VS FRIEND",
+  "Vào phòng đấu?": "Join the match?",
+  "VÀO ĐẤU": "JOIN",
 });

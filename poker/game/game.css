@@ -92,8 +92,7 @@
 .bub.raise,.bub.bet{background:linear-gradient(180deg,var(--gold-0),var(--gold-2) 55%,var(--gold-3));color:var(--gold-8)}
 .bub.allin{background:linear-gradient(180deg,var(--orange-2),var(--red-4) 55%,var(--red-5));text-shadow:0 1px 1px rgba(var(--red-8-rgb),.8)}
 .bet{display:none}
-.chipI{display:inline-block;width:16px;height:16px;border-radius:50%;flex:none;
-  background:radial-gradient(circle,#fff 0 21%,var(--cc,var(--red-5)) 22% 58%,#fff 59% 67%,var(--cc,var(--red-5)) 68%);box-shadow:0 1px 2px rgba(0,0,0,.6),inset 0 0 0 1px rgba(0,0,0,.25)}
+.chipI{display:inline-block;width:16px;height:16px;flex:none;background:var(--chipimg,url(../../img/chip.webp)) center/contain no-repeat}   /* ảnh Chip thật, đổi theo bộ chip đang dùng; đừng vẽ chấm bằng CSS */
 .dbtn{position:absolute;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,var(--gray-2));color:var(--gray-9);font:900 var(--t1)/20px var(--display);text-align:center;
   box-shadow:0 2px 5px rgba(0,0,0,.6);transition:left .5s,top .5s;z-index:3}
 .handname{position:absolute;left:-60px;top:48px;width:120px;text-align:center;font:900 var(--t1)/1 var(--display);color:var(--gold-1);text-shadow:0 1px 3px #000;opacity:0;transition:opacity .3s}
@@ -217,7 +216,7 @@ body.calm .shake{animation:none}
 .q button{min-height:34px;padding:4px 10px;font-size:var(--t2)}
 
 .brand .logo{display:block;width:330px;margin:0 auto;filter:drop-shadow(0 8px 20px rgba(0,0,0,.7))}
-.purse .chipI{width:18px;height:18px;background:var(--chipimg,radial-gradient(circle,#fff 0 21%,var(--red-5) 22% 58%,#fff 59% 67%,var(--red-5) 68%)) center/contain no-repeat;box-shadow:none}
+.purse .chipI{width:18px;height:18px;background:var(--chipimg,url(../../img/chip.webp)) center/contain no-repeat;box-shadow:none}
 .purse .goldI{width:18px;height:18px;transform:none;border-radius:50%;background:var(--goldimg,radial-gradient(circle at 35% 30%,var(--gold-0),var(--gold-2) 42%,var(--gold-5) 78%,var(--gold-7))) center/contain no-repeat}
 
 .img-back #sqBox .cover::after{display:none}

@@ -555,4 +555,14 @@ test('bộ ngọc: mua một lần bằng Vàng (neon 30, kim loại 40), thiế
   assert.strictEqual(B.normalizeSave(JSON.parse(JSON.stringify(s))).skin, 'neon');
 });
 
+test('đấu bạn: hai máy cùng dãy khối dù rác khác nhau, nhanh dần theo giờ, không có Vàng, ghi thắng thua riêng', () => {
+  const a = B.newGame(null, {mode: 'duel', seed: 's1'}), b = B.newGame(null, {mode: 'duel', seed: 's1'}), day = [[], []];
+  B.addGarbage(a, 3);                                        // chỉ một bên dính rác
+  [a, b].forEach((g, i) => { for (let n = 0; n < 30; n++) { day[i].push(g.piece.kind); g.board.forEach(r => r.fill(0)); B.hardDrop(g); } });
+  assert.deepStrictEqual(day[0], day[1]); assert(a.stats.received === 3 && b.stats.received === 0);
+  const t = B.newGame(null, {mode: 'duel', seed: 's2'}); t.noGravity = true; for (let i = 0; i < 20 * 61; i++) B.tick(t, .05); assert.strictEqual(t.level, 4, 'sau 61 giây là cấp 4');
+  const s = B.newSave(); t.score = 99999; assert.strictEqual(B.claim(s, t, '2026-12-23').granted, 0);
+  t.won = true; B.endGame(s, t); t.won = false; B.endGame(s, t); assert.deepStrictEqual(B.normalizeSave(s).duel, {w: 1, l: 1}); assert.deepStrictEqual(s.vs.w, [0, 0, 0]); assert.strictEqual(s.best, 0);
+});
+
 console.log(`ĐẠT: ${passed} đạt, 0 lỗi`);

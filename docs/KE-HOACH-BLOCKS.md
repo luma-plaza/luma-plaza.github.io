@@ -128,3 +128,8 @@ Giữ nguyên nguyên tắc: Vàng là tiền quý chung cả Plaza, chỉ Marat
 3. **Mốc Vàng hiện sẵn** (bốn mốc), bỏ nút "Xem mốc thưởng".
 4. **Bàn chơi to theo máy**: `vuaBan()` đặt `--bs` từ 1 tới 1,18 theo chiều cao trống (có khung mua: 0,9 tới 1, vì khung chiếm chỗ cột bên).
 5. Không đổi luật chơi, luật Vàng, cách vuốt.
+
+- **Đấu bạn 1-1 online (23/12/2026)**: ô Đấu bot → **Bạn bè** → Mở phòng đấu; mời bạn đang online hoặc gửi link `?dau=MÃ`. Luật chơi ở máy từng người, máy chủ (`server/src/duel.js`, DO `DuelRoom`) giữ phòng, dãy khối chung, tổng rác và kết quả. Phía máy chơi: `blocks/game/dau.js`.
+  - Hai người cùng dãy khối, cứ 20 giây lên một cấp, không tạm dừng, **không có Vàng** (máy chủ không kiểm được từng nước đi). Rớt mạng được chờ tổng 20 giây mỗi ván, quá thì xử thua.
+  - Rác gửi theo tổng nên nối lại không mất, không cộng trùng. Máy chơi hỏi máy chủ 5 giây một lần, 11 giây không trả lời thì tự nối lại; 12 giây không thấy bàn đối thủ thì nhờ máy chủ xem họ còn nối không (`im`).
+  - Kiểm: `node server/test-duel.mjs`; `node tools/thu-dau.js <thư-mục-ảnh> [rộngxcao] [lệch-cổng] [vi|en]` (hai Chrome, máy chủ thử riêng).

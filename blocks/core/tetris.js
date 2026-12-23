@@ -53,9 +53,11 @@
     zen: {name: 'Thư giãn', fixedLevel: true, noLose: true},
     daily: {name: 'Thử thách ngày', gold: true},
     learn: {name: 'Hướng dẫn', fixedLevel: true},
-    versus: {name: 'Đấu bot'}
+    versus: {name: 'Đấu bot'},
+    duel: {name: 'Đấu bạn'}                              // hai người online, không có Vàng (game/dau.js)
   };
   const VS_GOLD = [1, 2, 3], VS_WINS_PER_DAY = 3;      // thắng bot Dễ/Vừa/Khó → Vàng; tối đa 3 trận có thưởng mỗi ngày
+  const DUEL_LEVEL_SEC = 20;                           // đấu bạn: cứ 20 giây lên ít nhất một cấp, để ván không kéo dài mãi
   const GARBAGE_ID = 8, GARBAGE_MAX_PER_LOCK = 8;
   /* Bộ sinh số ngẫu nhiên theo hạt giống (chỉ dùng số nguyên: hai máy cho cùng một dãy khối). */
   function seededRng(seed) {
@@ -113,8 +115,9 @@
   function newGame(rng, opts) {
     const mode = opts && MODES[opts.mode] ? opts.mode : 'marathon', cfg = MODES[mode];
     if (mode === 'daily') rng = seededRng('luma-blocks-' + ((opts && opts.seed) || ''));
+    if (mode === 'duel') rng = seededRng('luma-duel-' + ((opts && opts.seed) || ''));
     const g = {
-      mode, goal: cfg.goal || 0, timeLimit: cfg.time || 0, fixedLevel: !!cfg.fixedLevel, noLose: !!cfg.noLose, won: false, spin: null, noGravity: mode === 'learn', lesson: null, lessonDrops: 0, vs: mode === 'versus', garbage: 0, gapCol: -1, botLevel: (opts && opts.botLevel) || 0,
+      mode, goal: cfg.goal || 0, timeLimit: cfg.time || 0, fixedLevel: !!cfg.fixedLevel, noLose: !!cfg.noLose, won: false, spin: null, noGravity: mode === 'learn', lesson: null, lessonDrops: 0, vs: mode === 'versus' || mode === 'duel', duel: mode === 'duel', garbage: 0, gapCol: -1, botLevel: (opts && opts.botLevel) || 0,
       rng: rng || Math.random,
       board: Array.from({length: TOTAL}, () => new Array(COLS).fill(0)),
       bag: [], queue: [], hold: null, canHold: true, piece: null,
@@ -216,7 +219,8 @@
     const n = Math.min(g.garbage, GARBAGE_MAX_PER_LOCK);
     if (!n) return;
     g.garbage -= n; g.stats.received += n;
-    if (g.gapCol < 0 || g.rng() < .3) g.gapCol = Math.floor(g.rng() * COLS);      // phần lớn các đợt cùng một cột để dễ dọn
+    const rd = g.duel ? Math.random : g.rng;                                      // đấu bạn: lỗ rác không được làm lệch dãy khối chung
+    if (g.gapCol < 0 || rd() < .3) g.gapCol = Math.floor(rd() * COLS);      // phần lớn các đợt cùng một cột để dễ dọn
     const overflow = g.board.slice(0, n).some(r => r.some(Boolean));
     g.board.splice(0, n);
     for (let i = 0; i < n; i++) g.board.push(Array.from({length: COLS}, (_, x) => x === g.gapCol ? 0 : GARBAGE_ID));
@@ -311,6 +315,7 @@
   function tick(g, dt, soft) {
     if (g.over) return;
     g.stats.time += dt;
+    if (g.duel) { const lv = 1 + Math.floor(g.stats.time / DUEL_LEVEL_SEC); if (lv > g.level) { g.level = lv; g.events.push({type: 'level', level: lv}); } }
     if (g.clearing) {
       g.clearing.t += dt;
       if (g.clearing.t >= CLEAR_TIME) finishClear(g);
@@ -377,7 +382,7 @@
   const FRAMES = [{id: 'amethyst', name: 'Khung Thạch Anh Tím', cost: 25}];
   /* Bộ ngọc: đồ trang trí mua một lần bằng Vàng; skin '' là ngọc mặc định miễn phí. */
   const SKINS = [{id: 'neon', name: 'Ngọc Neon', cost: 30}, {id: 'metal', name: 'Ngọc Kim Loại', cost: 40}];
-  const newSave = () => ({v: 2, skins: [], skin: '', learned: 0, tetris: 0, spins: 0, vs: {w: [0, 0, 0], l: [0, 0, 0]}, records: {sprint: 0, ultra: 0, daily: {day: '', score: 0, lines: 0, done: false, started: false}}, best: 0, day: '', goldToday: 0, vsWinsToday: 0, games: 0, lines: 0, gold: 0, frames: [], frame: ''});
+  const newSave = () => ({v: 2, skins: [], skin: '', learned: 0, tetris: 0, spins: 0, vs: {w: [0, 0, 0], l: [0, 0, 0]}, duel: {w: 0, l: 0}, records: {sprint: 0, ultra: 0, daily: {day: '', score: 0, lines: 0, done: false, started: false}}, best: 0, day: '', goldToday: 0, vsWinsToday: 0, games: 0, lines: 0, gold: 0, frames: [], frame: ''});
   function normalizeSave(o) {
     const s = newSave(), n = v => Math.max(0, Math.floor(Number(v) || 0));
     if (o && typeof o === 'object') {
@@ -389,6 +394,7 @@
       s.skin = s.skins.includes(o.skin) ? o.skin : '';
       s.learned = Math.min(LESSONS.length, n(o.learned)); s.tetris = n(o.tetris); s.spins = n(o.spins);
       const vs = o.vs || {}; for (let i = 0; i < 3; i++) { s.vs.w[i] = n(vs.w && vs.w[i]); s.vs.l[i] = n(vs.l && vs.l[i]); }
+      const du = o.duel || {}; s.duel = {w: n(du.w), l: n(du.l)};
       const r = o.records || {}, d = r.daily || {};
       s.records.sprint = n(r.sprint); s.records.ultra = n(r.ultra);
       s.records.daily = {day: typeof d.day === 'string' ? d.day : '', score: n(d.score), lines: n(d.lines), done: !!d.done, started: !!(d.started || d.done)};
@@ -456,7 +462,8 @@
       if (record) save.records.sprint = t;
     } else if (g.mode === 'versus') {
       const i = Math.max(0, Math.min(2, g.botLevel | 0)); (g.won ? save.vs.w : save.vs.l)[i]++;
-    } else if (g.mode === 'daily') {
+    } else if (g.mode === 'duel') save.duel[g.won ? 'w' : 'l']++;
+    else if (g.mode === 'daily') {
       const d = save.records.daily; d.score = g.score; d.lines = g.lines; d.done = true;
     }
     save.games++; save.lines += g.lines; save.tetris += g.stats.tetris; save.spins += g.stats.spins;

@@ -7,6 +7,7 @@
  *   POST /p {c, k, a, …}               → bạn bè (friends.js): mã bạn, kết bạn, lời mời vào bàn
  *   POST /rank {a, k, t?, …}           → hệ Rank của Card (rank.js): gửi điểm, xem bảng, nhận thưởng tuần
  *   GET  /live/<MÃ BẠN>?tk=…           → WebSocket phòng xem bạn chơi (live.js), vé lấy từ /p live | watch
+ *   POST /duel → {code} · GET /duel/<MÃ>/ws → phòng đấu Blocks 1-1 (duel.js)
  */
 import { Vault, handleVault, readSessionToken } from './vault.js';
 import { Inbox, handleFeedback } from './inbox.js';
@@ -14,7 +15,8 @@ import { TableRoom } from './table-do.js';
 import { newCode } from './room.js';
 import { PlayerBox, handleFriends, okCode } from './friends.js';
 import { RankBook, handleRank } from './rank.js';
-export { Vault, Inbox, TableRoom, PlayerBox, RankBook };
+import { DuelRoom } from './duel.js';
+export { Vault, Inbox, TableRoom, PlayerBox, RankBook, DuelRoom };
 
 import { cors, originOk } from './cors.js';
 
@@ -67,12 +69,28 @@ function handleLive(req, env, url) {
   return env.PLAYER.get(env.PLAYER.idFromName(c)).fetch(new Request('https://do/live' + url.search, req));
 }
 
+async function handleDuel(req, env, url) {
+  const h = cors(req), m = url.pathname.match(/^\/duel(?:\/([A-Z0-9]{6})\/ws)?$/);
+  if (req.method === 'OPTIONS') return new Response(null, { headers: h });
+  if (!m) return new Response('Không có', { status: 404, headers: h });
+  const og = req.headers.get('Origin'); if (og && !originOk(og)) return new Response('Origin không được phép', { status: 403 });
+  if (m[1]) return env.DUEL.get(env.DUEL.idFromName(m[1])).fetch(req);
+  if (req.method !== 'POST') return new Response('Không hỗ trợ', { status: 405, headers: h });
+  for (let t = 0; t < 5; t++) {
+    const code = newCode(() => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296);
+    const r = await env.DUEL.get(env.DUEL.idFromName(code)).fetch('https://do/init', { method: 'POST', body: JSON.stringify({ code }) });
+    if (r.status === 200) return Response.json({ code }, { headers: h });
+  }
+  return Response.json({ err: 'busy' }, { status: 503, headers: h });
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (url.pathname === '/auth' || url.pathname === '/save' || url.pathname === '/wallet') return handleVault(req, env, url.pathname);
     if (url.pathname === '/feedback') return handleFeedback(req, env, url);
     if (url.pathname.startsWith('/room')) return handleRoom(req, env, url);
+    if (url.pathname.startsWith('/duel')) return handleDuel(req, env, url);
     if (url.pathname.startsWith('/live/')) return handleLive(req, env, url);
     if (url.pathname === '/rank') return handleRank(req, env, cors(req));
     if (url.pathname === '/p') return handleFriends(req, env, cors(req));
