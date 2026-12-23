@@ -463,7 +463,9 @@
     const food = A.foodById(sp.food), role = nghe(sp);
     const facts = `<div class="rvSt"><span>Bán ${price.toLocaleString()}<i class="gI"></i></span><span>${IC.clock}${fmtTime(sp.growSec)}</span><span>${mon(food)}${esc(food.short)}</span></div>`;
     const skill = perk ? `<div class="rvSk"><small>KỸ NĂNG KHI BƠI Ở SWIM</small><b>${esc(perk.text)}</b>${stats.map(x => `<span>${esc(x.label)}: <em>${esc(x.val)}</em>${pw > 1 && x.val !== x.base ? ' <i>(cá thường ' + esc(x.base) + ')</i>' : ''}</span>`).join('')}</div>` : '';
-    return facts + (role ? `<div class="rvRole">${role}</div>` : '') + skill;
+    const R = window.ROE_CORE, rw = (R && R.VARIANT_POWER[variant]) || 1, rp = R && R.PERKS[sp.id], rStats = R ? R.perkStats(sp.id, rw) : [];
+    const roe = rp ? `<div class="rvSk"><small>KỸ NĂNG KHI BẮN Ở ROE</small><b>${esc(rp.text)}</b>${rStats.map(x => `<span>${esc(x.label)}: <em>${esc(x.val)}</em>${rw > 1 && x.val !== x.base ? ' <i>(cá thường ' + esc(x.base) + ')</i>' : ''}</span>`).join('')}</div>` : '';
+    return facts + (role ? `<div class="rvRole">${role}</div>` : '') + skill + roe;
   }
   // Mở hộp: bong bóng ngọc có bóng cá bơi bên trong → sáng dần theo màu đang quay → vỡ, lộ cá. Nằm trong #stage nên mọi cỡ máy cùng một bố cục.
   // Màn đứng yên chờ tới khi người chơi bấm THẢ XUỐNG BỂ; onGo chạy ngay lúc bấm, trước khi màn tan.
@@ -730,6 +732,8 @@
     const pk = S && S.perkOf ? S.perkOf(f.speciesId, pw) : null;
     const pkLines = S && S.perkLines ? S.perkLines(f.speciesId, pw) : [];
     const swimSkill = pk ? '<span>' + pk.text + '</span>' + pkLines.map(x => '<br><span>' + x + '</span>').join('') : 'Không có';
+    const R = window.ROE_CORE, rw = (R && R.VARIANT_POWER[f.variant]) || 1, rp = R && R.PERKS[f.speciesId];
+    const roeSkill = rp ? '<span>' + rp.text + '</span>' + R.perkStats(f.speciesId, rw).map(x => '<br><span>' + x.label + '</span>: <span>' + x.val + '</span>').join('') : 'Không có';
     const el = ensureDetailEl();
     el.innerHTML = `<div class="fdSheet">
       <div class="fdHero to v-${f.variant || 'normal'}">${fishSprite(sp, f.variant)}</div>
@@ -741,6 +745,7 @@
         <div><span>Thức ăn</span><b><span>${fd.name}</span> <span>${f.feedCount}/2</span></b></div>
         <div><span>Môi trường</span><b>${tk ? tk.name : 'Hồ Cá VIP'}</b></div>
         <div><span>Kỹ năng SWIM</span><b>${swimSkill}</b></div>
+        <div><span>Kỹ năng ROE</span><b>${roeSkill}</b></div>
         <div><span>Giá bán</span><b>${info.mature ? sellNow(f) : A.sellPrice(f)} Vàng${info.mature && quoteOf(f).capped ? '<small class="fdCap">Vượt mức lời trong ngày, phần vượt chỉ nhận 20%</small>' : ''}</b></div>
       </div>
       <div class="fdBtns">

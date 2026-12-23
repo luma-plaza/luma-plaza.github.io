@@ -3,10 +3,10 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); }, L = LumaLive, who = (new URLSearchParams(location.search).get('c') || '').toUpperCase();
-  var DIR = { blocks: 'blocks', reef: 'fish', swim: 'swim', poker: 'poker', bonbon: 'bonbon' }, NAME = { blocks: 'LUMA BLOCKS', reef: 'LUMA REEF', swim: 'LUMA SWIM', poker: 'LUMA CARD', bonbon: 'LUMA BONBON' };
-  var BG = { blocks: 'zone-blocks', reef: 'zone-adventure', swim: 'zone-swim', bonbon: 'zone-bonbon', poker: 'nu-lounge' };
+  var DIR = { blocks: 'blocks', reef: 'fish', swim: 'swim', poker: 'poker', bonbon: 'bonbon', roe: 'roe' }, NAME = { blocks: 'LUMA BLOCKS', reef: 'LUMA REEF', swim: 'LUMA SWIM', poker: 'LUMA CARD', bonbon: 'LUMA BONBON', roe: 'LUMA ROE' };
+  var BG = { blocks: 'zone-blocks', reef: 'zone-adventure', swim: 'zone-swim', bonbon: 'zone-bonbon', roe: 'zone-roe', poker: 'nu-lounge' };
   // phần trên cùng của game đáng xem (bỏ hàng nút dưới đáy): khung cao hơn chỗ nhìn, cắt đáy để bàn chơi to hơn
-  var CAT = { blocks: .82, bonbon: .92, reef: .8, swim: .86, poker: .94 };
+  var CAT = { blocks: .82, bonbon: .92, reef: .8, swim: .86, roe: .97, poker: .94 };
   function co() { if (!fr) return; var v = $('view'), h = v.clientHeight; fr.style.height = Math.round(Math.max(h, Math.min(h / CAT[g], v.clientWidth * 1.95))) + 'px'; }
   addEventListener('resize', function () { if (!/INPUT/.test((document.activeElement || {}).tagName)) co(); });
   var ws = null, g = '', fr = null, ready = false, tries = 0, stop = false, tm = 0, name = '', tapped = false, got = 0;

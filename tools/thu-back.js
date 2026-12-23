@@ -80,6 +80,8 @@ const KB = {
   swim: ['swim/index.html', [[c('#goBtn'), hien('#overlay')], ['', hoi('Về màn chờ')], [OK, hien('#caChon')], ...VE], 3500],
   'swim-van': ['swim/index.html', [['~' + c('#goBtn'), an('#overlay')], [NUT, hien('#reBtn')], [VPL, hoi('Ván đang chơi sẽ bị bỏ')], [NO, HETHOI], ['~' + c('#reBtn'), hoi('Chơi lại từ đầu')], [OK, an('#overlay')], [NUT, hien('#reBtn')], [VPL, HOI], [OK, PLAZA, 3500]], 3500],
   'swim-ngay': ['swim/index.html', [['~' + c('[data-cd=ngay]') + ';' + c('#goBtn'), hien('#backBtn')], ['~' + c('#goBtn'), an('#overlay')], [NUT, hien('#backBtn,#goBtn')], [VPL, hoi('mất lượt hôm nay')], [OK, PLAZA, 3500]], 3500],
+  // ROE: chơi → tạm dừng → chơi tiếp; bản đồ màn → màn chờ → sảnh
+  roe: ['roe/index.html', [[`~ROE_DEBUG.start({mode:'vt'})`, an('#roOv')], ['', hien('#roOv.dg')], ['', an('#roOv')], [NUT, hien('#roOv.dg')], ['', an('#roOv')], [`~ROE_DEBUG.showMap()`, hien('.mans')], ['', hien('#goBtn')], ...VE]],
   xem: ['xem.html?c=AAAAAAAA', VE],
   bonbon: ['bonbon/index.html', [[`(document.querySelector('[data-lv]')||{click(){}}).click()`, hien('.lvMap')], ['', hien('.cheDo')], ...VE]],
   'bonbon-gio': ['bonbon/index.html', [[`~localStorage.setItem('lpBonbonState',JSON.stringify({v:1,levels:Object.fromEntries(BONBON_LEVELS.slice(0,9).map(l=>[l.id,1])),day:'',goldToday:0}));location.reload()`, `!!window.BONBON_DEBUG&&document.readyState==='complete'&&!document.querySelector('[data-go=gio]').disabled`, 5000], ['~' + c('[data-go=gio]'), an('#ovl') + '&&!!BONBON_DEBUG.g.gio'], ['', hien('.cheDo') + '&&' + HETHOI], ['~' + c('[data-go=close]'), an('#ovl')], [NUT, hien('.cheDo')], [VEPL, PLAZA, 3500]]],

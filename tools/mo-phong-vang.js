@@ -3,7 +3,7 @@
    Thưởng nhiệm vụ, thành tựu, điểm danh, giá Shop và trần từng game đọc từ mã thật; số ván mỗi ngày là GIẢ ĐỊNH (KIEU).
    Vòng quay và rương chép từ plaza/plaza.js (EV_SPIN_PRIZES, EV_CHEST_PRIZES): đổi bên đó thì sửa ở đây. */
 'use strict';
-const Q = require('../kit/quests.js'), R = require('../poker/core/rank.js'), E = require('../poker/core/economy.js'), AI = require('../poker/core/aitool.js'), S = require('../swim/core/swim.js'), B = require('../blocks/core/tetris.js'), N = require('../bonbon/core/match3.js'), P = require('../core/plaza.js');
+const Q = require('../kit/quests.js'), R = require('../poker/core/rank.js'), E = require('../poker/core/economy.js'), AI = require('../poker/core/aitool.js'), S = require('../swim/core/swim.js'), B = require('../blocks/core/tetris.js'), N = require('../bonbon/core/match3.js'), O = require('../roe/core/roe.js'), P = require('../core/plaza.js');
 const tb = a => a.reduce((x, y) => x + y, 0) / a.length, NGAY = 84;
 const ngay = i => new Date(Date.UTC(2026, 11, 28) + i * 864e5).toISOString().slice(0, 10);
 const QUAY = (30 * 1 + 20 * 2 + 12 * 3 + 7 * 5 + 3 * 10) / 100 + (1 + 2 + 0) / 3;                     // vòng quay + rương, trung bình một ngày
@@ -28,4 +28,4 @@ for (const k of KIEU) {
 const tt = Q.ACH.reduce((a, x) => a + x.gold, 0), g = {}; Q.ACH.forEach(a => { g[a.g] = (g[a.g] || 0) + a.gold; });
 console.log(`\nThành tựu: ${Q.ACH.length} mục, ${tt} Vàng, một lần (${Math.round(100 * tt / shop)}% giá trị Shop Card)`, JSON.stringify(g));
 console.log(`Shop Card: ${gia.length} món, ${shop} Vàng · VIP AI Tool: ${AI.PLANS.map(p => p.label + ' ' + p.gold).join(', ')}`);
-console.log('Trần lý thuyết một ngày:', Math.round(S.DAILY_GOLD_CAP + B.DAILY_GOLD_CAP + N.DAILY_GOLD_CAP + 40 + 3 + viecNgay(5) + viecTuan(4) + dd(30) + 12 + R.reward(1, 1).gold / 7), '(Bonbon chỉ tới trần khi còn sao mới, cả đời 120 sao)');
+console.log('Trần lý thuyết một ngày:', Math.round(S.DAILY_GOLD_CAP + B.DAILY_GOLD_CAP + N.DAILY_GOLD_CAP + O.DAILY_GOLD_CAP + 40 + 3 + viecNgay(5) + viecTuan(4) + dd(30) + 12 + R.reward(1, 1).gold / 7), '(Bonbon chỉ tới trần khi còn sao mới, cả đời 120 sao)');

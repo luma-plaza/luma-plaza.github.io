@@ -102,6 +102,19 @@
       earnGold: true,
       localPath: 'bonbon/index.html',
       liveUrl: 'bonbon/index.html'
+    },
+    {
+      id: 'roe',
+      name: 'LUMA ROE',
+      sub: 'Bắn trứng cá · Biển sâu',
+      desc: 'Bắn trứng cá dưới biển sâu: ghép ba trứng cùng màu cho nở, cắt chỗ bám cho rụng cả chùm. Vô tận, 30 màn giải đố, thử thách ngày và đấu bot (tối đa 100 Vàng mỗi ngày).',
+      status: 'live',
+      badge: 'Đang mở',
+      accent: 'plum',
+      currency: 'Vàng',
+      earnGold: true,
+      localPath: 'roe/index.html',
+      liveUrl: 'roe/index.html'
     }
   ];
 
