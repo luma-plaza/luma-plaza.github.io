@@ -40,7 +40,7 @@
     e.b.forEach((q, i) => roi.push({x: q.x, y: q.y, c: q.c, vx: ngau(-50, 50), vy: ngau(-90, -10), t: -.08 - i * .012}));
     const p = e.a.length ? e.a[0] : e.b[0]; if (p && e.d) V.chu('+' + e.d.toLocaleString(), p.x, p.y, e.x > 1 || e.b.length > 4 ? 30 : 22, '#ffe9a8'); if (e.x > 1 && p) V.chu('×' + e.x, p.x, p.y - 30, 26, '#8ff0ff', .1);
   };
-  V.chu = (t, px, py, s, m, tre) => { chu.push({t, x: Math.max(46, Math.min(404, px)), y: Math.max(-V.oy + 140, py), s, m, u: -(tre || 0)}); };
+  V.chu = (t, px, py, s, m, tre) => { chu.push({t: window.LpT ? LpT(t) : t, x: Math.max(46, Math.min(404, px)), y: Math.max(-V.oy + 140, py), s, m, u: -(tre || 0)}); };
   V.dam = (px, py, m) => { dam.push({x: px, y: py, t: 0, m: m || 5}); };
   V.vongTo = (px, py, m, r) => { vong.push({x: px, y: py, t: 0, m, r}); };
   V.quet = g => { quet = {t: 0, q: []}; g.rows.forEach((r, i) => r.forEach((c, j) => { const py = C.cy(g, i); if (c !== null && py > -V.oy - R) quet.q.push({x: C.cx(g, i, j), y: py, c, vx: 0, vy: 0, r: 0, on: 0}); })); };
