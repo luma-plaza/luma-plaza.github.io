@@ -224,5 +224,18 @@ ok((await boxOf(A).inner('in_inv', { from: 'ZZZZZZZZ', room: { code: 'K7Q2MX' } 
   ok((await boxOf(X).tuBan('add', Y)).f === 'sent', 'gửi lần nữa: không lỗi'); ok((await boxOf(Y).tuBan('add', X)).f === 'yes' && (await boxOf(X).tuBan('rel', Y)).f === 'yes', 'bên kia bấm đồng ý: thành bạn cả hai');
   ok((await boxOf('ZZZZZZZ2').tuBan('rel', X)).err, 'hộp chưa có: báo lỗi');
 }
+{ // nhãn dán, bong bóng: chỉ nhận mã có trong danh mục; máy khách cũ đọc được chữ thay thế
+  const X = newFriendCode(rnd), Y = newFriendCode(rnd), kx = 'x'.repeat(20), ky = 'y'.repeat(20); await call(X, { a: 'hello', k: kx, name: 'Xuân' }); await call(Y, { a: 'hello', k: ky, name: 'Yên' });
+  await boxOf(X).tuBan('add', Y); await boxOf(Y).tuBan('add', X);
+  const gui = async (o, i) => { T += 9000; await call(X, Object.assign({ a: 'msg', k: kx, to: Y, i }, o)); return (await call(Y, { a: 'chat', k: ky, with: X })).msgs.find(m => m.i === i); };
+  let m = await gui({ stk: 'meo-gg', text: 'gì cũng được', bb: 'bubble-pearl' }, 'stk0000001');
+  ok(m && m.stk === 'meo-gg' && m.x === 'Nhãn dán: GG' && !m.bb, 'nhãn dán: người nhận thấy đúng mã, chữ thay thế do máy chủ đặt, không kèm bong bóng', JSON.stringify(m));
+  ok((await call(X, { a: 'chat', k: kx, with: Y })).msgs.find(x => x.i === 'stk0000001').stk === 'meo-gg', 'nhãn dán: người gửi cũng lưu mã');
+  m = await gui({ text: 'chào', bb: 'bubble-velvet' }, 'bb00000001'); ok(m && m.bb === 'bubble-velvet' && m.x === 'chào', 'bong bóng: người nhận thấy kiểu của người gửi', JSON.stringify(m));
+  m = await gui({ stk: 'la-hoac', text: 'Nhãn dán: lạ', bb: 'frame-gold' }, 'la00000001'); ok(m && !('stk' in m) && !('bb' in m) && m.x === 'Nhãn dán: lạ', 'mã lạ bị bỏ qua, tin vẫn tới', JSON.stringify(m));
+  m = await gui({ stk: '__proto__', text: 'a', bb: 'bubble-none' }, 'la00000002'); ok(m && !('stk' in m) && !('bb' in m), 'tên đặc biệt và bong bóng mặc định không lưu');
+  ok((await call(X, { a: 'msg', k: kx, to: Y, stk: 'khong-co' })).err, 'mã nhãn dán lạ không kèm chữ: coi là tin trống');
+  await call(X, { a: 'unsend', k: kx, with: Y, i: 'stk0000001' }); m = (await call(Y, { a: 'chat', k: ky, with: X })).msgs.find(x => x.i === 'stk0000001'); ok(m && m.d && !('stk' in m) && !m.x, 'thu hồi nhãn dán: xóa mã ở cả hai máy', JSON.stringify(m));
+}
 console.log(res.join('\n')); console.log(bad ? `\n${bad} LỖI` : `\nĐẠT ${res.length}/${res.length}`);
 process.exit(bad ? 1 : 0);

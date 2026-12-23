@@ -76,7 +76,7 @@ async function sha(s) {
 // tóm tắt cuộc trò chuyện cho danh sách bạn: u chưa đọc, lm tin cuối, lt lúc nào, lo tin cuối do mình gửi
 const chatInfo = (me, code) => { const c = (me.cv || {})[code]; return c && c.lt ? { u: c.u | 0, lm: c.lx || '', lt: c.lt, lo: c.lo ? 1 : 0 } : {}; };
 
-const wipe = m => { m.x = ''; m.d = 1; delete m.g; delete m.q; delete m.rm; delete m.rt; };   // thu hồi: xóa hẳn nội dung, chỉ giữ chỗ
+const wipe = m => { m.x = ''; m.d = 1; delete m.g; delete m.q; delete m.rm; delete m.rt; delete m.stk; delete m.bb; };   // thu hồi: xóa hẳn nội dung, chỉ giữ chỗ
 
 export class Box {
   /* kho: {get(key), put(key, v), del(key), wipe()} bất đồng bộ; peer(code) → async (action, body) => kết quả; now() → ms */
@@ -161,14 +161,16 @@ export class Box {
       me.pinged[f] = this.now();
     }
     else if (a === 'msg') {
-      const f = str(b.to, 8), g = GAMES.includes(b.game) ? b.game : '', x = g ? 'Rủ bạn chơi ' + GAME_VI[g] : msgStr(b.text), i = midOf(b.i), qi = typeof b.q === 'string' ? b.q : '';
+      // nhãn dán, bong bóng: chỉ nhận mã có trong danh mục, mã lạ thì bỏ qua. Tin nhãn dán mang chữ thay thế cho máy khách cũ
+      const f = str(b.to, 8), g = GAMES.includes(b.game) ? b.game : '', stk = !g && ECO.sticker(b.stk) ? b.stk : '', bb = g || stk ? '' : ECO.bubble(b.bb);
+      const x = g ? 'Rủ bạn chơi ' + GAME_VI[g] : stk ? 'Nhãn dán: ' + ECO.sticker(stk).name : msgStr(b.text), i = midOf(b.i), qi = typeof b.q === 'string' ? b.q : '';
       if (!me.friends[f]) { await this.save(); return { err: 'Người này chưa là bạn.' }; }
       if (!x) { await this.save(); return { err: 'Tin nhắn trống.' }; }
       if (this.slow('m' + f, MSG_BURST, MSG_WIN)) { await this.save(); return { err: 'Gửi chậm lại một chút nhé.', slow: 1 }; }
-      const r = await this.call(f, 'in_msg', { text: x, g, i, q: qi });
+      const r = await this.call(f, 'in_msg', { text: x, g, i, q: qi, stk, bb });
       if (!r || r.err) { await this.save(); return { err: (r && r.err) || 'Không gửi được tin.' }; }
       if (!me.friends[f]) return { err: 'Người này chưa là bạn.' };
-      const m = await this.addMsg(f, Object.assign({ o: 1, i, t: this.now(), x }, g ? { g } : {}), qi);
+      const m = await this.addMsg(f, Object.assign({ o: 1, i, t: this.now(), x }, g ? { g } : {}, stk ? { stk } : {}, bb ? { bb } : {}), qi);
       if (m) { this.push({ t: 'dm', c: f, m });
         if (this.live) this.live.socks(f).forEach(w => this.live.send(w, { t: 'pm', c: me.code, x })); }   // bạn đang xem mình: tin riêng tới ngay
       await this.save(); return Object.assign(this.view(true), { sent: i, at: this.now() });
@@ -294,8 +296,8 @@ export class Box {
     else if (act === 'in_bye') { const la = !!me.friends[f]; delete me.friends[f]; delete me.reqIn[f]; delete me.reqOut[f]; me.inv = me.inv.filter(i => i.from !== f); await this.dropConv(f); if (la) { if (this.live) this.live.drop(f, 'friend'); this.push({ t: 'rmf', c: f }); } }
     else if (act === 'in_msg') {
       if (!me.friends[f]) return { err: 'Người này chưa kết bạn với bạn.' };
-      const x = msgStr(b.text), g = GAMES.includes(b.g) ? b.g : ''; if (!x) return { err: 'Tin nhắn trống.' };
-      const m = await this.addMsg(f, Object.assign({ o: 0, i: midOf(b.i), t: this.now(), x }, g ? { g } : {}), b.q);
+      const x = msgStr(b.text), g = GAMES.includes(b.g) ? b.g : '', stk = ECO.sticker(b.stk) ? b.stk : '', bb = ECO.bubble(b.bb); if (!x) return { err: 'Tin nhắn trống.' };
+      const m = await this.addMsg(f, Object.assign({ o: 0, i: midOf(b.i), t: this.now(), x }, g ? { g } : {}, stk ? { stk } : {}, bb ? { bb } : {}), b.q);
       if (m) {
         const w = this.live && this.live.socks(f).length ? 1 : 0; if (w) this.live.toHost({ t: 'pm', c: f, name: p.name, x });
         this.push({ t: 'dm', c: f, name: p.name, av: p.av, m, u: this.cv(f).u, w });                       // w: đã hiện trong phòng xem, khỏi báo lần nữa

@@ -550,4 +550,5 @@ LpLang.add({
   "Hồ sơ bạn bè chưa sẵn sàng.": "Friend profile isn't ready yet.",
   "Hồ sơ bạn bè chưa sẵn sàng. Thử lại sau vài giây nhé.": "Your friend profile isn't ready yet. Try again in a few seconds.",
   "Bạn đã dùng hết lượt thêm giờ.": "You have used all your extra time.",
+  "Nhãn dán: {0}": "Sticker: {0}",
 });

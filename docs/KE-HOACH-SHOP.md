@@ -103,6 +103,14 @@ Tổng 3.810 Vàng. Bộ nội thất đổi màu và chất liệu sofa, ghế,
 ## 6. Đợt 3: nhắn tin
 Hai gói nhãn dán (110, 280), ba kiểu bong bóng (40, 110, 120), hai bài nhạc sảnh mới (280 mỗi bài). Tổng 1.220 Vàng. Chỉ làm nếu người chơi thật sự nhắn tin nhiều.
 
+**Đã làm 23/12** (nhãn dán và bong bóng):
+- Hai gói nhãn dán: Mèo đen 110 (6 hình), Vẹt và Mèo 280 (8 hình). Hình chụp từ đúng hai mô hình thú nuôi của Sảnh 3D (`node tools/ve-nhan-dan.js` → `img/stk/`). Mua là có, không phải đeo; nút nhãn dán trong khung chat chỉ hiện khi có ít nhất một gói.
+- Ba bong bóng: Đêm 40, Nhung đỏ 110, Ngọc trai 120. Đeo một kiểu, người nhận thấy kiểu của người gửi; "Chữ nổi" là kiểu gốc.
+- Shop: để khỏi thành 9 tab, "Nhạc sảnh" và "Nội thất" gộp thành tab **Sảnh**, thêm tab **Nhắn tin**.
+- Máy chủ chỉ nhận mã có trong danh mục. Tin nhãn dán mang chữ "Nhãn dán: …" để máy khách cũ đọc được.
+- Giới hạn: máy chủ bạn bè không biết ví, người sửa máy vẫn gửi được nhãn chưa mua.
+- **Còn thiếu**: hai bài nhạc sảnh mới (chưa làm).
+
 ## 7. Kinh tế sau khi thêm
 
 | | Tổng đồ để mua | Chơi đều mua hết | Chăm mua hết |

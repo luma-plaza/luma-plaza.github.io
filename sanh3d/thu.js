@@ -98,6 +98,7 @@ export function dungThu({scene, env, STATIONS, giau}) {
     }
   }
   return {
+    con,                                                   // nhãn dán nhắn tin được chụp từ đúng hai mô hình này (tools/ve-nhan-dan.js)
     dat(ds) { for (const id of Object.keys(CHO)) { const co = ds.includes(id); if (co && !con[id]) tao(id); if (con[id]) con[id].ngoai.visible = co; } },
     buoc(dt, calm) { for (const id in con) if (con[id].ngoai.visible) buoc(con[id], dt, calm); },
     /* con vật đang ở dưới ngón tay (x, y theo trang): vùng chạm tròn ít nhất 44px quanh giữa thân */
