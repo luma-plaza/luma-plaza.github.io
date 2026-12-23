@@ -269,24 +269,55 @@
   }
   const dayInt = () => parseInt(today().replace(/-/g, ''), 10);
   const tuanInt = () => { const d = new Date(today() + 'T00:00:00Z'); return parseInt(new Date(d - (d.getUTCDay() + 6) % 7 * 864e5).toISOString().slice(0, 10).replace(/-/g, ''), 10); };      // thứ Hai của tuần này
-  let frBoard = 'bb';
-  const BOARDS = { blocks: ['Blocks', [['bb', 'Kỷ lục'], ['bd', 'Hôm nay'], ['bs', 'Sprint'], ['bu', 'Ultra']]], swim: ['Swim', [['sb', 'Kỷ lục'], ['sd', 'Hôm nay'], ['nr', 'Nước rút'], ['sn', 'Săn ngọc'], ['sh', 'Hành trình']]], bonbon: ['Bonbon', [['hd', 'Hôm nay'], ['ht', 'Tiệm tuần'], ['gv', 'Giờ vàng'], ['hs', 'Hầm'], ['dt', 'Đấu bếp']]] },
-    NGAY = { bd: 'by', sd: 'sy', hd: 'hy', ht: 'hw' };   // bảng theo ngày: khóa giữ ngày của điểm đó
-  // bảng điểm (#boardOvl, lối vào riêng ở sảnh): bạn bè + mình, xếp theo chỉ số đang chọn (Sprint, Nước rút: thời gian ngắn hơn là hạng cao hơn)
+  // ---------- Bảng điểm (#boardOvl): bạn bè và mình, thiết kế ở docs/superpowers/specs/2026-12-23-bang-diem-design.md ----------
+  const BOARDS = {
+    poker: ['Card', 'card', [['rk', 'Rank'], ['pc', 'Chip'], ['pw', 'Pot thắng'], ['ph', 'Số ván']]],
+    blocks: ['Blocks', 'blocks', [['bb', 'Kỷ lục'], ['bd', 'Hôm nay'], ['bs', 'Sprint'], ['bu', 'Ultra']]],
+    swim: ['Swim', 'swim', [['sb', 'Kỷ lục'], ['sd', 'Hôm nay'], ['nr', 'Nước rút'], ['sn', 'Săn ngọc'], ['sh', 'Hành trình']]],
+    bonbon: ['Bonbon', 'bonbon', [['hd', 'Hôm nay'], ['ht', 'Tiệm tuần'], ['gv', 'Giờ vàng'], ['hs', 'Hầm'], ['dt', 'Đấu bếp']]],
+    reef: ['Reef', 'reef', [['rl', 'Cấp bể'], ['rs', 'Cá đã bán']]]
+  }, NGAY = { bd: 'by', sd: 'sy', hd: 'hy', ht: 'hw' },        // bảng theo ngày: khóa giữ ngày của điểm đó
+    GIO = ['bs', 'nr'], NGUOC = ['bs', 'nr', 'rk'];             // tính bằng thời gian; số nhỏ hơn là hạng cao hơn
+  const gameCua = k => Object.keys(BOARDS).find(g => BOARDS[g][2].some(m => m[0] === k));
+  let frBoard = ls.get('lpBangDiem'), lbHtml = {}; if (!gameCua(frBoard)) frBoard = 'rk';
+  function chonBang(k) { frBoard = k; ls.set('lpBangDiem', k); paintBoard(); const L = $('lbList'); L.scrollTop = 0; L.classList.remove('vao'); void L.offsetWidth; L.classList.add('vao'); }
+  // chỉ vẽ lại phần đã đổi: bảng tự làm mới mỗi 30 giây không được nuốt cú chạm
+  function veLb(id, html) { if (lbHtml[id] === html) return false; lbHtml[id] = html; $(id).innerHTML = html; return true; }
   function paintBoard() {
-    const friends = (!frOff() && frData && frData.friends) || [], game = Object.keys(BOARDS).find(g => BOARDS[g][1].some(m => m[0] === frBoard)), nhanh = frBoard === 'bs' || frBoard === 'nr', art = heroArt();
-    const me = { name: heroName(), me: 1, av: AVATARS.includes(art) || LumaDeo.anh(art) ? art : 'p1', s: myStats() }, ngay = frBoard === 'ht' ? tuanInt() : dayInt();
-    const val = p => { const s = p.s || {}; return NGAY[frBoard] && s[NGAY[frBoard]] !== ngay ? 0 : (s[frBoard] | 0); };
-    const rows = [me].concat(friends).map(p => ({ p, v: val(p) })).filter(r => r.v > 0).sort((a, b) => nhanh ? a.v - b.v : b.v - a.v);
-    const fmt = v => nhanh ? Math.floor(v / 6000) + ':' + String(Math.floor(v / 100) % 60).padStart(2, '0') + '.' + String(v % 100).padStart(2, '0') : v.toLocaleString();
-    const tab = (k, n, on, d) => `<button class="lbTab${on ? ' on' : ''}" role="tab" aria-selected="${on}" data-${d}="${k}">${n}</button>`;
-    $('lbGame').innerHTML = Object.keys(BOARDS).map(g => tab(g, BOARDS[g][0], g === game, 'lg')).join('');
-    $('lbMuc').innerHTML = BOARDS[game][1].map(([k, n]) => tab(k, n, k === frBoard, 'lb')).join('');
-    $('lbList').innerHTML = (rows.length ? rows.map((r, i) => `<div class="lbRow${r.p.me ? ' me' : ''}${i < 3 ? ' h' + (i + 1) : ''}"><i data-noi18n>${i + 1}</i><span class="av" style="background-image:url(${esc(avatarUrl(r.p.av === 'photo' && !r.p.me ? 'p1' : r.p.av))})"></span><b data-noi18n>${esc(r.p.name)}</b>${r.p.me ? '<small>Bạn</small>' : ''}<em data-noi18n>${fmt(r.v)}</em></div>`).join('') : '<p class="frEmpty">Chưa ai có kết quả ở mục này.</p>')
-      + (friends.length ? '' : '<p class="frEmpty">Kết bạn để so điểm với nhau.</p><button class="lbMoi" id="lbMoi">Mở Bạn bè</button>');
-    if ($('lbMoi')) $('lbMoi').onclick = () => openOvl('friendsOvl', 'friends');
-    $('boardOvl').querySelectorAll('.lbTab').forEach(b => b.onclick = () => { frBoard = b.dataset.lb || BOARDS[b.dataset.lg][1][0][0]; paintBoard(); $('lbList').scrollTop = 0; });
+    const friends = (!frOff() && frData && frData.friends) || [], game = gameCua(frBoard), nguoc = NGUOC.includes(frBoard), gio = GIO.includes(frBoard), art = heroArt(), s0 = myStats(), deo = LumaDeo.cua();
+    const me = Object.assign({}, deo, { name: heroName(), me: 1, av: art, s: s0, rk: s0.ph > 0 ? LumaHuy.cua() : 0 }), ngay = frBoard === 'ht' ? tuanInt() : dayInt();
+    const val = p => { const s = p.s || {}; return frBoard === 'rk' ? p.rk | 0 : NGAY[frBoard] && s[NGAY[frBoard]] !== ngay ? 0 : Math.floor(+s[frBoard]) || 0; };
+    const rows = [me].concat(friends).map(p => ({ p, v: val(p) })).filter(r => r.v > 0).sort((a, b) => nguoc ? a.v - b.v : b.v - a.v);
+    const phut = v => Math.floor(v / 6000) + ':' + String(Math.floor(v / 100) % 60).padStart(2, '0') + '.' + String(v % 100).padStart(2, '0');
+    const so = v => gio ? phut(v) : v >= 1e7 ? C.fmt(v) : v.toLocaleString(), fmt = v => frBoard === 'rk' ? 'Rank ' + v : so(v);
+    const mat = p => `<span class="av" style="background-image:url(${esc(avatarUrl(p.av === 'photo' && !p.me ? 'p1' : p.av))})">${LumaDeo.vong(p.fr, p.rk || (p.me ? LumaHuy.cua() : 0))}${p.rk ? LumaHuy.html(p.rk, 'nho') : ''}</span>`;
+    const ten = p => `<b data-noi18n>${esc(p.name)}</b>`, on = p => p.on || p.room ? '<i class="liveDot on"></i>' : '';
+    const nut = p => p.me ? '' : ` role="button" tabindex="0" data-ban="${esc(p.code)}"`;
+    const tab = (k, ruot, bat, d, nhan) => `<button class="lbTab${bat ? ' on' : ''}" role="tab" aria-selected="${bat}" data-${d}="${k}"${nhan ? ` aria-label="${nhan}"` : ''}>${ruot}</button>`;
+    if (veLb('lbGame', Object.keys(BOARDS).map(g => tab(g, `<img src="img/game-${BOARDS[g][1]}.webp" alt="" draggable="false"><span data-noi18n>${BOARDS[g][0]}</span>`, g === game, 'lg', 'LUMA ' + BOARDS[g][0].toUpperCase())).join('')))
+      $('lbGame').querySelectorAll('.lbTab').forEach(b => b.onclick = () => chonBang(BOARDS[b.dataset.lg][2][0][0]));
+    if (veLb('lbMuc', BOARDS[game][2].map(([k, n]) => tab(k, n, k === frBoard, 'lb')).join('')))
+      $('lbMuc').querySelectorAll('.lbTab').forEach(b => b.onclick = () => chonBang(b.dataset.lb));
+
+    const pod = i => { const r = rows[i]; return r ? `<div class="lbPod p${i + 1}${r.p.me ? ' me' : ''}"${nut(r.p)}><div class="lbNg">${i ? '' : '<u class="lbMien"></u>'}${mat(r.p)}<span class="lbT">${on(r.p)}${ten(r.p)}</span></div><div class="lbMat"><i data-noi18n>${i + 1}</i><em data-noi18n>${fmt(r.v)}</em></div></div>` : `<div class="lbPod trong p${i + 1}"><div class="lbMat"><i data-noi18n>${i + 1}</i></div></div>`; };
+    const hang = (r, i) => i < 3 || r.p.me ? '' : `<div class="lbRow"${nut(r.p)}><i class="lbN" data-noi18n>${i + 1}</i>${mat(r.p)}<span class="lbT">${ten(r.p)}${on(r.p)}</span><em data-noi18n>${fmt(r.v)}</em></div>`;
+    const vang = friends.length === 0 && (frData || frOff());   // chưa hỏi xong máy chủ thì khoan nói là chưa có bạn
+    if (veLb('lbList', `<div class="lbBuc">${[0, 1, 2].map(pod).join('')}</div>${rows.map(hang).join('')}`
+      + (rows.length ? '' : '<p class="frEmpty">Chưa ai có kết quả ở mục này. Mở hàng nhé!</p><button class="gold" id="lbGo">Chơi</button>')
+      + (vang ? '<p class="frEmpty">Kết bạn để so điểm với nhau.</p><button class="lbMoi" id="lbMoi">Mở Bạn bè</button>' : ''))) {
+      if ($('lbMoi')) $('lbMoi').onclick = () => openOvl('friendsOvl', 'friends');
+      if ($('lbGo')) $('lbGo').onclick = () => go(GAME_GO[game]);
+      $('lbList').querySelectorAll('[data-ban]').forEach(e => { e.onclick = () => moBan(e.dataset.ban); e.onkeydown = k => { if (k.key === 'Enter' || k.key === ' ') { k.preventDefault(); moBan(e.dataset.ban); } }; });
+    }
+    // hàng của mình ghim ở đáy: hơn kém người liền kề bao nhiêu
+    const k = rows.findIndex(r => r.p.me), kia = k > 0 ? rows[k - 1] : rows[1], cach = k >= 0 && kia ? Math.abs(kia.v - rows[k].v) : 0, chu = cach && (frBoard === 'rk' ? cach + ' rank' : so(cach));
+    const loi = k < 0 ? 'Bạn chưa có kết quả ở mục này' : !kia ? 'Chưa có bạn nào ở mục này' : !cach ? `Bằng ${esc(kia.p.name)}` : k ? `Kém ${chu} so với ${esc(kia.p.name)}` : `Hơn ${chu} so với ${esc(kia.p.name)}`;
+    $('lbMe').hidden = !rows.length;
+    if (veLb('lbMe', `<i class="lbN" data-noi18n>${k < 0 ? '–' : k + 1}</i>${mat(me)}<p>${ten(me)}${k < 0 ? '' : `<em data-noi18n>${fmt(rows[k].v)}</em>`}<small>${loi}</small></p><button class="lbVao" id="lbVao" aria-label="Vào chơi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button>`))
+      $('lbVao').onclick = () => go(GAME_GO[gameCua(frBoard)]);
   }
+  // mở thẻ của một người bạn từ Bảng điểm; Back quay lại đúng mục đang xem
+  function moBan(c) { if (!frOf(c)) return; const t = nay(); hienO('friendsOvl', 'friends'); frChat = ''; frView = c; paintFriendsList(); nhoLai(t); }
   // thống kê công khai gửi kèm hồ sơ: tính ở kit/friends-live.js để mọi game gửi được, không đợi về sảnh
   const myStats = () => { const s = window.LumaFriendsLive ? LumaFriendsLive.stats() : {}; if (!readSW()) s.pc = pokerStats().chips || 0; return s; };
   function myProf() { const p = plazaProgress(), art = heroArt(); return Object.assign({ name: heroName() === 'Bạn' ? 'Khách ' + (ls.get('lpKhach') || (k => (ls.set('lpKhach', k), k))(String(1000 + Math.floor(Math.random() * 9000)))) : heroName(), lv: p.lv, av: AVATARS.includes(art) || LumaDeo.anh(art) ? art : 'p1', s: myStats() }, DEO0, LumaDeo.cua()); }

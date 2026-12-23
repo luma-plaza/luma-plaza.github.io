@@ -468,17 +468,47 @@ html.embed #stage{background:transparent!important;box-shadow:none!important}
 .lbBan .ib{width:24px;height:24px}.lbBan b{font:900 18px/1 var(--display)}
 .lbTabs{display:flex;gap:0 2px;margin:0 0 2px}
 #stage .lbTabs .lbTab{flex:1 1 auto;min-width:44px;min-height:44px;height:44px;padding:0 3px;font:700 13px/1 var(--font);letter-spacing:0;text-transform:none;white-space:nowrap;background:none;box-shadow:none;border:0;border-radius:0;color:var(--gray-4);border-bottom:2px solid transparent}
-#stage .lbTabs.lbG .lbTab{flex:1 1 0;font:800 18px/1 var(--display)}
 #stage .lbTabs .lbTab.on{color:var(--gold-2);border-bottom-color:var(--gold-2)}
-.lbList{margin-top:8px}
-.lbRow{display:flex;align-items:center;gap:10px;min-height:56px;padding:0 4px;border-bottom:1px solid rgba(var(--gold-3-rgb),.16)}
-.lbRow i{flex:none;width:28px;font:800 18px/1 var(--display);font-style:normal;color:var(--gray-3);text-align:center}
-.lbRow.h1 i{color:#ffd45e;font-size:24px}.lbRow.h2 i{color:#dfe7f2;font-size:22px}.lbRow.h3 i{color:#e39a5f;font-size:22px}
-.lbRow .av{flex:none;width:40px;height:40px;border-radius:50%;background:center/cover;box-shadow:0 0 0 1.5px rgba(var(--gold-2-rgb),.55)}
-.lbRow b{min-width:0;font:700 15px/1.3 var(--font);color:var(--gray-0);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lbRow small{flex:none;font:600 13px/1 var(--font);color:var(--gold-3)}
-.lbRow em{flex:none;margin-left:auto;font:800 17px/1 var(--display);font-style:normal;color:var(--gold-1);font-variant-numeric:tabular-nums}
-.lbRow.me b,.lbRow.me em{color:var(--gold-2)}
+#stage .lbTabs.lbG{margin:0 0 4px}
+#stage .lbTabs.lbG .lbTab{flex:1 1 0;display:grid;justify-items:center;align-content:center;gap:3px;height:72px;padding:0;border-bottom:0;font:800 14px/1 var(--display)}
+.lbG .lbTab img{width:42px;height:42px;border-radius:50%;opacity:.55;transition:transform .2s,opacity .2s;pointer-events:none}
+.lbG .lbTab.on img{opacity:1;transform:scale(1.12);box-shadow:0 0 12px rgba(255,205,96,.5)}
+.lbList{margin-top:4px}
+.lbT{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%}
+.lbP .liveDot{flex:none;margin:0;width:8px;height:8px}
+.lbP .av{position:relative;flex:none;border-radius:50%;background:center/cover;box-shadow:0 0 0 1.5px rgba(var(--gold-2-rgb),.55)}
+.lbP .av .huy{position:absolute;right:-8px;bottom:-6px;width:25px;height:25px}
+/* bục: ảnh 1000×357, ba mặt bục ở 119, 94, 69 px tính từ đáy khi rộng 364 */
+.lbBuc{position:relative;width:364px;max-width:100%;height:262px;margin:0 auto 10px;background:url(../poker/img/rk-buc.webp) center bottom/364px 130px no-repeat}
+.lbPod{position:absolute;bottom:0;width:112px;transform:translateX(-50%)}
+.lbPod.p1{left:50.1%}.lbPod.p2{left:18.9%}.lbPod.p3{left:81.5%}
+.lbPod[data-ban],.lbRow[data-ban]{cursor:pointer}
+.lbNg{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px}
+.lbPod .av{width:54px;height:54px}.lbPod.p1 .av{width:64px;height:64px}
+.lbPod .lbT{justify-content:center;z-index:3}
+.lbPod b{min-width:0;font:700 14px/1.3 var(--font);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000,0 0 6px #000,0 0 10px #000}
+.lbMien{position:absolute;left:50%;top:-46px;width:48px;height:48px;margin-left:-24px;background:url(../poker/img/i6-crown.webp) center/contain no-repeat;filter:drop-shadow(0 2px 4px #000);z-index:2}.lbNg:has(.deoK[src*="frame-crown"]) .lbMien{display:none}.lbNg:not(:has(.deoK)) .lbMien{top:-37px}
+.lbMat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;box-sizing:border-box}
+.lbMat{justify-content:flex-end;padding-bottom:26px}.lbPod.p1 .lbMat{height:112px;padding-bottom:30px}.lbPod.p2 .lbMat{height:86px}.lbPod.p3 .lbMat{height:61px;gap:1px;padding-bottom:18px}
+.lbMat i{font:800 28px/1 var(--display);font-style:normal;color:#dfe7f2}.p1 .lbMat i{font-size:34px;color:#ffd45e}.p3 .lbMat i{font-size:18px;color:#e39a5f}
+.lbMat em{font:800 16px/1 var(--display);font-style:normal;color:var(--gold-1);font-variant-numeric:tabular-nums;white-space:nowrap}
+.p3 .lbMat em{font-size:15px}
+.lbPod.trong .lbMat i{opacity:.4}
+.lbRow{display:flex;align-items:center;gap:16px;min-height:60px;padding:0 4px;border-bottom:1px solid rgba(var(--gold-3-rgb),.16)}
+.lbN{flex:none;width:26px;font:800 18px/1 var(--display);font-style:normal;color:var(--gray-3);text-align:center}
+.lbRow .av,.lbMe .av{width:36px;height:36px}
+:is(.lbRow,.lbMe) b{min-width:0;font:700 15px/1.3 var(--font);color:var(--gray-0);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(.lbRow,.lbMe) em{flex:none;margin-left:auto;font:800 17px/1 var(--display);font-style:normal;color:var(--gold-1);font-variant-numeric:tabular-nums}
+.lbP .me b,.lbP .me em,.lbMe b,.lbMe em,.lbMe .lbN{color:var(--gold-2)}
+.lbMe{display:flex;align-items:center;gap:16px;min-height:68px;padding:0 0 0 4px;border-top:1px solid rgba(var(--gold-3-rgb),.45)}
+.lbMe[hidden]{display:none}
+.lbMe p{flex:1;min-width:0;margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:3px 8px;text-align:left}.lbMe small{grid-column:1/-1}
+.lbMe small{font:600 13px/1.25 var(--font);color:var(--gray-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #stage #lbVao:not(#_#_#_#_#_){flex:none;width:44px;min-width:44px;height:44px;min-height:44px;margin-left:-12px;padding:0;display:grid;place-items:center;background:none!important;border:0!important;box-shadow:none!important;color:var(--gold-1)!important}
+#lbVao svg{width:28px;height:28px;fill:currentColor;filter:drop-shadow(0 1px 3px #000)}
+#stage #lbGo{display:block;min-width:160px;min-height:48px;margin:8px auto 0}
+.lbList.vao .lbNg{animation:lbLen .45s cubic-bezier(.2,1.3,.4,1) backwards}.lbList.vao .p2 .lbNg{animation-delay:.08s}.lbList.vao .p1 .lbNg{animation-delay:.16s}
+@keyframes lbLen{from{opacity:0;transform:translateY(26px)}}body.calm .lbList .lbNg{animation:none}@media (prefers-reduced-motion:reduce){.lbList .lbNg{animation:none!important}}
 html body #stage #lbMoi:not(#_#_#_#_#_){display:block;min-height:44px;margin:4px auto 0;padding:0 16px;background:none!important;border:0!important;box-shadow:none!important;color:var(--gold-1)!important;font:800 15px/1 var(--font)}
 
 #stage .qAll{display:block;width:100%;min-height:44px;margin:6px 0 4px;font-size:13px}

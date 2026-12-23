@@ -335,7 +335,7 @@ LpLang.add({
   "Ngoại tuyến": "Offline",
   "Tin nhắn chưa đọc": "Unread messages",
   "Khung theo rank, thẻ tên, danh hiệu và đồ đã có: chọn để đeo.": "Rank frames, name cards, titles and items you own: pick what to wear.",
-  "So điểm với bạn bè ở Blocks, Swim và Bonbon.": "Compare scores with friends in Blocks, Swim and Bonbon.",
+  "So điểm với bạn bè ở cả năm game.": "Compare scores with friends in all five games.",
   "Xem số Vàng, Chip và đổi Vàng sang Chip.": "See your Gold and Chips, and swap Gold for Chips.",
   "Làm nhiệm vụ mỗi ngày và nhận thưởng thành tựu.": "Do daily quests and claim achievement rewards.",
   "Màn chính, chọn game để chơi.": "Main screen, pick a game to play.",
@@ -581,4 +581,6 @@ LpLang.add({
   "Thắng 1 màn Giữ Rạn ở LUMA REEF": "Win 1 Reef Guard level in LUMA REEF",
   "Qua 5 màn Giữ Rạn ở LUMA REEF": "Clear 5 Reef Guard levels in LUMA REEF",
   "Qua đủ 15 màn Giữ Rạn ở LUMA REEF": "Clear all 15 Reef Guard levels in LUMA REEF",
+  "Vào chơi": "Play",
+  "Mở game đang xem điểm.": "Open the game shown here.",
 });

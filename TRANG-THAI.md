@@ -5,6 +5,7 @@
 ## Hiện tại (cập nhật 23/12/2026, bởi Claude; web `lpz-v372`, Card `lp-v165`; máy chủ `21262ffc`, bản liền trước `6302a6be`)
 
 - **Mục tiêu đang theo**: nghe Sếp chơi thử rồi chỉnh. Mục tiêu lớn: `docs/KE-HOACH-AAA.md`. Phiên Opus điều hành, việc model nhỏ làm tốt thì giao phiên phụ Sonnet.
+- **Đã commit ở `master`, chờ Sếp cho lên web: `lpz-v373`** (Card `lp-v166`; máy chủ không đổi): **Bảng điểm mới**, chỉ so với bạn bè: đủ 5 game, bục top 3, khung và huy hiệu rank, chạm bạn mở thẻ, hàng của mình ghim ở đáy kèm hơn kém và nút vào game. Mã `paintBoard` ở `plaza/plaza.js`, thiết kế `docs/superpowers/specs/2026-12-23-bang-diem-design.md`. Kiểm: `node tools/thu-bang-diem.js <ảnh> [390x844] [vi|en] [lệch-cổng]` ba cỡ, `npm test`, `thu-back` plaza và bang-3d, `thu-chat` 360, `thu-nhan-giu`, `thu-offline`, `dem-nut-vang` bangdiem: đạt. Chưa thử điện thoại thật.
 - **Lên web và máy chủ 23/12, `lpz-v372`** (Card `lp-v165`; Sếp duyệt "đưa hết lên"):
   - **Đường vào ra**: Back, ‹, X lùi đúng một bước về chỗ vừa đứng, kể cả game trước và bảng đang mở. Luật: `docs/KE-HOACH-DUONG-LUI.md`.
   - **Mở game vào Sảnh 3D**, đổi 2D trong Cài đặt. Phiên Sonnet đã thử, soi 360, 390, 412 (vi, en).
@@ -24,7 +25,7 @@
   1. Sửa theo những gì Sếp thấy khi chơi thử.
   2. Viết bài thử xem bạn đang đấu Blocks 1-1 (nếu cần).
   3. 28/12/2026 mùa rank đầu bắt đầu; 4/1/2027 xem lần chốt bảng và trả thưởng đầu tiên.
-  4. Thư mục chính đã sạch và lên bản mới nhất (23/12). Bản nháp `docs/KE-HOACH-CARD-2.nhap-22-12.md` chưa commit, chờ Sếp cho xóa hay giữ. Bản sau từ `lpz-v373`, `lp-v166`. Các nhánh `bonbon-4`, `chu-sanh-3d`, `sanh-3d-mac-dinh`, `claude/sanh-3d-kiem-27a8a3`, `claude/card-no-cu-e7b23b`, `len-vang` là nhánh cũ, phần cần dùng đã lên web: đừng gộp lại.
+  4. Thư mục chính đã sạch và lên bản mới nhất (23/12). Bản nháp `docs/KE-HOACH-CARD-2.nhap-22-12.md` chưa commit, chờ Sếp cho xóa hay giữ. Bản sau từ `lpz-v374`, `lp-v167`. Các nhánh `bonbon-4`, `chu-sanh-3d`, `sanh-3d-mac-dinh`, `claude/sanh-3d-kiem-27a8a3`, `claude/card-no-cu-e7b23b`, `len-vang` là nhánh cũ, phần cần dùng đã lên web: đừng gộp lại.
 - **Lệnh**: `npm test`; web thử cổng 8741; máy chủ thử `cd server; npx wrangler dev --port 8787`. Lên bản: `python tools/bump.py --build --poker <tệp…>` rồi `node tools/kiem-tham-chieu.js`; deploy máy chủ trước, đẩy web sau, **xin Sếp từng lần**. Lệnh từng bài thử: đầu `docs/LICH-SU-TRANG-THAI.md`.
 - **Đừng vấp**:
   1. Nhiều phiên cùng repo: chỉ `git add` phần của mình. Dòng trống thêm trong `.gitignore` không rõ của ai, để nguyên. Lên web khi thư mục còn việc dở: đẩy từ `git worktree` sạch.
@@ -37,6 +38,7 @@
 
 ## Quyết định còn hiệu lực (luật giao diện, nút, hộp hỏi ở `CLAUDE.md`)
 
+- 23/12: Bảng điểm chỉ so với bạn bè, không làm bảng toàn Plaza.
 - 23/12: mở game luôn vào Sảnh 3D; ở 3D chỉ đổi sang 2D được trong Cài đặt, mục đồ họa; ở 2D giữ nút 3D; hướng dẫn không nhắc cách đổi sang 2D.
 - 23/12: khung theo rank thuộc Hồ sơ, không nằm trong Shop. Shop Plaza chỉ bày món mua bằng Vàng; món mở bằng rank hoặc thành tựu ở Tủ đồ.
 - 23/12: cho đổi Chip ngược ra Vàng, phí 10%, trần 100 Vàng/ngày; mọi gói Vàng ra Chip một giá 1 Vàng = 3.000 Chip.
