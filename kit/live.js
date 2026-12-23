@@ -104,7 +104,7 @@
     if (chat) chat.tabs(tabs()); if (sheet) who();
   }
   var tabs = function () { return [{ c: '', n: 'Cả phòng' }].concat(list.map(function (v) { return { c: v.c, n: v.name, raw: 1 }; })); };
-  function css() { if (document.getElementById('lvCss')) return; var l = document.createElement('link'); l.id = 'lvCss'; l.rel = 'stylesheet'; l.href = BASE + 'kit/live.css?v=3'; document.head.appendChild(l); }
+  function css() { if (document.getElementById('lvCss')) return; var l = document.createElement('link'); l.id = 'lvCss'; l.rel = 'stylesheet'; l.href = BASE + 'kit/live.css?v=4'; document.head.appendChild(l); }
   var BASE = L.BASE = document.currentScript.src.replace(/kit\/live\.js.*$/, '');
   L.css = css;
   var EYE = L.EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
