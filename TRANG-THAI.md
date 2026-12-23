@@ -5,6 +5,8 @@
 ## Hiện tại (cập nhật 23/12/2026, bởi Claude; trên web `lpz-v384`, Card `lp-v176`; máy chủ `89f9b6e6`, bản liền trước `752b7444`)
 
 - **Mục tiêu đang theo**: nghe Sếp chơi thử rồi chỉnh. Mục tiêu lớn: `docs/KE-HOACH-AAA.md`.
+- **Vừa xong, CHƯA lên web, chờ Sếp duyệt: `lpz-v384`, `lp-v177`** (nhánh `master`, không đổi máy chủ): sửa tai thỏ iPhone toàn Plaza (Sếp gửi ảnh sảnh Card bị đồng hồ đè). Sảnh Card, bảng con của Card, bàn Card, Sảnh 2D, nút × lúc ngắm bể Reef nay nằm dưới đồng hồ, nền phủ kín. Dải đen ở đáy: `kit/cao.js` (`LumaCao()`) bù khi iPhone báo chiều cao thiếu đúng bằng thanh giờ. Kiểm: `node tools/thu-tai-tho.js <thư-mục-ảnh> [tên] [thieu]` 45 màn hai kiểu, `npm test`, `thu-card-2` 360 và 412, `thu-offline` từ bản web, `thu-back` hai phần: đạt. Chưa thử iPhone thật.
+- **Vừa xong, CHƯA lên web, chờ Sếp duyệt: `lpz-v385`, `lp-v178`** (gồm cả v384; không đổi máy chủ): nhiệm vụ, thành tựu và các phần chung theo kịp chế độ mới. Thêm 8 việc ngày, 2 việc tuần, 23 thành tựu (nay 109 mục, 1.125 Vàng), 3 việc tân thủ (Bonbon, Slice, ROE), Bonbon và các chế độ mới trong thẻ bạn bè, chính sách bảy game; số liệu ở `docs/KINH-TE-VANG.md`. Slice lưu thêm `ghep`. Khi gộp `vua-ran`: giữ cả hai phần thêm trong `kit/quests.js` và `selftest.js`, rồi chỉnh lại số mục trong bài kiểm. Kiểm: `npm test`, `thu-offline`, `thu-back`, `dem-nut-vang`, soi 360, 390, 412: đạt. Chưa thử điện thoại thật.
 - **Lên web 23/12, `lpz-v383`** (Card `lp-v176`; máy chủ giữ nguyên; Sếp duyệt "đưa lên web cả"): gộp bốn việc đã xong ở nhánh `ran-ngoc` (`soat-toan-bo`, `roe`, `slice`, Giữ Rạn). Kiểm bản gộp: `npm test`, `thu-offline`, `thu-back`, `thu-nhac` thường và `ios`, `thu-ngoai`, `thu-card-2`, `thu-xem` ran, slice, roe, `xem-ran`, `xem-roe`, `xem-slice`: đạt. Chưa thử điện thoại thật, chưa ai nghe tiếng mới.
   - **Giữ Rạn**: ngọc vẽ lại, hiệu ứng, chuông từng loại ngọc; mục 7 `docs/KE-HOACH-GIU-RAN.md`.
   - **LUMA ROE nâng chất**: cá đồng hành và thẻ cá, 4 vùng biển, cú bắn, tiếng tim đập, màn kết thúc, cân kỹ năng cá; `docs/superpowers/specs/2026-12-23-roe-nang-chat-design.md`. Nhạc ROE đi qua `LumaVol` và nhỏ lại khi tim đập (ghép tay lúc gộp).
@@ -19,7 +21,7 @@
   - Thẻ bạn bè: hàng Mời dùng biểu tượng game. Thanh âm lượng dài hết hàng. Chữ nút vàng ở Card to hơn.
   - Kiểm: `npm test`; `thu-nhac` thường và `ios`; `thu-back`, `thu-xem` sáu game, `thu-offline`, `thu-card-2` 360, `thu-card-3` 360 en, `thu-ban-card` 412, `thu-card-online`, `thu-rank`, `thu-shop`, `thu-chat`, `thu-hoat-dong`, `thu-bang-diem` 360 en, `thu-bonbon`, `thu-dau`, `thu-nhan-giu`, `thu-dung-sanh`, `dem-nut-vang`: đạt (vài mục hỏng khi chạy chung vì máy bận hoặc trùng cổng, chạy riêng đạt). Soi mắt các bảng đã sửa ở 360 và 390, vi và en. Sửa ba bài thử cũ: `thu-xem` (Reef, Card), `thu-bonbon` anh-bang
   - Chưa kiểm: iPhone thật (mới giả lập bằng `node tools/thu-nhac.js ios`), chưa ai nghe tiếng mới.
-- **Thư mục chính** (`master` 8ba22b1) cũ hơn web và còn bản sửa dở của phần chia sẻ link. Phần đó đã nằm đủ trong `soat-toan-bo`; khi lên web xong thì hỏi Sếp cho bỏ bản dở rồi kéo `origin/master` về.
+- **Thư mục chính** (`master`) đã dọn và kéo về bản web `lpz-v383` ngày 23/12. Bản sửa dở cũ lưu ở nhánh `luu-truoc-don-23-12`, không cần gộp lại.
 - **Đã lên web 23/12, `lpz-v372` đến `lpz-v381`** (LUMA SLICE, LUMA ROE, Card vòng 3, Bảng điểm, Đường lui, Giữ Rạn, xem bạn 2, đĩa nhạc, Shop): chi tiết ở đầu `docs/LICH-SU-TRANG-THAI.md`. Hình Slice là bản tạm, chờ Codex (`docs/YEU-CAU-CODEX-SLICE.md`).
 - **Chờ Sếp**:
   - Chơi thử trên điện thoại https://luma-plaza.github.io (góc dưới sảnh phải ghi `lpz-v384`): Sảnh 3D có mượt không, chữ LUMA PLAZA vừa mắt chưa, có chỗ nào Back về sai không; rồi Reef Giữ Rạn, Swim, Card (khay tố, all-in, Tip online), Bonbon (màn 41 trở đi, các chế độ mới, khay `k3-03`, `k3-06`), nhãn dán khi nhắn tin.
@@ -30,7 +32,7 @@
   1. Sửa theo những gì Sếp thấy khi chơi thử.
   2. Viết bài thử xem bạn đang đấu Blocks 1-1 (nếu cần).
   3. 28/12/2026 mùa rank đầu bắt đầu; 4/1/2027 xem lần chốt bảng và trả thưởng đầu tiên.
-  4. Bản nháp `docs/KE-HOACH-CARD-2.nhap-22-12.md` chưa commit, chờ Sếp cho xóa hay giữ. Bản sau từ `lpz-v385`, `lp-v177`. Bản tai thỏ iPhone ở `master` trên máy (`0b918db`) cũng tự ghi `lpz-v384` nhưng CHƯA lên web: khi gộp phải đổi thành `lpz-v385` (vướng ở `poker/index.html`, `sanh3d/index.html`, `sw.js`, `xem.html`). Các nhánh `bonbon-4`, `chu-sanh-3d`, `sanh-3d-mac-dinh`, `claude/sanh-3d-kiem-27a8a3`, `claude/card-no-cu-e7b23b`, `len-vang` là nhánh cũ, phần cần dùng đã lên web: đừng gộp lại.
+  4. Bản nháp `docs/KE-HOACH-CARD-2.nhap-22-12.md` chưa commit, chờ Sếp cho xóa hay giữ. Bản sau từ `lpz-v386`, `lp-v179`. Các nhánh `bonbon-4`, `chu-sanh-3d`, `sanh-3d-mac-dinh`, `claude/sanh-3d-kiem-27a8a3`, `claude/card-no-cu-e7b23b`, `len-vang` là nhánh cũ, phần cần dùng đã lên web: đừng gộp lại.
 - **Lệnh**: `npm test`; web thử cổng 8741; máy chủ thử `cd server; npx wrangler dev --port 8787`. Lên bản: `python tools/bump.py --build --poker <tệp…>` rồi `node tools/kiem-tham-chieu.js`; deploy máy chủ trước, đẩy web sau, **xin Sếp từng lần**. Lệnh từng bài thử: đầu `docs/LICH-SU-TRANG-THAI.md`.
 - **Đừng vấp**:
   1. Nhiều phiên cùng repo: chỉ `git add` phần của mình. Dòng trống thêm trong `.gitignore` không rõ của ai, để nguyên. Lên web khi thư mục còn việc dở: đẩy từ `git worktree` sạch.

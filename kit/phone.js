@@ -8,7 +8,7 @@
   function fit() {
     const ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName)) return;
     const vv = window.visualViewport;
-    const w = vv ? vv.width : innerWidth, h = (vv ? vv.height : innerHeight) - (parseFloat(root.style.getPropertyValue('--barH')) || 0);   // trừ thanh web (nếu có)
+    const w = vv ? vv.width : innerWidth, h = Math.max(vv ? vv.height : innerHeight, window.LumaCao && vv && Math.abs(vv.height - innerHeight) < 2 ? LumaCao() : 0) - (parseFloat(root.style.getPropertyValue('--barH')) || 0);   // trừ thanh web (nếu có)
     let k = w / 450, H = h / k;
     if (H < MIN_H) { k = h / MIN_H; H = MIN_H; }
     if (H > MAX_H) H = MAX_H;

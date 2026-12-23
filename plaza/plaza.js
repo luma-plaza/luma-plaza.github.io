@@ -413,7 +413,10 @@
       const chips = MODE_LIST.filter(m => m[0] === g && (((g === 'b' ? s.bm : s.sm) | 0) & m[1])).map(m => `<em>${m[2]}</em>`).join('') + (extra || '');
       return chips ? `<div class="mdRow" title="${title}"><i aria-label="${title}">${ic(icn)}</i>${chips}</div>` : '';
     };
-    const modes = grp('b', 'tetris', 'LUMA BLOCKS') + grp('s', 'fish', 'LUMA SWIM') +
+    const co = ds => ds.filter(d => (s[d[0]] | 0) > 0).map(d => `<em>${d[1]}</em>`).join('');       // chế độ đã có thành tích
+    const modes = grp('b', 'tetris', 'LUMA BLOCKS') + grp('s', 'fish', 'LUMA SWIM', co([['sh', 'Hành trình'], ['nr', 'Nước rút'], ['sn', 'Săn ngọc']])) +
+      grp('n', 'cube', 'LUMA BONBON', co([['hd', 'Ngày'], ['ht', 'Tiệm'], ['gv', 'Giờ vàng'], ['hs', 'Hầm'], ['dt', 'Đấu đầu bếp']])) +
+      grp('e', 'fish', 'LUMA ROE', co([['rb', 'Vô tận'], ['ro', 'Giải đố'], ['rd', 'Ngày']])) +
       ((s.ph | 0) > 0 ? `<div class="mdRow" title="LUMA CARD"><i aria-label="LUMA CARD">${ic('spin')}</i><em>${C.fmt(s.ph)} ván</em></div>` : '') +
       ((s.lb | 0) > 0 ? `<div class="mdRow" title="LUMA SLICE"><i aria-label="LUMA SLICE">${ic('slice')}</i><em>Đợt ${s.lw | 0}</em></div>` : '') +
       ((s.rl | 0) > 0 ? `<div class="mdRow" title="LUMA REEF"><i aria-label="LUMA REEF">${ic('cube')}</i><em>Cấp ${s.rl}</em></div>` : '');
@@ -452,6 +455,7 @@
         ${stat('tetris', 'LUMA BLOCKS', C.fmt(s.bb | 0), 'xóa ' + n('bl') + ' dòng')}
         ${stat('fish', 'LUMA SWIM', C.fmt(s.sb | 0), n('sp') + ' ngọc trai')}
         ${stat('cube', 'LUMA REEF', 'Cấp ' + n('rl'), 'bán ' + n('rs') + ' cá')}
+        ${stat('cube', 'LUMA BONBON', C.fmt(s.gv | 0), 'Hầm sâu ' + n('hs') + ' m · thắng ' + n('dt') + ' trận Đấu bếp')}
         ${stat('slice', 'LUMA SLICE', C.fmt(s.lb | 0), 'xa nhất đợt ' + n('lw'))}
         ${stat('fish', 'LUMA ROE', C.fmt(s.rb | 0), n('ro') + ' sao Giải đố')}</details>` : '<p class="frEmpty">Bạn này cần mở Plaza bản mới nhất một lần để có thông số.</p>'}
       <details class="frAcc"><summary>${ic('home')}<b>Tài khoản</b></summary>
@@ -949,7 +953,7 @@
         row('LUMA CARD', `${f(c['poker.hand'])} ván · thắng ${f(c['poker.win'])} pot · vô địch ${f(c['poker.sngWin'])} Sit & Go · ${f(prog.pk.chips)} chip`, 'poker') +
         row('LUMA BLOCKS', `${f(c['blocks.games'])} ván · xóa ${f(c['blocks.lines'])} dòng · kỷ lục ${f(c['blocks.best'])} điểm`, 'blocks') +
         row('LUMA SWIM', `${f(c['swim.games'])} lượt · kỷ lục ${f(c['swim.best'])} · ${f(c['swim.pearls'])} ngọc trai`, 'swim') +
-        row('LUMA REEF', `Cấp ${c['reef.level']} · bán ${f(c['reef.sold'])} cá · ${f(c['reef.orders'])} đơn hàng`, 'reef') +
+        row('LUMA REEF', `Cấp ${c['reef.level']} · bán ${f(c['reef.sold'])} cá · ${f(c['reef.orders'])} đơn hàng · ${c['reef.ranman']}/15 màn Giữ Rạn`, 'reef') +
         row('LUMA BONBON', `Qua ${c['bonbon.lv']} màn · ${c['bonbon.stars']} sao`, 'bonbon') +
         row('LUMA SLICE', `${f(c['slice.games'])} ván · chém ${f(c['slice.qua'])} quả · kỷ lục ${f(c['slice.best'])} điểm`, 'slice') +
         row('LUMA ROE', `${f(c['roe.games'])} ván · kỷ lục ${f(c['roe.best'])} điểm · ${c['roe.sao']} sao`, 'roe');
@@ -1333,7 +1337,7 @@
     { sel: '#btnGold', title: 'Vàng và Chip', text: 'Chơi, điểm danh, làm nhiệm vụ để có Vàng. Vàng đổi được sang Chip để chơi LUMA CARD; đổi Chip về Vàng mất phí 10%.' },
     { sel: '#evBan', title: 'Quà mỗi ngày', text: 'Điểm danh mỗi ngày, đủ 7 ngày thưởng lớn.' },
     { sel: '#pokerCard', title: 'Chọn game để chơi', text: 'Mỗi thẻ là một game. Thanh dưới: Kho Vàng, Nhiệm vụ, Bạn bè, Cài đặt.' },
-    { title: 'Xong rồi! Nhận thêm Vàng nhé', text: 'Hoàn thành “Hành trình tân thủ” nhận 10 Vàng.', cta: 'Xem hành trình' }
+    { title: 'Xong rồi! Nhận thêm Vàng nhé', text: 'Hoàn thành “Hành trình tân thủ” nhận 13 Vàng.', cta: 'Xem hành trình' }
   ];
   function startTour2d() {
     if (!GD || EMBED) return;

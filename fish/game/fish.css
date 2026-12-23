@@ -765,3 +765,6 @@ html body #cua.vao .cuaRan:not(#_#_#_#_){transform:translateY(100%)}
 @keyframes cuaTan{0%,55%{opacity:1}to{opacity:0}}
 /* nút lùi trong bể chỉ còn mũi tên: đặt giữa ô chạm */
 html body #veCua:not(#_#_#_#_#_){width:44px;padding:0!important;justify-content:center!important}
+
+/* ngắm toàn bể: nút × nằm dưới tai thỏ */
+#stage .tankWrap.watching #watch:not(#_){top:calc(12px + env(safe-area-inset-top,0px)/var(--k,1))}
