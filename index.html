@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8"><meta name="color-scheme" content="dark">
-<script src="kit/i18n.js?v=7"></script><script src="kit/hold-tip.js?v=8"></script><script src="kit/lang/en-chung.js?v=24"></script><script src="kit/lang/en-plaza.js?v=23"></script>
+<script src="kit/i18n.js?v=7"></script><script src="kit/hold-tip.js?v=10"></script><script src="kit/lang/en-chung.js?v=26"></script><script src="kit/lang/en-plaza.js?v=25"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0d0911">
 <meta name="description" content="LUMA Plaza — siêu game nhiều thế giới dùng chung ví Vàng, bạn bè và tài khoản Google.">
@@ -17,7 +17,7 @@
 <title>LUMA PLAZA</title>
 <link rel="preload" href="fonts/baloo2-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="kit/kit.css?v=98">
-<link rel="stylesheet" href="plaza/plaza.css?v=156">
+<link rel="stylesheet" href="plaza/plaza.css?v=158">
 <link rel="stylesheet" href="kit/aaa.css?v=171">
 <link rel="stylesheet" href="kit/look.css?v=3">
 <script src="kit/gfx.js?v=1"></script><script src="kit/scene.js?v=4"></script><script src="kit/look.js?v=1"></script>
@@ -85,7 +85,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace('sanh
       <div id="zones"></div>
 
 <span id="vaultInfo" hidden></span><span id="syncTag" hidden></span>
-      <div id="lpVer" style="text-align:center;padding:4px 0 6px;font:600 10.5px/1 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:.05em;color:rgba(255,244,210,.52);text-shadow:0 1px 3px #000">v0.3.62 · build lpz-v362</div>
+      <div id="lpVer" style="text-align:center;padding:4px 0 6px;font:600 10.5px/1 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:.05em;color:rgba(255,244,210,.52);text-shadow:0 1px 3px #000">v0.3.64 · build lpz-v364</div>
     </div>
 
     <!-- Thanh 5 thẻ đáy ghi rõ Plaza -->
@@ -147,8 +147,10 @@ if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace('sanh
         <div class="balBox" aria-label="Vàng chung Plaza"><b><i class="goldI"></i><span id="mGold">0</span></b></div>
         <div class="balBox" aria-label="Chip Poker"><b><i class="chipI"></i><span id="mChips">0</span></b></div>
       </div>
-      <p class="gsub" id="vSub" hidden>Vàng chung toàn Plaza: mua đồ trang trí, AI Tool VIP hoặc đổi một chiều sang Chip Poker. Chip không đổi ngược thành Vàng.</p>
+      <p class="gsub" id="vSub" hidden>Vàng chung toàn Plaza: mua đồ trang trí, AI Tool VIP hoặc đổi sang Chip Poker. Đổi Chip về Vàng mất phí 10%.</p>
       <div class="gxs" id="exList"></div>
+      <p class="gsub sellSub" id="sellSub"></p>
+      <div class="gxs" id="sellList"></div>
       <button type="button" class="vShop" id="vShop">Shop Plaza ›</button>
       <div class="capBox" id="capBox" hidden></div>
     </div>
@@ -328,14 +330,14 @@ if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace('sanh
 <script src="kit/phone.js?v=2"></script>
 <script src="kit/confirm.js?v=8"></script>
 <script src="fish/core/aquarium.js?v=3"></script>
-<script src="core/plaza.js"></script>
+<script src="core/plaza.js?v=1"></script>
 <script src="plaza/webbar.js"></script>
 <script src="kit/quests.js?v=10"></script>
 <script src="kit/icons.js?v=5"></script>
 <script src="kit/huy.js?v=2"></script>
-<script>window.LP_PLAZA_FR=1</script><script src="kit/friends-live.js?v=12"></script>
+<script>window.LP_PLAZA_FR=1</script><script src="kit/friends-live.js?v=13"></script>
 <script src="plaza/nhan-tin.js?v=3"></script>
-<script src="poker/core/economy.js?v=9"></script><script src="kit/deo.js?v=2"></script><script src="plaza/shop.js?v=4"></script>
-<script src="plaza/plaza.js?v=172"></script>
+<script src="poker/core/economy.js?v=11"></script><script src="kit/deo.js?v=2"></script><script src="plaza/shop.js?v=4"></script>
+<script src="plaza/plaza.js?v=174"></script>
 </body>
 </html>

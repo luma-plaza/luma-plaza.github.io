@@ -1,5 +1,5 @@
 import { verifyGoogle, handleVault, Vault, readSessionToken } from './src/vault.js';
-import { freshWallet, syncDelta, exchangeGold, buyCosmetic, buyBundle, buyVip, holdChips, releaseChips, DAILY_CAP_CHIPS, DAILY_CAP_GOLD, SEED_MAX_CHIPS, SEED_MAX_GOLD } from './src/wallet.js';
+import { freshWallet, syncDelta, exchangeGold, sellChips, buyCosmetic, buyBundle, buyVip, holdChips, releaseChips, DAILY_CAP_CHIPS, DAILY_CAP_GOLD, SEED_MAX_CHIPS, SEED_MAX_GOLD } from './src/wallet.js';
 import { Room } from './src/room.js';
 
 const { publicKey, privateKey } = await crypto.subtle.generateKey({ name:'RSASSA-PKCS1-v1_5', modulusLength:2048, publicExponent:new Uint8Array([1,0,1]), hash:'SHA-256' }, true, ['sign','verify']);
@@ -63,13 +63,22 @@ await t('thu nhập offline bị giới hạn trần mỗi ngày', async()=>{
 await t('đổi vàng → chip, mua trang trí, mua VIP đi qua máy chủ (không bị trần offline chặn)', async()=>{
   const before = await (await R('GET','/wallet',null,sessionTok)).json();
   const ex = await (await R('POST','/wallet',{op:'exchange',id:'x5'},sessionTok)).json();
-  if (!ex.ok || ex.gold !== before.gold - 5 || ex.chips !== before.chips + 16000) throw new Error('exchange');
+  if (!ex.ok || ex.gold !== before.gold - 5 || ex.chips !== before.chips + 15000) throw new Error('exchange');
   const buy = await (await R('POST','/wallet',{op:'buy',id:'back-silk'},sessionTok)).json();
   if (!buy.ok || buy.gold !== ex.gold - 40) throw new Error('buy');
   const vip = await (await R('POST','/wallet',{op:'vip',id:'d1'},sessionTok)).json();
   if (!vip.ok || vip.gold !== buy.gold - 40) throw new Error('vip');
   const bad = await R('POST','/wallet',{op:'buy',id:'frame-quads'},sessionTok);
   if (bad.status !== 400) throw new Error('quads should fail');
+});
+await t('đổi chip → vàng: mất 10%, trần 100 vàng/ngày, sang ngày mới đổi tiếp, không ăn vào trần kiếm vàng', async()=>{
+  const T = Date.UTC(2026, 11, 23, 12), w = freshWallet(T); w.chips = 1000000;
+  const a = sellChips(w, 's50', T); if (!a.ok || w.gold !== 50 || w.chips !== 835000 || a.cap.sellLeft !== 50 || a.cap.goldLeft !== DAILY_CAP_GOLD) throw new Error(JSON.stringify(a));
+  const b = sellChips(w, 's100', T); if (b.ok || w.gold !== 50 || w.chips !== 835000) throw new Error('quá trần');
+  if (!sellChips(w, 's50', T).ok || sellChips(w, 's10', T).ok || w.gold !== 100) throw new Error('đúng trần');
+  if (!sellChips(w, 's10', T + 864e5).ok || w.gold !== 110) throw new Error('ngày mới');
+  w.chips = 32999; if (sellChips(w, 's10', T + 864e5).ok || sellChips(w, 'xx', T + 864e5).ok || w.chips !== 32999) throw new Error('thiếu chip');
+  const r = await (await R('POST','/wallet',{op:'sell',id:'s10'},sessionTok)).json(); if (!r.ok || r.cap.sellLeft !== 90) throw new Error('đường /wallet');
 });
 await t('shop: mua món giá Chip trừ chip, món nổi bật giảm giá, mua bộ trừ đúng', async()=>{
   const ECO = (await import('../poker/core/economy.js')).default, T = Date.UTC(2026, 11, 22, 12);

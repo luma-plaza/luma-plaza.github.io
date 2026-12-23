@@ -126,7 +126,12 @@
   syncSharedWallet();
 
   const saveSt = () => { writeSW('plaza'); ls.set(K_STATE, JSON.stringify(st)); };
+  // Vàng đã đổi từ Chip hôm nay (ngày UTC như máy chủ), dùng chung khóa với bảng Vàng trong Card (poker/game/vang.js)
+  const K_SOLD = 'lpDoiChip', utc = () => new Date().toISOString().slice(0, 10);
+  const sold = () => { const o = lsJ(K_SOLD); return o && o.day === utc() ? Math.max(0, o.n | 0) : 0; };
+  const soldSet = (n, day) => { if (!day || day === utc()) ls.set(K_SOLD, JSON.stringify({ day: utc(), n: Math.max(sold(), n) })); };
   function applyServerVault(data) {
+    if (data && data.cap && typeof data.cap.sellLeft === 'number') soldSet(C.SELL_DAY - data.cap.sellLeft, data.cap.day);
     C.applyVault(st, data); LumaShop.nhanSo(data);
     ls.set('lpSrvW', JSON.stringify({ chips: st.chips, gold: st.gold }));
   }
@@ -720,6 +725,12 @@
     $('exList').querySelectorAll('[data-ex]').forEach(b => {
       b.onclick = () => exchange(b.dataset.ex, b);
     });
+    const left = Math.max(0, C.SELL_DAY - sold());
+    $('sellSub').textContent = `Phí 10%, hôm nay còn đổi được ${left} vàng`;
+    $('sellList').innerHTML = C.SELL.map(x => `<button class="gx${st.chips >= x.chips && left >= x.gold ? '' : ' poor'}" data-sell="${x.id}">
+      <span><i class="chipI"></i>${C.fmt(x.chips)}</span><em>→</em><b><i class="goldI"></i>${x.gold}</b>
+    </button>`).join('');
+    $('sellList').querySelectorAll('[data-sell]').forEach(b => { b.onclick = () => sellChips(b.dataset.sell, b); });
     $('vInfo').onclick = () => { const s = $('vSub'); s.hidden = !s.hidden; $('vInfo').setAttribute('aria-expanded', !s.hidden); };
     const cap = $('capBox');
     if (loggedIn() && st.cap) {
@@ -810,7 +821,7 @@
   async function exchange(id, btn) {
     const pack = C.EXCHANGE.find(x => x.id === id); if (!pack) return;
     if ((st.gold || 0) < pack.gold) { toast('Chưa đủ Vàng.'); return; }
-    if (!await LumaConfirm.ask({kicker:'ĐỔI VÀNG → CHIP POKER', title:'+' + C.fmt(pack.chips) + ' Chip', lines:['Đổi một chiều, Chip không đổi ngược lại thành Vàng.'], cost:pack.gold, gold:st.gold || 0, okText:'ĐỔI NGAY'})) return;
+    if (!await LumaConfirm.ask({kicker:'ĐỔI VÀNG → CHIP POKER', title:'+' + C.fmt(pack.chips) + ' Chip', lines:['Đổi ngược Chip ra Vàng mất phí 10%.'], cost:pack.gold, gold:st.gold || 0, okText:'ĐỔI NGAY'})) return;
     if (loggedIn()) {
       btn.disabled = true;
       try {
@@ -826,6 +837,29 @@
     if (!r.ok) { toast(r.err); return; }
     saveSt(); paint();
     toast(`Đã đổi ${pack.gold} vàng → +${C.fmt(pack.chips)} chip`);
+  }
+
+  async function sellChips(id, btn) {
+    const pack = C.SELL.find(x => x.id === id); if (!pack) return;
+    const thu = C.sellLocal({ chips: st.chips, gold: 0 }, id, sold());
+    if (!thu.ok) { toast(thu.err); return; }
+    if (!await LumaConfirm.ask({kicker:'ĐỔI CHIP → VÀNG', title:`+${pack.gold} Vàng`, lines:['Đã gồm phí 10%.'], cost:pack.chips, gold:st.chips || 0, currency:'chip', okText:'ĐỔI NGAY'})) return;
+    if (loggedIn()) {
+      btn.disabled = true;
+      try {
+        if (!await syncWallet(false)) { toast('Chưa nối được máy chủ.'); return; }   // gửi phần vừa thắng lên trước, kẻo bị số máy chủ đè
+        const r = await api('POST', '/wallet', { op: 'sell', id });
+        if (r.data && typeof r.data.chips === 'number') applyServerVault(r.data);
+        saveSt(); paint();
+        if (!r.ok) { toast(r.data && r.data.err || 'Không đổi được.'); return; }
+      } catch (e) { if (e.message !== '401') toast('Chưa nối được máy chủ.'); return; }
+      finally { btn.disabled = false; }
+    } else {
+      const r = C.sellLocal(st, id, sold());
+      if (!r.ok) { toast(r.err); return; }
+      soldSet(sold() + pack.gold); saveSt(); paint();
+    }
+    toast(`Đã đổi ${C.fmt(pack.chips)} chip → ${pack.gold} vàng`);
   }
 
   function paintAvGrid() {
@@ -1221,7 +1255,7 @@
   const TOUR_2D = [
     { sel: '#ltabs button[data-tab="settings"]', title: 'Đăng nhập Google', text: 'Vào Cài đặt để lưu Vàng, Chip, cá, kỷ lục khi đổi máy.' },
     { title: 'Chào mừng đến LUMA Plaza', text: 'Sảnh chung của nhiều game. Chạm “Tiếp” nhé.' },
-    { sel: '#btnGold', title: 'Vàng và Chip', text: 'Chơi, điểm danh, làm nhiệm vụ để có Vàng. Vàng đổi được sang Chip (một chiều); Chip chỉ dùng ở LUMA CARD.' },
+    { sel: '#btnGold', title: 'Vàng và Chip', text: 'Chơi, điểm danh, làm nhiệm vụ để có Vàng. Vàng đổi được sang Chip để chơi LUMA CARD; đổi Chip về Vàng mất phí 10%.' },
     { sel: '#evBan', title: 'Quà mỗi ngày', text: 'Điểm danh mỗi ngày, đủ 7 ngày thưởng lớn.' },
     { sel: '#pokerCard', title: 'Chọn game để chơi', text: 'Mỗi thẻ là một game. Thanh dưới: Kho Vàng, Nhiệm vụ, Bạn bè, Cài đặt.' },
     { title: 'Xong rồi! Nhận thêm Vàng nhé', text: 'Hoàn thành “Hành trình tân thủ” nhận 10 Vàng.', cta: 'Xem hành trình' }

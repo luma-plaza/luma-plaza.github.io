@@ -363,9 +363,11 @@ body.calm .pHero::after,body.calm .zCard::after{animation:none;display:none}
 .gsub{margin:0 0 12px;font-size:13px;line-height:1.45;color:var(--gray-2);text-align:center}
 .goldP h3{margin:10px 0 8px;font:700 11px/1 var(--font);letter-spacing:.16em;text-transform:uppercase;color:var(--gold-2)}
 .gxs{display:grid;gap:8px}
+#sellSub{margin:14px 0 8px}
 #stage .gx{display:flex;align-items:center;justify-content:space-between;min-height:46px;padding:0 14px;border-radius:12px;font:800 15px/1 var(--display);
   background:linear-gradient(180deg,rgba(var(--gold-6-rgb),.4),rgba(var(--plum-10-rgb),.7))!important;box-shadow:inset 0 0 0 1px rgba(var(--gold-3-rgb),.6)!important;color:var(--gray-0)}
-.gx span,.gx b{display:flex;align-items:center;gap:6px}
+.gx span,.gx b{display:flex;align-items:center;gap:6px;flex:1}
+.gx b{justify-content:flex-end}
 .gx em{font-style:normal;opacity:.65}
 .gx.poor{opacity:.46}
 .capBox{margin-top:12px;padding:10px 12px;border-radius:12px;font-size:11px;line-height:1.45;color:var(--gold-0);text-align:left;
