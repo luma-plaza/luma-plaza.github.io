@@ -2,10 +2,10 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 23/12/2026, bởi Claude; đang trên web `lpz-v370`, Card `lp-v163`; máy chủ `6302a6be`, bản liền trước `9d17fa21`)
+## Hiện tại (cập nhật 23/12/2026, bởi Claude; web `lpz-v372`, Card `lp-v165`; máy chủ `21262ffc`, bản liền trước `6302a6be`)
 
 - **Mục tiêu đang theo**: nghe Sếp chơi thử rồi chỉnh. Mục tiêu lớn: `docs/KE-HOACH-AAA.md`. Phiên Opus điều hành, việc model nhỏ làm tốt thì giao phiên phụ Sonnet.
-- **Xong trên nhánh `reef-cuu-ho`, CHƯA lên web: `lpz-v372`, `lp-v165`** (deploy máy chủ trước vì có sửa `server/src/friends.js`):
+- **Lên web và máy chủ 23/12, `lpz-v372`** (Card `lp-v165`; Sếp duyệt "đưa hết lên"):
   - **Đường vào ra**: Back, ‹, X lùi đúng một bước về chỗ vừa đứng, kể cả game trước và bảng đang mở. Luật: `docs/KE-HOACH-DUONG-LUI.md`.
   - **Mở game vào Sảnh 3D**, đổi 2D trong Cài đặt. Phiên Sonnet đã thử, soi 360, 390, 412 (vi, en).
   - **Chữ LUMA PLAZA trong Sảnh 3D** (`sanh3d/bien-hieu.js`, gộp từ `chu-sanh-3d`): vàng khối trên tường cuối, tắt dần khi mở bảng; `datBien()` ở `sanh3d.js` đẩy cảnh xuống khi thanh trên che chữ.
@@ -15,14 +15,13 @@
   - Còn hở: `thu-xem doi` hỏng 4 dòng, bản trước đó cũng hỏng y hệt, chưa rõ do bài thử hay do game. `thu-duong` chưa đi hết mọi ngả ở Plaza và Card. Chưa thử điện thoại thật.
 - **Đang dở**: không có.
 - **Chờ Sếp**:
-  - Cho deploy máy chủ (`server/src/friends.js`) rồi đưa `lpz-v372` lên web.
   - Chơi thử trên điện thoại: Reef Giữ Rạn, Swim, Card (khay tố, all-in, Tip online), Bonbon (màn 41 trở đi, các chế độ mới, khay `k3-03`, `k3-06`), nhãn dán khi nhắn tin.
   - Gửi FPS và tên máy: https://luma-plaza.github.io/swim/index.html?do=1, https://luma-plaza.github.io/sanh3d/index.html?fps (đeo bộ nội thất mới, nuôi cả vẹt lẫn mèo), https://luma-plaza.github.io/bonbon/index.html?fps=1
   - Làm hai bài nhạc sảnh mới bằng Suno (gắn vào `ITEMS` ở `poker/core/economy.js`).
   - Reef: quầng vàng vừa mắt chưa (`?gio=21` xem đêm). iPhone không rung: chờ làm app iOS hay không.
   - Cho xóa hay không: 4 tệp Swim cũ (1,5 MB) `swim/audio/bgm-swim.m4a`, `swim/models/swim.glb`, `swim/img/bg-menu.webp`, `swim/img/menu-hero.webp`; bản nháp `docs/KE-HOACH-CARD-2.nhap-22-12.md`.
 - **Việc tiếp theo** (worktree `.claude/worktrees/reef-moi`, nhánh `reef-cuu-ho`):
-  1. Lên web `lpz-v372` khi Sếp cho. Sửa theo những gì Sếp thấy khi chơi thử.
+  1. Sửa theo những gì Sếp thấy khi chơi thử.
   2. Tìm nguyên nhân `thu-xem doi`.
   3. 28/12/2026 mùa rank đầu bắt đầu; 4/1/2027 xem lần chốt bảng và trả thưởng đầu tiên.
   4. `master` ở máy Sếp còn ở `d98fad9`, thư mục gốc còn bản sửa chưa commit: phần nào đã có trên `origin/master` thì bỏ, đừng commit lại. Bản sau từ `lpz-v373`, `lp-v166`.
