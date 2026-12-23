@@ -504,7 +504,7 @@ section('Ví và nhiệm vụ');
   ok(typeof ECO.exchange === 'function' && !Object.keys(ECO).some(k => /chipsToGold|sell/i.test(k)), 'không có đường đổi chip ngược ra vàng');
   { // Shop mới: 5 tầng, giá theo tầng, Vàng hoặc Chip, món nổi bật, bộ trọn gói
     const C = ECO.COSMETIC, ids = new Set(C.map(c => c.id));
-    ok(ids.size === C.length && C.every(c => c.tier >= 1 && c.tier <= 5 && ECO.TIERS[c.tier] && c.desc && ['felt', 'back', 'frame', 'chip', 'card', 'avatar', 'title', 'music', 'room'].includes(c.slot)), 'shop: mỗi món có id riêng, tầng 1–5, mô tả, đúng ô');
+    ok(ids.size === C.length && C.every(c => c.tier >= 1 && c.tier <= 5 && ECO.TIERS[c.tier] && c.desc && ['felt', 'back', 'frame', 'chip', 'card', 'avatar', 'title', 'music', 'room', 'parrot', 'cat'].includes(c.slot)), 'shop: mỗi món có id riêng, tầng 1–5, mô tả, đúng ô');
     ok(C.every(c => (c.chips > 0) !== (typeof c.gold === 'number')), 'shop: mỗi món trả bằng đúng một loại tiền (Vàng hoặc Chip)');
     ok([1, 2, 3, 4, 5].every(t => C.some(c => c.tier === t)) && C.length >= 30, 'shop: đủ 5 tầng, ít nhất 30 món');
     const avg = t => { const g = C.filter(c => c.tier === t && c.gold > 0).map(c => c.gold); return g.reduce((a, b) => a + b, 0) / g.length; };
@@ -537,10 +537,14 @@ section('Ví và nhiệm vụ');
     const ach = Q.view({ getItem: () => null, setItem() {} }, '2026-12-22').ach.map(a => a.id);
     ok(P.filter(c => c.ach).length === 14 && P.filter(c => c.ach).every(c => c.gold === -1 && ach.includes(c.ach)), 'Shop Plaza: món thưởng gắn với thành tựu có thật, không bán');
     ok(P.filter(c => c.slot === 'title' && c.id !== 'title-none').every(c => c.gold === -1), 'Shop Plaza: danh hiệu không bán');
-    ok(P.filter(c => c.gold > 0 && c.slot !== 'frame' && c.slot !== 'room').reduce((a, c) => a + c.gold, 0) === 4900, 'Shop Plaza: 17 món mới đúng 4.900 Vàng');
+    ok(P.filter(c => c.gold > 0 && !['frame', 'room', 'parrot', 'cat'].includes(c.slot)).reduce((a, c) => a + c.gold, 0) === 4900, 'Shop Plaza: 17 món mới đúng 4.900 Vàng');
     { const r = ECO.fresh(), cu = JSON.parse(ECO.pack(r)); ok(ECO.item('room-jade').gold === 320 && ECO.item('room-jade').ra === '2026-12-23' && ECO.isPlaza(ECO.item('room-jade')) && ECO.owns(r, 'room-none') && r.eq.room === 'room-none', 'Shop Plaza: nội thất Ngọc lục 320 Vàng, bộ gốc miễn phí và mặc định');
       const d = JSON.parse(cu.d); delete d.eq.room; const s2 = ECO.unpack(ECO.pack(d)); ok(s2.eq.room === 'room-none', 'Shop Plaza: ví cũ chưa có eq.room tự về nội thất gốc');
       r.gold = 320; ok(ECO.buy(r, 'room-jade', '2027-03-01') === null && r.gold === 0 && ECO.equip(r, 'room-jade') === null && !('room' in ECO.look(r, 7)) && !JSON.stringify(ECO.look(r, 7)).includes('room'), 'Shop Plaza: mua, đeo nội thất; đồ này không gửi cho người khác'); }
+    { ok(ECO.item('room-night').gold === 720 && ECO.item('room-gold').gold === 1800 && ECO.item('pet-parrot').gold === 320 && ECO.item('pet-cat').gold === 650 && ['room-night', 'room-gold', 'pet-parrot', 'pet-cat'].every(k => ECO.isPlaza(ECO.item(k)) && ECO.item(k).ra === '2026-12-23'), 'Shop Plaza: giá bộ Đêm lam, Hoàng kim, vẹt, mèo');
+      const r = ECO.fresh(), d = JSON.parse(JSON.parse(ECO.pack(r)).d); delete d.eq.parrot; delete d.eq.cat; const cu = ECO.unpack(ECO.pack(d)); ok(cu.eq.parrot === 'parrot-none' && cu.eq.cat === 'cat-none', 'Shop Plaza: ví cũ chưa có ô thú nuôi tự về đang cất');
+      r.gold = 2770; ok(ECO.equip(r, 'pet-cat') === 'Chưa sở hữu' && ['pet-parrot', 'pet-cat', 'room-gold'].every(k => ECO.buy(r, k, '2027-03-01') === null) && r.gold === 0 && ECO.buy(r, 'room-night', '2027-03-01') !== null, 'Shop Plaza: mua thú nuôi và bộ Hoàng kim, thiếu Vàng thì không mua được');
+      ok(ECO.equip(r, 'pet-parrot') === null && ECO.equip(r, 'pet-cat') === null && r.eq.parrot === 'pet-parrot' && r.eq.cat === 'pet-cat', 'Shop Plaza: nuôi cả vẹt lẫn mèo cùng lúc'); ok(ECO.equip(r, 'parrot-none') === null && r.eq.parrot === 'parrot-none' && r.eq.cat === 'pet-cat' && ECO.owns(r, 'pet-parrot'), 'Shop Plaza: cất vẹt, mèo vẫn ở, không mất món đã mua'); }
     const tuan = [0, 1, 2, 3, 4].map(i => ECO.weekly(ngay(i * 7)));
     ok(tuan.every(t => t.length === 2 && t[0] !== t[1]) && JSON.stringify(ECO.weekly(ngay(0))) === JSON.stringify(ECO.weekly(ngay(6))) && JSON.stringify(tuan[0]) !== JSON.stringify(tuan[1]), 'Shop Plaza: 2 món giảm giá, giữ cả tuần, đổi thứ Hai', tuan);
     ok(tuan.flat().every(k => ECO.item(k).gold > 0 && !ECO.item(k).cho), 'Shop Plaza: không giảm giá món chưa bán');

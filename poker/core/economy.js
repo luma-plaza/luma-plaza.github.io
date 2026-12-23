@@ -125,11 +125,18 @@
     { id: 'title-top', slot: 'title', tier: 5, name: 'Đỉnh bảng', gold: -1, ach: 'a-rk1', desc: 'Đã lên tới rank 1.' },
     // nội thất Sảnh 3D (sanh3d/phong.js đổi màu và chất liệu): chỉ mình thấy, không nằm trong look
     { id: 'room-none', slot: 'room', tier: 1, name: 'Nội thất gốc', gold: 0, desc: 'Sofa đỏ rượu, ghế mận và gỗ nâu quen thuộc.' },
-    { id: 'room-jade', slot: 'room', tier: 3, name: 'Nội thất Ngọc lục', gold: 320, ra: '2026-12-23', desc: 'Nhung xanh ngọc lục, đồng cổ và mặt gỗ khảm ngọc cho Sảnh 3D.' }
+    { id: 'room-jade', slot: 'room', tier: 3, name: 'Nội thất Ngọc lục', gold: 320, ra: '2026-12-23', desc: 'Nhung xanh ngọc lục, đồng cổ và mặt gỗ khảm ngọc cho Sảnh 3D.' },
+    { id: 'room-night', slot: 'room', tier: 4, name: 'Nội thất Đêm lam', gold: 720, ra: '2026-12-23', desc: 'Nhung lam đêm, bạch kim, đá thanh kim và thảm sao cho Sảnh 3D.' },
+    { id: 'room-gold', slot: 'room', tier: 5, name: 'Nội thất Hoàng kim', gold: 1800, ra: '2026-12-23', desc: 'Nhung sâm-panh, vàng đậm, đá đen vân vàng và thảm mặt trời cho Sảnh 3D.' },
+    // thú nuôi Sảnh 3D (sanh3d/thu.js): mỗi con một ô riêng nên nuôi cả hai được; mã -none là đang cất, không hiện trong shop
+    { id: 'parrot-none', slot: 'parrot', tier: 1, name: 'Không nuôi vẹt', gold: 0, desc: 'Cọc đậu cạnh quầy để trống.' },
+    { id: 'pet-parrot', slot: 'parrot', tier: 3, name: 'Vẹt lam vàng', gold: 320, ra: '2026-12-23', desc: 'Đậu cạnh quầy Shop trong Sảnh 3D, chạm vào thì vỗ cánh.' },
+    { id: 'cat-none', slot: 'cat', tier: 1, name: 'Không nuôi mèo', gold: 0, desc: 'Sofa chỉ có gối.' },
+    { id: 'pet-cat', slot: 'cat', tier: 4, name: 'Mèo đen', gold: 650, ra: '2026-12-23', desc: 'Nằm trên sofa trong Sảnh 3D, chạm vào thì ngẩng đầu vẫy đuôi.' }
   ].forEach(function (c) { COSMETIC.push(c); });
-  var PLAZA = ['frame', 'card', 'avatar', 'title', 'music', 'room'];     // các loại món thuộc Shop Plaza
+  var PLAZA = ['frame', 'card', 'avatar', 'title', 'music', 'room', 'parrot', 'cat'];     // các loại món thuộc Shop Plaza
   var isPlaza = function (c) { return !!c && PLAZA.indexOf(c.slot) >= 0; };
-  var DEFAULT = { back: 'back-classic', felt: 'felt-stone', frame: 'frame-rank', chip: 'chip-classic', card: 'card-none', title: 'title-none', music: 'nhac-plaza', room: 'room-none' };   // ảnh đại diện nằm ở lpAvatar, không ở đây
+  var DEFAULT = { back: 'back-classic', felt: 'felt-stone', frame: 'frame-rank', chip: 'chip-classic', card: 'card-none', title: 'title-none', music: 'nhac-plaza', room: 'room-none', parrot: 'parrot-none', cat: 'cat-none' };   // ảnh đại diện nằm ở lpAvatar, không ở đây
   // bộ trọn gói: mua cả bộ rẻ hơn BUNDLE_OFF (chỉ tính món chưa có)
   var BUNDLES = [
     { id: 'b-night', tier: 4, name: 'Bộ Hoàng kim Đêm', items: ['felt-onyx', 'back-ruby', 'chip-obsidian'] },

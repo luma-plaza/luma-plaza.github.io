@@ -25,20 +25,20 @@ function hop(w, h, d, r = .05, x = 0, y = 0, z = 0, n = 2) {        // hộp bo 
 }
 const dun = (shape, depth, bevel = .02, cs = 12) => new THREE.ExtrudeGeometry(shape, {depth, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2, curveSegments: cs});
 
-/* ---------- bộ nội thất Ngọc lục (docs/KE-HOACH-SHOP.md mục 5) ----------
- * Không thêm khối, không thêm lượt vẽ: chỗ nào đổi được thì đưa hai màu hai(gốc, ngọc) thay cho một màu, lúc đeo chỉ ghi lại màu đỉnh. */
-export const hai = (goc, jade) => ({goc, jade});
-/* vật liệu 'vang' giữ màu vàng sáng chung cả phòng, màu đỉnh là hệ số nhân: phụ kiện của đồ nội thất ngả sang đồng, vàng cổ */
+/* ---------- ba bộ nội thất Ngọc lục, Đêm lam, Hoàng kim (docs/KE-HOACH-SHOP.md mục 5) ----------
+ * Không thêm khối, không thêm lượt vẽ: chỗ nào đổi được thì đưa doi(gốc, ngọc, lam, kim) thay cho một màu, lúc đeo chỉ ghi lại màu đỉnh. */
+export const doi = (goc, jade, night, gold) => ({goc, jade, night, gold});
+/* vật liệu 'vang' giữ màu vàng sáng chung cả phòng, màu đỉnh là hệ số nhân: phụ kiện đồ nội thất ngả sang đồng cổ, bạch kim hoặc vàng đậm */
 export const VANG = 0xf3bf66;
-const CO = (() => { const a = new THREE.Color(0xb0834e), b = new THREE.Color(VANG); return hai(0xffffff, new THREE.Color().setRGB(a.r / b.r, a.g / b.g, a.b / b.b)); })();
+const CO = (() => { const b = new THREE.Color(VANG), he = c => { const a = new THREE.Color(c); return new THREE.Color().setRGB(a.r / b.r, a.g / b.g, a.b / b.b); }; return doi(0xffffff, he(0xb0834e), he(0xc4d2ee), he(0xffd586)); })();
 export const vangCo = CO;
 
 /* ---------- kho gộp ---------- */
 export function taoKho() {
-  const ro = {}, doi = [];
+  const ro = {}, cacDoan = [];
   const them = (vl, geo, k, mau = 0xffffff, mt = null, mau2 = null) => {       // mau2: đổ màu từ thấp (mau) lên cao (mau2)
-    let jade = null; if (mau && mau.jade !== undefined) { jade = mau.jade; mau = mau.goc; }
-    geo.userData.jade = jade;
+    let bo = null; if (mau && mau.goc !== undefined) { bo = mau; mau = mau.goc; }
+    geo.userData.bo = bo;
     if (!geo.index) geo.setIndex([...Array(geo.attributes.position.count).keys()]);
     for (const a of Object.keys(geo.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(a)) geo.deleteAttribute(a);
     const n = geo.attributes.position.count;
@@ -55,13 +55,14 @@ export function taoKho() {
       return Object.keys(ro).map(k => {
         const m = new THREE.Mesh(mergeGeometries(ro[k]), VL[k]); m.userData.dyn = true; m.name = 'gop-' + k; cha.add(m);
         const a = m.geometry.attributes.color; let i0 = 0;                  // khối gộp giữ nguyên thứ tự đỉnh: nhớ đoạn nào có màu thứ hai
-        for (const g of ro[k]) { const n = g.attributes.position.count; if (g.userData.jade !== null) doi.push({a, i0, n, goc: a.array.slice(i0 * 3, (i0 + n) * 3), moi: new THREE.Color(g.userData.jade)}); i0 += n; }
+        for (const g of ro[k]) { const n = g.attributes.position.count; const b = g.userData.bo; if (b) cacDoan.push({a, i0, n, goc: a.array.slice(i0 * 3, (i0 + n) * 3), moi: {jade: new THREE.Color(b.jade), night: new THREE.Color(b.night), gold: new THREE.Color(b.gold)}}); i0 += n; }
         return m;
       });
     },
-    doiMau(bat) {
-      for (const d of doi) {
-        if (bat) for (let i = d.i0; i < d.i0 + d.n; i++) d.a.setXYZ(i, d.moi.r, d.moi.g, d.moi.b);
+    doiMau(ten) {                                                      // 'jade' | 'night' | 'gold'; khác đi = màu gốc
+      for (const d of cacDoan) {
+        const m = d.moi[ten];
+        if (m) for (let i = d.i0; i < d.i0 + d.n; i++) d.a.setXYZ(i, m.r, m.g, m.b);
         else d.a.array.set(d.goc, d.i0 * 3);
         d.a.needsUpdate = true;
       }
@@ -122,7 +123,7 @@ export const DUNG = {
     for (const x of [-2.75, 2.75]) { be((v, g, m, n) => A(v, g.translate(x, 0, .35), m, n), .27, .9); A('vang', tien([[0, .9], [.13, .9], [.1, .96], [.2, 1.1], [.29, 1.32], [.27, 1.5], [.13, 1.64], [.12, 1.7], [.2, 1.78]], 32).translate(x, 0, .35)); }
   },
   shop(A, rd) {                                                     // quầy Shop Plaza: mái sọc, quầy đen viền vàng, ba khung ảnh trưng trên giá, hộp quà
-    const KEM = 0xf6e6c8, DO = 0x8e1f3c, MKEM = hai(KEM, 0xad8a52), MDO = hai(DO, 0x08402f);       // M*: màu vải mái quầy
+    const KEM = 0xf6e6c8, DO = 0x8e1f3c, MKEM = doi(KEM, 0xad8a52, 0x86a2da, 0xcfc9bc), MDO = doi(DO, 0x08402f, 0x082370, 0x171210);       // M*: màu vải mái quầy
     A('bong', hop(1.66, .8, .92, .06, 0, .46, .04, 3), 0x17141f); for (const y of [.09, .85]) A('vang', hop(1.74, .06, 1.0, .025, 0, y, .04)); A('bong', hop(1.62, .03, .88, .012, 0, .885, .04), 0x3a1026);
     for (const x of [-.52, 0, .52]) { A('da', hop(.44, .52, .03, .014, x, .47, .5), DO); A('vang', new THREE.TorusGeometry(.13, .014, 8, 32).translate(x, .47, .525)); A('ngoc', cau(.045, x, .47, .52), 0xffe2a0); }
     for (const x of [-.8, .8]) { A('vang', tru(.032, .04, 2.2, x, 1.1, -.4, 14), CO); A('vang', cau(.06, x, 2.26, -.4), CO); }
@@ -141,15 +142,15 @@ export const DUNG = {
     A('vang', tru(.045, .06, 1.8, 0, .95, -.02, 16)); A('vang', cau(.09, 0, 1.15, -.02)); A('bong', tien([[0, 0], [.42, 0], [.42, .05], [.3, .09], [.1, .16], [0, .16]], 36), 0x14101c); A('vang', vong(.42, .016, .055, 36));
   },
   friends(A, rd) {
-    const M1 = hai(0x5b1230, 0x07362a), M2 = hai(0x701a3e, 0x0b4636);
+    const M1 = doi(0x5b1230, 0x07362a, 0x072a80, 0x99968f), M2 = doi(0x701a3e, 0x0b4636, 0x0a3596, 0xb0ada6);
     A('da', hop(2.3, .26, .95, .06, 0, .27, 0), M1); for (let i = -1; i <= 1; i++) A('da', hop(.64, .2, .8, .07, i * .645, .5, .07, 3), M2);
     A('da', hop(2.3, .74, .24, .09, 0, .74, -.42, 3), M1); A('da', new THREE.CylinderGeometry(.135, .135, 2.34, 18).rotateZ(Math.PI / 2).translate(0, 1.08, -.46), M2);
     for (const x of [-1.12, 1.12]) { A('da', hop(.24, .56, .98, .08, x, .44, 0, 3), M1); A('da', new THREE.CylinderGeometry(.15, .15, .98, 18).rotateX(Math.PI / 2).translate(x, .74, .0), M2); A('vang', new THREE.TorusGeometry(.1, .012, 6, 24).translate(x, .74, .495), CO); A('vang', cau(.028, x, .74, .495, 10), CO); }
     for (let r = 0; r < 2; r++) for (let i = 0; i < 8 - r; i++) A('vang', cau(.02, -.91 + i * .26 + r * .13, .92 - r * .17, -.295, 8), CO);
     for (const x of [-1.05, 1.05]) for (const z of [-.4, .4]) A('vang', tru(.05, .03, .15, x, .075, z, 12), CO);
-    for (const [x, r, c] of [[-.72, .3, hai(0xc79a45, 0xa57c3e)], [.74, -.3, hai(0xc79a45, 0xa57c3e)], [.42, -.12, hai(0x1f3f78, 0x641a3c)]]) A('da', hop(.4, .38, .15, .07, 0, 0, 0, 3).rotateZ(r * .8).rotateX(-.28).translate(x, .8, -.17), c);
+    for (const [x, r, c] of [[-.72, .3, doi(0xc79a45, 0xa57c3e, 0x8892b0, 0x1a1411)], [.74, -.3, doi(0xc79a45, 0xa57c3e, 0x8892b0, 0x1a1411)], [.42, -.12, doi(0x1f3f78, 0x641a3c, 0x33165e, 0x5a1020)]]) A('da', hop(.4, .38, .15, .07, 0, 0, 0, 3).rotateZ(r * .8).rotateX(-.28).translate(x, .8, -.17), c);
     const b = g => g.translate(1.85, 0, .5);                          // bàn nước, chai sâm-panh, hai ly
-    A('vang', b(tien([[0, 0], [.24, 0], [.24, .02], [.05, .06], [.035, .1], [.035, .5], [.1, .54]], 28)), CO); A('bong', b(tien([[0, .54], [.4, .54], [.42, .56], [.4, .585], [0, .585]], 40)), hai(0x18141f, 0x082f24)); A('vang', b(vong(.415, .014, .56, 40)), CO);
+    A('vang', b(tien([[0, 0], [.24, 0], [.24, .02], [.05, .06], [.035, .1], [.035, .5], [.1, .54]], 28)), CO); A('bong', b(tien([[0, .54], [.4, .54], [.42, .56], [.4, .585], [0, .585]], 40)), doi(0x18141f, 0x082f24, 0x0a1440, 0x0c0a09)); A('vang', b(vong(.415, .014, .56, 40)), CO);
     A('vang', b(tien([[0, .59], [.1, .59], [.14, .76], [.15, .8]], 24).translate(-.08, 0, -.06))); A('bong', b(tien([[0, .64], [.055, .64], [.055, .84], [.022, .94], [.02, 1.02], [0, 1.02]], 16).translate(-.08, 0, -.06)), 0x0d4a2c); A('vang', b(tien([[.026, .94], [.024, 1.03], [0, 1.035]], 14).translate(-.08, 0, -.06)));
     for (const [x, z] of [[.18, .02], [.06, .2]]) { A('vang', b(tru(.045, .045, .008, x, .592, z, 14))); A('ngoc', b(tien([[.006, .59], [.006, .68], [.035, .72], [.035, .82]], 12).translate(x, 0, z)), 0xffe2a0); }
   },

@@ -34,7 +34,7 @@ let hong = 0; const ok = (d, t, x) => { if (!d) hong++; console.log((d ? 'ok   '
     const dat = g => js(`(()=>{const p=JSON.parse(localStorage.lpPlazaState||'{}');p.gold=${g};p.chips=20000;localStorage.lpPlazaState=JSON.stringify(p);localStorage.lpSharedWallet=JSON.stringify({chips:20000,gold:${g},updatedAt:Date.now()+9,source:'thu'})})()`);
     const ECO = require('../poker/core/economy.js'), gia = k => ECO.price(k, new Date().toISOString().slice(0, 10)).n, xong = () => js(`document.querySelector('.lkRw').click()`);
     const dong = async () => { await doi(`!!document.querySelector('.cfm:not(.out) .cfmOk')`, 'hộp hỏi giá'); await js(`document.querySelector('.cfm:not(.out) .cfmOk').click()`); await doi(`!!document.querySelector('.lkRw')`, 'màn nhận đồ'); await nghi(900); };
-    const chon = k => js(`(()=>{const c=LP_ECO.item('${k}'),t=document.querySelector('#spTab [data-t='+(c?c.slot:'bo')+']');if(t)t.click();document.querySelector('#spList [data-k=${k}]').click()})()`), go = () => js(`document.getElementById('spGo').click()`);
+    const chon = k => js(`(()=>{const c=LP_ECO.item('${k}'),t=document.querySelector('#spTab [data-t='+(c?(c.slot==='parrot'||c.slot==='cat'?'room':c.slot):'bo')+']');if(t)t.click();document.querySelector('#spList [data-k=${k}]').click()})()`), go = () => js(`document.getElementById('spGo').click()`);
     await cmd('Page.enable'); await cmd('Runtime.enable'); await cmd('Network.enable'); await cmd('Network.setBlockedURLs', { urls: ['*accounts.google.com*'] }); await cmd('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
     await cmd('Page.addScriptToEvaluateOnNewDocument', { source: `localStorage.setItem('lpGuide','{"off":1}');{const f=fetch;window.fetch=(u,o)=>{const x=new URL(u&&u.url||u,location.href);return f(x.host===location.host?u:location.origin+'/_srv'+x.pathname,o)}}` });
     const DN = async () => js(`localStorage.lpAcct=JSON.stringify({token:'thu',exp:Date.now()+9e6,name:'Thử',email:''})`), PHAN = process.env.PHAN || '12';
@@ -63,7 +63,7 @@ let hong = 0; const ok = (d, t, x) => { if (!d) hong++; console.log((d ? 'ok   '
     if (PHAN.includes('2')) {
     // 4. đồ mới: quà đầu, trọn bộ, đĩa nhạc, danh hiệu, món muốn có.
     const MO = `document.getElementById('vShop').click()`;
-    const doc = () => js(`(()=>{const w=LP_ECO.unpack(localStorage.lpWallet);return{eq:w.eq,co:w.owned,gift:w.gift,vang:JSON.parse(localStorage.lpSharedWallet).gold,av:localStorage.lpAvatar,nhac:localStorage.lpNhacSanh||'',muon:localStorage.lpShopMuon||'',phong:localStorage.lpPhongSanh||''}})()`);
+    const doc = () => js(`(()=>{const w=LP_ECO.unpack(localStorage.lpWallet);return{eq:w.eq,co:w.owned,gift:w.gift,vang:JSON.parse(localStorage.lpSharedWallet).gold,av:localStorage.lpAvatar,nhac:localStorage.lpNhacSanh||'',muon:localStorage.lpShopMuon||'',phong:localStorage.lpPhongSanh||'',thu:localStorage.lpThuSanh||''}})()`);
     kho.w = V.freshWallet(Date.now()); Object.assign(kho.w, { seeded: true, gold: 1000, chips: 20000 }); kho.blob = null;
     await mo(L, SAN, 'sảnh'); await js('localStorage.clear()'); await mo(L, SAN, 'sảnh'); await DN(); await dat(1000); await js(`localStorage.lpSrvW=JSON.stringify({chips:20000,gold:1000})`); await mo(L, SAN, 'sảnh'); await nghi(900); await js(MO);
     await chon('card-silk'); await go(); await doi(`!!document.querySelector('.lkRw')`, 'màn nhận quà'); await nghi(900); await anh('nhan-qua'); let d = await doc(); ok(d.vang === 1000 && d.gift && d.eq.card === 'card-silk' && kho.w.gift && kho.w.own['card-silk'], 'quà đầu: nhận thẻ miễn phí và đeo ngay', d); await xong();
@@ -78,9 +78,24 @@ let hong = 0; const ok = (d, t, x) => { if (!d) hong++; console.log((d ? 'ok   '
     { const gp = gia('room-jade'), truoc = (await doc()).vang; await chon('room-jade'); ok(await js(`!!document.querySelector('#spMe.phong img')`) && await js(`document.querySelector('#spMe img').naturalWidth>0`), 'chọn nội thất thì đầu bảng hiện ảnh phòng'); await anh('noi-that');
       await go(); await dong(); await xong(); d = await doc(); ok(d.vang === truoc - gp && kho.w.gold === d.vang && d.eq.room === 'room-jade' && d.phong === 'jade' && kho.w.own['room-jade'], 'mua nội thất Ngọc lục: trừ đúng Vàng, dùng ngay', [gp, truoc, d]);
       await chon('room-none'); await go(); d = await doc(); ok(!d.phong && d.eq.room === 'room-none', 'đổi về nội thất gốc', d); await chon('room-jade'); await go(); d = await doc(); ok(d.phong === 'jade' && d.vang === truoc - gp, 'dùng lại bộ đã mua không mất thêm Vàng', d); }
+    // hai bộ còn lại và thú nuôi: thêm Vàng cho đủ mua
+    const them = 4000; kho.w.gold += them; { const g = kho.w.gold; await js(`localStorage.lpSrvW=JSON.stringify({chips:20000,gold:${g}})`); await dat(g); } await mo(L, SAN, 'sảnh'); await nghi(900); await js(MO);
+    { let truoc = (await doc()).vang; for (const [k, f] of [['room-night', 'night'], ['room-gold', 'gold']]) { const g = gia(k); await chon(k); await go(); await dong(); await xong(); d = await doc(); ok(d.vang === truoc - g && kho.w.gold === d.vang && d.eq.room === k && d.phong === f, 'mua ' + k + ': trừ đúng Vàng, dùng ngay', [g, truoc, d]); truoc = d.vang; }
+      for (const k of ['pet-parrot', 'pet-cat']) { const g = gia(k); await chon(k); ok(await js(`document.querySelector('#spMe.phong img').decode().then(()=>true,()=>false)`), k + ': đầu bảng hiện ảnh thật'); await go(); await dong(); await xong(); d = await doc(); ok(d.vang === truoc - g && kho.w.gold === d.vang && d.eq[k === 'pet-cat' ? 'cat' : 'parrot'] === k && kho.w.own[k], 'mua ' + k + ': trừ đúng Vàng, nuôi ngay', [g, truoc, d]); truoc = d.vang; }
+      d = await doc(); ok(d.thu === 'parrot,cat' && d.phong === 'gold', 'nuôi cả vẹt lẫn mèo, giữ bộ nội thất đang dùng', d); await chon('pet-cat'); await anh('thu-nuoi');
+      ok(await js(`(()=>{const b=document.getElementById('spGo');return b.classList.contains('spCat')&&!b.classList.contains('gold')&&b.offsetHeight>=44})()`), 'thú đang nuôi: nút Cất đi là chữ nổi, đủ cao');
+      await chon('pet-parrot'); await go(); d = await doc(); ok(d.thu === 'cat' && d.eq.parrot === 'parrot-none' && d.co['pet-parrot'] && d.vang === truoc, 'cất vẹt: mèo vẫn ở, không mất Vàng', d);
+      await chon('pet-parrot'); await go(); d = await doc(); ok(d.thu === 'parrot,cat' && d.vang === truoc, 'nuôi lại vẹt không mất thêm Vàng', d);
+      // Sảnh 3D: thú hiện trong phòng, cất và nuôi lại ngay trong Shop nhúng
+      await mo('sanh3d/index.html?stay&open=shop', `!!(window.SANH3D&&SANH3D.thu)`, 'Sảnh 3D có thú nuôi'); const trong = s => `(()=>{const d=document.getElementById('panel').querySelector('iframe')||document.getElementById('panel'),w=d.contentWindow,D=w.document;${s}})()`;
+      await doi(trong(`return !!(w.LP_ECO&&D.getElementById('spGo'))`), 'Shop nhúng'); const hien = () => js(`JSON.stringify(Object.entries(SANH3D.thu.do()).map(([k,v])=>[k,v.hien,v.luot<=2,v.tg<=3000]).sort())`);
+      ok(await hien() === '[["cat",true,true,true],["parrot",true,true,true]]', 'Sảnh 3D: hai con hiện, mỗi con tối đa 2 lượt vẽ và 3.000 tam giác', await js(`JSON.stringify(SANH3D.thu.do())`));
+      await js(trong(`D.querySelector('#spTab [data-t=room]').click();D.querySelector('#spList [data-k=pet-cat]').click();D.getElementById('spGo').click()`)); await doi(`SANH3D.thu.do().cat.hien===false`, 'cất mèo trong phòng 3D'); ok(await js(`SANH3D.thu.do().parrot.hien`), 'Sảnh 3D: cất mèo thì vẹt vẫn đậu');
+      await js(trong(`D.getElementById('spGo').click()`)); await doi(`SANH3D.thu.do().cat.hien===true`, 'nuôi lại mèo trong phòng 3D'); await anh('sanh3d-shop');
+      await mo(L, SAN, 'sảnh'); await js(MO); }
     // máy mới, không có bản lưu Card: sổ trên máy chủ trả lại đồ đã mua
     kho.blob = null; await js('localStorage.clear()'); await mo(L, SAN, 'sảnh'); await DN(); await js(`localStorage.lpSrvW=JSON.stringify({chips:20000,gold:${kho.w.gold}})`); await dat(kho.w.gold); await mo(L, SAN, 'sảnh'); await nghi(1500); d = await doc();
-    ok(['frame-laurel', 'card-garden', 'card-silk', 'av-s3', 'nhac-card', 'room-jade'].every(k => d.co[k]) && d.gift, 'máy mới: sổ đồ trên máy chủ trả lại đủ món đã mua', d);
+    ok(['frame-laurel', 'card-garden', 'card-silk', 'av-s3', 'nhac-card', 'room-jade', 'room-night', 'room-gold', 'pet-parrot', 'pet-cat'].every(k => d.co[k]) && d.gift, 'máy mới: sổ đồ trên máy chủ trả lại đủ món đã mua', d);
     }
     ws.close();
   } catch (e) { ok(false, e.message); }
