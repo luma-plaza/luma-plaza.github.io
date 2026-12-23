@@ -379,4 +379,10 @@ test('20 phút không lỗi, không NaN, không dồn rác', () => {
   }
 });
 
+console.log('— Trang');
+test('nạp hộp hỏi chung thì phải có kiểu của nó, không thì hộp nằm dưới màn tạm dừng, bấm không được', () => {
+  const doc = t => require('fs').readFileSync(require('path').join(__dirname, t), 'utf8'), trang = doc('index.html');
+  assert(!trang.includes('kit/confirm.js') || trang.includes('kit/aaa.css') || /^\.cfm\{position:absolute;inset:0;z-index:200/m.test(doc('game/slice.css')), 'thiếu kiểu .cfm');
+});
+
 console.log(passed + ' đạt, ' + failed + ' hỏng');

@@ -86,3 +86,33 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes chop{from{opacity:.5}to{opacity:0}}
 @keyframes vaoP{from{opacity:0;transform:translateY(16px)}}
 @media (prefers-reduced-motion:reduce){.slChon button,.slTim.nay,#he.nay{animation:none}}
+
+/* Hộp hỏi chung (kit/confirm.js): chép từ mục 24 của kit/aaa.css. Slice không nạp aaa.css (tệp đó đóng khung nút và đổi nền của game);
+   thiếu đoạn này hộp nằm trần dưới màn tạm dừng, không bấm được. */
+.cfm{--aaa-sh:0 1px 2px #000,0 2px 8px rgba(0,0,0,.92),0 0 18px rgba(0,0,0,.65)}
+.cfm{position:absolute;inset:0;z-index:200;display:grid;place-items:center;padding:24px 22px calc(24px + env(safe-area-inset-bottom,0px));
+  background:radial-gradient(90% 70% at 50% 45%,rgba(2,8,20,.9),rgba(2,8,20,.97));animation:cfmIn .22s ease-out both}
+.cfm.out{animation:cfmOut .2s ease-in both}
+@keyframes cfmIn{from{opacity:0}to{opacity:1}}@keyframes cfmOut{to{opacity:0}}
+.cfmIn{width:100%;max-width:340px;display:grid;justify-items:center;text-align:center;gap:8px;animation:cfmUp .28s cubic-bezier(.2,.8,.2,1) both}
+@keyframes cfmUp{from{transform:translateY(18px) scale(.96)}to{transform:none}}
+.cfmKick{font:800 11px/1 var(--display,var(--font,system-ui,sans-serif));letter-spacing:.22em;color:#f2bb48;text-shadow:var(--aaa-sh)}
+.cfmArt{width:150px;height:110px;display:grid;place-items:center;filter:drop-shadow(0 8px 18px rgba(0,0,0,.7)) drop-shadow(0 0 22px rgba(242,187,72,.35))}
+.cfmArt img{max-width:100%;max-height:100%;object-fit:contain}
+.cfmArt .pellet{position:static;width:72px;height:72px;transform:none}
+.cfmTitle{margin:2px 0 0;font:900 24px/1.15 var(--display,var(--font,system-ui,sans-serif));color:#fff2cc;text-shadow:var(--aaa-sh)}
+.cfmOrn{display:block;width:70%;height:1px;background:linear-gradient(90deg,transparent,#f2bb48,transparent);position:relative;margin:2px 0 4px}
+.cfmOrn::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;background:#f2bb48;transform:translate(-50%,-50%) rotate(45deg)}
+.cfmLine{margin:0;font-size:13px;line-height:1.4;color:#e8e2d4;text-shadow:var(--aaa-sh)}
+.cfmLine b,.cfmPrice b{color:#ffe9a3}.cfmLine em,.cfmPrice em{font-style:normal;color:#f2bb48}.cfmLine .warn{color:#ff9d8a}
+.cfmPrice{display:grid;justify-items:center;gap:3px;margin:8px 0 6px}
+.cfmPrice>span{display:inline-flex;align-items:center;gap:8px;font:800 24px/1 var(--display,var(--font,system-ui,sans-serif));color:#fff;text-shadow:var(--aaa-sh)}
+.cfmPrice small{font-size:11px;color:#b9c4d6;text-shadow:var(--aaa-sh)}
+.cfmCur{width:26px;height:26px;background:center/contain no-repeat;display:inline-block}
+.cfmCur.gold{background-image:url(../img/gold.webp)}.cfmCur.chip{background-image:url(../img/chip.webp)}
+html body .cfm .cfmOk{width:100%;min-height:50px;margin-top:4px;border:0!important;border-radius:0!important;
+  background:linear-gradient(90deg,transparent 0%,rgba(242,187,72,.22) 18%,rgba(255,222,130,.36) 50%,rgba(242,187,72,.22) 82%,transparent 100%)!important;
+  color:#fff8de!important;font:900 15px/1 var(--display,var(--font,system-ui,sans-serif));letter-spacing:.10em;box-shadow:none!important;text-shadow:0 1px 3px rgba(0,8,20,.95),0 0 12px rgba(242,187,72,.75)!important}
+html body .cfm .cfmOk:active{filter:brightness(.92);transform:scale(.98)}
+html body .cfm .cfmNo{min-height:44px;background:none!important;border:0!important;box-shadow:none!important;color:#cdb98a!important;font-weight:700;font-size:13px;text-decoration:underline;text-decoration-color:rgba(242,187,72,.4);text-underline-offset:5px}
+@media (prefers-reduced-motion:reduce){.cfm,.cfmIn{animation:none}}

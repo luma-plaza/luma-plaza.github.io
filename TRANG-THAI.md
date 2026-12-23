@@ -2,9 +2,10 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 23/12/2026, bởi Claude; trên web `lpz-v386`, Card `lp-v179`; máy chủ `89f9b6e6`, bản liền trước `752b7444`)
+## Hiện tại (cập nhật 23/12/2026, bởi Claude; trên web `lpz-v387`, Card `lp-v179`; máy chủ `89f9b6e6`, bản liền trước `752b7444`)
 
 - **Mục tiêu đang theo**: nghe Sếp chơi thử rồi chỉnh. Mục tiêu lớn: `docs/KE-HOACH-AAA.md`.
+- **Lên web 23/12, `lpz-v387`** (Sếp duyệt "xong thì commit rồi push"; máy chủ giữ nguyên): sửa LUMA SLICE treo khi bấm Về Plaza hoặc Chơi lại giữa ván. Slice thiếu kiểu `.cfm` nên hộp hỏi nằm dưới màn Tạm dừng; nay chép mục 24 của `kit/aaa.css` vào `slice/game/slice.css`. Trang mới nạp `kit/confirm.js` phải có kiểu này (`thu-back` slice-van nay kiểm cả bấm trúng nút).
 - **Lên web 23/12, `lpz-v386`** (Card `lp-v179`; máy chủ giữ nguyên; Sếp duyệt "còn gì gộp đưa lên cả"): gộp ba việc dưới đây ở nhánh `vua-ran`. Kiểm bản gộp: `npm test`, `thu-offline` từ bản web, `thu-back` đủ, `thu-tai-tho` hai kiểu, `xem-slice dung`, `xem-vua man`, `dem-nut-vang` slice, sảnh 2D, nhiệm vụ: đạt. Chưa thử điện thoại thật.
   - **Tai thỏ iPhone**: sửa tai thỏ iPhone toàn Plaza (Sếp gửi ảnh sảnh Card bị đồng hồ đè). Sảnh Card, bảng con của Card, bàn Card, Sảnh 2D, nút × lúc ngắm bể Reef nay nằm dưới đồng hồ, nền phủ kín. Dải đen ở đáy: `kit/cao.js` (`LumaCao()`) bù khi iPhone báo chiều cao thiếu đúng bằng thanh giờ. Kiểm: `node tools/thu-tai-tho.js <thư-mục-ảnh> [tên] [thieu]` 45 màn hai kiểu, `npm test`, `thu-card-2` 360 và 412, `thu-offline` từ bản web, `thu-back` hai phần: đạt. Chưa thử iPhone thật.
   - **Nhiệm vụ, thành tựu**: nhiệm vụ, thành tựu và các phần chung theo kịp chế độ mới. Thêm 8 việc ngày, 2 việc tuần, 23 thành tựu (cùng 2 mục Vua Rạn, nay 111 mục, 1.140 Vàng), 3 việc tân thủ (Bonbon, Slice, ROE), Bonbon và các chế độ mới trong thẻ bạn bè, chính sách bảy game; số liệu ở `docs/KINH-TE-VANG.md`. Slice lưu thêm `ghep`. Kiểm: `npm test`, `thu-offline`, `thu-back`, `dem-nut-vang`, soi 360, 390, 412: đạt. Chưa thử điện thoại thật.
