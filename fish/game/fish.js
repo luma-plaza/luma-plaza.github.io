@@ -154,7 +154,9 @@
       const ca = owned ? A.fishInTank(st, t.id) : [], gd = ca.map(f => A.fishStage(f)), doi = gd.filter(g => g.hungry).length, lon = gd.filter(g => g.mature).length, don = owned && giao[t.id];
       btn.classList.toggle('on', on); btn.classList.toggle('locked', !owned); btn.setAttribute('aria-pressed', on);
       const so = btn.querySelector('.tkDoi'); so.hidden = !doi; dat(so, doi ? String(doi) : '');
-      dat(btn.querySelector('small'), owned ? `${ca.length}/${st.tanks[t.id].slots} cá` + (don ? '<img class="tkBao" src="img/nav-orders.webp" alt="" draggable="false">' : lon ? '<i class="gI tkBao"></i>' : '') : `Mở ${t.cost}<i class="gI"></i>`);
+      const soCa = owned ? `${ca.length}/${st.tanks[t.id].slots} cá` : '';
+      const bao = don ? '<img class="tkBao" src="img/nav-orders.webp" alt="" draggable="false">' : lon ? '<i class="gI tkBao"></i>' : '';
+      dat(btn.querySelector('small'), owned ? soCa + bao : `Mở ${t.cost}<i class="gI"></i>`);
       const viec = [doi && t_(`${doi} cá đang đói`), don && t_('Có cá giao được đơn hàng'), lon && t_(`${lon} cá đã lớn, bán được`)].filter(Boolean);
       const tip = '<b>' + t_(t.name) + '</b> ' + (viec.length ? viec.join(' · ') : t_(owned ? 'Chưa có việc cần làm.' : 'Chạm để mở bể này.'));
       if (btn._tip !== tip) { btn._tip = tip; btn.setAttribute('data-tip', tip); }
