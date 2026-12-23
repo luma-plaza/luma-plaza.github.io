@@ -45,7 +45,7 @@
     ['#ltabs [data-tab=friends]', '=', 'Kết bạn, nhắn tin và mời chơi cùng.'],
     ['.lbG .lbTab', '=', ''],
     ['#lbVao', 'Vào chơi', 'Mở game đang xem điểm.'],
-    ['#lbBan', '=', 'So điểm với bạn bè ở cả năm game.'],
+    ['#lbBan', '=', 'So điểm với bạn bè ở mọi game.'],
     ['#ltabs [data-tab=settings]', '=', 'Tài khoản, âm thanh, ngôn ngữ và góp ý.'],
     ['#ltabs [data-pg=Shop]', '=', 'Mua bàn, lưng bài và chip trang trí.'],
     ['#ltabs [data-pg=Quest]', '=', 'Làm nhiệm vụ mỗi ngày và nhận thưởng thành tựu.'],

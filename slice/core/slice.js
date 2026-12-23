@@ -76,6 +76,7 @@
   }
   const bac = (g, p) => g.phep[p] || 0;
   const coGhep = (g, k) => GHEP[k].can.every(p => bac(g, p) > 0);
+  const demGhep = g => g.phep ? Object.keys(GHEP).filter(k => coGhep(g, k)).length : 0;      // số đôi phép đã ghép ra trong ván
   const he = g => 1 + Math.min(4, Math.floor(g.chuoi / 12));      // hệ số ×1 đến ×5
   const lieu = g => g.tim === 1 && g.mode !== 'gio' ? 1 + bac(g, 'lieu') : 1;
   function vaoDot(g) {
@@ -286,14 +287,14 @@
   const MOC = {votan: [150, 1800, 6500, 16000, 45000, 110000], gio: [500, 2000, 6500, 12000]};
   const hatNgay = day => { let h = 2166136261; for (const c of 'slice' + day) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
   const so0 = v => { v = Math.floor(Number(v)); return v > 0 && v < 1e15 ? v : 0; };
-  function normalizeSave(o) { o = o && typeof o === 'object' ? o : {}; const n = o.ngay || {}, v = o.vang || {}; return {v: 2, cao: so0(o.cao), gio: so0(o.gio), dot: so0(o.dot), van: so0(o.van), qua: so0(o.qua), trum: so0(o.trum), hoc: !!o.hoc, ngay: {d: String(n.d || ''), diem: so0(n.diem), mo: !!n.mo}, vang: {d: String(v.d || ''), n: so0(v.n)}, tong: so0(o.tong)}; }
+  function normalizeSave(o) { o = o && typeof o === 'object' ? o : {}; const n = o.ngay || {}, v = o.vang || {}; return {v: 2, cao: so0(o.cao), gio: so0(o.gio), dot: so0(o.dot), van: so0(o.van), qua: so0(o.qua), trum: so0(o.trum), ghep: so0(o.ghep), hoc: !!o.hoc, ngay: {d: String(n.d || ''), diem: so0(n.diem), mo: !!n.mo}, vang: {d: String(v.d || ''), n: so0(v.n)}, tong: so0(o.tong)}; }
   const conNgay = (sv, day) => sv.ngay.d !== day;                 // hôm nay còn lượt Thử thách ngày không
   const moNgay = (sv, day) => conNgay(sv, day) && !!(sv.ngay = {d: day, diem: 0, mo: true});      // vào ván là mất lượt, bỏ dở cũng vậy
   const vangHomNay = (sv, day) => sv.vang.d === day ? sv.vang.n : 0;
   function vangCua(mode, diem) { const n = (MOC[mode] || MOC.votan).filter(m => diem >= m).length; return mode === 'ngay' ? Math.min(6, n * 2) : n; }
   /* chốt ván vào sổ. Trả {vang, tran: đã chạm trần ngày, moi: kỷ lục mới, tiep: điểm của mốc Vàng kế tiếp hoặc 0} */
   function chot(sv, g, day) {
-    const m = g.mode, k = m === 'gio' ? 'gio' : 'cao', moi = m !== 'ngay' && g.diem > sv[k]; sv.van++; sv.qua += g.cat; sv.trum += g.trumHa; if (m !== 'gio') sv.dot = Math.max(sv.dot, g.w);
+    const m = g.mode, k = m === 'gio' ? 'gio' : 'cao', moi = m !== 'ngay' && g.diem > sv[k]; sv.van++; sv.qua += g.cat; sv.trum += g.trumHa; sv.ghep += demGhep(g); if (m !== 'gio') sv.dot = Math.max(sv.dot, g.w);
     if (m !== 'ngay') sv[k] = Math.max(sv[k], g.diem);
     let n = vangCua(m, g.diem); if (m === 'ngay') { if (!conNgay(sv, day) && !sv.ngay.mo) n = 0; else sv.ngay = {d: day, diem: g.diem, mo: false}; }
     if (sv.vang.d !== day) sv.vang = {d: day, n: 0}; const tra = Math.max(0, Math.min(n, TRAN - sv.vang.n)); sv.vang.n += tra; sv.tong += tra;

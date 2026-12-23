@@ -706,7 +706,7 @@ html body .ltop .purse span::before{content:'';position:absolute;inset:-5px -8px
 
 /* thẻ bạn bè: mode đã chơi + hoạt động gần đây */
 .frModes{display:flex;flex-direction:column;gap:8px;padding:4px 0 10px}
-.mdRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.mdRow i{width:30px;height:30px;display:grid;place-items:center;color:var(--gold-0);flex:none}.mdRow i svg{width:22px;height:22px}
+.mdRow{display:flex;align-items:center;column-gap:8px;flex-wrap:wrap;position:relative;padding-left:38px}.mdRow i{position:absolute;left:0;top:0;width:30px;height:30px;display:grid;place-items:center;color:var(--gold-0);flex:none}.mdRow i svg{width:22px;height:22px}
 .mdRow em{font:700 13px/1 var(--font);font-style:normal;color:#fff3d6;padding:7px 10px 7px 0}
 .frModes .mdI{width:40px;height:40px;display:grid;place-items:center;color:var(--gold-0)}
 .frModes .mdI svg{width:22px;height:22px}

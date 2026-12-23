@@ -10,13 +10,19 @@
   function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
   function get() { var o = load(); o.tour = o.tour || {}; o.seen = o.seen || {}; o.claimed = o.claimed || {}; o.tips = o.tips || {}; return o; }
 
-  /* nhiệm vụ tân thủ: tổng 7 Vàng + 3 Vàng khi xong hết = 10 Vàng một lần duy nhất */
+  /* nhiệm vụ tân thủ: tổng 10 Vàng + 3 Vàng khi xong hết = 13 Vàng một lần duy nhất.
+     `choi`: trang game đó không nạp tệp này nên xong hay chưa xem ở bản lưu của game. Ai đã nhận quà hoàn tất từ bộ cũ thì việc thêm sau coi như đã nhận, bảng không bật lại. */
+  function doc(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }
+  function viec(id) { return TASKS.filter(function (k) { return k.id === id; })[0]; }
   var TASKS = [
     { id: 'checkin', gold: 1, title: 'Điểm danh hôm nay', why: 'Vào mỗi ngày là có Vàng, đủ 7 ngày thưởng lớn.', act: 'checkin' },
     { id: 'vault', gold: 1, title: 'Ghé Shop Plaza', why: 'Nơi dùng Vàng đổi khung ảnh đại diện.', act: 'shop' },
     { id: 'blocks', gold: 1, title: 'Chơi thử LUMA BLOCKS', why: 'Xếp khối, đạt mốc điểm là nhận Vàng ngay.', go: 'blocks/index.html' },
     { id: 'reef', gold: 2, title: 'Ghé LUMA REEF nuôi cá', why: 'Mua cá, cho ăn, cá lớn rồi bán lấy Vàng.', go: 'fish/index.html' },
-    { id: 'swim', gold: 1, title: 'Bơi thử LUMA SWIM', why: 'Vuốt đổi làn né lưới, nhặt sao lấy Vàng.', go: 'swim/index.html' },
+    { id: 'swim', gold: 1, title: 'Bơi thử LUMA SWIM', why: 'Vuốt đổi làn né lưới, nhặt ngọc trai lấy Vàng.', go: 'swim/index.html' },
+    { id: 'bonbon', gold: 1, title: 'Thắng một màn LUMA BONBON', why: 'Ghép kẹo cùng màu, mỗi sao mới là 1 Vàng.', go: 'bonbon/index.html', choi: function () { var s = doc('lpBonbonState'); return s.wins > 0 || Object.keys(s.levels || {}).length > 0; } },
+    { id: 'slice', gold: 1, title: 'Chơi xong một ván LUMA SLICE', why: 'Vuốt chém quả, né cầu gai, đủ mốc điểm là có Vàng.', go: 'slice/index.html', choi: function () { return doc('lpSliceState').van > 0; } },
+    { id: 'roe', gold: 1, title: 'Chơi xong một ván LUMA ROE', why: 'Bắn trứng cá cùng màu cho nở, đủ mốc điểm là có Vàng.', go: 'roe/index.html', choi: function () { return doc('lpRoeState').games > 0; } },
     { id: 'card', gold: 1, title: 'Ghé LUMA CARD', why: 'Game bài Poker dùng Chip, có bàn cho người mới.', go: 'poker/index.html' }
   ];
   var BONUS = 3;
@@ -27,12 +33,12 @@
     enabled: function () { return !get().off; },
     setEnabled: function (on) { var o = get(); o.off = !on; save(o); if (!on) G.close(); document.dispatchEvent(new CustomEvent('lpguide')); },
     mark: function (id) { var o = get(); if (!o.seen[id]) { o.seen[id] = 1; save(o); document.dispatchEvent(new CustomEvent('lpguide')); } },
-    isDone: function (id) { return !!get().seen[id]; },
-    isClaimed: function (id) { return !!get().claimed[id]; },
-    claim: function (id) { var o = get(); if (o.claimed[id]) return 0; var t = TASKS.filter(function (k) { return k.id === id; })[0]; if (!t || !o.seen[id]) return 0; o.claimed[id] = 1; save(o); return t.gold; },
+    isDone: function (id) { var t = viec(id); return !!get().seen[id] || !!(t && t.choi && t.choi()); },
+    isClaimed: function (id) { var o = get(); return !!o.claimed[id] || !!o.bonus; },
+    claim: function (id) { var o = get(); var t = viec(id); if (!t || G.isClaimed(id) || !G.isDone(id)) return 0; o.claimed[id] = 1; save(o); return t.gold; },
     claimBonus: function () { var o = get(); if (o.bonus) return 0; for (var i = 0; i < TASKS.length; i++) if (!o.claimed[TASKS[i].id]) return 0; o.bonus = 1; save(o); return BONUS; },
-    progress: function () { var o = get(), n = 0; TASKS.forEach(function (t) { if (o.claimed[t.id]) n++; }); return { done: n, total: TASKS.length, bonus: !!o.bonus }; },
-    next: function () { var o = get(); for (var i = 0; i < TASKS.length; i++) if (!o.claimed[TASKS[i].id]) return TASKS[i]; return null; },
+    progress: function () { var o = get(), n = 0; TASKS.forEach(function (t) { if (G.isClaimed(t.id)) n++; }); return { done: n, total: TASKS.length, bonus: !!o.bonus }; },
+    next: function () { for (var i = 0; i < TASKS.length; i++) if (!G.isClaimed(TASKS[i].id)) return TASKS[i]; return null; },
     tourSeen: function (k) { return !!get().tour[k]; },
     close: function () { if (root) { root.remove(); root = null; } clearInterval(timer); removeEventListener('resize', place); removeEventListener('keydown', onKey, true); }
   };

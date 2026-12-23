@@ -2,6 +2,10 @@
    Khóa = câu tiếng Việt đúng như trong mã (khoảng trắng gộp); {0},{1}… = phần thay đổi (số, tên), bản dịch giữ đủ các {n}.
    Danh sách câu còn thiếu: node tools/i18n-quet.js → tools/i18n-out/thieu-<khu>.json */
 LpLang.add({
+  "Đấu đầu bếp": "Chef Duel",
+  "Tiệm": "Shop run",
+  "Hầm sâu {0} m · thắng {1} trận Đấu bếp": "Mine {0} m deep · {1} Chef Duel wins",
+  "Cấp {0} · bán {1} cá · {2} đơn hàng · {3}/15 màn Giữ Rạn": "Level {0} · {1} fish sold · {2} orders · {3}/15 Reef Guard levels",
   // cai-dat.html
   "Nước rút": "Swim sprint",
   "Săn ngọc": "Pearl hunt",
@@ -91,8 +95,8 @@ LpLang.add({
   "LUMA Hồ Cá": "LUMA Reef",
   "LUMA Reef · Nuôi cá · Săn biến dị": "LUMA Reef · Raise fish · Hunt mutations",
   "Ghép kẹo · 80 màn · Đổi Vàng": "Match-3 · 80 levels · Earn Gold",
-  "Đổi chỗ hai viên bonbon để ghép ba viên cùng màu, tạo viên xé, viên nổ và Cầu vồng, phá băng, hộp quà, sô-cô-la. Mỗi sao mới là một Vàng chung (tối đa 100 Vàng mỗi ngày).": "Swap two bonbons to match three of a colour, make line-clearing, bursting and Rainbow bonbons, and break ice, gift boxes and chocolate. Every new star is one Plaza Gold (up to 100 Gold a day).",
-  "Thả cá vào bể kính VIP, cho ăn, săn biến dị Hoàng kim / Cầu vồng và giao đơn mỗi ngày để kiếm Vàng chung toàn Plaza.": "Stock a VIP glass tank, feed your fish, hunt Golden / Rainbow mutations and fill daily orders to earn Plaza Gold.",
+  "Đổi chỗ hai viên bonbon để ghép ba viên cùng màu, tạo viên xé, viên nổ và Cầu vồng, phá băng, hộp quà, sô-cô-la. Ngoài 80 màn còn có Thử thách ngày, Đấu đầu bếp, Giờ vàng, Hầm sô-cô-la, Tiệm đông khách và Khay câu đố (tối đa 100 Vàng mỗi ngày).": "Swap two bonbons to match three of a colour, make line-clearing, bursting and Rainbow bonbons, and break ice, gift boxes and chocolate. Beyond the 80 levels there are the Daily challenge, Chef Duel, Golden Minute, Chocolate Mine, Busy Shop and Puzzle Trays (up to 100 Gold a day).",
+  "Thả cá vào bể kính VIP, cho ăn, săn biến dị Hoàng kim / Cầu vồng và giao đơn mỗi ngày, hoặc xây đàn cá giữ rạn ở chế độ Giữ Rạn, để kiếm Vàng chung toàn Plaza.": "Stock a VIP glass tank, feed your fish, hunt Golden / Rainbow mutations and fill daily orders, or build a school to defend the reef in Reef Guard, to earn Plaza Gold.",
   "Thiếu thông tin ngày.": "Missing date.",
   "Chỉ điểm danh bù được các ngày đã qua trong tháng.": "You can only make up past days of this month.",
   "Ngày {0} đã điểm danh rồi.": "Day {0} is already checked in.",
@@ -395,7 +399,7 @@ LpLang.add({
   "Chọn game để chơi": "Pick a game",
   "Mỗi thẻ là một game. Thanh dưới: Kho Vàng, Nhiệm vụ, Bạn bè, Cài đặt.": "Each card is a game. Bottom bar: Gold Vault, Quests, Friends, Settings.",
   "Xong rồi! Nhận thêm Vàng nhé": "All set! Grab some extra Gold",
-  "Hoàn thành “Hành trình tân thủ” nhận 10 Vàng.": "Finish the “Beginner's Journey” for 10 Gold.",
+  "Hoàn thành “Hành trình tân thủ” nhận 13 Vàng.": "Finish the “Beginner's Journey” for 13 Gold.",
   "Xem hành trình": "View journey",
   "Để sau": "Later",
   "Đã bật hướng dẫn gợi ý.": "Hints turned on.",
@@ -431,7 +435,7 @@ LpLang.add({
   "LUMA Plaza — Chính sách quyền riêng tư": "LUMA Plaza — Privacy Policy",
   "Cập nhật 22/12/2026 · LUMA Lab": "Updated 22 December 2026 · LUMA Lab",
   "Vàng": "Gold",
-  "LUMA Plaza gồm hai sảnh và sáu game: LUMA CARD, LUMA REEF, LUMA BLOCKS, LUMA SWIM, LUMA BONBON, LUMA ROE. Trang này nói rõ game lưu gì, lưu ở đâu, ai xem được và cách xóa.": "LUMA Plaza has two lobbies and six games: LUMA CARD, LUMA REEF, LUMA BLOCKS, LUMA SWIM, LUMA BONBON and LUMA ROE. This page explains what the games store, where, who can see it and how to delete it.",
+  "LUMA Plaza gồm hai sảnh và bảy game: LUMA CARD, LUMA REEF, LUMA BLOCKS, LUMA SWIM, LUMA BONBON, LUMA SLICE, LUMA ROE. Trang này nói rõ game lưu gì, lưu ở đâu, ai xem được và cách xóa.": "LUMA Plaza has two lobbies and seven games: LUMA CARD, LUMA REEF, LUMA BLOCKS, LUMA SWIM, LUMA BONBON, LUMA SLICE and LUMA ROE. This page explains what the games store, where, who can see it and how to delete it.",
   "Tóm tắt": "In short",
   "Không có tiền thật: không nạp tiền, không đổi thưởng, không chuyển Vàng hay Chip giữa người chơi.": "There is no real money: no top-ups, no cashing out, no transferring Gold or chips between players.",
   "Không quảng cáo, không công cụ theo dõi, không bán dữ liệu.": "No ads, no tracking tools, no selling of data.",

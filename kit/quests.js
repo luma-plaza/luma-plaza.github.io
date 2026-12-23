@@ -5,6 +5,7 @@
      reef   → lpFishState (soldTotal, ordersDone, book, tanks), lpRanState (wins, sao)   bonbon → lpBonbonState (levels: màn → số sao)
      slice  → lpSliceState (van, qua, trum, cao, gio, dot)
      roe    → lpRoeState (games, no, best, man: màn → số sao, muc, wins)
+     chế độ mới (đua cá, đấu đầu bếp, giờ vàng, hầm, tiệm, câu đố, ghép phép, Biển đêm…) đọc trong hàm cheDo; 'x.ngay' = số thứ tự ngày của lượt Thử thách ngày gần nhất, tăng khi chơi lượt hôm nay
      rank   → lpRank.st.best (rank cao nhất, 1 là nhất)     bạn bè → lpQuests.fr (Plaza ghi số bạn nhiều nhất từng có)
    Nhiệm vụ NGÀY: 5 việc, mỗi ngày chọn 5 trong 7 game (mỗi game một việc), tiến độ = số liệu hiện tại − ảnh chụp đầu ngày (snap). Mọi trang đều chụp khi mở (kit/guide.js gọi snap).
      Xong 3 việc và 5 việc có rương thêm (MOC), nên không bắt buộc chơi đủ mọi game.
@@ -16,6 +17,19 @@
   var KEY = 'lpQuests';
   function pj(v) { try { return JSON.parse(v); } catch (e) { return null; } }
   function n(v) { v = Math.floor(Number(v) || 0); return v > 0 ? v : 0; }
+
+  function tong(a) { return (Array.isArray(a) ? a : []).reduce(function (x, y) { return x + n(y); }, 0); }
+  function ngayCua(d) { return /^\d{4}-\d\d-\d\d$/.test(d || '') ? dayNum(d) : 0; }
+  /* số liệu các chế độ thêm sau: b Blocks, w Swim, o Bonbon, l Slice, e ROE, r Giữ Rạn */
+  function cheDo(out, b, w, o, l, e, r) {
+    var bv = b.vs || {}, br = b.records || {}, bd = br.daily || {}, wd = w.daily || {}, dua = w.dua || {}, od = (o.dau || {}).w || [], ed = (e.dau || {}).w || [], rs = r.sao || {};
+    out['blocks.vs'] = tong(bv.w) + tong(bv.l); out['blocks.vswin'] = tong(bv.w); out['blocks.duel'] = n((b.duel || {}).w); out['blocks.ultra'] = n(br.ultra); out['blocks.ngay'] = bd.done || bd.started ? ngayCua(bd.day) : 0;
+    out['swim.dua'] = n(dua.tran); out['swim.duawin'] = tong(dua.thang); out['swim.duakho'] = n((dua.thang || [])[2]); out['swim.nrnhanh'] = n(w.nr) > 0 && n(w.nr) <= 38000 ? 1 : 0; out['swim.ngay'] = wd.done || wd.started ? ngayCua(wd.day) : 0;
+    out['bonbon.dau'] = tong(od); out['bonbon.daukho'] = n(od[2]); out['bonbon.gio'] = n((o.gio || {}).best); out['bonbon.ham'] = n((o.ham || {}).best); out['bonbon.tiem'] = n((o.tiem || {}).best); out['bonbon.cd'] = Object.keys(o.cd || {}).length;
+    out['slice.ghep'] = n(l.ghep); out['slice.ngay'] = ngayCua((l.ngay || {}).d);
+    out['roe.dau'] = tong(ed); out['roe.daukho'] = n(ed[2]); out['roe.kn'] = n(e.kn); out['roe.ngay'] = (e.ngay || {}).done ? ngayCua(e.ngay.day) : 0;
+    out['reef.ransao'] = Object.keys(rs).reduce(function (a, k) { var x = rs[k] | 0; return a + (x & 1) + (x >> 1 & 1) + (x >> 2 & 1); }, 0); out['reef.randem'] = Math.floor(n(r.bestT) / 60);
+  }
 
   function stats(store) {
     var out = {}, mine = load(store), w = pj(store.getItem('lpWallet')), d = w && typeof w.d === 'string' ? pj(w.d) : null, s = (d && d.stats) || {};
@@ -40,6 +54,7 @@
     var sl = pj(store.getItem('lpSliceState')) || {}; out['slice.games'] = n(sl.van); out['slice.qua'] = n(sl.qua); out['slice.trum'] = n(sl.trum); out['slice.best'] = n(sl.cao); out['slice.gio'] = n(sl.gio); out['slice.dot'] = n(sl.dot);
     var ro = pj(store.getItem('lpRoeState')) || {}, rm = ro.man || {};
     out['roe.games'] = n(ro.games); out['roe.no'] = n(ro.no); out['roe.best'] = n(ro.best); out['roe.muc'] = n(ro.muc); out['roe.wins'] = n(ro.wins); out['roe.sao'] = Object.keys(rm).reduce(function (a, k) { return a + Math.min(3, n(rm[k])); }, 0);
+    cheDo(out, b, w2, pj(store.getItem('lpBonbonState')) || {}, sl, ro, rn);
     out['plaza.games'] = [out['poker.hand'], out['blocks.games'], out['swim.games'], out['reef.sold'] + kinds.length, ids.length, out['slice.games'], out['roe.games']].filter(function (x) { return x > 0; }).length;
     return out;
   }
@@ -60,13 +75,17 @@
       { id: 'b-g2', k: 'blocks.games', n: 2, t: 'Chơi 2 ván LUMA BLOCKS', gold: 2 },
       { id: 'b-l20', k: 'blocks.lines', n: 20, t: 'Xóa 20 dòng ở LUMA BLOCKS', gold: 2 },
       { id: 'b-g4', k: 'blocks.games', n: 4, t: 'Chơi 4 ván LUMA BLOCKS', gold: 3 },
-      { id: 'b-l60', k: 'blocks.lines', n: 60, t: 'Xóa 60 dòng ở LUMA BLOCKS', gold: 3 }],
+      { id: 'b-l60', k: 'blocks.lines', n: 60, t: 'Xóa 60 dòng ở LUMA BLOCKS', gold: 3 },
+      { id: 'b-day', k: 'blocks.ngay', n: 1, t: 'Chơi Thử thách ngày ở LUMA BLOCKS', gold: 2 },
+      { id: 'b-vs', k: 'blocks.vs', n: 1, t: 'Đấu 1 trận với bot ở LUMA BLOCKS', gold: 2 }],
     swim: [
       { id: 's-g2', k: 'swim.games', n: 2, t: 'Bơi 2 lượt ở LUMA SWIM', gold: 2 },
       { id: 's-p30', k: 'swim.pearls', n: 30, t: 'Nhặt 30 ngọc trai ở LUMA SWIM', gold: 2 },
       { id: 's-g4', k: 'swim.games', n: 4, t: 'Bơi 4 lượt ở LUMA SWIM', gold: 3 },
       { id: 's-p80', k: 'swim.pearls', n: 80, t: 'Nhặt 80 ngọc trai ở LUMA SWIM', gold: 3 },
-      { id: 's-v2', k: 'swim.ve', n: 2, t: 'Về đích 2 lần ở Hành trình LUMA SWIM', gold: 2 }],
+      { id: 's-v2', k: 'swim.ve', n: 2, t: 'Về đích 2 lần ở Hành trình LUMA SWIM', gold: 2 },
+      { id: 's-day', k: 'swim.ngay', n: 1, t: 'Chơi Thử thách ngày ở LUMA SWIM', gold: 2 },
+      { id: 's-dua', k: 'swim.dua', n: 1, t: 'Bơi xong 1 cuộc Đua cá ở LUMA SWIM', gold: 2 }],
     reef: [
       { id: 'r-s1', k: 'reef.sold', n: 1, t: 'Bán 1 con cá ở LUMA REEF', gold: 2 },
       { id: 'r-o1', k: 'reef.orders', n: 1, t: 'Hoàn thành 1 đơn hàng ở LUMA REEF', gold: 3 },
@@ -81,12 +100,16 @@
       { id: 'l-g2', k: 'slice.games', n: 2, t: 'Chơi 2 ván LUMA SLICE', gold: 2 },
       { id: 'l-q80', k: 'slice.qua', n: 80, t: 'Chém 80 quả ở LUMA SLICE', gold: 2 },
       { id: 'l-g4', k: 'slice.games', n: 4, t: 'Chơi 4 ván LUMA SLICE', gold: 3 },
-      { id: 'l-q200', k: 'slice.qua', n: 200, t: 'Chém 200 quả ở LUMA SLICE', gold: 3 }],
+      { id: 'l-q200', k: 'slice.qua', n: 200, t: 'Chém 200 quả ở LUMA SLICE', gold: 3 },
+      { id: 'l-day', k: 'slice.ngay', n: 1, t: 'Chơi Thử thách ngày ở LUMA SLICE', gold: 2 },
+      { id: 'l-t1', k: 'slice.trum', n: 1, t: 'Hạ 1 trùm quả ở LUMA SLICE', gold: 2 }],
     roe: [
       { id: 'e-g2', k: 'roe.games', n: 2, t: 'Chơi 2 ván LUMA ROE', gold: 2 },
       { id: 'e-n200', k: 'roe.no', n: 200, t: 'Làm nở 200 trứng ở LUMA ROE', gold: 2 },
       { id: 'e-g4', k: 'roe.games', n: 4, t: 'Chơi 4 ván LUMA ROE', gold: 3 },
-      { id: 'e-m3', k: 'roe.muc', n: 3, t: 'Bắn trúng 3 mực con ở LUMA ROE', gold: 3 }]
+      { id: 'e-m3', k: 'roe.muc', n: 3, t: 'Bắn trúng 3 mực con ở LUMA ROE', gold: 3 },
+      { id: 'e-day', k: 'roe.ngay', n: 1, t: 'Chơi Thử thách ngày ở LUMA ROE', gold: 2 },
+      { id: 'e-w1', k: 'roe.wins', n: 1, t: 'Thắng 1 ván Giải đố hoặc Đấu bot ở LUMA ROE', gold: 2 }]
   };
   var GAMES = ['poker', 'blocks', 'swim', 'reef', 'bonbon', 'slice', 'roe'];
   var GAME_NAME = { poker: 'LUMA CARD', blocks: 'LUMA BLOCKS', swim: 'LUMA SWIM', reef: 'LUMA REEF', bonbon: 'LUMA BONBON', slice: 'LUMA SLICE', roe: 'LUMA ROE', plaza: 'LUMA PLAZA' };
@@ -97,11 +120,13 @@
     [{ id: 'w-p100', g: 'poker', k: 'poker.hand', n: 100, t: 'Chơi 100 ván Poker', gold: 6, chips: 30000 },
       { id: 'w-psng', g: 'poker', k: 'poker.sng', n: 4, t: 'Chơi xong 4 Sit & Go', gold: 6, chips: 30000 },
       { id: 'w-pwin', g: 'poker', k: 'poker.win', n: 25, t: 'Thắng 25 pot Poker', gold: 6, chips: 30000 }],
-    [{ id: 'w-bl', g: 'blocks', k: 'blocks.lines', n: 200, t: 'Xóa 200 dòng ở LUMA BLOCKS', gold: 5 },
-      { id: 'w-sd', g: 'swim', k: 'swim.dist', n: 15000, t: 'Bơi 15.000 m ở LUMA SWIM', gold: 5 }],
-    [{ id: 'w-ro', g: 'reef', k: 'reef.orders', n: 6, t: 'Hoàn thành 6 đơn hàng ở LUMA REEF', gold: 5 },
-      { id: 'w-nw', g: 'bonbon', k: 'bonbon.wins', n: 10, t: 'Thắng 10 màn ở LUMA BONBON', gold: 5 },
-      { id: 'w-en', g: 'roe', k: 'roe.no', n: 1000, t: 'Làm nở 1.000 trứng ở LUMA ROE', gold: 5 }]
+    [{ id: 'w-sd', g: 'swim', k: 'swim.dist', n: 15000, t: 'Bơi 15.000 m ở LUMA SWIM', gold: 5 },      // thứ tự giữ nguyên việc của tuần 21/12/2026, để người đang làm dở không bị đổi việc
+      { id: 'w-bl', g: 'blocks', k: 'blocks.lines', n: 200, t: 'Xóa 200 dòng ở LUMA BLOCKS', gold: 5 },
+      { id: 'w-lq', g: 'slice', k: 'slice.qua', n: 800, t: 'Chém 800 quả ở LUMA SLICE', gold: 5 }],
+    [{ id: 'w-nw', g: 'bonbon', k: 'bonbon.wins', n: 10, t: 'Thắng 10 màn ở LUMA BONBON', gold: 5 },
+      { id: 'w-ro', g: 'reef', k: 'reef.orders', n: 6, t: 'Hoàn thành 6 đơn hàng ở LUMA REEF', gold: 5 },
+      { id: 'w-en', g: 'roe', k: 'roe.no', n: 1000, t: 'Làm nở 1.000 trứng ở LUMA ROE', gold: 5 },
+      { id: 'w-rg', g: 'reef', k: 'reef.ran', n: 6, t: 'Thắng 6 màn Giữ Rạn ở LUMA REEF', gold: 5 }]
   ];
 
   /* thành tích: nhận một lần. mirror = id nhiệm vụ cũ trong Poker (đã nhận bên đó thì coi như đã nhận, không trả lại) */
@@ -189,6 +214,30 @@
     { id: 'a-ld10', g: 'slice', k: 'slice.dot', n: 10, t: 'Tới đợt 10 ở LUMA SLICE', gold: 5 },
     { id: 'a-lb12', g: 'slice', k: 'slice.best', n: 12000, t: 'Đạt 12.000 điểm Vô tận ở LUMA SLICE', gold: 5 },
     { id: 'a-lg5', g: 'slice', k: 'slice.gio', n: 5000, t: 'Đạt 5.000 điểm 60 giây ở LUMA SLICE', gold: 5 },
+    // các chế độ mới (23/12)
+    { id: 'a-bult', g: 'blocks', k: 'blocks.ultra', n: 20000, t: 'Đạt 20.000 điểm Ultra ở LUMA BLOCKS', gold: 5 },
+    { id: 'a-bvs20', g: 'blocks', k: 'blocks.vswin', n: 20, t: 'Thắng bot 20 trận ở LUMA BLOCKS', gold: 10 },
+    { id: 'a-bduel', g: 'blocks', k: 'blocks.duel', n: 1, t: 'Thắng bạn một trận ở LUMA BLOCKS', gold: 5 },
+    { id: 'a-sdua1', g: 'swim', k: 'swim.duawin', n: 1, t: 'Về nhất một cuộc Đua cá ở LUMA SWIM', gold: 5 },
+    { id: 'a-sdua3', g: 'swim', k: 'swim.duakho', n: 1, t: 'Về nhất Đua cá mức Khó ở LUMA SWIM', gold: 10 },
+    { id: 'a-snr', g: 'swim', k: 'swim.nrnhanh', n: 1, t: 'Bơi Nước rút trong 38 giây ở LUMA SWIM', gold: 10 },
+    { id: 'a-ndau', g: 'bonbon', k: 'bonbon.dau', n: 1, t: 'Thắng một trận Đấu đầu bếp ở LUMA BONBON', gold: 5 },
+    { id: 'a-ndauk', g: 'bonbon', k: 'bonbon.daukho', n: 1, t: 'Thắng Bếp trưởng ở Đấu đầu bếp LUMA BONBON', gold: 10 },
+    { id: 'a-ngio', g: 'bonbon', k: 'bonbon.gio', n: 30000, t: 'Đạt 30.000 điểm Giờ vàng ở LUMA BONBON', gold: 5 },
+    { id: 'a-nham', g: 'bonbon', k: 'bonbon.ham', n: 18, t: 'Đào sâu 18 m ở Hầm sô-cô-la LUMA BONBON', gold: 5 },
+    { id: 'a-ntiem', g: 'bonbon', k: 'bonbon.tiem', n: 16, t: 'Phục vụ 16 khách một ván Tiệm ở LUMA BONBON', gold: 5 },
+    { id: 'a-ncd20', g: 'bonbon', k: 'bonbon.cd', n: 20, t: 'Giải 20 Khay câu đố ở LUMA BONBON', gold: 5 },
+    { id: 'a-ncd60', g: 'bonbon', k: 'bonbon.cd', n: 60, t: 'Giải đủ 60 Khay câu đố ở LUMA BONBON', gold: 20 },
+    { id: 'a-lgh1', g: 'slice', k: 'slice.ghep', n: 1, t: 'Ghép ra một đôi phép ở LUMA SLICE', gold: 2 },
+    { id: 'a-lgh20', g: 'slice', k: 'slice.ghep', n: 20, t: 'Ghép ra 20 đôi phép ở LUMA SLICE', gold: 5 },
+    { id: 'a-ld20', g: 'slice', k: 'slice.dot', n: 20, t: 'Tới đợt 20 ở LUMA SLICE', gold: 10 },
+    { id: 'a-lb45', g: 'slice', k: 'slice.best', n: 45000, t: 'Đạt 45.000 điểm Vô tận ở LUMA SLICE', gold: 10 },
+    { id: 'a-edau', g: 'roe', k: 'roe.dau', n: 1, t: 'Thắng bot một trận ở LUMA ROE', gold: 5 },
+    { id: 'a-edauk', g: 'roe', k: 'roe.daukho', n: 1, t: 'Thắng bot mức Khó ở LUMA ROE', gold: 10 },
+    { id: 'a-ekn', g: 'roe', k: 'roe.kn', n: 100, t: 'Dùng kỹ năng cá 100 lần ở LUMA ROE', gold: 5 },
+    { id: 'a-rgsao', g: 'reef', k: 'reef.ransao', n: 45, t: 'Đủ 45 sao Giữ Rạn ở LUMA REEF', gold: 20 },
+    { id: 'a-rgdem', g: 'reef', k: 'reef.randem', n: 5, t: 'Trụ 5 phút ở Biển đêm của Giữ Rạn', gold: 5 },
+    { id: 'a-all7', g: 'plaza', k: 'plaza.games', n: 7, t: 'Chơi thử đủ 7 game của Plaza', gold: 5 },
     { id: 'a-all5', g: 'plaza', k: 'plaza.games', n: 5, t: 'Chơi thử 5 game của Plaza', gold: 5 },
     { id: 'a-fr1', g: 'plaza', k: 'plaza.friends', n: 1, t: 'Kết bạn với một người ở Plaza', gold: 2 },
     { id: 'a-fr5', g: 'plaza', k: 'plaza.friends', n: 5, t: 'Có 5 người bạn ở Plaza', gold: 10 }

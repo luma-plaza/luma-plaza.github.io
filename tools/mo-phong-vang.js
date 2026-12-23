@@ -28,4 +28,4 @@ for (const k of KIEU) {
 const tt = Q.ACH.reduce((a, x) => a + x.gold, 0), g = {}; Q.ACH.forEach(a => { g[a.g] = (g[a.g] || 0) + a.gold; });
 console.log(`\nThành tựu: ${Q.ACH.length} mục, ${tt} Vàng, một lần (${Math.round(100 * tt / shop)}% giá trị Shop Card)`, JSON.stringify(g));
 console.log(`Shop Card: ${gia.length} món, ${shop} Vàng · VIP AI Tool: ${AI.PLANS.map(p => p.label + ' ' + p.gold).join(', ')}`);
-console.log('Trần lý thuyết một ngày:', Math.round(S.DAILY_GOLD_CAP + B.DAILY_GOLD_CAP + N.DAILY_GOLD_CAP + O.DAILY_GOLD_CAP + 40 + 3 + viecNgay(5) + viecTuan(4) + dd(30) + 12 + R.reward(1, 1).gold / 7), '(Bonbon chỉ tới trần khi còn sao mới, cả đời 120 sao)');
+console.log('Trần lý thuyết một ngày:', Math.round(S.DAILY_GOLD_CAP + B.DAILY_GOLD_CAP + N.DAILY_GOLD_CAP + O.DAILY_GOLD_CAP + 40 + 3 + viecNgay(5) + viecTuan(4) + dd(30) + 12 + R.reward(1, 1).gold / 7), '(Bonbon chỉ tới trần khi còn sao mới, riêng Hành trình cả đời 240 sao)');
