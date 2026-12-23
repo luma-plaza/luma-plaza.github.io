@@ -13,7 +13,7 @@
 })(this, function () {
   'use strict';
   const MAX_COLORS = 6;
-  const DAILY_GOLD_CAP = 35;
+  const DAILY_GOLD_CAP = 100;
   const DAILY_REWARD = 3, DAILY_UNLOCK = 5;      // thử thách ngày: thắng lần đầu trong ngày = 3 Vàng; mở sau khi qua màn 5
   const PTS = {piece: 20, blast: 30, line: 100, bomb: 200, rainbow: 400, ice: 20, box: 50, choc: 50, cream: 100, drop: 1000, bonus: 500};
 
