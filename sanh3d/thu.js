@@ -9,7 +9,7 @@ const non = (r, h, seg = 8) => new THREE.ConeGeometry(r, h, seg);
 const ong = (pts, r, seg = 6, canh = 6) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => V(...p))), seg, r, canh);
 /* một mặt liền chạy theo sống: moc = [x, y, z, rộng, cao] tại từng mốc (sống nằm ngang: rộng là bề sâu z; sống đứng: rộng là x, cao là z).
  * Hai đầu bán kính 0 thì khép kín. Pháp tuyến mượt, không có khấc giữa các đoạn. */
-function lien(moc, so, canh) {
+export function lien(moc, so, canh) {
   const duong = i => new THREE.CatmullRomCurve3(moc.map(m => V(m[i[0]], m[i[1]], i[2] === undefined ? 0 : m[i[2]])), false, 'catmullrom', .5);
   const tam = duong([0, 1, 2]), bk = duong([3, 4]), pos = [], idx = [];
   for (let i = 0; i <= so; i++) {
@@ -68,10 +68,10 @@ function vet(VL) {
   // mảng mặt trắng phẳng, mắt nhỏ có vành vàng nhạt
   for (const s of [-1, 1]) {
     const mang = (g, ra, y) => g.rotateY(s * .72).translate(s * (.064 + ra * .66), y, .1 + ra * .75);
-    P('dau', mang(bau(.036, .034, .009, 0, 0, 0, 10), 0, .427), TRANG);
-    P('mat', mang(bau(.0155, .0155, .006, 0, 0, 0, 10), .0065, .436), 0xf2d878);
-    P('mat', mang(bau(.0098, .0098, .006, 0, 0, 0, 8), .0095, .436), DEN);
-    P('mat', mang(bau(.0034, .0034, .0034, s * .003, 0, 0, 5), .0145, .4412), 0xffffff);
+    P('dau', mang(bau(.036, .034, .0065, 0, 0, 0, 10), 0, .43), TRANG);
+    P('mat', mang(bau(.0175, .0175, .0045, 0, 0, 0, 10), .005, .436), 0xf2d878);
+    P('mat', mang(bau(.0128, .0128, .0045, 0, 0, 0, 8), .0075, .436), DEN);
+    P('mat', mang(bau(.0042, .0042, .003, s * .004, 0, 0, 5), .0115, .4418), 0xffffff);
   }
   // mỏ khoằm thuôn về mũi, hàm dưới nhỏ
   P('dau', lien([[0, .438, .095, 0, 0], [0, .442, .12, .031, .036], [0, .444, .156, .025, .03], [0, .424, .183, .016, .018], [0, .392, .182, .007, .008], [0, .372, .17, 0, 0]], 12, 10), DEN);
@@ -89,7 +89,7 @@ function vet(VL) {
 
 /* mèo đen nằm ổ bánh mì: thân một mặt liền, đầu quay ra khách, đuôi vòng quanh người */
 function meo(VL) {
-  const nhom = new THREE.Group(), X = xuong([['goc', null, [0, 0, 0]], ['than', 'goc', [0, .02, 0]], ['dau', 'than', [.2, .25, .06]], ['mat', 'dau', [.22, .348, .217]], ['taiT', 'dau', [.145, .415, .105]], ['taiP', 'dau', [.295, .415, .105]], ['d1', 'goc', [-.3, .07, -.02]], ['d2', 'd1', [-.37, .05, .17]], ['d3', 'd2', [-.17, .045, .27]]]), P = X.phan;
+  const nhom = new THREE.Group(), X = xuong([['goc', null, [0, 0, 0]], ['than', 'goc', [0, .02, 0]], ['dau', 'than', [.2, .25, .06]], ['mat', 'dau', [.22, .348, .217]], ['taiT', 'dau', [.145, .415, .105]], ['taiP', 'dau', [.295, .415, .105]], ['d1', 'goc', [-.3, .07, -.02]], ['d2', 'd1', [-.37, .05, .17]], ['d3', 'd2', [-.17, .045, .27]], ['tay', 'goc', [.238, .07, .095]]]), P = X.phan;     // tay: chân trước phải, nhãn dán giơ riêng
   const DEN = 0x070a1c, SANG = 0x171f42;                  // đen ánh lam; viền sáng lạnh thêm ở chất liệu bên dưới
   // lưng: hông nổi, hơi võng, vai nổi; đùi và bả vai đẩy ra mặt trước
   const than = lien([[-.35, .09, -.015, 0, 0], [-.325, .1, -.015, .092, .08], [-.26, .137, -.012, .146, .13], [-.17, .16, -.01, .17, .16], [-.06, .158, -.008, .17, .158], [.05, .161, .004, .164, .16], [.13, .172, .02, .146, .156], [.205, .185, .035, .104, .12], [.245, .19, .045, 0, 0]], 20, 18);
@@ -99,10 +99,10 @@ function meo(VL) {
     if (q.y < .006) q.y = .006;                            // bụng phẳng trên nệm
   }), DEN);
   // chân: hai chân trước thò dưới cằm, một bàn chân sau lộ dưới đùi
-  for (const [x, z, dx, dz] of [[.152, .2, .14, 1], [.268, .162, .42, .9]]) {
+  for (const [x, z, dx, dz, chan] of [[.152, .2, .14, 1, 'goc'], [.268, .162, .42, .9, 'tay']]) {
     const L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L, q = (d, y) => [x + ux * d, y, z + uz * d];
-    P('goc', lien([[...q(-.1, .075), 0, 0], [...q(-.055, .056), .052, .044], [...q(.004, .034), .044, .03], [...q(.034, .032), .042, .028], [...q(.05, .029), .028, .019], [...q(.055, .028), 0, 0]], 8, 8), DEN);
-    for (const k of [-.012, .012]) P('goc', ong([[x + ux * .034 + uz * k, .0595, z + uz * .034 - ux * k], [x + ux * .051 + uz * k, .048, z + uz * .051 - ux * k]], .0016, 1, 3), 0x565c80);
+    P(chan, lien([[...q(-.1, .075), 0, 0], [...q(-.055, .056), .052, .044], [...q(.004, .034), .044, .03], [...q(.034, .032), .042, .028], [...q(.05, .029), .028, .019], [...q(.055, .028), 0, 0]], 8, 8), DEN);
+    for (const k of [-.012, .012]) P(chan, ong([[x + ux * .034 + uz * k, .0595, z + uz * .034 - ux * k], [x + ux * .051 + uz * k, .048, z + uz * .051 - ux * k]], .0016, 1, 3), 0x565c80);
   }
   P('goc', lien([[-.23, .045, .13, 0, 0], [-.19, .042, .17, .042, .036], [-.11, .032, .198, .033, .028], [-.082, .03, .2, .022, .019], [-.074, .03, .2, 0, 0]], 6, 8), DEN);
   // đầu: má phính, mõm nhỏ nhô ra

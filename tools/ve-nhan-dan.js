@@ -5,7 +5,7 @@ const GOC = path.join(__dirname, '..'), OUT = path.join(GOC, 'img/stk');
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe', CONG = 9950, nghi = ms => new Promise(r => setTimeout(r, ms));
 const TRANG = `<!doctype html><meta charset="utf-8"><script type="importmap">{"imports":{"three":"/vendor/three.module.min.js"}}</script><script type="module">
 import * as THREE from 'three';
-import { dungThu } from '/sanh3d/thu.js';
+import { dungThu, lien } from '/sanh3d/thu.js';
 const S = 480, R = new THREE.WebGLRenderer({alpha: true, antialias: true, preserveDrawingBuffer: true}); R.setSize(S, S); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.15; document.body.appendChild(R.domElement);
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, .1, 50);
 const hemi = new THREE.HemisphereLight(0xfff1dd, 0x5a4a78, 2.6), den = new THREE.DirectionalLight(0xffe6c0, 2.4), ven = new THREE.DirectionalLight(0x9fb8ff, 3); den.position.set(2, 3, 4); ven.position.set(-3, 2, -2); scene.add(hemi, den, ven);
@@ -13,36 +13,56 @@ const T = dungThu({scene, env: null, STATIONS: [{id: 'shop', x: 0, z: 0, rotY: 0
 T.dat(['parrot', 'cat']);
 for (const q of Object.values(T.con)) { q.ngoai.position.set(0, 0, 0); q.ngoai.scale.setScalar(1); q.nhom.position.set(0, 0, 0); q.nhom.rotation.set(0, 0, 0); q.nhom.scale.setScalar(1); q.nhom.traverse(o => { if (o.isMesh && !o.isSkinnedMesh) o.visible = false; }); }
 const goc = {}; for (const [id, q] of Object.entries(T.con)) goc[id] = Object.fromEntries(Object.entries(q.bone).map(([k, b]) => [k, [b.position.clone(), b.rotation.clone(), b.scale.clone()]]));
-/* tư thế: {parrot: {xương: {r:[x,y,z], s:[..]}}, cat: {...}} */
+/* đồ chỉ nhãn dán mới có: chân mèo giơ lên vẫy (có đệm hồng), mắt nhắm là một nét cong */
+const C0 = T.con.cat, P0 = T.con.parrot;
+const longMeo = C0.nhom.children.find(o => o.isSkinnedMesh).material;
+const to = (g, mau) => { const c = new THREE.Color(mau), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
+const bong = new THREE.MeshBasicMaterial({vertexColors: true, toneMapped: false}), tay = new THREE.Group();
+tay.add(new THREE.Mesh(to(lien([[.25, .1, .1, 0, 0], [.3, .15, .13, .05, .05], [.41, .22, .17, .044, .044], [.462, .3, .19, .064, .066], [.472, .37, .195, .06, .058], [.474, .41, .195, 0, 0]], 18, 14), 0x070a1c), longMeo));
+const dem = (x, y, rx, ry) => { const m = new THREE.Mesh(to(new THREE.SphereGeometry(1, 12, 8).scale(rx, ry, .012), 0xf08ba6), bong); m.position.set(x, y, .256); tay.add(m); };
+dem(.465, .312, .032, .025); for (const [x, y] of [[.427, .354], [.452, .38], [.484, .38], [.507, .354]]) dem(x, y, .0125, .014);
+C0.nhom.add(tay);
+const net = (q, goc, diem, r, mau) => { const b = q.bone.dau, m = new THREE.Mesh(to(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(diem.map(p => new THREE.Vector3(p[0] - goc[0], p[1] - goc[1], p[2] - goc[2]))), 12, r, 6), mau), bong); b.add(m); return m; };
+const NHAMAT = {cat: {}, parrot: {}};
+for (const [ten, cong] of [['vui', 1], ['ngu', -1]]) {
+  NHAMAT.cat[ten] = [-1, 1].map(s => { const x = .22 + s * .049; return net(C0, [.2, .25, .06], [[x - .027, .348 - cong * .009, .226], [x, .348 + cong * .011, .236], [x + .027, .348 - cong * .009, .226]], .0055, 0xffd36a); });
+  NHAMAT.parrot[ten] = [-1, 1].map(s => { const c = [s * .0725, .434, .11], t = [s * .0135, 0, -.012]; return net(P0, [0, .33, .02], [[c[0] - t[0], c[1] - cong * .006, c[2] - t[2]], [c[0] + s * .004, c[1] + cong * .009, c[2] + .004], [c[0] + t[0], c[1] - cong * .006, c[2] + t[2]]], .0042, 0x17131a); });
+}
+/* tư thế: {parrot: {xương: {r:[x,y,z], s:[..]}}, cat: {...}, nham: 'vui' | 'ngu', tay: chân mèo giơ} */
 window.chup = p => {
   for (const [id, q] of Object.entries(T.con)) { q.ngoai.visible = !!p[id]; for (const [k, b] of Object.entries(q.bone)) { b.position.copy(goc[id][k][0]); b.rotation.copy(goc[id][k][1]); b.scale.copy(goc[id][k][2]); } const t = p[id] || {};
-    for (const [k, v] of Object.entries(t)) { const b = q.bone[k]; if (!b) continue; if (v.r) b.rotation.set(...v.r); if (v.s) b.scale.set(...v.s); } }
-  const hai = p.parrot && p.cat; const P = T.con.parrot.nhom, C = T.con.cat.nhom;
-  P.position.set(hai ? -.27 : 0, hai ? .06 : 0, 0); C.position.set(hai ? .17 : 0, 0, 0); P.rotation.y = hai ? .35 : .42; C.rotation.y = p.quay ?? (hai ? -.45 : -.78);
-  if (p.cat && !p.parrot) { cam.position.set(.18, .7, 2.35); cam.lookAt(.04, .24, .05); }
-  else if (p.parrot && !p.cat) { cam.position.set(.15, .42, 2.25); cam.lookAt(0, .25, 0); }
-  else { cam.position.set(.1, .75, 3.1); cam.lookAt(-.02, .26, 0); }
+    // đầu to hơn thật (kiểu nhãn dán) để thu còn 90px vẫn đọc được mặt
+    q.bone.dau.scale.setScalar(id === 'cat' ? 1.6 : 1.55); if (id === 'parrot') q.bone.duoi.scale.setScalar(.62); else q.bone.than.scale.set(.88, 1, 1);
+    for (const [k, v] of Object.entries(t)) { const b = q.bone[k]; if (!b) continue; if (v.r) b.rotation.set(...v.r); if (v.s) b.scale.set(...v.s); }
+    for (const [ten, ds] of Object.entries(NHAMAT[id])) ds.forEach(m => m.visible = p.nham === ten);
+    if (p.nham) q.bone.mat.scale.setScalar(.001); }
+  tay.visible = !!p.tay; if (p.tay) C0.bone.tay.scale.setScalar(.001);
+  const hai = p.parrot && p.cat, P = P0.nhom, C = C0.nhom;
+  P.position.set(hai ? -.17 : 0, hai ? .02 : 0, hai ? .2 : 0); C.position.set(hai ? .06 : 0, 0, hai ? -.08 : 0);
+  P.scale.setScalar(hai ? 1.05 : 1); P.rotation.y = p.xoayP ?? (hai ? .25 : .16); C.rotation.y = p.xoayC ?? (hai ? -.95 : -.66);
+  if (p.cat && !p.parrot) { cam.position.set(.1, .62, 2.5); cam.lookAt(.06, .26, .05); }
+  else if (p.parrot && !p.cat) { cam.position.set(.1, .42, 2.3); cam.lookAt(0, .25, 0); }
+  else { cam.position.set(.1, .66, 3.1); cam.lookAt(0, .26, 0); }
   R.render(scene, cam); return R.domElement.toDataURL('image/png');
 };
 window.xong = 1;
 </script>`;
-const NHAM = { mat: { s: [1, .13, 1] } }, MO = { mat: { s: [1.35, 1.35, 1.2] } };
 const CANH = (t, p) => ({ canhT: { r: [0, 0, -t] }, canhP: { r: [0, 0, p] } });
 const DS = {
-  'meo-chao': { cat: { dau: { r: [-.05, -.1, .28] }, d2: { r: [0, .12, .05] }, d3: { r: [0, .2, .22] } }, them: ['tia'] },
-  'meo-thuong': { cat: { ...NHAM, dau: { r: [0, 0, -.25] } }, them: ['tim'] },
-  'meo-ngu': { quay: -.3, cat: { ...NHAM, dau: { r: [.45, 0, .12] } }, them: ['z'] },
-  'meo-ua': { cat: { ...MO, dau: { r: [-.15, .1, -.18] }, taiT: { r: [0, 0, .12] }, taiP: { r: [0, 0, -.12] } }, them: ['hoi'] },
-  'meo-gg': { cat: { dau: { r: [-.22, -.15, .05] }, d3: { r: [0, .15, .28] }, d2: { r: [0, .08, .06] } }, them: ['sao'] },
-  'meo-buon': { cat: { dau: { r: [.32, -.05, -.22] }, taiT: { r: [0, 0, .75] }, taiP: { r: [0, 0, -.75] }, mat: { s: [1, .5, 1] } }, them: ['le'] },
-  'vet-vao': { parrot: { ...CANH(1.25, 1.25), dau: { r: [-.1, 0, .1] } }, them: ['tia'] },
-  'vet-hay': { parrot: { ...CANH(.75, .75), dau: { r: [-.15, .1, -.15] } }, them: ['hoa'] },
-  'vet-doi': { parrot: { dau: { r: [.05, .75, .22] }, duoi: { r: [.25, 0, 0] } }, them: ['cham'] },
-  'vet-haha': { parrot: { ...NHAM, ...CANH(.35, .35), dau: { r: [-.25, 0, .28] } }, them: ['tia'] },
-  'vet-dinh': { parrot: { dau: { r: [-.08, -.2, 0] }, ...CANH(.2, .2) }, them: ['mien'] },
-  'vet-bye': { parrot: { canhP: { r: [0, 0, 2.1] }, dau: { r: [0, -.15, -.16] } }, them: [] },
-  'doi-choi': { parrot: { ...CANH(.9, .9), dau: { r: [0, .2, -.15] } }, cat: { dau: { r: [-.1, -.1, .2] }, d3: { r: [0, .15, .25] } }, them: ['sao'] },
-  'doi-on': { parrot: { ...NHAM, dau: { r: [.1, .35, -.2] } }, cat: { ...NHAM, dau: { r: [0, -.2, .28] } }, them: ['tim'] }
+  'meo-chao': { tay: 1, cat: { dau: { r: [0, .34, .14] } }, them: ['vay'] },
+  'meo-thuong': { nham: 'vui', cat: { dau: { r: [0, .36, -.24] } }, them: ['tim'] },
+  'meo-ngu': { nham: 'ngu', cat: { dau: { r: [.24, .3, .16] } }, them: ['z', 'trang'] },
+  'meo-ua': { cat: { mat: { s: [1.3, 1.3, 1.2] }, dau: { r: [-.1, .42, -.3] } }, them: ['hoi'] },
+  'meo-gg': { nham: 'vui', cat: { dau: { r: [-.1, .3, .1] } }, them: ['cup', 'sao'] },
+  'meo-buon': { cat: { dau: { r: [.28, .34, -.16] }, taiT: { r: [0, 0, .32] }, taiP: { r: [0, 0, -.32] }, mat: { s: [1, .62, 1] } }, them: ['mua', 'le'] },
+  'vet-vao': { parrot: { ...CANH(1.3, 1.3), dau: { r: [-.05, 0, .1] } }, them: ['game'] },
+  'vet-hay': { nham: 'vui', parrot: { ...CANH(2.2, 2.2), dau: { r: [-.12, 0, -.08] } }, them: ['hoa'] },
+  'vet-doi': { parrot: { dau: { r: [.08, .35, .26] } }, them: ['cat'] },
+  'vet-haha': { nham: 'vui', parrot: { ...CANH(.6, .6), dau: { r: [-.22, 0, .34] } }, them: ['haha', 'le2'] },
+  'vet-dinh': { parrot: { dau: { r: [-.06, -.1, 0] }, ...CANH(.55, .55) }, them: ['mien', 'sao'] },
+  'vet-bye': { parrot: { canhP: { r: [0, 0, 2.25] }, dau: { r: [0, -.1, -.2] } }, them: ['chao2'] },
+  'doi-choi': { parrot: { ...CANH(.5, .9), dau: { r: [0, .1, -.1] } }, cat: { dau: { r: [-.06, .72, .08] } }, them: ['lai'] },
+  'doi-on': { nham: 'vui', parrot: { dau: { r: [.06, .2, -.22] } }, cat: { dau: { r: [.04, .66, .2] } }, them: ['hoahong'] }
 };
 // phụ kiện và viền nhãn dán vẽ bằng canvas
 const VE = `async (url, them) => {
@@ -57,18 +77,37 @@ const VE = `async (url, them) => {
   const sao = (cx, cy, r, m) => { x.fillStyle = m; x.beginPath(); for (let i = 0; i < 8; i++) { const t = i * Math.PI / 4, l = i % 2 ? r * .3 : r; x.lineTo(cx + Math.sin(t) * l, cy - Math.cos(t) * l); } x.fill(); };
   const chu = (s, cx, cy, co, m) => { x.font = '900 ' + co + 'px Georgia,serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.strokeStyle = '#2a1446'; x.lineWidth = co * .16; x.strokeText(s, cx, cy); x.fillStyle = m; x.fillText(s, cx, cy); };
   for (const t of them) {
-    if (t === 'tim') { tim(385, 105, 40, '#ff4d72'); tim(84, 130, 24, '#ff7d9a'); tim(120, 64, 15, '#ff9db4'); }
-    if (t === 'z') { chu('Z', 345, 130, 56, '#9fd2ff'); chu('z', 392, 86, 46, '#bfe0ff'); chu('z', 420, 50, 34, '#dff0ff'); }
-    if (t === 'hoi') { chu('?', 385, 105, 112, '#ffd34d'); chu('!', 86, 120, 76, '#ff9a4d'); }
-    if (t === 'sao') { sao(78, 110, 38, '#ffd34d'); sao(410, 85, 46, '#ffe58a'); sao(400, 210, 20, '#fff2c0'); }
-    if (t === 'tia') { x.strokeStyle = '#ffd34d'; x.lineWidth = 13; x.lineCap = 'round'; for (const [ax, ay, bx, by] of [[70, 150, 40, 130], [80, 110, 62, 74], [118, 92, 116, 54], [410, 150, 440, 130], [400, 110, 418, 74]]) { x.beginPath(); x.moveTo(ax, ay); x.lineTo(bx, by); x.stroke(); } }
-    if (t === 'le') { x.fillStyle = '#58b8ff'; for (const [cx, cy, r] of [[390, 215, 20], [412, 270, 13]]) { x.beginPath(); x.moveTo(cx, cy - r * 2); x.quadraticCurveTo(cx + r * 1.2, cy, cx, cy + r); x.quadraticCurveTo(cx - r * 1.2, cy, cx, cy - r * 2); x.fill(); } }
-    if (t === 'hoa') { let z = 7; const r = () => (z = z * 16807 % 2147483647) / 2147483647, M = ['#ff4d72', '#ffd34d', '#4dd2ff', '#8dff9a', '#c48aff']; for (let i = 0; i < 26; i++) { const g = i % 2, cx = g ? 40 + r() * 90 : 350 + r() * 90, cy = 40 + r() * 190; x.save(); x.translate(cx, cy); x.rotate(r() * 6); x.fillStyle = M[i % 5]; x.fillRect(-9, -5, 18, 10); x.restore(); } }
-    if (t === 'cham') for (let i = 0; i < 3; i++) { x.fillStyle = '#fff6d8'; x.strokeStyle = '#2a1446'; x.lineWidth = 7; x.beginPath(); x.arc(340 + i * 45, 92 - i * 8, 15, 0, 7); x.stroke(); x.fill(); }
-    if (t === 'mien') { const cx = S / 2 + 2, cy = Math.max(64, Y - 8); x.fillStyle = '#ffc93d'; x.strokeStyle = '#8a5a10'; x.lineWidth = 6; x.lineJoin = 'round'; x.beginPath(); [[-62, 30], [-74, -34], [-32, -2], [0, -52], [32, -2], [74, -34], [62, 30]].forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](cx + p[0], cy + p[1])); x.closePath(); x.fill(); x.stroke(); for (const [px, py, m] of [[0, 10, '#ff4d72'], [-36, 14, '#4dd2ff'], [36, 14, '#4dd2ff']]) { x.fillStyle = m; x.beginPath(); x.arc(cx + px, cy + py, 9, 0, 7); x.fill(); } }
+    const vien = (ve, mau, day = 9) => { x.beginPath(); ve(); x.fillStyle = mau; x.strokeStyle = '#2a1446'; x.lineWidth = day; x.lineJoin = 'round'; x.stroke(); x.fill(); };
+    const giot = (cx, cy, r) => vien(() => { x.moveTo(cx, cy - r * 1.9); x.quadraticCurveTo(cx + r * 1.3, cy, cx, cy + r); x.quadraticCurveTo(cx - r * 1.3, cy, cx, cy - r * 1.9); }, '#58c4ff', 8);
+    const cung = (cx, cy, r, a, b) => { x.lineCap = 'round'; for (const [m, d] of [['#2a1446', 24], ['#ffd34d', 14]]) { x.strokeStyle = m; x.lineWidth = d; x.beginPath(); x.arc(cx, cy, r, a, b); x.stroke(); } };
+    if (t === 'tim') { tim(388, 122, 64, '#ff3d67'); tim(86, 130, 38, '#ff7d9a'); tim(150, 56, 24, '#ff9db4'); }
+    if (t === 'z') { chu('Z', 330, 150, 96, '#9fd2ff'); chu('z', 392, 92, 72, '#c4e3ff'); chu('z', 432, 46, 50, '#e4f2ff'); }
+    if (t === 'trang') vien(() => { x.arc(82, 98, 52, .55, 5.2); x.quadraticCurveTo(62, 112, 126, 126); }, '#ffd95e');
+    if (t === 'hoi') { chu('?', 392, 112, 170, '#ffd34d'); chu('!', 84, 130, 100, '#ff9a4d'); }
+    if (t === 'sao') { sao(70, 110, 50, '#ffd34d'); sao(416, 86, 56, '#ffe58a'); }
+    if (t === 'vay') { const px = Math.min(S - 82, X + W - 30), py = Y + H * .42; cung(px, py, 48, -.8, .65); cung(px, py, 76, -.7, .55); }
+    if (t === 'chao2') { const px = Math.min(S - 84, X + W - 24), py = Y + H * .26; cung(px, py, 52, -1.15, .35); cung(px, py, 80, -1.05, .25); }
+    if (t === 'cup') { const cx = 100, cy = 340; vien(() => x.arc(cx - 58, cy - 26, 26, 0, 7), '#ffc93d'); vien(() => x.arc(cx + 58, cy - 26, 26, 0, 7), '#ffc93d');
+      vien(() => { x.moveTo(cx - 64, cy - 62); x.lineTo(cx + 64, cy - 62); x.quadraticCurveTo(cx + 56, cy + 26, cx, cy + 34); x.quadraticCurveTo(cx - 56, cy + 26, cx - 64, cy - 62); }, '#ffc93d');
+      vien(() => x.rect(cx - 14, cy + 32, 28, 34), '#e8a524'); vien(() => x.roundRect(cx - 48, cy + 62, 96, 30, 8), '#8a4fd0'); sao(cx, cy - 20, 32, '#fff6cf'); }
+    if (t === 'mua') { const cx = 112, cy = 84; vien(() => { x.arc(cx - 44, cy + 10, 36, 1.57, 4.5); x.arc(cx, cy - 14, 48, 3.5, 5.9); x.arc(cx + 46, cy + 10, 36, 4.9, 1.57); x.closePath(); }, '#9fb0cc'); for (const [a, b] of [[-46, 76], [2, 92], [50, 76]]) giot(cx + a, cy + b, 11); }
+    if (t === 'le') { giot(X + W - 18, Y + H * .66, 30); giot(X + W + 2, Y + H * .9, 18); }
+    if (t === 'le2') { for (const [cx, cy, g] of [[96, 208, .75], [392, 190, -.75]]) { x.save(); x.translate(cx, cy); x.rotate(g); giot(0, 0, 24); x.restore(); } }
+    if (t === 'haha') { chu('HA', 82, 96, 74, '#ffd34d'); chu('HA', 396, 74, 84, '#ffd34d'); }
+    if (t === 'game') { const cx = 356, cy = 368; vien(() => x.roundRect(cx - 96, cy - 50, 192, 100, 50), '#7b4fe0'); x.fillStyle = '#fff'; x.fillRect(cx - 66, cy - 9, 46, 18); x.fillRect(cx - 52, cy - 23, 18, 46); for (const [a, b, m] of [[34, 14, '#4dd2ff'], [62, -14, '#ff4d72']]) vien(() => x.arc(cx + a, cy + b, 14, 0, 7), m, 6);
+      cung(392, 190, 40, -1.3, .1); cung(90, 190, 40, 3.05, 4.45); }
+    if (t === 'cat') { const cx = 384, cy = 122; for (const s of [-1, 1]) vien(() => x.roundRect(cx - 60, cy + s * 82 - 12, 120, 24, 8), '#c98a2e');
+      vien(() => { x.moveTo(cx - 46, cy - 70); x.lineTo(cx + 46, cy - 70); x.quadraticCurveTo(cx + 44, cy - 24, cx + 10, cy); x.quadraticCurveTo(cx + 44, cy + 24, cx + 46, cy + 70); x.lineTo(cx - 46, cy + 70); x.quadraticCurveTo(cx - 44, cy + 24, cx - 10, cy); x.quadraticCurveTo(cx - 44, cy - 24, cx - 46, cy - 70); }, '#dff4ff');
+      x.fillStyle = '#ffc93d'; x.beginPath(); x.moveTo(cx - 30, cy - 36); x.lineTo(cx + 30, cy - 36); x.lineTo(cx, cy - 4); x.fill(); x.beginPath(); x.moveTo(cx - 38, cy + 66); x.quadraticCurveTo(cx, cy + 10, cx + 38, cy + 66); x.fill(); x.fillRect(cx - 3, cy - 6, 6, 50); }
+    if (t === 'hoa') { let z = 7; const r = () => (z = z * 16807 % 2147483647) / 2147483647, M = ['#ff4d72', '#ffd34d', '#4dd2ff', '#8dff9a', '#c48aff']; for (let i = 0; i < 22; i++) { const g = i % 2, cx = g ? 30 + r() * 100 : 350 + r() * 100, cy = 30 + r() * 280; x.save(); x.translate(cx, cy); x.rotate(r() * 6); vien(() => x.rect(-17, -10, 34, 20), M[i % 5], 5); x.restore(); } sao(240, Math.max(46, Y - 26), 42, '#ffe58a'); }
+    if (t === 'mien') { const cx = S / 2 + 2, cy = Math.max(70, Y - 26), k2 = 1.2; vien(() => { [[-62, 30], [-74, -34], [-32, -2], [0, -52], [32, -2], [74, -34], [62, 30]].forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](cx + p[0] * k2, cy + p[1] * k2)); x.closePath(); }, '#ffc93d'); for (const [px, py, m] of [[0, 10, '#ff4d72'], [-44, 16, '#4dd2ff'], [44, 16, '#4dd2ff']]) vien(() => x.arc(cx + px, cy + py, 11, 0, 7), m, 5); }
+    if (t === 'lai') { const cx = 240, cy = 82; for (const g of [0, Math.PI]) { cung(cx, cy, 52, g + .35, g + 2.6); const a = g + 2.6, px = cx + Math.cos(a) * 52, py = cy + Math.sin(a) * 52; x.save(); x.translate(px, py); x.rotate(a + 1.571); vien(() => { x.moveTo(-28, -4); x.lineTo(28, -4); x.lineTo(0, 34); x.closePath(); }, '#ffd34d', 8); x.restore(); } sao(62, 130, 40, '#ffd34d'); sao(422, 120, 46, '#ffe58a'); }
+    if (t === 'hoahong') { const cx = 240, cy = 366; x.lineCap = 'round'; x.strokeStyle = '#2f9e57'; x.lineWidth = 18; x.beginPath(); x.moveTo(cx, cy + 20); x.lineTo(cx, cy + 92); x.stroke(); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; vien(() => x.arc(cx + Math.cos(a) * 36, cy + Math.sin(a) * 36, 28, 0, 7), '#ff5c8a', 8); } vien(() => x.arc(cx, cy, 27, 0, 7), '#ffd34d', 7); tim(92, 100, 34, '#ff7d9a'); tim(398, 90, 44, '#ff4d72'); }
   }
   // viền trắng quanh mọi nét rồi bóng mềm
-  const tr = document.createElement('canvas'); tr.width = tr.height = S; const v = tr.getContext('2d'); for (let i = 0; i < 32; i++) { const t = i / 32 * 6.2832; v.drawImage(c, Math.cos(t) * 11, Math.sin(t) * 11); } v.globalCompositeOperation = 'source-in'; v.fillStyle = '#fffaf0'; v.fillRect(0, 0, S, S);
+  // bào mỏng trước khi nở viền: ria và nét mảnh không được mang viền riêng
+  const loi = document.createElement('canvas'); loi.width = loi.height = S; const l = loi.getContext('2d'); l.drawImage(c, 0, 0); l.globalCompositeOperation = 'destination-in'; for (const [a, b] of [[3, 0], [-3, 0], [0, 3], [0, -3]]) l.drawImage(c, a, b);
+  const tr = document.createElement('canvas'); tr.width = tr.height = S; const v = tr.getContext('2d'); for (let i = 0; i < 32; i++) { const t = i / 32 * 6.2832; v.drawImage(loi, Math.cos(t) * 13, Math.sin(t) * 13); } v.globalCompositeOperation = 'source-in'; v.fillStyle = '#fffaf0'; v.fillRect(0, 0, S, S);
   const o = document.createElement('canvas'); o.width = o.height = 256; const z = o.getContext('2d'); z.imageSmoothingQuality = 'high'; z.shadowColor = 'rgba(0,0,0,.45)'; z.shadowBlur = 8; z.shadowOffsetY = 4; z.drawImage(tr, 4, 2, 248, 248); z.shadowColor = 'transparent'; z.drawImage(c, 4, 2, 248, 248);
   return o.toDataURL('image/webp', .9);
 }`;
