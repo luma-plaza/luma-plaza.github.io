@@ -4,12 +4,12 @@
  *       node bonbon/tools/tao-man.js --xem  → chỉ in, không ghi
  * Mỗi màn có tỉ lệ thắng mục tiêu (đường răng cưa: khó dần, cứ 5 màn có 1 màn khó, sau màn khó là màn dễ thở).
  * Màn có mục tiêu khác điểm: tìm SỐ LƯỢT ít nhất để bot thắng ≥ mục tiêu. Màn chỉ có điểm: giữ số lượt, đặt điểm cần đạt theo phân bố điểm của bot.
- * Mốc sao: 1 sao = thắng; 2 sao / 3 sao = phân vị 20% / 50% điểm các ván bot thắng: khoảng một nửa số ván thắng được 3 sao (Sếp chốt 22/12/2026, trước là 55% / 85%). */
+ * Mốc sao: 1 sao = thắng; 2 sao / 3 sao = phân vị 5% / 20% điểm các ván bot thắng: khoảng 4 trong 5 ván thắng được 3 sao (Sếp chốt 23/12/2026: 40 màn là chế độ DỄ, thử thách để cho chế độ khác; trước là 20% / 50%). */
 'use strict';
 const fs = require('fs'), path = require('path');
 const M = require('../core/match3.js');
 const B = require('../core/bot.js');
-const N = 160, SKILL = .75;
+const N = 400, SKILL = .75, LUONG = 8;      // 160 ván thì có màn gặp may: đo lại bằng dãy ván khác thấp hơn mục tiêu gần 30%
 
 /* ---------- dựng bản đồ ---------- */
 const full = (w = 8, h = 8) => Array.from({length: h}, () => '.'.repeat(w));
@@ -51,7 +51,7 @@ add({colors: 5, map: merge(full(), ['........', '........', '........', '..iiii.
 add({colors: 5, map: merge(full(), ['........', '........', '.i....i.', '.i....i.', '.i....i.', '.i....i.', '........', '........']), goals: {collect: {1: 25, 3: 25}}, note: 'Băng 2 cột'});
 add({colors: 5, map: merge(SH.diamond, ['        ', '        ', '        ', '..IIII..', '..IIII..', '        ', '        ', '        '].map(r => r.replace(/ /g, '.'))), floor: floorRect(8, 8, 1, 2, 6, 5), goals: {cream: true}, note: 'Kim cương, băng dày'});
 add({colors: 5, map: merge(full(), ['........', '........', '........', '........', 'iiiiiiii', '........', '........', '........']), goals: {drops: 2}, dropsOnBoard: 1, note: 'Cacao qua hàng băng'});
-add({colors: 5, map: merge(full(), ['iiiiiiii', 'i......i', 'i......i', 'i......i', 'i......i', 'i......i', 'i......i', 'iiiiiiii']), floor: floorAll(full()), goals: {cream: true}, hard: true, note: 'KHÓ: viền băng + kem cả bàn'});
+add({colors: 5, map: merge(full(), ['iiiiiiii', 'i......i', 'i......i', 'i......i', 'i......i', 'i......i', 'i......i', 'iiiiiiii']), floor: floorRect(8, 8, 1, 1, 6, 6), goals: {cream: true}, hard: true, note: 'KHÓ: viền băng, kem bên trong'});
 add({colors: 5, map: SH.twin, goals: {collect: {0: 30, 2: 30}}, note: 'Bàn đôi'});
 add({colors: 5, map: merge(full(), ['........', '..bbbb..', '........', '........', '........', '........', '..bbbb..', '........']), goals: {score: 1}, moves: 20, note: 'Hộp quà đầu tiên'});
 add({colors: 5, map: merge(full(), ['........', '........', 'bb....bb', 'bb....bb', 'bb....bb', 'bb....bb', '........', '........']), floor: floorRect(8, 8, 2, 2, 5, 5), goals: {cream: true}, note: 'Hộp 2 bên, kem giữa'});
@@ -62,20 +62,20 @@ add({colors: 5, map: merge(full(), ['........', '........', '........', '.......
 add({colors: 5, map: merge(full(), ['x......x', '........', '........', '........', '........', '........', '........', 'x......x']), goals: {choc: true, collect: {4: 20}}, note: 'Sô-cô-la 4 góc'});
 add({colors: 5, map: merge(full(), ['........', '........', '........', '...xx...', '...xx...', '........', '........', '........']), floor: floorAll(full()), goals: {cream: true}, note: 'Sô-cô-la giữa kem'});
 add({colors: 5, map: merge(SH.bevel, ['        ', '        ', '        ', '        ', '        ', 'xx    xx', 'xx    xx', '        '].map(r => r.replace(/ /g, '.'))), goals: {drops: 2}, dropsOnBoard: 1, note: 'Cacao + sô-cô-la'});
-add({colors: 5, map: merge(full(), ['........', '........', '........', '........', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx']), goals: {choc: true}, hard: true, note: 'KHÓ: nửa bàn sô-cô-la'});
+add({colors: 5, map: merge(full(), ['........', '........', '........', '........', '........', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx']), goals: {choc: true}, hard: true, note: 'KHÓ: ba hàng sô-cô-la'});
 add({colors: 6, map: full(), goals: {score: 1}, moves: 20, note: '6 màu'});
 add({colors: 5, map: SH.hour, floor: floorRect(8, 8, 1, 0, 6, 2), goals: {cream: true}, note: 'Đồng hồ cát'});
 add({colors: 5, map: SH.ring, goals: {collect: {1: 30, 5: 0}, drops: 1}, dropsOnBoard: 1, note: 'Bàn vòng'});
 add({colors: 6, map: merge(full(), ['........', '........', '..iiii..', '..ibbi..', '..ibbi..', '..iiii..', '........', '........']), floor: floorRect(8, 8, 2, 2, 5, 5), goals: {cream: true}, note: 'Lõi hộp + băng'});
-add({colors: 6, map: SH.tall, floor: floorAll(SH.tall), goals: {cream: true}, hard: true, note: 'KHÓ: bàn cao 9 hàng, 6 màu'});
+add({colors: 5, map: SH.tall, floor: floorAll(SH.tall), goals: {cream: true}, hard: true, note: 'KHÓ: bàn cao 9 hàng'});
 // Chương 4: tổng hợp (31–40)
 add({colors: 5, map: SH.big, goals: {collect: {0: 35, 2: 35}}, note: 'Bàn 9×9'});
 add({colors: 5, map: merge(full(), ['........', '.x....x.', '........', '...bb...', '...bb...', '........', '.x....x.', '........']), floor: floorAll(full()), goals: {cream: true, choc: true}, note: 'Kem + sô-cô-la + hộp'});
-add({colors: 6, map: merge(SH.cross, ['        ', '        ', 'ii    ii', '        ', '        ', 'ii    ii', '        ', '        '].map(r => r.replace(/ /g, '.'))), goals: {drops: 2}, dropsOnBoard: 2, note: '2 hạt cacao, bàn chữ thập'});
+add({colors: 5, map: merge(SH.cross, ['        ', '        ', 'ii    ii', '        ', '        ', 'ii    ii', '        ', '        '].map(r => r.replace(/ /g, '.'))), goals: {drops: 2}, dropsOnBoard: 2, note: '2 hạt cacao, bàn chữ thập'});
 add({colors: 6, map: full(), goals: {collect: {0: 20, 1: 20, 2: 20, 3: 20}}, note: 'Thu thập 4 màu'});
-add({colors: 6, map: merge(full(), ['BBBBBBBB', '........', '........', '........', '........', '........', '........', 'BBBBBBBB']), floor: floorRect(8, 8, 0, 1, 7, 6), goals: {cream: true}, hard: true, note: 'KHÓ: tường hộp trên dưới'});
+add({colors: 6, map: merge(full(), ['bbbbbbbb', '........', '........', '........', '........', '........', '........', 'bbbbbbbb']), floor: floorRect(8, 8, 0, 1, 7, 6), goals: {cream: true}, hard: true, note: 'KHÓ: tường hộp trên dưới'});
 add({colors: 5, map: SH.diamond, floor: merge(floorRect(8, 8, 1, 2, 6, 5), floorRect(8, 8, 3, 3, 4, 4, '2')), goals: {cream: true}, note: 'Kim cương, lõi kem 2 lớp'});
-add({colors: 6, map: merge(SH.wide, ['.........', '.........', '.........', '.........', '.........', '.........', '.........', 'xx.....xx']), goals: {drops: 2}, dropsOnBoard: 1, note: 'Cacao giữa sô-cô-la'});
+add({colors: 5, map: merge(SH.wide, ['.........', '.........', '.........', '.........', '.........', '.........', '.........', 'xx.....xx']), goals: {drops: 2}, dropsOnBoard: 1, note: 'Cacao giữa sô-cô-la'});
 add({colors: 6, map: merge(full(), ['iiiiiiii', 'iiiiiiii', '........', '........', '........', '........', 'IIIIIIII', 'IIIIIIII']), goals: {collect: {4: 30, 5: 30}}, note: 'Băng hai đầu'});
 add({colors: 6, map: merge(SH.twin, ['...  ...', '...  ...', '..bbbb..', '........', '........', '..bbbb..', '...  ...', '...  ...'].map(r => r.replace(/ /g, '.'))), floor: floorRect(8, 8, 0, 2, 7, 5), goals: {cream: true}, note: 'Bàn đôi, hộp giữa'});
 add({colors: 6, map: merge(SH.big, ['.........', '.........', '..xxxxx..', '..x...x..', '..x.B.x..', '..x...x..', '..xxxxx..', '.........', '.........']), floor: floorRect(9, 9, 1, 1, 7, 7), goals: {cream: true, choc: true}, hard: true, note: 'KHÓ: thành sô-cô-la, kem cả bàn'});
@@ -83,10 +83,10 @@ add({colors: 6, map: merge(SH.big, ['.........', '.........', '..xxxxx..', '..x.
 /* ---------- đường độ khó ---------- */
 function target(i, lv) {
   if (i < 5) return .97;
-  let t = .93 - (i / 39) * .33;                  // .93 → .60
-  if (lv.hard) t -= .14;                          // màn khó (màn 10, 15, 20…)
-  else if (S[i - 1] && S[i - 1].hard) t += .06;   // màn sau màn khó: dễ thở
-  return Math.round(Math.max(.4, Math.min(.97, t)) * 100) / 100;
+  let t = .97 - (i / 39) * .12;                  // .97 → .85
+  if (lv.hard) t -= .07;                          // màn khó (màn 10, 15, 20…)
+  else if (S[i - 1] && S[i - 1].hard) t += .04;   // màn sau màn khó: dễ thở
+  return Math.round(Math.max(.75, Math.min(.97, t)) * 100) / 100;
 }
 
 function mk(i, spec, moves, score) {
@@ -113,7 +113,7 @@ const pct = (arr, p) => arr.length ? arr[Math.min(arr.length - 1, Math.floor(arr
 const round = (v, step) => Math.max(step, Math.round(v / step) * step);
 
 const out = [], rows = [];
-S.forEach((spec, i) => {
+function lam(spec, i) {
   const t = target(i, spec);
   let lv, res;
   if (spec.goals.score) {
@@ -131,15 +131,18 @@ S.forEach((spec, i) => {
     lv = mk(i, spec, lo);
     res = run(lv);
   }
-  const s1 = lv.goals.score || round(pct(res.wins, .05), 500);
-  const s2 = Math.max(s1 + 500, round(pct(res.wins, .2), 500));
-  const s3 = Math.max(s2 + 500, round(pct(res.wins, .5), 500));
+  const s1 = lv.goals.score || round(pct(res.wins, .02), 500);
+  const s2 = Math.max(s1 + 500, round(pct(res.wins, .05), 500));
+  const s3 = Math.max(s2 + 500, Math.floor(pct(res.wins, .2) / 500) * 500);
   lv.stars = [s1, s2, s3];
   lv.t = t;
-  out.push(lv);
-  rows.push(`${String(i + 1).padStart(2)}  lượt ${String(lv.moves).padStart(2)}  mục tiêu ${Math.round(t * 100)}%  bot thắng ${Math.round(res.rate * 100)}%  sao ${lv.stars.join('/')}  ${spec.note}`);
-  console.log(rows[rows.length - 1]);
-});
+  return {lv, dong: `${String(i + 1).padStart(2)}  lượt ${String(lv.moves).padStart(2)}  mục tiêu ${Math.round(t * 100)}%  bot thắng ${Math.round(res.rate * 100)}%  sao ${lv.stars.join('/')}  ${spec.note}`};
+}
+// mỗi tiến trình con làm các màn i % LUONG rồi in JSON, tiến trình chính gom lại
+if (process.env.PHAN !== undefined) { S.forEach((s, i) => { if (i % LUONG === +process.env.PHAN) console.log(JSON.stringify([i, lam(s, i)])); }); process.exit(0); }
+Promise.all(Array.from({length: LUONG}, (_, k) => new Promise((ok, hong) => require('child_process').execFile(process.execPath, [__filename], {env: Object.assign({}, process.env, {PHAN: k}), maxBuffer: 1e8}, (e, r) => e ? hong(e) : ok(r))))).then(rs => {
+rs.join('').split('\n').filter(Boolean).map(l => JSON.parse(l)).sort((a, b) => a[0] - b[0]).forEach(([, r]) => { out.push(r.lv); rows.push(r.dong); console.log(r.dong); });
+
 
 if (!process.argv.includes('--xem')) {
   const body = out.map(lv => '    ' + JSON.stringify(lv)).join(',\n');
@@ -161,3 +164,4 @@ ${body}
   fs.writeFileSync(path.join(__dirname, '..', 'core', 'levels.js'), src);
   console.log('Đã ghi bonbon/core/levels.js (' + out.length + ' màn)');
 }
+});

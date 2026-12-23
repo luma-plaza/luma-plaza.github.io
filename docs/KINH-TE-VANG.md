@@ -34,6 +34,9 @@ Bảng ở trên đã tính cả mốc mới này; cột Trước là mức trư
 
 **Hành trình và Săn ngọc (Đợt 2, 3):** mỗi sao mới 1 Vàng, một lần, cả đời 90 Vàng, nằm trong trần 35/ngày. Mấy ngày đầu người chơi nhiều màn sẽ chạm trần sớm hơn, sau đó hết phần này. Săn ngọc không trả Vàng. Bốn thành tích mới tổng 30 Vàng, một lần.
 
+## Bonbon: Đấu đầu bếp (23/12)
+Thắng Dễ/Vừa/Khó 2/3/5 Vàng, thua 1, tối đa 5 trận có thưởng mỗi ngày, trong trần chung của Bonbon. Nhiều nhất 25 Vàng/ngày. 40 màn dễ đạt 3 sao hơn nên 120 Vàng theo sao tới sớm hơn, tổng không đổi. `mo-phong-vang.js` chưa tính phần này.
+
 ## Giữ nguyên
 Trần từng game, giá Shop, đổi Vàng ra Chip, điểm danh, vòng quay.
 

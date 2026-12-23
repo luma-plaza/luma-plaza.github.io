@@ -40,7 +40,7 @@ const MUC = {
   'ngay': async (b, sai) => {
     await b.js(DEMAN(5)); await b.mo(); await b.js(`document.querySelector('[data-go=daily]').click()`); await nghi(300); await b.js(CHOI('D.g.movesUsed>=2')); const d = await b.js('BONBON_DEBUG.g.score');
     await b.mo(); if (await b.js('BONBON_DEBUG.g.score') !== d || !await b.js('!!BONBON_DEBUG.g.lv.daily')) sai('không mở lại được ván ngày');
-    const r = await b.js(CHOI('D.g.over')); await b.mo(); if (!/true,true/.test(r)) await b.js(`document.querySelector('[data-go=levels]').click()`); const s = JSON.parse(await b.js('JSON.stringify(JSON.parse(localStorage.lpBonbonState).daily)')); if (s.tries !== 1 || s.won !== /true,true/.test(r)) sai(JSON.stringify(s) + r); return JSON.stringify(s);
+    const r = await b.js(CHOI('D.g.over')); await b.mo(); if (!/true,true/.test(r)) await b.js(`document.querySelector('[data-go=levels],[data-go=modes]').click()`); const s = JSON.parse(await b.js('JSON.stringify(JSON.parse(localStorage.lpBonbonState).daily)')); if (s.tries !== 1 || s.won !== /true,true/.test(r)) sai(JSON.stringify(s) + r); return JSON.stringify(s);
   },
 };
 // số trên quầy đi theo từng bước nổ nhưng lúc bàn yên phải khớp luật; Giảm chuyển động và Nước cứu cũng vậy
@@ -75,7 +75,7 @@ Object.assign(MUC, {
     if (!await b.js(THUA)) return sai('không thua lần hai'); await cho(b, `!document.getElementById('ovl').hidden`);
     if (await b.js(`!!document.querySelector('[data-go=cuu]')`)) sai('mời Nước cứu lần hai'); const t = await b.js(`JSON.parse(localStorage.lpBonbonState).daily.tries`); if (t !== 1) sai('số lần thử ' + t);
     await b.js(`document.querySelector('[data-go=again]').click()`); await nghi(200); if (!await b.js(THUA)) return sai('không thua lần ba'); await cho(b, MOI);
-    await b.js(`document.querySelector('[data-go=levels]').click()`); const t2 = await b.js(`JSON.parse(localStorage.lpBonbonState).daily.tries`); if (t2 !== 2 || await b.js('localStorage.lpBonbonVan')) sai('bỏ qua mà không tính thua: ' + t2);
+    await b.js(`document.querySelector('[data-go=levels],[data-go=modes]').click()`); const t2 = await b.js(`JSON.parse(localStorage.lpBonbonState).daily.tries`); if (t2 !== 2 || await b.js('localStorage.lpBonbonVan')) sai('bỏ qua mà không tính thua: ' + t2);
     return 'mời, mở lại vẫn mời, đi lại được, bỏ qua thì tính một lần thử';
   },
   // dạy bằng tay chỉ: gặp thứ mới thì hiện, làm theo là tắt và không hiện lại kể cả khi mở lại trang; người chơi cũ không bị dạy lại
@@ -126,7 +126,7 @@ MUC['tiem'] = async (b, sai) => {
   const HET = `(async()=>{const D=BONBON_DEBUG;for(let k=0;k<40;k++){D.startTiem();const g=D.g;g.moves=1;g.tiem.so=11;const h=D.M.hint(g),c=D.M.clone(g);D.T.swap(c,h.a,h.b);if(c.over){D.datLai();D.tryMove(h.a,h.b);return true}}return false})()`;
   const HIEN = `!document.getElementById('ovl').hidden`; const v0 = await b.js(VI); if (!await b.js(HET)) return sai('không dựng được ván hết lượt'); if (!await cho(b, HIEN)) return sai('không hiện bảng');
   if (!await b.js(`!!document.querySelector('[data-go=cuu]')`) || await b.js(VI) !== v0) sai('chưa mời Nước cứu hoặc đã trả Vàng sớm');
-  await b.js(`document.querySelector('[data-go=levels]').click()`); const v1 = await b.js(VI), s = JSON.parse(await b.js('JSON.stringify(JSON.parse(localStorage.lpBonbonState).tiem)')); if (v1 - v0 !== 3 || s.best !== 11 || s.moc !== 2 || s.n !== 1) sai(`Vàng ${v0} → ${v1}, ${JSON.stringify(s)}`);
+  await b.js(`document.querySelector('[data-go=levels],[data-go=modes]').click()`); const v1 = await b.js(VI), s = JSON.parse(await b.js('JSON.stringify(JSON.parse(localStorage.lpBonbonState).tiem)')); if (v1 - v0 !== 3 || s.best !== 11 || s.moc !== 2 || s.n !== 1) sai(`Vàng ${v0} → ${v1}, ${JSON.stringify(s)}`);
   await b.mo(); if (await b.js(VI) !== v1 || await b.js('localStorage.lpBonbonVan')) sai('mở lại trả Vàng lần nữa hoặc còn ván'); return `${nuoc} nước khớp, ${khach} khách, Vàng +${v1 - v0}`;
 };
 // Khay câu đố: giải bằng lời giải lưu sẵn, số màu còn lại khớp khay; hết nước thì hoàn tác được; mỗi câu trả Vàng đúng một lần
@@ -186,6 +186,34 @@ if (ANH) { fs.mkdirSync(ANH, { recursive: true });
     await nghi(1500); await C('a-xong-chuong'); await nghi(1700); await C('b-gian-ke'); await nghi(2200); await C('c-gian-ke'); if (await b.js(`!!document.querySelector('[data-lv="10"]').disabled`)) sai('gian kế chưa mở'); await SOI('gian kế');
   };
 }
+// Đấu đầu bếp: máy tự đi sau mình, điểm trên quầy khớp luật, tới lượt máy thì không chạm được, mở lại đúng ván (kể cả lúc máy sắp đi), xong ván trả Vàng một lần
+const DAU_KHOP = `(()=>{const g=BONBON_DEBUG.g,s=[...document.querySelectorAll('.bep .mon b')].map(e=>+e.textContent.replace(/\\D/g,'')),l=+document.getElementById('score').textContent.replace('−','-').replace(/[^\\d-]/g,''),d=g.dau.diem;return s[0]===d[0]&&s[1]===d[1]&&l===d[0]-d[1]&&+document.getElementById('moves').textContent===BONBON_DEBUG.D.con(g,0)?'':JSON.stringify([s,l,d,g.moves])})()`;
+const DEN_TOI = `!BONBON_DEBUG.busy&&(BONBON_DEBUG.g.over||BONBON_DEBUG.D.phe(BONBON_DEBUG.g)===0)&&BONBON_DEBUG.ht.v===BONBON_DEBUG.ht.d`, DI_DAU = `(h=>BONBON_DEBUG.tryMove(h.a,h.b))(BONBON_DEBUG.M.hint(BONBON_DEBUG.g))`;
+MUC['dau'] = async (b, sai) => {
+  await b.js(DEMAN(4)); await b.mo(); if (!await b.js(`document.querySelector('[data-go=dau]').disabled`)) sai('chưa qua màn 5 mà đã mở');
+  let nuoc = 0; for (const calm of [0, 1]) {
+    await b.js(DEMAN(5)); await b.js(`localStorage.setItem('lpPrefs',JSON.stringify({calm:!!${calm}}))`); await b.mo(); await b.js(`document.querySelector('[data-go=dau]').click()`); await nghi(200);
+    await b.js(`document.querySelector('[data-muc="${calm + 1}"]').click();document.querySelector('[data-go=vaobep]').click()`); await nghi(400); if (await b.js('(BONBON_DEBUG.g.dau||{}).muc') !== calm + 1) return sai('không vào được bếp');
+    for (let n = 0; n < 4; n++) {
+      await b.js(DI_DAU); if (await b.js(`(()=>{const u=BONBON_DEBUG.g.movesUsed;${DI_DAU};return BONBON_DEBUG.g.movesUsed!==u})()`)) sai('đi được trong lượt máy');
+      if (!await cho(b, DEN_TOI, 20000)) return sai('máy không đi ở nước ' + n); const k = await b.js(DAU_KHOP); if (k) sai('nước ' + n + ' ' + k); nuoc++;
+    }
+  }
+  const G = `JSON.stringify([BONBON_DEBUG.g.cells,BONBON_DEBUG.g.moves,BONBON_DEBUG.g.dau.diem])`; const x = await b.js(G); await b.mo(); if (await b.js(G) !== x) sai('mở lại khác ván cũ');
+  await b.js(DI_DAU); await b.mo(); const u = await b.js('BONBON_DEBUG.g.movesUsed'); if (!await cho(b, DEN_TOI, 20000) || await b.js('BONBON_DEBUG.g.movesUsed') !== (u % 2 ? u + 1 : u)) sai('mở lại lúc máy sắp đi mà máy không đi');
+  await b.js(`document.getElementById('btnMap').click()`); await nghi(200); if (await b.js(`document.querySelectorAll('#ovl .gold').length`) !== 1 || !await b.js(`!!document.querySelector('.cheDo [data-go=close]')`)) sai('nút về không ra màn chọn chế độ'); await b.js(`document.querySelector('[data-go=close]').click()`);
+  const v0 = await b.js(VI); await b.js(`(()=>{const D=BONBON_DEBUG,g=D.g;g.moves=2;g.movesUsed=22;g.score=99999;g.dau.diem=[99999,0];D.datLai()})()`); await b.js(DI_DAU);
+  if (!await cho(b, `BONBON_DEBUG.g.over&&!document.getElementById('ovl').hidden`, 25000)) return sai('hết ván mà không ra kết quả'); await nghi(900); const t = JSON.parse(await b.js('JSON.stringify(JSON.parse(localStorage.lpBonbonState).dau)')), v1 = await b.js(VI);
+  if (v1 - v0 !== 5 || t.w[2] !== 1 || t.tran !== 1) sai('Vàng ' + (v1 - v0) + ' ' + JSON.stringify(t)); if (!/BẠN THẮNG/.test(await b.js(`document.getElementById('ovl').textContent`)) || await b.js(`document.querySelectorAll('#ovl .gold').length`) !== 1) sai('bảng kết quả');
+  await b.mo(); if (await b.js(VI) !== v1 || await b.js('!!BONBON_DEBUG.g.dau')) sai('mở lại sau khi xong'); return `${nuoc} lượt khớp luật, mở lại đúng, thắng +${v1 - v0} Vàng`;
+};
+if (ANH) for (const [w, h] of [[360, 640], [390, 844], [412, 915]]) MUC['anh-dau-' + w] = async (b, sai) => {
+  const SOI = async t => { const r = await b.js(`(async()=>JSON.stringify(eval(await (await fetch('/tools/audit-ui.js',{cache:'reload'})).text())))()`); if (!/KHÔNG THẤY LỖI/.test(r)) sai(t + ' ' + r.slice(0, 700)); }, C = t => b.anh(path.join(ANH, 'dau-' + w + '-' + t + '.jpg'));
+  await b.co(w, h, 2); await b.js(DEMAN(17)); await b.js(`localStorage.setItem('lpPrefs',JSON.stringify({lang:'${process.env.NGU || 'vi'}'}))`); await b.mo(); await C('0-che-do'); await SOI('chọn chế độ'); await b.js(`document.querySelector('[data-go=map]').click()`); await nghi(500); await C('1-ban-do'); await SOI('bản đồ');
+  await b.js('BONBON_DEBUG.showDau()'); await nghi(400); await C('2-chon-bep'); await SOI('chọn bếp'); await b.js('BONBON_DEBUG.startDau(2)'); await nghi(4200); await C('3-vao'); await SOI('vào ván'); await b.js(DI_DAU); await cho(b, '!BONBON_DEBUG.busy'); await nghi(600); await C('4-may-nghi'); await SOI('lượt máy');
+  await cho(b, DEN_TOI, 20000); await b.js(`(()=>{const D=BONBON_DEBUG,g=D.g;g.moves=2;g.movesUsed=22;g.score=123456;g.dau.diem=[99999,23457];D.datLai()})()`); await nghi(1300); await C('5-nuoc-cuoi'); await SOI('nước cuối'); await b.js(DI_DAU);
+  await cho(b, `BONBON_DEBUG.g.over&&!document.getElementById('ovl').hidden`, 25000); await nghi(1800); await C('6-ket-qua'); await SOI('kết quả');
+};
 async function chay(ten, fn, i) {
   const CONG = 18810 + (+process.env.LECH || 0) + i, dir = require('./cua-so.js').dir('bbt-'); let loi = 0; const sai = t => { loi++; console.log('HỎNG', ten + ':', t); };
   const sv = require('http').createServer((q, r) => { const p = path.join(GOC, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': KIEU[p.split('.').pop()] || 'application/octet-stream', 'cache-control': 'no-store' }); fs.createReadStream(p).pipe(r); }).listen(CONG + 100, '127.0.0.1');

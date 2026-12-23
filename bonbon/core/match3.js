@@ -578,6 +578,7 @@
     n.goldToday = Math.max(0, Math.min(DAILY_GOLD_CAP, Math.floor(+s.goldToday || 0)));
     n.wins = Math.max(0, Math.floor(+s.wins || 0));
     if (s.tiem && typeof s.tiem === 'object') n.tiem = clone(s.tiem);          // Tiệm đông khách: tiem.js tự kiểm từng số
+    if (s.dau && typeof s.dau === 'object') n.dau = clone(s.dau);              // Đấu đầu bếp: dau.js tự kiểm từng số
     if (s.cd && typeof s.cd === 'object') { n.cd = {}; for (const k in s.cd) if (/^k[1-9]-\d\d$/.test(k) && (s.cd[k] === 1 || s.cd[k] === 2)) n.cd[k] = s.cd[k]; }      // Khay câu đố: 1 đã trả Vàng, 2 giải rồi nhưng hôm đó hết trần
     const d = s.daily;
     if (d && typeof d === 'object' && typeof d.day === 'string')

@@ -278,3 +278,54 @@ svg{display:block}
 .tiemKq b{font:900 84px/1 "Be Vietnam Pro",sans-serif;color:var(--amber);text-shadow:0 3px #6b2a14,0 0 26px rgba(251,197,67,.5);font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){.khach *{animation:none!important;transition:none!important}}
 #undoN:empty{display:none}
+
+/* ---------- Đấu đầu bếp: hai người sau quầy, điểm nằm trên mặt kính ---------- */
+.dau .bbStars,.dau #btnUndo{display:none}
+.dau .bbScore{flex-direction:row;justify-content:flex-start}
+.dau .bbScore b{font-size:22px}
+.dau .bbScore b{color:#9ef08a}.dau .bbScore b.thua{color:#ffab94}
+.dau .bbGoals{--ng:calc(var(--ic)*2.7 - 46px);justify-content:space-between}
+.bep .mon{top:calc(var(--q)*.4);flex-direction:column;align-items:center;gap:5px;text-shadow:var(--tsh)}
+.bep .mon b{font:900 27px/1 "Be Vietnam Pro",sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+.bep .mon small{font:700 14px/1 "Be Vietnam Pro",sans-serif;color:var(--dim)}
+.bep.chon .mon b{color:var(--amber)}
+/* chọn đầu bếp */
+.ng{flex:none;background:center/cover no-repeat}
+.bepDs{width:372px;display:flex;flex-direction:column;gap:12px;margin:8px 0}
+.bepO{position:relative;display:flex;align-items:center;gap:16px;min-height:112px;padding:0 8px;text-align:left;text-shadow:var(--tsh)}
+.bepO .ng,.dauBtn .ng,.dauKq .ng{-webkit-mask:radial-gradient(50% 58% at 50% 54%,#000 62%,transparent);mask:radial-gradient(50% 58% at 50% 54%,#000 62%,transparent)}
+.bepO .ng{width:108px;height:108px;filter:brightness(.6) saturate(.75);transition:filter .2s}
+.bepO .dTx{flex:1;display:flex;flex-direction:column;gap:5px}
+.bepO b{font:800 20px/1.1 "Be Vietnam Pro",sans-serif}
+.bepO small{font:600 14px/1.2 "Be Vietnam Pro",sans-serif;color:var(--dim)}
+.bepO .dRw{display:flex;align-items:center;gap:4px;font:900 22px/1 "Be Vietnam Pro",sans-serif;color:#ffd66b}
+.bepO::before{content:'';position:absolute;left:-14px;top:-12px;width:138px;height:136px;opacity:0;transition:opacity .2s;background:radial-gradient(50% 50%,rgba(255,206,110,.62),rgba(255,180,80,.2) 60%,transparent)}
+.bepO[aria-pressed=true]::before{opacity:1}
+.bepO[aria-pressed=true] .ng{position:relative;filter:none}
+.bepO[aria-pressed=true] b{color:var(--amber)}
+.dauKq{display:flex;gap:40px}
+.dauKq span{display:flex;flex-direction:column;align-items:center;gap:6px;text-shadow:var(--tsh)}
+.dauKq .ng{width:124px;height:124px;filter:brightness(.6) saturate(.7)}
+.dauKq .nhat .ng{filter:drop-shadow(0 0 14px rgba(255,206,110,.8))}
+.dauKq b{font:900 30px/1 "Be Vietnam Pro",sans-serif;font-variant-numeric:tabular-nums}
+.dauKq .nhat b{color:var(--amber)}
+.dauKq small{font:700 14px/1 "Be Vietnam Pro",sans-serif;color:var(--dim)}
+/* ---------- màn chọn chế độ ---------- */
+.cheDo .acts{margin-top:auto}
+.hanhTrinh{flex:none;width:372px;min-height:92px;display:flex;align-items:center;gap:16px;text-align:left;text-shadow:var(--tsh)}
+.hanhTrinh .vien{flex:none;width:84px;height:84px;background-position:100% 0}
+.hanhTrinh .vien i{left:12px;top:7px;width:60px;height:60px}
+.hanhTrinh .dTx{flex:1;display:flex;flex-direction:column;gap:5px}
+.hanhTrinh b{font:800 21px/1.1 "Be Vietnam Pro",sans-serif;color:#ffeac0}
+.hanhTrinh small{font:600 14px/1.2 "Be Vietnam Pro",sans-serif;color:var(--dim)}
+.hanhTrinh .dRw{font:900 18px/1 "Be Vietnam Pro",sans-serif;color:#ffd66b}
+.cheDo .lvMoi{width:400px;grid-template-columns:repeat(2,1fr);gap:clamp(18px,calc(var(--sh,900px)*.1 - 62px),44px) 8px;margin:auto 0}
+.kDau small{max-width:400px;text-align:center}
+.cheDo .lvMoi .dailyBtn{min-height:138px}
+.cheDo .lvMoi .dailyBtn .banh,.cheDo .lvMoi .dailyBtn .ng{width:92px;height:92px}
+.cheDo .lvMoi .dailyBtn b{font-size:16px}
+.cheDo .lvMoi .dailyBtn small{font-size:13px}
+.cheDo .lvMoi .dailyBtn .dRw{margin-left:46px;top:66px;font-size:18px}
+.cheDo .khayBtn .kh{zoom:1.4}
+
+.bbOvl:has(.bepDs) .acts{margin-top:auto}
