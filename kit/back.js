@@ -3,7 +3,9 @@
    Cách làm: giữ sẵn vài mục lịch sử đệm {lpB:1..N}; mỗi lần Back tiêu một mục rồi gọi step(). Chrome bỏ qua mục đệm nếu người chơi chưa chạm trang lần nào,
    nên đệm được nạp lại ở mỗi lần chạm, và không bao giờ nhốt người chơi trong trang.
    Vào game thì trang sảnh nằm ngay phía sau trong lịch sử (đánh dấu up): chưa chạm gì mà Back cũng về sảnh; về sảnh thì lùi lại đúng trang đó, lịch sử không dài thêm.
-   LumaBack.add(fn): lớp riêng của một game, fn trả true nếu đã xử lý. LumaBack.go(url): chuyển trang trong Plaza (kit/scene.js gọi). */
+   Đường đã đi: sessionStorage lpDuong = [{k: chỗ, u: đường dẫn, m: các bảng Plaza đang mở, n: chỗ đứng trong game}], là những nơi nằm phía sau trang này. Đi tới thì thêm, Back thì về mục cuối và mở lại đúng bảng;
+   tới một nơi đã có trong đường thì cắt về đó (không đi vòng tròn); "Về Plaza" thì xóa hết. Bài thử: tools/thu-duong.js, tools/thu-back.js.
+   LumaBack.back(): y hệt nút Back của máy, mọi nút ‹ góc trái gọi hàm này. LumaBack.add(fn): lớp riêng của một game, fn trả true nếu đã xử lý. LumaBack.go(url): chuyển trang trong Plaza (kit/scene.js gọi). */
 (function () {
   'use strict';
   var N = 12, H = window.history, EMBED = window.top !== window, extra = [], depth = 0, skip = null, leaving = false, armed = 0, up = 0;
@@ -30,10 +32,9 @@
   var PAGE = {
     plaza: [
       ['#avPop', hide],
-      ['#dm', function (el) { return tap('[data-a=back]', el); }],                                        // màn chat: đóng menu tin, bỏ trả lời, rồi về danh sách
-      ['#friendsOvl [data-a=back]', function (el) { el.click(); }],                                      // cuộc trò chuyện, thẻ bạn → danh sách
-      ['#fbOvl,#credOvl', function () { return tap('#ltabs [data-tab=settings]'); }],                     // mở từ Cài đặt → về Cài đặt
-      ['.ovl', function (el) { return tap('[data-close]', el); }]
+      ['#dm', function (el) { return tap('[data-a=back]', el); }],                                        // màn chat: đóng menu tin, bỏ trả lời, rồi về chỗ trước
+      ['#friendsOvl [data-a=back]', function (el) { el.click(); }],                                      // thẻ bạn → chỗ trước
+      ['.ovl', function (el) { return tap('[data-close]', el); }]                                         // lùi một bảng (lui() ở plaza.js nhớ các bảng đã qua)
     ],
     fish: [
       ['.rvl:not(.out)', function (el) { var b = el.querySelector('.rvGo'); (b && +getComputedStyle(b).opacity > .5 ? b : el).click(); }],
@@ -41,7 +42,7 @@
       ['#fishDetail', function (el) { return tap('[data-fd-back]', el) || tap('[data-fd-close]', el); }],   // chi tiết mở từ danh sách → về danh sách
       ['#shopGuide', function (el) { return tap('[data-sg-close]', el); }],
       ['.watching', '#watch'],
-      ['.reef:not([data-view=tank])', '.rTabs [data-tab=tank]'],
+      ['.reef', function () { return !!(api.the && api.the()); }],                                       // đổi thẻ trong bể: về chỗ vừa đứng, hết thì về Bể cá (fish.js)
       ['body:not(.dangCua) .reef', '#veCua']                                                            // bể → màn chọn chế độ; ở màn chọn thì về sảnh
     ],
     blocks: [
@@ -53,6 +54,7 @@
     ],
     swim: [
       ['#overlay #backBtn', '#backBtn'],
+      ['#overlay #bdVe', '#bdVe'],                                                                        // bản đồ Hành trình → màn chờ
       ['#overlay #shopBack', '#shopBack'],
       ['#overlay #endPr', '#endPr']
     ],
@@ -60,6 +62,7 @@
       ['#ovl:not(.lvMode)', function (el) { return tap('[data-go=levels]', el); }]
     ],
     poker: [
+      ['#credits.on', '#credClose'],
       ['.modal.on', off],
       ['.panel', function (el) { return tap('.px,#rStay,#onX,#onOk,#frClose,#pHome,#pLeave,#bLeave,#onBack', el); }],
       ['#meEdit,#prof,#checkin,#buyin', hide],
@@ -70,8 +73,9 @@
       ['#seatMenu,#tipPick,#thrCard,#lMenuBox', hide],
       ['#chPan.on', '#chX'], ['#coachP.on', '#coachX'],
       ['#chatP.on,#handsP.on,#miniDrop.on,#raisePanel.on,#tSide.open', off],
-      ['#table', '#tLeave'],                                                                              // hỏi rời bàn
-      ['#pgShop,#pgRank,#pgMini', '#ltabs [data-pg=Home]']
+      ['#table', function () { return window.G && G.tut && G.thoatHoc ? G.thoatHoc() : tap('#tLeave'); }],                                                                              // hỏi rời bàn
+      ['#pgMini', function () { return tap('#ltabs [data-pg=' + (window.G && G.miniTu || 'Home') + ']'); }],
+      ['#pgShop,#pgRank', '#ltabs [data-pg=Home]']
     ],
     sanh3d: [],
     xem: []
@@ -84,10 +88,33 @@
     for (var i = extra.length - 1; i >= 0; i--) if (extra[i]()) return true;
     return layers(PAGE[game]);
   }
+  /* ---------- đường đã đi ---------- */
+  var TEN = { fish: 'Reef', ran: 'Giữ Rạn', blocks: 'Blocks', swim: 'Swim', bonbon: 'Bonbon', poker: 'Card' };
+  function cho(u) { var m = u.pathname.match(/\/(fish|blocks|swim|poker|bonbon)\/(ran\.html)?/); return m ? (m[2] ? 'ran' : m[1]) : /\/xem\.html/.test(u.pathname) ? 'xem' : /\/cai-dat\.html/.test(u.pathname) ? 'cai' : 'sanh'; }
+  var K = cho(location), GOC = new URL(K === 'sanh' ? (game === 'sanh3d' ? '../' : './') : K === 'xem' ? './' : '../', location.href).href;
+  function docD() { try { var d = JSON.parse(ss('lpDuong') || '[]'); return Array.isArray(d) ? d : []; } catch (e) { return []; } }
+  function ghiD(d) { ss('lpDuong', d.length ? JSON.stringify(d.slice(-8)) : null); }
+  function dayNay() {                                                                                     // thêm chính trang này vào đường, kèm các bảng đang mở
+    if (K === 'xem' || K === 'cai') return; var d = K === 'sanh' ? [] : docD().filter(function (x) { return x.k !== K; });
+    var m = ''; try { m = api.bang || (api.layMo ? api.layMo() : ''); } catch (e) {}
+    d.push({ k: K, u: location.pathname + (/[?&]srv=dev/.test(location.search) ? '?srv=dev' : ''), m: m, n: api.dung ? api.dung() : '' }); ghiD(d);
+  }
+  function truoc() {                                                                                      // nơi Back sẽ về khi đã hết lớp trong trang
+    var d = docD(), t = d[d.length - 1];
+    if (t && t.k !== 'sanh') return { k: t.k, url: new URL(t.u, location.href).href, hoi: { title: 'Về game trước?', okText: 'VỀ GAME TRƯỚC' } };
+    if (!t && K === 'ran') return { k: 'fish', url: GOC + 'fish/index.html' };                            // mở thẳng Giữ Rạn: cửa Reef là nhà của nó
+    return { k: 'sanh', url: GOC + 'index.html' };
+  }
   function home() {
-    if (window.G && G.goPlaza) return G.goPlaza();                                                        // Poker: hỏi, đẩy ví lên máy chủ rồi mới rời
-    var url = new URL(game === 'xem' ? 'index.html' : '../index.html', location.href).href;
-    LumaConfirm.leave().then(function (ok) { if (ok) LumaScene.go(url); });
+    var t = truoc();
+    if (window.G && G.goPlaza) return G.goPlaza('', t);                                                   // Poker: hỏi, đẩy ví lên máy chủ rồi mới rời
+    LumaConfirm.leave(t.hoi).then(function (ok) { if (ok) { api.lui = true; LumaScene.go(t.url); } });
+  }
+  function lobbyPage() { return game === 'plaza' || game === 'sanh3d'; }
+  function back() { if (!step()) { if (lobbyPage()) exit(); else home(); } }
+  function nhan() {                                                                                       // nút ‹ ghi tên nơi sắp về
+    var t = truoc(), x = TEN[t.k]; if (!x) return;
+    document.querySelectorAll('a.bxBack[href="../index.html"],a.rnBack,a.rBack[href="../index.html"],#backPlaza').forEach(function (a) { var s = a.querySelector('span'); if (s) s.textContent = x; a.setAttribute('aria-label', 'Quay lại'); });
   }
   function toast(t) {
     var el = $('lpBackT');
@@ -115,27 +142,36 @@
   }
   var KHU = { poker: 'poker', fish: 'reef', blocks: 'blocks', swim: 'runner', bonbon: 'bonbon' };         // tên khu trong Sảnh 3D (STATIONS)
   function go(href) {
-    var u = new URL(href, location.href), lobby = game === 'plaza' || game === 'sanh3d'; leaving = true; setTimeout(function () { leaving = false; }, 9500);
+    var u = new URL(href, location.href), lobby = lobbyPage(), T = cho(u), d;
+    if (api.lui) api.lui = false;                                                                         // đang lùi: mục cuối của đường chính là nơi sắp tới, trang đó tự gỡ mình ra
+    else if (T === 'sanh') ghiD([]);                                                                      // "Về Plaza": sảnh trơn, bắt đầu lại
+    else if (T !== K) { dayNay(); d = docD(); for (var i = 0; i < d.length; i++) if (d[i].k === T) { ghiD(d.slice(0, i)); break; } }
+    leaving = true; setTimeout(function () { leaving = false; }, 9500);
     var vao = KHU[(u.pathname.match(/\/(fish|blocks|swim|poker|bonbon)\//) || [])[1]]; if (vao && ss('lpSanh') === '3d') ss('lpEnter', vao);   // lúc về lướt ra từ đúng khu, kể cả khi vào từ bảng hay từ game khác
     if (lobby && !isLobby(u)) { ss('lpUp', '1'); location.href = u.href; return; }                        // sảnh → game: giữ sảnh phía sau
+    if (T === 'cai') { location.href = u.href; return; }                                                  // trang cài app không có back.js: để trang này ngay phía sau trong lịch sử
     if (!lobby && up && isLobby(u) && !u.search) { toLobby(); setTimeout(function () { location.replace(u.href); }, 2500); return; }
     ss('lpUp', up && !/cai-dat/.test(u.pathname) ? '1' : null); unwind(function () { location.replace(u.href); });
   }
 
-  window.LumaBack = { step: step, add: function (fn) { extra.push(fn); }, go: go, get depth() { return depth; } };
+  /* bang: các bảng của khung nhúng lúc rời trang (kit/bang.js, sanh3d.js ghi); layMo(): plaza.js khai; dung(): game khai đang đứng ở đâu (chuỗi).
+     Trang vừa mở do Back: moLai = các bảng phải mở lại, dungLai = chỗ đứng cũ trong game. */
+  var api = window.LumaBack = { step: step, back: back, add: function (fn) { extra.push(fn); }, go: go, ghi: dayNay, bang: '', lui: false, moLai: '', dungLai: '', ten: function () { return TEN[truoc().k] || 'Plaza'; }, get depth() { return depth; } };
   if (EMBED || window.lpDi || !H || !H.pushState) return;                                                  // lpDi: index.html đang tự chuyển sang Sảnh 3D
 
   depth = (H.state && H.state.lpB) | 0;                                                                   // tải lại trang giữa chừng: giữ đúng vị trí
   if (H.state && H.state.lpB != null) up = H.state.up | 0;
   else { up = ss('lpUp') ? 1 : 0; H.replaceState({ lpB: 0, up: up }, ''); }
   ss('lpUp', null);
+  (function () { var d = docD(); for (var i = 0; i < d.length; i++) if (d[i].k === K) { api.moLai = d[i].m || ''; api.dungLai = d[i].n || ''; return ghiD(d.slice(0, i)); } })();      // về tới nơi đã đi qua, kể cả khi trình duyệt tự lùi
+  if (!lobbyPage()) addEventListener('DOMContentLoaded', nhan);
   fill();
   addEventListener('popstate', function (e) {
     if (skip) return skip();
     var s = e.state; if (!s || s.lpB == null) return;
-    var back = s.lpB < depth; depth = s.lpB;
-    if (!back || leaving) return;
-    if (!step()) { if (game === 'plaza' || game === 'sanh3d') return exit(); home(); }                 // không nạp đệm ở đây: chưa có lần chạm mới thì Chrome sẽ bỏ qua cả dãy đệm
+    var luiLai = s.lpB < depth; depth = s.lpB;
+    if (!luiLai || leaving) return;
+    back();                                                                                             // không nạp đệm ở đây: chưa có lần chạm mới thì Chrome sẽ bỏ qua cả dãy đệm
   });
   if (game === 'plaza' || game === 'sanh3d') document.addEventListener('click', function (e) {                // đổi Sảnh 3D ↔ 2D: thay trang, không chồng lịch sử
     var a = e.target.closest && e.target.closest('a[href]'); if (!a || e.defaultPrevented || a.target === '_blank' || e.ctrlKey || e.metaKey) return;

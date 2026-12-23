@@ -11,7 +11,7 @@
 
   // ================= HỒ SƠ =================
   let ptab = 'me';
-  G.openProf = function (t) { ptab = t || 'me'; $('prof').hidden = false; paintProf(); S('open'); };
+  G.openProf = function (t) { ptab = t || 'me'; if ($('goldP')) $('goldP').remove(); $('prof').hidden = false; paintProf(); S('open'); };
   document.querySelectorAll('#prof .otabs [data-pt]').forEach(b => b.onclick = () => { ptab = b.dataset.pt; paintProf(); S('tap'); });
   $('pfClose').onclick = () => { $('prof').hidden = true; };
   // ví ở góc trên: bấm dòng nào hiện chú thích dòng đó

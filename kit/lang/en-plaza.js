@@ -214,7 +214,6 @@ LpLang.add({
   "Vừa online": "Just came online",
   "Vừa offline": "Just went offline",
   "Chưa có tin nhắn. Gửi lời chào nhé.": "No messages yet. Say hello.",
-  "Quay lại": "Back",
   "Nhắn tin…": "Message…",
   "Gửi": "Send",
   "Đang online": "Online",

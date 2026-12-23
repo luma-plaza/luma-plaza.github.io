@@ -160,7 +160,7 @@
     LumaReward.show({ title: msg, name: c.name, art: art(c, true), tier: c.tier, quiet: true });
     A.paintLobby(); if (G.reskin) G.reskin(); refresh();
   }
-  function fail(e) { if (/vàng/.test(e || '') && G.needGold) { closeDet(); G.needGold(e); } else LP.toast(e); }
+  function fail(e) { if (/vàng/.test(e || '') && G.needGold) { const c = detC; closeDet(); G.needGold(e, c && (() => openDet(c))); } else LP.toast(e); }
   const oldSrv = e => /Không có món này|Không có bộ này|thao tác lạ/.test(e || '');
   async function buy(c) {
     const b = $('shBuy'); if (b) b.disabled = true;

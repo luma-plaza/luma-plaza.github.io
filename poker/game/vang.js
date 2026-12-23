@@ -100,22 +100,23 @@
   function plazaUrl(openTab) {
     return openTab ? '../index.html?open=' + encodeURIComponent(openTab) : '../index.html';
   }
-  async function goPlaza(openTab) {
+  async function goPlaza(openTab, ve) {                              // ve: nơi sẽ về khi bấm Back (kit/back.js); không có thì về thẳng sảnh
     if (typeof openTab !== 'string') openTab = '';                 // gắn thẳng làm onclick thì tham số là sự kiện bấm
     if (openTab && window.LumaBang) {                               // Nhiệm vụ, Cài đặt: mở bảng ngay trên Card. Đẩy ví lên trước để bảng không kéo số cũ về
       A.saveW(true); S('open');
       if (on()) await Promise.race([push().catch(() => {}), new Promise(r => setTimeout(r, 1500))]);
       return LumaBang.open(openTab);
     }
-    if (window.LumaConfirm && !(await LumaConfirm.leave())) return; // ở bàn thì hỏi và trả chip về ví; ở sảnh thì đi thẳng
+    if (window.LumaConfirm && !(await LumaConfirm.leave(ve && ve.hoi))) return; // ở bàn thì hỏi và trả chip về ví; ở sảnh thì đi thẳng
     A.saveW(true);
     S('open'); LP.buzz('light'); LP.ls.set('lpPlazaSeen', '1');
     // đã đăng nhập: đẩy chênh lệch ví lên VAULT trước khi rời (tối đa 2,5 giây), nếu không Plaza kéo ví cũ về và mất phần vừa thắng
     const sent = on() ? Promise.race([push().catch(() => {}), new Promise(r => setTimeout(r, 2500))]) : null;
-    LumaScene.go(plazaUrl(openTab), { wait: sent });     // màn lá bài phủ trong lúc chờ (kit/scene.js)
+    if (ve && ve.url) LumaBack.lui = true;
+    LumaScene.go(ve && ve.url || plazaUrl(openTab), { wait: sent });     // màn lá bài phủ trong lúc chờ (kit/scene.js)
   }
   G.goPlaza = goPlaza;
-  if ($('backPlaza')) $('backPlaza').onclick = () => goPlaza();
+  if ($('backPlaza')) $('backPlaza').onclick = () => LumaBack.back();
   if ($('lGoPlaza')) $('lGoPlaza').onclick = () => goPlaza();
   if ($('setGoPlaza')) $('setGoPlaza').onclick = () => { LP.close('settings'); goPlaza('settings'); };
 
@@ -164,7 +165,7 @@
   if ($('evRules')) {
     $('evRules').onclick = () => { S('open'); renderRules('basic'); LP.open('rulesModal'); };
     $('rlTabs').querySelectorAll('button').forEach(x => x.onclick = () => { S('tap'); renderRules(x.dataset.rt); });
-    if ($('rlTut')) $('rlTut').onclick = () => { S('tap'); LP.close('rulesModal'); G.startTut && G.startTut(0); };
+    if ($('rlTut')) $('rlTut').onclick = () => { S('tap'); LP.close('rulesModal'); G.hocTuLuat = true; G.startTut && G.startTut(0); };
     $('rlX').onclick = $('rlClose').onclick = () => { S('tap'); LP.close('rulesModal'); };
     $('rulesModal').addEventListener('click', e => { if (e.target.id === 'rulesModal') LP.close('rulesModal'); });
   }
@@ -176,8 +177,9 @@
     spend(n, why) { const e = ECO.spendGold(W(), n); if (e) return false; A.saveW(); A.paintLobby(); return true; }
   };
 
+  let veMon = null;      // bảng Vàng mở vì thiếu Vàng khi mua: đóng lại thì về đúng món đang xem
   function open(reason) {
-    if ($('goldP')) $('goldP').remove();
+    if ($('goldP')) $('goldP').remove(); else veMon = null;
     const w = W();
     const packs = ECO.EXCHANGE.map(x => `<button class="gx${w.gold >= x.gold ? '' : ' poor'}" data-x="${x.id}"><span><i class="goldI"></i>${x.gold}</span><em>→</em><b><i class="chipI"></i>${fmt(x.chips)}</b></button>`).join('');
     const left = Math.max(0, ECO.SELL_DAY - sold());
@@ -193,7 +195,7 @@
       <div class="gway"><i class="goldI"></i><div><b>Nhiệm vụ &amp; Thành tích Poker</b><small>Chơi ván, thắng pot và vào top Sit &amp; Go để nhận thêm vàng ngay trong Poker</small></div></div>
       <button class="gway plaza" id="gpPlaza"><i class="plz"></i><div><b>Ra sảnh LUMA Plaza</b><small>Điểm danh 7 ngày, đăng nhập Google &amp; khám phá các game khác</small></div></button>`);
     p.id = 'goldP'; p.classList.add('goldP'); S('open');
-    $('gpX').onclick = () => { p.remove(); S('tap'); };
+    $('gpX').onclick = () => { p.remove(); S('tap'); const ve = veMon; veMon = null; if (ve) ve(); };
     p.querySelectorAll('[data-x]').forEach(b => b.onclick = async () => {
       const id = b.dataset.x, x = ECO.EXCHANGE.find(e => e.id === id);
       if (on()) {
@@ -246,7 +248,7 @@
   }
   G.openGold = open;
   // thiếu vàng ở đâu đó (mua trang trí, VIP): mở bảng với lý do
-  G.needGold = msg => open((msg || 'Không đủ vàng') + '. Xem cách kiếm thêm bên dưới.');
+  G.needGold = (msg, ve) => { open((msg || 'Không đủ vàng') + '. Xem cách kiếm thêm bên dưới.'); veMon = ve || null; };
   $('lGold').onclick = e => { e.stopPropagation(); S('tap'); open(); };
 
   // ví cũ có Ngọc: báo một lần đã đổi sang chip

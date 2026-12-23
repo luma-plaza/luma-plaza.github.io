@@ -126,9 +126,8 @@
   async function boVan() { if (await LumaConfirm.lose({title: 'Bỏ ván này?', okText: 'CHỌN MÀN'})) moChon(); }
   const dangVan = () => !!g && g.st === 'play' && (manNay() === 'choi' || manNay() === 'dung');
   if (window.LumaConfirm) LumaConfirm.risk(() => dangVan() ? {lines: ['Ván đang chơi sẽ mất, chưa được Vàng.']} : null);
-  const veReef = () => { if (window.LumaScene) LumaScene.go('index.html'); else location.href = 'index.html'; };
-  function lui() { const m = manNay(); if (m === 'choi') { if (g && g.st === 'play') tamDung(); } else if (m === 'dung') boVan(); else if (m === 'het') moChon(); else veReef(); return true; }
-  if (window.LumaBack) LumaBack.add(lui); $('lui').onclick = lui; $('dung').onclick = tamDung;
+  function lui() { const m = manNay(); if (m === 'choi') { if (g && g.st === 'play') tamDung(); } else if (m === 'dung') boVan(); else if (m === 'het') moChon(); else return false; return true; }      // ở màn chọn: kit/back.js đưa về nơi đã đi vào (cửa Reef, Nhiệm vụ…)
+  if (window.LumaBack) LumaBack.add(lui); $('lui').onclick = () => { if (window.LumaBack) LumaBack.back(); }; $('dung').onclick = tamDung;
   document.addEventListener('visibilitychange', () => { if (document.hidden) tamDung(); }); addEventListener('blur', () => { if (document.hidden) tamDung(); }); addEventListener('pagehide', tamDung); addEventListener('lumabang', e => { if (e.detail) tamDung(); else { opt.calm = !!prefs().calm; hienVang(); } });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !LumaConfirm.isOpen() && manNay() !== 'chon') lui(); }); addEventListener('storage', () => { hienVang(); opt.calm = !!prefs().calm; });
 

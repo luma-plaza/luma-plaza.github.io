@@ -94,7 +94,7 @@ function showPause() {
   overlay('<h2>Tạm dừng</h2>' + settingsHtml() + '<button class="btnGold" id="goBtn">TIẾP TỤC</button>' + (S.g && S.g.daily ? '' : S.g && S.g.practice ? '<button class="btnGhost" id="endPr">Kết thúc tập luyện</button>' : '<button class="btnGhost" id="reBtn">Chơi lại từ đầu</button>') + '<a class="btnGhost" href="../index.html">Về Plaza</a>');
   $('goBtn').onclick = () => { overlay(''); S.mode = 'play'; S.last = 0; unlock(); musicSet(true); };
   if ($('reBtn')) $('reBtn').onclick = () => LumaConfirm.lose({title: 'Chơi lại từ đầu?', okText: 'CHƠI LẠI'}).then(ok => { if (ok) S.start(); });
-  if ($('endPr')) $('endPr').onclick = () => { S.g = null; S.mode = 'ready'; showReady(); };
+  if ($('endPr')) $('endPr').onclick = () => { S.g = null; showPractice(); };      // về lại danh sách bài tập
 }
 const DEATH_TIP = {
   coral: ['San hô', 'San hô thấp: vuốt lên để NHẢY qua, hoặc đổi làn.'],

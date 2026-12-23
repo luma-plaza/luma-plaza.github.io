@@ -841,16 +841,18 @@
       `<span class="dRw">${con ? `+${D.VANG[2]}<i class="goldDot"></i>` : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'}</span></button>`;
   }
   function showDau() {
-    const t = D.chuan(save.dau), con = D.conTran(save, todayIso()); mucDau = t.muc;
+    const t = D.chuan(save.dau), con = D.conTran(save, todayIso()), dang = g && g.dau && !g.over; mucDau = t.muc;
     moBang(`<div class="kDau"><b>Đấu đầu bếp</b><small>Cùng một bàn, mỗi bên ${D.LUOT} nước, điểm cao hơn thì thắng</small></div><div class="bepDs">` +
       BEP.map((b, i) => `<button class="bepO" data-muc="${i}" aria-pressed="${i === mucDau}"><i class="ng" ${anhBep(b.av)}></i><span class="dTx"><b>${b.ten}</b><small>${b.muc}</small>${t.w[i] + t.l[i] ? `<small>${`Thắng ${t.w[i]} · Thua ${t.l[i]}`}</small>` : ''}</span><span class="dRw">+${D.VANG[i]}<i class="goldDot"></i></span></button>`).join('') +
-      `</div><div class="sub">${con ? `Còn ${con} trận có Vàng hôm nay` : 'Hết trận có Vàng hôm nay, đấu cho vui nhé'}</div><div class="acts"><button class="gold" data-go="vaobep">VÀO BẾP</button></div>`, 'Chế độ', showModes);
+      `</div><div class="sub">${con ? `Còn ${con} trận có Vàng hôm nay` : 'Hết trận có Vàng hôm nay, đấu cho vui nhé'}</div><div class="acts">${dang ? '<button class="gold" data-go="close">CHƠI TIẾP</button><button class="btnGhost" data-go="vaobep">TRẬN MỚI</button>' : '<button class="gold" data-go="vaobep">VÀO BẾP</button>'}</div>`, 'Chế độ', showModes);
   }
   // khung chung của các màn phủ kín: nút về, logo, ví, khay kẹo
+  let tuBan = false;                                  // bản đồ mở bằng nút Chọn màn lúc đang ở bàn: Back và nút ‹ về lại bàn
   function moBang(html, ten, ve) {
+    tuBan = false; if (!ve) ten = window.LumaBack && LumaBack.ten ? LumaBack.ten() : ten;
     const o = $('ovl'); o.classList.add('lvMode', 'khayMode'); o.classList.remove('kq', 'cheDo'); Mus('map'); Sac(1, 500, 1);
     o.innerHTML = `<div class="lvTop"><a class="bxBack" href="${ve ? '#che-do" role="button" data-ve="1' : '../index.html'}" aria-label="${ve ? 'Về màn chọn chế độ' : 'Về LUMA Plaza'}"><svg class="pzI" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg><span>${ten}</span></a><img class="lvLogo" src="img/logo.webp?v=1" alt="LUMA BONBON" width="640" height="180"><div class="bbGold" title="Vàng chung toàn Plaza"><i class="goldDot"></i><span class="so" data-noi18n>${fmt(readWallet().gold)}</span></div></div><div class="lvHero" aria-hidden="true"></div>` + html;
-    o.hidden = false; const v = o.querySelector('[data-ve]'); if (v) v.onclick = e => { e.preventDefault(); ve(); };
+    o.hidden = false; const v = o.querySelector('[data-ve]'); if (v) v.onclick = e => { e.preventDefault(); if (tuBan) tiepBan(); else ve(); };
     return o;
   }
 
@@ -1259,15 +1261,15 @@
     else if (go === 'levels') showLevels(); else if (go === 'modes') showModes();
     else if (go === 'close') tiepBan();
   });
-  function tiepBan() { if (g && g.over) showModes(); else { $('ovl').hidden = true; Mus('play'); if (!busy) hud(); } }
+  function tiepBan() { tuBan = false; if (g && g.over) showModes(); else { $('ovl').hidden = true; Mus('play'); if (!busy) hud(); } }
   // rời bàn ra bản đồ: ván vừa xong thì đợi bảng kết quả, đừng để bảng đè lên bản đồ
-  const raBanDo = e => { if (e) e.preventDefault(); if (!$('ovl').hidden) return; if (!g || !g.over) lvIndex < 0 && g && !g.lv.trial ? showModes() : showLevels(); };
-  $('btnLevels').addEventListener('click', raBanDo); $('btnMap').addEventListener('click', raBanDo);
+  const raBanDo = e => { if (e) e.preventDefault(); if (!$('ovl').hidden) return; if (!g || !g.over) g && g.cd ? showKhay() : g && g.dau ? showDau() : lvIndex < 0 && g && !g.lv.trial ? showModes() : showLevels(); };
+  $('btnLevels').addEventListener('click', e => { if (!$('ovl').hidden) return; raBanDo(e); if ($('ovl').hidden) return; tuBan = true; const v = $('ovl').querySelector('.bxBack'); if (v) { v.setAttribute('aria-label', 'Quay lại'); v.querySelector('span').textContent = ''; } }); $('btnMap').addEventListener('click', raBanDo);
   addEventListener('lumabang', e => { bangMo = !!e.detail; if (!e.detail) showGold(); });                  // vừa mua hay nhận Vàng trong bảng Plaza
   // đang có gì để mất (kit/confirm.js): đã đi ít nhất một nước và màn chưa tính kết quả xong
   // rời game thì ván dở được giữ lại nên không mất gì; bỏ ván (chơi lại, sang màn khác) mới mất
   LumaConfirm.risk(roi => !g || g.lv.trial || g.cd || !g.movesUsed || g.over || (roi && daGiu()) ? null : {lines: ['Màn đang chơi sẽ bị bỏ, đi lại từ đầu.']});
-  LumaBack.add(() => { if (!$('ovl').hidden) { if (!$('ovl').classList.contains('khayMode')) return false; showModes(); return true; } raBanDo(); return true; });      // nút Back của điện thoại: đang chơi → bản đồ màn (bàn vẫn giữ)
+  LumaBack.add(() => { if (!$('ovl').hidden) { if (tuBan) { tiepBan(); return true; } if (!$('ovl').classList.contains('khayMode')) return false; showModes(); return true; } raBanDo(); return true; });      // nút Back của điện thoại: đang chơi → bản đồ màn (bàn vẫn giữ)
   $('btnRestart').addEventListener('click', () => { if (!busy) LumaConfirm.lose({title: 'Chơi lại từ đầu?', okText: 'CHƠI LẠI'}).then(ok => { if (ok) restart(); }); });
   $('btnHint').addEventListener('click', () => { if (busy || !g || g.over || toiMay()) return; if (g.cd) return goiYCau(); hintMove = goiYNuoc(); if (hintMove) hintMove.forced = true; Snd('hint'); });
   const nuocCuu = () => {

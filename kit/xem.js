@@ -17,7 +17,7 @@
   L.EM.forEach(function (e, k) { var b = document.createElement('button'); b.type = 'button'; b.textContent = e; b.setAttribute('aria-label', 'Thả cảm xúc'); b.onclick = function () { send({ t: 'em', k: k }); }; $('em').appendChild(b); });
   function send(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
   function cap(a, b, btn) { $('cap').hidden = !a; $('c1').textContent = a || ''; $('c2').textContent = b || ''; $('c3').hidden = !btn; }
-  function leave() { stop = true; if (ws) ws.close(1000); LumaScene.go(new URL('index.html', location.href).href); }
+  function leave() { stop = true; if (ws) ws.close(1000); LumaBack.back(); }
   $('x').onclick = $('c3').onclick = leave;
   function people(n) { $('nw').innerHTML = L.EYE + '<b data-noi18n>' + n + '</b>'; }
   function place(ng, s) {

@@ -76,7 +76,7 @@ Thay ô Đấu trường hiện tại (`zone-arena.webp`, trạng thái "Sắp m
 
 ## 6. Dự phòng (bắt buộc)
 
-Giữ nguyên sảnh 2D hiện tại làm **"Chế độ nhẹ"**. Dùng khi máy không có WebGL2, bật tiết kiệm pin, "Giảm chuyển động", tải 3D lỗi, hoặc Sếp chọn trong Cài đặt. Không xóa mã 2D.
+Giữ nguyên sảnh 2D. **Luật hiện hành (Sếp chốt 23/12)**: mở game luôn vào Sảnh 3D, kể cả khi máy bật tiết kiệm dữ liệu. Ở 2D khi: người chơi tự chọn trong Cài đặt, mục đồ họa (nhớ ở `localStorage.lpSanh2d`), hoặc máy không có WebGL2; 3D tải kẹt thì tạm sang 2D, lần sau vẫn thử lại 3D. Sảnh 3D không đặt nút sang 2D ở ngoài; Sảnh 2D giữ nút 3D. Không xóa mã 2D.
 
 ## 7. Cách làm (4 mốc, mỗi mốc chạy được và xem được)
 

@@ -159,9 +159,10 @@
     document.querySelectorAll('.auth').forEach(e => e.textContent = C.author);
     document.querySelectorAll('.verS').forEach(e => e.textContent = 'Phiên bản ' + C.version + (C.build ? ' · ' + C.build : ''));
     document.querySelectorAll('.appName').forEach(e => e.textContent = C.name);
-    LP.openCredits = e => { if (e && e.preventDefault) e.preventDefault(); LP.close('settings'); LP.open('credits'); };
+    let tuCaiDat = false;      // mở từ Cài đặt thì đóng là về Cài đặt
+    LP.openCredits = e => { if (e && e.preventDefault) e.preventDefault(); tuCaiDat = $('settings').classList.contains('on'); LP.close('settings'); LP.open('credits'); };
     document.querySelectorAll('[data-credits]').forEach(b => b.onclick = LP.openCredits);
-    if ($('credClose')) $('credClose').onclick = () => LP.close('credits');
+    if ($('credClose')) $('credClose').onclick = () => { LP.close('credits'); if (tuCaiDat) LP.open('settings'); tuCaiDat = false; };
   }
 
   // ---------- góp ý (máy chủ server/src/inbox.js) ----------

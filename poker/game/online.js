@@ -492,6 +492,9 @@
     inp.oninput = () => { inp.value = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); };
     setTimeout(() => inp.focus({ preventScroll: true }), 100);
     p.querySelector('#onX').onclick = () => { p.remove(); S('tap'); };
+    // chạm ra ngoài là đóng hộp, không bấm xuyên xuống sảnh (trước đây vào bàn rồi mà hộp vẫn treo)
+    const ngoai = e => { if (!p.isConnected) return removeEventListener('click', ngoai, true); if (p.contains(e.target) || !e.isTrusted) return; e.preventDefault(); e.stopPropagation(); p.remove(); removeEventListener('click', ngoai, true); };
+    addEventListener('click', ngoai, true);
     const go = async () => {
       const c = inp.value.toUpperCase();
       if (!/^[A-Z0-9]{6}$/.test(c)) { LP.toast('Mã có 6 chữ.'); inp.focus(); return; }

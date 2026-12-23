@@ -1079,6 +1079,7 @@
     S('levelup'); LP.toast('Xong 4 bài hướng dẫn! Nhận thưởng ở Nhiệm vụ trong Plaza.', 3600); toLobby();
   }
   G.startTut = startTut;
+  G.thoatHoc = () => { const lui = G.hocTuLuat; G.hocTuLuat = false; toLobby(); if (lui) LP.open('rulesModal'); return true; };      // Back lúc đang học: về Luật chơi nếu mở từ đó
   // A5: thẻ kết ván ở vùng ngón cái: thắng/thua bao nhiêu, bằng tay gì, pot, lỗi lớn nhất (nếu có dùng AI Tool). Chạm VÁN TIẾP hoặc tự qua sau vài giây.
   // dòng "điểm Rank vừa được/mất" ở thẻ kết ván và cuối giải
   const rankLine = () => { const g = G.rankGain; return g == null ? '' : `<span class="heR" aria-label="Điểm rank">${G.rank.huy(heroRk(), 'nho')}<b${g < 0 ? ' class="tru"' : ''} data-noi18n>${(g < 0 ? '−' : '+') + Math.abs(g).toLocaleString()}</b></span>`; };

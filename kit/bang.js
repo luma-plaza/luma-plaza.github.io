@@ -1,6 +1,6 @@
 /* LUMA PLAZA — mở bảng của sảnh (Nhiệm vụ, Cài đặt, Bạn bè, tin nhắn…) ngay trên game, không rời ván.
    Dùng đúng trang sảnh 2D nhúng trong khung trong suốt (?embed=1), giống Sảnh 3D. Khung chỉ nạp khi mở, đóng là gỡ.
-   LumaBang.open('events'|'settings'|'friends'|'board'|'vault'|'shop'|'checkin'|'profile'|'feedback'|'credits'|'chat:<MÃ BẠN>')
+   LumaBang.open('events'|'settings'|'friends'|'board'|'vault'|'shop'|'checkin'|'profile'|'feedback'|'credits'|'chat:<MÃ BẠN>'|'mo:<các bảng LumaBack ghi>')
    Game đứng yên khi bảng mở (LumaConfirm.isOpen trả true). Sự kiện 'lumabang' (detail: true mở, false đóng) để game thời gian thực tự bật tạm dừng.
    Nạp sau kit/confirm.js và kit/friends-live.js. */
 (function () {
@@ -48,7 +48,7 @@
     else if (m.nav) {                                                                                        // "Chơi" ở nhiệm vụ, "Vào cùng" ở bạn bè…
       var d = dir(m.nav), day = dir(location.pathname); if (d && d === day && !new URL(m.nav).search) return close();
       var xem = /\/xem\.html/.test(m.nav), url = m.nav; close(true);                                        // đóng bảng trước để hộp hỏi hiện lên trên game
-      LumaConfirm.leave(xem ? { kicker: 'XEM BẠN CHƠI', title: 'Vào xem bạn chơi?', okText: 'VÀO XEM' } : d ? { title: d === day ? 'Sang bàn khác?' : 'Sang game khác?', okText: 'SANG LUÔN' } : {}).then(function (ok) { if (ok) LumaScene.go(url); else apDung(); });
+      LumaConfirm.leave(xem ? { kicker: 'XEM BẠN CHƠI', title: 'Vào xem bạn chơi?', okText: 'VÀO XEM' } : d ? { title: d === day ? 'Sang bàn khác?' : 'Sang game khác?', okText: 'SANG LUÔN' } : {}).then(function (ok) { if (ok) { if (window.LumaBack) LumaBack.bang = m.mo || ''; LumaScene.go(url); } else apDung(); });
     }
   });
   addEventListener('DOMContentLoaded', function () {
@@ -56,5 +56,6 @@
     if (window.LumaBack && LumaBack.add) LumaBack.add(function () { if (!el) return false; var w = fr.contentWindow; if (!(w && w.LumaBack && w.LumaBack.step())) close(); return true; });
     if (window.LumaFriendsLive) { LumaFriendsLive.api.all = function () { open('friends'); }; LumaFriendsLive.api.chat = function (c) { open('chat:' + c); }; }
   });
+  addEventListener('load', function () { if (window.LumaBack && LumaBack.moLai) open('mo:' + LumaBack.moLai); });      // lùi từ game khác, trang xem hoặc trang cài app về: mở lại đúng bảng đã đi ra
   window.LumaBang = { open: open, close: close, get on() { return !!el; } };
 })();

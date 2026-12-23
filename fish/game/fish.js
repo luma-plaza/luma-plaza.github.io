@@ -603,8 +603,9 @@
     decor = true;
     document.querySelector('[data-tab=shop]').click();
   };
-  $('stock').onclick = () => { decor = false; renderPanel(); };
-  $('objects').onclick = () => { decor = true; renderPanel(); };
+  const doiHang = d => { if (decor === d) return; const n = duong.length; if (n && duong[n - 1][0] === 'shop' && duong[n - 1][1] === d) duong.pop(); else nhoCho(); decor = d; renderPanel(); };
+  $('stock').onclick = () => doiHang(false);
+  $('objects').onclick = () => doiHang(true);
 
   async function expandTank() {
     const c0 = A.nextSlotCost(st.tanks[st.activeTank].slots), g0 = readWallet().gold;
@@ -621,9 +622,18 @@
     renderAll();
   }
 
+  // Bể cá là thẻ chính: bấm thẻ dưới đáy rồi Back thì về bể. Đi từ thẻ này sang thẻ kia bằng nút trong trang (Đơn hàng → Cửa hàng) hay đổi Cá giống ↔ Trang trí thì Back về đúng chỗ vừa đứng.
+  let duong = [];
+  const nhoCho = () => { duong.push([tab, decor, $('panelBody').scrollTop]); };
+  function luiThe() {
+    if (document.body.classList.contains('dangCua') || (tab === 'tank' && !duong.length)) return false;
+    const t = duong.pop() || ['tank', decor, 0]; tab = t[0]; decor = t[1];
+    document.querySelectorAll('.rTabs [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+    renderPanel(); $('panelBody').scrollTop = t[2]; return true;
+  }
   document.querySelectorAll('.rTabs [data-tab]').forEach(btn => {
     btn.addEventListener('click', () => {
-      tab = btn.dataset.tab;
+      duong = []; tab = btn.dataset.tab;
       document.querySelectorAll('.rTabs [data-tab]').forEach(b => b.classList.toggle('on', b === btn));
       renderPanel();
     });
@@ -858,6 +868,7 @@
     if (btn.dataset.goto) { const to = A.tankById(btn.dataset.goto); if (st.tanks[to.id].owned) sangBe(to.id); else document.querySelector('[data-tank=' + to.id + ']').click(); return; }
     if (btn.dataset.shopGuide) { showShopGuide(0); return; }
     if (btn.dataset.go) {
+      if (tab !== 'tank') nhoCho();
       decor = false;
       tab = btn.dataset.go;
       document.querySelectorAll('.rTabs [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
@@ -908,7 +919,9 @@
   $('cuaNuoi').onclick = () => { if (cua.className) return; tieng('quay'); vaoBe(); };
   $('cuaRan').onclick = () => { if (!cua.className) LumaScene.go('ran.html'); };
   $('veCua').onclick = e => { e.preventDefault(); if (!window.LumaXem) moCua(); };
-  if (window.LumaXem || MAU || /[?&]vao=be/.test(location.search)) vaoBe(true); else moCua();
+  if (window.LumaBack) LumaBack.the = luiThe;
+  if (window.LumaBack) LumaBack.dung = () => document.body.classList.contains('dangCua') ? '' : 'be';      // sang game khác rồi lùi về thì đứng lại đúng trong bể
+  if (window.LumaXem || MAU || /[?&]vao=be/.test(location.search) || window.LumaBack && LumaBack.dungLai === 'be') vaoBe(true); else moCua();
   ensureDetailEl().hidden = true;   // tạo sẵn để kit/look.js theo dõi được và làm mờ cảnh phía sau khi bảng mở
   doTick();
   if (MAU) { document.querySelector('[data-tab=shop]').click(); toast('Bản thử: mua Cá Koi, lớn trong 36 giây. Không đụng bể và ví thật.', 6000); }

@@ -91,6 +91,7 @@
     let u; try { u = new URL(a.getAttribute('href'), location.href); } catch (x) { return; }
     if (u.origin !== location.origin || (u.pathname !== gm[1] && u.pathname !== gm[1] + 'index.html')) return;
     e.preventDefault(); e.stopPropagation();
+    if (a.matches('.bxBack,.rnBack,.rBack') && window.LumaBack && window.top === window) return LumaBack.back();      // nút ‹ là nút Back; "Về Plaza" trong bảng thì về thẳng sảnh
     const bang = u.searchParams.get('open'); if (bang && window.LumaBang) return LumaBang.open(bang);      // ?open=settings…: mở bảng ngay trên game, không rời đi
     leave().then(ok => { if (ok) { if (window.LumaScene) LumaScene.go(u.href); else location.href = u.href; } });
   }, true);

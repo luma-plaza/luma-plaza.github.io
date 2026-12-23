@@ -1,7 +1,17 @@
 # Làm lại đường vào ra: Back luôn về đúng chỗ trước đó
 
 Sếp giao 23/12/2026: "Check toàn bộ plaza, các game, làm lại phần ra vào. Mọi chỗ cần có thể back ra chỗ trước đó. Tính toán ra vào thật logic ở mọi chỗ."
-Trạng thái: mới đọc mã và dò lỗi, **chưa sửa gì trong game**. Hướng làm dưới đây là đề xuất của Claude, Sếp chưa duyệt.
+Trạng thái: **đã làm xong trong `lpz-v372`, `lp-v165`** (nhánh `reef-cuu-ho`). Hai mục "Gốc của lỗi" và "Chỗ lùi sai" bên dưới là hiện trạng TRƯỚC khi sửa.
+
+## Luật đang chạy
+
+- Đường đã đi: `sessionStorage.lpDuong` = `[{k,u,m,n}]` (chỗ, đường dẫn, các bảng Plaza đang mở, chỗ đứng trong game). Lõi ở `kit/back.js` (`cho`, `dayNay`, `truoc`, `home`). Đi tới thì thêm, tới chỗ đã có thì cắt, về sảnh thì xóa hết.
+- Back của máy, nút ‹, nút X của bảng Plaza: cùng lùi MỘT bước. Thẻ ở thanh dưới bắt đầu lại từ sảnh. "Về Plaza" trong bảng tạm dừng về thẳng sảnh.
+- Nút ‹ ở màn đầu của game ghi tên nơi sắp về (Plaza, Blocks…); trong ván chỉ còn mũi tên và bấm là tạm dừng.
+- Rời trang khi bảng đang mở thì lúc quay lại bảng tự mở lại (sảnh 2D, Sảnh 3D, trong game qua `kit/bang.js`).
+- Game mới: khai `LumaBack.add(fn)` cho lớp trong game (trả `true` nếu đã lùi); cần nhớ chỗ đứng thì đặt `LumaBack.dung` (hàm trả chuỗi) và đọc `LumaBack.dungLai` lúc mở.
+- "Ra sảnh LUMA Plaza" trong bảng Vàng của Card là về sảnh, `thu-duong` báo SAI ở đó là đúng ý.
+- Kiểm: `node tools/thu-back.js <mục> [lệch-cổng]` (49 mục, chạy 3 đến 5 mục cùng lúc), `HAN=100 node tools/thu-duong.js <mục> <lệch-cổng>` để dò thêm (hết giờ nghĩa là chưa đi hết).
 
 ## Gốc của lỗi (đọc mã)
 

@@ -517,3 +517,7 @@ html body :is(a.bxBack,a.rnBack,a.rBack,#backPlaza) .pzI{width:26px!important;he
 html body :is(a.bxBack,a.rnBack,a.rBack,#backPlaza) span{background:none!important;color:inherit!important;-webkit-text-fill-color:currentColor!important;font:inherit!important;letter-spacing:inherit!important;filter:none!important;padding:0!important}
 html body :is(a.bxBack,a.rnBack,a.rBack,#backPlaza) span::before{display:none!important}
 html body :is(a.bxBack,a.rnBack,a.rBack,#backPlaza):active{transform:scale(.94)}
+
+/* Nút ‹ trong game là nút Back: chỉ ghi tên nơi sắp về (Plaza, Blocks…) khi đang ở màn chờ, trong ván chỉ còn mũi tên */
+html body:not(:has(.mChip,#caChon)) :is(a.bxBack,a.rnBack)[href="../index.html"]:not(#_):not(#__):not(#___) span{display:none!important}
+html body #ovl a.bxBack[href="../index.html"]:not(#_):not(#__):not(#___) span{display:inline!important}

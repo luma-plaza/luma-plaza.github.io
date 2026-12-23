@@ -671,7 +671,7 @@ addEventListener('message', e => {
   else if (m.closed) closePanel();
   else if (m.tour) { closePanel(); setTimeout(startTour3d, 350); }
   else if (typeof m.guide === 'number') paintGuideGem();
-  else if (m.nav) LumaScene.go(m.nav);      // kit/back.js ghi khu sắp vào để lúc về lướt ra đúng chỗ
+  else if (m.nav) { LumaBack.bang = m.mo || ''; LumaScene.go(m.nav); }      // kit/back.js ghi khu sắp vào để lúc về lướt ra đúng chỗ
   else if (m.hud) {
     const h = m.hud, k = JSON.stringify(h); if (k === hudKey) return;
     const old = hudKey ? JSON.parse(hudKey) : null; hudKey = k;
@@ -688,6 +688,8 @@ addEventListener('message', e => {
   }
 });
 if (MOBANG) { Q.delete('open'); Q.delete('chat'); history.replaceState(history.state, '', location.pathname + (String(Q) ? '?' + Q : '')); openPanel(MOBANG); }
+// lùi từ game về: bay ra tới giữa phòng rồi mở lại đúng bảng đã đi ra; người chơi đã tự làm việc khác thì thôi
+if (LumaBack.moLai && !MOBANG) { const doi = setInterval(() => { if (mode === 'out') return; clearInterval(doi); if (mode === 'idle') openPanel('mo:' + LumaBack.moLai); }, 80); }
 panel.src = '../index.html?embed=1&lobby=2d' + (/[?&]srv=dev/.test(location.search) ? '&srv=dev' : '');
 // thông báo bạn bè (kit/friends-live.js): mở bảng ngay trong phòng 3D, không chuyển trang
 if (window.LumaFriendsLive) { LumaFriendsLive.api.all = () => openPanel('friends'); LumaFriendsLive.api.chat = c => openPanel('chat:' + c); }

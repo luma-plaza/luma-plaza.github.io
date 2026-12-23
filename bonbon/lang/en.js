@@ -148,6 +148,7 @@ LpLang.add({
   "Hết giờ!": "Time's up!",
   "Chạm để bắt đầu": "Tap to start",
   "Chạm để chơi tiếp": "Tap to continue",
+  "TRẬN MỚI": "NEW MATCH",
   "Ghép 4, 5 viên được thêm giây": "Match 4 or 5 for extra seconds",
   "Mở hộp quà được thêm 2 lượt": "Open a gift box for 2 extra moves",
   "Sang Giờ vàng?": "Switch to Golden Minute?",
