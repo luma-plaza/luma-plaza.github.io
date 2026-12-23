@@ -675,7 +675,7 @@ html body .ltop .purse span::before{content:'';position:absolute;inset:-5px -8px
 html body .frDet .frBack{min-width:44px;min-height:44px;width:44px;height:44px;font-size:30px;line-height:1;display:grid;place-items:center;padding:0;border-radius:50%;text-transform:none}
 
 /* xem bạn chơi: con mắt ở hàng bạn bè, công tắc cho xem ở cuối danh sách */
-html body .frEye,html body .frSee{background:none!important;box-shadow:none!important}
+html body .frEye,html body .frSee{background:none!important;box-shadow:none!important}html body .frEye:not(#_#_#_#_)::before,html body .frEye:not(#_#_#_#_)::after{content:none!important}
 html body .frEye{width:44px;height:44px;min-width:44px;padding:0;display:grid;place-items:center;color:var(--gold-1)}.frEye svg,.frSee svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 html body .frSee{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 4px;color:var(--gray-2);font:600 13px/1.3 var(--font);text-align:left;text-transform:none}.frSee span{flex:1}.frSee b{color:var(--gold-1);font:800 14px/1 var(--font)}
 /* chat: màn kín khung (plaza/nhan-tin.js). Chữ nổi, không bong bóng: bạn bên trái chữ trắng, mình bên phải chữ vàng */
