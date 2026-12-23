@@ -711,3 +711,10 @@ html body .rvl:not(.ready) .rvGo:not(#_#_#_#_#_#_){opacity:0!important;visibilit
 .swimFish.isMature:not(.in3d)::before{content:'';position:absolute;inset:-22% -14%;border-radius:50%;background:radial-gradient(closest-side,#ffd06a99,#ffc34a44 55%,transparent);pointer-events:none}
 .fcard .fArt{cursor:pointer}
 #fishDetail .fdHai{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* lối vào chế độ Giữ Rạn: chữ nổi trên mặt nước, góc trái bể */
+#vaoRan{position:absolute;z-index:7;left:10px;top:6px;min-height:48px;display:flex;align-items:center;gap:6px;color:#ffeeb8;text-decoration:none;font:800 19px/1 var(--display);text-shadow:0 1px 2px #000,0 0 10px #000c}
+#vaoRan img{width:74px;filter:drop-shadow(0 2px 3px #000a);animation:vaoRan 3.6s ease-in-out infinite}
+@keyframes vaoRan{50%{transform:translateX(5px) rotate(-3deg)}}
+.reef-calm #vaoRan img{animation:none}
+.watching #vaoRan,.editing #vaoRan{display:none}

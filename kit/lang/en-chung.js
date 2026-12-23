@@ -566,4 +566,8 @@ LpLang.add({
   "ĐẤU BẠN": "VS FRIEND",
   "Vào phòng đấu?": "Join the match?",
   "VÀO ĐẤU": "JOIN",
+  // nhiệm vụ Giữ Rạn
+  "Thắng 1 màn Giữ Rạn ở LUMA REEF": "Win 1 Reef Guard level in LUMA REEF",
+  "Qua 5 màn Giữ Rạn ở LUMA REEF": "Clear 5 Reef Guard levels in LUMA REEF",
+  "Qua đủ 15 màn Giữ Rạn ở LUMA REEF": "Clear all 15 Reef Guard levels in LUMA REEF",
 });

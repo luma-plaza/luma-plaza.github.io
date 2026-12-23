@@ -870,13 +870,15 @@
     }
   });
 
+  $('vaoRan').setAttribute('data-tip', (t => '<b>' + t('Giữ Rạn') + '</b> ' + t('Chế độ chơi nhanh: cho cá ăn, nhặt ngọc, bắn thú dữ.'))(window.LpLang ? LpLang.t : s => s));
+  $('vaoRan').onclick = e => { e.preventDefault(); if (!window.LumaXem) LumaScene.go('ran.html'); };
   ensureDetailEl().hidden = true;   // tạo sẵn để kit/look.js theo dõi được và làm mờ cảnh phía sau khi bảng mở
   doTick();
   if (MAU) { document.querySelector('[data-tab=shop]').click(); toast('Bản thử: mua Cá Koi, lớn trong 36 giây. Không đụng bể và ví thật.', 6000); }
   // cho bạn bè ngắm bể (kit/live.js): gửi cả bể khi có thay đổi; máy người xem tự cho cá bơi
   if (window.LumaLive) LumaLive.game({id: 'reef', rate: 1, label: () => A.tankById(st.activeTank).name,
     snap: () => ({st: 'play', s: st}),
-    apply: d => { const cu = JSON.stringify(st.fish.map(f => f.id)) + st.activeTank; for (const k in st) if (!(k in d.s)) delete st[k]; Object.assign(st, d.s); if (cu !== JSON.stringify(st.fish.map(f => f.id)) + st.activeTank || d.full) renderAll(); else { renderHeader(); renderTank(); scene.sync(); } }});
+    apply: d => { if (d.ran) { location.replace('ran.html?xem=1'); return; } const cu = JSON.stringify(st.fish.map(f => f.id)) + st.activeTank; for (const k in st) if (!(k in d.s)) delete st[k]; Object.assign(st, d.s); if (cu !== JSON.stringify(st.fish.map(f => f.id)) + st.activeTank || d.full) renderAll(); else { renderHeader(); renderTank(); scene.sync(); } }});
   if (!window.LumaXem) setInterval(doTick, 1000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !window.LumaXem) doTick(); });   // trở lại: tính ngay phần vắng mặt
 })();

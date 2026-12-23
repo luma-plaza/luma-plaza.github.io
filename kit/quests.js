@@ -2,7 +2,7 @@
    Nguồn số liệu: chính bộ lưu của từng game (không game nào phải tự báo tin):
      poker  → lpWallet.d.stats (hand, win, sd, allin, sng, sngTop, sngWin, throw, coach, cat5..cat8, bluff)
      blocks → lpBlocksState (games, lines)        swim → lpSwimState (games, pearls)
-     reef   → lpFishState (soldTotal, ordersDone, book, tanks)   bonbon → lpBonbonState (levels: màn → số sao)
+     reef   → lpFishState (soldTotal, ordersDone, book, tanks), lpRanState (wins, sao)   bonbon → lpBonbonState (levels: màn → số sao)
      rank   → lpRank.st.best (rank cao nhất, 1 là nhất)     bạn bè → lpQuests.fr (Plaza ghi số bạn nhiều nhất từng có)
    Nhiệm vụ NGÀY: mỗi game một việc, tiến độ = số liệu hiện tại − ảnh chụp đầu ngày (snap). Mọi trang đều chụp khi mở (kit/guide.js gọi snap).
      Xong 3 việc và 5 việc có rương thêm (MOC), nên không bắt buộc chơi đủ mọi game.
@@ -20,7 +20,7 @@
     ['hand', 'win', 'sd', 'allin', 'sng', 'sngTop', 'sngWin', 'throw', 'coach', 'cat5', 'cat6', 'cat7', 'cat8', 'bluff'].forEach(function (k) { out['poker.' + k] = n(s[k]); });
     var b = pj(store.getItem('lpBlocksState')) || {}; out['blocks.games'] = n(b.games); out['blocks.lines'] = n(b.lines);
     var w2 = pj(store.getItem('lpSwimState')) || {}; out['swim.games'] = n(w2.games); out['swim.pearls'] = n(w2.pearls); out['swim.tut'] = w2.tutor === 1 ? 1 : 0; out['poker.tut'] = store.getItem('lpPokerTut') === '1' ? 1 : 0; out['swim.dist'] = n(w2.dist); out['swim.near'] = n(w2.near); out['swim.combo'] = n(w2.combo); out['swim.clean'] = n(w2.clean);
-    var f = pj(store.getItem('lpFishState')) || {}; out['reef.sold'] = n(f.soldTotal); out['reef.orders'] = n(f.ordersDone);
+    var f = pj(store.getItem('lpFishState')) || {}; out['reef.sold'] = n(f.soldTotal); out['reef.orders'] = n(f.ordersDone); var rn = pj(store.getItem('lpRanState')) || {}; out['reef.ran'] = n(rn.wins); out['reef.ranman'] = Object.keys(rn.sao || {}).filter(function (k) { return rn.sao[k] & 1; }).length;
     out['blocks.best'] = n(b.best); out['blocks.tetris'] = n(b.tetris); out['blocks.spins'] = n(b.spins); out['blocks.learned'] = n(b.learned);
     var rc = (b.records && n(b.records.sprint)) || 0; out['blocks.sprintfast'] = rc > 0 && rc <= 12000 ? 1 : 0;
     var vw = (b.vs && b.vs.w) || []; out['blocks.vswin1'] = n(vw[1]) + n(vw[2]) > 0 ? 1 : 0; out['blocks.vswin2'] = n(vw[2]) > 0 ? 1 : 0; out['swim.best'] = n(w2.best); out['reef.level'] = n(f.level) || 1;
@@ -66,7 +66,8 @@
       { id: 'r-s1', k: 'reef.sold', n: 1, t: 'Bán 1 con cá ở LUMA REEF', gold: 2 },
       { id: 'r-o1', k: 'reef.orders', n: 1, t: 'Hoàn thành 1 đơn hàng ở LUMA REEF', gold: 3 },
       { id: 'r-s3', k: 'reef.sold', n: 3, t: 'Bán 3 con cá ở LUMA REEF', gold: 3 },
-      { id: 'r-s2', k: 'reef.sold', n: 2, t: 'Bán 2 con cá ở LUMA REEF', gold: 2 }],
+      { id: 'r-s2', k: 'reef.sold', n: 2, t: 'Bán 2 con cá ở LUMA REEF', gold: 2 },
+      { id: 'r-g1', k: 'reef.ran', n: 1, t: 'Thắng 1 màn Giữ Rạn ở LUMA REEF', gold: 2 }],
     bonbon: [
       { id: 'n-w1', k: 'bonbon.wins', n: 1, t: 'Thắng 1 màn ở LUMA BONBON', gold: 2 },
       { id: 'n-w3', k: 'bonbon.wins', n: 3, t: 'Thắng 3 màn ở LUMA BONBON', gold: 3 },
@@ -121,6 +122,8 @@
     { id: 'a-r20', g: 'reef', k: 'reef.sold', n: 20, t: 'Bán 20 con cá ở LUMA REEF', gold: 5 },
     { id: 'a-r100', g: 'reef', k: 'reef.sold', n: 100, t: 'Bán 100 con cá ở LUMA REEF', gold: 20 },
     { id: 'a-ro25', g: 'reef', k: 'reef.orders', n: 25, t: 'Hoàn thành 25 đơn hàng ở LUMA REEF', gold: 10 },
+    { id: 'a-rg5', g: 'reef', k: 'reef.ranman', n: 5, t: 'Qua 5 màn Giữ Rạn ở LUMA REEF', gold: 5 },
+    { id: 'a-rg15', g: 'reef', k: 'reef.ranman', n: 15, t: 'Qua đủ 15 màn Giữ Rạn ở LUMA REEF', gold: 10 },
     { id: 'a-bbest', g: 'blocks', k: 'blocks.best', n: 8000, t: 'Đạt 8.000 điểm một ván ở LUMA BLOCKS', gold: 5 },
     { id: 'a-ptut', g: 'poker', k: 'poker.tut', n: 1, t: 'Hoàn thành 4 bài hướng dẫn ở LUMA CARD', gold: 2 },
     { id: 'a-stut', g: 'swim', k: 'swim.tut', n: 1, t: 'Hoàn thành hướng dẫn nhanh ở LUMA SWIM', gold: 2 },

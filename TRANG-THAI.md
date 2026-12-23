@@ -5,6 +5,10 @@
 ## Hiện tại (cập nhật 23/12/2026, bởi Claude; web `lpz-v366`, Card `lp-v160`; máy chủ `9d17fa21`, bản liền trước `553dc51d`)
 
 - **Mục tiêu đang theo**: nghe Sếp chơi thử bản `lpz-v361` rồi chỉnh. Mục tiêu lớn: `docs/KE-HOACH-AAA.md`. Phiên Opus điều hành, việc model nhỏ làm tốt thì giao phiên phụ Sonnet.
+- **Xong trên nhánh `reef-cuu-ho`, CHƯA lên web** (cắt từ `lpz-v366`, chỗ làm `.claude/worktrees/reef-moi`; máy chủ không đổi):
+  - **Reef: chế độ Giữ Rạn** (`fish/ran.html`): rắc mồi, vuốt nhặt ngọc, bắn thú dữ, mua đủ 3 mảnh Ngọc Triều là thắng. 15 màn, 8 loài cá, 5 thú dữ, 6 bảo vật, Biển đêm chơi mãi sau màn 5; trần 60 Vàng/ngày; nhiệm vụ ngày và 2 thành tựu; bạn bè xem được. Thiết kế: `docs/KE-HOACH-GIU-RAN.md`.
+  - **Reef: bể nuôi**: icon món cá thèm nhỏ lại, vuốt ngang để đổi bể.
+  - Đã kiểm: đủ phần của `npm test`, `xem-ran` man (360, 390 vi, 412 en), canh, tay, phim, nhip, `thu-back fish-ran`, `thu-xem ran` hai máy, `dem-nut-vang` 390, `xem-reef` kiem, an, vuot. Chưa thử điện thoại thật. Lên web: tăng `--build` lúc gộp.
 - **Lên web 23/12, `lpz-v366`** (Card `lp-v160`; máy chủ giữ nguyên):
   - **Shop Plaza làm lại**: hết màn, tủ kính đèn rọi (`img/shop-san.webp`), kệ hàng, chỉ bày món bán. **Tủ đồ** mở từ Hồ sơ (`LumaShop.tuDo()`): khung theo rank, danh hiệu, thẻ thành tựu, đồ đã có. Hàng khung rank nằm ngay trong Hồ sơ. Kiểm: `thu-shop` hai phần, soi 360, 390, 412.
 - **Lên web và máy chủ 23/12, `lpz-v365`** (Card `lp-v159`):
@@ -22,6 +26,7 @@
   - Reef: quầng vàng vừa mắt chưa (`?gio=21` xem đêm). iPhone không rung: chờ làm app iOS hay không.
   - Cho xóa hay không: 4 tệp Swim cũ (1,5 MB) `swim/audio/bgm-swim.m4a`, `swim/models/swim.glb`, `swim/img/bg-menu.webp`, `swim/img/menu-hero.webp`; bản nháp `docs/KE-HOACH-CARD-2.nhap-22-12.md`.
 - **Việc tiếp theo**:
+  0. Sếp duyệt Giữ Rạn thì gộp `reef-cuu-ho` vào `master`, tăng bản, lên web (chỉ web).
   1. Sửa theo những gì Sếp thấy khi chơi thử trên điện thoại.
   2. 28/12/2026 mùa rank đầu bắt đầu; 4/1/2027 xem lần chốt bảng và trả thưởng đầu tiên.
   3. Gộp phần của các phiên ở mục Đang dở khi họ xong; nhánh `master` ở máy Sếp còn ở `d98fad9`, thư mục gốc còn bản sửa chưa commit của các phiên: phần nào đã có trên `origin/master` thì bỏ, đừng commit lại. Bản sau từ `lpz-v366`, `lp-v160`.
