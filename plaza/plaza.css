@@ -535,7 +535,8 @@ html body #stage .qMoc button:not(#_):not(#__){position:absolute;top:0;width:60p
 
 .frPing{display:flex;align-items:center;gap:6px;margin:8px 0}
 .frPing small{flex:none;color:var(--gold-3);font:700 11px/1 var(--font);margin-right:2px}
-#stage .frPing button{flex:1;min-height:44px;height:44px;padding:0 4px;font-size:11px}
+#stage .frPing button{flex:1;min-height:48px;height:48px;padding:0;display:grid;place-items:center}
+.frPing img{width:36px;height:36px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));transition:transform .12s}.frPing button:active img{transform:scale(.9)}
 
 /* đổi ảnh đại diện: bấm vào ảnh ở hồ sơ → hộp nổi */
 .pfAv{position:relative;cursor:pointer}
@@ -591,7 +592,7 @@ html body .infoBtn{background:none!important;border:0!important;box-shadow:none!
 .vols{display:grid;gap:2px;margin:4px 0 8px}
 .vrow{display:flex;align-items:center;gap:12px;min-height:44px;color:#9dc3dc}
 .vrow .ib{width:22px;height:22px;flex:none}
-.vrow .vol{flex:1}
+.vrow .vol{flex:1;max-width:none}
 .acts{display:flex;margin-top:8px;border-top:1px solid rgba(255,255,255,.1)}
 #stage .acts button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:60px;padding:8px 2px;background:none!important;border:0!important;box-shadow:none!important;color:#b7d3e6!important;font:600 11px/1 var(--font);letter-spacing:.02em}
 #stage .acts button+button{border-left:1px solid rgba(255,255,255,.1)!important}
@@ -706,8 +707,8 @@ html body .ltop .purse span::before{content:'';position:absolute;inset:-5px -8px
 /* thẻ bạn bè: mode đã chơi + hoạt động gần đây */
 .frModes{display:flex;flex-direction:column;gap:8px;padding:4px 0 10px}
 .mdRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.mdRow i{width:30px;height:30px;display:grid;place-items:center;color:var(--gold-0);flex:none}.mdRow i svg{width:22px;height:22px}
-.mdRow em{font:700 13px/1 var(--font);font-style:normal;color:#fff3d6;padding:7px 12px;border-radius:14px;box-shadow:inset 0 0 0 1.5px rgba(var(--gold-2-rgb),.5)}
-.frModes .mdI{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;color:var(--gold-0);box-shadow:inset 0 0 0 1.5px rgba(var(--gold-2-rgb),.55)}
+.mdRow em{font:700 13px/1 var(--font);font-style:normal;color:#fff3d6;padding:7px 10px 7px 0}
+.frModes .mdI{width:40px;height:40px;display:grid;place-items:center;color:var(--gold-0)}
 .frModes .mdI svg{width:22px;height:22px}
 .frActs{display:flex;flex-direction:column;gap:2px;padding-bottom:8px}
 .actRow{display:flex;align-items:center;gap:10px;min-height:40px;border-bottom:1px solid rgba(var(--gold-2-rgb),.18)}

@@ -10,7 +10,7 @@
   var BASE = (function () { try { return new URL('../img/gold.webp', document.currentScript.src).href; } catch (e) { return '../img/gold.webp'; } })();
   function prefs() { try { return Object.assign({ sfx: true, svol: .9, hap: true, calm: false }, JSON.parse(localStorage.getItem('lpPrefs') || '{}') || {}); } catch (e) { return { sfx: true, svol: .9, hap: true, calm: false }; } }
   var ac = null;
-  function ctx() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { ac = null; } return ac; }
+  function ctx() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); } catch (e) { ac = null; } return ac; }
   function tone(f, d, type, vol, when, slide) {
     var p = prefs(); if (p.sfx === false) return; var c = ctx(); if (!c) return;
     var t0 = c.currentTime + (when || 0), o = c.createOscillator(), g = c.createGain(), v = vol * Math.min(1, p.svol == null ? .9 : p.svol);

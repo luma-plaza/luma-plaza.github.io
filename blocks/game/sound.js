@@ -91,6 +91,6 @@
     buy()    { LIB.gold(); }
   };
   function play(name, arg) { try { if (LIB[name]) LIB[name](arg); } catch (e) {} }
-  function unlock() { if (ctx() && ac.state === 'suspended') ac.resume(); }
+  function unlock() { if (ctx() && ac.state !== 'running') ac.resume(); }
   window.BlocksSound = {play, unlock};
 })();

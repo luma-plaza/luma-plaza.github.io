@@ -44,7 +44,7 @@
     const bump = () => { num.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35)', color: '#fff3b0' }, { transform: 'scale(1)' }], { duration: 260 }); };
     const tag = document.createElement('b');
     tag.textContent = '+' + fmt(gain);
-    tag.style.cssText = 'position:fixed;z-index:1001;left:' + (dst.right + 6) + 'px;top:' + (dst.top - 4) + 'px;font:900 20px/1 inherit;color:#ffe9a3;text-shadow:0 0 12px #f2bb48,0 2px 4px #000;pointer-events:none;opacity:0';
+    tag.style.cssText = 'position:fixed;z-index:1001;left:' + (dst.right + 6) + 'px;top:' + (dst.top - 4) + 'px;font:900 20px/1 var(--display);color:#ffe9a3;text-shadow:0 0 12px #f2bb48,0 2px 4px #000;pointer-events:none;opacity:0';
     document.body.append(tag);
     for (let i = 0; i < N; i++) {
       const el = document.createElement('i');

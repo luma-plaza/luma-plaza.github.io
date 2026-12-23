@@ -24,7 +24,7 @@
         'body.hasBar #wrap{margin-top:var(--barH,58px)!important;height:calc(100dvh - var(--barH,58px))!important}' +
         '#webBar .wbLogo{height:44px;width:auto;display:block}' +
         '#webBar .wbMid{flex:1;display:flex;justify-content:center;gap:10px;align-items:center}' +
-        '#webBar button{min-height:38px;padding:4px 14px;border:0;border-radius:0;font:800 13px/1.1 inherit;color:#fff;cursor:pointer;box-shadow:none;background:none}' +
+        '#webBar button{min-height:38px;padding:4px 14px;border:0;border-radius:0;font:800 13px/1.1 "Be Vietnam Pro",system-ui,sans-serif;color:#fff;cursor:pointer;box-shadow:none;background:none}' +
         '#webBar .wbInstall{background:linear-gradient(90deg,transparent 0%,rgba(242,187,72,.22) 18%,rgba(255,222,130,.36) 50%,rgba(242,187,72,.22) 82%,transparent 100%)!important;color:#fff8de!important;text-shadow:0 1px 3px rgba(0,8,20,.95),0 0 12px rgba(242,187,72,.75)!important;box-shadow:none!important}' +
         '#wbStore{display:flex;gap:8px}' +
         '#wbStore button{background:none!important;box-shadow:none!important;color:#d9e8f6!important;text-shadow:0 1px 3px #000!important;text-align:left}' +

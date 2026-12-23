@@ -199,5 +199,6 @@ html.lk-cfm #stage>#xemLai:not(#_#_#_#_){filter:none!important}
 #xemLai .xlD button{display:grid;place-items:center;padding:0!important;line-height:0!important}#xemLai .xlD svg{display:block}
 #table.oKet #dbtn{opacity:0}
 #seats .seat .chat{font-size:max(var(--t2),var(--c11))}
+.seat.me .pct{left:calc(50% + 200px);top:-36px}/* cạnh bài của mình, không đè tên người ngồi ngay trên */
 .seat .pct.trai{left:82px;top:-14px}.seat .pct.phai{left:-82px;top:-14px}
 #table.oSng #tHint{display:none}

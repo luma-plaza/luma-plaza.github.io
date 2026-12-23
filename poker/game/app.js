@@ -28,7 +28,7 @@
   const CENTER = [225, 420], DEALER = [225, 200], PILE = [225, 390];
   // máy thấp (khung cao 800–900): dồn các hàng ghế lại, giữ nguyên cỡ mọi thứ. fy đổi tung độ thiết kế 900 sang khung thật.
   let thap = 0;   // số đơn vị bị thiếu so với 900
-  const CO = [[0, 0], [160, .2], [285, .34], [408, .54], [474, .62], [612, .74], [754, 1], [900, 1]];
+  const CO = [[0, 0], [160, .2], [285, .34], [408, .54], [474, .62], [612, .87], [754, 1], [900, 1]];
   const fy = y => { if (!thap) return y; let k = 1; while (k < CO.length - 1 && y > CO[k][0]) k++; const a = CO[k - 1], b = CO[k]; return Math.round(y - thap * (a[1] + (b[1] - a[1]) * Math.max(0, Math.min(1, (y - a[0]) / (b[0] - a[0]))))); };
   const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
   // chip cược nằm cạnh ghế, không đè avatar/nhãn tên: ghế hàng trên đặt chip phía dưới-trong, hàng giữa đặt sát bên, hàng 416 đặt xa hơn để tránh đống chip giữa bàn

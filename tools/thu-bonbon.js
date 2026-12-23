@@ -260,7 +260,7 @@ if (ANH) for (const [w, h] of [[360, 640], [390, 844], [412, 915]]) MUC['anh-man
 };
 // Bảng điểm ở Plaza đọc đúng kỷ lục ba chế độ mới
 if (ANH) for (const [w, h] of [[360, 640], [390, 844], [412, 915]]) MUC['anh-bang-' + w] = async (b, sai) => {
-  await b.co(w, h, 2); await b.js(DEMAN(9)); await b.js(`(s=>{s.gio={best:41200,n:3};s.ham={best:27,n:2};s.dau={w:[2,1,0],l:[0,0,4]};localStorage.setItem('lpBonbonState',JSON.stringify(s))})(JSON.parse(localStorage.lpBonbonState));localStorage.setItem('lpFrOff','1');localStorage.setItem('lpPrefs',JSON.stringify({lang:'${process.env.NGU || 'vi'}'}));location.href='/index.html?tam=1'`);
+  await b.co(w, h, 2); await b.js(DEMAN(9)); await b.js(`(s=>{s.gio={best:41200,n:3};s.ham={best:27,n:2};s.dau={w:[2,1,0],l:[0,0,4]};localStorage.setItem('lpBonbonState',JSON.stringify(s))})(JSON.parse(localStorage.lpBonbonState));localStorage.setItem('lpFrOff','1');localStorage.setItem('lpPrefs',JSON.stringify({lang:'${process.env.NGU || 'vi'}'}));location.href='/index.html?lobby=2d'`);
   await nghi(4500); await b.js(`document.querySelectorAll('.panel [data-close],#checkinOvl .x').forEach(e=>e.click());document.getElementById('lbBan').click()`); await nghi(700); await b.js(`document.querySelector('[data-lg=bonbon]').click()`);
   for (const [k, v] of [['gv', '41.200'], ['hs', '27'], ['dt', '3']]) { await b.js(`document.querySelector('[data-lb=${k}]').click()`); await nghi(200); const t = await b.js(`document.querySelector('#lbList .me em').textContent`); if (t !== v) sai(k + ' ra ' + t); }
   await b.anh(path.join(ANH, 'bang-' + w + '-0.jpg')); const r = await b.js(`(async()=>JSON.stringify(eval(await (await fetch('/tools/audit-ui.js',{cache:'reload'})).text())))()`); if (!/KHÔNG THẤY LỖI/.test(r)) sai(r.slice(0, 600));

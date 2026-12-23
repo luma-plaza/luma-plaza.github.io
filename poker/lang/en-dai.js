@@ -394,7 +394,7 @@ LpLang.add({
   "AI Tool & Kiếm Vàng": "AI Tool & Earning Gold",
   "Bật": "Turn on",
   "trong bàn để xem tỉ lệ thắng, pot odds và chấm lại từng quyết định (miễn phí 10 ván/ngày). Chơi và làm": "at the table to see win chance, pot odds and a rating of every decision (10 free hands/day). Play and complete",
-  "Nhiệm vụ Poker": "Poker Quests",
+  "Nhiệm vụ Card": "Card Quests",
   "để nhận cả Chip lẫn": "to earn both chips and",
   "Vàng": "Gold",
   "dùng chung toàn LUMA Plaza.": "to use across all of LUMA Plaza.",

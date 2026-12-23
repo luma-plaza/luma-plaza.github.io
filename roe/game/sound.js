@@ -84,6 +84,6 @@
     cham()   { tone({f: 700, to: 860, dur: .05, vol: .04, type: 'triangle'}); }
   };
   function play(name, arg) { try { if (LIB[name]) LIB[name](arg); } catch (e) {} }
-  function unlock() { if (ctx() && ac.state === 'suspended') ac.resume(); }
+  function unlock() { if (ctx() && ac.state !== 'running') ac.resume(); }
   window.RoeSound = {play, unlock};
 })();

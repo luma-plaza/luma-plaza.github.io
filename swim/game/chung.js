@@ -35,7 +35,7 @@ const persist = () => lsSet(K_SAVE, save);
 /* ---------- âm thanh đơn giản (WebAudio), theo lpPrefs ---------- */
 let ac = null;
 const Snd = (n, a) => { if (window.SwimSound) SwimSound.play(n, a); };
-const unlock = () => { try { if (window.SwimSound) SwimSound.unlock(); ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {} };
+const unlock = () => { try { if (window.SwimSound) SwimSound.unlock(); ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); } catch (e) {} };
 function beep(f, d, type, v, delay) {
   const p = prefs(); if (!p.sfx || !ac) return;
   const t = ac.currentTime + (delay || 0), o = ac.createOscillator(), gn = ac.createGain();
