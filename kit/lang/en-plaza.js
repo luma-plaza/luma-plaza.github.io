@@ -503,6 +503,8 @@ LpLang.add({
   "[nhẹ]": "[lite]",
   "ĐÁNH BÀI": "CARDS",
   "KẸO": "SWEETS",
+  "BẮN TRỨNG": "EGG SHOOTER",
+  "Bắn trứng cá · biển sâu": "Fish-egg shooter · deep sea",
   "Ghép kẹo sô-cô-la · 80 màn": "Chocolate match-3 · 80 levels",
   "NUÔI CÁ": "AQUARIUM",
   "XẾP HÌNH": "BLOCKS",

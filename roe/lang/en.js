@@ -133,6 +133,10 @@ LpLang.add({
   "Ván đang chơi sẽ bị bỏ.": "Your current game will be lost.",
 
   // roe/index.html
+  "Trứng đá": "Stone eggs",
+  "không nở, chỉ rụng khi mất chỗ bám.": "never hatch; they only fall when they lose their hold.",
+  ": bàn nhỏ phía trên là của bot. Nở nhiều một lúc thì đàn trứng của bot tụt xuống.": ": the small board on top is the bot's. Hatch many at once to push its eggs down.",
+  "Còn {0} trứng": "{0} eggs left",
   "Bàn trứng cá": "Egg board",
   "Bàn của bot": "Bot's board",
   "Về LUMA Plaza": "Back to LUMA Plaza",

@@ -181,8 +181,8 @@
 
   function dayNum(day) { var p = String(day).split('-'); return Math.floor(Date.UTC(+p[0], (+p[1] || 1) - 1, +p[2] || 1) / 864e5); }
   function dailyOf(day) {
-    var d = dayNum(day), nghi = d % GAMES.length;
-    return GAMES.map(function (g, gi) { var pool = DAILY[g]; var q = pool[(d * 3 + gi * 5) % pool.length]; return Object.assign({ g: g }, q); }).filter(function (q, gi) { return gi !== nghi; });
+    var d = dayNum(day), nghi = d % GAMES.length, buoc = d + Math.floor(d / GAMES.length);     // bước 1 mỗi ngày: nhóm nào cũng đi hết mọi việc; thêm 1 mỗi vòng nghỉ để việc trùng ngày nghỉ không mất hẳn
+    return GAMES.map(function (g, gi) { var pool = DAILY[g]; var q = pool[(buoc + gi * 5) % pool.length]; return Object.assign({ g: g }, q); }).filter(function (q, gi) { return gi !== nghi; });
   }
   function load(store) { var o = pj(store.getItem(KEY)); return o && typeof o === 'object' ? o : {}; }
   function save(store, o) { try { store.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
