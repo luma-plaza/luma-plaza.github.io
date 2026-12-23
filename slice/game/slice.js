@@ -17,7 +17,7 @@ const rung = ms => { if (!XEM && pf.hap !== false && navigator.vibrate && naviga
 const so = n => Number(n).toLocaleString();
 const save = R.normalizeSave(lsJ('lpSliceState')), hom = () => new Date().toLocaleDateString('sv-SE'); let cheDo = 'votan';
 
-const KIEU = dungQua(R.QUA); kho0(16);
+const KIEU = dungQua(R.QUA); kho0(48);
 let trumK = KIEU.dua, trumR = 47, g = null, mode = 'cho', bu = 0, last = 0, khung = 0, lac = 0, trumM = null, diemHien = 0;
 
 /* ---------- vật trong sân ---------- */
@@ -34,22 +34,28 @@ function capVat(dt) {
   for (const [id, m] of vat) if (!con.has(id)) { vat.delete(id); traVat(m); }
 }
 /* xẻ đôi theo đúng đường vuốt; lech: đường chém lệch tâm bao nhiêu */
-function xe(m, geo, vl, x, y, r, goc, lech, vx, vy, ti = 1) {
+function xe(m, geo, vl, x, y, r, goc, lech, vx, vy, ti = 1, ids, vo) {
   const nx = -Math.sin(goc), ny = Math.cos(goc); v3.set(nx, ny, 0).applyQuaternion(qI.copy(m.quaternion).invert());
   const hai = cat(geo, v3, Math.max(-r * .5, Math.min(r * .5, lech)) / ti);
-  hai.forEach((h, i) => {
+  const ra = hai.map((h, i) => {
     const o = nuaKho.pop() || new THREE.Mesh(), d = i ? -1 : 1; o.geometry = h; o.material = vl; o.visible = true; o.frustumCulled = false; if (!o.parent) canh.add(o);
-    o.position.copy(m.position); o.quaternion.copy(m.quaternion); o.scale.setScalar(ti);
+    o.position.copy(h.userData.tam).applyQuaternion(m.quaternion).multiplyScalar(ti).add(m.position); o.quaternion.copy(m.quaternion); o.scale.setScalar(ti);
     // văng ra hai bên đường chém, bị kéo theo hướng dao; ngửa mặt ruột về phía người chơi
     const van = 95 + Math.random() * 60, keo = 60 + Math.random() * 60;
     o.vx = vx * .5 + nx * d * van + Math.cos(goc) * keo; o.vy = Math.max(vy * .35, -120) + ny * d * van + Math.sin(goc) * keo + 70;
-    o.tr = new THREE.Vector3(Math.cos(goc), Math.sin(goc), 0).multiplyScalar(-d); o.ngua = 1.15 + Math.random() * .3; o.tw = 0; o.lan = (Math.random() - .5) * 5 - d * 1.2; o.geoN = h; nua.push(o);
+    o.tr = new THREE.Vector3(Math.cos(goc), Math.sin(goc), 0).multiplyScalar(-d); o.ngua = 1.15 + Math.random() * .3; o.tw = 0; o.lan = (Math.random() - .5) * 5 - d * 1.2; o.geoN = h; o.mid = ids && !vo ? ids[i] : 0; o.r = r * .62; nua.push(o); return o;
   });
+  if (vo) ra.forEach((o, i) => tach(o, goc + Math.PI / 2, 0, ids.slice(i * 2, i * 2 + 2)));      // vỡ luôn 4 miếng
 }
+/* chém tiếp một mảnh đang bay */
+function tach(o, goc, lech, ids) { const i = nua.indexOf(o); if (i < 0) return; nua.splice(i, 1); o.visible = false; xe(o, o.geometry, o.material, 0, 0, o.r, goc, lech, o.vx, o.vy, o.scale.x, ids); traNua(o.geoN); nuaKho.push(o); }
+/* mảnh lõi còn giữ thì theo đúng chỗ lõi tính; lõi bỏ rồi thì tự rơi tiếp */
+const theo = new Map();
 const nuaKho = [];
 function chayNua(dt) {
+  theo.clear(); if (g && g.manh) for (const m of g.manh) theo.set(m.id, m);
   for (let i = nua.length - 1; i >= 0; i--) {
-    const o = nua[i]; o.vy -= R.G * 1.25 * dt; o.position.x += o.vx * dt; o.position.y += o.vy * dt;
+    const o = nua[i], m = o.mid && theo.get(o.mid); if (m) { o.position.x = m.x; o.position.y = m.y; o.vx = m.vx; o.vy = m.vy; } else { o.vy -= R.G * 1.25 * dt; o.position.x += o.vx * dt; o.position.y += o.vy * dt; }
     const con = o.ngua - o.tw, b = Math.min(con, con * 11 * dt + .4 * dt); if (con > .01) { o.tw += b; o.quaternion.premultiply(qX.setFromAxisAngle(o.tr, b)); }
     o.quaternion.premultiply(qX.setFromAxisAngle(TR, o.lan * dt));
     if (o.position.y < -130) boNua(i);
@@ -63,7 +69,7 @@ function veKiem(now) { duong = duong.filter(p => now - p.t < SONG); const n = du
 
 /* ---------- chữ nổi ---------- */
 const chuKho = [...Array(14)].map(() => { const e = document.createElement('div'); e.className = 'slT'; $('fx').appendChild(e); return e; }); let ci = 0;
-function chu(t, x, y, kieu = '') { const e = chuKho[ci++ % chuKho.length]; e.className = 'slT ' + kieu; e.innerHTML = t; const h = kieu.includes('to') ? 105 : 60; e.style.left = Math.max(h, Math.min(450 - h, x)) + 'px'; e.style.top = Math.max(150, Math.min(tam.H - 60, tam.H - y)) + 'px'; void e.offsetWidth; e.classList.add('on'); return e; }
+function chu(t, x, y, kieu = '') { const e = chuKho[ci++ % chuKho.length]; e.className = 'slT ' + kieu; e.innerHTML = t; const h = /b[456]/.test(kieu) ? 150 : kieu.includes('to') ? 105 : 60; e.style.left = Math.max(h, Math.min(450 - h, x)) + 'px'; e.style.top = Math.max(150, Math.min(tam.H - 60, tam.H - y)) + 'px'; void e.offsetWidth; e.classList.add('on'); return e; }
 const le = [];      // chữ điểm lẻ vừa hiện, để nhường chỗ khi nhát đó thành combo
 
 /* ---------- biểu tượng ---------- */
@@ -141,13 +147,20 @@ let tCat = 0, soCat = 0;
 function su(e) {
   const K = KIEU[e.loai];
   if (e.t === 'cut') {
-    const m = vat.get(e.id) || (() => { const n = layVat(e.loai); n.position.set(e.x, e.y, 0); return n; })(); vat.delete(e.id); m.position.x = e.x; m.position.y = e.y; xe(m, K.geo, K.vl, e.x, e.y, e.r, e.goc, e.lech, e.vx, e.vy); traVat(m);
+    const m = vat.get(e.id) || (() => { const n = layVat(e.loai); n.position.set(e.x, e.y, 0); return n; })(); vat.delete(e.id); m.position.x = e.x; m.position.y = e.y; xe(m, K.geo, K.vl, e.x, e.y, e.r, e.goc, e.lech, e.vx, e.vy, 1, e.manh, e.vo); traVat(m);
+    if (e.vo) { keu('dep', {bac: 3}); vong(e.x, e.y, e.r * 2.4, '#fff0c0', .3); }
     phun(e.x, e.y, K.c, 16 + e.r * .35, e.goc, 330, 1.3); loang(e.x + (Math.random() - .5) * 20, e.y + (Math.random() - .5) * 20, K.c, e.r, e.goc);
     const now = performance.now(); if (now - tCat > 45) soCat = 0; tCat = now; if (soCat++ < 3) keu('cat', {cung: K.cung, loai: e.loai}); rung(e.dep ? 14 : 8);
     le.push({el: chu('+' + e.diem, e.x, e.y + (e.dep ? 34 : 30), e.dep ? 'dep' : ''), t: now, chu: '+' + e.diem}); if (le.length > 12) le.shift();
     if (e.dep) { keu('dep', {bac: Math.floor(e.chuoi / 6)}); vet([[e.x - Math.cos(e.goc) * e.r * 2.1, e.y - Math.sin(e.goc) * e.r * 2.1], [e.x + Math.cos(e.goc) * e.r * 2.1, e.y + Math.sin(e.goc) * e.r * 2.1]], '#fff0c0', 6, .2); if (!calm()) khung = Math.max(khung, .034); }
     he();
-  } else if (e.t === 'combo') { const gio = performance.now(); le.splice(-e.n).forEach(o => { if (gio - o.t < 700 && o.el.innerHTML === o.chu) o.el.classList.remove('on'); }); chu('<b>' + e.n + ' quả</b>+' + e.diem, e.x, e.y + 74, 'to'); keu('combo', e); rung(22); if (!calm()) { khung = Math.max(khung, .05); lac = Math.max(lac, 3); } }
+  } else if (e.t === 'manh') {
+    const o = nua.find(n => n.mid === e.id); if (o) tach(o, e.goc, e.lech, e.manh);
+    phun(e.x, e.y, K.c, 10, e.goc, 280, 1); keu('cat', {cung: K.cung, loai: e.loai, nhe: true}); rung(8); chu('×' + e.so, e.x, e.y + 26, 'manh'); vet([[e.x - Math.cos(e.goc) * e.r * 1.8, e.y - Math.sin(e.goc) * e.r * 1.8], [e.x + Math.cos(e.goc) * e.r * 1.8, e.y + Math.sin(e.goc) * e.r * 1.8]], '#fff0c0', 4, .14);
+  } else if (e.t === 'combo') { const gio = performance.now(); le.splice(-e.n).forEach(o => { if (gio - o.t < 700 && o.el.innerHTML === o.chu) o.el.classList.remove('on'); }); const bc = Math.min(6, e.n), ten = ['Liên hoàn', 'Bão dao', 'Tuyệt đỉnh'][bc - 4];
+    chu(ten ? '<b>' + ten + '</b><span>' + e.n + ' quả</span> +' + e.diem : '<b>' + e.n + ' quả</b>+' + e.diem, e.x, e.y + 74, 'to b' + bc); keu('combo', e); if (bc > 5) keu('no'); rung(bc > 4 ? [30, 30, 50] : 22);
+    if (bc >= 5) { loang(e.x, e.y, new THREE.Color('#ffcf4f'), 70, 1); phun(e.x, e.y, new THREE.Color('#ffdf7a'), 40 + bc * 6, 1.57, 560, 2.6, 1.3); vong(e.x, e.y, bc > 5 ? 170 : 110, '#ffd666', .5); }
+    if (!calm()) { khung = Math.max(khung, .02 + bc * .012); lac = Math.max(lac, bc * 1.4 - 1); if (bc > 5) chop(); } }
   else if (e.t === 'gai') { const m = vat.get(e.id); vat.delete(e.id); if (m) traVat(m); if (e.do) { keu('do'); vong(e.x, e.y, 80, '#9ff0b8', .4); chu(IC.khien, e.x, e.y + 30, 'do'); } else { keu('gai'); rung([40, 30, 60]); vong(e.x, e.y, 120, '#ff4326', .45); phun(e.x, e.y, new THREE.Color('#ff5a36'), 24, 0, 420, 3.2); if (!calm()) { lac = 11; khung = .07; chop('do'); } } he(); }
   else if (e.t === 'miss') { he(); if (e.mat) keu('rot'); chu(IC.tim, e.x, 70, e.mat ? 'rot' : 'rot mo'); }
   else if (e.t === 'tim') { hud(); $('tim').classList.remove('nay'); void $('tim').offsetWidth; $('tim').classList.add('nay'); if (e.vi === 'rot') rung(35); }

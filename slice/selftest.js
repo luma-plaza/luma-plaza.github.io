@@ -337,6 +337,26 @@ test('kỷ lục riêng từng chế độ; điểm mốc kế tiếp đúng', (
   assert(!R.chot(sv, van('votan', 400), 'a').moi); eq(sv.cao, 500); r = R.chot(sv, van('ngay', 9000), 'a'); assert(!r.moi); eq(sv.cao, 500); eq(sv.gio, 900); eq(sv.ngay.diem, 9000); eq(sv.van, 4); eq(sv.qua, 20); eq(sv.trum, 4); eq(R.chot(sv, van('votan', 1e9), 'a').tiep, 0);
 });
 
+console.log('— Chém mảnh và bậc combo');
+const DOC = (g, m) => { R.endStroke(g); vuot(g, m.x, m.y - 60, m.x, m.y + 60, .09); R.endStroke(g); };
+const catMot = (loai, lech = 12) => { const g = san(); chem(g, dat(g, 225, 400, loai), lech); g.ev.length = 0; chay(g, .2); return g; };
+test('một quả cắt ra 2 mảnh; chém tiếp ra 3 rồi 4, không hơn; mỗi nhát thêm điểm, không tính vào chuỗi', () => {
+  const g = catMot('cam'); eq(g.manh.length, 2); const d0 = g.diem, ch = g.chuoi;
+  for (let i = 0; i < 8; i++) { const m = g.manh.find(m => g.t - m.t >= .12 && m.ho.so < m.ho.max); if (m) DOC(g, m); chay(g, .15); }
+  eq(g.manh.length, 4); eq(g.diem - d0, 10); eq(g.chuoi, ch); eq(g.cat, 1); eq(loc(g, 'manh').map(e => e.so).join(), '3,4');
+});
+test('dưa hấu chém được tới 6 miếng', () => { const g = catMot('dua'); for (let i = 0; i < 12; i++) { const m = g.manh.find(m => g.t - m.t >= .12); if (m) DOC(g, m); chay(g, .13); } eq(Math.max(...loc(g, 'manh').map(e => e.so)), 6); eq(loc(g, 'manh').length, 4); });
+test('vuốt một đường dài qua quả chỉ cắt đôi; ngón rời mảnh rồi quay lại mới cắt tiếp', () => {
+  const g = san(); dat(g, 225, 400); for (let x = 150; x < 300; x += 15) vuot(g, x, 412, x + 15, 412, .016); eq(g.manh.length, 2); R.endStroke(g);
+});
+test('vuốt rất nhanh sát tâm thì vỡ 4; chậm hoặc lệch thì 2', () => {
+  for (const [dt, lech, n] of [[.02, 0, 4], [.06, 0, 2], [.02, 20, 2]]) { const g = san(); dat(g, 225, 400); vuot(g, 165, 400 + lech, 285, 400 + lech, dt); eq(g.manh.length, n, dt + '/' + lech); }
+});
+test('mảnh rơi hết thì mới sang chọn phép', () => { const g = san(); g.tw = 1e9; chem(g, dat(g, 225, 400)); R.step(g); eq(g.pha, 'dot'); chay(g, 4); eq(g.pha, 'chon'); eq(g.manh.length, 0); });
+test('combo từ 6 quả làm vỡ quả gần đó, không đụng gai; 5 quả thì không', () => {
+  for (const n of [5, 6]) { const g = san(); for (let i = 0; i < n; i++) dat(g, 60 + i * 62, 400, 'chanh'); const gan = dat(g, 215, 500), gai = dat(g, 150, 500, 'gai'); vuot(g, 30, 388, 420, 388, .3); R.endStroke(g); eq(g.qua.includes(gan), n < 6, n + ' quả'); assert(g.qua.includes(gai)); eq(g.tim, 3); }
+});
+
 console.log('— Ván dài');
 test('20 phút không lỗi, không NaN, không dồn rác', () => {
   const soKhongHop = o => { for (const k in o) { const v = o[k]; if (typeof v === 'number') assert(Number.isFinite(v), k + ' = ' + v); else if (v && typeof v === 'object') soKhongHop(v); } };

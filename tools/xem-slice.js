@@ -4,7 +4,7 @@
    vuot: vuốt thật bằng sự kiện cảm ứng (cắt, ngoài khung, Back tạm dừng) · nhip: ms mỗi khung khi máy tự vuốt ở đợt đông, CPU chậm 1 và 4 lần */
 const { spawn } = require('child_process'), fs = require('fs'), http = require('http'), path = require('path'), cuaSo = require('./cua-so.js');
 const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(fs.existsSync);
-const TS = process.argv.slice(2), OUT = path.resolve(TS.find(a => !a.startsWith('--')) || '.'), CAC = ['man', 'chedo', 'qua', 'phim', 'vuot', 'nhip'], chon = CAC.filter(c => TS.includes(c)), lam = chon.length ? chon : CAC, GOC = path.join(__dirname, '..');
+const TS = process.argv.slice(2), OUT = path.resolve(TS.find(a => !a.startsWith('--')) || '.'), CAC = ['man', 'chedo', 'qua', 'manh', 'phim', 'vuot', 'nhip'], chon = CAC.filter(c => TS.includes(c)), lam = chon.length ? chon : CAC, GOC = path.join(__dirname, '..');
 const CO = (TS.find(a => a.startsWith('--co=')) || '').slice(5), CS = CO ? [CO] : ['360x640', '390x844', '412x915'], nghi = ms => new Promise(r => setTimeout(r, ms));
 const LOAI = { js: 'text/javascript', css: 'text/css', html: 'text/html', webp: 'image/webp', woff2: 'font/woff2', json: 'application/json', m4a: 'audio/mp4' }; let loi = 0; const dat = (ok, t) => { console.log((ok ? '  ok   ' : '  LỖI  ') + t); if (!ok) { loi++; process.exitCode = 1; } };
 const may = http.createServer((q, r) => { const f = path.join(GOC, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': LOAI[path.extname(f).slice(1)] || 'application/octet-stream', 'cache-control': 'no-store' }); r.end(e ? '' : d); }); });
@@ -38,6 +38,18 @@ async function phim(i) {
   await T.js(`(()=>{const g=SLICE.g;g.qua.forEach((q,i)=>{q.y=420+i*28;q.vy=60});let x=20,y=400;for(let i=1;i<=12;i++){SLICE.R.slash(g,x,y,x+34,y+10,.008);x+=34;y+=10}SLICE.R.endStroke(g)})()`); for (let k = 1; k <= 7; k++) { await T.anh('phim-' + k); await nghi(40); }
   await T.js(`(()=>{const g=SLICE.g;g.qua.length=0;g.cho.length=0;g.tw=99;g.w=3})()`); await nghi(900); await T.anh('trum-1'); for (let k = 0; k < 9; k++) { await T.js(`(()=>{const g=SLICE.g,a=${k}*.7;SLICE.R.slash(g,225-Math.cos(a)*90,430-Math.sin(a)*90,225+Math.cos(a)*90,430+Math.sin(a)*90,.05)})()`); if (k === 3) await T.anh('trum-2'); await nghi(50); } for (let k = 3; k < 6; k++) { await T.anh('trum-' + k); await nghi(80); }
   dat(!T.log.length, 'phim không lỗi console ' + T.log.slice(0, 3).join(' | ')); T.tat();
+}
+async function manh(i, co) {                                 // chém mảnh (đôi → bốn) và combo từ 6 quả
+  const T = await trang(i); await T.mo(co, '?seed=9'); await T.js(`document.getElementById('goBtn').click()`); await nghi(200);
+  await T.js(`(()=>{const g=SLICE.g;g.next=1e9;g.cho.length=0;g.qua.length=0;g.qua.push({id:6001,loai:'dua',r:47,x:225,y:470,vx:0,vy:120,vr:1});SLICE.R.slash(g,150,482,300,482,.09);SLICE.R.endStroke(g)})()`);
+  const xoi = () => T.js(`(()=>{const g=SLICE.g,m=g.manh.find(m=>g.t-m.t>=.12&&m.ho.so<m.ho.max);if(m){SLICE.R.slash(g,m.x,m.y-55,m.x,m.y+55,.09);SLICE.R.endStroke(g)}return g.manh.length})()`);
+  await nghi(180); await T.anh(co + '-manh-2'); await xoi(); await nghi(60); await T.anh(co + '-manh-3'); await nghi(100); let n = await xoi(); await nghi(130); await T.anh(co + '-manh-4'); dat(n >= 4, co + ' chém tiếp ra ' + n + ' mảnh');
+  dat(await T.js(`SLICE.nua.filter(o=>{const m=SLICE.g.manh.find(m=>m.id===o.mid);return m&&Math.hypot(o.position.x-m.x,o.position.y-m.y)<12}).length===SLICE.g.manh.length`), co + ' hình mảnh đúng chỗ lõi tính trúng');
+  await nghi(2500);
+  await T.js(`(()=>{const g=SLICE.g;g.qua.length=0;g.manh.length=0;['cam','chanh','kiwi','tao','dau','cam'].forEach((k,i)=>g.qua.push({id:6100+i,loai:k,r:SLICE.R.QUA[k].r,x:55+i*68,y:400,vx:0,vy:60,vr:1}));g.qua.push({id:6200,loai:'xoai',r:38,x:225,y:520,vx:0,vy:40,vr:1});SLICE.R.slash(g,30,402,420,402,.19);SLICE.R.endStroke(g)})()`);
+  await nghi(130); await T.anh(co + '-combo6'); dat(await T.js(`SLICE.g.qua.length===0`), co + ' combo 6 làm vỡ quả ở gần'); await nghi(500); await T.anh(co + '-combo6b'); await T.audit(co + ' mảnh');
+  await T.js(`(()=>{const g=SLICE.g;g.qua.length=0;g.manh.length=0;g.qua.push({id:6300,loai:'cam',r:35,x:225,y:430,vx:0,vy:80,vr:1});SLICE.R.slash(g,150,432,300,432,.02);SLICE.R.endStroke(g)})()`); await nghi(140); await T.anh(co + '-phatngang'); dat(await T.js(`SLICE.g.manh.length===4`), co + ' phạt ngang dứt điểm ra 4');
+  dat(!T.log.length, co + ' mảnh không lỗi console ' + T.log.slice(0, 3).join(' | ')); T.tat();
 }
 async function qua(i) {                                       // bảng quả: nguyên quả rồi hai nửa vừa cắt
   const T = await trang(i); await T.mo('390x844', '?seed=9'); await T.js(`document.getElementById('goBtn').click()`); await nghi(200);
@@ -80,6 +92,6 @@ async function nhip(i) {
   dat(!T.log.length, 'nhịp không lỗi console ' + T.log.slice(0, 3).join(' | ')); T.tat();
 }
 may.listen(0, '127.0.0.1', async () => {
-  fs.mkdirSync(OUT, { recursive: true }); const v = []; let i = 0; if (lam.includes('man')) for (const c of CS) v.push(man(i++, c)); if (lam.includes('chedo')) v.push(chedo(i++)); if (lam.includes('qua')) v.push(qua(i++)); if (lam.includes('phim')) v.push(phim(i++)); if (lam.includes('vuot')) v.push(vuot(i++));
+  fs.mkdirSync(OUT, { recursive: true }); const v = []; let i = 0; if (lam.includes('man')) for (const c of CS) v.push(man(i++, c)); if (lam.includes('chedo')) v.push(chedo(i++)); if (lam.includes('qua')) v.push(qua(i++)); if (lam.includes('manh')) for (const c of CS) v.push(manh(i++, c)); if (lam.includes('phim')) v.push(phim(i++)); if (lam.includes('vuot')) v.push(vuot(i++));
   for (const r of await Promise.allSettled(v)) if (r.status === 'rejected') dat(false, r.reason.stack); if (lam.includes('nhip')) await nhip(9).catch(e => dat(false, e.stack)); console.log(loi ? loi + ' mục hỏng' : 'Đạt hết'); process.exit(loi ? 1 : 0);
 });

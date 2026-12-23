@@ -88,7 +88,8 @@ LpLang.add({
   "Chế độ": "Modes",
 
   // hướng dẫn
-  "Vuốt qua quả để chém, sát tâm và nhiều quả một nhát thì thêm điểm.": "Swipe to slice. Cut dead center or several at once for extra points.",
+  "Vuốt qua quả để chém. Chém tiếp nửa đang bay, hoặc nhiều quả một nhát, thì thêm điểm.": "Swipe to slice. Cut a flying half again, or several fruit at once, for extra points.",
+  "Liên hoàn": "Chain", "Bão dao": "Blade storm", "Tuyệt đỉnh": "Supreme",
   "Tránh cầu gai viền đỏ, chỗ sắp có gai được báo trước ở đáy.": "Dodge red-rimmed spike balls; a warning at the bottom shows where.",
   "Rớt quả mất tim, hết đợt được chọn phép.": "Drop fruit, lose a heart. Clear a wave, pick a power.",
   "Bước {0}/{1}": "Step {0} of {1}",
