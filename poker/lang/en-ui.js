@@ -739,6 +739,7 @@ LpLang.add({
   "8. Tứ quý": "8. Four of a kind",
   "9. Thùng phá sảnh": "9. Straight flush",
   "<b>Chip</b> dùng để vào bàn, cược và ném đồ. Nhận thêm từ két chip, điểm danh, nhiệm vụ, hoặc đổi từ vàng. Chip ảo, không đổi ra tiền.": "<b>Chips</b> are used to join tables, bet and throw items. Get more from the chip safe, check-in, quests, or by converting Gold. Virtual chips, never redeemable for money.",
+  "Hôm nay chỉ còn đổi được {0} vàng": "Only {0} Gold left to convert today",
   "Kim Cương": "Diamond",
   "#{0} · {1}": "#{0} · {1}",
   "{0} + khung ảnh": "{0} + frame",

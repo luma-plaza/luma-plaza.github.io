@@ -301,7 +301,7 @@ LpLang.add({
   "Đã có cả bộ": "You own the whole set",
   // kit/hold-tip.js (nhấn giữ biểu tượng)
   "Tiền chung của cả Plaza. Kiếm từ điểm danh, nhiệm vụ và mọi game; dùng mua trang trí hoặc đổi sang Chip.": "The currency shared across Plaza. Earn it from daily check-in, quests and every game; spend it on decorations or swap it for Chips.",
-  "Dùng để vào bàn, cược và ném đồ trong Poker. Chip ảo, không đổi ngược ra Vàng hay tiền thật.": "Used to join tables, bet and throw items in Poker. Virtual chips, not exchangeable back to Gold or real money.",
+  "Dùng để vào bàn, cược và ném đồ trong Poker. Đổi về Vàng mất phí 10%. Chip ảo, không đổi ra tiền thật.": "Used to join tables, bet and throw items in Poker. Converting back to Gold costs a 10% fee. Virtual chips, no real-money value.",
   "Vào mỗi ngày để nhận Vàng. Lỡ ngày thì còn lượt điểm danh bù.": "Visit every day to collect Gold. Missed a day? Use a make-up check-in.",
   "Mỗi ngày quay miễn phí một lượt và mở một rương.": "One free spin and one chest every day.",
   "Các bước làm quen với Plaza, xong bước nào nhận quà bước đó.": "Get to know Plaza step by step, with a reward for each step.",

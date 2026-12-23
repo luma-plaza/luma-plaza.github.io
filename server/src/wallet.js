@@ -2,7 +2,7 @@
  * Giữ {chips, gold} gắn tài khoản Google trong Durable Object VAULT. Một ví chung cho offline và online.
  *  - Thu nhập máy khách báo lên (chơi offline, nhiệm vụ, két chip, mini-game, điểm danh) có TRẦN MỖI NGÀY:
  *    DAILY_CAP_CHIPS / DAILY_CAP_GOLD. Chi tiêu âm luôn được trừ (không âm dưới 0).
- *  - Các thao tác máy chủ tự xác minh (đổi vàng→chip, mua trang trí, mua AI Tool VIP, mua vào / mua thêm /
+ *  - Các thao tác máy chủ tự xác minh (đổi vàng→chip, đổi chip→vàng có trần riêng ECO.SELL_DAY, mua trang trí, mua AI Tool VIP, mua vào / mua thêm /
  *    trả chip bàn thường online, phí và thưởng Sit & Go online) KHÔNG tính vào trần offline.
  *  - Lần đầu đăng nhập (chưa seeded): nhận số dư khách trên máy tối đa SEED_MAX_CHIPS / SEED_MAX_GOLD để không mất tiến trình cũ.
  */
@@ -29,7 +29,8 @@ export function normWallet(w, now = Date.now()) {
   if (!w.holds || typeof w.holds !== 'object') w.holds = {};
   if (!w.own || typeof w.own !== 'object') w.own = {};            // sổ đồ đã mua: có từ 22/12/2026, đồ mua trước đó không nằm trong sổ
   const d = utcDay(now);
-  if (w.day !== d) { w.day = d; w.capChips = 0; w.capGold = 0; }
+  if (w.day !== d) { w.day = d; w.capChips = 0; w.capGold = 0; w.sold = 0; }
+  w.sold = Math.max(0, Math.floor(Number(w.sold) || 0));          // Vàng đã đổi từ Chip hôm nay
   w.capChips = Math.max(0, Math.floor(Number(w.capChips) || 0));
   w.capGold = Math.max(0, Math.floor(Number(w.capGold) || 0));
   return w;
@@ -45,7 +46,8 @@ export function walletView(w, now = Date.now()) {
       chipsLeft: Math.max(0, DAILY_CAP_CHIPS - w.capChips),
       goldLeft: Math.max(0, DAILY_CAP_GOLD - w.capGold),
       maxChips: DAILY_CAP_CHIPS,
-      maxGold: DAILY_CAP_GOLD
+      maxGold: DAILY_CAP_GOLD,
+      sellLeft: Math.max(0, ECO.SELL_DAY - w.sold)
     },
     holds: w.holds,
     seeded: !!w.seeded,
@@ -93,6 +95,14 @@ export function exchangeGold(w, id, now = Date.now()) {
   if (!pack) return { ok: false, err: 'Không có gói này', ...walletView(w, now) };
   if (w.gold < pack.gold) return { ok: false, err: 'Thiếu ' + (pack.gold - w.gold) + ' vàng', ...walletView(w, now) };
   w.gold -= pack.gold; w.chips += pack.chips; w.t = now;
+  return { ok: true, pack, ...walletView(w, now) };
+}
+
+export function sellChips(w, id, now = Date.now()) {
+  normWallet(w, now); w.seeded = true;
+  const pack = ECO.SELL.find(x => x.id === id), err = ECO.sellChips(w, id, w.sold);
+  if (err) return { ok: false, err, ...walletView(w, now) };
+  w.sold += pack.gold; w.t = now;
   return { ok: true, pack, ...walletView(w, now) };
 }
 

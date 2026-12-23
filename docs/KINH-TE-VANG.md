@@ -34,6 +34,9 @@ Bảng ở trên đã tính cả mốc mới này; cột Trước là mức trư
 
 **Hành trình và Săn ngọc (Đợt 2, 3):** mỗi sao mới 1 Vàng, một lần, cả đời 90 Vàng, nằm trong trần 35/ngày. Mấy ngày đầu người chơi nhiều màn sẽ chạm trần sớm hơn, sau đó hết phần này. Săn ngọc không trả Vàng. Bốn thành tích mới tổng 30 Vàng, một lần.
 
+## Đổi Chip ra Vàng (23/12)
+Sếp chốt: phí 10%, trần 100 Vàng/ngày. 33.000 Chip = 10 Vàng, 165.000 = 50, 330.000 = 100. Cùng lúc bỏ ưu đãi gói lớn: mọi gói 1 Vàng = 3.000 Chip (gói 5 từ 16.000 còn 15.000, gói 20 từ 70.000 còn 60.000). Bảng ở trên và `mo-phong-vang.js` chưa tính phần này.
+
 ## Giữ nguyên
 Trần từng game, giá Shop, đổi Vàng ra Chip, điểm danh, vòng quay.
 

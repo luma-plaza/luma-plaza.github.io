@@ -499,9 +499,14 @@ section('Ví và nhiệm vụ');
   ok(ECO.buy(s, 'frame-quads') !== null, 'khung Tứ Quý không mua được, chỉ mở bằng thành tích');
   s.gold = 10; ok(ECO.buy(s, 'frame-gold') !== null && s.gold === 10 && !ECO.owns(s, 'frame-gold'), 'trang trí: thiếu vàng thì không mua được');
   s.gold = 140; ok(ECO.buy(s, 'frame-gold') === null && s.gold === 20 && ECO.owns(s, 'frame-gold'), 'trang trí mua bằng vàng (Khung Vàng 120 vàng)');
-  const c1 = s.chips; ok(ECO.exchange(s, 'x5') === null && s.gold === 15 && s.chips === c1 + 16000, 'đổi 5 vàng → 16.000 chip');
+  const c1 = s.chips; ok(ECO.exchange(s, 'x5') === null && s.gold === 15 && s.chips === c1 + 15000, 'đổi 5 vàng → 15.000 chip');
   ok(ECO.exchange(s, 'x20') !== null && s.gold === 15, 'không đủ vàng thì không đổi được');
-  ok(typeof ECO.exchange === 'function' && !Object.keys(ECO).some(k => /chipsToGold|sell/i.test(k)), 'không có đường đổi chip ngược ra vàng');
+  { const w = { chips: 340000, gold: 0 };
+    ok(ECO.sellChips(w, 's10', 0) === null && w.chips === 307000 && w.gold === 10, 'đổi 33.000 chip → 10 vàng');
+    ok(ECO.sellChips(w, 's100', 0) !== null && w.chips === 307000 && w.gold === 10, 'thiếu chip thì không đổi ra vàng được');
+    ok(ECO.sellChips(w, 's50', 60) !== null && w.gold === 10 && ECO.sellChips(w, 's50', 50) === null && w.gold === 60, 'đổi chip ra vàng: đúng trần 100 vàng/ngày');
+    ok(ECO.EXCHANGE.every(x => x.chips === x.gold * 3000), 'mọi gói vàng → chip cùng giá 3.000 chip');
+    ok(ECO.SELL.every(x => x.chips === x.gold * 3300), 'đổi ngược thêm phí 10% (3.300 chip một vàng), không quay vòng kiếm lời được'); }
   { // Shop mới: 5 tầng, giá theo tầng, Vàng hoặc Chip, món nổi bật, bộ trọn gói
     const C = ECO.COSMETIC, ids = new Set(C.map(c => c.id));
     ok(ids.size === C.length && C.every(c => c.tier >= 1 && c.tier <= 5 && ECO.TIERS[c.tier] && c.desc && ['felt', 'back', 'frame', 'chip', 'card', 'avatar', 'title', 'music', 'room', 'parrot', 'cat', 'bubble', 'sticker'].includes(c.slot)), 'shop: mỗi món có id riêng, tầng 1–5, mô tả, đúng ô');
