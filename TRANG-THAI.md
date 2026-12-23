@@ -2,10 +2,10 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 23/12/2026, bởi Claude; web `lpz-v365`, Card `lp-v159`; máy chủ `9d17fa21`, bản liền trước `553dc51d`)
+## Hiện tại (cập nhật 23/12/2026, bởi Claude; web `lpz-v366`, Card `lp-v160`; máy chủ `9d17fa21`, bản liền trước `553dc51d`)
 
 - **Mục tiêu đang theo**: nghe Sếp chơi thử bản `lpz-v361` rồi chỉnh. Mục tiêu lớn: `docs/KE-HOACH-AAA.md`. Phiên Opus điều hành, việc model nhỏ làm tốt thì giao phiên phụ Sonnet.
-- **Nhánh `len-v364`, chờ Sếp cho lên** (`lpz-v366`, Card `lp-v160`; đã gộp v365, không cần deploy máy chủ):
+- **Lên web 23/12, `lpz-v366`** (Card `lp-v160`; máy chủ giữ nguyên):
   - **Shop Plaza làm lại**: hết màn, tủ kính đèn rọi (`img/shop-san.webp`), kệ hàng, chỉ bày món bán. **Tủ đồ** mở từ Hồ sơ (`LumaShop.tuDo()`): khung theo rank, danh hiệu, thẻ thành tựu, đồ đã có. Hàng khung rank nằm ngay trong Hồ sơ. Kiểm: `thu-shop` hai phần, soi 360, 390, 412.
 - **Lên web và máy chủ 23/12, `lpz-v365`** (Card `lp-v159`):
   - **Vàng**: mọi chế độ của Blocks và Swim đều có Vàng, trần Blocks, Swim, Bonbon 100/ngày mỗi game (`docs/KINH-TE-VANG.md`). Đấu bạn thắng 3, thua 1, tối đa 3 trận/ngày. Thử: `node tools/thu-vang-blocks.js <thư-mục-ảnh> [390x844] [vi|en]`.
