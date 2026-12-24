@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "wrangler dev --port 8787",
     "deploy": "wrangler deploy",
-    "test": "node test-vault.mjs && node test-feedback.mjs && node test-room.mjs && node test-friends.mjs && node test-live.mjs && node test-duel.mjs && node test-rank.mjs && node test-index.mjs && node test-admin.mjs",
+    "test": "node test-loc-tu.mjs && node test-vault.mjs && node test-feedback.mjs && node test-room.mjs && node test-friends.mjs && node test-live.mjs && node test-duel.mjs && node test-rank.mjs && node test-index.mjs && node test-admin.mjs",
     "test:online": "node test-online-dev.mjs"
   },
   "devDependencies": {

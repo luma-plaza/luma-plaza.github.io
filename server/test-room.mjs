@@ -355,5 +355,12 @@ let seed = 7; const rng = () => (seed = (seed * 16807) % 2147483647) / 214748364
     ok(g.tip(A, 1, 1000) === 'Chỉ tip được ở bàn thường.' && g.viewFor(A).tq === undefined, 'giải: không có Tip, không báo tq');
   }
 }
+{ // lọc từ và báo xấu ở bàn
+  const r = Room.create({ code: 'BAO001', mode: 'cash', room: 'c1', bots: [{ seat: 3, id: 'hung', name: 'Lão Hùng', stack: 9000 }] }, 0), A = 'khoa-a-1234567890', B = 'khoa-b-1234567890';
+  r.join(A, 'An', 0, 5000); r.join(B, 'Lồn Bự', 0, 5000); ok(/^Khách \d{4}$/.test(r.s.T.seats[1].name), 'tên tục ở bàn thành Khách kèm số', r.s.T.seats[1].name);
+  for (let i = 0; i < 7; i++) r.chat(B, i === 6 ? 'vcl thua rồi' : 'câu ' + i, 5000 * (i + 1)); r.chat(A, 'của An', 90000);
+  ok(r.chatLog().some(e => e.text === '*** thua rồi'), 'chat bàn: từ tục bị thay'); const x = r.tuXau(1), m = r.tuXau(3);
+  ok(x.x === 'câu 2\ncâu 3\ncâu 4\ncâu 5\n*** thua rồi' && !x.may, 'báo xấu: 5 câu gần nhất của đúng người đó', x.x); ok(m.may === 1 && m.ten === r.s.T.seats[3].name, 'người máy: chỉ trang quản trị biết');
+}
 console.log(res.join('\n')); console.log(bad ? `\n${bad} LỖI (SEED=${SEED})` : `\nĐẠT ${res.length}/${res.length}`);
 if (bad) process.exit(1);

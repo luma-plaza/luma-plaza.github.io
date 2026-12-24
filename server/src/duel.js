@@ -6,6 +6,7 @@
  * Máy nhận: {t:'s', me, st, van, seed, in, win, why, p:[{n, av, rd, on, w}], tot} · {t:'b', …} · {t:'at', v, tot} · {t:'err', why:'full'|'gone'}
  * tot luôn là TỔNG nên gửi lại hay nối lại không cộng trùng, không mất. Không có Vàng: máy chủ không kiểm được từng nước đi.
  */
+import { tenSach } from './loc-tu.js';
 export const AWAY_MS = 20000, SEAT_MS = 60000, ROOM_MS = 10 * 60000, COUNT_MS = 3600, BOARD_GAP = 90, IM_MS = 11000, MSG_MAX = 700;
 const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
 const int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
@@ -99,7 +100,7 @@ export class DuelRoom {
     if (req.headers.get('Upgrade') !== 'websocket') return new Response('Không có', { status: 404 });
     const k = (url.searchParams.get('k') || '').slice(0, 64); if (!/^[A-Za-z0-9]{16,64}$/.test(k)) return new Response('Thiếu khóa', { status: 400 });
     const pair = new WebSocketPair(), [client, ws] = Object.values(pair), d = await this.load(), now = Date.now();
-    const why = !d ? 'gone' : !d.join(k, str(url.searchParams.get('n'), 18), str(url.searchParams.get('av'), 12), now) ? 'full' : '';
+    const why = !d ? 'gone' : !d.join(k, tenSach(str(url.searchParams.get('n'), 18), ''), str(url.searchParams.get('av'), 12), now) ? 'full' : '';
     if (why) { ws.accept(); ws.send(JSON.stringify({ t: 'err', why })); ws.close(4004, why); return new Response(null, { status: 101, webSocket: client }); }   // trình duyệt không đọc được lý do nếu từ chối bằng mã HTTP
     this.ctx.getWebSockets(k).forEach(w => { try { w.close(4000, 'Mở ở nơi khác'); } catch (e) {} });
     this.ctx.acceptWebSocket(ws, [k]); ws.serializeAttachment({ k, t: now });

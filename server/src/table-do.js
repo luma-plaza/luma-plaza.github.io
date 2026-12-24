@@ -3,14 +3,14 @@
  * Khi người chơi đã đăng nhập Google (header nội bộ X-Luma-Sub từ index.js): mua vào, mua thêm, trả chip bàn thường,
  * phí và thưởng Sit & Go đi qua Durable Object VAULT của tài khoản đó.
  * Gửi lên:  {t:'act', a:{type, to}} · {t:'tip', m} (Tip m BB) · {t:'leave'} · {t:'ping'} · {t:'bot'|'unbot', seat} · {t:'rebuy', amt} · {t:'start'} (Sit & Go)
- *           {t:'me', c, k, w:[chip, vàng]} (giới thiệu mình) · {t:'who', seat} (xem thẻ một người) · {t:'friend', seat} (kết bạn)
+ *           {t:'me', c, k, w:[chip, vàng]} (giới thiệu mình) · {t:'who', seat} (xem thẻ một người) · {t:'friend', seat} (kết bạn) · {t:'bao', seat, ly} (báo xấu, trả {t:'bao', ok})
  *           {t:'muck', on} (tự úp bài thua) · {t:'show'} (hết ván lật bài khoe)
  * Nhận về:  {t:'state', ev:[sự kiện công khai], s: viewFor(mình), now: giờ máy chủ, w?: {chips, gold}} · {t:'err', msg}
  *           {t:'who', seat, pub, w, f: 'no'|'sent'|'in'|'yes', c?: mã bạn, chỉ khi đã là bạn} · {t:'fr', seat, f} (có người kết bạn với mình)
  */
 import { Room } from './room.js';
 import { callRank } from './rank.js';
-import { okCode } from './friends.js';
+import { okCode, LY } from './friends.js';
 import { goiSo } from './so.js';
 
 export class TableRoom {
@@ -39,7 +39,7 @@ export class TableRoom {
   // thẻ người chơi: không đụng ván bài, không gửi lại trạng thái cho cả bàn
   async theNguoi(ws, key, m) {
     const r = this.room, gui = o => { try { ws.send(JSON.stringify(o)); } catch (e) {} };
-    if (this.nhanh(key + m.t, m.t === 'friend' ? 5 : 15, 10000)) { if (m.t !== 'me') gui({ t: 'err', msg: 'Chậm lại một chút nhé.' }); return; }
+    if (this.nhanh(key + m.t, m.t === 'bao' ? 2 : m.t === 'friend' ? 5 : 15, 10000)) { if (m.t !== 'me') gui({ t: 'err', msg: 'Chậm lại một chút nhé.' }); return; }
     if (m.t === 'me') {
       const p = r.s.people[key]; if (!p) return; let fc = '';
       if (okCode(m.c) && typeof m.k === 'string' && m.k.length <= 128) { if (p.fc === m.c) fc = null; else { const q = await this.hop(m.c, '/pub', { a: 'me', c: m.c, k: m.k }); if (q && q.khoa) return this.moiRa(key); fc = q && q.code === m.c ? m.c : ''; if (fc && (await this.hop(fc, '/ban', { act: 'ngoi', to: r.s.code })).khoa) return this.moiRa(key); } }
@@ -47,13 +47,18 @@ export class TableRoom {
       return;
     }
     const i = Number(m.seat), x = r.who(key, i); if (!x) return;
+    if (m.t === 'bao') {                                              // người thật hay người máy đều ghi như nhau, trả lời như nhau
+      if (!LY.includes(m.ly)) return; const toi = r.s.people[key]; let q = null;
+      try { q = await this.env.INBOX.get(this.env.INBOX.idFromName('inbox')).fetch('https://inbox/bao', { method: 'POST', body: JSON.stringify({ c: toi.fc || '', name: toi.name, tu: key, w: x.fc || '', noi: 'ban', ly: m.ly, ...r.tuXau(i) }) }).then(z => z.json()); } catch (e) {}
+      if (q && q.ok) gui({ t: 'bao', ok: 1 }); else gui({ t: 'err', msg: q && q.err || 'Chưa gửi được, thử lại nhé.' }); return;
+    }
     const fc = r.s.people[key].fc || '', that = x.fc && fc && x.fc !== fc; let f = x.asked ? 'sent' : 'no', done = 0;
     if (m.t === 'friend') {
       if (!fc) { gui({ t: 'err', msg: 'Hồ sơ bạn bè chưa sẵn sàng. Thử lại sau vài giây nhé.' }); return; }
       if (that) {
         const nk = r.keyAt(i), q = await this.hop(fc, '/ban', { act: 'add', to: x.fc }); if (q.err) { gui({ t: 'err', msg: q.err }); return; }
         f = q.f; const toi = r.seatOf(key);
-        if (nk && toi >= 0) this.ctx.getWebSockets(nk).forEach(w => { try { w.send(JSON.stringify({ t: 'fr', seat: toi, f: f === 'yes' ? 'yes' : 'in' })); } catch (e) {} });
+        if (nk && toi >= 0 && !q.im) this.ctx.getWebSockets(nk).forEach(w => { try { w.send(JSON.stringify({ t: 'fr', seat: toi, f: f === 'yes' ? 'yes' : 'in' })); } catch (e) {} });
       } else { await new Promise(z => setTimeout(z, 60 + Math.random() * 160)); if (r.s.people[key]) { r.xin(key, x.pub); await this.ctx.storage.put('room', r.toJSON()); } f = 'sent'; }
       done = 1;
     } else if (that) { const q = await this.hop(fc, '/ban', { act: 'rel', to: x.fc }); if (q.f) f = q.f; }
@@ -104,7 +109,7 @@ export class TableRoom {
     const key = this.ctx.getTags(ws)[0], now = Date.now();
     if (!key || key === 'err') return;
     let m; try { m = JSON.parse(msg); } catch (e) { return; }
-    if (m.t === 'me' || m.t === 'who' || m.t === 'friend') return this.theNguoi(ws, key, m);
+    if (m.t === 'me' || m.t === 'who' || m.t === 'friend' || m.t === 'bao') return this.theNguoi(ws, key, m);
     const wallets = {};
     if (m.t === 'act') { const e = this.room.act(key, m.a || {}, now); if (e) ws.send(JSON.stringify({ t: 'err', msg: e })); }
     else if (m.t === 'time') { const e = this.room.time(key, now); if (e) ws.send(JSON.stringify({ t: 'err', msg: e })); }

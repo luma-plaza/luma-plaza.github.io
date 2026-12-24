@@ -14,6 +14,7 @@
  * Chip: bàn thường mua vào từ ví (ví ở máy người chơi), rời bàn trả lại; thắng thua chip của nhau trong ván thì được (THIET-KE).
  * Không có tặng/chuyển chip ngoài ván bài. Bot có chip riêng của bàn (hết thì tự mua lại).
  */
+import { loc, tenSach } from './loc-tu.js';
 import TB from '../../poker/core/table.js';
 import BOT from '../../poker/core/bot.js';
 import K from '../../poker/core/cards.js';
@@ -32,7 +33,7 @@ const ARTS = ['p1', 'p2', 'p3', 'p4'];
 const DEO = ['fr', 'cd', 'tt'], deo = o => { const c = ECO.cleanLook(o || {}), r = {}; DEO.forEach(k => { r[k] = c[k] || ''; }); return r; };   // khung, thẻ tên, danh hiệu đang đeo; mã lạ thành ''
 const PUBLIC = { hand: 1, ante: 1, blind: 1, deal: 1, act: 1, street: 1, showdown: 1, refund: 1, win: 1, end: 1, show: 1 };
 // lớp người thật (Sếp 22/12, core/nguoi.js): mỗi bot có danh tính riêng (s.ng[ghế]): độ nói, kiểu gõ, thời gian ngồi, treo máy, khoe bài, úp bài
-const clean = n => String(n || 'Khách').replace(/[<>&"]/g, '').trim().slice(0, 18) || 'Khách';
+const clean = n => tenSach(String(n || 'Khách').replace(/[<>&"]/g, '').trim().slice(0, 18), '') || 'Khách';
 // người chưa đặt tên (bản cũ gửi chữ "Bạn"): thành "Khách 1234", số cố định theo khóa máy khách
 const tenKhach = (n, key) => { n = clean(n); if (!/^(bạn|you|khách)$/i.test(n)) return n; let h = 0; for (const c of String(key)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return `Khách ${1000 + h % 9000}`; };
 
@@ -103,6 +104,8 @@ export class Room {
     const p = this.personAt(i); if (p === me) return null;
     return { pub: x.pub, w: p ? p.w || null : NG.wallet(x.name, s.cfg.bb), fc: p ? p.fc || '' : '', asked: !!(me.xin && me.xin.includes(x.pub)) };
   }
+  // báo xấu người ở ghế i: tên và tối đa 5 câu gần nhất họ nói ở bàn (cả bàn đều đã đọc được). may: người máy, chỉ trang quản trị thấy, không gửi về máy khách
+  tuXau(i) { const x = this.s.T.seats[i]; return { ten: x.name, x: (this.s.chatLog || []).filter(e => e.seat === i && e.name === x.name && !/^L:\d+$/.test(e.text)).slice(-5).map(e => e.text).join('\n'), ...(x.bot ? { may: 1 } : {}) }; }
   xin(key, pub) { const p = this.s.people[key]; p.xin = (p.xin || []).filter(q => q !== pub).concat(pub).slice(-20); }   // đã gửi lời kết bạn tới người không có hồ sơ bạn bè
   keyAt(i) { return Object.keys(this.s.people).find(k => this.s.people[k].seat === i) || ''; }
   seatOf(key) { const p = this.s.people[key]; return p ? p.seat : -1; }
@@ -234,7 +237,7 @@ export class Room {
   // chat trong bàn: lưu 60 tin gần nhất (có trong trạng thái phòng), 1 tin / 1,2 giây / người, tối đa 120 ký tự
   chat(key, text, now) {
     const s = this.s, p = s.people[key]; if (!p) return 'Bạn chưa vào bàn.';
-    const x = String(text == null ? '' : text).replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+    const x = loc(text).replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
     if (!x) return null;
     s.chatAt = s.chatAt || {}; if (now - (s.chatAt[key] || 0) < 1200) return 'Chat chậm lại một chút nhé.';
     s.chatAt[key] = now;

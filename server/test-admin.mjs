@@ -130,7 +130,15 @@ await goi({ a: 'gopy', k: gy.k, on: true }, AD); ok((await goi({ a: 'xem' }, AD)
   ok(v.thu.length === 1 && v.thu[0].x === 'Cảm ơn bạn' && v.thu[0].g === 30 && v.thu[0].tr === 'Có mã hai dòng', 'gửi hai lần cùng mã: người gửi góp ý thấy một thư', v.thu);
   v = await call(B, { a: 'thuok', ids: [v.thu[0].i] }); await tl({ k: g1.k, x: 'Cảm ơn bạn', g: 30 }); v = await call(B, { a: 'me' }); ok(!v.thu, 'đọc rồi, gửi lại cùng mã cũng không hiện lại');
   await tl({ k: g1.k, x: 'Thêm một câu', i: 'lan2lan2lan2' }); v = await call(B, { a: 'me' }); const g4 = await xemGy('Có mã\nhai dòng'); ok(v.thu.length === 1 && v.thu[0].g === 0 && g4.tl.length === 2 && g4.done === 1, 'trả lời thêm, không kèm Vàng; góp ý thành đã xử lý', g4);
+  { // báo xấu
+    const bao = o => ib.fetch(new Request('https://inbox/bao', { method: 'POST', body: JSON.stringify(o) })).then(r => r.json()), ds = async () => (await goi({ a: 'xem' }, AD)).o.bx;
+    await bao({ c: A, name: 'An', w: B, ten: 'Bình', noi: 'chat', ly: 'quayroi', x: 'câu xấu' }); await bao({ c: B, name: 'Bình', w: '', ten: 'Lão Hùng', noi: 'ban', ly: 'spam', x: '', tu: 'khoa-1', may: 1 });
+    let d = await ds(); ok(d.length === 2 && d.some(x => x.x === 'câu xấu' && x.w === B && x.ten === 'Bình') && d.some(x => x.may === 1) && !JSON.stringify(d).includes('khoa-1'), 'báo xấu tới trang quản trị, không lộ khóa máy khách', d);
+    ok(!(await goi({ a: 'xem' }, AD)).o.gy.some(x => /^b:/.test(x.k)), 'báo xấu không lẫn vào góp ý'); await goi({ a: 'gopy', k: d[0].k, on: true }, AD); ok((await ds()).filter(x => x.done).length === 1, 'đánh dấu báo xấu đã xử lý');
+    let r; for (let i = 0; i < 10; i++) r = await bao({ name: 'x', ten: 'y', noi: 'ban', ly: 'spam', tu: 'khoa-1' }); ok(r.err, 'một người ở bàn báo dồn thì bị dừng'); ok((await goi({ a: 'xem' })).st === 401, 'không đăng nhập thì không xem được');
+  }
   await ib.fetch(new Request('https://inbox/quen', { method: 'POST', body: JSON.stringify({ c: B }) })); const g5 = await xemGy('Có mã\nhai dòng'); ok(g5 && !g5.c && !g5.name && !g5.tl, 'xóa hồ sơ: góp ý mất tên, mã và câu trả lời', g5);
+  { const d = (await goi({ a: 'xem' }, AD)).o.bx; ok(d.length > 0 && !d.some(x => x.w === B || x.c === B || x.name === 'Bình'), 'xóa hồ sơ: báo xấu về người đó bị xóa, báo xấu người đó gửi thì gỡ tên và mã', d); }
 }
 x = await so.xem(); ok(x.log.length >= 8 && x.log.some(l => l.a === 'qua' && /50 Vàng/.test(l.x)), 'mọi lần chỉnh vào nhật ký', x.log.length);
 

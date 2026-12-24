@@ -7,10 +7,11 @@
  *    rank {wk?, r?}                                       bảng rank Card theo tuần, chỉ xem (rank.js rankAdmin)
  *    traloi {k góp ý, x, g 0–500, i mã lần gửi}           thư tới người gửi góp ý, hiện ở sảnh
  *    loi {k, on}                                          đánh dấu một lỗi đã xử lý
- *    gopy {k, on} · tb {x, ngay, tu?} (x rỗng: gỡ; tu: giờ bắt đầu) · bohen (bỏ tin hẹn) · dong {g, x, mo?} (x null: mở lại; mo: giờ tự mở)
+ *    gopy {k, on} (k của góp ý hoặc của báo xấu) · tb {x, ngay, tu?} (x rỗng: gỡ; tu: giờ bắt đầu) · bohen (bỏ tin hẹn) · dong {g, x, mo?} (x null: mở lại; mo: giờ tự mở)
  *  Phiên đăng nhập quá 30 ngày thì phải đăng nhập Google lại (401, cu: 1), dù phiên chơi sống 180 ngày.
  *  POST /loi                  → công khai: máy người chơi tự báo lỗi mã (kit/bao-loi.js) {g, ver, msg, src, may, m}
  *  GET  /cau                  → công khai: {tb: {i, x} | null, dong: {game: lý do}, mo: {game: giờ tự mở}}
+ * Báo xấu (bx) chỉ chứa đúng nội dung người báo tự gửi kèm, không mở được cuộc trò chuyện.
  * Không có lệnh nào đọc tin nhắn, bài úp, hay trừ Vàng. Mọi lần chỉnh vào nhật ký.
  */
 import { readSessionInfo, SESSION_MS } from './vault.js';
@@ -36,7 +37,7 @@ export async function handleAdmin(req, env) {
   if (Date.now() - (ph.e - SESSION_MS) > PHIEN_AD) return out({ err: 'Đăng nhập đã quá 30 ngày, đăng nhập lại nhé.', cu: 1 }, 401);
   let b = {}; try { b = await req.json() || {}; } catch (e) {}
   const inbox = (p, o) => env.INBOX.get(env.INBOX.idFromName('inbox')).fetch('https://inbox/' + p, o).then(r => r.json());
-  if (b.a === 'xem') { const [s, gy] = await Promise.all([goiSo(env, 'xem'), inbox('')]); return out(Object.assign(s, { gy })); }
+  if (b.a === 'xem') { const [s, gy, bx] = await Promise.all([goiSo(env, 'xem'), inbox(''), inbox('dsbao')]); return out(Object.assign(s, { gy, bx })); }
   if (b.a === 'qua' || b.a === 'ten' || b.a === 'khoa') {
     if (!okCode(b.c)) return out({ err: 'Mã người chơi không hợp lệ.' });
     const g = Math.floor(Number(b.g)), name = str(b.name, 18).replace(/[<>]/g, ''), x = str(b.x, 120);

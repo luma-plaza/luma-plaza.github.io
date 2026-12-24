@@ -258,5 +258,36 @@ ok((await boxOf(A).inner('in_inv', { from: 'ZZZZZZZZ', room: { code: 'K7Q2MX' } 
   ok((await call(X, { a: 'msg', k: kx, to: Y, stk: 'khong-co' })).err, 'mã nhãn dán lạ không kèm chữ: coi là tin trống');
   await call(X, { a: 'unsend', k: kx, with: Y, i: 'stk0000001' }); m = (await call(Y, { a: 'chat', k: ky, with: X })).msgs.find(x => x.i === 'stk0000001'); ok(m && m.d && !('stk' in m) && !m.x, 'thu hồi nhãn dán: xóa mã ở cả hai máy', JSON.stringify(m));
 }
+{ // chặn, báo xấu, lọc từ
+  const X = newFriendCode(rnd), Y = newFriendCode(rnd), kx = 'x'.repeat(20), ky = 'y'.repeat(20), guiXau = []; await call(X, { a: 'hello', k: kx, name: 'Xuân', av: 'p2' }); await call(Y, { a: 'hello', k: ky, name: 'Yên', av: 'p3' });
+  const x = b => call(X, Object.assign({ k: kx }, b)), y = b => call(Y, Object.assign({ k: ky }, b)), nhan = async (a, to, text, i) => { T += 9000; return a({ a: 'msg', to, text, i }); }; let xauOk = true;
+  boxOf(X).xau = async o => { guiXau.push(o); return { ok: xauOk }; };
+  ok((await x({ a: 'chan', who: Y })).err && (await x({ a: 'bao', who: Y, ly: 'spam' })).err, 'người chưa quen: không chặn, không báo xấu được bằng mã đoán mò');
+  await y({ a: 'add', to: X }); await x({ a: 'accept', from: Y });
+  await nhan(y, X, 'bí mật một', 'tin0000001'); await nhan(y, X, 'đồ khốn, đm mày', 'tin0000002'); await nhan(x, Y, 'mình nói', 'tin0000003');
+  let m = (await x({ a: 'chat', with: Y })).msgs; ok(m[1].x === 'đồ khốn, *** mày' && (await y({ a: 'chat', with: X })).msgs[1].x === m[1].x, 'từ tục bị thay ở cả hai phía', m[1].x);
+  ok(/Chọn lý do/.test((await x({ a: 'bao', who: Y, ly: 'la' })).err), 'báo xấu phải có lý do hợp lệ');
+  let r = await x({ a: 'bao', who: Y, ly: 'quayroi', i: 'tin0000002', x: 'nội dung bịa' });
+  ok(r.ok && guiXau.length === 1 && guiXau[0].x === 'đồ khốn, *** mày' && guiXau[0].w === Y && guiXau[0].c === X && guiXau[0].noi === 'chat' && !JSON.stringify(guiXau).includes('bí mật') && !JSON.stringify(guiXau).includes('bịa'), 'báo xấu một tin: gửi đúng tin đó từ hộp máy chủ, không kèm tin khác, không nhận chữ bịa', JSON.stringify(guiXau[0]));
+  ok(/không còn/.test((await x({ a: 'bao', who: Y, ly: 'spam', i: 'tin0000003' })).err), 'không báo xấu tin của chính mình');
+  r = await x({ a: 'bao', who: Y, ly: 'ten' }); ok(r.ok && guiXau[1].noi === 'hoso' && guiXau[1].x === '', 'báo xấu từ hồ sơ: không kèm tin nào');
+  xauOk = false; ok(/Chưa gửi được/.test((await x({ a: 'bao', who: Y, ly: 'spam' })).err), 'hộp thư hỏng: báo thật là chưa gửi được'); xauOk = true;
+  for (let i = 0; i < 8; i++) await x({ a: 'bao', who: Y, ly: 'spam' }); ok(/nhiều báo xấu/.test((await x({ a: 'bao', who: Y, ly: 'spam' })).err), 'quá 10 lần một ngày thì dừng');
+  T += 864e5 + 1; ok((await x({ a: 'bao', who: Y, ly: 'spam' })).ok, 'qua ngày báo lại được');
+  await y({ a: 'ping', to: X, game: 'blocks' });
+  r = await x({ a: 'chan', who: Y }); ok(!r.err && !r.friends.length && !r.inv.length && r.chan.length === 1 && r.chan[0].name === 'Yên' && r.chan[0].av === 'p3', 'chặn: hết là bạn, lời mời mất, vào danh sách chặn', JSON.stringify(r.chan));
+  ok(!khoCua[X].m.has('c:' + Y) && !khoCua[Y].m.has('c:' + X), 'chặn: tin giữa hai bên bị xóa');
+  ok((await nhan(y, X, 'này', 'tin0000009')).err === 'Người này chưa là bạn.' && (await y({ a: 'ping', to: X, game: 'blocks' })).err && (await y({ a: 'watch', who: X })).err, 'người bị chặn không nhắn, không mời, không vào xem được');
+  for (const a of ['in_msg', 'in_inv', 'in_watch', 'in_ok', 'in_re']) ok((await boxOf(X).inner(a, { from: Y, p: { name: 'Yên' }, text: 'a', game: 'blocks' })).err, 'gọi thẳng vào hộp cũng bị chặn: ' + a);
+  r = await y({ a: 'add', to: X }); ok(!r.err && r.reqOut.includes(X) && !JSON.stringify(r).includes('chặn') && !(await x({ a: 'me' })).reqIn.length, 'người bị chặn xin kết bạn: thấy đã gửi như thường, bên này không hiện gì');
+  delete boxOf(Y).s.reqOut[X]; r = await boxOf(Y).tuBan('add', X); ok(r.f === 'sent' && r.im === 1 && !(await x({ a: 'me' })).reqIn.length, 'xin kết bạn từ bàn Card cũng vậy, và bàn không báo cho người đã chặn');
+  ok(/Bỏ chặn/.test((await x({ a: 'add', to: Y })).err), 'muốn kết bạn lại thì phải bỏ chặn trước');
+  boxOf(Y).s.friends[X] = { t: T, name: 'Xuân' }; r = await y({ a: 'me', full: 1 }); ok(!r.friends.length, 'lúc chặn bị rớt mạng: lần hỏi sau người kia tự gỡ');
+  r = await x({ a: 'mochan', who: Y }); ok(!r.chan.length && !r.friends.length, 'bỏ chặn: hết trong danh sách, không tự thành bạn lại');
+  delete boxOf(Y).s.reqOut[X]; await y({ a: 'add', to: X }); r = await x({ a: 'chan', who: Y }); ok(!r.reqIn.length && r.chan.length === 1 && !(await y({ a: 'me' })).reqOut.length, 'chặn được cả người đang xin kết bạn');
+  await y({ a: 'bye' }); ok(!(await x({ a: 'me' })).err, 'người bị chặn xóa hồ sơ: không lỗi');
+  await x({ a: 'hello', name: 'Cặc To' }); ok((await x({ a: 'me' })).name === 'Người chơi', 'tên tục thì người khác thấy "Người chơi"');
+  ok((await x({ a: 'chan', who: '__proto__' })).err && (await x({ a: 'mochan', who: 'constructor' })).code, 'mã lạ không làm hỏng danh sách chặn');
+}
 console.log(res.join('\n')); console.log(bad ? `\n${bad} LỖI` : `\nĐẠT ${res.length}/${res.length}`);
 process.exit(bad ? 1 : 0);

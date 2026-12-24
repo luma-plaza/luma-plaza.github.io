@@ -6,6 +6,7 @@
  *   sync {name, av, dv, mig, ev:[…]} → gửi các ván đã chơi, nhận trạng thái · board {rank} → xem một bảng · claim {nonce} → nhận thưởng
  * Ván với người máy chơi trên máy khách nên máy chủ chỉ chặn điểm phi lý (trần mỗi ván, 150 ván một ngày, nhịp chơi), không chứng minh được là thật.
  */
+import { tenSach } from './loc-tu.js';
 import R from '../../poker/core/rank.js';
 import { readSessionToken } from './vault.js';
 
@@ -29,7 +30,7 @@ export class Me {
       let s = null; if (b.from) { const r = await this.peer(b.from)({ a: 'take' }); s = r && r.s; }
       this.s = s || Object.assign(R.fresh(b.mig, t), { dv: {}, due: [] });
     }
-    const s = this.s; if (b.name != null) { s.name = str(b.name, 18) || 'Người chơi'; s.av = ARTS.test(b.av) ? b.av : 'p1'; }
+    const s = this.s; if (b.name != null) { s.name = tenSach(str(b.name, 18), '') || 'Người chơi'; s.av = ARTS.test(b.av) ? b.av : 'p1'; }
     await this.turn();
     if (a === 'claim') return this.claim(str(b.nonce, 40));
     if (a === 'board') { await this.save(); const r = R.clampR(b.rank), x = await this.peer('b:' + s.wk + ':' + r)({ a: 'rows', wk: s.wk, r, id: this.id }); return Object.assign({ rank: r, wk: s.wk }, x); }

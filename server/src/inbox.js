@@ -4,6 +4,7 @@
  * Không lưu địa chỉ IP: chỉ dùng bản băm IP trong bộ nhớ để chặn gửi dồn (tối đa 5 lần/giờ). */
 const MAX_MSG = 1500, MAX_CONTACT = 120, PER_HOUR = 5, KEEP = 2000;
 import { cors as corsH } from './cors.js';
+const BAO_GIU = 90 * 864e5, BAO_MAX = 1000, BAO_GIO = 10;            // báo xấu giữ 90 ngày, tối đa 1000 cái; một người ở bàn Card báo tối đa 10 lần mỗi giờ
 
 export class Inbox {
   constructor(ctx) { this.ctx = ctx; this.hits = new Map(); }
@@ -12,13 +13,23 @@ export class Inbox {
     // ba đường chỉ admin.js và friends.js gọi: đọc một góp ý · ghi câu trả lời (gửi lại cùng mã i thì thôi) · người chơi xóa hồ sơ: gỡ tên, mã và câu trả lời
     if (req.method === 'POST' && (p === '/mot' || p === '/tl' || p === '/quen')) {
       const b = await req.json();
-      if (p === '/quen') { for (const [k, v] of await kho.list({ prefix: 'f:' })) if (v.c === b.c) { delete v.c; delete v.name; delete v.tl; await kho.put(k, v); } return Response.json({ ok: true }); }
+      if (p === '/quen') { for (const [k, v] of await kho.list({ prefix: 'b:' })) { if (v.w === b.c) await kho.delete([k]); else if (v.c === b.c) { delete v.c; delete v.name; await kho.put(k, v); } }
+        for (const [k, v] of await kho.list({ prefix: 'f:' })) if (v.c === b.c) { delete v.c; delete v.name; delete v.tl; await kho.put(k, v); } return Response.json({ ok: true }); }
       const v = /^f:/.test(b.k) ? await kho.get(b.k) : null; if (!v) return Response.json({ err: 'Góp ý này không còn.' });
       if (p === '/tl') { v.tl = (v.tl || []).filter(x => x.i !== b.tl.i).concat(b.tl).slice(-5); v.done = 1; await kho.put(b.k, v); return Response.json({ ok: true }); }
       return Response.json(v);
     }
+    // báo xấu (friends.js, table-do.js gọi): {c, name người báo, w, ten người bị báo, noi chat|hoso|ban, ly, x nội dung người báo gửi kèm, may 1 = người máy}
+    if (req.method === 'POST' && p === '/bao') {
+      const d = await req.json(), now = Date.now();
+      if (d.tu) { const h = 'b:' + await sha(d.tu), a = (this.hits.get(h) || []).filter(t => now - t < 3600e3); if (a.length >= BAO_GIO) return Response.json({ err: 'Bạn đã gửi nhiều báo xấu. Đợi một lúc nhé.' }); a.push(now); this.hits.set(h, a); }
+      await kho.put('b:' + String(now).padStart(15, '0') + ':' + Math.random().toString(36).slice(2, 6), Object.assign({ t: now, name: d.name, ten: d.ten, noi: d.noi, ly: d.ly }, d.c ? { c: d.c } : {}, d.w ? { w: d.w } : {}, d.x ? { x: String(d.x).slice(0, 700) } : {}, d.may ? { may: 1 } : {}));
+      const ds = [...await kho.list({ prefix: 'b:' })], cu = ds.filter(([, v], i) => now - v.t > BAO_GIU || i < ds.length - BAO_MAX).map(x => x[0]); while (cu.length) await kho.delete(cu.splice(0, 100));
+      return Response.json({ ok: true });
+    }
+    if (p === '/dsbao') { const now = Date.now(); return Response.json([...await kho.list({ prefix: 'b:', reverse: true, limit: 300 })].filter(x => now - x[1].t < BAO_GIU).map(([k, v]) => Object.assign({ k }, v))); }      // chỉ admin.js gọi
     if (req.method === 'POST' && new URL(req.url).pathname === '/done') {     // chỉ admin.js gọi
-      const { k, on } = await req.json(), v = /^f:/.test(k) ? await this.ctx.storage.get(k) : null; if (!v) return Response.json({ err: 'Góp ý này không còn.' });
+      const { k, on } = await req.json(), v = /^[fb]:/.test(k) ? await this.ctx.storage.get(k) : null; if (!v) return Response.json({ err: 'Góp ý này không còn.' });
       if (on) v.done = 1; else delete v.done; await this.ctx.storage.put(k, v); return Response.json({ ok: true });
     }
     if (req.method === 'POST') {
