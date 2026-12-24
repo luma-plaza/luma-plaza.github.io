@@ -251,7 +251,7 @@
   const tuanInt = () => { const d = new Date(today() + 'T00:00:00Z'); return parseInt(new Date(d - (d.getUTCDay() + 6) % 7 * 864e5).toISOString().slice(0, 10).replace(/-/g, ''), 10); };      // thứ Hai của tuần này
   // ---------- Bảng điểm (#boardOvl): bạn bè và mình, thiết kế ở docs/superpowers/specs/2026-12-23-bang-diem-design.md ----------
   const BOARDS = {
-    plaza: ['Plaza', 'i6-lobby', [['lv', 'Cấp Plaza']]],
+    plaza: ['Plaza', 'plaza', [['lv', 'Cấp Plaza']]],
     blocks: ['Blocks', 'blocks', [['bb', 'Kỷ lục'], ['bd', 'Hôm nay'], ['bs', 'Sprint'], ['bu', 'Ultra']]],
     swim: ['Swim', 'swim', [['sb', 'Kỷ lục'], ['sd', 'Hôm nay'], ['nr', 'Nước rút'], ['sn', 'Săn ngọc'], ['sh', 'Hành trình']]],
     bonbon: ['Bonbon', 'bonbon', [['hd', 'Hôm nay'], ['ht', 'Tiệm tuần'], ['gv', 'Giờ vàng'], ['hs', 'Hầm'], ['dt', 'Đấu bếp']]],
@@ -276,7 +276,7 @@
     const ten = p => `<b data-noi18n>${esc(p.name)}</b>`, on = p => p.on || p.room ? '<i class="liveDot on"></i>' : '';
     const nut = p => p.me ? '' : ` role="button" tabindex="0" data-ban="${esc(p.code)}"`;
     const tab = (k, ruot, bat, d, nhan) => `<button class="lbTab${bat ? ' on' : ''}" role="tab" aria-selected="${bat}" data-${d}="${k}"${nhan ? ` aria-label="${nhan}"` : ''}>${ruot}</button>`;
-    if (veLb('lbGame', Object.keys(BOARDS).map(g => tab(g, `<img src="img/${g === 'plaza' ? BOARDS[g][1] : 'game-' + BOARDS[g][1]}.webp" alt="" draggable="false"><span data-noi18n>${BOARDS[g][0]}</span>`, g === game, 'lg', 'LUMA ' + BOARDS[g][0].toUpperCase())).join('')))
+    if (veLb('lbGame', Object.keys(BOARDS).map(g => tab(g, `<img src="img/game-${BOARDS[g][1]}.webp" alt="" draggable="false"><span data-noi18n>${BOARDS[g][0]}</span>`, g === game, 'lg', 'LUMA ' + BOARDS[g][0].toUpperCase())).join('')))
       $('lbGame').querySelectorAll('.lbTab').forEach(b => b.onclick = () => chonBang(BOARDS[b.dataset.lg][2][0][0]));
     if (veLb('lbMuc', BOARDS[game][2].map(([k, n]) => tab(k, n, k === frBoard, 'lb')).join('')))
       $('lbMuc').querySelectorAll('.lbTab').forEach(b => b.onclick = () => chonBang(b.dataset.lb));
