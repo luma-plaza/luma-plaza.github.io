@@ -718,7 +718,8 @@ addEventListener('message', e => {
 });
 if (MOBANG) { Q.delete('open'); Q.delete('chat'); history.replaceState(history.state, '', location.pathname + (String(Q) ? '?' + Q : '')); openPanel(MOBANG); }
 // lùi từ game về: bay ra tới giữa phòng rồi mở lại đúng bảng đã đi ra; người chơi đã tự làm việc khác thì thôi
-if (LumaBack.moLai && !MOBANG) { const doi = setInterval(() => { if (mode === 'out') return; clearInterval(doi); if (mode === 'idle') openPanel('mo:' + LumaBack.moLai); }, 80); }
+if (LumaBack.moLai && !MOBANG) { const doi = setInterval(() => { if (mode === 'out' || (window.LumaScene && LumaScene.busy)) return; clearInterval(doi);      // chuyển cảnh chưa xong thì Back bị bỏ qua: mở bảng sau đó
+  if (mode === 'idle') openPanel('mo:' + LumaBack.moLai); }, 80); }
 panel.src = '../index.html?embed=1&lobby=2d' + (/[?&]srv=dev/.test(location.search) ? '&srv=dev' : '');
 // thông báo bạn bè (kit/friends-live.js): mở bảng ngay trong phòng 3D, không chuyển trang
 if (window.LumaFriendsLive) { LumaFriendsLive.api.all = () => openPanel('friends'); LumaFriendsLive.api.chat = c => openPanel('chat:' + c); }
