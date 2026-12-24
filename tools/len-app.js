@@ -64,6 +64,7 @@ if (require.main === module) (async () => {
       let m = null; for (let i = 0; i < 45 && !(m && m.commit === t.commit); i++) { m = await docBan(k, THAT); if (!(m && m.commit === t.commit)) await L.nghi(4000); }
       if (!m || m.commit !== t.commit) L.dung(`đã đẩy nhưng ${dc(k, THAT)} chưa trả bản mới.`);
       const s = await L.soWeb(dc(k, THAT), t.app[k], THAT ? [] : ['manifest.webmanifest']);
+      for (let i = 0; i < 4 && s.lech.length; i++) { await L.nghi(15000); const lai = new Set(s.lech); s.lech = (await L.soWeb(dc(k, THAT), t.app[k].filter(x => lai.has(x.f)), [])).lech; }      // địa chỉ mới đang lan thì vài tệp chưa trả lời: so lại riêng các tệp đó
       if (s.lech.length) { process.exitCode = 1; console.log(`HỎNG: ${k} ${s.lech.length}/${s.n} tệp lệch: ` + s.lech.slice(0, 10).join(', ')); } else console.log(`ĐẠT: ${k} ${s.n} tệp khớp, ${dc(k, THAT)}`);
     }
   } finally { x.xoa(); }

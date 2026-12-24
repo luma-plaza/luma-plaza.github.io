@@ -32,7 +32,7 @@ export class Vault {
         if (body.op === 'sync') res = syncDelta(w, body, now);
         else if (body.op === 'exchange' || body.op === 'sell') res = { ok: false, err: 'Chip và Vàng không còn đổi qua lại. Hãy mở lại game để cập nhật.', ...walletView(w, now) };
         else if (body.op === 'buy') res = buyCosmetic(w, body.id, now, body.app);
-        else if (body.op === 'bundle') res = buyBundle(w, body.id, body.owned, now);
+        else if (body.op === 'bundle') res = buyBundle(w, body.id, body.owned, now, body.app);
         else if (body.op === 'gift') res = takeGift(w, body.id, now);
         else if (body.op === 'vip') res = buyVip(w, body.id, now);
         else return Response.json({ ok: false, err: 'thao tác lạ' }, { status: 400 });

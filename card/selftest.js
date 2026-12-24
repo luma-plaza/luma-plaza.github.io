@@ -619,6 +619,25 @@ section('Ví và nhiệm vụ');
 }
 
 section('Hướng dẫn tương tác (4 bài)');
+// ----- tiến trình riêng của Card: việc tuần, rương, thành tích, cấp (core/tientrinh.js) -----
+{
+  const TT = require('./core/tientrinh.js'), N = '2026-12-22', W1 = '2026-12-21', W2 = '2026-12-28', x = (s, w, g) => TT.xem(s, N, w || W1, g), s = ECO.fresh();
+  const ids = TT.THEM.map(a => a.id).concat(ECO.SIDE.map(a => a.id), [].concat(...TT.TUAN).map(a => a.id)); ok(new Set(ids).size === ids.length && [].concat(...TT.TUAN, TT.THEM).every(a => a.chips > 0 && a.n > 0 && !('gold' in a)), 'tiến trình: mã không trùng, thưởng chỉ có Chip');
+  ok(TT.THEM.map(a => a.mo).concat(Object.values(TT.MO_SIDE)).filter(Boolean).every(k => { const it = ECO.item(k); return it && it.gold === -1; }), 'tiến trình: món mở ra đều là món không bán');
+  s.stats.win = 500; x(s); ok(x(s).tuan.length === 4 && x(s).tuan.every(a => a.prog === 0), 'tuần: chỉ tính từ lúc bắt đầu tuần');
+  const v = TT.viecTuan(W1); v.forEach(a => { s.stats[a.k] = (s.stats[a.k] || 0) + a.n; }); const c0 = s.chips; let c = 0;
+  ok(TT.nhan(s, N, W1, 'rt', 'rt') === TT.RUONG_TUAN, 'tuần: xong cả 4 việc thì mở được rương dù chưa nhận từng việc'); v.slice(0, 3).forEach(a => { c += TT.nhan(s, N, W1, 'tuan', a.id); });
+  ok(c === v.slice(0, 3).reduce((t, a) => t + a.chips, 0) && s.chips === c0 + c + TT.RUONG_TUAN && TT.nhan(s, N, W1, 'tuan', v[0].id) === 0 && TT.nhan(s, N, W1, 'rt', 'rt') === 0, 'tuần: nhận một lần');
+  const y = x(s, W2); ok(y.no && y.no.chips === v[3].chips && y.tuan.every(a => a.prog === 0 && !a.claimed) && TT.nhan(s, N, W2, 'no', 'no') === v[3].chips && !x(s, W2).no, 'tuần mới: việc xong chưa nhận được giữ lại, nhận một lần');
+  const d = ECO.fresh(); ok(TT.nhan(d, N, W1, 'rn', 'rn') === 0, 'rương ngày: chưa xong thì chưa mở'); ECO.record(d, N, { hand: 20, win: 9, sd: 9, allin: 9, sng: 9, sngTop: 9, throw: 9, coach: 9, cat5: 9 });
+  x(d).daily.forEach(a => TT.nhan(d, N, W1, 'daily', a.id)); ok(d.stats.dq === 3 && TT.nhan(d, N, W1, 'rn', 'rn') === TT.RUONG_NGAY && TT.nhan(d, N, W1, 'rn', 'rn') === 0, 'rương ngày: xong 3 việc, mở một lần');
+  ok(TT.xem(d, '2026-12-23', W1).ngay.claimed === false && TT.xem(d, '2026-12-23', W1).ngay.prog === 0, 'rương ngày: sang ngày mới tính lại');
+  const k = ECO.fresh(); ok(TT.capCua(k).lv === 1 && x(k).cap.chips === 0, 'cấp: người mới cấp 1, chưa có quà'); k.stats.hand = 45; ok(TT.capCua(k).lv === 4 && TT.nhan(k, N, W1, 'cap', 'cap') === TT.quaCap(2) + TT.quaCap(3) + TT.quaCap(4) && TT.nhan(k, N, W1, 'cap', 'cap') === 0 && k.cap === 4, 'cấp: quà dồn, nhận một lần');
+  ok(TT.traoMon(k, N, W1, { bac: 20, ban: 0 }).length === 0 && TT.traoMon(k, N, W1, { bac: 1, ban: 5 }).sort().join() === 'card-a-diamond,title-host,title-top' && !TT.traoMon(k, N, W1, { bac: 1, ban: 5 }).length && ECO.equip(k, 'title-top') === null, 'thành tích: mở danh hiệu, thẻ tên, đeo được');
+  const z = ECO.unpack(ECO.pack(s)); ok(JSON.stringify(z.tuan) === JSON.stringify(s.tuan) && z.eq.title === 'title-none', 'tiến trình: lưu và mở lại còn nguyên');
+  const b = ECO.fresh(); b.chips = 1e7; b.gold = 5; const p = ECO.bundlePrice(b, 'pb-garden', '2027-03-01', 'card'), g = ECO.bundlePrice(b, 'pb-garden', '2027-03-01'); ok(p.cur === 'chips' && p.n === g.n * ECO.ITEM_CHIPS && ECO.buyBundle(b, 'pb-garden', '2027-03-01', 'card') === null && b.chips === 1e7 - p.n && b.gold === 5, 'trọn bộ khung, thẻ, ảnh: trong Card trả Chip, không đụng Vàng');
+}
+
 {
   const HD = require('./core/hd.js');
   ok(HD.LESSONS.length === 4, 'có 4 bài hướng dẫn');

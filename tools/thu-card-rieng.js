@@ -33,7 +33,7 @@ else (async () => {
   const js = async s => { const r = await cmd('Runtime.evaluate', { expression: s, awaitPromise: true, returnByValue: true, userGesture: true }); return r.exceptionDetails ? 'LỖI ' + ((r.exceptionDetails.exception || {}).description || '') : r.result && r.result.value; };
   const doi = async (s, ms = 12000) => { let v; for (const t0 = Date.now(); Date.now() - t0 < ms;) { v = await js(s); if (v && !String(v).startsWith('LỖI')) return v; await nghi(150); } return v; };
   const anh = async n => { if (OUT) { const r = await cmd('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(path.join(OUT, n + '-' + ten + '.png'), Buffer.from(r.data, 'base64')); } };
-  const CAM = /Plaza|LUMA World|vàng(?! vừa)|casino/i, BO = /Phòng Vàng|Khung Vàng( hồng)?|(gân|chỉ|viền) vàng|^\s*Vàng(\t.*)?\s*$/gim;
+  const CAM = /Plaza|LUMA World|vàng(?! vừa)|casino/i, BO = /Phòng Vàng|(Rank|bậc) Vàng|Khung Vàng( hồng)?|(gân|chỉ|viền) vàng|^\s*Vàng(\t.*)?\s*$/gim;
   const man = async (n, che) => {      // che: phần nằm dưới bảng đang mở, giấu lúc soi kẻo tính là đè nhau
     await nghi(450); await anh(n);
     const chu = String(await js(`document.body.innerText+' '+[...document.querySelectorAll('[aria-label],[data-tip]')].filter(e=>e.offsetParent).map(e=>(e.getAttribute('aria-label')||'')+' '+(e.dataset.tip||'')).join(' ')`)).replace(BO, '');
@@ -56,7 +56,7 @@ else (async () => {
     await nam(); await anh('0-nam-sinh'); await js(`document.querySelector('.cfm .cfmNo').click()`); await nghi(500); ok('bấm Để sau: vẫn ở cửa', await js(`!!document.querySelector('#cong18 button')`));
     await nam(); await js(CHON(15)); await nghi(700); ok('15 tuổi: không vào được, không còn nút', await js(`!!document.getElementById('cong18')&&!document.querySelector('#cong18 button')`)); await man('0-chua-du', '#lobby');
     await di('/poker/index.html'); ok('tải lại vẫn bị chặn', await doi(`!!document.getElementById('cong18')&&!document.querySelector('#cong18 button')`));
-    await js(`localStorage.lpTuoi=JSON.stringify({n:'thieu',t:Date.now()-9e7})`); await di('/poker/index.html'); await doi(`!!document.querySelector('#cong18 button')&&!!window.G&&!!G.nvReady`); await nam(); await js(CHON(30)); ok('đủ tuổi: vào sảnh, máy chỉ nhớ nhóm tuổi', await doi(`!document.getElementById('cong18')&&JSON.parse(localStorage.lpTuoi).n==='lon'&&!/19|20\d\d/.test(localStorage.lpTuoi.replace(/"t":\d+/,''))`, 3000));
+    await js(`localStorage.lpTuoi=JSON.stringify({n:'thieu',t:Date.now()-9e7})`); await di('/poker/index.html'); await doi(`!!document.querySelector('#cong18 button')&&!!window.G&&!!G.nvReady`); await nam(); await js(CHON(30)); ok('đủ tuổi: vào sảnh, máy chỉ nhớ nhóm tuổi', await doi(`!document.getElementById('cong18')&&JSON.parse(localStorage.lpTuoi).n==='lon'&&!/19|20\d\d/.test(localStorage.lpTuoi.replace(/"t":\d+/,''))`, 9000), await js(`[!!document.getElementById('cong18'),localStorage.lpTuoi,(document.querySelector('#cong18')||{innerText:''}).innerText.slice(0,200)]`));
     // ----- khách: sảnh riêng -----
     await di('/poker/index.html'); ok('Card mở được', await doi(`!!(window.G&&G.nvReady&&!document.getElementById('lobby').hidden&&document.body.classList.contains('skinned'))`));
     { const C = `G.api.W().chips`, c0 = await js(C); await js(`localStorage.lpQuests=JSON.stringify(Object.assign(JSON.parse(localStorage.lpQuests||'{}'),{cc:700}))`);
@@ -68,7 +68,8 @@ else (async () => {
     await js(`document.getElementById('ciGo').click()`); const LOGIN1 = await js(`LP_ECO.LOGIN[0].chips`); ok('nhận quà điểm danh', (await vi()).join() === [500000 + LOGIN1, 200].join(), await vi());
     await js(`G.showCheckin()`); ok('nhận rồi: không còn nút nhận', await js(`document.getElementById('ciGo').hidden`)); await js(`document.getElementById('ciClose').click()`);
     await js(`document.querySelector('#ltabs [data-pg=Quest]').click()`); await man('3-nhiem-vu'); const truoc = (await vi())[0];
-    ok('nhận tất cả: 21.000 + 30.000', await js(`(document.getElementById('nvAll')||{click(){}}).click(),G.api.W().chips`) === truoc + 51000, await vi()); ok('hết thưởng chờ', await js(`G.nvReady()`) === 0);
+    const them = await js(`LP_TIENTRINH.viecTuan(LP_RANK.week(Date.now())).some(q=>q.id==='w-h100')?30000:0`);      // tuần có việc Chơi 100 ván
+    ok('nhận tất cả: 21.000 + 30.000, quà lên cấp 5 là 30.000, xong 4 bài học 20.000', await js(`(document.getElementById('nvAll')||{click(){}}).click(),G.api.W().chips`) === truoc + 101000 + them, await vi()); ok('hết thưởng chờ', await js(`G.nvReady()`) === 0);
     await js(`document.querySelector('#ltabs [data-pg=Shop]').click()`); await man('4-shop'); await js(`document.querySelector('#shTabs [data-c=frame]').click()`); await man('5-shop-khung');
     const mua = await js(`(()=>{const c=LP_ECO.COSMETIC.filter(c=>c.slot==='frame'&&c.gold>0&&!c.cho).sort((a,b)=>a.gold-b.gold)[0];document.querySelector('#shopList [data-id='+c.id+']').click();return [c.id,LP_ECO.price(c.id,new Date().toISOString().slice(0,10),'card').n]})()`);
     await man('6-mon', '#lobby>*:not(#shDet)'); const co = (await vi())[0]; await js(`document.getElementById('shBuy').click()`); await doi(`!!G.api.W().owned[${JSON.stringify(mua[0])}]`, 4000);

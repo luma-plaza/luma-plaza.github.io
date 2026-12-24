@@ -31,7 +31,7 @@ if __name__ == '__main__':
             ghi(a.crop(ho), f'ruong-{m}-dong', 260); ghi(b.crop(ho), f'ruong-{m}-mo', 260)
     if 'B' in NH:
         for t in ('card', 'blocks', 'swim', 'reef', 'bonbon', 'plaza'): v = mo(f'B/game-{t}.png'); ghi(vuong(v, hop(v), 0), f'game-{t}', 132)
-        for t in ('regular', 'host', 'diver', 'tank', 'stack', 'candy', 'bluff', 'sprint', 'champ', 'top'): v = mo(f'B/hieu-{t}.png'); ghi(vuong(v, hop(v)), f'hieu-{t}', 300)
+        for t in ('regular', 'host', 'diver', 'tank', 'stack', 'candy', 'bluff', 'sprint', 'champ', 'top'): v = mo(f'B/hieu-{t}.png'); ghi(vuong(v, hop(v)), ('../../chung/img/' if t in ('regular', 'host', 'bluff', 'champ', 'top') else '') + f'hieu-{t}', 300)
     if 'C' in NH:
         ghi(Image.open(os.path.join(G, 'C/kho-vang.png')).convert('RGB'), 'kho-vang', 900, 82)
         ghi(Image.open(os.path.join(G, 'C/the-reef.png')).convert('RGB'), 'zone-reef', 960, 84)

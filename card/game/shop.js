@@ -10,11 +10,15 @@
   const save = () => A.saveW();
   const day = () => new Date().toISOString().slice(0, 10);   // ngày UTC: món nổi bật đổi lúc 0 giờ UTC (7 giờ sáng VN)
   const TN = ['', 'Thường', 'Hiếm', 'Sử thi', 'Huyền thoại', 'Thần thoại'];
-  const SLOTN = { felt: 'Mặt bàn', back: 'Lưng bài', chip: 'Chip', throw: 'Đồ ném', bundle: 'Trọn bộ', ai: 'AI Tool', frame: 'Khung ảnh', avatar: 'Ảnh đại diện' };
+  const SLOTN = { felt: 'Mặt bàn', back: 'Lưng bài', chip: 'Chip', throw: 'Đồ ném', bundle: 'Trọn bộ', ai: 'AI Tool', frame: 'Khung ảnh', avatar: 'Ảnh đại diện', card: 'Thẻ tên', title: 'Danh hiệu', music: 'Nhạc sảnh' };
   // AI Tool VIP: hạn dùng cộng dồn nên mua lại được mãi. Giá ở core/aitool.js; gói dài so với mua lẻ từng ngày.
   const AIP = LP_AITOOL.PLANS, AIM = AIP.map((p, i) => ({ slot: 'ai', id: 'ai-' + p.id, plan: p, name: 'AI Tool ' + p.label, tier: i + 2, desc: 'Gợi ý mỗi lượt và chấm điểm sau ván, không giới hạn số ván.' }));
-  const TABS = [['ai', 'AI Tool'], ['felt', 'Bàn'], ['back', 'Lưng bài'], ['chip', 'Chip'], ['throw', 'Đồ ném'], ['frame', 'Khung'], ['avatar', 'Ảnh'], ['bundle', 'Trọn bộ']];
+  const TABS = [['tu', 'Tủ đồ'], ['ai', 'AI Tool'], ['felt', 'Bàn'], ['back', 'Lưng bài'], ['chip', 'Chip'], ['throw', 'Đồ ném'], ['frame', 'Khung'], ['avatar', 'Ảnh'], ['card', 'Thẻ tên'], ['title', 'Danh hiệu'], ['music', 'Nhạc'], ['bundle', 'Trọn bộ']];
   const IC = { // biểu tượng tab vẽ nét vàng
+    tu: '<rect x="5" y="3" width="14" height="17" rx="1.5"/><path d="M12 3v17M10 10.5v2M14 10.5v2M7 20v1.5M17 20v1.5"/>',
+    card: '<rect x="3" y="6.5" width="18" height="11" rx="2"/><circle cx="8" cy="12" r="2.2"/><path d="M12.5 10.5h5.5M12.5 13.5h3.5"/>',
+    title: '<path d="M4 17.5L3 8l5 3.5L12 5l4 6.5L21 8l-1 9.5z"/><path d="M5 20.5h14"/>',
+    music: '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
     ai: '<circle cx="12" cy="10" r="7"/><path d="M7 20h10M9 16.5L8 20M15 16.5l1 3.5"/><path d="M12 6l1.2 2.8L16 10l-2.8 1.2L12 14l-1.2-2.8L8 10l2.8-1.2z"/>',
     felt: '<ellipse cx="12" cy="13" rx="10" ry="6.5"/><ellipse cx="12" cy="13" rx="6.5" ry="3.6"/>',
     back: '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 8l3-2.5L15 8l-3 2.5zM9 16l3-2.5 3 2.5-3 2.5z"/>',
@@ -49,21 +53,38 @@
     if (c.slot === 'throw') return `<i class="sa thr" style="--u:url(${new URL(`img/throw-${c.id}.webp`, location.href).href})"></i>`;
     if (c.slot === 'frame') { const k = c.id === 'frame-rank' ? ECO.frameOf(Object.assign({}, W(), { eq: { frame: 'frame-rank' } }), G.rank.r()) : c.id === 'frame-none' ? '' : c.id; return `<i class="sa khung"><b style="background-image:url(${anh(A.heroArt())})"></b>${k ? `<img src="img/${k}.webp" alt="" draggable="false">` : ''}</i>`; }
     if (c.slot === 'avatar') return `<i class="sa khung"><b style="background-image:url(${anh(c.id.slice(3))})"></b></i>`;
+    if (c.slot === 'card') { const n = LumaDeo.nen(c.id); return big ? toi(c.id, W().eq.title) : `<i class="sa the${n.lop}"${n.kieu}></i>`; }
+    if (c.slot === 'title') return `<i class="sa hieu${c.id === 'title-none' ? ' khong' : ''}"${c.id === 'title-none' ? '' : ` style="--u:url(img/hieu-${c.id.slice(6)}.webp)"`}></i>`.replace('url(img/', 'url(' + GOC + 'img/');
+    if (c.slot === 'music') return `<i class="sa dia${dangNghe === c.id ? ' quay' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC.music}</svg></i>`;
     if (c.slot === 'ai') return '<i class="sa ait"></i>';
     if (c.slot === 'bundle') return `<i class="sa bun">${c.items.map(k => art(ECO.item(k))).join('')}</i>`;
     return '';
   }
   const anh = a => { if (a === 'photo') a = 'p1'; return A.ART['av-' + a] || LumaDeo.anh(a) || 'img/av-' + a + '.webp'; };
+  const GOC = new URL('./', location.href).href;
+  // dòng của mình như người khác nhìn thấy, thử thẻ tên hoặc danh hiệu
+  function toi(cd, tt) {
+    const n = LumaDeo.nen(cd), k = LumaDeo.khung(LumaDeo.cua().fr, G.rank.r());
+    return `<i class="sa toi${n.lop}"${n.kieu}><i class="sa khung"><b style="background-image:url(${anh(A.heroArt())})"></b>${k ? `<img src="${k}" alt="" draggable="false">` : ''}</i><span><b data-noi18n>${esc(A.heroName())}</b>${LumaDeo.hieu(tt)}</span></i>`;
+  }
+  // ---------- nhạc sảnh: bài đang chọn thay bài mặc định ở sảnh, trong bàn vẫn là nhạc bàn ----------
+  let dangNghe = '';
+  const baiCua = id => { const it = ECO.item(id); return it && it.slot === 'music' && CO_NHAC[id] || ''; };
+  const CO_NHAC = { 'nhac-trang': 'audio/bgm-trang.m4a', 'nhac-davu': 'audio/bgm-davu.m4a' };
+  { const M = LP.music, goc = M.url; M.url = function (m) { return m === 'menu' && baiCua(dangNghe || W().eq.music) || goc.call(this, m); }; }
+  function doiNhac() { const M = LP.music; if (M.on && M.mood === 'menu') M.swap(); }
   const curI = '<i class="chipI"></i>';
   const dangAnh = c => 'av-' + (LP.ls.get('lpAvatar') || 'p1') === c.id;
-  function dung(c) { if (c.slot === 'avatar') LP.ls.set('lpAvatar', c.id.slice(3)); else ECO.equip(W(), c.id); }
+  function dung(c) { if (c.slot === 'avatar') LP.ls.set('lpAvatar', c.id.slice(3)); else ECO.equip(W(), c.id); if (c.slot === 'music') { dangNghe = ''; doiNhac(); } }
+
+  const ten = c => c.id === ECO.DEFAULT.music ? 'Nhạc sảnh gốc' : c.name, moTa = c => c.id === ECO.DEFAULT.music ? 'Bài quen thuộc của sảnh LUMA CARD.' : c.desc;
 
   // ---------- trạng thái một món ----------
   function state(c) {
     const w = W();
     if (c.slot === 'throw') return { k: 'thr', tier: THR_TIER(c.bb) };
     if (c.slot === 'ai') { const le = AIP[0].chips * c.plan.days; return { k: 'buy', tier: c.tier, p: { n: c.plan.chips, was: le > c.plan.chips ? le : 0 } }; }
-    if (c.slot === 'bundle') { const p = ECO.bundlePrice(w, c.id); return { k: p.left ? 'buy' : 'own', tier: c.tier, p: { n: p.n, was: p.was }, left: p.left }; }
+    if (c.slot === 'bundle') { const p = ECO.bundlePrice(w, c.id, day(), 'card'); return { k: p.left ? 'buy' : 'own', tier: c.tier, p: { n: p.n, was: p.was }, left: p.left }; }
     const own = ECO.owns(w, c.id), on = c.slot === 'avatar' ? dangAnh(c) : w.eq[c.slot] === c.id, p = ECO.price(c.id, day(), 'card');
     return { k: on ? 'on' : own ? 'own' : (!c.chips && c.gold < 0) ? 'lock' : 'buy', tier: c.tier, p };
   }
@@ -71,19 +92,27 @@
     if (st.k === 'thr') return `<i class="chipI"></i>${c.bb} BB`;
     if (st.k === 'on') return '<em class="ok">✓</em>';
     if (st.k === 'own') return '<em class="own">ĐÃ CÓ</em>';
-    if (st.k === 'lock') return '<em class="lock">🏅</em>';
+    if (st.k === 'lock') return '<em class="lock" role="img" aria-label="Chưa mở">🏅</em>';
     return `${st.p.was ? `<s>${fmt(st.p.was)}</s>` : ''}${curI}${fmt(st.p.n)}`;
   }
   function list() {
     if (cat === 'ai') return AIM;
     if (cat === 'throw') return ECO.THROW.slice().sort((a, b) => b.bb - a.bb).map(t => Object.assign({ slot: 'throw' }, t));
-    if (cat === 'bundle') return ECO.BUNDLES.map(b => Object.assign({ slot: 'bundle' }, b));
-    return ECO.COSMETIC.filter(c => c.slot === cat && !c.cho && (c.chips || c.gold >= 0 || ECO.owns(W(), c.id))).slice().sort((a, b) => b.tier - a.tier || ((b.chips || b.gold || 0) - (a.chips || a.gold || 0)));
+    if (cat === 'bundle') return BO().map(b => Object.assign({ slot: 'bundle' }, b));
+    return ECO.COSMETIC.filter(c => c.slot === cat && bay(c)).slice().sort((a, b) => b.tier - a.tier || ((b.chips || b.gold || 0) - (a.chips || a.gold || 0)));
   }
+
+  const BO = () => ECO.BUNDLES.concat(ECO.PBUNDLES.filter(ECO.bundleReady));
+  // món có trong Card: đồ mở bằng game của LUMA World chỉ hiện khi đã có; đĩa nhạc chỉ những bài Card có tệp
+  const TICH = {}; LP_TIENTRINH.THEM.forEach(x => { if (x.mo) TICH[x.mo] = 1; }); Object.keys(LP_TIENTRINH.MO_SIDE).forEach(k => { TICH[LP_TIENTRINH.MO_SIDE[k]] = 1; });
+  const bay = c => !c.cho && (c.slot === 'music' ? c.id === ECO.DEFAULT.music || !!CO_NHAC[c.id] : c.chips || c.gold >= 0 || ECO.owns(W(), c.id) || TICH[c.id] || c.unlock === 'rank');
+  // Tủ đồ: mọi món đang có, gồm món có sẵn, xếp theo loại
+  const TU = ['frame', 'avatar', 'card', 'title', 'felt', 'back', 'chip', 'music'];
+  const tuDo = () => TU.map(k => [k, ECO.COSMETIC.filter(c => c.slot === k && bay(c) && ECO.owns(W(), c.id)).sort((a, b) => b.tier - a.tier)]).filter(g => g[1].length);
 
   // ---------- tủ kính: món nổi bật hôm nay + các bộ ----------
   function heroSlides() {
-    return ECO.featured(day()).map(id => ECO.item(id)).concat(ECO.BUNDLES.slice().sort((a, b) => b.tier - a.tier).map(b => Object.assign({ slot: 'bundle' }, b)));
+    return ECO.featured(day()).map(id => ECO.item(id)).concat(BO().sort((a, b) => b.tier - a.tier).map(b => Object.assign({ slot: 'bundle' }, b)));
   }
   function paintHero() {
     const sl = heroSlides();
@@ -117,13 +146,15 @@
     $('shChips').textContent = fmt(w.chips || 0);
     $('shTabs').innerHTML = TABS.map(([k, n]) => `<button data-c="${k}" class="${k === cat ? 'on' : ''}"><svg viewBox="0 0 24 24">${IC[k]}</svg><span>${n}</span></button>`).join('');
     $('shTabs').querySelectorAll('button').forEach(b => b.onclick = () => { cat = b.dataset.c; LP.ls.set('lpShopCat', cat); S('tap'); paint(); });
-    const L = list();
-    $('shopList').className = 'shg' + (cat === 'bundle' ? ' wide' : '');
-    $('shopList').innerHTML = L.map(c => {
+    { const t = $('shTabs').querySelector('.on'); if (t) $('shTabs').scrollLeft = t.offsetLeft - ($('shTabs').clientWidth - t.offsetWidth) / 2; }
+    const nhom = cat === 'tu' ? tuDo() : null, L = nhom ? [].concat(...nhom.map(g => g[1])) : list();
+    $('shopList').className = 'shg' + (cat === 'bundle' ? ' wide' : cat === 'card' ? ' doi' : '');
+    const o = c => {
       const st = state(c);
       return `<button class="shi t${st.tier}${st.k === 'on' ? ' on' : ''}" data-id="${c.id}"><span class="st">${c.slot === 'ai' ? '' : stars(st.tier)}</span>
-        <span class="stage">${art(c)}</span><b>${esc(c.name)}</b><span class="pr">${priceHtml(st, c)}</span></button>`;
-    }).join('');
+        <span class="stage">${art(c)}</span><b>${esc(ten(c))}</b><span class="pr">${nhom && st.k === 'own' ? '' : priceHtml(st, c)}</span></button>`;
+    };
+    $('shopList').innerHTML = nhom ? nhom.map(g => `<h3 class="shH">${SLOTN[g[0]]} <small data-noi18n>${g[1].length}</small></h3>${g[1].map(o).join('')}`).join('') : L.map(o).join('');
     $('shopList').querySelectorAll('.shi').forEach(b => b.onclick = () => { const c = L.find(x => x.id === b.dataset.id); S('tap'); openDet(c); });
     $('shNote').textContent = '';
     if (cat === 'ai') { const con = G.aiTool && G.aiTool.con(); $('shNote').textContent = con ? 'VIP còn ' + con : `Mỗi ngày dùng miễn phí ${LP_AITOOL.FREE_PER_DAY} ván.`; }
@@ -145,7 +176,10 @@
     else if (c.slot === 'ai') { const con = G.aiTool && G.aiTool.con(); lines.push('<li>Tỉ lệ thắng và mức cần để theo</li>', '<li>Sổ tay lối chơi từng đối thủ</li>', con ? `<li>VIP còn ${con}, mua thêm thì cộng dồn</li>` : '<li>Tính giờ ngay khi mua</li>'); }
     else if (c.slot === 'throw') lines.push('<li>Chạm ghế người chơi trong bàn để ném</li>', `<li>Giá mỗi lần ném = ${c.bb} × big blind của bàn</li>`);
     else {
-      lines.push(c.slot === 'frame' || c.slot === 'avatar' ? '<li>Người khác ở bàn thấy cạnh tên bạn</li>' : '<li>Dùng ở mọi bàn bạn ngồi</li>');
+      const x = st.k === 'lock' && G.nvTich().find(y => y.mo === c.id);
+      if (x) lines.push(`<li><span>${x.label}</span> · <b data-noi18n>${x.prog.toLocaleString()}/${x.n.toLocaleString()}</b></li>`); else if (st.k === 'lock' && c.how) lines.push(`<li>${c.how}</li>`);
+      if (c.slot === 'music') lines.push('<li>Phát ở sảnh, vào bàn thì đổi sang nhạc bàn</li>');
+      else lines.push(['frame', 'avatar', 'card', 'title'].includes(c.slot) ? '<li>Người khác ở bàn thấy cạnh tên bạn</li>' : '<li>Dùng ở mọi bàn bạn ngồi</li>');
       if (c.slot === 'felt' && c.look && c.look.rim) lines.push('<li>Viền bàn chỉ vàng</li>');
       if (c.slot === 'chip') lines.push('<li>Đổi màu mọi chồng chip cược trên bàn</li>');
       if (st.k === 'buy') lines.push('<li>Trả bằng Chip · sở hữu vĩnh viễn</li>');
@@ -156,18 +190,20 @@
     else if (st.k === 'on') btn = '<button class="shbuy used" disabled>✓ Đang dùng</button>';
     else if (st.k === 'own') btn = '<button class="shbuy used" disabled>✓ Đã có cả bộ</button>';
     else btn = '';
+    if (c.slot === 'music' && st.k === 'buy') btn += `<button class="shNghe" id="shNghe">${dangNghe === c.id ? 'Dừng nghe' : 'Nghe thử'}</button>`;
     d.className = 't' + st.tier;
     d.innerHTML = `<button class="shx" id="shX" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>
-      <div class="big">${art(c, true)}</div>
+      <div class="big">${c.slot === 'title' ? `<i class="haiTang">${art(c)}${toi(W().eq.card, c.id)}</i>` : art(c, true)}</div>
       <div class="rl">${c.slot === 'ai' ? '<span>VIP</span>' : `<span class="st">${stars(st.tier)}</span><span>${TN[st.tier]}</span><span>·</span><span>${SLOTN[c.slot]}</span>`}</div>
-      <h2>${esc(c.name)}</h2>${c.desc ? `<p>${esc(c.desc)}</p>` : ''}
+      <h2>${esc(ten(c))}</h2>${moTa(c) ? `<p>${esc(moTa(c))}</p>` : ''}
       <ul>${lines.join('')}</ul><div class="act">${btn}</div>`;
     d.hidden = false; document.body.classList.add('shDetOn'); requestAnimationFrame(() => d.classList.add('in')); S('open');
     $('shX').onclick = closeDet;
+    if ($('shNghe')) $('shNghe').onclick = () => { dangNghe = dangNghe === c.id ? '' : c.id; if (dangNghe && !LP.P.music) LP.toast('Nhạc nền đang tắt trong Cài đặt'); doiNhac(); openDet(c); };
     if ($('shBuy')) $('shBuy').onclick = () => buy(c);
     if ($('shEq')) $('shEq').onclick = () => { dung(c); save(); S('tap'); A.paintLobby(); refresh(); };
   }
-  function closeDet() { const d = $('shDet'); d.classList.remove('in'); d.hidden = true; document.body.classList.remove('shDetOn'); detC = null; S('tap'); }
+  function closeDet() { const d = $('shDet'); d.classList.remove('in'); d.hidden = true; document.body.classList.remove('shDetOn'); detC = null; if (dangNghe) { dangNghe = ''; doiNhac(); } S('tap'); }
   G.closeDet = closeDet;      // nút Back của điện thoại (kit/back.js)
   function refresh() { paintHero(); paint(); if (detC) openDet(detC); }
   function done(msg, c) {
@@ -184,11 +220,11 @@
     if (c.slot === 'bundle') {
       if (srv) {
         const r = await G.srvWallet.op('bundle', { id: c.id, owned: c.items.filter(k => ECO.owns(W(), k)) });
-        if (!r.offline && r.ok) { c.items.forEach(k => { W().owned[k] = 1; ECO.equip(W(), k); }); A.saveW(true); done('Đã mua cả bộ', c); return; }
+        if (!r.offline && r.ok) { c.items.forEach(k => { W().owned[k] = 1; dung(ECO.item(k)); }); A.saveW(true); done('Đã mua cả bộ', c); return; }
         if (!r.offline && !oldSrv(r.err)) { if (b) b.disabled = false; fail(r.err); return; }
       }
-      const e = ECO.buyBundle(W(), c.id); if (e) { if (b) b.disabled = false; fail(e); return; }
-      c.items.forEach(k => ECO.equip(W(), k)); done('Đã mua cả bộ', c); return;
+      const e = ECO.buyBundle(W(), c.id, day(), 'card'); if (e) { if (b) b.disabled = false; fail(e); return; }
+      c.items.forEach(k => dung(ECO.item(k))); done('Đã mua cả bộ', c); return;
     }
     if (srv) {
       const r = await G.srvWallet.op('buy', { id: c.id });
@@ -202,4 +238,6 @@
   { const im = new Image(); im.onload = () => document.documentElement.style.setProperty('--shopHero', `url(${im.src})`); im.src = 'img/shop-hero.webp'; }
   $('shBal').onclick = () => { S('tap'); G.kiemChip(); };
   G.paintShop = open;
+  // mở thẳng một mục của Shop (hồ sơ gọi để vào Tủ đồ)
+  G.moShop = k => { if (TABS.some(t => t[0] === k)) cat = k; document.querySelector('#ltabs [data-pg=Shop]').click(); };
 })();

@@ -107,7 +107,7 @@
 
     // danh hiệu: chỉ có bằng thành tựu, không bán (Sếp duyệt 22/12)
     { id: 'title-none', slot: 'title', tier: 1, name: 'Không danh hiệu', gold: 0, desc: 'Chỉ hiện tên.' },
-    { id: 'title-regular', slot: 'title', tier: 1, name: 'Khách quen', gold: -1, ach: 'a-ci21', desc: 'Tuần nào cũng ghé Plaza.' },
+    { id: 'title-regular', slot: 'title', tier: 1, name: 'Khách quen', gold: -1, ach: 'a-ci21', desc: 'Tuần nào cũng ghé chơi.' },
     { id: 'title-host', slot: 'title', tier: 2, name: 'Quảng giao', gold: -1, ach: 'a-fr5', desc: 'Đi đâu cũng có bạn.' },
     { id: 'title-diver', slot: 'title', tier: 2, name: 'Thợ lặn', gold: -1, ach: 'a-s50', desc: 'Quen từng dòng nước.' },
     { id: 'title-tank', slot: 'title', tier: 2, name: 'Chủ trại', gold: -1, ach: 'a-rtank', desc: 'Ba hồ cá, hồ nào cũng đẹp.' },
@@ -275,13 +275,14 @@
   function bundle(id) { return BUNDLES.concat(PBUNDLES).filter(function (b) { return b.id === id; })[0]; }
   // giá bộ: tổng giá các món chưa có, giảm BUNDLE_OFF. Bộ của Card trả Chip, bộ Plaza trả Vàng. {cur, n, was: tổng giá gốc, left: số món chưa có}
   // Bộ của Shop Plaza giảm trên giá lẻ của ngày đó (day), để lúc nào cũng rẻ hơn mua từng món
-  function bundlePrice(s, id, day) {
+  function bundlePrice(s, id, day, app) {
     var b = bundle(id); if (!b) return null; var sum = 0, le = 0, left = 0;
     b.items.forEach(function (k) { if (!owns(s, k)) { var it = item(k); sum += it.chips || it.gold; le += isPlaza(it) ? price(k, day).n : it.chips; left++; } });
+    if (app === 'card' && PBUNDLES.indexOf(b) >= 0) return { cur: 'chips', n: Math.round(le * (1 - BUNDLE_OFF)) * ITEM_CHIPS, was: sum * ITEM_CHIPS, left: left };
     return { cur: BUNDLES.indexOf(b) >= 0 ? 'chips' : 'gold', n: Math.round(le * (1 - BUNDLE_OFF)), was: sum, left: left };
   }
-  function buyBundle(s, id, day) {
-    var p = bundlePrice(s, id, day); if (!p) return 'Không có bộ này'; if (!bundleReady(bundle(id))) return 'Bộ này chưa bán'; if (!p.left) return 'Đã có cả bộ';
+  function buyBundle(s, id, day, app) {
+    var p = bundlePrice(s, id, day, app); if (!p) return 'Không có bộ này'; if (!bundleReady(bundle(id))) return 'Bộ này chưa bán'; if (!p.left) return 'Đã có cả bộ';
     var e = p.cur === 'chips' ? spendChips(s, p.n) : spendGold(s, p.n); if (e) return e;
     bundle(id).items.forEach(function (k) { s.owned[k] = 1; }); return null;
   }
