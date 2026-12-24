@@ -38,6 +38,11 @@
   #cuaVao .de{position:absolute;inset:0;opacity:0;transition:opacity .5s;background:linear-gradient(180deg,rgba(8,4,14,.62),transparent 26%),linear-gradient(0deg,rgba(8,4,14,.95) 4%,rgba(8,4,14,.74) 17%,transparent 34%),radial-gradient(60% 34% at 50% 54%,rgba(8,4,16,.5),rgba(6,3,14,.94) 100%)}#cuaVao.toi .de{opacity:1}
   #cho{position:absolute;inset:0;background:#070414;display:grid;place-items:center;transition:opacity .5s;pointer-events:none}#cho img{width:62%;height:auto}body.san #cho{opacity:0}
   #nogl{position:absolute;inset:0;background:#070414;display:grid;place-items:center;text-align:center;line-height:1.6}#nogl[hidden]{display:none}#nogl a{color:#ffd776;font-weight:800;display:inline-block;padding:12px}
+  /* góc mẫu Hoàng hôn: nền sáng nên bỏ viền tối, chữ kem viền mận mỏng */
+  .hh #vien{background:linear-gradient(180deg,rgba(38,40,96,.34),transparent 13%)}
+  .hh .noi,.hh .noi.mo,.hh #goiy,.hh .ng,.hh #bao{color:#fff8e8!important;text-shadow:0 1px 2px #4a1f52,0 0 3px #4a1f52,0 0 9px rgba(74,31,82,.85)}
+  .hh #wrap:has(#bao.on) .noi{opacity:0!important}
+  .hh #dau svg,.hh #goc svg{color:#fff8e8;filter:drop-shadow(0 1px 1px #4a1f52) drop-shadow(0 0 4px rgba(74,31,82,.8))}
 </style>
 </head>
 <body>
@@ -61,7 +66,7 @@
   <div id="cho"><img src="../img/logo-world.webp" width="720" height="167" alt="LUMA WORLD"></div>
   <div id="nogl" hidden><div>Máy này chưa hỗ trợ 3D (WebGL2).<br><a href="../index.html">Về LUMA World</a></div></div>
 </div>
-<script src="core/di.js?v=2"></script><script src="core/ban-2.js?v=1"></script><script>if(/[?&]moi\b/.test(location.search))PhoBan2(PhoDi)</script><script src="core/nha.js?v=1"></script><script src="core/do.js?v=1"></script><script src="core/cau.js?v=1"></script><script src="audio/tieng.js?v=1"></script>
-<script type="module" src="game/pho.js?v=2"></script>
+<script src="core/di.js?v=3"></script><script src="core/ban-2.js?v=1"></script><script src="core/ban-3.js?v=1"></script><script>if(/[?&]hoanghon\b/.test(location.search)){PhoBan3(PhoDi);document.documentElement.classList.add('hh')}else if(/[?&]moi\b/.test(location.search))PhoBan2(PhoDi)</script><script src="core/nha.js?v=1"></script><script src="core/do.js?v=1"></script><script src="core/cau.js?v=1"></script><script src="audio/tieng.js?v=1"></script>
+<script type="module" src="game/pho.js?v=3"></script>
 </body>
 </html>

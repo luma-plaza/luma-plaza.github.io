@@ -1,0 +1,16 @@
+/* Kiểm mặt bằng phố uốn cong (góc mẫu Hoàng hôn). Chạy: node world/pho/selftest-ban-3.js */
+const P = require('./core/di.js'); require('./core/ban-3.js')(P); let dat = 0, hong = 0;
+const la = (ten, ok, them) => { ok ? dat++ : (hong++, console.log('HỎNG ' + ten + (them === undefined ? '' : ' → ' + JSON.stringify(them)))); };
+const B = P.BAN, D = B.dat; let hat = 7; const rnd = () => (hat = (hat * 16807) % 2147483647) / 2147483647;
+const mep = z => { const m = B.ranh, u = P.kep((m[0][0] - z) / (m[0][0] - m[1][0]), 0, m.length - 1.001), i = u | 0, k = u - i; return [m[i][1] + (m[i + 1][1] - m[i][1]) * k, m[i][2] + (m[i + 1][2] - m[i][2]) * k]; };
+const di = (x, z, n) => { const a = { x, z, h: 0, vx: 0, vz: 0 }, d = P.duong(x, z, n.dung[0], n.dung[1]); if (!d) return null; const lo = { duong: d, i: 0, nhanh: 1 }; let t = 0; while (!lo.xong && t < 40) { P.buoc(a, P.theo(a, lo), 1 / 60); t += 1 / 60; } return lo.xong && Math.hypot(a.x - n.dung[0], a.z - n.dung[1]) < .5 ? t : null; };
+la('đủ 5 nơi', B.noi.length === 5 && new Set(B.noi.map(n => n.id)).size === 5); la('chỗ xuất hiện không vướng', P.trong(B.vao.x, B.vao.z, P.R));
+for (const n of B.noi) la('điểm đứng ' + n.id, P.trong(n.dung[0], n.dung[1], P.R), n.dung); B.nguoi.forEach((d, i) => d.forEach(p => la('mốc khách ' + i, P.trong(p[0], p[1], P.R), p)));
+{ let hep = 99; for (let z = 26; z > -36; z -= .25) { const [a, b] = mep(z); hep = Math.min(hep, b - a); } la('chỗ hẹp nhất rộng từ 5,5 m', hep >= 5.5, hep); console.log('Chỗ hẹp nhất: ' + hep.toFixed(1) + ' m'); }
+for (const b of B.hop.slice(1)) for (let z = b[1]; z <= b[3]; z += .25) { const [a, c] = mep(z); la('khối nhà không lấn lòng phố', b[2] <= a + .01 || b[0] >= c - .01, [b, z]); }
+/* màn dọc 390×844, camera sau lưng 5,7 m: từ chỗ xuất hiện phải thấy cửa hoặc biển của ít nhất ba nhà game */
+{ const cx = B.vao.x, cz = B.vao.z + 5.6, r = Math.tan(31 * Math.PI / 180) * 390 / 844, thay = B.noi.filter(n => { const s = n.z - cz, x = Math.abs(n.x - cx) / -s; return s < 0 && x < r; }).map(n => n.id); la('từ chỗ xuất hiện thấy từ ba nhà game', thay.filter(i => i !== 'khachsan').length >= 3, thay); console.log('Thấy từ chỗ xuất hiện: ' + thay.join(', ')); }
+const xa = {}; for (const n of B.noi) { const t = di(B.vao.x, B.vao.z, n); la('tới ' + n.id + ' dưới 12 giây', t && t < 12, t); xa[n.id] = t && +t.toFixed(1); } console.log('Giây chạy từ chỗ xuất hiện: ' + JSON.stringify(xa)); for (const a of B.noi) for (const b of B.noi) if (a !== b) la(a.id + ' tới ' + b.id, di(a.dung[0], a.dung[1], b) !== null);
+{ const a = { x: B.vao.x, z: B.vao.z, h: 0, vx: 0, vz: 0 }; let x = 0, z = -1, xau = 0; for (let i = 0; i < 40000; i++) { if (i % 40 === 0) { const g = rnd() * 6.283; x = Math.cos(g); z = Math.sin(g); } P.buoc(a, { x, z }, i % 97 ? 1 / 33 : .25); const [l, r] = mep(a.z); if (a.x < l + P.R - .02 || a.x > r - P.R + .02) xau++; if (i % 800 === 0 && !P.duong(a.x, a.z, 0, -20)) xau++; } la('đi bừa 20 phút không ra khỏi phố, không kẹt', xau === 0, xau); }
+{ let k = 0; for (let i = 0; i < 300; i++) if (!P.duong(B.vao.x, B.vao.z, D.x0 + rnd() * (D.x1 - D.x0), D.z0 + rnd() * (D.z1 - D.z0))) k++; la('chạm đâu cũng có đường tới gần đó', k === 0, k); }
+console.log(hong ? hong + ' HỎNG, ' + dat + ' đạt' : 'ĐẠT ' + dat + ' bài'); process.exit(hong ? 1 : 0);

@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import P from './loi.js';
 import { taoNguoi, DANG, GACCONG } from './nguoi.js';
-import { dungPho, TRANH } from './canh.js';
+import { dungPho as phoDem, TRANH } from './canh.js';
 import { luu, prefs, hienVang, lsJ } from './chung.js';
 import { moTiem } from './tiem.js';
 import { moCau } from './cau-man.js';
@@ -12,12 +12,13 @@ import { moNha } from './can-ho.js';
 const $ = i => document.getElementById(i), Q = new URLSearchParams(location.search), wrap = $('wrap'), cv = $('cv'), DO = window.PhoDo;
 const calm = !!prefs().calm || matchMedia('(prefers-reduced-motion:reduce)').matches, gfx = Q.get('gfx') || LumaGfx.tier();
 let renderer; try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: gfx !== 'nhe', powerPreference: 'high-performance' }); } catch (e) { $('nogl').hidden = false; throw e; }
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.2;
+const HH = !!P.BAN.hoangHon, dungPho = HH ? (await import('./canh-3.js?v=4')).dungPho : phoDem;        // góc mẫu Hoàng hôn (?hoanghon)
+renderer.toneMapping = HH ? THREE.NeutralToneMapping : THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = HH ? 1 : 1.2;
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(62, .46, .1, 320), pho = dungPho({ scene, renderer, gfx });
 
 /* ---------- người ---------- */
 const bongG = new THREE.PlaneGeometry(.95, .95).rotateX(-Math.PI / 2), bongV = new THREE.MeshBasicMaterial({ map: pho.tq, color: 0x000000, transparent: true, opacity: .85, depthWrite: false });
-{ const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(0,0,0,.9)'); g.addColorStop(.5, 'rgba(0,0,0,.5)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); bongV.map = new THREE.CanvasTexture(c); }
+{ const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(0,0,0,.9)'); g.addColorStop(.5, 'rgba(0,0,0,.5)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); bongV.map = new THREE.CanvasTexture(c); if (HH) { bongV.color.set(0x3a2a5c); bongV.opacity = .55; } }
 const them = (d, x, z, h, o = { nhe: true }) => { const n = taoNguoi(d, o), b = new THREE.Mesh(bongG, bongV); b.renderOrder = 4; b.position.y = .035; n.nhom.add(b); scene.add(n.nhom); return Object.assign(n, { ng: { x, z, h, vx: 0, vz: 0 }, v: 0 }); };
 const dat = n => { n.nhom.position.set(n.ng.x, P.cao(n.ng.x, n.ng.z), n.ng.z); n.nhom.rotation.y = n.ng.h; };
 const o = (Q.get('o') || '').split(',').map(Number), toi = them(Q.has('ai') ? DANG[+Q.get('ai') % DANG.length] : DO.dang(luu().mac), o.length > 1 ? o[0] : P.BAN.vao.x, o.length > 1 ? o[1] : P.BAN.vao.z, o[2] || 0, { net: 512 });
@@ -76,7 +77,7 @@ const nhan = P.BAN.noi.map(n => { const b = document.createElement('button'); b.
 function datNhan() {
   const tren = $('dau').offsetHeight + 8, B = P.BAN, xet = B.nhanToiDa ? new Set(nhan.filter(({ n }) => { const [x, , tr] = manHinh(n.x, n.cao, n.z); return n.id !== 'khachsan' && tr && x > 46 && x < W - 46; }).sort((a, c) => Math.hypot(a.n.x - toi.ng.x, a.n.z - toi.ng.z) - Math.hypot(c.n.x - toi.ng.x, c.n.z - toi.ng.z)).slice(0, B.nhanToiDa).map(o => o.n)) : null, daDat = [];
   for (const { n, b } of nhan) {
-    const d = Math.hypot(n.x - toi.ng.x, n.z - toi.ng.z), ks = n.id === 'khachsan', xa = ks ? 99 : xet ? xet.has(n) ? 60 : 0 : 17, [x, y, tr] = manHinh(n.x, ks ? 8.9 : n.cao + 3.9, n.z), trong = tr && x > 46 && x < W - 46 && y > tren - 30 && y < H * .8, hien = !khoa && !phong && (ks ? !trong && d > 5 && Math.abs(P.goc(Math.atan2(-(n.x - toi.ng.x), -(n.z - toi.ng.z)) - cam.goc)) > .42 : trong && d < xa);
+    const d = Math.hypot(n.x - toi.ng.x, n.z - toi.ng.z), ks = n.id === 'khachsan', xa = ks ? 99 : xet ? xet.has(n) ? B.nhanXa || 60 : 0 : 17, [x, y, tr] = manHinh(n.x, ks ? 8.9 : n.nhan || n.cao + 3.9, n.z), trong = tr && x > 46 && x < W - 46 && y > tren - 30 && y < H * .8, hien = !khoa && !phong && (ks ? !trong && d > 5 && Math.abs(P.goc(Math.atan2(-(n.x - toi.ng.x), -(n.z - toi.ng.z)) - cam.goc)) > .42 : trong && d < xa);
     b.classList.toggle('on', hien); if (!hien) continue; let X = x, Y = Math.max(y, tren + 14), huong = '';
     if (ks && !trong) { const g = P.goc(Math.atan2(-(n.x - toi.ng.x), -(n.z - toi.ng.z)) - cam.goc); huong = g > 0 ? 'trai' : 'phai'; X = g > 0 ? b.offsetWidth / 2 + 12 : W - b.offsetWidth / 2 - 12; Y = H * .3; }        // khách sạn ngoài màn: nhãn bám mép chỉ hướng
     b.dataset.huong = huong; X = P.kep(X, b.offsetWidth / 2 + 8, W - b.offsetWidth / 2 - 8); if (xet) { const w = b.offsetWidth / 2; for (let l = 0; l < 3; l++) for (const c of daDat) if (Math.abs(c.X - X) < c.w + w + 4 && Math.abs(c.Y - Y) < 44) Y = c.Y - 44; daDat.push({ X, Y, w }); } b.style.transform = `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px) translate(-50%,-50%)`;
