@@ -7,7 +7,8 @@
 - **Mục tiêu**: tách thành hai app. **LUMA World** (13+, chỉ Vàng) và **LUMA CARD** (18+, chỉ Chip, không phát hành ở Việt Nam). Màn dọc. Kế hoạch: `docs/KE-HOACH-TACH-APP.md`, `docs/KE-HOACH-CHIA-THU-MUC.md`.
 - **Đang ở đâu**:
   - **Card thật: `lpz-v406`, `lp-v196`** ở https://playlumacard.pages.dev (Sếp cho lên thật 24/12); trang thử cùng bản: https://thu.playlumacard.pages.dev . Mã: nhánh `chia-thu-muc`, cây `.claude/worktrees/world-het-card-1c5020`.
-  - **World thật** ở https://luma-plaza.github.io : `lpz-v400`, nội dung World y hệt v399; https://playlumaworld.pages.dev CHƯA có bản nào. Phiên WORLD (nhánh `pho-hoang-hon`) giữ trang thử https://thu.playlumaworld.pages.dev với bản Hoàng hôn, chờ Sếp thử. Bản kế tiếp lấy số từ `lpz-v407`.
+  - **World thật: `lpz-v408`** ở https://playlumaworld.pages.dev (phiên WORLD lên 24/12, nhánh `pho-hoang-hon`, commit `cfc7bb4`, kèm máy chủ thật mới có `server/src/pho.js`). Địa chỉ cũ https://luma-plaza.github.io vẫn là `lpz-v400`. Bản kế tiếp lấy số từ `lpz-v409` / `lp-v199`.
+  - **TRƯỚC lần lên thật Card kế tiếp: `git fetch` rồi gộp `origin/nguon`** (đã gồm Card v406 và v400). `tools/len-app.js` đưa máy chủ lên TRƯỚC khi đẩy `nguon`, nên chưa gộp mà chạy `--len` là đè mất phần máy chủ của World.
   - Link Card cũ https://luma-plaza.github.io/poker/index.html giờ là trang chuyển: tự mang Chip, đồ, tên sang trang mới, mỗi máy một lần (nhánh `card-chuyen`, cây `.claude/worktrees/card-chuyen`). KHÔNG đưa bản cũ hơn lên `master` kẻo mất trang này.
 - **v406 có gì**: icon Cài app và Hướng dẫn ở sảnh 3D, hai nút đó trong Cài đặt, bước cài cho iPhone/Android/app nhắn tin, iPhone nhắc đăng nhập Google trước khi cài (app iPhone có ngăn lưu riêng), người chưa có ván nào được mời học 4 bài một lần (`rieng.js`, `lpPokerTut`).
 - **Card v404 có gì**: Sảnh 3D (`card/sanh/{sanh,phong}.js` vẽ, `card/game/sanh.{js,css}` điều khiển; đồ vật và thư viện three dùng chung ở `chung/sanh3d`, `chung/vendor`). Ba lối vào Hold'em (bàn giữa), Sit & Go (bàn xanh có cúp), Pot (hũ vàng); Shop, Rank, Nhiệm vụ, Mini, Điểm danh, Két chip là đồ vật; Bạn bè, Luật chơi, Tình huống là icon. Chạm chế độ thì camera bay tới, danh sách phòng hiện nửa dưới. Sảnh danh sách cũ còn ở Cài đặt "Sảnh gọn" (`lpCard2d`), tự dùng khi máy không có WebGL2. Tính năng đưa lại từ World: cấp, việc tuần, rương, 25 thành tích, tủ đồ, thẻ tên, danh hiệu, nhạc, trọn bộ, thẻ bạn bè.
@@ -15,7 +16,6 @@
 - **Chưa kiểm**: điện thoại thật (FPS, nóng máy, cài app, biểu tượng cũ trên iPhone), đăng nhập Google bằng tài khoản thật ở địa chỉ mới (Google Cloud đã nhận `https://playlumacard.pages.dev`).
 - **Chờ Sếp**:
   - Google Cloud: thêm `https://thu.playlumacard.pages.dev`, `https://playlumaworld.pages.dev`, `https://thu.playlumaworld.pages.dev` vào Authorized JavaScript origins, chưa có thì không đăng nhập được ở đó.
-  - World lên địa chỉ mới bằng bản nào (Hoàng hôn ở phiên WORLD, sau khi thử).
   - Card có cần nhắn tin riêng và xem bạn chơi không: đang bỏ vì danh sách bạn chung với World 13+.
 - **Việc tiếp theo**: sửa theo lời Sếp sau khi chơi Card thật; gộp `chia-thu-muc` với `pho-hoang-hon` rồi mới tính `master` (hỏi Sếp trước).
 - **Lệnh**: `PYTHONUTF8=1 python tools/bump.py --build --poker <tệp…>`; `node tools/len-app.js --chi card` (thử); `node tools/len-app.js lpz-vNNN --that --chi card --len` (thật, chỉ khi Sếp nói); `APP=card [THAT=1] node tools/thu-trang-thu.js`; `node tools/xem-sanh-card.js <thư-mục-ảnh> [en]`.
