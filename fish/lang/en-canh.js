@@ -51,7 +51,7 @@ LpLang.add({
   "Đem về Bể Cảnh?": "Move to the Showcase Tank?",
   "Cá vào bể cảnh thì không bán được nữa.": "Once in the Showcase Tank, a fish can't be sold.",
   "ĐỂ LẠI NUÔI": "NOT NOW",
-  "Máy hết chỗ lưu, cá vẫn ở chỗ nuôi.": "Your device is out of storage. The fish stays where it was.",
+  "Máy hết chỗ lưu, cá vẫn ở Trại Cá.": "Your device is out of storage. The fish stays at the Fish Farm.",
   "Chào mừng về nhà mới! Chạm vào cá để đặt tên.": "Welcome home! Tap the fish to name it.",
   "ở với bạn": "with you for",
   "Chưa có trang nào. Mỗi con cá về biển để lại một viên ngọc ở đây.": "No pages yet. Each fish that returns to the sea leaves a pearl here.",
@@ -73,5 +73,18 @@ LpLang.add({
   "Về bể": "Back to tank",
   "Kính sạch bong!": "Spotless glass!",
   "{0} sắp về biển.": "{0} will leave for the sea soon.",
-  "Có một con sắp về biển.": "One of your fish will leave for the sea soon."
+  "Có một con sắp về biển.": "One of your fish will leave for the sea soon.",
+  "Cá trong bể": "Fish in the tank",
+  "Trại Cá": "Fish Farm",
+  "Hồ nuôi": "Ponds",
+  "VÀO TRẠI": "ENTER FARM",
+  "Nuôi cá lớn để bán hoặc đem về làm cảnh": "Raise fish to sell or to show off",
+  "Cá của bạn sống thật từng ngày": "Your fish, living day by day",
+  "Có cá chờ chia tay": "A fish is saying goodbye",
+  "Cần thay nước": "Water needs changing",
+  "Kính bám rêu": "Algae on the glass",
+  "Đem cá đã lớn về làm cảnh, chăm khéo thì cá ở với bạn lâu hơn.": "Bring grown fish here. Good care keeps them with you longer.",
+  "Bể Cảnh đã đủ cá. Khi có con về biển thì mới đón thêm được.": "The Showcase Tank is full. You can bring in another when one leaves for the sea.",
+  "Cá đã về Bể Cảnh.": "Your fish is in the Showcase Tank.",
+  "Đem về Bể Cảnh": "To Showcase Tank"
 });

@@ -126,7 +126,7 @@
     { id: 'title-regular', slot: 'title', tier: 1, name: 'Khách quen', gold: -1, ach: 'a-ci21', desc: 'Tuần nào cũng ghé Plaza.' },
     { id: 'title-host', slot: 'title', tier: 2, name: 'Quảng giao', gold: -1, ach: 'a-fr5', desc: 'Đi đâu cũng có bạn.' },
     { id: 'title-diver', slot: 'title', tier: 2, name: 'Thợ lặn', gold: -1, ach: 'a-s50', desc: 'Quen từng dòng nước.' },
-    { id: 'title-tank', slot: 'title', tier: 2, name: 'Chủ bể', gold: -1, ach: 'a-rtank', desc: 'Ba bể cá, bể nào cũng đẹp.' },
+    { id: 'title-tank', slot: 'title', tier: 2, name: 'Chủ trại', gold: -1, ach: 'a-rtank', desc: 'Ba hồ cá, hồ nào cũng đẹp.' },
     { id: 'title-stack', slot: 'title', tier: 2, name: 'Thợ xếp khối', gold: -1, ach: 'a-b500', desc: 'Năm trăm dòng đã xóa.' },
     { id: 'title-candy', slot: 'title', tier: 2, name: 'Thợ kẹo', gold: -1, ach: 'a-n20', desc: 'Hai mươi màn kẹo đã qua.' },
     { id: 'title-bluff', slot: 'title', tier: 3, name: 'Kẻ tố láo', gold: -1, ach: 'a-bluff', desc: 'Bài yếu mà vẫn ăn pot.' },

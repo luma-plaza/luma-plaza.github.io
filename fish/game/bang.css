@@ -1,0 +1,159 @@
+/* LUMA REEF — kiểu chung cho các bảng Nuôi cá: chi tiết cá, danh sách cá, cửa hàng, đơn hàng.
+   Không hộp, không nền mờ. Nạp SAU kit/look.css. Dùng lại:
+   .nuocSau   nền nước sâu phủ kín màn, che cảnh phía sau
+   .nutChu    nút phụ: chữ vàng nổi, không nền (.nutChuHang xếp các nút này thành hàng)
+   .h-*       màu chữ độ hiếm (normal, silver, crystal, gold, rainbow)
+   .ctSo      hàng số liệu bằng biểu tượng, mỗi ô có data-tip để nhấn giữ */
+html body #stage .nuocSau:not(#_#_#_#_#_){padding:calc(env(safe-area-inset-top,0px)/var(--k,1) + 14px) 26px calc(env(safe-area-inset-bottom,0px)/var(--k,1) + 14px);
+  background:radial-gradient(110% 46% at 50% 24%,#1d6b86,#0b344b 58%,#04141f)!important}
+html body #stage .nutChu:not(#_#_#_#_#_){min-height:48px;padding:0 18px;background:none!important;border:0!important;box-shadow:none!important;text-decoration:none!important;color:#ffe3a1;font:700 17px/1 var(--font)!important;letter-spacing:0!important;text-transform:none!important;text-shadow:0 1px 3px #000}
+html body #stage .nutChu:not(#_#_#_#_#_)::before,html body #stage .nutChu:not(#_#_#_#_#_)::after{content:none!important}
+html body #stage .nutChu:not(#_#_#_#_#_):active{transform:scale(.96)}
+/* nền đã phủ kín: ẩn cảnh phía sau, khỏi vẽ và khỏi chạm nhầm */
+#stage:has(>.nuocSau:not([hidden])) .reef,#stage:has(>.nuocSau:not([hidden])) .reef *{visibility:hidden}
+.nutChuHang{display:flex;justify-content:center;gap:18px}
+.h-normal{color:#d7e8f0}.h-silver{color:#f1f7ff}.h-crystal{color:#8deeff}.h-gold{color:#ffd45e}.h-rainbow{color:#ff9fe0}
+
+/* ---- chi tiết cá ---- */
+#fishDetail .ctCa{max-width:398px;display:grid;align-content:center;height:100%}
+html body #fishDetail :is(.ctCa,.dsCa) h3:not(#_#_#_#_){margin:0;padding:0;font:800 38px/1.1 var(--display)!important;letter-spacing:0!important;text-transform:none;color:#ffeeb8;text-shadow:0 2px 3px #000a}
+#fishDetail :is(.ctCa,.dsCa) h3::after{content:none}
+#fishDetail .ctCa .fdHero.to{height:calc(var(--sh,900px)*.37);margin:0}
+#fishDetail .ctCa.daLon .fdHero.to{height:calc(var(--sh,900px)*.3)}      /* cá đã lớn có thêm nút Đem về Bể Cảnh */
+#fishDetail .ctCa .fdHero.to .ca3d{width:470px}
+.ctHiem{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;font:700 18px/1.2 var(--font);text-shadow:0 1px 3px #000}
+.ctSan{display:grid;place-items:center;color:#ff9c8c}.ctSan .ic{width:22px;height:22px}
+.ctLon{margin:18px auto 0;width:78%}
+#fishDetail .ctLon .fdProg{width:100%;height:6px;margin:0 0 9px;border-radius:3px;background:#ffffff26}
+#fishDetail .ctLon .fdProg i{border-radius:3px;background:#55dccb}#fishDetail .ctLon.xong .fdProg i{background:#ffcf5a}#fishDetail .ctLon.doi .fdProg i{background:#ff9c7a}
+.ctLon b{font:700 16px/1.2 var(--font);color:#eaf6fb}.ctLon.doi b{color:#ffb79e}.ctLon.xong b{color:#ffe3a1}
+.ctSo{display:flex;justify-content:center;gap:26px;margin-top:18px}
+.ctSo>span{display:inline-flex;align-items:center;gap:7px;min-height:44px;font:800 18px/1 var(--display);color:#fff;text-shadow:0 1px 3px #000}
+.ctSo img{width:30px;height:30px;object-fit:contain}.ctSo .gI{width:26px;height:26px;margin:0}
+.ctKns{display:grid;gap:4px;margin:12px 0 18px}
+.ctKn{display:grid;grid-template-columns:88px 1fr;align-items:center;gap:14px;min-height:46px;text-align:left}
+.ctKn img{width:88px;height:40px;object-fit:contain;filter:drop-shadow(0 1px 2px #000a)}
+.ctKn span{font:600 16px/1.3 var(--font);color:#f2f8fb;text-shadow:0 1px 3px #000}
+html body #fishDetail .fdBtns .btnGold:not(#_#_#_#_#_){width:290px;margin:0 auto;min-height:58px;font:800 21px/1 var(--display);display:flex;align-items:center;justify-content:center;gap:7px}
+#fishDetail .btnGold .gI{width:24px;height:24px;margin:0}
+#fishDetail .ctCa .fdBtns{gap:6px}
+#fishDetail .ctCa .fdCap{margin:0;font:600 14px/1.3 var(--font)}
+
+/* ---- danh sách cá trong bể: danh sách cuộn, tên bể và hai nút đứng yên ---- */
+#fishDetail:has(>.dsCa){grid-template-rows:minmax(0,1fr)}
+#fishDetail .dsCa{max-width:398px;height:100%;min-height:0;display:flex;flex-direction:column}
+.dsSo{display:flex;justify-content:center;margin:0}
+.dsSo>span{display:inline-flex;align-items:center;gap:8px;min-width:64px;min-height:44px;justify-content:center;font:800 20px/1 var(--display);color:#ffe3a1;text-shadow:0 1px 3px #000}
+.dsSo .ic{width:26px;height:26px}
+#fishDetail .dsCa .fdList{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;margin:4px 0 8px;display:flex;flex-direction:column;scrollbar-width:none;text-align:left}
+#fishDetail .dsCa .fdLine{display:flex;flex:none;align-items:center;gap:4px;min-height:80px}
+html body #stage #fishDetail .fdRow:not(#_#_#_#_#_){flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:76px;padding:0;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;text-align:left;text-transform:none!important;letter-spacing:0!important}
+html body #stage #fishDetail .fdRow:not(#_#_#_#_#_)::before,html body #stage #fishDetail .fdRow:not(#_#_#_#_#_)::after{content:none!important}
+#fishDetail .fdThumb{flex:none;width:88px;height:66px;display:grid;place-items:center}
+#fishDetail .fdThumb img{width:84px;height:62px;object-fit:contain}
+#fishDetail .fdTx{flex:1;min-width:0;display:grid;gap:4px}
+#fishDetail .fdTx b{font:800 19px/1.15 var(--display);color:#fff;text-shadow:0 1px 3px #000}
+#fishDetail .fdTx small{font:700 14px/1.2 var(--font);text-shadow:0 1px 3px #000}
+#fishDetail .fdTx .dsDoi{color:#ffb79e}
+.dsDon{flex:none;display:grid;place-items:center;width:44px;height:44px}.dsDon img{width:32px;height:32px;object-fit:contain}
+html body #stage #fishDetail .dsBan:not(#_#_#_#_#_){flex:none;display:inline-flex;align-items:center;justify-content:flex-end;gap:5px;min-width:92px;padding:0!important;font:800 18px/1 var(--display)!important;white-space:nowrap}
+.dsBan .gI,#fishDetail .nutChuHang .gI{width:22px;height:22px;margin:0 0 0 5px;vertical-align:-6px}
+.dsBan .gI{margin:0}
+.dsMon{flex:none;display:flex;justify-content:flex-end;align-items:center;min-width:92px;min-height:44px}.dsMon .fdI{width:34px;height:34px}
+.dsGio{flex:none;display:inline-flex;justify-content:flex-end;align-items:center;gap:5px;min-width:92px;min-height:44px;font:800 16px/1 var(--display);color:#cfe4f0;white-space:nowrap;text-shadow:0 1px 3px #000}
+.dsGio .ic{width:18px;height:18px}
+.dsTrong{flex:1;display:grid;place-content:center;justify-items:center;gap:18px}
+.dsTrong p{margin:0;font:600 18px/1.4 var(--font);color:#eaf6fb;text-align:center}
+html body #fishDetail .dsTrong .btnGold:not(#_#_#_#_#_){width:290px;min-height:58px;font:800 21px/1 var(--display)}
+html body #stage #fishDetail .nutChu:not(#_#_#_#_#_):disabled{opacity:.45}
+
+/* ---- cửa hàng cá: mỗi loài một dòng (ảnh · tên và số liệu · giá) ---- */
+.reef:not(.editing) .rPanel[data-tab=shop]{display:flex;flex-direction:column;padding:2px 14px 14px}
+.chDay{display:flex;flex:none;justify-content:center;align-items:center;gap:6px;min-height:48px;font:700 16px/1.2 var(--font);color:#ffb79e;text-shadow:0 1px 3px #000}
+.fcard{display:flex;flex:none;align-items:center;gap:10px;min-height:88px}
+.fcard .fArt{flex:none;width:104px;height:74px;display:grid;place-items:center;cursor:pointer}
+.fcard .fArt img{width:100px;height:70px;object-fit:contain;filter:drop-shadow(0 5px 6px #0009)}
+.fcard.other .fArt img{filter:saturate(.5);opacity:.72}
+.fcard.locked .fArt img{filter:grayscale(1) brightness(.75);opacity:.6}
+.chTin{flex:1;min-width:0;display:grid;gap:7px}
+.chTin .fName{display:flex;align-items:center;gap:6px;font:800 19px/1.15 var(--display);color:#fff;text-shadow:0 1px 3px #000}
+.fcard.other .fName,.fcard.locked .fName{color:#bfd0dc}
+.chTin .tagPred{flex:none;background:none;padding:0;color:#ff9c8c}
+.chTin .fInfo{display:flex;align-items:center;gap:5px;margin:0;font:700 14px/1 var(--font);color:#cfe0ea;white-space:nowrap;text-shadow:0 1px 3px #000}
+.chTin .fInfo .fdI{width:22px;height:22px}.chTin .fInfo .ic{width:16px;height:16px;margin:0 0 0 3px}
+.chTin .fSell{display:inline-flex;align-items:center;gap:3px;margin-left:8px;color:#ffd98a}
+.chTin .fSell .gI,.chSo .gI{width:16px;height:16px;margin:0}
+.chGia{flex:none;width:104px;display:grid;justify-items:end;align-content:center}
+.chSo{display:inline-flex;align-items:center;gap:4px;font:800 15px/1 var(--display);color:#bfd0dc;text-shadow:0 1px 3px #000}
+html body #stage .fcard .chGia .buy:not(#_#_#_#_#_#_#_#_){display:inline-flex;align-items:center;justify-content:flex-end;gap:5px;width:auto;min-width:64px;min-height:44px;margin:0;padding:0!important;font:800 16px/1 var(--display)!important;letter-spacing:0!important;text-transform:none!important;white-space:nowrap}
+html body #stage .fcard .chGia .buy.gia:not(#_#_#_#_#_#_#_#_){min-width:92px;font-size:21px!important}
+.fcard .buy .ic{width:18px;height:18px}.fcard .buy.gia .gI{width:24px;height:24px;margin:0}
+html body #stage .fcard .chGia .buy.go:not(#_#_#_#_#_#_#_#_){color:#8ff3e0!important}
+html body #stage .fcard .chGia .buy.poor:not(#_#_#_#_#_#_#_#_){color:#ff9d90!important;opacity:1!important}
+html body #stage .fcard .chGia .buy:is(.ghost,.kin):not(#_#_#_#_#_#_#_#_){color:#bfd0dc!important;opacity:.85!important;text-shadow:0 1px 3px #000!important}
+.fcard .buy.kin .gI{filter:grayscale(.7)}
+
+/* ---- đơn hàng: ba đơn chia đều chiều cao (người đặt · con cá cần · thưởng, tiến độ, việc) ---- */
+.reef:not(.editing) .rPanel[data-tab=orders]{display:flex;flex:1 1 0;min-height:0;flex-direction:column;padding:0 14px 8px}
+.ordSum{display:flex;flex:none;align-items:center;gap:12px;min-height:44px;font:700 15px/1.2 var(--font);color:#eaf6fb;text-shadow:0 1px 3px #000}
+.ordSum>span:not(.ordDots){display:inline-flex;align-items:center;gap:5px}.ordSum .ic{color:#8ff3e0;width:20px;height:20px}
+.ordDots{display:inline-flex;gap:8px}.ordDots i{width:13px;height:13px;border-radius:50%;box-shadow:inset 0 0 0 2px #7f9db4}.ordDots i.on{background:var(--amber);box-shadow:none}
+.ordSum b{display:inline-flex;align-items:center;gap:4px;margin-left:auto;font:800 18px/1 var(--display);color:var(--amber)}
+.ordSum .gI{width:20px;height:20px;margin:0}
+.reef .rPanel .card.ordC{display:grid;grid-template-columns:68px minmax(0,1fr) 104px;align-items:center;gap:8px;flex:1 0 132px;padding:4px 0;margin:0}
+.ordWho{display:grid;justify-items:center;gap:6px}.ordWho img{width:60px;height:60px;border-radius:50%;object-fit:cover}
+.ordWho small{font:700 15px/1.2 var(--font);color:#eaf6fb;text-shadow:0 1px 3px #000}
+.ordWant{display:grid;justify-items:center;gap:3px;text-align:center;min-width:0;text-shadow:0 1px 3px #000}
+.ordWant .fishSprite{width:100%;height:calc(var(--sh,900px)*.11);object-fit:contain}
+.ordWant b{font:800 19px/1.15 var(--display);color:#fff}
+.ordWant small{font:700 14px/1.2 var(--font)}
+.ordNum{display:grid;justify-items:end;align-content:center;gap:3px;text-shadow:0 1px 3px #000}
+.ordNum>b{font:800 18px/1.1 var(--display);color:#fff}
+.ordC .ordR{display:inline-flex;align-items:center;gap:4px;margin:0;font:800 21px/1 var(--display);color:var(--amber)}
+.ordC .ordR .gI{width:21px;height:21px;margin:0}
+html body #stage .ordC .nutChu:not(#_#_#_#_#_){padding:0!important;min-width:88px;text-align:right;white-space:nowrap}
+html body #stage .ordC .ordGiao:not(#_#_#_#_#_){font:800 22px/1 var(--display)!important}
+.ordCho{display:grid;justify-items:end;gap:2px;min-height:48px;align-content:center}
+.ordCho small{font:700 14px/1.2 var(--font);color:#cfe0ea;white-space:nowrap}
+.ordOk{display:grid;place-items:center end;min-height:48px;color:#8ff3e0}.ordOk .ic{width:36px;height:36px;stroke-width:2.6}
+
+/* ---- Đợt 3: máy quay tiến lại lúc cá lớn xong (scene.js: quay, no) ---- */
+#tankWrap.quayGan>:is(.tankBg,#fish3d,#scenery,#tankCanvas,#effects,.tankBubbles){scale:var(--cam,1);transform-origin:50% 43%}
+#tankWrap.quayGan>#gan{opacity:0;transition:opacity .4s}
+html body #spot:not(#_){background:radial-gradient(circle at var(--sx,50%) var(--sy,50%),#0000 0,#0000 var(--sr,120px),#01060fa6 calc(var(--sr,120px)*2.6))}
+#spot::before{content:'';position:absolute;left:var(--sx,50%);top:var(--sy,50%);width:calc(var(--sr,120px)*4.4);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(#0000 20%,var(--sc,#ffdf8a) 38%,transparent 66%);mix-blend-mode:screen;opacity:0}
+#spot.bung::before{opacity:.42;animation:spBung .7s ease-out}
+@keyframes spBung{0%{opacity:0;scale:.3}35%{opacity:.95;scale:1.08}100%{opacity:.42;scale:1}}
+.spTia{position:absolute;left:var(--sx,50%);top:var(--sy,50%);width:calc(var(--sr,120px)*7);aspect-ratio:1;translate:-50% -50%;border-radius:50%;mix-blend-mode:screen;opacity:0;
+  background:repeating-conic-gradient(var(--sc) 0 5deg,transparent 9deg 21deg,var(--sc) 25deg 30deg);-webkit-mask:radial-gradient(transparent 24%,#000 34%,transparent 68%);mask:radial-gradient(transparent 24%,#000 34%,transparent 68%)}
+#spot.bung .spTia{opacity:.16;animation:spXoay 14s linear infinite}#spot.bung[data-bac="0"] .spTia{opacity:0}#spot.bung:is([data-bac="3"],[data-bac="4"]) .spTia{opacity:.36}
+#spot[data-bac="4"] .spTia{background:repeating-conic-gradient(#ff7a9c 0 5deg,transparent 9deg 15deg,#ffd24a 19deg 24deg,transparent 28deg 34deg,#6dffb6 38deg 43deg,transparent 47deg 53deg,#6ab4ff 57deg 62deg,transparent 66deg 72deg)}
+@keyframes spXoay{to{rotate:360deg}}
+#spot p{gap:4px;animation:chVao .4s both}
+html body #spot b:not(#_){font:800 34px/1.1 var(--display)}#spot em{font:800 20px/1.2 var(--display);font-style:normal}html body #spot span:not(#_){font:600 16px/1.3 var(--font)}
+.reef-calm .spTia,.reef-calm #spot::before{animation:none!important}
+
+/* ---- Đợt 3: cảnh chào khi quay lại (cam-xuc.js) ---- */
+#chao{position:absolute;inset:0;z-index:60;overflow-y:auto;animation:chVao .35s both}#chao.ra,.nuocSau.ra{opacity:0;transition:opacity .35s;pointer-events:none}
+@keyframes chVao{from{opacity:0;translate:0 10px}}
+.chTrong{min-height:100%;display:grid;align-content:center;justify-items:center;text-align:center}
+.chTrong h3{margin:0;font:800 38px/1.1 var(--display);color:#ffeeb8;text-shadow:0 2px 3px #000a}
+.chVang{margin:6px 0 0;font:600 16px/1.3 var(--font);color:#cfe4f0}
+.chNhom{margin-top:26px}.chNhom>b{font:800 20px/1.2 var(--display);color:#ffe3a1;text-shadow:0 1px 3px #000}.chNhom.doi>b{color:#ffb79e}
+.chCa{display:flex;justify-content:center;align-items:center;gap:2px;margin-top:8px}
+.chCa span{width:76px;height:58px;display:grid;place-items:center;animation:chBoi 2.6s calc(var(--i)*-.5s) ease-in-out infinite}
+.chCa img{max-width:76px;max-height:58px;object-fit:contain}.chNhom.lon .chCa img{filter:drop-shadow(0 0 7px #ffdf8a88)}.chNhom.doi .chCa img{filter:saturate(.72) brightness(.88)}
+.chCa em{font:800 18px/1 var(--display);font-style:normal;color:#fff}
+@keyframes chBoi{50%{translate:0 -6px;rotate:-3deg}}
+.chMat{margin:16px 0 0;font:600 16px/1.3 var(--font);color:#ff9c8c}
+.chMoi{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 14px;min-height:30px;margin:26px 0 12px;font:700 16px/1 var(--font);color:#eaf6fb}
+.chMoi span{display:inline-flex;align-items:center;gap:6px}.chMoi .fdI{width:28px;height:28px;object-fit:contain}.chMoi .thieu{color:#ffb79e}
+html body #chao .btnGold:not(#_#_#_#_#_){width:290px;min-height:58px;font:800 21px/1 var(--display)}#chao .nutChu{margin-top:6px}
+#chao.yen,#chao.yen *{animation:none!important}
+
+/* ---- Đợt 3: giao đơn ---- */
+.giaoCa,.giaoTim,.camOn{position:absolute;z-index:40;pointer-events:none}.giaoCa{filter:drop-shadow(0 4px 6px #0008)}
+.giaoTim svg{width:26px;height:26px;display:block}
+.camOn{margin:0;transform:translate(-22%,-100%);white-space:nowrap;font:800 17px/1 var(--display);color:#ffeeb8;text-shadow:0 1px 3px #000,0 0 8px #000;animation:chCam 1.7s both}
+@keyframes chCam{0%{opacity:0;translate:0 8px}14%,75%{opacity:1;translate:0 0}100%{opacity:0;translate:0 -8px}}
+#tankWrap.quayGan .fTag{opacity:0!important}

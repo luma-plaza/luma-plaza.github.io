@@ -113,7 +113,7 @@ void main(){
 }`;
 /* tuổi 0..1 → cỡ, vây dài, độ rực, độ trầm, độ bạc, nhanh nhẹn. Dùng chung công thức với Reef (ReefFish.tuoi) */
 export async function dungDan({uT, giau}) {
-  if (!window.REEF_HINH) await nap('../fish/game/ca-hinh.js?v=1'); if (!window.ReefFish) await nap('../fish/game/ca3d.js?v=3');
+  if (!window.REEF_HINH) await nap('../fish/game/ca-hinh.js?v=1'); if (!window.ReefFish) await nap('../fish/game/ca3d.js?v=5');
   const R = window.ReefFish, VI = {normal: 0, silver: 1, crystal: 2, gold: 3, rainbow: 4};
   let cha = null, D = null, day = 0, dai = 0;
   function doi(g, d) { cha = g; D = d; day = D.y0 + (D.y1 - D.y0) * .24; dai = (D.y1 - D.y0) * (D.ho_ ? .5 : .42); if (luoi) cha.add(luoi); }      // dời cả đàn sang bể khác

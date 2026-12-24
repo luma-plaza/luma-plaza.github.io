@@ -21,7 +21,7 @@
   const mon = {}; for (const f of A.FOODS) { mon[f.id] = new Image(); mon[f.id].src = 'food/' + f.id + '.webp'; }
   const ve = CanhVe({nuoc: $('nen'), ca: $('ca'), ve: $('ve'), reu: $('reu')}, {mon, dop: x => { Am.play('dop', {x}); }, roi: x => Am.play('giot', {x, to: .8})}); ve.calm(calm);
   const manNay = () => stage.dataset.man, ten = f => f.ten || A.byId(f.sp).name, tenHtml = f => f.ten ? '<span data-noi18n>' + esc(f.ten) + '</span>' : '<span>' + A.byId(f.sp).name + '</span>';
-  const con = ma => st.ca.find(f => f.ma === ma), hinh = (sp, v) => '<img class="hinh v-' + v + '" src="sprites/' + sp + '-' + (v === 'gold' || v === 'rainbow' ? v : 'normal') + '.webp" alt="">';
+  const con = ma => st.ca.find(f => f.ma === ma), hinh = (sp, v) => '<img class="hinh v-' + v + '" src="sprites/' + sp + '-' + v + '.webp" alt="">';
   const lau_ = ms => ms >= 47.5 * C.GIO ? '<span>' + Math.round(ms / C.NGAY) + ' ngày</span>' : ms >= 1.5 * C.GIO ? '<span>' + Math.round(ms / C.GIO) + ' giờ</span>' : '<span>chừng một giờ</span>';
   let nhacT = 0; function nhac(s, ms) { const e = $('nhac'); clearTimeout(nhacT); e.hidden = true; if (!s) return; e.textContent = s; void e.offsetWidth; e.hidden = false; if (ms) nhacT = setTimeout(() => { e.hidden = true; }, ms); }
 
@@ -73,7 +73,7 @@
   async function demVe(f) {
     if (!f) return; const ok = await LumaConfirm.ask({giu: true, art: hinh(f.speciesId, f.variant || 'normal'), title: 'Đem về Bể Cảnh?', lines: ['Cá vào bể cảnh thì không bán được nữa.'], okText: 'Đem về', cancelText: 'ĐỂ LẠI NUÔI'}); if (!ok || XEM) return;
     const t = trai(), g = t.fish.find(x => x && C.maCua(x) === C.maCua(f)); const cu = JSON.stringify(st), r = C.demVe(st, g, gio()); if (!r.ok) return nhac(r.err, 2600);
-    if (!luu()) { st = C.docLuu(JSON.parse(cu)); return nhac('Máy hết chỗ lưu, cá vẫn ở chỗ nuôi.', 3600); }      // ghi bể trước, dọn chỗ nuôi sau
+    if (!luu()) { st = C.docLuu(JSON.parse(cu)); return nhac('Máy hết chỗ lưu, cá vẫn ở Trại Cá.', 3600); }      // ghi bể trước, dọn chỗ nuôi sau
     C.donTrai(st, t); lsSet('lpFishState', t); ve.dat(st.ca); dong(); Am.play('tom'); buzz(18); ve.sang(16); nhac('Chào mừng về nhà mới! Chạm vào cá để đặt tên.', 3600);
   }
   function moSo() {
@@ -131,7 +131,7 @@
   function khung(now) {
     requestAnimationFrame(khung); const dt = last ? Math.min(.05, (now - last) / 1000) : 0; last = now; if (document.hidden) return; chayNuoc(dt); if ((giay += dt) >= 1) { giay = 0; troi(); if (!tay) lamMoi(); if (now % 5000 < 1100) ve.dat(st.ca); } ve.khung(dt);
   }
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { luu(); return; } if (!TAM) { st = C.docLuu(lsJ('lpCanhState')); ve.dat(st.ca); } calm = !!prefs().calm || calm; troi(); lamMoi(); }); addEventListener('pagehide', luu);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { luu(); return; } if (!TAM) { st = C.docLuu(lsJ('lpCanhState')); ve.dat(st.ca); } calm = !!prefs().calm || calm; troi(); lamMoi(); }); addEventListener('pagehide', luu); addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
   addEventListener('storage', e => { if (e.key === 'lpPrefs') { calm = !!prefs().calm; ve.calm(calm); } });
 
   if (!TAM) { const t = trai(); if (lsJ('lpFishState') && C.donTrai(st, t)) lsSet('lpFishState', t); }      // lần trước đứt giữa chừng thì dọn nốt

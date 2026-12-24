@@ -1,7 +1,7 @@
 <!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mẫu: Koi qua bốn tuổi (Đợt 0 Bể Cảnh)</title>
 <style>html,body{margin:0;height:100%;background:#04202f;overflow:hidden;font-family:"Be Vietnam Pro",system-ui;color:#ffeec2}#n{position:absolute;inset:0;background:url(img/be-ngot.webp) center/cover;filter:brightness(.62) saturate(1.1)}canvas{position:absolute;inset:0;width:100%;height:100%}.c{position:absolute;left:18px;text-shadow:0 2px 6px #000}.c b{display:block;font-size:20px}.c small{color:#e9f6f8;font-size:13px}</style>
 <div id="n"></div><canvas id="c"></canvas>
-<script src="game/ca-hinh.js?v=1"></script><script src="game/ca3d.js?v=3"></script>
+<script src="game/ca-hinh.js?v=1"></script><script src="game/ca3d.js?v=5"></script>
 <script>
 const Q=new URLSearchParams(location.search),sp=Q.get('sp')||'koi',v=Q.get('v')||'normal',c=document.getElementById('c'),R=ReefFish(c),D=[['Trẻ','Nhỏ, nhanh nhẹn',.04],['Sung sức','Màu rực nhất, vây dài dần',.45],['Chín','To hơn, màu trầm, vây dài',.78],['Già','Ánh bạc lan từ mép vây, bơi chậm',.97]];
 const con=D.map((d,i)=>{const e=document.createElement('div');e.className='c';e.style.top=(i*25+1.5)+'%';e.innerHTML='<b>'+d[0]+'</b><small>'+d[1]+'</small>';document.body.appendChild(e);const T=ReefFish.tuoi(d[2]);return Object.assign(ReefFish.newFish({sp,v,seed:i*2,yaw:.3}),{tuoi:T,z:1})});

@@ -315,12 +315,25 @@ test('Giao đơn chọn con rẻ nhất hợp lệ và báo khi con đó quý h�
   assert.strictEqual(A.orderPick(st, {speciesId: 'guppy', variant: 'normal'}), null);
 });
 
-test('Mỗi ảnh cá có dải khung đuôi quẫy (chạy tools/fish_swim.py nếu thiếu)', () => {
+test('Mỗi loài đủ ảnh 5 độ hiếm; ba màu gốc có dải khung đuôi quẫy (thiếu thì chạy tools/fish_swim.py, tools/lam-mau-ca.js)', () => {
   const fs = require('fs'), path = require('path');
   const dir = path.join(__dirname,'sprites');
   const names = fs.readdirSync(dir).filter(n => n.endsWith('.webp'));
-  assert.strictEqual(names.length,24);
-  for (const n of names) assert(fs.existsSync(path.join(dir,'swim',n)),'thiếu dải '+n);
+  assert.strictEqual(names.length,40);
+  for (const sp of A.SPECIES) for (const v of Object.keys(A.VARIANTS)) assert(names.includes(sp.id+'-'+v+'.webp'),'thiếu ảnh '+sp.id+'-'+v);
+  for (const n of names.filter(n => !/-(silver|crystal)\./.test(n))) assert(fs.existsSync(path.join(dir,'swim',n)),'thiếu dải '+n);
+});
+
+test('Chia mồi mọi bể: bể đang mở trước, trừ mồi thả sẵn, thiếu thì báo đúng số, không trừ kho', () => {
+  const st = A.freshState(1), g = A.byId('guppy').food, moi = (id, tankId) => ({id, speciesId: 'guppy', tankId, variant: 'normal', feedCount: 0, elapsedMs: 1e5, lastTickAt: 1, rolled: true});
+  st.tanks.tropical.owned = true; st.activeTank = 'freshwater';
+  st.fish = [moi(1, 'tropical'), moi(2, 'tropical'), moi(3, 'freshwater'), moi(4, 'freshwater')]; st.food[g] = 2;
+  assert(st.fish.every(f => A.fishStage(f).hungry));
+  let r = A.chiaMoi(st);
+  assert.deepStrictEqual(r.chia.map(m => m.tank), ['freshwater', 'freshwater']); assert.strictEqual(r.thieu[g], 2); assert.strictEqual(st.food[g], 2);
+  st.tanks.tropical.pellets.push({food: g, x: .5, time: 1}); assert.strictEqual(A.chiaMoi(st).thieu[g], 1);
+  assert(A.dropFood(st, g, .5, 2, 'tropical')); assert.strictEqual(st.tanks.tropical.pellets.length, 2); assert.strictEqual(st.tanks.freshwater.pellets.length, 0); assert.strictEqual(st.food[g], 1);
+  st.tanks.royal.owned = false; assert.strictEqual(A.dropFood(st, g, .5, 2, 'royal'), false); assert.strictEqual(st.food[g], 1);
 });
 
 test('Đàn tám cá bơi trong bể, theo cầu và bắt mồi sát hai mép', () => {

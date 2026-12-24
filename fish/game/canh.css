@@ -49,8 +49,6 @@ html body.canhB #stage #man .nut{min-height:56px;padding:0 16px;background:none!
 .canhB .ds>p{margin:10px auto!important}
 html body.canhB #stage #man .dong{flex:none;display:flex;align-items:center;gap:14px;width:100%;min-height:82px;padding:0;background:none!important;border:0!important;box-shadow:none!important;color:#fff;text-align:left;text-shadow:var(--bong);font:16px/1.35 var(--font)}
 .canhB .hinh{width:92px;height:70px;object-fit:contain;flex:none;filter:drop-shadow(0 3px 5px #000a)}
-.canhB .hinh.v-silver{filter:grayscale(.85) brightness(1.3) drop-shadow(0 3px 5px #000a)}
-.canhB .hinh.v-crystal{filter:hue-rotate(150deg) saturate(.8) brightness(1.25) drop-shadow(0 3px 5px #000a)}
 .canhB .chu{flex:1;min-width:0;display:flex;flex-direction:column}.canhB .chu b{font-size:19px;color:#fff}.canhB .chu small{font-size:15px;color:#d6efe9}
 .canhB .ngoc{flex:none;width:30px;height:30px;margin-right:8px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff 6%,#fdf3e2 30%,#c9b8a4 72%,#8b7a72);box-shadow:0 2px 6px #000a}
 .canhB .ngoc.to{width:74px;height:74px;margin:0 0 6px;box-shadow:0 4px 14px #000a,0 0 40px #fff1c480}

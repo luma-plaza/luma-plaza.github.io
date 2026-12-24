@@ -211,7 +211,7 @@ void main(){
       f.base = ((f.goal < 0) === odd ? n : n + (odd ? -f.turn : f.turn)) * Math.PI;
     }
     // khi bơi thẳng vẫn chếch nhẹ về phía người xem, đổi chậm, để thấy thân tròn và nhịp đuôi
-    const lean = (a.look ? .95 : T.lech + .16 * Math.sin(t * .31 + f.seed)) * (Math.cos(f.base) > 0 ? 1 : -1);
+    const lean = (a.look ? (a.look === true ? .95 : a.look) : T.lech + .16 * Math.sin(t * .31 + f.seed)) * (Math.cos(f.base) > 0 ? 1 : -1);
     const w = a.calm ? 3.2 : 4.4, acc = (f.base + lean - f.yaw) * w * w - f.rate * 2 * w * .92;
     f.rate = clamp(f.rate + acc * dt, -5.2, 5.2); f.yaw += f.rate * dt;
     const sp = clamp(a.speed / Math.max(30, a.size) , 0, 2.2), turning = Math.min(1, Math.abs(f.rate) / 3);

@@ -238,7 +238,7 @@
     { id: 'a-rk4s', g: 'reef', k: 'reef.kinds', n: 4, t: 'Nuôi được 4 loài cá ở LUMA REEF', gold: 5 },
     { id: 'a-rk8s', g: 'reef', k: 'reef.kinds', n: 8, t: 'Nuôi được đủ 8 loài cá ở LUMA REEF', gold: 20 },
     { id: 'a-rvar', g: 'reef', k: 'reef.rare', n: 1, t: 'Có một con cá biến dị ở LUMA REEF', gold: 5 },
-    { id: 'a-rtank', g: 'reef', k: 'reef.tanks', n: 3, t: 'Mở đủ 3 bể ở LUMA REEF', gold: 10 },
+    { id: 'a-rtank', g: 'reef', k: 'reef.tanks', n: 3, t: 'Mở đủ 3 hồ ở LUMA REEF', gold: 10 },
     { id: 'a-rlv10', g: 'reef', k: 'reef.level', n: 10, t: 'Đạt cấp 10 ở LUMA REEF', gold: 20 },
     { id: 'a-l50', g: 'slice', k: 'slice.games', n: 50, t: 'Chơi 50 ván LUMA SLICE', gold: 10 },
     { id: 'a-lq1000', g: 'slice', k: 'slice.qua', n: 1000, t: 'Chém 1.000 quả ở LUMA SLICE', gold: 5 },

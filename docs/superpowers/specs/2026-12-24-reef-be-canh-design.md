@@ -237,5 +237,5 @@ Giá đồ, tuổi thọ và mức giảm các chỉ số là số đề xuất,
 
 - Xong: màn `fish/canh.html` (`core/canh.js`, `game/canh.js`, `game/canh-ve.js`, `game/canh.css`, `lang/en-canh.js`): cho ăn, lau rêu, thay nước, đặt tên, đem cá về từ chính Bể Cảnh, thả sớm, chia tay, Sổ kỷ niệm. Lưu ở `lpCanhState`. Bể mẫu có nút tua giờ, không lưu gì: `fish/canh.html?mau=1`.
 - Kiểm: `node fish/selftest-canh.js`; `node tools/xem-canh.js <thư-mục-ảnh> man|tay|luu|nhip [rộngxcao] [vi|en]`.
-- Để lại lúc gộp với `reef-2`: mục Bể Cảnh ở cửa Reef; nút "Đem về Bể Cảnh" ở thẻ cá; đổi tên chỗ nuôi; các tệp `fish/canh.html`, `core/canh.js`, `game/canh*.{js,css}`, `lang/en-canh.js` vào danh sách của `sw.js`; tăng `?v=` cho `kit/back.js` và `kit/lang/en-chung.js` bằng `bump.py`; khai trong `thu-back.js`, `dem-nut-vang.js`; khớp số `?v=` của `ca3d.js`.
+- Đã gộp `reef-2`: mục Bể Cảnh ở cửa Reef, nút "Đem về Bể Cảnh" ở thẻ cá, tên Trại Cá và Hồ, danh sách `sw.js`, các bài thử. Lúc lên web còn phải tăng `?v=` bằng `bump.py`.
 - Chưa làm: xem bạn chơi (`LumaLive`) cho Bể Cảnh.
