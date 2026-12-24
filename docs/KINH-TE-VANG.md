@@ -14,19 +14,31 @@ Số ván mỗi ngày là giả định; mức thưởng, trần và giá đọc
 | Chăm, khoảng 2 giờ | 82 | 85 | 3% | 4 ngày | 22 ngày |
 | Cày hết trần | 147 | 160 | 9% | 2 ngày | 12 ngày |
 
-Phần lớn Vàng đến từ chơi game (trần 100 Vàng/ngày ở mỗi game Blocks, Swim, Bonbon, Slice, ROE, Sếp nâng từ 35 ngày 23/12; 40 Vàng lời ở phần nuôi cá của Reef, 60 ở Giữ Rạn, 60 ở Vua Rạn, 60 ở Bến câu của Phố LUMA). Nhiệm vụ, điểm danh, vòng quay và rank là phần thêm.
+Phần lớn Vàng đến từ chơi game (trần 100 Vàng/ngày ở mỗi game Blocks, Swim, Bonbon, Slice, ROE, Sếp nâng từ 35 ngày 23/12; 40 Vàng lời ở phần nuôi cá của Reef, 60 ở Giữ Rạn, 60 ở Vua Rạn, 60 ở Bến câu của Phố LUMA). Nhiệm vụ, điểm danh và vòng quay là phần thêm.
+
+Từ 24/12 (tách app, `KE-HOACH-TACH-APP.md`) LUMA World chỉ có Vàng: không còn Card, Chip hay thưởng rank trong World. Bảng trên chưa chạy lại sau khi tách.
 
 ## Nhiệm vụ
-- **Ngày:** 5 việc, mỗi game một việc; có 7 game nên mỗi ngày lần lượt nghỉ hai game. Việc nhẹ 2 Vàng, việc dài hoặc khó 3 Vàng; việc Card có thêm Chip. Từ 23/12 kho việc có thêm Thử thách ngày (Blocks, Swim, Slice, ROE), đấu bot, Đua cá, trùm quả, thắng ván ROE; tổng Vàng một ngày không đổi. Xong 3 việc mở rương +2, xong 5 việc mở rương +3.
-- **Tuần:** 4 việc, thứ Hai đổi, tổng 24 Vàng: xong 12 việc ngày (8), Card (6 và 30.000 Chip), Swim, Blocks hoặc Slice (5), Bonbon, Reef, ROE hoặc Giữ Rạn (5).
+- **Ngày:** 5 việc, mỗi game một việc; có 6 game nên mỗi ngày lần lượt nghỉ một game. Việc nhẹ 2 Vàng, việc dài hoặc khó 3 Vàng. Từ 23/12 kho việc có thêm Thử thách ngày (Blocks, Swim, Slice, ROE), đấu bot, Đua cá, trùm quả, thắng ván ROE; tổng Vàng một ngày không đổi. Xong 3 việc mở rương +2, xong 5 việc mở rương +3.
+- **Tuần:** 4 việc, thứ Hai đổi, tổng 24 Vàng: xong 12 việc ngày (8); 15 ván Blocks, 15 ván Slice hoặc 15 lượt Swim (6, thay chỗ việc Card từ 24/12); Swim, Blocks hoặc Slice (5); Bonbon, Reef, ROE hoặc Giữ Rạn (5). Ba nhóm sau giữ nguyên thứ tự để người đang làm dở không bị đổi việc.
 - Thưởng đã xong mà quên nhận được giữ lại, không mất khi sang ngày.
 
 ## Hành trình tân thủ
-9 việc, 10 Vàng, xong hết thêm 3, một lần. Bonbon, Slice, ROE thêm ngày 23/12; ai đã nhận hết bộ cũ thì không bật lại.
+8 việc, 9 Vàng, xong hết thêm 3, một lần (việc ghé Card bỏ ngày 24/12). Bonbon, Slice, ROE thêm ngày 23/12; ai đã nhận hết bộ cũ thì không bật lại.
 
 ## Thành tựu
-113 mục, tổng 1.170 Vàng, nhận một lần. 2 mục Ngôi 2 (10) và Ngôi 3 (20) của Vua Rạn thêm 24/12. Bằng khoảng 5% giá trị Shop Card. 2 mục của Vua Rạn (15 Vàng) và 23 mục (177 Vàng), đều thêm 23/12, dành cho các chế độ mới: Ultra, đấu bot, đấu bạn, Đua cá, Nước rút, Đấu đầu bếp, Giờ vàng, Hầm, Tiệm, Khay câu đố, ghép đôi phép, kỹ năng cá ROE, sao Giữ Rạn, Biển đêm. Mức theo công sức: làm quen 2, quen tay 5, chăm 10, giỏi 20, rất khó 30–40, rank 1 là 60.
-Trang Thành tích trong Card chỉ trả Chip, Vàng nhận ở Plaza. Trước đó 7 mục trả Vàng hai lần nếu nhận ở Plaza trước.
+92 mục, tổng 870 Vàng, nhận một lần (từ 24/12, sau khi bỏ 21 mục của LUMA CARD). 2 mục Ngôi 2 (10) và Ngôi 3 (20) của Vua Rạn thêm 24/12. 2 mục của Vua Rạn (15 Vàng) và 23 mục (177 Vàng), đều thêm 23/12, dành cho các chế độ mới: Ultra, đấu bot, đấu bạn, Đua cá, Nước rút, Đấu đầu bếp, Giờ vàng, Hầm, Tiệm, Khay câu đố, ghép đôi phép, kỹ năng cá ROE, sao Giữ Rạn, Biển đêm. Mức theo công sức: làm quen 2, quen tay 5, chăm 10, giỏi 20, rất khó 30–40.
+Ai đã nhận thành tựu Card thì giữ Vàng. "Chơi thử đủ 7 game" thành 6 game.
+
+## Vòng quay và Rương (24/12)
+Bỏ ô Chip, chỉ còn Vàng. Luật đặt ra: Vàng trung bình một lượt không tăng quá 10% so với phần Vàng trước đó.
+
+| | Trước | Sau | Tăng |
+|---|---|---|---|
+| Vòng quay | +1 30%, 5.000 Chip 28%, +2 20%, +3 12%, +5 7%, +10 3%: **1,71 Vàng** | +1 63% (hai ô 35% và 28%), +2 20%, +3 10%, +5 4%, +10 3%: **1,83 Vàng** | 7% |
+| Ba rương | +1, +2, 8.000 Chip, chọn một: **1,00 Vàng** | một phần tư số ngày (25%) bộ là +1, +1, +2; còn lại +1, +1, +1: **1,083 Vàng** | 8,3% |
+
+Phép tính vòng quay: trước 1×0,30 + 2×0,20 + 3×0,12 + 5×0,07 + 10×0,03 = 1,71; sau 1×0,63 + 2×0,20 + 3×0,10 + 5×0,04 + 10×0,03 = 1,83. Rương: trước (1 + 2 + 0) / 3 = 1; sau 0,75×1 + 0,25×(4/3) = 1,083. Người chơi mất phần Chip, vì Chip thuộc LUMA CARD.
 
 ## Blocks: mọi chế độ đều có Vàng (Sếp duyệt 23/12)
 Nằm chung trong trần 100/ngày của Blocks. Hằng số ở đầu `blocks/core/tetris.js`.
@@ -102,11 +114,11 @@ Thành tựu 9 mục, 97 Vàng. `mo-phong-vang.js` mới cộng ROE vào trần 
 Hết trần vẫn câu và ghi Sổ cá, không có Vàng. Chưa đo với người thật. **Chỗ tiêu:** Tiệm thời trang đủ bộ 1.740 Vàng, nội thất căn hộ đủ bộ 2.775 Vàng, đều chỉ để ngắm. Bảng thu nhập ở đầu tài liệu chưa tính Bến câu.
 
 ## Cấp Plaza (24/12)
-Sếp chốt: cấp lên đều từ mọi game, mọi chế độ. Trước đó chỉ ván Card và điểm danh có điểm. Công thức ở `expCua` trong `kit/quests.js`, đọc từ bản lưu của game nên những gì đã chơi trước đây cũng được tính. Mốc cân: khoảng 2 điểm mỗi phút chơi; cấp L cần 5 × (L − 1)² điểm.
+Sếp chốt: cấp lên đều từ mọi game, mọi chế độ. Trước đó chỉ ván Card và điểm danh có điểm. Từ khi tách app, điểm Card đã có được chốt ở `lpQuests.pk` và không tăng nữa, nên không ai bị tụt cấp. Công thức ở `expCua` trong `kit/quests.js`, đọc từ bản lưu của game nên những gì đã chơi trước đây cũng được tính. Mốc cân: khoảng 2 điểm mỗi phút chơi; cấp L cần 5 × (L − 1)² điểm.
 
 | Game | Điểm |
 |---|---|
-| Card | 1 mỗi ván |
+| Card (đã tách) | số ván đã chơi lúc tách, không tăng nữa |
 | Blocks (mọi chế độ) | 1 mỗi ván + 1 mỗi 10 hàng |
 | Swim (mọi chế độ) | 1 mỗi lượt + 1 mỗi 1.000 m |
 | Reef | bán cá 1, đơn hàng 2; Giữ Rạn 2 mỗi ván + 0,8 mỗi con thú hạ; Vua Rạn 4 mỗi ván, thắng thêm 2; Bể Cảnh 3 mỗi ngày có chăm (cho ăn, thay nước hoặc lau sạch kính) |
@@ -119,7 +131,7 @@ Sếp chốt: cấp lên đều từ mọi game, mọi chế độ. Trước đ�
 Thời gian ván lấy từ máy tự chơi, tay vừa ra khoảng 1,4 đến 3 điểm mỗi phút; tay giỏi ở Blocks nhanh hơn. Nhịp Card (khoảng 30 giây một ván) và Đấu đầu bếp là ước lượng, chưa đo.
 
 ## Giữ nguyên
-Trần từng game, giá Shop, đổi Vàng ra Chip, điểm danh, vòng quay.
+Trần từng game, giá Shop, điểm danh. Điểm danh bù: mỗi 5 nhiệm vụ ngày xong trong tháng thêm 1 lượt (trước tính theo 5 ván Card), tối đa như cũ.
 
 ## Thưởng Rank
 Rank 20–9 được nâng Vàng ngày 22/12/2026: hạng 1 của rank 20 từ 5 lên 15, rank 16 từ 10 lên 21, rank 12 từ 19 lên 29. Ai vào top 10 cũng được ít nhất 3 Vàng. Rank 8–1 và phần Chip giữ nguyên. Bảng đủ ở `KE-HOACH-RANK.md` mục 5.
