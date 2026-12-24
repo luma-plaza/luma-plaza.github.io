@@ -33,7 +33,7 @@ async function may(ten, cong, me) {
     tat: () => { ch.kill(); setTimeout(() => { try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {} }, 500); } };
   may_.push(o); await cmd('Page.enable'); await cmd('Runtime.enable'); await cmd('Network.enable'); await cmd('Network.setBlockedURLs', { urls: (WEB ? [] : ['*workers.dev*']).concat('*accounts.google.com*') });
   await cmd('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 2, mobile: true });
-  await cmd('Page.addScriptToEvaluateOnNewDocument', { source: `try{localStorage.setItem('lpGuide',JSON.stringify({off:1}));localStorage.setItem('lpMe',${JSON.stringify(JSON.stringify(me))});localStorage.setItem('lpName',${JSON.stringify(ten)});localStorage.setItem('lpPrefs',JSON.stringify({lang:'${NG}'}))}catch(e){}` });
+  await cmd('Page.addScriptToEvaluateOnNewDocument', { source: `try{localStorage.setItem('lpGuide',JSON.stringify({off:1}));localStorage.setItem('lpTuoi','{"n":"lon","t":0}');localStorage.setItem('lpMe',${JSON.stringify(JSON.stringify(me))});localStorage.setItem('lpName',${JSON.stringify(ten)});localStorage.setItem('lpPrefs',JSON.stringify({lang:'${NG}'}))}catch(e){}` });
   return o;
 }
 const xong = () => { may_.forEach(m => m.tat()); sv.close(); console.log(hong ? 'HỎNG ' + hong : 'ĐẠT ' + CO); setTimeout(() => process.exit(hong ? 1 : 0), 900); };

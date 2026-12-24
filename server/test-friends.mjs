@@ -289,5 +289,31 @@ ok((await boxOf(A).inner('in_inv', { from: 'ZZZZZZZZ', room: { code: 'K7Q2MX' } 
   await x({ a: 'hello', name: 'Cặc To' }); ok((await x({ a: 'me' })).name === 'Người chơi', 'tên tục thì người khác thấy "Người chơi"');
   ok((await x({ a: 'chan', who: '__proto__' })).err && (await x({ a: 'mochan', who: 'constructor' })).code, 'mã lạ không làm hỏng danh sách chặn');
 }
+{ // tắt nhận lời kết bạn; giới hạn lệnh add 10 lời mỗi giờ, 30 mỗi ngày
+  const tao = async (c, name) => { const h = b => call(c, Object.assign({ k: c.toLowerCase().repeat(3) }, b)); await h({ a: 'hello', name }); return h; };
+  const X = 'KHKHKHK2', Y = 'KHKHKHK3', Z = 'KHKHKHK4', x = await tao(X, 'Xa'), y = await tao(Y, 'Yen'), z = await tao(Z, 'Zen');
+  let r = await y({ a: 'addset', on: false }); ok(r.ok && r.nk === true && (await y({ a: 'me' })).nk === true, 'tắt nhận lời kết bạn');
+  r = await x({ a: 'add', to: Y }); ok(r.err === 'Chưa gửi được lời kết bạn.' && !/tắt|chặn/i.test(r.err), 'người gửi thấy câu báo chung', r.err);
+  ok(!(await y({ a: 'me' })).reqIn.length && !(await x({ a: 'me' })).reqOut.length, 'không bên nào giữ lời mời');
+  r = await boxOf(X).tuBan('add', Y); ok(r.err === 'Chưa gửi được lời kết bạn.', 'xin từ bàn chơi cũng vậy');
+  r = await y({ a: 'add', to: Z }); ok(!r.err, 'người đã tắt vẫn gửi lời đi được');
+  r = await z({ a: 'add', to: Y }); ok(!r.err && r.friends.some(f => f.code === Y), 'người mình đã mời thì đồng ý ngược lại được dù đang tắt');
+  r = await y({ a: 'addset', on: true }); ok(r.ok && r.nk === false && !(await x({ a: 'add', to: Y })).err && (await y({ a: 'me' })).reqIn.length === 1, 'bật lại thì gửi tới nơi');
+
+  const A2 = 'NNNNNNN2', a = await tao(A2, 'Hang'), ma = i => 'MMMMMM' + 'ABCDEFGHJKMNPQRSTUVWXYZ'[i >> 3] + '23456789'[i & 7];
+  for (let i = 0; i < 40; i++) await tao(ma(i), 'N' + i);
+  T += 10;
+  for (let i = 0; i < 10; i++) { r = await a({ a: 'add', to: ma(i) }); if (r.err) break; }
+  ok(!r.err && r.reqOut.length === 10, '10 lời trong một giờ đi được', r.err);
+  r = await a({ a: 'add', to: ma(10) }); ok(/Một lúc nữa/.test(r.err) && !(await a({ a: 'me' })).reqOut.includes(ma(10)), 'lời thứ 11 trong giờ bị dừng');
+  ok(!(await a({ a: 'add', to: ma(0) })).err, 'gửi lại cho người đang chờ không bị tính');
+  T += 3600001; for (let i = 10; i < 20; i++) r = await a({ a: 'add', to: ma(i) }); ok(!r.err, 'qua một giờ gửi tiếp được');
+  T += 3600001; for (let i = 20; i < 30; i++) r = await a({ a: 'add', to: ma(i) }); ok(!r.err && r.reqOut.length === 30, 'đủ 30 lời trong ngày');
+  T += 3600001; r = await a({ a: 'add', to: ma(30) }); ok(/Mai gửi tiếp/.test(r.err), 'lời thứ 31 trong ngày bị dừng', r.err);
+  ok(!(await a({ a: 'add', to: ma(5) })).err, 'hết hạn mức vẫn gửi lại cho người đang chờ được');
+  T += 864e5; ok(!(await a({ a: 'add', to: ma(30) })).err, 'hôm sau gửi lại được');
+  const B2 = 'NNNNNNN3', b2 = await tao(B2, 'Do'); for (let i = 0; i < 10; i++) await b2({ a: 'add', to: 'QQQQQQ2' + '23456789AB'[i] });
+  ok(/Một lúc nữa/.test((await b2({ a: 'add', to: ma(1) })).err), 'dò mã không có thật cũng bị tính');
+}
 console.log(res.join('\n')); console.log(bad ? `\n${bad} LỖI` : `\nĐẠT ${res.length}/${res.length}`);
 process.exit(bad ? 1 : 0);

@@ -219,6 +219,7 @@
   }
   async function renderGisBtn() {
     const box = $('gBtn'); if (!box) return;
+    if (LumaTuoi.chanGg(box, renderGisBtn)) return;                  // chưa hỏi tuổi hoặc dưới 13: chưa tải gì của Google
     try { await loadGis(); } catch (e) { box.textContent = 'Không tải được nút đăng nhập Google (kiểm tra mạng).'; return; }
     if (!gisReady) {
       gisReady = true;
@@ -319,6 +320,7 @@
   const frOff = () => ls.get('lpFrOff') === '1';               // đã xóa hồ sơ bạn bè: không tự tạo lại (kit/friends-live.js forget)
   async function frCall(a, body) {
     if (frOff()) { frMe = frData = null; return null; }
+    if (LumaTuoi.tre()) { frData = null; paintFriendsBadge(); return null; }      // dưới 13: không bạn bè, không nhắn tin
     const luu = lsJ(K_ME); if (luu && luu.k) frMe = luu;   // tab khác vừa đổi mã
     if (!frMe) { frMe = { k: genKey() }; ls.set(K_ME, JSON.stringify(frMe)); }
     const b = Object.assign({ a, c: frMe.c, k: frMe.k, g: 'plaza', gs: '' }, body || {});
@@ -385,6 +387,7 @@
   const FL = window.LumaFriendsLive;
   if (FL) { FL.api.chat = c => openFriendChat(c); FL.api.all = () => openOvl('friendsOvl', 'friends'); }
   const eye = '<svg class="lpic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const moiBan = '<svg class="lpic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/></svg>';
   const co = '<svg class="lpic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 5h11l-2.500 4L17 13H6"/></svg>';
   const watchBtn = f => f.w ? `<button class="frEye" data-a="watch" aria-label="Vào xem" title="Vào xem">${eye}</button>` : '';
   // ---- nhắn tin: màn chat ở plaza/nhan-tin.js; đường báo tin dùng chung của trang ngoài cùng (Sảnh 3D, game) khi đang nhúng ----
@@ -403,6 +406,7 @@
   TOPFL.on(frHear); addEventListener('pagehide', () => { TOPFL.off(frHear); TOPFL.api.open = ''; });
   async function openFriendChat(code) {
     const t = nay(); hienO('friendsOvl', 'friends'); frView = '';
+    if (!await LumaTuoi.hoi({ min: 13 })) return LumaTuoi.tre() ? nhoLai(t) : undefined;
     if (!frOf(code)) await frPoll(true);
     if (!frOf(code)) { nhoLai(t); return toast('Chưa mở được cuộc trò chuyện này.'); }
     frChat = code; paintFriendsList(); nhoLai(t);
@@ -496,6 +500,7 @@
   function paintFriendsList() {
     const L = $('frList'); if (!L) return;
     $('friendsOvl').classList.toggle('frNo', frOff());
+    if (LumaTuoi.chanBan(L, () => { if (!$('friendsOvl').hidden) { paintFriendsList(); frPoll(true); } }, () => { if (!$('friendsOvl').hidden) lui(); })) { frChat = frView = ''; LumaDM.close(); L.classList.remove('det'); $('friendsOvl').classList.add('frNo'); return; }
     if (frOff()) {
       frChat = frView = ''; LumaDM.close(); L.classList.remove('det'); L.innerHTML = '<p class="frEmpty">Bạn đã xóa hồ sơ bạn bè. Tạo hồ sơ mới thì bạn có mã mới và kết bạn lại từ đầu.</p><button class="gold" id="frNew">Tạo hồ sơ mới</button>';
       $('frNew').onclick = async () => { ls.del('lpFrOff'); frMe = null; L.innerHTML = '<p class="frEmpty">Đang tải danh sách bạn bè…</p>'; await frPoll(true); paintFriendsList(); };
@@ -529,6 +534,7 @@
       : '<img class="frTrong" src="img/ban-be.webp" alt=""><p class="frEmpty">Chưa có bạn nào. Gửi mã của bạn, hoặc nhập mã của họ ở trên.</p>';
     if ((frData.reqOut || []).length) h += `<p class="frEmpty">Đang chờ ${frData.reqOut.length} người đồng ý.</p>`;
     if (friends.length) h += `<button class="frSee" data-a="nw" aria-pressed="${!frData.nw}">${eye}<span>${frData.nw ? 'Bạn bè không xem được bạn chơi' : 'Bạn bè xem được bạn chơi'}</span><b>${frData.nw ? 'Bật' : 'Tắt'}</b></button>`;
+    h += `<button class="frSee" data-a="nk" aria-pressed="${!frData.nk}">${moiBan}<span>${frData.nk ? 'Không nhận lời kết bạn' : 'Đang nhận lời kết bạn'}</span><b>${frData.nk ? 'Bật' : 'Tắt'}</b></button>`;
     if ((frData.chan || []).length) h += '<div class="dsec"><span>Đã chặn</span></div>' + frData.chan.map(c => `<div class="frRow" data-c="${esc(c.code)}"><div class="av" style="background-image:url(${esc(avatarUrl(c.av === 'photo' ? 'p1' : c.av))})"></div><p><b data-noi18n>${esc(c.name)}</b></p><button class="frMo" data-a="mochan">Bỏ chặn</button></div>`).join('');
     h += '<button class="frSee" data-a="bye"><span>Hồ sơ bạn bè trên máy chủ</span><b>Xóa</b></button>';
     L.innerHTML = h;
@@ -538,6 +544,7 @@
     });
     L.querySelectorAll('button').forEach(b => b.onclick = async () => {
       if (b.dataset.a === 'nw') { const r = await frCall('watchset', { on: !!frData.nw }); if (r && r.ok) { frData.nw = r.nw; paintFriendsList(); } else toast('Chưa nối được máy chủ, thử lại nhé.'); return; }
+      if (b.dataset.a === 'nk') { const r = await frCall('addset', { on: !!frData.nk }); if (r && r.ok) { frData.nk = r.nk; paintFriendsList(); } else toast('Chưa nối được máy chủ, thử lại nhé.'); return; }
       if (b.dataset.a === 'bye') {
         if (!await LumaConfirm.ask({ kicker: 'BẠN BÈ', title: 'Xóa hồ sơ bạn bè?', lines: ['Mã bạn, danh sách bạn và mọi tin nhắn bị xóa vĩnh viễn, cả ở phía bạn bè.', 'Ví và tiến trình chơi vẫn giữ.'], okText: 'NHẤN GIỮ ĐỂ XÓA', cancelText: 'GIỮ LẠI', giu: true, hold: true })) return;
         const ok = await FL.forget(); if (ok) { frMe = frData = null; paintFriendsBadge(); paintFriendsList(); } toast(ok ? 'Đã xóa hồ sơ bạn bè.' : 'Chưa xóa được, thử lại sau.'); return;

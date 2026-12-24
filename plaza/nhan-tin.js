@@ -37,6 +37,7 @@
   function mount() {
     el = document.createElement('div'); el.id = 'dm'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Nhắn tin');
     el.innerHTML = `<div class="dmTop"><button type="button" data-a="back" aria-label="Quay lại">‹</button><div class="dmWho"><i class="dmAv"></i><p><b data-noi18n></b><small></small></p></div><button type="button" data-a="watch" aria-label="Vào xem" hidden>${IC.eye}</button></div>
+      <div class="dmNhac" hidden><span>Đừng gửi mật khẩu, số điện thoại hay địa chỉ. Ai làm bạn khó chịu thì báo xấu hoặc chặn.</span><button type="button" data-a="hieu">Đã hiểu</button></div>
       <div class="dmMid"><div class="dmLog" role="log" aria-live="polite"></div><button type="button" class="dmDown" data-a="down" aria-label="Xuống tin mới nhất" hidden>${IC.down}<b></b></button></div>
       <div class="dmMenu" hidden></div>
       <div class="dmRep" hidden><i>${IC.rep}</i><span data-noi18n></span><button type="button" data-a="norep" aria-label="Bỏ trả lời">${IC.x}</button></div>
@@ -53,7 +54,7 @@
     el.onclick = e => {
       const b = e.target.closest('[data-a]'), a = b && b.dataset.a;
       if (!b) { if (e.target.closest('a')) return; const m = e.target.closest('.dmM'); if (e.target.closest('.dmWho')) return D.profile(cur); if (m && e.target.closest('.dmB')) { const x = find(m.dataset.i); if (x && x.st === 2) return retry(x); return menu(x && x.i && !x.d && !('st' in x) && (!pick || pick.i !== x.i) ? x : null); } return menu(null); }
-      if (a === 'back') lui(); else if (a === 'watch') D.watch(F); else if (a === 'down') bottom(true); else if (a === 'norep') { reply = null; rep(); }
+      if (a === 'hieu') $('.dmNhac').hidden = true; else if (a === 'back') lui(); else if (a === 'watch') D.watch(F); else if (a === 'down') bottom(true); else if (a === 'norep') { reply = null; rep(); }
       else if (a === 'game' || a === 'stks') { const k = a === 'game' ? 'game' : 'stk', o = near(); tab = tab === k ? '' : k; row(); if (o) bottom(); }     // mở khay mà đang ở cuối thì vẫn thấy tin mới nhất
       else if (a === 'stk') { const s = LP_ECO.sticker(b.dataset.k); tab = ''; if (s) push({ stk: b.dataset.k, x: 'Nhãn dán: ' + s.name }); row(); } else if (a === 'invite') { tab = ''; push({ g: b.dataset.g, x: 'Rủ bạn chơi ' + GN[b.dataset.g] }); row(); }
       else if (a === 'q') push({ x: b.textContent }); else if (a === 'play') D.play(b.dataset.g); else if (a === 'em') react(+b.dataset.e);
@@ -119,6 +120,8 @@
   }
   function lui() { if (pick) return menu(null); if (tab) { tab = ''; return row(); } if (reply) { reply = null; return rep(); } D.back(); }
 
+  // nhắc an toàn: chỉ ở cuộc trò chuyện đầu tiên được mở trên máy này
+  function nhac() { let da = '1'; try { da = localStorage.getItem('lpDmNhac'); if (!da) localStorage.setItem('lpDmNhac', '1'); } catch (e) {} $('.dmNhac').hidden = !!da; }
   // ----- gửi -----
   function submit() { const i = $('textarea'), x = i.value.trim(); if (!x) return; i.value = ''; delete S.d[cur]; grow(); push({ x }); }
   function push(o) {
@@ -183,7 +186,7 @@
     init(o) { D = o; mount(); if (S.out.length) setTimeout(pump, 1500); },
     open(f) {
       if (cur === f.code) return this.sync(f); this.close(); cur = f.code; F = f; const c = cache[cur]; M = c ? c.m : []; rd = c ? c.rd : 0; loaded = false; unAt = ''; miss = 0; tab = ''; reply = pick = null; tyT = 0; fresh.clear();
-      if (D.live) { D.live.api.open = cur; D.live.hide(); } D.host.classList.add('dmOn'); el.hidden = false; $('.dmMenu').hidden = true; $('textarea').value = S.d[cur] || ''; head(); rep(); grow(); fit(); paint('open'); load();
+      if (D.live) { D.live.api.open = cur; D.live.hide(); } D.host.classList.add('dmOn'); el.hidden = false; $('.dmMenu').hidden = true; $('textarea').value = S.d[cur] || ''; head(); nhac(); rep(); grow(); fit(); paint('open'); load();
     },
     sync(f) { F = f; head(); },
     close() { if (!cur) return; cache[cur] = { m: M, rd }; $('textarea').blur(); cur = ''; clearTimeout(pollT); clearTimeout(readT); if (D.live) D.live.api.open = ''; el.hidden = true; el.style.top = el.style.height = ''; D.host.classList.remove('dmOn'); },

@@ -751,6 +751,8 @@ html body #stage #dm .dmTop [data-a=back]:not(#_#_#_#_#_#_#_){font-size:32px;lin
 .dmWho{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:56px;cursor:pointer}
 .dmAv{flex:none;width:28px;height:28px;border-radius:50%;background:center/cover}.dmWho .dmAv{width:42px;height:42px;box-shadow:0 0 0 1.5px #f2bb48}
 .dmWho p{margin:0;min-width:0;display:grid;gap:4px}.dmWho b,.dmWho small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dmWho b{font:800 17px/1.2 var(--font);color:#fff3d6}.dmWho small{font:600 13px/1.2 var(--font);color:#b9c7da}.dmWho small.on{color:#6fe39c}.dmWho small.ty{color:#ffe08c}
+.dmNhac{flex:none;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 16px;border-bottom:1px solid rgba(242,187,72,.28);color:#c9d3e2;font:500 13px/1.45 var(--font)}.dmNhac span{flex:1;min-width:0;text-wrap:pretty}
+html body #stage #dm .dmNhac button:not(#_#_#_#_#_#_#_){flex:none;min-width:64px;min-height:44px;padding:0 8px;background:none!important;border:0!important;box-shadow:none!important;color:#ffe08c!important;font:800 14px/1.2 var(--font)!important}
 .dmMid{flex:1;min-height:0;position:relative}
 .dmLog{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:8px 14px 12px;scrollbar-width:none}.dmLog::-webkit-scrollbar{display:none}
 .dmNo{margin:30% 20px 0;text-align:center;font:600 15px/1.5 var(--font);color:#c9d3e2}
