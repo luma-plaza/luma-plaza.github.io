@@ -163,6 +163,7 @@
     return h;
   }
   function paintRev() {
+    if (last && !last.dem) { last.dem = 1; const truoc = G.doneQuests ? G.doneQuests() : null; A.ECO.record(A.W(), A.today(), { coach: 1 }); A.saveW(); if (truoc && G.questPop) G.questPop(truoc); }      // mở xem bản AI chấm: tính một lần cho mỗi ván
     if (!last) return '<p class="cEmpty">Chơi xong một ván có dùng AI Tool (ít nhất một lượt của bạn) để AI chấm.</p>';
     const r = last;
     let h = `<div class="cRevTop"><span>${r.hole.map(card).join('')}</span><span class="cBoard">${r.board.map(card).join('')}</span><b class="${r.net > 0 ? 'up' : r.net < 0 ? 'dn' : ''}">${r.net > 0 ? '+' : ''}${fmt(r.net)}</b></div>`;

@@ -1,0 +1,48 @@
+/* LUMA CARD — trang sự kiện (game/sukien.js) và cánh hoa rơi trên bàn. Chữ nổi trên tranh, không hộp. */
+html body #stage #lobby #pgSk:not([hidden]):not(#_){top:0;padding:0 0 24px;background:radial-gradient(120% 60% at 50% 34%,#3b0d18,transparent),linear-gradient(180deg,#0d0510,#1c0710 50%,#12050c)}
+#pgSk .ptop{position:absolute;z-index:3;left:0;top:78px;padding:0 0 0 8px}
+#lobby:not(.s3) #pgSk .ptop{display:none}
+#skBox{flex:none;padding:0 18px}
+.skTranh{position:relative;height:330px;margin:0 -18px;background:center top/cover no-repeat;-webkit-mask-image:linear-gradient(180deg,transparent,#000 24%,#000 66%,transparent);mask-image:linear-gradient(180deg,transparent,#000 24%,#000 66%,transparent)}
+.skDau0{position:relative;margin-top:-92px;text-align:center}
+.skDau0 h2{margin:0;font:800 var(--t6,34px)/1.1 var(--display);color:#ffe39a;text-shadow:0 2px 3px #000,0 0 16px #000,0 0 26px #000}
+.skDau0 p{margin:5px 0 0;font:600 var(--t2)/1.2 var(--font);color:#fff3d6;text-shadow:0 1px 2px #000,0 0 8px #000}
+.skI{width:24px;height:24px;object-fit:contain;flex:none}
+.skTong{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 0 16px}
+.skTong .skI{width:44px;height:44px;margin:-6px 0}
+.skTong b{font:800 30px/1 var(--display);color:#fff}
+.skTong small{font:600 var(--t3)/1 var(--font);color:var(--gray-3)}
+/* đường quà: sáu mốc cách đều trên một sợi vàng, mốc cuối là hàng riêng bên dưới */
+.skDuong{position:relative;display:flex;margin:0 -6px}
+.skDuong::before,.skDuong::after{content:'';position:absolute;left:0;top:12px;height:4px;border-radius:2px;width:calc(100% - 100%/12);background:rgba(255,255,255,.16)}
+.skDuong::after{width:calc((100% - 100%/12)*var(--di));background:linear-gradient(90deg,var(--gold-3),var(--gold-1))}
+.skM{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}
+.skM>i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#3a2030;color:#3a1c04;font:900 15px/1 var(--font);font-style:normal}
+.skM.roi>i{background:#e2a93e}
+.skM.co>i{background:#fff0bd;box-shadow:0 0 14px #ffd36a}
+.skM span,.skCuoi span{display:flex;align-items:center;gap:3px;font:700 var(--t2)/1 var(--font);color:#fff}
+.skM .chipI,.skCuoi .chipI{width:15px;height:15px;flex:none;background:var(--chipimg,url(../img/chip.webp)) center/contain no-repeat;box-shadow:none}
+.skM small,.skCuoi small{font:600 var(--t1)/1 var(--font);color:var(--gray-3)}
+.skM.roi span{opacity:.55}
+.skCuoi{margin:20px 0 8px;text-align:center}
+.skMon{display:flex;justify-content:space-between;align-items:center;gap:4px}
+html body #stage .skMon button:not(#_):not(#__){position:relative;flex:1;height:104px;min-width:0;padding:0;border:0!important;background:none!important;box-shadow:none!important;display:grid;place-items:center;overflow:visible}
+.skMon .sa{transform:scale(.86)}
+.skCuoi.co .skMon{filter:drop-shadow(0 0 12px rgba(255,211,106,.65))}
+.skCuoi p{display:flex;align-items:center;justify-content:center;gap:12px;margin:2px 0 0}
+.skCuoi p b{font:800 var(--t3)/1.2 var(--font);color:var(--gold-1)}
+#skBox h3{margin:16px 0 2px;font:700 var(--t3)/1.3 var(--font);color:var(--gold-1)}
+#skBox .nvP span .skI{margin:-4px 0}
+#skBox .nvAll{padding:10px 0 2px}
+.skGhi{margin:12px 0 0;text-align:center;font:600 var(--t1)/1.4 var(--font);color:var(--gray-3)}
+/* quà mốc cuối: lưng bài, phỉnh, lì xì chụm lại */
+.skQua{position:relative;width:200px;height:190px}
+.skQua img{position:absolute;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
+.skQua img:nth-child(1){width:112px;height:157px;border-radius:9px;left:44px;top:4px;transform:rotate(6deg)}
+.skQua img:nth-child(2){width:84px;height:84px;left:118px;top:104px}
+.skQua img:nth-child(3){width:92px;height:92px;left:0;top:92px}
+/* cánh đào trên bàn: sáu cánh, chỉ dời bằng transform, nằm dưới bài và ghế */
+#skRoi{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#skRoi i{position:absolute;top:-20px;width:11px;height:8px;border-radius:70% 20% 70% 20%;background:linear-gradient(135deg,#ffc9d8,#ff7ca3);opacity:.6;animation:skRoi 15s linear infinite}
+@keyframes skRoi{to{transform:translate3d(-60px,940px,0) rotate(560deg)}}
+body.calm #skRoi,#table[hidden] #skRoi{display:none}@media (prefers-reduced-motion:reduce){#skRoi{display:none}}

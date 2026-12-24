@@ -8,9 +8,10 @@
  *    traloi {k góp ý, x, g 0–500, i mã lần gửi}           thư tới người gửi góp ý, hiện ở sảnh
  *    loi {k, on}                                          đánh dấu một lỗi đã xử lý
  *    gopy {k, on} (k của góp ý hoặc của báo xấu) · tb {x, ngay, tu?} (x rỗng: gỡ; tu: giờ bắt đầu) · bohen (bỏ tin hẹn) · dong {g, x, mo?} (x null: mở lại; mo: giờ tự mở)
+ *    sukien {i mã | '*', on}                              tắt, mở lại một sự kiện của Card ('*': mọi sự kiện)
  *  Phiên đăng nhập quá 30 ngày thì phải đăng nhập Google lại (401, cu: 1), dù phiên chơi sống 180 ngày.
  *  POST /loi                  → công khai: máy người chơi tự báo lỗi mã (kit/bao-loi.js) {g, ver, msg, src, may, m}
- *  GET  /cau                  → công khai: {tb: {i, x} | null, dong: {game: lý do}, mo: {game: giờ tự mở}}
+ *  GET  /cau                  → công khai: {tb: {i, x} | null, dong: {game: lý do}, mo: {game: giờ tự mở}, sk: {t: giờ máy chủ, tat: [sự kiện Card đang tắt]}}
  * Báo xấu (bx) chỉ chứa đúng nội dung người báo tự gửi kèm, không mở được cuộc trò chuyện.
  * Không có lệnh nào đọc tin nhắn, bài úp, hay trừ Vàng. Mọi lần chỉnh vào nhật ký.
  */
@@ -19,6 +20,7 @@ import { cors as corsH } from './cors.js';
 import { goiSo } from './so.js';
 import { okCode, GAMES, RU } from './friends.js';
 import { rankAdmin } from './rank.js';
+import SK from '../../card/core/sukien.js';
 
 export const QUA_MAX = 500, NHOM_MAX = 100, LUOT = 40, PHIEN_AD = 30 * 864e5;
 const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0009\u000b-\u001f]/g, '').trim().slice(0, n);
@@ -86,6 +88,11 @@ export async function handleAdmin(req, env) {
     const x = b.x == null ? null : str(b.x, 120), h = henGio(x != null && b.mo ? b.mo : ''); if (h.err) return out(h); await goiSo(env, 'dat', { dong: b.g, x, mo: h.t }); nho = null;
     await goiSo(env, 'nhatKy', x == null ? 'mo' : 'dong', b.g + (x ? ': ' + x : '') + (h.t ? ', tự mở ' + gioVN(h.t) : '')); return out({ ok: true });
   }
+  if (b.a === 'sukien') {
+    const i = String(b.i || ''), e = SK.lay(i); if (i !== '*' && !e) return out({ err: 'Không có sự kiện này.' });
+    await goiSo(env, 'dat', { sk: i, on: !!b.on }); nho = null;
+    await goiSo(env, 'nhatKy', b.on ? 'mosk' : 'tatsk', e ? e.ten : 'Mọi sự kiện'); return out({ ok: true });
+  }
   return out({ err: 'Không hiểu yêu cầu.' }, 400);
 }
 
@@ -95,7 +102,7 @@ export async function handleCau(req, env) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
   if (req.method !== 'GET') return new Response('Không hỗ trợ', { status: 405, headers: h });
   if (!nho || t - nho.t > (Number(env.CAU_MS) || 20000) || t >= nho.o.ke) nho = { t, o: await goiSo(env, 'cau') };
-  const { ke, ...o } = nho.o; return Response.json(o, { headers: Object.assign({ 'Cache-Control': 'no-store' }, h) });
+  const { ke, ...o } = nho.o; return Response.json(Object.assign({}, o, { sk: Object.assign({}, o.sk, { t }) }), { headers: Object.assign({ 'Cache-Control': 'no-store' }, h) });
 }
 
 const MAY = ['ios', 'android', 'pc'], hits = new Map();             // địa chỉ mạng đã băm, chỉ nằm trong bộ nhớ để chặn gửi dồn, không ghi vào kho

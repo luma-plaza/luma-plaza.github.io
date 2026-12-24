@@ -736,5 +736,44 @@ section('Thử thách ngày "Tình huống"');
   ok(SC.gold(0) === 0 && SC.gold(4) === 0 && SC.gold(5) === 1 && SC.gold(7) === 2 && SC.gold(9) === 3 && SC.gold(10) === 3, 'thưởng theo mốc điểm, tối đa 3 phần/ngày');
 }
 
+section('Sự kiện theo ngày lễ');
+{
+  const SK = require('./core/sukien.js'), ECO = require('../chung/core/economy.js'), e = SK.lay('tet-2027'), G = (d, h) => SK.dau0(d) + (h || 0) * 3600e3, du = { hand: 10, win: 3, doi: 1 };
+  ok(SK.LICH.every((x, i) => /^\d{4}-\d\d-\d\d$/.test(x.tu) && x.tu <= x.den && SK.LICH.every((y, j) => i === j || x.den < y.tu || y.den < x.tu)), 'lịch: ngày đúng dạng, không sự kiện nào chồng nhau');
+  ok(SK.LICH.filter(x => x.moc).every(x => x.moc.length === 7 && x.moc.reduce((a, m) => a + m[1], 0) === 500000 && x.moc.every((m, i) => !i || m[0] > x.moc[i - 1][0]) && x.moc[6][0] <= SK.soNgay(x) * 100 && x.mon.every(k => ECO.item(k))), 'đường quà: 7 mốc tăng dần, tổng 500K, đủ ngày để xong, món có trong Shop');
+  ok(!SK.dang(G('2027-01-30') - 1) && SK.dang(G('2027-01-30')) === e && SK.dang(G('2027-02-13') - 1) === e && !SK.dang(G('2027-02-13')), 'mở và đóng đúng 0 giờ Việt Nam');
+  ok(SK.dang(G('2026-12-31')).kieu === 'phaohoa' && !SK.dang(G('2027-01-04')) && !SK.dang(G('2027-02-01'), ['tet-2027']) && !SK.dang(G('2027-02-01'), ['*']) && SK.dang(G('2027-02-01'), ['khac']) === e, 'pháo hoa bốn ngày; tắt nhanh được từng sự kiện hoặc tất cả');
+  let s = {}; for (let i = 0; i < 9; i++) SK.ghi(s, e, G('2027-01-30', 24 * i + 9), { hand: 1 }); ok(SK.xem(s, e, G('2027-02-07')).dau === 0, 'mỗi ngày một ván thì chưa được dấu, không dồn ngày');
+  s = {}; let t = 0; for (let i = 0; i < 12; i++) t += SK.ghi(s, e, G('2027-01-30', 9), { hand: 1, win: 1, doi: 1 }); ok(t === 100 && SK.xem(s, e, G('2027-01-30', 9)).dau === 100, 'một ngày tối đa 100 dấu');
+  ok(SK.ghi(s, e, G('2027-02-13', 1), du) === 0 && SK.ghi(s, SK.lay('nam-moi-2027'), G('2027-01-01'), du) === 0, 'ngoài sự kiện hoặc sự kiện chỉ trang trí: không ghi');
+  let q = SK.nhan(s, e, G('2027-01-30', 10)); ok(q.chips === 20000 && q.n === 1 && SK.nhan(s, e, G('2027-01-30', 10)).chips === 0, 'nhận mốc một lần duy nhất');
+  for (let i = 1; i < 9; i++) SK.ghi(s, e, G('2027-01-30', 24 * i + 9), du); q = SK.nhan(s, e, G('2027-02-08')); ok(q.chips === 480000 && q.mon.length === 4, 'đủ 9 ngày: trọn bộ và đủ 500K');
+  const m = {}; for (let i = 0; i < 3; i++) SK.ghi(m, e, G('2027-01-30', 24 * i), du); ok(SK.sot(m, G('2027-02-12')).length === 0 && SK.sot(m, G('2027-02-14'))[0] === e && SK.nhan(m, e, G('2027-02-14')).chips === 100000 && !SK.sot(m, G('2027-02-14')).length, 'quên nhận: sau sự kiện vẫn trả');
+  const n = {}; SK.ghi(n, e, G('2027-01-30'), du); ok(!SK.sot(n, G('2027-03-20')).length && SK.nhan(n, e, G('2027-03-20')).chips === 0, 'quá 30 ngày thì thôi');
+  const a = {}, b = {}; SK.ghi(a, e, G('2027-01-30'), { hand: 10 }); SK.ghi(b, e, G('2027-01-30'), { win: 3 }); SK.gop(a, e, b.sk['tet-2027'], G('2027-01-30', 5)); ok(SK.xem(a, e, G('2027-01-30', 5)).dau === 70, 'gộp hai máy: lấy số lớn hơn từng việc');
+  SK.gop(a, e, { ng: { '2027-01-31': [10, 3, 1], '2027-01-29': [10, 3, 1], 'x': [9], '2027-01-30': ['1e9', -4, null] }, nhan: { 9: 1 } }, G('2027-01-30', 5)); ok(SK.xem(a, e, G('2027-01-30', 5)).dau === 70 && Object.keys(a.sk['tet-2027'].ng).length === 1 && !a.sk['tet-2027'].nhan[9], 'gộp: bỏ ngày chưa tới, ngày ngoài sự kiện và số lạ');
+  ok(ECO.item('felt-tet').unlock === 'sukien' && ECO.item('felt-tet').gold < 0, 'món Tết không bán, chỉ có ở mốc cuối');
+}
+
+section('Bot trước cú tất tay');
+{
+  const TB = require('./core/table.js'), BT = require('./core/bot.js'), r = K.seeded(7), ti = (giai, hole) => { let g = 0; for (let n = 0; n < 60; n++) { const t = TB.create({ seats: ['a', 'b'].map(id => ({ id, name: id, stack: 1500 })), sb: 10, bb: 20, button: 0 }); TB.startHand(t, r); const L = TB.legal(t); TB.act(t, L.seat, { type: 'raise', to: L.maxTo }); const i = TB.legal(t).seat; t.hand.hole[i] = hole; if (BT.decide(TB.view(t, i), BT.chon(r, n % 4), r, 'normal', BT.mindNew(r, n % 4, giai)).type !== 'fold') g++; } return g / 60; };
+  ok([true, false].every(g => ti(g, [48, 49]) > .95 && ti(g, [40, 41]) > .9 && ti(g, [0, 21]) < .1), 'bot cầm AA, QQ theo cú tất tay, bài rác thì bỏ (cả giải lẫn bàn thường)');
+}
+
+section('Nhiệm vụ: việc nào cũng làm được');
+{
+  const ECO = require('../chung/core/economy.js'), TT = require('./core/tientrinh.js'), fs = require('fs'), path = require('path'), ma = ['game/app.js', 'game/online.js', 'game/thay.js', '../chung/core/economy.js'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
+  const ev = [...new Set([].concat(ECO.DAILY_POOL, ECO.MAIN, ECO.SIDE).map(x => x.ev).concat([].concat(...TT.TUAN, TT.THEM).map(x => x.k)))].filter(k => k[0] !== '+' && k !== 'dq' && !/^cat[5-8]$/.test(k)), thieu = ev.filter(k => !new RegExp(`\\bc\\.${k} = 1|[{ ]${k}: 1\\b`).test(ma));
+  ok(!thieu.length && /c\['cat' \+ k\] = 1/.test(ma), 'loại việc nào trong nhiệm vụ cũng có mã ghi nhận', thieu.join());
+  const ngay = i => new Date(Date.UTC(2027, 0, 1) + i * 864e5).toISOString().slice(0, 10), bo = Array.from({ length: 90 }, (_, i) => ECO.quests(ECO.fresh(), ngay(i)).daily.map(x => x.id)), dem = {}; bo.flat().forEach(k => { dem[k] = (dem[k] || 0) + 1; });
+  ok(bo.every(b => new Set(b).size === 3 && b.filter(k => /d-(sng|top|flush)/.test(k)).length === 1) && ECO.DAILY_POOL.every(q => dem[q.id] >= 15), 'mỗi ngày đúng một việc khó, việc nào cũng có lượt', JSON.stringify(dem));
+  let s = ECO.fresh(), d = Array.from({ length: 9 }, (_, i) => ngay(i)).find(x => ECO.quests(ECO.fresh(), x).daily.some(q => q.id === 'd-throw')); s.chips = 1e6; for (let i = 0; i < 3; i++) ECO.throwItem(s, 'rose', 100, d); ok(ECO.quests(s, d).daily.find(q => q.id === 'd-throw').prog === 3, 'ném đồ tính vào việc ngày');
+  { const a = ECO.fresh(), b = ECO.fresh(), N = ngay(0), W = '2026-12-28'; TT.xem(a, N, W); TT.xem(b, N, W); ECO.record(a, N, { hand: 40, win: 9 }); ECO.record(b, N, { hand: 10, coach: 6, cat7: 1 }); ECO.claim(a, N, 'main', 'm1'); ECO.claim(b, N, 'side', 'win-quads'); const c0 = a.chips; TT.gop(a, b);
+    ok(a.stats.hand === 40 && a.stats.coach === 6 && a.main.i === 1 && a.side.claimed['win-quads'] && ECO.claim(a, N, 'side', 'win-quads') === null && a.chips === c0 && JSON.stringify(TT.gop(ECO.unpack(ECO.pack(a)), b).stats) === JSON.stringify(a.stats), 'chơi hai máy: gộp tiến độ, không mất, không cộng đôi, không nhận hai lần'); }
+  s = ECO.fresh(); const W1 = '2026-12-28', all = { hand: 20, win: 9, sd: 9, allin: 9, sng: 9, sngTop: 9, throw: 9, coach: 9, cat5: 9 }; ECO.record(s, ngay(0), all); const q0 = ECO.quests(s, ngay(0)).daily; TT.nhan(s, ngay(0), W1, 'daily', q0[0].id);
+  const mong = q0[1].chips + q0[2].chips + TT.RUONG_NGAY, v = TT.xem(s, ngay(2), W1); ok(v.noNgay && v.noNgay.chips === mong && TT.nhan(s, ngay(2), W1, 'nn', 'nn') === mong && !TT.xem(s, ngay(2), W1).noNgay && !TT.xem(s, ngay(3), W1).noNgay, 'việc ngày xong mà quên nhận: hôm sau vẫn nhận được, đúng một lần');
+}
+
 console.log(`\n${fail ? 'CÓ LỖI' : 'ĐẠT'}: ${pass} đạt, ${fail} lỗi`);
 process.exit(fail ? 1 : 0);

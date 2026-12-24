@@ -200,7 +200,7 @@
   // bàn dài nhìn phối cảnh (SVG): viền da tối, mặt bàn theo đồ trang trí, đường viền hoa văn, logo mờ
   const FELT = { 'felt-stone': ['#6d625a', '#51473f', '#2c2622'], 'felt-velvet': ['#5e3c68', '#3c2645', '#1d1222'],
     'felt-emerald': ['#2e6e57', '#1b4838', '#0b231a'], 'felt-onyx': ['#46464c', '#2a2a2f', '#101012'] };
-  const RO = { 'felt-nebula': .6, 'felt-marble': .62, 'felt-onyx': .55, 'felt-midnight': .62, 'felt-velvet': .5 };      // tranh vẽ rõ nét: phủ thẳng, vừa đủ mờ để bài và số vẫn nổi
+  const RO = { 'felt-nebula': .6, 'felt-marble': .62, 'felt-onyx': .55, 'felt-midnight': .62, 'felt-velvet': .5, 'felt-tet': .62 };      // tranh vẽ rõ nét: phủ thẳng, vừa đủ mờ để bài và số vẫn nổi
   const RIM = 'M -40 930 L -6 640 C 18 430, 40 330, 76 262 C 110 202, 168 184, 225 184 C 282 184, 340 202, 374 262 C 410 330, 432 430, 456 640 L 490 930 Z';
   const IN1 = 'M -18 930 L 14 640 C 36 440, 58 344, 90 280 C 120 222, 172 204, 225 204 C 278 204, 330 222, 360 280 C 392 344, 414 440, 436 640 L 468 930 Z';
   const IN2 = 'M 4 930 L 34 640 C 55 450, 75 358, 104 298 C 131 246, 178 226, 225 226 C 272 226, 319 246, 346 298 C 375 358, 395 450, 416 640 L 446 930';
@@ -264,14 +264,15 @@
   const paintAll = () => G.pos.forEach((_, i) => paintSeat(i));
   function setStack(i) { const el = $('seat' + i) && $('seat' + i).querySelector('.stk'); if (el) el.textContent = tien(Math.max(0, G.disp.stack[i])); }
   function setBet(i) {
-    const b = $('bet' + i), v = G.disp.bet[i];
+    const b = $('bet' + i), v = G.disp.bet[i]; nhanPot();
     if (!v) { b.style.opacity = 0; DEPTH.bet(b, 0); b.querySelector('.bAmt').textContent = ''; return; }
     DEPTH.bet(b, v, G.T.bb); b.querySelector('.bAmt').textContent = tien(v); b.classList.toggle('big', v >= G.T.bb * 10); b.style.opacity = 1;
   }
   const chipColor = v => { const bb = G.T.bb; return v >= bb * 20 ? '#1c1921' : v >= bb * 5 ? '#9c43e5' : v >= bb * 2 ? '#62ac2a' : v >= bb ? '#dc2936' : '#2b7ec9'; };
-  function setPot() {
-    // nhãn POT = số chip trong đống giữa bàn (chip cược trước mặt từng ghế có số riêng)
-    const live = Math.max(0, Math.round(G.disp.pot || 0)), p = $('pot');
+  // nhãn POT giữa bàn luôn là TỔNG chip của ván lúc này: đống đã gom + chip đang đặt trước mặt mọi ghế + chip đang bay vào đống (Sếp chốt 24/12)
+  const tongPot = () => (G.disp.pot || 0) + (G.disp.bay || 0) + G.disp.bet.reduce((a, b) => a + (b || 0), 0);
+  function nhanPot() {
+    const live = Math.max(0, Math.round(tongPot())), p = $('pot'); if (live === G._ps && (p.firstChild || !live)) return;
     if (!live) { p.innerHTML = ''; p.style.opacity = 0; G._ps = 0; }
     else {
       if (!p.firstChild) p.innerHTML = '<small>POT</small><b></b>';
@@ -279,7 +280,9 @@
       if (from && from !== live && !LP.P.calm && window.FX) FX.count(b, from, live, 320, tien); else b.textContent = tien(live);
       p.style.opacity = 1;
     }
-    DEPTH.pile(live, G.T.bb);
+  }
+  function setPot() {
+    nhanPot(); DEPTH.pile(Math.max(0, Math.round(G.disp.pot || 0)), G.T.bb);
   }
   function bubble(i, kind, amt) {
     const b = $('seat' + i).querySelector('.bub');
@@ -306,22 +309,22 @@
     const ps = []; let any = false;
     G.disp.bet.forEach((v, i) => {
       if (!v) return; any = true; const bp = betPos(i);
-      G.disp.bet[i] = 0; setBet(i);
+      G.disp.bay = (G.disp.bay || 0) + v; G.disp.bet[i] = 0; setBet(i);
       let given = 0, dap = 0; // cộng theo số đồng ĐÃ đáp: đồng bay cuối có khi đáp trước, tính theo thứ tự bay thì POT bị dư
       ps.push(FX.chips(bp[0], bp[1], PILE[0], PILE[1], Math.min(6, DEPTH.count(v, G.T.bb)), DEPTH.pairs(v, G.T.bb, 6), { gap: 42, dur: 380, onLand: (k, m) => {
-        const part = Math.floor(v * ++dap / m) - given; given += part; G.disp.pot += part; setPot();
+        const part = Math.floor(v * ++dap / m) - given; given += part; G.disp.pot += part; G.disp.bay -= part; setPot();
         S('chip', { gain: .3 + Math.random() * .12, rate: .85 + Math.random() * .3, x: bp[0] * .4 + 135 });
       } }));
     });
     if (!any) return Promise.resolve();
     S('chips-pot');
-    return Promise.all(ps).then(() => { setPot(); $('pot').classList.remove('bump'); void $('pot').offsetWidth; $('pot').classList.add('bump'); });
+    return Promise.all(ps).then(() => { G.disp.bay = 0; setPot(); $('pot').classList.remove('bump'); void $('pot').offsetWidth; $('pot').classList.add('bump'); });
   }
   function putChips(i, amt, toPot) {
     G.disp.stack[i] -= amt; setStack(i);
     const sp = G.pos[i], bp = betPos(i);
     if (toPot) { G.disp.pot += amt; return FX.chips(sp[0], sp[1], PILE[0], PILE[1], 1, DEPTH.pairs(amt, G.T.bb, 1), { onLand: () => S('chip', { gain: .5 }) }).then(setPot); }
-    G.disp.bet[i] += amt;
+    G.disp.bet[i] += amt; nhanPot();
     const bb = G.T.bb, big = amt >= bb * 8, n = Math.max(2, Math.min(8, DEPTH.count(amt, bb)));
     return FX.chips(sp[0], sp[1] + 6, bp[0], bp[1], n, DEPTH.pairs(amt, bb, n), { gap: big ? 60 : 70, onLand: (k, m) => {
       S('chip', { gain: .42 + Math.random() * .2, rate: .88 + k * .045 + Math.random() * .08, x: bp[0] });
@@ -349,8 +352,10 @@
     ante(e) { return putChips(e.seat, e.amt, true); },
     async blind(e) { bubble(e.seat, e.kind, e.amt); await putChips(e.seat, e.amt); },
     async deal(e) {
+      const T0 = G.T, doi = () => !G.T || !G.T.hand || G.mode !== 'online' && G.T !== T0;      // rời bàn rồi sang bàn khác giữa lúc chia: thôi chia ván cũ
       S('shuffle'); $('dealer').classList.add('deal'); await wait(380);
       for (let r = 0; r < 2; r++) for (const s of e.seats) {
+        if (doi()) return;
         const hero = s === HERO, c = makeCard(null, hero ? 'lg' : 'sm'), hp = holePos(s);
         $('cards').appendChild(c); S('deal', { gain: .7, x: hp[0] });
         const tx = hero ? hp[0] - 61 + r * 48 : hp[0] - 18 + r * 13, ty = hero ? hp[1] - 50 + (r ? 3 : 0) : hp[1] + 2;
@@ -359,6 +364,7 @@
         await wait(70);
       }
       $('dealer').classList.remove('deal'); await wait(320);
+      if (doi()) return;
       // lật bài người chơi
       const mine = G.T.hand.hole[HERO];
       if (mine) {
@@ -500,7 +506,7 @@
       }
       e.seats.forEach((w, k) => {
         const g = each + (k < e.amt - each * e.seats.length ? 1 : 0), p = G.pos[w], el = $('seat' + w).querySelector('.stk'), from = G.disp.stack[w];
-        G.disp.stack[w] += g; FX.count(el, from, G.disp.stack[w], bac ? 700 : 350, tien); if (w !== HERO) gain(w, g);
+        G.disp.stack[w] += g; FX.count(el, from, G.disp.stack[w], bac ? 700 : 350, tien); gain(w, g);
         if (bac && (w === HERO || big)) FX.coins(p[0], p[1], big ? 40 : 22);
         if (big) react('win', w);
       });
@@ -855,8 +861,9 @@
     const put = me.total, c = { hand: 1 };
     if (won > put) {
       c.win = 1;
-      if (H.result.showdown) { c.sd = 1; const cat = K.category(K.evaluate(H.hole[HERO].concat(H.board))); for (let k = 5; k <= cat; k++) c['cat' + k] = 1; }
-      else if (H.board.length >= 3 && K.category(K.evaluate(H.hole[HERO].concat(H.board))) === 0) c.bluff = 1;
+      const cat = H.board.length >= 3 ? K.category(K.evaluate(H.hole[HERO].concat(H.board))) : -1; if (H.result.showdown) c.sd = 1;
+      for (let k = 5; k <= cat; k++) c['cat' + k] = 1;      // cầm Thùng trở lên mà mọi người bỏ hết thì vẫn là thắng bằng Thùng
+      if (!H.result.showdown && cat === 0) c.bluff = 1;
       if (me.allin || H.events.some(e => e.t === 'act' && e.kind === 'allin')) c.allin = 1;
     }
     // hồ sơ + xem lại bài
@@ -884,6 +891,7 @@
     if (G.mode === 'cash') { G.rank.note({ m: 'h', b: (won - put) / G.T.bb, c: Math.max(0, MD.CASH.findIndex(r => r.id === G.room.id)), x: G.heroTO ? 1 : 0 }); G.rankGain = G.rank.gain; }
     if (G.phien) { const f = G.phien; f.n++; f.rk += G.rankGain || 0; if (net > 0 && (!f.hay || net > f.hay.net)) f.hay = van; }
     if (before && G.questPop) G.questPop(before);
+    if (G.skVan) G.skVan(Object.assign({ doi: c.win && H.board.length >= 3 && K.category(K.evaluate(H.hole[HERO].concat(H.board))) >= 1 ? 1 : 0 }, c));
   }
 
   // ---------- phiên chơi ----------
@@ -1319,9 +1327,9 @@
       if (place === 1) { S('bigwin'); FX.rare('VÔ ĐỊCH!', '+' + fmt(prize) + ' chip'); } else if (prize) S('win'); else S('lose');
       setTimeout(() => {
         if ($('table').hidden) return res();
-        const p = panel(`<h2>${place === 1 ? 'Vô địch!' : 'Hạng ' + place + '/' + G.sng.size}</h2><p>${prize ? 'Nhận <b style="color:#ffd977">' + fmt(prize) + ' chip</b>.' : 'Chưa vào top nhận thưởng. Thử lại nhé!'}<br><small>Phí vào ${fmt(G.sng.fee)} · ${G.sng.hands} ván</small></p>${rankLine()}
+        const p = panel(`<h2>${place === 1 ? 'Vô địch!' : 'Hạng ' + place + '/' + G.sng.size}</h2>${prize ? G.thuong(prize) : ''}<p>${prize ? '' : 'Chưa vào top nhận thưởng. Thử lại nhé!<br>'}<small>Phí vào ${fmt(G.sng.fee)} · ${G.sng.hands} ván</small></p>${rankLine()}
           <div class="btns"><button id="pHome">Về sảnh</button><button class="gold" id="pAgain">Chơi lại</button></div>`);
-        p.querySelector('#pHome').onclick = () => { p.remove(); toLobby(); res(); };
+        G.demThuong(p, prize); p.querySelector('#pHome').onclick = () => { p.remove(); toLobby(); res(); };
         p.querySelector('#pAgain').onclick = () => { p.remove(); const r = G.room, hu = G.sng.greed; toLobby(); if (hu) muaVe(r); else startSession('sng', r); res(); };
       }, place === 1 ? 2400 : 600);
     });
@@ -1367,7 +1375,12 @@
   const animateInfo = updateInfo;
 
   // ---------- màn hình ----------
-  function show(name) { $('lobby').hidden = name !== 'lobby'; $('table').hidden = name !== 'table'; document.body.classList.toggle('atTable', name === 'table'); }
+  // dealer theo hạng phòng: bàn càng cao dealer càng lộng lẫy; ảnh tải khi vào bàn, chưa có thì giữ người đang đứng
+  function dealerPhong() {
+    const r = G.room || {}, ds = MD.GREED.some(x => x.id === r.id) ? MD.GREED : r.fee ? MD.SNG : MD.CASH, k = r.fee ? 'fee' : 'bb', bac = Math.max(1, ds.filter(x => (r[k] || 0) >= x[k]).length), url = new URL(`img/dealer-c${bac}.webp`, location.href).href, im = new Image();
+    $('dealer').dataset.bac = bac; im.onload = () => { if (+$('dealer').dataset.bac === bac) { $('dealer').style.setProperty('--dealer', `url(${url})`); $('dealer').hidden = false; } }; im.src = url;
+  }
+  function show(name) { if (name === 'table') dealerPhong(); $('lobby').hidden = name !== 'lobby'; $('table').hidden = name !== 'table'; document.body.classList.toggle('atTable', name === 'table'); }
   function toLobby() {
     G.luotSanh = 0; G.vaoSanh = Date.now();   // mỗi lần vào sảnh tối đa một bảng tự bật
     if (G.T && G.mode !== 'online' && G.people) G.people.forEach((q, i) => { if (q && q.ng && i !== HERO) NG.regNote(REGS(), q.ng, Date.now(), q.hh, q.beef, [q.thang || 0, q.thua || 0]); }); saveRegs();
@@ -1394,7 +1407,7 @@
   }
 
   function paintLobby() {
-    if (!window.__lpChipHold) $('lChips').textContent = fmt(W.chips); 
+    if (G.veVi) G.veVi(W.chips); else $('lChips').textContent = fmt(W.chips); 
     const tile = (tab, list) => list.map((r, k) => {
       const need = tab === 'cash' ? r.buyMin : r.fee, lock = W.chips < need;
       if (tab === 'greed') {
@@ -1419,7 +1432,7 @@
       if (ECO.spendChips(W, r.fee)) { LP.toast('Cần ' + fmt(r.fee) + ' chip để mua vé.'); return; }
       saveW(); S('coin'); startGreed(r);
   }
-  $('bailB').onclick = () => { const e = ECO.bailout(W, today(), Date.now()); if (e) LP.toast(e); else { saveW(); S('coin'); LP.toast('Nhận ' + fmt(ECO.BAIL.amount) + ' chip cứu trợ.'); } paintLobby(); };
+  $('bailB').onclick = () => { const e = ECO.bailout(W, today(), Date.now()); if (e) LP.toast(e); else { saveW(); S('coin'); } paintLobby(); };
   $('lFb').onclick = () => LP.openFeedback(); $('setFb').onclick = () => LP.openFeedback();
 
   // ---------- khởi động ----------

@@ -87,7 +87,7 @@
     card.querySelectorAll('.thrGrid button').forEach(b => b.onclick = e => {
       e.stopPropagation(); const id = b.dataset.id, to = target;
       if (G.mode === 'online' && G.spectate) { LP.toast('Ngồi vào bàn rồi mới ném đồ được.'); return; } // người xem: máy chủ từ chối nên không trừ chip
-      const err = ECO.throwItem(W(), id, tableBB());
+      const err = ECO.throwItem(W(), id, tableBB(), A.today());
       if (err) { LP.toast(err + ' trong ví để ném.'); return; }
       A.saveW(); closeCard(); S('tap'); fling(HERO, to, id);
       if (G.sendThrow) G.sendThrow(to, id); // online: báo máy chủ để cả bàn thấy

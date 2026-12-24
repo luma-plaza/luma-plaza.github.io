@@ -131,7 +131,7 @@ export class So {
   // dong: {game: lý do}; mo: {game: giờ tự mở}; ke: lần đổi kế tiếp, để máy chủ biên khỏi giữ bản cũ quá giờ
   async cau() {
     await this.load(); await this.toiGio(); const { tb: b, hen, dong } = this.cfg, t = this.now(), co = b && b.het > t, mo = Object.fromEntries(Object.entries(dong).filter(x => x[1].mo).map(([g, v]) => [g, v.mo]));
-    return { tb: co ? { i: b.i, x: b.x } : null, dong: Object.fromEntries(Object.entries(dong).map(([g, v]) => [g, v.x])), mo, ke: Math.min(...[co && b.het, hen && hen.tu, ...Object.values(mo)].filter(Boolean), 9e15) };
+    return { tb: co ? { i: b.i, x: b.x } : null, dong: Object.fromEntries(Object.entries(dong).map(([g, v]) => [g, v.x])), mo, sk: { t, tat: this.cfg.sk || [] }, ke: Math.min(...[co && b.het, hen && hen.tu, ...Object.values(mo)].filter(Boolean), 9e15) };
   }
   // ----- quà cho nhiều người -----
   // chốt danh sách ngay lúc xem trước: gửi đúng những người đã đếm. nhom 'nay' | '7ng'
@@ -158,12 +158,13 @@ export class So {
     if (cho.size) d.cho = [...cho]; else delete d.cho; await this.kho.put('q:' + i, d); return { n: d.n, xong: d.xong, bo: d.bo, con: cho.size };
   }
   async ghi(c, o) { await this.load(); const p = this.p.get(c); if (p) { Object.assign(p, o); await this.kho.put('p:' + c, p); } return { ok: true }; }
-  // {tb: {i, x, het, tu?} | null} (tu ở tương lai: để vào cfg.hen, tin đang hiện vẫn giữ tới giờ đó) · {hen: null} bỏ hẹn · {dong: game, x: lý do | null, mo?: giờ tự mở}
+  // {tb: {i, x, het, tu?} | null} (tu ở tương lai: để vào cfg.hen, tin đang hiện vẫn giữ tới giờ đó) · {hen: null} bỏ hẹn · {sk: mã sự kiện | '*', on} · {dong: game, x: lý do | null, mo?: giờ tự mở}
   async dat(o) {
     await this.load(); await this.toiGio(); const t = this.now();
     if (o.tb && o.tb.tu > t) this.cfg.hen = { i: o.tb.i, x: o.tb.x, tu: o.tb.tu, het: o.tb.het };
     else if ('tb' in o) this.cfg.tb = o.tb ? { i: o.tb.i, x: o.tb.x, t, het: o.tb.het } : null;
     if ('hen' in o) this.cfg.hen = null;
+    if (o.sk) { const c = (this.cfg.sk || []).filter(x => x !== o.sk); this.cfg.sk = o.on ? c : c.concat(o.sk); }      // sự kiện Card đang tắt; '*' là tắt hết
     if (o.dong) { if (o.x == null) delete this.cfg.dong[o.dong]; else this.cfg.dong[o.dong] = Object.assign({ x: o.x, t }, o.mo > t ? { mo: o.mo } : {}); }
     await this.kho.put('cfg', this.cfg); return { ok: true };
   }

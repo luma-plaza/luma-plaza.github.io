@@ -17,6 +17,7 @@ const TRANG = { sanh3d: ['sanh3d/index.html', '', 8000], sanh2d: ['index.html?2d
   'p-shop': ['index.html?2d=1', c('#btnGold'), 3500, 1500], p3set: ['sanh3d/index.html?open=settings', '', 9000], p3fr: ['sanh3d/index.html?open=friends', '', 9000],
   card: [P, '', 3500], cardche: [P, c('#s3Tag [data-st=pot]'), 4500, 1800], cardshop: [P, tab('Shop'), 3500, 1500], cardrank: [P, tab('Rank'), 3500, 2500], cardset: [P, tab('Set'), 3500, 2000], cardhoso: [P, c('#lMe'), 3500, 1500], cardmini: [P, tab('Mini'), 3500, 1500],
   cardtinh: [P, c('.levents>*:nth-child(3)'), 3500, 1500], cardluat: [P, c('.levents>*:nth-child(2)'), 3500, 1500], cardban: [P, c('#rooms .room') + ";setTimeout(()=>" + c('#biGo') + ",600)", 3500, 6000],
+  cardsukien: ['poker/index.html?sk=tet-2027&ngay=5', "G.toiTrang('Sk')", 7500, 1800],
   cardholdem: [P, c('#s3Tag [data-st=holdem]'), 7500, 1800], cardsng: [P, c('#s3Tag [data-st=sng]'), 7500, 1800], cardsanh: [P, '', 6500],
   // mọi lớp còn lại của Card: node tools/thu-tai-tho.js <thư-mục-ảnh> card*
   cardban2: [P, c('#rooms .room') + ";setTimeout(()=>" + c('#biGo') + ",600);setTimeout(()=>" + c('#tMore') + ",6000)", 3500, 7000], cardtay: [P, c('#rooms .room') + ";setTimeout(()=>" + c('#biGo') + ",600);setTimeout(()=>" + c('#tHands') + ",6000)", 3500, 7000], cardchat: [P, c('#rooms .room') + ";setTimeout(()=>" + c('#biGo') + ",600);setTimeout(()=>" + c('#tChat') + ",6000)", 3500, 7000],

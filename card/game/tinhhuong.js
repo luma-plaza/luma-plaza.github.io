@@ -68,12 +68,12 @@
       if (st.gold > 0) ECO.addChips(W, st.gold * ECO.GOLD_CHIPS);
       A.saveW(); if (st.gold > 0) { S('coin'); LP.buzz('mid'); A.paintLobby(); }
     }
-    tile(); summary(st);
+    tile(); summary(st, true);
   }
-  function summary(st) {
+  function summary(st, moi) {
     const tot = SC.total(scoreOf(st)), p = $('scen').querySelector('.scMain'), loi = denHan();
     p.innerHTML = head(st, -1) + `<div class="scBody"><div class="scScore"><b>${tot}</b><span>/${SC.MAX}</span></div>
-      <div class="scGold">${st.gold > 0 ? `+${(st.gold * ECO.GOLD_CHIPS).toLocaleString()} <i class="chipI"></i>` : 'Chưa đủ 5 điểm để nhận Chip'}</div>
+      <div class="scGold${moi ? ' moi' : ''}">${st.gold > 0 ? `+${(st.gold * ECO.GOLD_CHIPS).toLocaleString()} <i class="chipI"></i>` : 'Chưa đủ 5 điểm để nhận Chip'}</div>
       <div class="scList">${set.items.map((it, i) => { const a = st.ans[i], g = SC.grade(it, a);
         return `<div class="r s${g.score}"><i>${g.score === 2 ? '✓' : g.score === 1 ? '≈' : '✗'}</i><span>${ST[it.street]}</span><em>${NAME[a]}${g.score < 2 ? ' → nên ' + NAME[it.best] : ''}</em><b>${Math.round(it.eq * 100)}%</b></div>`; }).join('')}</div>
       <p class="scHint">Mai có 5 tình huống mới. Mốc Chip: 5 điểm +3.000 · 7 điểm +6.000 · 9 điểm +9.000.</p>

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Đo độ mượt LUMA CARD trên máy yếu giả lập: node tools/do-muot-card.js [hãm CPU, mặc định 4] [KB/giây lúc nạp, mặc định 900]. Khoảng 50 giây.
+/* Đo độ mượt LUMA CARD trên máy yếu giả lập: node tools/do-muot-card.js [hãm CPU, mặc định 4] [KB/giây lúc nạp, mặc định 900]. Khoảng 50 giây. HOI='?sk=tet-2027' đo lúc treo sự kiện.
    In: lúc sảnh hiện và số KB đã tải; mỗi chặng (sảnh yên, bay tới bàn, mở Shop, chơi bàn) số khung mỗi giây, khe dài nhất, số khe trên 50 ms, việc dài nhất của mã. */
 const DUONG = require('./duong.js'), cuaSo = require('./cua-so.js'), { spawn } = require('child_process'), fs = require('fs'), http = require('http'), path = require('path'), nghi = ms => new Promise(r => setTimeout(r, ms));
 const HAM = +process.argv[2] || 4, KB = +process.argv[3] || 900, CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(fs.existsSync);
@@ -14,7 +14,7 @@ may.listen(0, '127.0.0.1', async () => {
   await cd('Page.enable'); await cd('Network.enable'); await cd('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true }); await cd('Emulation.setCPUThrottlingRate', { rate: HAM });
   await cd('Network.setBlockedURLs', { urls: ['*workers.dev*', '*google.com*'] }); await cd('Network.setBypassServiceWorker', { bypass: true }); await cd('Network.emulateNetworkConditions', { offline: false, latency: 60, downloadThroughput: KB * 1024, uploadThroughput: 2e5 });
   await cd('Page.addScriptToEvaluateOnNewDocument', { source: `localStorage.setItem('lpPokerTut','2');localStorage.setItem('lpGuide','{"off":1}');localStorage.setItem('lpTuoi','{"n":"lon","t":0}');window.__k=[];window.__l=[];new PerformanceObserver(l=>l.getEntries().forEach(e=>__l.push([e.startTime,e.duration]))).observe({type:'longtask',buffered:true});(function f(t){__k.push(t);requestAnimationFrame(f)})(performance.now())` });
-  await cd('Page.navigate', { url: 'http://127.0.0.1:' + may.address().port + '/poker/index.html' });
+  await cd('Page.navigate', { url: 'http://127.0.0.1:' + may.address().port + '/poker/index.html' + (process.env.HOI || '') });
   let xong = 0; for (let i = 0; i < 100 && !xong; i++) { await nghi(200); xong = await js(`(()=>{const l=document.getElementById('lobby');return l&&l.classList.contains('s3')&&!l.classList.contains('s3cho')?Math.round(performance.now()):0})()`); }
   console.log(`sảnh hiện sau ${xong} ms, đã tải ${Math.round(tai / 1024)} KB, hình đầu tiên ${await js(`Math.round((performance.getEntriesByName('first-contentful-paint')[0]||{}).startTime||0)`)} ms`);
   console.log('nặng nhất: ' + Object.entries(nang).sort((a, b) => b[1] - a[1]).slice(0, 8).map(x => x[0] + ' ' + Math.round(x[1] / 1024) + 'KB').join(', '));

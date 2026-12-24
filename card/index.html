@@ -2,7 +2,7 @@
 <html lang="vi" data-app="card">
 <head>
 <meta charset="utf-8"><meta name="color-scheme" content="dark"><script src="../kit/chuyen-nha.js?v=3"></script><script src="../kit/may-chu.js?v=3"></script><script src="../kit/bao-loi.js?v=5"></script>
-<script src="../kit/live.js?v=9"></script><script src="../kit/i18n.js?v=8"></script><script src="../kit/hold-tip.js?v=24"></script><script src="../kit/lang/en-chung.js?v=57"></script><script src="lang/en-ui.js?v=38"></script><script src="lang/en-dai.js?v=14"></script>
+<script src="../kit/live.js?v=9"></script><script src="../kit/i18n.js?v=8"></script><script src="../kit/hold-tip.js?v=24"></script><script src="../kit/lang/en-chung.js?v=58"></script><script src="lang/en-ui.js?v=39"></script><script src="lang/en-dai.js?v=14"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07060a">
 <meta name="description" content="Poker Texas Hold'em màn dọc, chơi ngay trên trình duyệt, offline với bot. Chip ảo, không nạp tiền.">
@@ -38,7 +38,7 @@ try{if(localStorage.getItem('lpCard2d')!=='1'&&!/[?&](xem|2d)/.test(location.sea
 <link rel="stylesheet" href="../kit/look.css?v=4">
 <link rel="stylesheet" href="game/mini.css?v=3">
 <link rel="stylesheet" href="game/sanh.css?v=4"><link rel="stylesheet" href="game/man-cho.css?v=3">
-<link rel="stylesheet" href="game/rieng.css?v=6">
+<link rel="stylesheet" href="game/rieng.css?v=7"><link rel="stylesheet" href="game/sukien.css?v=1">
 <script src="../kit/gfx.js?v=2"></script><script src="../kit/scene.js?v=10"></script><script src="../kit/look.js?v=1"></script><script src="../kit/back.js?v=21"></script>
 <script src="../kit/cao.js?v=3"></script><script src="../kit/fullscreen.js?v=2"></script>
 <script src="../kit/dragscroll.js?v=2"></script>
@@ -86,6 +86,7 @@ try{if(localStorage.getItem('lpCard2d')!=='1'&&!/[?&](xem|2d)/.test(location.sea
     <button class="ev" id="evRules"><i class="evI img" style="background-image:url(img/i6-cards.webp)"></i><b>Luật chơi</b><small>Hướng dẫn</small></button>
     <button class="ev" id="evCheck"><i class="evI check"></i><b>Điểm danh</b><small id="evCheckT">Ngày 1/7</small></button>
     <button class="ev" id="evEvent"><i class="evI event"></i><b>Tình huống</b><small id="evEventT">0/5</small></button>
+    <button class="ev" id="evSk" hidden><i class="evI img" id="evSkI"></i><b>Sự kiện</b></button>
     <button class="ev" id="evMini"><i class="evI img" style="background-image:url(img/i6-mini.webp)"></i><b>Mini</b><small>Máy xèng</small></button>
     <button class="ev" id="evSlot" hidden><i class="evI slot"></i><b>Máy xèng</b><small id="evSlotT">3 lượt</small></button>
     <button class="ev" id="evRank" hidden><i class="evI rank"></i><b>Xếp hạng</b><small id="evRankT">#1</small></button>
@@ -109,6 +110,7 @@ try{if(localStorage.getItem('lpCard2d')!=='1'&&!/[?&](xem|2d)/.test(location.sea
   <div class="lpage sub" id="pgQuest" hidden><div class="ptop"><div class="pill p1"><i class="pi" data-ic="scroll">🎯</i>NHIỆM VỤ</div></div><div id="nvBox"></div></div>
   <div class="lpage sub" id="pgRank" hidden><div class="ptop"><div class="pill p4"><i class="pi" data-ic="crown">🏆</i>RANK TUẦN</div><span class="pbal ptime" id="rkTime"></span></div><div id="rankBox"></div></div>
   <div class="lpage sub" id="pgMini" hidden><div class="ptop"><div class="pill p2"><i class="pi" data-ic="mini">🎰</i>MINI-GAME POKER</div></div><div id="miniList"></div></div>
+  <div class="lpage sub" id="pgSk" hidden><div class="ptop"></div><div id="skBox"></div></div>
   <div id="shDet" hidden></div>
   <nav id="ltabs">
     <button data-pg="Shop"><i>🛍</i>Shop</button><button data-pg="Quest"><i>🎯</i>Nhiệm vụ</button><button data-pg="Home" class="mid" data-en="Lobby"><i>♠</i>Sảnh</button>
@@ -296,7 +298,7 @@ try{if(localStorage.getItem('lpCard2d')!=='1'&&!/[?&](xem|2d)/.test(location.sea
 <script src="../kit/friends-live.js?v=24"></script><script src="../kit/cau.js?v=6"></script>
 <script src="core/table.js?v=5"></script>
 <script src="core/equity.js?v=3"></script>
-<script src="core/bot.js?v=6"></script>
+<script src="core/bot.js?v=7"></script>
 <script src="core/coach.js?v=5"></script>
 <script src="core/aitool.js?v=3"></script>
 <script src="core/modes.js?v=4"></script>
@@ -304,35 +306,35 @@ try{if(localStorage.getItem('lpCard2d')!=='1'&&!/[?&](xem|2d)/.test(location.sea
 <script src="core/tinhhuong.js?v=3"></script>
 <script src="core/names.js"></script>
 <script src="core/rank.js?v=4"></script>
-<script src="core/nguoi.js?v=4"></script>
-<script src="core/economy.js?v=22"></script><script src="core/tientrinh.js?v=2"></script>
+<script src="core/nguoi.js?v=5"></script>
+<script src="core/economy.js?v=24"></script><script src="core/tientrinh.js?v=3"></script><script src="core/sukien.js?v=1"></script>
 <script src="kit/sync.js"></script>
 <script src="../kit/vol.js?v=2"></script><script src="kit/kit.js?v=11"></script>
 <script src="kit/account.js?v=6"></script>
 <script src="game/fx.js?v=5"></script>
 <script src="game/depth.js?v=8"></script>
 <script src="game/pwa.js?v=5"></script>
-<script src="game/app.js?v=63"></script>
+<script src="game/app.js?v=64"></script>
 <script src="../kit/huy.js?v=3"></script><script src="../kit/deo.js?v=4"></script>
 <script src="game/rank.js?v=10"></script>
 <script src="game/xem-lai.js?v=3"></script>
-<script src="game/extra.js?v=24"></script>
-<script src="game/shop.js?v=17"></script>
-<script src="game/extra2.js?v=18"></script>
+<script src="game/extra.js?v=25"></script>
+<script src="game/shop.js?v=18"></script>
+<script src="game/extra2.js?v=19"></script>
 <script src="game/mini.js?v=1"></script>
 <script src="game/skin.js"></script>
 <script src="game/touch.js?v=3"></script>
 <script src="game/hoso.js"></script>
-<script src="game/nem.js?v=11"></script>
-<script src="game/vang.js?v=15"></script><script src="game/thay.js?v=11"></script>
-<script src="game/online.js?v=24"></script>
+<script src="game/nem.js?v=12"></script>
+<script src="game/vang.js?v=15"></script><script src="game/thay.js?v=12"></script>
+<script src="game/online.js?v=25"></script>
 <script src="game/friends.js?v=8"></script><script src="game/bao.js?v=3"></script><script src="game/nguoi-ban.js?v=5"></script>
-<script src="game/tinhhuong.js?v=4"></script><script src="game/rieng.js?v=9"></script><script src="game/nan.js?v=1"></script><script src="game/chi.js?v=1"></script>
+<script src="game/tinhhuong.js?v=5"></script><script src="game/rieng.js?v=10"></script><script src="game/sukien.js?v=1"></script><script src="game/vao-vi.js?v=1"></script><script src="game/nan.js?v=1"></script><script src="game/chi.js?v=1"></script>
 <script>
 (function () {
   const ECO = window.LP_ECO;
   LP.setup({
-    key: 'lp', name: 'LUMA CARD', version: '0.4.15', build: 'lpz-v415',
+    key: 'lp', name: 'LUMA CARD', version: '0.4.16', build: 'lpz-v416',
     api: LumaMay.that, site: '', // máy chủ (đăng nhập Google, lưu tiến trình, góp ý); cùng địa chỉ với game/online.js
     sfxFiles: G.files(),
     sfxVary: { deal: .12, chip: .15, flip: .1, check: .1, tap: .1 },
@@ -342,7 +344,8 @@ try{if(localStorage.getItem('lpCard2d')!=='1'&&!/[?&](xem|2d)/.test(location.sea
   });
   const SY = LP_SYNC.create({ keys: ['lpWallet', 'lpPrefs'], localFirst: { lpPrefs: 1 }, merge: { lpWallet: (a, b) => {
     const x = ECO.unpack(a), y = ECO.unpack(b), base = (x.earnedGold || 0) * 1000 + (x.earnedChips || 0) >= (y.earnedGold || 0) * 1000 + (y.earnedChips || 0) ? x : y, o = base === x ? y : x;
-    base.owned = Object.assign({}, o.owned, base.owned);
+    base.owned = Object.assign({}, o.owned, base.owned); LP_TIENTRINH.gop(base, o);      // nhiệm vụ, thành tích, cấp: không mất phần đã làm ở máy kia
+    LP_SUKIEN.LICH.forEach(e => { if (o.sk && o.sk[e.id]) LP_SUKIEN.gop(base, e, o.sk[e.id], Date.now()); });      // sổ sự kiện: lấy số lớn hơn từng ô
     if ((o.eqAt || 0) > (base.eqAt || 0)) { base.eq = o.eq; base.eqAt = o.eqAt; }   // đồ đang dùng: lần đổi sau cùng
     // ví VAULT (đăng nhập Google) là nguồn sự thật cho chip/vàng: bản lưu /save không được ghi đè số dư máy này
     if (G.srvWallet && G.srvWallet.on()) { base.chips = x.chips; base.gold = x.gold; }
@@ -351,6 +354,6 @@ try{if(localStorage.getItem('lpCard2d')!=='1'&&!/[?&](xem|2d)/.test(location.sea
   G.init();
 })();
 </script>
-<script src="game/sanh.js?v=6"></script>
+<script src="game/sanh.js?v=7"></script>
 </body>
 </html>

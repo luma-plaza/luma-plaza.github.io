@@ -58,14 +58,21 @@
     const da = cd ? (A.ECO.login(JSON.parse(JSON.stringify(w)), hn).day - 1) % 7 : (w.login.streak - 1) % 7 + 1, k = da + '|' + cd; if (may && k !== cham.k) { cham.k = k; may.veNgay(da, cd); }
   }
   const cu = G.onLobby; G.onLobby = () => { if (cu) cu(); if (may) cham(); };
+  // sự kiện (game/sukien.js): treo đồ trang trí; có nhiệm vụ thì thêm một món chạm được mang nhãn tên sự kiện
+  let triCu = '';
+  function treo(kieu, ten, cho) {
+    if (!may) return; let b = tg.querySelector('[data-st=sukien]');
+    if (kieu + ten !== triCu) { triCu = kieu + ten; if (b) b.remove(); b = null; const k = triCu; may.treo(kieu).then(khu => { if (!khu || !ten || k !== triCu) return; VIEC.sukien = [ten, () => G.toiTrang('Sk')]; const n = document.createElement('button'); n.dataset.st = 'sukien'; n.innerHTML = `<b>${ten}</b>`; n.classList.toggle('co', cho); tg.append(n); }).catch(e => console.warn('Không treo được đồ sự kiện', e)); }
+    if (b) b.classList.toggle('co', cho);
+  }
 
   // ---------- nạp ----------
   const han = setTimeout(() => { if (!may) bo(); }, 15000);
-  import('../sanh/sanh.js?v=5').then(m => m.moSanh({ cv, nhe: window.LumaGfx && LumaGfx.tier() === 'nhe', yen: () => document.body.classList.contains('calm') || matchMedia('(prefers-reduced-motion:reduce)').matches,
+  import('../sanh/sanh.js?v=6').then(m => m.moSanh({ cv, nhe: window.LumaGfx && LumaGfx.tier() === 'nhe', yen: () => document.body.classList.contains('calm') || matchMedia('(prefers-reduced-motion:reduce)').matches,
     dang: () => !L.hidden && !H.hidden && !document.hidden && !ManCho.giu && !document.querySelector('.modal.on'),      // bảng mở lên thì mờ kín phía sau: khỏi vẽ, đỡ nóng máy
-    khiNhan: ds => { for (const b of tg.children) { const v = ds[b.dataset.st], r = b.offsetWidth / 2 + 4; b.style.transform = `translate(${Math.max(r, Math.min(450 - r, v[0])).toFixed(1)}px,${v[1].toFixed(1)}px) translate(-50%,-50%)`; } },
+    khiNhan: ds => { for (const b of tg.children) { const v = ds[b.dataset.st]; if (!v) continue; const r = b.offsetWidth / 2 + 4; b.style.transform = `translate(${Math.max(r, Math.min(450 - r, v[0])).toFixed(1)}px,${v[1].toFixed(1)}px) translate(-50%,-50%)`; } },
     khiXong: a => {
-      clearTimeout(han); if (!L.classList.contains('s3')) return; may = a; const tren = () => a.cheTren(86 + L.clientTop, L.offsetHeight - L.clientHeight - L.clientTop); tren(); addEventListener('resize', () => setTimeout(tren, 60)); G.sanh3 = { o: a.o, mo, chon: chonChe, get che() { return chon; }, info: a.info }; L.classList.remove('s3cho'); ranh(); cham(); setInterval(() => { if (!L.hidden && !H.hidden) cham(); }, 4000);
+      clearTimeout(han); if (!L.classList.contains('s3')) return; may = a; const tren = () => a.cheTren(86 + L.clientTop, L.offsetHeight - L.clientHeight - L.clientTop); tren(); addEventListener('resize', () => setTimeout(tren, 60)); G.sanh3 = { o: a.o, mo, chon: chonChe, get che() { return chon; }, info: a.info, treo }; L.classList.remove('s3cho'); ranh(); cham(); setInterval(() => { if (!L.hidden && !H.hidden) cham(); }, 4000);
       // vừa từ bàn ra: đứng ở đúng bàn đó rồi lùi ra giữa sảnh
       a.khiVe = () => { if (G.sanhTu) { G.sanhTu = 0; const c = chon; if (c) { a.dat(c); setTimeout(() => chonChe('', true), 250); } } };
     }

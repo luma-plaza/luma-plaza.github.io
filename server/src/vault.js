@@ -5,10 +5,10 @@
  *  PUT    /save    Bearer <token> {blob}   → {t}
  *  DELETE /save    Bearer <token>          → {ok:true}       (xóa sạch dữ liệu của tài khoản)
  *  GET    /wallet  Bearer <token>          → {chips, gold, cap, holds, seeded, t}
- *  POST   /wallet  Bearer <token> {op, …}  → op: 'sync' | 'buy' | 'bundle' | 'gift' | 'vip', app: 'world' (chỉ Vàng) | 'card' (chỉ Chip)
+ *  POST   /wallet  Bearer <token> {op, …}  → op: 'sync' | 'buy' | 'bundle' | 'gift' | 'vip' | 'sukien', app: 'world' (chỉ Vàng) | 'card' (chỉ Chip)
  * Nội bộ DO (không mở ra ngoài): TableRoom gọi POST /hold, /release; RankBook gọi POST /grant
  */
-import { freshWallet, normWallet, walletView, syncDelta, buyCosmetic, buyBundle, takeGift, buyVip, holdChips, releaseChips, grantRank } from './wallet.js';
+import { freshWallet, normWallet, walletView, syncDelta, buyCosmetic, buyBundle, takeGift, buyVip, holdChips, releaseChips, grantRank, suKien } from './wallet.js';
 
 const SESSION_DAYS = 180, MAX_BLOB = 64 * 1024;
 export const SESSION_MS = SESSION_DAYS * 864e5;
@@ -35,6 +35,7 @@ export class Vault {
         else if (body.op === 'bundle') res = buyBundle(w, body.id, body.owned, now, body.app);
         else if (body.op === 'gift') res = takeGift(w, body.id, now);
         else if (body.op === 'vip') res = buyVip(w, body.id, now);
+        else if (body.op === 'sukien') res = suKien(w, body, now);
         else return Response.json({ ok: false, err: 'thao tác lạ' }, { status: 400 });
         if (res.ok) await this.ctx.storage.put('w', w);
         return Response.json(res, { status: res.ok ? 200 : 400 });

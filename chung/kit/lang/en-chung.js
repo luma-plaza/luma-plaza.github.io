@@ -793,4 +793,5 @@ LpLang.add({
   "Bạn này vừa rời phố.": "This friend just left the street.",
   "Phố của bạn này đã đủ người.": "This friend's street is full.",
   "Đi phố cùng bạn đã hết lượt hôm nay, mai mở lại nhé.": "Strolling together is used up for today. Back tomorrow.",
+  "Không có sự kiện này": "No such event",
 });

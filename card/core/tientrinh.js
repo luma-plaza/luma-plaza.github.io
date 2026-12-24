@@ -9,7 +9,7 @@
   else root.LP_TIENTRINH = factory(root.LP_ECO);
 })(typeof self !== 'undefined' ? self : this, function (ECO) {
   'use strict';
-  var RUONG_NGAY = 12000, RUONG_TUAN = 60000;
+  var RUONG_NGAY = ECO.DAILY_CHEST, RUONG_TUAN = 60000;
   // mỗi tuần 4 việc, mỗi nhóm một việc xoay theo tuần
   var TUAN = [
     [{ id: 'w-nv', k: 'dq', n: 10, label: 'Nhận thưởng 10 nhiệm vụ ngày', chips: 40000 }],
@@ -47,7 +47,7 @@
   // ---- tuần ---- tuan: 'YYYY-MM-DD' của thứ Hai (LP_RANK.week)
   function viecTuan(tuan) { var i = Math.floor((Date.parse(tuan + 'T00:00:00Z') / 864e5 + 3) / 7) || 0; return TUAN.map(function (p) { return p[i % p.length]; }); }
   function hangTuan(s, t) {
-    return viecTuan(t.w).map(function (q) { return { kind: 'tuan', id: q.id, label: q.label, n: q.n, chips: q.chips, prog: Math.min(q.n, Math.max(0, so(s.stats[q.k]) - so(t.base[q.k]))), claimed: !!t.nhan[q.id] }; });
+    return viecTuan(t.w).map(function (q) { return { kind: 'tuan', ev: q.k, id: q.id, label: q.label, n: q.n, chips: q.chips, prog: Math.min(q.n, Math.max(0, so(s.stats[q.k]) - so(t.base[q.k]))), claimed: !!t.nhan[q.id] }; });
   }
   var du = function (x) { return x.claimed || x.prog >= x.n; };
   function ruongTuan(t, ds) { var c = ds.filter(du).length; return { kind: 'rt', id: 'rt', label: 'Rương tuần: xong cả 4 việc', n: ds.length, prog: c, chips: RUONG_TUAN, claimed: !!t.ruong }; }
@@ -74,17 +74,17 @@
       cap: Object.assign({ kind: 'cap', id: 'cap', label: 'Quà lên cấp', n: 1, prog: capCho(s) ? 1 : 0, chips: capCho(s), claimed: false }, c),
       main: q.main ? [gan('main')(q.main)] : [], buoc: q.main, daily: daily,
       ngay: { kind: 'rn', id: 'rn', label: 'Rương ngày: xong cả 3 việc', n: daily.length, prog: daily.filter(du).length, chips: RUONG_NGAY, claimed: !!s.daily.ruong },
-      tuan: wk, rtuan: ruongTuan(t, wk), no: t.no ? { kind: 'no', id: 'no', label: 'Thưởng tuần trước chưa nhận', n: 1, prog: 1, chips: t.no, claimed: false } : null,
-      tich: q.side.map(gan('side')).concat(THEM.map(function (x) { return { kind: 'tich', id: x.id, label: x.label, n: x.n, prog: Math.min(x.n, lay(s, x.k, ngoai)), chips: x.chips, mo: x.mo, claimed: !!(s.tt && s.tt[x.id]) }; }))
+      tuan: wk, rtuan: ruongTuan(t, wk), noNgay: s.daily.no ? { kind: 'nn', id: 'nn', label: 'Thưởng hôm trước chưa nhận', n: 1, prog: 1, chips: s.daily.no, claimed: false } : null, no: t.no ? { kind: 'no', id: 'no', label: 'Thưởng tuần trước chưa nhận', n: 1, prog: 1, chips: t.no, claimed: false } : null,
+      tich: q.side.map(gan('side')).concat(THEM.map(function (x) { return { kind: 'tich', ev: x.k, id: x.id, label: x.label, n: x.n, prog: Math.min(x.n, lay(s, x.k, ngoai)), chips: x.chips, mo: x.mo, claimed: !!(s.tt && s.tt[x.id]) }; }))
     };
   }
-  function phang(v) { return v.main.concat(v.daily, v.ngay, v.no || [], v.tuan, v.rtuan, v.cap, v.tich); }
+  function phang(v) { return v.main.concat(v.daily, v.ngay, v.noNgay || [], v.no || [], v.tuan, v.rtuan, v.cap, v.tich); }
   // nhận thưởng, trả số Chip (0: chưa đủ hoặc đã nhận)
   function nhan(s, homNay, tuan, kind, id, ngoai) {
     if (kind === 'daily' || kind === 'main' || kind === 'side') { var r = ECO.claim(s, homNay, kind, id); if (r && kind === 'daily') s.stats.dq = so(s.stats.dq) + 1; return r ? r.chips : 0; }
     var x = phang(xem(s, homNay, tuan, ngoai)).filter(function (y) { return y.kind === kind && y.id === id; })[0];
     if (!x || x.claimed || x.prog < x.n || !(x.chips > 0)) return 0;
-    if (kind === 'tuan') s.tuan.nhan[id] = 1; else if (kind === 'rt') s.tuan.ruong = 1; else if (kind === 'rn') s.daily.ruong = 1; else if (kind === 'no') s.tuan.no = 0;
+    if (kind === 'tuan') s.tuan.nhan[id] = 1; else if (kind === 'rt') s.tuan.ruong = 1; else if (kind === 'rn') s.daily.ruong = 1; else if (kind === 'no') s.tuan.no = 0; else if (kind === 'nn') delete s.daily.no;
     else if (kind === 'cap') s.cap = x.lv; else if (kind === 'tich') (s.tt = s.tt || {})[id] = 1; else return 0;
     ECO.addChips(s, x.chips); return x.chips;
   }
@@ -92,5 +92,19 @@
   function traoMon(s, homNay, tuan, ngoai) {
     return xem(s, homNay, tuan, ngoai).tich.filter(function (x) { return x.mo && du(x) && !s.owned[x.mo]; }).map(function (x) { s.owned[x.mo] = 1; return x.mo; });
   }
-  return { TUAN: TUAN, THEM: THEM, MO_SIDE: MO_SIDE, RUONG_NGAY: RUONG_NGAY, RUONG_TUAN: RUONG_TUAN, viecTuan: viecTuan, xem: xem, phang: phang, nhan: nhan, traoMon: traoMon, capCua: capCua, quaCap: quaCap };
+  /* chơi hai máy: gộp tiến độ của bản lưu kia (b) vào ví a. Số đếm lấy bên lớn hơn (không cộng, khỏi tính hai lần), việc bên nào đã nhận thì coi là đã nhận */
+  function gop(a, b) {
+    var lon = function (x, y) { x = Object.assign({}, x); Object.keys(y || {}).forEach(function (k) { if (typeof y[k] === 'number' && !(x[k] >= y[k])) x[k] = y[k]; }); return x; };
+    a.stats = lon(a.stats, b.stats); a.tt = lon(a.tt, b.tt); a.cap = Math.max(so(a.cap), so(b.cap)); if (so(b.days) > so(a.days)) a.days = b.days;
+    if (b.side) a.side = { prog: lon(a.side.prog, b.side.prog), claimed: lon(a.side.claimed, b.side.claimed) };
+    if (b.main && (b.main.i > a.main.i || b.main.i === a.main.i && b.main.prog > a.main.prog)) a.main = { i: b.main.i, prog: b.main.prog };
+    if (b.login && b.login.day > a.login.day) a.login = Object.assign({}, b.login);
+    var d = b.daily, t = b.tuan;
+    if (d && d.day > a.daily.day) a.daily = JSON.parse(JSON.stringify(d));
+    else if (d && d.day && d.day === a.daily.day) { a.daily.prog = lon(a.daily.prog, d.prog); a.daily.claimed = lon(a.daily.claimed, d.claimed); if (d.ruong) a.daily.ruong = 1; }
+    if (t && t.w && (!a.tuan || t.w > a.tuan.w)) a.tuan = JSON.parse(JSON.stringify(t));
+    else if (t && a.tuan && t.w === a.tuan.w) { a.tuan.nhan = lon(a.tuan.nhan, t.nhan); if (t.ruong) a.tuan.ruong = 1; Object.keys(a.tuan.base).forEach(function (k) { if (typeof t.base[k] === 'number' && t.base[k] < a.tuan.base[k]) a.tuan.base[k] = t.base[k]; }); }
+    return a;
+  }
+  return { gop: gop, TUAN: TUAN, THEM: THEM, MO_SIDE: MO_SIDE, RUONG_NGAY: RUONG_NGAY, RUONG_TUAN: RUONG_TUAN, viecTuan: viecTuan, xem: xem, phang: phang, nhan: nhan, traoMon: traoMon, capCua: capCua, quaCap: quaCap };
 });

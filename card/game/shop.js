@@ -270,6 +270,8 @@
   { const im = new Image(); im.onload = () => document.documentElement.style.setProperty('--shopHero', `url(${im.src})`); im.src = 'img/shop-hero.webp'; }
   $('shBal').onclick = () => { S('tap'); G.kiemChip(); };
   G.paintShop = open;
+  // trang sự kiện: hình một món, và mở bảng thử món (vuốt qua các món cùng bộ)
+  G.artMon = id => art(ECO.item(id)); G.xemMon = (id, cac) => { ds = cac.map(k => ECO.item(k)); openDet(ECO.item(id)); };
   // mở thẳng một mục của Shop (hồ sơ gọi để vào Tủ đồ)
   G.moShop = k => { if (TABS.some(t => t[0] === k)) cat = k; document.querySelector('#ltabs [data-pg=Shop]').click(); };
 })();

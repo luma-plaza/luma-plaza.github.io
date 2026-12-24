@@ -74,12 +74,13 @@ export async function moSanh({cv, dang, yen, nhe, khiNhan, khiXong}) {
 
   const giuaY = s => s.y || s.cham[0] / 2;
   /* ---- chạm: vùng hình trụ quanh từng món; không trúng thì lấy món gần nhất trong 46px ---- */
-  const tia = new THREE.Raycaster(), vung = KHU.map(s => { const m = new THREE.Mesh(new THREE.CylinderGeometry(s.cham[1], s.cham[1], s.cham[0], 16).translate(s.x, giuaY(s), s.z), new THREE.MeshBasicMaterial()); m.userData.id = s.id; m.updateMatrixWorld(); return m; }), q = V();
+  const MON = KHU.slice();                                          // KHU của phòng, cộng món sự kiện khi có (api.treo)
+  const tia = new THREE.Raycaster(), taoVung = s => { const m = new THREE.Mesh(new THREE.CylinderGeometry(s.cham[1], s.cham[1], s.cham[0], 16).translate(s.x, giuaY(s), s.z), new THREE.MeshBasicMaterial()); m.userData.id = s.id; m.updateMatrixWorld(); return m; }, vung = KHU.map(taoVung), q = V();
   const chieu = (x, y, z) => { q.set(x, y, z).project(camera); return [(q.x + 1) / 2 * W, (1 - q.y) / 2 * H]; };
   function trung(cx, cy) {
     const r = cv.getBoundingClientRect(), x = (cx - r.left) / r.width, y = (cy - r.top) / r.height; tia.setFromCamera(new THREE.Vector2(x * 2 - 1, 1 - y * 2), camera);
     const h = tia.intersectObjects(vung, false)[0]; if (h) return h.object.userData.id; let gan = '', d0 = 46;
-    for (const s of KHU) { const [a, b] = chieu(s.x, giuaY(s), s.z), d = Math.hypot(a - x * W, b - y * H); if (d < d0) { d0 = d; gan = s.id; } } return gan;
+    for (const s of MON) { const [a, b] = chieu(s.x, giuaY(s), s.z), d = Math.hypot(a - x * W, b - y * H); if (d < d0) { d0 = d; gan = s.id; } } return gan;
   }
 
   /* ---- vòng vẽ: sảnh khuất (đang ở bàn, đang mở Shop) thì dừng hẳn, chỉ ngó lại bốn lần một giây ---- */
@@ -89,18 +90,25 @@ export async function moSanh({cv, dang, yen, nhe, khiNhan, khiXong}) {
     if (!chay) { chay = true; api.khiVe && api.khiVe(); }
     requestAnimationFrame(khung); const ranh = !bay && !sangId; if ((ranh || nhe) && now - veCuoi < 32) return;
     const dt = Math.min(.05, (now - truoc) / 1000), tt = now / 1000, im = yen(); truoc = now; veCuoi = now; if (bay) bay.buoc(now);
-    KHU.forEach(s => { const a = sang[s.id] || 0; sang[s.id] = a + ((s.id === sangId ? 1 : 0) - a) * Math.min(1, dt * 12); }); phong.sang(sang); phong.buoc(tt, im, dangO); bien.buoc(tt, dt, im || nhe, !!dangO);
+    KHU.forEach(s => { const a = sang[s.id] || 0; sang[s.id] = a + ((s.id === sangId ? 1 : 0) - a) * Math.min(1, dt * 12); }); phong.sang(sang); phong.buoc(tt, im, dangO); bien.buoc(tt, dt, im || nhe, !!dangO); if (tri) tri.buoc(tt, im, sangId === 'sukien');
     if (motes.visible && !im) { const a = motes.geometry.attributes.position; for (let i = 0; i < n; i++) { const y = a.getY(i) + dt * .14; a.setY(i, y > 5.2 ? .6 : y); } a.needsUpdate = true; }
     tro += ((im || bay ? 0 : 1) - tro) * Math.min(1, dt * 4); lechX = Math.sin(tt * .7) * .07 * tro; lechY = Math.cos(tt * .5) * .05 * tro;
     camera.position.set(p.x + lechX, p.y + lechY, p.z); { const dy = dayY * lechD, h = H - dy - che2 * lechD; camera.aspect = W / h; if (H - h > .5) camera.setViewOffset(W, h, 0, -dy, W, H); else camera.clearViewOffset(); } camera.updateProjectionMatrix(); camera.lookAt(l); camera.updateMatrixWorld();
     soi = phong.veGuong(nhe); renderer.render(scene, camera); if (capNhan || bay) { nhan(); capNhan = !!bay; }
     if (!ranh) { tong += dt * 1000; if (++dem >= 24) { const tb = tong / dem; dem = tong = 0; if (tb > 24) { if (++cham >= 2) { cham = 0; if (net > .8) { net = Math.max(.75, net - .25); co(); } else if (!nhe) { nhe = true; motes.visible = false; } } } else cham = 0; } }      // máy yếu: hạ độ nét trước, rồi mới tắt gương sàn và vẽ 30 khung
   }
-  const nhan = () => khiNhan(Object.fromEntries(KHU.map(s => [s.id, chieu(s.x + s.nhan[0], (s.y || 0) + s.nhan[1], s.z + s.nhan[2])])), dangO);
+  const nhan = () => khiNhan(Object.fromEntries(MON.map(s => [s.id, chieu(s.x + s.nhan[0], (s.y || 0) + s.nhan[1], s.z + s.nhan[2])])), dangO);
 
   dat(''); co(); camera.position.copy(p); camera.lookAt(l); camera.updateMatrixWorld();
   try { await Promise.race([renderer.compileAsync(scene, camera), new Promise(r => setTimeout(r, 3000))]); renderer.initTexture(anh); } catch (e) {}
-  const api = {toi, dat, trung, sang: id => { sangId = id || ''; }, o: id => { const s = KHU.find(k => k.id === id), r = cv.getBoundingClientRect(), [x, y] = chieu(s.x, giuaY(s), s.z), k = r.width / W; return {left: r.left + x * k, top: r.top + y * k, width: 0, height: 0}; }, veNgay: phong.veNgay, cheTren: (c, d = 0) => { che = c; che2 = d; co(); },
+  /* đồ trang trí theo sự kiện (trang-tri.js), đổi kiểu hoặc '' để gỡ. Trả món chạm được, null nếu chỉ trang trí */
+  let tri = null, kieuTri = ''; const goTri = () => { if (!tri) return; if (tri.khu) { MON.pop(); vung.pop(); } tri.bo(); tri = null; };
+  async function treo(kieu) {
+    kieuTri = kieu; goTri(); capNhan = true; if (!kieu) return null;
+    const m = await import('./trang-tri.js?v=1'); if (kieu !== kieuTri || hong) return null; goTri();
+    tri = m.treo({scene, env: phong.env, kieu, Z_BACK}); if (tri && tri.khu) { MON.push(tri.khu); vung.push(taoVung(tri.khu)); } capNhan = true; return tri && tri.khu;
+  }
+  const api = {toi, treo, dat, trung, sang: id => { sangId = id || ''; }, o: id => { const s = MON.find(k => k.id === id), r = cv.getBoundingClientRect(), [x, y] = chieu(s.x, giuaY(s), s.z), k = r.width / W; return {left: r.left + x * k, top: r.top + y * k, width: 0, height: 0}; }, veNgay: phong.veNgay, cheTren: (c, d = 0) => { che = c; che2 = d; co(); },
     info: () => ({goi: renderer.info.render.calls + soi, tam: renderer.info.render.triangles, net, nhe}), get dang() { return dangO; }, khiVe: null};
   phong.veGuong(nhe); renderer.render(scene, camera); nhan(); khiXong(api); requestAnimationFrame(khung); return api;
 }

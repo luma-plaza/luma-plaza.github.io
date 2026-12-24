@@ -328,9 +328,9 @@
   }
   function result(place, prize, n0) {
     if (place === 1) { S('bigwin'); FX.rare('VÔ ĐỊCH!', '+' + fmt(prize) + ' chip'); } else if (prize) S('win'); else S('lose');
-    G.nang(() => { const p = A.panel(`<h2>${place === 1 ? 'Vô địch!' : 'Hạng ' + place + '/' + n0}</h2><p>${prize ? 'Nhận <b>' + fmt(prize) + ' chip</b> vào ví.' : 'Chưa vào top nhận thưởng.'}</p>
+    G.nang(() => { const p = A.panel(`<h2>${place === 1 ? 'Vô địch!' : 'Hạng ' + place + '/' + n0}</h2>${prize ? G.thuong(prize) : '<p>Chưa vào top nhận thưởng.</p>'}
       <div class="btns"><button id="rStay">Xem tiếp</button><button class="gold" id="rHome">Về sảnh</button></div>`);
-    p.querySelector('#rStay').onclick = () => p.remove();
+    G.demThuong(p, prize); p.querySelector('#rStay').onclick = () => p.remove();
     p.querySelector('#rHome').onclick = () => { p.remove(); leaveNow(); }; return p; });
   }
   // tắt app giữa bàn thường online quá 3 phút (máy chủ đã nhả ghế sau 2 phút): trả chip về ví

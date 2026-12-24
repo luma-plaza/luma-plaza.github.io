@@ -73,7 +73,7 @@
     replyBye: ['bye', '👋', 'bye {ten}', 'gg'],
     replyAny: ['haha', '😂', 'ok', 'uh', '👍', 'thật à', '😅', 'kkk', 'hihi', '=))'],
     afkBack: ['sr ae có đt', 'xin lỗi bận tí', 'vừa đi wc', 'sr lag', 'mạng lag quá', 'sorry'],
-    rebuy: ['nạp thêm', 'làm lại', 'chưa xong đâu', 'gỡ lại', 'lại nào'],
+    rebuy: ['thêm chip nào', 'làm lại', 'chưa xong đâu', 'gỡ lại', 'lại nào'],
     revenge: ['ván sau gặp lại {ten}', 'nhớ mặt rồi đấy', 'để xem', '{ten} chờ đấy', 'chưa hết đâu {ten}'],
     tilt: ['all in luôn', 'chơi tới bến', 'liều', 'kệ']
   };

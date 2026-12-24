@@ -14,62 +14,23 @@
   let page = 'Home';
   function go(pg) {
     if (pg === 'Set') { LP.openSettings(); return; }
-    G.miniTu = ''; page = pg; ['Home', 'Shop', 'Quest', 'Rank', 'Mini'].forEach(p => { $('pg' + p).hidden = p !== pg; }); document.body.classList.toggle('onShop', pg === 'Shop'); document.body.classList.toggle('onRank', pg === 'Rank'); document.body.classList.toggle('onQuest', pg === 'Quest');
+    G.miniTu = ''; page = pg; ['Home', 'Shop', 'Quest', 'Rank', 'Mini', 'Sk'].forEach(p => { $('pg' + p).hidden = p !== pg; }); document.body.classList.toggle('onShop', pg === 'Shop'); document.body.classList.toggle('onRank', pg === 'Rank'); document.body.classList.toggle('onQuest', pg === 'Quest');
     document.querySelectorAll('#ltabs button').forEach(b => b.classList.toggle('on', b.dataset.pg === pg));
-    if (pg === 'Shop') paintShop(); if (pg === 'Rank') { G.rank.open(); G.rank.soon(200); } if (pg === 'Mini') paintMini(); if (pg === 'Quest') G.paintQuest();
+    if (pg === 'Shop') paintShop(); if (pg === 'Rank') { G.rank.open(); G.rank.soon(200); } if (pg === 'Mini') paintMini(); if (pg === 'Quest') G.paintQuest(); if (pg === 'Sk') G.skVe();
     S('tap');
   }
-  document.querySelectorAll('#ltabs button').forEach(b => b.onclick = () => go(b.dataset.pg));
+  document.querySelectorAll('#ltabs button').forEach(b => b.onclick = () => go(b.dataset.pg)); G.toiTrang = go;
   $('evMini').onclick = () => { const tu = page; document.querySelector('#ltabs [data-pg=Mini]').click(); G.miniTu = tu; };      // thẻ Mini ở thanh dưới đã nhường chỗ cho Cài đặt, giữ ẩn vì skin.js và extra2.js còn gắn việc vào nó
   $('lMenu').onclick = e => { e.stopPropagation(); $('lMenuBox').hidden = !$('lMenuBox').hidden; };
   document.addEventListener('click', () => { if ($('lMenuBox')) $('lMenuBox').hidden = true; });
 
   // ---------- hàng sự kiện ----------
   $('evChest').onclick = () => {
-    const before = W().chips;
     const c = ECO.openChest(W(), Date.now());
     if (c == null) { LP.toast('Két chip mở lại sau ' + mmss(ECO.chestLeft(W(), Date.now()))); return; }
     save(); S('coin'); LP.buzz('mid');
-    chestFly(c, before);
+    A.paintLobby();
   };
-  // Chip tung ra từ két, bay cong về ô Chip; mỗi chip chạm thì ô Chip rung + kêu; số tăng dần tới khi chip cuối chạm.
-  function chestFly(gain, before) {
-    const src = G.sanh3 && !G.sanh3.che ? G.sanh3.o('ket') : $('evChest').querySelector('.evI').getBoundingClientRect(), dst = $('lChips').getBoundingClientRect(), icon = document.querySelector('.purse .chipI').getBoundingClientRect();
-    const sx = src.left + src.width / 2, sy = src.top + src.height / 2, dx = icon.left + icon.width / 2, dy = icon.top + icon.height / 2;
-    const N = 12, still = LP.ls && false;
-    window.__lpChipHold = true; $('lChips').textContent = fmt(before);
-    const num = $('lChips'), shown = { v: before };
-    let landed = 0;
-    const bump = () => { num.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35)', color: '#fff3b0' }, { transform: 'scale(1)' }], { duration: 260 }); };
-    const tag = document.createElement('b');
-    tag.textContent = '+' + fmt(gain);
-    tag.style.cssText = 'position:fixed;z-index:1001;left:' + (dst.right + 6) + 'px;top:' + (dst.top - 4) + 'px;font:900 20px/1 var(--display);color:#ffe9a3;text-shadow:0 0 12px #f2bb48,0 2px 4px #000;pointer-events:none;opacity:0';
-    document.body.append(tag);
-    for (let i = 0; i < N; i++) {
-      const el = document.createElement('i');
-      el.className = 'chipI';
-      el.style.cssText = 'position:fixed;z-index:1000;left:' + (sx - 15) + 'px;top:' + (sy - 15) + 'px;width:30px;height:30px;pointer-events:none;background:var(--chipimg) center/contain no-repeat;filter:drop-shadow(0 3px 5px #000a)';
-      document.body.append(el);
-      const a = (i / N) * 6.283 + Math.random() * .5, r = 36 + Math.random() * 44;
-      const bx = Math.cos(a) * r, by = Math.sin(a) * r - 26, tx = dx - sx, ty = dy - sy, delay = 140 + i * 70;
-      el.animate([
-        { transform: 'translate(0,0) scale(.3) rotate(0)', opacity: 0 },
-        { transform: 'translate(' + bx + 'px,' + by + 'px) scale(1.15) rotate(' + (a * 60) + 'deg)', opacity: 1, offset: .28, easing: 'cubic-bezier(.5,0,.9,.4)' },
-        { transform: 'translate(' + (tx * .55 + bx * .3) + 'px,' + (ty * .5 + by * .4 - 40) + 'px) scale(1) rotate(300deg)', opacity: 1, offset: .65 },
-        { transform: 'translate(' + tx + 'px,' + ty + 'px) scale(.55) rotate(540deg)', opacity: 1 }
-      ], { duration: 820, delay, fill: 'both', easing: 'cubic-bezier(.4,.1,.5,1)' }).onfinish = () => {
-        el.remove(); landed++;
-        shown.v = before + Math.round(gain * landed / N);
-        num.textContent = fmt(shown.v); bump(); S('coin');
-        if (landed === 1) tag.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 200, fill: 'both' });
-        if (landed === N) {
-          num.textContent = fmt(before + gain);
-          tag.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-16px)' }], { duration: 700, delay: 500, fill: 'both' }).onfinish = () => tag.remove();
-          setTimeout(() => { window.__lpChipHold = false; A.paintLobby(); }, 600);
-        }
-      };
-    }
-  }
   $('evSlot').onclick = () => openSlot();
   $('evRank').onclick = () => go('Rank');
   $('evQuest').onclick = () => go('Quest');
@@ -194,9 +155,11 @@
 
   // ---------- người chia bài nói + tip ----------
   const LINES = {
-    start: ['Chúc cả bàn may mắn!', 'Ván mới, bài mới!', 'Mời quý khách đặt cược.', 'Hôm nay bài đẹp đấy.'],
-    win: ['Chúc mừng bạn!', 'Ván đẹp quá!', 'Đánh hay lắm!'], bigwin: ['Ôi, pot lớn quá!', 'Tuyệt vời! Chúc mừng!'],
-    allin: ['Căng quá!', 'All-in rồi kìa!', 'Ván này quyết định đây!'], tip: ['Cảm ơn bạn nhiều!', 'Cảm ơn, chúc bạn đỏ bài!', 'Bạn thật hào phóng!']
+    start: ['Đêm còn dài, mình chơi tiếp nhé.', 'Bài mới tới tay bạn đây.', 'Ai sẽ làm tôi bất ngờ đây?', 'Cứ thong thả, tôi chờ được.'],
+    win: ['Đánh đẹp lắm.', 'Tôi biết ngay là bạn mà.', 'Bạn làm cả bàn nhìn theo rồi.'],
+    bigwin: ['Pot này hợp với bạn lắm.', 'Chà, tim tôi vừa lỡ một nhịp.', 'Đêm nay là của bạn.'],
+    allin: ['Liều đấy. Tôi thích.', 'Cả bàn nín thở rồi.', 'Nhìn vào mắt tôi, rồi lật bài.'],
+    tip: ['Cảm ơn, bạn tinh tế quá.', 'Tôi sẽ nhớ bạn đấy.', 'Cảm ơn bạn, thật ga lăng.']
   };
   let sayT = 0;
   G.say = function (kind, extra, ms) {
@@ -207,8 +170,8 @@
   // Tip: chạm nút → xổ 3 mức 1/2/3 BB ngay dưới nút; mức càng cao hiệu ứng càng lớn, cả bàn đều thấy + phản ứng (Sếp 22/12)
   const tipBox = document.createElement('div'); tipBox.id = 'tipPick'; tipBox.hidden = true; $('dTip').after(tipBox);
   const TIPX = [null, { n: 3, coin: 0, line: 'tip' }, { n: 6, coin: 18, line: 'tip' }, { n: 10, coin: 34, line: 'tip3' }];
-  LINES.tip3 = ['Ôi, cảm ơn bạn rất nhiều!', 'Hào phóng quá! Chúc cả bàn đỏ bài!', 'Tuyệt vời! Cảm ơn bạn!'];
-  const REACT = ['Hào phóng ghê', 'Chịu chơi đấy', 'Đẹp trai quá', '👏', 'Tip xịn', '🔥'];
+  LINES.tip3 = ['Bạn làm tôi đỏ mặt mất rồi.', 'Hào phóng thế này, sao tôi quên được.', 'Ly tiếp theo xin mời bạn.'];
+  const REACT = ['Hào phóng ghê', 'Chịu chơi đấy', 'Phong độ ghê', '👏', 'Tip xịn', '🔥'];
   let tipT = 0;
   const tipClose = () => { tipBox.hidden = true; clearTimeout(tipT); };
   function tipOk(m) {

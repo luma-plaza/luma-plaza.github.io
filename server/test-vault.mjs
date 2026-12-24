@@ -1,5 +1,5 @@
 import { verifyGoogle, handleVault, Vault, readSessionToken } from './src/vault.js';
-import { freshWallet, walletView, syncDelta, buyCosmetic, buyBundle, buyVip, grantRank, holdChips, releaseChips, DAILY_CAP_CHIPS, DAILY_CAP_GOLD, SEED_MAX_CHIPS, SEED_MAX_GOLD } from './src/wallet.js';
+import { freshWallet, walletView, syncDelta, buyCosmetic, buyBundle, buyVip, grantRank, holdChips, releaseChips, suKien, DAILY_CAP_CHIPS, DAILY_CAP_GOLD, SEED_MAX_CHIPS, SEED_MAX_GOLD } from './src/wallet.js';
 import { Room } from './src/room.js';
 
 const { publicKey, privateKey } = await crypto.subtle.generateKey({ name:'RSASSA-PKCS1-v1_5', modulusLength:2048, publicExponent:new Uint8Array([1,0,1]), hash:'SHA-256' }, true, ['sign','verify']);
@@ -173,6 +173,28 @@ await t('trả chip VAULT: gửi lại cùng rid không cộng 2 lần; part ch�
   if (!w.holds.ABC123 || w.holds.ABC123.amt !== 5000) throw new Error('part ' + JSON.stringify(w.holds));
   const c0 = w.chips; releaseChips(w, { code: 'ABC123', amt: 7000, rid: 'r2' }, 1000); releaseChips(w, { code: 'ABC123', amt: 7000, rid: 'r2' }, 1000);
   if (w.chips !== c0 + 7000 || w.holds.ABC123) throw new Error('dup ' + w.chips);
+});
+
+await t('sự kiện Card: mỗi mốc một lần, bỏ ngày chưa tới, trọn bộ ở mốc cuối', async () => {
+  const L = Date.parse('2027-02-08T03:00:00Z'), w = freshWallet(L), c0 = w.chips, ng = {}; for (let i = 0; i < 14; i++) ng[new Date(Date.parse('2027-01-30') + i * 864e5).toISOString().slice(0, 10)] = [10, 3, 1];
+  let a = suKien(w, { id: 'tet-2027', so: { ng: { '2027-01-30': [10, 3, 1] } }, lay: 1 }, Date.parse('2027-01-30T03:00:00Z')); if (!a.ok || a.qua.chips !== 20000 || w.chips !== c0 + 20000) throw new Error('mốc 1 ' + JSON.stringify(a.qua));
+  a = suKien(w, { id: 'tet-2027', so: { ng, nhan: {} } }, L); if (a.qua.chips || Object.keys(a.sk.ng).length !== 10 || w.own['felt-tet']) throw new Error('gộp ' + JSON.stringify(a.sk));
+  a = suKien(w, { id: 'tet-2027', lay: 1 }, L); if (a.qua.chips !== 480000 || w.chips !== c0 + 500000 || !['felt-tet', 'back-tet', 'chip-tet', 'frame-tet'].every(k => w.own[k])) throw new Error('trọn bộ ' + JSON.stringify(a.qua));
+  a = suKien(w, { id: 'tet-2027', so: { ng, nhan: {} }, lay: 1 }, L); if (a.qua.chips || w.chips !== c0 + 500000) throw new Error('nhận lại được');
+  if (suKien(w, { id: 'nam-moi-2027', lay: 1 }, L).ok || suKien(w, { id: '__proto__', lay: 1 }, L).ok || suKien(w, undefined, L).ok) throw new Error('mã lạ');
+  const s = freshWallet(1); if (suKien(s, { id: 'tet-2027', so: { ng }, lay: 1 }, Date.parse('2027-01-20T00:00:00Z')).qua.chips) throw new Error('nhận trước ngày mở');
+  if (buyCosmetic(w, 'felt-tet', L).ok && !w.own['felt-tet']) throw new Error('mua được');
+  const k = freshWallet(L); if (buyCosmetic(k, 'back-tet', L).ok) throw new Error('mua được món sự kiện');
+});
+await t('trần ngày tính trên lãi ròng: thua rồi thắng lại không bị nuốt, trừ quá số có thì không lách được trần', () => {
+  const w = freshWallet(1000); syncDelta(w, { app: 'card', seedChips: 5e7 }, 1000); const c0 = w.chips;
+  for (let i = 0; i < 60; i++) { syncDelta(w, { app: 'card', dChips: -5e6 }, 1000); syncDelta(w, { app: 'card', dChips: 5e6 }, 1000); }
+  if (w.chips !== c0) throw new Error('mất ' + (c0 - w.chips));
+  syncDelta(w, { app: 'card', dChips: DAILY_CAP_CHIPS * 3 }, 1000); if (w.chips > c0 + DAILY_CAP_CHIPS || w.chips < c0 + DAILY_CAP_CHIPS - 5e6) throw new Error('trần ' + w.chips);
+  syncDelta(w, { app: 'card', dChips: -1e12 }, 1000); syncDelta(w, { app: 'card', dChips: 1e12 }, 1000); if (w.chips > c0 + DAILY_CAP_CHIPS) throw new Error('lách ' + w.chips);
+});
+await t('sự kiện Card qua POST /wallet', async () => {
+  const r = await (await R('POST', '/wallet', { op: 'sukien', id: 'tet-2027', app: 'card' }, sessionTok)).json(); if (!r.ok || !r.sk) throw new Error(JSON.stringify(r));
 });
 
 console.log(res.join('\n'));

@@ -65,6 +65,16 @@
       t = Math.max(L.minTo, Math.min(L.maxTo, roundTo(t, bb / 2)));
       return t;
     };
+    // trước flop mà phải bỏ hơn 1/4 chồng chip: chỉ so với những người đã bỏ chip vào thật, bài đủ tốt thì theo (24/12: trước đó cộng dồn thận trọng tới mức cầm AA cũng bỏ, ai tất tay mọi ván ở giải cũng lãi)
+    if (pre && toCall > .25 * (L.stack + L.bet) && toCall > 2 * bb) {
+      var vao = 0, sau = 0, song = v.players.filter(function (x) { return x && !x.out && (x.stack > 0 || x.inHand); }).length; v.players.forEach(function (x, i) { if (!x || i === v.seat || !x.inHand || x.folded) return; if (x.allin || x.bet >= L.highBet) vao++; else sau++; }); vao = Math.max(1, vao);
+      var et = EQ.equity(me.cards, v.board, vao, lv.iters, rng).eq;
+      if (doc) et += (EQ.equityRead(me.cards, v.board, doc.ks.slice().sort(function (x, y) { return y - x; }).slice(0, vao), Math.round(lv.iters * .7), rng) - et) * doc.w;
+      et += (rng() - .5) * 2 * (lv.err + (p.noise || 0) * .3) * .6;
+      var can = Math.max((.5 + p.tight * .1 - p.sticky * .1) * 2 / (vao + 1), odds + .03 + p.tight * .05) + Math.min(3, sau) * .015 + (giu ? .02 + .03 * Math.min(5, song - 2) : 0);      // giải còn đông: giữ chip hơn, khỏi loại nhau sớm
+      if (et < can) return res('fold');
+      return L.canRaise && et > can + (giu ? .2 : .14) && toCall < L.stack ? { type: 'raise', to: L.maxTo, eq: et, tell: tellFor(p, 'strong', rng) } : res('call', 0, et > can + .15 ? 'strong' : null);
+    }
     // chồng ngắn (≤ 10 BB): tất tay hoặc bỏ
     if (stackBB <= 10 && L.canRaise) {
       if (rel > 1.15 - p.aggr * .3 - bully) return res('raise', L.maxTo, rel > 1.4 ? 'strong' : 'bluff');

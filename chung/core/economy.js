@@ -72,7 +72,13 @@
     { id: 'chip-jade', slot: 'chip', tier: 2, name: 'Chip Ngọc bích', chips: 120000, desc: 'Ngọc bích xanh chạm mây vàng.', look: { den: [['#0f3d2e', '#2f7a5c'], ['#1b5a42', '#4fa07c'], ['#2e7a5a', '#7ccaa4'], ['#4f9a78', '#a8e6c6'], ['#c9a040', '#fde1a8']] } },
     { id: 'chip-crystal', slot: 'chip', tier: 3, name: 'Chip Pha lê', chips: 300000, desc: 'Pha lê xanh băng, cạnh giác lấp lánh.', look: { den: [['#2a4a7a', '#7ab6f4'], ['#3a6aa8', '#a8d4ff'], ['#5a8ac8', '#cfe8ff'], ['#8ab8e8', '#eef8ff'], ['#c8e4ff', '#ffffff']] } },
     { id: 'chip-obsidian', slot: 'chip', tier: 4, name: 'Chip Obsidian', chips: 620000, desc: 'Đá obsidian đen bóng khảm vàng.', look: { den: [['#0a0a0c', '#c9a040'], ['#18181c', '#dba92c'], ['#26262c', '#fbc543'], ['#34343c', '#fde1a8'], ['#44444c', '#fef4e0']] } },
-    { id: 'chip-sun', slot: 'chip', tier: 5, name: 'Chip Mặt trời', chips: 1500000, desc: 'Vàng ròng chạm mặt trời, viền hồng ngọc.', look: { den: [['#8a1c3c', '#fbc543'], ['#b98e24', '#fef4e0'], ['#dba92c', '#fff6dc'], ['#fbc543', '#ffffff'], ['#fde1a8', '#ffffff']] } }];
+    { id: 'chip-sun', slot: 'chip', tier: 5, name: 'Chip Mặt trời', chips: 1500000, desc: 'Vàng ròng chạm mặt trời, viền hồng ngọc.', look: { den: [['#8a1c3c', '#fbc543'], ['#b98e24', '#fef4e0'], ['#dba92c', '#fff6dc'], ['#fbc543', '#ffffff'], ['#fde1a8', '#ffffff']] } },
+
+    // quà sự kiện của Card (card/core/sukien.js): không bán, chỉ hiện trong Shop khi đã có
+    { id: 'felt-tet', slot: 'felt', tier: 4, name: 'Bàn Sơn mài mai vàng', gold: -1, unlock: 'sukien', how: 'Quà mốc cuối của sự kiện Tết', desc: 'Sơn mài đỏ son khảm hoa mai và mây vàng lá.', look: { c: ['#8a1f24', '#5a1016', '#22060a'], op: .55, rim: 1 } },
+    { id: 'back-tet', slot: 'back', tier: 4, name: 'Lưng bài Hoa mai', gold: -1, unlock: 'sukien', how: 'Quà mốc cuối của sự kiện Tết', desc: 'Men đỏ son, bông mai vàng nở giữa cành đào chạm lộng.' },
+    { id: 'chip-tet', slot: 'chip', tier: 4, name: 'Chip Mai vàng', gold: -1, unlock: 'sukien', how: 'Quà mốc cuối của sự kiện Tết', desc: 'Sơn mài đỏ và vàng ròng, hoa mai năm cánh giữa tâm.', look: { den: [['#5a0f16', '#fbc543'], ['#8a1c24', '#ffd873'], ['#b32a2c', '#ffe9a8'], ['#d9a03a', '#fff3cc'], ['#f3cf7a', '#b3172c']] } },
+    { id: 'frame-tet', slot: 'frame', tier: 4, name: 'Khung Đào mai', gold: -1, unlock: 'sukien', how: 'Quà mốc cuối của sự kiện Tết', desc: 'Vòng vàng quấn hoa đào, hoa mai và đôi đèn lồng đỏ.' }];
   // ---- SHOP PLAZA (docs/KE-HOACH-SHOP.md): khung ở trên + thẻ tên, ảnh đại diện, danh hiệu, nhạc sảnh. Bán ở plaza/shop.js, không hiện trong shop Card.
   // cho: 1 = chưa có hình, chưa bán, chưa hiện (có hình thì bỏ cờ và đặt ra). ra: ngày lên kệ, giảm LAUNCH_OFF trong LAUNCH_DAYS ngày. ach: mở khi đạt thành tựu này (kit/quests.js)
   // file: tệp nhạc tính từ gốc Plaza
@@ -186,7 +192,7 @@
     { id: 'a-fh', ev: 'cat6', n: 1, label: 'Thắng bằng Cù lũ', chips: 15000 },
     { id: 'win-quads', ev: 'cat7', n: 1, label: 'Thắng bằng Tứ quý', chips: 40000, unlocks: 'frame-quads' },
     { id: 'a-sf', ev: 'cat8', n: 1, label: 'Thắng bằng Thùng phá sảnh', chips: 100000 },
-    { id: 'a-bluff', ev: 'bluff', n: 3, label: 'Thắng 3 ván mà bài yếu hơn người bỏ', chips: 25000 },
+    { id: 'a-bluff', ev: 'bluff', n: 3, label: 'Tố láo thắng 3 ván', chips: 25000 },
     { id: 'a-sng10', ev: 'sngWin', n: 10, label: 'Vô địch 10 Sit & Go', chips: 120000 }];
 
   function fresh() {
@@ -217,10 +223,10 @@
   function spendChips(s, n) { if (n > s.chips) return 'Thiếu ' + (n - s.chips).toLocaleString('vi-VN') + ' chip'; s.chips -= n; return null; }
   // giá ném = món.bb × big blind của bàn (tối thiểu 100 chip)
   function throwCost(id, bb) { var it = THROW.filter(function (x) { return x.id === id; })[0]; return it ? it.bb * Math.max(100, Math.floor(bb) || 0) : 0; }
-  function throwItem(s, id, bb) {
+  function throwItem(s, id, bb, today) {
     var it = THROW.filter(function (x) { return x.id === id; })[0]; if (!it) return 'Không có món này';
     var e = spendChips(s, throwCost(id, bb)); if (e) return e;
-    record(s, null, { throw: 1 }); return null;
+    record(s, today || null, { throw: 1 }); return null;
   }
   function item(id) { return COSMETIC.filter(function (x) { return x.id === id; })[0]; }
   function owns(s, id) { var it = item(id); return !!it && ((!it.chips && it.gold === 0) || (it.week ? s.owned[id] > Date.now() : !!s.owned[id])); }
@@ -317,14 +323,18 @@
   }
   // đồ đeo của người máy, cố định theo mã người: phần lớn để khung rank, một ít đeo khung mua, thẻ và danh hiệu
   function botLook(seed) {
-    var g = seeded('deo:' + seed), x = g(), pick = function (a) { return a[Math.floor(g() * a.length)]; }, on = function (slot, max) { return COSMETIC.filter(function (c) { return c.slot === slot && !c.cho && c.id !== DEFAULT[slot] && c.unlock !== 'rank' && c.id !== 'frame-none' && c.tier <= max; }).map(function (c) { return c.id; }); };
+    var g = seeded('deo:' + seed), x = g(), pick = function (a) { return a[Math.floor(g() * a.length)]; }, on = function (slot, max) { return COSMETIC.filter(function (c) { return c.slot === slot && !c.cho && c.id !== DEFAULT[slot] && c.unlock !== 'rank' && c.unlock !== 'sukien' && c.id !== 'frame-none' && c.tier <= max; }).map(function (c) { return c.id; }); };
     var fr = x < .7 ? 'frame-rank' : x < .76 ? 'frame-none' : pick(on('frame', x < .97 ? 3 : 4)), cd = g() < .4 ? pick(on('card', g() < .9 ? 3 : 4)) : '', tt = g() < .35 ? pick(on('title', 3)) : '';
     return cleanLook({ fr: fr, cd: cd, tt: tt });
   }
 
   // 3 nhiệm vụ ngày, chọn theo ngày (cùng ngày ra cùng bộ, khỏi lưu ngẫu nhiên)
-  function dailyIds(today) { var d = dayNum(today), out = [], i = 0; while (out.length < 3) { var q = DAILY_POOL[(d * 7 + i * 5) % DAILY_POOL.length]; if (out.indexOf(q.id) < 0) out.push(q.id); i++; } return out; }
-  function dailyDay(s, today) { if (s.daily.day !== today) s.daily = { day: today, ids: dailyIds(today), prog: {}, claimed: {} }; return s.daily; }
+  // mỗi ngày một việc dễ, một việc vừa, một việc khó, để ngày nào cũng mở được rương
+  var DAILY_NHOM = [['d-hand', 'd-win', 'd-throw'], ['d-sd', 'd-allin', 'd-coach'], ['d-sng', 'd-flush', 'd-top']], DAILY_CHEST = 12000;
+  function dailyIds(today) { var d = dayNum(today); return [DAILY_NHOM[0][d % 3], DAILY_NHOM[1][(d + Math.floor(d / 3)) % 3], DAILY_NHOM[2][(2 * d + Math.floor(d / 9)) % 3]]; }
+  // việc và rương của hôm trước đã xong mà quên nhận: dồn vào daily.no, không mất
+  function dailyNo(D) { var no = Math.max(0, Math.floor(+D.no) || 0), du = 0, ids = D.ids || []; ids.forEach(function (id) { var q = find(DAILY_POOL, id); if (!q) return; if (D.claimed[id]) du++; else if ((D.prog[id] || 0) >= q.n) { du++; no += q.chips; } }); return no + (ids.length && du === ids.length && !D.ruong ? DAILY_CHEST : 0); }
+  function dailyDay(s, today) { if (s.daily.day !== today) { var no = dailyNo(s.daily); s.daily = { day: today, ids: dailyIds(today), prog: {}, claimed: {} }; if (no) s.daily.no = no; } return s.daily; }
   // Ghi nhận sự kiện: counts = {hand:1, win:1, …}
   function record(s, today, counts) {
     Object.keys(counts).forEach(function (k) { s.stats[k] = (s.stats[k] || 0) + counts[k]; });
@@ -435,7 +445,7 @@
       return s;
     } catch (e) { return fresh(); }
   }
-  return { STICKER: STICKER, sticker: sticker, bubble: bubble, fresh: fresh, login: login, bailout: bailout, spendChips: spendChips, addChips: addChips, spendGold: spendGold, GOLD_CHIPS: GOLD_CHIPS, ITEM_CHIPS: ITEM_CHIPS, GEM_CHIPS: GEM_CHIPS, migrate: migrate, throwItem: throwItem, throwCost: throwCost, buy: buy, equip: equip, unequip: unequip, frameOf: frameOf, look: look, cleanLook: cleanLook, frameSee: frameSee, botLook: botLook, weekly: weekly, isNew: isNew, isPlaza: isPlaza, gift: gift, giftable: giftable, bundleReady: bundleReady, PBUNDLES: PBUNDLES, PLAZA: PLAZA, owns: owns, item: item, price: price, featured: featured, bundle: bundle, bundlePrice: bundlePrice, buyBundle: buyBundle, TIERS: TIERS, BUNDLES: BUNDLES, FEAT_OFF: FEAT_OFF, BUNDLE_OFF: BUNDLE_OFF,
+  return { DAILY_CHEST: DAILY_CHEST, STICKER: STICKER, sticker: sticker, bubble: bubble, fresh: fresh, login: login, bailout: bailout, spendChips: spendChips, addChips: addChips, spendGold: spendGold, GOLD_CHIPS: GOLD_CHIPS, ITEM_CHIPS: ITEM_CHIPS, GEM_CHIPS: GEM_CHIPS, migrate: migrate, throwItem: throwItem, throwCost: throwCost, buy: buy, equip: equip, unequip: unequip, frameOf: frameOf, look: look, cleanLook: cleanLook, frameSee: frameSee, botLook: botLook, weekly: weekly, isNew: isNew, isPlaza: isPlaza, gift: gift, giftable: giftable, bundleReady: bundleReady, PBUNDLES: PBUNDLES, PLAZA: PLAZA, owns: owns, item: item, price: price, featured: featured, bundle: bundle, bundlePrice: bundlePrice, buyBundle: buyBundle, TIERS: TIERS, BUNDLES: BUNDLES, FEAT_OFF: FEAT_OFF, BUNDLE_OFF: BUNDLE_OFF,
     record: record, quests: quests, chestLeft: chestLeft, openChest: openChest, spin: spin, slotEval: slotEval, slotFree: slotFree,
     emotes: emotes, EMO: EMO, guess: guess, guessFree: guessFree, GUESS: GUESS, weekId: weekId, seeded: seeded, CHEST: CHEST, SLOT: SLOT,
      claim: claim, pack: pack, unpack: unpack,

@@ -10,6 +10,7 @@
  */
 import ECO from '../../chung/core/economy.js';
 import AI from '../../card/core/aitool.js';
+import SK from '../../card/core/sukien.js';
 
 export const START_CHIPS = ECO.START_CHIPS;
 export const DAILY_CAP_CHIPS = 100000000;
@@ -78,7 +79,7 @@ export function syncDelta(w, body = {}, now = Date.now()) {
     const allow = Math.min(dc, Math.max(0, DAILY_CAP_CHIPS - w.capChips));
     w.chips += allow; w.capChips += allow; cappedChips = dc - allow;
   } else if (dc < 0) {
-    w.chips = Math.max(0, w.chips + dc);
+    const mat = Math.min(w.chips, -dc); w.chips -= mat; w.capChips = Math.max(0, w.capChips - mat);      // trần tính trên lãi ròng trong ngày: thua rồi thắng lại không bị trần nuốt; chỉ trả lại đúng số thật sự đã mất
   }
   if (dg > 0) {
     const allow = Math.min(dg, Math.max(0, DAILY_CAP_GOLD - w.capGold));
@@ -154,6 +155,20 @@ export function grantRank(w, items, now = Date.now()) {
   }
   w.rkw = last; w.t = now;
   return { ok: true, ...walletView(w, now) };
+}
+
+/* sự kiện theo ngày lễ (card/core/sukien.js). so: {ng, nhan} máy khách đang giữ, gộp vào sổ máy chủ (lấy số lớn hơn từng ô).
+ * lay: nhận mọi mốc đã đủ dấu. Mỗi mốc mỗi tài khoản một lần, Chip cộng ở đây, không tính vào trần ngày. Trả sk: sổ sau khi gộp. */
+export function suKien(w, { id, so, lay } = {}, now = Date.now()) {
+  normWallet(w, now);
+  const e = SK.lay(String(id || ''));
+  if (!e || !e.moc) return { ok: false, err: 'Không có sự kiện này', ...walletView(w, now) };
+  SK.gop(w, e, so, now);
+  const q = lay ? SK.nhan(w, e, now) : { chips: 0, mon: [], n: 0 };
+  if (q.chips) { w.chips += q.chips; nhan(w, 'sC'); }
+  const s = SK.soCua(w, e); if (s.nhan[e.moc.length - 1]) e.mon.forEach(k => { w.own[k] = 1; });
+  w.t = now;
+  return { ok: true, ...walletView(w, now), qua: q, sk: s };
 }
 
 export function holdChips(w, { code, amt, mode } = {}, now = Date.now()) {

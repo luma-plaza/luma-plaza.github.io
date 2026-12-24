@@ -33,7 +33,7 @@
     $('pfBody').scrollTop = 0;
     $('pfBody').querySelectorAll('[data-xl]').forEach(el => el.onclick = () => G.xemLai(JSON.parse(LP.ls.get('lpHist') || '[]')[+el.dataset.xl]));
     $('pfBody').querySelectorAll('[data-art]').forEach(el => A.avatarStyle(el, { art: el.dataset.art, name: '?', ci: 1 }));
-    $('pfBody').querySelectorAll('.nvP [data-k]').forEach(b => b.onclick = () => { if (G.nvNhan([{ kind: b.dataset.k, id: b.dataset.id }])) paintProf(); });
+    G.nvGan($('pfBody'), paintProf);
     if ($('pTu')) $('pTu').onclick = () => { $('prof').hidden = true; G.moShop('tu'); };
   }
   function head() {
@@ -86,7 +86,7 @@
       ${r.tot ? `<div><span>Lời nhất khi ngồi</span><b>${P[r.tot]}</b></div>` : ''}${r.xau ? `<div><span>Lỗ nhất khi ngồi</span><b>${P[r.xau]}</b></div>` : ''}
       <div><span>Mất chip nhiều nhất ở</span><b>${V[r.vong]}</b></div><div><span>Số ván</span><b>${r.n}</b></div></div><p class="pnote">${KHUYEN[r.vong]}</p>`;
   }
-  function profAch() { return head() + `<h3 class="psec">Thành tích</h3>${G.nvBang()}`; }      // cùng dòng với trang Nhiệm vụ (rieng.js)
+  function profAch() { return head() + G.nvBang(); }      // cùng dòng với trang Nhiệm vụ (rieng.js)
   function profEmo() {
     const w = W(), es = ECO.emotes(w), img = n => A.ART['emo-' + String(n).padStart(2, '0')];
     const cell = e => `<div class="ec ${e.open ? 'op' : ''}">${img(e.n) ? `<img src="${img(e.n)}" alt="">` : '<b>?</b>'}${e.open ? '<i>✓</i>' : `<small>${EMO_NEED[e.track](e.need)}</small>`}</div>`;
