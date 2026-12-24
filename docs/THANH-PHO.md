@@ -27,7 +27,8 @@ Art Deco về đêm, lấy tranh `sanh3d/img/mat-tien.webp` làm chuẩn: tím t
 ## Mã (`pho/`)
 - `core/di.js`: bản đồ `BAN`, va chạm, tìm đường, thềm; thuần logic. Kiểm `node pho/selftest.js`.
 - `game/nguoi.js`: ghép nhân vật từ từng món trong `nguoi/*.bin` (tóc, áo, quần, giày, đồ kèm), vẽ mặt 4 biểu cảm, ánh sáng riêng; `DANG` là các bộ dáng, cử chỉ `vay`, `cui`, `nhay`. Bản `.nhe.bin` ít tam giác cho khách đi đường.
-- `tools/nan_nguoi.py` (món) và `tools/nan_khoi.py` (công thức khối mềm, chạy trong Blender 5.3, không dùng Tripo): sửa hình thì chạy `python pho/tools/nan_nguoi.py [món...]` (tất cả khoảng 30 giây), rồi `node tools/xem-nguoi.js <thư-mục-ảnh> [dang|mat|goc|cu|toc|do|sau]`. Tỉ lệ `CHAN`, `DAU`, `CO` và bảng xương phải giống nhau ở `nan_khoi.py` và `nguoi.js`. Đổi tệp `.bin` thì tăng `?v=` trong `nguoi.js`.
+- `game/dong-tac.js`: xương và động tác. Định chỗ bàn chân trước rồi tính ngược ra đùi, gối nên chân trụ không trượt; tóc và tà váy đung đưa bằng lò xo. `game/xuong.js` là bảng xương, sinh từ `nan_khoi.py`, đừng sửa tay. Kiểm `node pho/selftest-dong-tac.mjs`.
+- `tools/nan_nguoi.py` (món) và `tools/nan_khoi.py` (công thức khối mềm, chạy trong Blender 5.3, không dùng Tripo): sửa hình thì chạy `python pho/tools/nan_nguoi.py [món...]` (tất cả khoảng 30 giây), rồi `node tools/xem-nguoi.js <thư-mục-ảnh> [dang|mat|goc|cu|toc|do|sau|di|chay|truoc|cuchi|dam|soi|luoi]`. Tỉ lệ và bảng xương chỉ sửa ở `nan_khoi.py` rồi nặn lại tất cả. Vải, tay, chân dựng lưới ô vuông (QuadriFlow) để gập khớp mượt. Đổi tệp `.bin` thì tăng `?v=` trong `nguoi.js`.
 - `core/nha.js`, `game/nha.js`: căn hộ và 24 món nội thất, chưa nối vào phố. Kiểm `node pho/selftest-nha.js`, `node tools/xem-nha.js <thư-mục-ảnh>`.
 - `game/canh.js`: con phố; `TRANH` là khung cửa khớp với màn chờ.
 - `game/pho.js`: ngón tay, camera, nhãn, khách dạo, tiếng, cảnh vào cửa.

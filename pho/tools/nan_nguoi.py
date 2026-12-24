@@ -8,7 +8,7 @@ if 'bpy' not in sys.modules and not any('blender' in a.lower() for a in sys.argv
         import glob, re
         from concurrent.futures import ThreadPoolExecutor
         B = os.environ.get('BLENDER') or sorted(glob.glob('C:/Program Files/Blender Foundation/*/blender.exe'))[-1]
-        ds = sys.argv[1:] or re.findall(r"^@mon\('([\w-]+)'", open(__file__, encoding='utf-8').read(), re.M)
+        ds = sys.argv[1:] or ['xuong'] + re.findall(r"^@mon\('([\w-]+)'", open(__file__, encoding='utf-8').read(), re.M)
         def chay(t): r = subprocess.run([B, '-b', '--factory-startup', '--python-exit-code', '3', '--python', os.path.abspath(__file__), '--', t], capture_output=True, text=True, encoding='utf-8', errors='replace', env=dict(os.environ, OMP_NUM_THREADS='2', OPENBLAS_NUM_THREADS='2')); return t, r
         hong = 0
         with ThreadPoolExecutor(8) as ex:
@@ -21,6 +21,7 @@ sys.path.insert(0, O_DAY)
 from nan_khoi import *
 MON = {}; NHE = [1., 1.]                              # bản nhẹ cho khách đi đường: ít tam giác hơn
 def mon(ten, **meta):
+    if 'duoi' in meta: P = np.array(meta['duoi'], np.float64); thu_dau(P); P[:, 1] = ha(P[:, 1]); meta['duoi'] = P.round(4).tolist()      # chỗ đặt xương đuôi tóc
     def g(f): MON[ten] = (f, meta); return f
     return g
 
@@ -43,28 +44,25 @@ def ban_tay(p):                                      # ngón mũm mĩm, hơi khu
 def nguoi_mau(p): return np.minimum.reduce([so(p), co(p), than(p), tay(p), chan(p)])
 def che_cung(*fs): return lambda p: np.minimum.reduce([nguoi_mau(p)] + [f(p) for f in fs])
 HOP_DAU = ((-.26, .93, -.26), (.26, 1.5, .3))
-def L(slot, f, lo, hi, tam, w, vox=.004, bong=0., ao=1., che=None): return slot, bong, luoi(f, lo, hi, vox * NHE[1], tam * NHE[0], che or che_cung(f), w, ao)
+def L(slot, f, lo, hi, tam, w, vox=.004, bong=0., ao=1., che=None, vuong=False, fn=None): return slot, bong, luoi(f, lo, hi, vox * NHE[1], tam * NHE[0], che or che_cung(f), w, ao, vuong and NHE[0] == 1, fn)
 def dx(x, y0, y1, z0, z1): return (-x, y0, z0), (x, y1, z1)
 
 @mon('dau')
 def _():
     f = lambda p: hop(hop(hop(so(p), tai(p), .012), cau(p, (0, 1.16, -.19), (.0095, .0085, .0125)), .014), co(p), .02)
-    return [L('dau', f, *dx(.25, .95, 1.46, -.23, .22), 2200, lambda p: w_toc(p + V(0, .03, 0)), .0045, .12, .55)]
+    return [L('dau', f, *dx(.25, .95, 1.46, -.23, .22), 2200, w_dau, .0045, .12, .55, None, True)]
+ca_tay = lambda p: hop(tay(p), ban_tay(p), .01)
+def ban(): f = lambda p: giao(ca_tay(p), -((doi(p) - VT['tayP']) @ U) - .035); return L('da', f, *dx(.39, .49, .7, -.08, .08), 1300, w_tay, .0026, .1, .7, ca_tay, fn=ca_tay)
+U1 = (VT['khuP'] - VT['vaiP']) / np.linalg.norm(VT['khuP'] - VT['vaiP'])
 @mon('tay-tran')
-def _(): f = lambda p: hop(tay(p), ban_tay(p), .01); return [L('da', f, *dx(.37, .53, 1.0, -.08, .08), 2000, w_tay, .003, .1, .8)]
+def _(): return [L('da', lambda p: giao(giao(ca_tay(p), (doi(p) - VT['tayP']) @ U + .026), .046 - (doi(p) - VT['vaiP']) @ U1), *dx(.34, .58, 1.0, -.08, .08), 1000, w_tay, .0032, .1, .7, ca_tay, True, ca_tay), ban()]
 @mon('ban-tay')
-def _():
-    f = lambda p: giao(hop(tay(p), ban_tay(p), .01), -((doi(p) - VT['tayP']) @ U) - .035); return [L('da', f, *dx(.37, .53, .72, -.08, .08), 1300, w_tay, .0026, .1, .6, ban_tay)]
-def w_tay(p):
-    W = np.zeros((len(p), len(XUONG)), F)
-    for s, S in ((-1, 'T'), (1, 'P')):
-        m = p[:, 0] * s > 0; q = p * V(s, 1, 1); e = muot(-.04, .04, (q - VT['khuP']) @ U); h = muot(-.018, .018, (q - VT['tayP']) @ U); W[m, SO['vai' + S]] = (1 - e)[m]; W[m, SO['khu' + S]] = (e * (1 - h))[m]; W[m, SO['tay' + S]] = h[m]
-    return W
+def _(): return [ban()]
 @mon('chan-tran')
-def _(): return [L('da', chan, *dx(.15, .04, .64, -.09, .09), 900, w_chan, .004, .1, .8)]
+def _(): return [L('da', chan, *dx(.15, .04, .64, -.09, .09), 900, w_chan, .004, .1, .8, None, True)]
 
 @mon('bap-chan')                                     # chỉ bắp chân, cho đầm dài (đùi nằm trong váy, vẽ ra sẽ lòi khi bước)
-def _(): return [L('da', lambda p: giao(chan(p), p[:, 1] - .30), *dx(.15, .04, .33, -.09, .09), 560, w_chan, .004, .1, .8)]
+def _(): return [L('da', lambda p: giao(chan(p), p[:, 1] - .235), *dx(.15, .04, .26, -.09, .09), 460, w_chan, .004, .1, .8, fn=chan)]
 
 # ================================================================ tóc: vỏ ôm sọ + từng lọn
 def cuc(az, el, r):                                  # az độ từ trước mặt sang phải, el độ lên cao, r mét từ tâm sọ
@@ -116,42 +114,42 @@ def _():
     nut = lambda p: np.minimum(cau(p, (.0, .692, mat_z(ao, .012, .692) - .001), (.0085, .0085, .005)), cau(p, (.0, .652, mat_z(ao, .016, .652) - .001), (.0085, .0085, .005)))
     def khan(p): q = quay(p, (-.078, .892, mat_z(ao, -.078, .892)), y=22); return np.minimum(khoi(quay(q, (-.007, .006, 0), z=38), (.009, .012, .004), .002), khoi(quay(q, (.008, .004, 0), z=52), (.008, .011, .004), .002))
     c = che_cung(ao); C = lambda *a, **k: L(*a, che=c, **k)
-    return [L('chinh', ao, *dx(.33, .5, 1.03, -.15, .15), 2600, W_AO, .0042, .08), C('chinh2', ve, *dx(.13, .7, .98, -.14, .0), 420, W_AO, vox=.003, bong=.25), C('chinh2', co_ao, *dx(.13, .92, 1.03, -.08, .13), 300, W_AO, vox=.0035, bong=.25),
+    return [L('chinh', ao, *dx(.35, .5, 1.03, -.15, .15), 2600, W_AO, .0042, .08, vuong=True), C('chinh2', ve, *dx(.13, .7, .98, -.14, .0), 420, W_AO, vox=.003, bong=.25), C('chinh2', co_ao, *dx(.13, .92, 1.03, -.08, .13), 300, W_AO, vox=.0035, bong=.25),
       C('phu', somi, *dx(.12, .67, 1.0, -.13, 0), 260, W_AO, vox=.0038, ao=.8), C('phu', co_somi, *dx(.09, .95, 1.03, -.08, .09), 320, W_AO, vox=.0026, ao=.7), C('nhan', cavat, *dx(.05, .68, .99, -.14, -.03), 260, W_AO, vox=.003, bong=.35),
       C('vang', nut, *dx(.03, .63, .71, -.15, -.08), 90, W_AO, vox=.002, bong=.9), C('phu', khan, (-.12, .86, -.14), (-.04, .93, -.05), 90, W_AO, vox=.0022)]
-@mon('dam', tay='tay-tran', quan=False, chan='bap-chan')     # đầm dạ hội dài chấm cổ chân, ôm eo, cổ thuyền, tay lỡ ôm vai
+@mon('dam', tay='tay-tran', quan=False, chan='bap-chan', chung=.10)     # đầm dạ hội dài chấm cổ chân, ôm eo, cổ thuyền, tay lỡ ôm vai
 def _():
     def vay(p):
         y = p[:, 1]; t = np.clip((.735 - y) / .625, 0, 1); a = np.arctan2(p[:, 0], p[:, 2]); hong = .034 * np.sin(np.clip(t / .42, 0, 1) * np.pi / 2); rx = .093 + hong + .088 * np.maximum(t - .2, 0) ** 1.5 / .72; r = np.sqrt(p[:, 0] ** 2 + (p[:, 2] / (.86 + .1 * t)) ** 2); n = muot(.25, 1, t)
         d = (r - rx - .011 * n * np.cos(a * 9 + .4 * t) - .004 * n * np.cos(a * 19 + 1)) * .8; d = np.maximum(d, -(d + .012 + .02 * (1 - t))); return giao(giao(d, .108 + .006 * np.cos(a * 9) - y, .006), y - .745, .01)
     def ao(p):
         y = p[:, 1]; x = np.abs(p[:, 0]); d = hop(than(p) - .008, giao(tay(p, (.052, .046, .04)), (doi(p) - VT['vaiP']) @ ((VT['khuP'] - VT['vaiP']) / np.linalg.norm(VT['khuP'] - VT['vaiP'])) - .062, .006), .02); return tru(giao(d, .722 - y, .006), np.maximum(cau(p, (0, 1.0, .0), (.098, .062, .2)), .80 - y), .008)
-    eo = lambda p: tam(p, .015, np.abs(p[:, 1] - .735 + .10 * np.abs(p[:, 0]) * (p[:, 2] < 0)) - .015, .004)
+    eo = lambda p: tam(p, .015, np.abs(p[:, 1] - .735) - .015, .004)
     khoa = lambda p: cau(p, (0, .735, mat_z(eo, 0, .735)), (.017, .017, .009))
     dai_cheo = lambda p: giao(ao(p) - .004, np.maximum(np.abs(p[:, 1] - .845 - p[:, 0] * .95) - .010, np.maximum(p[:, 2] + .02, np.abs(p[:, 0]) - .1)), .003)
     chuoi = lambda p: np.minimum.reduce([cau(p, (.060 * np.sin(a), .982 - .022 * np.cos(a) ** 2 * (np.cos(a) > 0), .010 - .064 * np.cos(a)), .0066) for a in np.radians(np.arange(-153, 154, 18))])
-    c = che_cung(ao, vay); C = lambda *a, **k: L(*a, che=c, **k); W = lambda p: w_vay(p, .62, .26)
-    return [L('chinh', ao, *dx(.24, .7, 1.0, -.13, .13), 1400, W_AO, .004, .2), L('chinh', vay, *dx(.24, .08, .76, -.24, .24), 2300, W, .005, .2), C('phu', dai_cheo, *dx(.12, .72, .97, -.14, 0), 200, W_AO, vox=.003, bong=.3),
-      C('nhan', eo, *dx(.14, .69, .77, -.12, .12), 280, W_AO, vox=.0034, bong=.6), C('trang', khoa, *dx(.04, .7, .77, -.15, -.06), 100, W_AO, vox=.0024, bong=1.), C('trang', chuoi, *dx(.09, .94, 1.0, -.09, .09), 460, w_mot('nguc'), vox=.0022, bong=.8)]
+    c = che_cung(ao, vay); C = lambda *a, **k: L(*a, che=c, **k); W = lambda p: w_vay(p, .69, .36)
+    return [L('chinh', ao, *dx(.24, .7, 1.0, -.13, .13), 1400, W_AO, .004, .2, vuong=True), L('chinh', vay, *dx(.24, .08, .76, -.24, .24), 2300, W, .005, .2, vuong=True, che=lambda p: np.minimum(vay(p), than(p))), C('phu', dai_cheo, *dx(.12, .72, .97, -.14, 0), 200, W_AO, vox=.003, bong=.3),
+      C('nhan', eo, *dx(.14, .69, .77, -.12, .12), 280, W_AO, vox=.0034, bong=.6), C('trang', khoa, *dx(.04, .7, .77, -.15, -.06), 100, W_AO, vox=.0024, bong=1.), C('trang', chuoi, *dx(.09, .94, 1.0, -.09, .09), 460, w_dau, vox=.0022, bong=.8)]
 
 # ================================================================ quần, giày
 @mon('quan-au')
 def _():
     f = lambda p: giao(hop(cau(p, (0, .622, .004), (.128, .095, .104)), hop(chan(p, (.078, .061, .051)), non(doi(p), (.078, .2, .004), (.08, .06, -.006), .052, .050), .01), .03), .062 - p[:, 1], .005)
-    ly = lambda p: tru(f(p), 0 * p[:, 0] + np.maximum(np.abs(doi(p)[:, 0] - .077) - .0015, np.maximum(p[:, 2] + .03, p[:, 1] - .5)), .006); return [L('quan', f, *dx(.17, .04, .72, -.13, .13), 1300, w_chan, .0045, .08)]
+    ly = lambda p: tru(f(p), 0 * p[:, 0] + np.maximum(np.abs(doi(p)[:, 0] - .077) - .0015, np.maximum(p[:, 2] + .03, p[:, 1] - .5)), .006); return [L('quan', f, *dx(.17, .04, .72, -.13, .13), 1300, w_chan, .0045, .08, vuong=True)]
 def giay_dang(p, r=.0): q = doi(p); return q, hop(hop(cau(q, (.082, .035, -.066), (.052 + r, .043, .07)), cau(q, (.079, .04, .01), (.045 + r, .05, .055)), .04), non(q, (.078, .05, .008), (.078, .085, .01), .046, .044), .02)
 @mon('giay-tay')
 def _():
     f = lambda p: giao(giay_dang(p)[1], .014 - p[:, 1], .003); de = lambda p: giao(giao(giay_dang(p, .004)[1] - .003, p[:, 1] - .016, .003), .001 - p[:, 1], .002); de2 = lambda p: np.where(doi(p)[:, 2] > -.03, de(p), de(p))
     mui = lambda p: giao(f(p) - .0035, np.maximum(np.abs(p[:, 2] + .072) - .004, .02 - p[:, 1]), .002)
-    return [L('giay', f, *dx(.15, 0, .12, -.15, .08), 700, w_hai('chan'), .0036, .9, .6), L('den', de, *dx(.15, -.006, .03, -.15, .08), 260, w_hai('chan'), .0034, .2, .4, f), L('giay2', mui, *dx(.15, .0, .1, -.09, -.05), 160, w_hai('chan'), .0026, .7, .4, f)]
+    return [L('giay', f, *dx(.15, 0, .12, -.15, .08), 700, w_giay, .0036, .9, .6), L('den', de, *dx(.15, -.006, .03, -.15, .08), 260, w_giay, .0034, .2, .4, f), L('giay2', mui, *dx(.15, .0, .1, -.09, -.05), 160, w_giay, .0026, .7, .4, f)]
 @mon('cao-got')
 def _():
     def f(p):
         q = doi(p); d = hop(cau(q, (.08, .034, -.07), (.042, .034, .062)), cau(quay(q, (.079, .062, .0), x=-24), (0, 0, 0), (.036, .034, .062)), .03); long = cau(quay(q, (.079, .098, -.018), x=-20), (0, 0, 0), (.03, .044, .07)); return giao(tru(d, long, .005), .004 - q[:, 1], .003)
     got = lambda p: non(doi(p), (.079, .055, .034), (.079, .007, .04), .017, .009); ban = lambda p: non(doi(p), (.079, .1, .003), (.079, .05, -.03), .034, .036)
     no = lambda p: cau(doi(p), (.08, .066, -.106), (.018, .010, .010))
-    return [L('giay', f, *dx(.14, -.004, .12, -.15, .08), 700, w_hai('chan'), .0032, .7, .6), L('giay', got, *dx(.12, -.008, .09, .0, .07), 160, w_hai('chan'), .003, .7, .4, f), L('da', ban, *dx(.13, .01, .14, -.08, .06), 260, w_hai('chan'), .004, .1, .6, f), L('nhan', no, *dx(.12, .04, .09, -.13, -.08), 100, w_hai('chan'), .0028, .9, .2, f)]
+    return [L('giay', f, *dx(.14, -.004, .12, -.15, .08), 700, w_giay, .0032, .7, .6), L('giay', got, *dx(.12, -.008, .09, .0, .07), 160, w_giay, .003, .7, .4, f), L('da', ban, *dx(.13, .01, .14, -.08, .06), 260, w_giay, .004, .1, .6, f), L('nhan', no, *dx(.12, .04, .09, -.13, -.08), 100, w_giay, .0028, .9, .2, f)]
 
 # ================================================================ tủ đồ đợt hai
 @mon('toc-bui')                                      # búi cao, tóc mai hai bên
@@ -162,7 +160,7 @@ def _():
     vong = lambda p: khoi_vong(p, (0, 1.432, .052), .05, .013, 24)
     f = lambda p: hop(bo_lon(p, vo(p, .010, (.162, .168), 1.085), g, .014, .6), bui(p), .008); return [L('toc', f, (-.26, 1.0, -.26), (.26, 1.57, .27), 2800, w_mot('dau'), .0044, .6, 1.), L('nhan', vong, (-.09, 1.38, -.04), (.09, 1.48, .14), 300, w_mot('dau'), .0035, .7, .5, f)]
 def khoi_vong(p, c, R, r, nghieng=0): q = quay(p, c, x=nghieng); return np.sqrt((np.sqrt(q[:, 0] ** 2 + q[:, 2] ** 2) - R) ** 2 + q[:, 1] ** 2) - r
-@mon('toc-duoi')                                     # đuôi ngựa cao, mái thưa
+@mon('toc-duoi', duoi=[[0, 1.385, .17], [0, 1.36, .315]])                                     # đuôi ngựa cao, mái thưa
 def _():
     g = [lon((a * .8, 62, .206, .024), (a, 44, .224, .025), (a * 1.05, 28, .216, .018), (a * 1.05, 16, .206, .005)) for a in (-40, -22, -4, 14, 34)] + [lon((s * 40, 50, .206, .024), (s * 62, 22, .216, .022), (s * 71, -6, .211, .013), (s * 70, -30, .204, .003)) for s in (-1, 1)]
     g += [lon((a, 2, .204, .03), (a, 28, .214, .034), (a + (180 - a) * .3, 50, .214, .03)) for a in (92, 116, 140, 164, 196, 220, 244, 268)]
@@ -172,7 +170,7 @@ def _():
         for l in d2: d = hop(d, day(p, l, 6), .016)
         return d
     vong = lambda p: khoi_vong(p, (0, 1.388, .182), .036, .013, 62)
-    return [L('toc', f, (-.26, .96, -.26), (.26, 1.5, .39), 3000, w_mot('dau'), .0046, .6, 1.), L('nhan', vong, (-.07, 1.33, .13), (.07, 1.45, .24), 260, w_mot('dau'), .0034, .7, .5, f)]
+    return [L('toc', f, (-.26, .96, -.26), (.26, 1.5, .39), 3000, w_duoi, .0046, .6, 1.), L('nhan', vong, (-.07, 1.33, .13), (.07, 1.45, .24), 260, w_mot('dau'), .0034, .7, .5, f)]
 @mon('toc-xoan')                                     # xoăn bồng
 def _():
     ra = np.random.default_rng(7); ds = []
@@ -195,7 +193,7 @@ def _():
         for x in (-.022, .022): d = hop(d, day(q, [(.215, 1.3, .035, .028), (.268, 1.335, .04 + x, .042), (.315, 1.26, .045 + x * 1.5, .047), (.312, 1.14, .045 + x * 1.4, .036), (.335, 1.05, .04 + x * 2, .005)], 6), .014)
         return d
     vong = lambda p: khoi(quay(doi(p), (.226, 1.305, .036), z=-58), (.032, .011, .032), .01)
-    return [L('toc', f, (-.38, 1.0, -.26), (.38, 1.5, .26), 3200, w_mot('dau'), .0048, .6, 1.), L('nhan', vong, *dx(.28, 1.25, 1.36, -.02, .09), 260, w_mot('dau'), .0036, .7, .5, f)]
+    return [L('toc', f, (-.38, 1.0, -.26), (.38, 1.5, .26), 3200, w_bim, .0048, .6, 1.), L('nhan', vong, *dx(.28, 1.25, 1.36, -.02, .09), 260, w_mot('dau'), .0036, .7, .5, f)]
 
 def ong_ao(p, day_, r, gau, no=.0, het=.93):         # thân áo + hai tay áo, gấu ở độ cao gau
     y = p[:, 1]; d = hop(hop(than(p) - day_, cau(p, (0, .595, .002), (.128 + no, .17, .102 + no)), .03), tay_ao(p, r, het), .03); return tru(giao(d, gau - y, .012), non(p, (0, .985, .012), (0, 1.2, .012), .058, .058), .01)
@@ -207,7 +205,7 @@ def sao(p, c, R, day_=.008):                         # ngôi sao năm cánh dán
 @mon('ao-thun', tay='tay-tran')
 def _():
     ao = lambda p: ong_ao(p, .017, (.06, .06, .06), .545, .004, -.35); hinh = lambda p: tam_ao(p, ao, .0035, sao(p, (0, .84), .05)); c = che_cung(ao); C = lambda *a, **k: L(*a, che=c, **k)
-    return [L('chinh', ao, *dx(.3, .52, 1.0, -.14, .14), 1500, W_AO, .0044), C('nhan', vong_co_thun, *dx(.09, .93, 1.0, -.08, .1), 300, W_AO, vox=.003), C('phu', hinh, *dx(.07, .78, .9, -.14, -.05), 220, W_AO, vox=.0028)]
+    return [L('chinh', ao, *dx(.3, .52, 1.0, -.14, .14), 1500, W_AO, .0044, vuong=True), C('nhan', vong_co_thun, *dx(.09, .93, 1.0, -.08, .1), 300, W_AO, vox=.003), C('phu', hinh, *dx(.07, .78, .9, -.14, -.05), 220, W_AO, vox=.0028)]
 vong_co_thun = lambda p: vong_co(p, .062, .955, .978, .005, .5)
 def tam_ao(p, ao, day_, vung, mep=.003): return giao(ao(p) - day_, vung, mep)
 @mon('hoodie', tay='ban-tay')
@@ -215,21 +213,21 @@ def _():
     ao = lambda p: ong_ao(p, .026, (.066, .062, .056), .56, .02, .86); mu = lambda p: tru(day(doi(p), [(0, .945, -.094, .015), (.055, .962, -.074, .023), (.092, .985, -.005, .032), (.07, .995, .075, .042), (0, .975, .115, .05)], 6), non(p, (0, .97, .012), (0, 1.2, .0), .055, .07), .01)
     tui = lambda p: tam_ao(p, ao, .007, np.maximum(np.maximum(np.abs(p[:, 0]) - .085 + np.maximum(p[:, 1] - .64, 0) * .55, np.abs(p[:, 1] - .655) - .042), p[:, 2] + .02), .005); gau = lambda p: dai_gau(p, .028, .545, .575, .02); ct = lambda p: co_tay(p, .048, .157)
     d1 = lambda p: day(doi(p), [(.03, .945, -.108, .0045), (.034, .90, -.125, .0045), (.031, .845, -.126, .0045), (.031, .835, -.126, .0075)], 4); c = che_cung(ao, mu); C = lambda *a, **k: L(*a, che=c, **k)
-    return [L('chinh', ao, *dx(.34, .53, 1.0, -.16, .16), 2000, W_AO, .0045), C('chinh', mu, *dx(.15, .9, 1.06, -.14, .19), 900, W_AO, vox=.0042), C('chinh2', tui, *dx(.11, .59, .72, -.16, -.03), 260, W_AO, vox=.0032), C('chinh2', gau, *dx(.18, .53, .59, -.16, .16), 320, W_AO, vox=.0036), C('chinh2', ct, *dx(.34, .6, .72, -.08, .08), 300, w_tay, vox=.0034), C('nhan', d1, *dx(.06, .8, .97, -.15, -.08), 260, W_AO, vox=.0024, bong=.3)]
+    return [L('chinh', ao, *dx(.36, .5, 1.0, -.16, .16), 2000, W_AO, .0045, vuong=True), C('chinh', mu, *dx(.15, .9, 1.06, -.14, .19), 900, W_AO, vox=.0042), C('chinh2', tui, *dx(.11, .59, .72, -.16, -.03), 260, W_AO, vox=.0032), C('chinh2', gau, *dx(.18, .53, .59, -.16, .16), 320, W_AO, vox=.0036), C('chinh2', ct, *dx(.36, .56, .72, -.08, .08), 300, w_tay, vox=.0034), C('nhan', d1, *dx(.06, .8, .97, -.15, -.08), 260, W_AO, vox=.0024, bong=.3)]
 @mon('khoac', tay='ban-tay')                         # áo khoác bóng chày: thân một màu, tay một màu
 def _():
     mo = lambda p: np.maximum(np.abs(p[:, 0]) - .022 - np.maximum(p[:, 1] - .80, 0) * .22, p[:, 2] + .01)
     ao = lambda p: tru(tru(giao(hop(than(p) - .026, cau(p, (0, .595, .002), (.148, .17, .122)), .03), .56 - p[:, 1], .01), non(p, (0, .985, .012), (0, 1.2, .012), .06, .06), .01), mo(p), .005); ta = lambda p: tay_ao(p, (.066, .061, .055), .86)
     trong = lambda p: giao(giao(than(p) - .011, np.maximum(np.abs(p[:, 0]) - .08, p[:, 2] + .01), .004), .6 - p[:, 1], .004); gau = lambda p: tru(dai_gau(p, .028, .545, .577, .02), mo(p), .003); ct = lambda p: co_tay(p, .047, .157); cv = lambda p: tru(vong_co(p, .068, .965, .995, .007, .35), np.maximum(np.abs(p[:, 0]) - .03, p[:, 2]), .004)
     vien = lambda p: tam_ao(p, lambda q: than(q) - .027, .002, np.maximum(np.maximum(np.abs(np.abs(p[:, 0]) - .024 - np.maximum(p[:, 1] - .80, 0) * .22) - .0035, p[:, 2] + .01), np.abs(p[:, 1] - .76) - .185), .002); hieu = lambda p: tam_ao(p, lambda q: than(q) - .026, .005, sao(p, (-.075, .875), .032)); c = che_cung(ao, ta); C = lambda *a, **k: L(*a, che=c, **k)
-    return [L('chinh', ao, *dx(.18, .53, 1.03, -.16, .16), 1500, W_AO, .0044, .1), C('phu', ta, *dx(.34, .62, 1.02, -.09, .09), 1200, W_AO, vox=.0044, bong=.12), C('trang', trong, *dx(.1, .59, 1.0, -.13, 0), 240, W_AO, vox=.004), C('nhan', gau, *dx(.18, .53, .59, -.16, .16), 320, W_AO, vox=.0036), C('nhan', ct, *dx(.34, .6, .72, -.08, .08), 300, w_tay, vox=.0034), C('nhan', cv, *dx(.11, .94, 1.02, -.1, .12), 320, W_AO, vox=.0032), C('vang', vien, *dx(.09, .57, .95, -.16, -.03), 240, W_AO, vox=.0026, bong=.8), C('nhan', hieu, (-.12, .82, -.16), (-.03, .92, -.04), 120, W_AO, vox=.0026)]
+    return [L('chinh', ao, *dx(.18, .53, 1.03, -.16, .16), 1500, W_AO, .0044, .1, vuong=True), C('phu', ta, *dx(.36, .59, 1.02, -.09, .09), 1200, W_AO, vox=.0044, bong=.12, vuong=True), C('trang', trong, *dx(.1, .59, 1.0, -.13, 0), 240, W_AO, vox=.004), C('nhan', gau, *dx(.18, .53, .59, -.16, .16), 320, W_AO, vox=.0036), C('nhan', ct, *dx(.36, .56, .72, -.08, .08), 300, w_tay, vox=.0034), C('nhan', cv, *dx(.11, .94, 1.02, -.1, .12), 320, W_AO, vox=.0032), C('vang', vien, *dx(.09, .57, .95, -.16, -.03), 240, W_AO, vox=.0026, bong=.8), C('nhan', hieu, (-.12, .82, -.16), (-.03, .92, -.04), 120, W_AO, vox=.0026)]
 @mon('ao-len', tay='ban-tay')                        # len cổ lọ, hai sọc ngực
 def _():
     van = lambda p: .0016 * np.cos(np.arctan2(p[:, 0], p[:, 2]) * 34)
     ao = lambda p: ong_ao(p, .021, (.061, .057, .051), .555, .012, .88); soc = lambda y0: (lambda p: tam_ao(p, ao, .0028, np.abs(p[:, 1] - y0) - .011, .002)); cl = lambda p: vong_co(p, .06, .955, 1.02, .011, .12) - van(p); gau = lambda p: dai_gau(p, .023, .54, .572, .012) - van(p); ct = lambda p: co_tay(p, .044, .157); c = che_cung(ao); C = lambda *a, **k: L(*a, che=c, **k)
     gh = lambda f: (lambda p: np.maximum(f(p), np.abs(p[:, 0]) - .118))
-    return [L('chinh', ao, *dx(.34, .53, 1.0, -.15, .15), 1900, W_AO, .0045), C('nhan', gh(soc(.862)), *dx(.14, .84, .89, -.15, .15), 300, W_AO, vox=.0034), C('phu', gh(soc(.828)), *dx(.14, .81, .85, -.15, .15), 300, W_AO, vox=.0034), C('chinh', cl, *dx(.1, .93, 1.04, -.1, .12), 700, W_AO, vox=.0034), C('chinh2', gau, *dx(.17, .52, .59, -.15, .15), 400, W_AO, vox=.0036), C('chinh2', ct, *dx(.34, .6, .72, -.08, .08), 300, w_tay, vox=.0034)]
-@mon('ao-dai', tay='ban-tay')
+    return [L('chinh', ao, *dx(.36, .5, 1.0, -.15, .15), 1900, W_AO, .0045, vuong=True), C('nhan', gh(soc(.862)), *dx(.14, .84, .89, -.15, .15), 300, W_AO, vox=.0034), C('phu', gh(soc(.828)), *dx(.14, .81, .85, -.15, .15), 300, W_AO, vox=.0034), C('chinh', cl, *dx(.1, .93, 1.04, -.1, .12), 700, W_AO, vox=.0034), C('chinh2', gau, *dx(.17, .52, .59, -.15, .15), 400, W_AO, vox=.0036), C('chinh2', ct, *dx(.36, .56, .72, -.08, .08), 300, w_tay, vox=.0034)]
+@mon('ao-dai', tay='ban-tay', vay=True, chung=.03)
 def _():
     ao = lambda p: tru(giao(hop(than(p) - .010, tay_ao(p, (.05, .044, .042), .97), .025), .66 - p[:, 1], .006), non(p, (0, .985, .012), (0, 1.2, .012), .055, .055), .008)
     def ta(p):                                       # hai tà trước sau, xẻ hai bên
@@ -244,30 +242,30 @@ def _():
             return d
         return g
     h1 = hoa([(-.055, .27, .03), (.02, .22, .034), (.075, .28, .022), (-.012, .33, .02), (-.085, .2, .02), (.045, .37, .014)], ta); h2 = hoa([(-.062, .90, .02), (-.03, .865, .015), (-.085, .855, .013)], ao); nut = lambda p: np.minimum.reduce([cau(p, (x, y, mat_z(ao, x, y) - .002), .0058) for x, y in ((.0, .962), (.028, .945), (.055, .925), (.078, .9))]); c = che_cung(ao); C = lambda *a, **k: L(*a, che=c, **k)
-    return [L('chinh', ao, *dx(.33, .64, 1.02, -.13, .13), 1700, W_AO, .0042, .2), L('chinh', ta, *dx(.18, .13, .72, -.16, .16), 1500, lambda p: w_vay(p, .62, .28), .0044, .2), C('chinh2', cv, *dx(.08, .94, 1.03, -.08, .09), 320, W_AO, vox=.0028, bong=.2), L('nhan', h1, *dx(.13, .17, .41, -.17, -.05), 620, lambda p: w_vay(p, .62, .28), .0026, .4), C('nhan', h2, (-.12, .82, -.14), (0, .94, -.05), 260, W_AO, vox=.0022, bong=.4), C('vang', nut, *dx(.1, .88, .98, -.13, -.03), 160, W_AO, vox=.0022, bong=.9)]
+    return [L('chinh', ao, *dx(.35, .59, 1.02, -.13, .13), 1700, W_AO, .0042, .2, vuong=True), L('chinh', ta, *dx(.18, .13, .72, -.16, .16), 1500, lambda p: w_vay(p, .69, .36, True), .0044, .2, vuong=True), C('chinh2', cv, *dx(.08, .94, 1.03, -.08, .09), 320, W_AO, vox=.0028, bong=.2), L('nhan', h1, *dx(.13, .17, .41, -.17, -.05), 620, lambda p: w_vay(p, .69, .36, True), .0026, .4), C('nhan', h2, (-.12, .82, -.14), (0, .94, -.05), 260, W_AO, vox=.0022, bong=.4), C('vang', nut, *dx(.1, .88, .98, -.13, -.03), 160, W_AO, vox=.0022, bong=.9)]
 
 def chan_quan(p, r, het): return giao(hop(cau(p, (0, .622, .004), (.128, .095, .104)), chan(p, r), .03), het - p[:, 1], .005)
 @mon('jean')
 def _():
-    f = lambda p: chan_quan(p, (.08, .067, .06), .085); g = lambda p: np.maximum(np.maximum(chan(p, (.08, .072, .068)), -(chan(p, (.08, .072, .068)) + .012)), np.abs(p[:, 1] - .092) - .017) - .003; return [L('quan', f, *dx(.17, .07, .72, -.13, .13), 1300, w_chan, .0045, .05), L('quan2', g, *dx(.17, .06, .13, -.1, .1), 500, w_chan, .0036, .05, 1., f)]
+    f = lambda p: chan_quan(p, (.08, .067, .06), .085); g = lambda p: np.maximum(np.maximum(chan(p, (.08, .072, .068)), -(chan(p, (.08, .072, .068)) + .012)), np.abs(p[:, 1] - .092) - .017) - .003; return [L('quan', f, *dx(.17, .07, .72, -.13, .13), 1300, w_chan, .0045, .05, vuong=True), L('quan2', g, *dx(.17, .06, .13, -.1, .1), 500, w_chan, .0036, .05, 1., f)]
 @mon('quan-ngan', chan=True)
 def _():
-    f = lambda p: giao(hop(cau(p, (0, .622, .004), (.13, .095, .106)), non(doi(p), (.07, .56, 0), (.082, .33, 0), .082, .078), .025), .365 - p[:, 1], .006); g = lambda p: np.maximum(np.abs(non(doi(p), (.07, .56, 0), (.082, .33, 0), .082, .078) - .002) - .004, np.abs(p[:, 1] - .374) - .012) - .002; return [L('quan', f, *dx(.18, .35, .72, -.13, .13), 1000, w_chan, .0045, .05), L('quan2', g, *dx(.19, .34, .4, -.1, .1), 420, w_chan, .0036, .05, 1., f)]
-@mon('vay-xep', chan=True)
+    f = lambda p: giao(hop(cau(p, (0, .622, .004), (.13, .095, .106)), non(doi(p), (.07, .56, 0), (.082, .33, 0), .082, .078), .025), .365 - p[:, 1], .006); g = lambda p: np.maximum(np.abs(non(doi(p), (.07, .56, 0), (.082, .33, 0), .082, .078) - .002) - .004, np.abs(p[:, 1] - .374) - .012) - .002; return [L('quan', f, *dx(.18, .35, .72, -.13, .13), 1000, w_chan, .0045, .05, vuong=True), L('quan2', g, *dx(.19, .34, .4, -.1, .1), 420, w_chan, .0036, .05, 1., f)]
+@mon('vay-xep', chan=True, vay=True, chung=.26)
 def _():
     def f(p):
         y = p[:, 1]; t = np.clip((.70 - y) / .27, 0, 1); a = np.arctan2(p[:, 0], p[:, 2]) * 18 / (2 * np.pi); rang = np.abs((a % 1) - .5) * 2; d = (np.sqrt(p[:, 0] ** 2 + (p[:, 2] / .92) ** 2) - (.150 + .082 * t) - (rang - .5) * .02 * t) * .72; d = np.maximum(d, -(d + .012 + .02 * (1 - t))); return giao(giao(d, .43 - y, .004), y - .70, .006)
-    s = lambda p: np.maximum(f(p) - .0022, np.abs(p[:, 1] - .455) - .007); return [L('quan', f, *dx(.27, .41, .72, -.25, .25), 1900, lambda p: w_vay(p, .62, .40), .0046, .05), L('quan2', s, *dx(.27, .44, .47, -.25, .25), 700, lambda p: w_vay(p, .62, .40), .0036, .05, .6, f)]
+    s = lambda p: np.maximum(f(p) - .0022, np.abs(p[:, 1] - .455) - .007); return [L('quan', f, *dx(.27, .41, .72, -.25, .25), 1900, lambda p: w_vay(p, .69, .50), .0046, .05), L('quan2', s, *dx(.27, .44, .47, -.25, .25), 700, lambda p: w_vay(p, .69, .50), .0036, .05, .6, f)]
 @mon('sneaker')
 def _():
     f = lambda p: giao(hop(giay_dang(p, .004)[1] - .004, non(doi(p), (.078, .06, .008), (.078, .102, .010), .05, .047), .01), .022 - p[:, 1], .004); de = lambda p: giao(giao(giay_dang(p, .008)[1] - .009, p[:, 1] - .029, .005), .001 - p[:, 1], .004); mui = lambda p: np.maximum(f(p) - .004, np.maximum(p[:, 2] + .102, p[:, 1] - .052)) - .001
     day_ = lambda p: np.minimum.reduce([giao(f(p) - .006, np.maximum(np.maximum(np.abs(p[:, 2] + z) - .0045, np.abs(doi(p)[:, 0] - .08) - .021), .06 - p[:, 1]), .003) for z in (.038, .055, .072)]); soc = lambda p: np.maximum(f(p) - .003, np.maximum(np.abs(p[:, 2] + .004 + (p[:, 1] - .05) * .7) - .008, .03 - p[:, 1])) - .001
-    return [L('giay', f, *dx(.16, .01, .12, -.16, .09), 800, w_hai('chan'), .0036, .15, .6), L('trang', de, *dx(.16, -.006, .045, -.17, .09), 420, w_hai('chan'), .0036, .1, .3, f), L('trang', mui, *dx(.16, .015, .07, -.17, -.09), 220, w_hai('chan'), .003, .15, .3, f), L('trang', day_, *dx(.12, .05, .12, -.1, -.02), 300, w_hai('chan'), .0024, .1, .3, f), L('giay2', soc, *dx(.16, .02, .11, -.04, .05), 220, w_hai('chan'), .003, .2, .3, f)]
+    return [L('giay', f, *dx(.16, .01, .12, -.16, .09), 800, w_giay, .0036, .15, .6), L('trang', de, *dx(.16, -.006, .045, -.17, .09), 420, w_giay, .0036, .1, .3, f), L('trang', mui, *dx(.16, .015, .07, -.17, -.09), 220, w_giay, .003, .15, .3, f), L('trang', day_, *dx(.12, .05, .12, -.1, -.02), 300, w_giay, .0024, .1, .3, f), L('giay2', soc, *dx(.16, .02, .11, -.04, .05), 220, w_giay, .003, .2, .3, f)]
 @mon('bot')
 def _():
     f = lambda p: giao(tru(hop(giay_dang(p, .002)[1] - .002, non(doi(p), (.078, .06, .008), (.077, .2, .006), .05, .053), .02), non(doi(p), (.077, .195, .006), (.077, .3, .006), .046, .05), .004), .014 - p[:, 1], .003); g = lambda p: np.maximum(np.abs(non(doi(p), (.078, .06, .008), (.077, .2, .006), .05, .053) - .002) - .005, np.abs(p[:, 1] - .2) - .012) - .003; de = lambda p: giao(giao(giay_dang(p, .005)[1] - .005, p[:, 1] - .018, .003), .001 - p[:, 1], .002)
-    return [L('giay', f, *dx(.15, 0, .26, -.15, .09), 1000, w_bot, .0038, .7, .6), L('giay2', g, *dx(.15, .17, .23, -.07, .08), 340, w_bot, .0034, .3, .4, f), L('den', de, *dx(.15, -.006, .035, -.16, .09), 260, w_hai('chan'), .0036, .2, .4, f)]
-def w_bot(p): W = np.zeros((len(p), len(XUONG)), F); k = muot(.07, .13, p[:, 1]); P_ = p[:, 0] > 0; W[P_, SO['chanP']] = (1 - k)[P_]; W[P_, SO['goiP']] = k[P_]; W[~P_, SO['chanT']] = (1 - k)[~P_]; W[~P_, SO['goiT']] = k[~P_]; return W
+    return [L('giay', f, *dx(.15, 0, .26, -.15, .09), 1000, w_bot, .0038, .7, .6), L('giay2', g, *dx(.15, .17, .23, -.07, .08), 340, w_bot, .0034, .3, .4, f), L('den', de, *dx(.15, -.006, .035, -.16, .09), 260, w_giay, .0036, .2, .4, f)]
+def w_bot(p): W = np.zeros((len(p), len(XUONG)), F); k = muot(.07, .13, p[:, 1]); P_ = p[:, 0] > 0; W = w_giay(p) * (1 - k)[:, None]; W[P_, SO['goiP']] += k[P_]; W[~P_, SO['goiT']] += k[~P_]; return W
 
 # ---------------------------------------------------------------- đồ kèm (gắn vào đầu)
 DAU = w_mot('dau')
@@ -293,4 +291,6 @@ def _():
     f = lambda p: hop(b(p), tai_(1)(p), .008); return [L('den', f, *dx(.25, 1.18, 1.62, -.06, .04), 1100, DAU, .0038, .3), L('nhan', tai_(.62), *dx(.25, 1.42, 1.6, -.06, .0), 240, DAU, .0032, .1, .3, f)]
 
 if __name__ == '__main__':
-    for t in sys.argv[sys.argv.index('--') + 1:]: f, meta = MON[t]; NHE[:] = 1., 1.; ghi(t, f(), RA, dict(meta, id=t, dau=int(t == 'dau' or t.startswith('toc-') or t in ('kinh', 'no-toc', 'mu-noi', 'mu-gac', 'tai-meo')))); NHE[:] = .36, 1.3; ghi(t + '.nhe', f(), RA, dict(meta, id=t, dau=int(t == 'dau' or t.startswith('toc-') or t in ('kinh', 'no-toc', 'mu-noi', 'mu-gac', 'tai-meo'))))
+    for t in sys.argv[sys.argv.index('--') + 1:]:
+        if t == 'xuong': ghi_xuong(os.path.join(O_DAY, '..', 'game', 'xuong.js')); print('XONG xuong'); continue
+        f, meta = MON[t]; NHE[:] = 1., 1.; ghi(t, f(), RA, dict(meta, id=t, dau=int(t == 'dau' or t.startswith('toc-') or t in ('kinh', 'no-toc', 'mu-noi', 'mu-gac', 'tai-meo')))); NHE[:] = .36, 1.3; ghi(t + '.nhe', f(), RA, dict(meta, id=t, dau=int(t == 'dau' or t.startswith('toc-') or t in ('kinh', 'no-toc', 'mu-noi', 'mu-gac', 'tai-meo'))))

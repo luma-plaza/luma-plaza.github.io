@@ -2,13 +2,10 @@
  * taoNguoi(DANG[i]) → {nhom, buoc(dt, tốc độ), lam(cử chỉ), mac(dáng), mat(biểu cảm), dang}. Mặt nhìn về -z. Cử chỉ: 'vay' vẫy, 'cui' cúi chào, 'nhay' nhún nhảy.
  * Mặt vẽ bằng canvas, 4 ô: 0 thường, 1 nhắm, 2 cười, 3 ngạc nhiên. Da mặt nằm luôn trong ảnh nên không có mép dán. */
 import * as THREE from 'three';
-import P from './loi.js';
+import { CHAN, DAU, CO } from './xuong.js';
+import { taoKhung, taoDongTac, DAI } from './dong-tac.js';
 
-const XUONG = [['hong', null, 0, .60, 0], ['lung', 'hong', 0, .70, 0], ['nguc', 'lung', 0, .82, 0], ['dau', 'nguc', 0, 1.03, .005],
-  ['vaiT', 'nguc', -.140, .938, 0], ['khuT', 'vaiT', -.212, .775, 0], ['tayT', 'khuT', -.281, .622, 0], ['vaiP', 'nguc', .140, .938, 0], ['khuP', 'vaiP', .212, .775, 0], ['tayP', 'khuP', .281, .622, 0],
-  ['duiT', 'hong', -.068, .575, 0], ['goiT', 'duiT', -.074, .335, 0], ['chanT', 'goiT', -.078, .08, .008], ['duiP', 'hong', .068, .575, 0], ['goiP', 'duiP', .074, .335, 0], ['chanP', 'goiP', .078, .08, .008]];      // trùng với pho/tools/nan_khoi.py
-const CHAN = 1.13, DAU = .82, CO = 1.045; const ha = y => y < .08 ? y : y < .56 ? .08 + (y - .08) * CHAN : y + .48 * (CHAN - 1); for (const x of XUONG) x[3] = ha(x[3]);      // như ha() ở nan_khoi.py
-const HONG = XUONG[0][3], NGHIENG = .2, TAU = Math.PI * 2, SLOT = ['da', 'toc', 'chinh', 'phu', 'nhan', 'quan', 'giay', 'trang', 'den', 'vang', 'dau', 'toc2', 'chinh2', 'quan2', 'giay2'];
+const TAU = Math.PI * 2, SLOT = ['da', 'toc', 'chinh', 'phu', 'nhan', 'quan', 'giay', 'trang', 'den', 'vang', 'dau', 'toc2', 'chinh2', 'quan2', 'giay2'];
 
 /* toc, ao, quan, giay: tên món; kem: đồ kèm; còn lại là màu. mat: kiểu mặt 'nam' | 'nu'; mauMat: màu mắt */
 export const DANG = [
@@ -24,7 +21,7 @@ export const GACCONG = { id: 'gac-cong', mat: 'nam', toc: 'toc-ngan', ao: 'vest'
 /* ---------- món: tải một lần, dùng chung ---------- */
 const kho = new Map(), GOC = new URL('../nguoi/', import.meta.url);
 function tai(ten) {
-  if (!kho.has(ten)) kho.set(ten, fetch(new URL(ten + '.bin?v=1', GOC)).then(r => { if (!r.ok) throw new Error(ten); return r.arrayBuffer(); }).then(b => {
+  if (!kho.has(ten)) kho.set(ten, fetch(new URL(ten + '.bin?v=2', GOC)).then(r => { if (!r.ok) throw new Error(ten); return r.arrayBuffer(); }).then(b => {
     const n0 = new DataView(b).getUint32(0, true), d = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n0))), n = d.n; let o = 4 + n0; const lay = (K, k) => { const a = new K(b, o, k); o += a.byteLength; return a; };
     d.pos = lay(Int16Array, n * 3); o = (o + 3) & ~3; o += 0; d.nor = lay(Int8Array, n * 4); d.mau = lay(Uint8Array, n * 4); d.xi = lay(Uint8Array, n * 4); d.xw = lay(Uint8Array, n * 4); d.idx = lay(Uint16Array, d.t * 3); return d;
   }).catch(e => { kho.delete(ten); throw e; }));
@@ -99,47 +96,15 @@ function vatLieu(net) {
   m.customProgramCacheKey = () => 'nguoi-luma'; return m;
 }
 
-const lam = (a, b, t) => a + (b - a) * t;
 export function taoNguoi(d, { net = 256, nhe = false } = {}) {
-  const nhom = new THREE.Group(), B = {}, goc = {}, ds = XUONG.map(([t, cha, x, y, z]) => { const b = new THREE.Bone(); goc[t] = [x, y, z]; b.position.set(x, y, z); if (cha) { b.position.x -= goc[cha][0]; b.position.y -= goc[cha][1]; b.position.z -= goc[cha][2]; B[cha].add(b); } B[t] = b; return b; });
-  let luoi = null, luot = 0; const VL = vatLieu(), U = VL.userData.u; nhom.add(ds[0]);
+  const nhom = new THREE.Group(), { B, ds, khung, datToc } = taoKhung(), VL = vatLieu(), U = VL.userData.u, tt = { nu: d.mat === 'nu', vay: false, duoi: false }, dt_ = taoDongTac(nhom, B, tt); let luoi = null, luot = 0, t = 0, matO = 0, matHet = 0, chop = 1 + Math.random() * 3; nhom.add(ds[0]);
   const mac = async moi => {
-    const l = ++luot; ra.dang = moi; const g = await hinh(moi, nhe); if (l !== luot) { g.dispose(); return false; }
+    const l = ++luot, duoi = nhe ? '.nhe' : ''; ra.dang = moi; const [g, ao, quan, toc] = await Promise.all([hinh(moi, nhe), tai(moi.ao + duoi), moi.quan ? tai(moi.quan + duoi) : null, tai(moi.toc + duoi)]); if (l !== luot) { g.dispose(); return false; }
     const khoa = [moi.mat, moi.da, moi.mauToc, moi.mauMat].join(); if (khoa !== ra.khoaMat) { if (U.anhMat.value) U.anhMat.value.dispose(); U.anhMat.value = veMat(moi, net); ra.khoaMat = khoa; }
     if (luoi) { luoi.geometry.dispose(); luoi.geometry = g; } else { luoi = new THREE.SkinnedMesh(g, VL); luoi.frustumCulled = false; nhom.add(luoi); luoi.bind(khung, new THREE.Matrix4()); }
-    nhom.userData.vay = !!(await tai(moi.ao + (nhe ? '.nhe' : ''))).chan; return true;
+    datToc(...(toc.duoi || [])); tt.duoi = !!toc.duoi; tt.nu = moi.mat === 'nu'; const vai_ = ao.chung != null ? ao : ao.quan !== false && quan && quan.vay ? quan : null; tt.vay = !!vai_; tt.chung = vai_ ? vai_.chung : 0; tt.dai = ao.quan === false; return true;
   };
-  for (const b of ds) b.updateMatrixWorld(true); ds[0].updateMatrixWorld(true); const khung = new THREE.Skeleton(ds);
-  let pha = Math.random() * 6, t = Math.random() * 9, di = 0, chay = 0, cu = null, cuT = 0, ho = 0, nhun = 0, chanCu = 1;
-  const DAI = { vay: 1.9, cui: 1.7, nhay: 4.2 };
-  let matO = 0, matHet = 0, chop = 2 + Math.random() * 3;
-  const ra = { nhom, B, dang: d, mac, VL, mat(o, giay = 1.6) { matO = o; matHet = t + giay; }, bo() { luot++; if (luoi) luoi.geometry.dispose(); if (U.anhMat.value) U.anhMat.value.dispose(); VL.dispose(); }, onBuoc: null, get cuChi() { return cu; }, lam(x) { cu = x; cuT = 0; if (x) ra.mat(2, DAI[x] + .3); },
-    buoc(dt, v) {
-      t += dt; const k = 1 - Math.exp(-dt * 10); di = lam(di, P.kep(v / 1.4, 0, 1), k); chay = lam(chay, P.kep((v - P.DI) / (P.CHAY - P.DI), 0, 1), k);
-      pha += v * dt * Math.PI / lam(.5, 1.08, chay); const s = Math.sin(pha), c = Math.cos(pha), nu = ra.dang.mat === 'nu', sang = c > 0 ? 1 : -1; if (sang !== chanCu) { chanCu = sang; if (di > .5 && ra.onBuoc) ra.onBuoc(chay); }
-      if (cu) { cuT += dt; if (cuT > DAI[cu] || (v > .8 && cu !== 'vay')) cu = null; } ho = lam(ho, cu ? 1 : 0, 1 - Math.exp(-dt * 9));
-      const A = lam(nu ? .44 : .46, nhom.userData.vay ? .66 : .86, chay) * di, tho = Math.sin(t * 1.7) * (1 - di), dung = 1 - di;
-      const dau = B.dau.rotation, hong = B.hong, lung = B.lung.rotation, nguc = B.nguc.rotation;
-      hong.position.y = HONG + (Math.abs(c) - .5) * lam(.03, .06, chay) * di + tho * .002 - .012 * di; hong.position.x = s * .014 * di + Math.sin(t * .6) * .012 * dung;
-      hong.rotation.set(-lam(.03, .16, chay) * di, s * lam(.1, .16, chay) * di, c * (nu ? .07 : .035) * di + Math.sin(t * .6) * .025 * dung);
-      lung.set(-lam(.02, .1, chay) * di + tho * .006, -s * .1 * di, -hong.rotation.z * .7); nguc.set(-lam(.01, .06, chay) * di + tho * .014, -s * .14 * di, -hong.rotation.z * .4); dau.set(lam(.03, .22, chay) * di + Math.sin(t * .5) * .03 * dung, s * .08 * di + Math.sin(t * .37) * .16 * dung, 0);
-      for (const [q, e] of [['T', 1], ['P', -1]]) {
-        const a = s * e, b = c * e, nang = Math.max(0, b);                                // nang: chân đang đưa về trước
-        B['dui' + q].rotation.set(a * A + lam(.03, .2, chay) * di - hong.rotation.x, 0, (e > 0 ? -1 : 1) * .02 * dung - hong.rotation.z);
-        B['goi' + q].rotation.x = -(nang * lam(.95, 1.75, chay) + lam(.08, .3, chay)) * di - .02 * dung;
-        B['chan' + q].rotation.x = (Math.max(0, a) * .22 - Math.max(0, -a) * lam(.3, .55, chay)) * di;
-        const ng = e > 0 ? -1 : 1; B['vai' + q].rotation.set(-a * lam(.42, .95, chay) * di + .04 * dung, 0, ng * (lam(.09, .16, chay) + tho * .012)); B['khu' + q].rotation.set(lam(.16, lam(.28, 1.45, chay), di), 0, 0);
-      }
-      if (ho > .01) {                                                                      // cử chỉ chồng lên dáng đứng hoặc đi
-        const u = ra.cuCuoi = cu || ra.cuCuoi, vp = B.vaiP.rotation, kp = B.khuP.rotation, vt = B.vaiT.rotation, kt = B.khuT.rotation;
-        if (u === 'vay') { vp.set(lam(vp.x, .3, ho), 0, lam(vp.z, 2.05, ho)); kp.set(lam(kp.x, .25, ho), 0, ho * (.5 + Math.sin(cuT * 11) * .4)); dau.z = -.1 * ho; }
-        if (u === 'cui') { const g = Math.sin(P.kep(cuT / DAI.cui, 0, 1) * Math.PI) * ho; lung.x -= .5 * g; nguc.x -= .28 * g; dau.x -= .15 * g; vp.set(lam(vp.x, .75, g), -.5 * g, lam(vp.z, -.25, g)); kp.x = lam(kp.x, 1.7, g); }
-        if (u === 'nhay') { const n = cuT * 7.4, h = Math.sin(n); hong.position.x += h * .05 * ho; hong.position.y -= (.03 + .03 * Math.cos(n * 2)) * ho; hong.rotation.z += h * .12 * ho; nguc.z -= h * .16 * ho; dau.z += h * .1 * ho; nguc.y += Math.sin(n / 2) * .3 * ho;
-          vp.set(lam(vp.x, .7 + h * .35, ho), 0, lam(vp.z, .5, ho)); kp.x = lam(kp.x, 1.7, ho); vt.set(lam(vt.x, .7 - h * .35, ho), 0, lam(vt.z, -.5, ho)); kt.x = lam(kt.x, 1.7, ho);
-          for (const q of ['T', 'P']) { B['dui' + q].rotation.x += .16 * ho; B['goi' + q].rotation.x -= .3 * ho; B['chan' + q].rotation.x += .14 * ho; B['dui' + q].rotation.z -= h * .12 * ho; } }
-      }
-      B.vaiP.rotation.z -= NGHIENG; B.vaiT.rotation.z += NGHIENG;                        // hình nặn dang tay chữ A, thả xuống khi đứng
-      if (t > chop + .13) chop = t + 1.8 + Math.random() * 3.6; if (t > matHet) matO = 0; const o = matO || (t > chop ? 1 : 0); U.oMat.value.set(o & 1, o >> 1);
-    } };
+  const ra = { nhom, B, dang: d, mac, VL, dongTac: dt_, get onBuoc() { return dt_.onBuoc; }, set onBuoc(f) { dt_.onBuoc = f; }, get cuChi() { return dt_.cu; }, mat(o, giay = 1.6) { matO = o; matHet = t + giay; }, lam(x) { dt_.lam(x); if (x) ra.mat(2, DAI[x] + .2); }, bo() { luot++; if (luoi) luoi.geometry.dispose(); if (U.anhMat.value) U.anhMat.value.dispose(); VL.dispose(); },
+    buoc(dt, v) { t += dt; dt_.buoc(dt, v); if (t > chop + .13) chop = t + 1.8 + Math.random() * 3.6; if (t > matHet) matO = 0; const o = matO || (t > chop ? 1 : 0); U.oMat.value.set(o & 1, o >> 1); } };
   ra.xong = mac(d); return ra;
 }
