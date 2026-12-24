@@ -1,7 +1,7 @@
 /* Kiểm xương và động tác nhân vật Phố LUMA (không cần trình duyệt). Chạy: node pho/selftest-dong-tac.mjs */
 import { register, createRequire } from 'node:module'; import fs from 'node:fs';
 const goc = new URL('../', import.meta.url).href;
-register('data:text/javascript,' + encodeURIComponent(`export const resolve=(s,c,n)=>s==='three'?{url:${JSON.stringify(goc + 'vendor/three.module.min.js')},shortCircuit:true,format:'module'}:n(s,c);export const load=async(u,c,n)=>u.startsWith(${JSON.stringify(goc)})&&u.endsWith('.js')&&!u.includes('/core/')?{format:'module',shortCircuit:true,source:(await import('node:fs')).readFileSync(new URL(u))}:n(u,c);`));
+register('data:text/javascript,' + encodeURIComponent(`export const resolve=(s,c,n)=>s==='three'?{url:${JSON.stringify(goc.replace(/world\/$/, 'chung/') + 'vendor/three.module.min.js')},shortCircuit:true,format:'module'}:n(s,c);export const load=async(u,c,n)=>u.startsWith(${JSON.stringify(goc)})&&u.endsWith('.js')&&!u.includes('/core/')?{format:'module',shortCircuit:true,source:(await import('node:fs')).readFileSync(new URL(u))}:n(u,c);`));
 globalThis.window = { PhoDi: createRequire(import.meta.url)('./core/di.js') }; const P = window.PhoDi;
 const THREE = await import('three'), { taoKhung, taoDongTac, DAI } = await import('./game/dong-tac.js'), { XUONG } = await import('./game/xuong.js');
 let hat = 7; Math.random = () => (hat = hat * 16807 % 2147483647) / 2147483647;
