@@ -13,11 +13,11 @@ export function taoBanDo(cha, { toi, vaoNoi, tieng }) {
   const e = document.createElement('div'); e.id = 'banDo'; e.hidden = true; e.setAttribute('role', 'dialog'); e.setAttribute('aria-label', 'Bản đồ'); cha.appendChild(e);
   const B = P.BAN; let on = false;
   /* z từ khách sạn (trên) xuống bến câu (dưới); bề ngang phóng rộng cho dễ nhìn */
-  const Z0 = -37, Z1 = 47, doc = z => (z - Z0) / (Z1 - Z0) * 100, ngang = x => 50 + x * 2;
+  const Z0 = -40, Z1 = 47, doc = z => (z - Z0) / (Z1 - Z0) * 100, ngang = x => 50 + x * 2;
   const net = i => B.ranh.map(r => `${ngang(r[i]).toFixed(2)},${doc(r[0]).toFixed(2)}`);
   function ve() {
     const noi = B.noi.map(n => { const h = B.nha[n.id], giua = !h, trai = h && h.x < 0; return `<button type="button" data-id="${n.id}" class="${giua ? 'giua' : trai ? 'trai' : 'phai'}" style="top:${doc(h ? h.z : n.z).toFixed(2)}%;--m:${MAU[n.id]}">${svg(n.id)}<b>${n.ten.replace(/^LUMA (?!Plaza)/, '')}</b></button>`; }).join('');
-    e.innerHTML = `<button type="button" class="dg" aria-label="Đóng">×</button><div class="tam"><svg class="duong" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="bien" d="M0 ${doc(38)}h100v100H0z"/><path class="lo" d="M${net(1).join('L')}L${net(2).reverse().join('L')}Z"/><path class="cau" d="M50 ${doc(37)}V${doc(46)}"/></svg><i class="day" style="left:${ngang(toi.ng.x)}%;top:${doc(toi.ng.z)}%"></i>${noi}</div>
+    e.innerHTML = `<button type="button" class="dg" aria-label="Đóng">×</button><div class="tam"><i class="mep" style="top:${doc(38).toFixed(2)}%"></i><svg class="duong" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="lo" d="M${net(1).join('L')}L${net(2).reverse().join('L')}Z"/><path class="cau" d="M50 ${doc(37)}V${doc(46)}"/></svg><i class="day" style="left:${ngang(toi.ng.x)}%;top:${doc(toi.ng.z)}%"></i>${noi}</div>
       <div class="hang"><button type="button" data-b="events">${svg('events')}<b>Nhiệm vụ</b></button><button type="button" data-b="friends">${svg('friends')}<b>Bạn bè</b></button><button type="button" data-b="board">${svg('board')}<b>Bảng điểm</b></button><button type="button" data-b="settings">${rang}<b>Cài đặt</b></button></div>`;
   }
   e.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; if (b.dataset.b) { LumaBang.open(b.dataset.b); return; } dong(); if (b.dataset.id) vaoNoi(B.noi.find(n => n.id === b.dataset.id)); });

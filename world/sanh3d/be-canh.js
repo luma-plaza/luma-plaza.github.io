@@ -3,7 +3,7 @@
  * Dáng bể mua ở Shop Plaza (món tank-*, Shop ghi lpBeSanh). Soi thử một dáng: ?be=tru|cong|cau. */
 import * as THREE from 'three';
 import { mergeGeometries } from '../vendor/addons/utils/BufferGeometryUtils.js';
-import { TAU, tien, vong } from './do-vat.js?v=13';
+import { TAU, tien, vong } from './do-vat.js?v=14';
 
 /* rx, rz: nửa bề ngang, nửa bề sâu lòng bể; y0..y1: đáy và mặt kính; ho_: miệng để hở, thấy mặt nước; mu: độ vuông của mặt cắt (1 tròn, nhỏ hơn thì vuông hơn); ho(v): độ phình theo chiều cao 0..1 */
 export const DANG = {
