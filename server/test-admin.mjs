@@ -17,6 +17,7 @@ let seed = 9; const rnd = () => (seed = (seed * 16807) % 2147483647) / 214748364
 // cổng máy chủ với DO giả
 const st = { storage: (m => ({ put: async (k, v) => m.set(k, v), get: async k => m.get(k), delete: async a => a.forEach(k => m.delete(k)), list: async ({ prefix, reverse }) => { let a = [...m].filter(([k]) => k.startsWith(prefix)).sort(); if (reverse) a.reverse(); return new Map(a); } }))(new Map()) }, ib = new Inbox(st);
 const env = { SESSION_KEY: 'khoa-thu', ADMIN_SUBS: '11111, 22222', SO: { idFromName: n => n, get: () => ({ fetch: async (u, o) => { const { f, a } = JSON.parse(o.body); return Response.json(await so[f](...a)); } }) },
+  RANK: { idFromName: n => n, get: n => ({ fetch: async () => Response.json({ that: n.endsWith(':20') ? 2 : 0 }) }) },
   INBOX: { idFromName: n => n, get: () => ({ fetch: (u, o) => ib.fetch(new Request(u, o)) }) },
   PLAYER: { idFromName: n => n, get: c => ({ fetch: async (u, o) => { const b = JSON.parse(o.body), p = new URL(u).pathname; return Response.json(p === '/admin' ? await boxOf(c).admin(b.act, b) : p === '/aila' ? await boxOf(c).aiLa(b.k) : { err: 'x' }); } }) } };
 const e = new TextEncoder(), b64 = b => Buffer.from(b).toString('base64url');
@@ -46,6 +47,7 @@ so = new So(ks, now); ok((await so.xem()).ng[0].tg.blocks === t2, 'sổ nạp l�
 // 2. quyền
 ok((await goi({ a: 'xem' })).st === 401, 'chưa đăng nhập: 401');
 let r = await goi({ a: 'xem' }, await phien('33333')); ok(r.st === 403 && !r.o.ng && r.o.id === '33333', 'người thường: 403, không lộ dữ liệu, thấy mã của chính mình', r);
+ok((await goi({ a: 'rank' }, await phien('33333'))).st === 403 && (await goi({ a: 'rank' }, AD)).o.dem[19] === 2, 'bảng rank: chỉ quản trị xem được');
 ok((await goi({ a: 'xem' }, AD.slice(0, -3) + 'abc')).st === 401, 'khóa phiên bị sửa: 401');
 ok((await goi({ a: 'xem' }, await phien('22222', Date.now() - 1))).st === 401, 'khóa phiên hết hạn: 401');
 { const g = env.ADMIN_SUBS; env.ADMIN_SUBS = ''; ok((await goi({ a: 'xem' }, AD)).st === 403, 'chưa đặt ADMIN_SUBS: không ai vào được'); env.ADMIN_SUBS = g; }
@@ -82,7 +84,7 @@ await ib.fetch(new Request('https://inbox/', { method: 'POST', body: JSON.string
 await goi({ a: 'gopy', k: gy.k, on: true }, AD); ok((await goi({ a: 'xem' }, AD)).o.gy[0].done === 1, 'góp ý đánh dấu đã xử lý'); ok((await goi({ a: 'gopy', k: 'cfg', on: true }, AD)).o.err, 'chỉ đụng được khóa góp ý');
 // 6'. hẹn giờ (sổ dùng đồng hồ giả T, cửa admin kiểm bằng giờ thật nên cho T chạy theo Date.now)
 { const that = Date.now, T0 = T; let lech = 0; Date.now = () => that() + lech; const chinh = n => { lech = n; T = Date.now(); }; chinh(0); const H = 3600e3, G = async o => (await goi(o, AD)).o;
-  await G({ a: 'tb', x: 'Tin cũ', ngay: 3 }); const t1 = Date.now() + 2 * H; ok(!(await G({ a: 'tb', x: 'Tin hẹn', ngay: 1, tu: t1 })).err && (await cau()).tb.x === 'Tin cũ', 'hẹn giờ: trước giờ vẫn là tin cũ');
+  ok(!(await G({ a: 'tb', x: 'Tin cũ', ngay: 3, tu: 0 })).err && !(await G({ a: 'dong', g: 'roe', x: '', mo: 0 })).err && !(await so.xem()).cfg.dong.roe.mo, 'bỏ trống giờ (trang gửi 0): làm ngay'); await G({ a: 'dong', g: 'roe', x: null }); const t1 = Date.now() + 2 * H; ok(!(await G({ a: 'tb', x: 'Tin hẹn', ngay: 1, tu: t1 })).err && (await cau()).tb.x === 'Tin cũ', 'hẹn giờ: trước giờ vẫn là tin cũ');
   ok((await G({ a: 'tb', x: 'a', tu: Date.now() - 1000 })).err && (await G({ a: 'tb', x: 'a', tu: Date.now() + 31 * 24 * H })).err && (await G({ a: 'tb', x: 'a', tu: 'abc' })).err && (await G({ a: 'dong', g: 'roe', x: '', mo: Date.now() - 1 })).err, 'giờ đã qua, quá 30 ngày, không phải số: từ chối');
   await G({ a: 'dong', g: 'slice', x: 'Sửa', mo: t1 + H }); let v = await cau(); ok(v.dong.slice === 'Sửa' && v.mo.slice === t1 + H && !('ke' in v), 'đóng có giờ tự mở', v);
   chinh(2 * H - 5000); await cau(); chinh(2 * H + 1000); v = await cau(); ok(v.tb.x === 'Tin hẹn' && 'slice' in v.dong, 'tới giờ: tin hẹn hiện ngay, không đợi hết 20 giây nhớ tạm', v);

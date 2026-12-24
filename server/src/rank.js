@@ -21,6 +21,7 @@ export class Me {
   async doing(b) {
     if (!this.s) this.s = (await this.kho.get('s')) || null;
     const a = b.a, t = this.now();
+    if (a === 'xemthuong') { const s = this.s; return { tt: !s ? 'mat' : (s.nhan || []).includes(b.wk) ? 'roi' : (s.due || []).some(x => x.wk === b.wk) ? 'cho' : s.wk <= b.wk ? 'chua' : 'khong' }; }      // trang quản trị hỏi, chỉ đọc: không chốt tuần hộ, không tạo sổ
     if (a === 'bye' || a === 'take') { if (this.s && a === 'take') await this.turn(); const s = this.s; if (s) { await this.off(s); this.s = null; await this.kho.wipe(); } return { ok: true, s }; }
     if (a === 'add') { if (!this.s) return { ok: false }; await this.turn(); this.feed(b.ev, '', true); await this.put(); await this.save(); return { ok: true }; }
     this.hits = this.hits.filter(x => t - x < 60000); if (this.hits.length >= 40) return { err: 'Chậm lại một chút nhé.' }; this.hits.push(t);
@@ -82,7 +83,7 @@ export class Me {
       const w = await this.grant(this.id.slice(2), due.map(x => ({ wk: x.wk, chips: x.chips, gold: x.gold })));
       if (!w || !w.ok) return { err: 'Chưa cộng được vào ví, thử lại sau nhé.' }; pay.srv = 1;
     }
-    s.pay = pay; s.due = []; await this.save(); return v(pay);
+    s.pay = pay; s.due = []; s.nhan = (s.nhan || []).concat(due.map(x => x.wk)).slice(-20); await this.save(); return v(pay);
   }
 }
 
@@ -100,6 +101,8 @@ export class Board {
     }
     if (b.a === 'del') { if (!done && this.m.delete(b.id)) await this.kho.del(b.id); return { ok: true }; }
     if (b.a === 'fin') { if (!done) return { err: 'Chưa hết tuần.' }; const a = full(), i = a.findIndex(x => x.id === b.id); return { pos: i + 1, n: a.length }; }
+    if (b.a === 'dem') return { that: this.m.size };                              // hai lệnh của trang quản trị (rankAdmin), chỉ đọc
+    if (b.a === 'xem') { const a = full(); return { n: a.length, that: this.m.size, rows: a.map(x => Object.assign({ pos: x.pos, name: x.name, av: x.av, p: x.p }, this.m.has(x.id) ? { id: x.id } : {})).filter(x => x.id || x.pos <= 10).slice(0, 200) }; }
     if (b.a === 'rows') { const a = full(); return { n: a.length, rows: R.slice(a, b.id) }; }
     return { err: 'Không hiểu.' };
   }
@@ -122,6 +125,23 @@ const okKey = k => typeof k === 'string' && k.length >= 16 && k.length <= 128;
 export async function guestId(k) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('rank:' + k)); return 'k:' + [...new Uint8Array(b)].slice(0, 20).map(x => x.toString(16).padStart(2, '0')).join(''); }
 // xóa hồ sơ bạn bè hoặc xóa dữ liệu tài khoản thì xóa luôn rank
 export async function forgetRank(env, { k, sub }) { if (!env.RANK) return; if (okKey(k)) await callRank(env, await guestId(k), { a: 'bye' }); if (sub) await callRank(env, 'g:' + sub, { a: 'bye' }); }
+
+/* Trang quản trị (admin.js) xem bảng, không sửa gì. Mã sổ (mã Google hoặc khóa đã băm) không ra khỏi đây.
+   {wk} → {wk, nay, end giờ chốt, xong, thuong, dem: [số người thật ở rank 1…20]} · {wk, r} → {…, r, n, that, rows: [{pos, name, av, p, that 1 = người thật, chips, gold, tt}]}
+   tt (tuần đã chốt, người thật trong top 10): roi đã nhận · cho đã chốt, chưa bấm nhận · chua chưa mở Card từ lúc chốt · mat sổ đã xóa hoặc đã chuyển sang tài khoản Google · khong không có thưởng */
+export async function rankAdmin(env, { wk, r }) {
+  const t = Date.now(), nay = R.week(t); if (wk == null || wk === '') wk = nay;
+  if (typeof wk !== 'string' || !/^\d{4}-\d\d-\d\d$/.test(wk) || !(Date.parse(wk) > 0) || R.week(R.weekStart(wk) + 1) !== wk || wk > nay || t - R.weekEnd(wk) > 110 * 864e5) return { err: 'Tuần này không có bảng.' };
+  const end = R.weekEnd(wk), chung = { wk, nay, end, xong: t >= end ? 1 : 0, thuong: wk >= R.SEASON0 ? 1 : 0 };
+  if (r == null) return Object.assign(chung, { dem: await Promise.all(Array.from({ length: R.MAX }, (_, i) => callRank(env, 'b:' + wk + ':' + (i + 1), { a: 'dem', wk, r: i + 1 }).then(x => x.that | 0))) });
+  if (!(Number.isInteger(r) && r >= 1 && r <= R.MAX)) return { err: 'Không có rank này.' };
+  const b = await callRank(env, 'b:' + wk + ':' + r, { a: 'xem', wk, r }); if (b.err) return b;
+  const rows = await Promise.all(b.rows.map(async ({ id, ...x }) => {
+    const w = chung.thuong && R.reward(r, x.pos); if (id) x.that = 1; if (w) Object.assign(x, w);
+    if (id && w && t >= end) x.tt = (await callRank(env, id, { a: 'xemthuong', wk })).tt || 'mat'; return x;
+  }));
+  return Object.assign(chung, { r, n: b.n, that: b.that, rows });
+}
 
 /* Worker: POST /rank */
 export async function handleRank(req, env, h) {

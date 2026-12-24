@@ -1,6 +1,15 @@
 /* Dữ liệu mẫu cho trang quản trị, chỉ chạy trên máy: quan-tri/index.html?mau=<số người>. Cùng khuôn với So.xem() + gy (server/src/so.js, admin.js). Cố định theo hạt giống để ảnh chụp so được.
    Trường hợp khó luôn có khi đủ người: tên đúng 18 chữ, chế độ đúng 28 chữ (người đầu tiên, đang online), người chưa chơi phút nào (người thứ ba), một ngày không ai vào (4 ngày trước),
    câu lỗi 240 ký tự, góp ý 1500 ký tự; ?mau=0 là sổ trống hẳn. Khuôn được so với máy chủ thật trong tools/thu-admin.js (node tools/thu-admin.js --mau). */
+window.MAU_LENH = function (o, N) {                                 // các lệnh trả dữ liệu riêng, cùng khuôn với server/src/admin.js
+  if (o.a === 'xemnhom') { const n = N ? Math.ceil(N * (o.nhom === 'nay' ? .3 : .7)) : 0; return { i: 'mau000000003', n, vang: n * o.g }; }
+  if (o.a === 'guinhom') return { n: 60, xong: 60, bo: 0, con: 0 };
+  if (o.a !== 'rank') return null;
+  const nay = '2027-01-04', wk = o.wk || nay, end = Date.parse(wk + 'T00:00:00+07:00') + 7 * 864e5, dau = { wk, nay, end, xong: wk < nay ? 1 : 0, thuong: wk >= '2026-12-28' ? 1 : 0 };
+  if (o.r == null) return Object.assign(dau, { dem: Array.from({ length: 20 }, (_, i) => N ? [0, 0, 0, 1, 0, 0, 2, 0, 0, 3, 1, 0, 4, 2, 5, 3, 8, 12, 25, 140][i] : 0) });
+  const TT = ['roi', 'cho', 'chua', 'mat'], rows = Array.from({ length: 14 }, (_, i) => { const x = { pos: i < 10 ? i + 1 : i * 3, name: i === 2 ? 'Nguyễn Thị Hà Anhh' : 'Người ' + (i + 1), av: 'p1', p: 2400 - i * 97.5 }; if (N && (i % 2 === 0 || i > 9)) x.that = 1; if (dau.thuong && i < 10) { x.chips = 3000000 / (i + 1) | 0; x.gold = 120 - i * 9; if (x.that && wk !== nay) x.tt = TT[i / 2 % 4]; } return x; });
+  return Object.assign(dau, { r: o.r, n: 50, that: rows.filter(x => x.that).length, rows });
+};
 window.MAU_QT = function (N) {
   let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, ri = n => Math.floor(r() * n), now = Date.now(), H = 864e5, vn = t => new Date(t + 7 * 3600e3).toISOString().slice(0, 10), A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   const G = ['blocks', 'reef', 'swim', 'poker', 'bonbon', 'slice', 'roe'], TEN = ['Nam', 'Hà', 'Minh Anh', 'Tuấn', 'Người chơi tên dài', 'Linh', '<i>Bảo</i>', 'Khánh Vy'];

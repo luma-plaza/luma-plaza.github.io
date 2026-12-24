@@ -4,6 +4,7 @@
  *    qua {c, g, x} · ten {c, name} · khoa {c, on}        một người (mã bạn c)
  *    xemnhom {nhom nay|7ng, g 1–100, x} → {i, n, vang}    chốt danh sách, chưa gửi gì
  *    guinhom {i} → {n, xong, bo, con}                     gửi một lượt; còn con > 0 thì gọi tiếp. Gọi lại bao nhiêu lần mỗi người cũng chỉ nhận một phần
+ *    rank {wk?, r?}                                       bảng rank Card theo tuần, chỉ xem (rank.js rankAdmin)
  *    traloi {k góp ý, x, g 0–500, i mã lần gửi}           thư tới người gửi góp ý, hiện ở sảnh
  *    loi {k, on}                                          đánh dấu một lỗi đã xử lý
  *    gopy {k, on} · tb {x, ngay, tu?} (x rỗng: gỡ; tu: giờ bắt đầu) · bohen (bỏ tin hẹn) · dong {g, x, mo?} (x null: mở lại; mo: giờ tự mở)
@@ -16,12 +17,13 @@ import { readSessionInfo, SESSION_MS } from './vault.js';
 import { cors as corsH } from './cors.js';
 import { goiSo } from './so.js';
 import { okCode, GAMES } from './friends.js';
+import { rankAdmin } from './rank.js';
 
 export const QUA_MAX = 500, NHOM_MAX = 100, LUOT = 40, PHIEN_AD = 30 * 864e5;
 const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0009\u000b-\u001f]/g, '').trim().slice(0, n);
 
 const HEN_MAX = 30 * 864e5, gioVN = t => new Date(t + 7 * 3600e3).toISOString().replace(/^\d+-(\d+)-(\d+)T(\d+:\d+).*$/, '$3 $2/$1');
-const henGio = v => { if (v == null || v === '') return { t: 0 }; const t = Math.floor(Number(v)), nay = Date.now(); return !(t > nay) ? { err: 'Giờ hẹn đã qua, chọn lại nhé.' } : t > nay + HEN_MAX ? { err: 'Chỉ hẹn trước tối đa 30 ngày.' } : { t }; };
+const henGio = v => { if (!v) return { t: 0 }; const t = Math.floor(Number(v)), nay = Date.now(); return !(t > nay) ? { err: 'Giờ hẹn đã qua, chọn lại nhé.' } : t > nay + HEN_MAX ? { err: 'Chỉ hẹn trước tối đa 30 ngày.' } : { t }; };
 
 export async function handleAdmin(req, env) {
   const h = Object.assign(corsH(req, 'POST,OPTIONS', 'Authorization,Content-Type'), { 'Cache-Control': 'no-store' });
@@ -47,6 +49,7 @@ export async function handleAdmin(req, env) {
     await goiSo(env, 'nhatKy', b.a === 'khoa' && !b.on ? 'mokhoa' : b.a, b.a === 'qua' ? g + ' Vàng cho ' + r.name : b.a === 'ten' ? r.cu + ' → ' + r.name : r.name, b.c);
     return out({ ok: true });
   }
+  if (b.a === 'rank') return out(await rankAdmin(env, b));
   if (b.a === 'xemnhom') {
     const g = Math.floor(Number(b.g)); if (!['nay', '7ng'].includes(b.nhom)) return out({ err: 'Chọn nhóm người nhận.' }); if (!(g >= 1 && g <= NHOM_MAX)) return out({ err: 'Mỗi người từ 1 đến ' + NHOM_MAX + ' Vàng.' });
     return out(await goiSo(env, 'nhomXem', b.nhom, g, str(b.x, 120), crypto.randomUUID().slice(0, 12)));

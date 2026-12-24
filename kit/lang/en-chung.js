@@ -707,6 +707,8 @@ LpLang.add({
   "Đã đọc": "Got it",
   "Người này còn {0} thư chưa đọc.": "This player still has {0} unread letters.",
   "Mở lại lúc {0}": "Reopens at {0}",
+  "Tuần này không có bảng.": "There is no board for this week.",
+  "Không có rank này.": "No such rank.",
   "Tin từ LUMA Lab": "From LUMA Lab",
   "{0} đang tạm đóng": "{0} is closed for now",
   "Đang bảo trì, quay lại sau nhé.": "Under maintenance. Please come back later.",
