@@ -97,6 +97,16 @@ Rủi ro chính:
 
 **S0 đã làm xong (21/12)**: xem `sanh3d/` và mục SẢNH 3D trong `TRANG-THAI.md`. Mở thử: `python -m http.server 18743 --bind 127.0.0.1` rồi vào `/sanh3d/index.html`.
 
+## 7d. Giữa sảnh là Phố LUMA thu nhỏ (24/12, tách LUMA CARD khỏi World)
+
+Bàn bài, chip, đèn chùm trên bàn và số Chip trên thanh đầu đã bỏ. Trạm giữa `pho` (`STATIONS[0]`) mở `../pho/index.html`, camera hạ xuống đầu đại lộ (`fx: 'town'`); `?from=poker` cũ thì vào sảnh bình thường.
+- Bố trí nhà, đèn đường, cây: bảng `PHO` và `DUNG.pho` trong `sanh3d/do-vat.js` (gộp theo vật liệu, không thêm lượt vẽ). `phong.js` dựng mặt đường vẽ sẵn, cửa sổ (`InstancedMesh`), vòng nước quanh bệ. Sửa bố cục chỉ cần sửa bảng `PHO`.
+- Vòng quay đổi thành vòng quà (hộp quà và ngôi sao), chức năng như cũ.
+- `room.glb` còn khối bàn cũ tên `poker`; `sanh3d.js` bỏ nó lúc nạp. Lần sau nướng lại phòng thì bỏ khỏi `tools/blender/build_room.py`.
+- Đo ở 390×844 (bản cũ → mới): 91 → 88 lệnh vẽ, 227,3k → 215,8k tam giác.
+
+Các mục phía trên nói về bàn Poker là lịch sử thiết kế.
+
 ## 8. Cần Sếp chốt
 
 1. Đồng ý đưa **Three.js** vào repo (thư viện dựng hình, vài trăm KB nén)?

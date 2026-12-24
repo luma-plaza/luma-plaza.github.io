@@ -17,7 +17,7 @@ const SLOW = Number(Q.get('slow')) || 1;           // ?slow=6: làm chậm để
 const RW = 7.8, Z_BACK = -9.1, Z_FRONT = 9.0, CH = 9.0;                   // phòng rộng rãi hơn (7.8m) cho 9 khu thoáng đẹp
 const CAM_POS = new THREE.Vector3(0, 10.2, 12.6), CAM_LOOK = new THREE.Vector3(0, .5, -2.4), BASE_FOV = 57;
 const STATIONS = [
-  {id: 'poker',    name: 'LUMA CARD',          tag: 'Game bài VIP · Poker, Sit & Go', live: true,  url: '../poker/index.html',  fx: 'up',    fade: '#fff2c4', x: 0,     z: -1.7, to: [0, 9]},
+  {id: 'pho',      name: 'PHỐ LUMA',           tag: 'Phố đêm · dạo chơi, câu cá',     live: true,  url: '../pho/index.html',    fx: 'town',  fade: '#140c2a', x: 0,     z: -1.7, to: [0, 9]},
   {id: 'reef',     name: 'LUMA REEF',          tag: 'Hồ cá VIP · săn biến dị',        live: true,  url: '../fish/index.html',   fx: 'glass', fade: '#2a9fd0', x: -2.55, z: -5.4, to: [.6, 9]},
   {id: 'blocks',   name: 'LUMA BLOCKS',        tag: 'Xếp hình kiếm Vàng',             live: true,  url: '../blocks/index.html', fx: 'screen',fade: '#6b2fc0', x: 2.55,  z: -5.4, to: [-.6, 9]},
   {id: 'runner',   name: 'LUMA SWIM',          tag: 'Bơi vô tận dưới nước · né lưới', live: true,  url: '../swim/index.html',   fx: 'dive',  fade: '#0b5f8a', x: 0,     z: -8.3, to: [0, 9]},
@@ -30,7 +30,7 @@ const STATIONS = [
   {id: 'bonbon',   name: 'LUMA BONBON',        tag: 'Ghép kẹo sô-cô-la · 80 màn',      live: true,  url: '../bonbon/index.html', fx: 'rise',  fade: '#5a1a2a', x: 0,     z: -8.55, to: [0, 9], y: 4.75},   // đèn chùm treo trên cổng BƠI; y = độ cao tâm vật
   {id: 'board',    name: 'BẢNG ĐIỂM',          tag: 'So điểm với bạn bè',              live: false, panel: 'board',          fx: 'near',  fade: '#f2bb48', x: .42,   z: 5.5,  to: [.1, 12], note: 'Mở Bảng điểm (trong Plaza)'},
   {id: 'slice',    name: 'LUMA SLICE',         tag: 'Chém quả · Vô tận, 60 giây',      live: true,  url: '../slice/index.html',  fx: 'chem',  fade: '#2a1408', x: -.72,  z: 3.0, to: [-.1, 12]},
-  {id: 'roe',      name: 'LUMA ROE',           tag: 'Bắn trứng cá · biển sâu',        live: true,  url: '../roe/index.html',    fx: 'dive',  fade: '#0a4a5c', x: .68,   z: 2.45,  to: [.2, 9]}   // tổ san hô đầy trứng phát sáng, trước bàn bài
+  {id: 'roe',      name: 'LUMA ROE',           tag: 'Bắn trứng cá · biển sâu',        live: true,  url: '../roe/index.html',    fx: 'dive',  fade: '#0a4a5c', x: .68,   z: 2.45,  to: [.2, 9]}   // tổ san hô đầy trứng phát sáng, trước phố thu nhỏ
 ];
 const N = STATIONS.length;
 STATIONS.forEach(s => {
@@ -81,12 +81,6 @@ for (let k = 0; k < 6; k++) for (const sx of [-1, 1]) {         // đèn tườn
 scene.add(new THREE.HemisphereLight(0xffe2c0, 0x4a1a28, 1.3));
 const spot = new THREE.SpotLight(0xffe2a8, 90, 12, .6, .6, 1.4);
 spot.position.set(STATIONS[0].x, 4.6, STATIONS[0].z); spot.target.position.set(STATIONS[0].x, .9, STATIONS[0].z); scene.add(spot, spot.target);
-const chand = new THREE.Group();                                // đèn chùm treo trên bàn Poker
-chand.add(gem(new THREE.TorusGeometry(.9, .06, 8, 40).rotateX(Math.PI / 2), gold));
-chand.add(gem(new THREE.TorusGeometry(.5, .05, 8, 32).rotateX(Math.PI / 2), gold, 0, -.25, 0));
-for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; chand.add(gem(new THREE.SphereGeometry(.07, 8, 8), M(0xfff1c8, {emissive: 0xffd88a, emissiveIntensity: 2}), Math.cos(a) * .9, -.05, Math.sin(a) * .9)); }
-chand.add(gem(new THREE.CylinderGeometry(.025, .025, .8, 6), gold, 0, .4, 0));
-chand.position.set(STATIONS[0].x, 3.9, STATIONS[0].z); scene.add(chand);
 STATIONS.slice(1).filter(s => !s.y).forEach(s => { const l = new THREE.PointLight(0xffc98a, 10, 7, 1.5); l.position.set(s.x, 2.8, s.z).addScaledVector(s.face, 1.2); scene.add(l); });
 
 /* ---------- các vật thể từng khu (khối đơn giản; mặt trước = +z cục bộ) ---------- */
@@ -98,21 +92,12 @@ function place(g, s) {
   ring.userData = {id: s.id}; scene.add(ring); glowRings.push(ring); return g;
 }
 
-(function poker() {
+(function pho() {               // bệ phố thu nhỏ; phòng đêm dựng lại ở do-vat.js, khối này còn làm vùng chạm
   const g = new THREE.Group(), s = STATIONS[0];
-  g.add(gem(new THREE.CylinderGeometry(1.55, 1.55, .14, 40), M(0x0b6a43, {roughness: .9}), 0, .92, 0));
-  g.add(gem(new THREE.TorusGeometry(1.55, .11, 10, 48).rotateX(Math.PI / 2), M(0x4a1a22, {roughness: .5}), 0, .98, 0));
-  g.add(gem(new THREE.TorusGeometry(1.2, .015, 6, 48).rotateX(Math.PI / 2), gold, 0, 1.0, 0));
-  g.add(gem(new THREE.CylinderGeometry(.18, .5, .9, 16), M(0x2a1218), 0, .45, 0));
-  for (let i = 0; i < 6; i++) {
-    const a = i / 6 * Math.PI * 2 + Math.PI / 6, x = Math.sin(a) * 2.1, z = Math.cos(a) * 2.1;
-    g.add(gem(new THREE.CylinderGeometry(.32, .32, .1, 16), M(0x6e1d2c), x, .5, z));
-    g.add(gem(new THREE.CylinderGeometry(.04, .04, .5, 8), gold, x, .25, z));
-  }
-  const chipCols = [0xd83333, 0x22aa66, 0x3366cc, 0x222222, 0xeeeeee];
-  for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2, rr = .35 + (k % 3) * .35;
-    for (let j = 0; j < 2 + k % 4; j++) g.add(gem(new THREE.CylinderGeometry(.09, .09, .035, 14), M(chipCols[k % 5]), Math.sin(a) * rr, 1.02 + j * .036, Math.cos(a) * rr)); }
-  for (let k = 0; k < 5; k++) g.add(gem(new THREE.BoxGeometry(.2, .01, .28), M(0xf4efe0), -.5 + k * .25, 1.0, 0));
+  g.add(gem(new THREE.CylinderGeometry(1.85, 1.0, .74, 40), M(0x4a2413, {roughness: .5}), 0, .37, 0));
+  g.add(gem(new THREE.TorusGeometry(1.66, .1, 8, 48).rotateX(Math.PI / 2), M(0x1a6a9a, {roughness: .3}), 0, .72, 0));
+  for (const [x, z, w, h] of [[0, -.95, .6, 1.3], [-.7, -.6, .42, .9], [.7, -.6, .42, .8], [-.8, .35, .4, .55], [.8, .35, .4, .5], [-.5, .9, .38, .35], [.5, .9, .38, .35]])
+    g.add(gem(new THREE.BoxGeometry(w, h, .36), M(0x35508e, {emissive: 0x3a2408}), x, .74 + h / 2, z));
   place(g, s);
 })();
 (function reef() {
@@ -302,7 +287,7 @@ let luckyWheel; const luckyMats = [];
     for (let i = 0; i < 8; i++) { c.fillStyle = cols[i]; c.beginPath(); c.moveTo(w / 2, h / 2); c.arc(w / 2, h / 2, w / 2, i * Math.PI / 4, (i + 1) * Math.PI / 4); c.closePath(); c.fill(); }
     c.strokeStyle = 'rgba(255,240,190,.9)'; c.lineWidth = 6; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; c.beginPath(); c.moveTo(w / 2, h / 2); c.lineTo(w / 2 + Math.cos(a) * w / 2, h / 2 + Math.sin(a) * h / 2); c.stroke(); }
     c.fillStyle = '#fff3c2'; c.font = '800 44px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    ['+3', '+1', '5K', '+2', '+1', '10K', '+5', '+8'].forEach((t, i) => { const a = (i + .5) * Math.PI / 4; c.save(); c.translate(w / 2 + Math.cos(a) * 170, h / 2 + Math.sin(a) * 170); c.rotate(a + Math.PI / 2); c.fillText(t, 0, 0); c.restore(); });
+    ['★', '✦', '★', '✦', '★', '✦', '★', '✦'].forEach((t, i) => { const a = (i + .5) * Math.PI / 4; c.save(); c.translate(w / 2 + Math.cos(a) * 170, h / 2 + Math.sin(a) * 170); c.rotate(a + Math.PI / 2); c.fillText(t, 0, 0); c.restore(); });
     const gr = c.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(255,255,255,.28)'); gr.addColorStop(.5, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(0,0,0,.35)'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
   });
   g.add(dyn(gem(new THREE.CircleGeometry(1.15, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({color: 0x4a0f1e, toneMapped: false}), 0, .015, 0)));
@@ -349,7 +334,7 @@ function applyHL(dt, tt) {
 const loaderEl = $('loader'), ldTip = $('ldTip');
 const LD_TIPS = [
   'Mẹo: Chạm trực tiếp vào đồ vật hoặc nhãn nổi để vào nhanh từng khu.',
-  'Mẹo: Vàng chung LUMA Plaza kiếm từ Điểm danh, Blocks, Swim, Reef và Card.',
+  'Mẹo: Vàng chung LUMA Plaza kiếm từ Điểm danh, Blocks, Swim và Reef.',
   'Mẹo: Trong LUMA Blocks, bấm nút vàng Thả để hạ khối tức thì và giữ nhịp combo.',
   'Mẹo: Nuôi cá trong LUMA Reef để mở kỹ năng đặc biệt khi bơi trong LUMA Swim.',
   'Mẹo: Đăng nhập Google trong Cài đặt để đồng bộ ví Vàng & Bạn bè trên mọi máy.'
@@ -397,7 +382,7 @@ const bakedBy = {};
     t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   });
   updateLoader();
-  const choTai = Promise.all([loadTex('./room/bake_shell.webp?v=91', 'tS'), CU ? null : import('./phong.js?v=11').catch(e => { console.warn('Không nạp được phong.js, dùng phòng cũ', e); return null; })]);      // tải song song với mô hình
+  const choTai = Promise.all([loadTex('./room/bake_shell.webp?v=91', 'tS'), CU ? null : import('./phong.js?v=12').catch(e => { console.warn('Không nạp được phong.js, dùng phòng cũ', e); return null; })]);      // tải song song với mô hình
   new GLTFLoader().load('./room/room.glb?v=91', gltf => {
     performance.mark('s3-glb'); ldState.glb = 1; updateLoader();
     choTai.then(async ([tS, mau]) => {
@@ -406,16 +391,17 @@ const bakedBy = {};
       gltf.scene.traverse(o => {
         if (!o.isMesh) return;
         const nm = o.name.replace(/\.?\d+$/, '');       // Blender thêm đuôi .001
-        if (mau && nm !== 'shell') { boDi.push(o); return; }        // phòng mới dựng lại đồ vật bằng mã
+        if (nm === 'poker' || (mau && nm !== 'shell')) { boDi.push(o); return; }        // phòng mới dựng lại đồ vật bằng mã; bàn cũ nướng trong room.glb không dùng nữa
         o.material = new THREE.MeshBasicMaterial({map: nm === 'shell' ? tS : tP, toneMapped: false});
         if (nm !== 'shell') bakedBy[nm] = o;
       });
       fishes.forEach(f => f.traverse(o => o.userData.dyn = true));
+      if (!mau) stationObjs[0].traverse(o => o.userData.dyn = true);      // phòng dự phòng: bệ phố là khối dựng tạm
       scene.traverse(o => {                           // ẩn khối dựng tạm, chỉ giữ phần động: kính, cá, màn hình, vòng sáng
         if (o.isLight && !o.isHemisphereLight) o.visible = false;
         if (o.isMesh && !o.userData.dyn && !o.material.transparent && !o.material.isMeshBasicMaterial) o.visible = false;
       });
-      chand.visible = false; scene.add(gltf.scene);
+      scene.add(gltf.scene);
       boDi.forEach(o => { o.removeFromParent(); o.geometry.dispose(); });
       if (mau) {
         if (Q.get('beca') === 'mau') beMau = mau.MAU; const beCa = docBeCa(); beKhoa = JSON.stringify(beCa); const t0 = performance.now(); phong = await mau.dungPhong({renderer, scene, camera, STATIONS, room: gltf.scene, stationObjs, giuLai: [blocksScr, dailyScr], dong: {fishes, bonbonChand, gearSpin, luckyWheel, eventsStar}, motes, RW, Z_BACK, Z_FRONT, be: boBe(), beCa}); if (Q.has('fps')) console.info('dung phong ' + Math.round(performance.now() - t0) + ' ms: ' + phong.moc.join(' · '));
@@ -512,7 +498,7 @@ function run(dur, tick, done) { anim = {t0: performance.now(), dur: (reduced ? M
 function endPose(s) {             // điểm đến + điểm nhìn trung gian theo kiểu từng khu (dir hướng ra xa người xem)
   const d = s.dir, base = s.pos.clone();
   switch (s.fx) {
-    case 'up':     return {pos: base.clone().addScaledVector(d, -2.9).setY(1.5), look: base.clone().setY(.95), fov: 46};
+    case 'town':   return {pos: base.clone().addScaledVector(d, -3.6).setY(3.1), look: base.clone().setY(1.0), fov: 44};
     case 'glass':  return {pos: base.clone().addScaledVector(d, -2.4).setY(1.7), look: base.clone().setY(1.65), fov: 42};
     case 'screen': return {pos: base.clone().addScaledVector(d, -2.4).setY(1.55), look: base.clone().setY(1.55), fov: 40};
     case 'dive':   return {pos: base.clone().addScaledVector(d, -2.5).setY(1.7), look: base.clone().setY(1.5), fov: 46};
@@ -523,7 +509,7 @@ function endPose(s) {             // điểm đến + điểm nhìn trung gian t
 }
 function finalPose(s) {           // điểm sát cuối cùng của cú lao camera vào từng khu
   const d = s.dir, base = s.pos.clone(), fx = s.fx;
-  if (fx === 'up')     return {pos: base.clone().addScaledVector(d, -1.5).setY(1.2), look: base.clone().setY(4.6), fov: 46};
+  if (fx === 'town')   return {pos: base.clone().addScaledVector(d, -1.75).setY(1.55), look: base.clone().addScaledVector(d, .9).setY(1.15), fov: 38};      // hạ xuống đầu đại lộ, nhìn về khách sạn
   if (fx === 'glass')  return {pos: base.clone().addScaledVector(d, -.85).setY(1.7), look: base.clone().setY(1.65), fov: 34};
   if (fx === 'screen') return {pos: base.clone().addScaledVector(d, -.78).setY(1.55), look: base.clone().setY(1.55), fov: 22};
   if (fx === 'dive')   return {pos: base.clone().setY(2.6), look: base.clone().setY(-1), fov: 46};
@@ -544,7 +530,7 @@ function enter(s) {
   curBx = 0; curBy = 0; idleMix = 0; camPos.copy(P0);
   const E = endPose(s), F = finalPose(s);
   const C1 = P0.clone().lerp(E.pos, .5).add(v3(0, -.5, 0)), fov0 = camera.fov;
-  const dur = nhipBay(s.id, s.fx === 'up' ? 2600 : 2400), hop = (s.live || s.go) && !STAY; let hopped = false;
+  const dur = nhipBay(s.id, 2400), hop = (s.live || s.go) && !STAY; let hopped = false;
   if (hop && LumaScene.prep) LumaScene.prep(s.url);                          // vẽ sẵn lớp phủ trước khi camera chạy, lúc phủ khỏi khựng
   run(dur, u => {                                        // 1 đường cong Bezier bậc 3 liên tục — không khựng giữa chừng
     const t = easeIO(u), a = 1 - t, a2 = a * a, t2 = t * t;
@@ -553,7 +539,7 @@ function enter(s) {
       .addScaledVector(C1, 3 * a2 * t)
       .addScaledVector(E.pos, 3 * a * t2)
       .addScaledVector(F.pos, t2 * t);
-    const tl = s.fx === 'up' ? Math.pow(t, 1.35) : easeOut(u);
+    const tl = easeOut(u);
     camLook.copy(L0).lerp(E.look, Math.min(1, tl * 1.4)).lerp(F.look, tl);
     camera.fov = fov0 + (F.fov - fov0) * t; camera.updateProjectionMatrix();
     if (u > .78) { if (hop) { if (!hopped) { hopped = true; try { if (s.live) sessionStorage.setItem('lpEnter', s.id); } catch (_) {} LumaScene.go(s.url); } } else fadeTo(s.fade, easeOut(Math.min(1, (u - .78) / .22)), 0); }   // màn chất liệu của game phủ lên lúc camera còn đang lao tới
@@ -575,7 +561,7 @@ function leave(s, fromPos, fromLook) {               // lùi ra theo đường c
     camera.fov = f0 + (BASE_FOV - f0) * t; camera.updateProjectionMatrix();
   }, () => { mode = 'idle'; setHL(null); document.body.classList.remove('busy'); });
 }
-// vào trang từ game về: ?from=poker (hoặc cờ lpExit) thì ẩn màn tải ngay và lướt mượt từ đúng khu đó ra
+// vào trang từ game về: ?from=blocks (hoặc cờ lpExit) thì ẩn màn tải ngay và lướt mượt từ đúng khu đó ra
 try { sessionStorage.setItem('lpSanh', '3d'); } catch (_) {}      // từ game về thì về lại phòng 3D (index.html đọc)
 // ?open=settings|friends|quests… hoặc ?chat=MÃ: mở bảng ngay trong phòng, bỏ cảnh lướt
 const MOBANG = Q.get('chat') && /^[A-Z0-9]{8}$/.test(Q.get('chat')) ? 'chat:' + Q.get('chat') : ({quests: 'events'})[Q.get('open')] || Q.get('open');
@@ -636,7 +622,6 @@ function frame(now) {
     if (now - blocksTick > 450) { blocksTick = now; const st = Math.floor(now / 450); if (st % 8 === 0) blocksPiece++; drawBlocksScreen(st); }
     if (now - dailyPulseT > 180) { dailyPulseT = now; drawDailyBoard(Math.sin(tt * 3.2) * .5 + .5); }
   }
-  chand.rotation.y = tt * .1;
   if (motes.visible) { const pa = motes.geometry.attributes.position; for (let i = 0; i < pa.count; i++) { let y = pa.getY(i) + dt * .14; if (y > 5.2) y = .6; pa.setY(i, y); } pa.needsUpdate = true; }
   if (!anim) {
     const tf = mode === 'panel' ? BASE_FOV - 3 : BASE_FOV;
@@ -647,7 +632,7 @@ function frame(now) {
   curBx = (Math.sin(tt * .7) * .07 + tiltX) * idleMix;
   curBy = (Math.cos(tt * .5) * .05 - tiltY) * idleMix;
   camera.position.set(camPos.x + curBx, camPos.y + curBy, camPos.z); camera.lookAt(camLook);
-  if (phong) { phong.buoc(tt, dt, mode === 'fly' && bayVao === 'poker', mode === 'fly' && bayVao === 'reef'); phong.sang(hlAmt, .75 + .25 * Math.sin(tt * 6)); if (thu) thu.buoc(dt, calm || reduced); if (bien) bien.buoc(tt, dt, calm || reduced || lite, mode === 'panel'); soiLan = phong.veGuong(lite); }
+  if (phong) { phong.buoc(tt, dt, mode === 'fly' && bayVao === 'pho', mode === 'fly' && bayVao === 'reef'); phong.sang(hlAmt, .75 + .25 * Math.sin(tt * 6)); if (thu) thu.buoc(dt, calm || reduced); if (bien) bien.buoc(tt, dt, calm || reduced || lite, mode === 'panel'); soiLan = phong.veGuong(lite); }
   renderer.render(scene, camera);
   placeTags();
   frames++; const dtm = now - (frame.p || now); acc += dtm; worst = Math.max(worst, dtm); frame.p = now;
@@ -699,7 +684,7 @@ function openPanel(id) {
 }
 function closePanel() { if (mode !== 'panel') return; mode = 'idle'; apCaiDat(); panel.classList.remove('on'); wrap.classList.remove('panelOn'); document.body.classList.remove('busy'); panelQ = null; }
 let hudKey = '';
-function veVi(h) { $('vGold').textContent = fmt(h.gold); $('vChips').textContent = fmt(h.chips); }
+function veVi(h) { $('vGold').textContent = fmt(h.gold); }
 function apCaiDat() {                                      // đóng bảng: kiểu số đổi thì vẽ lại ví, ngôn ngữ đổi thì nạp lại sảnh (chữ trong phòng vẽ bằng canvas)
   const d = window.LpLang && LpLang.docLai ? LpLang.docLai() : {}; if (d.so && hudKey) veVi(JSON.parse(hudKey));
   if (d.ngu) { const u = new URL(location.href); ['lang', 'open', 'chat'].forEach(k => u.searchParams.delete(k)); setTimeout(() => location.replace(u.href), 60); }
@@ -717,7 +702,7 @@ addEventListener('message', e => {
   else if (m.hud) {
     const h = m.hud, k = JSON.stringify(h); if (k === hudKey) return;
     const old = hudKey ? JSON.parse(hudKey) : null; hudKey = k;
-    veVi(h); if (+$('meLv').dataset.r !== h.rk) { $('meLv').dataset.r = h.rk; $('meLv').innerHTML = LumaHuy.html(h.rk, 'nho'); }
+    veVi(h);
     document.documentElement.style.setProperty('--khung', h.khung ? `url(${h.khung})` : 'none'); document.body.classList.toggle('coKhung', !!h.khung);
     if ($('meName')) $('meName').textContent = h.name || 'Bạn';
     if ($('meXp')) $('meXp').style.width = h.xpPct || '0%';
@@ -736,7 +721,7 @@ panel.src = '../index.html?embed=1&lobby=2d' + (/[?&]srv=dev/.test(location.sear
 // thông báo bạn bè (kit/friends-live.js): mở bảng ngay trong phòng 3D, không chuyển trang
 if (window.LumaFriendsLive) { LumaFriendsLive.api.all = () => openPanel('friends'); LumaFriendsLive.api.chat = c => openPanel('chat:' + c); }
 $('btnPho').onclick = () => { if (mode === 'idle') LumaScene.go('../pho/index.html'); };
-$('btnMe').onclick = () => openPanel('profile'); if ($('btnWho')) $('btnWho').onclick = () => openPanel('profile'); $('btnChip').onclick = () => toast('Chip chỉ dùng trong LUMA CARD. Vào Card, chạm số Vàng để đổi ra Chip.', 3600); $('btnGold').onclick = () => openPanel('shop');
+$('btnMe').onclick = () => openPanel('profile'); if ($('btnWho')) $('btnWho').onclick = () => openPanel('profile'); $('btnGold').onclick = () => openPanel('shop');
 document.querySelectorAll('#dock [data-p]').forEach(b => { b.onclick = () => openPanel(b.dataset.p); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && mode === 'panel') panel.contentWindow.postMessage({lp: 1, close: 1}, location.origin); });
 
@@ -748,10 +733,10 @@ LumaBack.add(() => {
 });
 
 /* nhãn nổi trên từng khu: chạm nhãn = chạm khu */
-const TAGS = {poker: ['ĐÁNH BÀI', .9], reef: ['NUÔI CÁ', 1.5], blocks: ['XẾP HÌNH', 1.5], runner: ['BƠI', 2.0], shop: ['SHOP', 1.0], daily: ['ĐIỂM DANH', 1.5], friends: ['BẠN BÈ', .7], lucky: ['VÒNG QUAY', 1.5], events: ['NHIỆM VỤ', 1.0], settings: ['CÀI ĐẶT', 1.0], bonbon: ['KẸO', 5.1], board: ['BẢNG ĐIỂM', 1.0], slice: ['CHÉM QUẢ', .85], roe: ['BẮN TRỨNG', 1.0]};  // độ cao đặt TÂM nhãn nằm ngay trên thân vật thể: chạm nhãn = chạm vật thể
-const TAGS_DEM = {poker: ['ĐÁNH BÀI', .5, 1.95], reef: ['NUÔI CÁ', .3, 1.15], blocks: ['XẾP HÌNH', .42, .75], runner: ['BƠI', .3, 1.7], shop: ['SHOP', .42, .75, -.55], daily: ['ĐIỂM DANH', 1.0, .2], friends: ['BẠN BÈ', .45, .7, -.25], lucky: ['VÒNG QUAY', .3, .75], events: ['NHIỆM VỤ', .5, .6], settings: ['CÀI ĐẶT', .5, .6], bonbon: ['KẸO', 3.6], board: ['BẢNG ĐIỂM', .5, .62], slice: ['CHÉM QUẢ', .24, .6], roe: ['BẮN TRỨNG', .32, .6]};   // phòng đêm: nhãn nằm ở chân món đồ, không che món đồ; số thứ ba = lùi về phía người xem
+const TAGS = {pho: ['DẠO PHỐ', .6], reef: ['NUÔI CÁ', 1.5], blocks: ['XẾP HÌNH', 1.5], runner: ['BƠI', 2.0], shop: ['SHOP', 1.0], daily: ['ĐIỂM DANH', 1.5], friends: ['BẠN BÈ', .7], lucky: ['VÒNG QUAY', 1.5], events: ['NHIỆM VỤ', 1.0], settings: ['CÀI ĐẶT', 1.0], bonbon: ['KẸO', 5.1], board: ['BẢNG ĐIỂM', 1.0], slice: ['CHÉM QUẢ', .85], roe: ['BẮN TRỨNG', 1.0]};  // độ cao đặt TÂM nhãn nằm ngay trên thân vật thể: chạm nhãn = chạm vật thể
+const TAGS_DEM = {pho: ['DẠO PHỐ', .4, 1.95], reef: ['NUÔI CÁ', .3, 1.15], blocks: ['XẾP HÌNH', .42, .75], runner: ['BƠI', .3, 1.7], shop: ['SHOP', .42, .75, -.55], daily: ['ĐIỂM DANH', 1.0, .2], friends: ['BẠN BÈ', .45, .7, -.25], lucky: ['VÒNG QUAY', .3, .75], events: ['NHIỆM VỤ', .5, .6], settings: ['CÀI ĐẶT', .5, .6], bonbon: ['KẸO', 3.6], board: ['BẢNG ĐIỂM', .5, .62], slice: ['CHÉM QUẢ', .24, .6], roe: ['BẮN TRỨNG', .32, .6]};   // phòng đêm: nhãn nằm ở chân món đồ, không che món đồ; số thứ ba = lùi về phía người xem
 const GLYPH = {
-  poker: 'M12 3c3 4 7 6 7 10a4 4 0 0 1-7 2.5A4 4 0 0 1 5 13c0-4 4-6 7-10zM12 15v5M9 20h6',
+  pho: 'M2 20h20M4 20v-6l3-3 3 3v6M10 20V6l2-3 2 3v14M14 20v-9h6v9M12 9h.01M12 13h.01M17 14h.01M7 16h.01',
   reef: 'M3 12c3-5 9-6 13-2l5-3v10l-5-3c-4 4-10 3-13-2zM8 11h.01',
   blocks: 'M4 4h6v6H4zM14 4h6v6h-6zM14 14h6v6h-6zM4 14h6v6H4z',
   runner: 'M3 9c3-3 6 3 9 0s6 3 9 0M3 15c3-3 6 3 9 0s6 3 9 0',
@@ -794,11 +779,11 @@ function paintGuideGem() {
   b.lastChild.textContent = p.done >= p.total && p.bonus ? 'HƯỚNG DẪN' : 'HÀNH TRÌNH ' + p.done + '/' + p.total;
 }
 const TOUR_3D = [
-  {sel: '.tag[data-st="settings"]', title: 'Đăng nhập Google trước khi chơi', text: 'Mở Cài đặt và đăng nhập tài khoản Google để bảo vệ toàn bộ dữ liệu game (Vàng, Chip, cá, kỷ lục) không bị mất khi đổi máy hay xóa trình duyệt.'},
+  {sel: '.tag[data-st="settings"]', title: 'Đăng nhập Google trước khi chơi', text: 'Mở Cài đặt và đăng nhập tài khoản Google để bảo vệ toàn bộ dữ liệu game (Vàng, cá, kỷ lục) không bị mất khi đổi máy hay xóa trình duyệt.'},
   {title: 'Chào mừng đến LUMA Plaza', text: 'Mỗi vật thể trong phòng là một khu. Chạm vào vật thể (hoặc tên của nó) để vào. Mình chỉ nhanh cho bạn, chạm “Tiếp” nhé.'},
-  {sel: '#btnGold', title: 'Vàng và Chip', text: 'Chơi game, điểm danh, làm nhiệm vụ đều có Vàng: dùng mua đồ đẹp, mở hồ cá hoặc đổi sang Chip để chơi LUMA CARD. Đổi Chip về Vàng mất phí 10%.'},
+  {sel: '#btnGold', title: 'Vàng', text: 'Chơi game, điểm danh, làm nhiệm vụ đều có Vàng: dùng để mua đồ đẹp và mở hồ cá.'},
   {sel: '.tag[data-st="daily"]', title: 'Điểm danh mỗi ngày', text: 'Vào đều mỗi ngày là có Vàng, đủ 7 ngày thưởng lớn. Chấm đỏ nghĩa là hôm nay bạn chưa nhận.'},
-  {sel: '.tag[data-st="blocks"]', title: 'Game kiếm Vàng', text: 'Máy xếp hình, hồ cá, vòng bơi đều thưởng Vàng; bàn bài và Shop Plaza nằm ở các vật thể khác trong phòng. Thoát game là quay lại đúng phòng này.'},
+  {sel: '.tag[data-st="blocks"]', title: 'Game kiếm Vàng', text: 'Máy xếp hình, hồ cá, vòng bơi đều thưởng Vàng; phố thu nhỏ giữa phòng đưa bạn ra Phố LUMA, Shop Plaza ở một góc phòng. Thoát game là quay lại đúng phòng này.'},
 ];
 function startTour3d(auto) {
   if (!GD || mode !== 'idle') return;
