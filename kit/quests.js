@@ -1,20 +1,20 @@
 /* LUMA Plaza — NHIỆM VỤ CHUNG mọi game (thuần logic, chạy được trong Node để test).
    Nguồn số liệu: chính bộ lưu của từng game (không game nào phải tự báo tin):
-     poker  → lpWallet.d.stats (hand, win, sd, allin, sng, sngTop, sngWin, throw, coach, cat5..cat8, bluff)
+     (lpWallet và lpRank của LUMA CARD chỉ còn đọc để giữ cấp Plaza đã có và trả việc Card làm xong trước khi tách app, xem chuyen())
      blocks → lpBlocksState (games, lines)        swim → lpSwimState (games, pearls)
      reef   → lpFishState (soldTotal, ordersDone, book, tanks), lpRanState (wins, sao), lpVuaState (van, thang)   bonbon → lpBonbonState (levels: màn → số sao)
      slice  → lpSliceState (van, qua, trum, cao, gio, dot)
      roe    → lpRoeState (games, no, best, man: màn → số sao, muc, wins)
      chế độ mới (đua cá, đấu đầu bếp, giờ vàng, hầm, tiệm, câu đố, ghép phép, Biển đêm…) đọc trong hàm cheDo; 'x.ngay' = số thứ tự ngày của lượt Thử thách ngày gần nhất, tăng khi chơi lượt hôm nay
-     rank   → lpRank.st.best (rank cao nhất, 1 là nhất)     bạn bè → lpQuests.fr (Plaza ghi số bạn nhiều nhất từng có)
-   Nhiệm vụ NGÀY: 5 việc, mỗi ngày chọn 5 trong 7 game (mỗi game một việc), tiến độ = số liệu hiện tại − ảnh chụp đầu ngày (snap). Mọi trang đều chụp khi mở (kit/guide.js gọi snap).
+     bạn bè → lpQuests.fr (Plaza ghi số bạn nhiều nhất từng có)
+   Nhiệm vụ NGÀY: 5 việc, mỗi ngày chọn 5 trong 6 game (mỗi game một việc), tiến độ = số liệu hiện tại − ảnh chụp đầu ngày (snap). Mọi trang đều chụp khi mở (kit/guide.js gọi snap).
      Xong 3 việc và 5 việc có rương thêm (MOC), nên không bắt buộc chơi đủ mọi game.
    Nhiệm vụ TUẦN: 4 việc lớn, thứ Hai đổi (cùng nhịp với bảng Rank), tính như trên với ảnh chụp đầu tuần.
    Sang ngày hay tuần mới mà còn thưởng đã xong chưa nhận thì dồn vào `late`, không mất. Mức thưởng: docs/KINH-TE-VANG.md
-   Thành tích: tiến độ = tổng từ trước tới nay, nhận một lần. Thưởng Vàng (+ Chip với việc Poker) nhận ở bảng Nhiệm vụ của Plaza. */
+   Thành tích: tiến độ = tổng từ trước tới nay, nhận một lần. Thưởng Vàng nhận ở bảng Nhiệm vụ của Plaza. */
 (function (root) {
   'use strict';
-  var KEY = 'lpQuests';
+  var KEY = 'lpQuests', BUOC = 5;
   function pj(v) { try { return JSON.parse(v); } catch (e) { return null; } }
   function n(v) { v = Math.floor(Number(v) || 0); return v > 0 ? v : 0; }
 
@@ -36,7 +36,7 @@
   function expCua(out, o, rn, ck, mine) {
     var od = o.dau || {}, choi = o.choi === undefined ? out['bonbon.lv'] : n(o.choi);      // bản lưu cũ chưa đếm lượt chơi màn: tính theo số màn đã qua
     var p = {
-      poker: out['poker.hand'],
+      poker: mine.pk === undefined ? out['poker.hand'] : n(mine.pk),      // điểm đã có từ LUMA CARD, không tăng nữa
       blocks: out['blocks.games'] + out['blocks.lines'] / 10,
       swim: out['swim.games'] + out['swim.dist'] / 1000,
       reef: out['reef.sold'] + out['reef.orders'] * 2 + n(rn.games) * 2 + n(rn.ha) * .8 + out['reef.vua'] * 4 + out['reef.vuathang'] * 2 + out['reef.canh'] * 3,
@@ -87,22 +87,13 @@
     out['roe.games'] = n(ro.games); out['roe.no'] = n(ro.no); out['roe.best'] = n(ro.best); out['roe.muc'] = n(ro.muc); out['roe.wins'] = n(ro.wins); out['roe.sao'] = Object.keys(rm).reduce(function (a, k) { return a + Math.min(3, n(rm[k])); }, 0);
     var bo = pj(store.getItem('lpBonbonState')) || {}; cheDo(out, b, w2, bo, sl, ro, rn);
     var ex = expCua(out, bo, rn, ck, mine); out['plaza.exp'] = Object.keys(ex).reduce(function (a, k) { return a + ex[k]; }, 0); out['plaza.lv'] = capCua(out['plaza.exp']).lv;
-    out['plaza.games'] = [out['poker.hand'], out['blocks.games'], out['swim.games'], out['reef.sold'] + kinds.length, ids.length, out['slice.games'], out['roe.games']].filter(function (x) { return x > 0; }).length;
+    out['plaza.games'] = [out['blocks.games'], out['swim.games'], out['reef.sold'] + kinds.length, ids.length, out['slice.games'], out['roe.games']].filter(function (x) { return x > 0; }).length;
+    if (mine.pk === undefined) chuyen(store, out);
     return out;
   }
 
-  /* mỗi ngày 5 việc: nghỉ lần lượt hai trong 7 game, mỗi game còn lại một việc. Việc nhẹ 2 Vàng, việc dài hoặc khó 3 Vàng */
+  /* mỗi ngày 5 việc: nghỉ lần lượt một trong 6 game, mỗi game còn lại một việc. Việc nhẹ 2 Vàng, việc dài hoặc khó 3 Vàng */
   var DAILY = {
-    poker: [
-      { id: 'p-hand', k: 'poker.hand', n: 15, t: 'Chơi 15 ván Poker', gold: 2, chips: 5000 },
-      { id: 'p-win', k: 'poker.win', n: 5, t: 'Thắng 5 pot Poker', gold: 2, chips: 6000 },
-      { id: 'p-sd', k: 'poker.sd', n: 2, t: 'Thắng 2 ván khi lật bài', gold: 2, chips: 6000 },
-      { id: 'p-sng', k: 'poker.sng', n: 1, t: 'Chơi xong 1 Sit & Go', gold: 3, chips: 8000 },
-      { id: 'p-top', k: 'poker.sngTop', n: 1, t: 'Vào top thưởng một Sit & Go', gold: 3, chips: 10000 },
-      { id: 'p-allin', k: 'poker.allin', n: 1, t: 'Thắng một ván có all-in', gold: 2, chips: 6000 },
-      { id: 'p-throw', k: 'poker.throw', n: 3, t: 'Ném đồ 3 lần ở bàn Poker', gold: 2, chips: 3000 },
-      { id: 'p-coach', k: 'poker.coach', n: 1, t: 'Xem lại một ván cùng AI Tool', gold: 2, chips: 5000 },
-      { id: 'p-flush', k: 'poker.cat5', n: 1, t: 'Thắng Poker bằng Thùng trở lên', gold: 3, chips: 8000 }],
     blocks: [
       { id: 'b-g2', k: 'blocks.games', n: 2, t: 'Chơi 2 ván LUMA BLOCKS', gold: 2 },
       { id: 'b-l20', k: 'blocks.lines', n: 20, t: 'Xóa 20 dòng ở LUMA BLOCKS', gold: 2 },
@@ -144,15 +135,16 @@
       { id: 'e-day', k: 'roe.ngay', n: 1, t: 'Chơi Thử thách ngày ở LUMA ROE', gold: 2 },
       { id: 'e-w1', k: 'roe.wins', n: 1, t: 'Thắng 1 ván Giải đố hoặc Đấu bot ở LUMA ROE', gold: 2 }]
   };
-  var GAMES = ['poker', 'blocks', 'swim', 'reef', 'bonbon', 'slice', 'roe'];
-  var GAME_NAME = { poker: 'LUMA CARD', blocks: 'LUMA BLOCKS', swim: 'LUMA SWIM', reef: 'LUMA REEF', bonbon: 'LUMA BONBON', slice: 'LUMA SLICE', roe: 'LUMA ROE', plaza: 'LUMA PLAZA' };
+  var GAMES = ['blocks', 'swim', 'reef', 'bonbon', 'slice', 'roe'];
+  var GAME_NAME = { blocks: 'LUMA BLOCKS', swim: 'LUMA SWIM', reef: 'LUMA REEF', bonbon: 'LUMA BONBON', slice: 'LUMA SLICE', roe: 'LUMA ROE', plaza: 'LUMA PLAZA' };
   var MOC = [{ id: 'm3', need: 3, gold: 2 }, { id: 'm5', need: 5, gold: 3 }];      // rương khi xong 3 và 5 việc trong ngày
   /* mỗi tuần 4 việc: việc chung + mỗi nhóm một việc */
   var WEEKLY = [
     [{ id: 'w-q', g: 'plaza', k: 'quest.done', n: 12, t: 'Xong 12 nhiệm vụ ngày', gold: 8 }],
-    [{ id: 'w-p100', g: 'poker', k: 'poker.hand', n: 100, t: 'Chơi 100 ván Poker', gold: 6, chips: 30000 },
-      { id: 'w-psng', g: 'poker', k: 'poker.sng', n: 4, t: 'Chơi xong 4 Sit & Go', gold: 6, chips: 30000 },
-      { id: 'w-pwin', g: 'poker', k: 'poker.win', n: 25, t: 'Thắng 25 pot Poker', gold: 6, chips: 30000 }],
+    // nhóm thay việc Card: lệch nhịp với nhóm dưới nên một tuần không ra hai việc cùng game
+    [{ id: 'w-bg', g: 'blocks', k: 'blocks.games', n: 15, t: 'Chơi 15 ván LUMA BLOCKS', gold: 6 },
+      { id: 'w-lg', g: 'slice', k: 'slice.games', n: 15, t: 'Chơi 15 ván LUMA SLICE', gold: 6 },
+      { id: 'w-sg', g: 'swim', k: 'swim.games', n: 15, t: 'Bơi 15 lượt ở LUMA SWIM', gold: 6 }],
     [{ id: 'w-sd', g: 'swim', k: 'swim.dist', n: 15000, t: 'Bơi 15.000 m ở LUMA SWIM', gold: 5 },      // thứ tự giữ nguyên việc của tuần 21/12/2026, để người đang làm dở không bị đổi việc
       { id: 'w-bl', g: 'blocks', k: 'blocks.lines', n: 200, t: 'Xóa 200 dòng ở LUMA BLOCKS', gold: 5 },
       { id: 'w-lq', g: 'slice', k: 'slice.qua', n: 800, t: 'Chém 800 quả ở LUMA SLICE', gold: 5 }],
@@ -162,23 +154,8 @@
       { id: 'w-rg', g: 'reef', k: 'reef.ran', n: 6, t: 'Thắng 6 màn Giữ Rạn ở LUMA REEF', gold: 5 }]
   ];
 
-  /* thành tích: nhận một lần. mirror = id nhiệm vụ cũ trong Poker (đã nhận bên đó thì coi như đã nhận, không trả lại) */
+  /* thành tích: nhận một lần */
   var ACH = [
-    { id: 'a-p1', g: 'poker', k: 'poker.hand', n: 1, t: 'Chơi ván Poker đầu tiên', gold: 2, mirror: 'm1' },
-    { id: 'a-p2', g: 'poker', k: 'poker.win', n: 1, t: 'Thắng pot đầu tiên', gold: 2, mirror: 'm2' },
-    { id: 'a-p3', g: 'poker', k: 'poker.coach', n: 1, t: 'Xem lại một ván cùng AI Tool', gold: 2, mirror: 'm3' },
-    { id: 'a-p4', g: 'poker', k: 'poker.sng', n: 1, t: 'Chơi xong một Sit & Go', gold: 5, mirror: 'm4' },
-    { id: 'a-p5', g: 'poker', k: 'poker.sd', n: 5, t: 'Thắng 5 ván khi lật bài', gold: 5, mirror: 'm5' },
-    { id: 'a-p6', g: 'poker', k: 'poker.sngTop', n: 1, t: 'Vào top thưởng Sit & Go', gold: 5, mirror: 'm6' },
-    { id: 'a-p7', g: 'poker', k: 'poker.throw', n: 1, t: 'Ném đồ vào một người chơi', gold: 2, mirror: 'm7' },
-    { id: 'a-p8', g: 'poker', k: 'poker.sngWin', n: 1, t: 'Vô địch một Sit & Go', gold: 10, mirror: 'm8' },
-    { id: 'a-p100', g: 'poker', k: 'poker.hand', n: 100, t: 'Chơi 100 ván Poker', gold: 5, mirror: 'a-hands100' },
-    { id: 'a-p1000', g: 'poker', k: 'poker.hand', n: 1000, t: 'Chơi 1.000 ván Poker', gold: 20, mirror: 'a-hands1000' },
-    { id: 'a-fh', g: 'poker', k: 'poker.cat6', n: 1, t: 'Thắng Poker bằng Cù lũ', gold: 5, mirror: 'a-fh' },
-    { id: 'a-quads', g: 'poker', k: 'poker.cat7', n: 1, t: 'Thắng Poker bằng Tứ quý (mở khung Tứ quý)', gold: 10, mirror: 'win-quads' },
-    { id: 'a-sf', g: 'poker', k: 'poker.cat8', n: 1, t: 'Thắng Poker bằng Thùng phá sảnh', gold: 40, mirror: 'a-sf' },
-    { id: 'a-bluff', g: 'poker', k: 'poker.bluff', n: 3, t: 'Thắng 3 ván mà bài yếu hơn người bỏ', gold: 5, mirror: 'a-bluff' },
-    { id: 'a-sng10', g: 'poker', k: 'poker.sngWin', n: 10, t: 'Vô địch 10 Sit & Go', gold: 20, mirror: 'a-sng10' },
     { id: 'a-b50', g: 'blocks', k: 'blocks.games', n: 50, t: 'Chơi 50 ván LUMA BLOCKS', gold: 10 },
     { id: 'a-b500', g: 'blocks', k: 'blocks.lines', n: 500, t: 'Xóa 500 dòng ở LUMA BLOCKS', gold: 10 },
     { id: 'a-blearn', g: 'blocks', k: 'blocks.learned', n: 4, t: 'Học xong 4 bài hướng dẫn LUMA BLOCKS', gold: 5 },
@@ -203,7 +180,6 @@
     { id: 'a-rvn2', g: 'reef', k: 'reef.vuangoi', n: 2, t: 'Hạ Chúa vực ở Ngôi 2 trong LUMA REEF', gold: 10 },
     { id: 'a-rvn3', g: 'reef', k: 'reef.vuangoi', n: 3, t: 'Hạ Chúa vực ở Ngôi 3 trong LUMA REEF', gold: 20 },
     { id: 'a-bbest', g: 'blocks', k: 'blocks.best', n: 8000, t: 'Đạt 8.000 điểm một ván ở LUMA BLOCKS', gold: 5 },
-    { id: 'a-ptut', g: 'poker', k: 'poker.tut', n: 1, t: 'Hoàn thành 4 bài hướng dẫn ở LUMA CARD', gold: 2 },
     { id: 'a-stut', g: 'swim', k: 'swim.tut', n: 1, t: 'Hoàn thành hướng dẫn nhanh ở LUMA SWIM', gold: 2 },
     { id: 'a-snear', g: 'swim', k: 'swim.near', n: 20, t: 'Né sát nút 20 lần ở LUMA SWIM', gold: 5 },
     { id: 'a-scombo', g: 'swim', k: 'swim.combo', n: 10, t: 'Ăn ngọc trai liên tiếp ×10 ở LUMA SWIM', gold: 5 },
@@ -231,11 +207,6 @@
     { id: 'a-es30', g: 'roe', k: 'roe.sao', n: 30, t: 'Gom 30 sao Giải đố ở LUMA ROE', gold: 10 },
     { id: 'a-eb', g: 'roe', k: 'roe.best', n: 40000, t: 'Đạt 40.000 điểm Vô tận ở LUMA ROE', gold: 20 },
     { id: 'a-es90', g: 'roe', k: 'roe.sao', n: 90, t: 'Đủ 90 sao Giải đố ở LUMA ROE', gold: 30 },
-    { id: 'a-rk16', g: 'poker', k: 'poker.rankup', n: 4, t: 'Lên rank 16 (bậc Bạc) ở LUMA CARD', gold: 10 },
-    { id: 'a-rk12', g: 'poker', k: 'poker.rankup', n: 8, t: 'Lên rank 12 (bậc Vàng) ở LUMA CARD', gold: 20 },
-    { id: 'a-rk8', g: 'poker', k: 'poker.rankup', n: 12, t: 'Lên rank 8 (bậc Bạch kim) ở LUMA CARD', gold: 30 },
-    { id: 'a-rk4', g: 'poker', k: 'poker.rankup', n: 16, t: 'Lên rank 4 (bậc Kim cương) ở LUMA CARD', gold: 40 },
-    { id: 'a-rk1', g: 'poker', k: 'poker.rankup', n: 19, t: 'Lên rank 1 ở LUMA CARD', gold: 60 },
     { id: 'a-sso8', g: 'swim', k: 'swim.so', n: 8, t: 'Xong 8 mục trong sổ ở LUMA SWIM', gold: 5 },
     { id: 'a-sso24', g: 'swim', k: 'swim.so', n: 24, t: 'Xong cả 24 mục trong sổ ở LUMA SWIM', gold: 20 },
     { id: 'a-rk4s', g: 'reef', k: 'reef.kinds', n: 4, t: 'Nuôi được 4 loài cá ở LUMA REEF', gold: 5 },
@@ -274,7 +245,7 @@
     { id: 'a-ekn', g: 'roe', k: 'roe.kn', n: 100, t: 'Dùng kỹ năng cá 100 lần ở LUMA ROE', gold: 5 },
     { id: 'a-rgsao', g: 'reef', k: 'reef.ransao', n: 45, t: 'Đủ 45 sao Giữ Rạn ở LUMA REEF', gold: 20 },
     { id: 'a-rgdem', g: 'reef', k: 'reef.randem', n: 5, t: 'Trụ 5 phút ở Biển đêm của Giữ Rạn', gold: 5 },
-    { id: 'a-all7', g: 'plaza', k: 'plaza.games', n: 7, t: 'Chơi thử đủ 7 game của Plaza', gold: 5 },
+    { id: 'a-all7', g: 'plaza', k: 'plaza.games', n: 6, t: 'Chơi thử đủ 6 game của Plaza', gold: 5 },
     { id: 'a-all5', g: 'plaza', k: 'plaza.games', n: 5, t: 'Chơi thử 5 game của Plaza', gold: 5 },
     { id: 'a-fr1', g: 'plaza', k: 'plaza.friends', n: 1, t: 'Kết bạn với một người ở Plaza', gold: 2 },
     { id: 'a-fr5', g: 'plaza', k: 'plaza.friends', n: 5, t: 'Có 5 người bạn ở Plaza', gold: 10 }
@@ -282,8 +253,8 @@
 
   function dayNum(day) { var p = String(day).split('-'); return Math.floor(Date.UTC(+p[0], (+p[1] || 1) - 1, +p[2] || 1) / 864e5); }
   function dailyOf(day) {
-    var d = dayNum(day), nghi = d % GAMES.length, buoc = d + 4 * Math.floor(d / GAMES.length);     // bước 1 mỗi ngày: nhóm nào cũng đi hết mọi việc; thêm 4 mỗi vòng nghỉ (hệ số đã dò cho 7 game: mọi việc ra đều nhau) để việc trùng ngày nghỉ không mất hẳn
-    return GAMES.map(function (g, gi) { var pool = DAILY[g]; var q = pool[(buoc + gi * 5) % pool.length]; return Object.assign({ g: g }, q); }).filter(function (q, gi) { return gi !== nghi && gi !== (nghi + 3) % GAMES.length; });
+    var d = dayNum(day), nghi = d % GAMES.length, buoc = d + BUOC * Math.floor(d / GAMES.length);     // bước 1 mỗi ngày: nhóm nào cũng đi hết mọi việc; thêm BUOC mỗi vòng nghỉ (hệ số đã dò cho 6 game: mọi việc đều có lượt ra) để việc trùng ngày nghỉ không mất hẳn
+    return GAMES.map(function (g, gi) { var pool = DAILY[g]; var q = pool[(buoc + gi * 5) % pool.length]; return Object.assign({ g: g }, q); }).filter(function (q, gi) { return gi !== nghi; });
   }
   function load(store) { var o = pj(store.getItem(KEY)); return o && typeof o === 'object' ? o : {}; }
   function save(store, o) { try { store.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
@@ -293,7 +264,7 @@
   function rows(list, base, claimed, cur) {
     return list.map(function (q) {
       var b = base[q.k], prog = Math.min(q.n, Math.max(0, (cur[q.k] || 0) - (b === undefined ? cur[q.k] || 0 : b)));
-      return { id: q.id, g: q.g, game: GAME_NAME[q.g], t: q.t, n: q.n, prog: prog, gold: q.gold, chips: q.chips || 0, done: prog >= q.n, claimed: !!(claimed && claimed[q.id]) };
+      return { id: q.id, g: q.g, game: GAME_NAME[q.g], t: q.t, n: q.n, prog: prog, gold: q.gold, done: prog >= q.n, claimed: !!(claimed && claimed[q.id]) };
     });
   }
   /* mọi thứ của ngày và tuần đang lưu trong o, tính với số liệu cur */
@@ -303,12 +274,15 @@
     return { daily: daily, done: done, moc: MOC.map(function (m) { return { id: m.id, need: m.need, gold: m.gold, done: done >= m.need, claimed: !!mb[m.id] }; }),
       weekly: o.wbase ? rows(weeklyOf(o.wday), o.wbase, o.wclaimed, c2) : [] };
   }
-  function owe(o, list) { list.forEach(function (q) { if (q.done && !q.claimed) { o.late = o.late || { n: 0, gold: 0, chips: 0 }; o.late.n++; o.late.gold += q.gold; o.late.chips += q.chips || 0; } }); }
+  function no(o, gold) { o.late = o.late || { n: 0, gold: 0 }; o.late.n++; o.late.gold += gold; }
+  function owe(o, list) { list.forEach(function (q) { if (q.done && !q.claimed) no(o, q.gold); }); }
+  /* số việc ngày đã xong theo tháng (lượt điểm danh bù) */
+  function congThang(o, ngay, so) { var m = String(ngay).slice(0, 7); o.qm = { m: m, n: (o.qm && o.qm.m === m ? n(o.qm.n) : 0) + so }; }
   /* chụp số liệu đầu ngày và đầu tuần (nếu chưa có) — gọi ở mọi trang */
   function snap(store, day) {
-    var o = load(store), cur = stats(store), s0 = JSON.stringify(o), v;
+    var cur = stats(store), o = load(store), s0 = JSON.stringify(o), v;      // stats() trước: lần đầu nó ghi sổ (chuyen)
     if (o.day !== day || !o.base) {
-      if (o.day && o.base) { v = calc(o, cur); owe(o, v.daily); owe(o, v.moc); o.qn = n(o.qn) + v.done; }
+      if (o.day && o.base) { v = calc(o, cur); owe(o, v.daily); owe(o, v.moc); o.qn = n(o.qn) + v.done; congThang(o, o.day, v.done); }
       o.day = day; o.base = Object.assign({}, cur); o.claimed = {}; o.mb = {}; delete o.bonus; if (o.seen) delete o.seen.quest;
     }
     if (!o.wbase || weekNo(o.wday) !== weekNo(day)) {
@@ -322,7 +296,61 @@
   }
   /* số bạn bè nhiều nhất từng có (Plaza gọi khi máy chủ trả danh sách) */
   function friends(store, c) { var o = load(store); if (n(c) > n(o.fr)) { o.fr = n(c); save(store, o); } }
-  /* thành tích đã nhận bên Poker cũ, hồi đó có trả Vàng. Từ 22/12 trang Thành tích của Poker chỉ trả Chip và ghi 2, nên Vàng vẫn nhận ở đây */
+  /* số việc ngày đã xong trong tháng của `day`, tính cả hôm nay */
+  function monthDone(store, day) {
+    var o = snap(store, day), m = String(day).slice(0, 7);
+    return (o.qm && o.qm.m === m ? n(o.qm.n) : 0) + calc(o, stats(store)).done;
+  }
+  /* ---- tách app (24/12/2026, docs/KE-HOACH-TACH-APP.md): LUMA CARD không còn trong World.
+     Chạy một lần khi sổ chưa có `pk`: chốt điểm cấp Plaza lấy từ Card; việc Card (ngày, tuần, thành tích) đã xong mà chưa nhận thì trả Vàng vào `late`;
+     việc ngày của game khác không còn trong danh sách hôm nay (vì đổi vòng xoay) cũng trả luôn. Bảng dưới là việc Card và vòng xoay cũ, chỉ để tính lần này. */
+  var CU_NGAY = [['p-hand', 'poker.hand', 15, 2], ['p-win', 'poker.win', 5, 2], ['p-sd', 'poker.sd', 2, 2], ['p-sng', 'poker.sng', 1, 3], ['p-top', 'poker.sngTop', 1, 3], ['p-allin', 'poker.allin', 1, 2], ['p-throw', 'poker.throw', 3, 2], ['p-coach', 'poker.coach', 1, 2], ['p-flush', 'poker.cat5', 1, 3]];
+  var CU_TUAN = [['w-p100', 'poker.hand', 100, 6], ['w-psng', 'poker.sng', 4, 6], ['w-pwin', 'poker.win', 25, 6]];
+  var CU_TICH = [['a-p1', 'poker.hand', 1, 2, 'm1'], ['a-p2', 'poker.win', 1, 2, 'm2'], ['a-p3', 'poker.coach', 1, 2, 'm3'], ['a-p4', 'poker.sng', 1, 5, 'm4'], ['a-p5', 'poker.sd', 5, 5, 'm5'], ['a-p6', 'poker.sngTop', 1, 5, 'm6'], ['a-p7', 'poker.throw', 1, 2, 'm7'], ['a-p8', 'poker.sngWin', 1, 10, 'm8'],
+    ['a-p100', 'poker.hand', 100, 5, 'a-hands100'], ['a-p1000', 'poker.hand', 1000, 20, 'a-hands1000'], ['a-fh', 'poker.cat6', 1, 5, 'a-fh'], ['a-quads', 'poker.cat7', 1, 10, 'win-quads'], ['a-sf', 'poker.cat8', 1, 40, 'a-sf'], ['a-bluff', 'poker.bluff', 3, 5, 'a-bluff'], ['a-sng10', 'poker.sngWin', 10, 20, 'a-sng10'],
+    ['a-ptut', 'poker.tut', 1, 2], ['a-rk16', 'poker.rankup', 4, 10], ['a-rk12', 'poker.rankup', 8, 20], ['a-rk8', 'poker.rankup', 12, 30], ['a-rk4', 'poker.rankup', 16, 40], ['a-rk1', 'poker.rankup', 19, 60]];
+  function viecCuaNgayCu(day) {      // vòng xoay 7 game trước ngày tách: Card đứng đầu, nghỉ hai game mỗi ngày
+    var d = dayNum(day), nghi = d % 7, buoc = d + 4 * Math.floor(d / 7);
+    return [null].concat(GAMES).map(function (g, gi) {
+      if (gi === nghi || gi === (nghi + 3) % 7) return null;
+      if (!g) { var c = CU_NGAY[buoc % CU_NGAY.length]; return { id: c[0], k: c[1], n: c[2], gold: c[3] }; }
+      var pool = DAILY[g]; return pool[(buoc + gi * 5) % pool.length];
+    }).filter(Boolean);
+  }
+  function chuyen(store, cur) {
+    var o = load(store); if (o.pk !== undefined) return;
+    o.pk = n(cur['poker.hand']);
+    var old = pokerOld(store), dat = {};
+    if (o.day && o.base) {
+      var cu = rows(viecCuaNgayCu(o.day), o.base, o.claimed, cur), moi = {}, them = 0;
+      var homNay = rows(dailyOf(o.day), o.base, o.claimed, cur), xong = function (l) { return l.filter(function (q) { return q.done || q.claimed; }).length; };
+      homNay.forEach(function (q) { moi[q.id] = 1; });
+      cu.forEach(function (q) { if (!moi[q.id] && (q.done || q.claimed)) { them++; if (!q.claimed) { no(o, q.gold); o.claimed = o.claimed || {}; o.claimed[q.id] = 1; } } });
+      var mb = mocOf(o), a = xong(cu), b = xong(homNay);
+      MOC.forEach(function (m) { if (a >= m.need && b < m.need && !mb[m.id]) { no(o, m.gold); mb[m.id] = 1; } });
+      o.mb = mb; delete o.bonus;
+      o.qn = n(o.qn) + them; congThang(o, o.day, them);       // việc đã xong không mất khỏi "xong 12 nhiệm vụ" và lượt bù
+    }
+    if (o.wbase && o.wday) {
+      var t = CU_TUAN[weekNo(o.wday) % CU_TUAN.length], goc = o.wbase[t[1]], da = !!(o.wclaimed && o.wclaimed[t[0]]);
+      if (!da && goc !== undefined && n(cur[t[1]]) - goc >= t[2]) { no(o, t[3]); da = true; }
+      if (da) { o.wclaimed = o.wclaimed || {}; o.wclaimed[weeklyOf(o.wday)[1].id] = 1; }      // đã lĩnh phần này của tuần thì việc thay vào coi như đã nhận
+    }
+    CU_TICH.forEach(function (a) {
+      var id = a[0]; if (n(cur[a[1]]) < a[2]) return; dat[id] = 1;
+      if (o.ach && o.ach[id] || a[4] && old[a[4]]) return;
+      no(o, a[3]); o.ach = o.ach || {}; o.ach[id] = 1;
+    });
+    // "chơi thử N game" trước đây tính cả Card
+    [['a-all7', 7, 6], ['a-all5', 5, 5]].forEach(function (a) {
+      if (o.ach && o.ach[a[0]] || cur['plaza.games'] >= a[2] || cur['plaza.games'] + (o.pk > 0 ? 1 : 0) < a[1]) return;
+      no(o, 5); o.ach = o.ach || {}; o.ach[a[0]] = 1;
+    });
+    o.cd = dat; save(store, o);
+  }
+  /* thành tích Card đã đạt trước khi tách: Shop trao món mở bằng thành tích đó (plaza/shop.js) */
+  function cardDone(store) { stats(store); return load(store).cd || {}; }
+  /* thành tích đã nhận bên Poker cũ, hồi đó có trả Vàng. Từ 22/12 trang Thành tích của Poker chỉ trả Chip và ghi 2 */
   function pokerOld(store) {
     var w = pj(store.getItem('lpWallet')), d = w && typeof w.d === 'string' ? pj(w.d) : null, out = {};
     if (!d) return out;
@@ -332,34 +360,34 @@
     return out;
   }
   function view(store, day) {
-    var o = snap(store, day), cur = stats(store), old = pokerOld(store);
+    var o = snap(store, day), cur = stats(store);
     var c = calc(o, cur);
     var ach = ACH.map(function (a) {
-      var claimed = !!(o.ach && o.ach[a.id]) || !!(a.mirror && old[a.mirror]);
+      var claimed = !!(o.ach && o.ach[a.id]);
       var prog = Math.min(a.n, cur[a.k] || 0);
       return { id: a.id, g: a.g, game: GAME_NAME[a.g], t: a.t, n: a.n, prog: prog, gold: a.gold, done: prog >= a.n, claimed: claimed };
     });
     return { day: day, daily: c.daily, done: c.done, moc: c.moc, weekly: c.weekly, daysLeft: 7 - (dayNum(day) + 3) % 7, late: o.late || null, ach: ach };
   }
-  /* nhận thưởng: kind 'daily' | 'moc' (rương 3/5 việc) | 'weekly' | 'late' (thưởng cũ chưa nhận) | 'ach'. Trả {gold,chips} hoặc null (chưa đủ / đã nhận) */
+  /* nhận thưởng: kind 'daily' | 'moc' (rương 3/5 việc) | 'weekly' | 'late' (thưởng cũ chưa nhận) | 'ach'. Trả {gold} hoặc null (chưa đủ / đã nhận) */
   function claim(store, day, kind, id) {
     var v = view(store, day), o = load(store), noi = { daily: 'claimed', moc: 'mb', weekly: 'wclaimed' }[kind];
     if (noi) {
       var q = v[kind].filter(function (x) { return x.id === id; })[0]; if (!q || !q.done || q.claimed) return null;
       if (kind === 'moc') { o.mb = mocOf(o); delete o.bonus; }
-      o[noi] = o[noi] || {}; o[noi][id] = 1; save(store, o); return { gold: q.gold, chips: q.chips || 0 };
+      o[noi] = o[noi] || {}; o[noi][id] = 1; save(store, o); return { gold: q.gold };
     }
-    if (kind === 'late') { if (!o.late) return null; var l = o.late; delete o.late; save(store, o); return { gold: n(l.gold), chips: n(l.chips) }; }
+    if (kind === 'late') { if (!o.late) return null; var l = o.late; delete o.late; if (l.chips) o.cc = n(o.cc) + n(l.chips); save(store, o); return { gold: n(l.gold) }; }      // Chip còn nợ từ việc Card: cất ở cc
     if (kind === 'ach') {
       var a = v.ach.filter(function (x) { return x.id === id; })[0]; if (!a || !a.done || a.claimed) return null;
-      o.ach = o.ach || {}; o.ach[id] = 1; save(store, o); return { gold: a.gold, chips: 0 };
+      o.ach = o.ach || {}; o.ach[id] = 1; save(store, o); return { gold: a.gold };
     }
     return null;
   }
-  /* phần thưởng đang chờ của tab Nhiệm vụ, theo thứ tự nhận: [{kind, id, gold, chips}] */
+  /* phần thưởng đang chờ của tab Nhiệm vụ, theo thứ tự nhận: [{kind, id, gold}] */
   function waiting(v) {
-    var out = v.late ? [{ kind: 'late', id: 'late', gold: v.late.gold, chips: v.late.chips }] : [];
-    ['daily', 'moc', 'weekly'].forEach(function (k) { v[k].forEach(function (q) { if (q.done && !q.claimed) out.push({ kind: k, id: q.id, gold: q.gold, chips: q.chips || 0 }); }); });
+    var out = v.late ? [{ kind: 'late', id: 'late', gold: v.late.gold }] : [];
+    ['daily', 'moc', 'weekly'].forEach(function (k) { v[k].forEach(function (q) { if (q.done && !q.claimed) out.push({ kind: k, id: q.id, gold: q.gold }); }); });
     return out;
   }
   /* số việc đã xong mà chưa nhận (chấm đỏ) */
@@ -386,6 +414,6 @@
   }
   function localDay(d) { d = d || new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 
-  var API = { level: level, capCua: capCua, friends: friends, readyIds: readyIds, unseen: unseen, markSeen: markSeen, profile: profile, stats: stats, dailyOf: dailyOf, snap: snap, view: view, claim: claim, ready: ready, localDay: localDay, weeklyOf: weeklyOf, waiting: waiting, DAILY: DAILY, WEEKLY: WEEKLY, MOC: MOC, ACH: ACH, GAME_NAME: GAME_NAME };
+  var API = { monthDone: monthDone, cardDone: cardDone, CARD_ACH: CU_TICH.map(function (a) { return a[0]; }), level: level, capCua: capCua, friends: friends, readyIds: readyIds, unseen: unseen, markSeen: markSeen, profile: profile, stats: stats, dailyOf: dailyOf, snap: snap, view: view, claim: claim, ready: ready, localDay: localDay, weeklyOf: weeklyOf, waiting: waiting, DAILY: DAILY, WEEKLY: WEEKLY, MOC: MOC, ACH: ACH, GAME_NAME: GAME_NAME };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.LumaQuests = API;
 })(typeof window !== 'undefined' ? window : globalThis);

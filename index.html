@@ -17,9 +17,9 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="LUMA Plaza">
 <meta property="og:title" content="LUMA Plaza">
-<meta property="og:description" content="Bảy game trong một sảnh: đánh bài, nuôi cá, xếp hình, bơi, ghép kẹo, bắn trứng cá, chém quả. Mở link là chơi, miễn phí.">
+<meta property="og:description" content="Sáu game trong một sảnh: nuôi cá, xếp hình, bơi, ghép kẹo, bắn trứng cá, chém quả. Mở link là chơi, miễn phí.">
 <meta property="og:url" content="https://luma-plaza.github.io/">
-<meta property="og:image" content="https://luma-plaza.github.io/img/chia-se.jpg?v=1">
+<meta property="og:image" content="https://luma-plaza.github.io/img/chia-se.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -59,7 +59,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace('sanh
 </header>
 <div id="stageWrap"><div id="stage">
   <section class="screen" id="lobby">
-    <!-- Thanh trên chuẩn LUMA POKER -->
+    <!-- Thanh trên -->
     <div class="ltop">
       <div class="me" id="lMe"><div class="av" id="lAv"></div><div class="lv" id="lMyLv"></div></div>
       <div class="who" id="lWho">
@@ -102,7 +102,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace('sanh
     <nav id="ltabs" aria-label="Điều hướng LUMA Plaza">
       <button data-tab="vault"><span class="ti" style="background-image:url(img/i6-vault.webp?v=1)"></span>Kho Vàng</button>
       <button data-tab="events"><span class="ti" style="background-image:url(img/i6-quest.webp)"></span>Nhiệm vụ<i id="qDot" class="frBadge" hidden>!</i></button>
-      <button data-tab="hub" class="mid on"><span class="ti" style="background-image:url(img/i6-lobby.webp)"></span>Sảnh Plaza</button>
+      <button data-tab="hub" class="mid on"><span class="ti" style="background-image:url(img/game-plaza.webp)"></span>Sảnh Plaza</button>
       <button data-tab="friends"><span class="ti" style="background-image:url(img/i6-friends.webp?v=1)"></span>Bạn bè<i id="frN" class="frBadge" hidden></i></button>
       <button data-tab="settings"><span class="ti" style="background-image:url(img/i6-gear.webp)"></span>Cài đặt</button>
     </nav>
@@ -176,7 +176,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace('sanh
     </div>
   </div>
 
-  <!-- Bảng Bạn bè Plaza (dùng chung máy chủ /p với LUMA POKER và mọi game con) -->
+  <!-- Bảng Bạn bè Plaza (máy chủ /p, dùng chung với mọi game con) -->
   <div class="ovl" id="friendsOvl" hidden>
     <div class="panel frP">
       <button class="px" data-close="friendsOvl" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>
@@ -234,7 +234,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace('sanh
     </div>
   </div>
 
-  <!-- Bảng Góp ý Plaza (chuyển từ Poker ra) -->
+  <!-- Bảng Góp ý Plaza -->
   <div class="ovl" id="fbOvl" hidden>
     <div class="panel setP">
       <button class="px" data-close="fbOvl" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>
@@ -247,7 +247,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace('sanh
     </div>
   </div>
 
-  <!-- Bảng Ghi công LUMA Plaza (chuyển từ Poker ra) -->
+  <!-- Bảng Ghi công LUMA Plaza -->
   <div class="ovl" id="credOvl" hidden>
     <div class="panel credP">
       <button class="px" data-close="credOvl" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>
@@ -281,8 +281,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace('sanh
         </div>
       </div>
       <div class="pfLv"><div class="pfBar"><i id="pfXp" style="width:0%"></i></div></div>
-      <div class="pfRank" id="pfRank"></div>
-      <button class="pfKh" id="pfKh" type="button" aria-label="Khung theo rank, mở Tủ đồ"></button>
+      <button class="pfKh" id="pfKh" type="button" aria-label="Khung theo cấp, mở Tủ đồ"></button>
       <div class="btns" style="margin:0 0 6px"><button id="pfAch" aria-label="Thành tựu"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8.5 20h7"/></svg><span>Thành tựu</span><i class="qdt" id="pfAchDot" hidden></i></button><button id="pfTu" aria-label="Tủ đồ"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.500V7.500a2 2 0 1 0-2-2M12 8.500L3 15.500c-.8.7-.4 2 .7 2h16.600c1.100 0 1.500-1.300.7-2z"/></svg><span>Tủ đồ</span></button></div>
       <div class="dsec"><span>Tổng tiến trình</span><small id="pfAchTxt"></small></div>
       <div class="pfTot"><b id="pfPct">0%</b><div class="pfBar big"><i id="pfPctBar" style="width:0%"></i></div></div>
@@ -307,7 +306,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace('sanh
       <button class="px" data-close="luckyOvl" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>
       <div class="lkAura" aria-hidden="true"></div>
       <h2>Vòng Quay May Mắn</h2>
-      <p class="lkSub" id="lkSpinSub">1 lượt quay miễn phí mỗi ngày · có cơ hội nổ Jackpot</p>
+      <p class="lkSub" id="lkSpinSub">1 lượt quay miễn phí mỗi ngày</p>
       <div class="lkStage">
         <div class="lkPtr" aria-hidden="true"></div>
         <div class="lkWheel" id="lkWheel"><canvas id="lkCv" width="620" height="620"></canvas></div>

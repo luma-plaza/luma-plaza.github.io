@@ -4,11 +4,11 @@
 const { spawnSync } = require('child_process'), fs = require('fs'), path = require('path'), url = require('url'), cs = require('./cua-so.js');
 const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'].find(fs.existsSync);
 const GOC = path.join(__dirname, '..'), dir = cs.dir('lpchiase-'), g = p => url.pathToFileURL(path.join(GOC, p)).href;
-const GAME = [['card', 'Đánh bài'], ['reef', 'Nuôi cá'], ['blocks', 'Xếp hình'], ['swim', 'Bơi'], ['bonbon', 'Ghép kẹo'], ['roe', 'Bắn trứng cá'], ['slice', 'Chém quả']];
+const GAME = [['reef', 'Nuôi cá'], ['blocks', 'Xếp hình'], ['swim', 'Bơi'], ['bonbon', 'Ghép kẹo'], ['roe', 'Bắn trứng cá'], ['slice', 'Chém quả']];
 fs.writeFileSync(path.join(dir, 'a.html'), `<!doctype html><meta charset="utf-8"><style>
 @font-face{font-family:B;src:url(${g('fonts/bevietnam-Bold.woff2')})}
 *{margin:0;box-sizing:border-box}body{width:1200px;height:630px;overflow:hidden;position:relative;font-family:B;color:#fff3d6;text-align:center;background:#0b0614}
-.n{position:absolute;inset:0;background:url(${g('img/bg-lobby.webp')}) 50% 57%/1200px auto}
+.n{position:absolute;inset:0;background:url(${g('img/pho-dem.webp')}) 50% 57%/1200px auto}
 .t{position:absolute;inset:0;background:radial-gradient(75% 80% at 50% 46%,rgba(10,4,22,.86),rgba(10,4,22,.62) 62%,rgba(10,4,22,.2)),linear-gradient(0deg,rgba(10,4,22,.8),transparent 45%)}
 .i{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .l{width:760px;filter:drop-shadow(0 6px 18px #000)}.g{display:flex;gap:10px;margin:44px 0 40px}.g div{width:152px;font-size:23px;line-height:1.2;text-shadow:0 2px 8px #000}.g img{display:block;width:122px;margin:0 auto 14px;filter:drop-shadow(0 6px 14px #000)}

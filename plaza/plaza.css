@@ -867,7 +867,7 @@ html body #stage #spXem #spGo.spCat:not(#_){background:none!important;box-shadow
 .spThieu{margin-top:6px;display:flex;justify-content:center;gap:10px;min-height:17px;font:600 13px/1.3 var(--font);color:var(--gray-2)}
 .spCach{display:grid;grid-template-columns:1fr auto;gap:5px 10px;max-width:330px;margin:4px auto 0;font:600 14px/1.3 var(--font);color:#fff;text-align:left}.spCach b{color:var(--gold-1)}
 .spCach i,.spMt p i{grid-column:1/-1;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--gold-2) var(--p),rgba(255,255,255,.18) 0)}
-.spBac{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;width:100%}.spBac span{display:flex;flex-direction:column;align-items:center;gap:3px;opacity:.5}.spBac span.on{opacity:1}
+.spBac{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;width:100%}.spBac span{display:flex;flex-direction:column;align-items:center;gap:3px;opacity:.5}.spBac span.on{opacity:1}
 .spBac img{width:48px;height:48px;object-fit:contain}.spBac span:not(.on) img{transform:scale(.86)}.spBac b{font:800 11px/1.15 var(--font);color:#fff;white-space:nowrap}.spBac small{font:600 11px/1.15 var(--font);color:var(--gold-1);white-space:nowrap}.spBac .on b{color:var(--gold-1)}
 html body #stage #pfKh:not(#_#_#_#_#_){display:block;width:100%;min-height:80px;margin:0 0 12px;padding:4px 0;border:0!important;background:none!important;box-shadow:none!important;letter-spacing:0;text-transform:none}
 #spTab{flex:none;display:flex;margin:4px -10px 0;padding-bottom:4px;border-bottom:1px solid rgba(var(--gold-3-rgb),.28)}
@@ -933,3 +933,5 @@ html body #stage>#lobby::before{top:calc(-1*var(--an));bottom:calc(-.6*var(--day
 /* chặn, báo xấu (kit/bao-xau.js) */
 .frDet .frXau{flex-wrap:wrap;justify-content:space-around}html body #stage .frRow .frMo:not(#_#_#_#_#_#_){flex:none;min-height:44px;padding:0 8px;background:none!important;border:0!important;box-shadow:none!important;color:#ffe08c!important;font:800 14px/1 var(--font)}html body .frRow .frEye[data-a=xau]{flex:none}
 html body #stage #frList .frRow :is(.frX,.frEye[data-a=xau]):not(#_#_#_#_#_#_){width:44px;min-width:44px;height:44px;padding:0;background:none!important;border:0!important;box-shadow:none!important;color:#ffe08c!important}html body #stage #frList .frRow :is(.frX,.frEye[data-a=xau]):not(#_#_#_#_#_#_):is(::before,::after){content:none!important}#frList .frRow .frX{font-size:24px}
+/* LUMA World không có bàn bài: ẩn lời rủ Card trong ô nhắn tin (danh sách nằm ở plaza/nhan-tin.js) */
+#dm [data-a=invite][data-g=poker],#dm [data-a=play][data-g=poker]{display:none}

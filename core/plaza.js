@@ -1,5 +1,5 @@
 /* LUMA PLAZA — lõi danh mục game con & ví chung (thuần logic, chạy được trong Node để test).
- * - Quản lý danh sách game con (Poker đang mở; Đấu trường, Phiêu lưu sắp mở).
+ * - Quản lý danh sách game con.
  * - Tiền là Vàng. Chip thuộc LUMA CARD (app riêng): World chỉ giữ hộ số Chip đang có trong máy, không đọc, không sửa (docs/KE-HOACH-TACH-APP.md).
  * - Quà điểm danh Plaza (vàng) & đồng bộ số dư từ máy chủ VAULT.
  */
@@ -19,23 +19,10 @@
   var CHECKIN_GOLD = [1, 1, 1, 2, 2, 3, 5]; // giữ tương thích cũ
   var MAKEUP_FREE = 3;
   var MAKEUP_MAX = 8;
-  var MAKEUP_HANDS_PER = 5;
+  var MAKEUP_QUESTS_PER = 5;
   var MILESTONE_GOLD = { 7: 5, 14: 10, 21: 15, full: 30 };
 
   var GAMES = [
-    {
-      id: 'poker',
-      name: 'LUMA CARD',
-      sub: "Texas Hold'em & Sit & Go",
-      desc: 'Đấu trí trên bàn casino 9 ghế cùng bạn bè và đối thủ AI. Chơi bài, làm nhiệm vụ & thành tích để nhận cả Chip lẫn Vàng.',
-      status: 'live',
-      badge: 'Đang mở',
-      accent: 'gold',
-      currency: 'Chip & Vàng',
-      earnGold: true,
-      localPath: 'poker/index.html',
-      liveUrl: 'poker/index.html'
-    },
     {
       id: 'blocks',
       name: 'LUMA Blocks',
@@ -184,9 +171,10 @@
     return info;
   }
 
-  function makeupQuota(st, today, pokerHands) {
+  // questsDone: số nhiệm vụ ngày đã xong trong tháng (kit/quests.js monthDone)
+  function makeupQuota(st, today, questsDone) {
     ensureCheckinMonth(st, today);
-    var bonus = Math.floor(Math.max(0, Number(pokerHands) || 0) / MAKEUP_HANDS_PER);
+    var bonus = Math.floor(Math.max(0, Number(questsDone) || 0) / MAKEUP_QUESTS_PER);
     var total = Math.min(MAKEUP_MAX, MAKEUP_FREE + bonus);
     var used = st.checkin.makeupUsed || 0;
     return { total: total, used: used, left: Math.max(0, total - used) };
@@ -206,15 +194,15 @@
     return { day: info.d, gold: gold, totalDays: c.days.length, month: info.ym, daysInMonth: info.daysInMonth };
   }
 
-  function makeupCheckin(st, today, targetDay, pokerHands) {
+  function makeupCheckin(st, today, targetDay, questsDone) {
     if (!st || !today) return { ok: false, err: 'Thiếu thông tin ngày.' };
     var info = ensureCheckinMonth(st, today);
     var d = Math.floor(Number(targetDay));
     if (!(d >= 1 && d < info.d)) return { ok: false, err: 'Chỉ điểm danh bù được các ngày đã qua trong tháng.' };
     var c = st.checkin;
     if (c.days.indexOf(d) >= 0) return { ok: false, err: 'Ngày ' + d + ' đã điểm danh rồi.' };
-    var q = makeupQuota(st, today, pokerHands);
-    if (q.left <= 0) return { ok: false, err: 'Đã hết lượt điểm danh bù tháng này (chơi thêm 5 ván Poker để mở thêm lượt).' };
+    var q = makeupQuota(st, today, questsDone);
+    if (q.left <= 0) return { ok: false, err: 'Đã hết lượt điểm danh bù tháng này (xong thêm 5 nhiệm vụ ngày để mở thêm lượt).' };
     c.days.push(d);
     c.days.sort(function (a, b) { return a - b; });
     if (c.makeupDays.indexOf(d) < 0) c.makeupDays.push(d);
@@ -278,7 +266,7 @@
     CHECKIN_GOLD: CHECKIN_GOLD,
     MAKEUP_FREE: MAKEUP_FREE,
     MAKEUP_MAX: MAKEUP_MAX,
-    MAKEUP_HANDS_PER: MAKEUP_HANDS_PER,
+    MAKEUP_QUESTS_PER: MAKEUP_QUESTS_PER,
     GAMES: GAMES,
     freshState: freshState,
     parseDay: parseDay,
