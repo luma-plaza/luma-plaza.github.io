@@ -12,17 +12,17 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(62, .46, .1, 320), pho = dungPho({ scene, renderer, gfx });
 
 /* ---------- người ---------- */
-const bongG = new THREE.PlaneGeometry(1.15, 1.15).rotateX(-Math.PI / 2), bongV = new THREE.MeshBasicMaterial({ map: pho.tq, color: 0x000000, transparent: true, opacity: .85, depthWrite: false });
+const bongG = new THREE.PlaneGeometry(.95, .95).rotateX(-Math.PI / 2), bongV = new THREE.MeshBasicMaterial({ map: pho.tq, color: 0x000000, transparent: true, opacity: .85, depthWrite: false });
 { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(0,0,0,.9)'); g.addColorStop(.5, 'rgba(0,0,0,.5)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); bongV.map = new THREE.CanvasTexture(c); }
-const them = (d, x, z, h) => { const n = taoNguoi(d), b = new THREE.Mesh(bongG, bongV); b.renderOrder = 4; b.position.y = .035; n.nhom.add(b); scene.add(n.nhom); return Object.assign(n, { ng: { x, z, h, vx: 0, vz: 0 }, v: 0 }); };
+const them = (d, x, z, h, o = { nhe: true }) => { const n = taoNguoi(d, o), b = new THREE.Mesh(bongG, bongV); b.renderOrder = 4; b.position.y = .035; n.nhom.add(b); scene.add(n.nhom); return Object.assign(n, { ng: { x, z, h, vx: 0, vz: 0 }, v: 0 }); };
 const dat = n => { n.nhom.position.set(n.ng.x, P.cao(n.ng.x, n.ng.z), n.ng.z); n.nhom.rotation.y = n.ng.h; };
 let dangSo = Q.has('ai') ? +Q.get('ai') : 0; try { if (!Q.has('ai')) dangSo = Math.max(0, DANG.findIndex(d => d.id === localStorage.getItem('lpPhoDang'))); } catch (e) {}
-const o = (Q.get('o') || '').split(',').map(Number), toi = them(DANG[dangSo % DANG.length], o.length > 1 ? o[0] : P.BAN.vao.x, o.length > 1 ? o[1] : P.BAN.vao.z, o[2] || 0);
+const o = (Q.get('o') || '').split(',').map(Number), toi = them(DANG[dangSo % DANG.length], o.length > 1 ? o[0] : P.BAN.vao.x, o.length > 1 ? o[1] : P.BAN.vao.z, o[2] || 0, { net: 512 });
 const khach = P.BAN.nguoi.slice(0, gfx === 'nhe' ? 3 : 6).map((d, i) => Object.assign(them(DANG[(i * 2 + 1 + (i > 2)) % DANG.length], d[0][0], d[0][1], 0), { mocs: d, m: 0, nghi: i * .8, lo: null, nhanh: .5 + (i % 3) * .03, chaoLuc: -99 }));
 const gac = Object.assign(them(GACCONG, 3.05, -31.9, Math.PI * .82), { goc: Math.PI * .82, chaoLuc: -99 }), moiNguoi = [toi, ...khach, gac];
 
 /* ---------- camera: sau lưng, hơi cao, tự xoay theo hướng đi ---------- */
-const cam = { goc: toi.ng.h, nghieng: .2, xa: 6.4, x: toi.ng.x, z: toi.ng.z, y: 0, tay: -9, xaThat: 6.4 }, nhin = new THREE.Vector3();
+const cam = { goc: toi.ng.h, nghieng: .2, xa: 5.7, x: toi.ng.x, z: toi.ng.z, y: 0, tay: -9, xaThat: 5.7 }, nhin = new THREE.Vector3();
 function datCam(dt, t, v) {
   const n = toi.ng, k = 1 - Math.exp(-dt * 9); cam.x += (n.x - cam.x) * k; cam.z += (n.z - cam.z) * k; cam.y += (P.cao(n.x, n.z) - cam.y) * k;
   if (v > .4 && t - cam.tay > 1.1) { const l = P.goc(n.h - cam.goc), ap = Math.abs(l) > 2.5 ? 0 : Math.sin(l); cam.goc = P.goc(cam.goc + ap * dt * (lo ? 2.2 : 1.35) * Math.min(1, v / 3)); }        // chạy ngược về camera thì không quay vòng
@@ -30,7 +30,7 @@ function datCam(dt, t, v) {
   const xa = cam.xa + Math.min(1, v / P.CHAY) * .7, sx = Math.sin(cam.goc), sz = Math.cos(cam.goc), c = Math.cos(cam.nghieng), D = P.BAN.dat;
   let u = P.thoang(cam.x, cam.z, cam.x + sx * xa * c, cam.z + sz * xa * c, .35); const mz = D.z1 + 5; if (cam.z + sz * xa * c > mz) u = Math.min(u, (mz - cam.z) / (sz * xa * c));
   const dich = Math.max(1.7, xa * u); cam.xaThat += (dich - cam.xaThat) * (dich < cam.xaThat ? 1 - Math.exp(-dt * 16) : 1 - Math.exp(-dt * 3)); const d = cam.xaThat, gan = 1 - P.kep((d - 1.7) / 3, 0, 1);
-  camera.position.set(cam.x + sx * d * c, cam.y + 1.55 + Math.sin(cam.nghieng) * d + gan * .5, cam.z + sz * d * c); nhin.set(cam.x - sx * 3, cam.y + 1.95 - gan * .3, cam.z - sz * 3); camera.lookAt(nhin);
+  camera.position.set(cam.x + sx * d * c, cam.y + 1.4 + Math.sin(cam.nghieng) * d + gan * .5, cam.z + sz * d * c); nhin.set(cam.x - sx * 3, cam.y + 1.75 - gan * .3, cam.z - sz * 3); camera.lookAt(nhin);
 }
 
 /* ---------- một ngón tay ---------- */

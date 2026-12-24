@@ -146,10 +146,107 @@ def cham():
     return [y * .38 / np.abs(y).max()]
 
 
-print('bước đá:'); da = buoc_chan([f'buoc_{i}' for i in range(4)], 6, .26, 180, 8500, .5, 2)
-print('bước thảm:'); tham = buoc_chan([f'buocTham_{i}' for i in range(3)], 4, .28, 60, 2600, .32, 2)
+def mem(ds, thap, dinh, do_am):
+    """Bước của nhân vật chibi: cắt cao, vào chậm vài ms, ép đỉnh cho bớt tiếng tách, lót một tiếng bụp ấm."""
+    ra = []
+    for i, s in enumerate(ds):
+        s = loc(s, 0, thap, 2); s = np.tanh(1.8 * s / np.abs(s).max())
+        n = int(.008 * SR); s[:n] *= np.sin(np.linspace(0, np.pi / 2, n)) ** 2
+        t = np.arange(len(s)) / SR; f = 150 + 12 * (i % 3) - 8 * i + 90 * np.exp(-t / .012)
+        bup = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / .03) * np.minimum(1, t / .008)
+        y = vien(s + do_am * bup, .001, .4)
+        ra.append(y * dinh / np.abs(y).max())
+    return ra
+
+
+def cat_ai(ten, so_tep, so, dai, thap, cao, dinh, muc):
+    """Chọn những bản có phần lớn năng lượng nằm gọn trong khung và không chỉ là một cú tách."""
+    ds = []
+    for i in range(so_tep):
+        a = loc(doc(f'{ten}_{i}'), thap, cao); e = bao(a); v = max(0, int(np.argmax(e > e.max() * .12)) - int(.01 * SR))
+        s = a[v:v + int(dai * SR)]
+        if len(s) < int(dai * SR): continue
+        trong = (s * s).sum() / (a * a).sum(); day = rms(s) / np.abs(s).max()
+        ds.append((trong * day, f'{ten}_{i}', s))
+    ds.sort(key=lambda d: -d[0]); print('  ', ten, [d[1] for d in ds[:so]])
+    ra = []
+    for _, _, s in ds[:so]:
+        s = vien(s, .006, .35); ra.append(s * min(dinh / np.abs(s).max(), muc / rms(s)))
+    return ra
+
+
+# ---------- tiếng vui: nốt mộc cầm / chuông nhỏ ----------
+def not_(f, dai, tat, hoa=((1, 1), (2, .3), (3.01, .1))):
+    t = np.arange(int(dai * SR)) / SR
+    return sum(a * np.sin(2 * np.pi * f * k * t) * np.exp(-t * k ** .7 / tat) for k, a in hoa) * np.minimum(1, t / .004)
+
+
+def xep(dai, muc):
+    """muc: (giây, mảng, độ to)."""
+    y = np.zeros(int(dai * SR))
+    for t, s, a in muc:
+        i = int(t * SR); n = min(len(s), len(y) - i); y[i:i + n] += a * s[:n]
+    return y
+
+
+def chuan(y, dinh): y = vien(y, .002, .25); return y * dinh / np.abs(y).max()
+
+
+def truot(f0, f1, dai, tat):
+    t = np.arange(int(dai * SR)) / SR; f = f0 * (f1 / f0) ** (t / dai)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    return (np.sin(ph) + .2 * np.sin(2 * ph)) * np.exp(-t / tat) * np.minimum(1, t / .008)
+
+
+def can():
+    """Hai nốt "bi-bíp" nhảy lên, lặp gấp: nằm trong 1–2,6 kHz để loa điện thoại phát rõ."""
+    ra = []
+    for a, b in ((1318.5, 1760.0), (1568.0, 2093.0)):
+        y = xep(.36, [(0, not_(a, .1, .05), .8), (.075, not_(b, .1, .05), 1), (.17, not_(a, .1, .05), .8), (.245, not_(b, .115, .06), 1)])
+        ra.append(chuan(y, .6))
+    return ra
+
+
+def quay():
+    """Guồng dây: chuỗi nấc gỗ-đồng cách đều; đầu và cuối lặng nên phát nối nhau được."""
+    ra = []
+    for k, (so, dai, f) in enumerate(((4, .18, 1900), (5, .2, 2150), (4, .16, 2000))):
+        r = np.random.default_rng(100 + k); cach = dai / so
+        muc = []
+        for i in range(so):
+            t = np.arange(int(.022 * SR)) / SR
+            c = np.sin(2 * np.pi * f * (1 + .04 * (i % 2)) * t) * np.exp(-t / .004) + .35 * loc(r.standard_normal(len(t)), 2500, 6000) * np.exp(-t / .002)
+            muc.append((i * cach + .004, c * np.minimum(1, t / .001), 1 - .2 * (i % 2)))
+        y = xep(dai, muc); ra.append(y * .3 / np.abs(y).max())
+    return ra
+
+
+def duoc():
+    n = (783.99, 987.77, 1174.66, 1567.98)          # Sol trưởng rải lên rồi ngân
+    muc = [(i * .09, not_(f, .5, .18), .8) for i, f in enumerate(n)]
+    muc += [(.42, not_(f, .83, .34), .5) for f in n]
+    muc += [(.5 + .07 * i, not_(f, .25, .07, ((1, 1),)), .22) for i, f in enumerate((3135.96, 2349.32, 3951.07, 3135.96, 4698.63))]
+    return [chuan(xep(1.25, muc), .65)]
+
+
+def sut():
+    y = xep(.72, [(0, truot(587.33, 554.37, .2, .16), .9), (.2, truot(493.88, 369.99, .52, .3), 1)])
+    return [chuan(y, .42)]
+
+
+def sam():
+    muc = [(0, not_(1046.5, .3, .1), .7), (.08, not_(1318.51, .3, .1), .8), (.16, not_(1567.98, .3, .12), .85),
+           (.25, not_(2093.0, .65, .26, ((1, 1), (2.76, .12))), 1), (.25, not_(1318.51, .65, .24), .45)]
+    muc += [(.34 + .06 * i, not_(f, .2, .06, ((1, 1),)), .18) for i, f in enumerate((4186.01, 3135.96, 5274.04))]
+    return [chuan(xep(.92, muc), .55)]
+
+
+print('bước đá:'); da = buoc_chan([f'buoc_{i}' for i in range(4)], 6, .26, 150, 5000, .5, 2); da = mem(da, 3200, .36, .55)
+print('bước thảm:'); tham = buoc_chan([f'buocTham_{i}' for i in range(3)], 4, .28, 60, 2600, .32, 2); tham = mem(tham, 1600, .26, .3)
 bang_tieng = {'buoc': da, 'buocTham': tham, 'cua': cua(),
-              'chao': [chuong([659.26, 880.0], .13, .95), chuong([587.33, 739.99, 880.0], .1, 1.05)], 'cham': cham()}
+              'chao': [chuong([659.26, 880.0], .13, .95), chuong([587.33, 739.99, 880.0], .1, 1.05)], 'cham': cham(),
+              'quang': cat_ai('quang', 5, 2, .52, 300, 9000, .6, .11), 'tom': cat_ai('tom', 5, 2, .7, 150, 7500, .6, .09),
+              'can': can(), 'quay': quay(), 'duoc': duoc(), 'sut': sut(), 'sam': sam()}
 KE = int(.12 * SR); out = [np.zeros(KE)]; pos = KE; bang = {}
 for ten, ds in bang_tieng.items():
     bang[ten] = []

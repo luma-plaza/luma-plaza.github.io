@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Thử căn hộ Phố LUMA</title>
+<script type="importmap">{"imports":{"three":"../../vendor/three.module.min.js"}}</script>
+<style>html,body{margin:0;height:100%;background:#070414;overflow:hidden}canvas{display:block;margin:0 auto;width:min(100vw,450px);height:100dvh}</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<!-- ?bo=1|2|3 bộ món · ?goc=phong|vao|trai|phai|mot-ô · ?gfx=nhe -->
+<script src="../core/di.js"></script><script src="../core/nha.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import { dungNha } from '../game/nha.js';
+const Q = new URLSearchParams(location.search), N = window.PhoNha, gfx = Q.get('gfx') || 'dep', cv = document.getElementById('cv');
+const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: gfx !== 'nhe' }); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.2;
+const nha = dungNha({ renderer, gfx }), camera = new THREE.PerspectiveCamera(62, .46, .1, 100);
+const boMon = k => Object.fromEntries(N.O.map(o => [o.id, N.MON.filter(m => m.o === o.id)[k].id]));
+/* [vị trí camera, điểm nhìn, góc mở] */
+const GOC = {
+  phong: [[0, 11, 10], [0, 0, -.6], 64],             // toàn phòng, nhìn từ trên xuống
+  vao: [[0, 3.1, 7.1], [0, .9, .3], 62],              // như đi sau lưng nhân vật lúc mới vào
+  trai: [[.9, 2.9, 2.6], [-3.1, .8, -1.2], 66],
+  phai: [[-.9, 2.9, 2.6], [3.1, .8, -1.2], 66],
+  cua: [[0, 2.6, 1.2], [0, 1.1, -4.5], 66]
+};
+for (const o of N.O) { const t = new THREE.Vector3(o.x, o.id === 'tranh' ? 1.9 : o.id === 'tham' ? 0 : .8, o.z), v = o.id === 'sofa' ? [-1, 0] : o.id === 'goc' ? [-1, .35] : o.id === 'tranh' || o.id === 'den' ? [1, .3] : o.id === 'giuong' ? [.55, .85] : o.id === 'cay' ? [-.6, .8] : [0, 1];
+  const L = Math.hypot(...v), xa = o.id === 'giuong' ? 5.2 : o.id === 'sofa' || o.id === 'goc' || o.id === 'tham' ? 4.2 : 3.2; GOC[o.id] = [[t.x + v[0] / L * xa, t.y + (o.id === 'tham' ? 3.6 : 1.5), t.z + v[1] / L * xa], [t.x, t.y, t.z], 50]; }
+function co() { const w = cv.clientWidth, h = cv.clientHeight; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+function nhin(ten) { const [p, t, f] = GOC[ten] || GOC.phong; camera.position.set(...p); camera.fov = f; camera.lookAt(...t); camera.updateProjectionMatrix(); }
+function ve(t = 1) { nha.buoc(t, 0); renderer.info.reset(); renderer.render(nha.scene, camera); return { ve: renderer.info.render.calls, tg: renderer.info.render.triangles, hinh: renderer.info.memory.geometries, anh: renderer.info.memory.textures }; }
+addEventListener('resize', () => { co(); ve(); });
+co(); nha.dat(boMon((+Q.get('bo') || 1) - 1)); nhin(Q.get('goc') || 'phong'); ve();
+window.NHA = { nha, renderer, camera, boMon, nhin, ve, co };
+</script>
+</body>
+</html>

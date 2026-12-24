@@ -22,11 +22,13 @@ Tra cứu 24/12 bằng trang chính thức và một số đánh giá người c
 | Bỏ | Người lạ nhắn tự do | Người lạ chỉ có cử chỉ và câu chào có sẵn; nhắn riêng chỉ với bạn bè |
 
 ## Hình
-Art Deco về đêm, lấy tranh `sanh3d/img/mat-tien.webp` làm chuẩn: tím than, vàng đồng, đỏ rượu. Nhân vật người lớn cách điệu. Biển hiệu dùng hình thay chữ.
+Art Deco về đêm, lấy tranh `sanh3d/img/mat-tien.webp` làm chuẩn: tím than, vàng đồng, đỏ rượu. Nhân vật dáng thanh niên cách điệu, khoảng bốn đầu rưỡi, chibi nhẹ; Sếp chê bản đầu to mắt to là trẻ con (24/12), nên mắt sắc, không má hồng đậm, đồ người lớn. Biển hiệu dùng hình thay chữ.
 
 ## Mã (`pho/`)
 - `core/di.js`: bản đồ `BAN`, va chạm, tìm đường, thềm; thuần logic. Kiểm `node pho/selftest.js`.
-- `game/nguoi.js`: nhân vật dựng bằng mã, `DANG` là các bộ dáng, cử chỉ `vay`, `cui`, `nhay`.
+- `game/nguoi.js`: ghép nhân vật từ từng món trong `nguoi/*.bin` (tóc, áo, quần, giày, đồ kèm), vẽ mặt 4 biểu cảm, ánh sáng riêng; `DANG` là các bộ dáng, cử chỉ `vay`, `cui`, `nhay`. Bản `.nhe.bin` ít tam giác cho khách đi đường.
+- `tools/nan_nguoi.py` (món) và `tools/nan_khoi.py` (công thức khối mềm, chạy trong Blender 5.3, không dùng Tripo): sửa hình thì chạy `python pho/tools/nan_nguoi.py [món...]` (tất cả khoảng 30 giây), rồi `node tools/xem-nguoi.js <thư-mục-ảnh> [dang|mat|goc|cu|toc|do|sau]`. Tỉ lệ `CHAN`, `DAU`, `CO` và bảng xương phải giống nhau ở `nan_khoi.py` và `nguoi.js`. Đổi tệp `.bin` thì tăng `?v=` trong `nguoi.js`.
+- `core/nha.js`, `game/nha.js`: căn hộ và 24 món nội thất, chưa nối vào phố. Kiểm `node pho/selftest-nha.js`, `node tools/xem-nha.js <thư-mục-ảnh>`.
 - `game/canh.js`: con phố; `TRANH` là khung cửa khớp với màn chờ.
 - `game/pho.js`: ngón tay, camera, nhãn, khách dạo, tiếng, cảnh vào cửa.
 - `audio/`: làm bằng `tools/lam_tieng_pho.py`.
