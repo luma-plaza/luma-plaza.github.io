@@ -603,4 +603,8 @@ LpLang.add({
   "Bể chưa có cá.": "No fish in this tank yet.",
   "Bể đã đầy.": "The tank is full.",
   "Danh sách cá ›": "Fish list ›",
+  "Đã nhận thưởng thêm": "Bonus claimed",
+  "Đang nuôi": "Growing",
+  "Giao ›": "Deliver ›",
+  "✦ Biến dị": "✦ Mutant",
 });

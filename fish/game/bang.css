@@ -91,3 +91,27 @@ html body #stage .fcard .chGia .buy.go:not(#_#_#_#_#_#_#_#_){color:#8ff3e0!impor
 html body #stage .fcard .chGia .buy.poor:not(#_#_#_#_#_#_#_#_){color:#ff9d90!important;opacity:1!important}
 html body #stage .fcard .chGia .buy:is(.ghost,.kin):not(#_#_#_#_#_#_#_#_){color:#bfd0dc!important;opacity:.85!important;text-shadow:0 1px 3px #000!important}
 .fcard .buy.kin .gI{filter:grayscale(.7)}
+
+/* ---- đơn hàng: ba đơn chia đều chiều cao (người đặt · con cá cần · thưởng, tiến độ, việc) ---- */
+.reef:not(.editing) .rPanel[data-tab=orders]{display:flex;flex:1 1 0;min-height:0;flex-direction:column;padding:0 14px 8px}
+.ordSum{display:flex;flex:none;align-items:center;gap:12px;min-height:44px;font:700 15px/1.2 var(--font);color:#eaf6fb;text-shadow:0 1px 3px #000}
+.ordSum>span:not(.ordDots){display:inline-flex;align-items:center;gap:5px}.ordSum .ic{color:#8ff3e0;width:20px;height:20px}
+.ordDots{display:inline-flex;gap:8px}.ordDots i{width:13px;height:13px;border-radius:50%;box-shadow:inset 0 0 0 2px #7f9db4}.ordDots i.on{background:var(--amber);box-shadow:none}
+.ordSum b{display:inline-flex;align-items:center;gap:4px;margin-left:auto;font:800 18px/1 var(--display);color:var(--amber)}
+.ordSum .gI{width:20px;height:20px;margin:0}
+.reef .rPanel .card.ordC{display:grid;grid-template-columns:68px minmax(0,1fr) 104px;align-items:center;gap:8px;flex:1 0 132px;padding:4px 0;margin:0}
+.ordWho{display:grid;justify-items:center;gap:6px}.ordWho img{width:60px;height:60px;border-radius:50%;object-fit:cover}
+.ordWho small{font:700 15px/1.2 var(--font);color:#eaf6fb;text-shadow:0 1px 3px #000}
+.ordWant{display:grid;justify-items:center;gap:3px;text-align:center;min-width:0;text-shadow:0 1px 3px #000}
+.ordWant .fishSprite{width:100%;height:calc(var(--sh,900px)*.11);object-fit:contain}
+.ordWant b{font:800 19px/1.15 var(--display);color:#fff}
+.ordWant small{font:700 14px/1.2 var(--font)}
+.ordNum{display:grid;justify-items:end;align-content:center;gap:3px;text-shadow:0 1px 3px #000}
+.ordNum>b{font:800 18px/1.1 var(--display);color:#fff}
+.ordC .ordR{display:inline-flex;align-items:center;gap:4px;margin:0;font:800 21px/1 var(--display);color:var(--amber)}
+.ordC .ordR .gI{width:21px;height:21px;margin:0}
+html body #stage .ordC .nutChu:not(#_#_#_#_#_){padding:0!important;min-width:88px;text-align:right;white-space:nowrap}
+html body #stage .ordC .ordGiao:not(#_#_#_#_#_){font:800 22px/1 var(--display)!important}
+.ordCho{display:grid;justify-items:end;gap:2px;min-height:48px;align-content:center}
+.ordCho small{font:700 14px/1.2 var(--font);color:#cfe0ea;white-space:nowrap}
+.ordOk{display:grid;place-items:center end;min-height:48px;color:#8ff3e0}.ordOk .ic{width:36px;height:36px;stroke-width:2.6}

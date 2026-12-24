@@ -322,17 +322,23 @@
 
     if (tab === 'orders') {
       const doneAll = st.orders.every(o => o.claimed);
-      const head = `<div class="card summary ordSum" title="Xong cả 3 đơn nhận thêm +${A.ORDER_ALL_BONUS} Vàng" aria-label="Xong cả 3 đơn nhận thêm ${A.ORDER_ALL_BONUS} Vàng"><span class="ordDots">${st.orders.map(o => `<i class="${o.claimed ? 'on' : ''}"></i>`).join('')}</span><b>${doneAll ? IC.ok : '+' + A.ORDER_ALL_BONUS + '<i class="gI"></i>'}</b></div>`;
+      const head = `<div class="ordSum" title="Xong cả 3 đơn nhận thêm +${A.ORDER_ALL_BONUS} Vàng" aria-label="Xong cả 3 đơn nhận thêm ${A.ORDER_ALL_BONUS} Vàng"><span class="ordDots">${st.orders.map(o => `<i class="${o.claimed ? 'on' : ''}"></i>`).join('')}</span>${doneAll ? `<span>${IC.ok}<span>Đã nhận thưởng thêm</span></span>` : ''}<b>+${A.ORDER_ALL_BONUS}<i class="gI"></i></b></div>`;
       body.innerHTML = head + st.orders.map(o => {
-        const sp = A.byId(o.speciesId);
+        const sp = A.byId(o.speciesId), gold = o.variant === 'gold';
         const pick = !o.claimed && A.orderPick(st, o), match = pick && pick.fish;
-        const req = o.variant === 'gold' ? `${sp.name} (Biến dị)` : sp.name;
-        const who = khach(o.id), v = o.variant === 'gold' ? 'gold' : 'normal';
+        const who = khach(o.id), v = match ? match.variant || 'normal' : gold ? 'gold' : 'normal';
+        // chưa có con giao được: con cùng loài đang nuôi gần lớn nhất (đơn biến dị chỉ tính con khác màu thường)
+        const nuoi = !o.claimed && !match && st.fish.filter(f => f.speciesId === o.speciesId && !f.mature && (!gold || (f.variant || 'normal') !== 'normal'))
+          .map(f => A.fishStage(f)).filter(i => !i.mature).sort((x, y) => y.pct - x.pct)[0];
+        const phu = match ? `<small class="h-${v}">${A.VARIANTS[v].name}</small>` : gold ? '<small class="h-gold" title="Biến dị">✦ Biến dị</small>' : '';
+        const viec = o.claimed ? `<span class="ordOk" aria-label="Đã xong">${IC.ok}</span>`
+          : match ? `<button class="nutChu ordGiao" data-deliver="${o.id}" data-fid="${match.id}" aria-label="Giao 1 con">Giao ›</button>`
+          : nuoi ? `<span class="ordCho"><small>Đang nuôi</small><small>${nuoi.hungry ? 'Đang đói' : `Còn ${fmtTime(nuoi.remainSec)}`}</small></span>`
+          : `<button class="nutChu ordTim" data-go="shop" aria-label="Chưa có cá phù hợp, mở cửa hàng">Tìm cá ›</button>`;
         return `<div class="card ordC ${o.claimed ? 'xong' : match ? 'co' : ''}">
           <span class="ordWho"><img src="../poker/img/av-${who[0]}.webp" alt=""><small data-noi18n>${who[1]}</small></span>
-          <span class="ordWant" title="${req}">${fishSprite(sp, v)}<small>${sp.name}${o.variant === 'gold' ? ' <span class="ordMut" title="Biến dị">✦</span>' : ''}</small></span>
-          <span class="ordNum"><b>${o.done}/${o.need}</b><small class="ordR">+${o.claimed ? o.reward : A.reefQuote(st, o.reward, todayIso(), sp.cost * o.need).paid}<i class="gI"></i></small></span>
-          ${o.claimed ? `<span class="ordOk" aria-label="Đã xong">${IC.ok}</span>` : match ? `<button class="miniBtn" data-deliver="${o.id}" data-fid="${match.id}" aria-label="Giao 1 con"><span class="ordMine v-${match.variant || 'normal'}">${fishSprite(sp, match.variant)}</span>Giao</button>` : `<button class="miniBtn ghost" data-go="shop" aria-label="Chưa có cá phù hợp, mở cửa hàng">Tìm cá ›</button>`}
+          <span class="ordWant">${fishSprite(sp, v)}<b>${sp.name}</b>${phu}</span>
+          <span class="ordNum"><small class="ordR">+${o.claimed ? o.reward : A.reefQuote(st, o.reward, todayIso(), sp.cost * o.need).paid}<i class="gI"></i></small><b>${o.done}/${o.need}</b>${viec}</span>
         </div>`;
       }).join('');
       return;
