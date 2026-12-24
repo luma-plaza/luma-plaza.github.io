@@ -12,6 +12,7 @@
     const ds = Array.from({ length: 14 }, (_, i) => { const d = luiNgay(D.nay, 13 - i), x = theo[d]; return { nhan: dm(d), v: nguoi(x), phu: x ? x.n + ' người mới, chơi ' + phut(choi(x)) : 'không ai vào' }; });
     const top = nay ? GAME.filter(k => nay.g[k] && nay.g[k].ms).sort((a, b) => nay.g[b].ms - nay.g[a].ms).slice(0, 3) : [], [a1, b1] = quay(D.ql, 'd1'), [a7, b7] = quay(D.ql, 'd7');
     return `<h2>Cần xem</h2>${viec || '<p class="phu">Không có việc nào chờ Sếp.</p>'}
+      <h2>Bàn Card online</h2>${D.ban.length ? `<p class="phu">${D.ban.length} bàn, ${D.ban.reduce((a, b) => a + b.n, 0)} người đang ngồi.</p>` + D.ban.map(b => `<div class="hang"><span><b>${esc(b.r)}</b><small>${b.m === 'sng' ? 'Sit & Go' : 'Bàn thường'}, mở ${Q.truoc(b.t0)}</small></span><em>${b.n} người${b.may ? '<br>' + b.may + ' ghế máy' : ''}</em></div>`).join('') : '<p class="phu">Chưa có bàn nào đang mở.</p>'}
       <h2>Người vào mỗi ngày</h2>${Q.cot(ds, { don: 'người' })}
       <h2>Hôm nay và hôm qua</h2><table><thead><tr><th></th><th>Hôm nay</th><th>Hôm qua</th></tr></thead><tbody><tr><td>Người vào</td><td>${nguoi(nay)}</td><td>${nguoi(qua)}</td></tr><tr><td>Người mới</td><td>${nay ? nay.n : 0}</td><td>${qua ? qua.n : 0}</td></tr><tr><td>Thời gian chơi</td><td>${phut(choi(nay))}</td><td>${phut(choi(qua))}</td></tr></tbody></table>
       ${top.length ? `<p class="phu">Chơi nhiều nhất hôm nay: ${top.map(k => TEN[k] + ' ' + phut(nay.g[k].ms)).join(', ')}.</p>` : ''}

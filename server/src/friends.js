@@ -23,7 +23,7 @@
  */
 import { forgetRank } from './rank.js';
 import ECO from '../../poker/core/economy.js';
-import { goiSo } from './so.js';
+import { goiSo, cheDo } from './so.js';
 import { Live, placeOf, MAX_VIEW, KICK_MS } from './live.js';
 export const TICKET_MS = 60000;    // vé vào phòng xem: dùng một lần, sống 60 giây
 export const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -150,14 +150,14 @@ export class Box {
     return r;
   }
   // cộng thời gian ở từng game từ nhịp báo online (hai nơi báo xen kẽ, như bảng Plaza mở trong game, vẫn cộng riêng từng nơi)
-  nhip() { const me = this.s, t = this.now(), g = me.g.g, at = me.na = me.na || {}, ms = me.nm = me.nm || {}, d = t - (at[g] || 0); if (d > 0 && d <= ON_MS) ms[g] = (ms[g] || 0) + d; at[g] = t; }
+  nhip() { const me = this.s, t = this.now(), g = me.g.g, kc = g + '|' + cheDo(g, me.g.s), at = me.na = me.na || {}, ms = me.nm = me.nm || {}, d = t - (at[g] || 0); if (d > 0 && d <= ON_MS) { ms[g] = (ms[g] || 0) + d; if (g !== 'plaza') { const mc = me.mc = me.mc || {}; mc[kc] = (mc[kc] || 0) + d; } } at[g] = t; }
   // không chờ sổ trả lời: sổ hỏng hay chậm thì người chơi vẫn vào game bình thường, thời gian chưa báo được cộng lại cho lần sau
   async baoSo() {
     const me = this.s, t = this.now(), k = [me.name, me.lv, me.g && me.g.g, (me.qua || []).length, me.khoa].join('|'), qua = t - (me.bt || 0);
     if (qua < BAO_MS && (k === this.bk || qua < 10000)) return;
-    const ms = me.nm || {}, st = me.s || {}; this.bk = k; me.bt = t; me.nm = {}; await this.save();
-    this.dangBao = this.bao('bao', { c: me.code, name: me.name, lv: me.lv, rk: me.rk, av: me.av, tao: me.tao || 0, g: me.g ? me.g.g : '', s: me.g ? me.g.s : '', ms, gd: st.gd, pc: st.pc, q: (me.qua || []).length, khoa: me.khoa })
-      .catch(async () => { if (this.s !== me) return; me.nm = me.nm || {}; for (const g of Object.keys(ms)) me.nm[g] = (me.nm[g] || 0) + ms[g]; await this.save(); });
+    const ms = me.nm || {}, mc = me.mc || {}, st = me.s || {}; this.bk = k; me.bt = t; me.nm = {}; me.mc = {}; await this.save();
+    this.dangBao = this.bao('bao', { c: me.code, name: me.name, lv: me.lv, rk: me.rk, av: me.av, tao: me.tao || 0, g: me.g ? me.g.g : '', s: me.g ? me.g.s : '', ms, mc, gd: st.gd, pc: st.pc, q: (me.qua || []).length, khoa: me.khoa })
+      .catch(async () => { if (this.s !== me) return; me.nm = me.nm || {}; for (const g of Object.keys(ms)) me.nm[g] = (me.nm[g] || 0) + ms[g]; me.mc = me.mc || {}; for (const g of Object.keys(mc)) me.mc[g] = (me.mc[g] || 0) + mc[g]; await this.save(); });
   }
   // ----- trang quản trị gọi (admin.js): chỉ tặng, đổi tên, khóa; không có đường đọc tin nhắn -----
   async admin(act, b) {

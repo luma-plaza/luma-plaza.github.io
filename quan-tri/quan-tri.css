@@ -57,3 +57,4 @@ th+th,td+td{padding-left:10px}
 /* bảng rank */
 .tuan{display:flex;align-items:center;margin:4px -10px 0}.tuan p{flex:1;margin:0;font-size:13px;color:var(--mo);text-align:center}.tuan b{display:block;font-size:16px;color:#fff3d6}.tuan button{width:44px;font-size:24px}
 .rk i{flex:none;width:26px;font-style:normal;font-weight:800;color:var(--vang);font-variant-numeric:tabular-nums}.rk.may b,.rk.may i,.rong b{color:var(--mo)}.rk:not(.may) small:not(.canh){color:var(--xanh)}
+.gm.cd{grid-template-columns:1fr auto}.gm.cd:first-of-type{border-top:0}

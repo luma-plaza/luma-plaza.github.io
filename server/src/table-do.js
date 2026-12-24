@@ -11,6 +11,7 @@
 import { Room } from './room.js';
 import { callRank } from './rank.js';
 import { okCode } from './friends.js';
+import { goiSo } from './so.js';
 
 export class TableRoom {
   constructor(ctx, env) { this.ctx = ctx; this.env = env; this.room = null; this.nhip = new Map(); }
@@ -201,6 +202,14 @@ export class TableRoom {
     }
     if (retry.length) this.room.s.vops = retry.concat(this.room.s.vops || []);
   }
+  // báo vào sổ quản trị: chỉ số người và tên phòng, không có bài hay tên ai. Đổi số người hoặc quá 5 phút mới báo; sổ hỏng thì bàn vẫn chạy
+  baoBan() {
+    if (!this.env || !this.env.SO || !this.room) return; const s = this.room.s, t = Date.now();
+    const n = new Set(this.ctx.getWebSockets().filter(w => w.readyState === 1).map(w => this.ctx.getTags(w)[0]).filter(k => k && k !== 'err')).size, k = n + '|' + s.cfg.room;
+    if (k === this.bk && (!n || t - this.bt < 300000)) return; this.bk = k; this.bt = t;
+    const ngoi = s.T.seats.filter(x => x).length, nguoi = Object.values(s.people).filter(p => p && p.seat >= 0).length;
+    this.ctx.waitUntil(goiSo(this.env, 'banBao', s.code, { n, may: Math.max(0, ngoi - nguoi), m: s.mode, r: s.cfg.name }).catch(() => { this.bk = ''; }));
+  }
   async flush(wallets = {}) {
     const r = this.room;
     await this.settleVault(wallets);
@@ -214,6 +223,7 @@ export class TableRoom {
       if (wallets[key]) msg.w = wallets[key];
       try { ws.send(JSON.stringify(msg)); } catch (e) {}
     }
+    this.baoBan();
     const idle = !socks.length && (!r.s.T.hand || r.s.T.hand.done);
     r.s.idleSince = idle ? (r.s.idleSince || Date.now()) : 0;
     await this.ctx.storage.put('room', r.toJSON());

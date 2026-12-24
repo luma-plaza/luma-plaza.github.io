@@ -3,12 +3,17 @@
  * Logic trong class So (thuần, test bằng Node); SoChung chỉ nối với storage. Chỉ PlayerBox và admin.js gọi, không mở ra ngoài.
  * l:<khóa> một lỗi game tự báo (kit/bao-loi.js), gộp theo game + câu lỗi + chỗ lỗi; giữ 30 ngày từ lần cuối, không gắn với hồ sơ
  * Kho: p:<mã> một người · d:<yyyy-mm-dd> một ngày (giờ Việt Nam) · cfg thông báo và game đang đóng · log nhật ký chỉnh
+ * d.m {game: {chế độ: ms}} · d.v {mã: [Vàng đầu ngày, Vàng mới nhất, Chip đầu ngày, Chip mới nhất]} · d.t [tổng Vàng, tổng Chip mọi người lúc cuối ngày]; Vàng, Chip do máy người chơi báo
+ * ban {mã bàn: {n người, may, m kiểu, r phòng, t0, t}} bàn Card online đang có người, bàn tự báo (table-do.js)
  * quà nhiều người: qn bản xem trước (một bản, sống 30 phút) · q:<mã đợt> đợt đã gửi, còn danh sách chờ thì gửi tiếp được; xong thì chỉ còn số đếm
  */
-export const ON_SO = 150000, NGAY_GIU = 60, LOG_GIU = 300, LOI_NGAY = 30, LOI_MAX = 200, LOI_MAY = 500, LOI_PHUT = 60, XEM_GIU = 30 * 60000, DOT_GIU = 20;         // online: báo trong 2 phút rưỡi gần đây (hộp báo mỗi phút, máy khách báo mỗi 30 giây)
+export const ON_SO = 150000, NGAY_GIU = 60, LOG_GIU = 300, LOI_NGAY = 30, LOI_MAX = 200, LOI_MAY = 500, LOI_PHUT = 60, XEM_GIU = 30 * 60000, DOT_GIU = 20, BAN_MS = 15 * 60000, CD_MAX = 30;         // online: báo trong 2 phút rưỡi gần đây (hộp báo mỗi phút, máy khách báo mỗi 30 giây)
 export const ngayVN = t => new Date(t + 7 * 3600e3).toISOString().slice(0, 10);
 const soBan = v => Number((String(v || '').match(/v(\d+)$/) || [])[1]) || 0;
 const MS_MAX = 10 * 60000, so = v => Math.max(0, Math.floor(Number(v) || 0));
+
+// tên chế độ để đếm phút chơi: bỏ số màn và tên bể người chơi tự đặt, chỉ còn tên chế độ
+export const cheDo = (g, s) => { s = String(s || ''); if (g === 'reef') return /^(Giữ Rạn|Vua Rạn)$/.test(s) ? s : 'Nuôi cá'; if (s === 'Màn chờ' || s === 'Chọn màn' || !s) return 'Màn chờ'; if (g === 'bonbon' && /^Màn \d/.test(s)) return 'Hành trình'; return s.replace(/[|\d]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 24) || 'Khác'; };
 
 export class So {
   /* kho: {list(tiền tố) → Map, get, put, del} bất đồng bộ */
@@ -18,6 +23,7 @@ export class So {
       const [p, d, l, cfg, log] = await Promise.all([this.kho.list('p:'), this.kho.list('d:'), this.kho.list('l:'), this.kho.get('cfg'), this.kho.get('log')]);
       this.p = new Map([...p].map(([k, v]) => [k.slice(2), v])); this.d = new Map([...d].map(([k, v]) => [k.slice(2), v])); this.l = new Map([...l].map(([k, v]) => [k.slice(2), v]));
       this.cfg = Object.assign({ tb: null, hen: null, dong: {} }, cfg); this.log = log || [];
+      this.tv = 0; this.tc = 0; for (const p of this.p.values()) { this.tv += so(p.gd); this.tc += so(p.pc); }
     })().catch(e => { this.ld = null; throw e; });
   }
   async ngay(k) {
@@ -31,22 +37,32 @@ export class So {
     const p = cu || { c: o.c, t0: o.tao || t, cu: o.tao ? 0 : 1, ng: 0, d: '', tg: {} };           // cu: hồ sơ có từ trước khi có sổ, không rõ ngày vào đầu
     if (!cu && o.tao && ngayVN(o.tao) === k) d.n++;
     if (p.d !== k) { p.d = k; p.ng++; }
-    Object.assign(p, { name: o.name, lv: o.lv, rk: o.rk || 0, av: o.av, g: o.g || '', s: o.s || '', gd: so(o.gd), pc: so(o.pc), q: so(o.q), khoa: o.khoa ? 1 : 0, seen: t });
+    const co = o.gd != null && o.pc != null, gd = co ? so(o.gd) : so(p.gd), pc = co ? so(o.pc) : so(p.pc);      // lần báo không kèm ví: giữ số cũ, không coi là 0
+    if (co) {
+      const v = d.v = d.v || {}, moi = !p.cu && ngayVN(p.t0) === k && !p.vi;                       // người mới bắt đầu từ 0 Vàng, 20.000 Chip; người chưa từng ghi ví thì lấy lần đầu thấy làm mốc
+      if (!v[o.c]) v[o.c] = moi ? [0, 0, 20000, 20000] : p.vi ? [so(p.gd), 0, so(p.pc), 0] : [gd, 0, pc, 0]; v[o.c][1] = gd; v[o.c][3] = pc; p.vi = 1;
+      this.tv += gd - (cu ? so(p.gd) : 0); this.tc += pc - (cu ? so(p.pc) : 0); d.t = [this.tv, this.tc];
+    }
+    Object.assign(p, { name: o.name, lv: o.lv, rk: o.rk || 0, av: o.av, g: o.g || '', s: o.s || '', gd, pc, q: so(o.q), khoa: o.khoa ? 1 : 0, seen: t });
     d.u[o.c] = d.u[o.c] || 0;
     for (const [g, v] of Object.entries(o.ms || {})) {
       const ms = Math.min(MS_MAX, so(v)); if (!ms) continue;
       p.tg[g] = (p.tg[g] || 0) + ms; d.u[o.c] += ms;
       const x = d.g[g] = d.g[g] || { ms: 0, u: {} }; x.ms += ms; x.u[o.c] = 1;
     }
+    for (const [z, v] of Object.entries(o.mc || {})) {
+      const i = z.indexOf('|'), g = z.slice(0, i), c = z.slice(i + 1), ms = Math.min(MS_MAX, so(v)); if (i < 1 || !ms) continue;
+      const x = (d.m = d.m || {})[g] = d.m[g] || {}, ten = Object.prototype.hasOwnProperty.call(x, c) || Object.keys(x).length < CD_MAX ? c : 'Khác'; x[ten] = (x[ten] || 0) + ms;      // tên do máy khách gửi: chặn số lượng
+    }
     this.p.set(o.c, p); await this.kho.put('p:' + o.c, p); await this.kho.put('d:' + k, d);
     return { ok: true };
   }
   // người chơi xóa hồ sơ: gỡ tên và mã, số liệu ngày chỉ còn mã vô danh
   async xoa(c) {
-    await this.load(); this.p.delete(c); await this.kho.del('p:' + c);
+    await this.load(); const cp = this.p.get(c); if (cp) { this.tv -= so(cp.gd); this.tc -= so(cp.pc); } this.p.delete(c); await this.kho.del('p:' + c);
     for (const [k, d] of this.d) {
       if (!(c in d.u)) continue; const an = 'x' + crypto.randomUUID().slice(0, 12);
-      d.u[an] = d.u[c]; delete d.u[c]; Object.values(d.g).forEach(x => { if (x.u[c]) { x.u[an] = 1; delete x.u[c]; } });
+      d.u[an] = d.u[c]; delete d.u[c]; if (d.v && d.v[c]) { d.v[an] = d.v[c]; delete d.v[c]; } Object.values(d.g).forEach(x => { if (x.u[c]) { x.u[an] = 1; delete x.u[c]; } });
       await this.kho.put('d:' + k, d);
     }
     const qn = await this.kho.get('qn'); if (qn && qn.cho.includes(c)) { qn.cho = qn.cho.filter(x => x !== c); await this.kho.put('qn', qn); }
@@ -80,13 +96,29 @@ export class So {
     }
     return out;
   }
+  // Vàng và Chip 14 ngày. ngay: [{d, v, c tổng cuối ngày | null, vt, vg, ct, cg tăng và giảm trong ngày}] · top.v1, v7, c1, c7: [{c, n tăng ròng, m ngày tăng nhiều nhất}]
+  // Tăng = số cuối trừ số đầu ngày của từng người. Đây là số máy người chơi tự báo: dấu hiệu để xem, không phải bằng chứng.
+  vang(nay) {
+    const ds = [...this.d.keys()].sort().slice(-14).reverse(), top = {};
+    const ngay = ds.map(k => { const d = this.d.get(k), o = { d: k, v: d.t ? d.t[0] : null, c: d.t ? d.t[1] : null, vt: 0, vg: 0, ct: 0, cg: 0 }; for (const [a, b, x, y] of Object.values(d.v || {})) { if (b > a) o.vt += b - a; else o.vg += a - b; if (y > x) o.ct += y - x; else o.cg += x - y; } return o; });
+    for (const [ten, i, n] of [['v1', 0, 1], ['v7', 0, 7], ['c1', 2, 1], ['c7', 2, 7]]) {
+      const g = {}; for (const k of ds) { if ((Date.parse(nay) - Date.parse(k)) / 864e5 >= n) continue; for (const [c, v] of Object.entries(this.d.get(k).v || {})) { if (!this.p.has(c)) continue; const x = g[c] = g[c] || { c, n: 0, m: 0 }, t = v[i + 1] - v[i]; x.n += t; x.m = Math.max(x.m, t); } }
+      top[ten] = Object.values(g).filter(x => x.n > 0).sort((a, b) => b.n - a.n).slice(0, 10);
+    }
+    return { ngay, top };
+  }
+  async banBao(code, o) {
+    const t = this.now(), b = await this.kho.get('ban') || {}; for (const k of Object.keys(b)) if (t - b[k].t > BAN_MS) delete b[k];
+    if (o && o.n > 0) b[code] = { n: o.n, may: o.may, m: o.m, r: o.r, t0: b[code] ? b[code].t0 : t, t }; else delete b[code]; await this.kho.put('ban', b); return { ok: true };
+  }
+  async banDang() { const t = this.now(); return Object.values(await this.kho.get('ban') || {}).filter(x => t - x.t <= BAN_MS).sort((a, b) => b.n - a.n || a.t0 - b.t0).map(({ t: _, ...x }) => x); }      // không trả mã bàn
   async xem() {
     await this.load(); const t = this.now(); await this.donLoi(t); await this.toiGio();
-    const ng = [...this.p.values()].map(p => Object.assign({}, p, { on: t - p.seen < ON_SO ? 1 : 0 })).sort((a, b) => b.on - a.on || b.seen - a.seen);
+    const ng = [...this.p.values()].map(({ vi, ...p }) => Object.assign(p, { on: t - p.seen < ON_SO ? 1 : 0 })).sort((a, b) => b.on - a.on || b.seen - a.seen);
     // u: {mã: mili giây chơi trong ngày}; mỗi ngày kèm mã người theo từng game, để trang admin đếm đúng người khi gộp nhiều ngày
-    const ngay = [...this.d.keys()].sort().slice(-14).reverse().map(k => { const d = this.d.get(k); return { d: k, n: d.n, u: d.u, g: Object.fromEntries(Object.entries(d.g).map(([g, x]) => [g, { ms: x.ms, u: Object.keys(x.u) }])) }; });
+    const ngay = [...this.d.keys()].sort().slice(-14).reverse().map(k => { const d = this.d.get(k); return { d: k, n: d.n, u: d.u, m: d.m || {}, g: Object.fromEntries(Object.entries(d.g).map(([g, x]) => [g, { ms: x.ms, u: Object.keys(x.u) }])) }; });
     const loi = [...this.l].map(([k, x]) => { const { m, done, ...y } = x; return Object.assign({ k, u: m.length }, y, done ? { done: 1 } : {}); }).sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || b.t - a.t);
-    return { now: t, nay: ngayVN(t), ng, ngay, ql: this.quayLai(ngayVN(t)), loi, cfg: this.cfg, log: this.log.slice(0, 100), dot: [...await this.kho.list('q:')].map(([, { cho, ...v }]) => Object.assign(v, { con: (cho || []).length })).sort((a, b) => b.t - a.t) };
+    return { now: t, nay: ngayVN(t), ng, ngay, ql: this.quayLai(ngayVN(t)), loi, vang: this.vang(ngayVN(t)), ban: await this.banDang(), cfg: this.cfg, log: this.log.slice(0, 100), dot: [...await this.kho.list('q:')].map(([, { cho, ...v }]) => Object.assign(v, { con: (cho || []).length })).sort((a, b) => b.t - a.t) };
   }
   // việc đã tới giờ: tin hẹn thành tin đang hiện, game hẹn mở thì mở. Gọi trước mọi lần đọc cấu hình, không cần đồng hồ riêng
   async toiGio() {
@@ -137,7 +169,7 @@ export class So {
   async nhatKy(a, x, c) { await this.load(); this.log.unshift(Object.assign({ t: this.now(), a, x }, c ? { c } : {})); this.log = this.log.slice(0, LOG_GIU); await this.kho.put('log', this.log); return { ok: true }; }
 }
 
-const LENH = ['bao', 'xoa', 'xem', 'cau', 'ghi', 'dat', 'nhatKy', 'loi', 'loiXong', 'nhomXem', 'nhomLay', 'nhomXong'];
+const LENH = ['bao', 'xoa', 'xem', 'cau', 'ghi', 'dat', 'nhatKy', 'loi', 'loiXong', 'nhomXem', 'nhomLay', 'nhomXong', 'banBao'];
 export class SoChung {
   constructor(ctx) {
     const st = ctx.storage;

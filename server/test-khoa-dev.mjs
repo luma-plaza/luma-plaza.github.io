@@ -29,6 +29,7 @@ try {
   const A = vao(code, kA, an, false), B = vao(code, kB, binh);
   ok(await doi(() => A.s && A.s.v.legal && A.s.v.toAct === A.s.me, 30), 'An đang giữa ván và tới lượt');
   const ghe = A.s.me;
+  { let b; for (let i = 0; i < 16; i++) { b = (await admin({ a: 'xem' })).ban; if (b && b[0] && b[0].n === 2) break; await nghi(500); } ok(b && b.length === 1 && b[0].n === 2 && b[0].m === 'cash' && !JSON.stringify(b).includes(code), 'trang quản trị thấy một bàn, hai người, không có mã bàn', b); }
   await admin({ a: 'khoa', c: an.c, on: true });
   ok(await doi(() => A.dong, 8) && A.dong === 4003, 'khóa: An rời bàn ngay, mã đóng 4003', A.dong);
   ok(await doi(() => B.s && !B.s.v.players[ghe], 15), 'ghế của An trống sau ván', B.s && B.s.v.players[ghe]);

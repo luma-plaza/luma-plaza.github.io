@@ -11,6 +11,8 @@
      ql    tỉ lệ quay lại theo ngày vào đầu, chỉ có ngày có người mới, mới nhất trước: [{d, n, d1, d7}] (d1: vào lại hôm sau; d7: vào lại trong 7 ngày sau; null = chưa đủ ngày)
      loi   lỗi game tự báo, chưa xử lý trước: [{k, g, msg, src 'tệp:dòng', ver bản gần nhất, n lần, u số máy, may {ios, android, pc: lần}, t0, t, done, lai 1 = đã xử lý mà gặp lại}]
      gy    góp ý [{k, t, msg, contact, ver, plat, done, c + name người gửi (chỉ khi gửi kèm mã), tl câu trả lời [{i, x, g, t}]}] · cfg {tb {x, het}, hen {x, tu, het} tin hẹn giờ | null, dong {game: {x, t, mo giờ tự mở}}} · log nhật ký [{t, a, x, c}]
+     vang  {ngay [{d, v tổng Vàng | null, c tổng Chip | null, vt, vg, ct, cg tăng giảm}], top {v1, v7, c1, c7: [{c mã, n tăng ròng, m ngày tăng nhiều nhất}]}} · ngay[].m {game: {chế độ: ms}}
+     ban   bàn Card online đang có người: [{n người, may ghế máy, m 'cash'|'sng', r tên phòng, t0}]
      dot   đợt quà nhiều người, mới nhất trước: [{i, nhom, g, x, t, n số người, xong, bo không nhận được, con còn chờ gửi}] */
 (function () {
   'use strict';

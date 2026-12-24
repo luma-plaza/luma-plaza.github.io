@@ -10,11 +10,19 @@
       return { nhan: dm(d), v: Math.ceil(choi(x) / 60000), phu: u.size ? so(u.size) + ' người chơi' : 'Không ai chơi' };
     }), { don: 'phút', viet: m => phut(m * 60000) });
   }
+  // phút chơi theo chế độ, cộng mọi người; game chơi nhiều đứng trước
+  function cheDo(ds) {
+    const g = GAME.map(k => { const m = {}; ds.forEach(x => Object.entries((x.m || {})[k] || {}).forEach(([c, ms]) => { m[c] = (m[c] || 0) + ms; })); const cho = m['Màn chờ'] || 0; delete m['Màn chờ']; const a = Object.entries(m).sort((x, y) => y[1] - x[1]); return { k, a, cho, tong: a.reduce((s, x) => s + x[1], 0) }; }).filter(x => x.tong || x.cho).sort((a, b) => b.tong - a.tong);
+    return (g.map(x => `<h2>${TEN[x.k]}</h2>${x.a.map(([c, ms]) => `<div class="gm cd"><b>${Q.esc(c)}</b><span>${phut(ms)}</span><i style="--t:${ms / x.tong * 100}%"></i></div>`).join('')}${x.cho ? `<p class="phu">Đứng ở màn chờ ${phut(x.cho)}.</p>` : ''}`).join('') || '<p class="trong">Chưa có số liệu. Số liệu bắt đầu từ lúc bản này lên web.</p>') + '<p class="phu">Thanh vàng: phần của chế độ trong thời gian chơi game đó.</p>';
+  }
   Q.man.game = () => {
-    const chon = `<div class="chon">${[['', 'Thời gian chơi'], ['rank', 'Rank Card']].map(([k, t]) => `<button type="button" data-v="xemG" data-n="${k}" aria-pressed="${k === (S.xemG || '')}">${t}</button>`).join('')}</div>`;
+    const chon = `<div class="chon">${[['', 'Thời gian'], ['cd', 'Chế độ'], ['vang', 'Vàng'], ['rank', 'Rank']].map(([k, t]) => `<button type="button" data-v="xemG" data-n="${k}" aria-pressed="${k === (S.xemG || '')}">${t}</button>`).join('')}</div>`;
     if (S.xemG === 'rank') return chon + Q.rank();
+    if (S.xemG === 'vang') return chon + Q.vang();
     const D = Q.D, ds = D.ngay.filter(x => (Date.parse(D.nay) - Date.parse(x.d)) / 864e5 < S.ky), g = GAME.map(k => { const u = new Set(); let ms = 0; ds.forEach(x => { const y = x.g[k]; if (y) { ms += y.ms; y.u.forEach(c => u.add(c)); } }); return { k, n: u.size, ms }; }).sort((a, b) => b.ms - a.ms), tong = g.reduce((a, x) => a + x.ms, 0);
-    return chon + `<div class="chon">${[[1, 'Hôm nay'], [7, '7 ngày'], [14, '14 ngày']].map(([n, t]) => `<button type="button" data-v="ky" data-n="${n}" aria-pressed="${n === S.ky}">${t}</button>`).join('')}</div>
+    const ky = `<div class="chon">${[[1, 'Hôm nay'], [7, '7 ngày'], [14, '14 ngày']].map(([n, t]) => `<button type="button" data-v="ky" data-n="${n}" aria-pressed="${n === S.ky}">${t}</button>`).join('')}</div>`;
+    if (S.xemG === 'cd') return chon + ky + cheDo(ds);
+    return chon + ky + `
       <div class="gm dau"><span>Game</span><span>Người chơi</span><span>Thời gian</span></div>${g.map(x => `<div class="gm"><b>${TEN[x.k]}</b><span>${so(x.n)}</span><span>${phut(x.ms)}</span><i style="--t:${tong ? x.ms / tong * 100 : 0}%"></i></div>`).join('')}
       <p class="phu">Thanh vàng: phần của game trong tổng thời gian chơi.</p>
       <h2>Thời gian chơi mỗi ngày</h2>${theoNgay()}
