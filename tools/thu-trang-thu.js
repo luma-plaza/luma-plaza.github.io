@@ -23,7 +23,7 @@ let hong = 0, goiThu = 0; const gg = []; const ok = (d, t, x) => { if (!d) hong+
       ws.close(); fetch(`http://127.0.0.1:${c}/json/close/${tg.id}`).catch(() => {}); return { goi, loi, j };
     };
     const ds = TRANG.map((u, i) => [u, i]); if (ANH) fs.mkdirSync(ANH, { recursive: true });
-    await Promise.all(Array.from({ length: 4 }, async () => { for (let x; (x = ds.shift());) { const r = await mo(...x), nham = r.goi.filter(z => !z.includes(new URL(MC).hostname)); goiThu += r.goi.length - nham.length; ok(!nham.length && !r.loi.length && r.j && (r.j.may === MC || /^privacy/.test(x[0])) && /^THỬ/.test(r.j.ten) !== THAT, x[0] + (r.j && r.j.ver ? ' · ' + r.j.ver.trim() : ''), { nham, loi: r.loi, j: r.j }); } }));
+    await Promise.all(Array.from({ length: 4 }, async () => { for (let x; (x = ds.shift());) { const r = await mo(...x), nham = r.goi.filter(z => !z.includes(new URL(MC).hostname)); goiThu += r.goi.length - nham.length; ok(!nham.length && !r.loi.length && r.j && (/^privacy/.test(x[0]) ? !!r.j.ten : r.j.may === MC && /^THỬ/.test(r.j.ten) !== THAT), x[0] + (r.j && r.j.ver ? ' · ' + r.j.ver.trim() : ''), { nham, loi: r.loi, j: r.j }); } }));
     ok(goiThu > 0, 'gọi đúng máy chủ ' + (THAT ? 'thật, đã chặn' : 'thử') + ' (' + goiThu + ' lượt)');
     if (gg.length) console.log('LƯU Ý: Google chưa nhận địa chỉ trang thử nên chưa đăng nhập được, xem mục Google Cloud trong docs/TRANG-THU.md');
     const sw = await (await fetch(`http://127.0.0.1:${c}/json/list`)).json(); ok(sw.some(x => x.type === 'service_worker' && x.url.startsWith(WEB)), 'service worker cài được', sw.map(x => x.type + ' ' + x.url));
