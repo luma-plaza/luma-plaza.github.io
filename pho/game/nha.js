@@ -422,8 +422,7 @@ export function dungNha({ renderer, gfx } = {}) {
   const thay = (m, g) => { m.geometry.dispose(); m.geometry = g; };
   const nam = (x, y, z, w, d, mau) => { const g = new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2).translate(x, y, z); if (mau) { const c = new Float32Array(12); for (let i = 0; i < 4; i++) c.set([mau.r, mau.g, mau.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); } return g; };
   const gopDem = (ds, m) => { if (!ds.length) return thay(m, new THREE.BufferGeometry()); thay(m, mergeGeometries(ds)); ds.forEach(g => g.dispose()); };
-  function gopLai() {
-    const ds = [phong, ...N.O.map(o => phan[o.id].B)];
+  function gopLai(ds = [phong, ...N.O.map(o => phan[o.id].B)]) {
     for (const [ten, m] of Object.entries(luoi)) { const g = ds.flatMap(B => B.ro[ten] || []); thay(m, g.length ? mergeGeometries(g) : new THREE.BufferGeometry()); m.visible = g.length > 0; }
     gopDem(ds.flatMap(B => B.bong).map((b, i) => nam(b.x, .027 + i * .0001, b.z, b.w, b.d)), bongM);
     gopDem(ds.flatMap(B => B.vet).map(v => nam(v.x, .034, v.z, v.co, v.co, C.set(v.mau).multiplyScalar(v.k).clone())), vetM);
@@ -456,5 +455,7 @@ export function dungNha({ renderer, gfx } = {}) {
     scene.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material) { if (m.material.map) m.material.map.dispose(); m.material.dispose(); } });
     for (const v of Object.values(VL)) v.dispose(); tronMo.dispose(); if (moi) moi.dispose();
   }
-  return { scene, dat, buoc, noi, huy };
+  /* chỉ vẽ một ô, không có phòng: cho pho/tools/chup-nha.js */
+  const chi = o => { for (const m of scene.children) if (!m.isLight && !Object.values(luoi).includes(m)) m.visible = false; gopLai([phan[o].B]); };
+  return { scene, dat, buoc, noi, huy, chi };
 }

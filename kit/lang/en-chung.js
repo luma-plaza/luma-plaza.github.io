@@ -716,4 +716,5 @@ LpLang.add({
   "Hồ sơ này không còn.": "This profile no longer exists.",
   "Người này còn {0} món quà chưa nhận.": "This player still has {0} unclaimed gifts.",
   "Góp ý này không còn.": "This feedback no longer exists.",
+  "Phố": "Street",
 });

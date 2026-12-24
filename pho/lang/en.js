@@ -119,5 +119,8 @@ LpLang.add({
   "Cá Thiên Thần": "Angelfish",
   "Cá Koi": "Koi",
   "Cá Đĩa": "Discus",
-  "Cá Rồng": "Arowana"
+  "Cá Rồng": "Arowana",
+  "Bày nhà": "Decorate",
+  "Xong": "Done",
+  "NHÀ CỦA BẠN": "YOUR HOME"
 });

@@ -871,4 +871,5 @@ LpLang.add({
   "Mã bạn và tên giúp người làm game trả lời bạn ngay ở sảnh; câu trả lời được lưu cùng góp ý. Xóa hồ sơ bạn bè thì mã, tên và câu trả lời bị gỡ khỏi góp ý, lời nhắn vẫn còn.": "Your friend code and name let the game's maker reply to you in the lobby; the reply is stored with your feedback. When you delete your friends profile, the code, name and reply are removed from the feedback, while the message stays.",
   "Cảm ơn góp ý của bạn": "Thanks for your feedback",
   "Tên của bạn đã được quản trị viên đổi.": "An admin changed your name.",
+  "Ra phố": "To the street",
 });

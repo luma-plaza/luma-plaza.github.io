@@ -10,7 +10,7 @@
   'use strict';
   var N = 12, H = window.history, EMBED = window.top !== window, extra = [], depth = 0, skip = null, leaving = false, armed = 0, up = 0;
   var $ = function (id) { return document.getElementById(id); };
-  var game = (location.pathname.match(/\/(fish|blocks|swim|poker|bonbon|slice|roe|sanh3d|xem(?=\.html))(\/|\.html)/) || [])[1] || 'plaza';
+  var game = (location.pathname.match(/\/(fish|blocks|swim|poker|bonbon|slice|roe|pho|sanh3d|xem(?=\.html))(\/|\.html)/) || [])[1] || 'plaza';
 
   function vis(el) {
     if (!el || !el.isConnected || el.closest('[hidden]')) return false;
@@ -79,6 +79,7 @@
     ],
     slice: [],
     roe: [],                                                                                              // game tự lo các lớp của mình bằng LumaBack.add
+    pho: [],                                                                                              // Phố LUMA: các màn trong phố khai bằng LumaBack.add
     sanh3d: [],
     xem: []
   };
@@ -91,8 +92,8 @@
     return layers(PAGE[game]);
   }
   /* ---------- đường đã đi ---------- */
-  var TEN = { fish: 'Reef', ran: 'Giữ Rạn', vua: 'Vua Rạn', blocks: 'Blocks', swim: 'Swim', bonbon: 'Bonbon', slice: 'Slice', roe: 'Roe', poker: 'Card' };
-  function cho(u) { var m = u.pathname.match(/\/(fish|blocks|swim|poker|bonbon|slice|roe)\/(?:(ran|vua)\.html)?/); return m ? (m[2] || m[1]) : /\/xem\.html/.test(u.pathname) ? 'xem' : /\/cai-dat\.html/.test(u.pathname) ? 'cai' : 'sanh'; }
+  var TEN = { fish: 'Reef', ran: 'Giữ Rạn', vua: 'Vua Rạn', blocks: 'Blocks', swim: 'Swim', bonbon: 'Bonbon', slice: 'Slice', roe: 'Roe', poker: 'Card', pho: 'Phố' };
+  function cho(u) { var m = u.pathname.match(/\/(fish|blocks|swim|poker|bonbon|slice|roe|pho)\/(?:(ran|vua)\.html)?/); return m ? (m[2] || m[1]) : /\/xem\.html/.test(u.pathname) ? 'xem' : /\/cai-dat\.html/.test(u.pathname) ? 'cai' : 'sanh'; }
   var K = cho(location), GOC = new URL(K === 'sanh' ? (game === 'sanh3d' ? '../' : './') : K === 'xem' ? './' : '../', location.href).href;
   function docD() { try { var d = JSON.parse(ss('lpDuong') || '[]'); return Array.isArray(d) ? d : []; } catch (e) { return []; } }
   function ghiD(d) { ss('lpDuong', d.length ? JSON.stringify(d.slice(-8)) : null); }
@@ -137,7 +138,7 @@
     skip = end; H.go(-depth); setTimeout(end, 600);
   }
   function ss(k, v) { try { if (v === undefined) { v = sessionStorage.getItem(k); return v; } if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} return null; }
-  function isLobby(u) { return !/\/(fish|blocks|swim|poker|bonbon|slice|roe)\/|\/(xem|cai-dat)\.html/.test(u.pathname); }
+  function isLobby(u) { return !/\/(fish|blocks|swim|poker|bonbon|slice|roe|pho)\/|\/(xem|cai-dat)\.html/.test(u.pathname); }
   function toLobby() {                                                                                    // lùi về trang sảnh phía sau
     var e = ss('lpEnter'); if (e) { ss('lpExit', e); ss('lpEnter', null); }                               // Sảnh 3D lướt ra từ đúng khu vừa chơi
     H.go(-(depth + 1));

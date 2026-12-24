@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>Chụp ảnh nội thất</title>
+<!-- Trang cho pho/tools/chup-nha.js: vẽ từng món của core/nha.js vào một tấm ảnh chung, ô 200 px, 6 ô một hàng, theo đúng thứ tự PhoNha.MON -->
+<script type="importmap">{"imports":{"three":"../../vendor/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three'; import { dungNha } from '../game/nha.js';
+const O = 200, COT = 6, N = window.PhoNha, r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setPixelRatio(1); r.setSize(O * 2, O * 2); r.setClearColor(0, 0); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.35;
+window.chup = async () => {
+  const c = document.createElement('canvas'); c.width = O * COT; c.height = O * Math.ceil(N.MON.length / COT); const g = c.getContext('2d'), n = dungNha({ renderer: r, gfx: 'dep' }); n.scene.background = null; n.scene.fog = null; n.scene.add(new THREE.HemisphereLight(0xfff4e6, 0xa08070, 1.6));
+  for (let i = 0; i < N.MON.length; i++) {
+    const m = N.MON[i], o = N.O.find(x => x.id === m.o); n.dat({ [m.o]: m.id }); n.chi(m.o); const b = new THREE.Box3(), v = new THREE.Vector3(); n.scene.traverse(q => { if (!q.isMesh || !q.visible) return; const p = q.geometry.attributes.position; if (p) for (let k = 0; k < p.count; k++) b.expandByPoint(v.fromBufferAttribute(p, k)); });
+    const t = b.getCenter(new THREE.Vector3()), phang = m.o === 'tranh', nam = m.o === 'tham', truoc = new THREE.Vector3(-Math.sin(o.h), 0, -Math.cos(o.h)), ben = new THREE.Vector3(truoc.z, 0, -truoc.x), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 40); cam.position.copy(t).addScaledVector(truoc, 10).addScaledVector(ben, phang || nam ? 0 : 5).add(new THREE.Vector3(0, phang ? 0 : nam ? 13 : 5, 0)); cam.lookAt(t); cam.updateMatrixWorld();
+    let x0 = 9, x1 = -9, y0 = 9, y1 = -9; n.scene.traverse(q => { if (!q.isMesh || !q.visible) return; const p = q.geometry.attributes.position; if (p) for (let k = 0; k < p.count; k++) { v.fromBufferAttribute(p, k).applyMatrix4(cam.matrixWorldInverse); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); } }); const R = Math.max(x1 - x0, y1 - y0) * .52; Object.assign(cam, { left: (x0 + x1) / 2 - R, right: (x0 + x1) / 2 + R, top: (y0 + y1) / 2 + R, bottom: (y0 + y1) / 2 - R }); cam.updateProjectionMatrix();
+    r.render(n.scene, cam); g.imageSmoothingQuality = 'high'; g.drawImage(r.domElement, i % COT * O, (i / COT | 0) * O, O, O);
+  }
+  return c.toDataURL('image/webp', .86);
+};
+window.SAN = 1;
+</script>

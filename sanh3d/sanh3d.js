@@ -719,6 +719,7 @@ if (LumaBack.moLai && !MOBANG) { const doi = setInterval(() => { if (mode === 'o
 panel.src = '../index.html?embed=1&lobby=2d' + (/[?&]srv=dev/.test(location.search) ? '&srv=dev' : '');
 // thông báo bạn bè (kit/friends-live.js): mở bảng ngay trong phòng 3D, không chuyển trang
 if (window.LumaFriendsLive) { LumaFriendsLive.api.all = () => openPanel('friends'); LumaFriendsLive.api.chat = c => openPanel('chat:' + c); }
+$('btnPho').onclick = () => { if (mode === 'idle') LumaScene.go('../pho/index.html'); };
 $('btnMe').onclick = () => openPanel('profile'); if ($('btnWho')) $('btnWho').onclick = () => openPanel('profile'); $('btnChip').onclick = () => toast('Chip chỉ dùng trong LUMA CARD. Vào Card, chạm số Vàng để đổi ra Chip.', 3600); $('btnGold').onclick = () => openPanel('shop');
 document.querySelectorAll('#dock [data-p]').forEach(b => { b.onclick = () => openPanel(b.dataset.p); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && mode === 'panel') panel.contentWindow.postMessage({lp: 1, close: 1}, location.origin); });
