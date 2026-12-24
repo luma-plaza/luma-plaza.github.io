@@ -20,11 +20,12 @@ async function soKhuon() {
   await so.dat({ tb: { i: 'x', x: 'tin', het: T + NGAY } }); await so.dat({ tb: { i: 'y', x: 'hẹn', tu: T + 1e5, het: T + NGAY } }); await so.dat({ dong: 'roe', x: 'sửa', mo: T + 1e5 }); await so.banBao('ABC234', { n: 2, may: 1, m: 'cash', r: 'Phòng' }); const xt = await so.nhomXem('7ng', 5, 'quà', 'dot000000001'); await so.nhomLay(xt.i, 40); await so.nhomXong(xt.i, [['AAAAAAAA', 1]], []); await so.nhatKy('tb', 'tin'); await so.nhatKy('qua', '1 Vàng', 'AAAAAAAA');
   for (const msg of ['một', 'hai']) await goi('', { who: 'w', msg, contact: '', ver: 'v', plat: 'web', ...(msg === 'hai' ? { c: 'AAAAAAAA', name: 'A' } : {}) });
   const k = (await goi(''))[0].k; await goi('done', { k, on: true }); await goi('tl', { k, tl: { i: 'gy-1', x: 'a', g: 1, t: T } });
-  const that = Object.assign(await so.xem(), { gy: await goi('') });
+  await goi('bao', { c: 'AAAAAAAA', name: 'A', w: 'BBBBBBBB', ten: 'B', noi: 'chat', ly: 'spam', x: 'a', may: 1 }); await goi('done', { k: (await goi('dsbao'))[0].k, on: true });
+  const that = Object.assign(await so.xem(), { gy: await goi(''), bx: await goi('dsbao') });
   const w = {}; require('vm').runInNewContext(fs.readFileSync(path.join(__dirname, 'mau-quan-tri.js'), 'utf8'), { window: w });
   const mau = JSON.parse(JSON.stringify(w.MAU_QT(30))), trong = w.MAU_QT(0);
   const LOAI = {
-    'gốc': d => [d], 'ng': d => d.ng, 'ngay': d => d.ngay, 'ngay.g': d => d.ngay.flatMap(x => Object.values(x.g)), 'ql': d => d.ql, 'loi': d => d.loi, 'gy': d => d.gy, 'gy.tl': d => d.gy.flatMap(x => x.tl || []),
+    'gốc': d => [d], 'ng': d => d.ng, 'ngay': d => d.ngay, 'ngay.g': d => d.ngay.flatMap(x => Object.values(x.g)), 'ql': d => d.ql, 'loi': d => d.loi, 'gy': d => d.gy, 'bx': d => d.bx, 'gy.tl': d => d.gy.flatMap(x => x.tl || []),
     'cfg': d => [d.cfg], 'cfg.tb': d => d.cfg.tb ? [d.cfg.tb] : [], 'cfg.hen': d => d.cfg.hen ? [d.cfg.hen] : [], 'cfg.dong': d => Object.values(d.cfg.dong), 'log': d => d.log, 'dot': d => d.dot, 'vang': d => [d.vang], 'vang.ngay': d => d.vang.ngay, 'vang.top': d => [d.vang.top], 'vang.top.x': d => Object.values(d.vang.top).flat(), 'ban': d => d.ban
   };
   const kieu = v => v === null ? null : Array.isArray(v) ? 'mảng' : typeof v;
@@ -154,7 +155,7 @@ async function phan3({ A, mucDen }) {
     await A.bam(`document.querySelector('[data-f="dong:slice"]')`); await A.js(`document.getElementById('fx').value='Đang sửa lỗi, tối mở lại'`); await A.anh('5-dong'); await A.bam(`document.querySelector('[data-v=dong]')`); await A.doi(`!!document.querySelector('[data-v=mo][data-g=slice]')`, 'đóng Slice'); await A.anh('6-cai-dat');
     const cho = nghi(600);
     const soi = fs.readFileSync(path.join(__dirname, 'audit-ui.js'), 'utf8');
-    for (const [r, c] of [[360, 640], [390, 844], [412, 915]]) { await A.co(r, c); await nghi(250); for (const m of ['tong', 'nguoi', 'game', 'hopthu', 'gopy', 'dat']) { await mucDen(m === 'gopy' ? 'hopthu' : m); if (m === 'hopthu' || m === 'gopy') await A.bam(`document.querySelector('[data-v=hop][data-n=${m === 'gopy' ? 'gopy' : 'loi'}]')`); await nghi(120); const s = String(await A.js(`String(${soi.trim().replace(/^\/\*[\s\S]*?\*\/\s*/, '').replace(/;\s*$/, '')})`)); ok(/KHÔNG THẤY LỖI/.test(s) && await A.js(`document.documentElement.scrollWidth<=innerWidth`), 'giao diện ' + r + ' ' + m, s.slice(0, 600)); if (r === 360) await A.anh('360-' + m); } }
+    for (const [r, c] of [[360, 640], [390, 844], [412, 915]]) { await A.co(r, c); await nghi(250); for (const m of ['tong', 'nguoi', 'game', 'hopthu', 'gopy', 'xau', 'dat']) { await mucDen(m === 'gopy' || m === 'xau' ? 'hopthu' : m); if (m === 'hopthu' || m === 'gopy') await A.bam(`document.querySelector('[data-v=hop][data-n=${m === 'gopy' ? 'gopy' : 'loi'}]')`); await nghi(120); const s = String(await A.js(`String(${soi.trim().replace(/^\/\*[\s\S]*?\*\/\s*/, '').replace(/;\s*$/, '')})`)); ok(/KHÔNG THẤY LỖI/.test(s) && await A.js(`document.documentElement.scrollWidth<=innerWidth`), 'giao diện ' + r + ' ' + m, s.slice(0, 600)); if (r === 360) await A.anh('360-' + m); } }
     const C = await may(2, `localStorage.lpAdm=localStorage.lpAdm||'${JSON.stringify({ token: phien('99999'), exp: Date.now() + 180 * 864e5 })}'`); await C.mo('quan-tri/index.html'); await C.doi(`/99999/.test(document.body.innerText)&&!document.querySelector('.hang')`, 'người lạ: không vào được, chỉ thấy mã của mình'); await C.anh('12-nguoi-la');
     // phiên cấp hơn 30 ngày trước (còn 149 ngày): máy chủ từ chối, trang đòi đăng nhập lại
     const cuTk = phien('12345', 149), rc = await fetch(API + '/admin', { method: 'POST', headers: { Authorization: 'Bearer ' + cuTk }, body: '{"a":"xem"}' }), jc = await rc.json();

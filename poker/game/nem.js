@@ -79,6 +79,7 @@
     A.avatarStyle($('thrAv'), p); if (p.rk) $('thrAv').insertAdjacentHTML('beforeend', LumaDeo.vong(G.deo(i).fr, p.rk));
     card.style.top = Math.max(70, Math.min(560, y - 120)) + 'px';
     card.classList.toggle('r', x > 225); card.hidden = false; S('open'); if (G.whoCard) G.whoCard(i);
+    card.style.top = Math.max(8, Math.min(card.offsetTop, $('stage').clientHeight - card.offsetHeight - 52)) + 'px';   // chừa chỗ cho nút kết bạn hiện sau, thẻ không tràn đáy ở máy thấp
     $('thrX').onclick = e => { e.stopPropagation(); closeCard(); };
     $('thrIm').onclick = e => { e.stopPropagation(); const k = khoaIm(p); im.has(k) ? im.delete(k) : im.add(k); S('tap'); $('thrIm').textContent = G.biIm(i) ? 'Nghe lại người này' : 'Tắt chat và đồ ném người này'; };
     if ($('thrXau')) $('thrXau').onclick = e => { e.stopPropagation(); closeCard(); S('tap'); G.baoXau(i); };
