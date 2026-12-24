@@ -30,7 +30,7 @@ function glob(p) {
   const m = p.match(/^(.*?)([^/]*)$/), dir = m[1], pat = m[2];
   const alts = pat.match(/^\{(.+)\}(\..+)$/);
   const re = alts ? new RegExp('^(' + alts[1].split(',').join('|') + ')' + alts[2].replace('.', '\\.') + '$') : new RegExp('^' + pat.replace(/\./g, '\\.').replace(/\*/g, '.*') + '$');
-  const ten = new Set(D2.lop(dir + '_', 'goc').map(x => path.join(ROOT, x.slice(0, -1))).filter(fs.existsSync).flatMap(d => fs.readdirSync(d)));
+  const ten = new Set(D2.lop(dir + '_', 'goc').slice(0, dir === 'poker/kit/' ? 1 : 2)   /* poker/kit chỉ của Card; chung/kit đã quét ở khu 'chung' */.map(x => path.join(ROOT, x.slice(0, -1))).filter(fs.existsSync).flatMap(d => fs.readdirSync(d)));
   return [...ten].sort().filter(f => re.test(f)).map(f => dir + f).filter(f => !BO.some(b => b.test(f)));
 }
 const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', middot: '·', rsaquo: '›', lsaquo: '‹', hellip: '…', ndash: '–', mdash: '—' };
