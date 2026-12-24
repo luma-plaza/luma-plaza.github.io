@@ -2,6 +2,13 @@
 
 Kho mã của hai app màn hình dọc: **LUMA World** (13+, chỉ Vàng, không cờ bạc; tên cũ LUMA Plaza, nay LUMA Plaza chỉ còn là tên khách sạn trong thế giới đó) và **LUMA CARD** (18+, chỉ Chip, ở `poker/`, vào phải qua cửa hỏi tuổi `LumaTuoi.cong`). Sau này thêm game theo nhóm tuổi: `docs/KE-HOACH-LUMA-WORLD.md`. Web PWA + Android/iOS (Capacitor). Đọc `docs/THIET-KE.md` (đã chốt gì), `TRANG-THAI.md` (đang ở đâu).
 
+## Thư mục chia theo độ tuổi (24/12, `docs/KE-HOACH-CHIA-THU-MUC.md`)
+
+- `world/` (13+, playlumaworld) · `card/` (18+, playlumacard, trước là `poker/`) · `chung/` (phần cả hai cùng nạp) · `cu/` (trang báo địa chỉ mới, đặt ở địa chỉ cũ sau khi chuyển) · `server/`, `tools/`, `docs/`.
+- Mỗi trang = thư mục riêng chồng lên `chung/`. Đường dẫn viết ở các mục dưới là đường dẫn TRÊN TRANG: `fish/…` nằm ở `world/fish/…`, `poker/…` ở `card/…`; `kit/`, `img/`, `core/` tìm ở thư mục riêng rồi tới `chung/`. Công cụ hỏi tệp qua `tools/duong.js`, đừng tự ghép đường dẫn.
+- Máy chủ thử: `node tools/web.js [goc|world|card] [cổng]` (thay `python -m http.server`; `goc` như địa chỉ đang chạy, cổng 8741). Đóng gói: `node tools/dong-goi.js <goc|world|card|cu> <thư-mục-trống>`.
+- Trang địa chỉ cũ chưa đổi gì: `len-thu.js`, `len-that.js` vẫn lên bản gộp `goc`. Kiểm riêng: `node tools/thu-hai-app.js`, `node tools/thu-chuyen-nha.js`.
+
 ## Cấu trúc 1 repo duy nhất
 
 - **Gốc (`/`)**: sảnh trung tâm **LUMA Plaza** (`index.html`, `core/plaza.js`, `plaza/`, `kit/`, `img/`, `fonts/`, `privacy.html`). Tập trung tài khoản Google, điểm danh 7 ngày, Kho Vàng, Bạn bè, Cài đặt chung, Góp ý, Ghi công.

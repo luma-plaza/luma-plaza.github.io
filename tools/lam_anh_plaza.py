@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from chroma import key
-G = sys.argv[1]; RA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'img')
+G = sys.argv[1]; RA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'world', 'img')
 
 def mo(p):
     im = Image.open(os.path.join(G, p)).convert('RGBA'); a = np.asarray(im)
