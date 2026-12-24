@@ -90,6 +90,22 @@ Trần chung 100 Vàng/ngày. Mốc và thưởng đọc từ `roe/core/roe.js`.
 Máy tự chơi Vô tận (`node roe/tools/mo-phong.js`, chưa đo với người thật): tay yếu khoảng 14.000 điểm, 2,1 Vàng một ván, 0,9 Vàng mỗi phút; tay vừa 38.700 điểm, 4,3 Vàng, 1,4 mỗi phút; tay giỏi 50.800 điểm, 5,1 Vàng, 1,5 mỗi phút. Có kỹ năng cá thì tay vừa được 0,9–1,8 Vàng mỗi phút (cao nhất Cá Vàng). Đấu bot tay vừa: thắng Dễ 21/24, Vừa 10/24, Khó 5/24 ván, mỗi ván khoảng 1–2 phút.
 Thành tựu 9 mục, 97 Vàng. `mo-phong-vang.js` mới cộng ROE vào trần lý thuyết, chưa tính vào bốn kiểu người chơi.
 
+## Cấp Plaza (24/12)
+Sếp chốt: cấp lên đều từ mọi game, mọi chế độ. Trước đó chỉ ván Card và điểm danh có điểm. Công thức ở `expCua` trong `kit/quests.js`, đọc từ bản lưu của game nên những gì đã chơi trước đây cũng được tính. Mốc cân: khoảng 2 điểm mỗi phút chơi; cấp L cần 5 × (L − 1)² điểm.
+
+| Game | Điểm |
+|---|---|
+| Card | 1 mỗi ván |
+| Blocks (mọi chế độ) | 1 mỗi ván + 1 mỗi 10 hàng |
+| Swim (mọi chế độ) | 1 mỗi lượt + 1 mỗi 1.000 m |
+| Reef | bán cá 1, đơn hàng 2; Giữ Rạn 2 mỗi ván + 0,8 mỗi con thú hạ; Vua Rạn 4 mỗi ván, thắng thêm 2 |
+| Bonbon | Hành trình và Thử thách ngày 4 mỗi ván (thắng hay thua), Giờ vàng 5, Hầm 8, Tiệm 8, Đấu đầu bếp 5, câu đố 2 |
+| Slice (mọi chế độ) | 1 mỗi ván + 1 mỗi 80 quả |
+| ROE (mọi chế độ) | 1 mỗi ván + 1 mỗi 150 trứng |
+| Điểm danh | 5 mỗi ngày, cộng dồn qua các tháng |
+
+Thời gian ván lấy từ máy tự chơi, tay vừa ra khoảng 1,4 đến 3 điểm mỗi phút; tay giỏi ở Blocks nhanh hơn. Nhịp Card (khoảng 30 giây một ván) và Đấu đầu bếp là ước lượng, chưa đo.
+
 ## Giữ nguyên
 Trần từng game, giá Shop, đổi Vàng ra Chip, điểm danh, vòng quay.
 
