@@ -16,6 +16,7 @@
  *   msg {to, text|game, i, q}   → nhắn tin (i mã tin do máy khách đặt, gửi lại không trùng; q mã tin được trả lời)
  *   chat {with} · read {with} · react {with, i, e} · unsend {with, i} · inbox → vé mở đường báo tin (docs/KE-HOACH-CHAT.md)
  *   quaok {ids}                 → đã nhận quà quản trị tặng (view.qua: [{i, g, x}])
+ *   thuok {ids}                 → đã đọc thư trả lời góp ý (view.thu: [{i, x, g Vàng kèm, tr trích góp ý}])
  *   bye                         → xóa hẳn hộp này: hồ sơ, danh sách bạn, tin nhắn (cả ở phía bạn bè)
  *   mọi lệnh có thể kèm g, gs   → đang ở đâu (blocks|reef|swim|poker|bonbon|slice|roe|plaza) và chế độ, để bạn bè biết đang làm gì
  * Hộp gọi nhau (không ra ngoài): in_req, in_ok, in_no, in_rm, in_inv, in_pub, in_msg, in_rd, in_ty, in_re, in_un, in_watch, in_bye
@@ -33,7 +34,7 @@ export const GAMES = ['blocks', 'reef', 'swim', 'poker', 'bonbon', 'slice', 'roe
 export const MSG_MAX = 500, CHAT_KEEP = 200, MSG_BURST = 5, MSG_WIN = 5000;   // tối đa 5 tin / 5 giây cho mỗi bạn
 export const EMO = 6, UNDO_MS = 24 * 3600000, INBOX_MAX = 4, TY_GAP = 2000;     // 6 cảm xúc; thu hồi trong 24 giờ; 4 máy cùng mở; báo "đang soạn" 2 giây một lần
 const MAX_FRIENDS = 100, MAX_REQ = 50, MAX_INV = 10;
-export const BAO_MS = 60000, QUA_CHO = 20;       // báo vào sổ quản trị (so.js) tối đa mỗi phút; quà chờ nhận tối đa 20
+export const BAO_MS = 60000, QUA_CHO = 20, THU_CHO = 10;       // báo vào sổ quản trị (so.js) tối đa mỗi phút; quà chờ nhận tối đa 20
 const KHOA_CAM = ['add', 'accept', 'invite', 'ping', 'msg', 'react', 'live', 'watch'], LOI_KHOA = 'Phần online của bạn đang tạm khóa.';
 
 export const newFriendCode = rnd => { let s = ''; for (let i = 0; i < 8; i++) s += ALPHA[Math.floor(rnd() * ALPHA.length)]; return s; };
@@ -161,14 +162,21 @@ export class Box {
   // ----- trang quản trị gọi (admin.js): chỉ tặng, đổi tên, khóa; không có đường đọc tin nhắn -----
   async admin(act, b) {
     const me = await this.load(); if (!me) return { err: 'Hồ sơ này không còn.', gone: true };
-    const cu = me.name;
-    if (act === 'qua') { const q = me.qua = me.qua || []; if (q.length >= QUA_CHO) return { err: 'Người này còn ' + QUA_CHO + ' món quà chưa nhận.' }; q.push({ i: crypto.randomUUID().slice(0, 12), g: b.g, x: str(b.x, 120), t: this.now() }); }
+    const cu = me.name, i = typeof b.i === 'string' && /^[a-z0-9-]{8,40}$/.test(b.i) ? b.i : crypto.randomUUID().slice(0, 12), da = me.quaI = me.quaI || [];
+    if (act === 'qua' || act === 'thu') {                          // cùng một mã i gửi lại (rớt mạng, bấm hai lần): chỉ nhận một lần
+      if (da.includes(i)) return { ok: true, lap: 1, name: me.name, cu, q: (me.qua || []).length, khoa: me.khoa ? 1 : 0, ban: '' };
+      if (act === 'thu' && (me.thu || []).length >= THU_CHO) return { err: 'Người này còn ' + THU_CHO + ' thư chưa đọc.' };
+    }
+    if (act === 'thu') { (me.thu = me.thu || []).push({ i, x: msgStr(b.x), g: b.g | 0, tr: str(b.tr, 120), t: this.now() }); me.quaI = da.concat(i).slice(-60); }
+    else if (act === 'qua') { const q = me.qua = me.qua || []; if (q.length >= QUA_CHO) return { err: 'Người này còn ' + QUA_CHO + ' món quà chưa nhận.' }; q.push({ i, g: b.g, x: str(b.x, 120), t: this.now() }); me.quaI = da.concat(i).slice(-60); }
     else if (act === 'ten') { const n = str(b.name, 18); if (n && n !== cu) { me.tenAd = { cu: me.tenAd && me.tenAd.n === cu ? me.tenAd.cu : cu, n }; me.name = n; } }
     else if (act === 'khoa') { if (b.on) { me.khoa = 1; if (this.live) this.live.drop('', 'off'); } else delete me.khoa; }
     else return { err: 'Không hiểu.' };
     await this.save(); this.push({ t: 'qt' });
     return { ok: true, name: me.name, cu, q: (me.qua || []).length, khoa: me.khoa ? 1 : 0, ban: me.ban || '' };
   }
+  // góp ý gửi kèm mã bạn: đúng khóa của mã đó mới gắn tên (inbox.js)
+  async aiLa(k) { const s = await this.load(); return s && typeof k === 'string' && k.length <= 128 && s.kh === await sha(k) ? { ok: true, name: s.name } : { ok: false }; }
   async lam(code, b) {
     const s = await this.load();
     if (typeof b.k !== 'string' || b.k.length < 16 || b.k.length > 128) return { err: 'Khóa không hợp lệ.' };
@@ -258,6 +266,7 @@ export class Box {
       return r && r.tk ? { tk: r.tk } : { err: (r && r.err) || 'Chưa vào xem được.' };
     }
     else if (a === 'quaok') me.qua = (me.qua || []).filter(q => !(Array.isArray(b.ids) && b.ids.includes(q.i)));
+    else if (a === 'thuok') me.thu = (me.thu || []).filter(q => !(Array.isArray(b.ids) && b.ids.includes(q.i)));
     else if (a === 'dismiss') me.inv = me.inv.filter(i => i.from !== b.from);
     else if (a !== 'me') { await this.save(); return { err: 'Không hiểu yêu cầu.' }; }
     if (a === 'me' && b.full) await this.refresh();
@@ -311,7 +320,7 @@ export class Box {
     const fr = Object.entries(me.friends).map(([code, f]) => Object.assign({ code, name: f.name, lv: f.lv, rk: f.rk || 0, av: f.av, ...deo(f), s: f.s || null, since: f.t || 0 }, chatInfo(me, code), full ? { on: !!f.on, seen: f.seen || 0, act: f.act || [], room: f.room || null, g: f.on && f.g ? f.g : null, w: f.w ? 1 : 0 } : {}));
     fr.sort((a, b) => (b.room ? 2 : b.on ? 1 : 0) - (a.room ? 2 : a.on ? 1 : 0) || a.name.localeCompare(b.name));
     return {
-      ...(me.qua && me.qua.length ? { qua: me.qua.map(q => ({ i: q.i, g: q.g, x: q.x })) } : {}), ...(me.tenAd ? { doiTen: me.tenAd } : {}), ...(me.khoa ? { khoa: 1 } : {}),
+      ...(me.qua && me.qua.length ? { qua: me.qua.map(q => ({ i: q.i, g: q.g, x: q.x })) } : {}), ...(me.thu && me.thu.length ? { thu: me.thu.map(q => ({ i: q.i, x: q.x, g: q.g, tr: q.tr })) } : {}), ...(me.tenAd ? { doiTen: me.tenAd } : {}), ...(me.khoa ? { khoa: 1 } : {}),
       code: me.code, name: me.name, nw: !!me.nw, friends: fr,
       reqIn: Object.entries(me.reqIn).map(([code, p]) => ({ code, name: p.name, lv: p.lv, rk: p.rk || 0, av: p.av, ...deo(p) })),
       reqOut: Object.keys(me.reqOut),
@@ -432,6 +441,7 @@ export class PlayerBox {
     if (path === '/ban') return this.box.tuBan(b.act, b.to);          // chỉ TableRoom gọi, sau khi đã kiểm khóa của chủ hộp
     if (path === '/in') return this.box.inner(b.act, b);
     if (path === '/pub') return this.box.pub(b.c, b);
+    if (path === '/aila') return this.box.aiLa(b.k);                  // chỉ inbox.js gọi
     if (path === '/admin') return this.box.admin(b.act, b);          // chỉ admin.js gọi, sau khi đã kiểm quyền
     return { err: 'Không có' };
   }
@@ -452,6 +462,6 @@ export async function handleFriends(req, env, h) {
     }
     out = out || { err: 'Máy chủ bận, thử lại.' };
   } else if (!okCode(b.c)) out = { err: 'Mã bạn không hợp lệ.' };
-  else { delete b.fresh; out = await call(b.c); if (out && out.bye) await forgetRank(env, b); }
+  else { delete b.fresh; out = await call(b.c); if (out && out.bye) { await forgetRank(env, b); if (env.INBOX) await env.INBOX.get(env.INBOX.idFromName('inbox')).fetch('https://inbox/quen', { method: 'POST', body: JSON.stringify({ c: b.c }) }).catch(() => {}); } }
   return Response.json(out, { headers: h });
 }

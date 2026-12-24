@@ -168,6 +168,7 @@
   // ---------- góp ý (máy chủ server/src/inbox.js) ----------
   function wireFeedback() {
     if (!$('fbSheet')) return;
+    const maBan = () => { try { const m = JSON.parse(localStorage.getItem('lpMe') || '{}'); return m.c && localStorage.getItem('lpFrOff') !== '1' ? { c: m.c, k: m.k } : {}; } catch (e) { return {}; } };   // để tác giả trả lời được ở sảnh
     LP.openFeedback = () => { LP.open('fbSheet'); setTimeout(() => $('fbMsg').focus(), 150); };
     $('fbClose').onclick = () => LP.close('fbSheet');
     $('fbSend').onclick = async () => {
@@ -176,7 +177,7 @@
       const b = $('fbSend'); b.disabled = true; b.textContent = 'Đang gửi…';
       try {
         const r = await fetch(C.api + '/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ msg, contact: $('fbWho').value.trim(), ver: C.version, plat: LP.IS_APP ? 'android' : LP.IS_IOS ? 'ios-web' : 'web' }) });
+          body: JSON.stringify({ msg, contact: $('fbWho').value.trim(), ver: C.version, plat: LP.IS_APP ? 'android' : LP.IS_IOS ? 'ios-web' : 'web', ...maBan() }) });
         if (r.status === 429) LP.toast('Bạn đã gửi nhiều góp ý, nghỉ một lát rồi gửi tiếp nhé.');
         else if (!r.ok) throw new Error(r.status);
         else { $('fbMsg').value = ''; LP.close('fbSheet'); LP.sfx('coin'); LP.toast('Cảm ơn bạn! Góp ý đã tới tác giả.'); }

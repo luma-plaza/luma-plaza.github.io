@@ -1,6 +1,6 @@
 // Test hệ Rank (rank.js) bằng Node: đi qua đúng cửa POST /rank, sổ và bảng thật, đồng hồ giả, VAULT thật bọc bộ nhớ.
 import R from '../poker/core/rank.js';
-import { Me, Board, RankBook, handleRank, guestId, forgetRank } from './src/rank.js';
+import { Me, Board, RankBook, handleRank, guestId, forgetRank, rankAdmin } from './src/rank.js';
 import { Vault } from './src/vault.js';
 import { Room, newCode } from './src/room.js';
 let bad = 0, n = 0; const ok = (c, t, x) => { n++; if (!c) { bad++; console.log('FAIL ' + t, x === undefined ? '' : x); } };
@@ -15,6 +15,7 @@ const call = async b => (await handleRank(new Request('https://x/rank', { method
 const kA = 'a'.repeat(24), kB = 'b'.repeat(24), hands = (m, b, t0 = T) => Array.from({ length: m }, (_, i) => ({ t: t0 - (m - i) * 5000, m: 'h', b, c: 4 }));
 const sync = (k, ev, o) => call(Object.assign({ a: 'sync', k, name: 'An', av: 'p1', dv: 'may1', ev: ev || [] }, o));
 
+ok((await call({ a: 'xemthuong', k: kA, wk: '2026-12-28' })).err && (await call({ a: 'xem', k: kA })).err && (await call({ a: 'dem', k: kA })).err, 'lệnh của trang quản trị không gọi được từ ngoài');
 ok((await call({ a: 'sync' })).err && (await call({ a: 'sync', k: 'ngan' })).err && (await call({ a: 'add', k: kA, ev: [] })).err && (await call({ a: 'bye', k: kA })).err, 'thiếu khóa, lệnh nội bộ: từ chối');
 let v = await sync(kA, hands(10, 2)); ok(v.r === 20 && v.p === 1030 && v.n === 10 && v.pos === 0 && v.N === 50, 'người mới: rank 20, 10 ván, chưa vào bảng', JSON.stringify(v));
 let ev = hands(10, 2); v = await sync(kA, ev); T += 60000; const p1 = v.p; v = await sync(kA, ev); ok(v.p === p1, 'gửi trùng: không cộng hai lần');
@@ -30,6 +31,15 @@ const wA = (await sync(kA)).p; rot = 'b:'; T = mon + 7 * D + H; const loi = awai
 const [x1, x2] = await Promise.all([sync(kA), sync(kA)]); ok(x1.due.length === 1 && x2.due.length === 1 && x1.r === x2.r, 'hai lệnh cùng lúc: chốt đúng một lần', JSON.stringify(x1.due));
 const d0 = x1.due[0]; ok(d0.wk === '2026-12-28' && d0.p === wA && d0.r === 20 && d0.pos >= 1 && x1.r === R.next(20, d0.pos, 50) && x1.p === 1000 && x1.n === 0, 'sang tuần: rank mới, điểm về 1000');
 ok((await sync(kB)).r === 14, 'chơi chưa đủ 30 ván một tuần: giữ rank');
+// trang quản trị xem bảng: đi qua ba trạng thái chưa vào lại, chờ nhận, đã nhận. Chạy trên người riêng để không đụng các bài khác
+const kQ = 'q'.repeat(24), ad = o => rankAdmin(env, o), T1 = T; T = mon + 8 * D; await sync(kQ, hands(60, 40), { name: 'Quế' }); const wQ = '2027-01-04';
+{ let z = await ad({ wk: wQ }); ok(z.dem.length === 20 && z.dem[19] === 1 && z.end === R.weekEnd(wQ) && z.nay === wQ, 'quản trị: đếm người thật từng rank, giờ chốt', JSON.stringify(z));
+  z = await ad({ wk: wQ, r: 20 }); let q = z.rows.find(x => x.that); ok(q && q.name === 'Quế' && q.pos === 1 && q.chips > 0 && !q.tt && z.n === 50 && z.rows.length === 10 && !/k:|g:|"id"/.test(JSON.stringify(z)), 'quản trị: bảng đang chạy, đánh dấu người thật, không lộ mã sổ', JSON.stringify(q));
+  const tt = async () => { const y = (await ad({ wk: wQ, r: 20 })).rows.find(x => x.that); return y && y.tt; }; T = mon + 14 * D + H; const truocXem = JSON.stringify([...books.get(await guestId(kQ)).ctx.storage.m]);
+  ok(await tt() === 'chua' && JSON.stringify([...books.get(await guestId(kQ)).ctx.storage.m]) === truocXem, 'đã chốt, chưa mở Card: ghi chưa vào lại; xem không đổi sổ'); await sync(kQ); ok(await tt() === 'cho', 'mở lại Card: chờ nhận'); await call({ a: 'claim', k: kQ, nonce: 'qq1' }); ok(await tt() === 'roi', 'bấm nhận: đã nhận');
+  T += 7 * D; await sync(kQ); ok(await tt() === 'roi', 'tuần sau vẫn nhớ đã nhận'); await forgetRank(env, { k: kQ }); ok(await tt() === 'mat', 'xóa hồ sơ: ghi không còn sổ');
+  ok((await ad({ wk: '2027-01-05', r: 1 })).err && (await ad({ wk: '2030-01-07', r: 1 })).err && (await ad({ wk: '../x' })).err && (await ad({ wk: {} })).err && (await ad({ wk: wQ, r: 0 })).err && (await ad({ wk: wQ, r: 21 })).err && (await ad({ wk: wQ, r: '3' })).err, 'tuần lạ, tuần tương lai, rank lạ: từ chối');
+  ok((await ad({ wk: '2026-12-21', r: 20 })).rows.every(x => !x.chips && !x.tt), 'tuần chạy thử: không có thưởng'); T = T1; }
 let c = await call({ a: 'claim', k: kA, nonce: 'n1' }); const g0 = R.reward(20, d0.pos) || { chips: 0, gold: 0 }; ok(c.pay && c.pay.chips === g0.chips && c.pay.gold === g0.gold && !c.pay.srv && !c.due.length, 'khách nhận thưởng', JSON.stringify(c.pay));
 ok((await call({ a: 'claim', k: kA, nonce: 'n1' })).pay.chips === g0.chips && (await call({ a: 'claim', k: kA, nonce: 'n2' })).pay === null, 'nhận lại cùng mã: trả kết quả cũ; mã khác: hết thưởng');
 // đăng nhập Google: chuyển sổ khách sang tài khoản, thưởng vào VAULT
