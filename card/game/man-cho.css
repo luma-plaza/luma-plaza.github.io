@@ -1,0 +1,38 @@
+/* LUMA CARD — màn chờ (game/man-cho.js): chữ nổi trên ảnh phòng, không hộp */
+#manCho{display:none;position:fixed;inset:0;z-index:36;overflow:hidden;background:#0c0408;color:#fff4dc;font-family:var(--font);transition:opacity .42s;user-select:none;-webkit-user-select:none}
+html.s3som #manCho,#manCho.on{display:block}#manCho.ra{opacity:0;pointer-events:none}body:has(#cong18) #manCho{visibility:hidden}
+#manCho .mcA,#manCho .mcT,#manCho .mcM{position:absolute;inset:0}
+#manCho .mcA{background:url(../img/sanh-cho.webp) center/auto 100% no-repeat}#manCho .mcT{background:#0a0309;opacity:.86}
+#manCho .mcM{background:linear-gradient(180deg,transparent 24%,rgba(10,3,12,.8) 44%,rgba(10,3,12,.95) 60%)}
+#manCho .mcK{position:absolute;top:0;width:450px;transform-origin:0 0;display:flex;flex-direction:column;justify-content:flex-end;padding:0 30px calc(34px + env(safe-area-inset-bottom,0px)/var(--k,1));box-sizing:border-box}
+#manCho .mcQ{flex:none;display:flex;flex-direction:column;align-items:center;min-height:430px;opacity:0;transform:translateY(12px)}
+#manCho .mcQ.hien{opacity:1;transform:none;transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.3,1)}
+#manCho h2{margin:0 0 14px;max-width:370px;text-align:center;text-wrap:balance;font:800 var(--t4)/1.3 var(--font);color:var(--gold-1);text-shadow:0 2px 6px #000;letter-spacing:0;text-transform:none}
+#manCho .mcBai{display:flex;justify-content:center;align-items:flex-end;gap:22px}#manCho .mcB{display:flex;flex-direction:column;align-items:center;gap:7px}#manCho .mcB small{font:600 var(--t1)/1 var(--font);color:var(--gray-3)}
+#manCho .mcH{display:flex;gap:5px}
+#manCho .mcL{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:42px;height:58px;border-radius:6px;background:linear-gradient(180deg,#fffdf6,#f1e7d3);box-shadow:0 4px 9px rgba(0,0,0,.55);font:800 21px/1 var(--font);font-style:normal;color:#1d1a24}
+#manCho .mcL em{font:400 19px/1 var(--font);font-style:normal}#manCho .mcL.do{color:#cf2436}
+#manCho .xong .mcBai:has(.sang) .mcL:not(.sang){opacity:.4}#manCho .mcL.sang{transform:translateY(-4px)}
+#manCho .mcD{display:flex;flex-direction:column;align-items:stretch;width:100%;margin-top:8px}#manCho .mcBai:empty+.mcD{margin-top:0}
+#manCho button{display:flex;align-items:center;justify-content:center;min-height:48px;padding:4px 12px;border:0;background:none;box-shadow:none;color:#fff4dc;font:700 var(--t3)/1.3 var(--font);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#manCho .mcD button+button{border-top:1px solid rgba(var(--gold-3-rgb),.2)}#manCho .mcD button{transition:color .2s,opacity .2s}#manCho .mcD button:active:not(:disabled){color:var(--gold-1)}
+#manCho .mcD button>span{text-shadow:0 1px 4px #000}
+#manCho .mcD.bo button{flex-direction:column;gap:6px;padding:12px 0}#manCho .mcD.bo .mcN{opacity:0;font-size:var(--t2);line-height:1.2}#manCho .xong .mcD.bo .mcN{opacity:1;transition:opacity .25s}
+#manCho .mcD.theo{flex-direction:row}#manCho .mcD.theo button{flex:1}#manCho .mcD.theo button+button{border-top:0;border-left:1px solid rgba(var(--gold-3-rgb),.2)}
+#manCho .mcD .mo{opacity:.4}#manCho .mcD .sai{color:var(--gray-3)}#manCho .mcD .sai .mcH{opacity:.45}#manCho .mcD .dung{color:var(--green-2);opacity:1}
+#manCho .mcG{min-height:116px;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:8px}
+#manCho .mcG p{margin:0;max-width:360px;text-align:center;text-wrap:pretty;font:600 var(--t2)/1.45 var(--font);color:#fff3d6;text-shadow:0 1px 4px #000}#manCho .mcG b.dung{color:var(--green-2)}#manCho .mcG b.sai{color:var(--gold-1)}
+#manCho .mcG div{display:flex;gap:14px}#manCho .mcG button{color:var(--gold-1);font-size:var(--t2);min-height:46px}#manCho .mcG button:disabled{color:var(--gray-3)}
+#manCho .mcP{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:64px}
+#manCho .mcV{position:relative;width:300px;height:2px;background:rgba(var(--gold-3-rgb),.22)}#manCho .mcV i{position:absolute;inset:0;transform-origin:0 0;transform:scaleX(0);background:linear-gradient(90deg,rgba(242,187,72,.2),#ffe08a)}
+#manCho .mcV b{position:absolute;left:-4px;top:-3px;width:8px;height:8px}#manCho .mcV b::before{content:'';display:block;width:8px;height:8px;transform:rotate(45deg);background:#ffe9a8;box-shadow:0 0 10px 2px rgba(255,206,96,.7)}
+#manCho .mcSo{margin-top:14px;font:700 var(--t2)/1 var(--font);color:var(--gold-1);font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000}
+#manCho .mcVao{display:none}#manCho.san .mcV,#manCho.san .mcSo{display:none}
+#manCho.san .mcVao{display:flex;min-width:230px;min-height:56px;border-radius:14px;background:linear-gradient(180deg,#ffe9a0,#f2bb48 55%,#cf8f22);color:#3a1c06;font:800 var(--t4)/1 var(--font);box-shadow:0 5px 14px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.6);animation:mcVao .4s cubic-bezier(.2,.8,.3,1)}@keyframes mcVao{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){#manCho,#manCho *{transition:none!important;animation:none!important}}
+/* nút chữ: thắng luật nút chung của kit/look.css */
+html body #manCho .mcQ button:not(#_#_#_#_){border:0!important;background:none!important;box-shadow:none!important;letter-spacing:0!important;text-transform:none!important}
+html body #manCho .mcD button:not(#_#_#_#_){color:#fff4dc!important}html body #manCho .mcD button.dung:not(#_#_#_#_){color:var(--green-2)!important}html body #manCho .mcD button.sai:not(#_#_#_#_){color:var(--gray-3)!important}
+html body #manCho .mcD:not(.bo):not(.theo) button+button:not(#_#_#_#_),html body #manCho .mcD.bo button+button:not(#_#_#_#_){border-top:1px solid rgba(var(--gold-3-rgb),.2)!important}
+html body #manCho .mcVao:not(#_#_#_#_){display:none}html body #manCho.san .mcVao:not(#_#_#_#_){display:flex;min-width:230px;min-height:56px;letter-spacing:0!important;text-transform:none!important}
+#manCho .mcL,#manCho .mcL em{text-shadow:none!important}

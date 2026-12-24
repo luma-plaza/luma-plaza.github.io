@@ -86,7 +86,7 @@
 
   // ---------- sảnh ----------
   let vao = 0;
-  const banViec = () => document.querySelector('#cong18,#stage .panel,.modal.on,.ov:not([hidden]),.cfm,.lgT') || !$('buyin').hidden || !$('slot').hidden;
+  const banViec = () => document.querySelector('#manCho.on:not(.ra),#cong18,#stage .panel,.modal.on,.ov:not([hidden]),.cfm,.lgT') || !$('buyin').hidden || !$('slot').hidden;
   // Chip thưởng chưa nhận từ hồi Card còn chung nhiệm vụ với Plaza (kit/quests.js cất ở lpQuests.cc): trả đúng một lần
   function traNo() {
     if (window.LumaXem) return;
@@ -106,7 +106,7 @@
     // lần đầu tới, chưa có ván nào: mời học một lần, chọn gì cũng không hỏi lại
     if (!G.moiHoc && !(W().stats.hand || 0) && !LP.ls.get('lpPokerTut') && Date.now() - Math.max(vao, G.vaoSanh || 0) > 1500 && !window.LumaXem && !G.goOnline && !/[?&]join=/.test(location.search) && !banViec()) {
       G.moiHoc = 1;
-      LumaConfirm.ask({ title: 'Mới chơi poker?', lines: ['4 bài ngắn trên bàn tập, không tốn Chip.'], okText: 'HỌC CHƠI', cancelText: 'Tôi biết chơi rồi' }).then(v => { if (v) G.startTut(0); else if (!LP.ls.get('lpPokerTut')) LP.ls.set('lpPokerTut', '2'); });
+      LumaConfirm.ask({ title: 'Mới chơi poker?', lines: ['8 bài ngắn trên bàn tập, không tốn Chip. Nghỉ lúc nào cũng được.'], okText: 'HỌC CHƠI', cancelText: 'Tôi biết chơi rồi' }).then(v => { if (v) G.startTut(G.hoc.ke()); else if (!LP.ls.get('lpPokerTut')) LP.ls.set('lpPokerTut', '2'); });
     }
     // người đã chơi ít nhất một ván mới tự hiện, để người mới vào thẳng bàn học
     if (chuaNhan() && !G.luotSanh && Date.now() - Math.max(vao, G.vaoSanh || 0) > 2500 && (W().stats.hand || 0) > 0 && !window.LumaXem && !banViec()) { G.luotSanh = 1; G.showCheckin(); }

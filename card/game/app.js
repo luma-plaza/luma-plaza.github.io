@@ -652,8 +652,8 @@
   };
   function openRaise() {
     const L = G.L, q = $('rQuick'), seen = new Set(); moTo = Date.now(); go = null; $('rPhim').hidden = true; $('raisePanel').classList.remove('go');
-    q.innerHTML = mucTo(L).map(([n, v]) => [n, tron(v)]).filter(([, v]) => v > L.minTo - 1 && v < L.maxTo && !seen.has(v) && seen.add(v)).map(([n, v]) => `<button type="button" data-to="${v}">${n}<small>${tien(v)}</small></button>`).join('')
-      + (G.tut ? '' : `<button type="button" id="rAll" data-notip>ALL-IN<small>nhấn giữ</small></button>`);
+    q.innerHTML = (G.tut && G.tut.allin ? [] : mucTo(L)).map(([n, v]) => [n, tron(v)]).filter(([, v]) => v > L.minTo - 1 && v < L.maxTo && !seen.has(v) && seen.add(v)).map(([n, v]) => `<button type="button" data-to="${v}">${n}<small>${tien(v)}</small></button>`).join('')
+      + (G.tut && !G.tut.allin ? '' : `<button type="button" id="rAll" data-notip>ALL-IN<small>nhấn giữ</small></button>`);
     q.querySelectorAll('[data-to]').forEach(b => b.onclick = () => { S('chip', { gain: .4 }); setRaise(+b.dataset.to); });
     if ($('rAll')) nutAllin($('rAll'), () => true, () => heroResolve({ type: 'raise', to: G.L.maxTo }));
     $('raisePanel').classList.add('on'); setRaise(G.coachTo && G.coachTo >= L.minTo ? G.coachTo : L.minTo); S('slide');
@@ -674,7 +674,7 @@
     q.classList.remove('off');
   }
   function closeRaise() { $('raisePanel').classList.remove('on'); }
-  const tron = to => { const L = G.L, h = G.T.bb / 2; to = Math.max(L.minTo, Math.min(L.maxTo, Math.round(to))); return to < L.maxTo ? Math.min(L.maxTo, Math.max(L.minTo, Math.round(to / h) * h)) : to; };
+  const tron = to => { const L = G.L, h = G.T.bb / 2; if (G.tut && G.tut.allin) return L.maxTo; to = Math.max(L.minTo, Math.min(L.maxTo, Math.round(to))); return to < L.maxTo ? Math.min(L.maxTo, Math.max(L.minTo, Math.round(to / h) * h)) : to; };
   function setRaise(to) {
     const L = G.L; rTo = tron(to);
     const k = Math.sqrt((rTo - L.minTo) / Math.max(1, L.maxTo - L.minTo)), max = rTo >= L.maxTo;
@@ -1030,42 +1030,47 @@
     if (ECO.spendChips(W, G.sng.fee)) { LP.toast('Cần ' + fmt(G.sng.fee) + ' chip phí vào giải.'); return; }
     saveW(); S('coin'); G.sng.started = true; G.sng.size = n; G.sng.prizes = MD.prizes(n, G.sng.fee); $('sngGo').hidden = true; updateInfo();
   };
-  // ---------- B1: hướng dẫn tương tác (4 bài, bài xếp sẵn, đối thủ đánh theo kịch bản; không động tới ví) ----------
-  const TUT_KEY = 'lpPokerTut'; // '1' = đã hoàn thành cả 4 bài, '2' = đã bỏ qua
+  // ---------- B1: hướng dẫn tương tác (8 bài, bài xếp sẵn, đối thủ đánh theo kịch bản; không động tới ví) ----------
+  const TUT_KEY = 'lpPokerTut'; // '1' = đã xong ít nhất 4 bài, '2' = đã bỏ qua
+  // bài đã học: lpHoc {mã bài: 1}. Ai xong 4 bài cũ từ trước thì tính sẵn 4 bài đó
+  const daHoc = () => { let d = {}; try { d = JSON.parse(LP.ls.get('lpHoc') || 'null') || (LP.ls.get(TUT_KEY) === '1' ? { h1: 1, h2: 1, h3: 1, h4: 1 } : {}); } catch (e) {} return d; };
+  // bài nên học tiếp: bài mà câu đố ở màn chờ hay trả lời sai nhất, không có thì bài chưa học đầu tiên; học hết rồi thì -1
+  const goiY = () => { let s = {}; try { s = (JSON.parse(LP.ls.get('lpDo') || '{}') || {}).sai || {}; } catch (e) {} const d = daHoc(); return Object.keys(s).filter(k => !d[k] && s[k] > 0).sort((a, b) => s[b] - s[a])[0] || ''; };
+  G.hoc = { da: daHoc, so: () => LP_HD.LESSONS.filter(L => daHoc()[L.id]).length, goiY, ke: () => LP_HD.ke(daHoc(), goiY()) };
   async function startTut(idx) {
     const HD = LP_HD, Ls = HD.LESSONS[idx]; if (!Ls) return toLobby();
     G.mode = 'tut'; G.room = { name: 'Học chơi', sb: HD.SB, bb: HD.BB }; G.quit = false; G.goOnline = null; G.tipQ = 0; NAMES_USED.clear(); G.size = 9; G.minds = {};
     G.tut = { idx, step: 0, L: Ls, deck: HD.deck(Ls) }; document.body.classList.add('tut');
     const seats = [], people = [];
     for (let i = 0; i < 9; i++) {
-      if (i === HERO) { people.push({ name: heroName(), art: heroArt(), ci: 0, rk: heroRk() }); seats.push({ id: 'me', name: heroName(), stack: HD.STACK }); }
-      else if (i === HD.BOT) { people.push({ name: 'Thầy Lumi', persona: 'khang', art: 'khang', ci: i, rk: 0, uid: 'tut-bot' }); seats.push({ id: 'tut-bot', name: 'Thầy Lumi', stack: HD.STACK, bot: true }); }
+      if (i === HERO) { people.push({ name: heroName(), art: heroArt(), ci: 0, rk: heroRk() }); seats.push({ id: 'me', name: heroName(), stack: Ls.stack || HD.STACK }); }
+      else if (i === HD.BOT) { people.push({ name: 'Thầy Lumi', persona: 'khang', art: 'khang', ci: i, rk: 0, uid: 'tut-bot' }); seats.push({ id: 'tut-bot', name: 'Thầy Lumi', stack: Ls.stack || HD.STACK, bot: true }); }
       else { people.push(null); seats.push(null); }
     }
-    G.T = TB.create({ seats, sb: HD.SB, bb: HD.BB, button: HD.BOT }); G.people = people; G.minds[HD.BOT] = BOT.mindNew();
+    G.T = TB.create({ seats, sb: HD.SB, bb: HD.BB, button: HD.nut(Ls) }); G.people = people; G.minds[HD.BOT] = BOT.mindNew();
     $('handEnd').hidden = true; $('quickBet').classList.add('off');
     show('table'); buildTable(); paintAll(); updateInfo(); G.mood = 'table'; LP.music.set('table');
-    tutBox(`<small>BÀI ${idx + 1}/4 · ${esc(Ls.title.toUpperCase())}</small><p>${esc(Ls.goal)}</p>`, true);
+    tutBox(`<small>BÀI ${idx + 1}/8 · ${esc(Ls.title.toUpperCase())}</small><p>${esc(Ls.goal)}</p>`, true);
     await wait(2600); if (G.quit) return;
     $('tutBox').hidden = true; G.busy = true;
     await playHand(); if (G.quit) return;
     await tutEnd();
   }
   function tutBox(html, intro) {
-    const b = $('tutBox'); b.innerHTML = html + '<button type="button" class="tutSkip">Bỏ qua hướng dẫn</button>'; b.className = intro ? 'intro' : ''; b.hidden = false;
-    b.querySelector('.tutSkip').onclick = () => { S('tap'); try { if (LP.ls.get(TUT_KEY) !== '1') LP.ls.set(TUT_KEY, '2'); } catch (e) {} toLobby(); };
+    const b = $('tutBox'); b.innerHTML = html + '<button type="button" class="tutSkip">Thôi học</button>'; b.className = intro ? 'intro' : ''; b.hidden = false;
+    b.querySelector('.tutSkip').onclick = () => { S('tap'); try { if (LP.ls.get(TUT_KEY) !== '1') LP.ls.set(TUT_KEY, '2'); } catch (e) {} G.thoatHoc(); };
   }
   function tutGate(L) {
     const T = G.tut, st = T.L.script[T.step]; if (!st || st.who !== 'hero') return;
     const need = st.need, H = G.T.hand;
-    $('aFold').disabled = need !== 'fold'; $('aCall').disabled = need !== 'check' && need !== 'call'; $('aRaise').disabled = need !== 'raise' || !L.canRaise;
-    const id = { fold: 'aFold', check: 'aCall', call: 'aCall', raise: 'aRaise' }[need]; $(id).classList.add('coachHint');
+    $('aFold').disabled = need !== 'fold'; $('aCall').disabled = need !== 'check' && need !== 'call'; $('aRaise').disabled = need !== 'raise' || !L.canRaise; T.allin = need === 'allin'; if (T.allin) $('aRaise').disabled = !L.canRaise;
+    const id = { fold: 'aFold', check: 'aCall', call: 'aCall', raise: 'aRaise', allin: 'aRaise' }[need]; $(id).classList.add('coachHint');
     if (need !== 'raise') $('quickBet').classList.add('off');
     const name = H.board.length >= 3 ? K.best5(H.hole[HERO].concat(H.board)).name : '', needP = L.toCall > 0 ? L.toCall / (L.pot + L.toCall) : 0;
-    tutBox(`<small>BÀI ${T.idx + 1}/4 · ${esc(T.L.title.toUpperCase())}</small><p>${esc(st.text({ L, name, need: needP }))}</p>`);
+    tutBox(`<small>BÀI ${T.idx + 1}/8 · ${esc(T.L.title.toUpperCase())}</small><p>${esc(st.text({ L, name, need: needP }))}</p>`);
   }
   function tutClear() {
-    if (!G.tut) return; G.tut.step++; $('tutBox').hidden = true;
+    if (!G.tut) return; G.tut.step++; G.tut.allin = false; $('tutBox').hidden = true;
     ['aFold', 'aCall', 'aRaise'].forEach(id => { $(id).classList.remove('coachHint'); });
   }
   async function tutBot(i) {
@@ -1077,18 +1082,18 @@
     return a;
   }
   async function tutEnd() {
-    const T = G.tut, H = G.T.hand, me = H.p[HERO], net = (H.result.won[HERO] || 0) - me.total, last = T.idx >= LP_HD.LESSONS.length - 1, box = $('handEnd');
+    const T = G.tut, H = G.T.hand, me = H.p[HERO], net = (H.result.won[HERO] || 0) - me.total, box = $('handEnd');
+    const da = daHoc(); da[T.L.id] = 1; LP.ls.set('lpHoc', JSON.stringify(da)); if (G.hoc.so() >= 4) LP.ls.set(TUT_KEY, '1'); const sau = G.hoc.so() < LP_HD.LESSONS.length ? (T.idx + 1 < LP_HD.LESSONS.length && !da[LP_HD.LESSONS[T.idx + 1].id] ? T.idx + 1 : LP_HD.ke(da, '')) : -1, last = sau < 0;
     box.className = net > 0 ? 'win' : 'fold';
-    box.innerHTML = `<div class="heI"><div class="heT">XONG BÀI ${T.idx + 1}/4</div><div class="heS">${esc(T.L.take)}</div><div class="heP">${net > 0 ? 'Bạn thắng +' + fmt(net) : net < 0 ? 'Bạn bỏ bài −' + fmt(-net) : 'Hòa'} · chip tập luyện, không tính vào ví</div></div><button type="button" class="heGo">${last ? 'HOÀN THÀNH ✓' : 'BÀI TIẾP ›'}<s style="animation-duration:60000ms"></s></button>`;
+    box.innerHTML = `<div class="heI"><div class="heT">XONG BÀI ${T.idx + 1}/8</div><div class="heS">${esc(T.L.take)}</div><div class="heP">${net > 0 ? 'Bạn thắng +' + fmt(net) : net < 0 ? 'Bạn bỏ bài −' + fmt(-net) : 'Hòa'} · chip tập</div></div><div class="heN"><button type="button" class="heGo">${last ? 'HOÀN THÀNH ✓' : 'BÀI TIẾP ›'}</button></div>`;
     box.hidden = false; void box.offsetWidth; box.classList.add('on'); S(net > 0 ? 'win' : 'tap');
     await new Promise(res => { const iv = setInterval(() => { if (G.quit || !G.tut) { clearInterval(iv); res(); } }, 200); box.querySelector('.heGo').onclick = () => { clearInterval(iv); res(); }; });
     box.classList.remove('on'); box.hidden = true; if (G.quit || !G.tut) return;
-    if (!last) return startTut(T.idx + 1);
-    try { LP.ls.set(TUT_KEY, '1'); } catch (e) {}
-    S('levelup'); LP.toast('Xong 4 bài hướng dẫn! ', 3600); toLobby();
+    if (!last) return startTut(sau);
+    S('levelup'); LP.toast('Bạn đã học xong cả 8 bài!', 3600); G.hocTuLuat = false; toLobby();
   }
   G.startTut = startTut;
-  G.thoatHoc = () => { const lui = G.hocTuLuat; G.hocTuLuat = false; toLobby(); if (lui) LP.open('rulesModal'); return true; };      // Back lúc đang học: về Luật chơi nếu mở từ đó
+  G.thoatHoc = () => { const lui = G.hocTuLuat; G.hocTuLuat = false; toLobby(); if (lui) G.moHoc(); return true; };      // Back lúc đang học: về Luật chơi nếu mở từ đó
   // A5: thẻ kết ván ở vùng ngón cái: thắng/thua bao nhiêu, bằng tay gì, pot, lỗi lớn nhất (nếu có dùng AI Tool). Chạm VÁN TIẾP hoặc tự qua sau vài giây.
   // dòng "điểm Rank vừa được/mất" ở thẻ kết ván và cuối giải
   const rankLine = () => { const g = G.rankGain; return g == null ? '' : `<span class="heR" aria-label="Điểm rank">${G.rank.huy(heroRk(), 'nho')}<b${g < 0 ? ' class="tru"' : ''} data-noi18n>${(g < 0 ? '−' : '+') + Math.abs(g).toLocaleString()}</b></span>`; };

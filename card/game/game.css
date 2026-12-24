@@ -1498,7 +1498,6 @@ html body #stage #tSet.img{width:44px!important}
 html body #table #tutBox .tutSkip{min-height:44px;padding:8px 14px;border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;color:#f2bb48!important;font:700 var(--t2)/1 var(--font);text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(242,187,72,.55);text-shadow:0 1px 3px #000}
 body.tut #tSide,body.tut #dTip,body.tut #tCoach{display:none!important}
 html body #table #actions button:disabled:not(.coachHint){opacity:.28}
-#rlTut{background:none!important;border:0!important;box-shadow:none!important;color:#f2bb48!important;text-decoration:underline;text-underline-offset:4px;font-weight:700;min-height:44px;margin-right:6px}
 #raisePanel.on~#tutBox{display:none}
 
 /* B3 — thống kê chi tiết và lỗi hay mắc trong hồ sơ (chữ nổi, không khung) */
@@ -1883,7 +1882,6 @@ html body :is(.modal .box .btns button.gold,#stage .panel .btns button.gold,#meE
 html body #stage :is(#ciGo,#biGo):not(#_#_#_#_#_){font-size:var(--t4)!important;min-height:54px!important}
 /* hàng chọn, hàng đổi tiền là chữ trên nền, không quầng nâu */
 html body #stage .goldP :is(.gx,.gway):not(#_#_#_#_#_#_),html body .rulesB .rlTabs button:not(#_#_#_#_#_#_){background:none!important;background-image:none!important}
-html body #rlTut:not(#_#_#_#_#_#_){white-space:nowrap;letter-spacing:.02em!important;font-size:var(--t2)!important;padding:0 4px!important}
 #biRange::-webkit-slider-thumb{background:radial-gradient(circle at 40% 32%,var(--gold-0),var(--gold-2) 55%,var(--gold-4));box-shadow:0 2px 6px #000}
 
 /* ===== 24/12: điểm danh, sửa hồ sơ, bạn bè, cài đặt, thứ hạng bài: không khung, chữ nổi (thắng kit/aaa.css, look.css) ===== */

@@ -7,7 +7,7 @@
   const $ = id => document.getElementById(id), A = G.api, L = $('lobby'), H = $('pgHome'), S = n => A.S(n), Q = new URLSearchParams(location.search);
   const o2d = $('o2d'); if (o2d) { o2d.checked = LP.ls.get('lpCard2d') === '1'; o2d.onchange = () => { LP.ls.set('lpCard2d', o2d.checked ? '1' : '0'); location.reload(); }; }
   document.documentElement.classList.remove('s3som');
-  const ranh = () => dispatchEvent(new Event('lpranh'));      // kit.js chờ tiếng này mới tải phần chưa cần ngay
+  const ranh = () => { ManCho.xong(L.hidden); dispatchEvent(new Event('lpranh')); };      // đóng màn chờ (man-cho.js); kit.js chờ tiếng này mới tải phần chưa cần ngay
   if (window.LumaXem || LP.ls.get('lpCard2d') === '1' || Q.has('2d')) return ranh();
   try { if (!document.createElement('canvas').getContext('webgl2')) return ranh(); } catch (e) { return ranh(); }
 
@@ -19,7 +19,7 @@
 
   // ---------- khung ----------
   const cv = document.createElement('canvas'), tg = document.createElement('div'), tab = document.createElement('div'), cho = document.createElement('div');
-  cv.id = 's3Cv'; tg.id = 's3Tag'; tab.id = 's3Tab'; cho.id = 's3Cho'; cho.innerHTML = '<span>Đang thắp đèn sảnh…</span>';
+  cv.id = 's3Cv'; tg.id = 's3Tag'; tab.id = 's3Tab'; cho.id = 's3Cho'; 
   tg.innerHTML = CHE.map(c => `<button class="che" data-st="${c[0]}"><b>${c[1]}</b><small>${c[2]}</small></button>`).join('') + Object.keys(VIEC).map(k => `<button data-st="${k}"><b>${VIEC[k][0]}</b></button>`).join('');
   tab.innerHTML = '<button class="s3Lui" aria-label="Về sảnh"><svg class="li"><use href="#li-back"/></svg></button>' + CHE.map(c => `<button data-c="${c[0]}">${c[1]}</button>`).join('');
   L.prepend(cv, cho); L.append(tg); H.prepend(tab);
@@ -54,7 +54,7 @@
   // ---------- chấm báo, bảng điểm danh ----------
   function cham() {
     const w = A.W(), hn = A.today(), cd = w.login.day !== hn, dat = (k, v) => tg.querySelector(`[data-st=${k}]`).classList.toggle('co', !!v);
-    dat('daily', cd); dat('ket', A.ECO.chestLeft(w, Date.now()) <= 0); dat('quest', G.nvReady && G.nvReady()); dat('banbe', !$('frN').hidden); dat('hdan', !(w.stats.hand || 0) && LP.ls.get('lpPokerTut') !== '1');
+    dat('daily', cd); dat('ket', A.ECO.chestLeft(w, Date.now()) <= 0); dat('quest', G.nvReady && G.nvReady()); dat('banbe', !$('frN').hidden); dat('hdan', !(w.stats.hand || 0) && !G.hoc.so());
     const da = cd ? (A.ECO.login(JSON.parse(JSON.stringify(w)), hn).day - 1) % 7 : (w.login.streak - 1) % 7 + 1, k = da + '|' + cd; if (may && k !== cham.k) { cham.k = k; may.veNgay(da, cd); }
   }
   const cu = G.onLobby; G.onLobby = () => { if (cu) cu(); if (may) cham(); };
@@ -62,7 +62,7 @@
   // ---------- nạp ----------
   const han = setTimeout(() => { if (!may) bo(); }, 15000);
   import('../sanh/sanh.js?v=5').then(m => m.moSanh({ cv, nhe: window.LumaGfx && LumaGfx.tier() === 'nhe', yen: () => document.body.classList.contains('calm') || matchMedia('(prefers-reduced-motion:reduce)').matches,
-    dang: () => !L.hidden && !H.hidden && !document.hidden && !document.querySelector('.modal.on'),      // bảng mở lên thì mờ kín phía sau: khỏi vẽ, đỡ nóng máy
+    dang: () => !L.hidden && !H.hidden && !document.hidden && !ManCho.giu && !document.querySelector('.modal.on'),      // bảng mở lên thì mờ kín phía sau: khỏi vẽ, đỡ nóng máy
     khiNhan: ds => { for (const b of tg.children) { const v = ds[b.dataset.st], r = b.offsetWidth / 2 + 4; b.style.transform = `translate(${Math.max(r, Math.min(450 - r, v[0])).toFixed(1)}px,${v[1].toFixed(1)}px) translate(-50%,-50%)`; } },
     khiXong: a => {
       clearTimeout(han); if (!L.classList.contains('s3')) return; may = a; const tren = () => a.cheTren(86 + L.clientTop, L.offsetHeight - L.clientHeight - L.clientTop); tren(); addEventListener('resize', () => setTimeout(tren, 60)); G.sanh3 = { o: a.o, mo, chon: chonChe, get che() { return chon; }, info: a.info }; L.classList.remove('s3cho'); ranh(); cham(); setInterval(() => { if (!L.hidden && !H.hidden) cham(); }, 4000);

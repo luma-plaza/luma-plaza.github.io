@@ -618,7 +618,7 @@ section('Ví và nhiệm vụ');
   ok(w.earned === 80 && w.owned.x && w.owned.y && m.k.lpPrefs === '{"sfx":false}', 'đồng bộ: lấy ví kiếm nhiều hơn, gộp đồ, cài đặt giữ của máy');
 }
 
-section('Hướng dẫn tương tác (4 bài)');
+section('Hướng dẫn tương tác (8 bài), đố nhanh ở màn chờ');
 // ----- tiến trình riêng của Card: việc tuần, rương, thành tích, cấp (core/tientrinh.js) -----
 {
   const TT = require('./core/tientrinh.js'), N = '2026-12-22', W1 = '2026-12-21', W2 = '2026-12-28', x = (s, w, g) => TT.xem(s, N, w || W1, g), s = ECO.fresh();
@@ -640,10 +640,22 @@ section('Hướng dẫn tương tác (4 bài)');
 
 {
   const HD = require('./core/hd.js');
-  ok(HD.LESSONS.length === 4, 'có 4 bài hướng dẫn');
+  ok(HD.LESSONS.length === 8 && new Set(HD.LESSONS.map(L => L.id)).size === 8 && HD.LESSONS.every((L, i, a) => HD.CHANG[L.chang] && (!i || a[i - 1].chang <= L.chang)), 'có 8 bài hướng dẫn, xếp theo chặng');
+  ok(HD.ke({}) === 0 && HD.ke({ h1: 1 }) === 1 && HD.LESSONS[HD.ke({ h1: 1 }, 'h6')].id === 'h6' && HD.ke({ h6: 1 }, 'h6') === 0 && HD.ke(Object.fromEntries(HD.LESSONS.map(L => [L.id, 1]))) === -1, 'bài kế tiếp: bài được gợi ý trước, rồi bài chưa học đầu tiên');
+  const DO = require('./core/do-nhanh.js'), rnd = K.seeded(77), dem = {}, thu = [0, 0]; let saiDo = '';
+  for (let bac = 0; bac < 3; bac++) for (let i = 0; i < 250 && !saiDo; i++) {
+    const q = DO.tao(bac, rnd), la = q.k === 'bo' ? q.ds[0].la.concat(q.ds[1].la) : q.la ? (q.la.rieng || []).concat(q.la.chung) : []; dem[q.k] = 1;
+    if (new Set(la).size !== la.length || !(q.dung in q.ds) || new Set(q.ds.map(x => x.ten || x)).size !== q.ds.length && q.k !== 'bo' || !HD.LESSONS.some(L => L.id === q.hoc)) saiDo = 'khung ' + JSON.stringify(q);
+    if (q.k === 'bo' && !(K.evaluate(q.ds[q.dung].la) > K.evaluate(q.ds[1 - q.dung].la) && q.ds.every(x => K.CAT[K.best5(x.la).cat] === x.ten))) saiDo = 'bo ' + JSON.stringify(q);
+    if (q.k === 'co' && K.CAT[K.best5(la).cat] !== q.ds[q.dung]) saiDo = 'co ' + JSON.stringify(q);
+    if (q.k === 'ban') { const n = DO.nguyCo(q.la.chung); if ([n.thung, n.sanh, n.cu].filter(Boolean).length !== 1 || !n[{ 'Thùng': 'thung', 'Sảnh': 'sanh', 'Cù lũ': 'cu' }[q.ds[q.dung]]]) saiDo = 'ban ' + JSON.stringify(q); }
+    if (q.k === 'theo') { const p = q.q[1], c = q.q[2], eq = DO.laAn(la) / 46; thu[q.dung]++; if ((eq > c / (p + c)) !== (q.dung === 0) || q.vi[1] !== Math.round(c / (p + c) * 100)) saiDo = 'theo ' + JSON.stringify(q); }
+  }
+  ok(!saiDo, 'đố nhanh: 750 câu, đáp án đúng, không trùng lá' + (saiDo ? ' — ' + saiDo : '')); ok(Object.keys(dem).length === 5 && Math.min(...thu) > 10, 'đố nhanh: đủ 5 loại câu, theo và bỏ đều có', JSON.stringify([dem, thu]));
+  ok([0, 29, 30, 299, 300].map(DO.bacCua).join() === '0,0,1,1,2', 'đố nhanh: bậc theo số ván');
   for (const L of HD.LESSONS) {
-    const seats = Array(9).fill(null); seats[HD.HERO] = { id: 'me', name: 'Bạn', stack: HD.STACK }; seats[HD.BOT] = { id: 'b', name: 'Thầy', stack: HD.STACK, bot: true };
-    const TT = T.create({ seats, sb: HD.SB, bb: HD.BB, button: HD.BOT });
+    const seats = Array(9).fill(null); seats[HD.HERO] = { id: 'me', name: 'Bạn', stack: L.stack || HD.STACK }; seats[HD.BOT] = { id: 'b', name: 'Thầy', stack: L.stack || HD.STACK, bot: true };
+    const TT = T.create({ seats, sb: HD.SB, bb: HD.BB, button: HD.nut(L) });
     const dk = HD.deck(L); ok(dk.length === 52 && new Set(dk).size === 52, L.id + ': bộ bài xếp sẵn đủ 52 lá không trùng');
     T.startHand(TT, null, dk);
     const H = TT.hand;
@@ -656,6 +668,7 @@ section('Hướng dẫn tương tác (4 bài)');
       let act;
       if (st.who === 'bot') { act = { type: st.type }; if (st.to) act.to = st.to; if (st.type === 'check' && !lg.canCheck) { bad = 'bot không xem được'; break; } if (st.type === 'call' && !lg.canCall) { bad = 'bot không theo được'; break; } if (st.type === 'raise' && (!lg.canRaise || st.to < lg.minTo || st.to > lg.maxTo)) { bad = 'bot tố sai mức ' + st.to + ' (tối thiểu ' + lg.minTo + ')'; break; } }
       else if (st.need === 'raise') { if (!lg.canRaise) { bad = 'hero không tố được'; break; } act = { type: 'raise', to: lg.minTo }; }
+      else if (st.need === 'allin') { if (!lg.canRaise) { bad = 'hero không all-in được'; break; } act = { type: 'raise', to: lg.maxTo }; }
       else if (st.need === 'check') { if (!lg.canCheck) { bad = 'hero không xem được'; break; } act = { type: 'check' }; }
       else if (st.need === 'call') { if (!lg.canCall) { bad = 'hero không theo được'; break; } act = { type: 'call' }; }
       else act = { type: 'fold' };

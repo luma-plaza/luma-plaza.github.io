@@ -105,15 +105,26 @@
     ['Cù lũ', '1 bộ ba kết hợp với 1 đôi', [['Q','♠'],['Q','♥'],['Q','♦'],['8','♣'],['8','♠']]],
     ['Thùng', '5 lá cùng chất (không cần liên tiếp)', [['A','♦'],['J','♦'],['9','♦'],['5','♦'],['2','♦']]],
     ['Sảnh', '5 lá liên tiếp khác chất', [['10','♠'],['9','♦'],['8','♣'],['7','♥'],['6','♠']]],
-    ['Bộ ba (Sám cô)', '3 lá cùng hạng + 2 lá lẻ', [['J','♠'],['J','♥'],['J','♦'],['7','♣'],['3','♠']]],
-    ['Hai đôi', '2 cặp bài giống số khác nhau', [['A','♠'],['A','♦'],['9','♣'],['9','♥'],['K','♠']]],
-    ['Một đôi', '1 cặp bài giống số', [['10','♥'],['10','♣'],['A','♠'],['7','♦'],['4','♠']]],
-    ['Mậu thầu (Bài cao)', 'Không tạo bộ nào · so lá cao nhất', [['A','♠'],['Q','♦'],['9','♣'],['6','♥'],['2','♠']]]
+    ['Sám cô (bộ ba)', '3 lá cùng hạng + 2 lá lẻ', [['J','♠'],['J','♥'],['J','♦'],['7','♣'],['3','♠']]],
+    ['Thú (hai đôi)', '2 cặp bài giống số khác nhau', [['A','♠'],['A','♦'],['9','♣'],['9','♥'],['K','♠']]],
+    ['Đôi', '1 cặp bài giống số', [['10','♥'],['10','♣'],['A','♠'],['7','♦'],['4','♠']]],
+    ['Mậu thầu', 'Không tạo bộ nào · so lá cao nhất', [['A','♠'],['Q','♦'],['9','♣'],['6','♥'],['2','♠']]]
   ];
   const rlCard = ([r, s]) => `<span class="rlC${s === '♥' || s === '♦' ? ' red' : ''}">${r}<i>${s}</i></span>`;
+  // lộ trình học: 3 chặng, 8 bài (core/hd.js); chạm bài nào học bài đó
+  function veHoc(b) {
+    const HD = LP_HD, da = G.hoc.da(), ke = G.hoc.ke(), gy = G.hoc.goiY();
+    b.innerHTML = `<p class="hocSo"><b data-noi18n>${G.hoc.so()}/${HD.LESSONS.length}</b> <span>bài đã học</span></p>` + HD.CHANG.map((c, k) => `<h3 class="hocC">${c}</h3>` + HD.LESSONS.map((L, i) => L.chang !== k ? '' :
+      `<button type="button" class="hocB${da[L.id] ? ' da' : i === ke ? ' ke' : ''}" data-hoc="${i}"><i data-noi18n>${da[L.id] ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : i + 1}</i><span><b>${L.title}</b><small>${L.id === gy && !da[L.id] ? 'Nên học: bạn hay trả lời sai phần này' : L.goal}</small></span></button>`).join('')).join('');
+    b.querySelectorAll('[data-hoc]').forEach(x => x.onclick = () => hocBai(+x.dataset.hoc));
+  }
+  const hocBai = i => { S('tap'); LP.close('rulesModal'); G.hocTuLuat = true; G.startTut(i); };
+  const nutHoc = () => { const k = G.hoc.ke(); $('rlTut').textContent = k < 0 ? 'Học lại từ đầu' : G.hoc.so() ? 'Học tiếp' : 'Bắt đầu học'; };
+  G.moHoc = () => { renderRules('hoc'); nutHoc(); LP.open('rulesModal'); };
   function renderRules(tab) {
     const b = $('rlBody'); if (!b) return;
-    $('rlTabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.rt === tab));
+    $('rlTabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.rt === tab)); b.scrollTop = 0;
+    if (tab === 'hoc') return veHoc(b);
     if (tab === 'hands') {
       b.innerHTML = RL_HANDS.map((h, i) => `<div class="rlHand"><span class="rhN">${i + 1}</span><div class="rhL"><b>${h[0]}</b><small>${h[1]}</small></div><div class="rlCards">${h[2].map(rlCard).join('')}</div></div>`).join('');
       return;
@@ -127,7 +138,7 @@
     }
     b.innerHTML = `<div class="rlCard"><b>Mục tiêu Texas Hold'em</b><p>Mỗi người nhận <b>2 lá bài riêng</b> (chỉ mình thấy), kết hợp với <b>5 lá bài chung</b> giữa bàn để ghép ra bộ <b>5 lá mạnh nhất</b> — hoặc tố khiến đối thủ bỏ bài để thắng pot.</p></div>
       <div class="rlCard"><b>4 vòng trong một ván</b><div class="rlSteps">
-        <div><em>Pre-Flop</em><span>Đặt mù nhỏ (SB) &amp; mù lớn (BB), chia 2 lá úp cho mỗi ghế rồi cược vòng 1.</span></div>
+        <div><em>Pre-Flop</em><span>Đặt blind nhỏ và blind lớn, chia 2 lá úp cho mỗi ghế rồi cược vòng 1.</span></div>
         <div><em>Flop</em><span>Lật 3 lá bài chung đầu tiên giữa bàn, bắt đầu vòng cược 2.</span></div>
         <div><em>Turn</em><span>Lật thêm lá chung thứ 4, cược vòng 3.</span></div>
         <div><em>River</em><span>Lật lá chung thứ 5, cược vòng cuối rồi lật bài so tay (Showdown).</span></div>
@@ -140,10 +151,10 @@
       </div></div>`;
   }
   if ($('evRules')) {
-    $('evRules').onclick = () => { S('open'); renderRules('basic'); LP.open('rulesModal'); };
+    $('evRules').onclick = () => { S('open'); G.moHoc(); };
     $('rlTabs').querySelectorAll('button').forEach(x => x.onclick = () => { S('tap'); renderRules(x.dataset.rt); });
     if ($('setHd')) $('setHd').onclick = () => { LP.close('settings'); $('evRules').click(); };
-    if ($('rlTut')) $('rlTut').onclick = () => { S('tap'); LP.close('rulesModal'); G.hocTuLuat = true; G.startTut && G.startTut(0); };
+    if ($('rlTut')) $('rlTut').onclick = () => hocBai(Math.max(0, G.hoc.ke()));
     $('rlX').onclick = $('rlClose').onclick = () => { S('tap'); LP.close('rulesModal'); };
     $('rulesModal').addEventListener('click', e => { if (e.target.id === 'rulesModal') LP.close('rulesModal'); });
   }
