@@ -1,4 +1,4 @@
-/* LUMA CARD — màn chờ vào Sảnh 3D: phòng sáng dần theo phần trăm tải thật, giữa màn là một câu đố bài (core/do-nhanh.js).
+/* LUMA CARD — màn chờ vào Sảnh 3D: đèn trên bàn nỉ sáng dần theo phần trăm tải thật, dưới đèn là một câu đố bài (core/do-nhanh.js).
  * Nạp ngay đầu trang, trước mọi mã khác, nên chỉ dựa vào core/cards.js, core/do-nhanh.js, core/hd.js và kit/i18n.js.
  * ManCho.xong(ep): sảnh đã sẵn sàng (game/sanh.js gọi). Chưa trả lời câu nào thì vào sảnh ngay; đã trả lời thì chờ người chơi bấm Vào sảnh. ep: đóng luôn.
  * ManCho.giu: sảnh xong rồi mà còn được giữ lại (sảnh khỏi vẽ, khỏi tự bật bảng). Lưu lpDo {h, sai, cho}. */
@@ -17,7 +17,7 @@
 
   // ---------- khung 450 như #stage ----------
   var K = $('.mcK');
-  function co() { var k = Math.min(innerWidth / 450, innerHeight / 900); K.style.height = innerHeight / k + 'px'; K.style.transform = 'scale(' + k + ')'; K.style.left = (innerWidth - 450 * k) / 2 + 'px'; E.style.setProperty('--k', k); }
+  function co() { var k = Math.min(innerWidth / 450, innerHeight / 900); K.style.height = innerHeight / k + 'px'; K.style.setProperty('--mcTop', Math.round(innerHeight / k * .26 - 4) + 'px'); K.style.transform = 'scale(' + k + ')'; K.style.left = (innerWidth - 450 * k) / 2 + 'px'; E.style.setProperty('--k', k); }
   co(); addEventListener('resize', co);
 
   // ---------- tiến độ thật: đếm KB của những tệp Sảnh 3D phải có ----------
@@ -30,7 +30,7 @@
     if (het) return; var dt = Math.min(.1, (t - truoc) / 1000); truoc = t;
     var dich = sanSang ? 1 : .04 + .86 * da / TONG, tran = sanSang ? 1 : Math.min(.97, dich + .07);
     p = p < dich ? Math.min(dich, p + (dich - p) * Math.min(1, dt * 5) + dt * .02) : Math.max(p, p + (tran - p) * dt * .35);
-    var n = Math.floor(p * 100 + .001); if (n !== so) { so = n; $('.mcSo').textContent = n + '%'; $('.mcV i').style.transform = 'scaleX(' + p.toFixed(3) + ')'; $('.mcV b').style.transform = 'translateX(' + (p * 300).toFixed(1) + 'px)'; $('.mcT').style.opacity = (.86 - .86 * p).toFixed(3); }
+    var n = Math.floor(p * 100 + .001); if (n !== so) { so = n; $('.mcSo').textContent = n + '%'; $('.mcV i').style.transform = 'scaleX(' + p.toFixed(3) + ')'; $('.mcV b').style.transform = 'translateX(' + (p * 300).toFixed(1) + 'px)'; $('.mcT').style.opacity = (1 - .92 * p).toFixed(3); }
     if (!sanSang && Date.now() - dungLai > 25000) return dong();      // đứng hẳn: nhường cho trang phía dưới
     requestAnimationFrame(chay);
   }
@@ -38,23 +38,27 @@
 
   // ---------- câu đố ----------
   var RK = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'], ST = ['♠', '♥', '♦', '♣'];
-  var la = function (c, sang) { return '<i class="mcL mcC' + (c & 3) + ((c & 3) === 1 || (c & 3) === 2 ? ' do' : '') + (sang && sang.indexOf(c) >= 0 ? ' sang' : '') + '">' + RK[c >> 2] + '<em>' + ST[c & 3] + '</em></i>'; };
-  var hang = function (ds, sang) { return '<span class="mcH">' + ds.map(function (c) { return la(c, sang); }).join('') + '</span>'; };
+  var HINH = ['man-cho', 'mc-phinh-0', 'mc-phinh-1', 'mc-phinh-2'].map(function (n) { var x = new Image(); x.src = 'img/' + n + '.webp'; return x; });
+  var DAU = '<svg class="mcDau" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#1f9d4c" stroke="#fff" stroke-width="2.5"/><path d="M10 17.5l5 5 9.5-10.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var la = function (c, i, sang) { var s = ST[c & 3]; return '<i class="mcL mcC' + (c & 3) + ((c & 3) === 1 || (c & 3) === 2 ? ' do' : '') + (sang && sang.indexOf(c) >= 0 ? ' sang' : '') + '" style="--i:' + i + '"><b>' + RK[c >> 2] + '</b><u>' + s + '</u><em>' + s + '</em></i>'; };
+  var hang = function (ds, tu, sang) { return '<span class="mcH">' + ds.map(function (c, i) { return la(c, (tu || 0) + i, sang); }).join('') + '</span>'; };
   function banBai(q, sang) {
     if (!q.la) return '';
-    return (q.la.rieng ? '<div class="mcB"><small>' + esc(T('Bài của bạn')) + '</small>' + hang(q.la.rieng, sang) + '</div>' : '') + '<div class="mcB"><small>' + esc(T('Bài chung')) + '</small>' + hang(q.la.chung, sang) + '</div>';
+    return '<div class="mcB">' + hang(q.la.chung, 0, sang) + '</div>' + (q.la.rieng ? '<div class="mcB rieng"><small>' + esc(T('Bài của bạn')) + '</small>' + hang(q.la.rieng, q.la.chung.length, sang) + '</div>' : '');
   }
   function hoi() {
     cau = S.cho && HD.LESSONS.some(function (L) { return L.id === S.cho.hoc; }) ? S.cho : DO.tao(bac); S.cho = cau; luu();
-    dangCo = 0; $('.mcQ').innerHTML = '<h2>' + noi(cau.q) + '</h2><div class="mcBai">' + banBai(cau) + '</div><div class="mcD ' + cau.k + '">' + cau.ds.map(function (d, i) { return '<button type="button" data-i="' + i + '">' + (d.la ? hang(d.la) + '<span class="mcN">' + esc(T(d.ten)) + '</span>' : '<span>' + esc(T(d)) + '</span>') + '</button>'; }).join('') + '</div><div class="mcG"></div>';
+    var dai = cau.ds.some(function (d) { return typeof d === 'string' && T(d).length > 12; });
+    dangCo = 0; $('.mcQ').innerHTML = '<div class="mcH1" aria-live="polite"><h2>' + noi(cau.q) + '</h2></div><div class="mcBai">' + banBai(cau) + '</div><div class="mcD ' + cau.k + (dai ? ' dai' : '') + '">' + cau.ds.map(function (d, i) { return '<button type="button" data-i="' + i + '" style="--i:' + i + '">' + (d.la ? hang(d.la, i * 5) + '<span class="mcN">' + esc(T(d.ten)) + '</span>' : '<img src="img/mc-phinh-' + i + '.webp" alt="" draggable="false"><span>' + esc(T(d)) + '</span>') + '</button>'; }).join('') + '</div><div class="mcG"></div>';
     $('.mcQ').classList.remove('xong'); void K.offsetWidth; $('.mcQ').classList.add('hien');
   }
   function tra(i) {
     if (dangCo) return; dangCo = 1; traLoi++; var dung = i === cau.dung, L = HD.LESSONS.findIndex(function (x) { return x.id === cau.hoc; });
     S.sai[cau.hoc] = Math.max(0, (S.sai[cau.hoc] | 0) + (dung ? -1 : 1)); if (!S.sai[cau.hoc]) delete S.sai[cau.hoc]; delete S.cho; luu();
-    $('.mcQ').classList.add('xong'); E.querySelectorAll('.mcD button').forEach(function (b, j) { b.disabled = true; b.classList.add(j === cau.dung ? 'dung' : j === i ? 'sai' : 'mo'); });
+    $('.mcQ').classList.add('xong'); E.querySelectorAll('.mcD button').forEach(function (b, j) { b.disabled = true; b.classList.add(j === cau.dung ? 'dung' : j === i ? 'sai' : 'mo'); if (j === cau.dung) b.insertAdjacentHTML('beforeend', DAU); });
     if (cau.sang) $('.mcBai').innerHTML = banBai(cau, cau.sang);
-    $('.mcG').innerHTML = '<p><b class="' + (dung ? 'dung' : 'sai') + '">' + esc(T(dung ? 'Đúng rồi!' : 'Chưa đúng.')) + '</b> ' + noi(cau.vi) + '</p><div>' + (dung ? '' : '<button type="button" data-hoc="' + L + '">' + esc(T('Học bài này')) + '</button>') + '<button type="button" data-tiep>' + esc(T('Câu khác')) + '</button></div>';
+    $('.mcH1').innerHTML = '<h2 class="' + (dung ? 'dung' : 'sai') + '">' + esc(T(dung ? 'Đúng rồi!' : 'Chưa đúng.')) + '</h2><p>' + noi(cau.vi) + '</p>';
+    $('.mcG').innerHTML = (dung ? '' : '<button type="button" data-hoc="' + L + '">' + esc(T('Học bài này')) + '</button>') + '<button type="button" data-tiep>' + esc(T('Câu khác')) + '</button>';
     try { if (navigator.vibrate && (JSON.parse(localStorage.getItem('lpPrefs') || '{}') || {}).hap !== false) navigator.vibrate(dung ? 12 : [10, 50, 10]); } catch (e) {}
     if (window.G && G.api) try { G.api.S(dung ? 'coin' : 'tap'); } catch (e) {}
   }
@@ -63,7 +67,8 @@
     if (b.dataset.i) tra(+b.dataset.i); else if ('tiep' in b.dataset) hoi(); else if (b.classList.contains('mcVao')) dong();
     else if (b.dataset.hoc) { hoc = +b.dataset.hoc; if (sanSang) return dong(); b.disabled = true; b.textContent = T('Mở ngay khi tải xong'); }
   });
-  var hen = setTimeout(hoi, 450);      // tải nhanh dưới nửa giây thì khỏi hiện câu rồi giật đi
+  // tải nhanh dưới nửa giây thì khỏi hiện câu rồi giật đi; hình bàn và phỉnh chưa về thì đợi thêm, tối đa 4 giây
+  var hen = setTimeout(function cho() { if (HINH.every(function (x) { return x.complete; }) || Date.now() - moTo > 4000) hoi(); else hen = setTimeout(cho, 100); }, 450);
 
   // ---------- vào sảnh ----------
   function dong() {
