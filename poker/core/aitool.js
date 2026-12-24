@@ -3,16 +3,16 @@
  *   mỗi ngày dùng free khoảng 10 ván; hết thì mua VIP theo ngày / 3 ngày / tuần, trả bằng Vàng.
  * Một "ván dùng AI" = ván mà AI Tool đưa ra gợi ý lần đầu cho mình (chấm điểm sau ván đi kèm ván đó, không tính thêm).
  * Bài học (thẻ "Bài học") luôn miễn phí.
- * Giá VIP: CHƯA CHỐT. Phiên chính (làm tiền Vàng) đặt giá ở PLANS và nối hàm trừ vàng vào G.gold (xem game/thay.js).
+ * Giá VIP bằng Chip (giá Vàng cũ × 3.000), TẠM, chờ Sếp chốt.
  * Trạng thái: { d: 'YYYY-MM-DD' ngày đang đếm, n: số ván đã dùng hôm đó, vip: hạn VIP (ms), last: mã ván dùng gần nhất }.
  */
 (function (root, f) { if (typeof module === 'object' && module.exports) module.exports = f(); else root.LP_AITOOL = f(); })(this, function () {
   'use strict';
   var FREE_PER_DAY = 10, DAY = 86400000;
   var PLANS = [
-    { id: 'd1', days: 1, label: '1 ngày', gold: 40 },
-    { id: 'd3', days: 3, label: '3 ngày', gold: 100 },
-    { id: 'w1', days: 7, label: '1 tuần', gold: 220 }
+    { id: 'd1', days: 1, label: '1 ngày', chips: 120000 },
+    { id: 'd3', days: 3, label: '3 ngày', chips: 300000 },
+    { id: 'w1', days: 7, label: '1 tuần', chips: 660000 }
   ];
   function dayKey(now) { var d = new Date(now); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function norm(st, now) {

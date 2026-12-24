@@ -1,5 +1,5 @@
 import { verifyGoogle, handleVault, Vault, readSessionToken } from './src/vault.js';
-import { freshWallet, syncDelta, exchangeGold, sellChips, buyCosmetic, buyBundle, buyVip, holdChips, releaseChips, DAILY_CAP_CHIPS, DAILY_CAP_GOLD, SEED_MAX_CHIPS, SEED_MAX_GOLD } from './src/wallet.js';
+import { freshWallet, walletView, syncDelta, buyCosmetic, buyBundle, buyVip, grantRank, holdChips, releaseChips, DAILY_CAP_CHIPS, DAILY_CAP_GOLD, SEED_MAX_CHIPS, SEED_MAX_GOLD } from './src/wallet.js';
 import { Room } from './src/room.js';
 
 const { publicKey, privateKey } = await crypto.subtle.generateKey({ name:'RSASSA-PKCS1-v1_5', modulusLength:2048, publicExponent:new Uint8Array([1,0,1]), hash:'SHA-256' }, true, ['sign','verify']);
@@ -60,36 +60,46 @@ await t('thu nhập offline bị giới hạn trần mỗi ngày', async()=>{
   const r2 = await (await R('POST','/wallet',{op:'sync',dChips:10000,dGold:5},sessionTok)).json();
   if (r2.chips !== r1.chips || r2.gold !== r1.gold) throw new Error('over cap');
 });
-await t('đổi vàng → chip, mua trang trí, mua VIP đi qua máy chủ (không bị trần offline chặn)', async()=>{
+await t('mua trang trí, mua VIP trả bằng Chip qua máy chủ; đổi Chip và Vàng bị từ chối, không mất gì', async()=>{
   const before = await (await R('GET','/wallet',null,sessionTok)).json();
-  const ex = await (await R('POST','/wallet',{op:'exchange',id:'x5'},sessionTok)).json();
-  if (!ex.ok || ex.gold !== before.gold - 5 || ex.chips !== before.chips + 15000) throw new Error('exchange');
-  const buy = await (await R('POST','/wallet',{op:'buy',id:'back-silk'},sessionTok)).json();
-  if (!buy.ok || buy.gold !== ex.gold - 40) throw new Error('buy');
-  const vip = await (await R('POST','/wallet',{op:'vip',id:'d1'},sessionTok)).json();
-  if (!vip.ok || vip.gold !== buy.gold - 40) throw new Error('vip');
+  for (const [op, id] of [['exchange', 'x5'], ['sell', 's10']]) { const q = await R('POST','/wallet',{op,id},sessionTok), j = await q.json(); if (q.status !== 400 || !/không còn đổi/.test(j.err) || j.chips !== before.chips || j.gold !== before.gold) throw new Error(op); }
+  const buy = await (await R('POST','/wallet',{op:'buy',id:'back-silk',app:'card'},sessionTok)).json();
+  if (!buy.ok || buy.chips !== before.chips - 40000 || buy.gold !== before.gold) throw new Error('buy');
+  const vip = await (await R('POST','/wallet',{op:'vip',id:'d1',app:'card'},sessionTok)).json();
+  if (!vip.ok || vip.chips !== buy.chips - 120000 || vip.gold !== before.gold) throw new Error('vip');
+  const kh = await (await R('POST','/wallet',{op:'buy',id:'frame-silver',app:'card'},sessionTok)).json();
+  if (!kh.ok || kh.gold !== before.gold || kh.chips >= vip.chips) throw new Error('khung mua trong Card phải trả Chip');
   const bad = await R('POST','/wallet',{op:'buy',id:'frame-quads'},sessionTok);
   if (bad.status !== 400) throw new Error('quads should fail');
 });
-await t('đổi chip → vàng: mất 10%, trần 100 vàng/ngày, sang ngày mới đổi tiếp, không ăn vào trần kiếm vàng', async()=>{
-  const T = Date.UTC(2026, 11, 23, 12), w = freshWallet(T); w.chips = 1000000;
-  const a = sellChips(w, 's50', T); if (!a.ok || w.gold !== 50 || w.chips !== 835000 || a.cap.sellLeft !== 50 || a.cap.goldLeft !== DAILY_CAP_GOLD) throw new Error(JSON.stringify(a));
-  const b = sellChips(w, 's100', T); if (b.ok || w.gold !== 50 || w.chips !== 835000) throw new Error('quá trần');
-  if (!sellChips(w, 's50', T).ok || sellChips(w, 's10', T).ok || w.gold !== 100) throw new Error('đúng trần');
-  if (!sellChips(w, 's10', T + 864e5).ok || w.gold !== 110) throw new Error('ngày mới');
-  w.chips = 32999; if (sellChips(w, 's10', T + 864e5).ok || sellChips(w, 'xx', T + 864e5).ok || w.chips !== 32999) throw new Error('thiếu chip');
-  const r = await (await R('POST','/wallet',{op:'sell',id:'s10'},sessionTok)).json(); if (!r.ok || r.cap.sellLeft !== 90) throw new Error('đường /wallet');
+await t('hai app: World chỉ đụng Vàng, Card chỉ đụng Chip, World không bao giờ trừ được Chip', async()=>{
+  const w = freshWallet(1000); w.chips = 500000; w.gold = 200; w.seeded = true;
+  syncDelta(w, { app: 'world', dChips: -500000, dGold: 5 }, 1000); if (w.chips !== 500000 || w.gold !== 205) throw new Error('world ' + w.chips + '/' + w.gold);
+  syncDelta(w, { app: 'card', dChips: -1000, dGold: -205 }, 1000); if (w.chips !== 499000 || w.gold !== 205) throw new Error('card ' + w.chips + '/' + w.gold);
+  syncDelta(w, { dChips: 1000, dGold: -5 }, 1000); if (w.chips !== 500000 || w.gold !== 200) throw new Error('bản cũ');
+});
+await t('hai app: khách có Chip và Vàng, đăng nhập World trước rồi mới mở Card (và ngược lại): đủ cả hai', async()=>{
+  const a = freshWallet(1000), v = syncDelta(a, { app: 'world', seedChips: 9, seedGold: 200 }, 1000);
+  if (v.gold !== 200 || v.sG !== 1 || v.sC !== 0 || v.seeded !== false || v.chips !== 20000) throw new Error(JSON.stringify(v));
+  const c = syncDelta(a, { app: 'card', seedChips: 500000, seedGold: 9 }, 1000); if (c.chips !== 500000 || c.gold !== 200 || !c.seeded) throw new Error(JSON.stringify(c));
+  if (syncDelta(a, { app: 'card', seedChips: 9e6 }, 1000).chips !== 500000) throw new Error('nhận số dư khách hai lần');
+  const b = freshWallet(1000); syncDelta(b, { app: 'card', seedChips: 70000 }, 1000);
+  const o = syncDelta(b, { seedChips: 1, seedGold: 30 }, 1000); if (o.chips !== 70000 || o.gold !== 30 || !o.seeded) throw new Error('bản cũ gặp ví mới nhận một nửa');
+});
+await t('hai app: ví có từ trước giữ nguyên; thưởng rank cũ còn Vàng quy ra Chip, một lần', async()=>{
+  const w = { v: 1, chips: 1000, gold: 50, seeded: true }, v = walletView(w, 1000); if (!v.seeded || !v.sG || !v.sC || v.chips !== 1000 || v.gold !== 50) throw new Error(JSON.stringify(v));
+  const x = [{ wk: '2026-12-21', chips: 2000, gold: 3 }]; grantRank(w, x, 1000); grantRank(w, x, 1000); if (w.chips !== 1000 + 2000 + 9000 || w.gold !== 50) throw new Error(w.chips + '/' + w.gold);
 });
 await t('shop: mua món giá Chip trừ chip, món nổi bật giảm giá, mua bộ trừ đúng', async()=>{
   const ECO = (await import('../poker/core/economy.js')).default, T = Date.UTC(2026, 11, 22, 12);
   const w = freshWallet(T); w.chips = 100000; w.gold = 5000;
   const r1 = buyCosmetic(w, 'felt-moss', T); if (!r1.ok || w.chips !== 60000 || w.gold !== 5000) throw new Error('chip item');
-  const f = ECO.featured('2026-12-22')[0], g0 = w.gold, r2 = buyCosmetic(w, f, T);
-  if (!r2.ok || g0 - w.gold !== Math.round(ECO.item(f).gold * .8)) throw new Error('featured');
-  const p = ECO.bundlePrice({ owned: {} }, 'b-night'), g1 = w.gold, r3 = buyBundle(w, 'b-night', [], T);
-  if (!r3.ok || g1 - w.gold !== p.n) throw new Error('bundle');
-  const g2 = w.gold, r4 = buyBundle(w, 'b-night', ['felt-onyx', 'back-ruby', 'chip-obsidian'], T);
-  if (r4.ok || w.gold !== g2) throw new Error('bundle owned');
+  w.chips = 5e6; const f = ECO.featured('2026-12-22')[0], g0 = w.chips, r2 = buyCosmetic(w, f, T);
+  if (!r2.ok || g0 - w.chips !== Math.round(ECO.item(f).chips * .8) || w.gold !== 5000) throw new Error('featured');
+  const p = ECO.bundlePrice({ owned: {} }, 'b-night'), g1 = w.chips, r3 = buyBundle(w, 'b-night', [], T);
+  if (!r3.ok || g1 - w.chips !== p.n) throw new Error('bundle');
+  const g2 = w.chips, r4 = buyBundle(w, 'b-night', ['felt-onyx', 'back-ruby', 'chip-obsidian'], T);
+  if (r4.ok || w.chips !== g2) throw new Error('bundle owned');
   w.chips = 10; const r5 = buyCosmetic(w, 'back-jade', T); if (r5.ok || w.chips !== 10) throw new Error('chip short');
 });
 await t('sổ đồ đã mua: mua lại không trừ lần hai, máy khác nhận đủ đồ, quà một lần', async()=>{

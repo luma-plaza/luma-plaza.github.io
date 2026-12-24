@@ -748,4 +748,5 @@ LpLang.add({
   "Hôm nay bạn đã gửi nhiều báo xấu. Mai gửi tiếp nhé.": "You've sent a lot of reports today. Try again tomorrow.",
   "Bạn đang chặn người này. Bỏ chặn trước nhé.": "You've blocked this person. Unblock them first.",
   "Bạn đã gửi nhiều báo xấu. Đợi một lúc nhé.": "You've sent a lot of reports. Wait a while.",
+  "Chip và Vàng không còn đổi qua lại. Hãy mở lại game để cập nhật.": "Chips and Gold can no longer be exchanged. Reopen the game to update.",
 });

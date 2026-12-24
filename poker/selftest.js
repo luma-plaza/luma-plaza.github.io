@@ -367,7 +367,7 @@ section('AI Tool');
   ok(Math.round((s3.vip - t0) / 864e5) === 10, 'mua thêm thì cộng dồn hạn VIP (3 + 7 = 10 ngày)');
   const s4 = { d: AI.dayKey(t0), n: 10 }; AI.buy(s4, t0, 'd1'); const later = t0 + 864e5 + 1000;
   ok(!AI.isVip(s4, later) && AI.freeLeft(s4, later) === 10, 'hết VIP thì về 10 ván miễn phí');
-  ok(AI.PLANS.map(p => p.days).join() === '1,3,7' && AI.PLANS.every(p => p.gold > 0), 'gói VIP: ngày / 3 ngày / tuần, trả bằng vàng', AI.PLANS.map(p => p.label + ' ' + p.gold).join(' · '));
+  ok(AI.PLANS.map(p => p.days).join() === '1,3,7' && AI.PLANS.every(p => p.chips > 0), 'gói VIP: ngày / 3 ngày / tuần, trả bằng chip', AI.PLANS.map(p => p.label + ' ' + p.chips).join(' · '));
 }
 
 // ---------- 5. Sit & Go ----------
@@ -499,41 +499,37 @@ section('Ví và nhiệm vụ');
   ok(ECO.buy(s, 'frame-quads') !== null, 'khung Tứ Quý không mua được, chỉ mở bằng thành tích');
   s.gold = 10; ok(ECO.buy(s, 'frame-gold') !== null && s.gold === 10 && !ECO.owns(s, 'frame-gold'), 'trang trí: thiếu vàng thì không mua được');
   s.gold = 140; ok(ECO.buy(s, 'frame-gold') === null && s.gold === 20 && ECO.owns(s, 'frame-gold'), 'trang trí mua bằng vàng (Khung Vàng 120 vàng)');
-  const c1 = s.chips; ok(ECO.exchange(s, 'x5') === null && s.gold === 15 && s.chips === c1 + 15000, 'đổi 5 vàng → 15.000 chip');
-  ok(ECO.exchange(s, 'x20') !== null && s.gold === 15, 'không đủ vàng thì không đổi được');
-  { const w = { chips: 340000, gold: 0 };
-    ok(ECO.sellChips(w, 's10', 0) === null && w.chips === 307000 && w.gold === 10, 'đổi 33.000 chip → 10 vàng');
-    ok(ECO.sellChips(w, 's100', 0) !== null && w.chips === 307000 && w.gold === 10, 'thiếu chip thì không đổi ra vàng được');
-    ok(ECO.sellChips(w, 's50', 60) !== null && w.gold === 10 && ECO.sellChips(w, 's50', 50) === null && w.gold === 60, 'đổi chip ra vàng: đúng trần 100 vàng/ngày');
-    ok(ECO.EXCHANGE.every(x => x.chips === x.gold * 3000), 'mọi gói vàng → chip cùng giá 3.000 chip');
-    ok(ECO.SELL.every(x => x.chips === x.gold * 3300), 'đổi ngược thêm phí 10% (3.300 chip một vàng), không quay vòng kiếm lời được'); }
+  ok(!('EXCHANGE' in ECO) && !('SELL' in ECO) && !('exchange' in ECO) && !('addGold' in ECO), 'hai app: không còn đường đổi Chip và Vàng');
+  ok(ECO.COSMETIC.filter(c => !ECO.isPlaza(c)).every(c => c.chips > 0 || c.gold <= 0), 'hai app: đồ của Card không món nào bán bằng Vàng');
+  ok(ECO.LOGIN.concat(ECO.DAILY_POOL, ECO.MAIN, ECO.SIDE).every(x => x.chips > 0 && !('gold' in x)), 'hai app: thưởng trong Card chỉ có Chip');
+  { const w = ECO.fresh(); w.chips = 130000; w.gold = 7; const p = ECO.price('frame-gold', '2027-03-01', 'card'), g = ECO.price('frame-gold', '2027-03-01');
+    ok(p.cur === 'chips' && p.n === g.n * ECO.ITEM_CHIPS && g.cur === 'gold' && ECO.buy(w, 'frame-gold', '2027-03-01', 'card') === null && w.gold === 7 && w.chips === 130000 - p.n && ECO.owns(w, 'frame-gold'), 'hai app: mua khung trong Card trả Chip, không đụng Vàng'); }
   { // Shop mới: 5 tầng, giá theo tầng, Vàng hoặc Chip, món nổi bật, bộ trọn gói
     const C = ECO.COSMETIC, ids = new Set(C.map(c => c.id));
     ok(ids.size === C.length && C.every(c => c.tier >= 1 && c.tier <= 5 && ECO.TIERS[c.tier] && c.desc && ['felt', 'back', 'frame', 'chip', 'card', 'avatar', 'title', 'music', 'room', 'tank', 'parrot', 'cat', 'bubble', 'sticker', 'icon'].includes(c.slot)), 'shop: mỗi món có id riêng, tầng 1–5, mô tả, đúng ô');
     ok(C.every(c => (c.chips > 0) !== (typeof c.gold === 'number')), 'shop: mỗi món trả bằng đúng một loại tiền (Vàng hoặc Chip)');
     ok([1, 2, 3, 4, 5].every(t => C.some(c => c.tier === t)) && C.length >= 30, 'shop: đủ 5 tầng, ít nhất 30 món');
-    const avg = t => { const g = C.filter(c => c.tier === t && c.gold > 0).map(c => c.gold); return g.reduce((a, b) => a + b, 0) / g.length; };
+    const avg = t => { const g = C.filter(c => c.tier === t && (c.gold > 0 || c.chips)).map(c => c.gold || c.chips / ECO.ITEM_CHIPS); return g.reduce((a, b) => a + b, 0) / g.length; };
     ok(avg(1) < avg(2) && avg(2) < avg(3) && avg(3) < avg(4) && avg(4) < avg(5), 'shop: tầng càng cao giá Vàng càng đắt');
-    ok(C.filter(c => c.chips).every(c => c.tier <= 2), 'shop: món trả bằng Chip chỉ ở tầng Thường/Hiếm');
     ok(Object.keys(ECO.DEFAULT).every(k => ECO.owns(ECO.fresh(), ECO.DEFAULT[k])), 'shop: món mặc định có sẵn');
     const sh = ECO.fresh(); sh.chips = 30000; ok(ECO.buy(sh, 'felt-moss') !== null && sh.chips === 30000 && !ECO.owns(sh, 'felt-moss'), 'shop: thiếu chip thì không mua được món giá Chip');
     sh.chips = 100000; sh.gold = 0; ok(ECO.buy(sh, 'felt-moss') === null && sh.chips === 60000 && sh.gold === 0 && ECO.owns(sh, 'felt-moss'), 'shop: món giá Chip trừ chip, không trừ vàng');
     ok(ECO.buy(sh, 'felt-moss') === 'Đã có', 'shop: không mua trùng');
     const f1 = ECO.featured('2026-12-22'), f2 = ECO.featured('2026-12-23');
-    ok(f1.length === 3 && new Set(f1).size === 3 && f1.every(id => ECO.item(id).tier >= 3 && ECO.item(id).gold > 0), 'shop: 3 món nổi bật khác nhau, tầng Sử thi trở lên');
+    ok(f1.length === 3 && new Set(f1).size === 3 && f1.every(id => ECO.item(id).tier >= 3 && ECO.item(id).chips > 0), 'shop: 3 món nổi bật khác nhau, tầng Sử thi trở lên');
     ok(JSON.stringify(f1) === JSON.stringify(ECO.featured('2026-12-22')) && JSON.stringify(f1) !== JSON.stringify(f2), 'shop: món nổi bật cố định trong ngày, đổi qua ngày');
     const fp = ECO.price(f1[0], '2026-12-22'), it = ECO.item(f1[0]);
-    ok(fp.was === it.gold && fp.n === Math.round(it.gold * .8), 'shop: món nổi bật giảm 20%');
-    sh.gold = fp.n; ok(ECO.buy(sh, f1[0], '2026-12-22') === null && sh.gold === 0, 'shop: mua món nổi bật trả giá đã giảm');
-    const b0 = ECO.bundlePrice(ECO.fresh(), 'b-night'), sum = ECO.bundle('b-night').items.reduce((a, k) => a + ECO.item(k).gold, 0);
-    ok(b0.was === sum && b0.n === Math.round(sum * .8) && b0.left === ECO.bundle('b-night').items.length, 'shop: bộ trọn gói giảm 20% tổng giá');
+    ok(fp.was === it.chips && fp.n === Math.round(it.chips * .8), 'shop: món nổi bật giảm 20%');
+    sh.chips = fp.n; ok(ECO.buy(sh, f1[0], '2026-12-22') === null && sh.chips === 0, 'shop: mua món nổi bật trả giá đã giảm');
+    const b0 = ECO.bundlePrice(ECO.fresh(), 'b-night'), sum = ECO.bundle('b-night').items.reduce((a, k) => a + ECO.item(k).chips, 0);
+    ok(b0.cur === 'chips' && b0.was === sum && b0.n === Math.round(sum * .8) && b0.left === ECO.bundle('b-night').items.length, 'shop: bộ trọn gói giảm 20% tổng giá');
     const bs = ECO.fresh(); bs.owned['felt-onyx'] = 1; const bp = ECO.bundlePrice(bs, 'b-night');
-    ok(bp.left === b0.left - 1 && bp.was === sum - ECO.item('felt-onyx').gold, 'shop: món đã có không tính vào giá bộ');
-    bs.gold = bp.n - 1; ok(ECO.buyBundle(bs, 'b-night') !== null && !ECO.owns(bs, 'back-ruby'), 'shop: thiếu vàng không mua được bộ');
-    bs.gold = bp.n; ok(ECO.buyBundle(bs, 'b-night') === null && bs.gold === 0 && ECO.bundle('b-night').items.every(k => ECO.owns(bs, k)), 'shop: mua bộ có đủ các món');
+    ok(bp.left === b0.left - 1 && bp.was === sum - ECO.item('felt-onyx').chips, 'shop: món đã có không tính vào giá bộ');
+    bs.chips = bp.n - 1; ok(ECO.buyBundle(bs, 'b-night') !== null && !ECO.owns(bs, 'back-ruby'), 'shop: thiếu chip không mua được bộ');
+    bs.chips = bp.n; ok(ECO.buyBundle(bs, 'b-night') === null && bs.chips === 0 && ECO.bundle('b-night').items.every(k => ECO.owns(bs, k)), 'shop: mua bộ có đủ các món');
     ok(ECO.buyBundle(bs, 'b-night') === 'Đã có cả bộ', 'shop: không mua lại bộ đã đủ');
     ok(ECO.BUNDLES.every(b => b.items.every(k => ECO.item(k).slot !== 'frame')) && Array.from({ length: 40 }, (_, i) => ECO.featured(new Date(Date.UTC(2026, 11, 22 + i)).toISOString().slice(0, 10))).flat().every(k => ECO.item(k).slot !== 'frame'), 'shop: khung ảnh bán ở Plaza, không nằm trong bộ hay món nổi bật của Card');
-    ok(ECO.BUNDLES.every(b => b.items.every(k => ECO.item(k) && ECO.item(k).gold > 0)), 'shop: bộ chỉ gồm món mua bằng Vàng');
+    ok(ECO.BUNDLES.every(b => b.items.every(k => ECO.item(k) && ECO.item(k).chips > 0)), 'shop: bộ của Card chỉ gồm món mua bằng Chip');
     ok(C.filter(c => c.slot === 'chip' && c.id !== 'chip-classic').every(c => c.look && c.look.den.length === 5), 'shop: mỗi bộ chip có đủ 5 màu mệnh giá');
     ok(C.filter(c => c.slot === 'felt').every(c => c.look && c.look.c.length === 3), 'shop: mỗi mặt bàn có đủ 3 màu nỉ');
   }
@@ -575,7 +571,7 @@ section('Ví và nhiệm vụ');
     ok(ECO.frameSee('frame-rank', 7) === 'frame-rk3' && ECO.frameSee('', 20) === 'frame-rk0' && ECO.frameSee('', 0) === '' && ECO.frameSee('frame-none', 7) === '' && ECO.frameSee('frame-gold', 7) === 'frame-gold', 'khung vẽ cho người khác đúng theo mã và rank');
     const bl = Array.from({ length: 200 }, (_, i) => ECO.botLook('nguoi' + i)); ok(bl.every(b => b.fr && JSON.stringify(b) === JSON.stringify(ECO.cleanLook(b))) && bl.filter(b => b.fr === 'frame-rank').length > 100 && new Set(bl.map(b => b.fr)).size > 3 && JSON.stringify(ECO.botLook('a')) === JSON.stringify(ECO.botLook('a')), 'người máy đeo đồ hợp lệ, cố định theo tên');
   }
-  const lg = ECO.fresh(), lgr = ECO.login(lg, '2026-12-20'); ok(lgr.gold === ECO.LOGIN[0].gold && lg.gold === ECO.LOGIN[0].gold, 'quà đăng nhập cho vàng');
+  const lg = ECO.fresh(), lgr = ECO.login(lg, '2026-12-20'); ok(lgr.chips === ECO.LOGIN[0].chips && lg.chips === ECO.START_CHIPS + lgr.chips && lg.gold === 0, 'quà đăng nhập cho chip');
   ECO.record(s, '2026-12-23', { cat7: 1 });
   ok(ECO.claim(s, '2026-12-23', 'side', 'win-quads') && ECO.owns(s, 'frame-quads'), 'thắng Tứ quý mở khung Tứ Quý');
   ok(ECO.claim(s, '2026-12-23', 'side', 'win-quads') === null, 'không nhận thưởng hai lần');
@@ -583,7 +579,7 @@ section('Ví và nhiệm vụ');
   ok(q.daily.length === 3 && new Set(q.daily.map(x => x.id)).size === 3, 'mỗi ngày 3 nhiệm vụ khác nhau');
   ok(q.main && q.main.id === 'm1', 'nhiệm vụ chính bắt đầu ở bước 1');
   ECO.record(s, '2026-12-23', { hand: 1 }); const r = ECO.claim(s, '2026-12-23', 'main', 'm1');
-  ok(r && r.chips === ECO.MAIN[0].chips && r.gold === ECO.MAIN[0].gold && r.gold > 0 && !('gems' in r) && ECO.quests(s, '2026-12-23').main.id === 'm2', 'xong nhiệm vụ chính 1 → thưởng chip + vàng, sang bước 2');
+  ok(r && r.chips === ECO.MAIN[0].chips && !('gold' in r) && !('gems' in r) && ECO.quests(s, '2026-12-23').main.id === 'm2', 'xong nhiệm vụ chính 1 → thưởng chip, sang bước 2');
   const packed = ECO.pack(s), back = ECO.unpack(packed);
   ok(back.gold === s.gold && back.chips === s.chips && back.owned['frame-quads'] === 1, 'đóng gói / mở ví giữ nguyên');
   const o = JSON.parse(packed); o.d = o.d.replace('"gold":' + s.gold, '"gold":99999'); const tampered = JSON.stringify(o);
@@ -704,7 +700,7 @@ section('Thử thách ngày "Tình huống"');
   const it = a.items[0], g1 = SC.grade(it, it.best), other = ['fold', 'call', 'raise'].find(x => !it.ok.includes(x));
   ok(g1.score === 2, 'chọn đúng đáp án tốt nhất: 2 điểm');
   ok(!other || SC.grade(it, other).score === 0, 'chọn sai hẳn: 0 điểm');
-  ok(SC.gold(0) === 0 && SC.gold(4) === 0 && SC.gold(5) === 1 && SC.gold(7) === 2 && SC.gold(9) === 3 && SC.gold(10) === 3, 'Vàng theo mốc điểm, tối đa 3/ngày');
+  ok(SC.gold(0) === 0 && SC.gold(4) === 0 && SC.gold(5) === 1 && SC.gold(7) === 2 && SC.gold(9) === 3 && SC.gold(10) === 3, 'thưởng theo mốc điểm, tối đa 3 phần/ngày');
 }
 
 console.log(`\n${fail ? 'CÓ LỖI' : 'ĐẠT'}: ${pass} đạt, ${fail} lỗi`);

@@ -76,7 +76,7 @@
   let acct = loadAcct();
   let gisReady = false, syncing = false, toastT = 0;
 
-  // ---------- ví chung toàn Plaza (lpSharedWallet) — luôn trùng tuyệt đối với LUMA POKER ----------
+  // ---------- ví chung các game trong máy (lpSharedWallet). World chỉ ghi Vàng; số Chip của LUMA CARD để nguyên như đang có ----------
   const readSW = () => {
     const o = lsJ(K_SW);
     return o && typeof o.chips === 'number' && typeof o.gold === 'number' ? o : null;
@@ -95,6 +95,7 @@
   function writeSW(src) {
     const now = Date.now();
     st.walletAt = now;
+    const cu = readSW(); if (cu) st.chips = cu.chips;              // Card có thể vừa ghi: không đè Chip bằng số cũ
     ls.set(K_SW, JSON.stringify({
       chips: Math.max(0, Math.floor(st.chips || 0)),
       gold: Math.max(0, Math.floor(st.gold || 0)),
@@ -126,14 +127,9 @@
   syncSharedWallet();
 
   const saveSt = () => { writeSW('plaza'); ls.set(K_STATE, JSON.stringify(st)); };
-  // Vàng đã đổi từ Chip hôm nay (ngày UTC như máy chủ), dùng chung khóa với bảng Vàng trong Card (poker/game/vang.js)
-  const K_SOLD = 'lpDoiChip', utc = () => new Date().toISOString().slice(0, 10);
-  const sold = () => { const o = lsJ(K_SOLD); return o && o.day === utc() ? Math.max(0, o.n | 0) : 0; };
-  const soldSet = (n, day) => { if (!day || day === utc()) ls.set(K_SOLD, JSON.stringify({ day: utc(), n: Math.max(sold(), n) })); };
   function applyServerVault(data) {
-    if (data && data.cap && typeof data.cap.sellLeft === 'number') soldSet(C.SELL_DAY - data.cap.sellLeft, data.cap.day);
     C.applyVault(st, data); LumaShop.nhanSo(data);
-    ls.set('lpSrvW', JSON.stringify({ chips: st.chips, gold: st.gold }));
+    ls.set('lpSrvW', JSON.stringify(Object.assign(lsJ('lpSrvW') || {}, { gold: st.gold })));      // giữ mốc Chip của Card
   }
   const saveAcct = () => {
     if (acct) { const raw = JSON.stringify(acct); ls.set(K_ACCT, raw); ls.set('lpAcct', raw); }
@@ -174,20 +170,19 @@
     if (!loggedIn() || syncing) return false;
     syncing = true;
     try {
-      // Vàng/Chip kiếm hoặc tiêu ở game con chưa lên máy chủ: gửi phần chênh so với lần khớp trước (lpSrvW) chứ không lấy số máy chủ đè lên
+      // Vàng kiếm hoặc tiêu ở game con chưa lên máy chủ: gửi phần chênh so với lần khớp trước (lpSrvW) chứ không lấy số máy chủ đè lên
       syncSharedWallet();
-      const b = lsJ('lpSrvW'), snap = { chips: st.chips, gold: st.gold };
-      const lech = b && typeof b.chips === 'number' && typeof b.gold === 'number' && (b.chips !== snap.chips || b.gold !== snap.gold);
-      const r = lech ? await api('POST', '/wallet', { op: 'sync', dChips: snap.chips - b.chips, dGold: snap.gold - b.gold }) : await api('GET', '/wallet');
+      const snap = st.gold, goi = C.goiVi(lsJ('lpSrvW'), snap);
+      const r = goi ? await api('POST', '/wallet', goi) : await api('GET', '/wallet');
       if (!r.ok) { if (loud) toast('Không tải được ví từ máy chủ.'); return false; }
-      if (!r.data.seeded) {
-        const s = await api('POST', '/wallet', { op: 'sync', seedChips: st.chips, seedGold: st.gold });
+      if (!r.data.sG && !r.data.seeded) {
+        const s = await api('POST', '/wallet', { op: 'sync', app: 'world', seedGold: st.gold });
         if (s.ok) applyServerVault(s.data);
       } else {
         syncSharedWallet();                                       // vừa kiếm thêm trong lúc chờ máy chủ: giữ lại, lần sau gửi
-        const dc = st.chips - snap.chips, dg = st.gold - snap.gold;
+        const dg = st.gold - snap;
         applyServerVault(r.data);
-        st.chips = Math.max(0, st.chips + dc); st.gold = Math.max(0, st.gold + dg);
+        st.gold = Math.max(0, st.gold + dg);
       }
       saveSt(); paint();
       if (loud) toast('Đã đồng bộ ví với máy chủ.');
@@ -797,24 +792,11 @@
 
   function paintVaultModal() {
     $('mGold').textContent = C.fmt(st.gold);
-    $('mChips').textContent = C.fmt(st.chips);
-    $('exList').innerHTML = C.EXCHANGE.map(x => `<button class="gx${st.gold >= x.gold ? '' : ' poor'}" data-ex="${x.id}">
-      <span><i class="goldI"></i>${x.gold}</span><em>→</em><b><i class="chipI"></i>${C.fmt(x.chips)}</b>
-    </button>`).join('');
-    $('exList').querySelectorAll('[data-ex]').forEach(b => {
-      b.onclick = () => exchange(b.dataset.ex, b);
-    });
-    const left = Math.max(0, C.SELL_DAY - sold());
-    $('sellSub').textContent = `Phí 10%, hôm nay còn đổi được ${left} vàng`;
-    $('sellList').innerHTML = C.SELL.map(x => `<button class="gx${st.chips >= x.chips && left >= x.gold ? '' : ' poor'}" data-sell="${x.id}">
-      <span><i class="chipI"></i>${C.fmt(x.chips)}</span><em>→</em><b><i class="goldI"></i>${x.gold}</b>
-    </button>`).join('');
-    $('sellList').querySelectorAll('[data-sell]').forEach(b => { b.onclick = () => sellChips(b.dataset.sell, b); });
     $('vInfo').onclick = () => { const s = $('vSub'); s.hidden = !s.hidden; $('vInfo').setAttribute('aria-expanded', !s.hidden); };
     const cap = $('capBox');
     if (loggedIn() && st.cap) {
       cap.hidden = false;
-      cap.innerHTML = `<i class="goldI"></i><b>${C.fmt(st.cap.goldLeft)}/${C.fmt(st.cap.maxGold)}</b> <i class="chipI"></i><b>${C.fmt(st.cap.chipsLeft)}/${C.fmt(st.cap.maxChips)}</b>`; cap.title = 'Hạn mức đồng bộ hôm nay (UTC ' + esc(st.cap.day) + ')';
+      cap.innerHTML = `<i class="goldI"></i><b>${C.fmt(st.cap.goldLeft)}/${C.fmt(st.cap.maxGold)}</b>`; cap.title = 'Hạn mức đồng bộ hôm nay (UTC ' + esc(st.cap.day) + ')';
     } else cap.hidden = true;
   }
 
@@ -832,7 +814,6 @@
   function paint() {
     const prog = plazaProgress();
     $('vGold').textContent = C.fmt(st.gold);
-    $('vChips').textContent = C.fmt(st.chips);
     if (window.LumaGuide && st.checkin && (st.checkin.days || []).length) LumaGuide.mark('checkin');
     try { paintQuestDot(); } catch (e) {}
     const on = loggedIn();
@@ -860,7 +841,7 @@
     if (!$('vaultOvl').hidden) paintVaultModal();
     if (EMBED) {
       const td = today(), ci = st.checkin || {}, info = C.parseDay(td);
-      toParent({ hud: { gold: st.gold, chips: st.chips, lv: prog.lv, rk: LumaHuy.cua(), khung: LumaShop.khung(), avatar: avatarUrl(heroArt()).replace(/^img\//, '../img/'), name: heroName(),
+      toParent({ hud: { gold: st.gold, lv: prog.lv, rk: LumaHuy.cua(), khung: LumaShop.khung(), avatar: avatarUrl(heroArt()).replace(/^img\//, '../img/'), name: heroName(),
         xpPct: $('lXp') ? $('lXp').style.width : '0%', sub: $('acctBadge') ? $('acctBadge').textContent : 'Cấp 1',
         dailyReady: !(ci.month === info.ym && (ci.days || []).indexOf(info.d) >= 0) && ls.get('lpCiSeen') !== td, luckyN: luckyLeft(), friendsN: Number(($('frN') && !$('frN').hidden && $('frN').textContent) || 0), questN: qUnseen() + aUnseen() } });
     }
@@ -895,50 +876,6 @@
     if (!r.ok) { toast(r.err); return; }
     saveSt(); paint(); reward({ title: 'Mốc điểm danh', name: `${r.need} ngày`, gold: r.gold, tier: 4 });
     await syncGoldDelta(r.gold);
-  }
-
-  async function exchange(id, btn) {
-    const pack = C.EXCHANGE.find(x => x.id === id); if (!pack) return;
-    if ((st.gold || 0) < pack.gold) { toast('Chưa đủ Vàng.'); return; }
-    if (!await LumaConfirm.ask({kicker:'ĐỔI VÀNG → CHIP POKER', title:'+' + C.fmt(pack.chips) + ' Chip', lines:['Đổi ngược Chip ra Vàng mất phí 10%.'], cost:pack.gold, gold:st.gold || 0, okText:'ĐỔI NGAY'})) return;
-    if (loggedIn()) {
-      btn.disabled = true;
-      try {
-        const r = await api('POST', '/wallet', { op: 'exchange', id });
-        if (r.data && typeof r.data.chips === 'number') applyServerVault(r.data);
-        saveSt(); paint();
-        if (!r.ok) { toast(r.data && r.data.err || 'Không đổi được.'); return; }
-        toast(`Đã đổi ${pack.gold} vàng → +${C.fmt(pack.chips)} chip`);
-        return;
-      } catch (e) { btn.disabled = false; if (e.message !== '401') toast('Chưa nối được máy chủ.'); return; }
-    }
-    const r = C.exchangeLocal(st, id);
-    if (!r.ok) { toast(r.err); return; }
-    saveSt(); paint();
-    toast(`Đã đổi ${pack.gold} vàng → +${C.fmt(pack.chips)} chip`);
-  }
-
-  async function sellChips(id, btn) {
-    const pack = C.SELL.find(x => x.id === id); if (!pack) return;
-    const thu = C.sellLocal({ chips: st.chips, gold: 0 }, id, sold());
-    if (!thu.ok) { toast(thu.err); return; }
-    if (!await LumaConfirm.ask({kicker:'ĐỔI CHIP → VÀNG', title:`+${pack.gold} Vàng`, lines:['Đã gồm phí 10%.'], cost:pack.chips, gold:st.chips || 0, currency:'chip', okText:'ĐỔI NGAY'})) return;
-    if (loggedIn()) {
-      btn.disabled = true;
-      try {
-        if (!await syncWallet(false)) { toast('Chưa nối được máy chủ.'); return; }   // gửi phần vừa thắng lên trước, kẻo bị số máy chủ đè
-        const r = await api('POST', '/wallet', { op: 'sell', id });
-        if (r.data && typeof r.data.chips === 'number') applyServerVault(r.data);
-        saveSt(); paint();
-        if (!r.ok) { toast(r.data && r.data.err || 'Không đổi được.'); return; }
-      } catch (e) { if (e.message !== '401') toast('Chưa nối được máy chủ.'); return; }
-      finally { btn.disabled = false; }
-    } else {
-      const r = C.sellLocal(st, id, sold());
-      if (!r.ok) { toast(r.err); return; }
-      soldSet(sold() + pack.gold); saveSt(); paint();
-    }
-    toast(`Đã đổi ${C.fmt(pack.chips)} chip → ${pack.gold} vàng`);
   }
 
   function paintAvGrid() {
@@ -1407,7 +1344,7 @@
     if ($('ciGo').dataset.mode === 'makeup' && nextMakeupDay) doMakeup(nextMakeupDay);
     else doCheckin();
   };
-  $('btnGold').onclick = $('btnChip').onclick = () => openOvl('vaultOvl', 'vault');
+  $('btnGold').onclick = () => openOvl('vaultOvl', 'vault');
   $('vShop').onclick = () => openOvl('shopOvl', 'hub');
   if ($('evVault')) $('evVault').onclick = () => openOvl('vaultOvl', 'vault');
   $('lMe').onclick = $('lWho').onclick = () => openOvl('profileOvl', 'hub');

@@ -62,33 +62,14 @@ test('điểm danh theo lịch tháng, điểm danh bù, mốc tháng và sang t
   eq(st.checkin.makeupUsed, 0);
 });
 
-test('Poker và Plaza cùng gói đổi Vàng, 1 Vàng = 3.000 Chip', () => {
-  const poker = require('./poker/core/economy.js');
-  eq(JSON.stringify(poker.EXCHANGE), JSON.stringify(C.EXCHANGE));
-  eq(JSON.stringify(poker.SELL), JSON.stringify(C.SELL)); eq(poker.SELL_DAY, C.SELL_DAY);
-  const pack = C.EXCHANGE.find(p => p.id === 'x1');
-  eq(pack.gold, 1); eq(pack.chips, 3000);
-});
-
-test('đổi Vàng → Chip đúng tỉ giá và chặn khi thiếu Vàng', () => {
-  const st = C.freshState(); st.gold = 10;
-  const ok = C.exchangeLocal(st, 'x5');
-  eq(ok.ok, true); eq(st.gold, 5); eq(st.chips, 35000);
-  const bad = C.exchangeLocal(st, 'x20');
-  eq(bad.ok, false); eq(st.gold, 5); eq(st.chips, 35000);
-});
-
-test('đổi Chip → Vàng mất 10%, chặn khi thiếu Chip hoặc quá trần ngày', () => {
-  const st = C.freshState(); st.gold = 0; st.chips = 400000;
-  eq(C.sellLocal(st, 's50', 60).ok, false); eq(st.chips, 400000);
-  eq(C.sellLocal(st, 's100', 0).ok, true); eq(st.gold, 100); eq(st.chips, 70000); st.chips = 10000;
-  eq(C.sellLocal(st, 's10', 0).ok, false); eq(st.gold, 100); eq(st.chips, 10000);
-});
-
-test('applyVault nhận số dư và hạn mức từ máy chủ VAULT', () => {
-  const st = C.freshState();
-  C.applyVault(st, { chips: 125000, gold: 88, cap: { day: '2026-12-21', chipsLeft: 99000000, goldLeft: 990, maxChips: 100000000, maxGold: 1000 } }, 12345);
-  eq(st.chips, 125000); eq(st.gold, 88); eq(st.cap.maxGold, 1000); eq(st.syncedAt, 12345);
+test('hai app: World không có đường đổi Chip, chỉ nhận và chỉ gửi Vàng', () => {
+  eq('EXCHANGE' in C || 'SELL' in C || 'exchangeLocal' in C || 'sellLocal' in C, false);
+  const st = C.freshState(); st.chips = 777;
+  C.applyVault(st, { chips: 125000, gold: 88, cap: { day: '2026-12-21', goldLeft: 990, maxGold: 1000 } }, 12345);
+  eq(st.chips, 777); eq(st.gold, 88); eq(st.cap.maxGold, 1000); eq(st.syncedAt, 12345);
+  C.applyVault(st, { gold: 90 }); eq(st.gold, 90);
+  eq(JSON.stringify(C.goiVi({ chips: 500000, gold: 90 }, 95)), JSON.stringify({ op: 'sync', app: 'world', dGold: 5 }));
+  eq(C.goiVi({ gold: 90 }, 90), null); eq(C.goiVi({ chips: 5 }, 90), null); eq(C.goiVi(null, 90), null);
 });
 
 test('định dạng số fmt khớp chuẩn K/M/B', () => {
@@ -173,7 +154,7 @@ test('Nhiệm vụ tuần, thưởng dồn khi quên nhận, nâng từ bản l�
   const cu = {}; Object.keys(Q.stats(store)).filter(k => !/^bonbon|ciM/.test(k)).forEach(k => { cu[k] = Q.stats(store)[k]; }); set('lpQuests', { day: '2026-12-28', base: cu, claimed: {}, bonus: 1, ach: { 'a-b50': 1 } });
   v = Q.view(store, '2026-12-28'); eq(v.moc.every(m => m.claimed), true); eq(v.daily.every(q => q.prog === 0), true); eq(v.ach.find(a => a.id === 'a-b50').claimed, true); eq(Q.waiting(v).length, 0);
   // Card nhận bản mới chỉ trả Chip (ghi 2): Vàng vẫn nhận ở Plaza; bản cũ (ghi 1) đã trả Vàng rồi
-  const E = require('./poker/core/economy.js'), w = E.fresh(); w.stats.hand = 100; w.side.prog['a-hands100'] = 100; eq(E.claim(w, '2026-12-28', 'side', 'a-hands100').gold, 0); set('lpWallet', { d: JSON.stringify(w) });
+  const E = require('./poker/core/economy.js'), w = E.fresh(); w.stats.hand = 100; w.side.prog['a-hands100'] = 100; eq(E.claim(w, '2026-12-28', 'side', 'a-hands100').gold, undefined); set('lpWallet', { d: JSON.stringify(w) });
   eq(Q.view(store, '2026-12-28').ach.find(a => a.id === 'a-p100').claimed, false); w.side.claimed['a-hands100'] = 1; set('lpWallet', { d: JSON.stringify(w) }); eq(Q.view(store, '2026-12-28').ach.find(a => a.id === 'a-p100').claimed, true);
 });
 

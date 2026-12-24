@@ -1,6 +1,6 @@
 /* LUMA PLAZA — lõi danh mục game con & ví chung (thuần logic, chạy được trong Node để test).
  * - Quản lý danh sách game con (Poker đang mở; Đấu trường, Phiêu lưu sắp mở).
- * - Quản lý quy đổi Vàng ↔ Chip (Chip → Vàng mất 10%, có trần ngày; khớp core/economy.js của LUMA POKER).
+ * - Tiền là Vàng. Chip thuộc LUMA CARD (app riêng): World chỉ giữ hộ số Chip đang có trong máy, không đọc, không sửa (docs/KE-HOACH-TACH-APP.md).
  * - Quà điểm danh Plaza (vàng) & đồng bộ số dư từ máy chủ VAULT.
  */
 (function (root, factory) {
@@ -14,21 +14,6 @@
     live: typeof LumaMay === 'object' ? LumaMay.that : ''   // kit/may-chu.js
   };
   var GOOGLE_CLIENT_ID = '965413648749-pacces0qq6btdtvhh2ji5jjd4t4iu9bu.apps.googleusercontent.com';
-
-  // Gói đổi Vàng → Chip Poker (Vàng quý hiếm: 1 Vàng = 3.000 Chip)
-  var EXCHANGE = [
-    { id: 'x1', gold: 1, chips: 3000 },
-    { id: 'x5', gold: 5, chips: 15000 },
-    { id: 'x20', gold: 20, chips: 60000 }
-  ];
-  // đổi ngược Chip ra Vàng (Sếp chốt 23/12/2026): trả thêm phí 10%: 1 Vàng = 3.300 Chip, trong khi mua vào mọi gói đều 1 Vàng = 3.000 Chip.
-  // Đổi giá EXCHANGE thì phải xem lại SELL (bài kiểm chặn vòng có lời). Trần SELL_DAY Vàng mỗi ngày (ngày UTC).
-  var SELL = [
-    { id: 's10', chips: 33000, gold: 10 },
-    { id: 's50', chips: 165000, gold: 50 },
-    { id: 's100', chips: 330000, gold: 100 }
-  ];
-  var SELL_DAY = 100;
 
   // Điểm danh theo lịch tháng + điểm danh bù + mốc tích lũy tháng (giữ Vàng quý giá)
   var CHECKIN_GOLD = [1, 1, 1, 2, 2, 3, 5]; // giữ tương thích cũ
@@ -254,33 +239,19 @@
     return { ok: true, need: need, gold: m.gold };
   }
 
+  // chỉ nhận Vàng: số Chip trên máy chủ là việc của LUMA CARD
   function applyVault(st, v, now) {
-    if (!st || !v || typeof v.chips !== 'number' || typeof v.gold !== 'number') return st;
-    st.chips = Math.max(0, Math.floor(v.chips));
+    if (!st || !v || typeof v.gold !== 'number') return st;
     st.gold = Math.max(0, Math.floor(v.gold));
     if (v.cap) st.cap = v.cap;
     st.syncedAt = now || Date.now();
     return st;
   }
 
-  function exchangeLocal(st, packId) {
-    var p = EXCHANGE.filter(function (x) { return x.id === packId; })[0];
-    if (!p) return { ok: false, err: 'Không có gói này' };
-    if ((st.gold || 0) < p.gold) return { ok: false, err: 'Thiếu ' + (p.gold - (st.gold || 0)) + ' vàng' };
-    st.gold -= p.gold;
-    st.chips = (st.chips || 0) + p.chips;
-    return { ok: true, pack: p };
-  }
-
-  // used = số Vàng đã đổi từ Chip trong hôm nay
-  function sellLocal(st, packId, used) {
-    var p = SELL.filter(function (x) { return x.id === packId; })[0];
-    if (!p) return { ok: false, err: 'Không có gói này' };
-    if ((used || 0) + p.gold > SELL_DAY) return { ok: false, err: 'Hôm nay chỉ còn đổi được ' + Math.max(0, SELL_DAY - (used || 0)) + ' vàng' };
-    if ((st.chips || 0) < p.chips) return { ok: false, err: 'Thiếu ' + (p.chips - (st.chips || 0)) + ' chip' };
-    st.chips -= p.chips;
-    st.gold = (st.gold || 0) + p.gold;
-    return { ok: true, pack: p };
+  // thân yêu cầu POST /wallet của World, null nếu không có gì phải gửi (chỉ cần GET). moc = lpSrvW, lần khớp trước
+  function goiVi(moc, gold) {
+    if (!moc || typeof moc.gold !== 'number' || moc.gold === gold) return null;
+    return { op: 'sync', app: 'world', dGold: gold - moc.gold };
   }
 
   function gameById(id) {
@@ -304,9 +275,6 @@
   return {
     API: API,
     GOOGLE_CLIENT_ID: GOOGLE_CLIENT_ID,
-    EXCHANGE: EXCHANGE,
-    SELL: SELL,
-    SELL_DAY: SELL_DAY,
     CHECKIN_GOLD: CHECKIN_GOLD,
     MAKEUP_FREE: MAKEUP_FREE,
     MAKEUP_MAX: MAKEUP_MAX,
@@ -322,8 +290,7 @@
     makeupCheckin: makeupCheckin,
     claimMilestone: claimMilestone,
     applyVault: applyVault,
-    exchangeLocal: exchangeLocal,
-    sellLocal: sellLocal,
+    goiVi: goiVi,
     gameById: gameById,
     resolveUrl: resolveUrl,
     fmt: fmt

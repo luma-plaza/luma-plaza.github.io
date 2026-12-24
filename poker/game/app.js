@@ -96,15 +96,16 @@
   // ---------- trạng thái ----------
   const G = window.G = { T: null, mode: null, room: null, size: 9, level: 'normal', pos: SEATS[9], people: [], disp: null, busy: false, hand: null, sng: null, cfg: null };
   const K_SW = 'lpSharedWallet';
-  const readSW = () => { try { const o = JSON.parse(LP.ls.get(K_SW) || 'null'); return o && typeof o.chips === 'number' && typeof o.gold === 'number' ? o : null; } catch (e) { return null; } };
+  const readSW = () => { try { const o = JSON.parse(LP.ls.get(K_SW) || 'null'); return o && typeof o.chips === 'number' ? o : null; } catch (e) { return null; } };
   const tableStack = () => (G.mode === 'cash' && G.T && G.T.seats && G.T.seats[HERO]) ? Math.max(0, G.T.seats[HERO].stack | 0) : 0;
   let W = ECO.unpack(LP.ls.get('lpWallet') || 'null');
   function writeSW(src) {
-    const now = Date.now();
+    const now = Date.now(), cu = readSW();                    // Vàng là của LUMA World: ghi lại y nguyên số đang có trong máy
+    if (cu && cu.gold >= 0) W.gold = cu.gold;
     W._swAt = now;
     LP.ls.set(K_SW, JSON.stringify({
       chips: Math.max(0, Math.floor((W.chips || 0) + tableStack())),
-      gold: Math.max(0, Math.floor(W.gold || 0)),
+      gold: Math.max(0, Math.floor((cu ? cu.gold : W.gold) || 0)),
       updatedAt: now,
       source: src || 'poker'
     }));
@@ -113,7 +114,6 @@
     const sw = readSW();
     if (sw && (sw.updatedAt || 0) > (W._swAt || 0)) {
       W.chips = Math.max(0, Math.floor(sw.chips) - tableStack());
-      W.gold = Math.max(0, Math.floor(sw.gold));
       W._swAt = sw.updatedAt;
       keepOwned();                                           // tab kia vừa mua hay đổi đồ: nhận trước, đừng ghi bản cũ đè lên
       LP.ls.set('lpWallet', ECO.pack(W));
@@ -133,12 +133,11 @@
   // ván dở bàn thường lần trước (tắt app giữa chừng): trả chip trên bàn về ví
   let hadSeat = false;
   try { const s = JSON.parse(LP.ls.get('lpSeat') || 'null'); if (s && s.chips > 0) { ECO.addChips(W, s.chips); W.earnedChips -= s.chips; hadSeat = true; } LP.ls.del('lpSeat'); } catch (e) {}
-  // đồng bộ ví chung với LUMA Plaza để số Chip và Vàng luôn là 1 số duy nhất
+  // số Chip lần cuối trong máy nằm ở lpSharedWallet (nhà cũ chung với Plaza; đổi chỗ là người chơi mất Chip)
   {
     const sw = readSW();
     if (sw && !hadSeat && (sw.updatedAt || 0) > (W._swAt || 0)) {
       W.chips = Math.max(0, Math.floor(sw.chips));
-      W.gold = Math.max(0, Math.floor(sw.gold));
       W._swAt = sw.updatedAt;
       LP.ls.set('lpWallet', ECO.pack(W));
     } else {
@@ -146,10 +145,9 @@
         try {
           const ps = JSON.parse(LP.ls.get('lpPlazaState') || 'null');
           if (ps && typeof ps.chips === 'number') {
-            if (ps.syncedAt > 0) { W.chips = Math.max(0, Math.floor(ps.chips)); W.gold = Math.max(0, Math.floor(ps.gold || 0)); }
+            if (ps.syncedAt > 0) { W.chips = Math.max(0, Math.floor(ps.chips)); }
             else {
               if (W.chips === ECO.START_CHIPS && ps.chips !== ECO.START_CHIPS) W.chips = Math.max(0, Math.floor(ps.chips));
-              W.gold = Math.max(W.gold || 0, Math.floor(ps.gold || 0));
             }
           }
         } catch (e) {}
@@ -1321,7 +1319,7 @@
   }
 
   function paintLobby() {
-    if (!window.__lpChipHold) $('lChips').textContent = fmt(W.chips); $('lGems').textContent = (W.gold || 0).toLocaleString('vi-VN');
+    if (!window.__lpChipHold) $('lChips').textContent = fmt(W.chips); 
     { const g = W.gold || 0; if (window.__lpGoldSeen != null && g > window.__lpGoldSeen && window.LumaGold) { const d = g - window.__lpGoldSeen; window.__lpGoldSeen = g; LumaGold.gain(d, { to: g }); } window.__lpGoldSeen = g; }
     const tile = (tab, list) => list.map((r, k) => {
       const need = tab === 'cash' ? r.buyMin : r.fee, lock = W.chips < need;

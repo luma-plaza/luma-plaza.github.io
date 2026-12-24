@@ -4,7 +4,9 @@
  *    DAILY_CAP_CHIPS / DAILY_CAP_GOLD. Chi tiêu âm luôn được trừ (không âm dưới 0).
  *  - Các thao tác máy chủ tự xác minh (đổi vàng→chip, đổi chip→vàng có trần riêng ECO.SELL_DAY, mua trang trí, mua AI Tool VIP, mua vào / mua thêm /
  *    trả chip bàn thường online, phí và thưởng Sit & Go online) KHÔNG tính vào trần offline.
- *  - Lần đầu đăng nhập (chưa seeded): nhận số dư khách trên máy tối đa SEED_MAX_CHIPS / SEED_MAX_GOLD để không mất tiến trình cũ.
+ *  - Lần đầu đăng nhập: nhận số dư khách trên máy tối đa SEED_MAX_CHIPS / SEED_MAX_GOLD để không mất tiến trình cũ.
+ *  - HAI APP (24/12/2026, docs/KE-HOACH-TACH-APP.md): LUMA World chỉ đụng Vàng, LUMA CARD chỉ đụng Chip, không đổi qua lại.
+ *    Máy khách mới gửi kèm app: 'world' | 'card'; không có app là bản cũ, nhận cả hai loại. sG, sC: đã nhận số dư khách của Vàng, của Chip chưa.
  */
 import ECO from '../../poker/core/economy.js';
 import AI from '../../poker/core/aitool.js';
@@ -26,15 +28,18 @@ export function normWallet(w, now = Date.now()) {
   if (typeof w.chips !== 'number' || !Number.isFinite(w.chips) || w.chips < 0) w.chips = START_CHIPS;
   if (typeof w.gold !== 'number' || !Number.isFinite(w.gold) || w.gold < 0) w.gold = 0;
   w.chips = Math.floor(w.chips); w.gold = Math.floor(w.gold);
+  if (w.seeded && !w.sG && !w.sC) w.sG = w.sC = 1;                 // ví có từ trước khi tách hai app
   if (!w.holds || typeof w.holds !== 'object') w.holds = {};
   if (!w.own || typeof w.own !== 'object') w.own = {};            // sổ đồ đã mua: có từ 22/12/2026, đồ mua trước đó không nằm trong sổ
   const d = utcDay(now);
-  if (w.day !== d) { w.day = d; w.capChips = 0; w.capGold = 0; w.sold = 0; }
-  w.sold = Math.max(0, Math.floor(Number(w.sold) || 0));          // Vàng đã đổi từ Chip hôm nay
+  if (w.day !== d) { w.day = d; w.capChips = 0; w.capGold = 0; }
   w.capChips = Math.max(0, Math.floor(Number(w.capChips) || 0));
   w.capGold = Math.max(0, Math.floor(Number(w.capGold) || 0));
   return w;
 }
+
+// đánh dấu đã nhận số dư khách. seeded giữ lại cho máy khách cũ: chỉ đúng khi đã nhận cả hai loại
+const nhan = (w, k) => { w[k] = 1; w.seeded = !!(w.sG && w.sC); };
 
 export function walletView(w, now = Date.now()) {
   normWallet(w, now);
@@ -47,10 +52,12 @@ export function walletView(w, now = Date.now()) {
       goldLeft: Math.max(0, DAILY_CAP_GOLD - w.capGold),
       maxChips: DAILY_CAP_CHIPS,
       maxGold: DAILY_CAP_GOLD,
-      sellLeft: Math.max(0, ECO.SELL_DAY - w.sold)
+      sellLeft: 0                                                  // bản cũ còn hiện bảng đổi: báo hết lượt
     },
     holds: w.holds,
-    seeded: !!w.seeded,
+    seeded: !!(w.sG && w.sC),
+    sG: w.sG ? 1 : 0,
+    sC: w.sC ? 1 : 0,
     own: Object.keys(w.own),
     gift: w.gift ? 1 : 0,
     t: w.t || now
@@ -59,19 +66,13 @@ export function walletView(w, now = Date.now()) {
 
 export function syncDelta(w, body = {}, now = Date.now()) {
   normWallet(w, now);
-  if (!w.seeded) {
-    if (body.seedChips != null && Number.isFinite(Number(body.seedChips))) {
-      w.chips = Math.max(0, Math.min(SEED_MAX_CHIPS, Math.floor(Number(body.seedChips))));
-    }
-    if (body.seedGold != null && Number.isFinite(Number(body.seedGold))) {
-      w.gold = Math.max(0, Math.min(SEED_MAX_GOLD, Math.floor(Number(body.seedGold))));
-    }
-    w.seeded = true;
-    w.t = now;
-    return { ok: true, ...walletView(w, now), capped: { chips: 0, gold: 0 } };
-  }
-  const dc = Math.trunc(Number(body.dChips) || 0);
-  const dg = Math.trunc(Number(body.dGold) || 0);
+  const coC = body.app !== 'world', coG = body.app !== 'card';      // app này được đụng loại tiền nào
+  const so = v => v != null && Number.isFinite(Number(v)) ? Math.max(0, Math.floor(Number(v))) : null;
+  const moiC = coC && !w.sC, moiG = coG && !w.sG;
+  if (moiC) { const n = so(body.seedChips); if (n !== null) w.chips = Math.min(SEED_MAX_CHIPS, n); nhan(w, 'sC'); }
+  if (moiG) { const n = so(body.seedGold); if (n !== null) w.gold = Math.min(SEED_MAX_GOLD, n); nhan(w, 'sG'); }
+  const dc = coC && !moiC ? Math.trunc(Number(body.dChips) || 0) : 0;
+  const dg = coG && !moiG ? Math.trunc(Number(body.dGold) || 0) : 0;
   let cappedChips = 0, cappedGold = 0;
   if (dc > 0) {
     const allow = Math.min(dc, Math.max(0, DAILY_CAP_CHIPS - w.capChips));
@@ -89,38 +90,22 @@ export function syncDelta(w, body = {}, now = Date.now()) {
   return { ok: true, ...walletView(w, now), capped: { chips: cappedChips, gold: cappedGold } };
 }
 
-export function exchangeGold(w, id, now = Date.now()) {
-  normWallet(w, now); w.seeded = true;
-  const pack = ECO.EXCHANGE.find(x => x.id === id);
-  if (!pack) return { ok: false, err: 'Không có gói này', ...walletView(w, now) };
-  if (w.gold < pack.gold) return { ok: false, err: 'Thiếu ' + (pack.gold - w.gold) + ' vàng', ...walletView(w, now) };
-  w.gold -= pack.gold; w.chips += pack.chips; w.t = now;
-  return { ok: true, pack, ...walletView(w, now) };
-}
-
-export function sellChips(w, id, now = Date.now()) {
-  normWallet(w, now); w.seeded = true;
-  const pack = ECO.SELL.find(x => x.id === id), err = ECO.sellChips(w, id, w.sold);
-  if (err) return { ok: false, err, ...walletView(w, now) };
-  w.sold += pack.gold; w.t = now;
-  return { ok: true, pack, ...walletView(w, now) };
-}
-
-export function buyCosmetic(w, id, now = Date.now()) {
-  normWallet(w, now); w.seeded = true;
+// app 'card': mọi món trả bằng Chip; World (và bản cũ): đồ Plaza trả bằng Vàng
+export function buyCosmetic(w, id, now = Date.now(), app = '') {
+  normWallet(w, now);
   const item = ECO.item(id);
   if (!item) return { ok: false, err: 'Không có món này', ...walletView(w, now) };
   if (w.own[id]) return { ok: true, item, had: true, ...walletView(w, now) };       // đã mua rồi (máy khác, hoặc gửi lại vì rớt mạng): không trừ lần hai
   if (item.cho) return { ok: false, err: 'Món này chưa bán', ...walletView(w, now) };
   if (!item.chips && item.gold < 0) return { ok: false, err: 'Chỉ mở được bằng thành tích', ...walletView(w, now) };
-  const p = ECO.price(id, utcDay(now));            // giá theo tầng, món nổi bật hôm nay (ngày UTC) được giảm
+  const p = ECO.price(id, utcDay(now), app);            // giá theo tầng, món nổi bật hôm nay (ngày UTC) được giảm
   if (!(p.n > 0)) return { ok: true, item, ...walletView(w, now) };
   if (p.cur === 'chips') {
     if (w.chips < p.n) return { ok: false, err: 'Thiếu ' + (p.n - w.chips) + ' chip', ...walletView(w, now) };
-    w.chips -= p.n;
+    w.chips -= p.n; nhan(w, 'sC');
   } else {
     if (w.gold < p.n) return { ok: false, err: 'Thiếu ' + (p.n - w.gold) + ' vàng', ...walletView(w, now) };
-    w.gold -= p.n;
+    w.gold -= p.n; nhan(w, 'sG');
   }
   w.own[id] = 1; w.t = now;
   return { ok: true, item, paid: p, ...walletView(w, now) };
@@ -128,20 +113,21 @@ export function buyCosmetic(w, id, now = Date.now()) {
 
 // bộ trọn gói: máy khách gửi kèm danh sách món đã có (owned) để không tính lại; máy chủ tự tính giá từ lõi chung
 export function buyBundle(w, id, owned, now = Date.now()) {
-  normWallet(w, now); w.seeded = true;
+  normWallet(w, now);
   const b = ECO.bundle(id); if (!b) return { ok: false, err: 'Không có bộ này', ...walletView(w, now) };
   if (!ECO.bundleReady(b)) return { ok: false, err: 'Bộ này chưa bán', ...walletView(w, now) };
   const have = {}; b.items.forEach(k => { if (w.own[k]) have[k] = 1; }); (Array.isArray(owned) ? owned : []).forEach(k => { if (b.items.includes(k)) have[k] = 1; });
   const p = ECO.bundlePrice({ owned: have }, id, utcDay(now));
   if (!p.left) return { ok: false, err: 'Đã có cả bộ', ...walletView(w, now) };
-  if (w.gold < p.n) return { ok: false, err: 'Thiếu ' + (p.n - w.gold) + ' vàng', ...walletView(w, now) };
-  w.gold -= p.n; b.items.forEach(k => { w.own[k] = 1; }); w.t = now;
+  const loai = p.cur === 'chips' ? 'chips' : 'gold';
+  if (w[loai] < p.n) return { ok: false, err: loai === 'chips' ? 'Thiếu ' + (p.n - w.chips) + ' chip' : 'Thiếu ' + (p.n - w.gold) + ' vàng', ...walletView(w, now) };
+  w[loai] -= p.n; nhan(w, loai === 'chips' ? 'sC' : 'sG'); b.items.forEach(k => { w.own[k] = 1; }); w.t = now;
   return { ok: true, bundle: b, paid: p, ...walletView(w, now) };
 }
 
 // quà ghé Shop Plaza lần đầu: một thẻ tên tầng Thường, mỗi tài khoản một lần
 export function takeGift(w, id, now = Date.now()) {
-  normWallet(w, now); w.seeded = true;
+  normWallet(w, now);
   const s = { gift: w.gift, owned: w.own }, e = ECO.gift(s, id);
   if (e) return { ok: false, err: e, ...walletView(w, now) };
   w.gift = 1; w.t = now;
@@ -149,33 +135,34 @@ export function takeGift(w, id, now = Date.now()) {
 }
 
 export function buyVip(w, id, now = Date.now()) {
-  normWallet(w, now); w.seeded = true;
+  normWallet(w, now);
   const plan = AI.PLANS.find(x => x.id === id);
   if (!plan) return { ok: false, err: 'Không có gói VIP này', ...walletView(w, now) };
-  if (w.gold < plan.gold) return { ok: false, err: 'Thiếu ' + (plan.gold - w.gold) + ' vàng', ...walletView(w, now) };
-  w.gold -= plan.gold; w.t = now;
+  if (w.chips < plan.chips) return { ok: false, err: 'Thiếu ' + (plan.chips - w.chips) + ' chip', ...walletView(w, now) };
+  w.chips -= plan.chips; nhan(w, 'sC'); w.t = now;
   return { ok: true, plan, ...walletView(w, now) };
 }
 
 // thưởng Rank hằng tuần: items [{wk, chips, gold}]. Mỗi tuần chỉ cộng một lần (w.rkw = tuần cuối đã cộng), không tính vào trần ngày.
 export function grantRank(w, items, now = Date.now()) {
-  normWallet(w, now); w.seeded = true;
+  normWallet(w, now);
   let last = w.rkw || '';
   for (const x of (Array.isArray(items) ? items : []).slice().sort((a, b) => a.wk < b.wk ? -1 : 1)) {
     if (!/^\d{4}-\d\d-\d\d$/.test(x.wk) || x.wk <= last) continue;
-    w.chips += Math.max(0, Math.min(5e6, Math.floor(Number(x.chips) || 0))); w.gold += Math.max(0, Math.min(200, Math.floor(Number(x.gold) || 0))); last = x.wk;
+    const n = (v, max) => Math.max(0, Math.min(max, Math.floor(Number(v) || 0)));
+    w.chips += n(x.chips, 5e6) + n(x.gold, 200) * ECO.GOLD_CHIPS; last = x.wk; nhan(w, 'sC');     // tuần chốt trước khi tách app còn ghi Vàng: quy ra Chip
   }
   w.rkw = last; w.t = now;
   return { ok: true, ...walletView(w, now) };
 }
 
 export function holdChips(w, { code, amt, mode } = {}, now = Date.now()) {
-  normWallet(w, now); w.seeded = true;
+  normWallet(w, now);
   const n = Math.floor(Number(amt) || 0);
   const c = String(code || '').slice(0, 12);
   if (!(n > 0) || !c) return { ok: false, err: 'Số chip không hợp lệ', ...walletView(w, now) };
   if (w.chips < n) return { ok: false, err: 'Ví trên máy chủ không đủ chip.', ...walletView(w, now) };
-  w.chips -= n;
+  w.chips -= n; nhan(w, 'sC');
   const prev = w.holds[c];
   w.holds[c] = { amt: (prev ? prev.amt : 0) + n, mode: mode === 'sng' ? 'sng' : 'cash', at: now };
   w.t = now;
@@ -185,7 +172,7 @@ export function holdChips(w, { code, amt, mode } = {}, now = Date.now()) {
 // rid: mã lệnh trả (bàn gửi lại khi lỗi mạng) — trả trùng mã thì bỏ qua, không cộng 2 lần.
 // part: chỉ trả lại một phần đã giữ (vd. giữ trùng do 2 kết nối cùng lúc), không xóa cả mục giữ của bàn.
 export function releaseChips(w, { code, amt, rid, part } = {}, now = Date.now()) {
-  normWallet(w, now); w.seeded = true;
+  normWallet(w, now);
   const n = Math.max(0, Math.floor(Number(amt) || 0));
   const c = String(code || '').slice(0, 12);
   const r = String(rid || '').slice(0, 32);

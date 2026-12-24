@@ -1,10 +1,9 @@
 /* LUMA POKER — ví (Vàng + Chip) + nhiệm vụ (thuần logic, chạy được trong Node để test).
- * Theo Sếp chốt 21/12/2026 tối (LUMA POKER là game con của siêu game LUMA Plaza; Plaza là bất ngờ, hé lộ khi cần vàng):
- *  - VÀNG: chung cả Plaza. Có từ quà đăng nhập (sau này: các game khác). Dùng mua đồ trang trí, AI Tool VIP, đổi ra chip.
- *  - CHIP: chỉ trong poker. Chơi bài, ném đồ (giá theo mức cược bàn: món × BB). Nhiệm vụ/thành tích/xếp hạng thưởng chip.
- *  - Vàng → chip được (EXCHANGE); chip → vàng mất 10%, có trần mỗi ngày (SELL, SELL_DAY). Không nạp tiền thật, không đổi thưởng, không chuyển/tặng cho người khác.
+ * HAI APP (Sếp chốt 24/12/2026, docs/KE-HOACH-TACH-APP.md): LUMA CARD chỉ dùng CHIP, LUMA World chỉ dùng VÀNG, không đổi qua lại.
+ *  - CHIP: chơi bài, ném đồ (giá theo mức cược bàn: món × BB), đồ trang trí, AI Tool VIP. Nhiệm vụ, điểm danh, rank thưởng chip.
+ *  - VÀNG: chỉ còn ở các món Shop Plaza (isPlaza), tệp này là danh mục chung của cả hai Shop.
+ *  - Quy từ Vàng cũ: giá đồ × ITEM_CHIPS (khớp các món cùng tầng vốn bán bằng Chip), thưởng và VIP × GOLD_CHIPS (giá đổi cũ).
  *  - Đã bỏ NGỌC: ví cũ còn ngọc thì đổi một lần sang chip (GEM_CHIPS chip / ngọc) khi mở ví.
- *  Giá vàng (LOGIN, COSMETIC, AI Tool VIP ở core/aitool.js) đang là giá TẠM, chờ Sếp chốt.
  * Lưu trong máy (cách đóng gói + kiểm tổng lấy từ ví Bí Trận Kỳ). Online (M4) thì máy chủ giữ chip.
  */
 (function (root, factory) {
@@ -12,24 +11,9 @@
   else root.LP_ECO = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  var START_CHIPS = 20000, GEM_CHIPS = 1000; // ví cũ: 1 ngọc = 1.000 chip (đổi một lần)
+  var START_CHIPS = 20000, GOLD_CHIPS = 3000, ITEM_CHIPS = 1000, GEM_CHIPS = 1000; // ví cũ: 1 ngọc = 1.000 chip (đổi một lần)
   var LOGIN = [ // quà đăng nhập liên tục ngày 1→7 rồi lặp
-    { chips: 5000, gold: 2 }, { chips: 6000, gold: 2 }, { chips: 8000, gold: 3 }, { chips: 10000, gold: 3 },
-    { chips: 12000, gold: 4 }, { chips: 15000, gold: 5 }, { chips: 30000, gold: 8 }];
-  // đổi vàng ra chip: mọi gói một giá, 1 Vàng = 3.000 Chip (Sếp chốt 23/12/2026, bỏ ưu đãi gói lớn).
-  var EXCHANGE = [
-    { id: 'x1', gold: 1, chips: 3000 },
-    { id: 'x5', gold: 5, chips: 15000 },
-    { id: 'x20', gold: 20, chips: 60000 }
-  ];
-  // đổi ngược Chip ra Vàng (Sếp chốt 23/12/2026): trả thêm phí 10%: 1 Vàng = 3.300 Chip, trong khi mua vào mọi gói đều 1 Vàng = 3.000 Chip.
-  // Đổi giá EXCHANGE thì phải xem lại SELL (bài kiểm chặn vòng có lời). Trần SELL_DAY Vàng mỗi ngày (ngày UTC).
-  var SELL = [
-    { id: 's10', chips: 33000, gold: 10 },
-    { id: 's50', chips: 165000, gold: 50 },
-    { id: 's100', chips: 330000, gold: 100 }
-  ];
-  var SELL_DAY = 100;
+    { chips: 11000 }, { chips: 12000 }, { chips: 17000 }, { chips: 19000 }, { chips: 24000 }, { chips: 30000 }, { chips: 54000 }];
   var BAIL = { below: 2000, amount: 10000, perDay: 3, gapMs: 3 * 3600e3 }; // cứu trợ khi gần hết chip
 
   // ---- đồ ném nhau (trả chip mỗi lần ném: bb = số lần big blind của bàn) và đồ trang trí (mua bằng vàng, một lần) ----
@@ -39,31 +23,31 @@
     { id: 'bomb', name: 'Bom pháo giấy', bb: 8 }, { id: 'cake', name: 'Bánh kem', bb: 10 }];
   // ---- CỬA HÀNG (Shop mới 22/12): 5 tầng độ hiếm, giá theo tầng, bằng Vàng (gold) hoặc Chip (chips) ----
   // tier: 1 Thường · 2 Hiếm · 3 Sử thi · 4 Huyền thoại · 5 Thần thoại. gold 0 = có sẵn, gold -1 = chỉ mở bằng thành tích.
-  // Món có `chips` thì trả bằng Chip (không có gold). Giá là giá TẠM, chờ Sếp chốt.
+  // Món có `chips` thì trả bằng Chip (không có gold): mọi món của Card. Đồ Plaza mua trong Card cũng trả Chip, xem price(…, 'card'). Giá TẠM.
   // look: dữ liệu hiển thị trong bàn (felt: c = 3 màu nỉ, rim = viền vàng, op = độ đậm vân; chip: den = 5 cặp màu mệnh giá lớn → nhỏ).
   var TIERS = [null, { k: 'r1', name: 'Thường' }, { k: 'r2', name: 'Hiếm' }, { k: 'r3', name: 'Sử thi' }, { k: 'r4', name: 'Huyền thoại' }, { k: 'r5', name: 'Thần thoại' }];
   var COSMETIC = [
     { id: 'felt-stone', slot: 'felt', tier: 1, name: 'Bàn Đá nâu', gold: 0, desc: 'Mặt đá nâu ấm, mộc mạc và dễ nhìn.', look: { c: ['#6d625a', '#51473f', '#2c2622'] } },
     { id: 'felt-velvet', slot: 'felt', tier: 1, name: 'Bàn Nhung tím', gold: 0, desc: 'Nhung tím mận êm, sắc màu của LUMA.', look: { c: ['#5e3c68', '#3c2645', '#1d1222'] } },
-    { id: 'felt-leather', slot: 'felt', tier: 1, name: 'Bàn Da bò', gold: 40, desc: 'Da bò thuộc màu nâu bò, thớ da mịn.', look: { c: ['#7a5a3e', '#56402c', '#241a11'], op: .4 } },
+    { id: 'felt-leather', slot: 'felt', tier: 1, name: 'Bàn Da bò', chips: 40000, desc: 'Da bò thuộc màu nâu bò, thớ da mịn.', look: { c: ['#7a5a3e', '#56402c', '#241a11'], op: .4 } },
     { id: 'felt-moss', slot: 'felt', tier: 1, name: 'Bàn Nỉ rêu', chips: 40000, desc: 'Nỉ len xanh rêu xám, trầm và dịu mắt.', look: { c: ['#4f6648', '#334530', '#141d12'] } },
-    { id: 'felt-mahogany', slot: 'felt', tier: 2, name: 'Bàn Gỗ gụ', gold: 120, desc: 'Gỗ gụ đỏ nâu đánh vecni, vân gỗ dài.', look: { c: ['#7a3f26', '#552917', '#220e06'], op: .45 } },
+    { id: 'felt-mahogany', slot: 'felt', tier: 2, name: 'Bàn Gỗ gụ', chips: 120000, desc: 'Gỗ gụ đỏ nâu đánh vecni, vân gỗ dài.', look: { c: ['#7a3f26', '#552917', '#220e06'], op: .45 } },
     { id: 'felt-sapphire', slot: 'felt', tier: 2, name: 'Bàn Lam ngọc', chips: 150000, desc: 'Nỉ nhung xanh lam ngọc, mát và sang.', look: { c: ['#2f5e8c', '#1d3f63', '#0a1a2c'] } },
-    { id: 'felt-emerald', slot: 'felt', tier: 3, name: 'Bàn Ngọc lục bảo', gold: 280, desc: 'Nỉ xanh ngọc lục bảo của sòng bài cổ điển.', look: { c: ['#2e6e57', '#1b4838', '#0b231a'] } },
-    { id: 'felt-midnight', slot: 'felt', tier: 3, name: 'Bàn Nhung đêm', gold: 320, desc: 'Nhung xanh đêm thẫm rải sao chỉ bạc.', look: { c: ['#24305e', '#151d40', '#070a1c'], op: .4 } },
-    { id: 'felt-onyx', slot: 'felt', tier: 4, name: 'Bàn Mã não viền vàng', gold: 650, desc: 'Mã não đen tuyền, viền bàn khâu chỉ vàng.', look: { c: ['#46464c', '#2a2a2f', '#101012'], rim: 1 } },
-    { id: 'felt-marble', slot: 'felt', tier: 4, name: 'Bàn Cẩm thạch gân vàng', gold: 720, desc: 'Cẩm thạch đen có gân vàng kim chạy mảnh.', look: { c: ['#3c3a3e', '#232125', '#0b0a0c'], op: .55, rim: 1 } },
-    { id: 'felt-ruby', slot: 'felt', tier: 5, name: 'Bàn Hồng ngọc Hoàng cung', gold: 1800, desc: 'Nhung đỏ hồng ngọc dệt gấm chìm, viền vàng ròng.', look: { c: ['#8a1c3c', '#5c0f27', '#24040f'], op: .45, rim: 1, glow: '#ff4f7a' } },
-    { id: 'felt-nebula', slot: 'felt', tier: 5, name: 'Bàn Tinh vân', gold: 1900, desc: 'Bầu trời đêm tím than với tinh vân và bụi sao vàng.', look: { c: ['#3b2660', '#22143e', '#0b0618'], op: .6, rim: 1, glow: '#b06cff' } },
+    { id: 'felt-emerald', slot: 'felt', tier: 3, name: 'Bàn Ngọc lục bảo', chips: 280000, desc: 'Nỉ xanh ngọc lục bảo của sòng bài cổ điển.', look: { c: ['#2e6e57', '#1b4838', '#0b231a'] } },
+    { id: 'felt-midnight', slot: 'felt', tier: 3, name: 'Bàn Nhung đêm', chips: 320000, desc: 'Nhung xanh đêm thẫm rải sao chỉ bạc.', look: { c: ['#24305e', '#151d40', '#070a1c'], op: .4 } },
+    { id: 'felt-onyx', slot: 'felt', tier: 4, name: 'Bàn Mã não viền vàng', chips: 650000, desc: 'Mã não đen tuyền, viền bàn khâu chỉ vàng.', look: { c: ['#46464c', '#2a2a2f', '#101012'], rim: 1 } },
+    { id: 'felt-marble', slot: 'felt', tier: 4, name: 'Bàn Cẩm thạch gân vàng', chips: 720000, desc: 'Cẩm thạch đen có gân vàng kim chạy mảnh.', look: { c: ['#3c3a3e', '#232125', '#0b0a0c'], op: .55, rim: 1 } },
+    { id: 'felt-ruby', slot: 'felt', tier: 5, name: 'Bàn Hồng ngọc Hoàng cung', chips: 1800000, desc: 'Nhung đỏ hồng ngọc dệt gấm chìm, viền vàng ròng.', look: { c: ['#8a1c3c', '#5c0f27', '#24040f'], op: .45, rim: 1, glow: '#ff4f7a' } },
+    { id: 'felt-nebula', slot: 'felt', tier: 5, name: 'Bàn Tinh vân', chips: 1900000, desc: 'Bầu trời đêm tím than với tinh vân và bụi sao vàng.', look: { c: ['#3b2660', '#22143e', '#0b0618'], op: .6, rim: 1, glow: '#b06cff' } },
 
     { id: 'back-classic', slot: 'back', tier: 1, name: 'Lưng bài Cổ điển', gold: 0, desc: 'Đỏ đô hoa văn vàng, kiểu sòng bài xưa.' },
-    { id: 'back-silk', slot: 'back', tier: 1, name: 'Lưng bài Lụa ngà', gold: 40, desc: 'Lụa màu ngà, hoa văn thoi chìm nhẹ nhàng.' },
-    { id: 'back-neon', slot: 'back', tier: 2, name: 'Lưng bài Neon', gold: 120, desc: 'Tím đen viền neon hồng xanh, chất đêm phố.' },
+    { id: 'back-silk', slot: 'back', tier: 1, name: 'Lưng bài Lụa ngà', chips: 40000, desc: 'Lụa màu ngà, hoa văn thoi chìm nhẹ nhàng.' },
+    { id: 'back-neon', slot: 'back', tier: 2, name: 'Lưng bài Neon', chips: 120000, desc: 'Tím đen viền neon hồng xanh, chất đêm phố.' },
     { id: 'back-jade', slot: 'back', tier: 2, name: 'Lưng bài Ngọc bích', chips: 120000, desc: 'Men ngọc bích xanh, viền vân mây vàng.' },
-    { id: 'back-royal', slot: 'back', tier: 3, name: 'Lưng bài Hoàng gia', gold: 280, desc: 'Xanh hoàng gia, hoa văn vàng chạm cầu kỳ.' },
-    { id: 'back-peacock', slot: 'back', tier: 3, name: 'Lưng bài Lông công', gold: 320, desc: 'Lông công lam ngọc khảm vàng đối xứng.' },
-    { id: 'back-ruby', slot: 'back', tier: 4, name: 'Lưng bài Ren hồng ngọc', gold: 680, desc: 'Men onyx, ren vàng chạm lộng, ruby giữa tâm.' },
-    { id: 'back-celestial', slot: 'back', tier: 5, name: 'Lưng bài Thiên văn', gold: 1600, desc: 'La bàn thiên văn vàng giữa trời đêm tím than.' },
+    { id: 'back-royal', slot: 'back', tier: 3, name: 'Lưng bài Hoàng gia', chips: 280000, desc: 'Xanh hoàng gia, hoa văn vàng chạm cầu kỳ.' },
+    { id: 'back-peacock', slot: 'back', tier: 3, name: 'Lưng bài Lông công', chips: 320000, desc: 'Lông công lam ngọc khảm vàng đối xứng.' },
+    { id: 'back-ruby', slot: 'back', tier: 4, name: 'Lưng bài Ren hồng ngọc', chips: 680000, desc: 'Men onyx, ren vàng chạm lộng, ruby giữa tâm.' },
+    { id: 'back-celestial', slot: 'back', tier: 5, name: 'Lưng bài Thiên văn', chips: 1600000, desc: 'La bàn thiên văn vàng giữa trời đêm tím than.' },
 
     // khung ảnh đại diện: dùng chung cả Plaza, bán ở Shop Plaza (plaza/shop.js), không bán trong shop Card. frame-rank: tự đổi theo rank, xem frameOf
     { id: 'frame-rank', slot: 'frame', tier: 1, name: 'Khung theo rank', gold: 0, desc: 'Tự đổi theo rank LUMA CARD: Đồng, Bạc, Vàng, Bạch kim, Kim cương.' },
@@ -84,11 +68,11 @@
     { id: 'frame-champ', slot: 'frame', tier: 5, name: 'Khung Quán quân', gold: -1, unlock: 'rank', week: 1, how: 'Đứng nhất rank 1, đeo trong một tuần', desc: 'Vương miện kim cương, nguyệt quế vàng trắng và lửa vàng.' },
 
     { id: 'chip-classic', slot: 'chip', tier: 1, name: 'Chip Cổ điển', gold: 0, desc: 'Bộ chip màu quen thuộc.' },
-    { id: 'chip-ivory', slot: 'chip', tier: 1, name: 'Chip Ngà', gold: 40, desc: 'Ngà trắng sọc nâu gỗ, nhã nhặn.', look: { den: [['#5a3a22', '#a47a52'], ['#6e4a2c', '#c49a6c'], ['#8a6a48', '#dcc2a0'], ['#b8a488', '#f1e8d8'], ['#d8ccb6', '#fffaf0']] } },
+    { id: 'chip-ivory', slot: 'chip', tier: 1, name: 'Chip Ngà', chips: 40000, desc: 'Ngà trắng sọc nâu gỗ, nhã nhặn.', look: { den: [['#5a3a22', '#a47a52'], ['#6e4a2c', '#c49a6c'], ['#8a6a48', '#dcc2a0'], ['#b8a488', '#f1e8d8'], ['#d8ccb6', '#fffaf0']] } },
     { id: 'chip-jade', slot: 'chip', tier: 2, name: 'Chip Ngọc bích', chips: 120000, desc: 'Ngọc bích xanh chạm mây vàng.', look: { den: [['#0f3d2e', '#2f7a5c'], ['#1b5a42', '#4fa07c'], ['#2e7a5a', '#7ccaa4'], ['#4f9a78', '#a8e6c6'], ['#c9a040', '#fde1a8']] } },
-    { id: 'chip-crystal', slot: 'chip', tier: 3, name: 'Chip Pha lê', gold: 300, desc: 'Pha lê xanh băng, cạnh giác lấp lánh.', look: { den: [['#2a4a7a', '#7ab6f4'], ['#3a6aa8', '#a8d4ff'], ['#5a8ac8', '#cfe8ff'], ['#8ab8e8', '#eef8ff'], ['#c8e4ff', '#ffffff']] } },
-    { id: 'chip-obsidian', slot: 'chip', tier: 4, name: 'Chip Obsidian', gold: 620, desc: 'Đá obsidian đen bóng khảm vàng.', look: { den: [['#0a0a0c', '#c9a040'], ['#18181c', '#dba92c'], ['#26262c', '#fbc543'], ['#34343c', '#fde1a8'], ['#44444c', '#fef4e0']] } },
-    { id: 'chip-sun', slot: 'chip', tier: 5, name: 'Chip Mặt trời', gold: 1500, desc: 'Vàng ròng chạm mặt trời, viền hồng ngọc.', look: { den: [['#8a1c3c', '#fbc543'], ['#b98e24', '#fef4e0'], ['#dba92c', '#fff6dc'], ['#fbc543', '#ffffff'], ['#fde1a8', '#ffffff']] } }];
+    { id: 'chip-crystal', slot: 'chip', tier: 3, name: 'Chip Pha lê', chips: 300000, desc: 'Pha lê xanh băng, cạnh giác lấp lánh.', look: { den: [['#2a4a7a', '#7ab6f4'], ['#3a6aa8', '#a8d4ff'], ['#5a8ac8', '#cfe8ff'], ['#8ab8e8', '#eef8ff'], ['#c8e4ff', '#ffffff']] } },
+    { id: 'chip-obsidian', slot: 'chip', tier: 4, name: 'Chip Obsidian', chips: 620000, desc: 'Đá obsidian đen bóng khảm vàng.', look: { den: [['#0a0a0c', '#c9a040'], ['#18181c', '#dba92c'], ['#26262c', '#fbc543'], ['#34343c', '#fde1a8'], ['#44444c', '#fef4e0']] } },
+    { id: 'chip-sun', slot: 'chip', tier: 5, name: 'Chip Mặt trời', chips: 1500000, desc: 'Vàng ròng chạm mặt trời, viền hồng ngọc.', look: { den: [['#8a1c3c', '#fbc543'], ['#b98e24', '#fef4e0'], ['#dba92c', '#fff6dc'], ['#fbc543', '#ffffff'], ['#fde1a8', '#ffffff']] } }];
   // ---- SHOP PLAZA (docs/KE-HOACH-SHOP.md): khung ở trên + thẻ tên, ảnh đại diện, danh hiệu, nhạc sảnh. Bán ở plaza/shop.js, không hiện trong shop Card.
   // cho: 1 = chưa có hình, chưa bán, chưa hiện (có hình thì bỏ cờ và đặt ra). ra: ngày lên kệ, giảm LAUNCH_OFF trong LAUNCH_DAYS ngày. ach: mở khi đạt thành tựu này (kit/quests.js)
   // file: tệp nhạc tính từ gốc Plaza
@@ -178,24 +162,24 @@
   //   cat5..cat8 (thắng bằng Thùng/Cù lũ/Tứ quý/TPS), sng (chơi xong 1 Sit & Go), sngTop (vào top nhận thưởng), sngWin,
   //   throw (ném đồ), coach (xem lại một ván với Thầy), bluff (thắng mà bài yếu hơn người bỏ), fold7 (bỏ bài đúng theo Thầy)
   var DAILY_POOL = [
-    { id: 'd-hand', ev: 'hand', n: 15, label: 'Chơi 15 ván', chips: 5000, gold: 1 },
-    { id: 'd-win', ev: 'win', n: 5, label: 'Thắng 5 pot', chips: 6000, gold: 1 },
-    { id: 'd-sd', ev: 'sd', n: 2, label: 'Thắng 2 ván khi lật bài', chips: 6000, gold: 1 },
-    { id: 'd-sng', ev: 'sng', n: 1, label: 'Chơi xong 1 Sit & Go', chips: 8000, gold: 2 },
-    { id: 'd-top', ev: 'sngTop', n: 1, label: 'Vào top nhận thưởng một Sit & Go', chips: 10000, gold: 2 },
-    { id: 'd-allin', ev: 'allin', n: 1, label: 'Thắng một ván có all-in', chips: 6000, gold: 1 },
-    { id: 'd-throw', ev: 'throw', n: 3, label: 'Ném đồ 3 lần', chips: 3000, gold: 1 },
-    { id: 'd-coach', ev: 'coach', n: 1, label: 'Xem lại một ván cùng AI Tool', chips: 5000, gold: 1 },
-    { id: 'd-flush', ev: 'cat5', n: 1, label: 'Thắng bằng Thùng trở lên', chips: 8000, gold: 2 }];
+    { id: 'd-hand', ev: 'hand', n: 15, label: 'Chơi 15 ván', chips: 8000 },
+    { id: 'd-win', ev: 'win', n: 5, label: 'Thắng 5 pot', chips: 9000 },
+    { id: 'd-sd', ev: 'sd', n: 2, label: 'Thắng 2 ván khi lật bài', chips: 9000 },
+    { id: 'd-sng', ev: 'sng', n: 1, label: 'Chơi xong 1 Sit & Go', chips: 14000 },
+    { id: 'd-top', ev: 'sngTop', n: 1, label: 'Vào top nhận thưởng một Sit & Go', chips: 16000 },
+    { id: 'd-allin', ev: 'allin', n: 1, label: 'Thắng một ván có all-in', chips: 9000 },
+    { id: 'd-throw', ev: 'throw', n: 3, label: 'Ném đồ 3 lần', chips: 6000 },
+    { id: 'd-coach', ev: 'coach', n: 1, label: 'Xem lại một ván cùng AI Tool', chips: 8000 },
+    { id: 'd-flush', ev: 'cat5', n: 1, label: 'Thắng bằng Thùng trở lên', chips: 14000 }];
   var MAIN = [ // nhiệm vụ chính: làm theo thứ tự, dẫn người mới đi hết các phần của game
-    { id: 'm1', ev: 'hand', n: 1, label: 'Chơi ván đầu tiên', chips: 15000, gold: 2 },
-    { id: 'm2', ev: 'win', n: 1, label: 'Thắng pot đầu tiên', chips: 15000, gold: 2 },
-    { id: 'm3', ev: 'coach', n: 1, label: 'Xem lại một ván cùng AI Tool', chips: 15000, gold: 2 },
-    { id: 'm4', ev: 'sng', n: 1, label: 'Chơi xong một Sit & Go', chips: 30000, gold: 4 },
-    { id: 'm5', ev: 'sd', n: 5, label: 'Thắng 5 ván khi lật bài', chips: 20000, gold: 3 },
-    { id: 'm6', ev: 'sngTop', n: 1, label: 'Vào top nhận thưởng Sit & Go', chips: 50000, gold: 6 },
-    { id: 'm7', ev: 'throw', n: 1, label: 'Ném đồ vào một người chơi', chips: 10000, gold: 2 },
-    { id: 'm8', ev: 'sngWin', n: 1, label: 'Vô địch một Sit & Go', chips: 100000, gold: 10 }];
+    { id: 'm1', ev: 'hand', n: 1, label: 'Chơi ván đầu tiên', chips: 21000 },
+    { id: 'm2', ev: 'win', n: 1, label: 'Thắng pot đầu tiên', chips: 21000 },
+    { id: 'm3', ev: 'coach', n: 1, label: 'Xem lại một ván cùng AI Tool', chips: 21000 },
+    { id: 'm4', ev: 'sng', n: 1, label: 'Chơi xong một Sit & Go', chips: 42000 },
+    { id: 'm5', ev: 'sd', n: 5, label: 'Thắng 5 ván khi lật bài', chips: 29000 },
+    { id: 'm6', ev: 'sngTop', n: 1, label: 'Vào top nhận thưởng Sit & Go', chips: 68000 },
+    { id: 'm7', ev: 'throw', n: 1, label: 'Ném đồ vào một người chơi', chips: 16000 },
+    { id: 'm8', ev: 'sngWin', n: 1, label: 'Vô địch một Sit & Go', chips: 130000 }];
   var SIDE = [ // nhiệm vụ phụ / thành tích: làm lúc nào cũng được
     { id: 'a-hands100', ev: 'hand', n: 100, label: 'Chơi 100 ván', chips: 30000 },
     { id: 'a-hands1000', ev: 'hand', n: 1000, label: 'Chơi 1.000 ván', chips: 150000 },
@@ -212,24 +196,15 @@
       chest: { at: 0 }, slot: { day: '', free: 0 }, league: { week: '', tier: 0, earn: 0 } /* hạng cũ, chỉ để quy đổi sang rank */, guess: { day: '', free: 0, last: [] }, frRk: 1 /* khung đã theo rank */ };
   }
   function dayNum(d) { var p = String(d).split('-'); return Math.round(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 864e5); }
-  function addGold(s, n) { s.gold = (s.gold || 0) + n; if (n > 0) s.earnedGold = (s.earnedGold || 0) + n; }
   // vàng: trả lỗi (chuỗi) nếu không đủ
   function spendGold(s, n) { n = Math.floor(n); if (!(n >= 0)) return 'Số vàng không hợp lệ'; if (n > (s.gold || 0)) return 'Thiếu ' + (n - (s.gold || 0)) + ' vàng'; s.gold -= n; return null; }
-  function exchange(s, id) { var x = EXCHANGE.filter(function (e) { return e.id === id; })[0]; if (!x) return 'Không có gói này'; var e = spendGold(s, x.gold); if (e) return e; addChips(s, x.chips); return null; }
-  // used = số Vàng đã đổi từ Chip trong hôm nay. Trả lỗi (chuỗi) hoặc null. Không tính vào earnedGold: đây là đổi tiền, không phải kiếm được.
-  function sellChips(s, id, used) {
-    var x = SELL.filter(function (e) { return e.id === id; })[0]; if (!x) return 'Không có gói này';
-    if ((used || 0) + x.gold > SELL_DAY) return 'Hôm nay chỉ còn đổi được ' + Math.max(0, SELL_DAY - (used || 0)) + ' vàng';
-    if ((s.chips || 0) < x.chips) return 'Thiếu ' + (x.chips - (s.chips || 0)) + ' chip';
-    s.chips -= x.chips; s.gold = (s.gold || 0) + x.gold; return null;
-  }
   function addChips(s, n) { s.chips += n; if (n > 0) s.earnedChips += n; }
 
   function login(s, today) {
     if (s.login.day === today) return null;
     var cont = s.login.day && dayNum(today) - dayNum(s.login.day) === 1, streak = cont ? s.login.streak + 1 : 1, g = LOGIN[(streak - 1) % LOGIN.length];
     s.days = (s.days || 0) + 1;
-    s.login = { day: today, streak: streak }; addChips(s, g.chips); addGold(s, g.gold); return { day: streak, chips: g.chips, gold: g.gold };
+    s.login = { day: today, streak: streak }; addChips(s, g.chips); return { day: streak, chips: g.chips };
   }
   function bailout(s, today, now) {
     if (s.chips >= BAIL.below) return 'Bạn còn đủ chip';
@@ -249,9 +224,9 @@
   }
   function item(id) { return COSMETIC.filter(function (x) { return x.id === id; })[0]; }
   function owns(s, id) { var it = item(id); return !!it && ((!it.chips && it.gold === 0) || (it.week ? s.owned[id] > Date.now() : !!s.owned[id])); }
-  // món nổi bật hôm nay: FEAT_N món tầng ≥3 trả bằng Vàng, xoay theo ngày UTC (cùng ngày ra cùng bộ, máy chủ tính giống)
+  // món nổi bật hôm nay: FEAT_N món tầng ≥3 của Card, xoay theo ngày UTC (cùng ngày ra cùng bộ, máy chủ tính giống)
   function featured(day) {
-    var pool = COSMETIC.filter(function (c) { return c.tier >= 3 && c.gold > 0 && !isPlaza(c); }), d = dayNum(day), out = [], i = 0;
+    var pool = COSMETIC.filter(function (c) { return c.tier >= 3 && c.chips > 0 && !isPlaza(c); }), d = dayNum(day), out = [], i = 0;
     while (out.length < FEAT_N && i < 50) { var c = pool[(d * 5 + i * 7) % pool.length]; if (out.indexOf(c.id) < 0) out.push(c.id); i++; }
     return out;
   }
@@ -267,15 +242,16 @@
     return out;
   }
   // giá một món: {cur:'gold'|'chips', n, was} (was = giá gốc khi đang giảm). day = ngày UTC 'YYYY-MM-DD' (để tính món nổi bật)
-  function price(id, day) {
+  // app 'card': đồ Plaza (khung, ảnh đại diện…) trả bằng Chip
+  function price(id, day, app) {
     var it = item(id); if (!it) return null;
-    if (it.chips) return { cur: 'chips', n: it.chips, was: 0 };
+    if (it.chips) { var ft = day && featured(day).indexOf(id) >= 0; return { cur: 'chips', n: Math.round(it.chips * (ft ? 1 - FEAT_OFF : 1)), was: ft ? it.chips : 0 }; }
+    if (app === 'card' && it.gold > 0) { var v = price(id, day); return { cur: 'chips', n: v.n * ITEM_CHIPS, was: v.was * ITEM_CHIPS }; }
     if (!(it.gold > 0)) return { cur: 'gold', n: it.gold, was: 0 };
     if (isPlaza(it)) {                                            // hai kiểu giảm không cộng dồn
       var off = day && isNew(it, day) ? LAUNCH_OFF : day && weekly(day).indexOf(id) >= 0 ? WEEK_OFF : 0;
       return { cur: 'gold', n: Math.round(it.gold * (1 - off)), was: off ? it.gold : 0 };
     }
-    if (day && featured(day).indexOf(id) >= 0) return { cur: 'gold', n: Math.round(it.gold * (1 - FEAT_OFF)), was: it.gold };
     return { cur: 'gold', n: it.gold, was: 0 };
   }
   // nhãn dán: mã → gói và chữ đi kèm (chữ này cũng là tin thay thế cho máy khách cũ). Hình: img/stk/<mã>.webp (tools/ve-nhan-dan.js)
@@ -285,11 +261,11 @@
     .forEach(function (g) { g[1].forEach(function (x) { STICKER[x[0]] = { pack: g[0], name: x[1] }; }); });
   function sticker(k) { return typeof k === 'string' && Object.prototype.hasOwnProperty.call(STICKER, k) ? STICKER[k] : null; }
   function bubble(k) { var it = typeof k === 'string' && item(k); return it && it.slot === 'bubble' && k !== DEFAULT.bubble ? k : ''; }
-  function buy(s, id, day) {
+  function buy(s, id, day, app) {
     var it = item(id); if (!it) return 'Không có món này'; if (owns(s, id)) return 'Đã có';
     if (it.cho) return 'Món này chưa bán';
     if (!it.chips && it.gold < 0) return 'Chỉ mở được bằng thành tích';
-    var p = price(id, day), e = p.cur === 'chips' ? spendChips(s, p.n) : spendGold(s, p.n); if (e) return e;
+    var p = price(id, day, app), e = p.cur === 'chips' ? spendChips(s, p.n) : spendGold(s, p.n); if (e) return e;
     s.owned[id] = 1; return null;
   }
   // quà ghé Shop Plaza lần đầu: một thẻ tên tầng Thường
@@ -297,16 +273,16 @@
   function gift(s, id) { if (s.gift) return 'Đã nhận quà rồi'; if (!giftable(id)) return 'Món này không nằm trong quà'; if (owns(s, id)) return 'Đã có'; s.gift = 1; s.owned[id] = 1; return null; }
   function bundleReady(b) { return b.items.every(function (k) { return !item(k).cho; }); }
   function bundle(id) { return BUNDLES.concat(PBUNDLES).filter(function (b) { return b.id === id; })[0]; }
-  // giá bộ: tổng giá Vàng các món chưa có, giảm BUNDLE_OFF. {n, was: tổng giá gốc, left: số món chưa có}
+  // giá bộ: tổng giá các món chưa có, giảm BUNDLE_OFF. Bộ của Card trả Chip, bộ Plaza trả Vàng. {cur, n, was: tổng giá gốc, left: số món chưa có}
   // Bộ của Shop Plaza giảm trên giá lẻ của ngày đó (day), để lúc nào cũng rẻ hơn mua từng món
   function bundlePrice(s, id, day) {
     var b = bundle(id); if (!b) return null; var sum = 0, le = 0, left = 0;
-    b.items.forEach(function (k) { if (!owns(s, k)) { var it = item(k); sum += it.gold; le += isPlaza(it) ? price(k, day).n : it.gold; left++; } });
-    return { n: Math.round(le * (1 - BUNDLE_OFF)), was: sum, left: left };
+    b.items.forEach(function (k) { if (!owns(s, k)) { var it = item(k); sum += it.chips || it.gold; le += isPlaza(it) ? price(k, day).n : it.chips; left++; } });
+    return { cur: BUNDLES.indexOf(b) >= 0 ? 'chips' : 'gold', n: Math.round(le * (1 - BUNDLE_OFF)), was: sum, left: left };
   }
   function buyBundle(s, id, day) {
     var p = bundlePrice(s, id, day); if (!p) return 'Không có bộ này'; if (!bundleReady(bundle(id))) return 'Bộ này chưa bán'; if (!p.left) return 'Đã có cả bộ';
-    var e = spendGold(s, p.n); if (e) return e;
+    var e = p.cur === 'chips' ? spendChips(s, p.n) : spendGold(s, p.n); if (e) return e;
     bundle(id).items.forEach(function (k) { s.owned[k] = 1; }); return null;
   }
   function equip(s, id) { var it = item(id); if (!it) return 'Không có món này'; if (!owns(s, id)) return 'Chưa sở hữu'; if (it.week && s.eq[it.slot] !== id) s.eqBack = s.eq[it.slot]; s.eq[it.slot] = id; s.eqAt = Date.now(); return null; }   // eqAt: lần đổi đồ gần nhất, để tab cũ không ghi đè
@@ -373,8 +349,7 @@
     else if (kind === 'side') { q = find(SIDE, id); if (!q || s.side.claimed[id] || (s.side.prog[id] || 0) < q.n) return null; s.side.claimed[id] = 2; if (q.unlocks) s.owned[q.unlocks] = 1; }
     else return null;
     if (q.chips) addChips(s, q.chips);
-    if (q.gold) addGold(s, q.gold);
-    return { chips: q.chips || 0, gold: q.gold || 0 };
+    return { chips: q.chips || 0 };
   }
 
   // ---- két chip: miễn phí mỗi 2 giờ ----
@@ -459,7 +434,7 @@
       return s;
     } catch (e) { return fresh(); }
   }
-  return { STICKER: STICKER, sticker: sticker, bubble: bubble, fresh: fresh, login: login, bailout: bailout, spendChips: spendChips, addChips: addChips, addGold: addGold, spendGold: spendGold, exchange: exchange, EXCHANGE: EXCHANGE, sellChips: sellChips, SELL: SELL, SELL_DAY: SELL_DAY, GEM_CHIPS: GEM_CHIPS, migrate: migrate, throwItem: throwItem, throwCost: throwCost, buy: buy, equip: equip, unequip: unequip, frameOf: frameOf, look: look, cleanLook: cleanLook, frameSee: frameSee, botLook: botLook, weekly: weekly, isNew: isNew, isPlaza: isPlaza, gift: gift, giftable: giftable, bundleReady: bundleReady, PBUNDLES: PBUNDLES, PLAZA: PLAZA, owns: owns, item: item, price: price, featured: featured, bundle: bundle, bundlePrice: bundlePrice, buyBundle: buyBundle, TIERS: TIERS, BUNDLES: BUNDLES, FEAT_OFF: FEAT_OFF, BUNDLE_OFF: BUNDLE_OFF,
+  return { STICKER: STICKER, sticker: sticker, bubble: bubble, fresh: fresh, login: login, bailout: bailout, spendChips: spendChips, addChips: addChips, spendGold: spendGold, GOLD_CHIPS: GOLD_CHIPS, ITEM_CHIPS: ITEM_CHIPS, GEM_CHIPS: GEM_CHIPS, migrate: migrate, throwItem: throwItem, throwCost: throwCost, buy: buy, equip: equip, unequip: unequip, frameOf: frameOf, look: look, cleanLook: cleanLook, frameSee: frameSee, botLook: botLook, weekly: weekly, isNew: isNew, isPlaza: isPlaza, gift: gift, giftable: giftable, bundleReady: bundleReady, PBUNDLES: PBUNDLES, PLAZA: PLAZA, owns: owns, item: item, price: price, featured: featured, bundle: bundle, bundlePrice: bundlePrice, buyBundle: buyBundle, TIERS: TIERS, BUNDLES: BUNDLES, FEAT_OFF: FEAT_OFF, BUNDLE_OFF: BUNDLE_OFF,
     record: record, quests: quests, chestLeft: chestLeft, openChest: openChest, spin: spin, slotEval: slotEval, slotFree: slotFree,
     emotes: emotes, EMO: EMO, guess: guess, guessFree: guessFree, GUESS: GUESS, weekId: weekId, seeded: seeded, CHEST: CHEST, SLOT: SLOT,
      claim: claim, pack: pack, unpack: unpack,

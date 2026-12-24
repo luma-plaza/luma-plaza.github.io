@@ -49,6 +49,7 @@
   }
   function grade(it, action) { var score = it.best === action ? 2 : it.ok.indexOf(action) >= 0 ? 1 : 0; return { score: score, best: it.best, ok: score > 0, eq: it.eq, need: it.need }; }
   function total(scores) { return scores.reduce(function (a, b) { return a + (b || 0); }, 0); }
+  // mốc thưởng 0–3; mỗi mốc trả GOLD_CHIPS Chip (trước khi tách hai app là 1 Vàng)
   function gold(t) { return t >= 9 ? 3 : t >= 7 ? 2 : t >= 5 ? 1 : 0; }
   return { make: make, grade: grade, total: total, gold: gold, MAX: 10 };
 });
