@@ -38,22 +38,37 @@ const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Pro
     ok('trang cũ tạo link sang World, dữ liệu nằm sau dấu #', link.startsWith('https://playlumaworld.pages.dev/#chuyen=') && !!du, link.slice(0, 80));
     const goi1 = await js(`LumaChuyen.giai(${JSON.stringify(du)})`);
     ok('không mang khóa đăng nhập và khóa lạ', goi1 && !goi1.lpAcct && !goi1.lpPlazaAcct && !goi1.khac && goi1.lpSharedWallet === VI, goi1);
-    ok('trang cũ ở /poker/ dẫn sang Card, trang gốc không dẫn sang Card', (await mo(dc.cu + 'poker/index.html'), await js(`LumaChuyen.link('card').startsWith('https://playlumacard.pages.dev/')&&document.getElementById('mang').href.includes('playlumacard')`)) && (await mo(dc.cu), !(await js(`document.body.innerHTML.includes('playlumacard')`))));
+    ok('trang cũ ở /poker/ dẫn sang Card, trang gốc không dẫn sang Card', (await mo(dc.cu + 'poker/index.html?dung'), await js(`LumaChuyen.link('card').startsWith('https://playlumacard.pages.dev/')&&document.getElementById('mang').href.includes('playlumacard')`)) && (await mo(dc.cu), !(await js(`document.body.innerHTML.includes('playlumacard')`))));
 
     hoi = []; await mo(dc.world + 'index.html?2d=1#chuyen=' + du);
     let m = await doc();
-    ok('World mới: hỏi một lần, ví và cá và danh tính bạn bè sang đủ', hoi.length === 1 && JSON.parse(m.lpSharedWallet).chips === 123456 && JSON.parse(m.lpSharedWallet).gold === 789 && m.lpFishState === CU.lpFishState && m.lpMe === CU.lpMe && !m.lpAcct, { hoi, m: Object.keys(m) });
+    ok('World mới, máy trống: nhận thẳng, ví và cá và danh tính bạn bè sang đủ', hoi.length === 0 && JSON.parse(m.lpSharedWallet).chips === 123456 && JSON.parse(m.lpSharedWallet).gold === 789 && m.lpFishState === CU.lpFishState && m.lpMe === CU.lpMe && !m.lpAcct, { hoi, m: Object.keys(m) });
     ok('phần # bị xóa khỏi thanh địa chỉ', !(await js('location.hash')), await js('location.href'));
 
     await dat({ lpSharedWallet: JSON.stringify({ chips: 5, gold: 6 }), lpQuests: '{}' }); hoi = []; dongY = false; await mo(dc.world + 'index.html?2d=1#chuyen=' + du); m = await doc();
-    ok('đã có dữ liệu mà bấm Hủy: giữ nguyên', hoi.length === 1 && /đã có dữ liệu/.test(hoi[0]) && JSON.parse(m.lpSharedWallet).gold === 6 && !m.lpFishState, { hoi, v: m.lpSharedWallet });
+    ok('đã có dữ liệu mà bấm Hủy: giữ nguyên', hoi.length === 1 && /6 Vàng/.test(hoi[0]) && /789 Vàng/.test(hoi[0]) && !/Chip/.test(hoi[0]) && JSON.parse(m.lpSharedWallet).gold === 6 && !m.lpFishState, { hoi, v: m.lpSharedWallet });
     dongY = true; await mo(dc.world + 'index.html?2d=1#chuyen=' + du); m = await doc();
     ok('đồng ý thay: nhận dữ liệu cũ và giữ một bản của cái bị thay', JSON.parse(m.lpSharedWallet).gold === 789 && JSON.parse(JSON.parse(m.lpTruocChuyen).lpSharedWallet).gold === 6, m.lpTruocChuyen);
 
     await dat({}); hoi = []; await mo(dc.world + 'index.html?2d=1#chuyen=khong-phai-du-lieu'); ok('link hỏng: không hỏi, game vẫn mở', hoi.length === 0 && await js(`!!document.querySelector('#btnGold')`), hoi);
 
-    await mo(dc.card); await dat({ lpTuoi: JSON.stringify({ n: 'lon', t: 1 }) }); hoi = []; await mo(dc.card + '#chuyen=' + du); m = await doc();
-    ok('Card mới: nhận Chip', hoi.length === 1 && JSON.parse(m.lpSharedWallet).chips === 123456, { hoi, v: m.lpSharedWallet });
+    // ---- Card: người chơi thật ở link cũ, có ván, đồ đã mua, đã chơi cả World ----
+    await cmd('Page.addScriptToEvaluateOnNewDocument', { source: 'window.LP_CARD_THU=1' });
+    const E = require('../chung/core/economy.js'), w = E.fresh(); w.chips = 1234567; w.stats.hand = 88; w.owned['back-royal'] = 1; w._swAt = 5;
+    const CARD = Object.assign({}, CU, { lpWallet: E.pack(w), lpSharedWallet: JSON.stringify({ chips: 1234567, gold: 12, updatedAt: 5, source: 'poker' }), lpTuoi: JSON.stringify({ n: 'lon', t: 1 }), lpName: 'Sếp Duy', lpPokerTut: '1', lpBlocksState: 'x'.repeat(5000), lpSrvW: '{"chips":1200000}' });
+    await mo(dc.cu + 'poker/index.html?dung'); await dat(CARD); await mo(dc.cu + 'poker/index.html?dung'); const l2 = await js(`document.getElementById('mang').href`), d2 = l2.split('#chuyen=')[1], g2 = await js(`LumaChuyen.giai(${JSON.stringify(d2)})`);
+    ok('link sang Card: có ví, tên; không có khóa đăng nhập, không có dữ liệu game World', g2 && g2.lpWallet === CARD.lpWallet && g2.lpName === 'Sếp Duy' && !g2.lpAcct && !g2.lpPlazaAcct && !g2.lpFishState && !g2.lpBlocksState && !!g2.lpMaChuyen, Object.keys(g2 || {}));
+    const chip = `G.api.W().chips`, l3 = dc.card + '#chuyen=' + d2, dem = async () => { for (let i = 0; i < 40; i++) { if (await js(`!!(window.G&&G.api&&G.moShop)`)) break; await nghi(200); } return js(`[${chip},G.api.W().stats.hand,!!G.api.W().owned['back-royal'],localStorage.lpName]`); };
+    await mo(dc.card); await dat({ lpTuoi: CARD.lpTuoi, lpPokerTut: '1' }); await mo(dc.card); await dem(); hoi = []; await mo(l3); let v = await dem();
+    ok('đã mở trang mới xem qua, chưa chơi: nhận thẳng, không hỏi', !hoi.length && v[0] === 1234567 && v[1] === 88 && v[2] && v[3] === 'Sếp Duy', { hoi, v });
+    await js(`G.api.W().chips=999;G.api.saveW()`); await mo(l3); v = await dem(); ok('mở lại link cũ: không nhận lần hai, giữ tiến độ mới', !hoi.length && v[0] === 999, { hoi, v });
+    const w2 = E.fresh(); w2.chips = 77000; w2.stats.hand = 5; w2._swAt = 9; const MOI2 = { lpTuoi: CARD.lpTuoi, lpPokerTut: '1', lpWallet: E.pack(w2), lpSharedWallet: JSON.stringify({ chips: 77000, gold: 0, updatedAt: 9 }) };
+    await dat(MOI2); dongY = false; hoi = []; await mo(l3); v = await dem(); ok('đã chơi thật ở trang mới: hỏi, bấm Hủy thì giữ nguyên', hoi.length === 1 && /77\.000/.test(hoi[0]) && /1\.234\.567/.test(hoi[0]) && v[0] === 77000, { hoi, v });
+    dongY = true; hoi = []; await mo(l3); v = await dem(); ok('hủy rồi mở lại vẫn mang được', hoi.length === 1 && v[0] === 1234567, { hoi, v });
+    await dat(Object.assign({}, MOI2, { lpAcct: '{"t":1}' })); hoi = []; await mo(l3); ok('đã đăng nhập ở trang mới: không ghi đè ví', !hoi.length && (await js(`localStorage.lpWallet`)).includes('77000'), hoi);
+    // tự chuyển trang, giữ mã mời trên đường dẫn
+    await mo(dc.cu + 'poker/index.html?ban=ABC234&dung'); ok('giữ phần ?… của link mời', (await js(`document.getElementById('mang').href`)).startsWith('https://playlumacard.pages.dev/?ban=ABC234'), await js(`document.getElementById('mang').href.slice(0,80)`));
+    await cmd('Page.navigate', { url: dc.cu + 'poker/index.html' }); await nghi(4000); const ls = await cmd('Page.getNavigationHistory'); ok('tự sang địa chỉ mới', ls.entries.some(x => x.url.startsWith('https://playlumacard.pages.dev/')) || /playlumacard/.test(await js('location.href+document.body.innerText') || ''), ls.entries.map(x => x.url.slice(0, 60)));
   } finally { ch.kill(); may.forEach(s => s.close()); await nghi(500); try { fs.rmSync(goi, { recursive: true, force: true }); } catch (e) {} }
   console.log(hong ? 'CÓ LỖI' : 'ĐẠT'); process.exit(hong ? 1 : 0);
 })();
