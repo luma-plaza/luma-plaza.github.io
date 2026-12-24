@@ -3,7 +3,9 @@ const { execFileSync, spawnSync } = require('child_process'), crypto = require('
 const GOC = path.join(__dirname, '..');
 const THU = 'https://luma-plaza-thu.haiduy2405.workers.dev', THAT = 'https://luma-plaza.github.io', MC_THU = 'https://luma-poker-thu.haiduy2405.workers.dev', MC_THAT = 'https://luma-poker.haiduy2405.workers.dev';
 const git = (...a) => execFileSync('git', a, { cwd: GOC, encoding: 'utf8', maxBuffer: 1 << 28 }).trim();
-const dung = m => { console.error('DỪNG: ' + m); process.exit(1); };
+const dung = m => { throw Object.assign(new Error(m), { dung: true }); };
+// không gọi process.exit: Node trên Windows hay báo lỗi thư viện khi còn kết nối mạng đang đóng
+const hong = e => { console.error((e.dung ? 'DỪNG: ' : 'HỎNG: ') + e.message); process.exitCode = 1; };
 // tệp người chơi tải về; tài liệu, bộ kiểm, công cụ, bản gốc không tính
 const laWeb = f => !/^(server|docs|nguon|tools|\.github|\.claude|node_modules)\//.test(f) && !/^(package(-lock)?\.json|\.gitignore)$/.test(f) && !/\.md$/.test(f) && !/(^|\/)selftest[^/]*$/.test(f) && !/^[^/]+\/(tools|docs)\//.test(f);
 // mã máy chủ chạy thật: src và lõi luật Card dùng chung
@@ -35,4 +37,4 @@ async function soWeb(goc, ds, bo = []) {
   return { n, lech };
 }
 const soBan = b => +String(b).replace(/\D/g, '') || 0;
-module.exports = { GOC, THU, THAT, MC_THU, MC_THAT, git, dung, laWeb, laMayChu, thongTin, trai, wrangler, nghi, lay, soWeb, soBan };
+module.exports = { GOC, THU, THAT, MC_THU, MC_THAT, git, dung, hong, laWeb, laMayChu, thongTin, trai, wrangler, nghi, lay, soWeb, soBan };

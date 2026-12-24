@@ -27,4 +27,4 @@ const a = process.argv.slice(2), XEM = a.includes('--xem'), ref = a.find(x => !x
     else if (mc !== 200) { process.exitCode = 1; console.log('HỎNG: máy chủ thử trả lời ' + mc); }
     else console.log(`ĐẠT: ${s.n} tệp trên trang thử khớp, máy chủ thử trả lời. Mời Sếp thử ${t.ban}: ${L.THU}`);
   } finally { x.xoa(); }
-})().catch(e => { console.error('HỎNG:', e.message); process.exit(1); });
+})().catch(L.hong);

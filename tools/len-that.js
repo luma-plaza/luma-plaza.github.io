@@ -23,4 +23,4 @@ const a = process.argv.slice(2), LEN = a.includes('--len'), ban = a.find(x => /^
   if (!co) L.dung('đã đẩy nhưng sau 10 phút trang thật chưa đổi, xem mục Actions của GitHub.');
   const s = await L.soWeb(L.THAT, doi);
   if (s.lech.length) { process.exitCode = 1; console.log('HỎNG: ' + s.lech.length + '/' + s.n + ' tệp lệch: ' + s.lech.slice(0, 10).join(', ')); } else console.log(`ĐẠT: ${t.ban} đã lên trang thật, ${s.n} tệp đổi đều khớp.`);
-})().catch(e => { console.error('HỎNG:', e.message); process.exit(1); });
+})().catch(L.hong);
