@@ -717,4 +717,6 @@ LpLang.add({
   "Người này còn {0} món quà chưa nhận.": "This player still has {0} unclaimed gifts.",
   "Góp ý này không còn.": "This feedback no longer exists.",
   "Phố": "Street",
+  "THỬ ·": "TEST ·",
+  "THỬ · {0}": "TEST · {0}",
 });

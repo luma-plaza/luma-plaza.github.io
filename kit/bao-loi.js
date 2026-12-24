@@ -17,7 +17,7 @@
     if (bc) navigator.sendBeacon = function (u) { return la(u) ? false : bc.apply(navigator, arguments); };
   })();
   if (window.LumaBaoLoi || /[?&]xem=1/.test(location.search)) return;
-  var DEV = /[?&]srv=dev/.test(location.search), API = DEV ? 'http://127.0.0.1:8787' : 'https://luma-poker.haiduy2405.workers.dev';
+  var DEV = /[?&]srv=dev/.test(location.search), API = LumaMay.api;
   if (!DEV && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && location.protocol === 'http:' && !window.Capacitor) { window.LumaBaoLoi = function () {}; return; }   // máy của người làm game
   var G = (location.pathname.match(/\/(fish|blocks|swim|poker|bonbon|slice|roe)\//) || [])[1] || 'plaza', da = {}, n = 0;
   if (G === 'fish') G = 'reef';

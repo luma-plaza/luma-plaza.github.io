@@ -11,7 +11,7 @@
 
   var API = {
     dev: 'http://127.0.0.1:8787',
-    live: 'https://luma-poker.haiduy2405.workers.dev'
+    live: typeof LumaMay === 'object' ? LumaMay.that : ''   // kit/may-chu.js
   };
   var GOOGLE_CLIENT_ID = '965413648749-pacces0qq6btdtvhh2ji5jjd4t4iu9bu.apps.googleusercontent.com';
 

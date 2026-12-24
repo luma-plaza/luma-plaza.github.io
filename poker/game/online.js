@@ -14,7 +14,7 @@
 
   // ---------- địa chỉ máy chủ: đổi ở đây ----------
   // dev: trang chạy ở localhost có cổng (python -m http.server 8741) → wrangler dev ở 8787. Thêm ?srv=live để thử máy chủ thật từ máy dev.
-  const SERVER = { dev: 'http://127.0.0.1:8787', live: 'https://luma-poker.haiduy2405.workers.dev' };
+  const SERVER = { dev: 'http://127.0.0.1:8787', live: LumaMay.that };
   function base() {
     const q = new URLSearchParams(location.search).get('srv');
     if (q === 'live') return SERVER.live; if (q === 'dev') return SERVER.dev; if (q && /^https?:\/\//.test(q)) return q.replace(/\/$/, '');

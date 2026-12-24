@@ -16,7 +16,7 @@
      dot   đợt quà nhiều người, mới nhất trước: [{i, nhom, g, x, t, n số người, xong, bo không nhận được, con còn chờ gửi}] */
 (function () {
   'use strict';
-  const $ = i => document.getElementById(i), DEV = /[?&]srv=dev/.test(location.search), API = DEV ? 'http://127.0.0.1:8787' : 'https://luma-poker.haiduy2405.workers.dev';
+  const $ = i => document.getElementById(i), DEV = /[?&]srv=dev/.test(location.search), API = LumaMay.api;
   const MAU = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && (location.search.match(/[?&]mau=(\d+)/) || [])[1];      // xem với dữ liệu mẫu, chỉ trên máy người làm: ?mau=<số người>
   const TEN = { plaza: 'Sảnh', blocks: 'Blocks', reef: 'Reef', swim: 'Swim', poker: 'Card', bonbon: 'Bonbon', slice: 'Slice', roe: 'Roe' }, VN = { timeZone: 'Asia/Ho_Chi_Minh' };
   const doc = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };

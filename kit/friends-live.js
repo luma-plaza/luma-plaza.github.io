@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   if (window.LumaXem) return;                                    // khung xem bạn chơi: im lặng
-  var API = /[?&]srv=dev/.test(location.search) ? 'http://127.0.0.1:8787' : 'https://luma-poker.haiduy2405.workers.dev';
+  var API = LumaMay.api;
   var PLAZA = (document.currentScript && document.currentScript.src ? document.currentScript.src.replace(/kit\/friends-live\.js.*$/, '') : '../');
   var prev = null, timer = 0, banT = 0, el = null, busy = false;
   function me() { try { var o = JSON.parse(localStorage.getItem('lpMe') || 'null'); return o && o.c && o.k ? o : null; } catch (e) { return null; } }

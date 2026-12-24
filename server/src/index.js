@@ -51,7 +51,7 @@ async function handleRoom(req, env, url) {
   const stub = env.TABLE.get(env.TABLE.idFromName(m[1]));
   if (m[2]) {
     const og = req.headers.get('Origin'); // trình duyệt luôn gửi Origin: chặn trang lạ mở WebSocket bằng phiên người khác
-    if (og && !originOk(og)) return new Response('Origin không được phép', { status: 403 });
+    if (og && !originOk(og, req)) return new Response('Origin không được phép', { status: 403 });
     const h2 = new Headers(req.headers);
     h2.delete('X-Luma-Sub');
     const tok = url.searchParams.get('t');
@@ -68,7 +68,7 @@ async function handleRoom(req, env, url) {
 function handleLive(req, env, url) {
   const c = url.pathname.slice(6), og = req.headers.get('Origin');
   if (!okCode(c)) return new Response('Không có', { status: 404 });
-  if (og && !originOk(og)) return new Response('Origin không được phép', { status: 403 });
+  if (og && !originOk(og, req)) return new Response('Origin không được phép', { status: 403 });
   return env.PLAYER.get(env.PLAYER.idFromName(c)).fetch(new Request('https://do/live' + url.search, req));
 }
 
@@ -76,7 +76,7 @@ async function handleDuel(req, env, url) {
   const h = cors(req), m = url.pathname.match(/^\/duel(?:\/([A-Z0-9]{6})\/ws)?$/);
   if (req.method === 'OPTIONS') return new Response(null, { headers: h });
   if (!m) return new Response('Không có', { status: 404, headers: h });
-  const og = req.headers.get('Origin'); if (og && !originOk(og)) return new Response('Origin không được phép', { status: 403 });
+  const og = req.headers.get('Origin'); if (og && !originOk(og, req)) return new Response('Origin không được phép', { status: 403 });
   if (m[1]) return env.DUEL.get(env.DUEL.idFromName(m[1])).fetch(req);
   if (req.method !== 'POST') return new Response('Không hỗ trợ', { status: 405, headers: h });
   for (let t = 0; t < 5; t++) {

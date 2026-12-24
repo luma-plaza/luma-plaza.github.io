@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   if (window.LumaXem || window.top !== window) return;
-  var API = /[?&]srv=dev/.test(location.search) ? 'http://127.0.0.1:8787' : 'https://luma-poker.haiduy2405.workers.dev';
+  var API = LumaMay.api;
   var CHU = ((document.currentScript || {}).src || '').replace(/kit\/cau\.js.*$/, 'fonts/bevietnam-');      // Sảnh 3D không nạp kit.css nên tự khai phông
   var G = (location.pathname.match(/\/(fish|blocks|swim|poker|bonbon|slice|roe)\//) || [])[1] || '', dau = true, luc = 0;
   var TEN = { fish: 'LUMA REEF', blocks: 'LUMA BLOCKS', swim: 'LUMA SWIM', poker: 'LUMA CARD', bonbon: 'LUMA BONBON', slice: 'LUMA SLICE', roe: 'LUMA ROE' };

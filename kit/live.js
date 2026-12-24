@@ -44,7 +44,7 @@
   }
 
   /* ================= máy người chơi ================= */
-  var API = L.API = /[?&]srv=dev/.test(location.search) ? 'http://127.0.0.1:8787' : 'https://luma-poker.haiduy2405.workers.dev';
+  var API = L.API = LumaMay.api;
   var ws = null, evs = [], needFull = false, lastS = '', lastG = '', lastFull = 0, tries = 0, dead = false, list = [], chip = null, sheet = null, chat = null, nw = false, tm = 0;
   function me() { try { var o = JSON.parse(localStorage.getItem('lpMe') || 'null'); return o && o.c && o.k ? o : null; } catch (e) { return null; } }
   var esc = L.esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };

@@ -7,7 +7,7 @@
   const $ = id => document.getElementById(id), R = LP_RANK, A = G.api, ECO = A.ECO, fmt = A.fmt, S = n => A.S(n), KEY = 'lpRank';
   const xem = !!window.LumaXem;                                   // khung xem bạn chơi: không lưu, không gọi máy chủ
   const SRV = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && (/[?&]srv=(dev|\d+)/.exec(location.search) || [])[1] ? +/[?&]srv=(\d+)/.exec(location.search)?.[1] || 8787 : 0;   // ?srv=dev hoặc ?srv=<cổng>: máy chủ chạy thử
-  const API = () => SRV ? 'http://127.0.0.1:' + SRV : (LP.cfg && LP.cfg.api) || 'https://luma-poker.haiduy2405.workers.dev';
+  const API = () => SRV ? 'http://127.0.0.1:' + SRV : (LP.cfg && LP.cfg.api) || LumaMay.that;
   const J = k => { try { return JSON.parse(LP.ls.get(k) || 'null'); } catch (e) { return null; } };
   let D, live = false, busy = null, timer = 0, sentAt = 0;
   const old = () => { const l = A.W().league; return l && l.week ? R.OLD[l.tier | 0] || 20 : 20; };   // hạng cũ Đồng…Kim cương
