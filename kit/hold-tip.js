@@ -7,7 +7,8 @@
   'use strict';
   if (window.LpTip) return;
   var GIU = 420, LECH = 10;   // ms giữ; px được phép rung tay
-  var V = 'Tiền chung của cả Plaza. Kiếm từ điểm danh, nhiệm vụ và mọi game; dùng mua trang trí hoặc đổi sang Chip.';
+  var CARD = /\/poker\//.test(location.pathname);       // trang LUMA CARD (chỉ Chip); mọi trang khác là LUMA World (chỉ Vàng)
+  var V = 'Tiền chung của cả Plaza. Kiếm từ điểm danh, nhiệm vụ và mọi game; dùng mua trang trí.';
   var C = 'Dùng để vào bàn, cược và ném đồ trong Poker. Đổi về Vàng mất phí 10%. Chip ảo, không đổi ra tiền thật.';
   // [bộ chọn CSS, tên ('' = lấy nhãn sẵn có của phần tử), giải thích]. Dòng trên ưu tiên hơn dòng dưới.
   var MO_TA = [
@@ -19,16 +20,16 @@
     ['#gdBan', '', 'Các bước làm quen với Plaza, xong bước nào nhận quà bước đó.'],
     ['.go3dBtn#btnGo3d', '', 'Đi lại trong sảnh dạng phòng 3D.'],
     ['.zReward', '', 'Chơi game này được cộng Vàng chung của Plaza.'],
-    ['#lMe .lv,.badges .huy,#btnMe #meLv', 'Rank LUMA CARD của bạn', '1 là cao nhất, 20 là thấp nhất. Mỗi thứ Hai chốt bảng một lần.'],
+    ['#lMe .lv,.badges .huy,#btnMe #meLv', CARD ? 'Rank LUMA CARD của bạn' : 'Cấp Plaza của bạn', CARD ? '1 là cao nhất, 20 là thấp nhất. Mỗi thứ Hai chốt bảng một lần.' : 'Chơi game nào cũng được điểm để lên cấp.'],
     ['#lMe,#btnMe', 'Hồ sơ', 'Chạm để đổi tên, ảnh đại diện và xem tiến trình.'],
-    ['#pfTu', '=', 'Khung theo rank, thẻ tên, danh hiệu và đồ đã có: chọn để đeo.'],
+    ['#pfTu', '=', CARD ? 'Khung theo rank, thẻ tên, danh hiệu và đồ đã có: chọn để đeo.' : 'Khung theo cấp, thẻ tên, danh hiệu và đồ đã có: chọn để đeo.'],
     ['body:has(#pgRank) .ltop .xp', 'Hạng trong bảng rank', 'Thanh càng đầy thì bạn càng gần đầu bảng.'],
     ['.xp', 'Kinh nghiệm', 'Chơi game nào cũng được điểm. Đầy thanh thì lên cấp.'],
     ['#frCopy', '', 'Gửi mã này cho bạn để kết bạn.'],
     ['.qMoc button', '', 'Xong đủ số việc trong ngày thì mở được, có thêm Vàng.'],
     ['.achLoc button', '', 'Chạm để chỉ xem thành tựu của game này, chạm lại để xem hết.'],
     ['#pfAchTxt,#achTxt', 'Thành tựu đã đạt và Vàng đã nhận', ''],
-    ['#capBox', '', 'Lượng Vàng và Chip còn được lưu lên tài khoản trong hôm nay.'],
+    ['#capBox', '', CARD ? 'Lượng Vàng và Chip còn được lưu lên tài khoản trong hôm nay.' : 'Lượng Vàng còn được lưu lên tài khoản trong hôm nay.'],
     ['.calMeta .calPill:nth-child(2)', '', 'Dùng để nhận bù quà của ngày đã lỡ.'],
     ['.tgl:has(#oGuide)', '', 'Bật hoặc tắt các gợi ý khi vào màn mới.'],
     ['.tgl:has(#oCalm)', '', 'Bớt hiệu ứng và rung màn hình, đỡ mỏi mắt, nhẹ máy.'],
@@ -39,7 +40,7 @@
     ['.liveDot', 'Ngoại tuyến', ''],
     ['.frRow .frBadge', 'Tin nhắn chưa đọc', ''],
     // thanh đáy: thẻ không chọn chỉ còn biểu tượng ('=' = lấy chữ sẵn có trong nút)
-    ['#ltabs [data-tab=vault]', '=', 'Xem số Vàng, Chip và đổi Vàng sang Chip.'],
+    ['#ltabs [data-tab=vault]', '=', CARD ? 'Xem số Vàng, Chip và đổi Vàng sang Chip.' : 'Xem số Vàng đang có.'],
     ['#ltabs [data-tab=events]', '=', 'Làm nhiệm vụ mỗi ngày và nhận thưởng thành tựu.'],
     ['#ltabs [data-tab=hub]', '=', 'Màn chính, chọn game để chơi.'],
     ['#ltabs [data-tab=friends]', '=', 'Kết bạn, nhắn tin và mời chơi cùng.'],

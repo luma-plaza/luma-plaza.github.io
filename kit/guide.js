@@ -10,7 +10,7 @@
   function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
   function get() { var o = load(); o.tour = o.tour || {}; o.seen = o.seen || {}; o.claimed = o.claimed || {}; o.tips = o.tips || {}; return o; }
 
-  /* nhiệm vụ tân thủ: tổng 10 Vàng + 3 Vàng khi xong hết = 13 Vàng một lần duy nhất.
+  /* nhiệm vụ tân thủ: tổng 9 Vàng + 3 Vàng khi xong hết = 12 Vàng một lần duy nhất.
      `choi`: trang game đó không nạp tệp này nên xong hay chưa xem ở bản lưu của game. Ai đã nhận quà hoàn tất từ bộ cũ thì việc thêm sau coi như đã nhận, bảng không bật lại. */
   function doc(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }
   function viec(id) { return TASKS.filter(function (k) { return k.id === id; })[0]; }
@@ -22,8 +22,7 @@
     { id: 'swim', gold: 1, title: 'Bơi thử LUMA SWIM', why: 'Vuốt đổi làn né lưới, nhặt ngọc trai lấy Vàng.', go: 'swim/index.html' },
     { id: 'bonbon', gold: 1, title: 'Thắng một màn LUMA BONBON', why: 'Ghép kẹo cùng màu, mỗi sao mới là 1 Vàng.', go: 'bonbon/index.html', choi: function () { var s = doc('lpBonbonState'); return s.wins > 0 || Object.keys(s.levels || {}).length > 0; } },
     { id: 'slice', gold: 1, title: 'Chơi xong một ván LUMA SLICE', why: 'Vuốt chém quả, né cầu gai, đủ mốc điểm là có Vàng.', go: 'slice/index.html', choi: function () { return doc('lpSliceState').van > 0; } },
-    { id: 'roe', gold: 1, title: 'Chơi xong một ván LUMA ROE', why: 'Bắn trứng cá cùng màu cho nở, đủ mốc điểm là có Vàng.', go: 'roe/index.html', choi: function () { return doc('lpRoeState').games > 0; } },
-    { id: 'card', gold: 1, title: 'Ghé LUMA CARD', why: 'Game bài Poker dùng Chip, có bàn cho người mới.', go: 'poker/index.html' }
+    { id: 'roe', gold: 1, title: 'Chơi xong một ván LUMA ROE', why: 'Bắn trứng cá cùng màu cho nở, đủ mốc điểm là có Vàng.', go: 'roe/index.html', choi: function () { return doc('lpRoeState').games > 0; } }
   ];
   var BONUS = 3;
 
@@ -126,7 +125,7 @@
     blocks: ['blocks', 'Xếp khối nhận Vàng', 'Chạm để xoay, kéo ngang để dời, vuốt nhanh xuống để thả. Đạt mốc điểm trong một ván là nhận Vàng ngay (tối đa 100 Vàng mỗi ngày).'],
     reef: ['reef', 'Nuôi cá kiếm Vàng', 'Vào Cửa hàng mua cá và thức ăn, cho cá ăn cho lớn, rồi bán hoặc giao Đơn hàng lấy Vàng. Chạm vào con cá để xem nó còn bao lâu nữa lớn.'],
     swim: ['swim', 'Bơi né lưới', 'Vuốt trái/phải để đổi làn, vuốt lên để nhảy qua san hô, vuốt xuống để lặn dưới lưới. Càng bơi xa càng nhiều Vàng.'],
-    card: ['card', 'Chơi bài Poker', 'Chọn bàn, ngồi vào ghế trống rồi bấm BỎ, XEM, THEO hay TỐ. Chip dùng ở đây; hết Chip thì chạm số Vàng ở sảnh Card để đổi.']
+    card: ['card', 'Chơi bài Poker', 'Chọn bàn, ngồi vào ghế trống rồi bấm BỎ, XEM, THEO hay TỐ. Chip dùng ở đây.']
   };
   var m = location.pathname.match(/\/(fish|blocks|swim|poker)\//);
   if (m) {
