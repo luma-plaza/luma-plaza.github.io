@@ -611,7 +611,7 @@ html body #stage #btnFullscreen{background:none!important}
 :is(.gdRow,.achLoc) .gdG.g-swim{background-image:url(../img/game-swim.webp)}
 :is(.gdRow,.achLoc) :is(.gdG.g-reef,.gdG.g-fish){background-image:url(../img/game-reef.webp)}
 :is(.gdRow,.achLoc) .gdG.g-poker{background-image:url(../img/game-card.webp)}
-:is(.gdRow,.achLoc) .gdG.g-slice{background-image:url(../img/game-slice.webp)}
+:is(.gdRow,.achLoc) .gdG.g-slice{background-image:url(../img/game-slice.webp?v=2)}
 :is(.gdRow,.achLoc) .gdG.g-bonbon{background-image:url(../img/game-bonbon.webp)}
 :is(.gdRow,.achLoc) .gdG.g-roe{background-image:url(../img/game-roe.webp)}
 .achLoc{display:flex;justify-content:space-between;margin:2px 0 6px}

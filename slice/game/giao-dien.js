@@ -17,7 +17,7 @@ export function taoGiaoDien({R, phu, so, IC, MAU}) {
   function cho(o) {
     const sv = o.save;
     phu('<button type="button" class="slVe" id="veBtn" aria-label="Về Plaza">' + svg('<path d="M29 11 16 24l13 13" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>') + '</button>' +
-      '<h1 class="slLogo"><img src="img/logo.webp" alt="LUMA SLICE" width="720" height="264" draggable="false"></h1>' +
+      '<h1 class="slLogo"><img src="img/logo.webp?v=2" alt="LUMA SLICE" width="720" height="264" draggable="false"></h1>' +
       '<div class="slModes" role="group" aria-label="Chế độ chơi">' + Object.keys(R.CHE_DO).map(id => '<button type="button" data-cd="' + id + '">' + BT[id] + '<span>' + R.CHE_DO[id].ten + '</span></button>').join('') + '</div>' +
       '<div class="slTin" id="slTin" aria-live="polite"></div>' +
       '<p class="slHomNay"><span>Vàng hôm nay</span>' + vang + '<b>' + so(R.vangHomNay(sv, o.day)) + '/' + so(R.TRAN) + '</b></p>' +
