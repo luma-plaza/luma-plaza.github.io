@@ -40,10 +40,9 @@
   }
 
   /* ---------- ván ---------- */
-  const TIM = '<path d="M12 20.6S3.4 15.4 3.4 9.3A4.7 4.7 0 0 1 12 6.7a4.7 4.7 0 0 1 8.6 2.6c0 6.1-8.6 11.3-8.6 11.3z"/>';
   let cuTim = -1, cuDiem = -1, diemHien = 0, che = 'ngoi';
   function hud(dt) {
-    if (g.che === 'cuong') { const s = Math.ceil(g.han); if (s !== cuTim) { cuTim = s; $('tim').innerHTML = '<b class="han' + (s <= 10 ? ' gap' : '') + '" data-noi18n>' + phut(s) + '</b>'; if (s <= 5 && s > 0 && !XEM) Am.not(880, .08, 'sine', .05); } } else if (g.tim !== cuTim) { cuTim = g.tim; $('tim').innerHTML = Array.from({length: V.timMax(g)}, (_, i) => '<svg viewBox="0 0 24 24" aria-hidden="true"' + (i < g.tim ? '' : ' class="mat"') + '>' + TIM + '</svg>').join(''); }
+    if (g.che === 'cuong') { const s = Math.ceil(g.han); if (s !== cuTim) { cuTim = s; $('tim').innerHTML = '<b class="han' + (s <= 10 ? ' gap' : '') + '" data-noi18n>' + phut(s) + '</b>'; if (s <= 5 && s > 0 && !XEM) Am.not(880, .08, 'sine', .05); } } else if (g.tim !== cuTim) { cuTim = g.tim; $('tim').innerHTML = Array.from({length: V.timMax(g)}, (_, i) => LpTim(i < g.tim ? '' : 'mat')).join(''); }
     diemHien = Math.abs(g.diem - diemHien) < 2 ? g.diem : diemHien + (g.diem - diemHien) * Math.min(1, dt * 12); const n = Math.round(diemHien); if (n !== cuDiem) { cuDiem = n; $('diem').textContent = so(n); }
     const L = $('lon'), vuc = g.vua && g.ca.find(f => f.k === 'vuc'); $('lonT').style.transform = 'scaleX(' + (vuc ? vuc.mau / V.ngoiCua(g).mau : g.vua ? 0 : Math.min(1, g.no / V.canCua(g))).toFixed(3) + ')'; L.classList.toggle('vuc', !!g.vua); $('cuonT').style.transform = 'scaleX(' + g.cuong.toFixed(3) + ')'; L.classList.toggle('cuong', g.cuongT > 0); $('vien').classList.toggle('cuong', g.cuongT > 0);
   }

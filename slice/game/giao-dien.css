@@ -63,7 +63,7 @@
 .slMinh .hDiem{font:800 36px var(--display);fill:#ffcb4f;text-anchor:middle;animation:hHien 2.8s ease infinite}
 .slMinh .hBao{animation:hChop .35s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
 .slMinh .hGai{animation:hGai 2.8s cubic-bezier(.2,.8,.3,1) infinite}
-.slMinh .hTim{fill:#ff4a62}.slMinh .hMat{fill:#59504a;animation:hMat 3.2s step-end infinite}
+.slMinh .hMat{opacity:.25;animation:hMat 3.2s step-end infinite}
 .slMinh .hRot{transform:translateY(8px);animation:hRot 3.2s cubic-bezier(.5,0,.9,.6) infinite}
 .slMinh .hPhep{transform-origin:12px 12px;animation:hPhep 3.2s cubic-bezier(.2,1.5,.4,1) infinite;animation-delay:calc(var(--d)*110ms);animation-fill-mode:backwards}
 .slMinh.tinh *{animation:none!important}
@@ -74,7 +74,7 @@
 @keyframes hChop{from{opacity:.45;transform:scale(.86)}to{opacity:1;transform:scale(1.08)}}
 @keyframes hGai{0%,30%{transform:translateY(130px);opacity:0}55%,88%{transform:none;opacity:1}100%{opacity:0}}
 @keyframes hRot{0%,8%{transform:translateY(-22px);opacity:1}38%{transform:translateY(100px);opacity:0}39%,100%{transform:translateY(-22px);opacity:0}}
-@keyframes hMat{0%{fill:#ff4a62}36%,100%{fill:#59504a}}
+@keyframes hMat{0%{opacity:1}36%,100%{opacity:.25}}
 @keyframes hPhep{0%,42%{opacity:0;transform:scale(.3)}55%,92%{opacity:1;transform:none}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.slModes button svg{transition:none}}
 /* kết quả và hướng dẫn: thanh trên của ván (nút lùi, điểm, tim) ẩn hẳn, khỏi lặp điểm và khỏi có nút bấm không được */

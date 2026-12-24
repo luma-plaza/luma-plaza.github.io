@@ -90,7 +90,7 @@ const IC = {
   phale: S('<path d="M7 3h10l5 6.500L12 22 2 9.500z" fill="currentColor"/><path d="M7 3l5 6.500L17 3M2 9.500h20M12 9.500V22" fill="none" stroke="#2a0f3a" stroke-width="1.100" opacity=".5"/>'),
   trum: S('<circle cx="12" cy="12" r="9.500" fill="currentColor"/><path d="M13.500 2.500 9 9l5 3-4.500 9.500" fill="none" stroke="#1b0508" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"/>'),
   lieu: S('<path d="M12 21S3.400 15.500 3.400 9.200C3.400 6 5.800 3.800 8.600 3.800c1.500 0 2.800.8 3.400 2 .6-1.200 1.900-2 3.400-2 2.800 0 5.200 2.200 5.200 5.400C20.600 15.500 12 21 12 21z" fill="currentColor"/><path d="M3 21 21 3" stroke="#fff3cf" stroke-width="2.600" stroke-linecap="round"/>'),
-  tim: S('<path d="M12 21S3.400 15.500 3.400 9.200C3.400 6 5.800 3.800 8.600 3.800c1.500 0 2.800.8 3.400 2 .6-1.200 1.900-2 3.400-2 2.800 0 5.200 2.200 5.200 5.400C20.600 15.500 12 21 12 21z" fill="currentColor"/>')
+  tim: LpTim()
 };
 const MAU = {rong: '#ffe3a0', song: '#ffd05a', bang: '#8fe4ff', lua: '#ff9a4a', set: '#d9c2ff', khien: '#9ff0b8', hut: '#ff8f8f', luoi: '#c4f08a', mua: '#ffcf6b', phale: '#eeb0ff', trum: '#ff7a80', lieu: '#ff5a6e'};
 

@@ -77,7 +77,7 @@ export function taoGiaoDien({R, phu, so, IC, MAU}) {
   /* ---------- hướng dẫn: ba bước, hình động bằng SVG + CSS (giao-dien.css); lặng thì hình đứng yên ở khung nói rõ nhất ---------- */
   const qua = (x, y, r, vo, ruot) => '<g transform="translate(' + x + ' ' + y + ') rotate(-21.600)">' + [1, 0].map(tren => '<g class="' + (tren ? 'hTren' : 'hDuoi') + '"><path d="M' + -r + ' 0A' + r + ' ' + r + ' 0 0 ' + tren + ' ' + r + ' 0Z" fill="' + vo + '"/><ellipse rx="' + (r - 4) + '" ry="' + r * .16 + '" fill="' + ruot + '"/></g>').join('') + '</g>';
   const gai = (x, y) => '<g transform="translate(' + x + ' ' + y + ')"><path d="' + [...Array(10)].map((_, i) => { const a = i * Math.PI / 5, p = (rr, aa) => (Math.cos(aa) * rr).toFixed(1) + ' ' + (Math.sin(aa) * rr).toFixed(1); return (i ? 'L' : 'M') + p(46, a) + 'L' + p(29, a + Math.PI / 10); }).join('') + 'Z" fill="#2a2426" stroke="#ff3a22" stroke-width="3" stroke-linejoin="round"/><circle r="31" fill="#2a2426" stroke="#ff3a22" stroke-width="5"/><circle cx="-10" cy="-11" r="6" fill="#fff" opacity=".22"/></g>';
-  const tim = (x, c) => '<path class="' + c + '" transform="translate(' + x + ' 14) scale(1.700)" d="M12 21S3.400 15.500 3.400 9.200C3.400 6 5.800 3.800 8.600 3.800c1.500 0 2.800.8 3.400 2 .6-1.200 1.900-2 3.400-2 2.800 0 5.200 2.200 5.200 5.400C20.600 15.500 12 21 12 21z"/>';
+  const tim = (x, c) => LpTim.trong(x, 14, 41, c);
   const phep = (x, c, d, i) => '<g transform="translate(' + x + ' 180) scale(2.200)"><path class="hPhep" style="--d:' + i + '" d="' + d + '" fill="' + c + '"/></g>';
   const BUOC = [
     ['Vuốt qua quả để chém. Chém tiếp nửa đang bay, hoặc nhiều quả một nhát, thì thêm điểm.',

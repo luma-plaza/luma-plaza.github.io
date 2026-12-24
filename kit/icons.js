@@ -33,4 +33,13 @@
   window.LpIc = function (n, cls) {
     return '<svg class="lpic ' + (cls || '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (P[n] || '') + '</svg>';
   };
+  /* Tim (mạng chơi) dùng chung mọi game: hình ruby viền vàng chỉ vẽ ở đây, đổi hình là đổi cả Plaza.
+     LpTim('mat') → chuỗi <svg class="lpTim mat">; LpTim.trong(x, y, cỡ, lớp) → tim đặt trong một <svg> khác. Cỡ, bóng và kiểu tim mất do CSS từng game. */
+  var TIM = '<defs><linearGradient id="lpTimA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb3c4"/><stop offset=".35" stop-color="#ff3b61"/><stop offset=".78" stop-color="#b80f33"/><stop offset="1" stop-color="#6e061d"/></linearGradient><linearGradient id="lpTimB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffdce6" stop-opacity=".65"/><stop offset=".5" stop-color="#ff5e7e" stop-opacity=".1"/><stop offset="1" stop-color="#4d0014" stop-opacity=".4"/></linearGradient><linearGradient id="lpTimC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8d6"/><stop offset=".5" stop-color="#f5c35b"/><stop offset="1" stop-color="#a86a18"/></linearGradient></defs><symbol id="lpTim" viewBox="0 0 24 24"><path d="M12 21.4S3.4 15.8 3.4 9.5C3.4 6.2 5.9 3.9 8.8 3.9c1.6 0 2.7.8 3.2 1.9.5-1.1 1.6-1.9 3.2-1.9 2.9 0 5.4 2.3 5.4 5.6 0 6.3-8.6 11.9-8.6 11.9z" fill="url(#lpTimA)" stroke="url(#lpTimC)" stroke-width="1.35" stroke-linejoin="round"/><path stroke="none" d="M12 5.8c-.5-1.1-1.6-1.9-3.2-1.9-2.9 0-5.4 2.3-5.4 5.6 0 2.4 1.3 4.8 3.1 6.9L12 10.6z" fill="url(#lpTimB)"/><path stroke="none" d="M12 20.1s-6.8-4.5-7.4-9.6c.4 4.1 5 7.4 7.4 8.7 2.4-1.3 7-4.6 7.4-8.7-.6 5.1-7.4 9.6-7.4 9.6z" fill="#fff0c8" opacity=".28"/><path d="M6.4 9.1c.2-1.8 1.5-3.1 3.1-3.2" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".9"/><path stroke="none" d="M16.8 6.4l.45 1.15 1.15.45-1.15.45-.45 1.15-.45-1.15-1.15-.45 1.15-.45z" fill="#fffdf0"/></symbol>', co = 0;
+  function khoTim() { // gradient không chạy trong khung display:none, nên kho chỉ thu về 0
+    if (co || !document.body) return; co = 1;
+    document.body.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style="position:absolute" aria-hidden="true">' + TIM + '</svg>');
+  }
+  window.LpTim = function (cls) { khoTim(); return '<svg class="lpTim ' + (cls || '') + '" viewBox="0 0 24 24" aria-hidden="true"><use href="#lpTim"/></svg>'; };
+  window.LpTim.trong = function (x, y, d, cls) { khoTim(); return '<use class="' + (cls || '') + '" href="#lpTim" x="' + x + '" y="' + y + '" width="' + d + '" height="' + d + '"/>'; };
 })();

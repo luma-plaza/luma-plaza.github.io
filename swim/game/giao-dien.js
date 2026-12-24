@@ -9,7 +9,7 @@ const hearts = $('hearts');
 function paintHearts() {
   if (S.g && S.g.man && S.g.man.san) { const h = '<b class="sanT">' + LpIc('clock') + Math.max(0, Math.ceil(S.g.man.san - S.g.t)) + '</b>'; if (h !== timCu) hearts.innerHTML = timCu = h; return; }
   const n = S.g ? S.g.hearts : R.HEARTS; let h = '';
-  for (let i = 0; i < R.HEARTS; i++) h += '<svg class="' + (i < n ? '' : 'lost') + '"><use href="#i-heart"/></svg>';
+  for (let i = 0; i < R.HEARTS; i++) h += LpTim(i < n ? '' : 'lost');
   if (h !== timCu) hearts.innerHTML = timCu = h;
 }
 let timCu = '', scCu = -1, vangCu = '';

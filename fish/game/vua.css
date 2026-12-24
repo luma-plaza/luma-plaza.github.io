@@ -12,8 +12,8 @@ html body.vuaB #stage #hud button{width:46px;height:46px;padding:0;display:grid;
 .vuaB #hud button svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px #000)}
 .vuaB #lui{grid-column:1}.vuaB #dung{grid-column:5}
 .vuaB #tim{grid-column:2;grid-row:1;display:flex;gap:2px;padding-left:4px}
-.vuaB #tim svg{width:25px;height:25px;fill:#ff5a5f;stroke:#3b0610;stroke-width:1.4;filter:drop-shadow(0 1px 2px #000)}
-.vuaB #tim svg.mat{fill:#1c3442;stroke:#7fa4b4;opacity:.8}
+.vuaB #tim svg{width:27px;height:27px;filter:drop-shadow(0 1px 2px #000)}
+.vuaB #tim svg.mat{filter:grayscale(1) brightness(.6) drop-shadow(0 1px 2px #000);opacity:.6}
 .vuaB #tim .han{font:800 26px/1 var(--display);color:#fff;text-shadow:var(--bong);font-variant-numeric:tabular-nums}.vuaB #tim .han.gap{color:#ffb09a}
 .vuaB #vang{display:none;grid-column:4/6;grid-row:1;justify-self:end;align-items:center;gap:6px;min-height:44px;padding-right:8px;font:800 22px/1 var(--display);text-shadow:var(--bong);font-variant-numeric:tabular-nums}
 .vuaB #stage:is([data-man=chon],[data-man=het]) #vang{display:flex}
