@@ -28,3 +28,9 @@ tools/blender/*.blend
 tools/i18n-out/
 fish/tools/goc/
 pho/tools/goc/
+
+# sau khi chia world/ card/ chung/
+**/tools/goc/
+chung/sanh3d/room/bake_*.png
+.claude/launch.json
+.claude/worktrees/

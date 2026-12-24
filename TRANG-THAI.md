@@ -4,6 +4,7 @@
 
 ## Hiện tại (cập nhật 24/12/2026, đang dở bản Card kế tiếp: xem bạn chơi, tai thỏ, sảnh mới, bởi Claude)
 
+- **ĐỌC TRƯỚC**: từ 24/12 làm Card ở `C:\LUMALab\games\LUMA-CARD`, nhánh `card` (tách từ `chia-thu-muc`, đủ mọi commit tới `8ebe5e2`). Chỗ nào dưới đây ghi nhánh `chia-thu-muc` hoặc cây `world-het-card-1c5020` thì hiểu là thư mục này. World ở `C:\LUMALab\games\LUMA-WORLD`. Thư mục cũ `LUMA-PLAZA` không làm nữa, chưa xóa.
 - **Mục tiêu**: LUMA CARD (18+, chỉ Chip) đủ tính năng như bản cũ, sảnh 3D không còn icon 2D, đẹp trên iPhone. World (13+, chỉ Vàng) là app riêng, phiên khác làm. Kế hoạch tách: `docs/KE-HOACH-TACH-APP.md`, `docs/KE-HOACH-CHIA-THU-MUC.md`.
 - **Đang ở đâu**:
   - Mã đang dở ở nhánh `chia-thu-muc`, cây `.claude/worktrees/world-het-card-1c5020`, đã commit, **chưa tăng số bản, chưa lên trang thử, chưa lên thật**. Số kế tiếp: `lpz-v409` / `lp-v199`.

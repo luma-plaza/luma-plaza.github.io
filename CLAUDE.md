@@ -2,6 +2,13 @@
 
 Kho mã của hai app màn hình dọc: **LUMA World** (13+, chỉ Vàng, không cờ bạc; tên cũ LUMA Plaza, nay LUMA Plaza chỉ còn là tên khách sạn trong thế giới đó) và **LUMA CARD** (18+, chỉ Chip, ở `poker/`, vào phải qua cửa hỏi tuổi `LumaTuoi.cong`). Sau này thêm game theo nhóm tuổi: `docs/KE-HOACH-LUMA-WORLD.md`. Web PWA + Android/iOS (Capacitor). Đọc `docs/THIET-KE.md` (đã chốt gì), `TRANG-THAI.md` (đang ở đâu).
 
+## Thư mục này (Sếp chốt 24/12: mỗi app một thư mục trong `games`)
+
+- Đây là `C:\LUMALab\games\LUMA-CARD`, nhánh `card`, dành cho app LUMA CARD: sửa ở `card/`. App kia làm ở `C:\LUMALab\games\LUMA-WORLD`.
+- `chung/`, `server/`, `tools/` hai app dùng chung nên có ở cả hai thư mục, và `world/` ở đây chỉ để chạy bài kiểm và lên máy chủ: đừng sửa `world/` ở đây.
+- Hai thư mục gặp nhau ở nhánh `nguon` trên GitHub. Trước khi sửa `chung/`, `server/` hoặc lên thật: `git fetch`, rồi `git merge origin/nguon`. `len-app.js` đẩy lên `nguon` khi lên thật.
+- `LUMA-PLAZA` là thư mục cũ, chỉ để tra lại, không làm việc ở đó.
+
 ## Thư mục chia theo độ tuổi (24/12, `docs/KE-HOACH-CHIA-THU-MUC.md`)
 
 - `world/` (13+, playlumaworld) · `card/` (18+, playlumacard, trước là `poker/`) · `chung/` (phần cả hai cùng nạp) · `cu/` (trang báo địa chỉ mới, đặt ở địa chỉ cũ sau khi chuyển) · `server/`, `tools/`, `docs/`.
@@ -63,6 +70,6 @@ Sếp đã nhiều lần bắt lỗi cơ bản (nút méo, biểu tượng lệc
 ## Lệnh kiểm tra & chạy
 
 - Kiểm toàn bộ (Plaza + Poker + Server): `npm test` (hoặc chạy riêng `node selftest.js`, `node poker/selftest.js --nhanh`, `cd server; npm test`).
-- Chạy thử trên trình duyệt: `python -m http.server 8741 --bind 127.0.0.1` trong thư mục `LUMA-PLAZA` (Google OAuth nhận origin `localhost:8741`, mở kèm `?srv=live`).
+- Chạy thử trên trình duyệt: `node tools/web.js card 8741` (Google OAuth nhận origin `localhost:8741`, mở kèm `?srv=live`).
 - **Lên bản (Sếp chốt 24/12, `docs/TRANG-THU.md`)**: luôn lên trang thử trước (`node tools/len-thu.js`, https://luma-plaza-thu.haiduy2405.workers.dev, máy chủ và dữ liệu riêng), Sếp chơi thử. Chỉ khi Sếp nói "lên thật" cho đúng số bản đó mới chạy `node tools/len-that.js lpz-vNNN --len`. Không tự `git push origin master` hay `wrangler deploy` máy chủ thật.
 - Địa chỉ máy chủ chỉ ghi ở `kit/may-chu.js` (`LumaMay.api`), không viết cứng nơi khác; trang mới nạp tệp này ngay trước `kit/bao-loi.js`.
