@@ -15,15 +15,15 @@ export function quang(x, cx, cy, r, mau, a) { const g = x.createRadialGradient(c
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export const tien = (d, seg = 48) => new THREE.LatheGeometry(d.map(p => new THREE.Vector2(p[0], p[1])), seg);                 // vật tiện tròn: ghi điểm từ DƯỚI LÊN ở mặt ngoài
 export const vong = (R, r, y, seg = 48) => new THREE.TorusGeometry(R, r, 8, seg).rotateX(Math.PI / 2).translate(0, y, 0);
-const tru = (r1, r2, h, x, y, z, seg = 16) => new THREE.CylinderGeometry(r1, r2, h, seg).translate(x, y, z);
-const cau = (r, x, y, z, s = 14) => new THREE.SphereGeometry(r, s, Math.ceil(s * .7)).translate(x, y, z);
-const ong = (pts, r, seg = 24, kin = false) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, kin), seg, r, 7, kin);
-function hop(w, h, d, r = .05, x = 0, y = 0, z = 0, n = 2) {        // hộp bo cạnh
+export const tru = (r1, r2, h, x, y, z, seg = 16) => new THREE.CylinderGeometry(r1, r2, h, seg).translate(x, y, z);
+export const cau = (r, x, y, z, s = 14) => new THREE.SphereGeometry(r, s, Math.ceil(s * .7)).translate(x, y, z);
+export const ong = (pts, r, seg = 24, kin = false) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, kin), seg, r, 7, kin);
+export function hop(w, h, d, r = .05, x = 0, y = 0, z = 0, n = 2) {        // hộp bo cạnh
   const g = new THREE.BoxGeometry(1, 1, 1, n * 2 + 1, n * 2 + 1, n * 2 + 1), p = g.attributes.position, m = g.attributes.normal, v = V(0, 0, 0);
   for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const s = [Math.sign(v.x), Math.sign(v.y), Math.sign(v.z)]; v.normalize(); m.setXYZ(i, v.x, v.y, v.z); p.setXYZ(i, s[0] * (w / 2 - r) + v.x * r, s[1] * (h / 2 - r) + v.y * r, s[2] * (d / 2 - r) + v.z * r); }
   return g.translate(x, y, z);
 }
-const dun = (shape, depth, bevel = .02, cs = 12) => new THREE.ExtrudeGeometry(shape, {depth, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2, curveSegments: cs});
+export const dun = (shape, depth, bevel = .02, cs = 12) => new THREE.ExtrudeGeometry(shape, {depth, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2, curveSegments: cs});
 
 /* ---------- ba bộ nội thất Ngọc lục, Đêm lam, Hoàng kim (docs/KE-HOACH-SHOP.md mục 5) ----------
  * Không thêm khối, không thêm lượt vẽ: chỗ nào đổi được thì đưa doi(gốc, ngọc, lam, kim) thay cho một màu, lúc đeo chỉ ghi lại màu đỉnh. */
@@ -83,12 +83,12 @@ export function daNgam(A, x, y, z, r, rd, mau = 0x4a4660) {
   const g = new THREE.IcosahedronGeometry(r, 1), p = g.attributes.position, h = {}; for (let i = 0; i < p.count; i++) { const k = [p.getX(i), p.getY(i), p.getZ(i)].map(v => v.toFixed(3)).join(); const s = h[k] || (h[k] = .75 + rd() * .5); p.setXYZ(i, p.getX(i) * s, p.getY(i) * s * .7, p.getZ(i) * s); }
   g.computeVertexNormals(); A('nham', g.translate(x, y, z), mau);
 }
-function be(A, r, h, r2 = r * .8) {                                 // bệ sơn mài đen viền vàng
+export function be(A, r, h, r2 = r * .8) {                                 // bệ sơn mài đen viền vàng
   A('bong', tien([[0, .0], [r * 1.12, 0], [r * 1.12, .07], [r, .1], [r2, .17], [r2 * .9, h * .5], [r2, h - .13], [r * 1.02, h - .06], [r * 1.02, h], [0, h]]), 0x14101c);
   A('vang', vong(r * 1.12, .018, .075)); A('vang', vong(r2 * .99, .014, .18)); A('vang', vong(r2 * .99, .014, h - .14)); A('vang', vong(r * 1.02, .02, h - .02));
   for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; A('vang', hop(.018, h - .44, .02, .006, 0, h * .5, r2 * .905, 1).rotateY(a)); }
 }
-function ngoiSao(R, r, n = 5) { const s = new THREE.Shape(); for (let i = 0; i < n * 2; i++) { const a = i / n * Math.PI + Math.PI / 2, q = i % 2 ? r : R; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); } s.closePath(); return s; }
+export function ngoiSao(R, r, n = 5) { const s = new THREE.Shape(); for (let i = 0; i < n * 2; i++) { const a = i / n * Math.PI + Math.PI / 2, q = i % 2 ? r : R; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); } s.closePath(); return s; }
 
 /* ---------- Phố LUMA thu nhỏ giữa sảnh (trạm 'pho'). Mặt trước = +z. Đại lộ chạy dọc giữa (x = 0), một đường ngang ở z = .28.
  * nha: [x, z, rộng, sâu, cao, màu tường]; nhà sau cao, nhà trước thấp để không che nhau. phong.js dựng cửa sổ theo đúng bảng này. */

@@ -3,9 +3,9 @@
  * Không dùng bóng đổ thời gian thực: bóng vẽ sẵn vào ảnh. Lượt vẽ gương cho sàn tự tắt khi máy yếu. */
 import * as THREE from 'three';
 import { mergeGeometries } from '../vendor/addons/utils/BufferGeometryUtils.js';
-import { TAU, rng, anhVe, quang, tien, vong, taoKho, DUNG, DONG, cay, doi, vangCo, VANG, sanHo, daNgam, PHO } from './do-vat.js?v=11';
-export { MAU } from './be-canh.js?v=3';
-import { DANG, TRONG, dungVo, dungNuoc, dungDan } from './be-canh.js?v=3';
+import { TAU, rng, anhVe, quang, tien, vong, taoKho, DUNG, DONG, cay, doi, vangCo, VANG, sanHo, daNgam, PHO } from './do-vat.js?v=13';
+export { MAU } from './be-canh.js?v=4';
+import { DANG, TRONG, dungVo, dungNuoc, dungDan } from './be-canh.js?v=4';
 
 const CAY = [[-3.2, 4.6], [3.3, .4], [-3.2, -3.4], [3.3, -3.4], [-3.3, -8.3], [3.3, -8.3]];
 

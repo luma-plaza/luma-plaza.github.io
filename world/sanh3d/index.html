@@ -196,7 +196,7 @@
 <div id="wrap">
   <canvas id="cv" aria-label="Sảnh 3D LUMA World"></canvas>
   <div id="grade" aria-hidden="true"></div>
-  <div id="lpVer" style="position:absolute;right:10px;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:12;pointer-events:none;font:600 10.5px/1 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:.04em;color:rgba(255,244,210,.78);text-shadow:0 1px 3px #000">v0.4.1 · build lpz-v401</div>
+  <div id="lpVer" style="position:absolute;right:10px;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:12;pointer-events:none;font:600 10.5px/1 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:.04em;color:rgba(255,244,210,.78);text-shadow:0 1px 3px #000">v0.4.2 · build lpz-v402</div>
   <div id="tags" aria-hidden="true"></div>
   <div class="hud" id="top">
     <button class="me" id="btnMe" aria-label="Hồ sơ"></button>
@@ -268,7 +268,7 @@
       function goi(rel, href, as) { var l = document.createElement('link'); l.rel = rel; l.href = href; if (as) { l.as = as; l.crossOrigin = 'anonymous'; l.fetchPriority = 'low'; } l.onload = l.onerror = function () { if (!as && !--con) phongTai(); }; document.head.appendChild(l); }
       function phongTai() { goi('preload', 'room/room.glb?v=91', 'fetch'); goi('preload', 'room/bake_shell.webp?v=91', 'fetch'); }      // mã xong mới tới phòng: tải lẫn vào nhau thì phần trăm đứng im 3 giây
       var con = 6;
-      ['../vendor/three.module.min.js', '../vendor/three.core.min.js', '../vendor/addons/loaders/GLTFLoader.js', '../vendor/addons/utils/BufferGeometryUtils.js', 'phong.js?v=12', 'do-vat.js?v=11', 'be-canh.js?v=3'].forEach(function (u) { goi('modulepreload', u); });
+      ['../vendor/three.module.min.js', '../vendor/three.core.min.js', '../vendor/addons/loaders/GLTFLoader.js', '../vendor/addons/utils/BufferGeometryUtils.js', 'phong.js?v=13', 'do-vat.js?v=13', 'be-canh.js?v=4'].forEach(function (u) { goi('modulepreload', u); });
     }, 0); });
     window.LpCho = {toi: toi, xong: function (nhanh) {          // trả về số ms tới lúc màn chờ khuất hẳn
       het = true; clearInterval(hen); hien = 1; ve(); var mo = nhanh || !coAnh; if (mo) el.classList.add('mo'); el.classList.add('off'); return mo ? 440 : 1290; }};
@@ -288,6 +288,6 @@
 <script src="../core/plaza.js?v=14"></script>
 <script src="../plaza/webbar.js"></script>
 <script src="../kit/friends-live.js?v=21"></script><script src="../kit/cau.js?v=6"></script>
-<script type="module" src="sanh3d.js?v=152"></script>
+<script type="module" src="sanh3d.js?v=153"></script>
 </body>
 </html>

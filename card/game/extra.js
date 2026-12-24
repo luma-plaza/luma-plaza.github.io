@@ -34,7 +34,7 @@
   };
   // Chip tung ra từ két, bay cong về ô Chip; mỗi chip chạm thì ô Chip rung + kêu; số tăng dần tới khi chip cuối chạm.
   function chestFly(gain, before) {
-    const src = $('evChest').querySelector('.evI').getBoundingClientRect(), dst = $('lChips').getBoundingClientRect(), icon = document.querySelector('.purse .chipI').getBoundingClientRect();
+    const src = G.sanh3 && !G.sanh3.che ? G.sanh3.o('ket') : $('evChest').querySelector('.evI').getBoundingClientRect(), dst = $('lChips').getBoundingClientRect(), icon = document.querySelector('.purse .chipI').getBoundingClientRect();
     const sx = src.left + src.width / 2, sy = src.top + src.height / 2, dx = icon.left + icon.width / 2, dy = icon.top + icon.height / 2;
     const N = 12, still = LP.ls && false;
     window.__lpChipHold = true; $('lChips').textContent = fmt(before);
