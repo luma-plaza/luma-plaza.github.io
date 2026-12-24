@@ -17,13 +17,19 @@
 - **Đã kiểm (v415)**: 27/27 bài của `npm test`; `thu-ban-card`, `thu-card-2`, `thu-card-3`, `thu-card-online`, `thu-card-rieng`, `thu-tai-tho 'card*'`, `dem-nut-vang` (CHI=card), bảy bài Back của Card. `thu-back` chạy đủ thì vài bài của World lúc hỏng lúc đạt khi máy bận, chạy riêng đều đạt.
 - **Đã kiểm ở trang thử v415**: nặn bài, flop, mua hàng và thiếu chip trên Chrome giả cỡ 390x844; 495 tệp khớp.
 - **Chưa kiểm / còn yếu**: chưa thử iPhone thật (nặn bài bằng ngón tay, tiếng, rung); lần đầu bay tới bàn và vào bàn còn khựng khoảng 0,4 giây khi giả máy yếu, mở Shop khoảng 0,2 giây; `bgm-card.m4a` 1,3 MB là tệp nặng nhất.
-- **Chờ Sếp**: chơi trên iPhone thật; duyệt bản tính sự kiện theo ngày lễ `docs/KE-HOACH-SU-KIEN-CARD.md` (ba điều cần chốt ở mục 8, chưa dựng gì vào game).
-- **Việc tiếp theo**: sửa theo ý Sếp; duyệt xong thì dựng khung sự kiện, Tết mở 30/1/2027. Trước khi lên thật: `git fetch plaza`, gộp `plaza/nguon`, rồi `git merge -s ours plaza/master` (KHÔNG gộp thường, sẽ xóa tệp); commit đổi thì lên thử lại rồi mới `--that`.
+- **Chờ Sếp**: chơi v415 trên iPhone thật rồi cho ý kiến.
+- **Việc tiếp theo** (Sếp duyệt bản tính sự kiện 24/12, giao phiên sau làm; chưa có dòng mã nào): theo `docs/KE-HOACH-SU-KIEN-CARD.md`.
+  1. 31/12 đến 3/1: chỉ treo pháo hoa ở sảnh, không nhiệm vụ.
+  2. Dựng khung sự kiện dùng chung (bảng lịch ở máy chủ theo giờ Việt Nam, trang sự kiện, dấu, đường quà 7 mốc, nút tắt nhanh ở quản trị).
+  3. Làm Tết trước, mở 30/1/2027 đến 12/2, quà trọn bộ Tết; hình nhờ Codex vẽ. Sau đó Valentine, 8/3 dùng lại khung.
+  4. Đối chiếu ngày Trung Thu 15/9/2027 với một nguồn nữa trước khi dựng.
+- **Trước khi lên thật**: lên thử, Sếp nói "lên thật" cho đúng số bản (lời cho v415 không tính cho bản sau). `git fetch plaza`, gộp `plaza/nguon`, rồi `git merge -s ours plaza/master` (KHÔNG gộp thường, sẽ xóa tệp); commit đổi thì lên thử lại rồi mới `--that`.
 - **Lệnh**: `node tools/len-app.js --chi card` (thử); `node tools/len-app.js lpz-vNNN --that --chi card --len` (thật, chỉ khi Sếp nói); `node tools/do-muot-card.js [hãm CPU] [KB/giây]` đo độ mượt; `python tools/gon_phong_card.py` khi đổi phòng 3D hoặc chỗ cây, bàn Hold'em; `thu-xem` cần `cd server; npx wrangler dev --port 8787` chạy trước.
 - **Đừng vấp**: tệp mới phải `git add` trước khi chạy `npm test` (bộ đóng gói đọc `git ls-files`). `G.startTut()` trả lời hứa chỉ xong khi hết bài, bài thử đừng `await`. Đổi tệp nặng của Sảnh 3D thì sửa bảng `CAN` trong `man-cho.js`. trong `card/index.html`, không đặt thẻ `modulepreload` (Cloudflare chép lên `Link:` và chạy trước importmap, Sảnh 3D không mở được dù ở máy vẫn chạy). Địa chỉ gọi sớm phải trùng từng chữ (cả `?v=`) với `sanh/sanh.js`. Đổi bố cục sảnh thì chụp lại `sanh-cho.webp`. Bài trình duyệt chạy tối đa 2 bài một lúc. `do-vat.js` cùng `?v=` ở mọi nơi. Không sửa `card/game/skin.js`; không đổi khóa `lp*`; không đổi Durable Object.
 
 ## Quyết định còn hiệu lực (luật giao diện, nút, hộp hỏi ở `CLAUDE.md`)
 
+- 24/12: duyệt lịch 12 sự kiện năm 2027 và mức quà của Card như `docs/KE-HOACH-SU-KIEN-CARD.md`; dồn sức cho Tết; không làm sự kiện ngày 27/7, Giỗ Tổ và 20/11 chỉ trang trí.
 - 24/12: hai app tách hẳn ví, World chỉ Vàng, Card chỉ Chip, không đổi qua lại, Vàng cũ ở lại World, chung một máy chủ. World giữ màn dọc.
 - 24/12: chia thư mục theo độ tuổi, mỗi app một địa chỉ; dùng địa chỉ miễn phí trước: `playlumaworld`, `playlumacard`.
 - 24/12: tên thế giới là **LUMA World**; mức 13+, được đổi nội dung game để đạt.

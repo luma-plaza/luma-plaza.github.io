@@ -1,6 +1,6 @@
-# LUMA CARD: sự kiện theo ngày lễ ngoài đời (bản tính toán, CHỜ SẾP DUYỆT, 24/12/2026)
+# LUMA CARD: sự kiện theo ngày lễ ngoài đời (Sếp duyệt 24/12/2026)
 
-Chưa dựng gì vào game. Sếp duyệt lịch, cách chơi và mức quà rồi mới làm.
+Chưa dựng gì vào game. Phiên sau làm theo thứ tự ở mục 7.
 
 ## 1. Ý chính
 
@@ -76,18 +76,12 @@ Nền hiện nay: điểm danh trung bình khoảng 24.000 Chip mỗi ngày, ba 
 - Cần thêm vào máy chủ: đường đọc lịch và đường nhận quà. Không đổi cấu trúc dữ liệu cũ.
 - Hình mỗi sự kiện do Codex vẽ: 1 tấm hình trang, 2 đến 4 món trang trí, 1 dấu, 1 món quà. Chỉ tải khi sự kiện đang chạy, tối đa khoảng 400 KB.
 
-## 7. Thứ tự làm
+## 7. Thứ tự làm (đã chốt)
 
-1. Khung chung và sự kiện **Năm mới dương lịch** (nhỏ, để thử khung).
-2. **Tết**, mở ngày 30/1. Đây là dịp đáng đầu tư nhất.
+1. **Năm mới dương lịch 2027** chỉ treo pháo hoa ở sảnh từ 31/12 đến 3/1, không nhiệm vụ, không quà.
+2. Dựng khung chung cùng lúc với **Tết**, mở ngày 30/1, mốc cuối tặng trọn bộ Tết.
 3. Valentine và 8/3 dùng lại khung, chỉ thêm hình.
 4. Sau 8/3 nhìn số người tham gia rồi chỉnh mức quà cho phần còn lại của năm.
-
-## 8. Ba điều cần Sếp chốt
-
-1. Lịch 12 sự kiện như trên, có bỏ hay thêm dịp nào không?
-2. Mức quà ở mục 5. Riêng Tết có tặng trọn bộ không, hay chỉ tặng mặt bàn?
-3. Có kịp làm Năm mới dương lịch (còn một tuần) hay dồn sức cho Tết? Em đề nghị **dồn cho Tết**, ngày 31/12 chỉ treo pháo hoa ở sảnh.
 
 ## Nguồn ngày tháng (tra 24/12/2026)
 
