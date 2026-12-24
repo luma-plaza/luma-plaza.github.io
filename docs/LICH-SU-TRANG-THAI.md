@@ -1,5 +1,31 @@
 # Lịch sử trạng thái — LUMA PLAZA
 
+## Quyết định 22–23/12 (vẫn còn hiệu lực)
+
+- 23/12: Bảng điểm chỉ so với bạn bè, không làm bảng toàn Plaza.
+- 23/12: mở game luôn vào Sảnh 3D; ở 3D chỉ đổi sang 2D được trong Cài đặt, mục đồ họa; ở 2D giữ nút 3D; hướng dẫn không nhắc cách đổi sang 2D.
+- 23/12: khung theo rank thuộc Hồ sơ, không nằm trong Shop. Shop Plaza chỉ bày món mua bằng Vàng; món mở bằng rank hoặc thành tựu ở Tủ đồ.
+- 23/12: cho đổi Chip ngược ra Vàng, phí 10%, trần 100 Vàng/ngày; mọi gói Vàng ra Chip một giá 1 Vàng = 3.000 Chip.
+- 23/12: Swim: chế độ nào cũng có Vàng xứng công sức và thời gian; mức ở mục 5 `docs/KE-HOACH-SWIM-4.md`, trần ngày 100 (Sếp chốt ở phiên Blocks, chung cho Blocks, Swim, Bonbon)..
+- 22/12: bàn Card online: nhắn riêng chỉ với bạn bè, người lạ thì không; chạm người khác phải thấy Chip, Vàng của họ và có nút kết bạn.
+- 22/12: từ ván Card 151 trong ngày, thắng thua đều không tính điểm rank. Mức chặn 1.000 Vàng/ngày giữ nguyên.
+- 23/12: Bonbon: Hành trình là chế độ dễ, phần lớn ván thắng đạt 3 sao, thử thách để cho chế độ khác; mỗi sao mới 1 Vàng, cả đời 240 Vàng (80 màn).
+- 22/12: rời game luôn về đúng sảnh 2D/3D người chơi đã chọn; máy tự chuyển tạm (`?tam=1`) không được ghi thành lựa chọn.
+- 22/12: Shop Plaza bán đồ dùng chung bằng Vàng; danh hiệu không bán, chỉ mở bằng thành tựu; khung mặc định theo rank, khung mua đeo thay được. Đổi Vàng ra Chip làm trong Card.
+
+## Dời từ TRANG-THAI.md ngày 24/12/2026 (lpz-v390 đến lpz-v394)
+
+- **Vừa xong, đã lên web 24/12** (50 tệp trên web khớp, bộ kiểm GitHub đạt):
+  - **Trang quản trị** https://luma-plaza.github.io/quan-tri/index.html: ai online, từng người, từng game, góp ý; tặng Vàng, đổi tên, khóa phần online, thông báo, tạm đóng game. Thiết kế: `docs/superpowers/specs/2026-12-24-quan-tri-design.md`. Quyền nằm ở bí mật `ADMIN_SUBS` trên máy chủ, đã đặt theo mã Sếp gửi.
+  - Icon chung có màu, bốn bộ icon trong Shop (mục 6b `docs/KE-HOACH-SHOP.md`); cấp Plaza lên đều từ mọi game (`docs/KINH-TE-VANG.md`).
+  - Kiểm: đủ các bài của `npm test` (chạy tách song song), `thu-admin`, `thu-offline`, `thu-tai-tho` (quantri, rieng, sanh2d).
+- **Trang quản trị đợt 1, đã lên web `lpz-v391`** (31 tệp trên web khớp): mục Tổng quan, tỉ lệ quay lại, tìm và lọc người chơi, biểu đồ 14 ngày, Hộp thư gộp lỗi với góp ý, icon riêng, phiên đăng nhập 30 ngày; mọi trang tự báo lỗi mã qua `kit/bao-loi.js`. Kế hoạch và phân việc: `docs/KE-HOACH-QUAN-TRI-2.md`. Kiểm: `npm test`, `thu-admin`, `thu-bao-loi`, `thu-offline`, `thu-tai-tho`, `test-khoa-dev`.
+- **Máy chủ 24/12, đã lên**: khóa phần online thì người đang ngồi bàn Card bị mời ra ngay, nối lại giữa ván cũng bị chặn (trước đó họ vẫn chơi tiếp). Kiểm `node test-khoa-dev.mjs` trong `server/` (tự bật wrangler cổng 8791) 11/11, bàn thật trên web 15/15.
+- **Hình thật cho Slice (Codex vẽ 24/12), đã lên web `lpz-v390`** (34 tệp trên web khớp, đã chơi thử một ván trên trang thật; chưa thử điện thoại thật): logo, nền đá, 12 biểu tượng phép, ảnh thẻ, biểu tượng tròn. Bản gốc `nguon/codex-slice-20261223/`, nén lại bằng `python tools/ghep-anh-slice.py` (đừng chạy `tools/lam-anh-slice.js`, nó ghi đè bằng hình tạm). `nen-cho.png` không dùng vì đè lên quả 3D ở màn chờ. Kiểm: `xem-slice`, `xem-slice-man` ba cỡ máy, tai thỏ, audit.
+- **Trang quản trị đợt 2, đã lên web `lpz-v392` 24/12** (31 tệp trên web khớp): trả lời góp ý (người gửi thấy ở sảnh 2D và 3D, kèm 0–500 Vàng), hẹn giờ thông báo và giờ tự mở game, quà nhiều người (xem trước, mỗi đợt một phần), bảng rank Card theo tuần. Góp ý cũ không kèm mã bạn nên không trả lời được.
+- **Trang quản trị đợt 3 và giao diện mới, đã lên web `lpz-v393` 24/12** (19 tệp trên web khớp, mở trang thật có số liệu): Vàng và Chip theo ngày, ai tăng nhanh, phút chơi từng chế độ (mục Game), bàn Card online (Tổng quan), tải CSV (Cài đặt). Số liệu chỉ có từ lúc lên web. Giao diện sắp lại: thanh mục có icon, số đầu trang bấm được, Tổng quan có ai đang chơi gì và việc làm nhanh, xếp danh sách theo Vàng/Chip/thời gian, chạm game ra từng chế độ, nút Back lùi từng bước.
+- **Sổ người chơi lẫn khách của bài thử**: lúc 10:08 24/12 có 22 người, 21 là "Khách" cấp 1, giờ vào trùng lúc chạy bài thử. `kit/friends-live.js` gọi máy chủ thật cả khi trang ở 127.0.0.1. Đã sửa và lên web `lpz-v394` (chốt ở `kit/bao-loi.js`, kiểm `node tools/thu-chan.js`); 21 khách cũ còn trong sổ.
+
 ## Dời từ TRANG-THAI.md ngày 24/12/2026 (lpz-v388, lpz-v389, trang quản trị)
 
 - **Lên web 24/12 cùng `lpz-v389`**: icon chung có màu (tim, sao, bánh răng ở `kit/icons.js`) và bốn bộ icon trong Shop (Ruby 0, Ngọc bích 110, Thạch anh 120, Pha lê đêm 280). Chưa thử điện thoại thật. Chi tiết: mục 6b `docs/KE-HOACH-SHOP.md`.
