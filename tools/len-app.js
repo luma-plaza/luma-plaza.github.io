@@ -9,6 +9,8 @@
 const fs = require('fs'), path = require('path'), L = require('./len-chung.js'), { anhXa } = require('./dong-goi.js');
 const a = process.argv.slice(2), THAT = a.includes('--that'), LEN = a.includes('--len'), XEM = a.includes('--xem'), ban = a.find(x => /^lpz-v\d+$/.test(x)), CHI = a.includes('--chi') ? a[a.indexOf('--chi') + 1] : '', ref = a.find((x, i) => !x.startsWith('--') && x !== ban && a[i - 1] !== '--chi') || 'HEAD';
 const APP = { world: 'playlumaworld', card: 'playlumacard' }, NHANH_THAT = 'main';
+// Kho chung với app kia (nhánh nguon: máy chủ, chung/). LUMA CARD có repo riêng ở origin nên kho chung mang tên plaza; LUMA WORLD vẫn dùng origin
+const RIENG = L.git('remote').split(/\s+/).includes('plaza'), KHO = RIENG ? 'plaza' : 'origin';
 const dc = (k, that) => 'https://' + (that ? '' : 'thu.') + APP[k] + '.pages.dev';
 const docBan = async (k, that) => { try { const r = await L.lay(dc(k, that) + '/ban.json?' + Date.now()); return r.ok ? await r.json() : null; } catch (e) { return null; } };
 
@@ -49,7 +51,7 @@ if (require.main === module) (async () => {
       if (!thu[k] || thu[k].web !== t.dau[k] || thu[k].mayChu !== t.mayChu) L.dung(`${k} khác bản đang ở trang thử (${thu[k] ? thu[k].ban : 'chưa có'}). Chạy node tools/len-app.js, Sếp thử lại rồi mới lên thật.`);
       if (cu[k]) { if (L.soBan(t.ban) <= L.soBan(cu[k].ban)) L.dung(`số bản chưa lớn hơn ${k} thật (${cu[k].ban}).`); try { L.git('merge-base', '--is-ancestor', cu[k].commit, t.commit); } catch (e) { L.dung(`${k} thật có commit mà bản này chưa có.`); } }
     }
-    L.git('fetch', '-q', 'origin', 'master'); try { L.git('merge-base', '--is-ancestor', L.thongTin('origin/master').commit, t.commit); } catch (e) { L.dung('origin/master có commit mà bản này chưa có. Gộp vào, lên thử lại.'); }
+    L.git('fetch', '-q', KHO, 'master'); try { L.git('merge-base', '--is-ancestor', L.thongTin(KHO + '/master').commit, t.commit); } catch (e) { L.dung(KHO + '/master có commit mà bản này chưa có. Gộp vào, lên thử lại.'); }
     if (!LEN) return console.log('Lên thật được. Chỉ kiểm, chưa đưa gì lên; Sếp duyệt rồi thì thêm --len.');
   } else for (const k of ks) if (cu[k] && cu[k].web !== t.dau[k] && cu[k].ban === t.ban) L.dung('nội dung đã đổi mà số bản vẫn là ' + t.ban + '. Chạy python tools/bump.py --build --poker <tệp…>, commit rồi lên lại.');
   const x = L.trai(t.commit);
@@ -60,7 +62,7 @@ if (require.main === module) (async () => {
       console.log('Máy chủ ' + (THAT ? 'thật…' : 'thử…')); const s = L.wrangler(path.join(x.ra, 'server'), 'deploy', ...(THAT ? [] : ['--name', 'luma-poker-thu'])); console.log((s.match(/Version ID: .*/) || ['đã lên'])[0]);
       if ((await L.lay((THAT ? L.MC_THAT : L.MC_THU) + '/cau')).status !== 200) L.dung('máy chủ không trả lời đúng, CHƯA đưa web lên.');
     } else console.log('Máy chủ không đổi.');
-    if (THAT) L.git('push', 'origin', t.commit + ':refs/heads/nguon');
+    if (THAT) { L.git('push', KHO, t.commit + ':refs/heads/nguon'); if (RIENG) L.git('push', 'origin', t.commit + ':refs/heads/main'); }
     for (const k of ks) {
       console.log(k + '…'); L.wrangler(x.d, 'pages', 'deploy', w(k), '--project-name', APP[k], '--branch', THAT ? NHANH_THAT : 'thu', '--commit-hash', t.commit, '--commit-message', t.ban, '--commit-dirty=true');
       let m = null; for (let i = 0; i < 45 && !(m && m.commit === t.commit); i++) { m = await docBan(k, THAT); if (!(m && m.commit === t.commit)) await L.nghi(4000); }

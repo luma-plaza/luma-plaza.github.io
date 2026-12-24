@@ -6,7 +6,8 @@ Kho mã của hai app màn hình dọc: **LUMA World** (13+, chỉ Vàng, không
 
 - Đây là `C:\LUMALab\games\LUMA-CARD`, nhánh `card`, dành cho app LUMA CARD: sửa ở `card/`. App kia làm ở `C:\LUMALab\games\LUMA-WORLD`.
 - `chung/`, `server/`, `tools/` hai app dùng chung nên có ở cả hai thư mục, và `world/` ở đây chỉ để chạy bài kiểm và lên máy chủ: đừng sửa `world/` ở đây.
-- Hai thư mục gặp nhau ở nhánh `nguon` trên GitHub. Trước khi sửa `chung/`, `server/` hoặc lên thật: `git fetch`, rồi `git merge origin/nguon`. `len-app.js` đẩy lên `nguon` khi lên thật.
+- **Repo riêng** (Sếp chốt 24/12): `origin` = https://github.com/duynh2405/luma-card (riêng tư, nhánh `main`; ở máy là `card`).
+- `plaza` = repo cũ `luma-plaza.github.io`, chỉ còn để đồng bộ máy chủ và `chung/` với World qua nhánh `nguon`. Trước khi sửa `chung/`, `server/` hoặc lên thật: `git fetch plaza`, rồi `git merge plaza/nguon`. `len-app.js` khi lên thật đẩy cả `plaza/nguon` và `origin/main`. Repo `plaza` công khai: đừng đẩy gì khác lên đó.
 - `LUMA-PLAZA` là thư mục cũ, chỉ để tra lại, không làm việc ở đó.
 
 ## Thư mục chia theo độ tuổi (24/12, `docs/KE-HOACH-CHIA-THU-MUC.md`)

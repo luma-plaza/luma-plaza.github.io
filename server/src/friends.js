@@ -140,7 +140,8 @@ export class Box {
   async markRead(f) { const v = (this.s.cv || {})[f]; if (!v || !v.u) return; v.u = 0; this.push({ t: 'mr', c: f }); await this.save(); await this.call(f, 'in_rd'); }
   async typing(f) { const s = await this.load(); if (!s || !s.friends[f] || this.slow('ty' + f, 1, TY_GAP)) return; await this.call(f, 'in_ty'); }
   async save() { await this.kho.put('s', this.s); }
-  pubOf() { const s = this.s; const on = this.now() - (s.seen || 0) < ON_MS; return { name: s.name, lv: s.lv, rk: s.rk || 0, av: s.av, ...deo(s), s: s.s || null, cs: s.cs || null, on, seen: s.seen || 0, act: (s.act || []).filter(x => x.k !== 'g' || x.v >= PLAY_MIN), room: on && s.room ? s.room : null, g: on && s.g ? s.g : null, w: this.canWatch() ? 1 : 0 }; }
+  // đang nối phòng xem thì chỗ đang chơi lấy ngay từ đó, khỏi chờ nhịp báo 20 giây
+  pubOf() { const s = this.s, noi = this.live && this.live.place(); const on = !!noi || this.now() - (s.seen || 0) < ON_MS; return { name: s.name, lv: s.lv, rk: s.rk || 0, av: s.av, ...deo(s), s: s.s || null, cs: s.cs || null, on, seen: s.seen || 0, act: (s.act || []).filter(x => x.k !== 'g' || x.v >= PLAY_MIN), room: on && s.room ? s.room : null, g: noi || (on && s.g ? s.g : null), w: this.canWatch() ? 1 : 0 }; }
   canWatch() { return !!(this.live && !this.s.nw && this.live.place()); }
   // vé dùng một lần vào phòng xem của hộp này
   ticket(who) {
