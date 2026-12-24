@@ -25,7 +25,7 @@
  * Hộp gọi nhau (không ra ngoài): in_req, in_ok, in_no, in_rm, in_inv, in_pub, in_msg, in_rd, in_ty, in_re, in_un, in_watch, in_bye
  */
 import { forgetRank } from './rank.js';
-import ECO from '../../poker/core/economy.js';
+import ECO from '../../chung/core/economy.js';
 import { goiSo, cheDo } from './so.js';
 import { loc, tenSach } from './loc-tu.js';
 import { Live, placeOf, MAX_VIEW, KICK_MS } from './live.js';

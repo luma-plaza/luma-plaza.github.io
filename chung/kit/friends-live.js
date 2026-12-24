@@ -26,7 +26,7 @@
       '#flBanner button.go{width:auto;min-width:56px;padding:0 8px;font:800 17px/1 "Be Vietnam Pro",sans-serif}#flBanner.inv small{color:#4fe08a}#flBanner svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}';
     document.head.appendChild(s);
   }
-  var GN = { blocks: 'LUMA BLOCKS', reef: 'LUMA REEF', swim: 'LUMA SWIM', poker: 'LUMA CARD', bonbon: 'LUMA BONBON', slice: 'LUMA SLICE', roe: 'LUMA ROE' }, PG = (location.pathname.match(/\/(fish|blocks|swim|poker|bonbon|slice|roe)\//) || [])[1] || 'plaza';
+  var GN = { blocks: 'LUMA BLOCKS', reef: 'LUMA REEF', swim: 'LUMA SWIM', poker: 'LUMA CARD', bonbon: 'LUMA BONBON', slice: 'LUMA SLICE', roe: 'LUMA ROE' }, PG = document.documentElement.getAttribute('data-app') === 'card' ? 'poker' : (location.pathname.match(/\/(fish|blocks|swim|poker|bonbon|slice|roe)\//) || [])[1] || 'plaza';
   if (PG === 'fish') PG = 'reef';
   function T(x) { return window.LpT ? LpT(x) : x; }
   // LUMA World (mọi trang ngoài /poker/) không biết bàn bài: bạn đang ở LUMA CARD chỉ hiện đang online, lời rủ sang đó bỏ qua, huy hiệu cạnh ảnh là cấp Plaza

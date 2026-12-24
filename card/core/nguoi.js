@@ -9,7 +9,7 @@
  * Sếp 22/12: bạn bè phải tin là người thật. Không chỉnh bộ bài, bot vẫn chỉ thấy Table.view của mình.
  */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./names.js'));
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('../../chung/core/names.js'));
   else root.LP_NGUOI = factory(root.LP_NAMES);
 })(typeof self !== 'undefined' ? self : this, function (NAMES) {
   'use strict';

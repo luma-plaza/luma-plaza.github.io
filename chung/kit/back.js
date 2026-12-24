@@ -10,7 +10,7 @@
   'use strict';
   var N = 12, H = window.history, EMBED = window.top !== window, extra = [], depth = 0, skip = null, leaving = false, armed = 0, up = 0;
   var $ = function (id) { return document.getElementById(id); };
-  var game = (location.pathname.match(/\/(fish|blocks|swim|poker|bonbon|slice|roe|pho|sanh3d|xem(?=\.html))(\/|\.html)/) || [])[1] || 'plaza';
+  var game = document.documentElement.getAttribute('data-app') === 'card' ? 'poker' : (location.pathname.match(/\/(fish|blocks|swim|poker|bonbon|slice|roe|pho|sanh3d|xem(?=\.html))(\/|\.html)/) || [])[1] || 'plaza';
 
   function vis(el) {
     if (!el || !el.isConnected || el.closest('[hidden]')) return false;

@@ -91,7 +91,7 @@ await t('hai app: ví có từ trước giữ nguyên; thưởng rank cũ còn V
   const x = [{ wk: '2026-12-21', chips: 2000, gold: 3 }]; grantRank(w, x, 1000); grantRank(w, x, 1000); if (w.chips !== 1000 + 2000 + 9000 || w.gold !== 50) throw new Error(w.chips + '/' + w.gold);
 });
 await t('shop: mua món giá Chip trừ chip, món nổi bật giảm giá, mua bộ trừ đúng', async()=>{
-  const ECO = (await import('../poker/core/economy.js')).default, T = Date.UTC(2026, 11, 22, 12);
+  const ECO = (await import('../chung/core/economy.js')).default, T = Date.UTC(2026, 11, 22, 12);
   const w = freshWallet(T); w.chips = 100000; w.gold = 5000;
   const r1 = buyCosmetic(w, 'felt-moss', T); if (!r1.ok || w.chips !== 60000 || w.gold !== 5000) throw new Error('chip item');
   w.chips = 5e6; const f = ECO.featured('2026-12-22')[0], g0 = w.chips, r2 = buyCosmetic(w, f, T);
@@ -103,7 +103,7 @@ await t('shop: mua món giá Chip trừ chip, món nổi bật giảm giá, mua 
   w.chips = 10; const r5 = buyCosmetic(w, 'back-jade', T); if (r5.ok || w.chips !== 10) throw new Error('chip short');
 });
 await t('sổ đồ đã mua: mua lại không trừ lần hai, máy khác nhận đủ đồ, quà một lần', async()=>{
-  const { takeGift } = await import('./src/wallet.js'), ECO = (await import('../poker/core/economy.js')).default, T = Date.UTC(2026, 11, 22, 12);
+  const { takeGift } = await import('./src/wallet.js'), ECO = (await import('../chung/core/economy.js')).default, T = Date.UTC(2026, 11, 22, 12);
   const w = freshWallet(T); w.gold = 1000;
   const a = buyCosmetic(w, 'nhac-card', T); if (!a.ok || w.gold !== 968 || !a.own.includes('nhac-card')) throw new Error('giá ra mắt ' + w.gold);
   const b = buyCosmetic(w, 'nhac-card', T); if (!b.ok || !b.had || w.gold !== 968) throw new Error('trừ hai lần');

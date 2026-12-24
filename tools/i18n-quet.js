@@ -7,13 +7,13 @@
 const fs = require('fs'), path = require('path');
 const acorn = require('acorn'), walk = require('acorn-walk');
 process.stdout.reconfigure && process.stdout.reconfigure({ encoding: 'utf8' });
-const ROOT = path.join(__dirname, '..');
+const ROOT = path.join(__dirname, '..'), D2 = require('./duong.js');
 const VN = /[àáảãạăắằẳẵặâấầẩẫậđèéẻẽẹêếềểễệìíỉĩịòóỏõọôốồổỗộơớờởỡợùúủũụưứừửữựỳýỷỹỵ]/i;
 
 // khu → tệp nguồn + từ điển. Mọi khu đều dùng kèm kit/lang/en-chung.js.
 const KHU = {
   chung: { src: ['kit/*.js', 'xem.html', 'server/src/*.js', 'plaza/webbar.js'], dict: 'kit/lang/en-chung.js', bo: [/^server\/src\/(admin|so|loc-tu)\.js$/] /* chỉ trang quản trị thấy; loc-tu là danh sách từ tục, không hiện ra */ },
-  plaza: { src: ['index.html', 'cai-dat.html', 'privacy.html', 'plaza/*.js', 'core/*.js', 'sanh3d/index.html', 'sanh3d/*.js'], dict: 'kit/lang/en-plaza.js', bo: [/^plaza\/webbar\.js$/] /* thanh web dùng chung → khu chung */ },
+  plaza: { src: ['index.html', 'cai-dat.html', 'privacy.html', 'plaza/*.js', 'core/plaza.js', 'sanh3d/index.html', 'sanh3d/*.js'], dict: 'kit/lang/en-plaza.js', bo: [/^plaza\/webbar\.js$/] /* thanh web dùng chung → khu chung */ },
   'poker-ui': { src: ['poker/index.html', 'poker/privacy.html', 'poker/kit/*.js', 'poker/core/{cards,table,modes,economy,rank}.js', 'poker/game/{app,chat,depth,extra,extra2,friends,fx,hoso,mini,nem,nguoi-ban,online,pwa,rank,shop,skin,touch}.js'], dict: 'poker/lang/en-ui.js' },
   'poker-dai': { src: ['poker/core/{coach,aitool,tinhhuong,hd,bot,equity}.js', 'poker/game/{thay,tinhhuong,vang}.js'], dict: 'poker/lang/en-dai.js', kem: ['poker/lang/en-ui.js'] },
   blocks: { src: ['blocks/index.html', 'blocks/core/*.js', 'blocks/game/*.js'], dict: 'blocks/lang/en.js' },
@@ -30,9 +30,8 @@ function glob(p) {
   const m = p.match(/^(.*?)([^/]*)$/), dir = m[1], pat = m[2];
   const alts = pat.match(/^\{(.+)\}(\..+)$/);
   const re = alts ? new RegExp('^(' + alts[1].split(',').join('|') + ')' + alts[2].replace('.', '\\.') + '$') : new RegExp('^' + pat.replace(/\./g, '\\.').replace(/\*/g, '.*') + '$');
-  const full = path.join(ROOT, dir);
-  if (!fs.existsSync(full)) return [];
-  return fs.readdirSync(full).filter(f => re.test(f)).map(f => dir + f).filter(f => !BO.some(b => b.test(f)));
+  const ten = new Set(D2.lop(dir + '_', 'goc').map(x => path.join(ROOT, x.slice(0, -1))).filter(fs.existsSync).flatMap(d => fs.readdirSync(d)));
+  return [...ten].sort().filter(f => re.test(f)).map(f => dir + f).filter(f => !BO.some(b => b.test(f)));
 }
 const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', middot: '·', rsaquo: '›', lsaquo: '‹', hellip: '…', ndash: '–', mdash: '—' };
 const deent = s => s.replace(/&(#x?[0-9a-f]+|\w+);/gi, (a, e) => e[0] === '#' ? String.fromCodePoint(e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : +e.slice(1)) : ENT[e] !== undefined ? ENT[e] : a);
@@ -103,7 +102,7 @@ function fromHtml(html, file, out) {
 function scan(spec) {
   const out = new Map();
   spec.src.flatMap(glob).filter(f => !(spec.bo || []).some(r => r.test(f))).forEach(f => {
-    const s = fs.readFileSync(path.join(ROOT, f), 'utf8');
+    const s = fs.readFileSync(D2.tep(f), 'utf8');
     if (f.endsWith('.html')) fromHtml(s, f, out); else fromJs(s, f, out);
   });
   return out;
@@ -113,7 +112,7 @@ function scan(spec) {
 function loadDict(files) {
   const D = new Map(), P = [];
   global.LpLang = { lang: 'en', add(o) { for (const raw in o) { const v = o[raw]; if (typeof v !== 'string' || !v) continue; const k = norm(raw); if (/\{\d+\}/.test(k)) P.push(k); D.set(k, v); } } };
-  for (const f of files) { const p = path.join(ROOT, f); if (fs.existsSync(p)) { try { new Function(fs.readFileSync(p, 'utf8'))(); } catch (e) { console.error('! từ điển lỗi cú pháp:', f, e.message); process.exitCode = 1; } } }
+  for (const f of files) { const p = D2.tep(f); if (fs.existsSync(p)) { try { new Function(fs.readFileSync(p, 'utf8'))(); } catch (e) { console.error('! từ điển lỗi cú pháp:', f, e.message); process.exitCode = 1; } } }
   return { D, P };
 }
 

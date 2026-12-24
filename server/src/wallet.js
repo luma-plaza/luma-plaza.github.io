@@ -8,8 +8,8 @@
  *  - HAI APP (24/12/2026, docs/KE-HOACH-TACH-APP.md): LUMA World chỉ đụng Vàng, LUMA CARD chỉ đụng Chip, không đổi qua lại.
  *    Máy khách mới gửi kèm app: 'world' | 'card'; không có app là bản cũ, nhận cả hai loại. sG, sC: đã nhận số dư khách của Vàng, của Chip chưa.
  */
-import ECO from '../../poker/core/economy.js';
-import AI from '../../poker/core/aitool.js';
+import ECO from '../../chung/core/economy.js';
+import AI from '../../card/core/aitool.js';
 
 export const START_CHIPS = ECO.START_CHIPS;
 export const DAILY_CAP_CHIPS = 100000000;

@@ -15,14 +15,14 @@
  * Không có tặng/chuyển chip ngoài ván bài. Bot có chip riêng của bàn (hết thì tự mua lại).
  */
 import { loc, tenSach } from './loc-tu.js';
-import TB from '../../poker/core/table.js';
-import BOT from '../../poker/core/bot.js';
-import K from '../../poker/core/cards.js';
-import NAMES from '../../poker/core/names.js';
-import NG from '../../poker/core/nguoi.js';
-import RK from '../../poker/core/rank.js';
-import MD from '../../poker/core/modes.js';
-import ECO from '../../poker/core/economy.js';
+import TB from '../../card/core/table.js';
+import BOT from '../../card/core/bot.js';
+import K from '../../card/core/cards.js';
+import NAMES from '../../chung/core/names.js';
+import NG from '../../card/core/nguoi.js';
+import RK from '../../chung/core/rank.js';
+import MD from '../../card/core/modes.js';
+import ECO from '../../chung/core/economy.js';
 const THROW_IDS = ['rose', 'tomato', 'egg', 'kiss', 'beer', 'champagne', 'bomb', 'cake']; // khớp ECO.THROW
 
 export const TURN_MS = 20000, DROP_MS = 6000, DROP_MOI_MS = 12000, MOI_MS = 30000, VE_MS = 8000, THEM_MS = 15000, THEM_LAN = 3, TIP_MS = 3000, BETWEEN_MS = 4000, GONE_MS = 120000, SEATS = MD.SEATS;

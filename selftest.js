@@ -1,8 +1,9 @@
 /* LUMA WORLD — tự kiểm tra lõi & tính toàn vẹn tệp (chạy bằng Node: node selftest.js) */
 'use strict';
+const D = require('./tools/duong.js');   // tệp của trang nằm ở world/, card/, chung/
 const fs = require('fs');
 const path = require('path');
-const C = require('./core/plaza.js');
+const C = require(D.tep('core/plaza.js'));
 
 let pass = 0, fail = 0;
 function test(name, fn) {
@@ -26,10 +27,10 @@ test('đường dẫn mở Hồ Cá dùng đường dẫn tương đối chung 1
   eq(C.resolveUrl(fish, true), 'fish/index.html');
   eq(C.resolveUrl(blocks, true), 'blocks/index.html');
   eq(C.resolveUrl(swim, true), 'swim/index.html'); eq(C.resolveUrl(C.gameById('slice'), true), 'slice/index.html');
-  if (!fs.existsSync(path.join(__dirname, 'fish', 'index.html'))) throw new Error('thiếu fish/index.html');
-  if (!fs.existsSync(path.join(__dirname, 'blocks', 'index.html'))) throw new Error('thiếu blocks/index.html');
-  if (!fs.existsSync(path.join(__dirname, 'swim', 'index.html'))) throw new Error('thiếu swim/index.html');
-  if (!fs.existsSync(path.join(__dirname, 'server', 'wrangler.toml'))) throw new Error('thiếu server/wrangler.toml');
+  if (!fs.existsSync(D.tep('fish/index.html'))) throw new Error('thiếu fish/index.html');
+  if (!fs.existsSync(D.tep('blocks/index.html'))) throw new Error('thiếu blocks/index.html');
+  if (!fs.existsSync(D.tep('swim/index.html'))) throw new Error('thiếu swim/index.html');
+  if (!fs.existsSync(D.tep('server/wrangler.toml'))) throw new Error('thiếu server/wrangler.toml');
 });
 
 test('điểm danh theo lịch tháng, điểm danh bù, mốc tháng và sang tháng mới', () => {
@@ -74,17 +75,17 @@ test('định dạng số fmt khớp chuẩn K/M/B', () => {
 });
 
 test('mọi tệp khai báo trong sw.js đều tồn tại thật', () => {
-  const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
+  const sw = fs.readFileSync(D.tep('sw.js'), 'utf8');
   const m = sw.match(/const CORE = \[([\s\S]*?)\];/);
   if (!m) throw new Error('không thấy CORE');
   const files = [...m[1].matchAll(/'([^']+)'/g)].map(x => x[1]).filter(f => f !== './');
   files.forEach(f => {
-    if (!fs.existsSync(path.join(__dirname, f))) throw new Error('thiếu tệp ' + f);
+    if (!fs.existsSync(D.tep(f))) throw new Error('thiếu tệp ' + f);
   });
 });
 
 test('Nhiệm vụ chung: tiến độ ngày = số liệu hiện tại − ảnh chụp đầu ngày, nhận một lần, xong 3 và 5 việc có rương, thành tích đã nhận bên Poker cũ không trả lại', () => {
-  const Q = require('./kit/quests.js');
+  const Q = require(D.tep('kit/quests.js'));
   const mem = {}; const store = { getItem: k => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); } };
   store.setItem('lpQuests', JSON.stringify({ ach: { 'a-lv5': 1 } }));      // số liệu dưới đây đã đủ cấp Plaza 5
   store.setItem('lpBlocksState', JSON.stringify({ games: 10, lines: 200 }));
@@ -112,14 +113,14 @@ test('Nhiệm vụ chung: tiến độ ngày = số liệu hiện tại − ản
 });
 
 test('Nhiệm vụ ngày: 5 trong 6 game, xoay vòng đều, việc nào cũng có lượt ra', () => {
-  const Q = require('./kit/quests.js'), dem = {}; let max = 0;
+  const Q = require(D.tep('kit/quests.js')), dem = {}; let max = 0;
   for (let i = 0; i < 420; i++) { const d = Q.dailyOf(new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10)); eq(d.length, 5); eq(JSON.stringify(Q.dailyOf(new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10))), JSON.stringify(d), 'ổn định trong ngày'); eq(new Set(d.map(q => q.g)).size, 5); d.forEach(q => { dem[q.g] = (dem[q.g] || 0) + 1; dem[q.id] = 1; }); max = Math.max(max, d.reduce((a, q) => a + q.gold, 0)); }
   eq(!!Q.DAILY.poker, false); ['blocks', 'swim', 'reef', 'bonbon', 'slice', 'roe'].forEach(g => eq(dem[g], 350, g)); if (max > 15) throw new Error('quá nhiều Vàng: ' + max);
   Object.values(Q.DAILY).flat().forEach(q => eq(dem[q.id], 1, 'việc ' + q.id + ' không bao giờ ra'));
 });
 
 test('Nhiệm vụ chung: chấm đỏ "chưa xem" chỉ bật cho việc mới xong, mở xem là tắt, hồ sơ tính tổng tiến trình', () => {
-  const Q = require('./kit/quests.js');
+  const Q = require(D.tep('kit/quests.js'));
   const mem = {}; const store = { getItem: k => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); } };
   const day = '2026-12-21';
   store.setItem('lpBlocksState', JSON.stringify({ games: 0, lines: 0, best: 0 }));
@@ -135,7 +136,7 @@ test('Nhiệm vụ chung: chấm đỏ "chưa xem" chỉ bật cho việc mới 
 });
 
 test('Nhiệm vụ tuần, thưởng dồn khi quên nhận, nâng từ bản lưu cũ', () => {
-  const Q = require('./kit/quests.js'), mem = {}, store = { getItem: k => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); } }, set = (k, o) => store.setItem(k, JSON.stringify(o));
+  const Q = require(D.tep('kit/quests.js')), mem = {}, store = { getItem: k => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); } }, set = (k, o) => store.setItem(k, JSON.stringify(o));
   const choi = t => { set('lpWallet', { d: JSON.stringify({ stats: { hand: 200 * t, win: 60 * t, sd: 9 * t, allin: 9 * t, sng: 9 * t, sngTop: 9 * t, throw: 9 * t, coach: 9 * t, cat5: 9 * t } }) }); set('lpBlocksState', { games: 20 * t, lines: 300 * t }); set('lpSwimState', { games: 20 * t, pearls: 99 * t, dist: 2e4 * t }); set('lpFishState', { soldTotal: 9 * t, ordersDone: 9 * t }); set('lpVuaState', { van: 9 * t }); set('lpRanState', { wins: 9 * t }); set('lpBonbonState', { levels: {}, wins: 20 * t }); set('lpSliceState', { v: 2, van: 20 * t, qua: 900 * t }); set('lpRoeState', { games: 9 * t, no: 2000 * t, muc: 9 * t }); };
   choi(1); eq(Q.view(store, '2026-12-22').weekly.every(q => q.prog === 0), true, 'tính từ lúc chụp'); choi(2);
   let v = Q.view(store, '2026-12-22'); eq(v.done, 5); eq(v.moc.every(m => m.done), true); eq(v.weekly.length, 4); eq(v.weekly.filter(q => q.done).length, 3); eq(v.weekly[0].prog, 5); eq(v.daysLeft, 6);
@@ -156,7 +157,7 @@ test('Kho ngoại tuyến: bản cũ trả lời sau khi kho đã bị dọn th�
     const caches = { open: k => P(mo(k)), has: k => P(kho.has(k)), delete: k => P(kho.delete(k)), keys: () => P([...kho.keys()]), match: (r, o) => P(o && o.cacheName ? (kho.get(o.cacheName) || new Map()).get(r.url) : [...kho.values()].map(m => m.get(r.url)).find(Boolean)) };
     const PA = { all: () => P() }, res = { ok: true, type: 'basic', clone: () => 'bản sao' };
     const self = { addEventListener: (k, g) => { nghe[k] = g; }, skipWaiting: () => {}, clients: { claim: () => {} } };
-    const BAN = vm.runInNewContext(fs.readFileSync(path.join(__dirname, f), 'utf8') + ';BAN', { self, caches, Promise: PA, URL, setTimeout: g => { tre = g; }, location: { origin: 'https://a.b' }, fetch: () => P(res), Response: { error: () => 'lỗi' } });
+    const BAN = vm.runInNewContext(fs.readFileSync(D.tep(f), 'utf8') + ';BAN', { self, caches, Promise: PA, URL, setTimeout: g => { tre = g; }, location: { origin: 'https://a.b' }, fetch: () => P(res), Response: { error: () => 'lỗi' } });
     const xin = (u, mode) => { let ra; nghe.fetch({ request: { url: 'https://a.b/' + u, method: 'GET', mode, headers: { has: () => false } }, respondWith: p => { p.then(v => { ra = v; }); }, waitUntil: () => {} }); return ra; };
     eq(xin('x/a.js'), res); eq(xin('x/a.webp'), res); eq([...kho.keys()].join(), '', f + ': kho đã bị dọn mà tạo lại');
     mo(BAN); xin('x/a.webp'); eq(kho.get(BAN).get('https://a.b/x/a.webp'), 'bản sao', f + ': còn kho thì vẫn lưu'); eq(xin('x/a.webp'), 'bản sao', f + ': đọc từ kho');
@@ -166,7 +167,7 @@ test('Kho ngoại tuyến: bản cũ trả lời sau khi kho đã bị dọn th�
 });
 
 test('Thành tựu mới: BONBON, sách cá, sổ Swim, bạn bè tính từ dữ liệu đã lưu', () => {
-  const Q = require('./kit/quests.js'), mem = {}, store = { getItem: k => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); } }, set = (k, o) => store.setItem(k, JSON.stringify(o)), day = '2026-12-22';
+  const Q = require(D.tep('kit/quests.js')), mem = {}, store = { getItem: k => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); } }, set = (k, o) => store.setItem(k, JSON.stringify(o)), day = '2026-12-22';
   const xong = d => Q.view(store, d || day).ach.filter(a => a.done).map(a => a.id).sort().join();
   eq(xong(), '', 'máy mới chưa có gì');
   eq(new Set(Q.ACH.map(a => a.id)).size, Q.ACH.length, 'mã không trùng');
@@ -179,15 +180,15 @@ test('Thành tựu mới: BONBON, sách cá, sổ Swim, bạn bè tính từ d�
 });
 
 test('Cấp Plaza: mọi game, mọi chế độ đều góp điểm; sang tháng mới không tụt', () => {
-  const Q = require('./kit/quests.js'), mem = {}, store = { getItem: k => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); } }, set = (k, o) => store.setItem(k, JSON.stringify(o)), diem = () => Q.level(store).pts;
-  const B = require('./blocks/core/tetris.js'), W = require('./swim/core/swim.js'), N = require('./bonbon/core/match3.js'), S = require('./slice/core/slice.js'), O = require('./roe/core/roe.js'), F = require('./fish/core/ran.js'), V = require('./fish/core/vua.js');
+  const Q = require(D.tep('kit/quests.js')), mem = {}, store = { getItem: k => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); } }, set = (k, o) => store.setItem(k, JSON.stringify(o)), diem = () => Q.level(store).pts;
+  const B = require(D.tep('blocks/core/tetris.js')), W = require(D.tep('swim/core/swim.js')), N = require(D.tep('bonbon/core/match3.js')), S = require(D.tep('slice/core/slice.js')), O = require(D.tep('roe/core/roe.js')), F = require(D.tep('fish/core/ran.js')), V = require(D.tep('fish/core/vua.js'));
   eq(diem(), 0); eq(Q.level(store).lv, 1);
   // khoảng 10 phút chơi mỗi chế độ (đi qua normalizeSave thật): điểm phải gần nhau, không chế độ nào bằng 0
   const luot = { blocks: ['lpBlocksState', B.normalizeSave({ games: 3, lines: 105 })], 'swim xa': ['lpSwimState', W.normalizeSave({ games: 6, dist: 14000 })], 'giữ rạn': ['lpRanState', F.docLuu({ games: 4, ha: 14 })], 'vua rạn': ['lpVuaState', V.docLuu({ van: 3, thang: 2 })],
     'bonbon màn': ['lpBonbonState', N.normalizeSave({ choi: 5 })], 'giờ vàng': ['lpBonbonState', N.normalizeSave({ gio: { n: 4 } })], 'hầm': ['lpBonbonState', N.normalizeSave({ ham: { n: 2.5 | 0 } })], 'tiệm': ['lpBonbonState', N.normalizeSave({ tiem: { n: 2 } })], 'đấu bếp': ['lpBonbonState', N.normalizeSave({ dau: { w: [1, 1, 0], l: [0, 1, 1] } })],
-    slice: ['lpSliceState', S.normalizeSave({ van: 2, qua: 1200 })], roe: ['lpRoeState', O.normalizeSave({ games: 3, no: 2790 })], 'bến câu': ['lpCauState', require('./pho/core/cau.js').docLuu({ ca: 26 })] };
+    slice: ['lpSliceState', S.normalizeSave({ van: 2, qua: 1200 })], roe: ['lpRoeState', O.normalizeSave({ games: 3, no: 2790 })], 'bến câu': ['lpCauState', require(D.tep('pho/core/cau.js')).docLuu({ ca: 26 })] };
   for (const [ten, [k, o]] of Object.entries(luot)) { set(k, o); const d = diem(); if (d < 12 || d > 28) throw new Error(ten + ': ' + d + ' điểm'); delete mem[k]; }
-  set('lpCanhState', require('./fish/core/canh.js').docLuu({ ngay: 4 })); eq(diem(), 12, 'Bể Cảnh: 3 điểm mỗi ngày có chăm'); delete mem.lpCanhState;
+  set('lpCanhState', require(D.tep('fish/core/canh.js')).docLuu({ ngay: 4 })); eq(diem(), 12, 'Bể Cảnh: 3 điểm mỗi ngày có chăm'); delete mem.lpCanhState;
   set('lpFishState', { soldTotal: 3, ordersDone: 1 }); eq(diem(), 5); delete mem.lpFishState;
   set('lpBonbonState', { levels: { L1: 3, L2: 1 } }); eq(diem(), 8, 'bản lưu cũ tính theo màn đã qua'); set('lpBonbonState', N.normalizeSave({ levels: { L1: 3, L2: 1 } })); eq(diem(), 8, 'mở game một lần điểm không đổi'); delete mem.lpBonbonState;
   // điểm danh cộng dồn qua tháng, kể cả tháng có ít ngày hơn
@@ -198,9 +199,9 @@ test('Cấp Plaza: mọi game, mọi chế độ đều góp điểm; sang thán
 });
 
 test('Chế độ mới: thành tựu đọc đúng bản lưu thật của từng game, Thử thách ngày chỉ tính lượt chơi hôm nay', () => {
-  const Q = require('./kit/quests.js'), mem = {}, store = { getItem: k => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); } }, set = (k, o) => store.setItem(k, JSON.stringify(o)), day = '2026-12-22';
+  const Q = require(D.tep('kit/quests.js')), mem = {}, store = { getItem: k => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); } }, set = (k, o) => store.setItem(k, JSON.stringify(o)), day = '2026-12-22';
   const co = id => Q.view(store, day).ach.find(a => a.id === id).done, dat = (k, o, ids) => { ids.forEach(i => eq(co(i), false, i + ' chưa')); set(k, o); ids.forEach(i => eq(co(i), true, i)); };
-  const B = require('./blocks/core/tetris.js'), W = require('./swim/core/swim.js'), N = require('./bonbon/core/match3.js'), S = require('./slice/core/slice.js'), O = require('./roe/core/roe.js'), F = require('./fish/core/ran.js');       // đi qua normalizeSave thật: đổi tên khóa trong game là hỏng bài này
+  const B = require(D.tep('blocks/core/tetris.js')), W = require(D.tep('swim/core/swim.js')), N = require(D.tep('bonbon/core/match3.js')), S = require(D.tep('slice/core/slice.js')), O = require(D.tep('roe/core/roe.js')), F = require(D.tep('fish/core/ran.js'));       // đi qua normalizeSave thật: đổi tên khóa trong game là hỏng bài này
   dat('lpBlocksState', B.normalizeSave({ vs: { w: [15, 4, 1] }, duel: { w: 1 }, records: { ultra: 20000 } }), ['a-bult', 'a-bvs20', 'a-bduel']);
   dat('lpSwimState', W.normalizeSave({ dua: { thang: [0, 0, 1], tran: 3 }, nr: 37500 }), ['a-sdua1', 'a-sdua3', 'a-snr']);
   const cd = {}; for (let i = 0; i < 60; i++) cd['k' + (1 + Math.floor(i / 10)) + '-' + String(i % 10 + 1).padStart(2, '0')] = 1;
@@ -217,7 +218,7 @@ test('Chế độ mới: thành tựu đọc đúng bản lưu thật của từ
 });
 
 test('Hành trình tân thủ: đủ game, việc của game không nạp guide.js đọc từ bản lưu; ai đã nhận hết bộ cũ thì không bật lại', () => {
-  const vm = require('vm'), fs = require('fs'), path = require('path'), ma = fs.readFileSync(path.join(__dirname, 'kit/guide.js'), 'utf8');
+  const vm = require('vm'), fs = require('fs'), path = require('path'), ma = fs.readFileSync(D.tep('kit/guide.js'), 'utf8');
   const mo = d => { const c = { localStorage: { getItem: k => (k in d ? d[k] : null), setItem: (k, v) => { d[k] = String(v); } }, location: { pathname: '/index.html' }, document: { dispatchEvent() {}, addEventListener() {} }, CustomEvent: function () {}, setTimeout() {}, clearInterval() {}, removeEventListener() {} }; c.window = c; vm.runInNewContext(ma, c); return c.LumaGuide; };
   const G = mo({}); eq(G.TASKS.some(t => t.id === 'card'), false); eq(['blocks', 'swim', 'reef', 'bonbon', 'slice', 'roe'].every(g => G.TASKS.some(t => t.id === g)), true); eq(G.TASKS.reduce((a, t) => a + t.gold, 0) + G.BONUS, 12); eq(G.isDone('slice'), false); eq(G.claim('slice'), 0);
   const H = mo({ lpSliceState: JSON.stringify({ van: 1 }) }); eq(H.isDone('slice'), true); eq(H.isDone('roe'), false); eq(H.claim('slice'), 1); eq(H.claim('slice'), 0);
@@ -229,7 +230,7 @@ const khoMoi = () => { const mem = {}; return { mem, getItem: k => (k in mem ? m
 const viCard = (stats, extra) => JSON.stringify({ d: JSON.stringify(Object.assign({ stats }, extra || {})) });
 
 test('Vòng quay và rương chỉ ra Vàng, trung bình một lượt không tăng quá 10% so với phần Vàng cũ', () => {
-  const src = fs.readFileSync(path.join(__dirname, 'plaza', 'plaza.js'), 'utf8');
+  const src = fs.readFileSync(D.tep('plaza/plaza.js'), 'utf8');
   const quay = new Function('return ' + src.match(/const EV_SPIN_PRIZES = (\[[\s\S]*?\]);/)[1])();
   eq(quay.length, 6); quay.forEach(p => { eq(p.gold > 0, true); eq(p.label, '+' + p.gold + ' Vàng'); eq('chip' in p, false); });
   const tbQuay = quay.reduce((a, p) => a + p.gold * p.w, 0) / quay.reduce((a, p) => a + p.w, 0);
@@ -243,7 +244,7 @@ test('Vòng quay và rương chỉ ra Vàng, trung bình một lượt không t�
 });
 
 test('Tách app: việc Card đã xong mà chưa nhận thì trả Vàng một lần; đã nhận rồi thì không trả lại', () => {
-  const Q = require('./kit/quests.js'), day = '2026-12-24', goc = Q.stats(khoMoi()), s = khoMoi();
+  const Q = require(D.tep('kit/quests.js')), day = '2026-12-24', goc = Q.stats(khoMoi()), s = khoMoi();
   s.setItem('lpWallet', viCard({ hand: 200, win: 60, sd: 9, allin: 9, sng: 9, sngTop: 9, throw: 9, coach: 9, cat5: 9, bluff: 3 }, { main: { i: 2 }, side: { claimed: { 'a-hands100': 1 } } }));
   s.setItem('lpRank', JSON.stringify({ st: { r: 14, best: 12 } }));
   s.setItem('lpQuests', JSON.stringify({ day, base: goc, claimed: {}, wday: day, wbase: Object.assign({}, goc), wclaimed: {}, ach: { 'a-p4': 1 } }));
@@ -261,7 +262,7 @@ test('Tách app: việc Card đã xong mà chưa nhận thì trả Vàng một l
 });
 
 test('Tách app: cấp Plaza giữ nguyên khi nâng cấp, chơi thêm Card không tăng cấp', () => {
-  const Q = require('./kit/quests.js'), s = khoMoi();
+  const Q = require(D.tep('kit/quests.js')), s = khoMoi();
   s.setItem('lpWallet', viCard({ hand: 500 })); s.setItem('lpBlocksState', JSON.stringify({ games: 7, lines: 30 }));
   const truoc = Q.capCua(500 + 7 + 3).lv;                   // bản cũ: 1 ván Card = 1 điểm, cộng điểm Blocks
   eq(Q.level(s).lv, truoc); eq(Q.level(s).pts, 510); eq(JSON.parse(s.getItem('lpQuests')).pk, 500);
@@ -271,7 +272,7 @@ test('Tách app: cấp Plaza giữ nguyên khi nâng cấp, chơi thêm Card kh�
 });
 
 test('Điểm danh bù: mỗi 5 nhiệm vụ ngày xong trong tháng thêm 1 lượt, lượt đã dùng giữ nguyên', () => {
-  const Q = require('./kit/quests.js'), s = khoMoi(), xong = d => { const o = JSON.parse(s.getItem('lpQuests')); Q.dailyOf(d).forEach(q => { o.base[q.k] = -999999; }); s.setItem('lpQuests', JSON.stringify(o)); };
+  const Q = require(D.tep('kit/quests.js')), s = khoMoi(), xong = d => { const o = JSON.parse(s.getItem('lpQuests')); Q.dailyOf(d).forEach(q => { o.base[q.k] = -999999; }); s.setItem('lpQuests', JSON.stringify(o)); };
   eq(C.MAKEUP_QUESTS_PER, 5); eq(Q.monthDone(s, '2026-12-10'), 0);
   xong('2026-12-10'); eq(Q.monthDone(s, '2026-12-10'), 5, 'việc hôm nay tính ngay');
   Q.snap(s, '2026-12-11'); eq(Q.monthDone(s, '2026-12-11'), 5, 'sang ngày vẫn giữ');
@@ -297,7 +298,7 @@ test('Không dùng dải màu cắt theo chữ (background-clip:text): một s�
 });
 
 test('Hỏi tuổi: đúng ranh giới 13 và 18 xếp xuống nhóm nhỏ hơn; min 13 và 18', () => {
-  const T = require('./kit/tuoi.js');
+  const T = require(D.tep('kit/tuoi.js'));
   eq([14, 13, 12, 0].map(t => T.xep(2026 - t, 2026)).join(), 'thieu,nho,nho,nho');
   eq([17, 18, 19, 90].map(t => T.xep(2026 - t, 2026)).join(), 'thieu,thieu,lon,lon');
   eq([T.xep(2027, 2026), T.xep(1900, 2026), T.xep(0, 2026), T.xep(NaN, 2026), T.xep('2000', 2026)].join('|'), '||||');

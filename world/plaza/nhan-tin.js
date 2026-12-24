@@ -7,7 +7,7 @@
   const EM = ['❤️', '👏', '😂', '🔥', '😮', '👍'], QUICK = ['Chào bạn 👋', 'Vào chơi không?', 'Đợi mình chút', 'Hay quá!', 'GG', '👍'];
   const GAMES = [['blocks', 'LUMA BLOCKS'], ['bonbon', 'LUMA BONBON'], ['swim', 'LUMA SWIM'], ['reef', 'LUMA REEF'], ['slice', 'LUMA SLICE'], ['roe', 'LUMA ROE'], ['poker', 'LUMA CARD']], GN = Object.fromEntries(GAMES);
   const GAP = 5 * 60000, KEY = 'lpDm', STK = new URL('../img/stk/', document.currentScript.src).href;
-  // nhãn dán và bong bóng mua ở Shop Plaza (danh mục: poker/core/economy.js). Mã lạ thì coi như tin thường
+  // nhãn dán và bong bóng mua ở Shop Plaza (danh mục: core/economy.js). Mã lạ thì coi như tin thường
   const stkOf = m => window.LP_ECO && LP_ECO.sticker(m.stk), bbOf = m => window.LP_ECO && !m.d && !m.g && !stkOf(m) && LP_ECO.bubble(m.bb) || '';
   const viToi = () => window.LP_ECO ? LP_ECO.unpack(localStorage.getItem('lpWallet') || 'null') : null;
   const nhanCo = () => { const w = viToi(); return w ? Object.keys(LP_ECO.STICKER).filter(k => LP_ECO.owns(w, LP_ECO.STICKER[k].pack)) : []; };

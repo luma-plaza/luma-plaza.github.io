@@ -1,5 +1,5 @@
 /* Kiểm luật Rank: node poker/selftest-rank.js */
-const R = require('./core/rank.js'); let bad = 0, n = 0;
+const R = require('../chung/core/rank.js'); let bad = 0, n = 0;
 const ok = (c, t, x) => { n++; if (!c) { bad++; console.log('FAIL ' + t, x === undefined ? '' : x); } };
 const mon = Date.parse('2026-12-28T00:00:00+07:00'), H = 3600e3, D = 24 * H, e = (o, t) => Object.assign({ t: t || mon + H, m: 'h', b: 0, c: 4 }, o);
 ok(R.week(mon) === '2026-12-28' && R.week(mon - 1) === '2026-12-21' && R.week(mon + 7 * D - 1) === '2026-12-28', 'tuần đổi đúng 00:00 thứ Hai giờ Việt Nam');
@@ -28,10 +28,10 @@ ok([20, 17, 16, 13, 12, 9, 8, 5, 4, 1].map(R.tier).join('') === '0011223344' && 
   ok(bd.length === 50 && bd[0].id === 'a' && bd.every((x, i) => x.pos === i + 1), 'bảng luôn đủ 50, xếp đúng'); const s = R.slice(bd, 'a'); ok(s[0].me === 1 && !('id' in s[0]) && s.filter(x => x.me).length === 1, 'bảng gửi đi không lộ mã người chơi');
   const big = R.board(wk, 7, Array.from({ length: 500 }, (_, i) => ({ id: 'u' + i, name: 'N' + i, av: 'p1', p: i })), mon + D); ok(big.length === 500 && R.slice(big, 'u200').length < 70 && R.slice(big, 'u200').some(x => x.me), '500 người thật: hết người lấp, chỉ gửi phần cần xem'); }
 { const s = R.fresh(12, mon + H); ok(R.frames(s).length === 0, 'chưa có tuần nào đủ ván: chưa có khung thưởng'); s.n = 40; R.roll(s, { pos: 1, n: 50 }, mon + 7 * D); ok(R.frames(s).join() === 'frame-rk0,frame-rk1,frame-rk2', 'lên rank 11: có khung Đồng, Bạc, Vàng', R.frames(s)); }
-{ const E = require('./core/economy.js'), w = E.fresh(); ok([0, 1, 2, 3, 4].every(t => E.item('frame-rk' + t) && E.buy(w, 'frame-rk' + t) !== null), 'khung thưởng không mua được');
+{ const E = require('../chung/core/economy.js'), w = E.fresh(); ok([0, 1, 2, 3, 4].every(t => E.item('frame-rk' + t) && E.buy(w, 'frame-rk' + t) !== null), 'khung thưởng không mua được');
   w.owned['frame-rk0'] = 1; E.equip(w, 'frame-rk0'); w.owned['frame-champ'] = Date.now() + 60000; ok(E.equip(w, 'frame-champ') === null && E.unpack(E.pack(w)).eq.frame === 'frame-champ', 'khung Quán quân: đeo được trong tuần');
   w.owned['frame-champ'] = Date.now() - 1; ok(!E.owns(w, 'frame-champ') && E.unpack(E.pack(w)).eq.frame === 'frame-rk0', 'hết tuần: trả khung Quán quân, đeo lại khung cũ'); }
-{ const E = require('./core/economy.js'), w = E.fresh(); ok(E.frameOf(w, 20) === 'frame-rk0' && E.frameOf(w, 17) === 'frame-rk0' && E.frameOf(w, 16) === 'frame-rk1' && E.frameOf(w, 9) === 'frame-rk2' && E.frameOf(w, 5) === 'frame-rk3' && E.frameOf(w, 1) === 'frame-rk4' && E.frameOf(w) === 'frame-rk0', 'khung mặc định đi theo bậc của rank');
+{ const E = require('../chung/core/economy.js'), w = E.fresh(); ok(E.frameOf(w, 20) === 'frame-rk0' && E.frameOf(w, 17) === 'frame-rk0' && E.frameOf(w, 16) === 'frame-rk1' && E.frameOf(w, 9) === 'frame-rk2' && E.frameOf(w, 5) === 'frame-rk3' && E.frameOf(w, 1) === 'frame-rk4' && E.frameOf(w) === 'frame-rk0', 'khung mặc định đi theo bậc của rank');
   w.owned['frame-champ'] = Date.now() + 60000; ok(E.frameOf(w, 1) === 'frame-champ', 'đang là Quán quân: khung Quán quân'); w.owned['frame-champ'] = 1; ok(E.frameOf(w, 1) === 'frame-rk4', 'hết tuần Quán quân: về khung theo rank');
   w.gold = 120; ok(E.buy(w, 'frame-gold') === null && E.equip(w, 'frame-gold') === null && E.frameOf(w, 1) === 'frame-gold', 'đeo khung mua thì hiện khung mua'); E.equip(w, 'frame-none'); ok(E.frameOf(w, 1) === '' && E.unpack(E.pack(w)).eq.frame === 'frame-none', 'chọn không khung thì giữ nguyên');
   const cu = E.fresh(); delete cu.frRk; cu.eq.frame = 'frame-none'; ok(E.unpack(E.pack(cu)).eq.frame === 'frame-rank', 'ví cũ không khung: chuyển sang khung theo rank một lần'); cu.eq.frame = 'frame-gold'; cu.owned['frame-gold'] = 1; ok(E.unpack(E.pack(cu)).eq.frame === 'frame-gold', 'ví cũ đang đeo khung mua: giữ nguyên'); }

@@ -7,7 +7,7 @@
  * Ván với người máy chơi trên máy khách nên máy chủ chỉ chặn điểm phi lý (trần mỗi ván, 150 ván một ngày, nhịp chơi), không chứng minh được là thật.
  */
 import { tenSach } from './loc-tu.js';
-import R from '../../poker/core/rank.js';
+import R from '../../chung/core/rank.js';
 import { readSessionToken } from './vault.js';
 
 const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>&"]/g, '').trim().slice(0, n);

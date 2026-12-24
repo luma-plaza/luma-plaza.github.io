@@ -7,7 +7,7 @@
   if (window.LumaXem || window.top !== window) return;
   var API = LumaMay.api;
   var CHU = ((document.currentScript || {}).src || '').replace(/kit\/cau\.js.*$/, 'fonts/bevietnam-');      // Sảnh 3D không nạp kit.css nên tự khai phông
-  var G = (location.pathname.match(/\/(fish|blocks|swim|poker|bonbon|slice|roe)\//) || [])[1] || '', dau = true, luc = 0;
+  var G = document.documentElement.getAttribute('data-app') === 'card' ? 'poker' : (location.pathname.match(/\/(fish|blocks|swim|poker|bonbon|slice|roe)\//) || [])[1] || '', dau = true, luc = 0;
   var TEN = { fish: 'LUMA REEF', blocks: 'LUMA BLOCKS', swim: 'LUMA SWIM', poker: 'LUMA CARD', bonbon: 'LUMA BONBON', slice: 'LUMA SLICE', roe: 'LUMA ROE' };
   function T(x) { return window.LpT ? LpT(x) : x; }
   function the(l, c, x) { var e = document.createElement(l); if (c) e.className = c; if (x != null) e.textContent = x; return e; }

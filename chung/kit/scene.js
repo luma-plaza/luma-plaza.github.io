@@ -14,7 +14,7 @@
   if (window.top !== window) { window.LumaScene = { go: function (u) { location.href = u; }, prep: function () {}, wait: function () {}, opened: function (f) { f(); } }; return; }   // bảng Plaza nhúng trong Sảnh 3D
   var KEY = 'lpScene', COVER = 520, OPEN = 720, root = document.documentElement, W = 0, H = 0, D = 1, cur = null, ready = null, busy = false, seq = 0, phong = 0;
   var BASE = (function () { try { return new URL('../', document.currentScript.src).href; } catch (e) { return '../'; } })();
-  var LOGO = { swim: 'swim/img/logo.webp', fish: 'fish/img/logo.webp', poker: 'poker/img/logo.webp', blocks: 'blocks/img/logo.webp', bonbon: 'bonbon/img/logo.webp', slice: 'slice/img/logo.webp', roe: 'roe/img/logo.webp', plaza: 'img/logo-world.webp' };
+  var LOGO = { swim: 'swim/img/logo.webp', fish: 'fish/img/logo.webp', poker: 'img/logo.webp', blocks: 'blocks/img/logo.webp', bonbon: 'bonbon/img/logo.webp', slice: 'slice/img/logo.webp', roe: 'roe/img/logo.webp', plaza: 'img/logo-world.webp' };
   var MAT = { swim: 'water', fish: 'water', poker: 'cards', blocks: 'blocks', bonbon: 'candy', slice: 'chem', roe: 'water', plaza: 'doors' };
   var NEN = { water: '#0a4a70', cards: '#1c0a28', blocks: '#1b1440', candy: '#3a180e', chem: '#160d08', doors: '#120e28' };
   var IO = 'cubic-bezier(.65,0,.35,1)', RA = 'cubic-bezier(.22,1,.36,1)', VAO = 'cubic-bezier(.5,0,.75,.4)';

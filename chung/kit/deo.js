@@ -3,7 +3,7 @@
  *   LumaDeo.khung(fr, rk)    → địa chỉ hình khung, '' là để trơn (rk: rank ở Card, cấp Plaza ở World) · LumaDeo.vong(fr, rk) → thẻ <img> đặt bên trong ô ảnh tròn
  *   LumaDeo.the(cd)          → địa chỉ hình thẻ tên · LumaDeo.nen(cd) → thuộc tính class/style cho dòng hoặc đầu hồ sơ có thẻ làm nền
  *   LumaDeo.hieu(tt)         → dòng danh hiệu dưới tên, '' là không có
- * Danh mục và luật: poker/core/economy.js (LP_ECO), nạp trước tệp này. */
+ * Danh mục và luật: core/economy.js (LP_ECO), nạp trước tệp này. */
 (function () {
   'use strict';
   const ECO = window.LP_ECO, GOC = new URL('../', document.currentScript.src).href;
@@ -17,7 +17,7 @@
   document.head.insertBefore(c, document.head.firstChild);
   const mon = (id, slot) => { const it = id && ECO.item(id); return it && it.slot === slot && !it.cho ? it : null; };
   const hang = x => window.LumaHuy && LumaHuy.hang ? LumaHuy.hang(x) : x;       // ở World x là cấp Plaza
-  const khung = (fr, rk) => { const f = ECO.frameSee(fr, rk >= 1 ? hang(rk) : rk); return f ? GOC + 'poker/img/' + f + '.webp' : ''; };
+  const khung = (fr, rk) => { const f = ECO.frameSee(fr, rk >= 1 ? hang(rk) : rk); return f ? GOC + 'img/' + f + '.webp' : ''; };
   const vong = (fr, rk) => { const u = khung(fr, rk); return u ? `<img class="deoK" src="${u}" alt="" draggable="false">` : ''; };
   const the = cd => { const it = mon(cd, 'card'); return it && it.id !== 'card-none' ? GOC + 'img/' + it.id + '.webp' : ''; };
   const hieu = tt => { const it = mon(tt, 'title'); return it && it.id !== 'title-none' ? `<span class="deoH">${it.name}</span>` : ''; };

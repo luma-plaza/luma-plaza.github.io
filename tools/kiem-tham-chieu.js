@@ -1,32 +1,32 @@
 // Kiểm tham chiếu tệp & số phiên bản (?v=) giữa các trang HTML. Chạy: node tools/kiem-tham-chieu.js
-// Bắt: tệp HTML trỏ tới tệp không tồn tại; cùng một tệp nhưng mỗi trang một số ?v= (người dùng giữ bản cache cũ);
-// #lpVer của Plaza/Sảnh 3D khác BAN trong sw.js.
-const fs = require('fs'), path = require('path');
-const root = path.join(__dirname, '..'), skip = new Set(['node_modules', '.git', '.claude', 'vendor', 'tools']);
-const htmls = [];
-(function walk(d) { for (const f of fs.readdirSync(d, { withFileTypes: true })) {
-  if (skip.has(f.name)) continue; const p = path.join(d, f.name);
-  if (f.isDirectory()) walk(p); else if (f.name.endsWith('.html')) htmls.push(p); } })(root);
-const errs = [], vers = {};
-for (const h of htmls) {
-  const s = fs.readFileSync(h, 'utf8'), base = path.dirname(h);
-  for (const m of s.matchAll(/(?:(?:src|href)=|"(?:swim|slice)\/[a-z-]+":)"([^"#?:]+)(?:\?v=(\d+))?"/g)) {
-    const u = m[1]; if (/^(https?:|\/\/|data:|mailto)/.test(u) || !/\.(js|css|png|jpg|webp|m4a|mp3|svg|json|woff2?)$/.test(u)) continue;
-    const p = path.normalize(path.join(base, u));
-    if (!fs.existsSync(p)) errs.push('TỆP KHÔNG TỒN TẠI: ' + path.relative(root, h) + ' → ' + u);
-    if (m[2]) ((vers[p] = vers[p] || {})[m[2]] = vers[p][m[2]] || []).push(path.relative(root, h));
+// Bắt: tệp HTML trỏ tới tệp không có trên trang (xét cả ba trang: goc, world, card — tools/duong.js); cùng một tệp nhưng mỗi trang một số ?v=
+// (người dùng giữ bản cache cũ); #lpVer của Plaza/Sảnh 3D khác BAN trong sw.js.
+const fs = require('fs'), path = require('path'), D = require('./duong.js'), { danhSach } = require('./dong-goi.js');
+const errs = new Set(), vers = {}, doc = f => fs.readFileSync(path.join(D.GOC, f), 'utf8');
+let so_trang = 0;
+for (const kieu of D.KIEU) {
+  const ds = danhSach(kieu);
+  for (const [trang, f] of ds) {
+    if (!trang.endsWith('.html') || /(^|\/)(vendor|tools)\//.test(trang)) continue;
+    so_trang++;
+    for (const m of doc(f).matchAll(/(?:(?:src|href)=|"(?:swim|slice)\/[a-z-]+":)"([^"#?:]+)(?:\?v=(\d+))?"/g)) {
+      const u = m[1]; if (/^(https?:|\/\/|data:|mailto)/.test(u) || !/\.(js|css|png|jpg|webp|m4a|mp3|svg|json|woff2?)$/.test(u)) continue;
+      const dich = path.posix.join('/', path.posix.dirname(trang), u).slice(1), tep = ds.get(dich);   // '..' quá gốc thì trình duyệt giữ ở gốc
+      if (!tep) errs.add('TỆP KHÔNG CÓ trên trang ' + kieu + ': ' + f + ' → ' + u);
+      else if (m[2]) ((vers[tep] = vers[tep] || {})[m[2]] = vers[tep][m[2]] || new Set()).add(f);
+    }
   }
 }
 for (const [p, d] of Object.entries(vers)) if (Object.keys(d).length > 1)
-  errs.push('LỆCH ?v= ' + path.relative(root, p).replace(/\\/g, '/') + ': ' + Object.entries(d).map(([v, hs]) => v + ' (' + hs.join(', ') + ')').join(' | '));
-const ban = (fs.readFileSync(path.join(root, 'sw.js'), 'utf8').match(/BAN\s*=\s*'([^']+)'/) || [])[1];
-for (const h of ['index.html', 'sanh3d/index.html']) {
-  const m = fs.readFileSync(path.join(root, h), 'utf8').match(/build (lpz-v\d+)/);
-  if (!m || m[1] !== ban) errs.push('#lpVer ' + h + ' = ' + (m && m[1]) + ' khác BAN sw.js = ' + ban);
+  errs.add('LỆCH ?v= ' + p + ': ' + Object.entries(d).map(([v, hs]) => v + ' (' + [...hs].join(', ') + ')').join(' | '));
+const ban = (doc('world/sw.js').match(/BAN\s*=\s*'([^']+)'/) || [])[1];
+for (const h of ['world/index.html', 'world/sanh3d/index.html']) {
+  const m = doc(h).match(/build (lpz-v\d+)/);
+  if (!m || m[1] !== ban) errs.add('#lpVer ' + h + ' = ' + (m && m[1]) + ' khác BAN sw.js = ' + ban);
 }
 const nb = +(ban || '').slice(5), so = '0.' + Math.floor(nb / 100) + '.' + nb % 100;       // số phiên bản đi theo build (tools/bump.py)
-for (const [h, re] of [['index.html', /v([\d.]+) · build/], ['sanh3d/index.html', /v([\d.]+) · build/], ['poker/index.html', /version: '([^']*)', build: 'lpz-v/]]) {
-  const m = fs.readFileSync(path.join(root, h), 'utf8').match(re); if (!m || m[1] !== so) errs.push('Phiên bản ' + h + ' = ' + (m && m[1]) + ', phải là ' + so);
+for (const [h, re] of [['world/index.html', /v([\d.]+) · build/], ['world/sanh3d/index.html', /v([\d.]+) · build/], ['card/index.html', /version: '([^']*)', build: 'lpz-v/]]) {
+  const m = doc(h).match(re); if (!m || m[1] !== so) errs.add('Phiên bản ' + h + ' = ' + (m && m[1]) + ', phải là ' + so);
 }
-console.log(errs.length ? errs.join('\n') + '\n\n' + errs.length + ' LỖI' : 'ĐẠT: ' + htmls.length + ' trang HTML, tham chiếu đủ, ?v= đồng nhất, #lpVer = ' + ban);
-process.exit(errs.length ? 1 : 0);
+console.log(errs.size ? [...errs].join('\n') + '\n\n' + errs.size + ' LỖI' : 'ĐẠT: ' + so_trang + ' lượt trang HTML, tham chiếu đủ, ?v= đồng nhất, #lpVer = ' + ban);
+process.exit(errs.size ? 1 : 0);

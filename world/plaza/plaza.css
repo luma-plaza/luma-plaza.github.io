@@ -491,7 +491,7 @@ html.embed #stage{background:transparent!important;box-shadow:none!important}
 .lbP .av{position:relative;flex:none;border-radius:50%;background:center/cover;box-shadow:0 0 0 1.5px rgba(var(--gold-2-rgb),.55)}
 .lbP .av .huy{position:absolute;right:-8px;bottom:-6px;width:25px;height:25px}
 /* bục: ảnh 1000×357, ba mặt bục ở 119, 94, 69 px tính từ đáy khi rộng 364 */
-.lbBuc{position:relative;width:364px;max-width:100%;height:262px;margin:0 auto 10px;background:url(../poker/img/rk-buc.webp) center bottom/364px 130px no-repeat}
+.lbBuc{position:relative;width:364px;max-width:100%;height:262px;margin:0 auto 10px;background:url(../img/rk-buc.webp) center bottom/364px 130px no-repeat}
 .lbPod{position:absolute;bottom:0;width:112px;transform:translateX(-50%)}
 .lbPod.p1{left:50.1%}.lbPod.p2{left:18.9%}.lbPod.p3{left:81.5%}
 .lbPod[data-ban],.lbRow[data-ban]{cursor:pointer}
@@ -499,7 +499,7 @@ html.embed #stage{background:transparent!important;box-shadow:none!important}
 .lbPod .av{width:54px;height:54px}.lbPod.p1 .av{width:64px;height:64px}
 .lbPod .lbT{justify-content:center;z-index:3}
 .lbPod b{min-width:0;font:700 14px/1.3 var(--font);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000,0 0 6px #000,0 0 10px #000}
-.lbMien{position:absolute;left:50%;top:-46px;width:48px;height:48px;margin-left:-24px;background:url(../poker/img/i6-crown.webp) center/contain no-repeat;filter:drop-shadow(0 2px 4px #000);z-index:2}.lbNg:has(.deoK[src*="frame-crown"]) .lbMien{display:none}.lbNg:not(:has(.deoK)) .lbMien{top:-37px}
+.lbMien{position:absolute;left:50%;top:-46px;width:48px;height:48px;margin-left:-24px;background:url(../img/i6-crown.webp) center/contain no-repeat;filter:drop-shadow(0 2px 4px #000);z-index:2}.lbNg:has(.deoK[src*="frame-crown"]) .lbMien{display:none}.lbNg:not(:has(.deoK)) .lbMien{top:-37px}
 .lbMat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;box-sizing:border-box}
 .lbMat{justify-content:flex-end;padding-bottom:26px}.lbPod.p1 .lbMat{height:112px;padding-bottom:30px}.lbPod.p2 .lbMat{height:86px}.lbPod.p3 .lbMat{height:61px;gap:1px;padding-bottom:18px}
 .lbMat i{font:800 28px/1 var(--display);font-style:normal;color:#dfe7f2}.p1 .lbMat i{font-size:34px;color:#ffd45e}.p3 .lbMat i{font-size:18px;color:#e39a5f}

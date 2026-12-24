@@ -1,5 +1,5 @@
 // Test hệ Rank (rank.js) bằng Node: đi qua đúng cửa POST /rank, sổ và bảng thật, đồng hồ giả, VAULT thật bọc bộ nhớ.
-import R from '../poker/core/rank.js';
+import R from '../chung/core/rank.js';
 import { Me, Board, RankBook, handleRank, guestId, forgetRank, rankAdmin } from './src/rank.js';
 import { Vault } from './src/vault.js';
 import { Room, newCode } from './src/room.js';

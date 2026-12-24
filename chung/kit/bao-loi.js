@@ -19,7 +19,7 @@
   if (window.LumaBaoLoi || /[?&]xem=1/.test(location.search)) return;
   var DEV = /[?&]srv=dev/.test(location.search), API = LumaMay.api;
   if (!DEV && /^(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/.test(location.hostname) && location.protocol === 'http:' && !window.Capacitor) { window.LumaBaoLoi = function () {}; return; }   // máy của người làm game
-  var G = (location.pathname.match(/\/(fish|blocks|swim|poker|bonbon|slice|roe)\//) || [])[1] || 'plaza', da = {}, n = 0;
+  var G = document.documentElement.getAttribute('data-app') === 'card' ? 'poker' : (location.pathname.match(/\/(fish|blocks|swim|poker|bonbon|slice|roe)\//) || [])[1] || 'plaza', da = {}, n = 0;
   if (G === 'fish') G = 'reef';
   // mất mạng, đổi trang giữa chừng, trình duyệt chặn tiếng trước lần chạm đầu: không phải lỗi mã
   var BO = /^Script error\.?$|Failed to fetch|Load failed|NetworkError|network connection|dynamically imported module|Importing a module script|AbortError|aborted|NotAllowedError|play\(\) (request|failed)|ResizeObserver loop|The operation was (aborted|not allowed)/i;

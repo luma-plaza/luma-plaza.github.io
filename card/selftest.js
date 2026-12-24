@@ -1,7 +1,7 @@
 /* LUMA POKER — kiểm lõi luật. Chạy: node selftest.js  (thêm --nhanh để bớt số ván giả lập) */
 'use strict';
 const K = require('./core/cards.js'), T = require('./core/table.js'), EQ = require('./core/equity.js'),
-  BOT = require('./core/bot.js'), MD = require('./core/modes.js'), ECO = require('./core/economy.js'), SYNC = require('./kit/sync.js');
+  BOT = require('./core/bot.js'), MD = require('./core/modes.js'), ECO = require('../chung/core/economy.js'), SYNC = require('./kit/sync.js');
 const QUICK = process.argv.includes('--nhanh');
 let pass = 0, fail = 0;
 function ok(cond, name, extra) { if (cond) { pass++; if (process.env.LP_VERBOSE) console.log('  ✓ ' + name + (extra ? '  ' + extra : '')); } else { fail++; console.log('LỖI  ' + name + (extra ? '  ' + extra : '')); } }
@@ -534,7 +534,7 @@ section('Ví và nhiệm vụ');
     ok(C.filter(c => c.slot === 'felt').every(c => c.look && c.look.c.length === 3), 'shop: mỗi mặt bàn có đủ 3 màu nỉ');
   }
   { // Shop Plaza (docs/KE-HOACH-SHOP.md): giảm giá, quà, trọn bộ, đồ đeo cho người khác xem
-    const Q = require('../kit/quests.js'), P = ECO.COSMETIC.filter(ECO.isPlaza), ngay = i => new Date(Date.UTC(2026, 11, 28 + i)).toISOString().slice(0, 10);
+    const Q = require('../world/kit/quests.js'), P = ECO.COSMETIC.filter(ECO.isPlaza), ngay = i => new Date(Date.UTC(2026, 11, 28 + i)).toISOString().slice(0, 10);
     const ach = Q.view({ getItem: () => null, setItem() {} }, '2026-12-22').ach.map(a => a.id).concat(Q.CARD_ACH);      // CARD_ACH: việc Card làm từ trước khi tách app, ai đạt rồi vẫn được món
     ok(P.filter(c => c.ach).length === 14 && P.filter(c => c.ach).every(c => c.gold === -1 && ach.includes(c.ach)), 'Shop Plaza: món thưởng gắn với thành tựu có thật, không bán');
     ok(P.filter(c => c.slot === 'title' && c.id !== 'title-none').every(c => c.gold === -1), 'Shop Plaza: danh hiệu không bán');
@@ -549,9 +549,9 @@ section('Ví và nhiệm vụ');
     { const r = ECO.fresh(), d = JSON.parse(JSON.parse(ECO.pack(r)).d); delete d.eq.tank; ok(ECO.unpack(ECO.pack(d)).eq.tank === 'tank-none' && ECO.owns(r, 'tank-none') && ECO.item('tank-cong').gold === 320 && ECO.item('tank-cau').gold === 650 && ['tank-none', 'tank-cong', 'tank-cau'].every(k => ECO.isPlaza(ECO.item(k))), 'Shop Plaza: Trụ kính có sẵn, ví cũ tự về Trụ kính, giá Kính cong và Cầu ngọc');
       r.gold = 320; ok(ECO.equip(r, 'tank-cong') === 'Chưa sở hữu' && ECO.buy(r, 'tank-cong', '2027-03-01') === null && r.gold === 0 && ECO.buy(r, 'tank-cau', '2027-03-01') !== null && ECO.equip(r, 'tank-cong') === null && r.eq.tank === 'tank-cong' && !JSON.stringify(ECO.look(r, 7)).includes('tank') && ECO.equip(r, 'tank-none') === null && ECO.owns(r, 'tank-cong'), 'Shop Plaza: mua, đặt, đổi dáng bể; đổi về vẫn giữ món đã mua'); }
     { const G = { 'stk-cat': 110, 'stk-parrot': 280, 'bubble-night': 40, 'bubble-velvet': 110, 'bubble-pearl': 120 }; ok(Object.keys(G).every(k => ECO.item(k).gold === G[k] && ECO.isPlaza(ECO.item(k))), 'Shop Plaza: giá hai gói nhãn dán và ba bong bóng');
-      ok(Object.keys(ECO.STICKER).length === 14 && Object.keys(ECO.STICKER).every(k => G[ECO.STICKER[k].pack] && require('fs').existsSync(require('path').join(__dirname, '../img/stk/' + k + '.webp'))), 'Shop Plaza: nhãn dán nào cũng có gói và có hình');
+      ok(Object.keys(ECO.STICKER).length === 14 && Object.keys(ECO.STICKER).every(k => G[ECO.STICKER[k].pack] && require('fs').existsSync(require('path').join(__dirname, '../chung/img/stk/' + k + '.webp'))), 'Shop Plaza: nhãn dán nào cũng có gói và có hình');
       ok(ECO.sticker('meo-gg').pack === 'stk-cat' && !ECO.sticker('toString') && !ECO.sticker('la') && !ECO.sticker(1) && ECO.bubble('bubble-pearl') === 'bubble-pearl' && !ECO.bubble('bubble-none') && !ECO.bubble('frame-gold') && !ECO.bubble('la'), 'Shop Plaza: mã nhãn dán, bong bóng lạ bị bỏ'); }
-    { const I = P.filter(c => c.slot === 'icon'), ma = require('fs').readFileSync(require('path').join(__dirname, '../kit/icons.js'), 'utf8'); ok(I.map(c => c.gold).join() === '0,110,120,280' && I.every(c => new RegExp('^    ' + c.id.slice(5) + ': \\{ tim:', 'm').test(ma)), 'Shop Plaza: bốn bộ icon đúng giá, bộ nào cũng có màu trong kit/icons.js');
+    { const I = P.filter(c => c.slot === 'icon'), ma = require('fs').readFileSync(require('path').join(__dirname, '../world/kit/icons.js'), 'utf8'); ok(I.map(c => c.gold).join() === '0,110,120,280' && I.every(c => new RegExp('^    ' + c.id.slice(5) + ': \\{ tim:', 'm').test(ma)), 'Shop Plaza: bốn bộ icon đúng giá, bộ nào cũng có màu trong kit/icons.js');
       const r = ECO.fresh(), d = JSON.parse(JSON.parse(ECO.pack(r)).d); delete d.eq.icon; ok(ECO.unpack(ECO.pack(d)).eq.icon === 'icon-ruby', 'Shop Plaza: ví cũ chưa có bộ icon tự về Ruby');
       r.gold = 280; ok(ECO.equip(r, 'icon-dem') === 'Chưa sở hữu' && ECO.buy(r, 'icon-dem', '2027-03-01') === null && r.gold === 0 && ECO.equip(r, 'icon-dem') === null && !JSON.stringify(ECO.look(r, 7)).includes('icon'), 'Shop Plaza: mua, dùng bộ icon; đồ này không gửi cho người khác'); }
     const tuan = [0, 1, 2, 3, 4].map(i => ECO.weekly(ngay(i * 7)));
@@ -562,7 +562,7 @@ section('Ví và nhiệm vụ');
     const s = ECO.fresh(), giu = ['card-silk', 'card-garden'].map(ECO.item); s.gold = 9999; giu.forEach(c => { c.cho = 1; });          // giả như hai thẻ chưa có hình
     ok(giu.every(c => ECO.buy(s, c.id) !== null && ECO.gift(s, c.id) !== null) && s.gold === 9999 && !s.gift, 'Shop Plaza: món chưa có hình thì không mua, không nhận được');
     ok(!ECO.bundleReady(ECO.bundle('pb-garden')) && ECO.buyBundle(s, 'pb-garden') !== null && s.gold === 9999, 'Shop Plaza: bộ chưa đủ hình thì chưa bán');
-    giu.forEach(c => { delete c.cho; }); { const fs = require('fs'), goc = require('path').join(__dirname, '..'); ok(P.filter(c => !c.cho && (c.slot === 'avatar' || (c.slot === 'card' && c.id !== 'card-none'))).every(c => fs.existsSync(goc + '/img/' + c.id + '.webp')), 'Shop Plaza: thẻ và ảnh đang bán đều có tệp hình'); }
+    giu.forEach(c => { delete c.cho; }); { const fs = require('fs'), D = require('../tools/duong.js'); ok(P.filter(c => !c.cho && (c.slot === 'avatar' || (c.slot === 'card' && c.id !== 'card-none'))).every(c => fs.existsSync(D.tep('img/' + c.id + '.webp'))), 'Shop Plaza: thẻ và ảnh đang bán đều có tệp hình'); }
     ok(ECO.bundlePrice(s, 'pb-garden').n === 424 && ECO.bundlePrice(s, 'pb-palace').n === 2400, 'Shop Plaza: giá trọn bộ 424 và 2.400');
     ok(Array.from({ length: 60 }, (_, i) => ECO.PBUNDLES.map(b => { const f = ECO.fresh(), d = ngay(i), le = b.items.reduce((a, k) => a + ECO.price(k, d).n, 0); return ECO.bundlePrice(f, b.id, d).n === Math.round(le * .8); })).flat().every(Boolean), 'Shop Plaza: ngày nào trọn bộ cũng rẻ hơn mua lẻ 20%');
     ok(ECO.gift(s, 'card-palace') !== null && ECO.gift(s, 'card-silk') === null && s.gold === 9999 && ECO.owns(s, 'card-silk') && ECO.gift(s, 'card-slate') !== null, 'Shop Plaza: quà đầu là một thẻ tầng Thường, chỉ một lần');

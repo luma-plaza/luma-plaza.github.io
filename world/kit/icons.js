@@ -36,7 +36,7 @@
   };
   /* Icon có màu dùng chung mọi game: tim (mạng chơi), sao, bánh răng. Hình chỉ vẽ ở đây; màu lấy theo bộ icon đang dùng (Shop Plaza ghi lpBoIcon, không có là ruby).
      LpTim('mat'), LpSao(lớp), LpRang(lớp) → chuỗi <svg>; LpTim.trong(x, y, cỡ, lớp) → tim đặt trong một <svg> khác; HTML tĩnh ghi <use href="#lpRang"/>.
-     LpBo.hinh('tim', 'jade') → hình của một bộ bất kỳ, cho Shop. Cỡ, bóng và kiểu tắt (tim mất, sao chưa đạt) do CSS từng game. Thêm bộ mới: một dòng ở BO và một món 'icon-…' trong poker/core/economy.js. */
+     LpBo.hinh('tim', 'jade') → hình của một bộ bất kỳ, cho Shop. Cỡ, bóng và kiểu tắt (tim mất, sao chưa đạt) do CSS từng game. Thêm bộ mới: một dòng ở BO và một món 'icon-…' trong core/economy.jseconomy.js. */
   var BO = {      // tim: 4 màu trên xuống · vien: viền tim · sao: 3 màu · nut: viền sao · rang: 3 màu · nen: lòng bánh răng · mat: thêm mặt cắt pha lê
     ruby: { tim: ['#ffb3c4', '#ff3b61', '#b80f33', '#6e061d'], vien: ['#fff8d6', '#f5c35b', '#a86a18'], sao: ['#fff6c4', '#ffd045', '#f09a1c'], nut: '#7a430a', rang: ['#fffdf4', '#ffe094', '#c98924'], nen: '#0d1430' },
     jade: { tim: ['#d2ffe9', '#2fd999', '#0a8a5b', '#03402b'], vien: ['#fff8d6', '#f5c35b', '#a86a18'], sao: ['#f1ffd8', '#8cf0a8', '#1fae74'], nut: '#0b4a32', rang: ['#f4fff9', '#9af0c4', '#1f9468'], nen: '#062a1e' },

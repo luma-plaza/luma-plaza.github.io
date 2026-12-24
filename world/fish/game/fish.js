@@ -339,7 +339,7 @@
           : (nuoi.length ? `<span class="ordCho"><small>Đang nuôi</small><small data-con="${nuoi[0].id}" data-truoc="Còn " ${nuoi[0].hungry ? 'data-doi="1"' : ''}>${nuoi[0].hungry ? 'Đang đói' : `Còn ${fmtTime(nuoi[0].remainSec)}`}</small></span>` : '')
             + (nuoi.length < o.need - o.done ? '<button class="nutChu ordTim" data-go="shop" aria-label="Chưa đủ cá, mở cửa hàng">Tìm cá ›</button>' : '');
         return `<div class="card ordC ${o.claimed ? 'xong' : match ? 'co' : ''}">
-          <span class="ordWho"><img src="../poker/img/av-${who[0]}.webp" alt=""><small data-noi18n>${who[1]}</small></span>
+          <span class="ordWho"><img src="../img/av-${who[0]}.webp" alt=""><small data-noi18n>${who[1]}</small></span>
           <span class="ordWant">${fishSprite(sp, v)}<b>${sp.name}</b>${phu}</span>
           <span class="ordNum"><small class="ordR">+${o.claimed ? o.reward : A.reefQuote(st, o.reward, todayIso(), sp.cost * o.need).paid}<i class="gI"></i></small><b>${o.done}/${o.need}</b>${viec}</span>
         </div>`;

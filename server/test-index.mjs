@@ -1,7 +1,7 @@
 // Thử cổng POST /room (index.js): danh sách người máy chuyển từ bàn offline sang phòng online. node test-index.mjs
 import worker from './src/index.js';
 import { Room } from './src/room.js';
-import BOT from '../poker/core/bot.js';
+import BOT from '../card/core/bot.js';
 const res = []; let bad = 0;
 const ok = (c, name, extra) => { res.push((c ? 'ok   ' : 'FAIL ') + name + (extra !== undefined ? '  ' + JSON.stringify(extra) : '')); if (!c) bad++; };
 

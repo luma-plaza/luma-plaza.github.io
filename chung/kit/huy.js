@@ -1,12 +1,12 @@
-/* Huy hiệu cạnh ảnh đại diện: LumaHuy.html(số, kiểu) → chuỗi HTML. Ở trang /poker/ số là rank LUMA CARD (1–20);
+/* Huy hiệu cạnh ảnh đại diện: LumaHuy.html(số, kiểu) → chuỗi HTML. Ở trang LUMA CARD số là rank LUMA CARD (1–20);
  * mọi trang khác (LUMA World) số là cấp Plaza, hình theo bậc ở các mốc cấp MOC, và LumaHuy.hang(cấp) đổi ra rank cùng bậc để vẽ khung ảnh.
  *   kiểu: '' hình 128 riêng từng rank · 'to' hình lớn · 'nho' hình theo bậc cho avatar, ghế ngồi.
- * Hình nền do Codex vẽ (poker/img/rk-*.webp), số vẽ bằng SVG và đẹp dần: mỗi bậc một chất liệu (đồng, bạc, vàng, bạch kim, kim cương),
+ * Hình nền do Codex vẽ (img/rk-*.webp), số vẽ bằng SVG và đẹp dần: mỗi bậc một chất liệu (đồng, bạc, vàng, bạch kim, kim cương),
  * trong bậc thì thêm dần viền kim loại, vệt bóng, quầng sáng; rank 4–1 có tia lấp lánh, riêng rank 1 số vàng lửa và nhấp nháy. */
 (function () {
   'use strict';
-  const GOC = new URL('../poker/img/', document.currentScript.src).href, xong = {};
-  const CARD = /\/poker\//.test(location.pathname), MOC = [1, 10, 20, 35, 50];       // bậc Đồng, Bạc, Vàng, Bạch kim, Kim cương theo cấp Plaza
+  const GOC = new URL('../img/', document.currentScript.src).href, xong = {};
+  const CARD = document.documentElement.getAttribute('data-app') === 'card', MOC = [1, 10, 20, 35, 50];       // bậc Đồng, Bạc, Vàng, Bạch kim, Kim cương theo cấp Plaza
   const bacCap = lv => MOC.reduce((t, m, i) => lv >= m ? i : t, 0);
   // [sáng, giữa, tối, viền tối, viền sáng, quầng]; ô thứ 6 là rank 1
   const MAU = [['#ffe9d2', '#eda76c', '#a5562a', '#3b1206', '#d98f58', '#ff9a55'], ['#ffffff', '#d3dcec', '#7d8cab', '#0a1638', '#aebbd4', '#9fc0ff'], ['#fffbe0', '#ffd45c', '#c47a14', '#4a080c', '#ffe9a0', '#ffc14a'],
@@ -48,7 +48,7 @@
   // số trên huy hiệu của chính mình: rank ở Card, cấp Plaza ở World
   function cua() { if (CARD) return rank(); try { return window.LumaQuests ? LumaQuests.level(localStorage).lv : 1; } catch (e) { return 1; } }
   const hang = x => CARD ? x : 20 - 4 * bacCap(+x || 1);
-  // số liệu rank trên máy này cho bảng hồ sơ: {r, bac 0–4, p điểm tuần, n số ván tuần, pos, N, best}. Tuần đã qua thì điểm và ván về đầu tuần (luật: poker/core/rank.js)
+  // số liệu rank trên máy này cho bảng hồ sơ: {r, bac 0–4, p điểm tuần, n số ván tuần, pos, N, best}. Tuần đã qua thì điểm và ván về đầu tuần (luật: core/rank.js)
   function tin() {
     let o; try { o = JSON.parse(localStorage.getItem('lpRank') || 'null'); } catch (e) {}
     const s = o && o.st || {}, r = rank(), d = Math.floor((Date.now() + (o && o.skew || 0) + 7 * 36e5) / 864e5), nay = s.wk === new Date((d - (d + 3) % 7) * 864e5).toISOString().slice(0, 10), n = nay ? s.n | 0 : 0;

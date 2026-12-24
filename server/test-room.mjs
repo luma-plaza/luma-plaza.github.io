@@ -1,9 +1,9 @@
 // Test bàn online (logic máy chủ, không cần Cloudflare): node test-room.mjs
 import { Room, newCode, TURN_MS, DROP_MS, GONE_MS } from './src/room.js';
-import MD from '../poker/core/modes.js';
-import TB from '../poker/core/table.js';
-import BOT from '../poker/core/bot.js';
-import CARDS from '../poker/core/cards.js';
+import MD from '../card/core/modes.js';
+import TB from '../card/core/table.js';
+import BOT from '../card/core/bot.js';
+import CARDS from '../card/core/cards.js';
 // Mọi ngẫu nhiên (bot lẫn xáo bài) chạy theo hạt giống cố định: lần nào cũng ra một kết quả, hỏng là do mã đổi chứ không do may rủi.
 // Thử hạt giống khác: SEED=123 node test-room.mjs
 const SEED = Number(process.env.SEED) || 2212;
