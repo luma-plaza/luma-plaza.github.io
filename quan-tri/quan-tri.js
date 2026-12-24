@@ -22,9 +22,17 @@
   const doc = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
   // phiên sống 180 ngày nhưng quản trị chỉ nhận phiên cấp trong 30 ngày gần đây: còn hơn 150 ngày mới dùng được
   const khoa = () => { for (const k of ['lpAdm', 'lpPlazaAcct', 'lpAcct']) { const a = doc(k); if (a && a.token && a.exp - Date.now() > 150 * 864e5) return a.token; } return ''; };
-  const S = { muc: 'tong', ai: '', form: '', ky: 1, tim: '', loc: '', hop: 'loi' };                                            // trạng thái màn hình; đổi mục thì xóa ai, form
+  const S = { muc: 'tong', ai: '', form: '', ky: 1, tim: '', loc: '', xep: '', hop: 'loi', xo: {} };                                            // trạng thái màn hình; đổi mục thì xóa ai, form
   let D = null, hen = 0, ban = false;
+  const AV = /^(ba|bin|hung|khang|linh|long|mai|p[1-4]|phu|s[1-6]|tuan|vy)$/, net = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
   const Q = window.QT = {
+    // hình dùng chung: huy hiệu game, ảnh người chơi, nét vẽ cho nút
+    anhG: g => TEN[g] ? `<img class="ig" src="../img/game-${g === 'poker' ? 'card' : g}.webp" alt="" loading="lazy">` : '', anhN: p => `<img class="ig" src="../img/av-${AV.test(p.av) ? p.av : 'p1'}.webp" alt="" loading="lazy">`,
+    net: { qua: net('<rect x="3.5" y="9" width="17" height="11" rx="1.5"/><path d="M12 9v11M3.5 13.5h17M12 9C9 9 7 7.8 7 6s3.5-2.6 5 3c1.5-5.6 5-4.8 5-3s-2 3-5 3"/>'), loa: net('<path d="M4 10v4h3l8 4V6l-8 4zM18.5 9a4 4 0 0 1 0 6"/>'), dong: net('<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9v6M14.5 9v6"/>'), but: net('<path d="M5 19l1-4L16.5 4.500l3 3L9 18z"/>'), khoa: net('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>') },
+    // phần gập: nhớ đang mở hay đóng qua lần tải lại 30 giây. dai: chữ dài thì cắt, bấm mới hiện hết
+    gap: (k, ten, html) => `<button type="button" class="gap" data-v="xo" data-n="${Q.esc(k)}" aria-expanded="${!!S.xo[k]}">${ten}</button>${S.xo[k] ? html : ''}`,
+    dai: (k, x, lop, toi) => { const d = String(x).length > toi || String(x).split('\n').length > 6; return `<p class="${lop}${d && !S.xo[k] ? ' cat' : ''}">${Q.esc(x)}</p>${d ? `<button type="button" class="het" data-v="xo" data-n="${Q.esc(k)}">${S.xo[k] ? 'Thu gọn' : 'Xem hết'}</button>` : ''}`; },
+    mucVang: ds => `<div class="chon gv">${ds.map(n => `<button type="button" data-v="dienG" data-n="${n}">${n}</button>`).join('')}</div>`,
     man: {}, nut: {}, go: {}, S, DEV, MAU, TEN, GAME: Object.keys(TEN).slice(1), get D() { return D; }, $,
     esc: s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), so: n => (Math.floor(n) || 0).toLocaleString('vi-VN'),
     phut: ms => { const m = Math.round(ms / 60000); return m < 60 ? m + ' phút' : Math.floor(m / 60) + ' giờ ' + (m % 60 ? m % 60 + ' phút' : ''); },
@@ -47,8 +55,10 @@
     clearTimeout(hen); hen = setTimeout(() => tai(true), 30000);
     if (im && (document.hidden || ban)) return;
     if (!MAU && !khoa()) return cua();
-    try { D = await goi({ a: 'xem' }); }
-    catch (e) { if (e.st) return cua(e); if (!D) $('ruot').innerHTML = '<div class="vao"><p>Chưa nối được máy chủ.</p><button type="button" data-v="tai">Thử lại</button></div>'; else if (!im) bao('Chưa nối được máy chủ.'); return; }
+    if (!im) $('taiLai').classList.add('xoay');
+    try { D = await goi({ a: 'xem' }); $('luc').classList.remove('canh'); }
+    catch (e) { if (e.st) return cua(e); if (D) { $('luc').classList.add('canh'); $('luc').textContent = 'mất nối từ ' + luc(); } if (!D) $('ruot').innerHTML = '<div class="vao"><p>Chưa nối được máy chủ.</p><button type="button" data-v="tai">Thử lại</button></div>'; else if (!im) bao('Chưa nối được máy chủ.'); return; }
+    finally { $('taiLai').classList.remove('xoay'); }
     $('dau').hidden = $('muc').hidden = false; dauTrang();
     if (!S.form && !(im && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName))) ve();      // đang gõ dở thì chỉ cập nhật đầu trang
   }
@@ -59,12 +69,31 @@
     catch (e) { if (e.st) cua(e); else bao('Chưa gửi được, thử lại nhé.'); return false; }
     finally { ban = false; if (nut) nut.disabled = false; }
   }
+  const luc = () => new Date(D.now).toLocaleTimeString('vi-VN', Object.assign({ hour: '2-digit', minute: '2-digit' }, VN));
   function dauTrang() {
-    const n = D.ngay.find(x => x.d === D.nay), g = D.gy.filter(x => !x.done).length + D.loi.filter(x => !x.done).length;
-    $('sOn').textContent = D.ng.filter(p => p.on).length; $('sNay').textContent = n ? Object.keys(n.u).length : 0; $('sMoi').textContent = n ? n.n : 0;
-    $('luc').textContent = new Date(D.now).toLocaleTimeString('vi-VN', Object.assign({ hour: '2-digit', minute: '2-digit' }, VN)); $('gyN').hidden = !g; $('gyN').textContent = g > 99 ? '99+' : g;
+    const n = D.ngay.find(x => x.d === D.nay), q = D.ngay.find(x => x.d === Q.luiNgay(D.nay, 1)), on = D.ng.filter(p => p.on).length, g = D.gy.filter(x => !x.done).length + D.loi.filter(x => !x.done).length;
+    $('sOn').textContent = on; $('onN').textContent = on + ' online'; $('qNay').textContent = 'hôm qua ' + (q ? Object.keys(q.u).length : 0); $('qMoi').textContent = 'hôm qua ' + (q ? q.n : 0); $('sLuc').textContent = 'trong ' + Q.so(D.ng.length) + ' người'; $('sNay').textContent = n ? Object.keys(n.u).length : 0; $('sMoi').textContent = n ? n.n : 0;
+    $('luc').textContent = luc(); $('gyN').hidden = !g; $('gyN').textContent = g > 99 ? '99+' : g;
   }
-  function ve() { document.querySelectorAll('#muc button').forEach(b => { if (b.dataset.m === S.muc) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); $('ruot').innerHTML = Q.man[S.muc](); }
+  // vẽ lại một mục; ô đang gõ dở và lựa chọn trong cùng một form được giữ nguyên
+  let formCu = '';
+  function ve() {
+    const r = $('ruot'), giu = S.form && S.form === formCu ? [...r.querySelectorAll('input[id],textarea[id]')].map(x => [x.id, x.value]) : [], fn = giu.length && $('fn') ? [...$('fn').children].findIndex(x => x.getAttribute('aria-pressed') === 'true') : -1, tr = r.querySelector('.truot'), ngang = tr ? tr.scrollLeft : 0;
+    formCu = S.form; $('tenMuc').textContent = MUC[S.muc]; $('hud').hidden = S.muc !== 'tong'; $('onN').hidden = S.muc === 'tong';
+    document.querySelectorAll('#muc button').forEach(b => { if (b.dataset.m === S.muc) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); r.innerHTML = Q.man[S.muc]();
+    for (const [i, v] of giu) if ($(i)) $(i).value = v; if (fn >= 0 && $('fn')) [...$('fn').children].forEach((x, i) => x.setAttribute('aria-pressed', i === fn));
+    if (ngang && r.querySelector('.truot')) r.querySelector('.truot').scrollLeft = ngang;
+    if (sau() > nac) history.pushState({ qt: ++nac }, '');
+  }
+
+  // ---- nút Back của máy: lùi đúng một bước (form → bảng hoặc hồ sơ đang mở → mục → Tổng quan) thay vì thoát trang ----
+  const MUC = Q.MUC = { tong: 'Tổng quan', nguoi: 'Người chơi', game: 'Game', hopthu: 'Hộp thư', dat: 'Cài đặt' };
+  let nac = (history.state && history.state.qt) || 0;
+  const mo = () => S.ai || S.muc === 'game' && S.xemG === 'rank' && S.rk, sau = () => (S.muc !== 'tong') + !!mo() + !!S.form;
+  addEventListener('popstate', e => {
+    nac = (e.state && e.state.qt) || 0; if (!D) return;
+    if (sau() > nac) { while (sau() > nac) { if (S.form) { S.form = ''; ve(); } else if (S.ai) Q.nut.lui(); else if (mo()) { S.rk = 0; ve(); } else den('tong'); } } else if (nac) history.back();      // bậc thừa do đã lùi bằng nút trong trang
+  });
 
   // ---- cửa đăng nhập ----
   function cua(e) {
@@ -81,14 +110,17 @@
 
   Q.chay = async f => { if (ban) return; ban = true; try { await f(); } catch (e) { if (e.st) cua(e); else bao('Chưa gửi được, thử lại nhé.'); } finally { ban = false; } };      // việc gồm nhiều lệnh nối nhau (quà nhiều người, bảng rank)
   Q.lai = async () => { D = await goi({ a: 'xem' }); dauTrang(); ve(); };
-  const den = (m, them) => { S.muc = m; S.ai = S.form = ''; Object.assign(S, them); ve(); $('ruot').scrollTop = 0; };
+  const den = (m, them) => { S.muc = m; if (m === 'hopthu' && !(them && them.hop)) S.hop = D.loi.some(x => !x.done) || !D.gy.some(x => !x.done) ? 'loi' : 'gopy'; S.ai = S.form = ''; Object.assign(S, them); ve(); $('ruot').scrollTop = 0; };
   Object.assign(Q.nut, {
     tai: () => tai(), huy: () => { S.form = ''; ve(); },
-    den: b => den(b.dataset.m, b.dataset.hop ? { hop: b.dataset.hop } : b.dataset.loc !== undefined ? { loc: b.dataset.loc, tim: '' } : {}),       // nhảy sang mục khác: data-m, kèm data-hop hoặc data-loc
+    // nhảy sang mục khác: data-m, kèm data-hop, data-loc, data-tim, data-g (xem bảng nào ở mục Game), data-f (mở sẵn form)
+    den: b => { const d = b.dataset; den(d.m, Object.assign({}, d.hop ? { hop: d.hop } : {}, d.loc !== undefined ? { loc: d.loc, tim: d.tim || '', xep: d.xep || '', het: 0 } : {}, d.g ? { xemG: d.g, rk: 0 } : {})); if (d.f) Q.nut.form(b); },
+    xo: b => { S.xo[b.dataset.n] = !S.xo[b.dataset.n]; ve(); }, dienG: b => { $('fg').value = b.dataset.n; },
     form: b => { S.form = b.dataset.f; ve(); const f = $('fg') || $('fx'); if (f) f.focus({ preventScroll: true }); const c = document.querySelector('.chinh'); if (c) c.scrollIntoView({ block: 'center' }); }
   });
   $('ruot').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b && !b.disabled && Q.nut[b.dataset.v]) Q.nut[b.dataset.v](b); });
   $('ruot').addEventListener('input', e => { const f = Q.go[e.target.dataset.go]; if (f) f(e.target); });
+  $('dau').addEventListener('click', e => { const b = e.target.closest('[data-loc]'); if (b) den('nguoi', { loc: b.dataset.loc, xep: b.dataset.xep || '', tim: '', het: 0 }); });
   $('muc').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) den(b.dataset.m); });
   $('taiLai').onclick = () => tai(); document.addEventListener('visibilitychange', () => { if (!document.hidden) tai(true); });
   addEventListener('DOMContentLoaded', () => tai());

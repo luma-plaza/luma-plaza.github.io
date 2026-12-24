@@ -20,7 +20,7 @@
     if (!c) return '<p class="trong">Đang tải bảng rank…</p>';
     const r = c.r, xong = r.xong;
     const dau = `<div class="tuan"><button type="button" data-v="rkTuan" data-n="${lui(r.wk, -1)}" aria-label="Tuần trước">‹</button><p><b>${dm(r.wk)} đến ${dm(Q.luiNgay(lui(r.wk, 1), 1))}</b>${xong ? 'Đã chốt lúc ' : 'Chốt lúc '}${gio(r.end)}</p><button type="button" data-v="rkTuan" data-n="${r.wk < r.nay ? lui(r.wk, 1) : ''}"${r.wk < r.nay ? '' : ' disabled'} aria-label="Tuần sau">›</button></div>${r.thuong ? '' : '<p class="phu">Tuần chạy thử, không lên xuống rank và không có thưởng. Mùa đầu bắt đầu 28/12/2026.</p>'}`;
-    if (!S.rk) return dau + `<p class="phu">Số người thật có đủ 30 ván trong tuần. Chạm vào một rank để xem bảng.</p>` + r.dem.map((n, i) => `<button type="button" class="hang${n ? '' : ' rong'}" data-v="rk" data-n="${i + 1}"><span><b>Rank ${i + 1}</b></span><em>${n ? so(n) + ' người' : 'chưa có ai'}</em></button>`).join('');
+    if (!S.rk) return dau + `<p class="phu">Số người thật có đủ 30 ván trong tuần. Chạm vào một rank để xem bảng.</p><div class="luoi">` + r.dem.map((n, i) => `<button type="button"${n ? '' : ' class="rong"'} data-v="rk" data-n="${i + 1}"><b>Rank ${i + 1}</b><small>${n ? so(n) + ' người' : 'trống'}</small></button>`).join('') + '</div>';
     const top = r.rows.filter(x => x.that && x.tt), nhan = top.filter(x => x.tt === 'roi').length;
     return `<button type="button" class="lui" data-v="rk" data-n="0">‹ Các rank</button><p class="to">Rank ${S.rk}</p>` + dau +
       (xong && r.thuong ? `<p class="phu">${top.length ? `${nhan}/${top.length} người thật trong top 10 đã nhận thưởng.` : 'Không có người thật nào trong top 10.'}</p>` : '') +
