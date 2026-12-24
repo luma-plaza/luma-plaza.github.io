@@ -2,13 +2,13 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8"><meta name="color-scheme" content="dark"><script src="../kit/may-chu.js?v=1"></script><script src="../kit/bao-loi.js?v=4"></script>
-<script src="../kit/i18n.js?v=7"></script><script src="../kit/hold-tip.js?v=19"></script><script src="../kit/lang/en-chung.js?v=49"></script><script src="../kit/lang/en-plaza.js?v=49"></script>
+<script src="../kit/i18n.js?v=7"></script><script src="../kit/hold-tip.js?v=19"></script><script src="../kit/lang/en-chung.js?v=49"></script><script src="../kit/lang/en-plaza.js?v=50"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#12060c">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="LUMA Plaza">
 <meta property="og:title" content="LUMA Plaza">
-<meta property="og:description" content="Bảy game trong một sảnh: đánh bài, nuôi cá, xếp hình, bơi, ghép kẹo, bắn trứng cá, chém quả. Mở link là chơi, miễn phí.">
+<meta property="og:description" content="Sáu game trong một sảnh: nuôi cá, xếp hình, bơi, ghép kẹo, bắn trứng cá, chém quả. Mở link là chơi, miễn phí.">
 <meta property="og:url" content="https://luma-plaza.github.io/">
 <meta property="og:image" content="https://luma-plaza.github.io/img/chia-se.jpg?v=1">
 <meta property="og:image:width" content="1200">
@@ -67,9 +67,6 @@
     background:#1b1328 center/cover no-repeat;box-shadow:0 0 0 2px #081630,0 3px 10px #000a;cursor:pointer}
   .me::before{content:'';position:absolute;inset:-4px;border-radius:50%;z-index:-1;
     background:conic-gradient(from 200deg,#fff3c4,#f2bb48,#ffe28a,#c98c24,#fff3c4);box-shadow:0 3px 8px rgba(0,0,0,.6)}
-  .me b{position:absolute;right:-6px;bottom:-4px;min-width:21px;height:21px;padding:0 4px;box-sizing:border-box;border-radius:11px;
-    background:linear-gradient(180deg,#fff3c4,#f2bb48);color:#2a1604;font:800 11px/21px "Be Vietnam Pro",system-ui,sans-serif;text-align:center;
-    box-shadow:0 0 0 2px #081630,0 2px 4px rgba(0,0,0,.6)}
   .who{pointer-events:auto;flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;cursor:pointer;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit}
   .who b{font:800 14px/1.1 "Be Vietnam Pro",system-ui,sans-serif;letter-spacing:.03em;color:#fff3c4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px #000}
   .who .xp{height:5px;border-radius:3px;background:rgba(0,0,0,.55);box-shadow:inset 0 0 0 1px rgba(242,187,72,.35);overflow:hidden;max-width:120px}
@@ -172,9 +169,8 @@
   #top2{top:calc(env(safe-area-inset-top) + 100px)}
   html body .raPho{pointer-events:auto;margin:48px 0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:60px;min-height:56px;padding:2px 4px;border:0;border-radius:0;background:none!important;box-shadow:none!important;color:#ffe3a0;cursor:pointer}.raPho svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 3px #000)}.raPho b{font:800 13.500px/1.2 "Be Vietnam Pro",system-ui,sans-serif;text-shadow:0 1px 3px #000,0 0 8px #000}
   .me{width:56px;height:56px}
-  html body .me b:not(#_):not(#__){right:-9px;bottom:-7px;min-width:0;width:30px;height:30px;padding:0;background:none!important;box-shadow:none!important;border:0!important;line-height:0}#meLv .huy{width:30px;height:30px}
   #btnMe::after{content:'';position:absolute;left:50%;top:50%;width:161%;height:161%;transform:translate(-50%,-50%);background:var(--khung,none) center/contain no-repeat;pointer-events:none}
-  body.coKhung #btnMe{margin:7px 7px 0 10px;overflow:visible}html body.coKhung .me b:not(#_):not(#__){z-index:3;right:-15px;bottom:-13px}
+  body.coKhung #btnMe{margin:7px 7px 0 10px;overflow:visible}
   .who{gap:6px}.who b{font-size:18px}.who small{font-size:13px;font-weight:700}.who .xp{height:6px;max-width:140px}
   .purse{gap:0}.cur{min-width:118px;height:44px;min-height:44px;padding-left:34px;border-radius:17px}
   .cur img{width:38px;height:38px;margin-top:-19px;left:-9px}.cur span{font-size:19px}
@@ -203,14 +199,13 @@
   <div id="lpVer" style="position:absolute;right:10px;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:12;pointer-events:none;font:600 10.5px/1 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:.04em;color:rgba(255,244,210,.78);text-shadow:0 1px 3px #000">v0.3.98 · build lpz-v398</div>
   <div id="tags" aria-hidden="true"></div>
   <div class="hud" id="top">
-    <button class="me" id="btnMe" aria-label="Hồ sơ"><b id="meLv"></b></button>
+    <button class="me" id="btnMe" aria-label="Hồ sơ"></button>
     <button class="who" id="btnWho" aria-label="Thông tin người chơi">
       <b id="meName">Bạn</b>
       <div class="xp"><i id="meXp" style="width:0%"></i></div>
       <small id="meSub">Cấp 1</small>
     </button>
     <div class="purse">
-      <button class="cur" id="btnChip" aria-label="Chip Poker"><img src="../img/chip.webp" alt=""><span id="vChips">0</span></button>
       <button class="cur" id="btnGold" aria-label="Shop Plaza"><img src="../img/gold.webp" alt=""><span id="vGold">0</span></button>
     </div>
   </div>
@@ -243,7 +238,7 @@
     var KB = {'three.core.min.js': 380, 'three.module.min.js': 340, 'GLTFLoader.js': 115, 'BufferGeometryUtils.js': 36, 'sanh3d.js': 63, 'phong.js': 34, 'do-vat.js': 24, 'be-canh.js': 15, 'room.glb': 1083, 'bake_shell.webp': 1080, dung: 420, bang: 180};
     var el = document.getElementById('loader'), pct = document.getElementById('ldPct'), txt = document.getElementById('ldTxt'), co = {}, tong = 0, hien = 0, het = false, luc = Date.now(), k;
     for (k in KB) tong += KB[k];
-    var LOI = [[0, 'Đang thắp đèn sảnh…'], [.3, 'Đang bày bàn, chia chip…'], [.62, 'Đang thả cá vào hồ…'], [.84, 'Đang mở cửa…']];
+    var LOI = [[0, 'Đang thắp đèn sảnh…'], [.3, 'Đang lên đèn thành phố…'], [.62, 'Đang thả cá vào hồ…'], [.84, 'Đang mở cửa…']];
     /* bóng đèn quanh cửa: bật dần từ hai chân cửa lên giữa. Vẽ lại chỉ khi có thêm bóng sáng. */
     var BONG = /*BONG*/[[205,1254],[648,1253],[205,1225],[648,1225],[205,1196],[647,1196],[205,1169],[648,1169],[204,1141],[647,1141],[648,1117],[204,1117],[204,1095],[648,1094],[204,1071],[647,1069],[205,1043],[648,1043],[205,1017],[647,1017],[205,992],[648,992],[647,966],[205,965],[205,940],[647,940],[205,911],[647,911],[204,882],[648,882],[204,853],[648,852],[205,821],[647,821],[205,791],[648,791],[205,763],[647,763],[205,736],[648,736],[647,708],[205,708],[647,681],[206,682],[232,681],[620,681],[262,681],[591,681],[291,681],[550,681],[320,681],[520,681],[350,681],[491,681],[380,681],[461,681],[409,681],[428,681]]/*HET*/, cv = document.getElementById('ldDen'), c2 = cv.getContext('2d'), daSang = -1;
     function den() {
@@ -273,7 +268,7 @@
       function goi(rel, href, as) { var l = document.createElement('link'); l.rel = rel; l.href = href; if (as) { l.as = as; l.crossOrigin = 'anonymous'; l.fetchPriority = 'low'; } l.onload = l.onerror = function () { if (!as && !--con) phongTai(); }; document.head.appendChild(l); }
       function phongTai() { goi('preload', 'room/room.glb?v=91', 'fetch'); goi('preload', 'room/bake_shell.webp?v=91', 'fetch'); }      // mã xong mới tới phòng: tải lẫn vào nhau thì phần trăm đứng im 3 giây
       var con = 6;
-      ['../vendor/three.module.min.js', '../vendor/three.core.min.js', '../vendor/addons/loaders/GLTFLoader.js', '../vendor/addons/utils/BufferGeometryUtils.js', 'phong.js?v=11', 'do-vat.js?v=10', 'be-canh.js?v=3'].forEach(function (u) { goi('modulepreload', u); });
+      ['../vendor/three.module.min.js', '../vendor/three.core.min.js', '../vendor/addons/loaders/GLTFLoader.js', '../vendor/addons/utils/BufferGeometryUtils.js', 'phong.js?v=12', 'do-vat.js?v=11', 'be-canh.js?v=3'].forEach(function (u) { goi('modulepreload', u); });
     }, 0); });
     window.LpCho = {toi: toi, xong: function (nhanh) {          // trả về số ms tới lúc màn chờ khuất hẳn
       het = true; clearInterval(hen); hien = 1; ve(); var mo = nhanh || !coAnh; if (mo) el.classList.add('mo'); el.classList.add('off'); return mo ? 440 : 1290; }};
@@ -285,7 +280,6 @@
 </div>
 <script src="../kit/fullscreen.js?v=1"></script>
 <script src="../kit/quests.js?v=22"></script>
-<script src="../kit/huy.js?v=2"></script>
 <script src="../kit/dragscroll.js?v=1"></script>
 <script src="../kit/goldfx.js?v=3"></script>
 <script src="../kit/vol.js?v=1"></script><script src="../kit/sound.js?v=4"></script>
@@ -294,6 +288,6 @@
 <script src="../core/plaza.js?v=11"></script>
 <script src="../plaza/webbar.js"></script>
 <script src="../kit/friends-live.js?v=19"></script><script src="../kit/cau.js?v=3"></script>
-<script type="module" src="sanh3d.js?v=149"></script>
+<script type="module" src="sanh3d.js?v=150"></script>
 </body>
 </html>

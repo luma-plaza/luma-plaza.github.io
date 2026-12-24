@@ -90,8 +90,40 @@ function be(A, r, h, r2 = r * .8) {                                 // bệ sơn
 }
 function ngoiSao(R, r, n = 5) { const s = new THREE.Shape(); for (let i = 0; i < n * 2; i++) { const a = i / n * Math.PI + Math.PI / 2, q = i % 2 ? r : R; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); } s.closePath(); return s; }
 
+/* ---------- Phố LUMA thu nhỏ giữa sảnh (trạm 'pho'). Mặt trước = +z. Đại lộ chạy dọc giữa (x = 0), một đường ngang ở z = .28.
+ * nha: [x, z, rộng, sâu, cao, màu tường]; nhà sau cao, nhà trước thấp để không che nhau. phong.js dựng cửa sổ theo đúng bảng này. */
+export const PHO = {
+  Y: .74, R: 1.52,
+  nha: [
+    [0, -1.02, .6, .42, 1.12, 0x7a5c48],
+    [-.68, -.84, .42, .4, .84, 0x35508e], [.68, -.84, .42, .4, .72, 0x7a3050], [-1.13, -.36, .36, .36, .56, 0x23706a], [1.12, -.34, .36, .36, .9, 0x56368a],
+    [-.56, -.22, .42, .36, .66, 0x8a3a3a], [.56, -.2, .4, .36, .52, 0x2a5a86],
+    [-1.02, .66, .38, .32, .44, 0x8a5a30], [1.02, .66, .38, .32, .38, 0x2f6a4a], [-.55, .8, .4, .32, .34, 0x6a3a78], [.55, .82, .4, .32, .32, 0x9a4a40]
+  ],
+  den: [[-.27, 1.28], [.27, 1.28], [-.27, .62], [.27, .62], [-.27, -.04], [.27, -.04], [-.27, -.62], [.27, -.62], [-.86, .5], [.86, .5], [-.84, .06], [.84, .06]],
+  cay: [[-.5, 1.22], [.5, 1.22], [-.86, 1.06], [.86, 1.06], [-1.28, .12], [1.28, .12], [-1.0, -.9], [1.0, -.9], [-.34, -.66], [.34, -.66]]
+};
+
 /* ---------- từng khu: A(vật liệu, khối, màu, màu trên) đã gắn sẵn vị trí khu ---------- */
 export const DUNG = {
+  pho(A) {
+    const Y = PHO.Y, da = doi(0x4a1220, 0x062a21, 0x061848, 0x14100d);
+    A('go', tien([[0, 0], [.96, 0], [1.0, .08], [.7, .15], [.46, .28], [.52, .46], [1.3, .52], [1.76, .57], [1.86, .62]], 56));      // chân gỗ tiện và mặt bệ tròn
+    A('da', tien([[1.86, .62], [1.9, .65], [1.9, .71], [1.86, .735]], 64), da);
+    for (const [R, r, y] of [[1.0, .022, .085], [.5, .02, .46], [1.86, .016, .625], [1.83, .04, .735], [PHO.R, .016, .752]]) A('vang', vong(R, r, y, 64));
+    for (const [x, z, w, d, h, mau] of PHO.nha) {
+      const H = (vl, bw, bh, bd, y, m, dz = 0) => A(vl, hop(bw, bh, bd, .012, x, Y + y, z + dz, 1), m);
+      H('bong', w + .06, .06, d + .06, .03, 0x14101c); H('bong', w, h, d, h / 2, mau); H('vang', w + .04, .028, d + .04, h, 0xffffff);
+      H('bong', w * .7, .1, d * .7, h + .06, mau); H('vang', w * .74, .018, d * .74, h + .11, 0xffffff);                  // đỉnh giật cấp kiểu Art Deco
+      if (h > .6) { H('bong', w * .4, .09, d * .4, h + .165, mau); A('vang', new THREE.ConeGeometry(.035, .2, 8).translate(x, Y + h + .31, z)); }
+      for (const e of [-1, 1]) A('vang', hop(.018, h, .018, .006, x + e * (w / 2 - .012), Y + h / 2, z + d / 2 + .006, 1));
+      A('den', hop(.08, .11, .012, .004, x, Y + .085, z + d / 2 + .004, 1), 0xffc873); A('vang', hop(.13, .022, .05, .008, x, Y + .155, z + d / 2 + .018, 1));      // cửa và mái hiên
+    }
+    const [tx, tz, , td, th] = PHO.nha[0];                             // khách sạn cuối đại lộ: biển vàng và quả ngọc trên chóp
+    A('vang', hop(.34, .07, .03, .012, tx, Y + th - .1, tz + td / 2 + .014, 1)); A('den', hop(.28, .03, .012, .004, tx, Y + th - .1, tz + td / 2 + .032, 1), 0xfff0c0); A('ngoc', cau(.055, tx, Y + th + .44, tz, 10), 0xffe2a0);
+    for (const [x, z] of PHO.den) { A('vang', tru(.008, .014, .26, x, Y + .13, z, 6)); A('den', cau(.036, x, Y + .28, z, 8), 0xffe3a6); }
+    PHO.cay.forEach(([x, z], i) => { A('bong', tru(.014, .018, .1, x, Y + .05, z, 6), 0x3a2012); for (const [r, y] of [[.085, .15], [.062, .23]]) A('nham', new THREE.IcosahedronGeometry(r, 0).translate(x, Y + y, z), i % 3 ? 0x2c7a4a : 0x4b9a5a); });
+  },
   blocks(A) {
     const W = 1.22, P = [[-.48, .06], [.5, .06], [.5, .68], [.84, .82], [.84, .9], [.47, .98], [.47, 2.28], [.62, 2.36], [.62, 2.66], [-.36, 2.7], [-.48, 2.5]], s = new THREE.Shape(P.map(p => new THREE.Vector2(p[0], p[1])));
     const xoay = g => g.rotateY(-Math.PI / 2);                         // hình cắt nằm trên mặt (z, y) → đùn ngang
@@ -213,7 +245,7 @@ export const DONG = {
     A('vang', new THREE.TorusGeometry(.97, .075, 12, 64)); A('bong', new THREE.CylinderGeometry(.96, .96, .1, 56).rotateX(Math.PI / 2).translate(0, 0, -.03), 0x14101c);
     for (let i = 0; i < 24; i++) { const a = i / 24 * TAU; A('den', cau(.032, Math.cos(a) * .97, Math.sin(a) * .97, .068, 8), i % 2 ? 0xffe9b0 : 0xffb84a); }
     for (let i = 0; i < 8; i++) A('vang', hop(.018, .66, .03, .006, 0, .54, .035, 1).rotateZ(i / 8 * TAU));
-    A('vang', tien([[0, .2], [.05, .19], [.13, .13], [.19, .07], [.2, .02]].reverse(), 36).rotateX(Math.PI / 2)); A('bong', cau(.075, 0, 0, .19, 16), 0xe0213f);
+    A('vang', tien([[0, .2], [.05, .19], [.13, .13], [.19, .07], [.2, .02]].reverse(), 36).rotateX(Math.PI / 2)); A('vang', dun(ngoiSao(.11, .05), .03, .012).translate(0, 0, .18));
   },
   den(A) {                                                          // đèn chùm bonbon, tâm treo ở y=0
     const KEO = [[0x9a0c26, 0xff5a72], [0xb06a08, 0xffd873], [0x0a7a6c, 0x74f5e2], [0x4a1a92, 0xb98aff], [0xa8480c, 0xffab5c], [0x17579c, 0x86ccff]];
@@ -225,11 +257,5 @@ export const DONG = {
       else if (k % 3 === 1) H(hop(.17, .15, .17, .045)); else H(new THREE.DodecahedronGeometry(.115)); };
     const treo = (r, n, y0, l0, o) => { for (let i = 0; i < n; i++) { const a = (i + o) / n * TAU, l = l0 + (i % 2) * .17, x = Math.cos(a) * r, z = Math.sin(a) * r; A('vang', tru(.006, .006, l, x, y0 - l / 2, z, 4)); keo(x, y0 - l - .09, z, (i + (o ? 3 : 0)) % 6, a); A('vang', cau(.02, x, y0 - l + .015, z, 8)); } };
     treo(.66, 12, .28, .32, 0); treo(.36, 6, .05, .3, .5);
-  },
-  denBan(A) {                                                       // đèn chùm pha lê trên bàn bài
-    A('vang', vong(.85, .026, 0, 64)); A('vang', vong(.5, .02, .22, 48)); A('vang', tru(.02, .02, 3.6, 0, 2.0, 0, 8)); A('vang', cau(.09, 0, .3, 0));
-    for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; A('vang', ong([V(0, .45, 0), V(Math.cos(a) * .5, .24, Math.sin(a) * .5), V(Math.cos(a) * .85, 0, Math.sin(a) * .85)], .012, 14)); }
-    for (let i = 0; i < 28; i++) { const a = i / 28 * TAU; A(i % 2 ? 'ngoc' : 'den', new THREE.OctahedronGeometry(.045).scale(.7, 1.9, .7).translate(Math.cos(a) * .85, -.12, Math.sin(a) * .85), i % 2 ? 0xe8f2ff : 0xffdf9c); }
-    for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; A(i % 2 ? 'den' : 'ngoc', new THREE.OctahedronGeometry(.045).scale(.7, 1.9, .7).translate(Math.cos(a) * .5, .1, Math.sin(a) * .5), i % 2 ? 0xffdf9c : 0xe8f2ff); }
   }
 };
