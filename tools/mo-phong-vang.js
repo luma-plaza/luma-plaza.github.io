@@ -1,9 +1,10 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Cân đối Vàng: mỗi kiểu người chơi kiếm bao nhiêu Vàng một ngày, từ nguồn nào, mua được gì. Chạy: node tools/mo-phong-vang.js
    Thưởng nhiệm vụ, thành tựu, điểm danh, giá Shop và trần từng game đọc từ mã thật; số ván mỗi ngày là GIẢ ĐỊNH (KIEU).
    Vòng quay và rương chép từ plaza/plaza.js (EV_SPIN_PRIZES, EV_CHEST_PRIZES): đổi bên đó thì sửa ở đây. */
 'use strict';
-const Q = require('../kit/quests.js'), R = require('../poker/core/rank.js'), E = require('../poker/core/economy.js'), AI = require('../poker/core/aitool.js'), S = require('../swim/core/swim.js'), B = require('../blocks/core/tetris.js'), N = require('../bonbon/core/match3.js'), O = require('../roe/core/roe.js'), P = require('../core/plaza.js');
+const Q = require(DUONG.tep('kit/quests.js')), R = require(DUONG.tep('poker/core/rank.js')), E = require(DUONG.tep('poker/core/economy.js')), AI = require(DUONG.tep('poker/core/aitool.js')), S = require(DUONG.tep('swim/core/swim.js')), B = require(DUONG.tep('blocks/core/tetris.js')), N = require(DUONG.tep('bonbon/core/match3.js')), O = require(DUONG.tep('roe/core/roe.js')), P = require(DUONG.tep('core/plaza.js'));
 const tb = a => a.reduce((x, y) => x + y, 0) / a.length, NGAY = 84;
 const ngay = i => new Date(Date.UTC(2026, 11, 28) + i * 864e5).toISOString().slice(0, 10);
 const QUAY = (30 * 1 + 20 * 2 + 12 * 3 + 7 * 5 + 3 * 10) / 100 + (1 + 2 + 0) / 3;                     // vòng quay + rương, trung bình một ngày

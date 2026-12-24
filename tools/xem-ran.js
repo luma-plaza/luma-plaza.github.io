@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Giữ Rạn (fish/ran.html) bằng Chrome ẩn, máy chủ riêng. node tools/xem-ran.js <thư-mục-ảnh> <phần> [rộngxcao] [vi|en]
    man: chọn màn, tạm dừng, kết quả + audit-ui · canh: dựng từng thú dữ, ngọc, mồi · tay: chạm thật (rắc mồi, vuốt nhặt, bắn, mua, Back, thắng ván, cộng Vàng) · phim: máy chơi màn 1 thật 66 giây, chụp dọc đường và in lời hướng dẫn · nhip: đo khung hình lúc đông nhất, máy khỏe rồi hãm CPU 6 lần (NHANH=1 chỉ đo phần hãm; số này nhiễu, so hai bản thì chạy xen kẽ vài vòng) · tieng: chạm rồi đo tiếng, nhạc thật sự phát ra · fx: chụp hiệu ứng đúng lúc nổ */
 const {spawn} = require('child_process'), fs = require('fs'), path = require('path'), http = require('http');
@@ -7,7 +8,7 @@ const OUT = path.resolve(process.argv[2] || '.'), P = process.argv[3] || 'man', 
 const K = {html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', jpg: 'image/jpeg', png: 'image/png', m4a: 'audio/mp4', woff2: 'font/woff2', svg: 'image/svg+xml'};
 const sai = t => { process.exitCode = 1; console.log('HỎNG', P, w + 'x' + h, t); }, dung = (ok, t) => ok ? console.log('  ok  ', t) : sai(t), ng = ms => new Promise(r => setTimeout(r, ms));
 fs.mkdirSync(OUT, {recursive: true});
-const sv = http.createServer((q, r) => { const f = path.join(G, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); r.end(); if (!/favicon/.test(f)) sai('404 ' + q.url); return; } r.writeHead(200, {'Content-Type': K[path.extname(f).slice(1)] || 'application/octet-stream', 'Cache-Control': 'no-store'}); r.end(b); }); }).listen(PORT + 1000);
+const sv = http.createServer((q, r) => { const f = DUONG.join(decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); r.end(); if (!/favicon/.test(f)) sai('404 ' + q.url); return; } r.writeHead(200, {'Content-Type': K[path.extname(f).slice(1)] || 'application/octet-stream', 'Cache-Control': 'no-store'}); r.end(b); }); }).listen(PORT + 1000);
 const B = 'http://127.0.0.1:' + (PORT + 1000) + '/', AUDIT = fs.readFileSync(path.join(__dirname, 'audit-ui.js'), 'utf8');
 (async () => {
   const dir = require('./cua-so.js').dir('ranx-'), ch = spawn(CH, [...require('./cua-so.js')(), '--remote-debugging-port=' + PORT, '--user-data-dir=' + dir, '--no-first-run', '--touch-events=enabled', '--mute-audio', '--autoplay-policy=no-user-gesture-required', 'about:blank'], {stdio: 'ignore'});

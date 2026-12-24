@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Vẽ ảnh thẻ, biểu tượng và logo LUMA SLICE từ chính quả 3D của game (Chrome ẩn): node tools/lam-anh-slice.js <thư-mục-xem-thử>
    Ghi PNG vào thư mục đó, rồi nén ra img/zone-slice.webp, img/game-slice.webp, slice/img/logo.webp bằng Python Pillow. Hình Codex về thì thay ba tệp này. */
 const { spawn, execFileSync } = require('child_process'), fs = require('fs'), http = require('http'), path = require('path'), cuaSo = require('./cua-so.js');
@@ -47,7 +48,7 @@ const VE = async () => {
 };
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const may = http.createServer((q, r) => { const f = path.join(GOC, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': LOAI[path.extname(f).slice(1)] || 'application/octet-stream' }); r.end(e ? '' : d); }); }); await new Promise(r => may.listen(0, '127.0.0.1', r));
+  const may = http.createServer((q, r) => { const f = DUONG.join(decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': LOAI[path.extname(f).slice(1)] || 'application/octet-stream' }); r.end(e ? '' : d); }); }); await new Promise(r => may.listen(0, '127.0.0.1', r));
   const dir = cuaSo.dir('lpanh-'), p = spawn(CHROME, [...cuaSo(0), '--remote-debugging-port=0', '--user-data-dir=' + dir, '--no-first-run', '--mute-audio', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', 'about:blank'], { stdio: 'ignore' });
   try {
     let cong; for (let k = 0; k < 100 && !cong; k++) { await nghi(100); try { cong = fs.readFileSync(path.join(dir, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch (e) {} }
@@ -55,7 +56,7 @@ const VE = async () => {
     const goi = (method, params = {}) => new Promise(r => { cho.set(++id, r); ws.send(JSON.stringify({ id, method, params })); }), js = async e => { const r = await goi('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error((r.exceptionDetails.exception || {}).description); return r.result.value; };
     await goi('Page.enable'); await goi('Page.navigate', { url: `http://127.0.0.1:${may.address().port}/slice/index.html` }); for (let k = 0; k < 150 && !(await js('!!window.SLICE').catch(() => 0)); k++) await nghi(100); await nghi(1200);
     const ra = await js(`(${VE})()`); for (const k in ra) fs.writeFileSync(path.join(OUT, k + '.png'), Buffer.from(ra[k].split(',')[1], 'base64')); ws.close();
-    fs.mkdirSync(path.join(GOC, 'slice/img'), { recursive: true });
+    fs.mkdirSync(DUONG.join('slice/img'), { recursive: true });
     execFileSync('python', ['-c', `import sys;from PIL import Image\no,g=sys.argv[1:]\nfor a,b,s,m in [('the','img/zone-slice',(840,360),'RGB'),('nho','img/game-slice',(132,132),'RGBA'),('logo','slice/img/logo',(640,180),'RGBA')]: Image.open(o+'/'+a+'.png').convert(m).resize(s,Image.LANCZOS).save(g+'/'+b+'.webp',quality=86,method=6)`, OUT, GOC]); console.log('xong: ' + Object.keys(ra).join(', '));
   } catch (e) { console.log('LỖI', e.message); process.exitCode = 1; } finally { may.close(); p.kill(); setTimeout(() => process.exit(), 400); }
 })();

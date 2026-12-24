@@ -1,12 +1,13 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Thử hỏi tuổi (kit/tuoi.js), tắt nhận lời kết bạn và nhắc an toàn khi nhắn tin: máy chủ wrangler riêng (cổng ngẫu nhiên, dữ liệu tạm), Chrome riêng.
    Chạy: node tools/thu-tuoi.js [thư-mục-ảnh] [vi|en]   (dưới 2 phút). */
 const { spawn, execSync } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path'), http = require('http');
 const GOC = path.join(__dirname, '..'), ANH = process.argv[2] || '', nghi = ms => new Promise(r => setTimeout(r, ms)), CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'].find(fs.existsSync);
 const NG = process.argv[3] || 'vi', P = 12700 + Math.floor(Math.random() * 100) * 4, SV = P + 3, API = 'http://127.0.0.1:' + SV, KHO = fs.mkdtempSync(path.join(os.tmpdir(), 'lptuoi-')), KIEU = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', webp: 'image/webp', wasm: 'application/wasm' };
 let hong = 0, log = ''; const ok = (t, c, x) => { if (!c) hong++; console.log((c ? 'đạt   ' : 'HỎNG  ') + t + (x === undefined ? '' : '  ' + JSON.stringify(x))); };
-const web = http.createServer((q, r) => { const p = path.join(GOC, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': KIEU[p.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); }).listen(P + 2, '127.0.0.1');
-const wr = spawn(process.execPath, [process.env.WRANGLER || 'node_modules/wrangler/bin/wrangler.js', 'dev', '--port', String(SV), '--inspector-port', String(P + 1000), '--persist-to', KHO], { cwd: path.join(GOC, 'server'), stdio: ['ignore', 'pipe', 'pipe'] }); wr.stdout.on('data', d => log += d); wr.stderr.on('data', d => log += d);
+const web = http.createServer((q, r) => { const p = DUONG.join(decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': KIEU[p.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); }).listen(P + 2, '127.0.0.1');
+const wr = spawn(process.execPath, [process.env.WRANGLER || 'node_modules/wrangler/bin/wrangler.js', 'dev', '--port', String(SV), '--inspector-port', String(P + 1000), '--persist-to', KHO], { cwd: DUONG.join('server'), stdio: ['ignore', 'pipe', 'pipe'] }); wr.stdout.on('data', d => log += d); wr.stderr.on('data', d => log += d);
 const may = []; const don = () => { may.forEach(m => m.ch.kill()); try { process.platform === 'win32' ? execSync('taskkill /PID ' + wr.pid + ' /T /F', { stdio: 'ignore' }) : wr.kill(); } catch (e) {} web.close(); };
 setTimeout(() => { console.log('HỎNG  quá 200 giây'); don(); process.exit(1); }, 200000).unref();
 async function mo(i, ls, w, h) {

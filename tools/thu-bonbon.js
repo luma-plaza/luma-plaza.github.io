@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Thử Bonbon bằng Chrome ẩn: không mất kết quả khi tắt trang, ván dở mở lại đúng, số trên quầy khớp luật.
    Chạy: node tools/thu-bonbon.js [thư-mục-ảnh] [mục,mục]   → in từng mục, mã 1 nếu có mục hỏng (khoảng 1 phút, các mục chạy song song)
    Có thư mục ảnh thì chụp thêm năm lượt cuối, cú quyết định, Mưa Bonbon, màn thắng, màn thua ở 3 cỡ máy và chạy audit-ui */
@@ -267,7 +268,7 @@ if (ANH) for (const [w, h] of [[360, 640], [390, 844], [412, 915]]) MUC['anh-ban
 };
 async function chay(ten, fn, i) {
   const CONG = 18810 + (+process.env.LECH || 0) + i, dir = require('./cua-so.js').dir('bbt-'); let loi = 0; const sai = t => { loi++; console.log('HỎNG', ten + ':', t); };
-  const sv = require('http').createServer((q, r) => { const p = path.join(GOC, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': KIEU[p.split('.').pop()] || 'application/octet-stream', 'cache-control': 'no-store' }); fs.createReadStream(p).pipe(r); }).listen(CONG + 100, '127.0.0.1');
+  const sv = require('http').createServer((q, r) => { const p = DUONG.join(decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': KIEU[p.split('.').pop()] || 'application/octet-stream', 'cache-control': 'no-store' }); fs.createReadStream(p).pipe(r); }).listen(CONG + 100, '127.0.0.1');
   const ch = spawn(CHROME, [...require('./cua-so.js')(), '--remote-debugging-port=' + CONG, '--user-data-dir=' + dir, '--no-first-run', '--mute-audio', 'about:blank'], { stdio: 'ignore' });
   try {
     let tg; for (let k = 0; k < 120 && !tg; k++) { await nghi(200); try { tg = (await (await fetch('http://127.0.0.1:' + CONG + '/json')).json()).find(t => t.type === 'page'); } catch (e) {} }

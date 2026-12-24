@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Vào bàn Card khi hình trang trí còn đang tải: lá bài của mình phải còn nguyên sau khi hình tải xong.
    Hình trang trí bị giữ lại tới khi mình đã có 2 lá, rồi mới thả. Chạy: node tools/thu-mat-bai.js   (CU=1: dựng lại lỗi cũ, bài này phải HỎNG) */
 const { spawn } = require('child_process'), fs = require('fs'), path = require('path'), http = require('http');
@@ -7,7 +8,7 @@ const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Pro
 const KIEU = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', webp: 'image/webp' };
 let hong = 0, giu = [], tha = false; const ok = (c, t, x) => { if (!c) hong++; console.log((c ? 'ok   ' : 'HỎNG ') + t + (c ? '' : ' | ' + JSON.stringify(x))); };
 const sv = http.createServer((q, r) => {
-  const u = decodeURIComponent(q.url.split('?')[0]), p = path.join(GOC, u);
+  const u = decodeURIComponent(q.url.split('?')[0]), p = DUONG.join(u);
   const gui = () => { if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } let b = fs.readFileSync(p);
     if (process.env.CU && u.endsWith('poker/game/app.js')) { const s = b.toString(), n = s.replace('if (G.T) { drawTable(); buildTableBacks(); paintAll(); }', 'if (G.T) { buildTable(); paintAll(); }'); if (n === s) throw new Error('không dựng lại được lỗi cũ'); b = Buffer.from(n); }
     r.writeHead(200, { 'content-type': KIEU[p.split('.').pop()] || 'application/octet-stream', 'cache-control': 'no-store' }); r.end(b); };

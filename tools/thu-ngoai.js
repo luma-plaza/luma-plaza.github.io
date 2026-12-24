@@ -1,17 +1,18 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Thử lời nhắc mở bằng Chrome/Safari (kit/ngoai.js) và thẻ xem trước link, bằng Chrome ẩn giả làm trình duyệt trong Zalo/Facebook.
    Chạy: node tools/thu-ngoai.js <thư-mục-ảnh> [rộngxcao] [vi|en] [lệch-cổng]  (~60 giây) */
 const { spawn } = require('child_process'), fs = require('fs'), path = require('path'), http = require('http'), cs = require('./cua-so.js');
 const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'].find(fs.existsSync);
 const ANH = process.argv[2] || '.', CO = process.argv[3] || '390x844', [W, H] = CO.split('x').map(Number), NG = process.argv[4] || 'vi', P = 11700 + (+process.argv[5] || 0) * 10, GOC = path.join(__dirname, '..'), nghi = ms => new Promise(r => setTimeout(r, ms));
 const KIEU = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml' };
-const sv = http.createServer((q, r) => { let p = path.join(GOC, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith(path.sep)) p += 'index.html'; if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': KIEU[path.extname(p).slice(1)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); }).listen(P + 5);
+const sv = http.createServer((q, r) => { let p = DUONG.join(decodeURIComponent(q.url.split('?')[0])); if (p.endsWith(path.sep)) p += 'index.html'; if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': KIEU[path.extname(p).slice(1)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); }).listen(P + 5);
 let hong = 0; const ok = (t, b, x) => { if (!b) hong++; console.log((b ? 'đạt   ' : 'HỎNG  ') + t + (b || x === undefined ? '' : ' → ' + JSON.stringify(x).slice(0, 500))); };
 const AND = 'Mozilla/5.0 (Linux; Android 14; SM-A546E; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/140.0.0.0 Mobile Safari/537.36', IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148';
 const ZALO = AND + ' Zalo android/24120', FB = IOS + ' [FBAN/FBIOS;FBAV/490.0]', THUONG = AND.replace('; wv', '').replace('Version/4.0 ', '');
 (async () => {
   for (const f of ['index', 'sanh3d/index', 'poker/index', 'blocks/index', 'bonbon/index', 'fish/index', 'swim/index', 'cai-dat']) {
-    const s = fs.readFileSync(path.join(GOC, f + '.html'), 'utf8'), m = (s.match(/og:image" content="https:\/\/luma-plaza\.github\.io\/([^"?]+)/) || [])[1]; ok('thẻ xem trước: ' + f, /og:title/.test(s) && m && fs.existsSync(path.join(GOC, m)));
+    const s = fs.readFileSync(DUONG.join(f + '.html'), 'utf8'), m = (s.match(/og:image" content="https:\/\/luma-plaza\.github\.io\/([^"?]+)/) || [])[1]; ok('thẻ xem trước: ' + f, /og:title/.test(s) && m && fs.existsSync(DUONG.join(m)));
   }
   const ch = spawn(CHROME, [...cs(), '--remote-debugging-port=' + P, '--user-data-dir=' + cs.dir('lpngoai-'), '--no-first-run', '--enable-unsafe-swiftshader', 'about:blank'], { stdio: 'ignore' });
   let tg; for (let i = 0; i < 100 && !tg; i++) { await nghi(200); try { tg = (await (await fetch('http://127.0.0.1:' + P + '/json')).json()).find(t => t.type === 'page'); } catch (e) {} }

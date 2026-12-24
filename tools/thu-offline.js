@@ -1,13 +1,14 @@
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 // Thử kho lưu ngoại tuyến: vào Plaza, sang Card, lên bản mới từng bên, rồi tắt máy chủ và mở lại cả hai.
 // Chạy: node tools/thu-offline.js        (OLD=1: dùng sw.js của commit HEAD, để so với bản trước khi sửa; TU=<commit>: người chơi đang ở sw.js của commit đó rồi mới lên bản này)
 const { spawn, execSync } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path'), http = require('http');
 const root = path.join(__dirname, '..'), P = +process.env.PORT || 8797, D = P + 700, U = 'http://127.0.0.1:' + P + '/', z = ms => new Promise(r => setTimeout(r, ms));
 const MIME = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', webmanifest: 'application/manifest+json', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml', woff2: 'font/woff2', m4a: 'audio/mp4', mp3: 'audio/mpeg' };
 const len = {}; let bad = 0; const ok = (n, c, x) => { if (!c) bad++; console.log(c ? 'đạt  ' : 'HỎNG ', n, x === undefined ? '' : '→ ' + x); };
-const sw = f => { let s = process.env.TU && !len[f] ? execSync('git show ' + process.env.TU + ':' + f, { cwd: root }).toString() : process.env.OLD ? execSync('git show HEAD:' + f, { cwd: root }).toString() : fs.readFileSync(path.join(root, f), 'utf8'); return len[f] ? s.replace(/(BAN\s*=\s*'[a-z]+-v)\d+/, '$1' + len[f]) : s; };
+const sw = f => { let s = process.env.TU && !len[f] ? execSync('git show ' + process.env.TU + ':' + f, { cwd: root }).toString() : process.env.OLD ? execSync('git show HEAD:' + f, { cwd: root }).toString() : fs.readFileSync(DUONG.join(f), 'utf8'); return len[f] ? s.replace(/(BAN\s*=\s*'[a-z]+-v)\d+/, '$1' + len[f]) : s; };
 const srv = http.createServer((q, r) => {
   let f = decodeURIComponent(q.url.split('?')[0]).slice(1); if (!f || f.endsWith('/')) f += 'index.html';
-  try { const b = /^(poker\/)?sw\.js$/.test(f) ? sw(f) : fs.readFileSync(path.join(root, f)); r.writeHead(200, { 'Content-Type': MIME[f.split('.').pop()] || 'application/octet-stream', 'Cache-Control': 'no-store' }); r.end(b); } catch { r.writeHead(404); r.end(); }
+  try { const b = /^(poker\/)?sw\.js$/.test(f) ? sw(f) : fs.readFileSync(DUONG.join(f)); r.writeHead(200, { 'Content-Type': MIME[f.split('.').pop()] || 'application/octet-stream', 'Cache-Control': 'no-store' }); r.end(b); } catch { r.writeHead(404); r.end(); }
 });
 (async () => {
   await new Promise(r => srv.listen(P, '127.0.0.1', r));

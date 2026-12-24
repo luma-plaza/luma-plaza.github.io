@@ -1,7 +1,8 @@
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Vẽ nhãn dán nhắn tin từ mô hình mèo đen và vẹt của Sảnh 3D (sanh3d/thu.js): chụp nền trong, thêm phụ kiện, viền trắng kiểu nhãn dán.
    Chạy: node tools/ve-nhan-dan.js   → img/stk/<mã>.webp. Đổi mô hình hay tư thế thì chạy lại. Danh sách mã: STICKER trong poker/core/economy.js */
 const { spawn } = require('child_process'), fs = require('fs'), path = require('path');
-const GOC = path.join(__dirname, '..'), OUT = path.join(GOC, 'img/stk');
+const GOC = path.join(__dirname, '..'), OUT = DUONG.join('img/stk');
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe', CONG = 9950, nghi = ms => new Promise(r => setTimeout(r, ms));
 const TRANG = `<!doctype html><meta charset="utf-8"><script type="importmap">{"imports":{"three":"/vendor/three.module.min.js"}}</script><script type="module">
 import * as THREE from 'three';
@@ -112,7 +113,7 @@ const VE = `async (url, them) => {
   return o.toDataURL('image/webp', .9);
 }`;
 (async () => {
-  const sv = require('http').createServer((q, r) => { const u = q.url.split('?')[0]; if (u === '/') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end(TRANG); } const p = path.join(GOC, decodeURIComponent(u)); if (!fs.existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': 'text/javascript' }); fs.createReadStream(p).pipe(r); }).listen(CONG + 1, '127.0.0.1');
+  const sv = require('http').createServer((q, r) => { const u = q.url.split('?')[0]; if (u === '/') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end(TRANG); } const p = DUONG.join(decodeURIComponent(u)); if (!fs.existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': 'text/javascript' }); fs.createReadStream(p).pipe(r); }).listen(CONG + 1, '127.0.0.1');
   const ch = spawn(CHROME, ['--headless=new', '--mute-audio', '--remote-debugging-port=' + CONG, '--user-data-dir=' + require('./cua-so.js').dir('lpstk-'), '--no-first-run', '--enable-unsafe-swiftshader', 'about:blank'], { stdio: 'ignore' });
   try {
     let tg; for (let i = 0; i < 80 && !tg; i++) { await nghi(200); try { tg = (await (await fetch('http://127.0.0.1:' + CONG + '/json')).json()).find(t => t.type === 'page'); } catch (e) {} }

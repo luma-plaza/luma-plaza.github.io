@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Vua Rạn (fish/vua.html) bằng Chrome ẩn, máy chủ riêng. node tools/xem-vua.js <thư-mục-ảnh> <phần> [rộngxcao] [vi|en]
    man: các màn + audit-ui · phim: máy chơi thật, chụp dọc đường từng bậc · tay: chạm thật (kéo, vuốt lướt, chọn loài, Back) · ngoi: màn chọn ngôi, Chúa vực Ngôi 2 và 3, màn mở ngôi · bien: bốn tầng ở giữa biển, sát mép và đáy · nhip: đo khung hình lúc đông nhất, rồi hãm CPU 6 lần */
 const {spawn} = require('child_process'), fs = require('fs'), path = require('path'), http = require('http');
@@ -8,7 +9,7 @@ if (PORT < 21400) { console.log('Phần lạ:', P); process.exit(1); }
 const K = {html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', jpg: 'image/jpeg', png: 'image/png', m4a: 'audio/mp4', woff2: 'font/woff2', svg: 'image/svg+xml'};
 const sai = t => { process.exitCode = 1; console.log('HỎNG', P, w + 'x' + h, t); }, dung = (ok, t) => ok ? console.log('  ok  ', t) : sai(t), ng = ms => new Promise(r => setTimeout(r, ms));
 fs.mkdirSync(OUT, {recursive: true});
-const sv = http.createServer((q, r) => { const f = path.join(G, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); r.end(); if (!/favicon/.test(f)) sai('404 ' + q.url); return; } r.writeHead(200, {'Content-Type': K[path.extname(f).slice(1)] || 'application/octet-stream', 'Cache-Control': 'no-store'}); r.end(b); }); }).listen(PORT + 1000);
+const sv = http.createServer((q, r) => { const f = DUONG.join(decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); r.end(); if (!/favicon/.test(f)) sai('404 ' + q.url); return; } r.writeHead(200, {'Content-Type': K[path.extname(f).slice(1)] || 'application/octet-stream', 'Cache-Control': 'no-store'}); r.end(b); }); }).listen(PORT + 1000);
 const B = 'http://127.0.0.1:' + (PORT + 1000) + '/', AUDIT = fs.readFileSync(path.join(__dirname, 'audit-ui.js'), 'utf8');
 /* máy chơi trong trang: đi tới mồi ngon gần nhất, né cá dữ, đánh Chúa vực khi đã là Vua */
 const MAY = `window.mayVao=g=>{const V=VUA_CORE,m=g.me,c=g.ca.find(f=>f.k==='vuc');let b=null,k0=1e9;if(c){if(c.m==='met')b=V.duoi(c);else if(Math.hypot(c.x-m.x,c.y-m.y)>800)b=c}if(!b)for(const f of g.ca)if(V.anDuoc(g,f)){const k=Math.hypot(f.x-m.x,f.y-m.y)/Math.sqrt(V.CA[f.k].v+1);if(k<k0){k0=k;b=f}}let x=0,y=0;if(b){x=b.x-m.x;y=b.y-m.y;const q=Math.hypot(x,y)||1;x/=q;y/=q}for(const f of g.ca)if(V.doa(g,f)&&f.m!=='met'){const d=Math.hypot(f.x-m.x,f.y-m.y);if(d<f.L*1.5){x+=(m.x-f.x)/d*1.6;y+=(m.y-f.y)/d*1.6;if(f.m==='ha'&&f.mt<.25)V.luot(g,-f.ay,f.ax)}}return{x,y}};window.mayChay=s=>{for(let i=0;i<s*60&&VUA.g&&VUA.g.st==='play';i++)VUA.buoc(1/60,mayVao(VUA.g))};`;

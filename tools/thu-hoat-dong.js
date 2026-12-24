@@ -1,11 +1,12 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Thử mục Hoạt động của bạn bè bằng hai Chrome ẩn: Bình chỉ mở game (không về sảnh), An mở thẻ của Bình ở Plaza.
    Trước đó: cd server; npx wrangler dev --port 8787. Chạy: node tools/thu-hoat-dong.js <thư-mục-ảnh> [rộngxcao] [lệch-cổng] [vi|en]  (~90 giây: phải chơi quá 1 phút mới có dòng) */
 const { spawn } = require('child_process'), fs = require('fs'), path = require('path'), http = require('http');
 const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'].find(fs.existsSync);
 const ANH = process.argv[2] || '.', CO = process.argv[3] || '390x844', [W, H] = CO.split('x').map(Number), P = 10700 + (+process.argv[4] || 0) * 10, NG = process.argv[5] || 'vi', API = 'http://127.0.0.1:8787', GOC = path.join(__dirname, '..');
 const KIEU = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml' }, nghi = ms => new Promise(r => setTimeout(r, ms)); fs.mkdirSync(ANH, { recursive: true });
-const sv = http.createServer((q, r) => { let p = path.join(GOC, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith(path.sep)) p += 'index.html'; if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': KIEU[p.split('.').pop()] || 'application/octet-stream', 'Cache-Control': 'no-store' }); fs.createReadStream(p).pipe(r); }).listen(P + 5, '127.0.0.1');
+const sv = http.createServer((q, r) => { let p = DUONG.join(decodeURIComponent(q.url.split('?')[0])); if (p.endsWith(path.sep)) p += 'index.html'; if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': KIEU[p.split('.').pop()] || 'application/octet-stream', 'Cache-Control': 'no-store' }); fs.createReadStream(p).pipe(r); }).listen(P + 5, '127.0.0.1');
 let hong = 0; const ok = (t, b, x) => { if (!b) hong++; console.log((b ? 'đạt   ' : 'HỎNG  ') + t + (x === undefined ? '' : ' → ' + (typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 500))); };
 const api = (m, a, b) => fetch(API + '/p', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ a, c: m.c, k: m.k }, b)) }).then(r => r.json()), may_ = [];
 async function may(ten, cong, me, them) {

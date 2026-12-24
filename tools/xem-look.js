@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Xem LUMA Look chạy thật bằng Chrome ẩn, CÓ chuyển động (khung trình duyệt của app theo cài đặt "giảm hiệu ứng" của Windows nên không thấy).
    Chạy: node tools/xem-look.js <thư-mục-ảnh>. Chụp chuyển cảnh 5 chất liệu, nối hai trang, nhận thưởng, màn chờ/bảng ở 3 cỡ; in lỗi trang và audit-ui. */
 const { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
@@ -7,7 +8,7 @@ const OUT = process.argv[2] || '.', PHAN = process.argv[3] === 'tat-ca' ? undefi
 if (PHAN === undefined) Promise.all((process.argv[4] || '0,1,2,3,4,5,6,7').split(',').map(i => new Promise(r => spawn(process.execPath, [__filename, OUT, String(i)], { stdio: 'inherit' }).on('exit', r)))).then(m => process.exit(m.some(Boolean) ? 1 : 0));
 else (async () => {
   const GOC = path.join(__dirname, '..'), dir = require('./cua-so.js').dir('lplook-'), KIEU = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml', woff2: 'font/woff2', glb: 'model/gltf-binary', m4a: 'audio/mp4' };
-  const sv = require('http').createServer((q, r) => { const p = path.join(GOC, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': KIEU[p.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); }).listen(CONG + 100, '127.0.0.1');
+  const sv = require('http').createServer((q, r) => { const p = DUONG.join(decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': KIEU[p.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); }).listen(CONG + 100, '127.0.0.1');
   const ch = spawn(CHROME, [...require('./cua-so.js')(), '--mute-audio', '--remote-debugging-port=' + CONG, '--user-data-dir=' + dir, '--no-first-run', '--touch-events=enabled', '--enable-unsafe-swiftshader', 'about:blank'], { stdio: 'ignore' });
   let loi = 0;
   try {

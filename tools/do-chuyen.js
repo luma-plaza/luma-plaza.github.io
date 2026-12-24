@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Đo độ mượt lúc ra vào sảnh và game: đếm khung THẬT SỰ ra màn hình (vết của bộ ghép hình Chrome), có hãm CPU.
    Chạy: node tools/do-chuyen.js [đường,đường…] [hãm CPU, mặc định 4] [thư-mục-ảnh: chụp dải khung thay vì chỉ đo]
    Biến O=10000: ở lại game 10 giây rồi mới về (giống người chơi thật, trang sảnh nằm trong bộ nhớ lùi của trình duyệt).
@@ -16,7 +17,7 @@ if(window.top===window){let on=0;const m=()=>{const c=!!document.getElementById(
 (async () => {
   const GOC = path.join(__dirname, '..'), dir = require('./cua-so.js').dir('lpchuyen-'), KIEU = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml', woff2: 'font/woff2', glb: 'model/gltf-binary', m4a: 'audio/mp4' };
   if (ANH) fs.mkdirSync(ANH, { recursive: true });
-  const sv = require('http').createServer((q, r) => { const p = path.join(GOC, decodeURIComponent(q.url.split('?')[0].replace(/\/$/, '/index.html'))); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': KIEU[p.split('.').pop()] || 'application/octet-stream', 'cache-control': 'max-age=600' }); fs.createReadStream(p).pipe(r); }).listen(CONG + 100, '127.0.0.1');
+  const sv = require('http').createServer((q, r) => { const p = DUONG.join(decodeURIComponent(q.url.split('?')[0].replace(/\/$/, '/index.html'))); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': KIEU[p.split('.').pop()] || 'application/octet-stream', 'cache-control': 'max-age=600' }); fs.createReadStream(p).pipe(r); }).listen(CONG + 100, '127.0.0.1');
   const ch = spawn(CHROME, [...require('./cua-so.js')(), '--mute-audio', '--remote-debugging-port=' + CONG, '--user-data-dir=' + dir, '--no-first-run', '--touch-events=enabled', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--window-size=420,900', 'about:blank'], { stdio: 'ignore' });
   let loi = 0;
   try {

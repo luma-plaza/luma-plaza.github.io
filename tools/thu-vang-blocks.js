@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Thử Vàng ở mọi chế độ LUMA Blocks trên trang thật: màn chờ, đạt mốc trong ván, bảng hết ván, ví cộng đúng; chụp ảnh và soi bố cục từng bước. Lõi luật kiểm ở blocks/selftest.js.
    Chạy: node tools/thu-vang-blocks.js <thư-mục-ảnh> [rộngxcao] [vi|en] [lệch-cổng] [chỉ-một-chế-độ]. Mỗi cỡ một lệnh, chạy song song được (lệch cổng khác nhau). Đấu bạn thử bằng tools/thu-dau.js. */
 const { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
@@ -9,7 +10,7 @@ const KIEU = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 
 let hong = 0; const ok = (t, b, them) => { if (!b) hong++; console.log((b ? 'đạt   ' : 'HỎNG  ') + `[${CO} ${NG}] ` + t + (b || them === undefined ? '' : ' → ' + JSON.stringify(them).slice(0, 700))); };
 (async () => {
   fs.mkdirSync(ANH, { recursive: true });
-  const sv = require('http').createServer((q, r) => { const p = path.join(GOC, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': KIEU[p.split('.').pop()] || 'application/octet-stream', 'Cache-Control': 'no-store' }); fs.createReadStream(p).pipe(r); }).listen(P + 1, '127.0.0.1');
+  const sv = require('http').createServer((q, r) => { const p = DUONG.join(decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': KIEU[p.split('.').pop()] || 'application/octet-stream', 'Cache-Control': 'no-store' }); fs.createReadStream(p).pipe(r); }).listen(P + 1, '127.0.0.1');
   const ch = spawn(CHROME, [...cuaSo(), '--mute-audio', '--remote-debugging-port=' + P, '--user-data-dir=' + cuaSo.dir('lpvb-'), '--no-first-run', '--touch-events=enabled', 'about:blank'], { stdio: 'ignore' });
   try {
     let tg; for (let i = 0; i < 100 && !tg; i++) { await nghi(200); try { tg = (await (await fetch('http://127.0.0.1:' + P + '/json')).json()).find(t => t.type === 'page'); } catch (e) {} }

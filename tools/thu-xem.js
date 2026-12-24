@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Thử xem bạn chơi bằng hai Chrome ẩn (A chơi, B xem) với máy chủ thử trên máy.
    Trước đó: cd server; npx wrangler dev --port 8787. Chạy: node tools/thu-xem.js <thư-mục-ảnh> [tên mục, cách nhau dấu phẩy: ds (danh sách bạn), cung (vào chơi cùng), dau3 (ba máy: xem bạn đang đấu Blocks 1-1 với người thứ ba) hoặc blocks,bonbon,fish,swim,poker… (các khóa của GAME)] [rộngxcao]
    Kiểm: B thấy đúng ván của A, trò chuyện, riêng, mời ra, tắt cho xem, theo A sang game khác, dữ liệu của B không đổi, bài úp không lọt ra. */
@@ -7,7 +8,7 @@ const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Pro
 const ANH = process.argv[2] || os.tmpdir(), MUC = (process.argv[3] || 'blocks,bonbon,slice,roe,fish,swim,poker').split(','), [W, H] = (process.argv[4] || '390x844').split('x').map(Number), API = 'http://127.0.0.1:8787';
 const nghi = ms => new Promise(r => setTimeout(r, ms)), GOC = path.join(__dirname, '..'), KIEU = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', wasm: 'application/wasm' };
 const P = 9900 + Math.floor(Math.random() * 60), CW = P + 100, U = 'http://127.0.0.1:' + CW + '/';
-const sv = http.createServer((q, r) => { let p = path.join(GOC, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith(path.sep)) p += 'index.html'; if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': KIEU[p.split('.').pop()] || 'application/octet-stream', 'Cache-Control': 'no-store' }); fs.createReadStream(p).pipe(r); }).listen(CW, '127.0.0.1');
+const sv = http.createServer((q, r) => { let p = DUONG.join(decodeURIComponent(q.url.split('?')[0])); if (p.endsWith(path.sep)) p += 'index.html'; if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': KIEU[p.split('.').pop()] || 'application/octet-stream', 'Cache-Control': 'no-store' }); fs.createReadStream(p).pipe(r); }).listen(CW, '127.0.0.1');
 let hong = 0; const ok = (t, b, them) => { if (!b) hong++; console.log((b ? 'đạt   ' : 'HỎNG  ') + t + (b || them === undefined ? '' : ' → ' + JSON.stringify(them).slice(0, 400))); };
 const api = (m, a, b) => fetch(API + '/p', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ a, c: m && m.c, k: m && m.k }, b)) }).then(r => r.json());
 async function may(ten, cong, me) {

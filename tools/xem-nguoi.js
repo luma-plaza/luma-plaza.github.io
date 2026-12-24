@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Phòng chụp nhân vật Phố LUMA. Chạy: node tools/xem-nguoi.js <thư-mục-ảnh> [dang|mat|goc|cu|<tên>='<JSON danh sách>'] */
 const { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path'), http = require('http');
 const OUT = process.argv[2] || '.', GOC = path.join(__dirname, '..'), nghi = ms => new Promise(r => setTimeout(r, ms)), CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'].find(fs.existsSync);
@@ -13,7 +14,7 @@ BO.soi = [`[{d:0,v:5.4,t:2,pha:.7,goc:60},{d:1,v:2.1,t:2,pha:.1,goc:50},{d:4,cu:
 BO.dam = [`[${[0,.06,.12,.18,.25,.31,.37,.44,.5,.56,.62,.68,.75,.81,.87,.94].map(p => `{d:1,v:2.1,goc:90,t:2,pha:${p}}`).join()},${[0,.06,.12,.18,.25,.31,.37,.44,.5,.56,.62,.68,.75,.81,.87,.94].map(p => `{d:1,v:5.4,goc:40,t:2,pha:${p}}`).join()}]`, '{cot:8}', 2000, 2000];
 const KIEU = { '.html': 'text/html', '.js': 'text/javascript', '.bin': 'application/octet-stream' };
 (async () => {
-  fs.mkdirSync(OUT, { recursive: true }); const sv = http.createServer((q, r) => { const f = path.join(GOC, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': KIEU[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); }).listen(0, '127.0.0.1'); await new Promise(r => sv.on('listening', r));
+  fs.mkdirSync(OUT, { recursive: true }); const sv = http.createServer((q, r) => { const f = DUONG.join(decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': KIEU[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); }).listen(0, '127.0.0.1'); await new Promise(r => sv.on('listening', r));
   const hs = fs.mkdtempSync(path.join(os.tmpdir(), 'lpn-')), ch = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + hs, '--no-first-run', '--use-angle=d3d11', '--ignore-gpu-blocklist', 'about:blank'], { stdio: 'ignore' }); let hong = 0;
   try {
     let c; for (let i = 0; i < 80 && !c; i++) { await nghi(150); try { c = fs.readFileSync(path.join(hs, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch (e) {} }

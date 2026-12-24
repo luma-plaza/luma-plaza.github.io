@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Xem và đo LUMA SLICE bằng Chrome ẩn: node tools/xem-slice.js <thư-mục-ảnh> [man dung qua phim vuot nhip] [--co=390x844]
    man: chờ, đang chơi, chọn phép, tạm dừng, hết ván ở ba cỡ máy + audit-ui · phim: từng khung một nhát cắt, combo, trùm
    dung: màn tạm dừng với 0, 4, 12 phép, tiếng Việt và Anh
@@ -8,7 +9,7 @@ const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Pro
 const TS = process.argv.slice(2), OUT = path.resolve(TS.find(a => !a.startsWith('--')) || '.'), CAC = ['man', 'dung', 'chedo', 'qua', 'manh', 'suc', 'trum', 'phim', 'vuot', 'nhip'], chon = CAC.filter(c => TS.includes(c)), lam = chon.length ? chon : CAC, GOC = path.join(__dirname, '..');
 const CO = (TS.find(a => a.startsWith('--co=')) || '').slice(5), CS = CO ? [CO] : ['360x640', '390x844', '412x915'], nghi = ms => new Promise(r => setTimeout(r, ms));
 const LOAI = { js: 'text/javascript', css: 'text/css', html: 'text/html', webp: 'image/webp', woff2: 'font/woff2', json: 'application/json', m4a: 'audio/mp4' }; let loi = 0; const dat = (ok, t) => { console.log((ok ? '  ok   ' : '  LỖI  ') + t); if (!ok) { loi++; process.exitCode = 1; } };
-const may = http.createServer((q, r) => { const f = path.join(GOC, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': LOAI[path.extname(f).slice(1)] || 'application/octet-stream', 'cache-control': 'no-store' }); r.end(e ? '' : d); }); });
+const may = http.createServer((q, r) => { const f = DUONG.join(decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': LOAI[path.extname(f).slice(1)] || 'application/octet-stream', 'cache-control': 'no-store' }); r.end(e ? '' : d); }); });
 async function trang(i) {
   const dir = cuaSo.dir('lpslice-'), p = spawn(CHROME, [...cuaSo(i), '--remote-debugging-port=0', '--user-data-dir=' + dir, '--no-first-run', '--mute-audio', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--use-angle=d3d11', 'about:blank'], { stdio: 'ignore' });
   let cong; for (let k = 0; k < 100 && !cong; k++) { await nghi(100); try { cong = fs.readFileSync(path.join(dir, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch (e) {} }

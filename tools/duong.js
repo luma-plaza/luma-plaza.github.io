@@ -30,4 +30,6 @@ function trang(f, kieu = 'goc') {
   if (kieu === 'goc') return thu === 'card' ? 'poker/' + r : r;
   return thu === kieu || thu === 'chung' ? r : null;
 }
-module.exports = { GOC, KIEU, lop, tep, trang };
+/* như path.join(GOC, …) trên bản gộp: join('poker/img', 'a.webp') → card/img hoặc chung/img */
+const join = (...p) => { const u = path.posix.join(...p.map(x => String(x).replace(/\\/g, '/'))); return tep(u === '.' ? '' : u); };
+module.exports = { GOC, KIEU, lop, tep, join, trang };

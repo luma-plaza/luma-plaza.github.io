@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Thử phần game tự báo lỗi (kit/bao-loi.js) bằng Chrome thật trên từng trang. Không cần wrangler: bài tự dựng máy chủ giả ở cổng 8787 chỉ nhận POST /loi.
    (a) mở bình thường 3 giây không có báo lỗi nào · (b) lỗi setTimeout và promise bị từ chối đều tới, đúng tên game, không query, không nội dung trong ngoặc kép
    (c) một lỗi lặp 10 lần gửi 1 lần, mỗi lần mở trang tối đa 5 lỗi khác nhau · (d) máy chủ tắt thì trang không sinh lỗi mới.
@@ -23,7 +24,7 @@ const giaLap = http.createServer((q, r) => {
   });
 });
 giaLap.on('upgrade', (q, s) => s.destroy());
-const tinh = http.createServer((q, r) => { let p = path.join(GOC, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': KIEU[p.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); });
+const tinh = http.createServer((q, r) => { let p = DUONG.join(decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': KIEU[p.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); });
 
 const chiu = [];
 async function may(n) {

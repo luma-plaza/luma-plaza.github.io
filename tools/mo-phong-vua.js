@@ -1,11 +1,12 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Cân Vua Rạn bằng máy tự chơi ba mức tay: moi (mới), vua (vừa), gioi (giỏi).
    Chạy: node tools/mo-phong-vua.js [số ván mỗi mức = 40] [chế độ = ngoi]
    Chế độ: ngoi · cuong · ngay (xoay bốn luật) · mot · doi · nhanh · lau (một luật của Thử thách ngày).
    So với lõi cũ: thêm --so <tệp lõi cũ>, ví dụ lấy bản cũ bằng git show <commit>:fish/core/vua.js > vua-cu.js rồi --so vua-cu.js.
    Hai lõi chơi cùng hạt giống; in mới | cũ (chênh = mới trừ cũ). Lưu ý: đổi camera hay số liệu thì ván rẽ khác ngay từ đầu, nên chênh nhỏ có thể chỉ là may rủi.
    Máy chỉ thấy cá trong khung nhìn camera, và thấy chậm hơn thật (phản xạ); hướng kéo lệch ngẫu nhiên. */
-const LOI = require('../fish/core/vua.js'), path = require('path');
+const LOI = require(DUONG.tep('fish/core/vua.js')), path = require('path');
 const {Worker, isMainThread, parentPort, workerData} = require('worker_threads');
 const DT = 1 / 30, CAO = 900, HET_GIO = 720;
 /* tre: giây phản xạ · lech: độ lệch hướng kéo (radian) · ne: tỉ lệ thấy cú há miệng (hay đèn mồi) mà né được · luotNe / luotSan: tỉ lệ biết lướt khi né / khi vồ mồi

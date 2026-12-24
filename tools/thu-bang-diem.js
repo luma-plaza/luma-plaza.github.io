@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Thử Bảng điểm ở Plaza bằng một Chrome ẩn với bạn bè giả (không cần máy chủ).
    Chạy: node tools/thu-bang-diem.js <thư-mục-ảnh> [rộngxcao] [vi|en] [lệch-cổng]  (~25 giây); WEB=https://luma-plaza.github.io thử trên trang thật
    Kiểm: đủ 7 game, bục, hạng, hơn kém, chạm bạn rồi Back, nhớ mục, không bạn, mục trống, tự làm mới không vẽ lại, soi bố cục. */
@@ -6,7 +7,7 @@ const { spawn } = require('child_process'), fs = require('fs'), path = require('
 const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'].find(fs.existsSync);
 const ANH = process.argv[2] || '.', CO = process.argv[3] || '390x844', [W, H] = CO.split('x').map(Number), NG = process.argv[4] || 'vi', P = 11300 + (+process.argv[5] || 0) * 10, GOC = path.join(__dirname, '..'), nghi = ms => new Promise(r => setTimeout(r, ms)); fs.mkdirSync(ANH, { recursive: true });
 const KIEU = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml' };
-const sv = http.createServer((q, r) => { let p = path.join(GOC, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith(path.sep)) p += 'index.html'; if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': KIEU[p.split('.').pop()] || 'application/octet-stream', 'Cache-Control': 'no-store' }); fs.createReadStream(p).pipe(r); }).listen(P + 5, '127.0.0.1');
+const sv = http.createServer((q, r) => { let p = DUONG.join(decodeURIComponent(q.url.split('?')[0])); if (p.endsWith(path.sep)) p += 'index.html'; if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': KIEU[p.split('.').pop()] || 'application/octet-stream', 'Cache-Control': 'no-store' }); fs.createReadStream(p).pipe(r); }).listen(P + 5, '127.0.0.1');
 let hong = 0; const ok = (t, b, x) => { if (!b) hong++; console.log((b ? 'đạt   ' : 'HỎNG  ') + t + (b || x === undefined ? '' : ' → ' + JSON.stringify(x).slice(0, 500))); };
 const d = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4), ng = +d.toISOString().slice(0, 10).replace(/-/g, '');
 const TEN = ['Minh Khôi', 'Thảo Vy', 'Hoàng Long', 'Bảo Ngọc Phương', 'Tuấn Kiệt', 'Nguyễn Phương Anh', 'Gia Huy', 'Thanh Tùng Sky 18', 'Mai', 'Đức Anh', 'Khánh Linh'], AV = ['p2', 'vy', 'long', 'linh', 'tuan', 'mai', 'khang', 'p3', 'p4', 'ba', 'hung'], FR = ['frame-rank', '', 'frame-crown'];

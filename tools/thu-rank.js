@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Thử hệ Rank của Card bằng Chrome ẩn, chơi ván thật: node tools/thu-rank.js [thư-mục-ảnh]  (khoảng 1 phút, bốn bài chạy song song)
    van: chơi một ván, thẻ kết ván có điểm rank, tải lại còn điểm · roi: rời giữa ván vẫn trừ điểm · tuan: sang tuần, tổng kết, nhận thưởng đúng một lần
    giai: rời Sit & Go đang chơi thì trừ 10 điểm. Không gọi máy chủ thật (máy chủ thử ở server/test-rank.mjs). */
@@ -8,7 +9,7 @@ const OUT = process.argv[2] || '', BAI = ['van', 'roi', 'tuan', 'giai'], PHAN = 
 if (!PHAN) Promise.all(BAI.map(b => new Promise(r => spawn(process.execPath, [__filename, OUT, b], { stdio: 'inherit' }).on('exit', r)))).then(m => { const h = m.some(Boolean); console.log(h ? 'RANK: HỎNG' : 'RANK: ĐẠT'); process.exit(h ? 1 : 0); });
 else (async () => {
   const GOC = path.join(__dirname, '..'), dir = require('./cua-so.js').dir('lprank-'), KIEU = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', png: 'image/png', svg: 'image/svg+xml', woff2: 'font/woff2' };
-  const sv = require('http').createServer((q, r) => { const p = path.join(GOC, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': KIEU[p.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); }).listen(CONG + 50, '127.0.0.1');
+  const sv = require('http').createServer((q, r) => { const p = DUONG.join(decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': KIEU[p.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); }).listen(CONG + 50, '127.0.0.1');
   const ch = spawn(CHROME, [...require('./cua-so.js')(BAI.indexOf(PHAN)), '--mute-audio', '--remote-debugging-port=' + CONG, '--user-data-dir=' + dir, '--no-first-run', '--enable-unsafe-swiftshader', 'about:blank'], { stdio: 'ignore' });
   let hong = 0; const ok = (c, t, x) => { if (!c) hong++; console.log((c ? 'ok   ' : 'HỎNG ') + PHAN + ': ' + t + (c ? '' : ' ' + JSON.stringify(x))); };
   try {

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Dựng ảnh nhỏ Ánh bạc và Pha lê của 8 loài cá Reef từ chính bộ vẽ 3D, để màu trong danh sách, sách cá, đơn hàng giống hệt con cá trong bể.
    Chạy: node tools/lam-mau-ca.js   → fish/sprites/<loài>-silver.webp, <loài>-crystal.webp (216×156). Đổi chất liệu trong ca3d.js thì chạy lại. */
 const { execFileSync } = require('child_process'), fs = require('fs'), path = require('path'), os = require('os');
@@ -11,5 +12,5 @@ const MA = `(async()=>{const ra={};for(const s of Object.keys(REEF_HINH))for(con
  const o=document.createElement('canvas');o.width=216;o.height=156;const x=o.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,216,156);ra[s+'-'+v]=o.toDataURL('image/webp',.9);R.free()}return JSON.stringify(ra)})()`;
 const log = execFileSync(process.execPath, [path.join(__dirname, 'xem-reef.js'), tam, 'thu', '?vao=be', MA, '100'], { cwd: G, maxBuffer: 1 << 26, timeout: 100000 }).toString();
 const anh = JSON.parse(log.split('\n').find(d => d.startsWith('{')));
-for (const k in anh) fs.writeFileSync(path.join(G, 'fish/sprites', k + '.webp'), Buffer.from(anh[k].split(',')[1], 'base64'));
+for (const k in anh) fs.writeFileSync(DUONG.join('fish/sprites', k + '.webp'), Buffer.from(anh[k].split(',')[1], 'base64'));
 console.log('đã dựng', Object.keys(anh).length, 'ảnh');

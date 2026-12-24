@@ -1,7 +1,8 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Cân Giờ vàng và Hầm sô-cô-la bằng máy tự chơi: phân bố điểm / độ sâu, Vàng mỗi ván, Vàng mỗi phút.
    Chạy: node tools/mo-phong-che-do.js [số ván mỗi tay = 200]. NO = giây kẹo nổ mỗi nước, đo trên máy thật bằng tools/thu-bonbon.js. */
-const G = require('../bonbon/core/gio.js'), H = require('../bonbon/core/ham.js'), B = require('../bonbon/core/bot.js'), { execFile } = require('child_process');
+const G = require(DUONG.tep('bonbon/core/gio.js')), H = require(DUONG.tep('bonbon/core/ham.js')), B = require(DUONG.tep('bonbon/core/bot.js')), { execFile } = require('child_process');
 const N = +process.argv[2] || 200, NO = +process.env.NO || 1.4;
 // tên, độ khéo, giây nghĩ mỗi nước ở Giờ vàng, giây nghĩ ở Hầm
 const TAY = [['mới', .3, 2.6, 4], ['vừa', .75, 1.8, 3.2], ['giỏi', .95, 1.2, 2.6]];

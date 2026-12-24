@@ -1,9 +1,10 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Đấu mô phỏng bot Card: bản đang có với một bản cũ, bài úp chia giống nhau hai lượt rồi đổi bên cho công bằng.
    Chạy: node tools/mo-phong-bot.js <bot-cũ.js> [số ván=20000] [số tiến trình=8]
    Bot cũ lấy từ git: git show <mã>:poker/core/bot.js > bot-cu.js (sửa đường dẫn require equity.js). In BB lãi trên 100 ván và nét chơi của mười tính cách. */
 'use strict';
-const path = require('path'), { fork } = require('child_process'), GOC = path.join(__dirname, '..', 'poker', 'core');
+const path = require('path'), { fork } = require('child_process'), GOC = DUONG.join('poker', 'core');
 if (process.send) {
   const T = require(GOC + '/table.js'), K = require(GOC + '/cards.js'), M = require(GOC + '/bot.js'), C = require(process.argv[2]), n = +process.argv[3], rng = K.seeded(+process.argv[4]), so = [], net = {};
   for (const b of ['m', 'c']) net[b] = {}; let dem = 0, minds = {}, ps = [];

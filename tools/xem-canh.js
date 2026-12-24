@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Bể Cảnh (fish/canh.html) bằng Chrome ẩn, máy chủ riêng. node tools/xem-canh.js <thư-mục-ảnh> <phần> [rộngxcao] [vi|en]
    man: mọi bảng + audit-ui (bể mẫu ?mau=1) · tay: chạm thật (lau kính, thay nước, cho ăn, chạm cá, Back) · luu: đem cá về bằng dữ liệu thật, tải lại, chia tay · trai: nút Đem về Bể Cảnh ở thẻ cá trong Trại Cá, cửa Reef · nhip: tốc độ khung hình */
 const {spawn} = require('child_process'), fs = require('fs'), path = require('path'), http = require('http');
@@ -8,7 +9,7 @@ if (PORT < 21500) { console.log('Phần lạ:', P); process.exit(1); }
 const K = {html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', jpg: 'image/jpeg', png: 'image/png', m4a: 'audio/mp4', woff2: 'font/woff2', svg: 'image/svg+xml'};
 const sai = t => { process.exitCode = 1; console.log('HỎNG', P, w + 'x' + h, t); }, dung = (ok, t) => ok ? console.log('  ok  ', t) : sai(t), ng = ms => new Promise(r => setTimeout(r, ms));
 fs.mkdirSync(OUT, {recursive: true});
-const sv = http.createServer((q, r) => { const f = path.join(G, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); r.end(); if (!/favicon/.test(f)) sai('404 ' + q.url); return; } r.writeHead(200, {'Content-Type': K[path.extname(f).slice(1)] || 'application/octet-stream', 'Cache-Control': 'no-store'}); r.end(b); }); }).listen(PORT + 1000);
+const sv = http.createServer((q, r) => { const f = DUONG.join(decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); r.end(); if (!/favicon/.test(f)) sai('404 ' + q.url); return; } r.writeHead(200, {'Content-Type': K[path.extname(f).slice(1)] || 'application/octet-stream', 'Cache-Control': 'no-store'}); r.end(b); }); }).listen(PORT + 1000);
 const B = 'http://127.0.0.1:' + (PORT + 1000) + '/', AUDIT = fs.readFileSync(path.join(__dirname, 'audit-ui.js'), 'utf8');
 (async () => {
   const dir = require('./cua-so.js').dir('canhx-'), ch = spawn(CH, [...require('./cua-so.js')(), '--remote-debugging-port=' + PORT, '--user-data-dir=' + dir, '--no-first-run', '--touch-events=enabled', '--mute-audio', '--autoplay-policy=no-user-gesture-required', 'about:blank'], {stdio: 'ignore'});

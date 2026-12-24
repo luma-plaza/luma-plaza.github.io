@@ -1,11 +1,12 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Chụp và đo căn hộ Phố LUMA bằng Chrome ẩn. Chạy: node tools/xem-nha.js <thư-mục-ảnh> [bo|can|nhe ...] (mặc định cả ba). HIEN=1 để xem trực tiếp.
    bo: ba bộ món, hai góc, in lệnh vẽ và tam giác, đổi món nhiều lần không được rò hình · can: cận từng món · nhe: mức đồ họa nhẹ */
 const { spawn } = require('child_process'), fs = require('fs'), path = require('path'), http = require('http');
 const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(fs.existsSync);
 const OUT = process.argv[2] || '.', PHAN = process.argv.slice(3).length ? process.argv.slice(3) : ['bo', 'can', 'nhe'], GOC = path.join(__dirname, '..'), nghi = ms => new Promise(r => setTimeout(r, ms)); let hong = 0;
 const KIEU = { html: 'text/html', js: 'text/javascript', css: 'text/css' };
-const may = http.createServer((q, r) => { const p = path.join(GOC, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': KIEU[path.extname(p).slice(1)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); });
+const may = http.createServer((q, r) => { const p = DUONG.join(decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': KIEU[path.extname(p).slice(1)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); });
 const la = (t, ok, x) => { if (!ok) hong++; console.log((ok ? 'đạt  ' : 'HỎNG ') + t + (x === undefined ? '' : ' → ' + x)); };
 async function chay(B) {
   const dir = require('./cua-so.js').dir('lpnha-'), ch = spawn(CHROME, [...require('./cua-so.js')(0), '--mute-audio', '--remote-debugging-port=0', '--user-data-dir=' + dir, '--no-first-run', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', 'about:blank'], { stdio: 'ignore' });

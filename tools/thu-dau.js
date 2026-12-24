@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Thử Blocks đấu bạn 1-1 bằng hai Chrome ẩn và một máy chủ wrangler riêng (tự bật, tự tắt).
    Chạy: node tools/thu-dau.js <thư-mục-ảnh> [rộngxcao] [lệch-cổng] [vi|en]
    Kiểm: mở phòng, mời bạn hiện thông báo, vào phòng, cùng dãy khối, bàn đối thủ, rác, kết quả, đấu lại, rớt mạng, vắng quá lâu, bỏ ván, link phòng sai, bố cục. */
@@ -9,9 +10,9 @@ const P = 10400 + LE * 10, CW = P + 5, SV = P + 6, U = `http://127.0.0.1:${CW}/`
 fs.mkdirSync(ANH, { recursive: true });
 const KIEU = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml' };
 // web thử: đổi cổng máy chủ dev trong các tệp .js sang cổng riêng của bài này
-const web = http.createServer((q, r) => { let p = path.join(GOC, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith(path.sep)) p += 'index.html'; if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); }
+const web = http.createServer((q, r) => { let p = DUONG.join(decodeURIComponent(q.url.split('?')[0])); if (p.endsWith(path.sep)) p += 'index.html'; if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); }
   const d = p.split('.').pop(); r.writeHead(200, { 'Content-Type': KIEU[d] || 'application/octet-stream', 'Cache-Control': 'no-store' }); if (d === 'js') return r.end(fs.readFileSync(p, 'utf8').replaceAll('127.0.0.1:8787', '127.0.0.1:' + SV)); fs.createReadStream(p).pipe(r); }).listen(CW, '127.0.0.1');
-const kho = cuaSo.dir('lpdau-kho-'), wr = spawn(process.execPath, [path.join(GOC, 'server/node_modules/wrangler/bin/wrangler.js'), 'dev', '--port', SV, '--inspector-port', P + 7, '--persist-to', kho], { cwd: path.join(GOC, 'server'), stdio: 'ignore', windowsHide: true });
+const kho = cuaSo.dir('lpdau-kho-'), wr = spawn(process.execPath, [DUONG.join('server/node_modules/wrangler/bin/wrangler.js'), 'dev', '--port', SV, '--inspector-port', P + 7, '--persist-to', kho], { cwd: DUONG.join('server'), stdio: 'ignore', windowsHide: true });
 let hong = 0; const ok = (t, b, them) => { if (!b) hong++; console.log((b ? 'đạt   ' : 'HỎNG  ') + t + (b || them === undefined ? '' : ' → ' + JSON.stringify(them).slice(0, 900))); if (!b && /^(mở phòng|bạn vào phòng|hai máy cùng|đấu lại vào)/.test(t)) throw new Error('dừng: ' + t); };
 const api = (m, a, b) => fetch(API + '/p', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ a, c: m && m.c, k: m && m.k }, b)) }).then(r => r.json());
 const may_ = [];

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Cân màn chế độ Giữ Rạn (LUMA Reef) bằng máy tự chơi ba mức tay: moi (mới), vua (vừa), gioi (giỏi).
    Chạy: node tools/mo-phong-ran.js [số ván mỗi ô = 16] [màn: 1-15, 0 = Biển đêm, bỏ trống = tất cả] */
-const R = require('../fish/core/ran.js');
+const R = require(DUONG.tep('fish/core/ran.js'));
 // nhip: giây giữa hai việc (một ngón tay chỉ làm một việc một lúc) · sot: tỉ lệ bỏ lỡ · canh: tỉ lệ biết chờ đúng lúc (sứa tối, đèn Chúa vực) · dan: số cá muốn nuôi · sung: mức giáo muốn mua trước khi mua mảnh
 const TAY = {moi: {nhip: .55, sot: .3, canh: .3, dan: 5, sung: 0}, vua: {nhip: .36, sot: .12, canh: .7, dan: 7, sung: 1}, gioi: {nhip: .25, sot: .04, canh: .95, dan: 9, sung: 1}};
 function choi(id, tay, seed) {

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Chụp và đo Sảnh 3D bằng Chrome ẩn, có chuyển động.
    Chạy: node tools/xem-sanh.js <thư-mục-ảnh> [tham-số-url, ví dụ phong=cu, hoặc nhe] [lệch-cổng, để chạy song song]. Chụp 3 cỡ, cận bốn vùng, cảnh lúc chạm và lúc bay, in số lệnh vẽ, lỗi trang và audit-ui. */
 const { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
@@ -7,7 +8,7 @@ const OUT = process.argv[2] || '.', THEM = process.argv[3] ? '&' + process.argv[
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const GOC = path.join(__dirname, '..'), dir = require('./cua-so.js').dir('lpsanh-'), KIEU = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml', woff2: 'font/woff2', glb: 'model/gltf-binary', m4a: 'audio/mp4' };
-  const sv = require('http').createServer((q, r) => { const p = path.join(GOC, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': KIEU[p.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); }).listen(CONG + 100, '127.0.0.1');
+  const sv = require('http').createServer((q, r) => { const p = DUONG.join(decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': KIEU[p.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); }).listen(CONG + 100, '127.0.0.1');
   const ch = spawn(CHROME, [...require('./cua-so.js')(), '--mute-audio', '--remote-debugging-port=' + CONG, '--user-data-dir=' + dir, '--no-first-run', '--touch-events=enabled', '--enable-unsafe-swiftshader', 'about:blank'], { stdio: 'ignore' });
   let loi = 0; const thay = new Set();
   try {
@@ -24,7 +25,7 @@ const OUT = process.argv[2] || '.', THEM = process.argv[3] ? '&' + process.argv[
     await cmd('Page.addScriptToEvaluateOnNewDocument', { source: "try{localStorage.setItem('lpGuide',JSON.stringify({off:1}))}catch(e){}" });
     if (process.argv[3] === 'nuong') {                      // tính sẵn ảnh phản chiếu môi trường → sanh3d/room/env.png (rồi nén webp không mất dữ liệu)
       await cmd('Page.navigate', { url: B + 'sanh3d/index.html?phong=cu' }); await nghi(2500);
-      const u = await js(`(async()=>{const T=await import('three'),m=await import('/sanh3d/phong.js?nuong');return m.xuatMoiTruong(new T.WebGLRenderer())})()`); fs.writeFileSync(path.join(GOC, 'sanh3d/room/env.png'), Buffer.from(u.split(',')[1], 'base64')); console.log('đã tính env.png');
+      const u = await js(`(async()=>{const T=await import('three'),m=await import('/sanh3d/phong.js?nuong');return m.xuatMoiTruong(new T.WebGLRenderer())})()`); fs.writeFileSync(DUONG.join('sanh3d/room/env.png'), Buffer.from(u.split(',')[1], 'base64')); console.log('đã tính env.png');
     } else for (const [w, h] of (process.env.CO ? process.env.CO.split(',').map(c => c.split('x').map(Number)) : [[390, 844], [360, 640], [412, 915]])) {
       await cmd('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 2, mobile: true });
       await cmd('Page.navigate', { url: B + 'sanh3d/index.html?stay&fps' + THEM }); for (let i = 0; i < 80 && !await js(`document.body.classList.contains('baked')&&document.getElementById('loader').style.display==='none'`).catch(() => 0); i++) await nghi(150); await nghi(2300);

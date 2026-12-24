@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Chụp màn chờ vào Plaza (#loader của Sảnh 3D) theo thời gian, mạng bị hãm như 4G yếu, 3 cỡ máy.
    Chạy: node tools/xem-cho.js <thư-mục-ảnh> [vi|en] [lệch-cổng] [KB/giây, mặc định 700] [390x844: chỉ một cỡ, để chạy song song]. In tiến độ, lỗi trang, audit-ui lúc đang tải và thời điểm mở sảnh. Biến GIAM=1: máy bật giảm chuyển động. */
 const { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
@@ -7,7 +8,7 @@ const OUT = process.argv[2] || '.', LANG = process.argv[3] || 'vi', CONG = 9861 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const GOC = path.join(__dirname, '..'), dir = require('./cua-so.js').dir('lpcho-'), KIEU = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml', woff2: 'font/woff2', glb: 'model/gltf-binary', m4a: 'audio/mp4' };
-  const sv = require('http').createServer((q, r) => { const p = path.join(GOC, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': KIEU[p.split('.').pop()] || 'application/octet-stream', 'content-length': fs.statSync(p).size }); fs.createReadStream(p).pipe(r); }).listen(CONG + 100, '127.0.0.1');
+  const sv = require('http').createServer((q, r) => { const p = DUONG.join(decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': KIEU[p.split('.').pop()] || 'application/octet-stream', 'content-length': fs.statSync(p).size }); fs.createReadStream(p).pipe(r); }).listen(CONG + 100, '127.0.0.1');
   const ch = spawn(CHROME, [...require('./cua-so.js')(), '--mute-audio', '--remote-debugging-port=' + CONG, '--user-data-dir=' + dir, '--no-first-run', '--touch-events=enabled', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', 'about:blank'], { stdio: 'ignore' });
   let loi = 0;
   try {

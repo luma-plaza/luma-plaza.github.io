@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Trang chạy trên máy làm game (http://127.0.0.1) không được chạm máy chủ thật: mở từng trang bằng Chrome thật, đếm mọi lượt gọi tới workers.dev.
    Mỗi trang 5 giây, sáu trang một lượt. Đối chứng: ?srv=live thì phải thấy có gọi (Chrome chặn sẵn địa chỉ thật nên bài này không ghi gì lên đó). Chạy: node tools/thu-chan.js */
 const { spawn } = require('child_process'), fs = require('fs'), path = require('path'), http = require('http');
@@ -7,7 +8,7 @@ const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Pro
 const KIEU = { html: 'text/html; charset=utf-8', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml', woff2: 'font/woff2', glb: 'model/gltf-binary', m4a: 'audio/mp4' };
 const TRANG = ['index.html?lobby=2d', 'index.html?open=friends', 'sanh3d/index.html', 'poker/index.html', 'blocks/index.html', 'blocks/index.html?dau=ABC234', 'fish/index.html', 'fish/ran.html', 'fish/vua.html', 'swim/index.html', 'bonbon/index.html', 'slice/index.html', 'roe/index.html', 'cai-dat.html', 'xem.html?c=ABCD2345', 'privacy.html', 'poker/privacy.html'];
 let hong = 0; const ok = (d, t, x) => { if (!d) hong++; console.log((d ? 'ok   ' : 'HỎNG ') + t + (d || x === undefined ? '' : ' | ' + JSON.stringify(x))); };
-const sv = http.createServer((q, r) => { const p = path.join(GOC, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': KIEU[p.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); });
+const sv = http.createServer((q, r) => { const p = DUONG.join(decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': KIEU[p.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); });
 (async () => {
   await new Promise(r => sv.listen(0, '127.0.0.1', r)); const WEB = 'http://127.0.0.1:' + sv.address().port + '/';
   const d = cuaSo.dir('lpchan-'), p = spawn(CHROME, [...cuaSo(0), '--mute-audio', '--remote-debugging-port=0', '--user-data-dir=' + d, '--no-first-run', 'about:blank'], { stdio: 'ignore' });

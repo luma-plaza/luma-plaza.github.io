@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Thử tai thỏ và vạch vuốt iPhone trên mọi trang: node tools/thu-tai-tho.js <thư-mục-ảnh> [tên,tên] [thieu]
    thieu: giả thêm lỗi của app iPhone cài ra màn hình chính, innerHeight thiếu đúng thanh giờ (797 thay vì 844); báo khung không phủ tới đáy.
    Chrome giả env(safe-area-inset-*) (trên 47, dưới 34) ở 390x844. Báo nút hoặc chữ nằm trong vùng thanh giờ, nút nằm trong vùng vạch vuốt. */
@@ -21,7 +22,7 @@ const TRANG = { sanh3d: ['sanh3d/index.html', '', 8000], sanh2d: ['index.html?2d
   bangset: ['roe/index.html', "LumaBang.open('settings')", 3500, 5000], caidat: ['cai-dat.html', '', 1500], rieng: ['privacy.html', '', 1500], xem: ['xem.html', '', 2000], quantri: ['quan-tri/index.html', '', 1500], pho: ['pho/index.html', '', 4000], photu: ['pho/index.html', c('#doiDo'), 4500, 2500],
   phonha: ['pho/index.html?o=-6,-20,1', "PHO.denNoi(PHO.P.BAN.noi.find(n=>n.id==='nha'))", 4500, 6000], phocau: ['pho/index.html?o=0,24,3.14', "PHO.denNoi(PHO.P.BAN.noi.find(n=>n.id==='benho'))", 4500, 7000] };
 const LOAI = { js: 'text/javascript', css: 'text/css', html: 'text/html', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml', woff2: 'font/woff2', json: 'application/json', m4a: 'audio/mp4', wasm: 'application/wasm' };
-const may = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u.endsWith('/')) u += 'index.html'; fs.readFile(path.join(GOC, u), (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': LOAI[path.extname(u).slice(1)] || 'application/octet-stream', 'cache-control': 'no-store' }); r.end(e ? '' : d); }); });
+const may = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u.endsWith('/')) u += 'index.html'; fs.readFile(DUONG.join(u), (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': LOAI[path.extname(u).slice(1)] || 'application/octet-stream', 'cache-control': 'no-store' }); r.end(e ? '' : d); }); });
 const DO = `(()=>{const cuon=e=>{for(let p=e.parentElement;p;p=p.parentElement)if(/auto|scroll/.test(getComputedStyle(p).overflowY)&&p.scrollHeight>p.clientHeight+4)return 1;return 0},T=47,B=(navigator.standalone?screen.height:innerHeight)-34,ra=[];for(const e of document.querySelectorAll('button,a[href],input,[role=button],b,span,small,h1,h2,p,i')){const nut=e.matches('button,a[href],input,[role=button]');
  if(!nut&&![...e.childNodes].some(n=>n.nodeType===3&&n.data.trim()))continue;if(e.closest('[hidden]')||!e.checkVisibility({opacityProperty:true,visibilityProperty:true}))continue;let r=e.getBoundingClientRect();if(r.width<4||r.height<4||r.right<=0||r.left>=innerWidth||r.bottom<=0||r.top>=innerHeight)continue;
  const y=(r.top+r.bottom)/2,x=Math.min(innerWidth-2,Math.max(2,(r.left+r.right)/2)),t=document.elementFromPoint(x,Math.min(innerHeight-1,Math.max(0,y)));if(nut&&t&&!e.contains(t)&&!t.contains(e))continue;

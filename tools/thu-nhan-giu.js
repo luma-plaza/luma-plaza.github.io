@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Thử nhấn giữ biểu tượng (kit/hold-tip.js) bằng CẢM ỨNG THẬT của Chrome (không cần cài gì thêm; hồ sơ tạm riêng).
    Tự mở máy chủ tệp riêng (python http.server rớt kết nối khi 4 trình duyệt cùng tải). Chạy: node tools/thu-nhan-giu.js [thư-mục-ảnh]
    Tự chia 4 phần chạy song song (3 cỡ màn + Blocks/Reef), xong trong khoảng 20 giây. */
@@ -8,7 +9,7 @@ const OUT = process.argv[2] || '', PHAN = process.argv[3], CONG = 9377 + (+PHAN 
 if (PHAN === undefined) Promise.all([0, 1, 2, 3].map(i => new Promise(r => spawn(process.execPath, [__filename, OUT, String(i)], { stdio: 'inherit' }).on('exit', r)))).then(m => { const x = m.filter(Boolean).length; console.log(x ? x + ' PHẦN HỎNG' : 'TẤT CẢ ĐẠT'); process.exit(x ? 1 : 0); });
 else (async () => {
   const GOC = path.join(__dirname, '..'), KIEU = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml', woff2: 'font/woff2' };
-  const sv = require('http').createServer((q, r) => { const p = path.join(GOC, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': KIEU[p.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); }).listen(CONG + 100, '127.0.0.1');
+  const sv = require('http').createServer((q, r) => { const p = DUONG.join(decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': KIEU[p.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); }).listen(CONG + 100, '127.0.0.1');
   const ch = spawn(CHROME, [...require('./cua-so.js')(), '--mute-audio', '--remote-debugging-port=' + CONG, '--user-data-dir=' + dir, '--no-first-run', '--touch-events=enabled', 'about:blank'], { stdio: 'ignore' });
   let loi = 0; const ok = (c, t) => { console.log((c ? 'ĐẠT   ' : 'HỎNG  ') + t); if (!c) loi++; };
   try {

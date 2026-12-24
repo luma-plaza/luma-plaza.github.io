@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Đo thời gian vào Sảnh 3D lần đầu (không kho lưu), mạng hãm, không chụp ảnh nên không làm chậm trang.
    Chạy: node tools/do-cho.js [thư-mục-gốc-khác để so bản cũ, mặc định dự án này] [lệch-cổng] [KB/giây, mặc định 700] [số lần, mặc định 3]. In: khung hình đầu (fcp), phòng nhìn được (s3-xong), tệp bị tải hai lần, lỗi trang. */
 const { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
@@ -7,7 +8,7 @@ const GOC = path.resolve(process.argv[2] || path.join(__dirname, '..')), CONG = 
 (async () => {
   const dir = require('./cua-so.js').dir('lpdo-'), KIEU = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml', woff2: 'font/woff2', glb: 'model/gltf-binary', m4a: 'audio/mp4' };
   let dem = {};
-  const sv = require('http').createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]), p = path.join(GOC, u); dem[q.url] = (dem[q.url] || 0) + 1; if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': KIEU[p.split('.').pop()] || 'application/octet-stream', 'content-length': fs.statSync(p).size, 'cache-control': 'max-age=600' }); fs.createReadStream(p).pipe(r); }).listen(CONG + 100, '127.0.0.1');
+  const sv = require('http').createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]), p = DUONG.join(u); dem[q.url] = (dem[q.url] || 0) + 1; if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': KIEU[p.split('.').pop()] || 'application/octet-stream', 'content-length': fs.statSync(p).size, 'cache-control': 'max-age=600' }); fs.createReadStream(p).pipe(r); }).listen(CONG + 100, '127.0.0.1');
   const ch = spawn(CHROME, [...require('./cua-so.js')(), '--mute-audio', '--remote-debugging-port=' + CONG, '--user-data-dir=' + dir, '--no-first-run', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', 'about:blank'], { stdio: 'ignore' }); let loi = 0;
   try {
     let tg; for (let i = 0; i < 50 && !tg; i++) { await nghi(200); try { tg = (await (await fetch('http://127.0.0.1:' + CONG + '/json')).json()).find(t => t.type === 'page'); } catch (e) {} }

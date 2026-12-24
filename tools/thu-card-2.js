@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Card, Đợt 3 đến 5 (docs/KE-HOACH-CARD-2.md): Chơi ngay, thông báo ba bậc không chồng bảng, thẻ kết ván, lá tiếp theo, all-in hiện %,
    hết chip một bảng, tổng kết phiên, xem lại từng nước, tùy chọn bàn, thêm giờ. Bài được xếp sẵn chỉ trong bài thử này.
    Chạy: node tools/thu-card-2.js [thư-mục-ảnh] [360|390|412] */
@@ -8,7 +9,7 @@ const ANH = process.argv[2] || '', RONG = +process.argv[3] || 390, CAO = { 360: 
 const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(fs.existsSync);
 const KIEU = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', webp: 'image/webp', woff2: 'font/woff2', mp3: 'audio/mpeg' };
 let hong = 0; const ok = (c, t, x) => { if (!c) hong++; console.log((c ? 'ok   ' : 'HỎNG ') + t + (c || x === undefined ? '' : ' | ' + JSON.stringify(x))); };
-const sv = http.createServer((q, r) => { const p = path.join(GOC, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); }
+const sv = http.createServer((q, r) => { const p = DUONG.join(decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { 'content-type': KIEU[p.split('.').pop()] || 'application/octet-stream', 'cache-control': 'no-store' }); r.end(fs.readFileSync(p)); }).listen(P + 1, '127.0.0.1');
 (async () => {
   const ch = spawn(CHROME, [...require('./cua-so.js')(), '--mute-audio', '--remote-debugging-port=' + P, '--user-data-dir=' + require('./cua-so.js').dir('lpban-'), '--no-first-run', 'about:blank'], { stdio: 'ignore' });

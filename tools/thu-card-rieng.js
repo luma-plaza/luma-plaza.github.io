@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Thử LUMA CARD đứng riêng và ví tách đôi (docs/KE-HOACH-TACH-APP.md). Máy chủ ví là mã thật (server/src/vault.js) chạy trong bộ nhớ.
    Kiểm: sảnh Card không còn chữ hay lối sang World, điểm danh, nhiệm vụ, mua bằng Chip, bảng Kiếm thêm Chip, Back ở sảnh không về World;
    đăng nhập ở World trước rồi mở Card thì Vàng và Chip đều còn đủ; chơi bên này không đụng tiền bên kia.
@@ -10,7 +11,7 @@ if (I === undefined) Promise.all(CO.map((_, i) => new Promise(r => spawn(process
 else (async () => {
   const GOC = path.join(__dirname, '..'), [w, h] = CO[+I], CONG = 9861 + +I, ten = w + 'x' + h;
   const KIEU = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml', woff2: 'font/woff2', m4a: 'audio/mp4', mp3: 'audio/mpeg' };
-  const { Vault } = await import(url.pathToFileURL(path.join(GOC, 'server/src/vault.js')).href), kv = new Map(), gui = [];
+  const { Vault } = await import(url.pathToFileURL(DUONG.join('server/src/vault.js')).href), kv = new Map(), gui = [];
   const vault = new Vault({ storage: { get: async k => kv.get(k), put: async (k, v) => kv.set(k, structuredClone(v)), deleteAll: async () => kv.clear() } });
   const sv = require('http').createServer(async (q, r) => {
     const p0 = decodeURIComponent(q.url.split('?')[0]);
@@ -18,7 +19,7 @@ else (async () => {
       let b = ''; for await (const x of q) b += x; if (p0 === '/wallet' && b) gui.push(JSON.parse(b));
       const x = await vault.fetch(new Request('http://x' + p0, { method: q.method, body: b || undefined })); r.writeHead(x.status, { 'Content-Type': 'application/json' }); return r.end(await x.text());
     }
-    const p = path.join(GOC, p0); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); }
+    const p = DUONG.join(p0); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); }
     r.writeHead(200, { 'Content-Type': KIEU[p.split('.').pop()] || 'application/octet-stream', 'Cache-Control': 'no-store' }); fs.createReadStream(p).pipe(r);
   });
   await new Promise(r => sv.listen(0, '127.0.0.1', r)); const WEB = 'http://127.0.0.1:' + sv.address().port;

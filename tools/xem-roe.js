@@ -1,11 +1,12 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Chụp LUMA ROE bằng Chrome ẩn ở 3 cỡ máy, bắn thử bằng chạm thật, in lỗi trang và audit-ui.
    Chạy: node tools/xem-roe.js <thư-mục-ảnh> [cảnh,cảnh] [360x640,390x844] [vi|en]. Cảnh: cho map choi gd dau dung nguy het kq kn the, dien (8 loài cá diễn kỹ năng), vung (4 vùng biển), và nhip (đo nhịp vẽ khi CPU chậm 6 lần, chạy riêng một cỡ) */
 const http = require('http'), fs = require('fs'), path = require('path'), { spawn } = require('child_process');
 const GOC = path.join(__dirname, '..'), RA = process.argv[2] || 'anh-roe', CANH = (process.argv[3] || 'cho,map,choi,gd,dau,dung,nguy,het,kq,kn,the').split(','), CO = (process.argv[4] || '360x640,390x844,412x915').split(','), LANG = process.argv[5] || 'vi';
 const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'].find(fs.existsSync), KIEU = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml', woff2: 'font/woff2', m4a: 'audio/mp4' };
 fs.mkdirSync(RA, { recursive: true }); const nghi = ms => new Promise(r => setTimeout(r, ms));
-const sv = http.createServer((q, s) => { const f = path.join(GOC, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, b) => { s.writeHead(e ? 404 : 200, { 'content-type': KIEU[f.split('.').pop()] || 'text/plain', 'cache-control': 'no-store' }); s.end(e ? '' : b); }); });
+const sv = http.createServer((q, s) => { const f = DUONG.join(decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, b) => { s.writeHead(e ? 404 : 200, { 'content-type': KIEU[f.split('.').pop()] || 'text/plain', 'cache-control': 'no-store' }); s.end(e ? '' : b); }); });
 const CA = JSON.stringify({ fish: [{ speciesId: 'betta', variant: 'rainbow' }, { speciesId: 'arowana', variant: 'gold' }, { speciesId: 'neon', variant: 'normal' }] });
 let hong = 0;
 async function may(co, i, cong, CANH) {

@@ -1,11 +1,12 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Phát thử nhạc nền từng game trong Chrome ẩn (tắt tiếng): đúng tệp, đang chạy, vòng qua điểm nối không dừng. Chạy: node tools/thu-nhac.js [ios]
    ios: giả lập iPhone (audio.volume khóa ở 1), nhạc phải nghe được qua LumaVol và tắt nhạc là dừng hẳn. */
 const { spawn } = require('child_process'), http = require('http'), fs = require('fs'), os = require('os'), path = require('path');
 const G = path.join(__dirname, '..'), IOS = process.argv.includes('ios'), P = IOS ? 8795 : 8793, C = IOS ? 9395 : 9393, nghi = ms => new Promise(r => setTimeout(r, ms));
 const M = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', m4a: 'audio/mp4', mp3: 'audio/mpeg', webp: 'image/webp', svg: 'image/svg+xml', woff2: 'font/woff2' };
 const may = http.createServer((q, r) => {
-  const f = path.join(G, decodeURIComponent(q.url.split('?')[0])); let b; try { b = fs.readFileSync(f); } catch (e) { r.writeHead(404); return r.end(); }
+  const f = DUONG.join(decodeURIComponent(q.url.split('?')[0])); let b; try { b = fs.readFileSync(f); } catch (e) { r.writeHead(404); return r.end(); }
   const h = { 'Content-Type': M[f.split('.').pop()] || 'application/octet-stream', 'Accept-Ranges': 'bytes' }, m = /bytes=(\d+)-(\d*)/.exec(q.headers.range || '');
   if (!m) { r.writeHead(200, h); return r.end(b); }
   const s = +m[1], e = m[2] ? +m[2] : b.length - 1; r.writeHead(206, { ...h, 'Content-Range': `bytes ${s}-${e}/${b.length}` }); r.end(b.subarray(s, e + 1));

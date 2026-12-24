@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Xem và đo LUMA SWIM bằng Chrome ẩn (luôn có chuyển động) và người chơi giả. Dùng để so trước/sau mỗi đợt.
    Chạy: node tools/xem-swim.js <thư-mục-ảnh> [--cu=<thư-mục-swim-bản-cũ>] [menu canh phim ngoc ca nhip may]   (không ghi phần nào = làm hết)
    menu: màn chờ, đang chơi, tạm dừng, hết ván ở 3 cỡ máy + audit-ui · canh: 8 cảnh trong ván kèm số lệnh vẽ · phim: từng khung hình nhảy, đổi làn, va, chết, qua cua
@@ -30,7 +31,7 @@ else if (PHAN === 'may') may();
 else (async () => {
   let loi = 0; const dir = require('./cua-so.js').dir('swx-');
   const K = { html:'text/html', js:'text/javascript', css:'text/css', json:'application/json', webp:'image/webp', png:'image/png', m4a:'audio/mp4', woff2:'font/woff2', svg:'image/svg+xml', glb:'model/gltf-binary' };
-  const sv = require('http').createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]), p = CU && u.startsWith('/swim/') ? path.join(CU, u.slice(5)) : path.join(GOC, u); if (!fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, {'content-type': K[p.split('.').pop()] || 'application/octet-stream','cache-control':'no-store'}); fs.createReadStream(p).pipe(r); }).listen(0, '127.0.0.1'); await new Promise(r => sv.once('listening', r));
+  const sv = require('http').createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]), p = CU && u.startsWith('/swim/') ? path.join(CU, u.slice(5)) : DUONG.join(u); if (!fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, {'content-type': K[p.split('.').pop()] || 'application/octet-stream','cache-control':'no-store'}); fs.createReadStream(p).pipe(r); }).listen(0, '127.0.0.1'); await new Promise(r => sv.once('listening', r));
   const B = 'http://127.0.0.1:' + sv.address().port + '/';
   const ch = spawn(CHROME, [...require('./cua-so.js')(),'--remote-debugging-port=0','--user-data-dir='+dir,'--no-first-run','--touch-events=enabled','--mute-audio','--enable-precise-memory-info','--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist','about:blank'], {stdio:'ignore'});
   const chan = setTimeout(() => { console.log(PHAN, 'QUÁ GIỜ'); ch.kill(); process.exit(1); }, /^(dua|man)/.test(PHAN) ? 150000 : 100000);
@@ -124,7 +125,7 @@ else (async () => {
     }
     if (PHAN==='cd') {                                          // chụp bốn cảnh nhỏ cho thẻ chế độ (chỉ chạy khi gọi tên): swim/img/cd-*.webp
       const chup=async(ten,y=368,x=55,w=280)=>{await js('for(const e of document.querySelectorAll("#stage>*"))if(e.id!=="cv")e.style.visibility="hidden"');await nghi(120);await cmd('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});await anh('cd-'+ten,{x,y,width:w,height:w*.9,scale:1.1});await js('for(const e of document.querySelectorAll("#stage>*"))e.style.visibility=""');
-        require('child_process').spawnSync('python',['-c','import sys;from PIL import Image;Image.open(sys.argv[1]).resize((200,180)).save(sys.argv[2],quality=80)',path.join(OUT,'cd-'+ten+'.jpg'),path.join(GOC,'swim/img/cd-'+ten+'.webp')]);};
+        require('child_process').spawnSync('python',['-c','import sys;from PIL import Image;Image.open(sys.argv[1]).resize((200,180)).save(sys.argv[2],quality=80)',path.join(OUT,'cd-'+ten+'.jpg'),DUONG.join('swim/img/cd-'+ten+'.webp')]);};
       await mo(); await js('SWIM.start();__toi(60);SWIM.g.speedK=.001;SWIM.g.shield=false;SWIM.g.obs=SWIM.g.obs.filter(o=>o.z>SWIM.g.dist+9);SWIM.g.lane=0;SWIM.g.moveT=1'); await nghi(1500); await chup('xa');
       await js(`(()=>{const r=Math.random;Math.random=()=>1e-9;SWIM.start('dua');Math.random=r})()`); await nghi(4200); await js(`(()=>{const d=__swim.S.dua,g=d.g;g.speedK=.0001;g.invul=g.boostT=0;g.shield=false;d.ban.forEach((b,i)=>{b.b.khon=0;b.b.rt=99;b.b.miss=0;b.g.obs=[];b.g.moveT=1;b.g.speedK=.0001;b.g.dist=g.dist+[2.6,3.6,8][i];b.g.lane=[-1,1,0][i];b.g.x=b.g.lane*1.7});g.obs=g.obs.filter(o=>o.z>g.dist+30)})()`); await nghi(900); await chup('dua');
       await js(`localStorage.setItem('lpSwimBong',JSON.stringify({v:1,ms:40000,d:Array.from({length:400},(_,i)=>[i*250,i<20?0:-125,0]).flat()}));SWIM.start('nr')`); await nghi(5200); await js(`(()=>{const d=__swim.S.dua,g=d.g;g.speedK=.0001;g.obs=g.obs.filter(o=>o.z>g.dist+18);d.bong.d=d.bong.d.map((v,i)=>i%3?v:Math.round((g.dist+4.5)*100))})()`); await nghi(900); await chup('nr');
@@ -179,7 +180,7 @@ else (async () => {
 
 // người chơi giả: nhìn thấy hàng sau rt giây (lệch ngẫu nhiên), bỏ sót với xác suất miss. Chỉ để so trước/sau, không thay người thật
 function may() {
-const R = require(path.join(CU || path.join(GOC, 'swim'), 'core', 'swim.js'));
+const R = require(path.join(CU || DUONG.join('swim'), 'core', 'swim.js'));
 // người chơi giả: nhìn thấy hàng ở tầm phản ứng rt giây, sai lệch ngẫu nhiên, bỏ sót với xác suất miss
 function van(rt,miss){const g=R.newGame();let seen=new Map(),tseen=new Map();const T=R.TYPES;
  while(!g.over&&g.t<400){const v=R.speedAt(g.dist)*R.speedMult(g.dist,g)*(g.boostT>0?1.28:1);

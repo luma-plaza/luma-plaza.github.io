@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Kiểm bể kính ở Sảnh 3D nối với Bể Cảnh, và kỹ năng cá ở Swim, Roe, bằng Chrome ẩn (máy chủ riêng).
    Chạy: node tools/xem-be.js <thư-mục-ảnh> be|dang|kynang [rộngxcao] [vi|en]
    be: bể trống, ba cá thật, cá đói nước đục, đổi cá ngay lúc đang ở sảnh, bay vào thì cửa đứng ở Bể Cảnh, số lệnh vẽ · dang: ba dáng bể với tám cá · kynang: người đang chơi (14 ngày chuyển tiếp), hết hạn, người mới, cá cảnh, cá hết đời giữa ván */
@@ -11,7 +12,7 @@ const canh = (ca, them) => ({ v: 1, cho: 3, t: Date.now(), nuoc: 1, reu: 0, hat:
 const trai = (...ds) => ({ food: { algae: 5, worm: 5, meat: 5 }, nextFishId: 9, fish: ds.map(([speciesId, variant], i) => ({ id: i + 1, speciesId, variant, mature: true, rolled: true, elapsedMs: 9e9, feedCount: 2, tankId: 'freshwater', lastTickAt: Date.now() })) });
 (async () => {
   fs.mkdirSync(OUT, { recursive: true }); const dir = require('./cua-so.js').dir('lpbe-');
-  const sv = http.createServer((q, r) => { const f = path.join(GOC, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(GOC) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': KIEU[f.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(CONG + 1000, '127.0.0.1');
+  const sv = http.createServer((q, r) => { const f = DUONG.join(decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(GOC) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': KIEU[f.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(CONG + 1000, '127.0.0.1');
   const ch = spawn(CHROME, [...require('./cua-so.js')(), '--mute-audio', '--remote-debugging-port=' + CONG, '--user-data-dir=' + dir, '--no-first-run', '--touch-events=enabled', '--enable-unsafe-swiftshader', 'about:blank'], { stdio: 'ignore' });
   try {
     let tg; for (let i = 0; i < 80 && !tg; i++) { await ng(200); try { tg = (await (await fetch('http://127.0.0.1:' + CONG + '/json')).json()).find(t => t.type === 'page'); } catch (e) {} }

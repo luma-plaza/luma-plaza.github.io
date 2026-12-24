@@ -1,8 +1,9 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Vàng mỗi ván và mỗi phút của LUMA SWIM và LUMA BLOCKS, đo bằng máy tự chơi (ba tay: mới, vừa, giỏi). Chạy: node tools/mo-phong-van.js [số ván Swim] [che = mọi chế độ Swim, thay cho phần Bơi xa và Blocks]
    Dùng để so nhịp trả Vàng giữa các game, không thay người thật. Mỗi ván cộng 15 giây nghỉ và bấm nút. Hạt giống cố định nên chạy lại ra cùng số. */
 'use strict';
-const R = require('../swim/core/swim.js'), B = require('../blocks/core/tetris.js'), BOT = require('../blocks/core/bot.js');
+const R = require(DUONG.tep('swim/core/swim.js')), B = require(DUONG.tep('blocks/core/tetris.js')), BOT = require(DUONG.tep('blocks/core/bot.js'));
 const NGHI = 15, N = +process.argv[2] || 200, tb = a => a.reduce((x, y) => x + y, 0) / a.length;
 // người chơi Swim: thấy hàng sau rt giây (lệch ngẫu nhiên), bỏ sót với xác suất miss — cùng cách với tools/xem-swim.js may
 function swim(rt, miss, rnd) {
@@ -31,7 +32,7 @@ const dong = (ten, a) => { const s = k => a.map(x => x[k]).sort((x, y) => x - y)
 module.exports = { swim, blocks };
 /* mọi chế độ của Swim: Vàng một ván khi chơi lại (không tính sao mới của Hành trình), để thấy chế độ nào trả lệch */
 function cacCheDo(n) {
-  const D = require('../swim/core/dua.js'), M = require('../swim/core/man.js'), TAY = [['mới', { rt: .45, miss: .12, khon: 0 }], ['vừa', { rt: .35, miss: .05, khon: .3 }], ['giỏi', { rt: .28, miss: .015, khon: .6 }]];
+  const D = require(DUONG.tep('swim/core/dua.js')), M = require(DUONG.tep('swim/core/man.js')), TAY = [['mới', { rt: .45, miss: .12, khon: 0 }], ['vừa', { rt: .35, miss: .05, khon: .3 }], ['giỏi', { rt: .28, miss: .015, khon: .6 }]];
   const in1 = (ten, a) => { const v = tb(a.map(x => x.gold)), t = tb(a.map(x => x.t)); console.log(`${ten.padEnd(22)} ${Math.round(t)} giây/ván · ${v.toFixed(1)} Vàng/ván · ${(v * 60 / (t + NGHI)).toFixed(2)} Vàng/phút`); };
   const dua = (o, tay, h) => { const d = D.tao(o), b = { ...tay }, r = R.mulberry(h); while (!d.g.xong && d.g.t < 200) { D.lai(d.g, b, r, d.ds); D.buoc(d, 1 / 60); } return { t: d.g.tDich, gold: D.ketThuc(R.newSave(), d, 'a').vang }; };
   const man = (g, tay, h) => { const b = { rt: tay.rt, miss: tay.miss }, r = R.mulberry(h); while (!g.xong && !g.over && g.t < 200) { M.lai(g, b, r); R.step(g, 1 / 60); g.events.length = 0; } const s = R.newSave(); if (!g.man.san) { s.man[g.man.id] = 7; s.manTra = 3; } return { t: g.t, gold: (g.man.san ? M.ketSan : M.ketMan)(s, g, 'a').vang }; };

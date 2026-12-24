@@ -1,7 +1,8 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Máy tự chơi 30 màn Hành trình và Săn ngọc: % về đích / đạt mục tiêu / không mất tim của bốn tay (mới, vừa, giỏi, giỏi cố né sát), số đo giữa, chỗ tay giỏi hay va.
    Chạy: node tools/mo-phong-man.js [số ván=40] [phần/tổng, ví dụ 0/6 để chạy song song] [san = chỉ Săn ngọc] */
-const R=require('../swim/core/swim.js'),M=require('../swim/core/man.js');const TAY={moi:{rt:.45,miss:.12},vua:{rt:.35,miss:.05},gioi:{rt:.28,miss:.015},khon:{rt:.28,miss:.02,khon:1}},N=+process.argv[2]||40,[K,T]=(process.argv[3]||'0/1').split('/').map(Number);
+const R=require(DUONG.tep('swim/core/swim.js')),M=require(DUONG.tep('swim/core/man.js'));const TAY={moi:{rt:.45,miss:.12},vua:{rt:.35,miss:.05},gioi:{rt:.28,miss:.015},khon:{rt:.28,miss:.02,khon:1}},N=+process.argv[2]||40,[K,T]=(process.argv[3]||'0/1').split('/').map(Number);
 const chay=(g,t,h,f)=>{const b={...t},r=R.mulberry(h);while(!g.xong&&!g.over&&g.t<200){M.lai(g,b,r);R.step(g,1/60);if(f)for(const e of g.events)if(e.e==='hit')f(g,e);g.events.length=0}return g};
 for(const m of M.MAN){if((m.id-1)%T!==K||process.argv.includes('san'))continue;const o=[];const va={};for(const k in TAY){const a=Array.from({length:N},(_,i)=>chay(M.moVan(m,'none',1),TAY[k],i*13+7,k==='gioi'?(g,e)=>{const q=e.type+'@'+Math.round(g.dist/6)*6+(g.tier?'T':'');va[q]=(va[q]||0)+1}:null));const p=f=>Math.round(a.filter(f).length/N*100),s=a.map(g=>M.doMt(g,m.mt[0])).sort((x,y)=>x-y);o.push(k+' '+[p(g=>g.xong),p(g=>g.xong&&M.doMt(g,m.mt[0])>=m.mt[1]),p(g=>g.xong&&!g.hits)].map(x=>String(x).padStart(3)).join('/')+' g'+s[N>>1])}
 const w=Object.entries(va).filter(x=>x[1]>N*.12).map(x=>x.join('×')).join(' ');console.log(String(m.id).padStart(2),m.ten.padEnd(19),m.mt.join(' ').padEnd(10),o.join(' | '),w)}

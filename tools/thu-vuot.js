@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Thử điều khiển LUMA Blocks bằng CẢM ỨNG THẬT của Chrome (Input.dispatchTouchEvent đi qua bộ nhận cử chỉ, nên thấy được cả lúc trình duyệt giành cú kéo để cuộn).
    WEB=https://luma-plaza.github.io thì thử thẳng trên web thật.
    Chạy: node tools/thu-vuot.js [lệch-cổng] [chỉ-một-bề-rộng]. Mỗi cỡ màn thử mọi kiểu vuốt; in số lệnh dời/xoay/thả game nhận từ ngón tay (không đếm lần dời thành công: khối ngẫu nhiên, khối I chạm tường là không dời thêm được) và số lần bị hủy (pointercancel). */
@@ -7,7 +8,7 @@ const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Pro
 const GOC = path.join(__dirname, '..'), CONG = 10200 + +(process.argv[2] || 0), nghi = ms => new Promise(r => setTimeout(r, ms));
 const KIEU = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', png: 'image/png', svg: 'image/svg+xml', woff2: 'font/woff2', m4a: 'audio/mp4' };
 (async () => {
-  const dir = require('./cua-so.js').dir('lpvuot-'), sv = require('http').createServer((q, r) => { const p = path.join(GOC, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': KIEU[p.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); }).listen(CONG + 100, '127.0.0.1');
+  const dir = require('./cua-so.js').dir('lpvuot-'), sv = require('http').createServer((q, r) => { const p = DUONG.join(decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': KIEU[p.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); }).listen(CONG + 100, '127.0.0.1');
   const ch = spawn(CHROME, [...require('./cua-so.js')(), '--mute-audio', '--remote-debugging-port=' + CONG, '--user-data-dir=' + dir, '--no-first-run', '--touch-events=enabled', 'about:blank'], { stdio: 'ignore' });
   let hong = 0;
   try {

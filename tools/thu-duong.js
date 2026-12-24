@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Bò đi hết đường vào ra: ở mỗi màn bấm từng nút thấy được; nút nào mở ra chỗ mới thì đi tiếp vào trong, xong bấm Back và so "chữ ký màn hình" với chỗ vừa đứng.
    Luật: Back luôn về đúng chỗ trước đó (kể cả bảng đang mở, thẻ đang xem). Chạy: node tools/thu-duong.js [mục] [lệch-cổng]; không ghi mục thì chạy hết, 5 mục một lúc.
    DAI=1 in cả các bước đạt. Mã 1 nếu có chỗ lùi sai. */
@@ -35,7 +36,7 @@ const T = process.argv[2];
 if (!T) { const hang = Object.keys(MUC).map((k, i) => [k, i]), ma = []; Promise.all([...Array(5)].map(async () => { while (hang.length) { const [k, i] = hang.shift(); ma.push(await new Promise(r => { let s = ''; const p = spawn(process.execPath, [__filename, k, String(i)]); p.stdout.on('data', x => s += x); p.stderr.on('data', x => s += x); p.on('exit', c => { console.log(s.trimEnd()); r(c); }); })); } })).then(() => { const h = ma.some(Boolean); console.log(h ? 'CÒN CHỖ LÙI SAI' : 'MỌI ĐƯỜNG ĐỀU LÙI ĐÚNG'); process.exit(h ? 1 : 0); }); }
 else (async () => {
   const [url, SAU, bo, truoc, loc] = MUC[T], CONG = 10900 + (+process.argv[3] || 0) * 3, dir = require('./cua-so.js').dir('lpduong-'), KIEU = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml' }, reBo = new RegExp('data-sanh|btnGo3d|data-(t|pt|rt|av|ex|makeup|sk|chest)=|#pauseBtn|#dung|data-a=(q|ping)|#watch|#x\\.|#c3\\.|' + BO + (bo ? '|' + bo : '')), HAN = Date.now() + (+process.env.HAN || 230) * 1000;
-  const sv = http.createServer((q, r) => { let p = path.join(GOC, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith(path.sep)) p += 'index.html'; if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': KIEU[p.split('.').pop()] || 'application/octet-stream', 'cache-control': 'max-age=600' }); fs.createReadStream(p).pipe(r); }).listen(CONG + 1, '127.0.0.1');
+  const sv = http.createServer((q, r) => { let p = DUONG.join(decodeURIComponent(q.url.split('?')[0])); if (p.endsWith(path.sep)) p += 'index.html'; if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': KIEU[p.split('.').pop()] || 'application/octet-stream', 'cache-control': 'max-age=600' }); fs.createReadStream(p).pipe(r); }).listen(CONG + 1, '127.0.0.1');
   const ch = spawn(CHROME, [...require('./cua-so.js')(), '--mute-audio', '--remote-debugging-port=' + CONG, '--user-data-dir=' + dir, '--no-first-run', '--enable-unsafe-swiftshader', 'about:blank'], { stdio: 'ignore' });
   const sai = [], loiTrang = new Set(); let di = 0, dat = 0;
   try {

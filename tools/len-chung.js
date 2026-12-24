@@ -1,3 +1,4 @@
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Phần chung của tools/len-thu.js và tools/len-that.js (docs/TRANG-THU.md). Mọi thứ lấy từ một commit, không lấy tệp đang sửa dở trong thư mục. */
 const { execFileSync, spawnSync } = require('child_process'), crypto = require('crypto'), fs = require('fs'), os = require('os'), path = require('path');
 const GOC = path.join(__dirname, '..');
@@ -23,7 +24,7 @@ function trai(c) {
   return { d, ra, xoa: () => { try { fs.rmSync(d, { recursive: true, force: true }); } catch (e) {} } };
 }
 function wrangler(cwd, ...a) {
-  const w = path.join(GOC, 'server/node_modules/wrangler/bin/wrangler.js'); if (!fs.existsSync(w)) dung('chưa có wrangler: chạy npm --prefix server ci');
+  const w = DUONG.join('server/node_modules/wrangler/bin/wrangler.js'); if (!fs.existsSync(w)) dung('chưa có wrangler: chạy npm --prefix server ci');
   const r = spawnSync(process.execPath, [w, ...a], { cwd, encoding: 'utf8', maxBuffer: 1 << 26 }), s = (r.stdout || '') + (r.stderr || '');
   if (r.status) { console.error(s.slice(-3000)); throw new Error('wrangler ' + a[0] + ' hỏng'); } return s;
 }

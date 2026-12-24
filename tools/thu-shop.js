@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Thử Shop Plaza bằng Chrome thật: mua khi chưa đăng nhập, khung sang LUMA CARD, mua khi đã đăng nhập, đồ đã mua hiện ở máy thứ hai.
    Máy chủ ví là bản giả ngay trong bài này nhưng dùng đúng luật server/src/wallet.js; không gọi ra ngoài. Chạy: node tools/thu-shop.js [thư-mục-ảnh]; PHAN=1 hoặc PHAN=2 để chạy nửa bài, hai nửa chạy cùng lúc được */
 const { spawn } = require('child_process'), fs = require('fs'), path = require('path'), url = require('url');
@@ -7,7 +8,7 @@ const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Pro
 const KIEU = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', png: 'image/png', svg: 'image/svg+xml', woff2: 'font/woff2' };
 let hong = 0; const ok = (d, t, x) => { if (!d) hong++; console.log((d ? 'ok   ' : 'HỎNG ') + t + (d || x === undefined ? '' : ' | ' + JSON.stringify(x))); };
 (async () => {
-  const V = await import(url.pathToFileURL(path.join(GOC, 'server/src/wallet.js')).href), kho = { w: null, blob: null, goi: [] };
+  const V = await import(url.pathToFileURL(DUONG.join('server/src/wallet.js')).href), kho = { w: null, blob: null, goi: [] };
   const sv = require('http').createServer((q, r) => {
     const u = q.url.split('?')[0];
     if (u.startsWith('/_srv/')) { let b = ''; q.on('data', d => b += d); q.on('end', () => {
@@ -16,7 +17,7 @@ let hong = 0; const ok = (d, t, x) => { if (!d) hong++; console.log((d ? 'ok   '
       if (p === '/wallet') { if (q.method === 'GET') return tra(Object.assign({ ok: true, seeded: !!kho.w.seeded }, V.walletView ? V.walletView(kho.w, Date.now()) : kho.w)); const x = body.op === 'buy' ? V.buyCosmetic(kho.w, body.id, Date.now()) : body.op === 'bundle' ? V.buyBundle(kho.w, body.id, body.owned, Date.now()) : body.op === 'gift' ? V.takeGift(kho.w, body.id, Date.now()) : V.syncDelta(kho.w, body, Date.now()); return tra(x, x.ok ? 200 : 400); }
       if (p === '/p') { if (body.a === 'hello') kho.hs = body; return tra({ ok: true, code: 'ABCDEFGH', name: body.name || '', friends: [], reqIn: [], reqOut: [], inv: [] }); }
       tra({ ok: false }, 404); }); return; }
-    let p = path.join(GOC, decodeURIComponent(u));
+    let p = DUONG.join(decodeURIComponent(u));
     if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); }
     r.writeHead(200, { 'content-type': KIEU[p.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); }).listen(CONG + 1, '127.0.0.1');
   const ch = spawn(CHROME, [...require('./cua-so.js')(), '--mute-audio', '--remote-debugging-port=' + CONG, '--user-data-dir=' + require('./cua-so.js').dir('lpshop-'), '--no-first-run', 'about:blank'], { stdio: 'ignore' });
@@ -32,7 +33,7 @@ let hong = 0; const ok = (d, t, x) => { if (!d) hong++; console.log((d ? 'ok   '
     const L = 'index.html?lobby=2d', SAN = `!!(window.LumaShop&&document.readyState==='complete'&&document.getElementById('spGold'))`;
     const vi = () => js(`(()=>{const w=LP_ECO.unpack(localStorage.lpWallet||'null'),s=JSON.parse(localStorage.lpSharedWallet||'{}');return{eq:w.eq.frame,co:Object.keys(w.owned).filter(k=>/^frame/.test(k)&&w.owned[k]),vang:s.gold,hien:document.documentElement.style.getPropertyValue('--khung')}})()`);
     const dat = g => js(`(()=>{const p=JSON.parse(localStorage.lpPlazaState||'{}');p.gold=${g};p.chips=20000;localStorage.lpPlazaState=JSON.stringify(p);localStorage.lpSharedWallet=JSON.stringify({chips:20000,gold:${g},updatedAt:Date.now()+9,source:'thu'})})()`);
-    const ECO = require('../poker/core/economy.js'), gia = k => ECO.price(k, new Date().toISOString().slice(0, 10)).n, xong = () => js(`document.querySelector('.lkRw').click()`);
+    const ECO = require(DUONG.tep('poker/core/economy.js')), gia = k => ECO.price(k, new Date().toISOString().slice(0, 10)).n, xong = () => js(`document.querySelector('.lkRw').click()`);
     const dong = async () => { await doi(`!!document.querySelector('.cfm:not(.out) .cfmOk')`, 'hộp hỏi giá'); await js(`document.querySelector('.cfm:not(.out) .cfmOk').click()`); await doi(`!!document.querySelector('.lkRw')`, 'màn nhận đồ'); await nghi(900); };
     const chon = k => js(`(()=>{const c=LP_ECO.item('${k}'),tu=!!c&&!(c.gold>0);if(tu!==LumaShop.laTu()){if(tu)LumaShop.tuDo();else document.getElementById('vShop').click()}const t=document.querySelector('#spTab [data-t='+(c?({parrot:'room',cat:'room',tank:'room',music:'room',sticker:'chat',bubble:'chat'}[c.slot]||c.slot):'bo')+']');if(t)t.click();document.querySelector('#spList [data-k=${k}]').click()})()`), go = () => js(`document.getElementById('spGo').click()`);
     await cmd('Page.enable'); await cmd('Runtime.enable'); await cmd('Network.enable'); await cmd('Network.setBlockedURLs', { urls: ['*accounts.google.com*', '*workers.dev*'] }); await cmd('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });

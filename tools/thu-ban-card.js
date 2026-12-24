@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Bàn Card, chống bấm nhầm (docs/KE-HOACH-CARD-2.md, Đợt 0 và 1), chạm thật trong Chrome:
    nút vừa hiện chưa nhận chạm, ALL-IN phải nhấn giữ, bấm loạn không ra all-in, ô "Theo" tự hủy khi giá đổi, POT khớp lõi luật.
    Chạy: node tools/thu-ban-card.js [thư-mục-ảnh] [360|390|412]   (không ghi cỡ: ba cỡ chạy cùng lúc, chia nhau số lần bấm loạn; LOAN=1000 số lần bấm loạn, VAN=6 số ván đối chiếu POT) */
@@ -8,7 +9,7 @@ const ANH = process.argv[2] || '', RONG = +process.argv[3] || 390, CAO = { 360: 
 const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(fs.existsSync);
 const KIEU = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', webp: 'image/webp', woff2: 'font/woff2', mp3: 'audio/mpeg' };
 let hong = 0; const ok = (c, t, x) => { if (!c) hong++; console.log((c ? 'ok   ' : 'HỎNG ') + t + (c || x === undefined ? '' : ' | ' + JSON.stringify(x))); };
-const sv = http.createServer((q, r) => { const p = path.join(GOC, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); }
+const sv = http.createServer((q, r) => { const p = DUONG.join(decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { 'content-type': KIEU[p.split('.').pop()] || 'application/octet-stream', 'cache-control': 'no-store' }); r.end(fs.readFileSync(p)); }).listen(P + 1, '127.0.0.1');
 if (!process.argv[3]) { sv.close(); Promise.all([360, 390, 412].map(c => new Promise(r => { let o = ''; const p = spawn(process.execPath, [__filename, ANH, String(c)], { env: { ...process.env, LOAN: String(Math.ceil(LOAN / 3)), VAN: String(Math.max(2, Math.ceil(VAN / 3))) } }); p.stdout.on('data', d => o += d); p.stderr.on('data', d => o += d); p.on('exit', m => { console.log('== cỡ ' + c + '\n' + o); r(m); }); }))).then(m => process.exit(m.some(Boolean) ? 1 : 0)); }
 else (async () => {

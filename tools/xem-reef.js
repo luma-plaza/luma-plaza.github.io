@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const DUONG = require('./duong.js');   // tệp của trang nằm ở world/, card/, chung/
 /* Xem, kiểm và đo LUMA REEF bằng Chrome ẩn, có máy chủ riêng nên không cần mở 8741.
    Chạy: node tools/xem-reef.js <thư-mục-ảnh> [phần]   (bỏ trống phần = chạy hết)
    an: mồi rơi, đớp ba miếng, món cá thèm, chạm cá để cho ăn · mohop: hỏi mua, quay tỉ lệ, lộ cá ở 3 cỡ máy (chữ đè nhau, tự thả); thêm 360|390|390b|412 để chạy song song từng phần · man: chụp mọi màn · co: 3 cỡ máy + audit-ui · phim: dải khung lúc bơi, ăn, lớn xong, mở hộp · kiem: bán, giao đơn, qua đêm, màu, nút (báo HỎNG nếu sai) · vang: mô phỏng lời lỗ · doi: trọn đời Koi 3D (mở hộp, rơi, đói, ăn, lớn, bán) · anhngu: mở mọi màn bằng tiếng Anh, báo HỎNG nếu còn chữ Việt · nhip: khung/giây khi hãm CPU */
@@ -308,5 +309,5 @@ if(P==='nhip'){const mix=JSON.parse(JSON.stringify(base));for(const th of [1,4,6
 }
 
 /* vang: lời trung bình mỗi ngày khi nuôi 1/2/4/8 con cùng loài, đã tính độ hiếm, trần ngày, tiền giống và thức ăn */
-function vang(){const A=require('../fish/core/aquarium.js');let R=1;const rng=()=>{R=R*48271%2147483647;return R/2147483647};
+function vang(){const A=require(DUONG.tep('fish/core/aquarium.js'));let R=1;const rng=()=>{R=R*48271%2147483647;return R/2147483647};
  for(const s of A.SPECIES){const o=[];for(const n of [1,2,4,8]){let t=0;for(let k=0;k<20000;k++){const st=A.freshState();let g=0;for(let i=0;i<n;i++)g+=A.reefPay(st,A.sellPrice({speciesId:s.id,variant:A.rollVariant(rng)}),'d',s.cost).paid;t+=g-n*(s.cost+2*A.foodById(s.food).cost/10)}o.push((t/20000).toFixed(1).padStart(7))}console.log('  lời/ngày',s.id.padEnd(9),o.join(''));if(o.some(x=>+x<0))sai(s.id+' bị lỗ')}}
