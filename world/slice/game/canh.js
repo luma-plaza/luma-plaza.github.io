@@ -34,7 +34,7 @@ let nenDa = null;
   /* hình đá thật về thì thay; tranh vẽ tay ở trên giữ chỗ lúc chờ và khi không tải được */ new THREE.TextureLoader().load('img/nen.webp', a => { a.colorSpace = THREE.SRGBColorSpace; nenDa = a; nen.material.map = a; nen.material.needsUpdate = true; t.dispose(); datNen(); }); nenDa = t; }
 /* màn chờ có cảnh riêng (quầy trái cây lúc hoàng hôn); vào ván trả lại nền đá để quả nổi rõ. Ảnh cắt giữa theo tỉ lệ tấm nền */
 var nenCho = null;      // var: khop() có thể chạy trước dòng này
-function datNen() { const cho = document.body.classList.contains('cho-man'), m = cho && nenCho ? nenCho : nenDa;      /* tranh chờ neo mép trên màn hình */ nen.position.y = cho && nenCho ? tam.H - 555 + Math.max(0, 974 - tam.H) * .45 : 530; if (nen.material.map !== m) { nen.material.map = m; nen.material.needsUpdate = true; } }
+function datNen() { const cho = /(^| )(cho|hoc)-man( |$)/.test(document.body.className), m = cho && nenCho ? nenCho : nenDa;      /* tranh chờ neo mép trên màn hình */ nen.position.y = cho && nenCho ? tam.H - 555 + Math.max(0, 974 - tam.H) * .45 : 530; if (nen.material.map !== m) { nen.material.map = m; nen.material.needsUpdate = true; } }
 new THREE.TextureLoader().load('img/nen-cho.webp?v=1', a => { a.colorSpace = THREE.SRGBColorSpace; const k = (500 / 1110) / (a.image.width / a.image.height); if (k < 1) { a.repeat.x = k; a.offset.x = (1 - k) / 2; } else { a.repeat.y = 1 / k; a.offset.y = (1 - 1 / k) / 2; } nenCho = a; datNen(); });
 new MutationObserver(datNen).observe(document.body, {attributes: true, attributeFilter: ['class']});
 

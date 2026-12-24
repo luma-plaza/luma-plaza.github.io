@@ -96,7 +96,7 @@ let heCu = 1; function he() { const c = $('chuoi'); c.hidden = !g.chuoi; c.first
 const ovl = $('overlay'); function phu(html, lop = '') { document.body.classList.toggle('cho-man', lop === 'cho'); ovl.innerHTML = html; ovl.className = lop; ovl.hidden = !html; document.body.classList.toggle('coPhu', !!html); }
 function manCho() { $('nhiet').style.opacity = 0; $('dotT').hidden = true; $('chuoi').hidden = true; mode = 'cho'; kqXem = null; nhac('cho'); g = null; tay = null; donTreo(); donSan(); for (const [id, m] of vat) { vat.delete(id); traVat(m); } while (nua.length) boNua(0); if (XEM) return phu(''); GD.cho({save, day: hom(), mode: cheDo, onMode: m => { cheDo = m; }, onStart: () => save.hoc || Q.has('seed') ? vao() : huongDan(vao), onHoc: () => huongDan(manCho)}); }
 /* người mới bấm Bắt đầu thì xem hướng dẫn một lần rồi vào ván luôn */
-function huongDan(xong) { mode = 'hoc'; donTreo(); donSan(); while (nua.length) boNua(0); GD.hoc({onXong: () => { save.hoc = true; lsSet('lpSliceState', save); xong(); }}); }
+function huongDan(xong) { mode = 'hoc'; document.body.classList.add('hoc-man'); donTreo(); donSan(); while (nua.length) boNua(0); GD.hoc({onXong: () => { document.body.classList.remove('hoc-man'); save.hoc = true; lsSet('lpSliceState', save); xong(); }}); }
 function vao() {
   if (cheDo === 'ngay') { if (!R.moNgay(save, hom())) return manCho(); lsSet('lpSliceState', save); }      // vào là mất lượt hôm nay
   moTieng(); nhac('choi'); phu(''); tay = null; donTreo(); donSan(); while (nua.length) boNua(0); if (trumM) { canh.remove(trumM); trumM = null; } duong = []; anBao();
