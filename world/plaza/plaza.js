@@ -408,7 +408,7 @@
     if (el) { el.hidden = !n; el.textContent = n; }
   }
   const GAME_PING = [['blocks', 'Blocks'], ['reef', 'Reef'], ['swim', 'Swim'], ['bonbon', 'Bonbon'], ['slice', 'Slice'], ['roe', 'Roe']];
-  const GAME_NAME2 = { blocks: 'LUMA BLOCKS', reef: 'LUMA REEF', swim: 'LUMA SWIM', bonbon: 'LUMA BONBON', slice: 'LUMA SLICE', roe: 'LUMA ROE' };
+  const GAME_NAME2 = { blocks: 'LUMA BLOCKS', reef: 'LUMA REEF', swim: 'LUMA SWIM', bonbon: 'LUMA BONBON', slice: 'LUMA SLICE', roe: 'LUMA ROE', pho: 'Phố LUMA' };
   // thời gian trôi qua: "vừa xong", "5 phút trước", "3 giờ trước", "2 ngày trước"
   const askUnfriend = name => LumaConfirm.ask({ kicker: 'BẠN BÈ', title: 'Hủy kết bạn với ' + name + '?', lines: ['Hai bên sẽ không còn thấy nhau trong danh sách.'], okText: 'HỦY KẾT BẠN', cancelText: 'GIỮ LẠI', giu: true });
   function ago(t) {
@@ -508,8 +508,8 @@
     if ((frData.inv || []).length) {
       h += '<div class="dsec"><span>Lời mời chơi</span></div>' + frData.inv.map(i => {
         const fr = (frData.friends || []).find(x => x.code === i.from);
-        return row({ code: i.from, name: i.name, lv: (fr && fr.lv) || 1, fr: fr && fr.fr, cd: fr && fr.cd, tt: fr && fr.tt, av: i.av || (fr && fr.av), st: `<em class="frOn">${i.dc ? 'mời đấu Blocks 1-1' : 'mời chơi ' + GAME_NAME2[i.game]}</em>` },
-          `<button class="gold" data-a="gogame" data-g="${esc(i.game)}" data-dc="${esc(i.dc || '')}">${i.dc ? 'Vào' : 'Chơi'}</button><button class="frX" data-a="dis" aria-label="Bỏ qua">×</button>`);
+        return row({ code: i.from, name: i.name, lv: (fr && fr.lv) || 1, fr: fr && fr.fr, cd: fr && fr.cd, tt: fr && fr.tt, av: i.av || (fr && fr.av), st: `<em class="frOn">${i.dc ? 'mời đấu Blocks 1-1' : i.game === 'pho' ? 'rủ đi phố cùng' : 'mời chơi ' + GAME_NAME2[i.game]}</em>` },
+          `<button class="gold" data-a="gogame" data-g="${esc(i.game)}" data-dc="${esc(i.dc || '')}">${i.dc ? 'Vào' : i.game === 'pho' ? 'Đi' : 'Chơi'}</button><button class="frX" data-a="dis" aria-label="Bỏ qua">×</button>`);
       }).join('');
     }
     if ((frData.reqIn || []).length) {
@@ -540,7 +540,7 @@
       const c = b.closest('.frRow').dataset.c, a = b.dataset.a;
       if (a === 'chat') openFriendChat(c);
       else if (a === 'watch') FL.watch(friends.find(f => f.code === c));
-      else if (a === 'gogame') { await Promise.race([frCall('dismiss', { from: c }), new Promise(r => setTimeout(r, 800))]); go(GAME_GO[b.dataset.g] + (b.dataset.dc ? '?dau=' + encodeURIComponent(b.dataset.dc) : '')); }
+      else if (a === 'gogame') { await Promise.race([frCall('dismiss', { from: c }), new Promise(r => setTimeout(r, 800))]); go(b.dataset.g === 'pho' ? 'pho/index.html?ban=' + encodeURIComponent(c) : GAME_GO[b.dataset.g] + (b.dataset.dc ? '?dau=' + encodeURIComponent(b.dataset.dc) : '')); }
       else if (a === 'dis') await frCall('dismiss', { from: c });
       else if (a === 'ok') { b.disabled = true; const r = await frCall('accept', { from: c }); if (r && r.err) toast(r.err); else { toast('Đã thành bạn bè.'); frPoll(true); } }
       else if (a === 'no') await frCall('decline', { from: c });

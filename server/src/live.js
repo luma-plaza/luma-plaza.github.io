@@ -7,7 +7,7 @@
  *   Người xem nhận: {t:'hi', name, av, on, g, s, log} · {t:'w', list} · {t:'on', g, s} · {t:'off'} · s · say · em · pm · {t:'bye', why}
  */
 import { loc } from './loc-tu.js';
-export const MAX_VIEW = 8, STATE_MAX = 262144, SAY_MAX = 200, SAY_GAP = 700, EMOTES = 6, LOG_KEEP = 30, KICK_MS = 10 * 60000, PLACES = ['plaza', 'blocks', 'reef', 'swim', 'poker', 'bonbon', 'slice', 'roe'];
+export const MAX_VIEW = 8, STATE_MAX = 262144, SAY_MAX = 200, SAY_GAP = 700, EMOTES = 6, LOG_KEEP = 30, KICK_MS = 10 * 60000, PLACES = ['plaza', 'blocks', 'reef', 'swim', 'poker', 'bonbon', 'slice', 'roe', 'pho'];
 const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
 export const placeOf = (g, s) => PLACES.includes(g) ? { g, s: str(loc(s), 28) } : null;
 
@@ -63,15 +63,16 @@ export class Live {
   }
   // đuổi một người xem (hủy kết bạn, bị mời ra) hoặc tất cả (tắt cho xem)
   drop(code, why) {
+    if (code && why === 'friend' && this.pho) this.pho.drop(code, 'ban');                                       // hủy kết bạn: cũng rời phố chung
     const a = code ? this.ctx.getWebSockets(code) : this.ctx.getWebSockets('v'); if (!a.length) return false;
     a.forEach(w => { this.send(w, { t: 'bye', why }); try { w.close(4001, why); } catch (e) {} });
     this.toHost({ t: 'w', list: this.list().filter(x => code && x.c !== code) });
     return true;
   }
   // hộp bị xóa: ngắt mọi máy đang nối (chủ phòng, người xem, đường báo tin)
-  shut() { this.drop('', 'off'); ['h', 'i'].forEach(t => this.socks(t).forEach(w => { try { w.close(4000, 'bye'); } catch (e) {} })); this.log = []; }
+  shut() { this.drop('', 'off'); if (this.pho) this.pho.drop('', 'chu'); ['h', 'i'].forEach(t => this.socks(t).forEach(w => { try { w.close(4000, 'bye'); } catch (e) {} })); this.log = []; }
   gone(ws) {
-    const a = ws.deserializeAttachment(); if (!a || a.role === 'i') return;
+    const a = ws.deserializeAttachment(); if (!a || a.role === 'i' || a.role === 'p') return;
     if (a.role === 'h') { if (!this.socks('h').some(w => w !== ws)) { this.log = []; this.toViewers({ t: 'off' }); } }
     else if (!this.socks(a.c).some(w => w !== ws)) this.room(ws);
   }

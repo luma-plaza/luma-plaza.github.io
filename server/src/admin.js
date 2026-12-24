@@ -17,7 +17,7 @@
 import { readSessionInfo, SESSION_MS } from './vault.js';
 import { cors as corsH } from './cors.js';
 import { goiSo } from './so.js';
-import { okCode, GAMES } from './friends.js';
+import { okCode, GAMES, RU } from './friends.js';
 import { rankAdmin } from './rank.js';
 
 export const QUA_MAX = 500, NHOM_MAX = 100, LUOT = 40, PHIEN_AD = 30 * 864e5;
@@ -82,7 +82,7 @@ export async function handleAdmin(req, env) {
   }
   if (b.a === 'bohen') { await goiSo(env, 'dat', { hen: null }); nho = null; await goiSo(env, 'nhatKy', 'bohen', ''); return out({ ok: true }); }
   if (b.a === 'dong') {
-    if (!GAMES.includes(b.g)) return out({ err: 'Không có game này.' });
+    if (!RU.includes(b.g)) return out({ err: 'Không có game này.' });
     const x = b.x == null ? null : str(b.x, 120), h = henGio(x != null && b.mo ? b.mo : ''); if (h.err) return out(h); await goiSo(env, 'dat', { dong: b.g, x, mo: h.t }); nho = null;
     await goiSo(env, 'nhatKy', x == null ? 'mo' : 'dong', b.g + (x ? ': ' + x : '') + (h.t ? ', tự mở ' + gioVN(h.t) : '')); return out({ ok: true });
   }

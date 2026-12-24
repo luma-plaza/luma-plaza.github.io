@@ -19,7 +19,7 @@
   'use strict';
   const $ = i => document.getElementById(i), DEV = /[?&]srv=dev/.test(location.search), API = LumaMay.api;
   const MAU = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && (location.search.match(/[?&]mau=(\d+)/) || [])[1];      // xem với dữ liệu mẫu, chỉ trên máy người làm: ?mau=<số người>
-  const TEN = { plaza: 'Sảnh', blocks: 'Blocks', reef: 'Reef', swim: 'Swim', poker: 'Card', bonbon: 'Bonbon', slice: 'Slice', roe: 'Roe' }, VN = { timeZone: 'Asia/Ho_Chi_Minh' };
+  const TEN = { plaza: 'Sảnh', blocks: 'Blocks', reef: 'Reef', swim: 'Swim', poker: 'Card', bonbon: 'Bonbon', slice: 'Slice', roe: 'Roe', pho: 'Phố' }, VN = { timeZone: 'Asia/Ho_Chi_Minh' };
   const doc = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
   // phiên sống 180 ngày nhưng quản trị chỉ nhận phiên cấp trong 30 ngày gần đây: còn hơn 150 ngày mới dùng được
   const khoa = () => { for (const k of ['lpAdm', 'lpPlazaAcct', 'lpAcct']) { const a = doc(k); if (a && a.token && a.exp - Date.now() > 150 * 864e5) return a.token; } return ''; };

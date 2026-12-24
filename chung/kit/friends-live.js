@@ -12,6 +12,7 @@
   function tre() { try { return JSON.parse(localStorage.getItem('lpTuoi') || '{}').n === 'nho'; } catch (e) { return false; } }      // dưới 13 (kit/tuoi.js): không nối đường bạn bè
   function me() { try { var o = JSON.parse(localStorage.getItem('lpMe') || 'null'); return o && o.c && o.k ? o : null; } catch (e) { return null; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function okMa(c) { return /^[A-Z2-9]{8}$/.test(c || ''); }
   function calm() { try { return !!JSON.parse(localStorage.getItem('lpPrefs') || '{}').calm; } catch (e) { return false; } }
   var ART = { p1: 1, p2: 1, p3: 1, p4: 1, p5: 1, p6: 1, phu: 1, bin: 1 };
   function avatar(a) { return PLAZA + 'img/av-' + (ART[a] ? a : 'p1') + '.webp'; }
@@ -26,7 +27,7 @@
       '#flBanner button.go{width:auto;min-width:56px;padding:0 8px;font:800 17px/1 "Be Vietnam Pro",sans-serif}#flBanner.inv small{color:#4fe08a}#flBanner svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}';
     document.head.appendChild(s);
   }
-  var GN = { blocks: 'LUMA BLOCKS', reef: 'LUMA REEF', swim: 'LUMA SWIM', poker: 'LUMA CARD', bonbon: 'LUMA BONBON', slice: 'LUMA SLICE', roe: 'LUMA ROE' }, PG = document.documentElement.getAttribute('data-app') === 'card' ? 'poker' : (location.pathname.match(/\/(fish|blocks|swim|poker|bonbon|slice|roe)\//) || [])[1] || 'plaza';
+  var GN = { blocks: 'LUMA BLOCKS', reef: 'LUMA REEF', swim: 'LUMA SWIM', poker: 'LUMA CARD', bonbon: 'LUMA BONBON', slice: 'LUMA SLICE', roe: 'LUMA ROE', pho: 'Phố LUMA' }, PG = document.documentElement.getAttribute('data-app') === 'card' ? 'poker' : (location.pathname.match(/\/(fish|blocks|swim|poker|bonbon|slice|roe|pho)\//) || [])[1] || 'plaza';
   if (PG === 'fish') PG = 'reef';
   function T(x) { return window.LpT ? LpT(x) : x; }
   // LUMA World (mọi trang ngoài /poker/) không biết bàn bài: bạn đang ở LUMA CARD chỉ hiện đang online, lời rủ sang đó bỏ qua, huy hiệu cạnh ảnh là cấp Plaza
@@ -156,7 +157,19 @@
     };
     show(15000);
   }
+  // bạn rủ đi phố cùng: đang ở phố thì sang luôn, không tải lại trang
+  function moiPho(m) {
+    if (API_P.dnd && API_P.dnd()) return; css(); mkEl(); el.className = 'inv';
+    el.innerHTML = '<div class="av" style="background-image:url(' + esc(avatar(m.av)) + ')"></div><p><b data-noi18n>' + esc(m.name) + '</b><small>rủ đi phố cùng</small></p><button class="go" data-a="go">Đi</button><button data-a="x" aria-label="Đóng">×</button>';
+    el.querySelector('[data-a=x]').onclick = hide;
+    el.querySelector('[data-a=go]').onclick = function () {
+      hide(); var c = me(); if (c) fetch(API + '/p', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ a: 'dismiss', c: c.c, k: c.k, from: m.c }) }).catch(function () {});
+      if (API_P.sangPho) API_P.sangPho(m.c, m.name); else leaveTo(PLAZA + 'pho/index.html?ban=' + encodeURIComponent(m.c) + (/[?&]srv=dev/.test(location.search) ? '&srv=dev' : ''), { kicker: 'ĐI PHỐ CÙNG', title: 'Ra phố với ' + m.name + '?', okText: 'RA PHỐ' });
+    };
+    show(15000);
+  }
   function tin(m) {
+    if (m.t === 'inv' && m.game === 'pho' && !CARD && okMa(m.c)) return moiPho(m);
     if (m.t === 'inv' && /^[A-Z0-9]{6}$/.test(m.dc || '')) return moiDau(m);
     if (m.t !== 'dm' || m.m.o) return; var f = (prev || []).filter(function (x) { return x.code === m.c; })[0]; if (f) { f.u = m.u; f.lm = m.m.x; }
     if (!m.w && API_P.open !== m.c && bang() !== 'ds') banner(f || { code: m.c, name: m.name, av: m.av }, preview(m.m.x), 'msg');

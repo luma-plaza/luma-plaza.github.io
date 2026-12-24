@@ -8,9 +8,10 @@ import { luu, ghiLuu, vi, truVang, hienVang, VANG, svg, the, so, buzz } from './
 const D = window.PhoDo, N = window.PhoNha, P = window.PhoDi, lam = (a, b, k) => a + (b - a) * k;
 const LECH = { cay: -34, ban: -22, sofa: -26, tham: 8, tranh: -14 };        // xê nhãn (px) cho khỏi che nhau
 
-export function moNha({ toi, gfx, renderer, tieng, bao, cha, thoat, denNoi }) {
-  const nha = dungNha({ renderer, gfx }), cam = new THREE.PerspectiveCamera(46, .46, .1, 120), cuNha = toi.nhom.parent, nho = N.ban(luu().nha.bay), ban = Object.assign(nho, { noi: nho.noi });
-  nha.dat(luu().nha.bay); nha.scene.add(toi.nhom); Object.assign(toi.ng, { x: ban.vao.x, z: ban.vao.z, h: ban.vao.h, vx: 0, vz: 0 }); toi.lam(null);
+export function moNha({ toi, gfx, renderer, tieng, bao, cha, thoat, denNoi, tham }) {
+  const bayCua = () => tham ? N.don(tham.bay) : luu().nha.bay;        // tham: nhà của bạn, chỉ xem, không bày
+  const nha = dungNha({ renderer, gfx }), cam = new THREE.PerspectiveCamera(46, .46, .1, 120), cuNha = toi.nhom.parent, nho = N.ban(bayCua()), ban = Object.assign(nho, { noi: nho.noi });
+  nha.dat(bayCua()); nha.scene.add(toi.nhom); Object.assign(toi.ng, { x: ban.vao.x, z: ban.vao.z, h: ban.vao.h, vx: 0, vz: 0 }); toi.lam(null);
   /* vệt sáng ở cửa ra */
   const vet = new THREE.Mesh(new THREE.PlaneGeometry(1.8, .9).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, map: (() => { const c = document.createElement('canvas'); c.width = 128; c.height = 64; const g = c.getContext('2d'), q = g.createLinearGradient(0, 0, 0, 64); q.addColorStop(0, 'rgba(255,214,130,0)'); q.addColorStop(1, 'rgba(255,214,130,.85)'); g.fillStyle = q; g.fillRect(0, 0, 128, 64); g.strokeStyle = '#fff3cc'; g.lineWidth = 5; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(50, 28); g.lineTo(64, 42); g.lineTo(78, 28); g.stroke(); return new THREE.CanvasTexture(c); })() })); vet.position.set(0, .05, 4.05); vet.renderOrder = 6; nha.scene.add(vet);
   const el = the('div', 'canHo', `<div class="cNhan"></div><button type="button" class="cBay" aria-label="Bày nhà">${svg('<path d="M4.500 11V8a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v3M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3zM5.500 18v2M18.500 18v2"/>')}</button>
@@ -18,6 +19,7 @@ export function moNha({ toi, gfx, renderer, tieng, bao, cha, thoat, denNoi }) {
   let W = 1, H = 1, t = 0, o = null, thu = null, dangHoi = false, bayNhan = false, daRa = false, len = 0, fov = 58; const goc = new THREE.Vector3(), nhin = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), v = new THREE.Vector3(); let dau = true;
   const nhan = ban.noi.map(n => { const e = the('button', 'noi', '<span></span>', q('.cNhan')); e.firstChild.textContent = n.ten; e.onclick = () => denNoi(n); return [n, e]; });
   q('.cBay').onclick = () => { bayNhan = !bayNhan; q('.cBay').setAttribute('aria-pressed', bayNhan); tieng('cham', .4); };
+  if (tham) q('.cBay').hidden = true;
   const oCua = id => N.O.find(x => x.id === id), monCua = id => N.MON.filter(m => m.o === id);
   function mo(n) { o = n.id; thu = luu().nha.bay[o]; bang.hidden = false; el.classList.add('chon'); requestAnimationFrame(() => bang.classList.add('on')); tieng('cham', .5); ve(); }
   function dong() { if (!o) return; nha.dat(luu().nha.bay); o = null; bang.classList.remove('on'); bang.hidden = true; el.classList.remove('chon'); }
@@ -38,7 +40,7 @@ export function moNha({ toi, gfx, renderer, tieng, bao, cha, thoat, denNoi }) {
     co(w, h) { W = w; H = h; cam.aspect = w / h; },
     /* một chạm: đang mở bảng thì chạm ra ngoài là đóng; trúng món đồ thì tới đó; còn lại trả điểm trên sàn */
     cham(x, y, tia) {
-      if (o) { dong(); return null; } let g = null, m = 1e9; for (const n of ban.noi) { const w = nha.noi[n.id], thap = n.id === 'tham' ? .05 : w.y * (n.id === 'tranh' ? .72 : .45), [X, Y] = chieu(w.x, thap, w.z), d = Math.hypot(x - X, y - Y) * (n.id === 'tham' ? 1.7 : 1); if (d < m) { m = d; g = n; } } if (m < 46) return { noi: g };
+      if (o) { dong(); return null; } let g = null, m = 1e9; for (const n of ban.noi) { const w = nha.noi[n.id], thap = n.id === 'tham' ? .05 : w.y * (n.id === 'tranh' ? .72 : .45), [X, Y] = chieu(w.x, thap, w.z), d = Math.hypot(x - X, y - Y) * (n.id === 'tham' ? 1.7 : 1); if (d < m) { m = d; g = n; } } if (m < 46 && !tham) return { noi: g };
       const r = tia.ray; if (r.direction.y > -.02) return null; const k = -r.origin.y / r.direction.y; return { x: r.origin.x + r.direction.x * k, z: r.origin.z + r.direction.z * k };
     },
     toiNoi(n) { const c = oCua(n.id); toi.ng.h = Math.atan2(-(c.x - toi.ng.x), -(c.z - toi.ng.z)); mo(n); },
@@ -54,6 +56,6 @@ export function moNha({ toi, gfx, renderer, tieng, bao, cha, thoat, denNoi }) {
       if (!daRa && n.z > ban.cua.z && Math.abs(n.x) < ban.cua.x) { daRa = true; tieng('cua', .5); thoat(); }
     },
     lui() { if (o) { dong(); return true; } thoat(); return true; },
-    dong() { el.remove(); cuNha.add(toi.nhom); nha.scene.remove(vet); vet.material.map.dispose(); vet.material.dispose(); vet.geometry.dispose(); nha.huy(); const pho = window.PhoDi.BAN, cua = pho.noi.find(k => k.id === 'nha'); Object.assign(toi.ng, pho.hoangHon ? { x: cua.dung[0] + .5, z: cua.dung[1], h: 0 } : { x: -4.7, z: -21.4, h: -.12 }, { vx: 0, vz: 0 }); }
+    dong() { el.remove(); cuNha.add(toi.nhom); nha.scene.remove(vet); vet.material.map.dispose(); vet.material.dispose(); vet.geometry.dispose(); nha.huy(); const pho = window.PhoDi.BAN, cua = pho.noi.find(k => k.id === 'nha'); Object.assign(toi.ng, pho.hoangHon ? { x: cua.dung[0] + .5, z: cua.dung[1], h: 0 } : { x: -4.7, z: -21.4, h: -.12 }, { vx: 0, vz: 0 }, tham && tham.ve); }
   };
 }

@@ -12,6 +12,7 @@
  *   ping {to, game, dc?}        → mời chơi nhanh một game (blocks|reef|swim|poker|bonbon|slice), không cần phòng; bạn nhận thấy trong lời mời
  *         dc: mã phòng đấu Blocks 1-1 (duel.js); lời mời được báo ngay {t:'inv', c, name, av, game, dc}
  *   live                        → vé cho chính mình mở phòng xem · watch {who} → vé vào xem một người bạn đang chơi (live.js)
+ *   pho                         → vé mở phố của mình cho bạn vào đi cùng · phoban {who} → vé sang phố của một người bạn (pho.js)
  *   watchset {on}               → bật/tắt cho bạn bè xem mình chơi
  *   addset {on}                 → bật/tắt nhận lời kết bạn (view.nk: đang tắt). Người gửi chỉ thấy câu báo chung. Lệnh add: tối đa 10 lời/giờ, 30 lời/ngày; gửi lại cho người đang chờ không tính
  *   msg {to, text|game, i, q}   → nhắn tin (i mã tin do máy khách đặt, gửi lại không trùng; q mã tin được trả lời)
@@ -29,19 +30,21 @@ import ECO from '../../chung/core/economy.js';
 import { goiSo, cheDo } from './so.js';
 import { loc, tenSach } from './loc-tu.js';
 import { Live, placeOf, MAX_VIEW, KICK_MS } from './live.js';
+import { Pho, PHO_MAX } from './pho.js';
 export const TICKET_MS = 60000;    // vé vào phòng xem: dùng một lần, sống 60 giây
 export const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const ON_MS = 90000;        // thấy trong 90 giây gần đây = đang online
 export const INV_MS = 10 * 60000;  // lời mời giữ 10 phút
 export const PING_MS = 30000;      // mời chơi nhanh: một người gửi cho cùng một bạn tối đa 1 lần / 30 giây
 export const GAMES = ['blocks', 'reef', 'swim', 'poker', 'bonbon', 'slice', 'roe'];
+export const RU = [...GAMES, 'pho'];                              // rủ được: các game và đi phố cùng (Phố không tính là ván chơi)
 export const MSG_MAX = 500, CHAT_KEEP = 200, MSG_BURST = 5, MSG_WIN = 5000;   // tối đa 5 tin / 5 giây cho mỗi bạn
 export const EMO = 6, UNDO_MS = 24 * 3600000, INBOX_MAX = 4, TY_GAP = 2000;     // 6 cảm xúc; thu hồi trong 24 giờ; 4 máy cùng mở; báo "đang soạn" 2 giây một lần
 const MAX_FRIENDS = 100, MAX_REQ = 50, MAX_INV = 10;
 export const MAX_CHAN = 200, BAO_NGAY = 10, LY = ['quayroi', 'tinhduc', 'luadao', 'spam', 'ten', 'khac'];   // chặn tối đa 200 người (đầy thì bỏ người cũ nhất); 10 lần báo xấu trong 24 giờ
 export const KB_GIO = 10, KB_NGAY = 30, KB_LOI = 'Chưa gửi được lời kết bạn.';
 export const BAO_MS = 60000, QUA_CHO = 20, THU_CHO = 10;       // báo vào sổ quản trị (so.js) tối đa mỗi phút; quà chờ nhận tối đa 20
-const KHOA_CAM = ['add', 'accept', 'invite', 'ping', 'msg', 'react', 'live', 'watch'], LOI_KHOA = 'Phần online của bạn đang tạm khóa.';
+const KHOA_CAM = ['add', 'accept', 'invite', 'ping', 'msg', 'react', 'live', 'watch', 'pho', 'phoban'], LOI_KHOA = 'Phần online của bạn đang tạm khóa.';
 
 export const newFriendCode = rnd => { let s = ''; for (let i = 0; i < 8; i++) s += ALPHA[Math.floor(rnd() * ALPHA.length)]; return s; };
 export const okCode = c => typeof c === 'string' && c.length === 8 && [...c].every(ch => ALPHA.includes(ch));
@@ -145,7 +148,7 @@ export class Box {
   async useTicket(tk) {
     const s = await this.load(), v = s && s.tks && Object.prototype.hasOwnProperty.call(s.tks, tk) ? s.tks[tk] : null; if (!v) return null;
     delete s.tks[tk]; await this.save();
-    if (v.x < this.now() || (v.role === 'v' && (!s.friends[v.c] || s.nw))) return null;
+    if (v.x < this.now() || (v.role === 'v' && (!s.friends[v.c] || s.nw)) || (v.role === 'p' && !v.nha && !s.friends[v.c])) return null;
     delete v.x; return v;
   }
 
@@ -176,7 +179,7 @@ export class Box {
     if (act === 'thu') { (me.thu = me.thu || []).push({ i, x: msgStr(b.x), g: b.g | 0, tr: str(b.tr, 120), t: this.now() }); me.quaI = da.concat(i).slice(-60); }
     else if (act === 'qua') { const q = me.qua = me.qua || []; if (q.length >= QUA_CHO) return { err: 'Người này còn ' + QUA_CHO + ' món quà chưa nhận.' }; q.push({ i, g: b.g, x: str(b.x, 120), t: this.now() }); me.quaI = da.concat(i).slice(-60); }
     else if (act === 'ten') { const n = str(b.name, 18); if (n && n !== cu) { me.tenAd = { cu: me.tenAd && me.tenAd.n === cu ? me.tenAd.cu : cu, n }; me.name = n; } }
-    else if (act === 'khoa') { if (b.on) { me.khoa = 1; if (this.live) this.live.drop('', 'off'); } else delete me.khoa; }
+    else if (act === 'khoa') { if (b.on) { me.khoa = 1; if (this.live) { this.live.drop('', 'off'); if (this.live.pho) this.live.pho.drop('', 'chu'); } } else delete me.khoa; }
     else return { err: 'Không hiểu.' };
     await this.save(); this.push({ t: 'qt' });
     return { ok: true, name: me.name, cu, q: (me.qua || []).length, khoa: me.khoa ? 1 : 0, ban: me.ban || '' };
@@ -216,7 +219,7 @@ export class Box {
       if (!r || r.err) { await this.save(); return { err: (r && r.err) || 'Không gửi được lời mời.' }; }
     }
     else if (a === 'ping') {
-      const f = str(b.to, 8), game = GAMES.includes(b.game) ? b.game : '';
+      const f = str(b.to, 8), game = RU.includes(b.game) ? b.game : '';
       if (!me.friends[f]) { await this.save(); return { err: 'Người này chưa là bạn.' }; }
       if (!game) { await this.save(); return { err: 'Game không hợp lệ.' }; }
       me.pinged = me.pinged || {};
@@ -267,6 +270,12 @@ export class Box {
     }
     else if (a === 'inbox') { const tk = this.ticket({ role: 'i' }); await this.save(); return { tk }; }
     else if (a === 'live') { const tk = this.ticket({ role: 'h' }); await this.save(); return { tk, nw: !!me.nw, fr: Object.keys(me.friends).length }; }
+    /* đi phố cùng bạn (pho.js): pho = vé mở phố của mình · phoban {who} = vé sang phố của một người bạn */
+    else if (a === 'pho') { const tk = this.ticket({ role: 'p', nha: 1, c: me.code, name: me.name }); await this.save(); return { tk, fr: Object.keys(me.friends).length }; }
+    else if (a === 'phoban') {
+      const f = str(b.who, 8); await this.save(); if (!me.friends[f]) return { err: 'Người này chưa là bạn.' };
+      const r = await this.call(f, 'in_pho'); return r && r.tk ? { tk: r.tk } : { err: (r && r.err) || 'Chưa sang phố của bạn này được.' };
+    }
     else if (a === 'watchset') { if (b.on) delete me.nw; else { me.nw = 1; if (this.live) this.live.drop('', 'off'); } await this.save(); return { ok: true, nw: !!me.nw }; }
     else if (a === 'addset') { if (b.on) delete me.nk; else me.nk = 1; await this.save(); return { ok: true, nk: !!me.nk }; }
     else if (a === 'watch') {
@@ -426,12 +435,19 @@ export class Box {
       if (this.live.list().filter(v => v.c !== f).length >= MAX_VIEW) return { err: 'Phòng xem đã đủ người.' };
       out = { ok: true, tk: this.ticket({ role: 'v', c: f, name: p.name, av: p.av }) };
     }
+    else if (act === 'in_pho') {
+      const ph = this.live && this.live.pho; if (!me.friends[f]) return { err: 'Người này chưa kết bạn với bạn.' };
+      if (((me.kick || {})[f] || 0) > this.now()) return { err: 'Bạn này đang muốn đi một mình. Thử lại sau nhé.' };
+      if (!ph || !ph.cua(me.code)) return { err: 'Bạn này vừa rời phố.' }; if (ph.dem(f) >= PHO_MAX) return { err: 'Phố của bạn này đã đủ người.' };
+      const g = await ph.gio(0).catch(() => null); if (g && g.con === false) return { err: 'Đi phố cùng bạn đã hết lượt hôm nay, mai mở lại nhé.' };
+      out = { ok: true, tk: this.ticket({ role: 'p', c: f, name: p.name }) };
+    }
     else if (act === 'in_inv') {
       if (!me.friends[f]) return { err: 'Người này chưa kết bạn với bạn.' };
-      const room = roomOf(b.room), game = GAMES.includes(b.game) ? b.game : '', dc = dauOf(b.dc, game);
+      const room = roomOf(b.room), game = RU.includes(b.game) ? b.game : '', dc = dauOf(b.dc, game);
       if (!room && !game) return { err: 'Bàn không hợp lệ.' };
       me.inv = me.inv.filter(i => i.from !== f).concat(room ? { from: f, name: p.name, room, t: this.now() } : Object.assign({ from: f, name: p.name, game, t: this.now() }, dc ? { dc } : {})).slice(-MAX_INV);
-      if (dc) this.push({ t: 'inv', c: f, name: p.name, av: p.av, game, dc });
+      if (dc || game === 'pho') this.push({ t: 'inv', c: f, name: p.name, av: p.av, game, dc });
     } else return { err: 'Không hiểu.' };
     await this.save();
     return out;
@@ -445,7 +461,7 @@ export class PlayerBox {
       const r = await env.PLAYER.get(env.PLAYER.idFromName(code)).fetch('https://do/in', { method: 'POST', body: JSON.stringify(Object.assign({ act }, body)) });
       return r.json();
     };
-    this.live = new Live(state);
+    this.live = new Live(state); this.live.pho = new Pho(state, null, env.SO ? ms => goiSo(env, 'phoGio', ms) : null);
     this.box = new Box(kho, peer, null, this.live, o => { const x = JSON.stringify(o); this.live.socks('i').forEach(w => this.live.send(w, x)); },
       env.SO ? (f, o) => { const p = goiSo(env, f, o); if (state.waitUntil) state.waitUntil(p.catch(() => {})); return p; } : null,
       env.INBOX ? o => env.INBOX.get(env.INBOX.idFromName('inbox')).fetch('https://inbox/bao', { method: 'POST', body: JSON.stringify(o) }).then(r => r.json()) : null);
@@ -464,6 +480,7 @@ export class PlayerBox {
         this.state.acceptWebSocket(pair[1], ['i']); pair[1].serializeAttachment(who);
         return new Response(null, { status: 101, webSocket: pair[0] });
       }
+      if (who.role === 'p') { this.live.pho.join(pair[1], who, { code: s.code, name: s.name }); return new Response(null, { status: 101, webSocket: pair[0] }); }
       this.live.join(pair[1], who, { name: s.name, av: s.av });
       return new Response(null, { status: 101, webSocket: pair[0] });
     }
@@ -476,12 +493,12 @@ export class PlayerBox {
       if (m && m.t === 'ty' && okCode(m.c)) await this.box.typing(m.c);
       return;
     }
-    const k = this.live.message(ws, msg); if (!k) return;
+    const k = ((ws.deserializeAttachment() || {}).role === 'p' ? this.live.pho : this.live).message(ws, msg); if (!k) return;
     const s = await this.box.load(), t = Date.now(); if (!s) return;
     s.kick = Object.fromEntries(Object.entries(s.kick || {}).filter(([, x]) => x > t)); s.kick[k] = t + KICK_MS; await this.box.save();
   }
-  async webSocketClose(ws) { this.live.gone(ws); }
-  async webSocketError(ws) { this.live.gone(ws); }
+  async webSocketClose(ws) { this.live.gone(ws); this.live.pho.gone(ws); }
+  async webSocketError(ws) { this.live.gone(ws); this.live.pho.gone(ws); }
   run(path, b) {
     if (path === '/ban') return this.box.tuBan(b.act, b.to);          // chỉ TableRoom gọi, sau khi đã kiểm khóa của chủ hộp
     if (path === '/in') return this.box.inner(b.act, b);

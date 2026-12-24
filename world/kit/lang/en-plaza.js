@@ -910,4 +910,7 @@ LpLang.add({
   "Ngoài ra trang đó hiện thời gian chơi của từng người theo ngày, tổng thời gian chơi từng chế độ, số Vàng tăng giảm theo ngày, người mới có quay lại hay không, và báo lỗi nói ở mục dưới.": "It also shows each player's daily play time, total play time per mode, daily changes in Gold, whether new players come back, and the error reports described below.",
   "Trang đó cũng thấy các báo xấu, gồm nội dung người báo gửi kèm. Ngoài ra, trang đó không có chức năng đọc tin nhắn riêng hay xem danh sách bạn.": "It also shows reports, including the content the reporter attached. Apart from that, it has no way to read private messages or view friend lists.",
   "LUMA World dành cho người từ 13 tuổi. Người dưới 13 vẫn chơi được các game, nhưng không đăng nhập, không có bạn bè và không nhắn tin. Vàng là tiền ảo, chỉ để giải trí.": "LUMA World is for people aged 13 and over. Younger players can still play the games, but without sign-in, friends or messages. Gold is virtual and for entertainment only.",
+  "Phố LUMA": "LUMA Street",
+  "rủ đi phố cùng": "invites you for a stroll",
+  "Đi": "Go",
 });
