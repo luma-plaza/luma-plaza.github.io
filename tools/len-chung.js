@@ -54,4 +54,4 @@ async function soWeb(goc, ds, bo = []) {
   return { n, lech };
 }
 const soBan = b => +String(b).replace(/\D/g, '') || 0;
-module.exports = { GOC, THU, THAT, MC_THU, MC_THAT, git, dung, hong, laWeb, laMayChu, thongTin, dungCay, trai, wrangler, nghi, lay, soWeb, soBan };
+module.exports = { GOC, THU, THAT, MC_THU, MC_THAT, git, dung, hong, laWeb, laMayChu, dau, thongTin, dungCay, trai, wrangler, nghi, lay, soWeb, soBan };

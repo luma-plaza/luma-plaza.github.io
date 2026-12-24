@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   if (window.LumaXem) return;
-  const $ = id => document.getElementById(id), DEV = /[?&]srv=dev/.test(location.search), API = LumaMay.api, WEB = 'https://luma-plaza.github.io/blocks/index.html';
+  const $ = id => document.getElementById(id), DEV = /[?&]srv=dev/.test(location.search), API = LumaMay.api, WEB = 'https://playlumaworld.pages.dev/blocks/index.html';
   const ls = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, lsJ = k => { try { return JSON.parse(ls(k) || 'null'); } catch (e) { return null; } };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), T = x => window.LpT ? LpT(x) : x;
   const FL = () => window.LumaFriendsLive, avt = a => FL() ? FL().avatar(a) : '../img/av-p1.webp';

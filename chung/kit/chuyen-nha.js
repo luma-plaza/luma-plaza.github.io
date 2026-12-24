@@ -3,7 +3,8 @@
    Trang mới: nạp tệp này TRƯỚC mọi script khác; thấy #chuyen= thì hỏi một lần rồi ghi vào máy.
    Không bao giờ mang khóa đăng nhập: người chơi đăng nhập lại. Không đổi tên khóa lp*. */
 (function () {
-  var MOI = { world: 'https://playlumaworld.pages.dev/', card: 'https://playlumacard.pages.dev/' };
+  var THU = /^luma-plaza-thu\.|^thu\.playluma/.test(location.hostname) ? 'thu.' : '';                 // ở trang thử thì chuyển sang trang thử mới
+  var MOI = { world: 'https://' + THU + 'playlumaworld.pages.dev/', card: 'https://' + THU + 'playlumacard.pages.dev/' };
   var DANG_NHAP = { lpAcct: 1, lpPlazaAcct: 1, lpAdm: 1 }, KHOA = /^lp[A-Za-z0-9_.-]{1,40}$/, TOI_DA = 2000000, LUU_CU = 'lpTruocChuyen';
   var COI_LA_CO = ['lpSharedWallet', 'lpWallet', 'lpQuests'];                        // một trong các khóa này nghĩa là máy đã chơi ở địa chỉ mới
   var hop = function (k) { return KHOA.test(k) && !DANG_NHAP[k] && k !== LUU_CU; };
@@ -28,7 +29,7 @@
   }
   function nhan() {
     var m = /^#chuyen=(.+)$/.exec(location.hash); if (!m) return;
-    if (!/^(playlumaworld|playlumacard)\.pages\.dev$|^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;   // chỉ trang mới mới nhận
+    if (!/^(thu\.)?(playlumaworld|playlumacard)\.pages\.dev$|^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;   // chỉ trang mới mới nhận
     history.replaceState(null, '', location.pathname + location.search);
     var d = giai(m[1]); if (!d) return;
     var en = false; try { en = JSON.parse(d.lpPrefs || '{}').lang === 'en'; } catch (e) {}

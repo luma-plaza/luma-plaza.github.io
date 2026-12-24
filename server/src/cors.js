@@ -5,7 +5,7 @@
 export const ORIGINS = ['https://luma-plaza.github.io', 'https://playlumaworld.pages.dev', 'https://playlumacard.pages.dev', 'https://haiduy2405.github.io', 'http://localhost:8741', 'http://127.0.0.1:8741', 'https://localhost', 'http://localhost', 'capacitor://localhost'];
 const DEV = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 // Máy chủ thử (luma-poker-thu, docs/TRANG-THU.md) chỉ nhận trang thử; máy chủ thật không nhận trang thử, để hai bên không lẫn dữ liệu.
-const THU = ['https://luma-plaza-thu.haiduy2405.workers.dev'];
+const THU = ['https://luma-plaza-thu.haiduy2405.workers.dev', 'https://thu.playlumaworld.pages.dev', 'https://thu.playlumacard.pages.dev'];
 const nhan = req => /^luma-poker-thu\./.test(new URL(req.url).hostname) ? THU : ORIGINS;
 export const originOk = (o, req) => nhan(req).includes(o) || DEV.test(o || '');
 export function cors(req, methods = 'GET,POST,OPTIONS', headers = 'Content-Type') {
