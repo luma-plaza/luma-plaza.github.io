@@ -2,7 +2,7 @@
 // Bắt: tệp HTML trỏ tới tệp không tồn tại; cùng một tệp nhưng mỗi trang một số ?v= (người dùng giữ bản cache cũ);
 // #lpVer của Plaza/Sảnh 3D khác BAN trong sw.js.
 const fs = require('fs'), path = require('path');
-const root = path.join(__dirname, '..'), skip = new Set(['node_modules', '.git', 'vendor', 'tools']);
+const root = path.join(__dirname, '..'), skip = new Set(['node_modules', '.git', '.claude', 'vendor', 'tools']);
 const htmls = [];
 (function walk(d) { for (const f of fs.readdirSync(d, { withFileTypes: true })) {
   if (skip.has(f.name)) continue; const p = path.join(d, f.name);

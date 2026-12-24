@@ -48,5 +48,14 @@ class_name = "DuelRoom"
 tag = "v5"
 new_sqlite_classes = ["DuelRoom"]
 
+[[durable_objects.bindings]]
+name = "SO"
+class_name = "SoChung"
+
+[[migrations]]
+tag = "v6"
+new_sqlite_classes = ["SoChung"]
+
+# Trang quản trị: bí mật ADMIN_SUBS = mã tài khoản Google của Sếp (npx wrangler secret put ADMIN_SUBS)
 [vars]
 GOOGLE_CLIENT_IDS = "965413648749-pacces0qq6btdtvhh2ji5jjd4t4iu9bu.apps.googleusercontent.com"

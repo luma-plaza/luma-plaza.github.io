@@ -337,6 +337,7 @@
       if (r && r.gone && a !== 'hello') { delete frMe.c; ls.set(K_ME, JSON.stringify(frMe)); return frCall('hello', Object.assign({ room: null }, myProf())); }
       if (r && r.code) {
         if (frMe.c !== r.code) { frMe.c = r.code; ls.set(K_ME, JSON.stringify(frMe)); }
+        if (r.qua || r.doiTen) nhanQuanTri(r);
         frData = r; if (LQ && Array.isArray(r.friends)) LQ.friends(localStorage, r.friends.length); paintFriendsBadge();
         if (!$('friendsOvl').hidden) paintFriendsList();
         if (!$('boardOvl').hidden) paintBoard();
@@ -348,6 +349,19 @@
       return helloInFlight;
     }
     return run();
+  }
+  // quà và tên do người quản trị đặt (server/src/admin.js). Ghi mã quà đã nhận trước khi cộng: hai tab cùng mở, hay rớt mạng lúc báo lại, cũng chỉ cộng một lần
+  function nhanQuanTri(r) {
+    const d = r.doiTen; if (d && heroName().replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 18) === d.cu) { ls.set('lpName', d.n); paint(); toast('Tên của bạn đã được quản trị viên đổi.'); }
+    if (!r.qua || document.hidden) return;
+    const da = lsJ('lpQua') || [], moi = r.qua.filter(q => !da.includes(q.i) && q.g > 0);
+    if (moi.length) {
+      ls.set('lpQua', JSON.stringify(da.concat(moi.map(q => q.i)).slice(-60))); syncSharedWallet();
+      const g = moi.reduce((a, q) => a + Math.floor(q.g), 0); st.gold = (st.gold || 0) + g; saveSt(); paint(); syncGoldDelta(g);
+      let W = window; try { if (EMBED && window.top.LumaReward) W = window.top; } catch (e) {}
+      moi.forEach(q => W.LumaReward && W.LumaReward.show({ title: 'Quà từ LUMA Lab', name: q.x || 'Tặng bạn', gold: q.g }));
+    }
+    frCall('quaok', { ids: r.qua.map(q => q.i) });
   }
   let frSig = '', frView = ''; // frView: mã bạn đang xem thẻ chi tiết ('' = xem danh sách)
   async function frPoll(full) {
@@ -372,7 +386,7 @@
     doing: f => f.room || f.on ? FL.doing(f) : f.seen ? ago(f.seen) : 'Ngoại tuyến',
     back: () => lui(), profile: c => { const t = nay(); frChat = ''; frView = c; paintFriendsList(); nhoLai(t); }, watch: f => FL.watch(f), play: g => { if (GAME_GO[g]) go(GAME_GO[g]); } });
   function frHear(m) {                                         // tin tới: cập nhật số chưa đọc và dòng tin cuối ngay, không chờ lần hỏi sau
-    if (m.t === 'rmf') return void frPoll(true);
+    if (m.t === 'rmf' || m.t === 'qt') return void frPoll(true);
     const f = frOf(m.c); if (!f || (m.t !== 'dm' && m.t !== 'mr')) return;
     if (m.t === 'mr') f.u = 0; else { f.lm = m.m.x; f.lt = m.m.t; f.lo = m.m.o; if (!m.m.o) f.u = frChat === m.c ? 0 : m.u; }
     paint(); if (!$('friendsOvl').hidden && !frView && !frChat) paintFriendsList();

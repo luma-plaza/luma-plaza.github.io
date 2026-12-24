@@ -249,6 +249,7 @@
     w.onclose = e => {
       if (w !== ws) return; ws = null; if (!want) return;
       if (e.code === 4000) { want = false; stopTimers(); gone('Bàn này vừa được mở ở tab hoặc máy khác. Ghế của bạn vẫn giữ ở đó.'); return; }
+      if (e.code === 4003) { want = false; stopTimers(); const o = lsJ('lpOnSeat'); if (o && !srvW()) credit(o.chips); LP.ls.del('lpOnSeat'); if (srvW()) G.srvWallet.pull(); gone('Phần online của bạn đang tạm khóa.'); return; }
       if (e.code === 4002) { want = false; stopTimers(); LP.ls.del('lpOnSeat'); gone('Ví trên máy chủ không đủ chip để vào bàn.'); if (srvW()) G.srvWallet.pull(); return; }
       net(true); if (turnOpen) { turnOpen = false; I.cancelHero(); } retry();
     };

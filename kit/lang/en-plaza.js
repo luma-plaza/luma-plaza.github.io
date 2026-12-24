@@ -433,7 +433,12 @@ LpLang.add({
   // privacy.html
   "Chính sách quyền riêng tư": "Privacy Policy",
   "LUMA Plaza — Chính sách quyền riêng tư": "LUMA Plaza — Privacy Policy",
-  "Cập nhật 22/12/2026 · LUMA Lab": "Updated 22 December 2026 · LUMA Lab",
+  "Cập nhật 24/12/2026 · LUMA Lab": "Updated 24 December 2026 · LUMA Lab",
+  "Người quản trị xem được gì": "What the admin can see",
+  "Người làm game (LUMA Lab) có một trang quản trị riêng để biết game có người chơi không và sửa lỗi. Trang đó thấy: tên hiển thị, mã bạn, cấp, rank, số Vàng và Chip, ngày vào lần đầu, lần hoạt động gần nhất, đang ở game và chế độ nào, tổng thời gian chơi từng game, và góp ý bạn gửi.": "The game's maker (LUMA Lab) has a private admin page to see whether people are playing and to fix problems. It shows: display name, friend code, level, rank, Gold and Chips, first visit, last activity, current game and mode, total play time per game, and feedback you send.",
+  "Trang đó không có chức năng đọc tin nhắn riêng, xem danh sách bạn hay xem bài úp.": "It has no feature for reading private messages, viewing friend lists, or seeing face-down cards.",
+  "Người quản trị có thể tặng Vàng, đổi tên hiển thị phản cảm, khóa phần online của người quấy rối, gửi thông báo chung và tạm đóng một game.": "The admin can gift Gold, change an offensive display name, lock online features for someone who harasses others, send a general announcement, and temporarily close a game.",
+  "Số liệu theo ngày giữ 60 ngày. Khi bạn xóa hồ sơ bạn bè, tên và mã của bạn bị gỡ khỏi trang này, chỉ còn số đếm vô danh.": "Daily figures are kept for 60 days. When you delete your friends profile, your name and code are removed from this page and only anonymous counts remain.",
   "Vàng": "Gold",
   "LUMA Plaza gồm hai sảnh và bảy game: LUMA CARD, LUMA REEF, LUMA BLOCKS, LUMA SWIM, LUMA BONBON, LUMA SLICE, LUMA ROE. Trang này nói rõ game lưu gì, lưu ở đâu, ai xem được và cách xóa.": "LUMA Plaza has two lobbies and seven games: LUMA CARD, LUMA REEF, LUMA BLOCKS, LUMA SWIM, LUMA BONBON, LUMA SLICE and LUMA ROE. This page explains what the games store, where, who can see it and how to delete it.",
   "Tóm tắt": "In short",
@@ -857,4 +862,7 @@ LpLang.add({
   "{0} sao Giải đố": "{0} Puzzle stars",
   "Bắn trứng cá dưới biển sâu": "Shoot fish eggs in the deep sea",
   "{0} ván · kỷ lục {1} điểm · {2} sao": "{0} games · best {1} points · {2} stars",
+  "Quà từ LUMA Lab": "A gift from LUMA Lab",
+  "Tặng bạn": "For you",
+  "Tên của bạn đã được quản trị viên đổi.": "An admin changed your name.",
 });

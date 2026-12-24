@@ -699,4 +699,13 @@ LpLang.add({
   "Đã chép link. Mở Safari rồi dán vào.": "Link copied. Open Safari and paste it.",
   "Đã chép link. Mở Chrome rồi dán vào.": "Link copied. Open Chrome and paste it.",
   "Chép đường dẫn này:": "Copy this link:",
+  // quản trị: thông báo, game tạm đóng, khóa phần online (kit/cau.js, server/src/friends.js)
+  "Về sảnh": "To lobby",
+  "Tin từ LUMA Lab": "From LUMA Lab",
+  "{0} đang tạm đóng": "{0} is closed for now",
+  "Đang bảo trì, quay lại sau nhé.": "Under maintenance. Please come back later.",
+  "Phần online của bạn đang tạm khóa.": "Your online features are locked for now.",
+  "Hồ sơ này không còn.": "This profile no longer exists.",
+  "Người này còn {0} món quà chưa nhận.": "This player still has {0} unclaimed gifts.",
+  "Góp ý này không còn.": "This feedback no longer exists.",
 });

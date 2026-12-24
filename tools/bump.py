@@ -12,7 +12,7 @@ def rd(p): return open(os.path.join(ROOT, p), encoding='utf-8').read()
 def wr(p, s): open(os.path.join(ROOT, p), 'w', encoding='utf-8', newline='').write(s)
 def htmls():
     for d, ds, fs in os.walk(ROOT):
-        ds[:] = [x for x in ds if x not in ('node_modules', '.git', 'vendor', 'tools')]
+        ds[:] = [x for x in ds if x not in ('node_modules', '.git', '.claude', 'vendor', 'tools')]
         for f in fs:
             if f.endswith('.html'): yield os.path.relpath(os.path.join(d, f), ROOT).replace('\\', '/')
 def bump_files(names):

@@ -8,6 +8,10 @@ import { cors as corsH } from './cors.js';
 export class Inbox {
   constructor(ctx) { this.ctx = ctx; this.hits = new Map(); }
   async fetch(req) {
+    if (req.method === 'POST' && new URL(req.url).pathname === '/done') {     // chỉ admin.js gọi
+      const { k, on } = await req.json(), v = /^f:/.test(k) ? await this.ctx.storage.get(k) : null; if (!v) return Response.json({ err: 'Góp ý này không còn.' });
+      if (on) v.done = 1; else delete v.done; await this.ctx.storage.put(k, v); return Response.json({ ok: true });
+    }
     if (req.method === 'POST') {
       const d = await req.json(), now = Date.now(), h = d.who || '';
       const list = (this.hits.get(h) || []).filter(t => now - t < 3600e3);
@@ -19,7 +23,7 @@ export class Inbox {
       if (keys.length > KEEP) await this.ctx.storage.delete(keys.slice(0, keys.length - KEEP));
       return Response.json({ ok: true });
     }
-    const all = [...(await this.ctx.storage.list({ prefix: 'f:', reverse: true, limit: 500 })).values()];
+    const all = [...(await this.ctx.storage.list({ prefix: 'f:', reverse: true, limit: 500 }))].map(([k, v]) => Object.assign({ k }, v));
     return Response.json(all);
   }
 }

@@ -8,6 +8,7 @@
  *   POST /rank {a, k, t?, …}           → hệ Rank của Card (rank.js): gửi điểm, xem bảng, nhận thưởng tuần
  *   GET  /live/<MÃ BẠN>?tk=…           → WebSocket phòng xem bạn chơi (live.js), vé lấy từ /p live | watch
  *   POST /duel → {code} · GET /duel/<MÃ>/ws → phòng đấu Blocks 1-1 (duel.js)
+ *   POST /admin {a, …} · GET /cau      → trang quản trị, thông báo và game tạm đóng (admin.js, so.js)
  */
 import { Vault, handleVault, readSessionToken } from './vault.js';
 import { Inbox, handleFeedback } from './inbox.js';
@@ -16,7 +17,9 @@ import { newCode } from './room.js';
 import { PlayerBox, handleFriends, okCode } from './friends.js';
 import { RankBook, handleRank } from './rank.js';
 import { DuelRoom } from './duel.js';
-export { Vault, Inbox, TableRoom, PlayerBox, RankBook, DuelRoom };
+import { SoChung } from './so.js';
+import { handleAdmin, handleCau } from './admin.js';
+export { Vault, Inbox, TableRoom, PlayerBox, RankBook, DuelRoom, SoChung };
 
 import { cors, originOk } from './cors.js';
 
@@ -93,6 +96,8 @@ export default {
     if (url.pathname.startsWith('/duel')) return handleDuel(req, env, url);
     if (url.pathname.startsWith('/live/')) return handleLive(req, env, url);
     if (url.pathname === '/rank') return handleRank(req, env, cors(req));
+    if (url.pathname === '/admin') return handleAdmin(req, env);
+    if (url.pathname === '/cau') return handleCau(req, env);
     if (url.pathname === '/p') return handleFriends(req, env, cors(req));
     if (url.pathname === '/') return new Response('LUMA CARD · máy chủ', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
     return new Response('Không có', { status: 404 });

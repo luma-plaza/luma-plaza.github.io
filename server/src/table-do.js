@@ -34,7 +34,7 @@ export class TableRoom {
     if (this.nhanh(key + m.t, m.t === 'friend' ? 5 : 15, 10000)) { if (m.t !== 'me') gui({ t: 'err', msg: 'Chậm lại một chút nhé.' }); return; }
     if (m.t === 'me') {
       const p = r.s.people[key]; if (!p) return; let fc = '';
-      if (okCode(m.c) && typeof m.k === 'string' && m.k.length <= 128) { if (p.fc === m.c) fc = null; else { const q = await this.hop(m.c, '/pub', { a: 'me', c: m.c, k: m.k }); fc = q && q.code === m.c ? m.c : ''; } }
+      if (okCode(m.c) && typeof m.k === 'string' && m.k.length <= 128) { if (p.fc === m.c) fc = null; else { const q = await this.hop(m.c, '/pub', { a: 'me', c: m.c, k: m.k }); if (q && q.khoa) { gui({ t: 'err', msg: 'Phần online của bạn đang tạm khóa.' }); r.leave(key, Date.now()); r.step(Date.now()); await this.flush(); try { ws.close(4003, 'khoa'); } catch (e) {} return; } fc = q && q.code === m.c ? m.c : ''; } }
       if (r.setMe(key, fc, m.w)) await this.ctx.storage.put('room', r.toJSON());
       return;
     }
