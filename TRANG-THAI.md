@@ -2,43 +2,52 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 24/12/2026, bởi Claude)
+## Hiện tại (cập nhật 24/12/2026, sau khi lên thật v399, bởi Claude)
 
-- **Đang ở đâu**: trang thật https://luma-plaza.github.io và trang thử https://luma-plaza-thu.haiduy2405.workers.dev cùng là `lpz-v396`, Card `lp-v188` (Sếp duyệt "lên thật lpz-v396" 24/12, commit `c632c54`, gồm Phố LUMA). Máy chủ thật `3a1b2c87`, bản ngay trước là `020e83e4`.
-- **LUẬT LÊN BẢN (Sếp chốt 24/12, `docs/TRANG-THU.md`)**: lên trang thử trước (`node tools/len-thu.js`); chỉ khi Sếp nói "lên thật" kèm đúng số bản mới chạy `node tools/len-that.js lpz-vNNN --len`. Không `git push origin master`, không `wrangler deploy` máy chủ thật. Trang thử chỉ chứa một bản: Sếp đang thử dở thì hỏi trước. Worktree cũ: gộp `master` vào trước.
-- **MỚI NHẤT: bản tách hai app `lpz-v399`, Card `lp-v191`, nhánh `an-toan-chat` (cây `.claude/worktrees/gop-v397`)**, đưa lên trang thử 24/12, chờ Sếp thử; trang thật chưa đổi, chưa gộp vào `master`. Gồm: LUMA World (tên, logo, biểu tượng mới, 13+, chỉ Vàng, hết bài bạc, Sảnh 3D có mô hình phố thay bàn bài), hỏi năm sinh trước khi đăng nhập hoặc kết bạn, LUMA CARD đứng riêng (chỉ Chip, nhiệm vụ và điểm danh riêng, cửa 18 tuổi). Trong World không còn xem bạn chơi Card. Kế hoạch: `docs/KE-HOACH-TACH-APP.md`, `docs/KE-HOACH-LUMA-WORLD.md`.
-- **Kế tiếp, Sếp bảo làm ở phiên `world-het-card`**: chia thư mục theo tuổi và link miễn phí riêng cho từng game; phiên đó viết kế hoạch trước, đợi bản này thử xong mới dời tệp. Tiến độ lưu trên máy không tự theo sang địa chỉ mới, phải có bước chuyển.
-- **Phố mới, chặng 1 xong trên máy** (commit `df683f3`, chỉ hiện với `?moi`): chờ Sếp đi thử rồi mới làm chặng 2. Mở trên điện thoại cùng Wi-Fi: `node tools/thu-dien-thoai.js` rồi vào địa chỉ in ra. Sếp cho biết: phố rộng hay hẹp, tìm nơi có dễ không, FPS. Đã kiểm: 32 bài node đạt, 60 FPS trên máy tính; chưa thử điện thoại thật. Kế hoạch: `docs/KE-HOACH-PHO-2.md`; nếu Sếp tách Card thì vai trò khách sạn trong đó phải sửa lại.
-- **Reef ba đợt và Bể Cảnh Đợt 0–2 xong, CHƯA gộp, chưa lên web**: nhánh `be-canh` (cây `.claude/worktrees/be-canh`, đã gồm `reef-2`), 24 commit chưa có ở `master`; Sếp chốt 24/12 lên cùng một lần. Đọc `TRANG-THAI.md` trong cây đó. Gộp thử với `master` ngày 24/12: 17 chỗ xung đột (có `fish/game/fish.js`, `index.html`, `kit/back.js`). Số bản `v389` ghi ở nhánh đó đã cũ.
-- **Mục tiêu đang theo**: Sếp đã gửi link cho bạn bè; xem họ chơi gì qua trang quản trị, nghe Sếp chơi thử rồi chỉnh. Mục tiêu lớn: `docs/KE-HOACH-AAA.md`.
-- **Phố LUMA Đợt 1 đã lên trang thật**: `pho/index.html`; thiết kế và lệnh kiểm: `docs/THANH-PHO.md`.
-- **Chưa kiểm**: đăng nhập trang quản trị trên điện thoại thật (trong khung trình duyệt của app Claude thì đã vào được); chưa có báo lỗi thật nào từ máy người chơi để xem trên web (mới thử trên máy); chưa thử điện thoại thật.
+- **Mục tiêu**: tách thành hai app. **LUMA World** (13+, chỉ Vàng, không bài bạc) và **LUMA CARD** (18+, chỉ Chip, không phát hành ở Việt Nam). Sau này thêm thế giới khác theo tuổi (gồm dưới 13), mỗi thế giới một phong cách. Giữ màn dọc. Kế hoạch: `docs/KE-HOACH-TACH-APP.md`, `docs/KE-HOACH-LUMA-WORLD.md`; mục tiêu lớn: `docs/KE-HOACH-AAA.md`.
+- **Đang ở đâu**:
+  - Trang thật và trang thử cùng là **`lpz-v399`, Card `lp-v191`** (Sếp duyệt lên thật 24/12). World: https://luma-plaza.github.io ; Card: https://luma-plaza.github.io/poker/index.html ; trang thử: https://luma-plaza-thu.haiduy2405.workers.dev . Máy chủ thật `09f1f503`, bản ngay trước `3a1b2c87`. Đã kiểm: 161 tệp đổi đều khớp, `THAT=1 node tools/thu-trang-thu.js` đạt.
+  - Mã ở nhánh `an-toan-chat`, cây `.claude/worktrees/gop-v397`, đã gồm mọi thứ trong `master` trên máy; `master` trên máy CHƯA gộp bản này, còn `origin/master` thì đã có.
+  - Nhánh `chia-thu-muc` (cây `.claude/worktrees/world-het-card-1c5020`, commit `0544805`, tách từ `7275d15`): chia `world/`, `card/`, `chung/`. Chưa gộp, chưa lên mạng.
+- **Bản `lpz-v399` có gì**: tên, logo, biểu tượng LUMA World; World hết bài bạc, Sảnh 3D có mô hình phố thay bàn bài; hỏi năm sinh trước khi đăng nhập hoặc kết bạn; Card đứng riêng, có cửa 18 tuổi, nhiệm vụ và điểm danh riêng; World không còn xem bạn chơi Card. **Gồm cả nhánh `be-canh`**: Reef ba đợt và Bể Cảnh Đợt 0–2, và phố mới chặng 1 (chỉ hiện với `?moi`).
+- **Đã kiểm `v399`**: 36 bài node đạt; 58 kịch bản Back, tai thỏ, các bài trình duyệt chính đạt; trang thử khớp 1064 tệp. `thu-duong` có 3 báo sai nhỏ: Blocks "BẮT ĐẦU" và Tủ đồ (`master` cũng vậy), Ghi công của Card.
+- **Kiểm thêm `v399` (24/12)**: `server/test-online-dev.mjs` đạt 15/15, chạy 4 lần đều đạt; không bật máy chủ cổng 8787 thì bài này ra mã 1, nhiều khả năng đó là lỗi ghi lần trước. `thu-duong`: swim, bonbon, ran, vua không sai; slice báo 2 chỗ nhưng đúng luật (trong ván, Back là tạm dừng, Back nữa là chơi tiếp).
+- **Chưa kiểm `v399`**: điện thoại thật; đăng nhập Google.
+- **`chia-thu-muc`, theo báo cáo của phiên phụ, chưa ai soát lại mã**: 25 bộ bài node, bài hai app, bài chuyển dữ liệu và một số bài trình duyệt đạt; `dem-nut-vang` (`card-vang`) và `thu-duong` (`plaza-ho-so`, `be`, `card-su-kien`) hỏng, phiên đó nói bản gốc cũng hỏng vậy. Chưa chạy: `thu-back`, `thu-tai-tho`, `thu-xem`, `thu-card-2`, `thu-card-3`, bài chơi online.
 - **Chờ Sếp**:
-  - Thêm địa chỉ trang thử vào Google Cloud để đăng nhập được ở đó, đặt `ADMIN_SUBS` nếu muốn mở quản trị thử: các bước ở `docs/TRANG-THU.md`.
-  - Mở trang quản trị, báo có vào được không, số liệu có hợp lý không. Người cũ chỉ hiện khi họ mở lại game.
-  - Chơi thử trên điện thoại https://luma-plaza.github.io (góc dưới sảnh ghi `lpz-v396`): Sảnh 3D có mượt không, Back có sai chỗ nào; Reef (cửa vào mới, Vua Rạn ba ngôi, Giữ Rạn), Slice (loạt cuối đợt, gai oan, trùm, tiếng chói), Swim, Card (khay tố, all-in, Tip online), Bonbon (màn 41 trở đi, chế độ mới, khay `k3-03`, `k3-06`), nhãn dán khi nhắn tin.
+  - Chơi `lpz-v399` trên trang thật, báo chỗ cần sửa: cửa 18 tuổi và ví ở Card, hỏi năm sinh, Sảnh 3D, Reef và Bể Cảnh, nút Back.
+  - Đi thử phố mới `?moi`: phố rộng hay hẹp, tìm nơi có dễ không, FPS. Mở trên điện thoại cùng Wi-Fi: `node tools/thu-dien-thoai.js`. Xong mới làm chặng 2 của `docs/KE-HOACH-PHO-2.md` (sửa lại vai trò khách sạn vì Card đã tách).
+  - Google Cloud: thêm địa chỉ trang thử (các bước ở `docs/TRANG-THU.md`) và hai địa chỉ mới https://playlumaworld.pages.dev, https://playlumacard.pages.dev (đã tạo dự án, chưa đưa gì lên).
+  - Mở trang quản trị trên điện thoại xem có vào được không, số liệu có hợp lý không.
   - Gửi FPS và tên máy: https://luma-plaza.github.io/swim/index.html?do=1 , https://luma-plaza.github.io/sanh3d/index.html?fps , https://luma-plaza.github.io/bonbon/index.html?fps=1
-  - Reef: quầng vàng vừa mắt chưa (`fish/index.html?gio=21` xem đêm). iPhone không rung: có làm app iOS không.
-  - Cho xóa hay không: 4 tệp Swim cũ (`swim/audio/bgm-swim.m4a`, `swim/models/swim.glb`, `swim/img/bg-menu.webp`, `swim/img/menu-hero.webp`); bản nháp chưa commit `docs/KE-HOACH-CARD-2.nhap-22-12.md`.
-- **Việc tiếp theo** (thư mục chính, nhánh `master`; `master` trên máy đi trước GitHub, chỉ `len-that.js` mới đẩy):
-  1. Sếp trả lời về LUMA CARD, tên và mức tuổi: làm mục 3 của `docs/KE-HOACH-LUMA-WORLD.md`. Sếp thử phố xong: chặng 2 của `docs/KE-HOACH-PHO-2.md`. Gộp `be-canh` vào `master`, chạy đủ bài kiểm rồi lên trang thử.
-  2. Sửa theo những gì Sếp thấy ở trang quản trị và khi chơi thử. Độ khó, Vàng của Slice cân lại sau khi nghe Sếp.
-  3. Số "mới hôm nay" 24/12 và tỉ lệ quay lại còn lệch vì 21 khách giả cũ; không có chức năng xóa người chơi.
-  4. 28/12/2026 mùa rank đầu bắt đầu; 4/1/2027 xem lần chốt bảng và trả thưởng đầu tiên.
-  5. Viết bài thử xem bạn đang đấu Blocks 1-1 (nếu cần).
-- **Lệnh**: `npm test`; web thử cổng 8741; máy chủ thử `cd server; npx wrangler dev --port 8787`; trang quản trị `node tools/thu-admin.js <thư-mục-ảnh>` (khoảng 1 phút, ba phần chạy cùng lúc, cổng 8787, 8797, 8807 phải trống; chạy riêng: thêm `1`, `2` hoặc `3`). Lên bản (sau là `lpz-v397`, `lp-v189`): `python tools/bump.py --build --poker <tệp…>`, `node tools/kiem-tham-chieu.js`, `node tools/len-thu.js`, Sếp thử và nói "lên thật" rồi mới `node tools/len-that.js lpz-vNNN --len`.
+  - Cho xóa hay không: 4 tệp Swim cũ (`swim/audio/bgm-swim.m4a`, `swim/models/swim.glb`, `swim/img/bg-menu.webp`, `swim/img/menu-hero.webp`); bản nháp `docs/KE-HOACH-CARD-2.nhap-22-12.md` ở thư mục chính.
+  - Phụ đề tên LUMA World; iPhone không rung, có làm app iOS không.
+- **Việc tiếp theo**:
+  1. Sếp báo chỗ cần sửa ở `v399`: sửa trên `an-toan-chat`, tăng số bản, chạy bài kiểm, lên trang thử lại.
+  2. Gộp `an-toan-chat` vào `master` trên máy: hỏi Sếp trước.
+  3. Gộp bản đã duyệt vào `chia-thu-muc`, soát mã, chạy các bài còn thiếu. **Soát kỹ `len-that.js` mới**: nó đẩy bản đóng gói lên `master` và mã nguồn sang nhánh `nguon`, chưa chạy thật lần nào; hỏi Sếp trước khi dùng.
+  4. Viết công cụ lên bản cho hai trang mới, rồi lên trang thử cả hai. Máy chủ thật chưa nhận hai địa chỉ mới (`server/src/cors.js` ở nhánh đó). Chi tiết: `docs/KE-HOACH-CHIA-THU-MUC.md` trong nhánh `chia-thu-muc`.
+  5. Trang quản trị: một trang, thêm nút chuyển World / Card ở đầu.
+  6. Hai tài liệu chưa gộp, mỗi nhánh 1 commit: `claude/nguon-do-tuoi-b35970` (nguồn độ tuổi), `claude/ra-luma-world-2f90d6`.
+  7. 28/12/2026 mùa rank đầu bắt đầu; 4/1/2027 xem lần chốt bảng và trả thưởng đầu tiên. Độ khó và Vàng của Slice cân lại sau khi nghe Sếp.
+- **Lệnh**: `npm test`; web thử cổng 8741; máy chủ thử `cd server; npx wrangler dev --port 8787`; quản trị `node tools/thu-admin.js <thư-mục-ảnh>` (cổng 8787, 8797, 8807 phải trống). Bản sau là `lpz-v400`, `lp-v192`: `PYTHONUTF8=1 python tools/bump.py --build --poker <tệp…>`, `node tools/kiem-tham-chieu.js`, `node tools/len-thu.js`.
 - **Đừng vấp**:
-  1. Nhiều phiên cùng repo: chỉ `git add` phần của mình; thư mục còn việc dở thì lên web từ `git worktree` sạch. `docs/superpowers/specs/2026-12-24-reef-be-canh-design.md` chưa commit là của phiên khác. Nhánh cũ: đừng gộp lại, xem đầu `docs/LICH-SU-TRANG-THAI.md`.
-  2. Bài thử trình duyệt hỏng giả khi máy bận, hoặc khi hai phiên dùng chung cổng (8787, `thu-nhan-giu`): chạy riêng lại.
-  3. Máy chủ đã qua migration `v6` (`SoChung`): đừng lùi về bản trước `af5950ea`; lùi trước `acc64fd7` thì mất đường báo lỗi `/loi`.
-  4. Không sửa `poker/game/skin.js`; `bonbon/core/levels.js`, `fish/game/ca-hinh.js` sinh tự động.
-  5. Tệp nạp bằng `import`/chuỗi trong mã (`sanh3d/thu.js`, `phong.js`, `do-vat.js`, `bien-hieu.js`, `poker/game/chat.js`): sửa `?v=` bằng tay.
-  6. `sw.js`, `poker/sw.js`: ngoài lúc cài, hỏi `caches.has` trước khi `caches.open(BAN)`.
-- **Đọc thêm khi cần**: đầu `docs/LICH-SU-TRANG-THAI.md` (bản `v388`, `v389`, lệnh từng bài thử, nợ cũ).
+  1. Luật lên bản (`docs/TRANG-THU.md`): trang thử trước, Sếp nói "lên thật" kèm đúng số bản mới lên. Không `git push origin master`, không `wrangler deploy` máy chủ thật. Sếp đang thử dở thì hỏi trước khi đè trang thử.
+  2. Nhiều phiên cùng repo: chỉ `git add` phần của mình, không `git stash` trần. Ở thư mục chính, `docs/superpowers/specs/2026-12-24-reef-be-canh-design.md` chưa commit là của phiên khác. Nhánh cũ đừng gộp lại, xem đầu `docs/LICH-SU-TRANG-THAI.md`.
+  3. Bài thử trình duyệt hỏng giả khi máy bận hoặc hai phiên chung cổng: chạy riêng lại, tối đa 3–4 bài cùng lúc.
+  4. Máy chủ đã qua migration `v6` (`SoChung`): không tạo lại hay đổi tên Durable Object; đừng lùi về bản trước `af5950ea`; lùi trước `acc64fd7` thì mất `/loi`. Bản thật hiện là `09f1f503`.
+  5. Không sửa `poker/game/skin.js`; `bonbon/core/levels.js`, `fish/game/ca-hinh.js`, `roe/core/man.js` sinh tự động.
+  6. Tệp nạp bằng `import`/chuỗi (`sanh3d/thu.js`, `phong.js`, `do-vat.js`, `bien-hieu.js`, `be-canh.js`, `poker/game/chat.js`): sửa `?v=` bằng tay.
+  7. `sw.js`, `poker/sw.js`: ngoài lúc cài, hỏi `caches.has` trước khi `caches.open(BAN)`.
+  8. Không đổi khóa lưu `lp*`. Dữ liệu trên máy người chơi không tự sang địa chỉ mới, phải qua `kit/chuyen-nha.js` (nhánh `chia-thu-muc`).
+  9. Số "mới hôm nay" 24/12 và tỉ lệ quay lại còn lệch vì 21 khách giả cũ.
+- **Đọc thêm khi cần**: đầu `docs/LICH-SU-TRANG-THAI.md`; phố: `docs/THANH-PHO.md`.
 
 ## Quyết định còn hiệu lực (luật giao diện, nút, hộp hỏi ở `CLAUDE.md`)
 
-- 24/12: tên thế giới là **LUMA World**; hạ mức tuổi xuống thấp nhất hợp lý, được đổi nội dung game để đạt (chi tiết chờ duyệt).
+- 24/12: hai app tách hẳn ví, World chỉ Vàng, Card chỉ Chip, không đổi qua lại, Vàng cũ ở lại World, chung một máy chủ. World giữ màn dọc.
+- 24/12: chia thư mục theo độ tuổi, mỗi app một địa chỉ; dùng địa chỉ miễn phí trước: `playlumaworld`, `playlumacard`.
+- 24/12: tên thế giới là **LUMA World**; mức 13+, được đổi nội dung game để đạt.
 - 24/12: mọi bản mới qua trang thử, Sếp chơi thử và nói "lên thật" rồi mới đưa cho người chơi (`docs/TRANG-THU.md`).
 - Quyết định 22–23/12 (Back, sảnh 2D/3D, đổi Chip, Shop, rank, trần Vàng, Swim, Bonbon, bàn Card online): vẫn hiệu lực, đọc mục "Quyết định 22–23/12" ở đầu `docs/LICH-SU-TRANG-THAI.md` trước khi sửa các phần đó.
 
