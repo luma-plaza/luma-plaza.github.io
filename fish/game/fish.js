@@ -299,21 +299,22 @@
 
     if (tab === 'shop') {
       const tkState = st.tanks[st.activeTank], full = list.length >= tkState.slots;
-      const rank = sp => (A.canPlaceInTank(st.activeTank, sp.id) ? 0 : 2) + (sp.lv > st.level ? 1 : 0);
-      body.innerHTML = A.SPECIES.slice().sort((a, b) => rank(a) - rank(b)).map(sp => {
-        const lockedLv = sp.lv > st.level, okTank = A.canPlaceInTank(st.activeTank, sp.id), open = !lockedLv && okTank;
+      // mua được ở bể này → cần bể khác → chưa đủ cấp
+      const rank = sp => (sp.lv > st.level ? 2 : A.canPlaceInTank(st.activeTank, sp.id) ? 0 : 1);
+      const dau = full ? `<div class="chDay"><span>Bể đã đầy.</span><button class="nutChu" data-tank-list="1">Danh sách cá ›</button></div>` : '';
+      body.innerHTML = dau + A.SPECIES.slice().sort((a, b) => rank(a) - rank(b)).map(sp => {
+        const lockedLv = sp.lv > st.level, okTank = A.canPlaceInTank(st.activeTank, sp.id);
         const fd = A.foodById(sp.food), homeTank = A.tankById(sp.tank), poor = w.gold < sp.cost;
         const badge = sp.predator ? `<span class="tagPred" title="Cá săn mồi: ăn cá nhỏ cùng bể" aria-label="Cá săn mồi">${IC.fang}</span>` : '';
-        const btn = lockedLv ? `<button class="miniBtn buy ghost" disabled aria-label="Mở khóa ở cấp ${sp.lv}">${IC.lock}Cấp ${sp.lv}</button>`
-          : !okTank ? `<button class="miniBtn buy ghost go" data-goto="${homeTank.id}" aria-label="Sang ${homeTank.name}">${homeTank.short} ›</button>`
-          : full ? `<button class="miniBtn buy ghost go" data-tank-list="1" aria-label="Bể đã đầy, mở thêm ô">Bể đầy ›</button>`
-          : `<button class="miniBtn buy ${poor ? 'poor' : ''}" data-buy="${sp.id}" ${poor ? 'disabled' : ''} aria-label="Mua ${sp.name} giá ${sp.cost} Vàng">${sp.cost}<i class="gI"></i></button>`;
-        const rar = sp.cost >= 60 ? 'legend' : sp.cost >= 8 ? 'rare' : 'common';
-        return `<div class="card fcard r-${rar} ${lockedLv ? 'locked' : open ? '' : 'other'}">
-          <div class="fArt">${fishSprite(sp)}${badge}</div>
-          <b class="fName">${sp.name}</b>
-          <small class="fInfo"><img class="fdI" src="food/${fd.id}.webp" alt="${fd.name}" title="${fd.name}">${IC.clock}${fmtTime(sp.growSec)}<span class="fSell" title="Giá bán">Bán ${sp.sell}<i class="gI"></i></span></small>
-          ${btn}
+        const so = `<span class="chSo">${sp.cost}<i class="gI"></i></span>`;
+        const gia = lockedLv ? `${so}<button class="miniBtn buy ghost" disabled aria-label="Mở khóa ở cấp ${sp.lv}">${IC.lock}Cấp ${sp.lv}</button>`
+          : !okTank ? `${so}<button class="miniBtn buy go" data-goto="${homeTank.id}" aria-label="Sang ${homeTank.name}">${homeTank.short} ›</button>`
+          : `<button class="miniBtn buy gia ${full ? 'kin' : poor ? 'poor' : ''}" data-buy="${sp.id}" ${full || poor ? 'disabled' : ''} aria-label="${full ? 'Bể đã đầy, mở thêm ô' : `Mua ${sp.name} giá ${sp.cost} Vàng`}">${sp.cost}<i class="gI"></i></button>`;
+        return `<div class="fcard ${lockedLv ? 'locked' : okTank ? '' : 'other'}">
+          <div class="fArt">${fishSprite(sp)}</div>
+          <div class="chTin"><b class="fName">${sp.name}${badge}</b>
+            <small class="fInfo"><img class="fdI" src="food/${fd.id}.webp" alt="${fd.name}" title="${fd.name}">${IC.clock}${fmtTime(sp.growSec)}<span class="fSell" title="Giá bán">Bán ${sp.sell}<i class="gI"></i></span></small></div>
+          <div class="chGia">${gia}</div>
         </div>`;
       }).join('');
       return;
@@ -321,17 +322,23 @@
 
     if (tab === 'orders') {
       const doneAll = st.orders.every(o => o.claimed);
-      const head = `<div class="card summary ordSum" title="Xong cả 3 đơn nhận thêm +${A.ORDER_ALL_BONUS} Vàng" aria-label="Xong cả 3 đơn nhận thêm ${A.ORDER_ALL_BONUS} Vàng"><span class="ordDots">${st.orders.map(o => `<i class="${o.claimed ? 'on' : ''}"></i>`).join('')}</span><b>${doneAll ? IC.ok : '+' + A.ORDER_ALL_BONUS + '<i class="gI"></i>'}</b></div>`;
+      const head = `<div class="ordSum" title="Xong cả 3 đơn nhận thêm +${A.ORDER_ALL_BONUS} Vàng" aria-label="Xong cả 3 đơn nhận thêm ${A.ORDER_ALL_BONUS} Vàng"><span class="ordDots">${st.orders.map(o => `<i class="${o.claimed ? 'on' : ''}"></i>`).join('')}</span>${doneAll ? `<span>${IC.ok}<span>Đã nhận thưởng thêm</span></span>` : ''}<b>+${A.ORDER_ALL_BONUS}<i class="gI"></i></b></div>`;
       body.innerHTML = head + st.orders.map(o => {
-        const sp = A.byId(o.speciesId);
+        const sp = A.byId(o.speciesId), gold = o.variant === 'gold';
         const pick = !o.claimed && A.orderPick(st, o), match = pick && pick.fish;
-        const req = o.variant === 'gold' ? `${sp.name} (Biến dị)` : sp.name;
-        const who = khach(o.id), v = o.variant === 'gold' ? 'gold' : 'normal';
+        const who = khach(o.id), v = match ? match.variant || 'normal' : gold ? 'gold' : 'normal';
+        // chưa có con giao được: con cùng loài đang nuôi gần lớn nhất (đơn biến dị chỉ tính con khác màu thường)
+        const nuoi = !o.claimed && !match && st.fish.filter(f => f.speciesId === o.speciesId && !f.mature && (!gold || (f.variant || 'normal') !== 'normal'))
+          .map(f => A.fishStage(f)).filter(i => !i.mature).sort((x, y) => y.pct - x.pct)[0];
+        const phu = match ? `<small class="h-${v}">${A.VARIANTS[v].name}</small>` : gold ? '<small class="h-gold" title="Biến dị">✦ Biến dị</small>' : '';
+        const viec = o.claimed ? `<span class="ordOk" aria-label="Đã xong">${IC.ok}</span>`
+          : match ? `<button class="nutChu ordGiao" data-deliver="${o.id}" data-fid="${match.id}" aria-label="Giao 1 con">Giao ›</button>`
+          : nuoi ? `<span class="ordCho"><small>Đang nuôi</small><small>${nuoi.hungry ? 'Đang đói' : `Còn ${fmtTime(nuoi.remainSec)}`}</small></span>`
+          : `<button class="nutChu ordTim" data-go="shop" aria-label="Chưa có cá phù hợp, mở cửa hàng">Tìm cá ›</button>`;
         return `<div class="card ordC ${o.claimed ? 'xong' : match ? 'co' : ''}">
           <span class="ordWho"><img src="../poker/img/av-${who[0]}.webp" alt=""><small data-noi18n>${who[1]}</small></span>
-          <span class="ordWant" title="${req}">${fishSprite(sp, v)}<small>${sp.name}${o.variant === 'gold' ? ' <span class="ordMut" title="Biến dị">✦</span>' : ''}</small></span>
-          <span class="ordNum"><b>${o.done}/${o.need}</b><small class="ordR">+${o.claimed ? o.reward : A.reefQuote(st, o.reward, todayIso(), sp.cost * o.need).paid}<i class="gI"></i></small></span>
-          ${o.claimed ? `<span class="ordOk" aria-label="Đã xong">${IC.ok}</span>` : match ? `<button class="miniBtn" data-deliver="${o.id}" data-fid="${match.id}" aria-label="Giao 1 con"><span class="ordMine v-${match.variant || 'normal'}">${fishSprite(sp, match.variant)}</span>Giao</button>` : `<button class="miniBtn ghost" data-go="shop" aria-label="Chưa có cá phù hợp, mở cửa hàng">Tìm cá ›</button>`}
+          <span class="ordWant">${fishSprite(sp, v)}<b>${sp.name}</b>${phu}</span>
+          <span class="ordNum"><small class="ordR">+${o.claimed ? o.reward : A.reefQuote(st, o.reward, todayIso(), sp.cost * o.need).paid}<i class="gI"></i></small><b>${o.done}/${o.need}</b>${viec}</span>
         </div>`;
       }).join('');
       return;
@@ -717,6 +724,7 @@
       el.addEventListener('click', e => {
         if (e.target === el || e.target.closest('[data-fd-close]')) { el.hidden = true; return; }
         if (e.target.closest('[data-fd-expand]')) { el.hidden = true; expandTank(); return; }
+        if (e.target.closest('[data-fd-shop]')) { el.hidden = true; document.querySelector('[data-tab=shop]').click(); return; }
         const openBtn = e.target.closest('[data-fd-open]');
         if (openBtn) { const cuon = el.querySelector('.fdList').scrollTop; showFishDetail(Number(openBtn.dataset.fdOpen), true); el._cuon = cuon; return; }
         if (e.target.closest('[data-fd-back]')) { showTankList(); el.querySelector('.fdList').scrollTop = el._cuon || 0; return; }   // về đúng chỗ đang cuộn
@@ -765,24 +773,28 @@
     if (window.ReefFish) ReefFish.portrait(el.querySelector('.fdHero img'), sp.id, f.variant || 'normal', {pct: info.mature ? 1 : info.pct, hungry: info.hungry, look: true, calm: options.calm});
   }
 
-  // Bảng liệt kê cá trong bể: tổng số, từng loài, từng con (chạm một con để xem chi tiết)
+  // Bảng cá trong bể: con có việc đứng trước (giao được đơn, bán được, đang đói), rồi tới con sắp lớn. Chạm một con để xem chi tiết.
   function showTankList() {
     const list = A.fishInTank(st, st.activeTank), tk = A.tankById(st.activeTank), slots = (st.tanks[st.activeTank] || {}).slots || list.length;
-    const ex = A.nextSlotCost(slots);
-    const bySp = {}; list.forEach(f => { const n = A.byId(f.speciesId).name; bySp[n] = (bySp[n] || 0) + 1; });
-    const sum = Object.keys(bySp).map(n => `<span>${n}</span> ×${bySp[n]}`).join(' · ') || 'Chưa có cá';
+    const ex = A.nextSlotCost(slots), t_ = window.LpLang ? LpLang.t : s => s;
+    const giao = {}; st.orders.forEach(o => { const p = !o.claimed && A.orderPick(st, o); if (p) giao[p.fish.id] = 1; });
+    const hang = list.map(f => { const info = A.fishStage(f); return {f, info, k: giao[f.id] ? 0 : info.mature ? 1 : info.hungry ? 2 : 3}; })
+      .sort((a, b) => a.k - b.k || (a.k === 3 ? a.info.remainSec - b.info.remainSec : 0));
     const el = ensureDetailEl();
     el.className = 'nuocSau';
-    el.innerHTML = `<div class="fdSheet">
+    el.innerHTML = `<div class="fdSheet dsCa">
       <h3>${tk ? tk.name : 'Bể cá'}</h3>
-      <div class="fdSub">${list.length}/${slots} cá<br><small>${sum}</small></div>
-      <div class="fdList">${list.map(f => {
-        const sp = A.byId(f.speciesId), info = A.fishStage(f), vi = A.VARIANTS[f.variant] || A.VARIANTS.normal;
-        const stt = info.mature ? 'Trưởng thành' : info.hungry ? 'Đang đói' : `Còn ${fmtTime(info.remainSec)}`;
-        return `<div class="fdLine"><button type="button" class="fdRow" data-fd-open="${f.id}"><span class="fdThumb v-${f.variant || 'normal'}">${fishSprite(sp, f.variant)}</span>
-          <span class="fdTx"><b>${sp.name}</b><small><span>${vi.name}</span> · <span>${stt}</span></small></span></button>${info.mature ? `<button class="miniBtn" data-fd-sell="${f.id}">Bán +${sellNow(f)}<i class="gI"></i></button>` : `<span class="fdPct">${Math.round(info.pct * 100)}%</span>`}</div>`;
-      }).join('')}</div>
-      <div class="fdBtns">${ex === null ? '' : `<button class="btnSub" data-fd-expand="1" ${readWallet().gold < ex ? 'disabled' : ''}>Thêm 1 ô · ${ex}<i class="gI"></i></button>`}<button class="btnSub" data-fd-close="1">Đóng</button></div></div>`;
+      <p class="dsSo"><span data-tip="<b>${t_('Số cá trong bể')}</b> ${t_('Số con đang nuôi trên số ô của bể.')}">${IC.fish}${list.length}/${slots}</span></p>
+      <div class="fdList">${hang.map(({f, info}) => {
+        const sp = A.byId(f.speciesId), v = f.variant || 'normal', vi = A.VARIANTS[v] || A.VARIANTS.normal, fd = A.foodById(sp.food);
+        const phai = info.mature ? `<button class="nutChu dsBan" data-fd-sell="${f.id}">Bán +${sellNow(f)}<i class="gI"></i></button>`
+          : info.hungry ? `<span class="dsMon" data-tip="<b>${t_(fd.name)}</b> ${t_('Cá đang đói, thèm món này.')}"><img class="fdI" src="food/${fd.id}.webp" alt="" draggable="false"></span>`
+          : `<span class="dsGio" data-tip="<b>${t_('Thời gian còn lại')}</b> ${t_('Đến lúc cá trưởng thành và bán được.')}">${IC.clock}${fmtTime(info.remainSec)}</span>`;
+        return `<div class="fdLine"><button type="button" class="fdRow" data-fd-open="${f.id}"><span class="fdThumb v-${v}">${fishSprite(sp, v)}</span>
+          <span class="fdTx"><b>${sp.name}</b><small class="h-${v}">${vi.name}</small>${info.hungry ? '<small class="dsDoi">Đang đói</small>' : ''}</span></button>
+          ${giao[f.id] ? `<span class="dsDon" data-tip="<b>${t_('Giao được đơn hàng')}</b> ${t_('Có đơn đang cần con cá này.')}"><img src="img/nav-orders.webp" alt="" draggable="false"></span>` : ''}${phai}</div>`;
+      }).join('') || '<div class="dsTrong"><p>Bể chưa có cá.</p><button class="btnGold" data-fd-shop="1">Mở Cửa hàng</button></div>'}</div>
+      <div class="nutChuHang">${ex === null ? '' : `<button class="nutChu" data-fd-expand="1" ${readWallet().gold < ex ? 'disabled' : ''}>Thêm 1 ô · ${ex}<i class="gI"></i></button>`}<button class="nutChu" data-fd-close="1">Đóng</button></div></div>`;
     el.hidden = false;
   }
 
