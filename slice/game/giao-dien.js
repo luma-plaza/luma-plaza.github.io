@@ -17,7 +17,7 @@ export function taoGiaoDien({R, phu, so, IC, MAU}) {
   function cho(o) {
     const sv = o.save;
     phu('<button type="button" class="slVe" id="veBtn" aria-label="Về Plaza">' + svg('<path d="M29 11 16 24l13 13" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>') + '</button>' +
-      '<h1 class="slLogo"><img src="img/logo.webp" alt="LUMA SLICE" width="640" height="180" draggable="false"></h1>' +
+      '<h1 class="slLogo"><img src="img/logo.webp" alt="LUMA SLICE" width="720" height="264" draggable="false"></h1>' +
       '<div class="slModes" role="group" aria-label="Chế độ chơi">' + Object.keys(R.CHE_DO).map(id => '<button type="button" data-cd="' + id + '">' + BT[id] + '<span>' + R.CHE_DO[id].ten + '</span></button>').join('') + '</div>' +
       '<div class="slTin" id="slTin" aria-live="polite"></div>' +
       '<p class="slHomNay"><span>Vàng hôm nay</span>' + vang + '<b>' + so(R.vangHomNay(sv, o.day)) + '/' + so(R.TRAN) + '</b></p>' +
@@ -78,7 +78,7 @@ export function taoGiaoDien({R, phu, so, IC, MAU}) {
   const qua = (x, y, r, vo, ruot) => '<g transform="translate(' + x + ' ' + y + ') rotate(-21.600)">' + [1, 0].map(tren => '<g class="' + (tren ? 'hTren' : 'hDuoi') + '"><path d="M' + -r + ' 0A' + r + ' ' + r + ' 0 0 ' + tren + ' ' + r + ' 0Z" fill="' + vo + '"/><ellipse rx="' + (r - 4) + '" ry="' + r * .16 + '" fill="' + ruot + '"/></g>').join('') + '</g>';
   const gai = (x, y) => '<g transform="translate(' + x + ' ' + y + ')"><path d="' + [...Array(10)].map((_, i) => { const a = i * Math.PI / 5, p = (rr, aa) => (Math.cos(aa) * rr).toFixed(1) + ' ' + (Math.sin(aa) * rr).toFixed(1); return (i ? 'L' : 'M') + p(46, a) + 'L' + p(29, a + Math.PI / 10); }).join('') + 'Z" fill="#2a2426" stroke="#ff3a22" stroke-width="3" stroke-linejoin="round"/><circle r="31" fill="#2a2426" stroke="#ff3a22" stroke-width="5"/><circle cx="-10" cy="-11" r="6" fill="#fff" opacity=".22"/></g>';
   const tim = (x, c) => LpTim.trong(x, 14, 41, c);
-  const phep = (x, c, d, i) => '<g transform="translate(' + x + ' 180) scale(2.200)"><path class="hPhep" style="--d:' + i + '" d="' + d + '" fill="' + c + '"/></g>';
+  const phep = (x, p, i) => '<g transform="translate(' + x + ' 180) scale(2.200)"><image class="hPhep" style="--d:' + i + '" href="img/phep-' + p + '.webp" width="24" height="24"/></g>';
   const BUOC = [
     ['Vuốt qua quả để chém. Chém tiếp nửa đang bay, hoặc nhiều quả một nhát, thì thêm điểm.',
       qua(70, 168, 34, '#ff9a1f', '#ffd27a') + qua(150, 136, 34, '#e8d423', '#fff6a8') + qua(230, 105, 34, '#e8384a', '#ffc3c0') +
@@ -89,9 +89,9 @@ export function taoGiaoDien({R, phu, so, IC, MAU}) {
     ['Rớt quả mất tim, hết đợt được chọn phép.',
       tim(79, 'hTim') + tim(129, 'hTim') + tim(179, 'hTim hMat') +
       '<g class="hRot"><circle cx="150" cy="112" r="34" fill="#ff9a1f"/><circle cx="139" cy="101" r="9" fill="#fff" opacity=".3"/></g>' +
-      phep(48, '#ffd05a', 'M3 17 16 3.500c.6 2.600-.3 5.200-2.500 7.500L6 18.500zM9.500 21 21 9c.6 2.400-.2 4.900-2.300 7L12 22z', 0) +
-      phep(124, '#d9c2ff', 'M13.800 1.800 4.500 13.600h6l-1.500 8.600L19.500 9.800h-6.300z', 1) +
-      phep(200, '#9ff0b8', 'M12 2 20 5v6.300c0 5-3.300 8.700-8 10.700-4.700-2-8-5.700-8-10.700V5z', 2)]
+      phep(48, 'song', 0) +
+      phep(124, 'set', 1) +
+      phep(200, 'khien', 2)]
   ];
   let xong = null;
   /* Back của máy lúc đang xem hướng dẫn: về màn chờ, không rời game */

@@ -359,7 +359,7 @@ if (ldTip) ldTipT = setInterval(() => { if (ldDone) return; ldTipIdx = (ldTipIdx
 const ldState = {glb: 0, tS: 0, tP: 0, compiled: 0, panel: 0};
 function updateLoader() { LpCho.toi('room.glb', ldState.glb); LpCho.toi('bake_shell.webp', ldState.tS); LpCho.toi('dung', ldState.compiled); LpCho.toi('bang', ldState.panel); }
 function warm2DAssets() {
-  const go = () => ['../img/zone-blocks.webp?v=2', '../img/zone-swim.webp?v=2', '../img/zone-bonbon.webp?v=2', '../img/zone-slice.webp?v=1', '../img/zone-roe.webp', '../img/hero-reef.jpg'].forEach(u => { const im = new Image(); im.src = u; });
+  const go = () => ['../img/zone-blocks.webp?v=2', '../img/zone-swim.webp?v=2', '../img/zone-bonbon.webp?v=2', '../img/zone-slice.webp?v=2', '../img/zone-roe.webp', '../img/hero-reef.jpg'].forEach(u => { const im = new Image(); im.src = u; });
   if (window.requestIdleCallback) requestIdleCallback(go, {timeout: 2000}); else setTimeout(go, 900);
 }
 // phòng đã sẵn sàng để nhìn: màn chuyển cảnh (kit/scene.js) chờ hứa này rồi mới mở; cảnh bay chỉ bắt đầu khi người chơi thật sự thấy phòng

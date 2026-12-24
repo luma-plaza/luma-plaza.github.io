@@ -29,7 +29,8 @@ const vien = new THREE.DirectionalLight('#9fd6ff', 1.1); vien.position.set(420, 
   for (let i = 0; i < 9000; i++) { x.fillStyle = i % 3 ? 'rgba(0,0,0,.13)' : 'rgba(255,230,190,.045)'; const s = .6 + r() * 1.8; x.fillRect(r() * 512, r() * 1136, s, s); }
   x.lineCap = 'round'; for (let i = 0; i < 9; i++) { let X = r() * 512, Y = r() * 1136, a = .6 + r() * .7; for (let k = 0; k < 46; k++) { const X2 = X + Math.cos(a) * 17, Y2 = Y + Math.sin(a) * 17; x.strokeStyle = 'rgba(232,206,156,' + (.02 + .05 * Math.sin(k / 46 * 3.14)) + ')'; x.lineWidth = .6 + r() * 2.2; x.beginPath(); x.moveTo(X, Y); x.lineTo(X2, Y2); x.stroke(); X = X2; Y = Y2; a += (r() - .5) * .5; } }
   g = x.createLinearGradient(0, 860, 0, 1136); g.addColorStop(0, 'rgba(4,6,8,0)'); g.addColorStop(1, 'rgba(4,6,8,.8)'); x.fillStyle = g; x.fillRect(0, 860, 512, 276);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; nen.material.map = t; }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; nen.material.map = t;
+  /* hình đá thật về thì thay; tranh vẽ tay ở trên giữ chỗ lúc chờ và khi không tải được */ new THREE.TextureLoader().load('img/nen.webp', a => { a.colorSpace = THREE.SRGBColorSpace; nen.material.map = a; nen.material.needsUpdate = true; t.dispose(); }); }
 
 /* ---------- dải sáng (vệt chém, nhát phụ, sét) ---------- */
 export class Dai {
