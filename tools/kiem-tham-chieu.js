@@ -25,7 +25,7 @@ for (const h of ['index.html', 'sanh3d/index.html']) {
   if (!m || m[1] !== ban) errs.push('#lpVer ' + h + ' = ' + (m && m[1]) + ' khác BAN sw.js = ' + ban);
 }
 const nb = +(ban || '').slice(5), so = '0.' + Math.floor(nb / 100) + '.' + nb % 100;       // số phiên bản đi theo build (tools/bump.py)
-for (const [h, re] of [['index.html', /v([\d.]+) · build/], ['sanh3d/index.html', /v([\d.]+) · build/]*)', build: 'lpz-v/]]) {
+for (const [h, re] of [['index.html', /v([\d.]+) · build/], ['sanh3d/index.html', /v([\d.]+) · build/]]) {
   const m = fs.readFileSync(path.join(root, h), 'utf8').match(re); if (!m || m[1] !== so) errs.push('Phiên bản ' + h + ' = ' + (m && m[1]) + ', phải là ' + so);
 }
 console.log(errs.length ? errs.join('\n') + '\n\n' + errs.length + ' LỖI' : 'ĐẠT: ' + htmls.length + ' trang HTML, tham chiếu đủ, ?v= đồng nhất, #lpVer = ' + ban);
