@@ -35,6 +35,7 @@ const srv = http.createServer((q, r) => {
     await js("Promise.all(['lpz-v1','lp-v1','lpz-v99999'].map(k=>caches.open(k))).then(()=>1)"); await go('index.html?embed=1'); await go('poker/index.html'); await z(700); k = await kho(); ok('mở trang dọn kho cũ hơn, chừa kho mới hơn', !('lpz-v1' in k) && !('lp-v1' in k) && 'lpz-v99999' in k && Object.keys(k).length === 3, JSON.stringify(k)); await js("caches.delete('lpz-v99999').then(()=>1)");
     srv.close(); srv.closeAllConnections(); try { await fetch(U); } catch { off = true; } ok('đã ngắt máy chủ', off);
     await go('index.html?embed=1'); await z(2500); let r = await js("(document.getElementById('lpVer')||{}).textContent+' | '+typeof LumaDM"); ok('mất mạng: mở được Plaza', /^v0/.test(r) && /object/.test(r), r);
+    await go('pho/index.html?nhe'); for (let i = 0; i < 40 && !(await js('!!window.PHO')); i++) await z(400); r = await js("typeof window.PHO+' | '+(typeof THREE)"); ok('mất mạng: mở được Phố', /^object/.test(r), r);
     await go('poker/index.html'); await z(2500); r = await js("(document.querySelector('.verS')||{}).textContent+''"); ok('mất mạng: mở được Card', /Phiên bản|Version/.test(r), r);
     const ma = [...thieu].filter(x => /\.(m?js|css|html)(\?|$)/.test(x)); ok('mất mạng: đủ mọi tệp mã', !ma.length, ma.join(', ') || (thieu.size + ' hình, tiếng chưa dùng tới nên chưa lưu'));
     w.close();

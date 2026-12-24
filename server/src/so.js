@@ -7,6 +7,7 @@
  * ban {mã bàn: {n người, may, m kiểu, r phòng, t0, t}} bàn Card online đang có người, bàn tự báo (table-do.js)
  * quà nhiều người: qn bản xem trước (một bản, sống 30 phút) · q:<mã đợt> đợt đã gửi, còn danh sách chờ thì gửi tiếp được; xong thì chỉ còn số đếm
  */
+import { PHO_NGAY } from './pho.js';
 export const ON_SO = 150000, NGAY_GIU = 60, LOG_GIU = 300, LOI_NGAY = 30, LOI_MAX = 200, LOI_MAY = 500, LOI_PHUT = 60, XEM_GIU = 30 * 60000, DOT_GIU = 20, BAN_MS = 15 * 60000, CD_MAX = 30;         // online: báo trong 2 phút rưỡi gần đây (hộp báo mỗi phút, máy khách báo mỗi 30 giây)
 export const ngayVN = t => new Date(t + 7 * 3600e3).toISOString().slice(0, 10);
 const soBan = v => Number((String(v || '').match(/v(\d+)$/) || [])[1]) || 0;
@@ -166,10 +167,12 @@ export class So {
     if (o.dong) { if (o.x == null) delete this.cfg.dong[o.dong]; else this.cfg.dong[o.dong] = Object.assign({ x: o.x, t }, o.mo > t ? { mo: o.mo } : {}); }
     await this.kho.put('cfg', this.cfg); return { ok: true };
   }
+  /* giờ chạy phố chung trong ngày (pho.js). Quá PHO_NGAY hoặc Sếp đóng phố ở trang quản trị thì con = false */
+  async phoGio(ms) { await this.load(); const d = ngayVN(this.now()), p = await this.kho.get('pho') || {}, v = p.d === d ? p.ms : 0, moi = v + Math.min(600000, Math.max(0, +ms || 0)); if (moi !== v || p.d !== d) await this.kho.put('pho', { d, ms: moi }); return { con: moi < PHO_NGAY && !this.cfg.dong.pho, ms: moi }; }
   async nhatKy(a, x, c) { await this.load(); this.log.unshift(Object.assign({ t: this.now(), a, x }, c ? { c } : {})); this.log = this.log.slice(0, LOG_GIU); await this.kho.put('log', this.log); return { ok: true }; }
 }
 
-const LENH = ['bao', 'xoa', 'xem', 'cau', 'ghi', 'dat', 'nhatKy', 'loi', 'loiXong', 'nhomXem', 'nhomLay', 'nhomXong', 'banBao'];
+const LENH = ['bao', 'xoa', 'xem', 'cau', 'ghi', 'dat', 'nhatKy', 'loi', 'loiXong', 'nhomXem', 'nhomLay', 'nhomXong', 'banBao', 'phoGio'];
 export class SoChung {
   constructor(ctx) {
     const st = ctx.storage;

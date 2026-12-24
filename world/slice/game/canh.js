@@ -11,7 +11,7 @@ const nen = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMat
 export function khop() {
   const s = getComputedStyle(document.documentElement); tam.H = parseFloat(s.getPropertyValue('--sh')) || 900; tam.k = parseFloat(s.getPropertyValue('--k')) || 1;
   rd.setPixelRatio(Gfx ? Gfx.dpr(2) * tam.k : 1); rd.setSize(450, tam.H, false);
-  cam.top = tam.H; cam.updateProjectionMatrix(); nen.scale.set(500, 1110, 1); nen.position.set(225, 530, -2500);
+  cam.top = tam.H; cam.updateProjectionMatrix(); nen.scale.set(500, 1110, 1); nen.position.set(225, 530, -2500); if (nenCho) datNen();
 }
 
 /* ---------- ánh sáng: đèn vàng từ trên trái, viền lạnh bên phải; môi trường nhỏ để vỏ quả bóng ---------- */
@@ -23,6 +23,7 @@ const vien = new THREE.DirectionalLight('#9fd6ff', 1.1); vien.position.set(420, 
   const pm = new THREE.PMREMGenerator(rd); canh.environment = pm.fromScene(s, .03).texture; pm.dispose(); }
 
 /* ---------- nền: đá đen ấm, quầng đèn ở giữa trên, tối dần ra mép ---------- */
+let nenDa = null;
 { const c = document.createElement('canvas'); c.width = 512; c.height = 1136; const x = c.getContext('2d'); let h = 5; const r = () => (h = h * 16807 % 2147483647) / 2147483647;
   x.fillStyle = '#14191b'; x.fillRect(0, 0, 512, 1136);
   let g = x.createRadialGradient(256, 380, 20, 256, 470, 700); g.addColorStop(0, '#4b4336'); g.addColorStop(.35, '#2f2f2b'); g.addColorStop(.75, '#171d1f'); g.addColorStop(1, '#0a0e10'); x.fillStyle = g; x.fillRect(0, 0, 512, 1136);
@@ -30,7 +31,12 @@ const vien = new THREE.DirectionalLight('#9fd6ff', 1.1); vien.position.set(420, 
   x.lineCap = 'round'; for (let i = 0; i < 9; i++) { let X = r() * 512, Y = r() * 1136, a = .6 + r() * .7; for (let k = 0; k < 46; k++) { const X2 = X + Math.cos(a) * 17, Y2 = Y + Math.sin(a) * 17; x.strokeStyle = 'rgba(232,206,156,' + (.02 + .05 * Math.sin(k / 46 * 3.14)) + ')'; x.lineWidth = .6 + r() * 2.2; x.beginPath(); x.moveTo(X, Y); x.lineTo(X2, Y2); x.stroke(); X = X2; Y = Y2; a += (r() - .5) * .5; } }
   g = x.createLinearGradient(0, 860, 0, 1136); g.addColorStop(0, 'rgba(4,6,8,0)'); g.addColorStop(1, 'rgba(4,6,8,.8)'); x.fillStyle = g; x.fillRect(0, 860, 512, 276);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; nen.material.map = t;
-  /* hình đá thật về thì thay; tranh vẽ tay ở trên giữ chỗ lúc chờ và khi không tải được */ new THREE.TextureLoader().load('img/nen.webp', a => { a.colorSpace = THREE.SRGBColorSpace; nen.material.map = a; nen.material.needsUpdate = true; t.dispose(); }); }
+  /* hình đá thật về thì thay; tranh vẽ tay ở trên giữ chỗ lúc chờ và khi không tải được */ new THREE.TextureLoader().load('img/nen.webp', a => { a.colorSpace = THREE.SRGBColorSpace; nenDa = a; nen.material.map = a; nen.material.needsUpdate = true; t.dispose(); datNen(); }); nenDa = t; }
+/* màn chờ có cảnh riêng (quầy trái cây lúc hoàng hôn); vào ván trả lại nền đá để quả nổi rõ. Ảnh cắt giữa theo tỉ lệ tấm nền */
+var nenCho = null;      // var: khop() có thể chạy trước dòng này
+function datNen() { const cho = /(^| )(cho|hoc)-man( |$)/.test(document.body.className), m = cho && nenCho ? nenCho : nenDa;      /* tranh chờ neo mép trên màn hình */ nen.position.y = cho && nenCho ? tam.H - 555 + Math.max(0, 974 - tam.H) * .45 : 530; if (nen.material.map !== m) { nen.material.map = m; nen.material.needsUpdate = true; } }
+new THREE.TextureLoader().load('img/nen-cho.webp?v=1', a => { a.colorSpace = THREE.SRGBColorSpace; const k = (500 / 1110) / (a.image.width / a.image.height); if (k < 1) { a.repeat.x = k; a.offset.x = (1 - k) / 2; } else { a.repeat.y = 1 / k; a.offset.y = (1 - 1 / k) / 2; } nenCho = a; datNen(); });
+new MutationObserver(datNen).observe(document.body, {attributes: true, attributeFilter: ['class']});
 
 /* ---------- dải sáng (vệt chém, nhát phụ, sét) ---------- */
 export class Dai {

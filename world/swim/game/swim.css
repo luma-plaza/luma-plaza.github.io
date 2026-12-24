@@ -301,7 +301,7 @@ html body #overlay:not([hidden])~#tutBar{display:none}      /* tạm dừng gi�
 #stage::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(60% 34% at 50% 66%,transparent 30%,rgba(2,14,34,.55) 74%,rgba(2,10,26,.86));transition:opacity .25s;z-index:1}
 #stage.chet::after{opacity:1;transition:opacity 1.2s cubic-bezier(.3,0,.3,1)}
 /* màn chờ: cá thật ở nửa trên, chữ và nút dồn xuống dưới, nền chỉ tối ở chân */
-html body #stage.cho #overlay:not(#_):not(#_):not(#_):not(#_){background:linear-gradient(180deg,rgba(2,14,34,0) 0%,rgba(2,14,34,0) 40%,rgba(2,14,34,.62) 58%,rgba(2,10,26,.9) 100%)!important;place-items:end center;touch-action:pan-y}
+html body #stage.cho #overlay:not(#_):not(#_):not(#_):not(#_){background:linear-gradient(180deg,rgba(2,14,34,0) 0%,rgba(2,14,34,0) 34%,rgba(3,22,50,.74) 50%,rgba(3,20,48,.86) 64%,rgba(2,12,32,.94) 100%)!important;place-items:end center;touch-action:pan-y}
 html body #stage.cho #overlay>div{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px)/var(--k,1))!important;overflow:visible}
 .rdySwim{display:none}
 .caTen{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px}

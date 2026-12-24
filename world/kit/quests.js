@@ -86,7 +86,7 @@
     var ro = pj(store.getItem('lpRoeState')) || {}, rm = ro.man || {};
     out['roe.games'] = n(ro.games); out['roe.no'] = n(ro.no); out['roe.best'] = n(ro.best); out['roe.muc'] = n(ro.muc); out['roe.wins'] = n(ro.wins); out['roe.sao'] = Object.keys(rm).reduce(function (a, k) { return a + Math.min(3, n(rm[k])); }, 0);
     var bo = pj(store.getItem('lpBonbonState')) || {}; cheDo(out, b, w2, bo, sl, ro, rn);
-    var ex = expCua(out, bo, rn, ck, mine); out['plaza.exp'] = Object.keys(ex).reduce(function (a, k) { return a + ex[k]; }, 0); out['plaza.lv'] = capCua(out['plaza.exp']).lv;
+    var ex = expCua(out, bo, rn, ck, mine); Object.keys(ex).forEach(function (k) { out['khu.' + k] = ex[k]; });      /* từng khu: phố thắp đèn theo số này (pho/core/den.js) */ out['plaza.exp'] = Object.keys(ex).reduce(function (a, k) { return a + ex[k]; }, 0); out['plaza.lv'] = capCua(out['plaza.exp']).lv;
     out['plaza.games'] = [out['blocks.games'], out['swim.games'], out['reef.sold'] + kinds.length, ids.length, out['slice.games'], out['roe.games']].filter(function (x) { return x > 0; }).length;
     if (mine.pk === undefined) chuyen(store, out);
     return out;
@@ -190,9 +190,9 @@
     { id: 'a-ci7', g: 'plaza', k: 'plaza.ciM', n: 7, t: 'Điểm danh đủ 7 ngày trong một tháng', gold: 5 },
     { id: 'a-ci14', g: 'plaza', k: 'plaza.ciM', n: 14, t: 'Điểm danh đủ 14 ngày trong một tháng', gold: 5 },
     { id: 'a-ci21', g: 'plaza', k: 'plaza.ciM', n: 21, t: 'Điểm danh đủ 21 ngày trong một tháng', gold: 10 },
-    { id: 'a-lv5', g: 'plaza', k: 'plaza.lv', n: 5, t: 'Đạt cấp Plaza 5', gold: 5 },
-    { id: 'a-lv10', g: 'plaza', k: 'plaza.lv', n: 10, t: 'Đạt cấp Plaza 10', gold: 10 },
-    { id: 'a-lv20', g: 'plaza', k: 'plaza.lv', n: 20, t: 'Đạt cấp Plaza 20', gold: 20 },
+    { id: 'a-lv5', g: 'plaza', k: 'plaza.lv', n: 5, t: 'Đạt cấp 5', gold: 5 },
+    { id: 'a-lv10', g: 'plaza', k: 'plaza.lv', n: 10, t: 'Đạt cấp 10', gold: 10 },
+    { id: 'a-lv20', g: 'plaza', k: 'plaza.lv', n: 20, t: 'Đạt cấp 20', gold: 20 },
     { id: 'a-n1', g: 'bonbon', k: 'bonbon.lv', n: 1, t: 'Qua màn đầu tiên ở LUMA BONBON', gold: 2 },
     { id: 'a-n10', g: 'bonbon', k: 'bonbon.lv', n: 10, t: 'Qua 10 màn ở LUMA BONBON', gold: 5 },
     { id: 'a-n20', g: 'bonbon', k: 'bonbon.lv', n: 20, t: 'Qua 20 màn ở LUMA BONBON', gold: 10 },
@@ -245,10 +245,10 @@
     { id: 'a-ekn', g: 'roe', k: 'roe.kn', n: 100, t: 'Dùng kỹ năng cá 100 lần ở LUMA ROE', gold: 5 },
     { id: 'a-rgsao', g: 'reef', k: 'reef.ransao', n: 45, t: 'Đủ 45 sao Giữ Rạn ở LUMA REEF', gold: 20 },
     { id: 'a-rgdem', g: 'reef', k: 'reef.randem', n: 5, t: 'Trụ 5 phút ở Biển đêm của Giữ Rạn', gold: 5 },
-    { id: 'a-all7', g: 'plaza', k: 'plaza.games', n: 6, t: 'Chơi thử đủ 6 game của Plaza', gold: 5 },
-    { id: 'a-all5', g: 'plaza', k: 'plaza.games', n: 5, t: 'Chơi thử 5 game của Plaza', gold: 5 },
-    { id: 'a-fr1', g: 'plaza', k: 'plaza.friends', n: 1, t: 'Kết bạn với một người ở Plaza', gold: 2 },
-    { id: 'a-fr5', g: 'plaza', k: 'plaza.friends', n: 5, t: 'Có 5 người bạn ở Plaza', gold: 10 }
+    { id: 'a-all7', g: 'plaza', k: 'plaza.games', n: 6, t: 'Chơi thử đủ 6 game', gold: 5 },
+    { id: 'a-all5', g: 'plaza', k: 'plaza.games', n: 5, t: 'Chơi thử 5 game', gold: 5 },
+    { id: 'a-fr1', g: 'plaza', k: 'plaza.friends', n: 1, t: 'Kết bạn với một người', gold: 2 },
+    { id: 'a-fr5', g: 'plaza', k: 'plaza.friends', n: 5, t: 'Có 5 người bạn', gold: 10 }
   ];
 
   function dayNum(day) { var p = String(day).split('-'); return Math.floor(Date.UTC(+p[0], (+p[1] || 1) - 1, +p[2] || 1) / 864e5); }

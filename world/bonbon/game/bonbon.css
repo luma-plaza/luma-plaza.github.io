@@ -10,6 +10,8 @@ body{--gold:#fbc543;--amber:#ffe3a0;--dim:#d9b9a8;--tsh:0 1px 2px #000,0 2px 8px
   background:linear-gradient(rgba(12,2,6,.72),rgba(12,2,6,.28) 22%,rgba(12,2,6,.1) 45%,rgba(12,2,6,.3) 78%,rgba(12,2,6,.78)),url(../img/bg.webp?v=2) center/cover,radial-gradient(120% 70% at 50% 38%,#5a1a2a 0%,#2c0a14 55%,#12040a 100%);box-shadow:0 0 65px #000c}
 /* nền theo gian của chương: hai mép là đồ đạc của gian, giữa có quầng sáng đúng tông */
 #stage[data-gian]{--tong:120,26,40;background:linear-gradient(rgba(6,1,4,.5),transparent 16%,transparent 78%,rgba(6,1,4,.7)),radial-gradient(62% 24% at 50% 17%,rgba(var(--tong),.55),transparent),var(--gian) center/cover,#0a0206}
+/* chương đầu: đúng ô cửa nhìn ra phố hoàng hôn của màn chờ, để vào ván không đổi hẳn sang chỗ khác */
+#stage[data-gian="0"]{background:linear-gradient(rgba(40,10,6,.42),rgba(40,10,6,.12) 14%,rgba(30,8,5,.3) 34%,rgba(26,6,4,.5) 48%,rgba(20,4,4,.62)),url(../img/cho.webp?v=1) 50% 0/520px auto no-repeat,#2c0c03}
 #stage[data-gian="1"]{--tong:24,70,120}#stage[data-gian="2"]{--tong:118,58,22}#stage[data-gian="3"]{--tong:78,34,120}
 #stage::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.25;
   background:repeating-linear-gradient(135deg,transparent 0 26px,rgba(251,197,67,.035) 26px 27px)}
@@ -368,3 +370,8 @@ svg{display:block}
 
 .kDau small{max-width:400px;text-align:center}
 .bbOvl:has(.bepDs) .acts{margin-top:auto}
+/* nút lùi chỉ còn mũi tên, vùng chạm đủ 48px */
+html body :is(.bbTop,.lvTop) a.bxBack{min-width:48px;min-height:44px;justify-content:center}
+html body :is(.bbTop,.lvTop) a.bxBack span:not(#_):not(#__):not(#___):not(#____):not(#_____){display:none!important}
+/* cảnh riêng của màn chờ (chọn chế độ): tiệm kẹo có cửa sổ nhìn ra phố chiều */
+.bbOvl.lvMode.cheDo{background:linear-gradient(180deg,rgba(26,8,6,.5),rgba(26,8,6,.1) 11%,rgba(26,8,6,.34) 25%,rgba(26,8,6,.68) 40%,rgba(22,6,6,.74) 84%,rgba(22,6,6,.55)),url(../img/cho.webp?v=1) 50% 0/500px auto no-repeat,#2c0c03}

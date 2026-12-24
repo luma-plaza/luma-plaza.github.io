@@ -8,7 +8,7 @@ import { Dan, MH, VL, khiCo } from 'swim/mo-hinh';
 const stage = $('stage'), cv = $('cv');
 let renderer;
 try { renderer = new THREE.WebGLRenderer({canvas: cv, antialias: true, powerPreference: 'high-performance'}); }
-catch (e) { document.body.insertAdjacentHTML('beforeend', '<p style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px">Máy này chưa hỗ trợ 3D (WebGL).<br><a href="../index.html" style="color:#ffe69a">Về Plaza</a></p>'); throw e; }
+catch (e) { document.body.insertAdjacentHTML('beforeend', '<p style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px">Máy này chưa hỗ trợ 3D (WebGL).<br><a href="../index.html" style="color:#ffe69a">Về sảnh</a></p>'); throw e; }
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
 const FOG_NEAR = new THREE.Color(0x1e8fc0), FOG_MID = new THREE.Color(0x0b3a78), FOG_DEEP = new THREE.Color(0x031428), fogCol = new THREE.Color();

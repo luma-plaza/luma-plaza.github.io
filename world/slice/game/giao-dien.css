@@ -79,3 +79,8 @@
 @media (prefers-reduced-motion:reduce){.slModes button svg{transition:none}}
 /* kết quả và hướng dẫn: thanh trên của ván (nút lùi, điểm, tim) ẩn hẳn, khỏi lặp điểm và khỏi có nút bấm không được */
 #stage:has(> #overlay:is(.het,.hoc):not([hidden])) .slTop,#stage:has(> #overlay:is(.het,.hoc):not([hidden])) .slPhep{visibility:hidden}
+
+/* màn chờ trên tranh quầy trái cây: tối nhẹ sau mái hiên (nút lùi) và sau hàng chế độ, chữ; khoảng quả bay giữ nguyên */
+#overlay.cho{background:linear-gradient(180deg,rgba(40,8,6,.38),rgba(40,8,6,0) 11%,rgba(34,14,4,0) 40%,rgba(34,14,4,.46) 49%,rgba(34,14,4,.5) 82%,rgba(34,14,4,.2))}
+.slVe svg{filter:drop-shadow(0 1px 2px #000) drop-shadow(0 0 6px #000a)}
+#stage #overlay.cho .slModes button[aria-pressed=false]:not(#_#_#_#_#_#_#_){color:#dccfb6}

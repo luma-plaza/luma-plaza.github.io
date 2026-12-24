@@ -253,7 +253,7 @@
   const tuanInt = () => { const d = new Date(today() + 'T00:00:00Z'); return parseInt(new Date(d - (d.getUTCDay() + 6) % 7 * 864e5).toISOString().slice(0, 10).replace(/-/g, ''), 10); };      // thứ Hai của tuần này
   // ---------- Bảng điểm (#boardOvl): bạn bè và mình, thiết kế ở docs/superpowers/specs/2026-12-23-bang-diem-design.md ----------
   const BOARDS = {
-    plaza: ['Plaza', 'plaza', [['lv', 'Cấp Plaza']]],
+    plaza: ['World', 'plaza', [['lv', 'Cấp']]],
     blocks: ['Blocks', 'blocks', [['bb', 'Kỷ lục'], ['bd', 'Hôm nay'], ['bs', 'Sprint'], ['bu', 'Ultra']]],
     swim: ['Swim', 'swim', [['sb', 'Kỷ lục'], ['sd', 'Hôm nay'], ['nr', 'Nước rút'], ['sn', 'Săn ngọc'], ['sh', 'Hành trình']]],
     bonbon: ['Bonbon', 'bonbon', [['hd', 'Hôm nay'], ['ht', 'Tiệm tuần'], ['gv', 'Giờ vàng'], ['hs', 'Hầm'], ['dt', 'Đấu bếp']]],
@@ -408,7 +408,7 @@
     if (el) { el.hidden = !n; el.textContent = n; }
   }
   const GAME_PING = [['blocks', 'Blocks'], ['reef', 'Reef'], ['swim', 'Swim'], ['bonbon', 'Bonbon'], ['slice', 'Slice'], ['roe', 'Roe']];
-  const GAME_NAME2 = { blocks: 'LUMA BLOCKS', reef: 'LUMA REEF', swim: 'LUMA SWIM', bonbon: 'LUMA BONBON', slice: 'LUMA SLICE', roe: 'LUMA ROE' };
+  const GAME_NAME2 = { blocks: 'LUMA BLOCKS', reef: 'LUMA REEF', swim: 'LUMA SWIM', bonbon: 'LUMA BONBON', slice: 'LUMA SLICE', roe: 'LUMA ROE', pho: 'Phố LUMA' };
   // thời gian trôi qua: "vừa xong", "5 phút trước", "3 giờ trước", "2 ngày trước"
   const askUnfriend = name => LumaConfirm.ask({ kicker: 'BẠN BÈ', title: 'Hủy kết bạn với ' + name + '?', lines: ['Hai bên sẽ không còn thấy nhau trong danh sách.'], okText: 'HỦY KẾT BẠN', cancelText: 'GIỮ LẠI', giu: true });
   function ago(t) {
@@ -468,7 +468,7 @@
         ${stat('cube', 'LUMA REEF', 'Cấp ' + n('rl'), 'bán ' + n('rs') + ' cá')}
         ${stat('cube', 'LUMA BONBON', C.fmt(s.gv | 0), 'Hầm sâu ' + n('hs') + ' m · thắng ' + n('dt') + ' trận Đấu bếp')}
         ${stat('slice', 'LUMA SLICE', C.fmt(s.lb | 0), 'xa nhất đợt ' + n('lw'))}
-        ${stat('fish', 'LUMA ROE', C.fmt(s.rb | 0), n('ro') + ' sao Giải đố')}</details>` : '<p class="frEmpty">Bạn này cần mở Plaza bản mới nhất một lần để có thông số.</p>'}
+        ${stat('fish', 'LUMA ROE', C.fmt(s.rb | 0), n('ro') + ' sao Giải đố')}</details>` : '<p class="frEmpty">Bạn này cần mở LUMA World bản mới nhất một lần để có thông số.</p>'}
       <details class="frAcc"><summary>${ic('home')}<b>Tài khoản</b></summary>
         <div class="stRow"><b>Mã bạn</b><span>${esc(fmtCode(f.code))}</span></div>
         ${since ? `<div class="stRow"><b>Bạn từ</b><span>${since}</span></div>` : ''}
@@ -508,15 +508,15 @@
     if ((frData.inv || []).length) {
       h += '<div class="dsec"><span>Lời mời chơi</span></div>' + frData.inv.map(i => {
         const fr = (frData.friends || []).find(x => x.code === i.from);
-        return row({ code: i.from, name: i.name, lv: (fr && fr.lv) || 1, fr: fr && fr.fr, cd: fr && fr.cd, tt: fr && fr.tt, av: i.av || (fr && fr.av), st: `<em class="frOn">${i.dc ? 'mời đấu Blocks 1-1' : 'mời chơi ' + GAME_NAME2[i.game]}</em>` },
-          `<button class="gold" data-a="gogame" data-g="${esc(i.game)}" data-dc="${esc(i.dc || '')}">${i.dc ? 'Vào' : 'Chơi'}</button><button class="frX" data-a="dis" aria-label="Bỏ qua">×</button>`);
+        return row({ code: i.from, name: i.name, lv: (fr && fr.lv) || 1, fr: fr && fr.fr, cd: fr && fr.cd, tt: fr && fr.tt, av: i.av || (fr && fr.av), st: `<em class="frOn">${i.dc ? 'mời đấu Blocks 1-1' : i.game === 'pho' ? 'rủ đi phố cùng' : 'mời chơi ' + GAME_NAME2[i.game]}</em>` },
+          `<button class="gold" data-a="gogame" data-g="${esc(i.game)}" data-dc="${esc(i.dc || '')}">${i.dc ? 'Vào' : i.game === 'pho' ? 'Đi' : 'Chơi'}</button><button class="frX" data-a="dis" aria-label="Bỏ qua">×</button>`);
       }).join('');
     }
     if ((frData.reqIn || []).length) {
       h += '<div class="dsec"><span>Lời kết bạn</span></div>' + frData.reqIn.map(r => row(r, `<button class="gold" data-a="ok">Đồng ý</button><button class="frEye" data-a="xau" aria-label="Báo xấu, chặn" data-tip="Báo xấu, chặn">${co}</button><button class="frX" data-a="no" aria-label="Từ chối">×</button>`)).join('');
     }
     const friends = (frData.friends || []).slice().sort((a, b) => (b.u ? 1 : 0) - (a.u ? 1 : 0));   // có tin chưa đọc lên đầu
-    h += `<div class="dsec"><span>Bạn bè Plaza</span><small>${friends.length} người</small></div>`;
+    h += `<div class="dsec"><span>Bạn bè</span><small>${friends.length} người</small></div>`;
     h += friends.length
       ? friends.map(f => row(Object.assign({ st: status(f) }, f), watchBtn(f) + chatBtn(f))).join('')
       : '<img class="frTrong" src="img/ban-be.webp" alt=""><p class="frEmpty">Chưa có bạn nào. Gửi mã của bạn, hoặc nhập mã của họ ở trên.</p>';
@@ -540,9 +540,9 @@
       const c = b.closest('.frRow').dataset.c, a = b.dataset.a;
       if (a === 'chat') openFriendChat(c);
       else if (a === 'watch') FL.watch(friends.find(f => f.code === c));
-      else if (a === 'gogame') { await Promise.race([frCall('dismiss', { from: c }), new Promise(r => setTimeout(r, 800))]); go(GAME_GO[b.dataset.g] + (b.dataset.dc ? '?dau=' + encodeURIComponent(b.dataset.dc) : '')); }
+      else if (a === 'gogame') { await Promise.race([frCall('dismiss', { from: c }), new Promise(r => setTimeout(r, 800))]); go(b.dataset.g === 'pho' ? 'pho/index.html?ban=' + encodeURIComponent(c) : GAME_GO[b.dataset.g] + (b.dataset.dc ? '?dau=' + encodeURIComponent(b.dataset.dc) : '')); }
       else if (a === 'dis') await frCall('dismiss', { from: c });
-      else if (a === 'ok') { b.disabled = true; const r = await frCall('accept', { from: c }); if (r && r.err) toast(r.err); else { toast('Đã thành bạn bè Plaza.'); frPoll(true); } }
+      else if (a === 'ok') { b.disabled = true; const r = await frCall('accept', { from: c }); if (r && r.err) toast(r.err); else { toast('Đã thành bạn bè.'); frPoll(true); } }
       else if (a === 'no') await frCall('decline', { from: c });
       else if (a === 'xau') { const q = frData.reqIn.find(r => r.code === c); if (q) await LumaBaoXau.banBe({ call: frCall, toast, code: c, ten: q.name, chan: true }); }
       else if (a === 'mochan') { b.disabled = true; const r = await frCall('mochan', { who: c }); toast(!r || r.err ? r && r.err || 'Chưa nối được máy chủ, thử lại nhé.' : 'Đã bỏ chặn.'); b.disabled = false; }
@@ -1424,7 +1424,7 @@
     $('frAddB').disabled = false;
     if (!r) toast('Chưa nối được máy chủ bạn bè.');
     else if (r.err) toast(r.err);
-    else { $('frIn').value = ''; toast((r.friends || []).some(f => f.code === c) ? 'Đã thành bạn bè Plaza.' : 'Đã gửi lời kết bạn.'); frPoll(true); }
+    else { $('frIn').value = ''; toast((r.friends || []).some(f => f.code === c) ? 'Đã thành bạn bè.' : 'Đã gửi lời kết bạn.'); frPoll(true); }
   };
   $('frAddB').onclick = doAddFriend;
   $('frIn').onkeydown = e => { if (e.key === 'Enter') doAddFriend(); };

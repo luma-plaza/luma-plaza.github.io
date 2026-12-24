@@ -57,7 +57,7 @@
 
   // ---------- nạp ----------
   const han = setTimeout(() => { if (!may) bo(); }, 15000);
-  import('../sanh/sanh.js?v=2').then(m => m.moSanh({ cv, nhe: window.LumaGfx && LumaGfx.tier() === 'nhe', yen: () => document.body.classList.contains('calm') || matchMedia('(prefers-reduced-motion:reduce)').matches,
+  import('../sanh/sanh.js?v=3').then(m => m.moSanh({ cv, nhe: window.LumaGfx && LumaGfx.tier() === 'nhe', yen: () => document.body.classList.contains('calm') || matchMedia('(prefers-reduced-motion:reduce)').matches,
     dang: () => !L.hidden && !H.hidden && !document.hidden && !document.querySelector('.modal.on'),      // bảng mở lên thì mờ kín phía sau: khỏi vẽ, đỡ nóng máy
     khiNhan: ds => { for (const b of tg.children) { const v = ds[b.dataset.st], r = b.offsetWidth / 2 + 4; b.style.transform = `translate(${Math.max(r, Math.min(450 - r, v[0])).toFixed(1)}px,${v[1].toFixed(1)}px) translate(-50%,-50%)`; } },
     khiXong: a => {

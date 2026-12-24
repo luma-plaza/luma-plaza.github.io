@@ -98,7 +98,7 @@
     { id: 'av-s5', slot: 'avatar', tier: 3, name: 'Thuyền trưởng', gold: 300, ra: '2026-12-23', desc: 'Áo hải quân xanh đậm, khuy vàng.' },
     { id: 'av-s6', slot: 'avatar', tier: 4, name: 'Nữ hoàng dạ tiệc', gold: 650, ra: '2026-12-23', desc: 'Váy rượu vang, vương miện mảnh và ngọc trai.' },
 
-    { id: 'nhac-plaza', slot: 'music', tier: 1, name: 'Nhạc Plaza', gold: 0, desc: 'Bài quen thuộc của sảnh.', file: 'audio/bgm-plaza.m4a' },
+    { id: 'nhac-plaza', slot: 'music', tier: 1, name: 'Nhạc LUMA World', gold: 0, desc: 'Bài quen thuộc của sảnh.', file: 'audio/bgm-plaza.m4a' },
     { id: 'nhac-card', slot: 'music', tier: 1, name: 'Đĩa LUMA CARD', gold: 40, ra: '2026-12-22', desc: 'Nhạc bàn bài, nghe ngay ở sảnh.', file: 'poker/audio/bgm-card.m4a' },
     { id: 'nhac-blocks', slot: 'music', tier: 1, name: 'Đĩa LUMA BLOCKS', gold: 40, ra: '2026-12-22', desc: 'Nhạc chờ của LUMA BLOCKS.', file: 'blocks/audio/bgm-sanh.m4a' },
     { id: 'nhac-bonbon', slot: 'music', tier: 1, name: 'Đĩa LUMA BONBON', gold: 40, ra: '2026-12-22', desc: 'Nhạc bản đồ của LUMA BONBON.', file: 'bonbon/audio/bgm-ban-do.m4a' },

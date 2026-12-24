@@ -1,0 +1,42 @@
+/* ============================================================================
+   LUMA WORLD — tông Hoàng hôn (24/12/2026, docs/KE-HOACH-WORLD-NANG-CAP.md). Nạp SAU CÙNG ở mọi trang của World, Card không nạp.
+   Chỉ đổi MÀU của lớp chung (kit/look.css, kit/aaa.css): nền gần đen thành tím mận ấm, bóng chữ đen thành bóng mận. Không đổi bố cục.
+   Số lần lặp #_ trong :not() là để thắng độ ưu tiên của hai tệp kia.
+   ========================================================================== */
+:root{--hh-man:#4a1f52;--hh-dam:52,22,74;--hh-am:98,44,104;
+  --aaa-sh:0 1px 2px #4a1f52,0 0 3px rgba(74,31,82,.9),0 2px 9px rgba(52,22,74,.75);
+  --aaa-scrim-r:radial-gradient(closest-side ellipse at 50% 50%,rgba(52,22,74,.72) 0%,rgba(52,22,74,.46) 58%,transparent 100%);
+  --aaa-scrim-l:radial-gradient(ellipse 100% 100% at 0% 50%,rgba(52,22,74,.72) 0%,rgba(52,22,74,.44) 55%,transparent 100%);
+  --aaa-scrim-rt:radial-gradient(ellipse 100% 100% at 100% 50%,rgba(52,22,74,.72) 0%,rgba(52,22,74,.44) 55%,transparent 100%)}
+
+/* 1. Bảng nổi và hộp hỏi */
+html body #stage .ovl:not(#_#_#_#_#_),html body :is(#options,#fishDetail):not(#_#_#_#_#_),html body #stage .ov:not(#guess):not(#meEdit):not(#_#_#_#_#_),html body .modal:not(#_#_#_#_#_){
+  background:linear-gradient(180deg,rgba(70,42,112,.84),rgba(92,38,92,.86) 55%,rgba(66,26,78,.92))!important}
+html body #stage .ovl:not(#_#_#_#_#_) > :is(.panel,.cbox,.box),html body .modal .box:not(#_#_#_#_#_){
+  background:none!important}
+html body :is(.cfm,.ovl) select:not(#_#_#_#_#_){background-color:#6b3478!important;border-color:#ffd98a!important;color:#fff4d8!important}
+html body #stage .cfm:not(#_#_#_#_#_),html body .cfm:not(#_#_#_#_#_){background:radial-gradient(90% 60% at 50% 50%,rgba(var(--hh-dam),.82),rgba(var(--hh-am),.74))!important}
+html body #stage > .panel:not(#_#_#_#_#_){background:linear-gradient(180deg,rgba(var(--hh-dam),0),rgba(var(--hh-dam),.76) 30px,rgba(var(--hh-dam),.76) calc(100% - 30px),rgba(var(--hh-dam),0))!important}
+html.lk-behind #stage > :is(#lobby,.reef,.bbMain,main){filter:blur(7px) brightness(.8) saturate(.95)}
+html:is(.lk-behind,.lk-cfm) #stage{box-shadow:0 0 0 200vmax rgba(var(--hh-dam),.72)}
+html body .lkRw:not(#_){background:radial-gradient(70% 46% at 50% 44%,color-mix(in oklab,var(--c) 30%,rgba(112,52,120,.97)),rgba(66,28,88,.985))}
+html body #lpBang{background:rgba(var(--hh-dam),.62)!important}
+
+/* 2. Sảnh 2D */
+#stageWrap{background:#8a5a8c}#stageWrap::before{filter:blur(26px) brightness(.8)}
+#stage{box-shadow:0 0 60px rgba(74,31,82,.5)}
+#lobby::before{background:linear-gradient(180deg,rgba(var(--hh-dam),.55) 0,rgba(var(--hh-dam),.42) 19%,rgba(var(--hh-dam),.08) 30%,rgba(var(--hh-dam),.06) 60%,rgba(var(--hh-dam),.5) 100%)}
+html body .ltop:not(#_#_){background:linear-gradient(180deg,rgba(var(--hh-dam),.62),transparent)!important;box-shadow:none!important}
+html body #stage #ltabs:not(#_#_){background:linear-gradient(0deg,rgba(var(--hh-dam),.72),transparent)!important}
+
+/* 3. Sảnh 3D */
+#wrap #top{background:linear-gradient(180deg,rgba(var(--hh-dam),.66),rgba(var(--hh-am),.34) 62%,transparent);box-shadow:none;backdrop-filter:none}
+#wrap #bottom{background:linear-gradient(0deg,rgba(var(--hh-dam),.34),transparent)!important}
+#wrap .cur{background:none!important;border-color:transparent;box-shadow:none}
+#wrap .tag .gem::before{background:linear-gradient(160deg,rgba(142,72,150,.94),rgba(84,36,104,.96));border-color:#ffd98a;box-shadow:0 0 10px rgba(255,214,130,.5),0 3px 8px rgba(74,31,82,.5)}
+#wrap .tag b{text-shadow:0 1px 2px #4a1f52,0 0 4px #4a1f52,0 0 12px rgba(74,31,82,.9)}
+#wrap .tag b::after{background:linear-gradient(90deg,transparent,#ffd98a,transparent)}
+#wrap .tag.on .gem::before{background:linear-gradient(160deg,#fff0b0,#f2b843);box-shadow:0 0 20px #f2bb48,0 0 6px #fff4c8}
+#wrap .who .xp{background:rgba(var(--hh-dam),.55)}
+#wrap :is(.dot,.tag .dot){box-shadow:0 0 0 2px var(--hh-man)}
+body.hasBar #webBar{background:linear-gradient(180deg,#6d3478,#4a1f52)}

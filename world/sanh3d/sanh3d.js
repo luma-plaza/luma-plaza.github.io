@@ -17,22 +17,23 @@ const SLOW = Number(Q.get('slow')) || 1;           // ?slow=6: làm chậm để
 const RW = 7.8, Z_BACK = -9.1, Z_FRONT = 9.0, CH = 9.0;                   // phòng rộng rãi hơn (7.8m) cho 9 khu thoáng đẹp
 const CAM_POS = new THREE.Vector3(0, 10.2, 12.6), CAM_LOOK = new THREE.Vector3(0, .5, -2.4), BASE_FOV = 57;
 const STATIONS = [
-  {id: 'pho',      name: 'PHỐ LUMA',           tag: 'Phố đêm · dạo chơi, câu cá',     live: true,  url: '../pho/index.html',    fx: 'town',  fade: '#140c2a', x: 0,     z: -1.7, to: [0, 9]},
+  {id: 'pho',      name: 'PHỐ LUMA',           tag: 'Dạo chơi, câu cá, mua đồ',     live: true,  url: '../pho/index.html',    fx: 'town',  fade: '#c79ae0', x: 0,     z: -1.7, to: [0, 9]},
   {id: 'reef',     name: 'LUMA REEF',          tag: 'Hồ cá VIP · săn biến dị',        live: true,  url: '../fish/index.html',   fx: 'glass', fade: '#2a9fd0', x: -2.55, z: -5.4, to: [.6, 9]},
-  {id: 'blocks',   name: 'LUMA BLOCKS',        tag: 'Xếp hình kiếm Vàng',             live: true,  url: '../blocks/index.html', fx: 'screen',fade: '#6b2fc0', x: 2.55,  z: -5.4, to: [-.6, 9]},
-  {id: 'runner',   name: 'LUMA SWIM',          tag: 'Bơi vô tận dưới nước · né lưới', live: true,  url: '../swim/index.html',   fx: 'dive',  fade: '#0b5f8a', x: 0,     z: -8.3, to: [0, 9]},
-  {id: 'shop',     name: 'SHOP PLAZA',         tag: 'Khung ảnh đại diện, trả bằng Vàng', live: false, panel: 'shop',         fx: 'near',  fade: '#f2bb48', x: 2.45,  z: 2.4,  to: [-1.5, 9], note: 'Mở Shop Plaza'},
-  {id: 'daily',    name: 'ĐIỂM DANH',          tag: 'Điểm danh tháng nhận Vàng',      live: false, panel: 'checkin',        fx: 'near',  fade: '#f2bb48', x: 3.3,   z: -2.1, to: [-2.2, 3.4], note: 'Mở Điểm danh (trong Plaza)'},
-  {id: 'friends',  name: 'BẠN BÈ',             tag: 'Mời bạn, kết bạn',               live: false, panel: 'friends',        fx: 'near',  fade: '#c05a7a', x: -2.45, z: 2.4,  to: [1.5, 9], note: 'Mở Bạn bè (trong Plaza)'},
-  {id: 'events',   name: 'NHIỆM VỤ',           tag: 'Kiếm Vàng từ mọi game',           live: false, panel: 'events',         fx: 'near',  fade: '#e85d75', x: -2.85, z: -1.4, to: [2.5, 4.0], note: 'Mở Sự kiện (trong Plaza)'},
-  {id: 'lucky',    name: 'VÒNG QUAY',          tag: 'Vòng quay & Rương may mắn',      live: false, panel: 'lucky',          fx: 'near',  fade: '#f2bb48', x: -1.55, z: 5.7,  to: [.6, 12], note: 'Mở Vòng quay & Rương (trong Plaza)'},
-  {id: 'settings', name: 'CÀI ĐẶT',            tag: 'Âm thanh, tài khoản, góp ý',     live: false, panel: 'settings',       fx: 'near',  fade: '#f2bb48', x: 2.1,   z: 5.35,  to: [-.8, 11], note: 'Mở Cài đặt (trong Plaza)'},
-  {id: 'bonbon',   name: 'LUMA BONBON',        tag: 'Ghép kẹo sô-cô-la · 80 màn',      live: true,  url: '../bonbon/index.html', fx: 'rise',  fade: '#5a1a2a', x: 0,     z: -8.55, to: [0, 9], y: 4.75},   // đèn chùm treo trên cổng BƠI; y = độ cao tâm vật
-  {id: 'board',    name: 'BẢNG ĐIỂM',          tag: 'So điểm với bạn bè',              live: false, panel: 'board',          fx: 'near',  fade: '#f2bb48', x: .42,   z: 5.5,  to: [.1, 12], note: 'Mở Bảng điểm (trong Plaza)'},
-  {id: 'slice',    name: 'LUMA SLICE',         tag: 'Chém quả · Vô tận, 60 giây',      live: true,  url: '../slice/index.html',  fx: 'chem',  fade: '#2a1408', x: -.72,  z: 3.0, to: [-.1, 12]},
-  {id: 'roe',      name: 'LUMA ROE',           tag: 'Bắn trứng cá · biển sâu',        live: true,  url: '../roe/index.html',    fx: 'dive',  fade: '#0a4a5c', x: .68,   z: 2.45,  to: [.2, 9]}   // tổ san hô đầy trứng phát sáng, trước phố thu nhỏ
+  {id: 'blocks',   name: 'LUMA BLOCKS',        tag: 'Xếp hình kiếm Vàng',             live: true,  url: '../blocks/index.html', fx: 'screen',fade: '#6b2fc0', x: 2.55,  z: -5.4, to: [-.6, 9], an: 1},
+  {id: 'runner',   name: 'LUMA SWIM',          tag: 'Bơi vô tận dưới nước · né lưới', live: true,  url: '../swim/index.html',   fx: 'dive',  fade: '#0b5f8a', x: 0,     z: -8.3, to: [0, 9], an: 1},
+  {id: 'shop',     name: 'SHOP',         tag: 'Khung ảnh đại diện, trả bằng Vàng', live: false, panel: 'shop',         fx: 'near',  fade: '#f2bb48', x: 2.45,  z: 2.4,  to: [-1.5, 9], note: 'Mở Shop', an: 1},
+  {id: 'daily',    name: 'ĐIỂM DANH',          tag: 'Điểm danh tháng nhận Vàng',      live: false, panel: 'checkin',        fx: 'near',  fade: '#f2bb48', x: 2.75,  z: -5.2, to: [.4, 9], note: 'Mở Điểm danh', an: 1},
+  {id: 'friends',  name: 'BẠN BÈ',             tag: 'Mời bạn, kết bạn',               live: false, panel: 'friends',        fx: 'near',  fade: '#c05a7a', x: -2.45, z: 2.4,  to: [1.5, 9], note: 'Mở Bạn bè'},
+  {id: 'events',   name: 'LỄ TÂN',             tag: 'Nhiệm vụ, quà mỗi ngày',           live: false, panel: 'events',         fx: 'near',  fade: '#e85d75', x: 0,     z: -7.7, to: [0, 9], note: 'Mở Sự kiện'},
+  {id: 'lucky',    name: 'VÒNG QUAY',          tag: 'Vòng quay & Rương may mắn',      live: false, panel: 'lucky',          fx: 'near',  fade: '#f2bb48', x: 2.3,   z: 2.5,  to: [-.8, 11], note: 'Mở Vòng quay & Rương'},
+  {id: 'settings', name: 'CÀI ĐẶT',            tag: 'Âm thanh, tài khoản, góp ý',     live: false, panel: 'settings',       fx: 'near',  fade: '#f2bb48', x: 2.1,   z: 5.35,  to: [-.8, 11], note: 'Mở Cài đặt', an: 1},
+  {id: 'bonbon',   name: 'LUMA BONBON',        tag: 'Ghép kẹo sô-cô-la · 80 màn',      live: true,  url: '../bonbon/index.html', fx: 'rise',  fade: '#5a1a2a', x: 0,     z: -8.55, to: [0, 9], y: 4.75, an: 2},   // đèn chùm treo trên cổng BƠI; y = độ cao tâm vật
+  {id: 'board',    name: 'BẢNG ĐIỂM',          tag: 'So điểm với bạn bè',              live: false, panel: 'board',          fx: 'near',  fade: '#f2bb48', x: 0,     z: 5.0,  to: [0, 12], note: 'Mở Bảng điểm'},
+  {id: 'slice',    name: 'LUMA SLICE',         tag: 'Chém quả · Vô tận, 60 giây',      live: true,  url: '../slice/index.html',  fx: 'chem',  fade: '#2a1408', x: -.72,  z: 3.0, to: [-.1, 12], an: 1},
+  {id: 'roe',      name: 'LUMA ROE',           tag: 'Bắn trứng cá · biển sâu',        live: true,  url: '../roe/index.html',    fx: 'dive',  fade: '#0a4a5c', x: .68,   z: 2.45,  to: [.2, 9], an: 1}   // tổ san hô đầy trứng phát sáng, trước phố thu nhỏ
 ];
-const N = STATIONS.length;
+/* an: game và cửa hiệu đã có nhà riêng ngoài phố nên trong khách sạn không còn chỗ chạm (2: giữ đồ vật làm đèn). Vẫn khai để các chỗ khác tra được tên, đường dẫn. */
+const HIEN = STATIONS.filter(s => !s.an), N = STATIONS.length;
 STATIONS.forEach(s => {
   s.pos = new THREE.Vector3(s.x, 0, s.z);
   const f = new THREE.Vector3(s.to[0] - s.x, 0, s.to[1] - s.z).normalize();    // hướng mặt trước (về phía người xem)
@@ -46,7 +47,7 @@ catch (e) { $('nogl').style.display = 'grid'; setTimeout(() => location.replace(
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0c0408);
+scene.background = new THREE.Color(0x8a5a8c);
 const camera = new THREE.PerspectiveCamera(BASE_FOV, .5, .1, 80);
 
 const M = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({color: c, roughness: .6, metalness: .1}, o));
@@ -81,7 +82,7 @@ for (let k = 0; k < 6; k++) for (const sx of [-1, 1]) {         // đèn tườn
 scene.add(new THREE.HemisphereLight(0xffe2c0, 0x4a1a28, 1.3));
 const spot = new THREE.SpotLight(0xffe2a8, 90, 12, .6, .6, 1.4);
 spot.position.set(STATIONS[0].x, 4.6, STATIONS[0].z); spot.target.position.set(STATIONS[0].x, .9, STATIONS[0].z); scene.add(spot, spot.target);
-STATIONS.slice(1).filter(s => !s.y).forEach(s => { const l = new THREE.PointLight(0xffc98a, 10, 7, 1.5); l.position.set(s.x, 2.8, s.z).addScaledVector(s.face, 1.2); scene.add(l); });
+HIEN.slice(1).filter(s => !s.y).forEach(s => { const l = new THREE.PointLight(0xffc98a, 10, 7, 1.5); l.position.set(s.x, 2.8, s.z).addScaledVector(s.face, 1.2); scene.add(l); });
 
 /* ---------- các vật thể từng khu (khối đơn giản; mặt trước = +z cục bộ) ---------- */
 const stationObjs = [], fishes = [], glowRings = [];
@@ -382,7 +383,7 @@ const bakedBy = {};
     t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   });
   updateLoader();
-  const choTai = Promise.all([loadTex('./room/bake_shell.webp?v=91', 'tS'), CU ? null : import('./phong.js?v=13').catch(e => { console.warn('Không nạp được phong.js, dùng phòng cũ', e); return null; })]);      // tải song song với mô hình
+  const choTai = Promise.all([loadTex('./room/bake_shell.webp?v=91', 'tS'), CU ? null : import('./phong.js?v=16').catch(e => { console.warn('Không nạp được phong.js, dùng phòng cũ', e); return null; })]);      // tải song song với mô hình
   new GLTFLoader().load('./room/room.glb?v=91', gltf => {
     performance.mark('s3-glb'); ldState.glb = 1; updateLoader();
     choTai.then(async ([tS, mau]) => {
@@ -406,7 +407,7 @@ const bakedBy = {};
       if (mau) {
         if (Q.get('beca') === 'mau') beMau = mau.MAU; const beCa = docBeCa(); beKhoa = JSON.stringify(beCa); const t0 = performance.now(); phong = await mau.dungPhong({renderer, scene, camera, STATIONS, room: gltf.scene, stationObjs, giuLai: [blocksScr, dailyScr], dong: {fishes, bonbonChand, gearSpin, luckyWheel, eventsStar}, motes, RW, Z_BACK, Z_FRONT, be: boBe(), beCa}); if (Q.has('fps')) console.info('dung phong ' + Math.round(performance.now() - t0) + ' ms: ' + phong.moc.join(' · '));
         phong.noiThat(boNoiThat()); datThu(); lamMoiBe();
-        try { bien = (await import('./bien-hieu.js?v=3')).dungBien({scene, env: phong.env, giau: phong.giau, Z_BACK}); datBien(); } catch (e) { console.warn('Không nạp được bien-hieu.js', e); }
+        try { bien = (await import('./bien-hieu.js?v=5')).dungBien({scene, env: phong.env, giau: phong.giau, Z_BACK}); datBien(); } catch (e) { console.warn('Không nạp được bien-hieu.js', e); }
         document.body.classList.add('dem'); Object.assign(TAGS, TAGS_DEM); refreshTags(); drawBlocksScreen(0);
       }
       document.body.classList.add('baked');
@@ -436,10 +437,10 @@ const motes = (() => {
 })();
 
 /* ---------- chọn bằng ngón tay / chuột ---------- */
-const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), tmp = v3();
+const chamDuoc = stationObjs.filter(g => HIEN.some(s => s.id === g.userData.id)), ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), tmp = v3();
 function trenNhan(x, y) {
   let gan = null, gd = 1e9;                                    // đang chạm lên nhãn = đúng khu đó (nhãn nằm trên vật thể, chỗ sát mép màn hình bị kẹp vẫn trúng); hai nhãn sát nhau thì lấy cái gần ngón tay hơn
-  for (const k of STATIONS) { const e = tagEls[k.id], t = (phong ? e.firstChild : e).getBoundingClientRect(), le = phong ? Math.max(0, 22 - t.width / 2) : 0;   // phòng đêm giấu chữ nên chỉ tính biểu tượng, nới cho đủ 44px
+  for (const k of HIEN) { const e = tagEls[k.id]; if (e.classList.contains('an')) continue; const t = (phong ? e.firstChild : e).getBoundingClientRect(), le = phong ? Math.max(0, 22 - t.width / 2) : 0;   // phòng đêm giấu chữ nên chỉ tính biểu tượng, nới cho đủ 44px
     if (x >= t.left - le && x <= t.right + le && y >= t.top - le && y <= t.bottom + le) { const d = Math.hypot(x - (t.left + t.right) / 2, y - (t.top + t.bottom) / 2); if (d < gd) { gd = d; gan = k.id; } } }
   return gan;
 }
@@ -448,10 +449,10 @@ function pick(x, y) {
   const nhan = trenNhan(x, y);
   if (nhan) return nhan;
   ray.setFromCamera(ndc, camera);
-  const hit = ray.intersectObjects(stationObjs, true)[0];
+  const hit = ray.intersectObjects(chamDuoc, true)[0];
   if (hit) { let o = hit.object; while (o && !o.userData.id) o = o.parent; if (o) return o.userData.id; }
   let best = null, bd = 52;                                    // không trúng khối: lấy khu có tâm gần nhất trong ~52px (món nhỏ vẫn dễ chỉ)
-  for (const s of STATIONS) { tmp.set(s.x, s.y || 1.0, s.z).project(camera); const px = (tmp.x + 1) / 2 * r.width + r.left, py = (1 - tmp.y) / 2 * r.height + r.top; const d = Math.hypot(px - x, py - y); if (d < bd) { bd = d; best = s.id; } }
+  for (const s of HIEN) { tmp.set(s.x, s.y || 1.0, s.z).project(camera); const px = (tmp.x + 1) / 2 * r.width + r.left, py = (1 - tmp.y) / 2 * r.height + r.top; const d = Math.hypot(px - x, py - y); if (d < bd) { bd = d; best = s.id; } }
   return best;
 }
 let pt = null, hideT;
@@ -479,7 +480,7 @@ const up = e => {
 };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 const sr = $('sr');            // danh sách nút cho bàn phím và trình đọc màn hình
-STATIONS.forEach(s => { const b = document.createElement('button'); b.textContent = s.name; b.onclick = () => { if (mode === 'idle') enter(s); }; b.onfocus = () => setHL(s.id); b.onblur = () => setHL(null); sr.appendChild(b); });
+HIEN.forEach(s => { const b = document.createElement('button'); b.textContent = s.name; b.onclick = () => { if (mode === 'idle') enter(s); }; b.onfocus = () => setHL(s.id); b.onblur = () => setHL(null); sr.appendChild(b); });
 let toastT; function toast(t, ms = 1600) { toastEl.textContent = t; toastEl.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => toastEl.style.opacity = 0, ms); }
 const hint = $('hint'); let hintGone = false; const hideHint = () => { if (!hintGone) { hintGone = true; hint.style.opacity = 0; } };
 setTimeout(hideHint, 5000);
@@ -522,6 +523,7 @@ const daBay = (() => { try { return JSON.parse(localStorage.getItem('lpDaBay') |
 function nhipBay(khoa, day) { const quen = daBay[khoa]; if (!quen) { daBay[khoa] = 1; try { localStorage.setItem('lpDaBay', JSON.stringify(daBay)); } catch (_) {} } return quen ? 1200 : day; }
 function enter(s) {
   if (window.LumaSound) LumaSound.pick();
+  if (s.id === 'events' && tagDot.daily) return openPanel('checkin');      // lễ tân: hôm nay chưa điểm danh thì mở điểm danh trước, rồi mới tới nhiệm vụ
   if (s.panel) return openPanel(s.panel);
   if (s.id === 'reef' && beViec) { try { localStorage.setItem('lpReefCua', 'canh'); } catch (e) {} }      // bể đang cần chăm: cửa Reef đứng sẵn ở Bể Cảnh
   mode = 'fly'; bayVao = s.id; hideHint(); document.body.classList.add('busy');
@@ -568,7 +570,7 @@ const MOBANG = Q.get('chat') && /^[A-Z0-9]{8}$/.test(Q.get('chat')) ? 'chat:' + 
 (function intro() {
   let from = Q.get('from'); try { from = from || sessionStorage.getItem('lpExit'); sessionStorage.removeItem('lpExit'); } catch (_) {}
   if (MOBANG) return;
-  const s = STATIONS.find(k => k.id === from);
+  const s = HIEN.find(k => k.id === from);
   if (s) {
     mode = 'out'; idleMix = 0; document.body.classList.add('busy'); const E = endPose(s); camPos.copy(E.pos); camLook.copy(E.look); camera.fov = E.fov; camera.updateProjectionMatrix();
     fade.style.transition = 'none'; fade.style.background = s.fade; fade.style.opacity = denTuCanh ? 0 : 1;       // có lớp phủ rồi thì không cần thêm màn màu
@@ -711,12 +713,13 @@ addEventListener('message', e => {
     if (old && old.gold !== h.gold) { const b = $('btnGold'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
     if ($('dotDaily')) $('dotDaily').hidden = !h.dailyReady;
     if ($('dotFr')) { $('dotFr').hidden = !h.friendsN; $('dotFr').textContent = h.friendsN || ''; }
-    tagDot.daily = !!h.dailyReady; tagDot.friends = !!h.friendsN; tagDot.events = !!h.questN; tagDot.lucky = !!h.luckyN; refreshTags();
+    tagDot.daily = !!h.dailyReady; tagDot.friends = !!h.friendsN; tagDot.events = !!(h.questN || h.dailyReady); tagDot.lucky = !!h.luckyN; refreshTags();
   }
 });
 if (MOBANG) { Q.delete('open'); Q.delete('chat'); history.replaceState(history.state, '', location.pathname + (String(Q) ? '?' + Q : '')); openPanel(MOBANG); }
 // lùi từ game về: bay ra tới giữa phòng rồi mở lại đúng bảng đã đi ra; người chơi đã tự làm việc khác thì thôi
-if (LumaBack.moLai && !MOBANG) { const doi = setInterval(() => { if (mode === 'out') return; clearInterval(doi); if (mode === 'idle') openPanel('mo:' + LumaBack.moLai); }, 80); }
+if (LumaBack.moLai && !MOBANG) { const doi = setInterval(() => { if (mode === 'out' || (window.LumaScene && LumaScene.busy)) return; clearInterval(doi);      // chuyển cảnh chưa xong thì Back bị bỏ qua: mở bảng sau đó
+  if (mode === 'idle') openPanel('mo:' + LumaBack.moLai); }, 80); }
 panel.src = '../index.html?embed=1&lobby=2d' + (/[?&]srv=dev/.test(location.search) ? '&srv=dev' : '');
 // thông báo bạn bè (kit/friends-live.js): mở bảng ngay trong phòng 3D, không chuyển trang
 if (window.LumaFriendsLive) { LumaFriendsLive.api.all = () => openPanel('friends'); LumaFriendsLive.api.chat = c => openPanel('chat:' + c); }
@@ -733,8 +736,8 @@ LumaBack.add(() => {
 });
 
 /* nhãn nổi trên từng khu: chạm nhãn = chạm khu */
-const TAGS = {pho: ['DẠO PHỐ', .6], reef: ['NUÔI CÁ', 1.5], blocks: ['XẾP HÌNH', 1.5], runner: ['BƠI', 2.0], shop: ['SHOP', 1.0], daily: ['ĐIỂM DANH', 1.5], friends: ['BẠN BÈ', .7], lucky: ['VÒNG QUAY', 1.5], events: ['NHIỆM VỤ', 1.0], settings: ['CÀI ĐẶT', 1.0], bonbon: ['KẸO', 5.1], board: ['BẢNG ĐIỂM', 1.0], slice: ['CHÉM QUẢ', .85], roe: ['BẮN TRỨNG', 1.0]};  // độ cao đặt TÂM nhãn nằm ngay trên thân vật thể: chạm nhãn = chạm vật thể
-const TAGS_DEM = {pho: ['DẠO PHỐ', .4, 1.95], reef: ['NUÔI CÁ', .3, 1.15], blocks: ['XẾP HÌNH', .42, .75], runner: ['BƠI', .3, 1.7], shop: ['SHOP', .42, .75, -.55], daily: ['ĐIỂM DANH', 1.0, .2], friends: ['BẠN BÈ', .45, .7, -.25], lucky: ['VÒNG QUAY', .3, .75], events: ['NHIỆM VỤ', .5, .6], settings: ['CÀI ĐẶT', .5, .6], bonbon: ['KẸO', 3.6], board: ['BẢNG ĐIỂM', .5, .62], slice: ['CHÉM QUẢ', .24, .6], roe: ['BẮN TRỨNG', .32, .6]};   // phòng đêm: nhãn nằm ở chân món đồ, không che món đồ; số thứ ba = lùi về phía người xem
+const TAGS = {pho: ['DẠO PHỐ', .6], reef: ['NUÔI CÁ', 1.5], blocks: ['XẾP HÌNH', 1.5], runner: ['BƠI', 2.0], shop: ['SHOP', 1.0], daily: ['ĐIỂM DANH', 1.5], friends: ['BẠN BÈ', .7], lucky: ['VÒNG QUAY', 1.5], events: ['LỄ TÂN', 1.0], settings: ['CÀI ĐẶT', 1.0], bonbon: ['KẸO', 5.1], board: ['BẢNG ĐIỂM', 1.0], slice: ['CHÉM QUẢ', .85], roe: ['BẮN TRỨNG', 1.0]};  // độ cao đặt TÂM nhãn nằm ngay trên thân vật thể: chạm nhãn = chạm vật thể
+const TAGS_DEM = {pho: ['DẠO PHỐ', .4, 1.95], reef: ['NUÔI CÁ', .3, 1.15], blocks: ['XẾP HÌNH', .42, .75], runner: ['BƠI', .3, 1.7], shop: ['SHOP', .42, .75, -.55], daily: ['ĐIỂM DANH', 1.0, .2], friends: ['BẠN BÈ', .45, .7, -.25], lucky: ['VÒNG QUAY', .3, .75], events: ['LỄ TÂN', .52, .95], settings: ['CÀI ĐẶT', .5, .6], bonbon: ['KẸO', 3.6], board: ['BẢNG ĐIỂM', .5, .62], slice: ['CHÉM QUẢ', .24, .6], roe: ['BẮN TRỨNG', .32, .6]};   // phòng đêm: nhãn nằm ở chân món đồ, không che món đồ; số thứ ba = lùi về phía người xem
 const GLYPH = {
   pho: 'M2 20h20M4 20v-6l3-3 3 3v6M10 20V6l2-3 2 3v14M14 20v-9h6v9M12 9h.01M12 13h.01M17 14h.01M7 16h.01',
   reef: 'M3 12c3-5 9-6 13-2l5-3v10l-5-3c-4 4-10 3-13-2zM8 11h.01',
@@ -751,21 +754,21 @@ const GLYPH = {
   slice: 'M6.2 17.8A8.2 8.2 0 0 1 17.8 6.2M18.9 8.3A8.2 8.2 0 0 1 8.3 18.9M3 21L21 3',
   roe: 'M8 14a3.5 3.5 0 1 0 0 .01zM16 14a3.5 3.5 0 1 0 0 .01zM12 7.500a3.500 3.500 0 1 0 0 .01z'
 };
-const tagDot = {}, tagEls = {};
+const tagDot = {}, tagEls = {}, KHONG_NHAN = {pho: 1, reef: 1};      // mô hình phố và bể cá: chạm vẫn vào, chỉ hiện nhãn khi có việc (bể cần chăm)
 const tagsBox = $('tags');
-for (const s of STATIONS) { const el = document.createElement('div'); el.className = 'tag'; el.dataset.st = s.id; tagsBox.appendChild(el); tagEls[s.id] = el; }
-function refreshTags() { for (const s of STATIONS) { const el = tagEls[s.id]; el.innerHTML = '<span class="gem"><svg viewBox="0 0 24 24"><path d="' + GLYPH[s.id] + '"/></svg>' + (tagDot[s.id] ? '<i class="dot">!</i>' : '') + '</span><b>' + TAGS[s.id][0] + '</b>'; } tagSig = ''; }
+for (const s of HIEN) { const el = document.createElement('div'); el.className = 'tag' + (KHONG_NHAN[s.id] ? ' an' : ''); el.dataset.st = s.id; tagsBox.appendChild(el); tagEls[s.id] = el; }
+function refreshTags() { for (const s of HIEN) { const el = tagEls[s.id]; el.innerHTML = '<span class="gem"><svg viewBox="0 0 24 24"><path d="' + GLYPH[s.id] + '"/></svg>' + (tagDot[s.id] ? '<i class="dot">!</i>' : '') + '</span><b>' + TAGS[s.id][0] + '</b>'; if (KHONG_NHAN[s.id]) el.classList.toggle('an', !tagDot[s.id]); } tagSig = ''; }
 
 refreshTags();
 function placeTags() {
   const r = cv.getBoundingClientRect(); const sig = camPos.x + ',' + camPos.y + ',' + camPos.z + ',' + camera.fov + ',' + r.width + ',' + hl; if (sig === tagSig) return; tagSig = sig;
-  for (const s of STATIONS) { tmp.set(s.x + (TAGS[s.id][3] || 0), TAGS[s.id][1], s.z + (TAGS[s.id][2] || 0)).project(camera); const el = tagEls[s.id];
+  for (const s of HIEN) { tmp.set(s.x + (TAGS[s.id][3] || 0), TAGS[s.id][1], s.z + (TAGS[s.id][2] || 0)).project(camera); const el = tagEls[s.id];
     const hw = el.offsetWidth / 2 + 8, px = Math.max(hw, Math.min(r.width - hw, (tmp.x + 1) / 2 * r.width));
     el.style.transform = 'translate(' + px.toFixed(1) + 'px,' + ((1 - tmp.y) / 2 * r.height).toFixed(1) + 'px) translate(-50%,-50%)'; el.classList.toggle('on', s.id === hl); }
 }
 setHL(null); lamMoiBe();
 requestAnimationFrame(frame);
-window.SANH3D = {STATIONS, get mode() { return mode; }, get hl() { return hl; }, hover: id => setHL(id), enter: id => enter(STATIONS.find(s => s.id === id)), info: () => renderer.info.render, be: () => phong && phong.be(), soCa: () => phong && phong.soCa(), beViec: () => beViec,
+window.SANH3D = {STATIONS: HIEN, get mode() { return mode; }, get hl() { return hl; }, hover: id => setHL(id), bang: id => openPanel(id), enter: id => enter(STATIONS.find(s => s.id === id)), info: () => renderer.info.render, be: () => phong && phong.be(), soCa: () => phong && phong.soCa(), beViec: () => beViec,
   screen: id => { const s = STATIONS.find(k => k.id === id); tmp.set(s.x, s.y || 1.0, s.z).project(camera); const r = cv.getBoundingClientRect(); return [(tmp.x + 1) / 2 * r.width + r.left, (1 - tmp.y) / 2 * r.height + r.top]; }};
 
 
@@ -779,11 +782,11 @@ function paintGuideGem() {
   b.lastChild.textContent = p.done >= p.total && p.bonus ? 'HƯỚNG DẪN' : 'HÀNH TRÌNH ' + p.done + '/' + p.total;
 }
 const TOUR_3D = [
-  {sel: '.tag[data-st="settings"]', title: 'Đăng nhập Google trước khi chơi', text: 'Mở Cài đặt và đăng nhập tài khoản Google để bảo vệ toàn bộ dữ liệu game (Vàng, cá, kỷ lục) không bị mất khi đổi máy hay xóa trình duyệt.'},
-  {title: 'Chào mừng đến LUMA World', text: 'Mỗi vật thể trong phòng là một khu. Chạm vào vật thể (hoặc tên của nó) để vào. Mình chỉ nhanh cho bạn, chạm “Tiếp” nhé.'},
+  {sel: '#btnMe', title: 'Đăng nhập Google trước khi chơi', text: 'Mở Cài đặt và đăng nhập tài khoản Google để bảo vệ toàn bộ dữ liệu game (Vàng, cá, kỷ lục) không bị mất khi đổi máy hay xóa trình duyệt.'},
+  {title: 'Chào mừng đến LUMA World', text: 'Đây là khách sạn LUMA Plaza: lễ tân, góc bạn bè, vòng quà ngày và cúp xếp hạng. Mình chỉ nhanh cho bạn, chạm “Tiếp” nhé.'},
   {sel: '#btnGold', title: 'Vàng', text: 'Chơi game, điểm danh, làm nhiệm vụ đều có Vàng: dùng để mua đồ đẹp và mở hồ cá.'},
-  {sel: '.tag[data-st="daily"]', title: 'Điểm danh mỗi ngày', text: 'Vào đều mỗi ngày là có Vàng, đủ 7 ngày thưởng lớn. Chấm đỏ nghĩa là hôm nay bạn chưa nhận.'},
-  {sel: '.tag[data-st="blocks"]', title: 'Game kiếm Vàng', text: 'Máy xếp hình, hồ cá, vòng bơi đều thưởng Vàng; phố thu nhỏ giữa phòng đưa bạn ra Phố LUMA, Shop Plaza ở một góc phòng. Thoát game là quay lại đúng phòng này.'},
+  {sel: '.tag[data-st="events"]', title: 'Lễ tân: quà mỗi ngày', text: 'Vào đều mỗi ngày là có Vàng, đủ 7 ngày thưởng lớn. Chấm đỏ nghĩa là hôm nay bạn chưa nhận.'},
+  {sel: '#btnPho', title: 'Ra phố để chơi', text: 'Mỗi game có nhà riêng ngoài phố, Shop cũng ở đó. Chơi xong là về lại đúng cửa nhà vừa vào.'},
 ];
 function startTour3d(auto) {
   if (!GD || mode !== 'idle') return;

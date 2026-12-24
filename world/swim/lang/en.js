@@ -101,7 +101,6 @@ LpLang.add({
   // swim/game/swim.js — tạm dừng, nguyên nhân thua
   "Tạm dừng": "Paused",
   "TIẾP TỤC": "RESUME",
-  "Về Plaza": "Back to Plaza",
   "Kết thúc tập luyện": "End practice",
   "Chơi lại từ đầu": "Restart",
   "San hô": "Coral",
@@ -131,7 +130,7 @@ LpLang.add({
   // swim/game/swim.js — hết ván
   "Hôm nay": "Today",
   "CHƠI LẠI": "PLAY AGAIN",
-  "{0} Về Plaza": "{0} Back to Plaza",
+  "{0} Về sảnh": "{0} To lobby",
   "Kỷ lục mới": "New best",
   "Hết ván": "Game over",
   "Còn thiếu": "Just",
@@ -203,7 +202,7 @@ LpLang.add({
   // swim/index.html
   "Cảnh bơi dưới nước": "Underwater swim scene",
   "Về LUMA World": "Back to LUMA World",
-  "Vàng chung toàn Plaza": "Plaza-wide Gold",
+  "Vàng dùng chung mọi game": "Gold shared by every game",
   "Tạm dừng và cài đặt": "Pause and settings",
   "Thông số ván chơi": "Run stats",
   "Số tim": "Hearts",

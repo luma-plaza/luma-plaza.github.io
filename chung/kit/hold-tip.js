@@ -8,7 +8,7 @@
   if (window.LpTip) return;
   var GIU = 420, LECH = 10;   // ms giữ; px được phép rung tay
   var CARD = document.documentElement.getAttribute('data-app') === 'card';       // trang LUMA CARD (chỉ Chip); mọi trang khác là LUMA World (chỉ Vàng)
-  var V = 'Tiền chung của cả Plaza. Kiếm từ điểm danh, nhiệm vụ và mọi game; dùng mua trang trí.';
+  var V = 'Tiền dùng chung mọi game. Kiếm từ điểm danh, nhiệm vụ và mọi game; dùng mua trang trí.';
   var C = 'Dùng để vào bàn, cược và ném đồ trong Poker. Chip ảo, không đổi ra tiền thật.';
   // [bộ chọn CSS, tên ('' = lấy nhãn sẵn có của phần tử), giải thích]. Dòng trên ưu tiên hơn dòng dưới.
   var MO_TA = [
@@ -17,10 +17,10 @@
     ['#btnGold,#lGold,.bxGold,.bbGold,.rnGold,.rGold,.balBox:nth-child(1)', 'Vàng', V],
     ['#evBan', '', 'Vào mỗi ngày để nhận Vàng. Lỡ ngày thì còn lượt điểm danh bù.'],
     ['#lkBan', '', 'Mỗi ngày quay miễn phí một lượt và mở một rương.'],
-    ['#gdBan', '', 'Các bước làm quen với Plaza, xong bước nào nhận quà bước đó.'],
+    ['#gdBan', '', 'Các bước làm quen với LUMA World, xong bước nào nhận quà bước đó.'],
     ['.go3dBtn#btnGo3d', '', 'Đi lại trong sảnh dạng phòng 3D.'],
-    ['.zReward', '', 'Chơi game này được cộng Vàng chung của Plaza.'],
-    ['#lMe .lv,.badges .huy,#btnMe #meLv', CARD ? 'Rank LUMA CARD của bạn' : 'Cấp Plaza của bạn', CARD ? '1 là cao nhất, 20 là thấp nhất. Mỗi thứ Hai chốt bảng một lần.' : 'Chơi game nào cũng được điểm để lên cấp.'],
+    ['.zReward', '', 'Chơi game này được cộng Vàng dùng chung.'],
+    ['#lMe .lv,.badges .huy,#btnMe #meLv', CARD ? 'Rank LUMA CARD của bạn' : 'Cấp của bạn', CARD ? '1 là cao nhất, 20 là thấp nhất. Mỗi thứ Hai chốt bảng một lần.' : 'Chơi game nào cũng được điểm để lên cấp.'],
     ['#lMe,#btnMe', 'Hồ sơ', 'Chạm để đổi tên, ảnh đại diện và xem tiến trình.'],
     ['#pfTu', '=', CARD ? 'Khung theo rank, thẻ tên, danh hiệu và đồ đã có: chọn để đeo.' : 'Khung theo cấp, thẻ tên, danh hiệu và đồ đã có: chọn để đeo.'],
     ['body:has(#pgRank) .ltop .xp', 'Hạng trong bảng rank', 'Thanh càng đầy thì bạn càng gần đầu bảng.'],

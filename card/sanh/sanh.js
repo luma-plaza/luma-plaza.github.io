@@ -2,8 +2,8 @@
  * Việc của từng món (mở Shop, chọn chế độ…) ở game/sanh.js. Khung nhìn cố định như sảnh LUMA World; chạm vào bàn thì camera bay tới bàn đó. */
 import * as THREE from 'three';
 import { GLTFLoader } from '../../vendor/addons/loaders/GLTFLoader.js';
-import { dungPhong } from './phong.js?v=2';
-import { dungBien } from '../../sanh3d/bien-hieu.js?v=3';
+import { dungPhong } from './phong.js?v=3';
+import { dungBien } from '../../sanh3d/bien-hieu.js?v=5';
 
 const RW = 7.8, Z_BACK = -9.1, Z_FRONT = 9, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const CAM = V(0, 10.2, 12.6), NHIN = V(0, .5, -2.4), FOV = 57;

@@ -2,7 +2,7 @@
 @font-face{font-family:"Baloo 2";src:url(../fonts/baloo2-var.woff2) format("woff2");font-weight:400 800;font-display:swap}
 :root{
   --display:"Baloo 2","Be Vietnam Pro","Segoe UI",system-ui,sans-serif;
-  --lobbyimg:url(../img/bg-plaza.webp);
+  --lobbyimg:url(../img/bg-world.webp);
   --bgimg:url(../img/bg-plaza.webp);
   --banimg:url(../img/nu-banner.webp);
   --nulounge:url(../img/nu-lounge.webp);

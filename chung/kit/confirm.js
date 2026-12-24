@@ -78,7 +78,7 @@
     if (exit && r.done) await r.done();
     return true;
   }
-  const leave = o => guard(Object.assign({ kicker: 'RỜI GAME', title: 'Về sảnh Plaza?', okText: 'VỀ PLAZA' }, o), true);
+  const leave = o => guard(Object.assign({ kicker: 'RỜI GAME', title: 'Về sảnh?', okText: 'VỀ SẢNH' }, o), true);
   const lose = o => guard(Object.assign({ kicker: 'BỎ VÁN' }, o), false);
   // game đang chạy đứng yên khi hộp mở (isOpen)
   window.LumaConfirm = { ask, esc, risk: fn => { riskFn = fn; }, risky: () => !!(riskFn && riskFn(true)), leave, lose, isOpen: () => !!open };

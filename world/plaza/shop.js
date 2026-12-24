@@ -13,7 +13,7 @@
   const BAI = ['frame-quads', 'frame-rk0', 'frame-rk1', 'frame-rk2', 'frame-rk3', 'frame-rk4', 'frame-champ', 'card-a-diamond', 'nhac-card', 'title-bluff', 'title-champ', 'title-top'];
   const anBai = id => BAI.includes(id) && !ECO.owns(docVi(), id);
   const hang = () => LumaHuy.hang(LumaHuy.cua());                                       // rank cùng bậc với cấp đang có
-  const goi = c => c.id === 'frame-rank' ? Object.assign({}, c, { name: 'Khung theo cấp', desc: 'Tự đổi theo cấp Plaza: Đồng, Bạc, Vàng, Bạch kim, Kim cương.' }) : c;
+  const goi = c => c.id === 'frame-rank' ? Object.assign({}, c, { name: 'Khung theo cấp', desc: 'Tự đổi theo cấp: Đồng, Bạc, Vàng, Bạch kim, Kim cương.' }) : c;
   const IC = { sao: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/>', frame: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/>', card: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="8" cy="12" r="2"/><path d="M12.5 10.5h5.5M12.5 13.5h4"/>',
     avatar: '<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/>', title: '<path d="M4 18h16M4.5 15L3.5 7l5 3.500L12 5l3.5 5.5 5-3.5-1 8z"/>', music: '<circle cx="7.5" cy="17" r="2.5"/><circle cx="17" cy="15" r="2.5"/><path d="M10 17V6l9.5-2v11"/>', bo: '<path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7C9 7 7 5.5 8 4s3.5 0 4 3c.5-3 3-4.5 4-3s-1 3-4 3"/>',
     room: '<path d="M6 11V8a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v3M3 13a2 2 0 0 1 4 0v1.500h10V13a2 2 0 0 1 4 0v5H3zM5.500 18v2M18.500 18v2"/>',
@@ -114,7 +114,7 @@
     const tuan = ECO.weekly(td).filter(k => !co(w, k) && !anBai(k)), moi = ECO.COSMETIC.filter(c => ECO.isPlaza(c) && bay(c) && c.gold > 0 && ECO.isNew(c, td) && !anBai(c.id)).map(c => c.id).filter(k => !tuan.includes(k) && !co(w, k) && !quaDuoc(w, k)), qua1 = quaDau(w).filter(k => !anBai(k)), mt = muon();
     if (!chon || !mon(chon) || !laBo(chon) && !bay(mon(chon)) && ECO.item(chon).slot !== 'avatar') chon = tu ? 'frame-rank' : BO()[0].id;
     const c = mon(chon), daCo = co(w, chon), deo = !laBo(chon) && chon === dang(w, c.slot), phong = phongAnh(c.slot) || c.slot === 'icon', p = daCo ? null : gia(chon), tt = !daCo && !laBo(chon) ? thanhTuu(c) : null, nhac = c.slot === 'music', qua = quaDuoc(w, chon);
-    $('spGold').textContent = X.fmt(X.st().gold); $('spTua').textContent = tu ? 'Tủ đồ' : 'Shop Plaza'; $('shopOvl').classList.toggle('tu', tu); $('spMe').parentNode.className = 'spSan t' + c.tier; veToi(w);
+    $('spGold').textContent = X.fmt(X.st().gold); $('spTua').textContent = tu ? 'Tủ đồ' : 'Shop'; $('shopOvl').classList.toggle('tu', tu); $('spMe').parentNode.className = 'spSan t' + c.tier; veToi(w);
     const cat = deo && laThu(c.slot);       // thú nuôi đang dùng thì nút là cất đi (chữ nổi, không phải nút vàng)
     const nut = cat ? '<button type="button" class="spCat" id="spGo">CẤT ĐI</button>' : daCo && c.slot === 'sticker' ? '<p class="spDeo">✓ Đã có, dùng trong nhắn tin</p>' : deo ? `<p class="spDeo">✓ ${nhac ? 'Đang phát' : phong ? 'Đang dùng' : 'Đang đeo'}</p>` : laBo(chon) && daCo ? '<p class="spDeo">✓ Đã có cả bộ</p>' : daCo ? `<button class="gold" id="spGo">${nhac || phong ? 'DÙNG' : 'ĐEO'}</button>`
       : qua ? '<button class="gold" id="spGo">NHẬN QUÀ</button>' : p.n > 0 ? `<button class="gold" id="spGo"><i class="goldI"></i>${so(p.n)}${p.was > p.n ? `<s>${so(p.was)}</s>` : ''} · MUA</button>` : '';
@@ -135,7 +135,7 @@
         + ke('Giảm giá tuần này', `còn ${het} ngày`, tuan, ' doi') + (boMoi.length ? `<div class="dsec"><span>Trọn bộ</span><small>rẻ hơn mua lẻ 20%</small></div>${boMoi.map(k => tam(w, k)).join('')}` : '') + ke('Mới lên kệ', 'giảm 20%', moi);
     } else if (NHOM[tab]) L.innerHTML = NHOM[tab].filter(n => n[1].some(k => trongDoan(k).length > (tu && !laThu(k) ? 1 : 0))).map(n => `<div class="dsec"><span>${n[0]}</span></div>` + n[1].flatMap(trongDoan).map(x => o(w, x.id)).join('')).join('');
     else L.innerHTML = (tab === 'bo' ? BO().map(b => b.id) : LIST(tab).map(x => x.id)).map(k => o(w, k)).join('') + '';
-    if (tu) { L.insertAdjacentHTML('beforeend', '<button type="button" class="spThem" id="spThem">Thêm ở Shop Plaza ›</button>'); $('spThem').onclick = () => X.mo(); }
+    if (tu) { L.insertAdjacentHTML('beforeend', '<button type="button" class="spThem" id="spThem">Thêm ở Shop ›</button>'); $('spThem').onclick = () => X.mo(); }
     L.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { chon = b.dataset.k; if (nghe && nghe !== chon) ngheThu(''); veLai(); });
     $('spTab').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; if (nghe) ngheThu(''); if (tab !== 'sao') chon = tab === 'bo' ? BO()[0].id : LIST(tab).some(x => x.id === dang(w, tab)) ? dang(w, tab) : LIST(tab)[0].id; paint(); L.scrollTop = 0; });
     if ($('spGo')) $('spGo').onclick = () => { if (ban) return; if (cat) deoVao([c.slot + '-none']); else if (daCo) deoVao([chon]); else if (qua) giaoDich('gift', chon); else mua(chon); };
@@ -166,7 +166,7 @@
   function deoVao(ds) { const w = docVi(), e = mac(w, ds); if (e) return X.toast(e); ghiVi(w); if (nghe) ngheThu(''); datSanh(); xong(); }
   async function mua(id) {
     const c = mon(id), p = gia(id), v = X.st().gold || 0; if (v < p.n) { X.toast(`Thiếu ${X.fmt(p.n - v)} Vàng.`); return; }
-    if (await LumaConfirm.ask({ kicker: 'SHOP PLAZA', title: c.name, lines: ['Mua một lần, giữ mãi.'], cost: p.n, gold: v, okText: 'MUA' })) await giaoDich(laBo(id) ? 'bundle' : 'buy', id);
+    if (await LumaConfirm.ask({ kicker: 'SHOP', title: c.name, lines: ['Mua một lần, giữ mãi.'], cost: p.n, gold: v, okText: 'MUA' })) await giaoDich(laBo(id) ? 'bundle' : 'buy', id);
   }
   async function giaoDich(op, id) {
     if (ban) return; ban = true; const c = mon(id), ds = laBo(id) ? c.items : [id];

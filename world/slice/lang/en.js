@@ -58,8 +58,8 @@ LpLang.add({
   "60 giây": "60 seconds",
   "3 tim · chọn phép sau mỗi đợt": "3 hearts · pick a power each wave",
   "Không tim · trúng gai trừ 5 giây": "No hearts · spikes cost 5 s",
-  "Cả Plaza chung loạt quả · mỗi ngày 1 lượt": "Same fruit for everyone · 1 try a day",
-  "Về Plaza": "Back to Plaza",
+  "Mọi người chung loạt quả · mỗi ngày 1 lượt": "Same fruit for everyone · 1 try a day",
+  "Về sảnh": "Back to lobby",
   "Chế độ chơi": "Game mode",
   "BẮT ĐẦU": "START",
 

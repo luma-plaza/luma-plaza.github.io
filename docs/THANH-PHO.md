@@ -3,6 +3,7 @@
 Ý tưởng của Sếp 24/12/2026: cả LUMA Plaza hiện có là một khách sạn; người chơi là một nhân vật đi lại trong phố, vào các tòa nhà để chơi. Bước vào khách sạn thì qua màn chờ đã có rồi tới Sảnh 3D.
 
 ## Đã chốt với Sếp (24/12)
+- **Diện mạo Hoàng hôn, phố uốn cong là mặc định** (`core/ban-3.js`, `game/canh-3.js`; nhánh `pho-hoang-hon`, 24/12). Phố đêm cũ ở `?cu`, khối thô ở `?moi`. Các mục bên dưới viết cho phố đêm cũ; bản mới xem `KE-HOACH-WORLD-NANG-CAP.md`.
 - **Chỉ màn dọc**, không làm màn ngang.
 - Học Play Together và Roblox: cái tốt lấy và nâng cấp, cái không tốt bỏ.
 - Claude (Opus) điều hành; việc model nhỏ làm tốt thì giao phiên phụ.

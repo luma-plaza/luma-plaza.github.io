@@ -15,29 +15,29 @@ const D = window.PhoDo, ICON = {
 const NHIN = { mat: [1.2, .74], toc: [1.18, .86], ao: [.78, 1.62], quan: [.72, 1.6], giay: [.24, .82], kem: [1.24, .82] };
 
 function phongThu(gfx) {
-  const s = new THREE.Scene(); s.background = new THREE.Color(0x140a24);
+  const s = new THREE.Scene(); s.background = new THREE.Color(0xc78fb4);
   s.add(new THREE.HemisphereLight(0xe6dcff, 0x8a5a44, 2.2)); const a = new THREE.DirectionalLight(0xffe6c4, 2.0); a.position.set(-3, 6, 6); s.add(a); const b = new THREE.DirectionalLight(0xa99bff, 1.2); b.position.set(4, 3, -5); s.add(b);
   const anh = (w, h, ve) => { const c = document.createElement('canvas'); c.width = w; c.height = h; ve(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
   /* vách sau: ô gỗ mận viền vàng, vòm gương giữa có quầng sáng ấm */
   const vach = anh(1024, 1024, (g, w, h) => {
-    const n = g.createLinearGradient(0, 0, 0, h); n.addColorStop(0, '#1b0d30'); n.addColorStop(.55, '#3b1d55'); n.addColorStop(1, '#241038'); g.fillStyle = n; g.fillRect(0, 0, w, h);
-    const vang = g.createLinearGradient(0, 0, w, 0); vang.addColorStop(0, '#8a5a1e'); vang.addColorStop(.5, '#ffdf94'); vang.addColorStop(1, '#8a5a1e'); g.strokeStyle = vang; g.lineWidth = 5;
+    const n = g.createLinearGradient(0, 0, 0, h); n.addColorStop(0, '#d99ac0'); n.addColorStop(.55, '#f4b8b8'); n.addColorStop(1, '#c78fc0'); g.fillStyle = n; g.fillRect(0, 0, w, h);
+    const vang = g.createLinearGradient(0, 0, w, 0); vang.addColorStop(0, '#c98a34'); vang.addColorStop(.5, '#ffdf94'); vang.addColorStop(1, '#c98a34'); g.strokeStyle = vang; g.lineWidth = 5;
     for (const x of [150, 262, 674, 786]) { g.strokeRect(x, 470, 88, 380); g.globalAlpha = .45; g.lineWidth = 2; g.strokeRect(x + 11, 481, 66, 358); g.globalAlpha = 1; g.lineWidth = 5; }
     const cx = w / 2, vom = r => { g.beginPath(); g.moveTo(cx - r, 892); g.lineTo(cx - r, 600); g.arc(cx, 600, r, Math.PI, 0); g.lineTo(cx + r, 892); };
-    const q = g.createRadialGradient(cx, 690, 20, cx, 690, 260); q.addColorStop(0, '#ffe9bd'); q.addColorStop(.4, '#c98a86'); q.addColorStop(1, '#4b2768'); vom(112); g.fillStyle = q; g.fill();
+    const q = g.createRadialGradient(cx, 690, 20, cx, 690, 260); q.addColorStop(0, '#ffe9bd'); q.addColorStop(.4, '#ffc4b0'); q.addColorStop(1, '#d98aa8'); vom(112); g.fillStyle = q; g.fill();
     g.save(); vom(112); g.clip(); g.globalAlpha = .13; g.fillStyle = '#fff'; g.beginPath(); g.moveTo(cx - 10, 480); g.lineTo(cx + 50, 480); g.lineTo(cx - 60, 892); g.lineTo(cx - 120, 892); g.fill(); g.restore();
     g.lineWidth = 9; vom(117); g.stroke(); g.lineWidth = 3; vom(130); g.stroke(); g.lineWidth = 3; for (let i = 0; i < 9; i++) { const u = Math.PI * (1.14 + i * .09); g.beginPath(); g.moveTo(cx + Math.cos(u) * 137, 600 + Math.sin(u) * 137); g.lineTo(cx + Math.cos(u) * (162 + (i % 2) * 18), 600 + Math.sin(u) * (162 + (i % 2) * 18)); g.stroke(); }
-    g.fillStyle = vang; g.fillRect(0, 874, w, 7); g.fillStyle = '#1a0b2c'; g.fillRect(0, 881, w, 143); g.fillStyle = vang; g.fillRect(0, 400, w, 6);
+    g.fillStyle = vang; g.fillRect(0, 874, w, 7); g.fillStyle = '#a86a9c'; g.fillRect(0, 881, w, 143); g.fillStyle = vang; g.fillRect(0, 400, w, 6);
   });
   const v = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 5.4), new THREE.MeshBasicMaterial({ map: vach, toneMapped: false })); v.position.set(0, 1.85, -1.9); s.add(v);
   /* sàn đá, bục tròn viền sáng */
-  const san = anh(512, 512, (g, w) => { g.fillStyle = '#2b1540'; g.fillRect(0, 0, w, w); for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { g.fillStyle = (i + j) % 2 ? '#38204f' : '#2a153e'; g.fillRect(i * 64, j * 64, 64, 64); } const q = g.createRadialGradient(256, 256, 40, 256, 256, 256); q.addColorStop(0, 'rgba(255,196,120,.5)'); q.addColorStop(1, 'rgba(255,196,120,0)'); g.fillStyle = q; g.fillRect(0, 0, w, w); });
+  const san = anh(512, 512, (g, w) => { g.fillStyle = '#d9b4d4'; g.fillRect(0, 0, w, w); for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { g.fillStyle = (i + j) % 2 ? '#ecd0d8' : '#cfa8d2'; g.fillRect(i * 64, j * 64, 64, 64); } const q = g.createRadialGradient(256, 256, 40, 256, 256, 256); q.addColorStop(0, 'rgba(255,196,120,.5)'); q.addColorStop(1, 'rgba(255,196,120,0)'); g.fillStyle = q; g.fillRect(0, 0, w, w); });
   const f = new THREE.Mesh(new THREE.PlaneGeometry(6, 6).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: san })); f.position.y = -.16; s.add(f);
-  const buc = new THREE.Mesh(new THREE.CylinderGeometry(.62, .68, .16, gfx === 'nhe' ? 28 : 56), new THREE.MeshLambertMaterial({ color: 0x5a2f74 })); buc.position.y = -.08; s.add(buc);
+  const buc = new THREE.Mesh(new THREE.CylinderGeometry(.62, .68, .16, gfx === 'nhe' ? 28 : 56), new THREE.MeshLambertMaterial({ color: 0xe08aa4 })); buc.position.y = -.08; s.add(buc);
   const vien = new THREE.Mesh(new THREE.TorusGeometry(.63, .014, 8, 64).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffdc8a, toneMapped: false })); s.add(vien); const v2 = vien.clone(); v2.scale.setScalar(1.09); v2.position.y = -.15; s.add(v2);
   const bong = new THREE.Mesh(new THREE.CircleGeometry(.4, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: anh(64, 64, g => { const q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, 'rgba(0,0,0,.7)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); }), transparent: true, depthWrite: false })); bong.position.y = .003; s.add(bong);
   /* hai màn nhung hai bên */
-  const man = new THREE.PlaneGeometry(.9, 4.2, 26, 1), p = man.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 34) * .05); man.computeVertexNormals(); const nhung = new THREE.MeshLambertMaterial({ color: 0x9c1230, side: THREE.DoubleSide });
+  const man = new THREE.PlaneGeometry(.9, 4.2, 26, 1), p = man.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 34) * .05); man.computeVertexNormals(); const nhung = new THREE.MeshLambertMaterial({ color: 0xe8616c, side: THREE.DoubleSide });
   for (const k of [-1, 1]) { const m = new THREE.Mesh(man, nhung); m.position.set(k * 1.5, 1.9, -1.2); s.add(m); }
   return { s, bo() { s.traverse(o => { if (o.isMesh && !o.userData.nguoi) { o.geometry.dispose(); if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); } };
 }

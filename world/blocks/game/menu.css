@@ -93,3 +93,11 @@ html body #overlay .dauCho{min-height:52px;display:grid;place-items:center;margi
 #botName[data-noi18n],#best.ten{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #best.ten{font-size:15px;line-height:1.4}
 #dauPh p{text-wrap:balance}
+/* nút lùi chỉ còn mũi tên; chữ nơi về vẫn nằm trong span cho máy đọc kiểm (tools/thu-back.js) */
+html body .bxTop a.bxBack{min-width:48px;justify-content:center}
+html body .bxTop a.bxBack span:not(#_):not(#__):not(#___):not(#____){display:none!important}
+/* cảnh riêng của màn chờ: sảnh khối ngọc lúc hoàng hôn; trong ván vẫn là nền bàn cũ */
+/* trong ván: cùng cổng đá quý lúc hoàng hôn với màn chờ, hai cột ở đúng hai cột số, dịu lại để viên và số nổi rõ */
+html body #stage{background:linear-gradient(180deg,rgba(24,8,56,.5),rgba(24,8,56,.18) 16%,rgba(30,10,64,.42) 40%,rgba(28,8,58,.3)),url(../img/cho.webp?v=1) 50% 38px/520px auto no-repeat,linear-gradient(#028b90,#028b90) 0 0/100% 40px no-repeat,#290c58}
+html body.menuOn #stage:has(.bxCho){background:url(../img/cho.webp?v=1) 50% min(0px,(var(--sh,900px) - 974px)*.8)/520px auto no-repeat,#290c58}
+html body.menuOn .bx:has(.bxCho)::before{background:linear-gradient(180deg,rgba(10,8,40,.56),rgba(10,8,40,.04) 13%,rgba(10,8,40,.08) 34%,rgba(12,8,38,.56) 45%,rgba(12,8,38,.62) 74%,rgba(12,8,38,.74))}

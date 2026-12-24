@@ -17,6 +17,8 @@
   var LOGO = { swim: 'swim/img/logo.webp', fish: 'fish/img/logo.webp', poker: 'img/logo.webp', blocks: 'blocks/img/logo.webp', bonbon: 'bonbon/img/logo.webp', slice: 'slice/img/logo.webp', roe: 'roe/img/logo.webp', plaza: 'img/logo-world.webp' };
   var MAT = { swim: 'water', fish: 'water', poker: 'cards', blocks: 'blocks', bonbon: 'candy', slice: 'chem', roe: 'water', plaza: 'doors' };
   var NEN = { water: '#0a4a70', cards: '#1c0a28', blocks: '#1b1440', candy: '#3a180e', chem: '#160d08', doors: '#120e28' };
+  function hoangHon() { return !!getComputedStyle(document.documentElement).getPropertyValue('--hh-man'); }      // World nạp kit/hoang-hon.css: cửa chuyển cảnh theo tông hoàng hôn; Card giữ màu đêm
+  function nenCua(k) { return k === 'doors' && hoangHon() ? '#8f5a98' : NEN[k]; }
   var IO = 'cubic-bezier(.65,0,.35,1)', RA = 'cubic-bezier(.22,1,.36,1)', VAO = 'cubic-bezier(.5,0,.75,.4)';
   function calm() { try { return !!(JSON.parse(localStorage.getItem('lpPrefs') || '{}') || {}).calm || matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
   function where(p) { var m = String(p).match(/\/(swim|fish|poker|blocks|bonbon|slice|roe)\//); return m ? m[1] : 'plaza'; }
@@ -141,7 +143,7 @@
     },
     doors: function (b, add) {
       var half = Math.ceil(W / 2), leaf = piece(half + 1, H, 0, 0, D, function (d, w, h) {
-        var g = d.createLinearGradient(0, 0, w, 0); g.addColorStop(0, '#0b0a20'); g.addColorStop(.7, '#1c1538'); g.addColorStop(1, '#2a1d4a'); d.fillStyle = g; d.fillRect(0, 0, w, h);
+        var g = d.createLinearGradient(0, 0, w, 0); var hh = hoangHon(); g.addColorStop(0, hh ? '#6f4f9c' : '#0b0a20'); g.addColorStop(.7, hh ? '#a85f96' : '#1c1538'); g.addColorStop(1, hh ? '#c9788e' : '#2a1d4a'); d.fillStyle = g; d.fillRect(0, 0, w, h);
         d.strokeStyle = gold(d, h); d.lineWidth = 2; d.strokeRect(w * .1, w * .1, w * .82, h - w * .2); d.globalAlpha = .55; d.lineWidth = 1; d.strokeRect(w * .15, w * .15, w * .72, h - w * .3);
         for (var i = 0; i < 9; i++) { d.beginPath(); d.arc(w, h / 2, w * (.2 + i * .1), Math.PI * .5, Math.PI * 1.5); d.globalAlpha = .5 - i * .045; d.stroke(); }
         d.globalAlpha = .35; for (i = 0; i < 7; i++) { var an = Math.PI * (.62 + i * .127); d.beginPath(); d.moveTo(w + Math.cos(an) * w * .2, h / 2 + Math.sin(an) * w * .2); d.lineTo(w + Math.cos(an) * w, h / 2 + Math.sin(an) * w); d.stroke(); }
@@ -159,7 +161,7 @@
     W = S.w; H = S.h; D = window.LumaGfx ? LumaGfx.dpr(1.5) : Math.min(1.5, devicePixelRatio || 1);
     el.id = 'lpSceneCv'; el.setAttribute('aria-hidden', 'true'); el.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;contain:strict;z-index:2147483000;pointer-events:auto;touch-action:none';
     function add(e, f, t, o) { o = o || {}; S.parts.push({ el: e, f: f, t: t, i: o.i || [0, 1], o: o.o || [0, 1], ei: o.ei || 'linear', eo: o.eo || 'linear' }); }
-    if (still) { var m = box(W, H, 0, 0); m.style.width = m.style.height = '100%'; m.style.background = NEN[k]; el.appendChild(m); add(m, { opacity: 0 }, { opacity: 0 }); }
+    if (still) { var m = box(W, H, 0, 0); m.style.width = m.style.height = '100%'; m.style.background = nenCua(k); el.appendChild(m); add(m, { opacity: 0 }, { opacity: 0 }); }
     else DRAW[k](el, add, function (e, kf, ms, alt) { S.loops.push([e, kf, ms, alt]); });
     var lw = Math.min(W * .62, 300), lg = box(lw + 60, lw + 60, (W - lw - 60) / 2, (H - lw - 60) / 2), im = new Image(), lin = box(lw + 60, lw + 60, 0, 0); lg.appendChild(lin); if (!still) S.loops.push([lin, [{ transform: 'scale(1)' }, { transform: 'scale(1.035)' }], 1300, true]);      // logo thở nhẹ: đang chờ mà màn không chết cứng
     lg.style.willChange = 'transform,opacity'; el.appendChild(lg);
@@ -205,7 +207,7 @@
   // trang mới: dựng lại lớp phủ ngay; mở khi trang tải xong, việc chờ xong và khung hình đã đều
   var f = null, subs = null, waits = []; try { f = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) {}
   if (f && DRAW[f.k] && Date.now() - f.t < 12000) {
-    busy = true; subs = []; root.style.backgroundColor = NEN[f.k]; mount(build(f.k, f.to));
+    busy = true; subs = []; root.style.backgroundColor = nenCua(f.k); mount(build(f.k, f.to));
     var opened = false, open = function () { if (opened) return; opened = true; try { sessionStorage.removeItem(KEY); } catch (e) {} reveal(); };
     var even = function () {                                                        // 6 khung liền đều nhau thì mở; máy quá yếu thì chờ tối đa 1,2 giây
       var n = 0, last = 0, end = performance.now() + 1200;

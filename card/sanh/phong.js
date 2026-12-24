@@ -3,7 +3,7 @@
  * Mọi khối tĩnh gộp theo vật liệu nên cả phòng chỉ vài chục lệnh vẽ. Không có bóng đổ thời gian thực: bóng vẽ sẵn vào ảnh. */
 import * as THREE from 'three';
 import { mergeGeometries } from '../../vendor/addons/utils/BufferGeometryUtils.js';
-import { TAU, rng, anhVe, quang, tru, cau, ong, hop, taoKho, DUNG, cay, doi, vangCo, VANG } from '../../sanh3d/do-vat.js?v=13';
+import { TAU, rng, anhVe, quang, tru, cau, ong, hop, taoKho, DUNG, cay, doi, vangCo, VANG } from '../../sanh3d/do-vat.js?v=15';
 
 const GHE = [32, 148, 180, 212, 328].map(d => d * Math.PI / 180);   // chừa chính diện và hai bên cho đỡ che bàn
 const R_GHE = 2.12, V = (x, y, z) => new THREE.Vector3(x, y, z);

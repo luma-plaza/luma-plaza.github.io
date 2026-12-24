@@ -47,7 +47,7 @@ html body.ranB #stage #hang button:active{transform:scale(.93)}
 /* màn phủ: chọn màn, tạm dừng, kết quả */
 .ranB #man{position:absolute;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;padding:calc(56px + var(--sat)) 18px calc(14px + var(--sab));text-align:center;text-shadow:var(--bong)}
 .ranB #stage:not([data-man=choi]) #man{display:flex}
-.ranB #stage[data-man=chon] #man{background:linear-gradient(#020d1800 0,#020d1833 26%,#020d18c0 48%,#020d18f2 68%),url(../ran/ran-hero.webp) center top/cover}
+.ranB #stage[data-man=chon] #man{background:radial-gradient(95% 40% at 58% 0,#8fe6dc80,#2fa3ae40 45%,transparent),linear-gradient(#0a4a5a66 0,#06303f40 26%,#041d2cb0 50%,#03141fe6 70%),url(../ran/ran-hero.webp) center top/cover}
 .ranB #stage:is([data-man=dung],[data-man=het]) #man{justify-content:center;gap:12px;background:#020d18d8}
 .ranB h1{margin:0;font:800 38px/1.05 var(--display);color:#ffeeb8;letter-spacing:.01em}
 .ranB h2{margin:0;font:800 23px/1.15 var(--display);color:#ffeeb8}
