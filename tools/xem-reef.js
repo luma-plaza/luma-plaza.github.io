@@ -6,7 +6,7 @@ const {spawn,spawnSync}=require('child_process'),fs=require('fs'),os=require('os
 const CH=['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(fs.existsSync);
 const OUT=path.resolve(process.argv[2]||'.'),P=process.argv[3];
 const sai=t=>{process.exitCode=1;console.log('HỎNG',P,t)},dung=(ok,t)=>ok?console.log('  ok  ',t):sai(t);
-const PORT={man:18711,co:18860+(+process.argv[4]||0)%37,phim:18713,nhip:18714,cau:18719,vuot:18712,cua:18550+(+process.argv[4]||0)%97+(/en/.test(process.argv[5])?100:/trong/.test(process.argv[5])?200:0),bao:18400+(+process.argv[4]||0)%97,kiem:18715,anhngu:18717,doi:18716,an:18780+(+process.env.SO||0),mohop:18750+(parseInt(process.argv[4])||0)%97+(/b/.test(process.argv[4])?1:0),thu:18720+(+process.env.SO||0)}[P],B='http://127.0.0.1:'+(PORT+100)+'/';const G=path.join(__dirname,'..'),K={html:'text/html',js:'text/javascript',css:'text/css',json:'application/json',webp:'image/webp',jpg:'image/jpeg',png:'image/png',m4a:'audio/mp4',woff2:'font/woff2'};if(PORT)require('http').createServer((q,r)=>{const f=path.join(G,decodeURIComponent(q.url.split('?')[0]));if(!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':K[f.split('.').pop()]||'application/octet-stream','cache-control':'no-store'});fs.createReadStream(f).pipe(r)}).listen(PORT+100,'127.0.0.1');
+const PORT={man:18711,co:18860+(+process.argv[4]||0)%37,phim:18713,nhip:18714,cau:18719,vuot:18712,cua:18550+(+process.argv[4]||0)%97+(/en/.test(process.argv[5])?100:/trong/.test(process.argv[5])?200:/nhieu/.test(process.argv[5])?50:0),bao:18400+(+process.argv[4]||0)%97,kiem:18715,anhngu:18717,doi:18716,an:18780+(+process.env.SO||0),mohop:18750+(parseInt(process.argv[4])||0)%97+(/b/.test(process.argv[4])?1:0),thu:18720+(+process.env.SO||0)}[P],B='http://127.0.0.1:'+(PORT+100)+'/';const G=path.join(__dirname,'..'),K={html:'text/html',js:'text/javascript',css:'text/css',json:'application/json',webp:'image/webp',jpg:'image/jpeg',png:'image/png',m4a:'audio/mp4',woff2:'font/woff2'};if(PORT)require('http').createServer((q,r)=>{const f=path.join(G,decodeURIComponent(q.url.split('?')[0]));if(!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':K[f.split('.').pop()]||'application/octet-stream','cache-control':'no-store'});fs.createReadStream(f).pipe(r)}).listen(PORT+100,'127.0.0.1');
 const ng=ms=>new Promise(r=>setTimeout(r,ms));
 const T=Date.now(),mk=(id,sp,tk,pct,fc,v='normal')=>({id,speciesId:sp,tankId:tk,pct,feedCount:fc,variant:v,rolled:true});
 const base={v:2,xp:1600,nextFishId:99,food:{algae:14,worm:9,meat:4},decor:['shell','coral','bridge','lamp','chest','crystal'],frames:['coral-gold'],frame:'',book:{guppy:{normal:true,gold:true,rainbow:true},koi:{normal:true,crystal:true}},
@@ -50,16 +50,90 @@ if(P==='bao'){const en=process.argv[5]==='en',w=+process.argv[4]||390,h={360:640
  await anh('bao-'+w+(en?'-en':''),{x:0,y:0,width:w,height:230,scale:2});console.log(w,String(await js(`(async()=>{const v=await(0,eval)(await(await fetch('/tools/audit-ui.js')).text());return typeof v==='string'?v:JSON.stringify(v)})()`)).replace(/\n/g,' | ').slice(0,400));
  await js(`window._n=document.querySelector('[data-tank=freshwater]');document.querySelector('#feedAll').click()`);await ng(6000);const u=JSON.parse(await doc());dung(u[0][0]===0,'cho ăn xong số đỏ tự tắt');dung(await js(`window._n===document.querySelector('[data-tank=freshwater]')`),'nút không bị dựng lại');
  await js(`document.querySelector('[data-tank=tropical]').click()`);await ng(1800);dung(await js(`document.querySelector('[data-tank=tropical]').classList.contains('on')&&document.querySelectorAll('.tkBtn.on').length===1`),'chạm nhãn sang bể, chỉ một nhãn sáng')}
-// cua: cửa vào hai chế độ, soi ảnh, chạm vào bể, lùi về cửa, vào Giữ Rạn. node tools/xem-reef.js <ảnh> cua [360|390|412] [en|trong]
-if(P==='cua'){const k=process.argv[5]||'',w=+process.argv[4]||390,h={360:640,390:844,412:915}[w],s=JSON.parse(JSON.stringify(base));s.activeTank='freshwater';s.fish=[mk(1,'guppy','freshwater',.34,0),mk(2,'koi','freshwater',.34,0),mk(12,'betta','tropical',.34,0),mk(14,'discus','tropical',1,2)];duoi='?vao=cua';
- await mo(k==='trong'?null:s,w,h,2,(k==='en'?"localStorage.setItem('lpPrefs',JSON.stringify({gfx:2,lang:'en'}));":'')+(k==='trong'?"localStorage.removeItem('lpGuide');":"localStorage.setItem('lpVuaState','{\"best\":148210}');localStorage.setItem('lpRanState',JSON.stringify({v:1,sao:{1:7,2:7,3:3},best:0,bao:[]}));"));
- const cham=async sel=>{const p=await js(`(r=>({x:r.x+r.width/2,y:r.y+r.height*.6}))(document.querySelector('${sel}').getBoundingClientRect())`);await cmd('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[p]});await cmd('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})};
- await ng(900);await anh('cua-'+w+(k?'-'+k:''));console.log(w,k,String(await js(`(async()=>{const v=await(0,eval)(await(await fetch('/tools/audit-ui.js')).text());return typeof v==='string'?v:JSON.stringify(v)})()`)).replace(/\n/g,' | ').slice(0,500));
- console.log(await js(`['cuaNuoi','cuaVua','cuaRan'].map(i=>{const e=document.getElementById(i),r=e.getBoundingClientRect();return i+' cao '+Math.round(r.height)+' '+e.dataset.tip}).join(' || ')`));
- if(k!=='trong')dung(await js(`cuaDoi.textContent==='3'&&!cuaDoi.hidden&&/4\\/15/.test(cuaRanTin.textContent)&&/8\\/45/.test(cuaRanTin.textContent)`),'số cá đói, màn và sao đúng');
- if(k==='trong'){await ng(1500);dung(await js(`!document.querySelector('.lgT')`),'ở cửa chưa hiện mẹo nuôi cá')}
- await cham('#cuaNuoi');await ng(250);await anh('cua-'+w+'-giua');await ng(900);dung(await js(`cua.hidden&&!document.body.classList.contains('dangCua')&&getComputedStyle(document.querySelector('.reef')).visibility==='visible'`),'chạm nửa trên: vào bể');await anh('cua-'+w+(k?'-'+k:'')+'-be');if(k==='trong'){await ng(800);dung(await js(`!!document.querySelector('.lgT')`),'vào bể lần đầu mới hiện mẹo');await js('LumaGuide.close()')}
- await js(`document.querySelector('#veCua').click()`);await ng(500);dung(await js(`!cua.hidden`),'nút lùi trong bể: về cửa');await cham('#cuaRan');await ng(3500);dung(await js(`location.pathname.endsWith('/ran.html')`),'chạm dải dưới: vào Giữ Rạn');await js('LumaBack.back()');await ng(3500);dung(await js(`!!document.querySelector('#cua:not([hidden])')`),'lùi về cửa');await cham('#cuaVua');await ng(300);await anh('cua-'+w+(k?'-'+k:'')+'-lan');await ng(3600);dung(await js(`location.pathname.endsWith('/vua.html')`),'chạm dải giữa: vào Vua Rạn')}
+// cua: cửa chọn game (hợp đồng ở docs/superpowers/plans/2026-12-24-reef-dot-1-cua.md). node tools/xem-reef.js <ảnh> cua [360|390|412] [en|trong|nhieu]
+//  (bỏ trống) đổi ba game bằng chạm thật, vào rồi lùi, và các ca Review Focus 1–4 · en: tiếng Anh · trong: người mới · nhieu: sáu game (Review Focus 5)
+if(P==='cua'){const k=process.argv[5]||'',w=+process.argv[4]||390,h={360:640,390:844,412:915}[w],s=JSON.parse(JSON.stringify(base));s.activeTank='freshwater';s.fish=[mk(1,'guppy','freshwater',.34,0),mk(2,'koi','freshwater',.34,0),mk(12,'betta','tropical',.34,0),mk(14,'discus','tropical',1,2)];duoi='?vao=cua';fs.mkdirSync(OUT,{recursive:true});
+ const luu="localStorage.setItem('lpVuaState','{\"best\":148210}');localStorage.setItem('lpRanState',JSON.stringify({v:1,sao:{1:7,2:7,3:3},best:0,bao:[]}));",
+  dau=k==='en'?luu+"localStorage.setItem('lpPrefs',JSON.stringify({gfx:2,lang:'en'}));":k==='trong'?"['lpGuide','lpVuaState','lpRanState','lpReefCua','lpFishState'].forEach(x=>localStorage.removeItem(x));":luu;
+ const vao=(extra='')=>mo(k==='trong'?null:s,w,h,2,dau+extra),ten=w+(k?'-'+k:'');
+ const cho=async(dk,ms=9000)=>{for(const t=Date.now();Date.now()-t<ms;await ng(100))if(await js(`(()=>{try{return !!(${dk})}catch(e){return false}})()`))return true;return false};
+ const th=(type,x,y)=>cmd('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]});
+ const khung=sel=>js(`(e=>{if(!e)return null;const r=e.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2,l:r.left,r:r.right,t:r.top,b:r.bottom}})(document.querySelector('${sel}'))`);
+ // chạm thật vào giữa phần tử; báo HỎNG nếu không có hoặc bị lớp khác che
+ const cham=async sel=>{const p=await khung(sel);if(!p){sai('không có '+sel);return}if(!await js(`document.querySelector('${sel}').contains(document.elementFromPoint(${p.x},${p.y}))`))sai(sel+' bị che ở giữa');await th('touchStart',p.x,p.y);await th('touchEnd')};
+ const vuot=async(x,y,x2,y2)=>{await th('touchStart',x,y);for(let i=1;i<=8;i++){await th('touchMove',x+(x2-x)*i/8,y+(y2-y)*i/8);await ng(16)}await th('touchEnd')};
+ const chip=g=>`#cuaHang .cuaChon[data-game="${g}"]`,dang=()=>js(`document.querySelector('#cua').dataset.game`);
+ const audit=async nhan=>{const v=await js(`(async()=>await(0,eval)(await(await fetch('/tools/audit-ui.js')).text()))()`),t=[].concat(v).join(' | ');dung(/^KHÔNG THẤY LỖI CƠ BẢN/.test(t),'audit-ui '+nhan+(/^KHÔNG/.test(t)?'':': '+t.slice(0,400)))};
+ const thieu=()=>js(`['#cua[data-game]','#cuaHang .cuaChon[data-game]','#cuaTen','#cuaTa','#cuaTin','#cuaVao','.cuaCanh[data-game]'].filter(q=>!document.querySelector(q)).concat(window.ReefCua&&ReefCua.them&&ReefCua.chon?[]:['ReefCua.them/chon'])`);
+ const VN={nuoi:['Nuôi cá','Cho ăn, cá lớn thì bán lấy Vàng','VÀO BỂ'],vua:['Vua Rạn','Cá lớn nuốt cá bé','VÀO'],ran:['Giữ Rạn','Nhặt ngọc, bắn thú dữ','VÀO']};
+ // mọi thứ trên cửa phải khớp game g đang đứng
+ const soi=async g=>{const v=await js(`(()=>{const c=document.querySelector('#cua'),t=i=>document.getElementById(i).textContent.replace(/\\s+/g,' ').trim(),
+   thay=e=>{if(getComputedStyle(e).display==='none'||getComputedStyle(e).visibility==='hidden')return false;for(let p=e;p;p=p.parentElement)if(getComputedStyle(p).opacity==='0')return false;return true},L=[...document.querySelectorAll('.cuaCanh')];
+   return{g:c.dataset.game,an:c.hidden,ten:t('cuaTen'),ta:t('cuaTa'),tin:t('cuaTin'),nut:t('cuaVao').toLocaleUpperCase('vi'),chon:[...document.querySelectorAll('.cuaChon[aria-pressed="true"]')].map(e=>e.dataset.game).join(),
+   on:L.filter(e=>e.classList.contains('on')).map(e=>e.dataset.game).join(),thay:L.filter(thay).map(e=>e.dataset.game).join(),doi:(d=>d?(d.hidden||!d.getClientRects().length?0:+d.textContent):-1)(document.querySelector('.cuaChon[data-game=nuoi] .tkDoi'))}})()`);
+  if(!v){sai(g+': không đọc được cửa');return}
+  dung(!v.an&&v.g===g&&v.chon===g,g+': #cua[data-game] và nút tròn đang chọn (thấy '+v.g+' / '+v.chon+')');
+  dung(v.on===g&&v.thay===g,g+': đúng một .cuaCanh.on và chỉ lớp đó thấy được (on='+v.on+', thấy='+v.thay+')');
+  if(k==='en'){const co=[v.ten,v.ta,v.tin,v.nut].filter(x=>/[đĐ]|[\u0300-\u036f]/.test(x.normalize('NFD')));dung(v.ten&&v.ta&&v.nut&&!co.length,g+': tiếng Anh, không còn chữ Việt '+co.join(' / '))}
+  else dung(v.ten===VN[g][0]&&v.ta===VN[g][1]&&v.nut===VN[g][2],g+': tên, mô tả, chữ nút ('+[v.ten,v.ta,v.nut].join(' / ')+')');
+  const tin=k==='trong'?{nuoi:/\S/,vua:/^(?!.*148)/,ran:/1\/15.*0\/45/}[g]:{nuoi:/4( cá| fish)/,vua:/148[.,]210/,ran:/4\/15.*8\/45/}[g];dung(tin.test(v.tin),g+': tình trạng "'+v.tin+'"');
+  dung(v.doi===(k==='trong'?0:3),g+': số cá đói trên nút Nuôi cá = '+v.doi)};
+ await vao();await ng(900);
+ const mat=await thieu();
+ if(!mat||mat.length)sai('thiếu phần tử của cửa mới: '+(mat||['không đọc được trang']).join(', '));
+ else if(k==='nhieu'){
+  await js(`[4,5,6].forEach(i=>ReefCua.them({id:'g'+i,name:'Game thử '+i,line:'Một dòng mô tả dài vừa phải số '+i,anh:'img/logo.webp',hinh:'img/logo.webp',url:'ran.html'}))`);await ng(600);
+  const ds=await js(`[...document.querySelectorAll('#cuaHang .cuaChon')].map(e=>e.dataset.game)`);dung(ds.length===6&&new Set(ds).size===6,'sáu nút tròn: '+ds.join());
+  const trong=async(g,cach)=>{await ng(800);const c=await khung(chip(g)),H=await khung('#cuaHang');dung(await dang()===g&&c&&c.l>=Math.max(0,H.l)-1&&c.r<=Math.min(w,H.r)+1&&c.t>=0&&c.b<=h+1,cach+' '+g+': hình đang chọn nằm trọn trong màn'+(c?' ['+Math.round(c.l)+'…'+Math.round(c.r)+'/'+w+']':''))};
+  for(const g of [...ds,...ds.slice().reverse()]){await js(`ReefCua.chon('${g}')`);await trong(g,'chon')}
+  await anh('cua-'+ten+'-dau');await audit('đứng ở game đầu');
+  for(const g of ds.slice(1)){await vuot(w-20,h*.35,40,h*.35);await trong(g,'vuốt tới')}
+  dung(await js(`document.querySelector('#cuaTen').textContent.includes('Game thử 6')`),'tên đổi theo game thứ sáu');
+  await anh('cua-'+ten+'-cuoi');await audit('đứng ở game thứ sáu')}
+ else{
+  const thuTu=await js(`[...document.querySelectorAll('#cuaHang .cuaChon')].map(e=>e.dataset.game)`);dung(thuTu.slice().sort().join()==='nuoi,ran,vua','ba nút tròn: '+thuTu.join());
+  await soi('nuoi');await audit('nuoi');await anh('cua-'+ten+'-nuoi');
+  for(const g of ['vua','ran','nuoi']){await cham(chip(g));await ng(900);await soi(g);if(g!=='nuoi'){await audit(g);await anh('cua-'+ten+'-'+g)}}
+  dung(await js(`localStorage.getItem('lpReefCua')===null`),'mới đổi qua lại, chưa bấm VÀO: chưa ghi lpReefCua');
+  if(k==='trong'){await ng(900);dung(await js(`!document.querySelector('.lgT')`),'ở cửa chưa hiện mẹo nuôi cá')}
+  // vào bể rồi lùi: đứng ở Nuôi cá
+  await cham('#cuaVao');dung(await cho(`document.querySelector('#cua').hidden&&!document.body.classList.contains('dangCua')&&getComputedStyle(document.querySelector('.reef')).visibility==='visible'`,4000),'VÀO BỂ: vào bể');
+  dung(await js(`localStorage.getItem('lpReefCua')==='nuoi'`),'ghi lpReefCua=nuoi');await anh('cua-'+ten+'-be');
+  if(k==='trong'){dung(await cho(`document.querySelector('.lgT')`,3000),'vào bể lần đầu mới hiện mẹo');await js('LumaGuide.close()')}
+  await js(`document.querySelector('#veCua').click()`);await ng(900);await soi('nuoi');
+  // vào game khác rồi lùi: đứng đúng game đó
+  for(const g of ['ran','vua']){await cham(chip(g));await ng(700);await cham('#cuaVao');
+   dung(await cho(`location.pathname.endsWith('/${g}.html')&&document.readyState==='complete'&&window.LumaBack&&!(window.LumaScene&&LumaScene.busy)`),'VÀO: tới '+g+'.html');await ng(700);
+   dung(await js(`localStorage.getItem('lpReefCua')==='${g}'`),'ghi lpReefCua='+g);await js('LumaBack.back()');
+   dung(await cho(`location.pathname.endsWith('/fish/index.html')&&document.querySelector('#cua:not([hidden])[data-game]')&&!(window.LumaScene&&LumaScene.busy)`),'lùi từ '+g+': về cửa');await ng(900);await soi(g)}
+  if(!k){
+   const moiVao=async(extra)=>{await vao(extra);await ng(600)},GHI=m=>`localStorage.setItem('lpReefCua','${m}');`;
+   // Review Focus 1: mã lạ hoặc game đã gỡ trong lpReefCua thì đứng ở Nuôi cá (ca đối chứng: mã đúng thì được đọc)
+   await moiVao(GHI('ran'));dung(await dang()==='ran','RF1 đối chứng: lpReefCua=ran thì đứng ở ran');
+   for(const m of ['bien-sau','constructor','']){await moiVao(GHI(m));await soi('nuoi')}
+   // Review Focus 2: mở thẳng Vua Rạn (không qua cửa) rồi lùi thì cửa đứng ở Vua Rạn, dù lần vào trước là game khác
+   await moiVao(GHI('ran'));await js(`sessionStorage.removeItem('lpDuong')`);await cmd('Page.navigate',{url:B+'fish/vua.html'});
+   dung(await cho(`location.pathname.endsWith('/vua.html')&&document.readyState==='complete'&&window.LumaBack`),'RF2 mở thẳng vua.html');await ng(900);await js('LumaBack.back()');
+   dung(await cho(`location.pathname.endsWith('/fish/index.html')&&document.querySelector('#cua:not([hidden])[data-game]')`),'RF2 lùi: về cửa Reef');await ng(900);dung(await dang()==='vua','RF2 cửa đứng ở Vua Rạn (thấy '+await dang()+')');
+   // đếm số lần vào: bể thì gọi LumaGuide.meo một lần, game khác thì gọi LumaScene.go một lần (bản đếm không chuyển trang)
+   const DEM=`window._go=[];window._meo=0;LumaScene.go=u=>{_go.push(u)};window.LumaGuide=window.LumaGuide||{};LumaGuide.meo=()=>{_meo++};`;
+   const chuaVao=async t=>{await ng(1200);dung(await js(`location.pathname.endsWith('/fish/index.html')&&!cua.hidden&&document.body.classList.contains('dangCua')&&!_go.length&&!_meo`),t+': không vào game')};
+   // Review Focus 3: vuốt ngang rồi nhả ngay trên nút VÀO thì không vào
+   for(const g of ['nuoi','ran']){
+    const chuan=async()=>{await moiVao(GHI(g));await js(DEM);return khung('#cuaVao')};
+    let p=await chuan();const ngoai=p.r<w-30?w-10:p.l>30?10:p.r-8;await vuot(ngoai,p.y,p.x,p.y);await chuaVao('RF3 '+g+' vuốt từ cạnh nút vào giữa nút');
+    p=await chuan();await vuot(p.r-8,p.y,p.l+8,p.y);await chuaVao('RF3 '+g+' vuốt ngang trong lòng nút');
+    p=await chuan();const chuot=(type,x,y)=>cmd('Input.dispatchMouseEvent',{type,x,y,button:'left',buttons:type==='mouseReleased'?0:1,clickCount:1});
+    await chuot('mousePressed',ngoai,p.y);for(let i=1;i<=8;i++)await chuot('mouseMoved',ngoai+(p.x-ngoai)*i/8,p.y);await chuot('mouseReleased',p.x,p.y);await chuaVao('RF3 '+g+' kéo chuột rồi nhả trên nút')}
+   // vuốt trên cảnh đổi game; vuốt dọc thì không
+   await moiVao(GHI('nuoi'));await js(DEM);const ds=await js(`[...document.querySelectorAll('#cuaHang .cuaChon')].map(e=>e.dataset.game)`);
+   await vuot(w-20,h*.35,40,h*.35);await ng(900);await soi(ds[1]);await vuot(40,h*.35,w-20,h*.35);await ng(900);await soi(ds[0]);await vuot(w/2,h*.25,w/2+5,h*.5);await ng(900);await soi(ds[0]);await chuaVao('vuốt đổi game');
+   // Review Focus 4: chạm VÀO hai lần liền chỉ vào một lần
+   for(const g of ['nuoi','ran','vua']){await moiVao(GHI(g));await js(DEM);const p=await khung('#cuaVao');for(let i=0;i<2;i++){await th('touchStart',p.x,p.y);await th('touchEnd');await ng(60)}await ng(1500);
+    const n=await js(g==='nuoi'?'[_meo,_go.length]':'[_go.length,_meo]');dung(n&&n[0]===1&&n[1]===0,'RF4 '+g+': chạm hai lần, vào đúng một lần ('+n+')')}
+  }
+ }
+}
 if(P==='man'){
  await mo(null);await anh('01-trong');
  await mo(base);await anh('02-ngot');await js(`document.querySelector('#watch').click()`);await ng(900);await anh('03-ngam');await js(`document.querySelector('#watch').click()`);
