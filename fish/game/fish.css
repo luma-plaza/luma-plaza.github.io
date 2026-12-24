@@ -292,24 +292,8 @@ button:active:not(:disabled){transform:scale(.97)}
 .prog{height:6px;background:#ffffff18;box-shadow:none}
 .prog i{background:linear-gradient(90deg,#7ff0dc,var(--gold2))}
 
-/* cửa hàng cá: thẻ kính, độ hiếm là dải màu và quầng sáng sau con cá */
-.rPanel[data-tab=shop]{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 12px 14px;align-content:start}
-.fcard{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:14px 12px 12px;border:0;border-radius:18px;overflow:hidden;
-  background:linear-gradient(#ffffff12,#ffffff06);box-shadow:inset 0 0 0 1px var(--hair)}
-.fcard::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:var(--rc)}
-.fcard::after{content:'';position:absolute;left:50%;top:-10px;width:140px;height:110px;translate:-50% 0;border-radius:50%;background:radial-gradient(var(--rg),transparent 68%);z-index:0;pointer-events:none}
-.fcard>*{position:relative;z-index:1}
-.fcard.r-common{--rc:linear-gradient(90deg,#8fd0d8,#d8eef0);--rg:#5fc7d155}
-.fcard.r-rare{--rc:linear-gradient(90deg,#f2b843,#ffe9a3);--rg:#f2b84355}
-.fcard.r-legend{--rc:linear-gradient(90deg,#ff8fd0,#a58bff,#6ee7ff);--rg:#c78bff66}
-.fArt{height:78px;display:grid;place-items:center}
-.fArt img{width:auto;max-width:100%;max-height:78px;filter:drop-shadow(0 6px 6px #0009)}
-.fName{font:800 15px/1.1 var(--display);color:#fff}
+.editing .rPanel[data-tab=shop]{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 12px 14px;align-content:start}
 .fTags{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;min-height:18px}
-.fcard small{font-size:11px;line-height:1.35;color:#a9c4cc;margin:0}
-.fcard .buy{margin-top:auto;width:100%;min-height:42px}
-.fcard.locked .fArt img{filter:grayscale(.9) brightness(.5)}
-.fcard.locked{opacity:.85}
 .decorCard.frameCard{grid-column:1/-1}
 
 /* thanh dưới: chỉ biểu tượng và chữ, mục đang chọn sáng lên */
@@ -332,10 +316,6 @@ button:active:not(:disabled){transform:scale(.97)}
 .fdChip{background:none;box-shadow:none;backdrop-filter:none;padding:4px 2px}
 .fdBuy{border-radius:999px;background:var(--glass)}
 .desk{background:linear-gradient(transparent,#03101ad9 14%);box-shadow:none;backdrop-filter:none;border-radius:0}
-.fcard{background:none;box-shadow:none;border-radius:0;padding:6px 6px 14px}
-.fcard::before{content:none}
-.fcard::after{top:-4px;width:150px;height:120px}
-.fcard .buy{border-radius:999px;min-height:40px}
 .btnGold,.miniBtn:not(:disabled):not(.ghost),.btnSub,.miniBtn.ghost,.miniBtn:disabled,.pct,.btnGold{border-radius:999px}
 #shopMode{background:var(--glass)}#shopMode,#shopMode button{border-radius:999px}
 .rTabs{background:linear-gradient(transparent,#030c12ee 40%);box-shadow:none;backdrop-filter:none;border-radius:0}
@@ -348,9 +328,9 @@ button:active:not(:disabled){transform:scale(.97)}
 .decorCard{background:none;border:0;border-radius:0}
 /* nền mờ dần thay cho khung: chữ luôn đọc được mà không cần hộp */
 .reef{background:linear-gradient(#020b14e6,#020b1499 13%,#020b1470 36%,#020b14b8 62%,#020b14f2)}
-.tkBtn,.fdChip,.careTitle,.rXpRow,.sectionTitle,.fcard,.card{text-shadow:0 1px 3px #000c}
+.tkBtn,.fdChip,.careTitle,.rXpRow,.sectionTitle,.card{text-shadow:0 1px 3px #000c}
 .fdChip b{color:#8ff3e0}
-.rPanel[data-tab=shop]{grid-auto-rows:max-content}
+.editing .rPanel[data-tab=shop]{grid-auto-rows:max-content}
 
 /* === Đồng bộ hệ nút sơn mài viền vàng 14px toàn LUMA Plaza (kit/kit.css) === */
 .rBack,.rGold{border:1.5px solid transparent!important;border-radius:14px!important;color:var(--gold-0)!important;
@@ -360,7 +340,7 @@ button:active:not(:disabled){transform:scale(.97)}
 .rGold .goldDot{width:24px;height:24px;filter:drop-shadow(0 2px 3px #000a)}
 
 /* === Đồng bộ chuẩn AAA toàn Plaza (DESIGN.md): chữ nổi halo, kính mờ, nút sơn mài 14px === */
-.rTitle,.careTitle,.careTitle span,.rXpRow,.tkBtn,.fdChip,.sectionTitle,.fcard,.card,.rTabs button,.rTop{text-shadow:var(--aaa-sh)}
+.rTitle,.careTitle,.careTitle span,.rXpRow,.tkBtn,.fdChip,.sectionTitle,.card,.rTabs button,.rTop{text-shadow:var(--aaa-sh)}
 .rXpRow{color:#e6f4ff}
 .desk{background:var(--aaa-glass);backdrop-filter:blur(10px) saturate(1.12)}
 .rTabs{border-top:1px solid rgba(242,187,72,.3)}
@@ -369,7 +349,7 @@ button:active:not(:disabled){transform:scale(.97)}
   box-shadow:0 18px 44px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,244,210,.25)}
 #options label{border-bottom:1px solid rgba(242,187,72,.18)}
 .rToast{background:var(--aaa-glass);border:1px solid rgba(242,187,72,.42);border-radius:14px}
-.btnGold,.miniBtn:not(:disabled):not(.ghost),.btnSub,.miniBtn.ghost,.miniBtn:disabled,.pct,.fcard .buy,.fdBuy{border-radius:14px}
+.btnGold,.miniBtn:not(:disabled):not(.ghost),.btnSub,.miniBtn.ghost,.miniBtn:disabled,.pct,.fdBuy{border-radius:14px}
 #shopMode,#shopMode button,.tkBtn{border-radius:14px}
 /* chạm tối thiểu 44px (audit-ui) */
 .fdBuy{min-height:44px}
@@ -459,10 +439,6 @@ button:active:not(:disabled){transform:scale(.97)}
 .card small .ic{width:16px;height:16px;vertical-align:-3px;margin-right:3px}
 
 /* ===== Cửa hàng + Đơn hàng: icon thay chữ ===== */
-.fInfo{display:flex;align-items:center;justify-content:center;gap:6px;font:700 11px/1 var(--font);color:#b7d3e6}
-.fInfo .fdI{width:18px;height:18px}.fInfo .ic{width:15px;height:15px}
-.fInfo .fSell{display:inline-flex;align-items:center;gap:2px;margin-left:6px;color:var(--amber)}
-.fcard .miniBtn.buy{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;font:800 15px/1 var(--display)}
 .tagPred{display:inline-grid;place-items:center;color:#ff8f86}.tagPred .ic{width:18px;height:18px}
 .sgBar{display:flex;justify-content:flex-end}.sgBar .miniBtn{width:44px;min-height:44px;padding:0;display:grid;place-items:center;background:none!important;border:0!important;box-shadow:none!important;color:#9dc3dc}
 #shopMode button{display:inline-grid;place-items:center;min-height:44px}#shopMode .ic{width:24px;height:24px}
@@ -545,14 +521,6 @@ html[data-gfx=nhe] #gan,.editing #gan{display:none}.reef-calm #gan{animation:non
 .prop:before{content:"";position:absolute;z-index:-1;left:4%;right:4%;bottom:-3%;height:17%;border-radius:50%;background:radial-gradient(#00060ea8,transparent 70%)}
 .tankEmpty .btnGold{pointer-events:auto;margin-top:12px;min-height:48px;padding:0 26px}
 .tankBg{background:#04202c}
-/* cửa hàng: mua được, chưa đủ cấp, khác bể nhìn là biết */
-.fcard .fArt{position:relative}.fcard .fArt .tagPred{position:absolute;right:2px;top:2px;background:none}
-.fcard.locked .fArt img{filter:brightness(.12) opacity(.75)}
-.fcard.other .fArt img{opacity:.55}
-.fcard .buy .ic{width:18px;height:18px}
-html body .fcard .miniBtn.buy.ghost:not(#_#_#_#_){color:#b9cfe0!important;font-size:13px!important}
-html body .fcard .miniBtn.buy.go:not(#_#_#_#_){color:#8ff3e0!important}
-html body .fcard .miniBtn.buy.poor:not(#_#_#_#_){color:#ff9d90!important;opacity:1}
 /* đơn hàng: ai đặt, đặt cá gì, con nào của mình hợp */
 .card.ordC{display:grid;grid-template-columns:58px minmax(0,1fr) auto 92px;align-items:center;gap:8px;min-height:92px}
 .ordWho{display:grid;justify-items:center;gap:4px}.ordWho img{width:50px;height:50px;border-radius:50%;object-fit:cover}
@@ -684,7 +652,6 @@ html body .rvl:not(.ready) .rvGo:not(#_#_#_#_#_#_){opacity:0!important;visibilit
 @keyframes noLen{0%{transform:translateY(12px) scale(.4);opacity:0}18%{transform:translateY(0) scale(1.2);opacity:1}30%{transform:scale(1)}75%{opacity:1}100%{transform:translateY(-26px);opacity:0}}
 /* cá bán được: quầng vàng sau lưng (cá 3D tự vẽ quầng trong ca3d.js, đây là cho cá dạng ảnh) */
 .swimFish.isMature:not(.in3d)::before{content:'';position:absolute;inset:-22% -14%;border-radius:50%;background:radial-gradient(closest-side,#ffd06a99,#ffc34a44 55%,transparent);pointer-events:none}
-.fcard .fArt{cursor:pointer}
 #fishDetail .fdHai{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 
 /* nhãn bể: số đỏ báo cá đói, icon báo việc (đơn giao được, cá bán được) */

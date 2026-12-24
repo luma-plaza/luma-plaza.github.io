@@ -601,4 +601,6 @@ LpLang.add({
   "Giao được đơn hàng": "Fits an order",
   "Có đơn đang cần con cá này.": "An order is asking for this fish.",
   "Bể chưa có cá.": "No fish in this tank yet.",
+  "Bể đã đầy.": "The tank is full.",
+  "Danh sách cá ›": "Fish list ›",
 });

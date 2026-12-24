@@ -299,21 +299,22 @@
 
     if (tab === 'shop') {
       const tkState = st.tanks[st.activeTank], full = list.length >= tkState.slots;
-      const rank = sp => (A.canPlaceInTank(st.activeTank, sp.id) ? 0 : 2) + (sp.lv > st.level ? 1 : 0);
-      body.innerHTML = A.SPECIES.slice().sort((a, b) => rank(a) - rank(b)).map(sp => {
-        const lockedLv = sp.lv > st.level, okTank = A.canPlaceInTank(st.activeTank, sp.id), open = !lockedLv && okTank;
+      // mua được ở bể này → cần bể khác → chưa đủ cấp
+      const rank = sp => (sp.lv > st.level ? 2 : A.canPlaceInTank(st.activeTank, sp.id) ? 0 : 1);
+      const dau = full ? `<div class="chDay"><span>Bể đã đầy.</span><button class="nutChu" data-tank-list="1">Danh sách cá ›</button></div>` : '';
+      body.innerHTML = dau + A.SPECIES.slice().sort((a, b) => rank(a) - rank(b)).map(sp => {
+        const lockedLv = sp.lv > st.level, okTank = A.canPlaceInTank(st.activeTank, sp.id);
         const fd = A.foodById(sp.food), homeTank = A.tankById(sp.tank), poor = w.gold < sp.cost;
         const badge = sp.predator ? `<span class="tagPred" title="Cá săn mồi: ăn cá nhỏ cùng bể" aria-label="Cá săn mồi">${IC.fang}</span>` : '';
-        const btn = lockedLv ? `<button class="miniBtn buy ghost" disabled aria-label="Mở khóa ở cấp ${sp.lv}">${IC.lock}Cấp ${sp.lv}</button>`
-          : !okTank ? `<button class="miniBtn buy ghost go" data-goto="${homeTank.id}" aria-label="Sang ${homeTank.name}">${homeTank.short} ›</button>`
-          : full ? `<button class="miniBtn buy ghost go" data-tank-list="1" aria-label="Bể đã đầy, mở thêm ô">Bể đầy ›</button>`
-          : `<button class="miniBtn buy ${poor ? 'poor' : ''}" data-buy="${sp.id}" ${poor ? 'disabled' : ''} aria-label="Mua ${sp.name} giá ${sp.cost} Vàng">${sp.cost}<i class="gI"></i></button>`;
-        const rar = sp.cost >= 60 ? 'legend' : sp.cost >= 8 ? 'rare' : 'common';
-        return `<div class="card fcard r-${rar} ${lockedLv ? 'locked' : open ? '' : 'other'}">
-          <div class="fArt">${fishSprite(sp)}${badge}</div>
-          <b class="fName">${sp.name}</b>
-          <small class="fInfo"><img class="fdI" src="food/${fd.id}.webp" alt="${fd.name}" title="${fd.name}">${IC.clock}${fmtTime(sp.growSec)}<span class="fSell" title="Giá bán">Bán ${sp.sell}<i class="gI"></i></span></small>
-          ${btn}
+        const so = `<span class="chSo">${sp.cost}<i class="gI"></i></span>`;
+        const gia = lockedLv ? `${so}<button class="miniBtn buy ghost" disabled aria-label="Mở khóa ở cấp ${sp.lv}">${IC.lock}Cấp ${sp.lv}</button>`
+          : !okTank ? `${so}<button class="miniBtn buy go" data-goto="${homeTank.id}" aria-label="Sang ${homeTank.name}">${homeTank.short} ›</button>`
+          : `<button class="miniBtn buy gia ${full ? 'kin' : poor ? 'poor' : ''}" data-buy="${sp.id}" ${full || poor ? 'disabled' : ''} aria-label="${full ? 'Bể đã đầy, mở thêm ô' : `Mua ${sp.name} giá ${sp.cost} Vàng`}">${sp.cost}<i class="gI"></i></button>`;
+        return `<div class="fcard ${lockedLv ? 'locked' : okTank ? '' : 'other'}">
+          <div class="fArt">${fishSprite(sp)}</div>
+          <div class="chTin"><b class="fName">${sp.name}${badge}</b>
+            <small class="fInfo"><img class="fdI" src="food/${fd.id}.webp" alt="${fd.name}" title="${fd.name}">${IC.clock}${fmtTime(sp.growSec)}<span class="fSell" title="Giá bán">Bán ${sp.sell}<i class="gI"></i></span></small></div>
+          <div class="chGia">${gia}</div>
         </div>`;
       }).join('');
       return;
