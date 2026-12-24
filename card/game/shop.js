@@ -35,17 +35,18 @@
 
   // ---------- hình xem trước (ảnh Codex nếu có, không có thì vẽ bằng CSS) ----------
   function feltBg(c) {
-    const l = c.look || {}, col = l.c || ['#555', '#333', '#111'], tex = A.ART[c.id];
-    return `${tex ? `url(${tex}) center/120px,` : ''}radial-gradient(ellipse at 50% 35%,${col[0]},${col[1]} 55%,${col[2]})`;
+    const l = c.look || {}, col = l.c || ['#555', '#333', '#111'], tex = A.ART[c.id] || (c.id === 'felt-stone' ? '' : `img/${c.id}.webp`);
+    const go = l.rim ? '#ffe9a8,#d9a03a 40%,#6b430f' : '#b9794a,#5a3220 45%,#22110c';      // gờ bàn vẽ ở phần viền trong suốt
+    return `radial-gradient(70% 60% at 42% 18%,rgba(255,244,214,.4),transparent 70%) padding-box,${tex ? `url(${tex}) center/110px padding-box,` : ''}radial-gradient(ellipse at 50% 35%,${col[0]},${col[1]} 55%,${col[2]}) padding-box,linear-gradient(180deg,${go}) border-box`;
   }
   function art(c, big) {
     if (c.slot === 'felt') {
       const l = c.look || {}, rim = l.rim ? ' rim' : '';
       return `<i class="sa felt${rim}" style="background:${feltBg(c)};${l.glow ? `--gl:${l.glow}` : ''}"></i>`;
     }
-    if (c.slot === 'back') { const u = A.ART[c.id]; return `<i class="sa back ${c.id}"${u ? ` style="--u:url(${u})"` : ''}><b></b><b></b></i>`; }
+    if (c.slot === 'back') { const u = A.ART[c.id] || new URL(`img/${c.id}.webp`, location.href).href; return `<i class="sa back ${c.id}"${u ? ` style="--u:url(${u})"` : ''}><b></b><b></b></i>`; }
     if (c.slot === 'chip') {
-      const u = A.ART[c.id] || (c.id === 'chip-classic' ? A.ART.chip : '');
+      const u = A.ART[c.id] || (c.id === 'chip-classic' ? A.ART.chip : new URL(`img/${c.id}.webp`, location.href).href);
       if (u) return `<i class="sa chip img" style="--u:url(${u})"></i>`;
       const d = (c.look && c.look.den) || [['#dc2936', '#f88f89']];
       return `<i class="sa chip" style="--c1:${d[1] ? d[1][0] : d[0][0]};--c2:${d[1] ? d[1][1] : d[0][1]}"></i>`;

@@ -82,12 +82,16 @@
     g.gain.value = (opt.gain != null ? opt.gain : 1) * (C.sfxGain[name] || .75);
     src.connect(g); g.connect(bus(a)); src.start(a.currentTime + (opt.delay || 0));
   };
+  // việc nặng chưa cần ngay (tiếng, ảnh đồ trang trí, kho ngoại tuyến) chờ sảnh hiện xong: game/sanh.js phát 'lpranh'; chậm nhất 9 giây
+  LP.ranh = new Promise(ok => { addEventListener('lpranh', () => setTimeout(ok, 350), { once: true }); setTimeout(ok, 9000); });
+  const NGAY = ['tap', 'open'];
   function preload() {
-    Object.entries(C.sfxFiles).forEach(([name, urls]) => {
+    const nap = L => L.forEach(([name, urls]) => {
       [].concat(urls).forEach((url, i) => {
-        fetch(url).then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b) { sfxRaw[name + '\u0000' + i] = b; if (actx) decode(); } }).catch(() => {});
+        fetch(url, { priority: 'low' }).then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b) { sfxRaw[name + '\u0000' + i] = b; if (actx) decode(); } }).catch(() => {});
       });
-    });
+    }), ds = Object.entries(C.sfxFiles);
+    nap(ds.filter(x => NGAY.includes(x[0]))); LP.ranh.then(() => nap(ds.filter(x => !NGAY.includes(x[0]))));
   }
 
   // ---------- nhạc nền theo tâm trạng ----------
@@ -138,7 +142,7 @@
   LP.close = id => $(id).classList.remove('on');
 
   // ---------- cài đặt (bảng #settings) ----------
-  LP.applyPrefs = function () { document.body.classList.toggle('calm', !!P.calm); if (P.music) music.start(); else music.stop(); };
+  LP.applyPrefs = function () { document.body.classList.toggle('calm', !!P.calm); if (!P.music) music.stop(); else if (actx) music.start(); };      // chưa chạm lần nào thì trình duyệt không cho phát: khỏi tải nhạc, chạm rồi tự bật
   function wireSettings() {
     if (!$('settings')) return;
     const sync = () => { $('oSfx').checked = P.sfx; $('oMusic').checked = P.music; $('oHap').checked = P.hap; $('oCalm').checked = P.calm; };

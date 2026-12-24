@@ -11,7 +11,7 @@
   P.canInstall = () => !standalone() && (!!P.prompt || isIOS);
   P.barH = () => (standalone() || innerWidth < innerHeight * .8) ? 0 : 58;
 
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => LP.ranh.then(() => setTimeout(() => navigator.serviceWorker.register('sw.js').catch(() => {}), 2500)));      // cài kho ngoại tuyến sau, khỏi giành mạng với sảnh
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); P.prompt = e; refresh(); });
   addEventListener('appinstalled', () => { P.prompt = null; refresh(); LP.toast('Đã cài LUMA CARD. Mở từ màn hình chính nhé!'); });
 

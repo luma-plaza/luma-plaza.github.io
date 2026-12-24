@@ -200,12 +200,13 @@
   // bàn dài nhìn phối cảnh (SVG): viền da tối, mặt bàn theo đồ trang trí, đường viền hoa văn, logo mờ
   const FELT = { 'felt-stone': ['#6d625a', '#51473f', '#2c2622'], 'felt-velvet': ['#5e3c68', '#3c2645', '#1d1222'],
     'felt-emerald': ['#2e6e57', '#1b4838', '#0b231a'], 'felt-onyx': ['#46464c', '#2a2a2f', '#101012'] };
+  const RO = { 'felt-nebula': .6, 'felt-marble': .62, 'felt-onyx': .55, 'felt-midnight': .62, 'felt-velvet': .5 };      // tranh vẽ rõ nét: phủ thẳng, vừa đủ mờ để bài và số vẫn nổi
   const RIM = 'M -40 930 L -6 640 C 18 430, 40 330, 76 262 C 110 202, 168 184, 225 184 C 282 184, 340 202, 374 262 C 410 330, 432 430, 456 640 L 490 930 Z';
   const IN1 = 'M -18 930 L 14 640 C 36 440, 58 344, 90 280 C 120 222, 172 204, 225 204 C 278 204, 330 222, 360 280 C 392 344, 414 440, 436 640 L 468 930 Z';
   const IN2 = 'M 4 930 L 34 640 C 55 450, 75 358, 104 298 C 131 246, 178 226, 225 226 C 272 226, 319 246, 346 298 C 375 358, 395 450, 416 640 L 446 930';
   function drawTable() {
     const it = ECO.item(W.eq.felt) || ECO.item('felt-stone'), lk = it.look || {}, c = lk.c || FELT['felt-stone'], tex = ART[it.id], logo = ART.logo;
-    const rimS = lk.rim ? 'rgba(251,197,67,.85)' : 'rgba(255,230,200,.18)', rimW = lk.rim ? 3 : 1.5, mzS = lk.rim ? 'rgba(251,197,67,.5)' : 'rgba(255,240,220,.22)', op = lk.op || .28;
+    const rimS = lk.rim ? 'rgba(251,197,67,.85)' : 'rgba(255,230,200,.18)', rimW = lk.rim ? 3 : 1.5, mzS = lk.rim ? 'rgba(251,197,67,.5)' : 'rgba(255,240,220,.22)', op = lk.op || .28, co = RO[it.id] ? 320 : 200;
     $('felt').innerHTML = `<svg viewBox="0 0 450 900" preserveAspectRatio="none"><defs>
       <linearGradient id="rimG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a3a2c"/><stop offset=".12" stop-color="#3b241d"/><stop offset=".45" stop-color="#24151a"/><stop offset="1" stop-color="#0d0709"/></linearGradient>
       <linearGradient id="goG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2a766"/><stop offset=".2" stop-color="#8a5530"/><stop offset=".6" stop-color="#4a2a1a"/><stop offset="1" stop-color="#1c0f0c"/></linearGradient>
@@ -214,7 +215,7 @@
       <pattern id="niP" patternUnits="userSpaceOnUse" width="110" height="110"><image href="img/ni.webp" width="110" height="110"/></pattern>
       <filter id="mepB" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="9"/></filter>
       <radialGradient id="feltG" cx=".5" cy=".28" r=".75"><stop offset="0" stop-color="${c[0]}"/><stop offset=".55" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></radialGradient>
-      ${tex ? `<pattern id="feltP" patternUnits="userSpaceOnUse" width="200" height="200"><image href="${tex}" width="200" height="200"/></pattern>` : ''}
+      ${tex ? `<pattern id="feltP" patternUnits="userSpaceOnUse" width="${co}" height="${co}"><image href="${tex}" width="${co}" height="${co}"/></pattern>` : ''}
       <filter id="tsh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="-4" stdDeviation="10" flood-color="#000" flood-opacity=".7"/></filter>
       <pattern id="meander" patternUnits="userSpaceOnUse" width="12" height="12"><path d="M0 10 H10 V2 H4 V6 H7" fill="none" stroke="${mzS}" stroke-width="1.2"/></pattern></defs>
       <path d="${RIM}" fill="url(#rimG)" filter="url(#tsh)"/>
@@ -222,7 +223,7 @@
       <path d="${RIM}" fill="none" stroke="url(#sangG)" stroke-width="5" transform="translate(4.5,9) scale(.98,.995)" opacity=".5"/>
       <path d="${RIM}" fill="none" stroke="${rimS}" stroke-width="${rimW}"${lk.glow ? ` style="filter:drop-shadow(0 0 6px ${lk.glow})"` : ''}/>
       <path d="${IN1}" fill="url(#feltG)"/>
-      ${tex ? `<path d="${IN1}" fill="url(#feltP)" opacity="${op}" style="mix-blend-mode:soft-light"/>` : ''}
+      ${tex ? `<path d="${IN1}" fill="url(#feltP)" opacity="${RO[it.id] || op}" style="mix-blend-mode:${RO[it.id] ? 'normal' : 'soft-light'}"/>` : ''}
       <clipPath id="feltClip"><path d="${IN1}"/></clipPath>
       <g clip-path="url(#feltClip)"><path d="${IN1}" fill="url(#niP)" opacity=".3" style="mix-blend-mode:soft-light"/>
         <path d="${IN1}" fill="none" stroke="#000" stroke-opacity=".62" stroke-width="26" filter="url(#mepB)"/>
@@ -1379,9 +1380,12 @@
     if (await probe('logo', 'img/logo.webp')) { const h = document.querySelector('.brand h1'); if (h) h.outerHTML = `<img class="logo" src="${ART.logo}" alt="LUMA CARD">`; }
     if (await probe('chip', 'img/chip.webp')) document.documentElement.style.setProperty('--chipimg', `url(${ART.chip})`);
     if (await probe('gem', 'img/gem.webp')) document.documentElement.style.setProperty('--gemimg', `url(${ART.gem})`);
+    const deo = Object.values(W.eq || {}), DO = ECO.COSMETIC.filter(c => ['felt', 'back', 'frame', 'chip'].includes(c.slot) && !['felt-stone', 'frame-none', 'frame-rank', 'chip-classic'].includes(c.id));
+    await Promise.all(DO.filter(c => deo.includes(c.id)).map(c => probe(c.id, `img/${c.id}.webp`))); reskin();      // đồ mình đang đeo trước, phần còn lại sau khi sảnh hiện
     await Promise.all(BOT.PERSONAS.map(p => probe('av-' + p.id, `img/av-${p.id}.webp`)).concat(['p1', 'p2', 'p3', 'p4'].map(p => probe('av-' + p, `img/av-${p}.webp`))));
     if (!$('lobby').hidden) paintLobby();
-    await Promise.all(ECO.COSMETIC.filter(c => ['felt', 'back', 'frame', 'chip'].includes(c.slot) && !['felt-stone', 'frame-none', 'frame-rank', 'chip-classic'].includes(c.id)).map(c => probe(c.id, `img/${c.id}.webp`))
+    await LP.ranh;
+    await Promise.all(DO.filter(c => !ART[c.id]).map(c => probe(c.id, `img/${c.id}.webp`))
       .concat(ECO.COSMETIC.filter(c => c.slot === 'avatar' && !c.cho).map(c => probe(c.id, `../img/${c.id}.webp`))));        // ảnh đại diện của Shop Plaza nằm ở gốc Plaza
     reskin(); if (G.T) { drawTable(); buildTableBacks(); paintAll(); }        // vào bàn trước khi hình tải xong: chỉ vẽ lại lớp trang trí, KHÔNG buildTable() vì sẽ xóa lá bài và chip của ván đang chơi
   };

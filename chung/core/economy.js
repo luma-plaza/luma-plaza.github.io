@@ -34,9 +34,9 @@
     { id: 'felt-mahogany', slot: 'felt', tier: 2, name: 'Bàn Gỗ gụ', chips: 120000, desc: 'Gỗ gụ đỏ nâu đánh vecni, vân gỗ dài.', look: { c: ['#7a3f26', '#552917', '#220e06'], op: .45 } },
     { id: 'felt-sapphire', slot: 'felt', tier: 2, name: 'Bàn Lam ngọc', chips: 150000, desc: 'Nỉ nhung xanh lam ngọc, mát và sang.', look: { c: ['#2f5e8c', '#1d3f63', '#0a1a2c'] } },
     { id: 'felt-emerald', slot: 'felt', tier: 3, name: 'Bàn Ngọc lục bảo', chips: 280000, desc: 'Nỉ xanh ngọc lục bảo của sòng bài cổ điển.', look: { c: ['#2e6e57', '#1b4838', '#0b231a'] } },
-    { id: 'felt-midnight', slot: 'felt', tier: 3, name: 'Bàn Nhung đêm', chips: 320000, desc: 'Nhung xanh đêm thẫm rải sao chỉ bạc.', look: { c: ['#24305e', '#151d40', '#070a1c'], op: .4 } },
-    { id: 'felt-onyx', slot: 'felt', tier: 4, name: 'Bàn Mã não viền vàng', chips: 650000, desc: 'Mã não đen tuyền, viền bàn khâu chỉ vàng.', look: { c: ['#46464c', '#2a2a2f', '#101012'], rim: 1 } },
-    { id: 'felt-marble', slot: 'felt', tier: 4, name: 'Bàn Cẩm thạch gân vàng', chips: 720000, desc: 'Cẩm thạch đen có gân vàng kim chạy mảnh.', look: { c: ['#3c3a3e', '#232125', '#0b0a0c'], op: .55, rim: 1 } },
+    { id: 'felt-midnight', slot: 'felt', tier: 3, name: 'Bàn Nhung đêm', chips: 320000, desc: 'Nhung xanh đêm thêu chòm sao chỉ vàng.', look: { c: ['#24305e', '#151d40', '#070a1c'], op: .4 } },
+    { id: 'felt-onyx', slot: 'felt', tier: 4, name: 'Bàn Mã não viền vàng', chips: 650000, desc: 'Mã não vân khói và hổ phách, viền bàn chỉ vàng.', look: { c: ['#46464c', '#2a2a2f', '#101012'], rim: 1 } },
+    { id: 'felt-marble', slot: 'felt', tier: 4, name: 'Bàn Cẩm thạch gân vàng', chips: 720000, desc: 'Cẩm thạch đen khói, gân vàng kim lấp lánh.', look: { c: ['#3c3a3e', '#232125', '#0b0a0c'], op: .55, rim: 1 } },
     { id: 'felt-ruby', slot: 'felt', tier: 5, name: 'Bàn Hồng ngọc Hoàng cung', chips: 1800000, desc: 'Nhung đỏ hồng ngọc dệt gấm chìm, viền vàng ròng.', look: { c: ['#8a1c3c', '#5c0f27', '#24040f'], op: .45, rim: 1, glow: '#ff4f7a' } },
     { id: 'felt-nebula', slot: 'felt', tier: 5, name: 'Bàn Tinh vân', chips: 1900000, desc: 'Bầu trời đêm tím than với tinh vân và bụi sao vàng.', look: { c: ['#3b2660', '#22143e', '#0b0618'], op: .6, rim: 1, glow: '#b06cff' } },
 

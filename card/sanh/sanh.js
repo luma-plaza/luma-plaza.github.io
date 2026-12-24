@@ -2,7 +2,7 @@
  * Việc của từng món (mở Shop, chọn chế độ…) ở game/sanh.js. Khung nhìn cố định như sảnh LUMA World; chạm vào bàn thì camera bay tới bàn đó. */
 import * as THREE from 'three';
 import { GLTFLoader } from '../../vendor/addons/loaders/GLTFLoader.js';
-import { dungPhong } from './phong.js?v=4';
+import { dungPhong } from './phong.js?v=5';
 import { dungBien } from '../../sanh3d/bien-hieu.js?v=5';
 
 const RW = 7.8, Z_BACK = -9.1, Z_FRONT = 9, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -40,7 +40,7 @@ export async function moSanh({cv, dang, yen, nhe, khiNhan, khiXong}) {
   const motes = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(pos, 3)), new THREE.PointsMaterial({color: 0xffe49a, size: .09, transparent: true, opacity: .55, depthWrite: false, blending: THREE.AdditiveBlending})); scene.add(motes);
 
   const nap = (u, ch) => new Promise((ok, loi) => new ch().load(new URL(u, import.meta.url).href, ok, undefined, loi));
-  const [anh, glb] = await Promise.all([nap('../../sanh3d/room/bake_shell.webp?v=91', THREE.TextureLoader), nap('../../sanh3d/room/room.glb?v=91', GLTFLoader)]);
+  const [anh, glb] = await Promise.all([nap('../../sanh3d/room/bake_shell.webp?v=91', THREE.TextureLoader), nap('./vo.glb?v=1', GLTFLoader)]);
   anh.flipY = false; anh.colorSpace = THREE.SRGBColorSpace; anh.anisotropy = 4;
   const bo = []; glb.scene.traverse(o => { if (!o.isMesh) return; if (o.name.replace(/\.?\d+$/, '') !== 'shell') bo.push(o); else o.material = new THREE.MeshBasicMaterial({map: anh, toneMapped: false}); });
   bo.forEach(o => { o.removeFromParent(); o.geometry.dispose(); }); scene.add(glb.scene);

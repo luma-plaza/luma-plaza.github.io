@@ -1885,3 +1885,43 @@ html body #stage :is(#ciGo,#biGo):not(#_#_#_#_#_){font-size:var(--t4)!important;
 html body #stage .goldP :is(.gx,.gway):not(#_#_#_#_#_#_),html body .rulesB .rlTabs button:not(#_#_#_#_#_#_){background:none!important;background-image:none!important}
 html body #rlTut:not(#_#_#_#_#_#_){white-space:nowrap;letter-spacing:.02em!important;font-size:var(--t2)!important;padding:0 4px!important}
 #biRange::-webkit-slider-thumb{background:radial-gradient(circle at 40% 32%,var(--gold-0),var(--gold-2) 55%,var(--gold-4));box-shadow:0 2px 6px #000}
+
+/* ===== 24/12: điểm danh, sửa hồ sơ, bạn bè, cài đặt, thứ hạng bài: không khung, chữ nổi (thắng kit/aaa.css, look.css) ===== */
+/* điểm danh: giữa màn, không khung */
+#stage #checkin{align-items:center}
+html body #stage #checkin .cbox:not(#_#_#_#_#_){margin:0;border:0!important;box-shadow:none!important;border-radius:0!important;
+  background:linear-gradient(180deg,rgba(7,7,22,0),rgba(7,7,22,.6) 34px,rgba(7,7,22,.6) calc(100% - 34px),rgba(7,7,22,0))!important}
+html body #stage #checkin .cbox:not(#_#_#_#_#_)::after{display:none!important}
+
+/* hồ sơ của bạn */
+html body #stage #meEdit:not(#_#_#_#_#_){background:radial-gradient(120% 80% at 50% 46%,rgba(6,6,20,.8),rgba(3,4,14,.93))!important}
+html body #stage #meEdit .dlg:not(#_#_#_#_#_){border:0!important;box-shadow:none!important;border-radius:0!important;background:none!important}
+html body #stage #meEdit .dlg:not(#_#_#_#_#_)::before{display:none!important}
+html body #stage #meEdit :is(.dx,.meT,.pkbtn):not(#_#_#_#_#_){background:none!important;border:0!important;box-shadow:none!important}
+html body #stage #meEdit :is(.dx,.meT):not(#_#_#_#_#_)::before{display:none!important}
+html body #stage #meEdit .dx:not(#_#_#_#_#_){width:44px!important;height:44px!important;right:4px!important;top:8px!important}
+html body #stage #meEdit .pkbtn:not(#_#_#_#_#_){padding:0 6px;color:var(--gold-1);font-weight:700;font-size:var(--t3);text-shadow:0 1px 3px rgba(0,8,20,.95),0 0 12px rgba(242,187,72,.45)}
+html body #stage #meEdit .meT.on i:not(#_#_#_#_#_){box-shadow:0 0 0 2.5px var(--gold-1),0 0 14px 3px rgba(var(--gold-3-rgb),.75)}
+html body #stage #meEdit #meName:not(#_#_#_#_#_){background:none!important;border:0!important;border-bottom:1px solid rgba(242,187,72,.6)!important;border-radius:0!important;box-shadow:none!important;padding:0 2px;outline:0}
+html body #stage #meEdit #meName:not(#_#_#_#_#_):focus{border-bottom:2px solid var(--gold-1)!important}
+
+/* bạn bè: mã và ô nhập chỉ một vạch dưới, nút theo hàng là chữ vàng */
+html body #stage .frPanel :is(.frMe,.frAdd .onIn):not(#_#_#_#_#_){background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;border-bottom:1px solid rgba(242,187,72,.45)!important}
+html body #stage .frPanel .frAdd .onIn:not(#_#_#_#_#_):focus{outline:0;border-bottom:2px solid var(--gold-1)!important}
+html body #stage .frPanel .frRow button:not(.frX):not(#_#_#_#_#_){min-width:44px;min-height:44px!important;background:none!important;border:0!important;box-shadow:none!important;
+  color:var(--gold-1)!important;font-weight:800;text-shadow:0 1px 3px rgba(0,8,20,.95),0 0 12px rgba(242,187,72,.55)!important}
+
+/* cài đặt: chừa thanh giờ và vạch vuốt */
+html body .modal:not(#_#_#_#_#_){padding-top:max(14px,calc(env(safe-area-inset-top,0px) + 6px));padding-bottom:max(14px,env(safe-area-inset-bottom,0px))}
+html body .modal .box:not(#_#_#_#_#_){max-height:min(92dvh,100%);min-height:0}
+html body .modal:not(#_#_#_#_#_){grid-template-rows:minmax(0,100%);grid-template-columns:minmax(0,100%);justify-items:center;align-items:center}
+
+/* thứ hạng bài: một nền tối, tên trái lá phải thẳng cột */
+html body #stage #handsP:not(#_#_#_#_#_){width:272px;padding:8px 14px 10px;background:rgba(9,6,22,.93)!important;box-shadow:none!important;border:0!important;transform:translateX(290px)}
+html body #stage #handsP.on:not(#_#_#_#_#_){transform:none}
+html body #stage #handsP h4:not(#_#_#_#_#_){height:40px;margin:0;line-height:40px;font-size:var(--t4)}
+html body #stage #handsP .px:not(#_#_#_#_#_){right:4px;top:6px;background:none!important;border:0!important;box-shadow:none!important}
+html body #stage #handsL>div:not(#_#_#_#_#_){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;height:34px;margin:0;padding:0;border-radius:0;background:none;border-top:1px solid rgba(242,187,72,.18)}
+html body #stage #handsL b:not(#_#_#_#_#_){line-height:1.15;text-align:left}
+html body #stage #handsL .mc:not(#_#_#_#_#_){width:20px;height:27px}
+html body #stage .frPanel .frRow .frX:not(#_#_#_#_#_){width:44px!important;min-height:44px!important;color:var(--gray-3)!important;font-size:var(--t4)}

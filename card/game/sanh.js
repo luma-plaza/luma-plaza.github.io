@@ -6,8 +6,10 @@
   'use strict';
   const $ = id => document.getElementById(id), A = G.api, L = $('lobby'), H = $('pgHome'), S = n => A.S(n), Q = new URLSearchParams(location.search);
   const o2d = $('o2d'); if (o2d) { o2d.checked = LP.ls.get('lpCard2d') === '1'; o2d.onchange = () => { LP.ls.set('lpCard2d', o2d.checked ? '1' : '0'); location.reload(); }; }
-  if (window.LumaXem || LP.ls.get('lpCard2d') === '1' || Q.has('2d')) return;
-  try { if (!document.createElement('canvas').getContext('webgl2')) return; } catch (e) { return; }
+  document.documentElement.classList.remove('s3som');
+  const ranh = () => dispatchEvent(new Event('lpranh'));      // kit.js chờ tiếng này mới tải phần chưa cần ngay
+  if (window.LumaXem || LP.ls.get('lpCard2d') === '1' || Q.has('2d')) return ranh();
+  try { if (!document.createElement('canvas').getContext('webgl2')) return ranh(); } catch (e) { return ranh(); }
 
   const CHE = [['holdem', 'HOLD\'EM', 'Vào ra tự do'], ['sng', 'SIT & GO', 'Giải nhanh 2–9 người'], ['pot', 'POT', '20–100 người, chia hũ']];
   const VIEC = { rank: ['Rank', () => bam('#ltabs [data-pg=Rank]')], shop: ['Shop', () => bam('#ltabs [data-pg=Shop]')], quest: ['Nhiệm vụ', () => bam('#ltabs [data-pg=Quest]')], mini: ['Mini', () => $('evMini').click()],
@@ -26,7 +28,7 @@
   // mỗi mục trong trang sảnh thuộc chế độ nào: CSS chỉ hiện mục của chế độ đang chọn
   const sec = H.querySelectorAll('.sec'); ['holdem', 'sng', 'pot'].forEach((c, i) => { sec[i].dataset.m = c; $(['rooms', 'roomsS', 'roomsG'][i]).dataset.m = c; });
   L.classList.add('s3', 's3cho');
-  const bo = () => { L.classList.remove('s3', 's3cho', 's3chon'); [cv, cho, tg, tab, ...lui].forEach(e => e.remove()); delete H.dataset.che; G.sanh3 = null; if (may) may = null; };      // về sảnh danh sách
+  const bo = () => { L.classList.remove('s3', 's3cho', 's3chon'); [cv, cho, tg, tab, ...lui].forEach(e => e.remove()); delete H.dataset.che; G.sanh3 = null; if (may) may = null; ranh(); };      // về sảnh danh sách
   addEventListener('sanh3dhong', bo);
 
   // ---------- chọn chế độ ----------
@@ -59,14 +61,14 @@
 
   // ---------- nạp ----------
   const han = setTimeout(() => { if (!may) bo(); }, 15000);
-  import('../sanh/sanh.js?v=4').then(m => m.moSanh({ cv, nhe: window.LumaGfx && LumaGfx.tier() === 'nhe', yen: () => document.body.classList.contains('calm') || matchMedia('(prefers-reduced-motion:reduce)').matches,
+  import('../sanh/sanh.js?v=5').then(m => m.moSanh({ cv, nhe: window.LumaGfx && LumaGfx.tier() === 'nhe', yen: () => document.body.classList.contains('calm') || matchMedia('(prefers-reduced-motion:reduce)').matches,
     dang: () => !L.hidden && !H.hidden && !document.hidden && !document.querySelector('.modal.on'),      // bảng mở lên thì mờ kín phía sau: khỏi vẽ, đỡ nóng máy
     khiNhan: ds => { for (const b of tg.children) { const v = ds[b.dataset.st], r = b.offsetWidth / 2 + 4; b.style.transform = `translate(${Math.max(r, Math.min(450 - r, v[0])).toFixed(1)}px,${v[1].toFixed(1)}px) translate(-50%,-50%)`; } },
     khiXong: a => {
-      clearTimeout(han); if (!L.classList.contains('s3')) return; may = a; const tren = () => a.cheTren(86 + L.clientTop, L.offsetHeight - L.clientHeight - L.clientTop); tren(); addEventListener('resize', () => setTimeout(tren, 60)); G.sanh3 = { o: a.o, mo, chon: chonChe, get che() { return chon; }, info: a.info }; L.classList.remove('s3cho'); cham(); setInterval(() => { if (!L.hidden && !H.hidden) cham(); }, 4000);
+      clearTimeout(han); if (!L.classList.contains('s3')) return; may = a; const tren = () => a.cheTren(86 + L.clientTop, L.offsetHeight - L.clientHeight - L.clientTop); tren(); addEventListener('resize', () => setTimeout(tren, 60)); G.sanh3 = { o: a.o, mo, chon: chonChe, get che() { return chon; }, info: a.info }; L.classList.remove('s3cho'); ranh(); cham(); setInterval(() => { if (!L.hidden && !H.hidden) cham(); }, 4000);
       // vừa từ bàn ra: đứng ở đúng bàn đó rồi lùi ra giữa sảnh
       a.khiVe = () => { if (G.sanhTu) { G.sanhTu = 0; const c = chon; if (c) { a.dat(c); setTimeout(() => chonChe('', true), 250); } } };
     }
   })).catch(e => { console.warn('Không mở được Sảnh 3D, dùng sảnh danh sách', e); clearTimeout(han); bo(); });
-  new MutationObserver(() => { if (L.hidden) G.sanhTu = 1; }).observe(L, { attributes: true, attributeFilter: ['hidden'] });
+  new MutationObserver(() => { if (L.hidden) { G.sanhTu = 1; ranh(); } }).observe(L, { attributes: true, attributeFilter: ['hidden'] });
 })();
