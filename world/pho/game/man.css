@@ -61,3 +61,8 @@ body.phong .ng{display:none}
 #banDo .day{position:absolute;width:16px;height:16px;margin:-8px;border-radius:50%;background:#59e08a;border:3px solid #fff;box-shadow:0 0 0 6px rgba(89,224,138,.3);z-index:1}
 #banDo .hang{position:absolute;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;justify-content:space-around}#banDo .hang button{position:static;flex-direction:column;gap:5px;font-size:13px;min-width:72px;min-height:58px;justify-content:center}
 .noi.gan small{display:block}.noi .vaoC{display:none}.noi.gan .vaoC{display:block;color:#ffe08a}
+/* mức sáng của khu: năm bóng nhỏ dưới tên */
+.den5{display:flex;gap:4px;justify-content:center;margin:3px 0 1px;font-style:normal}.den5 u{width:7px;height:7px;border-radius:50%;background:#ffe08a;box-shadow:0 0 6px 1px rgba(255,205,110,.9);text-decoration:none}.den5 u.t{background:rgba(255,248,232,.28);box-shadow:0 0 0 1px rgba(74,31,82,.45)}
+#banDo .trai .den5{justify-content:flex-end}#banDo .phai .den5{justify-content:flex-start}
+#banDo .tongDen{position:absolute;left:14px;top:calc(env(safe-area-inset-top,0px) + 8px);height:48px;display:flex;align-items:center;gap:6px;color:#ffe9b0;font:800 16px/1 "Be Vietnam Pro",system-ui,sans-serif;text-shadow:0 1px 2px #4a1f52}
+body.coBanDo :is(#moBan,#vayTay,#doiDo,#ve,#goiy){visibility:hidden}

@@ -86,7 +86,7 @@
     var ro = pj(store.getItem('lpRoeState')) || {}, rm = ro.man || {};
     out['roe.games'] = n(ro.games); out['roe.no'] = n(ro.no); out['roe.best'] = n(ro.best); out['roe.muc'] = n(ro.muc); out['roe.wins'] = n(ro.wins); out['roe.sao'] = Object.keys(rm).reduce(function (a, k) { return a + Math.min(3, n(rm[k])); }, 0);
     var bo = pj(store.getItem('lpBonbonState')) || {}; cheDo(out, b, w2, bo, sl, ro, rn);
-    var ex = expCua(out, bo, rn, ck, mine); out['plaza.exp'] = Object.keys(ex).reduce(function (a, k) { return a + ex[k]; }, 0); out['plaza.lv'] = capCua(out['plaza.exp']).lv;
+    var ex = expCua(out, bo, rn, ck, mine); Object.keys(ex).forEach(function (k) { out['khu.' + k] = ex[k]; });      /* từng khu: phố thắp đèn theo số này (pho/core/den.js) */ out['plaza.exp'] = Object.keys(ex).reduce(function (a, k) { return a + ex[k]; }, 0); out['plaza.lv'] = capCua(out['plaza.exp']).lv;
     out['plaza.games'] = [out['blocks.games'], out['swim.games'], out['reef.sold'] + kinds.length, ids.length, out['slice.games'], out['roe.games']].filter(function (x) { return x > 0; }).length;
     if (mine.pk === undefined) chuyen(store, out);
     return out;

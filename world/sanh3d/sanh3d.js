@@ -407,7 +407,7 @@ const bakedBy = {};
       if (mau) {
         if (Q.get('beca') === 'mau') beMau = mau.MAU; const beCa = docBeCa(); beKhoa = JSON.stringify(beCa); const t0 = performance.now(); phong = await mau.dungPhong({renderer, scene, camera, STATIONS, room: gltf.scene, stationObjs, giuLai: [blocksScr, dailyScr], dong: {fishes, bonbonChand, gearSpin, luckyWheel, eventsStar}, motes, RW, Z_BACK, Z_FRONT, be: boBe(), beCa}); if (Q.has('fps')) console.info('dung phong ' + Math.round(performance.now() - t0) + ' ms: ' + phong.moc.join(' · '));
         phong.noiThat(boNoiThat()); datThu(); lamMoiBe();
-        try { bien = (await import('./bien-hieu.js?v=3')).dungBien({scene, env: phong.env, giau: phong.giau, Z_BACK}); datBien(); } catch (e) { console.warn('Không nạp được bien-hieu.js', e); }
+        try { bien = (await import('./bien-hieu.js?v=4')).dungBien({scene, env: phong.env, giau: phong.giau, Z_BACK}); datBien(); } catch (e) { console.warn('Không nạp được bien-hieu.js', e); }
         document.body.classList.add('dem'); Object.assign(TAGS, TAGS_DEM); refreshTags(); drawBlocksScreen(0);
       }
       document.body.classList.add('baked');
@@ -767,7 +767,7 @@ function placeTags() {
 }
 setHL(null); lamMoiBe();
 requestAnimationFrame(frame);
-window.SANH3D = {STATIONS: HIEN, get mode() { return mode; }, get hl() { return hl; }, hover: id => setHL(id), enter: id => enter(STATIONS.find(s => s.id === id)), info: () => renderer.info.render, be: () => phong && phong.be(), soCa: () => phong && phong.soCa(), beViec: () => beViec,
+window.SANH3D = {STATIONS: HIEN, get mode() { return mode; }, get hl() { return hl; }, hover: id => setHL(id), bang: id => openPanel(id), enter: id => enter(STATIONS.find(s => s.id === id)), info: () => renderer.info.render, be: () => phong && phong.be(), soCa: () => phong && phong.soCa(), beViec: () => beViec,
   screen: id => { const s = STATIONS.find(k => k.id === id); tmp.set(s.x, s.y || 1.0, s.z).project(camera); const r = cv.getBoundingClientRect(); return [(tmp.x + 1) / 2 * r.width + r.left, (1 - tmp.y) / 2 * r.height + r.top]; }};
 
 

@@ -9,19 +9,19 @@ const ICON = {
 };
 const MAU = { khachsan: '#ffe08a', reef: '#7fe3e8', bonbon: '#ffb3c6', blocks: '#cdb4ff', slice: '#ff9c8f', swim: '#8fd0ff', roe: '#ffd27a', shop: '#ffc6e4', nha: '#b6f0a8', thoitrang: '#ff9fc0', benho: '#9fe6ff' };
 const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>`, rang = '<svg class="rg" viewBox="0 0 24 24" aria-hidden="true"><use href="#lpRang"/></svg>';
-export function taoBanDo(cha, { toi, vaoNoi, tieng }) {
+export function taoBanDo(cha, { toi, vaoNoi, tieng, den5, tong, toi_da }) {
   const e = document.createElement('div'); e.id = 'banDo'; e.hidden = true; e.setAttribute('role', 'dialog'); e.setAttribute('aria-label', 'Bản đồ'); cha.appendChild(e);
   const B = P.BAN; let on = false;
   /* z từ khách sạn (trên) xuống bến câu (dưới); bề ngang phóng rộng cho dễ nhìn */
   const Z0 = -40, Z1 = 47, doc = z => (z - Z0) / (Z1 - Z0) * 100, ngang = x => 50 + x * 2;
   const net = i => B.ranh.map(r => `${ngang(r[i]).toFixed(2)},${doc(r[0]).toFixed(2)}`);
   function ve() {
-    const noi = B.noi.map(n => { const h = B.nha[n.id], giua = !h, trai = h && h.x < 0; return `<button type="button" data-id="${n.id}" class="${giua ? 'giua' : trai ? 'trai' : 'phai'}" style="top:${doc(h ? h.z : n.z).toFixed(2)}%;--m:${MAU[n.id]}">${svg(n.id)}<b>${n.ten.replace(/^LUMA (?!Plaza)/, '')}</b></button>`; }).join('');
-    e.innerHTML = `<button type="button" class="dg" aria-label="Đóng">×</button><div class="tam"><i class="mep" style="top:${doc(38).toFixed(2)}%"></i><svg class="duong" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="lo" d="M${net(1).join('L')}L${net(2).reverse().join('L')}Z"/><path class="cau" d="M50 ${doc(37)}V${doc(46)}"/></svg><i class="day" style="left:${ngang(toi.ng.x)}%;top:${doc(toi.ng.z)}%"></i>${noi}</div>
+    const noi = B.noi.map(n => { const h = B.nha[n.id], giua = !h, trai = h && h.x < 0; return `<button type="button" data-id="${n.id}" class="${giua ? 'giua' : trai ? 'trai' : 'phai'}" style="top:${doc(h ? h.z : n.z).toFixed(2)}%;--m:${MAU[n.id]}">${svg(n.id)}<b>${n.ten.replace(/^LUMA (?!Plaza)/, '')}${den5(n.id)}</b></button>`; }).join('');
+    e.innerHTML = `<button type="button" class="dg" aria-label="Đóng">×</button><div class="tongDen" role="img" aria-label="Đèn phố" data-tip="&lt;b&gt;Đèn phố&lt;/b&gt; Chơi game nào thì khu của game đó sáng dần, mỗi khu 5 mức."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.500 1 1.200 1 2.100h5c0-.900.400-1.600 1-2.100A6 6 0 0 0 12 3z"/></svg><b>${tong()}/${toi_da}</b></div><div class="tam"><i class="mep" style="top:${doc(38).toFixed(2)}%"></i><svg class="duong" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="lo" d="M${net(1).join('L')}L${net(2).reverse().join('L')}Z"/><path class="cau" d="M50 ${doc(37)}V${doc(46)}"/></svg><i class="day" style="left:${ngang(toi.ng.x)}%;top:${doc(toi.ng.z)}%"></i>${noi}</div>
       <div class="hang"><button type="button" data-b="events">${svg('events')}<b>Nhiệm vụ</b></button><button type="button" data-b="friends">${svg('friends')}<b>Bạn bè</b></button><button type="button" data-b="board">${svg('board')}<b>Bảng điểm</b></button><button type="button" data-b="settings">${rang}<b>Cài đặt</b></button></div>`;
   }
   e.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; if (b.dataset.b) { LumaBang.open(b.dataset.b); return; } dong(); if (b.dataset.id) vaoNoi(B.noi.find(n => n.id === b.dataset.id)); });
-  function mo() { if (on) return; ve(); on = true; e.hidden = false; requestAnimationFrame(() => e.classList.add('on')); tieng('cham', .5); }
-  function dong() { if (!on) return false; on = false; e.classList.remove('on'); setTimeout(() => { if (!on) e.hidden = true; }, 220); return true; }
+  function mo() { if (on) return; ve(); on = true; e.hidden = false; document.body.classList.add('coBanDo'); requestAnimationFrame(() => e.classList.add('on')); tieng('cham', .5); }
+  function dong() { if (!on) return false; on = false; document.body.classList.remove('coBanDo'); e.classList.remove('on'); setTimeout(() => { if (!on) e.hidden = true; }, 220); return true; }
   return { mo, dong, get on() { return on; } };
 }

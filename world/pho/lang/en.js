@@ -133,5 +133,12 @@ LpLang.add({
   "Do LUMA điều khiển, không phải người chơi": "Run by LUMA, not a real player",
   "Gác cổng": "Doorman",
   "Nhân vật máy của khách sạn": "The hotel's bot character",
+  "Đèn phố": "Street lights",
+  "<b>Đèn phố</b> Chơi game nào thì khu của game đó sáng dần, mỗi khu 5 mức.": "<b>Street lights</b> Play a game and its corner of town lights up, five levels each.",
+  "Chơi game nào thì khu của game đó sáng dần, mỗi khu 5 mức.": "Play a game and its corner of town lights up, five levels each.",
+  "Mức sáng {0}/5": "Light level {0}/5",
+  "Phố sáng đèn theo những gì bạn đã chơi": "The street lights up with all you have played",
+  "{0} lên mức sáng {1}": "{0} reached light level {1}",
+  "{0} sáng thêm {1} bóng đèn": "{0}: {1} more bulbs lit",
   "Bạn": "You"
 });

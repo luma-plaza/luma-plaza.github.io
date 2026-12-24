@@ -4,8 +4,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from '../vendor/addons/utils/BufferGeometryUtils.js';
 import { HOANG, tru, cau, hop, TAU, rng, anhVe, quang, tien, vong, taoKho, DUNG, DONG, cay, doi, vangCo, VANG, sanHo, daNgam, PHO } from './do-vat.js?v=14';
-export { MAU } from './be-canh.js?v=4';
-import { DANG, TRONG, dungVo, dungNuoc, dungDan } from './be-canh.js?v=4';
+export { MAU } from './be-canh.js?v=5';
+import { DANG, TRONG, dungVo, dungNuoc, dungDan } from './be-canh.js?v=5';
 
 /* quầy lễ tân (nhiệm vụ, điểm danh): quầy đá viền vàng, tủ chìa khóa phía sau, hai đèn bàn, chuông và hộp quà */
 function leTan(A) {
@@ -82,7 +82,7 @@ export async function dungPhong({renderer, scene, camera, STATIONS, room, statio
         float bong = clamp(pow(l / .05, .45), 0., 1.55), cao = clamp((vTG.y - .6) / 5.2, 0., 1.);
         vec3 tuong = mix(vec3(.62,.36,.40), vec3(.84,.62,.55), cao) * (.42 + .5 * bong);
         vec3 troi = mix(vec3(1., .62, .34), mix(vec3(.98,.46,.52), vec3(.42,.36,.80), smoothstep(.45, 1., cao)), smoothstep(.05, .55, cao));
-        float kinh = smoothstep(.25, .5, c.b) * smoothstep(.6, .85, lam), rem = smoothstep(.3, .6, (c.r - c.g) / mx) * step(c.g, c.b * 1.02) * smoothstep(.004, .03, c.r) * smoothstep(1.35, 1.5, vTG.y);      // rèm chỉ có ở trên hàng ốp chân tường
+        float kinh = smoothstep(.25, .5, c.b) * smoothstep(.6, .85, lam), rem = smoothstep(.3, .6, (c.r - c.g) / mx) * step(c.g, c.b * 1.02) * smoothstep(.004, .03, c.r) * smoothstep(1.35, 1.5, vTG.y);
         vec3 r = mix(tuong, c * vec3(1.05, .96, .86), vang); r = mix(r, vec3(.86, .25, .29) * (.35 + clamp(pow(c.r / .12, .5), 0., 1.2) * .6), rem * (1. - vang)); r = mix(r, troi, kinh);
         diffuseColor.rgb = mix(r, vec3(1., .86, .62) * .95, smoothstep(.35, .7, l) * smoothstep(.2, .5, lam)); }`); };
     o.material.needsUpdate = true;
