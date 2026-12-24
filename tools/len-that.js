@@ -7,7 +7,8 @@ const path = require('path'), L = require('./len-chung.js');
 const a = process.argv.slice(2), LEN = a.includes('--len'), ban = a.find(x => /^lpz-v\d+$/.test(x)), ref = a.find(x => !x.startsWith('--') && x !== ban) || 'HEAD';
 (async () => {
   if (!ban) L.dung('ghi rõ số bản Sếp đã duyệt, ví dụ: node tools/len-that.js lpz-v395');
-  L.git('fetch', '-q', 'origin', 'master'); const t = L.thongTin(ref), cu = L.thongTin('origin/master');
+  L.git('fetch', '-q', 'origin', 'master'); try { L.git('fetch', '-q', 'origin', 'nguon'); } catch (e) {}   // mã nguồn của bản đang chạy; lần đầu chưa có nhánh này
+  const t = L.thongTin(ref), cu = L.thongTin('origin/master');
   const r = await L.lay(L.THU + '/ban-thu.json?' + Date.now()); if (!r.ok) L.dung('trang thử chưa có bản nào.'); const thu = await r.json();
   if (t.ban !== ban) L.dung(`commit ${t.commit.slice(0, 7)} là ${t.ban}, không phải ${ban}.`);
   if (thu.web !== t.web || thu.mayChu !== t.mayChu) L.dung(`bản này khác bản đang ở trang thử (${thu.ban}, commit ${thu.commit.slice(0, 7)}). Chạy node tools/len-thu.js, Sếp thử lại rồi mới lên thật.`);

@@ -17,6 +17,8 @@ for (const kieu of D.KIEU) {
     }
   }
 }
+// World là app 13+: không mang theo hình đồ bàn bài (mặt bàn, lưng bài, chip bán trong Shop của Card)
+for (const u of danhSach('world').keys()) if (/^img\/(felt|back|chip|room-[cs]\d|throw)-/.test(u)) errs.add('World kèm hình bàn bài: ' + u + ' (dời sang card/)');
 for (const [p, d] of Object.entries(vers)) if (Object.keys(d).length > 1)
   errs.add('LỆCH ?v= ' + p + ': ' + Object.entries(d).map(([v, hs]) => v + ' (' + [...hs].join(', ') + ')').join(' | '));
 const ban = (doc('world/sw.js').match(/BAN\s*=\s*'([^']+)'/) || [])[1];
