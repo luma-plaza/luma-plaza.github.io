@@ -13,7 +13,7 @@
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
   // mẫu câu [mẫu, giá trị…]: dịch từng giá trị rồi dịch cả mẫu
   var noi = function (m) { return esc(T(m[0]).replace(/\{(\d)\}/g, function (_, i) { var v = m[+i + 1]; return typeof v === 'number' ? v.toLocaleString() : T(v); })); };
-  E.classList.add('on');
+  E.classList.add('on'); try { E.classList.toggle('mau4', localStorage.getItem('lpMau4') !== '0'); } catch (e) {}
 
   // ---------- khung 450 như #stage ----------
   var K = $('.mcK');
@@ -38,7 +38,7 @@
 
   // ---------- câu đố ----------
   var RK = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'], ST = ['♠', '♥', '♦', '♣'];
-  var la = function (c, sang) { return '<i class="mcL' + ((c & 3) === 1 || (c & 3) === 2 ? ' do' : '') + (sang && sang.indexOf(c) >= 0 ? ' sang' : '') + '">' + RK[c >> 2] + '<em>' + ST[c & 3] + '</em></i>'; };
+  var la = function (c, sang) { return '<i class="mcL mcC' + (c & 3) + ((c & 3) === 1 || (c & 3) === 2 ? ' do' : '') + (sang && sang.indexOf(c) >= 0 ? ' sang' : '') + '">' + RK[c >> 2] + '<em>' + ST[c & 3] + '</em></i>'; };
   var hang = function (ds, sang) { return '<span class="mcH">' + ds.map(function (c) { return la(c, sang); }).join('') + '</span>'; };
   function banBai(q, sang) {
     if (!q.la) return '';

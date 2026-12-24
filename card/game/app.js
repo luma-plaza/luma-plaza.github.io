@@ -1368,8 +1368,8 @@
     G.nhanh = LP.ls.get('lpNhip') === '1';
     if ($('oNhip')) { const m = $('oNhip'); m.checked = G.nhanh; m.onchange = () => { G.nhanh = m.checked; LP.ls.set('lpNhip', m.checked ? '1' : '0'); }; }
     // tùy chọn bàn
-    const congTac = (id, khoa, lam) => { const m = $(id), v = LP.ls.get(khoa) === '1'; lam(v); if (m) { m.checked = v; m.onchange = () => { LP.ls.set(khoa, m.checked ? '1' : '0'); lam(m.checked); }; } };
-    congTac('oMau4', 'lpMau4', v => document.body.classList.toggle('mau4', v));
+    const congTac = (id, khoa, lam, bat) => { const m = $(id), v = bat ? LP.ls.get(khoa) !== '0' : LP.ls.get(khoa) === '1'; lam(v); if (m) { m.checked = v; m.onchange = () => { LP.ls.set(khoa, m.checked ? '1' : '0'); lam(m.checked); }; } };
+    congTac('oMau4', 'lpMau4', v => document.body.classList.toggle('mau4', v), true);      // Sếp chốt 24/12: bài bốn màu bật sẵn
     congTac('oTrai', 'lpTrai', v => document.body.classList.toggle('trai', v));
     congTac('oNem', 'lpAnNem', v => { G.anNem = v; });
     congTac('oBB', 'lpTheoBB', v => { G.theoBB = v; if (G.T && G.disp && !$('table').hidden) { G.disp.stack.forEach((_, i) => { if (G.T.seats[i]) setStack(i); if (G.disp.bet[i]) setBet(i); }); setPot(); if (G.L && heroResolve) paintQuick(G.L); } });

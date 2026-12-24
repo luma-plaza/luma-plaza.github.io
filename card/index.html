@@ -37,7 +37,7 @@ try{if(localStorage.getItem('lpCard2d')!=='1'&&!/[?&](xem|2d)/.test(location.sea
 <link rel="stylesheet" href="../kit/aaa.css?v=176">
 <link rel="stylesheet" href="../kit/look.css?v=4">
 <link rel="stylesheet" href="game/mini.css?v=3">
-<link rel="stylesheet" href="game/sanh.css?v=4"><link rel="stylesheet" href="game/man-cho.css?v=1">
+<link rel="stylesheet" href="game/sanh.css?v=4"><link rel="stylesheet" href="game/man-cho.css?v=2">
 <link rel="stylesheet" href="game/rieng.css?v=5">
 <script src="../kit/gfx.js?v=2"></script><script src="../kit/scene.js?v=10"></script><script src="../kit/look.js?v=1"></script><script src="../kit/back.js?v=21"></script>
 <script src="../kit/cao.js?v=3"></script><script src="../kit/fullscreen.js?v=2"></script>
@@ -45,7 +45,7 @@ try{if(localStorage.getItem('lpCard2d')!=='1'&&!/[?&](xem|2d)/.test(location.sea
 </head>
 <body>
 <div id="manCho"><div class="mcA"></div><div class="mcT"></div><div class="mcM"></div><div class="mcK"><div class="mcQ"></div><div class="mcP"><div class="mcV"><i></i><b></b></div><span class="mcSo" data-noi18n></span><button type="button" class="gold mcVao">Vào sảnh</button></div></div></div>
-<script src="core/cards.js"></script><script src="core/hd.js?v=2"></script><script src="core/do-nhanh.js?v=1"></script><script src="game/man-cho.js?v=1"></script>
+<script src="core/cards.js"></script><script src="core/hd.js?v=2"></script><script src="core/do-nhanh.js?v=1"></script><script src="game/man-cho.js?v=2"></script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="li-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="li-pen" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19l-4 1z"/><path d="M14 7l3 3"/></symbol>
@@ -311,7 +311,7 @@ try{if(localStorage.getItem('lpCard2d')!=='1'&&!/[?&](xem|2d)/.test(location.sea
 <script src="game/fx.js?v=4"></script>
 <script src="game/depth.js?v=8"></script>
 <script src="game/pwa.js?v=5"></script>
-<script src="game/app.js?v=61"></script>
+<script src="game/app.js?v=62"></script>
 <script src="../kit/huy.js?v=3"></script><script src="../kit/deo.js?v=4"></script>
 <script src="game/rank.js?v=10"></script>
 <script src="game/xem-lai.js?v=3"></script>
@@ -331,7 +331,7 @@ try{if(localStorage.getItem('lpCard2d')!=='1'&&!/[?&](xem|2d)/.test(location.sea
 (function () {
   const ECO = window.LP_ECO;
   LP.setup({
-    key: 'lp', name: 'LUMA CARD', version: '0.4.12', build: 'lpz-v412',
+    key: 'lp', name: 'LUMA CARD', version: '0.4.13', build: 'lpz-v413',
     api: LumaMay.that, site: '', // máy chủ (đăng nhập Google, lưu tiến trình, góp ý); cùng địa chỉ với game/online.js
     sfxFiles: G.files(),
     sfxVary: { deal: .12, chip: .15, flip: .1, check: .1, tap: .1 },

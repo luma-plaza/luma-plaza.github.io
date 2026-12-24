@@ -36,3 +36,4 @@ html body #manCho .mcD button:not(#_#_#_#_){color:#fff4dc!important}html body #m
 html body #manCho .mcD:not(.bo):not(.theo) button+button:not(#_#_#_#_),html body #manCho .mcD.bo button+button:not(#_#_#_#_){border-top:1px solid rgba(var(--gold-3-rgb),.2)!important}
 html body #manCho .mcVao:not(#_#_#_#_){display:none}html body #manCho.san .mcVao:not(#_#_#_#_){display:flex;min-width:230px;min-height:56px;letter-spacing:0!important;text-transform:none!important}
 #manCho .mcL,#manCho .mcL em{text-shadow:none!important}
+#manCho.mau4 .mcL.mcC2{color:#1769d1}#manCho.mau4 .mcL.mcC3{color:#138a3e}
