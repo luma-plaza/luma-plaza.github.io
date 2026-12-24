@@ -2,11 +2,11 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 24/12/2026, sau khi lên thật Card v405 và trang chuyển ở link cũ, bởi Claude)
+## Hiện tại (cập nhật 24/12/2026, sau khi lên thật Card v406 và trang chuyển ở link cũ, bởi Claude)
 
 - **Mục tiêu**: tách thành hai app. **LUMA World** (13+, chỉ Vàng) và **LUMA CARD** (18+, chỉ Chip, không phát hành ở Việt Nam). Màn dọc. Kế hoạch: `docs/KE-HOACH-TACH-APP.md`, `docs/KE-HOACH-CHIA-THU-MUC.md`.
 - **Đang ở đâu**:
-  - **Card thật: `lpz-v405`, `lp-v195`** ở https://playlumacard.pages.dev (Sếp cho lên thật 24/12). **Trang thử đang là `lpz-v406`, `lp-v196`**: https://thu.playlumacard.pages.dev , CHỜ Sếp thử và nói lên thật (`node tools/len-app.js lpz-v406 --that --chi card --len`). Mã: nhánh `chia-thu-muc`, cây `.claude/worktrees/world-het-card-1c5020`.
+  - **Card thật: `lpz-v406`, `lp-v196`** ở https://playlumacard.pages.dev (Sếp cho lên thật 24/12); trang thử cùng bản: https://thu.playlumacard.pages.dev . Mã: nhánh `chia-thu-muc`, cây `.claude/worktrees/world-het-card-1c5020`.
   - **World thật** ở https://luma-plaza.github.io : `lpz-v400`, nội dung World y hệt v399; https://playlumaworld.pages.dev CHƯA có bản nào. Phiên WORLD (nhánh `pho-hoang-hon`) giữ trang thử https://thu.playlumaworld.pages.dev với bản Hoàng hôn, chờ Sếp thử. Bản kế tiếp lấy số từ `lpz-v407`.
   - Link Card cũ https://luma-plaza.github.io/poker/index.html giờ là trang chuyển: tự mang Chip, đồ, tên sang trang mới, mỗi máy một lần (nhánh `card-chuyen`, cây `.claude/worktrees/card-chuyen`). KHÔNG đưa bản cũ hơn lên `master` kẻo mất trang này.
 - **v406 có gì**: icon Cài app và Hướng dẫn ở sảnh 3D, hai nút đó trong Cài đặt, bước cài cho iPhone/Android/app nhắn tin, iPhone nhắc đăng nhập Google trước khi cài (app iPhone có ngăn lưu riêng), người chưa có ván nào được mời học 4 bài một lần (`rieng.js`, `lpPokerTut`).
