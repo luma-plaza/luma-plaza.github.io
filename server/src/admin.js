@@ -4,10 +4,10 @@
  *    qua {c, g, x} · ten {c, name} · khoa {c, on}        một người (mã bạn c)
  *    traloi {k góp ý, x, g 0–500, i mã lần gửi}           thư tới người gửi góp ý, hiện ở sảnh
  *    loi {k, on}                                          đánh dấu một lỗi đã xử lý
- *    gopy {k, on} · tb {x, ngay} (x rỗng: gỡ) · dong {g, x} (x null: mở lại)
+ *    gopy {k, on} · tb {x, ngay, tu?} (x rỗng: gỡ; tu: giờ bắt đầu) · bohen (bỏ tin hẹn) · dong {g, x, mo?} (x null: mở lại; mo: giờ tự mở)
  *  Phiên đăng nhập quá 30 ngày thì phải đăng nhập Google lại (401, cu: 1), dù phiên chơi sống 180 ngày.
  *  POST /loi                  → công khai: máy người chơi tự báo lỗi mã (kit/bao-loi.js) {g, ver, msg, src, may, m}
- *  GET  /cau                  → công khai: {tb: {i, x} | null, dong: {game: lý do}}
+ *  GET  /cau                  → công khai: {tb: {i, x} | null, dong: {game: lý do}, mo: {game: giờ tự mở}}
  * Không có lệnh nào đọc tin nhắn, bài úp, hay trừ Vàng. Mọi lần chỉnh vào nhật ký.
  */
 import { readSessionInfo, SESSION_MS } from './vault.js';
@@ -17,6 +17,9 @@ import { okCode, GAMES } from './friends.js';
 
 export const QUA_MAX = 500, PHIEN_AD = 30 * 864e5;
 const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0009\u000b-\u001f]/g, '').trim().slice(0, n);
+
+const HEN_MAX = 30 * 864e5, gioVN = t => new Date(t + 7 * 3600e3).toISOString().replace(/^\d+-(\d+)-(\d+)T(\d+:\d+).*$/, '$3 $2/$1');
+const henGio = v => { if (v == null || v === '') return { t: 0 }; const t = Math.floor(Number(v)), nay = Date.now(); return !(t > nay) ? { err: 'Giờ hẹn đã qua, chọn lại nhé.' } : t > nay + HEN_MAX ? { err: 'Chỉ hẹn trước tối đa 30 ngày.' } : { t }; };
 
 export async function handleAdmin(req, env) {
   const h = Object.assign(corsH(req, 'POST,OPTIONS', 'Authorization,Content-Type'), { 'Cache-Control': 'no-store' });
@@ -55,14 +58,15 @@ export async function handleAdmin(req, env) {
   if (b.a === 'loi') return out(await goiSo(env, 'loiXong', String(b.k || ''), !!b.on));
   if (b.a === 'gopy') return out(await inbox('done', { method: 'POST', body: JSON.stringify({ k: String(b.k || ''), on: !!b.on }) }));
   if (b.a === 'tb') {
-    const x = str(b.x, 200), ngay = [1, 3, 7].includes(b.ngay) ? b.ngay : 1;
-    await goiSo(env, 'dat', { tb: x ? { i: crypto.randomUUID().slice(0, 8), x, het: Date.now() + ngay * 864e5 } : null }); nho = null;
-    await goiSo(env, 'nhatKy', x ? 'tb' : 'gotb', x); return out({ ok: true });
+    const x = str(b.x, 200), ngay = [1, 3, 7].includes(b.ngay) ? b.ngay : 1, h = henGio(x && b.tu); if (h.err) return out(h);
+    await goiSo(env, 'dat', { tb: x ? Object.assign({ i: crypto.randomUUID().slice(0, 8), x, het: (h.t || Date.now()) + ngay * 864e5 }, h.t ? { tu: h.t } : {}) : null }); nho = null;
+    await goiSo(env, 'nhatKy', h.t ? 'hentb' : x ? 'tb' : 'gotb', (h.t ? gioVN(h.t) + ': ' : '') + x); return out({ ok: true });
   }
+  if (b.a === 'bohen') { await goiSo(env, 'dat', { hen: null }); nho = null; await goiSo(env, 'nhatKy', 'bohen', ''); return out({ ok: true }); }
   if (b.a === 'dong') {
     if (!GAMES.includes(b.g)) return out({ err: 'Không có game này.' });
-    const x = b.x == null ? null : str(b.x, 120); await goiSo(env, 'dat', { dong: b.g, x }); nho = null;
-    await goiSo(env, 'nhatKy', x == null ? 'mo' : 'dong', b.g + (x ? ': ' + x : '')); return out({ ok: true });
+    const x = b.x == null ? null : str(b.x, 120), h = henGio(x != null && b.mo ? b.mo : ''); if (h.err) return out(h); await goiSo(env, 'dat', { dong: b.g, x, mo: h.t }); nho = null;
+    await goiSo(env, 'nhatKy', x == null ? 'mo' : 'dong', b.g + (x ? ': ' + x : '') + (h.t ? ', tự mở ' + gioVN(h.t) : '')); return out({ ok: true });
   }
   return out({ err: 'Không hiểu yêu cầu.' }, 400);
 }
@@ -72,8 +76,8 @@ export async function handleCau(req, env) {
   const h = corsH(req, 'GET,OPTIONS'), t = Date.now();
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
   if (req.method !== 'GET') return new Response('Không hỗ trợ', { status: 405, headers: h });
-  if (!nho || t - nho.t > (Number(env.CAU_MS) || 20000)) nho = { t, o: await goiSo(env, 'cau') };
-  return Response.json(nho.o, { headers: Object.assign({ 'Cache-Control': 'no-store' }, h) });
+  if (!nho || t - nho.t > (Number(env.CAU_MS) || 20000) || t >= nho.o.ke) nho = { t, o: await goiSo(env, 'cau') };
+  const { ke, ...o } = nho.o; return Response.json(o, { headers: Object.assign({ 'Cache-Control': 'no-store' }, h) });
 }
 
 const MAY = ['ios', 'android', 'pc'], hits = new Map();             // địa chỉ mạng đã băm, chỉ nằm trong bộ nhớ để chặn gửi dồn, không ghi vào kho

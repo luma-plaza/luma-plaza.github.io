@@ -16,7 +16,7 @@ export class So {
     return this.ld = this.ld || (async () => {
       const [p, d, l, cfg, log] = await Promise.all([this.kho.list('p:'), this.kho.list('d:'), this.kho.list('l:'), this.kho.get('cfg'), this.kho.get('log')]);
       this.p = new Map([...p].map(([k, v]) => [k.slice(2), v])); this.d = new Map([...d].map(([k, v]) => [k.slice(2), v])); this.l = new Map([...l].map(([k, v]) => [k.slice(2), v]));
-      this.cfg = cfg || { tb: null, dong: {} }; this.log = log || [];
+      this.cfg = Object.assign({ tb: null, hen: null, dong: {} }, cfg); this.log = log || [];
     })().catch(e => { this.ld = null; throw e; });
   }
   async ngay(k) {
@@ -78,19 +78,33 @@ export class So {
     return out;
   }
   async xem() {
-    await this.load(); const t = this.now(); await this.donLoi(t);
+    await this.load(); const t = this.now(); await this.donLoi(t); await this.toiGio();
     const ng = [...this.p.values()].map(p => Object.assign({}, p, { on: t - p.seen < ON_SO ? 1 : 0 })).sort((a, b) => b.on - a.on || b.seen - a.seen);
     // u: {mã: mili giây chơi trong ngày}; mỗi ngày kèm mã người theo từng game, để trang admin đếm đúng người khi gộp nhiều ngày
     const ngay = [...this.d.keys()].sort().slice(-14).reverse().map(k => { const d = this.d.get(k); return { d: k, n: d.n, u: d.u, g: Object.fromEntries(Object.entries(d.g).map(([g, x]) => [g, { ms: x.ms, u: Object.keys(x.u) }])) }; });
     const loi = [...this.l].map(([k, x]) => { const { m, done, ...y } = x; return Object.assign({ k, u: m.length }, y, done ? { done: 1 } : {}); }).sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || b.t - a.t);
     return { now: t, nay: ngayVN(t), ng, ngay, ql: this.quayLai(ngayVN(t)), loi, cfg: this.cfg, log: this.log.slice(0, 100) };
   }
-  async cau() { await this.load(); const b = this.cfg.tb; return { tb: b && b.het > this.now() ? { i: b.i, x: b.x } : null, dong: Object.fromEntries(Object.entries(this.cfg.dong).map(([g, v]) => [g, v.x])) }; }
+  // việc đã tới giờ: tin hẹn thành tin đang hiện, game hẹn mở thì mở. Gọi trước mọi lần đọc cấu hình, không cần đồng hồ riêng
+  async toiGio() {
+    const t = this.now(), c = this.cfg; let doi = false, log = false;
+    if (c.hen && c.hen.tu <= t) { const { tu, ...b } = c.hen; c.tb = Object.assign(b, { t: tu }); c.hen = null; doi = true; }
+    for (const [g, v] of Object.entries(c.dong)) if (v.mo && v.mo <= t) { delete c.dong[g]; this.log.unshift({ t: v.mo, a: 'tumo', x: g }); doi = log = true; }
+    if (doi) await this.kho.put('cfg', c); if (log) { this.log.sort((a, b) => b.t - a.t); await this.kho.put('log', this.log); }
+  }
+  // dong: {game: lý do}; mo: {game: giờ tự mở}; ke: lần đổi kế tiếp, để máy chủ biên khỏi giữ bản cũ quá giờ
+  async cau() {
+    await this.load(); await this.toiGio(); const { tb: b, hen, dong } = this.cfg, t = this.now(), co = b && b.het > t, mo = Object.fromEntries(Object.entries(dong).filter(x => x[1].mo).map(([g, v]) => [g, v.mo]));
+    return { tb: co ? { i: b.i, x: b.x } : null, dong: Object.fromEntries(Object.entries(dong).map(([g, v]) => [g, v.x])), mo, ke: Math.min(...[co && b.het, hen && hen.tu, ...Object.values(mo)].filter(Boolean), 9e15) };
+  }
   async ghi(c, o) { await this.load(); const p = this.p.get(c); if (p) { Object.assign(p, o); await this.kho.put('p:' + c, p); } return { ok: true }; }
-  async dat(o) {                                                    // {tb: {i, x, het} | null} hoặc {dong: game, x: lý do | null}
-    await this.load(); const t = this.now();
-    if ('tb' in o) this.cfg.tb = o.tb ? { i: o.tb.i, x: o.tb.x, t, het: o.tb.het } : null;
-    if (o.dong) { if (o.x == null) delete this.cfg.dong[o.dong]; else this.cfg.dong[o.dong] = { x: o.x, t }; }
+  // {tb: {i, x, het, tu?} | null} (tu ở tương lai: để vào cfg.hen, tin đang hiện vẫn giữ tới giờ đó) · {hen: null} bỏ hẹn · {dong: game, x: lý do | null, mo?: giờ tự mở}
+  async dat(o) {
+    await this.load(); await this.toiGio(); const t = this.now();
+    if (o.tb && o.tb.tu > t) this.cfg.hen = { i: o.tb.i, x: o.tb.x, tu: o.tb.tu, het: o.tb.het };
+    else if ('tb' in o) this.cfg.tb = o.tb ? { i: o.tb.i, x: o.tb.x, t, het: o.tb.het } : null;
+    if ('hen' in o) this.cfg.hen = null;
+    if (o.dong) { if (o.x == null) delete this.cfg.dong[o.dong]; else this.cfg.dong[o.dong] = Object.assign({ x: o.x, t }, o.mo > t ? { mo: o.mo } : {}); }
     await this.kho.put('cfg', this.cfg); return { ok: true };
   }
   async nhatKy(a, x, c) { await this.load(); this.log.unshift(Object.assign({ t: this.now(), a, x }, c ? { c } : {})); this.log = this.log.slice(0, LOG_GIU); await this.kho.put('log', this.log); return { ok: true }; }

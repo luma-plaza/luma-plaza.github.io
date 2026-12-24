@@ -80,6 +80,18 @@ await goi({ a: 'dong', g: 'slice', x: 'Đang sửa lỗi' }, AD); ok((await cau(
 await goi({ a: 'dong', g: 'slice', x: null }, AD); await goi({ a: 'tb', x: '' }, AD); c = await cau(); ok(!c.tb && !('slice' in c.dong), 'mở lại và gỡ thông báo', c);
 await ib.fetch(new Request('https://inbox/', { method: 'POST', body: JSON.stringify({ msg: 'Game hay', who: 'a' }) })); let gy = (await goi({ a: 'xem' }, AD)).o.gy[0];
 await goi({ a: 'gopy', k: gy.k, on: true }, AD); ok((await goi({ a: 'xem' }, AD)).o.gy[0].done === 1, 'góp ý đánh dấu đã xử lý'); ok((await goi({ a: 'gopy', k: 'cfg', on: true }, AD)).o.err, 'chỉ đụng được khóa góp ý');
+// 6'. hẹn giờ (sổ dùng đồng hồ giả T, cửa admin kiểm bằng giờ thật nên cho T chạy theo Date.now)
+{ const that = Date.now, T0 = T; let lech = 0; Date.now = () => that() + lech; const chinh = n => { lech = n; T = Date.now(); }; chinh(0); const H = 3600e3, G = async o => (await goi(o, AD)).o;
+  await G({ a: 'tb', x: 'Tin cũ', ngay: 3 }); const t1 = Date.now() + 2 * H; ok(!(await G({ a: 'tb', x: 'Tin hẹn', ngay: 1, tu: t1 })).err && (await cau()).tb.x === 'Tin cũ', 'hẹn giờ: trước giờ vẫn là tin cũ');
+  ok((await G({ a: 'tb', x: 'a', tu: Date.now() - 1000 })).err && (await G({ a: 'tb', x: 'a', tu: Date.now() + 31 * 24 * H })).err && (await G({ a: 'tb', x: 'a', tu: 'abc' })).err && (await G({ a: 'dong', g: 'roe', x: '', mo: Date.now() - 1 })).err, 'giờ đã qua, quá 30 ngày, không phải số: từ chối');
+  await G({ a: 'dong', g: 'slice', x: 'Sửa', mo: t1 + H }); let v = await cau(); ok(v.dong.slice === 'Sửa' && v.mo.slice === t1 + H && !('ke' in v), 'đóng có giờ tự mở', v);
+  chinh(2 * H - 5000); await cau(); chinh(2 * H + 1000); v = await cau(); ok(v.tb.x === 'Tin hẹn' && 'slice' in v.dong, 'tới giờ: tin hẹn hiện ngay, không đợi hết 20 giây nhớ tạm', v);
+  chinh(3 * H + 1000); v = await cau(); let z = (await goi({ a: 'xem' }, AD)).o; ok(!('slice' in v.dong) && !z.cfg.dong.slice && z.log.some(l => l.a === 'tumo' && l.x === 'slice'), 'tới giờ: game tự mở, có ghi nhật ký', [v, z.log[0]]);
+  chinh(26 * H + 1000); ok((await cau()).tb === null, 'tin hẹn hết hạn tính từ giờ bắt đầu');
+  await G({ a: 'tb', x: 'Hẹn rồi bỏ', tu: Date.now() + H }); await G({ a: 'bohen' }); chinh(28 * H); ok((await cau()).tb === null && !(await so.xem()).cfg.hen, 'bỏ hẹn thì không gửi');
+  await G({ a: 'dong', g: 'slice', x: 'Sửa', mo: Date.now() + H }); await G({ a: 'dong', g: 'slice', x: null }); chinh(30 * H); v = await so.xem(); ok(!v.cfg.dong.slice && v.log.filter(l => l.a === 'tumo').length === 1, 'mở tay trước giờ: tới giờ không ghi thêm');
+  Date.now = that; T = that(); await G({ a: 'tb', x: '' });
+}
 // 6a. trả lời góp ý
 { const gui = (o, ip) => worker.fetch(new Request('https://x/feedback', { method: 'POST', headers: { Origin: 'https://luma-plaza.github.io', 'CF-Connecting-IP': ip }, body: JSON.stringify(o) }), env).then(z => z.status), xemGy = async m => (await goi({ a: 'xem' }, AD)).o.gy.find(z => z.msg === m), tl = o => goi(Object.assign({ a: 'traloi', i: 'lan1lan1lan1' }, o), AD).then(z => z.o);
   await gui({ msg: 'Có mã\nhai dòng', c: B, k: B.repeat(3) }, '7'); await gui({ msg: 'Giả mã', c: B, k: 'x'.repeat(24) }, '7'); await gui({ msg: 'Không mã' }, '7');

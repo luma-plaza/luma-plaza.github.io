@@ -17,7 +17,7 @@ async function soKhuon() {
   await nguoi('AAAAAAAA', { slice: 6e4 }, 'slice'); await nguoi('BBBBBBBB', {}); T += NGAY; await nguoi('AAAAAAAA', { blocks: 6e4 }); T += 11 * NGAY; await nguoi('CCCCCCCC', { plaza: 6e4 });
   const loi = (k, ver) => so.loi({ k, g: 'slice', ver, msg: 'TypeError: x', src: '/a.js:1', may: 'ios', m: 'maythu0001' });
   await loi('a', 'v1'); await so.loiXong('a', true); await loi('a', 'v2'); await loi('b', 'v1'); await so.loiXong('b', true);
-  await so.dat({ tb: { i: 'x', x: 'tin', het: T + NGAY } }); await so.dat({ dong: 'roe', x: 'sửa' }); await so.nhatKy('tb', 'tin'); await so.nhatKy('qua', '1 Vàng', 'AAAAAAAA');
+  await so.dat({ tb: { i: 'x', x: 'tin', het: T + NGAY } }); await so.dat({ tb: { i: 'y', x: 'hẹn', tu: T + 1e5, het: T + NGAY } }); await so.dat({ dong: 'roe', x: 'sửa', mo: T + 1e5 }); await so.nhatKy('tb', 'tin'); await so.nhatKy('qua', '1 Vàng', 'AAAAAAAA');
   for (const msg of ['một', 'hai']) await goi('', { who: 'w', msg, contact: '', ver: 'v', plat: 'web', ...(msg === 'hai' ? { c: 'AAAAAAAA', name: 'A' } : {}) });
   const k = (await goi(''))[0].k; await goi('done', { k, on: true }); await goi('tl', { k, tl: { i: 'gy-1', x: 'a', g: 1, t: T } });
   const that = Object.assign(await so.xem(), { gy: await goi('') });
@@ -25,7 +25,7 @@ async function soKhuon() {
   const mau = JSON.parse(JSON.stringify(w.MAU_QT(30))), trong = w.MAU_QT(0);
   const LOAI = {
     'gốc': d => [d], 'ng': d => d.ng, 'ngay': d => d.ngay, 'ngay.g': d => d.ngay.flatMap(x => Object.values(x.g)), 'ql': d => d.ql, 'loi': d => d.loi, 'gy': d => d.gy, 'gy.tl': d => d.gy.flatMap(x => x.tl || []),
-    'cfg': d => [d.cfg], 'cfg.tb': d => d.cfg.tb ? [d.cfg.tb] : [], 'cfg.dong': d => Object.values(d.cfg.dong), 'log': d => d.log
+    'cfg': d => [d.cfg], 'cfg.tb': d => d.cfg.tb ? [d.cfg.tb] : [], 'cfg.hen': d => d.cfg.hen ? [d.cfg.hen] : [], 'cfg.dong': d => Object.values(d.cfg.dong), 'log': d => d.log
   };
   const kieu = v => v === null ? null : Array.isArray(v) ? 'mảng' : typeof v;
   const khuon = ds => { const o = {}; ds.forEach(x => Object.entries(x).forEach(([k, v]) => { (o[k] = o[k] || new Set()); if (kieu(v)) o[k].add(kieu(v)); })); return o; };
@@ -50,6 +50,16 @@ async function phan2({ A, B, mucDen, vang }) {
     ok(/Bắn đổi màu trước nhé i!\/i/.test(await B.js(`document.getElementById('cauThu').innerText`)) && /màn 12/.test(await B.js(`document.getElementById('cauThu').innerText`)) && await vang() === v4, 'thư hiện đúng chữ (bỏ dấu thẻ như tin nhắn), chưa bấm thì chưa cộng'); for (const [r, c] of [[360, 640], [412, 915], [390, 844]]) { await B.co(r, c); await nghi(200); await B.anh('15-thu-' + r); }
     await B.bam(`document.querySelector('#cauThu button')`); await nghi(1500); ok(await vang() === v4 + 20 && !await B.js(`!!document.getElementById('cauThu')`), 'bấm nhận: cộng đúng 20 Vàng', [v4, await vang()]); await B.mo('index.html?lobby=2d'); await nghi(4000); ok(await vang() === v4 + 20 && !await B.js(`!!document.getElementById('cauThu')`), 'mở lại không hiện, không cộng nữa');
     await traLoi('Chúc bạn chơi vui', ''); await B.mo('sanh3d/index.html'); await B.doi(`!!document.getElementById('cauThu')`, 'Sảnh 3D: thấy câu trả lời', 60); await B.anh('16-thu-3d'); await B.bam(`document.querySelector('#cauThu button')`); await nghi(1500); ok(await vang() === v4 + 20, 'thư không kèm Vàng: ví giữ nguyên');
+    // hẹn giờ: đặt bằng tay trên trang (ngày mai), rồi hẹn vài giây qua máy chủ để thấy nó tự chạy
+    const soi = fs.readFileSync(path.join(__dirname, 'audit-ui.js'), 'utf8').trim().replace(/^\/\*[\s\S]*?\*\/\s*/, '').replace(/;\s*$/, '');
+    const kiem = async ten => { for (const [r, c] of [[360, 640], [412, 915], [390, 844]]) { await A.co(r, c); await nghi(150); const s = String(await A.js(`String(${soi})`)); ok(/KHÔNG THẤY LỖI/.test(s) && await A.js(`document.documentElement.scrollWidth<=innerWidth`), 'giao diện ' + r + ' ' + ten, s.slice(0, 500)); if (r === 360) await A.anh('360-' + ten); } };
+    const lenh = o => fetch(API + '/admin', { method: 'POST', headers: { Authorization: 'Bearer ' + phien('12345') }, body: JSON.stringify(o) }).then(r => r.json()), mai = new Date(Date.now() + 31 * 3600e3).toISOString().slice(0, 16);
+    await mucDen('dat'); await A.bam(`document.querySelector('[data-f=tb]')`); await A.js(`document.getElementById('fx').value='Mai có mùa rank mới';document.getElementById('ft').value='${mai}'`); await kiem('hen-tin'); await A.bam(`document.querySelector('[data-v=guitb]')`); await A.doi(`new RegExp('Hẹn gửi lúc ${mai.slice(11)}').test(document.body.innerText)`, 'hẹn tin ngày mai, đúng giờ Việt Nam đã gõ');
+    await A.bam(`document.querySelector('[data-f="dong:roe"]')`); await A.js(`document.getElementById('ft').value='${mai}'`); await kiem('hen-dong'); await A.bam(`document.querySelector('[data-v=dong]')`); await A.doi(`/Tự mở lúc ${mai.slice(11)}/.test(document.body.innerText)`, 'đóng Roe có giờ tự mở'); await kiem('dat-co-hen');
+    await A.bam(`document.querySelector('[data-v=bohen]')`); await A.doi(`!document.querySelector('[data-v=bohen]')`, 'bỏ hẹn');
+    const den = Date.now() + 12000; await lenh({ a: 'dong', g: 'slice', x: '', mo: den }); await lenh({ a: 'tb', x: 'Tin hẹn vài giây', tu: den }); await nghi(400);
+    await B.mo('slice/index.html'); await B.doi(`/Mở lại lúc/.test((document.getElementById('cauDong')||{}).innerText||'')`, 'Slice đang đóng, ghi giờ mở lại', 9); await B.anh('17-dong-co-gio');
+    await nghi(Math.max(0, den + 600 - Date.now())); await B.mo('slice/index.html'); await nghi(2500); ok(!await B.js(`!!document.getElementById('cauDong')`), 'tới giờ: Slice tự mở'); await B.mo('index.html?lobby=2d'); await B.doi(`/Tin hẹn vài giây/.test((document.querySelector('#cauTin.on')||{}).innerText||'')`, 'tới giờ: tin hẹn hiện ở sảnh');
 }
 
 (async () => {
