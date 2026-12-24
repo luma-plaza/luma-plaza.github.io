@@ -34,7 +34,7 @@ else (async () => {
   const doi = async (s, ms = 12000) => { let v; for (const t0 = Date.now(); Date.now() - t0 < ms;) { v = await js(s); if (v && !String(v).startsWith('LỖI')) return v; await nghi(150); } return v; };
   const anh = async n => { if (OUT) { const r = await cmd('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(path.join(OUT, n + '-' + ten + '.png'), Buffer.from(r.data, 'base64')); } };
   const CAM = /Plaza|LUMA World|vàng(?! vừa)|casino/i, BO = /Phòng Vàng|(Rank|bậc) Vàng|Khung Vàng( hồng)?|(gân|chỉ|viền) vàng|^\s*Vàng(\t.*)?\s*$/gim;
-  const SAU = '#s3Tag button,#s3Goc button,#choiNgay,#ltabs button,.levents';
+  const SAU = '#s3Tag button,#choiNgay,#ltabs button,.levents';
   const man = async (n, che) => {      // che: phần nằm dưới bảng đang mở, giấu lúc soi kẻo tính là đè nhau
     await nghi(450); await anh(n);
     const chu = String(await js(`document.body.innerText+' '+[...document.querySelectorAll('[aria-label],[data-tip]')].filter(e=>e.offsetParent).map(e=>(e.getAttribute('aria-label')||'')+' '+(e.dataset.tip||'')).join(' ')`)).replace(BO, '');

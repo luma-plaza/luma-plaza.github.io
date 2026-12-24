@@ -32,16 +32,23 @@
     if (r && r.inv) r.inv = r.inv.filter(i => i.room);        // ở đây chỉ hiện lời mời vào bàn
     if (r && r.code) {
       if (ME.c !== r.code) { ME.c = r.code; LP.ls.set('lpMe', JSON.stringify(ME)); }
-      if (D && r.friends) r.friends.forEach(f => { if (!('on' in f)) { const o = D.friends.find(x => x.code === f.code); if (o) { f.on = o.on; f.room = o.room; f.g = o.g; f.w = o.w; } } }); // trả lời ngắn: giữ trạng thái cũ
+      if (D && r.friends) r.friends.forEach(f => { if (!('on' in f)) { const o = D.friends.find(x => x.code === f.code); if (o) { f.on = o.on; f.room = o.room; f.g = o.g; f.w = o.w; if (!f.cs) f.cs = o.cs; } } }); // trả lời ngắn: giữ trạng thái cũ
       D = r; paint();
     }
     return r;
   }
+  // thành tích ở Card cho bạn bè xem (server/src/friends.js, CARD_KEYS): không có số Chip
+  function so() {
+    const w = A.W(), P = w.prof || {}, sg = Object.values(P.sng || {});
+    return { lv: G.capCua ? G.capCua().lv : 1, h: P.hands | 0, w: P.wins | 0, p: Math.floor(P.bigPot || 0), b: P.best ? LP_CARDS.category(P.best) : 0, c: P.bestStreak | 0, n: sg.reduce((a, x) => a + (x.n | 0), 0), v: sg.reduce((a, x) => a + (x.win | 0), 0) };
+  }
+  let soGui = '';
+  const xemDuoc = f => !!(f.w && f.g && f.g.g === 'poker' && f.g.s !== 'Sảnh Card');      // đang ngồi ở một bàn Card và cho xem
   function hello() { const p = prof(); sent = JSON.stringify(p); return call('hello', Object.assign({ room: room() }, p)); }
   async function poll(full) {
     if (document.hidden) return;
     if (!ME || !ME.c || JSON.stringify(prof()) !== sent) { const r = await hello(); if (!full || !r || r.err) return r; }
-    return call('me', { full: full ? 1 : 0, room: room() });
+    const s = so(), k = JSON.stringify(s), r = await call('me', Object.assign({ full: full ? 1 : 0, room: room() }, k !== soGui ? { cs: s } : {})); if (r && r.code) soGui = k; return r;
   }
   function start() { clearInterval(pollT); pollT = setInterval(() => poll(!!(panel && panel.isConnected)), POLL_MS); }
 
@@ -83,13 +90,23 @@
   }
   function avs(root) { root.querySelectorAll('.frRow .av').forEach(el => { A.avatarStyle(el, { art: el.dataset.av, name: el.dataset.nm, ci: 0 }); el.insertAdjacentHTML('beforeend', LumaDeo.vong(el.dataset.deo, +el.dataset.rk)); }); }
   const luc = t => { const m = Math.floor((Date.now() - t) / 60000); return m < 1 ? 'vừa xong' : m < 60 ? m + ' phút trước' : m < 1440 ? Math.floor(m / 60) + ' giờ trước' : Math.floor(m / 1440) + ' ngày trước'; };
+  // so thành tích của bạn ấy với mình; bạn chưa mở bản có phần này thì nói rõ
+  function sanh(f) {
+    const b = f.cs, m = so(); if (!b || !b.h) return `<p class="frEmpty">${b ? 'Bạn ấy chưa chơi ván nào.' : 'Thành tích hiện ở đây khi bạn ấy mở LUMA CARD lần tới.'}</p>`;
+    const pt = o => o.h ? Math.round(o.w / o.h * 100) + '%' : '–', dong = (t, x, y) => `<tr><th>${t}</th><td>${x}</td><td>${y}</td></tr>`, n = x => (x | 0).toLocaleString(), hang = o => o.h && o.b ? LP_CARDS.CAT[o.b] : '–';
+    return `<table class="frSo"><tr><th></th><td data-noi18n>${esc(f.name)}</td><td>Bạn</td></tr>${dong('Cấp', b.lv, m.lv)}${dong('Ván đã chơi', n(b.h), n(m.h))}${dong('Tỉ lệ thắng', pt(b), pt(m))}${dong('Pot lớn nhất', A.fmt(b.p), A.fmt(m.p))}${dong('Bài đẹp nhất', hang(b), hang(m))}${dong('Chuỗi thắng', n(b.c), n(m.c))}${dong('Vô địch Sit & Go', n(b.v), n(m.v))}</table>`;
+  }
+  // sang trang xem: đang ngồi bàn thì hỏi trước (rời bàn là mất ván)
+  async function coi(f) { if (window.LumaConfirm && !await LumaConfirm.leave({ kicker: 'XEM BẠN CHƠI', title: 'Vào xem ' + f.name + '?', okText: 'VÀO XEM' })) return; location.href = 'xem.html?c=' + encodeURIComponent(f.code) + (/[?&]srv=dev/.test(location.search) ? '&srv=dev' : ''); }
   // thẻ của một người bạn: đồ đang đeo, đang làm gì, vào cùng, báo xấu, chặn, hủy kết bạn
   function the(L, f) {
     const n = LumaDeo.nen(f.cd), on = f.room || f.on;
     L.innerHTML = `<div class="frThe" data-c="${esc(f.code)}"><div class="frTo${n.lop}"${n.kieu}><div class="av"></div><b data-noi18n>${esc(f.name)}</b>${LumaDeo.hieu(f.tt)}
         ${f.rk ? `<div class="frRk">${G.rank.huy(f.rk, 'nho')}<span>Rank ${f.rk}</span></div>` : ''}
         ${on ? status(f) : f.seen ? `<em>Online lần cuối ${luc(f.seen)}</em>` : '<em>Ngoại tuyến</em>'}</div>
-      ${f.room ? `<button class="gold" data-a="go">Vào cùng</button>` : ''}
+      ${f.room ? `<button class="gold" data-a="go">Vào cùng</button>` : xemDuoc(f) ? '<button class="gold" data-a="coi">Xem chơi</button>' : ''}
+      ${f.room && xemDuoc(f) ? '<div class="frViec"><button data-a="coi">Xem chơi</button></div>' : ''}
+      ${sanh(f)}
       <dl><dt>Mã bạn</dt><dd data-noi18n>${esc(fmtCode(f.code))}</dd>${f.since ? `<dt>Bạn từ</dt><dd data-noi18n>${new Date(f.since).toLocaleDateString('vi-VN')}</dd>` : ''}</dl>
       <div class="frViec"><button data-a="xau">Báo xấu</button><button data-a="chan">Chặn</button><button data-a="rm">Hủy kết bạn</button></div></div>`;
     L.scrollTop = 0;
@@ -97,6 +114,7 @@
     L.querySelectorAll('button').forEach(b => b.onclick = async () => {
       const a = b.dataset.a; S('tap');
       if (a === 'go') { const c = f.room.code; close(); G.online.join(c); }
+      else if (a === 'coi') coi(f);
       else if (a === 'xau' || a === 'chan') { if (await LumaBaoXau[a === 'xau' ? 'banBe' : 'chanLuon']({ call, toast: LP.toast, code: f.code, ten: f.name })) { xem = ''; poll(true); fill(); } }
       else if (a === 'rm') huy(f);
     });
@@ -123,10 +141,11 @@
       `<button class="gold" data-a="go" data-r="${esc(i.room.code)}">Vào</button><button class="frX" data-a="dis" aria-label="Bỏ qua">×</button>`)).join('');
     if (D.reqIn.length) h += '<div class="dsec">Lời kết bạn</div>' + D.reqIn.map(r => row(r, `<button class="gold" data-a="ok">Đồng ý</button><button class="frX" data-a="no" aria-label="Từ chối">×</button>`)).join('');
     h += `<div class="dsec">Bạn bè <small>${D.friends.length}</small></div>`;
-    h += D.friends.length ? D.friends.map(f => row(Object.assign({ st: status(f) }, f), (f.room ? `<button class="gold" data-a="go" data-r="${esc(f.room.code)}">Vào cùng</button>` : '') + '<button class="frX" data-a="xem" aria-label="Xem bạn này">⋯</button>')).join('')
+    h += D.friends.length ? D.friends.map(f => row(Object.assign({ st: status(f) }, f), (f.room ? `<button class="gold" data-a="go" data-r="${esc(f.room.code)}">Vào cùng</button>` : xemDuoc(f) ? '<button class="gold" data-a="coi">Xem</button>' : '') + '<button data-a="xem">Hồ sơ</button>')).join('')
       : '<p class="frEmpty">Chưa có bạn nào. Gửi mã của bạn cho bạn bè, hoặc nhập mã của họ ở trên.</p>';
     if (D.reqOut.length) h += `<p class="frEmpty">Đang chờ ${D.reqOut.length} người đồng ý.</p>`;
     h += `<button class="frDong" data-a="nk"><span>${D.nk ? 'Không nhận lời kết bạn' : 'Đang nhận lời kết bạn'}</span><b>${D.nk ? 'Bật' : 'Tắt'}</b></button>`;
+    h += `<button class="frDong" data-a="nw"><span>${D.nw ? 'Bạn bè không xem được bạn chơi' : 'Bạn bè xem được bạn chơi'}</span><b>${D.nw ? 'Bật' : 'Tắt'}</b></button>`;
     if ((D.chan || []).length) h += '<div class="dsec">Đã chặn</div>' + D.chan.map(c => `<div class="frRow" data-c="${esc(c.code)}"><div class="av" data-av="${esc(c.av || 'p1')}" data-nm="${esc(c.name)}" data-deo="frame-none" data-rk="0"></div><p><b data-noi18n>${esc(c.name)}</b></p><button data-a="mochan">Bỏ chặn</button></div>`).join('');
     h += '<button class="frDong" data-a="bye"><span>Hồ sơ bạn bè trên máy chủ</span><b>Xóa</b></button>';
     const y = L.scrollTop; L.innerHTML = h; avs(L); L.scrollTop = y;
@@ -134,6 +153,7 @@
     L.querySelectorAll('button').forEach(b => b.onclick = async () => {
       const a = b.dataset.a; S('tap');
       if (a === 'nk') { const r = await call('addset', { on: !!D.nk }); if (r && r.ok) { D.nk = r.nk; fill(); } else LP.toast('Chưa nối được máy chủ.'); return; }
+      if (a === 'nw') { const r = await call('watchset', { on: !!D.nw }); if (r && r.ok) { D.nw = r.nw; fill(); } else LP.toast('Chưa nối được máy chủ.'); return; }
       if (a === 'bye') {
         if (!await LumaConfirm.ask({ kicker: 'BẠN BÈ', title: 'Xóa hồ sơ bạn bè?', lines: ['Mã bạn và danh sách bạn bị xóa vĩnh viễn, cả ở phía bạn bè.', 'Ví và tiến trình chơi vẫn giữ.'], okText: 'NHẤN GIỮ ĐỂ XÓA', cancelText: 'GIỮ LẠI', giu: true, hold: true })) return;
         const x = await LumaFriendsLive.forget(); if (x) ME = D = null; LP.toast(x ? 'Đã xóa hồ sơ bạn bè.' : 'Chưa xóa được, thử lại sau.'); fill(); return;
@@ -144,6 +164,7 @@
       else if (a === 'ok') { b.disabled = true; const r = await call('accept', { from: c }); if (r && r.err) LP.toast(r.err); else if (r) { LP.toast('Đã thành bạn bè.'); poll(true); } }
       else if (a === 'no') call('decline', { from: c });
       else if (a === 'xem') { xem = c; fill(); }
+      else if (a === 'coi') coi(D.friends.find(f => f.code === c));
       else if (a === 'mochan') { b.disabled = true; const r = await call('mochan', { who: c }); LP.toast(r && !r.err ? 'Đã bỏ chặn.' : (r && r.err) || 'Chưa nối được máy chủ.'); b.disabled = false; }
     });
   }

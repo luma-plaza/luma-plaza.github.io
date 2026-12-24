@@ -1,13 +1,15 @@
+/* Dùng chung cho World (xem.html) và Card (card/xem.html): app khác nhau thì khai window.LumaXemCfg = {app, DIR, NAME, BG, CAT, src, ve, sang, het, doi}. */
 /* Trang xem bạn chơi (xem.html?c=<mã bạn>): nối phòng xem của bạn, đưa trạng thái ván vào khung game ?xem=1, kèm trò chuyện và cảm xúc.
    Bạn đổi sang game khác thì khung đổi theo; bạn thoát thì chờ, mở game lại là xem tiếp. */
 (function () {
   'use strict';
+  var CF = window.LumaXemCfg || {};
   var $ = function (id) { return document.getElementById(id); }, L = LumaLive, who = (new URLSearchParams(location.search).get('c') || '').toUpperCase();
-  var DIR = { blocks: 'blocks', reef: 'fish', swim: 'swim', bonbon: 'bonbon', slice: 'slice', roe: 'roe' }, NAME = { blocks: 'LUMA BLOCKS', reef: 'LUMA REEF', swim: 'LUMA SWIM', bonbon: 'LUMA BONBON', slice: 'LUMA SLICE', roe: 'LUMA ROE' };
-  var BG = { blocks: 'zone-blocks', reef: 'zone-adventure', swim: 'zone-swim', bonbon: 'zone-bonbon', slice: 'zone-slice', roe: 'zone-roe' };
+  var DIR = CF.DIR || { blocks: 'blocks', reef: 'fish', swim: 'swim', bonbon: 'bonbon', slice: 'slice', roe: 'roe' }, NAME = CF.NAME || { blocks: 'LUMA BLOCKS', reef: 'LUMA REEF', swim: 'LUMA SWIM', bonbon: 'LUMA BONBON', slice: 'LUMA SLICE', roe: 'LUMA ROE' };
+  var BG = CF.BG || { blocks: 'zone-blocks', reef: 'zone-adventure', swim: 'zone-swim', bonbon: 'zone-bonbon', slice: 'zone-slice', roe: 'zone-roe' };
   // phần trên cùng của game đáng xem (bỏ hàng nút dưới đáy): phần này nằm trọn phía trên hàng cảm xúc (HANG), khung kéo dài quá đáy cho game rộng hết màn
-  var CAT = { blocks: .82, bonbon: .92, reef: .8, swim: .86, slice: .94, roe: .97 };
-  var HANG = 52;
+  var CAT = CF.CAT || { blocks: .82, bonbon: .92, reef: .8, swim: .86, slice: .94, roe: .97 };
+  var HANG = 52, DOI = CF.doi || 'Mở game khác là bạn xem tiếp ngay tại đây.';
   function co() {
     if (!fr) return; var v = $('view'), h = v.clientHeight, H = Math.round(Math.max(h, Math.min((h - HANG) / CAT[g], v.clientWidth * 1.95))); fr.style.height = H + 'px';
   }
@@ -15,7 +17,7 @@
   var ws = null, g = '', fr = null, ready = false, tries = 0, stop = false, tm = 0, name = '', tapped = false, got = 0, ds = [];
   var t = function (s) { return window.LpT ? LpT(s) : s; }, fmt = function (n) { return Number(n).toLocaleString(); };
   L.css();
-  var chat = L.chat({ tabs: [{ c: '', n: 'Cả phòng' }, { c: who, n: 'Nói riêng' }], say: function (x) { send({ t: 'say', x: x }); } });
+  var chat = L.chat({ tabs: [{ c: '', n: 'Cả phòng' }].concat(CF.app ? [] : [{ c: who, n: 'Nói riêng' }]), say: function (x) { send({ t: 'say', x: x }); } });
   $('bot').insertBefore(chat.el, $('em'));
   // chat: đóng thì tin mới là chữ nổi tự mờ, mở thì có thẻ và ô gõ
   function mo(on) { document.body.classList.toggle('chat', on); $('mo').setAttribute('aria-expanded', on); if (on) { $('mo').querySelector('i').hidden = true; $('fl').textContent = ''; chat.seen(); } else if (document.activeElement) document.activeElement.blur(); }
@@ -36,7 +38,8 @@
   L.EM.forEach(function (e, k) { var b = document.createElement('button'); b.type = 'button'; b.textContent = e; b.setAttribute('aria-label', 'Thả cảm xúc'); b.onclick = function () { send({ t: 'em', k: k }); thoiHay(); }; $('em').insertBefore(b, $('mo')); });
   function send(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
   function cap(a, b, btn) { $('sao').hidden = $('rec').hidden = true; khac(!!btn); $('cap').hidden = !a; $('c1').textContent = a || ''; $('c2').textContent = b || ''; $('c3').hidden = !btn; }
-  function leave() { stop = true; if (ws) ws.close(1000); LumaBack.back(); }
+  function leave() { stop = true; if (ws) ws.close(1000); if (CF.ve) CF.ve(); else LumaBack.back(); }
+  if (CF.ve) LumaBack.add(function () { if (dangMo()) return false; leave(); return true; });
   // kết quả ván: máy chơi gửi mã, ở đây viết thành lời theo ngôn ngữ của người xem
   var KQ = { thang: 'Thắng rồi!', thua: 'Thua ván này', man: 'Qua màn!', dich: 'Về đích!', luot: 'Hết lượt', gio: 'Hết giờ' }, vuaXong = false;
   function ketVan(q, sc) {
@@ -51,10 +54,10 @@
   function khac(on) { if (on === khOn) return; khOn = on; clearInterval(khT); $('khac').hidden = true; $('khac').textContent = ''; if (on) { timKhac(); khT = setInterval(timKhac, 10000); } }
   function timKhac() {
     if (document.hidden) return;
-    L.call('me', { full: 1 }).then(function (r) {
-      if (!khOn || !r || !r.friends) return; var ds = r.friends.filter(function (f) { return f.w && f.code !== who; }).slice(0, 3), b = $('khac'); b.hidden = !ds.length;
+    L.call('me', Object.assign({ full: 1 }, CF.app ? { g: 'poker', gs: 'Đang xem bạn' } : {})).then(function (r) {
+      if (!khOn || !r || !r.friends) return; var ds = r.friends.filter(function (f) { return f.w && f.code !== who && (!CF.app || f.g && DIR[f.g.g]); }).slice(0, 3), b = $('khac'); b.hidden = !ds.length;
       b.innerHTML = '<h4>Bạn khác đang chơi</h4>' + ds.map(function (f) { var o = f.g && DIR[f.g.g] ? f.g : {}; return '<button type="button" data-c="' + L.esc(f.code) + '"><i style="background-image:url(' + L.av(f.av) + ')"></i><p><b data-noi18n>' + L.esc(f.name) + '</b><small data-noi18n>' + L.esc((NAME[o.g] || '') + (o.s ? ' · ' + t(o.s) : '')) + '</small></p>' + L.EYE + '</button>'; }).join('');
-      b.querySelectorAll('button').forEach(function (x) { x.onclick = function () { stop = true; if (ws) ws.close(1000); LumaBack.go('xem.html?c=' + encodeURIComponent(x.dataset.c) + (/[?&]srv=dev/.test(location.search) ? '&srv=dev' : '')); }; });
+      b.querySelectorAll('button').forEach(function (x) { x.onclick = function () { stop = true; if (ws) ws.close(1000); (CF.sang || LumaBack.go)('xem.html?c=' + encodeURIComponent(x.dataset.c) + (/[?&]srv=dev/.test(location.search) ? '&srv=dev' : '')); }; });
     });
   }
   // vào chơi cùng: Blocks thì mở phòng đấu 1-1 rồi mời bạn. Game chơi một mình không có nút
@@ -74,11 +77,11 @@
   function place(ng, s) {
     var la = ng && !DIR[ng]; if (la) { ng = ''; s = ''; }
     $('dot').classList.toggle('on', !!ng || !!la); $('gm').textContent = ng ? NAME[ng].slice(5) + (s ? ' · ' + t(s) : '') : t(la ? 'Đang online' : 'Đang chờ');
-    if (la) { g = ''; ready = false; if (fr) { fr.remove(); fr = null; } cap('Bạn của bạn đang online', 'Mở game khác là bạn xem tiếp ngay tại đây.', true); }
+    if (la) { g = ''; ready = false; if (fr) { fr.remove(); fr = null; } cap('Bạn của bạn đang online', DOI, true); }
     choi(ng, s); if (!ng || ng === g) return;
     g = ng; ready = false; got = 0; if (fr) fr.remove();
     $('bg').style.backgroundImage = 'url(img/' + BG[g] + '.webp)'; cap('Đang vào xem…', NAME[g]);
-    fr = document.createElement('iframe'); fr.title = NAME[g]; fr.tabIndex = -1; fr.setAttribute('allow', 'autoplay'); fr.src = DIR[g] + '/index.html?xem=1'; $('view').insertBefore(fr, $('cap')); co();
+    fr = document.createElement('iframe'); fr.title = NAME[g]; fr.tabIndex = -1; fr.setAttribute('allow', 'autoplay'); fr.src = (CF.src || DIR[g] + '/index.html') + '?xem=1'; $('view').insertBefore(fr, $('cap')); co();
   }
   function state(d) {
     if (!ready) return;
@@ -97,16 +100,16 @@
     else if (m.t === 'on') { var cu = g; place(m.g, m.s); if (cu === m.g && DIR[m.g]) { got = 0; if (!got || !$('c3').hidden) cap('Đang vào xem…', NAME[g]); send({ t: 'need' }); } }
     else if (m.t === 'off') off();
     else if (m.t === 'say') { line(m); noi({ o: m.c === toi, n: m.c ? m.name : name, x: m.x }); }
-    else if (m.t === 'pm') { chat.add(who, { o: 0, x: m.x }); noi(m, true); L.call('chat', { with: who }); }
+    else if (m.t === 'pm') { if (CF.app) return; chat.add(who, { o: 0, x: m.x }); noi(m, true); L.call('chat', { with: who }); }
     else if (m.t === 'em') L.float(L.EM[m.k], null, m.c === toi ? '' : (ds.filter(function (v) { return v.c === m.c; })[0] || {}).name);
     else if (m.t === 'bye') { stop = true; off(); $('nw').innerHTML = ''; mo(false); $('bot').hidden = true; cap('Phòng xem đã đóng', m.why === 'friend' ? 'Hai bạn không còn là bạn bè.' : 'Bạn của bạn đang muốn chơi riêng.', true); }
   }
   var toi = (function () { try { return JSON.parse(localStorage.getItem('lpMe')).c; } catch (e) { return ''; } })();
   function line(m) { chat.add('', { o: m.c === toi ? 1 : 0, n: m.c ? m.name : name, x: m.x }); }
-  function off() { place(''); if (fr) fr.classList.remove('on'); cap('Bạn của bạn vừa rời game', 'Mở game khác là bạn xem tiếp ngay tại đây.', true); }
+  function off() { place(''); if (fr) fr.classList.remove('on'); cap(CF.het || 'Bạn của bạn vừa rời game', DOI, true); }
   function connect() {
     if (stop) return;
-    L.call('watch', { who: who }).then(function (r) {
+    L.call('watch', { who: who, app: CF.app }).then(function (r) {
       if (stop) return;
       if (!r) return again();
       if (!r.tk) { place(''); cap(r.err || 'Chưa vào xem được.', '', true); if (/vừa rời/.test(r.err || '')) again(1); return; }

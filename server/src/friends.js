@@ -90,6 +90,9 @@ export function playAct(act, g, t) {
   out.unshift({ k: 'g', g, v: cu.v + Math.max(0, Math.min(ON_MS, t - cu.t)), t });
   return out.slice(0, ACT_MAX);
 }
+// thành tích ở LUMA CARD (cs): máy khách Card gửi, chỉ trả cho bạn đang mở Card. lv cấp · h ván · w ván thắng · p pot lớn nhất · b bài đẹp nhất (0-9) · c chuỗi thắng · n giải Sit & Go, v vô địch
+export const CARD_KEYS = ['lv', 'h', 'w', 'p', 'b', 'c', 'n', 'v'];
+const cardOf = o => { if (!o || typeof o !== 'object') return null; const r = {}; for (const k of CARD_KEYS) { const v = Number(o[k]); if (Number.isFinite(v)) r[k] = Math.max(0, Math.min(k === 'b' ? 9 : 1e12, Math.floor(v))); } return Object.keys(r).length ? r : null; };
 const statsOf = o => { if (!o || typeof o !== 'object') return null; const r = {}; for (const k of STAT_KEYS) { const v = Number(o[k]); if (Number.isFinite(v)) r[k] = Math.max(0, Math.min(1e12, Math.floor(v))); } return Object.keys(r).length ? r : null; };
 const prof = o => { const p = { name: tenSach(str(o.name, 18), '') || 'Người chơi', lv: Math.max(1, Math.min(999, o.lv | 0 || 1)), av: str(o.av, 24) }; if (o.rk >= 1 && o.rk <= 20) p.rk = o.rk | 0; const s = statsOf(o.s); if (s) p.s = s; return Object.assign(p, ECO.cleanLook(o)); };
 const deo = o => ECO.cleanLook(o || {});                         // {fr, cd, tt} chỉ gồm mã đang có
@@ -137,7 +140,7 @@ export class Box {
   async markRead(f) { const v = (this.s.cv || {})[f]; if (!v || !v.u) return; v.u = 0; this.push({ t: 'mr', c: f }); await this.save(); await this.call(f, 'in_rd'); }
   async typing(f) { const s = await this.load(); if (!s || !s.friends[f] || this.slow('ty' + f, 1, TY_GAP)) return; await this.call(f, 'in_ty'); }
   async save() { await this.kho.put('s', this.s); }
-  pubOf() { const s = this.s; const on = this.now() - (s.seen || 0) < ON_MS; return { name: s.name, lv: s.lv, rk: s.rk || 0, av: s.av, ...deo(s), s: s.s || null, on, seen: s.seen || 0, act: (s.act || []).filter(x => x.k !== 'g' || x.v >= PLAY_MIN), room: on && s.room ? s.room : null, g: on && s.g ? s.g : null, w: this.canWatch() ? 1 : 0 }; }
+  pubOf() { const s = this.s; const on = this.now() - (s.seen || 0) < ON_MS; return { name: s.name, lv: s.lv, rk: s.rk || 0, av: s.av, ...deo(s), s: s.s || null, cs: s.cs || null, on, seen: s.seen || 0, act: (s.act || []).filter(x => x.k !== 'g' || x.v >= PLAY_MIN), room: on && s.room ? s.room : null, g: on && s.g ? s.g : null, w: this.canWatch() ? 1 : 0 }; }
   canWatch() { return !!(this.live && !this.s.nw && this.live.place()); }
   // vé dùng một lần vào phòng xem của hộp này
   ticket(who) {
@@ -198,6 +201,7 @@ export class Box {
     const me = this.s; me.seen = this.now();
     if ('room' in b) me.room = roomOf(b.room);
     if ('g' in b) { me.g = placeOf(b.g, b.gs); if (me.g) this.nhip(); }
+    this.oCard = b.g === 'poker'; if (this.oCard && b.cs) { const cs = cardOf(b.cs); if (cs) me.cs = cs; }
     const a = b.a;
     if (me.khoa && KHOA_CAM.includes(a)) { await this.save(); return { err: LOI_KHOA, khoa: 1 }; }
     if (a !== 'bye' && me.g && 'g' in b) me.act = playAct(me.act, me.g.g, this.now());
@@ -281,7 +285,7 @@ export class Box {
     else if (a === 'watch') {
       const f = str(b.who, 8); await this.save();
       if (!me.friends[f]) return { err: 'Người này chưa là bạn.' };
-      const r = await this.call(f, 'in_watch');
+      const r = await this.call(f, 'in_watch', { card: b.app === 'card' ? 1 : 0 });
       return r && r.tk ? { tk: r.tk } : { err: (r && r.err) || 'Chưa vào xem được.' };
     }
     else if (a === 'quaok') me.qua = (me.qua || []).filter(q => !(Array.isArray(b.ids) && b.ids.includes(q.i)));
@@ -358,13 +362,13 @@ export class Box {
     for (let i = 0; i < codes.length; i++) if (rs[i] && rs[i].gone) { delete me.friends[codes[i]]; await this.dropConv(codes[i]); }
     codes.forEach((c, i) => {
       const r = rs[i]; if (!me.friends[c]) return;
-      if (r && !r.err) Object.assign(thayDeo(me.friends[c], r), { name: r.name, lv: r.lv, rk: r.rk || 0, av: r.av, s: r.s || null, on: r.on, seen: r.seen || 0, act: r.act || [], room: r.room || null, g: r.g || null, w: r.w || 0 });
+      if (r && !r.err) Object.assign(thayDeo(me.friends[c], r), { name: r.name, lv: r.lv, rk: r.rk || 0, av: r.av, s: r.s || null, cs: r.cs || null, on: r.on, seen: r.seen || 0, act: r.act || [], room: r.room || null, g: r.g || null, w: r.w || 0 });
     });
   }
   view(full) {
     const me = this.s, t = this.now();
     me.inv = me.inv.filter(i => t - i.t < INV_MS && me.friends[i.from]);
-    const fr = Object.entries(me.friends).map(([code, f]) => Object.assign({ code, name: f.name, lv: f.lv, rk: f.rk || 0, av: f.av, ...deo(f), s: f.s || null, since: f.t || 0 }, chatInfo(me, code), full ? { on: !!f.on, seen: f.seen || 0, act: f.act || [], room: f.room || null, g: f.on && f.g ? f.g : null, w: f.w ? 1 : 0 } : {}));
+    const fr = Object.entries(me.friends).map(([code, f]) => Object.assign({ code, name: f.name, lv: f.lv, rk: f.rk || 0, av: f.av, ...deo(f), s: f.s || null, since: f.t || 0 }, this.oCard && f.cs ? { cs: f.cs } : {}, chatInfo(me, code), full ? { on: !!f.on, seen: f.seen || 0, act: f.act || [], room: f.room || null, g: f.on && f.g ? f.g : null, w: f.w ? 1 : 0 } : {}));
     fr.sort((a, b) => (b.room ? 2 : b.on ? 1 : 0) - (a.room ? 2 : a.on ? 1 : 0) || a.name.localeCompare(b.name));
     return {
       ...(me.qua && me.qua.length ? { qua: me.qua.map(q => ({ i: q.i, g: q.g, x: q.x })) } : {}), ...(me.thu && me.thu.length ? { thu: me.thu.map(q => ({ i: q.i, x: q.x, g: q.g, tr: q.tr })) } : {}), ...(me.tenAd ? { doiTen: me.tenAd } : {}), ...(me.khoa ? { khoa: 1 } : {}),
@@ -431,9 +435,9 @@ export class Box {
       if (!me.friends[f]) return { err: 'Người này chưa kết bạn với bạn.' };
       if (me.nw) return { err: 'Bạn này đang tắt chế độ cho xem.' };
       if (((me.kick || {})[f] || 0) > this.now()) return { err: 'Bạn này đang muốn chơi riêng. Thử lại sau nhé.' };
-      if (!this.canWatch()) return { err: 'Bạn này vừa rời game.' };
+      if (!this.canWatch() || (this.live.place().g === 'poker') !== !!b.card) return { err: 'Bạn này vừa rời game.' };      // ván Card chỉ xem được từ Card, game World chỉ xem được từ World
       if (this.live.list().filter(v => v.c !== f).length >= MAX_VIEW) return { err: 'Phòng xem đã đủ người.' };
-      out = { ok: true, tk: this.ticket({ role: 'v', c: f, name: p.name, av: p.av }) };
+      out = { ok: true, tk: this.ticket(Object.assign({ role: 'v', c: f, name: p.name, av: p.av }, b.card ? { card: 1 } : {})) };
     }
     else if (act === 'in_pho') {
       const ph = this.live && this.live.pho; if (!me.friends[f]) return { err: 'Người này chưa kết bạn với bạn.' };

@@ -86,7 +86,7 @@
 
   // ---------- sảnh ----------
   let vao = 0;
-  const banViec = () => document.querySelector('#stage .panel,.modal.on,.ov:not([hidden]),.cfm,.lgT') || !$('buyin').hidden || !$('slot').hidden;
+  const banViec = () => document.querySelector('#cong18,#stage .panel,.modal.on,.ov:not([hidden]),.cfm,.lgT') || !$('buyin').hidden || !$('slot').hidden;
   // Chip thưởng chưa nhận từ hồi Card còn chung nhiệm vụ với Plaza (kit/quests.js cất ở lpQuests.cc): trả đúng một lần
   function traNo() {
     if (window.LumaXem) return;

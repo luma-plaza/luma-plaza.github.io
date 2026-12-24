@@ -2,24 +2,29 @@
  * Việc của từng món (mở Shop, chọn chế độ…) ở game/sanh.js. Khung nhìn cố định như sảnh LUMA World; chạm vào bàn thì camera bay tới bàn đó. */
 import * as THREE from 'three';
 import { GLTFLoader } from '../../vendor/addons/loaders/GLTFLoader.js';
-import { dungPhong } from './phong.js?v=3';
+import { dungPhong } from './phong.js?v=4';
 import { dungBien } from '../../sanh3d/bien-hieu.js?v=5';
 
 const RW = 7.8, Z_BACK = -9.1, Z_FRONT = 9, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
-const CAM = V(0, 10.2, 12.6), NHIN = V(0, .5, -2.4), FOV = 57;
-/* bố cục: ba chế độ chơi to nhất và gần ngón tay nhất (Hold'em giữa phòng, Sit & Go trái, Pot phải); việc phụ quanh tường.
-   to: hướng mặt món đó quay về · cham: [cao, bán kính] vùng chạm hình trụ · nhan: [lệch x, cao, lệch z] chỗ đặt nhãn */
+const CAM = V(0, 10.5, 13.2), NHIN = V(0, .5, -1.4), FOV = 57;
+/* bố cục: vào nhiều thì to và gần tay. Trục giữa từ sau ra trước: Rank, Hold'em, Két, sofa Bạn bè; hai bên: Sit & Go và Pot; việc hằng ngày quanh tường;
+   ít dùng thì nhỏ: Hướng dẫn, Tình huống là khung treo tường sau, Cài đặt ở góc.
+   y: treo tường · to: hướng mặt món đó quay về · co: cỡ · bong: bóng dưới chân · cham: [cao, bán kính] vùng chạm hình trụ · nhan: [lệch x, cao, lệch z] chỗ đặt nhãn */
 export const KHU = [
-  {id: 'holdem', x: 0, z: -2.0, to: [0, 9], cham: [1.2, 1.9], nhan: [0, .35, 2.15]},
-  {id: 'sng', x: -1.95, z: 2.0, to: [-1.95, 9], cham: [1.9, 1.45], nhan: [0, .1, 1.7]},
-  {id: 'pot', x: 1.95, z: 2.0, to: [1.95, 9], cham: [2.1, 1.25], nhan: [0, .1, 1.7]},
+  {id: 'holdem', x: 0, z: -2.0, to: [0, 9], co: 1.1, cham: [1.2, 1.95], nhan: [0, .35, 2.3]},
+  {id: 'sng', x: -1.98, z: 1.75, to: [-1.98, 9], co: .7, cham: [1.9, 1.45], nhan: [0, .1, 1.62]},
+  {id: 'pot', x: 1.98, z: 1.75, to: [1.98, 9], co: 1.04, cham: [2.1, 1.25], nhan: [0, .1, 1.62]},
   {id: 'rank', x: 0, z: -7.9, to: [0, 9], cham: [3.2, 1.1], nhan: [0, .2, 1.1]},
-  {id: 'shop', x: -2.55, z: -5.4, to: [.4, 9], cham: [2.2, 1.1], nhan: [0, .1, 1.1]},
-  {id: 'mini', x: 2.55, z: -5.4, to: [-.4, 9], cham: [2.7, .95], nhan: [-.15, .1, 1.0]},
-  {id: 'quest', x: -3.0, z: -2.3, to: [2.2, 4], cham: [2.4, .75], nhan: [0, .1, .95]},
-  {id: 'daily', x: 3.25, z: -2.5, to: [-2.2, 3.4], cham: [3.1, .85], nhan: [0, .25, .4]},
-  {id: 'ket', x: 0, z: 2.75, to: [0, 14], co: .74, cham: [1.0, .6], nhan: [0, .05, .8]}
-].map(s => { const f = V(s.to[0] - s.x, 0, s.to[1] - s.z).normalize(); return Object.assign(s, {pos: V(s.x, 0, s.z), face: f, rotY: Math.atan2(f.x, f.z)}); });
+  {id: 'shop', x: -2.45, z: -5.5, to: [.4, 9], co: .95, cham: [2.2, 1.1], nhan: [.1, .1, 1.15]},
+  {id: 'mini', x: 2.4, z: -5.9, to: [-.4, 9], cham: [2.7, .95], nhan: [-.15, .1, 1.0]},
+  {id: 'quest', x: -3.0, z: -2.1, to: [2.2, 4], co: 1, cham: [2.4, .75], nhan: [0, .1, .95]},
+  {id: 'daily', x: 3.15, z: -2.2, to: [-1.2, 4], co: .72, cham: [2.6, .75], nhan: [0, .2, .45]},
+  {id: 'ket', x: 0, z: 2.0, to: [0, 14], co: .74, cham: [1.0, .6], nhan: [0, .05, .8]},
+  {id: 'banbe', x: 0, z: 5.3, to: [0, 14], co: .92, bong: 1.7, cham: [1.1, 1.3], nhan: [0, .05, .98]},
+  {id: 'hdan', x: -2.85, y: 3.55, z: Z_BACK + .2, to: [-2.85, 9], co: 1.15, cham: [1.7, .7], nhan: [0, -.95, .1]},
+  {id: 'thuong', x: 2.85, y: 3.55, z: Z_BACK + .2, to: [2.85, 9], co: 1.15, cham: [1.7, .7], nhan: [0, -.95, .1]},
+  {id: 'caidat', x: 2.45, z: 5.25, to: [1.4, 14], co: .62, bong: .7, cham: [.95, .5], nhan: [0, .05, .62]}
+].map(s => { const f = V(s.to[0] - s.x, 0, s.to[1] - s.z).normalize(); return Object.assign(s, {pos: V(s.x, s.y || 0, s.z), face: f, rotY: Math.atan2(f.x, f.z)}); });
 /* chỗ camera dừng khi chọn một chế độ: nhìn chúi xuống, bàn nằm ở nửa trên màn, nửa dưới để danh sách phòng */
 const TOI = {holdem: [V(0, 6.6, 6.0), V(0, 0, 1.75), 50], sng: [V(0, 4.9, 4.4), V(0, .1, 1.3), 50], pot: [V(0, 4.6, 5.7), V(0, .1, 1.35), 50]};
 const em = t => t * t * t * (t * (t * 6 - 15) + 10);
@@ -50,10 +55,11 @@ export async function moSanh({cv, dang, yen, nhe, khiNhan, khiXong}) {
   }
   /* chữ LUMA CARD nằm gọn dưới thanh trên: đẩy cảnh xuống một chút, thiếu nữa mới hạ chữ */
   function datBien() {
-    const c = new THREE.PerspectiveCamera(FOV, W / H, .1, 80), q = V(); c.position.copy(CAM); c.lookAt(NHIN); c.updateMatrixWorld();
-    const dinh = y => (1 - q.set(0, y + bien.cao, bien.nhom.position.z).project(c).y) / 2 * H; let y = bien.y0; dayY = Math.round(Math.max(0, Math.min(H * .055, che - dinh(y)))); while (y > 4 && dinh(y) + dayY < che) y -= .04; bien.nhom.position.y = y;
+    const c = new THREE.PerspectiveCamera(FOV, 1, .1, 80), q = V(); c.position.copy(CAM); c.lookAt(NHIN); c.updateMatrixWorld(); dayY = 0; let y = bien.y0;
+    const dinh = y => { const h = H - che2 - dayY; c.aspect = W / h; c.updateProjectionMatrix(); return (1 - q.set(0, y + bien.cao, bien.nhom.position.z).project(c).y) / 2 * h; };      // cảnh dồn vào phần còn lại dưới tai thỏ và trên vạch vuốt
+    const DAY = H * .055 + Math.max(0, che - 86); for (let i = 0; i < 6; i++) dayY = Math.max(0, Math.min(DAY, che - dinh(y))); while (y > 4 && dinh(y) + dayY < che) y -= .04; bien.nhom.position.y = y;
   }
-  let dayY = 0, capNhan = true;
+  let dayY = 0, che2 = 0, capNhan = true;
   new ResizeObserver(co).observe(cv);
 
   /* ---- camera ---- */
@@ -66,13 +72,14 @@ export async function moSanh({cv, dang, yen, nhe, khiNhan, khiXong}) {
   let lechD = 1;
   const dat = id => { if (bay) { bay.xong(); bay = null; } const [P1, L1, F1, D1] = cho(id); capNhan = true; dangO = id || ''; p.copy(P1); l.copy(L1); camera.fov = F1; lechD = D1; };
 
+  const giuaY = s => s.y || s.cham[0] / 2;
   /* ---- chạm: vùng hình trụ quanh từng món; không trúng thì lấy món gần nhất trong 46px ---- */
-  const tia = new THREE.Raycaster(), vung = KHU.map(s => { const m = new THREE.Mesh(new THREE.CylinderGeometry(s.cham[1], s.cham[1], s.cham[0], 16).translate(s.x, s.cham[0] / 2, s.z), new THREE.MeshBasicMaterial()); m.userData.id = s.id; m.updateMatrixWorld(); return m; }), q = V();
+  const tia = new THREE.Raycaster(), vung = KHU.map(s => { const m = new THREE.Mesh(new THREE.CylinderGeometry(s.cham[1], s.cham[1], s.cham[0], 16).translate(s.x, giuaY(s), s.z), new THREE.MeshBasicMaterial()); m.userData.id = s.id; m.updateMatrixWorld(); return m; }), q = V();
   const chieu = (x, y, z) => { q.set(x, y, z).project(camera); return [(q.x + 1) / 2 * W, (1 - q.y) / 2 * H]; };
   function trung(cx, cy) {
     const r = cv.getBoundingClientRect(), x = (cx - r.left) / r.width, y = (cy - r.top) / r.height; tia.setFromCamera(new THREE.Vector2(x * 2 - 1, 1 - y * 2), camera);
     const h = tia.intersectObjects(vung, false)[0]; if (h) return h.object.userData.id; let gan = '', d0 = 46;
-    for (const s of KHU) { const [a, b] = chieu(s.x, s.cham[0] / 2, s.z), d = Math.hypot(a - x * W, b - y * H); if (d < d0) { d0 = d; gan = s.id; } } return gan;
+    for (const s of KHU) { const [a, b] = chieu(s.x, giuaY(s), s.z), d = Math.hypot(a - x * W, b - y * H); if (d < d0) { d0 = d; gan = s.id; } } return gan;
   }
 
   /* ---- vòng vẽ: sảnh khuất (đang ở bàn, đang mở Shop) thì dừng hẳn, chỉ ngó lại bốn lần một giây ---- */
@@ -85,15 +92,15 @@ export async function moSanh({cv, dang, yen, nhe, khiNhan, khiXong}) {
     KHU.forEach(s => { const a = sang[s.id] || 0; sang[s.id] = a + ((s.id === sangId ? 1 : 0) - a) * Math.min(1, dt * 12); }); phong.sang(sang); phong.buoc(tt, im, dangO); bien.buoc(tt, dt, im || nhe, !!dangO);
     if (motes.visible && !im) { const a = motes.geometry.attributes.position; for (let i = 0; i < n; i++) { const y = a.getY(i) + dt * .14; a.setY(i, y > 5.2 ? .6 : y); } a.needsUpdate = true; }
     tro += ((im || bay ? 0 : 1) - tro) * Math.min(1, dt * 4); lechX = Math.sin(tt * .7) * .07 * tro; lechY = Math.cos(tt * .5) * .05 * tro;
-    camera.position.set(p.x + lechX, p.y + lechY, p.z); if (dayY * lechD > .5) camera.setViewOffset(W, H, 0, -dayY * lechD, W, H); else camera.clearViewOffset(); camera.updateProjectionMatrix(); camera.lookAt(l); camera.updateMatrixWorld();
+    camera.position.set(p.x + lechX, p.y + lechY, p.z); { const dy = dayY * lechD, h = H - dy - che2 * lechD; camera.aspect = W / h; if (H - h > .5) camera.setViewOffset(W, h, 0, -dy, W, H); else camera.clearViewOffset(); } camera.updateProjectionMatrix(); camera.lookAt(l); camera.updateMatrixWorld();
     soi = phong.veGuong(nhe); renderer.render(scene, camera); if (capNhan || bay) { nhan(); capNhan = !!bay; }
     if (!ranh) { tong += dt * 1000; if (++dem >= 24) { const tb = tong / dem; dem = tong = 0; if (tb > 24) { if (++cham >= 2) { cham = 0; if (net > .8) { net = Math.max(.75, net - .25); co(); } else if (!nhe) { nhe = true; motes.visible = false; } } } else cham = 0; } }      // máy yếu: hạ độ nét trước, rồi mới tắt gương sàn và vẽ 30 khung
   }
-  const nhan = () => khiNhan(Object.fromEntries(KHU.map(s => [s.id, chieu(s.x + s.nhan[0], s.nhan[1], s.z + s.nhan[2])])), dangO);
+  const nhan = () => khiNhan(Object.fromEntries(KHU.map(s => [s.id, chieu(s.x + s.nhan[0], (s.y || 0) + s.nhan[1], s.z + s.nhan[2])])), dangO);
 
   dat(''); co(); camera.position.copy(p); camera.lookAt(l); camera.updateMatrixWorld();
   try { await Promise.race([renderer.compileAsync(scene, camera), new Promise(r => setTimeout(r, 3000))]); renderer.initTexture(anh); } catch (e) {}
-  const api = {toi, dat, trung, sang: id => { sangId = id || ''; }, o: id => { const s = KHU.find(k => k.id === id), r = cv.getBoundingClientRect(), [x, y] = chieu(s.x, s.cham[0] / 2, s.z), k = r.width / W; return {left: r.left + x * k, top: r.top + y * k, width: 0, height: 0}; }, veNgay: phong.veNgay, cheTren: c => { che = c; co(); },
+  const api = {toi, dat, trung, sang: id => { sangId = id || ''; }, o: id => { const s = KHU.find(k => k.id === id), r = cv.getBoundingClientRect(), [x, y] = chieu(s.x, giuaY(s), s.z), k = r.width / W; return {left: r.left + x * k, top: r.top + y * k, width: 0, height: 0}; }, veNgay: phong.veNgay, cheTren: (c, d = 0) => { che = c; che2 = d; co(); },
     info: () => ({goi: renderer.info.render.calls + soi, tam: renderer.info.render.triangles, net, nhe}), get dang() { return dangO; }, khiVe: null};
   phong.veGuong(nhe); renderer.render(scene, camera); nhan(); khiXong(api); requestAnimationFrame(khung); return api;
 }

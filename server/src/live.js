@@ -11,15 +11,20 @@ export const MAX_VIEW = 8, STATE_MAX = 262144, SAY_MAX = 200, SAY_GAP = 700, EMO
 const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
 export const placeOf = (g, s) => PLACES.includes(g) ? { g, s: str(loc(s), 28) } : null;
 
+const pheOf = w => ((w.deserializeAttachment() || {}).card ? 1 : 0);
+
 export class Live {
   /* ctx: getWebSockets(tag), acceptWebSocket(ws, tags) như Durable Object; now() → ms */
-  constructor(ctx, now) { this.ctx = ctx; this.now = now || Date.now; this.log = []; this.rate = new Map(); }
+  constructor(ctx, now) { this.ctx = ctx; this.now = now || Date.now; this.logs = [[], []]; this.rate = new Map(); }
   socks(tag) { return this.ctx.getWebSockets(tag).filter(w => w.readyState === undefined || w.readyState === 1); }
   host() { const a = this.socks('h'); return a[a.length - 1] || null; }
-  viewers() { return this.socks('v'); }
+  /* Phe: 1 = LUMA CARD (18+), 0 = World (13+). Người xem vào từ app nào chỉ thấy, chat và được đếm khi chủ phòng đang ở app đó;
+     chủ sang app kia thì với họ là đã rời, quay lại thì xem tiếp. -1 = chủ không có mặt. */
+  phe() { const p = this.place(); return p ? (p.g === 'poker' ? 1 : 0) : -1; }
+  viewers(k = this.phe()) { return this.socks('v').filter(w => k < 0 || pheOf(w) === k); }
   send(ws, o) { try { ws.send(typeof o === 'string' ? o : JSON.stringify(o)); } catch (e) {} }
   toHost(o) { const h = this.host(); if (h) this.send(h, o); return !!h; }
-  toViewers(o) { const s = typeof o === 'string' ? o : JSON.stringify(o); this.viewers().forEach(w => this.send(w, s)); }
+  toViewers(o, k) { const s = typeof o === 'string' ? o : JSON.stringify(o); this.viewers(k).forEach(w => this.send(w, s)); }
   all(o) { this.toHost(o); this.toViewers(o); }
   list(except) { return this.viewers().filter(w => w !== except).map(w => w.deserializeAttachment()).map(a => ({ c: a.c, name: a.name, av: a.av })); }
   room(except) { const o = { t: 'w', list: this.list(except) }; this.all(o); }
@@ -32,8 +37,9 @@ export class Live {
     this.ctx.acceptWebSocket(ws, who.role === 'h' ? ['h'] : ['v', who.c]);
     ws.serializeAttachment(who);
     if (who.role === 'h') { this.send(ws, { t: 'w', list: this.list() }); return; }
-    const p = this.place();
-    this.send(ws, { t: 'hi', name: me.name, av: me.av, on: !!p, g: p ? p.g : '', s: p ? p.s : '', log: this.log });
+    const k = pheOf(ws), hop = this.phe() === k, p = hop ? this.place() : null;
+    this.send(ws, { t: 'hi', name: me.name, av: me.av, on: !!p, g: p ? p.g : '', s: p ? p.s : '', log: this.logs[k] });
+    if (this.phe() >= 0 && !hop) return;
     this.room();
     this.toHost({ t: 'join', c: who.c, name: who.name });
   }
@@ -46,18 +52,21 @@ export class Live {
     if (host && raw.startsWith('{"t":"s"')) { this.toViewers(raw); return null; }        // trạng thái ván: chuyển thẳng, không giải mã
     let m; try { m = JSON.parse(raw); } catch (e) { return null; }
     if (!m || typeof m !== 'object') return null;
-    const c = host ? '' : a.c;
+    const c = host ? '' : a.c, phe = this.phe(), k = host ? phe : pheOf(ws);
+    if (!host && phe >= 0 && k !== phe) return null;                                         // chủ phòng đang ở app kia: không nói, không thả cảm xúc sang đó được
     if (m.t === 'say') {
       const x = str(loc(m.x), SAY_MAX); if (!x || !this.ok('say' + c, SAY_GAP)) return null;
       const o = { t: 'say', c, name: host ? '' : a.name, x };
-      this.log = this.log.concat(o).slice(-LOG_KEEP); this.all(o);
+      const s = k < 0 ? 0 : k; this.logs[s] = this.logs[s].concat(o).slice(-LOG_KEEP); this.toHost(o); this.toViewers(o, k);
     } else if (m.t === 'em') {
-      const k = m.k | 0; if (k < 0 || k >= EMOTES || !this.ok('em' + c, 180)) return null;
-      this.all({ t: 'em', c, k });
+      const e = m.k | 0; if (e < 0 || e >= EMOTES || !this.ok('em' + c, 180)) return null;
+      this.toHost({ t: 'em', c, k: e }); this.toViewers({ t: 'em', c, k: e }, k);
     } else if (host && m.t === 'g') {
       const p = placeOf(m.g, m.s); if (!p) return null;
-      ws.serializeAttachment(Object.assign({}, a, p)); this.toViewers(Object.assign({ t: 'on' }, p));
-    } else if (host && m.t === 'kick') { const k = str(m.c, 8); if (this.drop(k, 'kick')) return k; }
+      ws.serializeAttachment(Object.assign({}, a, p)); const moi = this.phe();
+      if (phe >= 0 && moi !== phe) this.toViewers({ t: 'off' }, phe);
+      this.toViewers(Object.assign({ t: 'on' }, p)); if (moi !== phe) this.room();
+    } else if (host && m.t === 'kick') { const x = str(m.c, 8); if (this.drop(x, 'kick')) return x; }
     else if (!host && m.t === 'need') { if (this.ok('need' + c, 500)) this.toHost({ t: 'need' }); }
     return null;
   }
@@ -70,10 +79,10 @@ export class Live {
     return true;
   }
   // hộp bị xóa: ngắt mọi máy đang nối (chủ phòng, người xem, đường báo tin)
-  shut() { this.drop('', 'off'); if (this.pho) this.pho.drop('', 'chu'); ['h', 'i'].forEach(t => this.socks(t).forEach(w => { try { w.close(4000, 'bye'); } catch (e) {} })); this.log = []; }
+  shut() { this.drop('', 'off'); if (this.pho) this.pho.drop('', 'chu'); ['h', 'i'].forEach(t => this.socks(t).forEach(w => { try { w.close(4000, 'bye'); } catch (e) {} })); this.logs = [[], []]; }
   gone(ws) {
     const a = ws.deserializeAttachment(); if (!a || a.role === 'i' || a.role === 'p') return;
-    if (a.role === 'h') { if (!this.socks('h').some(w => w !== ws)) { this.log = []; this.toViewers({ t: 'off' }); } }
+    if (a.role === 'h') { if (!this.socks('h').some(w => w !== ws)) { this.logs = [[], []]; this.toViewers({ t: 'off' }, a.g ? (a.g === 'poker' ? 1 : 0) : -1); } }
     else if (!this.socks(a.c).some(w => w !== ws)) this.room(ws);
   }
 }

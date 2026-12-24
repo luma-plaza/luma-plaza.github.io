@@ -94,7 +94,7 @@
     else if (m.t === 'need') needFull = true;
     else if (m.t === 'em') float(L.EM[m.k], null, (list.filter(function (v) { return v.c === m.c; })[0] || {}).name);
     else if (m.t === 'say') { chatOf().add('', { o: m.c ? 0 : 1, n: m.name, x: m.x }); if (m.c && !sheet) { say(m.name, m.x); dot(1); } }
-    else if (m.t === 'pm') { chatOf().add(m.c, { o: 0, n: m.name, x: m.x }); L.call('chat', { with: m.c }); if (!sheet) { say(m.name, m.x, false, true); dot(1); } }
+    else if (m.t === 'pm') { if (CARD) return; chatOf().add(m.c, { o: 0, n: m.name, x: m.x }); L.call('chat', { with: m.c }); if (!sheet) { say(m.name, m.x, false, true); dot(1); } }
   }
 
   /* ---- phần nhìn thấy trong game: con mắt + số người xem, lời nhắn lướt qua, tim bay ---- */
@@ -103,7 +103,8 @@
     if (L.on || chip) { css(); mk(); chip.hidden = !L.on; chip.querySelector('b').textContent = l.length; }
     if (chat) chat.tabs(tabs()); if (sheet) who();
   }
-  var tabs = function () { return [{ c: '', n: 'Cả phòng' }].concat(list.map(function (v) { return { c: v.c, n: v.name, raw: 1 }; })); };
+  var CARD = document.documentElement.getAttribute('data-app') === 'card';                                       // LUMA CARD không có nhắn tin riêng
+  var tabs = function () { return [{ c: '', n: 'Cả phòng' }].concat(CARD ? [] : list.map(function (v) { return { c: v.c, n: v.name, raw: 1 }; })); };
   function css() { if (document.getElementById('lvCss')) return; var l = document.createElement('link'); l.id = 'lvCss'; l.rel = 'stylesheet'; l.href = BASE + 'kit/live.css?v=4'; document.head.appendChild(l); }
   var BASE = L.BASE = document.currentScript.src.replace(/kit\/live\.js.*$/, '');
   L.css = css;
@@ -144,7 +145,7 @@
     var b = sheet.querySelector('.lvWho'); b.innerHTML = list.length ? list.map(function (v) { return '<span><i style="background-image:url(' + av(v.av) + ')"></i><b data-noi18n>' + esc(v.name) + '</b><button type="button" data-c="' + esc(v.c) + '" aria-label="Mời ra">×</button></span>'; }).join('') : '<p>Chưa có ai xem.</p>';
     b.querySelectorAll('button').forEach(function (x) { x.onclick = function () { send({ t: 'kick', c: x.dataset.c }); }; });
   }
-  var av = L.av = function (a) { return BASE + 'img/av-' + (/^(p[1-6]|phu|bin)$/.test(a) ? a : 'p1') + '.webp'; };
+  var av = L.av = function (a) { return BASE + 'img/av-' + ((document.documentElement.getAttribute('data-app') === 'card' ? /^(p[1-4]|s[1-6]|ba|bin|hung|khang|linh|long|mai|phu|tuan|vy)$/ : /^(p[1-6]|phu|bin)$/).test(a) ? a : 'p1') + '.webp'; };
   // bảng mở thì game đứng yên như khi hộp hỏi mở; nút Back đóng bảng trước
   addEventListener('DOMContentLoaded', function () {
     if (window.LumaConfirm) { var o = LumaConfirm.isOpen; LumaConfirm.isOpen = function () { return !!sheet || o(); }; }

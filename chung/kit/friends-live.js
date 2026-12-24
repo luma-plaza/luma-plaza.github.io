@@ -40,7 +40,7 @@
     return r;
   }
   function doing(f) {
-    if (PG === 'poker') return f.room ? f.room.rn || T('bàn') : f.on ? T('Đang online') : '';      // LUMA CARD là app riêng: chỉ biết bàn của Card
+    if (PG === 'poker') { var s = f.on && f.g && f.g.g === 'poker' ? f.g.s : ''; return f.room ? f.room.rn || T('bàn') : s === 'Sảnh Card' ? T('Đang ở sảnh') : s ? T(s) : f.on ? T('Đang online') : ''; }      // LUMA CARD là app riêng: chỉ biết bàn của Card
     if (!f.on) return '';
     var g = f.g && f.g.g; if (!CARD && g === 'poker') g = ''; return GN[g] ? GN[g] + (f.g.s ? ' · ' + T(f.g.s) : '') : g === 'plaza' ? T('Đang ở sảnh') : T('Đang online');
   }

@@ -1753,7 +1753,7 @@ body.calm #pgShop .stage{animation:none}
 .sa.bun>.sa.felt{order:2;z-index:0}.sa.bun>.sa.back{order:1;z-index:1}.sa.bun>.sa.frame{order:3;z-index:1}.sa.bun>.sa.chip{order:4;z-index:2}
 #shHero .sa{transform:scale(1.45)}#shHero .sa.bun{transform:scale(.8)}#shHero .shs .stage:has(.bun){right:1%;width:52%}
 /* -- bảng chi tiết: phủ tối toàn màn, món lớn nổi giữa quầng sáng, chữ nổi (không hộp) -- */
-#shDet{position:absolute;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;padding:calc(64px + env(safe-area-inset-top,0px)/var(--k,1)) 26px 30px;text-align:center;
+#shDet{position:absolute;inset:calc(-1*var(--an,0px)) 0 calc(-.6*var(--day,0px));z-index:300;display:flex;flex-direction:column;align-items:center;padding:calc(64px + env(safe-area-inset-top,0px)/var(--k,1)) 26px 30px;text-align:center;
   background:radial-gradient(90% 46% at 50% 30%,var(--tg),transparent 70%),linear-gradient(180deg,rgba(8,3,14,.97),#08030e 60%);opacity:0;transition:opacity .2s}
 #shDet[hidden]{display:none}#shDet.in{opacity:1}
 html body #stage #shDet .shx{padding:0!important;position:absolute;right:10px;top:calc(12px + env(safe-area-inset-top,0px)/var(--k,1));width:48px;height:48px;display:grid;place-items:center}

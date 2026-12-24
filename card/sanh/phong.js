@@ -7,7 +7,7 @@ import { TAU, rng, anhVe, quang, tru, cau, ong, hop, taoKho, DUNG, cay, doi, van
 
 const GHE = [32, 148, 180, 212, 328].map(d => d * Math.PI / 180);   // chừa chính diện và hai bên cho đỡ che bàn
 const R_GHE = 2.12, V = (x, y, z) => new THREE.Vector3(x, y, z);
-const CAY = [[-3.3, .1], [3.3, .1], [-3.2, -3.4], [3.3, -3.4], [-3.3, -8.3], [3.3, -8.3]];
+const CAY = [[-3.35, -.2], [3.35, -.2], [-3.2, -3.4], [3.3, -3.4], [-3.3, -8.3], [3.3, -8.3], [-2.95, 4.35]];
 
 /* phòng giả để kim loại, da, gỗ có thứ mà phản chiếu. Tính tại chỗ mất ~0,8 giây lúc mở lạnh nên đã tính sẵn ra room/env.webp;
    đổi hàm này thì chạy lại: node tools/xem-sanh.js . nuong */
@@ -45,7 +45,7 @@ export async function dungPhong({renderer, scene, camera, STATIONS, room, motes,
   const uHL = {value: new Float32Array(STATIONS.length + 1)}, uT = {value: 0};
   const choSang = m => { m.onBeforeCompile = sh => { sh.uniforms.uHL = uHL; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aK; uniform float uHL[' + (STATIONS.length + 1) + ']; varying float vHL;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHL = uHL[int(aK + .5)];');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vHL;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += (vec3(.05,.032,.012) + diffuseColor.rgb * .7) * vHL;'); }; return m; };   // khu đang chạm sáng lên
-  const kho = taoKho(), so = id => STATIONS.findIndex(s => s.id === id), viTri = (x, y, z, ry = 0) => new THREE.Matrix4().makeRotationY(ry).setPosition(x, y, z);
+  const kho = taoKho({0xc8506e: 0x0b4a3a, 0xe0738a: 0x12694f}), so = id => STATIONS.findIndex(s => s.id === id), viTri = (x, y, z, ry = 0) => new THREE.Matrix4().makeRotationY(ry).setPosition(x, y, z);
 
   await nhip();
   /* ---- 1. bỏ sàn, thảm cũ khỏi khối vỏ phòng; cả phòng hạ về ánh đêm ---- */
@@ -88,7 +88,7 @@ export async function dungPhong({renderer, scene, camera, STATIONS, room, motes,
     x.globalCompositeOperation = 'lighter'; const X = s => (s.x + RW / 2) * px, Y = s => (s.z - Z_BACK) * px;
     for (const s of STATIONS) if (!s.y) quang(x, X(s) + s.face.x * 20, Y(s) + s.face.z * 20, (s.id === 'holdem' ? 4.4 : 2.5) * px, '255,196,124', s.id === 'holdem' ? .85 : .62);
     x.globalCompositeOperation = 'source-over';
-    for (const s of STATIONS) if (!s.y && s.id !== 'holdem' && s.id !== 'lucky') quang(x, X(s), Y(s), 1.45 * px, '4,2,8', .95);
+    for (const s of STATIONS) if (!s.y && s.id !== 'holdem' && s.id !== 'lucky') quang(x, X(s), Y(s), (s.bong || 1.45) * px, '4,2,8', .95);
   });
   sang.flipY = false; da.flipY = false;
   const guong = new THREE.WebGLRenderTarget(256, 512, {type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter});
@@ -211,12 +211,12 @@ export async function dungPhong({renderer, scene, camera, STATIONS, room, motes,
     them(mergeGeometries(chip), mChip);
   };
   const HD = STATIONS[so('holdem')], SG = STATIONS[so('sng')], PO = STATIONS[so('pot')];
-  dungBan(HD, {co: 1, ni: '#07402c', am: '84,150,96', chu: "HOLD'EM", da: 0x4a1220, ghe: 0x54162a}); await nhip();
-  dungBan(SG, {co: .66, ni: '#0b2a63', am: '84,124,214', chu: 'SIT & GO', da: 0x101c3c, ghe: 0x14264f, giai: 1}); await nhip();
-  { const mt = new THREE.Matrix4().makeScale(.62, .62, .62).setPosition(SG.x, .985 * .66 - .92 * .62 + .02, SG.z); DUNG.board((vl, g, m, m2 = null) => kho.them(vl, g, so('sng'), m, mt, m2)); }      // cúp giữa bàn giải
+  dungBan(HD, {co: HD.co, ni: '#07402c', am: '84,150,96', chu: "HOLD'EM", da: 0x4a1220, ghe: 0x54162a}); await nhip();
+  dungBan(SG, {co: SG.co, ni: '#0b2a63', am: '84,124,214', chu: 'SIT & GO', da: 0x101c3c, ghe: 0x14264f, giai: 1}); await nhip();
+  { const mt = new THREE.Matrix4().makeScale(.62, .62, .62).setPosition(SG.x, .985 * SG.co - .92 * .62 + .02, SG.z); DUNG.board((vl, g, m, m2 = null) => kho.them(vl, g, so('sng'), m, mt, m2)); }      // cúp giữa bàn giải
 
   /* ---- 6. hũ Pot: hũ vàng tràn chip trên bục sơn mài ---- */
-  { const A = (vl, g, m, m2 = null) => kho.them(vl, g, so('pot'), m, viTri(PO.x, 0, PO.z), m2), chip = [];
+  { const A = (vl, g, m, m2 = null) => kho.them(vl, g, so('pot'), m, viTri(PO.x, 0, PO.z).scale(V(PO.co, PO.co, PO.co)), m2), chip = [];
     A('bong', tien([[0, 0], [1.12, 0], [1.12, .08], [1.0, .13], [.94, .3], [0, .3]]), 0x14101c); A('vang', vong(1.12, .024, .085)); A('vang', vong(.95, .02, .3));
     A('vang', tien([[0, .3], [.42, .3], [.44, .36], [.36, .42], [.5, .55], [.7, .8], [.76, 1.04], [.7, 1.26], [.56, 1.42], [.53, 1.5], [.62, 1.56], [.66, 1.6], [.62, 1.64], [.55, 1.62], [.5, 1.52], [.3, 1.46], [0, 1.45]]));
     A('bong', tien([[.715, .84], [.772, .95], [.775, 1.06], [.735, 1.2]]), 0x8e1230); A('vang', vong(.72, .018, .83)); A('vang', vong(.74, .018, 1.21));
@@ -224,7 +224,7 @@ export async function dungPhong({renderer, scene, camera, STATIONS, room, motes,
     for (const e of [-1, 1]) A('vang', ong([V(e * .6, 1.36, 0), V(e * .86, 1.42, 0), V(e * .95, 1.2, 0), V(e * .84, .98, 0), V(e * .74, .96, 0)], .045, 28));
     for (let i = 0; i < 110; i++) { const a = rd() * TAU, q = Math.sqrt(rd()) * .52, y = 1.56 + (1 - (q / .55) ** 2) * .36 * (.75 + rd() * .3); chip.push(chipHinh(Math.floor(rd() * 5)).scale(1.55, 1.55, 1.55).rotateX((rd() - .5) * 1.7).rotateZ((rd() - .5) * 1.7).translate(Math.sin(a) * q, y, Math.cos(a) * q)); }
     for (let i = 0; i < 15; i++) { const a = i / 15 * TAU + rd() * .2, q = .82 + rd() * .1, n = 2 + Math.floor(rd() * 6), m = Math.floor(rd() * 5); if (Math.cos(a) < -.55) continue; for (let j = 0; j < n; j++) chip.push(chipHinh(m).scale(1.4, 1.4, 1.4).rotateY(rd() * 6).translate(Math.sin(a) * q, .32 + CH * .7 + j * CH * 1.4, Math.cos(a) * q)); }
-    const m = new THREE.Mesh(mergeGeometries(chip), mChip); m.userData.dyn = true; m.position.set(PO.x, 0, PO.z); scene.add(m); }
+    const m = new THREE.Mesh(mergeGeometries(chip), mChip); m.userData.dyn = true; m.position.set(PO.x, 0, PO.z); m.scale.setScalar(PO.co); scene.add(m); }
   await nhip();
 
   /* ---- 7. két chip, máy xèng, đồ vật chung, cây; gộp hết theo vật liệu ---- */
@@ -242,9 +242,29 @@ export async function dungPhong({renderer, scene, camera, STATIONS, room, motes,
       A('vang', tru(.035, .035, .7, .74, 1.62, 0)); A('vang', tru(.07, .07, .16, .7, 1.28, 0)); A('ngoc', cau(.11, .74, 2.0, 0), 0xe0213f); A('bong', hop(.7, .22, .08, .03, 0, .45, .46), 0x14101c); A('vang', hop(.76, .04, .12, .015, 0, .32, .48));
     }
   };
-  const TEN = {shop: ['shop', .86], daily: ['daily', .84], quest: ['events', .95], rank: ['board', 1.5]};
-  for (let i = 0; i < STATIONS.length; i++) { const s = STATIONS[i], c = TEN[s.id], f = c ? DUNG[c[0]] : RIENG[s.id]; if (!f) continue; const t = c ? c[1] : s.co || 1, mt = viTri(s.x, 0, s.z, s.rotY).scale(V(t, t, t)); f((vl, g, m, m2 = null) => kho.them(vl, g, i, m, mt, m2), rng(100 + i * 7)); await nhip(); }
-  CAY.forEach(([x, z], i) => { const mt = viTri(x, 0, z, i * 1.7); cay((vl, g, m, m2 = null) => { kho.them(vl, g, STATIONS.length, m, mt, m2); }, rng(31 + i), i > 3 ? 1.35 : 1); });
+  /* Hướng dẫn, Tình huống: khung tranh treo tường sau, có đèn rọi; Cài đặt: bánh răng trên bục nhỏ */
+  const khung = (A, mau) => { A('vang', hop(1.16, 1.36, .1, .05, 0, 0, 0, 3)); A('nham', hop(1.02, 1.22, .04, .02, 0, 0, .045), mau); A('vang', hop(.6, .06, .16, .02, 0, .78, .12)); A('den', hop(.52, .03, .1, .01, 0, .74, .13), 0xffe2a0); };
+  const bucNho = A => { A('bong', tien([[0, 0], [.44, 0], [.44, .06], [.34, .11], [.3, .34], [.36, .42], [0, .42]], 40), 0x14101c); A('vang', vong(.44, .016, .065, 40)); A('vang', vong(.355, .018, .42, 40)); };
+  Object.assign(RIENG, {
+    hdan(A) {                                                            // sách mở
+      khung(A, 0x2c1140); const n = (e, g) => g.translate(e * .23, 0, 0).rotateY(-e * .22).translate(0, -.02, .16); A('da', hop(.96, .7, .04, .02, 0, -.02, .09), 0xb3172c);
+      for (const e of [-1, 1]) { A('nham', n(e, hop(.45, .62, .05, .02, 0, 0, 0)), 0xfff3d8);
+        for (let i = 0; i < 5; i++) A('nham', n(e, new THREE.BoxGeometry(i ? .32 : .2, i ? .026 : .05, .01).translate(0, .2 - i * .1, .03)), i ? 0x8c7a66 : 0xb3172c); }
+      A('da', hop(.05, .34, .02, .006, .02, -.26, .2, 1), 0xf3bf66);
+    },
+    thuong(A) {                                                          // ba lá bài xòe và dấu hỏi
+      khung(A, 0x0f3a2c); [-1, 1, 0].forEach((e, i) => { const n = g => g.translate(0, .3, 0).rotateZ(-e * .36).translate(0, -.34, .09 + i * .035); A('vang', n(hop(.5, .74, .03, .04, 0, 0, 0))); A('nham', n(hop(.46, .7, .035, .04, 0, 0, .004)), i < 2 ? 0x8e1230 : 0xfff3d8); });
+      const q = g => g.scale(.95, .95, .95).translate(0, -.03, .22); A('da', q(ong([V(-.13, .14, 0), V(-.08, .25, 0), V(.06, .27, 0), V(.14, .16, 0), V(.09, .04, 0), V(0, -.04, 0), V(0, -.13, 0)], .042, 30)), 0xb3172c); A('da', q(cau(.055, 0, -.25, 0)), 0xb3172c);
+    },
+    caidat(A) {                                                          // bánh răng đồng, tim ruby
+      bucNho(A); const s = new THREE.Shape(), N = 10; for (let i = 0; i < N * 4; i++) { const a = (i + .5) / (N * 4) * TAU, q = i % 4 < 2 ? .5 : .39; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); } s.closePath(); const lo = new THREE.Path(); lo.absarc(0, 0, .2, 0, TAU, true); s.holes.push(lo);
+      const n = g => g.rotateX(-.25).translate(0, .94, 0); A('vang', n(new THREE.ExtrudeGeometry(s, {depth: .12, bevelEnabled: true, bevelSize: .025, bevelThickness: .03, bevelSegments: 2, curveSegments: 24}).translate(0, 0, -.06)));
+      A('bong', n(new THREE.TorusGeometry(.29, .035, 8, 40).translate(0, 0, .09)), 0x14101c); A('ngoc', n(cau(.17, 0, 0, .02, 18)), 0xe0355c);
+    }
+  });
+  const TEN = {shop: ['shop', STATIONS[so('shop')].co], daily: ['daily', STATIONS[so('daily')].co], quest: ['events', STATIONS[so('quest')].co], rank: ['board', 1.5], banbe: ['friends', STATIONS[so('banbe')].co]};
+  for (let i = 0; i < STATIONS.length; i++) { const s = STATIONS[i], c = TEN[s.id], f = c ? DUNG[c[0]] : RIENG[s.id]; if (!f) continue; const t = c ? c[1] : s.co || 1, mt = viTri(s.x, s.y || 0, s.z, s.rotY).scale(V(t, t, t)); f((vl, g, m, m2 = null) => kho.them(vl, g, i, m, mt, m2), rng(100 + i * 7)); await nhip(); }
+  CAY.forEach(([x, z], i) => { const mt = viTri(x, 0, z, i * 1.7); cay((vl, g, m, m2 = null) => { kho.them(vl, g, STATIONS.length, m, mt, m2); }, rng(31 + i), i === 6 ? 1.1 : i > 3 ? 1.35 : 1); });
   await nhip(); kho.nuong(vat, scene); await nhip();
 
   /* ---- 8. phần chuyển động: đèn chùm xoay, sao trên hộp quà, màn hình máy xèng và bảng điểm danh ---- */
@@ -272,11 +292,11 @@ export async function dungPhong({renderer, scene, camera, STATIONS, room, motes,
     for (let i = 0; i < 7; i++) { const cx = i < 4 ? 60 + i * 88 : 104 + (i - 4) * 88, cy = i < 4 ? 84 : 186, r = 34, nay = cho && i === da; if (nay) quang(x, cx, cy, 62, '255,208,110', .9); x.fillStyle = i < da ? '#e2a93e' : nay ? '#fff0bd' : '#3a2c58'; x.beginPath(); x.arc(cx, cy, r, 0, TAU); x.fill(); x.strokeStyle = '#f3cf7a'; x.lineWidth = 3; x.stroke();
       x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '900 34px Georgia,serif'; x.fillStyle = i < da || nay ? '#3a1c04' : '#cdbbe8'; x.fillText(i < da ? '✓' : i + 1, cx, cy + 2); } tN.needsUpdate = true;
   }
-  veNgay(0, true); gan('daily', new THREE.Mesh(new THREE.PlaneGeometry(1.92, 1.36), new THREE.MeshBasicMaterial({map: tN, toneMapped: false})), .84).position.set(0, 2.6, .065);
+  veNgay(0, true); gan('daily', new THREE.Mesh(new THREE.PlaneGeometry(1.92, 1.36), new THREE.MeshBasicMaterial({map: tN, toneMapped: false})), STATIONS[so('daily')].co).position.set(0, 2.6, .065);
   await nhip();
 
   /* quầng sáng mềm quanh món nổi bật: một lưới, một lệnh vẽ */
-  { const ds = [['rank', 2.4, .1, 1.7, 0xffb84a, .3], ['quest', 2.3, .1, .7, 0xffb84a, .28], ['shop', 1.8, .1, 1.0, 0xffb84a, .16], ['mini', 1.6, .2, 1.3, 0xff4a6e, .2], ['pot', 1.8, .1, 1.5, 0xffb84a, .3], ['sng', 1.1, .1, 1.3, 0x5a8cff, .16], ['daily', 2.2, .1, 1.1, 0xc08aff, .14]];
+  { const ds = [['rank', 2.4, .1, 1.7, 0xffb84a, .3], ['quest', 2.3, .1, .7, 0xffb84a, .28], ['shop', 1.8, .1, 1.0, 0xffb84a, .16], ['mini', 1.6, .2, 1.3, 0xff4a6e, .2], ['pot', 1.8, .1, 1.5, 0xffb84a, .3], ['sng', 1.1, .1, 1.3, 0x5a8cff, .16], ['daily', 2.2, .1, 1.1, 0xc08aff, .14], ['banbe', .5, .1, 1.5, 0xffb86a, .08]];
     const gs = ds.map(([id, y, z, q, c, a]) => { const s = STATIONS[so(id)], g = new THREE.PlaneGeometry(q * 2, q * 2), m = new THREE.Color(c).multiplyScalar(a), n = new Float32Array(12); for (let i = 0; i < 4; i++) n.set([m.r, m.g, m.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(n, 3)); return g.rotateX(-.55).translate(s.x + s.face.x * z, y, s.z + s.face.z * z); });
     const m = new THREE.Mesh(mergeGeometries(gs), new THREE.MeshBasicMaterial({map: anhVe(128, 128, x => { x.fillStyle = '#000'; x.fillRect(0, 0, 128, 128); quang(x, 64, 64, 64, '255,255,255', 1); }), vertexColors: true, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, toneMapped: false})); m.userData.dyn = true; m.renderOrder = 4; scene.add(m); giauGuong.push(m); quangSang = m; }
 
