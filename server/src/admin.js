@@ -2,16 +2,19 @@
  *  POST /admin  Bearer <khóa phiên Google> {a, …}
  *    xem                       → người chơi, số liệu 14 ngày, cấu hình, nhật ký, góp ý
  *    qua {c, g, x} · ten {c, name} · khoa {c, on}        một người (mã bạn c)
+ *    loi {k, on}                                          đánh dấu một lỗi đã xử lý
  *    gopy {k, on} · tb {x, ngay} (x rỗng: gỡ) · dong {g, x} (x null: mở lại)
+ *  Phiên đăng nhập quá 30 ngày thì phải đăng nhập Google lại (401, cu: 1), dù phiên chơi sống 180 ngày.
+ *  POST /loi                  → công khai: máy người chơi tự báo lỗi mã (kit/bao-loi.js) {g, ver, msg, src, may, m}
  *  GET  /cau                  → công khai: {tb: {i, x} | null, dong: {game: lý do}}
  * Không có lệnh nào đọc tin nhắn, bài úp, hay trừ Vàng. Mọi lần chỉnh vào nhật ký.
  */
-import { readSessionToken } from './vault.js';
+import { readSessionInfo, SESSION_MS } from './vault.js';
 import { cors as corsH } from './cors.js';
 import { goiSo } from './so.js';
 import { okCode, GAMES } from './friends.js';
 
-export const QUA_MAX = 500;
+export const QUA_MAX = 500, PHIEN_AD = 30 * 864e5;
 const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0009\u000b-\u001f]/g, '').trim().slice(0, n);
 
 export async function handleAdmin(req, env) {
@@ -19,9 +22,10 @@ export async function handleAdmin(req, env) {
   const out = (o, status = 200) => Response.json(o, { status, headers: h });
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
   if (req.method !== 'POST') return out({ err: 'Không hỗ trợ.' }, 405);
-  const m = (req.headers.get('Authorization') || '').match(/^Bearer ([\w-]+\.[\w-]+)$/), sub = m && env.SESSION_KEY ? await readSessionToken(env.SESSION_KEY, m[1]) : null;
+  const m = (req.headers.get('Authorization') || '').match(/^Bearer ([\w-]+\.[\w-]+)$/), ph = m && env.SESSION_KEY ? await readSessionInfo(env.SESSION_KEY, m[1]) : null, sub = ph && ph.s;
   if (!sub) return out({ err: 'Cần đăng nhập.' }, 401);
   if (!String(env.ADMIN_SUBS || '').split(',').map(s => s.trim()).includes(sub)) return out({ err: 'Tài khoản này không có quyền quản trị.', id: sub }, 403);
+  if (Date.now() - (ph.e - SESSION_MS) > PHIEN_AD) return out({ err: 'Đăng nhập đã quá 30 ngày, đăng nhập lại nhé.', cu: 1 }, 401);
   let b = {}; try { b = await req.json() || {}; } catch (e) {}
   const inbox = (p, o) => env.INBOX.get(env.INBOX.idFromName('inbox')).fetch('https://inbox/' + p, o).then(r => r.json());
   if (b.a === 'xem') { const [s, gy] = await Promise.all([goiSo(env, 'xem'), inbox('')]); return out(Object.assign(s, { gy })); }
@@ -37,6 +41,7 @@ export async function handleAdmin(req, env) {
     await goiSo(env, 'nhatKy', b.a === 'khoa' && !b.on ? 'mokhoa' : b.a, b.a === 'qua' ? g + ' Vàng cho ' + r.name : b.a === 'ten' ? r.cu + ' → ' + r.name : r.name, b.c);
     return out({ ok: true });
   }
+  if (b.a === 'loi') return out(await goiSo(env, 'loiXong', String(b.k || ''), !!b.on));
   if (b.a === 'gopy') return out(await inbox('done', { method: 'POST', body: JSON.stringify({ k: String(b.k || ''), on: !!b.on }) }));
   if (b.a === 'tb') {
     const x = str(b.x, 200), ngay = [1, 3, 7].includes(b.ngay) ? b.ngay : 1;
@@ -58,4 +63,20 @@ export async function handleCau(req, env) {
   if (req.method !== 'GET') return new Response('Không hỗ trợ', { status: 405, headers: h });
   if (!nho || t - nho.t > (Number(env.CAU_MS) || 20000)) nho = { t, o: await goiSo(env, 'cau') };
   return Response.json(nho.o, { headers: Object.assign({ 'Cache-Control': 'no-store' }, h) });
+}
+
+const MAY = ['ios', 'android', 'pc'], hits = new Map();             // địa chỉ mạng chỉ nằm trong bộ nhớ để chặn gửi dồn, không ghi vào kho
+export async function handleLoi(req, env) {
+  const h = corsH(req, 'POST,OPTIONS'), xong = (st = 204) => new Response(null, { status: st, headers: h });
+  if (req.method === 'OPTIONS') return xong();
+  if (req.method !== 'POST') return xong(405);
+  const raw = await req.text(); if (raw.length > 3000) return xong(413);
+  const ip = req.headers.get('CF-Connecting-IP') || '', t = Date.now(), a = (hits.get(ip) || []).filter(x => t - x < 60000);
+  if (a.length >= 10) return xong(429);
+  if (hits.size > 2000) hits.clear(); a.push(t); hits.set(ip, a);
+  let b; try { b = JSON.parse(raw) || {}; } catch (e) { return xong(400); }
+  const g = b.g === 'plaza' || GAMES.includes(b.g) ? b.g : '', msg = str(b.msg, 240); if (!g || !msg) return xong(400);
+  const src = str(b.src, 160), k = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode([g, msg, src.replace(/\?v=[^:]*/, '')].join('|'))))].slice(0, 8).map(x => x.toString(16).padStart(2, '0')).join('');
+  await goiSo(env, 'loi', { k, g, msg, src, ver: str(b.ver, 20), may: MAY.includes(b.may) ? b.may : 'pc', m: /^[a-z0-9]{8,24}$/.test(b.m) ? b.m : '' });
+  return xong();
 }

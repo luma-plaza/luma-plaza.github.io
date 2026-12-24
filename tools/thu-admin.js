@@ -6,7 +6,7 @@ const GOC = path.join(__dirname, '..'), OUT = process.argv[2], cuaSo = require('
 const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(fs.existsSync);
 const KIEU = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', png: 'image/png', svg: 'image/svg+xml', woff2: 'font/woff2' };
 let hong = 0; const ok = (d, t, x) => { if (!d) hong++; console.log((d ? 'ok   ' : 'HỎNG ') + t + (d || x === undefined ? '' : ' | ' + JSON.stringify(x))); };
-const phien = s => { const p = Buffer.from(JSON.stringify({ s, e: Date.now() + 9e6 })).toString('base64url'); return p + '.' + crypto.createHmac('sha256', KEY).update(p).digest('base64url'); };
+const phien = s => { const p = Buffer.from(JSON.stringify({ s, e: Date.now() + 180 * 864e5 })).toString('base64url'); return p + '.' + crypto.createHmac('sha256', KEY).update(p).digest('base64url'); };
 (async () => {
   try { await fetch(API); console.log('Cổng 8787 đang có máy chủ khác, tắt nó rồi chạy lại.'); process.exit(1); } catch (e) {}
   const w = spawn('npx', ['wrangler', 'dev', '--port', '8787', '--var', 'SESSION_KEY:' + KEY, '--var', 'ADMIN_SUBS:12345', '--var', 'CAU_MS:300', '--persist-to', '"' + cuaSo.dir('lpadm-') + '"'], { cwd: path.join(GOC, 'server'), shell: true, stdio: 'pipe' }); let log = ''; w.stdout.on('data', d => log += d); w.stderr.on('data', d => log += d);
@@ -29,7 +29,7 @@ const phien = s => { const p = Buffer.from(JSON.stringify({ s, e: Date.now() + 9
   }
   try {
     for (let i = 0; i < 120; i++) { try { if ((await fetch(API)).ok) break; } catch (e) {} await nghi(500); }
-    const A = await may(0, `localStorage.lpAdm=localStorage.lpAdm||'${JSON.stringify({ token: phien('12345'), exp: Date.now() + 9e6 })}'`), B = await may(1, `localStorage.lpName=localStorage.lpName||'<i>Nam</i>'`);
+    const A = await may(0, `localStorage.lpAdm=localStorage.lpAdm||'${JSON.stringify({ token: phien('12345'), exp: Date.now() + 180 * 864e5 })}'`), B = await may(1, `localStorage.lpName=localStorage.lpName||'<i>Nam</i>'`);
     await fetch(API + '/feedback', { method: 'POST', body: JSON.stringify({ msg: 'Slice hay quá <b>!</b>', ver: 'thử', plat: 'web' }) });
     await A.mo('quan-tri/index.html'); await A.doi(`!document.getElementById('dau').hidden`, 'admin vào được'); await A.anh('0-trong');
     await B.mo('index.html?lobby=2d'); await B.doi(`!!(JSON.parse(localStorage.lpMe||'{}').c)`, 'người chơi vào sảnh, có mã'); await nghi(1500);
@@ -52,7 +52,7 @@ const phien = s => { const p = Buffer.from(JSON.stringify({ s, e: Date.now() + 9
     const cho = nghi(600);
     const soi = fs.readFileSync(path.join(__dirname, 'audit-ui.js'), 'utf8');
     for (const [r, c] of [[360, 640], [390, 844], [412, 915]]) { await A.co(r, c); await nghi(250); for (const m of ['nguoi', 'game', 'gopy', 'dat']) { await A.bam(`document.querySelector('[data-m=${m}]')`); await nghi(120); const s = String(await A.js(`String(${soi.trim().replace(/^\/\*[\s\S]*?\*\/\s*/, '').replace(/;\s*$/, '')})`)); ok(/KHÔNG THẤY LỖI/.test(s) && await A.js(`document.documentElement.scrollWidth<=innerWidth`), 'giao diện ' + r + ' ' + m, s.slice(0, 600)); if (r === 360) await A.anh('360-' + m); } }
-    const C = await may(2, `localStorage.lpAdm='${JSON.stringify({ token: phien('99999'), exp: Date.now() + 9e6 })}'`); await C.mo('quan-tri/index.html'); await C.doi(`/99999/.test(document.body.innerText)&&!document.querySelector('.hang')`, 'người lạ: không vào được, chỉ thấy mã của mình'); await C.anh('12-nguoi-la');
+    const C = await may(2, `localStorage.lpAdm='${JSON.stringify({ token: phien('99999'), exp: Date.now() + 180 * 864e5 })}'`); await C.mo('quan-tri/index.html'); await C.doi(`/99999/.test(document.body.innerText)&&!document.querySelector('.hang')`, 'người lạ: không vào được, chỉ thấy mã của mình'); await C.anh('12-nguoi-la');
     await cho; await B.mo('index.html?lobby=2d'); await B.doi(`!!document.querySelector('#cauTin.on')`, 'thông báo hiện ở sảnh'); await nghi(500); await B.anh('7-thong-bao'); await B.mo('sanh3d/index.html'); await nghi(4000); ok(!await B.js(`!!document.getElementById('cauTin')`), 'thông báo chỉ hiện một lần');
     await B.mo('slice/index.html'); await B.doi(`!!document.getElementById('cauDong')`, 'Slice bị chặn lúc mở'); await nghi(800); await B.anh('8-game-dong'); await B.mo('blocks/index.html'); await nghi(2500); ok(!await B.js(`!!document.getElementById('cauDong')`), 'Blocks vẫn mở'); await B.mo('slice/index.html?mo=1'); await nghi(2500); ok(!await B.js(`!!document.getElementById('cauDong')`), 'mở thử (?mo=1) vào được');
     // quà ở Sảnh 3D (sảnh mặc định): bảng Plaza nhúng nhận hộ

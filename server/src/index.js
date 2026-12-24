@@ -18,7 +18,7 @@ import { PlayerBox, handleFriends, okCode } from './friends.js';
 import { RankBook, handleRank } from './rank.js';
 import { DuelRoom } from './duel.js';
 import { SoChung } from './so.js';
-import { handleAdmin, handleCau } from './admin.js';
+import { handleAdmin, handleCau, handleLoi } from './admin.js';
 export { Vault, Inbox, TableRoom, PlayerBox, RankBook, DuelRoom, SoChung };
 
 import { cors, originOk } from './cors.js';
@@ -98,6 +98,7 @@ export default {
     if (url.pathname === '/rank') return handleRank(req, env, cors(req));
     if (url.pathname === '/admin') return handleAdmin(req, env);
     if (url.pathname === '/cau') return handleCau(req, env);
+    if (url.pathname === '/loi') return handleLoi(req, env);
     if (url.pathname === '/p') return handleFriends(req, env, cors(req));
     if (url.pathname === '/') return new Response('LUMA CARD · máy chủ', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
     return new Response('Không có', { status: 404 });

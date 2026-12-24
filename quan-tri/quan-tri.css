@@ -15,8 +15,8 @@ header{flex:none;padding:calc(8px + env(safe-area-inset-top)) 18px 10px;backgrou
 #taiLai{width:44px;padding:0;margin-right:-10px;display:grid;place-items:center}svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .so{display:grid;grid-template-columns:repeat(3,1fr)}.so p{margin:0;font-size:13px;color:var(--mo)}.so b{display:block;font-size:28px;line-height:1.15;font-weight:800;color:var(--chu);font-variant-numeric:tabular-nums}.so p:first-child b{color:var(--xanh)}
 main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:6px 18px 24px}
-nav{flex:none;display:grid;grid-template-columns:repeat(4,1fr);padding:4px 6px calc(4px + env(safe-area-inset-bottom));background:var(--nen);border-top:1px solid var(--ke)}
-nav button{min-height:50px;padding:0 2px;font-size:14px;color:var(--mo);white-space:nowrap}nav button[aria-current]{color:var(--vang);font-weight:800}nav i{margin-left:5px;font-style:normal;color:var(--do)}
+nav{flex:none;display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;padding:4px 6px calc(4px + env(safe-area-inset-bottom));background:var(--nen);border-top:1px solid var(--ke)}
+nav button{min-height:50px;padding:0 4px;font-size:13px;color:var(--mo);white-space:nowrap}nav button[aria-current]{color:var(--vang);font-weight:800}nav i{margin-left:5px;font-style:normal;color:var(--do)}
 h2{margin:24px 0 4px;font-size:16px;font-weight:800;color:#fff3d6}h2:first-child{margin-top:14px}
 .hang{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 0;border-bottom:1px solid var(--ke);color:var(--chu);text-align:left;font-weight:400}
 .hang>span{flex:1;min-width:0}.hang b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hang small{display:block;color:var(--mo);font-size:13px;overflow-wrap:anywhere}.hang em{flex:none;font-style:normal;font-size:13px;color:var(--mo);text-align:right;font-variant-numeric:tabular-nums}
@@ -34,3 +34,5 @@ input,textarea{display:block;width:100%;min-height:48px;margin-top:4px;padding:1
 .vao{min-height:100%;padding-top:env(safe-area-inset-top);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}.vao code{user-select:all;font-size:17px;color:var(--vang);overflow-wrap:anywhere}
 #bao{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));z-index:5;width:min(410px,92vw);transform:translate(-50%,12px);padding:10px 0;background:var(--nen);text-align:center;font-weight:600;color:#fff3d6;opacity:0;pointer-events:none;transition:.2s}#bao.on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){#bao{transition:none}}
+.cot{display:flex;align-items:flex-end;gap:4px;height:120px;margin-top:10px;border-bottom:1px solid var(--ke)}.cot i{flex:1;min-height:2px;border-radius:3px 3px 0 0;background:var(--vang)}
+.so.hai{grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}.so.hai p:first-child b{color:var(--chu)}

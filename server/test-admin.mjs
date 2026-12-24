@@ -20,7 +20,7 @@ const env = { SESSION_KEY: 'khoa-thu', ADMIN_SUBS: '11111, 22222', SO: { idFromN
   INBOX: { idFromName: n => n, get: () => ({ fetch: (u, o) => ib.fetch(new Request(u, o)) }) },
   PLAYER: { idFromName: n => n, get: c => ({ fetch: async (u, o) => { const b = JSON.parse(o.body), p = new URL(u).pathname; return Response.json(p === '/admin' ? await boxOf(c).admin(b.act, b) : { err: 'x' }); } }) } };
 const e = new TextEncoder(), b64 = b => Buffer.from(b).toString('base64url');
-const phien = async (s, exp = Date.now() + 1e6) => { const p = b64(e.encode(JSON.stringify({ s, e: exp }))), k = await crypto.subtle.importKey('raw', e.encode(env.SESSION_KEY), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); return p + '.' + b64(await crypto.subtle.sign('HMAC', k, e.encode(p))); };
+const phien = async (s, exp = Date.now() + 180 * 864e5) => { const p = b64(e.encode(JSON.stringify({ s, e: exp }))), k = await crypto.subtle.importKey('raw', e.encode(env.SESSION_KEY), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); return p + '.' + b64(await crypto.subtle.sign('HMAC', k, e.encode(p))); };
 const goi = async (body, tk) => { const r = await worker.fetch(new Request('https://x/admin', { method: 'POST', headers: tk ? { Authorization: 'Bearer ' + tk } : {}, body: JSON.stringify(body) }), env); return { st: r.status, o: await r.json() }; };
 const AD = await phien('22222');
 
@@ -30,7 +30,7 @@ for (let i = 0; i < 10; i++) { T += 30 * giay; await call(A, { a: 'me', g: 'bloc
 let x = await so.xem(), p = x.ng.find(z => z.c === A);
 ok(p && p.name === 'An' && p.on === 1 && p.g === 'blocks' && p.s === 'Vô tận' && !p.cu, 'người mới hiện trong sổ, đang online ở Blocks', p);
 ok(p.tg.blocks >= 3.5 * phut && p.tg.blocks <= 4.5 * phut, 'cộng đúng thời gian chơi (9 nhịp 30 giây, phần cuối chờ lần báo sau)', p.tg);
-ok(x.ngay[0].n === 1 && x.ngay[0].u.length === 1 && x.ngay[0].g.blocks.u.length === 1, 'số liệu ngày: 1 người mới, 1 người chơi Blocks', x.ngay[0]);
+ok(x.ngay[0].n === 1 && Object.keys(x.ngay[0].u).length === 1 && x.ngay[0].u[A] > 0 && x.ngay[0].g.blocks.u.length === 1, 'số liệu ngày: 1 người mới, 1 người chơi Blocks', x.ngay[0]);
 const truoc = p.tg.blocks; T += 3600 * giay; await call(A, { a: 'me', g: 'blocks' }); T += 61 * giay; await call(A, { a: 'me', g: 'blocks' });
 p = (await so.xem()).ng[0]; ok(p.tg.blocks - truoc <= 2.5 * phut, 'nghỉ một giờ không bị tính là đang chơi', p.tg.blocks - truoc);
 // bảng Plaza mở trong game báo xen kẽ
@@ -81,6 +81,23 @@ await goi({ a: 'dong', g: 'slice', x: null }, AD); await goi({ a: 'tb', x: '' },
 await ib.fetch(new Request('https://inbox/', { method: 'POST', body: JSON.stringify({ msg: 'Game hay', who: 'a' }) })); let gy = (await goi({ a: 'xem' }, AD)).o.gy[0];
 await goi({ a: 'gopy', k: gy.k, on: true }, AD); ok((await goi({ a: 'xem' }, AD)).o.gy[0].done === 1, 'góp ý đánh dấu đã xử lý'); ok((await goi({ a: 'gopy', k: 'cfg', on: true }, AD)).o.err, 'chỉ đụng được khóa góp ý');
 x = await so.xem(); ok(x.log.length >= 8 && x.log.some(l => l.a === 'qua' && /50 Vàng/.test(l.x)), 'mọi lần chỉnh vào nhật ký', x.log.length);
+
+// 6b. phiên quản trị quá 30 ngày; báo lỗi; tỉ lệ quay lại
+r = await goi({ a: 'xem' }, await phien('22222', Date.now() + 149 * 864e5)); ok(r.st === 401 && r.o.cu === 1 && !r.o.ng, 'phiên cấp 31 ngày trước: phải đăng nhập lại', r);
+ok((await goi({ a: 'xem' }, await phien('22222', Date.now() + 151 * 864e5))).st === 200, 'phiên cấp 29 ngày trước: vẫn vào được');
+const loi = (o, ip = '1') => worker.fetch(new Request('https://x/loi', { method: 'POST', headers: { 'CF-Connecting-IP': ip }, body: typeof o === 'string' ? o : JSON.stringify(o) }), env).then(z => z.status), L1 = { g: 'slice', ver: 'lpz-v389', msg: 'TypeError: x', src: '/slice/a.js?v=1:5', may: 'ios', m: 'maymaymay1' };
+ok(await loi(L1) === 204 && await loi(Object.assign({}, L1, { src: '/slice/a.js?v=2:5', m: 'maymaymay2', may: 'android' })) === 204, 'nhận báo lỗi');
+let ds = (await goi({ a: 'xem' }, AD)).o.loi; ok(ds.length === 1 && ds[0].n === 2 && ds[0].u === 2 && ds[0].may.ios === 1 && ds[0].may.android === 1 && !('m' in ds[0]), 'lỗi giống nhau gộp một, đếm lần và máy, không trả mã máy', ds);
+ok(await loi({ g: 'xyz', msg: 'a' }) === 400 && await loi('hỏng') === 400 && await loi('x'.repeat(4000)) === 413, 'báo lỗi sai khuôn: từ chối');
+await goi({ a: 'loi', k: ds[0].k, on: true }, AD); await loi(L1, '2'); ok((await so.xem()).loi[0].done === 1, 'đã xử lý, bản cũ còn gặp: vẫn coi là đã xử lý');
+await loi(Object.assign({}, L1, { ver: 'lpz-v390' }), '2'); ds = (await so.xem()).loi; ok(!ds[0].done && ds[0].lai === 1, 'đã xử lý mà bản mới còn gặp: mở lại', ds[0]);
+{ let c = 0; for (let i = 0; i < 12; i++) if (await loi(L1, '9') === 429) c++; ok(c === 2, 'một nơi gửi quá 10 lần mỗi phút: chặn', c); }
+{ const T0 = T, k2 = kho(), s2 = new So(k2, now), D0 = Date.UTC(2026, 10, 1, 5); const vao = (c, n, moi) => { T = D0 + n * 864e5; return s2.bao({ c, name: c, tao: moi ? T : D0, g: 'blocks', ms: {} }); };
+  await vao('a', 0, 1); await vao('b', 0, 1); await vao('c', 0, 1); await vao('a', 1); await vao('b', 7); await vao('c', 8); await vao('d', 8, 1); await vao('e', 9, 1);
+  T = D0 + 9 * 864e5; const q = (await s2.xem()).ql, z = q.find(y => y.d === '2026-11-01'), w = q.find(y => y.d === '2026-11-09');
+  ok(z && z.n === 3 && z.d1 === 1 && z.d7 === 2, 'quay lại: 3 người mới, 1 vào hôm sau, 2 trong 7 ngày (khớp tính tay)', q); ok(w && w.d1 === null && w.d7 === null && q.length === 2, 'chưa đủ ngày thì để trống', q);
+  for (let i = 0; i < 260; i++) { T += 1100; await s2.loi({ k: 'k' + i, g: 'roe', msg: 'm' + i, src: '', ver: '', may: 'pc', m: '' }); } ok((await s2.xem()).loi.length === 200, 'sổ lỗi tối đa 200 dòng', (await s2.xem()).loi.length);
+  T += 31 * 864e5; ok((await s2.xem()).loi.length === 0 && ![...k2.m.keys()].some(y => y.startsWith('l:')), 'lỗi quá 30 ngày thì xóa khỏi kho'); T = T0; }
 
 // 7. xóa hồ sơ
 await call(A, { a: 'bye' }); x = await so.xem(); ok(!JSON.stringify([...ks.m]).includes(A) && !JSON.stringify(x).includes('An Nhiên'), 'xóa hồ sơ: sổ và nhật ký không còn mã, tên'); ok(x.ngay.some(d => d.g.blocks && d.g.blocks.u.length === 1), 'số liệu ngày vẫn đếm đủ người');

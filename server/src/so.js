@@ -1,9 +1,10 @@
 /* Sổ chung cho trang quản trị (docs/superpowers/specs/2026-12-24-quan-tri-design.md).
  * Hộp mỗi người (friends.js Box) tự báo vào đây tối đa mỗi phút một lần; sổ không bao giờ nhận tin nhắn hay danh sách bạn.
  * Logic trong class So (thuần, test bằng Node); SoChung chỉ nối với storage. Chỉ PlayerBox và admin.js gọi, không mở ra ngoài.
+ * l:<khóa> một lỗi game tự báo (kit/bao-loi.js), gộp theo game + câu lỗi + chỗ lỗi; giữ 30 ngày từ lần cuối, không gắn với hồ sơ
  * Kho: p:<mã> một người · d:<yyyy-mm-dd> một ngày (giờ Việt Nam) · cfg thông báo và game đang đóng · log nhật ký chỉnh
  */
-export const ON_SO = 150000, NGAY_GIU = 60, LOG_GIU = 300;         // online: báo trong 2 phút rưỡi gần đây (hộp báo mỗi phút, máy khách báo mỗi 30 giây)
+export const ON_SO = 150000, NGAY_GIU = 60, LOG_GIU = 300, LOI_NGAY = 30, LOI_MAX = 200, LOI_MAY = 500, LOI_PHUT = 60;         // online: báo trong 2 phút rưỡi gần đây (hộp báo mỗi phút, máy khách báo mỗi 30 giây)
 export const ngayVN = t => new Date(t + 7 * 3600e3).toISOString().slice(0, 10);
 const MS_MAX = 10 * 60000, so = v => Math.max(0, Math.floor(Number(v) || 0));
 
@@ -12,8 +13,8 @@ export class So {
   constructor(kho, now) { this.kho = kho; this.now = now || Date.now; }
   load() {
     return this.ld = this.ld || (async () => {
-      const [p, d, cfg, log] = await Promise.all([this.kho.list('p:'), this.kho.list('d:'), this.kho.get('cfg'), this.kho.get('log')]);
-      this.p = new Map([...p].map(([k, v]) => [k.slice(2), v])); this.d = new Map([...d].map(([k, v]) => [k.slice(2), v]));
+      const [p, d, l, cfg, log] = await Promise.all([this.kho.list('p:'), this.kho.list('d:'), this.kho.list('l:'), this.kho.get('cfg'), this.kho.get('log')]);
+      this.p = new Map([...p].map(([k, v]) => [k.slice(2), v])); this.d = new Map([...d].map(([k, v]) => [k.slice(2), v])); this.l = new Map([...l].map(([k, v]) => [k.slice(2), v]));
       this.cfg = cfg || { tb: null, dong: {} }; this.log = log || [];
     })().catch(e => { this.ld = null; throw e; });
   }
@@ -49,12 +50,39 @@ export class So {
     if (this.log.some(x => x.c === c)) { this.log = this.log.map(x => x.c === c ? { t: x.t, a: x.a, x: '(đã xóa hồ sơ)' } : x); await this.kho.put('log', this.log); }
     return { ok: true };
   }
+  // một lần máy khách báo lỗi. o: {k khóa gộp, g, ver, msg, src, may: ios|android|pc, m: mã ngẫu nhiên của máy}
+  async loi(o) {
+    await this.load(); const t = this.now(), ph = Math.floor(t / 60000);
+    if (this.lp !== ph) { this.lp = ph; this.ln = 0; } if (++this.ln > LOI_PHUT) return { ok: true, bo: 1 };       // chặn dồn dập cả sổ
+    await this.donLoi(t);
+    let x = this.l.get(o.k);
+    if (!x) {
+      if (this.l.size >= LOI_MAX) { const cu = [...this.l].sort((a, b) => (b[1].done ? 1 : 0) - (a[1].done ? 1 : 0) || a[1].t - b[1].t)[0][0]; this.l.delete(cu); await this.kho.del('l:' + cu); }   // đầy: bỏ lỗi đã xử lý trước, rồi tới lỗi cũ nhất
+      x = { g: o.g, msg: o.msg, src: o.src, n: 0, m: [], may: {}, t0: t };
+    }
+    if (x.done && o.ver !== x.done) { delete x.done; x.lai = 1; }                                                    // đã xử lý mà bản khác vẫn gặp: mở lại
+    x.n++; x.ver = o.ver; x.t = t; x.src = o.src; x.may[o.may] = (x.may[o.may] || 0) + 1; if (o.m && !x.m.includes(o.m) && x.m.length < LOI_MAY) x.m.push(o.m);
+    this.l.set(o.k, x); await this.kho.put('l:' + o.k, x); return { ok: true };
+  }
+  async donLoi(t) { for (const [k, x] of [...this.l]) if (t - x.t > LOI_NGAY * 864e5) { this.l.delete(k); await this.kho.del('l:' + k); } }
+  async loiXong(k, on) { await this.load(); const x = this.l.get(k); if (!x) return { err: 'Lỗi này không còn trong sổ.' }; if (on) { x.done = x.ver || '-'; delete x.lai; } else delete x.done; await this.kho.put('l:' + k, x); return { ok: true }; }
+  // tỉ lệ quay lại theo ngày vào đầu, 28 ngày: n người mới; d1 vào lại hôm sau; d7 vào lại ít nhất một lần trong 7 ngày sau. null: chưa đủ ngày để biết
+  quayLai(nay) {
+    const cong = (d, n) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10), out = [];
+    for (let i = 1; i <= 28; i++) {
+      const d = cong(nay, -i), ai = [...this.p.values()].filter(p => !p.cu && ngayVN(p.t0) === d); if (!ai.length) continue;
+      const co = (c, n) => { const x = this.d.get(cong(d, n)); return !!x && c in x.u; };
+      out.push({ d, n: ai.length, d1: cong(d, 1) < nay ? ai.filter(p => co(p.c, 1)).length : null, d7: cong(d, 7) < nay ? ai.filter(p => [1, 2, 3, 4, 5, 6, 7].some(n => co(p.c, n))).length : null });
+    }
+    return out;
+  }
   async xem() {
-    await this.load(); const t = this.now();
+    await this.load(); const t = this.now(); await this.donLoi(t);
     const ng = [...this.p.values()].map(p => Object.assign({}, p, { on: t - p.seen < ON_SO ? 1 : 0 })).sort((a, b) => b.on - a.on || b.seen - a.seen);
-    // mỗi ngày kèm mã người theo từng game, để trang admin đếm đúng người khi gộp nhiều ngày
-    const ngay = [...this.d.keys()].sort().slice(-14).reverse().map(k => { const d = this.d.get(k); return { d: k, n: d.n, u: Object.keys(d.u), g: Object.fromEntries(Object.entries(d.g).map(([g, x]) => [g, { ms: x.ms, u: Object.keys(x.u) }])) }; });
-    return { now: t, nay: ngayVN(t), ng, ngay, cfg: this.cfg, log: this.log.slice(0, 100) };
+    // u: {mã: mili giây chơi trong ngày}; mỗi ngày kèm mã người theo từng game, để trang admin đếm đúng người khi gộp nhiều ngày
+    const ngay = [...this.d.keys()].sort().slice(-14).reverse().map(k => { const d = this.d.get(k); return { d: k, n: d.n, u: d.u, g: Object.fromEntries(Object.entries(d.g).map(([g, x]) => [g, { ms: x.ms, u: Object.keys(x.u) }])) }; });
+    const loi = [...this.l].map(([k, x]) => { const { m, done, ...y } = x; return Object.assign({ k, u: m.length }, y, done ? { done: 1 } : {}); }).sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || b.t - a.t);
+    return { now: t, nay: ngayVN(t), ng, ngay, ql: this.quayLai(ngayVN(t)), loi, cfg: this.cfg, log: this.log.slice(0, 100) };
   }
   async cau() { await this.load(); const b = this.cfg.tb; return { tb: b && b.het > this.now() ? { i: b.i, x: b.x } : null, dong: Object.fromEntries(Object.entries(this.cfg.dong).map(([g, v]) => [g, v.x])) }; }
   async ghi(c, o) { await this.load(); const p = this.p.get(c); if (p) { Object.assign(p, o); await this.kho.put('p:' + c, p); } return { ok: true }; }
@@ -67,7 +95,7 @@ export class So {
   async nhatKy(a, x, c) { await this.load(); this.log.unshift(Object.assign({ t: this.now(), a, x }, c ? { c } : {})); this.log = this.log.slice(0, LOG_GIU); await this.kho.put('log', this.log); return { ok: true }; }
 }
 
-const LENH = ['bao', 'xoa', 'xem', 'cau', 'ghi', 'dat', 'nhatKy'];
+const LENH = ['bao', 'xoa', 'xem', 'cau', 'ghi', 'dat', 'nhatKy', 'loi', 'loiXong'];
 export class SoChung {
   constructor(ctx) {
     const st = ctx.storage;

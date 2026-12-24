@@ -11,6 +11,7 @@
 import { freshWallet, normWallet, walletView, syncDelta, exchangeGold, sellChips, buyCosmetic, buyBundle, takeGift, buyVip, holdChips, releaseChips, grantRank } from './wallet.js';
 
 const SESSION_DAYS = 180, MAX_BLOB = 64 * 1024;
+export const SESSION_MS = SESSION_DAYS * 864e5;
 import { cors as corsH } from './cors.js';
 import { forgetRank } from './rank.js';
 
@@ -100,10 +101,12 @@ async function makeSession(secret, sub) {
   const exp = Date.now() + SESSION_DAYS * 864e5, p = b64u(enc.encode(JSON.stringify({ s: sub, e: exp })));
   return { token: p + '.' + await hmac(secret, p), exp };
 }
-export async function readSessionToken(secret, token) {
+export const readSessionToken = async (secret, token) => ((await readSessionInfo(secret, token)) || {}).s || null;
+// {s: mã Google, e: hết hạn}; phiên cấp lúc e - SESSION_MS
+export async function readSessionInfo(secret, token) {
   const m = String(token || '').match(/^([\w-]+)\.([\w-]+)$/); if (!m) return null;
   if (await hmac(secret, m[1]) !== m[2]) return null;
-  try { const o = jparse(unb64u(m[1])); return o && o.e > Date.now() && /^\d{5,40}$/.test(o.s) ? o.s : null; }
+  try { const o = jparse(unb64u(m[1])); return o && o.e > Date.now() && /^\d{5,40}$/.test(o.s) ? o : null; }
   catch (e) { return null; }
 }
 async function readSession(secret, req) {
