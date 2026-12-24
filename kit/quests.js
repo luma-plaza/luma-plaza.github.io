@@ -414,6 +414,6 @@
   }
   function localDay(d) { d = d || new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 
-  var API = { monthDone: monthDone, cardDone: cardDone, level: level, capCua: capCua, friends: friends, readyIds: readyIds, unseen: unseen, markSeen: markSeen, profile: profile, stats: stats, dailyOf: dailyOf, snap: snap, view: view, claim: claim, ready: ready, localDay: localDay, weeklyOf: weeklyOf, waiting: waiting, DAILY: DAILY, WEEKLY: WEEKLY, MOC: MOC, ACH: ACH, GAME_NAME: GAME_NAME };
+  var API = { monthDone: monthDone, cardDone: cardDone, CARD_ACH: CU_TICH.map(function (a) { return a[0]; }), level: level, capCua: capCua, friends: friends, readyIds: readyIds, unseen: unseen, markSeen: markSeen, profile: profile, stats: stats, dailyOf: dailyOf, snap: snap, view: view, claim: claim, ready: ready, localDay: localDay, weeklyOf: weeklyOf, waiting: waiting, DAILY: DAILY, WEEKLY: WEEKLY, MOC: MOC, ACH: ACH, GAME_NAME: GAME_NAME };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.LumaQuests = API;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -11,9 +11,9 @@ function test(name, fn) {
 }
 function eq(a, b, msg) { if (a !== b) throw new Error((msg || '') + ' got=' + JSON.stringify(a) + ' want=' + JSON.stringify(b)); }
 
-test('danh mục có 7 game chung Sảnh Game, Poker & Hồ Cá đang mở, game nào cũng kiếm được Vàng', () => {
-  eq(C.GAMES.length, 7);
-  eq(C.gameById('poker').status, 'live');
+test('danh mục LUMA World có 6 game, không còn Card, Hồ Cá đang mở, game nào cũng kiếm được Vàng', () => {
+  eq(C.GAMES.length, 6);
+  eq(!!C.gameById('poker'), false);
   eq(C.gameById('fish').status, 'live');
   C.GAMES.forEach(g => eq(g.earnGold, true, g.id));
   const soon = C.GAMES.filter(g => g.status === 'soon');
@@ -21,14 +21,11 @@ test('danh mục có 7 game chung Sảnh Game, Poker & Hồ Cá đang mở, game
   eq(C.gameById('blocks').status, 'live');
 });
 
-test('đường dẫn mở Poker & Hồ Cá dùng đường dẫn tương đối chung 1 repo, game sắp mở trả null', () => {
-  const poker = C.gameById('poker'), fish = C.gameById('fish'), swim = C.gameById('swim'), blocks = C.gameById('blocks');
-  eq(C.resolveUrl(poker, true), 'poker/index.html');
-  eq(C.resolveUrl(poker, false), 'poker/index.html');
+test('đường dẫn mở Hồ Cá dùng đường dẫn tương đối chung 1 repo, game sắp mở trả null', () => {
+  const fish = C.gameById('fish'), swim = C.gameById('swim'), blocks = C.gameById('blocks');
   eq(C.resolveUrl(fish, true), 'fish/index.html');
   eq(C.resolveUrl(blocks, true), 'blocks/index.html');
   eq(C.resolveUrl(swim, true), 'swim/index.html'); eq(C.resolveUrl(C.gameById('slice'), true), 'slice/index.html');
-  if (!fs.existsSync(path.join(__dirname, 'poker', 'index.html'))) throw new Error('thiếu poker/index.html');
   if (!fs.existsSync(path.join(__dirname, 'fish', 'index.html'))) throw new Error('thiếu fish/index.html');
   if (!fs.existsSync(path.join(__dirname, 'blocks', 'index.html'))) throw new Error('thiếu blocks/index.html');
   if (!fs.existsSync(path.join(__dirname, 'swim', 'index.html'))) throw new Error('thiếu swim/index.html');
@@ -47,10 +44,10 @@ test('điểm danh theo lịch tháng, điểm danh bù, mốc tháng và sang t
   const m1 = C.makeupCheckin(st, '2026-12-21', 14, 0); eq(m1.ok, true); eq(m1.gold, 3); eq(m1.left, 2);
   const m2 = C.makeupCheckin(st, '2026-12-21', 7, 0); eq(m2.ok, true); eq(m2.gold, 3); eq(m2.left, 1);
   const m3 = C.makeupCheckin(st, '2026-12-21', 20, 0); eq(m3.ok, true); eq(m3.gold, 1); eq(m3.left, 0);
-  // Hết lượt miễn phí khi chưa chơi ván nào → bị chặn; không được bù ngày tương lai
+  // Hết lượt miễn phí khi chưa xong nhiệm vụ nào → bị chặn; không được bù ngày tương lai
   eq(C.makeupCheckin(st, '2026-12-21', 19, 0).ok, false);
   eq(C.makeupCheckin(st, '2026-12-21', 25, 20).ok, false);
-  // Chơi 15 ván Poker (+3 lượt bù) → bù thêm 3 ngày để đủ 7 ngày và nhận mốc 7 ngày (+5 vàng)
+  // Xong 15 nhiệm vụ ngày trong tháng (+3 lượt bù) → bù thêm 3 ngày để đủ 7 ngày và nhận mốc 7 ngày (+5 vàng)
   eq(C.makeupCheckin(st, '2026-12-21', 19, 15).ok, true);
   eq(C.makeupCheckin(st, '2026-12-21', 18, 15).ok, true);
   eq(C.makeupCheckin(st, '2026-12-21', 17, 15).ok, true);
@@ -89,9 +86,7 @@ test('mọi tệp khai báo trong sw.js đều tồn tại thật', () => {
 test('Nhiệm vụ chung: tiến độ ngày = số liệu hiện tại − ảnh chụp đầu ngày, nhận một lần, xong 3 và 5 việc có rương, thành tích đã nhận bên Poker cũ không trả lại', () => {
   const Q = require('./kit/quests.js');
   const mem = {}; const store = { getItem: k => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); } };
-  const setPoker = (stats, extra) => { store.setItem('lpWallet', JSON.stringify({ d: JSON.stringify(Object.assign({ stats }, extra || {})) })); };
   store.setItem('lpQuests', JSON.stringify({ ach: { 'a-lv5': 1 } }));      // số liệu dưới đây đã đủ cấp Plaza 5
-  setPoker({ hand: 40, win: 10 }, { main: { i: 2, prog: 0 }, side: { claimed: { 'a-hands100': 1 } } });
   store.setItem('lpBlocksState', JSON.stringify({ games: 10, lines: 200 }));
   store.setItem('lpSwimState', JSON.stringify({ games: 3, pearls: 50 }));
   store.setItem('lpFishState', JSON.stringify({ soldTotal: 5, ordersDone: 1 })); store.setItem('lpRanState', JSON.stringify({ wins: 2, sao: {} })); store.setItem('lpVuaState', JSON.stringify({ van: 3 })); store.setItem('lpBonbonState', JSON.stringify({ levels: {}, wins: 7 }));
@@ -102,26 +97,24 @@ test('Nhiệm vụ chung: tiến độ ngày = số liệu hiện tại − ản
   eq(Q.ready(store, day), 0);
   // chơi thêm: mỗi việc ngày đạt đủ
   const need = {}; v0.daily.forEach(q => { need[q.k] = 0; });
-  const d = Q.dailyOf(day); d.forEach(q => { const [g, k] = q.k.split('.'); const src = q.k === 'reef.ran' ? 'lpRanState' : q.k === 'reef.vua' ? 'lpVuaState' : { poker: 'lpWallet', blocks: 'lpBlocksState', swim: 'lpSwimState', reef: 'lpFishState', bonbon: 'lpBonbonState', slice: 'lpSliceState', roe: 'lpRoeState' }[g];
-    if (g === 'poker') { const w = JSON.parse(JSON.parse(store.getItem('lpWallet')).d); w.stats[k] = (w.stats[k] || 0) + q.n; store.setItem('lpWallet', JSON.stringify({ d: JSON.stringify(w) })); }
-    else { const o = JSON.parse(store.getItem(src)); const key = { 'blocks.games': 'games', 'blocks.lines': 'lines', 'swim.games': 'games', 'swim.pearls': 'pearls', 'swim.ve': 've', 'reef.sold': 'soldTotal', 'reef.orders': 'ordersDone', 'reef.ran': 'wins', 'reef.vua': 'van', 'roe.wins': 'wins', 'slice.trum': 'trum', 'bonbon.wins': 'wins', 'slice.games': 'van', 'slice.qua': 'qua', 'roe.games': 'games', 'roe.no': 'no', 'roe.muc': 'muc' }[q.k]; o[key] = (o[key] || 0) + q.n; store.setItem(src, JSON.stringify(o)); } });
+  const d = Q.dailyOf(day); d.forEach(q => { const [g, k] = q.k.split('.'); const src = q.k === 'reef.ran' ? 'lpRanState' : q.k === 'reef.vua' ? 'lpVuaState' : { blocks: 'lpBlocksState', swim: 'lpSwimState', reef: 'lpFishState', bonbon: 'lpBonbonState', slice: 'lpSliceState', roe: 'lpRoeState' }[g];
+    { const o = JSON.parse(store.getItem(src)); const key = { 'blocks.games': 'games', 'blocks.lines': 'lines', 'swim.games': 'games', 'swim.pearls': 'pearls', 'swim.ve': 've', 'reef.sold': 'soldTotal', 'reef.orders': 'ordersDone', 'reef.ran': 'wins', 'reef.vua': 'van', 'roe.wins': 'wins', 'slice.trum': 'trum', 'bonbon.wins': 'wins', 'slice.games': 'van', 'slice.qua': 'qua', 'roe.games': 'games', 'roe.no': 'no', 'roe.muc': 'muc' }[q.k]; o[key] = (o[key] || 0) + q.n; store.setItem(src, JSON.stringify(o)); } });
   const v1 = Q.view(store, day); v1.daily.forEach(q => { eq(q.done, true, q.id); });
   let gold = 0; v1.daily.forEach(q => { const r = Q.claim(store, day, 'daily', q.id); gold += r.gold; eq(Q.claim(store, day, 'daily', q.id), null, 'không nhận hai lần'); });
   if (gold < 10 || gold > 15) throw new Error('tổng Vàng ngày bất thường ' + gold);
   Q.MOC.forEach(m => { eq(Q.claim(store, day, 'moc', m.id).gold, m.gold); eq(Q.claim(store, day, 'moc', m.id), null); });
   // sang ngày mới: ảnh chụp mới, tiến độ về 0
   const v2 = Q.view(store, '2026-12-22'); v2.daily.forEach(q => eq(q.prog, 0, q.id));
-  // thành tích: nhiệm vụ cũ trong Poker đã nhận thì coi như đã nhận; chưa đủ thì không nhận được
-  const ach = Q.view(store, '2026-12-22').ach, g = id => ach.filter(a => a.id === id)[0];
-  eq(g('a-p1').claimed, true); eq(g('a-p2').claimed, true); eq(g('a-p3').claimed, false); eq(g('a-p100').claimed, true);
-  eq(g('a-p4').done, false); eq(Q.claim(store, '2026-12-22', 'ach', 'a-p4'), null);
+  // thành tích chưa đủ thì không nhận được; World không còn thành tích nào của LUMA CARD
+  const ach = Q.view(store, '2026-12-22').ach;
+  eq(ach.some(a => a.g === 'poker' || /^a-(p\d|p100|p1000|ptut|rk\d+$)/.test(a.id)), false);
   eq(Q.claim(store, '2026-12-22', 'ach', 'a-b50'), null);
 });
 
-test('Nhiệm vụ ngày: 5 trong 7 game, xoay vòng đều, tổng Vàng không tăng khi thêm LUMA SLICE', () => {
+test('Nhiệm vụ ngày: 5 trong 6 game, xoay vòng đều, việc nào cũng có lượt ra', () => {
   const Q = require('./kit/quests.js'), dem = {}; let max = 0;
   for (let i = 0; i < 420; i++) { const d = Q.dailyOf(new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10)); eq(d.length, 5); eq(JSON.stringify(Q.dailyOf(new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10))), JSON.stringify(d), 'ổn định trong ngày'); eq(new Set(d.map(q => q.g)).size, 5); d.forEach(q => { dem[q.g] = (dem[q.g] || 0) + 1; dem[q.id] = 1; }); max = Math.max(max, d.reduce((a, q) => a + q.gold, 0)); }
-  ['poker', 'blocks', 'swim', 'reef', 'bonbon', 'slice', 'roe'].forEach(g => eq(dem[g], 300, g)); if (max > 15) throw new Error('quá nhiều Vàng: ' + max);
+  eq(!!Q.DAILY.poker, false); ['blocks', 'swim', 'reef', 'bonbon', 'slice', 'roe'].forEach(g => eq(dem[g], 350, g)); if (max > 15) throw new Error('quá nhiều Vàng: ' + max);
   Object.values(Q.DAILY).flat().forEach(q => eq(dem[q.id], 1, 'việc ' + q.id + ' không bao giờ ra'));
 });
 
@@ -132,7 +125,7 @@ test('Nhiệm vụ chung: chấm đỏ "chưa xem" chỉ bật cho việc mới 
   store.setItem('lpBlocksState', JSON.stringify({ games: 0, lines: 0, best: 0 }));
   eq(Q.unseen(store, day, 'ach'), 0);
   store.setItem('lpBlocksState', JSON.stringify({ games: 60, lines: 10, best: 9000 }));   // xong 'a-b50' và 'a-bbest'
-  eq(Q.unseen(store, day, 'ach'), 2); eq(Q.unseen(store, day, 'quest'), 0);
+  eq(Q.unseen(store, day, 'ach'), 2); eq(Q.unseen(store, day, 'quest'), 1, 'việc tuần 15 ván BLOCKS cũng vừa xong');
   Q.markSeen(store, day, 'ach'); eq(Q.unseen(store, day, 'ach'), 0, 'xem xong thì tắt');
   store.setItem('lpBlocksState', JSON.stringify({ games: 60, lines: 600, best: 9000 }));  // thêm 'a-b500' và lên cấp Plaza 5
   eq(Q.unseen(store, day, 'ach'), 2, 'việc mới xong thì bật lại');
@@ -143,7 +136,7 @@ test('Nhiệm vụ chung: chấm đỏ "chưa xem" chỉ bật cho việc mới 
 
 test('Nhiệm vụ tuần, thưởng dồn khi quên nhận, nâng từ bản lưu cũ', () => {
   const Q = require('./kit/quests.js'), mem = {}, store = { getItem: k => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); } }, set = (k, o) => store.setItem(k, JSON.stringify(o));
-  const choi = t => { set('lpWallet', { d: JSON.stringify({ stats: { hand: 200 * t, win: 60 * t, sd: 9 * t, allin: 9 * t, sng: 9 * t, sngTop: 9 * t, throw: 9 * t, coach: 9 * t, cat5: 9 * t } }) }); set('lpBlocksState', { games: 9 * t, lines: 300 * t }); set('lpSwimState', { games: 9 * t, pearls: 99 * t, dist: 2e4 * t }); set('lpFishState', { soldTotal: 9 * t, ordersDone: 9 * t }); set('lpBonbonState', { levels: {}, wins: 20 * t }); set('lpSliceState', { v: 2, van: 9 * t, qua: 900 * t }); set('lpRoeState', { games: 9 * t, no: 2000 * t, muc: 9 * t }); };
+  const choi = t => { set('lpWallet', { d: JSON.stringify({ stats: { hand: 200 * t, win: 60 * t, sd: 9 * t, allin: 9 * t, sng: 9 * t, sngTop: 9 * t, throw: 9 * t, coach: 9 * t, cat5: 9 * t } }) }); set('lpBlocksState', { games: 20 * t, lines: 300 * t }); set('lpSwimState', { games: 20 * t, pearls: 99 * t, dist: 2e4 * t }); set('lpFishState', { soldTotal: 9 * t, ordersDone: 9 * t }); set('lpVuaState', { van: 9 * t }); set('lpRanState', { wins: 9 * t }); set('lpBonbonState', { levels: {}, wins: 20 * t }); set('lpSliceState', { v: 2, van: 20 * t, qua: 900 * t }); set('lpRoeState', { games: 9 * t, no: 2000 * t, muc: 9 * t }); };
   choi(1); eq(Q.view(store, '2026-12-22').weekly.every(q => q.prog === 0), true, 'tính từ lúc chụp'); choi(2);
   let v = Q.view(store, '2026-12-22'); eq(v.done, 5); eq(v.moc.every(m => m.done), true); eq(v.weekly.length, 4); eq(v.weekly.filter(q => q.done).length, 3); eq(v.weekly[0].prog, 5); eq(v.daysLeft, 6);
   const nay = Q.waiting(v), tong = nay.reduce((a, q) => a + q.gold, 0), w0 = v.weekly[1]; eq(Q.claim(store, '2026-12-22', 'weekly', w0.id).gold, w0.gold); eq(Q.claim(store, '2026-12-22', 'weekly', w0.id), null);
@@ -152,10 +145,7 @@ test('Nhiệm vụ tuần, thưởng dồn khi quên nhận, nâng từ bản l�
   eq(Q.claim(store, '2026-12-28', 'late').gold, tong - w0.gold); eq(Q.claim(store, '2026-12-28', 'late'), null);
   // bản lưu cũ: đã nhận quà "đủ 4 việc" hôm nay thì không nhận lại qua rương
   const cu = {}; Object.keys(Q.stats(store)).filter(k => !/^bonbon|ciM/.test(k)).forEach(k => { cu[k] = Q.stats(store)[k]; }); set('lpQuests', { day: '2026-12-28', base: cu, claimed: {}, bonus: 1, ach: { 'a-b50': 1 } });
-  v = Q.view(store, '2026-12-28'); eq(v.moc.every(m => m.claimed), true); eq(v.daily.every(q => q.prog === 0), true); eq(v.ach.find(a => a.id === 'a-b50').claimed, true); eq(Q.waiting(v).length, 0);
-  // Card nhận bản mới chỉ trả Chip (ghi 2): Vàng vẫn nhận ở Plaza; bản cũ (ghi 1) đã trả Vàng rồi
-  const E = require('./poker/core/economy.js'), w = E.fresh(); w.stats.hand = 100; w.side.prog['a-hands100'] = 100; eq(E.claim(w, '2026-12-28', 'side', 'a-hands100').gold, undefined); set('lpWallet', { d: JSON.stringify(w) });
-  eq(Q.view(store, '2026-12-28').ach.find(a => a.id === 'a-p100').claimed, false); w.side.claimed['a-hands100'] = 1; set('lpWallet', { d: JSON.stringify(w) }); eq(Q.view(store, '2026-12-28').ach.find(a => a.id === 'a-p100').claimed, true);
+  v = Q.view(store, '2026-12-28'); eq(v.moc.every(m => m.claimed), true); eq(v.daily.every(q => q.prog === 0), true); eq(v.ach.find(a => a.id === 'a-b50').claimed, true); eq(Q.waiting(v).every(q => q.kind === 'late'), true, 'chỉ còn phần trả việc Card làm xong từ trước');
 });
 
 test('Kho ngoại tuyến: bản cũ trả lời sau khi kho đã bị dọn thì không tạo lại kho; chỉ dọn kho cũ hơn', () => {
@@ -175,14 +165,14 @@ test('Kho ngoại tuyến: bản cũ trả lời sau khi kho đã bị dọn th�
   }
 });
 
-test('Thành tựu mới: BONBON, rank Card, sách cá, sổ Swim, bạn bè tính từ dữ liệu đã lưu', () => {
+test('Thành tựu mới: BONBON, sách cá, sổ Swim, bạn bè tính từ dữ liệu đã lưu', () => {
   const Q = require('./kit/quests.js'), mem = {}, store = { getItem: k => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); } }, set = (k, o) => store.setItem(k, JSON.stringify(o)), day = '2026-12-22';
   const xong = d => Q.view(store, d || day).ach.filter(a => a.done).map(a => a.id).sort().join();
   eq(xong(), '', 'máy mới chưa có gì');
   eq(new Set(Q.ACH.map(a => a.id)).size, Q.ACH.length, 'mã không trùng');
   Q.ACH.forEach(a => { if (!(a.k in Q.stats(store))) throw new Error('thiếu số liệu ' + a.k); });
   const lv = {}; for (let i = 1; i <= 20; i++) lv['L' + i] = 3; set('lpBonbonState', { levels: lv }); eq(xong(), 'a-lv5,a-n1,a-n10,a-n20,a-ns60');
-  set('lpBonbonState', {}); set('lpRank', { st: { r: 14, best: 12 } }); eq(xong(), 'a-rk12,a-rk16'); set('lpRank', { st: { r: 1, best: 1 } }); eq(xong(), 'a-rk1,a-rk12,a-rk16,a-rk4,a-rk8'); set('lpRank', {});
+  set('lpBonbonState', {}); set('lpRank', { st: { r: 1, best: 1 } }); eq(xong(), '', 'rank Card không còn là thành tựu của World'); set('lpRank', {});
   set('lpFishState', { book: { guppy: { normal: 1 }, koi: { gold: 1 }, neon: {} }, tanks: { a: { owned: true }, b: { owned: false } } }); eq(Q.stats(store)['reef.kinds'], 2); eq(xong(), 'a-rvar'); set('lpFishState', {});
   set('lpSwimState', { so: 24 }); eq(xong(), 'a-sso24,a-sso8'); set('lpSwimState', {});
   Q.friends(store, 5); Q.friends(store, 2); eq(xong(), 'a-fr1,a-fr5', 'bớt bạn không mất'); eq(xong('2026-12-23'), 'a-fr1,a-fr5', 'sang ngày vẫn giữ');
@@ -193,7 +183,7 @@ test('Cấp Plaza: mọi game, mọi chế độ đều góp điểm; sang thán
   const B = require('./blocks/core/tetris.js'), W = require('./swim/core/swim.js'), N = require('./bonbon/core/match3.js'), S = require('./slice/core/slice.js'), O = require('./roe/core/roe.js'), F = require('./fish/core/ran.js'), V = require('./fish/core/vua.js');
   eq(diem(), 0); eq(Q.level(store).lv, 1);
   // khoảng 10 phút chơi mỗi chế độ (đi qua normalizeSave thật): điểm phải gần nhau, không chế độ nào bằng 0
-  const luot = { card: ['lpWallet', { d: JSON.stringify({ stats: { hand: 20 } }) }], blocks: ['lpBlocksState', B.normalizeSave({ games: 3, lines: 105 })], 'swim xa': ['lpSwimState', W.normalizeSave({ games: 6, dist: 14000 })], 'giữ rạn': ['lpRanState', F.docLuu({ games: 4, ha: 14 })], 'vua rạn': ['lpVuaState', V.docLuu({ van: 3, thang: 2 })],
+  const luot = { blocks: ['lpBlocksState', B.normalizeSave({ games: 3, lines: 105 })], 'swim xa': ['lpSwimState', W.normalizeSave({ games: 6, dist: 14000 })], 'giữ rạn': ['lpRanState', F.docLuu({ games: 4, ha: 14 })], 'vua rạn': ['lpVuaState', V.docLuu({ van: 3, thang: 2 })],
     'bonbon màn': ['lpBonbonState', N.normalizeSave({ choi: 5 })], 'giờ vàng': ['lpBonbonState', N.normalizeSave({ gio: { n: 4 } })], 'hầm': ['lpBonbonState', N.normalizeSave({ ham: { n: 2.5 | 0 } })], 'tiệm': ['lpBonbonState', N.normalizeSave({ tiem: { n: 2 } })], 'đấu bếp': ['lpBonbonState', N.normalizeSave({ dau: { w: [1, 1, 0], l: [0, 1, 1] } })],
     slice: ['lpSliceState', S.normalizeSave({ van: 2, qua: 1200 })], roe: ['lpRoeState', O.normalizeSave({ games: 3, no: 2790 })], 'bến câu': ['lpCauState', require('./pho/core/cau.js').docLuu({ ca: 26 })] };
   for (const [ten, [k, o]] of Object.entries(luot)) { set(k, o); const d = diem(); if (d < 12 || d > 28) throw new Error(ten + ': ' + d + ' điểm'); delete mem[k]; }
@@ -229,9 +219,68 @@ test('Chế độ mới: thành tựu đọc đúng bản lưu thật của từ
 test('Hành trình tân thủ: đủ game, việc của game không nạp guide.js đọc từ bản lưu; ai đã nhận hết bộ cũ thì không bật lại', () => {
   const vm = require('vm'), fs = require('fs'), path = require('path'), ma = fs.readFileSync(path.join(__dirname, 'kit/guide.js'), 'utf8');
   const mo = d => { const c = { localStorage: { getItem: k => (k in d ? d[k] : null), setItem: (k, v) => { d[k] = String(v); } }, location: { pathname: '/index.html' }, document: { dispatchEvent() {}, addEventListener() {} }, CustomEvent: function () {}, setTimeout() {}, clearInterval() {}, removeEventListener() {} }; c.window = c; vm.runInNewContext(ma, c); return c.LumaGuide; };
-  const G = mo({}); eq(['card', 'blocks', 'swim', 'reef', 'bonbon', 'slice', 'roe'].every(g => G.TASKS.some(t => t.id === g)), true); eq(G.TASKS.reduce((a, t) => a + t.gold, 0) + G.BONUS, 13); eq(G.isDone('slice'), false); eq(G.claim('slice'), 0);
+  const G = mo({}); eq(G.TASKS.some(t => t.id === 'card'), false); eq(['blocks', 'swim', 'reef', 'bonbon', 'slice', 'roe'].every(g => G.TASKS.some(t => t.id === g)), true); eq(G.TASKS.reduce((a, t) => a + t.gold, 0) + G.BONUS, 12); eq(G.isDone('slice'), false); eq(G.claim('slice'), 0);
   const H = mo({ lpSliceState: JSON.stringify({ van: 1 }) }); eq(H.isDone('slice'), true); eq(H.isDone('roe'), false); eq(H.claim('slice'), 1); eq(H.claim('slice'), 0);
   const cu = mo({ lpGuide: JSON.stringify({ bonus: 1, claimed: { checkin: 1, vault: 1, blocks: 1, reef: 1, swim: 1, card: 1 } }), lpRoeState: JSON.stringify({ games: 3 }) }), p = cu.progress(); eq(p.done, p.total); eq(p.bonus, true); eq(cu.next(), null); eq(cu.claim('roe'), 0);
+});
+
+// ---------- tách app 24/12/2026: LUMA World chỉ còn Vàng (docs/KE-HOACH-TACH-APP.md, việc số 4) ----------
+const khoMoi = () => { const mem = {}; return { mem, getItem: k => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); } }; };
+const viCard = (stats, extra) => JSON.stringify({ d: JSON.stringify(Object.assign({ stats }, extra || {})) });
+
+test('Vòng quay và rương chỉ ra Vàng, trung bình một lượt không tăng quá 10% so với phần Vàng cũ', () => {
+  const src = fs.readFileSync(path.join(__dirname, 'plaza', 'plaza.js'), 'utf8');
+  const quay = new Function('return ' + src.match(/const EV_SPIN_PRIZES = (\[[\s\S]*?\]);/)[1])();
+  eq(quay.length, 6); quay.forEach(p => { eq(p.gold > 0, true); eq(p.label, '+' + p.gold + ' Vàng'); eq('chip' in p, false); });
+  const tbQuay = quay.reduce((a, p) => a + p.gold * p.w, 0) / quay.reduce((a, p) => a + p.w, 0);
+  const CU_QUAY = 1.71;           // +1 (30%), +5K Chip (28%), +2 (20%), +3 (12%), +5 (7%), +10 (3%)
+  if (tbQuay < CU_QUAY || tbQuay > CU_QUAY * 1.1) throw new Error('vòng quay trung bình ' + tbQuay);
+  const ruong = src.match(/const ruongHomNay = (.*);$/m)[1], mo = x => new Function('Math', 'return (' + ruong + ')()')({ random: () => x });
+  eq(mo(.1).map(p => p.gold).sort().join(), '1,1,2'); eq(mo(.9).map(p => p.gold).join(), '1,1,1');
+  const tbRuong = .25 * 4 / 3 + .75, CU_RUONG = 1;     // cũ: +1, +2, +8K Chip → Vàng trung bình (1 + 2 + 0) / 3
+  if (tbRuong < CU_RUONG || tbRuong > CU_RUONG * 1.1) throw new Error('rương trung bình ' + tbRuong);
+  eq(/JACKPOT|nổ hũ|chipSm|prize\.chip/.test(src), false);
+});
+
+test('Tách app: việc Card đã xong mà chưa nhận thì trả Vàng một lần; đã nhận rồi thì không trả lại', () => {
+  const Q = require('./kit/quests.js'), day = '2026-12-24', goc = Q.stats(khoMoi()), s = khoMoi();
+  s.setItem('lpWallet', viCard({ hand: 200, win: 60, sd: 9, allin: 9, sng: 9, sngTop: 9, throw: 9, coach: 9, cat5: 9, bluff: 3 }, { main: { i: 2 }, side: { claimed: { 'a-hands100': 1 } } }));
+  s.setItem('lpRank', JSON.stringify({ st: { r: 14, best: 12 } }));
+  s.setItem('lpQuests', JSON.stringify({ day, base: goc, claimed: {}, wday: day, wbase: Object.assign({}, goc), wclaimed: {}, ach: { 'a-p4': 1 } }));
+  // thành tích: a-p3 2, a-p5 5, a-p6 5, a-p7 2, a-bluff 5, a-rk16 10, a-rk12 20 = 49 (a-p1, a-p2, a-p100 đã trả bên Card cũ; a-p4 đã nhận ở Plaza); việc tuần Card 6
+  const v = Q.view(s, day), ngay = v.late.gold - 49 - 6;
+  if (![0, 2, 3].includes(ngay)) throw new Error('phần việc ngày lạ: ' + v.late.gold);
+  eq(v.weekly[1].claimed, true, 'việc thay chỗ việc tuần Card coi như đã nhận'); eq(v.weekly.length, 4);
+  eq('chips' in v.late, false); v.daily.concat(v.weekly).forEach(q => eq('chips' in q, false));
+  eq(Q.view(s, day).late.gold, v.late.gold, 'mở lại không cộng thêm');
+  eq(Q.claim(s, day, 'late').gold, v.late.gold); eq(Q.claim(s, day, 'late'), null); eq(Q.view(s, day).late, null);
+  eq(Q.cardDone(s)['a-bluff'], 1); eq(Q.cardDone(s)['a-p4'], 1); eq(!!Q.cardDone(s)['a-sng10'], false);
+  eq(Q.ACH.some(a => a.g === 'poker'), false); eq(Q.WEEKLY.flat().some(q => q.g === 'poker'), false); eq(Q.WEEKLY.length, 4);
+  eq(Q.ACH.find(a => a.id === 'a-all7').n, 6);
+  const m = khoMoi(); eq(Q.view(m, day).late, null, 'máy mới không có gì để trả');
+});
+
+test('Tách app: cấp Plaza giữ nguyên khi nâng cấp, chơi thêm Card không tăng cấp', () => {
+  const Q = require('./kit/quests.js'), s = khoMoi();
+  s.setItem('lpWallet', viCard({ hand: 500 })); s.setItem('lpBlocksState', JSON.stringify({ games: 7, lines: 30 }));
+  const truoc = Q.capCua(500 + 7 + 3).lv;                   // bản cũ: 1 ván Card = 1 điểm, cộng điểm Blocks
+  eq(Q.level(s).lv, truoc); eq(Q.level(s).pts, 510); eq(JSON.parse(s.getItem('lpQuests')).pk, 500);
+  s.setItem('lpWallet', viCard({ hand: 9000 })); eq(Q.level(s).pts, 510); eq(Q.level(s).lv, truoc);
+  Q.snap(s, '2026-12-25'); eq(Q.level(s).pts, 510);
+  s.setItem('lpBlocksState', JSON.stringify({ games: 17, lines: 30 })); eq(Q.level(s).pts, 520, 'game còn lại vẫn góp điểm');
+});
+
+test('Điểm danh bù: mỗi 5 nhiệm vụ ngày xong trong tháng thêm 1 lượt, lượt đã dùng giữ nguyên', () => {
+  const Q = require('./kit/quests.js'), s = khoMoi(), xong = d => { const o = JSON.parse(s.getItem('lpQuests')); Q.dailyOf(d).forEach(q => { o.base[q.k] = -999999; }); s.setItem('lpQuests', JSON.stringify(o)); };
+  eq(C.MAKEUP_QUESTS_PER, 5); eq(Q.monthDone(s, '2026-12-10'), 0);
+  xong('2026-12-10'); eq(Q.monthDone(s, '2026-12-10'), 5, 'việc hôm nay tính ngay');
+  Q.snap(s, '2026-12-11'); eq(Q.monthDone(s, '2026-12-11'), 5, 'sang ngày vẫn giữ');
+  xong('2026-12-11'); eq(Q.monthDone(s, '2026-12-11'), 10);
+  Q.snap(s, '2027-01-01'); eq(Q.monthDone(s, '2027-01-01'), 0, 'tháng mới đếm lại');
+  const st = C.freshState(); C.checkin(st, '2026-12-21');
+  const het = C.makeupQuota(st, '2026-12-21', 0).left; st.checkin.makeupUsed = het;
+  eq(C.makeupQuota(st, '2026-12-21', 4).left, 0); eq(C.makeupQuota(st, '2026-12-21', 5).left, 1); eq(C.makeupQuota(st, '2026-12-21', 12).left, 2);
+  eq(st.checkin.makeupUsed, het);
 });
 
 test('Không dùng dải màu cắt theo chữ (background-clip:text): một số máy Android vẽ thành chữ đen', () => {
