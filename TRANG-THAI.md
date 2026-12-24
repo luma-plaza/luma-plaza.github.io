@@ -2,12 +2,12 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 24/12/2026 14:20, bởi Claude)
+## Hiện tại (cập nhật 24/12/2026, sau khi lên thật v399, bởi Claude)
 
 - **Mục tiêu**: tách thành hai app. **LUMA World** (13+, chỉ Vàng, không bài bạc) và **LUMA CARD** (18+, chỉ Chip, không phát hành ở Việt Nam). Sau này thêm thế giới khác theo tuổi (gồm dưới 13), mỗi thế giới một phong cách. Giữ màn dọc. Kế hoạch: `docs/KE-HOACH-TACH-APP.md`, `docs/KE-HOACH-LUMA-WORLD.md`; mục tiêu lớn: `docs/KE-HOACH-AAA.md`.
 - **Đang ở đâu**:
-  - Trang thật https://luma-plaza.github.io: `lpz-v396`, Card `lp-v188`.
-  - Trang thử https://luma-plaza-thu.haiduy2405.workers.dev (Card: `/poker/index.html`): **`lpz-v399`, Card `lp-v191`, chờ Sếp chơi thử**. Mã ở nhánh `an-toan-chat`, cây `.claude/worktrees/gop-v397`, đi trước `master` 57 commit, đã gồm mọi thứ trong `master`.
+  - Trang thật và trang thử cùng là **`lpz-v399`, Card `lp-v191`** (Sếp duyệt lên thật 24/12). World: https://luma-plaza.github.io ; Card: https://luma-plaza.github.io/poker/index.html ; trang thử: https://luma-plaza-thu.haiduy2405.workers.dev . Máy chủ thật `09f1f503`, bản ngay trước `3a1b2c87`. Đã kiểm: 161 tệp đổi đều khớp, `THAT=1 node tools/thu-trang-thu.js` đạt.
+  - Mã ở nhánh `an-toan-chat`, cây `.claude/worktrees/gop-v397`, đã gồm mọi thứ trong `master` trên máy; `master` trên máy CHƯA gộp bản này, còn `origin/master` thì đã có.
   - Nhánh `chia-thu-muc` (cây `.claude/worktrees/world-het-card-1c5020`, commit `0544805`, tách từ `7275d15`): chia `world/`, `card/`, `chung/`. Chưa gộp, chưa lên mạng.
 - **Bản `lpz-v399` có gì**: tên, logo, biểu tượng LUMA World; World hết bài bạc, Sảnh 3D có mô hình phố thay bàn bài; hỏi năm sinh trước khi đăng nhập hoặc kết bạn; Card đứng riêng, có cửa 18 tuổi, nhiệm vụ và điểm danh riêng; World không còn xem bạn chơi Card. **Gồm cả nhánh `be-canh`**: Reef ba đợt và Bể Cảnh Đợt 0–2, và phố mới chặng 1 (chỉ hiện với `?moi`).
 - **Đã kiểm `v399`**: 36 bài node đạt; 58 kịch bản Back, tai thỏ, các bài trình duyệt chính đạt; trang thử khớp 1064 tệp. `thu-duong` có 3 báo sai nhỏ: Blocks "BẮT ĐẦU" và Tủ đồ (`master` cũng vậy), Ghi công của Card.
@@ -15,7 +15,7 @@
 - **Chưa kiểm `v399`**: điện thoại thật; đăng nhập Google.
 - **`chia-thu-muc`, theo báo cáo của phiên phụ, chưa ai soát lại mã**: 25 bộ bài node, bài hai app, bài chuyển dữ liệu và một số bài trình duyệt đạt; `dem-nut-vang` (`card-vang`) và `thu-duong` (`plaza-ho-so`, `be`, `card-su-kien`) hỏng, phiên đó nói bản gốc cũng hỏng vậy. Chưa chạy: `thu-back`, `thu-tai-tho`, `thu-xem`, `thu-card-2`, `thu-card-3`, bài chơi online.
 - **Chờ Sếp**:
-  - Chơi thử `lpz-v399`: cửa 18 tuổi và ví ở Card, hỏi năm sinh, Sảnh 3D, Reef và Bể Cảnh, nút Back. Ổn thì nói "lên thật lpz-v399".
+  - Chơi `lpz-v399` trên trang thật, báo chỗ cần sửa: cửa 18 tuổi và ví ở Card, hỏi năm sinh, Sảnh 3D, Reef và Bể Cảnh, nút Back.
   - Đi thử phố mới `?moi`: phố rộng hay hẹp, tìm nơi có dễ không, FPS. Mở trên điện thoại cùng Wi-Fi: `node tools/thu-dien-thoai.js`. Xong mới làm chặng 2 của `docs/KE-HOACH-PHO-2.md` (sửa lại vai trò khách sạn vì Card đã tách).
   - Google Cloud: thêm địa chỉ trang thử (các bước ở `docs/TRANG-THU.md`) và hai địa chỉ mới https://playlumaworld.pages.dev, https://playlumacard.pages.dev (đã tạo dự án, chưa đưa gì lên).
   - Mở trang quản trị trên điện thoại xem có vào được không, số liệu có hợp lý không.
@@ -24,7 +24,7 @@
   - Phụ đề tên LUMA World; iPhone không rung, có làm app iOS không.
 - **Việc tiếp theo**:
   1. Sếp báo chỗ cần sửa ở `v399`: sửa trên `an-toan-chat`, tăng số bản, chạy bài kiểm, lên trang thử lại.
-  2. Sếp nói "lên thật lpz-v399": ở cây `gop-v397` chạy `node tools/len-that.js lpz-v399` (chỉ kiểm), đạt thì thêm `--len` (lên cả máy chủ nếu có đổi). Gộp vào `master` trên máy thì hỏi Sếp.
+  2. Gộp `an-toan-chat` vào `master` trên máy: hỏi Sếp trước.
   3. Gộp bản đã duyệt vào `chia-thu-muc`, soát mã, chạy các bài còn thiếu. **Soát kỹ `len-that.js` mới**: nó đẩy bản đóng gói lên `master` và mã nguồn sang nhánh `nguon`, chưa chạy thật lần nào; hỏi Sếp trước khi dùng.
   4. Viết công cụ lên bản cho hai trang mới, rồi lên trang thử cả hai. Máy chủ thật chưa nhận hai địa chỉ mới (`server/src/cors.js` ở nhánh đó). Chi tiết: `docs/KE-HOACH-CHIA-THU-MUC.md` trong nhánh `chia-thu-muc`.
   5. Trang quản trị: một trang, thêm nút chuyển World / Card ở đầu.
@@ -35,7 +35,7 @@
   1. Luật lên bản (`docs/TRANG-THU.md`): trang thử trước, Sếp nói "lên thật" kèm đúng số bản mới lên. Không `git push origin master`, không `wrangler deploy` máy chủ thật. Sếp đang thử dở thì hỏi trước khi đè trang thử.
   2. Nhiều phiên cùng repo: chỉ `git add` phần của mình, không `git stash` trần. Ở thư mục chính, `docs/superpowers/specs/2026-12-24-reef-be-canh-design.md` chưa commit là của phiên khác. Nhánh cũ đừng gộp lại, xem đầu `docs/LICH-SU-TRANG-THAI.md`.
   3. Bài thử trình duyệt hỏng giả khi máy bận hoặc hai phiên chung cổng: chạy riêng lại, tối đa 3–4 bài cùng lúc.
-  4. Máy chủ đã qua migration `v6` (`SoChung`): không tạo lại hay đổi tên Durable Object; đừng lùi về bản trước `af5950ea`; lùi trước `acc64fd7` thì mất `/loi`. Bản thật hiện là `3a1b2c87`.
+  4. Máy chủ đã qua migration `v6` (`SoChung`): không tạo lại hay đổi tên Durable Object; đừng lùi về bản trước `af5950ea`; lùi trước `acc64fd7` thì mất `/loi`. Bản thật hiện là `09f1f503`.
   5. Không sửa `poker/game/skin.js`; `bonbon/core/levels.js`, `fish/game/ca-hinh.js`, `roe/core/man.js` sinh tự động.
   6. Tệp nạp bằng `import`/chuỗi (`sanh3d/thu.js`, `phong.js`, `do-vat.js`, `bien-hieu.js`, `be-canh.js`, `poker/game/chat.js`): sửa `?v=` bằng tay.
   7. `sw.js`, `poker/sw.js`: ngoài lúc cài, hỏi `caches.has` trước khi `caches.open(BAN)`.
