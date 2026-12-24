@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 /* LÊN HAI TRANG RIÊNG: LUMA World (playlumaworld.pages.dev) và LUMA CARD (playlumacard.pages.dev), mỗi app một địa chỉ. docs/TRANG-THU.md
      node tools/len-app.js [commit]             → trang THỬ: https://thu.playlumaworld.pages.dev và https://thu.playlumacard.pages.dev, máy chủ thử
+     node tools/len-app.js --chi card           → chỉ đưa một app (world hoặc card), app kia giữ bản đang có; dùng được cả với --that
      node tools/len-app.js --xem                → chỉ đóng gói và in ra, không đưa lên
      node tools/len-app.js lpz-v400 --that      → kiểm xem lên thật được không, không đưa gì lên
      node tools/len-app.js lpz-v400 --that --len → LÊN THẬT, chỉ chạy khi Sếp vừa nói "lên thật" cho đúng số bản đó
    Lấy mọi thứ từ commit, không lấy tệp đang sửa dở. Trang thử và trang thật là cùng một gói, khác tên trong manifest và hai tệp _headers, ban.json. */
 const fs = require('fs'), path = require('path'), L = require('./len-chung.js'), { anhXa } = require('./dong-goi.js');
-const a = process.argv.slice(2), THAT = a.includes('--that'), LEN = a.includes('--len'), XEM = a.includes('--xem'), ban = a.find(x => /^lpz-v\d+$/.test(x)), ref = a.find(x => !x.startsWith('--') && x !== ban) || 'HEAD';
+const a = process.argv.slice(2), THAT = a.includes('--that'), LEN = a.includes('--len'), XEM = a.includes('--xem'), ban = a.find(x => /^lpz-v\d+$/.test(x)), CHI = a.includes('--chi') ? a[a.indexOf('--chi') + 1] : '', ref = a.find((x, i) => !x.startsWith('--') && x !== ban && a[i - 1] !== '--chi') || 'HEAD';
 const APP = { world: 'playlumaworld', card: 'playlumacard' }, NHANH_THAT = 'main';
 const dc = (k, that) => 'https://' + (that ? '' : 'thu.') + APP[k] + '.pages.dev';
 const docBan = async (k, that) => { try { const r = await L.lay(dc(k, that) + '/ban.json?' + Date.now()); return r.ok ? await r.json() : null; } catch (e) { return null; } };
@@ -37,7 +38,8 @@ function thongTin(r) {
 module.exports = { loTrinh, goi, thongTin, APP, dc };
 
 if (require.main === module) (async () => {
-  const t = thongTin(ref), ks = Object.keys(APP), cu = {}, thu = {};
+  if (a.includes('--chi') && !APP[CHI]) L.dung('--chi world hoặc --chi card.');
+  const t = thongTin(ref), ks = Object.keys(APP).filter(k => !CHI || k === CHI), cu = {}, thu = {};
   for (const k of ks) { thu[k] = await docBan(k, false); cu[k] = THAT ? await docBan(k, true) : thu[k]; }
   console.log(`Bản ${t.ban}, Card ${t.card}, commit ${t.commit.slice(0, 7)} → ` + ks.map(k => `${k}: ${t.app[k].length} tệp, đang là ${cu[k] ? cu[k].ban : 'chưa có'}`).join(' · '));
   if (THAT) {
