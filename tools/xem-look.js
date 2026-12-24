@@ -19,7 +19,7 @@ else (async () => {
     const anh = async n => fs.writeFileSync(path.join(OUT, n + '.jpg'), Buffer.from((await cmd('Page.captureScreenshot', { format: 'jpeg', quality: 80 })).data, 'base64'));
     const mo = async (u, w = 390, h = 844, cho = 1800) => { await cmd('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: true }); await cmd('Page.navigate', { url: B + u }); await nghi(cho); };
     await cmd('Page.enable'); await cmd('Runtime.enable'); await cmd('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
-    await cmd('Page.addScriptToEvaluateOnNewDocument', { source: "try{localStorage.setItem('lpGuide',JSON.stringify({off:1}))}catch(e){}" });
+    await cmd('Page.addScriptToEvaluateOnNewDocument', { source: "try{localStorage.setItem('lpTuoi',JSON.stringify({n:'lon',t:0}));localStorage.setItem('lpGuide',JSON.stringify({off:1}))}catch(e){}" });
     const kiem = async t => { const r = await js(`(async()=>{const s=await (await fetch('/tools/audit-ui.js')).text();const v=await (0,eval)(s);return typeof v==='string'?v:JSON.stringify(v)})()`); console.log('[' + t + '] ' + String(r).replace(/\n/g, ' | ').slice(0, 500)); };
     if (PHAN === '0') {                                     // chất liệu + nối trang
       await mo('index.html?lobby=2d');

@@ -24,7 +24,7 @@ const sv = http.createServer((q, r) => {
     const doi = async (s, ten) => { let v; for (let i = 0; i < 150; i++) { v = await js(s); if (v === true) return true; await nghi(100); } ok(false, 'chờ quá lâu: ' + ten, v); return false; };
     await cmd('Page.enable'); await cmd('Runtime.enable'); await cmd('Network.enable'); await cmd('Network.setBlockedURLs', { urls: ['*workers.dev*', '*accounts.google.com*'] });
     await cmd('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
-    await cmd('Page.addScriptToEvaluateOnNewDocument', { source: `localStorage.setItem('lpGuide','{"off":1}')` });
+    await cmd('Page.addScriptToEvaluateOnNewDocument', { source: `localStorage.setItem('lpTuoi',JSON.stringify({n:'lon',t:0}));localStorage.setItem('lpGuide','{"off":1}')` });
     await cmd('Page.navigate', { url: `http://127.0.0.1:${P + 1}/poker/index.html` });
     await doi(`!!(window.G&&G.api&&G.api.startSession&&G.api.ART['av-p1'])`, 'trang Card');
     for (let i = 0; i < 60 && !giu.length; i++) await nghi(100); ok(giu.length > 0, 'hình trang trí đang bị giữ lại');

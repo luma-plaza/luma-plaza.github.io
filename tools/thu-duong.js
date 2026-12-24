@@ -12,7 +12,7 @@ const MUC = {
   blocks: ['blocks/index.html', 3], swim: ['swim/index.html', 3], bonbon: ['bonbon/index.html', 3], slice: ['slice/index.html', 3], reef: ['fish/index.html', 2], be: ['fish/index.html?vao=be', 3], ran: ['fish/ran.html', 3], vua: ['fish/vua.html', 3],
   'card-ho-so': ['poker/index.html', 3, '', '', 'lMe|lWho|lGold|lChip'], 'card-su-kien': ['poker/index.html', 3, '', '', '#ev|onJoin|tabSet'], 'card-ban': ['poker/index.html', 3, 'Vào bàn|biGo|Ngồi', '', 'room|data-pg'], 'sanh3d': ['sanh3d/index.html', 2, 'mute|nhạc'], xem: ['xem.html?c=AAAAAAAA', 1]
 };
-const NHO = `try{if(!sessionStorage._n){sessionStorage._n=1;localStorage.setItem('lpGuide','{"off":1}');localStorage.setItem('lpName','An');localStorage.setItem('lpSwimState',JSON.stringify({tutor:1,best:3000}));
+const NHO = `try{if(!sessionStorage._n){sessionStorage._n=1;localStorage.setItem('lpTuoi','{"n":"lon","t":0}');localStorage.setItem('lpGuide','{"off":1}');localStorage.setItem('lpName','An');localStorage.setItem('lpSwimState',JSON.stringify({tutor:1,best:3000}));
 localStorage.setItem('lpBlocksState',JSON.stringify({games:60,lines:600,best:9000}));localStorage.setItem('lpBonbonState',JSON.stringify({v:1,levels:Object.fromEntries([1,2,3,4,5,6,7,8,9].map(i=>[i,1])),day:'',goldToday:0}));
 localStorage.setItem('lpMe','{"c":"ABCDEFGH","k":"aaaaaaaaaaaaaaaaaaaaaaaa"}');}
 // máy chủ giả: có một người bạn đang chơi Blocks và một cuộc trò chuyện

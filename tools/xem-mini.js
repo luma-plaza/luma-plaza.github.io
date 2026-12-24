@@ -20,7 +20,7 @@ const KIEU = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 
     const audit = async t => console.log(W, t, 'audit:', String(await js(`(async()=>{const v=await (0,eval)(await (await fetch('/tools/audit-ui.js')).text());return typeof v==='string'?v:JSON.stringify(v)})()`)).slice(0, 700));
     await cmd('Page.enable'); await cmd('Runtime.enable'); await cmd('Network.enable'); await cmd('Network.setBlockedURLs', { urls: ['*workers.dev*', '*accounts.google.com*'] });
     await cmd('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] }); await cmd('Emulation.setDeviceMetricsOverride', { width: W, height: CAO[W], deviceScaleFactor: 2, mobile: true });
-    await cmd('Page.addScriptToEvaluateOnNewDocument', { source: `try{localStorage.setItem('lpGuide',JSON.stringify({off:1}))}catch(e){}` });
+    await cmd('Page.addScriptToEvaluateOnNewDocument', { source: `try{localStorage.setItem('lpTuoi',JSON.stringify({n:'lon',t:0}));localStorage.setItem('lpGuide',JSON.stringify({off:1}))}catch(e){}` });
     await cmd('Page.navigate', { url: 'http://127.0.0.1:' + (CONG + 100) + '/poker/index.html' }); await nghi(3500);
     await js(`document.querySelectorAll('#checkin,#tut').forEach(e=>e.hidden=true);document.querySelector('#ltabs [data-pg=Mini]').click()`); await nghi(900); await anh('1-mini'); await audit('mini');
     if (process.argv[3] === 'kiem') {

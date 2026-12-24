@@ -44,10 +44,18 @@ else (async () => {
   await cmd('Page.enable'); await cmd('Runtime.enable'); await cmd('Network.enable'); await cmd('Network.setBlockedURLs', { urls: ['*workers.dev*', '*accounts.google.com*'] });
   await cmd('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 2, mobile: true }); await cmd('Emulation.setTouchEmulationEnabled', { enabled: true });
   await cmd('Page.addScriptToEvaluateOnNewDocument', { source: `(()=>{let m;Object.defineProperty(window,'LumaMay',{configurable:true,get:()=>m,set:v=>{v.that=v.api=${JSON.stringify(WEB)};m=v}});
-    if(!localStorage.daNap){localStorage.daNap=1;localStorage.lpGuide=JSON.stringify({off:1});localStorage.lpSanh2d='1';localStorage.lpFrOff='1';localStorage.lpPokerTut='1';localStorage.lpName='Sep Duy';localStorage.lpSharedWallet=JSON.stringify({chips:500000,gold:200,updatedAt:Date.now()+1000,from:'plaza'})}})()` });
+    if(!localStorage.daNap){localStorage.daNap=1;localStorage.lpTuoi='{"n":"lon","t":0}';localStorage.lpGuide=JSON.stringify({off:1});localStorage.lpSanh2d='1';localStorage.lpFrOff='1';localStorage.lpPokerTut='1';localStorage.lpName='Sep Duy';localStorage.lpSharedWallet=JSON.stringify({chips:500000,gold:200,updatedAt:Date.now()+1000,from:'plaza'})}})()` });
   const di = async p => { await cmd('Page.navigate', { url: WEB + p }); await nghi(300); };
   const vi = () => js(`(()=>{const o=JSON.parse(localStorage.lpSharedWallet);return [o.chips,o.gold]})()`), SV = async () => { const x = await (await fetch(WEB + '/wallet')).json(); return [x.chips, x.gold]; };
   try {
+    // ----- cửa 18 tuổi -----
+    const nam = async () => { await js(`document.querySelector('#cong18 button').click()`); await doi(`!!document.querySelector('.tuoiChon')`, 3000); await nghi(300); }, CHON = t => `(()=>{const o=document.querySelector('.tuoiChon');o.value=String(new Date().getFullYear()-${t});o.onchange();document.querySelector('.cfm .cfmOk').click()})()`;
+    await di('/poker/index.html'); await js(`localStorage.removeItem('lpTuoi')`); await di('/poker/index.html'); await doi(`!!document.querySelector('#cong18 button')&&!!window.G&&!!G.nvReady`);
+    ok('chưa hỏi tuổi: cửa che kín sảnh', await js(`[[10,10],[innerWidth/2,innerHeight/2],[innerWidth-10,innerHeight-10]].every(p=>{const e=document.elementFromPoint(...p);return e&&e.closest('#cong18')})`)); await man('0-cua', '#lobby');
+    await nam(); await anh('0-nam-sinh'); await js(`document.querySelector('.cfm .cfmNo').click()`); await nghi(500); ok('bấm Để sau: vẫn ở cửa', await js(`!!document.querySelector('#cong18 button')`));
+    await nam(); await js(CHON(15)); await nghi(700); ok('15 tuổi: không vào được, không còn nút', await js(`!!document.getElementById('cong18')&&!document.querySelector('#cong18 button')`)); await man('0-chua-du', '#lobby');
+    await di('/poker/index.html'); ok('tải lại vẫn bị chặn', await doi(`!!document.getElementById('cong18')&&!document.querySelector('#cong18 button')`));
+    await js(`localStorage.lpTuoi=JSON.stringify({n:'thieu',t:Date.now()-9e7})`); await di('/poker/index.html'); await doi(`!!document.querySelector('#cong18 button')&&!!window.G&&!!G.nvReady`); await nam(); await js(CHON(30)); ok('đủ tuổi: vào sảnh, máy chỉ nhớ nhóm tuổi', await doi(`!document.getElementById('cong18')&&JSON.parse(localStorage.lpTuoi).n==='lon'&&!/19|20\d\d/.test(localStorage.lpTuoi.replace(/"t":\d+/,''))`, 3000));
     // ----- khách: sảnh riêng -----
     await di('/poker/index.html'); ok('Card mở được', await doi(`!!(window.G&&G.nvReady&&!document.getElementById('lobby').hidden&&document.body.classList.contains('skinned'))`));
     ok('ví cũ còn đủ', (await vi()).join() === '500000,200', await vi()); await nghi(2500);

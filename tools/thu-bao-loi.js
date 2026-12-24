@@ -51,7 +51,7 @@ async function may(n) {
   M.doiBao = async (so, ms = 3000) => { for (let i = 0; i < ms / 100 && M.bao().length < so; i++) await nghi(100); await nghi(300); return M.bao(); };
   await cmd('Page.enable'); await cmd('Runtime.enable'); await cmd('Network.enable'); await cmd('Network.setBlockedURLs', { urls: ['*accounts.google.com*'] });
   await cmd('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
-  await cmd('Page.addScriptToEvaluateOnNewDocument', { source: `try{if(location.protocol==='http:'){localStorage.setItem('lpGuide','{"off":1}');localStorage.setItem('lpMay','${M.ma}')}}catch(e){}` });
+  await cmd('Page.addScriptToEvaluateOnNewDocument', { source: `try{if(location.protocol==='http:'){localStorage.setItem('lpTuoi','{"n":"lon","t":0}');localStorage.setItem('lpGuide','{"off":1}');localStorage.setItem('lpMay','${M.ma}')}}catch(e){}` });
   return M;
 }
 

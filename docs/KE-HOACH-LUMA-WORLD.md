@@ -6,6 +6,18 @@ Lời Sếp 24/12: "thế giới của ta sẽ là LUMA World. Tên game sẽ đ
 
 Đã chốt: tên bắt đầu bằng **LUMA World**; hạ tuổi; LUMA CARD là app riêng 18+; **LUMA World giữ màn dọc** (Sếp cân nhắc màn ngang rồi chốt giữ dọc, 24/12). Chưa chốt: phụ đề.
 
+## Định hướng dài hạn (Sếp chốt 24/12)
+
+Nhiều thế giới theo độ tuổi, có thể chung một vũ trụ nhưng **khác hẳn phong cách và mọi thứ**:
+
+| Thế giới | Gồm | Hiện có |
+|---|---|---|
+| **18+** | những game bắt buộc phải gắn nhãn 18+ | LUMA CARD (đánh bài); thêm game sau |
+| **13+** (LUMA World) | các game không cần nhãn 18+ | Reef, Blocks, Swim, Bonbon, Slice, Roe, Phố; thêm game sau |
+| **dưới 13** | game riêng cho tuổi nhỏ | chưa làm, để sau |
+
+Khi viết mã cho bên 18+: đừng mặc định cả bên đó chỉ có một game bài; sảnh, ví và hỏi tuổi 18 phải dùng lại được cho game sau.
+
 ## 1. Tên
 
 Đề xuất chính: **LUMA World: Thành Phố Ánh Sáng** (tiếng Anh: *LUMA World: City of Lights*).

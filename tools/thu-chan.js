@@ -18,7 +18,7 @@ const sv = http.createServer((q, r) => { const p = path.join(GOC, decodeURICompo
     const cmd = (method, params = {}) => new Promise(r => { cho.set(++id, r); ws.send(JSON.stringify({ id, method, params })); });
     await cmd('Page.enable'); await cmd('Runtime.enable'); await cmd('Network.enable'); await cmd('Network.setBlockedURLs', { urls: ['*workers.dev*', '*accounts.google.com*'] }); await cmd('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
     // có sẵn hồ sơ giả: những đường chỉ gọi khi đã có mã bạn cũng phải bị chặn
-    await cmd('Page.addScriptToEvaluateOnNewDocument', { source: `try{if(location.protocol==='http:'){localStorage.setItem('lpGuide','{"off":1}');localStorage.setItem('lpMe','{"c":"ABCD2345","k":"thuchan0000000000000000"}')}}catch(e){}` });
+    await cmd('Page.addScriptToEvaluateOnNewDocument', { source: `try{if(location.protocol==='http:'){localStorage.setItem('lpTuoi','{"n":"lon","t":0}');localStorage.setItem('lpGuide','{"off":1}');localStorage.setItem('lpMe','{"c":"ABCD2345","k":"thuchan0000000000000000"}')}}catch(e){}` });
     await cmd('Page.navigate', { url: WEB + u }); await nghi(5000);
     const j = (await cmd('Runtime.evaluate', { returnByValue: true, awaitPromise: true, expression: `(async()=>({chan:!!window.LumaChan,tai:document.readyState,nha:await fetch(location.href).then(r=>r.ok,()=>false)}))()` })).result.value;
     await cmd('Page.close').catch(() => {}); ws.close(); return { goi, j };

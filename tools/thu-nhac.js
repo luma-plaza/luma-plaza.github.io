@@ -29,7 +29,7 @@ const TAT = `(()=>{localStorage.setItem('lpPrefs',JSON.stringify(Object.assign({
     let n = 0; const cho = {}; w.onmessage = e => { const d = JSON.parse(e.data); if (cho[d.id]) cho[d.id](d.result); };
     const goi = (method, params = {}) => new Promise(r => { cho[++n] = r; w.send(JSON.stringify({ id: n, method, params })); });
     const js = async x => { const r = await goi('Runtime.evaluate', { expression: x, awaitPromise: true, returnByValue: true, userGesture: true }); return r.exceptionDetails ? 'LỖI ' + (r.exceptionDetails.exception || {}).description : r.result.value; };
-    await goi('Page.enable'); await goi('Page.addScriptToEvaluateOnNewDocument', { source: 'window._m=new Set();const _p=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){_m.add(this);return _p.call(this)};' + (IOS ? "Object.defineProperty(HTMLMediaElement.prototype,'volume',{get(){return 1},set(){},configurable:true});" : '') });
+    await goi('Page.enable'); await goi('Page.addScriptToEvaluateOnNewDocument', { source: 'localStorage.lpTuoi=JSON.stringify({n:"lon",t:0});window._m=new Set();const _p=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){_m.add(this);return _p.call(this)};' + (IOS ? "Object.defineProperty(HTMLMediaElement.prototype,'volume',{get(){return 1},set(){},configurable:true});" : '') });
     await goi('Page.navigate', { url: `http://127.0.0.1:${P}/${url}` }); await nghi(9000);
     await goi('Input.dispatchMouseEvent', { type: 'mousePressed', x: 3, y: 420, button: 'left', clickCount: 1 }); await goi('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 3, y: 420, button: 'left', clickCount: 1 });
     const loi = ma ? await js(ma) : ''; await nghi(4500);

@@ -780,4 +780,10 @@ LpLang.add({
   "Bơi 15 lượt ở LUMA SWIM": "Swim 15 runs in LUMA SWIM",
   "Chơi thử đủ 6 game của Plaza": "Try all 6 Plaza games",
   "Bạn của bạn đang online": "Your friend is online",
+  "Bạn chưa vào được game này": "You can't enter this game yet",
+  "Dành cho người từ {0} tuổi": "For people aged {0} and over",
+  "Game này chỉ dành cho người từ {0} tuổi.": "This game is only for people aged {0} and over.",
+  "Chip trong game là tiền ảo: không mua bằng tiền thật, không đổi ra tiền hay quà.": "Chips are virtual: never bought with real money, never exchanged for money or prizes.",
+  "Nhập năm sinh": "Enter year of birth",
+  "Quyền riêng tư": "Privacy",
 });

@@ -535,7 +535,7 @@ section('Ví và nhiệm vụ');
   }
   { // Shop Plaza (docs/KE-HOACH-SHOP.md): giảm giá, quà, trọn bộ, đồ đeo cho người khác xem
     const Q = require('../kit/quests.js'), P = ECO.COSMETIC.filter(ECO.isPlaza), ngay = i => new Date(Date.UTC(2026, 11, 28 + i)).toISOString().slice(0, 10);
-    const ach = Q.view({ getItem: () => null, setItem() {} }, '2026-12-22').ach.map(a => a.id);
+    const ach = Q.view({ getItem: () => null, setItem() {} }, '2026-12-22').ach.map(a => a.id).concat(Q.CARD_ACH);      // CARD_ACH: việc Card làm từ trước khi tách app, ai đạt rồi vẫn được món
     ok(P.filter(c => c.ach).length === 14 && P.filter(c => c.ach).every(c => c.gold === -1 && ach.includes(c.ach)), 'Shop Plaza: món thưởng gắn với thành tựu có thật, không bán');
     ok(P.filter(c => c.slot === 'title' && c.id !== 'title-none').every(c => c.gold === -1), 'Shop Plaza: danh hiệu không bán');
     ok(P.filter(c => c.gold > 0 && !['frame', 'room', 'tank', 'parrot', 'cat', 'bubble', 'sticker', 'icon'].includes(c.slot)).reduce((a, c) => a + c.gold, 0) === 5460, 'Shop Plaza: 19 món mới đúng 5.460 Vàng');

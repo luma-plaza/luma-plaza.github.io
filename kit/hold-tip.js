@@ -7,6 +7,8 @@
   'use strict';
   if (window.LpTip) return;
   var GIU = 420, LECH = 10;   // ms giữ; px được phép rung tay
+  var CARD = /\/poker\//.test(location.pathname);       // trang LUMA CARD (chỉ Chip); mọi trang khác là LUMA World (chỉ Vàng)
+  var V = 'Tiền chung của cả Plaza. Kiếm từ điểm danh, nhiệm vụ và mọi game; dùng mua trang trí.';
   var C = 'Dùng để vào bàn, cược và ném đồ trong Poker. Chip ảo, không đổi ra tiền thật.';
   // [bộ chọn CSS, tên ('' = lấy nhãn sẵn có của phần tử), giải thích]. Dòng trên ưu tiên hơn dòng dưới.
   var MO_TA = [
