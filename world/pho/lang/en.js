@@ -4,6 +4,7 @@ LpLang.add({
   "Phố LUMA về đêm": "LUMA Street at night",
   "Tiệm thời trang": "Fashion shop",
   "Bến câu đêm": "Night pier",
+  "Bến câu": "Fishing pier",
   "Nhà của bạn": "Your home",
   "Sắp mở": "Coming soon",
   "Quay lại": "Back",

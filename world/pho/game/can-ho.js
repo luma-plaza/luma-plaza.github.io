@@ -2,7 +2,7 @@
  * Mẫu đã có thì đổi luôn và được nhớ; mẫu chưa có chỉ là bày thử, đóng bảng thì trả lại. Hình: nha.js; chỗ đặt, giá: core/nha.js; bản lưu, mua: core/do.js.
  * moNha({toi, gfx, renderer, tieng, bao, cha, thoat, denNoi}) → màn đi lại được {scene, camera, ban, cham, toiNoi, ...}; pho.js lo ngón tay và bước chân. */
 import * as THREE from 'three';
-import { dungNha } from './nha.js';
+import { dungNha } from './nha.js?v=2';
 import { luu, ghiLuu, vi, truVang, hienVang, VANG, svg, the, so, buzz } from './chung.js';
 
 const D = window.PhoDo, N = window.PhoNha, P = window.PhoDi, lam = (a, b, k) => a + (b - a) * k;
@@ -54,6 +54,6 @@ export function moNha({ toi, gfx, renderer, tieng, bao, cha, thoat, denNoi }) {
       if (!daRa && n.z > ban.cua.z && Math.abs(n.x) < ban.cua.x) { daRa = true; tieng('cua', .5); thoat(); }
     },
     lui() { if (o) { dong(); return true; } thoat(); return true; },
-    dong() { el.remove(); cuNha.add(toi.nhom); nha.scene.remove(vet); vet.material.map.dispose(); vet.material.dispose(); vet.geometry.dispose(); nha.huy(); Object.assign(toi.ng, { x: -4.7, z: -21.4, h: -.12, vx: 0, vz: 0 }); }
+    dong() { el.remove(); cuNha.add(toi.nhom); nha.scene.remove(vet); vet.material.map.dispose(); vet.material.dispose(); vet.geometry.dispose(); nha.huy(); const pho = window.PhoDi.BAN, cua = pho.noi.find(k => k.id === 'nha'); Object.assign(toi.ng, pho.hoangHon ? { x: cua.dung[0] + .5, z: cua.dung[1], h: 0 } : { x: -4.7, z: -21.4, h: -.12 }, { vx: 0, vz: 0 }); }
   };
 }

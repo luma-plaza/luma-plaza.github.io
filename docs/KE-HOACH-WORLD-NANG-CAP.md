@@ -1,6 +1,6 @@
 # LUMA World: kế hoạch nâng cấp
 
-Lập 24/12/2026 trên bản `lpz-v399`. **Trạng thái: Sếp duyệt 24/12 với hướng A Hoàng hôn và phố uốn cong. Góc phố mẫu của Đợt 1 đã chạy trên máy, chờ Sếp xem rồi mới nhân rộng.** Opus điều hành. Kế hoạch này xếp thứ tự và phân việc; chi tiết phố ở `KE-HOACH-PHO-2.md`, chia thư mục ở `KE-HOACH-CHIA-THU-MUC.md` (nhánh `chia-thu-muc`).
+Lập 24/12/2026 trên bản `lpz-v399`. **Trạng thái: Sếp duyệt 24/12 với hướng A Hoàng hôn và phố uốn cong. Đợt 1 đã nhân rộng ra cả phố, Sảnh và bảng nổi ở nhánh `pho-hoang-hon`, chưa lên trang thử.** Opus điều hành. Kế hoạch này xếp thứ tự và phân việc; chi tiết phố ở `KE-HOACH-PHO-2.md`, chia thư mục ở `KE-HOACH-CHIA-THU-MUC.md` (nhánh `chia-thu-muc`).
 
 ## Đích
 
@@ -82,8 +82,17 @@ Chỉ nâng chất: hình, tiếng, cảm giác tay, độ mượt. Không thêm
 
 Luật phiên phụ: tối đa **2 phiên cùng lúc**, không hai phiên sửa chung tệp, mỗi phiên một nhánh. Em tự soát mã và chạy lại bài kiểm trước khi gộp. Phiên phụ không được đưa gì lên mạng.
 
+## Đợt 1 đã nhân rộng (24/12, nhánh `pho-hoang-hon`)
+
+- **Phố**: bản Hoàng hôn là mặc định; `?cu` xem phố đêm cũ, `?moi` xem khối thô. Đủ 11 nơi, có thêm Nhà, Shop, Tiệm thời trang, SWIM, ROE, bến câu. Tiệm, tủ đồ, bến câu, nhà chạy như cũ. Mở game từ cửa nhà là Đợt 2.
+- **Sảnh 3D**: không nướng sáng lại; đổi gam trong `phong.js` (tường, cửa sổ, sàn, thảm) và bảng `HOANG` ở `do-vat.js`. **Sảnh 2D** dùng nền `world/img/bg-world.webp`.
+- **Màn chờ, bước qua cửa khách sạn**: tranh `world/sanh3d/img/mat-tien-2.webp`. Đổi tranh thì chạy `tools/lam_man_cho.py`.
+- **Bảng nổi, hộp hỏi, nhận thưởng**: `world/kit/hoang-hon.css`, chỉ World nạp nên Card không đổi. Trang mới của World phải nạp tệp này sau cùng.
+- **Còn ở nhánh phiên phụ**: nền chờ Blocks, Bonbon, Slice (`claude/nen-man-cho-338ffa`, đã commit) và chữ "Plaza", nút lùi (`claude/chu-world-12b099`, chưa xong).
+- **Chưa đổi**: tranh sáu thẻ game ở Sảnh 2D và ảnh trong Shop vẫn là tranh nền tối cũ.
+
 ## Góc phố mẫu (Đợt 1, nhánh `pho-hoang-hon`)
-- Mở `pho/index.html?hoanghon&fps`; không có `?hoanghon` thì phố cũ giữ nguyên. Điện thoại cùng Wi-Fi: `node tools/thu-dien-thoai.js "pho/index.html?hoanghon&fps"`.
+- Mở `pho/index.html?fps`; phố cũ ở `?cu`. Điện thoại cùng Wi-Fi: `node tools/thu-dien-thoai.js "pho/index.html?hoanghon&fps"`.
 - Mã: `world/pho/core/ban-3.js` (mặt bằng, hai mép `ranh`), `world/pho/game/canh-3.js` (cảnh). Kiểm: `node world/pho/selftest-ban-3.js`.
 - Số đo trên máy tính: 60 FPS, tới 43 lệnh vẽ, 135 nghìn tam giác. Chưa đo điện thoại thật.
 - Trong mẫu, tới cửa game chỉ báo tên, chưa vào game; khách sạn thì vào được nhưng tranh chuyển cảnh và Sảnh 3D còn tông đêm cũ. Chưa có Swim, Roe, Shop, tiệm thời trang, nhà, bến câu.

@@ -4,6 +4,8 @@
 
 ## Hiện tại (cập nhật 24/12/2026, sau khi lên thật v399, bởi Claude)
 
+- **ĐỌC TRƯỚC, nhánh `pho-hoang-hon` (cây `.claude/worktrees/pho-hoang-hon`, tách từ `chia-thu-muc` `6f2422e`)**: Đợt 1 của `docs/KE-HOACH-WORLD-NANG-CAP.md` xong trên máy: Phố, Sảnh 3D, Sảnh 2D, bảng nổi, chuyển cảnh theo tông Hoàng hôn. CHƯA lên trang thử, chưa thử điện thoại thật. Hai nhánh phiên phụ chưa gộp: `claude/nen-man-cho-338ffa` (nền chờ Blocks, Bonbon, Slice, đã commit), `claude/chu-world-12b099` (bỏ chữ Plaza, chưa commit). Đợt 2 chưa bắt đầu, chờ Sếp. `dem-nut-vang` báo lỗi `card-vang` vì bài thử cũ bấm ô Vàng đã bỏ ở Card.
+
 - **Mục tiêu**: tách thành hai app. **LUMA World** (13+, chỉ Vàng, không bài bạc) và **LUMA CARD** (18+, chỉ Chip, không phát hành ở Việt Nam). Sau này thêm thế giới khác theo tuổi (gồm dưới 13), mỗi thế giới một phong cách. Giữ màn dọc. Kế hoạch: `docs/KE-HOACH-TACH-APP.md`, `docs/KE-HOACH-LUMA-WORLD.md`; mục tiêu lớn: `docs/KE-HOACH-AAA.md`.
 - **Đang ở đâu**:
   - Trang thật và trang thử cùng là **`lpz-v399`, Card `lp-v191`** (Sếp duyệt lên thật 24/12). World: https://luma-plaza.github.io ; Card: https://luma-plaza.github.io/poker/index.html ; trang thử: https://luma-plaza-thu.haiduy2405.workers.dev . Máy chủ thật `09f1f503`, bản ngay trước `3a1b2c87`. Đã kiểm: 161 tệp đổi đều khớp, `THAT=1 node tools/thu-trang-thu.js` đạt.

@@ -61,7 +61,7 @@
         const dx = x - c[0], dz = z - c[1], m = r + c[2], d2 = dx * dx + dz * dz; if (d2 >= m * m) continue; cham = true;
         const d = Math.sqrt(d2) || 1e-6; x = c[0] + (d2 ? dx / d : 1) * m; z = c[1] + dz / d * m;
       }
-      if (ban.ranh) { const m = ban.ranh, u = kep((m[0][0] - z) / (m[0][0] - m[1][0]), 0, m.length - 1.001), i = u | 0, k = u - i, L = m[i][1] + (m[i + 1][1] - m[i][1]) * k + r, H = m[i][2] + (m[i + 1][2] - m[i][2]) * k - r; if (x < L - 1e-9 || x > H + 1e-9) { cham = true; x = kep(x, L, H); } }      // phố uốn cong: hai mép đường (ban-3.js)
+      if (ban.ranh && z <= ban.ranh[0][0]) { const m = ban.ranh, u = kep((m[0][0] - z) / (m[0][0] - m[1][0]), 0, m.length - 1.001), i = u | 0, k = u - i, L = m[i][1] + (m[i + 1][1] - m[i][1]) * k + r, H = m[i][2] + (m[i + 1][2] - m[i][2]) * k - r; if (x < L - 1e-9 || x > H + 1e-9) { cham = true; x = kep(x, L, H); } }      // phố uốn cong: hai mép đường (ban-3.js)
       x = kep(x, D.x0 + r, D.x1 - r); z = kep(z, D.z0 + r, D.z1 - r);
       if (!cham) break;
     }

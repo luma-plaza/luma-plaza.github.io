@@ -17,7 +17,7 @@ const SLOW = Number(Q.get('slow')) || 1;           // ?slow=6: làm chậm để
 const RW = 7.8, Z_BACK = -9.1, Z_FRONT = 9.0, CH = 9.0;                   // phòng rộng rãi hơn (7.8m) cho 9 khu thoáng đẹp
 const CAM_POS = new THREE.Vector3(0, 10.2, 12.6), CAM_LOOK = new THREE.Vector3(0, .5, -2.4), BASE_FOV = 57;
 const STATIONS = [
-  {id: 'pho',      name: 'PHỐ LUMA',           tag: 'Phố đêm · dạo chơi, câu cá',     live: true,  url: '../pho/index.html',    fx: 'town',  fade: '#140c2a', x: 0,     z: -1.7, to: [0, 9]},
+  {id: 'pho',      name: 'PHỐ LUMA',           tag: 'Dạo chơi, câu cá, mua đồ',     live: true,  url: '../pho/index.html',    fx: 'town',  fade: '#c79ae0', x: 0,     z: -1.7, to: [0, 9]},
   {id: 'reef',     name: 'LUMA REEF',          tag: 'Hồ cá VIP · săn biến dị',        live: true,  url: '../fish/index.html',   fx: 'glass', fade: '#2a9fd0', x: -2.55, z: -5.4, to: [.6, 9]},
   {id: 'blocks',   name: 'LUMA BLOCKS',        tag: 'Xếp hình kiếm Vàng',             live: true,  url: '../blocks/index.html', fx: 'screen',fade: '#6b2fc0', x: 2.55,  z: -5.4, to: [-.6, 9]},
   {id: 'runner',   name: 'LUMA SWIM',          tag: 'Bơi vô tận dưới nước · né lưới', live: true,  url: '../swim/index.html',   fx: 'dive',  fade: '#0b5f8a', x: 0,     z: -8.3, to: [0, 9]},
@@ -46,7 +46,7 @@ catch (e) { $('nogl').style.display = 'grid'; setTimeout(() => location.replace(
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0c0408);
+scene.background = new THREE.Color(0x8a5a8c);
 const camera = new THREE.PerspectiveCamera(BASE_FOV, .5, .1, 80);
 
 const M = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({color: c, roughness: .6, metalness: .1}, o));
@@ -382,7 +382,7 @@ const bakedBy = {};
     t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   });
   updateLoader();
-  const choTai = Promise.all([loadTex('./room/bake_shell.webp?v=91', 'tS'), CU ? null : import('./phong.js?v=12').catch(e => { console.warn('Không nạp được phong.js, dùng phòng cũ', e); return null; })]);      // tải song song với mô hình
+  const choTai = Promise.all([loadTex('./room/bake_shell.webp?v=91', 'tS'), CU ? null : import('./phong.js?v=13').catch(e => { console.warn('Không nạp được phong.js, dùng phòng cũ', e); return null; })]);      // tải song song với mô hình
   new GLTFLoader().load('./room/room.glb?v=91', gltf => {
     performance.mark('s3-glb'); ldState.glb = 1; updateLoader();
     choTai.then(async ([tS, mau]) => {

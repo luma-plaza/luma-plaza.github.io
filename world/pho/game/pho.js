@@ -5,14 +5,14 @@ import P from './loi.js';
 import { taoNguoi, DANG, GACCONG } from './nguoi.js';
 import { dungPho as phoDem, TRANH } from './canh.js';
 import { luu, prefs, hienVang, lsJ } from './chung.js';
-import { moTiem } from './tiem.js';
-import { moCau } from './cau-man.js';
-import { moNha } from './can-ho.js';
+import { moTiem } from './tiem.js?v=2';
+import { moCau } from './cau-man.js?v=2';
+import { moNha } from './can-ho.js?v=2';
 
 const $ = i => document.getElementById(i), Q = new URLSearchParams(location.search), wrap = $('wrap'), cv = $('cv'), DO = window.PhoDo;
 const calm = !!prefs().calm || matchMedia('(prefers-reduced-motion:reduce)').matches, gfx = Q.get('gfx') || LumaGfx.tier();
 let renderer; try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: gfx !== 'nhe', powerPreference: 'high-performance' }); } catch (e) { $('nogl').hidden = false; throw e; }
-const HH = !!P.BAN.hoangHon, dungPho = HH ? (await import('./canh-3.js?v=4')).dungPho : phoDem;        // góc mẫu Hoàng hôn (?hoanghon)
+const HH = !!P.BAN.hoangHon, dungPho = HH ? (await import('./canh-3.js?v=6')).dungPho : phoDem;        // phố Hoàng hôn; ?cu xem lại phố đêm
 renderer.toneMapping = HH ? THREE.NeutralToneMapping : THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = HH ? 1 : 1.2;
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(62, .46, .1, 320), pho = dungPho({ scene, renderer, gfx });
 
@@ -134,8 +134,8 @@ const moMan = lam => toiMan(async () => { phong = await lam(); document.body.cla
 function dongMan() { return toiMan(() => { huyDi(); phong.dong(); phong = null; dat(toi); cam.goc = toi.ng.h; cam.x = toi.ng.x; cam.z = toi.ng.z; document.body.classList.remove('phong'); $('vi').hidden = true; }); }
 function toiNoi(n) {
   toi.ng.h = Math.atan2(-(n.x - toi.ng.x), -(n.z - toi.ng.z));
-  if (P.BAN.moi) { if (n.id !== 'khachsan') bao(n.ten); return; }        // chặng 1: chỉ thử đi lại, chưa mở cửa
-  if (n.id === 'thoitrang') { tieng('cua', .5); moMan(() => moTiem(DUNG())); } else if (n.id === 'benho') moMan(() => moCau(DUNG())); else if (n.id === 'nha') { tieng('cua', .5); moMan(() => moNha({ ...DUNG(), renderer, denNoi })); } else if (n.id !== 'khachsan') bao('Sắp mở');
+  if (P.BAN.moi && !HH) { if (n.id !== 'khachsan') bao(n.ten); return; }        // chặng 1: chỉ thử đi lại, chưa mở cửa
+  if (n.id === 'thoitrang') { tieng('cua', .5); moMan(() => moTiem(DUNG())); } else if (n.id === 'benho') moMan(() => moCau(DUNG())); else if (n.id === 'nha') { tieng('cua', .5); moMan(() => moNha({ ...DUNG(), renderer, denNoi })); } else if (n.id !== 'khachsan') bao(HH ? n.ten : 'Sắp mở');
 }
 
 /* ---------- vòng lặp ---------- */

@@ -34,10 +34,13 @@ const CO = (() => { const b = new THREE.Color(VANG), he = c => { const a = new T
 export const vangCo = CO;
 
 /* ---------- kho gộp ---------- */
+/* Hướng Hoàng hôn (24/12): bệ và mặt sơn đen cũ đổi sang đá hồng kem, tím, ngọc lam. Đổi ở đây cho mọi món. */
+const HOANG = {0x14101c: 0xd79fb4, 0x1a1622: 0xb79ad6, 0x17141f: 0x23939c, 0x3a1026: 0xf6c3a4, 0x241026: 0xffe0c4, 0x1c0f33: 0x6a3fc4, 0x0c2438: 0x238c98, 0x1c120c: 0x5a3524, 0x07261a: 0x1f6a3c, 0x122a52: 0x238c98, 0x8e1230: 0xe8506a, 0x123a6b: 0x3f86d8, 0x0e5a44: 0x2fa08a, 0x8e1f3c: 0xe0586c};
 export function taoKho() {
   const ro = {}, cacDoan = [];
   const them = (vl, geo, k, mau = 0xffffff, mt = null, mau2 = null) => {       // mau2: đổ màu từ thấp (mau) lên cao (mau2)
     let bo = null; if (mau && mau.goc !== undefined) { bo = mau; mau = mau.goc; }
+    if (HOANG[mau] !== undefined) mau = HOANG[mau];
     geo.userData.bo = bo;
     if (!geo.index) geo.setIndex([...Array(geo.attributes.position.count).keys()]);
     for (const a of Object.keys(geo.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(a)) geo.deleteAttribute(a);
@@ -95,10 +98,10 @@ function ngoiSao(R, r, n = 5) { const s = new THREE.Shape(); for (let i = 0; i <
 export const PHO = {
   Y: .74, R: 1.52,
   nha: [
-    [0, -1.02, .6, .42, 1.12, 0x7a5c48],
-    [-.68, -.84, .42, .4, .84, 0x35508e], [.68, -.84, .42, .4, .72, 0x7a3050], [-1.13, -.36, .36, .36, .56, 0x23706a], [1.12, -.34, .36, .36, .9, 0x56368a],
-    [-.56, -.22, .42, .36, .66, 0x8a3a3a], [.56, -.2, .4, .36, .52, 0x2a5a86],
-    [-1.02, .66, .38, .32, .44, 0x8a5a30], [1.02, .66, .38, .32, .38, 0x2f6a4a], [-.55, .8, .4, .32, .34, 0x6a3a78], [.55, .82, .4, .32, .32, 0x9a4a40]
+    [0, -1.02, .6, .42, 1.12, 0xffd9b0],
+    [-.68, -.84, .42, .4, .84, 0x7ab8f0], [.68, -.84, .42, .4, .72, 0xff93b0], [-1.13, -.36, .36, .36, .56, 0x4fc4bc], [1.12, -.34, .36, .36, .9, 0xa98af0],
+    [-.56, -.22, .42, .36, .66, 0xff8a78], [.56, -.2, .4, .36, .52, 0x74c2ec],
+    [-1.02, .66, .38, .32, .44, 0xffc070], [1.02, .66, .38, .32, .38, 0x86cf8a], [-.55, .8, .4, .32, .34, 0xd09af0], [.55, .82, .4, .32, .32, 0xffa08a]
   ],
   den: [[-.27, 1.28], [.27, 1.28], [-.27, .62], [.27, .62], [-.27, -.04], [.27, -.04], [-.27, -.62], [.27, -.62], [-.86, .5], [.86, .5], [-.84, .06], [.84, .06]],
   cay: [[-.5, 1.22], [.5, 1.22], [-.86, 1.06], [.86, 1.06], [-1.28, .12], [1.28, .12], [-1.0, -.9], [1.0, -.9], [-.34, -.66], [.34, -.66]]
@@ -107,7 +110,7 @@ export const PHO = {
 /* ---------- từng khu: A(vật liệu, khối, màu, màu trên) đã gắn sẵn vị trí khu ---------- */
 export const DUNG = {
   pho(A) {
-    const Y = PHO.Y, da = doi(0x4a1220, 0x062a21, 0x061848, 0x14100d);
+    const Y = PHO.Y, da = doi(0xd9627a, 0x062a21, 0x061848, 0x14100d);
     A('go', tien([[0, 0], [.96, 0], [1.0, .08], [.7, .15], [.46, .28], [.52, .46], [1.3, .52], [1.76, .57], [1.86, .62]], 56));      // chân gỗ tiện và mặt bệ tròn
     A('da', tien([[1.86, .62], [1.9, .65], [1.9, .71], [1.86, .735]], 64), da);
     for (const [R, r, y] of [[1.0, .022, .085], [.5, .02, .46], [1.86, .016, .625], [1.83, .04, .735], [PHO.R, .016, .752]]) A('vang', vong(R, r, y, 64));
@@ -164,7 +167,7 @@ export const DUNG = {
     A('vang', tru(.045, .06, 1.8, 0, .95, -.02, 16)); A('vang', cau(.09, 0, 1.15, -.02)); A('bong', tien([[0, 0], [.42, 0], [.42, .05], [.3, .09], [.1, .16], [0, .16]], 36), 0x14101c); A('vang', vong(.42, .016, .055, 36));
   },
   friends(A, rd) {
-    const M1 = doi(0x5b1230, 0x07362a, 0x072a80, 0x99968f), M2 = doi(0x701a3e, 0x0b4636, 0x0a3596, 0xb0ada6);
+    const M1 = doi(0xc8506e, 0x07362a, 0x072a80, 0x99968f), M2 = doi(0xe0738a, 0x0b4636, 0x0a3596, 0xb0ada6);
     A('da', hop(2.3, .26, .95, .06, 0, .27, 0), M1); for (let i = -1; i <= 1; i++) A('da', hop(.64, .2, .8, .07, i * .645, .5, .07, 3), M2);
     A('da', hop(2.3, .74, .24, .09, 0, .74, -.42, 3), M1); A('da', new THREE.CylinderGeometry(.135, .135, 2.34, 18).rotateZ(Math.PI / 2).translate(0, 1.08, -.46), M2);
     for (const x of [-1.12, 1.12]) { A('da', hop(.24, .56, .98, .08, x, .44, 0, 3), M1); A('da', new THREE.CylinderGeometry(.15, .15, .98, 18).rotateX(Math.PI / 2).translate(x, .74, .0), M2); A('vang', new THREE.TorusGeometry(.1, .012, 6, 24).translate(x, .74, .495), CO); A('vang', cau(.028, x, .74, .495, 10), CO); }

@@ -495,7 +495,7 @@ LpLang.add({
   // sanh3d/sanh3d.js
   "PHỐ LUMA": "LUMA STREET",
   "DẠO PHỐ": "STROLL",
-  "Phố đêm · dạo chơi, câu cá": "Night streets · stroll and fish",
+  "Dạo chơi, câu cá, mua đồ": "Stroll, fish, shop for outfits",
   "Đang lên đèn thành phố…": "Lighting up the city…",
   "Mẹo: Vàng chung LUMA World kiếm từ Điểm danh, Blocks, Swim và Reef.": "Tip: LUMA World Gold comes from Check-in, Blocks, Swim and Reef.",
   "Mở Cài đặt và đăng nhập tài khoản Google để bảo vệ toàn bộ dữ liệu game (Vàng, cá, kỷ lục) không bị mất khi đổi máy hay xóa trình duyệt.": "Open Settings and sign in with Google to keep all your game data (Gold, fish, records) safe when you switch devices or clear your browser.",

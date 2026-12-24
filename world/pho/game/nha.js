@@ -299,7 +299,7 @@ function ca(B, x, y, z, mau, k) {
 
 /* ================= phòng ================= */
 function dungPhong(B) {
-  const tuong = tron01(0x74549e, 0x45306e, (x, y) => y / 3.4), lot = 0x4a3272, H = 3.4;
+  const tuong = tron01(0xf0b8b0, 0xd9a0c4, (x, y) => y / 3.4), lot = 0xb87fa8, H = 3.4;
   /* hai tường bên: chỉ có mặt trong */
   for (const s of [-1, 1]) {
     B.them('da', new THREE.PlaneGeometry(9, H, 1, 4).rotateY(-s * Math.PI / 2), tuong, s * 4, H / 2, 0);
@@ -313,13 +313,13 @@ function dungPhong(B) {
   }
   /* tường cửa sổ */
   for (const s of [-1, 1]) { B.hop('da', tuong, s * 3.45, 0, -4.56, 1.1, H, .12); B.hop('vang', VANG, s * 3.45, H - .12, -4.49, 1.1, .08, .02); for (const d of [-.3, 0, .3]) B.hop('vang', VANG, s * (3.55 + d * .7), 1.0, -4.49, .025, 1.9 - Math.abs(d), .015); }
-  B.hop('da', 0x45306e, 0, 2.9, -4.56, 5.8, H - 2.9, .12); B.hop('da', lot, 0, 0, -4.56, 5.8, .34, .12); B.hop('vang', VANG, 0, H - .12, -4.49, 5.8, .08, .02);
+  B.hop('da', 0xd9a0c4, 0, 2.9, -4.56, 5.8, H - 2.9, .12); B.hop('da', lot, 0, 0, -4.56, 5.8, .34, .12); B.hop('vang', VANG, 0, H - .12, -4.49, 5.8, .08, .02);
   B.hop('vang', VANG, 0, .32, -4.49, 5.86, .06, .1); B.hop('vang', VANG, 0, 2.87, -4.5, 5.86, .07, .08); B.hop('vang', VANG, 0, 2.34, -4.52, 5.7, .03, .03);
   for (let i = 0; i <= 4; i++) B.hop('vang', VANG, -2.8 + i * 1.4, .36, -4.52, i % 4 ? .035 : .07, 2.53, .05);
   for (let i = 0; i < 4; i++) { const x = -2.1 + i * 1.4; for (let k = -3; k <= 3; k++) { const a = k * .36; B.hop('vang', VANG, x + Math.sin(a) * .22, 2.36 + Math.cos(a) * .22 - .21, -4.53, .018, .42, .014, 0, 0, -a); } B.mat('vang', VANG, x, 2.37, -4.515, .09, 0, Math.PI); B.them('vang', new THREE.CircleGeometry(.09, 12, 0, Math.PI), VANG, x, 2.37, -4.505); }
   for (let i = 0; i <= 28; i++) B.hop('vang', VANG, -2.8 + i * .2, .1, -4.85, .018, .62, .018); B.hop('vang', VANG, 0, .72, -4.85, 5.7, .04, .05);           // lan can ngoài cửa
   /* rèm đỏ rượu */
-  const rem = tron01(0x4c0a1e, 0x96183a, (x, y) => y / 3);
+  const rem = tron01(0xb83a4c, 0xf07a78, (x, y) => y / 3);
   for (const s of [-1, 1]) { for (let i = 0; i < 4; i++) { const x = s * (2.72 + i * .14); B.tru('da', rem, x, .03, -4.36 + (i % 2) * .04, .105, .075, .95, 10); B.tru('da', rem, x, .98, -4.36 + (i % 2) * .04, .06, .09, 1.98, 10); } B.hop('vang', VANG, s * 2.93, .96, -4.3, .62, .07, .14, .03); B.cau('vang', VANG, s * 2.65, .9, -4.22, .055); }
   B.hop('vang', VANG, 0, 2.99, -4.33, 6.5, .06, .06); for (const s of [-1, 1]) B.cau('vang', VANG, s * 3.28, 3.02, -4.33, .08);
   /* tủ thấp cố định dưới tranh */
@@ -332,8 +332,8 @@ function dungPhong(B) {
     B.cau('ruc', 0xffd890, x, .76, z + .65, .075); B.sang(x + .1, .78, z + .65, .8, 0xffb050, .6); B.bongDo(x + .05, z, .75, d + .2); }
   /* ngưỡng cửa, thảm chùi chân, hành lang ngoài cửa */
   B.hop('vang', VANG, 0, 0, 4.5, 8, .02, .07);
-  B.them('da', new THREE.PlaneGeometry(1.5, .7).rotateX(-Math.PI / 2), 0x8a1430, 0, .008, 4.02); for (const z of [3.73, 4.31]) B.them('da', new THREE.PlaneGeometry(1.36, .035).rotateX(-Math.PI / 2), VANG, 0, .011, z);
-  B.them('da', new THREE.PlaneGeometry(9, 3.5).rotateX(-Math.PI / 2), 0x171028, 0, -.002, 6.25);
+  B.them('da', new THREE.PlaneGeometry(1.5, .7).rotateX(-Math.PI / 2), 0xd9525f, 0, .008, 4.02); for (const z of [3.73, 4.31]) B.them('da', new THREE.PlaneGeometry(1.36, .035).rotateX(-Math.PI / 2), VANG, 0, .011, z);
+  B.them('da', new THREE.PlaneGeometry(9, 3.5).rotateX(-Math.PI / 2), 0x8a5a8c, 0, -.002, 6.25);
   B.vetSang(0, -3.2, 5.5, 0x6070e0, .2); B.vetSang(.2, .4, 5.6, 0xffa050, .08);
 }
 
@@ -342,17 +342,17 @@ function sanGo() {
   let h = 5; const r = () => (h = (h * 16807) % 2147483647) / 2147483647;
   return ve(512, 576, (c, w, H) => {
     const n = 22, bw = w / n;
-    for (let i = 0; i < n; i++) { let y = -r() * 200; while (y < H) { const L = 80 + r() * 110; c.fillStyle = `hsl(${18 + r() * 7},${36 + r() * 8}%,${24 + r() * 5}%)`; c.fillRect(i * bw, y, bw, L); c.strokeStyle = 'rgba(255,205,150,.09)'; c.lineWidth = 1; for (let k = 0; k < 4; k++) { const x = i * bw + 3 + r() * (bw - 6); c.beginPath(); c.moveTo(x, y + 4); c.quadraticCurveTo(x + (r() - .5) * 8, y + L / 2, x + (r() - .5) * 5, y + L - 4); c.stroke(); } c.fillStyle = 'rgba(20,6,10,.55)'; c.fillRect(i * bw, y, bw, 2); y += L; } c.fillStyle = 'rgba(20,6,10,.5)'; c.fillRect(i * bw, 0, 1.5, H); }
+    for (let i = 0; i < n; i++) { let y = -r() * 200; while (y < H) { const L = 80 + r() * 110; c.fillStyle = `hsl(${18 + r() * 7},${36 + r() * 8}%,${44 + r() * 6}%)`; c.fillRect(i * bw, y, bw, L); c.strokeStyle = 'rgba(255,205,150,.09)'; c.lineWidth = 1; for (let k = 0; k < 4; k++) { const x = i * bw + 3 + r() * (bw - 6); c.beginPath(); c.moveTo(x, y + 4); c.quadraticCurveTo(x + (r() - .5) * 8, y + L / 2, x + (r() - .5) * 5, y + L - 4); c.stroke(); } c.fillStyle = 'rgba(90,40,30,.45)'; c.fillRect(i * bw, y, bw, 2); y += L; } c.fillStyle = 'rgba(20,6,10,.5)'; c.fillRect(i * bw, 0, 1.5, H); }
   });
 }
 function thanhPho(diem) {
   let h = 29; const r = () => (h = (h * 16807) % 2147483647) / 2147483647;
   const W = 10, Ht = 4.8, Y0 = -1.6, Z = -6.1;
   return { W, Ht, Y0, Z, t: ve(1024, 448, (c, w, H) => {
-    const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0a0830'); g.addColorStop(.22, '#2a1660'); g.addColorStop(.45, '#8a3270'); g.addColorStop(.6, '#d8686a'); g.addColorStop(1, '#2a1038'); c.fillStyle = g; c.fillRect(0, 0, w, H);
-    for (let i = 0; i < 220; i++) { c.globalAlpha = .3 + r() * .7; c.fillStyle = r() < .2 ? '#ffe2b0' : '#e8ecff'; const s = r() < .1 ? 3 : 1.6; c.fillRect(r() * w, r() * H * .3, s, s); } c.globalAlpha = 1;
-    const mx = w * .64, my = H * .17, mg = c.createRadialGradient(mx, my, 20, mx, my, 95); mg.addColorStop(0, 'rgba(255,236,200,.55)'); mg.addColorStop(1, 'rgba(255,236,200,0)'); c.fillStyle = mg; c.fillRect(mx - 100, my - 100, 200, 200); c.fillStyle = '#fff0cc'; c.beginPath(); c.arc(mx, my, 30, 0, 7); c.fill();
-    for (const [mau, cao, rong, sang, chan] of [['#3a2072', .3, 46, .28, .58], ['#22124e', .26, 62, .45, .66], ['#100a2e', .17, 80, .55, .73]]) {
+    const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#7f8fd8'); g.addColorStop(.22, '#b59ae6'); g.addColorStop(.42, '#f59ac0'); g.addColorStop(.6, '#ffc08a'); g.addColorStop(1, '#c78ac0'); c.fillStyle = g; c.fillRect(0, 0, w, H);
+    for (let i = 0; i < 220; i++) { c.globalAlpha = .05 + r() * .22; c.fillStyle = r() < .2 ? '#ffe2b0' : '#e8ecff'; const s = r() < .1 ? 3 : 1.6; c.fillRect(r() * w, r() * H * .3, s, s); } c.globalAlpha = 1;
+    const mx = w * .64, my = H * .36, mg = c.createRadialGradient(mx, my, 20, mx, my, 95); mg.addColorStop(0, 'rgba(255,244,214,.95)'); mg.addColorStop(1, 'rgba(255,236,200,0)'); c.fillStyle = mg; c.fillRect(mx - 100, my - 100, 200, 200); c.fillStyle = '#fff0cc'; c.beginPath(); c.arc(mx, my, 30, 0, 7); c.fill();
+    for (const [mau, cao, rong, sang, chan] of [['#c9a0dc', .3, 46, .2, .6], ['#a87cc8', .26, 62, .34, .68], ['#8458a8', .17, 80, .45, .75]]) {
       let x = -10; while (x < w) { const b = rong * (.6 + r() * .8), cc = H * cao * (.45 + r() * .8), y = H * chan - cc; c.fillStyle = mau; c.fillRect(x, y, b, H - y);
         if (r() < .45) { c.fillRect(x + b * .2, y - 14, b * .6, 16); c.fillRect(x + b * .36, y - 26, b * .28, 14); c.fillRect(x + b * .48, y - 48, 3, 24); c.fillStyle = '#e8b050'; c.fillRect(x + b * .2, y - 15, b * .6, 2); if (diem && r() < .5) diem.push([(x + b * .5) / w, (y - 48) / H]); }
         for (let i = x + 6; i < x + b - 7; i += 11) for (let j = y + 8; j < H - 6; j += 13) if (r() < sang) { c.fillStyle = r() < .72 ? '#ffc66e' : r() < .5 ? '#9fd0ff' : '#ff8fb8'; c.fillRect(i, j, 5, 6); if (diem && r() < .02) diem.push([(i + 2) / w, (j + 3) / H]); }
@@ -363,7 +363,7 @@ function thanhPho(diem) {
 }
 
 export function dungNha({ renderer, gfx } = {}) {
-  const nhe = gfx === 'nhe', scene = new THREE.Scene(); scene.background = new THREE.Color(0x0b0718);
+  const nhe = gfx === 'nhe', scene = new THREE.Scene(); scene.background = new THREE.Color(0x8a5a8c);
 
   const troi = new THREE.HemisphereLight(0xfff0e0, 0x553a6a, nhe ? 2.5 : 1.9); scene.add(troi);
   const tren = new THREE.DirectionalLight(0xffdcb0, 1.35); tren.position.set(1.5, 7, 6); scene.add(tren);
