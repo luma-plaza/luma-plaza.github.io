@@ -224,9 +224,9 @@ def _():
 @mon('ao-len', tay='ban-tay')                        # len cổ lọ, hai sọc ngực
 def _():
     van = lambda p: .0016 * np.cos(np.arctan2(p[:, 0], p[:, 2]) * 34)
-    ao = lambda p: ong_ao(p, .021, (.061, .057, .051), .555, .012, .88); soc = lambda y0: (lambda p: tam_ao(p, ao, .0028, np.abs(p[:, 1] - y0) - .011, .002)); cl = lambda p: vong_co(p, .06, .955, 1.02, .011, .12) - van(p); gau = lambda p: dai_gau(p, .023, .54, .572, .012) - van(p); ct = lambda p: co_tay(p, .044, .157); c = che_cung(ao); C = lambda *a, **k: L(*a, che=c, **k)
+    ao = lambda p: ong_ao(p, .021, (.061, .057, .051), .555, .012, .88); soc = lambda y0: (lambda p: tam_ao(p, ao, .0028, np.abs(p[:, 1] - y0) - .011, .002)); cl = lambda p: vong_co(p, .06, .955, 1.02, .011, .12) - van(p); gau = lambda p: dai_gau(p, .024, .538, .574, .012); ct = lambda p: co_tay(p, .044, .157); c = che_cung(ao); C = lambda *a, **k: L(*a, che=c, **k)
     gh = lambda f: (lambda p: np.maximum(f(p), np.abs(p[:, 0]) - .118))
-    return [L('chinh', ao, *dx(.36, .5, 1.0, -.15, .15), 1900, W_AO, .0045, vuong=True), C('nhan', gh(soc(.862)), *dx(.14, .84, .89, -.15, .15), 300, W_AO, vox=.0034), C('phu', gh(soc(.828)), *dx(.14, .81, .85, -.15, .15), 300, W_AO, vox=.0034), C('chinh', cl, *dx(.1, .93, 1.04, -.1, .12), 700, W_AO, vox=.0034), C('chinh2', gau, *dx(.17, .52, .59, -.15, .15), 400, W_AO, vox=.0036), C('chinh2', ct, *dx(.36, .56, .72, -.08, .08), 300, w_tay, vox=.0034)]
+    return [L('chinh', ao, *dx(.36, .5, 1.0, -.15, .15), 1900, W_AO, .0045, vuong=True), C('nhan', gh(soc(.862)), *dx(.14, .84, .89, -.15, .15), 300, W_AO, vox=.0034), C('phu', gh(soc(.828)), *dx(.14, .81, .85, -.15, .15), 300, W_AO, vox=.0034), C('chinh', cl, *dx(.1, .93, 1.04, -.1, .12), 700, W_AO, vox=.0034), C('chinh2', gau, *dx(.17, .52, .59, -.15, .15), 560, W_AO, vox=.003), C('chinh2', ct, *dx(.36, .56, .72, -.08, .08), 300, w_tay, vox=.0034)]
 @mon('ao-dai', tay='ban-tay', vay=True, chung=.03)
 def _():
     ao = lambda p: tru(giao(hop(than(p) - .010, tay_ao(p, (.05, .044, .042), .97), .025), .66 - p[:, 1], .006), non(p, (0, .985, .012), (0, 1.2, .012), .055, .055), .008)

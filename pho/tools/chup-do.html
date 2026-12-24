@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><title>Chụp ảnh món đồ</title>
+<!-- Trang cho pho/tools/chup-do.js: vẽ từng món của core/do.js vào một tấm ảnh chung, ô 160 px, 8 ô một hàng, theo đúng thứ tự PhoDo.MON -->
+<script type="importmap">{"imports":{"three":"../../vendor/three.module.min.js"}}</script><script src="../core/di.js"></script><script src="../core/nha.js"></script><script src="../core/do.js"></script>
+<script type="module">
+import * as THREE from 'three'; import { taoNguoi } from '../game/nguoi.js';
+const O = 160, COT = 8, D = window.PhoDo, r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setPixelRatio(1); r.setSize(O * 2, O * 2); r.setClearColor(0, 0); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.25;
+const s = new THREE.Scene(); s.add(new THREE.HemisphereLight(0xe8e2ff, 0x8a6450, 2.6)); const a = new THREE.DirectionalLight(0xffffff, 1.9); a.position.set(-4, 7, 8); s.add(a);
+/* góc xoay từng ô (độ), màu mẫu */
+const GOC = { mat: 0, toc: -24, ao: 0, quan: 0, giay: -52, kem: -18 }, AO = { 'ao-thun': 4, 'ao-len': 0, hoodie: 5, khoac: 2, vest: 1, 'ao-dai': 0, dam: 2 }, QUAN = { jean: 0, 'quan-ngan': 3, 'quan-au': 1, 'vay-xep': 5 }, GIAY = { sneaker: 0, 'giay-tay': 2, 'cao-got': 3, bot: 1 };
+window.chup = async () => {
+  const c = document.createElement('canvas'); c.width = O * COT; c.height = O * Math.ceil(D.MON.length / COT); const g = c.getContext('2d');
+  for (let i = 0; i < D.MON.length; i++) {
+    const m = D.MON[i]; let mac = D.macDinh(); if (m.o === 'mat') { mac.mat = m.id; mac.toc = m.id === 'nu' ? 'toc-bob' : 'toc-ngan'; } else mac = D.chon(mac, m.id); mac.mAo = AO[m.id] || 0; mac.mQuan = QUAN[m.id] || 0; mac.mGiay = GIAY[m.id] || 0; mac.mKem = m.id === 'kinh' ? 3 : 0;
+    const d = D.dang(mac); d.chi = m.o === 'mat' ? ['dau', d.toc] : m.o === 'toc' ? ['dau', m.id] : [m.id];
+    const n = taoNguoi(d, { net: 512 }); await n.xong; n.nhom.rotation.y = Math.PI + (GOC[m.o] || 0) * Math.PI / 180; s.add(n.nhom); n.nhom.updateMatrixWorld(true);
+    const p = n.nhom.children.find(o => o.isSkinnedMesh).geometry.attributes.position, v = new THREE.Vector3(), b = new THREE.Box3(); for (let k = 0; k < p.count; k++) b.expandByPoint(v.fromBufferAttribute(p, k).applyMatrix4(n.nhom.matrixWorld));
+    const t = b.getCenter(new THREE.Vector3()), k = b.getSize(new THREE.Vector3()), R = Math.max(k.x, k.y) * .53, cam = new THREE.OrthographicCamera(-R, R, R, -R, .1, 20), cao = m.o === 'giay' ? 2.2 : .6; cam.position.set(t.x, t.y + cao, t.z + 6); cam.lookAt(t); if (m.o === 'mat') { cam.zoom = 1.25; cam.updateProjectionMatrix(); }
+    r.render(s, cam); g.imageSmoothingQuality = 'high'; g.drawImage(r.domElement, i % COT * O, (i / COT | 0) * O, O, O); s.remove(n.nhom); n.bo();
+  }
+  return c.toDataURL('image/webp', .86);
+};
+window.SAN = 1;
+</script>

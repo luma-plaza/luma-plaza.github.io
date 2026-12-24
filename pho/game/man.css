@@ -1,0 +1,22 @@
+/* PHỐ LUMA — các màn mở trong phố: tiệm thời trang, bày nhà, câu cá. Luật chung: chữ nổi, không khung, mỗi màn một nút vàng. */
+.vg{display:inline-block;width:1.25em;height:1.25em;background:url(../../img/gold.webp) center/contain no-repeat;vertical-align:-.28em}
+#vi{display:flex;align-items:center;gap:5px;height:52px;padding:0 4px;font:800 17px/1 "Be Vietnam Pro",system-ui,sans-serif;color:#ffe9b0;text-shadow:0 1px 3px #000,0 0 10px #000;font-variant-numeric:tabular-nums}#vi .vg{width:26px;height:26px}#vi[hidden]{display:none}
+#manDen{position:absolute;inset:0;background:#070414;opacity:0;pointer-events:none;transition:opacity .22s}#manDen.on{opacity:1;pointer-events:auto}
+#lopMan{position:absolute;inset:0;pointer-events:none}
+.tiem{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0 0 calc(env(safe-area-inset-bottom) + 6px);opacity:0;transition:opacity .25s;background:linear-gradient(0deg,rgba(9,4,20,.96) 170px,rgba(9,4,20,.78) 250px,transparent 350px)}.tiem.on{opacity:1}.tiem>*{pointer-events:auto}
+.tXoay{position:absolute;left:0;right:0;top:60px;bottom:260px;touch-action:none}
+.tMon{position:relative;display:flex;gap:2px;overflow-x:auto;overscroll-behavior:contain;scrollbar-width:none;padding:0 12px;min-height:102px;touch-action:pan-x}.tMon::-webkit-scrollbar{display:none}
+#wrap .tMon button{flex:none;width:84px;min-width:0;min-height:0;padding:0 0 2px;border:0;border-radius:0;background:none!important;box-shadow:none!important;color:#e9dcff;scroll-snap-align:center}.tMon button:first-child{margin-left:auto}.tMon button:last-child{margin-right:auto}
+.tMon i:not(.vg){display:block;width:74px;height:74px;margin:2px auto 0;background:url(../img/do.webp?v=1) 0 0/800% 400% no-repeat;opacity:.94;transform:scale(.88);transition:transform .18s,opacity .18s;filter:drop-shadow(0 3px 5px rgba(0,0,0,.6))}.tMon .on i:not(.vg){opacity:1;transform:scale(1.06);filter:drop-shadow(0 0 9px rgba(255,214,120,.75))}
+.tMon small{display:block;height:18px;font:800 14px/18px "Be Vietnam Pro",system-ui,sans-serif;color:#ffe3a0}.tMon small .vg{margin-right:3px}
+.tTrong{margin:auto;padding:0 20px;text-align:center;font-size:15px;line-height:1.5;color:#e9dcff}
+.tTen{margin:0;min-height:22px;padding:0 16px;text-align:center;font:700 15px/22px "Be Vietnam Pro",system-ui,sans-serif;color:#fff3d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tMau{display:flex;justify-content:center;min-height:44px}
+#wrap .tMau button{width:44px;height:44px;min-width:0;min-height:0;padding:0;border:0;background:none!important;box-shadow:none!important;display:grid;place-items:center;border-radius:0}.tMau i{width:24px;height:24px;border-radius:50%;box-shadow:0 0 0 1.500px rgba(255,255,255,.35),0 2px 5px rgba(0,0,0,.6);transition:transform .16s}.tMau .on i{transform:scale(1.2);box-shadow:0 0 0 2px #140a24,0 0 0 4px #ffd776}
+.tMua{align-self:center;display:flex;align-items:center;justify-content:center;gap:7px;min-width:210px;min-height:48px;margin:4px 0 2px;font:800 17px/1 "Be Vietnam Pro",system-ui,sans-serif}.tMua.an{visibility:hidden}
+.tLoai{display:flex;justify-content:space-around;padding:0 6px}
+#wrap .tLoai button{width:54px;height:50px;min-width:0;min-height:0;padding:0;border:0;border-radius:0;background:none!important;box-shadow:none!important;color:#b9a9dc;display:grid;place-items:center;position:relative;transition:color .15s}.tLoai svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.900;stroke-linecap:round;stroke-linejoin:round}
+#wrap .tLoai .on{color:#ffe3a0}
+body.phong #goc,body.phong #nhan,body.phong #can,body.phong #goiy,html body.phong #wrap #thang{display:none!important}
+body.phong #vien{opacity:.55}
+@media (max-height:680px){.tMon{min-height:90px}.tMon i:not(.vg){width:62px;height:62px}.tMua{min-height:44px}}

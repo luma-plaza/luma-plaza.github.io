@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#0a0720"><meta name="robots" content="noindex">
 <title>Phố LUMA</title>
 <script src="../kit/i18n.js?v=7"></script><script src="../kit/hold-tip.js?v=18"></script><script src="../kit/lang/en-chung.js?v=45"></script><script src="lang/en.js?v=1"></script>
-<link rel="stylesheet" href="../kit/kit.css?v=98">
-<script src="../kit/gfx.js?v=1"></script><script src="../kit/cao.js?v=1"></script>
+<link rel="stylesheet" href="../kit/kit.css?v=98"><link rel="stylesheet" href="../kit/aaa.css?v=174"><link rel="stylesheet" href="../kit/look.css?v=4"><link rel="stylesheet" href="game/man.css?v=1">
+<script src="../kit/gfx.js?v=1"></script><script src="../kit/scene.js?v=7"></script><script src="../kit/look.js?v=1"></script><script src="../kit/back.js?v=13"></script><script src="../kit/confirm.js?v=13"></script><script src="../kit/goldfx.js?v=3"></script><script src="../kit/cao.js?v=1"></script>
 <script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>
 <style>
   html,body{margin:0;padding:0!important;height:100%;background:#070414;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;font-family:"Be Vietnam Pro",system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
@@ -46,20 +46,22 @@
   <div id="nhan" class="hud"></div>
   <div id="dau" class="hud">
     <button id="ve" aria-label="Quay lại"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
+    <span id="vi" hidden><i class="vg"></i><b id="goldNum">0</b></span>
     <button id="thang" aria-label="Vào thẳng khách sạn"><svg viewBox="0 0 24 24"><path d="M5 21V8.5C5 5 8 3 12 3s7 2 7 5.500V21M3 21h18M12 8v13M9.700 13.500v2M14.300 13.500v2"/></svg></button>
   </div>
   <div id="goc" class="hud">
-    <button id="doiDo" aria-label="Đổi trang phục"><svg viewBox="0 0 24 24"><path d="M12 9V7.700a2.300 2.300 0 1 0-2.300-2.300M12 9l9 6.500c1 .8.500 2.500-.9 2.500H3.900c-1.400 0-1.900-1.700-.9-2.500z"/></svg></button>
+    <button id="doiDo" aria-label="Tủ đồ"><svg viewBox="0 0 24 24"><path d="M12 9V7.700a2.300 2.300 0 1 0-2.300-2.300M12 9l9 6.500c1 .8.500 2.500-.9 2.500H3.900c-1.400 0-1.900-1.700-.9-2.500z"/></svg></button>
     <button id="vayTay" aria-label="Vẫy tay chào"><svg viewBox="0 0 24 24"><path d="M8 13V5.500a1.500 1.500 0 0 1 3 0V11V4a1.500 1.500 0 0 1 3 0v7V5.500a1.500 1.500 0 0 1 3 0V14c0 4-2 7-5.500 7-3 0-4.500-1.500-6-4l-2-3.500a1.500 1.500 0 0 1 2.500-1.600z"/><path d="M19.500 3.500c1 .8 1.700 1.900 2 3.200M4.500 3.500c-1 .8-1.700 1.900-2 3.200"/></svg></button>
   </div>
   <div id="can" class="hud"><div id="num"></div></div>
   <div id="goiy" class="hud"><i></i>Kéo để đi, chạm để tới</div>
+  <div id="lopMan"></div><div id="manDen"></div>
   <div id="bao" role="status"></div><div id="fps"></div>
   <div id="cuaVao" aria-hidden="true"><div class="tr"></div><div class="de"></div></div>
   <div id="cho"><img src="../img/logo-plaza.webp" width="720" height="163" alt="LUMA PLAZA"></div>
   <div id="nogl" hidden><div>Máy này chưa hỗ trợ 3D (WebGL2).<br><a href="../index.html">Về LUMA Plaza</a></div></div>
 </div>
-<script src="core/di.js?v=1"></script><script src="audio/tieng.js?v=1"></script>
+<script src="core/di.js?v=1"></script><script src="core/nha.js?v=1"></script><script src="core/do.js?v=1"></script><script src="audio/tieng.js?v=1"></script>
 <script type="module" src="game/pho.js?v=1"></script>
 </body>
 </html>

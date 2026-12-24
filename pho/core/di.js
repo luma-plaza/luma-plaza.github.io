@@ -24,7 +24,7 @@
     /* noi: chỗ đến được bằng một chạm. dung = điểm đứng, cua = khoảng cách tính là đã vào */
     noi: [
       { id: 'khachsan', ten: 'LUMA Plaza', x: 0, z: -34, dung: [0, -33.2], cao: 7.6, mo: true },
-      { id: 'thoitrang', ten: 'Tiệm thời trang', x: -7.5, z: 9, dung: [-6.6, 8.4], cao: 4.7 },
+      { id: 'thoitrang', ten: 'Tiệm thời trang', x: -7.5, z: 9, dung: [-6.6, 8.4], cao: 4.7, mo: true },
       { id: 'benho', ten: 'Bến câu đêm', x: 7.5, z: -1, dung: [6.6, -1], cao: 4.7 },
       { id: 'nha', ten: 'Nhà của bạn', x: -10.4, z: -21.5, dung: [-9.4, -21.5], cao: 4.7 }
     ],

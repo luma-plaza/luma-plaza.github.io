@@ -21,7 +21,7 @@ export const GACCONG = { id: 'gac-cong', mat: 'nam', toc: 'toc-ngan', ao: 'vest'
 /* ---------- món: tải một lần, dùng chung ---------- */
 const kho = new Map(), GOC = new URL('../nguoi/', import.meta.url);
 function tai(ten) {
-  if (!kho.has(ten)) kho.set(ten, fetch(new URL(ten + '.bin?v=2', GOC)).then(r => { if (!r.ok) throw new Error(ten); return r.arrayBuffer(); }).then(b => {
+  if (!kho.has(ten)) kho.set(ten, fetch(new URL(ten + '.bin?v=3', GOC)).then(r => { if (!r.ok) throw new Error(ten); return r.arrayBuffer(); }).then(b => {
     const n0 = new DataView(b).getUint32(0, true), d = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n0))), n = d.n; let o = 4 + n0; const lay = (K, k) => { const a = new K(b, o, k); o += a.byteLength; return a; };
     d.pos = lay(Int16Array, n * 3); o = (o + 3) & ~3; o += 0; d.nor = lay(Int8Array, n * 4); d.mau = lay(Uint8Array, n * 4); d.xi = lay(Uint8Array, n * 4); d.xw = lay(Uint8Array, n * 4); d.idx = lay(Uint16Array, d.t * 3); return d;
   }).catch(e => { kho.delete(ten); throw e; }));
@@ -29,14 +29,19 @@ function tai(ten) {
 }
 const C = new THREE.Color(), dam = (m, k) => C.set(m).multiplyScalar(k).getHex(), nhat = (m, k) => C.set(m).lerp(new THREE.Color(0xffffff), k).getHex(), sang = m => { C.set(m); return C.r * .3 + C.g * .6 + C.b * .1; };
 const bang = d => ({ da: d.da, toc: d.mauToc, toc2: d.mauToc2 ?? nhat(d.mauToc, .18), chinh: d.chinh, chinh2: d.chinh2 ?? (sang(d.chinh) > .3 ? dam(d.chinh, .82) : nhat(d.chinh, .07)), phu: d.phu, nhan: d.nhan, quan: d.mauQuan ?? d.chinh, quan2: d.mauQuan2 ?? d.nhan, giay: d.mauGiay, giay2: d.mauGiay2 ?? nhat(d.mauGiay, .08), trang: 0xfdf6ec, den: 0x1b1620, vang: 0xf0bd52, dau: 0xffffff });
+const em = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 async function hinh(d, nhe) {
   const mon = t => tai(nhe ? t + '.nhe' : t);
-  const ao = await mon(d.ao), ten = ['dau', d.toc, d.ao, ao.tay || 'ban-tay']; if (ao.quan !== false && d.quan) { ten.push(d.quan); if ((await mon(d.quan)).chan) ten.push('chan-tran'); } if (ao.chan) ten.push(ao.chan === true ? 'chan-tran' : ao.chan); ten.push(d.giay, ...(d.kem || []));
+  const ao = await mon(d.ao), ten = ['dau', d.toc, d.ao, ao.tay || 'ban-tay']; if (ao.quan !== false && d.quan) { ten.push(d.quan); if ((await mon(d.quan)).chan) ten.push('chan-tran'); } if (ao.chan) ten.push(ao.chan === true ? 'chan-tran' : ao.chan); ten.push(d.giay, ...(d.kem || [])); if (d.chi) ten.splice(0, ten.length, ...d.chi);      // chi: chỉ vẽ mấy món này (chụp ảnh món đồ)
   const ds = await Promise.all(ten.map(mon)), n = ds.reduce((a, m) => a + m.n, 0), t = ds.reduce((a, m) => a + m.t, 0), mau = bang(d), rgb = SLOT.map(s => { C.set(mau[s]); return [C.r, C.g, C.b]; });
   const pos = new Float32Array(n * 3), nor = new Int8Array(n * 4), col = new Float32Array(n * 3), uv = new Float32Array(n * 2), loai = new Uint8Array(n * 4), xi = new Uint8Array(n * 4), xw = new Uint8Array(n * 4), idx = new Uint32Array(t * 3); let a = 0, b = 0;
+  const rgbKem = d.mauKem == null ? rgb : rgb.map((c, i) => { if (SLOT[i] !== 'nhan' && SLOT[i] !== 'phu') return c; C.set(d.mauKem); return [C.r, C.g, C.b]; }); let thu = -1; const doiMu = (d.kem || []).some(k => k.startsWith('mu-')) && !d.chi, soVin = ds.some(m => m.vay && m.id === d.quan);
   for (const m of ds) {
+    const mon_ = ten[++thu], rgb_ = (d.kem || []).includes(mon_) ? rgbKem : rgb, ep = mon_ === d.toc && doiMu ? 1 : mon_ === d.quan ? (m.vay ? 0 : 2) : mon_ === d.ao && soVin ? 3 : 0;
     for (let i = 0; i < m.n; i++) {
-      const j = a + i, x = m.pos[i * 3] / 20000, y = m.pos[i * 3 + 1] / 20000, z = m.pos[i * 3 + 2] / 20000, s = m.mau[i * 4 + 1], k = m.mau[i * 4] / 255, c = rgb[s]; pos[j * 3] = x; pos[j * 3 + 1] = y; pos[j * 3 + 2] = z;
+      const j = a + i; let x = m.pos[i * 3] / 20000, y = m.pos[i * 3 + 1] / 20000, z = m.pos[i * 3 + 2] / 20000;
+      if (ep) { const v = y - .48 * (CHAN - 1), dv = CO + (v - CO) / DAU; if (ep === 3) { if (v < .68 && Math.abs(x) < .19) { const k = 1 - .3 * em(.68, .61, v); x *= k; z *= k; } } else if (ep === 2) { const k = 1 - .15 * em(.5, .565, v); x *= k; z *= k; } else if (dv > 1.32) { const k = 1 - .17 * em(1.32, 1.4, dv); x *= k; z = .01 + (z - .01) * k; if (dv > 1.42) y -= (dv - 1.42) * .88 * DAU; } }      // tóc nép dưới mũ, cạp quần nép dưới áo, áo bỏ vào trong váy
+      const s = m.mau[i * 4 + 1], k = m.mau[i * 4] / 255, c = rgb_[s]; pos[j * 3] = x; pos[j * 3 + 1] = y; pos[j * 3 + 2] = z;
       const da = s === 0 || s === 10; col[j * 3] = c[0] * (da ? .35 + .65 * k : k); col[j * 3 + 1] = c[1] * (da ? .12 + .88 * k : k); col[j * 3 + 2] = c[2] * (da ? .1 + .9 * k : k);      // khe kẽ trên da ngả đỏ, không xám
       if (s === 10) { uv[j * 2] = .5 + Math.atan2(x, -z) * .2 / .52; uv[j * 2 + 1] = (CO + (y - .48 * (CHAN - 1) - CO) / DAU - 1.02) / .42; loai[j * 4] = 255; } loai[j * 4 + 1] = m.mau[i * 4 + 2]; loai[j * 4 + 2] = s === 1 || s === 11 ? 255 : 0; loai[j * 4 + 3] = da ? 255 : 0;
     }
