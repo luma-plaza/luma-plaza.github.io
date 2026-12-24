@@ -113,7 +113,7 @@
   cham.addEventListener('pointermove', e => {
     if (!tay || e.pointerId !== tay.id) return; const p = cho(e), d = Math.hypot(p.x - tay.x, p.y - tay.y); tay.di = Math.max(tay.di, Math.hypot(p.x - tay.x0, p.y - tay.y0)); if (tay.m !== 'be' || tay.di < 10) return;
     if (!tay.reu && !tay.lau && ve.coReu(p.x, p.y)) tay.reu = true;
-    if (tay.reu) { tay.lau = true; ve.lau(tay.x, tay.y, p.x, p.y); tay.keu = (tay.keu || 0) + d; if (tay.keu > 110) { tay.keu = 0; Am.play('kinh', {x: p.x / 450, to: .7}); ve.loe(p.x, p.y, 2); buzz(5); } } else ve.ngon(p); tay.x = p.x; tay.y = p.y;
+    if (tay.reu) { tay.lau = true; const vet = e.getCoalescedEvents ? e.getCoalescedEvents() : []; let q = tay; for (const v of vet.length ? vet : [e]) { const n = cho(v); ve.lau(q.x, q.y, n.x, n.y); q = n; } tay.keu = (tay.keu || 0) + d; if (tay.keu > 110) { tay.keu = 0; Am.play('kinh', {x: p.x / 450, to: .7}); ve.loe(p.x, p.y, 2); buzz(5); } } else ve.ngon(p); tay.x = p.x; tay.y = p.y;
   });
   const nha = e => {
     if (!tay || e.pointerId !== tay.id) return; const t = tay; tay = null; ve.ngon(null); if (rut && !calm) rut.giu = false;
