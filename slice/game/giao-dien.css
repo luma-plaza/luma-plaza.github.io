@@ -42,11 +42,11 @@
 #overlay .slKe.ba{grid-template-columns:repeat(3,1fr)}
 .slKe span{justify-items:center;min-width:0}.slKe small{white-space:nowrap}
 /* bộ phép của ván: cặp ghép to và có quầng vàng, phép lẻ nhỏ hơn kèm chấm bậc; không khung, không nền */
-.slBo{display:grid;justify-items:center;gap:8px;width:100%;margin-bottom:4px}.slBo i{font-style:normal}.slBo span,.slBo svg{display:block}
+.slBo{display:grid;justify-items:center;gap:8px;width:100%;margin-bottom:4px}.slBo i{font-style:normal}.slBo span,.slBo :is(svg,img){display:block}
 .slCap,.slDs{display:flex;flex-wrap:wrap;justify-content:center;max-width:100%}
 .slCap{gap:4px 6px}.slCap i{display:flex;justify-content:center;width:58px;height:40px;align-items:center;filter:drop-shadow(0 0 9px #ffc64d) drop-shadow(0 1px 2px #000)}
-.slCap span,.slCap svg{width:34px;height:34px}.slCap span+span{margin-left:-10px}
-.slDs{gap:6px 4px}.slDs i{display:grid;justify-items:center;align-content:start;gap:3px;width:46px;min-height:44px;filter:drop-shadow(0 1px 2px #000)}.slDs span,.slDs svg{width:30px;height:30px}
+.slCap span,.slCap :is(svg,img){width:34px;height:34px}.slCap span+span{margin-left:-10px}
+.slDs{gap:6px 4px}.slDs i{display:grid;justify-items:center;align-content:start;gap:3px;width:46px;min-height:44px;filter:drop-shadow(0 1px 2px #000)}.slDs span,.slDs :is(svg,img){width:30px;height:30px}
 /* từ 8 phép: chia hai hàng cho đều, không để một hai biểu tượng rớt lẻ */
 .slDs.nhieu{display:grid;grid-template-columns:repeat(var(--cot),46px)}
 .slDs s{display:flex;gap:3px;text-decoration:none}.slDs u{width:6px;height:6px;border-radius:50%;background:currentColor;text-decoration:none}

@@ -162,7 +162,7 @@ svg.li{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;str
   linear-gradient(180deg,transparent 56%,rgba(36,6,14,.88) 100%)}
 .pHero.sliceHero{background:linear-gradient(120deg,#3a2008,#1f1108 55%,#0d0805);
   box-shadow:inset 0 0 0 2px var(--gold-2),0 0 0 2px #1f1108,0 10px 22px rgba(0,0,0,.62)}
-.pHero.sliceHero .phArt{background:url(../img/zone-slice.webp?v=1) center/cover no-repeat;transform:none;
+.pHero.sliceHero .phArt{background:url(../img/zone-slice.webp?v=2) center/cover no-repeat;transform:none;
   -webkit-mask-image:none;mask-image:none}
 .pHero.sliceHero .phShade{background:linear-gradient(90deg,rgba(18,10,4,.92) 0%,rgba(18,10,4,.6) 48%,rgba(18,10,4,.08) 85%),
   linear-gradient(180deg,transparent 56%,rgba(18,10,4,.88) 100%)}
@@ -611,7 +611,7 @@ html body #stage #btnFullscreen{background:none!important}
 :is(.gdRow,.achLoc) .gdG.g-swim{background-image:url(../img/game-swim.webp)}
 :is(.gdRow,.achLoc) :is(.gdG.g-reef,.gdG.g-fish){background-image:url(../img/game-reef.webp)}
 :is(.gdRow,.achLoc) .gdG.g-poker{background-image:url(../img/game-card.webp)}
-:is(.gdRow,.achLoc) .gdG.g-slice{background-image:url(../img/game-slice.webp)}
+:is(.gdRow,.achLoc) .gdG.g-slice{background-image:url(../img/game-slice.webp?v=2)}
 :is(.gdRow,.achLoc) .gdG.g-bonbon{background-image:url(../img/game-bonbon.webp)}
 :is(.gdRow,.achLoc) .gdG.g-roe{background-image:url(../img/game-roe.webp)}
 .achLoc{display:flex;justify-content:space-between;margin:2px 0 6px}

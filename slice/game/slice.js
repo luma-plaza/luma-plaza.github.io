@@ -78,20 +78,9 @@ const le = [];      // chữ điểm lẻ vừa hiện, để nhường chỗ kh
 /* ---------- biểu tượng ---------- */
 const S = p => '<svg viewBox="0 0 24 24" aria-hidden="true">' + p + '</svg>';
 const IC = {
-  rong: S('<path d="M3 20 19.5 3.5c1 3-.2 6.4-3 9.200L7 20.500z" fill="currentColor"/><path d="M2.500 14.500 12 5M9.500 22 19 13.500" fill="none" stroke="currentColor" stroke-width="1.500" stroke-dasharray="2.500 2.500" opacity=".7"/>'),
-  song: S('<path d="M3 17 16 3.500c.6 2.600-.3 5.200-2.500 7.500L6 18.500z" fill="currentColor"/><path d="M9.500 21 21 9c.6 2.400-.2 4.900-2.300 7L12 22z" fill="currentColor" opacity=".75"/>'),
-  bang: S('<g fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round"><path d="M12 2.500v19M3.800 7.200l16.400 9.600M20.200 7.200 3.800 16.800"/><path d="m9.500 4.500 2.500 2.300 2.500-2.300M9.500 19.500l2.500-2.300 2.500 2.300M3.900 10.800l3.200-1-.8-3.300M20.100 13.200l-3.200 1 .8 3.300M20.100 10.800l-3.200-1 .8-3.300M3.900 13.200l3.200 1-.8 3.300" stroke-width="1.500"/></g>'),
-  lua: S('<path d="M12.500 2c.8 3.600 5.900 6 5.900 11.900A6.400 6.400 0 0 1 12 21.500a6.400 6.400 0 0 1-6.400-6.700c0-3.300 2.100-4.900 2.700-7.500 1.500.8 2.200 2 2.300 3.400C12.300 8.600 13 5.500 12.500 2z" fill="currentColor"/><path d="M12.200 12.500c.3 1.800 2.500 2.600 2.500 5a2.700 2.700 0 0 1-5.400 0c0-2 1.900-2.900 2.900-5z" fill="#241205" opacity=".55"/>'),
-  set: S('<path d="M13.800 1.800 4.500 13.600h6l-1.500 8.600L19.500 9.800h-6.300z" fill="currentColor"/>'),
-  khien: S('<path d="M12 2 20 5v6.300c0 5-3.300 8.700-8 10.700-4.700-2-8-5.700-8-10.700V5z" fill="currentColor"/><path d="M12 5v13.800c3-1.600 5.200-4 5.200-7.600V6.900z" fill="#241205" opacity=".35"/>'),
-  hut: S('<path d="M5 3h4.500v9a2.500 2.500 0 0 0 5 0V3H19v9a7 7 0 0 1-14 0z" fill="currentColor"/><path d="M5 3h4.500v3.500H5zM14.500 3H19v3.500h-4.500z" fill="#fff" opacity=".85"/>'),
-  luoi: S('<path d="M2.500 13c5 6 14 6 19 0M4.500 16.500c4.500 4.500 10.500 4.500 15 0M8 15.200l-1.500 5M12 16.500v5M16 15.200l1.500 5" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round"/><path d="M12 2 7.500 7H10.500v4.500h3V7h3z" fill="currentColor"/>'),
-  mua: S('<path d="M7 1.500v5M17 3v5M12 9.500v3" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" opacity=".6"/><circle cx="7" cy="11.500" r="3.700" fill="currentColor"/><circle cx="17" cy="13" r="3.700" fill="currentColor"/><circle cx="12" cy="18.300" r="3.900" fill="currentColor"/>'),
-  phale: S('<path d="M7 3h10l5 6.500L12 22 2 9.500z" fill="currentColor"/><path d="M7 3l5 6.500L17 3M2 9.500h20M12 9.500V22" fill="none" stroke="#2a0f3a" stroke-width="1.100" opacity=".5"/>'),
-  trum: S('<circle cx="12" cy="12" r="9.500" fill="currentColor"/><path d="M13.500 2.500 9 9l5 3-4.500 9.500" fill="none" stroke="#1b0508" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"/>'),
-  lieu: S('<path d="M12 21S3.400 15.500 3.400 9.200C3.400 6 5.800 3.800 8.600 3.800c1.500 0 2.800.8 3.400 2 .6-1.200 1.900-2 3.400-2 2.800 0 5.200 2.200 5.200 5.400C20.600 15.500 12 21 12 21z" fill="currentColor"/><path d="M3 21 21 3" stroke="#fff3cf" stroke-width="2.600" stroke-linecap="round"/>'),
   tim: LpTim()
 };
+for (const p in R.PHEP) { new Image().src = 'img/phep-' + p + '.webp'; IC[p] = '<img src="img/phep-' + p + '.webp" alt="" width="160" height="160" draggable="false">'; }      // tải sẵn, hình khối có màu riêng, nén bằng tools/ghep-anh-slice.py
 const MAU = {rong: '#ffe3a0', song: '#ffd05a', bang: '#8fe4ff', lua: '#ff9a4a', set: '#d9c2ff', khien: '#9ff0b8', hut: '#ff8f8f', luoi: '#c4f08a', mua: '#ffcf6b', phale: '#eeb0ff', trum: '#ff7a80', lieu: '#ff5a6e'};
 
 /* ---------- thanh trên ---------- */

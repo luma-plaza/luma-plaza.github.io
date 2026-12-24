@@ -23,7 +23,7 @@
   }
   var css = document.createElement('style');
   css.textContent = 'html body button.goiY:not(#_#_#_#_){display:flex!important;align-items:center;justify-content:center;gap:10px;width:auto!important;min-width:0!important;min-height:calc(46px / var(--k,1))!important;margin:4px auto 0!important;padding:0 12px!important;background:none!important;border:0!important;box-shadow:none!important;color:#ffe9b0!important;font:800 17px/1 "Be Vietnam Pro",system-ui,sans-serif;text-shadow:0 1px 3px #000,0 0 12px #000a;cursor:pointer}' +
-    '.goiY img{height:30px;width:auto;filter:drop-shadow(0 2px 4px #000a)}.goiY .goiYv{display:inline-flex;align-items:center;gap:5px}.goiY i{width:20px;height:20px;background:url(' + BASE + 'img/gold.webp) center/contain no-repeat;filter:drop-shadow(0 1px 2px #000a)}.goiY svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:.8}.goiY:active{transform:scale(.96)}';
+    '.goiY img{height:30px;width:auto;filter:drop-shadow(0 2px 4px #000a)}.goiY[data-goiy=slice] img{height:42px}.goiY .goiYv{display:inline-flex;align-items:center;gap:5px}.goiY i{width:20px;height:20px;background:url(' + BASE + 'img/gold.webp) center/contain no-repeat;filter:drop-shadow(0 1px 2px #000a)}.goiY svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:.8}.goiY:active{transform:scale(.96)}';
   document.head.appendChild(css);
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('button[data-goiy]'); if (!b) return; var url = BASE + b.getAttribute('data-goiy') + '/index.html';
