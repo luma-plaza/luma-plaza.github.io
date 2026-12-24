@@ -12,7 +12,7 @@ const a = process.argv.slice(2), XEM = a.includes('--xem'), ref = a.find(x => !x
   try {
     if (!cu || cu.mayChu !== t.mayChu) { console.log('Máy chủ thử…'); L.wrangler(path.join(x.ra, 'server'), 'deploy', '--name', 'luma-poker-thu'); } else console.log('Máy chủ thử không đổi.');
     const w = path.join(x.d, 'web'), ds = t.ds.filter(z => L.laWeb(z.f));
-    for (const z of ds) { const den = path.join(w, z.f); fs.mkdirSync(path.dirname(den), { recursive: true }); fs.copyFileSync(path.join(x.ra, z.f), den); }
+    for (const z of ds) { const den = path.join(w, z.f); fs.mkdirSync(path.dirname(den), { recursive: true }); fs.copyFileSync(path.join(x.ra, z.g), den); }
     // tên khi cài ra màn hình chính; ngoài hai tệp này mọi tệp giống hệt bản sẽ lên trang thật
     for (const f of ['manifest.webmanifest', 'poker/manifest.webmanifest']) { const p = path.join(w, f), m = JSON.parse(fs.readFileSync(p, 'utf8')); m.name = 'THỬ ' + m.name; m.short_name = 'THỬ ' + (m.short_name || ''); fs.writeFileSync(p, JSON.stringify(m)); }
     fs.writeFileSync(path.join(w, '_headers'), '/*\n  X-Robots-Tag: noindex, nofollow\n  Access-Control-Allow-Origin: *\n');
