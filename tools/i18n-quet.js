@@ -12,7 +12,7 @@ const VN = /[àáảãạăắằẳẵặâấầẩẫậđèéẻẽẹêế�
 
 // khu → tệp nguồn + từ điển. Mọi khu đều dùng kèm kit/lang/en-chung.js.
 const KHU = {
-  chung: { src: ['kit/*.js', 'xem.html', 'server/src/*.js', 'plaza/webbar.js'], dict: 'kit/lang/en-chung.js', bo: [/^server\/src\/(admin|so|loc-tu)\.js$/] /* chỉ trang quản trị thấy; loc-tu là danh sách từ tục, không hiện ra */ },
+  chung: { src: ['kit/*.js', 'xem.html', 'server/src/*.js', 'plaza/webbar.js'], dict: 'kit/lang/en-chung.js', bo: [/^kit\/chuyen-nha\.js$/ /* tự mang hai thứ tiếng: chạy trước i18n */, /^server\/src\/(admin|so|loc-tu)\.js$/] /* chỉ trang quản trị thấy; loc-tu là danh sách từ tục, không hiện ra */ },
   plaza: { src: ['index.html', 'cai-dat.html', 'privacy.html', 'plaza/*.js', 'core/plaza.js', 'sanh3d/index.html', 'sanh3d/*.js'], dict: 'kit/lang/en-plaza.js', bo: [/^plaza\/webbar\.js$/] /* thanh web dùng chung → khu chung */ },
   'poker-ui': { src: ['poker/index.html', 'poker/privacy.html', 'poker/kit/*.js', 'poker/core/{cards,table,modes,economy,rank}.js', 'poker/game/{app,chat,depth,extra,extra2,friends,fx,hoso,mini,nem,nguoi-ban,online,pwa,rank,shop,skin,touch}.js'], dict: 'poker/lang/en-ui.js' },
   'poker-dai': { src: ['poker/core/{coach,aitool,tinhhuong,hd,bot,equity}.js', 'poker/game/{thay,tinhhuong,vang}.js'], dict: 'poker/lang/en-dai.js', kem: ['poker/lang/en-ui.js'] },

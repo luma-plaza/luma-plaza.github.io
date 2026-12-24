@@ -5,7 +5,7 @@
    Máy chủ thử, công cụ đóng gói và bài kiểm đều hỏi tệp ở đây, đừng tự ghép đường dẫn. */
 const fs = require('fs'), path = require('path');
 const GOC = path.join(__dirname, '..');
-const KIEU = ['goc', 'world', 'card'];
+const KIEU = ['goc', 'world', 'card', 'cu'];          // cu: trang báo địa chỉ mới, đặt ở địa chỉ cũ sau khi chuyển
 const O_GOC = /^(tools|docs|server)(\/|$)|^(selftest\.js|package\.json|package-lock\.json|CLAUDE\.md|TRANG-THAI\.md)$/;   // tệp của kho, không thuộc trang nào
 const KHONG_DUA = /^card\/(tools|docs)\/|^card\/(README\.md|selftest(-rank)?\.js)$/;                                        // có trong kho, không đưa lên trang
 
@@ -25,10 +25,11 @@ function tep(u, kieu = 'goc') {
 function trang(f, kieu = 'goc') {
   if (KHONG_DUA.test(f)) return null;
   if (f === 'tools/mau-quan-tri.js' && kieu !== 'card') return f;                                  // dữ liệu mẫu của trang quản trị (quan-tri/?mau=…)
-  const m = f.match(/^(world|card|chung)\/(.*)$/);
-  if (!m) return null;
+  const m = f.match(/^(world|card|chung|cu)\/(.*)$/);
+  if (!m || (m[1] === 'cu' && kieu !== 'cu')) return null;
   const [, thu, r] = m;
   if (kieu === 'goc') return thu === 'card' ? 'poker/' + r : r;
+  if (kieu === 'cu') return thu === 'cu' || f === 'chung/kit/chuyen-nha.js' ? r : null;
   return thu === kieu || thu === 'chung' ? r : null;
 }
 /* như path.join(GOC, …) trên bản gộp: join('poker/img', 'a.webp') → card/img hoặc chung/img */

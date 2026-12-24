@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark">
+<title>LUMA World đã chuyển địa chỉ</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0a12;color:#f3ecdc;font:17px/1.5 system-ui,sans-serif;text-align:center}main{padding:24px;max-width:360px}h1{font-size:22px}a{display:block;margin:18px 0;padding:14px;color:#f0c66a;font-weight:700}a.chinh{background:#f0c66a;color:#1b1408;border-radius:14px;text-decoration:none}small{color:#a9a1b5}</style>
+</head>
+<body><main>
+<h1>LUMA World đã chuyển sang địa chỉ mới</h1>
+<p>Bấm nút dưới để mang tiến độ trên máy này sang. Nếu đã đăng nhập Google thì đăng nhập lại ở trang mới.</p>
+<a class="chinh" id="mang" href="https://playlumaworld.pages.dev/">Mang dữ liệu sang địa chỉ mới</a>
+<a href="https://playlumaworld.pages.dev/">Vào trang mới, không mang theo</a>
+<p><small>Đã thêm biểu tượng ra màn hình chính? Mở trang mới rồi thêm lại, sau đó xóa biểu tượng cũ.</small></p>
+<p><small>LUMA World has moved. Tap the gold button to bring your progress to the new address.</small></p>
+</main>
+<script src="kit/chuyen-nha.js"></script>
+<script>
+document.getElementById('mang').addEventListener('click', function (e) { e.preventDefault(); location.href = LumaChuyen.link('world'); });
+if (navigator.serviceWorker) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
