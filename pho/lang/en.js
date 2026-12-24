@@ -122,5 +122,10 @@ LpLang.add({
   "Cá Rồng": "Arowana",
   "Bày nhà": "Decorate",
   "Xong": "Done",
-  "NHÀ CỦA BẠN": "YOUR HOME"
+  "NHÀ CỦA BẠN": "YOUR HOME",
+  "Khách máy": "Bot visitor",
+  "Do LUMA điều khiển, không phải người chơi": "Run by LUMA, not a real player",
+  "Gác cổng": "Doorman",
+  "Nhân vật máy của khách sạn": "The hotel's bot character",
+  "Bạn": "You"
 });

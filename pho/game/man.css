@@ -43,3 +43,9 @@ html body.phong.dao #can{display:block!important}
 .chon .cBay{visibility:hidden}.tiem.bay{top:auto;height:300px;pointer-events:none;background:linear-gradient(0deg,rgba(9,4,20,.96) 150px,rgba(9,4,20,.72) 220px,transparent)}.tiem.bay[hidden]{display:none}
 #wrap .bay .tMon{justify-content:center;gap:10px;min-height:118px}#wrap .bay .tMon button{width:100px;margin:0}.bay .tMon i:not(.vg){width:92px;height:92px;background-image:url(../img/nha.webp?v=1);background-size:600% 400%}
 #wrap .bXong{align-self:center;min-width:120px;min-height:46px;padding:0 20px;border:0;border-radius:0;background:none!important;box-shadow:none!important;color:#ffd776;font:800 16px/1 "Be Vietnam Pro",system-ui,sans-serif}
+/* nhãn người: bạc + đầu máy = khách máy; vàng + chấm xanh = người thật */
+.ng{position:absolute;left:0;top:0;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s;font:700 13px/1.25 "Be Vietnam Pro",system-ui,sans-serif;white-space:nowrap;text-shadow:0 1px 2px #000,0 0 8px #000}.ng.on{opacity:1}.ng span{display:flex;align-items:center;justify-content:center;gap:5px}
+.ng.may{color:#c9d3e6}.ng.may svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px #000)}.ng.may b{display:none}.ng.may.gan b,.ng.may.ro b{display:block}
+.ng small{display:none;font-size:13px;font-weight:600;color:#fff}.ng.ro small{display:block}.ng.ro{font-size:15px;z-index:3}
+.ng.that{color:#ffd776;font-size:15px;font-weight:800}.ng.that i{width:9px;height:9px;border-radius:50%;background:#58e08a;box-shadow:0 0 7px #58e08a}
+body.phong .ng{display:none}
