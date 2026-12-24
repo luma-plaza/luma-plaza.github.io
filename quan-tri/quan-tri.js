@@ -11,6 +11,7 @@
      ql    tỉ lệ quay lại theo ngày vào đầu, chỉ có ngày có người mới, mới nhất trước: [{d, n, d1, d7}] (d1: vào lại hôm sau; d7: vào lại trong 7 ngày sau; null = chưa đủ ngày)
      loi   lỗi game tự báo, chưa xử lý trước: [{k, g, msg, src 'tệp:dòng', ver bản gần nhất, n lần, u số máy, may {ios, android, pc: lần}, t0, t, done, lai 1 = đã xử lý mà gặp lại}]
      gy    góp ý [{k, t, msg, contact, ver, plat, done, c + name người gửi (chỉ khi gửi kèm mã), tl câu trả lời [{i, x, g, t}]}] · cfg {tb {x, het}, hen {x, tu, het} tin hẹn giờ | null, dong {game: {x, t, mo giờ tự mở}}} · log nhật ký [{t, a, x, c}]
+     bx    báo xấu, mới nhất trước: [{k, t, ly lý do, noi chat|hoso|ban, w mã + ten người bị báo, c mã + name người báo, x câu người báo gửi kèm, may 1 = người máy, done}]
      vang  {ngay [{d, v tổng Vàng | null, c tổng Chip | null, vt, vg, ct, cg tăng giảm}], top {v1, v7, c1, c7: [{c mã, n tăng ròng, m ngày tăng nhiều nhất}]}} · ngay[].m {game: {chế độ: ms}}
      ban   bàn Card online đang có người: [{n người, may ghế máy, m 'cash'|'sng', r tên phòng, t0}]
      dot   đợt quà nhiều người, mới nhất trước: [{i, nhom, g, x, t, n số người, xong, bo không nhận được, con còn chờ gửi}] */
@@ -56,7 +57,7 @@
     if (im && (document.hidden || ban)) return;
     if (!MAU && !khoa()) return cua();
     if (!im) $('taiLai').classList.add('xoay');
-    try { D = await goi({ a: 'xem' }); $('luc').classList.remove('canh'); }
+    try { D = await goi({ a: 'xem' }); D.bx = D.bx || []; $('luc').classList.remove('canh'); }
     catch (e) { if (e.st) return cua(e); if (D) { $('luc').classList.add('canh'); $('luc').textContent = 'mất nối từ ' + luc(); } if (!D) $('ruot').innerHTML = '<div class="vao"><p>Chưa nối được máy chủ.</p><button type="button" data-v="tai">Thử lại</button></div>'; else if (!im) bao('Chưa nối được máy chủ.'); return; }
     finally { $('taiLai').classList.remove('xoay'); }
     $('dau').hidden = $('muc').hidden = false; dauTrang();
@@ -71,7 +72,7 @@
   }
   const luc = () => new Date(D.now).toLocaleTimeString('vi-VN', Object.assign({ hour: '2-digit', minute: '2-digit' }, VN));
   function dauTrang() {
-    const n = D.ngay.find(x => x.d === D.nay), q = D.ngay.find(x => x.d === Q.luiNgay(D.nay, 1)), on = D.ng.filter(p => p.on).length, g = D.gy.filter(x => !x.done).length + D.loi.filter(x => !x.done).length;
+    const n = D.ngay.find(x => x.d === D.nay), q = D.ngay.find(x => x.d === Q.luiNgay(D.nay, 1)), on = D.ng.filter(p => p.on).length, g = D.gy.filter(x => !x.done).length + D.loi.filter(x => !x.done).length + D.bx.filter(x => !x.done).length;
     $('sOn').textContent = on; $('onN').textContent = on + ' online'; $('qNay').textContent = 'hôm qua ' + (q ? Object.keys(q.u).length : 0); $('qMoi').textContent = 'hôm qua ' + (q ? q.n : 0); $('sLuc').textContent = 'trong ' + Q.so(D.ng.length) + ' người'; $('sNay').textContent = n ? Object.keys(n.u).length : 0; $('sMoi').textContent = n ? n.n : 0;
     $('luc').textContent = luc(); $('gyN').hidden = !g; $('gyN').textContent = g > 99 ? '99+' : g;
   }
@@ -109,8 +110,8 @@
   }
 
   Q.chay = async f => { if (ban) return; ban = true; try { await f(); } catch (e) { if (e.st) cua(e); else bao('Chưa gửi được, thử lại nhé.'); } finally { ban = false; } };      // việc gồm nhiều lệnh nối nhau (quà nhiều người, bảng rank)
-  Q.lai = async () => { D = await goi({ a: 'xem' }); dauTrang(); ve(); };
-  const den = (m, them) => { S.muc = m; if (m === 'hopthu' && !(them && them.hop)) S.hop = D.loi.some(x => !x.done) || !D.gy.some(x => !x.done) ? 'loi' : 'gopy'; S.ai = S.form = ''; Object.assign(S, them); ve(); $('ruot').scrollTop = 0; };
+  Q.lai = async () => { D = await goi({ a: 'xem' }); D.bx = D.bx || []; dauTrang(); ve(); };
+  const den = (m, them) => { S.muc = m; if (m === 'hopthu' && !(them && them.hop)) S.hop = D.bx.some(x => !x.done) ? 'xau' : D.loi.some(x => !x.done) || !D.gy.some(x => !x.done) ? 'loi' : 'gopy'; S.ai = S.form = ''; Object.assign(S, them); ve(); $('ruot').scrollTop = 0; };
   Object.assign(Q.nut, {
     tai: () => tai(), huy: () => { S.form = ''; ve(); },
     // nhảy sang mục khác: data-m, kèm data-hop, data-loc, data-tim, data-g (xem bảng nào ở mục Game), data-f (mở sẵn form)

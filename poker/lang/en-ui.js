@@ -1120,4 +1120,7 @@ LpLang.add({
   "Số ván": "Hands",
   "Lời nhất khi ngồi": "Best position",
   "Lỗ nhất khi ngồi": "Worst position",
+  "LUMA Lab nhận tên người này, lý do và tối đa 5 câu gần nhất họ nói ở bàn.": "LUMA Lab gets this player's name, the reason and up to 5 of their latest table messages.",
+  "Người này đã rời bàn.": "This player has left the table.",
+  "Đã gửi báo xấu, và đã tắt chat, đồ ném của người này.": "Report sent. This player's chat and throws are now muted.",
 });

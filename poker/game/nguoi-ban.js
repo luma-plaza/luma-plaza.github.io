@@ -41,6 +41,15 @@
     if (on()) { ve({}); gioiThieu(false); G.onlineGui({ t: 'who', seat: G.onlineSeat(i) }); }
     else ve({ w: NG.wallet(p.name, (G.T && G.T.bb) || 100), f: daMoi.has(p.name) ? 'sent' : 'no' });
   };
+  // báo xấu một người ở bàn online: máy chủ ghi kèm 5 câu gần nhất họ nói ở bàn. Gửi xong thì tắt luôn chat và đồ ném của họ
+  let xau = null;
+  G.baoXau = async i => {
+    const p = G.people[i], t = G.T && G.T.seats[i], id = t && t.id; if (!on() || !p || !t) return;
+    const ly = await LumaBaoXau.hoi({ ten: p.name, kem: 'LUMA Lab nhận tên người này, lý do và tối đa 5 câu gần nhất họ nói ở bàn.' }); if (!ly) return;
+    const s = G.T && G.T.seats[i]; if (!on() || !s || s.id !== id) return LP.toast('Người này đã rời bàn.');
+    xau = p; if (!G.onlineGui({ t: 'bao', seat: G.onlineSeat(i), ly })) LP.toast('Chưa gửi được, thử lại nhé.');
+  };
+  G.onBao = () => { if (xau) G.imNguoi(xau); xau = null; LP.toast('Đã gửi báo xấu, và đã tắt chat, đồ ném của người này.'); };
   // online.js chuyển tin của máy chủ sang (m.seat đã xoay theo bàn mình)
   G.onWho = m => {
     if (m.t === 'who') {

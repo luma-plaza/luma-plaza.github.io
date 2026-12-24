@@ -19,7 +19,7 @@
     stk: svg('<path d="M20 12a8 8 0 1 1-8-8c0 4.500 3.500 8 8 8z"/><path d="M12 4c4.500.500 7.500 3.500 8 8M8.500 14.500c1.800 1.800 4.700 1.800 6.500 0M8.800 10h.01"/>'),
     game: svg('<path d="M8 7h8a5 5 0 0 1 5 5.2c0 3-1 5.3-2.8 5.3-1.7 0-2.2-2.5-4-2.5H9.8c-1.8 0-2.3 2.5-4 2.5C4 17.5 3 15.2 3 12.2A5 5 0 0 1 8 7z"/><path d="M8.5 9.8v3.400M6.8 11.5h3.400M15.5 10.5h.01M17.5 12.8h.01"/>'),
     eye: svg('<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
-    rep: svg('<path d="M10 6L4 12l6 6M4 12h9a7 7 0 0 1 7 7"/>'), copy: svg('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>'), undo: svg('<path d="M5 7h14M9.5 7V4.5h5V7M7 7l1 13h8l1-13"/>')
+    rep: svg('<path d="M10 6L4 12l6 6M4 12h9a7 7 0 0 1 7 7"/>'), copy: svg('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>'), undo: svg('<path d="M5 7h14M9.5 7V4.5h5V7M7 7l1 13h8l1-13"/>'), co: svg('<path d="M6 21V4M6 5h11l-2.500 4L17 13H6"/>')
   };
   const newId = () => [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(16).padStart(2, '0')).join('');
   const hour = t => new Date(t).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
@@ -57,7 +57,7 @@
       else if (a === 'game' || a === 'stks') { const k = a === 'game' ? 'game' : 'stk', o = near(); tab = tab === k ? '' : k; row(); if (o) bottom(); }     // mở khay mà đang ở cuối thì vẫn thấy tin mới nhất
       else if (a === 'stk') { const s = LP_ECO.sticker(b.dataset.k); tab = ''; if (s) push({ stk: b.dataset.k, x: 'Nhãn dán: ' + s.name }); row(); } else if (a === 'invite') { tab = ''; push({ g: b.dataset.g, x: 'Rủ bạn chơi ' + GN[b.dataset.g] }); row(); }
       else if (a === 'q') push({ x: b.textContent }); else if (a === 'play') D.play(b.dataset.g); else if (a === 'em') react(+b.dataset.e);
-      else if (a === 'rep') { reply = pick; menu(null); rep(); inp.focus(); } else if (a === 'copy') copy(pick); else if (a === 'undo') undo(pick);
+      else if (a === 'rep') { reply = pick; menu(null); rep(); inp.focus(); } else if (a === 'copy') copy(pick); else if (a === 'undo') undo(pick); else if (a === 'bao') bao(pick);
     };
     const vv = outer().visualViewport; if (vv) ['resize', 'scroll'].forEach(t => vv.addEventListener(t, fit)); addEventListener('resize', fit);
     addEventListener('pagehide', () => { if (vv) ['resize', 'scroll'].forEach(t => vv.removeEventListener(t, fit)); });
@@ -114,7 +114,7 @@
   function menu(m) {
     if (!m && !pick) return; pick = m; const b = $('.dmMenu'); b.hidden = !m; el.querySelectorAll('.dmM').forEach(x => x.classList.toggle('chon', !!m && x.dataset.i === m.i)); row(); if (!m) return;
     b.innerHTML = '<div class="dmEm" data-noi18n>' + EM.map((e, i) => `<button type="button" data-a="em" data-e="${i}" aria-pressed="${m.rm === i}">${e}</button>`).join('') + '</div><div class="dmAc">' +
-      `<button type="button" data-a="rep">${IC.rep}<b>Trả lời</b></button>` + (m.stk ? '' : `<button type="button" data-a="copy">${IC.copy}<b>Sao chép</b></button>`) + (m.o && Date.now() - m.t < 864e5 ? `<button type="button" data-a="undo">${IC.undo}<b>Thu hồi</b></button>` : '') + '</div>';
+      `<button type="button" data-a="rep">${IC.rep}<b>Trả lời</b></button>` + (m.stk ? '' : `<button type="button" data-a="copy">${IC.copy}<b>Sao chép</b></button>`) + (m.o && Date.now() - m.t < 864e5 ? `<button type="button" data-a="undo">${IC.undo}<b>Thu hồi</b></button>` : '') + (!m.o && !m.g ? `<button type="button" data-a="bao">${IC.co}<b>Báo xấu</b></button>` : '') + '</div>';
     const x = el.querySelector('.dmM.chon'), l = $('.dmLog'); if (x && x.offsetTop + x.offsetHeight > l.scrollTop + l.clientHeight) l.scrollTop = x.offsetTop + x.offsetHeight - l.clientHeight + 10;
   }
   function lui() { if (pick) return menu(null); if (tab) { tab = ''; return row(); } if (reply) { reply = null; return rep(); } D.back(); }
@@ -149,6 +149,7 @@
     menu(null); const c = cur; if (!await LumaConfirm.ask({ kicker: 'NHẮN TIN', title: 'Thu hồi tin này?', lines: ['Tin sẽ mất ở cả hai máy.'], okText: 'THU HỒI', cancelText: 'GIỮ LẠI', giu: true })) return;
     const r = await D.call('unsend', { with: c, i: m.i }); if (!r || r.err) return D.toast(r && r.err || 'Chưa nối được máy chủ, thử lại nhé.'); gone(m); if (c === cur) paint();
   }
+  async function bao(m) { menu(null); const f = F; if (await LumaBaoXau.banBe({ call: D.call, toast: D.toast, code: f.code, ten: f.name, i: m.i }) && cur === f.code) D.back(); }
   const gone = m => { m.x = ''; m.d = 1; ['g', 'q', 'rm', 'rt', 'stk', 'bb'].forEach(k => delete m[k]); };
 
   // ----- nhận -----

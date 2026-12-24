@@ -79,6 +79,7 @@
     if (m.t === 'pong') return;
     if (m.t === 'chatlog') { if (G.onChatLog) G.onChatLog(m.msgs || []); return; }
     if (m.t === 'who' || m.t === 'fr') { if (G.onWho && V) G.onWho(Object.assign({}, m, { seat: rot(m.seat) })); return; }
+    if (m.t === 'bao') { if (G.onBao) G.onBao(); return; }
     if (m.t === 'err') { LP.toast(m.msg); if (G.whoErr) G.whoErr(); if (acted) { acted = null; afterState(); } return; }
     if (m.t !== 'state' || !m.s) return;
     if (m.w && srvW()) G.srvWallet.apply(m.w);

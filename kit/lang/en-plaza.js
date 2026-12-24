@@ -878,4 +878,12 @@ LpLang.add({
   "Cảm ơn góp ý của bạn": "Thanks for your feedback",
   "Tên của bạn đã được quản trị viên đổi.": "An admin changed your name.",
   "Ra phố": "To the street",
+  "Chặn": "Block",
+  "Báo xấu, chặn": "Report or block",
+  "Đã chặn": "Blocked",
+  "Bỏ chặn": "Unblock",
+  "Đã bỏ chặn.": "Unblocked.",
+  "Từ tục trong tên, tin nhắn và chat được máy chủ tự thay bằng dấu sao. Bạn có thể chặn một người: máy chủ lưu mã, tên và hình của người đó trong danh sách chặn của bạn cho tới khi bạn bỏ chặn.": "Swear words in names, messages and chat are replaced with asterisks by the server. You can block someone: the server keeps that person's code, name and picture in your block list until you unblock them.",
+  "Khi bạn báo xấu một người, máy chủ lưu tên và mã bạn của hai bên, lý do, thời điểm và nội dung gửi kèm: đúng tin nhắn bạn đã chọn, hoặc tối đa 5 câu gần nhất người đó nói ở bàn LUMA CARD. Người bị báo không được cho biết ai đã báo. Báo xấu bị xóa sau 90 ngày, và bị xóa ngay khi người bị báo xóa hồ sơ bạn bè.": "When you report someone, the server stores both people's names and friend codes, the reason, the time and what was attached: exactly the message you picked, or up to 5 of that person's latest messages at the LUMA CARD table. The reported person is not told who reported them. Reports are deleted after 90 days, and right away when the reported person deletes their friends profile.",
+  "Trang đó cũng thấy các báo xấu, gồm nội dung người báo gửi kèm. Ngoài ra, trang đó không có chức năng đọc tin nhắn riêng, xem danh sách bạn hay xem bài úp.": "That page also shows reports, including what the reporter attached. Beyond that, it has no way to read private messages, see your friends list or see hole cards.",
 });

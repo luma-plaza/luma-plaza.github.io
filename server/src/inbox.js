@@ -27,7 +27,7 @@ export class Inbox {
       const ds = [...await kho.list({ prefix: 'b:' })], cu = ds.filter(([, v], i) => now - v.t > BAO_GIU || i < ds.length - BAO_MAX).map(x => x[0]); while (cu.length) await kho.delete(cu.splice(0, 100));
       return Response.json({ ok: true });
     }
-    if (p === '/dsbao') { const now = Date.now(); return Response.json([...await kho.list({ prefix: 'b:', reverse: true, limit: 300 })].filter(x => now - x[1].t < BAO_GIU).map(([k, v]) => Object.assign({ k }, v))); }      // chỉ admin.js gọi
+    if (p === '/dsbao') { const now = Date.now(), ds = [...await kho.list({ prefix: 'b:', reverse: true })], cu = ds.filter(x => now - x[1].t >= BAO_GIU).map(x => x[0]); while (cu.length) await kho.delete(cu.splice(0, 100)); return Response.json(ds.filter(x => now - x[1].t < BAO_GIU).slice(0, 300).map(([k, v]) => Object.assign({ k }, v))); }      // chỉ admin.js gọi
     if (req.method === 'POST' && new URL(req.url).pathname === '/done') {     // chỉ admin.js gọi
       const { k, on } = await req.json(), v = /^[fb]:/.test(k) ? await this.ctx.storage.get(k) : null; if (!v) return Response.json({ err: 'Góp ý này không còn.' });
       if (on) v.done = 1; else delete v.done; await this.ctx.storage.put(k, v); return Response.json({ ok: true });

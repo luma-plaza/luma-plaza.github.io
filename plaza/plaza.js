@@ -389,6 +389,7 @@
   const FL = window.LumaFriendsLive;
   if (FL) { FL.api.chat = c => openFriendChat(c); FL.api.all = () => openOvl('friendsOvl', 'friends'); }
   const eye = '<svg class="lpic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const co = '<svg class="lpic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 5h11l-2.500 4L17 13H6"/></svg>';
   const watchBtn = f => f.w ? `<button class="frEye" data-a="watch" aria-label="Vào xem" title="Vào xem">${eye}</button>` : '';
   // ---- nhắn tin: màn chat ở plaza/nhan-tin.js; đường báo tin dùng chung của trang ngoài cùng (Sảnh 3D, game) khi đang nhúng ----
   let frChat = '';
@@ -482,7 +483,7 @@
       <details class="frAcc"><summary>${ic('home')}<b>Tài khoản</b></summary>
         <div class="stRow"><b>Mã bạn</b><span>${esc(fmtCode(f.code))}</span></div>
         ${since ? `<div class="stRow"><b>Bạn từ</b><span>${since}</span></div>` : ''}
-        <div class="frAct"><button data-a="rm">Hủy kết bạn</button></div></details></div>`;
+        <div class="frAct frXau"><button data-a="xau">Báo xấu</button><button data-a="chan">Chặn</button><button data-a="rm">Hủy kết bạn</button></div></details></div>`;
     L.querySelectorAll('button').forEach(b => b.onclick = async () => {
       const a = b.dataset.a;
       if (a === 'back') lui();
@@ -490,6 +491,7 @@
       else if (a === 'watch') FL.watch(f);
       else if (a === 'go') launchPoker(b.dataset.r);
       else if (a === 'ping') { b.disabled = true; const r = await frCall('ping', { to: f.code, game: b.dataset.g }); toast(r && r.err ? r.err : `Đã mời ${f.name} chơi ${b.dataset.n}.`); setTimeout(() => { b.disabled = false; }, 2500); }
+      else if (a === 'xau' || a === 'chan') { if (await LumaBaoXau[a === 'xau' ? 'banBe' : 'chanLuon']({ call: frCall, toast, code, ten: f.name })) lui(); }
       else if (a === 'rm') { if (!await askUnfriend(f.name)) return; await frCall('remove', { who: code }); lui(); toast('Đã hủy kết bạn.'); }
     });
     if (giu) L.querySelectorAll('details').forEach((d, i) => { if (i in giu.mo) d.open = giu.mo[i]; });
@@ -522,7 +524,7 @@
       }).join('');
     }
     if ((frData.reqIn || []).length) {
-      h += '<div class="dsec"><span>Lời kết bạn</span></div>' + frData.reqIn.map(r => row(r, `<button class="gold" data-a="ok">Đồng ý</button><button class="frX" data-a="no" aria-label="Từ chối">×</button>`)).join('');
+      h += '<div class="dsec"><span>Lời kết bạn</span></div>' + frData.reqIn.map(r => row(r, `<button class="gold" data-a="ok">Đồng ý</button><button class="frEye" data-a="xau" aria-label="Báo xấu, chặn" data-tip="Báo xấu, chặn">${co}</button><button class="frX" data-a="no" aria-label="Từ chối">×</button>`)).join('');
     }
     const friends = (frData.friends || []).slice().sort((a, b) => (b.u ? 1 : 0) - (a.u ? 1 : 0));   // có tin chưa đọc lên đầu
     h += `<div class="dsec"><span>Bạn bè Plaza</span><small>${friends.length} người</small></div>`;
@@ -531,6 +533,7 @@
       : '<img class="frTrong" src="img/ban-be.webp" alt=""><p class="frEmpty">Chưa có bạn nào. Gửi mã của bạn, hoặc nhập mã của họ ở trên.</p>';
     if ((frData.reqOut || []).length) h += `<p class="frEmpty">Đang chờ ${frData.reqOut.length} người đồng ý.</p>`;
     if (friends.length) h += `<button class="frSee" data-a="nw" aria-pressed="${!frData.nw}">${eye}<span>${frData.nw ? 'Bạn bè không xem được bạn chơi' : 'Bạn bè xem được bạn chơi'}</span><b>${frData.nw ? 'Bật' : 'Tắt'}</b></button>`;
+    if ((frData.chan || []).length) h += '<div class="dsec"><span>Đã chặn</span></div>' + frData.chan.map(c => `<div class="frRow" data-c="${esc(c.code)}"><div class="av" style="background-image:url(${esc(avatarUrl(c.av === 'photo' ? 'p1' : c.av))})"></div><p><b data-noi18n>${esc(c.name)}</b></p><button class="frMo" data-a="mochan">Bỏ chặn</button></div>`).join('');
     h += '<button class="frSee" data-a="bye"><span>Hồ sơ bạn bè trên máy chủ</span><b>Xóa</b></button>';
     L.innerHTML = h;
     L.querySelectorAll('.frRow').forEach(r => r.onclick = e => { // chạm vào hàng (không phải nút) → thẻ chi tiết của bạn
@@ -556,6 +559,8 @@
       else if (a === 'dis') await frCall('dismiss', { from: c });
       else if (a === 'ok') { b.disabled = true; const r = await frCall('accept', { from: c }); if (r && r.err) toast(r.err); else { toast('Đã thành bạn bè Plaza.'); frPoll(true); } }
       else if (a === 'no') await frCall('decline', { from: c });
+      else if (a === 'xau') { const q = frData.reqIn.find(r => r.code === c); if (q) await LumaBaoXau.banBe({ call: frCall, toast, code: c, ten: q.name, chan: true }); }
+      else if (a === 'mochan') { b.disabled = true; const r = await frCall('mochan', { who: c }); toast(!r || r.err ? r && r.err || 'Chưa nối được máy chủ, thử lại nhé.' : 'Đã bỏ chặn.'); b.disabled = false; }
     });
   }
 
