@@ -1,6 +1,6 @@
 # Kế hoạch nâng cấp trang quản trị (24/12/2026)
 
-Trạng thái: **chờ Sếp duyệt, chưa sửa mã.** Bản đang chạy: `docs/superpowers/specs/2026-12-24-quan-tri-design.md`.
+Trạng thái: **Đợt 1 xong 24/12/2026 trên nhánh `quan-tri-2`, chưa gộp vào `master`, chưa lên web** (kiểm: `npm test`, `tools/thu-admin.js`, `tools/thu-bao-loi.js`, `tools/thu-tai-tho.js quantri,rieng`; xem với dữ liệu mẫu: `quan-tri/index.html?mau=200` trên máy). Đợt 2 và 3 chưa làm. Bản đang chạy: `docs/superpowers/specs/2026-12-24-quan-tri-design.md`.
 
 ## 1. Bản hiện tại thiếu gì
 
@@ -74,5 +74,5 @@ Trang `privacy.html` phải sửa **cùng lần lên web** với Đợt 1, vì b
 ## 6. Điều cần để ý
 
 - `server/src/admin.js`, `friends.js`, `table-do.js` đang có phần sửa **chưa commit** của phiên ĐIỀU HÀNH (mời người bị khóa ra khỏi bàn Card). Phần máy chủ của kế hoạch này chỉ bắt đầu sau khi phần đó được commit.
-- Mỗi lần mở trang đang tải toàn bộ sổ, 30 giây một lần. Với vài chục người thì ổn; Đợt 1 đo thử với 200 người rồi mới quyết có chia trang hay không.
+- Mỗi lần mở trang đang tải toàn bộ sổ, 30 giây một lần. Với vài chục người thì ổn; đã đo với 200 người mẫu: 84 KB mỗi lần, vẽ danh sách dưới 1 mili giây, chưa cần chia trang.
 - Deploy máy chủ trước, web sau, xin Sếp từng lần.
