@@ -31,6 +31,34 @@
     out['reef.ransao'] = Object.keys(rs).reduce(function (a, k) { var x = rs[k] | 0; return a + (x & 1) + (x >> 1 & 1) + (x >> 2 & 1); }, 0); out['reef.randem'] = Math.floor(n(r.bestT) / 60);
   }
 
+  /* ĐIỂM CẤP PLAZA: game nào, chế độ nào cũng góp, khoảng 2 điểm mỗi phút chơi (1 ván Card = 1 điểm). Tính thẳng từ bản lưu nên những gì đã chơi trước đây cũng có điểm.
+     Hệ số lấy từ thời gian ván của máy tự chơi, bảng ở docs/KINH-TE-VANG.md mục "Cấp Plaza". Thêm game hoặc chế độ mới thì thêm vào đây. */
+  function expCua(out, o, rn, ck, mine) {
+    var od = o.dau || {}, choi = o.choi === undefined ? out['bonbon.lv'] : n(o.choi);      // bản lưu cũ chưa đếm lượt chơi màn: tính theo số màn đã qua
+    var p = {
+      poker: out['poker.hand'],
+      blocks: out['blocks.games'] + out['blocks.lines'] / 10,
+      swim: out['swim.games'] + out['swim.dist'] / 1000,
+      reef: out['reef.sold'] + out['reef.orders'] * 2 + n(rn.games) * 2 + n(rn.ha) * .8 + out['reef.vua'] * 4 + out['reef.vuathang'] * 2,
+      bonbon: choi * 4 + n((o.gio || {}).n) * 5 + n((o.ham || {}).n) * 8 + n((o.tiem || {}).n) * 8 + (tong(od.w) + tong(od.l)) * 5 + out['bonbon.cd'] * 2,
+      slice: out['slice.games'] + out['slice.qua'] / 80,
+      roe: out['roe.games'] + out['roe.no'] / 150,
+      plaza: ngayDiemDanh(ck, mine) * 5
+    };
+    Object.keys(p).forEach(function (k) { p[k] = Math.floor(p[k]); }); return p;
+  }
+  /* tổng số ngày đã điểm danh: các tháng trước (mine.dd.t) + tháng này. Bản lưu điểm danh chỉ giữ một tháng, thiếu phần này thì sang tháng mới là tụt cấp */
+  function ngayDiemDanh(ck, mine) { var d = Array.isArray(ck.days) ? ck.days.length : 0, x = gopThang(ck, mine); return x.t + Math.max(x.m === (ck.month || '') ? x.n : 0, d); }
+  function gopThang(ck, mine) {
+    var d = Array.isArray(ck.days) ? ck.days.length : 0, m = ck.month || '', x = mine.dd;
+    if (!x) return { m: m, n: d, t: n(mine.ciM) > d ? n(mine.ciM) : 0 };      // lần đầu có sổ này: tháng nhiều nhất từng ghi lớn hơn tháng này thì đó là tháng cũ
+    if (!m) return { m: x.m, n: n(x.n), t: n(x.t) };
+    return x.m === m ? { m: m, n: Math.max(n(x.n), d), t: n(x.t) } : { m: m, n: d, t: n(x.t) + n(x.n) };
+  }
+  /* cấp từ điểm: cấp L cần 5 × (L − 1)² điểm */
+  function capCua(pts) { var lv = Math.floor(Math.sqrt(n(pts) / 5)) + 1, a = 5 * (lv - 1) * (lv - 1), b = 5 * lv * lv; return { lv: lv, pts: n(pts), left: b - n(pts), pct: Math.round(100 * (n(pts) - a) / (b - a)) }; }
+  function level(store) { return capCua(stats(store)['plaza.exp']); }
+
   function stats(store) {
     var out = {}, mine = load(store), w = pj(store.getItem('lpWallet')), d = w && typeof w.d === 'string' ? pj(w.d) : null, s = (d && d.stats) || {};
     ['hand', 'win', 'sd', 'allin', 'sng', 'sngTop', 'sngWin', 'throw', 'coach', 'cat5', 'cat6', 'cat7', 'cat8', 'bluff'].forEach(function (k) { out['poker.' + k] = n(s[k]); });
@@ -40,8 +68,8 @@
     out['blocks.best'] = n(b.best); out['blocks.tetris'] = n(b.tetris); out['blocks.spins'] = n(b.spins); out['blocks.learned'] = n(b.learned);
     var rc = (b.records && n(b.records.sprint)) || 0; out['blocks.sprintfast'] = rc > 0 && rc <= 12000 ? 1 : 0;
     var vw = (b.vs && b.vs.w) || []; out['blocks.vswin1'] = n(vw[1]) + n(vw[2]) > 0 ? 1 : 0; out['blocks.vswin2'] = n(vw[2]) > 0 ? 1 : 0; out['swim.best'] = n(w2.best); out['reef.level'] = n(f.level) || 1;
-    var ps = pj(store.getItem('lpPlazaState')) || {}, ck = ps.checkin || {}, pts = out['poker.hand'] + n(ck.streak) * 5;
-    out['plaza.checkin'] = Array.isArray(ck.days) ? ck.days.length : 0; out['plaza.lv'] = Math.max(1, Math.floor(Math.sqrt(pts / 5)) + 1);
+    var ps = pj(store.getItem('lpPlazaState')) || {}, ck = ps.checkin || {};
+    out['plaza.checkin'] = Array.isArray(ck.days) ? ck.days.length : 0;
     out['swim.so'] = n(w2.so); out['swim.ve'] = n(w2.ve); out['swim.san'] = n(w2.san); out['swim.nr'] = n(w2.nr);
     var mn = w2.man || {}, mk = Object.keys(mn); out['swim.man'] = mk.filter(function (k) { return mn[k] & 1; }).length; out['swim.sao'] = mk.reduce(function (a, k) { var b = mn[k] | 0; return a + (b & 1) + (b >> 1 & 1) + (b >> 2 & 1); }, 0);
     var bk = f.book || {}, kinds = Object.keys(bk).filter(function (k) { var e = bk[k] || {}; return e.normal || e.gold || e.rainbow; });
@@ -54,7 +82,8 @@
     var sl = pj(store.getItem('lpSliceState')) || {}; out['slice.games'] = n(sl.van); out['slice.qua'] = n(sl.qua); out['slice.trum'] = n(sl.trum); out['slice.best'] = n(sl.cao); out['slice.gio'] = n(sl.gio); out['slice.dot'] = n(sl.dot);
     var ro = pj(store.getItem('lpRoeState')) || {}, rm = ro.man || {};
     out['roe.games'] = n(ro.games); out['roe.no'] = n(ro.no); out['roe.best'] = n(ro.best); out['roe.muc'] = n(ro.muc); out['roe.wins'] = n(ro.wins); out['roe.sao'] = Object.keys(rm).reduce(function (a, k) { return a + Math.min(3, n(rm[k])); }, 0);
-    cheDo(out, b, w2, pj(store.getItem('lpBonbonState')) || {}, sl, ro, rn);
+    var bo = pj(store.getItem('lpBonbonState')) || {}; cheDo(out, b, w2, bo, sl, ro, rn);
+    var ex = expCua(out, bo, rn, ck, mine); out['plaza.exp'] = Object.keys(ex).reduce(function (a, k) { return a + ex[k]; }, 0); out['plaza.lv'] = capCua(out['plaza.exp']).lv;
     out['plaza.games'] = [out['poker.hand'], out['blocks.games'], out['swim.games'], out['reef.sold'] + kinds.length, ids.length, out['slice.games'], out['roe.games']].filter(function (x) { return x > 0; }).length;
     return out;
   }
@@ -284,7 +313,7 @@
       o.wday = day; o.wbase = Object.assign({}, cur, { 'quest.done': n(o.qn) }); o.wclaimed = {};
     }
     Object.keys(cur).forEach(function (k) { if (o.base[k] === undefined) o.base[k] = cur[k]; if (o.wbase[k] === undefined) o.wbase[k] = cur[k]; });   // số liệu mới thêm ở bản sau
-    o.ach = o.ach || {}; o.ciM = Math.max(n(o.ciM), cur['plaza.checkin']);
+    o.ach = o.ach || {}; o.dd = gopThang((pj(store.getItem('lpPlazaState')) || {}).checkin || {}, o); o.ciM = Math.max(n(o.ciM), cur['plaza.checkin']);      // dd tính trước ciM
     if (JSON.stringify(o) !== s0) save(store, o);
     return o;
   }
@@ -354,6 +383,6 @@
   }
   function localDay(d) { d = d || new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 
-  var API = { friends: friends, readyIds: readyIds, unseen: unseen, markSeen: markSeen, profile: profile, stats: stats, dailyOf: dailyOf, snap: snap, view: view, claim: claim, ready: ready, localDay: localDay, weeklyOf: weeklyOf, waiting: waiting, DAILY: DAILY, WEEKLY: WEEKLY, MOC: MOC, ACH: ACH, GAME_NAME: GAME_NAME };
+  var API = { level: level, capCua: capCua, friends: friends, readyIds: readyIds, unseen: unseen, markSeen: markSeen, profile: profile, stats: stats, dailyOf: dailyOf, snap: snap, view: view, claim: claim, ready: ready, localDay: localDay, weeklyOf: weeklyOf, waiting: waiting, DAILY: DAILY, WEEKLY: WEEKLY, MOC: MOC, ACH: ACH, GAME_NAME: GAME_NAME };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.LumaQuests = API;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -580,7 +580,7 @@
 
   /* ---------- lưu tiến độ + Vàng ----------
    * Vàng theo SAO MỚI: lần đầu đạt mỗi sao của một màn được 1 Vàng. Thắng lại mà không thêm sao: 1 Vàng, tối đa LAI_NGAY lần/ngày. Trần DAILY_GOLD_CAP/ngày. */
-  function newSave() { return {v: 1, levels: {}, day: '', goldToday: 0, wins: 0}; }   // wins: tổng số màn đã thắng, kể cả chơi lại (nhiệm vụ Plaza đọc)
+  function newSave() { return {v: 1, levels: {}, day: '', goldToday: 0, wins: 0, choi: 0}; }   // wins: tổng số màn đã thắng, kể cả chơi lại (nhiệm vụ Plaza đọc)
 
   function normalizeSave(s) {
     const n = newSave();
@@ -589,6 +589,7 @@
     if (typeof s.day === 'string') n.day = s.day;
     n.goldToday = Math.max(0, Math.min(DAILY_GOLD_CAP, Math.floor(+s.goldToday || 0)));
     n.wins = Math.max(0, Math.floor(+s.wins || 0));
+    n.choi = s.choi === undefined ? Object.keys(n.levels).length : Math.max(0, Math.floor(+s.choi || 0));      // số ván Hành trình và Thử thách ngày đã chơi xong, thắng hay thua (điểm cấp Plaza)
     if (s.tiem && typeof s.tiem === 'object') n.tiem = clone(s.tiem);          // Tiệm đông khách: tiem.js tự kiểm từng số
     if (s.dau && typeof s.dau === 'object') n.dau = clone(s.dau);              // Đấu đầu bếp: dau.js tự kiểm từng số
     if (s.gio && typeof s.gio === 'object') n.gio = clone(s.gio);              // Giờ vàng, Hầm sô-cô-la: gio.js, ham.js tự kiểm từng số

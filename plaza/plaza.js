@@ -260,12 +260,7 @@
     } catch (e) { return { hands: 0, lv: 1, chips: st.chips }; }
   }
   function plazaProgress() {
-    const pk = pokerStats();
-    const pts = pk.hands + ((st.checkin && st.checkin.streak) || 0) * 5;
-    const lv = Math.max(1, Math.floor(Math.sqrt(pts / 5)) + 1);
-    const a = 5 * (lv - 1) * (lv - 1), b = 5 * lv * lv;
-    const pct = Math.max(0, Math.min(100, Math.round(100 * (pts - a) / Math.max(1, b - a))));
-    return { lv, pts, left: Math.max(1, b - pts), pct, pk };
+    return Object.assign(LumaQuests.level(localStorage), { pk: pokerStats() });      // điểm từ mọi game, công thức ở kit/quests.js
   }
   const dayInt = () => parseInt(today().replace(/-/g, ''), 10);
   const tuanInt = () => { const d = new Date(today() + 'T00:00:00Z'); return parseInt(new Date(d - (d.getUTCDay() + 6) % 7 * 864e5).toISOString().slice(0, 10).replace(/-/g, ''), 10); };      // thứ Hai của tuần này

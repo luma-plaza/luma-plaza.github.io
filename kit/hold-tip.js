@@ -23,7 +23,7 @@
     ['#lMe,#btnMe', 'Hồ sơ', 'Chạm để đổi tên, ảnh đại diện và xem tiến trình.'],
     ['#pfTu', '=', 'Khung theo rank, thẻ tên, danh hiệu và đồ đã có: chọn để đeo.'],
     ['body:has(#pgRank) .ltop .xp', 'Hạng trong bảng rank', 'Thanh càng đầy thì bạn càng gần đầu bảng.'],
-    ['.xp', 'Kinh nghiệm', 'Đầy thanh thì lên cấp.'],
+    ['.xp', 'Kinh nghiệm', 'Chơi game nào cũng được điểm. Đầy thanh thì lên cấp.'],
     ['#frCopy', '', 'Gửi mã này cho bạn để kết bạn.'],
     ['.qMoc button', '', 'Xong đủ số việc trong ngày thì mở được, có thêm Vàng.'],
     ['.achLoc button', '', 'Chạm để chỉ xem thành tựu của game này, chạm lại để xem hết.'],

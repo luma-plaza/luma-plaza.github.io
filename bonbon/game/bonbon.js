@@ -43,6 +43,7 @@
     if (g.dau) { kq.dau = D.nhan(save, g, todayIso()); kq.gold = kq.dau.gold; persist(); addGold(kq.gold); return; }
     if (g.gio || g.ham) { kq.che = (g.gio ? X : H).nhan(save, g, todayIso()); kq.gold = kq.che.gold; persist(); addGold(kq.gold); return; }
     if (g.tiem) { kq.tiem = T.nhan(save, g.tiem.so, todayIso()); kq.gold = kq.tiem.gold; persist(); addGold(kq.gold); return; }
+    save.choi = (save.choi || 0) + 1;
     if (g.lv.daily) { kq.daily = M.claimDaily(save, g.lv.daily, g.score, g.won); kq.gold = kq.daily.gold; }
     else if (g.won) { const j = Math.floor(lvIndex / 10), moi = !save.levels[g.lv.id]; kq.gold = M.claimLevel(save, g.lv.id, g.stars, todayIso()).gold; if (moi && LEVELS.slice(j * 10, j * 10 + 10).every(l => save.levels[l.id])) chuongMoi = j; }
     persist(); addGold(kq.gold);

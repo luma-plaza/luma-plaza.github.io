@@ -372,7 +372,7 @@ LpLang.add({
   "Hồ sơ": "Profile",
   "Chạm để đổi tên, ảnh đại diện và xem tiến trình.": "Tap to change your name and photo and see your progress.",
   "Kinh nghiệm": "Experience",
-  "Đầy thanh thì lên cấp.": "Fill the bar to level up.",
+  "Chơi game nào cũng được điểm. Đầy thanh thì lên cấp.": "Every game earns points. Fill the bar to level up.",
   "Gửi mã này cho bạn để kết bạn.": "Send this code to friends so they can add you.",
   "Thành tựu đã đạt và Vàng đã nhận": "Achievements done and Gold earned",
   "Lượng Vàng và Chip còn được lưu lên tài khoản trong hôm nay.": "How much Gold and Chips can still be saved to your account today.",
