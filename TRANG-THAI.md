@@ -2,30 +2,23 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 24/12/2026, đang dở bản Card kế tiếp: xem bạn chơi, tai thỏ, sảnh mới, bởi Claude)
+## Hiện tại (cập nhật 24/12/2026, Card lpz-v409 chờ Sếp thử, bởi Claude)
 
-- **ĐỌC TRƯỚC**: từ 24/12 làm Card ở `C:\LUMALab\games\LUMA-CARD`, nhánh `card` (tách từ `chia-thu-muc`, đủ mọi commit tới `8ebe5e2`). Chỗ nào dưới đây ghi nhánh `chia-thu-muc` hoặc cây `world-het-card-1c5020` thì hiểu là thư mục này. World ở `C:\LUMALab\games\LUMA-WORLD`. Thư mục cũ `LUMA-PLAZA` không làm nữa, chưa xóa.
-- **Mục tiêu**: LUMA CARD (18+, chỉ Chip) đủ tính năng như bản cũ, sảnh 3D không còn icon 2D, đẹp trên iPhone. World (13+, chỉ Vàng) là app riêng, phiên khác làm. Kế hoạch tách: `docs/KE-HOACH-TACH-APP.md`, `docs/KE-HOACH-CHIA-THU-MUC.md`.
-- **Đang ở đâu**:
-  - Mã đang dở ở nhánh `chia-thu-muc`, cây `.claude/worktrees/world-het-card-1c5020`, đã commit, **chưa tăng số bản, chưa lên trang thử, chưa lên thật**. Số kế tiếp: `lpz-v409` / `lp-v199`.
-  - Card thật vẫn là `lpz-v406` ở https://playlumacard.pages.dev ; World thật `lpz-v408` ở https://playlumaworld.pages.dev (nhánh `pho-hoang-hon`). `origin/nguon` (World v408) đã gộp vào nhánh này ở `13014bb`.
-  - Trang cũ https://luma-plaza.github.io đã gỡ hết game, chỉ còn trang báo chuyển nhà có link sang World và Card (phiên WORLD làm 24/12, `origin/master` `4576183`; không còn tự mang Chip). Đừng đưa bản cũ lên lại bằng `len-that.js` hay nhánh `card-chuyen`. Trước lần lên thật Card kế tiếp: `git merge -s ours origin/master` (`len-app.js` đòi `origin/master` nằm trong lịch sử); KHÔNG gộp thường hay `git pull`, sẽ xóa tệp.
-- **Đã viết trong bản dở này**:
-  1. Xem bạn chơi: `card/xem.html` dùng chung `chung/kit/xem.js` (dời từ `world/kit/`, cấu hình qua `LumaXemCfg`). Máy chủ `server/src/live.js`, `friends.js` tách người xem theo app: ván Card chỉ xem từ Card, World chỉ thấy bạn rời game. Trong Card chỉ có trò chuyện chung ở phòng xem, không nhắn riêng.
-  2. Hồ sơ bạn (`card/game/friends.js`): bảng so thành tích với mình (trường `cs` ở máy chủ, tách khỏi thống kê World `s`), nút Xem chơi, bật/tắt cho xem.
-  3. Tai thỏ iPhone: cảnh 3D và trang chi tiết Shop từng hở một dải dưới thanh giờ, nay phủ kín; `chung/kit/cao.js` nhận cả máy Dynamic Island và kéo bảng `.modal` tới đáy; lời mời học không còn đè lên màn hỏi tuổi.
-  4. Sảnh 3D (`card/sanh/{sanh,phong}.js`, `card/game/sanh.{js,css}`): bỏ cột icon phải và hàng tab dưới; trang con có nút ‹. 13 lối vào đều là đồ vật: sofa Bạn bè to ở giữa phía trước, Hướng dẫn và Tình huống là khung treo tường, Cài đặt là bánh răng ở góc. Cài app chỉ còn trong Cài đặt.
-- **Đã kiểm**: `npm test` trong `server/` đạt; `card/selftest.js --nhanh` 303 đạt; `kiem-tham-chieu` đạt; `xem-sanh-card.js` tiếng Việt ba cỡ máy đạt với bố cục cuối. Tai thỏ (iPhone 16 Pro giả lập): chạy trước lần xếp phòng cuối, 25/26 màn Card đạt.
-- **Dở hoặc hỏng**:
-  - `node tools/thu-xem.js <thư-mục-ảnh> poker` **HỎNG 11**. Thấy rõ: lúc B mở bảng Bạn bè, A vẫn ghi "Đang ở sảnh" nên chưa có nút Xem, rồi các bước sau hỏng theo. Chưa rõ do trạng thái tới chậm hay lỗi thật; chưa lần nào thấy B vào được bàn của A. Hàm `doi` trong bài thử trả cả chuỗi "LỖI…" khi hết giờ nên `ok` tính nhầm là đạt: các dòng "đạt" sau chỗ hỏng không đáng tin, sửa `doi` trước.
-  - Dịch: thiếu 8 câu poker-ui (hồ sơ bạn, `card/privacy.html`), danh sách ở `tools/i18n-out/thieu-poker-ui.json` sau khi chạy `node tools/i18n-quet.js --kiem`.
-  - Tai thỏ: chữ "Cài đặt" ở đầu bảng Cài đặt còn sát thanh giờ (màn `cardset`). Trên màn 402x874 nút Chơi ngay từng che nhãn hàng trước; đã sửa cách dồn cảnh (`cheTren`, `datBien`) nhưng chưa xem lại. Nút ‹ ở trang Mini gần như không thấy.
-  - Nút "Hồ sơ" ở hàng bạn có nền mờ, phải là chữ nổi.
-  - Chưa chạy: `npm test` toàn bộ, bản tiếng Anh, `audit-ui` cho trang xem và hồ sơ, `thu-back`, `dem-nut-vang`, `thu-card-rieng`, `xem-card-moi`; chưa thử điện thoại thật.
-- **Chờ Sếp**: chưa có gì. Lên trang thử rồi Sếp chơi, Sếp nói "lên thật" kèm số bản mới lên.
-- **Việc tiếp theo**: (1) sửa `doi`, tìm nguyên nhân `thu-xem poker`; (2) sửa các mục dở ở trên, thêm 8 câu dịch vào `card/lang/en-ui.js`; (3) soi cả LUMA CARD, sửa lỗi và nâng chỗ yếu (Sếp yêu cầu, chưa làm riêng); (4) chạy đủ bài kiểm, tăng số bản kèm `?v=` của mọi tệp đã sửa (`sanh.js`, `phong.js` nạp bằng `import` sửa tay), thêm `xem.html`, `kit/xem.js`, `kit/live.css` vào `card/sw.js`; (5) lên trang thử.
-- **Lệnh**: `PYTHONUTF8=1 python tools/bump.py --build --poker <tệp…>`; `node tools/len-app.js --chi card` (thử, https://thu.playlumacard.pages.dev); `node tools/len-app.js lpz-vNNN --that --chi card --len` (thật, chỉ khi Sếp nói; `git fetch` và gộp `origin/nguon` trước, vì lệnh đưa máy chủ lên trước); `LECH=3000 node tools/xem-sanh-card.js <thư-mục-ảnh> [en]`; `MAY=402,874,62,34 node tools/thu-tai-tho.js <thư-mục-ảnh> 'card*' [thieu]`; `thu-xem` cần `cd server; npx wrangler dev --port 8787` chạy trước.
-- **Đừng vấp**: hai phiên chạy cùng bài kiểm là trùng cổng Chrome, đặt `LECH=3000`. Đừng sửa mã khi bài thử trình duyệt đang chạy. Chỉ `git add` phần mình. `do-vat.js` phải cùng `?v=` ở mọi nơi. Chạm đồ vật 3D bắt ở `click`. Không sửa `card/game/skin.js`; không đổi khóa `lp*`; không đổi Durable Object. `kit/{xem,live,friends-live,cao}.js` và máy chủ dùng chung với World: đổi thì thử lại xem bạn chơi ở World (`thu-xem.js` mục `ds,blocks`, chưa chạy ở bản này).
+- **Mục tiêu**: LUMA CARD (18+, chỉ Chip) đẹp và mượt trên iPhone, sảnh 3D không icon 2D. World (13+) là app riêng ở `C:\LUMALab\games\LUMA-WORLD`, phiên khác làm.
+- **Đang ở đâu**: `lpz-v409` / `lp-v199` (commit `53efcd6`) ở trang thử https://thu.playlumacard.pages.dev , máy chủ thử đã có mã mới. **Chưa lên thật**: https://playlumacard.pages.dev vẫn là `lpz-v406`. World thật `lpz-v408`.
+- **Repo**: từ 24/12 mã ở https://github.com/duynh2405/luma-card (riêng tư, remote `origin`, nhánh `main` = `card` ở máy). Repo cũ là remote `plaza`, chỉ để đồng bộ máy chủ và `chung/` với World qua `plaza/nguon`.
+- **Có gì mới so với v406**:
+  - Xem bạn chơi, hồ sơ bạn so thành tích; bạn bè thấy ngay bàn mình đang ngồi (`pubOf` ở `server/src/friends.js` lấy chỗ đang chơi từ phòng xem).
+  - Sảnh 3D: mọi lối vào là đồ vật. Chọn chế độ thì phòng bày hết ở nửa dưới, không vuốt ngang.
+  - 5 mặt bàn vẽ mới (tinh vân, cẩm thạch, mã não, nhung đêm, nhung tím), nền trang Mini (`img/bg-mini.webp`). Hình gốc: `nguon/card-20261224/` (không vào git).
+  - Điểm danh, Hồ sơ, Bạn bè, Cài đặt, Thứ hạng bài: bỏ khung, chừa tai thỏ.
+  - Mở app nhanh hơn: ảnh chờ `img/sanh-cho.webp`, phòng 3D rút gọn `sanh/vo.glb` (1058 → 205 KB), tiếng và ảnh trang trí tải sau khi sảnh hiện (`LP.ranh`, sự kiện `lpranh`). Giả máy chậm 4 lần, mạng 900 KB/giây: sảnh hiện 21,6 → 8,4 giây.
+- **Đã kiểm**: 27/27 bài của `npm test`; `thu-xem` poker, ds, blocks; `xem-sanh-card` Việt và Anh ba cỡ máy; `thu-tai-tho 'card*'`; `thu-card-rieng`; `xem-card-moi`; `dem-nut-vang` (CHI=card); `thu-back`. Vài bài hỏng khi chạy chung ba bài một lúc, chạy riêng đều đạt.
+- **Chưa kiểm / còn yếu**: chưa thử iPhone thật; vào bàn lần đầu còn khựng khoảng 0,4 giây khi giả máy yếu; `thu-tai-tho` thêm `thieu` chưa chạy ở bản này; nhạc `bgm-card.m4a` 1,3 MB là tệp nặng nhất.
+- **Chờ Sếp**: chơi trang thử, nói "lên thật lpz-v409" thì mới lên.
+- **Việc tiếp theo**: sửa theo ý Sếp sau khi thử. Trước khi lên thật: `git fetch plaza`, gộp `plaza/nguon`, rồi `git merge -s ours plaza/master` (KHÔNG gộp thường, sẽ xóa tệp); commit đổi thì lên thử lại rồi mới `--that`.
+- **Lệnh**: `node tools/len-app.js --chi card` (thử); `node tools/len-app.js lpz-vNNN --that --chi card --len` (thật, chỉ khi Sếp nói); `node tools/do-muot-card.js [hãm CPU] [KB/giây]` đo độ mượt; `python tools/gon_phong_card.py` khi đổi phòng 3D hoặc chỗ cây, bàn Hold'em; `thu-xem` cần `cd server; npx wrangler dev --port 8787` chạy trước.
+- **Đừng vấp**: trong `card/index.html`, importmap phải đứng trước mọi `modulepreload`, không thì có máy không mở được Sảnh 3D. Địa chỉ gọi sớm phải trùng từng chữ (cả `?v=`) với `sanh/sanh.js`. Đổi bố cục sảnh thì chụp lại `sanh-cho.webp`. Bài trình duyệt chạy tối đa 2 bài một lúc. `do-vat.js` cùng `?v=` ở mọi nơi. Không sửa `card/game/skin.js`; không đổi khóa `lp*`; không đổi Durable Object.
 
 ## Quyết định còn hiệu lực (luật giao diện, nút, hộp hỏi ở `CLAUDE.md`)
 
