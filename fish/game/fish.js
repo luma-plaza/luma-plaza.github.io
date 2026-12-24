@@ -788,11 +788,11 @@
       <div class="fdList">${hang.map(({f, info}) => {
         const sp = A.byId(f.speciesId), v = f.variant || 'normal', vi = A.VARIANTS[v] || A.VARIANTS.normal, fd = A.foodById(sp.food);
         const phai = info.mature ? `<button class="nutChu dsBan" data-fd-sell="${f.id}">Bán +${sellNow(f)}<i class="gI"></i></button>`
-          : info.hungry ? `<span class="dsMon" data-tip="<b>${t_(fd.name)}</b> ${t_('Cá đang đói, thèm món này.')}">${mon(fd)}</span>`
+          : info.hungry ? `<span class="dsMon" data-tip="<b>${t_(fd.name)}</b> ${t_('Cá đang đói, thèm món này.')}"><img class="fdI" src="food/${fd.id}.webp" alt="" draggable="false"></span>`
           : `<span class="dsGio" data-tip="<b>${t_('Thời gian còn lại')}</b> ${t_('Đến lúc cá trưởng thành và bán được.')}">${IC.clock}${fmtTime(info.remainSec)}</span>`;
         return `<div class="fdLine"><button type="button" class="fdRow" data-fd-open="${f.id}"><span class="fdThumb v-${v}">${fishSprite(sp, v)}</span>
           <span class="fdTx"><b>${sp.name}</b><small class="h-${v}">${vi.name}</small>${info.hungry ? '<small class="dsDoi">Đang đói</small>' : ''}</span></button>
-          ${giao[f.id] ? `<span class="dsDon" data-tip="<b>${t_('Giao được đơn hàng')}</b> ${t_('Có đơn đang cần con cá này.')}"><img src="img/nav-orders.webp" alt="Giao được đơn hàng" draggable="false"></span>` : ''}${phai}</div>`;
+          ${giao[f.id] ? `<span class="dsDon" data-tip="<b>${t_('Giao được đơn hàng')}</b> ${t_('Có đơn đang cần con cá này.')}"><img src="img/nav-orders.webp" alt="" draggable="false"></span>` : ''}${phai}</div>`;
       }).join('') || '<div class="dsTrong"><p>Bể chưa có cá.</p><button class="btnGold" data-fd-shop="1">Mở Cửa hàng</button></div>'}</div>
       <div class="nutChuHang">${ex === null ? '' : `<button class="nutChu" data-fd-expand="1" ${readWallet().gold < ex ? 'disabled' : ''}>Thêm 1 ô · ${ex}<i class="gI"></i></button>`}<button class="nutChu" data-fd-close="1">Đóng</button></div></div>`;
     el.hidden = false;
