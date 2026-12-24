@@ -5,6 +5,7 @@
 ## Hiện tại (cập nhật 24/12/2026, bởi Claude; trên web `lpz-v394`, Card `lp-v186` từ commit `2473a36`; máy chủ `020e83e4` từ `e82eac0`)
 
 - **Mục tiêu đang theo**: Sếp đã gửi link cho bạn bè; xem họ chơi gì qua trang quản trị, nghe Sếp chơi thử rồi chỉnh. Mục tiêu lớn: `docs/KE-HOACH-AAA.md`.
+- **Trang thử, dựng xong 24/12**: https://luma-plaza-thu.haiduy2405.workers.dev, máy chủ `luma-poker-thu`, dữ liệu riêng; đang có `lpz-v396`, Card `lp-v188` (gồm Phố LUMA). Từ nay mọi bản lên thử trước, Sếp nói "lên thật" mới lên thật: `docs/TRANG-THU.md`. Chờ Sếp thêm địa chỉ trang thử vào Google Cloud (chưa đăng nhập Google được trên đó) và đặt `ADMIN_SUBS` nếu muốn mở quản trị thử. `tools/len-that.js` mới chạy ở mức kiểm, chưa lên thật lần nào.
 - **Vừa xong, đã lên web 24/12** (50 tệp trên web khớp, bộ kiểm GitHub đạt):
   - **Trang quản trị** https://luma-plaza.github.io/quan-tri/index.html: ai online, từng người, từng game, góp ý; tặng Vàng, đổi tên, khóa phần online, thông báo, tạm đóng game. Thiết kế: `docs/superpowers/specs/2026-12-24-quan-tri-design.md`. Quyền nằm ở bí mật `ADMIN_SUBS` trên máy chủ, đã đặt theo mã Sếp gửi.
   - Icon chung có màu, bốn bộ icon trong Shop (mục 6b `docs/KE-HOACH-SHOP.md`); cấp Plaza lên đều từ mọi game (`docs/KINH-TE-VANG.md`).
@@ -29,7 +30,7 @@
   2. Số "mới hôm nay" 24/12 và tỉ lệ quay lại còn lệch vì 21 khách giả cũ; không có chức năng xóa người chơi.
   3. 28/12/2026 mùa rank đầu bắt đầu; 4/1/2027 xem lần chốt bảng và trả thưởng đầu tiên.
   4. Viết bài thử xem bạn đang đấu Blocks 1-1 (nếu cần).
-- **Lệnh**: `npm test`; web thử cổng 8741; máy chủ thử `cd server; npx wrangler dev --port 8787`; trang quản trị `node tools/thu-admin.js <thư-mục-ảnh>` (khoảng 1 phút, ba phần chạy cùng lúc, cổng 8787, 8797, 8807 phải trống; chạy riêng: thêm `1`, `2` hoặc `3`). Lên bản (sau là `lpz-v395`, `lp-v187`): `python tools/bump.py --build --poker <tệp…>`, `node tools/kiem-tham-chieu.js`, deploy máy chủ trước, đẩy web sau, **xin Sếp từng lần**.
+- **Lệnh**: `npm test`; web thử cổng 8741; máy chủ thử `cd server; npx wrangler dev --port 8787`; trang quản trị `node tools/thu-admin.js <thư-mục-ảnh>` (khoảng 1 phút, ba phần chạy cùng lúc, cổng 8787, 8797, 8807 phải trống; chạy riêng: thêm `1`, `2` hoặc `3`). Lên bản (sau là `lpz-v397`, `lp-v189`): `python tools/bump.py --build --poker <tệp…>`, `node tools/kiem-tham-chieu.js`, `node tools/len-thu.js`, Sếp thử và nói "lên thật" rồi mới `node tools/len-that.js lpz-vNNN --len`.
 - **Đừng vấp**:
   1. Nhiều phiên cùng repo: chỉ `git add` phần của mình; thư mục còn việc dở thì lên web từ `git worktree` sạch. `docs/superpowers/specs/2026-12-24-reef-be-canh-design.md` chưa commit là của phiên khác. Nhánh cũ: đừng gộp lại, xem đầu `docs/LICH-SU-TRANG-THAI.md`.
   2. Bài thử trình duyệt hỏng giả khi máy bận, hoặc khi hai phiên dùng chung cổng (8787, `thu-nhan-giu`): chạy riêng lại.

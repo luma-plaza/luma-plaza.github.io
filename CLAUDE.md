@@ -56,4 +56,5 @@ Sếp đã nhiều lần bắt lỗi cơ bản (nút méo, biểu tượng lệc
 
 - Kiểm toàn bộ (Plaza + Poker + Server): `npm test` (hoặc chạy riêng `node selftest.js`, `node poker/selftest.js --nhanh`, `cd server; npm test`).
 - Chạy thử trên trình duyệt: `python -m http.server 8741 --bind 127.0.0.1` trong thư mục `LUMA-PLAZA` (Google OAuth nhận origin `localhost:8741`, mở kèm `?srv=live`).
-- Deploy máy chủ: `cd server; npx wrangler deploy`.
+- **Lên bản (Sếp chốt 24/12, `docs/TRANG-THU.md`)**: luôn lên trang thử trước (`node tools/len-thu.js`, https://luma-plaza-thu.haiduy2405.workers.dev, máy chủ và dữ liệu riêng), Sếp chơi thử. Chỉ khi Sếp nói "lên thật" cho đúng số bản đó mới chạy `node tools/len-that.js lpz-vNNN --len`. Không tự `git push origin master` hay `wrangler deploy` máy chủ thật.
+- Địa chỉ máy chủ chỉ ghi ở `kit/may-chu.js` (`LumaMay.api`), không viết cứng nơi khác; trang mới nạp tệp này ngay trước `kit/bao-loi.js`.
