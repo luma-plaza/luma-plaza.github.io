@@ -368,3 +368,8 @@ svg{display:block}
 
 .kDau small{max-width:400px;text-align:center}
 .bbOvl:has(.bepDs) .acts{margin-top:auto}
+/* nút lùi chỉ còn mũi tên, vùng chạm đủ 48px */
+html body :is(.bbTop,.lvTop) a.bxBack{min-width:48px;min-height:44px;justify-content:center}
+html body :is(.bbTop,.lvTop) a.bxBack span:not(#_):not(#__):not(#___):not(#____):not(#_____){display:none!important}
+/* cảnh riêng của màn chờ (chọn chế độ): tiệm kẹo có cửa sổ nhìn ra phố chiều */
+.bbOvl.lvMode.cheDo{background:linear-gradient(180deg,rgba(26,8,6,.5),rgba(26,8,6,.1) 11%,rgba(26,8,6,.34) 25%,rgba(26,8,6,.68) 40%,rgba(22,6,6,.74) 84%,rgba(22,6,6,.55)),url(../img/cho.webp?v=1) 50% 0/500px auto no-repeat,#2c0c03}
