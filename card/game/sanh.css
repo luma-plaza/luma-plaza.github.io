@@ -12,9 +12,10 @@ html body #stage #s3Tag button:not(#_):not(#__){position:absolute;left:0;top:0;d
 #s3Tag .che b{font:800 var(--t5)/1.05 var(--display);letter-spacing:.03em;color:#ffe08a}
 #s3Tag small{margin-top:3px;font:600 var(--t1)/1.1 var(--font);color:#fff3d6;text-shadow:0 1px 2px #000,0 0 6px #000}
 #s3Tag .co b::after{content:'';position:absolute;right:-11px;top:-2px;width:8px;height:8px;border-radius:50%;background:#ff4a62;box-shadow:0 0 6px #ff4a62}
-html body #stage #s3Goc button:not(#_):not(#__){display:flex;flex-direction:column;align-items:center;min-width:60px;min-height:56px;padding:0;border:0!important;background:none!important;box-shadow:none!important;letter-spacing:0;text-transform:none}
+html body #stage #s3Goc button:not([hidden]):not(#_):not(#__){display:flex;flex-direction:column;align-items:center;min-width:60px;min-height:56px;padding:0;border:0!important;background:none!important;box-shadow:none!important;letter-spacing:0;text-transform:none}
 #s3Goc i{width:36px;height:36px;background:center/contain no-repeat;filter:drop-shadow(0 2px 4px #000)}
 #s3Goc .co{position:relative}#s3Goc .co::after{content:'';position:absolute;right:10px;top:0;width:9px;height:9px;border-radius:50%;background:#ff4a62;box-shadow:0 0 6px #ff4a62}
+#s3Goc i.app{width:32px;height:32px;margin:2px;border-radius:8px}#s3Goc button[hidden]{display:none!important}
 #s3Goc small{font:600 var(--t1)/1.1 var(--font);color:#ffeec2;text-shadow:0 1px 2px #000,0 0 6px #000}
 /* lúc chưa chọn: trang sảnh chỉ còn nút Chơi ngay và dòng cứu trợ, nằm trên thanh dưới */
 html body #stage #lobby.s3 #pgHome:not([hidden]){top:auto;bottom:96px;gap:4px;max-height:none;padding:0 0 6px;pointer-events:none;overflow:visible;-webkit-mask-image:none;mask-image:none;z-index:2}

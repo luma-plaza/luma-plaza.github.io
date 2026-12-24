@@ -9,7 +9,7 @@ const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Pro
 const OUT = process.argv[2] || '', I = process.argv[3], CO = [[360, 640], [390, 844], [412, 915]], nghi = ms => new Promise(r => setTimeout(r, ms));
 if (I === undefined) Promise.all(CO.map((_, i) => new Promise(r => spawn(process.execPath, [__filename, OUT, String(i)], { stdio: 'inherit' }).on('exit', r)))).then(m => { console.log(m.some(Boolean) ? 'CÓ LỖI' : 'TẤT CẢ ĐẠT'); process.exit(m.some(Boolean) ? 1 : 0); });
 else (async () => {
-  const GOC = path.join(__dirname, '..'), [w, h] = CO[+I], CONG = 9861 + +I, ten = w + 'x' + h;
+  const GOC = path.join(__dirname, '..'), [w, h] = CO[+I], CONG = 9861 + (+process.env.LECH || 0) + +I, ten = w + 'x' + h;
   const KIEU = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml', woff2: 'font/woff2', m4a: 'audio/mp4', mp3: 'audio/mpeg' };
   const { Vault } = await import(url.pathToFileURL(DUONG.join('server/src/vault.js')).href), kv = new Map(), gui = [];
   const vault = new Vault({ storage: { get: async k => kv.get(k), put: async (k, v) => kv.set(k, structuredClone(v)), deleteAll: async () => kv.clear() } });

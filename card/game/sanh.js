@@ -17,7 +17,7 @@
   const cv = document.createElement('canvas'), tg = document.createElement('div'), goc = document.createElement('div'), tab = document.createElement('div'), cho = document.createElement('div');
   cv.id = 's3Cv'; tg.id = 's3Tag'; goc.id = 's3Goc'; tab.id = 's3Tab'; cho.id = 's3Cho'; cho.innerHTML = '<span>Đang thắp đèn sảnh…</span>';
   tg.innerHTML = CHE.map(c => `<button class="che" data-st="${c[0]}"><b>${c[1]}</b><small>${c[2]}</small></button>`).join('') + Object.keys(VIEC).map(k => `<button data-st="${k}"><b>${VIEC[k][0]}</b></button>`).join('');
-  goc.innerHTML = '<button data-g="frB"><i style="background-image:url(img/i6-profile.webp)"></i><small>Bạn bè</small></button><button data-g="evRules"><i style="background-image:url(img/i6-cards.webp)"></i><small>Luật chơi</small></button><button data-g="evEvent"><i style="background-image:url(img/i6-gift.webp)"></i><small>Tình huống</small></button>';
+  goc.innerHTML = '<button data-g="frB"><i style="background-image:url(img/i6-profile.webp)"></i><small>Bạn bè</small></button><button data-g="evRules"><i style="background-image:url(img/i6-cards.webp)"></i><small>Hướng dẫn</small></button><button data-g="evEvent"><i style="background-image:url(img/i6-gift.webp)"></i><small>Tình huống</small></button><button data-install="bar"><i class="app" style="background-image:url(icons/icon-192.png)"></i><small>Cài app</small></button>'; if (window.PWA) PWA.refresh();
   tab.innerHTML = '<button class="s3Lui" aria-label="Về sảnh"><svg class="li"><use href="#li-back"/></svg></button>' + CHE.map(c => `<button data-c="${c[0]}">${c[1]}</button>`).join('');
   L.prepend(cv, cho); L.append(tg, goc); H.prepend(tab);
   // mỗi mục trong trang sảnh thuộc chế độ nào: CSS chỉ hiện mục của chế độ đang chọn
@@ -35,7 +35,7 @@
   const mo = id => { if (VIEC[id]) { S('tap'); VIEC[id][1](); } else chonChe(id); };
   tab.onclick = e => { const b = e.target.closest('button'); if (b) chonChe(b.dataset.c || ''); };
   tg.onclick = e => { const b = e.target.closest('button'); if (b) mo(b.dataset.st); };
-  goc.onclick = e => { const b = e.target.closest('button'); if (b) $(b.dataset.g).click(); };
+  goc.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.install) { S('open'); PWA.install(); } else $(b.dataset.g).click(); };
   LumaBack.add(() => { if (!chon || L.hidden || H.hidden) return false; chonChe(''); return true; });
   document.querySelector('#ltabs [data-pg=Home]').addEventListener('click', () => chonChe('', true));
 

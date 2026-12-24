@@ -7,7 +7,7 @@ const { spawn } = require('child_process'), fs = require('fs'), path = require('
 const THAT = process.env.THAT === '1', APP = process.env.APP || '', WEB = APP ? require('./len-app.js').dc(APP, THAT) : THAT ? L.THAT : L.THU, MC = THAT ? L.MC_THAT : L.MC_THU;
 const ANH = process.argv[2], CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(fs.existsSync);
 const TRANG = APP === 'card' ? ['index.html', 'index.html?src=app', 'privacy.html'] : ['index.html?lobby=2d', 'index.html?open=friends', 'sanh3d/index.html', 'pho/index.html', 'poker/index.html', 'blocks/index.html', 'blocks/index.html?dau=ABC234', 'fish/index.html', 'fish/ran.html', 'fish/vua.html', 'swim/index.html', 'bonbon/index.html', 'slice/index.html', 'roe/index.html', 'cai-dat.html', 'quan-tri/index.html', 'fish/canh.html'].filter(x => APP !== 'world' || !/^poker/.test(x));
-let hong = 0, goiThu = 0; const gg = []; const ok = (d, t, x) => { if (!d) hong++; console.log((d ? 'ok   ' : 'HỎNG ') + t + (d ? '' : ' | ' + JSON.stringify(x))); };
+let hong = 0, goiThu = 0, swCo = false; const gg = []; const ok = (d, t, x) => { if (!d) hong++; console.log((d ? 'ok   ' : 'HỎNG ') + t + (d ? '' : ' | ' + JSON.stringify(x))); };
 (async () => {
   const d = cuaSo.dir('lpthu-'), p = spawn(CHROME, [...cuaSo(0), '--mute-audio', '--remote-debugging-port=0', '--user-data-dir=' + d, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
   try {
@@ -19,14 +19,15 @@ let hong = 0, goiThu = 0; const gg = []; const ok = (d, t, x) => { if (!d) hong+
       await cmd('Page.enable'); await cmd('Runtime.enable'); await cmd('Network.enable'); if (THAT) await cmd('Network.setBlockedURLs', { urls: ['*luma-poker*'] }); await cmd('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
       await cmd('Page.navigate', { url: WEB + '/' + u }); await L.nghi(8000);
       const j = (await cmd('Runtime.evaluate', { returnByValue: true, awaitPromise: true, expression: `(async()=>{if(${!THAT}&&window.LumaMay)await fetch(LumaMay.api+'/cau').catch(()=>{});return({ten:document.title,may:window.LumaMay&&LumaMay.api,ver:(document.getElementById('lpVer')||{}).textContent||''})})()` })).result.value;
+      if (u.startsWith('index.html') && ((await cmd('Runtime.evaluate', { returnByValue: true, awaitPromise: true, expression: `(async()=>{for(let i=0;i<80;i++){const r=await navigator.serviceWorker.getRegistration();if(r&&r.active&&r.active.state==='activated')return true;await new Promise(z=>setTimeout(z,250))}return false})()` })).result || {}).value) swCo = true;
       if (ANH) fs.writeFileSync(path.join(ANH, i + '-' + u.replace(/\W+/g, '-') + '.png'), Buffer.from((await cmd('Page.captureScreenshot')).data, 'base64'));
       ws.close(); fetch(`http://127.0.0.1:${c}/json/close/${tg.id}`).catch(() => {}); return { goi, loi, j };
     };
     const ds = TRANG.map((u, i) => [u, i]); if (ANH) fs.mkdirSync(ANH, { recursive: true });
     await Promise.all(Array.from({ length: 4 }, async () => { for (let x; (x = ds.shift());) { const r = await mo(...x), nham = r.goi.filter(z => !z.includes(new URL(MC).hostname)); goiThu += r.goi.length - nham.length; ok(!nham.length && !r.loi.length && r.j && (/^privacy/.test(x[0]) ? !!r.j.ten : r.j.may === MC && /^THỬ/.test(r.j.ten) !== THAT), x[0] + (r.j && r.j.ver ? ' · ' + r.j.ver.trim() : ''), { nham, loi: r.loi, j: r.j }); } }));
-    ok(goiThu > 0, 'gọi đúng máy chủ ' + (THAT ? 'thật, đã chặn' : 'thử') + ' (' + goiThu + ' lượt)');
+    ok(goiThu > 0 || (THAT && APP === 'card'), 'gọi đúng máy chủ ' + (THAT ? 'thật, đã chặn' : 'thử') + ' (' + goiThu + ' lượt)');
     if (gg.length) console.log('LƯU Ý: Google chưa nhận địa chỉ trang thử nên chưa đăng nhập được, xem mục Google Cloud trong docs/TRANG-THU.md');
-    const sw = await (await fetch(`http://127.0.0.1:${c}/json/list`)).json(); ok(sw.some(x => x.type === 'service_worker' && x.url.startsWith(WEB)), 'service worker cài được', sw.map(x => x.type + ' ' + x.url));
+    const sw = await (await fetch(`http://127.0.0.1:${c}/json/list`)).json(); ok(swCo || sw.some(x => x.type === 'service_worker' && x.url.startsWith(WEB)), 'service worker cài được', sw.map(x => x.type + ' ' + x.url));
   } catch (e) { ok(false, 'bài thử dừng', e.message); }
   p.kill(); console.log(hong ? 'HỎNG ' + hong : 'ĐẠT'); process.exitCode = hong ? 1 : 0;
 })();

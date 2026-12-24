@@ -30,7 +30,7 @@ async function may(ten, cong, me) {
     tat: () => { ch.kill(); setTimeout(() => { try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {} }, 500); } };
   await cmd('Page.enable'); await cmd('Runtime.enable'); await cmd('Network.enable'); await cmd('Network.setBlockedURLs', { urls: ['*workers.dev*', '*accounts.google.com*'] });
   await cmd('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 2, mobile: true });
-  await cmd('Page.addScriptToEvaluateOnNewDocument', { source: `if(!/xem=1/.test(location.search))try{localStorage.setItem('lpGuide',JSON.stringify({off:1}));localStorage.setItem('lpTuoi','{"n":"lon","t":0}');localStorage.setItem('lpMe',${JSON.stringify(JSON.stringify(me))});localStorage.setItem('lpName',${JSON.stringify(ten)})}catch(e){}` });
+  await cmd('Page.addScriptToEvaluateOnNewDocument', { source: `if(!/xem=1/.test(location.search))try{localStorage.setItem('lpGuide',JSON.stringify({off:1}));localStorage.setItem('lpPokerTut','2');localStorage.setItem('lpTuoi','{"n":"lon","t":0}');localStorage.setItem('lpMe',${JSON.stringify(JSON.stringify(me))});localStorage.setItem('lpName',${JSON.stringify(ten)})}catch(e){}` });
   return o;
 }
 const F = s => `(()=>{const w=document.querySelector('#view iframe')&&document.querySelector('#view iframe').contentWindow;if(!w)return null;return (${s})(w)})()`;
