@@ -92,6 +92,22 @@ await goi({ a: 'gopy', k: gy.k, on: true }, AD); ok((await goi({ a: 'xem' }, AD)
   await G({ a: 'dong', g: 'slice', x: 'Sửa', mo: Date.now() + H }); await G({ a: 'dong', g: 'slice', x: null }); chinh(30 * H); v = await so.xem(); ok(!v.cfg.dong.slice && v.log.filter(l => l.a === 'tumo').length === 1, 'mở tay trước giờ: tới giờ không ghi thêm');
   Date.now = that; T = that(); await G({ a: 'tb', x: '' });
 }
+// 6''. quà nhiều người
+{ const T0 = T, C = Array.from({ length: 95 }, () => newFriendCode(rnd)); T = Date.now(); const G = async o => (await goi(o, AD)).o, cuT = T;
+  T = cuT - 3 * 864e5; for (const c of C.slice(0, 5)) await call(c, { a: 'hello', name: 'Cũ', g: 'plaza' }); T = cuT - 8 * 864e5; const xua = newFriendCode(rnd); await call(xua, { a: 'hello', name: 'Xưa', g: 'plaza' }); T = cuT;
+  for (const c of C.slice(5)) await call(c, { a: 'hello', name: 'Mới', g: 'plaza' });
+  const nay = [...so.p.values()].filter(p => p.d === ngayVN(T)).length, bay = [...so.p.values()].filter(p => p.d > ngayVN(T - 7 * 864e5)).length;
+  ok((await G({ a: 'xemnhom', nhom: 'nay', g: 0 })).err && (await G({ a: 'xemnhom', nhom: 'nay', g: 101 })).err && (await G({ a: 'xemnhom', nhom: 'het', g: 5 })).err && (await G({ a: 'guinhom', i: 'aaaaaaaaaaaa' })).err && (await G({ a: 'guinhom' })).err, 'quà nhóm: 0, 101 Vàng, nhóm lạ, gửi khi chưa xem trước: từ chối');
+  const x1 = await G({ a: 'xemnhom', nhom: 'nay', g: 7, x: 'Quà' }), x7 = await G({ a: 'xemnhom', nhom: '7ng', g: 7, x: 'Quà' });
+  ok(x1.n === nay && x1.vang === nay * 7 && x7.n === bay && x7.n >= x1.n + 5 && !(boxOf(xua).s.qua || []).length, 'xem trước đúng số người và tổng Vàng, chưa gửi gì', [x1, x7, nay, bay]); ok((await G({ a: 'guinhom', i: x1.i })).err, 'bản xem trước bị thay thì không gửi được bản cũ');
+  await call(C[0], { a: 'bye' }); boxOf(C[1]).s.qua = Array.from({ length: 20 }, (_, i) => ({ i: 'day' + i, g: 1, x: '' }));
+  const hopCu = env.PLAYER.get; let hu = C[9]; env.PLAYER.get = c => c === hu ? { fetch: async () => { throw new Error('hộp hỏng'); } } : hopCu(c);
+  await Promise.all([G({ a: 'guinhom', i: x7.i }), G({ a: 'guinhom', i: x7.i })]); let r; for (let i = 0; i < 6; i++) r = await G({ a: 'guinhom', i: x7.i }); ok(r.con === 1 || r.err, 'một hộp hỏng: vẫn chờ, không mất', r); ok((await G({ a: 'xem' })).dot[0].con === 1, 'trang thấy đợt còn dở');
+  hu = ''; r = await G({ a: 'guinhom', i: x7.i }); ok(r.con === 0 && r.xong + r.bo === r.n && r.bo === 1, 'gửi tiếp thì đủ; người đầy quà bị bỏ qua', r); await G({ a: 'guinhom', i: x7.i });
+  const dem = C.slice(2).map(c => (boxOf(c).s.qua || []).filter(q => q.g === 7).length); ok(dem.every(n => n === 1) && !(boxOf(xua).s.qua || []).length, 'gửi dồn, gửi lại: ai cũng đúng một phần, người ngoài nhóm không có', dem.filter(n => n !== 1));
+  ok(!JSON.stringify([...ks.m].filter(([k]) => /^q/.test(k))).includes(C[5]) && (await G({ a: 'xem' })).log.filter(l => l.a === 'nhom').length === 1, 'gửi xong bỏ danh sách mã, nhật ký ghi một dòng'); env.PLAYER.get = hopCu;
+  const x9 = await G({ a: 'xemnhom', nhom: 'nay', g: 1 }); T += 31 * 60000; ok((await G({ a: 'guinhom', i: x9.i })).err, 'xem trước quá 30 phút: phải xem lại'); T = T0;
+}
 // 6a. trả lời góp ý
 { const gui = (o, ip) => worker.fetch(new Request('https://x/feedback', { method: 'POST', headers: { Origin: 'https://luma-plaza.github.io', 'CF-Connecting-IP': ip }, body: JSON.stringify(o) }), env).then(z => z.status), xemGy = async m => (await goi({ a: 'xem' }, AD)).o.gy.find(z => z.msg === m), tl = o => goi(Object.assign({ a: 'traloi', i: 'lan1lan1lan1' }, o), AD).then(z => z.o);
   await gui({ msg: 'Có mã\nhai dòng', c: B, k: B.repeat(3) }, '7'); await gui({ msg: 'Giả mã', c: B, k: 'x'.repeat(24) }, '7'); await gui({ msg: 'Không mã' }, '7');

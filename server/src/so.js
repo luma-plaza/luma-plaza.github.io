@@ -3,8 +3,9 @@
  * Logic trong class So (thuần, test bằng Node); SoChung chỉ nối với storage. Chỉ PlayerBox và admin.js gọi, không mở ra ngoài.
  * l:<khóa> một lỗi game tự báo (kit/bao-loi.js), gộp theo game + câu lỗi + chỗ lỗi; giữ 30 ngày từ lần cuối, không gắn với hồ sơ
  * Kho: p:<mã> một người · d:<yyyy-mm-dd> một ngày (giờ Việt Nam) · cfg thông báo và game đang đóng · log nhật ký chỉnh
+ * quà nhiều người: qn bản xem trước (một bản, sống 30 phút) · q:<mã đợt> đợt đã gửi, còn danh sách chờ thì gửi tiếp được; xong thì chỉ còn số đếm
  */
-export const ON_SO = 150000, NGAY_GIU = 60, LOG_GIU = 300, LOI_NGAY = 30, LOI_MAX = 200, LOI_MAY = 500, LOI_PHUT = 60;         // online: báo trong 2 phút rưỡi gần đây (hộp báo mỗi phút, máy khách báo mỗi 30 giây)
+export const ON_SO = 150000, NGAY_GIU = 60, LOG_GIU = 300, LOI_NGAY = 30, LOI_MAX = 200, LOI_MAY = 500, LOI_PHUT = 60, XEM_GIU = 30 * 60000, DOT_GIU = 20;         // online: báo trong 2 phút rưỡi gần đây (hộp báo mỗi phút, máy khách báo mỗi 30 giây)
 export const ngayVN = t => new Date(t + 7 * 3600e3).toISOString().slice(0, 10);
 const soBan = v => Number((String(v || '').match(/v(\d+)$/) || [])[1]) || 0;
 const MS_MAX = 10 * 60000, so = v => Math.max(0, Math.floor(Number(v) || 0));
@@ -48,6 +49,8 @@ export class So {
       d.u[an] = d.u[c]; delete d.u[c]; Object.values(d.g).forEach(x => { if (x.u[c]) { x.u[an] = 1; delete x.u[c]; } });
       await this.kho.put('d:' + k, d);
     }
+    const qn = await this.kho.get('qn'); if (qn && qn.cho.includes(c)) { qn.cho = qn.cho.filter(x => x !== c); await this.kho.put('qn', qn); }
+    for (const [k, v] of await this.kho.list('q:')) if (v.cho && v.cho.includes(c)) { v.cho = v.cho.filter(x => x !== c); v.bo++; if (!v.cho.length) delete v.cho; await this.kho.put(k, v); }
     if (this.log.some(x => x.c === c)) { this.log = this.log.map(x => x.c === c ? { t: x.t, a: x.a, x: '(đã xóa hồ sơ)' } : x); await this.kho.put('log', this.log); }
     return { ok: true };
   }
@@ -83,7 +86,7 @@ export class So {
     // u: {mã: mili giây chơi trong ngày}; mỗi ngày kèm mã người theo từng game, để trang admin đếm đúng người khi gộp nhiều ngày
     const ngay = [...this.d.keys()].sort().slice(-14).reverse().map(k => { const d = this.d.get(k); return { d: k, n: d.n, u: d.u, g: Object.fromEntries(Object.entries(d.g).map(([g, x]) => [g, { ms: x.ms, u: Object.keys(x.u) }])) }; });
     const loi = [...this.l].map(([k, x]) => { const { m, done, ...y } = x; return Object.assign({ k, u: m.length }, y, done ? { done: 1 } : {}); }).sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || b.t - a.t);
-    return { now: t, nay: ngayVN(t), ng, ngay, ql: this.quayLai(ngayVN(t)), loi, cfg: this.cfg, log: this.log.slice(0, 100) };
+    return { now: t, nay: ngayVN(t), ng, ngay, ql: this.quayLai(ngayVN(t)), loi, cfg: this.cfg, log: this.log.slice(0, 100), dot: [...await this.kho.list('q:')].map(([, { cho, ...v }]) => Object.assign(v, { con: (cho || []).length })).sort((a, b) => b.t - a.t) };
   }
   // việc đã tới giờ: tin hẹn thành tin đang hiện, game hẹn mở thì mở. Gọi trước mọi lần đọc cấu hình, không cần đồng hồ riêng
   async toiGio() {
@@ -96,6 +99,30 @@ export class So {
   async cau() {
     await this.load(); await this.toiGio(); const { tb: b, hen, dong } = this.cfg, t = this.now(), co = b && b.het > t, mo = Object.fromEntries(Object.entries(dong).filter(x => x[1].mo).map(([g, v]) => [g, v.mo]));
     return { tb: co ? { i: b.i, x: b.x } : null, dong: Object.fromEntries(Object.entries(dong).map(([g, v]) => [g, v.x])), mo, ke: Math.min(...[co && b.het, hen && hen.tu, ...Object.values(mo)].filter(Boolean), 9e15) };
+  }
+  // ----- quà cho nhiều người -----
+  // chốt danh sách ngay lúc xem trước: gửi đúng những người đã đếm. nhom 'nay' | '7ng'
+  async nhomXem(nhom, g, x, i) {
+    await this.load(); const t = this.now(), nay = ngayVN(t), tu = nhom === 'nay' ? nay : ngayVN(t - 6 * 864e5), cho = [...this.p.values()].filter(p => p.d >= tu).map(p => p.c);
+    await this.kho.put('qn', { i, nhom, g, x, t, cho }); return { i, n: cho.length, vang: cho.length * g };
+  }
+  async dot(i) { return (await this.kho.get('q:' + i)) || null; }
+  // lấy tối đa max người còn chờ của đợt i; lần đầu thì biến bản xem trước thành đợt thật
+  async nhomLay(i, max) {
+    await this.load(); let d = await this.dot(i), moi = 0;
+    if (!d) {
+      const q = await this.kho.get('qn'); if (!q || q.i !== i || this.now() - q.t > XEM_GIU) return { err: 'Bản xem trước đã cũ, xem lại nhé.' };
+      if (!q.cho.length) return { err: 'Nhóm này chưa có ai.' };
+      d = { i, nhom: q.nhom, g: q.g, x: q.x, t: this.now(), n: q.cho.length, xong: 0, bo: 0, cho: q.cho }; await this.kho.put('q:' + i, d); await this.kho.del('qn'); moi = 1;
+      const cu = [...await this.kho.list('q:')].filter(([, v]) => !(v.cho || []).length).sort((a, b) => b[1].t - a[1].t).slice(DOT_GIU); for (const [k] of cu) await this.kho.del(k);
+    }
+    return { g: d.g, x: d.x, n: d.n, moi, ds: (d.cho || []).slice(0, max) };
+  }
+  // xong: [[mã, số quà chờ]] đã vào hộp; bo: [mã] không nhận được (đã xóa hồ sơ, đầy quà)
+  async nhomXong(i, xong, bo) {
+    await this.load(); const d = await this.dot(i); if (!d) return { err: 'Không còn đợt quà này.' };
+    const cho = new Set(d.cho || []); for (const [c, q] of xong) if (cho.delete(c)) { d.xong++; const p = this.p.get(c); if (p) { p.q = q; await this.kho.put('p:' + c, p); } } for (const c of bo) if (cho.delete(c)) d.bo++;
+    if (cho.size) d.cho = [...cho]; else delete d.cho; await this.kho.put('q:' + i, d); return { n: d.n, xong: d.xong, bo: d.bo, con: cho.size };
   }
   async ghi(c, o) { await this.load(); const p = this.p.get(c); if (p) { Object.assign(p, o); await this.kho.put('p:' + c, p); } return { ok: true }; }
   // {tb: {i, x, het, tu?} | null} (tu ở tương lai: để vào cfg.hen, tin đang hiện vẫn giữ tới giờ đó) · {hen: null} bỏ hẹn · {dong: game, x: lý do | null, mo?: giờ tự mở}
@@ -110,7 +137,7 @@ export class So {
   async nhatKy(a, x, c) { await this.load(); this.log.unshift(Object.assign({ t: this.now(), a, x }, c ? { c } : {})); this.log = this.log.slice(0, LOG_GIU); await this.kho.put('log', this.log); return { ok: true }; }
 }
 
-const LENH = ['bao', 'xoa', 'xem', 'cau', 'ghi', 'dat', 'nhatKy', 'loi', 'loiXong'];
+const LENH = ['bao', 'xoa', 'xem', 'cau', 'ghi', 'dat', 'nhatKy', 'loi', 'loiXong', 'nhomXem', 'nhomLay', 'nhomXong'];
 export class SoChung {
   constructor(ctx) {
     const st = ctx.storage;

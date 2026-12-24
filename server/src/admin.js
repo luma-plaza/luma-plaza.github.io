@@ -2,6 +2,8 @@
  *  POST /admin  Bearer <khóa phiên Google> {a, …}
  *    xem                       → người chơi, số liệu 14 ngày, cấu hình, nhật ký, góp ý
  *    qua {c, g, x} · ten {c, name} · khoa {c, on}        một người (mã bạn c)
+ *    xemnhom {nhom nay|7ng, g 1–100, x} → {i, n, vang}    chốt danh sách, chưa gửi gì
+ *    guinhom {i} → {n, xong, bo, con}                     gửi một lượt; còn con > 0 thì gọi tiếp. Gọi lại bao nhiêu lần mỗi người cũng chỉ nhận một phần
  *    traloi {k góp ý, x, g 0–500, i mã lần gửi}           thư tới người gửi góp ý, hiện ở sảnh
  *    loi {k, on}                                          đánh dấu một lỗi đã xử lý
  *    gopy {k, on} · tb {x, ngay, tu?} (x rỗng: gỡ; tu: giờ bắt đầu) · bohen (bỏ tin hẹn) · dong {g, x, mo?} (x null: mở lại; mo: giờ tự mở)
@@ -15,7 +17,7 @@ import { cors as corsH } from './cors.js';
 import { goiSo } from './so.js';
 import { okCode, GAMES } from './friends.js';
 
-export const QUA_MAX = 500, PHIEN_AD = 30 * 864e5;
+export const QUA_MAX = 500, NHOM_MAX = 100, LUOT = 40, PHIEN_AD = 30 * 864e5;
 const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0009\u000b-\u001f]/g, '').trim().slice(0, n);
 
 const HEN_MAX = 30 * 864e5, gioVN = t => new Date(t + 7 * 3600e3).toISOString().replace(/^\d+-(\d+)-(\d+)T(\d+:\d+).*$/, '$3 $2/$1');
@@ -44,6 +46,18 @@ export async function handleAdmin(req, env) {
     await goiSo(env, 'ghi', b.c, { q: r.q, name: r.name, khoa: r.khoa });
     await goiSo(env, 'nhatKy', b.a === 'khoa' && !b.on ? 'mokhoa' : b.a, b.a === 'qua' ? g + ' Vàng cho ' + r.name : b.a === 'ten' ? r.cu + ' → ' + r.name : r.name, b.c);
     return out({ ok: true });
+  }
+  if (b.a === 'xemnhom') {
+    const g = Math.floor(Number(b.g)); if (!['nay', '7ng'].includes(b.nhom)) return out({ err: 'Chọn nhóm người nhận.' }); if (!(g >= 1 && g <= NHOM_MAX)) return out({ err: 'Mỗi người từ 1 đến ' + NHOM_MAX + ' Vàng.' });
+    return out(await goiSo(env, 'nhomXem', b.nhom, g, str(b.x, 120), crypto.randomUUID().slice(0, 12)));
+  }
+  if (b.a === 'guinhom') {
+    const i = String(b.i || ''); if (!/^[a-f0-9-]{12}$/.test(i)) return out({ err: 'Xem trước rồi mới gửi nhé.' });
+    const d = await goiSo(env, 'nhomLay', i, LUOT); if (d.err) return out(d);
+    if (d.moi) await goiSo(env, 'nhatKy', 'nhom', d.g + ' Vàng mỗi người, ' + d.n + ' người');
+    const xong = [], bo = [];                                       // hộp nào không trả lời thì vẫn nằm trong danh sách chờ, lần sau gửi tiếp
+    await Promise.all(d.ds.map(async c => { try { const r = await env.PLAYER.get(env.PLAYER.idFromName(c)).fetch('https://do/admin', { method: 'POST', body: JSON.stringify({ act: 'qua', i: 'nh-' + i, g: d.g, x: d.x }) }).then(z => z.json()); if (r.ok) xong.push([c, r.q]); else if (r.err) bo.push(c); } catch (e) {} }));
+    const r = await goiSo(env, 'nhomXong', i, xong, bo); return out(d.ds.length && !xong.length && !bo.length ? { err: 'Máy chủ bận, bấm Gửi tiếp nhé.' } : r);
   }
   if (b.a === 'traloi') {
     const x = str(b.x, 500), g = Math.floor(Number(b.g) || 0), i = 'gy-' + str(b.i, 16);
