@@ -1,10 +1,10 @@
 # LUMA World: đổi tên và hạ độ tuổi
 
-Lập 24/12/2026. **Trạng thái: đề xuất, chờ Sếp duyệt, chưa sửa dòng mã nào.**
+Lập 24/12/2026. **Trạng thái: Sếp chốt tách LUMA CARD thành app riêng và bảo tiến hành (24/12); việc đang làm ở `docs/KE-HOACH-TACH-APP.md`. Phụ đề tên chưa chốt.**
 
 Lời Sếp 24/12: "thế giới của ta sẽ là LUMA World. Tên game sẽ đổi thành LUMA World: gì đó e nghĩ cho a. […] hiện đang để là 16+, cao quá, a muốn hạ thấp xuống thấp nhất có thể, ở mức sweetspot. nếu cần thay đổi gì trong game để theo gì thay".
 
-Đã chốt: tên bắt đầu bằng **LUMA World**; hạ tuổi. Chưa chốt: phụ đề, mức tuổi, cách xử lý LUMA CARD.
+Đã chốt: tên bắt đầu bằng **LUMA World**; hạ tuổi; LUMA CARD là app riêng 18+; **LUMA World giữ màn dọc** (Sếp cân nhắc màn ngang rồi chốt giữ dọc, 24/12). Chưa chốt: phụ đề.
 
 ## 1. Tên
 

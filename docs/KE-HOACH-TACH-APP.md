@@ -46,6 +46,12 @@ Lập 24/12/2026. Sếp chốt hướng hai app và bảo tiến hành ngày 24/
 
 Việc 2 và 3 chạy ngay, không cần chờ ví. Hai phiên không đụng cùng tệp, trừ `plaza/plaza.js` (việc 3 chỉ thêm lời gọi).
 
+**Tiến độ 24/12:** việc 1, 5, 6 xong trên nhánh `an-toan-chat` (còn hỏi 18 tuổi ở Card, chờ `kit/tuoi.js`); việc 2 (`claude/sanh-3d-moi-be85dd`), 3 (`claude/hoi-tuoi-e5064c`), 4 (`claude/world-het-card-1c5020`) xong mã trên nhánh riêng, chờ gộp; việc 7, 8 chưa làm.
+
+Card không còn nhắn tin riêng và xem bạn chơi: bạn bè dùng chung với World 13+, tránh người lớn ở app 18+ nhắn riêng cho trẻ em. Còn mời vào bàn, chat bàn, chặn, báo xấu.
+
+Bài kiểm chính: `node tools/thu-card-rieng.js <thư-mục-ảnh>` (Card đứng riêng, ví tách đôi trên mã máy chủ thật, ba cỡ máy).
+
 ## Dễ hỏng, phải có bài kiểm
 
 1. World để Chip về 0 rồi đồng bộ: máy chủ **không được** trừ Chip (`server/test-vault.mjs`).

@@ -33,11 +33,11 @@ Siêu game **LUMA Plaza** màn hình dọc, phong cách người lớn 16+ sang 
 - **Sảnh mặc định là 3D** (23/12): ở 3D chỉ đổi sang 2D trong Cài đặt, ngay dưới mức đồ họa; ở 2D có nút 3D; hướng dẫn không nhắc cách đổi sang 2D.
 - **Bảng Plaza mở tại chỗ, về đúng sảnh** (Đợt B, 22/12): trong game, Nhiệm vụ/Cài đặt/Bạn bè/tin nhắn mở bằng `LumaBang.open('events'|'settings'|'friends'|'chat:MÃ'…)` (`kit/bang.js`), không chuyển trang; game thời gian thực nghe sự kiện `lumabang` để tự tạm dừng. Sảnh đang dùng nhớ ở `sessionStorage.lpSanh` (2d/3d), `index.html` đọc để về đúng sảnh; mở game luôn vào 3D, chỉ ai chọn 2D trong Cài đặt (`lpSanh2d`) mới ở 2D, Sảnh 3D không đặt nút 2D bên ngoài (Sếp chốt 23/12); liên kết `?open=`/`?chat=` chạy ở cả hai sảnh. Ví khi đăng nhập: gửi phần chênh so với `lpSrvW`, không lấy số máy chủ đè lên ví máy.
 - **Cấp Plaza lên đều từ mọi game, mọi chế độ** (Sếp chốt 24/12): khoảng 2 điểm mỗi phút chơi, công thức `expCua` ở `kit/quests.js`. Game hoặc chế độ mới phải thêm vào đó và vào bài kiểm "Cấp Plaza" ở `selftest.js`.
-- **Tiền tệ chung**:
-  - **Vàng**: chung toàn Plaza (kiếm từ điểm danh và mọi game con kể cả Poker; mua trang trí, AI Tool VIP, hoặc đổi ra Chip).
-  - **Chip**: chỉ dùng trong Poker. Đổi ngược về Vàng được, **phí 10% (3.300 Chip = 1 Vàng; mua vào 1 Vàng = 3.000 Chip, mọi gói một giá), trần 100 Vàng/ngày** (Sếp chốt 23/12, thay luật cũ "không đổi ngược"): `SELL`, `SELL_DAY` ở `poker/core/economy.js` và `core/plaza.js`, máy chủ `op:'sell'`.
-  - Không nạp tiền thật, không đổi thưởng, không chuyển/tặng tiền giữa người chơi.
-  - Ví cục bộ đồng bộ 2 chiều qua khóa chung `lpSharedWallet`; khi đăng nhập Google thì đồng bộ qua `VAULT` (trần offline tạm: **100M chip/ngày**, **1.000 vàng/ngày**).
+- **Tiền tệ, tách đôi** (Sếp chốt 24/12, `docs/KE-HOACH-TACH-APP.md`; thay luật đổi Vàng và Chip cũ):
+  - **LUMA World** (mọi trang ngoài `/poker/`) chỉ có **Vàng**; **LUMA CARD** (`/poker/`, 18+) chỉ có **Chip**. Không đổi qua lại, không lối sang nhau, World không nhắc bài bạc, Card không nhắc World.
+  - Mỗi app chỉ gửi loại tiền của mình (`app:'world'` hoặc `app:'card'` ở `POST /wallet`), khi ghi `lpSharedWallet`, `lpSrvW` thì giữ nguyên số của loại kia. Kiểm: `node server/test-vault.mjs`, `node tools/thu-card-rieng.js`.
+  - Card không có nhắn tin riêng và xem bạn chơi (bạn bè dùng chung với World 13+).
+  - Không nạp tiền thật, không đổi thưởng, không chuyển/tặng tiền giữa người chơi. Trần offline: **100M chip/ngày**, **1.000 vàng/ngày**.
 - **Luật riêng trong `poker/`**:
   - Bot chỉ nhận `Table.view(T, ghế)`, không bao giờ thấy bài úp người khác; bot giả người (không gắn nhãn bot).
   - Vào bàn là được xếp vào một bàn đang chơi (3–7 người, đông vắng theo giờ; Sit & Go người vào dần) — Sếp thay luật cũ "vào bàn chỉ có mình" ngày 22/12; ghế trống vẫn chạm để mời người chơi hoặc bạn; bỏ tính năng Chơi nhanh 2X.
