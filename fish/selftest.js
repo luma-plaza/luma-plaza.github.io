@@ -315,12 +315,13 @@ test('Giao đơn chọn con rẻ nhất hợp lệ và báo khi con đó quý h�
   assert.strictEqual(A.orderPick(st, {speciesId: 'guppy', variant: 'normal'}), null);
 });
 
-test('Mỗi ảnh cá có dải khung đuôi quẫy (chạy tools/fish_swim.py nếu thiếu)', () => {
+test('Mỗi loài đủ ảnh 5 độ hiếm; ba màu gốc có dải khung đuôi quẫy (thiếu thì chạy tools/fish_swim.py, tools/lam-mau-ca.js)', () => {
   const fs = require('fs'), path = require('path');
   const dir = path.join(__dirname,'sprites');
   const names = fs.readdirSync(dir).filter(n => n.endsWith('.webp'));
-  assert.strictEqual(names.length,24);
-  for (const n of names) assert(fs.existsSync(path.join(dir,'swim',n)),'thiếu dải '+n);
+  assert.strictEqual(names.length,40);
+  for (const sp of A.SPECIES) for (const v of Object.keys(A.VARIANTS)) assert(names.includes(sp.id+'-'+v+'.webp'),'thiếu ảnh '+sp.id+'-'+v);
+  for (const n of names.filter(n => !/-(silver|crystal)\./.test(n))) assert(fs.existsSync(path.join(dir,'swim',n)),'thiếu dải '+n);
 });
 
 test('Đàn tám cá bơi trong bể, theo cầu và bắt mồi sát hai mép', () => {

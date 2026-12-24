@@ -376,8 +376,6 @@ button:active:not(:disabled){transform:scale(.97)}
 #watch{width:44px;min-height:44px;height:44px}
 
 /* ===== Mở hộp khi mua cá ===== */
-.tn-silver{filter:grayscale(.55) brightness(1.35) contrast(1.05) drop-shadow(0 0 5px #fff)}
-.tn-crystal{filter:hue-rotate(150deg) saturate(1.5) brightness(1.2) drop-shadow(0 0 7px #7fe9ff)}
 .swimFish.v-silver .body{filter:drop-shadow(0 0 7px #eaf2ff)}
 .swimFish.v-crystal .body{filter:drop-shadow(0 0 9px #7fe9ff)}
 .bDot.opt{opacity:.5}.bDot.opt.on{opacity:1}
@@ -432,8 +430,6 @@ button:active:not(:disabled){transform:scale(.97)}
 #shopGuide .sgRow.best b{color:#ffdf88}
 #shopGuide .sgPrev{flex:none;width:54px;height:46px;display:grid;place-items:center}
 #shopGuide .sgPrev img,#shopGuide .sgPrev .spr{width:50px;height:42px;object-fit:contain}
-.sgPrev.v-silver{filter:saturate(.22) brightness(1.26) contrast(1.12) drop-shadow(0 0 6px rgba(215,235,255,.88))}
-.sgPrev.v-crystal{filter:hue-rotate(155deg) saturate(1.45) brightness(1.22) drop-shadow(0 0 8px rgba(105,245,255,.95))}
 .sgPrev.v-gold{filter:sepia(.32) saturate(1.5) brightness(1.14) drop-shadow(0 0 8px #ffd24a)}
 .sgPrev.v-rainbow{animation:rainbowFish 3.8s linear infinite}
 #shopGuide .sgInfo{flex:1;display:grid;gap:2px}
@@ -448,12 +444,6 @@ button:active:not(:disabled){transform:scale(.97)}
 #shopGuide .sgNav span{font-size:11px;color:#b8d3ea}
 #shopGuide .sgNav button{min-height:42px;padding:0 14px;font-weight:800;font-size:13px}
 /* Bảng chi tiết cá (bấm giữ): xếp lớp giống con cá trong bể. Khung .fdHero mang bộ lọc của .swimFish.v-* .body, ảnh mang bộ lọc .tn-* (luật #fishDetail .fdHero img cũ đã đè mất cả hai) */
-#fishDetail .fdHero.v-silver{filter:saturate(.22) brightness(1.26) contrast(1.12) drop-shadow(0 0 8px rgba(215,235,255,.88))}
-#fishDetail .fdHero.v-crystal{filter:hue-rotate(155deg) saturate(1.45) brightness(1.22) drop-shadow(0 0 10px rgba(105,245,255,.95))}
-#fishDetail .fdHero.v-gold{filter:sepia(.32) saturate(1.5) brightness(1.14) drop-shadow(0 0 10px #ffd24a) drop-shadow(0 0 18px rgba(255,193,44,.65))}
-#fishDetail .fdHero.v-rainbow{filter:saturate(1.45) brightness(1.12) drop-shadow(0 0 10px #fb76d6) drop-shadow(0 0 18px rgba(120,235,255,.72));animation:rainbowFish 3.8s linear infinite}
-#fishDetail .fdHero.v-silver img{filter:grayscale(.55) brightness(1.35) contrast(1.05) drop-shadow(0 0 5px #fff)}
-#fishDetail .fdHero.v-crystal img{filter:hue-rotate(150deg) saturate(1.5) brightness(1.2) drop-shadow(0 0 7px #7fe9ff)}
 .sectionTitle small .miniBtn{min-height:44px;padding:0 12px;font:800 11px/1 var(--font,system-ui,sans-serif);white-space:nowrap}
 /* Bảng liệt kê cá trong bể */
 #fishDetail .fdList{display:grid;gap:6px;margin:6px 0 14px;max-height:46vh;overflow-y:auto;text-align:left;touch-action:pan-y}
@@ -464,10 +454,6 @@ button:active:not(:disabled){transform:scale(.97)}
 #fishDetail .fdTx b{font-size:13px;color:#fff6dc}
 #fishDetail .fdTx small{font-size:11px;color:#b8d3ea;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #fishDetail .fdSub small{display:block;margin-top:4px;font-size:11px;color:#cce2f5}
-#fishDetail .fdThumb.v-silver{filter:saturate(.22) brightness(1.26) contrast(1.12) drop-shadow(0 0 6px rgba(215,235,255,.88))}
-#fishDetail .fdThumb.v-crystal{filter:hue-rotate(155deg) saturate(1.45) brightness(1.22) drop-shadow(0 0 8px rgba(105,245,255,.95))}
-#fishDetail .fdThumb.v-gold{filter:sepia(.32) saturate(1.5) brightness(1.14) drop-shadow(0 0 8px #ffd24a)}
-#fishDetail .fdThumb.v-rainbow{animation:rainbowFish 3.8s linear infinite}
 /* Vùng chạm tối thiểu ~44px cho nút thấp (giữ nguyên hình dáng, chỉ nới vùng bấm bằng phần tử ẩn) */
 
 /* ===== Mở hộp v2: dải tỉ lệ + con trỏ hồi hộp, vết nứt dần, vỏ tách đôi, vòng sóng, rung, pháo giấy ===== */
@@ -502,9 +488,9 @@ button:active:not(:disabled){transform:scale(.97)}
 /* ---------- Đợt 0 Reef (22/12/2026) ---------- */
 /* nút của màn Mở hộp chỉ hiện khi cá đã lộ (kit/look.css ép mọi nút vàng opacity:1) */
 /* độ hiếm tô MỘT lần: khung .v-* đã mang bộ lọc thì ảnh bên trong không lọc thêm (trước đây Koi pha lê lệch màu giữa bể và bảng chi tiết) */
-.tn-crystal{filter:hue-rotate(155deg) saturate(1.45) brightness(1.22) drop-shadow(0 0 7px #7fe9ff)}
-.tn-silver{filter:saturate(.22) brightness(1.26) contrast(1.12) drop-shadow(0 0 5px #fff)}
-:is(.swimFish .body,.sgPrev,#fishDetail .fdThumb,#fishDetail .fdHero:is(.v-silver,.v-crystal,.v-gold,.v-rainbow)) img:is(.fishSprite,.tn-silver,.tn-crystal){filter:none}
+.tn-crystal{filter:drop-shadow(0 0 7px #7fe9ff)}
+.tn-silver{filter:drop-shadow(0 0 5px #fff)}
+.swimFish .body img.fishSprite{filter:none}
 #fishDetail .fdCap{display:block;margin-top:3px;font-size:11px;font-weight:500;color:#ffd9a0}
 /* mức Nhẹ: giữ màu độ hiếm, bỏ quầng sáng (vẽ lại từng khung rất nặng máy) */
 html[data-gfx=nhe] .swimFish.v-silver .body{filter:saturate(.22) brightness(1.26) contrast(1.12)}
@@ -520,7 +506,7 @@ html[data-gfx=nhe] .swimFish.v-rainbow .body{filter:saturate(1.45) brightness(1.
 .ca3d{position:absolute;left:50%;top:50%;width:150%;aspect-ratio:1.5;translate:-50% -50%;pointer-events:none}
 #fishDetail .fdHero .ca3d{width:min(84%,330px)}
 #fishDetail .fdHero:has(.ca3d){filter:none!important}
-.tankEmpty{animation:beTrong .6s 1.7s both}
+.tankEmpty{animation:beTrong .6s 1.7s both}.tankEmpty.ngay{animation-delay:.15s}
 @keyframes beTrong{from{opacity:0}}
 /* ===== Đợt 2-5 Reef (22/12/2026): bể là chính, giao diện nhường chỗ ===== */
 .reef[data-view=tank]:not(.editing){grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top" "sea" "nav";gap:6px}

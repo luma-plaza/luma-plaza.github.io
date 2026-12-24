@@ -105,9 +105,9 @@
     return `${s}s`;
   }
 
-  const sheetOf = v => (v === 'silver' || v === 'crystal' ? 'normal' : (v || 'normal'));   // màu phụ dùng ảnh thường + bộ lọc màu trong CSS
+  const sheetOf = v => (v === 'silver' || v === 'crystal' ? 'normal' : (v || 'normal'));   // dải bơi (máy không có WebGL): màu phụ dùng dải thường + bộ lọc màu trong CSS. Ảnh tĩnh thì đủ 5 màu, xem tools/lam-mau-ca.js
   function fishSprite(sp, variant = 'normal') {
-    return `<img class="fishSprite tn-${variant}" src="sprites/${sp.id}-${sheetOf(variant)}.webp" alt="" draggable="false">`;
+    return `<img class="fishSprite tn-${variant}" src="sprites/${sp.id}-${variant || 'normal'}.webp" alt="" draggable="false">`;
   }
 
   function renderHeader() {
@@ -247,7 +247,7 @@
       if (box.querySelector('.tankEmpty') && box.dataset.signature === st.activeTank) return;
       box.dataset.signature = st.activeTank;
       const tk = A.tankById(st.activeTank);
-      box.innerHTML = `<div class="tankEmpty"><b>${tk.name} đang trống</b><span>Chọn cá giống trong cửa hàng.</span><button class="btnGold" data-go="shop">Mở Cửa hàng</button></div>`;
+      box.innerHTML = `<div class="tankEmpty ${box.querySelector('.swimFish') ? '' : 'ngay'}"><b>${tk.name} đang trống</b><span>Chọn cá giống trong cửa hàng.</span><button class="btnGold" data-go="shop">Mở Cửa hàng</button></div>`;
       return;
     }
     const signature = JSON.stringify(list.map(f => [f.id, f.variant, f.speciesId]));
@@ -270,7 +270,7 @@
       if (info.mature) cls.push('isMature');
       const tag = fishTag(f, info);
       return `<div class="${cls.join(' ')}" data-fish="${f.id}" data-sheet="${sp.id}-${sheetOf(f.variant)}">
-        <span class="body">${fishSprite(sp, f.variant)}<i class="strip"></i></span>
+        <span class="body">${fishSprite(sp, sheetOf(f.variant))}<i class="strip"></i></span>
         <span class="fTag">${tag}</span>
         <span class="fBar"><b></b><i><u></u></i></span>
       </div>`;
@@ -735,33 +735,30 @@
     const info = A.fishStage(f);
     const tk = A.tankById(f.tankId || st.activeTank);
     const vInfo = A.VARIANTS[f.variant] || A.VARIANTS.normal;
-    const pct = Math.round(info.pct * 100);
-      const badge = sp.predator ? '<span class="tagPred">⚠ Săn mồi</span>' : sp.prey ? '<span class="tagPrey">Cá mồi</span>' : '';
-    const statusText = info.mature ? 'Đã trưởng thành' : info.hungry ? `Đói — cần 1 ${fd.name}` : `Còn ${fmtTime(info.remainSec)}`;
-    const S = window.SWIM_CORE;
-    const pw = (S && S.VARIANT_POWER && S.VARIANT_POWER[f.variant]) || 1;
-    const pk = S && S.perkOf ? S.perkOf(f.speciesId, pw) : null;
-    const pkLines = S && S.perkLines ? S.perkLines(f.speciesId, pw) : [];
-    const swimSkill = pk ? '<span>' + pk.text + '</span>' + pkLines.map(x => '<br><span>' + x + '</span>').join('') : 'Không có';
-    const R = window.ROE_CORE, rw = (R && R.VARIANT_POWER[f.variant]) || 1, rp = R && R.PERKS[f.speciesId];
-    const roeSkill = rp ? '<span>' + rp.text + '</span>' + R.perkStats(f.speciesId, rw).map(x => '<br><span>' + x.label + '</span>: <span>' + x.val + '</span>').join('') : 'Không có';
-    const el = ensureDetailEl();
-    el.innerHTML = `<div class="fdSheet">
-      <div class="fdHero to v-${f.variant || 'normal'}">${fishSprite(sp, f.variant)}</div>
+    const v = f.variant || 'normal', S = window.SWIM_CORE, R = window.ROE_CORE, t_ = window.LpLang ? LpLang.t : s => s;
+    const pw = (S && S.VARIANT_POWER && S.VARIANT_POWER[v]) || 1, pk = S && S.perkOf ? S.perkOf(f.speciesId, pw) : null;
+    const rw = (R && R.VARIANT_POWER[v]) || 1, rp = R && R.PERKS[f.speciesId];
+    // kỹ năng: hiện một câu, nhấn giữ ra số liệu
+    const kn = (logo, ten, chu, so) => `<div class="ctKn" data-tip="<b>${t_(ten)}</b> ${so.join('. ')}"><img src="${logo}" alt="${ten}" draggable="false"><span>${chu}</span></div>`;
+    const knSwim = pk ? kn('../swim/img/logo.webp', 'Kỹ năng SWIM', pk.text, S.perkLines(f.speciesId, pw).map(t_)) : '';
+    const knRoe = rp ? kn('../roe/img/logo.webp', 'Kỹ năng ROE', rp.text, R.perkStats(f.speciesId, rw).map(x => t_(x.label) + ': ' + t_(x.val))) : '';
+    const tt = info.mature ? 'Đã trưởng thành' : info.hungry ? 'Đang đói' : `Còn ${fmtTime(info.remainSec)}`;
+    const el = ensureDetailEl(), gia = info.mature ? sellNow(f) : A.sellPrice(f);
+    el.className = 'nuocSau';
+    el.innerHTML = `<div class="fdSheet ctCa">
+      <div class="fdHero to v-${v}">${fishSprite(sp, v)}</div>
       <h3>${sp.name}</h3>
-      <div class="fdSub"><span>${vInfo.name}</span>${badge ? ' · ' + badge : ''}</div>
-      <div class="fdProg"><i style="width:${(info.pct * 100).toFixed(1)}%"></i></div>
-      <div class="fdStats">
-        <div><span>Trạng thái</span><b>${statusText} (${pct}%)</b></div>
-        <div><span>Thức ăn</span><b><span>${fd.name}</span> <span>${f.feedCount}/2</span></b></div>
-        <div><span>Môi trường</span><b>${tk ? tk.name : 'Hồ Cá VIP'}</b></div>
-        <div><span>Kỹ năng SWIM</span><b>${swimSkill}</b></div>
-        <div><span>Kỹ năng ROE</span><b>${roeSkill}</b></div>
-        <div><span>Giá bán</span><b>${info.mature ? sellNow(f) : A.sellPrice(f)} Vàng${info.mature && quoteOf(f).capped ? '<small class="fdCap">Vượt mức lời trong ngày, phần vượt chỉ nhận 20%</small>' : ''}</b></div>
+      <p class="ctHiem h-${v}"><span>${vInfo.name}</span>${sp.predator ? `<i class="ctSan" data-tip="<b>${t_('Cá săn mồi')}</b> ${t_('Đói thì ăn cá mồi thường còn bé trong cùng bể.')}">${IC.fang}</i>` : ''}</p>
+      <div class="ctLon ${info.hungry ? 'doi' : info.mature ? 'xong' : ''}"><div class="fdProg"><i style="width:${(info.pct * 100).toFixed(1)}%"></i></div><b>${tt}</b></div>
+      <div class="ctSo">
+        <span data-tip="<b>${t_(fd.name)}</b> ${t_('Cá ăn đủ 2 lần mới lớn hết.')}"><img class="fdI" src="food/${fd.id}.webp" alt="${fd.name}" draggable="false">${f.feedCount}/2</span>
+        <span data-tip="<b>${t_('Bể đang ở')}</b>"><img class="ni" src="img/nav-tank.webp" alt="Bể đang ở" draggable="false">${tk ? tk.short : ''}</span>
+        <span data-tip="<b>${t_('Giá bán')}</b>"><i class="gI"></i>${gia}</span>
       </div>
+      <div class="ctKns">${knSwim}${knRoe}</div>
       <div class="fdBtns">
-        ${info.mature ? `<button class="btnGold" data-fd-sell="${f.id}">BÁN +${sellNow(f)} VÀNG</button>` : ''}
-        ${tuDanhSach ? '<div class="fdHai"><button class="btnSub" data-fd-back="1">‹ <span>Danh sách cá</span></button><button class="btnSub" data-fd-close="1">Đóng</button></div>' : '<button class="btnSub" data-fd-close="1">Đóng</button>'}
+        ${info.mature ? `${quoteOf(f).capped ? '<small class="fdCap">Vượt mức lời trong ngày, phần vượt chỉ nhận 20%</small>' : ''}<button class="btnGold" data-fd-sell="${f.id}"><span>BÁN</span> +${gia}<i class="gI"></i></button>` : ''}
+        <div class="nutChuHang">${tuDanhSach ? '<button class="nutChu" data-fd-back="1">‹ <span>Danh sách cá</span></button>' : ''}<button class="nutChu" data-fd-close="1">Đóng</button></div>
       </div>
     </div>`;
     el.hidden = false;
@@ -775,6 +772,7 @@
     const bySp = {}; list.forEach(f => { const n = A.byId(f.speciesId).name; bySp[n] = (bySp[n] || 0) + 1; });
     const sum = Object.keys(bySp).map(n => `<span>${n}</span> ×${bySp[n]}`).join(' · ') || 'Chưa có cá';
     const el = ensureDetailEl();
+    el.className = 'nuocSau';
     el.innerHTML = `<div class="fdSheet">
       <h3>${tk ? tk.name : 'Bể cá'}</h3>
       <div class="fdSub">${list.length}/${slots} cá<br><small>${sum}</small></div>
