@@ -50,7 +50,7 @@ const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Pro
     dongY = true; await mo(dc.world + 'index.html?2d=1#chuyen=' + du); m = await doc();
     ok('đồng ý thay: nhận dữ liệu cũ và giữ một bản của cái bị thay', JSON.parse(m.lpSharedWallet).gold === 789 && JSON.parse(JSON.parse(m.lpTruocChuyen).lpSharedWallet).gold === 6, m.lpTruocChuyen);
 
-    await dat({}); hoi = []; await mo(dc.world + 'index.html?2d=1#chuyen=khong-phai-du-lieu'); ok('link hỏng: không hỏi, game vẫn mở', hoi.length === 0 && await js(`!!document.querySelector('#btnGold')`), hoi);
+    await dat({}); hoi = []; await mo(dc.world + 'index.html?lobby=2d#chuyen=khong-phai-du-lieu'); ok('link hỏng: không hỏi, game vẫn mở', hoi.length === 0 && await js(`!!document.querySelector('#btnGold')`), hoi);
 
     // ---- Card: người chơi thật ở link cũ, có ván, đồ đã mua, đã chơi cả World ----
     await cmd('Page.addScriptToEvaluateOnNewDocument', { source: 'window.LP_CARD_THU=1' });
