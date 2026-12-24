@@ -333,7 +333,7 @@ function dungPhong(B) {
   /* ngưỡng cửa, thảm chùi chân, hành lang ngoài cửa */
   B.hop('vang', VANG, 0, 0, 4.5, 8, .02, .07);
   B.them('da', new THREE.PlaneGeometry(1.5, .7).rotateX(-Math.PI / 2), 0x8a1430, 0, .008, 4.02); for (const z of [3.73, 4.31]) B.them('da', new THREE.PlaneGeometry(1.36, .035).rotateX(-Math.PI / 2), VANG, 0, .011, z);
-  B.them('da', new THREE.PlaneGeometry(9, 3.5).rotateX(-Math.PI / 2), 0x171028, 0, -.002, 6.25); for (const s of [-1, 1]) B.them('da', new THREE.PlaneGeometry(.06, 2.6).rotateX(-Math.PI / 2), 0x8a6426, s * 1.1, .002, 5.85);
+  B.them('da', new THREE.PlaneGeometry(9, 3.5).rotateX(-Math.PI / 2), 0x171028, 0, -.002, 6.25);
   B.vetSang(0, -3.2, 5.5, 0x6070e0, .2); B.vetSang(.2, .4, 5.6, 0xffa050, .08);
 }
 
