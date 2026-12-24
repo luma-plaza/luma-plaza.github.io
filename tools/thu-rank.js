@@ -24,7 +24,7 @@ else (async () => {
     await cmd('Page.enable'); await cmd('Runtime.enable'); await cmd('Network.enable'); await cmd('Network.setBlockedURLs', { urls: ['*workers.dev*', '*accounts.google.com*'] });
     await cmd('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
     const LECH = PHAN === 'tuan' ? 14 : 0;                  // bài "tuan": đồng hồ chạy sớm 14 ngày, sổ còn ở tuần 28/12
-    await cmd('Page.addScriptToEvaluateOnNewDocument', { source: `try{localStorage.setItem('lpTuoi','{"n":"lon","t":0}');localStorage.setItem('lpGuide',JSON.stringify({off:1}));localStorage.setItem('lpFrOff','1');}catch(e){}
+    await cmd('Page.addScriptToEvaluateOnNewDocument', { source: `try{localStorage.setItem('lpPokerTut','2');localStorage.setItem('lpTuoi','{"n":"lon","t":0}');localStorage.setItem('lpGuide',JSON.stringify({off:1}));localStorage.setItem('lpFrOff','1');}catch(e){}
       if(${LECH}){const D0=Date,L=${LECH}*864e5;window.Date=class extends D0{constructor(...a){a.length?super(...a):super(D0.now()+L)}static now(){return D0.now()+L}};
         if(!localStorage.lpRank)localStorage.setItem('lpRank',JSON.stringify({st:{r:15,wk:'2026-12-28',p:9000,n:60,d:'2026-12-30',dn:9,od:0,idle:0,best:15},q:[],due:[],dv:'thu'}))}` });
     const st = () => js(`G.rank.st()`), ban = `document.querySelector('.room.tile').click()`, choi = async () => { await js(ban); await nghi(900); await js(`document.getElementById('biGo').click()`); };

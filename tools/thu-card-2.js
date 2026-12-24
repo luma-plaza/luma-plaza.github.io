@@ -34,7 +34,7 @@ const sv = http.createServer((q, r) => { const p = DUONG.join(decodeURIComponent
       for (let i = 0; i < 4000; i++) { if (await js(LUOT)) { await nghi(450); if (await js(LUOT)) return true; } await js(`(document.querySelector('#handEnd.on .heGo')||{click(){}}).click();(document.querySelector('.panel .gold')||{click(){}}).click();(document.querySelector('.cfm:not(.out) .cfmOk')||{click(){}}).click()`); await nghi(50); } ok(false, 'không tới lượt'); return false; };
     await cmd('Page.enable'); await cmd('Runtime.enable'); await cmd('Network.enable'); await cmd('Network.setBlockedURLs', { urls: ['*workers.dev*', '*accounts.google.com*'] });
     await cmd('Emulation.setDeviceMetricsOverride', { width: RONG, height: CAO, deviceScaleFactor: 2, mobile: true }); await cmd('Emulation.setTouchEmulationEnabled', { enabled: true });
-    await cmd('Page.addScriptToEvaluateOnNewDocument', { source: `localStorage.setItem('lpTuoi','{"n":"lon","t":0}');localStorage.setItem('lpGuide','{"off":1}');localStorage.setItem('lpTut','2');` });
+    await cmd('Page.addScriptToEvaluateOnNewDocument', { source: `localStorage.setItem('lpPokerTut','2');localStorage.setItem('lpTuoi','{"n":"lon","t":0}');localStorage.setItem('lpGuide','{"off":1}');localStorage.setItem('lpTut','2');` });
     await cmd('Page.navigate', { url: `http://127.0.0.1:${P + 1}/poker/index.html` });
     await doi(`!!(window.G&&G.api&&G.api.startSession&&G.api.ART['av-p1'])`, 'trang Card');
     // bộ bài xếp sẵn (chỉ bài thử): __bai = {me:[2 lá], ho:[2 lá], ban:[5 lá]}; đối thủ làm theo __ho (hàm nhận view)

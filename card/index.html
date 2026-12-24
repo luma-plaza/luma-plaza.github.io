@@ -2,7 +2,7 @@
 <html lang="vi" data-app="card">
 <head>
 <meta charset="utf-8"><meta name="color-scheme" content="dark"><script src="../kit/chuyen-nha.js?v=3"></script><script src="../kit/may-chu.js?v=3"></script><script src="../kit/bao-loi.js?v=5"></script>
-<script src="../kit/live.js?v=8"></script><script src="../kit/i18n.js?v=8"></script><script src="../kit/hold-tip.js?v=23"></script><script src="../kit/lang/en-chung.js?v=55"></script><script src="lang/en-ui.js?v=32"></script><script src="lang/en-dai.js?v=12"></script>
+<script src="../kit/live.js?v=8"></script><script src="../kit/i18n.js?v=8"></script><script src="../kit/hold-tip.js?v=23"></script><script src="../kit/lang/en-chung.js?v=55"></script><script src="lang/en-ui.js?v=33"></script><script src="lang/en-dai.js?v=12"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07060a">
 <meta name="description" content="Poker Texas Hold'em màn dọc, chơi ngay trên trình duyệt, offline với bot. Chip ảo, không nạp tiền.">
@@ -32,7 +32,7 @@
 <link rel="stylesheet" href="../kit/aaa.css?v=175">
 <link rel="stylesheet" href="../kit/look.css?v=4">
 <link rel="stylesheet" href="game/mini.css?v=3">
-<link rel="stylesheet" href="game/sanh.css?v=1">
+<link rel="stylesheet" href="game/sanh.css?v=2">
 <script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>
 <link rel="stylesheet" href="game/rieng.css?v=3">
 <script src="../kit/gfx.js?v=2"></script><script src="../kit/scene.js?v=8"></script><script src="../kit/look.js?v=1"></script><script src="../kit/back.js?v=19"></script>
@@ -214,6 +214,7 @@
   <label class="orow"><span>Ẩn đồ ném<small>Không thấy hoa, trứng, cà chua bay trên bàn</small></span><input type="checkbox" class="sw" id="oNem"></label>
   <div class="langRow" role="group" aria-label="Ngôn ngữ · Language" data-noi18n><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><button type="button" data-lang="vi">Tiếng Việt</button><button type="button" data-lang="en">English</button></div>
   <div class="langRow numRow" role="group" aria-label="Cách viết số · Number format" data-noi18n><b class="ib" aria-hidden="true">#</b><button type="button" data-num="dot">19.000</button><button type="button" data-num="comma">19,000</button></div>
+  <div class="btns" style="margin-top:12px"><button id="setHd">Hướng dẫn</button><button data-install="bar">Cài app</button></div>
   <div class="acct" id="acct" hidden style="margin-top:12px">
     <div id="acctOut"><p class="acctP"><b>Lưu tiến trình</b><small>Đăng nhập Google để giữ Chip và đồ đã mua khi đổi máy. Không bắt buộc.</small></p>
       <div id="gBtn" hidden></div><button class="gold" id="acctIn" hidden>Đăng nhập bằng Google</button></div>
@@ -276,6 +277,7 @@
 
 <div class="modal" id="installSheet"><div class="box">
   <h2>Cài LUMA CARD vào máy</h2><p style="font-size:13px;opacity:.85;margin:0 0 8px">Có biểu tượng trên màn hình chính, mở toàn màn hình, chơi được cả khi không có mạng.</p>
+  <p id="isGiu" hidden style="font-size:13px;line-height:1.5;margin:0 0 8px;color:#ffe08a">Trên iPhone, app có ngăn lưu riêng. Đăng nhập Google trước khi cài (Cài đặt › Lưu tiến trình), rồi đăng nhập lại trong app để giữ Chip.</p>
   <ol id="isSteps" style="font-size:13.5px;line-height:1.6;padding-left:20px"></ol>
   <div class="btns"><button class="gold" id="isClose">Đã hiểu</button></div>
 </div></div>
@@ -303,7 +305,7 @@
 <script src="kit/account.js?v=6"></script>
 <script src="game/fx.js?v=4"></script>
 <script src="game/depth.js?v=8"></script>
-<script src="game/pwa.js?v=3"></script>
+<script src="game/pwa.js?v=4"></script>
 <script src="game/app.js?v=59"></script>
 <script src="../kit/huy.js?v=3"></script><script src="../kit/deo.js?v=4"></script>
 <script src="game/rank.js?v=10"></script>
@@ -316,15 +318,15 @@
 <script src="game/touch.js?v=3"></script>
 <script src="game/hoso.js"></script>
 <script src="game/nem.js?v=11"></script>
-<script src="game/vang.js?v=13"></script><script src="game/thay.js?v=11"></script>
+<script src="game/vang.js?v=14"></script><script src="game/thay.js?v=11"></script>
 <script src="game/online.js?v=24"></script>
 <script src="game/friends.js?v=6"></script><script src="game/bao.js?v=3"></script><script src="game/nguoi-ban.js?v=5"></script>
-<script src="game/tinhhuong.js?v=4"></script><script src="game/rieng.js?v=5"></script>
+<script src="game/tinhhuong.js?v=4"></script><script src="game/rieng.js?v=6"></script>
 <script>
 (function () {
   const ECO = window.LP_ECO;
   LP.setup({
-    key: 'lp', name: 'LUMA CARD', version: '0.4.5', build: 'lpz-v405',
+    key: 'lp', name: 'LUMA CARD', version: '0.4.6', build: 'lpz-v406',
     api: LumaMay.that, site: '', // máy chủ (đăng nhập Google, lưu tiến trình, góp ý); cùng địa chỉ với game/online.js
     sfxFiles: G.files(),
     sfxVary: { deal: .12, chip: .15, flip: .1, check: .1, tap: .1 },
@@ -343,6 +345,6 @@
   G.init();
 })();
 </script>
-<script src="game/sanh.js?v=2"></script>
+<script src="game/sanh.js?v=3"></script>
 </body>
 </html>

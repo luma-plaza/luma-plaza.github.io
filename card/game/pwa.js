@@ -15,8 +15,10 @@
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); P.prompt = e; refresh(); });
   addEventListener('appinstalled', () => { P.prompt = null; refresh(); LP.toast('Đã cài LUMA CARD. Mở từ màn hình chính nhé!'); });
 
+  const trongApp = /FBAN|FBAV|Instagram|Zalo|Line\/|MicroMessenger|TikTok|musical_ly/i.test(navigator.userAgent);      // trình duyệt trong app nhắn tin không cài được
   P.install = async function () {
-    if (P.prompt) { P.prompt.prompt(); const r = await P.prompt.userChoice.catch(() => null); if (r && r.outcome === 'accepted') P.prompt = null; refresh(); return; }
+    LP.close('settings');
+    if (P.prompt) try { await P.prompt.prompt(); const r = await P.prompt.userChoice; if (r && r.outcome === 'accepted') P.prompt = null; refresh(); return; } catch (e) { P.prompt = null; }      // trình duyệt từ chối mời (đã mời rồi, chưa chạm): chỉ các bước cài tay
     LP.open('installSheet');
   };
   function refresh() {
@@ -30,9 +32,10 @@
     const st = $('wbStore'); if (st) st.querySelectorAll('button').forEach(b => b.onclick = () => LP.toast('Bản ' + b.dataset.s + ' đang làm. Tạm thời bấm "Cài vào máy" để có biểu tượng như app.'));
     if ($('wbMark')) $('wbMark').onclick = () => LP.toast((/Mac/.test(navigator.platform) ? '⌘' : 'Ctrl') + ' + D để lưu trang này');
     if ($('isClose')) $('isClose').onclick = () => LP.close('installSheet');
-    if ($('isSteps')) $('isSteps').innerHTML = isIOS
+    if ($('isGiu')) $('isGiu').hidden = !isIOS;
+    if ($('isSteps')) $('isSteps').innerHTML = (trongApp ? '<li>Đang mở trong app nhắn tin: bấm menu của app đó, chọn <b>Mở bằng trình duyệt</b> trước.</li>' : '') + (isIOS
       ? '<li>Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên lên) ở thanh dưới Safari.</li><li>Chọn <b>Thêm vào MH chính</b>.</li><li>Bấm <b data-en="Add">Thêm</b>. Biểu tượng LUMA CARD hiện trên màn hình chính.</li>'
-      : '<li>Mở menu <b>⋮</b> của trình duyệt (góc trên phải).</li><li>Chọn <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào màn hình chính</b>.</li><li>Bấm <b data-en="Install">Cài đặt</b>.</li>';
+      : '<li>Mở menu <b>⋮</b> của trình duyệt (góc trên phải).</li><li>Chọn <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào màn hình chính</b>.</li><li>Bấm <b data-en="Install">Cài đặt</b>.</li>');
     refresh();
   });
 })();
