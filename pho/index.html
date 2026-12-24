@@ -21,7 +21,7 @@
   #dau svg,#goc svg{width:32px;height:32px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   #goc{position:absolute;right:8px;bottom:calc(env(safe-area-inset-bottom) + 14px);display:flex;flex-direction:column;gap:6px}
   #nhan{position:absolute;inset:0;pointer-events:none}
-  .noi{position:absolute;left:0;top:0;min-height:44px;padding:4px 10px;border:0!important;background:none!important;box-shadow:none!important;border-radius:0;color:#ffeec2;font:800 15px/1.15 "Be Vietnam Pro",system-ui,sans-serif;white-space:nowrap;text-shadow:0 1px 2px #000,0 0 10px rgba(0,0,0,.95),0 2px 14px rgba(0,0,0,.8);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+  .noi{position:absolute!important;left:0;top:0;transition:opacity .25s,visibility .25s!important;min-height:44px;padding:4px 10px;border:0!important;background:none!important;box-shadow:none!important;border-radius:0;color:#ffeec2;font:800 15px/1.15 "Be Vietnam Pro",system-ui,sans-serif;white-space:nowrap;text-shadow:0 1px 2px #000,0 0 10px rgba(0,0,0,.95),0 2px 14px rgba(0,0,0,.8);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
   .noi.on{opacity:1;visibility:visible;pointer-events:auto}.noi.mo{color:#ffd776;font-size:16px}.noi small{display:block;font-size:12px;font-weight:600;color:#d9cdf5}
   .noi span::before,.noi span::after{display:inline-block;opacity:0;width:0}.noi[data-huong=trai] span::before{content:'‹';opacity:1;width:auto;margin-right:6px}.noi[data-huong=phai] span::after{content:'›';opacity:1;width:auto;margin-left:6px}
   #can{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;opacity:0;transition:opacity .15s}#can.on{opacity:1}
@@ -61,7 +61,7 @@
   <div id="cho"><img src="../img/logo-plaza.webp" width="720" height="163" alt="LUMA PLAZA"></div>
   <div id="nogl" hidden><div>Máy này chưa hỗ trợ 3D (WebGL2).<br><a href="../index.html">Về LUMA Plaza</a></div></div>
 </div>
-<script src="core/di.js?v=1"></script><script src="core/nha.js?v=1"></script><script src="core/do.js?v=1"></script><script src="audio/tieng.js?v=1"></script>
+<script src="core/di.js?v=1"></script><script src="core/nha.js?v=1"></script><script src="core/do.js?v=1"></script><script src="core/cau.js?v=1"></script><script src="audio/tieng.js?v=1"></script>
 <script type="module" src="game/pho.js?v=1"></script>
 </body>
 </html>

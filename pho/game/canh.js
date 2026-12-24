@@ -42,8 +42,8 @@ export function dungPho({ scene, renderer, gfx }) {
     for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { const x = i * w / 2, y = j * w / 2, m = (i + j) & 1; const g = c.createLinearGradient(x, y, x + w / 2, y + w / 2); g.addColorStop(0, m ? '#241a40' : '#141026'); g.addColorStop(1, m ? '#1b1433' : '#1d1736'); c.fillStyle = g; c.fillRect(x + 1.5, y + 1.5, w / 2 - 3, w / 2 - 3);
       c.strokeStyle = 'rgba(190,180,240,.07)'; for (let k = 0; k < 5; k++) { c.beginPath(); let a = x + rnd() * w / 2, b = y + rnd() * w / 2; c.moveTo(a, b); for (let l = 0; l < 4; l++) { a = Math.min(x + w / 2, Math.max(x, a + (rnd() - .4) * 90)); b = Math.min(y + w / 2, Math.max(y, b + (rnd() - .4) * 90)); c.lineTo(a, b); } c.stroke(); } }
     c.fillStyle = '#a9782f'; for (const [x, y] of [[0, 0], [w, 0], [0, w], [w, w], [w / 2, w / 2]]) { c.save(); c.translate(x, y); c.rotate(Math.PI / 4); c.fillRect(-13, -13, 26, 26); c.restore(); }
-  }, true); dat.repeat.set(24 / OW, 66 / OW);
-  const duong = new THREE.Mesh(new THREE.PlaneGeometry(24, 66).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: dat, transparent: !nhe, opacity: nhe ? 1 : .87, color: 0xd8ccff })); duong.position.set(0, 0, -5); duong.renderOrder = 1; scene.add(duong);
+  }, true); dat.repeat.set(24 / OW, 63.7 / OW);
+  const duong = new THREE.Mesh(new THREE.PlaneGeometry(24, 63.7).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: dat, transparent: !nhe, opacity: nhe ? 1 : .87, color: 0xd8ccff })); duong.position.set(0, 0, -6.15); duong.renderOrder = 1; scene.add(duong);
   /* dải chỉ vàng dẫn mắt về khách sạn, thảm đỏ */
   const phang = (vl, mau, x, z, w, d, y) => G(vl, new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), mau, x, y, z);
   for (const s of [-1, 1]) { phang('phang', 0x9a6c26, s * 4.6, 7.5, .09, 33, .012); phang('phang', 0x9a6c26, s * 4.85, 7.5, .04, 33, .012); }
@@ -88,14 +88,14 @@ export function dungPho({ scene, renderer, gfx }) {
   nha(-1, 10.4, -34, -8.3, 17, 3, 1, 0x64205e); nha(1, 10.4, -34, -8.3, 23, 1, 0, 0x8d1230);
 
   /* ---- biển dọc phát sáng, hình thay chữ: móc áo, con cá, chìa khóa ---- */
-  const bien = (x, z, s, mau, hinh) => {
+  const bien = (x, z, s, mau, hinh, hai) => {
     const m = '#' + new THREE.Color(mau).getHexString(), t = ve(128, 320, (c, w, h) => { c.fillStyle = '#0d0818'; c.fillRect(0, 0, w, h); c.strokeStyle = '#ffd98a'; c.lineWidth = 6; c.strokeRect(7, 7, w - 14, h - 14); c.lineWidth = 2; c.strokeRect(16, 16, w - 32, h - 32); c.shadowColor = m; c.shadowBlur = 16; c.strokeStyle = m; c.fillStyle = m; c.lineWidth = 7; c.lineCap = c.lineJoin = 'round'; for (let k = 0; k < 3; k++) { c.save(); c.translate(w / 2, h / 2); hinh(c); c.restore(); }
       c.lineWidth = 3; for (const y of [48, h - 48]) for (let k = -2; k <= 2; k++) { c.beginPath(); c.moveTo(w / 2, y + (y < 99 ? 26 : -26)); c.lineTo(w / 2 + k * 15, y + (y < 99 ? 0 : 0)); c.stroke(); } });
     hop('da', 0x2a1f46, x, 4.7, z, 1.24, 3.1, .22); hop('vang', VANG, x, 7.8, z, 1.4, .12, .34); hop('vang', VANG, x, 4.58, z, 1.4, .12, .34); hop('vang', VANG, x + s * .75, 6.1, z, .4, .1, .1);
-    tamAnh(t, 1.16, 2.9, x, 6.25, z + .125, 0, 1, 1); quang.push([x, 6.25, z + .3, 4.6, mau, .5]);
+    tamAnh(t, 1.16, 2.9, x, 6.25, z + .125, 0, 1, 1); if (hai) tamAnh(t, 1.16, 2.9, x, 6.25, z - .125, Math.PI, 1, 1); quang.push([x, 6.25, z + .3, 4.6, mau, .5]);
   };
   bien(-6.65, 9, -1, 0xff6fa8, c => { c.beginPath(); c.arc(0, -30, 11, Math.PI, Math.PI * 2.4); c.lineTo(0, -8); c.lineTo(34, 20); c.lineTo(-34, 20); c.lineTo(0, -8); c.stroke(); });
-  bien(6.65, -1, 1, 0x5fe0ff, c => { c.beginPath(); c.ellipse(-5, 0, 26, 16, 0, 0, 7); c.stroke(); c.beginPath(); c.moveTo(21, 0); c.lineTo(38, -15); c.lineTo(38, 15); c.closePath(); c.stroke(); c.beginPath(); c.arc(-16, -4, 2, 0, 7); c.stroke(); });
+  bien(2.45, 25.1, -1, 0x5fe0ff, c => { c.beginPath(); c.ellipse(-5, 0, 26, 16, 0, 0, 7); c.stroke(); c.beginPath(); c.moveTo(21, 0); c.lineTo(38, -15); c.lineTo(38, 15); c.closePath(); c.stroke(); c.beginPath(); c.arc(-16, -4, 2, 0, 7); c.stroke(); }, true);
   bien(-9.55, -21.5, -1, 0xffc861, c => { c.beginPath(); c.arc(0, -24, 16, 0, 7); c.stroke(); c.beginPath(); c.moveTo(0, -8); c.lineTo(0, 38); c.moveTo(0, 24); c.lineTo(14, 24); c.moveTo(0, 37); c.lineTo(14, 37); c.stroke(); });
 
   /* ---- khách sạn: tranh cửa của màn tải, thân tháp giật cấp, vương miện nan quạt ---- */
@@ -124,8 +124,31 @@ export function dungPho({ scene, renderer, gfx }) {
   /* đài phun nước */
   { const z = -13; tru('da', 0x2c2148, 0, 0, z, 3.3, 3.2, .5, 32); G('vang', new THREE.TorusGeometry(3.18, .07, 6, 40).rotateX(Math.PI / 2), VANG, 0, .52, z); tru('ruc', 0x1f7fa8, 0, .44, z, 3.02, 3.02, .02, 32); tru('da', 0x33265a, 0, .4, z, .55, .3, .9, 8); tru('da', 0x33265a, 0, 1.2, z, .25, 1.35, .3, 20); G('vang', new THREE.TorusGeometry(1.34, .045, 6, 28).rotateX(Math.PI / 2), VANG, 0, 1.5, z); tru('ruc', 0x49b6d8, 0, 1.46, z, 1.26, 1.26, .02, 24); tru('vang', VANG, 0, 1.4, z, .2, .09, .7, 8); G('ruc', new THREE.OctahedronGeometry(.26), 0xffe6a4, 0, 2.35, z);
     quang.push([0, 2.35, z, 3.4, 0xffc060, .9], [0, .6, z, 8, 0x38b6ff, .42], [0, .04, z, 12, 0x3a7fd0, .35, 1]); }
-  /* cuối phố sau lưng: lan can */
-  for (let i = 0; i <= 14; i++) hop('vang', VANG, -7 + i, 0, 23.85, .05, .95, .05); hop('vang', VANG, 0, .95, 23.85, 15, .07, .1);
+  /* cuối phố sau lưng: bờ kè, lan can, cầu gỗ bến câu, sông và trăng */
+  for (const s of [-1, 1]) { for (let i = 0; i <= 10; i++) hop('vang', VANG, s * (1.95 + i), 0, 25.5, .05, .95, .05); hop('vang', VANG, s * 6.95, .95, 25.5, 10.1, .07, .1); hop('vang', VANG, s * 6.95, .5, 25.5, 10.1, .03, .04); phang('phang', 0x120d24, s * 27, 20, 30, 11.4, -.01); }
+  hop('da', 0x1c1530, 0, -1.4, 25.8, 90, 1.39, .2); hop('vang', VANG, 0, -.05, 25.86, 90, .06, .16);
+  tru('da', 0x201838, 2.45, 0, 25.1, .09, .07, 4.6, 8); tru('vang', VANG, 2.45, 0, 25.1, .2, .12, .3, 8);
+  for (let i = 0; i < 28; i++) hop('da', [0x7a4a2c, 0x6b3f27, 0x84532f][i % 3], (rnd() - .5) * .06, -.07, 25.95 + i * .29, 3.42, .065, .265);
+  for (const s of [-1, 1]) { hop('da', 0x4a2a1c, s * 1.62, -.24, 29.9, .16, .17, 8.2); for (let i = 0; i < 4; i++) { const z = 26.2 + i * 2.5; tru('da', 0x57331f, s * 1.76, -1.4, z, .12, .11, 2.05, 8); tru('vang', VANG, s * 1.76, .6, z, .13, .13, .06, 8); if (i < 3) { const q = new THREE.QuadraticBezierCurve3(new THREE.Vector3(s * 1.76, .56, z), new THREE.Vector3(s * 1.76, .2, z + 1.25), new THREE.Vector3(s * 1.76, .56, z + 2.5)); G('da', new THREE.TubeGeometry(q, 8, .028, 5), 0xc9a878); } }
+    tru('da', 0x201838, s * 1.76, .66, 33.7, .035, .03, .75, 6); tru('vang', VANG, s * 1.76, 1.38, 33.7, .13, .1, .05, 6); tru('ruc', 0xffd890, s * 1.76, 1.43, 33.7, .09, .12, .3, 6); tru('vang', VANG, s * 1.76, 1.73, 33.7, .16, .03, .14, 6); quang.push([s * 1.76, 1.6, 33.7, 2.6, 0xffa850, .8]); }
+  /* xô cá */ tru('da', 0x2c5f86, -1.15, 0, 32.7, .17, .23, .36, 12); G('vang', new THREE.TorusGeometry(.232, .014, 5, 18).rotateX(Math.PI / 2), VANG, -1.15, .36, 32.7); tru('ruc', 0x1f7fa8, -1.15, .3, 32.7, .21, .21, .01, 12);
+  const HTRANG = new THREE.Vector3(-26, 33, 112).normalize(), song = new THREE.ShaderMaterial({ uniforms: { T: { value: 0 }, trang: { value: HTRANG } }, vertexShader: 'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
+    fragmentShader: `uniform float T;uniform vec3 trang;varying vec3 w;float so(float x){return fract(sin(x*127.1)*43758.5);}
+      void main(){vec3 V=w-cameraPosition;float d=length(V);V/=d;float g=1./(1.+d*.035);vec2 p=w.xz;
+        vec2 n=vec2(cos(p.x*1.7+p.y*.6+T*1.1)+.6*cos(p.x*3.9-p.y*2.3-T*1.7)+.4*cos(p.x*8.3+p.y*5.1+T*2.6),cos(p.y*2.1-p.x*.5+T*.9)+.7*cos(p.y*5.3+p.x*1.9+T*1.9)+.4*cos(p.y*11.+p.x*4.-T*2.9))*.055*g;
+        vec3 N=normalize(vec3(n.x,1.,n.y)),R=reflect(V,N);R.y=abs(R.y);float F=pow(1.-clamp(dot(-V,N),0.,1.),4.);
+        vec3 troi=mix(vec3(.32,.10,.30),vec3(.035,.025,.16),smoothstep(0.,.42,R.y)),c=mix(vec3(.012,.022,.085),troi,.25+.75*F);
+        float a=atan(R.x,R.z)*46.,i=floor(a),s=so(i);c+=mix(vec3(1.,.62,.25),vec3(.45,.6,1.),step(.78,so(i+9.)))*smoothstep(.55,1.,s)*smoothstep(.5,.0,abs(fract(a)-.5))*smoothstep(.17,.02,R.y)*.55*F;
+        float m=max(dot(R,trang),0.);c+=vec3(1.,.9,.68)*(pow(m,900.)*2.2+pow(m,90.)*.35+pow(m,14.)*.06);
+        gl_FragColor=vec4(mix(c,vec3(.30,.10,.28),smoothstep(60.,125.,d)*.8),1.);
+        #include <colorspace_fragment>
+      }` }), nuocSong = new THREE.Mesh(new THREE.PlaneGeometry(260, 118).rotateX(-Math.PI / 2), song); nuocSong.position.set(0, -.62, 84.8); scene.add(nuocSong);
+  /* bờ bên kia: dãy nhà rõ nét trước trời xa */
+  const bo = new THREE.Mesh(new THREE.PlaneGeometry(240, 30), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false, map: ve(nhe ? 1024 : 2048, nhe ? 256 : 512, (c, w, h) => { const k = w / 2048; c.scale(k, k); w = 2048; h = 512;
+    for (const [mau, vien, cao, sang] of [['#1d1144', '#3a2070', 330, .3], ['#110a2e', '#5a3a6a', 200, .42]]) { let x = -20; while (x < w) { const b = 46 + rnd() * 84, H = cao * (.38 + rnd() * .62), y = h - 26 - H; c.fillStyle = mau; c.fillRect(x, y, b, H); if (rnd() < .5) { c.fillRect(x + b * .2, y - 22, b * .6, 24); c.fillRect(x + b * .36, y - 42, b * .28, 22); c.fillRect(x + b * .49, y - 84, 3, 44); c.fillStyle = '#ff7a6a'; c.fillRect(x + b * .49 - 1, y - 88, 5, 5); } c.fillStyle = vien; c.fillRect(x, y, b, 2.5); c.fillRect(x, y, 2, H);
+      for (let i = x + 9; i < x + b - 10; i += 13) for (let j = y + 14; j < h - 34; j += 17) if (rnd() < sang) { c.globalAlpha = .45 + rnd() * .55; c.fillStyle = rnd() < .8 ? '#ffc672' : rnd() < .5 ? '#9cc4ff' : '#ff9ab4'; c.fillRect(i, j, 6, 8.5); } c.globalAlpha = 1; x += b + 2 + rnd() * 6; } }
+    c.fillStyle = '#0a0620'; c.fillRect(0, h - 28, w, 28); for (let i = 0; i < 64; i++) { const x = 16 + i * 32, g = c.createRadialGradient(x, h - 30, 0, x, h - 30, 15); g.addColorStop(0, '#ffe6ac'); g.addColorStop(.25, 'rgba(255,180,80,.7)'); g.addColorStop(1, 'rgba(255,150,60,0)'); c.fillStyle = g; c.fillRect(x - 16, h - 46, 32, 32); } }, true) })); bo.material.map.repeat.set(2, 1); bo.position.set(0, 14.1, 126); bo.rotation.y = Math.PI; bo.renderOrder = -7; scene.add(bo);
+  const mTrang = new THREE.Mesh(new THREE.PlaneGeometry(26, 26), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, fog: false, map: ve(256, 256, (c, w) => { let g = c.createRadialGradient(128, 128, 30, 128, 128, 128); g.addColorStop(0, 'rgba(255,226,170,.75)'); g.addColorStop(.35, 'rgba(255,190,130,.22)'); g.addColorStop(1, 'rgba(255,170,120,0)'); c.fillStyle = g; c.fillRect(0, 0, w, w); g = c.createRadialGradient(116, 114, 4, 128, 128, 46); g.addColorStop(0, '#fffbe8'); g.addColorStop(1, '#ffe0a0'); c.fillStyle = g; c.beginPath(); c.arc(128, 128, 44, 0, 7); c.fill(); c.fillStyle = 'rgba(214,168,110,.28)'; for (const [x, y, r] of [[112, 118, 9], [142, 140, 12], [138, 108, 6], [118, 146, 6]]) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); } }) })); mTrang.position.copy(HTRANG).multiplyScalar(135); mTrang.lookAt(0, 2, 30); mTrang.renderOrder = -8; scene.add(mTrang);
   /* dây đèn bắc ngang phố */
   for (const z of [14.5, 3.5, -6.5]) { const q = []; for (let i = 0; i <= 18; i++) { const u = i / 18, x = -7.4 + 14.8 * u, y = 7.2 - Math.sin(u * Math.PI) * 1.25; q.push(new THREE.Vector3(x, y, z)); if (i % 1 === 0) bongden.push([x, y - .07, z]); } G('da', new THREE.TubeGeometry(new THREE.CatmullRomCurve3(q), 24, .012, 3), 0x2a2040); }
 
@@ -147,5 +170,5 @@ export function dungPho({ scene, renderer, gfx }) {
   const nuoc = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { T: { value: 0 }, H: { value: 800 } }, vertexShader: 'uniform float T,H;varying float m;void main(){float u=fract(position.y+T*(position.z>.5?.9:.75)),g=position.x,r=position.z>.5?mix(.05,1.2,u):mix(1.3,2.7,u),y=position.z>.5?2.2+u*2.4-u*u*3.2:1.5+u*.9-u*u*1.95;vec4 v=modelViewMatrix*vec4(cos(g)*r,y,sin(g)*r,1.);m=(1.-u*.6);gl_Position=projectionMatrix*v;gl_PointSize=.085*H*projectionMatrix[1][1]*.5/-v.z;}', fragmentShader: 'varying float m;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vec3(.62,.85,1.)*m*smoothstep(.5,.1,d)*.75,1.);}' });
   const tia = new THREE.Points(ng, nuoc); tia.position.z = -13; tia.frustumCulled = false; tia.renderOrder = 5; scene.add(tia);
 
-  return { nap, tq, cao(H) { for (const m of [...qm, nuoc]) m.uniforms.H.value = H; }, buoc(t) { nuoc.uniforms.T.value = t; qm[1].uniforms.k.value = 1 + .12 * Math.sin(t * 2.1); } };
+  return { nap, tq, cao(H) { for (const m of [...qm, nuoc]) m.uniforms.H.value = H; }, buoc(t) { nuoc.uniforms.T.value = song.uniforms.T.value = t; qm[1].uniforms.k.value = 1 + .12 * Math.sin(t * 2.1); } };
 }

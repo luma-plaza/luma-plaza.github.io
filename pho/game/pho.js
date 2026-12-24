@@ -6,6 +6,7 @@ import { taoNguoi, DANG, GACCONG } from './nguoi.js';
 import { dungPho, TRANH } from './canh.js';
 import { luu, prefs, hienVang } from './chung.js';
 import { moTiem } from './tiem.js';
+import { moCau } from './cau-man.js';
 
 const $ = i => document.getElementById(i), Q = new URLSearchParams(location.search), wrap = $('wrap'), cv = $('cv'), DO = window.PhoDo;
 const calm = !!prefs().calm || matchMedia('(prefers-reduced-motion:reduce)').matches, gfx = Q.get('gfx') || LumaGfx.tier();
@@ -112,13 +113,13 @@ $('vayTay').onclick = () => { if (khoa) return; if (toi.cuChi === 'vay') toi.lam
 $('doiDo').onclick = () => { if (!khoa) moMan(() => moTiem({ ...DUNG(), tu: true })); };
 
 /* ---------- màn riêng (tiệm, tủ đồ, câu cá): tối màn, thay cảnh, sáng lại. Mỗi màn: {scene, camera, co, buoc, lui, dong} ---------- */
-let phong = null, dangMo = false; const doi = ms => new Promise(r => setTimeout(r, ms)), DUNG = () => ({ toi, gfx, tieng, bao, cha: $('lopMan'), thoat: dongMan });
+let phong = null, dangMo = false; const doi = ms => new Promise(r => setTimeout(r, ms)), DUNG = () => ({ toi, gfx, tieng, bao, cha: $('lopMan'), thoat: dongMan, scene, theGioi: () => pho.buoc(gio) });
 async function toiMan(lam) { if (dangMo) return; dangMo = true; khoa = true; huyDi(); xongGoiY(); can.id = liec.id = null; can.keo = liec.keo = false; elCan.classList.remove('on'); $('manDen').classList.add('on'); await doi(240); await lam(); co(); await doi(120); $('manDen').classList.remove('on'); dangMo = false; khoa = !!phong; }
 const moMan = lam => toiMan(async () => { phong = await lam(); document.body.classList.add('phong'); $('vi').hidden = false; hienVang(); });
-function dongMan() { return toiMan(() => { phong.dong(); phong = null; document.body.classList.remove('phong'); $('vi').hidden = true; }); }
+function dongMan() { return toiMan(() => { phong.dong(); phong = null; dat(toi); cam.goc = toi.ng.h; cam.x = toi.ng.x; cam.z = toi.ng.z; document.body.classList.remove('phong'); $('vi').hidden = true; }); }
 function toiNoi(n) {
   toi.ng.h = Math.atan2(-(n.x - toi.ng.x), -(n.z - toi.ng.z));
-  if (n.id === 'thoitrang') { tieng('cua', .5); moMan(() => moTiem(DUNG())); } else if (n.id !== 'khachsan') bao('Sắp mở');
+  if (n.id === 'thoitrang') { tieng('cua', .5); moMan(() => moTiem(DUNG())); } else if (n.id === 'benho') moMan(() => moCau(DUNG())); else if (n.id !== 'khachsan') bao('Sắp mở');
 }
 
 /* ---------- vòng lặp ---------- */

@@ -214,7 +214,7 @@ test('Cấp Plaza: mọi game, mọi chế độ đều góp điểm; sang thán
   // khoảng 10 phút chơi mỗi chế độ (đi qua normalizeSave thật): điểm phải gần nhau, không chế độ nào bằng 0
   const luot = { card: ['lpWallet', { d: JSON.stringify({ stats: { hand: 20 } }) }], blocks: ['lpBlocksState', B.normalizeSave({ games: 3, lines: 105 })], 'swim xa': ['lpSwimState', W.normalizeSave({ games: 6, dist: 14000 })], 'giữ rạn': ['lpRanState', F.docLuu({ games: 4, ha: 14 })], 'vua rạn': ['lpVuaState', V.docLuu({ van: 3, thang: 2 })],
     'bonbon màn': ['lpBonbonState', N.normalizeSave({ choi: 5 })], 'giờ vàng': ['lpBonbonState', N.normalizeSave({ gio: { n: 4 } })], 'hầm': ['lpBonbonState', N.normalizeSave({ ham: { n: 2.5 | 0 } })], 'tiệm': ['lpBonbonState', N.normalizeSave({ tiem: { n: 2 } })], 'đấu bếp': ['lpBonbonState', N.normalizeSave({ dau: { w: [1, 1, 0], l: [0, 1, 1] } })],
-    slice: ['lpSliceState', S.normalizeSave({ van: 2, qua: 1200 })], roe: ['lpRoeState', O.normalizeSave({ games: 3, no: 2790 })] };
+    slice: ['lpSliceState', S.normalizeSave({ van: 2, qua: 1200 })], roe: ['lpRoeState', O.normalizeSave({ games: 3, no: 2790 })], 'bến câu': ['lpCauState', require('./pho/core/cau.js').docLuu({ ca: 26 })] };
   for (const [ten, [k, o]] of Object.entries(luot)) { set(k, o); const d = diem(); if (d < 12 || d > 28) throw new Error(ten + ': ' + d + ' điểm'); delete mem[k]; }
   set('lpFishState', { soldTotal: 3, ordersDone: 1 }); eq(diem(), 5); delete mem.lpFishState;
   set('lpBonbonState', { levels: { L1: 3, L2: 1 } }); eq(diem(), 8, 'bản lưu cũ tính theo màn đã qua'); set('lpBonbonState', N.normalizeSave({ levels: { L1: 3, L2: 1 } })); eq(diem(), 8, 'mở game một lần điểm không đổi'); delete mem.lpBonbonState;

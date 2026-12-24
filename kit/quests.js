@@ -43,6 +43,7 @@
       bonbon: choi * 4 + n((o.gio || {}).n) * 5 + n((o.ham || {}).n) * 8 + n((o.tiem || {}).n) * 8 + (tong(od.w) + tong(od.l)) * 5 + out['bonbon.cd'] * 2,
       slice: out['slice.games'] + out['slice.qua'] / 80,
       roe: out['roe.games'] + out['roe.no'] / 150,
+      pho: out['pho.ca'] * .75,
       plaza: ngayDiemDanh(ck, mine) * 5
     };
     Object.keys(p).forEach(function (k) { p[k] = Math.floor(p[k]); }); return p;
@@ -65,6 +66,7 @@
     var b = pj(store.getItem('lpBlocksState')) || {}; out['blocks.games'] = n(b.games); out['blocks.lines'] = n(b.lines);
     var w2 = pj(store.getItem('lpSwimState')) || {}; out['swim.games'] = n(w2.games); out['swim.pearls'] = n(w2.pearls); out['swim.tut'] = w2.tutor === 1 ? 1 : 0; out['poker.tut'] = store.getItem('lpPokerTut') === '1' ? 1 : 0; out['swim.dist'] = n(w2.dist); out['swim.near'] = n(w2.near); out['swim.combo'] = n(w2.combo); out['swim.clean'] = n(w2.clean);
     var f = pj(store.getItem('lpFishState')) || {}; out['reef.sold'] = n(f.soldTotal); out['reef.orders'] = n(f.ordersDone); var rn = pj(store.getItem('lpRanState')) || {}; out['reef.ran'] = n(rn.wins); var vr = pj(store.getItem('lpVuaState')) || {}; out['reef.vua'] = n(vr.van); out['reef.vuathang'] = n(vr.thang); out['reef.vuangoi'] = Math.max(0, n(vr.mo) - 1); out['reef.ranman'] = Object.keys(rn.sao || {}).filter(function (k) { return rn.sao[k] & 1; }).length;
+    out['pho.ca'] = n((pj(store.getItem('lpCauState')) || {}).ca);
     out['blocks.best'] = n(b.best); out['blocks.tetris'] = n(b.tetris); out['blocks.spins'] = n(b.spins); out['blocks.learned'] = n(b.learned);
     var rc = (b.records && n(b.records.sprint)) || 0; out['blocks.sprintfast'] = rc > 0 && rc <= 12000 ? 1 : 0;
     var vw = (b.vs && b.vs.w) || []; out['blocks.vswin1'] = n(vw[1]) + n(vw[2]) > 0 ? 1 : 0; out['blocks.vswin2'] = n(vw[2]) > 0 ? 1 : 0; out['swim.best'] = n(w2.best); out['reef.level'] = n(f.level) || 1;

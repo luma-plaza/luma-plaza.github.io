@@ -4,28 +4,30 @@
 (function (root, lam) { const m = lam(); if (typeof module === 'object' && module.exports) module.exports = m; else root.PhoDi = m; })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
   const R = .34, DI = 2.1, CHAY = 5.4;                         // bán kính người, tốc độ đi bộ, tốc độ chạy (m/s)
-  /* hop: [x0, z0, x1, z1]; tron: [x, z, bán kính]. Phố chạy theo chiều sâu cho màn dọc: dài 62 m, lòng phố rộng 15 m, quảng trường phình 21 m. */
+  /* hop: [x0, z0, x1, z1, thấp?] (thấp: mặt nước, chắn chân mà không chắn camera); tron: [x, z, bán kính]. Phố chạy theo chiều sâu cho màn dọc: dài 62 m, lòng phố rộng 15 m, quảng trường phình 21 m; phía nam là bờ sông và cầu gỗ bến câu dài 8 m. */
   const BAN = {
-    dat: { x0: -10.5, x1: 10.5, z0: -36.2, z1: 24 },
+    dat: { x0: -10.5, x1: 10.5, z0: -36.2, z1: 33.6 },
     vao: { x: 0, z: 17, h: 0 },
     hop: [
       [-20, 6, -7.5, 26], [7.5, 6, 20, 26],                    // hai dãy nhà gần
       [-20, -8, -7.5, 6], [7.5, -8, 20, 6],
       [-20, -36.2, -10.4, -8], [10.4, -36.2, 20, -8],          // hai dãy nhà quanh quảng trường
       [-20, -40, 20, -34.2],                                   // mặt tiền khách sạn
+      [-20, 25.7, -1.75, 40, 1], [1.75, 25.7, 20, 40, 1],      // sông hai bên cầu gỗ
       [-5.6, 12.1, -5, 13.9], [5, 7.1, 5.6, 8.9], [-5.6, -1.9, -5, -.1]    // ghế dài
     ],
     tron: [
       [0, -13, 3.3],                                           // đài phun nước
       [-5.6, 19, .3], [5.6, 19, .3], [-5.6, 10, .3], [5.6, 11, .3], [-5.6, 1, .3], [5.6, 1, .3], [-7.6, -7, .3], [7.6, -7, .3], [-7.6, -19, .3], [7.6, -19, .3],       // cột đèn
       [-5.7, 15.6, .55], [5.7, 15, .55], [-5.7, 5.4, .55], [5.7, 4.6, .55], [-8.4, -12, .6], [8.4, -12, .6], [-8.4, -25, .6], [8.4, -25, .6],                       // cây
-      [-2.5, -28.6, .16], [2.5, -28.6, .16], [-2.5, -30.4, .16], [2.5, -30.4, .16]      // cọc dây nhung
+      [-2.5, -28.6, .16], [2.5, -28.6, .16], [-2.5, -30.4, .16], [2.5, -30.4, .16],      // cọc dây nhung
+      [2.45, 25.1, .12]                                        // cột biển bến câu
     ],
     /* noi: chỗ đến được bằng một chạm. dung = điểm đứng, cua = khoảng cách tính là đã vào */
     noi: [
       { id: 'khachsan', ten: 'LUMA Plaza', x: 0, z: -34, dung: [0, -33.2], cao: 7.6, mo: true },
       { id: 'thoitrang', ten: 'Tiệm thời trang', x: -7.5, z: 9, dung: [-6.6, 8.4], cao: 4.7, mo: true },
-      { id: 'benho', ten: 'Bến câu đêm', x: 7.5, z: -1, dung: [6.6, -1], cao: 4.7 },
+      { id: 'benho', ten: 'Bến câu đêm', x: 0, z: 34.2, dung: [0, 32.9], cao: 1.2, mo: true },
       { id: 'nha', ten: 'Nhà của bạn', x: -10.4, z: -21.5, dung: [-9.4, -21.5], cao: 4.7 }
     ],
     cua: { x: 1.9, z: -32.9 },                                 // qua vạch này trong khoảng |x| là vào khách sạn
@@ -74,7 +76,7 @@
   function thoang(x, z, x2, z2, r, ban) {
     let t = 1; const dx = x2 - x, dz = z2 - z;
     for (const b of (ban || BAN).hop) {
-      if (Math.min(b[2] - b[0], b[3] - b[1]) < 1) continue;
+      if (b[4] || Math.min(b[2] - b[0], b[3] - b[1]) < 1) continue;
       let t0 = 0, t1 = 1, ok = true;
       for (const [o, d, a, c] of [[x, dx, b[0] - r, b[2] + r], [z, dz, b[1] - r, b[3] + r]]) {
         if (Math.abs(d) < 1e-9) { if (o <= a || o >= c) ok = false; continue; }

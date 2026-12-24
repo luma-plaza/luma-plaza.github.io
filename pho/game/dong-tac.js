@@ -25,7 +25,7 @@ export function taoDongTac(nhom, B, tt) {
   const HONG = B.hong.position.y, L1 = B.goiP.position.length(), L2 = B.chanP.position.length(), CO_CHAN = HONG + B.duiP.position.y + B.goiP.position.y + B.chanP.position.y;
   const L = {}, lo = t => L[t] || (L[t] = new Lo()), v3 = new THREE.Vector3(), q4 = new THREE.Quaternion(), ID = new THREE.Quaternion();
   let t = Math.random() * 20, pha = Math.random(), di = 0, chay = 0, ho = 0, cu = null, cuT = 0, cuCuoi = null, vMuot = 0, hCu = null, xoay = 0, tru = Math.random() < .5 ? 1 : -1, truDoi = 3, nhinX = 0, nhinY = 0, nhinDoi = 1, uCu = [0, 0], hongYcu = HONG, chan = [{}, {}];
-  const ra = { onBuoc: null, get cu() { return cu; }, get pha() { return pha; }, lam(x) { cu = x; cuT = 0; if (x) cuCuoi = x; }, chan, buoc(dt, v) {
+  const ra = { onBuoc: null, them: null, get cu() { return cu; }, get pha() { return pha; }, lam(x) { cu = x; cuT = 0; if (x) cuCuoi = x; }, chan, buoc(dt, v) {
     dt = Math.min(dt, .05); if (dt <= 0) return; t += dt; const nu = tt.nu, k = 1 - Math.exp(-dt * 9), r = (n, x, y = 0, z = 0) => B[n].rotation.set(x, y, z);
     di = lam(di, muot(.12, 1, v), 1 - Math.exp(-dt * 11)); chay = lam(chay, kep((v - P.DI) / (P.CHAY - P.DI), 0, 1), k); const gia = kep((v - vMuot) / .22, -9, 9); vMuot = lam(vMuot, v, 1 - Math.exp(-dt * 7));
     const h = nhom.rotation.y; let dh = hCu === null ? 0 : h - hCu; hCu = h; dh -= Math.round(dh / TAU) * TAU; xoay = lam(xoay, kep(dh / dt, -7, 7), 1 - Math.exp(-dt * 8));
@@ -82,6 +82,8 @@ export function taoDongTac(nhom, B, tt) {
     if (nay === 'vay') { const len = muot(0, .34, cuT) * (1 - muot(1.72, 2.1, cuT)) * Math.min(1, ho * 1.3), lac = Math.sin((cuT - .3) * 10.5) * muot(.24, .42, cuT); toi('donP', 0, 0, .26, len); toi('vaiP', .34, -.1, 1.72 - NGHIENG + lac * .05, len); toi('khuP', .30, 0, .62 + lac * .42, len); toi('tayP', 0, 0, Math.sin((cuT - .38) * 10.5) * .34, len); toi('ngonP', 0, 0, .06, len); }
     if (nay === 'cui') { toi('vaiP', .42, .95, -NGHIENG + .06, e); toi('khuP', 1.72, 0, -.1, e); toi('tayP', .1, 0, -.15, e); toi('vaiT', nu ? .1 : -.42, 0, NGHIENG - (nu ? .34 : .10), e); toi('khuT', nu ? .12 : .9, 0, 0, e); }
     if (nay === 'nhay') { const m = ho * dung; for (let i = 0; i < 2; i++) { const S_ = i ? 'P' : 'T', s = i ? 1 : -1, c = Math.sin(n + (i ? 0 : Math.PI)), c2 = Math.sin(n - .5 + (i ? 0 : Math.PI)); toi('don' + S_, 0, 0, s * (.08 + .08 * c), m); toi('vai' + S_, .62 + c * .34, s * .12, s * (.52 + c * .16 - NGHIENG), m); toi('khu' + S_, 1.55 + c2 * .35, 0, -s * .1, m); toi('tay' + S_, c2 * -.25, 0, 0, m); toi('ngon' + S_, 0, 0, -s * .75, m); } }
+
+    if (ra.them) ra.them(toi, t);                 // tư thế riêng của một màn (cầm cần câu), chỉ đụng tay, đầu
 
     /* ----- khớp phụ: xoay nửa góc, nhích ra ngoài một chút để chỗ gập không bị bóp ----- */
     for (const S_ of ['T', 'P']) { for (const n_ of ['vai', 'khu', 'dui', 'goi']) B[n_ + 'G' + S_].quaternion.slerpQuaternions(ID, B[n_ + S_].quaternion, .5); const g = B['goiG' + S_], c = B['khuG' + S_]; g.position.copy(B['goi' + S_].position); g.position.z += B['goi' + S_].rotation.x * .007; c.position.copy(B['khu' + S_].position); c.position.z += B['khu' + S_].rotation.x * .005; }
