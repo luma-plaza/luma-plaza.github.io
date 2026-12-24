@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Thử xem bạn chơi bằng hai Chrome ẩn (A chơi, B xem) với máy chủ thử trên máy.
-   Trước đó: cd server; npx wrangler dev --port 8787. Chạy: node tools/thu-xem.js <thư-mục-ảnh> [tên mục, cách nhau dấu phẩy: ds (danh sách bạn) hoặc blocks,bonbon,fish,swim,poker… (các khóa của GAME)] [rộngxcao]
+   Trước đó: cd server; npx wrangler dev --port 8787. Chạy: node tools/thu-xem.js <thư-mục-ảnh> [tên mục, cách nhau dấu phẩy: ds (danh sách bạn), cung (vào chơi cùng), dau3 (ba máy: xem bạn đang đấu Blocks 1-1 với người thứ ba) hoặc blocks,bonbon,fish,swim,poker… (các khóa của GAME)] [rộngxcao]
    Kiểm: B thấy đúng ván của A, trò chuyện, riêng, mời ra, tắt cho xem, theo A sang game khác, dữ liệu của B không đổi, bài úp không lọt ra. */
 const { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path'), http = require('http');
 const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'].find(fs.existsSync);
@@ -13,13 +13,14 @@ const api = (m, a, b) => fetch(API + '/p', { method: 'POST', headers: { 'Content
 async function may(ten, cong, me) {
   const dir = require('./cua-so.js').dir('lpxem-'), ch = spawn(CHROME, [...require('./cua-so.js')(), '--mute-audio', '--remote-debugging-port=' + cong, '--user-data-dir=' + dir, '--no-first-run', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', 'about:blank'], { stdio: 'ignore' });
   let tg; for (let i = 0; i < 60 && !tg; i++) { await nghi(200); try { tg = (await (await fetch('http://127.0.0.1:' + cong + '/json')).json()).find(t => t.type === 'page'); } catch (e) {} }
-  const ws = new WebSocket(tg.webSocketDebuggerUrl), cho = new Map(), khung = []; let id = 0; await new Promise(r => ws.onopen = r);
+  const ws = new WebSocket(tg.webSocketDebuggerUrl), cho = new Map(), khung = [], goi = []; let id = 0; await new Promise(r => ws.onopen = r);
   ws.onmessage = m => { const d = JSON.parse(m.data); if (d.id) { cho.get(d.id)(d.result || { exceptionDetails: d.error }); cho.delete(d.id); }
     if (d.method === 'Runtime.exceptionThrown') { const x = d.params.exceptionDetails; ok(ten + ': lỗi trang', false, (x.url || '') + ':' + x.lineNumber + ' ' + ((x.exception || {}).description || x.text)); }
     if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') ok(ten + ': console.error', false, d.params.args.map(a => a.description || a.value));
-    if (d.method === 'Network.webSocketFrameReceived') khung.push(d.params.response.payloadData); };
+    if (d.method === 'Network.webSocketFrameReceived') khung.push(d.params.response.payloadData);
+    if (d.method === 'Network.requestWillBeSent') goi.push(d.params.request.url); if (d.method === 'Network.webSocketCreated') goi.push(d.params.url); };
   const cmd = (method, params = {}) => new Promise(r => { cho.set(++id, r); ws.send(JSON.stringify({ id, method, params })); });
-  const o = { khung, cmd, js: async s => { const r = await cmd('Runtime.evaluate', { expression: s, awaitPromise: true, returnByValue: true, userGesture: true, timeout: 9000 }); return r.exceptionDetails ? 'LỖI ' + JSON.stringify((r.exceptionDetails.exception || r.exceptionDetails).description || r.exceptionDetails) : r.result.value; },
+  const o = { khung, goi, cmd, js: async s => { const r = await cmd('Runtime.evaluate', { expression: s, awaitPromise: true, returnByValue: true, userGesture: true, timeout: 9000 }); return r.exceptionDetails ? 'LỖI ' + JSON.stringify((r.exceptionDetails.exception || r.exceptionDetails).description || r.exceptionDetails) : r.result.value; },
     di: async u => { await cmd('Page.navigate', { url: U + u + (u.includes('?') ? '&' : '?') + 'srv=dev' }); },
     cham: async (x, y) => { await cmd('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1 }); await cmd('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 }); },
     nut: async s => { const p = await o.js(`(e=>{if(!e)return null;const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,t=document.elementFromPoint(x,y);return {x,y,che:!(t&&(t===e||e.contains(t)))}})(document.querySelector(${JSON.stringify(s)}))`); if (!p || p.che) { ok(ten + ': bấm được ' + s, false, p); return; } await o.cham(p.x, p.y); },
@@ -112,8 +113,8 @@ const GAME = {
     const c = `[...document.querySelectorAll('#seats .seat:not(.empty) .stk')].map(e=>e.textContent).join('|')`, x = await a.js(c), y = await b.js(F(`w=>w.eval(${JSON.stringify(c)})`)); console.log('       A', x, '\n       B', y); } }
 };
 // tên lạ thì dừng ngay: trước đây mục không có thật vẫn chạy phần cuối và báo hỏng giả
-const LA = MUC.filter(m => m !== 'ds' && m !== 'cung' && !GAME[m]); if (LA.length) { console.log('Không có mục: ' + LA.join(', ') + '. Có: ds, cung, ' + Object.keys(GAME).join(', ')); process.exit(2); }
-setTimeout(() => { console.log('HỎNG quá giờ'); process.exit(1); }, 60000 + MUC.length * 40000 + (MUC.includes('poker') ? 60000 : 0)).unref();
+const LA = MUC.filter(m => m !== 'ds' && m !== 'cung' && m !== 'dau3' && !GAME[m]); if (LA.length) { console.log('Không có mục: ' + LA.join(', ') + '. Có: ds, cung, dau3, ' + Object.keys(GAME).join(', ')); process.exit(2); }
+setTimeout(() => { console.log('HỎNG quá giờ'); process.exit(1); }, 60000 + MUC.length * 40000 + (MUC.includes('poker') ? 60000 : 0) + (MUC.includes('dau3') ? 60000 : 0)).unref();
 (async () => {
   const tao = async n => { const k = Array.from({ length: 32 }, () => 'abcdefghjkmnpqrstuvwxyz23456789'[Math.random() * 31 | 0]).join(''), r = await api(null, 'hello', { k, name: n, lv: 7, av: n === 'An' ? 'p2' : 'p3' }); return { c: r.code, k }; };
   const mA = await tao('An'), mB = await tao('Bình'); await api(mA, 'add', { to: mB.c }); await api(mB, 'accept', { from: mA.c });
@@ -130,6 +131,62 @@ setTimeout(() => { console.log('HỎNG quá giờ'); process.exit(1); }, 60000 +
       await A.di('blocks/index.html'); await nghi(4000); await B.di('xem.html?c=' + mA.c); ok('bật lại thì xem được', await B.doi(`document.querySelector('#view iframe')&&1`));
       await api(mA, 'remove', { who: mB.c }); ok('hủy kết bạn thì phòng xem đóng ngay', await B.doi(`document.querySelector('#cap').innerText.includes('không còn là bạn')`, 5000));
       A.tat(); B.tat(); sv.close(); console.log(hong ? 'HỎNG ' + hong : 'ĐẠT'); setTimeout(() => process.exit(hong ? 1 : 0), 900); return;
+    }
+    if (MUC.includes('dau3')) {        // ba máy: An đấu Blocks 1-1 với Cường (không quen Bình), Bình là bạn của An và mở xem An
+      console.log('--- xem trận đấu 1-1'); const mC = await tao('Cường'), C = await may('Cường', P + 2, mC);
+      try {
+        const G = 'LUMA_BLOCKS.game()', VAO = `!!(window.LUMA_BLOCKS&&${G}&&${G}.duel&&LUMA_BLOCKS.mode()==='play')`, CAP = `document.querySelector('#cap').hidden?'':document.querySelector('#cap').innerText.replace(/\\n/g,' | ')`;
+        const O = `b=>b&&b.map(r=>r.join('')).join('')`;
+        // những gì hai máy phải giống nhau: bàn, khối đang rơi (không so độ cao: còn đang rơi), điểm, hàng, rác chờ, bàn và tên đối thủ, số trên HUD
+        const K = `(()=>{const g=window.LUMA_BLOCKS&&${G};if(!g)return null;const d=LUMA_BLOCKS.bot(),t=i=>document.getElementById(i).textContent;return JSON.stringify({ban:(${O})(g.board),khoi:g.piece&&[g.piece.kind,g.piece.rot,g.piece.x],diem:g.score,hang:g.lines,rac:g.garbage,hud:[t('score'),t('lines'),document.getElementById('lvNote').parentNode.title],doi:(${O})(d&&d.board),ten:t('botName')})})()`;
+        const xemA = s => B.js(F(`w=>w.eval(${JSON.stringify(s)})`));
+        const khop = async t => { let x, y; for (let i = 0; i < 30; i++) { x = await A.js(K); y = await xemA(K); if (x && x === y) break; await nghi(200); } ok(t, !!x && x === y, [x, y]); return x && JSON.parse(x); };
+        let luot = 0; const phim = async (m, key, ma) => { for (const type of ['keyDown', 'keyUp']) await m.cmd('Input.dispatchKeyEvent', { type, key, code: key === ' ' ? 'Space' : key, windowsVirtualKeyCode: ma }); };
+        // thả n khối, rải trái, phải, giữa: thả hết vào giữa thì máy chạy chậm là đầy bàn, thua giữa chừng
+        const tha = async (m, n) => { for (let i = 0; i < n; i++, luot++) { for (let k = 0; luot % 3 < 2 && k < 4; k++) await phim(m, luot % 3 ? 'ArrowRight' : 'ArrowLeft', luot % 3 ? 39 : 37); await phim(m, ' ', 32); await nghi(350); } };
+        const TETRIS = `(()=>{const g=${G};g.board.forEach(r=>r.fill(0));for(let y=18;y<22;y++)for(let x=0;x<9;x++)g.board[y][x]=1;g.board[17][0]=1;g.piece={kind:'I',rot:1,x:7,y:4};BLOCKS_CORE.hardDrop(g);return true})()`;
+        const THUA = `(()=>{const g=${G};for(let y=2;y<22;y++)for(let x=0;x<9;x++)g.board[y][x]=1;for(let x=2;x<8;x++)g.board[1][x]=1;BLOCKS_CORE.hardDrop(g);return true})()`;
+        const KHO = `JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort()))`, vang = m => m.js(`(JSON.parse(localStorage.lpBlocksState||'{}').goldToday)||0`);
+        const moXem = async () => { await B.di('xem.html?c=' + mA.c); ok('B: khung Blocks hiện', await B.doi(`!!document.querySelector('#view iframe.on')`, 25000), await B.js(CAP)); };
+
+        await B.di('index.html?lobby=2d'); await nghi(2500); const truoc = await B.js(KHO);
+        const code = (await (await fetch(API + '/duel', { method: 'POST' })).json()).code;
+        await A.di('blocks/index.html?dau=' + code); ok('A vào phòng đấu', await A.doi(`!!document.querySelector('#dauGo')||!!document.querySelector('#dauPh')`)); await nghi(3500);
+        await C.di('blocks/index.html?dau=' + code); ok('C vào phòng đấu', await C.doi(`!!document.querySelector('#dauGo')`));
+        await moXem(); ok('trước trận: B thấy bạn ở màn chờ', await B.doi(`document.querySelector('#cap').innerText.includes('màn chờ')`, 8000), await B.js(CAP));
+        ok('A: con mắt hiện', await A.doi(`(e=>e&&!e.hidden)(document.querySelector('#lvChip'))`));
+
+        const sanSang = async () => { await A.doi(`!!document.querySelector('#dauGo')`); await A.js(`document.querySelector('#dauGo').click()`); await C.doi(`!!document.querySelector('#dauGo')`); await C.js(`document.querySelector('#dauGo').click()`); ok('A và C vào trận', await A.doi(VAO, 9000) && await C.doi(VAO, 9000)); ok('B: hết chữ che, thấy trận đang chạy', await B.doi(`document.querySelector('#cap').hidden`, 8000), await B.js(CAP)); };
+        await sanSang(); await tha(A, 3); await tha(C, 2);
+        let s = await khop('B thấy đúng bàn, khối, điểm của A và bàn đối thủ'); ok('đã có khối ở cả hai bàn, đúng tên đối thủ', s && s.diem > 0 && /[1-7]/.test(s.ban) && /[1-7]/.test(s.doi) && s.ten === 'Cường', s);
+        ok('bàn đối thủ hiện trên màn người xem', await B.js(F(`w=>{const r=w.document.getElementById('botCv').getBoundingClientRect();return r.width>0&&r.height>0}`)));
+        await tha(A, 2); await khop('vẫn khớp sau vài nước nữa');
+        ok('A đang đấu thì B không có nút Đấu 1-1', await B.js(`document.querySelector('#choi').hidden`));
+
+        await C.js(TETRIS); ok('C gửi rác tới A', await A.doi(`${G}.garbage===4`), await A.js(`${G}.garbage`));
+        s = await khop('rác đang chờ: B thấy đúng như A'); ok('B: rác chờ 4', s && s.rac === 4, s && s.rac);
+        await A.js(`${G}.board.forEach(r=>r.fill(0));true`); await tha(A, 1); ok('rác trồi lên bàn A', await A.doi(`${G}.board[21].includes(8)`), await A.js(`[${G}.garbage,${G}.stats.received]`));
+        s = await khop('rác trồi lên: bàn B thấy vẫn khớp'); ok('B: thấy đủ 4 hàng rác', s && (s.ban.match(/8/g) || []).length === 36, s && s.ban.slice(-50));
+        await A.js(TETRIS); ok('A gửi rác sang C', await C.doi(`${G}.garbage===4||${G}.stats.received===4`)); await tha(C, 1); await khop('A đánh trả: bàn đối thủ B thấy vẫn khớp');
+        await Promise.all([A.anh('dau3-A'), B.anh('dau3-B'), C.anh('dau3-C')]);
+
+        await moXem(); await khop('B mở xem giữa trận cũng khớp');
+
+        for (const m of [A, C]) await m.js(`${G}.lines=12`);                  // đủ 10 hàng để trận này có Vàng: chứng minh chỉ người đấu nhận
+        const vA = await vang(A); await C.js(THUA); ok('C đầy bàn: A thắng', await A.doi(`!!document.querySelector('#dauKq .endTag.rec')`, 8000));
+        ok('B thấy bạn mình thắng', await B.doi(`document.querySelector('#cap').innerText.includes('Thắng rồi')`, 6000), await B.js(CAP)); await khop('hết trận: bàn B thấy khớp bàn cuối của A');
+        ok('A được Vàng của trận thắng', await vang(A) === vA + 3, [vA, await vang(A)]); await Promise.all([A.anh('dau3-A-thang'), B.anh('dau3-B-thang')]);
+        await sanSang(); s = await khop('đấu lại: B thấy ván mới'); ok('ván mới: điểm và rác về 0', s && s.diem === 0 && s.rac === 0, s); ok('A: ô điểm của ván mới ghi 0, không còn số ván trước', await A.js(`document.querySelector('#score').textContent`) === '0', await A.js(`document.querySelector('#score').textContent`));
+        await A.js(THUA); ok('B thấy bạn mình thua', await B.doi(`document.querySelector('#cap').innerText.includes('Thua ván này')`, 6000), await B.js(CAP));
+        await A.doi(`!!document.querySelector('#dauRoi')`); await A.js(`document.querySelector('#dauRoi').click()`); ok('A rời phòng: B không kẹt ở bảng kết quả', await B.doi(`document.querySelector('#cap').innerText.includes('màn chờ')`, 8000), await B.js(CAP));
+        await B.anh('dau3-B-roi');
+
+        ok('khung xem không nạp phần đấu', await B.js(F(`w=>!!w.LUMA_BLOCKS&&w.BlocksDau===undefined`)) === true);
+        const dau = B.goi.filter(u => /\/duel(\/|\?|$)/.test(u)); ok('máy B không gọi máy chủ đấu', !dau.length && B.goi.some(u => u.includes('/live/')), [dau, B.goi.length]);
+        const sau = await B.js(KHO), a = JSON.parse(truoc), b = JSON.parse(sau), la = [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(k => a[k] !== b[k]);
+        ok('dữ liệu B không đổi (ví, lưu Blocks, mọi khóa)', !la.length, la.map(k => [k, a[k], b[k]]));
+      } catch (e) { hong++; console.log(e.stack); }
+      A.tat(); B.tat(); C.tat(); sv.close(); console.log(hong ? 'HỎNG ' + hong : 'ĐẠT'); setTimeout(() => process.exit(hong ? 1 : 0), 900); return;
     }
     if (MUC.includes('cung')) {        // vào chơi cùng từ trang xem: Blocks mở phòng đấu và mời, Card xin rồi ngồi vào bàn online của bạn
       console.log('--- chơi cùng'); await A.di('blocks/index.html'); await nghi(3500); await A.nut('#goBtn'); await B.di('xem.html?c=' + mA.c); await B.doi(`document.querySelector('#view iframe.on')&&1`);
@@ -167,7 +224,7 @@ setTimeout(() => { console.log('HỎNG quá giờ'); process.exit(1); }, 60000 +
     }
     if (MUC.includes('blocks')) { console.log('--- hết ván, chơi lại'); await A.di('blocks/index.html'); await nghi(2500); await A.nut('#goBtn'); await B.doi(`document.querySelector('#view iframe.on')&&1`); for (let i = 0; i < 40 && !(await A.js(`!!document.querySelector('.endBig')`)); i++) { for (const type of ['keyDown', 'keyUp']) await A.cmd('Input.dispatchKeyEvent', { type, key: ' ', code: 'Space', windowsVirtualKeyCode: 32 }); await nghi(160); }
       ok('B: hiện Hết ván', await B.doi(`document.querySelector('#cap').innerText.includes('Hết ván')`, 5000)); await B.anh('het-van'); console.log('       A', await A.js(`document.querySelector('#score').innerText`), 'B', await B.js(`document.querySelector('#cap').innerText.replaceAll(String.fromCharCode(10),' ')`));
-      await A.nut('#goBtn'); ok('B: ván mới hiện ngay', await B.doi(`document.querySelector('#cap').hidden`, 6000)); }
+      await A.nut('#goBtn'); ok('B: ván mới hiện ngay', await B.doi(`document.querySelector('#cap').hidden`, 6000)); ok('A: chơi lại thì ô điểm về 0', await A.js(`document.querySelector('#score').textContent`) === '0', await A.js(`document.querySelector('#score').textContent`)); }
     console.log('--- rời và mời ra'); const mD = await tao('Dung'); await api(mD, 'add', { to: mB.c }); await api(mB, 'accept', { from: mD.c }); const D = await may('Dung', P + 2, mD); await D.di('blocks/index.html'); await D.doi(`window.LumaLive&&1`); await nghi(4000);
     await A.di('index.html?lobby=2d'); ok('B: báo A đã rời', await B.doi(`document.querySelector('#cap').innerText.includes('vừa rời')`, 8000)); ok('B: thấy Dung đang chơi', await B.doi(`document.querySelector('#khac').innerText.includes('Dung')`, 14000)); await B.anh('roi');
     await B.nut('#khac button'); ok('B: chạm là sang xem Dung', await B.doi(`document.querySelector('#nm').textContent==='Dung'&&!!document.querySelector('#view iframe')`, 12000), await B.js(`location.href+' '+document.body.innerText.slice(0,200)`)); D.tat(); await B.di('xem.html?c=' + mA.c); await nghi(1500);

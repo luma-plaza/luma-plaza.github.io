@@ -279,6 +279,7 @@
     const score = g ? g.score : 0, m = g ? g.mode : curMode, goldMode = !!B.MODES[m].gold, rec = save.records;
     $('lines').textContent = g ? (m === 'sprint' ? g.lines + '/' + B.SPRINT_LINES : g.lines) : 0;
     $('level').textContent = g ? g.level : 1;
+    if (!shown) $('score').textContent = fmt(0);         // ván mới đặt shown = 0 nên vòng vẽ không ghi lại: số ván trước nằm nguyên
     let lbl = 'KỶ LỤC', val;
     if (g && m === 'sprint') { lbl = 'THỜI GIAN'; val = fmtT1(g.stats.time); }
     else if (g && m === 'ultra') { lbl = 'CÒN LẠI'; val = clock(Math.max(0, Math.ceil(g.timeLimit - g.stats.time))); }
