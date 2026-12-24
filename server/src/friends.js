@@ -90,8 +90,22 @@ export function playAct(act, g, t) {
   out.unshift({ k: 'g', g, v: cu.v + Math.max(0, Math.min(ON_MS, t - cu.t)), t });
   return out.slice(0, ACT_MAX);
 }
-// thành tích ở LUMA CARD (cs): máy khách Card gửi, chỉ trả cho bạn đang mở Card. lv cấp · h ván · w ván thắng · p pot lớn nhất · b bài đẹp nhất (0-9) · c chuỗi thắng · n giải Sit & Go, v vô địch
-export const CARD_KEYS = ['lv', 'h', 'w', 'p', 'b', 'c', 'n', 'v'];
+// thành tích ở LUMA CARD (cs): máy khách Card gửi, chỉ trả cho bạn đang mở Card. lv cấp · h ván · w ván thắng · p pot lớn nhất · b bài đẹp nhất (0-9) · c chuỗi thắng · n giải Sit & Go, t vào top, v vô địch
+//   ch Chip đang có · r rank cao nhất (1 là nhất) · tp điểm rank tuần này · a/aa thành tích đã đạt/tất cả · bc năm lá đẹp nhất (hệ 53, mỗi lá +1)
+//   vp ván vào pot trước flop · ac lượt hành động, ra lượt tố · fo ván bỏ bài · sd lần lật bài, sw lần thắng khi lật
+export const CARD_KEYS = ['lv', 'h', 'w', 'p', 'b', 'c', 'n', 'v', 't', 'ch', 'r', 'tp', 'a', 'aa', 'bc', 'vp', 'ac', 'ra', 'fo', 'sd', 'sw'];
+// mốc mới ở Card (ca), để riêng khỏi hoạt động của World: {k: lv lên cấp | p pot lớn nhất | b bài đẹp nhất | v vô địch Sit & Go | r rank cao nhất | a thành tích, v, t}
+const CA_KEYS = ['lv', 'p', 'b', 'v', 'r', 'a'];
+export function diffCard(old, nu, act, t) {
+  if (!old || !nu) return act || [];
+  const out = (act || []).slice();
+  for (const k of CA_KEYS) {
+    if (!(k in old) || !(k in nu) || !(k === 'r' ? nu.r > 0 && nu.r < old.r : nu[k] > old[k])) continue;
+    const i = out.findIndex(x => x.k === k && t - x.t < ACT_MS); if (i >= 0) out.splice(i, 1);
+    out.unshift({ k, v: nu[k], t });
+  }
+  return out.sort((x, y) => y.t - x.t).slice(0, ACT_MAX);
+}
 const cardOf = o => { if (!o || typeof o !== 'object') return null; const r = {}; for (const k of CARD_KEYS) { const v = Number(o[k]); if (Number.isFinite(v)) r[k] = Math.max(0, Math.min(k === 'b' ? 9 : 1e12, Math.floor(v))); } return Object.keys(r).length ? r : null; };
 const statsOf = o => { if (!o || typeof o !== 'object') return null; const r = {}; for (const k of STAT_KEYS) { const v = Number(o[k]); if (Number.isFinite(v)) r[k] = Math.max(0, Math.min(1e12, Math.floor(v))); } return Object.keys(r).length ? r : null; };
 const prof = o => { const p = { name: tenSach(str(o.name, 18), '') || 'Người chơi', lv: Math.max(1, Math.min(999, o.lv | 0 || 1)), av: str(o.av, 24) }; if (o.rk >= 1 && o.rk <= 20) p.rk = o.rk | 0; const s = statsOf(o.s); if (s) p.s = s; return Object.assign(p, ECO.cleanLook(o)); };
@@ -141,7 +155,7 @@ export class Box {
   async typing(f) { const s = await this.load(); if (!s || !s.friends[f] || this.slow('ty' + f, 1, TY_GAP)) return; await this.call(f, 'in_ty'); }
   async save() { await this.kho.put('s', this.s); }
   // đang nối phòng xem thì chỗ đang chơi lấy ngay từ đó, khỏi chờ nhịp báo 20 giây
-  pubOf() { const s = this.s, noi = this.live && this.live.place(); const on = !!noi || this.now() - (s.seen || 0) < ON_MS; return { name: s.name, lv: s.lv, rk: s.rk || 0, av: s.av, ...deo(s), s: s.s || null, cs: s.cs || null, on, seen: s.seen || 0, act: (s.act || []).filter(x => x.k !== 'g' || x.v >= PLAY_MIN), room: on && s.room ? s.room : null, g: noi || (on && s.g ? s.g : null), w: this.canWatch() ? 1 : 0 }; }
+  pubOf() { const s = this.s, noi = this.live && this.live.place(); const on = !!noi || this.now() - (s.seen || 0) < ON_MS; return { name: s.name, lv: s.lv, rk: s.rk || 0, av: s.av, ...deo(s), s: s.s || null, cs: s.cs || null, ca: s.ca || [], on, seen: s.seen || 0, act: (s.act || []).filter(x => x.k !== 'g' || x.v >= PLAY_MIN), room: on && s.room ? s.room : null, g: noi || (on && s.g ? s.g : null), w: this.canWatch() ? 1 : 0 }; }
   canWatch() { return !!(this.live && !this.s.nw && this.live.place()); }
   // vé dùng một lần vào phòng xem của hộp này
   ticket(who) {
@@ -202,7 +216,7 @@ export class Box {
     const me = this.s; me.seen = this.now();
     if ('room' in b) me.room = roomOf(b.room);
     if ('g' in b) { me.g = placeOf(b.g, b.gs); if (me.g) this.nhip(); }
-    this.oCard = b.g === 'poker'; if (this.oCard && b.cs) { const cs = cardOf(b.cs); if (cs) me.cs = cs; }
+    this.oCard = b.g === 'poker'; if (this.oCard && b.cs) { const cs = cardOf(b.cs); if (cs) { me.ca = diffCard(me.cs, cs, me.ca, this.now()); me.cs = cs; } }
     const a = b.a;
     if (me.khoa && KHOA_CAM.includes(a)) { await this.save(); return { err: LOI_KHOA, khoa: 1 }; }
     if (a !== 'bye' && me.g && 'g' in b) me.act = playAct(me.act, me.g.g, this.now());
@@ -363,13 +377,13 @@ export class Box {
     for (let i = 0; i < codes.length; i++) if (rs[i] && rs[i].gone) { delete me.friends[codes[i]]; await this.dropConv(codes[i]); }
     codes.forEach((c, i) => {
       const r = rs[i]; if (!me.friends[c]) return;
-      if (r && !r.err) Object.assign(thayDeo(me.friends[c], r), { name: r.name, lv: r.lv, rk: r.rk || 0, av: r.av, s: r.s || null, cs: r.cs || null, on: r.on, seen: r.seen || 0, act: r.act || [], room: r.room || null, g: r.g || null, w: r.w || 0 });
+      if (r && !r.err) Object.assign(thayDeo(me.friends[c], r), { name: r.name, lv: r.lv, rk: r.rk || 0, av: r.av, s: r.s || null, cs: r.cs || null, ca: r.ca || [], on: r.on, seen: r.seen || 0, act: r.act || [], room: r.room || null, g: r.g || null, w: r.w || 0 });
     });
   }
   view(full) {
     const me = this.s, t = this.now();
     me.inv = me.inv.filter(i => t - i.t < INV_MS && me.friends[i.from]);
-    const fr = Object.entries(me.friends).map(([code, f]) => Object.assign({ code, name: f.name, lv: f.lv, rk: f.rk || 0, av: f.av, ...deo(f), s: f.s || null, since: f.t || 0 }, this.oCard && f.cs ? { cs: f.cs } : {}, chatInfo(me, code), full ? { on: !!f.on, seen: f.seen || 0, act: f.act || [], room: f.room || null, g: f.on && f.g ? f.g : null, w: f.w ? 1 : 0 } : {}));
+    const fr = Object.entries(me.friends).map(([code, f]) => Object.assign({ code, name: f.name, lv: f.lv, rk: f.rk || 0, av: f.av, ...deo(f), s: f.s || null, since: f.t || 0 }, this.oCard && f.cs ? { cs: f.cs, ca: f.ca || [] } : {}, chatInfo(me, code), full ? { on: !!f.on, seen: f.seen || 0, act: f.act || [], room: f.room || null, g: f.on && f.g ? f.g : null, w: f.w ? 1 : 0 } : {}));
     fr.sort((a, b) => (b.room ? 2 : b.on ? 1 : 0) - (a.room ? 2 : a.on ? 1 : 0) || a.name.localeCompare(b.name));
     return {
       ...(me.qua && me.qua.length ? { qua: me.qua.map(q => ({ i: q.i, g: q.g, x: q.x })) } : {}), ...(me.thu && me.thu.length ? { thu: me.thu.map(q => ({ i: q.i, x: q.x, g: q.g, tr: q.tr })) } : {}), ...(me.tenAd ? { doiTen: me.tenAd } : {}), ...(me.khoa ? { khoa: 1 } : {}),

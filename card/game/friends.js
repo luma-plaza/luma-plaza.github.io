@@ -32,15 +32,19 @@
     if (r && r.inv) r.inv = r.inv.filter(i => i.room);        // ở đây chỉ hiện lời mời vào bàn
     if (r && r.code) {
       if (ME.c !== r.code) { ME.c = r.code; LP.ls.set('lpMe', JSON.stringify(ME)); }
-      if (D && r.friends) r.friends.forEach(f => { if (!('on' in f)) { const o = D.friends.find(x => x.code === f.code); if (o) { f.on = o.on; f.room = o.room; f.g = o.g; f.w = o.w; if (!f.cs) f.cs = o.cs; } } }); // trả lời ngắn: giữ trạng thái cũ
+      if (D && r.friends) r.friends.forEach(f => { if (!('on' in f)) { const o = D.friends.find(x => x.code === f.code); if (o) { f.on = o.on; f.room = o.room; f.g = o.g; f.w = o.w; f.act = o.act; f.seen = o.seen; if (!f.cs) f.cs = o.cs; } } }); // trả lời ngắn: giữ trạng thái cũ
       D = r; paint();
     }
     return r;
   }
-  // thành tích ở Card cho bạn bè xem (server/src/friends.js, CARD_KEYS): không có số Chip
+  // thành tích ở Card cho bạn bè xem (nghĩa từng khóa: CARD_KEYS ở server/src/friends.js)
+  const goi = c => c && c.length === 5 ? c.reduce((a, x) => a * 53 + x + 1, 0) : 0;
+  const moGoi = n => { const r = []; for (; n > 0; n = Math.floor(n / 53)) r.unshift(n % 53 - 1); return r.length === 5 && r.every(x => x >= 0) ? r : null; };
   function so() {
-    const w = A.W(), P = w.prof || {}, sg = Object.values(P.sng || {});
-    return { lv: G.capCua ? G.capCua().lv : 1, h: P.hands | 0, w: P.wins | 0, p: Math.floor(P.bigPot || 0), b: P.best ? LP_CARDS.category(P.best) : 0, c: P.bestStreak | 0, n: sg.reduce((a, x) => a + (x.n | 0), 0), v: sg.reduce((a, x) => a + (x.win | 0), 0) };
+    const w = A.W(), P = w.prof || {}, sg = Object.values(P.sng || {}), tong = k => sg.reduce((a, x) => a + (x[k] | 0), 0), rk = G.rank ? G.rank.st() : {}, tt = G.nvTich ? G.nvTich() : [];
+    return { lv: G.capCua ? G.capCua().lv : 1, h: P.hands | 0, w: P.wins | 0, p: Math.floor(P.bigPot || 0), b: P.best ? LP_CARDS.category(P.best) : 0, c: P.bestStreak | 0, n: tong('n'), t: tong('top'), v: tong('win'),
+      ch: Math.max(0, Math.floor(w.chips || 0)), r: Math.min(rk.best || 20, rk.r || 20), tp: rk.p | 0, a: tt.filter(x => x.claimed || x.prog >= x.n).length, aa: tt.length, bc: goi(P.bestCards),
+      vp: P.vpip | 0, ac: P.acts | 0, ra: P.raises | 0, fo: (P.folds || []).reduce((a, x) => a + (x | 0), 0), sd: P.sd | 0, sw: P.sdWin | 0 };
   }
   let soGui = '';
   const xemDuoc = f => !!(f.w && f.g && f.g.g === 'poker' && f.g.s !== 'Sảnh Card');      // đang ngồi ở một bàn Card và cho xem
@@ -90,26 +94,44 @@
   }
   function avs(root) { root.querySelectorAll('.frRow .av').forEach(el => { A.avatarStyle(el, { art: el.dataset.av, name: el.dataset.nm, ci: 0 }); el.insertAdjacentHTML('beforeend', LumaDeo.vong(el.dataset.deo, +el.dataset.rk)); }); }
   const luc = t => { const m = Math.floor((Date.now() - t) / 60000); return m < 1 ? 'vừa xong' : m < 60 ? m + ' phút trước' : m < 1440 ? Math.floor(m / 60) + ' giờ trước' : Math.floor(m / 1440) + ' ngày trước'; };
-  // so thành tích của bạn ấy với mình; bạn chưa mở bản có phần này thì nói rõ
+  // hoạt động gần đây ở Card: lượt chơi (act, chỉ lấy Card) và mốc mới (ca)
+  const phut = m => m < 60 ? `${m} phút` : `${Math.floor(m / 60)} giờ ${m % 60} phút`;
+  const MOC = { lv: v => ['Lên cấp', v], p: v => ['Pot lớn nhất', A.fmt(v)], b: v => ['Bài đẹp nhất', LP_CARDS.CAT[v]], v: v => ['Vô địch Sit & Go', 'lần ' + v], r: v => ['Rank mới', v], a: v => ['Thành tích đã đạt', v] };
+  function dangLam(f) {
+    const ds = (f.act || []).filter(x => x.k === 'g' && x.g === 'poker').map(x => ({ t: x.t, d: ['Chơi bài', phut(Math.max(1, Math.floor(x.v / 60000)))] }))
+      .concat((f.ca || []).filter(x => MOC[x.k]).map(x => ({ t: x.t, d: MOC[x.k](x.v) }))).sort((x, y) => y.t - x.t).slice(0, 6);
+    return ds.length ? `<ul class="frLam">${ds.map(x => `<li><span>${x.d[0]}</span><b>${x.d[1]}</b><small>${luc(x.t)}</small></li>`).join('')}</ul>` : '<p class="frEmpty">Chưa có hoạt động gần đây.</p>';
+  }
+  const muc = (ten, trong, mo) => `<details class="frMuc"${mo ? ' open' : ''}><summary>${ten}</summary>${trong}</details>`;
+  // số liệu của bạn ấy so với mình; bản cũ chưa gửi mục nào thì bỏ dòng đó
   function sanh(f) {
-    const b = f.cs, m = so(); if (!b || !b.h) return `<p class="frEmpty">${b ? 'Bạn ấy chưa chơi ván nào.' : 'Thành tích hiện ở đây khi bạn ấy mở LUMA CARD lần tới.'}</p>`;
-    const pt = o => o.h ? Math.round(o.w / o.h * 100) + '%' : '–', dong = (t, x, y) => `<tr><th>${t}</th><td>${x}</td><td>${y}</td></tr>`, n = x => (x | 0).toLocaleString(), hang = o => o.h && o.b ? LP_CARDS.CAT[o.b] : '–';
-    return `<table class="frSo"><tr><th></th><td data-noi18n>${esc(f.name)}</td><td>Bạn</td></tr>${dong('Cấp', b.lv, m.lv)}${dong('Ván đã chơi', n(b.h), n(m.h))}${dong('Tỉ lệ thắng', pt(b), pt(m))}${dong('Pot lớn nhất', A.fmt(b.p), A.fmt(m.p))}${dong('Bài đẹp nhất', hang(b), hang(m))}${dong('Chuỗi thắng', n(b.c), n(m.c))}${dong('Vô địch Sit & Go', n(b.v), n(m.v))}</table>`;
+    const b = f.cs, m = so(), cu = f.s || {}, n = x => (x | 0).toLocaleString(), pt = (x, y) => y ? Math.round(x / y * 100) + '%' : '–';
+    if (!b) return (cu.ph ? `<div class="frBa"><span><b data-noi18n>${n(cu.ph)}</b>Ván đã chơi</span><span><b data-noi18n>${n(cu.pw)}</b>Pot đã thắng</span></div>` : '') + '<p class="frEmpty">Thành tích hiện ở đây khi bạn ấy mở LUMA CARD lần tới.</p>';
+    const bang = ds => `<table class="frSo"><tr><th></th><td data-noi18n>${esc(f.name)}</td><td>Bạn</td></tr>${ds.filter(Boolean).map(d => `<tr><th>${d[0]}</th><td>${d[1]}</td><td>${d[2]}</td></tr>`).join('')}</table>`;
+    const hang = o => o.h && o.b ? LP_CARDS.CAT[o.b] : '–', la = b.bc && moGoi(b.bc), du = 'ac' in b, ph = o => G.phong(o.h, o.ac ? o.ra / o.ac : 0, o.h ? o.fo / o.h : 0).ten;
+    return ('ch' in b ? `<div class="frBa"><span><b data-noi18n><i class="chipI"></i>${A.fmt(b.ch)}</b>Chip</span><span><b data-noi18n>${n(b.a)}/${n(b.aa)}</b>Thành tích</span><span><b data-noi18n>${n(b.tp)}</b>Điểm tuần</span></div>` : '') +
+      (la ? `<div class="frLa"><div>${la.map(c => G.laNho(c)).join('')}</div><small>Bài đẹp nhất</small><b>${hang(b)}</b></div>` : '') +
+      muc('Hoạt động', dangLam(f), 1) +
+      (b.h ? muc('So với bạn', bang([['Cấp', b.lv, m.lv], b.r && ['Rank cao nhất', b.r, m.r], ['Ván đã chơi', n(b.h), n(m.h)], ['Tỉ lệ thắng', pt(b.w, b.h), pt(m.w, m.h)], ['Pot lớn nhất', A.fmt(b.p), A.fmt(m.p)], ['Bài đẹp nhất', hang(b), hang(m)], ['Chuỗi thắng', n(b.c), n(m.c)]]), 1) : '<p class="frEmpty">Bạn ấy chưa chơi ván nào.</p>') +
+      (b.h && du ? muc('Phong cách chơi', bang([['Lối chơi', ph(b), ph(m)], ['Vào pot trước flop', pt(b.vp, b.h), pt(m.vp, m.h)], ['Tần suất tố', pt(b.ra, b.ac), pt(m.ra, m.ac)], ['Tần suất bỏ bài', pt(b.fo, b.h), pt(m.fo, m.h)], ['Thắng khi lật bài', pt(b.sw, b.sd), pt(m.sw, m.sd)]])) : '') +
+      (b.n || m.n ? muc('Sit &amp; Go', bang([['Số giải', n(b.n), n(m.n)], 't' in b && ['Vào top', n(b.t), n(m.t)], ['Vô địch', n(b.v), n(m.v)]])) : '');
   }
   // sang trang xem: đang ngồi bàn thì hỏi trước (rời bàn là mất ván)
   async function coi(f) { if (window.LumaConfirm && !await LumaConfirm.leave({ kicker: 'XEM BẠN CHƠI', title: 'Vào xem ' + f.name + '?', okText: 'VÀO XEM' })) return; location.href = 'xem.html?c=' + encodeURIComponent(f.code) + (/[?&]srv=dev/.test(location.search) ? '&srv=dev' : ''); }
   // thẻ của một người bạn: đồ đang đeo, đang làm gì, vào cùng, báo xấu, chặn, hủy kết bạn
   function the(L, f) {
     const n = LumaDeo.nen(f.cd), on = f.room || f.on;
+    const cu = L.querySelector('.frThe'), giu = cu && cu.dataset.c === f.code ? { y: L.scrollTop, mo: [...cu.querySelectorAll('details')].map(d => [d.firstChild.textContent, d.open]) } : null;      // tự làm mới thì giữ chỗ đang đọc
     L.innerHTML = `<div class="frThe" data-c="${esc(f.code)}"><div class="frTo${n.lop}"${n.kieu}><div class="av"></div><b data-noi18n>${esc(f.name)}</b>${LumaDeo.hieu(f.tt)}
         ${f.rk ? `<div class="frRk">${G.rank.huy(f.rk, 'nho')}<span>Rank ${f.rk}</span></div>` : ''}
         ${on ? status(f) : f.seen ? `<em>Online lần cuối ${luc(f.seen)}</em>` : '<em>Ngoại tuyến</em>'}</div>
       ${f.room ? `<button class="gold" data-a="go">Vào cùng</button>` : xemDuoc(f) ? '<button class="gold" data-a="coi">Xem chơi</button>' : ''}
       ${f.room && xemDuoc(f) ? '<div class="frViec"><button data-a="coi">Xem chơi</button></div>' : ''}
       ${sanh(f)}
-      <dl><dt>Mã bạn</dt><dd data-noi18n>${esc(fmtCode(f.code))}</dd>${f.since ? `<dt>Bạn từ</dt><dd data-noi18n>${new Date(f.since).toLocaleDateString('vi-VN')}</dd>` : ''}</dl>
-      <div class="frViec"><button data-a="xau">Báo xấu</button><button data-a="chan">Chặn</button><button data-a="rm">Hủy kết bạn</button></div></div>`;
-    L.scrollTop = 0;
+      ${muc('Tài khoản', `<dl><dt>Mã bạn</dt><dd data-noi18n>${esc(fmtCode(f.code))}</dd>${f.since ? `<dt>Bạn từ</dt><dd data-noi18n>${new Date(f.since).toLocaleDateString('vi-VN')}</dd>` : ''}</dl>
+      <div class="frViec"><button data-a="xau">Báo xấu</button><button data-a="chan">Chặn</button><button data-a="rm">Hủy kết bạn</button></div>`)}</div>`;
+    if (giu) L.querySelectorAll('details').forEach(d => { const o = giu.mo.find(x => x[0] === d.firstChild.textContent); if (o) d.open = o[1]; });
+    L.scrollTop = giu ? giu.y : 0;
     A.avatarStyle(L.querySelector('.av'), { art: f.av || 'p1', name: f.name, ci: 0 }); L.querySelector('.av').insertAdjacentHTML('beforeend', LumaDeo.vong(f.fr, f.rk));
     L.querySelectorAll('button').forEach(b => b.onclick = async () => {
       const a = b.dataset.a; S('tap');

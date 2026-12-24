@@ -42,11 +42,17 @@
       <div class="badges"><span><small>Rank</small>${G.rank.huy(rk, 'nho')}</span><span><small>Cấp</small>${G.capCua().lv}</span><span><small>Tuần này</small>${G.rank.st().p.toLocaleString()}</span></div>
       <div class="pchips"><i class="chipI"></i>${w.chips.toLocaleString('vi-VN')}</div></div><button class="pTu" id="pTu">Tủ đồ</button></div>`;
   }
+  // phong cách chơi từ tỉ lệ tố (rf) và tỉ lệ bỏ bài (ff): dùng cho hồ sơ mình và hồ sơ bạn
+  function phong(hands, rf, ff) {
+    const heat = Math.max(0, Math.min(1, .5 + (rf - .18) * 1.6 - (ff - .5) * .6));
+    return { heat, ten: hands < 10 ? 'Chưa đủ ván' : heat < .25 ? 'Rất chặt' : heat < .45 ? 'Chặt chẽ' : heat < .6 ? 'Cân bằng' : heat < .78 ? 'Năng nổ' : 'Máu lửa' };
+  }
+  G.phong = phong; G.laNho = mini;
   function profMe() {
     const w = W(), P = Object.assign({ hands: 0, wins: 0, acts: 0, raises: 0, folds: [0, 0, 0, 0], bigPot: 0, best: 0, won: 0, lost: 0 }, w.prof || {});
     const fTot = P.folds.reduce((a, b) => a + b, 0), rf = P.acts ? P.raises / P.acts : 0, ff = P.hands ? fTot / P.hands : 0;
     // phong cách: hay tố → "nóng", hay bỏ → "lạnh"
-    const heat = Math.max(0, Math.min(1, .5 + (rf - .18) * 1.6 - (ff - .5) * .6)), style = P.hands < 10 ? 'Chưa đủ ván' : heat < .25 ? 'Rất chặt' : heat < .45 ? 'Chặt chẽ' : heat < .6 ? 'Cân bằng' : heat < .78 ? 'Năng nổ' : 'Máu lửa';
+    const { heat, ten: style } = phong(P.hands, rf, ff);
     const ang = -90 + heat * 180;
     const C = Object.assign({ n: 0, good: 0, err: {} }, P.coach || {}), ERR = { fold: ['Bỏ bài quá sớm', 'Bạn hay bỏ khi bài vẫn đủ mạnh để theo. Nhìn "cần bao nhiêu %" trước khi bỏ.'], call: ['Theo quá rộng', 'Bạn hay theo khi tỉ lệ thắng thấp hơn mức cần. Bài yếu cứ bỏ, đừng tiếc chip đã bỏ vào.'], pass: ['Quá thụ động', 'Bạn hay chỉ xem/theo khi bài đang dẫn. Hãy tố để người bài yếu phải trả tiền.'], raise: ['Tố quá tay', 'Bạn hay tố khi bài chưa đủ mạnh. Tố cần có bài tốt hoặc lý do rõ ràng.'] };
     const top = Object.keys(C.err).filter(k => ERR[k] && C.err[k] > 0).sort((a, b) => C.err[b] - C.err[a]).slice(0, 3);

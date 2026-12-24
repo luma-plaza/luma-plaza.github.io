@@ -239,6 +239,16 @@ ok((await boxOf(A).inner('in_inv', { from: 'ZZZZZZZZ', room: { code: 'K7Q2MX' } 
   ok(boxOf(X).pubOf().name === 'Xuân', 'nhịp báo có thống kê không đụng tới tên'); await nhip('swim', 1); ok(boxOf(X).pubOf().s.sb === 900, 'nhịp báo không kèm thống kê thì giữ số cũ');
   T += 3600000; await call(X, { a: 'me', k: kx, g: 'reef', gs: '' }); T += 3600000; await nhip('blocks', 4); ok(!boxOf(X).s.act.some(x => x.g === 'reef') && act()[0].g === 'blocks', 'mở lướt qua thì không giữ chỗ');
 }
+{ // hồ sơ LUMA CARD (cs) và mốc mới (ca): chỉ trả cho bạn đang mở Card
+  const X = newFriendCode(rnd), Y = newFriendCode(rnd), kx = 'x'.repeat(20), ky = 'y'.repeat(20), C = o => call(X, { a: 'me', k: kx, g: 'poker', gs: '', cs: o });
+  await call(X, { a: 'hello', k: kx, name: 'Xuân' }); await call(Y, { a: 'hello', k: ky, name: 'Yên' }); await call(X, { a: 'add', k: kx, to: Y }); await call(Y, { a: 'accept', k: ky, from: X });
+  await C({ lv: 2, p: 500, b: 3 }); ok(boxOf(X).pubOf().ca.length === 0, 'Card: lần gửi đầu chưa có mốc');
+  await C({ lv: 2, p: 500, b: 3, ch: 9000, r: 16, bc: 400000000, la: 5 }); ok(boxOf(X).pubOf().ca.length === 0 && !('la' in boxOf(X).pubOf().cs), 'Card: khóa mới xuất hiện không tính là mốc, khóa lạ bị bỏ');
+  T += 1000; await C({ lv: 3, p: 400, b: 3, ch: 9999, r: 15, bc: 400000000 }); const ca = boxOf(X).pubOf().ca; ok(ca.map(x => x.k + x.v).sort().join() === 'lv3,r15', 'Card: lên cấp, lên rank là mốc; pot nhỏ hơn, Chip thì không', JSON.stringify(ca));
+  T += 1000; await C({ lv: 4, r: 17 }); ok(boxOf(X).pubOf().ca.map(x => x.k + x.v).sort().join() === 'lv4,r15', 'Card: cùng loại trong 30 phút thì gộp, tụt rank không tính');
+  const thay = async g => (await call(Y, { a: 'me', k: ky, full: 1, g, gs: '' })).friends.find(f => f.code === X), k = await thay('poker'), w = await thay('blocks');
+  ok(k.cs.lv === 4 && k.ca.length === 2, 'bạn mở Card thấy hồ sơ và mốc'); ok(!('cs' in w) && !('ca' in w), 'bạn mở World không thấy');
+}
 { // kết bạn từ bàn chơi (table-do.js gọi tuBan sau khi đã kiểm khóa)
   const X = newFriendCode(rnd), Y = newFriendCode(rnd); await call(X, { a: 'hello', k: 'x'.repeat(20), name: 'Xuân' }); await call(Y, { a: 'hello', k: 'y'.repeat(20), name: 'Yên' });
   ok((await boxOf(X).tuBan('rel', Y)).f === 'no', 'chưa quen: no'); ok((await boxOf(X).tuBan('add', Y)).f === 'sent' && (await boxOf(Y).tuBan('rel', X)).f === 'in', 'gửi lời: bên kia thấy in');
