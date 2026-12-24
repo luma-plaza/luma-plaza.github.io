@@ -24,6 +24,7 @@ function tep(u, kieu = 'goc') {
 /* chiều ngược lại: tệp trong kho → đường dẫn trên trang (null nếu trang đó không có tệp này) */
 function trang(f, kieu = 'goc') {
   if (KHONG_DUA.test(f)) return null;
+  if (f === 'tools/mau-quan-tri.js' && kieu !== 'card') return f;                                  // dữ liệu mẫu của trang quản trị (quan-tri/?mau=…)
   const m = f.match(/^(world|card|chung)\/(.*)$/);
   if (!m) return null;
   const [, thu, r] = m;
