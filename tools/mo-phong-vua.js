@@ -49,7 +49,7 @@ function theoDoi(V) {
 
 function choi(tay, seed, cheDo = 'ngoi', V = LOI) {
   const T = TAY[tay], luat = V.LUAT.includes(cheDo) ? cheDo : cheDo === 'ngay' ? V.LUAT[Math.floor(seed / 31) % 4] : '';
-  const g = V.moVan({seed, cao: CAO, che: luat ? 'ngay' : cheDo, luat});
+  const g = V.moVan({seed, cao: CAO, che: luat ? 'ngay' : cheDo.startsWith('ngoi') ? 'ngoi' : cheDo, ngoi: +cheDo.slice(4) || 1, luat});
   let r = (seed * 48271 + 911) % 2147483647; const rd = () => (r = r * 16807 % 2147483647) / 2147483647;
   const theo = theoDoi(V), cu = [], nho = [], bac = [0, 0, 0, 0, 0, 0], dop = {}, ne = new Map();   // bac: giây ở bậc 1..6
   let benVuc = 0, tVuc = 0, lech = 0, doiLech = 0, lang = null, doiLang = 0, biet = null, cuong = 0, an = 0, canVuc = 0, met = 0, toi = g.bac;
@@ -223,7 +223,7 @@ if (!isMainThread) {
     if (!V_CU || !V_CU.moVan) { console.error('Sau --so phải là đường dẫn tệp lõi Vua Rạn cũ. Không đọc được: ' + (tepCu || '(trống)')); process.exit(1); }
   }
   const N = +tham[0] || 40, cheDo = tham[1] || 'ngoi', t0 = Date.now();
-  if (!['ngoi', 'cuong', 'ngay', ...LOI.LUAT].includes(cheDo)) { console.error('Chế độ lạ: ' + cheDo + '. Dùng: ngoi, cuong, ngay, ' + LOI.LUAT.join(', ')); process.exit(1); }
+  if (!['ngoi', 'ngoi2', 'ngoi3', 'cuong', 'ngay', ...LOI.LUAT].includes(cheDo)) { console.error('Chế độ lạ: ' + cheDo + '. Dùng: ngoi, ngoi2, ngoi3, cuong, ngay, ' + LOI.LUAT.join(', ')); process.exit(1); }
   const viec = []; for (let loi = 0; loi < (V_CU ? 2 : 1); loi++) for (const tay in TAY) for (let i = 0; i < N; i++) viec.push({i: viec.length, loi, tay, seed: i * 31 + 7});
   const xong = []; let toi = 0, con = viec.length;
   const soTho = Math.max(1, Math.min(8, require('os').cpus().length - 1, viec.length));

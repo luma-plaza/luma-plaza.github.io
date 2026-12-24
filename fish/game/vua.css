@@ -54,6 +54,19 @@ html body.vuaB #stage #man .nut{min-height:46px;padding:4px 16px;background:none
 .vuaB .chuoiLoai{display:flex;align-items:center;justify-content:center;gap:4px}
 .vuaB .chuoiLoai img{width:52px;height:42px;object-fit:contain;filter:drop-shadow(0 3px 5px #000a)}
 .vuaB .chuoiLoai svg{width:9px;height:14px;fill:none;stroke:#ffe9a3;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+/* Ngôi 2, 3: thanh Chúa vực theo màu của nó; Ngôi 3 chia bốn nấc */
+.vuaB #stage[data-ngoi="2"] #lon.vuc i{background:linear-gradient(#ff9a92,#c92f3a)}.vuaB #stage[data-ngoi="3"] #lon.vuc i{background:linear-gradient(#ffe08a,#c8811f)}
+.vuaB #stage[data-ngoi="3"] #lon.vuc .thLon::after{background:linear-gradient(90deg,#0000 24.6%,#02121e 24.6% 25.4%,#0000 25.4% 49.6%,#02121e 49.6% 50.4%,#0000 50.4% 74.6%,#02121e 74.6% 75.4%,#0000 75.4%)}
+/* ba ngôi ở màn chờ: vương miện đặc là đã lên ngôi, viền là đang mở, mờ là còn khóa */
+.vuaB .baNgoi{display:flex;width:100%;max-width:400px}
+html body.vuaB #stage #man .ngoi{flex:1;min-width:0;min-height:84px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;white-space:nowrap}
+.vuaB .ngoi svg,.vuaB .moNgoi svg{width:36px;height:29px;fill:#ffd15c26;stroke:#ffd98a;stroke-width:2.2;stroke-linejoin:round;filter:drop-shadow(0 2px 3px #000a);transition:transform .16s,filter .16s}
+.vuaB .ngoi.co svg,.vuaB .moNgoi svg{fill:#ffd15c;stroke:#fff0b8}
+.vuaB .ngoi b{font:800 18px/1.1 var(--display);color:#ffe9a3}.vuaB .ngoi small{font:600 14px/1.2 var(--font);color:#e4f2f8}
+.vuaB .ngoi.khoa svg{fill:none;stroke:#8fb0be}.vuaB .ngoi.khoa :is(b,small){color:#a9c2ce}
+.vuaB .ngoi.chon svg{transform:scale(1.28) translateY(-3px);filter:drop-shadow(0 0 9px #ffd15ccc)}.vuaB .ngoi.chon b{color:#fff4cf}
+.vuaB #taNgoi{min-height:46px}
+.vuaB #man .moNgoi{display:flex;align-items:center;gap:8px;font:800 20px/1.2 var(--display);color:#ffe08a}.vuaB .moNgoi svg{width:28px;height:23px}
 /* hai chế độ phụ dưới nút chính, mốc của Thử thách ngày, dòng Vàng */
 .vuaB .haiChe{display:flex;width:100%;gap:4px;margin-top:4px}
 html body.vuaB #stage #man .che{flex:1;min-width:0;min-height:62px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;white-space:normal}

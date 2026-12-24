@@ -42,3 +42,10 @@ Không đổi máy chủ. Khung xem bạn chơi vẫn chạy. Lưu cũ `lpVuaSta
 - Màu nước (`MAU`) và hạt trôi riêng từng tầng; lần đầu tới một tầng thì hiện tên tầng.
 - Cân lại vì chỗ rong đổi: bất tử sau khi bị đớp 2,2 lên 2,7 giây. Đo 700 ván: thắng 8% / 75% / 100%, Vàng 3,04 / 6,05 / 7,00.
 - Chụp cả bốn tầng: `node tools/xem-vua.js <thư-mục-ảnh> bien 390x844`.
+
+## 8. Đợt 4 đã làm: ba ngôi
+- Bảng `NGOI` trong `fish/core/vua.js`. Ngôi 2: thêm cá dữ, ba con săn cùng lúc, báo trước ngắn hơn 8%, Chúa vực lao hai nhát ngay từ đầu. Ngôi 3: báo trước ngắn hơn 15%, Chúa vực phải cắn bốn lần, có lúc lao ba nhát. Luật thấy miệng ít nhất 0,4 giây giữ ở mọi ngôi.
+- Hạ Chúa vực ở ngôi nào thì được danh hiệu ngôi đó (Vua Rạn, Vua Vực Sâu, Vua Đại Dương) và mở ngôi sau; hạ ở Thử thách ngày cũng mở Ngôi 2. Bản lưu cũ đã từng thắng thì có sẵn Ngôi 2. Lưu thêm `mo`, `ngoi`, `best2`, `best3`.
+- Vàng mỗi ván như nhau ở ba ngôi. Thêm 2 thành tựu: hạ Chúa vực ở Ngôi 2 (10 Vàng), Ngôi 3 (20 Vàng).
+- Đo (`node tools/mo-phong-vua.js 250 ngoi2`, `ngoi3`): người mới 2% / 0%, vừa tay 59% / 25%, giỏi 98% / 98%.
+- Chụp: `node tools/xem-vua.js <thư-mục-ảnh> ngoi 390x844`.

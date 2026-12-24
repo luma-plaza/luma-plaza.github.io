@@ -25,7 +25,7 @@ Phần lớn Vàng đến từ chơi game (trần 100 Vàng/ngày ở mỗi game
 9 việc, 10 Vàng, xong hết thêm 3, một lần. Bonbon, Slice, ROE thêm ngày 23/12; ai đã nhận hết bộ cũ thì không bật lại.
 
 ## Thành tựu
-111 mục, tổng 1.140 Vàng, nhận một lần. Bằng khoảng 5% giá trị Shop Card. 2 mục của Vua Rạn (15 Vàng) và 23 mục (177 Vàng), đều thêm 23/12, dành cho các chế độ mới: Ultra, đấu bot, đấu bạn, Đua cá, Nước rút, Đấu đầu bếp, Giờ vàng, Hầm, Tiệm, Khay câu đố, ghép đôi phép, kỹ năng cá ROE, sao Giữ Rạn, Biển đêm. Mức theo công sức: làm quen 2, quen tay 5, chăm 10, giỏi 20, rất khó 30–40, rank 1 là 60.
+113 mục, tổng 1.170 Vàng, nhận một lần. 2 mục Ngôi 2 (10) và Ngôi 3 (20) của Vua Rạn thêm 24/12. Bằng khoảng 5% giá trị Shop Card. 2 mục của Vua Rạn (15 Vàng) và 23 mục (177 Vàng), đều thêm 23/12, dành cho các chế độ mới: Ultra, đấu bot, đấu bạn, Đua cá, Nước rút, Đấu đầu bếp, Giờ vàng, Hầm, Tiệm, Khay câu đố, ghép đôi phép, kỹ năng cá ROE, sao Giữ Rạn, Biển đêm. Mức theo công sức: làm quen 2, quen tay 5, chăm 10, giỏi 20, rất khó 30–40, rank 1 là 60.
 Trang Thành tích trong Card chỉ trả Chip, Vàng nhận ở Plaza. Trước đó 7 mục trả Vàng hai lần nếu nhận ở Plaza trước.
 
 ## Blocks: mọi chế độ đều có Vàng (Sếp duyệt 23/12)

@@ -654,6 +654,8 @@ LpLang.add({
   "Vua Rạn": "Reef King",
   "Chơi 2 ván Vua Rạn ở LUMA REEF": "Play 2 rounds of Reef King in LUMA REEF",
   "Hạ Chúa vực, lên ngôi Vua Rạn ở LUMA REEF": "Beat the Abyss Lord and become Reef King in LUMA REEF",
+  "Hạ Chúa vực ở Ngôi 2 trong LUMA REEF": "Beat the Abyss Lord on Throne 2 in LUMA REEF",
+  "Hạ Chúa vực ở Ngôi 3 trong LUMA REEF": "Beat the Abyss Lord on Throne 3 in LUMA REEF",
   "Lên ngôi Vua Rạn 10 lần ở LUMA REEF": "Become Reef King 10 times in LUMA REEF",
   "Thắng 1 màn Giữ Rạn ở LUMA REEF": "Win 1 Reef Guard level in LUMA REEF",
   "Qua 5 màn Giữ Rạn ở LUMA REEF": "Clear 5 Reef Guard levels in LUMA REEF",

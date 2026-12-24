@@ -374,4 +374,23 @@ test('Chép JSON giữa lúc đánh Chúa vực (từng pha) vẫn y hệt', () 
   }
 });
 
+/* ---------- Ngôi 2, Ngôi 3 ---------- */
+test('Ngôi chỉ có ở chế độ Lên ngôi, ngoài khoảng thì kẹp về 1 tới 3', () => {
+  T.deepStrictEqual([undefined, 0, 1, 2, 3, 9].map(ngoi => V.moVan({ngoi}).ngoi), [1, 1, 1, 2, 3, 3]); T.strictEqual(V.moVan({che: 'cuong', ngoi: 3}).ngoi, 1); T.strictEqual(V.moVan({che: 'ngay', ngoi: 3}).ngoi, 1);
+});
+test('Chúa vực: Ngôi 1, 2 cắn ba lần, Ngôi 3 cắn bốn lần mới thắng', () => {
+  for (const [ngoi, so] of [[1, 3], [2, 3], [3, 4]]) { const g = V.moVan({seed: 4, ngoi}); g.bac = 5; g.no = 1e4; V.step(g, .001); const b = g.ca.find(f => f.k === 'vuc'); T.strictEqual(b.mau, so); let lan = 0; while (g.st === 'play' && lan < 9) { Object.assign(b, {m: 'met', mt: 3, x: 1100, y: 4000, vx: 0, vy: 0, n: 0}); g.ca = [b]; can(g, b); lan++; T.strictEqual(b.mau, so - lan); } T.strictEqual(lan, so); T.strictEqual(g.st, 'thang'); }
+});
+test('Mở ngôi: thắng Ngôi 1 mở 2, thắng 2 mở 3, thắng 3 thì không còn gì để mở; thua thì không', () => {
+  const l = V.docLuu({}), xong = (ngoi, st, che = 'ngoi') => V.ghi(l, Object.assign(V.moVan({ngoi, che}), {st, bac: 6, diem: ngoi * 100}), 'x');
+  T.strictEqual(xong(1, 'thua').moi, 0); T.strictEqual(l.mo, 1); T.strictEqual(xong(1, 'thang').moi, 2); T.deepStrictEqual([l.mo, l.ngoi], [2, 2]); T.strictEqual(xong(1, 'thang').moi, 0); T.strictEqual(xong(2, 'thang').moi, 3); T.strictEqual(xong(3, 'thang').moi, 0); T.deepStrictEqual([l.mo, l.ngoi, l.best, l.best2, l.best3], [4, 3, 100, 200, 300]);
+  T.deepStrictEqual(V.docLuu(JSON.parse(JSON.stringify(l))), l);
+});
+test('Bản lưu cũ: đã từng thắng thì có sẵn Ngôi 2, chưa thắng thì ở Ngôi 1, kỷ lục cũ là của Ngôi 1', () => {
+  T.deepStrictEqual([V.docLuu({thang: 3, best: 500}).mo, V.docLuu({best: 500}).mo, V.docLuu({best: 500}).best, V.docLuu({best: 500}).best2], [2, 1, 500, 0]);
+});
+test('Vàng mỗi ván như nhau ở cả ba ngôi', () => {
+  for (const st of ['thang', 'thua']) T.strictEqual(new Set([1, 2, 3].map(ngoi => V.ghi(V.docLuu({}), Object.assign(V.moVan({ngoi}), {st, bac: 6}), 'x').vang)).size, 1);
+});
+
 console.log(n + ' bài đạt' + (hong ? ', ' + hong + ' bài HỎNG' : ''));
