@@ -164,22 +164,31 @@
     veCua();
   }
 
-  // Tin trên cửa vào: tổng cá đói mọi bể, cấp, việc cần làm; bên Giữ Rạn là màn đang tới và số sao
+  // Tình trạng từng game cho cửa vào (game/cua.js): html = dòng dưới tên, so = số đỏ, tip = lời nhấn giữ, anh = cảnh
+  const SAO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.5.9-4.7 4.6 1.1 6.5L12 17.5l-5.8 3.1 1.1-6.5L2.6 9.5l6.5-.9z"/></svg>';
+  const CANH = { freshwater: 'img/be-ngot.webp', tropical: 'img/be-thuysinh.webp', royal: 'img/be-hoanggia.webp' };
+  const TIN = {
+    nuoi(t_) {
+      const gd = st.fish.map(f => A.fishStage(f)), doi = gd.filter(g => g.hungry).length, don = st.orders.some(o => !o.claimed && A.orderPick(st, o)), lon = gd.some(g => g.mature);
+      const viec = [doi && t_(`${doi} cá đang đói`), don && t_('Có cá giao được đơn hàng'), lon && t_('Có cá lớn bán được')].filter(Boolean);
+      return { so: doi, anh: CANH[st.activeTank], tip: '<b>' + t_('Nuôi cá') + '</b> ' + (viec.length ? viec.join(' · ') : t_('Chưa có việc cần làm.')),
+        html: `<span>Cấp ${st.level}</span><span>${doi ? `${doi} cá đang đói` : `${st.fish.length} cá`}</span>` + (don ? '<img class="tkBao" src="img/nav-orders.webp" alt="" draggable="false">' : '') + (lon ? '<i class="gI tkBao"></i>' : '') };
+    },
+    vua(t_) {
+      const best = Number((lsJ('lpVuaState') || {}).best) || 0;
+      return { html: best > 0 ? `<span>Kỷ lục: ${best.toLocaleString('vi-VN')}</span>` : '', tip: '<b>' + t_('Vua Rạn') + '</b> ' + t_('Ăn con nhỏ hơn để lớn lên, hạ Chúa vực là lên ngôi.') };
+    },
+    ran(t_) {
+      const sao = (lsJ('lpRanState') || {}).sao || {}, qua = Object.keys(sao).filter(k => sao[k] & 1).length, tong = Object.values(sao).reduce((n, b) => n + (b & 1) + (b >> 1 & 1) + (b >> 2 & 1), 0);
+      return { html: `<span>Màn ${Math.min(15, qua + 1)}/15</span><span class="cuaSao">${SAO}${tong}/45</span>`, tip: '<b>' + t_('Giữ Rạn') + '</b> ' + t_('Chế độ chơi nhanh: cho cá ăn, nhặt ngọc, bắn thú dữ.') };
+    }
+  };
   function veCua() {
     if ($('cua').hidden) return;
-    const gd = st.fish.map(f => A.fishStage(f)), doi = gd.filter(g => g.hungry).length, don = st.orders.some(o => !o.claimed && A.orderPick(st, o)), lon = gd.some(g => g.mature);
-    $('cuaDoi').hidden = !doi; dat($('cuaDoi'), doi ? String(doi) : ''); dat($('cuaVang'), readWallet().gold.toLocaleString('vi-VN'));
-    const soCa = `${st.fish.length} cá`;
-    dat($('cuaNuoiTin'), `<span>Cấp ${st.level}</span><span>${soCa}</span>` + (don ? '<img class="tkBao" src="img/nav-orders.webp" alt="" draggable="false">' : '') + (lon ? '<i class="gI tkBao"></i>' : ''));
-    const sao = (lsJ('lpRanState') || {}).sao || {}, qua = Object.keys(sao).filter(k => sao[k] & 1).length, tong = Object.values(sao).reduce((n, b) => n + (b & 1) + (b >> 1 & 1) + (b >> 2 & 1), 0);
-    dat($('cuaRanTin'), `<span>Màn ${Math.min(15, qua + 1)}/15</span><span class="cuaSao"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.5.9-4.7 4.6 1.1 6.5L12 17.5l-5.8 3.1 1.1-6.5L2.6 9.5l6.5-.9z"/></svg>${tong}/45</span>`);
-    const vua = lsJ('lpVuaState') || {}; dat($('cuaVuaTin'), vua.best > 0 ? `<span>Kỷ lục: ${Number(vua.best).toLocaleString('vi-VN')}</span>` : '');
+    dat($('cuaVang'), readWallet().gold.toLocaleString('vi-VN'));
     const loai = [...new Set(st.fish.map(f => f.speciesId))].slice(0, 3); for (const id of ['koi', 'goldfish', 'guppy']) if (loai.length < 3 && !loai.includes(id)) loai.push(id);
     dat($('cuaCa'), loai.map(id => `<img class="${id}" src="sprites/cua/${id}.webp" alt="" draggable="false">`).join(''));
-    const t_ = window.LpLang ? LpLang.t : s => s, viec = [doi && t_(`${doi} cá đang đói`), don && t_('Có cá giao được đơn hàng'), lon && t_('Có cá lớn bán được')].filter(Boolean);
-    $('cuaNuoi').setAttribute('data-tip', '<b>' + t_('Nuôi cá') + '</b> ' + (viec.length ? viec.join(' · ') : t_('Chưa có việc cần làm.')));
-    $('cuaVua').setAttribute('data-tip', '<b>' + t_('Vua Rạn') + '</b> ' + t_('Ăn con nhỏ hơn để lớn lên, hạ Chúa vực là lên ngôi.'));
-    $('cuaRan').setAttribute('data-tip', '<b>' + t_('Giữ Rạn') + '</b> ' + t_('Chế độ chơi nhanh: cho cá ăn, nhặt ngọc, bắn thú dữ.'));
+    ReefCua.ve();
   }
 
   // Mỗi loại thức ăn đang có mấy con đói cần
@@ -914,21 +923,17 @@
     }
   });
 
-  // ---------- CỬA VÀO: Nuôi cá, Vua Rạn, Giữ Rạn ngang hàng. Vào thẳng bể: ?vao=be. Khung xem bạn chơi và bản thử ?mau=1 bỏ qua cửa ----------
-  const cua = $('cua');
-  function moCua() { document.body.classList.add('dangCua'); cua.hidden = false; cua.className = ''; veCua(); }
+  // ---------- CỬA VÀO (game/cua.js). Vào thẳng bể: ?vao=be. Khung xem bạn chơi và bản thử ?mau=1 bỏ qua cửa ----------
+  const cua = $('cua'), it = () => options.calm || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  ReefCua.noi({ tin: id => TIN[id] && TIN[id](window.LpLang ? LpLang.t : s => s), vaoBe: () => vaoBe(), tieng, calm: it });
+  function moCua(id) { document.body.classList.add('dangCua'); ReefCua.mo(id); veCua(); }
   function vaoBe(nhanh) {
     const xong = () => { cua.hidden = true; cua.className = ''; if (window.LumaGuide && LumaGuide.meo) LumaGuide.meo(); };
     document.body.classList.remove('dangCua');
-    if (nhanh || options.calm || matchMedia('(prefers-reduced-motion: reduce)').matches) return xong();
+    if (nhanh || it()) return xong();
     cua.className = 'vao'; setTimeout(xong, 560);
   }
-  $('cuaNuoi').onclick = () => { if (cua.className) return; tieng('quay'); vaoBe(); };
-  const lan = (lop, url) => { if (cua.className) return; if (!options.calm && !matchMedia('(prefers-reduced-motion: reduce)').matches) { cua.className = lop; LumaScene.prep(url); } tieng('quay'); setTimeout(() => LumaScene.go(url), cua.className ? 260 : 0); };      // cảnh lặn tới chỗ vừa chạm một nhịp rồi nước mới phủ lên
-  $('cuaVua').onclick = () => lan('lanVua', 'vua.html');
-  $('cuaRan').onclick = () => lan('lanRan', 'ran.html');
-  addEventListener('pageshow', e => { if (e.persisted) cua.className = ''; });
-  $('veCua').onclick = e => { e.preventDefault(); if (!window.LumaXem) moCua(); };
+  $('veCua').onclick = e => { e.preventDefault(); if (!window.LumaXem) moCua('nuoi'); };
   if (window.LumaBack) LumaBack.the = luiThe;
   if (window.LumaBack) LumaBack.dung = () => document.body.classList.contains('dangCua') ? '' : 'be';      // sang game khác rồi lùi về thì đứng lại đúng trong bể
   if (window.LumaXem || MAU || /[?&]vao=be/.test(location.search) || window.LumaBack && LumaBack.dungLai === 'be') vaoBe(true); else moCua();
