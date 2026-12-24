@@ -676,7 +676,7 @@ LpLang.add({
   "Đạt 40.000 điểm Vô tận ở LUMA ROE": "Score 40,000 in LUMA ROE Endless",
   "Đủ 90 sao Giải đố ở LUMA ROE": "Get all 90 Puzzle stars in LUMA ROE",
   "ROE kỷ lục": "ROE best",
-  "KỸ NĂNG KHI BẮN Ở ROE": "SKILL WHEN SHOOTING IN ROE",
+  "KỸ NĂNG Ở ROE, KHI VỀ BỂ CẢNH": "ROE SKILL, ONCE IN THE SHOWCASE TANK",
   "Kỹ năng ROE": "ROE skill",
   "Viên kế tiếp hợp mọi màu": "Next egg matches any color",
   "10 giây điểm gấp đôi": "Double points for 10 seconds",

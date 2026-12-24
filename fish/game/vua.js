@@ -16,8 +16,8 @@
     koi: ['Cá Koi', 'Chuỗi ăn giữ được lâu gấp đôi.'], discus: ['Cá Đĩa', 'Cứ 20 con liền một chuỗi thì hồi một tim.'], arowana: ['Cá Rồng', 'Lướt xa hơn hẳn.'], nhong: ['Cá Nhồng', 'Lướt xuyên đàn, nuốt cả vệt cá trên đường.'], map: ['Vua Rạn', '']};
   const TEN = {vang: 'Cá mú', chinh: 'Cá chình', nhong: 'Cá nhồng', map: 'Cá mập', vuc: 'Chúa vực'}, anh = k => LOAI[k] && (k === 'nhong' || k === 'map') ? 'vua/toi-' + k + '.webp' : 'sprites/' + k + '-' + (mau[k] || 'normal') + '.webp';
   const LUAT = {mot: 'Chỉ một tim, điểm gấp đôi', doi: 'Biển đói: nhiều cá dữ, nhiều đàn mồi', nhanh: 'Lướt hồi nhanh gấp đôi, lớn chậm hơn', lau: 'Cuồng ăn dài 10 giây'}, MOC = ['Tới bậc 3', 'Tới bậc 5', 'Hạ Chúa vực'];
-  /* cá đang nuôi có màu hiếm thì mình mang màu đó vào ván, chỉ để đẹp */
-  const mau = {}; for (const f of (lsJ('lpFishState') || {}).fish || []) if (f && f.rolled !== false && (f.variant === 'rainbow' || f.variant === 'gold' && mau[f.speciesId] !== 'rainbow')) mau[f.speciesId] = f.variant; ve.datMau(mau);
+  /* cá đang nuôi hoặc cá trong Bể Cảnh có màu hiếm thì mình mang màu đó vào ván, chỉ để đẹp */
+  const mau = {}; for (const f of [...((lsJ('lpFishState') || {}).fish || []), ...((lsJ('lpCanhState') || {}).ca || []).map(c => c && {speciesId: c.sp, variant: c.v})]) if (f && f.rolled !== false && (f.variant === 'rainbow' || f.variant === 'gold' && mau[f.speciesId] !== 'rainbow')) mau[f.speciesId] = f.variant; ve.datMau(mau);
 
   function doKhung() { const cs = getComputedStyle(document.documentElement); cao = parseFloat(cs.getPropertyValue('--sh')) || 900; ve.co(cao, parseFloat(cs.getPropertyValue('--k')) || 1); if (g && !XEM) g.cao = cao; if (nen) nen.cao = cao; }
   addEventListener('resize', () => requestAnimationFrame(doKhung)); if (window.LumaGfx) LumaGfx.on(doKhung); new ResizeObserver(doKhung).observe(st);

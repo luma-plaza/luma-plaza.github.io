@@ -90,6 +90,20 @@
     var x = { sp: f.sp, v: f.v, ten: f.ten, den: f.den, di: f.het || now, song: Math.round(f.song), doi: Math.round(f.doi * 1000) / 1000, som: f.het ? 0 : 1 }; st.so.push(x); if (st.so.length > SO_MAX) st.so.shift(); return x;
   }
 
-  return { GIO: GIO, NGAY: NGAY, TRAN: TRAN, KHA: KHA, TE: TE, CHO: CHO, SAP_VE: SAP_VE, DOI: DOI, HIEM: HIEM, TUOI: TUOI, docLuu: docLuu, tick: tick, song: song, trong: trong, nhanh: nhanh, doiCa: doiCa, conLai: conLai, tuoi: tuoi, maCua: maCua, lonRoi: lonRoi, demVe: demVe, donTrai: donTrai,
+  // ---------- kỹ năng ở Swim, Roe và cá bơi ở bể kính ngoài sảnh ----------
+  /* Kỹ năng chỉ tính cá đang sống trong Bể Cảnh. Ai đang có cá ở chỗ nuôi vào lần đầu gặp luật này thì được 14 ngày chuyển tiếp: cá ở chỗ nuôi vẫn cho kỹ năng.
+   * may: {doc(khóa) → dữ liệu hoặc null, ghi(khóa, dữ liệu)}. Trả về {ca: {loài: {v: màu mạnh nhất, trai: 1 nếu chỉ có ở chỗ nuôi}}, con: số ngày chuyển tiếp còn lại} */
+  var CHUYEN = 14, K_CHUYEN = 'lpCanhChuyen';
+  function nay(may, now) { var st = docLuu(may.doc('lpCanhState')); if (st.t) tick(st, now); return st; }      // bản chép đưa tới giờ này, không lưu
+  function kyNang(may, now) {
+    var trai = may.doc('lpFishState'), ds = ((trai && Array.isArray(trai.fish) && trai.fish) || []).filter(function (f) { return f && DOI[f.speciesId]; }), m = may.doc(K_CHUYEN), out = {};
+    if (!m || typeof m.t !== 'number') { m = { t: ds.length ? now : 0 }; may.ghi(K_CHUYEN, m); }
+    var con = m.t ? Math.min(CHUYEN, Math.ceil(CHUYEN - (now - m.t) / NGAY)) : 0; if (con < 0) con = 0;
+    var them = function (sp, v, t) { v = HIEM[v] ? v : 'normal'; var c = out[sp]; if (!c || HIEM[v] > HIEM[c.v]) out[sp] = { v: v, trai: t }; };
+    song(nay(may, now)).forEach(function (f) { them(f.sp, f.v, 0); }); if (con) ds.forEach(function (f) { them(f.speciesId, f.variant, 1); });
+    return { ca: out, con: con };
+  }
+
+  return { CHUYEN: CHUYEN, nay: nay, kyNang: kyNang, GIO: GIO, NGAY: NGAY, TRAN: TRAN, KHA: KHA, TE: TE, CHO: CHO, SAP_VE: SAP_VE, DOI: DOI, HIEM: HIEM, TUOI: TUOI, docLuu: docLuu, tick: tick, song: song, trong: trong, nhanh: nhanh, doiCa: doiCa, conLai: conLai, tuoi: tuoi, maCua: maCua, lonRoi: lonRoi, demVe: demVe, donTrai: donTrai,
     choAn: choAn, lau: lau, thayNuoc: thayNuoc, choi: choi, datTen: datTen, can: can, chiSo: chiSo, chiaTay: chiaTay };
 });

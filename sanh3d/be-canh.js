@@ -132,19 +132,23 @@ export async function dungDan({uT, giau}) {
     luoi = new THREE.Mesh(mergeGeometries(gs), vl); luoi.frustumCulled = false; luoi.userData.dyn = true; luoi.renderOrder = 2; cha.add(luoi); giau.push(luoi);
     con = ds.map((f, i) => { const T = R.tuoi(f.tuoi === undefined ? .4 : f.tuoi), N = R.TINH[f.sp];
       u.uTuoi.value[i].set(T.vay, T.ruc, T.tram, T.bac); u.uNet.value[i].set(VI[f.v] || 0, N.song, N.mem, 0);
-      return {i, N, T, co: (CO[f.sp] || .5) * T.co, pha: i * 2.4, a: i / ds.length * TAU + .6, tang: ds.length < 2 ? .5 : ((i * 3) % ds.length) / (ds.length - 1), huong: i % 2 ? -1 : 1, yaw: null, ph: i, x: 0, y: 0, z: 0}; });
+      return {i, N, T, co: (CO[f.sp] || .5) * T.co * (f.nho || 1), pha: i * 2.4, w: i / ds.length * TAU + .6, uot: f.buon || 0, tang: ds.length < 2 ? .6 : ds.length < 5 ? .3 + .7 * i / (ds.length - 1) : ((i * 3) % ds.length) / (ds.length - 1), huong: i % 2 ? -1 : 1, yaw: null, ph: i, x: 0, y: 0, z: 0}; });
     return luoi;
   }
-  /* mỗi con một vòng bơi dẹt, tầng nước riêng; gần kính thì quay ngang cho người xem thấy trọn thân */
-  function buoc(tt, dt) {
+  /* mỗi con một vòng bơi dẹt, tầng nước riêng; gần kính thì quay ngang cho người xem thấy trọn thân. Người chơi bước lại gần (nhin) thì cá bơi chậm lại, nghiêng mặt ra kính nhìn */
+  let ngo = 0;
+  function buoc(tt, dt, nhin) {
+    ngo += ((nhin ? 1 : 0) - ngo) * Math.min(1, dt * 2.4);
     for (const f of con) {
-      const v = f.T.nhanh, W = f.a + f.huong * tt * (.22 + .07 * f.N.nhip) * v, ho = D.ho(.24 + .5 * f.tang), bx = Math.max(.1, D.rx * ho * .93 - f.co * .5), bz = Math.max(.05, D.rz * ho * .8 - f.co * .22);
-      const x = Math.sin(W) * bx, z = Math.cos(W) * bz * .8 + .06, y = day + f.tang * dai + Math.sin(tt * .5 + f.pha) * .07, dx = Math.cos(W) * bx * f.huong, dz = -Math.sin(W) * bz * .8 * f.huong;
-      let h = Math.atan2(-dz, dx); if (f.yaw === null) f.yaw = h; let e = h - f.yaw; e -= Math.round(e / TAU) * TAU; const q = Math.min(1, dt * 3.2); f.yaw += e * q;
+      const v = f.T.nhanh * (1 - .3 * f.uot), W = f.w += f.huong * dt * (.22 + .07 * f.N.nhip) * v * (1 - .85 * ngo), ho = D.ho(.24 + .5 * f.tang), bx = Math.max(.1, D.rx * ho * .93 - f.co * .5), bz = Math.max(.05, D.rz * ho * .8 - f.co * .22);
+      const x = Math.sin(W) * bx * (1 - .5 * ngo), z = Math.cos(W) * bz * .8 + .06, y = day + f.tang * dai + Math.sin(tt * .5 + f.pha) * .07, dx = Math.cos(W) * bx * f.huong, dz = -Math.sin(W) * bz * .8 * f.huong;
+      let h = Math.atan2(-dz, dx); if (ngo > .02) { const m = dx < 0 ? -Math.PI / 2 - .75 : -Math.PI / 2 + .75; let q = m - h; q -= Math.round(q / TAU) * TAU; h += q * ngo; } if (f.yaw === null) f.yaw = h; let e = h - f.yaw; e -= Math.round(e / TAU) * TAU; const q = Math.min(1, dt * 3.2); f.yaw += e * q;
       f.ph += dt * (4.2 + 3 * v) * f.N.nhip; u.uVt.value[f.i].set(x, y, z, f.yaw); u.uDg.value[f.i].set(f.co, f.ph, f.N.bien * (.5 + .3 * v), Math.max(-.7, Math.min(.7, -e * 1.1))); u.uNet.value[f.i].w = Math.sin(tt * .5 + f.pha + 1.5) * .08;
     }
   }
-  return {dat, doi, buoc};
+  return {dat, doi, buoc, so: () => con.length};
 }
-/* đàn mẫu, dùng tới khi nối với cá thật của người chơi */
-export const MAU = [{sp: 'koi', v: 'normal', tuoi: .45}, {sp: 'goldfish', v: 'gold', tuoi: .5}, {sp: 'betta', v: 'normal', tuoi: .4}, {sp: 'discus', v: 'rainbow', tuoi: .7}, {sp: 'angel', v: 'normal', tuoi: .3}];
+/* bể chưa có cá: bốn con cá bạc nhỏ, để bể không trống mà cũng không nhầm với cá của mình */
+export const TRONG = [0, 1, 2, 3].map(() => ({sp: 'neon', v: 'silver', tuoi: .05, nho: .72}));
+/* đàn mẫu để soi thử (?beca=mau) */
+export const MAU = [{sp: 'koi', v: 'normal', tuoi: .45}, {sp: 'goldfish', v: 'gold', tuoi: .5}, {sp: 'betta', v: 'normal', tuoi: .4}, {sp: 'discus', v: 'rainbow', tuoi: .7}, {sp: 'angel', v: 'normal', tuoi: .3}, {sp: 'arowana', v: 'gold', tuoi: .97}, {sp: 'guppy', v: 'crystal', tuoi: .4}, {sp: 'neon', v: 'normal', tuoi: .4}];

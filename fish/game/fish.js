@@ -531,9 +531,9 @@
     const price = A.sellPrice({speciesId: sp.id, variant});
     const food = A.foodById(sp.food), role = nghe(sp);
     const facts = `<div class="rvSt"><span>Bán ${price.toLocaleString()}<i class="gI"></i></span><span>${IC.clock}${fmtTime(sp.growSec)}</span><span>${mon(food)}${esc(food.short)}</span></div>`;
-    const skill = perk ? `<div class="rvSk"><small>KỸ NĂNG KHI BƠI Ở SWIM</small><b>${esc(perk.text)}</b>${stats.map(x => `<span>${esc(x.label)}: <em>${esc(x.val)}</em>${pw > 1 && x.val !== x.base ? ' <i>(cá thường ' + esc(x.base) + ')</i>' : ''}</span>`).join('')}</div>` : '';
+    const skill = perk ? `<div class="rvSk"><small>KỸ NĂNG Ở SWIM, KHI VỀ BỂ CẢNH</small><b>${esc(perk.text)}</b>${stats.map(x => `<span>${esc(x.label)}: <em>${esc(x.val)}</em>${pw > 1 && x.val !== x.base ? ' <i>(cá thường ' + esc(x.base) + ')</i>' : ''}</span>`).join('')}</div>` : '';
     const R = window.ROE_CORE, rw = (R && R.VARIANT_POWER[variant]) || 1, rp = R && R.PERKS[sp.id], rStats = R ? R.perkStats(sp.id, rw) : [];
-    const roe = rp ? `<div class="rvSk"><small>KỸ NĂNG KHI BẮN Ở ROE</small><b>${esc(rp.text)}</b>${rStats.map(x => `<span>${esc(x.label)}: <em>${esc(x.val)}</em>${rw > 1 && x.val !== x.base ? ' <i>(cá thường ' + esc(x.base) + ')</i>' : ''}</span>`).join('')}</div>` : '';
+    const roe = rp ? `<div class="rvSk"><small>KỸ NĂNG Ở ROE, KHI VỀ BỂ CẢNH</small><b>${esc(rp.text)}</b>${rStats.map(x => `<span>${esc(x.label)}: <em>${esc(x.val)}</em>${rw > 1 && x.val !== x.base ? ' <i>(cá thường ' + esc(x.base) + ')</i>' : ''}</span>`).join('')}</div>` : '';
     return facts + (role ? `<div class="rvRole">${role}</div>` : '') + skill + roe;
   }
   // Mở hộp: bong bóng ngọc có bóng cá bơi bên trong → sáng dần theo màu đang quay → vỡ, lộ cá. Nằm trong #stage nên mọi cỡ máy cùng một bố cục.
@@ -731,10 +731,11 @@
   }
 
   // Đem cá đã lớn về Bể Cảnh (core/canh.js): ghi bể trước, xóa ở trại sau, nên đứt giữa chừng không mất và không nhân đôi
+  const songKhoang = f => { const h = C.doiCa(f.speciesId, f.variant || 'normal', 1) / C.GIO; return h >= 47.5 ? `Cá sống khoảng ${Math.round(h / 24)} ngày rồi về biển.` : `Cá sống khoảng ${Math.round(h)} giờ rồi về biển.`; };
   async function demVeCanh(fid) {
     const f = st.fish.find(x => x.id === fid); if (!f || !f.mature || MAU || window.LumaXem) return;
     const s0 = C.docLuu(lsJ(K_CANH)); if (s0.ca.length >= s0.cho) return toast('Bể Cảnh đã đủ cá. Khi có con về biển thì mới đón thêm được.', 3600);
-    if (!await confirmBox({ giu: true, art: fishSprite(A.byId(f.speciesId), f.variant), title: 'Đem về Bể Cảnh?', lines: ['Cá vào bể cảnh thì không bán được nữa.'], okText: 'Đem về', cancelText: 'ĐỂ LẠI NUÔI' })) return;
+    if (!await confirmBox({ giu: true, art: fishSprite(A.byId(f.speciesId), f.variant), title: 'Đem về Bể Cảnh?', lines: [songKhoang(f), 'Cá cho kỹ năng ở Swim và Roe, nhưng không bán được nữa.'], okText: 'Đem về', cancelText: 'ĐỂ LẠI NUÔI' })) return;
     const s = C.docLuu(lsJ(K_CANH)), r = C.demVe(s, f, Date.now()); if (!r.ok) return toast(r.err);
     lsSet(K_CANH, s); if (!C.docLuu(lsJ(K_CANH)).ca.some(c => c.ma === r.ca.ma)) return toast('Máy hết chỗ lưu, cá vẫn ở Trại Cá.', 3600);
     scene.leave(f); C.donTrai(s, st); save(); tieng('tom'); buzz(18); toast('Cá đã về Bể Cảnh.', 2600); renderAll();
@@ -824,7 +825,7 @@
         <span data-tip="<b>${t_('Hồ đang ở')}</b>"><img class="ni" src="img/nav-tank.webp" alt="" draggable="false">${tk ? tk.short : ''}</span>
         <span data-tip="<b>${t_('Giá bán')}</b>"><i class="gI"></i>${gia}</span>
       </div>
-      <div class="ctKns">${knSwim}${knRoe}</div>
+      <div class="ctKns">${knSwim || knRoe ? '<small>Kỹ năng khi ở Bể Cảnh</small>' : ''}${knSwim}${knRoe}</div>
       <div class="fdBtns">
         ${info.mature ? `${quoteOf(f).capped ? '<small class="fdCap">Vượt mức lời trong ngày, phần vượt chỉ nhận 20%</small>' : ''}<button class="btnGold" data-fd-sell="${f.id}"><span>BÁN</span> +${gia}<i class="gI"></i></button>${MAU ? '' : `<div class="nutChuHang"><button class="nutChu" data-fd-canh="${f.id}">Đem về Bể Cảnh</button></div>`}` : ''}
         <div class="nutChuHang">${tuDanhSach ? '<button class="nutChu" data-fd-back="1">‹ <span>Danh sách cá</span></button>' : ''}<button class="nutChu" data-fd-close="1">Đóng</button></div>

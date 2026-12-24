@@ -1,6 +1,6 @@
 /* LUMA SWIM — cá của người chơi: ảnh, thân 3D, vệt bơi, bọt đuôi, khiên. Luật ở core/swim.js; sơ đồ các tệp ở đầu swim.js. */
 import * as THREE from 'three';
-import { S, R, save, $, calm, lsJ } from 'swim/chung';
+import { S, R, save, $, calm, lsJ, lsSet } from 'swim/chung';
 import { dotTex, scene, bubbleTex, renderer } from 'swim/canh';
 import { pearlCoreMat, pearlPic, shadowTex } from 'swim/vat';
 import { dungCa, napTruoc, LOAI } from 'swim/ca-loai';
@@ -132,14 +132,24 @@ function bubbleStep(dt, x, y, speed, on) {
   fbGeo.attributes.aSize.needsUpdate = true;
   fbGeo.attributes.aAlpha.needsUpdate = true;
 }
-/* chọn cá từ Hồ Cá (lpFishState): mỗi loài một kỹ năng nhỏ, màu thân theo loài */
+/* chọn cá từ Bể Cảnh ở Reef (fish/core/canh.js, kyNang): mỗi loài một kỹ năng nhỏ, màu thân theo loài */
 const FISH_COL = {guppy: '#ff8a5b', goldfish: '#ff9f1c', neon: '#38bdf8', betta: '#a855f7', angel: '#e2e8f0', koi: '#ef4444', discus: '#14b8a6', arowana: '#f59e0b'};
 const K_PICK = 'lpSwimFish';
 const bestVar = {}, bestPower = {};   // loài → hệ số kỹ năng cao nhất trong số cá đang có (màu biến dị mạnh hơn)
-const owned = () => { const st = lsJ('lpFishState'), set = new Set(); for (const k in bestPower) { delete bestPower[k]; delete bestVar[k]; } for (const f of (st && Array.isArray(st.fish) ? st.fish : [])) if (f && R.PERKS[f.speciesId]) { set.add(f.speciesId); const pw = R.VARIANT_POWER[f.variant] || 1; if (pw >= (bestPower[f.speciesId] || 1)) { bestPower[f.speciesId] = pw; bestVar[f.speciesId] = f.variant || 'normal'; } } return Object.keys(R.PERKS).filter(k => set.has(k)); };
+const chiTrai = {}; let conChuyen = 0;      // loài chỉ có ở Trại Cá (kỹ năng tạm trong 14 ngày chuyển tiếp) và số ngày còn lại
+/* đang bơi thì giữ nguyên danh sách lúc vào: cá hết đời giữa ván vẫn trọn ván */
+const owned = () => {
+  if (S.g && (S.mode === 'play' || S.mode === 'paused')) return Object.keys(R.PERKS).filter(k => bestPower[k]);
+  const k = CANH_CORE.kyNang({doc: lsJ, ghi: (a, b) => { if (!window.LumaXem) lsSet(a, b); }}, Date.now()); conChuyen = k.con;
+  for (const o of [bestPower, bestVar, chiTrai]) for (const i in o) delete o[i];
+  for (const id in k.ca) if (R.PERKS[id]) { const c = k.ca[id]; bestPower[id] = R.VARIANT_POWER[c.v] || 1; bestVar[id] = c.v; if (c.trai) chiTrai[id] = 1; }
+  return Object.keys(R.PERKS).filter(i => bestPower[i]);
+};
+/* lời nhắc trong lúc chuyển tiếp: con đang chọn mới chỉ ở Trại Cá */
+const nhacChuyen = id => (owned(), chiTrai[id] ? conChuyen : 0);
 const powerOf = id => (owned(), bestPower[id] || 1);
-const pickId = () => { const p = lsJ(K_PICK); const o = owned(); return p && o.includes(p) ? p : o.includes('guppy') ? 'guppy' : 'none'; };   // mặc định = Cá Bảy Màu; đã nuôi thật thì có luôn kỹ năng
+const pickId = () => { const p = lsJ(K_PICK); const o = owned(); return o.includes(p) ? p : o.includes('guppy') ? 'guppy' : p === 'none' ? 'none' : o[0] || 'none'; };   // chưa chọn, hoặc con đã chọn không còn: lấy cá đang có trong bể; 'none' là tự chọn Cá Bảy Màu không kỹ năng
 function paintFish() { applySprite(); }
 
-export { dungCa, LOAI, fish, spawnBub, owned, pickId, powerOf, bestVar, FISH_COL, K_PICK, paintFish, m3d, blob, invulAura, fishSpr, bubbleStep,
+export { nhacChuyen, dungCa, LOAI, fish, spawnBub, owned, pickId, powerOf, bestVar, FISH_COL, K_PICK, paintFish, m3d, blob, invulAura, fishSpr, bubbleStep,
   tmpC, trailStep, shieldMesh, sprKey, applyCosmetics };

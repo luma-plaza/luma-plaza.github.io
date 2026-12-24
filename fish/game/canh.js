@@ -71,7 +71,7 @@
     man.querySelectorAll('button.dong').forEach(b => { b.onclick = () => moCa(b.dataset.ma); }); man.querySelectorAll('.ve').forEach(b => { b.onclick = () => demVe(ds[+b.dataset.i]); }); $('dDong').onclick = dong;
   }
   async function demVe(f) {
-    if (!f) return; const ok = await LumaConfirm.ask({giu: true, art: hinh(f.speciesId, f.variant || 'normal'), title: 'Đem về Bể Cảnh?', lines: ['Cá vào bể cảnh thì không bán được nữa.'], okText: 'Đem về', cancelText: 'ĐỂ LẠI NUÔI'}); if (!ok || XEM) return;
+    if (!f) return; const ok = await LumaConfirm.ask({giu: true, art: hinh(f.speciesId, f.variant || 'normal'), title: 'Đem về Bể Cảnh?', lines: [((h) => h >= 47.5 ? `Cá sống khoảng ${Math.round(h / 24)} ngày rồi về biển.` : `Cá sống khoảng ${Math.round(h)} giờ rồi về biển.`)(C.doiCa(f.speciesId, f.variant || 'normal', 1) / C.GIO), 'Cá cho kỹ năng ở Swim và Roe, nhưng không bán được nữa.'], okText: 'Đem về', cancelText: 'ĐỂ LẠI NUÔI'}); if (!ok || XEM) return;
     const t = trai(), g = t.fish.find(x => x && C.maCua(x) === C.maCua(f)); const cu = JSON.stringify(st), r = C.demVe(st, g, gio()); if (!r.ok) return nhac(r.err, 2600);
     if (!luu()) { st = C.docLuu(JSON.parse(cu)); return nhac('Máy hết chỗ lưu, cá vẫn ở Trại Cá.', 3600); }      // ghi bể trước, dọn chỗ nuôi sau
     C.donTrai(st, t); lsSet('lpFishState', t); ve.dat(st.ca); dong(); Am.play('tom'); buzz(18); ve.sang(16); nhac('Chào mừng về nhà mới! Chạm vào cá để đặt tên.', 3600);

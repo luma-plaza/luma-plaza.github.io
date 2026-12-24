@@ -14,10 +14,12 @@
   const showGold = () => { $('goldNum').textContent = fmt(readWallet().gold); };
   let save = C.normalizeSave(lsJ(K_SAVE)); C.rollDay(save, todayIso()); const persist = () => { if (!window.LumaXem) lsSet(K_SAVE, save); };
 
-  /* ---------- cá nuôi ở Reef (cùng cách với Swim) ---------- */
-  function caCo() {                                                               // loài → màu mạnh nhất đang nuôi
-    const st = lsJ('lpFishState'), o = {}; for (const f of (st && Array.isArray(st.fish) ? st.fish : [])) if (f && C.PERKS[f.speciesId]) { const pw = C.VARIANT_POWER[f.variant] || 1; if (!o[f.speciesId] || pw > o[f.speciesId].pw) o[f.speciesId] = {pw, v: C.VARIANT_POWER[f.variant] ? f.variant : 'normal'}; }
-    return o;
+  /* ---------- cá trong Bể Cảnh ở Reef (cùng cách với Swim) ---------- */
+  let caVan = null, conChuyen = 0;
+  function caCo() {                                                               // loài → màu mạnh nhất đang có ở Bể Cảnh. Trong ván thì giữ nguyên như lúc vào: cá hết đời giữa ván vẫn trọn ván
+    if (caVan && g && (mode === 'choi' || mode === 'dung')) return caVan;
+    const k = CANH_CORE.kyNang({doc: lsJ, ghi: (a, b) => { if (!window.LumaXem) lsSet(a, b); }}, Date.now()), o = {}; conChuyen = k.con;
+    for (const id in k.ca) if (C.PERKS[id]) { const c = k.ca[id]; o[id] = {pw: C.VARIANT_POWER[c.v] || 1, v: c.v, trai: c.trai}; } return caVan = o;
   }
   const dsCa = o => { const a = Object.keys(C.PERKS).filter(k => o[k]); return a.length ? a : ['none']; };
   const caNay = o => { const p = lsJ(K_CA), a = dsCa(o); return a.includes(p) ? p : a[0]; };
@@ -43,14 +45,14 @@
     const o = caCo(), id = caNay(o), p = C.PERKS[id], c = o[id] || {pw: 1, v: 'normal'}, nhieu = dsCa(o).length > 1, nut = (d, t, s) => nhieu ? '<button type="button" data-ca="' + d + '" aria-label="' + t + '">' + s + '</button>' : '';
     const st = id === 'none' ? null : C.perkStats(id, c.pw)[0];
     return '<div class="caAnh">' + nut(-1, 'Cá trước', '‹') + '<button type="button" class="caXem" data-go="the" data-notip aria-label="Xem kỹ năng cá"><img class="v-' + c.v + '" src="' + anhCa(id, c.v) + '" alt=""></button>' + nut(1, 'Cá sau', '›') + '</div><b>' + (id === 'none' ? C.PERKS.guppy.name : p.name) + '</b><p>' +
-      (save.cheDo !== 'vt' ? 'Chế độ này không dùng kỹ năng cá' : id === 'none' ? 'Nuôi cá ở Reef để mở kỹ năng' : p.text + '<small>' + st.label + ' ' + st.val + '</small>') + '</p>';
+      (save.cheDo !== 'vt' ? 'Chế độ này không dùng kỹ năng cá' : id === 'none' ? 'Đem cá về Bể Cảnh ở Reef để có kỹ năng' : p.text + '<small>' + st.label + ' ' + st.val + '</small>') + '</p>' + (save.cheDo === 'vt' && c.trai ? '<p class="chuyen">Còn ' + conChuyen + ' ngày, nên đem cá về Bể Cảnh</p>' : '');
   }
   /* thẻ chi tiết cá: mở từ màn chờ hoặc giữa ván (ván tạm dừng) */
   const MEO = {guppy: 'Để dành cho cụm lớn đang thiếu đúng một màu.', goldfish: 'Dùng khi chuỗi đang dài, điểm nhân chồng lên nhau.', neon: 'Bắn vào chỗ lẫn nhiều màu, cả cụm quanh đó cùng nở.', betta: 'Bắn sâu vào giữa đàn để phần dưới rụng cả chùm.', angel: 'Để dành lúc trứng sắp chạm vạch đỏ.', koi: 'Dùng khi chuỗi đang dài hoặc cần thở một nhịp.', discus: 'Bắn xuyên lên gốc chùm, cả chùm phía dưới sẽ rụng.', arowana: 'Để dành lúc trứng sắp chạm vạch đỏ.'};
   function theCa() {
     const van = mode === 'choi', o = caCo(), id = van ? g.cid : caNay(o), c = o[id] || {pw: 1, v: 'normal'}, p = C.PERKS[id], st = id === 'none' ? null : C.perkStats(id, c.pw)[0], co = van && g.need > 0, day = co && C.skillReady(g);
     if (van) { mode = 'dung'; V.ngam = null; dem = null; V.keo = 0; nhac(); V.xoaChu(); V.ve(g, 0, giay, calm()); } Snd('ca', {id: id === 'none' ? 'guppy' : id, k: 'chao'}); buzz(8);
-    man_('<img class="theAnh v-' + c.v + '" src="' + anhCa(id, c.v) + '" alt=""><h2>' + (id === 'none' ? C.PERKS.guppy.name : p.name) + '</h2>' + (id === 'none' ? '<p class="theKn">Đang bơi cổ vũ cho bạn</p><p>Nuôi cá ở Reef để mở kỹ năng</p>' :
+    man_('<img class="theAnh v-' + c.v + '" src="' + anhCa(id, c.v) + '" alt=""><h2>' + (id === 'none' ? C.PERKS.guppy.name : p.name) + '</h2>' + (id === 'none' ? '<p class="theKn">Đang bơi cổ vũ cho bạn</p><p>Đem cá về Bể Cảnh ở Reef để có kỹ năng</p>' :
       '<p class="theKn">' + p.text + '</p><p>' + MEO[id] + '</p><p class="theNap">' + st.label + ' <b>' + st.val + '</b></p>' + (st.val !== st.base ? '<p class="theNho">Màu hiếm nạp nhanh hơn, cá thường cần ' + st.base + '</p>' : '')) +
       (co ? '<div class="theVach" role="img" aria-label="Đã nạp ' + g.nap + '/' + g.need + '"><i style="width:' + (g.nap / g.need * 100).toFixed(1) + '%"></i></div><p>' + (day ? 'Đã đầy, dùng được rồi' : 'Đã nạp ' + g.nap + '/' + g.need) + (g.dungKn ? ' · Đã dùng ' + g.dungKn + ' lần' : '') + '</p>' : id !== 'none' && (van || save.cheDo !== 'vt') ? '<p>Chế độ này không dùng kỹ năng cá</p>' : '') +
       '<button type="button" class="btnGold" data-go="' + (day ? 'dungkn' : van ? 'tiep' : 'cho') + '">' + (day ? 'DÙNG NGAY' : van ? 'CHƠI TIẾP' : 'ĐÃ HIỂU') + '</button>' + (day ? '<button type="button" data-go="tiep">Chơi tiếp</button>' : ''), 'the');

@@ -10,7 +10,7 @@ const Q = new URLSearchParams(location.search);
 const STAY = Q.has('stay');                       // ?stay: không chuyển trang, bay xong thì lùi ra (để thử)
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches && !Q.has('motion');
 const CU = Q.get('phong') === 'cu';                // ?phong=cu: xem lại phòng nướng sáng trước Đợt 3 (cũng là bản dự phòng khi phong.js không nạp được)
-let bayVao = '', phong = null, bien = null, soiLan = 0;
+let bayVao = '', beViec = false, phong = null, bien = null, soiLan = 0;
 const SLOW = Number(Q.get('slow')) || 1;           // ?slow=6: làm chậm để quay/chụp kiểm
 
 /* ---------- bố cục phòng (mét, Y-lên; camera nhìn về -z) ---------- */
@@ -397,7 +397,7 @@ const bakedBy = {};
     t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   });
   updateLoader();
-  const choTai = Promise.all([loadTex('./room/bake_shell.webp?v=91', 'tS'), CU ? null : import('./phong.js?v=9').catch(e => { console.warn('Không nạp được phong.js, dùng phòng cũ', e); return null; })]);      // tải song song với mô hình
+  const choTai = Promise.all([loadTex('./room/bake_shell.webp?v=91', 'tS'), CU ? null : import('./phong.js?v=10').catch(e => { console.warn('Không nạp được phong.js, dùng phòng cũ', e); return null; })]);      // tải song song với mô hình
   new GLTFLoader().load('./room/room.glb?v=91', gltf => {
     performance.mark('s3-glb'); ldState.glb = 1; updateLoader();
     choTai.then(async ([tS, mau]) => {
@@ -418,8 +418,8 @@ const bakedBy = {};
       chand.visible = false; scene.add(gltf.scene);
       boDi.forEach(o => { o.removeFromParent(); o.geometry.dispose(); });
       if (mau) {
-        const t0 = performance.now(); phong = await mau.dungPhong({renderer, scene, camera, STATIONS, room: gltf.scene, stationObjs, giuLai: [blocksScr, dailyScr], dong: {fishes, bonbonChand, gearSpin, luckyWheel, eventsStar}, motes, RW, Z_BACK, Z_FRONT, be: boBe()}); if (Q.has('fps')) console.info('dung phong ' + Math.round(performance.now() - t0) + ' ms: ' + phong.moc.join(' · '));
-        phong.noiThat(boNoiThat()); datThu();
+        if (Q.get('beca') === 'mau') beMau = mau.MAU; const beCa = docBeCa(); beKhoa = JSON.stringify(beCa); const t0 = performance.now(); phong = await mau.dungPhong({renderer, scene, camera, STATIONS, room: gltf.scene, stationObjs, giuLai: [blocksScr, dailyScr], dong: {fishes, bonbonChand, gearSpin, luckyWheel, eventsStar}, motes, RW, Z_BACK, Z_FRONT, be: boBe(), beCa}); if (Q.has('fps')) console.info('dung phong ' + Math.round(performance.now() - t0) + ' ms: ' + phong.moc.join(' · '));
+        phong.noiThat(boNoiThat()); datThu(); lamMoiBe();
         try { bien = (await import('./bien-hieu.js?v=2')).dungBien({scene, env: phong.env, giau: phong.giau, Z_BACK}); datBien(); } catch (e) { console.warn('Không nạp được bien-hieu.js', e); }
         document.body.classList.add('dem'); Object.assign(TAGS, TAGS_DEM); refreshTags(); drawBlocksScreen(0);
       }
@@ -537,6 +537,7 @@ function nhipBay(khoa, day) { const quen = daBay[khoa]; if (!quen) { daBay[khoa]
 function enter(s) {
   if (window.LumaSound) LumaSound.pick();
   if (s.panel) return openPanel(s.panel);
+  if (s.id === 'reef' && beViec) { try { localStorage.setItem('lpReefCua', 'canh'); } catch (e) {} }      // bể đang cần chăm: cửa Reef đứng sẵn ở Bể Cảnh
   mode = 'fly'; bayVao = s.id; hideHint(); document.body.classList.add('busy');
   // Bắt đầu từ đúng vị trí mắt hiện tại (kể cả độ thở/nghiêng) để không bị giật 1 khung
   const P0 = camPos.clone().add(v3(curBx, curBy, 0)), L0 = camLook.clone();
@@ -646,7 +647,7 @@ function frame(now) {
   curBx = (Math.sin(tt * .7) * .07 + tiltX) * idleMix;
   curBy = (Math.cos(tt * .5) * .05 - tiltY) * idleMix;
   camera.position.set(camPos.x + curBx, camPos.y + curBy, camPos.z); camera.lookAt(camLook);
-  if (phong) { phong.buoc(tt, dt, mode === 'fly' && bayVao === 'poker'); phong.sang(hlAmt, .75 + .25 * Math.sin(tt * 6)); if (thu) thu.buoc(dt, calm || reduced); if (bien) bien.buoc(tt, dt, calm || reduced || lite, mode === 'panel'); soiLan = phong.veGuong(lite); }
+  if (phong) { phong.buoc(tt, dt, mode === 'fly' && bayVao === 'poker', mode === 'fly' && bayVao === 'reef'); phong.sang(hlAmt, .75 + .25 * Math.sin(tt * 6)); if (thu) thu.buoc(dt, calm || reduced); if (bien) bien.buoc(tt, dt, calm || reduced || lite, mode === 'panel'); soiLan = phong.veGuong(lite); }
   renderer.render(scene, camera);
   placeTags();
   frames++; const dtm = now - (frame.p || now); acc += dtm; worst = Math.max(worst, dtm); frame.p = now;
@@ -666,6 +667,18 @@ addEventListener('storage', e => { if ((e.key === 'lpPhongSanh' || e.key === nul
 /* ---------- dáng bể kính đang dùng: Shop ghi lpBeSanh ('cong', 'cau'; không có là Trụ kính). ?be= để soi thử một dáng ---------- */
 function boBe() { try { return Q.get('be') || localStorage.getItem('lpBeSanh') || 'tru'; } catch (e) { return 'tru'; } }
 addEventListener('storage', e => { if ((e.key === 'lpBeSanh' || e.key === null) && phong) phong.datBe(boBe()); });
+/* ---------- cá trong bể kính là cá thật ở Bể Cảnh (lpCanhState): đúng loài, màu, tuổi, no đói, nước trong hay đục. Chỉ đọc, không lưu. ?beca=mau: đàn mẫu tám con ---------- */
+let beKhoa = '', beMau = null;
+function docBeCa() {
+  const C = window.CANH_CORE, may = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }; beViec = false;
+  if (beMau) return {ds: beMau, duc: 0}; if (!C) return {ds: [], duc: 0};
+  const st = C.nay({doc: may}, Date.now()), c = C.can(st), ds = C.song(st).map(f => ({sp: f.sp, v: f.v, tuoi: Math.round(f.doi * 40) / 40, buon: f.no < C.KHA || f.vui < C.KHA ? 1 : 0}));
+  C.kyNang({doc: may, ghi: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }}, Date.now());      // lần đầu gặp luật mới: bắt đầu đếm 14 ngày chuyển tiếp
+  beViec = !!(c.an || c.nuoc || c.reu || c.tay); return {ds, duc: ds.length ? Math.round(Math.max(0, .8 - C.trong(st)) / .8 * 20) / 20 : 0};
+}
+function lamMoiBe() { if (!phong) return; const b = docBeCa(), k = JSON.stringify(b); if (tagDot.reef !== beViec) { tagDot.reef = beViec; refreshTags(); } if (k === beKhoa) return; beKhoa = k; phong.datCa(b.ds, b.duc); }
+addEventListener('storage', e => { if (e.key === 'lpCanhState' || e.key === null) lamMoiBe(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) lamMoiBe(); }); addEventListener('pageshow', lamMoiBe); setInterval(() => { if (!document.hidden) lamMoiBe(); }, 60000);
 /* ---------- thú nuôi đang dùng: Shop ghi lpThuSanh ('parrot', 'cat' hoặc 'parrot,cat'). Chưa dùng con nào thì không nạp thu.js ---------- */
 let thu = null, thuNap = null, calm = false;
 const boThu = () => { try { return (localStorage.getItem('lpThuSanh') || '').split(',').filter(Boolean); } catch (e) { return []; } };
@@ -764,9 +777,9 @@ function placeTags() {
     const hw = el.offsetWidth / 2 + 8, px = Math.max(hw, Math.min(r.width - hw, (tmp.x + 1) / 2 * r.width));
     el.style.transform = 'translate(' + px.toFixed(1) + 'px,' + ((1 - tmp.y) / 2 * r.height).toFixed(1) + 'px) translate(-50%,-50%)'; el.classList.toggle('on', s.id === hl); }
 }
-setHL(null);
+setHL(null); lamMoiBe();
 requestAnimationFrame(frame);
-window.SANH3D = {STATIONS, get mode() { return mode; }, get hl() { return hl; }, hover: id => setHL(id), enter: id => enter(STATIONS.find(s => s.id === id)), info: () => renderer.info.render, be: () => phong && phong.be(),
+window.SANH3D = {STATIONS, get mode() { return mode; }, get hl() { return hl; }, hover: id => setHL(id), enter: id => enter(STATIONS.find(s => s.id === id)), info: () => renderer.info.render, be: () => phong && phong.be(), soCa: () => phong && phong.soCa(), beViec: () => beViec,
   screen: id => { const s = STATIONS.find(k => k.id === id); tmp.set(s.x, s.y || 1.0, s.z).project(camera); const r = cv.getBoundingClientRect(); return [(tmp.x + 1) / 2 * r.width + r.left, (1 - tmp.y) / 2 * r.height + r.top]; }};
 
 

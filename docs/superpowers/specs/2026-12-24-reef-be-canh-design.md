@@ -239,3 +239,11 @@ Giá đồ, tuổi thọ và mức giảm các chỉ số là số đề xuất,
 - Kiểm: `node fish/selftest-canh.js`; `node tools/xem-canh.js <thư-mục-ảnh> man|tay|luu|nhip [rộngxcao] [vi|en]`.
 - Đã gộp `reef-2`: mục Bể Cảnh ở cửa Reef, nút "Đem về Bể Cảnh" ở thẻ cá, tên Trại Cá và Hồ, danh sách `sw.js`, các bài thử. Lúc lên web còn phải tăng `?v=` bằng `bump.py`.
 - Chưa làm: xem bạn chơi (`LumaLive`) cho Bể Cảnh.
+
+## Phụ lục: Đợt 2 đã làm tới đâu (24/12/2026, nhánh `be-canh`, chưa lên web)
+
+- Kỹ năng: `kyNang(may, giờ)` ở `fish/core/canh.js`, Swim và Roe cùng gọi. Mốc 14 ngày bắt đầu ở máy từng người, lần đầu mở bản mới khi Trại đang có cá (`lpCanhChuyen.t`; `0` là người mới, không có chuyển tiếp). Trong ván giữ nguyên cá lúc vào.
+- Swim: chưa chọn cá thì lấy cá đang có trong bể (trước đây luôn là Cá Bảy Màu mặc định).
+- Vua Rạn: nhận thêm màu hiếm của cá cảnh.
+- Sảnh 3D: `docBeCa()` ở `sanh3d/sanh3d.js` chỉ đọc `lpCanhState`; `datCa()` ở `phong.js` đổi đàn tại chỗ. Bể cần chăm thì chấm đỏ và cửa Reef đứng sẵn ở Bể Cảnh.
+- Chưa làm: phông, đèn, đồ trang trí mua ở tiệm hiện ngoài sảnh (cùng Đợt 3); nét riêng (Đợt 4).
