@@ -61,10 +61,14 @@
     return {
       dai: 18,                                        // giây ra quả
       gap: Math.max(.6, 2.75 - .15 * w),              // giây giữa hai loạt
-      it: Math.min(6, 1 + Math.floor(w / 3)), nhieu: Math.min(9, 1 + Math.floor(w * .7)),
+      it: Math.min(6, 1 + Math.floor(w / 3)), nhieu: Math.min(9, 1 + Math.floor(w * .5)),
       gai: w < 2 ? 0 : Math.min(.75, .2 + .05 * w),   // xác suất một loạt có cầu gai
-      gai2: w < 6 ? 0 : Math.min(.7, .12 * (w - 5)),   // xác suất thêm cầu gai thứ hai
-      nhanh: Math.min(2.8, .88 + .05 * (w - 1) + .03 * Math.max(0, w - 6) + .05 * Math.max(0, w - 12))       // nhịp thời gian của cả sân
+      gai2: w < 6 ? 0 : Math.min(.8, .14 * (w - 5)),   // xác suất thêm cầu gai thứ hai
+      kieu: w < 2 ? 0 : .5,                             // xác suất loạt có đội hình
+      chum: w < 4 ? 0 : Math.min(.45, .07 * (w - 2)),    // xác suất loạt là chùm quanh gai
+      sat: w < 3 ? 0 : Math.max(16, 70 - 8 * w),        // cầu gai bay sát quả chừng nào (px)
+      don: Math.min(9, 3 + Math.floor(w / 2)),          // số quả của loạt chót
+      nhanh: Math.min(5, .88 + .045 * (w - 1) + .1 * Math.max(0, w - 10))       // nhịp thời gian của cả sân
     };
   }
 
@@ -106,26 +110,51 @@
   }
   const bay = (q, t) => { q.x += q.vx * t; q.y += q.vy * t - G * t * t / 2; q.vy -= G * t; };
   /* thử vài đường bay, lấy đường thoáng nhất. Số lần gọi rnd cố định để cùng hạt giống ra cùng loạt quả */
-  function nem(g, loai, cho, ne, tu, rnd = g.rnd) {
-    const r = loai === 'gai' ? GAI.r : QUA[loai].r, lo = LE + r, hi = W - LE - r; let hay = null, hm = -1e9;
+  function nem(g, loai, cho, ne, tu, rnd = g.rnd, sat = 0) {      // sat > 0 (cầu gai): trong các đường không đè quả, chọn đường hở gần sat px nhất, để người chơi phải chọn hướng chém
+    const r = loai === 'gai' ? GAI.r : QUA[loai].r, lo = LE + r, hi = W - LE - r; let hay = null, hm = -1e9, hd = -1e9;
     for (let i = 0; i < 12; i++) {
       const xs = lo + rnd() * (hi - lo), xe = kep(xs + (rnd() - .5) * 300, lo, hi), h = 430 + rnd() * 210 + r, vy = Math.sqrt(2 * G * h);
       const q = {loai, r, x: xs, y: -r, vx: 0, vy, cho}; q.vx = (xe - xs) / roi(q);
       if (tu) { q.x = tu.x; q.y = tu.y; q.vy = 260 + rnd() * 260; q.vx = (xe - tu.x) / roi(q); }
-      const m = ne.length ? Math.min(...ne.map(b => ho(q, b))) : 0; if (m > hm) { hm = m; hay = q; }
+      const m = ne.length ? Math.min(...ne.map(b => ho(q, b))) : 0, d = sat && m > 10 ? 1e6 - Math.abs(m - sat) : m; if (d > hd) { hd = d; hm = m; hay = q; }
     }
     hay.vr = (rnd() - .5) * 5; hay.id = ++g.id; hay.ho = hm; return hay;
   }
+  /* kiểu ném có chủ ý, để cả nhóm chém được bằng một nhát. Trả về [{x0, x1: chỗ bay lên và rơi xuống, 0 đến 1 trong lề; h: độ cao đỉnh; cho: trễ}] */
+  const KIEU = {
+    hang: (n, a) => dan(n, i => ({x0: .5 + (i - (n - 1) / 2) * .19, h: 520 + a * 90})),                                                     // hàng ngang: vuốt ngang
+    quat: (n, a) => dan(n, i => { const k = i / (n - 1) - .5; return {x0: .5 + k * .3, x1: .5 + k * 1.7, h: 610 - Math.abs(k) * 190}; }),      // quạt xòe từ giữa: vuốt vòng cung
+    cot:  (n, a) => dan(Math.min(4, n), (i, m) => ({x0: .12 + a * .76, h: 450 + i * 190 / (m - 1)})),                                        // cột: vuốt dọc
+    duoi: (n, a) => dan(n, i => ({x0: a < .5 ? .04 : .96, x1: a < .5 ? .96 : .04, h: 570, cho: i * .13})),                                    // đuổi nhau thành chuỗi: vuốt theo vòng cung
+    giao: (n, a) => dan(n, i => ({x0: i % 2 ? .97 : .03, x1: i % 2 ? .2 : .8, h: 480 + (i >> 1) * 70, cho: (i >> 1) * .1}))                    // hai bên bay chéo qua nhau: chờ lúc gặp ở giữa
+  };
+  const dan = (n, f) => Array.from({length: n}, (_, i) => f(i, n));
+  function nemKieu(g, loai, k) {
+    const r = loai === 'gai' ? GAI.r : QUA[loai].r, lo = LE + r, hi = W - LE - r, cho = x => lo + kep(x, 0, 1) * (hi - lo), q = {loai, r, x: cho(k.x0), y: -r, vx: 0, vy: Math.sqrt(2 * G * (k.h + r)), cho: k.cho || 0};
+    q.vx = (cho(k.x1 === undefined ? k.x0 : k.x1) - q.x) / roi(q); q.vr = (g.rnd() - .5) * 5; q.id = ++g.id; return q;
+  }
   function loaiNgau(g, rnd = g.rnd) { const w = g.mode === 'gio' ? 9 : g.w, ds = Object.keys(QUA).filter(k => QUA[k].tu <= w); let x = rnd() * ds.reduce((a, k) => a + QUA[k].tile, 0); for (const k of ds) if ((x -= QUA[k].tile) < 0) return k; return 'cam'; }
   /* soạn một loạt ở giờ t. bong: đường bay của mọi vật đã ném trong đợt, kể cả vật đã bị chém, để việc né nhau không phụ thuộc người chơi */
-  function soanLoat(g, w, t) {
-    const d = doKho(w), n = d.it + Math.floor(g.rnd() * (d.nhieu - d.it + 1)), sole = g.rnd() < .35 ? .22 : .07;      // loạt so le hoặc tung cùng lúc (dễ chém một nhát nhiều quả)
-    g.bong = g.bong.filter(b => b.tb + roi(b) > t); const gan = b => Object.assign({}, b, {cho: b.tb - t}), L = {t, vat: [], bao: []};
+  function soanLoat(g, w, t, don) {
+    const d = doKho(w), n = don ? d.don : d.it + Math.floor(g.rnd() * (d.nhieu - d.it + 1)), sole = g.rnd() < .35 ? .22 : .07;      // loạt so le hoặc tung cùng lúc (dễ chém một nhát nhiều quả)
+    g.bong = g.bong.filter(b => b.tb + roi(b) > t); const gan = b => Object.assign({}, b, {cho: b.tb - t}), L = {t, vat: [], bao: [], don: !!don};
     const ne = g.bong.map(gan), gai = ne.filter(b => b.gai);
     const tung = q => { const b = {x: q.x, y: q.y, vx: q.vx, vy: q.vy, r: q.r, gai: q.loai === 'gai', tb: t + q.cho}; g.bong.push(b); ne.push(gan(b)); L.vat.push(q); };
-    for (let i = 0; i < n; i++) { const q = nem(g, loaiNgau(g), i * sole, gai); if (!gai.length || q.ho > 6) tung(q); }      // quả nào cũng đè đường gai thì bớt quả đó
+    const a = g.rnd(), c = g.rnd(), ten = Object.keys(KIEU).slice(0, w < 3 ? 2 : 5), e = g.rnd(); let da = 0;
+    /* chùm quanh gai: gai ở giữa, quả kèm hai bên và bay song song, phải chém từng quả chứ không vuốt ngang */
+    if (!don && n >= 2 && e < d.chum) {
+      const cho = (GAI.bao + .02 + g.rnd() * .3) * d.nhanh, s = nemKieu(g, 'gai', {x0: .3 + a * .4, h: 500 + c * 90, cho});
+      if (!ne.length || Math.min(...ne.map(b => ho(s, b))) > 10) {
+        const ben = [-1, 1].map(h => { const q = nemKieu(g, loaiNgau(g), {x0: .5, h: 500 + c * 90, cho}); q.x = s.x + h * (GAI.r + q.r + 24); q.y = s.y; q.vy = s.vy; q.vx = s.vx; return q; });
+        if (ben.every(q => q.x - q.r >= LE && q.x + q.r <= W - LE && gai.every(b => ho(q, b) > 6))) { tung(s); gai.push(ne[ne.length - 1]); L.bao.push({x: s.x, trong: s.cho / d.nhanh}); ben.forEach(tung); da = 2; }
+      }
+    } else if (n >= 3 && (don || e < d.chum + d.kieu)) {
+      const ks = KIEU[ten[Math.floor(c * ten.length)]](Math.min(n, 5), a);
+      for (const k of ks) { const q = nemKieu(g, loaiNgau(g), k); if (gai.every(b => ho(q, b) > 6)) tung(q); } da = ks.length;
+    }
+    for (let i = da; i < n; i++) { const q = nem(g, loaiNgau(g), (da ? .3 : 0) + (i - da) * sole, gai); if (!gai.length || q.ho > 6) tung(q); }      // quả nào cũng đè đường gai thì bớt quả đó
     for (const p of [d.gai, d.gai2]) {
-      const co = g.rnd() < p, s = nem(g, 'gai', (GAI.bao + .02 + g.rnd() * .3) * d.nhanh, ne);
+      const co = g.rnd() < p, s = nem(g, 'gai', (GAI.bao + .02 + g.rnd() * .3) * d.nhanh, ne, null, g.rnd, d.sat);
       if (co && s.ho > 10) { tung(s); L.bao.push({x: s.x, trong: s.cho / d.nhanh}); }      // không có đường bay thoáng thì thôi, không bao giờ để gai che quả
     }
     return L;
@@ -133,7 +162,9 @@
   /* soạn sẵn cả đợt lúc vào đợt: ai chơi cũng gặp đúng loạt này, và quả tặng biết trước mọi đường gai để né. Mỗi đợt một bộ số riêng (Thử thách ngày cần vậy) */
   function lapLich(g) {
     const d = doKho(g.w); g.rnd = rng(g.seed + g.w * 0x9E3779B1); g.bong = []; g.lich = []; g.lichW = g.w;
-    for (let t = .5; t < d.dai; t += d.gap) g.lich.push(soanLoat(g, g.w, t));
+    /* hình cung của đợt: mở nhẹ, giữa dồn, chót là một loạt lớn */
+    for (let t = .5; t < d.dai - 2.4; t += d.gap * (t < 4 ? 1.2 : t > 10 ? .85 : 1)) g.lich.push(soanLoat(g, g.w, t));
+    g.lich.push(soanLoat(g, g.w, d.dai - .3, true));
   }
   function raLoat(g) {
     let L; if (g.mode === 'gio') { L = soanLoat(g, g.w, g.next); g.next += doKho(g.w).gap; } else { if (g.lichW !== g.w) lapLich(g); L = g.lich.shift(); g.next = g.lich.length ? g.lich[0].t : 1e9; if (!L) return; }
@@ -160,10 +191,11 @@
     if (g.cham > 0 && coGhep(g, 'hobang')) for (const q of g.qua) if (q.loai !== 'gai' && q.y > 0) { const k = Math.min(1, dt * 2.6); q.x += (W / 2 - q.x) * k; q.y += (430 - q.y) * k * .6; q.vy *= 1 - k; giuTrong(q); }
     if (g.pha === 'dot') {
       g.tw += ds;
+      if (g.lich && g.lich.length === 1 && g.lich[0].don && !g.lich[0].bao1 && g.lich[0].t - g.tw < .9 * d.nhanh) { g.lich[0].bao1 = true; g.ev.push({t: 'don'}); }
       if (g.tw < d.dai + .1 || g.mode === 'gio') { if (g.tw >= g.next) raLoat(g); }
       else if (!g.qua.length && !g.cho.length && !g.manh.length) g.w % 3 === 0 ? vaoTrum(g) : vaoChon(g);
     } else if (g.pha === 'trum') {
-      const b = g.trum; b.vao = Math.min(1, b.vao + dt * 2.2);
+      const b = g.trum; b.vao = Math.min(1, b.vao + dt * 2.2); if (b.vao >= 1 && b.hp > 0) netTrum(g, b, dt);
       if (b.vao >= 1 && b.hp > 0 && (b.con -= dt) <= 0) { b.hp = -1; g.ev.push({t: 'trumThoat'}); }
       if (b.hp <= 0 && !g.qua.length && !g.cho.length && !g.manh.length && (b.nghi += dt) > .7) { g.trum = null; vaoChon(g); }
     }
@@ -180,12 +212,24 @@
     g.tim--; g.ev.push({t: 'tim', tim: g.tim, vi}); if (g.tim <= 0) { if (g.st) dongCombo(g, g.st); g.over = true; g.ev.push({t: 'het'}); } }
 
   /* ---------- trùm ---------- */
-  function vaoTrum(g) { const k = g.w / 3, hp = 12 + 3 * k; g.pha = 'trum'; g.trum = {loai: TRUM[(k - 1) % TRUM.length], k, x: W / 2, y: 430, r: 92, hp, max: hp, con: 5, vao: 0, nghi: 0, di: 0}; g.ev.push({t: 'trum', k, loai: g.trum.loai}); }
+  /* mỗi trùm một nết; số là giây có để hạ. dua: đứng yên · xoai: lắc ngang · long: chốc chốc xòe vảy, lúc đó chém không ăn · cam: bóc ba lớp, càng bóc càng nhỏ và nhanh */
+  const NET = {dua: 5, xoai: 5.5, long: 7, cam: 6.5}, XOE = {ky: 2.1, dai: .8}, LOP = [{r: 92, bien: 0, v: 0}, {r: 76, bien: 70, v: 2.2}, {r: 60, bien: 105, v: 3}];
+  function netTrum(g, b, dt) {
+    b.tt += dt;
+    if (b.loai === 'xoai') b.x = W / 2 + Math.sin(b.tt * 2.1) * 92;
+    else if (b.loai === 'long') { const x = b.tt % XOE.ky > XOE.ky - XOE.dai; if (x && !b.xoe) g.ev.push({t: 'trumXoe', x: b.x, y: b.y}); b.xoe = x; }
+    else if (b.loai === 'cam') {
+      const lop = b.hp > b.max * 2 / 3 ? 0 : b.hp > b.max / 3 ? 1 : 2; if (lop > b.lop) { b.lop = lop; b.tl = 0; g.ev.push({t: 'trumBoc', loai: b.loai, lop, x: b.x, y: b.y}); }
+      const L = LOP[b.lop]; b.r += (L.r - b.r) * Math.min(1, dt * 12); b.tl = (b.tl || 0) + dt; b.x += (W / 2 + Math.sin(b.tl * L.v) * L.bien - b.x) * Math.min(1, dt * 10);
+    }
+  }
+  function vaoTrum(g) { const k = g.w / 3, hp = 12 + 3 * k, loai = TRUM[(k - 1) % TRUM.length]; g.pha = 'trum'; g.trum = {loai, k, x: W / 2, y: 430, r: 92, hp, max: hp, con: NET[loai], con0: NET[loai], tt: 0, lop: 0, xoe: false, vao: 0, nghi: 0, di: 0}; g.ev.push({t: 'trum', k, loai: g.trum.loai}); }
   function danhTrum(g, x0, y0, x1, y1) {
     const b = g.trum; if (!b || b.hp <= 0 || b.vao < 1) return;
     if (cach(b.x, b.y, x0, y0, x1, y1) > b.r) return;
+    if (b.xoe) { if (g.t - (b.tDo || 0) > .25) { b.tDo = g.t; g.ev.push({t: 'trumDo', x: (x0 + x1) / 2, y: (y0 + y1) / 2}); } return; }
     b.di += Math.hypot(x1 - x0, y1 - y0); let n = 0;
-    while (b.di >= 105 && b.hp > 0) { b.di -= 105; b.hp = Math.max(0, b.hp - 1 - .5 * bac(g, 'trum')); n++; g.diem += 10 * lieu(g); g.ev.push({t: 'trumTrung', x: (x0 + x1) / 2, y: (y0 + y1) / 2, goc: Math.atan2(y1 - y0, x1 - x0), hp: b.hp / b.max});
+    while (b.di >= 105 && b.hp > 0) { b.di -= 105; b.hp = Math.max(0, b.hp - 1 - .5 * bac(g, 'trum')); n++; g.diem += 10 * lieu(g); g.ev.push({t: 'trumTrung', x: (x0 + x1) / 2, y: (y0 + y1) / 2, goc: Math.atan2(y1 - y0, x1 - x0), hp: b.hp / b.max, loai: b.loai});
       b.nhat = (b.nhat || 0) + 1; if (b.nhat % 3 === 0 && b.hp > 0 && coGhep(g, 'loitram')) { b.hp = Math.max(0, b.hp - 1); g.diem += 10 * lieu(g); g.ev.push({t: 'set', x0: b.x + 40, y0: b.y + 300, x1: b.x, y1: b.y}); } }
     if (n && b.hp <= 0) {
       g.trumHa++; g.diem += 100 * he(g); const hoi = g.tim < TIM && b.k % 2 === 1; if (hoi) g.tim++;      // hạ trùm thứ 1, 3, 5… mới hồi tim, để tay giỏi không chơi mãi

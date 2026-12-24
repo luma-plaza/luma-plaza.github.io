@@ -116,3 +116,9 @@ html body .cfm .cfmOk{width:100%;min-height:50px;margin-top:4px;border:0!importa
 html body .cfm .cfmOk:active{filter:brightness(.92);transform:scale(.98)}
 html body .cfm .cfmNo{min-height:44px;background:none!important;border:0!important;box-shadow:none!important;color:#cdb98a!important;font-weight:700;font-size:13px;text-decoration:underline;text-decoration-color:rgba(242,187,72,.4);text-underline-offset:5px}
 @media (prefers-reduced-motion:reduce){.cfm,.cfmIn{animation:none}}
+/* loạt lớn cuối đợt: ánh vàng dâng từ đáy · hàng phép nhường chỗ khi quả rơi ngang · thanh trùm lúc thanh long xòe vảy */
+#chop.don{background:linear-gradient(0deg,#ffb84d 0,#ffb84d00 34%)}#chop.don.on{animation:don .75s ease-out}
+@keyframes don{0%{opacity:0}30%{opacity:.6}100%{opacity:0}}
+.slPhep{transition:opacity .18s}.slPhep.nhuong{opacity:.3}
+#trumB.cung i{background:#ff5fa6}
+.slT.to{text-shadow:0 0 3px #1a0d02,0 2px 7px #000d}
