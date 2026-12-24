@@ -49,3 +49,15 @@ html body.phong.dao #can{display:block!important}
 .ng small{display:none;font-size:13px;font-weight:600;color:#fff}.ng.ro small{display:block}.ng.ro{font-size:15px;z-index:3}
 .ng.that{color:#ffd776;font-size:15px;font-weight:800}.ng.that i{width:9px;height:9px;border-radius:50%;background:#58e08a;box-shadow:0 0 7px #58e08a}
 body.phong .ng{display:none}
+/* bản đồ phố */
+#banDo{position:absolute;inset:0;z-index:30;background:linear-gradient(180deg,#604aa0,#96568f 55%,#4a1f52);opacity:0;transition:opacity .2s;touch-action:manipulation}#banDo.on{opacity:1}#banDo[hidden]{display:none}
+#banDo button{position:absolute;border:0!important;background:none!important;box-shadow:none!important;color:#fff8e8;min-width:44px;min-height:44px;padding:0 4px;display:flex;align-items:center;gap:8px;font:800 14px/1.15 "Be Vietnam Pro",system-ui,sans-serif;text-shadow:0 1px 2px #4a1f52,0 0 6px rgba(74,31,82,.8);white-space:nowrap}
+#banDo button:active{transform:scale(.95)}
+#banDo svg{width:26px;height:26px;flex:none;fill:none;stroke:var(--m,#ffe08a);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px #4a1f52)}
+#banDo .dg{right:8px;top:calc(env(safe-area-inset-top,0px) + 8px);width:48px;height:48px;justify-content:center;font-size:30px;font-weight:500;z-index:2}
+#banDo .tam{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 44px);bottom:calc(env(safe-area-inset-bottom,0px) + 116px)}
+#banDo .duong{position:absolute;inset:0;width:100%;height:100%;filter:none}#banDo .duong path{stroke:none}#banDo .duong .lo{fill:#e9c3dc;stroke:#ffb35c;stroke-width:3px;vector-effect:non-scaling-stroke}#banDo .duong .bien{fill:rgba(92,190,214,.45)}#banDo .duong .cau{stroke:#8a5434;stroke-width:16px;vector-effect:non-scaling-stroke;stroke-linecap:butt}
+#banDo .tam button{transform:translateY(-50%)}#banDo .tam svg:not(.duong){width:32px;height:32px}#banDo .tam b{font-size:15px}#banDo .tam .trai{left:2px;right:64%;flex-direction:row-reverse;justify-content:flex-start;text-align:right}#banDo .tam .trai b,#banDo .tam .phai b{white-space:normal}#banDo .tam .phai{left:66%}#banDo .tam .giua[data-id=khachsan],#banDo .tam .giua[data-id=khachsan] b{color:#5a2464!important;text-shadow:none!important}#banDo .tam .giua[data-id=khachsan] svg{stroke:#8a3f7a;filter:none}#banDo .tam .giua{left:50%;transform:translate(-50%,-50%)}#banDo .tam button:active{opacity:.7}
+#banDo .day{position:absolute;width:16px;height:16px;margin:-8px;border-radius:50%;background:#59e08a;border:3px solid #fff;box-shadow:0 0 0 6px rgba(89,224,138,.3);z-index:1}
+#banDo .hang{position:absolute;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;justify-content:space-around}#banDo .hang button{position:static;flex-direction:column;gap:5px;font-size:13px;min-width:72px;min-height:58px;justify-content:center}
+.noi.gan small{display:block}.noi .vaoC{display:none}.noi.gan .vaoC{display:block;color:#ffe08a}

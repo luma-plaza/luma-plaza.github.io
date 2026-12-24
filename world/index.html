@@ -36,12 +36,12 @@
 <script src="kit/vol.js?v=2"></script><script src="kit/sound.js?v=5"></script>
 <script src="kit/guide.js?v=19"></script>
 <script src="kit/ngoai.js?v=2"></script>
-<script>/* Sảnh mặc định là phòng 3D (sanh3d/). Phiên này đang ở sảnh nào thì về đúng sảnh đó (sessionStorage lpSanh: 2d | 3d). Mở game luôn vào 3D; chỉ ở 2D khi người chơi TỰ chọn trong Cài đặt, mục đồ họa (localStorage lpSanh2d); ?tam=1 là sảnh 3D kẹt nên ghé tạm 2D, lần về sau vẫn thử lại 3D. Còn lại chỉ ở 2D khi ?lobby=2d hoặc máy không có WebGL2. lpLobby là dấu của bản cũ (nút 2D ngoài sảnh), bỏ. ?open= và ?chat= đi theo sang Sảnh 3D. Bảng nhúng (?embed=1) không đụng gì tới các dấu này. Từ game về thì chạy hiệu ứng lùi ra khỏi đúng khu. */
+<script>/* Mở app là ra Phố LUMA (pho/). Phiên này đang ở đâu thì về đúng chỗ đó (sessionStorage lpSanh: 2d | 3d | pho; 3d là đang trong khách sạn). Liên kết ?open= ?chat= vào Sảnh 3D; chỉ ở 2D khi người chơi TỰ chọn trong Cài đặt, mục đồ họa (localStorage lpSanh2d); ?tam=1 là sảnh 3D kẹt nên ghé tạm 2D, lần về sau vẫn thử lại 3D. Còn lại chỉ ở 2D khi ?lobby=2d hoặc máy không có WebGL2. lpLobby là dấu của bản cũ (nút 2D ngoài sảnh), bỏ. ?open= và ?chat= đi theo sang Sảnh 3D. Bảng nhúng (?embed=1) không đụng gì tới các dấu này. Từ game về thì chạy hiệu ứng lùi ra khỏi đúng khu. */
 (function(){try{var q=location.search;if(/[?&]embed=1/.test(q))return;var s=sessionStorage,o=s.getItem('lpSanh'),enter=s.getItem('lpEnter');s.removeItem('lpEnter');localStorage.removeItem('lpLobby');
 var tam=/[?&]tam=1/.test(q),chon=!tam&&/[?&](lobby=2d|srv=)/.test(q);if(tam)history.replaceState(history.state,'',location.pathname);
-var two=tam||chon||(o?o==='2d':localStorage.getItem('lpSanh2d')==='1');
+var two=tam||chon||(o?o==='2d':localStorage.getItem('lpSanh2d')==='1'),bang=/[?&](open|chat)=/.test(q);
 if(!two){var c=document.createElement('canvas');two=!c.getContext('webgl2');}
-if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace('sanh3d/index.html'+(/[?&](open|chat)=/.test(q)?q:''));}else if(chon)s.setItem('lpSanh','2d');}catch(e){}})();</script>
+if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace(o==='3d'||bang?'sanh3d/index.html'+(bang?q:''):'pho/index.html');}else if(chon)s.setItem('lpSanh','2d');}catch(e){}})();</script>
 <script src="kit/back.js?v=20"></script>
 </head>
 <body class="v16">
