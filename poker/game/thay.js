@@ -18,23 +18,21 @@
   const usedHere = () => handId != null && ai.last === handId;     // ván này đã dùng AI
   const allowed = () => AI.canUse(ai, Date.now(), handId);
   const quota = () => AI.isVip(ai, Date.now()) ? `<b class="vip">VIP</b> còn ${AI.vipLeftText(ai, Date.now())}` : `Miễn phí hôm nay: <b>${AI.freeLeft(ai, Date.now())}/${AI.FREE_PER_DAY}</b> ván`;
-  // Vàng do phần ví làm: G.gold = { have(): số vàng, spend(n, lý do): true nếu trừ được }. Chưa có thì báo sắp có.
-  // Trừ Vàng và cộng hạn VIP; dùng chung cho bảng AI Tool và Shop Card. Trả về null nếu xong, chuỗi lỗi nếu chưa mua được.
+  // Trừ Chip và cộng hạn VIP; dùng chung cho bảng AI Tool và Shop. Trả về null nếu xong, chuỗi lỗi nếu chưa mua được.
   async function muaVip(p) {
     const srv = G.srvWallet && G.srvWallet.on() ? await G.srvWallet.op('vip', { id: p.id }) : null;
-    if (srv && !srv.offline) { if (!srv.ok) return srv.err || ('Cần ' + p.gold + ' vàng cho VIP ' + p.label); }
-    else if (!G.gold || typeof G.gold.spend !== 'function') return 'Vàng sắp có: chưa mua VIP được.';
-    else if (!G.gold.spend(p.gold, 'AI Tool VIP ' + p.label)) return 'Cần ' + p.gold + ' vàng cho VIP ' + p.label;
+    if (srv && !srv.offline) { if (!srv.ok) return srv.err; }
+    else { const e = LP_ECO.spendChips(G.api.W(), p.chips); if (e) return e; G.api.saveW(); G.api.paintLobby(); }
     AI.buy(ai, Date.now(), p.id); saveAi(); paint(); if (G.L && !$('actions').classList.contains('off')) G.onHeroTurn(G.L);
     return null;
   }
   G.aiTool = { mua: muaVip, con: () => AI.vipLeftText(ai, Date.now()) };
   async function buyVip(id) {
     const p = AI.PLANS.find(x => x.id === id); if (!p) return;
-    const have = G.gold && G.gold.have ? G.gold.have() : 0;
-    if (have >= p.gold && !await LumaConfirm.ask({ kicker: 'AI TOOL VIP', title: 'VIP ' + p.label, lines: ['Dùng AI Tool không giới hạn số ván.'], cost: p.gold, gold: have, okText: 'MUA' })) return;   // thiếu Vàng thì đi tiếp để báo thiếu
+    const have = G.api.W().chips;
+    if (have >= p.chips && !await LumaConfirm.ask({ kicker: 'AI TOOL VIP', title: 'VIP ' + p.label, lines: ['Dùng AI Tool không giới hạn số ván.'], cost: p.chips, gold: have, currency: 'chip', okText: 'MUA' })) return;   // thiếu Chip thì đi tiếp để báo thiếu
     const e = await muaVip(p);
-    if (e) { if (G.needGold) G.needGold(e); else LP.toast(e); return; }
+    if (e) { G.needChip(e); return; }
     S('coin'); LP.toast('Đã mở VIP AI Tool ' + p.label + '.'); tab = 'now'; paint();
   }
   let adv = null, steps = [], tells = [], last = null, tab = 'now';
@@ -176,7 +174,7 @@
     const now = Date.now(), vip = AI.isVip(ai, now); locked = locked || (!vip && !AI.freeLeft(ai, now));
     let h = `<div class="cVip"><div class="cVipT"><b>AI TOOL VIP</b><small>${locked ? `Bạn đã dùng hết ${AI.FREE_PER_DAY} ván miễn phí hôm nay.` : vip ? 'VIP đang bật: dùng AI Tool không giới hạn.' : `Mỗi ngày dùng miễn phí ${AI.FREE_PER_DAY} ván.`}</small></div>`;
     h += '<ul class="cVipL"><li>Gợi ý mỗi lượt: tỉ lệ thắng, mức cần để theo, nên làm gì</li><li>Chấm điểm từng quyết định sau ván</li><li>Sổ tay đối thủ: lối chơi, dấu hiệu từng người</li><li>Không giới hạn số ván</li></ul>';
-    h += '<div class="cPlans">' + AI.PLANS.map(p => `<button data-vip="${p.id}"><span>${p.label}</span><b><i class="gold"></i>${p.gold} vàng</b></button>`).join('') + '</div>';
+    h += '<div class="cPlans">' + AI.PLANS.map(p => `<button data-vip="${p.id}"><span>${p.label}</span><b><i class="chipI"></i>${G.api.fmt(p.chips)}</b></button>`).join('') + '</div>';
     h += `<p class="cNote">${vip ? 'Mua thêm thì cộng dồn vào hạn VIP đang còn.' : `Lượt miễn phí đầy lại mỗi ngày (${AI.FREE_PER_DAY} ván). Bài học luôn miễn phí.`}</p></div>`;
     return h;
   }

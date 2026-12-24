@@ -11,24 +11,23 @@
 
   function gioiThieu(moi) {
     if (!on()) return; let m = null; try { m = JSON.parse(LP.ls.get('lpMe') || 'null'); } catch (e) {}
-    const w = A.W(), x = { t: 'me', c: (m && m.c) || '', k: (m && m.c && m.k) || '', w: [Math.max(0, Math.floor(w.chips) || 0), Math.max(0, Math.floor(w.gold) || 0)] }, s = JSON.stringify(x);
+    const w = A.W(), x = { t: 'me', c: (m && m.c) || '', k: (m && m.c && m.k) || '', w: [Math.max(0, Math.floor(w.chips) || 0), 0] }, s = JSON.stringify(x);
     if (moi || s !== gui) { if (G.onlineGui(x)) gui = s; }
   }
   G.onOnlineOpen = () => gioiThieu(true);
   setInterval(() => gioiThieu(false), 10000);
 
-  const NUT = { no: ['Kết bạn', 'add'], sent: ['Đã gửi lời kết bạn', ''], in: ['Đồng ý kết bạn', 'add'], yes: ['Nhắn riêng', 'chat'] };
-  const HINH = { add: '<path d="M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8c0-3.6 3-6 7-6 1.6 0 3 .4 4.2 1M18 14v6M15 17h6"/>', chat: '<path d="M4 5h16v11H10l-5 4v-4H4z"/>' };
+  const NUT = { no: ['Kết bạn', 'add'], sent: ['Đã gửi lời kết bạn', ''], in: ['Đồng ý kết bạn', 'add'], yes: ['Đã là bạn', ''] };
+  const HINH = { add: '<path d="M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8c0-3.6 3-6 7-6 1.6 0 3 .4 4.2 1M18 14v6M15 17h6"/>' };
   function ve(d) {
     if (card.hidden || ghe < 0) return; const o = card.querySelector('.whoW'), b = card.querySelector('.whoB'); if (!o || !b) return;
-    o.innerHTML = `<span><i class="chipI"></i>${d.w ? fmt(d.w[0]) : '…'}</span><span><i class="goldI"></i>${d.w ? fmt(d.w[1]) : '…'}</span>`;
+    o.innerHTML = `<span><i class="chipI"></i>${d.w ? fmt(d.w[0]) : '…'}</span>`;
     const n = NUT[d.f]; b.innerHTML = '';
     if (!n) return;
     const e = document.createElement('button'); e.type = 'button'; e.className = 'whoN'; e.disabled = !n[1];
     e.innerHTML = (n[1] ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${HINH[n[1]]}</svg>` : '') + `<span>${n[0]}</span>`;
     e.onclick = ev => {
       ev.stopPropagation(); S('tap');
-      if (n[1] === 'chat') { G.closeThrow(); LumaFriendsLive.api.chat(d.c); return; }
       e.disabled = true;
       if (on()) { if (!G.onlineGui({ t: 'friend', seat: G.onlineSeat(ghe) })) e.disabled = false; }
       else { daMoi.add(G.people[ghe].name); LP.toast('Đã gửi lời kết bạn.'); ve(Object.assign({}, d, { f: 'sent' })); }

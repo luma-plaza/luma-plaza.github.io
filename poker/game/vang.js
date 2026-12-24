@@ -1,11 +1,9 @@
-/* LUMA POKER — Vàng (tiền chung của siêu game LUMA Plaza, Sếp chốt 21/12 tối) + đồng bộ ví máy chủ (VAULT).
- * - G.gold = { have(), spend(n, lýDo) }: chỗ nối cho AI Tool VIP (game/thay.js) và các chỗ khác cần trừ vàng.
- * - G.srvWallet: khi đăng nhập Google, ví {chips, gold} được giữ trên máy chủ (Durable Object VAULT).
- *   + Đổi vàng→chip, chip→vàng, mua trang trí, mua VIP đi thẳng qua POST /wallet (máy chủ xác minh).
- *   + Thu nhập chơi offline (bàn bot, nhiệm vụ, két chip, mini-game, điểm danh) báo lên POST /wallet {op:'sync'} có trần mỗi ngày.
+/* LUMA CARD — ví Chip và đồng bộ với máy chủ (VAULT). Card chỉ có Chip; Vàng là của LUMA World (docs/KE-HOACH-TACH-APP.md).
+ * - G.srvWallet: khi đăng nhập Google, số Chip giữ trên máy chủ. Mọi lệnh gửi app:'card', máy chủ chỉ đụng Chip.
+ *   + Mua đồ, bộ, VIP đi thẳng qua POST /wallet. Chip thắng thua ở bàn bot, nhiệm vụ, két chip, mini-game báo lên bằng op 'sync', có trần mỗi ngày.
  *   + Bàn online (game/online.js) dùng chung VAULT qua TableRoom DO.
- * - Bấm số vàng ở sảnh (#lGold) hoặc thiếu vàng (G.needGold) → bảng Vàng. LUMA Plaza là ĐIỀU BẤT NGỜ: chỉ hé lộ trong bảng này.
- */
+ * - Hai khóa lpSharedWallet, lpSrvW dùng chung với World trên cùng máy: chỉ ghi phần chips, giữ nguyên gold đang có.
+ * - G.needChip(lý do, về đâu): bảng "Kiếm thêm Chip" khi thiếu Chip. Bảng Luật chơi cũng ở tệp này. */
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -17,26 +15,26 @@
   const on = () => !!(window.LP && LP.acct && LP.acct.on && LP.acct.on() && LP.cfg && LP.cfg.api);
   const token = () => (LP.acct && LP.acct.info && LP.acct.info.token) || '';
   const offlineStack = () => (G.mode === 'cash' && G.T && G.T.seats && G.T.seats[A.HERO]) ? Math.max(0, G.T.seats[A.HERO].stack | 0) : 0;
-  function getBase() { try { const o = JSON.parse(LP.ls.get(BASE_K) || 'null'); return o && typeof o.chips === 'number' && typeof o.gold === 'number' ? o : null; } catch (e) { return null; } }
-  function setBase(chips, gold) { LP.ls.set(BASE_K, JSON.stringify({ chips: Math.max(0, Math.floor(chips)), gold: Math.max(0, Math.floor(gold)) })); }
-  // Vàng đã đổi từ Chip hôm nay (ngày UTC như máy chủ), dùng chung khóa với bảng Kho Vàng ở Plaza (plaza/plaza.js)
-  const SOLD_K = 'lpDoiChip', utc = () => new Date().toISOString().slice(0, 10);
-  function sold() { try { const o = JSON.parse(LP.ls.get(SOLD_K) || 'null'); return o && o.day === utc() ? Math.max(0, o.n | 0) : 0; } catch (e) { return 0; } }
-  function soldSet(n, day) { if (!day || day === utc()) LP.ls.set(SOLD_K, JSON.stringify({ day: utc(), n: Math.max(sold(), n) })); }
+  const docK = () => { try { return JSON.parse(LP.ls.get(BASE_K) || 'null') || {}; } catch (e) { return {}; } };
+  const getBase = () => { const o = docK(); return typeof o.chips === 'number' ? o : null; };
+  const setBase = chips => LP.ls.set(BASE_K, JSON.stringify(Object.assign(docK(), { chips: Math.max(0, Math.floor(chips)) })));      // giữ mốc Vàng của World
+  const tong = () => W().chips + offlineStack();
+  let luc = null;        // số Chip lúc gửi lệnh: thắng thua trong khi chờ mạng được giữ lại, lượt sau báo tiếp
   function apply(res) {
-    if (!res || typeof res.chips !== 'number' || typeof res.gold !== 'number') return;
-    const ot = offlineStack(), c = Math.max(0, Math.floor(res.chips)), g = Math.max(0, Math.floor(res.gold));
-    W().chips = Math.max(0, c - ot); W().gold = g;
-    setBase(c, g);
-    if (res.cap && typeof res.cap.sellLeft === 'number') soldSet(ECO.SELL_DAY - res.cap.sellLeft, res.cap.day);
+    if (!res || typeof res.chips !== 'number') return;
+    const c = Math.max(0, Math.floor(res.chips)), them = luc === null ? 0 : tong() - luc;
+    W().chips = Math.max(0, c + them - offlineStack());
+    if (them) schedule();
+    setBase(c);
     A.saveW(true); // lưu không gọi ngược lại schedule()
     A.paintLobby();
   }
   async function req(method, body) {
+    luc = tong();
     const r = await fetch(LP.cfg.api + '/wallet', {
       method,
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token() },
-      body: body ? JSON.stringify(body) : undefined
+      body: body ? JSON.stringify(Object.assign({ app: 'card' }, body)) : undefined
     });
     const j = await r.json().catch(() => ({}));
     return { status: r.status, ok: r.ok && j.ok !== false, data: j };
@@ -48,14 +46,14 @@
       const r = await req('GET');
       if (!r.ok || r.status !== 200) return false;
       const d = r.data;
-      if (!d.seeded) {
-        const s = await req('POST', { op: 'sync', seedChips: W().chips + offlineStack(), seedGold: W().gold || 0 });
+      if (!(d.sC || d.seeded)) {
+        const s = await req('POST', { op: 'sync', seedChips: tong() });
         if (s.ok) apply(s.data);
         return s.ok;
       }
-      const b = getBase(), totC = W().chips + offlineStack(), totG = W().gold || 0;
-      if (b && (totC !== b.chips || totG !== b.gold)) {
-        const s = await req('POST', { op: 'sync', dChips: totC - b.chips, dGold: totG - b.gold });
+      const b = getBase();
+      if (b && tong() !== b.chips) {
+        const s = await req('POST', { op: 'sync', dChips: tong() - b.chips });
         if (s.ok) { apply(s.data); warnCap(s.data); }
         return s.ok;
       }
@@ -65,60 +63,39 @@
     finally { busy = false; }
   }
   function warnCap(d) {
-    if (d && d.capped && (d.capped.chips > 0 || d.capped.gold > 0)) LP.toast('Đã đạt trần nhận chip/vàng từ chơi offline hôm nay.');
+    if (d && d.capped && d.capped.chips > 0) LP.toast('Đã đạt trần nhận chip từ chơi offline hôm nay.');
   }
   async function push() {
     clearTimeout(pushT); pushT = 0;
     if (!on() || busy) return false;
     const b = getBase();
     if (!b) return pull();
-    const dChips = (W().chips + offlineStack()) - b.chips, dGold = (W().gold || 0) - b.gold;
-    if (dChips === 0 && dGold === 0) return true;
+    const dChips = tong() - b.chips;
+    if (dChips === 0) return true;
     busy = true;
     try {
-      const r = await req('POST', { op: 'sync', dChips, dGold });
+      const r = await req('POST', { op: 'sync', dChips });
       if (r.ok) { apply(r.data); warnCap(r.data); return true; }
       return false;
     } catch (e) { return false; }
     finally { busy = false; }
   }
   async function op(name, extra) {
-    if (!on()) return { ok: false, offline: true };
+    for (let i = 0; busy && i < 60; i++) await new Promise(r => setTimeout(r, 100));      // lượt đồng bộ trước chưa xong thì đợi
+    if (!on() || !await push() || busy) return { ok: false, offline: true };              // đẩy Chip vừa thắng lên trước, kẻo máy chủ báo thiếu
+    busy = true;
     try {
       const r = await req('POST', Object.assign({ op: name }, extra || {}));
       if (r.data && typeof r.data.chips === 'number') apply(r.data);
       if (r.ok) return { ok: true, data: r.data };
       return { ok: false, err: r.data && r.data.err || 'Không thực hiện được.' };
     } catch (e) { return { ok: false, offline: true }; }
+    finally { busy = false; }
   }
   function schedule() { if (!on()) return; clearTimeout(pushT); pushT = setTimeout(push, 1500); }
-  function clear() { clearTimeout(pushT); pushT = 0; LP.ls.del(BASE_K); }
+  function clear() { clearTimeout(pushT); pushT = 0; const o = docK(); delete o.chips; if (typeof o.gold === 'number') LP.ls.set(BASE_K, JSON.stringify(o)); else LP.ls.del(BASE_K); }
 
   G.srvWallet = { on, token, pull, push, op, apply, schedule, clear };
-
-  // ---------- chuyển cảnh mượt giữa LUMA POKER ↔ LUMA Plaza ----------
-  function plazaUrl(openTab) {
-    return openTab ? '../index.html?open=' + encodeURIComponent(openTab) : '../index.html';
-  }
-  async function goPlaza(openTab, ve) {                              // ve: nơi sẽ về khi bấm Back (kit/back.js); không có thì về thẳng sảnh
-    if (typeof openTab !== 'string') openTab = '';                 // gắn thẳng làm onclick thì tham số là sự kiện bấm
-    if (openTab && window.LumaBang) {                               // Nhiệm vụ, Cài đặt: mở bảng ngay trên Card. Đẩy ví lên trước để bảng không kéo số cũ về
-      A.saveW(true); S('open');
-      if (on()) await Promise.race([push().catch(() => {}), new Promise(r => setTimeout(r, 1500))]);
-      return LumaBang.open(openTab);
-    }
-    if (window.LumaConfirm && !(await LumaConfirm.leave(ve && ve.hoi))) return; // ở bàn thì hỏi và trả chip về ví; ở sảnh thì đi thẳng
-    A.saveW(true);
-    S('open'); LP.buzz('light'); LP.ls.set('lpPlazaSeen', '1');
-    // đã đăng nhập: đẩy chênh lệch ví lên VAULT trước khi rời (tối đa 2,5 giây), nếu không Plaza kéo ví cũ về và mất phần vừa thắng
-    const sent = on() ? Promise.race([push().catch(() => {}), new Promise(r => setTimeout(r, 2500))]) : null;
-    if (ve && ve.url) LumaBack.lui = true;
-    LumaScene.go(ve && ve.url || plazaUrl(openTab), { wait: sent });     // màn lá bài phủ trong lúc chờ (kit/scene.js)
-  }
-  G.goPlaza = goPlaza;
-  if ($('backPlaza')) $('backPlaza').onclick = () => LumaBack.back();
-  if ($('lGoPlaza')) $('lGoPlaza').onclick = () => goPlaza();
-  if ($('setGoPlaza')) $('setGoPlaza').onclick = () => { LP.close('settings'); goPlaza('settings'); };
 
   // ---------- bảng Luật chơi Poker (nút #evRules trên sảnh) ----------
   const RL_HANDS = [
@@ -144,8 +121,8 @@
     if (tab === 'modes') {
       b.innerHTML = `<div class="rlCard"><b>Hold'em (Bàn thường)</b><p>Chọn phòng theo mức cược (SB/BB), mua vào 40–100 BB từ ví chip. Rời bàn nhận lại toàn bộ chip đang có trên bàn.</p></div>
         <div class="rlCard"><b>Sit &amp; Go (Giải nhanh)</b><p>2–9 người, đóng phí 1 lần để nhận 1.500 chip giải. Blind tăng dần, ai hết chip bị loại. 2–3 người nhất ăn hết; 4–6 người chia 65/35%; 7–9 người chia 50/30/20%.</p></div>
-        <div class="rlCard"><b>Mời người chơi &amp; Mời bạn bè</b><p>Vào phòng là được xếp vào một bàn đang chơi. Chạm vào bất kỳ ghế trống nào để mời thêm người chơi hoặc lấy mã 6 chữ / mời thẳng từ danh sách <b>Bạn bè Plaza</b>.</p></div>
-        <div class="rlCard"><b>AI Tool &amp; Kiếm Vàng</b><p>Bật <b>AI Tool</b> trong bàn để xem tỉ lệ thắng, pot odds và chấm lại từng quyết định (miễn phí 10 ván/ngày). Chơi và làm <b>Nhiệm vụ Card</b> để nhận cả Chip lẫn <b>Vàng</b> dùng chung toàn LUMA Plaza.</p></div>`;
+        <div class="rlCard"><b>Mời người chơi &amp; Mời bạn bè</b><p>Vào phòng là được xếp vào một bàn đang chơi. Chạm vào bất kỳ ghế trống nào để mời thêm người chơi hoặc lấy mã 6 chữ / mời thẳng từ danh sách <b>Bạn bè</b>.</p></div>
+        <div class="rlCard"><b>AI Tool &amp; Kiếm Chip</b><p>Bật <b>AI Tool</b> trong bàn để xem tỉ lệ thắng, pot odds và chấm lại từng quyết định (miễn phí 10 ván/ngày). Làm <b>Nhiệm vụ</b>, điểm danh, mở két chip để có thêm Chip. Chip ảo, không mua bằng tiền thật, không đổi ra tiền hay quà.</p></div>`;
       return;
     }
     b.innerHTML = `<div class="rlCard"><b>Mục tiêu Texas Hold'em</b><p>Mỗi người nhận <b>2 lá bài riêng</b> (chỉ mình thấy), kết hợp với <b>5 lá bài chung</b> giữa bàn để ghép ra bộ <b>5 lá mạnh nhất</b> — hoặc tố khiến đối thủ bỏ bài để thắng pot.</p></div>
@@ -172,84 +149,27 @@
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') push(); });
   setTimeout(() => { if (on()) pull(); }, 1500);
 
-  G.gold = {
-    have: () => W().gold || 0,
-    spend(n, why) { const e = ECO.spendGold(W(), n); if (e) return false; A.saveW(); A.paintLobby(); return true; }
-  };
-
-  let veMon = null;      // bảng Vàng mở vì thiếu Vàng khi mua: đóng lại thì về đúng món đang xem
-  function open(reason) {
-    if ($('goldP')) $('goldP').remove(); else veMon = null;
-    const w = W();
-    const packs = ECO.EXCHANGE.map(x => `<button class="gx${w.gold >= x.gold ? '' : ' poor'}" data-x="${x.id}"><span><i class="goldI"></i>${x.gold}</span><em>→</em><b><i class="chipI"></i>${fmt(x.chips)}</b></button>`).join('');
-    const left = Math.max(0, ECO.SELL_DAY - sold());
-    const sells = ECO.SELL.map(x => `<button class="gx${w.chips >= x.chips && left >= x.gold ? '' : ' poor'}" data-sell="${x.id}"><span><i class="chipI"></i>${fmt(x.chips)}</span><em>→</em><b><i class="goldI"></i>${x.gold}</b></button>`).join('');
-    const p = A.panel(`<button class="px" id="gpX" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>
-      <h2><i class="goldI big"></i> Vàng</h2>
-      ${reason ? `<p class="gwhy">${A.esc(reason)}</p>` : ''}
-      <div class="gbal"><i class="goldI"></i><b>${fmt(w.gold || 0)}</b><small>vàng</small></div>
-      <p class="gsub">Vàng dùng mua đồ trang trí, AI Tool VIP, hoặc đổi ra chip.</p>
-      <h3>Đổi vàng ra chip</h3><div class="gxs">${packs}</div>
-      <h3>Đổi chip ra vàng</h3><p class="gsub">Phí 10%, hôm nay còn đổi được ${left} vàng</p><div class="gxs">${sells}</div>
-      <h3>Kiếm thêm vàng</h3>
-      <div class="gway"><i class="goldI"></i><div><b>Nhiệm vụ &amp; Thành tích Poker</b><small>Chơi ván, thắng pot và vào top Sit &amp; Go để nhận thêm vàng ngay trong Poker</small></div></div>
-      <button class="gway plaza" id="gpPlaza"><i class="plz"></i><div><b>Ra sảnh LUMA Plaza</b><small>Điểm danh 7 ngày, đăng nhập Google &amp; khám phá các game khác</small></div></button>`);
-    p.id = 'goldP'; p.classList.add('goldP'); S('open');
-    $('gpX').onclick = () => { p.remove(); S('tap'); const ve = veMon; veMon = null; if (ve) ve(); };
-    p.querySelectorAll('[data-x]').forEach(b => b.onclick = async () => {
-      const id = b.dataset.x, x = ECO.EXCHANGE.find(e => e.id === id);
-      if (on()) {
-        b.disabled = true;
-        const r = await op('exchange', { id });
-        if (!r.offline) {
-          if (!r.ok) { b.disabled = false; LP.toast(r.err); return; }
-          S('coin'); LP.buzz('mid'); if (window.FX && FX.coins) FX.coins(225, 450, 20);
-          LP.toast(`Đã đổi ${x.gold} vàng → ${fmt(x.chips)} chip`); open(); return;
-        }
-        b.disabled = false;
-      }
-      const e = ECO.exchange(W(), id);
-      if (e) { LP.toast(e); return; }
-      A.saveW(); S('coin'); LP.buzz('mid'); if (window.FX && FX.coins) FX.coins(225, 450, 20);
-      LP.toast(`Đã đổi ${x.gold} vàng → ${fmt(x.chips)} chip`); A.paintLobby(); open();
-    });
-    p.querySelectorAll('[data-sell]').forEach(b => b.onclick = async () => {
-      const x = ECO.SELL.find(e => e.id === b.dataset.sell), thu = ECO.sellChips({ chips: W().chips, gold: 0 }, x.id, sold());
-      if (thu) { LP.toast(thu); return; }                                    // thiếu chip (không tính chip trên bàn) hoặc hết lượt hôm nay
-      if (!await LumaConfirm.ask({ kicker: 'ĐỔI CHIP → VÀNG', title: `+${x.gold} Vàng`, lines: ['Đã gồm phí 10%.'], cost: x.chips, gold: W().chips, currency: 'chip', okText: 'ĐỔI NGAY' })) return;
-      b.disabled = true;
-      if (on()) {                                                            // đã đăng nhập: chỉ máy chủ được đổi, mất mạng thì thôi. Đẩy phần vừa thắng lên trước kẻo bị số máy chủ đè
-        const r = await push() ? await op('sell', { id: x.id }) : { offline: true };
-        b.disabled = false;
-        if (!r.ok) { LP.toast(r.offline ? 'Chưa nối được máy chủ.' : r.err); if (!r.offline && p.isConnected) open(); return; }
-      } else {
-        const e = ECO.sellChips(W(), x.id, sold());
-        b.disabled = false;
-        if (e) { LP.toast(e); return; }
-        soldSet(sold() + x.gold); A.saveW(); A.paintLobby();
-      }
-      S('coin'); LP.buzz('mid'); if (window.FX && FX.coins) FX.coins(225, 450, 20);
-      LP.toast(`Đã đổi ${fmt(x.chips)} chip → ${x.gold} vàng`); if (p.isConnected) open();
-    });
-    $('gpPlaza').onclick = goPlaza;
+  let veMon = null;      // bảng mở vì thiếu Chip khi mua: đóng lại thì về đúng món đang xem
+  function kiem(reason) {
+    if ($('chipP')) $('chipP').remove(); else veMon = null;
+    const w = W(), nay = A.today(), left = ECO.chestLeft(w, Date.now()), nv = G.nvReady ? G.nvReady() : 0;
+    const DUONG = [
+      ['chest', 'chest', 'Két chip', left ? 'Mở lại sau ' + Math.ceil(left / 60000) + ' phút' : 'Mở được ngay', !left, () => $('evChest').click()],
+      ['check', 'calendar', 'Điểm danh', w.login.day === nay ? 'Hôm nay đã nhận' : 'Quà hôm nay đang chờ', w.login.day !== nay, () => G.showCheckin()],
+      ['quest', 'scroll', 'Nhiệm vụ', nv ? nv + ' việc chờ nhận' : 'Việc ngày và thành tích', nv > 0, () => document.querySelector('#ltabs [data-pg=Quest]').click()],
+      ['scen', 'gift', 'Tình huống', 'Trả lời 5 câu mỗi ngày', false, () => $('evEvent').click()]];
+    const p = A.panel(`<button class="px" id="cpX" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>
+      <h2>Kiếm thêm Chip</h2>${reason ? `<p class="cpWhy">${A.esc(reason)}</p>` : ''}
+      <div class="cpBal"><i class="chipI"></i><b data-noi18n>${w.chips.toLocaleString()}</b></div>
+      ${DUONG.map((d, i) => `<button type="button" class="cpDuong${d[4] ? ' co' : ''}" data-i="${i}"><i style="background-image:url(img/i6-${d[1]}.webp)"></i><span><b>${d[2]}</b><small>${d[3]}</small></span><em aria-hidden="true">›</em></button>`).join('')}
+      <p class="cpNote">Chip ảo, chỉ để chơi. Không bán, không đổi ra tiền.</p>`);
+    p.id = 'chipP'; S('open');
+    const dong = () => { p.remove(); const ve = veMon; veMon = null; return ve; };
+    $('cpX').onclick = () => { S('tap'); const ve = dong(); if (ve) ve(); };
+    p.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { dong(); DUONG[+b.dataset.i][5](); });
   }
-  // hé lộ LUMA Plaza (bản đầu: giới thiệu, các game khác sắp mở)
-  function plaza(p) {
-    S('rare'); LP.buzz('mid');
-    p.innerHTML = `<button class="px" id="gpX2" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>
-      <div class="plzHead"><small>Bạn vừa tìm ra</small><h2>LUMA PLAZA</h2></div>
-      <p class="gsub">Bàn poker này chỉ là một góc nhỏ. Bước ra ngoài là cả một khu vui chơi: nông trại, đấu trường, phiêu lưu… Mỗi nơi đều kiếm được <b>vàng</b>, và vàng mang về đây đổi ra chip.</p>
-      <div class="plzGrid"><div><b>Poker</b><small>Bạn đang ở đây</small></div><div class="soon"><b>Nông trại</b><small>Sắp mở</small></div><div class="soon"><b>Đấu trường</b><small>Sắp mở</small></div><div class="soon"><b>Phiêu lưu</b><small>Sắp mở</small></div></div>
-      <p class="gsub">Cửa vào LUMA Plaza sắp mở. Giữ bí mật nhé!</p>
-      <div class="btns"><button class="gold" id="gpBack">Về bảng Vàng</button></div>`;
-    LP.ls.set('lpPlazaSeen', '1');
-    $('gpX2').onclick = () => { p.remove(); S('tap'); };
-    $('gpBack').onclick = () => { S('tap'); open(); };
-  }
-  G.openGold = open;
-  // thiếu vàng ở đâu đó (mua trang trí, VIP): mở bảng với lý do
-  G.needGold = (msg, ve) => { open((msg || 'Không đủ vàng') + '. Xem cách kiếm thêm bên dưới.'); veMon = ve || null; };
-  $('lGold').onclick = e => { e.stopPropagation(); S('tap'); open(); };
+  G.kiemChip = kiem;
+  G.needChip = (msg, ve) => { kiem(msg); veMon = ve || null; };
 
   // ví cũ có Ngọc: báo một lần đã đổi sang chip
   setTimeout(() => {

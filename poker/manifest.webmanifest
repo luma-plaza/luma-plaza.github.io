@@ -1,7 +1,7 @@
 {
   "name": "LUMA CARD",
   "short_name": "LUMA CARD",
-  "description": "Poker Texas Hold'em màn dọc, chơi offline với bot. Chip ảo, không nạp tiền.",
+  "description": "Poker Texas Hold'em màn dọc, chơi được khi không có mạng. Chip ảo, không nạp tiền, không đổi thưởng. Dành cho người từ 18 tuổi.",
   "lang": "vi",
   "start_url": "./?src=app",
   "scope": "./",

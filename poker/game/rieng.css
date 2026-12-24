@@ -1,0 +1,53 @@
+/* LUMA CARD — trang Nhiệm vụ, bảng Kiếm thêm Chip, khung ảnh trong Shop, đầu sảnh (game/rieng.js, vang.js, shop.js) */
+#plazaBar{justify-content:center}
+#nvBox{padding:2px 16px 20px}
+html body #stage #lobby>#pgQuest{bottom:88px;-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 18px),transparent)}
+#nvBox h3{margin:20px 0 4px;font:700 var(--t3)/1.3 var(--font);color:var(--gold-1)}
+#nvBox h3:first-child{margin-top:6px}
+#nvBox h3 small{font:600 var(--t1)/1 var(--font);color:var(--gray-3);margin-left:6px}
+.nvH{display:flex;align-items:center;gap:14px;min-height:58px;padding:6px 0}
+.nvT{flex:1;min-width:0}
+.nvT b{display:block;font:600 var(--t2)/1.35 var(--font);color:#fff3d6}
+.nvB{height:4px;margin-top:8px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}
+.nvB i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,var(--gold-3),var(--gold-1))}
+.nvP{flex:none;width:84px;display:flex;flex-direction:column;align-items:flex-end;gap:5px;text-align:right}
+.nvP span{display:flex;align-items:center;gap:5px;font:700 var(--t2)/1 var(--font);color:#fff}
+.nvP .chipI,.cpBal .chipI,.nvAll .chipI{width:17px;height:17px;flex:none;background:var(--chipimg,url(../../img/chip.webp)) center/contain no-repeat;box-shadow:none}
+.nvP em{font:600 var(--t1)/1.2 var(--font);font-style:normal;color:var(--gray-3)}
+#stage .nvP button{min-width:64px;min-height:44px;margin:-8px 0 -10px;padding:0;border:0;background:none;box-shadow:none;text-align:right;font:800 var(--t3)/1 var(--font);color:var(--gold-1)}
+.nvH.roi{opacity:.5}
+.nvH.roi .nvB{display:none}
+.nvAll{display:flex;justify-content:center;padding:4px 0 8px}
+.nvAll button{display:inline-flex;align-items:center;gap:7px;min-height:48px;padding:0 26px}
+#chipP{padding-bottom:18px}
+.cpWhy{margin:0 0 8px;text-align:center;font:600 var(--t2)/1.4 var(--font);color:#fff3d6}
+.cpBal{display:flex;justify-content:center;align-items:center;gap:8px;margin:2px 0 12px;font:800 var(--t5)/1 var(--font);color:#ffe39a}
+.cpBal .chipI{width:26px;height:26px}
+#stage #chipP .cpDuong{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:6px 2px;border:0;background:none;box-shadow:none;text-align:left}
+.cpDuong>i{flex:none;width:44px;height:44px;background:center/contain no-repeat}
+.cpDuong span{flex:1;min-width:0}
+.cpDuong b{display:block;font:700 var(--t3)/1.3 var(--font);color:#fff3d6}
+.cpDuong small{display:block;margin-top:2px;font:500 var(--t1)/1.35 var(--font);color:var(--gray-3)}
+.cpDuong.co small{color:var(--gold-1)}
+.cpDuong em{font:700 var(--t4)/1 var(--font);font-style:normal;color:var(--gold-1)}
+.cpNote{margin:10px 0 0;text-align:center;font:500 var(--t1)/1.4 var(--font);color:var(--gray-3)}
+.sa.khung{position:relative;display:block;width:72px;height:72px;border-radius:50%}
+.sa.khung b{position:absolute;inset:0;border-radius:50%;background:center/cover}
+.sa.khung img{position:absolute;left:50%;top:50%;width:138%;height:138%;max-width:none;transform:translate(-50%,-50%);object-fit:contain}
+.setLk{display:flex;justify-content:center;flex-wrap:wrap;gap:0 18px;margin-top:6px}
+.modal .box .setLk button,.modal .box .setLk a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;border:0;background:none;box-shadow:none;font:700 var(--t2)/1 var(--font);color:var(--gold-1);text-decoration:none}
+/* nền trang Nhiệm vụ: cùng cảnh sảnh, tối đi cho dễ đọc */
+body.onQuest #lobby::before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(10,4,20,.62),rgba(10,4,20,.88) 26%,rgba(8,3,16,.94))}
+html body #stage #chipP>.px:not(#_):not(#__){position:absolute;left:auto!important;right:8px!important;top:8px!important;width:44px!important;height:44px!important}
+html body #stage #chipP .cpDuong:not(#_):not(#__):not(#___),html body #stage .nvP button:not(#_):not(#__),html body .modal .box .setLk :is(button,a):not(#_):not(#__):not(#___){background:none!important;box-shadow:none!important;border:0!important}
+#stage #chipP .cpDuong{text-transform:none;letter-spacing:0}
+/* điểm danh: bảy dòng chữ nổi, không ô khung, không cô chào che dòng */
+body.v16.hasHost #checkin .cbox{padding-left:22px!important;text-align:center}
+body.v16.hasHost #checkin .cbox::before{display:none}
+#stage .ci{gap:14px;min-height:46px;padding:0 10px;border-radius:0;background:none;box-shadow:none;opacity:1}
+#stage .ci .cd{width:74px;font:600 var(--t3)/1 var(--font)}
+#stage .ci b{font:700 var(--t4)/1 var(--font)}
+#stage .ci em{position:static;transform:none;width:auto;height:auto;background:none;box-shadow:none;font:700 var(--t4)/1 var(--font);font-style:normal;color:var(--gold-1)}
+#stage .ci.done{opacity:.55}
+#stage .ci.now{transform:none;background:linear-gradient(90deg,transparent,rgba(var(--gold-3-rgb),.26) 30%,rgba(var(--gold-3-rgb),.26) 70%,transparent);box-shadow:none}
+#stage .cbox .ox{width:44px!important;height:44px!important;right:6px!important;top:6px!important}

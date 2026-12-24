@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Bàn Card, chống bấm nhầm (docs/KE-HOACH-CARD-2.md, Đợt 0 và 1), chạm thật trong Chrome:
    nút vừa hiện chưa nhận chạm, ALL-IN phải nhấn giữ, bấm loạn không ra all-in, ô "Theo" tự hủy khi giá đổi, POT khớp lõi luật.
-   Chạy: node tools/thu-ban-card.js [thư-mục-ảnh] [360|390|412]   (LOAN=1000 số lần bấm loạn, VAN=6 số ván đối chiếu POT) */
+   Chạy: node tools/thu-ban-card.js [thư-mục-ảnh] [360|390|412]   (không ghi cỡ: ba cỡ chạy cùng lúc, chia nhau số lần bấm loạn; LOAN=1000 số lần bấm loạn, VAN=6 số ván đối chiếu POT) */
 const { spawn } = require('child_process'), fs = require('fs'), path = require('path'), http = require('http');
 const GOC = path.join(__dirname, '..'), P = 13100 + Math.floor(Math.random() * 200) * 2, nghi = ms => new Promise(r => setTimeout(r, ms));
 const ANH = process.argv[2] || '', RONG = +process.argv[3] || 390, CAO = { 360: 640, 390: 844, 412: 915 }[RONG], LOAN = +process.env.LOAN || 1000, VAN = +process.env.VAN || 6;
@@ -10,7 +10,8 @@ const KIEU = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 
 let hong = 0; const ok = (c, t, x) => { if (!c) hong++; console.log((c ? 'ok   ' : 'HỎNG ') + t + (c || x === undefined ? '' : ' | ' + JSON.stringify(x))); };
 const sv = http.createServer((q, r) => { const p = path.join(GOC, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { 'content-type': KIEU[p.split('.').pop()] || 'application/octet-stream', 'cache-control': 'no-store' }); r.end(fs.readFileSync(p)); }).listen(P + 1, '127.0.0.1');
-(async () => {
+if (!process.argv[3]) { sv.close(); Promise.all([360, 390, 412].map(c => new Promise(r => { let o = ''; const p = spawn(process.execPath, [__filename, ANH, String(c)], { env: { ...process.env, LOAN: String(Math.ceil(LOAN / 3)), VAN: String(Math.max(2, Math.ceil(VAN / 3))) } }); p.stdout.on('data', d => o += d); p.stderr.on('data', d => o += d); p.on('exit', m => { console.log('== cỡ ' + c + '\n' + o); r(m); }); }))).then(m => process.exit(m.some(Boolean) ? 1 : 0)); }
+else (async () => {
   const ch = spawn(CHROME, [...require('./cua-so.js')(), '--mute-audio', '--remote-debugging-port=' + P, '--user-data-dir=' + require('./cua-so.js').dir('lpban-'), '--no-first-run', 'about:blank'], { stdio: 'ignore' });
   try {
     let t; for (let i = 0; i < 100 && !t; i++) { await nghi(200); try { t = (await (await fetch('http://127.0.0.1:' + P + '/json')).json()).find(x => x.type === 'page'); } catch (e) {} }
@@ -81,8 +82,8 @@ const sv = http.createServer((q, r) => { const p = path.join(GOC, decodeURICompo
     const di = await js(`__di.slice(${n})`); ok((di.length > 0 || LOAN < 500) && !di.some(d => d.kind === 'allin'), `bấm loạn ${LOAN} lần, ${di.length} nước đi, không all-in`, di.filter(d => d.kind === 'allin'));
 
     // 6. nhiệm vụ xong trong bàn
-    const nv = await js(`(()=>{const v=LumaQuests.view,cu=G.doneQuests();LumaQuests.view=function(){const r=v.apply(this,arguments);r.daily=[{id:'zz',t:'Việc thử',done:true,claimed:false}].concat(r.daily);return r};G.questPop(cu);LumaQuests.view=v;return 1})()`) && await (async () => { let t = ''; for (let i = 0; i < 80 && !/Việc thử/.test(t); i++) { await nghi(100); t = await js(`document.getElementById('bNhe').textContent+' '+document.getElementById('toast').textContent`); } return t; })();
-    ok(/Việc thử/.test(nv), 'xong nhiệm vụ trong bàn thì báo', nv);
+    const nv = await js(`(()=>{const W=G.api.W(),cu=G.doneQuests();W.side.prog['a-hands100']=100;G.questPop(cu);return 1})()`) && await (async () => { let t = ''; for (let i = 0; i < 80 && !/Xong (\d+ )?nhiệm vụ/.test(t); i++) { await nghi(100); t = await js(`document.getElementById('bNhe').textContent+' '+document.getElementById('toast').textContent`); } return t; })();
+    ok(/Xong (\d+ )?nhiệm vụ/.test(nv), 'xong nhiệm vụ trong bàn thì báo', nv);
   } catch (e) { ok(false, e.stack); }
   ch.kill(); sv.close(); console.log(hong ? 'HỎNG ' + hong : 'ĐẠT'); setTimeout(() => process.exit(hong ? 1 : 0), 300);
 })();

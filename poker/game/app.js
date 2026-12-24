@@ -1084,7 +1084,7 @@
     box.classList.remove('on'); box.hidden = true; if (G.quit || !G.tut) return;
     if (!last) return startTut(T.idx + 1);
     try { LP.ls.set(TUT_KEY, '1'); } catch (e) {}
-    S('levelup'); LP.toast('Xong 4 bài hướng dẫn! Nhận thưởng ở Nhiệm vụ trong Plaza.', 3600); toLobby();
+    S('levelup'); LP.toast('Xong 4 bài hướng dẫn! ', 3600); toLobby();
   }
   G.startTut = startTut;
   G.thoatHoc = () => { const lui = G.hocTuLuat; G.hocTuLuat = false; toLobby(); if (lui) LP.open('rulesModal'); return true; };      // Back lúc đang học: về Luật chơi nếu mở từ đó
@@ -1294,7 +1294,7 @@
   // ---------- màn hình ----------
   function show(name) { $('lobby').hidden = name !== 'lobby'; $('table').hidden = name !== 'table'; document.body.classList.toggle('atTable', name === 'table'); }
   function toLobby() {
-    G.luotSanh = 0;   // mỗi lần vào sảnh tối đa một bảng tự bật
+    G.luotSanh = 0; G.vaoSanh = Date.now();   // mỗi lần vào sảnh tối đa một bảng tự bật
     if (G.T && G.mode !== 'online' && G.people) G.people.forEach((q, i) => { if (q && q.ng && i !== HERO) NG.regNote(REGS(), q.ng, Date.now(), q.hh, q.beef, [q.thang || 0, q.thua || 0]); }); saveRegs();
     G.tut = null; document.body.classList.remove('tut'); $('tutBox').hidden = true; $('handEnd').hidden = true; G.quit = true; G.tipQ = 0; if (G.closeThrow) G.closeThrow(); if (G.mode === 'online' && G.onlineClose) G.onlineClose(); show('lobby'); document.querySelectorAll('.panel').forEach(p => p.remove()); $('actions').classList.add('off'); closeRaise();
     G.mood = 'menu'; LP.music.set('menu'); paintLobby();
@@ -1320,7 +1320,6 @@
 
   function paintLobby() {
     if (!window.__lpChipHold) $('lChips').textContent = fmt(W.chips); 
-    { const g = W.gold || 0; if (window.__lpGoldSeen != null && g > window.__lpGoldSeen && window.LumaGold) { const d = g - window.__lpGoldSeen; window.__lpGoldSeen = g; LumaGold.gain(d, { to: g }); } window.__lpGoldSeen = g; }
     const tile = (tab, list) => list.map((r, k) => {
       const need = tab === 'cash' ? r.buyMin : r.fee, lock = W.chips < need;
       if (tab === 'greed') {
@@ -1335,8 +1334,7 @@
     document.querySelectorAll('#rooms .room,#roomsS .room').forEach(b => b.onclick = () => { LP.ac(); const t = b.dataset.t, r = (t === 'cash' ? MD.CASH : MD.SNG)[+b.dataset.k]; if (t === 'cash' && G.buyIn) G.buyIn(r); else startSession(t, r); });
     document.querySelectorAll('#roomsG .room').forEach(b => b.onclick = () => muaVe(MD.GREED[+b.dataset.k]));
     $('bailB').hidden = W.chips >= ECO.BAIL.below;
-    const ready = window.LumaQuests ? LumaQuests.ready(localStorage, LumaQuests.localDay()) > 0 : false;   // nhiệm vụ nay nằm ở Plaza chung
-    G.questReady = ready; if (G.onLobby) G.onLobby();
+    if (G.onLobby) G.onLobby();
   }
   async function muaVe(r) {
       LP.ac();
@@ -1347,8 +1345,7 @@
       saveW(); S('coin'); startGreed(r);
   }
   $('bailB').onclick = () => { const e = ECO.bailout(W, today(), Date.now()); if (e) LP.toast(e); else { saveW(); S('coin'); LP.toast('Nhận ' + fmt(ECO.BAIL.amount) + ' chip cứu trợ.'); } paintLobby(); };
-  $('lFb').onclick = () => LP.openFeedback();
-  G.openQuests = () => G.goPlaza('quests');   // Nhiệm vụ chung mọi game nằm ở Plaza
+  $('lFb').onclick = () => LP.openFeedback(); $('setFb').onclick = () => { LP.close('settings'); LP.openFeedback(); };
 
   // ---------- khởi động ----------
   function fit() { const bh = window.PWA ? PWA.barH() : 0; document.documentElement.style.setProperty('--barH', bh + 'px'); const w = innerWidth, h = (window.LumaCao ? LumaCao() : innerHeight) - bh; let k = w / 450, H = h / k; if (H < 800) { k = h / 800; H = 800; } if (H > 1060) H = 1060;   // khung điện thoại dọc: rộng 450, cao 800–1060 theo màn; dưới 900 thì bàn dồn các hàng ghế (fy)
@@ -1372,7 +1369,6 @@
     congTac('oBB', 'lpTheoBB', v => { G.theoBB = v; if (G.T && G.disp && !$('table').hidden) { G.disp.stack.forEach((_, i) => { if (G.T.seats[i]) setStack(i); if (G.disp.bet[i]) setBet(i); }); setPot(); if (G.L && heroResolve) paintQuick(G.L); } });
     const files = {}; SFX_NAMES.forEach(n => { files[n] = [0, 1].map(k => `audio/sfx-${n}-${k}.mp3`); });
     LP.cfg.synth = SYN;
-    // Điểm danh 7 ngày đã chuyển ra LUMA Plaza (tránh trùng lặp 2 nơi); ở đây chỉ còn rank tuần (game/rank.js)
     paintLobby(); show('lobby');
     // ảnh: có thì dùng
     const bg = await probe('bg', 'img/bg-casino.webp') || await probe('bg', 'img/bg-casino.png');

@@ -1,5 +1,5 @@
 /* LUMA POKER — phần thêm sau M1 (học tính năng từ game mẫu, hình và chữ của LUMA):
- * sảnh 5 thẻ dưới đáy, hàng sự kiện (két chip, máy xèng, xếp hạng, nhiệm vụ), cửa hàng (trang trí bằng Vàng, đồ ném bằng chip), xếp hạng tuần,
+ * sảnh 5 thẻ dưới đáy, hàng sự kiện (két chip, máy xèng, xếp hạng, nhiệm vụ), cửa hàng, xếp hạng tuần,
  * mini-game máy xèng (sảnh + trong bàn), hộp mua vào (tự mua thêm / tự bù), người chia bài nói + tip, bảng "xong nhiệm vụ" trong bàn.
  * Luật tiền nằm trong core/economy.js (đã test). File này chỉ vẽ và gọi. */
 (function () {
@@ -13,11 +13,10 @@
   // ---------- sảnh: thẻ dưới đáy ----------
   let page = 'Home';
   function go(pg) {
-    if (pg === 'Quest') { G.openQuests(); return; }
     if (pg === 'Set') { LP.openSettings(); return; }
-    G.miniTu = ''; page = pg; ['Home', 'Shop', 'Rank', 'Mini'].forEach(p => { $('pg' + p).hidden = p !== pg; }); document.body.classList.toggle('onShop', pg === 'Shop'); document.body.classList.toggle('onRank', pg === 'Rank');
+    G.miniTu = ''; page = pg; ['Home', 'Shop', 'Quest', 'Rank', 'Mini'].forEach(p => { $('pg' + p).hidden = p !== pg; }); document.body.classList.toggle('onShop', pg === 'Shop'); document.body.classList.toggle('onRank', pg === 'Rank'); document.body.classList.toggle('onQuest', pg === 'Quest');
     document.querySelectorAll('#ltabs button').forEach(b => b.classList.toggle('on', b.dataset.pg === pg));
-    if (pg === 'Shop') paintShop(); if (pg === 'Rank') { G.rank.open(); G.rank.soon(200); } if (pg === 'Mini') paintMini();
+    if (pg === 'Shop') paintShop(); if (pg === 'Rank') { G.rank.open(); G.rank.soon(200); } if (pg === 'Mini') paintMini(); if (pg === 'Quest') G.paintQuest();
     S('tap');
   }
   document.querySelectorAll('#ltabs button').forEach(b => b.onclick = () => go(b.dataset.pg));
@@ -73,8 +72,8 @@
   }
   $('evSlot').onclick = () => openSlot();
   $('evRank').onclick = () => go('Rank');
-  $('evQuest').onclick = () => G.openQuests();
-  $('evCheck').onclick = () => G.showCheckin(null);
+  $('evQuest').onclick = () => go('Quest');
+  $('evCheck').onclick = () => G.showCheckin();
   $('evEvent').onclick = () => { LP.open('events'); A.S && A.S('open'); };
   $('evtX').onclick = () => LP.close('events');
   $('events').addEventListener('click', e => { if (e.target.id === 'events') LP.close('events'); });
@@ -89,9 +88,6 @@
     const w = W(), now = Date.now(), left = ECO.chestLeft(w, now);
     $('evChestT').textContent = left ? mmss(left) : 'Mở!'; $('evChest').classList.toggle('ready', !left);
     const fr = ECO.slotFree(w, A.today()); $('evSlotT').textContent = fr ? fr + ' lượt free' : 'Chơi'; $('evSlot').classList.toggle('ready', fr > 0);
-    { const l = w.login || {}; $('evCheckT').textContent = 'Ngày ' + Math.min(7, l.streak || 1) + '/7'; }
-    { const n = window.LumaQuests ? LumaQuests.ready(localStorage, LumaQuests.localDay()) : 0; $('evQuestT').textContent = n ? n + ' chờ nhận' : 'Ở Plaza'; } $('evQuest').classList.toggle('ready', !!G.questReady);
-    document.querySelector('#ltabs [data-pg="Quest"]').classList.toggle('dot', !!G.questReady);
     const av = $('lAv'); A.avatarStyle(av, { art: A.heroArt(), name: A.heroName(), ci: 0 }); $('lName').textContent = A.heroName(); G.rank.lobby();
     if (!$('lTip').textContent) nextTip();
   };
@@ -251,15 +247,6 @@
     $('dealer').classList.remove('tipGlow', 'g1', 'g2', 'g3'); void $('dealer').offsetWidth; $('dealer').classList.add('tipGlow', 'g' + m);
   };
   document.addEventListener('click', e => { if (!tipBox.hidden && !e.target.closest('#tipPick,#dTip')) tipClose(); });
-
-  // xong nhiệm vụ ngay trong bàn: app.js gọi doneQuests() trước và questPop(trước) sau khi ghi ván
-  const nvXong = () => { const v = LumaQuests.view(localStorage, LumaQuests.localDay()), m = {};
-    [['d', v.daily], ['w', v.weekly], ['a', v.ach]].forEach(([k, l]) => l.forEach(q => { if (q.done && !q.claimed) m[k + q.id] = q; })); return m; };
-  if (window.LumaQuests) {
-    G.doneQuests = nvXong;
-    G.questPop = truoc => { const m = nvXong(), moi = Object.keys(m).filter(k => !truoc[k]).map(k => m[k]); if (!moi.length) return; S('levelup');
-      LP.toast(moi.length > 1 ? `Xong ${moi.length} nhiệm vụ. Nhận thưởng ở Nhiệm vụ.` : `Xong nhiệm vụ: ${LpT(moi[0].t)}`, 3200); };
-  }
 
   go('Home');
 })();

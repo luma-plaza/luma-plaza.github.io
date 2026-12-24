@@ -1,0 +1,19 @@
+#!/usr/bin/env node
+/* Dựng ảnh xem trước khi gửi link của LUMA CARD (poker/img/chia-se.jpg, 1200×630) từ hình có sẵn.
+   Chạy: node tools/lam-anh-chia-se-card.js. Đổi ảnh thì tăng ?v= ở các thẻ og:image, vì Zalo và Facebook nhớ ảnh cũ theo địa chỉ. */
+const { spawnSync } = require('child_process'), fs = require('fs'), path = require('path'), url = require('url'), cs = require('./cua-so.js');
+const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'].find(fs.existsSync);
+const GOC = path.join(__dirname, '..'), dir = cs.dir('lpchiacard-'), g = p => url.pathToFileURL(path.join(GOC, p)).href;
+fs.writeFileSync(path.join(dir, 'a.html'), `<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:B;src:url(${g('fonts/bevietnam-Bold.woff2')})}
+*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;overflow:hidden;position:relative;font-family:B;color:#fff3d6;text-align:center;background:#0b0614}
+.n{position:absolute;inset:0;background:url(${g('poker/img/bg-lobby.webp')}) 50% 40%/1200px auto}
+.t{position:absolute;inset:0;background:radial-gradient(75% 80% at 50% 46%,rgba(10,4,22,.86),rgba(10,4,22,.62) 62%,rgba(10,4,22,.2)),linear-gradient(0deg,rgba(10,4,22,.8),transparent 45%)}
+.i{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.l{width:760px;filter:drop-shadow(0 6px 18px #000)}.g{display:flex;gap:10px;margin:44px 0 40px}.g div{width:152px;font-size:23px;line-height:1.2;text-shadow:0 2px 8px #000}.g img{display:block;width:122px;margin:0 auto 14px;filter:drop-shadow(0 6px 14px #000)}
+small{font-size:26px;color:#fff3d6;opacity:.85;margin-top:14px;text-shadow:0 2px 8px #000}p{margin-top:34px;font-size:38px;line-height:1.3;color:#ffd98a;text-shadow:0 2px 10px #000}</style><div class="n"></div><div class="t"></div>
+<div class="i"><img class="l" src="${g('poker/img/logo.webp')}"><p>Texas Hold'em màn dọc, chơi miễn phí</p><small>Chip ảo · Dành cho người từ 18 tuổi</small></div>`);
+const png = path.join(dir, 'a.png');
+spawnSync(CHROME, ['--headless=new', '--user-data-dir=' + path.join(dir, 'h'), '--allow-file-access-from-files', '--hide-scrollbars', '--force-device-scale-factor=1', '--window-size=1200,630', '--virtual-time-budget=4000', '--screenshot=' + png, url.pathToFileURL(path.join(dir, 'a.html')).href], { stdio: 'ignore', timeout: 60000 });
+const r = spawnSync('python', ['-c', 'import sys;from PIL import Image;m=Image.open(sys.argv[1]).convert("RGB");assert m.size==(1200,630),m.size;m.save(sys.argv[2],quality=86,optimize=True,progressive=True)', png, path.join(GOC, 'poker/img/chia-se.jpg')], { stdio: 'inherit' });
+if (r.status) process.exit(1); console.log('poker/img/chia-se.jpg', Math.round(fs.statSync(path.join(GOC, 'poker/img/chia-se.jpg')).size / 1024) + ' KB');

@@ -1,6 +1,6 @@
 /* LUMA POKER — Cửa hàng mới (22/12/2026): tủ kính món nổi bật xoay vòng, tab danh mục, món theo 5 tầng độ hiếm
  * (quầng sáng + sao, không đóng khung), bảng chi tiết khi chạm. Luật giá/mua nằm trong core/economy.js (đã test);
- * file này chỉ vẽ và gọi. Mua bằng Vàng khi đăng nhập Google đi qua máy chủ (op 'buy' / 'bundle'); máy chủ cũ chưa
+ * file này chỉ vẽ và gọi. Trả bằng Chip; khi đăng nhập Google thì mua qua máy chủ (op 'buy' / 'bundle'); máy chủ cũ chưa
  * biết món mới thì mua trong máy rồi đồng bộ như mọi khoản chi khác. */
 (function () {
   'use strict';
@@ -10,15 +10,17 @@
   const save = () => A.saveW();
   const day = () => new Date().toISOString().slice(0, 10);   // ngày UTC: món nổi bật đổi lúc 0 giờ UTC (7 giờ sáng VN)
   const TN = ['', 'Thường', 'Hiếm', 'Sử thi', 'Huyền thoại', 'Thần thoại'];
-  const SLOTN = { felt: 'Mặt bàn', back: 'Lưng bài', chip: 'Chip', throw: 'Đồ ném', bundle: 'Trọn bộ', ai: 'AI Tool' };
+  const SLOTN = { felt: 'Mặt bàn', back: 'Lưng bài', chip: 'Chip', throw: 'Đồ ném', bundle: 'Trọn bộ', ai: 'AI Tool', frame: 'Khung ảnh', avatar: 'Ảnh đại diện' };
   // AI Tool VIP: hạn dùng cộng dồn nên mua lại được mãi. Giá ở core/aitool.js; gói dài so với mua lẻ từng ngày.
   const AIP = LP_AITOOL.PLANS, AIM = AIP.map((p, i) => ({ slot: 'ai', id: 'ai-' + p.id, plan: p, name: 'AI Tool ' + p.label, tier: i + 2, desc: 'Gợi ý mỗi lượt và chấm điểm sau ván, không giới hạn số ván.' }));
-  const TABS = [['ai', 'AI Tool'], ['felt', 'Bàn'], ['back', 'Lưng bài'], ['chip', 'Chip'], ['throw', 'Đồ ném'], ['bundle', 'Trọn bộ']];
+  const TABS = [['ai', 'AI Tool'], ['felt', 'Bàn'], ['back', 'Lưng bài'], ['chip', 'Chip'], ['throw', 'Đồ ném'], ['frame', 'Khung'], ['avatar', 'Ảnh'], ['bundle', 'Trọn bộ']];
   const IC = { // biểu tượng tab vẽ nét vàng
     ai: '<circle cx="12" cy="10" r="7"/><path d="M7 20h10M9 16.5L8 20M15 16.5l1 3.5"/><path d="M12 6l1.2 2.8L16 10l-2.8 1.2L12 14l-1.2-2.8L8 10l2.8-1.2z"/>',
     felt: '<ellipse cx="12" cy="13" rx="10" ry="6.5"/><ellipse cx="12" cy="13" rx="6.5" ry="3.6"/>',
     back: '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 8l3-2.5L15 8l-3 2.5zM9 16l3-2.5 3 2.5-3 2.5z"/>',
     chip: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
+    frame: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/>',
+    avatar: '<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/>',
     throw: '<path d="M12 21c-4-3-7-6-7-9.5A3.8 3.8 0 0 1 12 9a3.8 3.8 0 0 1 7 2.5C19 15 16 18 12 21z"/><path d="M12 9V4M10 5.5l2-2 2 2"/>',
     bundle: '<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-4-6-1.5S10 9 12 9zm0 0c2-4 6-4 6-1.5S14 9 12 9z"/>'
   };
@@ -45,19 +47,24 @@
       return `<i class="sa chip" style="--c1:${d[1] ? d[1][0] : d[0][0]};--c2:${d[1] ? d[1][1] : d[0][1]}"></i>`;
     }
     if (c.slot === 'throw') return `<i class="sa thr" style="--u:url(${new URL(`img/throw-${c.id}.webp`, location.href).href})"></i>`;
+    if (c.slot === 'frame') { const k = c.id === 'frame-rank' ? ECO.frameOf(Object.assign({}, W(), { eq: { frame: 'frame-rank' } }), G.rank.r()) : c.id === 'frame-none' ? '' : c.id; return `<i class="sa khung"><b style="background-image:url(${anh(A.heroArt())})"></b>${k ? `<img src="img/${k}.webp" alt="" draggable="false">` : ''}</i>`; }
+    if (c.slot === 'avatar') return `<i class="sa khung"><b style="background-image:url(${anh(c.id.slice(3))})"></b></i>`;
     if (c.slot === 'ai') return '<i class="sa ait"></i>';
     if (c.slot === 'bundle') return `<i class="sa bun">${c.items.map(k => art(ECO.item(k))).join('')}</i>`;
     return '';
   }
-  const curI = cur => cur === 'chips' ? '<i class="chipI"></i>' : '<i class="goldI"></i>';
+  const anh = a => { if (a === 'photo') a = 'p1'; return A.ART['av-' + a] || LumaDeo.anh(a) || 'img/av-' + a + '.webp'; };
+  const curI = '<i class="chipI"></i>';
+  const dangAnh = c => 'av-' + (LP.ls.get('lpAvatar') || 'p1') === c.id;
+  function dung(c) { if (c.slot === 'avatar') LP.ls.set('lpAvatar', c.id.slice(3)); else ECO.equip(W(), c.id); }
 
   // ---------- trạng thái một món ----------
   function state(c) {
     const w = W();
     if (c.slot === 'throw') return { k: 'thr', tier: THR_TIER(c.bb) };
-    if (c.slot === 'ai') { const le = AIP[0].gold * c.plan.days; return { k: 'buy', tier: c.tier, p: { cur: 'gold', n: c.plan.gold, was: le > c.plan.gold ? le : 0 } }; }
-    if (c.slot === 'bundle') { const p = ECO.bundlePrice(w, c.id); return { k: p.left ? 'buy' : 'own', tier: c.tier, p: { cur: 'gold', n: p.n, was: p.was }, left: p.left }; }
-    const own = ECO.owns(w, c.id), on = w.eq[c.slot] === c.id, p = ECO.price(c.id, day());
+    if (c.slot === 'ai') { const le = AIP[0].chips * c.plan.days; return { k: 'buy', tier: c.tier, p: { n: c.plan.chips, was: le > c.plan.chips ? le : 0 } }; }
+    if (c.slot === 'bundle') { const p = ECO.bundlePrice(w, c.id); return { k: p.left ? 'buy' : 'own', tier: c.tier, p: { n: p.n, was: p.was }, left: p.left }; }
+    const own = ECO.owns(w, c.id), on = c.slot === 'avatar' ? dangAnh(c) : w.eq[c.slot] === c.id, p = ECO.price(c.id, day(), 'card');
     return { k: on ? 'on' : own ? 'own' : (!c.chips && c.gold < 0) ? 'lock' : 'buy', tier: c.tier, p };
   }
   function priceHtml(st, c) {
@@ -65,13 +72,13 @@
     if (st.k === 'on') return '<em class="ok">✓</em>';
     if (st.k === 'own') return '<em class="own">ĐÃ CÓ</em>';
     if (st.k === 'lock') return '<em class="lock">🏅</em>';
-    return `${st.p.was ? `<s>${st.p.was.toLocaleString()}</s>` : ''}${curI(st.p.cur)}${st.p.cur === 'chips' ? fmt(st.p.n) : st.p.n.toLocaleString()}`;
+    return `${st.p.was ? `<s>${fmt(st.p.was)}</s>` : ''}${curI}${fmt(st.p.n)}`;
   }
   function list() {
     if (cat === 'ai') return AIM;
     if (cat === 'throw') return ECO.THROW.slice().sort((a, b) => b.bb - a.bb).map(t => Object.assign({ slot: 'throw' }, t));
     if (cat === 'bundle') return ECO.BUNDLES.map(b => Object.assign({ slot: 'bundle' }, b));
-    return ECO.COSMETIC.filter(c => c.slot === cat).slice().sort((a, b) => b.tier - a.tier || ((b.gold || 0) - (a.gold || 0)));
+    return ECO.COSMETIC.filter(c => c.slot === cat && !c.cho && (c.chips || c.gold >= 0 || ECO.owns(W(), c.id))).slice().sort((a, b) => b.tier - a.tier || ((b.chips || b.gold || 0) - (a.chips || a.gold || 0)));
   }
 
   // ---------- tủ kính: món nổi bật hôm nay + các bộ ----------
@@ -107,7 +114,7 @@
   // ---------- trang Shop ----------
   function paint() {
     const w = W();
-    $('shGems').textContent = fmt(w.gold || 0); $('shChips').textContent = fmt(w.chips || 0);
+    $('shChips').textContent = fmt(w.chips || 0);
     $('shTabs').innerHTML = TABS.map(([k, n]) => `<button data-c="${k}" class="${k === cat ? 'on' : ''}"><svg viewBox="0 0 24 24">${IC[k]}</svg><span>${n}</span></button>`).join('');
     $('shTabs').querySelectorAll('button').forEach(b => b.onclick = () => { cat = b.dataset.c; LP.ls.set('lpShopCat', cat); S('tap'); paint(); });
     const L = list();
@@ -118,7 +125,7 @@
         <span class="stage">${art(c)}</span><b>${esc(c.name)}</b><span class="pr">${priceHtml(st, c)}</span></button>`;
     }).join('');
     $('shopList').querySelectorAll('.shi').forEach(b => b.onclick = () => { const c = L.find(x => x.id === b.dataset.id); S('tap'); openDet(c); });
-    $('shNote').innerHTML = `<button type="button" class="shPlz">Khung ảnh đại diện: Shop Plaza ›</button>`; $('shNote').firstChild.onclick = () => G.goPlaza('shop');
+    $('shNote').textContent = '';
     if (cat === 'ai') { const con = G.aiTool && G.aiTool.con(); $('shNote').textContent = con ? 'VIP còn ' + con : `Mỗi ngày dùng miễn phí ${LP_AITOOL.FREE_PER_DAY} ván.`; }
     if (cat === 'throw') $('shNote').textContent = 'Ném vào người khác trong bàn · giá theo BB của bàn';
     tick();
@@ -138,13 +145,13 @@
     else if (c.slot === 'ai') { const con = G.aiTool && G.aiTool.con(); lines.push('<li>Tỉ lệ thắng và mức cần để theo</li>', '<li>Sổ tay lối chơi từng đối thủ</li>', con ? `<li>VIP còn ${con}, mua thêm thì cộng dồn</li>` : '<li>Tính giờ ngay khi mua</li>'); }
     else if (c.slot === 'throw') lines.push('<li>Chạm ghế người chơi trong bàn để ném</li>', `<li>Giá mỗi lần ném = ${c.bb} × big blind của bàn</li>`);
     else {
-      lines.push('<li>Dùng ở mọi bàn bạn ngồi</li>');
+      lines.push(c.slot === 'frame' || c.slot === 'avatar' ? '<li>Người khác ở bàn thấy cạnh tên bạn</li>' : '<li>Dùng ở mọi bàn bạn ngồi</li>');
       if (c.slot === 'felt' && c.look && c.look.rim) lines.push('<li>Viền bàn chỉ vàng</li>');
       if (c.slot === 'chip') lines.push('<li>Đổi màu mọi chồng chip cược trên bàn</li>');
-      if (st.k === 'buy') lines.push(st.p.cur === 'chips' ? '<li>Trả bằng Chip · sở hữu vĩnh viễn</li>' : '<li>Trả bằng Vàng · sở hữu vĩnh viễn</li>');
+      if (st.k === 'buy') lines.push('<li>Trả bằng Chip · sở hữu vĩnh viễn</li>');
     }
     let btn;
-    if (st.k === 'buy') btn = `<button class="shbuy gold" id="shBuy">${st.p.was ? `<s>${st.p.was.toLocaleString()}</s>` : ''}${curI(st.p.cur)}${st.p.cur === 'chips' ? fmt(st.p.n) : st.p.n.toLocaleString()}</button>`;
+    if (st.k === 'buy') btn = `<button class="shbuy gold" id="shBuy">${st.p.was ? `<s>${fmt(st.p.was)}</s>` : ''}${curI}${fmt(st.p.n)}</button>`;
     else if (st.k === 'own' && c.slot !== 'bundle') btn = '<button class="shbuy gold" id="shEq">DÙNG</button>';
     else if (st.k === 'on') btn = '<button class="shbuy used" disabled>✓ Đang dùng</button>';
     else if (st.k === 'own') btn = '<button class="shbuy used" disabled>✓ Đã có cả bộ</button>';
@@ -158,17 +165,17 @@
     d.hidden = false; document.body.classList.add('shDetOn'); requestAnimationFrame(() => d.classList.add('in')); S('open');
     $('shX').onclick = closeDet;
     if ($('shBuy')) $('shBuy').onclick = () => buy(c);
-    if ($('shEq')) $('shEq').onclick = () => { ECO.equip(W(), c.id); save(); S('tap'); A.paintLobby(); refresh(); };
+    if ($('shEq')) $('shEq').onclick = () => { dung(c); save(); S('tap'); A.paintLobby(); refresh(); };
   }
   function closeDet() { const d = $('shDet'); d.classList.remove('in'); d.hidden = true; document.body.classList.remove('shDetOn'); detC = null; S('tap'); }
   G.closeDet = closeDet;      // nút Back của điện thoại (kit/back.js)
-  function refresh() { $('shGems').textContent = fmt(W().gold || 0); paintHero(); paint(); if (detC) openDet(detC); }
+  function refresh() { paintHero(); paint(); if (detC) openDet(detC); }
   function done(msg, c) {
     save(); S('gem');
     LumaReward.show({ title: msg, name: c.name, art: art(c, true), tier: c.tier, quiet: true });
     A.paintLobby(); if (G.reskin) G.reskin(); refresh();
   }
-  function fail(e) { if (/vàng/.test(e || '') && G.needGold) { const c = detC; closeDet(); G.needGold(e, c && (() => openDet(c))); } else LP.toast(e); }
+  function fail(e) { if (/^Thiếu/.test(e || '')) { const c = detC; closeDet(); G.needChip(e, c && (() => openDet(c))); } else LP.toast(e); }
   const oldSrv = e => /Không có món này|Không có bộ này|thao tác lạ/.test(e || '');
   async function buy(c) {
     const b = $('shBuy'); if (b) b.disabled = true;
@@ -183,17 +190,16 @@
       const e = ECO.buyBundle(W(), c.id); if (e) { if (b) b.disabled = false; fail(e); return; }
       c.items.forEach(k => ECO.equip(W(), k)); done('Đã mua cả bộ', c); return;
     }
-    const p = ECO.price(c.id, day());
-    if (srv && p.cur === 'gold') {
+    if (srv) {
       const r = await G.srvWallet.op('buy', { id: c.id });
-      if (!r.offline && r.ok) { W().owned[c.id] = 1; ECO.equip(W(), c.id); A.saveW(true); done('Đã mua và dùng', c); return; }
+      if (!r.offline && r.ok) { W().owned[c.id] = 1; dung(c); A.saveW(true); done('Đã mua và dùng', c); return; }
       if (!r.offline && !oldSrv(r.err)) { if (b) b.disabled = false; fail(r.err); return; }
     }
-    const e = ECO.buy(W(), c.id, day()); if (e) { if (b) b.disabled = false; fail(e); return; }
-    ECO.equip(W(), c.id); done('Đã mua và dùng', c);
+    const e = ECO.buy(W(), c.id, day(), 'card'); if (e) { if (b) b.disabled = false; fail(e); return; }
+    dung(c); done('Đã mua và dùng', c);
   }
   $('shDet').addEventListener('click', e => { if (e.target === $('shDet')) closeDet(); });
   { const im = new Image(); im.onload = () => document.documentElement.style.setProperty('--shopHero', `url(${im.src})`); im.src = 'img/shop-hero.webp'; }
-  $('shBal').onclick = () => { S('tap'); G.openGold(); };                  // đổi Vàng ra Chip ngay trong Card
+  $('shBal').onclick = () => { S('tap'); G.kiemChip(); };
   G.paintShop = open;
 })();

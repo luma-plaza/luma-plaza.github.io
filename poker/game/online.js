@@ -574,7 +574,7 @@
         if (d.ev) d.ev.forEach(x => onMsg({ t: 'state', s: x.s, ev: x.e })); else if (needSnap || !V || (!running && s.q > lastQ + 1)) { needSnap = true; onMsg({ t: 'state', s, ev: [] }); }
       } });
   }
-  // vào thẳng bàn từ lời mời trong Bạn bè Plaza (?join=<MÃ 6 CHỮ>)
+  // vào thẳng bàn từ lời mời trong Bạn bè (?join=<MÃ 6 CHỮ>)
   const jCode = (new URLSearchParams(location.search).get('join') || '').toUpperCase();
   if (/^[A-Z0-9]{6}$/.test(jCode)) setTimeout(() => join(jCode), 500);
 })();

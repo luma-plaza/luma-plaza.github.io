@@ -8,7 +8,7 @@
   if (window.LpTip) return;
   var GIU = 420, LECH = 10;   // ms giữ; px được phép rung tay
   var V = 'Tiền chung của cả Plaza. Kiếm từ điểm danh, nhiệm vụ và mọi game; dùng mua trang trí hoặc đổi sang Chip.';
-  var C = 'Dùng để vào bàn, cược và ném đồ trong Poker. Đổi về Vàng mất phí 10%. Chip ảo, không đổi ra tiền thật.';
+  var C = 'Dùng để vào bàn, cược và ném đồ trong Poker. Chip ảo, không đổi ra tiền thật.';
   // [bộ chọn CSS, tên ('' = lấy nhãn sẵn có của phần tử), giải thích]. Dòng trên ưu tiên hơn dòng dưới.
   var MO_TA = [
     // ----- Sảnh Plaza -----
@@ -100,7 +100,7 @@
     ['#tCoach,i[aria-label="AI Tool"]', 'AI Tool', 'Gợi ý nên bỏ, theo hay tố trong lượt của bạn.'],
     ['#tMore', '', 'Mở các nút trò chuyện, thứ hạng bài, AI Tool, mini-game.'],
     ['#evChest', '=', 'Chip miễn phí. Mở xong phải chờ một lúc mới mở lại được.'],
-    ['#evEvent', '=', 'Giải các tình huống Poker mỗi ngày để nhận Vàng.'],
+    ['#evEvent', '=', 'Giải các tình huống Poker mỗi ngày để nhận Chip.'],
     ['#evRules', '=', 'Cách chơi, thứ hạng bài và mẹo.'],
     ['#tInfo', 'Mức cược của bàn', 'Hai số là small blind và big blind. Số sau dấu # là số ván.'],
     ['#pot,#potPile', 'Pot', 'Tổng chip mọi người đã cược trong ván, người thắng lấy hết.'],
@@ -113,7 +113,7 @@
     ['.bub.bb', 'Big blind', 'Tiền cược bắt buộc, bằng mức cược tối thiểu của bàn.'],
     ['.seat .lv', 'Rank người chơi', '1 là cao nhất, 20 là thấp nhất.'],
     ['.heR', 'Điểm rank', 'Điểm vừa cộng hoặc trừ vào bảng rank tuần này.'],
-    ['#rkGift', 'Thưởng tuần', 'Top 10 của rank này nhận Chip và Vàng khi chốt bảng.'],
+    ['#rkGift', 'Thưởng tuần', 'Top 10 của rank này nhận Chip khi chốt bảng.'],
     ['.rz.z1', 'Lên rank', 'Đang ở vùng lên rank.'], ['.rz.z0', 'Giữ rank', 'Đang ở vùng giữ rank.'], ['.rz.z-1', 'Tụt rank', 'Đang ở vùng tụt rank.'],
     ['.bStk', 'Chip đang cược', 'Số chip người này đã đặt ở vòng này.'],
     ['.pod .crown', 'Dẫn đầu tuần này', ''],

@@ -131,6 +131,7 @@
     C.applyVault(st, data); LumaShop.nhanSo(data);
     ls.set('lpSrvW', JSON.stringify(Object.assign(lsJ('lpSrvW') || {}, { gold: st.gold })));      // giữ mốc Chip của Card
   }
+  function boMoc() { const o = lsJ('lpSrvW') || {}; delete o.gold; if (typeof o.chips === 'number') ls.set('lpSrvW', JSON.stringify(o)); else ls.del('lpSrvW'); }      // bỏ mốc Vàng, giữ mốc Chip của Card
   const saveAcct = () => {
     if (acct) { const raw = JSON.stringify(acct); ls.set(K_ACCT, raw); ls.set('lpAcct', raw); }
     else { ls.del(K_ACCT); ls.del('lpAcct'); }
@@ -200,7 +201,7 @@
     const p = jwt(idToken);
     acct = { token: r.data.token, exp: r.data.exp, email: p.email || '', name: p.name || p.given_name || '' };
     saveAcct();
-    if (ls.get('lpSrvWho') !== acct.email) ls.del('lpSrvW');       // tài khoản khác: mốc khớp ví cũ không dùng được
+    if (ls.get('lpSrvWho') !== acct.email) boMoc();       // tài khoản khác: mốc khớp ví cũ không dùng được
     ls.set('lpSrvWho', acct.email);
     await syncWallet(false);
     paint(); LumaShop.luuMay();
@@ -1389,7 +1390,7 @@
   $('acctSync').onclick = () => syncWallet(true);
   $('acctLogout').onclick = () => {
     try { window.google && google.accounts && google.accounts.id.disableAutoSelect(); } catch (e) {}
-    acct = null; ls.del('lpSrvW'); saveAcct(); paint();
+    acct = null; boMoc(); saveAcct(); paint();
     toast('Đã đăng xuất khỏi LUMA Plaza.');
   };
   if ($('acctDel')) $('acctDel').onclick = async () => {
@@ -1398,7 +1399,7 @@
       if (!await FL.forget()) { toast('Chưa xóa được, thử lại sau.'); return; }
       frMe = frData = null; paintFriendsBadge();
       const r = await api('DELETE', '/save');
-      if (r.ok) { acct = null; ls.del('lpSrvW'); saveAcct(); paint(); toast('Đã xóa dữ liệu trên máy chủ và đăng xuất.'); }
+      if (r.ok) { acct = null; boMoc(); saveAcct(); paint(); toast('Đã xóa dữ liệu trên máy chủ và đăng xuất.'); }
       else toast('Chưa xóa được, thử lại sau.');
     } catch (e) { toast('Chưa xóa được, thử lại sau.'); }
   };

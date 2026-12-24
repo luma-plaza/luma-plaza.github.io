@@ -70,10 +70,10 @@
     const o = on(); $('acctOut').hidden = o; $('acctOn').hidden = !o;
     if (o) {
       $('acctName').textContent = A.email || A.name || 'Tài khoản Google';
-      $('acctSt').textContent = A.at ? 'Đã đồng bộ với LUMA Plaza lúc ' + new Date(A.at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : 'Đang đồng bộ…';
+      $('acctSt').textContent = A.at ? 'Đã lưu lúc ' + new Date(A.at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : 'Đang đồng bộ…';
       $('acctDel').textContent = 'Xóa dữ liệu đã lưu trên máy chủ';
     } else {
-      $('acctIn').hidden = true; $('gBtn').hidden = true;
+      const app = !!LP.IS_APP; $('acctIn').hidden = !app; $('gBtn').hidden = app; if (!app && $('settings').classList.contains('on')) gisButton();
     }
   }
   LP.acctSetup = function (cfg) {
@@ -81,9 +81,6 @@
     try { A = JSON.parse(LP.ls.get(KEY()) || 'null') || JSON.parse(LP.ls.get('lpPlazaAcct') || 'null'); } catch (e) {}
     LP.acct = { paint, sync, login, on, get info() { return A; } };
     if (!$('acct')) return;
-    const goPlaza = () => { if (window.G && G.goPlaza) { LP.close('settings'); G.goPlaza('settings'); return; } location.href = '../index.html?open=settings'; };
-    if ($('acctPlaza')) $('acctPlaza').onclick = goPlaza;
-    if ($('acctPlaza2')) $('acctPlaza2').onclick = goPlaza;
     $('acctIn').onclick = () => nativeLogin();
     $('acctSync').onclick = async () => { $('acctSt').textContent = 'Đang đồng bộ…'; if (await sync(true)) LP.toast('Đã đồng bộ.'); };
     $('acctLogout').onclick = () => {

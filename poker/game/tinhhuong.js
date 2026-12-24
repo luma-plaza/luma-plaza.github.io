@@ -65,7 +65,7 @@
   function finish(st) {
     if (!st.done) {
       st.done = true; const tot = SC.total(scoreOf(st)); st.gold = SC.gold(tot);
-      if (st.gold > 0) ECO.addGold(W, st.gold);
+      if (st.gold > 0) ECO.addChips(W, st.gold * ECO.GOLD_CHIPS);
       A.saveW(); if (st.gold > 0) { S('coin'); LP.buzz('mid'); A.paintLobby(); }
     }
     tile(); summary(st);
@@ -73,10 +73,10 @@
   function summary(st) {
     const tot = SC.total(scoreOf(st)), p = $('scen').querySelector('.scMain'), loi = denHan();
     p.innerHTML = head(st, -1) + `<div class="scBody"><div class="scScore"><b>${tot}</b><span>/${SC.MAX}</span></div>
-      <div class="scGold">${st.gold > 0 ? `+${st.gold} <i class="goldI"></i>` : 'Chưa đủ 5 điểm để nhận Vàng'}</div>
+      <div class="scGold">${st.gold > 0 ? `+${(st.gold * ECO.GOLD_CHIPS).toLocaleString()} <i class="chipI"></i>` : 'Chưa đủ 5 điểm để nhận Chip'}</div>
       <div class="scList">${set.items.map((it, i) => { const a = st.ans[i], g = SC.grade(it, a);
         return `<div class="r s${g.score}"><i>${g.score === 2 ? '✓' : g.score === 1 ? '≈' : '✗'}</i><span>${ST[it.street]}</span><em>${NAME[a]}${g.score < 2 ? ' → nên ' + NAME[it.best] : ''}</em><b>${Math.round(it.eq * 100)}%</b></div>`; }).join('')}</div>
-      <p class="scHint">Mai có 5 tình huống mới. Mốc Vàng: 5 điểm +1 · 7 điểm +2 · 9 điểm +3.</p>
+      <p class="scHint">Mai có 5 tình huống mới. Mốc Chip: 5 điểm +3.000 · 7 điểm +6.000 · 9 điểm +9.000.</p>
       ${loi.length ? `<button class="gold scNext" id="scLuyen">LUYỆN LỖI CỦA BẠN</button><button class="scPhu" id="scNext">XONG</button>` : '<button class="gold scNext" id="scNext">XONG</button>'}</div>`;
     wire(); $('scNext').onclick = close; if (loi.length) $('scLuyen').onclick = () => { S('tap'); luyen(loi, 0); };
   }

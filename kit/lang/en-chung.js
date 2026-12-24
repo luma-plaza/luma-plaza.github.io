@@ -749,4 +749,9 @@ LpLang.add({
   "Bạn đang chặn người này. Bỏ chặn trước nhé.": "You've blocked this person. Unblock them first.",
   "Bạn đã gửi nhiều báo xấu. Đợi một lúc nhé.": "You've sent a lot of reports. Wait a while.",
   "Chip và Vàng không còn đổi qua lại. Hãy mở lại game để cập nhật.": "Chips and Gold can no longer be exchanged. Reopen the game to update.",
+  "Nhấn Back lần nữa để thoát LUMA CARD": "Press Back again to exit LUMA CARD",
+  "Thử lại": "Try again",
+  "Dùng để vào bàn, cược và ném đồ trong Poker. Chip ảo, không đổi ra tiền thật.": "Used to join tables, bet and throw items in Poker. Virtual chips, not exchangeable for real money.",
+  "Giải các tình huống Poker mỗi ngày để nhận Chip.": "Solve daily Poker situations to earn chips.",
+  "Top 10 của rank này nhận Chip khi chốt bảng.": "The top 10 of this rank get chips when the board closes.",
 });

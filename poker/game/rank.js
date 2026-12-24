@@ -70,7 +70,7 @@
   // ---------- trang Rank ----------
   let coi = 0; const kho = {};
   const con = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), z = n => String(n).padStart(2, '0'); return d ? `${d} ngày ${h} giờ` : z(h) + ':' + z(Math.floor(s % 3600 / 60)) + ':' + z(s % 60); };
-  const tien = g => g ? `<i class="chipI"></i>${fmt(g.chips)}<i class="goldI"></i>${g.gold}` : '';
+  const tien = g => g ? `<i class="chipI"></i>${fmt(g.chips)}` : '';
   const icon = z => `<i class="rz z${z}"></i>`;
   const meRow = () => ({ id: 'me', name: A.heroName(), av: A.heroArt(), p: D.st.p, t: 0 });
   function local(r) { const a = R.board(D.st.wk, r, r === D.st.r && D.st.n >= R.MIN_HANDS ? [meRow()] : [], now()); return { n: a.length, rows: R.slice(a, 'me') }; }
@@ -127,18 +127,18 @@
     if (!D.due.length) { khung(); return; }
     if (!tuMo && (G.luotSanh || window.LumaGuide && LumaGuide.running && LumaGuide.running())) return;   // lần vào sảnh này đã có một bảng tự bật: chỉ để chấm đỏ ở nút Rank
     G.luotSanh = 1;
-    dangMo = true; const x = D.due[D.due.length - 1], chips = D.due.reduce((a, y) => a + y.chips, 0), gold = D.due.reduce((a, y) => a + y.gold, 0), z = Math.sign(x.r - x.nr), co = chips || gold, hd = Math.min(...D.due.map(y => y.chips || y.gold ? y.pos : 99));
+    dangMo = true; const x = D.due[D.due.length - 1], quy = y => y.chips + (y.gold || 0) * ECO.GOLD_CHIPS, chips = D.due.reduce((a, y) => a + quy(y), 0), z = Math.sign(x.r - x.nr), co = chips, hd = Math.min(...D.due.map(y => quy(y) ? y.pos : 99));
     const p = hop(`<small class="rkK">Tổng kết tuần</small><div class="rkMo z${z}"><div class="rkCu">${huy(x.r, 'to')}</div><div class="rkMoi">${huy(x.nr, 'to')}</div></div>
       <h2>${z > 0 ? `Lên rank ${x.nr}!` : z < 0 ? `Xuống rank ${x.nr}` : `Giữ rank ${x.nr}`}</h2><p>${x.pos ? `<b data-noi18n>#${x.pos}</b>/${x.n} · ${Math.round(x.p).toLocaleString()} điểm` : 'Bạn nghỉ hơn một tuần nên tụt rank. Chơi 30 ván để vào bảng lại nhé.'}</p>
-      ${co ? `<div class="rkRu"><i class="ru${ruong(hd)}"></i><i class="ru${ruong(hd)} mo"></i></div><div class="rkT">${tien({ chips, gold })}</div>` : ''}<div class="btns"><button class="gold" id="rkOk">${co ? 'Nhận thưởng' : 'Vào tuần mới'}</button></div>`, 'rkTK');
+      ${co ? `<div class="rkRu"><i class="ru${ruong(hd)}"></i><i class="ru${ruong(hd)} mo"></i></div><div class="rkT">${tien({ chips })}</div>` : ''}<div class="btns"><button class="gold" id="rkOk">${co ? 'Nhận thưởng' : 'Vào tuần mới'}</button></div>`, 'rkTK');
     p.querySelector('.px').onclick = () => { p.remove(); setTimeout(() => { dangMo = false; }, 600000); };       // đóng thì lát nữa nhắc lại
     if (z > 0) setTimeout(() => { S('levelup'); LP.buzz('mid'); }, 500);
     const b = p.querySelector('#rkOk'); b.onclick = async () => {
       b.disabled = true; if (!D.nonce) { D.nonce = Math.random().toString(36).slice(2) + Date.now().toString(36); save(); }
       const loc = D.due.filter(y => y.loc), v = D.due.length > loc.length ? await call({ a: 'claim', nonce: D.nonce }) : { due: [], pay: null }; if (!v) { b.disabled = false; LP.toast('Chưa nối được máy chủ, thử lại nhé.'); return; }
       const g = v.pay, non = D.nonce; D.due = v.due; D.nonce = '';
-      if (g && !g.srv && D.paid !== non) { ECO.addChips(A.W(), g.chips); ECO.addGold(A.W(), g.gold); }
-      loc.forEach(y => { ECO.addChips(A.W(), y.chips); ECO.addGold(A.W(), y.gold); });
+      if (g && !g.srv && D.paid !== non) ECO.addChips(A.W(), quy(g));
+      loc.forEach(y => ECO.addChips(A.W(), quy(y)));
       D.paid = non; save(); if (loc.length || g && !g.srv) A.saveW();
       if (co) { p.classList.add('mo'); S('coin'); LP.buzz('mid'); await new Promise(r => setTimeout(r, 1100)); }      // rương mở rồi mới đóng bảng
       p.remove(); dangMo = false; if (co && FX.coins) FX.coins(225, 450, 24);

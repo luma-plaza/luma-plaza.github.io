@@ -75,7 +75,7 @@
       ['#chatP.on,#handsP.on,#miniDrop.on,#raisePanel.on,#tSide.open', off],
       ['#table', function () { return window.G && G.tut && G.thoatHoc ? G.thoatHoc() : tap('#tLeave'); }],                                                                              // hỏi rời bàn
       ['#pgMini', function () { return tap('#ltabs [data-pg=' + (window.G && G.miniTu || 'Home') + ']'); }],
-      ['#pgShop,#pgRank', '#ltabs [data-pg=Home]']
+      ['#pgShop,#pgRank,#pgQuest', '#ltabs [data-pg=Home]']
     ],
     slice: [],
     roe: [],                                                                                              // game tự lo các lớp của mình bằng LumaBack.add
@@ -110,11 +110,10 @@
   }
   function home() {
     var t = truoc();
-    if (window.G && G.goPlaza) return G.goPlaza('', t);                                                   // Poker: hỏi, đẩy ví lên máy chủ rồi mới rời
     LumaConfirm.leave(t.hoi).then(function (ok) { if (ok) { api.lui = true; LumaScene.go(t.url); } });
   }
   function lobbyPage() { return game === 'plaza' || game === 'sanh3d'; }
-  function back() { if (!step()) { if (lobbyPage()) exit(); else home(); } }
+  function back() { if (!step()) { if (lobbyPage() || game === 'poker') exit(); else home(); } }           // LUMA CARD là app riêng: hết lớp là hỏi thoát, không về World
   function nhan() {                                                                                       // nút ‹ ghi tên nơi sắp về
     var t = truoc(), x = TEN[t.k]; if (!x) return;
     document.querySelectorAll('a.bxBack[href="../index.html"],a.rnBack,a.rBack[href="../index.html"],#backPlaza').forEach(function (a) { var s = a.querySelector('span'); if (s) s.textContent = x; a.setAttribute('aria-label', 'Quay lại'); });
@@ -127,7 +126,7 @@
   }
   function exit() {                                                                                       // ở sảnh: gỡ hết đệm, lần Back kế tiếp là thoát thật
     if (up) { leaving = true; return toLobby(); }                                                         // bảng 2D mở từ trong game → về sảnh chính
-    toast('Nhấn Back lần nữa để thoát LUMA Plaza'); armed = Date.now();
+    toast(game === 'poker' ? 'Nhấn Back lần nữa để thoát LUMA CARD' : 'Nhấn Back lần nữa để thoát LUMA Plaza'); armed = Date.now();
     unwind(function () { setTimeout(function () { armed = 0; }, 2500); });
   }
 

@@ -33,12 +33,12 @@
     $('pfBody').scrollTop = 0;
     $('pfBody').querySelectorAll('[data-xl]').forEach(el => el.onclick = () => G.xemLai(JSON.parse(LP.ls.get('lpHist') || '[]')[+el.dataset.xl]));
     $('pfBody').querySelectorAll('[data-art]').forEach(el => A.avatarStyle(el, { art: el.dataset.art, name: '?', ci: 1 }));
-    $('pfBody').querySelectorAll('[data-claim]').forEach(b => b.onclick = () => { const r = ECO.claim(W(), A.today(), 'side', b.dataset.claim); if (!r) return; save(); S('gem'); LP.toast('+' + r.chips.toLocaleString('vi-VN') + ' chip' + (r.gold ? ' · +' + r.gold + ' vàng' : '')); paintProf(); A.paintLobby(); });
+    $('pfBody').querySelectorAll('[data-claim]').forEach(b => b.onclick = () => { const r = ECO.claim(W(), A.today(), 'side', b.dataset.claim); if (!r) return; save(); S('gem'); LP.toast('+' + r.chips.toLocaleString('vi-VN') + ' chip'); paintProf(); A.paintLobby(); });
   }
   function head() {
     const w = W(), rk = G.rank.r();
     return `<div class="phead"><div class="pav" data-art="${A.heroArt()}"></div><div class="pinfo"><b>${A.esc(A.heroName())} <button class="pedit" id="pEdit" aria-label="Sửa tên và ảnh"><svg class="li"><use href="#li-pen"/></svg></button></b>
-      <div class="badges"><span><small>Rank</small>${G.rank.huy(rk, 'nho')}</span><span><small>Tuần này</small>${G.rank.st().p.toLocaleString()}</span><span aria-label="Vàng"><small><i class="goldI"></i></small>${w.gold || 0}</span></div>
+      <div class="badges"><span><small>Rank</small>${G.rank.huy(rk, 'nho')}</span><span><small>Tuần này</small>${G.rank.st().p.toLocaleString()}</span></div>
       <div class="pchips"><i class="chipI"></i>${w.chips.toLocaleString('vi-VN')}</div></div></div>`;
   }
   function profMe() {
@@ -125,21 +125,7 @@
       <div class="rrow me pin"><span class="rk">${rankOf(c0[1], c0[2])}</span><span class="rav" data-art="${A.heroArt()}"></span><span class="rn">${A.esc(A.heroName())}</span><span class="rs">${fmt(c0[2])}</span></div>`;
   }
 
-  // ================= ĐIỂM DANH 7 NGÀY =================
-  G.showCheckin = function (g) {
-    const w = W(), day = g ? g.day : w.login.streak, cur = ((day - 1) % 7) + 1;
-    $('ciSub').textContent = g ? 'Hôm nay là ngày ' + cur + '. Vào game mỗi ngày để nhận nhiều hơn!' : 'Đã nhận hôm nay. Quay lại ngày mai nhé!';
-    $('ciList').innerHTML = ECO.LOGIN.map((x, k) => k + 1).reverse().map(d => {
-      const x = ECO.LOGIN[d - 1], st = d < cur ? 'done' : d === cur ? 'now' : '';
-      return `<div class="ci ${st}"><span class="cd">NGÀY ${d}</span><i class="cpile p${Math.min(4, Math.ceil(d / 2))}"></i><b>${fmt(x.chips)}</b><small><i class="goldI"></i>${x.gold}</small>${st === 'done' ? '<em>✓</em>' : ''}</div>`;
-    }).join('');
-    $('ciGo').textContent = g ? `NHẬN +${fmt(g.chips)} chip · +${g.gold} vàng` : 'ĐÓNG';
-    $('ciGo').dataset.g = g ? 1 : '';
-    $('checkin').hidden = false; S('open');
-  };
-  $('ciGo').onclick = () => { if ($('ciGo').dataset.g) { S('coin'); LP.buzz('mid'); FX.coins(225, 450, 30); } $('checkin').hidden = true; A.paintLobby(); };
-  $('ciClose').onclick = () => { $('checkin').hidden = true; };
-  $('lCheck').onclick = () => G.showCheckin(null);
+  $('lCheck').onclick = () => G.showCheckin();      // điểm danh: game/rieng.js
 
   // ================= MINI-GAME ĐOÁN LÁ =================
   const GU = ECO.GUESS; let gbet = +LP.ls.get('lpGuBet') || GU.bets[0], gbusy = false, lastPick = null;

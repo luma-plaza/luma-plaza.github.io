@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8"><meta name="color-scheme" content="dark"><script src="../kit/may-chu.js?v=1"></script><script src="../kit/bao-loi.js?v=4"></script>
-<script src="../kit/live.js?v=5"></script><script src="../kit/i18n.js?v=7"></script><script src="../kit/hold-tip.js?v=19"></script><script src="../kit/lang/en-chung.js?v=50"></script><script src="lang/en-ui.js?v=27"></script><script src="lang/en-dai.js?v=10"></script>
+<script src="../kit/live.js?v=5"></script><script src="../kit/i18n.js?v=7"></script><script src="../kit/hold-tip.js?v=20"></script><script src="../kit/lang/en-chung.js?v=51"></script><script src="lang/en-ui.js?v=29"></script><script src="lang/en-dai.js?v=11"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07060a">
 <meta name="description" content="Poker Texas Hold'em màn dọc, chơi ngay trên trình duyệt, offline với bot. Chip ảo, không nạp tiền.">
@@ -14,11 +14,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="LUMA CARD">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="LUMA Plaza">
+<meta property="og:site_name" content="LUMA CARD">
 <meta property="og:title" content="LUMA CARD">
-<meta property="og:description" content="Poker Texas Hold'em màn dọc trong LUMA Plaza. Chip ảo, không nạp tiền, không đổi thưởng.">
+<meta property="og:description" content="Poker Texas Hold'em màn dọc, dành cho người từ 18 tuổi. Chip ảo, không nạp tiền, không đổi thưởng.">
 <meta property="og:url" content="https://luma-plaza.github.io/poker/">
-<meta property="og:image" content="https://luma-plaza.github.io/img/chia-se.jpg?v=1">
+<meta property="og:image" content="https://luma-plaza.github.io/poker/img/chia-se.jpg?v=1">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -32,12 +32,10 @@
 <link rel="stylesheet" href="../kit/aaa.css?v=174">
 <link rel="stylesheet" href="../kit/look.css?v=4">
 <link rel="stylesheet" href="game/mini.css?v=3">
-<script src="../kit/gfx.js?v=1"></script><script src="../kit/scene.js?v=7"></script><script src="../kit/look.js?v=1"></script><script src="../kit/back.js?v=15"></script>
+<link rel="stylesheet" href="game/rieng.css?v=1">
+<script src="../kit/gfx.js?v=1"></script><script src="../kit/scene.js?v=7"></script><script src="../kit/look.js?v=1"></script><script src="../kit/back.js?v=16"></script>
 <script src="../kit/cao.js?v=1"></script><script src="../kit/fullscreen.js?v=1"></script>
-<script src="../kit/quests.js?v=22"></script>
 <script src="../kit/dragscroll.js?v=1"></script>
-<script src="../kit/goldfx.js?v=3"></script>
-<script src="../kit/guide.js?v=16"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -68,18 +66,17 @@
   <div class="ltop">
     <div class="me" id="lMe"><div class="av" id="lAv"></div><div class="lv" id="lMyLv"></div></div>
     <div class="who" id="lWho"><b id="lName">Bạn</b><div class="xp"><i id="lXp"></i></div><small id="lXpT"></small></div>
-    <div class="purse"><span data-tip="<b>Chip</b> dùng để vào bàn, cược và ném đồ. Nhận thêm từ két chip, điểm danh, nhiệm vụ, hoặc đổi từ vàng. Chip ảo, không đổi ra tiền."><i class="chipI"></i><b id="lChips">0</b></span><span id="lGold" role="button" aria-label="Vàng"><i class="goldI"></i><b id="lGems">0</b></span></div>
+    <div class="purse"><span data-tip="Chip dùng để vào bàn, cược và ném đồ. Nhận thêm từ két chip, điểm danh và nhiệm vụ. Chip ảo, không đổi ra tiền."><i class="chipI"></i><b id="lChips">0</b></span></div>
     <button class="ico" id="lMenu" aria-label="Menu">☰</button>
-    <div id="lMenuBox" hidden><button id="lProf" hidden>Hồ sơ của bạn</button><button id="lEdit" hidden>Đổi tên và ảnh</button><button id="lTop" hidden>Tay chơi hàng đầu</button><button id="lCheck" hidden>Điểm danh 7 ngày</button><button id="lGoPlaza">Về sảnh LUMA Plaza</button><button id="lFb" hidden>Góp ý</button><button data-credits hidden>Ghi công</button><button data-install="menu">Cài app vào máy</button></div>
+    <div id="lMenuBox" hidden><button id="lProf" hidden>Hồ sơ của bạn</button><button id="lEdit" hidden>Đổi tên và ảnh</button><button id="lTop" hidden>Tay chơi hàng đầu</button><button id="lCheck" hidden>Điểm danh 7 ngày</button><button id="lFb" hidden>Góp ý</button><button data-credits hidden>Ghi công</button><button data-install="menu">Cài app vào máy</button></div>
   </div>
   <div id="plazaBar">
-    <button id="backPlaza" aria-label="Về sảnh LUMA Plaza"><svg class="pzI" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg><span>Plaza</span></button>
-    <div class="pkTag"><img src="img/logo.webp" alt="LUMA CARD"><span>Phòng Casino</span></div>
+    <div class="pkTag"><img src="img/logo.webp" alt="LUMA CARD"></div>
   </div>
   <div class="levents">
-    <button class="ev" id="evChest"><i class="evI chest"></i><b>Két chip Poker</b><small id="evChestT">Mở</small></button>
+    <button class="ev" id="evChest"><i class="evI chest"></i><b>Két chip</b><small id="evChestT">Mở</small></button>
     <button class="ev" id="evRules"><i class="evI img" style="background-image:url(img/i6-cards.webp)"></i><b>Luật chơi</b><small>Hướng dẫn</small></button>
-    <button class="ev" id="evCheck" hidden><i class="evI check"></i><b>Điểm danh</b><small id="evCheckT">Ngày 1/7</small></button>
+    <button class="ev" id="evCheck"><i class="evI check"></i><b>Điểm danh</b><small id="evCheckT">Ngày 1/7</small></button>
     <button class="ev" id="evEvent"><i class="evI event"></i><b>Tình huống</b><small id="evEventT">0/5</small></button>
     <button class="ev" id="evMini"><i class="evI img" style="background-image:url(img/i6-mini.webp)"></i><b>Mini</b><small>Máy xèng</small></button>
     <button class="ev" id="evSlot" hidden><i class="evI slot"></i><b>Máy xèng</b><small id="evSlotT">3 lượt</small></button>
@@ -98,9 +95,10 @@
     <button class="gold" id="bailB" hidden>Nhận chip cứu trợ</button>
     <div class="tipbox"><b>Mẹo poker</b><span id="lTip"></span></div>
   </div>
-  <div class="lpage sub" id="pgShop" hidden><div class="ptop"><div class="pill p3"><i class="pi" data-ic="shop">🛍</i>CỬA HÀNG</div><span class="pbal shbal" id="shBal" role="button" tabindex="0" aria-label="Đổi Vàng ra Chip"><i class="goldI"></i><b id="shGems">0</b><i class="chipI"></i><b id="shChips">0</b></span></div>
+  <div class="lpage sub" id="pgShop" hidden><div class="ptop"><div class="pill p3"><i class="pi" data-ic="shop">🛍</i>CỬA HÀNG</div><span class="pbal shbal" id="shBal" role="button" tabindex="0" aria-label="Kiếm thêm Chip"><i class="chipI"></i><b id="shChips">0</b></span></div>
     <div class="shhero"><div id="shHero"></div><span class="shtime"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><b id="shTime"></b></span><span class="shdots" id="shDots"></span></div>
     <div class="shtabs" id="shTabs"></div><div id="shopList"></div><p class="pnote" id="shNote"></p></div>
+  <div class="lpage sub" id="pgQuest" hidden><div class="ptop"><div class="pill p1"><i class="pi" data-ic="scroll">🎯</i>NHIỆM VỤ</div></div><div id="nvBox"></div></div>
   <div class="lpage sub" id="pgRank" hidden><div class="ptop"><div class="pill p4"><i class="pi" data-ic="crown">🏆</i>RANK TUẦN</div><span class="pbal ptime" id="rkTime"></span></div><div id="rankBox"></div></div>
   <div class="lpage sub" id="pgMini" hidden><div class="ptop"><div class="pill p2"><i class="pi" data-ic="mini">🎰</i>MINI-GAME POKER</div></div><div id="miniList"></div></div>
   <div id="shDet" hidden></div>
@@ -198,8 +196,7 @@
 
 <!-- ===== bảng dùng chung (kit, lấy từ Bí Trận Kỳ) ===== -->
 <div class="modal" id="settings"><div class="box">
-  <h2>Cài đặt Card</h2>
-  <div class="dsec"><span>Cài đặt chung LUMA Plaza</span><small>Đồng bộ mọi game</small></div>
+  <h2>Cài đặt</h2>
   <label class="orow"><span>Âm thanh hiệu ứng</span><input type="checkbox" class="sw" id="oSfx"></label>
   <label class="orow"><span>Nhạc nền</span><input type="checkbox" class="sw" id="oMusic"></label>
   <label class="orow"><span>Âm lượng nhạc</span><input type="range" class="vol" id="oMvol" min="0" max="100" step="5" aria-label="Âm lượng nhạc"></label>
@@ -215,15 +212,15 @@
   <div class="langRow" role="group" aria-label="Ngôn ngữ · Language" data-noi18n><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><button type="button" data-lang="vi">Tiếng Việt</button><button type="button" data-lang="en">English</button></div>
   <div class="langRow numRow" role="group" aria-label="Cách viết số · Number format" data-noi18n><b class="ib" aria-hidden="true">#</b><button type="button" data-num="dot">19.000</button><button type="button" data-num="comma">19,000</button></div>
   <div class="acct" id="acct" hidden style="margin-top:12px">
-    <div id="acctOut"><p class="acctP"><b>Tài khoản dùng chung LUMA Plaza</b><small>Đăng nhập Google, điểm danh, góp ý và ghi công nằm tập trung tại LUMA Plaza.</small></p>
-      <div class="btns"><button class="gold" id="acctPlaza">Mở Cài đặt LUMA Plaza</button></div>
+    <div id="acctOut"><p class="acctP"><b>Lưu tiến trình</b><small>Đăng nhập Google để giữ Chip và đồ đã mua khi đổi máy. Không bắt buộc.</small></p>
       <div id="gBtn" hidden></div><button class="gold" id="acctIn" hidden>Đăng nhập bằng Google</button></div>
     <div id="acctOn" hidden><p class="acctP"><b id="acctName"></b><small id="acctSt"></small></p>
-      <div class="btns"><button id="acctSync">Đồng bộ ngay</button><button id="acctPlaza2">Cài đặt Plaza</button></div>
-      <button id="acctLogout" hidden>Đăng xuất</button><button class="linkbtn warn" id="acctDel" hidden>Xóa dữ liệu</button></div>
+      <div class="btns"><button id="acctSync">Đồng bộ ngay</button><button id="acctLogout">Đăng xuất</button></div>
+      <button class="linkbtn warn" id="acctDel">Xóa dữ liệu</button></div>
   </div>
   <div class="btns" style="margin-top:14px"><button class="gold" id="setClose">Xong</button></div>
-  <p class="ver"><span class="verS"></span> · <button type="button" class="linkInline" id="setGoPlaza">Góp ý &amp; Ghi công tại LUMA Plaza ›</button></p>
+  <div class="setLk"><button type="button" id="setFb">Góp ý</button><button type="button" data-credits>Ghi công</button><a href="privacy.html">Quyền riêng tư</a></div>
+  <p class="ver"><span class="verS"></span></p>
 </div></div>
 
 <div class="modal" id="rulesModal"><div class="box rulesB">
@@ -270,7 +267,7 @@
   <p style="margin:0 0 10px;font-size:13px;opacity:.85">Gặp lỗi, thấy khó hiểu, hay muốn có thêm gì? Viết vài dòng, tác giả đọc hết.</p>
   <textarea id="fbMsg" maxlength="1500" rows="6" placeholder="Ví dụ: bàn chạy chậm quá, nút khó bấm…"></textarea>
   <input id="fbWho" maxlength="120" placeholder="Email hoặc Facebook (không bắt buộc, để nhận trả lời)">
-  <p class="fbNote">Chỉ gửi lời nhắn, liên hệ bạn tự ghi, phiên bản game, loại máy và mã bạn, để tác giả trả lời bạn ở sảnh Plaza. Không gửi dữ liệu nào khác.</p>
+  <p class="fbNote">Chỉ gửi lời nhắn, liên hệ bạn tự ghi, phiên bản game, loại máy và mã bạn, để tác giả biết ai gửi. Không gửi dữ liệu nào khác.</p>
   <div class="btns"><button id="fbClose">Đóng</button><button class="gold" id="fbSend">Gửi góp ý</button></div>
 </div></div>
 
@@ -283,7 +280,7 @@
 <div id="toast" role="status"></div>
 
 <script src="../kit/confirm.js?v=13"></script><script src="../kit/bao-xau.js?v=1"></script>
-<script src="../kit/friends-live.js?v=19"></script><script src="../kit/cau.js?v=3"></script><script src="../kit/bang.js?v=12"></script>
+<script src="../kit/friends-live.js?v=20"></script><script src="../kit/cau.js?v=4"></script>
 <script src="core/cards.js"></script>
 <script src="core/table.js?v=5"></script>
 <script src="core/equity.js?v=3"></script>
@@ -300,26 +297,26 @@
 <script src="core/economy.js?v=18"></script>
 <script src="kit/sync.js"></script>
 <script src="../kit/vol.js?v=1"></script><script src="kit/kit.js?v=8"></script>
-<script src="kit/account.js?v=4"></script>
+<script src="kit/account.js?v=5"></script>
 <script src="game/fx.js?v=4"></script>
 <script src="game/depth.js?v=8"></script>
 <script src="game/pwa.js?v=3"></script>
-<script src="game/app.js?v=55"></script>
+<script src="game/app.js?v=57"></script>
 <script src="../kit/huy.js?v=2"></script><script src="../kit/deo.js?v=2"></script>
-<script src="game/rank.js?v=8"></script>
+<script src="game/rank.js?v=9"></script>
 <script src="game/xem-lai.js?v=3"></script>
-<script src="game/extra.js?v=21"></script>
-<script src="game/shop.js?v=12"></script>
-<script src="game/extra2.js?v=14"></script>
+<script src="game/extra.js?v=22"></script>
+<script src="game/shop.js?v=13"></script>
+<script src="game/extra2.js?v=15"></script>
 <script src="game/mini.js?v=1"></script>
 <script src="game/skin.js"></script>
 <script src="game/touch.js?v=3"></script>
 <script src="game/hoso.js"></script>
 <script src="game/nem.js?v=10"></script>
-<script src="game/vang.js?v=11"></script><script src="game/thay.js?v=9"></script>
-<script src="game/online.js?v=22"></script>
-<script src="game/friends.js?v=3"></script><script src="game/bao.js?v=3"></script><script src="game/nguoi-ban.js?v=3"></script>
-<script src="game/tinhhuong.js?v=2"></script>
+<script src="game/vang.js?v=12"></script><script src="game/thay.js?v=10"></script>
+<script src="game/online.js?v=23"></script>
+<script src="game/friends.js?v=4"></script><script src="game/bao.js?v=3"></script><script src="game/nguoi-ban.js?v=4"></script>
+<script src="game/tinhhuong.js?v=3"></script><script src="game/rieng.js?v=2"></script>
 <script>
 (function () {
   const ECO = window.LP_ECO;
@@ -343,6 +340,5 @@
   G.init();
 })();
 </script>
-<script src="../plaza/webbar.js?v=79"></script>
 </body>
 </html>

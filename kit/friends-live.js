@@ -29,6 +29,7 @@
   if (PG === 'fish') PG = 'reef';
   function T(x) { return window.LpT ? LpT(x) : x; }
   function doing(f) {
+    if (PG === 'poker') return f.room ? f.room.rn || T('bàn') : f.on ? T('Đang online') : '';      // LUMA CARD là app riêng: chỉ biết bàn của Card
     if (f.room) return 'LUMA CARD · ' + (f.room.rn || T('bàn'));
     if (!f.on) return '';
     var g = f.g && f.g.g; return GN[g] ? GN[g] + (f.g.s ? ' · ' + T(f.g.s) : '') : g === 'plaza' ? T('Đang ở sảnh Plaza') : T('Đang online');
@@ -85,7 +86,7 @@
       if (!im && !!p.on !== !!f.on) return banner(f, f.on ? doing(f) : 'Vừa offline', f.on ? 'on' : 'off');
     }
   }
-  function feed(list, dangMo) { if (!prev) hello(list); else notify(list, dangMo); prev = list; if (list && list.length) sock(); }       // dangMo: cuộc trò chuyện đang mở thì khỏi báo tin
+  function feed(list, dangMo) { if (PG === 'poker') return; if (!prev) hello(list); else notify(list, dangMo); prev = list; if (list && list.length) sock(); }       // dangMo: cuộc trò chuyện đang mở thì khỏi báo tin
   function J(k) { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } }
   // thống kê công khai cho bạn bè xem và Bảng điểm (khóa khớp STAT_KEYS ở server/src/friends.js)
   function stats() {
@@ -104,7 +105,7 @@
   }
   var daGui = '';
   // số liệu vừa đổi thì gửi kèm nhịp báo online: bạn bè thấy kỷ lục mới ngay, không đợi người chơi về sảnh
-  function kemSo(b) { var s = stats(), k = JSON.stringify(s); if (s.aa && k !== daGui) { b.s = s; b.sig = k; } return b; }
+  function kemSo(b) { if (PG === 'poker') return b; var s = stats(), k = JSON.stringify(s); if (s.aa && k !== daGui) { b.s = s; b.sig = k; } return b; }
   function goi(b, them) { var k = b.sig; delete b.sig; return fetch(API + '/p', Object.assign({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }, them || {})).then(function (r) { return r.json(); }).then(function (r) { if (k && r && r.code) daGui = k; return r; }); }
   function nhipBao(m, full) { return kemSo(Object.assign({ a: 'me', c: m.c, k: m.k, full: full, g: PG, gs: window.LumaLive ? LumaLive.label() : '' }, PG === 'poker' ? {} : { room: null })); }
   // rời game ngay sau khi phá kỷ lục: gửi nốt lúc trang ẩn đi

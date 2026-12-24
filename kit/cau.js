@@ -30,11 +30,11 @@
     setTimeout(function () { d.classList.add('on'); }, 60); setTimeout(dong, 20000);
   }
   function dongGame(lyDo, mo) {
-    css(); var d = the('div'), h = the('h2', '', T('{0} đang tạm đóng').replace('{0}', TEN[G])), p = the('p', '', lyDo || T('Đang bảo trì, quay lại sau nhé.')), b = the('button', '', T('Về sảnh'));
+    css(); var d = the('div'), h = the('h2', '', T('{0} đang tạm đóng').replace('{0}', TEN[G])), p = the('p', '', lyDo || T('Đang bảo trì, quay lại sau nhé.')), b = the('button', '', G === 'poker' ? T('Thử lại') : T('Về sảnh'));
     if (lyDo) p.setAttribute('data-noi18n', ''); h.setAttribute('data-noi18n', ''); d.id = 'cauDong'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.append(h, p);
     if (mo > Date.now()) { var ng = new Date(mo), g = the('p', '', T('Mở lại lúc {0}').replace('{0}', ng.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + (ng.toDateString() === new Date().toDateString() ? '' : ' ' + ng.getDate() + '/' + (ng.getMonth() + 1)))); g.setAttribute('data-noi18n', ''); d.append(g); }
     d.append(b); document.body.appendChild(d);
-    b.onclick = function () { location.href = '../index.html'; }; b.focus({ preventScroll: true });
+    b.onclick = function () { if (G === 'poker') location.reload(); else location.href = '../index.html'; }; b.focus({ preventScroll: true });
     dispatchEvent(new CustomEvent('lumabang', { detail: true }));
     document.querySelectorAll('audio').forEach(function (a) { a.pause(); });
   }
