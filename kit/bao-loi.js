@@ -1,9 +1,21 @@
 /* LUMA PLAZA — tự báo lỗi mã về trang quản trị (POST /loi, server/src/admin.js). Nạp ĐẦU TIÊN trong <head> để bắt được cả lỗi lúc tải.
    Gửi: game, bản, câu lỗi, tệp và dòng, loại máy (ios | android | pc), một mã ngẫu nhiên của máy (lpMay) để đếm số máy gặp; mã này không nối với hồ sơ.
    Không gửi tên, mã bạn, địa chỉ trang hay thứ người chơi gõ: đoạn nằm trong ngoặc kép (JSON hỏng hay trích nội dung vào đây) bị thay bằng "…".
+   Tệp này cũng giữ chốt: trang chạy trên máy làm game không chạm máy chủ thật (xem ngay dưới).
    Mỗi lần mở trang gửi tối đa 5 lỗi khác nhau. Mất mạng thì bỏ, game không bị ảnh hưởng. */
 (function () {
   'use strict';
+  // CHỐT: trang mở ở http://localhost hoặc 127.0.0.1 (bài thử, xem trên máy) mà gọi máy chủ thật thì coi như mất mạng, để không sinh "Khách" giả trong sổ người chơi.
+  // Cần máy chủ thì ?srv=dev (wrangler cổng 8787). Thật sự cần máy chủ thật (thử đăng nhập Google) thì ?srv=live, nhớ tới khi đóng tab. App Android/iOS không bị chặn.
+  (function () {
+    if (window.LumaChan || !/^(localhost|127\.0\.0\.1)$/.test(location.hostname) || location.protocol !== 'http:' || window.Capacitor) return;
+    var that = /[?&]srv=live/.test(location.search); try { if (that) sessionStorage.setItem('lpSrvLive', '1'); else that = sessionStorage.getItem('lpSrvLive') === '1' && !/[?&]srv=dev/.test(location.search); } catch (e) {}
+    if (that) return; window.LumaChan = true;
+    var la = function (u) { try { return /(^|\.)luma-poker\.haiduy2405\.workers\.dev$/.test(new URL(u && u.url || u, location.href).hostname); } catch (e) { return false; } }, cu = window.fetch, WS = window.WebSocket, bc = navigator.sendBeacon;
+    window.fetch = function (u) { return la(u) ? Promise.reject(new TypeError('Failed to fetch')) : cu.apply(window, arguments); };
+    window.WebSocket = new Proxy(WS, { construct: function (T, a) { return la(a[0]) ? new T('ws://chan.invalid/') : a.length > 1 ? new T(a[0], a[1]) : new T(a[0]); } });
+    if (bc) navigator.sendBeacon = function (u) { return la(u) ? false : bc.apply(navigator, arguments); };
+  })();
   if (window.LumaBaoLoi || /[?&]xem=1/.test(location.search)) return;
   var DEV = /[?&]srv=dev/.test(location.search), API = DEV ? 'http://127.0.0.1:8787' : 'https://luma-poker.haiduy2405.workers.dev';
   if (!DEV && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && location.protocol === 'http:' && !window.Capacitor) { window.LumaBaoLoi = function () {}; return; }   // máy của người làm game
