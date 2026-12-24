@@ -12,7 +12,7 @@ Sếp chốt 24/12/2026. Mọi bản mới qua trang thử trước; chỉ lên 
 1. Sửa, `npm test`, tăng số bản (`python tools/bump.py --build --poker <tệp…>`), commit.
 2. `node tools/len-thu.js` (khoảng 1 phút): lấy đúng commit, lên máy chủ thử nếu mã máy chủ đổi, lên web thử, so từng tệp. Rồi `node tools/thu-trang-thu.js [thư-mục-ảnh]`.
 3. Báo Sếp số bản và những chỗ cần thử. Sửa tiếp thì tăng số bản rồi lên thử lại.
-4. Sếp nói "lên thật": `node tools/len-that.js lpz-vNNN` để xem sẽ đổi gì, rồi thêm `--len`. Lệnh từ chối nếu khác bản đang ở trang thử, số bản không lớn hơn trang thật, hoặc `origin/master` có commit chưa gộp. Tài liệu và bộ kiểm khác nhau thì không sao.
+4. Sếp nói "lên thật": `node tools/len-that.js lpz-vNNN` để xem sẽ đổi gì, rồi thêm `--len`. Xong thì `THAT=1 node tools/thu-trang-thu.js`. Lệnh từ chối nếu khác bản đang ở trang thử, số bản không lớn hơn trang thật, hoặc `origin/master` có commit chưa gộp. Tài liệu và bộ kiểm khác nhau thì không sao.
 
 Trang thử chỉ chứa một bản một lúc: hai phiên cùng muốn thử thì gộp nhánh trước, đừng đè bản Sếp đang thử.
 
