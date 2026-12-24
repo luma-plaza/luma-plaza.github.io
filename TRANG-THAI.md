@@ -2,39 +2,33 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 24/12/2026, bởi Claude; trên web `lpz-v389`, Card `lp-v181`; máy chủ `af5950ea`, bản liền trước `89f9b6e6`)
+## Hiện tại (cập nhật 24/12/2026, bởi Claude; trên web `lpz-v389`, Card `lp-v181`, commit `cb93be9`; máy chủ `2d5dc2d5`)
 
-- **Lên web 24/12 cùng `lpz-v389`**: icon chung có màu (tim, sao, bánh răng ở `kit/icons.js`) và bốn bộ icon trong Shop (Ruby 0, Ngọc bích 110, Thạch anh 120, Pha lê đêm 280). Chưa thử điện thoại thật. Chi tiết: mục 6b `docs/KE-HOACH-SHOP.md`.
-- **Lên web 24/12 (`cb93be9`, máy chủ `af5950ea`, Sếp duyệt "Đưa lên ngay"; 50 tệp trên web khớp): trang quản trị** `quan-tri/` (ai online, từng người, từng game, góp ý; tặng Vàng, đổi tên, khóa phần online, thông báo, tạm đóng game). Thiết kế: `docs/superpowers/specs/2026-12-24-quan-tri-design.md`.
-  - Đã đặt bí mật `ADMIN_SUBS` theo mã tài khoản Sếp gửi 24/12 (thêm người: đặt lại cả danh sách, cách nhau dấu phẩy). Chờ Sếp xác nhận vào được https://luma-plaza.github.io/quan-tri/index.html. Máy chủ đã qua migration `v6` (lớp `SoChung`): đừng lùi về bản trước nó.
-  - Kiểm: đủ các bài trong `npm test`, `thu-admin` (máy chủ thật chạy trên máy), `thu-offline`, `thu-tai-tho` quantri. Chưa thử đăng nhập Google thật, chưa thử khóa người đang ngồi bàn Card online, chưa thử điện thoại thật.
-- **Mục tiêu đang theo**: nghe Sếp chơi thử rồi chỉnh. Mục tiêu lớn: `docs/KE-HOACH-AAA.md`.
-- **Lên web 24/12, `lpz-v388`** (`8b8b3ed`, Card `lp-v180`; máy chủ giữ nguyên; Sếp duyệt "gộp cùng phiên kia, đưa hết lên web"; 49 tệp trên web khớp): gộp ở nhánh `vua-ran-2`. Chưa thử điện thoại thật.
-  - **Vua Rạn nâng cấp bốn đợt**: cửa vào Reef thành một vùng biển liền; cá lớn dần thấy rõ, cú cắn, phim ngắn hóa Vua và hạ Chúa vực; bốn tầng biển có vách, đáy, rong trên đá; Ngôi 2, Ngôi 3 có danh hiệu và kỷ lục riêng, 2 thành tựu (30 Vàng). Thiết kế và số đo: `docs/superpowers/specs/2026-12-24-vua-ran-2-design.md`.
-  - **LUMA SLICE vòng 2**: quả bay theo đội hình, loạt lớn cuối đợt, bốn trùm khác nết và tiếng riêng, nửa quả lật thật, màn chờ có logo, màn kết quả hiện bộ phép: `docs/KE-HOACH-SLICE-2.md`. Độ khó mới cân bằng máy; tay giỏi kiếm khoảng 0,8 Vàng/phút (trước 0,6), cân lại sau khi nghe Sếp.
-  - Kiểm bản gộp: đủ `npm test`, `thu-offline`, `thu-back` (fish-cua, fish-vua, fish-ran, slice, slice-3d), `thu-xem` vua và slice, `thu-tai-tho` hai kiểu, `dem-nut-vang` 360, `xem-vua ngoi`, `xem-slice`, `xem-reef cua`: đạt.
-- **Lên web 24/12 cùng `lpz-v389`, `lp-v181`**: cấp Plaza lên đều từ cả bảy game và mọi chế độ (trước chỉ ván Card và điểm danh), tính cả những gì đã chơi trước đây; sang tháng mới không còn tụt cấp. Bảng điểm: `docs/KINH-TE-VANG.md` mục "Cấp Plaza". Bonbon lưu thêm `choi`. Kiểm: đủ `npm test`, `thu-offline`, `thu-bonbon` (hai mục hỏng khi máy bận, chạy riêng đạt), soi sảnh 360, 390, 412. Chưa thử điện thoại thật.
-- **Các bản `lpz-v383` đến `lpz-v387` (23/12)**: chi tiết ở đầu `docs/LICH-SU-TRANG-THAI.md`.
-- **Đã lên web 23/12, `lpz-v372` đến `lpz-v381`** (LUMA SLICE, LUMA ROE, Card vòng 3, Bảng điểm, Đường lui, Giữ Rạn, xem bạn 2, đĩa nhạc, Shop): chi tiết ở đầu `docs/LICH-SU-TRANG-THAI.md`. Hình Slice là bản tạm, chờ Codex (`docs/YEU-CAU-CODEX-SLICE.md`).
+- **Mục tiêu đang theo**: Sếp đã gửi link cho bạn bè; xem họ chơi gì qua trang quản trị, nghe Sếp chơi thử rồi chỉnh. Mục tiêu lớn: `docs/KE-HOACH-AAA.md`.
+- **Vừa xong, đã lên web 24/12** (50 tệp trên web khớp, bộ kiểm GitHub đạt):
+  - **Trang quản trị** https://luma-plaza.github.io/quan-tri/index.html: ai online, từng người, từng game, góp ý; tặng Vàng, đổi tên, khóa phần online, thông báo, tạm đóng game. Thiết kế: `docs/superpowers/specs/2026-12-24-quan-tri-design.md`. Quyền nằm ở bí mật `ADMIN_SUBS` trên máy chủ, đã đặt theo mã Sếp gửi.
+  - Icon chung có màu, bốn bộ icon trong Shop (mục 6b `docs/KE-HOACH-SHOP.md`); cấp Plaza lên đều từ mọi game (`docs/KINH-TE-VANG.md`).
+  - Kiểm: đủ các bài của `npm test` (chạy tách song song), `thu-admin`, `thu-offline`, `thu-tai-tho` (quantri, rieng, sanh2d).
+- **Chưa kiểm**: Sếp chưa xác nhận vào được trang quản trị bằng tài khoản thật; chưa thử khóa người đang ngồi bàn Card online; chưa thử điện thoại thật.
 - **Chờ Sếp**:
-  - Chơi thử trên điện thoại https://luma-plaza.github.io (góc dưới sảnh phải ghi `lpz-v389`): Sảnh 3D có mượt không, chữ LUMA PLAZA vừa mắt chưa, có chỗ nào Back về sai không; rồi Reef (cửa vào mới, Vua Rạn ba ngôi, Giữ Rạn), Slice (loạt cuối đợt có đã tay, gai có oan, trùm nào chán, tiếng nào chói), Swim, Card (khay tố, all-in, Tip online), Bonbon (màn 41 trở đi, các chế độ mới, khay `k3-03`, `k3-06`), nhãn dán khi nhắn tin.
-  - Gửi FPS và tên máy: https://luma-plaza.github.io/swim/index.html?do=1, https://luma-plaza.github.io/sanh3d/index.html?fps (đeo bộ nội thất mới, nuôi cả vẹt lẫn mèo), https://luma-plaza.github.io/bonbon/index.html?fps=1
-  - Reef: quầng vàng vừa mắt chưa (`?gio=21` xem đêm). iPhone không rung: chờ làm app iOS hay không.
-  - Cho xóa hay không: 4 tệp Swim cũ (1,5 MB) `swim/audio/bgm-swim.m4a`, `swim/models/swim.glb`, `swim/img/bg-menu.webp`, `swim/img/menu-hero.webp`; bản nháp `docs/KE-HOACH-CARD-2.nhap-22-12.md`.
-- **Việc tiếp theo** (làm ở thư mục chính, nhánh `master`):
-  1. Sửa theo những gì Sếp thấy khi chơi thử.
-  2. Viết bài thử xem bạn đang đấu Blocks 1-1 (nếu cần).
-  3. 28/12/2026 mùa rank đầu bắt đầu; 4/1/2027 xem lần chốt bảng và trả thưởng đầu tiên.
-  4. Bản nháp `docs/KE-HOACH-CARD-2.nhap-22-12.md` chưa commit, chờ Sếp cho xóa hay giữ. Bản sau từ `lpz-v390`, `lp-v182`. `master` trên máy cũ hơn web: `git pull --ff-only` trước khi làm tiếp; nhánh `vua-ran`, `vua-ran-2`, `slice`, `slice-2` đã gộp hết. Các nhánh `bonbon-4`, `chu-sanh-3d`, `sanh-3d-mac-dinh`, `claude/sanh-3d-kiem-27a8a3`, `claude/card-no-cu-e7b23b`, `len-vang` là nhánh cũ, phần cần dùng đã lên web: đừng gộp lại.
-- **Lệnh**: `npm test`; web thử cổng 8741; máy chủ thử `cd server; npx wrangler dev --port 8787`. Lên bản: `python tools/bump.py --build --poker <tệp…>` rồi `node tools/kiem-tham-chieu.js`; deploy máy chủ trước, đẩy web sau, **xin Sếp từng lần**. Lệnh từng bài thử: đầu `docs/LICH-SU-TRANG-THAI.md`.
+  - Mở trang quản trị, báo có vào được không, số liệu có hợp lý không. Người cũ chỉ hiện khi họ mở lại game.
+  - Chơi thử trên điện thoại https://luma-plaza.github.io (góc dưới sảnh ghi `lpz-v389`): Sảnh 3D có mượt không, Back có sai chỗ nào; Reef (cửa vào mới, Vua Rạn ba ngôi, Giữ Rạn), Slice (loạt cuối đợt, gai oan, trùm, tiếng chói), Swim, Card (khay tố, all-in, Tip online), Bonbon (màn 41 trở đi, chế độ mới, khay `k3-03`, `k3-06`), nhãn dán khi nhắn tin.
+  - Gửi FPS và tên máy: https://luma-plaza.github.io/swim/index.html?do=1 , https://luma-plaza.github.io/sanh3d/index.html?fps , https://luma-plaza.github.io/bonbon/index.html?fps=1
+  - Reef: quầng vàng vừa mắt chưa (`fish/index.html?gio=21` xem đêm). iPhone không rung: có làm app iOS không.
+  - Cho xóa hay không: 4 tệp Swim cũ (`swim/audio/bgm-swim.m4a`, `swim/models/swim.glb`, `swim/img/bg-menu.webp`, `swim/img/menu-hero.webp`); bản nháp chưa commit `docs/KE-HOACH-CARD-2.nhap-22-12.md`.
+- **Việc tiếp theo** (thư mục chính, nhánh `master`; các commit trạng thái sau `cb93be9` chưa push, đi cùng lần lên web sau):
+  1. Sửa theo những gì Sếp thấy ở trang quản trị và khi chơi thử. Độ khó, Vàng của Slice cân lại sau khi nghe Sếp.
+  2. 28/12/2026 mùa rank đầu bắt đầu; 4/1/2027 xem lần chốt bảng và trả thưởng đầu tiên.
+  3. Viết bài thử xem bạn đang đấu Blocks 1-1 (nếu cần). Hình Slice là bản tạm, chờ Codex (`docs/YEU-CAU-CODEX-SLICE.md`).
+- **Lệnh**: `npm test`; web thử cổng 8741; máy chủ thử `cd server; npx wrangler dev --port 8787`; trang quản trị `node tools/thu-admin.js <thư-mục-ảnh>` (khoảng 1 phút, cổng 8787 phải trống). Lên bản (sau là `lpz-v390`, `lp-v182`): `python tools/bump.py --build --poker <tệp…>`, `node tools/kiem-tham-chieu.js`, deploy máy chủ trước, đẩy web sau, **xin Sếp từng lần**.
 - **Đừng vấp**:
-  1. Nhiều phiên cùng repo: chỉ `git add` phần của mình. Dòng trống thêm trong `.gitignore` không rõ của ai, để nguyên. Lên web khi thư mục còn việc dở: đẩy từ `git worktree` sạch.
-  2. Máy bận thì bài thử trình duyệt hỏng giả (`webSocketDebuggerUrl`, `reading 'click'`): chạy riêng lại, ví dụ `node tools/thu-back.js <tên-phần> <số>`. `thu-nhan-giu` dùng cổng cố định, hai phiên chạy cùng lúc là hỏng giả.
-  3. Đừng quay lại máy chủ trước `18541225` (hỏng nút xóa hồ sơ, bản cũ hơn nữa mất tin nhắn).
+  1. Nhiều phiên cùng repo: chỉ `git add` phần của mình; thư mục còn việc dở thì lên web từ `git worktree` sạch. `docs/superpowers/specs/2026-12-24-reef-be-canh-design.md` chưa commit là của phiên khác. Nhánh cũ: đừng gộp lại, xem đầu `docs/LICH-SU-TRANG-THAI.md`.
+  2. Bài thử trình duyệt hỏng giả khi máy bận, hoặc khi hai phiên dùng chung cổng (8787, `thu-nhan-giu`): chạy riêng lại.
+  3. Máy chủ đã qua migration `v6` (`SoChung`): đừng lùi về bản trước `af5950ea`.
   4. Không sửa `poker/game/skin.js`; `bonbon/core/levels.js`, `fish/game/ca-hinh.js` sinh tự động.
-  5. Tệp nạp bằng `import`/chuỗi trong mã (`sanh3d/thu.js`, `phong.js`, `do-vat.js`, `bien-hieu.js`, `poker/game/chat.js`) thì `bump.py` không tăng hộ, sửa `?v=` bằng tay.
-  6. `sw.js`, `poker/sw.js`: ngoài lúc cài, đừng gọi `caches.open(BAN)` khi chưa hỏi `caches.has`, vì nó tự tạo lại kho đã dọn. Đã sửa từ bản `lpz-v370`, `lp-v163`. Thử từ bản cũ lên bản mới: `TU=origin/master node tools/thu-offline.js`.
-- **Đọc thêm khi cần**: thêm bốn điều dễ vấp (nút `.panel` bị tô vàng, `@keyframes` trùng tên, id `lSet`, hồ sơ bạn bè) và chi tiết `v361` đến `v370` ở đầu `docs/LICH-SU-TRANG-THAI.md`; `docs/KE-HOACH-SHOP.md`; Rank, Bonbon, Reef, nợ cũ: đầu `docs/LICH-SU-TRANG-THAI.md`.
+  5. Tệp nạp bằng `import`/chuỗi trong mã (`sanh3d/thu.js`, `phong.js`, `do-vat.js`, `bien-hieu.js`, `poker/game/chat.js`): sửa `?v=` bằng tay.
+  6. `sw.js`, `poker/sw.js`: ngoài lúc cài, hỏi `caches.has` trước khi `caches.open(BAN)`.
+- **Đọc thêm khi cần**: đầu `docs/LICH-SU-TRANG-THAI.md` (bản `v388`, `v389`, lệnh từng bài thử, nợ cũ).
 
 ## Quyết định còn hiệu lực (luật giao diện, nút, hộp hỏi ở `CLAUDE.md`)
 
