@@ -9,7 +9,7 @@ const ok = (c, n, x) => { res.push((c ? 'ok   ' : 'FAIL ') + n + (!c && x !== un
 const nghi = ms => new Promise(r => setTimeout(r, ms)), khoa = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
 const doi = async (f, giay = 10) => { for (let i = 0; i < giay * 10; i++) { if (f()) return true; await nghi(100); } return false; };
 const post = async (p, b, h) => (await fetch(API + p, { method: 'POST', headers: h, body: JSON.stringify(b) })).json();
-const the = Buffer.from(JSON.stringify({ s: '12345', e: Date.now() + 9e6 })).toString('base64url'), AD = { Authorization: 'Bearer ' + the + '.' + createHmac('sha256', KEY).update(the).digest('base64url') };
+const the = Buffer.from(JSON.stringify({ s: '12345', e: Date.now() + 180 * 864e5 })).toString('base64url'), AD = { Authorization: 'Bearer ' + the + '.' + createHmac('sha256', KEY).update(the).digest('base64url') };
 const admin = b => post('/admin', b, AD);
 const nguoi = async name => { const k = khoa(), r = await post('/p', { a: 'hello', k, name, lv: 3 }); return { k, c: r.code, name }; };
 // danh = false: tới lượt thì ngồi im (để khóa đúng lúc đang giữ bài)
