@@ -20,7 +20,7 @@ async function mo(i, ls, w, h) {
   o.anh = async n => { if (!ANH) return; const r = await o.cmd('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(path.join(ANH, n + '.png'), Buffer.from(r.data, 'base64')); };
   o.soi = async n => { const r = await o.js(`(async()=>JSON.stringify(await eval(await (await fetch('/tools/audit-ui.js',{cache:'reload'})).text())))()`); console.log('soi   ' + n + '  ' + String(r).slice(0, 900)); try { if (JSON.parse(r).some(x => !/^KHÔNG THẤY/.test(x))) o.xau = 1; } catch (e) { o.xau = 1; } /* chỉ xét thẻ và dòng đầu bàn: FOLD-CALL có thể đang trượt vào */ };
   await o.cmd('Page.enable'); await o.cmd('Runtime.enable'); await o.cmd('Network.enable'); await o.cmd('Network.setBlockedURLs', { urls: ['*workers.dev*', '*accounts.google.com*'] }); await o.cmd('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 2, mobile: true });
-  await o.cmd('Page.addScriptToEvaluateOnNewDocument', { source: `try{const d=${JSON.stringify(ls)};localStorage.setItem('lpGuide',JSON.stringify({off:1}));if(!localStorage.getItem('daNap')){Object.keys(d).forEach(k=>localStorage.setItem(k,d[k]));localStorage.setItem('daNap','1')}}catch(e){}` });
+  await o.cmd('Page.addScriptToEvaluateOnNewDocument', { source: `try{const d=${JSON.stringify(ls)};localStorage.setItem('lpGuide',JSON.stringify({off:1}));localStorage.setItem('lpTuoi','{"n":"lon","t":0}');if(!localStorage.getItem('daNap')){Object.keys(d).forEach(k=>localStorage.setItem(k,d[k]));localStorage.setItem('daNap','1')}}catch(e){}` });
   o.vaoTrang = () => o.cmd('Page.navigate', { url: 'http://127.0.0.1:' + (P + 2) + '/index.html?lobby=2d&open=friends&srv=dev' + (NG === 'en' ? '&lang=en&i18n=debug' : '') });
   return o;
 }

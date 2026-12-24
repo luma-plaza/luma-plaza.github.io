@@ -127,7 +127,7 @@ else (async () => {
     const cmd = (method, params = {}) => new Promise(r => { cho.set(++id, r); ws.send(JSON.stringify({ id, method, params })); });
     const js = async s => { const r = await cmd('Runtime.evaluate', { expression: s, awaitPromise: true, returnByValue: true }); return r.exceptionDetails ? 'LỖI ' + ((r.exceptionDetails.exception || {}).description || '').split('\n')[0] : r.result && r.result.value; };
     await cmd('Page.enable'); await cmd('Runtime.enable'); await cmd('Network.enable'); await cmd('Network.setBlockedURLs', { urls: ['*workers.dev*', '*accounts.google.com*'] });
-    await cmd('Page.addScriptToEvaluateOnNewDocument', { source: "try{localStorage.setItem('lpGuide',JSON.stringify({off:1}))}catch(e){}" });
+    await cmd('Page.addScriptToEvaluateOnNewDocument', { source: "try{localStorage.setItem('lpGuide',JSON.stringify({off:1}));localStorage.setItem('lpTuoi','{\"n\":\"lon\",\"t\":0}');}catch(e){}" });
     await cmd('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
     const [url, buoc, dau] = KB[T]; await cmd('Page.navigate', { url: 'http://127.0.0.1:' + (CONG + 100) + '/' + url }); await nghi(dau || 2500);
     for (const [i, [truoc, sau, doi]] of buoc.entries()) {

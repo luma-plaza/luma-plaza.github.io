@@ -266,5 +266,13 @@ test('Không dùng dải màu cắt theo chữ (background-clip:text): một s�
   eq(loi.join(', '), '', 'dùng color đặc + text-shadow');
 });
 
+test('Hỏi tuổi: đúng ranh giới 13 và 18 xếp xuống nhóm nhỏ hơn; min 13 và 18', () => {
+  const T = require('./kit/tuoi.js');
+  eq([14, 13, 12, 0].map(t => T.xep(2026 - t, 2026)).join(), 'thieu,nho,nho,nho');
+  eq([17, 18, 19, 90].map(t => T.xep(2026 - t, 2026)).join(), 'thieu,thieu,lon,lon');
+  eq([T.xep(2027, 2026), T.xep(1900, 2026), T.xep(0, 2026), T.xep(NaN, 2026), T.xep('2000', 2026)].join('|'), '||||');
+  eq(['', 'nho', 'thieu', 'lon'].map(n => +T.du(n, 13) + '' + +T.du(n, 18)).join(), '00,00,10,11');
+});
+
 console.log(`\nĐẠT: ${pass} đạt, ${fail} lỗi`);
 if (fail) process.exit(1);

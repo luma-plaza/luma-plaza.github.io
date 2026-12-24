@@ -13,6 +13,7 @@
  *         dc: mã phòng đấu Blocks 1-1 (duel.js); lời mời được báo ngay {t:'inv', c, name, av, game, dc}
  *   live                        → vé cho chính mình mở phòng xem · watch {who} → vé vào xem một người bạn đang chơi (live.js)
  *   watchset {on}               → bật/tắt cho bạn bè xem mình chơi
+ *   addset {on}                 → bật/tắt nhận lời kết bạn (view.nk: đang tắt). Người gửi chỉ thấy câu báo chung. Lệnh add: tối đa 10 lời/giờ, 30 lời/ngày; gửi lại cho người đang chờ không tính
  *   msg {to, text|game, i, q}   → nhắn tin (i mã tin do máy khách đặt, gửi lại không trùng; q mã tin được trả lời)
  *   chat {with} · read {with} · react {with, i, e} · unsend {with, i} · inbox → vé mở đường báo tin (docs/KE-HOACH-CHAT.md)
  *   quaok {ids}                 → đã nhận quà quản trị tặng (view.qua: [{i, g, x}])
@@ -38,6 +39,7 @@ export const MSG_MAX = 500, CHAT_KEEP = 200, MSG_BURST = 5, MSG_WIN = 5000;   //
 export const EMO = 6, UNDO_MS = 24 * 3600000, INBOX_MAX = 4, TY_GAP = 2000;     // 6 cảm xúc; thu hồi trong 24 giờ; 4 máy cùng mở; báo "đang soạn" 2 giây một lần
 const MAX_FRIENDS = 100, MAX_REQ = 50, MAX_INV = 10;
 export const MAX_CHAN = 200, BAO_NGAY = 10, LY = ['quayroi', 'tinhduc', 'luadao', 'spam', 'ten', 'khac'];   // chặn tối đa 200 người (đầy thì bỏ người cũ nhất); 10 lần báo xấu trong 24 giờ
+export const KB_GIO = 10, KB_NGAY = 30, KB_LOI = 'Chưa gửi được lời kết bạn.';
 export const BAO_MS = 60000, QUA_CHO = 20, THU_CHO = 10;       // báo vào sổ quản trị (so.js) tối đa mỗi phút; quà chờ nhận tối đa 20
 const KHOA_CAM = ['add', 'accept', 'invite', 'ping', 'msg', 'react', 'live', 'watch'], LOI_KHOA = 'Phần online của bạn đang tạm khóa.';
 
@@ -266,6 +268,7 @@ export class Box {
     else if (a === 'inbox') { const tk = this.ticket({ role: 'i' }); await this.save(); return { tk }; }
     else if (a === 'live') { const tk = this.ticket({ role: 'h' }); await this.save(); return { tk, nw: !!me.nw, fr: Object.keys(me.friends).length }; }
     else if (a === 'watchset') { if (b.on) delete me.nw; else { me.nw = 1; if (this.live) this.live.drop('', 'off'); } await this.save(); return { ok: true, nw: !!me.nw }; }
+    else if (a === 'addset') { if (b.on) delete me.nk; else me.nk = 1; await this.save(); return { ok: true, nk: !!me.nk }; }
     else if (a === 'watch') {
       const f = str(b.who, 8); await this.save();
       if (!me.friends[f]) return { err: 'Người này chưa là bạn.' };
@@ -319,6 +322,12 @@ export class Box {
     if (this.daChan(to)) return { err: 'Bạn đang chặn người này. Bỏ chặn trước nhé.' };
     if (Object.keys(me.friends).length >= MAX_FRIENDS) return { err: 'Danh sách bạn đã đầy.' };
     if (me.reqIn[to]) return this.accept(to);
+    if (!me.reqOut[to]) {                                            // đếm cả lời không tới nơi, khỏi dò mã
+      const t = this.now(), a = me.kbT = (me.kbT || []).filter(z => t - z < 864e5);
+      if (a.length >= KB_NGAY) return { err: 'Hôm nay bạn đã gửi nhiều lời kết bạn. Mai gửi tiếp nhé.' };
+      if (a.filter(z => t - z < 36e5).length >= KB_GIO) return { err: 'Bạn đã gửi nhiều lời kết bạn. Một lúc nữa gửi tiếp nhé.' };
+      a.push(t);
+    }
     const r = await this.call(to, 'in_req'); this.imReq = !!(r && r.im);
     if (!r || r.err) return { err: (r && r.err) || 'Không có mã này.' };
     if (r.mutual) me.friends[to] = Object.assign({ t: this.now() }, r.p);
@@ -350,7 +359,7 @@ export class Box {
     fr.sort((a, b) => (b.room ? 2 : b.on ? 1 : 0) - (a.room ? 2 : a.on ? 1 : 0) || a.name.localeCompare(b.name));
     return {
       ...(me.qua && me.qua.length ? { qua: me.qua.map(q => ({ i: q.i, g: q.g, x: q.x })) } : {}), ...(me.thu && me.thu.length ? { thu: me.thu.map(q => ({ i: q.i, x: q.x, g: q.g, tr: q.tr })) } : {}), ...(me.tenAd ? { doiTen: me.tenAd } : {}), ...(me.khoa ? { khoa: 1 } : {}),
-      code: me.code, name: me.name, nw: !!me.nw, friends: fr, chan: Object.entries(me.chan || {}).sort((a, b) => b[1].t - a[1].t).map(([code, p]) => ({ code, name: p.name, av: p.av })),
+      code: me.code, name: me.name, nw: !!me.nw, nk: !!me.nk, friends: fr, chan: Object.entries(me.chan || {}).sort((a, b) => b[1].t - a[1].t).map(([code, p]) => ({ code, name: p.name, av: p.av })),
       reqIn: Object.entries(me.reqIn).map(([code, p]) => ({ code, name: p.name, lv: p.lv, rk: p.rk || 0, av: p.av, ...deo(p) })),
       reqOut: Object.keys(me.reqOut),
       inv: me.inv.map(i => Object.assign({ from: i.from, name: (me.friends[i.from] || {}).name || i.name, room: i.room || null, t: i.t }, i.game ? { game: i.game } : {}, i.dc ? { dc: i.dc } : {}))
@@ -382,6 +391,7 @@ export class Box {
     if (act === 'in_req') {
       if (me.friends[f]) { Object.assign(me.friends[f], p); out = { ok: true, mutual: true, p: prof(me) }; }
       else if (me.reqOut[f]) { delete me.reqOut[f]; me.friends[f] = Object.assign({ t: this.now() }, p); out = { ok: true, mutual: true, p: prof(me) }; }
+      else if (me.nk && !me.reqIn[f]) return { err: KB_LOI };
       else if (Object.keys(me.reqIn).length >= MAX_REQ && !me.reqIn[f]) return { err: 'Người này đang có quá nhiều lời kết bạn.' };
       else me.reqIn[f] = Object.assign({ t: this.now() }, p);
     } else if (act === 'in_ok') {

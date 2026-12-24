@@ -46,7 +46,7 @@
   /* ================= máy người chơi ================= */
   var API = L.API = LumaMay.api;
   var ws = null, evs = [], needFull = false, lastS = '', lastG = '', lastFull = 0, tries = 0, dead = false, list = [], chip = null, sheet = null, chat = null, nw = false, tm = 0;
-  function me() { try { var o = JSON.parse(localStorage.getItem('lpMe') || 'null'); return o && o.c && o.k ? o : null; } catch (e) { return null; } }
+  function me() { try { if (JSON.parse(localStorage.getItem('lpTuoi') || '{}').n === 'nho') return null; var o = JSON.parse(localStorage.getItem('lpMe') || 'null'); return o && o.c && o.k ? o : null; } catch (e) { return null; } }      // dưới 13 (kit/tuoi.js): không phòng xem
   var esc = L.esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
   L.call = function (a, body) {
     var m = me(); if (!m) return Promise.resolve(null);

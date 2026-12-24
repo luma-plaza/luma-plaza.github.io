@@ -9,6 +9,7 @@
   var API = LumaMay.api;
   var PLAZA = (document.currentScript && document.currentScript.src ? document.currentScript.src.replace(/kit\/friends-live\.js.*$/, '') : '../');
   var prev = null, timer = 0, banT = 0, el = null, busy = false;
+  function tre() { try { return JSON.parse(localStorage.getItem('lpTuoi') || '{}').n === 'nho'; } catch (e) { return false; } }      // dưới 13 (kit/tuoi.js): không nối đường bạn bè
   function me() { try { var o = JSON.parse(localStorage.getItem('lpMe') || 'null'); return o && o.c && o.k ? o : null; } catch (e) { return null; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function calm() { try { return !!JSON.parse(localStorage.getItem('lpPrefs') || '{}').calm; } catch (e) { return false; } }
@@ -108,9 +109,9 @@
   function goi(b, them) { var k = b.sig; delete b.sig; return fetch(API + '/p', Object.assign({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }, them || {})).then(function (r) { return r.json(); }).then(function (r) { if (k && r && r.code) daGui = k; return r; }); }
   function nhipBao(m, full) { return kemSo(Object.assign({ a: 'me', c: m.c, k: m.k, full: full, g: PG, gs: window.LumaLive ? LumaLive.label() : '' }, PG === 'poker' ? {} : { room: null })); }
   // rời game ngay sau khi phá kỷ lục: gửi nốt lúc trang ẩn đi
-  if (!window.LP_PLAZA_FR) document.addEventListener('visibilitychange', function () { var m = document.hidden && me(), b = m && nhipBao(m, 0); if (b && b.s) goi(b, { keepalive: true }).catch(function () {}); });
+  if (!window.LP_PLAZA_FR) document.addEventListener('visibilitychange', function () { var m = document.hidden && !tre() && me(), b = m && nhipBao(m, 0); if (b && b.s) goi(b, { keepalive: true }).catch(function () {}); });
   function poll() {
-    var m = me(); if (!m || document.hidden || busy) return;
+    var m = me(); if (!m || tre() || document.hidden || busy) return;
     busy = true;
     goi(nhipBao(m, 1))
       .then(function (r) { if (r && r.friends) feed(r.friends); })
@@ -122,7 +123,7 @@
   var subs = [], ws = null, noi = false, tries = 0, hen = 0, nhip = 0, nghe = 0, thoi = false;
   function emit(m) { subs.slice().forEach(function (fn) { try { fn(m); } catch (e) { console.error(e); } }); }
   function sock() {
-    if (window.top !== window || ws || noi || thoi || document.hidden) return; var m = me(); if (!m) return; noi = true; clearTimeout(hen);
+    if (window.top !== window || ws || noi || thoi || document.hidden) return; var m = me(); if (!m || tre()) return; noi = true; clearTimeout(hen);
     fetch(API + '/p', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ a: 'inbox', c: m.c, k: m.k }) }).then(function (r) { return r.json(); }).then(function (r) {
       noi = false; if (!r.tk) { thoi = true; return; }                                         // máy chủ bản cũ: vẫn hỏi định kỳ như trước
       var w = ws = new WebSocket(API.replace(/^http/, 'ws') + '/live/' + m.c + '?tk=' + encodeURIComponent(r.tk));
