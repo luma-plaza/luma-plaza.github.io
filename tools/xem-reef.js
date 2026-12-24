@@ -76,7 +76,7 @@ if(P==='cua'){const k=process.argv[5]||'',w=+process.argv[4]||390,h={360:640,390
   dung(v.on===g&&v.thay===g,g+': đúng một .cuaCanh.on và chỉ lớp đó thấy được (on='+v.on+', thấy='+v.thay+')');
   if(k==='en'){const co=[v.ten,v.ta,v.tin,v.nut].filter(x=>/[đĐ]|[\u0300-\u036f]/.test(x.normalize('NFD')));dung(v.ten&&v.ta&&v.nut&&!co.length,g+': tiếng Anh, không còn chữ Việt '+co.join(' / '))}
   else dung(v.ten===VN[g][0]&&v.ta===VN[g][1]&&v.nut===VN[g][2],g+': tên, mô tả, chữ nút ('+[v.ten,v.ta,v.nut].join(' / ')+')');
-  const tin=k==='trong'?{nuoi:/\S/,vua:/^(?!.*148)/,ran:/1\/15.*0\/45/}[g]:{nuoi:/4( cá| fish)/,vua:/148[.,]210/,ran:/4\/15.*8\/45/}[g];dung(tin.test(v.tin),g+': tình trạng "'+v.tin+'"');
+  const tin=k==='trong'?{nuoi:/\S/,vua:/^(?!.*148)/,ran:/1\/15.*0\/45/}[g]:{nuoi:/(Cấp|Level) 12\s*3 (cá đang đói|fish hungry)/,vua:/148[.,]210/,ran:/4\/15.*8\/45/}[g];dung(tin.test(v.tin),g+': tình trạng "'+v.tin+'"');
   dung(v.doi===(k==='trong'?0:3),g+': số cá đói trên nút Nuôi cá = '+v.doi)};
  await vao();await ng(900);
  const mat=await thieu();
@@ -87,7 +87,7 @@ if(P==='cua'){const k=process.argv[5]||'',w=+process.argv[4]||390,h={360:640,390
   const trong=async(g,cach)=>{await ng(800);const c=await khung(chip(g)),H=await khung('#cuaHang');dung(await dang()===g&&c&&c.l>=Math.max(0,H.l)-1&&c.r<=Math.min(w,H.r)+1&&c.t>=0&&c.b<=h+1,cach+' '+g+': hình đang chọn nằm trọn trong màn'+(c?' ['+Math.round(c.l)+'…'+Math.round(c.r)+'/'+w+']':''))};
   for(const g of [...ds,...ds.slice().reverse()]){await js(`ReefCua.chon('${g}')`);await trong(g,'chon')}
   await anh('cua-'+ten+'-dau');await audit('đứng ở game đầu');
-  for(const g of ds.slice(1)){await vuot(w-20,h*.35,40,h*.35);await trong(g,'vuốt tới')}
+  for(const g of ds.slice(1)){await vuot(w-40,h*.35,40,h*.35);await trong(g,'vuốt tới')}
   dung(await js(`document.querySelector('#cuaTen').textContent.includes('Game thử 6')`),'tên đổi theo game thứ sáu');
   await anh('cua-'+ten+'-cuoi');await audit('đứng ở game thứ sáu')}
  else{
@@ -127,7 +127,7 @@ if(P==='cua'){const k=process.argv[5]||'',w=+process.argv[4]||390,h={360:640,390
     await chuot('mousePressed',ngoai,p.y);for(let i=1;i<=8;i++)await chuot('mouseMoved',ngoai+(p.x-ngoai)*i/8,p.y);await chuot('mouseReleased',p.x,p.y);await chuaVao('RF3 '+g+' kéo chuột rồi nhả trên nút')}
    // vuốt trên cảnh đổi game; vuốt dọc thì không
    await moiVao(GHI('nuoi'));await js(DEM);const ds=await js(`[...document.querySelectorAll('#cuaHang .cuaChon')].map(e=>e.dataset.game)`);
-   await vuot(w-20,h*.35,40,h*.35);await ng(900);await soi(ds[1]);await vuot(40,h*.35,w-20,h*.35);await ng(900);await soi(ds[0]);await vuot(w/2,h*.25,w/2+5,h*.5);await ng(900);await soi(ds[0]);await chuaVao('vuốt đổi game');
+   await vuot(w-40,h*.35,40,h*.35);await ng(900);await soi(ds[1]);await vuot(40,h*.35,w-40,h*.35);await ng(900);await soi(ds[0]);await vuot(w/2,h*.25,w/2+5,h*.5);await ng(900);await soi(ds[0]);await vuot(w-8,h*.35,40,h*.35);await ng(900);await soi(ds[0]);await chuaVao('vuốt đổi game');
    // Review Focus 4: chạm VÀO hai lần liền chỉ vào một lần
    for(const g of ['nuoi','ran','vua']){await moiVao(GHI(g));await js(DEM);const p=await khung('#cuaVao');for(let i=0;i<2;i++){await th('touchStart',p.x,p.y);await th('touchEnd');await ng(60)}await ng(1500);
     const n=await js(g==='nuoi'?'[_meo,_go.length]':'[_go.length,_meo]');dung(n&&n[0]===1&&n[1]===0,'RF4 '+g+': chạm hai lần, vào đúng một lần ('+n+')')}

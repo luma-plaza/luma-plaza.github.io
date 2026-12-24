@@ -328,13 +328,13 @@
         const pick = !o.claimed && A.orderPick(st, o), match = pick && pick.fish;
         const who = khach(o.id), v = match ? match.variant || 'normal' : gold ? 'gold' : 'normal';
         // chưa có con giao được: con cùng loài đang nuôi gần lớn nhất (đơn biến dị chỉ tính con khác màu thường)
-        const nuoi = !o.claimed && !match && st.fish.filter(f => f.speciesId === o.speciesId && !f.mature && (!gold || (f.variant || 'normal') !== 'normal'))
-          .map(f => A.fishStage(f)).filter(i => !i.mature).sort((x, y) => y.pct - x.pct)[0];
+        const nuoi = o.claimed || match ? [] : st.fish.filter(f => f.speciesId === o.speciesId && !f.mature && (!gold || (f.variant || 'normal') !== 'normal'))
+          .map(f => Object.assign({id: f.id}, A.fishStage(f))).filter(i => !i.mature).sort((x, y) => y.pct - x.pct);
         const phu = match ? `<small class="h-${v}">${A.VARIANTS[v].name}</small>` : gold ? '<small class="h-gold" title="Biến dị">✦ Biến dị</small>' : '';
         const viec = o.claimed ? `<span class="ordOk" aria-label="Đã xong">${IC.ok}</span>`
           : match ? `<button class="nutChu ordGiao" data-deliver="${o.id}" data-fid="${match.id}" aria-label="Giao 1 con">Giao ›</button>`
-          : nuoi ? `<span class="ordCho"><small>Đang nuôi</small><small>${nuoi.hungry ? 'Đang đói' : `Còn ${fmtTime(nuoi.remainSec)}`}</small></span>`
-          : `<button class="nutChu ordTim" data-go="shop" aria-label="Chưa có cá phù hợp, mở cửa hàng">Tìm cá ›</button>`;
+          : (nuoi.length ? `<span class="ordCho"><small>Đang nuôi</small><small data-con="${nuoi[0].id}" data-truoc="Còn " ${nuoi[0].hungry ? 'data-doi="1"' : ''}>${nuoi[0].hungry ? 'Đang đói' : `Còn ${fmtTime(nuoi[0].remainSec)}`}</small></span>` : '')
+            + (nuoi.length < o.need - o.done ? '<button class="nutChu ordTim" data-go="shop" aria-label="Chưa đủ cá, mở cửa hàng">Tìm cá ›</button>' : '');
         return `<div class="card ordC ${o.claimed ? 'xong' : match ? 'co' : ''}">
           <span class="ordWho"><img src="../poker/img/av-${who[0]}.webp" alt=""><small data-noi18n>${who[1]}</small></span>
           <span class="ordWant">${fishSprite(sp, v)}<b>${sp.name}</b>${phu}</span>
@@ -405,6 +405,23 @@
       renderTankBar();
       renderTank();
     }
+    demLui();
+  }
+  // Giờ "Còn …" ở danh sách cá, chi tiết cá, đơn hàng chạy theo từng giây; cá vừa đói hoặc vừa lớn thì dựng lại đúng màn đó
+  function demLui() {
+    const el = $('fishDetail'), mo = el && !el.hidden; let doi = false;
+    document.querySelectorAll('[data-con]:not([data-con=""])').forEach(x => {
+      if (mo ? !el.contains(x) : !x.offsetParent) return;
+      const f = st.fish.find(k => k.id === Number(x.dataset.con)), info = f && A.fishStage(f);
+      if (!info || info.hungry !== (x.dataset.doi === '1') || info.mature) { doi = true; return; }
+      if (!info.hungry) dat(x, (x.dataset.truoc || '') + fmtTime(info.remainSec));
+    });
+    if (!doi) return;
+    if (!mo) return renderPanel();
+    const ds = el.querySelector('.fdList'), ca = el.querySelector('.ctCa');
+    if (ds) { const c = ds.scrollTop; showTankList(); el.querySelector('.fdList').scrollTop = c; }
+    else if (ca && st.fish.some(f => f.id === Number(ca.dataset.ca))) showFishDetail(Number(ca.dataset.ca), !!el.querySelector('[data-fd-back]'));
+    else el.hidden = true;
   }
 
   // Sang bể khác: máy quay lướt ngang, nước và cá trôi cùng lúc
@@ -747,20 +764,20 @@
     const pw = (S && S.VARIANT_POWER && S.VARIANT_POWER[v]) || 1, pk = S && S.perkOf ? S.perkOf(f.speciesId, pw) : null;
     const rw = (R && R.VARIANT_POWER[v]) || 1, rp = R && R.PERKS[f.speciesId];
     // kỹ năng: hiện một câu, nhấn giữ ra số liệu
-    const kn = (logo, ten, chu, so) => `<div class="ctKn" data-tip="<b>${t_(ten)}</b> ${so.join('. ')}"><img src="${logo}" alt="${ten}" draggable="false"><span>${chu}</span></div>`;
+    const kn = (logo, ten, chu, so) => `<div class="ctKn" data-tip="<b>${t_(ten)}</b> ${so.join('. ')}"><img src="${logo}" alt="" draggable="false"><span>${chu}</span></div>`;
     const knSwim = pk ? kn('../swim/img/logo.webp', 'Kỹ năng SWIM', pk.text, S.perkLines(f.speciesId, pw).map(t_)) : '';
     const knRoe = rp ? kn('../roe/img/logo.webp', 'Kỹ năng ROE', rp.text, R.perkStats(f.speciesId, rw).map(x => t_(x.label) + ': ' + t_(x.val))) : '';
     const tt = info.mature ? 'Đã trưởng thành' : info.hungry ? 'Đang đói' : `Còn ${fmtTime(info.remainSec)}`;
     const el = ensureDetailEl(), gia = info.mature ? sellNow(f) : A.sellPrice(f);
     el.className = 'nuocSau';
-    el.innerHTML = `<div class="fdSheet ctCa">
+    el.innerHTML = `<div class="fdSheet ctCa" data-ca="${f.id}">
       <div class="fdHero to v-${v}">${fishSprite(sp, v)}</div>
       <h3>${sp.name}</h3>
       <p class="ctHiem h-${v}"><span>${vInfo.name}</span>${sp.predator ? `<i class="ctSan" data-tip="<b>${t_('Cá săn mồi')}</b> ${t_('Đói thì ăn cá mồi thường còn bé trong cùng bể.')}">${IC.fang}</i>` : ''}</p>
-      <div class="ctLon ${info.hungry ? 'doi' : info.mature ? 'xong' : ''}"><div class="fdProg"><i style="width:${(info.pct * 100).toFixed(1)}%"></i></div><b>${tt}</b></div>
+      <div class="ctLon ${info.hungry ? 'doi' : info.mature ? 'xong' : ''}"><div class="fdProg"><i style="width:${(info.pct * 100).toFixed(1)}%"></i></div><b data-con="${info.mature ? '' : f.id}" data-truoc="Còn " ${info.hungry ? 'data-doi="1"' : ''}>${tt}</b></div>
       <div class="ctSo">
-        <span data-tip="<b>${t_(fd.name)}</b> ${t_('Cá ăn đủ 2 lần mới lớn hết.')}"><img class="fdI" src="food/${fd.id}.webp" alt="${fd.name}" draggable="false">${f.feedCount}/2</span>
-        <span data-tip="<b>${t_('Bể đang ở')}</b>"><img class="ni" src="img/nav-tank.webp" alt="Bể đang ở" draggable="false">${tk ? tk.short : ''}</span>
+        <span data-tip="<b>${t_(fd.name)}</b> ${t_('Cá ăn đủ 2 lần mới lớn hết.')}"><img class="fdI" src="food/${fd.id}.webp" alt="" draggable="false">${f.feedCount}/2</span>
+        <span data-tip="<b>${t_('Bể đang ở')}</b>"><img class="ni" src="img/nav-tank.webp" alt="" draggable="false">${tk ? tk.short : ''}</span>
         <span data-tip="<b>${t_('Giá bán')}</b>"><i class="gI"></i>${gia}</span>
       </div>
       <div class="ctKns">${knSwim}${knRoe}</div>
@@ -788,8 +805,8 @@
       <div class="fdList">${hang.map(({f, info}) => {
         const sp = A.byId(f.speciesId), v = f.variant || 'normal', vi = A.VARIANTS[v] || A.VARIANTS.normal, fd = A.foodById(sp.food);
         const phai = info.mature ? `<button class="nutChu dsBan" data-fd-sell="${f.id}">Bán +${sellNow(f)}<i class="gI"></i></button>`
-          : info.hungry ? `<span class="dsMon" data-tip="<b>${t_(fd.name)}</b> ${t_('Cá đang đói, thèm món này.')}"><img class="fdI" src="food/${fd.id}.webp" alt="" draggable="false"></span>`
-          : `<span class="dsGio" data-tip="<b>${t_('Thời gian còn lại')}</b> ${t_('Đến lúc cá trưởng thành và bán được.')}">${IC.clock}${fmtTime(info.remainSec)}</span>`;
+          : info.hungry ? `<span class="dsMon" data-tip="<b>${t_(fd.name)}</b> ${t_('Cá đang đói, thèm món này.')}"><img class="fdI" src="food/${fd.id}.webp" alt="" draggable="false"><i data-con="${f.id}" data-doi="1" hidden></i></span>`
+          : `<span class="dsGio" data-tip="<b>${t_('Thời gian còn lại')}</b> ${t_('Đến lúc cá trưởng thành và bán được.')}">${IC.clock}<span data-con="${f.id}">${fmtTime(info.remainSec)}</span></span>`;
         return `<div class="fdLine"><button type="button" class="fdRow" data-fd-open="${f.id}"><span class="fdThumb v-${v}">${fishSprite(sp, v)}</span>
           <span class="fdTx"><b>${sp.name}</b><small class="h-${v}">${vi.name}</small>${info.hungry ? '<small class="dsDoi">Đang đói</small>' : ''}</span></button>
           ${giao[f.id] ? `<span class="dsDon" data-tip="<b>${t_('Giao được đơn hàng')}</b> ${t_('Có đơn đang cần con cá này.')}"><img src="img/nav-orders.webp" alt="" draggable="false"></span>` : ''}${phai}</div>`;

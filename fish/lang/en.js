@@ -502,6 +502,7 @@ LpLang.add({
   "Đói thì ăn cá mồi thường còn bé trong cùng bể.": "When hungry it eats young common prey fish in the same tank.",
   "Cá ăn đủ 2 lần mới lớn hết.": "A fish needs 2 meals to grow fully.",
   "Bể đang ở": "Current tank",
+  "Chưa đủ cá, mở cửa hàng": "Not enough fish, open the shop",
   "VÀO BỂ": "ENTER TANK",
   "VÀO": "ENTER",
   "Về màn chọn chế độ": "Back to mode select",
