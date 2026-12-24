@@ -169,8 +169,9 @@
   function wireFeedback() {
     if (!$('fbSheet')) return;
     const maBan = () => { try { const m = JSON.parse(localStorage.getItem('lpMe') || '{}'); return m.c && localStorage.getItem('lpFrOff') !== '1' ? { c: m.c, k: m.k } : {}; } catch (e) { return {}; } };   // để tác giả trả lời được ở sảnh
-    LP.openFeedback = () => { LP.open('fbSheet'); setTimeout(() => $('fbMsg').focus(), 150); };
-    $('fbClose').onclick = () => LP.close('fbSheet');
+    let fbTuCaiDat = false;      // mở từ Cài đặt thì đóng xong về lại Cài đặt
+    LP.openFeedback = () => { fbTuCaiDat = $('settings').classList.contains('on'); LP.close('settings'); LP.open('fbSheet'); setTimeout(() => $('fbMsg').focus(), 150); };
+    $('fbClose').onclick = () => { LP.close('fbSheet'); if (fbTuCaiDat) LP.open('settings'); fbTuCaiDat = false; };
     $('fbSend').onclick = async () => {
       const msg = $('fbMsg').value.trim(); if (msg.length < 3) { LP.toast('Viết vài chữ trước khi gửi nhé.'); $('fbMsg').focus(); return; }
       if (!C.api) { LP.toast('Máy chủ góp ý chưa bật ở bản thử này.'); return; }
