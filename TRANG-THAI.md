@@ -8,7 +8,7 @@
 - **Đang ở đâu**:
   - Mã đang dở ở nhánh `chia-thu-muc`, cây `.claude/worktrees/world-het-card-1c5020`, đã commit, **chưa tăng số bản, chưa lên trang thử, chưa lên thật**. Số kế tiếp: `lpz-v409` / `lp-v199`.
   - Card thật vẫn là `lpz-v406` ở https://playlumacard.pages.dev ; World thật `lpz-v408` ở https://playlumaworld.pages.dev (nhánh `pho-hoang-hon`). `origin/nguon` (World v408) đã gộp vào nhánh này ở `13014bb`.
-  - Link cũ https://luma-plaza.github.io/poker/index.html là trang chuyển Chip sang trang mới (nhánh `card-chuyen`): đừng đưa bản cũ hơn lên `master`.
+  - Trang cũ https://luma-plaza.github.io đã gỡ hết game, chỉ còn trang báo chuyển nhà có link sang World và Card (phiên WORLD làm 24/12, `origin/master` `4576183`; không còn tự mang Chip). Đừng đưa bản cũ lên lại bằng `len-that.js` hay nhánh `card-chuyen`. Trước lần lên thật Card kế tiếp: `git merge -s ours origin/master` (`len-app.js` đòi `origin/master` nằm trong lịch sử); KHÔNG gộp thường hay `git pull`, sẽ xóa tệp.
 - **Đã viết trong bản dở này**:
   1. Xem bạn chơi: `card/xem.html` dùng chung `chung/kit/xem.js` (dời từ `world/kit/`, cấu hình qua `LumaXemCfg`). Máy chủ `server/src/live.js`, `friends.js` tách người xem theo app: ván Card chỉ xem từ Card, World chỉ thấy bạn rời game. Trong Card chỉ có trò chuyện chung ở phòng xem, không nhắn riêng.
   2. Hồ sơ bạn (`card/game/friends.js`): bảng so thành tích với mình (trường `cs` ở máy chủ, tách khỏi thống kê World `s`), nút Xem chơi, bật/tắt cho xem.
