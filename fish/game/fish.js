@@ -172,7 +172,7 @@
     const soCa = `${st.fish.length} cá`;
     dat($('cuaNuoiTin'), `<span>Cấp ${st.level}</span><span>${soCa}</span>` + (don ? '<img class="tkBao" src="img/nav-orders.webp" alt="" draggable="false">' : '') + (lon ? '<i class="gI tkBao"></i>' : ''));
     const sao = (lsJ('lpRanState') || {}).sao || {}, qua = Object.keys(sao).filter(k => sao[k] & 1).length, tong = Object.values(sao).reduce((n, b) => n + (b & 1) + (b >> 1 & 1) + (b >> 2 & 1), 0);
-    dat($('cuaRanTin'), `<span>Màn ${Math.min(15, qua + 1)}/15</span><span class="cuaSao"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.5.9-4.7 4.6 1.1 6.5L12 17.5l-5.8 3.1 1.1-6.5L2.6 9.5l6.5-.9z"/></svg>${tong}/45</span>`);
+    dat($('cuaRanTin'), `<span>Màn ${Math.min(15, qua + 1)}/15</span><span class="cuaSao">${LpSao()}${tong}/45</span>`);
     const vua = lsJ('lpVuaState') || {}; dat($('cuaVuaTin'), vua.best > 0 ? `<span>Kỷ lục: ${Number(vua.best).toLocaleString('vi-VN')}</span>` : '');
     const loai = [...new Set(st.fish.map(f => f.speciesId))].slice(0, 3); for (const id of ['koi', 'goldfish', 'guppy']) if (loai.length < 3 && !loai.includes(id)) loai.push(id);
     dat($('cuaCa'), loai.map(id => `<img class="${id}" src="sprites/cua/${id}.webp" alt="" draggable="false">`).join(''));

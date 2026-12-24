@@ -88,7 +88,7 @@ body.dau .roGiua{left:285px;right:8px;top:48px}body.dau .roGiua b{font-size:18px
 @keyframes kyLuc{0%{transform:scale(1)}35%{transform:scale(1.28);text-shadow:0 0 40px #ffd36a}100%{transform:scale(1)}}
 .kqDiem{font:800 58px/1.05 var(--display);color:#fff6da;text-shadow:0 2px 10px #000,0 0 30px #37c9ff66;font-variant-numeric:tabular-nums;margin:4px 0}
 .saos{display:flex;gap:10px;justify-content:center;margin:6px 0}
-.saos svg{width:62px;height:62px;fill:#24405a;filter:drop-shadow(0 3px 6px #000a)}.saos svg.on{fill:#ffd36a;animation:saoVao .45s cubic-bezier(.2,1.6,.4,1) backwards}
+.saos svg{width:62px;height:62px;filter:grayscale(1) brightness(.36)}.saos svg.on{filter:drop-shadow(0 3px 6px #000a);animation:saoVao .45s cubic-bezier(.2,1.6,.4,1) backwards}
 @keyframes saoVao{0%{transform:scale(0) rotate(-50deg)}}
 .kqVang{display:flex;align-items:center;justify-content:center;gap:8px;font:800 24px/1 var(--display);color:#ffe08c;margin:10px 0 2px;text-shadow:var(--aaa-sh)}.kqVang .goldDot{width:30px;height:30px}
 .kqSo{display:flex;justify-content:center;gap:26px;margin:12px 0 4px}.kqSo div{font:500 13px/1.3 var(--font);color:#a9cfe2}.kqSo b{display:block;font:800 22px/1.1 var(--display);color:#fff}

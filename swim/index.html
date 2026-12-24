@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
   <title>LUMA SWIM — Bơi Dưới Nước</title>
   <link rel="stylesheet" href="../kit/kit.css?v=98">
-  <link rel="stylesheet" href="game/swim.css?v=124">
+  <link rel="stylesheet" href="game/swim.css?v=125">
   <link rel="stylesheet" href="../kit/aaa.css?v=174">
   <link rel="stylesheet" href="../kit/ready.css?v=9">
 <link rel="stylesheet" href="../kit/look.css?v=4">
@@ -42,26 +42,10 @@
   "swim/giao-dien":"./game/giao-dien.js?v=11",
   "swim/xem":"./game/xem.js?v=5",
   "swim/dua":"./game/dua.js?v=5",
-  "swim/man":"./game/man.js?v=4",
+  "swim/man":"./game/man.js?v=5",
   "swim/dieu-khien":"./game/dieu-khien.js?v=4"}}</script>
 </head>
 <body>
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <defs>
-      <symbol id="i-gear" viewBox="0 0 24 24">
-        <defs>
-          <linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf4"/><stop offset=".48" stop-color="#ffe094"/><stop offset="1" stop-color="#c98924"/></linearGradient>
-          <linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff7dc"/><stop offset="1" stop-color="#8c5812"/></linearGradient>
-        </defs>
-        <g fill="url(#gg)" stroke="#523108" stroke-width=".6" stroke-linejoin="round">
-          <path d="M10.4 1.6h3.2l.55 2.55a7.8 7.8 0 0 1 1.75.73l2.2-1.42 2.26 2.26-1.42 2.2c.32.54.56 1.13.73 1.75l2.55.55v3.2l-2.55.55a7.8 7.8 0 0 1-.73 1.75l1.42 2.2-2.26 2.26-2.2-1.42a7.8 7.8 0 0 1-1.75.73l-.55 2.55h-3.2l-.55-2.55a7.8 7.8 0 0 1-1.75-.73l-2.2 1.42-2.26-2.26 1.42-2.2a7.8 7.8 0 0 1-.73-1.75l-2.55-.55v-3.2l2.55-.55c.17-.62.41-1.21.73-1.75l-1.42-2.2 2.26-2.26 2.2 1.42c.54-.32 1.13-.56 1.75-.73z"/>
-        </g>
-        <circle cx="12" cy="12" r="5.2" fill="#082238" stroke="url(#gd)" stroke-width="1"/>
-        <path d="M12 8.2l1.1 2.7 2.7 1.1-2.7 1.1-1.1 2.7-1.1-2.7-2.7-1.1 2.7-1.1z" fill="url(#gg)"/>
-        <circle cx="12" cy="12" r="1.2" fill="#fffdf4"/>
-      </symbol>
-    </defs>
-  </svg>
   <div id="stage">
     <canvas id="cv" aria-label="Cảnh bơi dưới nước"></canvas>
     <main class="rn">
@@ -69,7 +53,7 @@
         <a class="rnBack" href="../index.html" aria-label="Về LUMA Plaza"><svg class="pzI" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg><span>Plaza</span></a>
         <div class="rnLogo rnLogoI"><img src="img/logo.webp?v=1" alt="LUMA SWIM" width="640" height="180"></div>
         <div class="rnTopR"><div class="rnGold" title="Vàng chung toàn Plaza"><i class="goldDot"></i><span id="goldNum">0</span></div>
-          <button id="pauseBtn" class="rnGear" aria-label="Tạm dừng và cài đặt"><svg aria-hidden="true"><use href="#i-gear"/></svg></button></div>
+          <button id="pauseBtn" class="rnGear" aria-label="Tạm dừng và cài đặt"><svg aria-hidden="true"><use href="#lpRang"/></svg></button></div>
       </header>
       <section class="rnHud" aria-label="Thông số ván chơi">
         <div class="rnHearts" id="hearts" aria-label="Số tim"></div>
@@ -92,7 +76,7 @@
   <script src="../kit/friends-live.js?v=18"></script><script src="../kit/bang.js?v=12"></script>
   <script src="../plaza/webbar.js?v=79"></script>
   <script src="core/swim.js?v=119"></script><script src="core/dua.js?v=3"></script><script src="core/man.js?v=3"></script>
-  <script src="../kit/icons.js?v=8"></script>
+  <script src="../kit/icons.js?v=9"></script>
   <script src="audio/tieng.js?v=1"></script>
   <script src="game/sound.js?v=5"></script>
   <script type="module" src="game/swim.js?v=163"></script>

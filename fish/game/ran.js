@@ -37,7 +37,7 @@
   const THU_CHU = {map: 'Khi nó há miệng, bắn liền hai phát là cắt được cú đớp.', nhong: 'Nó đứng nhắm trước khi lao. Bắn đúng lúc đó thì nó choáng.', muc: 'Nó cướp ngọc rồi bỏ chạy. Hạ nó, ngọc trả lại gấp rưỡi.', sua: 'Lúc nó phát sáng thì đừng bắn, giáo sẽ bị tê.', vuc: 'Đèn trên trán hút cá lại gần. Bắn vỡ đèn là cá tỉnh ra.'};
   const CA_CHU = {guppy: 'Rẻ, lớn nhanh, nhanh đói.', goldfish: 'Lâu đói, dễ nuôi.', neon: 'Mua một lần được ba con, ăn ít.', betta: 'Lớn lên là xông vào cắn thú dữ.', angel: 'Lớn lên tự nhặt ngọc quanh mình.', koi: 'Lớn hẳn thì nhả hồng ngọc.', discus: 'Cá bơi gần nó lâu đói hơn.', arowana: 'Ăn cá nhỏ thay mồi, nhả ngọc quý nhất.'};
   const anhBao = k => 'decor/' + k + '.webp', anhO = k => k === 'an' ? 'food/' + ['algae', 'worm', 'meat'][Math.min(2, (g ? g.an : 0) + 1)] + '.webp' : k === 'giao' ? 'ran/giao.webp' : k === 'manh' ? 'ran/trieu.webp' : 'sprites/' + k + '-normal.webp';
-  const SAO = '<path d="M12 2.6l2.9 6 6.5.9-4.7 4.6 1.1 6.5L12 17.5l-5.8 3.1 1.1-6.5L2.6 9.5l6.5-.9z"/>', sao3 = b => '<span class="sao3" aria-hidden="true">' + [1, 2, 4].map(k => '<svg viewBox="0 0 24 24"' + (b & k ? ' class="co"' : '') + '>' + SAO + '</svg>').join('') + '</span>';
+  const sao3 = b => '<span class="sao3" aria-hidden="true">' + [1, 2, 4].map(k => LpSao(b & k ? 'co' : '')).join('') + '</span>';
   let nhacT = 0; function nhac(s, ms) { const e = $('nhac'); if (!s) { e.hidden = true; return; } e.textContent = s; e.hidden = true; void e.offsetWidth; e.hidden = false; clearTimeout(nhacT); if (ms) nhacT = setTimeout(() => { e.hidden = true; }, ms); }
 
   /* ---------- chọn màn ---------- */
@@ -130,7 +130,7 @@
   function veHet(v, r) {
     const m = R.manOf(v.man), thang = v.st === 'thang', tiep = thang && v.man < 15;
     man.innerHTML = m.dem ? '<h1>' + (r.kyLuc ? 'Kỷ lục mới!' : 'Biển đã lặng') + '</h1><h2 data-noi18n>' + so(v.diem) + '</h2><p>' + 'Giữ được ' + phut(v.t) + ', hạ ' + v.ha + ' thú dữ' + '</p>' :
-      '<h1>' + (thang ? 'Rạn đã yên!' : 'Rạn vắng bóng cá') + '</h1><h2>' + m.ten + '</h2>' + (thang ? '<div class="saoKQ">' + [[1, 'Thắng'], [2, 'Trước ' + phut(m.gio)], [4, m.giu ? 'Mất tối đa ' + m.giu + ' con' : 'Không mất con nào']].map(x => '<div class="' + (r.sao & x[0] ? 'co' : '') + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + SAO + '</svg>' + x[1] + '</div>').join('') + '</div>' : '<p>' + meo(v) + '</p>');
+      '<h1>' + (thang ? 'Rạn đã yên!' : 'Rạn vắng bóng cá') + '</h1><h2>' + m.ten + '</h2>' + (thang ? '<div class="saoKQ">' + [[1, 'Thắng'], [2, 'Trước ' + phut(m.gio)], [4, m.giu ? 'Mất tối đa ' + m.giu + ' con' : 'Không mất con nào']].map(x => '<div class="' + (r.sao & x[0] ? 'co' : '') + '">' + LpSao() + x[1] + '</div>').join('') + '</div>' : '<p>' + meo(v) + '</p>');
     man.innerHTML += dongVang(r, m.dem) + '<button class="gold" id="kTiep">' + (tiep ? 'MÀN TIẾP' : 'CHƠI LẠI') + '</button><div class="hang2">' + (tiep ? '<button class="nut" id="kLai">Chơi lại</button>' : '') + '<button class="nut" id="kChon">Chọn màn</button></div>';
     $('kTiep').onclick = () => { if (!tiep) return batDau(v.man); chon = v.man + 1; moChon(); }; if ($('kLai')) $('kLai').onclick = () => batDau(v.man); $('kChon').onclick = moChon;
   }

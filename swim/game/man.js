@@ -42,7 +42,7 @@ function suKienMan(ev) {
 }
 
 /* ---------- kết quả ---------- */
-const SAO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.9l3 6.4 7 .9-5.1 4.8 1.3 6.9L12 17.5l-6.2 3.4 1.3-6.9L2 9.2l7-.9z"/></svg>';
+const SAO = LpSao();
 const it = (ic, v, t) => '<div title="' + t + '" aria-label="' + t + ': ' + v + '">' + (ic === 'pearl' ? '<i class="pearlI"></i>' : LpIc(ic)) + '<b>' + v + '</b></div>';
 const nut = (vang, chu) => '<button class="btnGold" id="goBtn">' + vang + '</button><div class="rdyMore">' + chu.map(([id, t]) => '<button type="button" id="' + id + '">' + t + '</button>').join('') + '</div>' + (window.LumaGoiY ? LumaGoiY.html('swim') : '');
 function ketQua() {

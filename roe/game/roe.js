@@ -28,7 +28,7 @@
   const ov = $('roOv');
   function man_(html, lop) { ov.className = 'roOv' + (lop ? ' ' + lop : ''); ov.innerHTML = html; ov.hidden = !html; ov.scrollTop = 0; document.body.classList.toggle('ov', !!html); }
   let machT = 0; function mach(t, s, cao) { const m = $('mach'); m.textContent = t; m.classList.toggle('cao', !!cao); m.hidden = !t; m.style.animation = 'none'; void m.offsetWidth; m.style.animation = ''; clearTimeout(machT); if (t) machT = setTimeout(() => { m.hidden = true; }, (s || 2.2) * 1000); }
-  const VG = n => '<span class="vg"><i class="goldDot"></i>' + n + '</span>', SAO = '<path d="M12 2.6l2.9 6 6.600.900-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.900z"/>';
+  const VG = n => '<span class="vg"><i class="goldDot"></i>' + n + '</span>';
 
   /* ---------- màn chờ ---------- */
   const CD = [['vt', 'Vô tận'], ['gd', 'Giải đố'], ['ngay', 'Thử thách ngày'], ['dau', 'Đấu bot']], MUC = ['Dễ', 'Vừa', 'Khó'];
@@ -99,7 +99,7 @@
     V.caSo(0); if (thang) { Snd('thang'); buzz([30, 60, 30]); ket = 1.3; if (g.mode === 'dau') { V.noHet(g); ket = 1.7; } setTimeout(() => V.caVui(), 250); } else if (g.mode === 'gd') { Snd('thua'); ket = 1; } else { V.quet(g); Snd('me'); buzz([60, 40, 120]); V.lac = 1; ket = 1.7; }
   }
   function showEnd() {
-    if (window.LumaXem) return; ket = 0; const m = g.mode, gd = m === 'gd', so = [], sao = gd && g.won ? '<div class="saos" aria-label="' + g.stars + ' sao">' + [1, 2, 3].map(i => '<svg viewBox="0 0 24 24" class="' + (i <= g.stars ? 'on' : '') + '" style="animation-delay:' + (i * .22) + 's">' + SAO + '</svg>').join('') + '</div>' : '';
+    if (window.LumaXem) return; ket = 0; const m = g.mode, gd = m === 'gd', so = [], sao = gd && g.won ? '<div class="saos" aria-label="' + g.stars + ' sao">' + [1, 2, 3].map(i => LpSao((i <= g.stars ? 'on' : '') + '" style="animation-delay:' + (i * .22) + 's')).join('') + '</div>' : '';
     const tua = gd ? (g.won ? 'Sạch bàn!' : 'Hết trứng rồi') : m === 'dau' ? (kq.thang ? 'Thắng rồi!' : 'Bot thắng ván này') : kq.kyLuc ? 'Kỷ lục mới!' : 'Cá mẹ đã về';
     so.push([g.no, 'trứng nở'], ['×' + C.heSo(g.maxCombo), 'chuỗi cao nhất'], [g.rung, 'trứng rụng']); const sau = gd && g.won && man.id < MAN.length;
     man_('<h2>' + tua + '</h2>' + sao + (gd ? (g.won ? '' : '<p>Còn ' + C.dem(g) + ' trứng trên bàn</p>') : m === 'dau' ? '' : '<div class="kqDiem' + (kq.kyLuc ? ' kl' : '') + '" id="kqDiem">' + fmt(g.score) + '</div>') + (!gd && m !== 'dau' && !kq.kyLuc && kq.cu ? '<p>Kỷ lục ' + fmt(Math.max(kq.cu, g.score)) + '</p>' : '') +

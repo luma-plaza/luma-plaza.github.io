@@ -509,7 +509,7 @@ section('Ví và nhiệm vụ');
     ok(ECO.SELL.every(x => x.chips === x.gold * 3300), 'đổi ngược thêm phí 10% (3.300 chip một vàng), không quay vòng kiếm lời được'); }
   { // Shop mới: 5 tầng, giá theo tầng, Vàng hoặc Chip, món nổi bật, bộ trọn gói
     const C = ECO.COSMETIC, ids = new Set(C.map(c => c.id));
-    ok(ids.size === C.length && C.every(c => c.tier >= 1 && c.tier <= 5 && ECO.TIERS[c.tier] && c.desc && ['felt', 'back', 'frame', 'chip', 'card', 'avatar', 'title', 'music', 'room', 'parrot', 'cat', 'bubble', 'sticker'].includes(c.slot)), 'shop: mỗi món có id riêng, tầng 1–5, mô tả, đúng ô');
+    ok(ids.size === C.length && C.every(c => c.tier >= 1 && c.tier <= 5 && ECO.TIERS[c.tier] && c.desc && ['felt', 'back', 'frame', 'chip', 'card', 'avatar', 'title', 'music', 'room', 'parrot', 'cat', 'bubble', 'sticker', 'icon'].includes(c.slot)), 'shop: mỗi món có id riêng, tầng 1–5, mô tả, đúng ô');
     ok(C.every(c => (c.chips > 0) !== (typeof c.gold === 'number')), 'shop: mỗi món trả bằng đúng một loại tiền (Vàng hoặc Chip)');
     ok([1, 2, 3, 4, 5].every(t => C.some(c => c.tier === t)) && C.length >= 30, 'shop: đủ 5 tầng, ít nhất 30 món');
     const avg = t => { const g = C.filter(c => c.tier === t && c.gold > 0).map(c => c.gold); return g.reduce((a, b) => a + b, 0) / g.length; };
@@ -542,7 +542,7 @@ section('Ví và nhiệm vụ');
     const ach = Q.view({ getItem: () => null, setItem() {} }, '2026-12-22').ach.map(a => a.id);
     ok(P.filter(c => c.ach).length === 14 && P.filter(c => c.ach).every(c => c.gold === -1 && ach.includes(c.ach)), 'Shop Plaza: món thưởng gắn với thành tựu có thật, không bán');
     ok(P.filter(c => c.slot === 'title' && c.id !== 'title-none').every(c => c.gold === -1), 'Shop Plaza: danh hiệu không bán');
-    ok(P.filter(c => c.gold > 0 && !['frame', 'room', 'parrot', 'cat', 'bubble', 'sticker'].includes(c.slot)).reduce((a, c) => a + c.gold, 0) === 5460, 'Shop Plaza: 19 món mới đúng 5.460 Vàng');
+    ok(P.filter(c => c.gold > 0 && !['frame', 'room', 'parrot', 'cat', 'bubble', 'sticker', 'icon'].includes(c.slot)).reduce((a, c) => a + c.gold, 0) === 5460, 'Shop Plaza: 19 món mới đúng 5.460 Vàng');
     { const r = ECO.fresh(), cu = JSON.parse(ECO.pack(r)); ok(ECO.item('room-jade').gold === 320 && ECO.item('room-jade').ra === '2026-12-23' && ECO.isPlaza(ECO.item('room-jade')) && ECO.owns(r, 'room-none') && r.eq.room === 'room-none', 'Shop Plaza: nội thất Ngọc lục 320 Vàng, bộ gốc miễn phí và mặc định');
       const d = JSON.parse(cu.d); delete d.eq.room; const s2 = ECO.unpack(ECO.pack(d)); ok(s2.eq.room === 'room-none', 'Shop Plaza: ví cũ chưa có eq.room tự về nội thất gốc');
       r.gold = ECO.price('room-jade', '2027-03-01').n; ok(ECO.buy(r, 'room-jade', '2027-03-01') === null && r.gold === 0 && ECO.equip(r, 'room-jade') === null && !('room' in ECO.look(r, 7)) && !JSON.stringify(ECO.look(r, 7)).includes('room'), 'Shop Plaza: mua, đeo nội thất; đồ này không gửi cho người khác'); }
@@ -553,6 +553,9 @@ section('Ví và nhiệm vụ');
     { const G = { 'stk-cat': 110, 'stk-parrot': 280, 'bubble-night': 40, 'bubble-velvet': 110, 'bubble-pearl': 120 }; ok(Object.keys(G).every(k => ECO.item(k).gold === G[k] && ECO.isPlaza(ECO.item(k))), 'Shop Plaza: giá hai gói nhãn dán và ba bong bóng');
       ok(Object.keys(ECO.STICKER).length === 14 && Object.keys(ECO.STICKER).every(k => G[ECO.STICKER[k].pack] && require('fs').existsSync(require('path').join(__dirname, '../img/stk/' + k + '.webp'))), 'Shop Plaza: nhãn dán nào cũng có gói và có hình');
       ok(ECO.sticker('meo-gg').pack === 'stk-cat' && !ECO.sticker('toString') && !ECO.sticker('la') && !ECO.sticker(1) && ECO.bubble('bubble-pearl') === 'bubble-pearl' && !ECO.bubble('bubble-none') && !ECO.bubble('frame-gold') && !ECO.bubble('la'), 'Shop Plaza: mã nhãn dán, bong bóng lạ bị bỏ'); }
+    { const I = P.filter(c => c.slot === 'icon'), ma = require('fs').readFileSync(require('path').join(__dirname, '../kit/icons.js'), 'utf8'); ok(I.map(c => c.gold).join() === '0,110,120,280' && I.every(c => new RegExp('^    ' + c.id.slice(5) + ': \\{ tim:', 'm').test(ma)), 'Shop Plaza: bốn bộ icon đúng giá, bộ nào cũng có màu trong kit/icons.js');
+      const r = ECO.fresh(), d = JSON.parse(JSON.parse(ECO.pack(r)).d); delete d.eq.icon; ok(ECO.unpack(ECO.pack(d)).eq.icon === 'icon-ruby', 'Shop Plaza: ví cũ chưa có bộ icon tự về Ruby');
+      r.gold = 280; ok(ECO.equip(r, 'icon-dem') === 'Chưa sở hữu' && ECO.buy(r, 'icon-dem', '2027-03-01') === null && r.gold === 0 && ECO.equip(r, 'icon-dem') === null && !JSON.stringify(ECO.look(r, 7)).includes('icon'), 'Shop Plaza: mua, dùng bộ icon; đồ này không gửi cho người khác'); }
     const tuan = [0, 1, 2, 3, 4].map(i => ECO.weekly(ngay(i * 7)));
     ok(tuan.every(t => t.length === 2 && t[0] !== t[1]) && JSON.stringify(ECO.weekly(ngay(0))) === JSON.stringify(ECO.weekly(ngay(6))) && JSON.stringify(tuan[0]) !== JSON.stringify(tuan[1]), 'Shop Plaza: 2 món giảm giá, giữ cả tuần, đổi thứ Hai', tuan);
     ok(tuan.flat().every(k => ECO.item(k).gold > 0 && !ECO.item(k).cho), 'Shop Plaza: không giảm giá món chưa bán');

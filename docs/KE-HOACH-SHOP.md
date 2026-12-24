@@ -113,6 +113,18 @@ Hai gói nhãn dán (110, 280), ba kiểu bong bóng (40, 110, 120), hai bài nh
 - Giới hạn: máy chủ bạn bè không biết ví, người sửa máy vẫn gửi được nhãn chưa mua.
 - Hai bài nhạc sảnh mới: xong 23/12 (`nhac-trang`, `nhac-davu`).
 
+## 6b. Bộ icon chung (24/12)
+Tim, sao, bánh răng vẽ một chỗ ở `kit/icons.js`, màu lấy theo bộ đang dùng (`lpBoIcon`, Shop ghi). Có ở Swim, Reef (Giữ Rạn, Vua Rạn, cửa vào), Slice, ROE, Blocks. Chỉ để đẹp, chỉ mình thấy, không đổi hình Vàng và Chip.
+
+| Bộ | Giá |
+|---|---|
+| Ruby (mặc định) | 0 |
+| Ngọc bích | 110 |
+| Thạch anh | 120 |
+| Pha lê đêm | 280 |
+
+Tổng 510 Vàng, tab riêng **Bộ icon**; Tủ đồ hiện tab này khi đã mua ít nhất một bộ. Thêm bộ mới: một dòng màu ở `BO` trong `kit/icons.js`, một món `icon-…` trong `poker/core/economy.js`, bản dịch ở `kit/lang/en-plaza.js` và `poker/lang/en-ui.js`. Máy chủ phải deploy trước web thì người đã đăng nhập mới mua được.
+
 ## 7. Kinh tế sau khi thêm
 
 | | Tổng đồ để mua | Chơi đều mua hết | Chăm mua hết |

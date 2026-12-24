@@ -424,6 +424,7 @@ html body #overlay .endTag+.manTen{margin-top:8px}html body #overlay .manTen{mar
 .manSao svg{width:36px;height:36px}.manSao b{font:700 15px/1 var(--font);font-variant-numeric:tabular-nums}
 :is(.manSao,.bd) svg:not(.pzI){fill:rgba(190,225,245,.2);stroke:rgba(200,230,245,.4);stroke-width:1.2;stroke-linejoin:round}
 :is(.manSao .co,.bdMt .co,.bd u.co,.bdSao)>svg:not(.pzI){fill:#ffd257;stroke:#8a5410;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+:is(.manSao li:not(.co),.bdMt span:not(.co),.bd u:not(.co))>.lpSao{filter:grayscale(1) brightness(.5);opacity:.75}
 .manSao li.moi svg{animation:saoToi .6s cubic-bezier(.2,1.5,.4,1) backwards}.manSao li.moi:nth-child(2) svg{animation-delay:.18s}.manSao li.moi:nth-child(3) svg{animation-delay:.36s}
 @keyframes saoToi{0%{transform:scale(0) rotate(-70deg)}}
 html body #stage #overlay:not(#_):not(#_):not(#_):not(#_):has(.bd){padding:0!important;background:#0b2f4c!important;display:block}

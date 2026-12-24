@@ -4,6 +4,7 @@
 
 ## Hiện tại (cập nhật 24/12/2026, bởi Claude; trên web `lpz-v388`, Card `lp-v180`; máy chủ `89f9b6e6`, bản liền trước `752b7444`)
 
+- **Vừa xong 24/12, CHƯA lên web; Sếp chốt chỉ commit, để phiên gộp `lpz-v389` đưa lên cùng**: icon chung có màu (tim, sao, bánh răng ở `kit/icons.js`) và bốn bộ icon trong Shop (Ruby 0, Ngọc bích 110, Thạch anh 120, Pha lê đêm 280). Đã commit trên `master`, chưa tăng số bản. **Lên bản phải deploy máy chủ trước web** (danh mục hàng mới). Chưa thử điện thoại thật. Chi tiết: mục 6b `docs/KE-HOACH-SHOP.md`.
 - **Mục tiêu đang theo**: nghe Sếp chơi thử rồi chỉnh. Mục tiêu lớn: `docs/KE-HOACH-AAA.md`.
 - **Lên web 24/12, `lpz-v388`** (`8b8b3ed`, Card `lp-v180`; máy chủ giữ nguyên; Sếp duyệt "gộp cùng phiên kia, đưa hết lên web"; 49 tệp trên web khớp): gộp ở nhánh `vua-ran-2`. Chưa thử điện thoại thật.
   - **Vua Rạn nâng cấp bốn đợt**: cửa vào Reef thành một vùng biển liền; cá lớn dần thấy rõ, cú cắn, phim ngắn hóa Vua và hạ Chúa vực; bốn tầng biển có vách, đáy, rong trên đá; Ngôi 2, Ngôi 3 có danh hiệu và kỷ lục riêng, 2 thành tựu (30 Vàng). Thiết kế và số đo: `docs/superpowers/specs/2026-12-24-vua-ran-2-design.md`.

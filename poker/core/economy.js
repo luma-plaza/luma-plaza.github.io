@@ -148,12 +148,17 @@
     { id: 'bubble-night', slot: 'bubble', tier: 1, name: 'Bong bóng Đêm', gold: 40, ra: '2026-12-23', desc: 'Nền lam đêm viền sáng, người nhận cũng thấy.' },
     { id: 'bubble-velvet', slot: 'bubble', tier: 2, name: 'Bong bóng Nhung đỏ', gold: 110, ra: '2026-12-23', desc: 'Nhung rượu vang viền chỉ vàng, người nhận cũng thấy.' },
     { id: 'bubble-pearl', slot: 'bubble', tier: 2, name: 'Bong bóng Ngọc trai', gold: 120, ra: '2026-12-23', desc: 'Ngọc trai sáng ánh hồng xanh, người nhận cũng thấy.' },
+    // bộ icon chung (kit/icons.js, bảng BO): tim, sao, bánh răng ở mọi game có dùng; chỉ mình thấy, chỉ để đẹp
+    { id: 'icon-ruby', slot: 'icon', tier: 1, name: 'Bộ icon Ruby', gold: 0, desc: 'Tim ruby, sao và bánh răng vàng quen thuộc.' },
+    { id: 'icon-jade', slot: 'icon', tier: 2, name: 'Bộ icon Ngọc bích', gold: 110, ra: '2026-12-24', desc: 'Tim, sao, bánh răng ngọc bích viền vàng trong Swim, Reef, Slice, ROE và Blocks.' },
+    { id: 'icon-thach', slot: 'icon', tier: 2, name: 'Bộ icon Thạch anh', gold: 120, ra: '2026-12-24', desc: 'Tim, sao thạch anh tím, viền vàng hồng trong Swim, Reef, Slice, ROE và Blocks.' },
+    { id: 'icon-dem', slot: 'icon', tier: 3, name: 'Bộ icon Pha lê đêm', gold: 280, ra: '2026-12-24', desc: 'Pha lê lam cắt mặt, viền bạch kim trong Swim, Reef, Slice, ROE và Blocks.' },
     { id: 'stk-cat', slot: 'sticker', tier: 2, name: 'Nhãn dán Mèo đen', gold: 110, ra: '2026-12-23', desc: 'Sáu nhãn dán mèo đen để gửi bạn bè.' },
     { id: 'stk-parrot', slot: 'sticker', tier: 3, name: 'Nhãn dán Vẹt và Mèo', gold: 280, ra: '2026-12-23', desc: 'Tám nhãn dán vẹt lam vàng, có cả mèo đen, để gửi bạn bè.' }
   ].forEach(function (c) { COSMETIC.push(c); });
-  var PLAZA = ['frame', 'card', 'avatar', 'title', 'music', 'room', 'parrot', 'cat', 'bubble', 'sticker'];     // các loại món thuộc Shop Plaza
+  var PLAZA = ['frame', 'card', 'avatar', 'title', 'music', 'room', 'parrot', 'cat', 'bubble', 'sticker', 'icon'];     // các loại món thuộc Shop Plaza
   var isPlaza = function (c) { return !!c && PLAZA.indexOf(c.slot) >= 0; };
-  var DEFAULT = { back: 'back-classic', felt: 'felt-stone', frame: 'frame-rank', chip: 'chip-classic', card: 'card-none', title: 'title-none', music: 'nhac-plaza', room: 'room-none', parrot: 'parrot-none', cat: 'cat-none', bubble: 'bubble-none' };   // ảnh đại diện nằm ở lpAvatar, không ở đây
+  var DEFAULT = { back: 'back-classic', felt: 'felt-stone', frame: 'frame-rank', chip: 'chip-classic', card: 'card-none', title: 'title-none', music: 'nhac-plaza', room: 'room-none', parrot: 'parrot-none', cat: 'cat-none', bubble: 'bubble-none', icon: 'icon-ruby' };   // ảnh đại diện nằm ở lpAvatar, không ở đây
   // bộ trọn gói: mua cả bộ rẻ hơn BUNDLE_OFF (chỉ tính món chưa có)
   var BUNDLES = [
     { id: 'b-night', tier: 4, name: 'Bộ Hoàng kim Đêm', items: ['felt-onyx', 'back-ruby', 'chip-obsidian'] },
