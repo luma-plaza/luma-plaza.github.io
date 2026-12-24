@@ -2,7 +2,7 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 24/12/2026, bởi Claude; trên web `lpz-v389`, Card `lp-v181`, commit `cb93be9`; máy chủ `1f262fe7`, commit `4259ee1`)
+## Hiện tại (cập nhật 24/12/2026, bởi Claude; trên web `lpz-v390`, Card `lp-v182`, commit `96906fb`; máy chủ `1f262fe7`, commit `4259ee1`)
 
 - **Mục tiêu đang theo**: Sếp đã gửi link cho bạn bè; xem họ chơi gì qua trang quản trị, nghe Sếp chơi thử rồi chỉnh. Mục tiêu lớn: `docs/KE-HOACH-AAA.md`.
 - **Vừa xong, đã lên web 24/12** (50 tệp trên web khớp, bộ kiểm GitHub đạt):
@@ -10,19 +10,19 @@
   - Icon chung có màu, bốn bộ icon trong Shop (mục 6b `docs/KE-HOACH-SHOP.md`); cấp Plaza lên đều từ mọi game (`docs/KINH-TE-VANG.md`).
   - Kiểm: đủ các bài của `npm test` (chạy tách song song), `thu-admin`, `thu-offline`, `thu-tai-tho` (quantri, rieng, sanh2d).
 - **Máy chủ 24/12, đã lên**: khóa phần online thì người đang ngồi bàn Card bị mời ra ngay, nối lại giữa ván cũng bị chặn (trước đó họ vẫn chơi tiếp). Kiểm `node test-khoa-dev.mjs` trong `server/` (tự bật wrangler cổng 8791) 11/11, bàn thật trên web 15/15.
-- **Hình thật cho Slice (Codex vẽ 24/12), xong trên máy, chưa lên web**: logo, nền đá, 12 biểu tượng phép, ảnh thẻ, biểu tượng tròn. Bản gốc `nguon/codex-slice-20261223/`, nén lại bằng `python tools/ghep-anh-slice.py` (đừng chạy `tools/lam-anh-slice.js`, nó ghi đè bằng hình tạm). `nen-cho.png` không dùng vì đè lên quả 3D ở màn chờ. Kiểm: `xem-slice`, `xem-slice-man` ba cỡ máy, tai thỏ, audit.
+- **Hình thật cho Slice (Codex vẽ 24/12), đã lên web `lpz-v390`** (34 tệp trên web khớp, đã chơi thử một ván trên trang thật; chưa thử điện thoại thật): logo, nền đá, 12 biểu tượng phép, ảnh thẻ, biểu tượng tròn. Bản gốc `nguon/codex-slice-20261223/`, nén lại bằng `python tools/ghep-anh-slice.py` (đừng chạy `tools/lam-anh-slice.js`, nó ghi đè bằng hình tạm). `nen-cho.png` không dùng vì đè lên quả 3D ở màn chờ. Kiểm: `xem-slice`, `xem-slice-man` ba cỡ máy, tai thỏ, audit.
 - **Chưa kiểm**: Sếp chưa xác nhận vào được trang quản trị bằng tài khoản thật; chưa thử điện thoại thật.
 - **Chờ Sếp**:
   - Mở trang quản trị, báo có vào được không, số liệu có hợp lý không. Người cũ chỉ hiện khi họ mở lại game.
-  - Chơi thử trên điện thoại https://luma-plaza.github.io (góc dưới sảnh ghi `lpz-v389`): Sảnh 3D có mượt không, Back có sai chỗ nào; Reef (cửa vào mới, Vua Rạn ba ngôi, Giữ Rạn), Slice (loạt cuối đợt, gai oan, trùm, tiếng chói), Swim, Card (khay tố, all-in, Tip online), Bonbon (màn 41 trở đi, chế độ mới, khay `k3-03`, `k3-06`), nhãn dán khi nhắn tin.
+  - Chơi thử trên điện thoại https://luma-plaza.github.io (góc dưới sảnh ghi `lpz-v390`): Sảnh 3D có mượt không, Back có sai chỗ nào; Reef (cửa vào mới, Vua Rạn ba ngôi, Giữ Rạn), Slice (loạt cuối đợt, gai oan, trùm, tiếng chói), Swim, Card (khay tố, all-in, Tip online), Bonbon (màn 41 trở đi, chế độ mới, khay `k3-03`, `k3-06`), nhãn dán khi nhắn tin.
   - Gửi FPS và tên máy: https://luma-plaza.github.io/swim/index.html?do=1 , https://luma-plaza.github.io/sanh3d/index.html?fps , https://luma-plaza.github.io/bonbon/index.html?fps=1
   - Reef: quầng vàng vừa mắt chưa (`fish/index.html?gio=21` xem đêm). iPhone không rung: có làm app iOS không.
   - Cho xóa hay không: 4 tệp Swim cũ (`swim/audio/bgm-swim.m4a`, `swim/models/swim.glb`, `swim/img/bg-menu.webp`, `swim/img/menu-hero.webp`); bản nháp chưa commit `docs/KE-HOACH-CARD-2.nhap-22-12.md`.
-- **Việc tiếp theo** (thư mục chính, nhánh `master`; các commit trạng thái sau `cb93be9` chưa push, đi cùng lần lên web sau):
+- **Việc tiếp theo** (thư mục chính, nhánh `master`; các commit trạng thái sau `96906fb` chưa push, đi cùng lần lên web sau):
   1. Sửa theo những gì Sếp thấy ở trang quản trị và khi chơi thử. Độ khó, Vàng của Slice cân lại sau khi nghe Sếp.
   2. 28/12/2026 mùa rank đầu bắt đầu; 4/1/2027 xem lần chốt bảng và trả thưởng đầu tiên.
   3. Viết bài thử xem bạn đang đấu Blocks 1-1 (nếu cần).
-- **Lệnh**: `npm test`; web thử cổng 8741; máy chủ thử `cd server; npx wrangler dev --port 8787`; trang quản trị `node tools/thu-admin.js <thư-mục-ảnh>` (khoảng 1 phút, cổng 8787 phải trống). Lên bản (sau là `lpz-v390`, `lp-v182`): `python tools/bump.py --build --poker <tệp…>`, `node tools/kiem-tham-chieu.js`, deploy máy chủ trước, đẩy web sau, **xin Sếp từng lần**.
+- **Lệnh**: `npm test`; web thử cổng 8741; máy chủ thử `cd server; npx wrangler dev --port 8787`; trang quản trị `node tools/thu-admin.js <thư-mục-ảnh>` (khoảng 1 phút, cổng 8787 phải trống). Lên bản (sau là `lpz-v391`, `lp-v183`): `python tools/bump.py --build --poker <tệp…>`, `node tools/kiem-tham-chieu.js`, deploy máy chủ trước, đẩy web sau, **xin Sếp từng lần**.
 - **Đừng vấp**:
   1. Nhiều phiên cùng repo: chỉ `git add` phần của mình; thư mục còn việc dở thì lên web từ `git worktree` sạch. `docs/superpowers/specs/2026-12-24-reef-be-canh-design.md` chưa commit là của phiên khác. Nhánh cũ: đừng gộp lại, xem đầu `docs/LICH-SU-TRANG-THAI.md`.
   2. Bài thử trình duyệt hỏng giả khi máy bận, hoặc khi hai phiên dùng chung cổng (8787, `thu-nhan-giu`): chạy riêng lại.
