@@ -717,6 +717,7 @@
       el.addEventListener('click', e => {
         if (e.target === el || e.target.closest('[data-fd-close]')) { el.hidden = true; return; }
         if (e.target.closest('[data-fd-expand]')) { el.hidden = true; expandTank(); return; }
+        if (e.target.closest('[data-fd-shop]')) { el.hidden = true; document.querySelector('[data-tab=shop]').click(); return; }
         const openBtn = e.target.closest('[data-fd-open]');
         if (openBtn) { const cuon = el.querySelector('.fdList').scrollTop; showFishDetail(Number(openBtn.dataset.fdOpen), true); el._cuon = cuon; return; }
         if (e.target.closest('[data-fd-back]')) { showTankList(); el.querySelector('.fdList').scrollTop = el._cuon || 0; return; }   // về đúng chỗ đang cuộn
@@ -765,24 +766,28 @@
     if (window.ReefFish) ReefFish.portrait(el.querySelector('.fdHero img'), sp.id, f.variant || 'normal', {pct: info.mature ? 1 : info.pct, hungry: info.hungry, look: true, calm: options.calm});
   }
 
-  // Bảng liệt kê cá trong bể: tổng số, từng loài, từng con (chạm một con để xem chi tiết)
+  // Bảng cá trong bể: con có việc đứng trước (giao được đơn, bán được, đang đói), rồi tới con sắp lớn. Chạm một con để xem chi tiết.
   function showTankList() {
     const list = A.fishInTank(st, st.activeTank), tk = A.tankById(st.activeTank), slots = (st.tanks[st.activeTank] || {}).slots || list.length;
-    const ex = A.nextSlotCost(slots);
-    const bySp = {}; list.forEach(f => { const n = A.byId(f.speciesId).name; bySp[n] = (bySp[n] || 0) + 1; });
-    const sum = Object.keys(bySp).map(n => `<span>${n}</span> ×${bySp[n]}`).join(' · ') || 'Chưa có cá';
+    const ex = A.nextSlotCost(slots), t_ = window.LpLang ? LpLang.t : s => s;
+    const giao = {}; st.orders.forEach(o => { const p = !o.claimed && A.orderPick(st, o); if (p) giao[p.fish.id] = 1; });
+    const hang = list.map(f => { const info = A.fishStage(f); return {f, info, k: giao[f.id] ? 0 : info.mature ? 1 : info.hungry ? 2 : 3}; })
+      .sort((a, b) => a.k - b.k || (a.k === 3 ? a.info.remainSec - b.info.remainSec : 0));
     const el = ensureDetailEl();
     el.className = 'nuocSau';
-    el.innerHTML = `<div class="fdSheet">
+    el.innerHTML = `<div class="fdSheet dsCa">
       <h3>${tk ? tk.name : 'Bể cá'}</h3>
-      <div class="fdSub">${list.length}/${slots} cá<br><small>${sum}</small></div>
-      <div class="fdList">${list.map(f => {
-        const sp = A.byId(f.speciesId), info = A.fishStage(f), vi = A.VARIANTS[f.variant] || A.VARIANTS.normal;
-        const stt = info.mature ? 'Trưởng thành' : info.hungry ? 'Đang đói' : `Còn ${fmtTime(info.remainSec)}`;
-        return `<div class="fdLine"><button type="button" class="fdRow" data-fd-open="${f.id}"><span class="fdThumb v-${f.variant || 'normal'}">${fishSprite(sp, f.variant)}</span>
-          <span class="fdTx"><b>${sp.name}</b><small><span>${vi.name}</span> · <span>${stt}</span></small></span></button>${info.mature ? `<button class="miniBtn" data-fd-sell="${f.id}">Bán +${sellNow(f)}<i class="gI"></i></button>` : `<span class="fdPct">${Math.round(info.pct * 100)}%</span>`}</div>`;
-      }).join('')}</div>
-      <div class="fdBtns">${ex === null ? '' : `<button class="btnSub" data-fd-expand="1" ${readWallet().gold < ex ? 'disabled' : ''}>Thêm 1 ô · ${ex}<i class="gI"></i></button>`}<button class="btnSub" data-fd-close="1">Đóng</button></div></div>`;
+      <p class="dsSo"><span data-tip="<b>${t_('Số cá trong bể')}</b> ${t_('Số con đang nuôi trên số ô của bể.')}">${IC.fish}${list.length}/${slots}</span></p>
+      <div class="fdList">${hang.map(({f, info}) => {
+        const sp = A.byId(f.speciesId), v = f.variant || 'normal', vi = A.VARIANTS[v] || A.VARIANTS.normal, fd = A.foodById(sp.food);
+        const phai = info.mature ? `<button class="nutChu dsBan" data-fd-sell="${f.id}">Bán +${sellNow(f)}<i class="gI"></i></button>`
+          : info.hungry ? `<span class="dsMon" data-tip="<b>${t_(fd.name)}</b> ${t_('Cá đang đói, thèm món này.')}">${mon(fd)}</span>`
+          : `<span class="dsGio" data-tip="<b>${t_('Thời gian còn lại')}</b> ${t_('Đến lúc cá trưởng thành và bán được.')}">${IC.clock}${fmtTime(info.remainSec)}</span>`;
+        return `<div class="fdLine"><button type="button" class="fdRow" data-fd-open="${f.id}"><span class="fdThumb v-${v}">${fishSprite(sp, v)}</span>
+          <span class="fdTx"><b>${sp.name}</b><small class="h-${v}">${vi.name}</small>${info.hungry ? '<small class="dsDoi">Đang đói</small>' : ''}</span></button>
+          ${giao[f.id] ? `<span class="dsDon" data-tip="<b>${t_('Giao được đơn hàng')}</b> ${t_('Có đơn đang cần con cá này.')}"><img src="img/nav-orders.webp" alt="Giao được đơn hàng" draggable="false"></span>` : ''}${phai}</div>`;
+      }).join('') || '<div class="dsTrong"><p>Bể chưa có cá.</p><button class="btnGold" data-fd-shop="1">Mở Cửa hàng</button></div>'}</div>
+      <div class="nutChuHang">${ex === null ? '' : `<button class="nutChu" data-fd-expand="1" ${readWallet().gold < ex ? 'disabled' : ''}>Thêm 1 ô · ${ex}<i class="gI"></i></button>`}<button class="nutChu" data-fd-close="1">Đóng</button></div></div>`;
     el.hidden = false;
   }
 

@@ -591,4 +591,14 @@ LpLang.add({
   "Cá lớn nuốt cá bé": "Big fish eat small fish",
   "Sức lớn": "Growth",
   "LUMA Reef — Vua Rạn": "LUMA Reef — Reef King",
+
+  // fish/game/fish.js — danh sách cá trong bể
+  "Số cá trong bể": "Fish in this tank",
+  "Số con đang nuôi trên số ô của bể.": "Fish you are raising out of the tank's slots.",
+  "Cá đang đói, thèm món này.": "This fish is hungry and craves this food.",
+  "Thời gian còn lại": "Time left",
+  "Đến lúc cá trưởng thành và bán được.": "Until the fish is grown and can be sold.",
+  "Giao được đơn hàng": "Fits an order",
+  "Có đơn đang cần con cá này.": "An order is asking for this fish.",
+  "Bể chưa có cá.": "No fish in this tank yet.",
 });

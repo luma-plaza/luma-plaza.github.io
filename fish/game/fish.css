@@ -397,7 +397,6 @@ button:active:not(:disabled){transform:scale(.97)}
   color:#ffe39a;text-shadow:0 1px 2px rgba(2,10,24,.95),0 2px 5px rgba(2,10,24,.8),0 0 12px rgba(242,187,72,.35)}
 #fishDetail h3::after{content:'';position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:120px;height:1.5px;
   background:linear-gradient(90deg,transparent,rgba(255,232,168,.85) 50%,transparent)}
-#fishDetail .fdSub{font-size:13px;color:#ffe59e;margin-bottom:12px;text-shadow:0 1px 3px #000}
 #fishDetail .fdProg{height:5px;margin:0 auto 14px;width:85%;background:rgba(255,255,255,.14);overflow:hidden}
 #fishDetail .fdProg i{display:block;height:100%;background:linear-gradient(90deg,#33e0d0,#8bf08a 55%,#ffd35e)}
 #fishDetail .fdStats{display:grid;gap:8px;margin-bottom:18px;text-align:left;font-size:13px}
@@ -445,15 +444,6 @@ button:active:not(:disabled){transform:scale(.97)}
 #shopGuide .sgNav button{min-height:42px;padding:0 14px;font-weight:800;font-size:13px}
 /* Bảng chi tiết cá (bấm giữ): xếp lớp giống con cá trong bể. Khung .fdHero mang bộ lọc của .swimFish.v-* .body, ảnh mang bộ lọc .tn-* (luật #fishDetail .fdHero img cũ đã đè mất cả hai) */
 .sectionTitle small .miniBtn{min-height:44px;padding:0 12px;font:800 11px/1 var(--font,system-ui,sans-serif);white-space:nowrap}
-/* Bảng liệt kê cá trong bể */
-#fishDetail .fdList{display:grid;gap:6px;margin:6px 0 14px;max-height:46vh;overflow-y:auto;text-align:left;touch-action:pan-y}
-#fishDetail .fdRow{display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 6px;text-align:left}
-#fishDetail .fdThumb{flex:none;width:54px;height:44px;display:grid;place-items:center}
-#fishDetail .fdThumb img{width:50px;height:42px;object-fit:contain}
-#fishDetail .fdTx{flex:1;min-width:0;display:grid;gap:2px}
-#fishDetail .fdTx b{font-size:13px;color:#fff6dc}
-#fishDetail .fdTx small{font-size:11px;color:#b8d3ea;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#fishDetail .fdSub small{display:block;margin-top:4px;font-size:11px;color:#cce2f5}
 /* Vùng chạm tối thiểu ~44px cho nút thấp (giữ nguyên hình dáng, chỉ nới vùng bấm bằng phần tử ẩn) */
 
 /* ===== Mở hộp v2: dải tỉ lệ + con trỏ hồi hộp, vết nứt dần, vỏ tách đôi, vòng sóng, rung, pháo giấy ===== */
@@ -596,7 +586,6 @@ html body .reef :is(.bkStrip,.bkMaus) button:not(#_#_#_#_){background:none!impor
 /* bảng chi tiết: con cá sống ở giữa */
 #fishDetail .fdHero.to{height:min(30vh,210px);display:grid;place-items:center}
 #fishDetail .fdHero.to .ca3d{width:min(100%,400px)}
-.fdLine{display:flex;align-items:center;gap:6px}.fdLine .fdRow{flex:1;min-width:0}.fdLine .miniBtn{flex:none;min-height:44px}.fdPct{flex:none;min-width:52px;text-align:center;font:700 13px/1 var(--font);color:#b9cfe0}
 /* mở hộp: nền nước sâu che kín cửa hàng, trứng đúng giữa phần trống dưới dải tỉ lệ */
 #panelCount .miniBtn .ic{width:24px;height:24px}#panelCount .miniBtn{padding:0 8px}
 .editing #shopMode,#shopMode{margin-top:0}
