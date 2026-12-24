@@ -397,7 +397,7 @@ const bakedBy = {};
     t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   });
   updateLoader();
-  const choTai = Promise.all([loadTex('./room/bake_shell.webp?v=91', 'tS'), CU ? null : import('./phong.js?v=8').catch(e => { console.warn('Không nạp được phong.js, dùng phòng cũ', e); return null; })]);      // tải song song với mô hình
+  const choTai = Promise.all([loadTex('./room/bake_shell.webp?v=91', 'tS'), CU ? null : import('./phong.js?v=9').catch(e => { console.warn('Không nạp được phong.js, dùng phòng cũ', e); return null; })]);      // tải song song với mô hình
   new GLTFLoader().load('./room/room.glb?v=91', gltf => {
     performance.mark('s3-glb'); ldState.glb = 1; updateLoader();
     choTai.then(async ([tS, mau]) => {
@@ -418,9 +418,9 @@ const bakedBy = {};
       chand.visible = false; scene.add(gltf.scene);
       boDi.forEach(o => { o.removeFromParent(); o.geometry.dispose(); });
       if (mau) {
-        const t0 = performance.now(); phong = await mau.dungPhong({renderer, scene, camera, STATIONS, room: gltf.scene, stationObjs, giuLai: [blocksScr, dailyScr], dong: {fishes, bonbonChand, gearSpin, luckyWheel, eventsStar}, motes, RW, Z_BACK, Z_FRONT}); if (Q.has('fps')) console.info('dung phong ' + Math.round(performance.now() - t0) + ' ms: ' + phong.moc.join(' · '));
+        const t0 = performance.now(); phong = await mau.dungPhong({renderer, scene, camera, STATIONS, room: gltf.scene, stationObjs, giuLai: [blocksScr, dailyScr], dong: {fishes, bonbonChand, gearSpin, luckyWheel, eventsStar}, motes, RW, Z_BACK, Z_FRONT, be: boBe()}); if (Q.has('fps')) console.info('dung phong ' + Math.round(performance.now() - t0) + ' ms: ' + phong.moc.join(' · '));
         phong.noiThat(boNoiThat()); datThu();
-        try { bien = (await import('./bien-hieu.js?v=1')).dungBien({scene, env: phong.env, giau: phong.giau, Z_BACK}); datBien(); } catch (e) { console.warn('Không nạp được bien-hieu.js', e); }
+        try { bien = (await import('./bien-hieu.js?v=2')).dungBien({scene, env: phong.env, giau: phong.giau, Z_BACK}); datBien(); } catch (e) { console.warn('Không nạp được bien-hieu.js', e); }
         document.body.classList.add('dem'); Object.assign(TAGS, TAGS_DEM); refreshTags(); drawBlocksScreen(0);
       }
       document.body.classList.add('baked');
@@ -663,6 +663,9 @@ function frame(now) {
 /* ---------- bộ nội thất đang dùng: Shop ghi lpPhongSanh ('jade'; không có là bộ gốc), kể cả từ bảng nhúng bên dưới ---------- */
 function boNoiThat() { try { return localStorage.getItem('lpPhongSanh') || 'none'; } catch (e) { return 'none'; } }
 addEventListener('storage', e => { if ((e.key === 'lpPhongSanh' || e.key === null) && phong) phong.noiThat(boNoiThat()); });
+/* ---------- dáng bể kính đang dùng: Shop ghi lpBeSanh ('cong', 'cau'; không có là Trụ kính). ?be= để soi thử một dáng ---------- */
+function boBe() { try { return Q.get('be') || localStorage.getItem('lpBeSanh') || 'tru'; } catch (e) { return 'tru'; } }
+addEventListener('storage', e => { if ((e.key === 'lpBeSanh' || e.key === null) && phong) phong.datBe(boBe()); });
 /* ---------- thú nuôi đang dùng: Shop ghi lpThuSanh ('parrot', 'cat' hoặc 'parrot,cat'). Chưa dùng con nào thì không nạp thu.js ---------- */
 let thu = null, thuNap = null, calm = false;
 const boThu = () => { try { return (localStorage.getItem('lpThuSanh') || '').split(',').filter(Boolean); } catch (e) { return []; } };
@@ -763,7 +766,7 @@ function placeTags() {
 }
 setHL(null);
 requestAnimationFrame(frame);
-window.SANH3D = {STATIONS, get mode() { return mode; }, get hl() { return hl; }, hover: id => setHL(id), enter: id => enter(STATIONS.find(s => s.id === id)), info: () => renderer.info.render,
+window.SANH3D = {STATIONS, get mode() { return mode; }, get hl() { return hl; }, hover: id => setHL(id), enter: id => enter(STATIONS.find(s => s.id === id)), info: () => renderer.info.render, be: () => phong && phong.be(),
   screen: id => { const s = STATIONS.find(k => k.id === id); tmp.set(s.x, s.y || 1.0, s.z).project(camera); const r = cv.getBoundingClientRect(); return [(tmp.x + 1) / 2 * r.width + r.left, (1 - tmp.y) / 2 * r.height + r.top]; }};
 
 

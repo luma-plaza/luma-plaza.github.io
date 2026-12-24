@@ -238,7 +238,7 @@
   <script>/* Tiến độ màn chờ: chạy ngay, không đợi thư viện 3D. Tính theo từng tệp tải xong (số là KB); giữa hai tệp thì nhích chậm, không vượt phần tệp kế, không bao giờ lùi.
      sanh3d.js báo tiếp qua LpCho.toi(khóa, 0..1) và gọi LpCho.xong(). */
   (function () {
-    var KB = {'three.core.min.js': 380, 'three.module.min.js': 340, 'GLTFLoader.js': 115, 'BufferGeometryUtils.js': 36, 'sanh3d.js': 63, 'phong.js': 34, 'do-vat.js': 24, 'room.glb': 1083, 'bake_shell.webp': 1080, dung: 420, bang: 180};
+    var KB = {'three.core.min.js': 380, 'three.module.min.js': 340, 'GLTFLoader.js': 115, 'BufferGeometryUtils.js': 36, 'sanh3d.js': 63, 'phong.js': 34, 'do-vat.js': 24, 'be-canh.js': 15, 'room.glb': 1083, 'bake_shell.webp': 1080, dung: 420, bang: 180};
     var el = document.getElementById('loader'), pct = document.getElementById('ldPct'), txt = document.getElementById('ldTxt'), co = {}, tong = 0, hien = 0, het = false, luc = Date.now(), k;
     for (k in KB) tong += KB[k];
     var LOI = [[0, 'Đang thắp đèn sảnh…'], [.3, 'Đang bày bàn, chia chip…'], [.62, 'Đang thả cá vào hồ…'], [.84, 'Đang mở cửa…']];
@@ -271,7 +271,7 @@
       function goi(rel, href, as) { var l = document.createElement('link'); l.rel = rel; l.href = href; if (as) { l.as = as; l.crossOrigin = 'anonymous'; l.fetchPriority = 'low'; } l.onload = l.onerror = function () { if (!as && !--con) phongTai(); }; document.head.appendChild(l); }
       function phongTai() { goi('preload', 'room/room.glb?v=91', 'fetch'); goi('preload', 'room/bake_shell.webp?v=91', 'fetch'); }      // mã xong mới tới phòng: tải lẫn vào nhau thì phần trăm đứng im 3 giây
       var con = 6;
-      ['../vendor/three.module.min.js', '../vendor/three.core.min.js', '../vendor/addons/loaders/GLTFLoader.js', '../vendor/addons/utils/BufferGeometryUtils.js', 'phong.js?v=8', 'do-vat.js?v=8'].forEach(function (u) { goi('modulepreload', u); });
+      ['../vendor/three.module.min.js', '../vendor/three.core.min.js', '../vendor/addons/loaders/GLTFLoader.js', '../vendor/addons/utils/BufferGeometryUtils.js', 'phong.js?v=9', 'do-vat.js?v=9', 'be-canh.js?v=1'].forEach(function (u) { goi('modulepreload', u); });
     }, 0); });
     window.LpCho = {toi: toi, xong: function (nhanh) {          // trả về số ms tới lúc màn chờ khuất hẳn
       het = true; clearInterval(hen); hien = 1; ve(); var mo = nhanh || !coAnh; if (mo) el.classList.add('mo'); el.classList.add('off'); return mo ? 440 : 1290; }};

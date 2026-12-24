@@ -92,16 +92,6 @@ function ngoiSao(R, r, n = 5) { const s = new THREE.Shape(); for (let i = 0; i <
 
 /* ---------- từng khu: A(vật liệu, khối, màu, màu trên) đã gắn sẵn vị trí khu ---------- */
 export const DUNG = {
-  reef(A, rd) {
-    A('bong', tien([[0, 0], [1.12, 0], [1.12, .08], [1.04, .12], [1.0, .3], [1.04, .4], [1.04, .46], [.9, .47]]), 0x14101c);
-    for (const [r, y, d] of [[1.12, .085, .022], [1.05, .43, .03], [1.0, .2, .012]]) A('vang', vong(r, d, y, 64));
-    A('vang', tien([[.9, 2.8], [1.0, 2.8], [1.04, 2.84], [1.02, 2.93], [.93, 2.99], [.9, 3.06], [.7, 3.1], [0, 3.13]], 64)); A('bong', tien([[.72, 3.105], [.7, 3.15], [0, 3.17]], 48), 0x14101c);
-    for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + .52; A('vang', tru(.02, .02, 2.36, Math.sin(a) * .95, 1.63, Math.cos(a) * .95, 8)); }
-    const cat = new THREE.CircleGeometry(.89, 40, 0, TAU).rotateX(-Math.PI / 2).translate(0, .5, 0); A('nham', tien([[.89, .5], [.75, .55], [.45, .62], [.2, .6], [0, .64]], 40), 0xcdb588); A('nham', cat, 0xcdb588);
-    daNgam(A, -.35, .7, -.25, .32, rd); daNgam(A, .1, .68, -.42, .4, rd, 0x57506c); daNgam(A, .5, .62, -.1, .2, rd);
-    sanHo(A, -.42, .62, .22, .95, 0x9c2348, 0xff7d95, rd); sanHo(A, .45, .6, .2, .8, 0xb8571c, 0xffb765, rd); sanHo(A, .05, .8, -.35, 1.15, 0x5a2a94, 0xc48aff, rd); sanHo(A, .02, .58, .52, .5, 0x137a72, 0x6ff0d8, rd); sanHo(A, -.6, .58, -.2, .7, 0xb8571c, 0xffc98a, rd);
-    for (let i = 0; i < 9; i++) { const a = 2.2 + i * .45, h = .9 + rd() * .8, x = Math.sin(a) * .62, z = Math.cos(a) * .62, g = new THREE.PlaneGeometry(.075, h, 1, 8).translate(0, h / 2, 0), p = g.attributes.position; for (let k = 0; k < p.count; k++) { const y = p.getY(k); p.setX(k, p.getX(k) * (1 - y / h * .8) + Math.sin(y * 5 + i) * .06); } g.computeVertexNormals(); A('la', g.rotateY(a).translate(x, .55, z), 0x0e4a34, 0x59c878); }
-  },
   blocks(A) {
     const W = 1.22, P = [[-.48, .06], [.5, .06], [.5, .68], [.84, .82], [.84, .9], [.47, .98], [.47, 2.28], [.62, 2.36], [.62, 2.66], [-.36, 2.7], [-.48, 2.5]], s = new THREE.Shape(P.map(p => new THREE.Vector2(p[0], p[1])));
     const xoay = g => g.rotateY(-Math.PI / 2);                         // hình cắt nằm trên mặt (z, y) → đùn ngang
@@ -241,13 +231,5 @@ export const DONG = {
     for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; A('vang', ong([V(0, .45, 0), V(Math.cos(a) * .5, .24, Math.sin(a) * .5), V(Math.cos(a) * .85, 0, Math.sin(a) * .85)], .012, 14)); }
     for (let i = 0; i < 28; i++) { const a = i / 28 * TAU; A(i % 2 ? 'ngoc' : 'den', new THREE.OctahedronGeometry(.045).scale(.7, 1.9, .7).translate(Math.cos(a) * .85, -.12, Math.sin(a) * .85), i % 2 ? 0xe8f2ff : 0xffdf9c); }
     for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; A(i % 2 ? 'den' : 'ngoc', new THREE.OctahedronGeometry(.045).scale(.7, 1.9, .7).translate(Math.cos(a) * .5, .1, Math.sin(a) * .5), i % 2 ? 0xffdf9c : 0xe8f2ff); }
-  },
-  ca(A, i) {                                                        // cá bơi về +z
-    const B = [[0xff7a1c, 0xfff4e4], [0xffcf2e, 0x20305c], [0x2f8cff, 0xffd23a], [0xff5a7e, 0xfff0f4]][i % 4], g = new THREE.SphereGeometry(1, 16, 12), p = g.attributes.position, c = new Float32Array(p.count * 3), a = new THREE.Color(B[0]), b = new THREE.Color(B[1]);
-    for (let k = 0; k < p.count; k++) { const z = p.getZ(k), q = Math.abs(z - .35) < .16 || Math.abs(z + .3) < .14 ? b : a; c.set([q.r, q.g, q.b], k * 3); p.setXYZ(k, p.getX(k) * .05 * (1 - Math.max(0, -z) * .45), p.getY(k) * .1 * (1 - Math.max(0, -z) * .5), z * .16); }
-    g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.computeVertexNormals(); A('bong', g);
-    const vay = (pts) => { const s = new THREE.Shape(pts.map(q => new THREE.Vector2(q[0], q[1]))); return new THREE.ShapeGeometry(s).rotateY(-Math.PI / 2); };
-    A('la', vay([[-.13, 0], [-.27, .11], [-.23, 0], [-.27, -.11]]), B[0]); A('la', vay([[.06, .085], [-.04, .16], [-.1, .06]]), B[0]); A('la', vay([[.02, -.085], [-.05, -.14], [-.08, -.06]]), B[0]);
-    for (const s of [-1, 1]) A('bong', cau(.014, s * .038, .022, .115, 6), 0x08080c);
   }
 };

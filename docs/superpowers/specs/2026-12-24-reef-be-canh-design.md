@@ -2,6 +2,8 @@
 
 **Trạng thái: Sếp duyệt 24/12/2026, cả năm điểm ở mục 16. Đang làm Đợt 0.**
 
+> **24/12/2026, Sếp chốt: người chơi mua dáng bể ở Shop Plaza** (thay việc chọn một dáng duy nhất). Trụ kính có sẵn, miễn phí; Kính cong 320 Vàng; Cầu ngọc 650 Vàng (giá do Claude đặt theo tầng Hiếm, Sử thi). Món `tank-*` ở `poker/core/economy.js`, tab Sảnh của Shop, Shop ghi `lpBeSanh`, `phong.datBe()` đổi bể tại chỗ. Bể cũ của Sảnh 3D đã bỏ. Dáng bể chỉ đổi hình, không đổi sức chứa hay sức khỏe cá. Đồ chăm bể vẫn bán ở Tiệm đồ bể trong Bể Cảnh. Lên web: đưa máy chủ lên trước, vì máy chủ kiểm giá món.
+
 ## 1. Sếp muốn gì
 
 - Cá nuôi lớn mà không muốn bán (đẹp, hoặc có kỹ năng thích dùng) thì đem vào bể nuôi làm cảnh.
