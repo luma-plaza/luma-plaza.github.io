@@ -38,6 +38,9 @@
   /* mặt đất: ba bậc thềm trước cửa khách sạn, đi lên như dốc thoải */
   function cao(x, z) { return .54 * kep((-29.6 - z) / 1.6, 0, 1) * kep((9 - Math.abs(x)) / .6, 0, 1); }
 
+  /* mặt nhà chéo (ban.tuong): đổi điểm sang hệ của mặt nhà: u dọc theo mặt, v ra phía phố */
+  const heTuong = w => { if (!w.he) { const l = Math.hypot(w[2] - w[0], w[3] - w[1]); w.he = { x: (w[0] + w[2]) / 2, z: (w[1] + w[3]) / 2, dx: (w[2] - w[0]) / l, dz: (w[3] - w[1]) / l, n: l / 2 }; } return w.he; };
+
   /* đẩy một hình tròn ra khỏi mọi vật cản; trả [x, z] */
   function day(x, z, r, ban) {
     ban = ban || BAN; const D = ban.dat;
@@ -48,6 +51,11 @@
         if (d2 >= r * r) continue; cham = true;
         if (d2 > 1e-9) { const d = Math.sqrt(d2); x = px + dx / d * r; z = pz + dz / d * r; }
         else { const e = [x - b[0], b[2] - x, z - b[1], b[3] - z], i = e.indexOf(Math.min(...e)); if (i === 0) x = b[0] - r; else if (i === 1) x = b[2] + r; else if (i === 2) z = b[1] - r; else z = b[3] + r; }
+      }
+      for (const w of ban.tuong || []) {
+        const e = heTuong(w), rx = x - e.x, rz = z - e.z, u = rx * e.dx + rz * e.dz, v = -rx * e.dz + rz * e.dx; if (v >= r || v < -w[4] || Math.abs(u) >= e.n + r) continue;
+        let U = u, V = v; if (Math.abs(u) <= e.n) V = r; else { const du = Math.abs(u) - e.n, dv = Math.max(v, 0), d = Math.hypot(du, dv); if (d >= r) continue; const k = r / (d || 1e-6); U = Math.sign(u) * (e.n + (d ? du * k : r)); V = v > 0 ? dv * k : v; }
+        cham = true; x = e.x + U * e.dx - V * e.dz; z = e.z + U * e.dz + V * e.dx;
       }
       for (const c of ban.tron) {
         const dx = x - c[0], dz = z - c[1], m = r + c[2], d2 = dx * dx + dz * dz; if (d2 >= m * m) continue; cham = true;
@@ -79,6 +87,14 @@
       if (b[4] || Math.min(b[2] - b[0], b[3] - b[1]) < 1) continue;
       let t0 = 0, t1 = 1, ok = true;
       for (const [o, d, a, c] of [[x, dx, b[0] - r, b[2] + r], [z, dz, b[1] - r, b[3] + r]]) {
+        if (Math.abs(d) < 1e-9) { if (o <= a || o >= c) ok = false; continue; }
+        let p = (a - o) / d, q = (c - o) / d; if (p > q) { const s = p; p = q; q = s; } t0 = Math.max(t0, p); t1 = Math.min(t1, q);
+      }
+      if (ok && t0 < t1) t = Math.min(t, t0);
+    }
+    for (const w of (ban || BAN).tuong || []) {
+      const e = heTuong(w), rx = x - e.x, rz = z - e.z; let t0 = 0, t1 = 1, ok = true;
+      for (const [o, d, a, c] of [[rx * e.dx + rz * e.dz, dx * e.dx + dz * e.dz, -e.n - r, e.n + r], [-rx * e.dz + rz * e.dx, -dx * e.dz + dz * e.dx, -w[4], r]]) {
         if (Math.abs(d) < 1e-9) { if (o <= a || o >= c) ok = false; continue; }
         let p = (a - o) / d, q = (c - o) / d; if (p > q) { const s = p; p = q; q = s; } t0 = Math.max(t0, p); t1 = Math.min(t1, q);
       }

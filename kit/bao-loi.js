@@ -5,10 +5,10 @@
    Mỗi lần mở trang gửi tối đa 5 lỗi khác nhau. Mất mạng thì bỏ, game không bị ảnh hưởng. */
 (function () {
   'use strict';
-  // CHỐT: trang mở ở http://localhost hoặc 127.0.0.1 (bài thử, xem trên máy) mà gọi máy chủ thật thì coi như mất mạng, để không sinh "Khách" giả trong sổ người chơi.
+  // CHỐT: trang mở ở http://localhost, 127.0.0.1 hoặc địa chỉ Wi-Fi trong nhà (bài thử, xem trên máy, điện thoại thử qua tools/thu-dien-thoai.js) mà gọi máy chủ thật thì coi như mất mạng, để không sinh "Khách" giả trong sổ người chơi.
   // Cần máy chủ thì ?srv=dev (wrangler cổng 8787). Thật sự cần máy chủ thật (thử đăng nhập Google) thì ?srv=live, nhớ tới khi đóng tab. App Android/iOS không bị chặn.
   (function () {
-    if (window.LumaChan || !/^(localhost|127\.0\.0\.1)$/.test(location.hostname) || location.protocol !== 'http:' || window.Capacitor) return;
+    if (window.LumaChan || !/^(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/.test(location.hostname) || location.protocol !== 'http:' || window.Capacitor) return;
     var that = /[?&]srv=live/.test(location.search); try { if (that) sessionStorage.setItem('lpSrvLive', '1'); else that = sessionStorage.getItem('lpSrvLive') === '1' && !/[?&]srv=dev/.test(location.search); } catch (e) {}
     if (that) return; window.LumaChan = true;
     var la = function (u) { try { return /(^|\.)luma-poker\.haiduy2405\.workers\.dev$/.test(new URL(u && u.url || u, location.href).hostname); } catch (e) { return false; } }, cu = window.fetch, WS = window.WebSocket, bc = navigator.sendBeacon;
@@ -18,7 +18,7 @@
   })();
   if (window.LumaBaoLoi || /[?&]xem=1/.test(location.search)) return;
   var DEV = /[?&]srv=dev/.test(location.search), API = LumaMay.api;
-  if (!DEV && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && location.protocol === 'http:' && !window.Capacitor) { window.LumaBaoLoi = function () {}; return; }   // máy của người làm game
+  if (!DEV && /^(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/.test(location.hostname) && location.protocol === 'http:' && !window.Capacitor) { window.LumaBaoLoi = function () {}; return; }   // máy của người làm game
   var G = (location.pathname.match(/\/(fish|blocks|swim|poker|bonbon|slice|roe)\//) || [])[1] || 'plaza', da = {}, n = 0;
   if (G === 'fish') G = 'reef';
   // mất mạng, đổi trang giữa chừng, trình duyệt chặn tiếng trước lần chạm đầu: không phải lỗi mã

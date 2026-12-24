@@ -74,12 +74,12 @@ function chaoNhau(n) { toi.ng.h = Math.atan2(-(n.ng.x - toi.ng.x), -(n.ng.z - to
 /* ---------- nhãn nơi chốn ---------- */
 const nhan = P.BAN.noi.map(n => { const b = document.createElement('button'); b.className = 'noi' + (n.id === 'khachsan' ? ' mo' : ''); b.innerHTML = `<span>${n.ten}</span>${n.mo ? '' : '<small>Sắp mở</small>'}`; b.onclick = () => { if (!khoa) denNoi(n); }; $('nhan').appendChild(b); return { n, b }; });
 function datNhan() {
-  const tren = $('dau').offsetHeight + 8;
+  const tren = $('dau').offsetHeight + 8, B = P.BAN, xet = B.nhanToiDa ? new Set(nhan.filter(({ n }) => { const [x, , tr] = manHinh(n.x, n.cao, n.z); return n.id !== 'khachsan' && tr && x > 46 && x < W - 46; }).sort((a, c) => Math.hypot(a.n.x - toi.ng.x, a.n.z - toi.ng.z) - Math.hypot(c.n.x - toi.ng.x, c.n.z - toi.ng.z)).slice(0, B.nhanToiDa).map(o => o.n)) : null, daDat = [];
   for (const { n, b } of nhan) {
-    const d = Math.hypot(n.x - toi.ng.x, n.z - toi.ng.z), ks = n.id === 'khachsan', xa = ks ? 99 : 17, [x, y, tr] = manHinh(n.x, ks ? 8.9 : n.cao + 3.9, n.z), trong = tr && x > 46 && x < W - 46 && y > tren - 30 && y < H * .8, hien = !khoa && !phong && (ks ? !trong && d > 5 && Math.abs(P.goc(Math.atan2(-(n.x - toi.ng.x), -(n.z - toi.ng.z)) - cam.goc)) > .42 : trong && d < xa);
+    const d = Math.hypot(n.x - toi.ng.x, n.z - toi.ng.z), ks = n.id === 'khachsan', xa = ks ? 99 : xet ? xet.has(n) ? 60 : 0 : 17, [x, y, tr] = manHinh(n.x, ks ? 8.9 : n.cao + 3.9, n.z), trong = tr && x > 46 && x < W - 46 && y > tren - 30 && y < H * .8, hien = !khoa && !phong && (ks ? !trong && d > 5 && Math.abs(P.goc(Math.atan2(-(n.x - toi.ng.x), -(n.z - toi.ng.z)) - cam.goc)) > .42 : trong && d < xa);
     b.classList.toggle('on', hien); if (!hien) continue; let X = x, Y = Math.max(y, tren + 14), huong = '';
     if (ks && !trong) { const g = P.goc(Math.atan2(-(n.x - toi.ng.x), -(n.z - toi.ng.z)) - cam.goc); huong = g > 0 ? 'trai' : 'phai'; X = g > 0 ? b.offsetWidth / 2 + 12 : W - b.offsetWidth / 2 - 12; Y = H * .3; }        // khách sạn ngoài màn: nhãn bám mép chỉ hướng
-    b.dataset.huong = huong; X = P.kep(X, b.offsetWidth / 2 + 8, W - b.offsetWidth / 2 - 8); b.style.transform = `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px) translate(-50%,-50%)`;
+    b.dataset.huong = huong; X = P.kep(X, b.offsetWidth / 2 + 8, W - b.offsetWidth / 2 - 8); if (xet) { const w = b.offsetWidth / 2; for (let l = 0; l < 3; l++) for (const c of daDat) if (Math.abs(c.X - X) < c.w + w + 4 && Math.abs(c.Y - Y) < 44) Y = c.Y - 44; daDat.push({ X, Y, w }); } b.style.transform = `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px) translate(-50%,-50%)`;
   }
 }
 /* ---------- nhãn người: người thật có tên màu vàng và chấm xanh; khách máy luôn có hình đầu máy màu bạc, không bao giờ có tên riêng.
@@ -133,6 +133,7 @@ const moMan = lam => toiMan(async () => { phong = await lam(); document.body.cla
 function dongMan() { return toiMan(() => { huyDi(); phong.dong(); phong = null; dat(toi); cam.goc = toi.ng.h; cam.x = toi.ng.x; cam.z = toi.ng.z; document.body.classList.remove('phong'); $('vi').hidden = true; }); }
 function toiNoi(n) {
   toi.ng.h = Math.atan2(-(n.x - toi.ng.x), -(n.z - toi.ng.z));
+  if (P.BAN.moi) { if (n.id !== 'khachsan') bao(n.ten); return; }        // chặng 1: chỉ thử đi lại, chưa mở cửa
   if (n.id === 'thoitrang') { tieng('cua', .5); moMan(() => moTiem(DUNG())); } else if (n.id === 'benho') moMan(() => moCau(DUNG())); else if (n.id === 'nha') { tieng('cua', .5); moMan(() => moNha({ ...DUNG(), renderer, denNoi })); } else if (n.id !== 'khachsan') bao('Sắp mở');
 }
 

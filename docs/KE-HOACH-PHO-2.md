@@ -1,6 +1,6 @@
 # Kế hoạch: dời lối vào game từ sảnh ra phố
 
-Trạng thái: **chờ Sếp duyệt** (24/12/2026). Chưa sửa mã. Mặt bằng: `docs/ban-do-pho-2.svg`.
+Trạng thái: **Sếp duyệt 24/12/2026** (gồm việc sau này mở app là ra phố). **Chặng 1 xong trên máy**, chờ Sếp đi thử trên điện thoại rồi mới sang chặng 2. Mặt bằng: `docs/ban-do-pho-2.svg`.
 
 ## Vì sao
 Sảnh 3D đang có 14 điểm chạm trên một màn dọc: 7 game (Card, Reef, Blocks, Swim, Bonbon, Slice, Roe) và 7 bảng (Shop, Điểm danh, Nhiệm vụ, Bạn bè, Vòng quay, Bảng điểm, Cài đặt).
@@ -43,6 +43,12 @@ Cài đặt thành icon ở góc. Shop và 6 game còn lại ra phố. Chỗ tr�
 Việc này thay quy định "mở game luôn vào Sảnh 3D" ngày 23/12. Ai đã chọn 2D trong Cài đặt vẫn vào 2D.
 
 Đường lùi: thoát game thì về đúng cửa của game đó ngoài phố; vào từ khách sạn hay Sảnh 2D thì về lại nơi ấy.
+
+## Chặng 1: cách thử và mã
+- Mở `pho/index.html?moi` (thêm `&fps` để xem tốc độ). Không có `?moi` thì phố cũ giữ nguyên. Tới cửa chỉ báo tên, chưa vào game; khách sạn thì vào được.
+- Điện thoại cùng Wi-Fi: `node tools/thu-dien-thoai.js`, mở địa chỉ nó in ra. Lệnh này chỉ đưa ra tệp game, không gọi máy chủ thật.
+- Mã: `pho/core/ban-2.js` (mặt bằng; `tuong` là mặt nhà chéo), `pho/game/khoi-2.js` (khối thô, hình lớn), cờ `M` trong `pho/game/canh.js`. Kiểm: `node pho/selftest-ban-2.js`.
+- Số đo thật: 1.386 m² đi lại; từ chỗ xuất hiện 2,7 đến 8,3 giây; xa nhất 14,4 giây; 26–46 lệnh vẽ, 60 FPS trên máy này.
 
 ## Làm theo 4 chặng
 1. **Khối thô**: mặt bằng mới bằng khối đơn giản, đi lại được, chưa trang trí. Sếp đi thử trên điện thoại, chốt độ rộng. *Đạt khi*: đi thấy thoáng, tìm được nơi muốn tới, điện thoại từ 30 FPS.
