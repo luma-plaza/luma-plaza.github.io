@@ -103,10 +103,9 @@
     $('evCheckT').textContent = chuaNhan() ? 'Nhận quà' : 'Đã nhận'; $('evCheck').classList.toggle('ready', chuaNhan());
     if ($('lobby').hidden) { vao = 0; return; }
     if (!vao) { vao = Date.now(); traNo(); } if (!window.LumaXem) trao();
-    // lần đầu tới, chưa có ván nào: mời học một lần, chọn gì cũng không hỏi lại
-    if (!G.moiHoc && !(W().stats.hand || 0) && !LP.ls.get('lpPokerTut') && Date.now() - Math.max(vao, G.vaoSanh || 0) > 1500 && !window.LumaXem && !G.goOnline && !/[?&]join=/.test(location.search) && !banViec()) {
-      G.moiHoc = 1;
-      LumaConfirm.ask({ title: 'Mới chơi poker?', lines: ['8 bài ngắn trên bàn tập, không tốn Chip. Nghỉ lúc nào cũng được.'], okText: 'HỌC CHƠI', cancelText: 'Tôi biết chơi rồi' }).then(v => { if (v) G.startTut(G.hoc.ke()); else if (!LP.ls.get('lpPokerTut')) LP.ls.set('lpPokerTut', '2'); });
+    // lần đầu tới, chưa có ván nào: vào ván đầu một lần, bỏ qua thì không hiện lại
+    if (!G.moiHoc && !(W().stats.hand || 0) && !LP.ls.get('lpPokerTut') && Date.now() - Math.max(vao, G.vaoSanh || 0) > 900 && !window.LumaXem && !G.goOnline && !/[?&]join=/.test(location.search) && !banViec()) {
+      G.moiHoc = 1; G.startTut('van');      // không hỏi: vào thẳng một ván thắng, có nút Bỏ qua
     }
     // người đã chơi ít nhất một ván mới tự hiện, để người mới vào thẳng bàn học
     if (chuaNhan() && !G.luotSanh && Date.now() - Math.max(vao, G.vaoSanh || 0) > 2500 && (W().stats.hand || 0) > 0 && !window.LumaXem && !banViec()) { G.luotSanh = 1; G.showCheckin(); }

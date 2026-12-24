@@ -11,6 +11,7 @@
     // cảnh đang lùi mờ sau bảng nổi (kit/look.css) hoặc sau hộp hỏi lại: không bấm được, không tính
     if (document.documentElement.classList.contains('lk-behind') && s.pointerEvents === 'none' && !e.disabled) return false;
     if (document.querySelector('.cfm:not(.out)') && !e.closest('.cfm')) return false;
+    { const h = [...document.querySelectorAll('#buyin:not([hidden]),#scen:not([hidden]),.modal.on')].pop(); if (h && !h.contains(e) && e.closest('#lobby')) return false; }   // đồ vật Sảnh 3D nằm mờ sau hộp mua vào, cài đặt (Card): lớp phủ kín, không bấm tới
     if (document.querySelector('.rvl:not(.out)') && !e.closest('.rvl')) return false;   // màn mở cá Reef che kín phía sau
     if (s.pointerEvents === 'none') for (let p = e; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).opacity === '0') return false;
     // nằm trong vùng cuộn nhưng đang cuộn khuất hẳn → chưa thấy, không tính

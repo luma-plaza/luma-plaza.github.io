@@ -2,7 +2,7 @@
 <html lang="vi" data-app="card">
 <head>
 <meta charset="utf-8"><meta name="color-scheme" content="dark"><script src="../kit/chuyen-nha.js?v=3"></script><script src="../kit/may-chu.js?v=3"></script><script src="../kit/bao-loi.js?v=5"></script>
-<script src="../kit/live.js?v=9"></script><script src="../kit/i18n.js?v=8"></script><script src="../kit/hold-tip.js?v=24"></script><script src="../kit/lang/en-chung.js?v=57"></script><script src="lang/en-ui.js?v=37"></script><script src="lang/en-dai.js?v=13"></script>
+<script src="../kit/live.js?v=9"></script><script src="../kit/i18n.js?v=8"></script><script src="../kit/hold-tip.js?v=24"></script><script src="../kit/lang/en-chung.js?v=57"></script><script src="lang/en-ui.js?v=38"></script><script src="lang/en-dai.js?v=14"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07060a">
 <meta name="description" content="Poker Texas Hold'em màn dọc, chơi ngay trên trình duyệt, offline với bot. Chip ảo, không nạp tiền.">
@@ -32,20 +32,20 @@ try{if(localStorage.getItem('lpCard2d')!=='1'&&!/[?&](xem|2d)/.test(location.sea
 <link rel="stylesheet" href="kit/kit.css?v=2">
 <link rel="stylesheet" href="game/game.css?v=55">
 <link rel="stylesheet" href="game/rank.css?v=5">
-<link rel="stylesheet" href="game/ban.css?v=14">
+<link rel="stylesheet" href="game/ban.css?v=15">
 <link rel="stylesheet" href="game/plaza-bridge.css?v=6">
 <link rel="stylesheet" href="../kit/aaa.css?v=176">
 <link rel="stylesheet" href="../kit/look.css?v=4">
 <link rel="stylesheet" href="game/mini.css?v=3">
 <link rel="stylesheet" href="game/sanh.css?v=4"><link rel="stylesheet" href="game/man-cho.css?v=3">
-<link rel="stylesheet" href="game/rieng.css?v=5">
+<link rel="stylesheet" href="game/rieng.css?v=6">
 <script src="../kit/gfx.js?v=2"></script><script src="../kit/scene.js?v=10"></script><script src="../kit/look.js?v=1"></script><script src="../kit/back.js?v=21"></script>
 <script src="../kit/cao.js?v=3"></script><script src="../kit/fullscreen.js?v=2"></script>
 <script src="../kit/dragscroll.js?v=2"></script>
 </head>
 <body>
 <div id="manCho"><div class="mcA"></div><div class="mcT"></div><div class="mcM"></div><div class="mcK"><div class="mcQ"></div><div class="mcP"><span class="mcSo" data-noi18n></span><div class="mcV"><i></i><b></b></div><button type="button" class="gold mcVao">Vào sảnh</button></div></div></div>
-<script src="core/cards.js"></script><script src="core/hd.js?v=2"></script><script src="core/do-nhanh.js?v=1"></script><script src="game/man-cho.js?v=3"></script>
+<script src="core/cards.js"></script><script src="core/hd.js?v=3"></script><script src="core/do-nhanh.js?v=1"></script><script src="game/man-cho.js?v=4"></script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="li-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="li-pen" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19l-4 1z"/><path d="M14 7l3 3"/></symbol>
@@ -214,6 +214,7 @@ try{if(localStorage.getItem('lpCard2d')!=='1'&&!/[?&](xem|2d)/.test(location.sea
   <label class="orow"><span>Tự úp bài thua<small>Lúc so bài, thua thì úp, không lật cho cả bàn xem</small></span><input type="checkbox" class="sw" id="oMuck"></label>
   <label class="orow"><span>Hoạt ảnh nhanh<small>Rút ngắn chia bài, lật bài, gom chip</small></span><input type="checkbox" class="sw" id="oNhip"></label>
   <label class="orow"><span>Sảnh gọn<small>Danh sách phòng, không dùng cảnh 3D, đỡ tốn pin</small></span><input type="checkbox" class="sw" id="o2d"></label>
+  <label class="orow"><span>Nặn bài<small>Bài chia ra nằm úp, kéo lá để hé dần, chạm để lật ngay</small></span><input type="checkbox" class="sw" id="oNan"></label>
   <label class="orow"><span>Bài bốn màu<small>Rô xanh dương, chuồn xanh lá, dễ thấy cửa thùng</small></span><input type="checkbox" class="sw" id="oMau4"></label>
   <label class="orow"><span>Hiện chip theo BB<small>Số trên bàn tính bằng big blind</small></span><input type="checkbox" class="sw" id="oBB"></label>
   <label class="orow"><span>Nút cho tay trái<small>Đổi chiều hàng nút hành động</small></span><input type="checkbox" class="sw" id="oTrai"></label>
@@ -306,17 +307,17 @@ try{if(localStorage.getItem('lpCard2d')!=='1'&&!/[?&](xem|2d)/.test(location.sea
 <script src="core/nguoi.js?v=4"></script>
 <script src="core/economy.js?v=22"></script><script src="core/tientrinh.js?v=2"></script>
 <script src="kit/sync.js"></script>
-<script src="../kit/vol.js?v=2"></script><script src="kit/kit.js?v=10"></script>
+<script src="../kit/vol.js?v=2"></script><script src="kit/kit.js?v=11"></script>
 <script src="kit/account.js?v=6"></script>
-<script src="game/fx.js?v=4"></script>
+<script src="game/fx.js?v=5"></script>
 <script src="game/depth.js?v=8"></script>
 <script src="game/pwa.js?v=5"></script>
-<script src="game/app.js?v=62"></script>
+<script src="game/app.js?v=63"></script>
 <script src="../kit/huy.js?v=3"></script><script src="../kit/deo.js?v=4"></script>
 <script src="game/rank.js?v=10"></script>
 <script src="game/xem-lai.js?v=3"></script>
 <script src="game/extra.js?v=24"></script>
-<script src="game/shop.js?v=16"></script>
+<script src="game/shop.js?v=17"></script>
 <script src="game/extra2.js?v=18"></script>
 <script src="game/mini.js?v=1"></script>
 <script src="game/skin.js"></script>
@@ -326,12 +327,12 @@ try{if(localStorage.getItem('lpCard2d')!=='1'&&!/[?&](xem|2d)/.test(location.sea
 <script src="game/vang.js?v=15"></script><script src="game/thay.js?v=11"></script>
 <script src="game/online.js?v=24"></script>
 <script src="game/friends.js?v=8"></script><script src="game/bao.js?v=3"></script><script src="game/nguoi-ban.js?v=5"></script>
-<script src="game/tinhhuong.js?v=4"></script><script src="game/rieng.js?v=8"></script>
+<script src="game/tinhhuong.js?v=4"></script><script src="game/rieng.js?v=9"></script><script src="game/nan.js?v=1"></script><script src="game/chi.js?v=1"></script>
 <script>
 (function () {
   const ECO = window.LP_ECO;
   LP.setup({
-    key: 'lp', name: 'LUMA CARD', version: '0.4.14', build: 'lpz-v414',
+    key: 'lp', name: 'LUMA CARD', version: '0.4.15', build: 'lpz-v415',
     api: LumaMay.that, site: '', // máy chủ (đăng nhập Google, lưu tiến trình, góp ý); cùng địa chỉ với game/online.js
     sfxFiles: G.files(),
     sfxVary: { deal: .12, chip: .15, flip: .1, check: .1, tap: .1 },

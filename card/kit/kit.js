@@ -46,7 +46,19 @@
     if (actx && P.music && !music.on) music.start();
     return actx;
   };
-  function bus(a) { if (!sfxBus) { sfxBus = a.createGain(); sfxBus.connect(a.destination); } sfxBus.gain.value = P.svol == null ? .9 : P.svol; return sfxBus; }
+  // mọi tiếng đi qua một bộ nén (nhiều tiếng dồn một lúc không vỡ); nhánh vang: phòng bài nhỏ, mỗi tiếng tự chọn gửi bao nhiêu
+  let vangBus = null;
+  function vang(a) {
+    if (vangBus) return vangBus; const n = a.sampleRate * .9 | 0, ir = a.createBuffer(2, n, a.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let y = 0; for (let i = 0; i < n; i++) { const k = i / n; y += ((Math.random() * 2 - 1) - y) * (.55 - .4 * k); d[i] = y * Math.pow(1 - k, 3.2); } }
+    const cv = a.createConvolver(); cv.buffer = ir; vangBus = a.createGain(); vangBus.connect(cv); cv.connect(bus(a)); return vangBus;
+  }
+  // nối một nguồn ra loa. o.x: chỗ phát trên bàn 0–450 (trái, phải), o.vang: 0–1
+  function ra(a, g, o) {
+    let d = g; if (o && o.x != null && a.createStereoPanner) { d = a.createStereoPanner(); d.pan.value = Math.max(-.6, Math.min(.6, (o.x - 225) / 225 * .65)); g.connect(d); }
+    d.connect(bus(a)); if (o && o.vang) { const v = a.createGain(); v.gain.value = o.vang; d.connect(v); v.connect(vang(a)); }
+  }
+  function bus(a) { if (!sfxBus) { sfxBus = a.createGain(); const n = a.createDynamicsCompressor(); n.threshold.value = -14; n.knee.value = 12; n.ratio.value = 5; n.attack.value = .003; n.release.value = .16; sfxBus.connect(n); n.connect(a.destination); } sfxBus.gain.value = P.svol == null ? .9 : P.svol; return sfxBus; }
   // dữ liệu tiếng chờ giải mã, khóa "tên\0chỉ số" (một tên có thể có nhiều biến thể)
   function decode() {
     if (!actx) return;
@@ -80,7 +92,20 @@
     let rate = opt.rate || 1; if (C.sfxVary[name]) rate *= 1 + (Math.random() - .5) * C.sfxVary[name];
     src.playbackRate.value = rate;
     g.gain.value = (opt.gain != null ? opt.gain : 1) * (C.sfxGain[name] || .75);
-    src.connect(g); g.connect(bus(a)); src.start(a.currentTime + (opt.delay || 0));
+    src.connect(g); ra(a, g, opt); src.start(a.currentTime + (opt.delay || 0));
+  };
+  // cú trầm: thân dưới của những cú đập (all-in, lật lá quyết định, ăn pot lớn). v 0–1
+  LP.tram = function (v, delay) {
+    if (!P.sfx) return; const a = LP.ac(); if (!a || a.state !== 'running') return; const t = a.currentTime + (delay || 0), o = a.createOscillator(), g = a.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(44, t + .16); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.7 * v, t + .008); g.gain.exponentialRampToValueAtTime(.0008, t + .5);
+    o.connect(g); ra(a, g, { vang: .12 }); o.start(t); o.stop(t + .52);
+  };
+  // chuông ngũ cung: bậc n càng cao tiếng càng cao, dùng cho chuỗi dồn lên (chip về tay, bài lên bộ)
+  const CUNG = [0, 2, 4, 7, 9];
+  LP.chuong = function (n, o) {
+    if (!P.sfx) return; o = o || {}; const a = LP.ac(); if (!a || a.state !== 'running') return; const t = a.currentTime + (o.delay || 0), f = 523.25 * Math.pow(2, (CUNG[n % 5] + 12 * Math.floor(n / 5)) / 12), g = a.createGain(), v = o.gain == null ? .1 : o.gain;
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .006); g.gain.exponentialRampToValueAtTime(.0006, t + (o.dai || .55)); ra(a, g, { x: o.x, vang: .3 });
+    [[1, 1], [2.01, .35], [5.4, .1]].forEach(h => { const s = a.createOscillator(), q = a.createGain(); s.frequency.value = f * h[0]; q.gain.value = h[1]; s.connect(q); q.connect(g); s.start(t); s.stop(t + (o.dai || .55) + .02); });
   };
   // việc nặng chưa cần ngay (tiếng, ảnh đồ trang trí, kho ngoại tuyến) chờ sảnh hiện xong: game/sanh.js phát 'lpranh'; chậm nhất 9 giây
   LP.ranh = new Promise(ok => { addEventListener('lpranh', () => setTimeout(ok, 350), { once: true }); setTimeout(ok, 9000); });
@@ -127,11 +152,12 @@
   // ---------- rung ----------
   LP.buzz = function (kind) {
     if (!P.hap) return;
+    const mau = Array.isArray(kind) ? kind : null; if (mau) kind = 'heavy';      // mảng: nhịp rung riêng [rung, nghỉ, rung…] ms; app gốc thì thành một cú mạnh
     if (P.calm && kind === 'heavy') kind = 'mid'; // chế độ giảm chuyển động: bớt rung mạnh
     try {
       const H = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Haptics;
       if (H) { H.impact({ style: kind === 'heavy' ? 'HEAVY' : kind === 'mid' ? 'MEDIUM' : 'LIGHT' }); return; }
-      if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(kind === 'heavy' ? [30, 40, 30] : kind === 'mid' ? 22 : 10);
+      if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(mau && !P.calm ? mau : kind === 'heavy' ? [30, 40, 30] : kind === 'mid' ? 22 : 10);
     } catch (e) {}
   };
 

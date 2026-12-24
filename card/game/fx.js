@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   const FX = window.FX = {};
-  let cv, cx, parts = [], raf = 0, stage;
+  let cv, cx, parts = [], raf = 0, stage, truoc = 0;
   const calm = () => document.body.classList.contains('calm');
   FX.wait = ms => new Promise(r => setTimeout(r, ms));
 
@@ -12,20 +12,28 @@
     stage = st; cv = document.getElementById('fx'); cv.width = 450 * 2; cv.height = 900 * 2; cx = cv.getContext('2d'); cx.scale(2, 2);
   };
   // ---------- hạt ----------
+  // đốm sáng vẽ sẵn theo màu (khỏi dựng gradient cho từng hạt mỗi khung hình)
+  const dom = {};
+  function domSang(c) {
+    if (dom[c]) return dom[c]; const k = document.createElement('canvas'); k.width = k.height = 48; const x = k.getContext('2d'), gr = x.createRadialGradient(24, 24, 0, 24, 24, 24);
+    gr.addColorStop(0, c); gr.addColorStop(.3, c + '88'); gr.addColorStop(1, c + '00'); x.fillStyle = gr; x.fillRect(0, 0, 48, 48); return dom[c] = k;
+  }
   function loop() {
     cx.clearRect(0, 0, 450, 900);
-    const now = performance.now();
+    // bước theo thời gian thật: màn 120 Hz hay máy chậm đều bay cùng tốc độ
+    const now = performance.now(), dt = Math.min(.05, truoc ? (now - truoc) / 1000 : 1 / 60); truoc = now;
     parts = parts.filter(p => now - p.t0 < p.life);
     for (const p of parts) {
-      const k = (now - p.t0) / p.life, dt = 1 / 60;
-      p.vx *= p.drag; p.vy = p.vy * p.drag + p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+      const k = (now - p.t0) / p.life, dr = Math.pow(p.drag, dt * 60); if (k < 0) continue;
+      p.vx *= dr; p.vy = p.vy * dr + p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
       const a = Math.min(1, (1 - k) * 1.6);
       cx.save(); cx.globalAlpha = a; cx.translate(p.x, p.y); cx.rotate(p.rot);
       if (p.kind === 'spark') {
         cx.globalCompositeOperation = 'lighter';
-        const r = p.size * (1 - k * .5), gr = cx.createRadialGradient(0, 0, 0, 0, 0, r * 3);
-        gr.addColorStop(0, p.color); gr.addColorStop(.3, p.color + '88'); gr.addColorStop(1, p.color + '00');
-        cx.fillStyle = gr; cx.beginPath(); cx.arc(0, 0, r * 3, 0, 6.283); cx.fill();
+        const r = p.size * (1 - k * .5) * 3; cx.drawImage(domSang(p.color), -r, -r, r * 2, r * 2);
+      } else if (p.kind === 'ring') { // sóng loang từ cú đập
+        cx.globalCompositeOperation = 'lighter'; const e = 1 - Math.pow(1 - k, 3); cx.globalAlpha = (1 - k) * (1 - k) * (p.a || .9);
+        cx.strokeStyle = p.color; cx.lineWidth = p.w * (1 - k) + .5; cx.beginPath(); cx.ellipse(0, 0, p.size * e, p.size * e * (p.det || 1), 0, 0, 6.283); cx.stroke();
       } else if (p.kind === 'star') { // lấp lánh: chữ thập sáng, to lên rồi tắt
         cx.globalCompositeOperation = 'lighter'; const r = p.size * Math.sin(k * Math.PI);
         cx.globalAlpha = Math.sin(k * Math.PI) * .9; cx.fillStyle = p.color;
@@ -42,7 +50,7 @@
       }
       cx.restore();
     }
-    raf = parts.length ? requestAnimationFrame(loop) : 0;
+    raf = parts.length ? requestAnimationFrame(loop) : 0; if (!raf) truoc = 0;
   }
   function add(p) { parts.push(p); if (!raf) raf = requestAnimationFrame(loop); }
   const R = (a, b) => a + Math.random() * (b - a);
@@ -59,6 +67,9 @@
     for (let i = 0; i < (calm() ? n / 4 : n); i++) add({ kind: 'conf', x: R(0, 450), y: R(-80, -10), vx: R(-40, 40), vy: R(60, 220), g: 120, drag: .995,
       size: R(6, 11), color: cols[i % cols.length], rot: R(0, 6), vr: R(-10, 10), t0: performance.now(), life: R(2200, 3600) });
   };
+  FX.ring = function (x, y, o) { o = o || {}; if (calm()) return; add({ kind: 'ring', x, y, vx: 0, vy: 0, g: 0, drag: 1, size: o.r || 90, w: o.w || 5, a: o.a, det: o.det || 1, color: o.color || '#ffe08a', rot: 0, vr: 0, t0: performance.now() + (o.delay || 0), life: o.life || 560 }); };
+  // lấp lánh rải trong một vùng, từng đốm một
+  FX.lap = function (x, y, w, h, n) { if (calm()) return; for (let i = 0; i < n; i++) setTimeout(() => add({ kind: 'star', x: x + R(-w, w), y: y + R(-h, h), vx: 0, vy: 0, g: 0, drag: 1, size: R(2.4, 5), color: Math.random() < .5 ? '#ffffff' : '#ffe39a', rot: R(0, .5), vr: 0, t0: performance.now(), life: R(420, 760) }), i * 55); };
   FX.twinkle = function (x, y) {
     add({ kind: 'star', x, y, vx: 0, vy: 0, g: 0, drag: 1, size: R(1.6, 3.4), color: Math.random() < .5 ? '#f8f2ff' : '#fde1a8', rot: R(0, .6), vr: 0, t0: performance.now(), life: R(500, 900) });
   };
@@ -91,7 +102,28 @@
     }
     return Promise.all(ps);
   };
-  FX.shake = function () { if (calm()) return; stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake'); };
+  // ---------- máy quay ----------
+  // Ba thứ cộng vào khung #stage: đẩy gần chậm (cam), cú giật bật lại (dap), rung tắt dần (rung). Đứng yên thì trả khung về CSS, không tốn gì.
+  const M = { s: 1, to: 1, nhanh: 3, x: 225, y: 450, p: 0, v: 0, rung: 0, raf: 0, t: 0 };
+  function quay(now) {
+    const dt = Math.min(.04, M.t ? (now - M.t) / 1000 : 1 / 60); M.t = now;
+    M.s += (M.to - M.s) * (1 - Math.exp(-dt * M.nhanh)); M.v += (-M.p * 420 - M.v * 24) * dt; M.p += M.v * dt; M.rung = Math.max(0, M.rung - dt * 1.9);
+    if (Math.abs(M.s - M.to) < .0006 && M.to === 1 && Math.abs(M.p) < .0006 && Math.abs(M.v) < .01 && !M.rung) { M.s = 1; M.p = M.v = 0; M.raf = 0; M.t = 0; stage.style.transform = stage.style.willChange = ''; return; }
+    const S = Math.max(1, M.s + M.p), sh = stage.offsetHeight, le = Math.max(0, (sh - 900) / 2), r = M.rung * M.rung * 13, k = 1 / S - 1, h = now / 1000;
+    const dx = (M.x - 225) * k + r * (Math.sin(h * 71) + Math.sin(h * 113 + 1)) * .5, dy = (M.y + le - sh / 2) * k + r * (Math.sin(h * 83 + 2) + Math.sin(h * 127)) * .5;
+    stage.style.transform = `translate(-50%,-50%) scale(calc(var(--k,1)*${S.toFixed(4)})) translate(${dx.toFixed(2)}px,${dy.toFixed(2)}px)`;
+    M.raf = requestAnimationFrame(quay);
+  }
+  const chayQuay = () => { if (!M.raf) { stage.style.willChange = 'transform'; M.raf = requestAnimationFrame(quay); } };
+  FX.cam = function (s, x, y, nhanh) { if (calm()) s = 1; if (s === 1 && !M.raf) return; M.to = s; M.nhanh = nhanh || 3; if (x != null) { M.x = x; M.y = y; } chayQuay(); };
+  // luc 0–1: giật gần vào điểm (x, y) rồi bật về, kèm rung
+  FX.dap = function (luc, x, y) { if (calm()) return; if (x != null && M.to === 1 && M.s < 1.01) { M.x = x; M.y = y; } M.v += luc * 1.15; M.rung = Math.min(1, Math.max(M.rung, luc * .95)); chayQuay(); };
+  FX.rung = function (v) { if (calm()) return; M.rung = Math.min(1, Math.max(M.rung, v)); chayQuay(); };
+  FX.shake = function () { FX.rung(.8); };
+  // viền màn lóe một nhịp: 'vang' thắng, 'do' all-in, 'toi' thua đậm
+  FX.vien = function (loai, ms) { const d = document.createElement('div'); d.className = 'vien ' + loai; d.style.animationDuration = (ms || 1100) + 'ms'; stage.appendChild(d); setTimeout(() => d.remove(), ms || 1100); };
+  // chùm tia sáng xoay sau người thắng pot lớn
+  FX.tia = function (x, y, ms) { if (calm()) return; const d = document.createElement('div'); d.className = 'tia'; d.style.left = x + 'px'; d.style.top = y + 'px'; d.style.animationDuration = (ms || 2400) + 'ms'; const b = document.getElementById('table'); b.insertBefore(d, document.getElementById('seats') || null); setTimeout(() => d.remove(), ms || 2400); };
   FX.spot = function (x, y, on) { const s = document.getElementById('spot'); if (x != null) { s.style.setProperty('--sx', x + 'px'); s.style.setProperty('--sy', y + 'px'); } s.classList.toggle('on', !!on); };
   FX.stamp = function (text, x, y, color) {
     const d = document.createElement('div'); d.className = 'stamp'; d.textContent = text; d.style.left = x + 'px'; d.style.top = y + 'px';

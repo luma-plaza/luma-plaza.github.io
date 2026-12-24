@@ -653,7 +653,8 @@ section('Hướng dẫn tương tác (8 bài), đố nhanh ở màn chờ');
   }
   ok(!saiDo, 'đố nhanh: 750 câu, đáp án đúng, không trùng lá' + (saiDo ? ' — ' + saiDo : '')); ok(Object.keys(dem).length === 5 && Math.min(...thu) > 10, 'đố nhanh: đủ 5 loại câu, theo và bỏ đều có', JSON.stringify([dem, thu]));
   ok([0, 29, 30, 299, 300].map(DO.bacCua).join() === '0,0,1,1,2', 'đố nhanh: bậc theo số ván');
-  for (const L of HD.LESSONS) {
+  for (const L of HD.LESSONS.concat(HD.VAN)) {
+    ok(L.script.every(s => s.who === 'bot' || typeof s.text === 'string' && s.text.length <= 34), L.id + ': mỗi bước tối đa vài chữ');
     const seats = Array(9).fill(null); seats[HD.HERO] = { id: 'me', name: 'Bạn', stack: L.stack || HD.STACK }; seats[HD.BOT] = { id: 'b', name: 'Thầy', stack: L.stack || HD.STACK, bot: true };
     const TT = T.create({ seats, sb: HD.SB, bb: HD.BB, button: HD.nut(L) });
     const dk = HD.deck(L); ok(dk.length === 52 && new Set(dk).size === 52, L.id + ': bộ bài xếp sẵn đủ 52 lá không trùng');

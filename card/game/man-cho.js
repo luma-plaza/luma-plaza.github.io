@@ -25,12 +25,14 @@
   for (var k in CAN) TONG += CAN[k];
   var tinh = function (e) { var n = e.name.split('?')[0].split('/').pop(); if (CAN[n] && !coRoi[n]) { coRoi[n] = 1; da += CAN[n]; dungLai = Date.now(); } }, dungLai = Date.now(), po = null;
   try { po = new PerformanceObserver(function (l) { l.getEntries().forEach(tinh); }); po.observe({ type: 'resource', buffered: true }); } catch (e) {}
-  var truoc = performance.now(), so = -1;
+  var truoc = performance.now(), so = -1, chuaTuoi = true;
+  try { chuaTuoi = (JSON.parse(localStorage.getItem('lpTuoi') || '{}') || {}).n !== 'lon'; } catch (e) {}
   function chay(t) {
     if (het) return; var dt = Math.min(.1, (t - truoc) / 1000); truoc = t;
     var dich = sanSang ? 1 : .04 + .86 * da / TONG, tran = sanSang ? 1 : Math.min(.97, dich + .07);
     p = p < dich ? Math.min(dich, p + (dich - p) * Math.min(1, dt * 5) + dt * .02) : Math.max(p, p + (tran - p) * dt * .35);
     var n = Math.floor(p * 100 + .001); if (n !== so) { so = n; $('.mcSo').textContent = n + '%'; $('.mcV i').style.transform = 'scaleX(' + p.toFixed(3) + ')'; $('.mcV b').style.transform = 'translateX(' + (p * 300).toFixed(1) + 'px)'; $('.mcT').style.opacity = (1 - .92 * p).toFixed(3); }
+    if (chuaTuoi && document.getElementById('cong18')) return dong();      // chưa hỏi tuổi: cửa 18+ lên trước, không cho xem câu đố bài
     if (!sanSang && Date.now() - dungLai > 25000) return dong();      // đứng hẳn: nhường cho trang phía dưới
     requestAnimationFrame(chay);
   }
@@ -68,7 +70,7 @@
     else if (b.dataset.hoc) { hoc = +b.dataset.hoc; if (sanSang) return dong(); b.disabled = true; b.textContent = T('Mở ngay khi tải xong'); }
   });
   // tải nhanh dưới nửa giây thì khỏi hiện câu rồi giật đi; hình bàn và phỉnh chưa về thì đợi thêm, tối đa 4 giây
-  var hen = setTimeout(function cho() { if (HINH.every(function (x) { return x.complete; }) || Date.now() - moTo > 4000) hoi(); else hen = setTimeout(cho, 100); }, 450);
+  var hen = chuaTuoi ? 0 : setTimeout(function cho() { if (HINH.every(function (x) { return x.complete; }) || Date.now() - moTo > 4000) hoi(); else hen = setTimeout(cho, 100); }, 450);
 
   // ---------- vào sảnh ----------
   function dong() {
