@@ -167,7 +167,7 @@ export class Box {
     else if (act === 'khoa') { if (b.on) { me.khoa = 1; if (this.live) this.live.drop('', 'off'); } else delete me.khoa; }
     else return { err: 'Không hiểu.' };
     await this.save(); this.push({ t: 'qt' });
-    return { ok: true, name: me.name, cu, q: (me.qua || []).length, khoa: me.khoa ? 1 : 0 };
+    return { ok: true, name: me.name, cu, q: (me.qua || []).length, khoa: me.khoa ? 1 : 0, ban: me.ban || '' };
   }
   async lam(code, b) {
     const s = await this.load();
@@ -322,7 +322,8 @@ export class Box {
   // từ bàn chơi: quan hệ với một người ('no' | 'sent' | 'in' | 'yes'), hoặc gửi / nhận lời kết bạn
   async tuBan(act, to) {
     const s = await this.load(); if (!s) return { err: 'Hồ sơ bạn bè chưa sẵn sàng.' };
-    if (act === 'add' && s.khoa) return { err: LOI_KHOA };
+    if (s.khoa && (act === 'add' || act === 'ngoi')) return { err: LOI_KHOA, khoa: 1 };
+    if (act === 'ngoi') { if (s.ban !== to) { s.ban = to; await this.save(); } return { ok: true }; }   // bàn Card đang ngồi: khóa phần online thì admin.js báo đúng bàn này
     if (act === 'add' && !s.friends[to] && !s.reqOut[to]) { const r = await this.add(to); await this.save(); if (r) return r; }
     return { f: s.friends[to] ? 'yes' : s.reqIn[to] ? 'in' : s.reqOut[to] ? 'sent' : 'no' };
   }

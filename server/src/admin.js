@@ -32,6 +32,7 @@ export async function handleAdmin(req, env) {
     if (b.a === 'ten' && !name) return out({ err: 'Tên không được trống.' });
     const r = await env.PLAYER.get(env.PLAYER.idFromName(b.c)).fetch('https://do/admin', { method: 'POST', body: JSON.stringify({ act: b.a, g, x, name, on: !!b.on }) }).then(z => z.json());
     if (r.err) return out(r);
+    if (r.khoa && b.a === 'khoa' && r.ban) await env.TABLE.get(env.TABLE.idFromName(r.ban)).fetch('https://do/khoa', { method: 'POST', body: JSON.stringify({ c: b.c }) }).catch(() => {});   // đang ngồi bàn Card: mời ra ngay
     await goiSo(env, 'ghi', b.c, { q: r.q, name: r.name, khoa: r.khoa });
     await goiSo(env, 'nhatKy', b.a === 'khoa' && !b.on ? 'mokhoa' : b.a, b.a === 'qua' ? g + ' Vàng cho ' + r.name : b.a === 'ten' ? r.cu + ' → ' + r.name : r.name, b.c);
     return out({ ok: true });

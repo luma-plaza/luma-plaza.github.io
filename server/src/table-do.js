@@ -28,13 +28,20 @@ export class TableRoom {
     try { const r = await this.env.PLAYER.get(this.env.PLAYER.idFromName(code)).fetch('https://do' + path, { method: 'POST', body: JSON.stringify(body) }); return await r.json(); } catch (e) { return { err: 'Không liên lạc được.' }; }
   }
   nhanh(key, n, ms) { const t = Date.now(), a = (this.nhip.get(key) || []).filter(x => t - x < ms); if (a.length >= n) return true; a.push(t); this.nhip.set(key, a); return false; }
+  // phần online bị khóa: rời bàn như tự rời (giữa ván thì bỏ bài, chip còn lại trả về ví). Quên mã bạn để nối lại giữa ván cũng phải hỏi khóa lại từ đầu
+  async moiRa(key) {
+    const r = this.room, now = Date.now(), p = r.s.people[key], ws = this.ctx.getWebSockets(key); if (p) p.fc = '';
+    ws.forEach(w => { try { w.send(JSON.stringify({ t: 'err', msg: 'Phần online của bạn đang tạm khóa.' })); } catch (e) {} });
+    r.leave(key, now); r.step(now); await this.flush();
+    ws.forEach(w => { try { w.close(4003, 'khoa'); } catch (e) {} });
+  }
   // thẻ người chơi: không đụng ván bài, không gửi lại trạng thái cho cả bàn
   async theNguoi(ws, key, m) {
     const r = this.room, gui = o => { try { ws.send(JSON.stringify(o)); } catch (e) {} };
     if (this.nhanh(key + m.t, m.t === 'friend' ? 5 : 15, 10000)) { if (m.t !== 'me') gui({ t: 'err', msg: 'Chậm lại một chút nhé.' }); return; }
     if (m.t === 'me') {
       const p = r.s.people[key]; if (!p) return; let fc = '';
-      if (okCode(m.c) && typeof m.k === 'string' && m.k.length <= 128) { if (p.fc === m.c) fc = null; else { const q = await this.hop(m.c, '/pub', { a: 'me', c: m.c, k: m.k }); if (q && q.khoa) { gui({ t: 'err', msg: 'Phần online của bạn đang tạm khóa.' }); r.leave(key, Date.now()); r.step(Date.now()); await this.flush(); try { ws.close(4003, 'khoa'); } catch (e) {} return; } fc = q && q.code === m.c ? m.c : ''; } }
+      if (okCode(m.c) && typeof m.k === 'string' && m.k.length <= 128) { if (p.fc === m.c) fc = null; else { const q = await this.hop(m.c, '/pub', { a: 'me', c: m.c, k: m.k }); if (q && q.khoa) return this.moiRa(key); fc = q && q.code === m.c ? m.c : ''; if (fc && (await this.hop(fc, '/ban', { act: 'ngoi', to: r.s.code })).khoa) return this.moiRa(key); } }
       if (r.setMe(key, fc, m.w)) await this.ctx.storage.put('room', r.toJSON());
       return;
     }
@@ -62,6 +69,7 @@ export class TableRoom {
       return Response.json({ code: cfg.code });
     }
     if (!(await this.load())) return new Response('Không có phòng', { status: 404 });
+    if (url.pathname === '/khoa') { const { c } = await req.json(); for (const k of Object.keys(this.room.s.people)) if (c && this.room.s.people[k] && this.room.s.people[k].fc === c) await this.moiRa(k); return Response.json({ ok: true }); }   // chỉ admin.js gọi
     if (req.headers.get('Upgrade') !== 'websocket') return Response.json(this.room.info());
     const key = (url.searchParams.get('k') || '').slice(0, 64);
     if (key.length < 16) return new Response('Thiếu khóa', { status: 400 });
