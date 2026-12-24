@@ -40,6 +40,14 @@
   - Đã đặt bí mật `ADMIN_SUBS` theo mã tài khoản Sếp gửi 24/12 (thêm người: đặt lại cả danh sách, cách nhau dấu phẩy). Chờ Sếp xác nhận vào được https://luma-plaza.github.io/quan-tri/index.html. Máy chủ đã qua migration `v6` (lớp `SoChung`): đừng lùi về bản trước nó.
   - Kiểm: đủ các bài trong `npm test`, `thu-admin` (máy chủ thật chạy trên máy), `thu-offline`, `thu-tai-tho` quantri. Chưa thử đăng nhập Google thật, chưa thử khóa người đang ngồi bàn Card online, chưa thử điện thoại thật.
 - **Mục tiêu đang theo**: nghe Sếp chơi thử rồi chỉnh. Mục tiêu lớn: `docs/KE-HOACH-AAA.md`.
+
+## Quyết định vẫn hiệu lực, dời từ TRANG-THAI.md ngày 24/12/2026
+
+- 22/12: từ ván Card 151 trong ngày, thắng thua đều không tính điểm rank. Mức chặn 1.000 Vàng/ngày giữ nguyên.
+- 22/12: bàn Card online: nhắn riêng chỉ với bạn bè, người lạ thì không; chạm người khác phải thấy Chip, Vàng của họ và có nút kết bạn.
+
+## Dời từ TRANG-THAI.md ngày 24/12/2026 (lpz-v388, v389, Reef ba đợt, Bể Cảnh Đợt 1)
+
 - **Lên web 24/12, `lpz-v388`** (`8b8b3ed`, Card `lp-v180`; máy chủ giữ nguyên; Sếp duyệt "gộp cùng phiên kia, đưa hết lên web"; 49 tệp trên web khớp): gộp ở nhánh `vua-ran-2`. Chưa thử điện thoại thật.
   - **Vua Rạn nâng cấp bốn đợt**: cửa vào Reef thành một vùng biển liền; cá lớn dần thấy rõ, cú cắn, phim ngắn hóa Vua và hạ Chúa vực; bốn tầng biển có vách, đáy, rong trên đá; Ngôi 2, Ngôi 3 có danh hiệu và kỷ lục riêng, 2 thành tựu (30 Vàng). Thiết kế và số đo: `docs/superpowers/specs/2026-12-24-vua-ran-2-design.md`.
   - **LUMA SLICE vòng 2**: quả bay theo đội hình, loạt lớn cuối đợt, bốn trùm khác nết và tiếng riêng, nửa quả lật thật, màn chờ có logo, màn kết quả hiện bộ phép: `docs/KE-HOACH-SLICE-2.md`. Độ khó mới cân bằng máy; tay giỏi kiếm khoảng 0,8 Vàng/phút (trước 0,6), cân lại sau khi nghe Sếp.
@@ -52,6 +60,19 @@
   - Gửi FPS và tên máy: https://luma-plaza.github.io/swim/index.html?do=1, https://luma-plaza.github.io/sanh3d/index.html?fps (đeo bộ nội thất mới, nuôi cả vẹt lẫn mèo), https://luma-plaza.github.io/bonbon/index.html?fps=1
   - Reef: quầng vàng vừa mắt chưa (`?gio=21` xem đêm). iPhone không rung: chờ làm app iOS hay không.
   - Cho xóa hay không: 4 tệp Swim cũ (1,5 MB) `swim/audio/bgm-swim.m4a`, `swim/models/swim.glb`, `swim/img/bg-menu.webp`, `swim/img/menu-hero.webp`; bản nháp `docs/KE-HOACH-CARD-2.nhap-22-12.md`.
+
+- **Vừa xong 24/12, CHƯA lên web: `lpz-v389`, `lp-v181`; Sếp chốt 24/12 để phiên khác gộp và đưa lên cùng** (nhánh `master`, không đổi máy chủ): cấp Plaza lên đều từ cả bảy game và mọi chế độ (trước chỉ ván Card và điểm danh), tính cả những gì đã chơi trước đây; sang tháng mới không còn tụt cấp. Bảng điểm: `docs/KINH-TE-VANG.md` mục "Cấp Plaza". Bonbon lưu thêm `choi`. Kiểm: đủ `npm test`, `thu-offline`, `thu-bonbon` (hai mục hỏng khi máy bận, chạy riêng đạt), soi sảnh 360, 390, 412. Chưa thử điện thoại thật.
+- **Reef Đợt 1, 2, 3 xong 24/12, CHƯA lên web** (đã gộp vào nhánh `be-canh`; làm tiếp ở `be-canh`, đừng làm ở `reef-2`). **Sếp chốt 24/12: chờ Bể Cảnh (nhánh `be-canh`), lên web cùng một lần.**
+  - Cửa chọn game mới (`fish/game/cua.js`, thêm game là thêm một mục trong `GAMES`); giao diện Nuôi cá dọn lại (`fish/game/bang.css`); cá lớn có máy quay tiến lại, cảnh chào khi vắng từ 10 phút, phản hồi khi cho ăn, bán, giao đơn (`fish/game/cam-xuc.js`, `scene.js`). Thiết kế: `docs/superpowers/specs/2026-12-24-reef-nuoi-ca-2-design.md`.
+  - Đợt 4: bỏ Cá cưng (Bể Cảnh làm ý đó), ghép đôi tính lại sau Bể Cảnh; số liệu phải mô phỏng và báo Sếp trước khi viết giao diện.
+  - Chưa thử điện thoại thật; chưa đo khung hình riêng lúc máy quay tiến lại. Tranh cửa cũ `fish/cua/bien.webp`, `dan.webp`, `vua-ca.webp` (khoảng 450 KB) không còn dùng, chờ Sếp cho xóa.
+- **Bể Cảnh Đợt 0, 1 và Shop dáng bể xong 24/12, CHƯA lên web** (nhánh `be-canh`, cây làm việc `.claude/worktrees/be-canh`). Đợt 1 và 2 lên web cùng một lần, xin Sếp trước.
+  - `fish/canh.html`: cá đã lớn đem về sống theo giờ thật, cho ăn, lau rêu, thay nước, đặt tên, chia tay, Sổ kỷ niệm; lưu `lpCanhState`. Vào từ cửa Reef hoặc nút "Đem về Bể Cảnh" ở thẻ cá. Thử nhanh: `fish/canh.html?mau=1` (có nút tua giờ, không lưu).
+  - Tên gọi mới: "Nuôi cá" là **Trại Cá**, ba bể cũ là **Hồ**; "Bể" chỉ còn là Bể Cảnh và bể kính ở sảnh. Mã trong dữ liệu giữ nguyên.
+  - Thiết kế và việc còn lại: `docs/superpowers/specs/2026-12-24-reef-be-canh-design.md`. Kế tiếp là Đợt 2: cá thật bơi ở bể sảnh 3D, kỹ năng chỉ tính cá trong Bể Cảnh (14 ngày chuyển tiếp).
+  - Kiểm: `node fish/selftest-canh.js`; `node tools/xem-canh.js <thư-mục-ảnh> man|tay|luu|trai|nhip [rộngxcao] [vi|en]`. Lúc lên web: đưa máy chủ lên trước (giá dáng bể), rồi `bump.py` cho mọi tệp đã sửa.
+- **Các bản `lpz-v383` đến `lpz-v387` (23/12)**: chi tiết ở đầu `docs/LICH-SU-TRANG-THAI.md`.
+- **Đã lên web 23/12, `lpz-v372` đến `lpz-v381`** (LUMA SLICE, LUMA ROE, Card vòng 3, Bảng điểm, Đường lui, Giữ Rạn, xem bạn 2, đĩa nhạc, Shop): chi tiết ở đầu `docs/LICH-SU-TRANG-THAI.md`. Hình Slice là bản tạm, chờ Codex (`docs/YEU-CAU-CODEX-SLICE.md`).
 - **Việc tiếp theo** (làm ở thư mục chính, nhánh `master`):
   1. Sửa theo những gì Sếp thấy khi chơi thử.
   2. Viết bài thử xem bạn đang đấu Blocks 1-1 (nếu cần).

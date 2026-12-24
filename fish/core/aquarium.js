@@ -1,5 +1,5 @@
 /* LUMA HỒ CÁ (LUMA Reef) — lõi luật thuần (không chạm DOM, chạy được cả Node & trình duyệt).
- * Phiên bản v2: nhiều loại bể, thức ăn mua bằng Vàng, cơ chế sinh thái cá săn mồi ăn cá mồi nhỏ,
+ * Phiên bản v2: nhiều loại hồ, thức ăn mua bằng Vàng, cơ chế sinh thái cá săn mồi ăn cá mồi nhỏ,
  * kinh tế Vàng quý hiếm (1 Vàng có giá trị cao toàn Plaza).
  * Nhận `now` (ms) và `rng` (() => 0..1) từ ngoài để test chính xác và dễ đưa lên máy chủ sau này.
  */
@@ -11,14 +11,14 @@
 
   var MIN_SLOTS = 4;
   var MAX_SLOTS = 8;
-  var SLOT_COSTS = [25, 60, 120, 250]; // mở ô thứ 5..8 cho từng bể
+  var SLOT_COSTS = [25, 60, 120, 250]; // mở ô thứ 5..8 cho từng hồ
 
   var LEVEL_XP = [0, 0, 8, 22, 50, 95, 160, 250, 380, 560, 800, 1120, 1550]; // cấp 1..12
 
   var TANKS = [
     {
       id: 'freshwater',
-      name: 'Bể Nước Ngọt',
+      name: 'Hồ Nước Ngọt',
       short: 'Nước Ngọt',
       cost: 0,
       minSlots: MIN_SLOTS,
@@ -29,7 +29,7 @@
     },
     {
       id: 'tropical',
-      name: 'Bể Thủy Sinh',
+      name: 'Hồ Thủy Sinh',
       short: 'Thủy Sinh',
       cost: 80,
       minSlots: MIN_SLOTS,
@@ -40,14 +40,14 @@
     },
     {
       id: 'royal',
-      name: 'Bể Hoàng Gia',
+      name: 'Hồ Hoàng Gia',
       short: 'Hoàng Gia',
       cost: 250,
       minSlots: MIN_SLOTS,
       maxSlots: MAX_SLOTS,
       allows: ['koi', 'discus', 'arowana'],
       filter: 'sepia(0.18) hue-rotate(8deg) saturate(1.22) contrast(1.05)',
-      desc: 'Bể VIP dát vàng · Cá Koi, Cá Đĩa, Cá Rồng'
+      desc: 'Hồ VIP dát vàng · Cá Koi, Cá Đĩa, Cá Rồng'
     }
   ];
 
@@ -133,7 +133,7 @@
     var t = tankById(tankId);
     var sp = byId(speciesId);
     if (!t || !sp) return false;
-    // Cá mồi nhỏ (Bảy Màu, Neon) có thể thả vào bất kỳ bể nào để làm mồi sống
+    // Cá mồi nhỏ (Bảy Màu, Neon) có thể thả vào bất kỳ hồ nào để làm mồi sống
     if (sp.prey) return true;
     return t.allows.indexOf(sp.id) >= 0;
   }
@@ -147,8 +147,8 @@
     {id:'crystal', name:'Pha lê', cost:9, effect:'Đổi màu tinh thể'}
   ];
 
-  // Khung bể: đồ trang trí mua một lần bằng Vàng (giá tạm, chờ Sếp chốt). frame '' = bể không khung.
-  var FRAMES = [{id:'coral-gold', name:'Khung Vàng San Hô', cost:30, effect:'Viền vàng, san hô và ngọc trai quanh bể'}];
+  // Khung hồ: đồ trang trí mua một lần bằng Vàng (giá tạm, chờ Sếp chốt). frame '' = hồ không khung.
+  var FRAMES = [{id:'coral-gold', name:'Khung Vàng San Hô', cost:30, effect:'Viền vàng, san hô và ngọc trai quanh hồ'}];
 
   function buyFrame(st, id, gold) {
     var f = FRAMES.find(x => x.id === id);
@@ -258,7 +258,7 @@
     var day = String(todayIso || '2026-12-21');
     if (st.ordersDay === day && Array.isArray(st.orders) && st.orders.length === 3) return st.orders;
     var lv = levelFromXp(st.xp);
-    // Chỉ ra đơn cho cá nuôi được ở bể đang có
+    // Chỉ ra đơn cho cá nuôi được ở hồ đang có
     var pool = unlockedSpecies(lv).filter(function (sp) {
       return TANKS.some(function (t) { return st.tanks[t.id] && st.tanks[t.id].owned && canPlaceInTank(t.id, sp.id); });
     });
@@ -325,7 +325,7 @@
     return 'normal';
   }
 
-  // Vắng mặt quá lâu (tắt máy, đổi ứng dụng), hoặc bể không hiện trên màn: không ai thấy cá đớp mồi,
+  // Vắng mặt quá lâu (tắt máy, đổi ứng dụng), hoặc hồ không hiện trên màn: không ai thấy cá đớp mồi,
   // nên cá tự ăn mồi đã thả sẵn đúng lúc nó đói rồi lớn tiếp.
   var AWAY_MS = 15000;
   function takePellet(st, tankId, foodId) {
@@ -335,7 +335,7 @@
   }
 
   // Cập nhật toàn bộ cá tới thời điểm `now` (ms).
-  // Xử lý luôn sinh thái "cá ăn cá": cá săn mồi đang đói sẽ tự ăn 1 con cá mồi nhỏ cùng bể!
+  // Xử lý luôn sinh thái "cá ăn cá": cá săn mồi đang đói sẽ tự ăn 1 con cá mồi nhỏ cùng hồ!
   function tick(st, now, rng) {
     var t = typeof now === 'number' ? now : Date.now();
     var newlyMature = [];
@@ -369,9 +369,9 @@
       }
       f.lastTickAt = t;
 
-      // Cơ chế cá săn mồi ăn cá mồi nhỏ cùng bể khi đói
+      // Cơ chế cá săn mồi ăn cá mồi nhỏ cùng hồ khi đói
       var stg = fishStage(f);
-      // Ưu tiên thức ăn đã thả trong cùng bể trước khi săn mồi.
+      // Ưu tiên thức ăn đã thả trong cùng hồ trước khi săn mồi.
       if (sp.predator && stg.hungry && !st.tanks[f.tankId || 'freshwater'].pellets.some(p => p.food === sp.food)) {
         var preyIdx = -1;
         for (var j = 0; j < st.fish.length; j++) {
@@ -410,7 +410,7 @@
 
   function buyTank(st, tankId, gold) {
     var t = tankById(tankId);
-    if (!t) return { ok: false, err: 'Không thấy loại bể này.' };
+    if (!t) return { ok: false, err: 'Không thấy loại hồ này.' };
     if (st.tanks[tankId] && st.tanks[tankId].owned) return { ok: false, err: 'Bạn đã sở hữu ' + t.name + '.' };
     if ((gold || 0) < t.cost) return { ok: false, err: 'Chưa đủ Vàng (cần ' + t.cost + ' Vàng).' };
     st.tanks[tankId] = { owned: true, slots: t.minSlots, layout: {}, pellets: [] };
@@ -433,10 +433,10 @@
     var targetTank = tankId || st.activeTank || 'freshwater';
     var tk = tankById(targetTank);
     var tkState = st.tanks && st.tanks[targetTank];
-    if (!tk || !tkState || !tkState.owned) return { ok: false, err: 'Bạn chưa mở ' + (tk ? tk.name : 'bể này') + '.' };
+    if (!tk || !tkState || !tkState.owned) return { ok: false, err: 'Bạn chưa mở ' + (tk ? tk.name : 'hồ này') + '.' };
     if (!canPlaceInTank(targetTank, speciesId)) {
       var home = tankById(sp.tank);
-      return { ok: false, err: sp.name + ' cần nuôi ở ' + (home ? home.name : 'bể khác') + '.' };
+      return { ok: false, err: sp.name + ' cần nuôi ở ' + (home ? home.name : 'hồ khác') + '.' };
     }
     st.level = levelFromXp(st.xp);
     if (sp.lv > st.level) return { ok: false, err: 'Cần cấp ' + sp.lv + ' để mở ' + sp.name + '.' };
@@ -460,10 +460,27 @@
     return { ok: true, fish: fish, cost: sp.cost, goldAfter: gold - sp.cost, variant: fish.variant };
   }
 
-  // Cho ăn có tính phí theo đúng loại thức ăn của từng loài cá trong bể
-  function dropFood(st, food, x, time) {
-    var tank = st.tanks[st.activeTank];
-    if (!tank.owned || !foodById(food) || !(st.food[food] >= 1) ||
+  // Cho ăn có tính phí theo đúng loại thức ăn của từng loài cá trong hồ
+  // Chia mồi trong kho cho mọi con đang đói ở mọi hồ: hồ đang mở trước. Mồi đã thả sẵn thì trừ ra.
+  function chiaMoi(st) {
+    var kho = Object.assign({}, st.food), chia = [], thieu = {};
+    var be = TANKS.map(function (t) { return t.id; }).sort(function (a, b) { return (b === st.activeTank) - (a === st.activeTank); });
+    be.forEach(function (id) {
+      if (!st.tanks[id] || !st.tanks[id].owned) return;
+      var san = {}; st.tanks[id].pellets.forEach(function (p) { san[p.food] = (san[p.food] || 0) + 1; });
+      fishInTank(st, id).forEach(function (f) {
+        var food = byId(f.speciesId).food;
+        if (!fishStage(f).hungry) return;
+        if (san[food] > 0) { san[food]--; return; }
+        if (kho[food] >= 1) { kho[food]--; chia.push({ tank: id, food: food }); }
+        else thieu[food] = (thieu[food] || 0) + 1;
+      });
+    });
+    return { chia: chia, thieu: thieu };
+  }
+  function dropFood(st, food, x, time, tankId) {
+    var tank = st.tanks[tankId || st.activeTank];
+    if (!tank || !tank.owned || !foodById(food) || !(st.food[food] >= 1) ||
         !Number.isFinite(x) || x < 0 || x > 1 || !Number.isFinite(time)) return false;
     tank.pellets.push({ food, x, time });
     st.food[food]--;
@@ -532,7 +549,7 @@
     tick(st, now, rng);
     var idx = -1;
     for (var i = 0; i < st.fish.length; i++) if (st.fish[i].id === fishId) { idx = i; break; }
-    if (idx < 0) return { ok: false, err: 'Không thấy con cá này trong bể.' };
+    if (idx < 0) return { ok: false, err: 'Không thấy con cá này trong hồ.' };
     var f = st.fish[idx];
     if (!f.mature) return { ok: false, err: 'Cá chưa trưởng thành.' };
 
@@ -566,7 +583,7 @@
 
     var idx = -1;
     for (var j = 0; j < st.fish.length; j++) if (st.fish[j].id === fishId) { idx = j; break; }
-    if (idx < 0) return { ok: false, err: 'Không thấy con cá này trong bể.' };
+    if (idx < 0) return { ok: false, err: 'Không thấy con cá này trong hồ.' };
     var f = st.fish[idx];
     if (!f.mature) return { ok: false, err: 'Cá chưa trưởng thành.' };
     if (f.speciesId !== ord.speciesId) return { ok: false, err: 'Sai loài cá cho đơn hàng.' };
@@ -617,7 +634,7 @@
     var targetTank = tankId || st.activeTank || 'freshwater';
     var tkState = st.tanks && st.tanks[targetTank];
     var tk = tankById(targetTank);
-    if (!tk || !tkState || !tkState.owned) return { ok: false, err: 'Bạn chưa mở bể này.' };
+    if (!tk || !tkState || !tkState.owned) return { ok: false, err: 'Bạn chưa mở hồ này.' };
     var cost = nextSlotCost(tkState.slots);
     if (cost === null) return { ok: false, err: tk.name + ' đã đạt tối đa ' + MAX_SLOTS + ' ô.' };
     if ((gold || 0) < cost) return { ok: false, err: 'Chưa đủ Vàng (cần ' + cost + ' Vàng).' };
@@ -668,7 +685,7 @@
     buyTank: buyTank,
     buyFood: buyFood,
     buyFish: buyFish,
-    dropFood, eatPellet,
+    dropFood, eatPellet, chiaMoi,
     feedTank: feedTank,
     sellPrice: sellPrice,
     sellFish: sellFish,

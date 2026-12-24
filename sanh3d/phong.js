@@ -3,7 +3,9 @@
  * Không dùng bóng đổ thời gian thực: bóng vẽ sẵn vào ảnh. Lượt vẽ gương cho sàn tự tắt khi máy yếu. */
 import * as THREE from 'three';
 import { mergeGeometries } from '../vendor/addons/utils/BufferGeometryUtils.js';
-import { TAU, rng, anhVe, quang, tien, vong, taoKho, DUNG, DONG, cay, doi, vangCo, VANG } from './do-vat.js?v=8';
+import { TAU, rng, anhVe, quang, tien, vong, taoKho, DUNG, DONG, cay, doi, vangCo, VANG, sanHo, daNgam } from './do-vat.js?v=10';
+export { MAU } from './be-canh.js?v=3';
+import { DANG, TRONG, dungVo, dungNuoc, dungDan } from './be-canh.js?v=3';
 
 const GHE = [32, 148, 180, 212, 328].map(d => d * Math.PI / 180);   // chừa hai bên (sát hộp quà, bảng điểm danh) và chính diện (đỡ che bàn)
 const R_GHE = 2.12;
@@ -40,7 +42,7 @@ async function napMoiTruong(renderer) {
 const nghi = () => window.LumaScene && LumaScene.covering ? null : nhuong();
 const nhuong = window.scheduler && scheduler.yield ? () => scheduler.yield() : () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); });
 /* Dựng theo từng nhịp ngắn (nghi) để màn tải và màn chuyển cảnh không đứng hình; chỉ thay phòng cũ khi đã dựng xong. */
-export async function dungPhong({renderer, scene, camera, STATIONS, room, stationObjs, giuLai, dong, motes, RW, Z_BACK, Z_FRONT}) {
+export async function dungPhong({renderer, scene, camera, STATIONS, room, stationObjs, giuLai, dong, motes, RW, Z_BACK, Z_FRONT, be, beCa}) {
   let moc0 = performance.now(); const moc = [], nhip = async ten => { moc.push(ten + ' ' + Math.round(performance.now() - moc0)); await nghi(); moc0 = performance.now(); };
   const env = await napMoiTruong(renderer), P = STATIONS.find(s => s.id === 'poker'), D = Z_FRONT - Z_BACK, rd = rng(77);
   const nhom = new THREE.Group(); nhom.position.set(P.x, 0, P.z); scene.add(nhom);
@@ -225,7 +227,6 @@ export async function dungPhong({renderer, scene, camera, STATIONS, room, statio
 
   /* ---- 8. phần chuyển động ---- */
   const giauGuong = [motes];
-  dong.fishes.forEach((f, i) => { giauGuong.push(...dongKhoi('reef', 'ca', f, i)); f.scale.setScalar(1.15); });
   dong.gearSpin.position.y = 1.52; dong.gearSpin.scale.setScalar(.88); giauGuong.push(...dongKhoi('settings', 'banhRang', dong.gearSpin));
   dong.luckyWheel.position.set(0, 1.5, -.22); giauGuong.push(...dongKhoi('lucky', 'vongQuay', dong.luckyWheel));
   const mat = new THREE.Mesh(new THREE.CircleGeometry(.92, 64), VL(0xffffff, {roughness: .28, map: anhVe(1024, 1024, (x, W) => {
@@ -256,14 +257,22 @@ export async function dungPhong({renderer, scene, camera, STATIONS, room, statio
       #include <colorspace_fragment>
     }`}))); cong.position.set(0, 1.5, .02);
   const VN = 'varying vec3 vN, vV, vP; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vP = position; vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - w.xyz); gl_Position = projectionMatrix * viewMatrix * w; }';
-  const long = khuGan('reef', new THREE.Mesh(new THREE.CylinderGeometry(.9, .9, 2.34, 40, 1, true), new THREE.ShaderMaterial({uniforms: {uT}, side: THREE.BackSide, vertexShader: VN,
-    fragmentShader: 'varying vec3 vN, vV, vP; uniform float uT; ' + NHIEU + ` void main(){ float h = vP.y / 2.34 + .5; vec3 c = mix(vec3(.004, .045, .12), vec3(.03, .34, .5), h * h); c += vec3(.12, .5, .6) * gon(vec2(atan(vP.x, vP.z) * 5., vP.y * 3.), uT * .5) * (.15 + h * .6); gl_FragColor = vec4(c, 1.);
-      #include <colorspace_fragment>
-    }`}))); long.position.y = 1.63;
-  const kinh = khuGan('reef', new THREE.Mesh(new THREE.CylinderGeometry(.925, .925, 2.34, 48, 1, true), new THREE.ShaderMaterial({uniforms: {uT}, transparent: true, depthWrite: false, vertexShader: VN,
-    fragmentShader: `varying vec3 vN, vV, vP; void main(){ float f = pow(1. - abs(dot(normalize(vN), normalize(vV))), 2.5), h = vP.y / 2.34 + .5, g = atan(vP.x, vP.z); float s = smoothstep(.1, .0, abs(g + .55) - .03) * .22 + smoothstep(.05, .0, abs(g - .62) - .01) * .16; vec3 c = mix(vec3(.05, .35, .5), vec3(.65, .95, 1.), f); gl_FragColor = vec4(c + s, .1 + f * .5 + s + h * .06);
-      #include <colorspace_fragment>
-    }`}))); kinh.position.y = 1.63; kinh.renderOrder = 3; giauGuong.push(kinh);
+  /* bể kính, lối vào Reef: vỏ gộp riêng nên đổi dáng ngay tại chỗ; đàn cá giữ nguyên, chỉ dời sang lòng bể mới */
+  let dan = null, beNay = '', beVat = [];
+  function datBe(ten) {
+    ten = DANG[ten] ? ten : 'tru'; if (ten === beNay) return; beNay = ten; const D = DANG[ten], g = new THREE.Group(), cu = beVat, k = taoKho(), n = dungNuoc(D, uT, NHIEU);
+    khuGan('reef', g); dungVo((vl, geo, m, m2 = null) => k.them(vl, geo, so('reef'), m, null, m2), rng(100 + so('reef') * 7), D, {sanHo, daNgam}); k.nuong(vat, g);
+    for (const o of [n.long, n.kinh]) { o.userData.dyn = true; g.add(o); } giauGuong.push(n.kinh); beVat = [g, n]; n.u.uDuc.value = ducNay; if (dan) dan.doi(g, D);
+    if (cu.length) { const [g0, n0] = cu; giauGuong.splice(giauGuong.indexOf(n0.kinh), 1); g0.parent.removeFromParent(); g0.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); n0.long.material.dispose(); n0.kinh.material.dispose(); }
+  }
+  /* cá thật và độ đục của Bể Cảnh. Đổi đàn thì ghép lại lưới, lần lượt từng lần, lần sau cùng thắng */
+  let caNay = TRONG, caXep = null, ducNay = 0, dangXep = false;
+  async function datCa(ds, duc) {
+    caNay = ds && ds.length ? ds : TRONG; ducNay = duc || 0; if (beVat[1]) beVat[1].u.uDuc.value = ducNay; if (!dan || dangXep) return; dangXep = true;
+    try { while (caXep !== caNay) { const d = caNay; await dan.dat(d); caXep = d; } } catch (e) { caXep = caNay; console.warn('Không đổi được cá trong bể', e); } dangXep = false;
+  }
+  if (beCa) datCa(beCa.ds, beCa.duc);
+  datBe(be); dungDan({uT, giau: giauGuong}).then(async d => { d.doi(beVat[0], DANG[beNay]); await d.dat(caNay); dan = d; d.doi(beVat[0], DANG[beNay]); caXep = caNay; datCa(caNay, ducNay); }).catch(e => console.warn('Không nạp được cá trong bể', e));      // không chờ tranh cá mới mở phòng
 
   /* quầng sáng mềm quanh món phát sáng: một lưới, một lệnh vẽ */
   const hao = (() => { const ds = [['runner', 1.5, .1, 2.5, 0x2fa8d8, .2], ['reef', 1.9, .1, 1.8, 0x3fb8d8, .13], ['blocks', 1.7, .1, 1.5, 0x7a3fe0, .16], ['settings', 1.5, .1, .8, 0x3a9ae0, .2], ['events', 2.45, .1, .7, 0xffb84a, .3], ['bonbon', 4.75, .2, 1.6, 0xffa050, .2], ['shop', 1.95, .1, 1.0, 0xffb84a, .16], ['board', 1.75, .1, .8, 0xffb84a, .2], ['slice', .9, .15, .8, 0xff9a4a, .18], ['roe', 1.0, .1, 1.3, 0x2fc8c0, .15]];
@@ -325,5 +334,5 @@ export async function dungPhong({renderer, scene, camera, STATIONS, room, statio
   }
 
   await nhip('nuoc, den');
-  return {moc, veGuong, guong, noiThat, env, giau: o => giauGuong.push(o), sang(amt, nhip) { STATIONS.forEach((s, i) => { uHL.value[i] = (amt[s.id] || 0) * nhip * .8; }); }, buoc(tt, dt, vaoBan) { uT.value = tt; denBan.rotation.y = tt * .06; const d = denBan.position; d.y += ((vaoBan ? 4.3 : 9) - d.y) * Math.min(1, dt * 2.6); denBan.visible = d.y < 8.4; }};
+  return {moc, veGuong, guong, noiThat, datBe, datCa, soCa: () => dan ? dan.so() : 0, be: () => beNay, env, giau: o => giauGuong.push(o), sang(amt, nhip) { STATIONS.forEach((s, i) => { uHL.value[i] = (amt[s.id] || 0) * nhip * .8; }); }, buoc(tt, dt, vaoBan, vaoBe) { uT.value = tt; if (dan) dan.buoc(tt, dt, vaoBe); denBan.rotation.y = tt * .06; const d = denBan.position; d.y += ((vaoBan ? 4.3 : 9) - d.y) * Math.min(1, dt * 2.6); denBan.visible = d.y < 8.4; }};
 }

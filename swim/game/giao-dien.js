@@ -3,7 +3,7 @@ import { S, $, R, fmt, save, readWallet, setPref, lsSet, unlock, musicSet, prefs
 import { stage, bo } from 'swim/canh';
 import { views } from 'swim/vat';
 import { GFX_POS, applyGfx, GFX_NAME, tProps, deckProps } from 'swim/duong';
-import { owned, pickId, powerOf, FISH_COL, K_PICK, paintFish } from 'swim/ca';
+import { nhacChuyen, owned, pickId, powerOf, FISH_COL, K_PICK, paintFish } from 'swim/ca';
 
 const hearts = $('hearts');
 function paintHearts() {
@@ -54,7 +54,7 @@ function pickerHtml() {
   const khong = save.cheDo === 'nr' || save.cheDo === 'ngay', ids = dsCa(), cur = pickId(), p = R.PERKS[cur], pw = powerOf(cur), ln = cur === 'none' ? [] : R.perkLines(cur, pw), nhieu = ids.length > 1;
   const nut = (d, t, c) => nhieu ? '<button type="button" class="caNut" data-d="' + d + '" aria-label="' + t + '">' + c + '</button>' : '';
   return '<div class="caTen">' + nut(-1, 'Cá trước', '‹') + '<b>' + (cur === 'none' ? R.PERKS.guppy.name : p.name) + '</b>' + nut(1, 'Cá sau', '›') + '</div>' +
-    '<p class="perk">' + (khong ? 'Chế độ này không dùng kỹ năng cá' : cur === 'none' ? 'Nuôi cá ở Reef để mở kỹ năng' : ln.length ? ln.join(' · ') : p.text) + '</p>' +
+    '<p class="perk">' + (khong ? 'Chế độ này không dùng kỹ năng cá' : cur === 'none' ? 'Đem cá về Bể Cảnh ở Reef để có kỹ năng' : ln.length && !nhacChuyen(cur) ? ln.map(x => '<span>' + x + '</span>').join(' · ') : p.text) + '</p>' + (!khong && nhacChuyen(cur) ? '<p class="perk chuyen">Còn ' + nhacChuyen(cur) + ' ngày, nên đem cá về Bể Cảnh</p>' : '') +
     (nhieu ? '<div class="caCham" aria-hidden="true">' + ids.map(id => '<i class="' + (id === cur ? 'on' : '') + '" style="--c:' + (FISH_COL[id] || '#cfe3f2') + '"></i>').join('') + '</div>' : '');
 }
 { let v = null; const o = $('overlay');

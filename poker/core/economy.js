@@ -126,7 +126,7 @@
     { id: 'title-regular', slot: 'title', tier: 1, name: 'Khách quen', gold: -1, ach: 'a-ci21', desc: 'Tuần nào cũng ghé Plaza.' },
     { id: 'title-host', slot: 'title', tier: 2, name: 'Quảng giao', gold: -1, ach: 'a-fr5', desc: 'Đi đâu cũng có bạn.' },
     { id: 'title-diver', slot: 'title', tier: 2, name: 'Thợ lặn', gold: -1, ach: 'a-s50', desc: 'Quen từng dòng nước.' },
-    { id: 'title-tank', slot: 'title', tier: 2, name: 'Chủ bể', gold: -1, ach: 'a-rtank', desc: 'Ba bể cá, bể nào cũng đẹp.' },
+    { id: 'title-tank', slot: 'title', tier: 2, name: 'Chủ trại', gold: -1, ach: 'a-rtank', desc: 'Ba hồ cá, hồ nào cũng đẹp.' },
     { id: 'title-stack', slot: 'title', tier: 2, name: 'Thợ xếp khối', gold: -1, ach: 'a-b500', desc: 'Năm trăm dòng đã xóa.' },
     { id: 'title-candy', slot: 'title', tier: 2, name: 'Thợ kẹo', gold: -1, ach: 'a-n20', desc: 'Hai mươi màn kẹo đã qua.' },
     { id: 'title-bluff', slot: 'title', tier: 3, name: 'Kẻ tố láo', gold: -1, ach: 'a-bluff', desc: 'Bài yếu mà vẫn ăn pot.' },
@@ -138,6 +138,10 @@
     { id: 'room-jade', slot: 'room', tier: 3, name: 'Nội thất Ngọc lục', gold: 320, ra: '2026-12-23', desc: 'Nhung xanh ngọc lục, đồng cổ và mặt gỗ khảm ngọc cho Sảnh 3D.' },
     { id: 'room-night', slot: 'room', tier: 4, name: 'Nội thất Đêm lam', gold: 720, ra: '2026-12-23', desc: 'Nhung lam đêm, bạch kim, đá thanh kim và thảm sao cho Sảnh 3D.' },
     { id: 'room-gold', slot: 'room', tier: 5, name: 'Nội thất Hoàng kim', gold: 1800, ra: '2026-12-23', desc: 'Nhung sâm-panh, vàng đậm, đá đen vân vàng và thảm mặt trời cho Sảnh 3D.' },
+    // dáng bể kính ở Sảnh 3D (sanh3d/be-canh.js), lối vào Reef: chỉ mình thấy; đổi dáng không đụng tới cá trong bể
+    { id: 'tank-none', slot: 'tank', tier: 1, name: 'Bể Trụ kính', gold: 0, desc: 'Trụ kính tròn nắp vàng, có sẵn trong Sảnh 3D.' },
+    { id: 'tank-cong', slot: 'tank', tier: 3, name: 'Bể Kính cong', gold: 320, ra: '2026-12-24', desc: 'Kính cong rộng, miệng hở thấy mặt nước, bệ nan vàng cho Sảnh 3D.' },
+    { id: 'tank-cau', slot: 'tank', tier: 4, name: 'Bể Cầu ngọc', gold: 650, ra: '2026-12-24', desc: 'Quả cầu thủy tinh đặt trên đài vỏ sò vàng cho Sảnh 3D.' },
     // thú nuôi Sảnh 3D (sanh3d/thu.js): mỗi con một ô riêng nên nuôi cả hai được; mã -none là đang cất, không hiện trong shop
     { id: 'parrot-none', slot: 'parrot', tier: 1, name: 'Không nuôi vẹt', gold: 0, desc: 'Cọc đậu cạnh quầy để trống.' },
     { id: 'pet-parrot', slot: 'parrot', tier: 3, name: 'Vẹt lam vàng', gold: 320, ra: '2026-12-23', desc: 'Đậu cạnh quầy Shop trong Sảnh 3D, chạm vào thì vỗ cánh.' },
@@ -156,9 +160,9 @@
     { id: 'stk-cat', slot: 'sticker', tier: 2, name: 'Nhãn dán Mèo đen', gold: 110, ra: '2026-12-23', desc: 'Sáu nhãn dán mèo đen để gửi bạn bè.' },
     { id: 'stk-parrot', slot: 'sticker', tier: 3, name: 'Nhãn dán Vẹt và Mèo', gold: 280, ra: '2026-12-23', desc: 'Tám nhãn dán vẹt lam vàng, có cả mèo đen, để gửi bạn bè.' }
   ].forEach(function (c) { COSMETIC.push(c); });
-  var PLAZA = ['frame', 'card', 'avatar', 'title', 'music', 'room', 'parrot', 'cat', 'bubble', 'sticker', 'icon'];     // các loại món thuộc Shop Plaza
+  var PLAZA = ['frame', 'card', 'avatar', 'title', 'music', 'room', 'tank', 'parrot', 'cat', 'bubble', 'sticker', 'icon'];     // các loại món thuộc Shop Plaza
   var isPlaza = function (c) { return !!c && PLAZA.indexOf(c.slot) >= 0; };
-  var DEFAULT = { back: 'back-classic', felt: 'felt-stone', frame: 'frame-rank', chip: 'chip-classic', card: 'card-none', title: 'title-none', music: 'nhac-plaza', room: 'room-none', parrot: 'parrot-none', cat: 'cat-none', bubble: 'bubble-none', icon: 'icon-ruby' };   // ảnh đại diện nằm ở lpAvatar, không ở đây
+  var DEFAULT = { back: 'back-classic', felt: 'felt-stone', frame: 'frame-rank', chip: 'chip-classic', card: 'card-none', title: 'title-none', music: 'nhac-plaza', room: 'room-none', tank: 'tank-none', parrot: 'parrot-none', cat: 'cat-none', bubble: 'bubble-none', icon: 'icon-ruby' };   // ảnh đại diện nằm ở lpAvatar, không ở đây
   // bộ trọn gói: mua cả bộ rẻ hơn BUNDLE_OFF (chỉ tính món chưa có)
   var BUNDLES = [
     { id: 'b-night', tier: 4, name: 'Bộ Hoàng kim Đêm', items: ['felt-onyx', 'back-ruby', 'chip-obsidian'] },

@@ -452,3 +452,4 @@ html body #overlay#overlay#overlay#overlay .bdDuong button:not(#_#_#_#_#_)::befo
 html body #overlay .bdMt{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin:0 0 8px;font:600 14px/1.3 var(--font);color:#c5dcec}.bdMt span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.bdMt svg{width:17px;height:17px}.bdMt .co{color:#ffe9a3}
 html body #overlay .bdKhoa{margin:16px 0;font:600 15px/1.4 var(--font);color:#a9c8dc}
 @media (prefers-reduced-motion:reduce){.manSao li.moi svg{animation:none}.bdDuong i{transition:none}}
+html body #stage.cho #overlay .perk.chuyen{color:#ffd98a}

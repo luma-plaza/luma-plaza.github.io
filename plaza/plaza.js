@@ -272,7 +272,7 @@
     bonbon: ['Bonbon', 'bonbon', [['hd', 'Hôm nay'], ['ht', 'Tiệm tuần'], ['gv', 'Giờ vàng'], ['hs', 'Hầm'], ['dt', 'Đấu bếp']]],
     slice: ['Slice', 'slice', [['lb', 'Kỷ lục'], ['ld', 'Hôm nay'], ['lg', '60 giây'], ['lw', 'Đợt xa nhất']]],
     roe: ['Roe', 'roe', [['rb', 'Kỷ lục'], ['rd', 'Hôm nay'], ['ro', 'Giải đố']]],
-    reef: ['Reef', 'reef', [['rl', 'Cấp bể'], ['rs', 'Cá đã bán']]]
+    reef: ['Reef', 'reef', [['rl', 'Cấp trại'], ['rs', 'Cá đã bán']]]
   }, NGAY = { bd: 'by', sd: 'sy', hd: 'hy', ht: 'hw', rd: 'ry', ld: 'ly' },        // bảng theo ngày: khóa giữ ngày của điểm đó
     GIO = ['bs', 'nr'], NGUOC = ['bs', 'nr', 'rk'];             // tính bằng thời gian; số nhỏ hơn là hạng cao hơn
   const gameCua = k => Object.keys(BOARDS).find(g => BOARDS[g][2].some(m => m[0] === k));
@@ -586,7 +586,7 @@
     if (!raw) return;
     const cp = A.normalizeState(JSON.parse(JSON.stringify(raw)));
     A.tick(cp, Date.now());
-    if (!cp.fish.length) { el.textContent = 'Bể trống — chọn cá giống đầu tiên'; return; }
+    if (!cp.fish.length) { el.textContent = 'Hồ trống — chọn cá giống đầu tiên'; return; }
     const rows = cp.fish.map(f => ({ sp: A.byId(f.speciesId), i: A.fishStage(f) })).filter(r => r.sp);
     const ready = rows.filter(r => r.i.mature).length, hungry = rows.filter(r => r.i.hungry).length;
     const grow = rows.filter(r => !r.i.mature && !r.i.hungry).sort((a, b) => a.i.remainSec - b.i.remainSec)[0];

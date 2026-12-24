@@ -216,6 +216,7 @@ test('Cấp Plaza: mọi game, mọi chế độ đều góp điểm; sang thán
     'bonbon màn': ['lpBonbonState', N.normalizeSave({ choi: 5 })], 'giờ vàng': ['lpBonbonState', N.normalizeSave({ gio: { n: 4 } })], 'hầm': ['lpBonbonState', N.normalizeSave({ ham: { n: 2.5 | 0 } })], 'tiệm': ['lpBonbonState', N.normalizeSave({ tiem: { n: 2 } })], 'đấu bếp': ['lpBonbonState', N.normalizeSave({ dau: { w: [1, 1, 0], l: [0, 1, 1] } })],
     slice: ['lpSliceState', S.normalizeSave({ van: 2, qua: 1200 })], roe: ['lpRoeState', O.normalizeSave({ games: 3, no: 2790 })], 'bến câu': ['lpCauState', require('./pho/core/cau.js').docLuu({ ca: 26 })] };
   for (const [ten, [k, o]] of Object.entries(luot)) { set(k, o); const d = diem(); if (d < 12 || d > 28) throw new Error(ten + ': ' + d + ' điểm'); delete mem[k]; }
+  set('lpCanhState', require('./fish/core/canh.js').docLuu({ ngay: 4 })); eq(diem(), 12, 'Bể Cảnh: 3 điểm mỗi ngày có chăm'); delete mem.lpCanhState;
   set('lpFishState', { soldTotal: 3, ordersDone: 1 }); eq(diem(), 5); delete mem.lpFishState;
   set('lpBonbonState', { levels: { L1: 3, L2: 1 } }); eq(diem(), 8, 'bản lưu cũ tính theo màn đã qua'); set('lpBonbonState', N.normalizeSave({ levels: { L1: 3, L2: 1 } })); eq(diem(), 8, 'mở game một lần điểm không đổi'); delete mem.lpBonbonState;
   // điểm danh cộng dồn qua tháng, kể cả tháng có ít ngày hơn

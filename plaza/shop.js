@@ -17,7 +17,7 @@
   const ic = n => `<svg class="lpic" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
   const TAB = [['sao', 'Nổi bật'], ['frame', 'Khung'], ['card', 'Thẻ tên'], ['avatar', 'Ảnh đại diện'], ['title', 'Danh hiệu'], ['room', 'Sảnh'], ['chat', 'Nhắn tin'], ['icon', 'Bộ icon'], ['bo', 'Trọn bộ']];
   // hai tab gộp nhiều loại, mỗi loại một đoạn có tên: Sảnh (nhạc, nội thất, thú nuôi), Nhắn tin (nhãn dán, bong bóng)
-  const NHOM = { room: [['Nhạc sảnh', ['music']], ['Nội thất', ['room']], ['Thú nuôi', ['parrot', 'cat']]], chat: [['Nhãn dán', ['sticker']], ['Bong bóng', ['bubble']]] };
+  const NHOM = { room: [['Nhạc sảnh', ['music']], ['Nội thất', ['room']], ['Bể cá', ['tank']], ['Thú nuôi', ['parrot', 'cat']]], chat: [['Nhãn dán', ['sticker']], ['Bong bóng', ['bubble']]] };
   const tabCua = slot => Object.keys(NHOM).find(t => NHOM[t].some(n => n[1].includes(slot))) || slot;
   const nhanCua = goi => Object.keys(ECO.STICKER).filter(k => ECO.STICKER[k].pack === goi), anhNhan = k => `<img src="${ANH}stk/${k}.webp" alt="${ECO.STICKER[k].name}" draggable="false">`;
   const bongMau = (id, chu) => `<i class="kBong ${id === 'bubble-none' ? '' : id}">${chu}</i>`;
@@ -30,7 +30,7 @@
   // món đang dùng ở một loại; khung bậc hay Quán quân đều là "theo rank"
   const dang = (w, slot) => slot === 'avatar' ? 'av-' + (X.ls.get('lpAvatar') || 'p1') : slot === 'frame' && ECO.item(w.eq.frame).unlock === 'rank' ? 'frame-rank' : w.eq[slot];
   const bay = c => !c.cho && c.unlock !== 'rank';
-  const THU = ['parrot', 'cat'], laThu = slot => THU.includes(slot), phongAnh = slot => slot === 'room' || laThu(slot);      // thú nuôi nằm chung tab Nội thất, mỗi con một ô bật/cất riêng
+  const THU = ['parrot', 'cat'], laThu = slot => THU.includes(slot), phongAnh = slot => slot === 'room' || slot === 'tank' || laThu(slot);      // thú nuôi nằm chung tab Nội thất, mỗi con một ô bật/cất riêng
   const bayO = c => { if (!tu) return c.gold > 0; if (laThu(c.slot)) return !/-none$/.test(c.id) && ECO.owns(docVi(), c.id); return !(c.gold > 0) || ECO.owns(docVi(), c.id); };      // Shop: món bán; Tủ đồ: món có sẵn, đã mua, hoặc mở bằng rank và thành tựu
   const trongDoan = s => rieng(s);
   const LIST = slot => NHOM[slot] ? NHOM[slot].flatMap(n => n[1].flatMap(trongDoan)) : rieng(slot);
@@ -151,7 +151,8 @@
   function datPhong() { const id = String(docVi().eq.room || ''), f = id.startsWith('room-') && id !== 'room-none' ? id.slice(5) : ''; if (f === (X.ls.get('lpPhongSanh') || '')) return; if (f) X.ls.set('lpPhongSanh', f); else X.ls.del('lpPhongSanh'); }
   function datThu() { const e = docVi().eq, f = THU.filter(s => e[s] && e[s] !== s + '-none').join(); if (f === (X.ls.get('lpThuSanh') || '')) return; if (f) X.ls.set('lpThuSanh', f); else X.ls.del('lpThuSanh'); }      // Sảnh 3D đọc lpThuSanh
   const datIcon = () => { const b = String(docVi().eq.icon || '').slice(5) || 'ruby'; if (b !== LpBo.nay()) LpBo.dat(b); };      // mọi game đọc lpBoIcon
-  const datSanh = () => { datNhac(); datPhong(); datThu(); datIcon(); };
+  function datBe() { const id = String(docVi().eq.tank || ''), f = id.startsWith('tank-') && id !== 'tank-none' ? id.slice(5) : ''; if (f === (X.ls.get('lpBeSanh') || '')) return; if (f) X.ls.set('lpBeSanh', f); else X.ls.del('lpBeSanh'); }      // Sảnh 3D đọc lpBeSanh
+  const datSanh = () => { datNhac(); datPhong(); datBe(); datThu(); datIcon(); };
   function datNhac() { const c = ECO.item(docVi().eq.music), f = c && c.id !== ECO.DEFAULT.music ? c.file : '', cu = X.ls.get('lpNhacSanh') || ''; if (f === cu) return; if (f) X.ls.set('lpNhacSanh', f); else X.ls.del('lpNhacSanh'); const l = loa(); if (l && l.nhac) l.nhac(); }
 
   // ---------- đeo, mua ----------

@@ -39,7 +39,7 @@
       poker: out['poker.hand'],
       blocks: out['blocks.games'] + out['blocks.lines'] / 10,
       swim: out['swim.games'] + out['swim.dist'] / 1000,
-      reef: out['reef.sold'] + out['reef.orders'] * 2 + n(rn.games) * 2 + n(rn.ha) * .8 + out['reef.vua'] * 4 + out['reef.vuathang'] * 2,
+      reef: out['reef.sold'] + out['reef.orders'] * 2 + n(rn.games) * 2 + n(rn.ha) * .8 + out['reef.vua'] * 4 + out['reef.vuathang'] * 2 + out['reef.canh'] * 3,
       bonbon: choi * 4 + n((o.gio || {}).n) * 5 + n((o.ham || {}).n) * 8 + n((o.tiem || {}).n) * 8 + (tong(od.w) + tong(od.l)) * 5 + out['bonbon.cd'] * 2,
       slice: out['slice.games'] + out['slice.qua'] / 80,
       roe: out['roe.games'] + out['roe.no'] / 150,
@@ -66,6 +66,7 @@
     var b = pj(store.getItem('lpBlocksState')) || {}; out['blocks.games'] = n(b.games); out['blocks.lines'] = n(b.lines);
     var w2 = pj(store.getItem('lpSwimState')) || {}; out['swim.games'] = n(w2.games); out['swim.pearls'] = n(w2.pearls); out['swim.tut'] = w2.tutor === 1 ? 1 : 0; out['poker.tut'] = store.getItem('lpPokerTut') === '1' ? 1 : 0; out['swim.dist'] = n(w2.dist); out['swim.near'] = n(w2.near); out['swim.combo'] = n(w2.combo); out['swim.clean'] = n(w2.clean);
     var f = pj(store.getItem('lpFishState')) || {}; out['reef.sold'] = n(f.soldTotal); out['reef.orders'] = n(f.ordersDone); var rn = pj(store.getItem('lpRanState')) || {}; out['reef.ran'] = n(rn.wins); var vr = pj(store.getItem('lpVuaState')) || {}; out['reef.vua'] = n(vr.van); out['reef.vuathang'] = n(vr.thang); out['reef.vuangoi'] = Math.max(0, n(vr.mo) - 1); out['reef.ranman'] = Object.keys(rn.sao || {}).filter(function (k) { return rn.sao[k] & 1; }).length;
+    out['reef.canh'] = n((pj(store.getItem('lpCanhState')) || {}).ngay);
     out['pho.ca'] = n((pj(store.getItem('lpCauState')) || {}).ca);
     out['blocks.best'] = n(b.best); out['blocks.tetris'] = n(b.tetris); out['blocks.spins'] = n(b.spins); out['blocks.learned'] = n(b.learned);
     var rc = (b.records && n(b.records.sprint)) || 0; out['blocks.sprintfast'] = rc > 0 && rc <= 12000 ? 1 : 0;
@@ -240,7 +241,7 @@
     { id: 'a-rk4s', g: 'reef', k: 'reef.kinds', n: 4, t: 'Nuôi được 4 loài cá ở LUMA REEF', gold: 5 },
     { id: 'a-rk8s', g: 'reef', k: 'reef.kinds', n: 8, t: 'Nuôi được đủ 8 loài cá ở LUMA REEF', gold: 20 },
     { id: 'a-rvar', g: 'reef', k: 'reef.rare', n: 1, t: 'Có một con cá biến dị ở LUMA REEF', gold: 5 },
-    { id: 'a-rtank', g: 'reef', k: 'reef.tanks', n: 3, t: 'Mở đủ 3 bể ở LUMA REEF', gold: 10 },
+    { id: 'a-rtank', g: 'reef', k: 'reef.tanks', n: 3, t: 'Mở đủ 3 hồ ở LUMA REEF', gold: 10 },
     { id: 'a-rlv10', g: 'reef', k: 'reef.level', n: 10, t: 'Đạt cấp 10 ở LUMA REEF', gold: 20 },
     { id: 'a-l50', g: 'slice', k: 'slice.games', n: 50, t: 'Chơi 50 ván LUMA SLICE', gold: 10 },
     { id: 'a-lq1000', g: 'slice', k: 'slice.qua', n: 1000, t: 'Chém 1.000 quả ở LUMA SLICE', gold: 5 },

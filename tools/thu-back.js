@@ -19,6 +19,7 @@ const O3D = `/sanh3d/.test(location.pathname)`, O2D = `/^\\/(index\\.html)?$/.te
 const VEPL = `~(document.querySelector('#ovl:not([hidden]) .bxBack')||document.querySelector('.bxBack')).click()`;
 const VAO = g => `/\\/${g}\\//.test(location.pathname)&&!!window.LumaBang&&!LumaScene.busy`, TRONG3D = m => `document.getElementById('panel').contentWindow.eval(${JSON.stringify(m)})`;
 const PHO_ = `/\\/pho\\//.test(location.pathname)&&!!window.PHO&&!PHO.khoa&&!LumaScene.busy`;
+const DUNG = g => `!!document.querySelector('#cua:not([hidden])[data-game=${g}]')&&!!document.querySelector('.cuaChon[data-game=${g}][aria-pressed=true]')`;   // cửa Reef đang hiện và đứng ở game g
 const KB = {
   // đường đã đi: bảng → game → Back mở lại đúng chồng bảng; game → game → Back về game trước; "Về Plaza" thì sảnh trơn
   'duong-2d': ['index.html?lobby=2d', [['~' + c('#lMe') + ';' + c('#pfAch'), hien('#guideOvl')], ['', hien('#profileOvl')], ['~' + c('#pfAch'), hien('#guideOvl')], [`~LumaScene.go('blocks/index.html')`, VAO('blocks'), 9000], ['', O2D + '&&!LumaScene.busy&&' + hien('#guideOvl'), 9000], ['', hien('#profileOvl') + '&&' + an('#guideOvl')], ['', an('#profileOvl')],
@@ -78,8 +79,9 @@ const KB = {
     [`~document.getElementById('acctDel').click();document.querySelector('.cfmOk').dispatchEvent(new PointerEvent('pointerdown'));new Promise(r=>setTimeout(r,1500))`, HETHOI]]],
   sanh3d: ['sanh3d/index.html', [[c('#btnGold'), `!document.getElementById('panel').classList.contains('on')`], [c('#btnMe'), `!document.getElementById('panel').classList.contains('on')`], ['', `document.getElementById('lpBackT').style.opacity==='1'&&LumaBack.depth===0`]], 9000],
   fish: ['fish/index.html?vao=be', [[c('.rTabs [data-tab=shop]'), `document.querySelector('.reef').dataset.view==='tank'`], [c('#openOptions'), an('#options')], [c('#tankList'), an('#fishDetail')], ['', hien('#cua')], ...VE]],
-  // cửa vào Reef: Back ở cửa về sảnh; vào bể rồi Back thì về cửa trước
-  'fish-cua': ['fish/index.html', [['~' + c('#cuaNuoi'), an('#cua')], ['', hien('#cua')], ...VE]],
+  // cửa Reef (một game mỗi lúc): vào game nào rồi Back thì cửa đứng đúng game đó; Back ở cửa về sảnh
+  'fish-cua': ['fish/index.html', [...['ran', 'vua', 'canh'].flatMap(g => [['~' + c(`.cuaChon[data-game=${g}]`), DUNG(g)], ['~' + c('#cuaVao'), `location.pathname.endsWith('/${g}.html')&&document.readyState==='complete'&&!!window.LumaBack&&!LumaScene.busy`, 9000], ['', `location.pathname.endsWith('/fish/index.html')&&${DUNG(g)}&&!LumaScene.busy`, 9000]]),
+    ['~' + c('.cuaChon[data-game=nuoi]'), DUNG('nuoi')], ['~' + c('#cuaVao'), an('#cua')], ['', DUNG('nuoi')], ...VE]],
   // Giữ Rạn: Back tạm dừng, Back nữa hỏi bỏ ván, về chọn màn, rồi về Reef
   'fish-ran': ['fish/ran.html', [['~' + c('#batDau'), `document.getElementById('stage').dataset.man==='choi'`], ['', `document.getElementById('stage').dataset.man==='dung'`], ['', hoi('Bỏ ván này')], [NO, HETHOI + `&&document.getElementById('stage').dataset.man==='dung'`], ['~' + c('#pChon'), hoi('Bỏ ván này')], [OK, `document.getElementById('stage').dataset.man==='chon'`], ['', `location.pathname.endsWith('fish/index.html')&&!!document.querySelector('#cua:not([hidden])')`, 3500]]],
   'fish-vua': ['fish/vua.html', [['~' + c('#batDau'), `document.getElementById('stage').dataset.man==='choi'`], ['', `document.getElementById('stage').dataset.man==='dung'`], ['', hoi('Bỏ ván này')], [NO, HETHOI + `&&document.getElementById('stage').dataset.man==='dung'`], ['~' + c('#pChon'), hoi('Bỏ ván này')], [OK, `document.getElementById('stage').dataset.man==='chon'`], ['', `location.pathname.endsWith('fish/index.html')&&!!document.querySelector('#cua:not([hidden])')`, 3500]]],

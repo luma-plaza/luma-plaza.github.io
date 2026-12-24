@@ -109,7 +109,7 @@ Sếp chốt: cấp lên đều từ mọi game, mọi chế độ. Trước đ�
 | Card | 1 mỗi ván |
 | Blocks (mọi chế độ) | 1 mỗi ván + 1 mỗi 10 hàng |
 | Swim (mọi chế độ) | 1 mỗi lượt + 1 mỗi 1.000 m |
-| Reef | bán cá 1, đơn hàng 2; Giữ Rạn 2 mỗi ván + 0,8 mỗi con thú hạ; Vua Rạn 4 mỗi ván, thắng thêm 2 |
+| Reef | bán cá 1, đơn hàng 2; Giữ Rạn 2 mỗi ván + 0,8 mỗi con thú hạ; Vua Rạn 4 mỗi ván, thắng thêm 2; Bể Cảnh 3 mỗi ngày có chăm (cho ăn, thay nước hoặc lau sạch kính) |
 | Bonbon | Hành trình và Thử thách ngày 4 mỗi ván (thắng hay thua), Giờ vàng 5, Hầm 8, Tiệm 8, Đấu đầu bếp 5, câu đố 2 |
 | Slice (mọi chế độ) | 1 mỗi ván + 1 mỗi 80 quả |
 | ROE (mọi chế độ) | 1 mỗi ván + 1 mỗi 150 trứng |

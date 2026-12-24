@@ -95,3 +95,4 @@ body.dau .roGiua{left:285px;right:8px;top:48px}body.dau .roGiua b{font-size:18px
 html.lk-calm :is(.caAnh img,.theAnh,.caMap,.kqDiem.no,.mans .nay i,.saos svg.on){animation:none}
 /* sau lớp phủ: giấu nút trong ván */
 body.ov :is(.roCa,.roDoi,.roMach,#ban2,.roGiua){visibility:hidden}
+.roOv p.chuyen{margin:4px 0 0;font-size:13px;color:#ffd98a}

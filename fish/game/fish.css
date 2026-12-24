@@ -292,24 +292,8 @@ button:active:not(:disabled){transform:scale(.97)}
 .prog{height:6px;background:#ffffff18;box-shadow:none}
 .prog i{background:linear-gradient(90deg,#7ff0dc,var(--gold2))}
 
-/* cửa hàng cá: thẻ kính, độ hiếm là dải màu và quầng sáng sau con cá */
-.rPanel[data-tab=shop]{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 12px 14px;align-content:start}
-.fcard{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:14px 12px 12px;border:0;border-radius:18px;overflow:hidden;
-  background:linear-gradient(#ffffff12,#ffffff06);box-shadow:inset 0 0 0 1px var(--hair)}
-.fcard::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:var(--rc)}
-.fcard::after{content:'';position:absolute;left:50%;top:-10px;width:140px;height:110px;translate:-50% 0;border-radius:50%;background:radial-gradient(var(--rg),transparent 68%);z-index:0;pointer-events:none}
-.fcard>*{position:relative;z-index:1}
-.fcard.r-common{--rc:linear-gradient(90deg,#8fd0d8,#d8eef0);--rg:#5fc7d155}
-.fcard.r-rare{--rc:linear-gradient(90deg,#f2b843,#ffe9a3);--rg:#f2b84355}
-.fcard.r-legend{--rc:linear-gradient(90deg,#ff8fd0,#a58bff,#6ee7ff);--rg:#c78bff66}
-.fArt{height:78px;display:grid;place-items:center}
-.fArt img{width:auto;max-width:100%;max-height:78px;filter:drop-shadow(0 6px 6px #0009)}
-.fName{font:800 15px/1.1 var(--display);color:#fff}
+.editing .rPanel[data-tab=shop]{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 12px 14px;align-content:start}
 .fTags{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;min-height:18px}
-.fcard small{font-size:11px;line-height:1.35;color:#a9c4cc;margin:0}
-.fcard .buy{margin-top:auto;width:100%;min-height:42px}
-.fcard.locked .fArt img{filter:grayscale(.9) brightness(.5)}
-.fcard.locked{opacity:.85}
 .decorCard.frameCard{grid-column:1/-1}
 
 /* thanh dưới: chỉ biểu tượng và chữ, mục đang chọn sáng lên */
@@ -332,10 +316,6 @@ button:active:not(:disabled){transform:scale(.97)}
 .fdChip{background:none;box-shadow:none;backdrop-filter:none;padding:4px 2px}
 .fdBuy{border-radius:999px;background:var(--glass)}
 .desk{background:linear-gradient(transparent,#03101ad9 14%);box-shadow:none;backdrop-filter:none;border-radius:0}
-.fcard{background:none;box-shadow:none;border-radius:0;padding:6px 6px 14px}
-.fcard::before{content:none}
-.fcard::after{top:-4px;width:150px;height:120px}
-.fcard .buy{border-radius:999px;min-height:40px}
 .btnGold,.miniBtn:not(:disabled):not(.ghost),.btnSub,.miniBtn.ghost,.miniBtn:disabled,.pct,.btnGold{border-radius:999px}
 #shopMode{background:var(--glass)}#shopMode,#shopMode button{border-radius:999px}
 .rTabs{background:linear-gradient(transparent,#030c12ee 40%);box-shadow:none;backdrop-filter:none;border-radius:0}
@@ -348,9 +328,9 @@ button:active:not(:disabled){transform:scale(.97)}
 .decorCard{background:none;border:0;border-radius:0}
 /* nền mờ dần thay cho khung: chữ luôn đọc được mà không cần hộp */
 .reef{background:linear-gradient(#020b14e6,#020b1499 13%,#020b1470 36%,#020b14b8 62%,#020b14f2)}
-.tkBtn,.fdChip,.careTitle,.rXpRow,.sectionTitle,.fcard,.card{text-shadow:0 1px 3px #000c}
+.tkBtn,.fdChip,.careTitle,.rXpRow,.sectionTitle,.card{text-shadow:0 1px 3px #000c}
 .fdChip b{color:#8ff3e0}
-.rPanel[data-tab=shop]{grid-auto-rows:max-content}
+.editing .rPanel[data-tab=shop]{grid-auto-rows:max-content}
 
 /* === Đồng bộ hệ nút sơn mài viền vàng 14px toàn LUMA Plaza (kit/kit.css) === */
 .rBack,.rGold{border:1.5px solid transparent!important;border-radius:14px!important;color:var(--gold-0)!important;
@@ -360,7 +340,7 @@ button:active:not(:disabled){transform:scale(.97)}
 .rGold .goldDot{width:24px;height:24px;filter:drop-shadow(0 2px 3px #000a)}
 
 /* === Đồng bộ chuẩn AAA toàn Plaza (DESIGN.md): chữ nổi halo, kính mờ, nút sơn mài 14px === */
-.rTitle,.careTitle,.careTitle span,.rXpRow,.tkBtn,.fdChip,.sectionTitle,.fcard,.card,.rTabs button,.rTop{text-shadow:var(--aaa-sh)}
+.rTitle,.careTitle,.careTitle span,.rXpRow,.tkBtn,.fdChip,.sectionTitle,.card,.rTabs button,.rTop{text-shadow:var(--aaa-sh)}
 .rXpRow{color:#e6f4ff}
 .desk{background:var(--aaa-glass);backdrop-filter:blur(10px) saturate(1.12)}
 .rTabs{border-top:1px solid rgba(242,187,72,.3)}
@@ -369,15 +349,13 @@ button:active:not(:disabled){transform:scale(.97)}
   box-shadow:0 18px 44px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,244,210,.25)}
 #options label{border-bottom:1px solid rgba(242,187,72,.18)}
 .rToast{background:var(--aaa-glass);border:1px solid rgba(242,187,72,.42);border-radius:14px}
-.btnGold,.miniBtn:not(:disabled):not(.ghost),.btnSub,.miniBtn.ghost,.miniBtn:disabled,.pct,.fcard .buy,.fdBuy{border-radius:14px}
+.btnGold,.miniBtn:not(:disabled):not(.ghost),.btnSub,.miniBtn.ghost,.miniBtn:disabled,.pct,.fdBuy{border-radius:14px}
 #shopMode,#shopMode button,.tkBtn{border-radius:14px}
 /* chạm tối thiểu 44px (audit-ui) */
 .fdBuy{min-height:44px}
 #watch{width:44px;min-height:44px;height:44px}
 
 /* ===== Mở hộp khi mua cá ===== */
-.tn-silver{filter:grayscale(.55) brightness(1.35) contrast(1.05) drop-shadow(0 0 5px #fff)}
-.tn-crystal{filter:hue-rotate(150deg) saturate(1.5) brightness(1.2) drop-shadow(0 0 7px #7fe9ff)}
 .swimFish.v-silver .body{filter:drop-shadow(0 0 7px #eaf2ff)}
 .swimFish.v-crystal .body{filter:drop-shadow(0 0 9px #7fe9ff)}
 .bDot.opt{opacity:.5}.bDot.opt.on{opacity:1}
@@ -399,7 +377,6 @@ button:active:not(:disabled){transform:scale(.97)}
   color:#ffe39a;text-shadow:0 1px 2px rgba(2,10,24,.95),0 2px 5px rgba(2,10,24,.8),0 0 12px rgba(242,187,72,.35)}
 #fishDetail h3::after{content:'';position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:120px;height:1.5px;
   background:linear-gradient(90deg,transparent,rgba(255,232,168,.85) 50%,transparent)}
-#fishDetail .fdSub{font-size:13px;color:#ffe59e;margin-bottom:12px;text-shadow:0 1px 3px #000}
 #fishDetail .fdProg{height:5px;margin:0 auto 14px;width:85%;background:rgba(255,255,255,.14);overflow:hidden}
 #fishDetail .fdProg i{display:block;height:100%;background:linear-gradient(90deg,#33e0d0,#8bf08a 55%,#ffd35e)}
 #fishDetail .fdStats{display:grid;gap:8px;margin-bottom:18px;text-align:left;font-size:13px}
@@ -432,8 +409,6 @@ button:active:not(:disabled){transform:scale(.97)}
 #shopGuide .sgRow.best b{color:#ffdf88}
 #shopGuide .sgPrev{flex:none;width:54px;height:46px;display:grid;place-items:center}
 #shopGuide .sgPrev img,#shopGuide .sgPrev .spr{width:50px;height:42px;object-fit:contain}
-.sgPrev.v-silver{filter:saturate(.22) brightness(1.26) contrast(1.12) drop-shadow(0 0 6px rgba(215,235,255,.88))}
-.sgPrev.v-crystal{filter:hue-rotate(155deg) saturate(1.45) brightness(1.22) drop-shadow(0 0 8px rgba(105,245,255,.95))}
 .sgPrev.v-gold{filter:sepia(.32) saturate(1.5) brightness(1.14) drop-shadow(0 0 8px #ffd24a)}
 .sgPrev.v-rainbow{animation:rainbowFish 3.8s linear infinite}
 #shopGuide .sgInfo{flex:1;display:grid;gap:2px}
@@ -448,26 +423,7 @@ button:active:not(:disabled){transform:scale(.97)}
 #shopGuide .sgNav span{font-size:11px;color:#b8d3ea}
 #shopGuide .sgNav button{min-height:42px;padding:0 14px;font-weight:800;font-size:13px}
 /* Bảng chi tiết cá (bấm giữ): xếp lớp giống con cá trong bể. Khung .fdHero mang bộ lọc của .swimFish.v-* .body, ảnh mang bộ lọc .tn-* (luật #fishDetail .fdHero img cũ đã đè mất cả hai) */
-#fishDetail .fdHero.v-silver{filter:saturate(.22) brightness(1.26) contrast(1.12) drop-shadow(0 0 8px rgba(215,235,255,.88))}
-#fishDetail .fdHero.v-crystal{filter:hue-rotate(155deg) saturate(1.45) brightness(1.22) drop-shadow(0 0 10px rgba(105,245,255,.95))}
-#fishDetail .fdHero.v-gold{filter:sepia(.32) saturate(1.5) brightness(1.14) drop-shadow(0 0 10px #ffd24a) drop-shadow(0 0 18px rgba(255,193,44,.65))}
-#fishDetail .fdHero.v-rainbow{filter:saturate(1.45) brightness(1.12) drop-shadow(0 0 10px #fb76d6) drop-shadow(0 0 18px rgba(120,235,255,.72));animation:rainbowFish 3.8s linear infinite}
-#fishDetail .fdHero.v-silver img{filter:grayscale(.55) brightness(1.35) contrast(1.05) drop-shadow(0 0 5px #fff)}
-#fishDetail .fdHero.v-crystal img{filter:hue-rotate(150deg) saturate(1.5) brightness(1.2) drop-shadow(0 0 7px #7fe9ff)}
 .sectionTitle small .miniBtn{min-height:44px;padding:0 12px;font:800 11px/1 var(--font,system-ui,sans-serif);white-space:nowrap}
-/* Bảng liệt kê cá trong bể */
-#fishDetail .fdList{display:grid;gap:6px;margin:6px 0 14px;max-height:46vh;overflow-y:auto;text-align:left;touch-action:pan-y}
-#fishDetail .fdRow{display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 6px;text-align:left}
-#fishDetail .fdThumb{flex:none;width:54px;height:44px;display:grid;place-items:center}
-#fishDetail .fdThumb img{width:50px;height:42px;object-fit:contain}
-#fishDetail .fdTx{flex:1;min-width:0;display:grid;gap:2px}
-#fishDetail .fdTx b{font-size:13px;color:#fff6dc}
-#fishDetail .fdTx small{font-size:11px;color:#b8d3ea;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#fishDetail .fdSub small{display:block;margin-top:4px;font-size:11px;color:#cce2f5}
-#fishDetail .fdThumb.v-silver{filter:saturate(.22) brightness(1.26) contrast(1.12) drop-shadow(0 0 6px rgba(215,235,255,.88))}
-#fishDetail .fdThumb.v-crystal{filter:hue-rotate(155deg) saturate(1.45) brightness(1.22) drop-shadow(0 0 8px rgba(105,245,255,.95))}
-#fishDetail .fdThumb.v-gold{filter:sepia(.32) saturate(1.5) brightness(1.14) drop-shadow(0 0 8px #ffd24a)}
-#fishDetail .fdThumb.v-rainbow{animation:rainbowFish 3.8s linear infinite}
 /* Vùng chạm tối thiểu ~44px cho nút thấp (giữ nguyên hình dáng, chỉ nới vùng bấm bằng phần tử ẩn) */
 
 /* ===== Mở hộp v2: dải tỉ lệ + con trỏ hồi hộp, vết nứt dần, vỏ tách đôi, vòng sóng, rung, pháo giấy ===== */
@@ -483,28 +439,16 @@ button:active:not(:disabled){transform:scale(.97)}
 .card small .ic{width:16px;height:16px;vertical-align:-3px;margin-right:3px}
 
 /* ===== Cửa hàng + Đơn hàng: icon thay chữ ===== */
-.fInfo{display:flex;align-items:center;justify-content:center;gap:6px;font:700 11px/1 var(--font);color:#b7d3e6}
-.fInfo .fdI{width:18px;height:18px}.fInfo .ic{width:15px;height:15px}
-.fInfo .fSell{display:inline-flex;align-items:center;gap:2px;margin-left:6px;color:var(--amber)}
-.fcard .miniBtn.buy{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;font:800 15px/1 var(--display)}
 .tagPred{display:inline-grid;place-items:center;color:#ff8f86}.tagPred .ic{width:18px;height:18px}
 .sgBar{display:flex;justify-content:flex-end}.sgBar .miniBtn{width:44px;min-height:44px;padding:0;display:grid;place-items:center;background:none!important;border:0!important;box-shadow:none!important;color:#9dc3dc}
 #shopMode button{display:inline-grid;place-items:center;min-height:44px}#shopMode .ic{width:24px;height:24px}
-.ordSum{justify-content:space-between}
-.ordDots{display:inline-flex;gap:8px}.ordDots i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 2px #6e8ca3}.ordDots i.on{background:var(--amber);box-shadow:none}
-.ordSum b{display:inline-flex;align-items:center;gap:3px;font:800 15px/1 var(--display);color:var(--amber)}
-.ordN{font:900 18px/1 var(--display);margin:0 6px}.ordMut{color:var(--amber);margin-right:6px}.ordP{font-style:normal;font:700 13px/1 var(--font);color:#9dc3dc}
-.ordR{display:inline-flex;align-items:center;gap:3px;color:var(--amber);font:800 13px/1 var(--display)}
-.card .miniBtn[data-deliver]{min-width:48px;min-height:44px;display:inline-grid;place-items:center}
-.card .miniBtn .ic{width:22px;height:22px}
 .bDot{font-size:0}.bDot img{margin:0}
-.card .cardMain{display:flex;align-items:center;gap:14px}.card .cardMain .ordR{margin-left:auto}
 /* ---------- Đợt 0 Reef (22/12/2026) ---------- */
 /* nút của màn Mở hộp chỉ hiện khi cá đã lộ (kit/look.css ép mọi nút vàng opacity:1) */
 /* độ hiếm tô MỘT lần: khung .v-* đã mang bộ lọc thì ảnh bên trong không lọc thêm (trước đây Koi pha lê lệch màu giữa bể và bảng chi tiết) */
-.tn-crystal{filter:hue-rotate(155deg) saturate(1.45) brightness(1.22) drop-shadow(0 0 7px #7fe9ff)}
-.tn-silver{filter:saturate(.22) brightness(1.26) contrast(1.12) drop-shadow(0 0 5px #fff)}
-:is(.swimFish .body,.sgPrev,#fishDetail .fdThumb,#fishDetail .fdHero:is(.v-silver,.v-crystal,.v-gold,.v-rainbow)) img:is(.fishSprite,.tn-silver,.tn-crystal){filter:none}
+.tn-crystal{filter:drop-shadow(0 0 7px #7fe9ff)}
+.tn-silver{filter:drop-shadow(0 0 5px #fff)}
+.swimFish .body img.fishSprite{filter:none}
 #fishDetail .fdCap{display:block;margin-top:3px;font-size:11px;font-weight:500;color:#ffd9a0}
 /* mức Nhẹ: giữ màu độ hiếm, bỏ quầng sáng (vẽ lại từng khung rất nặng máy) */
 html[data-gfx=nhe] .swimFish.v-silver .body{filter:saturate(.22) brightness(1.26) contrast(1.12)}
@@ -520,7 +464,7 @@ html[data-gfx=nhe] .swimFish.v-rainbow .body{filter:saturate(1.45) brightness(1.
 .ca3d{position:absolute;left:50%;top:50%;width:150%;aspect-ratio:1.5;translate:-50% -50%;pointer-events:none}
 #fishDetail .fdHero .ca3d{width:min(84%,330px)}
 #fishDetail .fdHero:has(.ca3d){filter:none!important}
-.tankEmpty{animation:beTrong .6s 1.7s both}
+.tankEmpty{animation:beTrong .6s 1.7s both}.tankEmpty.ngay{animation-delay:.15s}
 @keyframes beTrong{from{opacity:0}}
 /* ===== Đợt 2-5 Reef (22/12/2026): bể là chính, giao diện nhường chỗ ===== */
 .reef[data-view=tank]:not(.editing){grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top" "sea" "nav";gap:6px}
@@ -569,24 +513,6 @@ html[data-gfx=nhe] #gan,.editing #gan{display:none}.reef-calm #gan{animation:non
 .prop:before{content:"";position:absolute;z-index:-1;left:4%;right:4%;bottom:-3%;height:17%;border-radius:50%;background:radial-gradient(#00060ea8,transparent 70%)}
 .tankEmpty .btnGold{pointer-events:auto;margin-top:12px;min-height:48px;padding:0 26px}
 .tankBg{background:#04202c}
-/* cửa hàng: mua được, chưa đủ cấp, khác bể nhìn là biết */
-.fcard .fArt{position:relative}.fcard .fArt .tagPred{position:absolute;right:2px;top:2px;background:none}
-.fcard.locked .fArt img{filter:brightness(.12) opacity(.75)}
-.fcard.other .fArt img{opacity:.55}
-.fcard .buy .ic{width:18px;height:18px}
-html body .fcard .miniBtn.buy.ghost:not(#_#_#_#_){color:#b9cfe0!important;font-size:13px!important}
-html body .fcard .miniBtn.buy.go:not(#_#_#_#_){color:#8ff3e0!important}
-html body .fcard .miniBtn.buy.poor:not(#_#_#_#_){color:#ff9d90!important;opacity:1}
-/* đơn hàng: ai đặt, đặt cá gì, con nào của mình hợp */
-.card.ordC{display:grid;grid-template-columns:58px minmax(0,1fr) auto 92px;align-items:center;gap:8px;min-height:92px}
-.ordWho{display:grid;justify-items:center;gap:4px}.ordWho img{width:50px;height:50px;border-radius:50%;object-fit:cover}
-.ordWho small,.ordWant small{font:600 13px/1.2 var(--font);color:#dcebf6}
-.ordWant{display:grid;justify-items:center;gap:2px;text-align:center;min-width:0}.ordWant .fishSprite{width:84px;height:54px;object-fit:contain}
-.ordNum{display:grid;justify-items:end;gap:6px}.ordNum b{font:800 18px/1 var(--display);color:#fff}
-.ordC .ordR{margin:0}.ordC .ordMut{margin:0}
-.card.ordC .miniBtn[data-deliver]{display:grid;justify-items:center;gap:0;padding:4px 0;min-height:62px}
-.ordMine .fishSprite{width:58px;height:36px;object-fit:contain;display:block}
-.ordC.xong{opacity:.6}.ordOk{display:grid;place-items:center;color:#8ff3e0}.ordOk .ic{width:28px;height:28px}
 /* sách cá: mỗi loài một trang */
 .rPanel[data-tab=book]{display:flex;flex-direction:column;align-items:center;padding-bottom:12px}
 .bkStrip{align-self:stretch;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:none}
@@ -610,7 +536,6 @@ html body .reef :is(.bkStrip,.bkMaus) button:not(#_#_#_#_){background:none!impor
 /* bảng chi tiết: con cá sống ở giữa */
 #fishDetail .fdHero.to{height:min(30vh,210px);display:grid;place-items:center}
 #fishDetail .fdHero.to .ca3d{width:min(100%,400px)}
-.fdLine{display:flex;align-items:center;gap:6px}.fdLine .fdRow{flex:1;min-width:0}.fdLine .miniBtn{flex:none;min-height:44px}.fdPct{flex:none;min-width:52px;text-align:center;font:700 13px/1 var(--font);color:#b9cfe0}
 /* mở hộp: nền nước sâu che kín cửa hàng, trứng đúng giữa phần trống dưới dải tỉ lệ */
 #panelCount .miniBtn .ic{width:24px;height:24px}#panelCount .miniBtn{padding:0 8px}
 .editing #shopMode,#shopMode{margin-top:0}
@@ -709,7 +634,6 @@ html body .rvl:not(.ready) .rvGo:not(#_#_#_#_#_#_){opacity:0!important;visibilit
 @keyframes noLen{0%{transform:translateY(12px) scale(.4);opacity:0}18%{transform:translateY(0) scale(1.2);opacity:1}30%{transform:scale(1)}75%{opacity:1}100%{transform:translateY(-26px);opacity:0}}
 /* cá bán được: quầng vàng sau lưng (cá 3D tự vẽ quầng trong ca3d.js, đây là cho cá dạng ảnh) */
 .swimFish.isMature:not(.in3d)::before{content:'';position:absolute;inset:-22% -14%;border-radius:50%;background:radial-gradient(closest-side,#ffd06a99,#ffc34a44 55%,transparent);pointer-events:none}
-.fcard .fArt{cursor:pointer}
 #fishDetail .fdHai{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 
 /* nhãn bể: số đỏ báo cá đói, icon báo việc (đơn giao được, cá bán được) */
@@ -722,56 +646,6 @@ html body .rvl:not(.ready) .rvGo:not(#_#_#_#_#_#_){opacity:0!important;visibilit
 html body #tankBar>.tkBtn:not(#_#_#_#_){opacity:1}
 .tkBtn:not(.on) :is(.tkTen,small){color:color-mix(in srgb,currentColor 72%,transparent)}
 .tkBtn:not(.on) .tkTen .tkDoi{color:#fff}
-/* ===== Cửa vào: một vùng biển liền từ mặt nước xuống rạn sâu. Trên Nuôi cá, giữa Vua Rạn, dưới Giữ Rạn ===== */
-#cua{--giua:calc(var(--sh,900px)*.4);--giua2:calc(var(--sh,900px)*.69);position:absolute;inset:0;z-index:30;overflow:hidden;background:#03202f}
-#cua[hidden]{display:none}
-.dangCua .reef{visibility:hidden}.dangCua .reef :is(button,a){transition:none!important}
-html body #cua .cuaO:not(#_#_#_#_){position:absolute;left:0;right:0;width:100%;margin:0;padding:0;background:none!important;border:0!important;box-shadow:none!important;border-radius:0;display:block;text-align:center;color:#fff;transform:none;opacity:1;overflow:visible}
-html body #cua .cuaNuoi:not(#_#_#_#_){--dau:calc(66px + env(safe-area-inset-top,0px)/var(--k,1));top:var(--dau);height:calc(var(--giua) - var(--dau))}
-html body #cua .cuaVua:not(#_#_#_#_){top:var(--giua);height:calc(var(--giua2) - var(--giua))}
-html body #cua .cuaRan:not(#_#_#_#_){top:var(--giua2);bottom:0}
-/* cảnh: tranh liền, nắng, cá, bọt; lớp tối cuối cùng chỉ đỡ chữ */
-.cuaBien{position:absolute;inset:0;background:url(../cua/bien.webp) center/cover;transform-origin:50% 22%;pointer-events:none}
-.cuaBien>*{position:absolute}.cuaBien img{pointer-events:none}
-.cuaNang{inset:-10% -30% 34%;background:repeating-linear-gradient(104deg,#d8fff400 0 46px,#d8fff42e 74px,#d8fff400 108px 170px);-webkit-mask:linear-gradient(#000,#0000 92%);mask:linear-gradient(#000,#0000 92%);mix-blend-mode:screen;animation:cuaNang 11s ease-in-out infinite alternate}
-.cuaToi{inset:0;background:radial-gradient(ellipse 250px 74px at 50% calc(40% - 62px),#02182799,#02182700),radial-gradient(ellipse 210px 100px at 24% 54%,#02182780,#02182700),linear-gradient(#02182766,#02182700 11%,#02182700 78%,#021018c4 92%,#021018e0)}
-.cuaBot{inset:0;background:radial-gradient(circle 3px,#e8fdff00 1.6px,#e8fdff99 2.1px,#e8fdff00 3px) 40px 0/190px 310px,radial-gradient(circle 5px,#e8fdff00 3.2px,#e8fdff70 4px,#e8fdff00 5px) 130px 90px/270px 430px;animation:cuaBot 19s linear infinite;opacity:.7}
-.cuaCa{left:0;right:0;top:calc(66px + env(safe-area-inset-top,0px)/var(--k,1));height:calc(var(--giua) - 204px - env(safe-area-inset-top,0px)/var(--k,1))}
-.cuaCa img{position:absolute;width:128px;filter:drop-shadow(0 8px 8px #0116);animation:cuaBoi 7s ease-in-out infinite alternate}
-.cuaCa :is(.angel,.discus){width:92px}
-.cuaCa img:nth-child(1){left:31%;top:44%}
-.cuaCa img:nth-child(2){left:11%;top:8%;scale:.76;animation-duration:9s;animation-delay:-4s}
-.cuaCa img:nth-child(3){left:59%;top:3%;scale:.7;animation-duration:8s;animation-delay:-2s}
-.cuaTo{width:292px;right:-62px;top:calc(54.5% - 112px);filter:drop-shadow(0 14px 16px #0108);animation:cuaRinh 6.4s ease-in-out infinite}
-.cuaDan{width:126px;right:190px;top:calc(46.5% - 64px);opacity:.92;animation:cuaChay 6.4s ease-in-out infinite}
-.cuaMap{width:176px;left:96px;top:calc(70% - 58px);opacity:.8;filter:brightness(.42) saturate(.75);animation:cuaTuan 15s ease-in-out infinite alternate}
-.cuaO:active .cuaChu{transform:scale(.97)}
-.cuaChu{position:absolute;left:0;right:0;bottom:calc(16px + var(--duoi,0px));display:grid;justify-items:center;gap:6px;text-shadow:0 1px 2px #000,0 0 12px #000d;pointer-events:none;transition:transform .12s}
-.cuaVua .cuaChu{left:14px;right:auto;width:200px;top:0;bottom:0;align-content:center}
-.cuaRan .cuaChu{--duoi:calc(6px + env(safe-area-inset-bottom,0px)/var(--k,1))}
-.cuaChu b{position:relative;font:800 40px/1.05 var(--display);color:#ffeeb8}
-.cuaChu small{font:600 16px/1.3 var(--font);color:#f2f8fb}
-.cuaChu em{display:flex;align-items:center;justify-content:center;gap:14px;min-height:24px;font:800 16px/1 var(--display);font-style:normal;color:#ffe3a1}
-.cuaChu em .tkBao{width:22px;height:22px;margin:0;object-fit:contain}
-.cuaChu .cuaSao{display:inline-flex;align-items:center;gap:4px}.cuaSao svg{width:18px;height:18px;fill:#ffd15c;filter:drop-shadow(0 1px 1px #000)}
-.cuaChu .tkDoi{left:calc(100% + 5px);top:-4px;min-width:26px;height:26px;padding:2px 7px 0;border-radius:13px;font:800 16px/24px var(--display);font-style:normal}
-@keyframes cuaBoi{from{transform:translate(-14px,5px) rotate(-2deg)}to{transform:translate(16px,-6px) rotate(2deg)}}
-@keyframes cuaRinh{0%,100%{transform:translateX(16px)}46%{transform:translate(4px,5px) rotate(1deg)}60%{transform:translate(-16px,-2px) rotate(-1.5deg)}}
-@keyframes cuaChay{0%,100%{transform:none}46%{transform:translateX(4px)}62%{transform:translate(-26px,-5px) scale(1.06)}}
-@keyframes cuaTuan{from{transform:translate(-34px,4px)}to{transform:translate(52px,-4px)}}
-@keyframes cuaNang{from{transform:translateX(-26px)}to{transform:translateX(26px)}}
-@keyframes cuaBot{to{background-position:40px -310px,130px -340px}}
-:is(.reef-calm,.lk-calm) .cuaBien>:is(img,i),:is(.reef-calm,.lk-calm) .cuaCa img{animation:none}
-.cuaDau{position:absolute;left:0;right:0;top:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)/var(--k,1)) 14px 0;pointer-events:none}
-.cuaDau>*{pointer-events:auto}.cuaDau .rBack{justify-self:start}.cuaDau .rGold{justify-self:end;margin:0;order:0;min-height:44px}
-.cuaLogo{width:176px;pointer-events:none!important}
-/* chạm: cảnh lặn tới chỗ vừa chạm. Vào bể thì tan ra bể thật; sang Vua Rạn, Giữ Rạn thì lớp nước của kit/scene.js phủ lên */
-#cua:is(.vao,.lanVua,.lanRan){pointer-events:none}
-#cua:is(.vao,.lanVua,.lanRan) .cuaBien{transform:scale(1.9);transition:transform .66s cubic-bezier(.4,0,.5,1)}
-#cua.lanVua .cuaBien{transform-origin:62% 55%}#cua.lanRan .cuaBien{transform-origin:50% 88%}
-#cua.vao{animation:cuaTan .56s both}
-#cua:is(.vao,.lanVua,.lanRan) :is(.cuaChu,.cuaDau){opacity:0;transition:opacity .18s}
-@keyframes cuaTan{0%,45%{opacity:1}to{opacity:0}}
 /* nút lùi trong bể chỉ còn mũi tên: đặt giữa ô chạm */
 html body #veCua:not(#_#_#_#_#_){width:44px;padding:0!important;justify-content:center!important}
 
