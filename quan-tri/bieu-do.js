@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   const Q = window.QT, { S, esc, so } = Q;
-  const khung = () => S.muc + ' ' + S.ai;                                                // nhớ cột đang chọn qua lần tải lại 30 giây, đổi màn thì thôi
+  const khung = () => S.muc + ' ' + S.ai + ' ' + (S.xemG || '');                                                // nhớ cột đang chọn qua lần tải lại 30 giây, đổi màn thì thôi
   Q.cot = (ds, o) => {
     const max = Math.max(0, ...ds.map(x => x.v)), viet = o.viet || (v => so(v) + ' ' + o.don), cuoi = ds.length - 1;
     let chon = S.cot && S.cot.k === khung() ? ds.findIndex(x => x.nhan === S.cot.n) : -1; if (chon < 0) chon = cuoi;

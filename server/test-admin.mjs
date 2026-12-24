@@ -1,6 +1,6 @@
 // Test trang quản trị: sổ chung (so.js), quyền và lệnh (admin.js), hộp người chơi báo vào sổ. node test-admin.mjs
 import worker from './src/index.js';
-import { So, ngayVN, ON_SO } from './src/so.js';
+import { So, ngayVN, ON_SO, cheDo } from './src/so.js';
 import { Box, newFriendCode } from './src/friends.js';
 import { Inbox } from './src/inbox.js';
 const res = []; let bad = 0;
@@ -110,6 +110,16 @@ await goi({ a: 'gopy', k: gy.k, on: true }, AD); ok((await goi({ a: 'xem' }, AD)
   ok(!JSON.stringify([...ks.m].filter(([k]) => /^q/.test(k))).includes(C[5]) && (await G({ a: 'xem' })).log.filter(l => l.a === 'nhom').length === 1, 'gửi xong bỏ danh sách mã, nhật ký ghi một dòng'); env.PLAYER.get = hopCu;
   const x9 = await G({ a: 'xemnhom', nhom: 'nay', g: 1 }); T += 31 * 60000; ok((await G({ a: 'guinhom', i: x9.i })).err, 'xem trước quá 30 phút: phải xem lại'); T = T0;
 }
+// 6'''. Vàng, chế độ, bàn online
+{ const T0 = T, k3 = kho(), D0 = Date.UTC(2027, 0, 5, 5); let s3 = new So(k3, now); T = D0; const b = (c, gd, pc, o) => s3.bao(Object.assign({ c, name: c, tao: 1000, g: 'blocks', gd, pc, ms: {} }, o));
+  await b('cu', 500, 9000); await b('cu', 560, 8000); await b('moi', 30, 21000, { tao: T }); await b('cu', undefined, undefined); let v = (await s3.xem()).vang, n = v.ngay[0];
+  ok(n.v === 590 && n.c === 29000 && n.vt === 90 && n.vg === 0 && n.ct === 1000 && n.cg === 1000, 'Vàng: tổng và tăng giảm khớp tính tay; người cũ lấy lần đầu làm mốc, báo thiếu ví không thành 0', n);
+  T = D0 + 864e5; await b('cu', 1700, 8000); await b('moi', 10, 21000, { tao: D0 }); s3 = new So(k3, now); await s3.load(); v = (await s3.xem()).vang; n = v.ngay[0]; ok(n.v === 1710 && n.vt === 1140 && n.vg === 20 && v.top.v1.length === 1 && v.top.v1[0].n === 1140 && v.top.v7.find(x => x.c === 'cu').n === 1200 && v.top.v7.find(x => x.c === 'cu').m === 1140 && v.top.v7.find(x => x.c === 'moi').n === 10, 'sang ngày: mốc là số cuối hôm trước; 7 ngày cộng dồn; nạp lại từ kho vẫn đúng', [n, v.top]);
+  await s3.xoa('cu'); v = (await s3.xem()).vang; await b('moi', 11, 21000); ok(v.ngay[0].vt === 1140 && !v.top.v7.some(x => x.c === 'cu') && (await s3.xem()).vang.ngay[0].v === 11 && !k3.m.has('p:cu') && [...k3.m].filter(([k]) => k.startsWith('d:')).every(([, d]) => !('cu' in d.u) && !('cu' in (d.v || {}))), 'xóa hồ sơ: số ngày còn, tên và mã không còn', v.ngay[0]);
+  await b('moi', 11, 1, { mc: { 'blocks|Marathon': 6e4, 'blocks|Zen': 3e4, hỏng: 5 } }); for (let i = 0; i < 60; i++) await b('moi', 11, 1, { mc: { ['blocks|x' + i]: 1000 } }); const m = (await s3.xem()).ngay[0].m.blocks; ok(m.Marathon === 6e4 && m.Zen === 3e4 && Object.keys(m).length <= 31 && m['Khác'] > 0, 'phút theo chế độ, chặn tên rác', Object.keys(m).length);
+  ok(cheDo('reef', 'Bể của Lan 09') === 'Nuôi cá' && cheDo('reef', 'Vua Rạn') === 'Vua Rạn' && cheDo('bonbon', 'Màn 12') === 'Hành trình' && cheDo('slice', '') === 'Màn chờ' && cheDo('swim', 'Đua cá') === 'Đua cá' && cheDo('blocks', 'a|b 5') === 'ab', 'tên chế độ: bỏ số màn, bỏ tên bể tự đặt');
+  await s3.banBao('AAA222', { n: 2, may: 3, m: 'cash', r: 'Phòng A' }); await s3.banBao('BBB222', { n: 1, may: 0, m: 'sng', r: 'B' }); await s3.banBao('BBB222', { n: 0 }); let a = (await s3.xem()).ban; ok(a.length === 1 && a[0].n === 2 && !JSON.stringify(a).includes('AAA222'), 'bàn online: bàn hết người thì gỡ, không trả mã bàn', a); T += 16 * 60000; ok(!(await s3.xem()).ban.length, 'bàn im quá 15 phút: không hiện'); T = T0; }
+{ const c = newFriendCode(rnd); await call(c, { a: 'hello', name: 'Chế', g: 'slice', gs: 'Vô tận' }); for (let i = 0; i < 8; i++) { T += 30 * giay; await call(c, { a: 'me', g: 'slice', gs: 'Vô tận', s: { gd: 40, pc: 20000 } }); } const y = (await so.xem()).ngay.find(z => (z.m.slice || {})['Vô tận']); ok(y && y.m.slice['Vô tận'] >= 2 * phut, 'hộp người chơi báo phút theo chế độ', y && y.m); }
 // 6a. trả lời góp ý
 { const gui = (o, ip) => worker.fetch(new Request('https://x/feedback', { method: 'POST', headers: { Origin: 'https://luma-plaza.github.io', 'CF-Connecting-IP': ip }, body: JSON.stringify(o) }), env).then(z => z.status), xemGy = async m => (await goi({ a: 'xem' }, AD)).o.gy.find(z => z.msg === m), tl = o => goi(Object.assign({ a: 'traloi', i: 'lan1lan1lan1' }, o), AD).then(z => z.o);
   await gui({ msg: 'Có mã\nhai dòng', c: B, k: B.repeat(3) }, '7'); await gui({ msg: 'Giả mã', c: B, k: 'x'.repeat(24) }, '7'); await gui({ msg: 'Không mã' }, '7');
