@@ -375,7 +375,7 @@ LpLang.add({
   "Chơi game nào cũng được điểm. Đầy thanh thì lên cấp.": "Every game earns points. Fill the bar to level up.",
   "Gửi mã này cho bạn để kết bạn.": "Send this code to friends so they can add you.",
   "Thành tựu đã đạt và Vàng đã nhận": "Achievements done and Gold earned",
-  "Lượng Vàng và Chip còn được lưu lên tài khoản trong hôm nay.": "How much Gold and Chips can still be saved to your account today.",
+  "Lượng Chip còn được lưu lên tài khoản trong hôm nay.": "How many Chips can still be saved to your account today.",
   "Dùng để nhận bù quà của ngày đã lỡ.": "Used to claim the reward of a missed day.",
   "Bật hoặc tắt các gợi ý khi vào màn mới.": "Turn the tips on new screens on or off.",
   "Bớt hiệu ứng và rung màn hình, đỡ mỏi mắt, nhẹ máy.": "Fewer effects and less screen shake: easier on the eyes and the phone.",

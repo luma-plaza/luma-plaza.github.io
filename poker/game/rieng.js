@@ -65,6 +65,14 @@
   // ---------- sảnh ----------
   let vao = 0;
   const banViec = () => document.querySelector('#stage .panel,.modal.on,.ov:not([hidden]),.cfm,.lgT') || !$('buyin').hidden || !$('slot').hidden;
+  // Chip thưởng chưa nhận từ hồi Card còn chung nhiệm vụ với Plaza (kit/quests.js cất ở lpQuests.cc): trả đúng một lần
+  function traNo() {
+    if (window.LumaXem) return;
+    try {
+      const q = JSON.parse(localStorage.getItem('lpQuests') || 'null'), c = q && Math.floor(+q.cc) || 0; if (c <= 0) return;
+      delete q.cc; localStorage.setItem('lpQuests', JSON.stringify(q)); W().chips += c; A.saveW(); LP.toast(`Nhận ${fmt(c)} chip`); A.paintLobby();
+    } catch (e) {}
+  }
   const cu = G.onLobby;
   G.onLobby = () => {
     if (cu) cu();
@@ -72,7 +80,7 @@
     G.questReady = n > 0; nut.classList.toggle('dot', n > 0);
     $('evCheckT').textContent = chuaNhan() ? 'Nhận quà' : 'Đã nhận'; $('evCheck').classList.toggle('ready', chuaNhan());
     if ($('lobby').hidden) { vao = 0; return; }
-    if (!vao) vao = Date.now();
+    if (!vao) { vao = Date.now(); traNo(); }
     // người đã chơi ít nhất một ván mới tự hiện, để người mới vào thẳng bàn học
     if (chuaNhan() && !G.luotSanh && Date.now() - Math.max(vao, G.vaoSanh || 0) > 2500 && (W().stats.hand || 0) > 0 && !window.LumaXem && !banViec()) { G.luotSanh = 1; G.showCheckin(); }
   };

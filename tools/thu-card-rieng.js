@@ -58,6 +58,8 @@ else (async () => {
     await js(`localStorage.lpTuoi=JSON.stringify({n:'thieu',t:Date.now()-9e7})`); await di('/poker/index.html'); await doi(`!!document.querySelector('#cong18 button')&&!!window.G&&!!G.nvReady`); await nam(); await js(CHON(30)); ok('đủ tuổi: vào sảnh, máy chỉ nhớ nhóm tuổi', await doi(`!document.getElementById('cong18')&&JSON.parse(localStorage.lpTuoi).n==='lon'&&!/19|20\d\d/.test(localStorage.lpTuoi.replace(/"t":\d+/,''))`, 3000));
     // ----- khách: sảnh riêng -----
     await di('/poker/index.html'); ok('Card mở được', await doi(`!!(window.G&&G.nvReady&&!document.getElementById('lobby').hidden&&document.body.classList.contains('skinned'))`));
+    { const C = `G.api.W().chips`, c0 = await js(C); await js(`localStorage.lpQuests=JSON.stringify(Object.assign(JSON.parse(localStorage.lpQuests||'{}'),{cc:700}))`);
+      await di('/poker/index.html'); ok('Chip còn nợ từ nhiệm vụ cũ: trả đủ', await doi(`!!window.G&&!!G.nvReady&&${C}===${c0 + 700}&&!JSON.parse(localStorage.lpQuests).cc`), await js(C)); await di('/poker/index.html'); await doi(`!!window.G&&!!G.nvReady`); await nghi(800); ok('không trả lần hai', await js(C) === c0 + 700); await js(`(G.api.W().chips-=700,G.api.saveW())`); }
     ok('ví cũ còn đủ', (await vi()).join() === '500000,200', await vi()); await nghi(2500);
     ok('người mới: chưa tự bật điểm danh', await js(`document.getElementById('checkin').hidden`)); await man('1-sanh');
     await js(`G.api.W().stats.hand=100;G.api.W().side.prog['a-hands100']=100;G.api.W().main.prog=1;G.api.saveW()`);

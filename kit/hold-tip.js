@@ -29,7 +29,7 @@
     ['.qMoc button', '', 'Xong đủ số việc trong ngày thì mở được, có thêm Vàng.'],
     ['.achLoc button', '', 'Chạm để chỉ xem thành tựu của game này, chạm lại để xem hết.'],
     ['#pfAchTxt,#achTxt', 'Thành tựu đã đạt và Vàng đã nhận', ''],
-    ['#capBox', '', CARD ? 'Lượng Vàng và Chip còn được lưu lên tài khoản trong hôm nay.' : 'Lượng Vàng còn được lưu lên tài khoản trong hôm nay.'],
+    ['#capBox', '', CARD ? 'Lượng Chip còn được lưu lên tài khoản trong hôm nay.' : 'Lượng Vàng còn được lưu lên tài khoản trong hôm nay.'],
     ['.calMeta .calPill:nth-child(2)', '', 'Dùng để nhận bù quà của ngày đã lỡ.'],
     ['.tgl:has(#oGuide)', '', 'Bật hoặc tắt các gợi ý khi vào màn mới.'],
     ['.tgl:has(#oCalm)', '', 'Bớt hiệu ứng và rung màn hình, đỡ mỏi mắt, nhẹ máy.'],
@@ -40,7 +40,7 @@
     ['.liveDot', 'Ngoại tuyến', ''],
     ['.frRow .frBadge', 'Tin nhắn chưa đọc', ''],
     // thanh đáy: thẻ không chọn chỉ còn biểu tượng ('=' = lấy chữ sẵn có trong nút)
-    ['#ltabs [data-tab=vault]', '=', CARD ? 'Xem số Vàng, Chip và đổi Vàng sang Chip.' : 'Xem số Vàng đang có.'],
+    ['#ltabs [data-tab=vault]', '=', 'Xem số Vàng đang có.'],
     ['#ltabs [data-tab=events]', '=', 'Làm nhiệm vụ mỗi ngày và nhận thưởng thành tựu.'],
     ['#ltabs [data-tab=hub]', '=', 'Màn chính, chọn game để chơi.'],
     ['#ltabs [data-tab=friends]', '=', 'Kết bạn, nhắn tin và mời chơi cùng.'],
