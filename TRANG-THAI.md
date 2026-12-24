@@ -6,7 +6,7 @@
 
 - **Lên web 24/12 cùng `lpz-v389`**: icon chung có màu (tim, sao, bánh răng ở `kit/icons.js`) và bốn bộ icon trong Shop (Ruby 0, Ngọc bích 110, Thạch anh 120, Pha lê đêm 280). Chưa thử điện thoại thật. Chi tiết: mục 6b `docs/KE-HOACH-SHOP.md`.
 - **Lên web 24/12 (`cb93be9`, máy chủ `af5950ea`, Sếp duyệt "Đưa lên ngay"; 50 tệp trên web khớp): trang quản trị** `quan-tri/` (ai online, từng người, từng game, góp ý; tặng Vàng, đổi tên, khóa phần online, thông báo, tạm đóng game). Thiết kế: `docs/superpowers/specs/2026-12-24-quan-tri-design.md`.
-  - **Còn chờ**: Sếp mở https://luma-plaza.github.io/quan-tri/index.html, đăng nhập Google, gửi mã tài khoản hiện trên trang; rồi `cd server; npx wrangler secret put ADMIN_SUBS`, dán mã đó. Chưa đặt thì không ai vào được. Máy chủ đã qua migration `v6` (lớp `SoChung`): đừng lùi về bản trước nó.
+  - Đã đặt bí mật `ADMIN_SUBS` theo mã tài khoản Sếp gửi 24/12 (thêm người: đặt lại cả danh sách, cách nhau dấu phẩy). Chờ Sếp xác nhận vào được https://luma-plaza.github.io/quan-tri/index.html. Máy chủ đã qua migration `v6` (lớp `SoChung`): đừng lùi về bản trước nó.
   - Kiểm: đủ các bài trong `npm test`, `thu-admin` (máy chủ thật chạy trên máy), `thu-offline`, `thu-tai-tho` quantri. Chưa thử đăng nhập Google thật, chưa thử khóa người đang ngồi bàn Card online, chưa thử điện thoại thật.
 - **Mục tiêu đang theo**: nghe Sếp chơi thử rồi chỉnh. Mục tiêu lớn: `docs/KE-HOACH-AAA.md`.
 - **Lên web 24/12, `lpz-v388`** (`8b8b3ed`, Card `lp-v180`; máy chủ giữ nguyên; Sếp duyệt "gộp cùng phiên kia, đưa hết lên web"; 49 tệp trên web khớp): gộp ở nhánh `vua-ran-2`. Chưa thử điện thoại thật.
