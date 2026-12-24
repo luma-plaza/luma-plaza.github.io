@@ -88,7 +88,7 @@ Luật phiên phụ: tối đa **2 phiên cùng lúc**, không hai phiên sửa 
 - **Sảnh 3D**: không nướng sáng lại; đổi gam trong `phong.js` (tường, cửa sổ, sàn, thảm) và bảng `HOANG` ở `do-vat.js`. **Sảnh 2D** dùng nền `world/img/bg-world.webp`.
 - **Màn chờ, bước qua cửa khách sạn**: tranh `world/sanh3d/img/mat-tien-2.webp`. Đổi tranh thì chạy `tools/lam_man_cho.py`.
 - **Bảng nổi, hộp hỏi, nhận thưởng**: `world/kit/hoang-hon.css`, chỉ World nạp nên Card không đổi. Trang mới của World phải nạp tệp này sau cùng.
-- **Còn ở nhánh phiên phụ**: nền chờ Blocks, Bonbon, Slice (`claude/nen-man-cho-338ffa`, đã commit) và chữ "Plaza", nút lùi (`claude/chu-world-12b099`, chưa xong).
+- **Còn ở nhánh phiên phụ**: nền chờ Blocks, Bonbon, Slice (`claude/nen-man-cho-338ffa`, đã commit) và chữ "Plaza", nút lùi (`claude/chu-world-12b099`, đã commit).
 - **Chưa đổi**: tranh sáu thẻ game ở Sảnh 2D và ảnh trong Shop vẫn là tranh nền tối cũ.
 
 ## Góc phố mẫu (Đợt 1, nhánh `pho-hoang-hon`)
