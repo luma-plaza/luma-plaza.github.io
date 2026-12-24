@@ -115,3 +115,44 @@ html body #stage .ordC .ordGiao:not(#_#_#_#_#_){font:800 22px/1 var(--display)!i
 .ordCho{display:grid;justify-items:end;gap:2px;min-height:48px;align-content:center}
 .ordCho small{font:700 14px/1.2 var(--font);color:#cfe0ea;white-space:nowrap}
 .ordOk{display:grid;place-items:center end;min-height:48px;color:#8ff3e0}.ordOk .ic{width:36px;height:36px;stroke-width:2.6}
+
+/* ---- Đợt 3: máy quay tiến lại lúc cá lớn xong (scene.js: quay, no) ---- */
+#tankWrap.quayGan>:is(.tankBg,#fish3d,#scenery,#tankCanvas,#effects,.tankBubbles){scale:var(--cam,1);transform-origin:50% 43%}
+#tankWrap.quayGan>#gan{opacity:0;transition:opacity .4s}
+html body #spot:not(#_){background:radial-gradient(circle at var(--sx,50%) var(--sy,50%),#0000 0,#0000 var(--sr,120px),#01060fa6 calc(var(--sr,120px)*2.6))}
+#spot::before{content:'';position:absolute;left:var(--sx,50%);top:var(--sy,50%);width:calc(var(--sr,120px)*4.4);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(#0000 20%,var(--sc,#ffdf8a) 38%,transparent 66%);mix-blend-mode:screen;opacity:0}
+#spot.bung::before{opacity:.42;animation:spBung .7s ease-out}
+@keyframes spBung{0%{opacity:0;scale:.3}35%{opacity:.95;scale:1.08}100%{opacity:.42;scale:1}}
+.spTia{position:absolute;left:var(--sx,50%);top:var(--sy,50%);width:calc(var(--sr,120px)*7);aspect-ratio:1;translate:-50% -50%;border-radius:50%;mix-blend-mode:screen;opacity:0;
+  background:repeating-conic-gradient(var(--sc) 0 5deg,transparent 9deg 21deg,var(--sc) 25deg 30deg);-webkit-mask:radial-gradient(transparent 24%,#000 34%,transparent 68%);mask:radial-gradient(transparent 24%,#000 34%,transparent 68%)}
+#spot.bung .spTia{opacity:.16;animation:spXoay 14s linear infinite}#spot.bung[data-bac="0"] .spTia{opacity:0}#spot.bung:is([data-bac="3"],[data-bac="4"]) .spTia{opacity:.36}
+#spot[data-bac="4"] .spTia{background:repeating-conic-gradient(#ff7a9c 0 5deg,transparent 9deg 15deg,#ffd24a 19deg 24deg,transparent 28deg 34deg,#6dffb6 38deg 43deg,transparent 47deg 53deg,#6ab4ff 57deg 62deg,transparent 66deg 72deg)}
+@keyframes spXoay{to{rotate:360deg}}
+#spot p{gap:4px;animation:chVao .4s both}
+html body #spot b:not(#_){font:800 34px/1.1 var(--display)}#spot em{font:800 20px/1.2 var(--display);font-style:normal}html body #spot span:not(#_){font:600 16px/1.3 var(--font)}
+.reef-calm .spTia,.reef-calm #spot::before{animation:none!important}
+
+/* ---- Đợt 3: cảnh chào khi quay lại (cam-xuc.js) ---- */
+#chao{position:absolute;inset:0;z-index:60;overflow-y:auto;animation:chVao .35s both}#chao.ra,.nuocSau.ra{opacity:0;transition:opacity .35s;pointer-events:none}
+@keyframes chVao{from{opacity:0;translate:0 10px}}
+.chTrong{min-height:100%;display:grid;align-content:center;justify-items:center;text-align:center}
+.chTrong h3{margin:0;font:800 38px/1.1 var(--display);color:#ffeeb8;text-shadow:0 2px 3px #000a}
+.chVang{margin:6px 0 0;font:600 16px/1.3 var(--font);color:#cfe4f0}
+.chNhom{margin-top:26px}.chNhom>b{font:800 20px/1.2 var(--display);color:#ffe3a1;text-shadow:0 1px 3px #000}.chNhom.doi>b{color:#ffb79e}
+.chCa{display:flex;justify-content:center;align-items:center;gap:2px;margin-top:8px}
+.chCa span{width:76px;height:58px;display:grid;place-items:center;animation:chBoi 2.6s calc(var(--i)*-.5s) ease-in-out infinite}
+.chCa img{max-width:76px;max-height:58px;object-fit:contain}.chNhom.lon .chCa img{filter:drop-shadow(0 0 7px #ffdf8a88)}.chNhom.doi .chCa img{filter:saturate(.72) brightness(.88)}
+.chCa em{font:800 18px/1 var(--display);font-style:normal;color:#fff}
+@keyframes chBoi{50%{translate:0 -6px;rotate:-3deg}}
+.chMat{margin:16px 0 0;font:600 16px/1.3 var(--font);color:#ff9c8c}
+.chMoi{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 14px;min-height:30px;margin:26px 0 12px;font:700 16px/1 var(--font);color:#eaf6fb}
+.chMoi span{display:inline-flex;align-items:center;gap:6px}.chMoi .fdI{width:28px;height:28px;object-fit:contain}.chMoi .thieu{color:#ffb79e}
+html body #chao .btnGold:not(#_#_#_#_#_){width:290px;min-height:58px;font:800 21px/1 var(--display)}#chao .nutChu{margin-top:6px}
+#chao.yen,#chao.yen *{animation:none!important}
+
+/* ---- Đợt 3: giao đơn ---- */
+.giaoCa,.giaoTim,.camOn{position:absolute;z-index:40;pointer-events:none}.giaoCa{filter:drop-shadow(0 4px 6px #0008)}
+.giaoTim svg{width:26px;height:26px;display:block}
+.camOn{margin:0;transform:translate(-22%,-100%);white-space:nowrap;font:800 17px/1 var(--display);color:#ffeeb8;text-shadow:0 1px 3px #000,0 0 8px #000;animation:chCam 1.7s both}
+@keyframes chCam{0%{opacity:0;translate:0 8px}14%,75%{opacity:1;translate:0 0}100%{opacity:0;translate:0 -8px}}
+#tankWrap.quayGan .fTag{opacity:0!important}

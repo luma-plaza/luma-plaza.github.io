@@ -1,5 +1,5 @@
 /* Phần hiển thị bể và thao tác kéo bằng chuột hoặc ngón tay. */
-function createReefScene({st,options, save, toast, renderAll, updateFood, readWallet, writeWallet, sound, buzz, onFish, buyFood}) {
+function createReefScene({st,options, save, toast, renderAll, updateFood, readWallet, writeWallet, sound, buzz, onFish, buyFood, hop, ban}) {
   const A = window.AQUARIUM_CORE, $ = id => document.getElementById(id);
   const tank = $('tankWrap'), water = $('tankCanvas'), props = $('scenery');
   const school = window.createShoal(), reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -65,7 +65,7 @@ function createReefScene({st,options, save, toast, renderAll, updateFood, readWa
     const s = p.size = sizeOf(f,b.pct), near = p.depth*(.92+.14*p.y);
     if (Math.abs((el._s||0)-s) > .5) { el._s = s; el.style.setProperty('--fish-size',s+'px'); }
     b.z = clamp((p.depth-.86)/.22,0,1)*.75+.25;
-    b.px = s*near*.92;
+    b.px = s*near*.92*(cam && moment && moment.f === f ? 1+.3*cam : 1);
     let y = p.y*height+(still ? 0 : Math.sin(p.phase*.5)*2.4*p.swim), tilt = p.tilt, speed = Math.hypot(p.vx,p.vy);
     if (b.drop) {                                                              // rơi từ mặt nước: lao nhanh, nước hãm lại, rồi ngóc lên
       b.drop.t += dt; const q = Math.min(1,b.drop.t/b.drop.d), k = 1-Math.pow(1-q,2.6);
@@ -73,8 +73,8 @@ function createReefScene({st,options, save, toast, renderAll, updateFood, readWa
       if ((b.drop.puff -= dt) < 0 && q < .8) { b.drop.puff = .07; burst(p.x*100+(Math.random()-.5)*4,y/height*100,'#dcffff',1); }
       if (q >= 1) { b.drop = null; if (byCount() > 1) school.call(p.x,clamp(p.y,.2,.8),1.9); }   // cả đàn ghé lại chào bạn mới
     }
-    ReefFish.pose(b,Math.min(.05,dt*(options.pace||1)),{want:p.want||p.dir,speed,size:s,tilt,pct:b.pct,hungry:info.hungry,open:p.near||0,look:p.look,calm:still});
-    b.x = p.x*width; b.y = y; b.alpha = b.hide ? 0 : 1; b.sand = height*.955;
+    ReefFish.pose(b,Math.min(.05,dt*(options.pace||1)),{want:p.want||p.dir,speed,size:s,tilt,pct:b.pct,hungry:info.hungry,open:p.near||0,look:p.look||(moment&&moment.f===f&&moment.t>.45 ? .62 : false),calm:still});
+    b.x = p.x*width; b.y = y; b.alpha = b.hide ? 0 : cam && !(moment && moment.f === f) ? 1-.93*cam : 1; b.sand = height*.955;
     return s;
   }
   const byCount = () => fish().length;
@@ -89,6 +89,7 @@ function createReefScene({st,options, save, toast, renderAll, updateFood, readWa
     b.out += dt; b.vy -= 520*dt; b.vx *= 1-dt*.6; b.x += b.vx*dt; b.y += b.vy*dt; b.sand = 0;
     b.alpha = clamp((1.15-b.out)/.45,0,1);
     ReefFish.pose(b,dt,{want:b.goal,speed:200,size:b.px,tilt:-48,pct:b.pct,hungry:false});
+    if (!b.vot && b.y < b.px*.3) { b.vot = true; sound('tom',b.x/width,.6); gon(clamp(b.x/width,.05,.95),true); burst(b.x/width*100,2,'#dcffff',14); }   // vọt khỏi mặt nước
     if ((b.puff = (b.puff||0)-dt) < 0) { b.puff = .06; burst(b.x/width*100,b.y/height*100,'#ffd873',1); }
     return b.out < 1.15 && b.y > -b.px*.6;
   }
@@ -126,28 +127,43 @@ function createReefScene({st,options, save, toast, renderAll, updateFood, readWa
     }
   }
 
-  // Khoảnh khắc trưởng thành: ánh sáng dồn vào con cá, nó lượn một vòng ăn mừng. Nhiều con thì lần lượt; chạm bể để bỏ qua.
-  const waiting = [], spot = document.createElement('div'); let moment = null;
+  // Khoảnh khắc trưởng thành: cá về giữa bể, máy quay tiến lại, cá quay mặt ra rồi bừng sáng theo độ hiếm. Nhiều con thì lần lượt; chạm bể để bỏ qua.
+  // Đang ở cửa chọn game hoặc có bảng che bể thì chờ (ban()).
+  const waiting = [], spot = document.createElement('div'); let moment = null, cam = 0, gan3 = .35;
+  const TAM = {x:.5,y:.43}, MAU = {normal:'#ffdf8a',silver:'#eef5ff',crystal:'#7fe9ff',gold:'#ffc93c',rainbow:'#ff8fe0'}, BAC = ['normal','silver','crystal','gold','rainbow'];
   spot.id = 'spot'; spot.setAttribute('aria-live','polite'); $('effects').after(spot);
+  function quay(dt) {                                                          // máy quay đuổi theo, vào chậm ra nhanh
+    const goal = moment && !moment.still && moment.t < moment.d-.35 ? 1 : 0; if (!goal && !cam) return;
+    cam += (goal-cam)*(1-Math.exp(-dt*(goal ? 3 : 5))); if (!goal && cam < .004) cam = 0;
+    tank.classList.toggle('quayGan',cam > 0); tank.style.setProperty('--cam',(1+cam*gan3).toFixed(4));
+  }
+  function no(m) {
+    const {f,b} = m, v = b.v || 'normal', bac = Math.max(0,BAC.indexOf(v)), sp = A.byId(f.speciesId);
+    m.no = true; b.flash = 0; b.joy = 1; sound('lon'); hop(bac); buzz(bac > 2 ? [30,30,60] : bac ? [25] : [12]);
+    burst(b.x/width*100,b.y/height*100,MAU[v],[16,22,28,36,46][bac]);
+    if (bac > 2) burst(b.x/width*100,b.y/height*100,'#fff6d0',20);
+    spot.innerHTML = '<i class="spTia"></i><p><b>'+sp.name+'</b>'+(bac ? '<em class="h-'+v+'">'+A.VARIANTS[v].name+'</em>' : '')+'<span>đã trưởng thành</span></p>';
+    spot.dataset.bac = bac; spot.style.setProperty('--sc',MAU[v]); spot.classList.add('bung');
+  }
   function celebrate(dt,still) {
+    quay(dt);
     if (!moment) {
-      if (!waiting.length || editing || gliding) return;
+      if (!waiting.length || editing || gliding || ban()) return;
       const f = waiting.shift(), b = bodies.get(f.id), p = swimmers.find(p => p.id === f.id);
-      f.shown = 1; save();
       if (!b || !p || !fish().includes(f)) return;
-      moment = {f,b,t:0,d:still ? 1.7 : 2.9,a:Math.atan2(p.y-.44,p.x-.5)};
+      f.shown = 1; save();
+      gan3 = clamp(width*.5/(b.px||width*.4)-1,.25,.95);                       // cá nhỏ thì máy vào sát hơn
+      moment = {f,b,still,t:0,d:still ? 1.9 : 3.9};
       for (const g of waiting.splice(3)) g.shown = 1;                          // vắng lâu có nhiều con lớn: chỉ diễn bốn con đầu
-      b.flash = 0; b.joy = 1; sound('lon');
-      burst(b.x/width*100,b.y/height*100,b.v === 'normal' ? '#ffe9a8' : '#ffd24a',18);
-      const sp = A.byId(f.speciesId);
-      spot.innerHTML = '<p><b>'+sp.name+(b.v === 'normal' ? '' : ' · '+A.VARIANTS[b.v].name)+'</b><span>đã trưởng thành</span></p>';
-      spot.classList.add('on');
+      spot.innerHTML = ''; spot.classList.remove('bung'); spot.classList.add('on');
     }
     const m = moment; m.t += dt;
-    if (m.t >= m.d || !bodies.has(m.f.id)) { moment = null; spot.classList.remove('on'); return; }
-    spot.style.setProperty('--sx',m.b.x+'px'); spot.style.setProperty('--sy',m.b.y+'px'); spot.style.setProperty('--sr',m.b.px*1.05+'px');
-    if (still) return;
-    const a = m.a+m.t*3.4; targets.set(m.f.id,{id:m.f.id,x:.5+Math.cos(a)*.24,y:.44+Math.sin(a)*.13});
+    if (m.t >= m.d || !bodies.has(m.f.id)) { moment = null; spot.classList.remove('on','bung'); return; }
+    const z = 1+cam*gan3, ox = TAM.x*width, oy = TAM.y*height;
+    spot.style.setProperty('--sx',ox+(m.b.x-ox)*z+'px'); spot.style.setProperty('--sy',oy+(m.b.y-oy)*z+'px'); spot.style.setProperty('--sr',m.b.px*z*.8+'px');
+    const p = swimmers.find(p => p.id === m.f.id), xa = p ? Math.hypot(p.x-TAM.x,p.y-TAM.y) : 0;
+    if (!m.no && (still || (m.t > .7 && xa < .09) || m.t > 1.5)) { no(m); m.d = m.t+(still ? 1.7 : 2.5); }
+    if (!still) targets.set(m.f.id,{id:m.f.id,x:TAM.x,y:TAM.y});
   }
 
   // Lướt ngang sang bể khác, nước lướt cùng lúc (game/water.js)
@@ -155,7 +171,7 @@ function createReefScene({st,options, save, toast, renderAll, updateFood, readWa
   function glide(dir,ms,swap) {
     if (gliding) return false;
     if (reduced.matches || options.calm) { swap(); return true; }
-    gliding = true; moment = null; waiting.length = 0; spot.classList.remove('on');
+    gliding = true; moment = null; waiting.length = 0; spot.classList.remove('on','bung');
     const all = [cv3,water,props,$('effects'),gan], half = ms/2;
     const move = (from,to,easing,fade) => all.map(el => el.animate([{translate:from+'% 0',opacity:fade ? 1 : 0},{opacity:1,offset:fade ? .55 : .45},{translate:to+'% 0',opacity:fade ? 0 : 1}],{duration:half,easing,fill:'forwards'}));
     const out = move(0,-50*dir,'cubic-bezier(.55,0,1,.6)',true);
@@ -288,8 +304,15 @@ function createReefScene({st,options, save, toast, renderAll, updateFood, readWa
     sound('giot',item.x);
     const no = document.createElement('i'); no.className = 'no'; no.style.cssText = 'left:'+clamp(p.x*100,10,90)+'%;top:'+clamp(p.y*100-(b ? b.px : size)*.34/height*100-1,9,90)+'%';
     no.innerHTML = [1,2].map(n => '<b class="'+(f.feedCount >= n ? 'on' : '')+'"></b>').join(''); $('effects').append(no); setTimeout(() => no.remove(),1500);
+    if (!fish().some(f => A.fishStage(f).hungry)) setTimeout(caDanVui,650);    // con đói cuối cùng vừa ăn xong
     if (!options.calm && !reduced.matches) vui.set(p.id,{t:0,x:p.x,y:p.y+.075,a:-Math.PI/2,dir:dir});
     return true;
+  }
+
+  function caDanVui() {
+    hop(0,.6); buzz([10,40,14]);
+    for (const b of bodies.values()) b.joy = 1;
+    if (!options.calm && !reduced.matches) { school.call(.5,.4,1.6); for (const p of swimmers) burst(p.x*100,p.y*100,'#ffb3c4',2); }
   }
 
   function frame(now) {

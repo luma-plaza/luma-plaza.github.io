@@ -83,7 +83,7 @@
   addEventListener('pageshow', applyOptions);
   applyOptions();
   const nuoc = reefWater($('water'),options);
-  const scene = createReefScene({st,options,save,toast,renderAll,updateFood:renderFoodBar,readWallet,writeWallet,sound:(n,x,to) => tieng(n,x,to),buzz:p => buzz(p),onFish,buyFood});
+  const scene = createReefScene({st,options,save,toast,renderAll,updateFood:renderFoodBar,readWallet,writeWallet,sound:(n,x,to) => tieng(n,x,to),buzz:p => buzz(p),onFish,buyFood,hop:(b,to) => hopAm(b,to),ban:() => banBe()});
   let toastT = 0;
 
   function save() { lsSet(K_FISH, st); }
@@ -390,7 +390,7 @@
     if (previousDay !== st.ordersDay) save();
     const res = A.tick(st, Date.now());
     if (res.predations.length > 0) {
-      save();
+      save(); anMat.push(...res.predations);
       const p = res.predations[0];
       toast(`⚠ ${p.predator.name} đói đã ăn mất ${p.prey.name} trong bể!`, 3600);
     } else if (res.newlyMature.length > 0) {
@@ -406,6 +406,27 @@
       renderTank();
     }
     demLui();
+    if (!choChao && !document.hidden && !document.body.classList.contains('dangCua') && Date.now() - lanGhe > 1e4) ghiGhe();
+  }
+  // ---------- CHÀO KHI QUAY LẠI (game/cam-xuc.js): vắng từ 10 phút, có con lớn, con đói hoặc con bị ăn ----------
+  const K_GHE = 'lpReefGhe', VANG = 6e5; let choChao = false, anMat = [];
+  let lanGhe = Number(lsJ(K_GHE)) || Math.max(0, ...st.fish.map(f => f.lastTickAt || 0));
+  function ghiGhe() { lanGhe = Date.now(); if (!window.LumaXem && !MAU) lsSet(K_GHE, lanGhe); }
+  function chao() {
+    choChao = false; const vang = Date.now() - lanGhe, cu = lanGhe, mat = anMat; anMat = [];
+    if (document.hidden || document.body.classList.contains('dangCua')) return;
+    ghiGhe();
+    if (window.LumaXem || MAU || !cu || vang < VANG || $('chao') || (window.LumaGuide && LumaGuide.running && LumaGuide.running())) return;
+    const lon = st.fish.filter(f => f.mature && !f.shown), doi = st.fish.filter(f => A.fishStage(f).hungry), moi = A.chiaMoi(st);
+    if (!lon.length && !doi.length && !mat.length) return;
+    ReefCam.chao({ vang: fmtTime(vang / 1000), lon, doi, mat, moi, anh: f => fishSprite(A.byId(f.speciesId), f.variant), mon, calm: it(), tieng,
+      choAn() {
+        const ke = A.chiaMoi(st), khac = ke.chia.filter(m => m.tank !== st.activeTank);      // bể đang mở: mồi rơi thật; bể khác: thả sẵn, cá tự ăn
+        khac.forEach((m, i) => A.dropFood(st, m.food, .2 + (i * .17) % .6, Date.now(), m.tank));
+        if (khac.length) { save(); doTick(); renderFoodBar(); }
+        if (ke.chia.length > khac.length) setTimeout(() => scene.feed(), it() ? 0 : 450);
+        else if (khac.length) toast('Đã cho cá ở bể khác ăn.');
+      } });
   }
   // Giờ "Còn …" ở danh sách cá, chi tiết cá, đơn hàng chạy theo từng giây; cá vừa đói hoặc vừa lớn thì dựng lại đúng màn đó
   function demLui() {
@@ -488,6 +509,15 @@
     g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v * vol(), t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d);
     o.connect(g).connect(c.destination); o.start(t); o.stop(t + d + .05);
   }
+  // Hợp âm của từng độ hiếm (0 thường … 4 cầu vồng): mở hộp và lúc cá lớn dùng chung
+  const HOP = [[784, 1046, 1318], [880, 1175, 1568], [1046, 1318, 1760], [1046, 1568, 2093], [1046, 1318, 1568, 2093, 2637]];
+  function hopAm(t, to = 1) {
+    HOP[t].forEach((f, i) => { tone(f, t >= 3 ? .9 : .5, 'triangle', .1 * to, .05 + i * (t >= 3 ? .09 : .07)); tone(f * 2, .4, 'sine', .035 * to, .06 + i * .07); });
+    if (t >= 3) tone(130, .9, 'sine', .25 * to, 0, 50);
+  }
+  const tiengXu = () => { tone(1318, .12, 'triangle', .07, .28); tone(1976, .3, 'triangle', .08, .36); buzz([12, 40, 22]); };
+  // Bể đang bị che (cửa, bảng, hộp hỏi, thẻ khác): khoảnh khắc trong bể phải chờ
+  const banBe = () => tab !== 'tank' || document.body.classList.contains('dangCua') || !!$('chao') || !!document.querySelector('.rvl,.cfm:not(.out),.lgT,.lkRw') || ['fishDetail', 'shopGuide', 'options'].some(i => $(i) && !$(i).hidden);
   const buzz = p => { try { const pr = lsJ('lpPrefs') || {}; if (pr.hap !== false && !pr.calm && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p); } catch (e) {} };
   // Thông tin hiện cùng lúc mở cá: kỹ năng dùng ở SWIM (mạnh hơn theo độ hiếm) + chỉ số trong Hồ Cá
   const nghe = sp => sp.predator ? IC.fang + 'Săn cá nhỏ khi đói' : sp.prey ? 'Cá mồi (dễ bị ăn)' : '';
@@ -546,9 +576,7 @@
         box.classList.remove('shaking'); box.classList.add('cracked'); chon('win', variant); setGlow(cfg.c); rings();
         if (t >= 3 && !calm) { box.classList.add('quake'); setTimeout(() => box.classList.remove('quake'), 700); confetti(); }
         tieng('tom', .5, .8); tone(180, .25, 'sine', .3, 0, 60);
-        const burst = [[784, 1046, 1318], [880, 1175, 1568], [1046, 1318, 1760], [1046, 1568, 2093], [1046, 1318, 1568, 2093, 2637]][t];
-        burst.forEach((f, i) => { tone(f, t >= 3 ? .9 : .5, 'triangle', .1, .05 + i * (t >= 3 ? .09 : .07)); tone(f * 2, .4, 'sine', .035, .06 + i * .07); });
-        if (t >= 3) tone(130, .9, 'sine', .25, 0, 50);
+        hopAm(t);
         buzz(t >= 4 ? [40, 40, 40, 40, 90] : t >= 3 ? [30, 30, 60] : t >= 1 ? [25] : [10]);
         const n = calm ? 8 : [16, 20, 26, 36, 50][t];
         for (let i = 0; i < n; i++) { const s = them('rvSp'), a = Math.random() * 6.283, r = 100 + Math.random() * (70 + t * 34); s.animate([{ transform: `translate(${Math.cos(a) * 70}px,${Math.sin(a) * 70}px) scale(1)`, opacity: 1 }, { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r + 60}px) scale(.2)`, opacity: 0 }], { duration: 700 + Math.random() * 700, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'both' }).onfinish = () => s.remove(); }
@@ -692,7 +720,7 @@
     const w = readWallet();
     writeWallet(w.gold + pay.paid);
     if (window.LumaGold && pay.paid > 0) LumaGold.gain(pay.paid, { to: w.gold + pay.paid });
-    scene.leave(f);
+    scene.leave(f); tiengXu();
     save();
     toast(`Bán ${r.species.name} +${pay.paid} Vàng${pay.capped ? ' (vượt mức lời trong ngày, phần vượt chỉ nhận 20%)' : ''}${r.leveledUp ? ` · Lên cấp ${r.level}!` : ''}`, pay.capped ? 4200 : 2600);
     renderAll();
@@ -932,12 +960,14 @@
       if (pick.better && !await askLose(pick.fish, 'GIAO CÁ QUÝ HƠN ĐƠN CẦN', `Trong bể chỉ còn con này hợp đơn. Bán riêng được <b>${sellNow(pick.fish)}</b> Vàng.`, 'VẪN GIAO')) return;
       const r = A.deliverToOrder(st, ord.id, pick.fish.id, Date.now());
       if (!r.ok) return toast(r.err);
+      const bay = ReefCam.giaoTu(btn.closest('.ordC'));
       scene.leave(pick.fish);
       let pay = {paid: 0};
       if (r.goldReward > 0) { pay = A.reefPay(st, r.goldReward, todayIso(), r.cost); writeWallet(readWallet().gold + pay.paid); if (window.LumaGold && pay.paid > 0) { if (r.allCompleted) LumaReward.show({ title: 'Đủ cả 3 đơn hàng', gold: pay.paid, to: readWallet().gold, tier: 4 }); else LumaGold.gain(pay.paid, { to: readWallet().gold }); } }
       save();
       if (!r.allCompleted || !pay.paid) toast(r.allCompleted ? 'Hoàn tất cả 3 đơn!' : r.orderCompleted ? `Xong đơn hàng +${pay.paid} Vàng!` : 'Đã giao 1 con cá vào đơn!');
       renderAll();
+      bay(r.orderCompleted, it()); tone(988, .1, 'triangle', .07, .42); tone(1318, .28, 'triangle', .08, .5); buzz(r.orderCompleted ? [14, 50, 14, 50, 30] : [16]);
       return;
     }
     if (btn.dataset.book) {
@@ -955,7 +985,7 @@
   ReefCua.noi({ tin: id => TIN[id] && TIN[id](window.LpLang ? LpLang.t : s => s), vaoBe: () => vaoBe(), tieng, calm: it });
   function moCua(id) { document.body.classList.add('dangCua'); ReefCua.mo(id); veCua(); }
   function vaoBe(nhanh) {
-    const xong = () => { cua.hidden = true; cua.className = ''; if (window.LumaGuide && LumaGuide.meo) LumaGuide.meo(); };
+    const xong = () => { cua.hidden = true; cua.className = ''; if (window.LumaGuide && LumaGuide.meo) LumaGuide.meo(); choChao = true; setTimeout(() => { doTick(); chao(); }, 350); };
     document.body.classList.remove('dangCua');
     if (nhanh || it()) return xong();
     cua.className = 'vao'; setTimeout(xong, 560);
@@ -972,5 +1002,5 @@
     snap: () => ({st: 'play', s: st}),
     apply: d => { if (d.ran || d.vua) { location.replace((d.ran ? 'ran' : 'vua') + '.html?xem=1'); return; } const cu = JSON.stringify(st.fish.map(f => f.id)) + st.activeTank; for (const k in st) if (!(k in d.s)) delete st[k]; Object.assign(st, d.s); if (cu !== JSON.stringify(st.fish.map(f => f.id)) + st.activeTank || d.full) renderAll(); else { renderHeader(); renderTank(); scene.sync(); } }});
   if (!window.LumaXem) setInterval(doTick, 1000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && !window.LumaXem) doTick(); });   // trở lại: tính ngay phần vắng mặt
+  document.addEventListener('visibilitychange', () => { if (window.LumaXem) return; if (document.hidden) { if (!choChao && !document.body.classList.contains('dangCua')) ghiGhe(); return; } choChao = true; doTick(); chao(); });   // trở lại: tính ngay phần vắng mặt
 })();

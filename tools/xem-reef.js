@@ -6,7 +6,7 @@ const {spawn,spawnSync}=require('child_process'),fs=require('fs'),os=require('os
 const CH=['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(fs.existsSync);
 const OUT=path.resolve(process.argv[2]||'.'),P=process.argv[3];
 const sai=t=>{process.exitCode=1;console.log('HỎNG',P,t)},dung=(ok,t)=>ok?console.log('  ok  ',t):sai(t);
-const PORT={man:18711,co:18860+(+process.argv[4]||0)%37,phim:18713,nhip:18714,cau:18719,vuot:18712,cua:18550+(+process.argv[4]||0)%97+(/en/.test(process.argv[5])?100:/trong/.test(process.argv[5])?200:/nhieu/.test(process.argv[5])?50:0),bao:18400+(+process.argv[4]||0)%97,kiem:18715,anhngu:18717,doi:18716,an:18780+(+process.env.SO||0),mohop:18750+(parseInt(process.argv[4])||0)%97+(/b/.test(process.argv[4])?1:0),thu:18720+(+process.env.SO||0)}[P],B='http://127.0.0.1:'+(PORT+100)+'/';const G=path.join(__dirname,'..'),K={html:'text/html',js:'text/javascript',css:'text/css',json:'application/json',webp:'image/webp',jpg:'image/jpeg',png:'image/png',m4a:'audio/mp4',woff2:'font/woff2'};if(PORT)require('http').createServer((q,r)=>{const f=path.join(G,decodeURIComponent(q.url.split('?')[0]));if(!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':K[f.split('.').pop()]||'application/octet-stream','cache-control':'no-store'});fs.createReadStream(f).pipe(r)}).listen(PORT+100,'127.0.0.1');
+const PORT={man:18711,co:18860+(+process.argv[4]||0)%37,phim:18713,nhip:18714,cau:18719,vuot:18712,cua:18550+(+process.argv[4]||0)%97+(/en/.test(process.argv[5])?100:/trong/.test(process.argv[5])?200:/nhieu/.test(process.argv[5])?50:0),bao:18400+(+process.argv[4]||0)%97,kiem:18715,anhngu:18717,doi:18716,an:18780+(+process.env.SO||0),mohop:18750+(parseInt(process.argv[4])||0)%97+(/b/.test(process.argv[4])?1:0),thu:18720+(+process.env.SO||0),camxuc:18320+(+process.argv[4]||0)%37+(/en/.test(process.argv[5])?37:0)}[P],B='http://127.0.0.1:'+(PORT+100)+'/';const G=path.join(__dirname,'..'),K={html:'text/html',js:'text/javascript',css:'text/css',json:'application/json',webp:'image/webp',jpg:'image/jpeg',png:'image/png',m4a:'audio/mp4',woff2:'font/woff2'};if(PORT)require('http').createServer((q,r)=>{const f=path.join(G,decodeURIComponent(q.url.split('?')[0]));if(!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':K[f.split('.').pop()]||'application/octet-stream','cache-control':'no-store'});fs.createReadStream(f).pipe(r)}).listen(PORT+100,'127.0.0.1');
 const ng=ms=>new Promise(r=>setTimeout(r,ms));
 const T=Date.now(),mk=(id,sp,tk,pct,fc,v='normal')=>({id,speciesId:sp,tankId:tk,pct,feedCount:fc,variant:v,rolled:true});
 const base={v:2,xp:1600,nextFishId:99,food:{algae:14,worm:9,meat:4},decor:['shell','coral','bridge','lamp','chest','crystal'],frames:['coral-gold'],frame:'',book:{guppy:{normal:true,gold:true,rainbow:true},koi:{normal:true,crystal:true}},
@@ -14,7 +14,7 @@ const base={v:2,xp:1600,nextFishId:99,food:{algae:14,worm:9,meat:4},decor:['shel
  fish:[mk(1,'guppy','freshwater',.05,0),mk(2,'goldfish','freshwater',.34,0),mk(3,'koi','freshwater',.5,1),mk(4,'koi','freshwater',1,2,'gold'),mk(5,'guppy','freshwater',1,2,'rainbow'),mk(6,'goldfish','freshwater',1,2,'silver'),mk(7,'koi','freshwater',1,2,'crystal'),mk(8,'neon','freshwater',.2,0),
  mk(11,'neon','tropical',.6,1),mk(12,'betta','tropical',.5,1),mk(13,'angel','tropical',.5,1,'gold'),mk(14,'discus','tropical',1,2),mk(15,'discus','tropical',.4,1,'rainbow'),mk(16,'angel','tropical',1,2),
  mk(21,'arowana','royal',.5,1),mk(22,'arowana','royal',1,2,'rainbow'),mk(23,'koi','royal',.4,1,'gold')]};
-const inject=(st,extra='')=>`if(!sessionStorage.x){sessionStorage.x=1;try{const s=${JSON.stringify(st)};if(s){const G={guppy:300,goldfish:1200,neon:1800,betta:3600,angel:7200,koi:14400,discus:28800,arowana:43200};s.fish.forEach(f=>{f.elapsedMs=G[f.speciesId]*1000*f.pct;f.mature=f.pct>=1;if(${!/kiem|doi/.test(P)})f.shown=1;f.lastTickAt=Date.now()});localStorage.setItem('lpFishState',JSON.stringify(s));}localStorage.setItem('lpGuide',JSON.stringify({off:1}));localStorage.setItem('lpPrefs',JSON.stringify({gfx:2}));localStorage.setItem('lpSharedWallet',JSON.stringify({chips:20000,gold:500}));${extra}}catch(e){}}`;
+const inject=(st,extra='')=>`if(!sessionStorage.x){sessionStorage.x=1;try{const s=${JSON.stringify(st)};if(s){const G={guppy:300,goldfish:1200,neon:1800,betta:3600,angel:7200,koi:14400,discus:28800,arowana:43200};s.fish.forEach(f=>{f.elapsedMs=G[f.speciesId]*1000*f.pct;f.mature=f.pct>=1;if(${!/kiem|doi|camxuc/.test(P)})f.shown=f.pct>=1?1:0;f.lastTickAt=Date.now()});localStorage.setItem('lpFishState',JSON.stringify(s));}localStorage.setItem('lpGuide',JSON.stringify({off:1}));localStorage.setItem('lpPrefs',JSON.stringify({gfx:2}));localStorage.setItem('lpSharedWallet',JSON.stringify({chips:20000,gold:500}));${extra}}catch(e){}}`;
 if(P==='vang')vang();
 else if(!P){fs.mkdirSync(OUT,{recursive:true});const chay=p=>new Promise(r=>spawn(process.execPath,[__filename,OUT,p],{stdio:'inherit'}).on('exit',r));
  (async()=>{const a=await Promise.all(['man','co','phim','kiem','vang','doi','anhngu'].map(chay));a.push(await chay('nhip'));process.exit(a.some(Boolean)?1:0)})()}
@@ -50,6 +50,43 @@ if(P==='bao'){const en=process.argv[5]==='en',w=+process.argv[4]||390,h={360:640
  await anh('bao-'+w+(en?'-en':''),{x:0,y:0,width:w,height:230,scale:2});console.log(w,String(await js(`(async()=>{const v=await(0,eval)(await(await fetch('/tools/audit-ui.js')).text());return typeof v==='string'?v:JSON.stringify(v)})()`)).replace(/\n/g,' | ').slice(0,400));
  await js(`window._n=document.querySelector('[data-tank=freshwater]');document.querySelector('#feedAll').click()`);await ng(6000);const u=JSON.parse(await doc());dung(u[0][0]===0,'cho ăn xong số đỏ tự tắt');dung(await js(`window._n===document.querySelector('[data-tank=freshwater]')`),'nút không bị dựng lại');
  await js(`document.querySelector('[data-tank=tropical]').click()`);await ng(1800);dung(await js(`document.querySelector('[data-tank=tropical]').classList.contains('on')&&document.querySelectorAll('.tkBtn.on').length===1`),'chạm nhãn sang bể, chỉ một nhãn sáng')}
+// camxuc: Đợt 3 (docs/superpowers/plans/2026-12-24-reef-dot-3-cam-xuc.md). node tools/xem-reef.js <ảnh> camxuc [390|360|412] [en|calm]
+if(P==='camxuc'){const k=process.argv[5]||'',w=+process.argv[4]||390,h={360:640,390:844,412:915}[w],ten='cx-'+w+(k?'-'+k:'');fs.mkdirSync(OUT,{recursive:true});duoi='?vao=be';
+ const G=(ph,them='')=>`localStorage.setItem('lpPrefs',JSON.stringify({gfx:2${k==='en'?",lang:'en'":''}${k==='calm'?',calm:true':''}}));`+(ph===null?'':`localStorage.setItem('lpReefGhe',JSON.stringify(Date.now()-${ph}*6e4));`)+them;
+ const co=()=>js(`!!document.querySelector('#chao')`),kho=()=>js(`JSON.stringify(JSON.parse(localStorage.lpFishState).food)`),bam=s=>js(`document.querySelector('${s}').click()`);
+ const cho=async(dk,ms=9000)=>{for(const t=Date.now();Date.now()-t<ms;await ng(60))if(await js(`(()=>{try{return !!(${dk})}catch(e){return false}})()`))return true;return false};
+ const dem=()=>js(`JSON.parse(localStorage.lpFishState).fish.filter(f=>f.mature&&!f.shown).length`);
+ const audit=async nhan=>{const v=await js(`(async()=>await(0,eval)(await(await fetch('/tools/audit-ui.js')).text()))()`),t=[].concat(v).join(' | ');dung(/^KHÔNG THẤY LỖI CƠ BẢN/.test(t),'audit-ui '+nhan+(/^KHÔNG/.test(t)?'':': '+t.slice(0,400)))};
+ // guppy (bể đang mở), betta và cá rồng (hai bể kia) cùng đói: ba bể đều có việc
+ const S=f=>{const s=JSON.parse(JSON.stringify(base));for(const x of s.fish)if([1,12,21].includes(x.id)){x.pct=.34;x.feedCount=0}f&&f(s);return s};
+ // vắng 3 giờ, đủ mồi: cho ăn hết ở cả ba bể, chạm hai lần chỉ trừ một lần
+ await mo(S(),w,h,2,G(185));dung(await cho(`document.querySelector('#chao')`),'vắng 3 giờ: có cảnh chào');await ng(900);await anh(ten+'-chao');await audit('cảnh chào');
+ if(k==='en')dung(!/[đĐ]|[\u0300-\u036f]/.test((await js(`document.querySelector('#chao').textContent`)).normalize('NFD')),'cảnh chào không còn chữ Việt');
+ dung(await js(`document.querySelectorAll('#chao .btnGold').length===1`),'một nút vàng');
+ const truoc=JSON.parse(await kho()),can=await js(`AQUARIUM_CORE.chiaMoi(JSON.parse(localStorage.lpFishState)).chia.length`);
+ await js(`(b=>{b.click();b.click()})(document.querySelector('#chao .btnGold'))`);await ng(3000);const sau=JSON.parse(await kho()),mat=Object.keys(truoc).reduce((n,x)=>n+truoc[x]-sau[x],0);
+ dung(can===3&&mat===can,'cho ăn hết, chạm hai lần: trừ đúng '+can+' phần (thấy '+mat+')');dung(!await co(),'cảnh chào đã đóng');
+ dung(await js(`JSON.parse(localStorage.lpFishState).fish.filter(f=>f.tankId!=='freshwater').every(f=>!AQUARIUM_CORE.fishStage(f).hungry)`),'cá ở bể khác đã ăn');
+ // cá lớn xong: chữ hiện, có máy quay (giảm chuyển động thì không)
+ if(k!=='calm')await cho(`!document.querySelector('#spot.bung')`,6000);dung(await cho(`document.querySelector('#spot.bung')`,9000),'cá lớn xong: bừng sáng');await ng(700);await anh(ten+'-lon');
+ dung(await js(`document.querySelector('#tankWrap').classList.contains('quayGan')`)===(k!=='calm'),'máy quay '+(k==='calm'?'đứng yên':'tiến lại'));
+ if(!k){
+  // thiếu mồi: cho được bao nhiêu thì cho, không âm, nói rõ thiếu
+  await mo(S(s=>{s.food={algae:1,worm:0,meat:0}}),w,h,2,G(60));await cho(`document.querySelector('#chao')`);dung(await js(`!!document.querySelector('#chao .thieu')`),'thiếu mồi: nói còn thiếu gì');await anh(ten+'-thieu');await audit('thiếu mồi');
+  await bam('#chao .btnGold');await ng(2500);const f=JSON.parse(await kho());dung(Object.values(f).every(n=>n===0),'thiếu mồi: kho về 0, không âm '+JSON.stringify(f));
+  await mo(S(s=>{s.food={algae:0,worm:0,meat:0}}),w,h,2,G(60));await cho(`document.querySelector('#chao')`);dung(/VÀO BỂ/.test(await js(`document.querySelector('#chao .btnGold').textContent`)),'hết sạch mồi: nút là VÀO BỂ');
+  await js('LumaBack.back()');await ng(700);dung(!await co()&&await js(`location.pathname.endsWith('/fish/index.html')&&!document.body.classList.contains('dangCua')`),'Back: chỉ đóng cảnh chào, vẫn ở bể');
+  // vắng ngắn, bể trống: không hiện
+  await mo(S(),w,h,1,G(.2));await ng(1500);dung(!await co(),'vắng 12 giây: không chào');
+  await mo(S(s=>{s.fish=[]}),w,h,1,G(600));await ng(1500);dung(!await co(),'bể trống: không chào');
+  // đang ở cửa: cá lớn chờ, vào bể mới diễn
+  duoi='?vao=cua';await mo(S(),w,h,1,G(.2));const c0=await dem();await ng(4500);dung(c0>0&&await dem()===c0,'ở cửa: '+c0+' con lớn vẫn chờ (còn '+await dem()+')');
+  await bam('#cuaVao');dung(await cho(`document.querySelector('#spot.bung')`,8000),'vào bể rồi mới diễn');duoi='?vao=be';
+  // giao đơn: cá bay tới khách, khách cảm ơn
+  await mo(S(s=>{s.fish.forEach(f=>f.shown=1);s.ordersDay=new Date().toLocaleDateString('sv-SE');s.orders=['discus','goldfish','koi'].map((x,i)=>({id:s.ordersDay+'-'+(i+1),speciesId:x,variant:'normal',need:1+(i>1),done:0,reward:9,claimed:false}))}),w,h,2,G(.2));await bam('[data-tab=orders]');await ng(400);
+  const g=await js(`(()=>{const b=document.querySelector('[data-deliver]');if(!b)return 0;b.click();return 1})()`);if(g){dung(await cho(`document.querySelector('.giaoCa,.cfm')`,1500),'giao đơn: cá bay');dung(await cho(`document.querySelector('.camOn')`,2500),'giao đơn: khách cảm ơn');await ng(250);await anh(ten+'-giao')}else sai('giao đơn: không thấy nút Giao');
+ }
+}
 // cua: cửa chọn game (hợp đồng ở docs/superpowers/plans/2026-12-24-reef-dot-1-cua.md). node tools/xem-reef.js <ảnh> cua [360|390|412] [en|trong|nhieu]
 //  (bỏ trống) đổi ba game bằng chạm thật, vào rồi lùi, và các ca Review Focus 1–4 · en: tiếng Anh · trong: người mới · nhieu: sáu game (Review Focus 5)
 if(P==='cua'){const k=process.argv[5]||'',w=+process.argv[4]||390,h={360:640,390:844,412:915}[w],s=JSON.parse(JSON.stringify(base));s.activeTank='freshwater';s.fish=[mk(1,'guppy','freshwater',.34,0),mk(2,'koi','freshwater',.34,0),mk(12,'betta','tropical',.34,0),mk(14,'discus','tropical',1,2)];duoi='?vao=cua';fs.mkdirSync(OUT,{recursive:true});
@@ -156,10 +193,10 @@ if(P==='phim'){
  await th('touchStart',...r);await ng(40);await th('touchEnd');await ng(300);console.log('chạm thức ăn, toast =',await js(`document.querySelector('#toast').hidden?'(không)':document.querySelector('#toast').textContent`),'| kho',await js(`JSON.parse(localStorage.lpFishState).food.algae`));
  await th('touchStart',...r);for(let i=1;i<=8;i++){await th('touchMove',r[0]+(190-r[0])*i/8,r[1]+(o[1]+80-r[1])*i/8);await ng(16)}await th('touchEnd');await phim('phim-an',8,450,c,4);console.log('sau kéo, kho',await js(`JSON.parse(localStorage.lpFishState).food.algae`));
  // cá lớn xong: đặt 1 con còn 1,5s
- const near=JSON.parse(JSON.stringify(base));near.fish[0].pct=.998;near.fish[0].feedCount=2;await mo(near,390,844,1);await phim('phim-lonxong',6,500,{x:0,y:0,width:390,height:844,scale:1},6);
+ const near=JSON.parse(JSON.stringify(base));near.fish[0].pct=.998;near.fish[0].feedCount=2;near.fish[0].variant='gold';await mo(near,390,844,1);await phim('phim-lonxong',12,420,{x:0,y:0,width:390,height:844,scale:1},6);
  // mở hộp
  await js(`document.querySelector('[data-tab=shop]').click()`);await js(`Math.random=()=>.005;(()=>{const s=JSON.parse(localStorage.lpFishState)})()`);
- const few=JSON.parse(JSON.stringify(base));few.fish=few.fish.slice(0,3);await mo(few,390,844,1);await js(`document.querySelector('[data-tab=shop]').click();window.__r=Math.random;document.querySelector('[data-buy=koi]').click()`);await ng(600);await anh('14-hoimua');await js(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>/THẢ XUỐNG/.test(b.textContent));Math.random=()=>.005;b.click();setTimeout(()=>Math.random=window.__r,60)})()`);await phim('phim-mohop',12,560,{x:0,y:0,width:390,height:844,scale:1},6);
+ const few=JSON.parse(JSON.stringify(base));few.fish=few.fish.slice(0,3);await mo(few,390,844,1);await js(`document.querySelector('[data-tab=shop]').click();window.__r=Math.random;document.querySelector('[data-buy=koi]').click()`);await ng(600);await anh('14-hoimua');await js(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='MUA');Math.random=()=>.005;b.click();setTimeout(()=>Math.random=window.__r,60)})()`);await phim('phim-mohop',12,560,{x:0,y:0,width:390,height:844,scale:1},6);
 }
 if(P==='anhngu'){
  // mọi loài × màu × trạng thái (đói, đang lớn, lớn xong) rồi mở hết các bảng; chữ còn dấu tiếng Việt trên trang là HỎNG

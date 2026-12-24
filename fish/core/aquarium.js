@@ -461,9 +461,26 @@
   }
 
   // Cho ăn có tính phí theo đúng loại thức ăn của từng loài cá trong bể
-  function dropFood(st, food, x, time) {
-    var tank = st.tanks[st.activeTank];
-    if (!tank.owned || !foodById(food) || !(st.food[food] >= 1) ||
+  // Chia mồi trong kho cho mọi con đang đói ở mọi bể: bể đang mở trước. Mồi đã thả sẵn thì trừ ra.
+  function chiaMoi(st) {
+    var kho = Object.assign({}, st.food), chia = [], thieu = {};
+    var be = TANKS.map(function (t) { return t.id; }).sort(function (a, b) { return (b === st.activeTank) - (a === st.activeTank); });
+    be.forEach(function (id) {
+      if (!st.tanks[id] || !st.tanks[id].owned) return;
+      var san = {}; st.tanks[id].pellets.forEach(function (p) { san[p.food] = (san[p.food] || 0) + 1; });
+      fishInTank(st, id).forEach(function (f) {
+        var food = byId(f.speciesId).food;
+        if (!fishStage(f).hungry) return;
+        if (san[food] > 0) { san[food]--; return; }
+        if (kho[food] >= 1) { kho[food]--; chia.push({ tank: id, food: food }); }
+        else thieu[food] = (thieu[food] || 0) + 1;
+      });
+    });
+    return { chia: chia, thieu: thieu };
+  }
+  function dropFood(st, food, x, time, tankId) {
+    var tank = st.tanks[tankId || st.activeTank];
+    if (!tank || !tank.owned || !foodById(food) || !(st.food[food] >= 1) ||
         !Number.isFinite(x) || x < 0 || x > 1 || !Number.isFinite(time)) return false;
     tank.pellets.push({ food, x, time });
     st.food[food]--;
@@ -668,7 +685,7 @@
     buyTank: buyTank,
     buyFood: buyFood,
     buyFish: buyFish,
-    dropFood, eatPellet,
+    dropFood, eatPellet, chiaMoi,
     feedTank: feedTank,
     sellPrice: sellPrice,
     sellFish: sellFish,
