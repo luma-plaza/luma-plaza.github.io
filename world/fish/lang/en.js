@@ -284,7 +284,7 @@ LpLang.add({
 
   // fish/index.html
   "Về LUMA World": "Back to LUMA World",
-  "Vàng chung toàn Plaza (quý hiếm)": "Plaza-wide Gold (precious)",
+  "Vàng dùng chung mọi game (quý hiếm)": "Gold shared by every game (precious)",
   "Chọn hồ cá": "Choose pond",
   "Hồ cá LUMA Reef": "LUMA Reef pond",
   "Ngắm toàn hồ": "View whole pond",
@@ -309,8 +309,8 @@ LpLang.add({
   "Bong bóng": "Bubbles",
   "Ánh sáng chuyển động": "Moving light",
   "Nhãn trạng thái cá": "Fish status labels",
-  "Giảm chuyển động toàn Plaza": "Reduce motion (Plaza-wide)",
-  "Tài khoản và âm thanh Plaza ›": "Plaza account and sound ›",
+  "Giảm chuyển động ở mọi game": "Reduce motion in every game",
+  "Tài khoản và âm thanh ›": "Account and sound ›",
   "LUMA Reef — Trại Cá": "LUMA Reef — Fish Farm",
   // Đợt 2–6
   "Rắc thức ăn cho {0} cá đang đói": "Feed {0} hungry fish",
