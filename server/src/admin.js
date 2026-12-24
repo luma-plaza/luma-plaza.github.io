@@ -65,18 +65,19 @@ export async function handleCau(req, env) {
   return Response.json(nho.o, { headers: Object.assign({ 'Cache-Control': 'no-store' }, h) });
 }
 
-const MAY = ['ios', 'android', 'pc'], hits = new Map();             // địa chỉ mạng chỉ nằm trong bộ nhớ để chặn gửi dồn, không ghi vào kho
+const MAY = ['ios', 'android', 'pc'], hits = new Map();             // địa chỉ mạng đã băm, chỉ nằm trong bộ nhớ để chặn gửi dồn, không ghi vào kho
+const bam = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].slice(0, 8).map(x => x.toString(16).padStart(2, '0')).join('');
 export async function handleLoi(req, env) {
   const h = corsH(req, 'POST,OPTIONS'), xong = (st = 204) => new Response(null, { status: st, headers: h });
   if (req.method === 'OPTIONS') return xong();
   if (req.method !== 'POST') return xong(405);
   const raw = await req.text(); if (raw.length > 3000) return xong(413);
-  const ip = req.headers.get('CF-Connecting-IP') || '', t = Date.now(), a = (hits.get(ip) || []).filter(x => t - x < 60000);
+  const ip = await bam((req.headers.get('CF-Connecting-IP') || '') + ':' + (env.SESSION_KEY || '')), t = Date.now(), a = (hits.get(ip) || []).filter(x => t - x < 60000);
   if (a.length >= 10) return xong(429);
   if (hits.size > 2000) hits.clear(); a.push(t); hits.set(ip, a);
   let b; try { b = JSON.parse(raw) || {}; } catch (e) { return xong(400); }
   const g = b.g === 'plaza' || GAMES.includes(b.g) ? b.g : '', msg = str(b.msg, 240); if (!g || !msg) return xong(400);
-  const src = str(b.src, 160), k = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode([g, msg, src.replace(/\?v=[^:]*/, '')].join('|'))))].slice(0, 8).map(x => x.toString(16).padStart(2, '0')).join('');
+  const src = str(b.src, 160), k = await bam([g, msg, src.replace(/\?v=[^:]*/, '')].join('|'));
   await goiSo(env, 'loi', { k, g, msg, src, ver: str(b.ver, 20), may: MAY.includes(b.may) ? b.may : 'pc', m: /^[a-z0-9]{8,24}$/.test(b.m) ? b.m : '' });
   return xong();
 }
