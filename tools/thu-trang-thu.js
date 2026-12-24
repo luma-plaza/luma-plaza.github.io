@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 /* Kiểm trang thử trên mạng (docs/TRANG-THU.md): mở từng trang bằng Chrome thật, xem có gọi nhầm máy chủ THẬT không, có gọi được máy chủ thử không, lỗi mã, service worker.
    Chạy sau node tools/len-thu.js: node tools/thu-trang-thu.js [thư-mục-ảnh]  (~40 giây)
+   APP=world hoặc APP=card: mở trang riêng của app đó (tools/len-app.js).
    THAT=1: mở trang THẬT sau khi lên thật; chặn mọi lượt gọi máy chủ để không sinh "Khách" giả trong sổ người chơi. */
 const { spawn } = require('child_process'), fs = require('fs'), path = require('path'), cuaSo = require('./cua-so.js'), L = require('./len-chung.js');
-const THAT = process.env.THAT === '1', WEB = THAT ? L.THAT : L.THU, MC = THAT ? L.MC_THAT : L.MC_THU;
+const THAT = process.env.THAT === '1', APP = process.env.APP || '', WEB = APP ? require('./len-app.js').dc(APP, THAT) : THAT ? L.THAT : L.THU, MC = THAT ? L.MC_THAT : L.MC_THU;
 const ANH = process.argv[2], CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(fs.existsSync);
-const TRANG = ['index.html?lobby=2d', 'index.html?open=friends', 'sanh3d/index.html', 'pho/index.html', 'poker/index.html', 'blocks/index.html', 'blocks/index.html?dau=ABC234', 'fish/index.html', 'fish/ran.html', 'fish/vua.html', 'swim/index.html', 'bonbon/index.html', 'slice/index.html', 'roe/index.html', 'cai-dat.html', 'quan-tri/index.html'];
+const TRANG = APP === 'card' ? ['index.html', 'index.html?src=app', 'privacy.html'] : ['index.html?lobby=2d', 'index.html?open=friends', 'sanh3d/index.html', 'pho/index.html', 'poker/index.html', 'blocks/index.html', 'blocks/index.html?dau=ABC234', 'fish/index.html', 'fish/ran.html', 'fish/vua.html', 'swim/index.html', 'bonbon/index.html', 'slice/index.html', 'roe/index.html', 'cai-dat.html', 'quan-tri/index.html', 'fish/canh.html'].filter(x => APP !== 'world' || !/^poker/.test(x));
 let hong = 0, goiThu = 0; const gg = []; const ok = (d, t, x) => { if (!d) hong++; console.log((d ? 'ok   ' : 'HỎNG ') + t + (d ? '' : ' | ' + JSON.stringify(x))); };
 (async () => {
   const d = cuaSo.dir('lpthu-'), p = spawn(CHROME, [...cuaSo(0), '--mute-audio', '--remote-debugging-port=0', '--user-data-dir=' + d, '--no-first-run', 'about:blank'], { stdio: 'ignore' });

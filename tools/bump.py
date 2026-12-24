@@ -25,8 +25,10 @@ def htmls():
         ds[:] = [x for x in ds if x not in ('node_modules', '.git', '.claude', 'vendor', 'tools')]
         for f in fs:
             if f.endswith('.html'): yield os.path.relpath(os.path.join(d, f), ROOT).replace('\\', '/')
+thieu = []
 def bump_files(names):
     for name in names:
+        if not re.match(r'(world|card|chung)/', name.replace('\\', '/')): name = tep(name.replace('\\', '/'))      # nhận cả đường dẫn trên trang (kit/x.js) lẫn trong kho (chung/kit/x.js)
         base = os.path.basename(name)
         pat = re.compile(r'((?:(?:src|href)=|"(?:swim|slice)/[a-z-]+":)"[^"#?]*' + re.escape(base) + r')\?v=(\d+)"')
         pages = {h: rd(h) for h in htmls()}
@@ -36,7 +38,7 @@ def bump_files(names):
             for m in pat.finditer(s):
                 tgt = dich(h, m.group(1).split('"')[-1])
                 if tgt == name.replace('\\', '/'): hits.append((h, int(m.group(2))))
-        if not hits: print('! không thấy trang nào nạp', name, '(?v= chưa có?)'); continue
+        if not hits: print('! không thấy trang nào nạp', name, '(?v= chưa có?)'); thieu.append(name); continue
         nv = max(v for _, v in hits) + 1
         for h in {h for h, _ in hits}:
             s = pages[h]
@@ -62,3 +64,4 @@ if __name__ == '__main__':
     if '--build' in a: bump_build()
     if '--poker' in a: bump_poker()
     bump_files([x for x in a if not x.startswith('--')])
+    if thieu: sys.exit(1)
