@@ -1,0 +1,46 @@
+# PHỐ LUMA — thành phố ngoài khách sạn
+
+Ý tưởng của Sếp 24/12/2026: cả LUMA Plaza hiện có là một khách sạn; người chơi là một nhân vật đi lại trong phố, vào các tòa nhà để chơi. Bước vào khách sạn thì qua màn chờ đã có rồi tới Sảnh 3D.
+
+## Đã chốt với Sếp (24/12)
+- **Chỉ màn dọc**, không làm màn ngang.
+- Học Play Together và Roblox: cái tốt lấy và nâng cấp, cái không tốt bỏ.
+- Claude (Opus) điều hành; việc model nhỏ làm tốt thì giao phiên phụ.
+
+## Học gì từ hai game
+Tra cứu 24/12 bằng trang chính thức và một số đánh giá người chơi (ít, không đại diện). Không tìm được số liệu khoảng cách camera và cỡ quảng trường của họ: số của mình phải thử trên máy thật.
+
+| | Điều | Của mình |
+|---|---|---|
+| Lấy | Cần điều khiển hiện dưới ngón tay, màn dọc dùng vùng dưới (Roblox) | Kéo ở nửa dưới để đi, chạm để tự đi tới, kéo nửa trên để nhìn quanh |
+| Lấy | Vào trò chơi từ menu hoặc đi tới tận nơi (Play Together) | Nút cửa góc phải: vào thẳng khách sạn |
+| Lấy | Gợi ý đúng lúc, chỉ hiện một lần (Roblox) | Một dòng "Kéo để đi, chạm để tới", đi là tắt |
+| Nâng cấp | Mốc nhìn thấy từ chỗ xuất hiện | Khách sạn cuối trục phố; ra ngoài màn thì tên bám mép chỉ hướng |
+| Nâng cấp | Bản đồ | Phố ngắn chạy theo chiều sâu, đầu phố tới cửa 9,5 giây |
+| Nâng cấp | Quần áo | Ít món nhưng phối trọn bộ, mua bằng Vàng, xem trước khi mua |
+| Bỏ | Hộp quà may rủi, quảng cáo chen ngang, mua bán đồ giữa người chơi | Không làm |
+| Bỏ | Người lạ nhắn tự do | Người lạ chỉ có cử chỉ và câu chào có sẵn; nhắn riêng chỉ với bạn bè |
+
+## Hình
+Art Deco về đêm, lấy tranh `sanh3d/img/mat-tien.webp` làm chuẩn: tím than, vàng đồng, đỏ rượu. Nhân vật người lớn cách điệu. Biển hiệu dùng hình thay chữ.
+
+## Mã (`pho/`)
+- `core/di.js`: bản đồ `BAN`, va chạm, tìm đường, thềm; thuần logic. Kiểm `node pho/selftest.js`.
+- `game/nguoi.js`: nhân vật dựng bằng mã, `DANG` là các bộ dáng, cử chỉ `vay`, `cui`, `nhay`.
+- `game/canh.js`: con phố; `TRANH` là khung cửa khớp với màn chờ.
+- `game/pho.js`: ngón tay, camera, nhãn, khách dạo, tiếng, cảnh vào cửa.
+- `audio/`: làm bằng `tools/lam_tieng_pho.py`.
+- Cách đặt tranh ở `#cuaVao` phải giống `#loader` của `sanh3d/index.html`; sửa một bên thì sửa cả hai, rồi xem `khop-3d` và `khop-tranh`.
+- Kiểm hình và thao tác: `node tools/xem-pho.js <thư-mục-ảnh> [canh|nguoi|choi|do]`. Đo trên máy thật: `pho/index.html?fps`.
+
+## Lộ trình
+- **Đợt 0, bản thử: xong trên máy 24/12.** Phố, nhân vật, 6 bộ đồ, khách dạo, gác cổng, vào khách sạn. Đi tiếp khi Sếp thấy đi lại thích và điện thoại đạt từ 30 FPS.
+- **Đợt 1**: từ khách sạn ra phố và luật Back; tạo nhân vật; tiệm thời trang; bến câu là việc đầu tiên chơi được ngoài phố; tên trong Cài đặt.
+- **Đợt 2**: đi chung với bạn bè, mỗi phố tối đa 20 người, gửi vị trí 5 lần/giây, có mức tự tắt để không ăn hết phần miễn phí của máy chủ Card.
+- **Đợt 3**: nhà riêng, phố mới, sự kiện, theo số người chơi thật.
+
+## Chưa làm ở Đợt 0
+- Không trang nào dẫn tới phố, `sw.js` chưa có phố; mở bằng địa chỉ `pho/index.html`.
+- Chưa có đường từ khách sạn ra phố; chưa nối `kit/back.js`. Nút ‹ về sảnh.
+- Tiệm thời trang, bến câu, nhà: tới nơi chỉ báo "Sắp mở".
+- **Chờ Sếp quyết**: khách dạo hiện là máy và không ghi tên. Khi có người thật đi chung, em đề nghị phân biệt rõ máy và người.
