@@ -232,3 +232,10 @@ Hai phiên phụ của [REEF nâng cấp chọn game] đang sửa `fish.js`, `fi
 5. Bỏ "Cá cưng" ở kế hoạch phiên kia (mục 12).
 
 Giá đồ, tuổi thọ và mức giảm các chỉ số là số đề xuất, sẽ chỉnh sau mô phỏng ở Đợt 1.
+
+## Phụ lục: Đợt 1 đã làm tới đâu (24/12/2026, nhánh `be-canh`, chưa lên web)
+
+- Xong: màn `fish/canh.html` (`core/canh.js`, `game/canh.js`, `game/canh-ve.js`, `game/canh.css`, `lang/en-canh.js`): cho ăn, lau rêu, thay nước, đặt tên, đem cá về từ chính Bể Cảnh, thả sớm, chia tay, Sổ kỷ niệm. Lưu ở `lpCanhState`. Bể mẫu có nút tua giờ, không lưu gì: `fish/canh.html?mau=1`.
+- Kiểm: `node fish/selftest-canh.js`; `node tools/xem-canh.js <thư-mục-ảnh> man|tay|luu|nhip [rộngxcao] [vi|en]`.
+- Để lại lúc gộp với `reef-2`: mục Bể Cảnh ở cửa Reef; nút "Đem về Bể Cảnh" ở thẻ cá; đổi tên chỗ nuôi; các tệp `fish/canh.html`, `core/canh.js`, `game/canh*.{js,css}`, `lang/en-canh.js` vào danh sách của `sw.js`; tăng `?v=` cho `kit/back.js` và `kit/lang/en-chung.js` bằng `bump.py`; khai trong `thu-back.js`, `dem-nut-vang.js`; khớp số `?v=` của `ca3d.js`.
+- Chưa làm: xem bạn chơi (`LumaLive`) cho Bể Cảnh.

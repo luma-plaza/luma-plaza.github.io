@@ -652,6 +652,7 @@ LpLang.add({
   "VÀO ĐẤU": "JOIN",
   // nhiệm vụ Giữ Rạn
   "Vua Rạn": "Reef King",
+  "Bể Cảnh": "Showcase Tank",
   "Chơi 2 ván Vua Rạn ở LUMA REEF": "Play 2 rounds of Reef King in LUMA REEF",
   "Hạ Chúa vực, lên ngôi Vua Rạn ở LUMA REEF": "Beat the Abyss Lord and become Reef King in LUMA REEF",
   "Hạ Chúa vực ở Ngôi 2 trong LUMA REEF": "Beat the Abyss Lord on Throne 2 in LUMA REEF",

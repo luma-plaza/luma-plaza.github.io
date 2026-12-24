@@ -21,7 +21,7 @@ const KHU = {
   roe: { src: ['roe/index.html', 'roe/core/*.js', 'roe/game/*.js'], dict: 'roe/lang/en.js' },
   swim: { src: ['swim/index.html', 'swim/core/*.js', 'swim/game/*.js'], dict: 'swim/lang/en.js' },
   slice: { src: ['slice/index.html', 'slice/core/*.js', 'slice/game/*.js'], dict: 'slice/lang/en.js' },
-  reef: { src: ['fish/index.html', 'fish/ran.html', 'fish/vua.html', 'fish/core/*.js', 'fish/game/*.js'], dict: 'fish/lang/en.js' }
+  reef: { src: ['fish/index.html', 'fish/ran.html', 'fish/vua.html', 'fish/canh.html', 'fish/core/*.js', 'fish/game/*.js'], dict: 'fish/lang/en.js', kem: ['fish/lang/en-canh.js'] }
 };
 const BO = [/kit\/i18n\.js$/, /\/lang\//, /selftest/, /names\.js$/, /fish\/game\/(water|ca3d)\.js$/ /* mã shader */];
 
