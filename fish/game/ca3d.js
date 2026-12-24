@@ -15,6 +15,10 @@
     discus: {nhip: .72, bien: .40, song: 3.4, mem: .9, cheo: 1.6, lech: .46}, arowana: {nhip: .78, bien: 1.2, song: 6.6, mem: .9, cheo: .7, lech: .24}
   };
 
+  /* Cá cảnh theo tuổi, t = phần đời đã qua 0..1: Trẻ < .2, Sung sức < .65, Chín < .88, rồi Già. Bốn tuổi nối liền nhau, không nhảy bậc. */
+  const KHONG = {vay: 1, ruc: 1, tram: 0, bac: 0}, em = (a, b, x) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
+  const tuoi = t => ({co: .8 + .2 * em(.02, .3, t) + .25 * em(.55, .75, t), vay: .92 + .26 * em(.12, .45, t) + .1 * em(.6, .8, t), ruc: .92 + .34 * em(.12, .35, t) - .16 * em(.65, .8, t) - .35 * em(.86, 1, t), tram: .75 * em(.6, .78, t) * (1 - .6 * em(.86, 1, t)), bac: .9 * em(.84, .99, t), nhanh: 1.3 - .35 * em(.1, .4, t) - .25 * em(.6, .8, t) - .3 * em(.86, 1, t)});
+
   const VERT = `
 precision highp float;
 attribute vec3 aP;      // x dọc thân tính từ mũi (0) tới chót đuôi (1), y lên, z dày; đơn vị = chiều dài cá
@@ -26,6 +30,7 @@ uniform vec4 place;     // tâm (điểm ảnh), cỡ (điểm ảnh/chiều dà
 uniform vec4 pose;      // sin, cos góc ngóc đầu, sin góc nhìn từ trên, cao canvas
 uniform vec4 beat;      // pha vẫy, biên độ, pha vây ngực, xòe vây
 uniform vec4 form;      // bán kính mắt, mũi (uv x), y của miệng, độ mềm vây của loài
+uniform vec4 tuoi;      // vây dài, độ rực, độ trầm, độ bạc (cá cảnh theo tuổi)
 uniform vec4 life;      // lớn 0..1, há miệng, no bụng, z của cá
 varying vec2 uv; varying vec3 nor, loc; varying float kind, rim;
 void main(){
@@ -33,6 +38,7 @@ void main(){
   // cá con: thân ngắn, đầu to, vây nhỏ
   float body = smoothstep(.12,.42,p.x);
   if (aF.x > .5 && aF.x < 1.5) p.y *= mix(.86,1.,g);
+  if (aF.x > .5 && aF.x < 1.5) { p.y *= 1.+(tuoi.x-1.)*aF.w*1.2; p.x += smoothstep(.6,.8,p.x)*aF.w*(tuoi.x-1.)*.34; }
   p.y *= mix(mix(1.24,.90,body),1.,g);
   p.z *= mix(mix(1.26,.95,body),1.,g);
   p.x = p.x < .28 ? p.x*mix(1.16,1.,g) : .28*mix(1.16,1.,g)+(p.x-.28)*mix(.72,1.,g);
@@ -46,7 +52,7 @@ void main(){
   if (aF.x > 1.5) {
     float paddle = aF.x < 2.5 ? .55+.42*sin(beat.z-aF.y*7.) : .34+.16*sin(beat.z*.6+1.-aF.y*6.);
     paddle *= mix(.75,1.15,beat.w);
-    float d = aF.y;
+    float d = aF.y*tuoi.x;
     p.z += side*d*sin(paddle);
     p.y += d*.30*(1.-cos(paddle)) + d*.12*sin(beat.z-1.2);
     n = normalize(vec3(-.2,sin(paddle)*.8,side*cos(paddle)));
@@ -77,6 +83,7 @@ void main(){
   const FRAG = `
 precision highp float;
 uniform sampler2D img;
+uniform vec4 tuoi;
 uniform vec4 look;      // màu (0..4), lớn, đói, chớp sáng khi trưởng thành (0..1, <0 là tắt)
 uniform vec4 form;
 uniform vec3 tint, sun;   // màu theo giờ trong ngày, giống nước
@@ -127,6 +134,8 @@ void main(){
     vec3 cv = pal(n.x*.55+n.y*.40+uv.x*1.1+env.x*.05)*(.62+.80*lum);
     col = mix(col,cv,(than ? .50 : .42)*(1.-isEye)); col += cv*fr*.5; sp *= 1.6; glint *= 1.8;
   }
+  { float g0 = dot(col,vec3(.3,.55,.15)); col = max(vec3(0.),mix(vec3(g0),col,tuoi.y)); col = pow(col,vec3(1.+tuoi.z*.45));      // tuổi: rực, trầm, rồi bạc dần từ mép vây
+    col = mix(col,vec3(g0*.55+.42)*vec3(.93,.97,1.03),tuoi.w*(than ? .5*(1.-isEye) : .35+.65*rim)); }
   vec3 bong = v > 2.5 && v < 3.5 ? vec3(1.,.86,.5) : vec3(.92,1.,1.);
   vec3 o = col*mix(vec3(.26,.44,.56),vec3(1.12,1.10,1.04),pow(dif,1.25));
   if (!than) o = mix(o,col*vec3(.98,1.04,1.04),.45);          // vây mỏng, nắng xuyên qua
@@ -242,7 +251,7 @@ void main(){
     }
     function setup() {
       P = null; gl = gl || canvas.getContext('webgl', o); if (!gl || gl.isContextLost()) return false;
-      const a = prog(VERT, FRAG, ['bone', 'place', 'pose', 'beat', 'life', 'img', 'look', 'env', 'eye', 'form', 'tint', 'sun', 'lamp', 'ngoc']), b = prog(SV, SF, ['place', 'pose', 'env']); if (!a || !b) return false;
+      const a = prog(VERT, FRAG, ['bone', 'place', 'pose', 'beat', 'life', 'img', 'look', 'env', 'eye', 'form', 'tint', 'sun', 'lamp', 'ngoc', 'tuoi']), b = prog(SV, SF, ['place', 'pose', 'env']); if (!a || !b) return false;
       for (const k in geo) delete geo[k]; for (const k in tex) delete tex[k];
       Q = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, Q); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0]), gl.STATIC_DRAW);
       P = a.p; loc = a.l; sloc = b.l; sloc.p = b.p;
@@ -285,6 +294,7 @@ void main(){
           gl.uniform4fv(loc.bone, f.bones); gl.uniform4f(loc.place, f.x * k, f.y * k, f.px * k, W); gl.uniform4f(loc.pose, Math.sin(f.pitch), Math.cos(f.pitch), .20, Hh);
           gl.uniform4f(loc.beat, f.ph, f.amp, f.fin, clamp(1 - f.dull * .5 + f.joy, 0, 1.4)); gl.uniform4f(loc.life, f.grow, f.mouth, f.belly, f.z);
           gl.uniform4f(loc.look, VI[f.v] || 0, f.grow, f.dull, f.flash); gl.uniform4f(loc.env, e.time, e.light, 1 - f.z, f.alpha); gl.uniform4f(loc.eye, m.eye[0], m.eye[1], .44 * (1 - f.grow), e.rich ? 1 : 0);
+          { const u = f.tuoi || KHONG; gl.uniform4f(loc.tuoi, u.vay, u.ruc, u.tram, u.bac); }
           gl.uniform1f(loc.ngoc, f.glow || 0); gl.uniform4f(loc.form, m.form[0], m.form[1], m.form[2], (TINH[f.sp] || TINH.koi).mem);
           gl.depthMask(true); gl.drawElements(gl.TRIANGLES, m.nBody, gl.UNSIGNED_SHORT, 0);
           gl.depthMask(false); gl.drawElements(gl.TRIANGLES, m.n - m.nBody, gl.UNSIGNED_SHORT, m.nBody * 2); gl.depthMask(true);
@@ -311,5 +321,5 @@ void main(){
       R.draw([f], w, h, {time: 20 + (now - t0) / 1000, light: 1, rich: 1});
     })(t0);
   }
-  ReefFish.portrait = portrait; ReefFish.newFish = newFish; ReefFish.pose = pose; window.ReefFish = ReefFish;
+  ReefFish.portrait = portrait; ReefFish.newFish = newFish; ReefFish.pose = pose; ReefFish.mesh = mesh; ReefFish.TINH = TINH; ReefFish.tuoi = tuoi; window.ReefFish = ReefFish;
 })();

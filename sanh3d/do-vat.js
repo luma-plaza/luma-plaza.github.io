@@ -71,7 +71,7 @@ export function taoKho() {
 }
 
 /* ---------- chi tiết dùng lại ---------- */
-function sanHo(A, x, y, z, h, mau, mau2, rd) {
+export function sanHo(A, x, y, z, h, mau, mau2, rd) {
   const canh = (p, d, l, r, sau) => {
     const q = p.clone().addScaledVector(d, l), g = new THREE.CylinderGeometry(r * .72, r, l, 6).translate(0, l / 2, 0).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d)).translate(p.x, p.y, p.z); A('bong', g, mau, mau2);
     if (!sau) return A('bong', cau(r * 1.05, q.x, q.y, q.z, 6), mau2);
@@ -79,7 +79,7 @@ function sanHo(A, x, y, z, h, mau, mau2, rd) {
   };
   canh(V(x, y, z), V((rd() - .5) * .3, 1, (rd() - .5) * .3).normalize(), h * .4, h * .075, 2);
 }
-function daNgam(A, x, y, z, r, rd, mau = 0x4a4660) {
+export function daNgam(A, x, y, z, r, rd, mau = 0x4a4660) {
   const g = new THREE.IcosahedronGeometry(r, 1), p = g.attributes.position, h = {}; for (let i = 0; i < p.count; i++) { const k = [p.getX(i), p.getY(i), p.getZ(i)].map(v => v.toFixed(3)).join(); const s = h[k] || (h[k] = .75 + rd() * .5); p.setXYZ(i, p.getX(i) * s, p.getY(i) * s * .7, p.getZ(i) * s); }
   g.computeVertexNormals(); A('nham', g.translate(x, y, z), mau);
 }
