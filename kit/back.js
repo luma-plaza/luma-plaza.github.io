@@ -63,6 +63,7 @@
     ],
     poker: [
       ['#credits.on', '#credClose'],
+      ['#fbSheet.on', '#fbClose'],                                                                        // mở từ Cài đặt thì về lại Cài đặt
       ['.modal.on', off],
       ['.panel', function (el) { return tap('.px,#rStay,#onX,#onOk,#frClose,#pHome,#pLeave,#bLeave,#onBack', el); }],
       ['#meEdit,#prof,#checkin,#buyin', hide],

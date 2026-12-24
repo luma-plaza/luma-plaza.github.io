@@ -1,6 +1,6 @@
 # LUMA PLAZA — luật cho mọi phiên
 
-Siêu game **LUMA Plaza** màn hình dọc, phong cách người lớn 16+ sang trọng, web PWA + Android/iOS (Capacitor). Đọc `docs/THIET-KE.md` (đã chốt gì), `TRANG-THAI.md` (đang ở đâu).
+Kho mã của hai app màn hình dọc: **LUMA World** (13+, chỉ Vàng, không cờ bạc; tên cũ LUMA Plaza, nay LUMA Plaza chỉ còn là tên khách sạn trong thế giới đó) và **LUMA CARD** (18+, chỉ Chip, ở `poker/`, vào phải qua cửa hỏi tuổi `LumaTuoi.cong`). Sau này thêm game theo nhóm tuổi: `docs/KE-HOACH-LUMA-WORLD.md`. Web PWA + Android/iOS (Capacitor). Đọc `docs/THIET-KE.md` (đã chốt gì), `TRANG-THAI.md` (đang ở đâu).
 
 ## Cấu trúc 1 repo duy nhất
 

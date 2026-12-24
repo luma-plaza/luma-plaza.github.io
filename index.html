@@ -42,7 +42,7 @@ var tam=/[?&]tam=1/.test(q),chon=!tam&&/[?&](lobby=2d|srv=)/.test(q);if(tam)hist
 var two=tam||chon||(o?o==='2d':localStorage.getItem('lpSanh2d')==='1');
 if(!two){var c=document.createElement('canvas');two=!c.getContext('webgl2');}
 if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace('sanh3d/index.html'+(/[?&](open|chat)=/.test(q)?q:''));}else if(chon)s.setItem('lpSanh','2d');}catch(e){}})();</script>
-<script src="kit/back.js?v=18"></script>
+<script src="kit/back.js?v=19"></script>
 </head>
 <body class="v16">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">

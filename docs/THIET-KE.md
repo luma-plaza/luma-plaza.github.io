@@ -3,7 +3,7 @@
 Cập nhật 22/12/2026 (kế hoạch chi tiết các đợt tiếp theo: `KE-HOACH-NANG-CAP.md`).
 
 ## Một câu
-Siêu game màn hình dọc phong cách 16+ sang trọng — sảnh trung tâm nối nhiều game con (hiện có **LUMA CARD** (Poker), **LUMA BLOCKS** (xếp hình), **LUMA REEF** (nuôi cá), **LUMA SWIM** (bơi); Sảnh 3D là sảnh mặc định, Sảnh 2D vẫn dùng được), dùng chung **tài khoản Google**, **ví Vàng trên máy chủ**, đồ trang trí và hệ thống thiết kế.
+Siêu game màn hình dọc, sang trọng, 13+ (LUMA CARD là app riêng 18+) — sảnh trung tâm nối nhiều game con (hiện có **LUMA CARD** (Poker), **LUMA BLOCKS** (xếp hình), **LUMA REEF** (nuôi cá), **LUMA SWIM** (bơi); Sảnh 3D là sảnh mặc định, Sảnh 2D vẫn dùng được), dùng chung **tài khoản Google**, **ví Vàng trên máy chủ**, đồ trang trí và hệ thống thiết kế.
 
 ## Đã chốt ✔
 - ✔ Tên: **LUMA PLAZA** (dự án Google Cloud: `luma-plaza`).
@@ -13,7 +13,7 @@ Siêu game màn hình dọc phong cách 16+ sang trọng — sảnh trung tâm n
   - **Chip** (chỉ trong Poker): thắng thua trong ván bài, ném đồ, nhiệm vụ Poker. Đổi ngược thành Vàng mất 10%, trần 100 Vàng/ngày (Sếp chốt 23/12/2026).
   - Không nạp tiền thật, không đổi thưởng, không chuyển/tặng giữa người chơi.
 - ✔ **Ví máy chủ (`VAULT`)**: dùng chung Durable Object `VAULT` gắn `g:<sub>` của tài khoản Google. Trần thu nhập offline tạm: **100M chip / ngày** và **1.000 vàng / ngày**.
-- ✔ **Đồng bộ thiết kế**: dùng chung bảng màu OKLCH (`kit/kit.css`), phông `Be Vietnam Pro`, nút vàng lá/sơn mài, cảm giác app dọc 16+ chuyên nghiệp.
+- ✔ **Đồng bộ thiết kế**: dùng chung bảng màu OKLCH (`kit/kit.css`), phông `Be Vietnam Pro`, nút vàng lá/sơn mài, cảm giác app dọc chuyên nghiệp.
 
 ## Kiến trúc vỏ Plaza (M0 — đang dựng)
 1. **Sảnh trung tâm**: Sảnh 3D (`sanh3d/`) mặc định, Sảnh 2D (`index.html`); vào các game con LUMA CARD, BLOCKS, REEF, SWIM cùng Điểm danh, Bạn bè, Nhiệm vụ, Vòng quay, Kho Vàng, Cài đặt.
