@@ -14,3 +14,7 @@ Giao vào `nguon/codex-vua2-20261224/`. **Không sửa tệp nào ngoài thư m�
 Chi tiết rõ hơn nền xa nhưng không chói, để cá nhiều màu vẫn nổi. Chiếm tối đa 45% bề ngang.
 - `vach-1.png` rạn nông: đá sáng, san hô bàn, quạt biển hồng cam · `vach-2.png` rừng tảo: đá phủ rong lục, thân tảo cao bám đá · `vach-3.png` xác tàu: mạn thuyền gỗ mục, xương sườn tàu, lưới, neo gỉ · `vach-4.png` vực: đá đen tím, san hô phát sáng lam và tím, ống khói nhiệt
 - `day.png` 1536×512 alpha: đáy vực trải ngang, cát tối, đá, san hô phát sáng, xương cá lớn; mép trên lởm chởm trong suốt; hai mép trái phải nối liền nhau được
+
+## Nhóm C: mỏm đá đỡ rong (PNG alpha thật, 768×640)
+Mỗi tệp một mỏm đá đứng giữa khung, không chạm mép: mặt trên rộng khoảng 85% bề ngang, gồ ghề, hơi phẳng để rong mọc lên; thân thuôn nhọn dần xuống dưới như đỉnh một cột đá ngầm. Không vẽ rong cao, không cá, không bóng đổ, không quầng quanh viền. Độ sáng dịu hơn vách cùng tầng một chút.
+- `mom-1.png` đá ngà, san hô nhỏ hồng cam (khớp `vach-1.png`) · `mom-2.png` đá rêu lục (khớp `vach-2.png`) · `mom-3.png` đá xanh xám bám ván gỗ mục, dây lưới (khớp `vach-3.png`) · `mom-4.png` đá đen tím, tinh thể và san hô phát sáng nhỏ (khớp `vach-4.png`)

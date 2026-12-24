@@ -35,3 +35,10 @@ Không đổi máy chủ. Khung xem bạn chơi vẫn chạy. Lưu cũ `lpVuaSta
 - **Luật công bằng:** miệng cá dữ ở ngoài màn thì không lao; vừa lộ ra thì người chơi phải thấy ít nhất 0,4 giây rồi nó mới lao.
 - Phim ngắn (`canh` ở `vua.js`, `phim` ở `vua-ve.js`): hóa Vua 3,5 giây, hạ Chúa vực 3,4 giây, bị nuốt 1 giây; chạm để bỏ qua; giảm chuyển động và khung xem bạn chơi thì không chiếu.
 - Điểm vừa ăn gom thành một số trên đầu cá, không rải khắp màn.
+
+## 7. Đợt 3 đã làm: biển sống
+- Vách hai bên (`fish/vua/vach-1..4.webp`): lớp giữa nền và cá, bơi sang bên nào thì vách bên đó lộ ra, mỗi tầng một chất liệu. Đáy là `day.webp`.
+- Bụi rong mọc trên mỏm đá (`mom-1..4.webp`), chân đá tan vào nước, màu rong theo tầng (`MAU_TAO`). Lúc xếp chỗ, các bụi cố cách nhau 400 (thử tối đa 8 lần).
+- Màu nước (`MAU`) và hạt trôi riêng từng tầng; lần đầu tới một tầng thì hiện tên tầng.
+- Cân lại vì chỗ rong đổi: bất tử sau khi bị đớp 2,2 lên 2,7 giây. Đo 700 ván: thắng 8% / 75% / 100%, Vàng 3,04 / 6,05 / 7,00.
+- Chụp cả bốn tầng: `node tools/xem-vua.js <thư-mục-ảnh> bien 390x844`.
