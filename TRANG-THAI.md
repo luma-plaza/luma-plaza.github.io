@@ -11,7 +11,8 @@
   - Nhánh `chia-thu-muc` (cây `.claude/worktrees/world-het-card-1c5020`, commit `0544805`, tách từ `7275d15`): chia `world/`, `card/`, `chung/`. Chưa gộp, chưa lên mạng.
 - **Bản `lpz-v399` có gì**: tên, logo, biểu tượng LUMA World; World hết bài bạc, Sảnh 3D có mô hình phố thay bàn bài; hỏi năm sinh trước khi đăng nhập hoặc kết bạn; Card đứng riêng, có cửa 18 tuổi, nhiệm vụ và điểm danh riêng; World không còn xem bạn chơi Card. **Gồm cả nhánh `be-canh`**: Reef ba đợt và Bể Cảnh Đợt 0–2, và phố mới chặng 1 (chỉ hiện với `?moi`).
 - **Đã kiểm `v399`**: 36 bài node đạt; 58 kịch bản Back, tai thỏ, các bài trình duyệt chính đạt; trang thử khớp 1064 tệp. `thu-duong` có 3 báo sai nhỏ: Blocks "BẮT ĐẦU" và Tủ đồ (`master` cũng vậy), Ghi công của Card.
-- **Chưa kiểm `v399`**: điện thoại thật; đăng nhập Google; `thu-duong` cho swim, bonbon, slice, ran, vua; `server/test-online-dev.mjs` báo lỗi (mã 1) từ trước, chưa rõ lý do.
+- **Kiểm thêm `v399` (24/12)**: `server/test-online-dev.mjs` đạt 15/15, chạy 4 lần đều đạt; không bật máy chủ cổng 8787 thì bài này ra mã 1, nhiều khả năng đó là lỗi ghi lần trước. `thu-duong`: swim, bonbon, ran, vua không sai; slice báo 2 chỗ nhưng đúng luật (trong ván, Back là tạm dừng, Back nữa là chơi tiếp).
+- **Chưa kiểm `v399`**: điện thoại thật; đăng nhập Google.
 - **`chia-thu-muc`, theo báo cáo của phiên phụ, chưa ai soát lại mã**: 25 bộ bài node, bài hai app, bài chuyển dữ liệu và một số bài trình duyệt đạt; `dem-nut-vang` (`card-vang`) và `thu-duong` (`plaza-ho-so`, `be`, `card-su-kien`) hỏng, phiên đó nói bản gốc cũng hỏng vậy. Chưa chạy: `thu-back`, `thu-tai-tho`, `thu-xem`, `thu-card-2`, `thu-card-3`, bài chơi online.
 - **Chờ Sếp**:
   - Chơi thử `lpz-v399`: cửa 18 tuổi và ví ở Card, hỏi năm sinh, Sảnh 3D, Reef và Bể Cảnh, nút Back. Ổn thì nói "lên thật lpz-v399".
