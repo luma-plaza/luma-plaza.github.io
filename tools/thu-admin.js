@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /* Thử trang quản trị bằng Chrome thật với máy chủ thật chạy trên máy (wrangler dev cổng 8787, dữ liệu tạm): người chơi vào sảnh, admin thấy, tặng Vàng, đổi tên, gửi thông báo, đóng game,
    Tổng quan, báo lỗi tự động trong Hộp thư, phiên quá 30 ngày, đủ 5 mục ở 3 cỡ màn. Trước đó so khuôn dữ liệu mẫu (mau-quan-tri.js) với máy chủ.
-   Chạy: node tools/thu-admin.js [thư-mục-ảnh]. Cổng 8787 đang bận thì đợi. Chỉ so khuôn (không cần trình duyệt): node tools/thu-admin.js --mau */
+   Chạy: node tools/thu-admin.js [thư-mục-ảnh | -] [1|2]. Không ghi phần thì chạy cả hai cùng lúc (cổng 8787 và 8797; bận thì đợi). Phần 2: trả lời góp ý, hẹn giờ, quà nhiều người, rank. Chỉ so khuôn (không cần trình duyệt): node tools/thu-admin.js --mau */
 const { spawn, execSync } = require('child_process'), fs = require('fs'), path = require('path'), http = require('http'), crypto = require('crypto');
-const GOC = path.join(__dirname, '..'), CHI_MAU = process.argv[2] === '--mau', OUT = CHI_MAU ? '' : process.argv[2], cuaSo = require('./cua-so.js'), CONG = 11300 + Math.floor(Math.random() * 400), nghi = ms => new Promise(r => setTimeout(r, ms)), KEY = 'khoa-thu-admin', API = 'http://127.0.0.1:8787';
+const GOC = path.join(__dirname, '..'), CHI_MAU = process.argv[2] === '--mau', OUT = CHI_MAU || process.argv[2] === '-' ? '' : process.argv[2], PHAN = process.argv[3] || '', CONG_MC = PHAN === '2' ? 8797 : 8787, cuaSo = require('./cua-so.js'), CONG = 11300 + Math.floor(Math.random() * 400), nghi = ms => new Promise(r => setTimeout(r, ms)), KEY = 'khoa-thu-admin', API = 'http://127.0.0.1:' + CONG_MC;
 const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(fs.existsSync);
 const KIEU = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', png: 'image/png', svg: 'image/svg+xml', woff2: 'font/woff2' };
 let hong = 0; const ok = (d, t, x) => { if (!d) hong++; console.log((d ? 'ok   ' : 'HỎNG ') + t + (d || x === undefined ? '' : ' | ' + JSON.stringify(x))); };
@@ -18,13 +18,13 @@ async function soKhuon() {
   const loi = (k, ver) => so.loi({ k, g: 'slice', ver, msg: 'TypeError: x', src: '/a.js:1', may: 'ios', m: 'maythu0001' });
   await loi('a', 'v1'); await so.loiXong('a', true); await loi('a', 'v2'); await loi('b', 'v1'); await so.loiXong('b', true);
   await so.dat({ tb: { i: 'x', x: 'tin', het: T + NGAY } }); await so.dat({ dong: 'roe', x: 'sửa' }); await so.nhatKy('tb', 'tin'); await so.nhatKy('qua', '1 Vàng', 'AAAAAAAA');
-  for (const msg of ['một', 'hai']) await goi('', { who: 'w', msg, contact: '', ver: 'v', plat: 'web' });
-  const k = (await goi(''))[0].k; await goi('done', { k, on: true });
+  for (const msg of ['một', 'hai']) await goi('', { who: 'w', msg, contact: '', ver: 'v', plat: 'web', ...(msg === 'hai' ? { c: 'AAAAAAAA', name: 'A' } : {}) });
+  const k = (await goi(''))[0].k; await goi('done', { k, on: true }); await goi('tl', { k, tl: { i: 'gy-1', x: 'a', g: 1, t: T } });
   const that = Object.assign(await so.xem(), { gy: await goi('') });
   const w = {}; require('vm').runInNewContext(fs.readFileSync(path.join(__dirname, 'mau-quan-tri.js'), 'utf8'), { window: w });
   const mau = JSON.parse(JSON.stringify(w.MAU_QT(30))), trong = w.MAU_QT(0);
   const LOAI = {
-    'gốc': d => [d], 'ng': d => d.ng, 'ngay': d => d.ngay, 'ngay.g': d => d.ngay.flatMap(x => Object.values(x.g)), 'ql': d => d.ql, 'loi': d => d.loi, 'gy': d => d.gy,
+    'gốc': d => [d], 'ng': d => d.ng, 'ngay': d => d.ngay, 'ngay.g': d => d.ngay.flatMap(x => Object.values(x.g)), 'ql': d => d.ql, 'loi': d => d.loi, 'gy': d => d.gy, 'gy.tl': d => d.gy.flatMap(x => x.tl || []),
     'cfg': d => [d.cfg], 'cfg.tb': d => d.cfg.tb ? [d.cfg.tb] : [], 'cfg.dong': d => Object.values(d.cfg.dong), 'log': d => d.log
   };
   const kieu = v => v === null ? null : Array.isArray(v) ? 'mảng' : typeof v;
@@ -40,12 +40,28 @@ async function soKhuon() {
   ok(m.ng.some(p => p.name.length === 18) && m.ng.some(p => p.s.length === 28) && m.ng.some(p => !Object.keys(p.tg).length) && m.ngay.every(x => (homNay - Date.parse(x.d)) / NGAY !== 4) && m.loi.some(x => x.msg.length === 240) && m.gy.some(x => x.msg.length === 1500), 'mẫu có đủ trường hợp khó');
 }
 
+// ---- phần 2: trả lời góp ý (Đợt 2) ----
+async function phan2({ A, B, mucDen, vang }) {
+    await A.mo('quan-tri/index.html'); await A.doi(`!document.getElementById('dau').hidden`, 'admin vào được'); await B.mo('index.html?lobby=2d'); await B.doi(`!!(JSON.parse(localStorage.lpMe||'{}').c)`, 'người chơi vào sảnh, có mã'); await nghi(1500);
+    // trả lời góp ý: người chơi gửi từ bảng Góp ý ở sảnh, admin trả lời kèm Vàng, người đó thấy ở sảnh 2D; thư thứ hai không Vàng thấy ở Sảnh 3D
+    await B.mo('index.html?lobby=2d&open=feedback'); await B.doi(`!document.getElementById('fbOvl').hidden`, 'mở bảng Góp ý'); await B.js(`document.getElementById('fbMsg').value='Cho em hỏi <b>màn 12</b> qua sao ạ'`); await B.bam(`document.getElementById('fbSend')`); await B.doi(`document.getElementById('fbMsg').value===''`, 'người chơi gửi góp ý');
+    const traLoi = async (chu, so) => { await mucDen('hopthu'); await A.bam(`document.querySelector('[data-v=hop][data-n=gopy]')`); await A.bam(`document.getElementById('taiLai')`); await A.doi(`[...document.querySelectorAll('.gy')].some(x=>/màn 12/.test(x.innerText)&&x.querySelector('[data-v=form]'))`, 'góp ý kèm tên, có nút trả lời'); await A.bam(`[...document.querySelectorAll('.gy')].find(x=>/màn 12/.test(x.innerText)).querySelector('[data-v=form]')`); await A.js(`document.getElementById('fx').value=${JSON.stringify(chu)};document.getElementById('fg').value='${so}'`); await A.anh('14-tra-loi' + (so || '')); await A.bam(`document.querySelector('[data-v=traloi]')`); await A.doi(`[...document.querySelectorAll('.gy .tl')].some(x=>x.innerText.includes(${JSON.stringify(chu)}))`, 'câu trả lời nằm dưới góp ý'); };
+    await traLoi('Bắn đổi màu trước nhé <i>!</i>', '20'); const v4 = await vang(); await B.mo('index.html?lobby=2d'); await B.doi(`!!document.getElementById('cauThu')`, 'người góp ý thấy câu trả lời ở sảnh', 45);
+    ok(/Bắn đổi màu trước nhé i!\/i/.test(await B.js(`document.getElementById('cauThu').innerText`)) && /màn 12/.test(await B.js(`document.getElementById('cauThu').innerText`)) && await vang() === v4, 'thư hiện đúng chữ (bỏ dấu thẻ như tin nhắn), chưa bấm thì chưa cộng'); for (const [r, c] of [[360, 640], [412, 915], [390, 844]]) { await B.co(r, c); await nghi(200); await B.anh('15-thu-' + r); }
+    await B.bam(`document.querySelector('#cauThu button')`); await nghi(1500); ok(await vang() === v4 + 20 && !await B.js(`!!document.getElementById('cauThu')`), 'bấm nhận: cộng đúng 20 Vàng', [v4, await vang()]); await B.mo('index.html?lobby=2d'); await nghi(4000); ok(await vang() === v4 + 20 && !await B.js(`!!document.getElementById('cauThu')`), 'mở lại không hiện, không cộng nữa');
+    await traLoi('Chúc bạn chơi vui', ''); await B.mo('sanh3d/index.html'); await B.doi(`!!document.getElementById('cauThu')`, 'Sảnh 3D: thấy câu trả lời', 60); await B.anh('16-thu-3d'); await B.bam(`document.querySelector('#cauThu button')`); await nghi(1500); ok(await vang() === v4 + 20, 'thư không kèm Vàng: ví giữ nguyên');
+}
+
 (async () => {
-  await soKhuon();
+  if (!CHI_MAU && !PHAN) {                                          // không chọn phần: chạy cả hai cùng lúc, mỗi phần một máy chủ riêng
+    const ma = await Promise.all(['1', '2'].map(k => new Promise(r => { let x = ''; const p = spawn(process.execPath, [__filename, OUT || '-', k], { stdio: 'pipe' }); p.stdout.on('data', d => x += d); p.stderr.on('data', d => x += d); p.on('close', m => { console.log('== phần ' + k + '\n' + x.trim()); r(m); }); })));
+    process.exit(ma.some(Boolean) ? 1 : 0);
+  }
+  if (PHAN !== '2') await soKhuon();
   if (CHI_MAU) { console.log(hong ? 'HỎNG ' + hong : 'ĐẠT'); process.exit(hong ? 1 : 0); }
-  for (let i = 0; ; i++) { try { await fetch(API, { signal: AbortSignal.timeout(3000) }); } catch (e) { if (e.name !== 'TimeoutError') break; } if (i === 0) console.log('Cổng 8787 đang có máy chủ khác, đợi nó trống…'); if (i > 120) { console.log('HỎNG cổng 8787 bận quá 10 phút'); process.exit(1); } await nghi(5000); }
-  const w = spawn('npx', ['wrangler', 'dev', '--port', '8787', '--var', 'SESSION_KEY:' + KEY, '--var', 'ADMIN_SUBS:12345', '--var', 'CAU_MS:300', '--persist-to', '"' + cuaSo.dir('lpadm-') + '"'], { cwd: path.join(GOC, 'server'), shell: true, stdio: 'pipe' }); let log = ''; w.stdout.on('data', d => log += d); w.stderr.on('data', d => log += d);
-  const sv = http.createServer((q, r) => { let p = path.join(GOC, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': KIEU[p.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); }).listen(CONG, '127.0.0.1');
+  for (let i = 0; ; i++) { try { await fetch(API, { signal: AbortSignal.timeout(3000) }); } catch (e) { if (e.name !== 'TimeoutError') break; } if (i === 0) console.log('Cổng ' + CONG_MC + ' đang có máy chủ khác, đợi nó trống…'); if (i > 120) { console.log('HỎNG cổng ' + CONG_MC + ' bận quá 10 phút'); process.exit(1); } await nghi(5000); }
+  const w = spawn('npx', ['wrangler', 'dev', '--port', String(CONG_MC), '--inspector-port', String(CONG_MC + 1000), '--var', 'SESSION_KEY:' + KEY, '--var', 'ADMIN_SUBS:12345', '--var', 'CAU_MS:300', '--persist-to', '"' + cuaSo.dir('lpadm-') + '"'], { cwd: path.join(GOC, 'server'), shell: true, stdio: 'pipe' }); let log = ''; w.stdout.on('data', d => log += d); w.stderr.on('data', d => log += d);
+  const sv = http.createServer((q, r) => { let p = path.join(GOC, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(GOC) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': KIEU[p.split('.').pop()] || 'application/octet-stream' }); if (PHAN === '2' && p.endsWith('.js')) return r.end(fs.readFileSync(p, 'utf8').replaceAll('127.0.0.1:8787', '127.0.0.1:' + CONG_MC)); fs.createReadStream(p).pipe(r); }).listen(CONG, '127.0.0.1');
   const ch = [];
   async function may(n, truoc) {                                   // một người = một Chrome riêng
     const d = cuaSo.dir('lpadm-c'), p = spawn(CHROME, [...cuaSo(n), '--mute-audio', '--remote-debugging-port=0', '--user-data-dir=' + d, '--no-first-run', 'about:blank'], { stdio: 'ignore' }); ch.push(p);
@@ -65,6 +81,8 @@ async function soKhuon() {
   try {
     for (let i = 0; i < 120; i++) { try { if ((await fetch(API)).ok) break; } catch (e) {} await nghi(500); }
     const A = await may(0, `localStorage.lpAdm=localStorage.lpAdm||'${JSON.stringify({ token: phien('12345'), exp: Date.now() + 180 * 864e5 })}'`), B = await may(1, `localStorage.lpName=localStorage.lpName||'<i>Nam</i>'`);
+    const mucDen = m => A.bam(`document.querySelector('#muc [data-m=${m}]')`), vang = () => B.js(`JSON.parse(localStorage.lpSharedWallet).gold`);
+    if (PHAN === '2') { await phan2({ A, B, mucDen, vang, may, w }); throw 'xong'; }
     await fetch(API + '/feedback', { method: 'POST', body: JSON.stringify({ msg: 'Slice hay quá <b>!</b>', ver: 'thử', plat: 'web' }) });
     await A.mo('quan-tri/index.html'); await A.doi(`!document.getElementById('dau').hidden`, 'admin vào được'); await A.anh('0-trong');
     await B.mo('index.html?lobby=2d'); await B.doi(`!!(JSON.parse(localStorage.lpMe||'{}').c)`, 'người chơi vào sảnh, có mã'); await nghi(1500);
@@ -72,7 +90,6 @@ async function soKhuon() {
     const nguoi = async (name, g, gs) => { const k = crypto.randomBytes(12).toString('hex'), r = await (await fetch(API + '/p', { method: 'POST', body: JSON.stringify({ a: 'hello', k, name, lv: 4, g, gs, s: { gd: 125, pc: 48000 } }) })).json(); return { k, c: r.code }; };
     await nguoi('Hà', 'slice', 'Vô tận'); await nguoi('Người chơi tên dài', 'blocks', 'Thử thách ngày');
     // Tổng quan: việc cần xem
-    const mucDen = m => A.bam(`document.querySelector('#muc [data-m=${m}]')`);
     await A.bam(`document.getElementById('taiLai')`); await A.doi(`/1 góp ý chưa xử lý/.test(document.getElementById('ruot').innerText)&&!!document.querySelector('#muc [data-m=tong][aria-current]')`, 'Tổng quan hiện việc cần xem (góp ý)');
     ok(!await A.js(`/lỗi trong game/.test(document.getElementById('ruot').innerText)`), 'chơi bình thường chưa có lỗi nào được báo', await A.js(`document.getElementById('ruot').innerText.slice(0,300)`));
     // báo lỗi gửi thẳng tới POST /loi: 5 lần từ 3 máy phải gộp một dòng
@@ -90,7 +107,7 @@ async function soKhuon() {
     ok(!await A.js(`document.querySelector('#ruot i:not(.cham)')`), 'tên có thẻ HTML hiện nguyên chữ'); await A.anh('1-nguoi');
     await A.bam(`[...document.querySelectorAll('.hang')].find(x=>/Nam/.test(x.innerText))`); await A.anh('2-ho-so');
     // tặng Vàng
-    const vang = () => B.js(`JSON.parse(localStorage.lpSharedWallet).gold`), v0 = await vang();
+    const v0 = await vang();
     await A.bam(`document.querySelector('[data-f=qua]')`); await A.js(`document.getElementById('fg').value='50';document.getElementById('fx').value='Cảm ơn đã chơi thử'`); await A.anh('3-tang'); await A.bam(`document.querySelector('[data-v=qua]')`); await A.doi(`/Quà chưa nhận/.test(document.body.innerText)`, 'admin thấy quà đang chờ nhận');
     await B.doi(`!!document.querySelector('.lkRw')`, 'người chơi thấy màn nhận quà', 45); await nghi(1100); await B.anh('4-nhan-qua'); ok(await vang() === v0 + 50, 'cộng đúng 50 Vàng', [v0, await vang()]);
     await B.mo('index.html?lobby=2d'); await nghi(4000); ok(await vang() === v0 + 50, 'mở lại không cộng lần hai', await vang());
@@ -117,9 +134,9 @@ async function soKhuon() {
     const me = JSON.parse(await B.js(`localStorage.lpMe`)); await fetch(API + '/admin', { method: 'POST', headers: { Authorization: 'Bearer ' + phien('12345') }, body: JSON.stringify({ a: 'qua', c: me.c, g: 7, x: 'Quà ở sảnh 3D' }) }); const v3 = await vang(); await B.mo('sanh3d/index.html');
     await B.doi(`!!document.querySelector('.lkRw')`, 'Sảnh 3D: hiện màn nhận quà', 60); await nghi(1200); await B.anh('9-qua-3d'); ok(await vang() === v3 + 7, 'Sảnh 3D: cộng đúng Vàng', [v3, await vang()]);
     // góp ý, game, nút, ba cỡ màn
-    await mucDen('hopthu'); await A.bam(`document.querySelector('[data-v=hop][data-n=gopy]')`); ok(/Slice hay quá <b>!<\/b>/.test(await A.js(`document.body.innerText`)), 'đọc góp ý, thẻ HTML hiện nguyên chữ'); await A.anh('10-gop-y'); await A.bam(`document.querySelector('[data-v=gopy]')`); await A.doi(`!!document.querySelector('.gy.xong')`, 'đánh dấu đã xử lý');
+    await mucDen('hopthu'); await A.bam(`document.querySelector('[data-v=hop][data-n=gopy]')`); ok(/Slice hay quá <b>!<\/b>/.test(await A.js(`document.body.innerText`)), 'đọc góp ý, thẻ HTML hiện nguyên chữ'); await A.anh('10-gop-y'); await A.bam(`[...document.querySelectorAll('.gy')].find(x=>/Slice hay/.test(x.innerText)).querySelector('[data-v=gopy]')`); await A.doi(`[...document.querySelectorAll('.gy.xong')].some(x=>/Slice hay/.test(x.innerText))`, 'đánh dấu đã xử lý');
     await mucDen('game'); await A.anh('11-game');
-  } catch (e) { ok(false, 'bài thử dừng', e.message); if (!log.includes('Ready')) console.log(log.slice(-1500)); }
+  } catch (e) { if (e !== 'xong') ok(false, 'bài thử dừng', e.message); if (!log.includes('Ready')) console.log(log.slice(-1500)); }
   ch.forEach(p => p.kill()); sv.close(); try { execSync('taskkill /T /F /PID ' + w.pid, { stdio: 'ignore' }); } catch (e) { w.kill(); }
   console.log(hong ? 'HỎNG ' + hong : 'ĐẠT'); setTimeout(() => process.exit(hong ? 1 : 0), 400);
 })();

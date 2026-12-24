@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const Q = window.QT, { S, DEV, TEN, GAME, esc, gio, lam, bao, $ } = Q, DUONG = { reef: 'fish' };
-  const VIEC = { qua: 'Tặng', ten: 'Đổi tên', khoa: 'Khóa', mokhoa: 'Mở khóa', tb: 'Gửi thông báo', gotb: 'Gỡ thông báo', dong: 'Đóng', mo: 'Mở lại' };
+  const VIEC = { qua: 'Tặng', ten: 'Đổi tên', khoa: 'Khóa', mokhoa: 'Mở khóa', tb: 'Gửi thông báo', gotb: 'Gỡ thông báo', dong: 'Đóng', mo: 'Mở lại', traloi: 'Trả lời góp ý' };
   Q.man.dat = () => {
     const D = Q.D, b = D.cfg.tb && D.cfg.tb.het > D.now ? D.cfg.tb : null, dong = D.cfg.dong;
     return `<h2>Thông báo</h2>${S.form === 'tb' ? `<label>Lời nhắn, mỗi người thấy một lần ở sảnh<textarea id="fx" maxlength="200"></textarea></label><div class="chon" id="fn">${[1, 3, 7].map(n => `<button type="button" data-v="ngay" data-n="${n}" aria-pressed="${n === 1}">${n} ngày</button>`).join('')}</div><button type="button" class="chinh" data-v="guitb">Gửi tới mọi người</button><button type="button" data-v="huy">Thôi</button>`

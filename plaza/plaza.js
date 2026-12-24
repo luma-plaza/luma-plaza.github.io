@@ -337,7 +337,7 @@
       if (r && r.gone && a !== 'hello') { delete frMe.c; ls.set(K_ME, JSON.stringify(frMe)); return frCall('hello', Object.assign({ room: null }, myProf())); }
       if (r && r.code) {
         if (frMe.c !== r.code) { frMe.c = r.code; ls.set(K_ME, JSON.stringify(frMe)); }
-        if (r.qua || r.doiTen) nhanQuanTri(r);
+        if (r.qua || r.doiTen || r.thu) nhanQuanTri(r);
         frData = r; if (LQ && Array.isArray(r.friends)) LQ.friends(localStorage, r.friends.length); paintFriendsBadge();
         if (!$('friendsOvl').hidden) paintFriendsList();
         if (!$('boardOvl').hidden) paintBoard();
@@ -350,14 +350,26 @@
     }
     return run();
   }
+  function congQua(g) { st.gold = (st.gold || 0) + g; saveSt(); paint(); syncGoldDelta(g); }
+  // thư trả lời góp ý: mỗi lần hiện một thư ở sảnh, bấm nút mới ghi đã đọc và cộng Vàng kèm. Đang ở trong game thì để dành (LumaThu chỉ có ở sảnh)
+  let thuMo = false;
+  function nhanThu(ds) {
+    let W = window; try { if (EMBED) W = window.top; } catch (e) {} if (thuMo || !W.LumaThu) return;
+    const da = lsJ('lpQua') || [], q = ds.find(x => x.i && !da.includes(x.i)); if (!q) { frCall('thuok', { ids: ds.map(x => x.i) }); return; }
+    thuMo = W.LumaThu.show(q, () => {
+      thuMo = false; const da = lsJ('lpQua') || [];
+      if (!da.includes(q.i)) { ls.set('lpQua', JSON.stringify(da.concat(q.i).slice(-60))); if (q.g > 0) { syncSharedWallet(); congQua(Math.floor(q.g)); if (W.LumaReward) W.LumaReward.show({ title: 'Quà từ LUMA Lab', name: 'Cảm ơn góp ý của bạn', gold: q.g }); } }
+      frCall('thuok', { ids: [q.i] });
+    });
+  }
   // quà và tên do người quản trị đặt (server/src/admin.js). Ghi mã quà đã nhận trước khi cộng: hai tab cùng mở, hay rớt mạng lúc báo lại, cũng chỉ cộng một lần
   function nhanQuanTri(r) {
     const d = r.doiTen; if (d && heroName().replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 18) === d.cu) { ls.set('lpName', d.n); paint(); toast('Tên của bạn đã được quản trị viên đổi.'); }
-    if (!r.qua || document.hidden) return;
-    const da = lsJ('lpQua') || [], moi = r.qua.filter(q => !da.includes(q.i) && q.g > 0);
+    if (document.hidden) return; if (r.thu) nhanThu(r.thu); if (!r.qua) return;
+    const da = lsJ('lpQua') || [], moi = r.qua.filter(q => q.i && !da.includes(q.i) && q.g > 0);          // không có mã thì không cộng: không nhớ được là đã nhận, sẽ cộng mãi
     if (moi.length) {
       ls.set('lpQua', JSON.stringify(da.concat(moi.map(q => q.i)).slice(-60))); syncSharedWallet();
-      const g = moi.reduce((a, q) => a + Math.floor(q.g), 0); st.gold = (st.gold || 0) + g; saveSt(); paint(); syncGoldDelta(g);
+      congQua(moi.reduce((a, q) => a + Math.floor(q.g), 0));
       let W = window; try { if (EMBED && window.top.LumaReward) W = window.top; } catch (e) {}
       moi.forEach(q => W.LumaReward && W.LumaReward.show({ title: 'Quà từ LUMA Lab', name: q.x || 'Tặng bạn', gold: q.g }));
     }
@@ -1487,7 +1499,7 @@
       const r = await fetch(apiBase() + '/feedback', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ msg, contact: $('fbWho').value.trim(), ver: 'plaza ' + $('lpVer').textContent.trim(), plat: /iPhone|iPad|iPod/.test(navigator.userAgent) ? 'ios-web' : 'web' })
+        body: JSON.stringify({ msg, contact: $('fbWho').value.trim(), ver: 'plaza ' + $('lpVer').textContent.trim(), plat: /iPhone|iPad|iPod/.test(navigator.userAgent) ? 'ios-web' : 'web', ...(frOff() ? {} : { c: (lsJ(K_ME) || {}).c, k: (lsJ(K_ME) || {}).k }) })
       });
       if (r.status === 429) toast('Bạn đã gửi nhiều góp ý, nghỉ một lát rồi gửi tiếp nhé.');
       else if (!r.ok) throw new Error(r.status);

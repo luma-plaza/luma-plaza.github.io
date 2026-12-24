@@ -17,6 +17,7 @@
       '#cauTin button{flex:none;width:44px;height:44px;margin-top:-6px;padding:0;border:0;background:none!important;box-shadow:none!important;color:#ffe28a;font-size:22px;cursor:pointer}' +
       '#cauDong{position:fixed;inset:0;z-index:2147482980;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;box-sizing:border-box;padding:24px 28px;text-align:center;background:#070c18}#cauDong h2{margin:0;font:800 22px/1.3 "Be Vietnam Pro",sans-serif;color:#fff3d6}#cauDong p{max-width:320px;margin:0;font:600 15px/1.5 "Be Vietnam Pro",sans-serif;color:#b9c7da;overflow-wrap:anywhere}' +
       '#cauDong button{min-width:180px;min-height:50px;margin-top:14px;padding:0 24px;border:0;border-radius:25px;background:linear-gradient(180deg,#ffe9a8,#e9ad3c);color:#3a2205;font:800 16px/1 "Be Vietnam Pro",sans-serif;cursor:pointer}';
+    s.textContent += '#cauThu{position:fixed;inset:0;z-index:2147482985;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;box-sizing:border-box;padding:calc(24px + env(safe-area-inset-top,0px)) 28px calc(24px + env(safe-area-inset-bottom,0px));text-align:center;background:#070c18}#cauThu h2{margin:0;font:800 22px/1.3 "Be Vietnam Pro",sans-serif;color:#ffe39a}#cauThu .k{max-width:360px;max-height:56vh;overflow-y:auto;overscroll-behavior:contain}#cauThu small{display:block;margin-bottom:12px;font:400 14px/1.45 "Be Vietnam Pro",sans-serif;color:#a3b0c8;overflow-wrap:anywhere}#cauThu p{margin:0;font:600 17px/1.5 "Be Vietnam Pro",sans-serif;color:#fff3d6;white-space:pre-line;overflow-wrap:anywhere}#cauThu button{flex:none;min-width:200px;min-height:50px;margin-top:8px;padding:0 24px;border:0;border-radius:25px;background:linear-gradient(180deg,#ffe9a8,#e9ad3c)!important;color:#3a2205!important;text-shadow:none!important;font:800 16px/1 "Be Vietnam Pro",sans-serif;cursor:pointer}';
     document.head.appendChild(s);
   }
   function tin(b) {
@@ -33,6 +34,17 @@
     dispatchEvent(new CustomEvent('lumabang', { detail: true }));
     document.querySelectorAll('audio').forEach(function (a) { a.pause(); });
   }
+  /* thư trả lời góp ý, chỉ ở sảnh (plaza.js gọi, kể cả từ bảng nhúng trong Sảnh 3D): LumaThu.show({x, g Vàng kèm, tr trích góp ý}, xong). Đọc xong bấm nút mới tính là đã nhận */
+  function thu(o, xong) {
+    css(); if (document.getElementById('cauThu')) return false;
+    var d = the('div'), k = the('div', 'k'), b = the('button', '', o.g > 0 ? T('Nhận {0} Vàng').replace('{0}', o.g.toLocaleString()) : T('Đã đọc')), x = the('p', '', o.x), t = o.tr ? the('small', '', T('Góp ý của bạn: {0}').replace('{0}', o.tr)) : null, het = false;
+    d.id = 'cauThu'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'cauThuT');
+    var h = the('h2', '', T('LUMA Lab trả lời bạn')); h.id = 'cauThuT'; [h, x, b].concat(t || []).forEach(function (e) { e.setAttribute('data-noi18n', ''); }); if (t) k.append(t); k.append(x); d.append(h, k, b); document.body.appendChild(d);
+    var dong = function () { if (het) return false; het = true; d.remove(); xong(); return true; }; b.onclick = dong; b.focus({ preventScroll: true });
+    if (window.LumaBack && LumaBack.add) LumaBack.add(function () { return !het && dong(); });
+    return true;
+  }
+  if (!G) window.LumaThu = { show: thu };
   function moThu() { try { if (/[?&]mo=1/.test(location.search)) sessionStorage.setItem('lpMoThu', '1'); return sessionStorage.getItem('lpMoThu') === '1'; } catch (e) { return false; } }
   function hoi() {
     if (document.hidden) return; luc = Date.now(); var lan = dau; dau = false;

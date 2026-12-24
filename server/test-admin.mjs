@@ -11,14 +11,14 @@ const kho = () => { const m = new Map(); return { m, get: async k => structuredC
 const ks = kho(); let so = new So(ks, now), hong = false;
 const hop = {}, peer = c => async (a, b) => hop[c] ? hop[c].inner(a, JSON.parse(JSON.stringify(b))) : { gone: true, err: 'x' };
 const boxOf = c => hop[c] = hop[c] || new Box(kho(), peer, now, null, null, async (f, o) => { if (hong) throw new Error('sổ hỏng'); return so[f](structuredClone(o)); });
-const call = async (c, b) => { const r = await boxOf(c).pub(c, Object.assign({ c, k: c.repeat(3) }, b)); await boxOf(c).dangBao; return r; };
+const call = async (c, b) => { const r = await boxOf(c).pub(c, Object.assign({ c, k: c.repeat(3) }, b)); await boxOf(c).dangBao; return JSON.parse(JSON.stringify(r)); };   // qua JSON như đường mạng thật
 let seed = 9; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, A = newFriendCode(rnd), B = newFriendCode(rnd);
 
 // cổng máy chủ với DO giả
 const st = { storage: (m => ({ put: async (k, v) => m.set(k, v), get: async k => m.get(k), delete: async a => a.forEach(k => m.delete(k)), list: async ({ prefix, reverse }) => { let a = [...m].filter(([k]) => k.startsWith(prefix)).sort(); if (reverse) a.reverse(); return new Map(a); } }))(new Map()) }, ib = new Inbox(st);
 const env = { SESSION_KEY: 'khoa-thu', ADMIN_SUBS: '11111, 22222', SO: { idFromName: n => n, get: () => ({ fetch: async (u, o) => { const { f, a } = JSON.parse(o.body); return Response.json(await so[f](...a)); } }) },
   INBOX: { idFromName: n => n, get: () => ({ fetch: (u, o) => ib.fetch(new Request(u, o)) }) },
-  PLAYER: { idFromName: n => n, get: c => ({ fetch: async (u, o) => { const b = JSON.parse(o.body), p = new URL(u).pathname; return Response.json(p === '/admin' ? await boxOf(c).admin(b.act, b) : { err: 'x' }); } }) } };
+  PLAYER: { idFromName: n => n, get: c => ({ fetch: async (u, o) => { const b = JSON.parse(o.body), p = new URL(u).pathname; return Response.json(p === '/admin' ? await boxOf(c).admin(b.act, b) : p === '/aila' ? await boxOf(c).aiLa(b.k) : { err: 'x' }); } }) } };
 const e = new TextEncoder(), b64 = b => Buffer.from(b).toString('base64url');
 const phien = async (s, exp = Date.now() + 180 * 864e5) => { const p = b64(e.encode(JSON.stringify({ s, e: exp }))), k = await crypto.subtle.importKey('raw', e.encode(env.SESSION_KEY), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); return p + '.' + b64(await crypto.subtle.sign('HMAC', k, e.encode(p))); };
 const goi = async (body, tk) => { const r = await worker.fetch(new Request('https://x/admin', { method: 'POST', headers: tk ? { Authorization: 'Bearer ' + tk } : {}, body: JSON.stringify(body) }), env); return { st: r.status, o: await r.json() }; };
@@ -56,7 +56,7 @@ ok(!JSON.stringify(r.o).match(/"kh"|"friends"|"cv"/), 'không trả khóa, danh 
 ok((await goi({ a: 'qua', c: A, g: 501 }, AD)).o.err && (await goi({ a: 'qua', c: A, g: -5 }, AD)).o.err && (await goi({ a: 'qua', c: A, g: 'x' }, AD)).o.err, 'tặng quá 500, số âm, không phải số: từ chối');
 ok((await goi({ a: 'qua', c: 'ZZZZZZZZ', g: 5 }, AD)).o.err, 'tặng người không có: báo lỗi');
 await goi({ a: 'qua', c: A, g: 50, x: 'Cảm ơn đã chơi thử' }, AD); r = await call(A, { a: 'me', g: 'plaza' });
-ok(r.qua.length === 1 && r.qua[0].g === 50 && r.qua[0].x === 'Cảm ơn đã chơi thử', 'người chơi thấy quà', r.qua);
+ok(r.qua.length === 1 && /^[a-z0-9-]{8,40}$/.test(r.qua[0].i || '') && r.qua[0].g === 50 && r.qua[0].x === 'Cảm ơn đã chơi thử', 'người chơi thấy quà', r.qua);
 await call(B, { a: 'hello', name: 'Bình', g: 'plaza' }); await call(B, { a: 'quaok', ids: [r.qua[0].i] }); ok((await call(A, { a: 'me' })).qua.length === 1, 'người khác không nhận thay được');
 r = await call(A, { a: 'quaok', ids: [r.qua[0].i] }); ok(!r.qua, 'nhận xong thì quà hết');
 
@@ -80,6 +80,18 @@ await goi({ a: 'dong', g: 'slice', x: 'Đang sửa lỗi' }, AD); ok((await cau(
 await goi({ a: 'dong', g: 'slice', x: null }, AD); await goi({ a: 'tb', x: '' }, AD); c = await cau(); ok(!c.tb && !('slice' in c.dong), 'mở lại và gỡ thông báo', c);
 await ib.fetch(new Request('https://inbox/', { method: 'POST', body: JSON.stringify({ msg: 'Game hay', who: 'a' }) })); let gy = (await goi({ a: 'xem' }, AD)).o.gy[0];
 await goi({ a: 'gopy', k: gy.k, on: true }, AD); ok((await goi({ a: 'xem' }, AD)).o.gy[0].done === 1, 'góp ý đánh dấu đã xử lý'); ok((await goi({ a: 'gopy', k: 'cfg', on: true }, AD)).o.err, 'chỉ đụng được khóa góp ý');
+// 6a. trả lời góp ý
+{ const gui = (o, ip) => worker.fetch(new Request('https://x/feedback', { method: 'POST', headers: { Origin: 'https://luma-plaza.github.io', 'CF-Connecting-IP': ip }, body: JSON.stringify(o) }), env).then(z => z.status), xemGy = async m => (await goi({ a: 'xem' }, AD)).o.gy.find(z => z.msg === m), tl = o => goi(Object.assign({ a: 'traloi', i: 'lan1lan1lan1' }, o), AD).then(z => z.o);
+  await gui({ msg: 'Có mã\nhai dòng', c: B, k: B.repeat(3) }, '7'); await gui({ msg: 'Giả mã', c: B, k: 'x'.repeat(24) }, '7'); await gui({ msg: 'Không mã' }, '7');
+  const g1 = await xemGy('Có mã\nhai dòng'), g2 = await xemGy('Giả mã'), g3 = await xemGy('Không mã');
+  ok(g1.c === B && g1.name === 'Bình' && g2 && !g2.c && g3 && !g3.c && !JSON.stringify([...await st.storage.list({ prefix: '' })]).includes(B.repeat(3)), 'góp ý kèm đúng khóa mới gắn tên; sai khóa vẫn nhận, không gắn', [g1, g2]);
+  ok((await tl({ k: g2.k, x: 'a' })).err && (await tl({ k: g1.k, x: ' ' })).err && (await tl({ k: g1.k, x: 'a', g: 501 })).err && (await tl({ k: g1.k, x: 'a', g: -1 })).err && (await tl({ k: 'cfg', x: 'a' })).err && (await tl({ k: g1.k, x: 'a', i: '' })).err, 'trả lời: không mã, trống, quá 500, số âm, khóa lạ, thiếu mã lần gửi đều từ chối');
+  await tl({ k: g1.k, x: 'Cảm ơn bạn', g: 30 }); await tl({ k: g1.k, x: 'Cảm ơn bạn', g: 30 }); let v = await call(B, { a: 'me', g: 'plaza' });
+  ok(v.thu.length === 1 && v.thu[0].x === 'Cảm ơn bạn' && v.thu[0].g === 30 && v.thu[0].tr === 'Có mã hai dòng', 'gửi hai lần cùng mã: người gửi góp ý thấy một thư', v.thu);
+  v = await call(B, { a: 'thuok', ids: [v.thu[0].i] }); await tl({ k: g1.k, x: 'Cảm ơn bạn', g: 30 }); v = await call(B, { a: 'me' }); ok(!v.thu, 'đọc rồi, gửi lại cùng mã cũng không hiện lại');
+  await tl({ k: g1.k, x: 'Thêm một câu', i: 'lan2lan2lan2' }); v = await call(B, { a: 'me' }); const g4 = await xemGy('Có mã\nhai dòng'); ok(v.thu.length === 1 && v.thu[0].g === 0 && g4.tl.length === 2 && g4.done === 1, 'trả lời thêm, không kèm Vàng; góp ý thành đã xử lý', g4);
+  await ib.fetch(new Request('https://inbox/quen', { method: 'POST', body: JSON.stringify({ c: B }) })); const g5 = await xemGy('Có mã\nhai dòng'); ok(g5 && !g5.c && !g5.name && !g5.tl, 'xóa hồ sơ: góp ý mất tên, mã và câu trả lời', g5);
+}
 x = await so.xem(); ok(x.log.length >= 8 && x.log.some(l => l.a === 'qua' && /50 Vàng/.test(l.x)), 'mọi lần chỉnh vào nhật ký', x.log.length);
 
 // 6b. phiên quản trị quá 30 ngày; báo lỗi; tỉ lệ quay lại

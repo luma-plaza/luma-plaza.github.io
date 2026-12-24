@@ -53,3 +53,4 @@ th+th,td+td{padding-left:10px}
 .loi .cau{margin:4px 0 6px;font-weight:600;white-space:normal}.loi.xong .cau{font-weight:400}.loi small{display:block;font-size:13px;overflow-wrap:anywhere}
 .loi .lai{margin:6px 0 0;color:var(--do);font-weight:800}
 .so.hai{grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}.so.hai p:first-child b{color:var(--chu)}
+.gy .viec{margin-top:0}.gy .viec button{margin-left:0}.gy .tl{padding-left:12px;border-left:2px solid var(--vang)}.gy .tl small{display:block}.gy .chinh{margin-left:0}

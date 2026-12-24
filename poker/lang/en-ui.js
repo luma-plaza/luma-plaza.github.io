@@ -684,7 +684,7 @@ LpLang.add({
   "Cảm ơn bạn đã chơi.": "Thank you for playing.",
   "Góp ý cho tác giả": "Feedback for the author",
   "Gặp lỗi, thấy khó hiểu, hay muốn có thêm gì? Viết vài dòng, tác giả đọc hết.": "Found a bug, something unclear, or a wish? Write a few lines; the author reads them all.",
-  "Chỉ gửi lời nhắn, liên hệ bạn tự ghi, phiên bản game và loại máy. Không gửi dữ liệu nào khác.": "Only your message, the contact you enter, the game version and device type are sent. Nothing else.",
+  "Chỉ gửi lời nhắn, liên hệ bạn tự ghi, phiên bản game, loại máy và mã bạn, để tác giả trả lời bạn ở sảnh Plaza. Không gửi dữ liệu nào khác.": "Only your message, the contact you enter, the game version, the device type and your friend code are sent, so the author can reply to you in the Plaza lobby. Nothing else.",
   "Gửi góp ý": "Send feedback",
   "Cài LUMA CARD vào máy": "Install LUMA CARD",
   "Có biểu tượng trên màn hình chính, mở toàn màn hình, chơi được cả khi không có mạng.": "Home-screen icon, full-screen play, works offline too.",

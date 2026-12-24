@@ -10,7 +10,7 @@
      ngay  14 ngày, mới nhất trước, có thể thiếu ngày không ai vào: [{d, n người mới, u {mã: ms chơi trong ngày}, g {game: {ms, u [mã]}}}]   (game 'plaza' = đứng ở sảnh; ms trong u tính cả sảnh)
      ql    tỉ lệ quay lại theo ngày vào đầu, chỉ có ngày có người mới, mới nhất trước: [{d, n, d1, d7}] (d1: vào lại hôm sau; d7: vào lại trong 7 ngày sau; null = chưa đủ ngày)
      loi   lỗi game tự báo, chưa xử lý trước: [{k, g, msg, src 'tệp:dòng', ver bản gần nhất, n lần, u số máy, may {ios, android, pc: lần}, t0, t, done, lai 1 = đã xử lý mà gặp lại}]
-     gy    góp ý [{k, t, msg, contact, ver, plat, done}] · cfg {tb {x, het}, dong {game: {x, t}}} · log nhật ký [{t, a, x, c}] */
+     gy    góp ý [{k, t, msg, contact, ver, plat, done, c + name người gửi (chỉ khi gửi kèm mã), tl câu trả lời [{i, x, g, t}]}] · cfg {tb {x, het}, dong {game: {x, t}}} · log nhật ký [{t, a, x, c}] */
 (function () {
   'use strict';
   const $ = i => document.getElementById(i), DEV = /[?&]srv=dev/.test(location.search), API = DEV ? 'http://127.0.0.1:8787' : 'https://luma-poker.haiduy2405.workers.dev';
@@ -28,7 +28,7 @@
     truoc: t => { const m = Math.floor((D.now - t) / 60000); return m < 1 ? 'vừa xong' : m < 60 ? m + ' phút trước' : m < 1440 ? Math.floor(m / 60) + ' giờ trước' : Math.floor(m / 1440) + ' ngày trước'; },
     ngay: t => new Date(t).toLocaleDateString('vi-VN', VN), gio: t => new Date(t + 7 * 3600e3).toISOString().replace(/^\d+-(\d+)-(\d+)T(\d+:\d+).*$/, '$3 $2/$1'),
     luiNgay: (d, n) => new Date(Date.parse(d) - n * 864e5).toISOString().slice(0, 10), dm: d => d.slice(8) + '/' + d.slice(5, 7),
-    ve, lam, bao
+    ma: () => Array.from(crypto.getRandomValues(new Uint8Array(12)), x => (x % 36).toString(36)).join(''), ve, lam, bao
   };
   function bao(x) { const b = $('bao'); b.textContent = x; b.classList.add('on'); clearTimeout(bao.t); bao.t = setTimeout(() => b.classList.remove('on'), 2800); }
 
@@ -44,7 +44,7 @@
     try { D = await goi({ a: 'xem' }); }
     catch (e) { if (e.st) return cua(e); if (!D) $('ruot').innerHTML = '<div class="vao"><p>Chưa nối được máy chủ.</p><button type="button" data-v="tai">Thử lại</button></div>'; else if (!im) bao('Chưa nối được máy chủ.'); return; }
     $('dau').hidden = $('muc').hidden = false; dauTrang();
-    if (!(im && (S.form || /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)))) ve();      // đang gõ dở thì chỉ cập nhật đầu trang
+    if (!S.form && !(im && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName))) ve();      // đang gõ dở thì chỉ cập nhật đầu trang
   }
   // gửi một lệnh rồi tải lại; trả true nếu xong
   async function lam(o, xong, nut) {

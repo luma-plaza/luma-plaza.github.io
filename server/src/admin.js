@@ -2,6 +2,7 @@
  *  POST /admin  Bearer <khóa phiên Google> {a, …}
  *    xem                       → người chơi, số liệu 14 ngày, cấu hình, nhật ký, góp ý
  *    qua {c, g, x} · ten {c, name} · khoa {c, on}        một người (mã bạn c)
+ *    traloi {k góp ý, x, g 0–500, i mã lần gửi}           thư tới người gửi góp ý, hiện ở sảnh
  *    loi {k, on}                                          đánh dấu một lỗi đã xử lý
  *    gopy {k, on} · tb {x, ngay} (x rỗng: gỡ) · dong {g, x} (x null: mở lại)
  *  Phiên đăng nhập quá 30 ngày thì phải đăng nhập Google lại (401, cu: 1), dù phiên chơi sống 180 ngày.
@@ -41,6 +42,16 @@ export async function handleAdmin(req, env) {
     await goiSo(env, 'nhatKy', b.a === 'khoa' && !b.on ? 'mokhoa' : b.a, b.a === 'qua' ? g + ' Vàng cho ' + r.name : b.a === 'ten' ? r.cu + ' → ' + r.name : r.name, b.c);
     return out({ ok: true });
   }
+  if (b.a === 'traloi') {
+    const x = str(b.x, 500), g = Math.floor(Number(b.g) || 0), i = 'gy-' + str(b.i, 16);
+    if (!x) return out({ err: 'Viết câu trả lời trước nhé.' }); if (!(g >= 0 && g <= QUA_MAX)) return out({ err: 'Vàng kèm theo từ 0 đến ' + QUA_MAX + '.' }); if (!/^gy-[a-z0-9]{8,16}$/.test(i)) return out({ err: 'Thiếu mã lần gửi.' });
+    const gy = await inbox('mot', { method: 'POST', body: JSON.stringify({ k: String(b.k || '') }) }); if (gy.err) return out(gy);
+    if (!okCode(gy.c)) return out({ err: 'Góp ý này không kèm mã người chơi nên không trả lời được ở đây.' });
+    const r = await env.PLAYER.get(env.PLAYER.idFromName(gy.c)).fetch('https://do/admin', { method: 'POST', body: JSON.stringify({ act: 'thu', i, x, g, tr: String(gy.msg).replace(/\s+/g, ' ') }) }).then(z => z.json()); if (r.err) return out(r);
+    await inbox('tl', { method: 'POST', body: JSON.stringify({ k: b.k, tl: { i, x, g, t: Date.now() } }) });
+    if (!r.lap) await goiSo(env, 'nhatKy', 'traloi', r.name + (g ? ', kèm ' + g + ' Vàng' : ''), gy.c);
+    return out({ ok: true });
+  }
   if (b.a === 'loi') return out(await goiSo(env, 'loiXong', String(b.k || ''), !!b.on));
   if (b.a === 'gopy') return out(await inbox('done', { method: 'POST', body: JSON.stringify({ k: String(b.k || ''), on: !!b.on }) }));
   if (b.a === 'tb') {
@@ -78,6 +89,6 @@ export async function handleLoi(req, env) {
   let b; try { b = JSON.parse(raw) || {}; } catch (e) { return xong(400); }
   const g = b.g === 'plaza' || GAMES.includes(b.g) ? b.g : '', msg = str(b.msg, 240); if (!g || !msg) return xong(400);
   const src = str(b.src, 160), k = await bam([g, msg, src.replace(/\?v=[^:]*/, '')].join('|'));
-  await goiSo(env, 'loi', { k, g, msg, src, ver: str(b.ver, 20), may: MAY.includes(b.may) ? b.may : 'pc', m: /^[a-z0-9]{8,24}$/.test(b.m) ? b.m : '' });
+  await goiSo(env, 'loi', { k, g, msg, src, ver: str(b.ver, 20), may: MAY.includes(b.may) ? b.may : 'pc', m: typeof b.m === 'string' && /^[a-z0-9]{8,24}$/.test(b.m) ? b.m : '' });
   return xong();
 }

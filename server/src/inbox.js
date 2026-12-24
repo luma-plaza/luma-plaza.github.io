@@ -1,5 +1,5 @@
 /* Hộp góp ý: người chơi gửi lời nhắn (không cần tài khoản), tác giả đọc ở trang riêng có khóa bí mật.
- *  POST /feedback  {msg, contact?, ver?, plat?}  → {ok:true}
+ *  POST /feedback  {msg, contact?, ver?, plat?, c?, k?}  → {ok:true}   (c mã bạn, k khóa của mã đó: đúng khóa mới gắn tên, để trang quản trị trả lời được; k không lưu)
  *  GET  /feedback?key=<FEEDBACK_KEY>            → trang HTML liệt kê góp ý (mới nhất trước)
  * Không lưu địa chỉ IP: chỉ dùng bản băm IP trong bộ nhớ để chặn gửi dồn (tối đa 5 lần/giờ). */
 const MAX_MSG = 1500, MAX_CONTACT = 120, PER_HOUR = 5, KEEP = 2000;
@@ -8,6 +8,15 @@ import { cors as corsH } from './cors.js';
 export class Inbox {
   constructor(ctx) { this.ctx = ctx; this.hits = new Map(); }
   async fetch(req) {
+    const p = new URL(req.url).pathname, kho = this.ctx.storage;
+    // ba đường chỉ admin.js và friends.js gọi: đọc một góp ý · ghi câu trả lời (gửi lại cùng mã i thì thôi) · người chơi xóa hồ sơ: gỡ tên, mã và câu trả lời
+    if (req.method === 'POST' && (p === '/mot' || p === '/tl' || p === '/quen')) {
+      const b = await req.json();
+      if (p === '/quen') { for (const [k, v] of await kho.list({ prefix: 'f:' })) if (v.c === b.c) { delete v.c; delete v.name; delete v.tl; await kho.put(k, v); } return Response.json({ ok: true }); }
+      const v = /^f:/.test(b.k) ? await kho.get(b.k) : null; if (!v) return Response.json({ err: 'Góp ý này không còn.' });
+      if (p === '/tl') { v.tl = (v.tl || []).filter(x => x.i !== b.tl.i).concat(b.tl).slice(-5); v.done = 1; await kho.put(b.k, v); return Response.json({ ok: true }); }
+      return Response.json(v);
+    }
     if (req.method === 'POST' && new URL(req.url).pathname === '/done') {     // chỉ admin.js gọi
       const { k, on } = await req.json(), v = /^f:/.test(k) ? await this.ctx.storage.get(k) : null; if (!v) return Response.json({ err: 'Góp ý này không còn.' });
       if (on) v.done = 1; else delete v.done; await this.ctx.storage.put(k, v); return Response.json({ ok: true });
@@ -18,7 +27,7 @@ export class Inbox {
       if (list.length >= PER_HOUR) return Response.json({ error: 'gửi nhiều quá' }, { status: 429 });
       list.push(now); this.hits.set(h, list);
       const key = 'f:' + String(now).padStart(15, '0') + ':' + Math.random().toString(36).slice(2, 6);
-      await this.ctx.storage.put(key, { t: now, msg: d.msg, contact: d.contact, ver: d.ver, plat: d.plat });
+      await this.ctx.storage.put(key, Object.assign({ t: now, msg: d.msg, contact: d.contact, ver: d.ver, plat: d.plat }, d.c ? { c: d.c, name: d.name } : {}));
       const keys = [...(await this.ctx.storage.list({ prefix: 'f:' })).keys()];
       if (keys.length > KEEP) await this.ctx.storage.delete(keys.slice(0, keys.length - KEEP));
       return Response.json({ ok: true });
@@ -39,7 +48,8 @@ export async function handleFeedback(req, env, url) {
     const msg = String(d.msg || '').trim().slice(0, MAX_MSG);
     if (msg.length < 3) return Response.json({ error: 'trống' }, { status: 400, headers: cors(req) });
     const who = await sha((req.headers.get('CF-Connecting-IP') || '') + ':' + (env.FEEDBACK_KEY || ''));
-    const r = await stub.fetch('https://inbox/', { method: 'POST', body: JSON.stringify({ who, msg,
+    let ai = null; if (/^[A-Z2-9]{8}$/.test(d.c) && typeof d.k === 'string' && env.PLAYER) { try { ai = await env.PLAYER.get(env.PLAYER.idFromName(d.c)).fetch('https://do/aila', { method: 'POST', body: JSON.stringify({ k: d.k }) }).then(z => z.json()); } catch (e) {} }
+    const r = await stub.fetch('https://inbox/', { method: 'POST', body: JSON.stringify({ who, msg, ...(ai && ai.ok ? { c: d.c, name: ai.name } : {}),
       contact: String(d.contact || '').trim().slice(0, MAX_CONTACT), ver: String(d.ver || '').slice(0, 20), plat: String(d.plat || '').slice(0, 20) }) });
     return new Response(await r.text(), { status: r.status, headers: { 'content-type': 'application/json', ...cors(req) } });
   }
