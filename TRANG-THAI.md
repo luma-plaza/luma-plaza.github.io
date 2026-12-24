@@ -2,31 +2,33 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 24/12/2026, bởi Claude; trên web `lpz-v390`, Card `lp-v182`, commit `96906fb`; máy chủ `1f262fe7`, commit `4259ee1`)
+## Hiện tại (cập nhật 24/12/2026, bởi Claude; trên web `lpz-v391`, Card `lp-v183`, máy chủ `acc64fd7`, đều từ commit `81dafb4`)
 
 - **Mục tiêu đang theo**: Sếp đã gửi link cho bạn bè; xem họ chơi gì qua trang quản trị, nghe Sếp chơi thử rồi chỉnh. Mục tiêu lớn: `docs/KE-HOACH-AAA.md`.
 - **Vừa xong, đã lên web 24/12** (50 tệp trên web khớp, bộ kiểm GitHub đạt):
   - **Trang quản trị** https://luma-plaza.github.io/quan-tri/index.html: ai online, từng người, từng game, góp ý; tặng Vàng, đổi tên, khóa phần online, thông báo, tạm đóng game. Thiết kế: `docs/superpowers/specs/2026-12-24-quan-tri-design.md`. Quyền nằm ở bí mật `ADMIN_SUBS` trên máy chủ, đã đặt theo mã Sếp gửi.
   - Icon chung có màu, bốn bộ icon trong Shop (mục 6b `docs/KE-HOACH-SHOP.md`); cấp Plaza lên đều từ mọi game (`docs/KINH-TE-VANG.md`).
   - Kiểm: đủ các bài của `npm test` (chạy tách song song), `thu-admin`, `thu-offline`, `thu-tai-tho` (quantri, rieng, sanh2d).
+- **Trang quản trị đợt 1, đã lên web `lpz-v391`** (31 tệp trên web khớp): mục Tổng quan, tỉ lệ quay lại, tìm và lọc người chơi, biểu đồ 14 ngày, Hộp thư gộp lỗi với góp ý, icon riêng, phiên đăng nhập 30 ngày; mọi trang tự báo lỗi mã qua `kit/bao-loi.js`. Kế hoạch và phân việc: `docs/KE-HOACH-QUAN-TRI-2.md`. Kiểm: `npm test`, `thu-admin`, `thu-bao-loi`, `thu-offline`, `thu-tai-tho`, `test-khoa-dev`.
 - **Máy chủ 24/12, đã lên**: khóa phần online thì người đang ngồi bàn Card bị mời ra ngay, nối lại giữa ván cũng bị chặn (trước đó họ vẫn chơi tiếp). Kiểm `node test-khoa-dev.mjs` trong `server/` (tự bật wrangler cổng 8791) 11/11, bàn thật trên web 15/15.
 - **Hình thật cho Slice (Codex vẽ 24/12), đã lên web `lpz-v390`** (34 tệp trên web khớp, đã chơi thử một ván trên trang thật; chưa thử điện thoại thật): logo, nền đá, 12 biểu tượng phép, ảnh thẻ, biểu tượng tròn. Bản gốc `nguon/codex-slice-20261223/`, nén lại bằng `python tools/ghep-anh-slice.py` (đừng chạy `tools/lam-anh-slice.js`, nó ghi đè bằng hình tạm). `nen-cho.png` không dùng vì đè lên quả 3D ở màn chờ. Kiểm: `xem-slice`, `xem-slice-man` ba cỡ máy, tai thỏ, audit.
-- **Chưa kiểm**: Sếp chưa xác nhận vào được trang quản trị bằng tài khoản thật; chưa thử điện thoại thật.
+- **Chưa kiểm**: Sếp chưa xác nhận vào được trang quản trị bằng tài khoản thật; chưa có báo lỗi thật nào từ máy người chơi để xem trên web (mới thử trên máy); chưa thử điện thoại thật.
 - **Chờ Sếp**:
   - Mở trang quản trị, báo có vào được không, số liệu có hợp lý không. Người cũ chỉ hiện khi họ mở lại game.
-  - Chơi thử trên điện thoại https://luma-plaza.github.io (góc dưới sảnh ghi `lpz-v390`): Sảnh 3D có mượt không, Back có sai chỗ nào; Reef (cửa vào mới, Vua Rạn ba ngôi, Giữ Rạn), Slice (loạt cuối đợt, gai oan, trùm, tiếng chói), Swim, Card (khay tố, all-in, Tip online), Bonbon (màn 41 trở đi, chế độ mới, khay `k3-03`, `k3-06`), nhãn dán khi nhắn tin.
+  - Chơi thử trên điện thoại https://luma-plaza.github.io (góc dưới sảnh ghi `lpz-v391`): Sảnh 3D có mượt không, Back có sai chỗ nào; Reef (cửa vào mới, Vua Rạn ba ngôi, Giữ Rạn), Slice (loạt cuối đợt, gai oan, trùm, tiếng chói), Swim, Card (khay tố, all-in, Tip online), Bonbon (màn 41 trở đi, chế độ mới, khay `k3-03`, `k3-06`), nhãn dán khi nhắn tin.
   - Gửi FPS và tên máy: https://luma-plaza.github.io/swim/index.html?do=1 , https://luma-plaza.github.io/sanh3d/index.html?fps , https://luma-plaza.github.io/bonbon/index.html?fps=1
   - Reef: quầng vàng vừa mắt chưa (`fish/index.html?gio=21` xem đêm). iPhone không rung: có làm app iOS không.
   - Cho xóa hay không: 4 tệp Swim cũ (`swim/audio/bgm-swim.m4a`, `swim/models/swim.glb`, `swim/img/bg-menu.webp`, `swim/img/menu-hero.webp`); bản nháp chưa commit `docs/KE-HOACH-CARD-2.nhap-22-12.md`.
-- **Việc tiếp theo** (thư mục chính, nhánh `master`; các commit trạng thái sau `96906fb` chưa push, đi cùng lần lên web sau):
+- **Việc tiếp theo** (thư mục chính, nhánh `master`; các commit trạng thái sau `81dafb4` chưa push, đi cùng lần lên web sau):
   1. Sửa theo những gì Sếp thấy ở trang quản trị và khi chơi thử. Độ khó, Vàng của Slice cân lại sau khi nghe Sếp.
-  2. 28/12/2026 mùa rank đầu bắt đầu; 4/1/2027 xem lần chốt bảng và trả thưởng đầu tiên.
-  3. Viết bài thử xem bạn đang đấu Blocks 1-1 (nếu cần).
-- **Lệnh**: `npm test`; web thử cổng 8741; máy chủ thử `cd server; npx wrangler dev --port 8787`; trang quản trị `node tools/thu-admin.js <thư-mục-ảnh>` (khoảng 1 phút, cổng 8787 phải trống). Lên bản (sau là `lpz-v391`, `lp-v183`): `python tools/bump.py --build --poker <tệp…>`, `node tools/kiem-tham-chieu.js`, deploy máy chủ trước, đẩy web sau, **xin Sếp từng lần**.
+  2. Trang quản trị đợt 2 (trả lời góp ý, hẹn giờ, quà nhiều người, xem rank), cần xong trước 4/1/2027; rồi đợt 3. Chờ Sếp bảo làm.
+  3. 28/12/2026 mùa rank đầu bắt đầu; 4/1/2027 xem lần chốt bảng và trả thưởng đầu tiên.
+  4. Viết bài thử xem bạn đang đấu Blocks 1-1 (nếu cần).
+- **Lệnh**: `npm test`; web thử cổng 8741; máy chủ thử `cd server; npx wrangler dev --port 8787`; trang quản trị `node tools/thu-admin.js <thư-mục-ảnh>` (khoảng 1 phút, cổng 8787 phải trống). Lên bản (sau là `lpz-v392`, `lp-v184`): `python tools/bump.py --build --poker <tệp…>`, `node tools/kiem-tham-chieu.js`, deploy máy chủ trước, đẩy web sau, **xin Sếp từng lần**.
 - **Đừng vấp**:
   1. Nhiều phiên cùng repo: chỉ `git add` phần của mình; thư mục còn việc dở thì lên web từ `git worktree` sạch. `docs/superpowers/specs/2026-12-24-reef-be-canh-design.md` chưa commit là của phiên khác. Nhánh cũ: đừng gộp lại, xem đầu `docs/LICH-SU-TRANG-THAI.md`.
   2. Bài thử trình duyệt hỏng giả khi máy bận, hoặc khi hai phiên dùng chung cổng (8787, `thu-nhan-giu`): chạy riêng lại.
-  3. Máy chủ đã qua migration `v6` (`SoChung`): đừng lùi về bản trước `af5950ea`.
+  3. Máy chủ đã qua migration `v6` (`SoChung`): đừng lùi về bản trước `af5950ea`; lùi trước `acc64fd7` thì mất đường báo lỗi `/loi`.
   4. Không sửa `poker/game/skin.js`; `bonbon/core/levels.js`, `fish/game/ca-hinh.js` sinh tự động.
   5. Tệp nạp bằng `import`/chuỗi trong mã (`sanh3d/thu.js`, `phong.js`, `do-vat.js`, `bien-hieu.js`, `poker/game/chat.js`): sửa `?v=` bằng tay.
   6. `sw.js`, `poker/sw.js`: ngoài lúc cài, hỏi `caches.has` trước khi `caches.open(BAN)`.

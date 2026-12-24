@@ -1,6 +1,6 @@
 # Kế hoạch nâng cấp trang quản trị (24/12/2026)
 
-Trạng thái: **Đợt 1 xong 24/12/2026 trên nhánh `quan-tri-2`, chưa gộp vào `master`, chưa lên web** (kiểm: `npm test`, `tools/thu-admin.js`, `tools/thu-bao-loi.js`, `tools/thu-tai-tho.js quantri,rieng`; xem với dữ liệu mẫu: `quan-tri/index.html?mau=200` trên máy). Đợt 2 và 3 chưa làm. Bản đang chạy: `docs/superpowers/specs/2026-12-24-quan-tri-design.md`.
+Trạng thái: **Đợt 1 đã lên web 24/12/2026, `lpz-v391`** (kiểm: `npm test`, `tools/thu-admin.js`, `tools/thu-bao-loi.js`, `tools/thu-tai-tho.js quantri,rieng`; xem với dữ liệu mẫu: `quan-tri/index.html?mau=200` trên máy). Đợt 2 và 3 chưa làm. Bản đang chạy: `docs/superpowers/specs/2026-12-24-quan-tri-design.md`.
 
 ## 1. Bản hiện tại thiếu gì
 
