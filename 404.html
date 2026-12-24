@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="color-scheme" content="dark"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#4b2f78">
+<title>LUMA đã chuyển nhà</title>
+<meta name="description" content="LUMA World và LUMA CARD đã có địa chỉ mới.">
+<style>
+*{box-sizing:border-box}html,body{margin:0}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:32px 24px;text-align:center;color:#fff6e2;font:500 17px/1.55 system-ui,"Segoe UI",sans-serif;background:linear-gradient(#35386f,#6d4488 48%,#a2506f 78%,#8a4152)}
+h1{margin:0;font-size:min(32px,7.6vw);line-height:1.2;color:#ffe3a1}p{margin:0;max-width:330px}
+a{display:flex;align-items:center;justify-content:center;min-height:52px;color:#ffe3a1;font-weight:700;text-decoration:none}
+.vao{width:min(280px,100%);margin-top:18px;border-radius:14px;font-size:18px;color:#3a2107;background:linear-gradient(#ffe08d,#e9a83a)}
+small{max-width:320px;font-size:14px;line-height:1.5}
+</style>
+</head>
+<body>
+<h1 id="t">LUMA đã chuyển nhà</h1>
+<p id="p">Trang này không còn dùng nữa. Mời bạn sang địa chỉ mới để chơi tiếp.</p>
+<a class="vao" href="https://playlumaworld.pages.dev/">LUMA World</a>
+<a href="https://playlumacard.pages.dev/">LUMA CARD (18+)</a>
+<small id="g">Bạn từng đăng nhập Google? Đăng nhập lại ở trang mới để nhận lại ví của mình.</small>
+<script>
+(function(){
+  var en=false;try{en=JSON.parse(localStorage.getItem('lpPrefs')||'{}').lang==='en'}catch(e){}
+  if(en){document.documentElement.lang='en';document.title='LUMA has moved';t.textContent='LUMA has moved';p.textContent='This page is no longer in use. Please continue at the new address.';g.textContent='Signed in with Google before? Sign in again at the new address to get your wallet back.'}
+  if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})}).catch(function(){});
+  if(window.caches)caches.keys().then(function(k){k.forEach(function(x){caches.delete(x)})}).catch(function(){});
+})();
+</script>
+</body>
+</html>
