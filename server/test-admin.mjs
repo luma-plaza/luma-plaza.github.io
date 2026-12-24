@@ -89,7 +89,7 @@ const loi = (o, ip = '1') => worker.fetch(new Request('https://x/loi', { method:
 ok(await loi(L1) === 204 && await loi(Object.assign({}, L1, { src: '/slice/a.js?v=2:5', m: 'maymaymay2', may: 'android' })) === 204, 'nhận báo lỗi');
 let ds = (await goi({ a: 'xem' }, AD)).o.loi; ok(ds.length === 1 && ds[0].n === 2 && ds[0].u === 2 && ds[0].may.ios === 1 && ds[0].may.android === 1 && !('m' in ds[0]), 'lỗi giống nhau gộp một, đếm lần và máy, không trả mã máy', ds);
 ok(await loi({ g: 'xyz', msg: 'a' }) === 400 && await loi('hỏng') === 400 && await loi('x'.repeat(4000)) === 413, 'báo lỗi sai khuôn: từ chối');
-await goi({ a: 'loi', k: ds[0].k, on: true }, AD); await loi(L1, '2'); ok((await so.xem()).loi[0].done === 1, 'đã xử lý, bản cũ còn gặp: vẫn coi là đã xử lý');
+await goi({ a: 'loi', k: ds[0].k, on: true }, AD); await loi(L1, '2'); await loi(Object.assign({}, L1, { ver: 'lpz-v388' }), '2'); await loi(Object.assign({}, L1, { ver: '' }), '2'); ok((await so.xem()).loi[0].done === 1, 'đã xử lý, bản cũ hơn hoặc không rõ bản còn gặp: vẫn coi là đã xử lý');
 await loi(Object.assign({}, L1, { ver: 'lpz-v390' }), '2'); ds = (await so.xem()).loi; ok(!ds[0].done && ds[0].lai === 1, 'đã xử lý mà bản mới còn gặp: mở lại', ds[0]);
 { let c = 0; for (let i = 0; i < 12; i++) if (await loi(L1, '9') === 429) c++; ok(c === 2, 'một nơi gửi quá 10 lần mỗi phút: chặn', c); }
 { const T0 = T, k2 = kho(), s2 = new So(k2, now), D0 = Date.UTC(2026, 10, 1, 5); const vao = (c, n, moi) => { T = D0 + n * 864e5; return s2.bao({ c, name: c, tao: moi ? T : D0, g: 'blocks', ms: {} }); };

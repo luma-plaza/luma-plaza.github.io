@@ -6,6 +6,7 @@
  */
 export const ON_SO = 150000, NGAY_GIU = 60, LOG_GIU = 300, LOI_NGAY = 30, LOI_MAX = 200, LOI_MAY = 500, LOI_PHUT = 60;         // online: báo trong 2 phút rưỡi gần đây (hộp báo mỗi phút, máy khách báo mỗi 30 giây)
 export const ngayVN = t => new Date(t + 7 * 3600e3).toISOString().slice(0, 10);
+const soBan = v => Number((String(v || '').match(/v(\d+)$/) || [])[1]) || 0;
 const MS_MAX = 10 * 60000, so = v => Math.max(0, Math.floor(Number(v) || 0));
 
 export class So {
@@ -60,8 +61,8 @@ export class So {
       if (this.l.size >= LOI_MAX) { const cu = [...this.l].sort((a, b) => (b[1].done ? 1 : 0) - (a[1].done ? 1 : 0) || a[1].t - b[1].t)[0][0]; this.l.delete(cu); await this.kho.del('l:' + cu); }   // đầy: bỏ lỗi đã xử lý trước, rồi tới lỗi cũ nhất
       x = { g: o.g, msg: o.msg, src: o.src, n: 0, m: [], may: {}, t0: t };
     }
-    if (x.done && o.ver !== x.done) { delete x.done; x.lai = 1; }                                                    // đã xử lý mà bản khác vẫn gặp: mở lại
-    x.n++; x.ver = o.ver; x.t = t; x.src = o.src; x.may[o.may] = (x.may[o.may] || 0) + 1; if (o.m && !x.m.includes(o.m) && x.m.length < LOI_MAY) x.m.push(o.m);
+    if (x.done && soBan(o.ver) > soBan(x.done)) { delete x.done; x.lai = 1; }                                        // đã xử lý mà bản mới hơn vẫn gặp: mở lại; máy còn chạy bản cũ thì không
+    x.n++; if (soBan(o.ver) >= soBan(x.ver)) x.ver = o.ver; x.t = t; x.src = o.src; x.may[o.may] = (x.may[o.may] || 0) + 1; if (o.m && !x.m.includes(o.m) && x.m.length < LOI_MAY) x.m.push(o.m);
     this.l.set(o.k, x); await this.kho.put('l:' + o.k, x); return { ok: true };
   }
   async donLoi(t) { for (const [k, x] of [...this.l]) if (t - x.t > LOI_NGAY * 864e5) { this.l.delete(k); await this.kho.del('l:' + k); } }
