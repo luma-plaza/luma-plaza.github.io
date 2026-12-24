@@ -1,4 +1,4 @@
-/* LUMA PLAZA — lõi danh mục game con & ví chung (thuần logic, chạy được trong Node để test).
+/* LUMA WORLD — lõi danh mục game con & ví chung (thuần logic, chạy được trong Node để test).
  * - Quản lý danh sách game con.
  * - Tiền là Vàng. Chip thuộc LUMA CARD (app riêng): World chỉ giữ hộ số Chip đang có trong máy, không đọc, không sửa (docs/KE-HOACH-TACH-APP.md).
  * - Quà điểm danh Plaza (vàng) & đồng bộ số dư từ máy chủ VAULT.

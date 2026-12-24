@@ -1,7 +1,7 @@
 {
-  "name": "LUMA PLAZA",
-  "short_name": "LUMA Plaza",
-  "description": "Siêu game LUMA Plaza — nhiều thế giới dùng chung ví Vàng và tài khoản Google.",
+  "name": "LUMA World",
+  "short_name": "LUMA World",
+  "description": "LUMA World: nhiều game nhỏ dùng chung ví Vàng, bạn bè và tài khoản Google. Dành cho người từ 13 tuổi.",
   "start_url": "./",
   "display": "fullscreen",
   "orientation": "portrait",
@@ -33,12 +33,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
-    },
-    {
-      "src": "icons/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
     }
   ],
   "display_override": [

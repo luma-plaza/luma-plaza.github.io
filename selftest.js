@@ -1,4 +1,4 @@
-/* LUMA PLAZA — tự kiểm tra lõi & tính toàn vẹn tệp (chạy bằng Node: node selftest.js) */
+/* LUMA WORLD — tự kiểm tra lõi & tính toàn vẹn tệp (chạy bằng Node: node selftest.js) */
 'use strict';
 const fs = require('fs');
 const path = require('path');

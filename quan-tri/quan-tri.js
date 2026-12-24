@@ -1,4 +1,4 @@
-/* Trang quản trị LUMA Plaza: phần khung (đăng nhập, tải dữ liệu, gửi lệnh, đổi mục). Mỗi mục một tệp trong man/, đăng ký vào QT.man và QT.nut.
+/* Trang quản trị LUMA World: phần khung (đăng nhập, tải dữ liệu, gửi lệnh, đổi mục). Mỗi mục một tệp trong man/, đăng ký vào QT.man và QT.nut.
    Máy chủ (server/src/admin.js) kiểm quyền ở mọi lệnh; trang này không giữ bí mật nào.
    Dữ liệu từ ngoài vào (tên, góp ý, chế độ, câu lỗi) luôn qua QT.esc() trước khi vẽ.
 
@@ -99,7 +99,7 @@
   // ---- cửa đăng nhập ----
   function cua(e) {
     clearTimeout(hen); D = null; S.form = ''; $('dau').hidden = $('muc').hidden = true;
-    $('ruot').innerHTML = `<div class="vao"><h1>Quản trị LUMA Plaza</h1>${e && e.st === 403 ? `<p>Tài khoản này chưa có quyền. Mã tài khoản:</p><code>${Q.esc(e.id)}</code><p class="phu">Thêm mã này vào bí mật ADMIN_SUBS trên máy chủ, hoặc đăng nhập tài khoản khác.</p>` : '<p>Đăng nhập bằng tài khoản Google của chủ game.</p><p class="phu">Trang này hỏi lại đăng nhập mỗi 30 ngày.</p>'}<div id="gg"></div>${e && e.st === 403 ? '<button type="button" data-v="tai">Thử lại</button>' : ''}</div>`;
+    $('ruot').innerHTML = `<div class="vao"><h1>Quản trị LUMA World</h1>${e && e.st === 403 ? `<p>Tài khoản này chưa có quyền. Mã tài khoản:</p><code>${Q.esc(e.id)}</code><p class="phu">Thêm mã này vào bí mật ADMIN_SUBS trên máy chủ, hoặc đăng nhập tài khoản khác.</p>` : '<p>Đăng nhập bằng tài khoản Google của chủ game.</p><p class="phu">Trang này hỏi lại đăng nhập mỗi 30 ngày.</p>'}<div id="gg"></div>${e && e.st === 403 ? '<button type="button" data-v="tai">Thử lại</button>' : ''}</div>`;
     const nut = () => { google.accounts.id.initialize({ client_id: PLAZA_CORE.GOOGLE_CLIENT_ID, callback: vao }); if ($('gg')) google.accounts.id.renderButton($('gg'), { theme: 'filled_black', size: 'large', shape: 'pill', text: 'signin_with', locale: 'vi', width: 260 }); };
     if (window.google && google.accounts) return nut();
     const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = nut; s.onerror = () => { if ($('gg')) $('gg').textContent = 'Không tải được nút đăng nhập Google.'; }; document.head.appendChild(s);

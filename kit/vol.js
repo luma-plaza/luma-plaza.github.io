@@ -1,4 +1,4 @@
-/* LUMA PLAZA — chỉnh độ to nhạc nền, dùng chung cho sảnh, Card, Blocks, ROE.
+/* LUMA WORLD — chỉnh độ to nhạc nền, dùng chung cho sảnh, Card, Blocks, ROE.
    iPhone, iPad không cho trang đổi audio.volume (đọc lại luôn ra 1): nhạc không nhỏ dần được và tắt nhạc rồi vẫn kêu.
    Máy nào như vậy thì cho nhạc đi qua GainNode; máy khác giữ audio.volume như cũ.
    Dùng: LumaVol.set(audio, 0..1), LumaVol.get(audio). Bài thử giả lập iPhone: node tools/thu-nhac.js ios */

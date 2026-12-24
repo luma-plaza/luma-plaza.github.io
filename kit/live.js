@@ -1,4 +1,4 @@
-/* LUMA PLAZA — phát ván đang chơi cho bạn bè xem (máy chủ: server/src/live.js, trang xem: xem.html + kit/xem.js).
+/* LUMA WORLD — phát ván đang chơi cho bạn bè xem (máy chủ: server/src/live.js, trang xem: xem.html + kit/xem.js).
    Không quay màn hình: gửi TRẠNG THÁI ván, máy người xem vẽ lại bằng đúng game đó. Chỉ gửi khi có người xem.
    Mỗi game khai một lần:
      LumaLive.game({id, rate, label(), snap(full), apply(d, full)})

@@ -1,4 +1,4 @@
-/* LUMA Plaza — Shop Plaza: đồ dùng chung mọi nơi, trả bằng Vàng: khung, thẻ tên, ảnh đại diện, danh hiệu, nhạc sảnh, nội thất Sảnh 3D, trọn bộ (docs/KE-HOACH-SHOP.md).
+/* LUMA World — Shop Plaza: đồ dùng chung mọi nơi, trả bằng Vàng: khung, thẻ tên, ảnh đại diện, danh hiệu, nhạc sảnh, nội thất Sảnh 3D, trọn bộ (docs/KE-HOACH-SHOP.md).
  * Món nào chỉ dùng ở bàn bài thì bán trong LUMA CARD. Danh mục, giá, giảm giá, luật mua: poker/core/economy.js; máy chủ tính lại giá và giữ sổ đồ đã mua (server/src/wallet.js).
  * Đồ đã có và đang đeo nằm trong ví Card (lpWallet), riêng ảnh đại diện là lpAvatar. Vẽ đồ đeo: kit/deo.js.
  * Một bảng, hai chế độ: Shop chỉ bày món bán bằng Vàng; Tủ đồ (tu = true, mở từ Hồ sơ) bày món đã có, món mặc định và món mở bằng rank hoặc thành tựu để đeo.

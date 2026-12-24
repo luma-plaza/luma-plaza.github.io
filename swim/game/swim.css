@@ -1,4 +1,4 @@
-/* LUMA SWIM — đồng bộ 100% hệ màu OKLCH (kit/kit.css) và hệ nút sơn mài viền vàng 14px của LUMA Plaza. */
+/* LUMA SWIM — đồng bộ 100% hệ màu OKLCH (kit/kit.css) và hệ nút sơn mài viền vàng 14px của LUMA World. */
 @font-face{font-family:"Baloo 2";src:url(../../fonts/baloo2-var.woff2) format("woff2");font-weight:400 800;font-display:swap}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overscroll-behavior:none}
@@ -7,7 +7,7 @@ body{--display:"Baloo 2","Be Vietnam Pro",system-ui,sans-serif;
   --hair:rgba(255,255,255,.16);
   --glass:rgba(var(--blue-10-rgb),.86);--glass2:rgba(var(--blue-9-rgb),.92);
   --gold0:var(--gold-0);--gold1:var(--gold-1);--gold2:var(--gold-2);--gold3:var(--gold-4);--dim:var(--blue-2);
-  /* Hệ chất liệu sơn mài viền vàng dát đồng bộ toàn LUMA Plaza (plaza.css) */
+  /* Hệ chất liệu sơn mài viền vàng dát đồng bộ toàn LUMA World (plaza.css) */
   --lux-bg:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.02) 46%,rgba(0,0,0,.22) 52%,rgba(0,0,0,.42) 100%),
            linear-gradient(180deg,rgba(var(--blue-7-rgb),.94),rgba(var(--blue-10-rgb),.98));
   --lux-rim:linear-gradient(135deg,var(--gold-0) 0%,var(--gold-3) 26%,var(--gold-6) 54%,var(--gold-2) 82%,var(--gold-0) 100%);
@@ -88,7 +88,7 @@ svg{width:26px;height:26px;display:block}
 .sets input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px #0006}
 .sets input:checked{background:linear-gradient(90deg,var(--gold-4),var(--gold-1))}
 .sets input:checked::after{transform:translateX(18px)}
-/* nút chính & phụ 14px chuẩn LUMA Plaza */
+/* nút chính & phụ 14px chuẩn LUMA World */
 .btnGold,.btnGhost{position:relative;overflow:hidden;width:100%;min-height:48px;margin-top:9px;padding:10px 14px;border-radius:14px;
   font:900 15px/1 var(--display);letter-spacing:.04em;text-align:center;text-decoration:none;display:grid;place-items:center}
 .btnGold{border:0;color:var(--gold-9);text-shadow:0 1px 0 rgba(var(--gold-0-rgb),.7);

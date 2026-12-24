@@ -1,4 +1,4 @@
-/* LUMA PLAZA — nút Back của điện thoại (hoặc vuốt lùi) là Back của game, không phải của trình duyệt.
+/* LUMA WORLD — nút Back của điện thoại (hoặc vuốt lùi) là Back của game, không phải của trình duyệt.
    Mỗi lần Back lùi đúng một lớp: hộp hỏi → bảng nổi → trang con → màn chính của game → về sảnh (chỉ hỏi khi có gì để mất, kit/confirm.js). Ở sảnh: báo "lần nữa để thoát", bấm tiếp thì thoát thật.
    Cách làm: giữ sẵn vài mục lịch sử đệm {lpB:1..N}; mỗi lần Back tiêu một mục rồi gọi step(). Chrome bỏ qua mục đệm nếu người chơi chưa chạm trang lần nào,
    nên đệm được nạp lại ở mỗi lần chạm, và không bao giờ nhốt người chơi trong trang.
@@ -126,7 +126,7 @@
   }
   function exit() {                                                                                       // ở sảnh: gỡ hết đệm, lần Back kế tiếp là thoát thật
     if (up) { leaving = true; return toLobby(); }                                                         // bảng 2D mở từ trong game → về sảnh chính
-    toast(game === 'poker' ? 'Nhấn Back lần nữa để thoát LUMA CARD' : 'Nhấn Back lần nữa để thoát LUMA Plaza'); armed = Date.now();
+    toast(game === 'poker' ? 'Nhấn Back lần nữa để thoát LUMA CARD' : 'Nhấn Back lần nữa để thoát LUMA World'); armed = Date.now();
     unwind(function () { setTimeout(function () { armed = 0; }, 2500); });
   }
 

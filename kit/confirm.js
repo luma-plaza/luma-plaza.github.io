@@ -1,4 +1,4 @@
-/* LUMA PLAZA — hộp xác nhận chung và cửa ra chung của mọi game. Không khung, nền tối phủ màn, chữ nổi.
+/* LUMA WORLD — hộp xác nhận chung và cửa ra chung của mọi game. Không khung, nền tối phủ màn, chữ nổi.
    Hỏi theo MỨC MẤT MÁT (Sếp duyệt 22/12/2026):
      1. Không mất gì (màn chờ, hết ván, Reef, sảnh Card): đi thẳng, không hỏi.
      2. Mất ván/lượt (rời game, chơi lại, đổi màn): hỏi một lần, ghi rõ mất gì, nút vàng là Ở lại → leave() hoặc lose().

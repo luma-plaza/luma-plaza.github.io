@@ -13,7 +13,7 @@ fs.writeFileSync(path.join(dir, 'a.html'), `<!doctype html><meta charset="utf-8"
 .i{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .l{width:760px;filter:drop-shadow(0 6px 18px #000)}.g{display:flex;gap:10px;margin:44px 0 40px}.g div{width:152px;font-size:23px;line-height:1.2;text-shadow:0 2px 8px #000}.g img{display:block;width:122px;margin:0 auto 14px;filter:drop-shadow(0 6px 14px #000)}
 p{font-size:34px;line-height:1.3;color:#ffd98a;text-shadow:0 2px 10px #000}</style><div class="n"></div><div class="t"></div>
-<div class="i"><img class="l" src="${g('img/logo-plaza.webp')}"><div class="g">${GAME.map(x => `<div><img src="${g('img/game-' + x[0] + '.webp')}">${x[1]}</div>`).join('')}</div><p>Mở link là chơi, miễn phí</p></div>`);
+<div class="i"><img class="l" src="${g('img/logo-world.webp')}"><div class="g">${GAME.map(x => `<div><img src="${g('img/game-' + x[0] + '.webp')}">${x[1]}</div>`).join('')}</div><p>Mở link là chơi, miễn phí</p></div>`);
 const png = path.join(dir, 'a.png');
 spawnSync(CHROME, ['--headless=new', '--user-data-dir=' + path.join(dir, 'h'), '--allow-file-access-from-files', '--hide-scrollbars', '--force-device-scale-factor=1', '--window-size=1200,630', '--virtual-time-budget=4000', '--screenshot=' + png, url.pathToFileURL(path.join(dir, 'a.html')).href], { stdio: 'ignore', timeout: 60000 });
 const r = spawnSync('python', ['-c', 'import sys;from PIL import Image;m=Image.open(sys.argv[1]).convert("RGB");assert m.size==(1200,630),m.size;m.save(sys.argv[2],quality=86,optimize=True,progressive=True)', png, path.join(GOC, 'img/chia-se.jpg')], { stdio: 'inherit' });

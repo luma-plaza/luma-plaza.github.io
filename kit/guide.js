@@ -1,4 +1,4 @@
-/* LUMA Plaza — hướng dẫn người mới (dùng chung Plaza 2D, Sảnh 3D, các game con).
+/* LUMA World — hướng dẫn người mới (dùng chung Plaza 2D, Sảnh 3D, các game con).
    - LumaGuide.tour(steps,key): hướng dẫn từng bước, làm tối nền, sáng chỗ cần chỉ, chữ nổi + nút "Tiếp" vàng đặc (không đóng khung).
    - Nhiệm vụ tân thủ: TASKS; trạng thái ở localStorage 'lpGuide' (off, tour, seen, claimed, bonus).
    - Tự đánh dấu "đã ghé" khi người chơi ở lại một game > 12 giây (trang con tự gọi); mẹo vào game lần đầu (tip).

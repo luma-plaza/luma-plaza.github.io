@@ -1,11 +1,11 @@
-/* LUMA PLAZA — thanh web trên máy tính + cài như app (PWA). Tự gắn vào mọi trang/game. Điện thoại dọc hoặc app đã cài thì không hiện. */
+/* LUMA WORLD — thanh web trên máy tính + cài như app (PWA). Tự gắn vào mọi trang/game. Điện thoại dọc hoặc app đã cài thì không hiện. */
 (function () {
   'use strict';
   if (window.LumaXem) return;                                // khung xem bạn chơi: không có thanh web
   const $ = id => document.getElementById(id);
   const root = document.documentElement;
   const selfSrc = (document.currentScript && document.currentScript.src) || '';
-  const logoUrl = selfSrc ? new URL('../img/logo-plaza.webp', selfSrc).href : 'img/logo-plaza.webp';
+  const logoUrl = selfSrc ? new URL('../img/logo-world.webp', selfSrc).href : 'img/logo-world.webp';
   let prompt = null;
   const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -38,7 +38,7 @@
       const h = document.createElement('header');
       h.id = 'webBar';
       h.innerHTML =
-        '<a href="' + (selfSrc ? new URL('../index.html', selfSrc).href : 'index.html') + '" style="display:flex;align-items:center"><img class="wbLogo" src="' + logoUrl + '" alt="LUMA PLAZA"></a>' +
+        '<a href="' + (selfSrc ? new URL('../index.html', selfSrc).href : 'index.html') + '" style="display:flex;align-items:center"><img class="wbLogo" src="' + logoUrl + '" alt="LUMA WORLD"></a>' +
         '<div class="wbMid"><button class="wbInstall" id="wbInstall">⤓ Cài vào máy</button>' +
         '<span id="wbStore"><button data-s="Google Play"><small>Sắp có trên</small>Google Play</button><button data-s="App Store"><small>Sắp có trên</small>App Store</button></span></div>' +
         '<button id="wbMark">★ Lưu trang</button>';
@@ -59,7 +59,7 @@
     clearTimeout(say.t); say.t = setTimeout(() => { t.classList.remove('on'); }, 3800);
   };
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; });
-  addEventListener('appinstalled', () => { prompt = null; refresh(); say('Đã cài LUMA PLAZA. Mở từ màn hình chính nhé!'); });
+  addEventListener('appinstalled', () => { prompt = null; refresh(); say('Đã cài LUMA WORLD. Mở từ màn hình chính nhé!'); });
   addEventListener('resize', refresh);
   function init() {
     ensureBar();

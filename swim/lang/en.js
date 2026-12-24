@@ -202,7 +202,7 @@ LpLang.add({
 
   // swim/index.html
   "Cảnh bơi dưới nước": "Underwater swim scene",
-  "Về LUMA Plaza": "Back to LUMA Plaza",
+  "Về LUMA World": "Back to LUMA World",
   "Vàng chung toàn Plaza": "Plaza-wide Gold",
   "Tạm dừng và cài đặt": "Pause and settings",
   "Thông số ván chơi": "Run stats",

@@ -1,4 +1,4 @@
-/* LUMA PLAZA — mở bảng của sảnh (Nhiệm vụ, Cài đặt, Bạn bè, tin nhắn…) ngay trên game, không rời ván.
+/* LUMA WORLD — mở bảng của sảnh (Nhiệm vụ, Cài đặt, Bạn bè, tin nhắn…) ngay trên game, không rời ván.
    Dùng đúng trang sảnh 2D nhúng trong khung trong suốt (?embed=1), giống Sảnh 3D. Khung chỉ nạp khi mở, đóng là gỡ.
    LumaBang.open('events'|'settings'|'friends'|'board'|'vault'|'shop'|'checkin'|'profile'|'feedback'|'credits'|'chat:<MÃ BẠN>'|'mo:<các bảng LumaBack ghi>')
    Game đứng yên khi bảng mở (LumaConfirm.isOpen trả true). Sự kiện 'lumabang' (detail: true mở, false đóng) để game thời gian thực tự bật tạm dừng.

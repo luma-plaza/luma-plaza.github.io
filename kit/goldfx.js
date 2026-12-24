@@ -1,4 +1,4 @@
-/* LUMA Plaza — hiệu ứng CỘNG VÀNG dùng chung mọi trang (Plaza, Sảnh 3D, Reef, Blocks, Swim, Card).
+/* LUMA World — hiệu ứng CỘNG VÀNG dùng chung mọi trang (Plaza, Sảnh 3D, Reef, Blocks, Swim, Card).
    LumaGold.gain(amount, {from, big}) : gọi SAU khi ví đã cộng.
    Cảm giác theo mốc:  nhỏ (1–2): vài xu bay, tiếng "ting" nhẹ
                        vừa (3–9): nhiều xu, mỗi xu chạm ô Vàng là một nốt cao dần, ô Vàng nảy + sáng, số nhảy dần

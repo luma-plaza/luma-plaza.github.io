@@ -1,4 +1,4 @@
-/* LUMA PLAZA — tự báo lỗi mã về trang quản trị (POST /loi, server/src/admin.js). Nạp ĐẦU TIÊN trong <head> để bắt được cả lỗi lúc tải.
+/* LUMA WORLD — tự báo lỗi mã về trang quản trị (POST /loi, server/src/admin.js). Nạp ĐẦU TIÊN trong <head> để bắt được cả lỗi lúc tải.
    Gửi: game, bản, câu lỗi, tệp và dòng, loại máy (ios | android | pc), một mã ngẫu nhiên của máy (lpMay) để đếm số máy gặp; mã này không nối với hồ sơ.
    Không gửi tên, mã bạn, địa chỉ trang hay thứ người chơi gõ: đoạn nằm trong ngoặc kép (JSON hỏng hay trích nội dung vào đây) bị thay bằng "…".
    Tệp này cũng giữ chốt: trang chạy trên máy làm game không chạm máy chủ thật (xem ngay dưới).

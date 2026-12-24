@@ -1,4 +1,4 @@
-/* LUMA PLAZA — lời nhắc khi mở sảnh bằng trình duyệt nằm trong Zalo, Facebook, Messenger, Instagram, TikTok.
+/* LUMA WORLD — lời nhắc khi mở sảnh bằng trình duyệt nằm trong Zalo, Facebook, Messenger, Instagram, TikTok.
    Ở đó tiến độ lưu riêng trong ứng dụng kia, mở lại bằng Chrome/Safari là như người mới, và Google thường không cho đăng nhập.
    Chỉ hỏi người mới, một lần. Ai đã có ví ở đây thì không hỏi: chuyển sang trình duyệt khác là họ mất tiến độ.
    Nạp ở đầu index.html (trước đoạn chuyển sang Sảnh 3D) và sanh3d/index.html; cần kit/confirm.js. */

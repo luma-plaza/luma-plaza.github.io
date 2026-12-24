@@ -142,7 +142,7 @@ LpLang.add({
   "Còn {0} trứng": "{0} eggs left",
   "Bàn trứng cá": "Egg board",
   "Bàn của bot": "Bot's board",
-  "Về LUMA Plaza": "Back to LUMA Plaza",
+  "Về LUMA World": "Back to LUMA World",
   "Vàng chung toàn Plaza": "Gold shared across the Plaza",
   "Đổi trứng đang cầm với trứng chờ": "Swap the held egg with the spare",
   "LUMA ROE — Bắn Trứng Cá Biển Sâu": "LUMA ROE — Deep-Sea Egg Shooter",

@@ -1,4 +1,4 @@
-/* LUMA Plaza — NHẤN GIỮ BIỂU TƯỢNG để xem nó là gì (dùng chung sảnh và mọi game con).
+/* LUMA World — NHẤN GIỮ BIỂU TƯỢNG để xem nó là gì (dùng chung sảnh và mọi game con).
    Nạp ở mọi trang. Giữ yên ~0,4 giây: hiện tên + một dòng giải thích, máy rung nhẹ, và KHÔNG tính là bấm nút.
    Tên lấy từ chính phần tử, theo thứ tự: bảng MO_TA bên dưới → data-tip="<b>Tên</b> giải thích" → title → aria-label.
    => Thêm biểu tượng mới: chỉ cần đặt aria-label (hoặc title). Cần thêm lời giải thích thì ghi một dòng vào MO_TA.

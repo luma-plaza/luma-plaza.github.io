@@ -1,4 +1,4 @@
-/* LUMA PLAZA — màn nhắn tin 1-1, kín khung điện thoại, nằm trong bảng Bạn bè (#friendsOvl). Plan: docs/KE-HOACH-CHAT.md
+/* LUMA WORLD — màn nhắn tin 1-1, kín khung điện thoại, nằm trong bảng Bạn bè (#friendsOvl). Plan: docs/KE-HOACH-CHAT.md
    LumaDM.init({host, call, live, toast, avatar, doing, back, profile, play, watch}) một lần, rồi open(bạn) · sync(bạn) · close().
      call(a, body)  gọi POST /p · live = LumaFriendsLive của trang ngoài cùng (giữ đường báo tin WebSocket)
    Tin gửi đi nằm trong hàng chờ `out` (nhớ ở sessionStorage) tới khi máy chủ nhận, nên rớt mạng hay đóng bảng giữa chừng không mất tin. */

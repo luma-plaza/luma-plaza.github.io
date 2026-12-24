@@ -55,7 +55,7 @@ LpLang.add({
   "Đạt 5.000 điểm 60 giây ở LUMA SLICE": "Score 5,000 in 60 seconds in LUMA SLICE",
   "Chơi thử 5 game của Plaza": "Try 5 Plaza games",
   // kit/confirm.js
-  "Nhấn Back lần nữa để thoát LUMA Plaza": "Press Back again to exit LUMA Plaza",
+  "Nhấn Back lần nữa để thoát LUMA World": "Press Back again to exit LUMA World",
   "Xác nhận": "Confirm",
   "Vàng": "Gold",
   "Còn lại {0}": "Left {0}",
@@ -68,7 +68,7 @@ LpLang.add({
   "QUAY LẠI": "BACK",
   "Giữ Rạn": "Reef Guard",
   "Quay lại": "Back",
-  "Bạn đang ở trong game. Thoát ra sảnh LUMA Plaza bây giờ?": "You're in a game. Exit to the LUMA Plaza lobby now?",
+  "Bạn đang ở trong game. Thoát ra sảnh LUMA World bây giờ?": "You're in a game. Exit to the LUMA World lobby now?",
   "VỀ PLAZA": "TO PLAZA",
   "Thôi": "Cancel",
   "Ở LẠI": "STAY",
@@ -350,7 +350,7 @@ LpLang.add({
   "⤓ Cài vào máy": "⤓ Install",
   "Sắp có trên": "Coming soon on",
   "★ Lưu trang": "★ Bookmark",
-  "Đã cài LUMA PLAZA. Mở từ màn hình chính nhé!": "LUMA PLAZA installed. Open it from your home screen!",
+  "Đã cài LUMA WORLD. Mở từ màn hình chính nhé!": "LUMA WORLD installed. Open it from your home screen!",
   // mẫu dự phòng: "Tên: mô tả"
   "{0}: {1}": "{0}: {1}",
   // plaza/webbar.js (tiếp)
@@ -559,7 +559,7 @@ LpLang.add({
   "Số người đang xem": "Number of viewers",
   "Thôi xem": "Stop watching",
   "Đang nối…": "Connecting…",
-  "Xem bạn chơi · LUMA Plaza": "Watch a friend · LUMA Plaza",
+  "Xem bạn chơi · LUMA World": "Watch a friend · LUMA World",
   "Bạn bè không xem được bạn chơi": "Friends can't watch you play",
   "Bạn bè xem được bạn chơi": "Friends can watch you play",
   "Chưa nối được máy chủ, thử lại nhé.": "Can't reach the server. Please try again.",

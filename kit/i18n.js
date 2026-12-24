@@ -1,4 +1,4 @@
-/* LUMA Plaza — song ngữ Việt / Anh (vi mặc định, en tùy chọn).
+/* LUMA World — song ngữ Việt / Anh (vi mặc định, en tùy chọn).
    Cách dùng:
    - Nạp trong <head>, TRƯỚC mọi script khác: <script src="kit/i18n.js"></script> rồi các từ điển (kit/lang/en-chung.js, …).
    - Từ điển: LpLang.add({ "câu tiếng Việt": "English", "Cần thêm {0} chip để lên hạng {1}": "{0} more chips to rank {1}" }).

@@ -1,4 +1,4 @@
-/* LUMA Plaza — kéo-giữ để cuộn bằng CHUỘT (trên cảm ứng trình duyệt đã tự cuộn bằng ngón tay).
+/* LUMA World — kéo-giữ để cuộn bằng CHUỘT (trên cảm ứng trình duyệt đã tự cuộn bằng ngón tay).
    Ấn giữ chuột trái lên bất cứ chỗ nào trong vùng cuộn được rồi kéo lên/xuống (hoặc trái/phải) là cuộn, thả tay thì trôi tiếp theo đà.
    Kéo xong sẽ không bấm nhầm nút dưới tay. Bỏ qua ô nhập, thanh trượt, và vùng có data-nodrag (vòng quay tự xử lý). */
 (function () {

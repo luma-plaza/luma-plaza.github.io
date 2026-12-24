@@ -1,4 +1,4 @@
-/* LUMA Plaza — NHIỆM VỤ CHUNG mọi game (thuần logic, chạy được trong Node để test).
+/* LUMA World — NHIỆM VỤ CHUNG mọi game (thuần logic, chạy được trong Node để test).
    Nguồn số liệu: chính bộ lưu của từng game (không game nào phải tự báo tin):
      (lpWallet và lpRank của LUMA CARD chỉ còn đọc để giữ cấp Plaza đã có và trả việc Card làm xong trước khi tách app, xem chuyen())
      blocks → lpBlocksState (games, lines)        swim → lpSwimState (games, pearls)
@@ -136,7 +136,7 @@
       { id: 'e-w1', k: 'roe.wins', n: 1, t: 'Thắng 1 ván Giải đố hoặc Đấu bot ở LUMA ROE', gold: 2 }]
   };
   var GAMES = ['blocks', 'swim', 'reef', 'bonbon', 'slice', 'roe'];
-  var GAME_NAME = { blocks: 'LUMA BLOCKS', swim: 'LUMA SWIM', reef: 'LUMA REEF', bonbon: 'LUMA BONBON', slice: 'LUMA SLICE', roe: 'LUMA ROE', plaza: 'LUMA PLAZA' };
+  var GAME_NAME = { blocks: 'LUMA BLOCKS', swim: 'LUMA SWIM', reef: 'LUMA REEF', bonbon: 'LUMA BONBON', slice: 'LUMA SLICE', roe: 'LUMA ROE', plaza: 'LUMA WORLD' };
   var MOC = [{ id: 'm3', need: 3, gold: 2 }, { id: 'm5', need: 5, gold: 3 }];      // rương khi xong 3 và 5 việc trong ngày
   /* mỗi tuần 4 việc: việc chung + mỗi nhóm một việc */
   var WEEKLY = [

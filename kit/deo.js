@@ -1,4 +1,4 @@
-/* LUMA Plaza — vẽ đồ một người đang đeo: khung ảnh (fr), thẻ tên (cd), danh hiệu (tt). Dùng chung cho Plaza và LUMA CARD, cho mình, bạn bè và người ở bàn.
+/* LUMA World — vẽ đồ một người đang đeo: khung ảnh (fr), thẻ tên (cd), danh hiệu (tt). Dùng chung cho Plaza và LUMA CARD, cho mình, bạn bè và người ở bàn.
  *   LumaDeo.cua()            → {fr, cd, tt} của người chơi trên máy này (ví lpWallet), gửi lên máy chủ kèm hồ sơ
  *   LumaDeo.khung(fr, rk)    → địa chỉ hình khung, '' là để trơn (rk: rank ở Card, cấp Plaza ở World) · LumaDeo.vong(fr, rk) → thẻ <img> đặt bên trong ô ảnh tròn
  *   LumaDeo.the(cd)          → địa chỉ hình thẻ tên · LumaDeo.nen(cd) → thuộc tính class/style cho dòng hoặc đầu hồ sơ có thẻ làm nền

@@ -1,4 +1,6 @@
-"""Vẽ icon LUMA Plaza (màn hình chính iOS/Android, favicon) từ SVG, xuất PNG bằng Chrome headless.
+"""BẢN CŨ (biểu tượng LUMA Plaza trước 24/12/2026). Biểu tượng LUMA World làm từ hình vẽ, đừng chạy tệp này kẻo đè lên.
+
+Vẽ icon LUMA Plaza (màn hình chính iOS/Android, favicon) từ SVG, xuất PNG bằng Chrome headless.
 
 Chạy:  python tools/lam_icon.py
 Ra:    icons/icon.svg, icon-512.png, icon-192.png, maskable-512.png, maskable-192.png,

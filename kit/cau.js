@@ -1,4 +1,4 @@
-/* LUMA PLAZA — tin từ người quản trị (trang quan-tri/, máy chủ GET /cau): thông báo ở sảnh và game đang tạm đóng.
+/* LUMA WORLD — tin từ người quản trị (trang quan-tri/, máy chủ GET /cau): thông báo ở sảnh và game đang tạm đóng.
    Thông báo: mỗi máy thấy một lần (lpCau giữ mã đã thấy), chỉ hiện ở sảnh, không chen vào ván đang chơi.
    Game tạm đóng: chỉ xét lúc mở trang, ván đang chơi không bị cắt. Mở với ?mo=1 thì bỏ qua (để thử trước khi mở lại).
    Mất mạng hoặc máy chủ lỗi: coi như không có tin gì. */

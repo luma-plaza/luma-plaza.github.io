@@ -1,4 +1,4 @@
-/* LUMA PLAZA — hết ván: một dòng gợi ý sang game còn Vàng để kiếm hôm nay (Đợt C).
+/* LUMA WORLD — hết ván: một dòng gợi ý sang game còn Vàng để kiếm hôm nay (Đợt C).
    LumaGoiY.html('blocks') → chuỗi HTML một nút chữ nổi (logo game · số Vàng còn lại), rỗng nếu không còn game nào. Chèn vào màn hết ván là đủ, bấm được xử lý ở đây.
    Đọc thẳng bản lưu của từng game; ngày tính như trong game (giờ máy). Chỉ các game chơi theo ván, có trần Vàng ngày. */
 (function () {

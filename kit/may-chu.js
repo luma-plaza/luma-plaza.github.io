@@ -1,4 +1,4 @@
-/* LUMA PLAZA — địa chỉ máy chủ, MỘT NƠI DUY NHẤT. Nạp trước kit/bao-loi.js trong <head> của mọi trang.
+/* LUMA WORLD — địa chỉ máy chủ, MỘT NƠI DUY NHẤT. Nạp trước kit/bao-loi.js trong <head> của mọi trang.
    Trang thật và app gọi máy chủ thật; trang thử (luma-plaza-thu…) gọi máy chủ thử, dữ liệu riêng: docs/TRANG-THU.md.
    LumaMay.api: máy chủ trang này dùng (?srv=dev thì wrangler cổng 8787) · .that: như trên nhưng bỏ qua ?srv=dev · .thu: đang ở trang thử */
 (function () {

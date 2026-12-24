@@ -169,7 +169,7 @@ LpLang.add({
   "TIẾP!": "GO!",
 
   // blocks/index.html
-  "Về LUMA Plaza": "Back to LUMA Plaza",
+  "Về LUMA World": "Back to LUMA World",
   "Vàng chung toàn Plaza": "Plaza-wide Gold",
   "Tạm dừng và cài đặt": "Pause and settings",
   "Thông số ván chơi": "Game stats",

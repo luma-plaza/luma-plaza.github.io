@@ -1,4 +1,4 @@
-/* LUMA Plaza — mức đồ họa dùng chung mọi trang: 'dep' | 'vua' | 'nhe'.
+/* LUMA World — mức đồ họa dùng chung mọi trang: 'dep' | 'vua' | 'nhe'.
    LumaGfx.tier()   mức đang dùng;  LumaGfx.dpr(max) độ nét tối đa nên vẽ;  LumaGfx.on(fn) báo khi đổi mức.
    Người chơi chọn ở Cài đặt: lpPrefs.gfx = 0 tự động · 1 nhẹ · 2 đẹp · 3 vừa (0/1/2 giữ nghĩa cũ của Swim).
    Tự động: đoán theo máy, rồi đo khung hình thật; dưới ~45 FPS liên tục 3 giây thì hạ một nấc và nhớ 14 ngày.

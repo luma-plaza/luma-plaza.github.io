@@ -11,7 +11,7 @@ LpLang.add({
   "Vẫy tay chào": "Wave hello",
   "Kéo để đi, chạm để tới": "Drag to walk, tap to go there",
   "Máy này chưa hỗ trợ 3D (WebGL2).": "This device does not support 3D (WebGL2).",
-  "Về LUMA Plaza": "Back to LUMA Plaza",
+  "Về LUMA World": "Back to LUMA World",
   "Ghế sofa": "Sofa",
   "Bàn trà": "Coffee table",
   "Giường ngủ": "Bed",

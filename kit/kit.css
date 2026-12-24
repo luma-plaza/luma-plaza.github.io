@@ -38,7 +38,7 @@
   --text:var(--gray-1); --mut:var(--gray-4);
   --font:"Be Vietnam Pro","Segoe UI",system-ui,Roboto,sans-serif;
   --display:"Baloo 2","Be Vietnam Pro","Segoe UI",system-ui,sans-serif;
-  /* Hệ chất liệu sơn mài viền vàng dát đồng bộ toàn LUMA Plaza & mọi game con */
+  /* Hệ chất liệu sơn mài viền vàng dát đồng bộ toàn LUMA World & mọi game con */
   --lux-bg:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.02) 46%,rgba(0,0,0,.22) 52%,rgba(0,0,0,.42) 100%),
            linear-gradient(180deg,rgba(var(--blue-7-rgb),.94),rgba(var(--blue-10-rgb),.98));
   --lux-rim:linear-gradient(135deg,var(--gold-0) 0%,var(--gold-3) 26%,var(--gold-6) 54%,var(--gold-2) 82%,var(--gold-0) 100%);

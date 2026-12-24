@@ -1,4 +1,4 @@
-/* LUMA PLAZA — trung tâm siêu game: sảnh 450×900, tài khoản Google, ví VAULT, Bạn bè (/p), Cài đặt chung (lpPrefs), Góp ý (/feedback), Ghi công */
+/* LUMA WORLD — trung tâm siêu game: sảnh 450×900, tài khoản Google, ví VAULT, Bạn bè (/p), Cài đặt chung (lpPrefs), Góp ý (/feedback), Ghi công */
 (function () {
   'use strict';
   const C = window.PLAZA_CORE;
@@ -234,7 +234,7 @@
     google.accounts.id.renderButton(box, { theme: 'filled_black', size: 'large', shape: 'pill', text: 'signin_with', locale: (window.LpLang && LpLang.isEn) ? 'en' : 'vi', width: 260 });
   }
 
-  // ---------- Bạn bè chung LUMA Plaza (POST /p, khóa lpMe) ----------
+  // ---------- Bạn bè chung LUMA World (POST /p, khóa lpMe) ----------
   let frMe = lsJ(K_ME), frData = null, helloInFlight = null;
   const fmtCode = c => c ? c.slice(0, 4) + ' ' + c.slice(4) : '…';
   function genKey() { const a = new Uint8Array(24); crypto.getRandomValues(a); return [...a].map(b => b.toString(16).padStart(2, '0')).join(''); }
@@ -880,7 +880,7 @@
       $('pfAchTxt').innerHTML = `<svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8.5 20h7"/></svg>${P.ach.done}/${P.ach.all} <i class="goldI"></i>${P.ach.gold}/${P.ach.goldAll}`;
       const row = (name, stat, k) => `<div class="pfG"><div class="pfGh"><b>${name}</b><em>${g(k).done}/${g(k).all} thành tựu</em></div><small>${stat}</small><div class="pfBar"><i style="width:${g(k).all ? Math.round(100 * g(k).done / g(k).all) : 0}%"></i></div></div>`;
       $('pfGames').innerHTML =
-        row('LUMA PLAZA', `Cấp ${prog.lv} · điểm danh ${c['plaza.checkin']} ngày tháng này`, 'plaza') +
+        row('LUMA WORLD', `Cấp ${prog.lv} · điểm danh ${c['plaza.checkin']} ngày tháng này`, 'plaza') +
         row('LUMA BLOCKS', `${f(c['blocks.games'])} ván · xóa ${f(c['blocks.lines'])} dòng · kỷ lục ${f(c['blocks.best'])} điểm`, 'blocks') +
         row('LUMA SWIM', `${f(c['swim.games'])} lượt · kỷ lục ${f(c['swim.best'])} · ${f(c['swim.pearls'])} ngọc trai`, 'swim') +
         row('LUMA REEF', `Cấp ${c['reef.level']} · bán ${f(c['reef.sold'])} cá · ${f(c['reef.orders'])} đơn hàng · ${c['reef.ranman']}/15 màn Giữ Rạn`, 'reef') +
@@ -1149,7 +1149,7 @@
     const v = LQ.view(localStorage, today());
     const qr = (kind, q, i) => qRow({ no: i + 1, title: q.t, sub: q.game, n: q.n, prog: q.prog, g: q.g, gold: q.gold, done: q.done, claimed: q.claimed, onClaim: () => questClaim(kind, q.id), onGo: GAME_GO[q.g] ? () => go(GAME_GO[q.g]) : null });
     const dl = $('qdList'), wl = $('qwList'), mc = $('qdMoc'), all = v.daily.length; dl.innerHTML = wl.innerHTML = '';
-    if (v.late) dl.appendChild(qRow({ g: 'plaza', title: 'Thưởng trước chưa nhận', sub: 'LUMA PLAZA', n: 1, prog: 1, gold: v.late.gold, done: true, onClaim: () => questClaim('late', 'late') }));
+    if (v.late) dl.appendChild(qRow({ g: 'plaza', title: 'Thưởng trước chưa nhận', sub: 'LUMA WORLD', n: 1, prog: 1, gold: v.late.gold, done: true, onClaim: () => questClaim('late', 'late') }));
     v.daily.forEach((q, i) => dl.appendChild(qr('daily', q, i)));
     v.weekly.forEach((q, i) => wl.appendChild(qr('weekly', q, i)));
     $('qdLeft').textContent = `${v.done}/${all}`; $('qwLeft').textContent = v.daysLeft > 1 ? `còn ${v.daysLeft} ngày` : 'ngày cuối';
@@ -1260,7 +1260,7 @@
   }
   const TOUR_2D = [
     { sel: '#ltabs button[data-tab="settings"]', title: 'Đăng nhập Google', text: 'Vào Cài đặt để lưu Vàng, cá, kỷ lục khi đổi máy.' },
-    { title: 'Chào mừng đến LUMA Plaza', text: 'Sảnh chung của nhiều game. Chạm “Tiếp” nhé.' },
+    { title: 'Chào mừng đến LUMA World', text: 'Sảnh chung của nhiều game. Chạm “Tiếp” nhé.' },
     { sel: '#btnGold', title: 'Vàng', text: 'Chơi, điểm danh, làm nhiệm vụ để có Vàng. Vàng dùng để mua đồ ở Shop.' },
     { sel: '#evBan', title: 'Quà mỗi ngày', text: 'Điểm danh mỗi ngày, đủ 7 ngày thưởng lớn.' },
     { sel: '#reefCard', title: 'Chọn game để chơi', text: 'Mỗi thẻ là một game. Thanh dưới: Kho Vàng, Nhiệm vụ, Bạn bè, Cài đặt.' },
@@ -1345,7 +1345,7 @@
     const nm = $('pfNameIn').value.trim().slice(0, 18) || 'Bạn';
     ls.set('lpName', nm);
     paint(); lui();
-    toast('Đã lưu hồ sơ chung cho toàn LUMA Plaza.');
+    toast('Đã lưu hồ sơ chung cho toàn LUMA World.');
     frPoll(false);
   };
   if ($('pfOpenAcct')) $('pfOpenAcct').onclick = () => openOvl('settingsOvl', 'settings');
@@ -1354,7 +1354,7 @@
   $('acctLogout').onclick = () => {
     try { window.google && google.accounts && google.accounts.id.disableAutoSelect(); } catch (e) {}
     acct = null; boMoc(); saveAcct(); paint();
-    toast('Đã đăng xuất khỏi LUMA Plaza.');
+    toast('Đã đăng xuất khỏi LUMA World.');
   };
   if ($('acctDel')) $('acctDel').onclick = async () => {
     if (!await LumaConfirm.ask({ kicker: 'TÀI KHOẢN', title: 'Xóa dữ liệu trên máy chủ?', lines: ['Ví, bản lưu, hồ sơ bạn bè và tin nhắn trên máy chủ bị xóa vĩnh viễn, rồi đăng xuất.', 'Tiến trình trên máy này vẫn giữ.'], okText: 'NHẤN GIỮ ĐỂ XÓA', cancelText: 'GIỮ LẠI', giu: true, hold: true })) return;
@@ -1431,8 +1431,8 @@
   $('frCopy').onclick = () => frData && copyText(frData.code, 'mã bạn ' + frData.code);
   $('frShare').onclick = () => {
     if (!frData) return;
-    const text = `Kết bạn với mình trên LUMA Plaza: mở Bạn bè, nhập mã ${frData.code}`;
-    if (navigator.share) navigator.share({ title: 'LUMA Plaza', text }).catch(() => {}); else copyText(frData.code, 'mã bạn ' + frData.code);
+    const text = `Kết bạn với mình trên LUMA World: mở Bạn bè, nhập mã ${frData.code}`;
+    if (navigator.share) navigator.share({ title: 'LUMA World', text }).catch(() => {}); else copyText(frData.code, 'mã bạn ' + frData.code);
   };
 
   document.querySelectorAll('[data-close]').forEach(b => { b.onclick = lui; });

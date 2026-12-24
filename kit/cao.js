@@ -1,4 +1,4 @@
-/* LUMA PLAZA — chiều cao màn thật trên iPhone khi mở từ biểu tượng ngoài màn hình chính.
+/* LUMA WORLD — chiều cao màn thật trên iPhone khi mở từ biểu tượng ngoài màn hình chính.
  * iOS vẽ trang dưới thanh giờ nhưng innerHeight, 100% và 100dvh lại thiếu đúng bằng thanh giờ, để hở một dải đen ở đáy.
  * Chỉ bù khi phần thiếu đúng bằng env(safe-area-inset-top); máy khác giữ nguyên. LumaCao() trả chiều cao dùng để tính khung.
  * Nạp trước kit/phone.js và poker/game/app.js. Thử: node tools/thu-tai-tho.js <thư-mục-ảnh> thieu */

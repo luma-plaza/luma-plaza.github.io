@@ -332,7 +332,7 @@ button:active:not(:disabled){transform:scale(.97)}
 .fdChip b{color:#8ff3e0}
 .editing .rPanel[data-tab=shop]{grid-auto-rows:max-content}
 
-/* === Đồng bộ hệ nút sơn mài viền vàng 14px toàn LUMA Plaza (kit/kit.css) === */
+/* === Đồng bộ hệ nút sơn mài viền vàng 14px toàn LUMA World (kit/kit.css) === */
 .rBack,.rGold{border:1.5px solid transparent!important;border-radius:14px!important;color:var(--gold-0)!important;
   background:var(--lux-bg) padding-box,var(--lux-rim) border-box!important;box-shadow:var(--lux-sh)!important;min-height:44px;height:44px}
 .rBack{display:inline-flex;align-items:center;padding:0 14px!important;font:800 13px/1 var(--display)!important;white-space:nowrap}

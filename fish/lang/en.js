@@ -283,7 +283,7 @@ LpLang.add({
   "Thoát chế độ ngắm": "Exit view mode",
 
   // fish/index.html
-  "Về LUMA Plaza": "Back to LUMA Plaza",
+  "Về LUMA World": "Back to LUMA World",
   "Vàng chung toàn Plaza (quý hiếm)": "Plaza-wide Gold (precious)",
   "Chọn hồ cá": "Choose pond",
   "Hồ cá LUMA Reef": "LUMA Reef pond",

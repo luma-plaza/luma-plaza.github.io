@@ -1,4 +1,4 @@
-/* LUMA Plaza — âm thanh giao diện dùng chung (Plaza 2D, Sảnh 3D, bảng nhúng) + nhạc sảnh.
+/* LUMA World — âm thanh giao diện dùng chung (Plaza 2D, Sảnh 3D, bảng nhúng) + nhạc sảnh.
    - Tiếng nút/mở bảng/nhận thưởng: tổng hợp bằng WebAudio (không tải tệp), theo lpPrefs.sfx + svol.
    - Nhạc sảnh (audio/bgm-plaza.m4a): chỉ bắt đầu sau lần chạm đầu, theo lpPrefs.music + mvol, nhớ vị trí khi đổi 2D ↔ 3D, dừng khi tab ẩn.
    Các game con có nhạc + tiếng riêng (Poker, Blocks, Swim, Reef) nên không nạp nhạc sảnh. */

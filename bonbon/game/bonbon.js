@@ -853,7 +853,7 @@
   function moBang(html, ten, ve) {
     tuBan = false; if (!ve) ten = window.LumaBack && LumaBack.ten ? LumaBack.ten() : ten;
     const o = $('ovl'); o.classList.add('lvMode', 'khayMode'); o.classList.remove('kq', 'cheDo'); Mus('map'); Sac(1, 500, 1);
-    o.innerHTML = `<div class="lvTop"><a class="bxBack" href="${ve ? '#che-do" role="button" data-ve="1' : '../index.html'}" aria-label="${ve ? 'Về màn chọn chế độ' : 'Về LUMA Plaza'}"><svg class="pzI" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg><span>${ten}</span></a><img class="lvLogo" src="img/logo.webp?v=1" alt="LUMA BONBON" width="640" height="180"><div class="bbGold" title="Vàng chung toàn Plaza"><i class="goldDot"></i><span class="so" data-noi18n>${fmt(readWallet().gold)}</span></div></div><div class="lvHero" aria-hidden="true"></div>` + html;
+    o.innerHTML = `<div class="lvTop"><a class="bxBack" href="${ve ? '#che-do" role="button" data-ve="1' : '../index.html'}" aria-label="${ve ? 'Về màn chọn chế độ' : 'Về LUMA World'}"><svg class="pzI" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg><span>${ten}</span></a><img class="lvLogo" src="img/logo.webp?v=1" alt="LUMA BONBON" width="640" height="180"><div class="bbGold" title="Vàng chung toàn Plaza"><i class="goldDot"></i><span class="so" data-noi18n>${fmt(readWallet().gold)}</span></div></div><div class="lvHero" aria-hidden="true"></div>` + html;
     o.hidden = false; const v = o.querySelector('[data-ve]'); if (v) v.onclick = e => { e.preventDefault(); if (tuBan) tiepBan(); else ve(); };
     return o;
   }

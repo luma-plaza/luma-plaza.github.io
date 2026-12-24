@@ -1,4 +1,4 @@
-/* LUMA PLAZA — khung điện thoại dọc dùng chung (Reef, Blocks và game con sau này).
+/* LUMA WORLD — khung điện thoại dọc dùng chung (Reef, Blocks và game con sau này).
  * Thiết kế cho điện thoại: rộng cố định 450 đơn vị, CAO TUỲ MÀN HÌNH (800–1060) để lấp kín màn, không để dải đen trên máy dài.
  * Máy ngắn thì co theo chiều cao. Màn ngang/PC chỉ hiện một cột điện thoại ở giữa.
  * Đặt biến CSS: --k (tỉ lệ), --sh (chiều cao khung, px thiết kế). Tai thỏ: dùng env(safe-area-inset-*) chia cho --k. */

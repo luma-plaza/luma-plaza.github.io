@@ -1,4 +1,4 @@
-/* LUMA PLAZA — sảnh 3D, bản thử: MỘT CĂN PHÒNG, KHUNG NHÌN CỐ ĐỊNH (không xoay).
+/* LUMA WORLD — sảnh 3D, bản thử: MỘT CĂN PHÒNG, KHUNG NHÌN CỐ ĐỊNH (không xoay).
  * Chỉ/đặt tay vào món nào thì món đó sáng lên, bấm (chạm nhanh rồi nhấc) thì camera lao vào món đó rồi vào game.
  * Kéo quá 10px rồi nhả KHÔNG tính là bấm. Thiết kế: docs/SANH-3D.md. Chạy riêng ở /sanh3d/. */
 import * as THREE from 'three';
@@ -334,7 +334,7 @@ function applyHL(dt, tt) {
 const loaderEl = $('loader'), ldTip = $('ldTip');
 const LD_TIPS = [
   'Mẹo: Chạm trực tiếp vào đồ vật hoặc nhãn nổi để vào nhanh từng khu.',
-  'Mẹo: Vàng chung LUMA Plaza kiếm từ Điểm danh, Blocks, Swim và Reef.',
+  'Mẹo: Vàng chung LUMA World kiếm từ Điểm danh, Blocks, Swim và Reef.',
   'Mẹo: Trong LUMA Blocks, bấm nút vàng Thả để hạ khối tức thì và giữ nhịp combo.',
   'Mẹo: Nuôi cá trong LUMA Reef để mở kỹ năng đặc biệt khi bơi trong LUMA Swim.',
   'Mẹo: Đăng nhập Google trong Cài đặt để đồng bộ ví Vàng & Bạn bè trên mọi máy.'
@@ -780,7 +780,7 @@ function paintGuideGem() {
 }
 const TOUR_3D = [
   {sel: '.tag[data-st="settings"]', title: 'Đăng nhập Google trước khi chơi', text: 'Mở Cài đặt và đăng nhập tài khoản Google để bảo vệ toàn bộ dữ liệu game (Vàng, cá, kỷ lục) không bị mất khi đổi máy hay xóa trình duyệt.'},
-  {title: 'Chào mừng đến LUMA Plaza', text: 'Mỗi vật thể trong phòng là một khu. Chạm vào vật thể (hoặc tên của nó) để vào. Mình chỉ nhanh cho bạn, chạm “Tiếp” nhé.'},
+  {title: 'Chào mừng đến LUMA World', text: 'Mỗi vật thể trong phòng là một khu. Chạm vào vật thể (hoặc tên của nó) để vào. Mình chỉ nhanh cho bạn, chạm “Tiếp” nhé.'},
   {sel: '#btnGold', title: 'Vàng', text: 'Chơi game, điểm danh, làm nhiệm vụ đều có Vàng: dùng để mua đồ đẹp và mở hồ cá.'},
   {sel: '.tag[data-st="daily"]', title: 'Điểm danh mỗi ngày', text: 'Vào đều mỗi ngày là có Vàng, đủ 7 ngày thưởng lớn. Chấm đỏ nghĩa là hôm nay bạn chưa nhận.'},
   {sel: '.tag[data-st="blocks"]', title: 'Game kiếm Vàng', text: 'Máy xếp hình, hồ cá, vòng bơi đều thưởng Vàng; phố thu nhỏ giữa phòng đưa bạn ra Phố LUMA, Shop Plaza ở một góc phòng. Thoát game là quay lại đúng phòng này.'},

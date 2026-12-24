@@ -213,7 +213,7 @@ button{transition:transform .12s,background .15s,filter .15s}
 .bxGold{min-height:44px;height:44px;box-sizing:border-box}
 .bxBack{min-height:44px;box-sizing:border-box}
 
-/* === Đồng bộ hệ nút sơn mài viền vàng 14px toàn LUMA Plaza (kit/kit.css) === */
+/* === Đồng bộ hệ nút sơn mài viền vàng 14px toàn LUMA World (kit/kit.css) === */
 .bxBack,.bxGold,.bxGear{border:1.5px solid transparent!important;border-radius:14px!important;color:var(--gold-0)!important;
   background:var(--lux-bg) padding-box,var(--lux-rim) border-box!important;box-shadow:var(--lux-sh)!important}
 .bxBack{font:800 13px/1 var(--display)!important;padding:0 14px!important;min-height:44px;height:44px;white-space:nowrap}
