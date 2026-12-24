@@ -253,7 +253,7 @@
   const tuanInt = () => { const d = new Date(today() + 'T00:00:00Z'); return parseInt(new Date(d - (d.getUTCDay() + 6) % 7 * 864e5).toISOString().slice(0, 10).replace(/-/g, ''), 10); };      // thứ Hai của tuần này
   // ---------- Bảng điểm (#boardOvl): bạn bè và mình, thiết kế ở docs/superpowers/specs/2026-12-23-bang-diem-design.md ----------
   const BOARDS = {
-    plaza: ['Plaza', 'plaza', [['lv', 'Cấp Plaza']]],
+    plaza: ['World', 'plaza', [['lv', 'Cấp']]],
     blocks: ['Blocks', 'blocks', [['bb', 'Kỷ lục'], ['bd', 'Hôm nay'], ['bs', 'Sprint'], ['bu', 'Ultra']]],
     swim: ['Swim', 'swim', [['sb', 'Kỷ lục'], ['sd', 'Hôm nay'], ['nr', 'Nước rút'], ['sn', 'Săn ngọc'], ['sh', 'Hành trình']]],
     bonbon: ['Bonbon', 'bonbon', [['hd', 'Hôm nay'], ['ht', 'Tiệm tuần'], ['gv', 'Giờ vàng'], ['hs', 'Hầm'], ['dt', 'Đấu bếp']]],
@@ -468,7 +468,7 @@
         ${stat('cube', 'LUMA REEF', 'Cấp ' + n('rl'), 'bán ' + n('rs') + ' cá')}
         ${stat('cube', 'LUMA BONBON', C.fmt(s.gv | 0), 'Hầm sâu ' + n('hs') + ' m · thắng ' + n('dt') + ' trận Đấu bếp')}
         ${stat('slice', 'LUMA SLICE', C.fmt(s.lb | 0), 'xa nhất đợt ' + n('lw'))}
-        ${stat('fish', 'LUMA ROE', C.fmt(s.rb | 0), n('ro') + ' sao Giải đố')}</details>` : '<p class="frEmpty">Bạn này cần mở Plaza bản mới nhất một lần để có thông số.</p>'}
+        ${stat('fish', 'LUMA ROE', C.fmt(s.rb | 0), n('ro') + ' sao Giải đố')}</details>` : '<p class="frEmpty">Bạn này cần mở LUMA World bản mới nhất một lần để có thông số.</p>'}
       <details class="frAcc"><summary>${ic('home')}<b>Tài khoản</b></summary>
         <div class="stRow"><b>Mã bạn</b><span>${esc(fmtCode(f.code))}</span></div>
         ${since ? `<div class="stRow"><b>Bạn từ</b><span>${since}</span></div>` : ''}
@@ -516,7 +516,7 @@
       h += '<div class="dsec"><span>Lời kết bạn</span></div>' + frData.reqIn.map(r => row(r, `<button class="gold" data-a="ok">Đồng ý</button><button class="frEye" data-a="xau" aria-label="Báo xấu, chặn" data-tip="Báo xấu, chặn">${co}</button><button class="frX" data-a="no" aria-label="Từ chối">×</button>`)).join('');
     }
     const friends = (frData.friends || []).slice().sort((a, b) => (b.u ? 1 : 0) - (a.u ? 1 : 0));   // có tin chưa đọc lên đầu
-    h += `<div class="dsec"><span>Bạn bè Plaza</span><small>${friends.length} người</small></div>`;
+    h += `<div class="dsec"><span>Bạn bè</span><small>${friends.length} người</small></div>`;
     h += friends.length
       ? friends.map(f => row(Object.assign({ st: status(f) }, f), watchBtn(f) + chatBtn(f))).join('')
       : '<img class="frTrong" src="img/ban-be.webp" alt=""><p class="frEmpty">Chưa có bạn nào. Gửi mã của bạn, hoặc nhập mã của họ ở trên.</p>';
@@ -542,7 +542,7 @@
       else if (a === 'watch') FL.watch(friends.find(f => f.code === c));
       else if (a === 'gogame') { await Promise.race([frCall('dismiss', { from: c }), new Promise(r => setTimeout(r, 800))]); go(GAME_GO[b.dataset.g] + (b.dataset.dc ? '?dau=' + encodeURIComponent(b.dataset.dc) : '')); }
       else if (a === 'dis') await frCall('dismiss', { from: c });
-      else if (a === 'ok') { b.disabled = true; const r = await frCall('accept', { from: c }); if (r && r.err) toast(r.err); else { toast('Đã thành bạn bè Plaza.'); frPoll(true); } }
+      else if (a === 'ok') { b.disabled = true; const r = await frCall('accept', { from: c }); if (r && r.err) toast(r.err); else { toast('Đã thành bạn bè.'); frPoll(true); } }
       else if (a === 'no') await frCall('decline', { from: c });
       else if (a === 'xau') { const q = frData.reqIn.find(r => r.code === c); if (q) await LumaBaoXau.banBe({ call: frCall, toast, code: c, ten: q.name, chan: true }); }
       else if (a === 'mochan') { b.disabled = true; const r = await frCall('mochan', { who: c }); toast(!r || r.err ? r && r.err || 'Chưa nối được máy chủ, thử lại nhé.' : 'Đã bỏ chặn.'); b.disabled = false; }
@@ -1424,7 +1424,7 @@
     $('frAddB').disabled = false;
     if (!r) toast('Chưa nối được máy chủ bạn bè.');
     else if (r.err) toast(r.err);
-    else { $('frIn').value = ''; toast((r.friends || []).some(f => f.code === c) ? 'Đã thành bạn bè Plaza.' : 'Đã gửi lời kết bạn.'); frPoll(true); }
+    else { $('frIn').value = ''; toast((r.friends || []).some(f => f.code === c) ? 'Đã thành bạn bè.' : 'Đã gửi lời kết bạn.'); frPoll(true); }
   };
   $('frAddB').onclick = doAddFriend;
   $('frIn').onkeydown = e => { if (e.key === 'Enter') doAddFriend(); };

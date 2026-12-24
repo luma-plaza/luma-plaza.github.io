@@ -50,7 +50,7 @@ function ketQua() {
   if (m.san) {
     const r = M.ketSan(save, g, todayIso()); g.kqXem = {k: 'gio', n: r.diem, u: 'd', rec: r.moi ? 1 : 0}; persist(); nhanVang(r.vang);
     overlay('<p class="endTag' + (r.moi ? ' rec' : '') + '">' + (r.moi ? 'Kỷ lục mới' : 'Săn ngọc') + '</p><div class="endBig"><span>' + fmt(r.diem) + '</span><small>điểm</small></div><p class="endSub">' +
-      (!r.cu ? 'Nhặt liền không sót để nhân điểm tới ×4' : r.moi ? 'Cũ ' + fmt(r.cu) + ' điểm' : 'Còn thiếu <b>' + fmt(r.cu - r.diem + 1) + '</b> điểm để phá kỷ lục') + '</p>' + dongVang(r, 'Đạt ' + fmt(M.SAN_MOC[0].diem) + ' điểm để có Vàng') + '<div class="endIcons">' + it('pearl', g.pearls, 'Ngọc trai') + it('next', '×' + g.maxChuoi, 'Ngọc liên tiếp tối đa') + it('skull', g.hits || 0, 'Số lần va') + '</div>' + nut('BƠI LẠI', [['choBtn', 'Đổi chế độ'], ['homeBtn', LpIc('home') + ' Về Plaza']]));
+      (!r.cu ? 'Nhặt liền không sót để nhân điểm tới ×4' : r.moi ? 'Cũ ' + fmt(r.cu) + ' điểm' : 'Còn thiếu <b>' + fmt(r.cu - r.diem + 1) + '</b> điểm để phá kỷ lục') + '</p>' + dongVang(r, 'Đạt ' + fmt(M.SAN_MOC[0].diem) + ' điểm để có Vàng') + '<div class="endIcons">' + it('pearl', g.pearls, 'Ngọc trai') + it('next', '×' + g.maxChuoi, 'Ngọc liên tiếp tối đa') + it('skull', g.hits || 0, 'Số lần va') + '</div>' + nut('BƠI LẠI', [['choBtn', 'Đổi chế độ'], ['homeBtn', LpIc('home') + ' Về sảnh']]));
     $('goBtn').onclick = () => S.start();
   } else {
     const r = M.ketMan(save, g, todayIso()); persist(); nhanVang(r.vang);
@@ -59,7 +59,7 @@ function ketQua() {
     const g3 = S.g; overlay('<p class="endTag' + (r.ve ? ' rec' : '') + '">' + (r.ve ? 'Về đích' : m.ruot ? 'Cá mập bắt kịp' : 'Hết tim') + '</p><p class="manTen"><small>Màn ' + m.id + '</small><b>' + m.ten + '</b></p>' + (r.ve ? '' : '<p class="endSub">Còn <b>' + fmt(Math.ceil(m.L - g3.dist)) + ' m</b> nữa là tới đích</p>') +
       '<ul class="manSao">' + hang(1, 'Về đích') + hang(2, M.chuMt(m), co & 2 && r.mt < m.mt[1] ? '' : Math.min(r.mt, m.mt[1]) + '/' + m.mt[1]) + hang(4, 'Không va lần nào', r.ve && g.hits ? 'va ' + g.hits : '') + '</ul>' +
       (r.ve || r.vang ? dongVang(r) : '') + (r.ve ? '' : '<p class="endSub">' + (mach || '&nbsp;') + '</p>') +
-      nut(ke ? 'MÀN TIẾP' : r.ve ? 'XEM BẢN ĐỒ' : 'BƠI LẠI', [...(r.ve ? [['laiBtn', 'Bơi lại']] : []), ...(r.ve && !ke ? [] : [['mapBtn', 'Bản đồ']]), ['homeBtn', LpIc('home') + ' Về Plaza']]));
+      nut(ke ? 'MÀN TIẾP' : r.ve ? 'XEM BẢN ĐỒ' : 'BƠI LẠI', [...(r.ve ? [['laiBtn', 'Bơi lại']] : []), ...(r.ve && !ke ? [] : [['mapBtn', 'Bản đồ']]), ['homeBtn', LpIc('home') + ' Về sảnh']]));
     const lai = () => S.start({man: m.id}); $('goBtn').onclick = ke ? () => S.start({man: m.id + 1}) : r.ve ? banDo : lai; if ($('laiBtn')) $('laiBtn').onclick = lai; if ($('mapBtn')) $('mapBtn').onclick = banDo;
   }
   updateHud(); if ($('choBtn')) $('choBtn').onclick = () => S.veCho(); $('homeBtn').onclick = () => LumaScene.go('../index.html'); if (S.bangDo) S.bangDo();

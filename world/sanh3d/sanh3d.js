@@ -21,14 +21,14 @@ const STATIONS = [
   {id: 'reef',     name: 'LUMA REEF',          tag: 'Hồ cá VIP · săn biến dị',        live: true,  url: '../fish/index.html',   fx: 'glass', fade: '#2a9fd0', x: -2.55, z: -5.4, to: [.6, 9]},
   {id: 'blocks',   name: 'LUMA BLOCKS',        tag: 'Xếp hình kiếm Vàng',             live: true,  url: '../blocks/index.html', fx: 'screen',fade: '#6b2fc0', x: 2.55,  z: -5.4, to: [-.6, 9]},
   {id: 'runner',   name: 'LUMA SWIM',          tag: 'Bơi vô tận dưới nước · né lưới', live: true,  url: '../swim/index.html',   fx: 'dive',  fade: '#0b5f8a', x: 0,     z: -8.3, to: [0, 9]},
-  {id: 'shop',     name: 'SHOP PLAZA',         tag: 'Khung ảnh đại diện, trả bằng Vàng', live: false, panel: 'shop',         fx: 'near',  fade: '#f2bb48', x: 2.45,  z: 2.4,  to: [-1.5, 9], note: 'Mở Shop Plaza'},
-  {id: 'daily',    name: 'ĐIỂM DANH',          tag: 'Điểm danh tháng nhận Vàng',      live: false, panel: 'checkin',        fx: 'near',  fade: '#f2bb48', x: 3.3,   z: -2.1, to: [-2.2, 3.4], note: 'Mở Điểm danh (trong Plaza)'},
-  {id: 'friends',  name: 'BẠN BÈ',             tag: 'Mời bạn, kết bạn',               live: false, panel: 'friends',        fx: 'near',  fade: '#c05a7a', x: -2.45, z: 2.4,  to: [1.5, 9], note: 'Mở Bạn bè (trong Plaza)'},
-  {id: 'events',   name: 'NHIỆM VỤ',           tag: 'Kiếm Vàng từ mọi game',           live: false, panel: 'events',         fx: 'near',  fade: '#e85d75', x: -2.85, z: -1.4, to: [2.5, 4.0], note: 'Mở Sự kiện (trong Plaza)'},
-  {id: 'lucky',    name: 'VÒNG QUAY',          tag: 'Vòng quay & Rương may mắn',      live: false, panel: 'lucky',          fx: 'near',  fade: '#f2bb48', x: -1.55, z: 5.7,  to: [.6, 12], note: 'Mở Vòng quay & Rương (trong Plaza)'},
-  {id: 'settings', name: 'CÀI ĐẶT',            tag: 'Âm thanh, tài khoản, góp ý',     live: false, panel: 'settings',       fx: 'near',  fade: '#f2bb48', x: 2.1,   z: 5.35,  to: [-.8, 11], note: 'Mở Cài đặt (trong Plaza)'},
+  {id: 'shop',     name: 'SHOP',         tag: 'Khung ảnh đại diện, trả bằng Vàng', live: false, panel: 'shop',         fx: 'near',  fade: '#f2bb48', x: 2.45,  z: 2.4,  to: [-1.5, 9], note: 'Mở Shop'},
+  {id: 'daily',    name: 'ĐIỂM DANH',          tag: 'Điểm danh tháng nhận Vàng',      live: false, panel: 'checkin',        fx: 'near',  fade: '#f2bb48', x: 3.3,   z: -2.1, to: [-2.2, 3.4], note: 'Mở Điểm danh'},
+  {id: 'friends',  name: 'BẠN BÈ',             tag: 'Mời bạn, kết bạn',               live: false, panel: 'friends',        fx: 'near',  fade: '#c05a7a', x: -2.45, z: 2.4,  to: [1.5, 9], note: 'Mở Bạn bè'},
+  {id: 'events',   name: 'NHIỆM VỤ',           tag: 'Kiếm Vàng từ mọi game',           live: false, panel: 'events',         fx: 'near',  fade: '#e85d75', x: -2.85, z: -1.4, to: [2.5, 4.0], note: 'Mở Sự kiện'},
+  {id: 'lucky',    name: 'VÒNG QUAY',          tag: 'Vòng quay & Rương may mắn',      live: false, panel: 'lucky',          fx: 'near',  fade: '#f2bb48', x: -1.55, z: 5.7,  to: [.6, 12], note: 'Mở Vòng quay & Rương'},
+  {id: 'settings', name: 'CÀI ĐẶT',            tag: 'Âm thanh, tài khoản, góp ý',     live: false, panel: 'settings',       fx: 'near',  fade: '#f2bb48', x: 2.1,   z: 5.35,  to: [-.8, 11], note: 'Mở Cài đặt'},
   {id: 'bonbon',   name: 'LUMA BONBON',        tag: 'Ghép kẹo sô-cô-la · 80 màn',      live: true,  url: '../bonbon/index.html', fx: 'rise',  fade: '#5a1a2a', x: 0,     z: -8.55, to: [0, 9], y: 4.75},   // đèn chùm treo trên cổng BƠI; y = độ cao tâm vật
-  {id: 'board',    name: 'BẢNG ĐIỂM',          tag: 'So điểm với bạn bè',              live: false, panel: 'board',          fx: 'near',  fade: '#f2bb48', x: .42,   z: 5.5,  to: [.1, 12], note: 'Mở Bảng điểm (trong Plaza)'},
+  {id: 'board',    name: 'BẢNG ĐIỂM',          tag: 'So điểm với bạn bè',              live: false, panel: 'board',          fx: 'near',  fade: '#f2bb48', x: .42,   z: 5.5,  to: [.1, 12], note: 'Mở Bảng điểm'},
   {id: 'slice',    name: 'LUMA SLICE',         tag: 'Chém quả · Vô tận, 60 giây',      live: true,  url: '../slice/index.html',  fx: 'chem',  fade: '#2a1408', x: -.72,  z: 3.0, to: [-.1, 12]},
   {id: 'roe',      name: 'LUMA ROE',           tag: 'Bắn trứng cá · biển sâu',        live: true,  url: '../roe/index.html',    fx: 'dive',  fade: '#0a4a5c', x: .68,   z: 2.45,  to: [.2, 9]}   // tổ san hô đầy trứng phát sáng, trước phố thu nhỏ
 ];
@@ -783,7 +783,7 @@ const TOUR_3D = [
   {title: 'Chào mừng đến LUMA World', text: 'Mỗi vật thể trong phòng là một khu. Chạm vào vật thể (hoặc tên của nó) để vào. Mình chỉ nhanh cho bạn, chạm “Tiếp” nhé.'},
   {sel: '#btnGold', title: 'Vàng', text: 'Chơi game, điểm danh, làm nhiệm vụ đều có Vàng: dùng để mua đồ đẹp và mở hồ cá.'},
   {sel: '.tag[data-st="daily"]', title: 'Điểm danh mỗi ngày', text: 'Vào đều mỗi ngày là có Vàng, đủ 7 ngày thưởng lớn. Chấm đỏ nghĩa là hôm nay bạn chưa nhận.'},
-  {sel: '.tag[data-st="blocks"]', title: 'Game kiếm Vàng', text: 'Máy xếp hình, hồ cá, vòng bơi đều thưởng Vàng; phố thu nhỏ giữa phòng đưa bạn ra Phố LUMA, Shop Plaza ở một góc phòng. Thoát game là quay lại đúng phòng này.'},
+  {sel: '.tag[data-st="blocks"]', title: 'Game kiếm Vàng', text: 'Máy xếp hình, hồ cá, vòng bơi đều thưởng Vàng; phố thu nhỏ giữa phòng đưa bạn ra Phố LUMA, Shop ở một góc phòng. Thoát game là quay lại đúng phòng này.'},
 ];
 function startTour3d(auto) {
   if (!GD || mode !== 'idle') return;

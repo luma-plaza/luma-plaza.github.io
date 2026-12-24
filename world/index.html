@@ -68,7 +68,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace('sanh
         <small id="acctBadge">Cấp 1</small>
       </div>
       <div class="purse">
-        <span id="btnGold" role="button" aria-label="Kho Vàng Plaza"><i class="goldI"></i><b id="vGold">0</b></span>
+        <span id="btnGold" role="button" aria-label="Kho Vàng"><i class="goldI"></i><b id="vGold">0</b></span>
       </div>
     </div>
 
@@ -102,7 +102,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace('sanh
     <nav id="ltabs" aria-label="Điều hướng LUMA World">
       <button data-tab="vault"><span class="ti" style="background-image:url(img/i6-vault.webp?v=1)"></span>Kho Vàng</button>
       <button data-tab="events"><span class="ti" style="background-image:url(img/i6-quest.webp)"></span>Nhiệm vụ<i id="qDot" class="frBadge" hidden>!</i></button>
-      <button data-tab="hub" class="mid on"><span class="ti" style="background-image:url(img/game-plaza.webp)"></span>Sảnh Plaza</button>
+      <button data-tab="hub" class="mid on"><span class="ti" style="background-image:url(img/game-plaza.webp)"></span>Sảnh</button>
       <button data-tab="friends"><span class="ti" style="background-image:url(img/i6-friends.webp?v=1)"></span>Bạn bè<i id="frN" class="frBadge" hidden></i></button>
       <button data-tab="settings"><span class="ti" style="background-image:url(img/i6-gear.webp)"></span>Cài đặt</button>
     </nav>
@@ -155,10 +155,10 @@ if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace('sanh
       <button class="px" data-close="vaultOvl" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>
       <h2>Kho Vàng <button type="button" class="infoBtn" id="vInfo" aria-label="Giải thích Kho Vàng" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button></h2>
       <div class="balRow">
-        <div class="balBox" aria-label="Vàng chung Plaza"><b><i class="goldI"></i><span id="mGold">0</span></b></div>
+        <div class="balBox" aria-label="Vàng dùng chung"><b><i class="goldI"></i><span id="mGold">0</span></b></div>
       </div>
       <p class="gsub" id="vSub" hidden>Vàng kiếm được từ mọi game, dùng mua đồ trang trí ở Shop.</p>
-      <button type="button" class="vShop" id="vShop">Shop Plaza ›</button>
+      <button type="button" class="vShop" id="vShop">Shop ›</button>
       <div class="capBox" id="capBox" hidden></div>
     </div>
   </div>
@@ -167,7 +167,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace('sanh
   <div class="ovl" id="shopOvl" hidden>
     <div class="panel spP">
       <button class="px" data-close="shopOvl" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>
-      <h2 id="spTua">Shop Plaza</h2>
+      <h2 id="spTua">Shop</h2>
       <div class="spVi" aria-label="Vàng của bạn"><i class="goldI"></i><b id="spGold">0</b></div>
       <div class="spSan"><div id="spMe" class="spMe"></div></div>
       <div id="spXem"></div>
@@ -180,7 +180,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace('sanh
   <div class="ovl" id="friendsOvl" hidden>
     <div class="panel frP">
       <button class="px" data-close="friendsOvl" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>
-      <h2>Bạn bè Plaza</h2>
+      <h2>Bạn bè</h2>
       <div class="frMe"><b id="frMyCode" aria-label="Mã bạn của bạn">…</b><button id="frCopy" aria-label="Chép mã bạn"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button><button id="frShare" aria-label="Chia sẻ mã bạn"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/></svg></button></div>
       <div class="frAdd"><input id="frIn" class="onIn" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Mã bạn bè" aria-label="Nhập mã 8 chữ của bạn bè"><button class="gold" id="frAddB" aria-label="Kết bạn"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/></svg></button></div>
       <div id="frList" class="frList"><p class="frEmpty">Đang tải danh sách bạn bè…</p></div>
@@ -203,7 +203,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace('sanh
   <div class="ovl" id="settingsOvl" hidden>
     <div class="panel setP">
       <button class="px" data-close="settingsOvl" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>
-      <h2>Cài đặt Plaza</h2>
+      <h2>Cài đặt</h2>
       <div class="acct">
         <div id="acctOut">
           <p class="acctP"><b>Một tài khoản · mọi game</b></p>
@@ -239,7 +239,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace('sanh
     <div class="panel setP">
       <button class="px" data-close="fbOvl" aria-label="Đóng"><svg class="li"><use href="#li-x"/></svg></button>
       <h2>Góp ý LUMA World</h2>
-      <p class="gsub">Gặp lỗi, thấy khó hiểu, hay muốn thêm tính năng ở Plaza hoặc game con nào? Viết vài dòng, tác giả đọc hết.</p>
+      <p class="gsub">Gặp lỗi, thấy khó hiểu, hay muốn thêm tính năng ở LUMA World hay game nào? Viết vài dòng, tác giả đọc hết.</p>
       <textarea id="fbMsg" class="din" maxlength="1500" rows="5" placeholder="Ví dụ: giao diện, bàn chơi, tính năng mới…"></textarea>
       <input id="fbWho" class="din" style="margin-top:8px" maxlength="120" placeholder="Email hoặc Facebook (không bắt buộc)">
       <p class="dnote">Chỉ gửi lời nhắn, liên hệ bạn tự ghi, phiên bản, loại máy và mã bạn, để tác giả trả lời bạn ở sảnh. Không gửi dữ liệu nào khác.</p>
@@ -277,7 +277,7 @@ if(!two){if(enter)s.setItem('lpExit',enter);window.lpDi=1;location.replace('sanh
             <button id="pfNameSave" type="button" aria-label="Lưu tên" style="flex:none;min-height:44px;min-width:48px;padding:0"><svg class="ib" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
           </div>
           <div id="pfHieu"></div>
-          <small id="pfSub">Cấp Plaza 1 · Dùng chung mọi game</small>
+          <small id="pfSub">Cấp 1 · Dùng chung mọi game</small>
         </div>
       </div>
       <div class="pfLv"><div class="pfBar"><i id="pfXp" style="width:0%"></i></div></div>

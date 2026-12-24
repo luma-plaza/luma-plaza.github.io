@@ -20,7 +20,7 @@
   function open(id) {
     if (el) return; css(); want = id === 'quests' ? 'events' : id; t0 = dau();
     el = document.createElement('div'); el.id = 'lpBang'; el.innerHTML = '<i></i><button type="button" aria-label="Đóng">×</button>';
-    fr = document.createElement('iframe'); fr.title = 'Bảng Plaza'; fr.setAttribute('allowtransparency', 'true'); fr.allow = 'fullscreen; clipboard-write; web-share';
+    fr = document.createElement('iframe'); fr.title = 'Bảng LUMA World'; fr.setAttribute('allowtransparency', 'true'); fr.allow = 'fullscreen; clipboard-write; web-share';
     fr.src = BASE + 'index.html?embed=1&lobby=2d&game=1' + (/[?&]srv=dev/.test(location.search) ? '&srv=dev' : '');
     el.insertBefore(fr, el.firstChild); el.lastChild.onclick = close;
     ['pointerdown', 'pointermove', 'pointerup', 'touchstart', 'touchmove', 'keydown'].forEach(function (t) { el.addEventListener(t, function (e) { e.stopPropagation(); }); });

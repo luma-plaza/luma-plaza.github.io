@@ -16,7 +16,7 @@
   function viec(id) { return TASKS.filter(function (k) { return k.id === id; })[0]; }
   var TASKS = [
     { id: 'checkin', gold: 1, title: 'Điểm danh hôm nay', why: 'Vào mỗi ngày là có Vàng, đủ 7 ngày thưởng lớn.', act: 'checkin' },
-    { id: 'vault', gold: 1, title: 'Ghé Shop Plaza', why: 'Nơi dùng Vàng đổi khung ảnh đại diện.', act: 'shop' },
+    { id: 'vault', gold: 1, title: 'Ghé Shop', why: 'Nơi dùng Vàng đổi khung ảnh đại diện.', act: 'shop' },
     { id: 'blocks', gold: 1, title: 'Chơi thử LUMA BLOCKS', why: 'Xếp khối, đạt mốc điểm là nhận Vàng ngay.', go: 'blocks/index.html' },
     { id: 'reef', gold: 2, title: 'Ghé LUMA REEF nuôi cá', why: 'Mua cá, cho ăn, cá lớn rồi bán lấy Vàng.', go: 'fish/index.html' },
     { id: 'swim', gold: 1, title: 'Bơi thử LUMA SWIM', why: 'Vuốt đổi làn né lưới, nhặt ngọc trai lấy Vàng.', go: 'swim/index.html' },

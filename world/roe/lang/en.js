@@ -143,7 +143,7 @@ LpLang.add({
   "Bàn trứng cá": "Egg board",
   "Bàn của bot": "Bot's board",
   "Về LUMA World": "Back to LUMA World",
-  "Vàng chung toàn Plaza": "Gold shared across the Plaza",
+  "Vàng dùng chung mọi game": "Gold shared by every game",
   "Đổi trứng đang cầm với trứng chờ": "Swap the held egg with the spare",
   "LUMA ROE — Bắn Trứng Cá Biển Sâu": "LUMA ROE — Deep-Sea Egg Shooter",
   // thẻ cá, vùng biển, kết thúc

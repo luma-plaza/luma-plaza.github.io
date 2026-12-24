@@ -159,7 +159,7 @@
 
   /* bang: các bảng của khung nhúng lúc rời trang (kit/bang.js, sanh3d.js ghi); layMo(): plaza.js khai; dung(): game khai đang đứng ở đâu (chuỗi).
      Trang vừa mở do Back: moLai = các bảng phải mở lại, dungLai = chỗ đứng cũ trong game. */
-  var api = window.LumaBack = { step: step, back: back, add: function (fn) { extra.push(fn); }, go: go, ghi: dayNay, bang: '', lui: false, moLai: '', dungLai: '', ten: function () { return TEN[truoc().k] || 'Plaza'; }, get depth() { return depth; } };
+  var api = window.LumaBack = { step: step, back: back, add: function (fn) { extra.push(fn); }, go: go, ghi: dayNay, bang: '', lui: false, moLai: '', dungLai: '', ten: function () { return TEN[truoc().k] || ''; }, get depth() { return depth; } };
   if (EMBED || window.lpDi || !H || !H.pushState) return;                                                  // lpDi: index.html đang tự chuyển sang Sảnh 3D
 
   depth = (H.state && H.state.lpB) | 0;                                                                   // tải lại trang giữa chừng: giữ đúng vị trí

@@ -41,7 +41,7 @@
   function doing(f) {
     if (PG === 'poker') return f.room ? f.room.rn || T('bàn') : f.on ? T('Đang online') : '';      // LUMA CARD là app riêng: chỉ biết bàn của Card
     if (!f.on) return '';
-    var g = f.g && f.g.g; if (!CARD && g === 'poker') g = ''; return GN[g] ? GN[g] + (f.g.s ? ' · ' + T(f.g.s) : '') : g === 'plaza' ? T('Đang ở sảnh Plaza') : T('Đang online');
+    var g = f.g && f.g.g; if (!CARD && g === 'poker') g = ''; return GN[g] ? GN[g] + (f.g.s ? ' · ' + T(f.g.s) : '') : g === 'plaza' ? T('Đang ở sảnh') : T('Đang online');
   }
   function leaveTo(u, o) {
     var go = function () { if (window.LumaScene && window.top === window) LumaScene.go(u); else if (window.parent !== window) window.parent.postMessage({ lp: 1, nav: new URL(u, location.href).href, mo: window.LumaBack && LumaBack.layMo ? LumaBack.layMo() : '' }, location.origin); else location.href = u; };

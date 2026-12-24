@@ -91,7 +91,7 @@ function showReady() {
 function showPause() {
   if (S.dua && S.dua.g.xong) return S.duaKetQua(); if (S.g && S.g.man && S.g.xong) return S.manKetQua();             // đã qua vạch đích: hiện luôn kết quả
   S.mode = 'paused'; musicSet(true, true);
-  overlay('<h2>Tạm dừng</h2>' + settingsHtml() + '<button class="btnGold" id="goBtn">TIẾP TỤC</button>' + (S.g && S.g.daily ? '' : S.g && S.g.practice ? '<button class="btnGhost" id="endPr">Kết thúc tập luyện</button>' : '<button class="btnGhost" id="reBtn">Chơi lại từ đầu</button>') + '<a class="btnGhost" href="../index.html">Về Plaza</a>');
+  overlay('<h2>Tạm dừng</h2>' + settingsHtml() + '<button class="btnGold" id="goBtn">TIẾP TỤC</button>' + (S.g && S.g.daily ? '' : S.g && S.g.practice ? '<button class="btnGhost" id="endPr">Kết thúc tập luyện</button>' : '<button class="btnGhost" id="reBtn">Chơi lại từ đầu</button>') + '<a class="btnGhost" href="../index.html">Về sảnh</a>');
   $('goBtn').onclick = () => { overlay(''); S.mode = 'play'; S.last = 0; unlock(); musicSet(true); };
   if ($('reBtn')) $('reBtn').onclick = () => LumaConfirm.lose({title: 'Chơi lại từ đầu?', okText: 'CHƠI LẠI'}).then(ok => { if (ok) S.start(); });
   if ($('endPr')) $('endPr').onclick = () => { S.g = null; showPractice(); };      // về lại danh sách bài tập
@@ -150,7 +150,7 @@ function showOver() {
     '<button type="button" class="endSo" id="soBtn">' + (run.trang ? LpIc(run.trang.ic) + '<b>Huy hiệu mới</b><span>' + run.trang.ten + '</span>' : LpIc('goal') + (run.so.length ? '<b>✓ ' + run.so.length + '</b>' : '') + '<span>' + (sn ? sn.m.t : 'Đủ sáu huy hiệu') + '</span>' + (sn && sn.m.tong ? '<i>' + soTien(sn) + '</i>' : '')) + '</button>' +
     '<p class="endCause">' + LpIc('skull') + dt[0] + '</p>' + (dt[1] ? '<p class="endTip">' + LpIc('bulb') + '<span>' + dt[1] + '</span></p>' : '<div style="height:8px"></div>') +
     '<div class="endGold">' + LpIc('coin') + '<span>Hôm nay <b>' + got + '</b> / ' + cap + '</span></div>' +
-    '<button class="btnGold" id="goBtn">CHƠI LẠI</button><div class="rdyMore"><button type="button" id="homeBtn">' + LpIc('home') + ' Về Plaza</button></div>' + (window.LumaGoiY ? LumaGoiY.html('swim') : ''));
+    '<button class="btnGold" id="goBtn">CHƠI LẠI</button><div class="rdyMore"><button type="button" id="homeBtn">' + LpIc('home') + ' Về sảnh</button></div>' + (window.LumaGoiY ? LumaGoiY.html('swim') : ''));
   $('soBtn').onclick = () => showSo(() => veKetQua(true));
   $('homeBtn').onclick = () => LumaScene.go('../index.html');
   $('goBtn').onclick = () => S.start(save.cheDo === 'ngay' ? 'xa' : undefined);
