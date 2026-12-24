@@ -15,7 +15,7 @@
 - **Trang quản trị đợt 2, đã lên web `lpz-v392` 24/12** (31 tệp trên web khớp): trả lời góp ý (người gửi thấy ở sảnh 2D và 3D, kèm 0–500 Vàng), hẹn giờ thông báo và giờ tự mở game, quà nhiều người (xem trước, mỗi đợt một phần), bảng rank Card theo tuần. Góp ý cũ không kèm mã bạn nên không trả lời được.
 - **Trang quản trị đợt 3 và giao diện mới, đã lên web `lpz-v393` 24/12** (19 tệp trên web khớp, mở trang thật có số liệu): Vàng và Chip theo ngày, ai tăng nhanh, phút chơi từng chế độ (mục Game), bàn Card online (Tổng quan), tải CSV (Cài đặt). Số liệu chỉ có từ lúc lên web. Giao diện sắp lại: thanh mục có icon, số đầu trang bấm được, Tổng quan có ai đang chơi gì và việc làm nhanh, xếp danh sách theo Vàng/Chip/thời gian, chạm game ra từng chế độ, nút Back lùi từng bước.
 - **`master` trên máy có Phố LUMA đợt 0 chưa lên web**: lên web phần khác thì đẩy từ nhánh không chứa `pho/`, đừng đẩy thẳng `master` khi Sếp chưa duyệt Phố.
-- **Sổ người chơi lẫn khách của bài thử**: lúc 10:08 24/12 có 22 người, 21 là "Khách" cấp 1, giờ vào trùng lúc chạy bài thử. `kit/friends-live.js` gọi máy chủ thật cả khi trang ở 127.0.0.1 không có `?srv=dev`. Chưa sửa.
+- **Sổ người chơi lẫn khách của bài thử**: lúc 10:08 24/12 có 22 người, 21 là "Khách" cấp 1, giờ vào trùng lúc chạy bài thử. `kit/friends-live.js` gọi máy chủ thật cả khi trang ở 127.0.0.1. Đã sửa trên nhánh `quan-tri-2` (chốt ở `kit/bao-loi.js`, kiểm `node tools/thu-chan.js`), chưa lên web; 21 khách cũ còn trong sổ.
 - **Chưa kiểm**: đăng nhập trang quản trị trên điện thoại thật (trong khung trình duyệt của app Claude thì đã vào được); chưa có báo lỗi thật nào từ máy người chơi để xem trên web (mới thử trên máy); chưa thử điện thoại thật.
 - **Chờ Sếp**:
   - Mở trang quản trị, báo có vào được không, số liệu có hợp lý không. Người cũ chỉ hiện khi họ mở lại game.
@@ -25,7 +25,7 @@
   - Cho xóa hay không: 4 tệp Swim cũ (`swim/audio/bgm-swim.m4a`, `swim/models/swim.glb`, `swim/img/bg-menu.webp`, `swim/img/menu-hero.webp`); bản nháp chưa commit `docs/KE-HOACH-CARD-2.nhap-22-12.md`.
 - **Việc tiếp theo** (thư mục chính, nhánh `master`; các commit trạng thái sau `81dafb4` chưa push, đi cùng lần lên web sau):
   1. Sửa theo những gì Sếp thấy ở trang quản trị và khi chơi thử. Độ khó, Vàng của Slice cân lại sau khi nghe Sếp.
-  2. Chặn trang chạy trên máy làm game ghi người vào máy chủ thật (xem "Sổ người chơi").
+  2. Chốt chặn máy làm game: đi cùng lần lên web sau.
   3. 28/12/2026 mùa rank đầu bắt đầu; 4/1/2027 xem lần chốt bảng và trả thưởng đầu tiên.
   4. Viết bài thử xem bạn đang đấu Blocks 1-1 (nếu cần).
 - **Lệnh**: `npm test`; web thử cổng 8741; máy chủ thử `cd server; npx wrangler dev --port 8787`; trang quản trị `node tools/thu-admin.js <thư-mục-ảnh>` (khoảng 1 phút, ba phần chạy cùng lúc, cổng 8787, 8797, 8807 phải trống; chạy riêng: thêm `1`, `2` hoặc `3`). Lên bản (sau là `lpz-v394`, `lp-v186`): `python tools/bump.py --build --poker <tệp…>`, `node tools/kiem-tham-chieu.js`, deploy máy chủ trước, đẩy web sau, **xin Sếp từng lần**.
