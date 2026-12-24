@@ -5,7 +5,7 @@ LpLang.add({
   // bonbon/index.html
   "LUMA BONBON — Ghép Kẹo Sô-cô-la": "LUMA BONBON — Chocolate Match",
   "Về LUMA World": "Back to LUMA World",
-  "Vàng chung toàn Plaza": "Gold shared across the Plaza",
+  "Vàng dùng chung mọi game": "Gold shared across all games",
   "Mục tiêu màn chơi": "Level goals",
   "Lượt còn lại": "Moves left",
   "Lượt": "Moves",

@@ -735,6 +735,7 @@ LpLang.add({
   "Không danh hiệu": "No Title",
   "Chỉ hiện tên.": "Just your name.",
   "Khách quen": "Regular",
+  "Tuần nào cũng ghé chơi.": "Drops by every week.",
   "Quảng giao": "Socialite",
   "Đi đâu cũng có bạn.": "Has friends everywhere.",
   "Thợ lặn": "Diver",

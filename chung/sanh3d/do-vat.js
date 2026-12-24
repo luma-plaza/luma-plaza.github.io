@@ -34,13 +34,13 @@ const CO = (() => { const b = new THREE.Color(VANG), he = c => { const a = new T
 export const vangCo = CO;
 
 /* ---------- kho gộp ---------- */
-/* Hướng Hoàng hôn (24/12): bệ và mặt sơn đen cũ đổi sang đá hồng kem, tím, ngọc lam. Đổi ở đây cho mọi món. */
-const HOANG = {0x14101c: 0xd79fb4, 0x1a1622: 0xb79ad6, 0x17141f: 0x23939c, 0x3a1026: 0xf6c3a4, 0x241026: 0xffe0c4, 0x1c0f33: 0x6a3fc4, 0x0c2438: 0x238c98, 0x1c120c: 0x5a3524, 0x07261a: 0x1f6a3c, 0x122a52: 0x238c98, 0x8e1230: 0xe8506a, 0x123a6b: 0x3f86d8, 0x0e5a44: 0x2fa08a, 0x8e1f3c: 0xe0586c};
-export function taoKho() {
+/* Hướng Hoàng hôn (24/12): bệ và mặt sơn đen cũ đổi sang đá hồng kem, tím, ngọc lam. Chỉ World dùng: taoKho(HOANG); Card gọi taoKho() giữ màu gốc. */
+export const HOANG = {0x14101c: 0xd79fb4, 0x1a1622: 0xb79ad6, 0x17141f: 0x23939c, 0x3a1026: 0xf6c3a4, 0x241026: 0xffe0c4, 0x1c0f33: 0x6a3fc4, 0x0c2438: 0x238c98, 0x1c120c: 0x5a3524, 0x07261a: 0x1f6a3c, 0x122a52: 0x238c98, 0x8e1230: 0xe8506a, 0x123a6b: 0x3f86d8, 0x0e5a44: 0x2fa08a, 0x8e1f3c: 0xe0586c};
+export function taoKho(doiMau = {}) {
   const ro = {}, cacDoan = [];
   const them = (vl, geo, k, mau = 0xffffff, mt = null, mau2 = null) => {       // mau2: đổ màu từ thấp (mau) lên cao (mau2)
     let bo = null; if (mau && mau.goc !== undefined) { bo = mau; mau = mau.goc; }
-    if (HOANG[mau] !== undefined) mau = HOANG[mau];
+    if (doiMau[mau] !== undefined) mau = doiMau[mau];
     geo.userData.bo = bo;
     if (!geo.index) geo.setIndex([...Array(geo.attributes.position.count).keys()]);
     for (const a of Object.keys(geo.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(a)) geo.deleteAttribute(a);

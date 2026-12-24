@@ -719,7 +719,7 @@
       '<button class="btnGhost" id="setBtn">Điều khiển &amp; âm lượng</button>' + (g && g.mode === 'learn' ? '' : '<button class="btnGhost" id="decoBtn">Trang trí bàn</button>') +
       (g && g.mode === 'learn' ? '<button class="btnGhost" id="reBtn">Thoát hướng dẫn</button>' : g && (g.mode === 'zen' || g.mode === 'daily') ? '<button class="btnGhost" id="reBtn">Kết thúc ván</button>' : '<button class="btnGhost" id="reBtn">Chơi lại từ đầu</button>') +
       (g && g.mode === 'learn' ? '' : '<button class="btnGhost" id="chModeBtn">Đổi chế độ</button>') +
-      '<a class="btnGhost" href="../index.html">Về Plaza</a>');
+      '<a class="btnGhost" href="../index.html">Về sảnh</a>');
     $('goBtn').onclick = resume;
     if ($('chModeBtn')) $('chModeBtn').onclick = async () => {
       if (!await LumaConfirm.lose({title: 'Đổi chế độ?', okText: 'ĐỔI CHẾ ĐỘ'})) return;
@@ -764,7 +764,7 @@
       '<div class="endIcons g3">' + it('clock', clock(st.time), 'Thời gian') + it('rows', g.lines, 'Dòng') + (m === 'versus' ? it('send', st.sent, 'Đã gửi') : sprintZen ? it('cube', st.pieces, 'Khối') : it('level', g.level, 'Cấp')) +
         (m === 'versus' ? it('recv', st.received, 'Nhận') : it('tetris', st.clears[4], 'Tetris')) + it('spin', st.spins, 'T-spin') + it('bolt', st.maxCombo > 0 ? '×' + st.maxCombo : '—', 'Combo') + '</div>' +
       goldTxt(vsNote) + again.replace('<button class="btnGhost" id="modeBtn">Đổi chế độ</button>', '') +
-      '<div class="rdyMore">' + (m === 'daily' ? '' : '<button type="button" id="modeBtn">Đổi chế độ</button>') + '<button type="button" id="homeBtn">' + LpIc('home') + ' Về Plaza</button></div>' + (window.LumaGoiY ? LumaGoiY.html('blocks') : ''));
+      '<div class="rdyMore">' + (m === 'daily' ? '' : '<button type="button" id="modeBtn">Đổi chế độ</button>') + '<button type="button" id="homeBtn">' + LpIc('home') + ' Về sảnh</button></div>' + (window.LumaGoiY ? LumaGoiY.html('blocks') : ''));
     $('homeBtn').onclick = () => LumaScene.go('../index.html');
     $('goBtn').onclick = m === 'daily' ? showReady : start;
     if ($('modeBtn')) $('modeBtn').onclick = showReady;

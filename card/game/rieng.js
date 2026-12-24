@@ -1,47 +1,69 @@
 /* LUMA CARD — phần sảnh riêng của Card (docs/KE-HOACH-TACH-APP.md): trang Nhiệm vụ, điểm danh 7 ngày, chấm báo có thưởng.
- * Luật và mức thưởng: core/economy.js (quests, claim, login), thưởng chỉ có Chip. Tệp này chỉ vẽ và gọi.
+ * Luật và mức thưởng: core/tientrinh.js, core/economy.js (login), thưởng chỉ có Chip. Tệp này chỉ vẽ và gọi.
  * Mỗi lần vào sảnh tối đa một bảng tự bật (G.luotSanh): tổng kết rank tuần được ưu tiên, sau đó mới tới điểm danh. */
 (function () {
   'use strict';
   const $ = id => document.getElementById(id), A = G.api, ECO = A.ECO, W = () => A.W(), fmt = A.fmt, S = (n, o) => A.S(n, o);
   const chip = n => `<i class="chipI"></i>${fmt(n)}`;
 
-  // ---------- nhiệm vụ ----------
-  // mọi việc dưới dạng phẳng: {kind, id, label, n, prog, chips, claimed}
-  function viec() {
-    const q = ECO.quests(W(), A.today()), gan = kind => x => Object.assign({ kind }, x);
-    return { main: q.main ? [gan('main')(q.main)] : [], daily: q.daily.map(gan('daily')), side: q.side.map(gan('side')), buoc: q.main };
+  // ---------- nhiệm vụ, thành tích, cấp (luật: core/tientrinh.js) ----------
+  const TT = LP_TIENTRINH, homNay = () => A.today(), tuan = () => LP_RANK.week(Date.now());
+  // số liệu nằm ngoài ví
+  function ngoai() {
+    const w = W(), d = G.friends && G.friends.me(), n = d && d.friends ? d.friends.length : 0; if (n > (w.banMax || 0)) w.banMax = n;
+    const st = G.rank ? G.rank.st() : {}; return { hoc: LP.ls.get('lpPokerTut') === '1' ? 1 : 0, ban: w.banMax || 0, bac: Math.min(st.best || 20, st.r || 20) };
   }
-  const tatCa = () => { const v = viec(); return v.main.concat(v.daily, v.side); };
+  const viec = () => TT.xem(W(), homNay(), tuan(), ngoai()), tatCa = () => TT.phang(viec());
   const xong = x => !x.claimed && x.prog >= x.n;
   G.nvReady = () => tatCa().filter(xong).length;
+  G.capCua = () => TT.capCua(W());
+  G.nvTich = () => viec().tich;
 
+  const LOAI = { title: 'Danh hiệu', card: 'Thẻ tên', frame: 'Khung ảnh' };
+  const moRa = x => { const it = x.mo && ECO.item(x.mo); return it ? `<small class="nvMo"><span>${LOAI[it.slot]}</span> · <span>${it.name}</span></small>` : ''; };
   function hang(x) {
     const p = Math.min(x.prog, x.n);
-    return `<div class="nvH${x.claimed ? ' roi' : xong(x) ? ' co' : ''}"><div class="nvT"><b>${x.label}</b><div class="nvB"><i style="width:${p / x.n * 100}%"></i></div></div>
+    return `<div class="nvH${x.claimed ? ' roi' : xong(x) ? ' co' : ''}"><div class="nvT"><b>${x.label}</b>${moRa(x)}<div class="nvB"><i style="width:${p / x.n * 100}%"></i></div></div>
       <div class="nvP"><span data-noi18n>${chip(x.chips)}</span>${x.claimed ? '<em>Đã nhận</em>' : xong(x) ? `<button type="button" data-k="${x.kind}" data-id="${x.id}">Nhận</button>` : `<em data-noi18n>${p.toLocaleString()}/${x.n.toLocaleString()}</em>`}</div></div>`;
   }
+  const xep = ds => ds.slice().sort((a, b) => xong(b) - xong(a) || (a.claimed ? 1 : 0) - (b.claimed ? 1 : 0) || b.prog / b.n - a.prog / a.n);
+  G.nvBang = () => xep(viec().tich).map(hang).join('');
+  // cấp: số cấp, thanh điểm, quà chờ nhận
+  const dongCap = c => `<div class="nvCap"><b><span>Cấp</span> <span data-noi18n>${c.lv}</span></b><div class="nvT"><div class="nvB"><i style="width:${c.pct}%"></i></div><small>Còn ${c.left.toLocaleString()} điểm tới cấp sau</small></div>
+      ${xong(c) ? `<div class="nvP"><span data-noi18n>${chip(c.chips)}</span><button type="button" data-k="cap" data-id="cap">Nhận</button></div>` : ''}</div>`;
+  let nvTab = 'viec';
   function ve() {
-    const v = viec(), cho = tatCa().filter(xong), sum = cho.reduce((a, x) => a + x.chips, 0);
-    $('nvBox').innerHTML = (cho.length > 1 ? `<div class="nvAll"><button type="button" class="gold" id="nvAll">Nhận tất cả +${fmt(sum)}<i class="chipI"></i></button></div>` : '') +
-      (v.buoc ? `<h3>Từng bước <small data-noi18n>${v.buoc.step}/${v.buoc.of}</small></h3>${v.main.map(hang).join('')}` : '') +
-      `<h3>Hôm nay</h3>${v.daily.map(hang).join('')}<h3>Thành tích</h3>${v.side.sort((a, b) => xong(b) - xong(a) || (a.claimed ? 1 : 0) - (b.claimed ? 1 : 0)).map(hang).join('')}`;
-    $('nvBox').querySelectorAll('[data-k]').forEach(b => b.onclick = () => nhan([{ kind: b.dataset.k, id: b.dataset.id }]));
-    if ($('nvAll')) $('nvAll').onclick = () => nhan(cho);
+    const v = viec(), cho = TT.phang(v).filter(xong), sum = cho.reduce((a, x) => a + x.chips, 0), cham = ds => ds.some(xong) ? ' class="cho"' : '', tich = v.tich;
+    $('nvBox').innerHTML = dongCap(v.cap) + (cho.length > 1 ? `<div class="nvAll"><button type="button" class="gold" id="nvAll">Nhận tất cả +${fmt(sum)}<i class="chipI"></i></button></div>` : '') +
+      `<div class="nvTab" role="tablist"><button type="button" role="tab" data-nt="viec" aria-selected="${nvTab === 'viec'}"><span${cham(TT.phang(v).filter(x => tich.indexOf(x) < 0))}>Nhiệm vụ</span></button><button type="button" role="tab" data-nt="tich" aria-selected="${nvTab === 'tich'}"><span${cham(tich)}>Thành tích</span><i data-noi18n>${tich.filter(x => x.prog >= x.n || x.claimed).length}/${tich.length}</i></button></div>` +
+      (nvTab === 'tich' ? xep(tich).map(hang).join('') :
+        (v.no ? hang(v.no) : '') + (v.buoc ? `<h3>Từng bước <small data-noi18n>${v.buoc.step}/${v.buoc.of}</small></h3>${v.main.map(hang).join('')}` : '') +
+        `<h3>Hôm nay</h3>${v.daily.concat(v.ngay).map(hang).join('')}<h3>Tuần này <small>Còn ${conNgay()} ngày</small></h3>${v.tuan.concat(v.rtuan).map(hang).join('')}`);
+    $('nvBox').querySelectorAll('[data-k]').forEach(b => b.onclick = () => { G.nvNhan([{ kind: b.dataset.k, id: b.dataset.id }]); ve(); });
+    $('nvBox').querySelectorAll('[data-nt]').forEach(b => b.onclick = () => { nvTab = b.dataset.nt; S('tap'); ve(); });
+    if ($('nvAll')) $('nvAll').onclick = () => { G.nvNhan(cho); ve(); };
   }
-  function nhan(ds) {
-    const c = ds.reduce((a, x) => { const r = ECO.claim(W(), A.today(), x.kind, x.id); return a + (r ? r.chips : 0); }, 0); if (!c) return ve();
+  const conNgay = () => Math.max(1, Math.ceil((LP_RANK.weekEnd(tuan()) - Date.now()) / 864e5));
+  // nhận thưởng một hoặc nhiều việc: trả tổng Chip
+  G.nvNhan = ds => {
+    const n = ngoai(), c = ds.reduce((a, x) => a + TT.nhan(W(), homNay(), tuan(), x.kind, x.id, n), 0); if (!c) return 0;
     A.saveW(); S('coin'); LP.buzz('mid'); if (window.FX && FX.coins) FX.coins(225, 450, 20);
-    LP.toast(`Nhận ${fmt(c)} chip`); A.paintLobby(); if (G.reskin) G.reskin(); ve();
-  }
+    LP.toast(`Nhận ${fmt(c)} chip`); A.paintLobby(); if (G.reskin) G.reskin(); return c;
+  };
   G.paintQuest = ve;
+  // danh hiệu, thẻ tên mở bằng thành tích: trao khi về sảnh
+  function trao() {
+    const ds = TT.traoMon(W(), homNay(), tuan(), ngoai()); if (!ds.length) return; A.saveW();
+    const it = ECO.item(ds[ds.length - 1]); LP.toast(ds.length > 1 ? `Mở được ${ds.length} món mới. Xem ở Shop, mục Tủ đồ.` : `Mở được ${LpT(LOAI[it.slot])}: ${LpT(it.name)}`, 3600);
+  }
 
   // xong việc ngay trong bàn: app.js gọi doneQuests() trước và questPop(trước) sau khi ghi ván
-  const ma = x => x.kind + x.id;
+  const ma = x => x.kind + x.id + (x.lv || '');
   G.doneQuests = () => { const m = {}; tatCa().filter(xong).forEach(x => { m[ma(x)] = 1; }); return m; };
   G.questPop = truoc => {
     const moi = tatCa().filter(x => xong(x) && !truoc[ma(x)]); if (!moi.length) return; S('levelup');
-    LP.toast(moi.length > 1 ? `Xong ${moi.length} nhiệm vụ. Nhận thưởng ở Nhiệm vụ.` : `Xong nhiệm vụ: ${LpT(moi[0].label)}`, 3200);
+    const cap = moi.find(x => x.kind === 'cap');
+    LP.toast(cap && moi.length === 1 ? `Lên cấp ${cap.lv}. Quà ở Nhiệm vụ.` : moi.length > 1 ? `Xong ${moi.length} nhiệm vụ. Nhận thưởng ở Nhiệm vụ.` : `Xong nhiệm vụ: ${LpT(moi[0].label)}`, 3200);
   };
 
   // ---------- điểm danh 7 ngày ----------
@@ -80,7 +102,7 @@
     G.questReady = n > 0; nut.classList.toggle('dot', n > 0);
     $('evCheckT').textContent = chuaNhan() ? 'Nhận quà' : 'Đã nhận'; $('evCheck').classList.toggle('ready', chuaNhan());
     if ($('lobby').hidden) { vao = 0; return; }
-    if (!vao) { vao = Date.now(); traNo(); }
+    if (!vao) { vao = Date.now(); traNo(); } if (!window.LumaXem) trao();
     // người đã chơi ít nhất một ván mới tự hiện, để người mới vào thẳng bàn học
     if (chuaNhan() && !G.luotSanh && Date.now() - Math.max(vao, G.vaoSanh || 0) > 2500 && (W().stats.hand || 0) > 0 && !window.LumaXem && !banViec()) { G.luotSanh = 1; G.showCheckin(); }
   };

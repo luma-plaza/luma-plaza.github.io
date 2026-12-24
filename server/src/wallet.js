@@ -112,12 +112,12 @@ export function buyCosmetic(w, id, now = Date.now(), app = '') {
 }
 
 // bộ trọn gói: máy khách gửi kèm danh sách món đã có (owned) để không tính lại; máy chủ tự tính giá từ lõi chung
-export function buyBundle(w, id, owned, now = Date.now()) {
+export function buyBundle(w, id, owned, now = Date.now(), app = '') {
   normWallet(w, now);
   const b = ECO.bundle(id); if (!b) return { ok: false, err: 'Không có bộ này', ...walletView(w, now) };
   if (!ECO.bundleReady(b)) return { ok: false, err: 'Bộ này chưa bán', ...walletView(w, now) };
   const have = {}; b.items.forEach(k => { if (w.own[k]) have[k] = 1; }); (Array.isArray(owned) ? owned : []).forEach(k => { if (b.items.includes(k)) have[k] = 1; });
-  const p = ECO.bundlePrice({ owned: have }, id, utcDay(now));
+  const p = ECO.bundlePrice({ owned: have }, id, utcDay(now), app);
   if (!p.left) return { ok: false, err: 'Đã có cả bộ', ...walletView(w, now) };
   const loai = p.cur === 'chips' ? 'chips' : 'gold';
   if (w[loai] < p.n) return { ok: false, err: loai === 'chips' ? 'Thiếu ' + (p.n - w.chips) + ' chip' : 'Thiếu ' + (p.n - w.gold) + ' vàng', ...walletView(w, now) };

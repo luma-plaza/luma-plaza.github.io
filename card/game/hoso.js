@@ -24,7 +24,7 @@
     const art = tmp.art, prev = $('mePrev');
     if (art === 'photo') { prev.style.backgroundImage = `url(${tmp.photo})`; prev.textContent = ''; }
     else A.avatarStyle(prev, { art, name: $('meName').value || 'Bạn', ci: 0 });
-    const tiles = (tmp.photo ? ['photo'] : []).concat(PRESET);
+    const mua = LP_ECO.COSMETIC.filter(c => c.slot === 'avatar' && LP_ECO.owns(A.W(), c.id)).map(c => c.id.slice(3)), tiles = (tmp.photo ? ['photo'] : []).concat(mua, PRESET);
     $('meGrid').innerHTML = tiles.map(a => `<button class="meT${a === art ? ' on' : ''}" data-a="${a}" aria-label="Chọn ảnh"><i></i></button>`).join('');
     $('meGrid').querySelectorAll('.meT').forEach(b => {
       const i = b.querySelector('i'), a = b.dataset.a;

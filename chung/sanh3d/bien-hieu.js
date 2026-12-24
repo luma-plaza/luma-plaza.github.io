@@ -2,7 +2,7 @@
  * Dáng chữ vẽ tay theo img/logo-plaza.webp (không nạp phông). Hai lệnh vẽ: khối chữ và quầng sáng trên tường. */
 import * as THREE from 'three';
 import { mergeGeometries } from '../vendor/addons/utils/BufferGeometryUtils.js';
-import { anhVe } from './do-vat.js?v=10';
+import { anhVe } from './do-vat.js?v=13';
 
 /* mỗi chữ: [bề rộng, nét ngoài, lỗ]; cao 1. Điểm 2 số = đường thẳng, 6 số = cong bậc ba */
 const CHU = {

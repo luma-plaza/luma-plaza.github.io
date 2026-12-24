@@ -6,9 +6,9 @@ import numpy as np
 from scipy.signal import stft, correlate
 sys.stdout.reconfigure(encoding='utf-8')
 SR, HOP, X = 44100, 1024, .35                       # X: giây hòa ở chỗ nối
-BAI = {'plaza': ('luma-1-plaza.mp3', 'audio/bgm-plaza.m4a', -21), 'card': ('luma-2-card.mp3', 'poker/audio/bgm-card.m4a', -18),
-       'blocks': ('luma-3-blocks.mp3', 'blocks/audio/bgm-choi.m4a', -20), 'bonbon': ('luma-4-bonbon.mp3', 'bonbon/audio/bgm-choi.m4a', -20),
-       'trang': ('luma-5-vuon-trang.mp3', 'audio/bgm-trang.m4a', -21, .6, 118.2), 'davu': ('luma-6-da-vu.mp3', 'audio/bgm-davu.m4a', -21, 14.0, 109.4)}      # hai đĩa bán ở Shop Plaza, gốc ở nguon/suno-nhac-20261223; hai số cuối: chỗ nối (giây) đã dò tay, bài đàn dây nhịp mềm nên tự tìm chưa tốt
+BAI = {'plaza': ('luma-1-plaza.mp3', 'world/audio/bgm-plaza.m4a', -21), 'card': ('luma-2-card.mp3', 'card/audio/bgm-card.m4a', -18),
+       'blocks': ('luma-3-blocks.mp3', 'world/blocks/audio/bgm-choi.m4a', -20), 'bonbon': ('luma-4-bonbon.mp3', 'world/bonbon/audio/bgm-choi.m4a', -20),
+       'trang': ('luma-5-vuon-trang.mp3', 'chung/audio/bgm-trang.m4a', -21, .6, 118.2), 'davu': ('luma-6-da-vu.mp3', 'chung/audio/bgm-davu.m4a', -21, 14.0, 109.4)}      # hai đĩa bán ở Shop Plaza, gốc ở nguon/suno-nhac-20261223; hai số cuối: chỗ nối (giây) đã dò tay, bài đàn dây nhịp mềm nên tự tìm chưa tốt
 def doc(p): return np.frombuffer(subprocess.check_output(['ffmpeg', '-v', 'error', '-i', str(p), '-map', '0:a', '-ar', str(SR), '-ac', '2', '-f', 'f32le', '-']), np.float32).reshape(-1, 2).astype(np.float64)
 def lufs(p):
     t = subprocess.run(['ffmpeg', '-hide_banner', '-i', str(p), '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True, encoding='utf-8', errors='replace').stderr.split('Summary:')[1]

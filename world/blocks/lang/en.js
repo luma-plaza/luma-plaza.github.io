@@ -139,7 +139,7 @@ LpLang.add({
   "Tạm dừng": "Paused",
   "TIẾP TỤC": "RESUME",
   "Điều khiển & âm lượng": "Controls & volume",
-  "Về Plaza": "Back to Plaza",
+  "Về sảnh": "Back to lobby",
   "Thoát hướng dẫn": "Exit tutorial",
   "Kết thúc ván": "End game",
   "Chơi lại từ đầu": "Restart",
@@ -159,7 +159,7 @@ LpLang.add({
   "ĐẤU LẠI": "REMATCH",
   "CHƠI LẠI": "PLAY AGAIN",
   "ván này · hôm nay": "this game · today",
-  "{0} Về Plaza": "{0} Back to Plaza",
+  "{0} Về sảnh": "{0} Back to lobby",
   "Kỷ lục mới": "New best",
   "Thời gian": "Time",
   "Đã gửi": "Sent",
@@ -170,7 +170,7 @@ LpLang.add({
 
   // blocks/index.html
   "Về LUMA World": "Back to LUMA World",
-  "Vàng chung toàn Plaza": "Plaza-wide Gold",
+  "Vàng dùng chung mọi game": "Gold shared across all games",
   "Tạm dừng và cài đặt": "Pause and settings",
   "Thông số ván chơi": "Game stats",
   "Điểm": "Score",

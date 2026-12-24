@@ -33,13 +33,14 @@
     $('pfBody').scrollTop = 0;
     $('pfBody').querySelectorAll('[data-xl]').forEach(el => el.onclick = () => G.xemLai(JSON.parse(LP.ls.get('lpHist') || '[]')[+el.dataset.xl]));
     $('pfBody').querySelectorAll('[data-art]').forEach(el => A.avatarStyle(el, { art: el.dataset.art, name: '?', ci: 1 }));
-    $('pfBody').querySelectorAll('[data-claim]').forEach(b => b.onclick = () => { const r = ECO.claim(W(), A.today(), 'side', b.dataset.claim); if (!r) return; save(); S('gem'); LP.toast('+' + r.chips.toLocaleString('vi-VN') + ' chip'); paintProf(); A.paintLobby(); });
+    $('pfBody').querySelectorAll('.nvP [data-k]').forEach(b => b.onclick = () => { if (G.nvNhan([{ kind: b.dataset.k, id: b.dataset.id }])) paintProf(); });
+    if ($('pTu')) $('pTu').onclick = () => { $('prof').hidden = true; G.moShop('tu'); };
   }
   function head() {
-    const w = W(), rk = G.rank.r();
-    return `<div class="phead"><div class="pav" data-art="${A.heroArt()}"></div><div class="pinfo"><b>${A.esc(A.heroName())} <button class="pedit" id="pEdit" aria-label="Sửa tên và ảnh"><svg class="li"><use href="#li-pen"/></svg></button></b>
-      <div class="badges"><span><small>Rank</small>${G.rank.huy(rk, 'nho')}</span><span><small>Tuần này</small>${G.rank.st().p.toLocaleString()}</span></div>
-      <div class="pchips"><i class="chipI"></i>${w.chips.toLocaleString('vi-VN')}</div></div></div>`;
+    const w = W(), rk = G.rank.r(), D = LumaDeo.cua(), n = LumaDeo.nen(D.cd);
+    return `<div class="phead${n.lop}"${n.kieu}><div class="pavK"><div class="pav" data-art="${A.heroArt()}"></div>${LumaDeo.vong(D.fr, rk)}</div><div class="pinfo"><b>${A.esc(A.heroName())} <button class="pedit" id="pEdit" aria-label="Sửa tên và ảnh"><svg class="li"><use href="#li-pen"/></svg></button></b>${LumaDeo.hieu(D.tt)}
+      <div class="badges"><span><small>Rank</small>${G.rank.huy(rk, 'nho')}</span><span><small>Cấp</small>${G.capCua().lv}</span><span><small>Tuần này</small>${G.rank.st().p.toLocaleString()}</span></div>
+      <div class="pchips"><i class="chipI"></i>${w.chips.toLocaleString('vi-VN')}</div></div><button class="pTu" id="pTu">Tủ đồ</button></div>`;
   }
   function profMe() {
     const w = W(), P = Object.assign({ hands: 0, wins: 0, acts: 0, raises: 0, folds: [0, 0, 0, 0], bigPot: 0, best: 0, won: 0, lost: 0 }, w.prof || {});
@@ -79,16 +80,7 @@
       ${r.tot ? `<div><span>Lời nhất khi ngồi</span><b>${P[r.tot]}</b></div>` : ''}${r.xau ? `<div><span>Lỗ nhất khi ngồi</span><b>${P[r.xau]}</b></div>` : ''}
       <div><span>Mất chip nhiều nhất ở</span><b>${V[r.vong]}</b></div><div><span>Số ván</span><b>${r.n}</b></div></div><p class="pnote">${KHUYEN[r.vong]}</p>`;
   }
-  const ACH_ICON = { 'a-hands100': '🎴', 'a-hands1000': '🃏', 'a-fh': '🏠', 'win-quads': '4️⃣', 'a-sf': '🌈', 'a-bluff': '🎭', 'a-sng10': '🏆' };
-  function profAch() {
-    const q = ECO.quests(W(), A.today());
-    return head() + `<h3 class="psec">Thành tích</h3><div class="achs">` + q.side.map(x => {
-      const done = x.prog >= x.n, cls = x.claimed ? 'got' : done ? 'ready' : '';
-      return `<div class="ach ${cls}"><div class="ai">${ACH_ICON[x.id] || '⭐'}</div><b>${x.label}</b><small><i class="chipI"></i> ${x.chips.toLocaleString('vi-VN')}${x.unlocks ? ' + khung ảnh' : ''}</small>
-        <div class="qbar"><i style="width:${Math.min(100, x.prog / x.n * 100)}%"></i></div><span>${Math.min(x.prog, x.n)}/${x.n}</span>
-        ${x.claimed ? '<em>Đã nhận ✓</em>' : done ? `<button class="gold" data-claim="${x.id}">Nhận</button>` : ''}</div>`;
-    }).join('') + '</div>';
-  }
+  function profAch() { return head() + `<h3 class="psec">Thành tích</h3>${G.nvBang()}`; }      // cùng dòng với trang Nhiệm vụ (rieng.js)
   function profEmo() {
     const w = W(), es = ECO.emotes(w), img = n => A.ART['emo-' + String(n).padStart(2, '0')];
     const cell = e => `<div class="ec ${e.open ? 'op' : ''}">${img(e.n) ? `<img src="${img(e.n)}" alt="">` : '<b>?</b>'}${e.open ? '<i>✓</i>' : `<small>${EMO_NEED[e.track](e.need)}</small>`}</div>`;

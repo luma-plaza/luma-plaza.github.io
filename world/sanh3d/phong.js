@@ -3,9 +3,9 @@
  * Không dùng bóng đổ thời gian thực: bóng vẽ sẵn vào ảnh. Lượt vẽ gương cho sàn tự tắt khi máy yếu. */
 import * as THREE from 'three';
 import { mergeGeometries } from '../vendor/addons/utils/BufferGeometryUtils.js';
-import { TAU, rng, anhVe, quang, tien, vong, taoKho, DUNG, DONG, cay, doi, vangCo, VANG, sanHo, daNgam, PHO } from './do-vat.js?v=12';
-export { MAU } from './be-canh.js?v=3';
-import { DANG, TRONG, dungVo, dungNuoc, dungDan } from './be-canh.js?v=3';
+import { HOANG, TAU, rng, anhVe, quang, tien, vong, taoKho, DUNG, DONG, cay, doi, vangCo, VANG, sanHo, daNgam, PHO } from './do-vat.js?v=13';
+export { MAU } from './be-canh.js?v=4';
+import { DANG, TRONG, dungVo, dungNuoc, dungDan } from './be-canh.js?v=4';
 
 const CAY = [[-3.2, 4.6], [3.3, .4], [-3.2, -3.4], [3.3, -3.4], [-3.3, -8.3], [3.3, -8.3]];
 
@@ -49,7 +49,7 @@ export async function dungPhong({renderer, scene, camera, STATIONS, room, statio
   const uHL = {value: new Float32Array(STATIONS.length + 1)}, uT = {value: 0};
   const choSang = m => { m.onBeforeCompile = sh => { sh.uniforms.uHL = uHL; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aK; uniform float uHL[' + (STATIONS.length + 1) + ']; varying float vHL;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHL = uHL[int(aK + .5)];');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vHL;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += (vec3(.05,.032,.012) + diffuseColor.rgb * .7) * vHL;'); }; return m; };   // khu đang chạm sáng lên
-  const kho = taoKho(), so = id => STATIONS.findIndex(s => s.id === id), viTri = (x, y, z, ry = 0) => new THREE.Matrix4().makeRotationY(ry).setPosition(x, y, z);
+  const kho = taoKho(HOANG), so = id => STATIONS.findIndex(s => s.id === id), viTri = (x, y, z, ry = 0) => new THREE.Matrix4().makeRotationY(ry).setPosition(x, y, z);
 
   await nhip('moi truong');
   /* ---- 1. bỏ sàn, thảm cũ khỏi khối vỏ phòng; cả phòng hạ về ánh đêm ---- */
@@ -190,7 +190,7 @@ export async function dungPhong({renderer, scene, camera, STATIONS, room, statio
   CAY.forEach(([x, z], i) => { const mt = viTri(x, 0, z, i * 1.7); cay((vl, g, m, m2 = null) => { kho.them(vl, g, STATIONS.length, m, mt, m2); }, rng(31 + i), i > 3 ? 1.35 : 1); });
   await nhip('cay'); kho.nuong(vat, scene); await nhip('gop');
   stationObjs.forEach(g => g.traverse(o => { if (o.isMesh && !giuLai.includes(o)) o.visible = false; }));   // khối cũ chỉ còn làm vùng chạm
-  const dongKhoi = (id, ten, cha, ...a) => { const k = taoKho(), n = so(id); DONG[ten]((vl, g, m, m2 = null) => k.them(vl, g, n, m, null, m2), ...a); return k.nuong(vat, cha); };
+  const dongKhoi = (id, ten, cha, ...a) => { const k = taoKho(HOANG), n = so(id); DONG[ten]((vl, g, m, m2 = null) => k.them(vl, g, n, m, null, m2), ...a); return k.nuong(vat, cha); };
 
   /* ---- 8. phần chuyển động ---- */
   const giauGuong = [motes, matPho, cuaSo];
@@ -207,7 +207,7 @@ export async function dungPhong({renderer, scene, camera, STATIONS, room, statio
       x.restore(); }
   })})); mat.position.z = .03; mat.userData.dyn = true; dong.luckyWheel.add(mat); giauGuong.push(mat);
   dong.bonbonChand.position.y = STATIONS[so('bonbon')].y; dong.bonbonChand.scale.setScalar(1.45); giauGuong.push(...dongKhoi('bonbon', 'den', dong.bonbonChand));
-  const xich = dong.bonbonChand.parent; { const k = taoKho(); k.them('vang', new THREE.CylinderGeometry(.018, .018, 3.2, 6).translate(0, 7.5, 0), so('bonbon')); k.nuong(vat, xich); }
+  const xich = dong.bonbonChand.parent; { const k = taoKho(HOANG); k.them('vang', new THREE.CylinderGeometry(.018, .018, 3.2, 6).translate(0, 7.5, 0), so('bonbon')); k.nuong(vat, xich); }
   { const n = 5, sh = new THREE.Shape(); for (let i = 0; i < n * 2; i++) { const a = i / n * Math.PI + Math.PI / 2, q = i % 2 ? .12 : .27; sh[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); } sh.closePath();
     const g = new THREE.ExtrudeGeometry(sh, {depth: .03, bevelEnabled: true, bevelSize: .03, bevelThickness: .06, bevelSegments: 1}).translate(0, 0, -.015); dong.eventsStar.geometry = g; dong.eventsStar.material = VL(0xf0b550, {roughness: .16, metalness: 1, envMapIntensity: 1.5, emissive: 0x8a5510}); dong.eventsStar.visible = true; }
 
@@ -232,7 +232,7 @@ export async function dungPhong({renderer, scene, camera, STATIONS, room, statio
   /* bể kính, lối vào Reef: vỏ gộp riêng nên đổi dáng ngay tại chỗ; đàn cá giữ nguyên, chỉ dời sang lòng bể mới */
   let dan = null, beNay = '', beVat = [];
   function datBe(ten) {
-    ten = DANG[ten] ? ten : 'tru'; if (ten === beNay) return; beNay = ten; const D = DANG[ten], g = new THREE.Group(), cu = beVat, k = taoKho(), n = dungNuoc(D, uT, NHIEU);
+    ten = DANG[ten] ? ten : 'tru'; if (ten === beNay) return; beNay = ten; const D = DANG[ten], g = new THREE.Group(), cu = beVat, k = taoKho(HOANG), n = dungNuoc(D, uT, NHIEU);
     khuGan('reef', g); dungVo((vl, geo, m, m2 = null) => k.them(vl, geo, so('reef'), m, null, m2), rng(100 + so('reef') * 7), D, {sanHo, daNgam}); k.nuong(vat, g);
     for (const o of [n.long, n.kinh]) { o.userData.dyn = true; g.add(o); } giauGuong.push(n.kinh); beVat = [g, n]; n.u.uDuc.value = ducNay; if (dan) dan.doi(g, D);
     if (cu.length) { const [g0, n0] = cu; giauGuong.splice(giauGuong.indexOf(n0.kinh), 1); g0.parent.removeFromParent(); g0.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); n0.long.material.dispose(); n0.kinh.material.dispose(); }

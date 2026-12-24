@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8"><meta name="color-scheme" content="dark"><script src="../kit/may-chu.js?v=3"></script><script src="../kit/bao-loi.js?v=5"></script>
-<script src="../kit/i18n.js?v=8"></script><script src="../kit/hold-tip.js?v=23"></script><script src="../kit/lang/en-chung.js?v=55"></script><script src="../kit/lang/en-plaza.js?v=52"></script>
+<script src="../kit/i18n.js?v=8"></script><script src="../kit/hold-tip.js?v=24"></script><script src="../kit/lang/en-chung.js?v=56"></script><script src="../kit/lang/en-plaza.js?v=54"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#6d4488">
 <meta property="og:type" content="website">
@@ -181,9 +181,9 @@
   .hint{font-size:15px}
   .pill{font-size:15px}
 </style>
-<link rel="stylesheet" href="../kit/aaa.css?v=175">
-<link rel="stylesheet" href="../kit/look.css?v=4"><link rel="stylesheet" href="../kit/hoang-hon.css?v=1">
-<script src="../kit/gfx.js?v=2"></script><script src="../kit/scene.js?v=9"></script><script src="../kit/look.js?v=1"></script><script src="../kit/back.js?v=19"></script><script src="../kit/confirm.js?v=14"></script><script src="../kit/ngoai.js?v=2"></script>
+<link rel="stylesheet" href="../kit/aaa.css?v=176">
+<link rel="stylesheet" href="../kit/look.css?v=4"><link rel="stylesheet" href="../kit/hoang-hon.css?v=2">
+<script src="../kit/gfx.js?v=2"></script><script src="../kit/scene.js?v=10"></script><script src="../kit/look.js?v=1"></script><script src="../kit/back.js?v=20"></script><script src="../kit/confirm.js?v=15"></script><script src="../kit/ngoai.js?v=2"></script>
 <script src="../kit/cao.js?v=2"></script>
 </head>
 <body>
@@ -196,7 +196,7 @@
 <div id="wrap">
   <canvas id="cv" aria-label="Sảnh 3D LUMA World"></canvas>
   <div id="grade" aria-hidden="true"></div>
-  <div id="lpVer" style="position:absolute;right:10px;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:12;pointer-events:none;font:600 10.5px/1 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:.04em;color:rgba(255,244,210,.78);text-shadow:0 1px 3px #000">v0.4.0 · build lpz-v400</div>
+  <div id="lpVer" style="position:absolute;right:10px;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:12;pointer-events:none;font:600 10.5px/1 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:.04em;color:rgba(255,244,210,.78);text-shadow:0 1px 3px #000">v0.4.2 · build lpz-v402</div>
   <div id="tags" aria-hidden="true"></div>
   <div class="hud" id="top">
     <button class="me" id="btnMe" aria-label="Hồ sơ"></button>
@@ -268,7 +268,7 @@
       function goi(rel, href, as) { var l = document.createElement('link'); l.rel = rel; l.href = href; if (as) { l.as = as; l.crossOrigin = 'anonymous'; l.fetchPriority = 'low'; } l.onload = l.onerror = function () { if (!as && !--con) phongTai(); }; document.head.appendChild(l); }
       function phongTai() { goi('preload', 'room/room.glb?v=91', 'fetch'); goi('preload', 'room/bake_shell.webp?v=91', 'fetch'); }      // mã xong mới tới phòng: tải lẫn vào nhau thì phần trăm đứng im 3 giây
       var con = 6;
-      ['../vendor/three.module.min.js', '../vendor/three.core.min.js', '../vendor/addons/loaders/GLTFLoader.js', '../vendor/addons/utils/BufferGeometryUtils.js', 'phong.js?v=13', 'do-vat.js?v=12', 'be-canh.js?v=3'].forEach(function (u) { goi('modulepreload', u); });
+      ['../vendor/three.module.min.js', '../vendor/three.core.min.js', '../vendor/addons/loaders/GLTFLoader.js', '../vendor/addons/utils/BufferGeometryUtils.js', 'phong.js?v=14', 'do-vat.js?v=13', 'be-canh.js?v=4'].forEach(function (u) { goi('modulepreload', u); });
     }, 0); });
     window.LpCho = {toi: toi, xong: function (nhanh) {          // trả về số ms tới lúc màn chờ khuất hẳn
       het = true; clearInterval(hen); hien = 1; ve(); var mo = nhanh || !coAnh; if (mo) el.classList.add('mo'); el.classList.add('off'); return mo ? 440 : 1290; }};
@@ -279,15 +279,15 @@
   <div id="nogl"><div>Máy này chưa hỗ trợ 3D (WebGL2).<br><a class="pill" href="../index.html?lobby=2d" style="margin-top:14px">Về sảnh 2D</a></div></div>
 </div>
 <script src="../kit/fullscreen.js?v=2"></script>
-<script src="../kit/quests.js?v=24"></script>
+<script src="../kit/quests.js?v=25"></script>
 <script src="../kit/dragscroll.js?v=2"></script>
 <script src="../kit/goldfx.js?v=4"></script>
 <script src="../kit/vol.js?v=2"></script><script src="../kit/sound.js?v=5"></script>
-<script src="../kit/guide.js?v=18"></script>
+<script src="../kit/guide.js?v=19"></script>
 <script src="../fish/core/aquarium.js?v=6"></script><script src="../fish/core/canh.js?v=4"></script>
-<script src="../core/plaza.js?v=14"></script>
+<script src="../core/plaza.js?v=15"></script>
 <script src="../plaza/webbar.js"></script>
-<script src="../kit/friends-live.js?v=21"></script><script src="../kit/cau.js?v=6"></script>
-<script type="module" src="sanh3d.js?v=153"></script>
+<script src="../kit/friends-live.js?v=22"></script><script src="../kit/cau.js?v=6"></script>
+<script type="module" src="sanh3d.js?v=154"></script>
 </body>
 </html>

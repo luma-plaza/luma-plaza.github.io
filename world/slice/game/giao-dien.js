@@ -11,12 +11,12 @@ export function taoGiaoDien({R, phu, so, IC, MAU}) {
     gio: svg('<g fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="24" cy="27" r="15" stroke-width="3.600"/><path d="M19 5h10M24 6v6M36 13l3-3" stroke-width="3.600"/><path d="M24 27l6-7" stroke-width="4"/></g>'),
     ngay: svg('<g fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="10" width="34" height="32" rx="6"/><path d="M16 5v10M32 5v10M7 19h34"/></g><path d="m24 22.500 2.600 5.300 5.900.9-4.300 4.100 1 5.800-5.200-2.800-5.200 2.800 1-5.800-4.300-4.100 5.900-.9z" fill="currentColor"/>')
   };
-  const LUAT = {votan: '3 tim · chọn phép sau mỗi đợt', gio: 'Không tim · trúng gai trừ 5 giây', ngay: 'Cả Plaza chung loạt quả · mỗi ngày 1 lượt'};
+  const LUAT = {votan: '3 tim · chọn phép sau mỗi đợt', gio: 'Không tim · trúng gai trừ 5 giây', ngay: 'Mọi người chung loạt quả · mỗi ngày 1 lượt'};
 
   /* o: {save, day, mode, onMode(mode), onStart(), onHoc()} */
   function cho(o) {
     const sv = o.save;
-    phu('<button type="button" class="slVe" id="veBtn" aria-label="Về Plaza">' + svg('<path d="M29 11 16 24l13 13" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>') + '</button>' +
+    phu('<button type="button" class="slVe" id="veBtn" aria-label="Về sảnh">' + svg('<path d="M29 11 16 24l13 13" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>') + '</button>' +
       '<h1 class="slLogo"><img src="img/logo.webp?v=2" alt="LUMA SLICE" width="720" height="264" draggable="false"></h1>' +
       '<div class="slModes" role="group" aria-label="Chế độ chơi">' + Object.keys(R.CHE_DO).map(id => '<button type="button" data-cd="' + id + '">' + BT[id] + '<span>' + R.CHE_DO[id].ten + '</span></button>').join('') + '</div>' +
       '<div class="slTin" id="slTin" aria-live="polite"></div>' +
@@ -65,7 +65,7 @@ export function taoGiaoDien({R, phu, so, IC, MAU}) {
       boPhep(g) +
       '<button type="button" class="btnGold" id="goBtn">' + (ngay ? 'VỀ CHẾ ĐỘ' : 'CHƠI LẠI') + '</button>' +
       (ngay ? '' : '<button type="button" class="btnGhost" id="modeBtn">Chế độ</button>') +
-      '<a class="btnGhost slPlaza" href="../index.html">Về Plaza</a>' + (window.LumaGoiY ? LumaGoiY.html('slice') : ''), 'het');
+      '<a class="btnGhost slPlaza" href="../index.html">Về sảnh</a>' + (window.LumaGoiY ? LumaGoiY.html('slice') : ''), 'het');
     /* điểm đếm từ 0 lên trong chưa đầy 1 giây */
     const oD = document.querySelector('#overlay .slDiem'), t0 = performance.now(), dem = t => { if (!oD.isConnected) return; const k = Math.max(0, Math.min(1, (t - t0) / 900)); oD.textContent = so(Math.round(g.diem * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(dem); else oD.classList.add('xong'); };
     if (!tinh() && g.diem > 0) requestAnimationFrame(dem); else oD.textContent = so(g.diem);

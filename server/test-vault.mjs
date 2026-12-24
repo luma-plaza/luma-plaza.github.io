@@ -114,6 +114,11 @@ await t('sổ đồ đã mua: mua lại không trừ lần hai, máy khác nhậ
   buyCosmetic(w, 'av-s3', T); const v = w.gold, ng = new Date(T).toISOString().slice(0, 10), p = ECO.bundlePrice({ owned: { 'av-s3': 1 } }, 'pb-garden', ng), r = buyBundle(w, 'pb-garden', [], T);   // máy khách khai thiếu: sổ máy chủ vẫn biết đã có ảnh
   if (!r.ok || v - w.gold !== p.n || !r.own.includes('frame-laurel') || p.n >= ECO.price('frame-laurel', ng).n + ECO.price('card-garden', ng).n) throw new Error('bộ');
 });
+await t('Card mua bộ khung, thẻ, ảnh bằng Chip, không đụng Vàng', async()=>{
+  const ECO = (await import('../chung/core/economy.js')).default, T = Date.UTC(2026, 11, 22, 12), w = freshWallet(T); w.gold = 9000; w.chips = 5e6;
+  const p = ECO.bundlePrice({ owned: {} }, 'pb-garden', '2026-12-22', 'card'), r = buyBundle(w, 'pb-garden', [], T, 'card');
+  if (!r.ok || w.gold !== 9000 || p.cur !== 'chips' || 5e6 - w.chips !== p.n || !r.own.includes('card-garden')) throw new Error(JSON.stringify([w.gold, w.chips, p]));
+});
 await t('hold / release không gọi được từ ngoài (404)', async()=>{
   const r1 = await R('POST','/hold',{code:'ABC123',amt:1000},sessionTok);
   const r2 = await R('POST','/release',{code:'ABC123',amt:1000},sessionTok);
