@@ -1,5 +1,12 @@
 # Lịch sử trạng thái — LUMA PLAZA
 
+## Dời từ phần Hiện tại, 24/12/2026 (bản `lpz-v396`)
+
+- **Vừa xong**: trang thử và hai lệnh lên bản. Kiểm: 31 bài của `npm test` đạt, `node tools/thu-trang-thu.js` đạt 16 trang, 1019 tệp khớp, bàn Card online nối được. `len-that.js` đã lên thật lần đầu với `lpz-v396`: 120 tệp đổi đều khớp, bộ kiểm GitHub đạt. Kiểm trang thật sau khi lên: `THAT=1 node tools/thu-trang-thu.js` (chặn gọi máy chủ, không sinh khách giả).
+- **Phố LUMA, Đợt 1 xong 24/12, đã lên trang thật `lpz-v396`**: `pho/index.html`. Tiệm thời trang, bến câu (trần 60 Vàng/ngày), nút Ra phố ở Sảnh 2D và 3D, căn hộ mua và bày đồ, khách máy có dấu máy còn người thật có tên với chấm xanh. Thiết kế, lộ trình: `docs/THANH-PHO.md`. Kiểm: `npm run test:pho`, `node tools/xem-pho.js <thư-mục-ảnh> choi`, `node tools/thu-back.js`, tai thỏ `pho,photu,phonha,phocau`, `CHI=pho node tools/dem-nut-vang.js`.
+- **Đã lên trang thật 24/12**: trang quản trị ba đợt, bốn bộ icon, cấp Plaza lên đều, hình thật cho Slice, khóa người ở bàn Card, chặn khách giả từ bài thử. Chi tiết và lệnh kiểm: đầu `docs/LICH-SU-TRANG-THAI.md`.
+- **LUẬT LÊN BẢN (Sếp chốt 24/12, mọi phiên theo, `docs/TRANG-THU.md`)**: lên trang thử trước (`node tools/len-thu.js`), Sếp chơi thử; chỉ khi Sếp nói "lên thật" kèm đúng số bản mới chạy `node tools/len-that.js lpz-vNNN --len`. Không `git push origin master`, không `wrangler deploy` máy chủ thật bằng tay. Trang thử chỉ chứa một bản: Sếp đang thử dở thì hỏi trước khi đưa bản khác lên. Phiên ở worktree cũ: gộp `master` vào trước khi lên thử, nhánh cũ chưa có hai lệnh này.
+
 ## Quyết định 22–23/12 (vẫn còn hiệu lực)
 
 - 23/12: Bảng điểm chỉ so với bạn bè, không làm bảng toàn Plaza.
