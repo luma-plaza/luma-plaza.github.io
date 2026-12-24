@@ -197,7 +197,7 @@
   // món mở bằng thành tựu: đạt rồi thì có, không cần bấm gì
   function moThuong() {
     if (!LQ) return; const w = docVi(), dat = {}; LQ.view(localStorage, X.today()).ach.forEach(a => { if (a.done || a.claimed) dat[a.id] = 1; });
-    (LQ.cardDone(localStorage) || []).forEach(id => { dat[id] = 1; });       // thành tựu Card đạt từ trước: đồ mở theo vẫn được nhận
+    Object.keys(LQ.cardDone(localStorage)).forEach(id => { dat[id] = 1; });       // thành tựu Card đạt từ trước: đồ mở theo vẫn được nhận
     const ds = ECO.COSMETIC.filter(c => c.ach && bay(c) && dat[c.ach] && !w.owned[c.id]); if (!ds.length) return;
     ds.forEach(c => { w.owned[c.id] = 1; }); ghiVi(w); luuMay();
     X.toast(ds.length > 1 ? `Bạn vừa mở ${ds.length} danh hiệu và thẻ tên. Xem ở Hồ sơ, mục Tủ đồ.` : `Vừa mở: ${ds[0].name}. Xem ở Hồ sơ, mục Tủ đồ.`);
