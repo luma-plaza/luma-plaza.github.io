@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* LÊN HAI TRANG RIÊNG: LUMA World (playlumaworld.pages.dev) và LUMA CARD (playlumacard.pages.dev), mỗi app một địa chỉ. docs/TRANG-THU.md
      node tools/len-app.js [commit]             → trang THỬ: https://thu.playlumaworld.pages.dev và https://thu.playlumacard.pages.dev, máy chủ thử
-     node tools/len-app.js --chi world          → chỉ đưa một app lên trang THỬ (world hoặc card), app kia giữ bản đang có
+     node tools/len-app.js --chi card           → chỉ đưa một app (world hoặc card), app kia giữ bản đang có; dùng được cả với --that
      node tools/len-app.js --xem                → chỉ đóng gói và in ra, không đưa lên
      node tools/len-app.js lpz-v400 --that      → kiểm xem lên thật được không, không đưa gì lên
      node tools/len-app.js lpz-v400 --that --len → LÊN THẬT, chỉ chạy khi Sếp vừa nói "lên thật" cho đúng số bản đó
@@ -38,7 +38,7 @@ function thongTin(r) {
 module.exports = { loTrinh, goi, thongTin, APP, dc };
 
 if (require.main === module) (async () => {
-  if (a.includes('--chi') && (!APP[CHI] || THAT)) L.dung('--chi world hoặc --chi card, và chỉ dùng cho trang thử.');
+  if (a.includes('--chi') && !APP[CHI]) L.dung('--chi world hoặc --chi card.');
   const t = thongTin(ref), ks = Object.keys(APP).filter(k => !CHI || k === CHI), cu = {}, thu = {};
   for (const k of ks) { thu[k] = await docBan(k, false); cu[k] = THAT ? await docBan(k, true) : thu[k]; }
   console.log(`Bản ${t.ban}, Card ${t.card}, commit ${t.commit.slice(0, 7)} → ` + ks.map(k => `${k}: ${t.app[k].length} tệp, đang là ${cu[k] ? cu[k].ban : 'chưa có'}`).join(' · '));

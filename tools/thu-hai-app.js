@@ -7,7 +7,7 @@ const ANH = process.argv[2] || '';
 const c = s => `document.querySelector('${s}')&&document.querySelector('${s}').click()`;
 const APP = {
   world: { trang: [['index.html?2d=1', ''], ['index.html?2d=1&open=settings', ''], ['index.html?2d=1&open=board', ''], ['index.html?2d=1&open=events', ''], ['index.html?2d=1', c('#btnGold')], ['sanh3d/index.html', ''], ['pho/index.html', ''], ['fish/index.html', ''], ['fish/index.html?vao=be', ''], ['fish/ran.html', ''], ['fish/vua.html', ''], ['fish/canh.html', ''], ['blocks/index.html', ''], ['swim/index.html', ''], ['bonbon/index.html', ''], ['slice/index.html', ''], ['roe/index.html', ''], ['cai-dat.html', ''], ['privacy.html', ''], ['xem.html', ''], ['quan-tri/index.html?mau=20', '']], khong: /\/poker\/|bgm-card/ },
-  card: { trang: [['index.html', ''], ['index.html', c('#ltabs [data-pg=Shop]')], ['index.html', c('#ltabs [data-pg=Rank]')], ['index.html', c('#ltabs [data-pg=Set]')], ['index.html', c('#lMe')], ['index.html', c('#ltabs [data-pg=Mini]')], ['index.html', c('#rooms .room') + ";setTimeout(()=>{" + c('#biGo') + "},800)"], ['privacy.html', '']], khong: /\/(fish|blocks|swim|bonbon|slice|roe|pho|sanh3d|plaza)\// }
+  card: { trang: [['index.html', ''], ['index.html', c('#ltabs [data-pg=Shop]')], ['index.html', c('#ltabs [data-pg=Rank]')], ['index.html', c('#ltabs [data-pg=Set]')], ['index.html', c('#lMe')], ['index.html', c('#ltabs [data-pg=Mini]')], ['index.html', c('#rooms .room') + ";setTimeout(()=>{" + c('#biGo') + "},800)"], ['privacy.html', '']], khong: /\/(fish|blocks|swim|bonbon|slice|roe|pho|sanh3d(?!\/(do-vat|bien-hieu|room\/))|plaza)\// }
 };
 
 (async () => {

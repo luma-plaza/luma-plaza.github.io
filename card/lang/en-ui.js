@@ -1265,4 +1265,10 @@ LpLang.add({
   "Đúng": "Good",
   "Tạm được": "Okay",
   "Lỗi lớn": "Blunder",
+  "Sảnh gọn": "Compact lobby",
+  "Danh sách phòng, không dùng cảnh 3D, đỡ tốn pin": "Room list without the 3D scene, saves battery",
+  "Đang thắp đèn sảnh…": "Lighting up the lobby…",
+  "Vào ra tự do": "Join or leave anytime",
+  "Giải nhanh 2–9 người": "Quick games, 2–9 players",
+  "20–100 người, chia hũ": "20–100 players",
 });

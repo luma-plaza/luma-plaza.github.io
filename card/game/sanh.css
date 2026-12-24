@@ -1,0 +1,39 @@
+/* LUMA CARD — lớp giao diện của Sảnh 3D (game/sanh.js). Chữ nổi trên cảnh, không hộp, không nền mờ. */
+#lobby #s3Cv{position:absolute!important;inset:0;width:100%;height:100%;z-index:0;touch-action:none;transition:opacity .5s}
+#lobby #s3Tag{position:absolute!important;inset:0;z-index:1;pointer-events:none;transition:opacity .25s}
+#lobby #s3Goc{position:absolute!important;right:6px;top:84px;z-index:2;display:flex;flex-direction:column;gap:2px}
+#lobby #s3Cho{position:absolute!important;inset:0;z-index:1;display:none;align-items:center;justify-content:center;pointer-events:none;font:600 var(--t3)/1.3 var(--font);color:var(--gold-1);text-shadow:0 1px 3px #000}
+#lobby.s3cho #s3Cho{display:flex}#lobby.s3cho #s3Cv,#lobby.s3cho #s3Tag{opacity:0}
+#lobby.s3:not(:has(>#pgHome[hidden]))>:is(.levents,#plazaBar){visibility:hidden!important;pointer-events:none!important}
+#lobby.s3:has(>#pgHome[hidden]) :is(#s3Cv,#s3Tag,#s3Goc,#s3Cho){visibility:hidden}
+/* nhãn: ba chế độ chữ to, đồ vật khác chữ nhỏ; chấm đỏ khi có gì để nhận */
+html body #stage #s3Tag button:not(#_):not(#__){position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:56px;min-height:44px;padding:0 2px;border:0!important;border-radius:0;background:none!important;box-shadow:none!important;pointer-events:auto;white-space:nowrap;letter-spacing:0;text-transform:none}
+#s3Tag b{position:relative;font:700 var(--t2)/1.1 var(--font);color:#ffeec2;text-shadow:0 1px 2px #000,0 0 6px #000,0 0 10px #000}
+#s3Tag .che b{font:800 var(--t5)/1.05 var(--display);letter-spacing:.03em;color:#ffe08a}
+#s3Tag small{margin-top:3px;font:600 var(--t1)/1.1 var(--font);color:#fff3d6;text-shadow:0 1px 2px #000,0 0 6px #000}
+#s3Tag .co b::after{content:'';position:absolute;right:-11px;top:-2px;width:8px;height:8px;border-radius:50%;background:#ff4a62;box-shadow:0 0 6px #ff4a62}
+html body #stage #s3Goc button:not(#_):not(#__){display:flex;flex-direction:column;align-items:center;min-width:60px;min-height:56px;padding:0;border:0!important;background:none!important;box-shadow:none!important;letter-spacing:0;text-transform:none}
+#s3Goc i{width:36px;height:36px;background:center/contain no-repeat;filter:drop-shadow(0 2px 4px #000)}
+#s3Goc .co{position:relative}#s3Goc .co::after{content:'';position:absolute;right:10px;top:0;width:9px;height:9px;border-radius:50%;background:#ff4a62;box-shadow:0 0 6px #ff4a62}
+#s3Goc small{font:600 var(--t1)/1.1 var(--font);color:#ffeec2;text-shadow:0 1px 2px #000,0 0 6px #000}
+/* lúc chưa chọn: trang sảnh chỉ còn nút Chơi ngay và dòng cứu trợ, nằm trên thanh dưới */
+html body #stage #lobby.s3 #pgHome:not([hidden]){top:auto;bottom:96px;gap:4px;max-height:none;padding:0 0 6px;pointer-events:none;overflow:visible;-webkit-mask-image:none;mask-image:none;z-index:2}
+#lobby.s3 #pgHome>*{pointer-events:auto}
+#lobby.s3 #pgHome>:is(.evBan,.tipbox,.sec,#rooms,#roomsS,#roomsG,#s3Tab,.brand){display:none!important}
+#s3Tab{display:none}
+html body #stage #lobby.s3 #pgHome>:is(#onLast,#bailB):not([hidden]):not(#_){width:calc(100% - 24px);min-height:52px;margin:4px 12px 2px}
+/* có bàn đang chơi dở, hoặc hết chip chờ cứu trợ: chỗ của nút Chơi ngay dành cho việc đó, không chồng hai nút lên nhãn */
+#lobby.s3 #pgHome:has(>:is(#onLast,#bailB):not([hidden]))>#choiNgay{display:none!important}
+/* đã chọn chế độ: bàn ở nửa trên, danh sách phòng ở nửa dưới, chuyển chế độ bằng hàng chữ */
+#lobby.s3chon :is(#s3Tag,#s3Goc){opacity:0;visibility:hidden}
+html body #stage #lobby.s3.s3chon #pgHome:not([hidden]){top:46%;gap:8px;padding:0 0 18px;overflow-y:auto;pointer-events:auto;-webkit-mask-image:linear-gradient(0deg,transparent,#000 16px);mask-image:linear-gradient(0deg,transparent,#000 16px);animation:s3Len .45s cubic-bezier(.2,.8,.3,1)}
+@keyframes s3Len{from{transform:translateY(60px);opacity:0}}body.calm #pgHome{animation:none!important}
+#lobby.s3chon::after{content:'';position:absolute;left:0;right:0;top:40%;bottom:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(12,4,16,.82) 14%,rgba(12,4,16,.94))}
+#lobby.s3.s3chon:not(#_):not(#__) #pgHome>#s3Tab{display:flex!important;position:sticky;top:0;z-index:3;flex:none;align-items:center;justify-content:space-between;padding:0 14px 0 4px;background:linear-gradient(180deg,rgba(16,5,20,.96) 80%,transparent)}
+html body #stage #s3Tab button:not(#_):not(#__){min-height:48px;padding:0 8px;border:0!important;background:none!important;box-shadow:none!important;font:800 var(--t4)/1 var(--display);letter-spacing:.02em;color:rgba(255,243,214,.55)!important;text-transform:none}
+html body #stage #s3Tab button[aria-selected=true]:not(#_):not(#__){color:#ffe08a!important;text-shadow:0 0 12px rgba(242,187,72,.45)}
+#s3Tab .s3Lui{min-width:44px;display:flex!important;align-items:center;justify-content:center}#s3Tab .s3Lui svg{display:block;width:26px;height:26px;margin:0!important;color:#ffe08a}
+#lobby.s3.s3chon #pgHome>:is(#choiNgay,.onLast){display:none!important}
+#lobby.s3.s3chon:not(#_):not(#__) #pgHome[data-che=holdem]>[data-m=holdem],#lobby.s3.s3chon:not(#_):not(#__) #pgHome[data-che=sng]>[data-m=sng],#lobby.s3.s3chon:not(#_):not(#__) #pgHome[data-che=pot]>[data-m=pot]{display:flex!important}
+#lobby.s3.s3chon #pgHome>.sec .pill,#lobby.s3.s3chon #pgHome>.sec .frB{display:none!important}
+#lobby.s3.s3chon #pgHome>.sec{justify-content:center;padding:0 16px}

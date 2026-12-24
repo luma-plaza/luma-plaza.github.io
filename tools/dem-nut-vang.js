@@ -51,7 +51,7 @@ else (async () => {
     for (const [[w, h], [ten, url, viec, doi]] of VIEC) {
       const n = ten + '-' + w; let v = [], a = '', loi = '', nen = [];
       await cmd('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: true });
-      await cmd('Page.navigate', { url: 'http://127.0.0.1:' + (CONG + 100) + '/' + url }); await nghi(doi || 2300);
+      await cmd('Page.navigate', { url: 'http://127.0.0.1:' + (CONG + 100) + '/' + url }); for (let k = 0; k < 60; k++) { await nghi(300); if (await js(`document.readyState==='complete'&&location.href!=='about:blank'`).catch(() => 0)) break; } await nghi(doi || 2300);      // trang nạp xong mới tính giờ
       try { for (const x of viec || []) { for (let k = 0; ; k++) { try { await js(x); break; } catch (e) { if (k > 11 || !/reading 'click'|is not defined/.test(e.message)) throw e; await nghi(400); } } await nghi(900); }   // máy bận thì nút hiện muộn: chờ tối đa 5 giây
         v = await js(DEM); nen = await js(NEN); a = String(await js(`(async()=>{const r=(0,eval)(await (await fetch('/tools/audit-ui.js')).text());return typeof r==='string'?r:JSON.stringify(r)})()`)); } catch (e) { loi = e.message; }
       if (OUT) fs.writeFileSync(path.join(OUT, n + '.jpg'), Buffer.from((await cmd('Page.captureScreenshot', { format: 'jpeg', quality: 80 })).data, 'base64'));

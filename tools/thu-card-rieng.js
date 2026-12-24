@@ -34,6 +34,7 @@ else (async () => {
   const doi = async (s, ms = 12000) => { let v; for (const t0 = Date.now(); Date.now() - t0 < ms;) { v = await js(s); if (v && !String(v).startsWith('LỖI')) return v; await nghi(150); } return v; };
   const anh = async n => { if (OUT) { const r = await cmd('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(path.join(OUT, n + '-' + ten + '.png'), Buffer.from(r.data, 'base64')); } };
   const CAM = /Plaza|LUMA World|vàng(?! vừa)|casino/i, BO = /Phòng Vàng|(Rank|bậc) Vàng|Khung Vàng( hồng)?|(gân|chỉ|viền) vàng|^\s*Vàng(\t.*)?\s*$/gim;
+  const SAU = '#s3Tag button,#s3Goc button,#choiNgay,#ltabs button,.levents';
   const man = async (n, che) => {      // che: phần nằm dưới bảng đang mở, giấu lúc soi kẻo tính là đè nhau
     await nghi(450); await anh(n);
     const chu = String(await js(`document.body.innerText+' '+[...document.querySelectorAll('[aria-label],[data-tip]')].filter(e=>e.offsetParent).map(e=>(e.getAttribute('aria-label')||'')+' '+(e.dataset.tip||'')).join(' ')`)).replace(BO, '');
@@ -64,7 +65,7 @@ else (async () => {
     ok('ví cũ còn đủ', (await vi()).join() === '500000,200', await vi()); await nghi(2500);
     ok('người mới: chưa tự bật điểm danh', await js(`document.getElementById('checkin').hidden`)); await man('1-sanh');
     await js(`G.api.W().stats.hand=100;G.api.W().side.prog['a-hands100']=100;G.api.W().main.prog=1;G.api.saveW()`);
-    ok('đã chơi: điểm danh tự bật một lần', await doi(`!document.getElementById('checkin').hidden`, 5000)); await man('2-diem-danh');
+    ok('đã chơi: điểm danh tự bật một lần', await doi(`!document.getElementById('checkin').hidden`, 5000)); await man('2-diem-danh', SAU);
     await js(`document.getElementById('ciGo').click()`); const LOGIN1 = await js(`LP_ECO.LOGIN[0].chips`); ok('nhận quà điểm danh', (await vi()).join() === [500000 + LOGIN1, 200].join(), await vi());
     await js(`G.showCheckin()`); ok('nhận rồi: không còn nút nhận', await js(`document.getElementById('ciGo').hidden`)); await js(`document.getElementById('ciClose').click()`);
     await js(`document.querySelector('#ltabs [data-pg=Quest]').click()`); await man('3-nhiem-vu'); const truoc = (await vi())[0];
@@ -75,8 +76,8 @@ else (async () => {
     await man('6-mon', '#lobby>*:not(#shDet)'); const co = (await vi())[0]; await js(`document.getElementById('shBuy').click()`); await doi(`!!G.api.W().owned[${JSON.stringify(mua[0])}]`, 4000);
     ok('mua khung trả Chip, Vàng giữ nguyên', (await vi()).join() === [co - mua[1], 200].join() && await js(`G.api.W().eq.frame`) === mua[0], [mua, await vi()]); await nghi(3200);
     await js(`document.querySelector('.lrw,.lkR')&&document.querySelector('.lrw,.lkR').click()`); await nghi(600); await js(`G.closeDet()`); await js(`G.needChip('Thiếu 5.000 chip')`); await man('7-kiem-chip', '#lobby'); await js(`document.getElementById('cpX').click()`);
-    await js(`document.querySelector('#ltabs [data-pg=Rank]').click()`); await man('8-rank'); await js(`document.querySelector('#ltabs [data-pg=Home]').click();LP.openSettings()`); await man('9-cai-dat'); await js(`document.getElementById('settings').querySelector('.box').scrollTop=9999`); await man('10-cai-dat-duoi');
-    await js(`LP.close('settings');G.openProf('me')`); await man('11-ho-so'); await js(`document.getElementById('pfClose').click();document.getElementById('evRules').click();document.querySelector('[data-rt=modes]').click()`); await man('12-luat'); await js(`LP.close('rulesModal')`);
+    await js(`document.querySelector('#ltabs [data-pg=Rank]').click()`); await man('8-rank'); await js(`document.querySelector('#ltabs [data-pg=Home]').click();LP.openSettings()`); await man('9-cai-dat', SAU); await js(`document.getElementById('settings').querySelector('.box').scrollTop=9999`); await man('10-cai-dat-duoi', SAU);
+    await js(`LP.close('settings');G.openProf('me')`); await man('11-ho-so'); await js(`document.getElementById('pfClose').click();document.getElementById('evRules').click();document.querySelector('[data-rt=modes]').click()`); await man('12-luat', SAU); await js(`LP.close('rulesModal')`);
     for (const c of ['back', 'back']) { await js(`LumaBack.back()`); await nghi(500); } ok('Back ở sảnh: hỏi thoát, không về World', /\/poker\//.test(await js(`location.pathname`)) && /LUMA CARD/.test(await js(`(document.getElementById('lpBackT')||{}).textContent||''`)), await js(`location.href`));
     // ----- đăng nhập: World trước, Card sau -----
     const acct = JSON.stringify({ token: 't', exp: Date.now() + 9e8, email: 'a@b.c', name: 'Sep' }), C0 = (await vi())[0];

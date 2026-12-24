@@ -91,7 +91,7 @@ export function be(A, r, h, r2 = r * .8) {                                 // b�
   A('vang', vong(r * 1.12, .018, .075)); A('vang', vong(r2 * .99, .014, .18)); A('vang', vong(r2 * .99, .014, h - .14)); A('vang', vong(r * 1.02, .02, h - .02));
   for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; A('vang', hop(.018, h - .44, .02, .006, 0, h * .5, r2 * .905, 1).rotateY(a)); }
 }
-function ngoiSao(R, r, n = 5) { const s = new THREE.Shape(); for (let i = 0; i < n * 2; i++) { const a = i / n * Math.PI + Math.PI / 2, q = i % 2 ? r : R; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); } s.closePath(); return s; }
+export function ngoiSao(R, r, n = 5) { const s = new THREE.Shape(); for (let i = 0; i < n * 2; i++) { const a = i / n * Math.PI + Math.PI / 2, q = i % 2 ? r : R; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); } s.closePath(); return s; }
 
 /* ---------- Phố LUMA thu nhỏ giữa sảnh (trạm 'pho'). Mặt trước = +z. Đại lộ chạy dọc giữa (x = 0), một đường ngang ở z = .28.
  * nha: [x, z, rộng, sâu, cao, màu tường]; nhà sau cao, nhà trước thấp để không che nhau. phong.js dựng cửa sổ theo đúng bảng này. */

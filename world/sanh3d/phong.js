@@ -3,9 +3,9 @@
  * Không dùng bóng đổ thời gian thực: bóng vẽ sẵn vào ảnh. Lượt vẽ gương cho sàn tự tắt khi máy yếu. */
 import * as THREE from 'three';
 import { mergeGeometries } from '../vendor/addons/utils/BufferGeometryUtils.js';
-import { HOANG, tru, cau, hop, TAU, rng, anhVe, quang, tien, vong, taoKho, DUNG, DONG, cay, doi, vangCo, VANG, sanHo, daNgam, PHO } from './do-vat.js?v=14';
-export { MAU } from './be-canh.js?v=5';
-import { DANG, TRONG, dungVo, dungNuoc, dungDan } from './be-canh.js?v=5';
+import { HOANG, tru, cau, hop, TAU, rng, anhVe, quang, tien, vong, taoKho, DUNG, DONG, cay, doi, vangCo, VANG, sanHo, daNgam, PHO } from './do-vat.js?v=15';
+export { MAU } from './be-canh.js?v=6';
+import { DANG, TRONG, dungVo, dungNuoc, dungDan } from './be-canh.js?v=6';
 
 /* quầy lễ tân (nhiệm vụ, điểm danh): quầy đá viền vàng, tủ chìa khóa phía sau, hai đèn bàn, chuông và hộp quà */
 function leTan(A) {
